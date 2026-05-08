@@ -1,0 +1,6 @@
+{
+  "name": "create-loopzero",
+  "version": "0.0.1",
+  "type": "module",
+  "description": "Scaffold a new LoopZero project (Onda 1)"
+}
