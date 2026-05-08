@@ -12,3 +12,7 @@ export { LoopZeroProjectError } from './core/errors.js'
 
 // Vite Plugin
 export { loopZeroPlugin } from './vite-plugin/index.js'
+
+// Router
+export { scanRoutes, generateRouteManifest, generateEntryClient, isRouteFile } from './router/index.js'
+export type { RouteNode } from './router/index.js'
