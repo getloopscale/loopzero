@@ -2,5 +2,11 @@
   "name": "create-loopzero",
   "version": "0.0.1",
   "type": "module",
-  "description": "Scaffold a new LoopZero project (Onda 1)"
+  "description": "Scaffold a new LoopZero project",
+  "bin": {
+    "create-loopzero": "./bin/create-loopzero.mjs"
+  },
+  "dependencies": {
+    "cross-spawn": "^7.0.6"
+  }
 }
