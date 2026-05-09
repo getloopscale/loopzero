@@ -1,0 +1,185 @@
+import { describe, it, expect, beforeAll } from 'vitest'
+import { execSync } from 'node:child_process'
+import { existsSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
+const loopZeroDistDir = resolve(__dirname, '../../packages/loopzero/dist')
+const createLoopZeroDistDir = resolve(__dirname, '../../packages/create-loopzero/dist')
+
+describe('Smoke: Package Build Outputs', () => {
+  beforeAll(() => {
+    // Ensure build has been run
+    if (!existsSync(resolve(loopZeroDistDir, 'index.js'))) {
+      execSync('pnpm build', { cwd: resolve(__dirname, '../..'), stdio: 'pipe' })
+    }
+  })
+
+  describe('loopzero package dist/', () => {
+    it('should have dist/index.js', () => {
+      expect(existsSync(resolve(loopZeroDistDir, 'index.js'))).toBe(true)
+    })
+
+    it('should have dist/index.d.ts', () => {
+      expect(existsSync(resolve(loopZeroDistDir, 'index.d.ts'))).toBe(true)
+    })
+
+    it('should have dist/server/index.js', () => {
+      expect(existsSync(resolve(loopZeroDistDir, 'server/index.js'))).toBe(true)
+    })
+
+    it('should have dist/server/index.d.ts', () => {
+      expect(existsSync(resolve(loopZeroDistDir, 'server/index.d.ts'))).toBe(true)
+    })
+
+    it('should have dist/vite-plugin/index.js', () => {
+      expect(existsSync(resolve(loopZeroDistDir, 'vite-plugin/index.js'))).toBe(true)
+    })
+
+    it('should have dist/vite-plugin/index.d.ts', () => {
+      expect(existsSync(resolve(loopZeroDistDir, 'vite-plugin/index.d.ts'))).toBe(true)
+    })
+
+    it('should have dist/cli/index.js', () => {
+      expect(existsSync(resolve(loopZeroDistDir, 'cli/index.js'))).toBe(true)
+    })
+
+    it('should have shebang in CLI', () => {
+      const content = readFileSync(resolve(loopZeroDistDir, 'cli/index.js'), 'utf-8')
+      expect(content.startsWith('#!/usr/bin/env node')).toBe(true)
+    })
+
+    it('should have exactly one shebang in CLI (no duplicate)', () => {
+      const content = readFileSync(resolve(loopZeroDistDir, 'cli/index.js'), 'utf-8')
+      const shebangs = content.match(/^#!\/usr\/bin\/env node$/gm)
+      expect(shebangs).toHaveLength(1)
+    })
+  })
+
+  describe('create-loopzero package dist/', () => {
+    it('should have dist/cli.js', () => {
+      expect(existsSync(resolve(createLoopZeroDistDir, 'cli.js'))).toBe(true)
+    })
+
+    it('should have shebang in CLI', () => {
+      const content = readFileSync(resolve(createLoopZeroDistDir, 'cli.js'), 'utf-8')
+      expect(content.startsWith('#!/usr/bin/env node')).toBe(true)
+    })
+
+    it('should have templates accessible from dist/', () => {
+      // Templates should be at packages/create-loopzero/templates/ (sibling to dist/)
+      const templatesDir = resolve(createLoopZeroDistDir, '..', 'templates')
+      expect(existsSync(resolve(templatesDir, 'default'))).toBe(true)
+      expect(existsSync(resolve(templatesDir, 'dashboard'))).toBe(true)
+      expect(existsSync(resolve(templatesDir, 'api-only'))).toBe(true)
+    })
+  })
+})
+
+describe('Smoke: Import Validation from dist/', () => {
+  it('should import defineConfig from loopzero dist', async () => {
+    const mod = await import('../../packages/loopzero/dist/index.js')
+    expect(typeof mod.defineConfig).toBe('function')
+  })
+
+  it('should import loadConfig from loopzero dist', async () => {
+    const mod = await import('../../packages/loopzero/dist/index.js')
+    expect(typeof mod.loadConfig).toBe('function')
+  })
+
+  it('should import loopZeroPlugin from loopzero dist', async () => {
+    const mod = await import('../../packages/loopzero/dist/index.js')
+    expect(typeof mod.loopZeroPlugin).toBe('function')
+  })
+
+  it('should import validateProjectStructure from loopzero dist', async () => {
+    const mod = await import('../../packages/loopzero/dist/index.js')
+    expect(typeof mod.validateProjectStructure).toBe('function')
+  })
+
+  it('should import defineRoute from loopzero/server dist', async () => {
+    const mod = await import('../../packages/loopzero/dist/server/index.js')
+    expect(typeof mod.defineRoute).toBe('function')
+  })
+
+  it('should import defineAction from loopzero/server dist', async () => {
+    const mod = await import('../../packages/loopzero/dist/server/index.js')
+    expect(typeof mod.defineAction).toBe('function')
+  })
+
+  it('should import defineMiddleware from loopzero/server dist', async () => {
+    const mod = await import('../../packages/loopzero/dist/server/index.js')
+    expect(typeof mod.defineMiddleware).toBe('function')
+  })
+
+  it('should import cookie helpers from loopzero/server dist', async () => {
+    const mod = await import('../../packages/loopzero/dist/server/index.js')
+    expect(typeof mod.getCookie).toBe('function')
+    expect(typeof mod.setCookie).toBe('function')
+    expect(typeof mod.deleteCookie).toBe('function')
+  })
+
+  it('should import loopZeroPlugin from loopzero/vite-plugin dist', async () => {
+    const mod = await import('../../packages/loopzero/dist/vite-plugin/index.js')
+    expect(typeof mod.loopZeroPlugin).toBe('function')
+  })
+
+  it('should run CLI --help without error', () => {
+    const output = execSync(`node ${resolve(loopZeroDistDir, 'cli/index.js')} --help`, {
+      encoding: 'utf-8',
+      stdio: ['pipe', 'pipe', 'pipe'],
+    })
+    expect(output).toContain('loopzero')
+  })
+})
+
+describe('Smoke: Package.json Validation', () => {
+  it('loopzero exports should point to dist/', () => {
+    const pkg = JSON.parse(readFileSync(resolve(loopZeroDistDir, '../package.json'), 'utf-8'))
+    expect(pkg.exports['.'].import).toBe('./dist/index.js')
+    expect(pkg.exports['.'].types).toBe('./dist/index.d.ts')
+    expect(pkg.exports['./server'].import).toBe('./dist/server/index.js')
+    expect(pkg.exports['./vite-plugin'].import).toBe('./dist/vite-plugin/index.js')
+  })
+
+  it('loopzero bin should point to dist/', () => {
+    const pkg = JSON.parse(readFileSync(resolve(loopZeroDistDir, '../package.json'), 'utf-8'))
+    expect(pkg.bin.loopzero).toBe('./dist/cli/index.js')
+  })
+
+  it('loopzero files should include only dist', () => {
+    const pkg = JSON.parse(readFileSync(resolve(loopZeroDistDir, '../package.json'), 'utf-8'))
+    expect(pkg.files).toContain('dist')
+    expect(pkg.files).not.toContain('src')
+  })
+
+  it('create-loopzero bin should point to dist/', () => {
+    const pkg = JSON.parse(readFileSync(resolve(createLoopZeroDistDir, '../package.json'), 'utf-8'))
+    expect(pkg.bin['create-loopzero']).toBe('./dist/cli.js')
+  })
+
+  it('create-loopzero files should include dist and templates', () => {
+    const pkg = JSON.parse(readFileSync(resolve(createLoopZeroDistDir, '../package.json'), 'utf-8'))
+    expect(pkg.files).toContain('dist')
+    expect(pkg.files).toContain('templates')
+  })
+})
+
+describe('Smoke: publint Validation', () => {
+  it('loopzero should pass publint', () => {
+    const result = execSync('npx publint packages/loopzero', {
+      cwd: resolve(__dirname, '../..'),
+      encoding: 'utf-8',
+      stdio: ['pipe', 'pipe', 'pipe'],
+    })
+    expect(result).toContain('All good')
+  })
+
+  it('create-loopzero should pass publint', () => {
+    const result = execSync('npx publint packages/create-loopzero', {
+      cwd: resolve(__dirname, '../..'),
+      encoding: 'utf-8',
+      stdio: ['pipe', 'pipe', 'pipe'],
+    })
+    expect(result).toContain('All good')
+  })
+})

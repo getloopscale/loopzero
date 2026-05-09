@@ -1,5 +1,6 @@
 import type { Plugin } from 'vite'
 import { resolve, basename, dirname } from 'node:path'
+import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { scanRoutes } from '../router/scan.js'
 import { generateRouteManifest } from '../router/generate.js'
@@ -25,11 +26,13 @@ export function loopZeroPlugin(root?: string): Plugin {
     name: 'loopzero',
 
     config() {
+      // Detect whether we're running from source (.ts) or compiled dist (.js)
+      const ext = existsSync(resolve(loopZeroSrcDir, 'index.ts')) ? '.ts' : '.js'
       return {
         resolve: {
           alias: [
-            { find: 'loopzero/server', replacement: resolve(loopZeroSrcDir, 'server/index.ts') },
-            { find: 'loopzero', replacement: resolve(loopZeroSrcDir, 'index.ts') },
+            { find: 'loopzero/server', replacement: resolve(loopZeroSrcDir, `server/index${ext}`) },
+            { find: 'loopzero', replacement: resolve(loopZeroSrcDir, `index${ext}`) },
           ],
         },
       }

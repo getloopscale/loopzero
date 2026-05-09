@@ -1,11 +1,18 @@
 {
   "name": "create-loopzero",
-  "version": "0.0.1",
+  "version": "0.1.0-alpha.0",
   "type": "module",
   "description": "Scaffold a new LoopZero project",
-  "bin": {
-    "create-loopzero": "./bin/create-loopzero.mjs"
+  "scripts": {
+    "build": "tsup"
   },
+  "bin": {
+    "create-loopzero": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "templates"
+  ],
   "dependencies": {
     "cross-spawn": "^7.0.6"
   }
