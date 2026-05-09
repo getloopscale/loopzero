@@ -13,6 +13,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
+      'loopzero/client': path.resolve(__dirname, 'packages/loopzero/src/client/index.ts'),
       'loopzero/server': path.resolve(__dirname, 'packages/loopzero/src/server/index.ts'),
       'loopzero': path.resolve(__dirname, 'packages/loopzero/src/index.ts'),
     },

@@ -123,6 +123,16 @@ describe('Smoke: Import Validation from dist/', () => {
     expect(typeof mod.loopZeroPlugin).toBe('function')
   })
 
+  it('should import loopZeroFetch from loopzero/client dist', async () => {
+    const mod = await import('../../packages/loopzero/dist/client/index.js')
+    expect(typeof mod.loopZeroFetch).toBe('function')
+  })
+
+  it('should import LoopZeroFetchError from loopzero/client dist', async () => {
+    const mod = await import('../../packages/loopzero/dist/client/index.js')
+    expect(typeof mod.LoopZeroFetchError).toBe('function')
+  })
+
   it('should run CLI --help without error', () => {
     const output = execSync(`node ${resolve(loopZeroDistDir, 'cli/index.js')} --help`, {
       encoding: 'utf-8',
@@ -139,6 +149,8 @@ describe('Smoke: Package.json Validation', () => {
     expect(pkg.exports['.'].types).toBe('./dist/index.d.ts')
     expect(pkg.exports['./server'].import).toBe('./dist/server/index.js')
     expect(pkg.exports['./vite-plugin'].import).toBe('./dist/vite-plugin/index.js')
+    expect(pkg.exports['./client'].import).toBe('./dist/client/index.js')
+    expect(pkg.exports['./client'].types).toBe('./dist/client/index.d.ts')
   })
 
   it('loopzero bin should point to dist/', () => {

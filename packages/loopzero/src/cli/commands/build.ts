@@ -13,7 +13,7 @@ export async function buildCommand(): Promise<void> {
 
   await viteBuild({
     root: cwd,
-    plugins: [react(), loopZeroPlugin(cwd)],
+    plugins: [react(), loopZeroPlugin({ root: cwd })],
     build: {
       outDir: '.loopscale/client',
       emptyOutDir: true,
