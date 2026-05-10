@@ -1,6 +1,6 @@
 // Config
 export { defineConfig } from './config/define-config.js'
-export { loadConfig } from './config/load-config.js'
+export { loadConfig, deepMerge } from './config/load-config.js'
 export { loopZeroConfigSchema } from './config/schema.js'
 export type { LoopZeroConfig } from './config/schema.js'
 export { LoopZeroConfigError } from './config/errors.js'
