@@ -15,6 +15,7 @@ import { createPluginRunnerFromConfig } from '../server/load-plugins.js'
 import type { PluginRunner } from '../server/plugin-runner.js'
 import { loadConfig } from '../config/load-config.js'
 import { resolveTransformer, type LoopZeroTransformer } from '../server/transformer.js'
+import { detectLoopZeroUI, type LoopZeroUIDetectResult } from './loopzeroui-detect.js'
 
 export {
   defineLoopZeroIntegration,
@@ -65,6 +66,7 @@ export function loopZeroPlugin(rootOrOptions?: string | LoopZeroPluginOptions): 
   let pluginRunner: PluginRunner | undefined
   let transformer: LoopZeroTransformer | undefined
   let resolvedBatching: { max?: number } | undefined
+  let loopZeroUI: LoopZeroUIDetectResult | undefined
   let configLoadedOnce = false
 
   return {
@@ -87,6 +89,8 @@ export function loopZeroPlugin(rootOrOptions?: string | LoopZeroPluginOptions): 
         ) {
           resolvedBatching = userConfig.batching as { max?: number }
         }
+        // T2.1 — detect LoopZeroUI presence + resolve config
+        loopZeroUI = detectLoopZeroUI(projectRoot, userConfig.ui as never)
       } catch (err) {
         // Config load errors are surfaced elsewhere (validate-structure).
         // Plugin runner remains undefined; middlewares run without hooks.
@@ -117,7 +121,11 @@ export function loopZeroPlugin(rootOrOptions?: string | LoopZeroPluginOptions): 
 
     load(id: string) {
       if (id === RESOLVED_ENTRY_ID) {
-        return generateEntryClient(ssrEnabled)
+        return generateEntryClient(ssrEnabled, {
+          loopZeroUI: loopZeroUI?.enabled
+            ? { fonts: loopZeroUI.config.fonts, theme: loopZeroUI.config.theme }
+            : undefined,
+        })
       }
       if (id === RESOLVED_MANIFEST_ID) {
         const tree = scanRoutes(appDir)
