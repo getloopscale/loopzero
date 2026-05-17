@@ -1,9 +1,9 @@
-import { describe, it, expect, vi } from 'vitest'
-import { stableQueryKey } from '../../packages/loopzero-react-query/src/index.js'
+import { describe, it, expect } from 'vitest'
 import {
+  stableQueryKey,
   buildUseLoopZeroQueryInternals,
   type FetcherFn,
-} from '../../packages/loopzero-react-query/src/use-loopzero-query.js'
+} from '../../packages/loopzero/src/react-query/index.js'
 
 describe('useLoopZeroQuery internals (T4.1)', () => {
   it('exposes the queryKey via stableQueryKey', () => {

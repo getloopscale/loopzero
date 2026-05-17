@@ -3,10 +3,10 @@
   "tag": "alpha",
   "initialVersions": {
     "create-loopzero": "0.1.0-alpha.2",
-    "loopzero": "0.1.0-alpha.2",
-    "@getloopscale/loopzero-react-query": "0.2.0"
+    "loopzero": "0.1.0-alpha.2"
   },
   "changesets": [
+    "consolidate-react-query-subpath",
     "hotfix-template-peer-deps",
     "loopzeroui-default-integration"
   ]
