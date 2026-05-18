@@ -70,6 +70,7 @@ export function loopZeroPlugin(rootOrOptions?: string | LoopZeroPluginOptions): 
   let transformer: LoopZeroTransformer | undefined
   let resolvedBatching: { max?: number } | undefined
   let loopZeroUI: LoopZeroUIDetectResult | undefined
+  let csrfMode: 'off' | 'warn' | 'strict' = 'warn'
   let configLoadedOnce = false
 
   return {
@@ -94,6 +95,8 @@ export function loopZeroPlugin(rootOrOptions?: string | LoopZeroPluginOptions): 
         }
         // T2.1 — detect LoopZeroUI presence + resolve config
         loopZeroUI = detectLoopZeroUI(projectRoot, userConfig.ui as never)
+        // Phase 5 — CSRF warn-first (EC-1)
+        csrfMode = (userConfig.security?.csrf ?? 'warn') as 'off' | 'warn' | 'strict'
       } catch (err) {
         // Config load errors are surfaced elsewhere (validate-structure).
         // Plugin runner remains undefined; middlewares run without hooks.
@@ -190,6 +193,7 @@ export function loopZeroPlugin(rootOrOptions?: string | LoopZeroPluginOptions): 
           pluginRunner,
           batching: resolvedBatching,
           transformer,
+          csrfMode,
         }),
       )
 
