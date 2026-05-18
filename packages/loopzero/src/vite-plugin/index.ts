@@ -16,6 +16,8 @@ import type { PluginRunner } from '../server/plugin-runner.js'
 import { loadConfig } from '../config/load-config.js'
 import { resolveTransformer, type LoopZeroTransformer } from '../server/transformer.js'
 import { detectLoopZeroUI, type LoopZeroUIDetectResult } from './loopzeroui-detect.js'
+import { resolveLoopZeroRootDir } from './resolve-loopzero-root.js'
+import { injectEntryClient } from './inject-entry-client.js'
 
 export {
   defineLoopZeroIntegration,
@@ -56,9 +58,10 @@ export function loopZeroPlugin(rootOrOptions?: string | LoopZeroPluginOptions): 
   const appDir = resolve(projectRoot, 'app')
   const ssrEnabled = options.ssr ?? false
 
-  // Resolve paths for SSR module loading
+  // Resolve paths for SSR module loading. Pure helper extracted for T1.3
+  // regression test — see resolve-loopzero-root.ts for branch documentation.
   const currentDir = dirname(fileURLToPath(import.meta.url))
-  const loopZeroSrcDir = resolve(currentDir, '..')
+  const loopZeroSrcDir = resolveLoopZeroRootDir(currentDir)
 
   // EC-1: plugin runner cached in module closure. Instantiated in configResolved
   // (non-HMR-able). loopzero.config.ts edits during dev emit a warn but do NOT
@@ -105,11 +108,34 @@ export function loopZeroPlugin(rootOrOptions?: string | LoopZeroPluginOptions): 
         envPrefix: 'LOOPZERO_PUBLIC_',
         resolve: {
           alias: [
+            // Order matters: most-specific first so `loopzero/X` doesn't
+            // get matched by the bare `loopzero` alias.
             { find: 'loopzero/server', replacement: resolve(loopZeroSrcDir, `server/index${ext}`) },
+            { find: 'loopzero/client', replacement: resolve(loopZeroSrcDir, `client/index${ext}`) },
+            { find: 'loopzero/react-query', replacement: resolve(loopZeroSrcDir, `react-query/index${ext}`) },
+            { find: 'loopzero/vite-plugin', replacement: resolve(loopZeroSrcDir, `vite-plugin/index${ext}`) },
+            { find: 'loopzero/adapters/web-shim', replacement: resolve(loopZeroSrcDir, `adapters/web-shim${ext}`) },
+            { find: 'loopzero/adapters/ws-shim', replacement: resolve(loopZeroSrcDir, `adapters/ws-shim${ext}`) },
             { find: 'loopzero', replacement: resolve(loopZeroSrcDir, `index${ext}`) },
           ],
         },
       }
+    },
+
+    // Auto-inject the entry-client `<script>` into every served HTML
+    // (Phase 2 of nextjs-maturity plan). Runs BEFORE Vite's own
+    // transform so the injection lands inside <body>, not after
+    // Vite-injected content. Idempotent: if the user already wrote
+    // the script tag, the HTML is returned unchanged.
+    transformIndexHtml: {
+      order: 'pre' as const,
+      handler(html: string): string {
+        const result = injectEntryClient(html)
+        if (result.warning) {
+          console.warn(result.warning)
+        }
+        return result.html
+      },
     },
 
     resolveId(id: string) {
@@ -132,7 +158,16 @@ export function loopZeroPlugin(rootOrOptions?: string | LoopZeroPluginOptions): 
         return generateRouteManifest(tree)
       }
       if (id === RESOLVED_ENTRY_SERVER_ID) {
-        return generateEntryServer({ streaming: options.ssrStreaming === true })
+        // SSR tree MUST mirror client tree shape — pass loopZeroUI through so
+        // <LoopZeroUIProvider> wraps in both. Without this, React detects a
+        // hydration mismatch and silently falls back to client-only
+        // render — onClick handlers never get attached.
+        return generateEntryServer({
+          streaming: options.ssrStreaming === true,
+          loopZeroUI: loopZeroUI?.enabled
+            ? { theme: loopZeroUI.config.theme }
+            : undefined,
+        })
       }
       if (id === RESOLVED_RUNTIME_CONFIG_ID) {
         // T1.3 — set globalThis.__LOOPZERO_TRANSFORMER__ so loopZeroFetch picks it up
