@@ -72,7 +72,7 @@ export function loopZeroPlugin(rootOrOptions?: string | LoopZeroPluginOptions): 
   let transformer: LoopZeroTransformer | undefined
   let resolvedBatching: { max?: number } | undefined
   let loopZeroUI: LoopZeroUIDetectResult | undefined
-  let csrfMode: 'off' | 'warn' | 'strict' = 'warn'
+  let csrfMode: 'off' | 'warn' | 'strict' = 'strict'
   let securityHeaders: import('../server/security-headers.js').SecurityHeadersConfig | undefined
   let disallowed: import('../server/csrf.js').DisallowedConfig | undefined
   let configLoadedOnce = false
@@ -100,7 +100,8 @@ export function loopZeroPlugin(rootOrOptions?: string | LoopZeroPluginOptions): 
         // T2.1 — detect LoopZeroUI presence + resolve config
         loopZeroUI = detectLoopZeroUI(projectRoot, userConfig.ui as never)
         // Phase 5 — CSRF warn-first (EC-1)
-        csrfMode = (userConfig.security?.csrf ?? 'warn') as 'off' | 'warn' | 'strict'
+        // T6.1 — default flipped from 'warn' to 'strict' for 0.3.0.
+        csrfMode = (userConfig.security?.csrf ?? 'strict') as 'off' | 'warn' | 'strict'
         // Phase 6 — Default security headers (D4 / EC-2)
         securityHeaders = userConfig.security?.headers as never
         // T5.1 — disallowedRoutes per-route escalation
