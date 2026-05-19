@@ -2,7 +2,7 @@
 
 **Build the app your agent lives in.** Routing, auth, real-time, deploy — wired.
 
-Part of the [getloopscale](https://getloopscale.com) workflow — LoopCode codes the agent, LoopZero shapes the app, `loopzero deploy` ships it to production.
+The **Build** (framework) layer of the [LoopScale ecosystem](https://getloopscale.com) — chat with LoopCode, build the app here, deploy on LoopScale PaaS. **Chat. Build. Deploy.**
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square)](./LICENSE)
 [![Status](https://img.shields.io/badge/status-production-success?style=flat-square)](#status)
