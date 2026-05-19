@@ -6,11 +6,13 @@ Hermes, Cursor, and LoopCode appear as category framing (agents that live in ter
 Every named feature is verified against README.md, packages/loopzero/src, and packages/create-loopzero/src.
 -->
 
+**Build** — the framework verb of the **Chat. Build. Deploy.** ecosystem.
+
 # Build the app your agent lives in.
 
 ### Real auth, real domain, real WebSockets — the app your agent ships in.
 
-*Open-source. TypeScript end to end. Deploys to LoopScale PaaS, Vercel, Cloudflare Workers, or any Docker host.*
+*The Build (framework) layer of the [LoopScale ecosystem](https://getloopscale.com). Open-source. TypeScript end to end. Deploys to LoopScaleCloud, Vercel, Cloudflare Workers, or any Docker host.*
 
 **4 templates · 4 deploy targets · file-based routing · typed RPC client · AES-256-GCM sessions · Apache-2.0**
 
@@ -31,7 +33,7 @@ The agent your customers will pay for needs something different — a real domai
 - **Encrypted sessions, one helper** — AES-256-GCM cookies, `requireAuth` narrows the type.
 - **Per-request context, no globals** — plug your DB and user once, reach them anywhere.
 - **WebSocket as a file** — drop a file in `server/ws/`, it's a real-time endpoint.
-- **Three native build targets** — Node, Vercel, Cloudflare Workers. Or `loopzero docker` + `loopzero deploy` to ship via LoopScale PaaS.
+- **Three native build targets** — Node, Vercel, Cloudflare Workers. Or `loopzero docker` + `loopzero deploy` to ship via LoopScaleCloud.
 - **Four templates that already deploy** — default, dashboard, API-only, Postgres.
 
 ## Feel it
@@ -90,7 +92,7 @@ The agent ecosystem has two halves. Frameworks for **orchestrating** agents. Fra
 | Server actions with CSRF + Zod | ✓ | DIY | Partial (Next.js Actions) | DIY |
 | Encrypted sessions, one helper | ✓ (AES-256-GCM, `requireAuth`) | DIY | DIY | DIY |
 | WebSocket as a file | ✓ | DIY | DIY (needs separate WS server) | DIY |
-| Deploy targets out of the box | Docker · Vercel · Cloudflare Workers · LoopScale PaaS | DIY | Vercel | DIY |
+| Deploy targets out of the box | Docker · Vercel · Cloudflare Workers · LoopScaleCloud | DIY | Vercel | DIY |
 | Templates with DB wired | ✓ (postgres, dashboard, api-only) | Limited | DIY | DIY |
 | CLI scaffolding (`loopzero generate`) | ✓ | Limited | Next.js (partial) | DIY |
 | License | Apache-2.0 | Open | Open (MIT SDK) | N/A |
@@ -201,7 +203,7 @@ LoopZero is part of the [getloopscale](https://getloopscale.com) workflow.
 | 1 | **LoopCode** | Autonomous coding agent. Writes the code in Plan / Code / Infra modes. CLI + Desktop. |
 | 2 | **LoopZeroCreate** | Scaffolds the project — pick LoopZero for Full-Stack AI Agents, or a multi-language stack (Go, Python, Rust, Java, Ruby, PHP, Node). |
 | 3 | **LoopZero** *(this)* | The framework where the app lives. Routing, auth, real-time, deploy. |
-| 4 | **LoopScale PaaS** | Managed deploy target. `loopzero deploy` → live URL in ~4 minutes. Production. |
+| 4 | **LoopScaleCloud** | Managed deploy target. `loopzero deploy` → live URL in ~4 minutes. Production. |
 
 LoopZero runs standalone. The other pillars compose with it when you want the full cycle.
 
@@ -217,7 +219,7 @@ LoopZero runs standalone. The other pillars compose with it when you want the fu
 
 ## Status
 
-- **Production.** Framework, CLI, four templates (default, dashboard, api-only, postgres), and four deploy targets (Docker, Vercel, Cloudflare Workers, LoopScale PaaS) all shipped. Public API surface stable.
+- **Production.** Framework, CLI, four templates (default, dashboard, api-only, postgres), and four deploy targets (Docker, Vercel, Cloudflare Workers, LoopScaleCloud) all shipped. Public API surface stable.
 - **Agent layer (`agents/` directory).** On the roadmap. The framework already ships the primitives (sessions, WebSockets, server actions, typed RPC) an agent surface needs; the dedicated `agents/` convention formalizes the wiring.
 - **Documentation site.** On the roadmap. Today the README is the canonical reference; deep docs land with the dedicated site.
 - **OpenAPI generation from Zod schemas.** On the roadmap.
@@ -234,7 +236,7 @@ Apache-2.0 — see [LICENSE](./LICENSE).
 npx create-loopzero my-app
 ```
 
-**Next in the funnel:** Ship it. `loopzero login` + `loopzero build` puts your app on a live URL via LoopScale PaaS in ~4 minutes.
+**Next in the funnel:** Ship it. `loopzero login` + `loopzero build` puts your app on a live URL via LoopScaleCloud in ~4 minutes.
 
 **Tertiary:** [Docs](https://docs.getloopscale.com/loopzero) · [GitHub — templates and examples](https://github.com/getloopscale/loopzero)
 
