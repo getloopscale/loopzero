@@ -5,22 +5,23 @@ export interface EntryClientOptions {
   }
 }
 
-export function generateEntryClient(
-  ssr?: boolean,
-  opts: EntryClientOptions = {},
-): string {
+export function generateEntryClient(ssr?: boolean, opts: EntryClientOptions = {}): string {
   const rootMethod = ssr ? 'hydrateRoot' : 'createRoot'
 
   // T2.2 — LoopZeroUI CSS imports (client-only; EC-2: NEVER in entry-server)
   // T2.3 — Wrap RouterProvider in <LoopZeroUIProvider>
   const loopZeroUIImports: string[] = []
   if (opts.loopZeroUI) {
-    loopZeroUIImports.push(`// T2.2 — LoopZeroUI CSS auto-injected (config.ui)`)
-    loopZeroUIImports.push(`import '@getloopscale/ui/styles.css'`)
+    loopZeroUIImports.push(
+      `// T2.2 — LoopZeroUI CSS auto-injected (config.ui)`,
+      `import '@getloopscale/ui/styles.css'`,
+    )
     const fontsModule = opts.loopZeroUI.fonts === 'cdn' ? 'fonts-cdn.css' : 'fonts.css'
-    loopZeroUIImports.push(`import '@getloopscale/ui/${fontsModule}'`)
-    loopZeroUIImports.push(`// T2.3 — LoopZeroUIProvider auto-wraps RouterProvider`)
-    loopZeroUIImports.push(`import { LoopZeroUIProvider } from '@getloopscale/ui'`)
+    loopZeroUIImports.push(
+      `import '@getloopscale/ui/${fontsModule}'`,
+      `// T2.3 — LoopZeroUIProvider auto-wraps RouterProvider`,
+      `import { LoopZeroUIProvider } from '@getloopscale/ui'`,
+    )
   }
 
   const theme = opts.loopZeroUI?.theme ?? 'violet-forge'
@@ -92,15 +93,11 @@ export function generateEntryClient(
         `if (el) {`,
         `  ;(async () => {`,
         ...preloadBlock.map((l) => '    ' + l),
-        `${renderCall}`,
+        renderCall,
         `  })()`,
         `}`,
       ]
-    : [
-        `if (el) {`,
-        renderCall,
-        `}`,
-      ]
+    : [`if (el) {`, renderCall, `}`]
 
   const manifestImports = ssr
     ? `import { routes, __loopZeroPreloadMap } from '/@loopzero/route-manifest'`

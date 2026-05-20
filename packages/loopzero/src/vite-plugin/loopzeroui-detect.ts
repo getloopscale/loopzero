@@ -6,8 +6,13 @@
  * detect correctly. Returns `{ enabled: false }` on any failure — never throws.
  */
 
-import { createRequire } from 'node:module'
+/* eslint-disable security/detect-non-literal-fs-filename --
+ * Reads `package.json` of `@getloopscale/ui` resolved via `require.resolve`
+ * from the user's project. Path comes from a controlled require resolution,
+ * not HTTP input. Build-time tool.
+ */
 import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { join } from 'node:path'
 
 const localRequire = createRequire(import.meta.url)
@@ -29,10 +34,7 @@ export interface LoopZeroUIDetectResult {
  * Raw user config shape (from loopzero.config.ts > ui field).
  * `false` = opt-out (force disabled); object = explicit config; undefined = default.
  */
-export type RawLoopZeroUIConfig =
-  | false
-  | undefined
-  | { theme?: LoopZeroUITheme; fonts?: LoopZeroUIFonts }
+export type RawLoopZeroUIConfig = false | undefined | { theme?: LoopZeroUITheme; fonts?: LoopZeroUIFonts }
 
 /**
  * Resolve the LoopZeroUI config with defaults applied.
@@ -86,10 +88,13 @@ function isDeclaredInPackageJson(projectRoot: string): boolean {
       devDependencies?: Record<string, string>
       peerDependencies?: Record<string, string>
     }
+    // `||` is intentional — any truthy version string (including '0.0.0')
+    // counts as a declaration. `??` would let '' fall through, but version
+    // strings are never empty.
     return Boolean(
-      pkg.dependencies?.['@getloopscale/ui'] ||
-        pkg.devDependencies?.['@getloopscale/ui'] ||
-        pkg.peerDependencies?.['@getloopscale/ui'],
+      pkg.dependencies?.['@getloopscale/ui'] ??
+      pkg.devDependencies?.['@getloopscale/ui'] ??
+      pkg.peerDependencies?.['@getloopscale/ui'],
     )
   } catch {
     return false
@@ -101,9 +106,7 @@ export function detectLoopZeroUI(
   rawConfig: RawLoopZeroUIConfig,
   resolver: SubpathResolver = defaultResolver,
 ): LoopZeroUIDetectResult {
-  const config = resolveLoopZeroUIConfig(
-    typeof rawConfig === 'object' && rawConfig !== null ? rawConfig : undefined,
-  )
+  const config = resolveLoopZeroUIConfig(typeof rawConfig === 'object' ? rawConfig : undefined)
 
   // Explicit opt-out wins over detection
   if (rawConfig === false) {

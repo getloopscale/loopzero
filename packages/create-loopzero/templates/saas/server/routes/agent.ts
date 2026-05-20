@@ -1,8 +1,4 @@
-import {
-  defineAgentEndpoint,
-  requireAuth,
-  type AgentEvent,
-} from 'loopzero/server'
+import { defineAgentEndpoint, requireAuth, type AgentEvent } from 'loopzero/server'
 import type { RequestContext } from '../context.js'
 
 /**

@@ -13,7 +13,7 @@ export interface LoopZeroLogoProps {
   size?: number
 }
 
-export function LoopZeroLogo({ size = 18 }: LoopZeroLogoProps) {
+export function LoopZeroLogo({ size = 18 }: Readonly<LoopZeroLogoProps>) {
   return (
     <img
       src={LOOPZERO_LOGO_BASE64}

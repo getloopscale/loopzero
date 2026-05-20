@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect } from 'vitest'
 import { loopZeroPlugin } from '../../packages/loopzero/src/vite-plugin/index.js'
 import { createActionMiddleware } from '../../packages/loopzero/src/vite-plugin/action-middleware.js'
 import { defineLoopZeroPlugin } from '../../packages/loopzero/src/server/define-plugin.js'

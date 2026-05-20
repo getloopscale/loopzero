@@ -1,8 +1,14 @@
+/* eslint-disable security/detect-non-literal-fs-filename --
+ * Config loader. Reads `loopzero.config.{ts,js,mjs}` under the user's `cwd`.
+ * Names are a fixed set of literals; `cwd` is a CLI arg resolved to
+ * absolute. Build-time tool — no HTTP input.
+ */
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { loopZeroConfigSchema } from './schema.js'
+
 import { LoopZeroConfigError } from './errors.js'
+import { loopZeroConfigSchema } from './schema.js'
 import type { LoopZeroConfig } from './schema.js'
 
 const CONFIG_FILE = 'loopzero.config.ts'
@@ -52,12 +58,9 @@ export async function loadConfig(dir: string): Promise<LoopZeroConfig> {
 
   let mod: Record<string, unknown>
   try {
-    mod = await import(pathToFileURL(configPath).href)
+    mod = (await import(pathToFileURL(configPath).href)) as Record<string, unknown>
   } catch (err) {
-    throw new LoopZeroConfigError(
-      [{ field: '_file', message: (err as Error).message }],
-      configPath,
-    )
+    throw new LoopZeroConfigError([{ field: '_file', message: (err as Error).message }], configPath)
   }
 
   const userConfig = mod.default
@@ -67,8 +70,7 @@ export async function loadConfig(dir: string): Promise<LoopZeroConfig> {
       [
         {
           field: '_export',
-          message:
-            'loopzero.config.ts must use export default defineConfig({...})',
+          message: 'loopzero.config.ts must use export default defineConfig({...})',
         },
       ],
       configPath,
@@ -85,17 +87,14 @@ export async function loadConfig(dir: string): Promise<LoopZeroConfig> {
 
     if (existsSync(envPath)) {
       try {
-        const envMod = await import(pathToFileURL(envPath).href)
+        const envMod = (await import(pathToFileURL(envPath).href)) as Record<string, unknown>
         const envConfig = envMod.default
 
         if (envConfig != null && typeof envConfig === 'object') {
           rawConfig = deepMerge(rawConfig, envConfig as Record<string, unknown>)
         }
       } catch (err) {
-        throw new LoopZeroConfigError(
-          [{ field: '_file', message: (err as Error).message }],
-          envPath,
-        )
+        throw new LoopZeroConfigError([{ field: '_file', message: (err as Error).message }], envPath)
       }
     }
   }

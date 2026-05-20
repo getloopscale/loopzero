@@ -1,5 +1,6 @@
+import path from 'node:path'
+
 import { defineConfig } from 'vitest/config'
-import path from 'path'
 
 export default defineConfig({
   test: {
@@ -10,12 +11,53 @@ export default defineConfig({
       include: ['tests/**/*.test-d.ts'],
       tsconfig: './tsconfig.json',
     },
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'html', 'lcov', 'json-summary'],
+      reportsDirectory: './coverage',
+      include: ['packages/*/src/**/*.{ts,tsx}'],
+      exclude: [
+        '**/*.test.{ts,tsx}',
+        '**/*.test-d.{ts,tsx}',
+        '**/types.ts',
+        '**/index.ts',
+        'packages/*/src/cli/**',
+        'packages/*/dist/**',
+        // Pure type files — only `interface` / `type` declarations, no runtime.
+        'packages/loopzero/src/server/plugin-types.ts',
+        'packages/loopzero/src/server/agent-types.ts',
+        // DOM-only React portal — exercised by Playwright (devtools E2E),
+        // unit tests would only re-test react-dom.createPortal.
+        'packages/loopzero/src/devtools/shadow-portal.tsx',
+        // DOM bootstrap — `createRoot()` + `document.body.appendChild`.
+        // Exercised by Playwright tests/e2e/devtools-overlay*.spec.ts.
+        'packages/loopzero/src/devtools/entry.tsx',
+        // React hook with fetch + ReadableStream — needs @testing-library/react
+        // + jsdom that the project does not currently set up. Wire protocol
+        // logic is covered by agent-stream-core.ts unit tests; the hook is
+        // covered end-to-end by the default-template Playwright spec.
+        'packages/loopzero/src/client/use-agent-stream.ts',
+        // create-loopzero standalone CLI scaffolder — interactive prompts +
+        // child_process spawn. The existing exclude `packages/*/src/cli/**`
+        // does not match these because create-loopzero's CLI sits in `src/`.
+        'packages/create-loopzero/src/cli.ts',
+        'packages/create-loopzero/src/install.ts',
+      ],
+      thresholds: {
+        lines: 80,
+        functions: 80,
+        branches: 75,
+        statements: 80,
+      },
+      all: true,
+      clean: true,
+    },
   },
   resolve: {
     alias: {
       'loopzero/client': path.resolve(__dirname, 'packages/loopzero/src/client/index.ts'),
       'loopzero/server': path.resolve(__dirname, 'packages/loopzero/src/server/index.ts'),
-      'loopzero': path.resolve(__dirname, 'packages/loopzero/src/index.ts'),
+      loopzero: path.resolve(__dirname, 'packages/loopzero/src/index.ts'),
     },
   },
 })

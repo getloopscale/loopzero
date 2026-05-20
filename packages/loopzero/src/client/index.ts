@@ -2,12 +2,15 @@ export { loopZeroFetch, LoopZeroFetchError } from './loopzero-fetch.js'
 export type { InferResponse, InferQuery, InferBody, LoopZeroFetchOptions } from './loopzero-fetch.js'
 
 export { createBatcher } from './batch.js'
-export type { Batcher, BatchRequest, BatchResponse, BatchTransport, BatcherOptions } from './batch.js'
+export type {
+  Batcher,
+  BatchRequest,
+  BatchResponse,
+  BatchTransport,
+  BatcherOptions,
+} from './batch.js'
 
-export {
-  stableQueryKey,
-  buildUseLoopZeroQueryConfig,
-} from './react-query-adapter.js'
+export { stableQueryKey, buildUseLoopZeroQueryConfig } from './react-query-adapter.js'
 
 // T5.2 — Agent stream hook + pure SSE primitive
 export { useAgentStream } from './use-agent-stream.js'
