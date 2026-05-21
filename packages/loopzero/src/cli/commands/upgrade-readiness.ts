@@ -40,7 +40,11 @@ export interface Violation {
   fix: string
 }
 
-export type ReadinessStatus = 'ready' | 'has-violations' | 'no-project-detected'
+export type ReadinessStatus =
+  | 'ready'
+  | 'has-violations'
+  | 'no-project-detected'
+  | 'not-a-loopzero-project'
 
 export interface UpgradeReadinessReport {
   status: ReadinessStatus
@@ -180,6 +184,35 @@ function scanHtmlFile(file: string, rel: string, content: string, out: Violation
   }
 }
 
+/**
+ * EC-3: a directory may have an `app/` directory (Next.js, Remix, etc.) but
+ * not actually be a LoopZero project. Run our 3 rules against such a project
+ * would generate many false positives. The strict guard checks for `loopzero`
+ * in dependencies OR devDependencies of the cwd's package.json. Returns
+ * `null` when the project IS a LoopZero project, or a non-LoopZero report
+ * otherwise.
+ */
+function detectNonLoopZeroProject(cwd: string): UpgradeReadinessReport | null {
+  const pkgPath = resolve(cwd, 'package.json')
+  if (!existsSync(pkgPath)) {
+    // No package.json — let the existing app/server detection handle it.
+    return null
+  }
+  let pkg: { dependencies?: Record<string, string>; devDependencies?: Record<string, string> }
+  try {
+    pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as typeof pkg
+  } catch {
+    // Malformed package.json — treat as "not a LoopZero project we can verify".
+    return { status: 'not-a-loopzero-project', exitCode: 1, violations: [] }
+  }
+  const deps = pkg.dependencies ?? {}
+  const devDeps = pkg.devDependencies ?? {}
+  if (!Object.hasOwn(deps, 'loopzero') && !Object.hasOwn(devDeps, 'loopzero')) {
+    return { status: 'not-a-loopzero-project', exitCode: 1, violations: [] }
+  }
+  return null
+}
+
 // eslint-disable-next-line @typescript-eslint/require-await -- async surface for future fs.promises migration
 export async function scanUpgradeReadiness(options: ScanOptions): Promise<UpgradeReadinessReport> {
   const cwd = options.cwd
@@ -195,6 +228,10 @@ export async function scanUpgradeReadiness(options: ScanOptions): Promise<Upgrad
   if (!hasApp && !hasServer) {
     return { status: 'no-project-detected', exitCode: 0, violations: [] }
   }
+
+  // EC-3: refuse to scan non-LoopZero projects (avoid FP avalanche).
+  const nonLoopZero = detectNonLoopZeroProject(cwd)
+  if (nonLoopZero) return nonLoopZero
 
   const files: string[] = []
   if (hasApp) walkFiles(appDir, cwd, files)
@@ -246,6 +283,12 @@ export async function upgradeReadinessCommand(opts: {
   console.log('')
   if (report.status === 'no-project-detected') {
     console.log("  · No loopzero project detected here (no 'app/' or 'server/' dir).")
+    console.log('')
+    process.exit(report.exitCode)
+  }
+  if (report.status === 'not-a-loopzero-project') {
+    console.log('  ✗ Not a LoopZero project (loopzero not in package.json).')
+    console.log('    Run this command from a LoopZero project root.')
     console.log('')
     process.exit(report.exitCode)
   }
