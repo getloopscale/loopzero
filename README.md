@@ -205,7 +205,7 @@ loopzero build --target=aws-lambda         # Build for AWS Lambda (API Gateway v
 loopzero build --target=static             # Pre-render to static HTML
 loopzero start                            # Production server (Node)
 loopzero check                            # Run typecheck + scan + (optional) eslint
-loopzero check --upgrade-readiness 0.3    # Static scan for 0.3.0 breakage (CSRF, CSP)
+loopzero check --upgrade-readiness 0.3    # Static scan for 0.3.0 breakage — see docs/migration/0.2-to-0.3.md
 loopzero add bun                          # Install a known adapter/plugin (whitelist)
 loopzero info                             # Print runtime + project diagnostic
 loopzero generate route users             # Scaffold API route
