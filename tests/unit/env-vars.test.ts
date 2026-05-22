@@ -1,10 +1,22 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeAll } from 'vitest'
 import { loopZeroPlugin } from '../../packages/loopzero/src/vite-plugin/index.js'
 
+/**
+ * config() became async in T3.3 (zero-config-polish) so it can await
+ * integrateUseLoopZeroUI() for @getloopscale/ui auto-config. Tests now await the hook.
+ */
 describe('Env Vars: LOOPZERO_PUBLIC_* prefix', () => {
   const plugin = loopZeroPlugin({ root: '/tmp/test-project' })
-  const configHook = plugin.config as Function
-  const config = configHook() as Record<string, unknown>
+  const configHook = plugin.config as (this: unknown, ...args: unknown[]) => Promise<unknown>
+
+  // NOTE: even though Vite types config() may be sync OR async, LoopZero's
+  // implementation always returns a Promise after T3.3. Tests await it.
+
+  let config: Record<string, unknown>
+
+  beforeAll(async () => {
+    config = (await configHook.call({}, {} as any, {} as any)) as Record<string, unknown>
+  })
 
   it('should have envPrefix set to LOOPZERO_PUBLIC_', () => {
     expect(config.envPrefix).toBe('LOOPZERO_PUBLIC_')

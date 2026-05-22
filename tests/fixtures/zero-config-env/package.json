@@ -1,0 +1,13 @@
+{
+  "name": "zero-config-env-fixture",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "loopzero dev",
+    "build": "loopzero build",
+    "start": "loopzero start"
+  },
+  "dependencies": {
+    "loopzero": "workspace:*"
+  }
+}

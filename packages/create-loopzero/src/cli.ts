@@ -22,12 +22,15 @@ export function main(): void {
   const projectName = positionalArgs[0]
 
   if (!projectName) {
-    console.error('Usage: create-loopzero <project-name> [--template=name] [--bare]')
+    console.error('Usage: create-loopzero <project-name> [--template=name] [--bare] [--skip-install]')
     console.error('')
-    console.error('Example:')
-    console.error('  npx create-loopzero my-app')
+    console.error('Templates: default, dashboard, api-only, postgres, saas')
+    console.error('')
+    console.error('Recipes:')
+    console.error('  npx create-loopzero my-app                    Full LoopZeroUI + agent surface (requires @getloopscale/sdk on npm)')
+    console.error('  npx create-loopzero my-app --bare             Minimal Hello LoopZero (no @getloopscale/* deps — always works)')
     console.error('  npx create-loopzero my-app --template=dashboard')
-    console.error('  npx create-loopzero my-app --bare    (skip @getloopscale/ui defaults)')
+    console.error('  npx create-loopzero my-app --skip-install     Scaffold files only, run install manually')
     process.exit(1)
   }
 
@@ -37,6 +40,9 @@ export function main(): void {
 
   // Parse --bare flag (only applies to default template)
   const bare = args.includes('--bare')
+
+  // Parse --skip-install — useful for smoke testing, monorepo dogfood, air-gapped envs.
+  const skipInstall = args.includes('--skip-install')
 
   const targetDir = resolve(process.cwd(), projectName)
 
@@ -49,12 +55,19 @@ export function main(): void {
     scaffold(targetDir, projectName, templateName, { bare })
 
     const pkgManager = detectPkgManager()
-    console.log(`Installing dependencies with ${pkgManager}...\n`)
-    runInstall(targetDir, pkgManager)
+    if (skipInstall) {
+      console.log(`Skipping install (--skip-install). Run \`${pkgManager} install\` manually.\n`)
+    } else {
+      console.log(`Installing dependencies with ${pkgManager}...\n`)
+      runInstall(targetDir, pkgManager)
+    }
 
     console.log(`\n  ✓ Project created at ${targetDir}\n`)
     console.log(`  Next steps:\n`)
     console.log(`    cd ${projectName}`)
+    if (skipInstall) {
+      console.log(`    ${pkgManager} install`)
+    }
     console.log(`    ${pkgManager === 'npm' ? 'npx' : pkgManager} loopzero dev\n`)
   } catch (err) {
     console.error(`\n  ✗ ${(err as Error).message}\n`)
