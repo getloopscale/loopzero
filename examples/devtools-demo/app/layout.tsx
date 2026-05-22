@@ -1,3 +1,5 @@
+import '@getloopscale/ui/styles.css'
+
 import { Outlet, Link } from 'react-router'
 import { ThemeSwitcher, Tooltip } from '@getloopscale/ui'
 import { Bug, Home, Info, Package } from 'lucide-react'
