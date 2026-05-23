@@ -21,12 +21,16 @@ describe('T3.3 — vite-plugin wires integrateUseLoopZeroUI', () => {
     expect(src).toMatch(/import\s+\{\s*integrateUseLoopZeroUI\s*\}\s+from\s+['"]\.\/integrate-ui/)
   })
 
-  it('config() hook is async', () => {
+  it('config() hook is sync (auto-chain moved to loopZeroPluginAsync; no awaits left)', () => {
     const src = readFileSync(VP, 'utf-8')
-    expect(src).toMatch(/async\s+config\(\)/)
+    // Vite drops plugins returned from a child plugin's `config()` hook
+    // (verified empirically 2026-05-23). The auto-chain moved to the
+    // top-level `loopZeroPluginAsync` factory. The `config()` hook itself
+    // is now sync — no awaits remain.
+    expect(src).toMatch(/^\s*config\(\)/m)
   })
 
-  it('config() calls integrateUseLoopZeroUI with projectRoot + consumer-config detection', () => {
+  it('loopZeroPluginAsync calls integrateUseLoopZeroUI with projectRoot + consumer-config detection', () => {
     const src = readFileSync(VP, 'utf-8')
     expect(src).toMatch(/integrateUseLoopZeroUI\(projectRoot/)
     expect(src).toMatch(/consumerTailwindConfig/)
