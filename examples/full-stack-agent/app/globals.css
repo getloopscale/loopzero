@@ -1,0 +1,12 @@
+/**
+ * Tailwind v4 entry CSS — per @getloopscale/ui@0.5.1-next.0 RFC 0008 recipe.
+ *
+ * - `@import "@getloopscale/ui/styles.css"` brings the v4 pre-built surface
+ *   (tailwindcss + tokens + tokens-v4 + base layer + fonts).
+ * - `@source` tells Tailwind v4 to scan @getloopscale/ui's dist for class
+ *   names. v4 skips node_modules by default; this opts the UI library
+ *   back into the scan.
+ */
+@import "@getloopscale/ui/styles.css";
+
+@source "../node_modules/@getloopscale/ui/dist/**/*.{js,mjs,cjs}";

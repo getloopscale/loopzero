@@ -33,9 +33,14 @@ describe('T3.3 — vite-plugin wires integrateUseLoopZeroUI', () => {
     expect(src).toMatch(/consumerPostcssConfig/)
   })
 
-  it('config() returns the auto-detected plugins via `plugins: uiPlugins`', () => {
+  it('exports loopZeroPluginAsync that returns Plugin[] (Vite-canonical auto-chain)', () => {
     const src = readFileSync(VP, 'utf-8')
-    expect(src).toMatch(/plugins:\s+uiPlugins/)
+    // The auto-chain moved out of config()'s `plugins:` return (Vite drops
+    // plugins returned that way) into a top-level `loopZeroPluginAsync` factory
+    // that returns `[loopZeroPlugin, ...uiPlugins]`. Consumers spread its
+    // result into the plugins array.
+    expect(src).toMatch(/export\s+async\s+function\s+loopZeroPluginAsync/)
+    expect(src).toMatch(/return\s*\[\s*loopZeroPlugin\(rootOrOptions\)\s*,\s*\.\.\.uiPlugins\s*\]/)
   })
 
   it('findConsumerConfig helper walks for tailwind.config + postcss.config', () => {

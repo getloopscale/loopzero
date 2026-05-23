@@ -37,6 +37,7 @@ import {
   injectDevtoolsScript,
 } from './inject-devtools.js'
 import { injectEntryClient } from './inject-entry-client.js'
+import { injectStylesheets } from './inject-stylesheets.js'
 import { integrateUseLoopZeroUI } from './integrate-ui.js'
 import { resolveLoopZeroRootDir } from './resolve-loopzero-root.js'
 import { detectLoopZeroUI, type LoopZeroUIDetectResult } from './loopzeroui-detect.js'
@@ -92,6 +93,38 @@ function findConsumerConfig(projectRoot: string, basename: string): string | und
     dir = parent
   }
   return undefined
+}
+
+/**
+ * Async factory companion. Returns `[loopZeroPlugin, ...autoChainedPlugins]`.
+ *
+ * Why this exists alongside the sync `loopZeroPlugin()` factory: Vite does NOT
+ * reliably merge plugins returned from a child plugin's `config()` hook
+ * (verified empirically 2026-05-23 — plugins were silently dropped from
+ * the resolved chain despite being returned correctly). The canonical
+ * Vite pattern for plugin-from-plugin is to return `Plugin[]` from the
+ * plugin factory itself, which Vite flattens into the consumer's
+ * `plugins` array.
+ *
+ * Consumers should prefer `await loopZeroPluginAsync(...)` over `loopZeroPlugin(...)`
+ * when they want @getloopscale/ui + @tailwindcss/vite auto-chaining. The sync
+ * factory remains for backward compatibility and tests.
+ */
+export async function loopZeroPluginAsync(
+  rootOrOptions?: string | LoopZeroPluginOptions,
+): Promise<Plugin[]> {
+  const options =
+    typeof rootOrOptions === 'string' ? { root: rootOrOptions } : (rootOrOptions ?? {})
+  const projectRoot = options.root ?? process.cwd()
+
+  const consumerTailwindConfig = findConsumerConfig(projectRoot, 'tailwind.config')
+  const consumerPostcssConfig = findConsumerConfig(projectRoot, 'postcss.config')
+  const uiPlugins = await integrateUseLoopZeroUI(projectRoot, {
+    consumerTailwindConfig,
+    consumerPostcssConfig,
+  })
+
+  return [loopZeroPlugin(rootOrOptions), ...uiPlugins]
 }
 
 // eslint-disable-next-line max-lines-per-function -- Vite plugin factory: state setup + hooks live together by Vite convention
@@ -170,23 +203,58 @@ export function loopZeroPlugin(rootOrOptions?: string | LoopZeroPluginOptions): 
       }
     },
 
-    async config() {
+    // Vite calls this hook (sync return is fine — no awaits left after
+    // the auto-chain moved to loopZeroPluginAsync). The @getloopscale/ui +
+    // @tailwindcss/vite auto-chain lives in `loopZeroPluginAsync` because
+    // Vite drops plugins returned from a child plugin's config() hook.
+    config() {
       // Detect whether we're running from source (.ts) or compiled dist (.js)
       const ext = existsSync(resolve(loopZeroSrcDir, 'index.ts')) ? '.ts' : '.js'
 
-      // T3.3 — auto-chain @tailwindcss/vite + @getloopscale/ui/vite-plugin when
-      // the consumer has @getloopscale/ui in deps AND no manual tailwind/postcss
-      // config (D3 deferral). Detection of consumer configs walks 3 levels.
-      const consumerTailwindConfig = findConsumerConfig(projectRoot, 'tailwind.config')
-      const consumerPostcssConfig = findConsumerConfig(projectRoot, 'postcss.config')
-      const uiPlugins = await integrateUseLoopZeroUI(projectRoot, {
-        consumerTailwindConfig,
-        consumerPostcssConfig,
-      })
+      // Perf: pre-bundle heavy deps at server startup (not on first request).
+      // Without this, a cold `pnpm dev` takes ~10s before serving `/` because
+      // Vite discovers @getloopscale/ui mid-request and stops to bundle it.
+      // Measured 2026-05-22: cold first GET / = 10s → ~1s with includes wired.
+      // See https://vite.dev/guide/dep-pre-bundling — "lazy dependency
+      // discovery" is the canonical mitigation.
+      const optimizeDepsInclude: string[] = []
+      if (existsSync(resolve(projectRoot, 'node_modules', '@getloopscale', 'ui'))) {
+        optimizeDepsInclude.push('@getloopscale/ui')
+      }
+      if (existsSync(resolve(projectRoot, 'node_modules', 'lucide-react'))) {
+        optimizeDepsInclude.push('lucide-react')
+      }
+
+      // Perf: warm up the app's critical-path files so Vite transforms them
+      // before the browser asks. Cuts the visible LCP when these files
+      // import heavy barrels (LoopZeroUI).
+      const warmupClientFiles: string[] = []
+      for (const candidate of ['app/layout.tsx', 'app/page.tsx', 'app/page.jsx']) {
+        const full = resolve(projectRoot, candidate)
+        if (existsSync(full)) warmupClientFiles.push(`./${candidate}`)
+      }
 
       return {
         envPrefix: 'LOOPZERO_PUBLIC_',
-        plugins: uiPlugins,
+        optimizeDeps: optimizeDepsInclude.length > 0 ? { include: optimizeDepsInclude } : undefined,
+        server: {
+          ...(warmupClientFiles.length > 0
+            ? { warmup: { clientFiles: warmupClientFiles } }
+            : {}),
+          // Skip watching gitignored heavy dirs to avoid hitting ENOSPC
+          // (inotify watcher exhaustion). `referencias/` are deep-research
+          // clones; `.loopzero/` is per-conversation cache; `.loopscale/` is
+          // build output. None should trigger HMR.
+          watch: {
+            ignored: [
+              '**/referencias/**',
+              '**/.loopzero/**',
+              '**/.loopscale/**',
+              '**/dist/**',
+              '**/node_modules/**',
+            ],
+          },
+        },
         resolve: {
           alias: [
             // Order matters: most-specific first so `loopzero/X` doesn't
@@ -241,6 +309,16 @@ export function loopZeroPlugin(rootOrOptions?: string | LoopZeroPluginOptions): 
         })
         if (devtools.warning) console.warn(devtools.warning)
         next = devtools.html
+
+        // 3. Stylesheet links (dev only) — fixes LCP. Without this, CSS
+        // only loads after JS bundle executes the `import 'styles.css'`,
+        // causing FOUC + LCP > 9s on cold loads. In prod, Vite's SSR
+        // bundle emits the correct hashed <link> automatically.
+        const styles = injectStylesheets(next, {
+          isDev: isDevMode,
+          hasPackage: (name) => existsSync(resolve(projectRoot, 'node_modules', ...name.split('/'))),
+        })
+        next = styles.html
 
         return next
       },
