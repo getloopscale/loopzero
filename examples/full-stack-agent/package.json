@@ -14,7 +14,7 @@
     "@getloopscale/gateway": "workspace:*",
     "@getloopscale/gateway-telegram": "workspace:*",
     "@getloopscale/sdk": "workspace:*",
-    "@getloopscale/ui": "^0.6.2-next.0",
+    "@getloopscale/ui": "^0.10.0-next.0",
     "grammy": "^1.30.0",
     "lucide-react": "^0.469.0",
     "react": "^19.0.0",

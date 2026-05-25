@@ -6,30 +6,39 @@ import { Readable } from 'node:stream'
 import {
   applySecurityHeaders,
   DEFAULT_PERMISSIONS_POLICY,
-} from '../../packages/loopzero/src/server/security-headers.js'
-import { createCorsHandler } from '../../packages/loopzero/src/server/cors.js'
-import { createRouteRateLimiter } from '../../packages/loopzero/src/server/rate-limit-per-route.js'
-import { enforceCsrf } from '../../packages/loopzero/src/server/csrf.js'
-import { createSessionManager, rotateIfNeeded } from '../../packages/loopzero/src/server/session.js'
-import { handleCspReport, CSP_REPORT_PATH } from '../../packages/loopzero/src/server/csp-report.js'
-import { checkThrottle, recordAttempt } from '../../packages/loopzero/src/server/auth-throttle.js'
+} from '../../packages/loopzero/src/server/security/security-headers.js'
+import { createCorsHandler } from '../../packages/loopzero/src/server/http/cors.js'
+import { createRouteRateLimiter } from '../../packages/loopzero/src/server/rate-limit/rate-limit-per-route.js'
+import { enforceCsrf } from '../../packages/loopzero/src/server/security/csrf.js'
+import {
+  createSessionManager,
+  rotateIfNeeded,
+} from '../../packages/loopzero/src/server/auth/session.js'
+import {
+  handleCspReport,
+  CSP_REPORT_PATH,
+} from '../../packages/loopzero/src/server/security/csp-report.js'
+import { checkThrottle, recordAttempt } from '../../packages/loopzero/src/server/auth/auth-throttle.js'
 import {
   generateTotp,
   verifyTotp,
   generateTotpSecret,
-} from '../../packages/loopzero/src/server/auth-totp.js'
+} from '../../packages/loopzero/src/server/auth/auth-totp.js'
 import {
   generateBackupCodes,
   verifyBackupCode,
-} from '../../packages/loopzero/src/server/auth-backup-codes.js'
-import { generatePkceChallenge } from '../../packages/loopzero/src/server/oauth-pkce.js'
-import { generateOAuthState, verifyOAuthState } from '../../packages/loopzero/src/server/oauth-state.js'
-import { InMemoryStore } from '../../packages/loopzero/src/server/rate-limit-store.js'
+} from '../../packages/loopzero/src/server/auth/auth-backup-codes.js'
+import { generatePkceChallenge } from '../../packages/loopzero/src/server/auth/oauth-pkce.js'
+import {
+  generateOAuthState,
+  verifyOAuthState,
+} from '../../packages/loopzero/src/server/auth/oauth-state.js'
+import { InMemoryStore } from '../../packages/loopzero/src/server/rate-limit/rate-limit-store.js'
 import {
   safeAudit,
   type AuditEvent,
   type AuditLogger,
-} from '../../packages/loopzero/src/server/audit-log.js'
+} from '../../packages/loopzero/src/server/observability/audit-log.js'
 
 /**
  * Security-hardening DOGFOOD — composed end-to-end exercise of every

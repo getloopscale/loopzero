@@ -4,7 +4,7 @@ import {
   createNoOpLogger,
   type AuditEvent,
   type AuditLogger,
-} from '../../packages/loopzero/src/server/audit-log.js'
+} from '../../packages/loopzero/src/server/observability/audit-log.js'
 import { loopZeroConfigSchema } from '../../packages/loopzero/src/config/schema.js'
 
 /**

@@ -1,13 +1,13 @@
 import { describe, it, expect } from 'vitest'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { enforceCsrf } from '../../packages/loopzero/src/server/csrf.js'
-import { createRouteRateLimiter } from '../../packages/loopzero/src/server/rate-limit-per-route.js'
-import { createSessionManager } from '../../packages/loopzero/src/server/session.js'
+import { enforceCsrf } from '../../packages/loopzero/src/server/security/csrf.js'
+import { createRouteRateLimiter } from '../../packages/loopzero/src/server/rate-limit/rate-limit-per-route.js'
+import { createSessionManager } from '../../packages/loopzero/src/server/auth/session.js'
 import {
   safeAudit,
   type AuditEvent,
   type AuditLogger,
-} from '../../packages/loopzero/src/server/audit-log.js'
+} from '../../packages/loopzero/src/server/observability/audit-log.js'
 
 /**
  * T4.2 — Wire framework events to audit logger.

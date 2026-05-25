@@ -3,8 +3,8 @@ import {
   PluginRunner,
   DuplicatePluginError,
   DuplicateDecorationError,
-} from '../../packages/loopzero/src/server/plugin-runner.js'
-import { defineLoopZeroPlugin } from '../../packages/loopzero/src/server/define-plugin.js'
+} from '../../packages/loopzero/src/server/plugins/plugin-runner.js'
+import { defineLoopZeroPlugin } from '../../packages/loopzero/src/server/define/define-plugin.js'
 import type {
   PluginContext,
   PluginErrorContext,

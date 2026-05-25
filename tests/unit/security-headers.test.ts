@@ -5,7 +5,7 @@ import {
   DEFAULT_CSP,
   DEFAULT_PERMISSIONS_POLICY,
   type SecurityHeadersConfig,
-} from '../../packages/loopzero/src/server/security-headers.js'
+} from '../../packages/loopzero/src/server/security/security-headers.js'
 import { securityHeadersSchema } from '../../packages/loopzero/src/config/schema.js'
 
 /**

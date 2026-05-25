@@ -1,9 +1,9 @@
 import { describe, it, expect, vi } from 'vitest'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { executeRoute } from '../../packages/loopzero/src/server/execute.js'
-import type { ServerRouteNode } from '../../packages/loopzero/src/server/match.js'
-import { PluginRunner } from '../../packages/loopzero/src/server/plugin-runner.js'
-import { defineLoopZeroPlugin } from '../../packages/loopzero/src/server/define-plugin.js'
+import { executeRoute } from '../../packages/loopzero/src/server/http/execute.js'
+import type { ServerRouteNode } from '../../packages/loopzero/src/server/scan/match.js'
+import { PluginRunner } from '../../packages/loopzero/src/server/plugins/plugin-runner.js'
+import { defineLoopZeroPlugin } from '../../packages/loopzero/src/server/define/define-plugin.js'
 
 function createMockReq(method = 'GET', url = '/api/test'): IncomingMessage {
   return {

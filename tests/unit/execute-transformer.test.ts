@@ -1,11 +1,11 @@
 import { describe, it, expect, vi } from 'vitest'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { sendJson, executeRoute } from '../../packages/loopzero/src/server/execute.js'
+import { sendJson, executeRoute } from '../../packages/loopzero/src/server/http/execute.js'
 import {
   jsonTransformer,
   superjsonTransformer,
 } from '../../packages/loopzero/src/server/transformer.js'
-import type { ServerRouteNode } from '../../packages/loopzero/src/server/match.js'
+import type { ServerRouteNode } from '../../packages/loopzero/src/server/scan/match.js'
 
 function createMockReq(method = 'GET', url = '/api/test'): IncomingMessage {
   return {

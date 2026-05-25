@@ -5,7 +5,7 @@ import type {
   AgentToolCallEvent,
   AgentToolResultEvent,
   AgentErrorEvent,
-} from '../../packages/loopzero/src/server/agent-types.js'
+} from '../../packages/loopzero/src/server/agent/agent-types.js'
 import type { AgentEvent as AgentEventClient } from '../../packages/loopzero/src/client/index.js'
 
 describe('AgentEvent runtime variant (T1.1 — standalone in LoopZero, no LoopZeroUI coupling)', () => {

@@ -6,7 +6,7 @@ import {
   normalizeLegacy,
   normalizeNew,
   CSP_REPORT_PATH,
-} from '../../packages/loopzero/src/server/csp-report.js'
+} from '../../packages/loopzero/src/server/security/csp-report.js'
 
 /**
  * T5.1 — CSP report endpoint.

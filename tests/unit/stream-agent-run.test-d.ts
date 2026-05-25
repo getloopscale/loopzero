@@ -1,8 +1,8 @@
 import { describe, expectTypeOf, it } from 'vitest'
 
-import { streamAgentRun } from '../../packages/loopzero/src/server/stream-agent-run.js'
-import type { AgentRunLike } from '../../packages/loopzero/src/server/stream-agent-run.js'
-import type { AgentEvent } from '../../packages/loopzero/src/server/agent-types.js'
+import { streamAgentRun } from '../../packages/loopzero/src/server/agent/stream-agent-run.js'
+import type { AgentRunLike } from '../../packages/loopzero/src/server/agent/stream-agent-run.js'
+import type { AgentEvent } from '../../packages/loopzero/src/server/agent/agent-types.js'
 
 /**
  * T2.1 — streamAgentRun type tests.

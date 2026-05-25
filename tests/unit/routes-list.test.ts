@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { resolve } from 'node:path'
-import { scanServerRoutes } from '../../packages/loopzero/src/server/scan.js'
-import { scanServerActions } from '../../packages/loopzero/src/server/action-scan.js'
-import { scanWebSocketRoutes } from '../../packages/loopzero/src/server/ws-scan.js'
+import { scanServerRoutes } from '../../packages/loopzero/src/server/scan/scan.js'
+import { scanServerActions } from '../../packages/loopzero/src/server/scan/action-scan.js'
+import { scanWebSocketRoutes } from '../../packages/loopzero/src/server/scan/ws-scan.js'
 
 describe('Route Listing Data', () => {
   it('should list API routes from fixture', () => {

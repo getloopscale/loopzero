@@ -5,7 +5,7 @@ import {
   consumeAgentStream,
   parseSSEChunk,
 } from '../../packages/loopzero/src/client/agent-stream-core.js'
-import type { AgentEvent } from '../../packages/loopzero/src/server/agent-types.js'
+import type { AgentEvent } from '../../packages/loopzero/src/server/agent/agent-types.js'
 
 /**
  * T5.2 — useAgentStream

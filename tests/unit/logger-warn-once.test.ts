@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { warnOnce, _resetWarnOnceForTests } from '../../packages/loopzero/src/server/logger.js'
+import {
+  warnOnce,
+  _resetWarnOnceForTests,
+} from '../../packages/loopzero/src/server/observability/logger.js'
 
 /**
  * T2.1 — `warnOnce` helper.

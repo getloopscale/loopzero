@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { createSessionManager, rotateIfNeeded } from '../../packages/loopzero/src/server/session.js'
+import {
+  createSessionManager,
+  rotateIfNeeded,
+} from '../../packages/loopzero/src/server/auth/session.js'
 
 /**
  * T3.2 — Integration tests for transparent session re-encrypt.

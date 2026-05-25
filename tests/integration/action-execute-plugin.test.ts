@@ -2,10 +2,10 @@ import { describe, it, expect, vi } from 'vitest'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { Readable } from 'node:stream'
 
-import { executeAction } from '../../packages/loopzero/src/server/action-execute.js'
-import { AuthRequiredError } from '../../packages/loopzero/src/server/auth.js'
-import { PluginRunner } from '../../packages/loopzero/src/server/plugin-runner.js'
-import { defineLoopZeroPlugin } from '../../packages/loopzero/src/server/define-plugin.js'
+import { executeAction } from '../../packages/loopzero/src/server/http/action-execute.js'
+import { AuthRequiredError } from '../../packages/loopzero/src/server/auth/auth.js'
+import { PluginRunner } from '../../packages/loopzero/src/server/plugins/plugin-runner.js'
+import { defineLoopZeroPlugin } from '../../packages/loopzero/src/server/define/define-plugin.js'
 
 /**
  * Coverage for the plugin-pipeline branches of `executeAction`:

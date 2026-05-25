@@ -3,7 +3,7 @@ import {
   enforceCsrf,
   matchDisallowed,
   type DisallowedConfig,
-} from '../../packages/loopzero/src/server/csrf.js'
+} from '../../packages/loopzero/src/server/security/csrf.js'
 
 /**
  * T5.1 — disallowedRoutes + disallowedBehavior (Rails-inspired).

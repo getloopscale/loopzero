@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { loopZeroPlugin } from '../../packages/loopzero/src/vite-plugin/index.js'
 import { createActionMiddleware } from '../../packages/loopzero/src/vite-plugin/action-middleware.js'
-import { defineLoopZeroPlugin } from '../../packages/loopzero/src/server/define-plugin.js'
+import { defineLoopZeroPlugin } from '../../packages/loopzero/src/server/define/define-plugin.js'
 
 describe('vite-plugin — plugin runner wiring in dev (T1.1, EC-1)', () => {
   it('exposes a configResolved hook', () => {

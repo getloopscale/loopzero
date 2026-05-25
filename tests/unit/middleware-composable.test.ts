@@ -2,10 +2,10 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { scanMiddlewares } from '../../packages/loopzero/src/server/middleware-scan.js'
-import { runMiddlewareAndContext } from '../../packages/loopzero/src/server/middleware-runner.js'
+import { scanMiddlewares } from '../../packages/loopzero/src/server/scan/middleware-scan.js'
+import { runMiddlewareAndContext } from '../../packages/loopzero/src/server/http/middleware-runner.js'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import type { LoadModule } from '../../packages/loopzero/src/server/module-loader.js'
+import type { LoadModule } from '../../packages/loopzero/src/server/scan/module-loader.js'
 
 // ---------------------------------------------------------------------------
 // scanMiddlewares tests — use real filesystem

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   generateBackupCodes,
   verifyBackupCode,
-} from '../../packages/loopzero/src/server/auth-backup-codes.js'
+} from '../../packages/loopzero/src/server/auth/auth-backup-codes.js'
 
 /**
  * T6.3 — Backup codes (2FA recovery).

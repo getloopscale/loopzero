@@ -4,7 +4,7 @@ import type {
   ConversationHistoryArgs,
   ConversationHistoryResult,
   createConversationHistory,
-} from '../../packages/loopzero/src/server/create-conversation-history.js'
+} from '../../packages/loopzero/src/server/agent/create-conversation-history.js'
 
 /**
  * T1.1 — createConversationHistory type tests.
