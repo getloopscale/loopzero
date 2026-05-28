@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { resolve } from 'node:path'
 import { validateProjectStructure } from 'loopzero'
 import { scanRoutes } from 'loopzero'
-import { scanServerRoutes } from '../../packages/loopzero/src/server/scan.js'
+import { scanServerRoutes } from '../../packages/loopzero/src/server/scan/scan.js'
 
 const fixtureDir = resolve(__dirname, '../../fixtures/agents-dir-ignored')
 

@@ -2,17 +2,23 @@ import { describe, it, expect, beforeAll } from 'vitest'
 import { execSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { buildLoopZeroPackageOnce } from '../integration/_helpers/build-loopzero-package.js'
 
 const loopZeroDistDir = resolve(__dirname, '../../packages/loopzero/dist')
 const createLoopZeroDistDir = resolve(__dirname, '../../packages/create-loopzero/dist')
 
 describe('Smoke: Package Build Outputs', () => {
   beforeAll(() => {
-    // Ensure build has been run
-    if (!existsSync(resolve(loopZeroDistDir, 'index.js'))) {
-      execSync('pnpm build', { cwd: resolve(__dirname, '../..'), stdio: 'pipe' })
+    // Shared mutex-guarded build of loopzero; create-loopzero built separately if missing
+    buildLoopZeroPackageOnce()
+    if (!existsSync(resolve(createLoopZeroDistDir, 'cli.js'))) {
+      // eslint-disable-next-line sonarjs/no-os-command-from-path -- developer-local smoke test
+      execSync('pnpm --filter create-loopzero build', {
+        cwd: resolve(__dirname, '../..'),
+        stdio: 'pipe',
+      })
     }
-  })
+  }, 300_000)
 
   describe('loopzero package dist/', () => {
     it('should have dist/index.js', () => {
@@ -119,21 +125,28 @@ describe('Smoke: Import Validation from dist/', () => {
   })
 
   it('should import loopZeroPlugin from loopzero/vite-plugin dist', async () => {
-    const mod = await import('../../packages/loopzero/dist/vite-plugin/index.js')
+    const mod = (await import('../../packages/loopzero/dist/vite-plugin/index.js')) as {
+      loopZeroPlugin: unknown
+    }
     expect(typeof mod.loopZeroPlugin).toBe('function')
   })
 
   it('should import loopZeroFetch from loopzero/client dist', async () => {
-    const mod = await import('../../packages/loopzero/dist/client/index.js')
+    const mod = (await import('../../packages/loopzero/dist/client/index.js')) as {
+      loopZeroFetch: unknown
+    }
     expect(typeof mod.loopZeroFetch).toBe('function')
   })
 
   it('should import LoopZeroFetchError from loopzero/client dist', async () => {
-    const mod = await import('../../packages/loopzero/dist/client/index.js')
+    const mod = (await import('../../packages/loopzero/dist/client/index.js')) as {
+      LoopZeroFetchError: unknown
+    }
     expect(typeof mod.LoopZeroFetchError).toBe('function')
   })
 
   it('should run CLI --help without error', () => {
+    // eslint-disable-next-line sonarjs/os-command -- launches local CLI bin; smoke test only
     const output = execSync(`node ${resolve(loopZeroDistDir, 'cli/index.js')} --help`, {
       encoding: 'utf-8',
       stdio: ['pipe', 'pipe', 'pipe'],
@@ -180,25 +193,29 @@ describe('Smoke: publint Validation', () => {
   beforeAll(() => {
     // Ensure build has been run (publint needs dist/)
     if (!existsSync(resolve(loopZeroDistDir, 'index.js'))) {
+      // eslint-disable-next-line sonarjs/no-os-command-from-path -- developer-local smoke test
       execSync('pnpm build', { cwd: resolve(__dirname, '../..'), stdio: 'pipe' })
     }
   })
 
+  // publint spawns `pnpm pack` under the hood — flakes at the default 5s under parallel load.
   it('loopzero should pass publint', () => {
+    // eslint-disable-next-line sonarjs/no-os-command-from-path -- developer-local smoke test
     const result = execSync('npx publint packages/loopzero', {
       cwd: resolve(__dirname, '../..'),
       encoding: 'utf-8',
       stdio: ['pipe', 'pipe', 'pipe'],
     })
     expect(result).toContain('All good')
-  })
+  }, 30_000)
 
   it('create-loopzero should pass publint', () => {
+    // eslint-disable-next-line sonarjs/no-os-command-from-path -- developer-local smoke test
     const result = execSync('npx publint packages/create-loopzero', {
       cwd: resolve(__dirname, '../..'),
       encoding: 'utf-8',
       stdio: ['pipe', 'pipe', 'pipe'],
     })
     expect(result).toContain('All good')
-  })
+  }, 30_000)
 })

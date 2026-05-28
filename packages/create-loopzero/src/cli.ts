@@ -1,20 +1,45 @@
 import { resolve } from 'node:path'
-import { scaffold } from './index.js'
-import { detectPkgManager } from './pkg-manager.js'
+
 import { runInstall } from './install.js'
+import { detectPkgManager } from './pkg-manager.js'
+import { assertNodeVersion } from './preflight-node.js'
+import { parseBackendFlags, scaffoldServices, type BackendKind } from './scaffold-services.js'
+
+import { scaffold } from './index.js'
 
 export function main(): void {
+  // Preflight FIRST — refuses to write any files if Node is below the SDK floor.
+  // SDK requires Node ≥ 22.12; cryptic node:sqlite ABI errors otherwise.
+  try {
+    assertNodeVersion(process.version)
+  } catch (err) {
+    console.error('')
+    console.error(err instanceof Error ? err.message : String(err))
+    process.exit(1)
+  }
+
   const args = process.argv.slice(2)
   const positionalArgs = args.filter((a) => !a.startsWith('--'))
   const projectName = positionalArgs[0]
 
   if (!projectName) {
-    console.error('Usage: create-loopzero <project-name> [--template=name] [--bare]')
+    console.error(
+      'Usage: create-loopzero <project-name> [--template=name] [--bare] [--skip-install]',
+    )
     console.error('')
-    console.error('Example:')
-    console.error('  npx create-loopzero my-app')
+    console.error('Templates: default, dashboard, api-only, postgres, saas')
+    console.error('')
+    console.error('Recipes:')
+    console.error(
+      '  npx create-loopzero my-app                    Full LoopZeroUI + agent surface (requires @getloopscale/sdk on npm)',
+    )
+    console.error(
+      '  npx create-loopzero my-app --bare             Minimal Hello LoopZero (no @getloopscale/* deps — always works)',
+    )
     console.error('  npx create-loopzero my-app --template=dashboard')
-    console.error('  npx create-loopzero my-app --bare    (skip @getloopscale/ui defaults)')
+    console.error(
+      '  npx create-loopzero my-app --skip-install     Scaffold files only, run install manually',
+    )
     process.exit(1)
   }
 
@@ -25,21 +50,50 @@ export function main(): void {
   // Parse --bare flag (only applies to default template)
   const bare = args.includes('--bare')
 
+  // Parse --skip-install — useful for smoke testing, monorepo dogfood, air-gapped envs.
+  const skipInstall = args.includes('--skip-install')
+
+  // Parse --backend python | --backend node (Wave 2; multi-value supported)
+  let backends: BackendKind[] = []
+  try {
+    backends = parseBackendFlags(args)
+  } catch (err) {
+    console.error('')
+    console.error(err instanceof Error ? err.message : String(err))
+    process.exit(1)
+  }
+
   const targetDir = resolve(process.cwd(), projectName)
 
   try {
     const suffix = bare ? ' [--bare: skipping LoopZeroUI defaults]' : ''
-    console.log(`\nCreating LoopZero project "${projectName}" (template: ${templateName})${suffix}...\n`)
+    const backendsSuffix = backends.length > 0 ? ` [+services: ${backends.join(', ')}]` : ''
+    console.log(
+      `\nCreating LoopZero project "${projectName}" (template: ${templateName})${suffix}${backendsSuffix}...\n`,
+    )
 
     scaffold(targetDir, projectName, templateName, { bare })
 
+    // Wave 2 — scaffold polyglot services AFTER main scaffold
+    if (backends.length > 0) {
+      scaffoldServices({ targetDir, projectName, backends })
+      console.log(`  ✓ Scaffolded ${String(backends.length)} service(s): ${backends.join(', ')}\n`)
+    }
+
     const pkgManager = detectPkgManager()
-    console.log(`Installing dependencies with ${pkgManager}...\n`)
-    runInstall(targetDir, pkgManager)
+    if (skipInstall) {
+      console.log(`Skipping install (--skip-install). Run \`${pkgManager} install\` manually.\n`)
+    } else {
+      console.log(`Installing dependencies with ${pkgManager}...\n`)
+      runInstall(targetDir, pkgManager)
+    }
 
     console.log(`\n  ✓ Project created at ${targetDir}\n`)
     console.log(`  Next steps:\n`)
     console.log(`    cd ${projectName}`)
+    if (skipInstall) {
+      console.log(`    ${pkgManager} install`)
+    }
     console.log(`    ${pkgManager === 'npm' ? 'npx' : pkgManager} loopzero dev\n`)
   } catch (err) {
     console.error(`\n  ✗ ${(err as Error).message}\n`)

@@ -1,0 +1,13 @@
+{
+  "name": "zero-config-tailwind-fixture",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "loopzero dev",
+    "build": "loopzero build"
+  },
+  "dependencies": {
+    "@getloopscale/ui": "workspace:*",
+    "loopzero": "workspace:*"
+  }
+}

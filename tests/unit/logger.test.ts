@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
-import { logRequest } from '../../packages/loopzero/src/server/logger.js'
-import type { RequestLog } from '../../packages/loopzero/src/server/logger.js'
+import { logRequest } from '../../packages/loopzero/src/server/observability/logger.js'
+import type { RequestLog } from '../../packages/loopzero/src/server/observability/logger.js'
 
 const sampleInfo = {
   method: 'GET',

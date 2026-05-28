@@ -1,9 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import {
-  bunAdapter,
-  buildBun,
-  renderBunEntry,
-} from '../../packages/loopzero/src/adapters/bun.js'
+import { bunAdapter, buildBun, renderBunEntry } from '../../packages/loopzero/src/adapters/bun.js'
 import { VALID_TARGETS } from '../../packages/loopzero/src/adapters/types.js'
 import type { LoopZeroConfig } from '../../packages/loopzero/src/config/schema.js'
 
