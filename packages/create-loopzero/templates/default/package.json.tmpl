@@ -4,12 +4,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "loopzero dev"
+    "dev": "loopzero dev",
+    "build": "loopzero build",
+    "start": "loopzero start",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "loopzero": "^0.1.0-alpha.4",
-    "@getloopscale/sdk": "^1.0.0",
-    "@getloopscale/ui": "^0.11.0-next.0",
+    "loopzero": "^0.2.0",
+    "@getloopscale/sdk": "^1.3.0",
+    "@getloopscale/ui": "^0.13.0",
     "lucide-react": "^0.469.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -17,10 +20,16 @@
     "zod": "^3.24.0"
   },
   "devDependencies": {
+    "@types/node": "^22.10.0",
     "typescript": "^5.7.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "tailwindcss": "^4.0.0",
     "@tailwindcss/vite": "^4.0.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
   }
 }

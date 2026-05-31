@@ -1,0 +1,55 @@
+/**
+ * T1.1 — Assert that loopzero/packages/loopzero/package.json declares
+ * @getloopscale/ui as an optional peerDependency.
+ *
+ * This pins ADR 0018 (loopzero/docs/adr/0018-getloopscale-ui-vite-plugin-contract-versionado.md):
+ * the contract between loopzero and @getloopscale/ui is VERSIONED and declared,
+ * not implicit. The range here is the install-time gate; the runtime gate
+ * is the contract test at tests/integration/contract-getloopscale-ui-vite-plugin.test.ts.
+ */
+import { readFileSync } from 'node:fs'
+import { join, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import { describe, it, expect } from 'vitest'
+
+const PKG_PATH = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '..',
+  '..',
+  'packages',
+  'loopzero',
+  'package.json',
+)
+
+interface LoopZeroPackageJson {
+  peerDependencies?: Record<string, string>
+  peerDependenciesMeta?: Record<string, { optional?: boolean }>
+}
+
+describe('loopzero/packages/loopzero/package.json — @getloopscale/ui peerDep contract (ADR 0018)', () => {
+  const pkg = JSON.parse(readFileSync(PKG_PATH, 'utf-8')) as LoopZeroPackageJson
+
+  it('should declare @getloopscale/ui in peerDependencies', () => {
+    // Given the contract VERSIONADO decision in ADR 0018,
+    // When we read the package.json,
+    // Then @getloopscale/ui must appear as a declared peer.
+    expect(pkg.peerDependencies).toBeDefined()
+    expect(pkg.peerDependencies?.['@getloopscale/ui']).toBeDefined()
+  })
+
+  it('should declare a caret pre-release range for @getloopscale/ui', () => {
+    // Given that UI is in 0.x with -next.X tags,
+    // When we declare the range,
+    // Then it must use caret pre-release semantics (e.g. ^0.12.0-next.0).
+    const range = pkg.peerDependencies?.['@getloopscale/ui'] ?? ''
+    expect(range).toMatch(/^\^\d+\.\d+\.\d+-[a-z]+\.\d+$/)
+  })
+
+  it('should mark @getloopscale/ui as optional in peerDependenciesMeta', () => {
+    // Given that @getloopscale/ui is opt-in (templates api-only/postgres skip it),
+    // When the consumer omits the dep,
+    // Then no install-time error should fire — only mismatch warns.
+    expect(pkg.peerDependenciesMeta?.['@getloopscale/ui']?.optional).toBe(true)
+  })
+})

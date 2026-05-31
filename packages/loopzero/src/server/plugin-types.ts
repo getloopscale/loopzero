@@ -47,3 +47,24 @@ export interface LoopZeroPlugin {
   name: string
   register(app: LoopZeroApp): void | Promise<void>
 }
+
+/**
+ * Identity function for plugin authors. Provides auto-completion + type
+ * inference at the call site (TanStack/Vite/Astro pattern). Pure runtime
+ * no-op — returns the input unchanged.
+ *
+ * @example
+ *   import { definePlugin } from 'loopzero/server'
+ *   export default definePlugin({
+ *     name: 'my-plugin',
+ *     register(app) {
+ *       app.addHook('onRequest', (req) => { ... })
+ *     },
+ *   })
+ *
+ * Equivalent to `const p: LoopZeroPlugin = {...}` but more ergonomic. See
+ * ADR-0008 (D1 + D6) for the rationale.
+ */
+export function definePlugin(plugin: LoopZeroPlugin): LoopZeroPlugin {
+  return plugin
+}
