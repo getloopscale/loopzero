@@ -26,7 +26,7 @@ pnpm dev
 
 ## What is wired
 
-- Native fetch handler via Hono (works on Vercel, CF Workers Node-compat, LoopScaleCloud, local)
+- Native fetch handler via Hono (works on LoopScaleCloud and local)
 - JSON-line stdout logs
 - W3C `traceparent` propagation from incoming headers
 - LoopZero injects `LOOPZERO_SERVICE_NAME` + `LOOPZERO_SERVICE_PORT` env vars
