@@ -1,5 +1,11 @@
 # loopzero
 
+## 0.2.1
+
+### Patch Changes
+
+- Align `loopzero` version with `create-loopzero@0.2.1` per the linked-changeset invariant. `create-loopzero` was bumped on 2026-05-30 to ship the stranger-template fix (`openai/` model id prefix for OpenRouter routing); `loopzero` was left at 0.2.0 by oversight. No functional changes — this is a version-sync patch only.
+
 ## 0.2.0
 
 ### Minor Changes

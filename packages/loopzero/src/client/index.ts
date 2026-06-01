@@ -1,6 +1,10 @@
 export { loopZeroFetch, LoopZeroFetchError } from './loopzero-fetch.js'
 export type { InferResponse, InferQuery, InferBody, LoopZeroFetchOptions } from './loopzero-fetch.js'
 
+// G1 — typed-client Proxy facade over loopZeroFetch.
+export { createAppClient } from './app-client.js'
+export type { CreateAppClientOptions } from './app-client.js'
+
 export { createBatcher } from './batch.js'
 export type {
   Batcher,
