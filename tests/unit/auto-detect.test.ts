@@ -29,10 +29,7 @@ afterEach(() => {
 describe('detectPackage', () => {
   it('happy: real installed package (workspace loopzero detects fine via @vitejs/plugin-react)', () => {
     // packages/loopzero declares @vitejs/plugin-react as a dep.
-    const result = detectPackage(
-      '@vitejs/plugin-react',
-      join(process.cwd(), 'packages/loopzero'),
-    )
+    const result = detectPackage('@vitejs/plugin-react', join(process.cwd(), 'packages/loopzero'))
     expect(result.installed).toBe(true)
     expect(result.version).toMatch(/^\d+\.\d+\.\d+/)
   })
