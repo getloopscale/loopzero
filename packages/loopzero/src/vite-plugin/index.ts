@@ -163,7 +163,24 @@ export async function loopZeroPluginAsync(
     distDir: resolve(projectRoot, '.loopscale'),
   })
 
-  return [loopZeroPlugin(rootOrOptions), ...uiPlugins, ...servicesPlugins, appClientPlugin]
+  // G3 — actions virtual module (`@loopzero/actions`). Always wired; the plugin
+  // emits an empty `{}` facade when `server/actions/` is absent so consumers
+  // can still `import { actions } from '@loopzero/actions'` without breakage.
+  // The `distDir` opt enables `.loopscale/actions.d.ts` emit so TS resolves the
+  // virtual module ambient declaration in consumer apps.
+  const { actionsVirtualModule } = await import('./actions-virtual-module.js')
+  const actionsPlugin = actionsVirtualModule({
+    serverDir: resolve(projectRoot, 'server'),
+    distDir: resolve(projectRoot, '.loopscale'),
+  })
+
+  return [
+    loopZeroPlugin(rootOrOptions),
+    ...uiPlugins,
+    ...servicesPlugins,
+    appClientPlugin,
+    actionsPlugin,
+  ]
 }
 
 /**
