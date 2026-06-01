@@ -12,4 +12,4 @@
  * layouts where `@source` can't follow symlinks. RFC 0008 follow-up
  * tracked at @getloopscale/ui — proper fix lives there.
  */
-@import "@getloopscale/ui/styles.css";
+@import '@getloopscale/ui/styles.css';

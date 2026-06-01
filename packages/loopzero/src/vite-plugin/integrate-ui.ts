@@ -221,9 +221,7 @@ export async function integrateUseLoopZeroUI(
 
   const tailwindPlugins = normalizePluginReturn(tailwindPlugin)
   if (tailwindPlugins === null) {
-    console.warn(
-      `[loopzero] @tailwindcss/vite returned unexpected shape. Skipping auto-config.`,
-    )
+    console.warn(`[loopzero] @tailwindcss/vite returned unexpected shape. Skipping auto-config.`)
     return []
   }
   const uiPlugins = normalizePluginReturn(uiPlugin)
