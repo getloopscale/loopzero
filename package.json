@@ -36,7 +36,8 @@
     "sync:templates": "node scripts/sync-template-versions.mjs --write",
     "check:templates": "node scripts/sync-template-versions.mjs",
     "loopzero-ui:link": "bash scripts/loopzero-ui-link.sh",
-    "loopzero-ui:unlink": "bash scripts/loopzero-ui-unlink.sh"
+    "loopzero-ui:unlink": "bash scripts/loopzero-ui-unlink.sh",
+    "openapi:regen-fixtures": "tsx scripts/regen-openapi-fixtures.ts"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.2",
