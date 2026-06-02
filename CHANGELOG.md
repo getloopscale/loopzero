@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-06-02 (patch — regression fixes exposed by dogfood-app npm-version swap)
+
+### Fixed
+
+- **`generateClientDts` produced invalid TypeScript syntax for routes with path params** (regression in 0.2.1). The codegen emitted `(opts: params: { id: string } & LoopZeroFetchOptions<...>)` — invalid: TS parser reads `params:` as a parameter label, then `{...}` as the type, combination invalid. Fix wraps the intersection in `{ params: {...} }` → `(opts: { params: { id: string } } & LoopZeroFetchOptions<...>)`. Discovered when bumping dogfood-app from `file:` workspace link to `loopzero@^0.2.1` from npm exposed the typecheck failure (TS1005/TS1359/TS1138 in `.loopscale/client.d.ts`). 3 regression tests added (`tests/unit/generate-client-dts.test.ts`): wrap presence, multi-param coverage, parse-error scan via `ts.createSourceFile`. (`packages/loopzero/src/vite-plugin/app-typed-client.ts:206`)
+
+- **`loopzero build` failed to resolve `@loopzero/actions` virtual module** (regression in 0.2.1). `cli/commands/build.ts` invoked sync `loopZeroPlugin()` which returns ONE Plugin (the root) — missing the `@loopzero/actions` + typed-client + services + `@getloopscale/ui` auto-chain that `loopZeroPluginAsync` returns as Plugin[]. Result: `pnpm build` of any G3 consumer (using `useAction(actions.foo)`) failed with `Rollup failed to resolve import "@loopzero/actions"` error. Fix swaps to `loopZeroPluginAsync` + `AdapterBuildContext.makeVitePlugins` type accepts `Plugin[] | Promise<Plugin[]>` + `adapter-node.ts` awaits both client + SSR build calls. 4 regression tests added (`tests/unit/regression-build-uses-loopzero-plugin-async.test.ts`): import-name, async-factory, contract-type, adapter-node-await. (`packages/loopzero/src/cli/commands/build.ts:155`, `packages/loopzero/src/adapters/types.ts:15`, `packages/loopzero/src/adapters/node.ts:34/48`)
+
+### Notes
+
+- create-loopzero bumped 0.2.1 → 0.2.2 to preserve the linked invariant (`tests/smoke/changeset-config.test.ts:50` + ADR 0019 template version sync gate). No functional changes in create-loopzero.
+
 ### Added (P#3 prerequisites — dev-emit hook + plugin-runner pre-route gate, 2026-06-02)
 
 Two additive surfaces unlocked by `@getloopscale/plugin-openapi` (shipped in `loopzero-plugins` 2026-06-02 — see [`@getloopscale/plugin-openapi` CHANGELOG](../../loopzero-plugins/packages/plugin-openapi/CHANGELOG.md)). Both are zero-breaking-change: gated behaviors that only activate when the consumer opts in.
