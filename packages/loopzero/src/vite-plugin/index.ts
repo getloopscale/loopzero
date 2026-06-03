@@ -208,7 +208,7 @@ function buildOptimizeDepsInclude(
   viteOptimizeDeps: readonly string[] | undefined,
 ): string[] {
   const include: string[] = []
-  if (existsSync(resolve(projectRoot, 'node_modules', '@getloopscale', 'ui'))) {
+  if (existsSync(resolve(projectRoot, 'node_modules', '@getloopscale', 'loopzero-ui'))) {
     include.push('@getloopscale/loopzero-ui')
   }
   if (existsSync(resolve(projectRoot, 'node_modules', 'lucide-react'))) {
