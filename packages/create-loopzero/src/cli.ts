@@ -31,10 +31,10 @@ export function main(): void {
     console.error('')
     console.error('Recipes:')
     console.error(
-      '  npx create-loopzero my-app                    Full LoopZeroUI + agent surface (requires @getloopscale/sdk on npm)',
+      '  npx create-loopzero my-app                    Full LoopZeroUI + agent surface (requires @getloopscale/loopzero-sdk on npm)',
     )
     console.error(
-      '  npx create-loopzero my-app --bare             Minimal Hello LoopZero (no @getloopscale/* deps — always works)',
+      '  npx create-loopzero my-app --bare             Minimal Hello LoopZero (no @getloopscale/loopzero-* deps — always works)',
     )
     console.error('  npx create-loopzero my-app --template=dashboard')
     console.error(

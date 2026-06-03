@@ -32,12 +32,12 @@ npx create-loopzero my-app
 cd my-app
 ```
 
-The default scaffold already ships an **agent surface**: a `ChatThread` rendered with [`@getloopscale/ui`](https://npmjs.com/package/@getloopscale/ui), an `/api/chat` endpoint, and `useAgentStream` wired to it. With Node ≥ 22 installed, you can boot it now (`pnpm dev`) — the mock at `server/routes/chat.ts` will echo your messages.
+The default scaffold already ships an **agent surface**: a `ChatThread` rendered with [`@getloopscale/loopzero-ui`](https://npmjs.com/package/@getloopscale/loopzero-ui), an `/api/chat` endpoint, and `useAgentStream` wired to it. With Node ≥ 22 installed, you can boot it now (`pnpm dev`) — the mock at `server/routes/chat.ts` will echo your messages.
 
 ### Step 2 — Install the agent SDK (15 s)
 
 ```bash
-pnpm add @getloopscale/sdk
+pnpm add @getloopscale/loopzero-sdk
 ```
 
 The SDK ships `Agent.prompt` / `Agent.send` / `defineTool` and routes to providers by model id (`claude-*` for Anthropic, `gpt-*` for other providers via the SDK, `ollama/*` for local). It is the canonical way LoopZero talks to LLMs.
@@ -55,7 +55,7 @@ echo "ANTHROPIC_API_KEY=sk-ant-..." >> .env
 Open `server/routes/chat.ts` and swap the body of the handler for this **6-line essence**:
 
 ```typescript
-import { Agent } from '@getloopscale/sdk'
+import { Agent } from '@getloopscale/loopzero-sdk'
 import { defineAgentEndpoint, type AgentEvent } from 'loopzero/server'
 
 export const POST = defineAgentEndpoint({
@@ -77,7 +77,7 @@ export const POST = defineAgentEndpoint({
 
 Five things to notice:
 - `Agent.prompt(message, options)` is the SDK's one-shot helper — create → send → wait → dispose under the hood.
-- The model id (`claude-sonnet-4-5-20250929`) picks the provider via the SDK. Use a `gpt-*` id for other providers, `ollama/llama3.2:3b` for local — full matrix in [`@getloopscale/sdk` docs](https://www.npmjs.com/package/@getloopscale/sdk).
+- The model id (`claude-sonnet-4-5-20250929`) picks the provider via the SDK. Use a `gpt-*` id for other providers, `ollama/llama3.2:3b` for local — full matrix in [`@getloopscale/loopzero-sdk` docs](https://www.npmjs.com/package/@getloopscale/loopzero-sdk).
 - **`throwOnError: true`** turns provider rejections (401, rate limit, etc.) into thrown `AgentRunError` — caught in one place, surfaced via `yield { type: 'error' }`. No silent error swallowing.
 - `yield { type: 'error', ... }` surfaces in the chat thread as a red `AgentErrorCard` (already wired by the default scaffold).
 - `useAgentStream` on the client already attaches `X-LoopZero-Action: 1` so the framework's CSRF gate accepts your POST.
@@ -95,10 +95,10 @@ Open http://localhost:3000, type a message, hit Send. The chat thread renders th
 | Capability | Where it lives |
 |---|---|
 | File-based routing → `app/page.tsx` is `/` | LoopZero (`app/**`) |
-| Chat UI (`ChatThread`, `ChatMessage`, `ChatComposer`, `AgentErrorCard`) | `@getloopscale/ui` |
+| Chat UI (`ChatThread`, `ChatMessage`, `ChatComposer`, `AgentErrorCard`) | `@getloopscale/loopzero-ui` |
 | Agent endpoint primitive (`defineAgentEndpoint`, SSE wire) | LoopZero (`loopzero/server`) |
 | Client hook (`useAgentStream`) with auto CSRF + cleanup | LoopZero (`loopzero/client`) |
-| LLM call (`Agent.prompt`, provider routing, error model) | `@getloopscale/sdk` |
+| LLM call (`Agent.prompt`, provider routing, error model) | `@getloopscale/loopzero-sdk` |
 | Secure session, deploy adapters, type-safe routes | LoopZero (all-in-one) |
 
 ### Next steps
@@ -387,16 +387,16 @@ A polyglot sidecar (Python or Node service, declared via `services: {}` in `loop
 |---|:---:|---|
 | Login, sessions, encrypted cookies | ✅ | — |
 | CRUD users + admin panel | ✅ | — |
-| Agent chat via `@getloopscale/sdk` | ✅ | — |
+| Agent chat via `@getloopscale/loopzero-sdk` | ✅ | — |
 | Stripe billing + webhooks | ✅ | — |
 | Jobs (`defineJob`) + crons (`defineCron`) | ✅ | Node sidecar **only** if you need workers scaled independently from the app |
-| Telegram / Discord bot (via `@getloopscale/gateway-*`) | ✅ | — |
+| Telegram / Discord bot (via `@getloopscale/loopzero-gateway-*`) | ✅ | — |
 | ML inference (sentence-transformers, scikit-learn, PyTorch) | ⚠️ painful in TS | ✅ Python sidecar |
 | OCR / heavy PDF parsing (Tesseract, pdfplumber) | ⚠️ painful in TS | ✅ Python sidecar |
 | Integrating an existing Node monolith / legacy API | ❌ | ✅ Node sidecar as reverse proxy `/api/legacy/*` |
 | Microservice isolation (separate scaling, separate deploy) | depends | ✅ Node sidecar if isolation matters |
 
-**The rule:** if the use case is comfortable in TS, use `server/`. If it needs another language's library ecosystem or operational isolation, add a sidecar. **Sidecars complement the TS app; they do not substitute it.** The agent runtime stays in TS via `@getloopscale/sdk` in all cases (Wave 2 priority — additional language-native SDKs are deferred, not banned, per [ADR-0012](docs/adr/0012-mission-expansion-agent-products-on-like-vercel-runtime.md)).
+**The rule:** if the use case is comfortable in TS, use `server/`. If it needs another language's library ecosystem or operational isolation, add a sidecar. **Sidecars complement the TS app; they do not substitute it.** The agent runtime stays in TS via `@getloopscale/loopzero-sdk` in all cases (Wave 2 priority — additional language-native SDKs are deferred, not banned, per [ADR-0012](docs/adr/0012-mission-expansion-agent-products-on-like-vercel-runtime.md)).
 
 **`services: {}` is empty by default.** A user who never opens that key in `loopzero.config.ts` gets a full agent product end-to-end with the existing LoopZero primitives — same as today.
 
@@ -439,8 +439,8 @@ LoopZero sits inside the [`getloopscale`](https://getloopscale.com) product fami
 
 | Sibling | Repo | Direction | How it relates | Status |
 |---------|------|-----------|----------------|:------:|
-| **`@getloopscale/sdk`** — agent runtime (`Agent.create`, `Agent.send`, `Run.stream`, provider abstraction, tool runtime, conversation persistence) | `loopzero-sdk/packages/sdk` | LoopZero ← sibling | **Workspace dep** via `pnpm-workspace.yaml` → `../loopzero-sdk/packages/sdk`. Six framework files consume it (`server/agent/*`, `server/define/define-agent-tool.ts`). Locked premise — not "evaluate vs alternatives". | ✅ Wired |
-| **`@getloopscale/ui`** — React component library (chat surface, theme system, design tokens) | `loopzero-ui/` | LoopZero ← sibling | **npm dep** via published `@getloopscale/ui` package (`^0.11.0-next.0`). Framework auto-injects `<LoopZeroUIProvider>` via `loopzero/vite-plugin` when the package is detected. Ten+ files consume it. **Not** linked as a workspace package — local edits to `loopzero-ui/` require a publish to land in LoopZero. | ✅ Wired (npm) |
+| **`@getloopscale/loopzero-sdk`** — agent runtime (`Agent.create`, `Agent.send`, `Run.stream`, provider abstraction, tool runtime, conversation persistence) | `loopzero-sdk/packages/sdk` | LoopZero ← sibling | **Workspace dep** via `pnpm-workspace.yaml` → `../loopzero-sdk/packages/sdk`. Six framework files consume it (`server/agent/*`, `server/define/define-agent-tool.ts`). Locked premise — not "evaluate vs alternatives". | ✅ Wired |
+| **`@getloopscale/loopzero-ui`** — React component library (chat surface, theme system, design tokens) | `loopzero-ui/` | LoopZero ← sibling | **npm dep** via published `@getloopscale/loopzero-ui` package (`^0.11.0-next.0`). Framework auto-injects `<LoopZeroUIProvider>` via `loopzero/vite-plugin` when the package is detected. Ten+ files consume it. **Not** linked as a workspace package — local edits to `loopzero-ui/` require a publish to land in LoopZero. | ✅ Wired (npm) |
 | **`loopzero` → LoopScaleCloud** — managed platform / control plane (Go-based: K8s operators, Helm charts, hosted Postgres + Redis, secret rotation, audit log persistence, distributed rate-limiter store) | `loopzero/` | LoopZero → sibling | **The principal deploy target.** The `loopscale-cloud` deploy adapter does not exist yet (`packages/loopzero/src/adapters/loopscale-cloud.ts` is the next milestone after 0.4.0). **However:** LoopZero's pluggable interfaces (`JobBackend`, `UsageStorageAdapter`, `RateLimitStorageAdapter`, structured logging to stdout) were designed specifically so LoopScaleCloud "slots in" without modifying framework code — per [ADR-0002](docs/adr/0002-job-backend-interface-neutral-contract.md). | 🟡 **Primary target — adapter on roadmap, interfaces ready** |
 | **`loopzero-plugins`** — first-party plugin registry. Today: **1 package shipping** (`@getloopscale/loopzero-plugin-cors` v0.1.0, 2026-Q3). Two proposed: `@getloopscale/loopzero-plugin-sentry` + `@getloopscale/loopzero-plugin-i18n`. Six more demand-gated. | `loopzero-plugins/` | LoopZero → sibling (the sibling consumes the framework, not the other way around) | **Zero coupling in framework core.** Apps install plugins explicitly (`pnpm add @getloopscale/loopzero-plugin-cors`) and wire them via `defineConfig({ plugins: [...] })`. The sibling consumes LoopZero via npm `peerDependencies` + the `LoopZeroPlugin { name, register(app) }` SDK ([ADR-0008](docs/adr/0008-loopzeroplugin-is-the-canonical-sdk.md)). The "moderate roadmap" strategy that governs which plugins ship lives in [ADR-0011](docs/adr/0011-moderate-plugin-roadmap-strategy.md) here, and the authoring guide in [`docs/concepts/plugins.md`](docs/concepts/plugins.md) §7. | 🌱 **First plugin shipping** |
 
@@ -448,8 +448,8 @@ LoopZero sits inside the [`getloopscale`](https://getloopscale.com) product fami
 
 - **LoopScaleCloud is the strategic target** — the framework's pluggable interfaces (`JobBackend`, `UsageStorageAdapter`, `RateLimitStorageAdapter`) are already designed for it; adapter ships next milestone.
 - Other in-tree adapters exist as **opt-in compatibility surfaces** — present in the codebase, but not promoted and not validated end-to-end by the team. They reject `services: {}` non-empty by design (Wave 2).
-- The agent runtime (`@getloopscale/sdk`) is required for any agent feature — if you only need routing/auth/SSR/jobs, you don't have to use it.
-- The UI library (`@getloopscale/ui`) is opt-in but the default scaffold bundles it; if you swap it out, the framework's auto-injection becomes a no-op.
+- The agent runtime (`@getloopscale/loopzero-sdk`) is required for any agent feature — if you only need routing/auth/SSR/jobs, you don't have to use it.
+- The UI library (`@getloopscale/loopzero-ui`) is opt-in but the default scaffold bundles it; if you swap it out, the framework's auto-injection becomes a no-op.
 - A user can clone LoopZero and run `pnpm install && pnpm dev` without cloning the `loopzero` (Go) sibling — non-LoopScaleCloud paths are fully self-contained.
 - **Plugins are opt-in additions, not framework features.** `loopzero-plugins` lives next to LoopZero, not inside it. Install only what you need; the framework core ships nothing from this repo. The plugin SDK they consume (`LoopZeroPlugin`, `definePlugin`) is in `loopzero/server` — you can author your own under `@<scope>/loopzero-plugin-<name>` without permission.
 

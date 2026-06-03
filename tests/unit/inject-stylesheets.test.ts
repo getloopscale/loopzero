@@ -4,7 +4,7 @@ import { injectStylesheets } from '../../packages/loopzero/src/vite-plugin/injec
 
 /**
  * Perf fix 2026-05-22: HTML response in dev SSR was missing <link> tags
- * for `@getloopscale/ui/styles.css`. Browser only fetched CSS after JS
+ * for `@getloopscale/loopzero-ui/styles.css`. Browser only fetched CSS after JS
  * executed the `import 'styles.css'` — pushing LCP to 9+ seconds.
  *
  * Fix: framework injects `<link rel="stylesheet">` into the HTML head
@@ -14,16 +14,16 @@ import { injectStylesheets } from '../../packages/loopzero/src/vite-plugin/injec
 const BASE_HTML = `<!doctype html><html><head><title>x</title></head><body><div id="root"></div></body></html>`
 
 describe('injectStylesheets', () => {
-  it('injects <link> for @getloopscale/ui/styles.css when package is present + isDev=true', () => {
+  it('injects <link> for @getloopscale/loopzero-ui/styles.css when package is present + isDev=true', () => {
     const result = injectStylesheets(BASE_HTML, {
       isDev: true,
-      hasPackage: (name) => name === '@getloopscale/ui',
+      hasPackage: (name) => name === '@getloopscale/loopzero-ui',
     })
     expect(result.injected.length).toBeGreaterThan(0)
-    expect(result.html).toContain('<link rel="stylesheet" href="/@id/@getloopscale/ui/styles.css"')
+    expect(result.html).toContain('<link rel="stylesheet" href="/@id/@getloopscale/loopzero-ui/styles.css"')
     // Tag lands inside <head>, not in body
     const headSegment = result.html.split('</head>')[0] ?? ''
-    expect(headSegment).toContain('@getloopscale/ui/styles.css')
+    expect(headSegment).toContain('@getloopscale/loopzero-ui/styles.css')
   })
 
   it('does NOT inject when isDev=false (prod build handles CSS via bundle)', () => {
@@ -35,7 +35,7 @@ describe('injectStylesheets', () => {
     expect(result.html).toBe(BASE_HTML)
   })
 
-  it('does NOT inject when @getloopscale/ui is not in node_modules', () => {
+  it('does NOT inject when @getloopscale/loopzero-ui is not in node_modules', () => {
     const result = injectStylesheets(BASE_HTML, {
       isDev: true,
       hasPackage: () => false,
@@ -45,14 +45,14 @@ describe('injectStylesheets', () => {
   })
 
   it('idempotent: skips injection if href already present', () => {
-    const htmlWithLink = `<!doctype html><html><head><link rel="stylesheet" href="/@id/@getloopscale/ui/styles.css" /></head><body></body></html>`
+    const htmlWithLink = `<!doctype html><html><head><link rel="stylesheet" href="/@id/@getloopscale/loopzero-ui/styles.css" /></head><body></body></html>`
     const result = injectStylesheets(htmlWithLink, {
       isDev: true,
       hasPackage: () => true,
     })
     expect(result.injected).toEqual([])
     // Only one occurrence
-    const matches = result.html.match(/@getloopscale\/ui\/styles\.css/g) ?? []
+    const matches = result.html.match(/@getloopscale\/loopzero-ui\/styles\.css/g) ?? []
     expect(matches.length).toBe(1)
   })
 

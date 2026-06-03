@@ -20,7 +20,7 @@ import {
   type QuickAction,
   type CommandItem,
   type ToolCallStatus,
-} from '@getloopscale/ui'
+} from '@getloopscale/loopzero-ui'
 import { Sparkles, Wrench, RotateCcw, Command } from 'lucide-react'
 import { useAgentStream } from 'loopzero/client'
 

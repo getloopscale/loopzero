@@ -20,7 +20,7 @@ Open the printed URL. The default surface is a chat composer wired to `server/ro
 ## Templates
 
 - **default** (this one) — LoopZeroUI chat composer + agent route.
-- **`--bare`** — Hello LoopZero with no `@getloopscale/*` deps. Use this when you want a clean structure to grow into or when the SDK isn't on your registry yet.
+- **`--bare`** — Hello LoopZero with no `@getloopscale/loopzero-*` deps. Use this when you want a clean structure to grow into or when the SDK isn't on your registry yet.
 - **dashboard** — nested layouts + sidebar.
 - **api-only** — server routes without React.
 - **postgres** — Drizzle ORM + migrations.
@@ -31,7 +31,7 @@ Open the printed URL. The default surface is a chat composer wired to `server/ro
 - **`.env` → `process.env`**. Edit `.env`; restart the dev server. Server routes read `process.env.MY_KEY` directly.
 - **`.loopscale/` build output cleanup** on every `loopzero build`.
 - **`.loopzero/agents/` LRU GC** on every `loopzero dev` startup (default cap: 100 agents).
-- **Tailwind + `@getloopscale/ui` styling** auto-configured when `@getloopscale/ui` is in your `package.json` AND no consumer `tailwind.config.*` is present. This project ships an explicit `tailwind.config.ts` because the LoopZeroUI v3 surface still requires it. The zero-config path lands when `@getloopscale/ui` ships its Vite plugin (cross-repo work, pending sign-off).
+- **Tailwind + `@getloopscale/loopzero-ui` styling** auto-configured when `@getloopscale/loopzero-ui` is in your `package.json` AND no consumer `tailwind.config.*` is present. This project ships an explicit `tailwind.config.ts` because the LoopZeroUI v3 surface still requires it. The zero-config path lands when `@getloopscale/loopzero-ui` ships its Vite plugin (cross-repo work, pending sign-off).
 
 For the full story of what's automatic vs deliberate, see [docs.getloopscale.com/zero-config](https://docs.getloopscale.com/zero-config) (or your local `node_modules/loopzero/docs/concepts/zero-config.md`).
 
@@ -62,12 +62,12 @@ postcss.config.js     PostCSS pipeline (Tailwind + autoprefixer)
 | `npx loopzero generate route foo` | Scaffold a new server route |
 | `npx loopzero routes` | List all routes + actions detected |
 
-## What if `npm install` fails on `@getloopscale/sdk`?
+## What if `npm install` fails on `@getloopscale/loopzero-sdk`?
 
-The agent SDK is in soft-release while the npm publish is operator-deferred. If you hit `404 Not Found` for `@getloopscale/sdk`:
+The agent SDK is in soft-release while the npm publish is operator-deferred. If you hit `404 Not Found` for `@getloopscale/loopzero-sdk`:
 
-- **Quick path**: re-scaffold with `--bare` — Hello LoopZero without any `@getloopscale/*` deps.
-- **Inside the LoopZero monorepo**: replace `"@getloopscale/sdk": "^1.0.0"` with `"workspace:*"` in `package.json`.
+- **Quick path**: re-scaffold with `--bare` — Hello LoopZero without any `@getloopscale/loopzero-*` deps.
+- **Inside the LoopZero monorepo**: replace `"@getloopscale/loopzero-sdk": "^1.0.0"` with `"workspace:*"` in `package.json`.
 - **Wait**: track the publish at https://github.com/getloopscale/loopzero-sdk.
 
 ## License

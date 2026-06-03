@@ -1,12 +1,12 @@
 import './globals.css'
 
 import { Outlet } from 'react-router'
-import { TopNav, ThemeSwitcher, ThemeScript, Badge, Tooltip } from '@getloopscale/ui'
+import { TopNav, ThemeSwitcher, ThemeScript, Badge, Tooltip } from '@getloopscale/loopzero-ui'
 import { Bot } from 'lucide-react'
 
 /**
  * Root layout. The LoopZeroUI provider is auto-injected by loopzero/vite-plugin
- * when @getloopscale/ui is detected — do not wrap manually here (double provider
+ * when @getloopscale/loopzero-ui is detected — do not wrap manually here (double provider
  * resets persisted theme state).
  *
  * ThemeScript renders an inline script that runs BEFORE hydration and sets

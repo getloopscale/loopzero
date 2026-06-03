@@ -1,7 +1,7 @@
 /**
  * Telegram bot — same agent that runs in the web chat.
  *
- * Pattern (from @getloopscale/gateway-telegram README):
+ * Pattern (from @getloopscale/loopzero-gateway-telegram README):
  *
  *   1. `TelegramAdapter` wraps grammy + the BasePlatformAdapter contract.
  *   2. `GatewayRunner` orchestrates adapters; the handler receives a
@@ -15,9 +15,9 @@
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { Agent } from '@getloopscale/sdk'
-import { GatewayRunner } from '@getloopscale/gateway'
-import { TelegramAdapter } from '@getloopscale/gateway-telegram'
+import { Agent } from '@getloopscale/loopzero-sdk'
+import { GatewayRunner } from '@getloopscale/loopzero-gateway'
+import { TelegramAdapter } from '@getloopscale/loopzero-gateway-telegram'
 import { loadEnv } from 'loopzero/server'
 
 import { buildTools } from './tools/index.js'

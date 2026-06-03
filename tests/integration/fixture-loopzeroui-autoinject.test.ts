@@ -8,11 +8,11 @@ import { safeClose } from './helpers/safe-close.js'
 const FIXTURE = resolve(__dirname, '../../fixtures/loopzeroui-autoinject')
 
 describe('T9.1 — loopzeroui-autoinject fixture (structure)', () => {
-  it('declares @getloopscale/ui in package.json', () => {
+  it('declares @getloopscale/loopzero-ui in package.json', () => {
     const pkg = JSON.parse(readFileSync(resolve(FIXTURE, 'package.json'), 'utf-8')) as {
       dependencies?: Record<string, string>
     }
-    expect(pkg.dependencies?.['@getloopscale/ui']).toBeDefined()
+    expect(pkg.dependencies?.['@getloopscale/loopzero-ui']).toBeDefined()
   })
 
   it('config enables ui with noir theme + cdn fonts', () => {
@@ -21,9 +21,9 @@ describe('T9.1 — loopzeroui-autoinject fixture (structure)', () => {
     expect(src).toMatch(/fonts:\s*['"]cdn['"]/)
   })
 
-  it('app/page.tsx does NOT import @getloopscale/ui directly', () => {
+  it('app/page.tsx does NOT import @getloopscale/loopzero-ui directly', () => {
     const src = readFileSync(resolve(FIXTURE, 'app/page.tsx'), 'utf-8')
-    expect(src).not.toMatch(/from\s+['"]@getloopscale\/ui['"]/)
+    expect(src).not.toMatch(/from\s+['"]@getloopscale\/loopzero-ui['"]/)
   })
 
   it('has README + index.html', () => {

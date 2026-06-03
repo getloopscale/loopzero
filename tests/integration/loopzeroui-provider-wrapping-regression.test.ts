@@ -1,7 +1,7 @@
 /**
  * Regression — chat surface root layouts:
  *   1. MUST NOT manually wrap `<LoopZeroUIProvider>` — the framework
- *      auto-injects it via `loopzero/vite-plugin` when @getloopscale/ui is
+ *      auto-injects it via `loopzero/vite-plugin` when @getloopscale/loopzero-ui is
  *      detected. Double providers reset persisted theme state.
  *   2. MUST render `<ThemeScript />` — emits an inline `<script>` that
  *      runs BEFORE hydration and sets `data-theme` / `data-mode` on

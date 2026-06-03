@@ -85,7 +85,7 @@ export interface LoopZeroPluginOptions {
    * — Vite cannot trace those without a hint, and the browser receives a
    * `Failed to resolve module specifier '<pkg>'` error.
    *
-   * Default targets pre-bundled regardless: `@getloopscale/ui`, `lucide-react`.
+   * Default targets pre-bundled regardless: `@getloopscale/loopzero-ui`, `lucide-react`.
    *
    * Example:
    *   viteOptimizeDeps: ['mermaid']
@@ -136,7 +136,7 @@ function findConsumerConfig(projectRoot: string, basename: string): string | und
  * `plugins` array.
  *
  * Consumers should prefer `await loopZeroPluginAsync(...)` over `loopZeroPlugin(...)`
- * when they want @getloopscale/ui + @tailwindcss/vite auto-chaining. The sync
+ * when they want @getloopscale/loopzero-ui + @tailwindcss/vite auto-chaining. The sync
  * factory remains for backward compatibility and tests.
  */
 export async function loopZeroPluginAsync(
@@ -197,7 +197,7 @@ export async function loopZeroPluginAsync(
 
 /**
  * Build the `optimizeDeps.include` array Vite uses to pre-bundle heavy
- * deps at server startup. Detects `@getloopscale/ui` and `lucide-react` in
+ * deps at server startup. Detects `@getloopscale/loopzero-ui` and `lucide-react` in
  * the consumer's `node_modules` (auto-include) and appends user-declared
  * peer deps via `viteOptimizeDeps` (e.g., `mermaid` for plugin-canvas
  * — without this hint Vite fails to resolve dynamic `import('mermaid')`
@@ -209,7 +209,7 @@ function buildOptimizeDepsInclude(
 ): string[] {
   const include: string[] = []
   if (existsSync(resolve(projectRoot, 'node_modules', '@getloopscale', 'ui'))) {
-    include.push('@getloopscale/ui')
+    include.push('@getloopscale/loopzero-ui')
   }
   if (existsSync(resolve(projectRoot, 'node_modules', 'lucide-react'))) {
     include.push('lucide-react')
@@ -291,7 +291,7 @@ export function loopZeroPlugin(rootOrOptions?: string | LoopZeroPluginOptions): 
     },
 
     // Vite calls this hook (sync return is fine — no awaits left after
-    // the auto-chain moved to loopZeroPluginAsync). The @getloopscale/ui +
+    // the auto-chain moved to loopZeroPluginAsync). The @getloopscale/loopzero-ui +
     // @tailwindcss/vite auto-chain lives in `loopZeroPluginAsync` because
     // Vite drops plugins returned from a child plugin's config() hook.
     config() {
@@ -300,7 +300,7 @@ export function loopZeroPlugin(rootOrOptions?: string | LoopZeroPluginOptions): 
 
       // Perf: pre-bundle heavy deps at server startup (not on first request).
       // Without this, a cold `pnpm dev` takes ~10s before serving `/` because
-      // Vite discovers @getloopscale/ui mid-request and stops to bundle it.
+      // Vite discovers @getloopscale/loopzero-ui mid-request and stops to bundle it.
       // Measured 2026-05-22: cold first GET / = 10s → ~1s with includes wired.
       // See https://vite.dev/guide/dep-pre-bundling — "lazy dependency
       // discovery" is the canonical mitigation.
@@ -577,7 +577,7 @@ export function loopZeroPlugin(rootOrOptions?: string | LoopZeroPluginOptions): 
 
       // P#3 T1.1 — Dev-mode OpenAPI emit (ADR D3 + D4 + EC-8). Gated on
       // config.openapi !== undefined. On boot + on route file change, re-run
-      // emitOpenApi so /api/docs/openapi.json (served by @getloopscale/plugin-openapi)
+      // emitOpenApi so /api/docs/openapi.json (served by @getloopscale/loopzero-plugin-openapi)
       // is always fresh. Best-effort: errors swallowed via reEmitOpenApi's
       // try/catch — never throws out of the watcher handler (would crash
       // Vite dev).

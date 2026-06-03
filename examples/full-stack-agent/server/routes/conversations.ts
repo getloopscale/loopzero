@@ -8,7 +8,7 @@ import { defineRoute } from 'loopzero/server'
  * `<cwd>/.loopzero/agents/`. Returns id + last-modified timestamp per dir.
  * Used by `/history` page to show recent conversations.
  *
- * Each conversation maps to one `Agent.getOrCreate(<id>)` from @getloopscale/sdk
+ * Each conversation maps to one `Agent.getOrCreate(<id>)` from @getloopscale/loopzero-sdk
  * (the SDK auto-persists turns in `messages.jsonl` inside each dir).
  */
 export const GET = defineRoute({

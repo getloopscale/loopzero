@@ -1,4 +1,4 @@
-# @getloopscale/example-full-stack-agent
+# @getloopscale/loopzero-example-full-stack-agent
 
 ## 0.0.1
 

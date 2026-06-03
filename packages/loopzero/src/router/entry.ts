@@ -14,13 +14,13 @@ export function generateEntryClient(ssr?: boolean, opts: EntryClientOptions = {}
   if (opts.loopZeroUI) {
     loopZeroUIImports.push(
       `// T2.2 — LoopZeroUI CSS auto-injected (config.ui)`,
-      `import '@getloopscale/ui/styles.css'`,
+      `import '@getloopscale/loopzero-ui/styles.css'`,
     )
     const fontsModule = opts.loopZeroUI.fonts === 'cdn' ? 'fonts-cdn.css' : 'fonts.css'
     loopZeroUIImports.push(
-      `import '@getloopscale/ui/${fontsModule}'`,
+      `import '@getloopscale/loopzero-ui/${fontsModule}'`,
       `// T2.3 — LoopZeroUIProvider auto-wraps RouterProvider`,
-      `import { LoopZeroUIProvider } from '@getloopscale/ui'`,
+      `import { LoopZeroUIProvider } from '@getloopscale/loopzero-ui'`,
     )
   }
 

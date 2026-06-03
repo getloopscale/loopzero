@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Card, EmptyState, Badge } from '@getloopscale/ui'
+import { Card, EmptyState, Badge } from '@getloopscale/loopzero-ui'
 import { History } from 'lucide-react'
 
 interface Conversation {

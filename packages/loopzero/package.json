@@ -75,7 +75,7 @@
     "zod-to-json-schema": "^3.24.0"
   },
   "peerDependencies": {
-    "@getloopscale/ui": "^0.13.0",
+    "@getloopscale/loopzero-ui": "^0.13.0",
     "db0": "^0.3.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -85,7 +85,7 @@
     "zod": "^3.24.0"
   },
   "peerDependenciesMeta": {
-    "@getloopscale/ui": {
+    "@getloopscale/loopzero-ui": {
       "optional": true
     },
     "db0": {
@@ -102,7 +102,7 @@
     "@types/busboy": "^1.5.4",
     "@types/pg": "^8.20.0",
     "@types/picomatch": "^4.0.0",
-    "@getloopscale/sdk": "workspace:*",
+    "@getloopscale/loopzero-sdk": "workspace:*",
     "better-sqlite3": "^12.10.0",
     "db0": "^0.3.0",
     "pg": "^8.21.0",

@@ -2,11 +2,11 @@ import { describe, it, expect } from 'vitest'
 import { generateEntryClient } from '../../packages/loopzero/src/router/entry.js'
 
 describe('generateEntryClient — LoopZeroUIProvider wrap (T2.3)', () => {
-  it('imports LoopZeroUIProvider from @getloopscale/ui when enabled', () => {
+  it('imports LoopZeroUIProvider from @getloopscale/loopzero-ui when enabled', () => {
     const out = generateEntryClient(false, {
       loopZeroUI: { fonts: 'bundled', theme: 'violet-forge' },
     })
-    expect(out).toContain("import { LoopZeroUIProvider } from '@getloopscale/ui'")
+    expect(out).toContain("import { LoopZeroUIProvider } from '@getloopscale/loopzero-ui'")
   })
 
   it('wraps RouterProvider in LoopZeroUIProvider when enabled', () => {
@@ -35,7 +35,7 @@ describe('generateEntryClient — LoopZeroUIProvider wrap (T2.3)', () => {
   it('does NOT wrap when loopZeroUI disabled', () => {
     const out = generateEntryClient(false)
     expect(out).not.toContain('LoopZeroUIProvider')
-    expect(out).not.toContain('@getloopscale/ui')
+    expect(out).not.toContain('@getloopscale/loopzero-ui')
   })
 
   it('preserves SSR variant (hydrateRoot) with LoopZeroUIProvider wrap', () => {

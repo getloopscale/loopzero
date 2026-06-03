@@ -155,7 +155,7 @@ async function runAdapterBuild(
   //
   // 0.2.2 regression fix: switched sync `loopZeroPlugin()` → `loopZeroPluginAsync()` so the
   // returned Plugin[] includes the @loopzero/actions virtual module + typed-client +
-  // services + @getloopscale/ui auto-chain. Without async, build-time Rollup couldn't
+  // services + @getloopscale/loopzero-ui auto-chain. Without async, build-time Rollup couldn't
   // resolve `@loopzero/actions` even though dev-time Vite (which already used async)
   // could. See https://github.com/getloopscale/loopzero/commits — 0.2.2 changelog.
   const { loopZeroPluginAsync } = await import('../../vite-plugin/index.js')

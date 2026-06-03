@@ -20,16 +20,16 @@ const code = src
   .join('\n')
 
 describe('examples/full-stack-agent/server/telegram-bot.ts', () => {
-  it('imports Agent from @getloopscale/sdk', () => {
-    expect(src).toMatch(/import\s+\{\s*Agent\s*\}\s+from\s+['"]@getloopscale\/sdk['"]/)
+  it('imports Agent from @getloopscale/loopzero-sdk', () => {
+    expect(src).toMatch(/import\s+\{\s*Agent\s*\}\s+from\s+['"]@getloopscale\/loopzero-sdk['"]/)
   })
 
-  it('imports GatewayRunner from @getloopscale/gateway', () => {
-    expect(src).toMatch(/import\s+\{\s*GatewayRunner\s*\}\s+from\s+['"]@getloopscale\/gateway['"]/)
+  it('imports GatewayRunner from @getloopscale/loopzero-gateway', () => {
+    expect(src).toMatch(/import\s+\{\s*GatewayRunner\s*\}\s+from\s+['"]@getloopscale\/loopzero-gateway['"]/)
   })
 
-  it('imports TelegramAdapter from @getloopscale/gateway-telegram', () => {
-    expect(src).toMatch(/TelegramAdapter\s*\}\s+from\s+['"]@getloopscale\/gateway-telegram['"]/)
+  it('imports TelegramAdapter from @getloopscale/loopzero-gateway-telegram', () => {
+    expect(src).toMatch(/TelegramAdapter\s*\}\s+from\s+['"]@getloopscale\/loopzero-gateway-telegram['"]/)
   })
 
   it('imports buildTools from ./tools/index.js', () => {

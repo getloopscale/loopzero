@@ -1,5 +1,5 @@
 /**
- * Regression — @getloopscale/ui v0.6.3 renamed `Message` → `UIMessage` and
+ * Regression — @getloopscale/loopzero-ui v0.6.3 renamed `Message` → `UIMessage` and
  * replaced `content: string` with `parts: UIMessagePart[]`. The old API
  * shape compiled silently (TS treated the missing export as `any` in the
  * import) but threw at runtime:
@@ -25,7 +25,7 @@ const SURFACES = [
   'packages/create-loopzero/templates/default/app/page.tsx',
 ]
 
-describe('UIMessage migration regression (@getloopscale/ui v0.6.3)', () => {
+describe('UIMessage migration regression (@getloopscale/loopzero-ui v0.6.3)', () => {
   for (const surface of SURFACES) {
     describe(surface, () => {
       const content = readFileSync(resolve(REPO, surface), 'utf8')

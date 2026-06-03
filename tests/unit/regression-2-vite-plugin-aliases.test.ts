@@ -16,7 +16,7 @@ import { loopZeroPlugin } from '../../packages/loopzero/src/vite-plugin/index.js
  * these tests fail.
  *
  * NOTE: config() became async after T3.3 (zero-config-polish) — it now
- * awaits integrateUseLoopZeroUI() for @getloopscale/ui auto-config. Tests await.
+ * awaits integrateUseLoopZeroUI() for @getloopscale/loopzero-ui auto-config. Tests await.
  */
 
 const EXPECTED_SUBPATHS = [

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Badge, Button, Card } from '@getloopscale/ui'
+import { Badge, Button, Card } from '@getloopscale/loopzero-ui'
 import { AlertTriangle, Bug, CheckCircle2, Eye, EyeOff, KeyRound, Sparkles } from 'lucide-react'
 
 interface Action {

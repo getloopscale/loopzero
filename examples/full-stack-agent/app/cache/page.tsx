@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Card, Badge, Button } from '@getloopscale/ui'
+import { Card, Badge, Button } from '@getloopscale/loopzero-ui'
 import { Zap, RefreshCw, Trash2 } from 'lucide-react'
 
 interface QuoteResponse {

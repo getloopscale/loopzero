@@ -1,4 +1,4 @@
-import { Card } from '@getloopscale/ui'
+import { Card } from '@getloopscale/loopzero-ui'
 import { Settings as SettingsIcon } from 'lucide-react'
 
 /**
@@ -27,12 +27,12 @@ const ROWS: Row[] = [
   },
   {
     label: 'SDK',
-    value: '@getloopscale/sdk · Agent.getOrCreate + Run.stream',
+    value: '@getloopscale/loopzero-sdk · Agent.getOrCreate + Run.stream',
     hint: 'Conversation auto-persisted under .loopzero/agents/<id>/messages.jsonl',
   },
   {
     label: 'UI library',
-    value: '@getloopscale/ui ^0.5.1-next.0',
+    value: '@getloopscale/loopzero-ui ^0.5.1-next.0',
     hint: 'Tailwind v4 zero-config via @tailwindcss/vite + ./vite-plugin',
   },
 ]

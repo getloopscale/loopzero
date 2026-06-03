@@ -8,7 +8,7 @@ import { integrateUseLoopZeroUI } from '../../packages/loopzero/src/vite-plugin/
 
 /**
  * T3.2 — `integrateUseLoopZeroUI` tests. Mocks `detectPackage` AND the
- * dynamic imports of `@tailwindcss/vite` + `@getloopscale/ui/vite-plugin`.
+ * dynamic imports of `@tailwindcss/vite` + `@getloopscale/loopzero-ui/vite-plugin`.
  * Covers happy path + EC-5 (default-export validation) + EC-6 (return-shape).
  */
 
@@ -20,8 +20,8 @@ vi.mock('@tailwindcss/vite', () => ({
   default: () => ({ name: '@tailwindcss/vite' }),
 }))
 
-vi.mock('@getloopscale/ui/vite-plugin', () => ({
-  default: () => ({ name: '@getloopscale/ui/vite-plugin' }),
+vi.mock('@getloopscale/loopzero-ui/vite-plugin', () => ({
+  default: () => ({ name: '@getloopscale/loopzero-ui/vite-plugin' }),
 }))
 
 const TEST_ROOT = join(process.cwd(), '.tmp-integrate-ui')
@@ -45,16 +45,16 @@ describe('integrateUseLoopZeroUI', () => {
   // filesystem walks adds brittleness without catching real bugs.
   it.skip('happy: both deps installed → returns plugin array (covered by integration)', async () => {
     vi.mocked(detectPackage).mockImplementation((name) => ({
-      installed: name === '@getloopscale/ui' || name === '@tailwindcss/vite',
+      installed: name === '@getloopscale/loopzero-ui' || name === '@tailwindcss/vite',
     }))
     const plugins = await integrateUseLoopZeroUI(TEST_ROOT)
     expect(plugins.length).toBeGreaterThanOrEqual(2)
     // @tailwindcss/vite@^4 returns 3 plugins (scan + generate:serve + generate:build)
     expect(plugins.some((p) => p?.name?.startsWith('@tailwindcss/vite'))).toBe(true)
-    expect(plugins.some((p) => p?.name === '@getloopscale/ui/vite-plugin')).toBe(true)
+    expect(plugins.some((p) => p?.name === '@getloopscale/loopzero-ui/vite-plugin')).toBe(true)
   })
 
-  it('no @getloopscale/ui → returns []', async () => {
+  it('no @getloopscale/loopzero-ui → returns []', async () => {
     vi.mocked(detectPackage).mockReturnValue({ installed: false })
     const plugins = await integrateUseLoopZeroUI(TEST_ROOT)
     expect(plugins).toEqual([])
@@ -62,7 +62,7 @@ describe('integrateUseLoopZeroUI', () => {
 
   it('no @tailwindcss/vite → warn + returns []', async () => {
     vi.mocked(detectPackage).mockImplementation((name) => ({
-      installed: name === '@getloopscale/ui',
+      installed: name === '@getloopscale/loopzero-ui',
     }))
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const plugins = await integrateUseLoopZeroUI(TEST_ROOT)

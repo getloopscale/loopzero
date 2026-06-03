@@ -1,4 +1,4 @@
-# @getloopscale/example-openrouter-demo
+# @getloopscale/loopzero-example-openrouter-demo
 
 ## 0.0.1
 

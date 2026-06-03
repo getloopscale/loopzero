@@ -2,7 +2,7 @@
 
 > One complete reference example exercising every Phase B primitive of LoopZero
 > (`Agent.create` + `defineAgentTool` + `streamAgentRun` + `createConversationHistory`)
-> on the locked stack: **LoopZero + @getloopscale/sdk + @getloopscale/ui + @getloopscale/gateway-telegram**.
+> on the locked stack: **LoopZero + @getloopscale/loopzero-sdk + @getloopscale/loopzero-ui + @getloopscale/loopzero-gateway-telegram**.
 > Same agent answers in a web UI AND a Telegram bot. Provider is **OpenRouter**
 > so any model (Claude, GPT-4, Llama, Mistral) works with one key.
 
@@ -100,7 +100,7 @@ The example defaults to **`openai/gpt-4o-mini`** — the canonical cheap + tool-
 │                         OpenRouter                           │
 │              (claude-3.5-sonnet / gpt-4o / ...)              │
 └────────────────────────────▲─────────────────────────────────┘
-                             │  @getloopscale/sdk
+                             │  @getloopscale/loopzero-sdk
                              │  Agent.getOrCreate + Run.stream
                              │
             ┌────────────────┴────────────────┐
@@ -123,7 +123,7 @@ The example defaults to **`openai/gpt-4o-mini`** — the canonical cheap + tool-
 ```
 
 Agent state lives in `.loopzero/agents/<id>/messages.jsonl` and the workspace
-sandbox at `.loopzero/workspace/<id>/`. Both are managed by `@getloopscale/sdk` +
+sandbox at `.loopzero/workspace/<id>/`. Both are managed by `@getloopscale/loopzero-sdk` +
 LoopZero's `createConversationHistory` primitive.
 
 ## Tool catalog (per-file)

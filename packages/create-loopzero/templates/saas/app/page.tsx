@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { AgentComposer, AgentTimeline, type AgentEvent as AgentRow } from '@getloopscale/ui'
+import { AgentComposer, AgentTimeline, type AgentEvent as AgentRow } from '@getloopscale/loopzero-ui'
 import { useAgentStream } from 'loopzero/client'
 
 interface Me {

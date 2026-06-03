@@ -7,7 +7,7 @@ import {
   InMemoryUsageStorage,
   type AgentEvent,
 } from 'loopzero/server'
-import { InMemoryConversationStorage } from '@getloopscale/sdk'
+import { InMemoryConversationStorage } from '@getloopscale/loopzero-sdk'
 
 import { buildTools } from '../tools/index.js'
 
@@ -20,7 +20,7 @@ const usageStorage = new InMemoryUsageStorage()
  *
  *   • defineAgentEndpoint    — wraps the async generator into SSE.
  *   • createConversationHistory — agentId resolution + cookie bridge
- *                                 + Agent.getOrCreate from @getloopscale/sdk.
+ *                                 + Agent.getOrCreate from @getloopscale/loopzero-sdk.
  *   • streamAgentRun          — SDK Run.stream → AgentEvent SSE.
  *   • defineAgentTool × 8     — via buildTools(conversationId).
  *

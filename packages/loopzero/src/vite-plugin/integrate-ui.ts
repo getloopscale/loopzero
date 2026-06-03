@@ -5,11 +5,11 @@
  */
 /**
  * `integrateUseLoopZeroUI(cwd, opts)` — auto-chains the Vite plugins needed
- * for `@getloopscale/ui` styling when the consumer has the dep declared.
+ * for `@getloopscale/loopzero-ui` styling when the consumer has the dep declared.
  *
  * Algorithm (D3 + D5 of the plan):
  *   1. opts.enabled === false → return [].
- *   2. detectPackage('@getloopscale/ui') — if absent, return [].
+ *   2. detectPackage('@getloopscale/loopzero-ui') — if absent, return [].
  *   3. opts.consumerTailwindConfig or opts.consumerPostcssConfig set →
  *      log info + return []. Consumer-in-control wins (D3).
  *   4. detectPackage('@tailwindcss/vite') — if absent, log warn + return [].
@@ -120,14 +120,14 @@ export async function integrateUseLoopZeroUI(
 ): Promise<Plugin[]> {
   if (opts?.enabled === false) return []
 
-  const uiDetect = detectPackage('@getloopscale/ui', cwd)
+  const uiDetect = detectPackage('@getloopscale/loopzero-ui', cwd)
   if (!uiDetect.installed) return []
 
   // D3 — consumer's manual config wins
   if (opts?.consumerTailwindConfig || opts?.consumerPostcssConfig) {
     // eslint-disable-next-line no-console -- one-line transparency hint; goal is to surface the override path
     console.info(
-      `[loopzero] Detected your tailwind.config / postcss.config — skipping auto-config. Extend with \`import preset from '@getloopscale/ui/preset'\` to apply UI theme.`,
+      `[loopzero] Detected your tailwind.config / postcss.config — skipping auto-config. Extend with \`import preset from '@getloopscale/loopzero-ui/preset'\` to apply UI theme.`,
     )
     return []
   }
@@ -135,12 +135,12 @@ export async function integrateUseLoopZeroUI(
   const tailwindDetect = detectPackage('@tailwindcss/vite', cwd)
   if (!tailwindDetect.installed) {
     console.warn(
-      `[loopzero] @getloopscale/ui detected but @tailwindcss/vite is not installed. Run \`pnpm add -D @tailwindcss/vite\` to enable styling.`,
+      `[loopzero] @getloopscale/loopzero-ui detected but @tailwindcss/vite is not installed. Run \`pnpm add -D @tailwindcss/vite\` to enable styling.`,
     )
     return []
   }
 
-  // Explicit chain: @tailwindcss/vite FIRST + @getloopscale/ui/vite-plugin
+  // Explicit chain: @tailwindcss/vite FIRST + @getloopscale/loopzero-ui/vite-plugin
   // with `{ tailwind: false }` (avoids double-add of @tailwindcss/vite).
   //
   // Why resolve via filesystem then import by URL: this module runs from
@@ -165,16 +165,16 @@ export async function integrateUseLoopZeroUI(
     )
     return []
   }
-  // For @getloopscale/ui/vite-plugin, resolve via package + subpath:
-  // node_modules/@getloopscale/ui/dist/vite-plugin.js
-  const uiPkgInstalled = detectPackage('@getloopscale/ui', cwd)
+  // For @getloopscale/loopzero-ui/vite-plugin, resolve via package + subpath:
+  // node_modules/@getloopscale/loopzero-ui/dist/vite-plugin.js
+  const uiPkgInstalled = detectPackage('@getloopscale/loopzero-ui', cwd)
   const uiPkgDir = uiPkgInstalled.resolvedPath
     ? uiPkgInstalled.resolvedPath.replace(/[\\/]package\.json$/, '')
     : null
   const uiPluginPath = uiPkgDir ? join(uiPkgDir, 'dist', 'vite-plugin.js') : null
   if (!uiPluginPath || !existsSync(uiPluginPath)) {
     console.warn(
-      `[loopzero] @getloopscale/ui/vite-plugin entry not found at ${String(uiPluginPath)}. Skipping auto-config.`,
+      `[loopzero] @getloopscale/loopzero-ui/vite-plugin entry not found at ${String(uiPluginPath)}. Skipping auto-config.`,
     )
     return []
   }
@@ -182,7 +182,7 @@ export async function integrateUseLoopZeroUI(
     uiMod = (await import(pathToFileURL(uiPluginPath).href)) as { default?: unknown }
   } catch (err) {
     console.warn(
-      `[loopzero] @getloopscale/ui/vite-plugin dynamic import failed (${(err as Error).message}). Skipping auto-config.`,
+      `[loopzero] @getloopscale/loopzero-ui/vite-plugin dynamic import failed (${(err as Error).message}). Skipping auto-config.`,
     )
     return []
   }
@@ -195,7 +195,7 @@ export async function integrateUseLoopZeroUI(
   }
   if (typeof uiMod.default !== 'function') {
     console.warn(
-      `[loopzero] @getloopscale/ui/vite-plugin does not expose a default-export function. Skipping auto-config.`,
+      `[loopzero] @getloopscale/loopzero-ui/vite-plugin does not expose a default-export function. Skipping auto-config.`,
     )
     return []
   }
@@ -215,7 +215,7 @@ export async function integrateUseLoopZeroUI(
       tailwind: false,
     })
   } catch (err) {
-    console.warn(`[loopzero] @getloopscale/ui/vite-plugin() threw: ${(err as Error).message}`)
+    console.warn(`[loopzero] @getloopscale/loopzero-ui/vite-plugin() threw: ${(err as Error).message}`)
     return []
   }
 
@@ -227,7 +227,7 @@ export async function integrateUseLoopZeroUI(
   const uiPlugins = normalizePluginReturn(uiPlugin)
   if (uiPlugins === null) {
     console.warn(
-      `[loopzero] @getloopscale/ui/vite-plugin returned unexpected shape. Skipping auto-config.`,
+      `[loopzero] @getloopscale/loopzero-ui/vite-plugin returned unexpected shape. Skipping auto-config.`,
     )
     return []
   }

@@ -1,7 +1,7 @@
-import '@getloopscale/ui/styles.css'
+import '@getloopscale/loopzero-ui/styles.css'
 
 import { Outlet, Link } from 'react-router'
-import { ThemeSwitcher, Tooltip } from '@getloopscale/ui'
+import { ThemeSwitcher, Tooltip } from '@getloopscale/loopzero-ui'
 import { Bug, Home, Info, Package } from 'lucide-react'
 
 const NAV_ITEMS = [

@@ -1,5 +1,5 @@
 {
-  "name": "@getloopscale/example-full-stack-agent",
+  "name": "@getloopscale/loopzero-example-full-stack-agent",
   "private": true,
   "version": "0.0.1",
   "type": "module",
@@ -11,10 +11,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@getloopscale/gateway": "workspace:*",
-    "@getloopscale/gateway-telegram": "workspace:*",
-    "@getloopscale/sdk": "workspace:*",
-    "@getloopscale/ui": "^0.13.0",
+    "@getloopscale/loopzero-gateway": "workspace:*",
+    "@getloopscale/loopzero-gateway-telegram": "workspace:*",
+    "@getloopscale/loopzero-sdk": "workspace:*",
+    "@getloopscale/loopzero-ui": "^0.13.0",
     "grammy": "^1.30.0",
     "lucide-react": "^0.469.0",
     "react": "^19.0.0",

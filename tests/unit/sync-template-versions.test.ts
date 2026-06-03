@@ -41,8 +41,8 @@ afterEach(() => {
 
 const TRUTH = {
   loopzero: '^0.1.0-alpha.5',
-  '@getloopscale/sdk': '^1.1.0',
-  '@getloopscale/ui': '^0.12.0-next.0',
+  '@getloopscale/loopzero-sdk': '^1.1.0',
+  '@getloopscale/loopzero-ui': '^0.12.0-next.0',
 }
 
 describe('syncTemplates — drift detection + write', () => {
@@ -177,7 +177,7 @@ describe('syncTemplates — edge cases (EC-2, EC-3, EC-4)', () => {
   })
 
   it('EC-4: should NOT force-add deps that are absent from the template', () => {
-    // Given a template that declares only loopzero (no @getloopscale/ui, no @getloopscale/sdk)
+    // Given a template that declares only loopzero (no @getloopscale/loopzero-ui, no @getloopscale/loopzero-sdk)
     // e.g., the api-only template in the real workspace
     const sandbox = makeSandbox('ec4-absent')
     writeTpl(sandbox, 'api-only', {
@@ -188,11 +188,11 @@ describe('syncTemplates — edge cases (EC-2, EC-3, EC-4)', () => {
     // When we run write mode
     const result = syncTemplates({ mode: 'write', templatesDir: sandbox, truth: TRUTH })
 
-    // Then no entries are added — @getloopscale/sdk/ui remain absent
+    // Then no entries are added — @getloopscale/loopzero-sdk/ui remain absent
     expect(result.drifted.length).toBe(0)
     const after = JSON.parse(readFileSync(join(sandbox, 'api-only', 'package.json.tmpl'), 'utf-8'))
-    expect(after.dependencies['@getloopscale/sdk']).toBeUndefined()
-    expect(after.dependencies['@getloopscale/ui']).toBeUndefined()
+    expect(after.dependencies['@getloopscale/loopzero-sdk']).toBeUndefined()
+    expect(after.dependencies['@getloopscale/loopzero-ui']).toBeUndefined()
   })
 
   it('should cover both dependencies and devDependencies buckets', () => {
@@ -201,7 +201,7 @@ describe('syncTemplates — edge cases (EC-2, EC-3, EC-4)', () => {
     writeTpl(sandbox, 'foo', {
       name: 'foo-tpl',
       dependencies: { loopzero: '^0.1.0-alpha.1' },
-      devDependencies: { '@getloopscale/sdk': '^1.0.0' },
+      devDependencies: { '@getloopscale/loopzero-sdk': '^1.0.0' },
     })
 
     // When we run write mode
@@ -212,6 +212,6 @@ describe('syncTemplates — edge cases (EC-2, EC-3, EC-4)', () => {
     expect(result.written).toBe(1) // one file
     const after = JSON.parse(readFileSync(join(sandbox, 'foo', 'package.json.tmpl'), 'utf-8'))
     expect(after.dependencies.loopzero).toBe('^0.1.0-alpha.5')
-    expect(after.devDependencies['@getloopscale/sdk']).toBe('^1.1.0')
+    expect(after.devDependencies['@getloopscale/loopzero-sdk']).toBe('^1.1.0')
   })
 })

@@ -3,7 +3,7 @@
  * @import must be in a CSS file (not JS) so Tailwind crawls the import
  * graph and processes @theme tokens correctly.
  */
-@import '@getloopscale/ui/styles.css';
+@import '@getloopscale/loopzero-ui/styles.css';
 
 html,
 body,

@@ -4,7 +4,7 @@
  * `cli/commands/build.ts` must invoke `loopZeroPluginAsync` (NOT the sync
  * `loopZeroPlugin`) because only the async factory returns the full Plugin[]
  * chain — including the `@loopzero/actions` virtual module + the typed-client
- * plugin + the services-typed-client plugin + @getloopscale/ui auto-chain.
+ * plugin + the services-typed-client plugin + @getloopscale/loopzero-ui auto-chain.
  *
  * Previous (broken in 0.2.1):
  *   const { loopZeroPlugin } = await import('../../vite-plugin/index.js')

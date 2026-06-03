@@ -16,7 +16,7 @@ import {
   type UIMessage,
   type QuickAction,
   type ToolCallStatus,
-} from '@getloopscale/ui'
+} from '@getloopscale/loopzero-ui'
 import { Sparkles, Wrench, Calculator, Clock, Globe, RotateCcw } from 'lucide-react'
 import { useAgentStream } from 'loopzero/client'
 

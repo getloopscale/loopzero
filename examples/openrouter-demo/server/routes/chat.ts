@@ -4,7 +4,7 @@ import {
   streamAgentRun,
   type AgentEvent,
 } from 'loopzero/server'
-import { InMemoryConversationStorage } from '@getloopscale/sdk'
+import { InMemoryConversationStorage } from '@getloopscale/loopzero-sdk'
 
 import { tools } from '../tools/index.js'
 

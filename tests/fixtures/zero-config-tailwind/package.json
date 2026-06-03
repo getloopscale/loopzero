@@ -7,7 +7,7 @@
     "build": "loopzero build"
   },
   "dependencies": {
-    "@getloopscale/ui": "workspace:*",
+    "@getloopscale/loopzero-ui": "workspace:*",
     "loopzero": "workspace:*"
   }
 }

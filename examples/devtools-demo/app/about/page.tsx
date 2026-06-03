@@ -1,4 +1,4 @@
-import { Badge, Card } from '@getloopscale/ui'
+import { Badge, Card } from '@getloopscale/loopzero-ui'
 import { Info } from 'lucide-react'
 
 export default function AboutPage() {

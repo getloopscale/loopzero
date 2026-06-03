@@ -35,7 +35,7 @@ That's it. Open the URL, type "what time is it?" → the agent calls `current_ti
                                               │
                                               ▼
                                      ┌──────────────────┐
-                                     │  @getloopscale/sdk    │
+                                     │  @getloopscale/loopzero-sdk    │
                                      │  Agent.send()    │
                                      │  Run.stream()    │
                                      └──────────────────┘
@@ -66,7 +66,7 @@ openrouter-demo/
 ├── loopzero.config.ts        — SSR + CSP (off in dev, enforce in prod)
 ├── index.html            — Vite entry shell
 ├── .env.example          — OPENROUTER_API_KEY, MODEL_ID
-└── package.json          — loopzero + @getloopscale/sdk + @getloopscale/ui
+└── package.json          — loopzero + @getloopscale/loopzero-sdk + @getloopscale/loopzero-ui
 ```
 
 ## The wire — line by line
@@ -212,8 +212,8 @@ OpenRouter is reachable from every LoopZero deploy target (no IP allowlist requi
 | Layer | What | Why |
 |-------|------|-----|
 | Framework | `loopzero` | Routing, SSR, SSE, CSRF, CSP, build |
-| Agent runtime | `@getloopscale/sdk` | `Agent.send`, `Run.stream`, providers, tool runtime, persistence |
-| UI | `@getloopscale/ui` | Pre-built chat surface (Thread, Composer, ToolCard, ErrorCard) |
+| Agent runtime | `@getloopscale/loopzero-sdk` | `Agent.send`, `Run.stream`, providers, tool runtime, persistence |
+| UI | `@getloopscale/loopzero-ui` | Pre-built chat surface (Thread, Composer, ToolCard, ErrorCard) |
 | LLM | OpenRouter | 100+ models, one key, $1 monthly budget covers prototyping |
 | Validation | Zod | Schema for tool inputs (runtime + types from one source) |
 

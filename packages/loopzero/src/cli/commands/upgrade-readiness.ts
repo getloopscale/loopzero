@@ -187,9 +187,9 @@ function scanHtmlFile(file: string, rel: string, content: string, out: Violation
 }
 
 /**
- * T4.1 — Zero-config hint: consumer has @getloopscale/ui in deps AND a manual
- * tailwind.config.* that does NOT import the @getloopscale/ui preset. Suggest
- * extending via `import preset from '@getloopscale/ui/preset'`.
+ * T4.1 — Zero-config hint: consumer has @getloopscale/loopzero-ui in deps AND a manual
+ * tailwind.config.* that does NOT import the @getloopscale/loopzero-ui preset. Suggest
+ * extending via `import preset from '@getloopscale/loopzero-ui/preset'`.
  */
 function scanZeroConfigTailwindHint(cwd: string, out: Violation[]): void {
   const pkgPath = resolve(cwd, 'package.json')
@@ -201,7 +201,7 @@ function scanZeroConfigTailwindHint(cwd: string, out: Violation[]): void {
     return
   }
   const hasUi =
-    Boolean(pkg.dependencies?.['@getloopscale/ui']) || Boolean(pkg.devDependencies?.['@getloopscale/ui'])
+    Boolean(pkg.dependencies?.['@getloopscale/loopzero-ui']) || Boolean(pkg.devDependencies?.['@getloopscale/loopzero-ui'])
   if (!hasUi) return
 
   for (const ext of ['.ts', '.js', '.mjs', '.cjs']) {
@@ -213,14 +213,14 @@ function scanZeroConfigTailwindHint(cwd: string, out: Violation[]): void {
     } catch {
       continue
     }
-    if (content.includes('@getloopscale/ui/preset')) return // already using preset
+    if (content.includes('@getloopscale/loopzero-ui/preset')) return // already using preset
     out.push({
       file: `tailwind.config${ext}`,
       line: 1,
       rule: 'zero-config-tailwind-suggest',
       message:
-        '@getloopscale/ui detected with a manual tailwind.config — extend with the UI preset to keep theme tokens in sync.',
-      fix: "import preset from '@getloopscale/ui/preset'; export default { presets: [preset], content: [...] }",
+        '@getloopscale/loopzero-ui detected with a manual tailwind.config — extend with the UI preset to keep theme tokens in sync.',
+      fix: "import preset from '@getloopscale/loopzero-ui/preset'; export default { presets: [preset], content: [...] }",
     })
     return
   }
