@@ -194,7 +194,7 @@ npx create-loopzero my-app --template=postgres      # Drizzle ORM + PostgreSQL
 
 ## Where this fits
 
-LoopZero is part of the [getloopscale](https://getloopscale.com) workflow.
+LoopZero is part of the [LoopZero](https://getloopscale.com) workflow.
 
 | Step | Product | What it does |
 |---|---|---|

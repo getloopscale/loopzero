@@ -2,7 +2,7 @@
 
 **Build the app your agent lives in.** Routing, auth, real-time, deploy — wired.
 
-Part of the [getloopscale](https://getloopscale.com) family of products. LoopZero is the **web framework** layer — independent and self-contained, with **LoopScaleCloud** as its principal deploy target. See [the Ecosystem section](#ecosystem) for how it relates to its siblings.
+Part of the [LoopZero](https://getloopscale.com) family of products. LoopZero is the **web framework** layer — independent and self-contained, with **LoopScaleCloud** as its principal deploy target. See [the Ecosystem section](#ecosystem) for how it relates to its siblings.
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square)](./LICENSE)
 [![Status](https://img.shields.io/badge/status-production-success?style=flat-square)](#status)
@@ -435,7 +435,7 @@ import { loopZeroFetch, LoopZeroFetchError } from 'loopzero/client'
 
 ## Ecosystem
 
-LoopZero sits inside the [`getloopscale`](https://getloopscale.com) product family. It is **self-contained** for any deploy (builds, ships, and runs without any sibling on any of the 8 in-tree adapters), and **LoopScaleCloud is its principal strategic target** — the hosted product where LoopZero apps are designed to run in production. The relationships below are stated literally, against the code.
+LoopZero sits inside the [`LoopZero`](https://getloopscale.com) product family. It is **self-contained** for any deploy (builds, ships, and runs without any sibling on any of the 8 in-tree adapters), and **LoopScaleCloud is its principal strategic target** — the hosted product where LoopZero apps are designed to run in production. The relationships below are stated literally, against the code.
 
 | Sibling | Repo | Direction | How it relates | Status |
 |---------|------|-----------|----------------|:------:|
