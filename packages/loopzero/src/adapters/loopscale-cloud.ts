@@ -1,15 +1,17 @@
 /**
- * LoopScaleCloud deploy adapter (Wave 2 stub; Wave 3 ships real K8s manifests).
+ * LoopScaleCloud deploy adapter (Wave 3 v2.0 thin validator).
  *
- * Per ADR-0012 (mission expansion) + 2026-05-27 owner decision, LoopScaleCloud
- * is the principal deploy target for polyglot services. Wave 2 ships a
- * scaffolding stub that:
- *   1. Validates the `.loopscale/services.json` manifest schemaVersion (forward-compat guard)
- *   2. Logs the services that WILL be deployed by the Wave 3 real implementation
- *   3. Does NOT yet emit K8s manifests (Wave 3 deliverable)
+ * Per ADR-0012 (mission expansion) + 2026-06-05 owner architectural decision,
+ * LoopZero OSS does NOT emit K8s manifests. This adapter is intentionally thin:
+ *   1. Validates the `.loopscale/services.json` manifest shape (existing zod gate)
+ *   2. Logs the services that will be deployed (visibility)
+ *   3. Returns — bundle is ready for upload
  *
- * The adapter is REGISTERED in `VALID_TARGETS` so `loopzero build --target loopscale-cloud`
- * is accepted at the CLI level today.
+ * K8s manifest emission lives ENTIRELY inside LoopScaleCloud (proprietary Go code)
+ * upon receiving the upload. Rationale: OSS framework MUST emit formats
+ * consumed by public/open systems OR neutral exchange formats; NÃO formats
+ * consumed by proprietary closed systems. Exposing K8s shape here would leak
+ * LoopScaleCloud-internal infrastructure choices into the OSS surface.
  */
 import type { LoopZeroConfig } from '../config/schema.js'
 import { prepareLoopScaleCloudArtifacts, readManifest } from '../services/index.js'
@@ -22,11 +24,12 @@ export const loopScaleCloudAdapter: DeployAdapter = {
   build(_config: LoopZeroConfig, cwd: string): Promise<void> {
     const manifest = readManifest(cwd)
     const artifacts = prepareLoopScaleCloudArtifacts(manifest)
-    const summary = artifacts.services.length === 0 ? 'none' : artifacts.services.join(', ')
+    const summary =
+      artifacts.services.length === 0 ? 'TS-only app (no services)' : artifacts.services.join(', ')
     // eslint-disable-next-line no-console -- CLI build progress
     console.log(
-      `[loopscale-cloud] Wave 2 stub: manifest schemaVersion=${String(artifacts.manifestVersion)}, ` +
-        `services=${summary}. K8s manifest emission ships in Wave 3.`,
+      `[loopscale-cloud] Wave 3 v2.0: manifest schemaVersion=${String(artifacts.manifestVersion)}, ` +
+        `services=${summary}. Bundle ready for upload — LoopScaleCloud emits K8s manifests internally upon deploy.`,
     )
     return Promise.resolve()
   },
