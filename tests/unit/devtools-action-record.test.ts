@@ -7,8 +7,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { type ActionCallRecord, initialState } from '../../packages/loopzero/src/devtools/shared.js'
-import { devtoolsReducer } from '../../packages/loopzero/src/devtools/reducer.js'
-import { maskPiiFields } from '../../packages/loopzero/src/devtools/pii-mask.js'
+import { devtoolsReducer } from '../../packages/loopzero/src/devtools/state/reducer.js'
+import { maskPiiFields } from '../../packages/loopzero/src/devtools/format/pii-mask.js'
 
 describe('devtools — ActionCallRecord shape', () => {
   it('should be present in initialState as actionCalls: []', () => {
@@ -142,7 +142,7 @@ describe('devtools — PII mask heuristic (EC-12 + ADR D7)', () => {
   })
 
   it('should expose isSensitiveKey helper', async () => {
-    const { isSensitiveKey } = await import('../../packages/loopzero/src/devtools/pii-mask.js')
+    const { isSensitiveKey } = await import('../../packages/loopzero/src/devtools/format/pii-mask.js')
     expect(isSensitiveKey('password')).toBe(true)
     expect(isSensitiveKey('PASSWORD')).toBe(true)
     expect(isSensitiveKey('userPassword')).toBe(true)

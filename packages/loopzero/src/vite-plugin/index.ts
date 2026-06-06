@@ -386,7 +386,10 @@ export function loopZeroPlugin(rootOrOptions?: string | LoopZeroPluginOptions): 
             // the script tag is never injected by inject-devtools.ts in build mode)
             {
               find: 'loopzero/devtools/entry',
-              replacement: resolve(loopZeroSrcDir, `devtools/entry${ext === '.ts' ? '.tsx' : '.js'}`),
+              replacement: resolve(
+                loopZeroSrcDir,
+                `devtools/dom/entry${ext === '.ts' ? '.tsx' : '.js'}`,
+              ),
             },
             { find: 'loopzero', replacement: resolve(loopZeroSrcDir, `index${ext}`) },
           ],

@@ -11,8 +11,8 @@
  * (Playwright) — this file is the unit-level contract.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { dispatcher } from '../../packages/loopzero/src/devtools/dispatcher.js'
-import { devtoolsReducer } from '../../packages/loopzero/src/devtools/reducer.js'
+import { dispatcher } from '../../packages/loopzero/src/devtools/bridge/dispatcher.js'
+import { devtoolsReducer } from '../../packages/loopzero/src/devtools/state/reducer.js'
 import {
   type AgentRunRecord,
   RING_BUFFER_CAP,
