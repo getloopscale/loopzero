@@ -7,7 +7,7 @@ import {
   type FetcherFn,
   type UseLoopZeroQueryConfig,
   type UseLoopZeroQueryInternals,
-} from '../../packages/loopzero/src/react-query/index.js'
+} from '../../packages/loopzero/src/client/react-query.js'
 
 /**
  * `loopzero/react-query` subpath — public surface.

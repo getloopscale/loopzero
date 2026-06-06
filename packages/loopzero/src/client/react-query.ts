@@ -28,20 +28,20 @@
 
 // Canonical implementation lives in `client/react-query-adapter.ts`.
 // Re-export so consumers can import from a dedicated subpath.
-export { stableQueryKey, buildUseLoopZeroQueryConfig } from '../client/react-query-adapter.js'
+export { stableQueryKey, buildUseLoopZeroQueryConfig } from './react-query-adapter.js'
 
 export type {
   Fetcher,
   FetchOptionsLike,
   QueryKey,
   UseLoopZeroQueryConfig,
-} from '../client/react-query-adapter.js'
+} from './react-query-adapter.js'
 
 // Aliases — preserve the names the (never-published) standalone package used,
 // so anyone who tried the pre-release surface can keep their imports.
-export { buildUseLoopZeroQueryConfig as buildUseLoopZeroQueryInternals } from '../client/react-query-adapter.js'
+export { buildUseLoopZeroQueryConfig as buildUseLoopZeroQueryInternals } from './react-query-adapter.js'
 
 export type {
   Fetcher as FetcherFn,
   UseLoopZeroQueryConfig as UseLoopZeroQueryInternals,
-} from '../client/react-query-adapter.js'
+} from './react-query-adapter.js'
