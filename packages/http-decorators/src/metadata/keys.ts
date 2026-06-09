@@ -18,3 +18,5 @@ export const ROUTE_HEADERS = Symbol.for('loopzero:http-decorators:route-headers'
 export const ROUTE_REDIRECT = Symbol.for('loopzero:http-decorators:route-redirect')
 export const USE_GUARDS = Symbol.for('loopzero:http-decorators:use-guards')
 export const USE_INTERCEPTORS = Symbol.for('loopzero:http-decorators:use-interceptors')
+export const USE_FILTERS = Symbol.for('loopzero:http-decorators:use-filters')
+export const CATCH_EXCEPTIONS = Symbol.for('loopzero:http-decorators:catch-exceptions')
