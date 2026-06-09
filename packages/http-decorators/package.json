@@ -9,6 +9,10 @@
     ".": {
       "import": "./dist/index.js",
       "types": "./dist/index.d.ts"
+    },
+    "./loopzero-plugin": {
+      "import": "./dist/loopzero-plugin.js",
+      "types": "./dist/loopzero-plugin.d.ts"
     }
   },
   "files": [

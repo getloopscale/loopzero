@@ -42,6 +42,14 @@ export function createDecoratorServer(controllers: Function[]) {
     }
   }
 
+  // Sort: static routes first, parameterized last (prevents /cats/:id matching "admin")
+  routes.sort((a, b) => {
+    const aHasParam = a.walk.fullPath.includes(':')
+    const bHasParam = b.walk.fullPath.includes(':')
+    if (aHasParam !== bHasParam) return aHasParam ? 1 : -1
+    return 0
+  })
+
   const server = createServer((req: IncomingMessage, res: ServerResponse) => {
     void handleRequest(routes, req, res)
   })
