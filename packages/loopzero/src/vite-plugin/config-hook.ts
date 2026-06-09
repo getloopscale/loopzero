@@ -95,11 +95,13 @@ export function runConfigHook(ctx: ConfigHookCtx): Record<string, unknown> {
           replacement: resolve(ctx.loopZeroSrcDir, `adapters/ws-shim${ext}`),
         },
         // T1.2 — devtools entry (DEV only; tree-shaken in build).
+        // Source layout: src/devtools/dom/entry.tsx (has /dom/ segment)
+        // Dist layout:   dist/devtools/entry.js    (tsup flattens /dom/)
         {
           find: 'loopzero/devtools/entry',
           replacement: resolve(
             ctx.loopZeroSrcDir,
-            `devtools/dom/entry${ext === '.ts' ? '.tsx' : '.js'}`,
+            ext === '.ts' ? 'devtools/dom/entry.tsx' : 'devtools/entry.js',
           ),
         },
         { find: 'loopzero', replacement: resolve(ctx.loopZeroSrcDir, `index${ext}`) },
