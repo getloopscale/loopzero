@@ -90,7 +90,7 @@ describe('LoopZeroApp.create() — NestFactory/SpringBoot style', () => {
   let port: number
 
   beforeAll(async () => {
-    app = LoopZeroApp.create({
+    app = await LoopZeroApp.create({
       controllers: [CatsController, HealthCtrl],
       providers: [CatService],
     })
