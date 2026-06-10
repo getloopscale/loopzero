@@ -1,6 +1,6 @@
 {
   "name": "create-loopzero",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "type": "module",
   "description": "Scaffold a new LoopZero project",
   "license": "Apache-2.0",
