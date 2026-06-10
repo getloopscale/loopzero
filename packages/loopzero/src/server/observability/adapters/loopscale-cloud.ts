@@ -26,7 +26,7 @@ export class LoopScaleCloudObservabilityAdapter implements ObservabilityAdapter 
   readonly name = 'loopscale-cloud'
   private pendingSpans: SpanData[] = []
   private isShutdown = false
-  private readonly opts: Required<Pick<LoopScaleCloudAdapterOptions, 'ingestUrl' | 'apiKey'>> & LoopScaleCloudAdapterOptions
+  private readonly opts: Required<Pick<LoopScaleCloudAdapterOptions, 'ingestUrl' | 'token'>> & LoopScaleCloudAdapterOptions
 
   constructor(options: LoopScaleCloudAdapterOptions) {
     this.opts = { flushIntervalMs: 5000, ...options }
@@ -53,7 +53,7 @@ export class LoopScaleCloudObservabilityAdapter implements ObservabilityAdapter 
     if (this.isShutdown || this.pendingSpans.length === 0) return
 
     const spans = this.pendingSpans.splice(0)
-    const body = serializeSpansToOtlp(spans)
+    const body = serializeSpansToOtlp(spans) as unknown as BodyInit
     const fetchFn = this.opts._mockFetch ?? globalThis.fetch
 
     try {
@@ -61,7 +61,7 @@ export class LoopScaleCloudObservabilityAdapter implements ObservabilityAdapter 
         method: 'POST',
         headers: {
           'content-type': 'application/json',
-          'authorization': `Bearer ${this.opts.apiKey}`,
+          'authorization': `Bearer ${this.opts.token}`,
         },
         body,
       })

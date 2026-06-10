@@ -33,7 +33,7 @@ export function resolveAdapter(options: ResolveAdapterOptions): ObservabilityAda
   const ingestUrl = options.env.LOOPSCALE_CLOUD_INGEST_URL
   const apiKey = options.env.LOOPSCALE_CLOUD_API_KEY
   if (ingestUrl && apiKey) {
-    return new LoopScaleCloudObservabilityAdapter({ ingestUrl, apiKey })
+    return new LoopScaleCloudObservabilityAdapter({ ingestUrl, token: apiKey })
   }
 
   // 3. Development → console adapter

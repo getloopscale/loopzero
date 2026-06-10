@@ -23,12 +23,6 @@ packages:
   - 'fixtures/template-saas'
   # Decorator full-stack fixture — @getloopscale/loopzero-http-decorators + React frontend
   - 'fixtures/decorator-fullstack'
-  # @getloopscale/loopzero-sdk via sibling checkout (workspace protocol) — required by the
-  # canonical chat.ts wired in fixtures/template-default. pnpm tolerates
-  # missing sibling for contributors without the checkout.
-  - '../loopzero-sdk/packages/sdk'
-  # @getloopscale/loopzero-gateway + @getloopscale/loopzero-gateway-telegram — required by
-  # examples/full-stack-agent for the Telegram bot demo. Same sibling-checkout
-  # tolerance as @getloopscale/loopzero-sdk.
-  - '../loopzero-sdk/packages/gateway'
-  - '../loopzero-sdk/packages/gateway-telegram'
+  # @getloopscale/loopzero-sdk sibling links REMOVED (2026-06-10) — Turborepo requires all
+  # workspace packages inside repo root. SDK consumed via npm registry instead.
+  # To restore local dev: pnpm link ../loopzero-sdk/packages/sdk
