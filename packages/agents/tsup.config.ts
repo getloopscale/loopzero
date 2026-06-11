@@ -10,5 +10,5 @@ export default defineConfig({
   dts: true,
   sourcemap: true,
   clean: true,
-  external: ['@getloopscale/loopzero-http-decorators', '@getloopscale/loopzero-sdk', 'reflect-metadata', 'zod'],
+  external: ['@getloopscale/loopzero-http', '@getloopscale/loopzero-sdk', 'reflect-metadata', 'zod'],
 })

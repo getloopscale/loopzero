@@ -10,7 +10,7 @@ import type { GatewayOptions } from '../decorators/gateway.js'
 import { getGatewayConfig } from '../decorators/gateway.js'
 import { RequiresApproval } from '../decorators/policies.js'
 import { Trace, Audit } from '../decorators/observability.js'
-import { Reflector } from '@getloopscale/loopzero-http-decorators'
+import { Reflector } from '@getloopscale/loopzero-http'
 
 const reflectorInstance = new Reflector()
 import { getMcpConfig } from '../decorators/mcp.js'

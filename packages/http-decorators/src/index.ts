@@ -1,4 +1,4 @@
-// @getloopscale/loopzero-http-decorators — public barrel
+// @getloopscale/loopzero-http — public barrel
 export * from './decorators/index.js'
 export * from './metadata/index.js'
 export * from './bridge/index.js'

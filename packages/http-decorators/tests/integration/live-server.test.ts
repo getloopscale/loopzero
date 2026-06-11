@@ -2,7 +2,7 @@
  * Live Server — TypeScript com @ syntax REAL
  *
  * Sobe um server HTTP e MANTÉM VIVO até SIGINT (Ctrl+C).
- * Roda via: pnpm --filter @getloopscale/loopzero-http-decorators exec vitest run tests/integration/live-server.test.ts
+ * Roda via: pnpm --filter @getloopscale/loopzero-http exec vitest run tests/integration/live-server.test.ts
  *
  * Depois abre outro terminal e faz:
  *   curl localhost:3333/users
@@ -105,7 +105,7 @@ class UsersController {
   }
 
   @Get()
-  @Header('X-Powered-By', '@getloopscale/loopzero-http-decorators')
+  @Header('X-Powered-By', '@getloopscale/loopzero-http')
   findAll() {
     return this.svc.findAll()
   }
@@ -155,7 +155,7 @@ class ProductsController {
 class HealthController {
   @Get()
   check() {
-    return { status: 'ok', framework: 'LoopZero', package: '@getloopscale/loopzero-http-decorators' }
+    return { status: 'ok', framework: 'LoopZero', package: '@getloopscale/loopzero-http' }
   }
 }
 

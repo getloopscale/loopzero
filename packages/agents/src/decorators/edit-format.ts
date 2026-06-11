@@ -23,7 +23,7 @@
  * }
  * ```
  */
-import { createDecorator } from '@getloopscale/loopzero-http-decorators'
+import { createDecorator } from '@getloopscale/loopzero-http'
 
 export type EditFormatType =
   | 'search-replace'   // { file, search, replace } — Claude Code Edit pattern

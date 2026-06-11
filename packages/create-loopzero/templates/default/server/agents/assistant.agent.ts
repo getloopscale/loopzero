@@ -9,7 +9,7 @@ import {
   Agent, MainLoop, Mixin,
   Memory, Budget, Hook,
 } from '@getloopscale/loopzero-agents'
-import { UseGuards, UseInterceptors } from '@getloopscale/loopzero-http-decorators'
+import { UseGuards, UseInterceptors } from '@getloopscale/loopzero-http'
 import { RolesGuard, Roles, Role } from '../guards/auth.guard.js'
 import { TimingInterceptor } from '../interceptors/timing.interceptor.js'
 import { TaskTools } from '../toolboxes/task.tools.js'

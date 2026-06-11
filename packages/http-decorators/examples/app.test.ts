@@ -1,6 +1,6 @@
 /**
  * ╔═══════════════════════════════════════════════════════════╗
- * ║       @getloopscale/loopzero-http-decorators — Example App (TS)         ║
+ * ║       @getloopscale/loopzero-http — Example App (TS)         ║
  * ╠═══════════════════════════════════════════════════════════╣
  * ║                                                           ║
  * ║  TypeScript REAL com @ syntax — NestJS-style full app     ║

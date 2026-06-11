@@ -1,7 +1,7 @@
 /**
  * Observability decorators for agent tracing and auditing.
  */
-import { createDecorator } from '@getloopscale/loopzero-http-decorators'
+import { createDecorator } from '@getloopscale/loopzero-http'
 
 /** Enable distributed tracing for a tool/toolbox/agent. */
 export const Trace = createDecorator<boolean>()

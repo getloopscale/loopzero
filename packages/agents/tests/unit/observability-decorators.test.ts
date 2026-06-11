@@ -1,7 +1,7 @@
 import 'reflect-metadata'
 import { describe, it, expect } from 'vitest'
 import { z } from 'zod'
-import { Reflector } from '@getloopscale/loopzero-http-decorators'
+import { Reflector } from '@getloopscale/loopzero-http'
 import { Trace, Audit } from '../../src/decorators/observability.js'
 import { Toolbox, Tool } from '../../src/decorators/tool.js'
 

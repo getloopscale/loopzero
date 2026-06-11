@@ -7,7 +7,7 @@
 import {
   createDecorator, Reflector,
   type CanActivate, type ExecutionContext,
-} from '@getloopscale/loopzero-http-decorators'
+} from '@getloopscale/loopzero-http'
 
 export enum Role {
   User = 'user',

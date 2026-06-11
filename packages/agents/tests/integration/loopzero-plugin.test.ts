@@ -5,7 +5,7 @@ import { Agent } from '../../src/decorators/agent.js'
 import { MainLoop } from '../../src/decorators/main-loop.js'
 import { agentsPlugin } from '../../src/loopzero-plugin.js'
 import type { StreamEvent } from '../../src/bridge/agent-sse-handler.js'
-import { nodeIncomingToRequest, writeResponseToNode } from '@getloopscale/loopzero-http-decorators/runtime/node'
+import { nodeIncomingToRequest, writeResponseToNode } from '@getloopscale/loopzero-http/runtime/node'
 
 @Agent({ name: 'test-agent', route: '/api/agents/test', model: 'mock' })
 class TestAgent {

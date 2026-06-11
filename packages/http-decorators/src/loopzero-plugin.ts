@@ -1,6 +1,6 @@
 /* eslint-disable security/detect-non-literal-regexp */
 /**
- * LoopZero integration plugin for @getloopscale/loopzero-http-decorators.
+ * LoopZero integration plugin for @getloopscale/loopzero-http.
  *
  * Two modes:
  *
@@ -12,7 +12,7 @@
  * ```ts
  * // loopzero.config.ts — NO controller import needed
  * import { defineConfig } from 'loopzero/server'
- * import { httpDecoratorsPlugin } from '@getloopscale/loopzero-http-decorators/loopzero-plugin'
+ * import { httpDecoratorsPlugin } from '@getloopscale/loopzero-http/loopzero-plugin'
  *
  * export default defineConfig({
  *   plugins: [
@@ -104,14 +104,14 @@ export function httpDecoratorsPlugin(opts: HttpDecoratorsPluginOptions) {
       buildRouteTable(routes, controllers, opts.container)
       initialized = true
       console.log(
-        `[@getloopscale/loopzero-http-decorators] Loaded ${controllers.length} controller(s) ` +
+        `[@getloopscale/loopzero-http] Loaded ${controllers.length} controller(s) ` +
           `with ${routes.length} route(s) via SWC.`,
       )
     })()
   }
 
   return {
-    name: '@getloopscale/loopzero-http-decorators',
+    name: '@getloopscale/loopzero-http',
     register(app: {
       addHook: (
         name: string,

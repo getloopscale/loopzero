@@ -9,8 +9,8 @@
     "declarationDir": "./dist",
     "strict": true,
     "paths": {
-      "@getloopscale/loopzero-http-decorators": ["../http-decorators/src/index.ts"],
-      "@getloopscale/loopzero-http-decorators/runtime/node": ["../http-decorators/src/runtime-node.ts"]
+      "@getloopscale/loopzero-http": ["../http-decorators/src/index.ts"],
+      "@getloopscale/loopzero-http/runtime/node": ["../http-decorators/src/runtime-node.ts"]
     }
   },
   "include": ["src/**/*.ts"],
