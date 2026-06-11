@@ -412,6 +412,27 @@ export default defineConfig({
 | [`@getloopscale/loopzero-sdk-handoff`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk-handoff) | 0.1.0 | Agent-to-agent handoff protocol |
 | [`@getloopscale/loopzero-codemod-sdk-2-0`](https://www.npmjs.com/package/@getloopscale/loopzero-codemod-sdk-2-0) | 1.0.0 | Codemod for SDK v1 → v2 migration |
 
+### Auth providers (sibling repo)
+
+| Package | Version | Description |
+|---|---|---|
+| [`@getloopscale/loopzero-auth-github`](https://www.npmjs.com/package/@getloopscale/loopzero-auth-github) | 0.1.0 | GitHub OAuth provider |
+| [`@getloopscale/loopzero-auth-google`](https://www.npmjs.com/package/@getloopscale/loopzero-auth-google) | 0.1.0 | Google OAuth provider |
+| [`@getloopscale/loopzero-auth-magic-link`](https://www.npmjs.com/package/@getloopscale/loopzero-auth-magic-link) | 0.1.0 | Passwordless magic link auth |
+
+### Plugins (sibling repo)
+
+| Package | Version | Description |
+|---|---|---|
+| [`@getloopscale/loopzero-plugin-canvas`](https://www.npmjs.com/package/@getloopscale/loopzero-plugin-canvas) | 0.3.0 | Canvas/whiteboard UI plugin |
+| [`@getloopscale/loopzero-plugin-copilot`](https://www.npmjs.com/package/@getloopscale/loopzero-plugin-copilot) | 0.1.0 | In-app AI copilot assistant |
+| [`@getloopscale/loopzero-plugin-db-drizzle`](https://www.npmjs.com/package/@getloopscale/loopzero-plugin-db-drizzle) | 0.1.0 | Drizzle ORM integration |
+| [`@getloopscale/loopzero-plugin-email`](https://www.npmjs.com/package/@getloopscale/loopzero-plugin-email) | 0.1.0 | Transactional email (Resend/SendGrid) |
+| [`@getloopscale/loopzero-plugin-forms`](https://www.npmjs.com/package/@getloopscale/loopzero-plugin-forms) | 0.1.2 | Form builder + validation |
+| [`@getloopscale/loopzero-plugin-payments`](https://www.npmjs.com/package/@getloopscale/loopzero-plugin-payments) | 0.1.0 | Stripe payments integration |
+| [`@getloopscale/loopzero-plugin-realtime`](https://www.npmjs.com/package/@getloopscale/loopzero-plugin-realtime) | 0.1.0 | Real-time subscriptions (WebSocket/SSE) |
+| [`@getloopscale/loopzero-plugin-voice`](https://www.npmjs.com/package/@getloopscale/loopzero-plugin-voice) | 0.7.0 | Voice/audio agent interface |
+
 ### Gateways (messaging channels — sibling repo)
 
 | Package | Version | Description |
@@ -423,22 +444,23 @@ export default defineConfig({
 
 ## Ecosystem
 
-LoopZero sits inside the [`LoopZero`](https://getloopscale.com) product family. It is **self-contained** — builds, ships, and runs without any sibling project. The ecosystem spans **15 published npm packages** across 3 repos.
+LoopZero sits inside the [`LoopZero`](https://getloopscale.com) product family. It is **self-contained** — builds, ships, and runs without any sibling project. The ecosystem spans **27 published npm packages** across multiple repos.
 
 | Sibling | Direction | How it relates | Status |
 |---------|-----------|----------------|:------:|
 | **`@getloopscale/loopzero-sdk` v1.7.0** — agent runtime | LoopZero ← sibling | SDK is the **only** agent runtime (rule: INQUEBRAVEL). `Agent.create()`, `Run.stream()`, `defineTool()`. 6 sub-packages (tools, budget, cache, memory, handoff, codemod). | ✅ Wired |
-| **`@getloopscale/loopzero-gateway-*`** — messaging channels | LoopZero ← sibling | SMS, LINE, Matrix, Mattermost gateways. Each is an independent npm package. | ✅ Published |
+| **`@getloopscale/loopzero-auth-*`** — auth providers | LoopZero ← sibling | GitHub, Google OAuth + magic link. Each is an independent npm package. | ✅ Published |
+| **`@getloopscale/loopzero-plugin-*`** — 8 plugins | LoopZero → sibling | canvas, copilot, db-drizzle, email, forms, payments, realtime, voice. Apps install explicitly. | ✅ Published |
+| **`@getloopscale/loopzero-gateway-*`** — 4 gateways | LoopZero ← sibling | SMS, LINE, Matrix, Mattermost. Each is an independent npm package. | ✅ Published |
 | **`@getloopscale/loopzero-ui`** — React component library | LoopZero ← sibling | Chat surface, theme system. Auto-injected when detected. npm dep, not workspace link. | ✅ Wired |
 | **LoopScaleCloud** — managed platform | LoopZero → sibling | **Principal deploy target.** Thin validator adapter shipped. K8s emission lives in LoopScaleCloud (Go). | ✅ Adapter shipped |
-| **`loopzero-plugins`** — plugin registry | LoopZero → sibling | `@getloopscale/loopzero-plugin-cors` v0.1.0 shipping. Apps install explicitly. Zero framework coupling. | 🌱 First plugin |
 
 ## Status
 
 - **635+ tests passing** across 4 packages (319 HTTP + 239 agents + 71 create-loopzero + 6 E2E). Zero lint errors, zero typecheck errors.
 - **31 decorators** (16 HTTP + 15 agent) with convention naming inference.
 - **14 agent stream event types** with discriminated union.
-- **15 npm packages published** across the LoopScale ecosystem.
+- **27 npm packages published** across the LoopScale ecosystem (4 core + 7 SDK + 3 auth + 8 plugins + 4 gateways + 1 codemod).
 - **13 system design guardrails** enforced on every interaction (G1-G13 including YAGNI, DRY, Feature Creep).
 - **Real E2E tests** — scaffold → install → dev server → HTTP request → 200 response.
 - **SDK integration complete** — all agent execution flows through `@getloopscale/loopzero-sdk` v1.7.0.
