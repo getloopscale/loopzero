@@ -58,9 +58,9 @@ describe('T10.1 — saas template', () => {
     expect(src).toMatch(/assertProductionSecret/)
   })
 
-  it('package.json.tmpl pulls in @getloopscale/ui + react-router + zod', () => {
+  it('package.json.tmpl pulls in @getloopscale/loopzero-ui + react-router + zod', () => {
     const pkg = read('package.json.tmpl')
-    expect(pkg).toMatch(/"@getloopscale\/ui"/)
+    expect(pkg).toMatch(/"@getloopscale\/loopzero-ui"/)
     expect(pkg).toMatch(/"react-router"/)
     expect(pkg).toMatch(/"zod"/)
     expect(pkg).toMatch(/"drizzle-orm"/)

@@ -3,7 +3,7 @@ import {
   stableQueryKey,
   buildUseLoopZeroQueryInternals,
   type FetcherFn,
-} from '../../packages/loopzero/src/react-query/index.js'
+} from '../../packages/loopzero/src/client/react-query.js'
 
 describe('useLoopZeroQuery internals (T4.1)', () => {
   it('exposes the queryKey via stableQueryKey', () => {

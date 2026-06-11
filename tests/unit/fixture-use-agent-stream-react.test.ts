@@ -20,9 +20,9 @@ describe('T4.2 — use-agent-stream-react fixture', () => {
     expect(src).toMatch(/from\s+['"]loopzero\/client['"]/)
   })
 
-  it('page.tsx has NO dependency on @getloopscale/ui', () => {
+  it('page.tsx has NO dependency on @getloopscale/loopzero-ui', () => {
     const src = read('app/page.tsx')
-    expect(src).not.toMatch(/@getloopscale\/ui/)
+    expect(src).not.toMatch(/@getloopscale\/loopzero-ui/)
   })
 
   it('page.tsx uses native HTML elements (button, input, ul, li)', () => {
@@ -46,6 +46,6 @@ describe('T4.2 — use-agent-stream-react fixture', () => {
 
   it('README explains plain-React proof (no UI library)', () => {
     const readme = read('README.md')
-    expect(readme).toMatch(/plain React|no.*@getloopscale\/ui|no extra UI/i)
+    expect(readme).toMatch(/plain React|no.*@getloopscale\/loopzero-ui|no extra UI/i)
   })
 })

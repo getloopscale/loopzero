@@ -9,9 +9,9 @@ function read(rel: string): string {
 }
 
 describe('create-loopzero default template — agent surface (T3.1)', () => {
-  it('package.json.tmpl includes @getloopscale/ui in dependencies', () => {
+  it('package.json.tmpl includes @getloopscale/loopzero-ui in dependencies', () => {
     const pkg = read('package.json.tmpl')
-    expect(pkg).toMatch(/"@getloopscale\/ui"/)
+    expect(pkg).toMatch(/"@getloopscale\/loopzero-ui"/)
   })
 
   it('package.json.tmpl declares loopzero peer dependencies (regression — smoke real)', () => {
@@ -91,9 +91,9 @@ describe('create-loopzero default template — agent surface (T3.1)', () => {
     expect(layout).toMatch(/tone:\s*['"`]/)
   })
 
-  it('app/page.tsx imports from @getloopscale/ui (not local stub)', () => {
+  it('app/page.tsx imports from @getloopscale/loopzero-ui (not local stub)', () => {
     const page = read('app/page.tsx')
-    expect(page).toMatch(/from ['"]@getloopscale\/ui['"]/)
+    expect(page).toMatch(/from ['"]@getloopscale\/loopzero-ui['"]/)
   })
 
   it('app/page.tsx is a Client Component ("use client" directive)', () => {
@@ -132,7 +132,7 @@ describe('create-loopzero default template — agent surface (T3.1)', () => {
     // "replace with X" comments — it's the canonical SDK wiring. Comment now
     // explains the SDK-shaped contract (Agent.prompt, throwOnError, providers).
     const chat = read('server/routes/chat.ts')
-    expect(chat).toMatch(/agent|@getloopscale\/sdk|Agent\.prompt|throwOnError/i)
+    expect(chat).toMatch(/agent|@getloopscale\/loopzero-sdk|Agent\.prompt|throwOnError/i)
   })
 
   it('T1.1: chat.ts uses defineAgentEndpoint helper (not manual SSE)', () => {
@@ -204,14 +204,14 @@ describe('create-loopzero default template — agent surface (T3.1)', () => {
     expect(layout).toMatch(/<Outlet/)
   })
 
-  it('zero-config: template DOES NOT ship tailwind.config.ts or postcss.config.js (Phase 3 / @getloopscale/ui ^0.5)', () => {
+  it('zero-config: template DOES NOT ship tailwind.config.ts or postcss.config.js (Phase 3 / @getloopscale/loopzero-ui ^0.5)', () => {
     expect(() => read('tailwind.config.ts')).toThrow()
     expect(() => read('postcss.config.js')).toThrow()
   })
 
-  it('layout imports @getloopscale/ui/styles.css (Tailwind v4 entry — pre-bundled by @getloopscale/ui)', () => {
+  it('layout imports @getloopscale/loopzero-ui/styles.css (Tailwind v4 entry — pre-bundled by @getloopscale/loopzero-ui)', () => {
     const layout = read('app/layout.tsx')
-    expect(layout).toMatch(/import\s+['"]@getloopscale\/ui\/styles\.css['"]/)
+    expect(layout).toMatch(/import\s+['"]@getloopscale\/loopzero-ui\/styles\.css['"]/)
   })
 
   it('package.json.tmpl declares tailwindcss@^4 + @tailwindcss/vite (v4 zero-config) + lucide-react', () => {

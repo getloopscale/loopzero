@@ -2,16 +2,16 @@
  * D13 gate (T1.2 do plano dogfood-fixes-and-coverage-expansion).
  *
  * Invariante: nenhum code path em loopzero/packages/loopzero/src pode usar
- * require() ou require.resolve() em @getloopscale/ui (que é ESM-only by design).
+ * require() ou require.resolve() em @getloopscale/loopzero-ui (que é ESM-only by design).
  *
  * Esse teste é o CANARY que previne regressão de EC-S5/EC-S4 root cause.
- * @getloopscale/ui declara `"type": "module"` + exports[.] apenas com condition
+ * @getloopscale/loopzero-ui declara `"type": "module"` + exports[.] apenas com condition
  * `import` — require() retorna ERR_PACKAGE_PATH_NOT_EXPORTED.
  *
  * Substitutes obrigatórios para detecção:
- *   - Filesystem walk via `existsSync(join(cwd, 'node_modules', '@getloopscale/ui', ...))`
+ *   - Filesystem walk via `existsSync(join(cwd, 'node_modules', '@getloopscale/loopzero-ui', ...))`
  *   - `import.meta.resolve(...)` (Node 22+ stable)
- *   - Async `import('@getloopscale/ui')`
+ *   - Async `import('@getloopscale/loopzero-ui')`
  */
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, dirname, relative } from 'node:path'
@@ -40,12 +40,12 @@ function walkTsFiles(dir: string): string[] {
   return out
 }
 
-const FORBIDDEN_DEPS = ['@getloopscale/ui']
+const FORBIDDEN_DEPS = ['@getloopscale/loopzero-ui']
 
 /**
- * Files cujos code paths TOCAM @getloopscale/ui (mesmo via name parameterizado).
+ * Files cujos code paths TOCAM @getloopscale/loopzero-ui (mesmo via name parameterizado).
  * Aqui aplicamos check mais estrito: nenhum `createRequire(import.meta.url)` permitido
- * — porque o helper localRequire seria usado pra resolve `@getloopscale/ui` (ESM-only).
+ * — porque o helper localRequire seria usado pra resolve `@getloopscale/loopzero-ui` (ESM-only).
  *
  * Esses files DEVEM usar filesystem walk OR import.meta.resolve OR async import.
  */
@@ -65,11 +65,11 @@ describe('D13: zero require.resolve / require on ESM-only deps in production cod
       const violations: Array<{ file: string; line: number; text: string }> = []
       const escaped = dep.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
       // Patterns to detect:
-      //   require('@getloopscale/ui...')         — direct CJS require
-      //   require("@getloopscale/ui...")
-      //   require.resolve('@getloopscale/ui...') — resolve via CJS module algorithm
-      //   localRequire.resolve('@getloopscale/ui...') — named CJS require helper
-      //   createRequire(...).resolve('@getloopscale/ui...') — inline pattern
+      //   require('@getloopscale/loopzero-ui...')         — direct CJS require
+      //   require("@getloopscale/loopzero-ui...")
+      //   require.resolve('@getloopscale/loopzero-ui...') — resolve via CJS module algorithm
+      //   localRequire.resolve('@getloopscale/loopzero-ui...') — named CJS require helper
+      //   createRequire(...).resolve('@getloopscale/loopzero-ui...') — inline pattern
       const patterns = [
         new RegExp(`\\brequire\\s*\\(\\s*['"\`]${escaped}`, 'g'),
         new RegExp(`\\brequire\\.resolve\\s*\\(\\s*['"\`]${escaped}`, 'g'),
@@ -107,9 +107,9 @@ describe('D13: zero require.resolve / require on ESM-only deps in production cod
           ? `D13 violations found (${violations.length}):\n` +
               violations.map((v) => `  ${v.file}:${v.line}: ${v.text}`).join('\n') +
               `\n\nSubstitute by:\n` +
-              `  - existsSync(join(cwd, 'node_modules', '@getloopscale/ui', ...))  // filesystem probe\n` +
-              `  - await import('@getloopscale/ui')  // async ESM import\n` +
-              `  - import.meta.resolve('@getloopscale/ui')  // Node 22+ ESM resolver\n` +
+              `  - existsSync(join(cwd, 'node_modules', '@getloopscale/loopzero-ui', ...))  // filesystem probe\n` +
+              `  - await import('@getloopscale/loopzero-ui')  // async ESM import\n` +
+              `  - import.meta.resolve('@getloopscale/loopzero-ui')  // Node 22+ ESM resolver\n` +
               `See ADR D13 in docs/adr/0021-dogfood-stranger-coverage-expansion.md.`
           : undefined,
       ).toEqual([])
@@ -117,7 +117,7 @@ describe('D13: zero require.resolve / require on ESM-only deps in production cod
   )
 
   it('UI-touching files should not use createRequire(import.meta.url) or localRequire.resolve()', () => {
-    // Given files cujos paths processam @getloopscale/ui (parameterizado ou direto),
+    // Given files cujos paths processam @getloopscale/loopzero-ui (parameterizado ou direto),
     // When we check for createRequire/localRequire patterns,
     // Then nenhum desses files deve usar require helper (todos devem usar filesystem walk).
     const violations: Array<{ file: string; line: number; text: string }> = []

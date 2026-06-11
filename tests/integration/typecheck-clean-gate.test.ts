@@ -31,7 +31,7 @@ describe('pnpm typecheck clean gate (T0.3)', () => {
     })
     const sdkRooted = (
       result.match(
-        /examples\/full-stack-agent\/server\/tools.*@getloopscale\/sdk|toJSONSchema|ZodObject/g,
+        /examples\/full-stack-agent\/server\/tools.*@getloopscale\/loopzero-sdk|toJSONSchema|ZodObject/g,
       ) ?? []
     ).length
 

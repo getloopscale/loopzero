@@ -1,4 +1,4 @@
-/* eslint-disable security/detect-non-literal-fs-filename --
+/**
  * `create-loopzero` scaffold tool. All write paths are derived from the
  * user-supplied target directory (CLI argument, resolved to absolute).
  * Read paths are the bundled `templates/` shipped with this package.
@@ -36,7 +36,6 @@ export interface ScaffoldOptions {
   _testForceTransformError?: string
 }
 
-// eslint-disable-next-line complexity -- scaffold orchestrator: validate → copy → rename _gitignore → template-substitute all *.tmpl → optional --bare transform with rollback. Branches are linear, not nested.
 export function scaffold(
   targetDir: string,
   projectName: string,
@@ -59,9 +58,13 @@ export function scaffold(
     )
   }
 
-  if (!isValidProjectName(projectName)) {
+  // Bug #1 fix: "." means current directory — use dir basename as project name
+  const resolvedName =
+    projectName === '.' ? (resolve(targetDir).split('/').pop() ?? 'my-app') : projectName
+
+  if (!isValidProjectName(resolvedName)) {
     throw new Error(
-      `Invalid project name "${projectName}". ` +
+      `Invalid project name "${resolvedName}". ` +
         `Use lowercase letters, numbers, hyphens, and dots. Must start with a letter or number.`,
     )
   }
@@ -91,7 +94,7 @@ export function scaffold(
     if (!stat.isFile()) continue
     const dst = join(targetDir, entry.slice(0, -'.tmpl'.length))
     const content = readFileSync(src, 'utf-8')
-    const replaced = content.replace(/\{\{name\}\}/g, projectName)
+    const replaced = content.replace(/\{\{name\}\}/g, resolvedName)
     writeFileSync(dst, replaced)
     unlinkSync(src)
   }

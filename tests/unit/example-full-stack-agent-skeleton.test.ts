@@ -23,10 +23,10 @@ describe('examples/full-stack-agent skeleton — T1.1', () => {
     const deps = pkg.dependencies ?? {}
     for (const name of [
       'loopzero',
-      '@getloopscale/sdk',
-      '@getloopscale/ui',
-      '@getloopscale/gateway',
-      '@getloopscale/gateway-telegram',
+      '@getloopscale/loopzero-sdk',
+      '@getloopscale/loopzero-ui',
+      '@getloopscale/loopzero-gateway',
+      '@getloopscale/loopzero-gateway-telegram',
       'grammy',
       'zod',
       'react',

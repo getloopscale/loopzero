@@ -8,7 +8,7 @@ import type { CustomTool } from '../../packages/loopzero/src/server/define/defin
  * T1.1 — defineAgentTool type tests.
  *
  * Pins the handler input inference via z.infer<T> and the return type
- * (CustomTool — structurally identical to @getloopscale/sdk's CustomTool).
+ * (CustomTool — structurally identical to @getloopscale/loopzero-sdk's CustomTool).
  */
 
 describe('defineAgentTool (types)', () => {

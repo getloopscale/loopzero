@@ -10,9 +10,15 @@ import type { LoopZeroConfig } from '../config/schema.js'
  *   When omitted, adapters that need Vite must fail with an actionable
  *   error. This inverts the previous direct edge `adapters → vite-plugin`
  *   per ADR-0001 v3 (T1.1 of the architecture-cleanup plan).
+ *
+ *   The factory MAY return a Promise — `loopzero build` uses
+ *   `loopZeroPluginAsync` to wire the full Plugin[] chain (actions virtual
+ *   module + typed client + services + @getloopscale/loopzero-ui auto-chain) so adapters
+ *   MUST `await` the result. See `cli/commands/build.ts` for the canonical
+ *   invocation.
  */
 export interface AdapterBuildContext {
-  makeVitePlugins?: (opts: { root: string; ssr?: boolean }) => Plugin[]
+  makeVitePlugins?: (opts: { root: string; ssr?: boolean }) => Plugin[] | Promise<Plugin[]>
 }
 
 export interface DeployAdapter {

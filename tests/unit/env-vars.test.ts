@@ -3,7 +3,7 @@ import { loopZeroPlugin } from '../../packages/loopzero/src/vite-plugin/index.js
 
 /**
  * config() became async in T3.3 (zero-config-polish) so it can await
- * integrateUseLoopZeroUI() for @getloopscale/ui auto-config. Tests now await the hook.
+ * integrateUseLoopZeroUI() for @getloopscale/loopzero-ui auto-config. Tests now await the hook.
  */
 describe('Env Vars: LOOPZERO_PUBLIC_* prefix', () => {
   const plugin = loopZeroPlugin({ root: '/tmp/test-project' })

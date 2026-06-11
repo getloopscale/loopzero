@@ -1,11 +1,11 @@
 /**
- * T1.2 — Contract test cross-repo executando contra @getloopscale/ui REAL.
+ * T1.2 — Contract test cross-repo executando contra @getloopscale/loopzero-ui REAL.
  *
- * O contrato (ADR 0018) é: @getloopscale/ui/vite-plugin expõe um default-export
+ * O contrato (ADR 0018) é: @getloopscale/loopzero-ui/vite-plugin expõe um default-export
  * factory que retorna Plugin | Plugin[] (com `name: string`). Subpath exports
  * /preset, /styles.css, /fonts.css devem resolver.
  *
- * Por que rodar contra fixture (não contra packages/loopzero): @getloopscale/ui NÃO
+ * Por que rodar contra fixture (não contra packages/loopzero): @getloopscale/loopzero-ui NÃO
  * é peerDep instalada em packages/loopzero — é dep opt-in dos consumers/fixtures.
  * A fixture `loopzeroui-autoinject` tem UI instalado e é o canary canônico para
  * o contract test consumer-side (ADR 0020 D5: UI fica fora do workspace
@@ -25,10 +25,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { describe, it, expect } from 'vitest'
 
-// Localiza a fixture canônica com @getloopscale/ui instalado.
+// Localiza a fixture canônica com @getloopscale/loopzero-ui instalado.
 const TEST_DIR = dirname(fileURLToPath(import.meta.url))
 const FIXTURE_DIR = join(TEST_DIR, '..', '..', 'fixtures', 'loopzeroui-autoinject')
-const UI_PKG_DIR = join(FIXTURE_DIR, 'node_modules', '@getloopscale', 'ui')
+const UI_PKG_DIR = join(FIXTURE_DIR, 'node_modules', '@getloopscale', 'loopzero-ui')
 const UI_DIST = (relative: string) => join(UI_PKG_DIR, 'dist', relative)
 
 // Reexporta os helpers internos do integrate-ui.ts (test-only side-doors EC-N CT-N).
@@ -94,9 +94,9 @@ function satisfiesCaretPrerelease(version: string, range: string): boolean {
   return false
 }
 
-describe('Contract: @getloopscale/ui/vite-plugin (real dist, fixture-resolved)', () => {
+describe('Contract: @getloopscale/loopzero-ui/vite-plugin (real dist, fixture-resolved)', () => {
   // Sanity: fixture must be installed before running.
-  it('precondition — fixture loopzeroui-autoinject has @getloopscale/ui installed', () => {
+  it('precondition — fixture loopzeroui-autoinject has @getloopscale/loopzero-ui installed', () => {
     expect(existsSync(UI_PKG_DIR)).toBe(true)
     expect(existsSync(UI_DIST('vite-plugin.js'))).toBe(true)
   })
@@ -138,7 +138,7 @@ describe('Contract: @getloopscale/ui/vite-plugin (real dist, fixture-resolved)',
 
   // CT-4: ./preset existe como .css
   it('CT-4 — dist/preset.css subpath export exists and is .css', () => {
-    // Given the consumer can `import preset from '@getloopscale/ui/preset'`,
+    // Given the consumer can `import preset from '@getloopscale/loopzero-ui/preset'`,
     // When the dist is shipped,
     // Then preset.css must be present.
     expect(existsSync(UI_DIST('preset.css'))).toBe(true)
@@ -147,7 +147,7 @@ describe('Contract: @getloopscale/ui/vite-plugin (real dist, fixture-resolved)',
 
   // CT-5: ./styles.css + ./fonts.css
   it('CT-5 — dist/styles.css and dist/fonts.css subpaths resolve', () => {
-    // Given loopzero's vite-plugin emits `import '@getloopscale/ui/styles.css'` etc,
+    // Given loopzero's vite-plugin emits `import '@getloopscale/loopzero-ui/styles.css'` etc,
     // When the dist is shipped,
     // Then both files must be present.
     expect(existsSync(UI_DIST('styles.css'))).toBe(true)
@@ -164,7 +164,7 @@ describe('Contract: @getloopscale/ui/vite-plugin (real dist, fixture-resolved)',
     const loopZeroPkg = JSON.parse(readFileSync(loopZeroPkgPath, 'utf-8')) as {
       peerDependencies?: Record<string, string>
     }
-    const declaredRange = loopZeroPkg.peerDependencies?.['@getloopscale/ui']
+    const declaredRange = loopZeroPkg.peerDependencies?.['@getloopscale/loopzero-ui']
     expect(declaredRange).toBeDefined()
     expect(declaredRange).toMatch(/^\^/)
 

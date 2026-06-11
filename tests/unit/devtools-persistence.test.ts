@@ -11,7 +11,7 @@ import {
   STORAGE_KEYS,
   loadFromStorage,
   writeToStorage,
-} from '../../packages/loopzero/src/devtools/persistence.js'
+} from '../../packages/loopzero/src/devtools/state/persistence.js'
 import { STORAGE_VERSION } from '../../packages/loopzero/src/devtools/shared.js'
 
 class MemoryStorage implements Storage {

@@ -23,6 +23,13 @@ import {
   buildManifest as buildServicesManifest,
   writeManifest as writeServicesManifest,
 } from '../../services/index.js'
+// G2 T2.2 — OpenAPI emit. Opt-in via `config.openapi`. Dual output:
+//   1. <distDir>/openapi.json (pre-Vite, dev surface + manifests sibling)
+//   2. dist/openapi.json      (post-Vite, build artifact)
+// The dist emit awaits runAdapterBuild — if Vite fails, the second emit
+// never runs (EC-2 absorbed: no stale dist artifact).
+import { emitOpenApi } from '../../vite-plugin/openapi-emit/emit.js'
+import { loadRoutesForOpenApi } from '../../vite-plugin/openapi-emit/load-routes.js'
 import { cleanOutDir } from '../cleanup/cleanup.js'
 import { preflightNodeAndBindings } from '../preflight-node-version.js'
 
@@ -91,17 +98,56 @@ export async function buildCommand(options?: { target?: string }): Promise<void>
   // Wave 2 (T1.2) — services manifest at <cwd>/.loopscale/services.json. Always
   // emit (empty array when services: {} is empty) so adapters can rely on
   // the file existing. Topological order preserved by buildServicesManifest.
-  const servicesManifest = buildServicesManifest(config.services)
+  //
+  // Plan v1.2 T2.1 — when loopzero.config.ts declares `name`, emit services.json
+  // v2 with that project identifier. Falling back to v1 (no project field)
+  // keeps LoopScaleCloud's deprecation warning path intact (services-bundle).
+  const projectName = config.name
+  const servicesManifest = buildServicesManifest(config.services, projectName)
   writeServicesManifest(cwd, servicesManifest)
   if (servicesManifest.services.length > 0) {
+    const versionLabel = `v${String(servicesManifest.version)}`
+    const projectLabel =
+      servicesManifest.version === 2 ? ` project="${servicesManifest.project}"` : ''
     console.log(
-      `  ✓ Services manifest: ${String(servicesManifest.services.length)} service(s) ` +
+      `  ✓ Services manifest (${versionLabel}${projectLabel}): ${String(servicesManifest.services.length)} service(s) ` +
         `(${servicesManifest.services.map((s) => s.name).join(', ')})`,
     )
+  } else if (servicesManifest.version === 1) {
+    console.log(
+      '  ⚠ services.json emitted as v1 (no `name` in loopzero.config.ts). ' +
+        'LoopScaleCloud will accept this with a deprecation warning; sunset in loopzero 0.6.0. ' +
+        'Run `loopzero migrate services-json-v1-to-v2` to upgrade.',
+    )
+  }
+
+  // G2 T2.2 — OpenAPI dev-surface emit (pre-Vite, sibling of manifests).
+  // Opt-in: only when config.openapi is defined. Best-effort: a route load
+  // failure produces a warning, not a build abort.
+  if (config.openapi !== undefined) {
+    const hydrated = await loadRoutesForOpenApi({ serverDir, routes: manifest.routes })
+    const devResult = emitOpenApi({
+      manifest: hydrated,
+      config: { ...config.openapi, outDir: distDir },
+    })
+    console.log(`  ✓ OpenAPI: ${String(hydrated.length)} ops → ${devResult.path}`)
   }
 
   // Now run the adapter-specific bundling (Vite + adapter-specific work).
   await runAdapterBuild(target, config, cwd)
+
+  // G2 T2.2 — OpenAPI build-artifact emit (post-Vite, EC-2 gated on success).
+  // If runAdapterBuild threw, execution never reaches this point — no stale
+  // dist/openapi.json is written.
+  if (config.openapi !== undefined) {
+    const distOut = resolve(cwd, 'dist')
+    const hydrated = await loadRoutesForOpenApi({ serverDir, routes: manifest.routes })
+    const distResult = emitOpenApi({
+      manifest: hydrated,
+      config: { ...config.openapi, outDir: distOut },
+    })
+    console.log(`  ✓ OpenAPI (dist): ${distResult.path}`)
+  }
 
   const ssrNote = config.ssr ? ' (SSR)' : ''
   console.log(`\n  ✓ Build complete → ${target}${ssrNote}\n`)
@@ -120,12 +166,19 @@ async function runAdapterBuild(
   // materialized only when needed (adapter is `node`). This keeps the CLI's startup
   // path independent of optional build-time deps (so e.g. `loopzero build --target=static`
   // does not need react installed). dep-cruiser's per-module rule allows `cli → vite-plugin`.
-  const { loopZeroPlugin } = await import('../../vite-plugin/index.js')
+  //
+  // 0.2.2 regression fix: switched sync `loopZeroPlugin()` → `loopZeroPluginAsync()` so the
+  // returned Plugin[] includes the @loopzero/actions virtual module + typed-client +
+  // services + @getloopscale/loopzero-ui auto-chain. Without async, build-time Rollup couldn't
+  // resolve `@loopzero/actions` even though dev-time Vite (which already used async)
+  // could. See https://github.com/getloopscale/loopzero/commits — 0.2.2 changelog.
+  const { loopZeroPluginAsync } = await import('../../vite-plugin/index.js')
   const { default: react } = await import('@vitejs/plugin-react')
   const ctx: AdapterBuildContext = {
-    // `react()` may return Plugin or Plugin[] depending on version; flatten so the
-    // contract returns a flat Plugin[] as declared in AdapterBuildContext.
-    makeVitePlugins: (opts) => [react(), loopZeroPlugin(opts)].flat(),
+    // `react()` may return Plugin or Plugin[] depending on version; spread the
+    // async chain so the contract returns a flat Plugin[] (AdapterBuildContext
+    // type updated to `Plugin[] | Promise<Plugin[]>`).
+    makeVitePlugins: async (opts) => [react(), ...(await loopZeroPluginAsync(opts))].flat(),
   }
 
   // T1.1 (architecture-medium-deferrals, ADR D1) — Adapter Registry replaces

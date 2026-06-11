@@ -18,8 +18,8 @@ import {
   type SdkAgent,
 } from '../../packages/loopzero/src/server/agent/create-conversation-history.js'
 
-import { InMemoryConversationStorage } from '@getloopscale/sdk'
-import type { ConversationStorageAdapter } from '@getloopscale/sdk'
+import { InMemoryConversationStorage } from '@getloopscale/loopzero-sdk'
+import type { ConversationStorageAdapter } from '@getloopscale/loopzero-sdk'
 
 interface CapturedCall {
   agentId: string

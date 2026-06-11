@@ -110,9 +110,9 @@ description; the maintainer will queue the publish.
 For the 0.3.0 cutover specifically, see
 [docs/plans/loopzero-0.3.0-cutover-execution-plan.md](docs/plans/loopzero-0.3.0-cutover-execution-plan.md).
 
-## Cross-repo dev: linking @getloopscale/ui
+## Cross-repo dev: linking @getloopscale/loopzero-ui
 
-Por default, `@getloopscale/ui` é consumido como npm dep (peerDep `^0.11.0-next.0`).
+Por default, `@getloopscale/loopzero-ui` é consumido como npm dep (peerDep `^0.11.0-next.0`).
 Edições locais em `../loopzero-ui/` NÃO refletem sem publish.
 
 Para iterar nos dois repos simultaneamente (ADR
@@ -155,14 +155,14 @@ CI nunca usa esse modo. Veja [ADR 0020](docs/adr/0020-cross-repo-workspace-link-
 
 ### Assimetria intencional: SDK linked default, UI linked opt-in
 
-`@getloopscale/sdk` permanece como workspace link permanente em
+`@getloopscale/loopzero-sdk` permanece como workspace link permanente em
 `pnpm-workspace.yaml`. UI fica de fora por default. A assimetria reflete o
 perfil de acoplamento:
 
 | Pillar | Acoplamento ao runtime do loopzero | Workspace mode |
 |---|---|---|
-| `@getloopscale/sdk` | runtime de produção (`server/agent/*`) | **link permanente** |
-| `@getloopscale/ui` | dep opcional via auto-detect | **link opt-in** |
+| `@getloopscale/loopzero-sdk` | runtime de produção (`server/agent/*`) | **link permanente** |
+| `@getloopscale/loopzero-ui` | dep opcional via auto-detect | **link opt-in** |
 
 Ver [ADR 0020](docs/adr/0020-cross-repo-workspace-link-opt-in.md) (loopzero) +
 [ADR 0001](../loopzero-sdk/docs/adr/0001-workspace-link-default-status-quo.md)

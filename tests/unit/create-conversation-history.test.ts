@@ -255,11 +255,11 @@ describe('createConversationHistory', () => {
   })
 
   // EC-2 — SDK not installed
-  it('EC-2 — actionable error when @getloopscale/sdk import fails', async () => {
+  it('EC-2 — actionable error when @getloopscale/loopzero-sdk import fails', async () => {
     // Force the loader to simulate a missing SDK by setting null + clearing cache
     __setSdkForTests(null)
     await expect(createConversationHistory(makeArgs())).rejects.toThrow(
-      /requires @getloopscale\/sdk.*pnpm add @getloopscale\/sdk/,
+      /requires @getloopscale\/loopzero-sdk.*pnpm add @getloopscale\/loopzero-sdk/,
     )
   })
 

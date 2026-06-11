@@ -1,18 +1,24 @@
 # create-loopzero
 
+## 0.4.0-beta.0
+
+### Major Changes
+
+- **Version locked to `loopzero@0.4.0-beta.0`** per the `.changeset/config.json` linked invariant. `create-loopzero` itself ships no template-content changes in this release — all 5 templates (default / saas / dashboard / api-only / postgres) were verified to already use the directory-nested router convention required by `loopzero@0.4.0-beta.0`. Strangers scaffolding fresh apps see no migration prompt; existing apps run `npx loopzero migrate router` once after upgrading.
+
 ## 0.2.1
 
 ### Patch Changes
 
-- **Template pins bumped to stable** — `loopzero` `^0.1.0-alpha.16` → `^0.2.0`, `@getloopscale/sdk` `^1.2.0` → `^1.3.0`, `@getloopscale/ui` `^0.12.0-next.0` → `^0.12.0` across all 5 templates. Strangers now scaffold against current stable releases.
+- **Template pins bumped to stable** — `loopzero` `^0.1.0-alpha.16` → `^0.2.0`, `@getloopscale/loopzero-sdk` `^1.2.0` → `^1.3.0`, `@getloopscale/loopzero-ui` `^0.12.0-next.0` → `^0.12.0` across all 5 templates. Strangers now scaffold against current stable releases.
 - **`default/server/routes/chat.ts`** — model id prefixed with provider namespace (`openai/gpt-4o-mini` instead of bare `gpt-4o-mini`) so OpenRouter routing resolves correctly. Without the prefix the SDK fell back to a stub response.
-- **`default/app/page.tsx`** TS errors fixed — `AgentErrorCard` `kind="model"` → `kind="tool-failure"`, `description=` → `detail=`, `action=` → `actions=` (real props from `@getloopscale/ui >= 0.12.0`). `QuickAction.label` narrowed to `string` before `handleSubmit()`.
+- **`default/app/page.tsx`** TS errors fixed — `AgentErrorCard` `kind="model"` → `kind="tool-failure"`, `description=` → `detail=`, `action=` → `actions=` (real props from `@getloopscale/loopzero-ui >= 0.12.0`). `QuickAction.label` narrowed to `string` before `handleSubmit()`.
 - **`default/server/crons/cleanup-conversations.ts`** — dropped non-existent `CronContext.log` for plain `console.info` JSON lines; typed `entries: Dirent[]` for `node:fs` strict mode.
 - **All 5 templates devDeps** — added `@types/node ^22.10.0` (resolves missing module errors).
 
 ### Why
 
-`/dogfood-stranger` run 2026-05-30 surfaced 7 TS errors on a freshly scaffolded `default` project + a CRITICAL chat path failure (SDK returned canned response instead of calling the real provider). Root cause: bare model id + stale alpha pins incompatible with current `@getloopscale/sdk` / `@getloopscale/ui` releases. This patch fixes both at the template source.
+`/dogfood-stranger` run 2026-05-30 surfaced 7 TS errors on a freshly scaffolded `default` project + a CRITICAL chat path failure (SDK returned canned response instead of calling the real provider). Root cause: bare model id + stale alpha pins incompatible with current `@getloopscale/loopzero-sdk` / `@getloopscale/loopzero-ui` releases. This patch fixes both at the template source.
 
 ## 0.2.0
 
@@ -27,7 +33,7 @@
   - **`loopzero` framework** (loopzero/packages/loopzero):
     - `vite-plugin/loopzeroui-detect.ts` refatorado: substituído `createRequire(...).resolve()` por filesystem walk + leitura de `package.json:exports[subpath]`. **Resolve EC-S4 root cause** (Page não hidratava) — Chrome MCP confirmou `<main>`, `<header>`, `<textarea>` agora renderizam.
     - `vite-plugin/auto-detect.ts` refatorado: mesma técnica filesystem walk (eliminação de `createRequire`).
-    - D13 invariant gated por `tests/integration/no-require-on-esm-only-deps.test.ts` (2 BDD it()) — previne regressão de require em `@getloopscale/ui` (ESM-only by design).
+    - D13 invariant gated por `tests/integration/no-require-on-esm-only-deps.test.ts` (2 BDD it()) — previne regressão de require em `@getloopscale/loopzero-ui` (ESM-only by design).
     - Playwright spec `tests/e2e/scaffold-page-hydrates.spec.ts` (4 BDD it()) — required CI check para hydration regression.
 
   ADRs:
@@ -42,17 +48,17 @@
   - `defineAgentEndpoint({ handler })` (`loopzero/server`) — sugar over `defineRoute` that turns an `async *handler(): AsyncGenerator<AgentEvent>` into a Server-Sent Events response. Standards-compliant `text/event-stream` framing; respects `request.signal` for prompt cancellation; emits a final `{ type: 'error', message }` event when the generator throws.
   - `useAgentStream(path, options?)` (`loopzero/client`) — React hook returning `{ events, status, send, abort, reset }`. Transport is `fetch + ReadableStream` (not `EventSource` — POST + body required). Cleans up on unmount (StrictMode-safe).
   - `consumeAgentStream(path, options)` + `parseSSEChunk(line)` (`loopzero/client`) — the pure primitive the hook glues, exposed for non-React consumers and for tests.
-  - Runtime `AgentEvent` discriminated union (`message | tool_call | tool_result | error`) exported from `loopzero/server` and `loopzero/client`. Server emits, client consumes — no cross-package type coupling with `@getloopscale/ui`.
-  - Auto-injection of `@getloopscale/ui` in the dev/build pipeline: when the user's project declares `@getloopscale/ui` as a dependency and the package resolves, the Vite plugin emits `import '@getloopscale/ui/styles.css'`, `import '@getloopscale/ui/fonts.css'` (or `fonts-cdn.css` when configured), and wraps `RouterProvider` in `<LoopZeroUIProvider theme={{ defaultTheme }}>`. New optional `ui` field in `loopzero.config.ts` (`false | { theme, fonts }`) for opt-out and theme selection. Conservative detection: package must be declared in `package.json` AND resolvable — prevents false positives in monorepos.
+  - Runtime `AgentEvent` discriminated union (`message | tool_call | tool_result | error`) exported from `loopzero/server` and `loopzero/client`. Server emits, client consumes — no cross-package type coupling with `@getloopscale/loopzero-ui`.
+  - Auto-injection of `@getloopscale/loopzero-ui` in the dev/build pipeline: when the user's project declares `@getloopscale/loopzero-ui` as a dependency and the package resolves, the Vite plugin emits `import '@getloopscale/loopzero-ui/styles.css'`, `import '@getloopscale/loopzero-ui/fonts.css'` (or `fonts-cdn.css` when configured), and wraps `RouterProvider` in `<LoopZeroUIProvider theme={{ defaultTheme }}>`. New optional `ui` field in `loopzero.config.ts` (`false | { theme, fonts }`) for opt-out and theme selection. Conservative detection: package must be declared in `package.json` AND resolvable — prevents false positives in monorepos.
 
   **`create-loopzero`** (`0.1.0-alpha.2`)
-  - Default template now scaffolds an **agent surface**: `app/page.tsx` ships `AgentComposer` + `AgentTimeline` from `@getloopscale/ui`, `server/routes/chat.ts` is a mock SSE endpoint emitting three `AgentEvent`s. Replace the mock with your real LLM provider.
+  - Default template now scaffolds an **agent surface**: `app/page.tsx` ships `AgentComposer` + `AgentTimeline` from `@getloopscale/loopzero-ui`, `server/routes/chat.ts` is a mock SSE endpoint emitting three `AgentEvent`s. Replace the mock with your real LLM provider.
   - New `--bare` flag — skips the LoopZeroUI defaults for users who want a minimal scaffold. Atomic rollback: if the bare transform fails for any reason (filesystem perms etc.), the entire target directory is removed so no half-scaffolded project is left behind. `--bare` is only valid with `--template=default`.
-  - `@getloopscale/ui ^0.1.0-next.0` is now a direct dependency of the default template.
+  - `@getloopscale/loopzero-ui ^0.1.0-next.0` is now a direct dependency of the default template.
 
 - ee1b596: **0.2.0 — Exit alpha + enforcement cutover (CSRF strict + CSP enforce).**
 
-  This release ends the `0.1.0-alpha.*` series and ships LoopZero's first `minor` on the `latest` npm tag. It combines the maturity work consolidated under the macro-roadmap convergence list (items #1-#6 done: scaffold + agent surface + canonical chat via `@getloopscale/sdk` + `defineAgentTool` + `streamAgentRun` + `createConversationHistory` + example `full-stack-agent`) with the security defaults flip previously planned as 0.3.0 (commit `3ee9dac`).
+  This release ends the `0.1.0-alpha.*` series and ships LoopZero's first `minor` on the `latest` npm tag. It combines the maturity work consolidated under the macro-roadmap convergence list (items #1-#6 done: scaffold + agent surface + canonical chat via `@getloopscale/loopzero-sdk` + `defineAgentTool` + `streamAgentRun` + `createConversationHistory` + example `full-stack-agent`) with the security defaults flip previously planned as 0.3.0 (commit `3ee9dac`).
 
   **BREAKING (per pre-1.0 semver — `minor` = breaking until 1.0):**
   - `config.security.csrf` default flipped from `'warn'` → **`'strict'`**. Every non-GET request without the `X-LoopZero-Action: 1` header now returns 403 `CSRF_INVALID`. The framework's own `useAgentStream` already attaches this header (`packages/loopzero/src/client/agent-stream-core.ts:75`); custom fetchers, raw `<form>` posts, third-party clients, and curl-based integrations must attach the header explicitly or set `csrf: 'warn'` / `csrf: 'off'` in `defineConfig` during migration.
@@ -128,7 +134,7 @@
 
   Also bumps the template's `loopzero` pin to `^0.1.0-alpha.4` so freshly scaffolded projects pick up this hotfix.
 
-- ee1b596: Bump `@getloopscale/ui` pin em templates de `^0.11.0-next.0` para `^0.12.0-next.0` (alinha com npm dist-tag latest pós-T1.1).
+- ee1b596: Bump `@getloopscale/loopzero-ui` pin em templates de `^0.11.0-next.0` para `^0.12.0-next.0` (alinha com npm dist-tag latest pós-T1.1).
 - ee1b596: **Template default chat.ts: surface provider errors as AgentEvent `error`.**
 
   Pre-fix: `streamAgentRun(run)` could silently close SSE when SDK throws on
@@ -148,7 +154,7 @@
 
   Stranger executando `npx create-loopzero my-app && cd my-app && pnpm install && pnpm dev` agora funciona end-to-end sem `pnpm approve-builds` interactive prompt.
 
-- ee1b596: **Template SDK bump → `@getloopscale/sdk@^1.2.0` (D14 fault injection available).**
+- ee1b596: **Template SDK bump → `@getloopscale/loopzero-sdk@^1.2.0` (D14 fault injection available).**
 
   New scaffolds get the SDK with `LOOPZERO_TEST_RESPONSE_OVERRIDE` fault-injection seam built in. Documented in the SDK's `docs.md` § "Test fault injection (v1.22+)". Use in `dogfood-stranger` Phase 13 (rate-limit chaos) for zero-cost / zero-quota-burn deterministic 429 / 5xx / 401 scenarios.
 
@@ -215,7 +221,7 @@
 
 ### Patch Changes
 
-- **Template SDK bump → `@getloopscale/sdk@^1.2.0` (D14 fault injection available).**
+- **Template SDK bump → `@getloopscale/loopzero-sdk@^1.2.0` (D14 fault injection available).**
 
   New scaffolds get the SDK with `LOOPZERO_TEST_RESPONSE_OVERRIDE` fault-injection seam built in. Documented in the SDK's `docs.md` § "Test fault injection (v1.22+)". Use in `dogfood-stranger` Phase 13 (rate-limit chaos) for zero-cost / zero-quota-burn deterministic 429 / 5xx / 401 scenarios.
 
@@ -260,7 +266,7 @@
 
 ### Patch Changes
 
-- Bump `@getloopscale/ui` pin em templates de `^0.11.0-next.0` para `^0.12.0-next.0` (alinha com npm dist-tag latest pós-T1.1).
+- Bump `@getloopscale/loopzero-ui` pin em templates de `^0.11.0-next.0` para `^0.12.0-next.0` (alinha com npm dist-tag latest pós-T1.1).
 
 ## 0.1.0-alpha.6
 
@@ -275,7 +281,7 @@
   - **`loopzero` framework** (loopzero/packages/loopzero):
     - `vite-plugin/loopzeroui-detect.ts` refatorado: substituído `createRequire(...).resolve()` por filesystem walk + leitura de `package.json:exports[subpath]`. **Resolve EC-S4 root cause** (Page não hidratava) — Chrome MCP confirmou `<main>`, `<header>`, `<textarea>` agora renderizam.
     - `vite-plugin/auto-detect.ts` refatorado: mesma técnica filesystem walk (eliminação de `createRequire`).
-    - D13 invariant gated por `tests/integration/no-require-on-esm-only-deps.test.ts` (2 BDD it()) — previne regressão de require em `@getloopscale/ui` (ESM-only by design).
+    - D13 invariant gated por `tests/integration/no-require-on-esm-only-deps.test.ts` (2 BDD it()) — previne regressão de require em `@getloopscale/loopzero-ui` (ESM-only by design).
     - Playwright spec `tests/e2e/scaffold-page-hydrates.spec.ts` (4 BDD it()) — required CI check para hydration regression.
 
   ADRs:
@@ -302,19 +308,19 @@
   - `defineAgentEndpoint({ handler })` (`loopzero/server`) — sugar over `defineRoute` that turns an `async *handler(): AsyncGenerator<AgentEvent>` into a Server-Sent Events response. Standards-compliant `text/event-stream` framing; respects `request.signal` for prompt cancellation; emits a final `{ type: 'error', message }` event when the generator throws.
   - `useAgentStream(path, options?)` (`loopzero/client`) — React hook returning `{ events, status, send, abort, reset }`. Transport is `fetch + ReadableStream` (not `EventSource` — POST + body required). Cleans up on unmount (StrictMode-safe).
   - `consumeAgentStream(path, options)` + `parseSSEChunk(line)` (`loopzero/client`) — the pure primitive the hook glues, exposed for non-React consumers and for tests.
-  - Runtime `AgentEvent` discriminated union (`message | tool_call | tool_result | error`) exported from `loopzero/server` and `loopzero/client`. Server emits, client consumes — no cross-package type coupling with `@getloopscale/ui`.
-  - Auto-injection of `@getloopscale/ui` in the dev/build pipeline: when the user's project declares `@getloopscale/ui` as a dependency and the package resolves, the Vite plugin emits `import '@getloopscale/ui/styles.css'`, `import '@getloopscale/ui/fonts.css'` (or `fonts-cdn.css` when configured), and wraps `RouterProvider` in `<LoopZeroUIProvider theme={{ defaultTheme }}>`. New optional `ui` field in `loopzero.config.ts` (`false | { theme, fonts }`) for opt-out and theme selection. Conservative detection: package must be declared in `package.json` AND resolvable — prevents false positives in monorepos.
+  - Runtime `AgentEvent` discriminated union (`message | tool_call | tool_result | error`) exported from `loopzero/server` and `loopzero/client`. Server emits, client consumes — no cross-package type coupling with `@getloopscale/loopzero-ui`.
+  - Auto-injection of `@getloopscale/loopzero-ui` in the dev/build pipeline: when the user's project declares `@getloopscale/loopzero-ui` as a dependency and the package resolves, the Vite plugin emits `import '@getloopscale/loopzero-ui/styles.css'`, `import '@getloopscale/loopzero-ui/fonts.css'` (or `fonts-cdn.css` when configured), and wraps `RouterProvider` in `<LoopZeroUIProvider theme={{ defaultTheme }}>`. New optional `ui` field in `loopzero.config.ts` (`false | { theme, fonts }`) for opt-out and theme selection. Conservative detection: package must be declared in `package.json` AND resolvable — prevents false positives in monorepos.
 
   **`create-loopzero`** (`0.1.0-alpha.2`)
-  - Default template now scaffolds an **agent surface**: `app/page.tsx` ships `AgentComposer` + `AgentTimeline` from `@getloopscale/ui`, `server/routes/chat.ts` is a mock SSE endpoint emitting three `AgentEvent`s. Replace the mock with your real LLM provider.
+  - Default template now scaffolds an **agent surface**: `app/page.tsx` ships `AgentComposer` + `AgentTimeline` from `@getloopscale/loopzero-ui`, `server/routes/chat.ts` is a mock SSE endpoint emitting three `AgentEvent`s. Replace the mock with your real LLM provider.
   - New `--bare` flag — skips the LoopZeroUI defaults for users who want a minimal scaffold. Atomic rollback: if the bare transform fails for any reason (filesystem perms etc.), the entire target directory is removed so no half-scaffolded project is left behind. `--bare` is only valid with `--template=default`.
-  - `@getloopscale/ui ^0.1.0-next.0` is now a direct dependency of the default template.
+  - `@getloopscale/loopzero-ui ^0.1.0-next.0` is now a direct dependency of the default template.
 
 ## [Unreleased]
 
 ### Changed
 
-- License set to **Apache-2.0** (was unset in `package.json`). Aligns with getloopscale open-core pillars — see root `CLAUDE.md` strategic review of 2026-05-14.
+- License set to **Apache-2.0** (was unset in `package.json`). Aligns with LoopZero open-core pillars — see root `CLAUDE.md` strategic review of 2026-05-14.
 
 ## [0.1.0-alpha.0] - 2026-05-09
 

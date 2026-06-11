@@ -9,25 +9,25 @@ function makeTargetDir(): string {
 }
 
 describe('create-loopzero --bare flag (T4.1)', () => {
-  it('without --bare: scaffold includes @getloopscale/ui in deps', () => {
+  it('without --bare: scaffold includes @getloopscale/loopzero-ui in deps', () => {
     const target = makeTargetDir()
     rmSync(target, { recursive: true, force: true })
     try {
       scaffold(target, 'demo-app', 'default')
       const pkg = JSON.parse(readFileSync(join(target, 'package.json'), 'utf-8'))
-      expect(pkg.dependencies['@getloopscale/ui']).toBeDefined()
+      expect(pkg.dependencies['@getloopscale/loopzero-ui']).toBeDefined()
     } finally {
       rmSync(target, { recursive: true, force: true })
     }
   })
 
-  it('with --bare: removes @getloopscale/ui from deps', () => {
+  it('with --bare: removes @getloopscale/loopzero-ui from deps', () => {
     const target = makeTargetDir()
     rmSync(target, { recursive: true, force: true })
     try {
       scaffold(target, 'demo-app', 'default', { bare: true })
       const pkg = JSON.parse(readFileSync(join(target, 'package.json'), 'utf-8'))
-      expect(pkg.dependencies['@getloopscale/ui']).toBeUndefined()
+      expect(pkg.dependencies['@getloopscale/loopzero-ui']).toBeUndefined()
     } finally {
       rmSync(target, { recursive: true, force: true })
     }
@@ -41,7 +41,7 @@ describe('create-loopzero --bare flag (T4.1)', () => {
       const page = readFileSync(join(target, 'app/page.tsx'), 'utf-8')
       expect(page).toContain('Hello LoopZero')
       expect(page).not.toContain('AgentComposer')
-      expect(page).not.toContain('@getloopscale/ui')
+      expect(page).not.toContain('@getloopscale/loopzero-ui')
     } finally {
       rmSync(target, { recursive: true, force: true })
     }
@@ -79,15 +79,15 @@ describe('create-loopzero --bare flag (T4.1)', () => {
     }
   })
 
-  // Dogfood gap 2026-05-22: @getloopscale/sdk is operator-deferred from npm publish.
+  // Dogfood gap 2026-05-22: @getloopscale/loopzero-sdk is operator-deferred from npm publish.
   // --bare must produce a scaffold that ALWAYS works without registry deps.
-  it('--bare: removes @getloopscale/sdk (registry-deferred publish)', () => {
+  it('--bare: removes @getloopscale/loopzero-sdk (registry-deferred publish)', () => {
     const target = makeTargetDir()
     rmSync(target, { recursive: true, force: true })
     try {
       scaffold(target, 'demo-app', 'default', { bare: true })
       const pkg = JSON.parse(readFileSync(join(target, 'package.json'), 'utf-8'))
-      expect(pkg.dependencies['@getloopscale/sdk']).toBeUndefined()
+      expect(pkg.dependencies['@getloopscale/loopzero-sdk']).toBeUndefined()
     } finally {
       rmSync(target, { recursive: true, force: true })
     }
@@ -134,7 +134,7 @@ describe('create-loopzero --bare flag (T4.1)', () => {
       // loopzero is the only @-scoped name (workspace-resolvable + soon-published).
       for (const name of Object.keys(allDeps)) {
         if (name === 'loopzero') continue
-        expect(name).not.toMatch(/^@getloopscale\//)
+        expect(name).not.toMatch(/^@getloopscale\/loopzero-/)
       }
     } finally {
       rmSync(target, { recursive: true, force: true })
