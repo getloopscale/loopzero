@@ -391,6 +391,8 @@ export default defineConfig({
 
 ## Packages
 
+### LoopZero (this repo)
+
 | Package | Version | Description |
 |---|---|---|
 | [`loopzero`](https://www.npmjs.com/package/loopzero) | 0.4.0 | Framework core — routing, server, CLI, config, adapters |
@@ -398,23 +400,48 @@ export default defineConfig({
 | [`@getloopscale/loopzero-agents`](https://www.npmjs.com/package/@getloopscale/loopzero-agents) | 0.4.0 | AI agent decorators + SDK adapter + orchestration |
 | [`create-loopzero`](https://www.npmjs.com/package/create-loopzero) | 0.8.0 | Project scaffolding CLI |
 
+### SDK (agent runtime — sibling repo)
+
+| Package | Version | Description |
+|---|---|---|
+| [`@getloopscale/loopzero-sdk`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk) | 1.7.0 | Agent runtime — `Agent.create()`, `Run.stream()`, providers, persistence |
+| [`@getloopscale/loopzero-sdk-tools`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk-tools) | 0.1.0 | Tool definition helpers for SDK agents |
+| [`@getloopscale/loopzero-sdk-budget`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk-budget) | 0.1.0 | Cost tracking + budget enforcement for agent runs |
+| [`@getloopscale/loopzero-sdk-cache`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk-cache) | 0.1.0 | Response caching layer for agent calls |
+| [`@getloopscale/loopzero-sdk-memory`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk-memory) | 0.1.0 | Persistent memory for agent conversations |
+| [`@getloopscale/loopzero-sdk-handoff`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk-handoff) | 0.1.0 | Agent-to-agent handoff protocol |
+| [`@getloopscale/loopzero-codemod-sdk-2-0`](https://www.npmjs.com/package/@getloopscale/loopzero-codemod-sdk-2-0) | 1.0.0 | Codemod for SDK v1 → v2 migration |
+
+### Gateways (messaging channels — sibling repo)
+
+| Package | Version | Description |
+|---|---|---|
+| [`@getloopscale/loopzero-gateway-sms`](https://www.npmjs.com/package/@getloopscale/loopzero-gateway-sms) | 0.1.0 | SMS gateway (Twilio/Vonage) |
+| [`@getloopscale/loopzero-gateway-line`](https://www.npmjs.com/package/@getloopscale/loopzero-gateway-line) | 0.1.0 | LINE messaging gateway |
+| [`@getloopscale/loopzero-gateway-matrix`](https://www.npmjs.com/package/@getloopscale/loopzero-gateway-matrix) | 0.1.0 | Matrix protocol gateway |
+| [`@getloopscale/loopzero-gateway-mattermost`](https://www.npmjs.com/package/@getloopscale/loopzero-gateway-mattermost) | 0.1.0 | Mattermost gateway |
+
 ## Ecosystem
 
-LoopZero sits inside the [`LoopZero`](https://getloopscale.com) product family. It is **self-contained** — builds, ships, and runs without any sibling project.
+LoopZero sits inside the [`LoopZero`](https://getloopscale.com) product family. It is **self-contained** — builds, ships, and runs without any sibling project. The ecosystem spans **15 published npm packages** across 3 repos.
 
 | Sibling | Direction | How it relates | Status |
 |---------|-----------|----------------|:------:|
-| **`@getloopscale/loopzero-sdk`** — agent runtime | LoopZero ← sibling | SDK is the **only** agent runtime (rule: INQUEBRAVEL). `Agent.create()`, `Run.stream()`, `defineTool()`. | ✅ Wired |
+| **`@getloopscale/loopzero-sdk` v1.7.0** — agent runtime | LoopZero ← sibling | SDK is the **only** agent runtime (rule: INQUEBRAVEL). `Agent.create()`, `Run.stream()`, `defineTool()`. 6 sub-packages (tools, budget, cache, memory, handoff, codemod). | ✅ Wired |
+| **`@getloopscale/loopzero-gateway-*`** — messaging channels | LoopZero ← sibling | SMS, LINE, Matrix, Mattermost gateways. Each is an independent npm package. | ✅ Published |
 | **`@getloopscale/loopzero-ui`** — React component library | LoopZero ← sibling | Chat surface, theme system. Auto-injected when detected. npm dep, not workspace link. | ✅ Wired |
 | **LoopScaleCloud** — managed platform | LoopZero → sibling | **Principal deploy target.** Thin validator adapter shipped. K8s emission lives in LoopScaleCloud (Go). | ✅ Adapter shipped |
 | **`loopzero-plugins`** — plugin registry | LoopZero → sibling | `@getloopscale/loopzero-plugin-cors` v0.1.0 shipping. Apps install explicitly. Zero framework coupling. | 🌱 First plugin |
 
 ## Status
 
-- **566 tests passing** across 4 packages (329 HTTP + 237 agents). Zero lint errors, zero typecheck errors.
+- **635+ tests passing** across 4 packages (319 HTTP + 239 agents + 71 create-loopzero + 6 E2E). Zero lint errors, zero typecheck errors.
 - **31 decorators** (16 HTTP + 15 agent) with convention naming inference.
 - **14 agent stream event types** with discriminated union.
-- **SDK integration complete** — `llm-runner.ts` deleted, all agent execution flows through `@getloopscale/loopzero-sdk`.
+- **15 npm packages published** across the LoopScale ecosystem.
+- **13 system design guardrails** enforced on every interaction (G1-G13 including YAGNI, DRY, Feature Creep).
+- **Real E2E tests** — scaffold → install → dev server → HTTP request → 200 response.
+- **SDK integration complete** — all agent execution flows through `@getloopscale/loopzero-sdk` v1.7.0.
 - **LoopScaleCloud adapter shipped** — thin validator that bundles + uploads `services.json`.
 - **Honest warnings** — `@UseInterceptors`, `@UseFilters`, `@Budget` on agents emit stable warning codes when enforcement is metadata-only.
 
