@@ -1,9 +1,8 @@
 /**
- * LoopZero brand mark — the canonical pixel-art mascot from loopzero-website/public/logo.png.
+ * LoopZero brand logo — official purple logo from loopzero-business/arquivos.
  *
  * Embedded as base64 PNG (see ./assets/logo-data.ts) so the devtools UI has
- * zero external asset dependency. `image-rendering: pixelated` preserves the
- * crisp pixel-art look at small sizes.
+ * zero external asset dependency.
  *
  * NEVER use dangerouslySetInnerHTML in any devtools component — see plan EC-20.
  */
@@ -23,7 +22,6 @@ export function LoopZeroLogo({ size = 18 }: Readonly<LoopZeroLogoProps>) {
       style={{
         display: 'inline-block',
         flexShrink: 0,
-        imageRendering: 'pixelated',
       }}
     />
   )
