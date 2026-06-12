@@ -6,7 +6,7 @@
  * `depends_on: service_healthy`.
  *
  * Used by the Node adapter: `loopzero build --target node` writes the
- * compose stack to `.loopscale/node/docker-compose.yml`.
+ * compose stack to `.loopzero/node/docker-compose.yml`.
  */
 import type { ManifestServiceEntry, ServicesManifest } from '../adapters-bridge/manifest.js'
 

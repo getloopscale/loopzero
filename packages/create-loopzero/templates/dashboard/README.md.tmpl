@@ -27,7 +27,7 @@ Open the printed URL. The default surface is a dashboard shell with sidebar nav 
 ## What the framework auto-loads
 
 - **`.env` → `process.env`**. Edit `.env`; restart the dev server.
-- **`.loopscale/` build output cleanup** on every `loopzero build`.
+- **`.loopzero/` build output cleanup** on every `loopzero build`.
 - **Tailwind + `@getloopscale/ui` styling** auto-configured for the LoopZeroUI surface.
 
 ## Project structure
@@ -52,7 +52,7 @@ tailwind.config.ts    Tailwind theme tokens
 | Command | What it does |
 |---|---|
 | `npx loopzero dev` | Dev server with HMR + devtools overlay |
-| `npx loopzero build` | Production build → `.loopscale/` |
+| `npx loopzero build` | Production build → `.loopzero/` |
 | `npx loopzero start` | Serve the production build |
 | `npx loopzero check` | Lint for upgrade-readiness |
 | `npx loopzero routes` | List all routes + actions detected |

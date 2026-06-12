@@ -1,7 +1,3 @@
-/* eslint-disable security/detect-non-literal-fs-filename --
- * CLI `loopzero docker`. Writes Dockerfile + .dockerignore under user's `cwd`.
- * Build-time tool. No HTTP input.
- */
 import { existsSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -52,7 +48,7 @@ function generateDockerfile(pkgManager: 'pnpm' | 'npm' | 'yarn'): string {
     'FROM node:22-alpine AS runner',
     'WORKDIR /app',
     'ENV NODE_ENV=production',
-    'COPY --from=builder /app/.loopscale ./.loopscale',
+    'COPY --from=builder /app/.loopzero ./.loopzero',
     'COPY --from=builder /app/server ./server',
     'COPY --from=builder /app/loopzero.config.ts ./loopzero.config.ts',
     'COPY --from=builder /app/package.json ./package.json',
@@ -69,7 +65,7 @@ function generateDockerignore(): string {
   return [
     'node_modules',
     '.git',
-    '.loopscale',
+    '.loopzero',
     'dist',
     '.env',
     '.env.*',

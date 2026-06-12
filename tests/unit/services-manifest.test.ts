@@ -99,8 +99,8 @@ describe('T1.4 — services manifest', () => {
   })
 
   it('readManifest throws actionable error on malformed JSON', () => {
-    const filePath = join(tmp, '.loopscale', 'services.json')
-    mkdirSync(join(tmp, '.loopscale'), { recursive: true })
+    const filePath = join(tmp, '.loopzero', 'services.json')
+    mkdirSync(join(tmp, '.loopzero'), { recursive: true })
     writeFileSync(filePath, '{not json')
     expect(() => readManifest(tmp)).toThrow(/services\.json/i)
   })
@@ -109,7 +109,7 @@ describe('T1.4 — services manifest', () => {
     const cfg: ServicesConfig = { agent: PYTHON_SERVICE }
     const m = buildManifest(cfg)
     writeManifest(tmp, m)
-    const raw = readFileSync(join(tmp, '.loopscale', 'services.json'), 'utf-8')
+    const raw = readFileSync(join(tmp, '.loopzero', 'services.json'), 'utf-8')
     const parsed = JSON.parse(raw) as Record<string, unknown>
     expect(parsed).not.toHaveProperty('vercel')
     expect(parsed).not.toHaveProperty('cloudflare')
@@ -117,11 +117,11 @@ describe('T1.4 — services manifest', () => {
   })
 
   // EC-6
-  it('writeManifest creates .loopscale/ directory if absent (EC-6)', () => {
-    expect(existsSync(join(tmp, '.loopscale'))).toBe(false)
+  it('writeManifest creates .loopzero/ directory if absent (EC-6)', () => {
+    expect(existsSync(join(tmp, '.loopzero'))).toBe(false)
     const m = buildManifest({})
     writeManifest(tmp, m)
-    expect(existsSync(join(tmp, '.loopscale'))).toBe(true)
-    expect(existsSync(join(tmp, '.loopscale', 'services.json'))).toBe(true)
+    expect(existsSync(join(tmp, '.loopzero'))).toBe(true)
+    expect(existsSync(join(tmp, '.loopzero', 'services.json'))).toBe(true)
   })
 })

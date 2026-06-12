@@ -7,7 +7,7 @@
  *
  * Rationale: the previous race produced `dist/` disappearing between
  * `existsSync` and `readFileSync` because two `pnpm exec loopzero build`
- * processes were deleting `.loopscale/` simultaneously.
+ * processes were deleting `.loopzero/` simultaneously.
  */
 import { execSync } from 'node:child_process'
 import {
@@ -24,7 +24,7 @@ import { tmpdir } from 'node:os'
 
 const ROOT = resolve(__dirname, '../../..')
 const FIXTURE = resolve(ROOT, 'fixtures/template-default')
-const ASSETS = resolve(FIXTURE, '.loopscale/client/assets')
+const ASSETS = resolve(FIXTURE, '.loopzero/client/assets')
 const LOCK_DIR = resolve(tmpdir(), 'loopzero-test-locks')
 const LOCK_FILE = resolve(LOCK_DIR, 'template-default-build.lock')
 const FRESH_WINDOW_MS = 5 * 60 * 1000

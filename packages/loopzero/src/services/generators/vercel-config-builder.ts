@@ -49,8 +49,8 @@ export function buildVercelServicesBlock(
   const webEntry: VercelServiceEntry = {
     name: 'web',
     runtime: 'node',
-    src: '.loopscale/vercel/',
-    routes: [{ src: '/(.*)', dest: '.loopscale/vercel' }],
+    src: '.loopzero/vercel/',
+    routes: [{ src: '/(.*)', dest: '.loopzero/vercel' }],
   }
 
   return {

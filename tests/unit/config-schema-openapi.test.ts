@@ -31,11 +31,11 @@ describe('loopZeroConfigSchema — openapi block', () => {
     expect(parsed.openapi?.specVersion).toBe('3.1.0')
   })
 
-  it('openapi.title defaults to "LoopZero App" and version to "0.0.0" and outDir to ".loopscale"', () => {
+  it('openapi.title defaults to "LoopZero App" and version to "0.0.0" and outDir to ".loopzero"', () => {
     const parsed = loopZeroConfigSchema.parse({ openapi: {} })
     expect(parsed.openapi?.title).toBe('LoopZero App')
     expect(parsed.openapi?.version).toBe('0.0.0')
-    expect(parsed.openapi?.outDir).toBe('.loopscale')
+    expect(parsed.openapi?.outDir).toBe('.loopzero')
   })
 
   it('openapi.specVersion rejects values not in ["3.1.0","3.0.3"] via ZodError', () => {

@@ -29,7 +29,7 @@ export default tseslint.config(
     ignores: [
       '**/node_modules/**',
       '**/dist/**',
-      '**/.loopscale/**',
+      '**/.loopzero/**',
       '**/coverage/**',
       '**/test-results/**',
       'referencias/**',
