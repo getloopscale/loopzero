@@ -21,12 +21,15 @@ paths:
 The published package is `@getloopscale/loopzero-ui` (NOT `@getloopscale/ui` — that was the old name).
 
 ```bash
-# Install from npm
+# Install from npm (preferred)
 npm install @getloopscale/loopzero-ui
 
-# Or link from source (development)
-npm link ../loopzero-ui    # if you have the source repo
+# Or from local tarball (when using source repo)
+cd ../loopzero-ui && npm pack    # produces loopzero-ui-X.Y.Z.tgz
+cd ../my-app && npm install ../loopzero-ui/loopzero-ui-X.Y.Z.tgz
 ```
+
+**WARNING: NEVER use `npm link ../loopzero-ui` or `file:../loopzero-ui`.** The symlink exposes the sibling's nested `node_modules/react` (typically a different version), causing dual-React: "React Element from an older version" errors, broken hooks (`useState` null), and silent render failures. `resolve.dedupe` in Vite does NOT fix this — the pnpm structure physically has two React copies. Use tarball (`npm pack` → `npm install .tgz`) instead.
 
 ## Provider Setup (required before using any component)
 
@@ -153,5 +156,6 @@ const myTheme = defineTheme({
 - NEVER build a custom markdown renderer — `ChatMessageContent` handles it (including streaming partial fences)
 - NEVER build a custom code highlighter — `CodeBlock` uses shiki (lazy-loaded)
 - NEVER import from `@getloopscale/ui` — that's the deprecated package name; use `@getloopscale/loopzero-ui`
+- NEVER use `npm link` or `file:../loopzero-ui` to install — causes dual-React (use tarball or npm registry)
 - NEVER install ALL peer deps — only install the peers for components you actually use
 - NEVER use components without wrapping in `LoopZeroUIProvider` + `ThemeProvider` first
