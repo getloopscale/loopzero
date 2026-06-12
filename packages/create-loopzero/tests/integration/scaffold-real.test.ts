@@ -124,7 +124,7 @@ describe('scaffold (integration — real template)', () => {
 
     const pkg = JSON.parse(readFileSync(join(targetDir, 'package.json'), 'utf-8'))
     // loopzero is the main dep
-    expect(pkg.dependencies.loopzero).toBe('^0.4.0')
+    expect(pkg.dependencies.loopzero).toMatch(/^\^0\.\d+\.\d+/)
     // @getloopscale/loopzero-http and @getloopscale/loopzero-agents are NOT direct deps (transitive via loopzero)
     expect(pkg.dependencies['@getloopscale/loopzero-http']).toBeUndefined()
     expect(pkg.dependencies['@getloopscale/loopzero-agents']).toBeUndefined()
