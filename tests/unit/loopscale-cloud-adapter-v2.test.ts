@@ -2,7 +2,7 @@
  * Plan A v2.2 — loopscale-cloud adapter (Wave 3 thin) invariant tests.
  *
  * Validates that the OSS adapter NEVER emits K8s shape:
- *  - NO `.loopscale/loopscale-cloud/` dir creation
+ *  - NO `.loopzero/loopscale-cloud/` dir creation
  *  - NO YAML file writes
  *  - Log emits the architectural mental model ("LoopScaleCloud emits K8s manifests internally")
  *
@@ -28,7 +28,7 @@ const cfg = { port: 3000, ssr: false } as unknown as LoopZeroConfig
 describe('Plan A v2.2 — loopscale-cloud adapter (thin Wave 3 v2.0)', () => {
   it('validates manifest via readManifest (handles null gracefully — no throw)', async () => {
     const cwd = tempCwd()
-    // No .loopscale/services.json present → readManifest returns null;
+    // No .loopzero/services.json present → readManifest returns null;
     // prepareLoopScaleCloudArtifacts returns empty services. Adapter must not throw.
     await expect(loopScaleCloudAdapter.build(cfg, cwd)).resolves.toBeUndefined()
   })
@@ -47,10 +47,10 @@ describe('Plan A v2.2 — loopscale-cloud adapter (thin Wave 3 v2.0)', () => {
     consoleSpy.mockRestore()
   })
 
-  it('does NOT create .loopscale/loopscale-cloud/ dir (invariant — K8s emission lives in LoopScaleCloud)', async () => {
+  it('does NOT create .loopzero/loopscale-cloud/ dir (invariant — K8s emission lives in LoopScaleCloud)', async () => {
     const cwd = tempCwd()
     await loopScaleCloudAdapter.build(cfg, cwd)
-    expect(existsSync(join(cwd, '.loopscale', 'loopscale-cloud'))).toBe(false)
+    expect(existsSync(join(cwd, '.loopzero', 'loopscale-cloud'))).toBe(false)
   })
 
   it('does NOT write any YAML files (invariant — OSS adapter is upload-only)', async () => {
@@ -60,8 +60,8 @@ describe('Plan A v2.2 — loopscale-cloud adapter (thin Wave 3 v2.0)', () => {
     expect(existsSync(join(cwd, 'deployment.yaml'))).toBe(false)
     expect(existsSync(join(cwd, 'service.yaml'))).toBe(false)
     expect(existsSync(join(cwd, 'ingress.yaml'))).toBe(false)
-    // No per-service manifests under .loopscale/loopscale-cloud/
-    expect(existsSync(join(cwd, '.loopscale', 'loopscale-cloud', 'deployment-web.yaml'))).toBe(false)
-    expect(existsSync(join(cwd, '.loopscale', 'loopscale-cloud', 'service-web.yaml'))).toBe(false)
+    // No per-service manifests under .loopzero/loopscale-cloud/
+    expect(existsSync(join(cwd, '.loopzero', 'loopscale-cloud', 'deployment-web.yaml'))).toBe(false)
+    expect(existsSync(join(cwd, '.loopzero', 'loopscale-cloud', 'service-web.yaml'))).toBe(false)
   })
 })

@@ -14,7 +14,7 @@ let distDir: string
 beforeEach(() => {
   sandbox = join(tmpdir(), `loopzero-bridge-test-${Date.now()}-${Math.random().toString(36).slice(2)}`)
   serverDir = join(sandbox, 'server')
-  distDir = join(sandbox, '.loopscale')
+  distDir = join(sandbox, '.loopzero')
   mkdirSync(join(serverDir, 'routes'), { recursive: true })
   mkdirSync(join(serverDir, 'controllers'), { recursive: true })
 })

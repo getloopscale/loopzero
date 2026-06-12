@@ -21,7 +21,7 @@ beforeEach(() => {
     `loopzero-app-typed-plugin-${Date.now()}-${Math.random().toString(36).slice(2)}`,
   )
   serverDir = join(sandbox, 'server')
-  distDir = join(sandbox, '.loopscale')
+  distDir = join(sandbox, '.loopzero')
   mkdirSync(join(serverDir, 'routes'), { recursive: true })
 })
 
@@ -36,7 +36,7 @@ function writeRoute(rel: string, content: string): void {
 }
 
 describe('appTypedClientPlugin (Vite plugin)', () => {
-  it('emits .loopscale/client.d.ts on initial configResolved', () => {
+  it('emits .loopzero/client.d.ts on initial configResolved', () => {
     writeRoute('users.ts', 'export const GET = () => ({})\n')
     const plugin = appTypedClientPlugin({ cwd: sandbox, serverDir, distDir })
     ;(plugin.configResolved as any)({} as any)

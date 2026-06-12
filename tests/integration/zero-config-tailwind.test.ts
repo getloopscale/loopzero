@@ -16,7 +16,7 @@ import { detectPackage } from '../../packages/loopzero/src/vite-plugin/auto-dete
  * chaining intent), not the CSS output.
  *
  * Once @getloopscale/loopzero-ui ships its Vite plugin, expand this test to run
- * `vite build` against the fixture and assert that `.loopscale/client/assets/index-*.css`
+ * `vite build` against the fixture and assert that `.loopzero/client/assets/index-*.css`
  * contains @getloopscale/loopzero-ui-emitted utility classes.
  */
 

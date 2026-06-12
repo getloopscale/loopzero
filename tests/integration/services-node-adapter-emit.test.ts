@@ -23,7 +23,7 @@ describe('T2.1 — node adapter wires services emission (structural)', () => {
     expect(src).toMatch(/if\s*\(\s*manifest\s*&&\s*manifest\.services\.length\s*>\s*0/)
   })
 
-  it('writes docker-compose.yml + Caddyfile inside .loopscale/', () => {
+  it('writes docker-compose.yml + Caddyfile inside .loopzero/', () => {
     const src = readFileSync(NODE_ADAPTER_TS, 'utf-8')
     expect(src).toMatch(/docker-compose\.yml/)
     expect(src).toMatch(/Caddyfile/)
@@ -35,7 +35,7 @@ describe('T2.1 — node adapter emission (live, with stubbed Vite)', () => {
 
   beforeEach(() => {
     tmp = mkdtempSync(join(tmpdir(), 'wave2-node-adapter-'))
-    mkdirSync(join(tmp, '.loopscale'), { recursive: true })
+    mkdirSync(join(tmp, '.loopzero'), { recursive: true })
   })
 
   afterEach(() => {
@@ -65,17 +65,17 @@ describe('T2.1 — node adapter emission (live, with stubbed Vite)', () => {
     const { generateCaddyfile } = await import('../../packages/loopzero/src/services/index.js')
     const yaml = generateComposeYaml(manifest, { webPort: 3000 })
     const caddyfile = generateCaddyfile(manifest, { port: 3000, webHost: 'web' })
-    writeFileSync(join(tmp, '.loopscale', 'docker-compose.yml'), yaml)
-    writeFileSync(join(tmp, '.loopscale', 'Caddyfile'), caddyfile)
+    writeFileSync(join(tmp, '.loopzero', 'docker-compose.yml'), yaml)
+    writeFileSync(join(tmp, '.loopzero', 'Caddyfile'), caddyfile)
 
     // Assert files exist with expected shape
-    expect(existsSync(join(tmp, '.loopscale', 'docker-compose.yml'))).toBe(true)
-    expect(existsSync(join(tmp, '.loopscale', 'Caddyfile'))).toBe(true)
-    const yamlContent = readFileSync(join(tmp, '.loopscale', 'docker-compose.yml'), 'utf-8')
+    expect(existsSync(join(tmp, '.loopzero', 'docker-compose.yml'))).toBe(true)
+    expect(existsSync(join(tmp, '.loopzero', 'Caddyfile'))).toBe(true)
+    const yamlContent = readFileSync(join(tmp, '.loopzero', 'docker-compose.yml'), 'utf-8')
     expect(yamlContent).toContain('caddy:')
     expect(yamlContent).toContain('web:')
     expect(yamlContent).toContain('agent:')
-    const caddyContent = readFileSync(join(tmp, '.loopscale', 'Caddyfile'), 'utf-8')
+    const caddyContent = readFileSync(join(tmp, '.loopzero', 'Caddyfile'), 'utf-8')
     expect(caddyContent).toContain('tracing')
     expect(caddyContent).toContain('reverse_proxy /api/agent*')
   })

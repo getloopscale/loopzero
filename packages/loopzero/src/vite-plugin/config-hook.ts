@@ -61,7 +61,7 @@ export function runConfigHook(ctx: ConfigHookCtx): Record<string, unknown> {
         ignored: [
           '**/referencias/**',
           '**/.loopzero/**',
-          '**/.loopscale/**',
+          '**/.loopzero/**',
           '**/dist/**',
           '**/node_modules/**',
         ],

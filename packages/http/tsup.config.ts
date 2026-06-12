@@ -7,5 +7,14 @@ export default defineConfig({
   sourcemap: true,
   clean: true,
   // Peer deps + heavy optional deps externalized (not bundled)
-  external: ['loopzero', 'reflect-metadata', 'zod', '@swc/core', '@getloopscale/loopzero-agents'],
+  external: [
+    'loopzero',
+    'reflect-metadata',
+    'zod',
+    '@swc/core',
+    '@getloopscale/loopzero-agents',
+    'react',
+    'react-dom',
+    'react-dom/server',
+  ],
 })

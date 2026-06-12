@@ -4,17 +4,17 @@ import { loopZeroConfigSchema } from '../../packages/loopzero/src/config/schema.
 
 /**
  * T2.2 / EC-4 — Zod refine on distDir rejects absolute + parent-relative.
- * Plus default `.loopscale`.
+ * Plus default `.loopzero`.
  */
 
 describe('T2.2 — distDir Zod refine (EC-4)', () => {
-  it('defaults to .loopscale when omitted', () => {
+  it('defaults to .loopzero when omitted', () => {
     const result = loopZeroConfigSchema.parse({})
-    expect(result.distDir).toBe('.loopscale')
+    expect(result.distDir).toBe('.loopzero')
   })
 
   it('accepts relative inside cwd', () => {
-    expect(() => loopZeroConfigSchema.parse({ distDir: '.loopscale' })).not.toThrow()
+    expect(() => loopZeroConfigSchema.parse({ distDir: '.loopzero' })).not.toThrow()
     expect(() => loopZeroConfigSchema.parse({ distDir: 'build/output' })).not.toThrow()
   })
 

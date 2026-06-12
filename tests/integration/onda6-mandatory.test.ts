@@ -12,7 +12,7 @@ import { serveStaticFile } from '../../packages/loopzero/src/server/http/static.
 
 const FIXTURES = path.resolve(import.meta.dirname, '../../fixtures')
 const fixtureDir = path.join(FIXTURES, 'production-build')
-const distDir = resolve(fixtureDir, '.loopscale')
+const distDir = resolve(fixtureDir, '.loopzero')
 const clientDir = resolve(distDir, 'client')
 const serverDir = resolve(fixtureDir, 'server')
 
@@ -76,7 +76,7 @@ afterAll(async () => {
 }, 15000)
 
 describe('Onda 6 — Build + Production', () => {
-  it('build generates .loopscale/client/index.html', () => {
+  it('build generates .loopzero/client/index.html', () => {
     expect(existsSync(join(clientDir, 'index.html'))).toBe(true)
   })
 

@@ -1,13 +1,13 @@
 /**
  * LoopScaleCloud adapter scaffolding (T3.5 — Wave 2 stub; full Wave 3).
  *
- * Wave 2 establishes the contract: the adapter CONSUMES `.loopscale/services.json`
+ * Wave 2 establishes the contract: the adapter CONSUMES `.loopzero/services.json`
  * (manifest emitted by `loopzero build`) and produces LoopScaleCloud deployment
  * artifacts. The artifacts themselves (K8s manifests, Helm charts, etc.) are
  * Wave 3 deliverables — this module provides the read/validate gate so the
  * manifest format is locked NOW.
  *
- * Per ADR-0012 invariant #4, the same `.loopscale/services.json` consumed by
+ * Per ADR-0012 invariant #4, the same `.loopzero/services.json` consumed by
  * the `node` adapter (docker-compose generator) is the same shape consumed
  * here. No platform-specific fields. The contract is global.
  */
@@ -38,7 +38,7 @@ export function prepareLoopScaleCloudArtifacts(
   }
   // Forward-compat: when Wave 3 evolves the manifest schema, the adapter
   // must bump version handling explicitly.
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- defensive: manifest comes from disk
+
   if (manifest.version !== 1) {
     throw new Error(
       `LoopScaleCloud adapter: unsupported manifest version ${String(manifest.version)}. ` +

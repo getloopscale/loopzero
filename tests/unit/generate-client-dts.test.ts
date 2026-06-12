@@ -16,7 +16,7 @@ function mkManifest(routes: LoopZeroManifest['routes']): LoopZeroManifest {
   }
 }
 
-const DTS_OUT = '/proj/.loopscale/client.d.ts'
+const DTS_OUT = '/proj/.loopzero/client.d.ts'
 const SERVER_DIR = '/proj/server'
 
 describe('generateClientDts', () => {
