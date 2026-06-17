@@ -63,7 +63,11 @@ describe('T7.4 Sub-fase D — scaffold → build → start E2E', () => {
 
   it('scaffolded app uses `loopzero` imports (not `loopzero`) — locked stack', () => {
     const health = readFileSync(join(projectDir, 'server/routes/health.ts'), 'utf8')
-    expect(health).toMatch(/from ['"]loopzero\/server['"]/)
+    // Accept the canonical barrel OR a documented subpath (`loopzero/server`,
+    // `loopzero/server/define`, …) — the locked-stack invariant is the
+    // `loopzero` scope, not a specific subpath. (server/index.ts documents
+    // `import { defineRoute } from 'loopzero/server/define'`.)
+    expect(health).toMatch(/from ['"]loopzero\/server[/'"]/)
     expect(health).not.toMatch(/from ['"]loopzero\/server['"]/)
   })
 
