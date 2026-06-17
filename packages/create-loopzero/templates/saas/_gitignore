@@ -1,0 +1,5 @@
+node_modules
+.loopscale
+dist
+.env
+.env.local
