@@ -6,7 +6,7 @@ Part of the [LoopZero](https://getloopscale.com) family of products. LoopZero is
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square)](./LICENSE)
 [![Status](https://img.shields.io/badge/status-beta-yellow?style=flat-square)](#status)
-[![Tests](https://img.shields.io/badge/tests-566%20passing-brightgreen?style=flat-square)](#)
+[![Tests](https://img.shields.io/badge/tests-717%20passing-brightgreen?style=flat-square)](#)
 [![npm](https://img.shields.io/npm/v/loopzero?style=flat-square&label=loopzero)](https://www.npmjs.com/package/loopzero)
 [![npm](https://img.shields.io/npm/v/@getloopscale/loopzero-http?style=flat-square&label=@getloopscale/loopzero-http)](https://www.npmjs.com/package/@getloopscale/loopzero-http)
 [![npm](https://img.shields.io/npm/v/@getloopscale/loopzero-agents?style=flat-square&label=@getloopscale/loopzero-agents)](https://www.npmjs.com/package/@getloopscale/loopzero-agents)
@@ -79,7 +79,7 @@ streaming, tools, conversation history — is sugar over this.
 │  loopzero     │    │  @getloopscale/loopzero-http   │    │@getloopscale/loopzero-agents│
 │  Framework   │    │  HTTP Pipeline   │    │  AI Pipeline  │
 │  core/config │    │  16 decorators   │    │  15 decorators│
-│  router/cli  │    │  329 tests       │    │  237 tests    │
+│  router/cli  │    │  395 tests       │    │  239 tests    │
 └──────────────┘    └──────────────────┘    └──────────────┘
                               │                     │
                          Guards shared          @getloopscale/loopzero-sdk
@@ -423,16 +423,16 @@ export default defineConfig({
 
 | Package | Version | Description |
 |---|---|---|
-| [`loopzero`](https://www.npmjs.com/package/loopzero) | 0.4.0 | Framework core — routing, server, CLI, config, adapters |
-| [`@getloopscale/loopzero-http`](https://www.npmjs.com/package/@getloopscale/loopzero-http) | 0.5.0 | NestJS-style HTTP decorators + pipeline |
+| [`loopzero`](https://www.npmjs.com/package/loopzero) | 0.6.1 | Framework core — routing, server, CLI, config, adapters |
+| [`@getloopscale/loopzero-http`](https://www.npmjs.com/package/@getloopscale/loopzero-http) | 0.5.4 | NestJS-style HTTP decorators + pipeline |
 | [`@getloopscale/loopzero-agents`](https://www.npmjs.com/package/@getloopscale/loopzero-agents) | 0.4.0 | AI agent decorators + SDK adapter + orchestration |
-| [`create-loopzero`](https://www.npmjs.com/package/create-loopzero) | 0.8.0 | Project scaffolding CLI |
+| [`create-loopzero`](https://www.npmjs.com/package/create-loopzero) | 1.0.15 | Project scaffolding CLI |
 
 ### SDK (agent runtime — sibling repo)
 
 | Package | Version | Description |
 |---|---|---|
-| [`@getloopscale/loopzero-sdk`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk) | 1.7.0 | Agent runtime — `Agent.create()`, `Run.stream()`, providers, persistence |
+| [`@getloopscale/loopzero-sdk`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk) | 2.0.1 | Agent runtime — `Agent.create()`, `Run.stream()`, providers, persistence |
 | [`@getloopscale/loopzero-sdk-tools`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk-tools) | 0.1.0 | Tool definition helpers for SDK agents |
 | [`@getloopscale/loopzero-sdk-budget`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk-budget) | 0.1.0 | Cost tracking + budget enforcement for agent runs |
 | [`@getloopscale/loopzero-sdk-cache`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk-cache) | 0.1.0 | Response caching layer for agent calls |
@@ -476,7 +476,7 @@ LoopZero sits inside the [`LoopZero`](https://getloopscale.com) product family. 
 
 | Sibling | Direction | How it relates | Status |
 |---------|-----------|----------------|:------:|
-| **`@getloopscale/loopzero-sdk` v1.7.0** — agent runtime | LoopZero ← sibling | SDK is the **only** agent runtime (rule: INQUEBRAVEL). `Agent.create()`, `Run.stream()`, `defineTool()`. 6 sub-packages (tools, budget, cache, memory, handoff, codemod). | ✅ Wired |
+| **`@getloopscale/loopzero-sdk` v2.0.1** — agent runtime | LoopZero ← sibling | SDK is the **only** agent runtime (rule: INQUEBRAVEL). `Agent.create()`, `Run.stream()`, `defineTool()`. 6 sub-packages (tools, budget, cache, memory, handoff, codemod). | ✅ Wired |
 | **`@getloopscale/loopzero-auth-*`** — auth providers | LoopZero ← sibling | GitHub, Google OAuth + magic link. Each is an independent npm package. | ✅ Published |
 | **`@getloopscale/loopzero-plugin-*`** — 8 plugins | LoopZero → sibling | canvas, copilot, db-drizzle, email, forms, payments, realtime, voice. Apps install explicitly. | ✅ Published |
 | **`@getloopscale/loopzero-gateway-*`** — 4 gateways | LoopZero ← sibling | SMS, LINE, Matrix, Mattermost. Each is an independent npm package. | ✅ Published |
@@ -485,13 +485,13 @@ LoopZero sits inside the [`LoopZero`](https://getloopscale.com) product family. 
 
 ## Status
 
-- **635+ tests passing** across 4 packages (319 HTTP + 239 agents + 71 create-loopzero + 6 E2E). Zero lint errors, zero typecheck errors.
+- **717 tests passing** across the decorator + scaffolder suites (395 `@getloopscale/loopzero-http` + 239 `@getloopscale/loopzero-agents` + 77 `create-loopzero` + 6 E2E), in addition to the `loopzero` framework suite (`tests/`). Zero lint errors, zero typecheck errors.
 - **31 decorators** (16 HTTP + 15 agent) with convention naming inference.
 - **14 agent stream event types** with discriminated union.
 - **27 npm packages published** across the LoopScale ecosystem (4 core + 7 SDK + 3 auth + 8 plugins + 4 gateways + 1 codemod).
 - **13 system design guardrails** enforced on every interaction (G1-G13 including YAGNI, DRY, Feature Creep).
 - **Real E2E tests** — scaffold → install → dev server → HTTP request → 200 response.
-- **SDK integration complete** — all agent execution flows through `@getloopscale/loopzero-sdk` v1.7.0.
+- **SDK integration complete** — all agent execution flows through `@getloopscale/loopzero-sdk` v2.0.1.
 - **LoopScaleCloud adapter shipped** — thin validator that bundles + uploads `services.json`.
 - **Honest warnings** — `@UseInterceptors`, `@UseFilters`, `@Budget` on agents emit stable warning codes when enforcement is metadata-only.
 
