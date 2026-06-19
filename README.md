@@ -423,16 +423,16 @@ export default defineConfig({
 
 | Package | Version | Description |
 |---|---|---|
-| [`loopzero`](https://www.npmjs.com/package/loopzero) | 0.4.0 | Framework core — routing, server, CLI, config, adapters |
-| [`@getloopscale/loopzero-http`](https://www.npmjs.com/package/@getloopscale/loopzero-http) | 0.5.0 | NestJS-style HTTP decorators + pipeline |
+| [`loopzero`](https://www.npmjs.com/package/loopzero) | 0.6.1 | Framework core — routing, server, CLI, config, adapters |
+| [`@getloopscale/loopzero-http`](https://www.npmjs.com/package/@getloopscale/loopzero-http) | 0.5.4 | NestJS-style HTTP decorators + pipeline |
 | [`@getloopscale/loopzero-agents`](https://www.npmjs.com/package/@getloopscale/loopzero-agents) | 0.4.0 | AI agent decorators + SDK adapter + orchestration |
-| [`create-loopzero`](https://www.npmjs.com/package/create-loopzero) | 0.8.0 | Project scaffolding CLI |
+| [`create-loopzero`](https://www.npmjs.com/package/create-loopzero) | 1.0.15 | Project scaffolding CLI |
 
 ### SDK (agent runtime — sibling repo)
 
 | Package | Version | Description |
 |---|---|---|
-| [`@getloopscale/loopzero-sdk`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk) | 1.7.0 | Agent runtime — `Agent.create()`, `Run.stream()`, providers, persistence |
+| [`@getloopscale/loopzero-sdk`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk) | 2.0.1 | Agent runtime — `Agent.create()`, `Run.stream()`, providers, persistence |
 | [`@getloopscale/loopzero-sdk-tools`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk-tools) | 0.1.0 | Tool definition helpers for SDK agents |
 | [`@getloopscale/loopzero-sdk-budget`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk-budget) | 0.1.0 | Cost tracking + budget enforcement for agent runs |
 | [`@getloopscale/loopzero-sdk-cache`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk-cache) | 0.1.0 | Response caching layer for agent calls |
@@ -476,7 +476,7 @@ LoopZero sits inside the [`LoopZero`](https://getloopscale.com) product family. 
 
 | Sibling | Direction | How it relates | Status |
 |---------|-----------|----------------|:------:|
-| **`@getloopscale/loopzero-sdk` v1.7.0** — agent runtime | LoopZero ← sibling | SDK is the **only** agent runtime (rule: INQUEBRAVEL). `Agent.create()`, `Run.stream()`, `defineTool()`. 6 sub-packages (tools, budget, cache, memory, handoff, codemod). | ✅ Wired |
+| **`@getloopscale/loopzero-sdk` v2.0.1** — agent runtime | LoopZero ← sibling | SDK is the **only** agent runtime (rule: INQUEBRAVEL). `Agent.create()`, `Run.stream()`, `defineTool()`. 6 sub-packages (tools, budget, cache, memory, handoff, codemod). | ✅ Wired |
 | **`@getloopscale/loopzero-auth-*`** — auth providers | LoopZero ← sibling | GitHub, Google OAuth + magic link. Each is an independent npm package. | ✅ Published |
 | **`@getloopscale/loopzero-plugin-*`** — 8 plugins | LoopZero → sibling | canvas, copilot, db-drizzle, email, forms, payments, realtime, voice. Apps install explicitly. | ✅ Published |
 | **`@getloopscale/loopzero-gateway-*`** — 4 gateways | LoopZero ← sibling | SMS, LINE, Matrix, Mattermost. Each is an independent npm package. | ✅ Published |
@@ -491,7 +491,7 @@ LoopZero sits inside the [`LoopZero`](https://getloopscale.com) product family. 
 - **27 npm packages published** across the LoopScale ecosystem (4 core + 7 SDK + 3 auth + 8 plugins + 4 gateways + 1 codemod).
 - **13 system design guardrails** enforced on every interaction (G1-G13 including YAGNI, DRY, Feature Creep).
 - **Real E2E tests** — scaffold → install → dev server → HTTP request → 200 response.
-- **SDK integration complete** — all agent execution flows through `@getloopscale/loopzero-sdk` v1.7.0.
+- **SDK integration complete** — all agent execution flows through `@getloopscale/loopzero-sdk` v2.0.1.
 - **LoopScaleCloud adapter shipped** — thin validator that bundles + uploads `services.json`.
 - **Honest warnings** — `@UseInterceptors`, `@UseFilters`, `@Budget` on agents emit stable warning codes when enforcement is metadata-only.
 
