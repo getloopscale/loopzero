@@ -5,7 +5,7 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { LoopZeroProjectError } from './errors.js'
+import { LoopZeroProjectError } from '../core/errors.js'
 
 interface ValidationRule {
   path: string

@@ -7,7 +7,7 @@ export { LoopZeroConfigError } from './config/errors.js'
 export type { ConfigIssue } from './config/errors.js'
 
 // Core
-export { validateProjectStructure } from './core/validate-structure.js'
+export { validateProjectStructure } from './config/validate-structure.js'
 export { LoopZeroProjectError } from './core/errors.js'
 
 // Vite Plugin
