@@ -26,7 +26,9 @@ import type { ServiceDefinition, ServicesConfig } from '../schema.js'
  * `loopscale-cloud/api/internal/source/services.schema.json`. Optional in
  * services.json v2; LoopScaleCloud Go-side defaults to `server` when absent.
  */
-export type ManifestServiceType = 'server' | 'worker' | 'frontend'
+// `frontend` removed in simplify-deploy-loopzero-only v2.0 (D5) — LoopScaleCloud
+// serves no static frontends; service shape is server | worker only.
+export type ManifestServiceType = 'server' | 'worker'
 
 export interface ManifestServiceEntry {
   name: string
