@@ -1,0 +1,7 @@
+# @getloopscale/loopzero-agents
+
+## 0.5.0
+
+### Minor Changes
+
+- fa1518b: M8 — declarative decorators get SDK-backed runtime. `@Skills`, `@ContextWindow`, and `@ProjectContext` are no longer metadata-only: the bridge compiles each into a native `@getloopscale/loopzero-sdk` `Agent.create()` field (`skills` → `SkillsSettings`, `@ContextWindow` → `ContextSettings.maxTokens`, `@ProjectContext` → a `systemPrompt` resolver composing the env block + repo map + nearest `LOOPZERO.md` via `@getloopscale/loopzero-sdk-tools` + `@getloopscale/loopzero-sdk/project`), and the SDK executes it (the bridge compiles; the SDK runs — `sdk-runtime.md`). Decorator knobs with no native SDK mapping now emit a stable `LOOPZERO_AGENT_*_METADATA_ONLY` warning at compile time instead of silently doing nothing. Requires `@getloopscale/loopzero-sdk >= 2.5.0`; adds `@getloopscale/loopzero-sdk-tools` as an optional peer.
