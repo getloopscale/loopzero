@@ -11,8 +11,15 @@ describe('T1.1 — Package scaffold', () => {
     expect(pkg.version).toMatch(/^\d+\.\d+\.\d+/)
     expect(pkg.type).toBe('module')
     expect(pkg.peerDependencies).toHaveProperty('reflect-metadata')
-    expect(pkg.peerDependencies).toHaveProperty('loopzero')
     expect(pkg.peerDependencies).toHaveProperty('zod')
+    // ADR 0030: library sub-packages must NEVER depend on the principal `loopzero`
+    // (the dependency was spurious — http has no executable import of loopzero, only
+    // JSDoc — and it created a circular graph + spurious major cascade). The old test
+    // asserted `loopzero` as a peerDep; this assertion is the regression guard that
+    // mirrors scripts/check-package-direction.mjs.
+    expect(pkg.peerDependencies).not.toHaveProperty('loopzero')
+    expect(pkg.dependencies ?? {}).not.toHaveProperty('loopzero')
+    expect(pkg.devDependencies ?? {}).not.toHaveProperty('loopzero')
   })
 
   it('test_scaffold_tsconfig_has_decorator_flags', () => {
