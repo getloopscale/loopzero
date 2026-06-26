@@ -1,5 +1,48 @@
 # loopzero
 
+## 0.9.14
+
+### Patch Changes
+
+- Updated dependencies [01e9ea8]
+  - @getloopscale/loopzero-agents@0.19.0
+
+## 0.9.13
+
+### Patch Changes
+
+- Updated dependencies [6d02c56]
+  - @getloopscale/loopzero-agents@0.18.0
+
+## 0.9.12
+
+### Patch Changes
+
+- Updated dependencies [6ec6124]
+  - @getloopscale/loopzero-agents@0.17.0
+
+## 0.9.11
+
+### Patch Changes
+
+- Updated dependencies [208ea7f]
+  - @getloopscale/loopzero-agents@0.16.0
+
+## 0.9.10
+
+### Patch Changes
+
+- Updated dependencies [d69f7b4]
+  - @getloopscale/loopzero-agents@0.15.0
+
+## 0.9.9
+
+### Patch Changes
+
+- Updated dependencies [6f1a757]
+- Updated dependencies [a4e1c25]
+  - @getloopscale/loopzero-agents@0.14.0
+
 ## 0.9.8
 
 ### Patch Changes
