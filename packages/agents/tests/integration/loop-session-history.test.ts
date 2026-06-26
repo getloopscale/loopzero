@@ -49,6 +49,7 @@ vi.mock('@getloopscale/loopzero-sdk', () => {
                 }
                 yield { type: 'status', status: 'FINISHED' }
               },
+              wait: async () => ({}),
             }
           },
           dispose: async () => {},
