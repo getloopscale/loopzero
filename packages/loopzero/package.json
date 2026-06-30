@@ -1,6 +1,6 @@
 {
   "name": "loopzero",
-  "version": "0.11.2",
+  "version": "0.11.4",
   "type": "module",
   "sideEffects": false,
   "license": "Apache-2.0",
@@ -109,7 +109,7 @@
     "dist"
   ],
   "dependencies": {
-    "@getloopscale/loopzero-agents": "^0.23.0",
+    "@getloopscale/loopzero-agents": "^0.24.0",
     "@getloopscale/loopzero-http": "^0.5.4",
     "@vitejs/plugin-react": "^4.7.0",
     "busboy": "^1.6.0",
@@ -155,7 +155,7 @@
     }
   },
   "devDependencies": {
-    "@getloopscale/loopzero-sdk": "^2.9.0",
+    "@getloopscale/loopzero-sdk": "^2.11.2",
     "@types/busboy": "^1.5.4",
     "@types/pg": "^8.20.0",
     "@types/picomatch": "^4.0.3",

@@ -1,6 +1,6 @@
 {
   "name": "@getloopscale/loopzero-agents",
-  "version": "0.23.0",
+  "version": "0.24.0",
   "description": "Unified decorator runtime — AI agents as first-class citizens of the LoopZero pipeline. @Agent() compiles to SDK Agent.create(), @Tool() compiles to defineTool().",
   "type": "module",
   "sideEffects": false,
@@ -36,7 +36,7 @@
   },
   "peerDependencies": {
     "@getloopscale/loopzero-http": ">=0.1.0-alpha.0",
-    "@getloopscale/loopzero-sdk": ">=2.9.0",
+    "@getloopscale/loopzero-sdk": ">=2.11.2",
     "@getloopscale/loopzero-sdk-tools": ">=0.2.0",
     "reflect-metadata": ">=0.2.0",
     "zod": "^4.0.0"
@@ -48,7 +48,7 @@
   },
   "devDependencies": {
     "@getloopscale/loopzero-http": "workspace:*",
-    "@getloopscale/loopzero-sdk": "^2.9.0",
+    "@getloopscale/loopzero-sdk": "^2.11.2",
     "@getloopscale/loopzero-sdk-tools": "^0.2.0",
     "reflect-metadata": "^0.2.2",
     "tsup": "^8.5.1",
