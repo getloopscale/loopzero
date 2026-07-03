@@ -1,16 +1,8 @@
 import '@getloopscale/loopzero-ui/styles.css'
 
 import { Outlet } from 'react-router'
-import {
-  Sidebar,
-  TopNav,
-  AgentProfile,
-  ThemeSwitcher,
-  Tooltip,
-  Badge,
-  CostMeter,
-  type AgentProfileDescriptor,
-} from '@getloopscale/loopzero-ui'
+import { AgentProfile, ThemeSwitcher, CostMeter, type AgentProfileDescriptor } from '@getloopscale/loopzero-ui'
+import { Sidebar, TopNav, Tooltip, Badge } from '@getloopscale/ui'
 import { Bot, MessageSquare, History, Settings } from 'lucide-react'
 
 const AGENTS: AgentProfileDescriptor[] = [
