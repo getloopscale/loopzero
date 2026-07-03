@@ -8,19 +8,21 @@ import {
   ToolCallCard,
   AgentStreaming,
   AgentErrorCard,
-  EmptyState,
   QuickActionChips,
   ContextWindowBar,
+  type Message,
+  type QuickAction,
+  type ToolCallStatus,
+} from '@getloopscale/loopzero-ui'
+import {
+  EmptyState,
   CommandPalette,
   Avatar,
   Tooltip,
   Button,
   ScrollArea,
-  type Message,
-  type QuickAction,
   type CommandItem,
-  type ToolCallStatus,
-} from '@getloopscale/loopzero-ui'
+} from '@getloopscale/ui'
 import { Sparkles, Wrench, RotateCcw, Command } from 'lucide-react'
 import { useAgentStream } from 'loopzero/client'
 
