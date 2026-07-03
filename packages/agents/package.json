@@ -50,6 +50,7 @@
     "@getloopscale/loopzero-http": "workspace:*",
     "@getloopscale/loopzero-sdk": "^2.13.0",
     "@getloopscale/loopzero-sdk-tools": "^0.2.0",
+    "ai": "^7.0.14",
     "reflect-metadata": "^0.2.2",
     "tsup": "^8.5.1",
     "typescript": "^5.9.3",
