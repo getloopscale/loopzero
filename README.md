@@ -480,7 +480,7 @@ LoopZero sits inside the [`LoopZero`](https://getloopscale.com) product family. 
 | **`@getloopscale/loopzero-auth-*`** — auth providers | LoopZero ← sibling | GitHub, Google OAuth + magic link. Each is an independent npm package. | ✅ Published |
 | **`@getloopscale/loopzero-plugin-*`** — 8 plugins | LoopZero → sibling | canvas, copilot, db-drizzle, email, forms, payments, realtime, voice. Apps install explicitly. | ✅ Published |
 | **`@getloopscale/loopzero-gateway-*`** — 4 gateways | LoopZero ← sibling | SMS, LINE, Matrix, Mattermost. Each is an independent npm package. | ✅ Published |
-| **`@getloopscale/loopzero-ui`** — React component library | LoopZero ← sibling | Chat surface, theme system. Auto-injected when detected. npm dep, not workspace link. | ✅ Wired |
+| **`@getloopscale/loopzero-ui`** — AI-native React component library | LoopZero ← sibling | Chat + agent surfaces (ChatMessage, ChatThread, AgentEvent, ToolCallCard, DiffViewer), theme system. Generic primitives moved to `@getloopscale/ui`. Auto-injected when detected. npm dep, not workspace link. | ✅ Wired |
 | **LoopScaleCloud** — managed platform | LoopZero → sibling | **Principal deploy target.** Thin validator adapter shipped. K8s emission lives in LoopScaleCloud (Go). | ✅ Adapter shipped |
 
 ## Status
