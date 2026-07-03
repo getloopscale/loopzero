@@ -1,5 +1,19 @@
 # loopzero
 
+## 0.12.0
+
+### Minor Changes
+
+- 403fdd7: A loopzero agent's text stream now speaks the Vercel AI SDK `UIMessageStream` protocol, so `@ai-sdk/react`'s `useChat` renders it with no custom adapter (loopzero-ai-first M0 walking skeleton).
+
+  `@getloopscale/loopzero-agents` adds `translateToUIMessageStream(events, { textId })` — a pure mapping of the agent text stream to ai-sdk `UIMessageChunk`s (`start → text-start → text-delta* → text-end → finish`), surfacing an upstream stream error as an ai-sdk `error` chunk before a graceful `finish` (never swallowed, never thrown past the boundary). `loopzero/server/define` adds `uiMessageStreamResponse(chunks)`, which serializes them to an SSE `Response` on the exact wire `useChat` parses (`x-vercel-ai-ui-message-stream: v1` header + `data: [DONE]` terminal). `ai` is an optional `peerDependency` (with a devDependency for local build/tests) — zero runtime weight on the agent path; `@getloopscale/loopzero-sdk` stays the sole runtime. Additive and backward-compatible: the existing `AgentEvent` SSE path is untouched (its removal is the M3 clean break).
+
+### Patch Changes
+
+- Updated dependencies [8842bc6]
+- Updated dependencies [403fdd7]
+  - @getloopscale/loopzero-agents@0.27.0
+
 ## 0.11.7
 
 ### Patch Changes
