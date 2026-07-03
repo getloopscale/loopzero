@@ -38,11 +38,15 @@
     "@getloopscale/loopzero-http": ">=0.1.0-alpha.0",
     "@getloopscale/loopzero-sdk": ">=2.13.0",
     "@getloopscale/loopzero-sdk-tools": ">=0.2.0",
+    "ai": ">=7.0.0",
     "reflect-metadata": ">=0.2.0",
     "zod": "^4.0.0"
   },
   "peerDependenciesMeta": {
     "@getloopscale/loopzero-sdk-tools": {
+      "optional": true
+    },
+    "ai": {
       "optional": true
     }
   },
