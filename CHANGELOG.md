@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Cohesive agent harness — HITL groundwork** (M4, Eixo C): `@getloopscale/loopzero-agents` gains `createHitlPlugin` — a `pre_tool_call` plugin that makes the shipped-but-dead `@HumanInTheLoop` decorator functional by pausing the SDK run for a human approval (the SDK's own async `pre_tool_call` hook is awaited, so a pending Promise genuinely pauses the run — no parallel runtime, ADR 0038). The M1 `UIMessageStream` translator now maps `approval_required` onto the ai-sdk-native `tool-approval-request` chunk (the client renders the approval via `useChat`; M1 deferred these chunks to M4). The endpoint wiring (approval route + session/resume) lands in the same milestone. The harness is an adapter over `@getloopscale/loopzero-sdk` — it calls no LLM, dispatches no tool, and reuses the SDK's conversation storage. (loopzero-ai-first M4)
+
 ### Removed
 
 - **BREAKING — the pre-M2 proprietary agent surface is removed** (M3 clean break, `loopzero` major). Deleted: the `AgentEvent` SSE protocol (`loopzero/core/contracts` `AgentEvent` + variants), the server producers `defineAgentEndpoint` / `streamAgentRun` / `createConversationHistory` (`loopzero/server/define` + the `loopzero/server/agent` subpath, which is removed entirely), and the client cluster `useAgentStream` / `deriveLiveText` / `deriveError` / `consumeAgentStream` / `parseSSEChunk` / `useAgentToolCards` / `foldAgentToolCards` / `defaultResolveEnvelope` (`loopzero/client`). The replacement shipped in M2: the `agents/<name>.ts` convention (`defineAgent`) auto-served as `POST /api/agents/<name>` on the ai-sdk `UIMessageStream` wire, consumed by `useAgent` / `consumeUIMessageStream`. `defineAgentTool`, `provider-resolver`, and the M2 surface are unchanged. Migration guide: `docs/migration/0.13-to-0.14-agent-surface.md`. (loopzero-ai-first M3)
