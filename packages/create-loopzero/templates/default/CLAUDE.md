@@ -11,7 +11,7 @@ This project includes LoopZero-aware skills that activate automatically when you
 | loopzero-routes | `server/routes/**` | defineRoute API, Zod validation, HTTP methods, dynamic params |
 | loopzero-agents | `**/*agent*`, `**/*tool*`, `**/*Agent*`, `**/*Tool*` | @Agent, @Tool, @Toolbox decorators, LLM integration |
 | loopzero-database | `**/*schema*`, `**/*db*`, `**/drizzle*`, `**/*migration*`, `**/*seed*` | Drizzle ORM, SQLite, schema patterns, migrations |
-| loopzero-frontend | `app/**` | File-based routing, layouts, loopZeroFetch, useAgentStream |
+| loopzero-frontend | `app/**` | File-based routing, layouts, loopZeroFetch, useAgent |
 | loopzero-ui | `app/**`, `**/*Chat*`, `**/*Sidebar*`, `**/*Theme*` | @getloopscale/loopzero-ui AI components: ChatThread, ChatMessage, ToolCallCard, theming (generic primitives like CodeBlock/Sidebar come from @getloopscale/ui) |
 | loopzero-config | `loopzero.config*`, `**/*config*` | defineConfig options, plugins, security, storage |
 

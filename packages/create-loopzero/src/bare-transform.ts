@@ -8,8 +8,9 @@
  * Applied AFTER the default template is copied. Removes:
  *   - `@getloopscale/loopzero-ui` from `package.json` dependencies (LoopZeroUI bundled components)
  *   - `@getloopscale/loopzero-sdk` from `package.json` dependencies (agent SDK — see below)
+ *   - `@getloopscale/loopzero-agents` from `package.json` dependencies (only agents/chat.ts used it)
  *   - `app/page.tsx` agent-surface content (replaces with Hello LoopZero)
- *   - `server/routes/chat.ts` (mock chat — depends on SDK + LoopZeroUI events)
+ *   - `agents/chat.ts` (the demo agent — depends on the SDK + LoopZeroUI page)
  *   - `tailwind.config.ts` + `postcss.config.js` (Tailwind toolchain — only
  *     needed by the @getloopscale/loopzero-ui-driven default surface)
  *   - tailwind* + postcss* from devDependencies (toolchain cleanup)
@@ -58,6 +59,9 @@ export function applyBareTransform(targetDir: string, options: BareTransformOpti
       // Without removal, `npm install` hits 404 for any consumer outside
       // the workspace.
       delete pkg.dependencies['@getloopscale/loopzero-sdk']
+      // --bare removes the demo agent (agents/chat.ts), so its runtime dep
+      // (@getloopscale/loopzero-agents, imported only by that file) goes with it.
+      delete pkg.dependencies['@getloopscale/loopzero-agents']
       // lucide-react ships with the LoopZeroUI surface; --bare doesn't render
       // any icons so it's safe to drop.
       delete pkg.dependencies['lucide-react']
@@ -79,8 +83,8 @@ export function applyBareTransform(targetDir: string, options: BareTransformOpti
     writeFileSync(pagePath, HELLO_PAGE)
   }
 
-  // 3. Remove mock chat route (depends on AgentEvent type and LoopZeroUI deps)
-  const chatPath = join(targetDir, 'server/routes/chat.ts')
+  // 3. Remove the demo chat agent (the `agents/chat.ts` file + its LoopZeroUI page)
+  const chatPath = join(targetDir, 'agents/chat.ts')
   if (existsSync(chatPath)) {
     unlinkSync(chatPath)
   }
