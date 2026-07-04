@@ -9,7 +9,7 @@
  *   - `@getloopscale/loopzero-ui` from `package.json` dependencies (LoopZeroUI bundled components)
  *   - `@getloopscale/loopzero-sdk` from `package.json` dependencies (agent SDK — see below)
  *   - `app/page.tsx` agent-surface content (replaces with Hello LoopZero)
- *   - `server/routes/chat.ts` (mock chat — depends on SDK + LoopZeroUI events)
+ *   - `agents/chat.ts` (the demo agent — depends on the SDK + LoopZeroUI page)
  *   - `tailwind.config.ts` + `postcss.config.js` (Tailwind toolchain — only
  *     needed by the @getloopscale/loopzero-ui-driven default surface)
  *   - tailwind* + postcss* from devDependencies (toolchain cleanup)
