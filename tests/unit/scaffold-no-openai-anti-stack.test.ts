@@ -6,8 +6,13 @@ import { resolve } from 'node:path'
  * T2.3 — Anti-stack lint gate (FAANG-precise).
  *
  * The locked stack assumption (memory: project-stack-deps) says LoopZero's
- * default scaffold ALWAYS wires `@getloopscale/loopzero-sdk`, never a raw provider SDK
- * (OpenAI/Anthropic/etc).
+ * default scaffold ALWAYS wires `@getloopscale/loopzero-agents` / `defineAgent`, never a raw
+ * provider SDK (OpenAI/Anthropic/etc).
+ *
+ * M3 (clean break): the scaffold agent file is now `agents/chat.ts` (not the
+ * removed `server/routes/chat.ts`). The indirection changes from
+ * `createConversationHistory|streamAgentRun` to `defineAgent|defineAgentTool`
+ * — `defineAgent` compiles to the SDK at mount time (the new bridge).
  *
  * Precision: this gate checks for actual IMPORTS of the `openai` npm package
  * (or `@anthropic-ai/sdk`, etc), NOT casual mentions. The wire protocol IS
@@ -29,11 +34,11 @@ import { resolve } from 'node:path'
 const ROOT = resolve(__dirname, '../..')
 
 const FILES_TO_SCAN = [
-  'fixtures/template-default/server/routes/chat.ts',
-  'packages/create-loopzero/templates/default/server/routes/chat.ts',
+  'fixtures/template-default/agents/chat.ts',
+  'packages/create-loopzero/templates/default/agents/chat.ts',
 ] as const
 
-describe('scaffold anti-stack lint — no raw OpenAI in default chat.ts', () => {
+describe('scaffold anti-stack lint — no raw OpenAI in default agents/chat.ts (M3)', () => {
   it('declares exactly 2 files to scan (defends against missing file in array)', () => {
     expect(FILES_TO_SCAN.length).toBe(2)
   })
@@ -55,20 +60,17 @@ describe('scaffold anti-stack lint — no raw OpenAI in default chat.ts', () => 
         /from\s+['"]@anthropic-ai\/sdk['"]/i.test(content)
       expect(
         rawSdkImport,
-        `${relativePath} must not import raw provider SDKs (locked stack: @getloopscale/loopzero-sdk via createConversationHistory)`,
+        `${relativePath} must not import raw provider SDKs (locked stack: @getloopscale/loopzero-agents via defineAgent)`,
       ).toBe(false)
     })
 
-    it(`${relativePath} uses @getloopscale/loopzero-sdk (directly OR indirectly via createConversationHistory)`, () => {
+    it(`${relativePath} uses @getloopscale/loopzero-agents (directly OR indirectly via defineAgent/defineAgentTool)`, () => {
       const content = readFileSync(absPath, 'utf-8')
-      // Item #3 / #4 imported Agent directly. Item #5 routes via
-      // createConversationHistory (which dynamically imports the SDK).
-      // Either path proves the locked stack — accept both.
-      const directImport = /import\s+\{\s*Agent\s*\}\s+from\s+['"]@getloopscale\/loopzero-sdk['"]/.test(content)
-      const indirectViaLoopZero = /createConversationHistory|defineAgentTool|streamAgentRun/.test(
-        content,
-      )
-      expect(directImport || indirectViaLoopZero).toBe(true)
+      // M3: the new indirection is defineAgent (compiles to the SDK at mount time)
+      // or defineAgentTool (still valid for tool-equipped agents).
+      // Either proves the locked stack — accept both.
+      const indirectViaLoopZero = /defineAgent|defineAgentTool/.test(content)
+      expect(indirectViaLoopZero).toBe(true)
     })
   }
 })
