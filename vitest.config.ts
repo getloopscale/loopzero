@@ -113,6 +113,10 @@ export default defineConfig({
       'loopzero/client': path.resolve(__dirname, 'packages/loopzero/src/client/index.ts'),
       'loopzero/server': path.resolve(__dirname, 'packages/loopzero/src/server/index.ts'),
       loopzero: path.resolve(__dirname, 'packages/loopzero/src/index.ts'),
+      // M2 — resolve the workspace agent runtime to its SOURCE under vitest, so loopzero
+      // production code (mount-agent.ts) and root tests share ONE module instance and
+      // never hit a stale dist (mirrors the `loopzero → src` aliases above).
+      '@getloopscale/loopzero-agents': path.resolve(__dirname, 'packages/agents/src/index.ts'),
     },
   },
 })
