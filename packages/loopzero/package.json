@@ -109,8 +109,8 @@
     "dist"
   ],
   "dependencies": {
-    "@getloopscale/loopzero-agents": "^0.27.0",
-    "@getloopscale/loopzero-http": "^0.5.4",
+    "@getloopscale/loopzero-agents": "workspace:^",
+    "@getloopscale/loopzero-http": "workspace:^",
     "@vitejs/plugin-react": "^4.7.0",
     "busboy": "^1.6.0",
     "cac": "^6.7.14",
