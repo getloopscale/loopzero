@@ -8,6 +8,7 @@
  * Applied AFTER the default template is copied. Removes:
  *   - `@getloopscale/loopzero-ui` from `package.json` dependencies (LoopZeroUI bundled components)
  *   - `@getloopscale/loopzero-sdk` from `package.json` dependencies (agent SDK — see below)
+ *   - `@getloopscale/loopzero-agents` from `package.json` dependencies (only agents/chat.ts used it)
  *   - `app/page.tsx` agent-surface content (replaces with Hello LoopZero)
  *   - `agents/chat.ts` (the demo agent — depends on the SDK + LoopZeroUI page)
  *   - `tailwind.config.ts` + `postcss.config.js` (Tailwind toolchain — only
@@ -58,6 +59,9 @@ export function applyBareTransform(targetDir: string, options: BareTransformOpti
       // Without removal, `npm install` hits 404 for any consumer outside
       // the workspace.
       delete pkg.dependencies['@getloopscale/loopzero-sdk']
+      // --bare removes the demo agent (agents/chat.ts), so its runtime dep
+      // (@getloopscale/loopzero-agents, imported only by that file) goes with it.
+      delete pkg.dependencies['@getloopscale/loopzero-agents']
       // lucide-react ships with the LoopZeroUI surface; --bare doesn't render
       // any icons so it's safe to drop.
       delete pkg.dependencies['lucide-react']
