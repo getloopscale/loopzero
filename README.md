@@ -423,16 +423,16 @@ export default defineConfig({
 
 | Package | Version | Description |
 |---|---|---|
-| [`loopzero`](https://www.npmjs.com/package/loopzero) | 0.6.1 | Framework core — routing, server, CLI, config, adapters |
+| [`loopzero`](https://www.npmjs.com/package/loopzero) | 0.15.1 | Framework core — routing, server, CLI, config, adapters, the `agents/*.ts` surface + HITL/checkpoint harness + `loopzero agent` terminal |
 | [`@getloopscale/loopzero-http`](https://www.npmjs.com/package/@getloopscale/loopzero-http) | 0.5.4 | NestJS-style HTTP decorators + pipeline |
-| [`@getloopscale/loopzero-agents`](https://www.npmjs.com/package/@getloopscale/loopzero-agents) | 0.4.0 | AI agent decorators + SDK adapter + orchestration |
-| [`create-loopzero`](https://www.npmjs.com/package/create-loopzero) | 1.0.15 | Project scaffolding CLI |
+| [`@getloopscale/loopzero-agents`](https://www.npmjs.com/package/@getloopscale/loopzero-agents) | 0.30.1 | AI agent decorators + SDK adapter (`defineAgent`, `@HumanInTheLoop`, `@Checkpoint`) |
+| [`create-loopzero`](https://www.npmjs.com/package/create-loopzero) | 1.0.16 | Project scaffolding CLI |
 
 ### SDK (agent runtime — sibling repo)
 
 | Package | Version | Description |
 |---|---|---|
-| [`@getloopscale/loopzero-sdk`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk) | 2.0.1 | Agent runtime — `Agent.create()`, `Run.stream()`, providers, persistence |
+| [`@getloopscale/loopzero-sdk`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk) | 2.18.1 | Agent runtime — `Agent.create()`, `Run.stream()`, providers, persistence (`>= 2.13.0` required by `@getloopscale/loopzero-agents`) |
 | [`@getloopscale/loopzero-sdk-tools`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk-tools) | 0.1.0 | Tool definition helpers for SDK agents |
 | [`@getloopscale/loopzero-sdk-budget`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk-budget) | 0.1.0 | Cost tracking + budget enforcement for agent runs |
 | [`@getloopscale/loopzero-sdk-cache`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk-cache) | 0.1.0 | Response caching layer for agent calls |
