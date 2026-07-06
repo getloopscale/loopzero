@@ -5,6 +5,8 @@ import { resolve } from 'node:path'
 import { buildLoopZeroPackageOnce } from '../integration/_helpers/build-loopzero-package.js'
 
 const loopZeroDistDir = resolve(__dirname, '../../packages/loopzero/dist')
+// create-loopzero was absorbed into create-loopzero (ADR-0023). The live, published
+// scaffolder package is create-loopzero — validate its build outputs here.
 const createLoopZeroDistDir = resolve(__dirname, '../../packages/create-loopzero/dist')
 
 describe('Smoke: Package Build Outputs', () => {
@@ -72,11 +74,11 @@ describe('Smoke: Package Build Outputs', () => {
     })
 
     it('should have templates accessible from dist/', () => {
-      // Templates should be at packages/create-loopzero/templates/ (sibling to dist/)
+      // Templates live at packages/create-loopzero/templates/ (sibling to dist/).
+      // Template set narrowed to `default`-only per ADR-0023 (dashboard/api-only
+      // removed) — polyglot backends come via the --backend flag, not extra templates.
       const templatesDir = resolve(createLoopZeroDistDir, '..', 'templates')
       expect(existsSync(resolve(templatesDir, 'default'))).toBe(true)
-      expect(existsSync(resolve(templatesDir, 'dashboard'))).toBe(true)
-      expect(existsSync(resolve(templatesDir, 'api-only'))).toBe(true)
     })
   })
 })

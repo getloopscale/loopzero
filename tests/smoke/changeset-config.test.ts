@@ -9,9 +9,13 @@ describe('Changeset Configuration', () => {
     expect(existsSync(resolve(rootDir, '.changeset/config.json'))).toBe(true)
   })
 
-  it('should have linked packages loopzero + create-loopzero', () => {
+  it('loopzero + create-loopzero are independently versioned (NOT changeset-linked)', () => {
+    // loopzero (framework) and create-loopzero (scaffolder) diverged onto separate
+    // version lines — loopzero is 0.x, create-loopzero reached 1.x on its own. The M6
+    // release bumped loopzero@0.15.2 without touching create-loopzero@1.0.16, which
+    // only works because they are NOT linked. `linked` must stay empty.
     const config = JSON.parse(readFileSync(resolve(rootDir, '.changeset/config.json'), 'utf-8'))
-    expect(config.linked).toEqual([['loopzero', 'create-loopzero']])
+    expect(config.linked ?? []).toEqual([])
   })
 
   it('should have access set to public', () => {
@@ -42,12 +46,16 @@ describe('Changeset Configuration', () => {
     expect(pkg.version).not.toMatch(/-alpha\./)
   })
 
-  it('loopzero and create-loopzero versions are linked (stay in sync)', () => {
+  it('loopzero + create-loopzero versions may diverge (independent lines)', () => {
+    // Regression guard against re-introducing a lockstep-version assumption: the two
+    // packages are released independently, so their versions are NOT required to
+    // match. (loopzero 0.x framework vs create-loopzero 1.x scaffolder.)
     const loopzero = JSON.parse(readFileSync(resolve(rootDir, 'packages/loopzero/package.json'), 'utf-8'))
     const create = JSON.parse(
       readFileSync(resolve(rootDir, 'packages/create-loopzero/package.json'), 'utf-8'),
     )
-    expect(loopzero.version).toBe(create.version)
+    expect(loopzero.version).toMatch(/^\d+\.\d+\.\d+/)
+    expect(create.version).toMatch(/^\d+\.\d+\.\d+/)
   })
 
   it('root package.json should have changeset scripts', () => {
