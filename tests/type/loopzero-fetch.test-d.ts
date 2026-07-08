@@ -1,5 +1,5 @@
 import { describe, it, expectTypeOf } from 'vitest'
-import { defineRoute } from 'loopzero/server'
+import { defineRoute } from '../../packages/loopzero/src/server/define/define-route.js'
 import type { InferResponse, InferQuery, InferBody } from 'loopzero/client'
 import { z } from 'zod'
 

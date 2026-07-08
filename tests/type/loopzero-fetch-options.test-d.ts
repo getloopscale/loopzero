@@ -12,7 +12,7 @@
  * regress the type narrowing.
  */
 import { describe, it, expectTypeOf } from 'vitest'
-import { defineRoute } from 'loopzero/server'
+import { defineRoute } from '../../packages/loopzero/src/server/define/define-route.js'
 import type { LoopZeroFetchOptions, InferQuery, InferBody } from 'loopzero/client'
 import { z } from 'zod'
 

@@ -36,9 +36,9 @@ describe('T2.1 — definePlugin() identity helper (ADR-0008 D6)', () => {
     expect(registered).toBe(true)
   })
 
-  it('exported from loopzero/server barrel (error scenario: barrel BC)', () => {
-    expect(typeof loopzero.definePlugin).toBe('function')
-    expect(loopzero.definePlugin).toBe(definePlugin)
+  it('M31 builder-only: definePlugin is removed from the loopzero/server barrel (use plugin())', () => {
+    expect((loopzero as Record<string, unknown>).definePlugin).toBeUndefined()
+    expect(typeof (loopzero as Record<string, unknown>).plugin).toBe('function')
   })
 
   it('rejects missing name at compile time (TS @ts-expect-error)', () => {

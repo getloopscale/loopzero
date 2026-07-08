@@ -1,5 +1,5 @@
-import { defineRoute } from 'loopzero/server'
+import { route } from 'loopzero/server'
 
-export const GET = defineRoute({
-  handler: () => ({ ok: true }),
-})
+export const GET = route()
+  .handler(() => ({ ok: true }))
+  .build()

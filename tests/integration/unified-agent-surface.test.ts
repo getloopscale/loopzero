@@ -66,13 +66,13 @@ beforeAll(() => {
   writeFileSync(
     join(projectDir, 'agents', 'echo.ts'),
     [
-      `import { defineAgent } from '@getloopscale/loopzero-agents'`,
+      `import { agent } from '@getloopscale/loopzero-agents'`,
       `import { z } from 'zod'`,
-      `export default defineAgent({`,
-      `  input: z.object({ message: z.string() }),`,
-      `  model: 'test-model',`,
-      `  system: 'echo',`,
-      `})`,
+      `export default agent()`,
+      `  .input(z.object({ message: z.string() }))`,
+      `  .model('test-model')`,
+      `  .system('echo')`,
+      `  .build()`,
       ``,
     ].join('\n'),
   )

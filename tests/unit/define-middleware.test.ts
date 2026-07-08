@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { defineMiddleware } from 'loopzero/server'
+import { defineMiddleware } from '../../packages/loopzero/src/server/define/define-middleware.js'
 
 describe('defineMiddleware', () => {
   it('should return the handler unchanged (same reference)', () => {

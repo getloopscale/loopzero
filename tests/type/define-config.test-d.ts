@@ -1,6 +1,6 @@
 import { describe, it, expectTypeOf } from 'vitest'
-import { defineConfig } from 'loopzero'
 import type { LoopZeroConfig } from 'loopzero'
+import { defineConfig } from '../../packages/loopzero/src/config/define-config.js'
 
 describe('defineConfig type inference', () => {
   it('should accept partial LoopZeroConfig', () => {

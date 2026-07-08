@@ -1,3 +1,4 @@
+import { defineConfig } from '../../../packages/loopzero/src/config/define-config.js'
 /**
  * Fixture (T3.2) — LoopZero app demonstrating `useUnstorage` with a mock Redis driver.
  *
@@ -6,6 +7,5 @@
  * demonstrates that pattern (vs. T2.2 which uses `loopzero.config.ts > storage`
  * for PG/Redis with `usePostgres`/`useRedis`).
  */
-import { defineConfig } from '../../../packages/loopzero/src/index.js'
 
 export default defineConfig({})
