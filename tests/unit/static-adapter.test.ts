@@ -11,7 +11,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { LoopZeroConfig } from '../../packages/loopzero/src/config/schema.js'
 
-const fakeConfig: LoopZeroConfig = {} as LoopZeroConfig
+// A minimally-valid loaded config: `buildStatic` reads `config.appDir` (present on every real
+// loaded LoopZeroConfig via the schema default). Honor the contract instead of casting a bare `{}`.
+const fakeConfig: LoopZeroConfig = { appDir: 'app' } as LoopZeroConfig
 
 describe('Static adapter — shape', () => {
   it('exposes the DeployAdapter contract', () => {
