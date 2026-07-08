@@ -1,5 +1,6 @@
-// Config
-export { defineConfig } from './config/define-config.js'
+// Config — M31 builder-only: `config()` is the public authoring surface; `defineConfig` is now
+// internal (imported by config-builder's `.build()` via source path), removed from the public API.
+export { config, type ConfigBuilder } from './config/config-builder.js'
 export { loadConfig, deepMerge } from './config/load-config.js'
 export { loopZeroConfigSchema } from './config/schema.js'
 export type { LoopZeroConfig } from './config/schema.js'

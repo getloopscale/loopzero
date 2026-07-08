@@ -28,7 +28,7 @@ beforeAll(() => {
   scaffold(projectDir, 'e2e-test-app', 'default')
 
   // Symlink packages/loopzero → projectDir/node_modules/loopzero so the
-  // scaffolded `loopzero.config.ts` (which does `import { defineConfig } from
+  // scaffolded `loopzero.config.ts` (which does `import { config } from
   // 'loopzero'`) resolves without a full `pnpm install`.
   const nodeModulesDir = join(projectDir, 'node_modules')
   mkdirSync(nodeModulesDir, { recursive: true })
@@ -58,7 +58,9 @@ describe('T7.4 Sub-fase D — scaffold → build → start E2E', () => {
 
   it('scaffold writes loopzero.config.ts that parses', () => {
     const config = readFileSync(join(projectDir, 'loopzero.config.ts'), 'utf8')
-    expect(config).toMatch(/defineConfig/)
+    // M31 builder-only: the scaffolded config uses `config().build()` (was `defineConfig({})`).
+    expect(config).toMatch(/\bconfig\(\)/)
+    expect(config).toMatch(/\.build\(\)/)
   })
 
   it('scaffolded app uses `loopzero` imports (not `loopzero`) — locked stack', () => {

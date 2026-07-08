@@ -1,3 +1,3 @@
-import { defineConfig } from 'loopzero'
+import { config } from 'loopzero'
 
-export default defineConfig({})
+export default config().build()

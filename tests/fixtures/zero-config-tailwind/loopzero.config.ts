@@ -1,7 +1,3 @@
-import { defineConfig } from 'loopzero'
+import { config } from 'loopzero'
 
-export default defineConfig({
-  appDir: 'app',
-  serverDir: 'server',
-  port: 0,
-})
+export default config().appDir('app').serverDir('server').port(0).build()
