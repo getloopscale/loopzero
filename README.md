@@ -438,7 +438,7 @@ export default defineConfig({
 | [`@getloopscale/loopzero-sdk-cache`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk-cache) | 0.1.0 | Response caching layer for agent calls |
 | [`@getloopscale/loopzero-sdk-memory`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk-memory) | 0.1.0 | Persistent memory for agent conversations |
 | [`@getloopscale/loopzero-sdk-handoff`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk-handoff) | 0.1.0 | Agent-to-agent handoff protocol |
-| [`@getloopscale/loopzero-codemod-sdk-2-0`](https://www.npmjs.com/package/@getloopscale/loopzero-codemod-sdk-2-0) | 1.0.0 | Codemod for SDK v1 → v2 migration |
+| [`@getloopscale/loopzero-codemod-sdk-2-0`](https://www.npmjs.com/package/@getloopscale/loopzero-codemod-sdk-2-0) | 1.0.0 | ~~Codemod for SDK v1 → v2 migration~~ — **DEPRECATED/archived** (abandoned `@getloopscale/loopzero-sdk-core` rename that never shipped; do not use) |
 
 ### Auth providers (sibling repo)
 
