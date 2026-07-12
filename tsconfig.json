@@ -20,7 +20,8 @@
     "paths": {
       "loopzero": ["./packages/loopzero/src/index.ts"],
       "loopzero/server": ["./packages/loopzero/src/server/index.ts"],
-      "loopzero/client": ["./packages/loopzero/src/client/index.ts"]
+      "loopzero/client": ["./packages/loopzero/src/client/index.ts"],
+      "loopzero/*": ["./packages/loopzero/*"]
     }
   },
   "include": [
