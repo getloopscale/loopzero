@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- **`@getloopscale/loopzero-tauri@0.1.0`** — a new package: the desktop transport glue for LoopZero agents, so a Tauri app wires an agent in one call instead of hand-rolling the bridge. Webview: `createTauriChannelSource(core)` turns the injected Tauri `{ invoke, Channel }` into the M42 `ChannelTransport` push source (`useAgent(new ChannelTransport({ source }))` renders the desktop UI with `@getloopscale/loopzero-ui`), and `createTauriAgentClient(core)` is the no-React equivalent over M44 `createAgentClient`. Node sidecar (`@getloopscale/loopzero-tauri/sidecar`): `runTurnToJsonl(mod, apiKey, message, write)` streams one turn via `streamAgentTurnInProcess` and emits each `UIMessageChunk` as a JSONL line for the Rust shell to forward over a `Channel`; a thrown error surfaces as a trailing `{type:'error'}` line, never swallowed. The `@tauri-apps/api` primitives are injected structurally (optional peer, no hard dep) so framework core `loopzero` stays Tauri-agnostic (ADR-0055, ADR-0045). First step of the UI-across-surfaces track.
+
 ## [create-loopzero@1.1.1] - 2026-07-12
 
 ### Fixed
