@@ -237,9 +237,10 @@ export async function loopZeroPluginAsync(
 
   return [
     loopZeroPlugin(rootOrOptions),
-    controllerTransformPlugin,
     ...uiPlugins,
     ...servicesPlugins,
+    // #122 — swc-compile controllers/** (enforce:'pre'; order-independent).
+    controllerTransformPlugin,
     appClientPlugin,
     actionsPlugin,
     agentsClientPlugin,
