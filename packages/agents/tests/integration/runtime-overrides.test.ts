@@ -67,7 +67,7 @@ vi.mock('@getloopscale/loopzero-sdk', () => ({
       }
     }),
   },
-  defineTool: (s: unknown) => s,
+  Tool: { create: (s: unknown) => s },
 }))
 
 const { AgentRunner } = await import('../../src/index.js')

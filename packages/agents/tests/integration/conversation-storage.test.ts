@@ -27,7 +27,7 @@ vi.mock('@getloopscale/loopzero-sdk', () => ({
     getMessages = async () => []
     appendMessage = async () => {}
   },
-  defineTool: (spec: unknown) => spec,
+  Tool: { create: (spec: unknown) => spec },
   Agent: {
     getOrCreate: vi.fn(async (_id: string, opts: { conversationStorage?: unknown }) => {
       h.storage = opts.conversationStorage
