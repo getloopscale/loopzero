@@ -18,14 +18,6 @@ const h = vi.hoisted(() => ({ handlerContext: undefined as unknown }))
 // @getloopscale/loopzero-sdk mock (same contract as run-context.test.ts): send invokes the first tool handler
 // with NO ctx — loopzero injects the run-context at the adapter layer — and yields a FINISHED stream.
 vi.mock('@getloopscale/loopzero-sdk', () => ({
-  InMemoryConversationStorage: class {
-    getMessages = async () => []
-    appendMessage = async () => {}
-  },
-  FileSystemConversationStorage: class {
-    getMessages = async () => []
-    appendMessage = async () => {}
-  },
   Tool: { create: (spec: unknown) => spec },
   Agent: {
     getOrCreate: vi.fn(

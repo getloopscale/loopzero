@@ -20,10 +20,6 @@ interface SdkMsg {
 const h = vi.hoisted(() => ({ messages: [] as SdkMsg[] }))
 
 vi.mock('@getloopscale/loopzero-sdk', () => ({
-  InMemoryConversationStorage: class {
-    getMessages = async () => []
-    appendMessage = async () => {}
-  },
   Agent: {
     getOrCreate: () =>
       Promise.resolve({
