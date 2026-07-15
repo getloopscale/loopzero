@@ -24,10 +24,6 @@ const h = vi.hoisted(() => ({
 }))
 
 vi.mock('@getloopscale/loopzero-sdk', () => ({
-  InMemoryConversationStorage: class {
-    getMessages = async () => []
-    appendMessage = async () => {}
-  },
   Agent: {
     getOrCreate: vi.fn(async () => ({
       send: async () => ({
