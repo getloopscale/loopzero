@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Changed
+- **`create-loopzero` TUI:** a one-line top margin above the input composer / approval prompt (breathing room from the conversation).
 - **`create-loopzero` TUI banner: full-width + "LoopZero" wordmark.** The welcome box now spans the full terminal width with margins on every side + inner padding; a bold `LoopZero` block wordmark (coral) replaces the mascot; more spacing between the logo, `✻ Welcome`, and the tips/what's-new columns; a fixed-width left column keeps the two-column layout intact when the cwd is long.
 - **`create-loopzero` TUI: Claude-Code-shaped welcome banner.** A wide terminal now opens with a two-column box — left: `✻ Welcome to <app>` + a pixel mascot + model + cwd; right: `Tips for getting started` + `What's new` — in the coral border; collapses to a single column on narrow terminals. Custom `<Box>` banner (the lib's `WelcomeBanner` caps at 60 cols, too narrow for two columns). Live-verified. No new deps.
 - **`create-loopzero` TUI: adopts `@getloopscale/loopzero-tui@0.36.0` — spinner token count + tighter alignment.** The thinking spinner now shows the live token count and `esc to interrupt` (exact Claude Code shape: `(Ns · N tokens · esc to interrupt)`); the `⏺` bullet's two-space gap aligns assistant rows with tool rows; errors render as a `<Notice variant="error">` (`✗`). Bumps `@getloopscale/loopzero-tui ^0.35.0 → ^0.36.0`.
