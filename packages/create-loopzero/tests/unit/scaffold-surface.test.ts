@@ -57,10 +57,14 @@ describe('applySurface (M45)', () => {
     expect(app).toContain('useAgent')
     expect(app).toContain('streamAgentTurnInProcess')
     expect(app).toContain('my-tui') // {{name}} substituted
-    // M46: renders with @getloopscale/loopzero-tui via the ai-sdk UIMessage adapter (Step A).
+    // Claude-Code render + AI-FREE: `<AgentTimeline>` (Markdown + tool cards) fed by `messagesToAgentEvents`
+    // (the ai-free projection from `@getloopscale/loopzero-tui`), NOT `<ChatThread>`/`@getloopscale/loopzero-tui/ai-sdk`/`ai`.
     expect(app).toContain("from '@getloopscale/loopzero-tui'")
-    expect(app).toContain('ChatThread')
-    expect(app).toContain('uiMessagesToChatThread')
+    expect(app).toContain('AgentTimeline')
+    expect(app).toContain('messagesToAgentEvents')
+    expect(app).not.toContain('ChatThread')
+    expect(app).not.toContain('@getloopscale/loopzero-tui/ai-sdk')
+    expect(app).not.toContain("from 'ai'")
     // M46 — the store owns the conversation: the template renders `useAgent().thread` directly (no
     // hand-rolled history/commit-once) and only prepends the warm greeting.
     expect(app).toContain('agent.thread')
@@ -83,6 +87,9 @@ describe('applySurface (M45)', () => {
     expect(pkg.dependencies.lowlight).toBeDefined()
     expect(pkg.dependencies['@getloopscale/loopzero-sdk']).toBeDefined() // agent runtime kept
     expect(pkg.dependencies['@getloopscale/loopzero-ui']).toBeUndefined() // web-only dropped
+    // The tui surface is AI-FREE: it renders via `<AgentTimeline>` + the ai-free `messagesToAgentEvents`
+    // (structural `UIMessageLike`), so `ai` is dropped — loopzero keeps it internal (type-only optional peer).
+    expect(pkg.dependencies.ai).toBeUndefined()
     expect(pkg.scripts.dev).toContain('tui/main.tsx')
 
     expect(existsSync(join(targetDir, 'app'))).toBe(false) // web UI removed
