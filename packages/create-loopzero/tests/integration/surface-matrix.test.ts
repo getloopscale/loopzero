@@ -82,28 +82,33 @@ describe('M45 surface matrix — full scaffold per surface', () => {
     expect(has('index.html')).toBe(false)
     expect(noTmplLeftover()).toBe(true)
 
-    // Unified-client wiring (ADR-0054 D2) + M46 @getloopscale/loopzero-tui rendering + {{name}}
+    // Unified-client wiring (ADR-0054 D2) + Claude-Code render via @getloopscale/loopzero-tui + {{name}}
     const app = read('tui/App.tsx')
     for (const s of [
       'useAgent',
       'InProcessTransport',
       'streamAgentTurnInProcess',
       'term-app',
-      // M46: renders with @getloopscale/loopzero-tui via the ai-sdk UIMessage adapter (Step A)
+      // Claude-Code render: <AgentTimeline> (Markdown + tool cards) fed by the ai-free `messagesToAgentEvents`
       "from '@getloopscale/loopzero-tui'",
-      'ChatThread',
-      "from '@getloopscale/loopzero-tui/ai-sdk'",
-      'uiMessagesToChatThread',
+      'AgentTimeline',
+      'messagesToAgentEvents',
     ]) {
       expect(app).toContain(s)
     }
+    // NOT the old text-only path, and the app source never imports `ai` directly.
+    expect(app).not.toContain('ChatThread')
+    expect(app).not.toContain("from '@getloopscale/loopzero-tui/ai-sdk'")
+    expect(app).not.toContain("from 'ai'")
     expect(read('tui/main.tsx')).toContain("from './App.js'")
 
     // Deps: @getloopscale/loopzero-tui + ink + ai added, agent runtime + loopzero peers kept, UI-only removed
     const p = pkg()
-    expect(p.dependencies['@getloopscale/loopzero-tui']).toBeDefined() // M46 — renders the conversation
+    expect(p.dependencies['@getloopscale/loopzero-tui']).toBeDefined() // renders the conversation
     expect(p.dependencies.ink).toBeDefined()
-    expect(p.dependencies.ai).toBeDefined() // UIMessageStream reader (was transitive via @getloopscale/loopzero-ui)
+    expect(p.dependencies.figlet).toBeDefined() // @getloopscale/loopzero-tui banner peer (pnpm never auto-installs peers)
+    expect(p.dependencies.lowlight).toBeDefined() // @getloopscale/loopzero-tui code-highlight peer
+    expect(p.dependencies.ai).toBeDefined() // loopzero's in-process agent runtime imports it (render is ai-free)
     expect(p.dependencies['@getloopscale/loopzero-sdk']).toBeDefined()
     expect(p.dependencies['@getloopscale/loopzero-agents']).toBeDefined()
     expect(p.dependencies.react).toBeDefined()
