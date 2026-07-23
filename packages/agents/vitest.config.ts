@@ -6,6 +6,7 @@ export default defineConfig({
     alias: {
       '@getloopscale/loopzero-http/runtime/node': resolve(__dirname, '../http/src/runtime-node.ts'),
       '@getloopscale/loopzero-http': resolve(__dirname, '../http/src/index.ts'),
+      '@getloopscale/loopzero-presenter': resolve(__dirname, '../presenter/src/index.ts'),
     },
   },
   test: {
