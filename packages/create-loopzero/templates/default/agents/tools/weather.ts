@@ -1,4 +1,4 @@
-import { tool } from 'loopzero/server'
+import { tool } from 'loopzero/server/define'
 import { z } from 'zod'
 
 /**
