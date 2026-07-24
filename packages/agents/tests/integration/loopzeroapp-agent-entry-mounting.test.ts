@@ -1,9 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { LoopZeroApp } from '../../src/app.js'
+import { LoopZeroApp } from '@getloopscale/loopzero-http'
 
 /**
- * M53 — the agents branch of `LoopZeroApp` had NO test at all (the only reference to `agents:` in the
+ * M53 — lives in `@getloopscale/loopzero-agents` (not `@getloopscale/loopzero-http`) on purpose: `agents` already depends on
+ * `http`, so testing the bridge here keeps the dependency graph ACYCLIC. Declaring `agents` as a
+ * devDep of `http` (the first attempt) created a build cycle that broke `pnpm -r build` ordering.
+ *
+ * The agents branch of `LoopZeroApp` had NO test at all (the only reference to `agents:` in the
  * suite was commented out), which is how a bug that made every HTTP agent run the fallback model
  * survived. This mounts an agent the new way — a prepared entry, no decorated class — and asserts
  * both that the route is served and that the compiled options actually reach the stream factory.
