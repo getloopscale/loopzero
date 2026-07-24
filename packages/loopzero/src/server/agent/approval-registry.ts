@@ -15,8 +15,6 @@
 // rather than re-declaring the union, so the two can never drift.
 import type { TimeoutAction } from '@getloopscale/loopzero-agents'
 
-export type { TimeoutAction }
-
 export interface RegisterOptions {
   /** Milliseconds before the approval auto-settles per `onTimeout`. */
   timeoutMs: number

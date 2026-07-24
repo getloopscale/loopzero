@@ -168,8 +168,6 @@ export const CHANNEL_ERROR = 'loopzero:devtools:error' as const
 export const CHANNEL_CSRF_WARN = 'loopzero:devtools:csrf.warn' as const
 export const CHANNEL_MANIFEST = 'loopzero:devtools:manifest' as const
 export const CHANNEL_ROUTE_MATCHED = 'loopzero:devtools:route-matched' as const
-export const CHANNEL_AGENT_RUN = 'loopzero:devtools:agent.run' as const
-export const CHANNEL_ACTION_CALL = 'loopzero:devtools:action.call' as const
 export const CHANNEL_AGENT_STREAM = 'loopzero:devtools:agent.stream' as const
 
 export interface AgentStreamRecord {
