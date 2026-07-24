@@ -15,7 +15,7 @@ import {
 
 const BATCH_ENDPOINT = '/api/__loopzero_batch__'
 
-export interface CreateBatchTransportOptions {
+interface CreateBatchTransportOptions {
   /** Override fetch (default: globalThis.fetch). Used by tests. */
   fetchImpl?: typeof fetch
   /** Override endpoint (default '/api/__loopzero_batch__'). */

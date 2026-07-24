@@ -8,7 +8,7 @@
  */
 import { LOOPZERO_LOGO_BASE64 } from '../assets/logo-data.js'
 
-export interface LoopZeroLogoProps {
+interface LoopZeroLogoProps {
   size?: number
 }
 

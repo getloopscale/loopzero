@@ -34,7 +34,7 @@ export interface LoopZeroUIDetectResult {
  * Raw user config shape (from loopzero.config.ts > ui field).
  * `false` = opt-out (force disabled); object = explicit config; undefined = default.
  */
-export type RawLoopZeroUIConfig = false | undefined | { theme?: LoopZeroUITheme; fonts?: LoopZeroUIFonts }
+type RawLoopZeroUIConfig = false | undefined | { theme?: LoopZeroUITheme; fonts?: LoopZeroUIFonts }
 
 /**
  * Resolve the LoopZeroUI config with defaults applied.
