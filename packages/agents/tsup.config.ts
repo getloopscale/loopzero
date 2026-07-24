@@ -12,10 +12,12 @@ export default defineConfig({
     pty: 'src/pty-entry.ts',
     // M60 — enriched auth domain.
     auth: 'src/auth-entry.ts',
+    // M62 — pass-through of the sdk-tools factories.
+    tools: 'src/tools-entry.ts',
   },
   format: ['esm'],
   dts: true,
   sourcemap: true,
   clean: true,
-  external: ['@getloopscale/loopzero-http', '@getloopscale/loopzero-sdk', '@getloopscale/loopzero-sdk-pty', 'zod'],
+  external: ['@getloopscale/loopzero-http', '@getloopscale/loopzero-sdk', '@getloopscale/loopzero-sdk-pty', '@getloopscale/loopzero-sdk-tools', 'zod'],
 })
