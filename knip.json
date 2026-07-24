@@ -49,7 +49,6 @@
     "packages/agents": {
       "entry": [
         "src/index.ts",
-        "src/decorators-entry.ts",
         "src/bridge-entry.ts",
         "src/testing/index.ts",
         "src/loopzero-plugin.ts"
