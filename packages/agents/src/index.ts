@@ -45,3 +45,10 @@ export type {
 // SDK's own subpath split (`@getloopscale/loopzero-agents/{sandbox,persistence,interactive,pty}`).
 export { Agent, Squad, Tool, Provider } from '@getloopscale/loopzero-sdk'
 export type { SDKAgent, CustomTool, SessionRecord } from '@getloopscale/loopzero-sdk'
+
+// M63 — closing the layered boundary so the consumer imports ZERO `@getloopscale/loopzero-sdk*` directly. Same
+// PASS-THROUGH doctrine as the M58 core above (Rung 9): these are already the target shape.
+//  - `SubAgent` (a2a delegation primitive): `SubAgent.create()` is already OO; wrapping it adds nothing.
+//  - the path-safety helpers are pure functions — a class would be ceremony (parsimony-ladder Rung 5).
+export { SubAgent } from '@getloopscale/loopzero-sdk/a2a'
+export { assertNoSymlinkEscape, isForbiddenPath, safePathJoin } from '@getloopscale/loopzero-sdk/path-safety'
