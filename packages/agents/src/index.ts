@@ -36,3 +36,12 @@ export type {
   PolicyHandler,
   ReasoningEffort,
 } from './types.js'
+
+// M58 — layered boundary `SDK → LoopZero → AgentBuilder`: the consumer imports the SDK's already-OO
+// core primitives from `@getloopscale/loopzero-agents`, not from `@getloopscale/loopzero-sdk` directly. PASS-THROUGH, never a
+// wrapper (parsimony-ladder Rung 9): `Agent.create()` / `Tool.create()` / `Provider` are already the
+// target OO shape, so wrapping them would be ceremony without value. The domains with their own
+// infra surface (sandbox / persistence / interactive / pty) live on matching subpaths that mirror the
+// SDK's own subpath split (`@getloopscale/loopzero-agents/{sandbox,persistence,interactive,pty}`).
+export { Agent, Squad, Tool, Provider } from '@getloopscale/loopzero-sdk'
+export type { SDKAgent, CustomTool, SessionRecord } from '@getloopscale/loopzero-sdk'
