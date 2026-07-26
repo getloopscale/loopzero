@@ -6,6 +6,12 @@ import type { GoalEvent, GoalLoopAgent, GoalOptions, GoalResult } from '@getloop
 // `GoalLoopAgent` it binds, the `GoalOptions` it takes — entirely from `@getloopscale/loopzero-agents`, never
 // reaching back to `@getloopscale/loopzero-sdk`.
 export type { GoalEvent, GoalLoopAgent, GoalOptions, GoalResult } from '@getloopscale/loopzero-sdk'
+// M80 — o vocabulário do judge atravessa junto. Sem `JudgeResult`/`Verdict`, um consumidor que
+// quisesse reagir a `blocked` sem string mágica teria de redeclarar a forma — e a fronteira
+// INQUEBRÁVEL o impede de importar do SDK. `JudgeCredentialError` é o erro que a falha-rápida do M80
+// lança; quem faz `catch` no goal loop precisa distingui-lo de qualquer outra falha.
+export type { JudgeResult, Verdict } from '@getloopscale/loopzero-sdk'
+export { JudgeCredentialError } from '@getloopscale/loopzero-sdk'
 
 /**
  * M59 — `GoalRunner`, the OO twin of the SDK's free `runGoalLoop`, parallel to {@link AgentRunner}.
