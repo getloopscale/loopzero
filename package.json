@@ -40,7 +40,8 @@
     "check:templates": "node scripts/sync-template-versions.mjs",
     "loopzero-ui:link": "bash scripts/loopzero-ui-link.sh",
     "loopzero-ui:unlink": "bash scripts/loopzero-ui-unlink.sh",
-    "openapi:regen-fixtures": "tsx scripts/regen-openapi-fixtures.ts"
+    "openapi:regen-fixtures": "tsx scripts/regen-openapi-fixtures.ts",
+    "check:sandbox-parity": "node scripts/check-sandbox-parity.mjs"
   },
   "devDependencies": {
     "@apidevtools/swagger-parser": "^12.1.0",
