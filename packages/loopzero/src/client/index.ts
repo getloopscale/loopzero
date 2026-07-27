@@ -1,3 +1,9 @@
+/**
+ * M84 — os símbolos de cliente do agente agora VIVEM em `@getloopscale/loopzero-agents/client`. O que resta aqui é
+ * PASS-THROUGH: manter uma segunda implementação do mesmo transporte no mesmo processo é exatamente
+ * o que o M79 acabou de eliminar. O re-export existe para que quem já importava `loopzero/client` não
+ * quebre.
+ */
 export { loopZeroFetch, LoopZeroFetchError } from './loopzero-fetch.js'
 export type { InferResponse, InferQuery, InferBody, LoopZeroFetchOptions } from './loopzero-fetch.js'
 
@@ -24,36 +30,36 @@ export {
   consumeUIMessageStream,
   responseToChunkStream,
   consumeChunkStream,
-} from './consume-ui-message-stream.js'
-export { useAgent } from './use-agent.js'
-export type { UseAgentReturn, UseAgentOptions, UseAgentStatus } from './use-agent.js'
+} from '@getloopscale/loopzero-agents/client'
+export { useAgent } from '@getloopscale/loopzero-agents/client/react'
+export type { UseAgentReturn, UseAgentOptions, UseAgentStatus } from '@getloopscale/loopzero-agents/client/react'
 
 // M47 (ADR-M47-2) — the typed, client-safe agent handle (`useAgent(chat)` — no magic string, no dup type).
-export { agentHandle, isAgentHandle } from './agent-handle.js'
-export type { AgentHandle } from './agent-handle.js'
+export { agentHandle, isAgentHandle } from '@getloopscale/loopzero-agents/client'
+export type { AgentHandle } from '@getloopscale/loopzero-agents/client'
 
 // M41 (ADR-0050) — the unified agent-client transport seam (`ai`'s ChatTransport + optional approve),
 // the two shipped transports, and the framework-agnostic store `useAgent` binds over.
-export type { AgentTransport, ApprovalDecision, RequestContext } from './transport.js'
-export { HttpTransport } from './http-transport.js'
-export type { HttpTransportOptions } from './http-transport.js'
-export { InProcessTransport } from './in-process-transport.js'
+export type { AgentTransport, ApprovalDecision, RequestContext } from '@getloopscale/loopzero-agents/client'
+export { HttpTransport } from '@getloopscale/loopzero-agents/client'
+export type { HttpTransportOptions } from '@getloopscale/loopzero-agents/client'
+export { InProcessTransport } from '@getloopscale/loopzero-agents/client'
 export type {
   InProcessTransportOptions,
   InProcessRunner,
   InProcessRunInput,
   InProcessApprovalRequestLike,
   InProcessAwaitApproval,
-} from './in-process-transport.js'
+} from '@getloopscale/loopzero-agents/client'
 // M42 (ADR-0051) — Tauri desktop push transport over an injected Channel-shaped source.
-export { ChannelTransport } from './channel-transport.js'
+export { ChannelTransport } from '@getloopscale/loopzero-agents/client'
 export type {
   ChannelTransportOptions,
   ChannelPushSource,
   ChannelTurnHandlers,
-} from './channel-transport.js'
-export { AgentClient } from './agent-client.js'
-export type { AgentClientState } from './agent-client.js'
+} from '@getloopscale/loopzero-agents/client'
+export { AgentClient } from '@getloopscale/loopzero-agents/client'
+export type { AgentClientState } from '@getloopscale/loopzero-agents/client'
 // M44 (ADR-0053) — the standalone (no-React) client is also re-exported here for convenience; a node
 // consumer should import it from the React-free `loopzero/client/core` entry instead.
 export { createAgentClient } from './create-agent-client.js'
