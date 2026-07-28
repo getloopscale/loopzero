@@ -1,3 +1,5 @@
+import type { ModelSelection } from '@getloopscale/loopzero-sdk'
+
 import { compileAgentDefinition, type AgentDefinition as LoopZeroAgentDefinition } from './define-agent.js'
 
 /**
@@ -8,7 +10,6 @@ import { compileAgentDefinition, type AgentDefinition as LoopZeroAgentDefinition
  * que mover um tipo público de lugar.
  */
 
-import type { ModelSelection } from '@getloopscale/loopzero-sdk'
 export interface OverridesDeProjecao {
   readonly model?: string | ModelSelection
   readonly reasoningEffort?: unknown
