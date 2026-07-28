@@ -1,5 +1,12 @@
 # loopzero
 
+## 0.44.1
+
+### Patch Changes
+
+- Updated dependencies [6aa5b6d]
+  - @getloopscale/loopzero-agents@5.0.0
+
 ## 0.44.0
 
 ### Minor Changes
