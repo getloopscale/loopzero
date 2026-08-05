@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { UIMessageChunk } from 'ai'
+import type { WireChunk as UIMessageChunk } from '@getloopscale/loopzero-presenter/wire'
 
 import { createInMemoryRunEventCache } from '../../packages/loopzero/src/server/agent/run-event-cache.js'
 import { createInProcessThreadRunRegistry } from '../../packages/loopzero/src/server/agent/thread-run-registry.js'

@@ -34,6 +34,7 @@
     }
   },
   "devDependencies": {
+    "@getloopscale/loopzero-presenter": "workspace:*",
     "loopzero": "workspace:*"
   },
   "publishConfig": {

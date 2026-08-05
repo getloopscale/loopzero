@@ -35,5 +35,12 @@ export default defineConfig({
     options.sourcesContent = false
   },
   clean: true,
-  external: ['@getloopscale/loopzero-http', '@getloopscale/loopzero-sdk', '@getloopscale/loopzero-sdk-pty', '@getloopscale/loopzero-sdk-tools', 'zod'],
+  external: [
+    '@getloopscale/loopzero-http',
+    '@getloopscale/loopzero-presenter',
+    '@getloopscale/loopzero-sdk',
+    '@getloopscale/loopzero-sdk-pty',
+    '@getloopscale/loopzero-sdk-tools',
+    'zod',
+  ],
 })
