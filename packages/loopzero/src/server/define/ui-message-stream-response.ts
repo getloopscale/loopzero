@@ -1,4 +1,4 @@
-import type { UIMessageChunk } from 'ai'
+import type { WireChunk as UIMessageChunk } from '@getloopscale/loopzero-presenter/wire'
 
 /**
  * M0 (loopzero-ai-first) — serialize a stream of ai-sdk `UIMessageChunk`s into a

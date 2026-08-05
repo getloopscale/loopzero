@@ -1,6 +1,6 @@
 import { UIMessageStreamPresenter } from '@getloopscale/loopzero-presenter'
 import type { AgentOutputEvent } from '@getloopscale/loopzero-presenter'
-import type { UIMessageChunk } from 'ai'
+import type { WireChunk as UIMessageChunk } from '@getloopscale/loopzero-presenter/wire'
 
 import type { AgentStreamEvent, AgentTurnMetadata, DoneEvent } from './agent-stream-events.js'
 

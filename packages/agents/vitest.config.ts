@@ -6,6 +6,9 @@ export default defineConfig({
     alias: {
       '@getloopscale/loopzero-http/runtime/node': resolve(__dirname, '../http/src/runtime-node.ts'),
       '@getloopscale/loopzero-http': resolve(__dirname, '../http/src/index.ts'),
+      // O subpath vem ANTES do barril: o alias é prefixo-primeiro, então mapear só
+      // `@getloopscale/loopzero-presenter` faria `@getloopscale/loopzero-presenter/wire` resolver para o barril e falhar.
+      '@getloopscale/loopzero-presenter/wire': resolve(__dirname, '../presenter/src/wire/index.ts'),
       '@getloopscale/loopzero-presenter': resolve(__dirname, '../presenter/src/index.ts'),
     },
   },

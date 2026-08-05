@@ -11,7 +11,7 @@ import {
   resolveEnabledSkills,
   streamAgentUIMessages,
 } from '@getloopscale/loopzero-agents'
-import type { UIMessageChunk } from 'ai'
+import type { WireChunk as UIMessageChunk } from '@getloopscale/loopzero-presenter/wire'
 
 import { getApprovalRegistry } from './approval-registry.js'
 

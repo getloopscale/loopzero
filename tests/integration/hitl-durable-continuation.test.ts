@@ -1,4 +1,4 @@
-import type { UIMessageChunk } from 'ai'
+import type { WireChunk as UIMessageChunk } from '@getloopscale/loopzero-presenter/wire'
 import { describe, expect, it } from 'vitest'
 
 import { createInProcessApprovalRegistry } from '../../packages/loopzero/src/server/agent/approval-registry.js'
