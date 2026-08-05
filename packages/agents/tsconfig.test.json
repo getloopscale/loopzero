@@ -10,5 +10,5 @@
       "@getloopscale/loopzero-http/runtime/node": ["../http/src/runtime-node.ts"]
     }
   },
-  "include": ["src/**/*.ts", "tests/**/*.ts", "tests/**/*.test.ts"]
+  "include": ["src/**/*.ts", "tests/**/*.ts", "tests/**/*.test.ts", "scripts/**/*.mts"]
 }

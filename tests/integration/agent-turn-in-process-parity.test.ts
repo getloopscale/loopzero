@@ -25,8 +25,7 @@ vi.mock('@getloopscale/loopzero-agents', () => ({
     })(),
 }))
 
-const { streamAgentTurnInProcess } =
-  await import('../../packages/loopzero/src/server/agent/stream-agent-turn-in-process.js')
+const { streamAgentTurnInProcess } = await import('../../packages/agents/src/in-process-turn.js')
 
 /** The SAME translator the Ink TUI uses (loopcode-v2 apps/tui/renderer.ts), inlined here as the
  * canonical chunk→dispatch contract both paths must honor. */

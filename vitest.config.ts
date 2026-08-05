@@ -117,6 +117,14 @@ export default defineConfig({
       'loopzero/client': path.resolve(__dirname, 'packages/loopzero/src/client/index.ts'),
       'loopzero/server': path.resolve(__dirname, 'packages/loopzero/src/server/index.ts'),
       loopzero: path.resolve(__dirname, 'packages/loopzero/src/index.ts'),
+      // M84 — o subpath ANTES da barra: um alias de string casa por prefixo, então
+      // `@getloopscale/loopzero-agents` sozinho transformaria `@getloopscale/loopzero-agents/client` em
+      // `…/src/index.ts/client`. Mesmo motivo pelo qual `loopzero/client` vem antes de `loopzero`.
+      '@getloopscale/loopzero-agents/client/react': path.resolve(
+        __dirname,
+        'packages/agents/src/client-react-entry.ts',
+      ),
+      '@getloopscale/loopzero-agents/client': path.resolve(__dirname, 'packages/agents/src/client-entry.ts'),
       // M2 — resolve the workspace agent runtime to its SOURCE under vitest, so loopzero
       // production code (mount-agent.ts) and root tests share ONE module instance and
       // never hit a stale dist (mirrors the `loopzero → src` aliases above).
