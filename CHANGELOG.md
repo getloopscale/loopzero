@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [@getloopscale/loopzero-presenter@0.4.0 + @getloopscale/loopzero-agents@7.1.0 + loopzero@0.45.0] - 2026-08-05
+
 ### Changed
 - **O ai-sdk sai da superfície publicada: instalar `loopzero` não traz mais o pacote `ai`.** O LoopZero passa a ser dono do wire `UIMessageStream` — schema, parser e reconstrutor próprios em `@getloopscale/loopzero-presenter/wire`. **O formato da frame não muda**: um cliente ai-sdk continua conversando com um servidor LoopZero, e nenhum app existente precisa de migração. Antes, `ai` era peer obrigatório na prática porque o consumidor do stream o importava em runtime.
 - **BREAKING (interno): `ai` deixa de ser `peerDependency` de `loopzero` e `@getloopscale/loopzero-agents`.** Apps que o declaravam só por causa do LoopZero podem removê-lo. Quem usa `@ai-sdk/react`/`useChat` diretamente continua instalando por conta própria — e continua funcionando, porque o wire é o mesmo.
