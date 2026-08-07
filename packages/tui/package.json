@@ -7,9 +7,6 @@
   "exports": {
     ".": "./src/main.tsx"
   },
-  "bin": {
-    "loopcode": "./src/main.tsx"
-  },
   "dependencies": {
     "@loopcode/agent": "*",
     "@loopcode/shared": "*",
