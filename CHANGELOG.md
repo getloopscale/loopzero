@@ -7,6 +7,15 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- The ACP surface no longer registers `request_user_input`, a tool it could not answer — every such call used to stall for five minutes waiting on a bridge only the terminal UI listens to (B-001)
+- An authentication failure now surfaces as an authentication failure instead of being passed downstream as an empty key, which made the real cause resurface later as an unrelated provider error (B-007)
+
+### Removed
+
+- The unused `apiKey()` accessor and the transport dependency it fed: it was threaded through two modules and never read (B-007)
+
 ### Added
 
 - `BACKLOG.md` — the single maintenance registry for LoopCode, seeded with 17 items derived from the LoopCode ↔ loopzero cross-validation of 2026-08-07 (`.claude/knowledge-base/reviews/loopzero-crossval-review-2026-08-07.md`)
