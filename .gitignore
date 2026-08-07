@@ -53,10 +53,10 @@ bench/reports/run.log
 .heval/
 
 # M20 — per-user/project runtime config (like .loopzero/, not committed)
-.agent-builder/
-!.agent-builder/
-!.agent-builder/config.example.toml
-.agent-builder/config.toml
+.loopcode/
+!.loopcode/
+!.loopcode/config.example.toml
+.loopcode/config.toml
 
 # Scratch probes from review agents — working files, never deliverables.
 # M98 (auditoria ADV-7) — o padrão era `.probe/` LITERAL, e a sessão de review do M98 criou

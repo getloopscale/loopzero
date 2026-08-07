@@ -3,7 +3,7 @@ import type { CredentialStoreConfig, OAuthProviderConfig } from '@getloopscale/l
 
 import { ENV_HOME } from '../config/index.js'
 
-const REL_DIR = '.agent-builder'
+const REL_DIR = '.loopcode'
 const REL_FILE = 'auth.json'
 const HOME_ENV = ENV_HOME
 
