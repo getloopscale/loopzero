@@ -59,10 +59,13 @@ bench/reports/run.log
 .heval/
 
 # M20 — per-user/project runtime config (like .loopzero/, not committed)
-.loopcode/
-!.loopcode/
+# B-017 — `.loopcode/` followed by `!.loopcode/` cancelled itself: git re-included the directory and
+# everything under it, so runtime state (sessions, pointers, the resolved config) was committable
+# despite the comment above declaring it local. Ignoring the CONTENTS keeps the exception working —
+# a negation cannot re-include a file whose parent directory is excluded, which is why the previous
+# spelling needed the directory itself listed.
+.loopcode/*
 !.loopcode/config.example.toml
-.loopcode/config.toml
 
 # Scratch probes from review agents — working files, never deliverables.
 # M98 (auditoria ADV-7) — o padrão era `.probe/` LITERAL, e a sessão de review do M98 criou
