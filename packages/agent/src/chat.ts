@@ -1,0 +1,432 @@
+import { AgentBuilder, ConfigurationError, loadMcpJson } from '@getloopscale/loopzero-agents'
+import {
+  createGenericHttpSearchAdapter,
+  createQuestionTool,
+  createUpdatePlanTool,
+  createWebFetchTool,
+  createWebSearchTool,
+  createWriteStdinTool,
+  withDescription,
+} from '@getloopscale/loopzero-agents/tools'
+import type { CustomTool } from '@getloopscale/loopzero-agents'
+import { Provider } from '@getloopscale/loopzero-agents'
+import type { InteractiveBackend } from '@getloopscale/loopzero-agents/interactive'
+
+import { PtyInteractiveBackend } from '@getloopscale/loopzero-agents/pty'
+import { z } from 'zod'
+
+import { MAX_AGREGADO, composeInstructions, loadAgentsMd } from './context/index.js'
+import { loadRules } from './context/index.js'
+import {
+  resolveEffectiveConfig,
+  type EffectiveConfig,
+  type ReasoningEffort,
+} from './config/index.js'
+import { interactiveWrapCommand } from '@getloopscale/loopzero-agents/sandbox'
+import { loadApprovedHooks } from './hooks/index.js'
+import { buildHookHandlers, comVetoDoShellEmbutido, parseHooks } from './hooks/index.js'
+import { sandboxWritePolicy } from './config/index.js'
+import { resolveTrustPosture, type TrustPosture } from './config/index.js'
+import { BASE_INSTRUCTIONS } from './context/index.js'
+import { createAnalystSubagent, createDelegateToTeamTool } from './delegation/index.js'
+import { abandonQuestion, ask } from './ask/index.js'
+import { createInteractiveShellTool } from './ask/index.js'
+import { MAX_PTY_SESSIONS } from './pty/index.js'
+import type { SessionPtyOwner } from './pty/index.js'
+import { ToolRegistry, resolveToolScope } from './tools/index.js'
+
+export function buildChatAgent(overrides?: {
+  extraTools?: readonly CustomTool[]
+  appendInstructions?: string
+  baseInstructions?: string
+  surface?: 'interactive' | 'headless'
+  reasoning_effort?: ReasoningEffort
+  posture?: TrustPosture
+  config?: EffectiveConfig
+  model?: string
+  interactiveBackend?: InteractiveBackend
+  sessionPty?: SessionPtyOwner
+}) {
+  const { posture, cfg, writePolicy, registry, modelId } = contextoDoChat(overrides)
+
+  const interactiveBackend = resolverBackendInterativo(overrides, cfg)
+  const lifecycleHooks = chatHookChain(cfg, posture)
+  const providerPlugins = pluginsDoProvider(overrides?.model, modelId)
+  const base = baseAgent({ cfg, modelId, posture, providerPlugins, registry, overrides })
+
+  const withWrites = withWriteTools(base, {
+    writePolicy,
+    registry,
+    modelId,
+    cfg,
+    posture,
+    lifecycleHooks,
+    reasoning_effort: overrides?.reasoning_effort,
+  })
+
+  const chain = withShellAndProjectEntities(withWrites, {
+    registry,
+    interactiveBackend,
+    posture,
+    cfg,
+    lifecycleHooks,
+    modelId,
+    writePolicy,
+  })
+
+  const doPerfil = profileTools(overrides?.surface, ask, abandonQuestion)
+  const porPerfil = [...doPerfil, ...(overrides?.extraTools ?? [])]
+  return porPerfil.reduce((acc, tool) => acc.tool(tool), chain).build()
+}
+
+function contextoDoChat(overrides?: {
+  posture?: TrustPosture
+  config?: EffectiveConfig
+  model?: string
+}) {
+  const posture = overrides?.posture ?? resolveTrustPosture(process.cwd())
+  const cfg = overrides?.config ?? resolveEffectiveConfig({ cwd: process.cwd() })
+  return {
+    posture,
+    cfg,
+    writePolicy: sandboxWritePolicy(cfg.sandbox_mode),
+    registry: new ToolRegistry(resolveToolScope(cfg, process.cwd())),
+    modelId: overrides?.model ?? cfg.model,
+  }
+}
+
+function resolverBackendInterativo(
+  overrides: { sessionPty?: SessionPtyOwner; interactiveBackend?: InteractiveBackend } | undefined,
+  cfg: EffectiveConfig,
+): InteractiveBackend {
+  overrides?.sessionPty?.setMode(cfg.sandbox_mode)
+  return (
+    overrides?.sessionPty?.backend() ??
+    overrides?.interactiveBackend ??
+    new PtyInteractiveBackend({
+      wrapCommand: interactiveWrapCommand({ mode: cfg.sandbox_mode }),
+      maxSessions: MAX_PTY_SESSIONS,
+    })
+  )
+}
+
+function projectDocument(posture: TrustPosture): string {
+  if (!posture.allows.agentsMd) return ''
+  return [loadAgentsMd(process.cwd()), loadRules(process.cwd()).text].filter(Boolean).join('\n\n')
+}
+
+function pluginsDoProvider(
+  requestedModel: string | undefined,
+  modelId: string,
+): ReturnType<typeof Provider.builtins> {
+  if (requestedModel === undefined) return []
+  const plugin = Provider.forModel(modelId)
+  if (plugin === undefined) {
+    throw new ConfigurationError(
+      `--model ${modelId}: nenhum provider builtin atende este id. ` +
+        `Use a forma provider/model (ex.: anthropic/claude-sonnet-4-5). ` +
+        `Disponíveis: ${Provider.builtins()
+          .map((p) => p.name)
+          .join(', ')}`,
+    )
+  }
+  return [plugin]
+}
+
+function chatHookChain(cfg: EffectiveConfig, posture: TrustPosture) {
+  return comVetoDoShellEmbutido(
+    buildHookHandlers(parseHooks(cfg.hooks), {
+      trusted: posture.allows.hooks,
+      approved: new Set([...loadApprovedHooks(process.cwd()).keys()]),
+    }),
+  )
+}
+
+function withWriteTools<T extends { tool: (t: CustomTool) => T }>(
+  base: T,
+  ctx: {
+    writePolicy: ReturnType<typeof sandboxWritePolicy>
+    registry: ToolRegistry
+    modelId: string
+    cfg: EffectiveConfig
+    posture: TrustPosture
+    lifecycleHooks: ReturnType<typeof chatHookChain>
+    reasoning_effort?: ReasoningEffort
+  },
+): T {
+  const { writePolicy, registry, modelId, cfg, posture, lifecycleHooks } = ctx
+  const overrides = { reasoning_effort: ctx.reasoning_effort }
+  return writePolicy.writes
+    ? base
+        .tool(registry.get('apply_patch'))
+        .tool(registry.get('edit_file'))
+        // M36 — a SEQUENTIAL team (explorer → worker) built from the SDK's `Squad.create` (no bespoke
+        // orchestration — Rule 9). Write-gated with the other write tools: the worker member needs write
+        // authority, so gating here keeps a team from widening a member's authority beyond the parent's
+        // current sandbox posture (read-only ⇒ no team; the read-only `analyst` delegation remains).
+        // M70 — o time recebe o que o ROOT resolveu (inclui o `--model` e o `/effort` de runtime), em vez
+        // de o handler reler config do disco e delegar com o que estava gravado.
+        .tool(
+          createDelegateToTeamTool({
+            model: modelId,
+            reasoning_effort: overrides?.reasoning_effort ?? cfg.reasoning_effort,
+            sandbox_mode: cfg.sandbox_mode,
+            posture,
+            hooks: lifecycleHooks,
+          }),
+        )
+    : base
+}
+
+function withShellAndProjectEntities(
+  withWrites: ReturnType<typeof withWriteTools<ReturnType<typeof baseAgent>>>,
+  ctx: {
+    registry: ToolRegistry
+    interactiveBackend: InteractiveBackend
+    posture: TrustPosture
+    cfg: EffectiveConfig
+    lifecycleHooks: ReturnType<typeof chatHookChain>
+    modelId: string
+    writePolicy: ReturnType<typeof sandboxWritePolicy>
+  },
+) {
+  const { registry, interactiveBackend, posture, cfg, lifecycleHooks, modelId, writePolicy } = ctx
+  return (
+    withWrites
+      // M2 — the write side: atomic multi-file edits, gated behind approval below. M18: now the Codex-faithful
+      // V4A `createApplyPatchTool` built-in (`*** Begin Patch` grammar, context-tolerant matcher, strict
+      // atomic apply). Retired the bespoke JSON apply-patch.ts + apply-patch-core.ts.
+      // M13 — single-string edit as a BUILT-IN consumed straight from `@getloopscale/loopzero-agents/tools`, aliased to a
+      // Codex name via the `withName` mechanism we upstreamed. It carries the context-tolerant matcher we
+      // also upstreamed (edit_file Strategy 3). Full circle: agent-builder reuses the ecosystem it enriched.
+      // M3 — shell execution, gated behind approval below. M16: now the surface-agnostic `createShellTool`
+      // built-in (catastrophic-command guard + optional SandboxProvider injection), aliased back to the
+      // Codex-ish `run_shell` name so the approval gate + TUI header/render + tool contract are unchanged.
+      // The description is overridden to this agent's actual tool set (the built-in's default names
+      // write_file/glob_files/search_text — which we don't register — and drops the interactive_shell steer).
+      // M68 — a AUTORIDADE do `run_shell` (projectRoot + sandbox de kernel) vem do registry único; o
+      // que fica aqui é ORIENTAÇÃO específica do pai. A distinção é deliberada: a descrição cita
+      // `interactive_shell`/`write_stdin`, que um membro de squad NÃO recebe, então herdá-la o
+      // mandaria para tools que ele não tem. Registry manda no que a tool PODE fazer; o consumidor
+      // pode refinar o que ela DIZ ao model.
+      .tool(
+        withDescription(
+          registry.get('run_shell'),
+          'Run a shell command in the project (tests, build, git). Returns { ok, stdout, stderr, exit_code } ' +
+            '— READ exit_code, non-zero means it failed; report what failed, never claim success unless 0. ' +
+            'One-shot and non-interactive (no stdin): for a REPL or a command that PROMPTS for input ' +
+            '(python3, git rebase -i, a read prompt) use interactive_shell + write_stdin instead. Do NOT use ' +
+            'it for file ops — prefer read_file/list_dir/grep/apply_patch. timeout_ms defaults to 30000 ' +
+            '(max 300000). Requires human approval before running.',
+        ),
+      )
+      // M14 — interactive session as a surface-agnostic built-in from @getloopscale/loopzero-agents/tools, backed by the
+      // injected @getloopscale/loopzero-sdk-pty (local node-pty). `interactive_shell` starts a REPL/prompting session;
+      // `write_stdin` drives it. Both gated below. Replaces the bespoke run_shell-interactive + write_stdin.
+      // M101 #188 — a NOSSA `interactive_shell`: a do SDK colapsa `MaxSessionsError` em
+      // `{"ok":false,"error":"interactive_unavailable"}`, e `max`/`liveSessionIds` — a única
+      // informação com a qual o model pode agir — nunca chegam a ele. Ver
+      // `agents/ask/interactive-shell-tool.ts` (inclui o critério de saída mecanizado).
+      .tool(createInteractiveShellTool({ interactive: interactiveBackend }))
+      .tool(createWriteStdinTool({ interactive: interactiveBackend }))
+      // M4 — the visible plan/step affordance for the iterate-to-green loop (no side effect, not gated).
+      // M17: now the Codex-faithful `createUpdatePlanTool` built-in (declarative plan; structured result
+      // rendered as a □/▶/✔ checklist by the TUI's formatToolResult). Retired the bespoke local tool.
+      .tool(createUpdatePlanTool())
+      // A2A — delegate focused, read-only analysis to an isolated child agent. `SubAgent.create` returns a
+      // `CustomTool`, so it wires through the same `.tool()` seam. Needs `@getloopscale/loopzero-sdk@>=4.2.10` (#142+#143).
+      .tool(createAnalystSubagent(modelId, registry))
+      // Human-in-the-loop: gate every side-effecting / disk-mutating / command-executing tool behind an
+      // approval. The run pauses and the surface shows an approval card — allow or reject — before it runs.
+      // M23 — the approval map must reference ONLY registered tools (the framework fail-fasts otherwise),
+      // so the write-tool gates appear exactly when the sandbox mode granted those tools.
+      .approvals({
+        ...(writePolicy.writes
+          ? {
+              apply_patch: { question: 'Apply this file patch?' },
+              edit_file: { question: 'Apply this edit?' },
+              delegate_to_team: {
+                question: 'Delegate this task to the team (the worker may edit/run files)?',
+              },
+            }
+          : {}),
+        run_shell: { question: 'Run this shell command?' },
+        interactive_shell: { question: 'Start this interactive session?' },
+        write_stdin: { question: 'Send this input to the interactive session?' },
+        web_fetch: { question: 'Fetch this URL?' },
+        web_search: { question: 'Search the web for this?' },
+      })
+      // M8 — MCP tools (Codex parity): wire external Model Context Protocol servers declared in the
+      // project's `.mcp.json`. The SDK owns MCP execution (spawn + tools/list + tools/call); their tools
+      // appear alongside the built-in ones. Absent `.mcp.json` ⇒ empty map ⇒ no-op (MCP is opt-in).
+      // M33 — TRUST-GATED (closing the M33 review's F1): `.mcp.json` is repo-tracked and the SDK SPAWNS its
+      // servers as external processes at agent init, BEFORE any per-tool approval. An untrusted repo could
+      // therefore get arbitrary local command execution on first build. MCP was the one disk entity left
+      // ungated while skills/AGENTS.md/subagents are gated; untrusted ⇒ no MCP servers, same posture.
+      .mcp(posture.allows.mcp ? loadMcpJson(process.cwd()) : {})
+      // M24 — skills are DISK-loaded: `.skills([...names])` resolves each name from
+      // `.loopzero/skills/<name>/SKILL.md` (loopzero's filebase, enabled by `.settingSources` in M20). The
+      // enabled list comes from config (`skills`, Codex parity). TRUST-GATED like AGENTS.md: an untrusted
+      // repo's SKILL.md must not steer the agent (anti-prompt-injection), so untrusted ⇒ no skills.
+      .skills(posture.allows.skills ? [...cfg.skills] : [])
+      // M20 — opt into loopzero's `.loopzero/` file-based config (project + user): skills, subagents, hooks,
+      // context, mcp are discovered from disk. The enabler for M24 (disk skills), M25 (subagent roles), M26
+      // (lifecycle hooks) — those milestones populate `.loopzero/`; here we just turn discovery on. The
+      // hand-rolled AGENTS.md + `.mcp.json` loaders stay for back-compat (Codex `.codex` + AGENTS.md parity).
+      // M33 — TRUST-GATE the `project` source. The SDK loads `.loopzero/agents/*.md` (and now honors their
+      // per-agent `model`/`reasoning_effort`/`sandbox`) whenever `project` is enabled, and the loader runs
+      // inside the SDK before agent-builder sees the roles — so the ONLY seam we control to stop an untrusted
+      // repo from redirecting a subagent's model/sandbox is this toggle. Untrusted ⇒ `user` only, mirroring
+      // how `.skills()` and AGENTS.md are already gated (subagents were the one disk entity that was not).
+      .settingSources(posture.allows.subagents ? ['project', 'user'] : ['user'])
+      .hooks(lifecycleHooks)
+  )
+
+  // M70 — os dois registros que dependem do PERFIL da superfície, aplicados aqui porque o builder é
+  // uma cadeia fluente sem `.tools([...])`: não dá para pular um elo no meio dela.
+  //
+  // `request_user_input` sai no perfil headless (m70-convergencia-goal#ADR-4): sem TUI subscrito o `ask()` nunca resolve e a
+  // tool cai no timeout de 5 min do built-in. `extraTools` é o seam que faltava — é por ele que o modo
+  // goal registra `update_goal` em vez de construir um segundo agente do zero.
+  // M76 — a tool do framework, montada direto pela fábrica. Era um ADAPTADOR de 20 lines com dois
+  // casts, porque `createQuestionTool` devolvia uma interface própria e não aceitava name. T1.1
+  // alinhou o tipo, T1.2 fez name e descrição serem opções, e o adaptador deixou de existir — não
+  // encolheu: sumiu. O `askUser` segue como fallback; o asker preferencial vem do contexto.
+}
+
+function baseAgent(ctx: {
+  cfg: EffectiveConfig
+  modelId: string
+  posture: TrustPosture
+  providerPlugins: ReturnType<typeof Provider.builtins>
+  registry: ToolRegistry
+  overrides?: {
+    baseInstructions?: string
+    appendInstructions?: string
+    reasoning_effort?: ReasoningEffort
+  }
+}) {
+  const { cfg, modelId, posture, providerPlugins, registry, overrides } = ctx
+  return (
+    AgentBuilder.create()
+      .input(z.object({ message: z.string() }))
+      // M94 — a janela declarada em config atravessa até o orçamento de compactação. Sem ela, um
+      // model de 400k sem entrada de catálogo (o caso do OpenRouter) era orçado contra o floor de
+      // 128k e compactava ~3× mais do que precisava.
+      // M98 — o insumo passou a ter UM path nomeado (`janelaDeclarada`), e é ele que se entrega ao
+      // runtime, CRU. Medido: o SDK guarda este número e aplica a margem por dentro, então passar a
+      // projeção (`contextWindow.window`, já com margem) aplicaria a margem duas vezes. Este é o único
+      // consumidor do insumo em produção, e um gate conta.
+      .model(
+        cfg.declaredWindow !== undefined
+          ? { id: modelId, contextWindow: cfg.declaredWindow }
+          : modelId,
+      )
+      // M96 T5.4 — o perfil headless NÃO instala mais um veto local.
+      //
+      // O bloco que morava aqui era compensação: `toAgentFactory` descartava o gate HITL declarado, e o
+      // consumidor reimpunha a política com um `beforeToolCall` sobre uma cópia da lista de tools
+      // gateadas — conhecimento do framework duplicado no app, com um teste vigiando a divergência
+      // entre as duas listas. Desde `@getloopscale/loopzero-agents@5.0.0` a postura de aprovação é parâmetro
+      // OBRIGATÓRIO do bridge, então a imposição voltou para quem é dona dela e a duplicata some.
+      //
+      // A DECISÃO continua sendo do produto: cada superfície headless declara a sua postura no ponto de
+      // composição (`exec/main.ts`), derivada de `headlessApprovalPosture` — inclusive a recusa
+      // F-arch-3 ("sem bwrap não há confinamento") que o M70 acrescentou.
+      .plugins([...providerPlugins])
+      // M20 — reasoning budget from config (default "medium" matches Codex's gpt-5.4 default, so the harness
+      // comparison still isolates harness behavior when no config overrides it).
+      .reasoningEffort(overrides?.reasoning_effort ?? cfg.reasoning_effort)
+      // M5 — fold any project AGENTS.md (root→cwd) into the persona so per-project rules are honored, but
+      // ONLY for a TRUSTED directory (anti-prompt-injection, Codex parity): an untrusted repo's AGENTS.md is
+      // NOT loaded, so it cannot hijack the agent. The TUI prompts to trust the cwd on first run.
+      .system(
+        composeInstructions(
+          overrides?.baseInstructions ?? BASE_INSTRUCTIONS,
+          projectDocument(posture),
+          overrides?.appendInstructions ?? '',
+          { maxChars: MAX_AGREGADO, warn: (m: string) => process.stderr.write(`${m}\n`) },
+        ),
+      )
+      // M49 — durable memory (`.loopzero/memory/` in the cwd: `Remember:` capture with secret redaction,
+      // auto-injected recall, memory_search/memory_get). interactive-sandbox#ADR-2: the store WRITES to the cwd, so memory is
+      // enabled only for a TRUSTED directory — same gate as AGENTS.md/skills. `{enabled:false}` and an
+      // omitted field are equivalent to the SDK gate (`enabled !== true`); the explicit false makes the
+      // decision observable in the compiled definition.
+      .memory({ enabled: posture.allows.memory })
+      // M16 — current_time is now a surface-agnostic built-in consumed from `@getloopscale/loopzero-agents/tools`
+      // (Codex-faithful UTC + optional IANA timezone); the bespoke local tool was retired.
+      .tool(registry.get('current_time'))
+      // M1 — read-only filesystem access (path-safe; see tools/*.ts + lib/*-core.ts).
+      // M17: read_file is now the Codex-grade `createReadFileTool` built-in — lineNumbers (cat -n view the
+      // model cites/edits by), offset/limit paging, and allowAbsolute (Codex reads-anywhere; the secret guard
+      // blocks .env/.git/… at any depth). Retired the bespoke read-file.ts + read-file-core.ts.
+      .tool(registry.get('read_file'))
+      .tool(registry.get('list_dir'))
+      // M17: grep is now the `createSearchTextTool` built-in in regex mode (grep semantics) + allowAbsolute
+      // (Codex reads-anywhere), aliased to the `grep` name. Retired the bespoke grep.ts + grep-core.ts.
+      .tool(registry.get('grep'))
+      // M6 — repo-aware context (read-only, ungated).
+      // M76 — a tool do framework. A local parseava `git status --porcelain=v1 -b` em 62 LoC; o
+      // `createGitStatusTool` traz a MESMA saída, incluindo a line de branch (parity verificada
+      // antes de deletar — sem ela, migrar teria custado o "estou na branch certa?" em silêncio).
+      // M99 — vem do registry. Construída inline aqui até então, portando `projectRoot` fora da fonte
+      // única: um dos dois sítios que o levantamento manual do `ROADMAP.md:2412` não enumerou, neste
+      // arquivo que o M68 refatorou. O name (`repo_status`) é preservado — é contrato com o model,
+      // com o mapa de aprovação e com o render da TUI.
+      .tool(registry.get('repo_status'))
+      // M38 — the working-tree diff, so the model can review pending changes. `createGitDiffTool` is a
+      // `@getloopscale/loopzero-agents/tools` built-in (`git diff --no-color`, detached, 30s/5MB caps) — read-only, so ungated
+      // (same posture as `repo_status`, which also shells out to git). LLM name: `git_diff`.
+      // M99 — idem: do registry, name `git_diff` preservado.
+      .tool(registry.get('git_diff'))
+      // M38 — `request_user_input`: the agent pauses mid-turn to ask the user a question, resolved through the
+      // TUI's EXISTING inline input slot via the ask-bridge (no second prompt channel). `createQuestionTool`
+      // returns a literal object named `question` with an `unknown` inputSchema, so we spread-adapt it to the
+      // Codex-faithful name + the `CustomTool` shape, REUSING its handler + 5-min timeout (Rule 9). Ungated:
+      // its only effect is to ask the human, so a boolean approval card on top would be a redundant gate.
+      // M34 — web tools (Codex `web_search` parity), both approval-gated below. `web_fetch` needs no key and
+      // keeps the built-in's SSRF guard ON by default (a model-chosen URL is untrusted). `web_search` uses the
+      // GENERIC HTTP adapter, which degrades to `[]` when no provider (`LOOPZERO_SEARCH_API_URL`/`_KEY`) is set
+      // — so the agent builds and runs with or without a search provider (Brave would throw `no_api_key` at
+      // creation). Both are `@getloopscale/loopzero-agents/tools` built-ins — wired, not reinvented (Rule 9).
+      .tool(createWebFetchTool())
+      .tool(createWebSearchTool({ search: createGenericHttpSearchAdapter() }))
+  )
+
+  // M23 — write tools exist ONLY when the sandbox mode grants writes (Codex `read-only` removes the
+  // capability instead of denying it later). `workspace-write` confines them to the project root;
+  // `danger-full-access` lifts the root to `/`.
+}
+
+function profileTools(
+  declaredSurface: 'interactive' | 'headless' | undefined,
+  ask: Parameters<typeof createQuestionTool>[0]['askUser'],
+  abandonQuestion: () => void,
+): CustomTool[] {
+  const askTheUser = (): CustomTool[] => [
+    createQuestionTool({
+      askUser: ask,
+      onAbandon: abandonQuestion,
+      name: 'request_user_input',
+      description:
+        'Ask the user a clarifying question and pause until they answer. Use when the task is ' +
+        'ambiguous and a single answer would unblock you — prefer this over guessing. ' +
+        'Input: { question }.',
+    }),
+  ]
+
+  const surface = declaredSurface ?? 'interactive'
+  switch (surface) {
+    case 'headless':
+      return []
+    case 'interactive':
+      return askTheUser()
+    default: {
+      const unhandled: never = surface
+      throw new ConfigurationError(`unhandled surface: ${String(unhandled)}`, {
+        code: 'surface_nao_tratada',
+      })
+    }
+  }
+}
