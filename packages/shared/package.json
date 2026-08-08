@@ -10,6 +10,6 @@
     "./shutdown": "./src/shutdown.ts"
   },
   "dependencies": {
-    "@getloopscale/loopzero-agents": "^7.3.1"
+    "@getloopscale/loopzero-agents": "^7.4.0"
   }
 }
