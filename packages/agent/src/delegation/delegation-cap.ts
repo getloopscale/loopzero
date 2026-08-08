@@ -2,7 +2,7 @@ import { LoopZeroAgentError } from '@getloopscale/loopzero-agents'
 
 export const DELEGATION_CAP_MS = 15 * 60_000
 
-export class DelegationExpiredError extends LoopZeroAgentError {
+class DelegationExpiredError extends LoopZeroAgentError {
   override readonly name = 'DelegationExpiredError'
 
   constructor(capMs: number) {
