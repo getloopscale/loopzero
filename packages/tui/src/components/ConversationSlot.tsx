@@ -1,7 +1,7 @@
 import type { Dispatch, ReactElement, SetStateAction } from 'react'
 import { homedir } from 'node:os'
 
-import { ChatComposer, FreeTextInput } from '@getloopscale/loopzero-tui'
+import { type ChatComposerCommand, ChatComposer, FreeTextInput } from '@getloopscale/loopzero-tui'
 
 import { abandonQuestion, answerQuestion } from '@loopcode/agent/ask'
 import { login } from '@loopcode/agent/auth'
@@ -66,7 +66,27 @@ function AgentQuestion({
   )
 }
 
+/**
+ * B-011 — every command the composer can route, builtins and user-defined alike.
+ *
+ * Custom commands were routable and listed in the `?` panel, but were never handed to the composer,
+ * so the `/` menu did not offer them: discoverable only by reading the help. The SDK filters this
+ * list by prefix — it simply was never given them.
+ */
+function composerCommands(
+  custom: ReadonlyMap<string, { name: string; description?: string }>,
+): readonly ChatComposerCommand[] {
+  return [
+    ...BUILTIN_COMMANDS,
+    ...[...custom.values()].map((c) => ({
+      name: c.name,
+      description: c.description ?? 'custom command',
+    })),
+  ]
+}
+
 export interface ConversationSlotProps {
+  readonly customCommands: ReadonlyMap<string, { name: string; description?: string }>
   readonly loginProvider: string | undefined
   readonly pendingQuestion: string | undefined
   readonly mode: Mode
@@ -86,6 +106,7 @@ export interface ConversationSlotProps {
 }
 
 export function ConversationSlot({
+  customCommands,
   loginProvider,
   pendingQuestion,
   mode,
@@ -133,7 +154,7 @@ export function ConversationSlot({
           placeholder={PLACEHOLDER}
           bordered
           hint={exitArmed ? 'Press Ctrl+C again to quit' : undefined}
-          commands={BUILTIN_COMMANDS}
+          commands={composerCommands(customCommands)}
           onHelpToggle={() => setShowHelp((h) => !h)}
           onSubmit={handleSubmit}
         />
