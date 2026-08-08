@@ -4,9 +4,10 @@ Thanks for your interest in LoopZero. This document is the short, runnable
 contract between you and the codebase: what to install, what to test
 before opening a PR, and what shape contributions should take.
 
-If you're upgrading an existing LoopZero app from 0.2.x to 0.3.0, see
-[docs/migrating/0.2-to-0.3.md](docs/migrating/0.2-to-0.3.md) — this
-guide is for changes to the framework itself.
+If you're upgrading an existing LoopZero app from 0.2.x to 0.3.0, see the migration
+guides under [`wiki/migration/`](wiki/migration/) — the `0.2-to-0.3` guide referenced
+here is **not present in the repo** (verified 2026-08-06). This guide is for changes to
+the framework itself.
 
 ## Quick start
 
@@ -107,8 +108,9 @@ The release engineer is the only person who runs `npm publish`. If your
 PR needs a new release to be visible to users, mention that in the PR
 description; the maintainer will queue the publish.
 
-For the 0.3.0 cutover specifically, see
-[docs/plans/loopzero-0.3.0-cutover-execution-plan.md](docs/plans/loopzero-0.3.0-cutover-execution-plan.md).
+For the 0.3.0 cutover specifically: the referenced plan
+(`docs/plans/loopzero-0.3.0-cutover-execution-plan.md`) is **not present in the repo**
+(verified 2026-08-06). Plans now live under `.claude/knowledge-base/plans/`.
 
 ## Cross-repo dev: linking @getloopscale/loopzero-ui
 
@@ -116,7 +118,7 @@ Por default, `@getloopscale/loopzero-ui` é consumido como npm dep (peerDep est�
 Edições locais em `../loopzero-ui/` NÃO refletem sem publish.
 
 Para iterar nos dois repos simultaneamente (ADR
-[`0020`](docs/adr/0020-cross-repo-workspace-link-opt-in.md)):
+[`0020`](.claude/knowledge-base/adrs/0020-cross-repo-workspace-link-opt-in.md)):
 
 ```sh
 # 1. Pré-requisito: ../loopzero-ui já buildado (vite-plugin.js precisa existir em dist/)
@@ -127,7 +129,7 @@ pnpm loopzero-ui:link
 
 # 3. Itera com HMR
 pnpm dev
-# ... edita loopzero-ui/src/ e loopzero/packages/loopzero/src/ ...
+# ... edita ../loopzero-ui/src/ e packages/loopzero/src/ ...
 
 # 4. Restaura antes de commit
 pnpm loopzero-ui:unlink
@@ -138,7 +140,7 @@ pnpm loopzero-ui:unlink
 contra o `pnpm-workspace.yaml` canônico (publish-and-bump path), validando
 que o ciclo de release continua funcionando.
 
-CI nunca usa esse modo. Veja [ADR 0020](docs/adr/0020-cross-repo-workspace-link-opt-in.md).
+CI nunca usa esse modo. Veja [ADR 0020](.claude/knowledge-base/adrs/0020-cross-repo-workspace-link-opt-in.md).
 
 ### Cuidados (EC-9, EC-10, EC-link-9)
 
@@ -164,9 +166,9 @@ perfil de acoplamento:
 | `@getloopscale/loopzero-sdk` | runtime de produção (`server/agent/*`) | **link permanente** |
 | `@getloopscale/loopzero-ui` | dep opcional via auto-detect | **link opt-in** |
 
-Ver [ADR 0020](docs/adr/0020-cross-repo-workspace-link-opt-in.md) (loopzero) +
-[ADR 0001](../loopzero-sdk/docs/adr/0001-workspace-link-default-status-quo.md)
-(loopzero-sdk, mirror).
+Ver [ADR 0020](.claude/knowledge-base/adrs/0020-cross-repo-workspace-link-opt-in.md) (loopzero).
+O mirror `ADR 0001` do lado do `loopzero-sdk` **não existe** — aquele repo não tem
+`docs/adr/` (verificado 2026-08-06).
 
 ## Code of Conduct
 
