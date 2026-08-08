@@ -17,7 +17,14 @@ import {
 export interface ToolScope {
   cwd: string
   writeRoot: string
-  sandbox?: SandboxBackend
+  /**
+   * B-006 — required. It used to be optional, and its absence was handled by omitting the `sandbox`
+   * option from `createShellTool` — so a scope built without one produced an UNCONFINED shell with
+   * no error and no warning. Every construction path already goes through `resolveToolScope`, which
+   * always supplies a backend, so requiring it makes the unconfined scope unrepresentable rather
+   * than merely detectable.
+   */
+  sandbox: SandboxBackend
   defaultTimeoutMs?: number
 }
 
@@ -35,6 +42,17 @@ export const REGISTRY_TOOL_NAMES = [
 
 export type RegistryToolName = (typeof REGISTRY_TOOL_NAMES)[number]
 
+/**
+ * Bridges `ToolsetError` into the SDK's error hierarchy, and has an end date.
+ *
+ * `ToolsetError` extended `Error` directly, so a caller catching `LoopZeroAgentError` missed it and
+ * had to match on name or message. Rather than do that here, this translates it once at the
+ * boundary (upstream gap U-3, finding TIP-15).
+ *
+ * Fixed upstream — `ToolsetError` now extends `LoopZeroAgentError` (`loopzero` commit `92b962ad`) —
+ * but NOT released: this package resolves `@getloopscale/loopzero-agents@7.4.0`, which predates it. Delete this on
+ * the next bump, not before: removing it now changes which error type callers actually receive.
+ */
 function translateError<T>(fn: () => T): T {
   try {
     return fn()
@@ -73,7 +91,7 @@ export class ToolRegistry {
         withName(
           createShellTool({
             projectRoot: scope.cwd,
-            ...(scope.sandbox ? { sandbox: scope.sandbox } : {}),
+            sandbox: scope.sandbox,
             ...(scope.defaultTimeoutMs !== undefined
               ? { defaultTimeoutMs: scope.defaultTimeoutMs }
               : {}),

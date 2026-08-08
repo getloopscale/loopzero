@@ -6,10 +6,10 @@ import {
 } from '@getloopscale/loopzero-agents'
 
 export const AGENT = {
-  name: 'LoopZero Builder',
+  name: 'LoopCode',
   model: 'gpt-5.4',
   greeting:
-    "Hi — I'm LoopZero Builder, a Codex-style coding agent on @getloopscale/loopzero-sdk. Ask me anything and I'll stream a reply.",
+    "Hi — I'm LoopCode, a Codex-style coding agent on @getloopscale/loopzero-agents. Ask me anything and I'll stream a reply.",
 } as const
 
 export function modelContextWindow(opts: {

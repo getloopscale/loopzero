@@ -1,4 +1,5 @@
 import type { LoopZeroThemeProp } from '@getloopscale/loopzero-tui'
+import { AGENT } from '@loopcode/shared/agent'
 
 export const ACCENT = '#d97757'
 
@@ -42,6 +43,6 @@ export const THINKING_PHRASES = [
   'Marinating',
 ]
 
-export const PLACEHOLDER = 'Ask LoopZero Builder anything…'
+export const PLACEHOLDER = `Ask ${AGENT.name} anything…`
 
 export const WIDE_COLS = 90
