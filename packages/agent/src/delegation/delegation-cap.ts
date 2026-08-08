@@ -7,9 +7,9 @@ export class DelegationExpiredError extends LoopZeroAgentError {
 
   constructor(capMs: number) {
     super(
-      `[delegation_timeout] a delegação a delegate_to_team passou de ${String(Math.round(capMs / 60_000))} min e foi abandonada. ` +
-        'Os agentes membros foram descartados; o trabalho já escrito em disco NÃO foi revertido — ' +
-        'inspecione a árvore antes de repetir.',
+      `[delegation_timeout] the delegation to delegate_to_team exceeded ${String(Math.round(capMs / 60_000))} min and was abandoned. ` +
+        'The member agents were disposed of; work already written to disk was NOT reverted — ' +
+        'inspect the tree before retrying.',
       { isRetryable: false, code: 'delegation_timeout' },
     )
   }
