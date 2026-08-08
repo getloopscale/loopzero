@@ -42,7 +42,7 @@ export async function runCommand(args: ExecRun, shutdown: Shutdown): Promise<voi
 
   const { streamAgentTurnInProcess } = await import('@getloopscale/loopzero-agents')
   const { composeRun } = await import('../run-composition.js')
-  const { policy: politicaHeadless, mod } = composeRun({ ...args })
+  const { policy: headlessPolicy, mod } = composeRun({ ...args })
   const { resolveCredentialForModel } = await import('@loopcode/agent/auth')
   const cred = await resolveCredentialForModel(args.model, { env: process.env, home: homedir() })
   const sessionId = idDisponivelOuFork(await resolveSessionId(args), process.cwd())
@@ -58,7 +58,7 @@ export async function runCommand(args: ExecRun, shutdown: Shutdown): Promise<voi
       streamAgentTurnInProcess(mod, cred.apiKey, {
         message: prompt,
         sessionId: sessionId,
-        awaitApproval: async () => politicaHeadless,
+        awaitApproval: async () => headlessPolicy,
       }) as AsyncIterable<unknown>
     await consumirComForkSeOcupada(
       sessionId,
