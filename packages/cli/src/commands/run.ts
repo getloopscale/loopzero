@@ -14,7 +14,7 @@ import type { ExecRun } from '../runtime/index.js'
 import type { Shutdown } from '@loopcode/shared/shutdown'
 import { resolveSessionId } from '../runtime/index.js'
 
-function lerPrompt(args: ExecRun): string {
+function readPrompt(args: ExecRun): string {
   if (args.stdinBehavior === 'required' || args.stdinBehavior === 'forced') {
     const lido = readFileSync(0, 'utf8').trim()
     if (lido.length === 0) {
@@ -38,7 +38,7 @@ function createProcessor(json: boolean, sessionId: string): ExecProcessor {
 }
 
 export async function runCommand(args: ExecRun, shutdown: Shutdown): Promise<void> {
-  const prompt = lerPrompt(args)
+  const prompt = readPrompt(args)
 
   const { streamAgentTurnInProcess } = await import('@getloopscale/loopzero-agents')
   const { composeRun } = await import('../run-composition.js')
