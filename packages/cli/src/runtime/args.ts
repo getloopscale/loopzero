@@ -56,11 +56,15 @@ export interface ExecSessions {
 
 export type ExecArgs = ExecRun | ExecReview | ExecGoal | ExecSessions | ExecUsageError
 
-export const USAGE = `Usage: loopcode exec [OPTIONS] [PROMPT]
-       loopcode exec resume [--last] [SESSION_ID] [PROMPT]
-       loopcode exec review (--uncommitted | --base <BRANCH> | --commit <SHA> | [PROMPT])
-       loopcode exec goal <OBJECTIVE> [--max-turns <N>] [--token-budget <N>]
-       loopcode exec sessions gc [--all-projects] [--apply] [--keep <N>] [--max-age-days <D>]
+// B-022 — no `exec` here. It is the npm SCRIPT name (`npm run exec`), not a subcommand of the
+// built binary, and the parser has no branch for it: the token fell through to the PROMPT, so
+// following this text started a billable model turn instead of running the command. `README.md`
+// had the correct form all along.
+export const USAGE = `Usage: loopcode [OPTIONS] [PROMPT]
+       loopcode resume [--last] [SESSION_ID] [PROMPT]
+       loopcode review (--uncommitted | --base <BRANCH> | --commit <SHA> | [PROMPT])
+       loopcode goal <OBJECTIVE> [--max-turns <N>] [--token-budget <N>]
+       loopcode sessions gc [--all-projects] [--apply] [--keep <N>] [--max-age-days <D>]
 
 Options: --json  -m/--model <id>  -C/--cd <dir>  -o/--output-last-message <file>  --skip-git-repo-check
          -c/--config <key=value> (repeatable)  --sandbox <mode>  -a/--approval <policy>  --effort <level>
