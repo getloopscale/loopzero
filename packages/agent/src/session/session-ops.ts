@@ -44,9 +44,9 @@ export function legacyRootHint(encontradas: number, legacyRoot: string): string 
   }
   if (projects.length === 0) return undefined
   return (
-    `Nenhuma sessão em ${newRoot} (LOOPZERO_HOME). ` +
-    `Há ${projects.length} projeto(s) com sessões na raiz anterior ${legacyRoot} — ` +
-    `desdefina LOOPZERO_HOME para voltar a vê-las, ou mova o conteúdo.`
+    `No sessions in ${newRoot} (LOOPZERO_HOME). ` +
+    `There are ${projects.length} project(s) with sessions under the previous root ${legacyRoot} — ` +
+    `unset LOOPZERO_HOME to see them again, or move the contents.`
   )
 }
 

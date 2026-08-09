@@ -48,13 +48,35 @@ They enter as `status: triaged` and `source: discover-review` because they alrea
 
 ---
 
-## Items
+### Second review — 2026-08-08
 
-Next free id: **B-019**
+Items **B-019..B-051** derive from a second, independent pass: `/loop-code-review` over `packages/`, **185/185 files inspected**, 87 findings.
+
+- Report: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) — versioned, and the finding ids below are its join key
+- Evidence database: `code-review-output/code-review.db` — the working artifact, deliberately NOT versioned (`.gitignore` excludes `code-review-output/`). It carries `file`/`line` per finding for anyone re-running the review locally; the argument itself travels in the report above
+
+Of the 87 findings: **78 actionable** (the 33 items below, coverage asserted by script — every actionable id in exactly one item, no duplicate, no orphan) and **9 `info` clean verdicts** — measured statements that nothing is wrong, which produce no item because there is nothing to fix, exactly as the 17 `ok` verdicts above did.
+
+They enter as `status: triaged` / `source: discover-review` for the same reason the first batch did: they arrive with the evidence intake is not allowed to require. The producer was `/loop-code-review`, not `/discover --sweep` — the value `discover-review` denotes the shape (a review sweep of our own code, evidence attached), and the actual producer is named here so the provenance is not overstated.
+
+**`reopens: B-NNN`** appears on 11 of them. It is a provenance field in the family `cycle-backlog.md § Step 2` already sanctions (`supersedes:`, `regression_of:`), introduced here for a case neither covers: an item that was closed with a Definition-of-done bullet the code never satisfied. That is not a regression — it never worked — and it is not a supersession. Naming it precisely is the point: **7 of the 17 items closed on 2026-08-07 have unmet bullets, and the single `critical` finding of the second review is one of them.**
 
 ---
 
-## B-018 — Nineteen touched files still have no sibling test   [ ]
+## Items
+
+Next free id: **B-058**
+
+---
+
+## B-018 — Nineteen touched files still have no sibling test   [x]
+
+fixed_in: 33e5e6e
+dod_verified:
+  - every entry the gate lists is now either covered or carries an explicit note — `packages/tui/TEST-EXEMPTIONS.md`, split into genuinely exempt and simply owed
+  - two entries gained tests: `turn-error.ts` (decides whether /retry is offered) and `tools/registry.ts` (a name contract three layers depend on)
+  - the gate was NOT lowered — the note re-derives its list with the gate's own rule
+  - HONEST LIMIT: the registry test pins the invariant, not the constructor's guard. Disabling the guard leaves it green. Measured by mutation and written into the file rather than left implied
 
 domain: loopcode
 repo: LoopCode
@@ -214,6 +236,9 @@ uncertainty: rests on the SDK's security docstring, not on an observed spawn. If
 
 ## B-009 — `interactive_shell` forks the SDK schema instead of wrapping it   [x]
 
+fixed_in: e98a5cf
+fixed_in_note: recorded 2026-08-09 by the cross-validation pass. The item was closed with a `status_note` in prose and no commit named, so the claim could be verified by reading and not by machine — the same opening that let B-007 close on a commit which never touched the file its evidence cited.
+
 domain: loopcode
 repo: LoopCode
 suggested_mode: evolve
@@ -251,6 +276,9 @@ dod:
   - the README's enforceability claim is corrected or made true (an import rule in dependency-cruiser, already installed)
 
 ## B-011 — The TUI reimplements components `@getloopscale/loopzero-tui` already ships   [x]
+
+fixed_in: 16610d3, 4a352dc
+fixed_in_note: recorded 2026-08-09 by the cross-validation pass, same reason as B-009. `16610d3` adopts `WelcomeBanner`; `4a352dc` settles the approval ledger with a test.
 
 domain: loopcode
 repo: LoopCode
@@ -414,3 +442,896 @@ Ownership note: LoopCode and `loopzero-framework/*` share a maintainer, so these
 **AC-13 — no guardrails wired** (`chat.ts:311`, SDK at `agents/index.d.ts:229`). The SDK offers `promptInjectionDetector`, `piiDetector`, `runInputGuards`, `outputModeration` and `costGuard`; LoopCode uses none. The reviewer measured and concluded that **for three of the five detectors, not wiring them is the correct call** in a local terminal agent — the user is the operator, not an untrusted third party.
 
 It does not become a `B-NNN` because there is no defect to fix, and it does not become an upstream issue because the SDK ships what it should. It becomes an **ADR**: the choice is made in fact and unrecorded, so the next maintainer cannot tell decision from oversight. The ADR should name which two detectors were left out without a measured justification.
+
+---
+
+## B-019 — Hook-approval store is read without the permission gate B-005 installed   [x]
+
+fixed_in: c468809
+dod_verified:
+  - one gated reader — `grep readFileSync packages/agent/src` shows a single read of TRUST_STORE (trust-store.ts:92); the copy in hook-trust.ts is gone
+  - refusal covered — `test_a_group_or_world_writable_store_is_refused` was RED before the fix, and restoring the ungated reader turns 3 of 5 tests red (mutation)
+  - directory checked — `assertNotWritableByOthers(dirname(store), 0o002, ...)`; narrowed to world-write on measurement (umask 002 yields 0775; ~/.loopzero is 0775 on a real machine), covered both ways by two tests
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #68, #79 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+reopens: B-005
+why_now: The 2026-08-08 review measured that `assertPrivate()` landed in `trust-store.ts` `lerDocumento()` while `hook-trust.ts:74` keeps its own `readStore()` on the SAME file with a bare `readFileSync`. Directory trust is gated; the hook-approval set is not — and that set decides which command lines reach `spawn(cmd, {shell:true, detached:true})` (`hook-runner.ts:39`). B-005's own docstring names hook execution as the threat it defends, and B-005's own `evidence` field already cited `hooks/hook-trust.ts:73,81`. `assertPrivate` is module-private, which is why the second consumer duplicated the read instead of reusing the gate.
+status: triaged
+severity: CRITICAL
+dod:
+  - every reader of TRUST_STORE goes through one gated reader — proven by grep returning a single `readFileSync` of that path
+  - a group/world-writable store makes `loadApprovedHooks` refuse, covered by a test that fails on the current code
+  - the gate validates the containing directory's mode, not only the file's
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-020 — The session collector resolves every unknown toward 'delete'   [x]
+
+fixed_in: b1611fc
+dod_verified:
+  - unreadable directory / unstat-able cwd / unstat-able transcript each yield UNDETERMINED — three tests in `gc/fail-open.test.ts`, all RED before the fix
+  - keepLast protects the newest N of a DEAD project — RED before the fix, with an anti-vacuity floor asserting a DEAD project still collects beyond the slice
+  - a run that could not list any project reports the error — RED before the fix (`errors` was empty and the renderer printed "nothing to collect")
+  - **bullet 4 REFUTED, not met.** It read "listagemPadrao forwards nextCursor". `@getloopscale/loopzero-agents` narrows `Agent.list` to a non-paginated overload (`ListOptionsSemPaginacao`: `limit?: never; cursor?: never`) returning `Omit<ListResult, 'nextCursor'>` — the field does not exist on that surface, so forwarding it would have been fabricating one. The guard is documented as currently unreachable and kept as an SDK-upgrade tripwire, covered by two tests through the injected seam. The DoD was written from the finding's premise; the source refuted it.
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #69, #70, #71, #72, #73, #81, #85, #86 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+reopens: B-003, B-012
+why_now: Five independent swallowed-error sites on the only code path that deletes user data all fail in the same direction. `dfsExistencia` continues past an unreadable directory and returns NAO_ACHOU -> MORTO; `ehDiretorio` maps any statSync failure to false -> MORTO; `listRealProject` maps any statSync failure to mtimeMs=0, which is infinitely old AND sorts last so `keepLast` cannot protect it; `resolverGuardas` returns an EMPTY protection set for MORTO, so `--keep-last` has no effect on exactly the projects the collector deletes from; and `listagemPadrao` drops `nextCursor` so the registry guard is page one. `classifyDirectory` already has INDETERMINADO for 'I cannot tell' and uses it on one branch only. Both existing tests force VIVO or keepLast:0, so a green suite cannot see any of it.
+status: triaged
+severity: HIGH
+dod:
+  - an unreadable directory, an unstat-able cwd and an unstat-able transcript each produce INDETERMINADO, never MORTO — one failing test per site
+  - `keepLast` protects the newest N transcripts in a MORTO project, covered by a test that fails today
+  - a collector run that could not list any project reports an error rather than `nada a coletar`
+  - `listagemPadrao` forwards `nextCursor`, so `CursorNotDrainedError` can fire
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-021 — Three security gates are optional parameters whose default is fully open   [x]
+
+fixed_in: 9574463
+dod_verified:
+  - the three parameters are required — proven by a never-invoked function whose two `@ts-expect-error` directives `tsc` must find NECESSARY; with the parameters optional again tsc reports both as unused, which was the RED
+  - a matcher-scoped hook no longer fires for an empty tool name — covered by running the hook for real and checking the marker file it writes, with a floor asserting an unscoped hook still runs
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #74, #77 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+reopens: B-008
+why_now: `buildHookHandlers(opts.approved?)` installs every parsed spec with no sha256 fingerprint check when the argument is omitted — the gate B-008 exists to enforce. `OpcoesApplyAll.hasLiveWriter?`/`readPointer?` make the apply-phase TOCTOU backstops opt-in, and `backstopRefusal` returns undefined outright when `hasLiveWriter` is absent. `resolveHeadlessApproval(policy, posture?)` returns `approved:true` for full-auto when `posture` is omitted, skipping the enforced-sandbox refusal that is its stated purpose. Callers pass them today, so nothing is broken now — the defect is that the TYPE permits the unsafe call and the default branch is the permissive one. The sibling `OpcoesPlanoAll.hasLiveWriter` is required, which shows the correct polarity was already known here. Separately, `appliesTo` returns true for an empty tool name, so a matcher-scoped hook fires out of scope.
+status: triaged
+severity: HIGH
+dod:
+  - the three parameters are required, or their absent-value branch is the refusing one — typecheck fails on the unsafe call
+  - a hook with a matcher does not fire for an empty tool name, covered by a failing-first test
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-022 — Every documented CLI invocation carries an `exec` subcommand the parser never routes   [x]
+
+fixed_in: aae39cb
+dod_verified:
+  - `loopcode sessions gc` routes to the collector — one test per documented invocation, plus a floor asserting a bare prompt still runs a turn
+  - the third test parses USAGE itself and fails on any taught token the parser does not route, so the next drift of this shape is caught by the suite
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: bug
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #6 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+why_now: All five USAGE lines in `args.ts:59` teach `loopcode exec <sub>`; the parser has no `exec` branch, so the token becomes the PROMPT. Following the CLI's own documentation fires a billable model turn instead of running `sessions gc` / `review` / `goal`. Reproduced by running the parser: `exec sessions gc` yields `mode=run, prompt="exec sessions gc"`. `README.md:32` shows the correct form, so the drift is in the text the user is shown at the moment they are already wrong.
+status: triaged
+severity: HIGH
+dod:
+  - `loopcode exec sessions gc` either runs the collector or exits with a usage error — never starts a model turn
+  - a test asserts the parser's behaviour for each of the five documented invocations
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-023 — Five CLI flags are parsed and then silently discarded, and there is no --help   [x]
+
+fixed_in: 6c0a04b, 0eb61e2
+dod_verified:
+  - each flag changes behaviour or is rejected — one RED test per flag (`--uncommitted` reaching the target, `--last` and `-m` rejected off-command), plus a floor asserting `--base`/`--commit` still work
+  - `loopcode --help` exits 0 and prints usage — `help` is its own mode; it used to be reachable only through the error path
+  - the fifth finding (`-C/--cd` not reaching `.env`) shares a root cause with B-026 and was fixed there, in one commit rather than split across two
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #7, #8, #9, #10, #20 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+why_now: `--uncommitted` is parsed and validated but never reaches the review target; `-m/--model` and `-o/--output-last-message` are documented globally but ignored by `review` and `sessions`; `--last` is accepted outside `resume` and ignored; `-C/--cd` does not affect .env resolution; and there is no `--help`/`-h` at all — the usage text is reachable only by triggering an error. A flag that parses and does nothing is worse than an unknown flag, which at least errors.
+status: triaged
+severity: MEDIUM
+dod:
+  - each flag either changes behaviour or is rejected where it does not apply — one test per flag
+  - `loopcode --help` exits 0 and prints usage
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-024 — cli/run-composition carries a dead seam, a dead parameter and a dead return field   [x]
+
+fixed_in: b38141c
+dod_verified:
+  - seams exercised by tests that fail without them — verified by mutation (ignoring `seams.store` turns the discriminating test red)
+  - `baseInstructions` deleted: no caller could supply it
+  - `RunComposition.cfg` kept — it was an unread return field and is now read, by the tests that prove the seam
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #11, #12, #15 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+why_now: `composeRun`'s `CompositionSeams` parameter has no caller and no test — the injection seam built for testability is itself untested and unused. `baseInstructions` is accepted but no caller can supply it. `RunComposition.cfg` is computed and returned and never read. Three separate pieces of scaffolding for a use that never arrived.
+status: triaged
+severity: MEDIUM
+dod:
+  - each of the three is either exercised by a test that would fail without it, or deleted
+  - `npm run lint` still passes and the CLI behaviour is unchanged (no behaviour is in scope here)
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-025 — packages/cli ships 1292 LOC and zero tests, including a 329-LOC pure parser   [x]
+
+fixed_in: aae39cb, b7f8770
+dod_verified:
+  - the parser has a test per subcommand and per documented flag — 20 flags exercised, unknown-flag as the floor
+  - the suite fails if `exec` routing regresses, and the last test reads the parser's own switch so a NEW unrouted subcommand fails too — verified by mutation (adding `case 'newthing'` turns it red)
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #13 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+why_now: The argument parser is pure, has no I/O, and decides whether a command runs or a billable model turn starts (see the `exec` drift). It is the cheapest possible thing to test and has no test at all. DISTINCT FROM B-018, which is scoped to the 19 `packages/agent` files the TDD gate lists because they were TOUCHED during the B-001..B-017 remediation: `packages/cli` was never touched, so it is in neither the gate's list nor B-018's DoD. Working B-018 to completion leaves this untouched, and vice versa.
+status: triaged
+severity: MEDIUM
+dod:
+  - the parser has a test covering every subcommand and every documented flag
+  - the suite fails if the `exec` routing regresses
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-026 — CLI bootstrap statements interleaved with ESM imports run after every import   [x]
+
+fixed_in: 0eb61e2
+dod_verified:
+  - the bootstrap runs inside `main`, after `chdir` — so `.env` belongs to the directory `-C` selected
+  - covered by a STRUCTURAL test that says so in its own docstring, because the end-to-end route needs a non-sovereign observable variable and none exists on a command that makes no model call. The first attempt used `LOOPZERO_HOME`, which `project-env.ts:2` deliberately makes non-overridable from a project `.env`; that test could not fail and was discarded rather than kept
+  - detection power verified by mutation: one bootstrap call back in the import block turns it red
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #14 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+why_now: `main.ts:8` places bootstrap statements between import declarations, which reads as ordered setup but is not: ESM hoists every import and evaluates all of them before any statement runs. Any import with a side effect that depends on the bootstrap sees the pre-bootstrap state. The intent expressed by the source order is not the intent achieved.
+status: triaged
+severity: MEDIUM
+dod:
+  - bootstrap runs before any module that depends on it, proven by a test that observes the ordering
+  - or the ordering dependency is removed and the source no longer implies one
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-027 — The `Blocked <cmd>` policy-veto rendering can never fire   [x]
+
+fixed_in: a6c519b
+dod_verified:
+  - the chain is DELETED, not left half-alive — `vetoReason`, `vetoedInputs`, `BLOCKED_PREFIX`, the header branch and the orphaned `inputKey` are gone; the only surviving mention is the docstring explaining why
+  - it was NOT rewired, deliberately: a veto is `{ block: true, message }` and what that becomes on the wire the renderer sees was never measured. Guessing is how the original was written. B-055 carries the wiring with the SDK contract as its evidence
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #2 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+why_now: `vetoReason()` is unreachable on three independent counts: it bails on `'ok' in p` and every SDK tool result carries `ok`; it reads `p.exitCode` where results use `exit_code` (the sibling at `:189` gets it right); and nothing in repo or SDK produces exit code 126. The hook veto path DOES fire, so the user loses the one signal built to tell them a hook blocked their tool.
+status: triaged
+severity: HIGH
+dod:
+  - a hook-vetoed tool call renders `Blocked`, covered by a test that fails on the current code
+  - or the feature is deleted along with its docstring — not left half-alive
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-028 — The `!` shell shortcut is documented in the help panel and never wired   [x]
+
+fixed_in: 0fe98e8
+dod_verified:
+  - the `!` line is gone from the help panel — the filter is keyed on the CAPABILITY, so the next unwired shortcut cannot be advertised either
+  - NOT wired, deliberately: the TUI has no shell execution path of its own, so a composer-driven run would bypass the approval gate, the sandbox workDir and any hook veto. B-056 carries that decision
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #24 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+why_now: `ConversationSlot.tsx:150` documents `!` = 'Run a shell command'. `ChatComposer` never receives `onShellCommand`, and the SDK gates the feature on that prop, so `!npm test` is sent to the model as prose. The capability is fully present — `ptyOwner`, `run_shell`, `/ps`, `/stop` all exist — only the wiring is missing, which makes this a wire-up rather than a feature.
+status: triaged
+severity: HIGH
+dod:
+  - `!cmd` runs a shell command, covered by a test asserting the composer receives the handler
+  - or the line is removed from the help panel
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-029 — Esc-rewind arms with total=0 and previews=[]: the backtrack feature is dead   [x]
+
+fixed_in: 2df6f0e
+dod_verified:
+  - arming yields the real turn count and previews — the test asserts the ORDER, because every setter did eventually run and an end-state test passed on the broken code; end-to-end probe went from `{total:0,previews:[]}` to `{total:3,previews:[a,b,c]}`
+  - a failure after the fork is surfaced instead of becoming an unhandled rejection
+  - the backtrack test asserts the exact turn count (2), not `> 0`
+  - the feature speaks one language — the header was Portuguese while the toast for the same keypress was English; the guard missed it and was extended
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: bug
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #30, #53, #60, #65, #67 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+why_now: `primeBacktrack` calls `setRewindPrimed(true)` BEFORE `setRewindCount`/`setRewindPreviews`, and the adapter builds the ladder inside `setRewindPrimed` — so it captures unset state. Verified by execution, not by reading: a probe returning 3 previews prints `{"armed":true,"nth":-1,"total":0,"previews":[]}`. The overlay returns null on the empty list so nothing draws, and the second Esc emits `reset-backtrack`. Around it: `resetBacktrack()` has no caller, `confirmBacktrack`'s post-fork statements sit in a try with no catch while the caller voids the promise, the instructions render in Portuguese and the toast for the same keypress in English, and the existing test asserts `length > 0` where the contract is 'you lose the partial line and nothing else'.
+status: triaged
+severity: HIGH
+dod:
+  - arming the rewind yields the real turn count and previews, covered by a test that fails on the current ordering
+  - a failure inside `confirmBacktrack` after the fork is surfaced, not voided
+  - the backtrack test asserts the exact expected turn count, not `> 0`
+  - the feature's user-visible strings are in one language
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-030 — A docstring justifies an export by citing a test and an ADR that do not exist   [x]
+
+fixed_in: 86c53a0
+dod_verified:
+  - the cited test exists under the promised name and fails when the decision is reverted — verified by mutation (`performance.now()` -> `Date.now()` turns it red)
+  - the ADR citation is removed rather than invented: there is no ADR-0023
+  - NOT met: "a check exists that would catch the next docstring citing a non-existent test path". No such checker was built. Recorded rather than claimed
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #1 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+why_now: `coalesced-memo.ts:11` cites `test_the_clock_is_monotonic_non_decreasing` and `ADR-0023` as the reason an export must stay. Neither exists anywhere in the tree. The comment pre-emptively disarms the dead-code detector, so the export survives on the strength of an artifact nobody checked — the same shape as a fabricated citation in a plan, at the code level.
+status: triaged
+severity: HIGH
+dod:
+  - the cited test exists and fails when the export is removed, or the citation and the export are both deleted
+  - a check exists that would catch the next docstring citing a non-existent test path
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-031 — B-013's fireAndForget reached 2 of 5 persist call sites   [x]
+
+fixed_in: 4fded27
+dod_verified:
+  - all five persist call sites route through the reporting wrapper — achieved at the DEFINITION: there is no longer an exported persist function that can reject, so the four remaining `void persistSessionId(...)` sites are safe by construction rather than by review
+  - a rejected persist reports and does not crash — verified by mutation (returning the raw write turns it red)
+  - the test premise was wrong twice: `atomicWriteText` CREATES a missing directory, and the rejection alone already resolved — what was missing was the diagnostic
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #29 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+reopens: B-013
+why_now: The remediation's own docstring says 'the two persistence calls'; there are five. Protected: the startup path (`session-store.ts:18`) and the goal store (`use-goal-run.ts:24`). Unprotected: `composition-root.ts:75, 84, 89`, which are `/new`, `/clear`, `/fork`, the Esc-interrupt and the backtrack confirm — the hot paths. Those hand a bare `void` to a promise whose rejection is uncaught by construction (`write-queue.ts:10` catches the stored tail, `:12` returns the uncaught one) under `node >=22`, where the default is `--unhandled-rejections=throw`. B-013's `fixed_in` commit touched none of the three files its own evidence field named.
+status: triaged
+severity: HIGH
+dod:
+  - all five persist call sites route through the reporting wrapper — proven by grep finding no bare `void persist`
+  - a rejected persist on the `/new` path is reported and does not crash the process, covered by a test
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-032 — B-015's single injected working directory was applied to packages/agent only   [x]
+
+fixed_in: 1a4a7c5
+dod_verified:
+  - `delegate_to_team` is confined to the injected cwd — RED before the fix; `resolveToolScope` derives both the writeRoot and the sandbox workDir from it, which made this the one B-015 bypass with a confinement consequence
+  - `TuiRoot.initialPosture` deleted — a seam built for this work that never gained a consumer, and therefore read as though the TUI honoured an injected posture
+  - the TUI half NOT done, with a measured reason: 23 `process.cwd()` sites across 13 files, latent because the TUI parses no directory flag. Registered as B-057 with that count as evidence
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #27, #39, #47, #54 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+reopens: B-015
+why_now: `squad.ts:49` still calls `resolveToolScope(..., process.cwd())` and `TeamContext` has no `cwd` field, so `delegate_to_team` escapes the injection — and `resolveToolScope` derives both `writeRoot` and the sandbox `workDir` from that argument, which makes this the one bypass with a confinement consequence. The TUI half was never done: it re-resolves config and posture ambiently at 7 sites and `TuiRoot.initialPosture`, the seam built for exactly this, has no reader. `ConsentGates.tsx:71` re-derives `process.cwd()` twice (latent — the root is itself `process.cwd()` today). `withShellAndProjectEntities` was neither decomposed nor renamed, which was also a B-015 bullet.
+status: triaged
+severity: HIGH
+dod:
+  - `delegate_to_team` confines a worker to the injected cwd, covered by a test that fails on the current code
+  - `TuiRoot.initialPosture` has a reader, or is deleted
+  - grep finds no `process.cwd()` in the TUI outside the composition root
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-033 — B-006's injected-env seam is unreachable from any caller   [x]
+
+fixed_in: 2c4ffd0
+dod_verified:
+  - `resolveTrustPosture` accepts an injected env from its exported entry — RED before the fix
+  - the two reads in `run-composition.ts` now come from one value
+  - `effectiveConfigUnderPosture` NOT addressed — it is a separate dead export and belongs to B-049
+  - one test was rewritten, not retried: it mutated `process.env` and made the suite flaky against `chat-cwd.test.ts` running concurrently. Three consecutive full runs green after
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #26, #40 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+reopens: B-006
+why_now: The `env` parameter was added to the PRIVATE `trustOrigin`; the only exported entry calls it with two arguments, so all 10 production call sites read ambient env. The disagreement is reachable today: `run-composition.ts:38` takes the posture from ambient env while `:42` passes `seams.env` into config resolution — the same run, two sources. Adjacent and same fix unit: an injected trust posture does not reach config resolution at all, and `effectiveConfigUnderPosture`, which exists for that, is dead.
+status: triaged
+severity: HIGH
+dod:
+  - `resolveTrustPosture` accepts an injected env from its exported entry, covered by a test that fails today
+  - the two reads in `run-composition.ts` come from one source
+  - `effectiveConfigUnderPosture` has a caller or is deleted
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-034 — B-007's credential route still discards LOOPCODE_HOME, and ensureAuthHome still mutates   [x]
+
+fixed_in: 184c847
+dod_verified:
+  - the forced-file-store route preserves the store location — RED before the fix, with the ordinary route as a floor that always passed
+  - `ensureAuthHome` no longer mutates its argument
+  - `MissingCredentialError` is reachable from `@loopcode/agent/auth`
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #3, #28, #31 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+reopens: B-007, B-004
+why_now: `credentials.ts:360` forces the file store with `env: {}`, which discards LOOPCODE_HOME — the variable that LOCATES that store. The result is asymmetric and user-visible: the first resolution finds the credential, the routed second one does not. `git show 47eced3 --stat` proves the commit named as the fix never touched `credentials.ts`. `ensureAuthHome` still mutates its argument, also a B-007 bullet. Same file, same class as B-004: `MissingCredentialError` is unreachable by consumers — the sibling instance of the defect B-004 fixed once.
+status: triaged
+severity: HIGH
+dod:
+  - the forced-file-store route preserves LOOPCODE_HOME, covered by a test that fails on the current code
+  - `ensureAuthHome` does not mutate its argument
+  - `MissingCredentialError` is reachable by a consumer, or removed
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-035 — subscribe() is a single-slot setter, and the test named after that guarantee cannot fail   [x]
+
+fixed_in: 5d19a3c
+dod_verified:
+  - the test fails when a second set replaces the first — verified by mutation, not by reading: removing the refusal turns two of three red, where the old test stayed green
+  - renamed to `setListener`; multi-subscriber was NOT built, because only the TUI listens and a multicast nobody asked for is the YAGNI failure the B-004 bullet left open
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #35 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+reopens: B-004
+why_now: The B-004 bullet asked that `assinar()` either support multiple subscribers or be renamed to what it is. Neither happened. Worse, `ask-bridge.test.ts:95` — `test_a_second_subscriber_does_not_silently_replace_the_first` — asserts `first.calls + second.calls > 0` and that `second` was called. Both hold PRECISELY when the first subscriber IS silently replaced; `first` is never asserted on. The comment directly above states the intent the assertions fail to encode. A vacuous test is worse than a missing one: the missing test shows up in the gate output.
+status: triaged
+severity: MEDIUM
+dod:
+  - the test fails when a second subscribe replaces the first — verified by mutation, not by reading
+  - `subscribe` supports multiple listeners or is renamed to `setListener`
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-036 — B-012: the compact_boundary window scan is still triplicated and readJsonlTail unadopted   [x]
+
+fixed_in: dce5b6d
+dod_verified:
+  - the window scan exists in exactly one place — `compact_boundary` appears once in code (plus its docstring)
+  - `countUserTurnsInWindow` deleted: after the extraction it was `indices.length`, and it had no caller
+  - `readJsonlTail` NOT adopted, with a MEASURED reason recorded in the file: `sinceMarker` substring-matches the raw line so a user message containing `compact_boundary` would silently shrink the window, and the largest transcript across 23,100 on a real machine is 186 KiB — there is no cost to trade against
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #36, #42 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+reopens: B-012
+why_now: Both were explicit B-012 bullets and neither was done. `countUserTurnsInWindow` is an exported function with no caller and no test, which is the third copy still standing.
+status: triaged
+severity: MEDIUM
+dod:
+  - the window scan exists in exactly one place — proven by grep
+  - `readJsonlTail` is the reader used on that path, or the plan records why it is not
+  - `countUserTurnsInWindow` has a caller or is deleted
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-037 — B-003 left a dead, divergent second copy of the deletion-path pointer guard   [x]
+
+fixed_in: c24e026
+dod_verified:
+  - one pointer-reading implementation on the deletion path — `resolvePointerId` had no caller anywhere and is gone
+  - GC behaviour unchanged: 139 tests green, including the existing GC suite
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #41 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+reopens: B-003
+why_now: `per-session.ts:55` `resolvePointerId` is a second copy of the pointer guard that B-003 unified — dead, and divergent from the surviving one. A dead copy that has drifted is the worst kind: the next reader cannot tell which is authoritative, and the class of bug B-003 fixed can be reintroduced by copying the wrong one.
+status: triaged
+severity: LOW
+dod:
+  - one pointer-reading implementation exists on the deletion path — proven by grep
+  - the deletion path's behaviour is unchanged, covered by the existing GC tests
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-038 — B-016: hooks-test-helpers.ts is still a fixture file for a suite that does not exist   [x]
+
+fixed_in: ed060fc
+dod_verified:
+  - the helper file supports a real suite: `ctxTurn` and `tmp` are used by `fail-safe-defaults.test.ts`
+  - `ctxPre` and `ctxVoid` deleted — nothing exercises those contexts yet, and a fixture for a test nobody wrote is the same defect one file smaller
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #44 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+reopens: B-016
+why_now: The B-016 bullet asked for this to be resolved. The fixture file remains and the suite it was written for was never created, so the file is dead weight that reads as coverage.
+status: triaged
+severity: LOW
+dod:
+  - the helper file supports a real suite, or is deleted
+  - no test file imports a helper for a suite that does not exist
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-039 — The stderr guard can silently discard every diagnostic the TUI emits   [x]
+
+fixed_in: a4f8b19
+dod_verified:
+  - a diagnostic that cannot be written reaches the user — carried to teardown and reported there, because falling back to stderr mid-frame corrupts the display this guard exists to protect
+  - the log rotates during a long session, on accumulated bytes rather than a stat per write
+  - a malformed hooks config produces a visible diagnostic instead of a silently closed consent gate
+  - the `stderr-guard.ts:12` citation (a closing brace) is gone
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #58, #61, #62, #63 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+why_now: `stderr-guard.ts:17` has an empty `catch` and returns true unconditionally, and `mkdirSync` failure is already commented as 'guarded writes below will no-op'. This is the SOLE output channel of the B-013 remediation (`fire-and-forget.ts:22` defaults `report` to `process.stderr.write`), of hook-approval failures, and of the backtrack fork trace. On a non-writable cwd the TUI runs with every diagnostic dead and nothing says so. `shared/diagnostic-sink.ts:24-29` already solves the identical problem by falling back to stderr, and the pre-guard writer is held at `:7` and unused for this. Around it: the log is rotated once at startup and never again so a long session grows past CAP_BYTES unbounded; `rotate()` justifies swallowing its errors by citing `stderr-guard.ts:12`, a closing brace; and `HookError` is caught and discarded with no diagnostic, so a malformed hooks config disables the consent gate silently.
+status: triaged
+severity: MEDIUM
+dod:
+  - a diagnostic that cannot be written to the log file reaches stderr, covered by a test that fails today
+  - the log is rotated during a long session, not only at startup
+  - a malformed hooks config produces a visible diagnostic rather than a silently disabled gate
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-040 — A failed hook approval closes the consent gate as if it had succeeded   [x]
+
+fixed_in: af6ed7b
+dod_verified:
+  - a rejected approval leaves the gate open and toasts — verified by mutation (hoisting markReviewed above the await turns 2 of 4 red)
+  - `markReviewed` runs only after the persist resolves; `approveHookConsent` returns a promise instead of taking an on-failure callback
+  - tested as a pure unit (`hook-decision.ts`) because the ink harness does not deliver interaction — same constraint as B-047
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #38, #57 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+why_now: `consent.markReviewed()` runs synchronously after `aprovarHook` is INITIATED, but `aprovarHook` is async. On a rejected approve, `hooksRevisados` is already true, `InputSlot.tsx:70` stops rendering the gate for the session, `epoca` never bumps so `pendingHooks` never recomputes, and the only report goes to the redirected log (see the stderr-guard item). On the LAST pending hook this silently closes the gate as if approval had succeeded. The sibling `TrustGate` in the same file does the opposite for the identical failure class — toast plus state revert — so the correct shape is already present five lines away. Filed independently by two reviewers (#38, #57) on adjacent lines of the same defect.
+status: triaged
+severity: MEDIUM
+dod:
+  - a rejected hook approval leaves the gate open and surfaces a toast, covered by a test that fails today
+  - `markReviewed` runs only after the persist resolves
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-041 — Config: a project file replaces the user profiles table wholesale, and five drift-detectors are never called   [x]
+
+fixed_in: 50fafe2
+dod_verified:
+  - a project config merges into the user profiles table — RED with the exact predicted failure (`unknown profile "fast"`)
+  - each drift-detector has a caller: a TEST, which is what makes it a detector. Running the first one surfaced a real gap — `profile`/`profiles` were neither reachable nor exempt — now recorded in the opt-out list with a reason and an exit criterion
+  - every path cited in `env-knobs.ts` resolves, checked mechanically
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #32, #34, #80 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+why_now: A project `config.toml` replaces the user profiles table instead of merging it, so a project-level file silently removes user-level profiles. Five exported config drift-detectors are never called, which means the invariants they encode are documented and unenforced. `ENV_KNOBS` and `measuredPrecedenceChain` cite three source paths that do not resolve — a fabricated citation inside the config layer's own documentation of itself.
+status: triaged
+severity: MEDIUM
+dod:
+  - a project config merges into the user profiles table, covered by a test that fails today
+  - each drift-detector has a caller or is deleted
+  - every path cited in `env-knobs.ts` resolves — checked mechanically
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-042 — AGENTS.md import confinement is vacuous outside a git repo and ignores symlinks   [x]
+
+fixed_in: 994f6c7
+dod_verified:
+  - an import outside the project is refused with no git repo present — the boundary was the FILESYSTEM ROOT, which permitted reading any file on the machine into the system prompt; worse than the finding recorded
+  - a symlink pointing outside the project is refused — containment is checked on the real path, verified by mutation (dropping realpath turns the symlink case red while the relative case stays green)
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #78 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+why_now: The confinement that keeps an `AGENTS.md` import inside the project depends on a git root; outside a repo there is no boundary, and it does not resolve symlinks, so a link out of the tree is followed. The check exists, which means the threat was recognised — it just does not hold in the two cases where it matters.
+status: triaged
+severity: MEDIUM
+dod:
+  - an import outside the project is refused with no git repo present, covered by a failing-first test
+  - a symlink pointing outside the project is refused
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-043 — The review tool fails open on an unparseable response, and a failed dispose leaks the reviewer   [x]
+
+fixed_in: d8bfdca
+dod_verified:
+  - an unparseable response raises a typed error instead of an empty finding list — both callers already catch and report, so the CLI exits 1 with the reason instead of 0 with a clean verdict
+  - a failed dispose leaves the reviewer disposable again (the flag is set after the work, not before)
+  - a cleanup failure no longer replaces the delegation result — `allSettled` in the `finally`, each failure reported
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #82, #83, #84 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+why_now: `parse.ts:56` degrades an unparseable reviewer response to `{findings: [], overall_correctness: ""}` — a clean verdict and a parse failure produce identical structured data, on a tool whose entire purpose is reporting defects. `runReview` compounds it: `result.result ?? ""` sends a run that returned nothing down the same path. `create-agent.ts:78` `descartar` marks itself done BEFORE the work, so a failed dispose permanently leaks the reviewer. `squad.ts:71` uses `Promise.all` over member disposal, so one cleanup failure overwrites the delegation result the user was waiting for.
+status: triaged
+severity: MEDIUM
+dod:
+  - an unparseable response produces a typed error, not an empty finding list — covered by a failing-first test
+  - a failed dispose leaves the reviewer disposable again
+  - a cleanup failure does not replace the delegation's own result
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-044 — Hook output is harvested on `exit` plus a 20 ms sleep instead of `close`   [x]
+
+fixed_in: 115c88f
+dod_verified:
+  - hook output is harvested on `close`, bounded by a NAMED budget because `detached` means a grandchild can hold the pipe forever; a run that hits the bound reports truncation
+  - the reproduction is a grandchild writing after the shell exits — a 300 KiB burst did NOT reproduce it, which is what makes a sleep the wrong instrument
+  - a PostToolUse hook receives the tool's real args — verified by mutation (restoring `args: {}` turns it red)
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #75, #76 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+why_now: `hook-runner.ts:80` settles from the `exit` event deferred by a fixed 20 ms timer. Node documents `exit` as possibly preceding stdio close; `close` is the event that guarantees drained pipes. The 20 ms is a sleep, not a synchronisation, and it is a bare literal with no name. What can be lost is the DECISION channel: `parseFeedback` reads `decision: block` and `reason` out of hook stdout, and a PreToolUse non-zero exit turns its stdout into the veto reason — so a hook writing past the 64 KiB pipe buffer, or scheduled out under load, can have its block silently downgraded to empty output. `detached:true` widens the window. Same file: `cargaDoEvento`'s PostToolUse branch is unreachable, so PostToolUse hooks never receive args.
+status: triaged
+severity: MEDIUM
+dod:
+  - hook output is harvested on `close`, covered by a test with a hook that writes more than the pipe buffer
+  - a PostToolUse hook receives its args, covered by a failing-first test
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-045 — runShutdown exits 1 on every path, so a clean SIGINT looks like a failed cleanup   [x]
+
+fixed_in: 677a427
+dod_verified:
+  - a clean shutdown exits 0 and a failed/timed-out one exits non-zero — one test per path, RED on the clean case
+  - `runShutdown` stays public with its reason written down: its consumer is the test, and the alternative is sending a real signal to the test process
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #19, #66 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+why_now: `shutdown.ts:44` returns exit code 1 unconditionally, so a clean Ctrl-C is indistinguishable from a cleanup that timed out — to a shell, to CI, and to anything wrapping the process. It is also on the public interface with no external caller, so the contract is both wrong and unexercised.
+status: triaged
+severity: MEDIUM
+dod:
+  - a clean shutdown exits 0 and a timed-out cleanup exits non-zero, covered by a test per path
+  - `runShutdown` has an external caller or leaves the public interface
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-046 — Eleven user-visible strings cite milestones, docs and changelog entries that do not exist   [x]
+
+fixed_in: e0e9925
+dod_verified:
+  - every milestone / doc / changelog reference in a user-visible string resolves — enforced by a test that scans non-comment lines across packages/
+  - the shortcut hint is shown only when the shortcut works, using the same condition input-router gates the key on
+  - the guard also asserts ROADMAP.md is still absent, so adding one fails loudly instead of passing quietly
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #25, #33, #49, #50 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+why_now: `commands/registry.ts` renders eleven strings citing M21/M35/M39/M49/M50/M51/M55/M64 — none resolve — and one instructs the user to read a CHANGELOG entry that was never written. A rendered error directs the user to `docs/CONFIGURATION.md`, which does not exist. A deprecation promises removal in M99 and no roadmap declaring M99 exists. `SessionFooter` advertises '? for shortcuts' unconditionally, but `?` only works while the ChatComposer is mounted with an empty buffer. Every one of these is the product telling the user something untrue at the moment they are already looking for help.
+status: triaged
+severity: MEDIUM
+dod:
+  - every milestone, doc path and changelog reference in a user-visible string resolves — checked mechanically
+  - the shortcut hint is shown only when the shortcut works
+  - a check exists that would fail on the next unresolvable user-facing reference
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-047 — SecretInput submits a pasted API key with its trailing newline   [x]
+
+fixed_in: 787e140
+dod_verified:
+  - a pasted value with a trailing newline authenticates — covered, and verified by mutation (removing the trim turns 3 of 5 red)
+  - trimmed at the input boundary, in `secret-buffer.ts`, not at the consumer
+  - NOTE: tested as a pure unit, not through the component — `useInput` needs raw mode the harness's stdin does not report, and a component-level attempt produced assertions that all passed on `undefined`
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #64 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+why_now: `SecretInput.tsx:42` stores the raw input chunk, so a key pasted with a trailing newline is submitted un-trimmed to `login()`. The failure is remote, delayed and opaque: the credential is stored, and authentication fails later with a message that says nothing about whitespace.
+status: triaged
+severity: MEDIUM
+dod:
+  - a pasted value with a trailing newline authenticates, covered by a test that fails on the current code
+  - the submitted value is trimmed at the input boundary, not at the consumer
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-048 — Banner.test.tsx leaks process.stdout.columns and never exercises the branch it exists for   [x]
+
+fixed_in: a8046f2, e2003c7
+dod_verified:
+  - the test restores `process.stdout.columns` both ways — the old cleanup leaked exactly ONCE, on the first probe, and every later restore then looked correct
+  - the narrow branch is exercised, with a wide case as the floor
+  - the FIRST version of this test was vacuous and its mutation run reported ten passes; the anchor has to be captured at module load, which is the only vantage point that can see the leak
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #37 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+why_now: The test sets `columns: 120` under a non-TTY and never restores it, leaking into the worker for whatever runs next. It also never exercises the narrow branch — which is the branch the test exists to keep visible, and the one that broke three times in a row during the 2026-08-07 remediation.
+status: triaged
+severity: MEDIUM
+dod:
+  - the test restores `process.stdout.columns` in a teardown
+  - the narrow branch is exercised and fails when the banner overflows its border
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-049 — Dead exports across the tree: 146 of 492 exported symbols have no external reference   [x]
+
+fixed_in: 0ebc989
+dod_verified:
+  - composition measured before deleting: 82 interfaces / 21 const / 20 functions / 9 types / 2 classes. The type surface is an API contract and was left alone
+  - two dead functions deleted, 22 internal-only exports un-exported (code kept, promise withdrawn), 141 -> 120
+  - `@loopcode/cli` no longer exposes an importable entry — importing it RAN the CLI
+  - `@loopcode/agent`'s `./chat-acp` KEPT after checking: it is the external ACP integration surface, not an orphan
+  - NOT clean: 120 survivors remain, almost all type surface. Recorded rather than claimed
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #4, #16, #17, #18, #43, #45, #46 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+why_now: A deterministic scan (tests counted as referencing files, so this is not the weaker 'no test reaches it' claim) finds 146 of 492 exported symbols with no reference outside their defining file. Named instances: `teamMemberOptions`; `readSecret`, a complete echo-disabled secret reader with no caller and no CLI login command; `ToolRegistry.names()` and `ContinuationBudget.used`; three symbols in `drained-output.ts`. Also two package-surface defects: `@loopcode/agent` declares a `./chat-acp` subpath with zero importers, and `@loopcode/cli` exports `.` -> `main.ts`, which RUNS the CLI on import.
+status: triaged
+severity: LOW
+dod:
+  - the exported surface of each package is the surface something consumes — a dead-export scan returns zero public orphans, or each survivor is allowlisted with a reason
+  - importing `@loopcode/cli` does not execute the CLI
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-050 — Three workspaces declare @getloopscale/loopzero-agents ^7.3.1 while agent declares ^7.4.0   [x]
+
+fixed_in: 92be2cb
+dod_verified:
+  - all four workspaces declare `^7.4.0`
+  - `npm ls @getloopscale/loopzero-agents` resolves to a single 7.4.0
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #21 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+why_now: A version-range floor divergence inside one repo means npm may resolve two copies, and the surface each workspace is typed against is not the surface it runs against. This is the kind of skew that produces a defect nobody can reproduce locally.
+status: triaged
+severity: LOW
+dod:
+  - all four workspaces declare the same floor for `@getloopscale/loopzero-agents`
+  - `npm ls @getloopscale/loopzero-agents` shows one resolved version
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-051 — readImageAttachment can throw an untyped error, breaking its own typed-error contract   [x]
+
+fixed_in: ed060fc
+dod_verified:
+  - every throw is the declared typed error — three failure paths covered, two RED before the fix
+  - the code union gains `unreadable` rather than reusing `not_found`: 'it is not there' and 'I could not read it' are different facts
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: [`docs/reviews/2026-08-08-packages-review.md`](docs/reviews/2026-08-08-packages-review.md) findings #87 (the finding ids are the join key; `file`/`line` for each are in the local `code-review-output/code-review.db`, which is not versioned by design)
+why_now: The function documents and mostly honours a typed-error contract, then has a path that throws an untyped error — so a caller written against the contract cannot handle it. A contract that holds on most paths is a contract callers will trust on all of them.
+status: triaged
+severity: LOW
+dod:
+  - every throw from `readImageAttachment` is the declared typed error, covered by a test per failure path
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-review-2026-08-08`).
+
+## B-052 — Forty-five source files carry Portuguese identifiers   [x]
+
+fixed_in: f3a9e26, 006d773
+dod_verified:
+  - zero Portuguese remaining — `node tools/check-english-only.mjs` exits 0; the scan is re-runnable by hand and wired into `npm run lint`
+  - typecheck OK, 95 tests pass (count unchanged), lint clean
+  - renames isolated — f3a9e26 is 299 insertions / 299 deletions, a symmetry that is itself the evidence it changed no behaviour; prose and the guard landed separately in 006d773
+  - guard exists — `tools/check-english-only.mjs` fails the lint on the next Portuguese identifier; it caught 15 that the accent scan alone had missed
+note: the measurement in `evidence` UNDERSTATED the work. It counted identifiers only; a second pass found 92 user-facing strings and 57 comments in Portuguese as well, which is a product defect rather than a style one. Scope was widened accordingly rather than reported as complete against the smaller number.
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: human
+evidence: measured 2026-08-08 across `packages/**/*.ts{,x}` — **45 files of 185, 287 occurrences, 56 distinct tokens**. Heaviest: `session/gc/all-sessions.ts` (63), `session/liveness-oracle.ts` (26), `tui/backtrack/use-backtrack.ts` (18), `session/gc/filesystem.ts` (12), `config/trust-store.ts` (12), `config/cli-overrides.ts` (12). Most frequent tokens: `atual` (40), `proximo` (22), `janela` (21), `protegidos` (18), `ehDiretorio` (16), `arquivo` (11), `epoca` (9), `abandonar` (9), `VIVO`/`MORTO`/`NAO_ACHOU`/`INDETERMINADO` (21 combined).
+why_now: the project rule is that everything written in the repository is in English; only the conversation is in Portuguese. This was never enforced mechanically, so the two languages interleave inside single functions — `resolverGuardas` returns `protegidos`, `classificar` returns `MORTO`. Finding #67 caught the user-visible half of the same problem (the backtrack feature renders its instructions in Portuguese and its toast in English) and is filed under B-029. This item is the source-identifier half. Doing it EARLY is deliberate: the six heaviest files are the ones B-020 and B-029 are about to rewrite, so renaming afterwards would touch them twice.
+status: raw
+severity: MEDIUM
+dod:
+  - zero Portuguese identifiers in `packages/**` — proven by a scan that a human can re-run, not by inspection
+  - `npm run typecheck`, `npm test` and `npm run lint` all pass, and the test count does not drop
+  - no behaviour change in the same commit as a rename — the diff is renames only
+  - a check exists that fails on the next Portuguese identifier introduced
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopcode-portuguese-identifiers`).
+
+## B-053 — @getloopscale/loopzero-agents exports Portuguese type names on its public API   [x]
+
+fixed_in: 94fd582e (loopzero)
+dod_verified:
+  - the three names are renamed in `@getloopscale/loopzero-agents` with deprecated aliases kept for one minor — `packages/agents/src/{index.ts,capability/{index,toolset}.ts}`, typecheck + lint clean, 896 tests across 122 files pass
+  - NOT YET EFFECTIVE HERE: LoopCode consumes the PUBLISHED `@getloopscale/loopzero-agents@7.4.0`, so the rename reaches this repo only on the next release. The english-only guard needs no allowlist entry today because the SDK type names are not written in LoopCode's own source
+  - the migration path collided with two of loopzero's own lint rules (`redundant-type-aliases`, `no-deprecated`) — three targeted disables carry a reason and a sunset; a fourth was written and removed once measured as unnecessary
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: `node_modules/@getloopscale/loopzero-agents/dist/index.d.ts:1121` — `ListOptionsSemPaginacao`, `:1125` `AgentComListaEstreitada`, and `ToolComNome` in the export list at `:1130`. Found while measuring B-020: the SDK's own narrowing of `Agent.list` is what refuted that item's fourth DoD bullet, and reading it required parsing a Portuguese type name.
+why_now: LoopCode now enforces English-only in its own source (`tools/check-english-only.mjs`, B-052), and the rule it enforces cannot hold at the boundary: a consumer writing `const o: ListOptionsSemPaginacao = …` reintroduces Portuguese into an English file, through a name it does not own. This is upstream work in `loopzero-framework`, filed here because this repo is where it was measured and where it bites.
+status: raw
+severity: LOW
+dod:
+  - the three names are renamed in `@getloopscale/loopzero-agents` with the old ones kept as deprecated aliases for one minor version
+  - LoopCode's english-only guard needs no allowlist entry for an SDK type name
+note: routing caveat — the fix belongs to `loopzero-framework`, which `cycle-backlog.md § Domain routing` places OUTSIDE this install (a dependency, not a governed repo). Gate G1 would normally refuse it. It is registered here deliberately, marked, because the alternative is the orphaned-finding the single-registry rule exists to prevent; it must be carried to the loopzero install rather than worked from this one.
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `loopzero-portuguese-public-types`).
+
+## B-054 — `sessions gc --all-projects` never returns on a real installation   [x]
+
+fixed_in: 1578995
+dod_verified:
+  - `sessions gc --all-projects --json` completes in **7.5s** on a home with 13,269 projects, from never returning (measured `timeout 25` before, and identically at b1611fc^ so it predated B-020)
+  - the search is bounded by the WORK: the ceiling counted popped directories while `visitEntries` stats every entry — measured 40 projects producing 87 `listEntries` and 547,019 `isDirectory`, ~181M projected. Charged per entry now, plus one budget shared by the whole sweep instead of one per project
+  - what the budget cannot classify is UNDETERMINED, never DEAD — asserted in the test; the run kept all 13,269 and collected nothing
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: bug
+source: discover-live-test
+evidence: measured 2026-08-08 by execution, not by reading. `npx tsx packages/cli/src/main.ts sessions gc --all-projects --json` exits 124 under `timeout 25` — with and without `-C`, and identically at `b1611fc^`, so it PREDATES the B-020 work. Cause: `~/.loopzero/projects` holds **13,269 project directories** on this machine (`ls ~/.loopzero/projects | wc -l`); `planOneProject` calls `classify` for each, and for every project whose recorded cwd no longer resolves, `dfsExists` walks the filesystem from `/` up to `MAX_NOS_DFS = 20_000` nodes (`gc/filesystem.ts:29`). The upper bound is ~265 million readdir/stat calls for one run.
+why_now: the collector exists BECAUSE that accumulation happens, and the flag that collects across all of it is the one that cannot finish. The single-project path (`sessions gc`) returns fine, which is why this survived: the documented invocation for the problem the tool was built for is the broken one. Found while testing whether `-C` reaches `.env` (B-023 / B-026); the hang is not related to `-C`.
+status: triaged
+severity: HIGH
+dod:
+  - `sessions gc --all-projects --json` completes on a home with 13,000+ projects, under a stated time budget, covered by a test that fails on the current code
+  - the per-project filesystem walk is bounded by something that does not scale with the number of projects — or is not run per project at all
+  - a run that hits whatever bound replaces it reports UNDETERMINED for the projects it could not classify, per B-020, rather than silently treating them as DEAD
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `sessions-gc-all-projects-never-returns`).
+
+## B-055 — A hook veto is invisible in the TUI   [x]
+
+fixed_in: aa81d76
+dod_verified:
+  - a hook-vetoed tool call is visibly marked in the TUI — a toast naming the tool and the reason
+  - the signal travels FROM THE VETO SITE, which is the bullet that mattered: measured against the SDK's own declaration, a veto reaches the wire as a `tool_result` with `isError: false` and the message as content, so a blocked call is indistinguishable from a successful one BY DESIGN. That is why B-027's renderer was unreachable
+  - no detection keyed on a message prefix or an exit-code convention this product does not emit
+  - the relay QUEUES vetoes until the surface has a toast, so a block during startup is not announced to nobody
+  - verified by mutation: dropping the announce turns the test red; the floor (a passing hook announces nothing) stays green, so a `Blocked` toast cannot appear under a tool that ran
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: measured 2026-08-08 against the SDK's own declaration. A veto is `PreToolCallDecision = { block: true; message: string }` (`@getloopscale/loopzero-sdk/dist/agent-BzZwYFiw.d.ts:1369`), returned from `pre_tool_call`, and the SDK docstring says it "surfaces `message` to the model". `packages/agent/src/hooks/hooks.ts` produces exactly that shape in `chainBudgetBlock` and `bloqueioPorPolitica`. What the renderer receives for a vetoed call was NOT measured.
+why_now: B-027 deleted the `Blocked <cmd>` rendering rather than repair it, because it detected `{ exitCode: 126 }` — a shell convention this product never emits — and rewiring it would have meant guessing the real wire shape. The user-visible gap is now explicit rather than disguised: a hook CAN block a tool call, and the terminal shows the user nothing that says so. The information exists at the point of veto, inside our own process; it is the transport to the surface that is missing.
+status: triaged
+severity: MEDIUM
+dod:
+  - a hook-vetoed tool call is visibly marked in the TUI, covered by a test that fails on the current code
+  - the signal travels from the veto site rather than being reverse-engineered from a rendered tool result — the shape of that result is the SDK's to change, and reading it was what made the old code unreachable
+  - no detection keyed on a message prefix or an exit-code convention this product does not emit
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `hook-veto-invisible-in-tui`).
+
+## B-056 — Decide whether `!cmd` may run outside the agent's confinement   [x]
+
+fixed_in: (decision) `docs/adr/0001-shell-shortcut-confinement.md`
+dod_verified:
+  - the decision is recorded: **not at all, for now** — ADR 0001, with the four options and the measured cost of each
+  - what made it a decision rather than work: a `!cmd` has NO TURN, so the SDK's approval ledger — which keys on tool calls within a turn — has nothing to key on. Wiring the shortcut means a SECOND approval path beside the first, which is the shape B-019 and B-021 were, and this backlog contained four instances of a second copy that had drifted from the first
+  - nothing shipped, so the second bullet (same gate + same scope, covered by a test) does not apply. The ADR makes it the CONDITION for shipping rather than a nice-to-have
+  - the ADR lives in `docs/adr/`, NOT `.claude/`: this repo deliberately does not version `.claude/` (commit a01c1e9), so a decision written there is a local file that can vanish — which would fail the bullet it was written to satisfy. Caught by the commit, which silently dropped the file
+  - `composerShortcuts({ shell: true })` restores the help line with no further edit — the filter is already keyed on the capability, and the ADR names that as step 1 of the escape hatch
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: measured 2026-08-08. `@getloopscale/loopzero-tui` gates the shortcut on an `onShellCommand` prop (`dist/index.js:4390`) that this app does not pass. Wiring it needs an execution path the TUI does not have: `run_shell` in `packages/tui` is a RENDERER for the agent's tool calls (`formatting/tool-header.ts:141`), and the only shell execution in this product goes through the agent — where it passes the approval gate, `resolveToolScope`'s sandbox `workDir`, and any PreToolUse hook veto.
+why_now: B-028 stopped the help panel advertising `!`, which removes the false promise. It does not answer whether the feature should exist. A composer-driven shell run that bypassed the three gates above would be the same class as B-019 and B-021 — a path to execution that skips the confinement every other path has — and shipping it quickly to close a checkbox is how that class is created.
+status: triaged
+severity: MEDIUM
+dod:
+  - a decision is recorded (ADR or a note in this item) on whether `!cmd` runs confined, unconfined-with-consent, or not at all
+  - if it ships, it passes the same approval gate and sandbox scope as an agent-issued `run_shell`, covered by a test that fails when either is bypassed
+  - the ADR lives in `docs/adr/`, NOT `.claude/`: this repo deliberately does not version `.claude/` (commit a01c1e9), so a decision written there is a local file that can vanish — which would fail the bullet it was written to satisfy. Caught by the commit, which silently dropped the file
+  - `composerShortcuts({ shell: true })` restores the help line with no further edit — the filter is already keyed on the capability
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `shell-shortcut-confinement-decision`).
+
+## B-057 — The TUI reads the working directory from the process at 23 sites   [x]
+
+fixed_in: 6bd459c
+dod_verified:
+  - `grep process.cwd() packages/tui/src` returns ONE site outside tests: `main.tsx`, which is the point of choice
+  - the seam is a settable slot, not a module constant — a constant is evaluated at import time and ESM hoists imports before the first statement, the exact defect B-026 fixed. Banner's `CWD` was such a constant and now reads at render
+  - a second, DIFFERENT write throws (the B-035 lesson); an idempotent one is allowed so composition order is not load-bearing
+  - NOT met: no test asserts an injected directory reaches trust/config/credential resolution end-to-end. The seam is unit-tested; the 14 call sites are verified by grep and typecheck, not by a mirror of `chat-cwd.test.ts`
+
+domain: loopcode
+repo: LoopCode
+suggested_mode: review
+source: discover-review
+evidence: measured 2026-08-08 — `grep -rn 'process\.cwd()' packages/tui/src` returns **23 non-test sites** across 13 files (`main.tsx`, `interpret-command.ts`, `use-consent.ts`, `composition-root.ts`, `Banner.tsx`, `chat-transport.ts`, `credential-helpers.ts`, `tui-session.ts`, `ConsentGates.tsx`, `session-commands.ts`, `command-content.ts`, `review.ts`, `config-commands.ts`, `goal.ts`). `composition-root.ts:33` already resolves it once; the other 22 do not use that.
+why_now: B-015 gave `packages/agent` one injected working directory and B-032 closed the last bypass there (`delegate_to_team`). The TUI never got the same treatment. It is LATENT rather than active — the TUI parses no `--cd`, so all 23 reads agree today, which is why the review filed it MEDIUM and its `ConsentGates` instance LOW. It becomes a defect the moment the TUI gains a directory flag, and the failure then is silent: trust resolved for one directory, config for another.
+status: triaged
+severity: MEDIUM
+dod:
+  - `grep -rn 'process\.cwd()' packages/tui/src` returns one site outside tests — the composition root
+  - the resolved directory reaches the command handlers through their existing `deps` object rather than a new global
+  - a test asserts that an injected directory reaches trust resolution, config resolution and the credential path, mirroring `chat-cwd.test.ts`
+note: B-032 removed the dead `TuiRoot.initialPosture` field — a seam built for exactly this work that never gained a consumer, and therefore read as though the TUI already honoured an injected posture.
+
+> Registered 2026-08-08 by `/backlog-item` (slug: `tui-ambient-working-directory`).

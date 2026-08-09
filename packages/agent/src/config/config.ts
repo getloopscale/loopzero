@@ -56,12 +56,12 @@ export type SchemaKey = (typeof CONFIG_SCHEMA_KEYS)[number]
 
 interface EnvPath {
   readonly knob: string
-  readonly coagir: (bruto: string) => unknown
+  readonly coagir: (raw: string) => unknown
 }
 
-function numeroDeEnv(bruto: string): unknown {
-  const n = Number(bruto)
-  return bruto.trim().length > 0 && Number.isFinite(n) ? n : bruto
+function numeroDeEnv(raw: string): unknown {
+  const n = Number(raw)
+  return raw.trim().length > 0 && Number.isFinite(n) ? n : raw
 }
 
 export const ENV_BY_KEY: Readonly<Partial<Record<SchemaKey, EnvPath>>> = {
@@ -83,16 +83,30 @@ export const OPT_OUT_DE_ENV: readonly OptOutDeEnv[] = [
   {
     key: 'skills',
     reason:
-      'Array de nomes: uma variável de ambiente é uma string, e toda coerção óbvia (vírgula, espaço, JSON) escolhe um separador que um name de skill legítimo pode conter.',
+      'Array of names: an environment variable is a string, and every obvious coercion (comma, space, JSON) picks a separator a legitimate skill name may contain.',
     exitCriterion:
-      'O primeiro consumidor que peça a lista de skills por ambiente — aí o separador é escolhido com um caso de uso real em vez de por adivinhação.',
+      'The first consumer that asks for the skill list by environment — then the separator is chosen against a real use case instead of by guesswork.',
   },
   {
     key: 'hooks',
     reason:
-      'Array de objetos, e a ÚNICA key que acumula entre camadas. Uma variável de ambiente que injetasse hooks seria execução arbitrária de código declarada fora de qualquer arquivo revisável, contornando a acumulação que impede um projeto de deslocar o guard global do usuário.',
+      'Array of objects, and the ONLY key that accumulates across layers. An environment variable injecting hooks would be arbitrary code execution declared outside any reviewable file, bypassing the accumulation that stops a project from displacing the user global guard.',
     exitCriterion:
-      'Nunca por conveniência. Só se a acumulação e a revisibilidade forem preservadas por outro mecanismo, decidido em ADR própria.',
+      'Never for convenience. Only if accumulation and reviewability are preserved by another mechanism, decided in its own ADR.',
+  },
+  {
+    key: 'profiles',
+    reason:
+      'A table of named tables. An environment variable is a string, and any encoding of a nested table into one (JSON, dotted keys) invents a syntax nobody asked for, for a value that is edited once and read forever.',
+    exitCriterion:
+      'A consumer that needs to define a profile per environment rather than per machine — at which point the encoding is chosen against a real use case instead of by guesswork.',
+  },
+  {
+    key: 'profile',
+    reason:
+      'Selecting a profile from the environment is reasonable and is NOT implemented. B-041 surfaced this the first time the detector was actually run: the key was neither reachable nor exempt, which is the gap the detector exists to find.',
+    exitCriterion:
+      'The first request to switch profiles per shell rather than per file. It is a small change — one entry in ENV_KNOBS and one read — and it is deliberately not made on speculation.',
   },
 ]
 
@@ -148,7 +162,7 @@ export class ConfigError extends LoopZeroAgentError {
 
 const scalarSchema = z
   .object({
-    model: z.string().min(1, 'model: id de model vazio — informe `provider/model`').optional(),
+    model: z.string().min(1, 'model: empty model id — supply `provider/model`').optional(),
     reasoning_effort: z.enum(EFFORTS).optional(),
     sandbox_mode: z.enum(SANDBOXES).optional(),
     approval_policy: z.enum(POLICIES).optional(),
@@ -210,26 +224,31 @@ function chosenProfile(layers: readonly z.infer<typeof configSchema>[]): {
   values: RawScalars
 } {
   let name: string | undefined
-  let perfis: Partial<Record<string, RawScalars>> = {}
+  let profiles: Partial<Record<string, RawScalars>> = {}
   for (const layer of layers) {
     if (layer.profile !== undefined) name = layer.profile
-    if (layer.profiles !== undefined) perfis = layer.profiles
+    // B-041 — MERGE per name, not replace. This was an assignment, so a project defining any
+    // profile erased every profile the user had defined globally — and the failure is hard: the
+    // profile they selected then resolves to nothing and `chosenProfile` throws for a config they
+    // did not write. Last-wins is the right rule for a scalar; `profiles` is a table, and last-wins
+    // belongs at the level of its entries.
+    if (layer.profiles !== undefined) profiles = { ...profiles, ...layer.profiles }
   }
   if (name === undefined) return { name, values: {} }
-  const escolhido = perfis[name]
-  if (escolhido === undefined) {
+  const chosen = profiles[name]
+  if (chosen === undefined) {
     throw new ConfigError(`config.toml: unknown profile "${name}" [profile]`)
   }
-  return { name, values: escolhido }
+  return { name, values: chosen }
 }
 
 export function resolveConfig(layers: ConfigLayers = {}): AgentConfig {
-  const fromFile = (bruto: unknown, onde: string): z.infer<typeof configSchema> => {
-    if (bruto === null || bruto === undefined) return {}
+  const fromFile = (raw: unknown, where: string): z.infer<typeof configSchema> => {
+    if (raw === null || raw === undefined) return {}
     try {
-      return configSchema.parse(bruto)
+      return configSchema.parse(raw)
     } catch (err) {
-      throw toConfigError(err, onde)
+      throw toConfigError(err, where)
     }
   }
   const user = fromFile(layers.user, 'config.toml')
@@ -243,8 +262,8 @@ export function resolveConfig(layers: ConfigLayers = {}): AgentConfig {
   for (const key of CONFIG_SCHEMA_KEYS) {
     const path = ENV_BY_KEY[key]
     if (path === undefined) continue 
-    const bruto = env[path.knob]
-    if (bruto !== undefined) envScalars[key] = path.coagir(bruto)
+    const raw = env[path.knob]
+    if (raw !== undefined) envScalars[key] = path.coagir(raw)
   }
   let envParsed: RawScalars
   try {
