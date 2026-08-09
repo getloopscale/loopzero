@@ -1,7 +1,7 @@
 
 import { readFileSync } from 'node:fs'
 
-import { varrerMarkdownComGuardas } from '@loopcode/agent/context'
+import { scanMarkdownWithGuards } from '@loopcode/agent/context'
 import { join, relative } from 'node:path'
 import yaml from 'js-yaml'
 import { hints } from './command-template.js'
@@ -27,7 +27,7 @@ export interface LoadOptions {
 const FRONTMATTER_REGEX = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/
 
 function mdFilesUnder(dir: string, warn?: (m: string) => void): string[] {
-  return varrerMarkdownComGuardas(dir, undefined, warn)
+  return scanMarkdownWithGuards(dir, undefined, warn)
 }
 
 function separarFrontmatter(
