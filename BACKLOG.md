@@ -1279,7 +1279,14 @@ dod:
 
 > Registered 2026-08-08 by `/backlog-item` (slug: `hook-veto-invisible-in-tui`).
 
-## B-056 — Decide whether `!cmd` may run outside the agent's confinement   [ ]
+## B-056 — Decide whether `!cmd` may run outside the agent's confinement   [x]
+
+fixed_in: (decision) `.claude/knowledge-base/adrs/0001-shell-shortcut-confinement.md`
+dod_verified:
+  - the decision is recorded: **not at all, for now** — ADR 0001, with the four options and the measured cost of each
+  - what made it a decision rather than work: a `!cmd` has NO TURN, so the SDK's approval ledger — which keys on tool calls within a turn — has nothing to key on. Wiring the shortcut means a SECOND approval path beside the first, which is the shape B-019 and B-021 were, and this backlog contained four instances of a second copy that had drifted from the first
+  - nothing shipped, so the second bullet (same gate + same scope, covered by a test) does not apply. The ADR makes it the CONDITION for shipping rather than a nice-to-have
+  - `composerShortcuts({ shell: true })` restores the help line with no further edit — the filter is already keyed on the capability, and the ADR names that as step 1 of the escape hatch
 
 domain: loopcode
 repo: LoopCode
