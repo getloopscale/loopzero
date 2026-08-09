@@ -117,9 +117,9 @@ export default defineConfig({
       'loopzero/client': path.resolve(__dirname, 'packages/loopzero/src/client/index.ts'),
       'loopzero/server': path.resolve(__dirname, 'packages/loopzero/src/server/index.ts'),
       loopzero: path.resolve(__dirname, 'packages/loopzero/src/index.ts'),
-      // M84 — o subpath ANTES da barra: um alias de string casa por prefixo, então
-      // `@getloopscale/loopzero-agents` sozinho transformaria `@getloopscale/loopzero-agents/client` em
-      // `…/src/index.ts/client`. Mesmo motivo pelo qual `loopzero/client` vem antes de `loopzero`.
+      // M84 — the subpath BEFORE the bar: a string alias matches by prefix, so `@getloopscale/loopzero-agents`
+      // alone would turn `@getloopscale/loopzero-agents/client` into `…/src/index.ts/client`. The same reason
+      // `loopzero/client` comes before `loopzero`.
       '@getloopscale/loopzero-agents/client/react': path.resolve(
         __dirname,
         'packages/agents/src/client-react-entry.ts',
