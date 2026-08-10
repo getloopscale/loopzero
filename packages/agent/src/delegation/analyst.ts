@@ -2,7 +2,7 @@ import { SubAgent } from '@getloopscale/loopzero-agents'
 
 import type { ToolRegistry } from '../tools/index.js'
 
-const TOOLS_DO_ANALYST = ['read_file', 'list_dir', 'grep'] as const
+const ANALYST_TOOLS = ['read_file', 'list_dir', 'grep'] as const
 
 export function createAnalystSubagent(parentModel: string, registry: ToolRegistry) {
   return SubAgent.create({
@@ -16,7 +16,7 @@ export function createAnalystSubagent(parentModel: string, registry: ToolRegistr
       'your tools (read_file / list_dir / grep) — never guess. Return a concise, grounded summary with ' +
       'concrete evidence (file paths, names, counts). You cannot edit files or run commands.',
     model: parentModel,
-    tools: registry.resolve([...TOOLS_DO_ANALYST]),
+    tools: registry.resolve([...ANALYST_TOOLS]),
     maxDelegationDepth: 2,
   })
 }
