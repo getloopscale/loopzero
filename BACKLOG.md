@@ -2397,7 +2397,7 @@ dod:
 
 ## B-086 — Nobody can say where the project hook config is read from   [x]
 
-fixed_in: PENDING
+fixed_in: 54e772b
 dod_verified:
   - ANSWERED: `<project>/.loopcode/config.toml`, with `~/.loopcode/config.toml` as the user layer
     (`packages/agent/src/config/config.ts:335-337`). NOT `.loopzero/`, which is the SDK filebase and
