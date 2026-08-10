@@ -2366,7 +2366,7 @@ dod:
 
 ---
 
-## B-080 — Compaction is manual only, and nothing warns before the limit   [ ]
+## B-080 — Compaction is manual only, and nothing warns before the limit   [x]
 
 domain: loopcode
 repo: LoopCode
@@ -2375,9 +2375,20 @@ source: human
 evidence: none-yet
 why_now: `/compact` (`packages/tui/src/commands/registry.ts:102`) is the ONLY compaction path — grep across `packages/{agent,tui}` finds no auto-compaction, no threshold, and no context-remaining signal anywhere; the sole budget notion in the tree is `GOAL_DEFAULTS.tokenBudget` (`packages/agent/src/goal/goal.ts:52`), which governs the goal loop and nothing else. So the user is responsible for noticing context pressure, and the model has no way to observe its own remaining room. On a long session the failure arrives mid-turn, at the point where the work is least recoverable.
 status: raw
-partial_2026-08-10: the signal is BUILT and tested (14 tests across `contextPressure`,
-  `contextWarning` and `useContextWarning`); it cannot FIRE, and the reason is a defect this item
-  did not know about.
+fixed_in: PENDING
+dod_verified:
+  - VERIFIED LIVE, both halves, once B-090 unblocked it: with a 7k window the footer read
+    `5.7k/6.7k context !` and the toast fired — `context is filling up — /compact summarizes the
+    older turns when you want the room back.`
+  - the remaining context is observable to the user (the count plus a `!`/`!!` mark, because a
+    number climbing slowly is what people stop reading)
+  - approaching the limit warns AHEAD of the failure rather than at it
+  - `/compact` stays manual; nothing automatic was added
+  - the near-limit path is driven by tests, which is the case a normal-length session never reaches
+  HOW IT GOT HERE: this item was left OPEN for most of the session with the logic complete and
+  green, because it provably could not fire — the token reading it depends on never reached the
+  footer. Closing it on 14 passing tests would have been the false PASS B-071 was reopened for. It
+  closed only after B-090 traced that reading through three packages to a dropped field.
   DONE:
   - `contextPressure(used, window)` with thresholds at 75% and 90%, `>=` deliberately so a single
     large turn cannot skip the warning entirely
@@ -2839,7 +2850,7 @@ dod:
 
 ---
 
-## B-090 — The footer's token count never appears   [ ]
+## B-090 — The footer's token count never appears   [x]
 
 domain: loopcode
 repo: LoopCode
@@ -2850,6 +2861,26 @@ evidence: measured 2026-08-10 while closing B-080. `packages/tui/src/components/
   live pane the footer showed only the left side (`gpt-5.4 medium · suggest · sandbox:… · oauth`)
   and never `N/M context`. `useTimeline` returns `lastUsage` from `ultimoUsage(agent.thread,
   readTurnUsage)`, so the reading is either absent from the thread or not being found there.
+fixed_in: PENDING
+fixed_upstream: `@getloopscale/loopzero-presenter@0.5.1` — `finish` now carries `messageMetadata` onto the message
+dod_verified:
+  - the token count appears in the footer after a turn. VERIFIED LIVE, not by unit test:
+    `5.7k/121.6k context (estimated)` — the first time this readout has ever rendered
+  - the cause was measured at the seam, and the seam turned out to be three hops away: not the
+    ai-sdk (7.0.14 carries `messageMetadata`), not persistence (the message never had it in memory),
+    but `@getloopscale/loopzero-presenter`'s own `readMessageStream`, which dropped the whole `finish` chunk
+  - it is a REGRESSION of the `remove-ai-dependency` migration, which swapped the ai-sdk reader for
+    LoopZero's own stating "the FRAME FORMAT is unchanged". The format was; the reconstruction was
+    not, and nothing tested the field across the swap
+  - the regression test now exists upstream, including the three floors that keep the fix honest: a
+    metadata-free `finish` still emits nothing (every differential case rests on it), `finish` still
+    does not close the message (the resumable path rests on it), and the snapshot is required
+    because `finish` is usually last. Mutation-verified: discarding the metadata turns five red
+  - MY OWN WRONG CONCLUSION, corrected twice on the way and left in the record: I first blamed the
+    in-process path for skipping the translator (wrong by one hop — it delegates to
+    `streamAgentUIMessages`, which calls it), then called the remainder an architectural choice
+    between two designs (wrong — it was a dropped field in one function)
+
 root_cause_located_2026-08-10: the usage NEVER REACHES THE THREAD, so nothing downstream is at
   fault. Measured on disk, with no API call — a real TUI transcript
   (`~/.loopzero/projects/<project>/tui-5c0e09db….jsonl`, 26 lines: 13 user + 13 assistant turns)

@@ -44,5 +44,8 @@
   },
   "bin": {
     "loopcode": "./dist/loopcode.mjs"
+  },
+  "overrides": {
+    "@getloopscale/loopzero-presenter": "^0.5.1"
   }
 }
