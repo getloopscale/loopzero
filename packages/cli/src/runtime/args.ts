@@ -43,9 +43,26 @@ export interface ExecUsageError {
   message: string
 }
 
+/**
+ * B-074 — the session actions this surface offers.
+ *
+ * The audit that filed this found a 5+1 asymmetry: the TUI could list, fork, archive, rename and
+ * delete, and the CLI could only `gc` and `resume`. Every operation already existed in
+ * `@loopcode/agent/session`, so these actions are dispatch over tested code rather than a second
+ * implementation — which is the DoD bullet that mattered, since a second copy is how the two
+ * surfaces would drift again.
+ */
+export const SESSION_ACTIONS = ['gc', 'list', 'archive', 'rename', 'delete', 'fork'] as const
+
+export type SessionAction = (typeof SESSION_ACTIONS)[number]
+
 export interface ExecSessions {
   mode: 'sessions'
-  action: 'gc'
+  action: SessionAction
+  /** The session id an action operates on. Required by archive/rename/delete/fork. */
+  target?: string
+  /** The new name for `rename`. */
+  name?: string
   apply: boolean
   allProjects: boolean
   keepLast?: number
@@ -70,6 +87,7 @@ export const USAGE = `Usage: loopcode [OPTIONS] [PROMPT]
        loopcode review (--uncommitted | --base <BRANCH> | --commit <SHA> | [PROMPT])
        loopcode goal <OBJECTIVE> [--max-turns <N>] [--token-budget <N>]
        loopcode sessions gc [--all-projects] [--apply] [--keep <N>] [--max-age-days <D>]
+       loopcode sessions (list | archive <ID> | rename <ID> <NAME> | delete <ID> | fork <ID>)
 
 Options: --json  -m/--model <id>  -C/--cd <dir>  -o/--output-last-message <file>  --skip-git-repo-check
          -c/--config <key=value> (repeatable)  --sandbox <mode>  -a/--approval <policy>  --effort <level>
@@ -151,6 +169,43 @@ function parseReview(values: OptionValues, positionals: string[], overrides: str
   }
 }
 
+/**
+ * B-074 — the actions that are not `gc`.
+ *
+ * `list` takes nothing; archive/rename/delete/fork NAME a session. Defaulting to "the current one"
+ * has no meaning headless — there is no current session — and guessing would make `delete` destroy
+ * whichever transcript happened to be newest.
+ */
+function parseSessionAction(
+  action: SessionAction,
+  values: OptionValues,
+  positionals: string[],
+): ExecArgs {
+  const common = {
+    mode: 'sessions' as const,
+    allProjects: false,
+    json: values.json === true,
+    ...(values.cd !== undefined ? { cd: values.cd } : {}),
+  }
+  if (action === 'list') return { ...common, action, apply: false }
+
+  const target = positionals[2]
+  if (target === undefined || target.length === 0) {
+    return { mode: 'error', message: `sessions ${action} requires a session id` }
+  }
+  if (action === 'rename' && (positionals[3] === undefined || positionals[3].length === 0)) {
+    return { mode: 'error', message: 'sessions rename requires a new name' }
+  }
+  return {
+    ...common,
+    action,
+    target,
+    ...(action === 'rename' ? { name: positionals[3] } : {}),
+    apply: values.apply === true,
+  }
+}
+
+
 function parseSessions(
   values: OptionValues,
   positionals: string[],
@@ -165,12 +220,20 @@ function parseSessions(
         `value would be silently discarded — drop the option, or use the mode that reads config`,
     }
   }
-  if (positionals[1] !== 'gc') {
+  const action = positionals[1]
+  if (!(SESSION_ACTIONS as readonly string[]).includes(action ?? '')) {
     return {
       mode: 'error',
-      message: `unknown sessions action "${positionals[1] ?? ''}" — expected: gc`,
+      message: `unknown sessions action "${action ?? ''}" — expected: ${SESSION_ACTIONS.join(' | ')}`,
     }
   }
+  return action === 'gc'
+    ? parseSessionGc(values)
+    : parseSessionAction(action as SessionAction, values, positionals)
+}
+
+/** `gc` and its numeric bounds, split out so `parseSessions` stays a router (B-074). */
+function parseSessionGc(values: OptionValues): ExecArgs {
   const parsePos = (
     flag: string,
     v: string | undefined,
