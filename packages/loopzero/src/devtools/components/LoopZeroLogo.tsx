@@ -1,5 +1,5 @@
 /**
- * LoopZero brand logo — official purple logo from loopzero-business/arquivos.
+ * LoopZero brand logo — the official purple logo from the loopzero-business asset repository.
  *
  * Embedded as base64 PNG (see ./assets/logo-data.ts) so the devtools UI has
  * zero external asset dependency.
