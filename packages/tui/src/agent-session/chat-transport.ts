@@ -1,4 +1,7 @@
 import { homedir } from 'node:os'
+import { startMcpFailureTurn } from './mcp-failure-record.js'
+import { mcpFailureSink } from './mcp-failure-sink.js'
+import { recordWiring } from './wiring-record.js'
 
 import { InProcessTransport } from '@getloopscale/loopzero-agents/client'
 import { streamAgentTurnInProcess } from '@getloopscale/loopzero-agents'
@@ -35,6 +38,9 @@ export function createChatTransport(deps: ChatTransportDeps): InProcessTransport
   return new InProcessTransport({
     run: (input) =>
       (async function* () {
+        // B-088 — a failure belongs to the turn that hit it. Clearing here, at the start of the
+        // run, is what stops `/mcp` reporting a server that has since recovered.
+        startMcpFailureTurn()
         const images = deps.takePendingImages()
         const c = deps.credential()
         const commandModel = deps.takePendingModel()
@@ -46,16 +52,28 @@ export function createChatTransport(deps: ChatTransportDeps): InProcessTransport
         yield* streamAgentTurnInProcess(
           {
             default: buildChatAgent({
+              // B-059 — from the TUI's single working-directory seam (B-057), which is the same
+              // value `resolveEffectiveConfig` is given two lines above. They used to be able to
+              // disagree: this call resolved its directory inside `buildChatAgent` from the process
+              // while the config beside it came from the seam.
+              cwd: workingDirectory(),
               reasoning_effort: deps.getEffort(),
               ...(model !== undefined ? { model } : {}),
               sessionPty: deps.getSessionPty(),
               ...(deps.onHookVeto === undefined ? {} : { onHookVeto: deps.onHookVeto }),
+              // B-070 — capture what THIS build wired, so `/skills` reports the agent that exists
+              // rather than re-reading config and describing one that might not.
+              onWired: recordWiring,
             }),
           },
           key,
           {
             ...input,
             sessionId: deps.getSessionId(),
+            // B-088 — subscribe to the SDK's typed run events. Only `mcp_server_failed` is read
+            // (see `mcpFailureSink`); every other event is deliberately ignored, so an MCP panel
+            // never fills with unrelated runtime noise.
+            onRunEvent: mcpFailureSink,
             ...(images !== undefined ? { images } : {}),
           },
         )
