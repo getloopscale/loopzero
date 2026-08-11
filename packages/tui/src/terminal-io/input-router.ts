@@ -1,3 +1,20 @@
+/**
+ * What a keypress means, given what is on screen.
+ *
+ * B-104 slice 2 — the ORDERING is now `@getloopscale/loopzero-tui/keys`; the LAYERS are this product's. Every
+ * agent CLI rebuilds "which of my overlays claims this key", and every one of them writes it as an
+ * if-chain whose order is the entire contract and is recorded nowhere. What the framework owns is
+ * that layers are tried in declared order, the first whose `when` holds claims the key exclusively,
+ * and the result names the claimant. What stays here is the vocabulary: `hasOpenQuestion`,
+ * `backtrackArmed`, `prime-backtrack` — words a second agent CLI has no use for.
+ *
+ * Declaring the layers rather than nesting ifs makes the precedence readable in one place, which is
+ * the property the old shape lacked: "Esc interrupts the turn" and "Esc opens the backtrack ladder"
+ * were told apart eight lines into a helper, and a wrong answer there is silent — the key appears to
+ * do nothing, or does the other thing.
+ */
+import { routeThroughLayers, type KeyLayer } from '@getloopscale/loopzero-tui/keys'
+
 import { stepBacktrack } from '../backtrack-select.js'
 
 export interface KeyboardState {
@@ -43,42 +60,56 @@ export type KeyAction =
   | { readonly kind: 'disarm-exit' }
   | { readonly kind: 'close-demo' }
 
-export function routeKey(
-  input: string,
-  key: KeyPress,
-  state: KeyboardState,
-): KeyAction[] {
-  const ehCtrlC = key.ctrl && input === 'c'
+/** The key that means "stop", spelled the way a terminal delivers it. */
+const isCtrlC = (input: string, key: KeyPress): boolean => key.ctrl && input === 'c'
 
-  if (state.hasOpenQuestion) {
-    return ehCtrlC ? [{ kind: 'abandon-question' }, { kind: 'interrupt-turn' }] : []
-  }
+/**
+ * The layers, in precedence order. The order IS the contract — reading it top to bottom answers
+ * "what does Esc do right now?" without following a call chain.
+ */
+const LAYERS: readonly KeyLayer<KeyboardState, { input: string; key: KeyPress }, KeyAction>[] = [
+  {
+    // An open question owns the screen: Ctrl-C abandons it AND stops the turn behind it, and
+    // nothing else reaches the composer while it is up.
+    name: 'open-question',
+    when: (s) => s.hasOpenQuestion,
+    route: ({ input, key }) =>
+      isCtrlC(input, key) ? [{ kind: 'abandon-question' }, { kind: 'interrupt-turn' }] : [],
+  },
+  {
+    name: 'demo',
+    when: (s) => s.inDemoInput,
+    route: ({ input, key }, s) => {
+      if (key.escape) return [{ kind: 'close-demo' }]
+      if (!isCtrlC(input, key)) return []
+      return s.exitArmed ? [{ kind: 'quit' }] : [{ kind: 'arm-exit' }]
+    },
+  },
+  {
+    // The swallow layer, and the reason `routeThroughLayers` distinguishes "claimed with no action"
+    // from "unclaimed": an approval gate, a login flow or a key rotation must ABSORB the key rather
+    // than let the composer act on it. An untrusted directory is in the same set — nothing it can
+    // reach should respond until the operator has said yes.
+    name: 'gated',
+    when: (s) => !s.trusted || s.hasPendingApproval || s.emLogin || s.rotating,
+    route: () => [],
+  },
+  {
+    // The composer context: whatever is NOT claimed above lands here, and inside it the KEY decides.
+    //
+    // Escape and the composer are one modal layer, not two. A layer is a state — "the composer is
+    // focused" — and `when` deliberately sees only the state, so a layer cannot be selected by which
+    // key arrived. Splitting them would mean an escape layer that claims EVERY key and silently
+    // swallows the ones that are not Escape, which is the exact failure the swallow/unclaimed
+    // distinction exists to make visible.
+    name: 'composer',
+    when: () => true,
+    route: ({ input, key }, s) =>
+      key.escape ? routeEscape(s) : routeInComposer(key, s, isCtrlC(input, key)),
+  },
+]
 
-  if (state.inDemoInput) return routeInDemo(key, state, ehCtrlC)
-
-  if (!state.trusted || state.hasPendingApproval || state.emLogin || state.rotating) {
-    return []
-  }
-
-  if (key.escape) return routeEscape(state)
-  return routeInComposer(key, state, ehCtrlC)
-}
-
-function routeInDemo(
-  key: KeyPress,
-  state: KeyboardState,
-  ehCtrlC: boolean,
-): KeyAction[] {
-  if (key.escape) return [{ kind: 'close-demo' }]
-  if (ehCtrlC) return state.exitArmed ? [{ kind: 'quit' }] : [{ kind: 'arm-exit' }]
-  return []
-}
-
-function routeInComposer(
-  key: KeyPress,
-  state: KeyboardState,
-  ehCtrlC: boolean,
-): KeyAction[] {
+function routeInComposer(key: KeyPress, state: KeyboardState, ctrlC: boolean): KeyAction[] {
   const actions: KeyAction[] = []
 
   if (state.backtrackArmed) {
@@ -86,7 +117,7 @@ function routeInComposer(
     actions.push({ kind: 'reset-backtrack' })
   }
 
-  if (ehCtrlC) {
+  if (ctrlC) {
     if (state.streaming) actions.push({ kind: 'interrupt-turn' })
     else actions.push(state.exitArmed ? { kind: 'quit' } : { kind: 'arm-exit' })
     return actions
@@ -96,6 +127,11 @@ function routeInComposer(
   return actions
 }
 
+/**
+ * Escape is its own dismiss ladder: whatever is topmost closes first, and only when nothing is open
+ * does it reach the backtrack gesture. The order here is the visual stacking order, which is why it
+ * is written as a list rather than derived.
+ */
 function routeEscape(state: KeyboardState): KeyAction[] {
   if (state.mode === 'progress') return [{ kind: 'close-progress' }]
   if (state.showingDiff) return [{ kind: 'close-diff' }]
@@ -105,6 +141,7 @@ function routeEscape(state: KeyboardState): KeyAction[] {
   if (state.streaming) return [{ kind: 'interrupt-turn' }]
 
   if (!state.backtrackArmed) {
+    // A composer with text in it means Esc was meant for the text, not for the ladder.
     if (state.composerText.trim().length > 0) return []
     return [{ kind: 'prime-backtrack' }]
   }
@@ -112,4 +149,8 @@ function routeEscape(state: KeyboardState): KeyAction[] {
   const next = stepBacktrack(state.backtrackNth, state.backtrackTotal)
   if (next === null) return [{ kind: 'reset-backtrack' }]
   return [{ kind: 'advance-backtrack', next, total: state.backtrackTotal }]
+}
+
+export function routeKey(input: string, key: KeyPress, state: KeyboardState): KeyAction[] {
+  return [...routeThroughLayers(LAYERS, { input, key }, state).actions]
 }
