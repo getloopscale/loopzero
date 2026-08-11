@@ -4,7 +4,7 @@ import { readTurnUsage, type UIMessageLike } from '@getloopscale/loopzero-tui'
 
 import { AGENT } from '@loopcode/shared/agent'
 import { formatToolHeader, formatToolResult } from '../formatting/index.js'
-import { ultimoUsage } from '../formatting/index.js'
+import { latestUsage } from '../formatting/index.js'
 import { useCoalescedMemo } from './coalesced-memo.js'
 import { COALESCE_WINDOW_MS } from './frame-budget.js'
 import { deriveTimeline, prepareThread } from './timeline-memo.js'
@@ -13,12 +13,12 @@ interface AgentWithThread {
   thread: Parameters<typeof prepareThread>[0]
 }
 
-export interface TimelineDaTui {
+export interface TuiTimeline {
   readonly events: ReturnType<typeof deriveTimeline>
   readonly lastUsage: ReturnType<typeof readTurnUsage> | undefined
 }
 
-export function useTimeline(agent: AgentWithThread, resumed: boolean): TimelineDaTui {
+export function useTimeline(agent: AgentWithThread, resumed: boolean): TuiTimeline {
   const greeting: UIMessageLike = {
     id: 'greeting',
     role: 'assistant',
@@ -40,6 +40,6 @@ export function useTimeline(agent: AgentWithThread, resumed: boolean): TimelineD
     agent.thread,
     COALESCE_WINDOW_MS,
   )
-  const lastUsage = useMemo(() => ultimoUsage(agent.thread, readTurnUsage), [agent.thread])
+  const lastUsage = useMemo(() => latestUsage(agent.thread, readTurnUsage), [agent.thread])
   return { events, lastUsage }
 }
