@@ -11,7 +11,7 @@
     "@loopcode/agent": "*",
     "@loopcode/shared": "*",
     "@getloopscale/loopzero-agents": "^7.5.0",
-    "@getloopscale/loopzero-tui": "^0.50.4",
+    "@getloopscale/loopzero-tui": "^0.51.0",
     "figlet": "^1.7.0",
     "ink": "^7.1.0",
     "js-yaml": "^4.3.1",
