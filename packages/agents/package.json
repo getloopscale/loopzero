@@ -70,20 +70,12 @@
     "zod": "^4.0.0"
   },
   "peerDependenciesMeta": {
-    "@getloopscale/loopzero-sdk-pty": {
-      "optional": true
-    },
-    "@getloopscale/loopzero-sdk-tools": {
-      "optional": true
-    },
     "react": {
       "optional": true
     }
   },
   "devDependencies": {
     "@getloopscale/loopzero-http": "workspace:*",
-    "@getloopscale/loopzero-sdk-pty": "^0.2.0",
-    "@getloopscale/loopzero-sdk-tools": "^0.24.1",
     "ai": "7.0.14",
     "tsup": "^8.5.1",
     "typescript": "^5.9.3",
