@@ -4,12 +4,12 @@ import { join } from 'node:path'
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { composeInstructions } from '../../packages/loopzero/src/context/compose-instructions.js'
+import { composeInstructions } from '../../packages/loopzero/src/config/compose-instructions.js'
 import {
   ContextPressureThresholdError,
   contextPressure,
-} from '../../packages/loopzero/src/context/context-pressure.js'
-import { loadInstructionTree } from '../../packages/loopzero/src/context/instruction-tree.js'
+} from '../../packages/loopzero/src/config/context-pressure.js'
+import { loadInstructionTree } from '../../packages/loopzero/src/config/instruction-tree.js'
 
 /**
  * M74 — the instruction tree, the composition ladder, and context pressure.
