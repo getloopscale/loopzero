@@ -133,7 +133,7 @@
   },
   "peerDependencies": {
     "@getloopscale/loopzero-sdk": "^4.49.0",
-    "@getloopscale/loopzero-studio": "^0.1.0",
+    "@getloopscale/loopzero-studio": "^0.2.0",
     "@getloopscale/loopzero-ui": "^1.1.0",
     "db0": "^0.3.0",
     "react": "^19.0.0",
