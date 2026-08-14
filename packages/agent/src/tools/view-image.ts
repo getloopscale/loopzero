@@ -12,7 +12,7 @@
 import { z } from 'zod'
 
 import { Tool, type CustomTool } from '@getloopscale/loopzero-agents'
-import type { ToolResultContentBlock } from '@getloopscale/loopzero-sdk'
+import type { ToolResultContentBlock } from '@getloopscale/loopzero-agents'
 
 import { readImageAttachment } from '../context/image-attach.js'
 import { resolveImagePath } from './image-root.js'

@@ -7,7 +7,7 @@
  * named layers with their precedences, `profile` among them because this product has profiles.
  */
 import { LoopZeroAgentError } from '@getloopscale/loopzero-agents'
-import { foldLayers as fold, verifyLayerOrdering } from '@getloopscale/loopzero-sdk'
+import { foldLayers as fold, verifyLayerOrdering } from '@getloopscale/loopzero-agents'
 
 class LayerError extends LoopZeroAgentError {
   override readonly name = 'LayerError'
