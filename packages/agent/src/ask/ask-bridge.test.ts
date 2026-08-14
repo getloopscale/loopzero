@@ -1,25 +1,61 @@
 /**
  * B-004 — a question that is abandoned must settle.
  *
- * `ask()` built its promise capturing only `resolve`, so `reject` was not merely unused — it
- * was unreachable. `abandon()` then deleted the pending entry and returned, dropping the captured
+ * `ask()` built its promise capturing only `resolve`, so `reject` was not merely unused — it was
+ * unreachable. `abandon()` then deleted the pending entry and returned, dropping the captured
  * `resolve` on the floor. The promise it had handed the SDK never settled.
  *
- * What the user sees: pressing ESC frees the UI (the slot is released) but the turn stays blocked
- * until the built-in's 5-minute timeout expires. The UI says the question is gone; the model is
- * still waiting for it.
+ * What the user saw: pressing ESC freed the UI (the slot was released) while the turn stayed blocked
+ * until the built-in's 5-minute timeout. The UI said the question was gone; the model was still
+ * waiting for it.
+ *
+ * ## Why this file no longer constructs a bridge
+ *
+ * The rendezvous moved to `@getloopscale/loopzero-agents/ask`; what remains here is the ADDRESS TRANSLATION
+ * between the framework (answers by question id) and this product's surface (answers by thread).
+ * The tests therefore drive the module's functions, which are what the TUI imports and what the
+ * translation lives in — and they are a process singleton, so each case uses its own thread id and
+ * releases the listener slot before the next.
+ *
+ * Every guarantee the class-based version encoded is still asserted here: abandon settles, other
+ * threads are undisturbed, answering resolves, a second question on a live thread is refused, and
+ * the single listener slot refuses a second occupant rather than silently replacing it.
  */
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { AskBridge } from './ask-bridge.js'
-import { ConcurrentQuestionError } from './concurrent-question-error.js'
+import {
+  abandonQuestion,
+  answerQuestion,
+  ask,
+  ConcurrentQuestionError,
+  currentQuestion,
+  setListener,
+} from './ask-bridge.js'
+
+/** Releases the singleton's listener slot so the next case can attach its own. */
+let release: (() => void) | undefined
+afterEach(() => {
+  release?.()
+  release = undefined
+})
+
+/**
+ * Attach a surface. Required now, not optional: the framework REJECTS a question on a thread with
+ * no listener, which is what replaced hanging until the built-in's timeout. A test that asked
+ * without one would be exercising the refusal, not the rendezvous.
+ */
+function withSurface(): ReturnType<typeof vi.fn> {
+  const notify = vi.fn()
+  release = setListener(notify)
+  return notify
+}
 
 describe('B-004 — abandoning a question settles its promise', () => {
   it('test_abandon_rejects_the_pending_question', async () => {
-    const bridge = new AskBridge(() => {})
-    const answer = bridge.ask('which file?')
+    withSurface()
+    const answer = ask('which file?', 'abandon-1')
 
-    bridge.abandon()
+    abandonQuestion('abandon-1')
 
     await expect(
       answer,
@@ -31,45 +67,89 @@ describe('B-004 — abandoning a question settles its promise', () => {
 
   it('test_abandon_does_not_disturb_another_thread', async () => {
     // Anti-vacuity floor: rejecting everything would satisfy the test above.
-    const bridge = new AskBridge(() => {})
-    const kept = bridge.ask('kept?', 'thread-a')
-    // Captured deliberately: `abandon` now rejects, and an uncaught rejection here would be the
-    // very defect B-013 is about — a promise nobody settles quietly taking the process down.
-    const dropped = bridge.ask('dropped?', 'thread-b')
+    withSurface()
+    const kept = ask('kept?', 'thread-a')
+    // Captured deliberately: `abandon` rejects, and an uncaught rejection here would be the very
+    // defect B-013 is about — a promise nobody settles quietly taking the process down.
+    const dropped = ask('dropped?', 'thread-b')
     const droppedSettled = expect(dropped).rejects.toBeInstanceOf(Error)
 
-    bridge.abandon('thread-b')
+    abandonQuestion('thread-b')
     await droppedSettled
-    bridge.answer('still here', 'thread-a')
+    answerQuestion('still here', 'thread-a')
 
     await expect(kept).resolves.toBe('still here')
   })
 
   it('test_answering_still_resolves', async () => {
-    const bridge = new AskBridge(() => {})
-    const answer = bridge.ask('which file?')
+    withSurface()
+    const answer = ask('which file?', 'answer-1')
 
-    expect(bridge.answer('src/index.ts')).toBe(true)
+    expect(answerQuestion('src/index.ts', 'answer-1')).toBe(true)
 
     await expect(answer).resolves.toBe('src/index.ts')
   })
 
   it('test_a_second_question_on_the_same_thread_still_rejects_as_concurrent', async () => {
-    const bridge = new AskBridge(() => {})
-    const first = bridge.ask('first?')
+    withSurface()
+    const first = ask('first?', 'concurrent-1')
 
-    await expect(bridge.ask('second?')).rejects.toBeInstanceOf(ConcurrentQuestionError)
+    await expect(ask('second?', 'concurrent-1')).rejects.toBeInstanceOf(ConcurrentQuestionError)
 
     // Settle the first one too, so the test leaves no pending promise behind.
-    bridge.answer('answered')
+    answerQuestion('answered', 'concurrent-1')
     await expect(first).resolves.toBe('answered')
+  })
+
+  it('test_answering_a_thread_with_nothing_pending_is_refused_not_misapplied', async () => {
+    // The translation's own failure mode. This module maps thread → question id; an answer for a
+    // thread it has no id for must be refused rather than applied to whatever is pending elsewhere.
+    withSurface()
+    expect(answerQuestion('nobody asked', 'empty-thread')).toBe(false)
+  })
+})
+
+describe('the thread → id translation is what this module is now', () => {
+  it('test_the_pending_question_is_readable_by_thread_while_it_is_open', async () => {
+    // `currentQuestion` is a READ, and the TUI depends on it: the surface is notified with no
+    // payload and then reads. Recording the text before notifying is what keeps that true.
+    withSurface()
+    const pending = ask('which branch?', 'read-1')
+
+    expect(currentQuestion('read-1')).toBe('which branch?')
+
+    answerQuestion('main', 'read-1')
+    await expect(pending).resolves.toBe('main')
+  })
+
+  it('test_a_settled_question_is_FORGOTTEN_rather_than_left_readable', async () => {
+    // The counter-proof, and the reason `ask` clears on settle. A stale entry would leave a prompt
+    // on screen for a question that no longer exists, and would make the next answer on this thread
+    // quote an id the framework has already dropped.
+    withSurface()
+    const pending = ask('which branch?', 'read-2')
+    answerQuestion('main', 'read-2')
+    await pending
+
+    expect(currentQuestion('read-2')).toBeUndefined()
+    expect(answerQuestion('again', 'read-2')).toBe(false)
+  })
+
+  it('test_an_abandoned_question_is_forgotten_too', async () => {
+    withSurface()
+    const pending = ask('which branch?', 'read-3')
+    const settled = expect(pending).rejects.toBeInstanceOf(Error)
+    abandonQuestion('read-3')
+    await settled
+
+    expect(currentQuestion('read-3')).toBeUndefined()
   })
 })
 
 describe('B-004 — the concurrent-question error is reachable and readable', () => {
   it('test_the_error_message_is_in_english', () => {
     // The SDK's built-in question tool only catches `err.message === "timeout"` and rethrows the
-    // rest, so this error escapes the handler either way -- that half is an upstream gap. What is
+    // rest, so this error escapes the handler either way — that half is an upstream gap. What is
     // ours is the message the user and the model actually read.
     const err = new ConcurrentQuestionError('thread-a')
 
@@ -79,8 +159,9 @@ describe('B-004 — the concurrent-question error is reachable and readable', ()
 
   it('test_the_error_is_exported_from_the_package_entrypoint', async () => {
     // Surfaces import from `@loopcode/agent/ask`, never from the module directly. While the class
-    // was absent from the entrypoint, no consumer could write `instanceof` against it -- a typed
-    // error nobody can catch by type is an untyped error with extra steps.
+    // was absent from the entrypoint, no consumer could write `instanceof` against it — a typed
+    // error nobody can catch by type is an untyped error with extra steps. It is the framework's
+    // class now, which is what makes ONE class exist under that name in the process.
     const entry = (await import('./index.js')) as Record<string, unknown>
 
     expect(entry.ConcurrentQuestionError).toBe(ConcurrentQuestionError)
@@ -99,18 +180,15 @@ describe('B-035 — the single slot is named for what it is, and a second set fa
    * The comment above it said "losing a subscriber without a trace is not one of them" and the
    * assertions permitted exactly that.
    *
-   * The B-004 bullet offered two exits: support multiple subscribers, or rename to what it is. Only
-   * the TUI ever subscribes, so building a multicast nobody asked for is the YAGNI failure. It is
-   * `setListener` now, and setting a second one over a live one throws rather than winning silently.
+   * Only the TUI ever subscribes, so building a multicast nobody asked for is the YAGNI failure. It
+   * is `setListener` now, and setting a second one over a live one throws rather than winning
+   * silently.
    */
   it('test_setting_a_second_listener_over_a_live_one_throws', () => {
-    const bridge = new AskBridge(() => {})
-    const first = vi.fn()
-
-    bridge.setListener(first)
+    withSurface()
 
     expect(
-      () => bridge.setListener(vi.fn()),
+      () => setListener(vi.fn()),
       'a second setListener() replaced a live one, so a surface stopped being notified with no ' +
         'error and no warning',
     ).toThrow(/listener/i)
@@ -118,17 +196,15 @@ describe('B-035 — the single slot is named for what it is, and a second set fa
 
   it('test_the_first_listener_keeps_receiving_after_a_rejected_second', async () => {
     // The assertion the old test should have made: `first` is still the one notified.
-    const bridge = new AskBridge(() => {})
-    const first = vi.fn()
-    bridge.setListener(first)
+    const first = withSurface()
     try {
-      bridge.setListener(vi.fn())
+      setListener(vi.fn())
     } catch {
       // expected — asserted above
     }
 
-    const pending = bridge.ask('anything?')
-    bridge.answer('done')
+    const pending = ask('anything?', 'slot-1')
+    answerQuestion('done', 'slot-1')
 
     expect(first, 'the surviving listener was not the first one').toHaveBeenCalled()
     await expect(pending).resolves.toBe('done')
@@ -137,10 +213,11 @@ describe('B-035 — the single slot is named for what it is, and a second set fa
   it('test_disposing_frees_the_slot_for_a_new_listener', () => {
     // Anti-vacuity floor: throwing on every second call would make the bridge unusable across a
     // surface restart, which is a real flow (the TUI unmounts and remounts).
-    const bridge = new AskBridge(() => {})
-    const dispose = bridge.setListener(vi.fn())
+    const dispose = setListener(vi.fn())
     dispose()
 
-    expect(() => bridge.setListener(vi.fn())).not.toThrow()
+    expect(() => {
+      release = setListener(vi.fn())
+    }).not.toThrow()
   })
 })
