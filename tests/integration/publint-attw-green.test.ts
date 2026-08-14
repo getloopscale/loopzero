@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest'
 import { execSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { buildLoopZeroPackageOnce } from './_helpers/build-loopzero-package.js'
+import { BUILD_HOOK_TIMEOUT_MS, buildLoopZeroPackageOnce } from './_helpers/build-loopzero-package.js'
 
 const REPO = resolve(__dirname, '../..')
 const LOOPZERO_PKG = resolve(REPO, 'packages/loopzero')
@@ -10,7 +10,7 @@ const LOOPZERO_PKG = resolve(REPO, 'packages/loopzero')
 describe('publint + attw gate (T5.2)', { timeout: 300_000 }, () => {
   beforeAll(() => {
     buildLoopZeroPackageOnce()
-  }, 300_000)
+  }, BUILD_HOOK_TIMEOUT_MS)
 
   it('publint packages/loopzero → "All good!"', () => {
     let output: string
