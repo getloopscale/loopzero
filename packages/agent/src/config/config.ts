@@ -1,4 +1,4 @@
-import { auditEnvReachability } from '@getloopscale/loopzero-sdk'
+import { auditEnvReachability } from '@getloopscale/loopzero-agents'
 import { LoopZeroAgentError } from '@getloopscale/loopzero-agents'
 import { readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
