@@ -202,6 +202,7 @@ export default defineConfig({
       // M75 — the hook engine subpath. Every new `@getloopscale/loopzero-agents/*` entry needs a line here, ABOVE
       // the bare specifier: a string alias matches by prefix, so without it this resolves to the
       // nonsense path `…/src/index.ts/hooks` instead of erroring.
+      '@getloopscale/loopzero-agents/tool-scope': path.resolve(__dirname, 'packages/agents/src/tools/index.ts'),
       '@getloopscale/loopzero-agents/ask': path.resolve(__dirname, 'packages/agents/src/ask/index.ts'),
       '@getloopscale/loopzero-agents/hooks': path.resolve(__dirname, 'packages/agents/src/hooks/index.ts'),
       // M73 — `/persistence`, needed the moment framework code composed the atomic-write and
