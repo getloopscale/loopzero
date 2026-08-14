@@ -10,7 +10,7 @@
   "dependencies": {
     "@loopcode/agent": "*",
     "@loopcode/shared": "*",
-    "@getloopscale/loopzero-agents": "^8.0.0",
+    "@getloopscale/loopzero-agents": "^8.1.0",
     "@getloopscale/loopzero-tui": "^0.52.1",
     "figlet": "^1.7.0",
     "ink": "^7.1.0",
