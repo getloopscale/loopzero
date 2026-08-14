@@ -7,7 +7,7 @@
   "dependencies": {
     "@loopcode/agent": "*",
     "@loopcode/shared": "*",
-    "@getloopscale/loopzero-agents": "^8.3.0",
+    "@getloopscale/loopzero-agents": "^8.5.2",
     "@getloopscale/loopzero-presenter": "^0.6.0"
   }
 }
