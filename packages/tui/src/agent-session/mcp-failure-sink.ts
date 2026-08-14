@@ -1,25 +1,27 @@
+import type { RunEvent } from '@getloopscale/loopzero-agents'
+
+import { sinkRunEvent } from './mcp-failure-record.js'
+
 /**
  * B-088 — turns the SDK's run-event stream into what `/mcp` reports.
  *
  * The sink receives EVERY `RunEvent` (`tool_progress`, `rate_limit`, `permission_denied`, `task_*`,
  * `compact_boundary`, `tripwire`, `completion_check`, `mcp_server_failed`). Only the last one is
- * ours; reacting to any other would put unrelated noise in an MCP panel.
+ * ours; reacting to any other would put unrelated noise in an MCP panel. The framework's sink does
+ * that filtering — this function exists only to bind it to the process holder.
  *
- * The payload is read STRUCTURALLY rather than through the SDK's union, so this module does not
- * pin a `@getloopscale/loopzero-sdk` version. The type discipline lives at the transport, where this function is
- * handed to a typed parameter — that call is what fails to compile if the contract moves.
+ * ## What changed, and why it IS the milestone
  *
- * Nothing here throws. An observability sink must never be the reason a turn dies; the SDK wraps
- * the call for that reason already, and this does not depend on that still being true.
+ * The previous version took `unknown` and read the payload FIELD BY FIELD — checking `e.type`, then
+ * `typeof e.serverName === 'string'`, then `typeof e.message === 'string'` — with a docblock
+ * explaining that this avoided pinning an SDK version. The explanation was true, and it was also the
+ * symptom: the payload was duck-checked because the TYPE did not reach this layer.
+ *
+ * It reaches now. `RunEvent` is re-exported from `@getloopscale/loopzero-agents`, so the parameter is the union
+ * itself, and a contract change fails the build here instead of silently matching nothing at
+ * runtime — which is what a structural read does when the shape moves: it does not throw, it just
+ * quietly stops reporting.
  */
-import { recordMcpFailure } from './mcp-failure-record.js'
-
-export function mcpFailureSink(event: unknown): void {
-  if (typeof event !== 'object' || event === null) return
-  const e = event as Record<string, unknown>
-  if (e.type !== 'mcp_server_failed') return
-  // Both fields are required to say anything useful. A row reading "undefined — undefined" looks
-  // like a broken server that does not exist, which is worse than no row.
-  if (typeof e.serverName !== 'string' || typeof e.message !== 'string') return
-  recordMcpFailure({ serverName: e.serverName, message: e.message })
+export function mcpFailureSink(event: RunEvent): void {
+  sinkRunEvent(event)
 }
