@@ -208,6 +208,8 @@ export default defineConfig({
         'packages/agents/src/mcp-health-entry.ts',
       ),
       '@getloopscale/loopzero-agents/commands': path.resolve(__dirname, 'packages/agents/src/commands/index.ts'),
+      '@getloopscale/loopzero-agents/doctor': path.resolve(__dirname, 'packages/agents/src/doctor/index.ts'),
+      '@getloopscale/loopzero-agents/usage': path.resolve(__dirname, 'packages/agents/src/usage/index.ts'),
       '@getloopscale/loopzero-agents/ask': path.resolve(__dirname, 'packages/agents/src/ask/index.ts'),
       '@getloopscale/loopzero-agents/hooks': path.resolve(__dirname, 'packages/agents/src/hooks/index.ts'),
       // M73 — `/persistence`, needed the moment framework code composed the atomic-write and
