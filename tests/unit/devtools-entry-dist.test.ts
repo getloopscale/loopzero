@@ -2,7 +2,10 @@ import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { beforeAll, describe, expect, it } from 'vitest'
-import { buildLoopZeroPackageOnce } from '../integration/_helpers/build-loopzero-package.js'
+import {
+  BUILD_HOOK_TIMEOUT_MS,
+  buildLoopZeroPackageOnce,
+} from '../integration/_helpers/build-loopzero-package.js'
 
 /**
  * Regression: dist mode of the framework MUST ship `devtools/entry.js`.
@@ -32,7 +35,7 @@ const DIST = resolve(ROOT, 'packages/loopzero/dist')
 describe('regression: devtools/entry must ship in dist', () => {
   beforeAll(() => {
     buildLoopZeroPackageOnce()
-  }, 300_000)
+  }, BUILD_HOOK_TIMEOUT_MS)
 
   it('packages/loopzero/dist/devtools/entry.js exists after build', () => {
     // If this fails, run `pnpm --filter=loopzero build` first. If it still
