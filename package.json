@@ -47,5 +47,6 @@
   },
   "overrides": {
     "@getloopscale/loopzero-presenter": "^0.6.0"
-  }
+  },
+  "dependencies": {}
 }
