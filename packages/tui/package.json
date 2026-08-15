@@ -3,14 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Surface 1 \u2014 the terminal UI.",
+  "description": "Surface 1 — the terminal UI.",
   "exports": {
     ".": "./src/main.tsx"
   },
   "dependencies": {
     "@loopcode/agent": "*",
     "@loopcode/shared": "*",
-    "@getloopscale/loopzero-agents": "^8.7.0",
+    "@getloopscale/loopzero-agents": "^9.0.1",
     "@getloopscale/loopzero-tui": "^0.53.0",
     "figlet": "^1.7.0",
     "ink": "^7.1.0",
