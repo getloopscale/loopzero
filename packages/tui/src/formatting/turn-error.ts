@@ -1,6 +1,6 @@
 import { isTransientError, LoopZeroAgentError } from '@getloopscale/loopzero-agents'
 
-export interface TurnErrorView {
+interface TurnErrorView {
   kind: 'transient' | 'fatal'
   message: string
   hint?: string
