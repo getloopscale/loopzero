@@ -1,5 +1,16 @@
-import { foldLayers, verifyLayerOrdering } from '@getloopscale/loopzero-agents'
+// Imported from the SDK directly, not from this package's own barrel: these files now LIVE in
+// `@getloopscale/loopzero-agents`, so `from '@getloopscale/loopzero-agents'` would be a package self-reference (and a cycle
+// through `src/index.ts`). The barrel re-exports the same SDK symbols for consumers; inside the
+// package we reach the source.
+import { foldLayers, verifyLayerOrdering } from '@getloopscale/loopzero-sdk'
+import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
 import type { z } from 'zod'
+// These modules moved from `loopzero` into `@getloopscale/loopzero-agents`, and this package enforces an
+// invariant the web package does not: no exported error class extends plain `Error`. A class
+// outside the `LoopZeroAgentError` hierarchy is invisible to `isTransientError` and to any
+// consumer catching `instanceof LoopZeroAgentError` — the exact defect U-11 measured across ten
+// classes. `tests/unit/error-taxonomy.test.ts` caught all three the moment they crossed the
+// boundary, which is the guard working.
 
 /**
  * M73 — layered configuration, as a parameterised machine.
@@ -106,8 +117,13 @@ export interface LayeredConfigResult<TValue> {
  * about precedence that is wrong, and sorting it for them leaves the belief intact until it produces
  * a surprise somewhere else.
  */
-export class LayerOutOfOrderError extends Error {
+export class LayerOutOfOrderError extends LoopZeroAgentError {
   override readonly name = 'LayerOutOfOrderError'
+
+  constructor(message: string) {
+    // Not retryable: the caller passed layers in the wrong order, and the same call repeats it.
+    super(message, { code: 'config_layer_out_of_order', isRetryable: false })
+  }
 }
 
 /**

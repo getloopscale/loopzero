@@ -1,4 +1,15 @@
-import { resolveEffectiveContextWindow } from '@getloopscale/loopzero-agents'
+// Imported from the SDK directly, not from this package's own barrel: these files now LIVE in
+// `@getloopscale/loopzero-agents`, so `from '@getloopscale/loopzero-agents'` would be a package self-reference (and a cycle
+// through `src/index.ts`). The barrel re-exports the same SDK symbols for consumers; inside the
+// package we reach the source.
+import { resolveEffectiveContextWindow } from '@getloopscale/loopzero-sdk/compaction'
+// These modules moved from `loopzero` into `@getloopscale/loopzero-agents`, and this package enforces an
+// invariant the web package does not: no exported error class extends plain `Error`. A class
+// outside the `LoopZeroAgentError` hierarchy is invisible to `isTransientError` and to any
+// consumer catching `instanceof LoopZeroAgentError` — the exact defect U-11 measured across ten
+// classes. `tests/unit/error-taxonomy.test.ts` caught all three the moment they crossed the
+// boundary, which is the guard working.
+import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
 
 /**
  * M74 — context pressure: the fraction of the window a run has consumed.
@@ -35,8 +46,14 @@ export const DEFAULT_CONTEXT_PRESSURE_THRESHOLDS: ContextPressureThresholds = {
 }
 
 /** Raised when thresholds are ordered in a way that makes a level unreachable. */
-export class ContextPressureThresholdError extends Error {
+export class ContextPressureThresholdError extends LoopZeroAgentError {
   override readonly name = 'ContextPressureThresholdError'
+
+  constructor(message: string) {
+    // Not retryable: a misordered threshold is a configuration mistake, and retrying it produces
+    // the same unreachable level forever.
+    super(message, { code: 'context_pressure_thresholds_unordered', isRetryable: false })
+  }
 }
 
 /**
