@@ -9,6 +9,6 @@
     "./diagnostic-sink": "./src/diagnostic-sink.ts"
   },
   "dependencies": {
-    "@getloopscale/loopzero-agents": "^9.0.1"
+    "@getloopscale/loopzero-agents": "^9.1.1"
   }
 }
