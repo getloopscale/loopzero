@@ -1,4 +1,4 @@
-import { ConfigurationError, Toolset, ToolsetError } from '@getloopscale/loopzero-agents'
+import { ConfigurationError, Toolset } from '@getloopscale/loopzero-agents'
 import { createViewImageTool } from './view-image.js'
 import type { CustomTool } from '@getloopscale/loopzero-agents'
 import { bindToolScope } from '@getloopscale/loopzero-agents/tool-scope'
@@ -44,28 +44,6 @@ export const REGISTRY_TOOL_NAMES = [
 ] as const
 
 export type RegistryToolName = (typeof REGISTRY_TOOL_NAMES)[number]
-
-/**
- * Bridges `ToolsetError` into the SDK's error hierarchy, and has an end date.
- *
- * `ToolsetError` extended `Error` directly, so a caller catching `LoopZeroAgentError` missed it and
- * had to match on name or message. Rather than do that here, this translates it once at the
- * boundary (upstream gap U-3, finding TIP-15).
- *
- * Fixed upstream — `ToolsetError` now extends `LoopZeroAgentError` (`loopzero` commit `92b962ad`) —
- * but NOT released: this package resolves `@getloopscale/loopzero-agents@7.4.0`, which predates it. Delete this on
- * the next bump, not before: removing it now changes which error type callers actually receive.
- */
-function translateError<T>(fn: () => T): T {
-  try {
-    return fn()
-  } catch (err) {
-    if (err instanceof ToolsetError) {
-      throw new ConfigurationError(err.message, { code: err.code, cause: err })
-    }
-    throw err
-  }
-}
 
 export class ToolRegistry {
   readonly #toolset: Toolset<CustomTool>
@@ -142,10 +120,10 @@ export class ToolRegistry {
   }
 
   get(name: RegistryToolName): CustomTool {
-    return translateError(() => this.#toolset.get(name))
+    return this.#toolset.get(name)
   }
 
   resolve(names: readonly string[]): CustomTool[] {
-    return translateError(() => [...this.#toolset.resolve(names)])
+    return [...this.#toolset.resolve(names)]
   }
 }
