@@ -75,6 +75,40 @@ connected the need to the symbol. This page is the missing connection.
 | Catch every framework error with one `instanceof` | `LoopZeroAgentError` | `@getloopscale/loopzero-agents` | 8.x |
 | Distinguish a toolset misconfiguration from any other failure | `ToolsetError` | `@getloopscale/loopzero-agents` | 8.0 |
 
+## Terminal surfaces — `@getloopscale/loopzero-tui`
+
+A coding-agent product is a terminal app, and four of the consumer's own registered gaps sit against
+this package. The index answered for one package while the customer needed three; these rows close
+that.
+
+| Capability | Symbol | Import from | Landed |
+|---|---|---|---|
+| Render a tool call as a card | `ToolCallCard` | `@getloopscale/loopzero-tui` | 0.53.x |
+| Render tool output (stdout/stderr/exit) | `ToolResult` | `@getloopscale/loopzero-tui` | 0.53.x |
+| Know how a tool NAME should read | `DEFAULT_TOOL_PRESENTATION` | `@getloopscale/loopzero-tui` | unreleased |
+| Override one tool's presentation without restating the rest | `toolPresentation` | `@getloopscale/loopzero-tui` | unreleased |
+| Window a long list around the selection | `windowFor` | `@getloopscale/loopzero-tui` | 0.53.x |
+| Keep the selected row centred rather than trailing | `WindowAnchor` | `@getloopscale/loopzero-tui` | unreleased |
+| Build the shortcut footer from what is actually bound | `keyboardHelpFor` | `@getloopscale/loopzero-tui` | unreleased |
+| Read a secret without echoing it | `FreeTextInput` | `@getloopscale/loopzero-tui` | 0.53.x |
+| Show spend against a budget | `CostMeter` | `@getloopscale/loopzero-tui` | 0.52.x |
+
+## Runtime surfaces reached through the SDK — `@getloopscale/loopzero-sdk`
+
+The layered boundary forwards SOME of the SDK, by decision rather than wholesale — see
+`scripts/lib/boundary-decisions.mjs` for the per-subpath record and the measurement behind each one.
+These are the subpaths a coding-agent builder reaches directly today.
+
+| Capability | Symbol | Import from | Landed |
+|---|---|---|---|
+| Drive an agent turn | `Agent` | `@getloopscale/loopzero-sdk` | 4.52.x |
+| Persist and read a session transcript | `readJsonlTail` | `@getloopscale/loopzero-sdk/persistence` | 4.52.x |
+| Locate a project's transcript directory | `encodeProjectDir` | `@getloopscale/loopzero-sdk/persistence` | 4.52.x |
+| Ask whether the sandbox is really enforced | `resolveSandboxPosture` | `@getloopscale/loopzero-sdk/sandbox` | 4.52.x |
+| Ask what a sandbox mode may write | `writableRootsFor` | `@getloopscale/loopzero-sdk/sandbox` | 4.52.x |
+| Authorize against a remote MCP server (OAuth PKCE) | `runPkceFlow` | `@getloopscale/loopzero-sdk/mcp-auth` | unreleased |
+| Refresh an MCP OAuth token without re-authorizing | `refreshAccessToken` | `@getloopscale/loopzero-sdk/mcp-auth` | unreleased |
+
 ## Honest gaps
 
 Recorded here rather than omitted — a capability index that lists only wins teaches people to trust
