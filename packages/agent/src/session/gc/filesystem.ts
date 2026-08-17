@@ -11,18 +11,13 @@ import { join } from 'node:path'
 
 import { Agent } from '@getloopscale/loopzero-agents'
 import { sessionHasWriter } from '@getloopscale/loopzero-agents/persistence'
-import { projectsRoot } from '@getloopscale/loopzero-agents/session'
+import { classifyProjects, projectsRoot, type FsSeam } from '@getloopscale/loopzero-agents/session'
 
 import { listAgents } from '../agent-list.js'
 import {
-  classifyDirectory,
-  createDfsBudget,
-  type Liveness,
-  type OracleIO,
-} from '../liveness-oracle.js'
-import {
   planSessionGCAllProjects,
   runSessionGCAllProjects,
+  type Liveness,
   type ProjectEntry,
   type CollectableKind,
   type AllPlan,
@@ -44,7 +39,7 @@ const MAX_DFS_NODES = 20_000
  */
 const SWEEP_DFS_NODES = MAX_DFS_NODES * 10
 
-const io: OracleIO = {
+const io: FsSeam = {
   listEntries: (dir) => readdirSync(dir),
   firstLine(file) {
     const fd = openSync(file, 'r')
@@ -58,7 +53,7 @@ const io: OracleIO = {
       closeSync(fd)
     }
   },
-  isDirectory(path) {
+  exists(path) {
     try {
       return statSync(path).isDirectory()
     } catch (err) {
@@ -103,20 +98,28 @@ async function listProjectRegistry(
   return listAgents(cwd)
 }
 
+/** The encoded project directories under `root`. Absent root lists nothing rather than throwing. */
+function listProjectDirs(root: string): string[] {
+  return existsSync(root)
+    ? readdirSync(root, { withFileTypes: true })
+        .filter((e) => e.isDirectory())
+        .map((e) => e.name)
+    : []
+}
+
 export async function planAllProjectsOnDisk(opts: CliOptions = {}): Promise<AllPlan> {
   const root = opts.projectsRoot ?? projectsRoot()
+  // Enumerated ONCE and shared: the framework's sweep classifies the whole list in one call against
+  // one budget, so it needs the names up front — and reading the directory twice could hand the two
+  // halves different sets on a tree that changes under them.
+  const projects = listProjectDirs(root)
   return planSessionGCAllProjects({
     projectsRoot: root,
     ...(opts.keepLast !== undefined ? { keepLast: opts.keepLast } : {}),
     ...(opts.maxAgeDays !== undefined ? { maxAgeDays: opts.maxAgeDays } : {}),
-    listProjects: () =>
-      existsSync(root)
-        ? readdirSync(root, { withFileTypes: true })
-            .filter((e) => e.isDirectory())
-            .map((e) => e.name)
-        : [],
+    listProjects: () => projects,
     listProject: (p) => listRealProject(root, p),
-    classify: sweepClassifier(root, io),
+    classify: sweepClassifier(root, projects),
     listRegistry: (cwd) => listProjectRegistry(cwd),
     hasLiveWriter: (transcript) => sessionHasWriter(transcript),
     readPointer: (cwd) => readPointerId(cwd),
@@ -124,18 +127,50 @@ export async function planAllProjectsOnDisk(opts: CliOptions = {}): Promise<AllP
 }
 
 /**
- * A `classify` bound to one shared search budget, so the cost of a sweep does not scale with the
- * number of projects. A single-project run does not use this and keeps its own ceiling.
+ * `classify`, backed by the framework's sweep.
+ *
+ * What this replaces is 188 lines of oracle that lived here and answered the same question. The
+ * shared budget it was built for is now structural rather than threaded by hand: `classifyProjects`
+ * takes the whole list and spends ONE budget across it, so the per-project ceiling cannot multiply
+ * into the ~64M readdir calls that motivated B-054.
+ *
+ * ONE capability is not carried over, and it is recorded rather than glossed: the deleted oracle
+ * searched the filesystem from `/` for a project whose transcript held no cwd. The framework takes a
+ * `candidatePaths` pool instead, and this product has none to give — enumerating the disk is what
+ * the framework's design rejects. Measured on a real tree of 13 624 projects before the swap: 5
+ * verdicts change, every one of them from a decided verdict to `undetermined`, which the collector
+ * KEEPS. So the loss costs stale directories surviving, never a live project deleted — the safe
+ * direction, and the only one that matters on a path that unlinks user data (B-020).
  */
-function sweepClassifier(root: string, io: OracleIO): (project: string) => Liveness {
-  const dfsBudget = createDfsBudget(SWEEP_DFS_NODES)
-  return (project) =>
-    classifyDirectory(project, io, {
-      projectsRoot: root,
-      maxDfsDepth: MAX_DFS_DEPTH,
-      maxDfsNodes: MAX_DFS_NODES,
-      dfsBudget,
-    })
+function sweepClassifier(root: string, projects: readonly string[]): (project: string) => Liveness {
+  const verdicts = classifyProjects(projects, {
+    projectsRoot: root,
+    candidatePaths: () => [],
+    budget: SWEEP_DFS_NODES,
+    fs: io,
+  })
+  return (project) => toLiveness(verdicts.get(project))
+}
+
+/**
+ * Framework verdict → the GC's vocabulary.
+ *
+ * `alive` without a `cwd` is treated as UNDETERMINED rather than trusted. The framework types `cwd`
+ * as optional because `undetermined` has none, so nothing at the type level guarantees it here — and
+ * the GC uses that path to consult the registry and the pointer. Fail-safe: a project we cannot
+ * place is one we keep.
+ */
+function toLiveness(verdict: { liveness: string; reason: string; cwd?: string } | undefined): Liveness {
+  if (verdict === undefined) return { state: 'UNDETERMINED', reason: 'not classified in this sweep' }
+  if (verdict.liveness === 'alive') {
+    return verdict.cwd === undefined
+      ? { state: 'UNDETERMINED', reason: `alive but no cwd resolved: ${verdict.reason}` }
+      : { state: 'ALIVE', cwd: verdict.cwd }
+  }
+  if (verdict.liveness === 'dead') {
+    return verdict.cwd === undefined ? { state: 'DEAD' } : { state: 'DEAD', cwd: verdict.cwd }
+  }
+  return { state: 'UNDETERMINED', reason: verdict.reason }
 }
 
 export async function runAllProjectsOnDisk(
