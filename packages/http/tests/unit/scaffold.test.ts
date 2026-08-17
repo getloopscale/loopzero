@@ -16,7 +16,7 @@ describe('T1.1 — Package scaffold', () => {
     // (the dependency was spurious — http has no executable import of loopzero, only
     // JSDoc — and it created a circular graph + spurious major cascade). The old test
     // asserted `loopzero` as a peerDep; this assertion is the regression guard that
-    // mirrors scripts/check-package-direction.mjs.
+    // mirrors
     expect(pkg.peerDependencies).not.toHaveProperty('loopzero')
     expect(pkg.dependencies ?? {}).not.toHaveProperty('loopzero')
     expect(pkg.devDependencies ?? {}).not.toHaveProperty('loopzero')

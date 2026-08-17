@@ -2,7 +2,7 @@
  * T1.1 — Assert that loopzero/packages/loopzero/package.json declares
  * @getloopscale/loopzero-ui as an optional peerDependency.
  *
- * This pins ADR 0018 (loopzero/docs/adr/0018-getloopscale-ui-vite-plugin-contract-versionado.md):
+ * This pins ADR 0018 (loopzero).
  * the contract between loopzero and @getloopscale/loopzero-ui is VERSIONED and declared,
  * not implicit. The range here is the install-time gate; the runtime gate
  * is the contract test at tests/integration/contract-getloopscale-ui-vite-plugin.test.ts.

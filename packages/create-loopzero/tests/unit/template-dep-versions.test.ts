@@ -1,6 +1,6 @@
 /**
  * Regression guard — the default template's EXTERNAL dep pins (`@getloopscale/loopzero-sdk`, `@getloopscale/ui`) must stay
- * compatible with what the pinned `loopzero` / `@getloopscale/loopzero-ui` require. `scripts/sync-template-versions.mjs`
+ * compatible with what the pinned `loopzero` / `@getloopscale/loopzero-ui` require.
  * only tracks WORKSPACE packages (loopzero / @getloopscale/loopzero-agents / create-loopzero), so these npm-external pins
  * have NO auto-sync and silently drifted:
  *  - `@getloopscale/loopzero-sdk` was left at a stale `^2.25.0` while `loopzero@0.43.0` peers `@getloopscale/loopzero-sdk ^4.0.1` — every

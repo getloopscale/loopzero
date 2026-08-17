@@ -9,7 +9,7 @@ import { detectPackage } from '../../packages/loopzero/src/vite-plugin/auto-dete
  * T3.4 — Integration: the zero-config-tailwind fixture proves the wiring
  * contract end-to-end.
  *
- * NOTE: Phase 0 spike (`docs/spikes/getloopscale-ui-vite-plugin-shape.md`) blocks
+ * NOTE: Phase 0 spike blocks
  * the CSS-emission proof — that requires `@getloopscale/loopzero-ui` to publish its
  * `./vite-plugin` subpath (cross-repo work). Until that ships, this
  * integration test validates the WIRING contract (detection + plugin
