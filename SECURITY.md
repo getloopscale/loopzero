@@ -59,8 +59,9 @@ replaced.
 In scope:
 
 - `packages/loopzero/**` — the framework runtime
+- `packages/agents/**`, `packages/http/**`, `packages/presenter/**` — the published layers
 - `packages/create-loopzero/**` — the scaffolding CLI
-- The official `templates/**` shipped with `npm create loopzero`
+- The official `packages/create-loopzero/templates/**` shipped with `npm create loopzero`
 
 Out of scope:
 

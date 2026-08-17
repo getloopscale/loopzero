@@ -143,21 +143,16 @@ export default defineConfig({
         'packages/*/dist/**',
         // Pure type files — only `interface` / `type` declarations, no runtime.
         'packages/loopzero/src/server/plugin-types.ts',
-        'packages/loopzero/src/server/agent-types.ts',
         // DOM-only React portal — a unit test would only re-test react-dom.createPortal.
-        'packages/loopzero/src/devtools/shadow-portal.tsx',
+        'packages/loopzero/src/devtools/dom/shadow-portal.tsx',
         // DOM bootstrap — `createRoot()` + `document.body.appendChild`.
         // No unit coverage: it is a DOM bootstrap, and asserting on it would only re-test
         // `createRoot` + `appendChild`.
-        'packages/loopzero/src/devtools/entry.tsx',
+        'packages/loopzero/src/devtools/dom/entry.tsx',
         // React hook with fetch + ReadableStream — needs @testing-library/react
-        // + jsdom that the project does not currently set up. Wire protocol
-        // logic is covered by agent-stream-core.ts unit tests.
-        'packages/loopzero/src/client/use-agent-stream.ts',
-        // M2 — same rationale: React hook (fetch + ReadableStream) needs jsdom
-        // the project does not set up. The wire-protocol core is covered by
-        // consume-ui-message-stream.ts unit tests.
-        'packages/loopzero/src/client/use-agent.ts',
+        // + jsdom that the project does not currently set up. The wire-protocol
+        // core is covered by consume-ui-message-stream.ts unit tests.
+        'packages/agents/src/client/use-agent.ts',
         // create-loopzero standalone CLI scaffolder — interactive prompts +
         // child_process spawn. The existing exclude `packages/*/src/cli/**`
         // does not match these because create-loopzero's CLI sits in `src/`.
