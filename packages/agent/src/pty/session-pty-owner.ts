@@ -6,7 +6,7 @@ import { interactiveWrapCommand } from '@getloopscale/loopzero-agents/sandbox'
 import type { InteractiveWrapOptions, SandboxMode } from '@getloopscale/loopzero-agents/sandbox'
 import { MORE_PERMISSIVE } from '../config/security-floor.js'
 
-export interface BackendComPosse extends InteractiveBackend {
+interface BackendComPosse extends InteractiveBackend {
   killAll(): void
   activeSessionCount(): number
 }
