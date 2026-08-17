@@ -21,7 +21,6 @@
   "dependencies": {
     "@loopcode/shared": "*",
     "@getloopscale/loopzero-agents": "^10.1.0",
-    "js-yaml": "^4.3.1",
     "smol-toml": "^1.7.0",
     "zod": "^4.0.0"
   }
