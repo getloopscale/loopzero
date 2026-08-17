@@ -119,7 +119,7 @@ interface CompiledAgent {
   approvals: Record<string, { question: string }>
   mcpServers: Record<string, unknown>
   skills: string[]
-  settingSources: string[]
+  settingSources: { user?: boolean; project?: { trustedBy: unknown } }
   memory: { enabled: boolean }
   model: string
 }
@@ -222,11 +222,16 @@ describe('path 1 — buildChatAgent gates what the directory is trusted with', (
         'approval exists to refuse it',
     ).toEqual([])
     expect(agent.skills, 'an untrusted repo got its SKILL.md into the persona').toEqual([])
+    // M86 — `@getloopscale/loopzero-agents@8.0.0` replaced the string list with a selection: `user` is a boolean,
+    // and `project` is present only when a `TrustPosture` authorizes it. What this assertion proves
+    // is unchanged, and it is now expressed as the ABSENCE of the key — an untrusted repo must not
+    // even request the root, because a requested-but-ungranted `project` is a hard refusal, and a
+    // present-but-denying grant would be a claim the gate is on when it is not.
     expect(
       agent.settingSources,
       'the `project` setting source stayed on for an untrusted repo, which re-enables repository ' +
         'subagents and repository hooks behind the per-hook fingerprint gate (B-008)',
-    ).toEqual(['user'])
+    ).toEqual({ user: true })
     expect(agent.memory.enabled, 'memory writes into an untrusted working tree').toBe(false)
   })
 
@@ -236,7 +241,13 @@ describe('path 1 — buildChatAgent gates what the directory is trusted with', (
     const agent = await compile({ surface: 'headless', cwd: '/p' })
 
     expect(agent.skills).toEqual(['code-review'])
-    expect(agent.settingSources).toEqual(['project', 'user'])
+    // The counter-proof to the untrusted case, in the M86 shape: `project` is present, and the grant
+    // carries the posture that authorized it — including `source`, so a refusal further down can say
+    // where the decision came from rather than only that it was refused.
+    expect(agent.settingSources).toEqual({
+      user: true,
+      project: { trustedBy: { level: 'trusted', source: 'store', allows: { projectSettings: true } } },
+    })
     expect(agent.memory.enabled).toBe(true)
     expect(
       Object.keys(agent.mcpServers),
@@ -319,7 +330,10 @@ describe('path 2 — createReviewAgent composes the reviewer', () => {
     // and `resolveToolScope` but not the name list, so the registry's own vocabulary is not part
     // of the module's public face.
     const { REGISTRY_TOOL_NAMES } = await import('./tools/registry.js')
-    const { REVIEWER_TOOLS } = await import('./review/create-agent.js')
+    // From `composition/agent-spec.js`, where the list is declared and where `reviewerShape` reads
+    // it. This used to import from `review/create-agent.js`, which re-exported the name for this
+    // test alone — surface kept alive by its only consumer being the test that consumed it.
+    const { REVIEWER_TOOLS } = await import('./composition/agent-spec.js')
     for (const name of REVIEWER_TOOLS) {
       expect(
         (REGISTRY_TOOL_NAMES as readonly string[]).includes(name),
