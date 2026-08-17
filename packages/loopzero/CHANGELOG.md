@@ -1,5 +1,43 @@
 # loopzero
 
+## 0.48.6
+
+### Patch Changes
+
+- Head hoisting now also applies to `loopzero start`, not just the dev server. 0.48.5 fixed the dev
+  middleware alone, so a production build still shipped each route's metadata inside the body —
+  previews worked while developing and silently did not in the deploy, which is worse than not
+  working at all. (getloopscale/loopzero#319)
+
+## 0.48.5
+
+### Patch Changes
+
+- A hyphenated agent name no longer generates code that cannot be parsed. `agents/ask-loopzero.ts` is
+  named `ask-loopzero`, and the exported binding was emitted verbatim as `export const ask-loopzero` —
+  breaking the generated `.loopzero/agents.d.ts` and the virtual `@loopzero/agents` runtime module.
+  Names now become camelCase identifiers (`askLoopZero`) while the route keeps its kebab form.
+  (getloopscale/loopzero#318)
+
+- `ssr: true` hydrates again in development. The nonce for the CSP is now minted before
+  `transformIndexHtml` and stamped onto the inline scripts it injects, so Vite's React refresh
+  preamble is no longer blocked. Previously the page rendered and never hydrated, with a console
+  error that blamed Vite. (getloopscale/loopzero#319)
+
+- A route's `<title>`, `<meta>` and `<link>` now reach the served `<head>` under SSR, on both the
+  dev server and `loopzero start`. React only hoists them in the browser after hydration, so they
+  used to ship inside the body — invisible to every crawler that does not run JavaScript, which is
+  every social-media unfurler. (getloopscale/loopzero#319)
+
+- `ui.theme` accepts the themes `@getloopscale/loopzero-ui` actually ships. It was a closed enum of
+  `violet-forge | noir | paper`, two of which never existed, so the only accepted value was the
+  default and every real theme name was rejected.
+
+## 0.48.4
+
+Broken publish — shipped unresolved pnpm `workspace:` ranges and is uninstallable through npm.
+Deprecated on the registry; use 0.48.5.
+
 ## 0.48.3
 
 ### Patch Changes
