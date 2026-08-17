@@ -1,7 +1,11 @@
+import type { LoopZeroUIFonts, LoopZeroUITheme } from '../core/contracts/loopzero-ui-theme.js'
+
 interface EntryClientOptions {
   loopZeroUI?: {
-    fonts?: 'bundled' | 'cdn'
-    theme?: 'violet-forge' | 'noir' | 'paper'
+    fonts?: LoopZeroUIFonts
+    // Imported rather than restated. This union was spelled out here, in entry-server.ts and in
+    // the config schema, and all three drifted from the themes @getloopscale/loopzero-ui actually ships.
+    theme?: LoopZeroUITheme
   }
 }
 

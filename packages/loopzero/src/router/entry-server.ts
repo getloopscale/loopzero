@@ -1,3 +1,5 @@
+import type { LoopZeroUITheme } from '../core/contracts/loopzero-ui-theme.js'
+
 interface EntryServerOptions {
   /** When true, emit a streaming entry using onShellReady + signal cleanup.
    *  When false (default), emit the legacy single-shot onAllReady entry. */
@@ -11,7 +13,7 @@ interface EntryServerOptions {
    * EC-2 (CSS): the SSR entry never imports CSS. Only the React tree is
    * mirrored — the CSS stays client-only.
    */
-  loopZeroUI?: { theme?: 'violet-forge' | 'noir' | 'paper' }
+  loopZeroUI?: { theme?: LoopZeroUITheme }
 }
 
 export function generateEntryServer(options: EntryServerOptions = {}): string {
