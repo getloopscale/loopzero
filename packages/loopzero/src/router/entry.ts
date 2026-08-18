@@ -77,9 +77,10 @@ export function generateEntryClient(ssr?: boolean, opts: EntryClientOptions = {}
     ? [
         `// Phase 4 — preload matched-route modules before hydrate (EC-3 safeguard)`,
         `const __loopZeroMatches = matchRoutes(routes, window.location.pathname) ?? []`,
-        `const __loopZeroPreloadPaths = __loopZeroMatches`,
-        `  .map((m) => m.route && (m.route).path)`,
-        `  .filter((p) => typeof p === 'string' && p in __loopZeroPreloadMap)`,
+        `// Absolute paths, rebuilt from the match chain — see __loopZeroPreloadPathsFor. Looking up`,
+        `// \`m.route.path\` directly finds nothing for any nested route, so this preload silently`,
+        `// did nothing until getloopscale/loopzero#323.`,
+        `const __loopZeroPreloadPaths = __loopZeroPreloadPathsFor(__loopZeroMatches)`,
         `const __loopZeroPreloadPromise = Promise.all(`,
         `  __loopZeroPreloadPaths.map((p) => __loopZeroPreloadMap[p]().catch((err) => { console.error('[loopzero] preload failed', p, err); return null }))`,
         `)`,
@@ -104,7 +105,7 @@ export function generateEntryClient(ssr?: boolean, opts: EntryClientOptions = {}
     : [`if (el) {`, renderCall, `}`]
 
   const manifestImports = ssr
-    ? `import { routes, __loopZeroPreloadMap } from '/@loopzero/route-manifest'`
+    ? `import { routes, __loopZeroPreloadMap, __loopZeroPreloadPathsFor } from '/@loopzero/route-manifest'`
     : `import { routes } from '/@loopzero/route-manifest'`
 
   const reactRouterImports = ssr
