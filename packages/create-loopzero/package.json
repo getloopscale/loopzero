@@ -3,6 +3,15 @@
   "version": "1.23.7",
   "type": "module",
   "description": "Scaffold a new LoopZero project",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/getloopscale/loopzero.git",
+    "directory": "packages/create-loopzero"
+  },
+  "homepage": "https://github.com/getloopscale/loopzero/tree/main/packages/create-loopzero#readme",
+  "bugs": {
+    "url": "https://github.com/getloopscale/loopzero/issues"
+  },
   "license": "Apache-2.0",
   "scripts": {
     "build": "tsup",
