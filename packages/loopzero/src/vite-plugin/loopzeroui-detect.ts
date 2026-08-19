@@ -17,8 +17,10 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
-export type LoopZeroUITheme = 'violet-forge' | 'noir' | 'paper'
-export type LoopZeroUIFonts = 'bundled' | 'cdn'
+// The theme contract lives in core/contracts/ — config/, router/ and this plugin all need it and
+// may not depend on each other. This module used to re-export it for "existing importers"; there
+// are none (every consumer imports the contract directly), so the re-export was dead surface.
+import type { LoopZeroUIFonts, LoopZeroUITheme } from '../core/contracts/loopzero-ui-theme.js'
 
 export interface LoopZeroUIConfig {
   theme: LoopZeroUITheme
