@@ -7,6 +7,16 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **The clear-screen sequence comes from `@getloopscale/loopzero-tui/terminal` (B-014).** `terminal-io/clear-screen.ts`
+  — a single-line constant — is deleted, and both call sites import `CLEAR_SCREEN_AND_SCROLLBACK`.
+
+  **The bytes are unchanged**, and saying so matters: the two declarations were identical, so this
+  ships no behaviour change. What it buys is the name and the tests. `CLEAR_SCREEN` did not say it
+  clears the scrollback, so shortening it would have silently left the history on screen — and the
+  local constant had no test at all, while the library's pins all three parts of the sequence.
+
 
 ## [0.4.4] - 2026-08-19
 
