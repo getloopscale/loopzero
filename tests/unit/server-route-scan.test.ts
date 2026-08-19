@@ -1,16 +1,13 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { scanServerRoutes } from '../../packages/loopzero/src/server/scan/scan.js'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 
 let serverDir: string
 
 beforeEach(() => {
-  const base = join(
-    tmpdir(),
-    `loopzero-server-scan-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-  )
+  const base = mkdtempSync(join(tmpdir(), 'loopzero-server-scan-'))
   serverDir = join(base, 'server')
   mkdirSync(join(serverDir, 'routes'), { recursive: true })
 })
