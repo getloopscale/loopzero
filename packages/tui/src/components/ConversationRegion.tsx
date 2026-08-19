@@ -2,8 +2,14 @@ import type { ReactElement } from 'react'
 
 import { Box, Text } from 'ink'
 
-import { AgentStreaming, AgentTimeline, DiffViewer, Notice, Toast } from '@getloopscale/loopzero-tui'
-import { UsagePanel } from './UsagePanel.js'
+import {
+  AgentStreaming,
+  AgentTimeline,
+  DiffViewer,
+  Notice,
+  Toast,
+  UsagePanel,
+} from '@getloopscale/loopzero-tui'
 import { BacktrackOverlay } from '../backtrack/index.js'
 import { KeyboardHelp } from '@getloopscale/loopzero-tui'
 
