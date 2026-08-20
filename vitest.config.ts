@@ -50,9 +50,17 @@ export default defineConfig({
           fileParallelism: false,
         },
       },
+      // Every package that owns tests is listed. A package whose config exists but
+      // is missing here runs nowhere and reports nothing — which is how 18 files
+      // in `loopzero`, `create-loopzero` and `tauri` typechecked without ever executing
+      // (getloopscale/loopzero#357). `tests/unit/vitest-projects-cover-every-test.test.ts`
+      // is what keeps this list honest; it sweeps `packages/*/tests` too.
       './packages/agents/vitest.config.ts',
       './packages/http/vitest.config.ts',
       './packages/presenter/vitest.config.ts',
+      './packages/loopzero/vitest.config.ts',
+      './packages/create-loopzero/vitest.config.ts',
+      './packages/tauri/vitest.config.ts',
     ],
     // A better-sqlite3 NODE_MODULE_VERSION mismatch surfaces as a raw test failure. Run
     // `pnpm rebuild better-sqlite3` when it does.
