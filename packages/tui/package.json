@@ -8,7 +8,7 @@
     "@loopcode/agent": "*",
     "@loopcode/shared": "*",
     "@getloopscale/loopzero-agents": "^10.1.0",
-    "@getloopscale/loopzero-tui": "^0.67.0",
+    "@getloopscale/loopzero-tui": "^0.76.1",
     "ink": "^7.1.0",
     "lowlight": "^3.0.0",
     "react": "^19.0.0",
