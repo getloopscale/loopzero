@@ -5,10 +5,7 @@ import { dirname } from 'node:path'
 
 import { Agent, LoopZeroAgentError } from '@getloopscale/loopzero-agents'
 import { forkTranscript, transcriptPath, transcriptRoot } from '@getloopscale/loopzero-agents/persistence'
-import {
-  deleteSession as deleteInFramework,
-  protectedTranscripts,
-} from '@getloopscale/loopzero-agents/session'
+import { deleteSession as deleteInFramework, protectedTranscripts } from '@getloopscale/loopzero-agents/session'
 
 import { listAgents } from './agent-list.js'
 
