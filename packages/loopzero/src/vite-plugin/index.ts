@@ -238,11 +238,22 @@ export async function loopZeroPluginAsync(
     serverDir: serverDirAbs,
   })
 
+  // M1 (getloopscale/loopzero#373) — refuse a server-only module in the CLIENT graph, by name.
+  // Wired here rather than inside `loopZeroPlugin()` because `enforce: 'pre'` is what puts it ahead
+  // of the `loopzero/server` string alias `config-hook.ts` installs, and because this factory is
+  // the one `loopzero build` and `loopzero dev` both go through.
+  const { serverOnlyImportBoundary } = await import('./server-boundary.js')
+  const serverBoundaryPlugin = serverOnlyImportBoundary({
+    projectRoot,
+    serverDir: serverDirAbs,
+  })
+
   return [
     loopZeroPlugin(rootOrOptions),
     ...uiPlugins,
     ...studioPlugins,
     ...servicesPlugins,
+    serverBoundaryPlugin,
     // #122 — swc-compile controllers/** (enforce:'pre'; order-independent).
     controllerTransformPlugin,
     appClientPlugin,
