@@ -40,43 +40,43 @@ Non-negotiable: **the same run must render through both front-ends via the same 
 
 | Capability | Subpath | Evidence | How the app exercises it |
 |---|---|---|---|
-| Route/action/ws/middleware/tool/plugin authoring | `loopzero/server/define` | `server/define/index.ts:29-34` | a `route().get()` reached through `loopZeroFetch` |
-| Convention scanner | `loopzero/server/scan` | `server/scan/index.ts:1-7` | files created; manifest observed |
-| Agent discovery + 13 reserved folders | `loopzero/server/scan` | `server/scan/agent-scan.ts:22-36,52` | `agents/x/tools/y.ts` is NOT a route; `agents/x/index.ts` is |
-| Programmatic fetch handler | `loopzero/boot` | `server/boot.ts:43` | serve a `Request` with no CLI |
-| HTTP pipeline (CORS, cookies, batch, trace, error pages) | `loopzero/server/http` | `server/http/index.ts:5-17` | request with `traceparent`, assert propagation |
-| Typed errors + envelope | `loopzero/server/http` | `server/http/index.ts:5-8` | throw `LoopZeroError`, assert the serialized envelope |
-| Auth (session, TOTP, backup codes, throttle, OAuth PKCE, OIDC) | `loopzero/server/auth` | `server/auth/index.ts:1-10` | login + session rotation + second factor |
-| Cron | `loopzero/server/cron` | `server/cron/index.ts:11-42` | `crons/tick.ts` fires; execution asserted |
-| Webhooks (raw body, timing-safe compare) | `loopzero/server/webhook` | `server/webhook/index.ts:7-11` | one signed POST, one with a wrong signature |
-| Rate limit | `loopzero/server/rate-limit` | `server/rate-limit/index.ts:1-3` | exceed the limit, assert 429 |
-| Plugins | `loopzero/server/plugins` | `server/plugins/index.ts:1-2` | a config plugin marking the request |
-| Realtime channels | `loopzero/server/realtime` | `server/realtime/channel-manager.ts:3` | two ws clients on one channel |
-| In-process agent seam, code-mode, MCP stdio, ACP | `loopzero/server/agent` | `server/agent/index.ts:12-70` | TUI runs a turn with no HTTP |
-| Agent authoring + guardrails + A2A + skills | `@getloopscale/loopzero-agents` | `agents/src/index.ts:19-31,136` | agent with a tool and a guardrail |
-| HITL approval | `@getloopscale/loopzero-agents/bridge` | `agents/src/bridge-entry.ts:2-4` | a human approval blocking a tool |
-| Agent client + 3 transports | `@getloopscale/loopzero-agents/client` | `agents/src/client-entry.ts:28-53` | **the same turn over all three transports** |
+| Route/action/ws/middleware/tool/plugin authoring | `loopzero/server/define` | `packages/loopzero/src/server/define/index.ts:29-34` | a `route().get()` reached through `loopZeroFetch` |
+| Convention scanner | `loopzero/server/scan` | `packages/loopzero/src/server/scan/index.ts:1-7` | files created; manifest observed |
+| Agent discovery + 13 reserved folders | `loopzero/server/scan` | `packages/loopzero/src/server/scan/agent-scan.ts:22-36,52` | `agents/x/tools/y.ts` is NOT a route; `agents/x/index.ts` is |
+| Programmatic fetch handler | `loopzero/boot` | `packages/loopzero/src/server/boot.ts:43` | serve a `Request` with no CLI |
+| HTTP pipeline (CORS, cookies, batch, trace, error pages) | `loopzero/server/http` | `packages/loopzero/src/server/http/index.ts:5-17` | request with `traceparent`, assert propagation |
+| Typed errors + envelope | `loopzero/server/http` | `packages/loopzero/src/server/http/index.ts:5-8` | throw `LoopZeroError`, assert the serialized envelope |
+| Auth (session, TOTP, backup codes, throttle, OAuth PKCE, OIDC) | `loopzero/server/auth` | `packages/loopzero/src/server/auth/index.ts:1-10` | login + session rotation + second factor |
+| Cron | `loopzero/server/cron` | `packages/loopzero/src/server/cron/index.ts:11-42` | `crons/tick.ts` fires; execution asserted |
+| Webhooks (raw body, timing-safe compare) | `loopzero/server/webhook` | `packages/loopzero/src/server/webhook/index.ts:7-11` | one signed POST, one with a wrong signature |
+| Rate limit | `loopzero/server/rate-limit` | `packages/loopzero/src/server/rate-limit/index.ts:1-3` | exceed the limit, assert 429 |
+| Plugins | `loopzero/server/plugins` | `packages/loopzero/src/server/plugins/index.ts:1-2` | a config plugin marking the request |
+| Realtime channels | `loopzero/server/realtime` | `packages/loopzero/src/server/realtime/channel-manager.ts:3` | two ws clients on one channel |
+| In-process agent seam, code-mode, MCP stdio, ACP | `loopzero/server/agent` | `packages/loopzero/src/server/agent/index.ts:12-70` | TUI runs a turn with no HTTP |
+| Agent authoring + guardrails + A2A + skills | `@getloopscale/loopzero-agents` | `packages/agents/src/index.ts:19-31,136` | agent with a tool and a guardrail |
+| HITL approval | `@getloopscale/loopzero-agents/bridge` | `packages/agents/src/bridge-entry.ts:2-4` | a human approval blocking a tool |
+| Agent client + 3 transports | `@getloopscale/loopzero-agents/client` | `packages/agents/src/client-entry.ts:30-54` | **the same turn over all three transports** |
 | Session / persistence / hooks / ask / commands / doctor / tool-scope / mcp-health / testing | `@getloopscale/loopzero-agents/*` | per-entry barrels | resume a session; pre-tool hook; `askUserVia`; `diagnose()` |
-| `AgentOutputEvent` + Presenter strategy | `@getloopscale/loopzero-presenter` | `presenter/src/index.ts:10-18` | **one turn rendered by all three presenters** |
-| Wire protocol | `@getloopscale/loopzero-presenter/wire` | `presenter/src/wire/index.ts:10-25` | `readMessageStream` over a synthetic stream |
-| Tauri sidecar (turn → JSONL) | `@getloopscale/loopzero-tauri/sidecar` | `tauri/src/sidecar.ts:23` | run the binary, read JSONL |
-| Decorator HTTP layer + `LoopZeroApp` | `@getloopscale/loopzero-http`, `/app`, `/runtime/node` | `http/src/index.ts:2-6`, `app.ts:172` | a decorated controller serving a route |
+| `AgentOutputEvent` + Presenter strategy | `@getloopscale/loopzero-presenter` | `packages/presenter/src/index.ts:10-18` | **one turn rendered by all three presenters** |
+| Wire protocol | `@getloopscale/loopzero-presenter/wire` | `packages/presenter/src/wire/index.ts:10-25` | `readMessageStream` over a synthetic stream |
+| Tauri sidecar (turn → JSONL) | `@getloopscale/loopzero-tauri/sidecar` | `packages/tauri/src/sidecar.ts:23` | run the binary, read JSONL |
+| Decorator HTTP layer + `LoopZeroApp` | `@getloopscale/loopzero-http`, `/app`, `/runtime/node` | `packages/http/src/index.ts:2-6`, `packages/http/src/app.ts:172` | a decorated controller serving a route |
 
 ## T1 — Web presentation
 
 | Capability | Subpath | Evidence | How the app exercises it |
 |---|---|---|---|
-| Vite plugin, dev server, HMR | `loopzero/vite-plugin` | `vite-plugin/index.ts:300` | edit a page in dev |
-| Reserved route files (`page`,`layout`,`error`,`loading`,`not-found`) | convention | `router/types.ts:5,11` | force an error, assert `error.tsx` renders |
-| `loopZeroFetch` + typed app client + batching | `loopzero/client` | `client/index.ts:7-15` | two concurrent calls collapse into one `/api/__loopzero_batch__` |
-| React-free agent client | `loopzero/client/core` | `client/core.ts:11-13` | import in Node, assert React absent |
-| React Query adapter | `loopzero/react-query` | `client/react-query.ts:31` | `stableQueryKey` + a query hook |
-| Devtools overlay | auto-injected | `config/schema.ts:202` | open the overlay in dev |
-| Security headers / CSRF / CSP report | `loopzero/server/security` | `server/security/index.ts:1-5` | POST without a CSRF token is rejected |
+| Vite plugin, dev server, HMR | `loopzero/vite-plugin` | `packages/loopzero/src/vite-plugin/index.ts:300` | edit a page in dev |
+| Reserved route files (`page`,`layout`,`error`,`loading`,`not-found`) | convention | `packages/loopzero/src/router/types.ts:5,11` | force an error, assert `error.tsx` renders |
+| `loopZeroFetch` + typed app client + batching | `loopzero/client` | `packages/loopzero/src/client/index.ts:7-15` | two concurrent calls collapse into one `/api/__loopzero_batch__` |
+| React-free agent client | `loopzero/client/core` | `packages/loopzero/src/client/core.ts:11-13` | import in Node, assert React absent |
+| React Query adapter | `loopzero/react-query` | `packages/loopzero/src/client/react-query.ts:31` | `stableQueryKey` + a query hook |
+| Devtools overlay | auto-injected | `packages/loopzero/src/config/schema.ts:202` | open the overlay in dev |
+| Security headers / CSRF / CSP report | `loopzero/server/security` | `packages/loopzero/src/server/security/index.ts:1-5` | POST without a CSRF token is rejected |
 
 ## T2 — Reached, not completed
 
-- **6 of 9 deploy adapters** (`vercel`, `cloudflare`, `netlify`, `aws-lambda`, `deno-deploy`, `loopscale-cloud`) — `adapters/registry.ts:27-33`. The app asserts the artifact is emitted; running it needs the real platform.
+- **6 of 9 deploy adapters** (`vercel`, `cloudflare`, `netlify`, `aws-lambda`, `deno-deploy`, `loopscale-cloud`) — `packages/loopzero/src/adapters/registry.ts:26-33`. The app asserts the artifact is emitted; running it needs the real platform.
 - **Jobs on Postgres, storage on Postgres/Redis** — in-memory paths are T1; the backed ones need a service.
 - **`openapi` typed client** — soft-depends on `@hey-api/openapi-ts`, and **skips silently when absent**, which is indistinguishable from success. The app must assert the artifact, never the exit code.
 
@@ -97,14 +97,14 @@ These ship, are exported or reachable, and have no production caller. An app tha
 
 | Capability | Evidence | What the app observes |
 |---|---|---|
-| The whole `cache/` subsystem | `cache/index.ts:10-52` | **no public subpath at all** — only reachable through the deprecated `loopzero/server` barrel (`server/index.ts:98`), which prints a deprecation warning on first import |
-| `initCacheEngine` | `cache/engine-singleton.ts:23` | with `cache: {}` configured, the engine is never initialised; `getCacheEngine()` throws "Cache engine not initialized" (`:57`) |
-| `createObservabilityPlugin` | `observability/index.ts:11` | must be registered by hand in `plugins`; without that, no request span exists |
-| `trackAgentRun` | `server/cost/track-agent-run.ts:49` | the devtools agents tab stays empty — the code itself says "trigger a request to an endpoint using `trackAgentRun`" (`devtools/.../AgentsTab.tsx:94`) |
-| `evaluateCsrfMultiHeader` | `security/csrf-multi-header.ts:128,171` | **not exported** by `security/index.ts` — unreachable by any consumer |
-| `@getloopscale/loopzero-http/action-encryption` | `http/src/action-encryption.ts:21,52,72` | callable directly; nothing in the action pipeline uses it |
-| `@getloopscale/loopzero-http/server-inserted-html` | `http/src/server-inserted-html.ts:38` | no SSR path consumes it |
-| `@getloopscale/loopzero-http/css-resource` | `http/src/css-resource.ts:31` | same shape: test-only |
+| The whole `cache/` subsystem | `packages/loopzero/src/cache/index.ts:10-65` | **no public subpath at all** — only reachable through the deprecated `loopzero/server` barrel (`packages/loopzero/src/server/index.ts:98`), which prints a deprecation warning on first import |
+| `initCacheEngine` | `packages/loopzero/src/cache/engine-singleton.ts:23` | with `cache: {}` configured, the engine is never initialised; `getCacheEngine()` throws "Cache engine not initialized" (`:57`) |
+| `createObservabilityPlugin` | `packages/loopzero/src/server/observability/index.ts:11` | must be registered by hand in `plugins`; without that, no request span exists |
+| `trackAgentRun` | `packages/loopzero/src/server/cost/track-agent-run.ts:49` | the devtools agents tab stays empty — the code itself says "trigger a request to an endpoint using `trackAgentRun`" (`packages/loopzero/src/devtools/components/Tabs/AgentsTab.tsx:94`) |
+| `evaluateCsrfMultiHeader` | `packages/loopzero/src/server/security/csrf-multi-header.ts:128,171` | **not exported** by `security/index.ts` — unreachable by any consumer |
+| `@getloopscale/loopzero-http/action-encryption` | `packages/http/src/action-encryption.ts:21,52,72` | callable directly; nothing in the action pipeline uses it |
+| `@getloopscale/loopzero-http/server-inserted-html` | `packages/http/src/server-inserted-html.ts:38` | no SSR path consumes it |
+| `@getloopscale/loopzero-http/css-resource` | `packages/http/src/css-resource.ts:31` | same shape: test-only |
 
 ## Not measured
 
