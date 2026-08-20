@@ -1,4 +1,9 @@
-import { memoryFacts, withFactRemoved, memoryEnabledForSession, setMemoryEnabledForSession } from '@loopcode/agent'
+import {
+  memoryFacts,
+  withFactRemoved,
+  memoryEnabledForSession,
+  setMemoryEnabledForSession,
+} from '@loopcode/agent'
 import { planResume } from './resume-command.js'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -15,12 +20,7 @@ import {
   renameSession,
 } from '@loopcode/agent/session'
 import { resolveTrustPosture } from '@loopcode/agent/config'
-import {
-  logout,
-  methodsFor,
-  oauthDeviceLogin,
-  knownProviders,
-} from '@loopcode/agent/auth'
+import { logout, methodsFor, oauthDeviceLogin, knownProviders } from '@loopcode/agent/auth'
 import type { AuthMethod } from '@getloopscale/loopzero-agents/auth'
 import type { ContentPanel, ToastPayload } from '../screen-types.js'
 import { workingDirectory } from '../working-directory.js'

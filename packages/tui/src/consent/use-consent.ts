@@ -1,12 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 
 import { resolveEffectiveConfig, resolveTrustPosture } from '@loopcode/agent/config'
-import {
-  approveHook,
-  classifyHooks,
-  loadApprovedHooks,
-  parseHooks,
-} from '@loopcode/agent/hooks'
+import { approveHook, classifyHooks, loadApprovedHooks, parseHooks } from '@loopcode/agent/hooks'
 
 import {
   persistedApproval,

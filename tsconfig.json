@@ -11,24 +11,11 @@
     "isolatedModules": true,
     "resolveJsonModule": true,
     "paths": {
-      "@loopcode/agent": [
-        "./packages/agent/src/index.ts"
-      ],
-      "@loopcode/agent/*": [
-        "./packages/agent/src/*"
-      ],
-      "@loopcode/shared/*": [
-        "./packages/shared/src/*"
-      ]
+      "@loopcode/agent": ["./packages/agent/src/index.ts"],
+      "@loopcode/agent/*": ["./packages/agent/src/*"],
+      "@loopcode/shared/*": ["./packages/shared/src/*"]
     }
   },
-  "include": [
-    "packages/*/src/**/*",
-    "tools/**/*",
-    "*.config.ts"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist"
-  ]
+  "include": ["packages/*/src/**/*", "tools/**/*", "*.config.ts"],
+  "exclude": ["node_modules", "dist"]
 }
