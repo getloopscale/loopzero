@@ -89,8 +89,7 @@ function reportGoalOutcome(
 }
 
 async function resolveGoalContext(args: ExecGoal) {
-  const { resolveCredential, resolveCredentialForModel } =
-    await import('@loopcode/agent/auth')
+  const { resolveCredential, resolveCredentialForModel } = await import('@loopcode/agent/auth')
   const { TRUST_STORE, resolveEffectiveConfig, resolveTrustPosture } =
     await import('@loopcode/agent/config')
   const { routeGoalModel } = await import('@loopcode/agent/goal')
