@@ -60,6 +60,9 @@ export type {
 } from '@getloopscale/loopzero-agents/client'
 export { AgentClient } from '@getloopscale/loopzero-agents/client'
 export type { AgentClientState } from '@getloopscale/loopzero-agents/client'
+// loopzero#384 — a run whose connection dropped settles `status: 'error'` carrying THIS error. It is
+// the only way to tell a resumable interruption from a real failure without matching message text.
+export { AgentStreamInterruptedError } from '@getloopscale/loopzero-agents/client'
 // M44 (ADR-0053) — the standalone (no-React) client is also re-exported here for convenience; a node
 // consumer should import it from the React-free `loopzero/client/core` entry instead.
 export { createAgentClient } from './create-agent-client.js'
