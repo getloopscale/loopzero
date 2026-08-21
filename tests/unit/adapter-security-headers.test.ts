@@ -54,7 +54,7 @@ import {
 } from '../../packages/loopzero/src/adapters/security-headers.js'
 import { renderVercelFunctionEntry } from '../../packages/loopzero/src/adapters/vercel.js'
 import { createWebShim } from '../../packages/loopzero/src/adapters/web-shim.js'
-import type { SecurityHeadersConfig } from '../../packages/loopzero/src/server/security/security-headers.js'
+import type { SecurityHeadersConfig } from '../../packages/loopzero/src/core/contracts/security-headers.js'
 
 // ---------------------------------------------------------------------------
 // Harness
