@@ -137,5 +137,9 @@
     "@getloopscale/loopzero-sdk": "^4.52.1",
     "@getloopscale/loopzero-sdk-pty": ">=0.2.0 <1.0.0",
     "@getloopscale/loopzero-sdk-tools": "^0.26.1"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }
