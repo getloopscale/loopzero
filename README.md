@@ -381,6 +381,26 @@ const data = await loopZeroFetch<typeof GET>('/api/users', {
 `loopzero/client` also ships `Link` (with route prefetch), `Metadata`, `Image`,
 `useAgent`, and the `loopzero/react-query` adapter.
 
+### Navigation
+
+`Link` prefetches the route it points at. The strategy decides how many requests
+that costs, so it is stated here rather than left to be discovered in a network
+panel — for a viewport holding **N** prefetchable links:
+
+| `prefetch` | Requests | When they fire |
+|---|---|---|
+| `intent` *(default)* | one per link the reader hovers or focuses | ~200 ms before a click, so a click that never happens still cost a request |
+| `viewport` | **N** — every link visible | as each link enters the viewport |
+| `none` | zero | never |
+
+Each URL is fetched at most once per session, so a second hover over the same
+link is free. `viewport` on a long index page is the case worth thinking about:
+it is the fastest option for the reader and the only one whose cost scales with
+the page rather than with what the reader does.
+
+Scroll position is restored on back navigation — the router mounts scroll
+restoration at the root, and no application code is needed.
+
 ## Auth
 
 ```typescript
@@ -424,7 +444,8 @@ export default websocket()
 ```bash
 loopzero dev                              # Dev server with HMR
 loopzero build                            # Production build (--target <adapter>)
-loopzero start                            # Production server
+loopzero start                            # Production server (serves the last build)
+loopzero preview                          # Build, then serve it — one step
 loopzero generate page dashboard          # Scaffold a page
 loopzero generate route users             # Scaffold an API route
 loopzero generate agent support           # Scaffold an agent
