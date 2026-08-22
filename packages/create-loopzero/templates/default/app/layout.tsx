@@ -14,7 +14,14 @@ export default function RootLayout() {
   return (
     <div className="grid h-screen w-screen grid-rows-[auto_1fr] bg-background text-foreground">
       <Header />
-      <main className="flex h-full flex-col overflow-hidden">
+      {/*
+        `data-loopzero-scroll` marks this as a scroll container, so its offset is restored on back
+        navigation (getloopscale/loopzero#421). Browsers and react-router only ever restore the
+        DOCUMENT; in a shell like this one the document never scrolls, so without the marker there
+        is nothing to restore. The value is the id — add the attribute to any other element you
+        scroll, with a different value.
+      */}
+      <main data-loopzero-scroll="main" className="flex h-full flex-col overflow-hidden">
         <Outlet />
       </main>
     </div>
