@@ -260,6 +260,12 @@ describe('T5a.1a — leaf-file Web Crypto migration (node:crypto → globalThis.
       // question, answered on the TS AST at scan time, never at request time.
       'packages/loopzero/src/server/scan/detect-agent-policy.ts',
       'packages/loopzero/src/server/scan/module-loader.ts',
+      // The memo the scanners above share (getloopscale/loopzero#417). Node-only by nature rather
+      // than by implementation: its key IS a filesystem fact — `mtimeMs` and `size` — so there is
+      // no Web-Standards version of it to migrate to. It runs where its callers run: `loopzero
+      // build`, `loopzero start` and `loopzero dev`, all Node. A Worker never reaches it, because
+      // #369 bakes the route table at build time rather than scanning a disk it does not have.
+      'packages/loopzero/src/server/scan/file-stamp-cache.ts',
       'packages/loopzero/src/server/jobs/job-scan.ts',
       'packages/loopzero/src/server/cron/cron-scan.ts',
       // Terminal harness — CLI-only render surface (loopzero-ai-first M5).
