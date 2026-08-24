@@ -1,4 +1,5 @@
-import { type UIMessage, type QuickAction } from '@getloopscale/loopzero-ui'
+import { type QuickAction } from '@getloopscale/loopzero-ui'
+import { type UIMessage } from 'loopzero/client'
 import { Sparkles } from 'lucide-react'
 
 import { AGENT } from '../../shared/agent'
