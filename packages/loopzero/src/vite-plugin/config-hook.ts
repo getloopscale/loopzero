@@ -77,42 +77,56 @@ export function runConfigHook(ctx: ConfigHookCtx): Record<string, unknown> {
     },
     resolve: {
       alias: [
-        // Order matters: most-specific first so `loopzero/X` doesn't
-        // get matched by the bare `loopzero` alias.
-        { find: 'loopzero/server', replacement: resolve(ctx.loopZeroSrcDir, `server/index${ext}`) },
-        { find: 'loopzero/client', replacement: resolve(ctx.loopZeroSrcDir, `client/index${ext}`) },
+        // Order still matters — first match wins — but the entries below are
+        // EXACT (#377). A Vite alias whose `find` is a string matches by prefix,
+        // and every replacement here points at a FILE, so the old string form
+        // rewrote `loopzero/client/core` into `…/client/index.ts/core` and the
+        // build died with ENOTDIR. It did that for every subpath nobody had
+        // listed, which made the failure open-ended rather than a typo.
+        { find: /^loopzero\/server$/u, replacement: resolve(ctx.loopZeroSrcDir, `server/index${ext}`) },
+        { find: /^loopzero\/client$/u, replacement: resolve(ctx.loopZeroSrcDir, `client/index${ext}`) },
         {
           // T2.1 (M5 lonely folders) moved the source from
           // `react-query/index.ts` into `client/react-query.ts` (sibling of
           // `client/index.ts`). The package.json export `./react-query`
           // still points at the build artifact `./dist/react-query/index.{js,d.ts}`,
           // but the dev-time source alias must follow the new location.
-          find: 'loopzero/react-query',
+          find: /^loopzero\/react-query$/u,
           replacement: resolve(ctx.loopZeroSrcDir, `client/react-query${ext}`),
         },
         {
-          find: 'loopzero/vite-plugin',
+          find: /^loopzero\/vite-plugin$/u,
           replacement: resolve(ctx.loopZeroSrcDir, `vite-plugin/index${ext}`),
         },
         {
-          find: 'loopzero/adapters/web-shim',
+          find: /^loopzero\/adapters\/web-shim$/u,
           replacement: resolve(ctx.loopZeroSrcDir, `adapters/web-shim${ext}`),
         },
         {
-          find: 'loopzero/adapters/ws-shim',
+          find: /^loopzero\/adapters\/ws-shim$/u,
           replacement: resolve(ctx.loopZeroSrcDir, `adapters/ws-shim${ext}`),
         },
         // T1.2 — devtools entry (DEV only; tree-shaken in build).
         // Source layout: src/devtools/dom/entry.tsx (has /dom/ segment)
         // Dist layout:   dist/devtools/entry.js    (tsup flattens /dom/)
         {
-          find: 'loopzero/devtools/entry',
+          find: /^loopzero\/devtools\/entry$/u,
           replacement: resolve(
             ctx.loopZeroSrcDir,
             ext === '.ts' ? 'devtools/dom/entry.tsx' : 'devtools/entry.js',
           ),
         },
-        { find: 'loopzero', replacement: resolve(ctx.loopZeroSrcDir, `index${ext}`) },
+        // Everything else under the package, by one rule rather than a list that
+        // has to grow with the exports map. The source layout mirrors the
+        // subpath, so `loopzero/cache` is `<src>/cache` and Vite's own extension
+        // resolution finds the file. The two entries above that do NOT mirror it
+        // — react-query moved to a sibling, devtools' source carries a `/dom/`
+        // segment the dist flattens — are matched before this and keep their
+        // mapping.
+        { find: /^loopzero\/(.+)$/u, replacement: resolve(ctx.loopZeroSrcDir, '$1') },
+        // Exact, so a package merely NAMED like ours — `loopzero-anything` — is
+        // left alone. The prefix form ate those too.
+        { find: /^loopzero$/u, replacement: resolve(ctx.loopZeroSrcDir, `index${ext}`) },
       ],
     },
   }
