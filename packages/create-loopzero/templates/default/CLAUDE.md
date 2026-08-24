@@ -9,6 +9,7 @@ This project includes LoopZero-aware skills that activate automatically when you
 | Skill | Triggers when editing | What it provides |
 |-------|----------------------|------------------|
 | loopzero-routes | `server/routes/**` | defineRoute API, Zod validation, HTTP methods, dynamic params |
+| loopzero-gateways | `server/routes/**`, `**/*webhook*` | handleChannelWebhook, the `@getloopscale/loopzero-gateway-*` adapters, signature validation, the onMessage seam |
 | loopzero-agents | `**/*agent*`, `**/*tool*`, `**/*Agent*`, `**/*Tool*` | @Agent, @Tool, @Toolbox decorators, LLM integration |
 | loopzero-database | `**/*schema*`, `**/*db*`, `**/drizzle*`, `**/*migration*`, `**/*seed*` | Drizzle ORM, SQLite, schema patterns, migrations |
 | loopzero-frontend | `app/**` | File-based routing, layouts, loopZeroFetch, useAgent |
