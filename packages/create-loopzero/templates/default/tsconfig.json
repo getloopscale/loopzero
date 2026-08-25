@@ -19,6 +19,7 @@
     "server/**/*.ts",
     "agents/**/*.ts",
     "shared/**/*.ts",
+    ".loopzero/**/*.d.ts",
     "types/**/*.d.ts"
   ]
 }
