@@ -16,6 +16,6 @@
       "@loopcode/shared/*": ["./packages/shared/src/*"]
     }
   },
-  "include": ["packages/*/src/**/*", "tools/**/*", "*.config.ts"],
+  "include": ["packages/*/src/**/*", "packages/*/tools/**/*", "tools/**/*", "*.config.ts"],
   "exclude": ["node_modules", "dist"]
 }

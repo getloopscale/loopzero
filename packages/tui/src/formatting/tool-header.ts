@@ -21,12 +21,86 @@ function oneLine(value: string, max = 120): string {
  * is how the original was written. B-055 carries the wiring with that contract as its evidence.
  */
 
+/**
+ * B-027, MEASURED — the shape that comment said could never arrive does arrive.
+ *
+ * B-027 deleted a `Blocked <cmd>` rendering because its detector keyed on
+ * `{ exitCode: 126, stderr }` and, in its words, "nothing in this repository or the SDK produces
+ * exit code 126, which is a shell convention this product never emits". It also said the shape a
+ * veto takes on the wire "was not measured, and inventing a shape is how the original was written".
+ *
+ * It has now been measured, by rejecting a real approval in the TUI and dumping the event:
+ *
+ *     {"kind":"tool","name":"Ran echo probe2","status":"failed",
+ *      "output":"{\"stdout\":\"\",\"stderr\":\"Tool 'run_shell' denied by human approver\",
+ *                \"exitCode\":126}"}
+ *
+ * `@getloopscale/loopzero-agents@11.0.0` turns a `{block: true, message}` decision into exactly that — camelCase
+ * `exitCode`, 126, and the message on `stderr`. So the deleted detector had the RIGHT shape and the
+ * wrong conclusion about whether it occurs. Keyed on the message rather than on 126 alone, because
+ * 126 is also what a real shell returns for "command not executable" and the two deserve different
+ * words.
+ */
+const DENIED_MARK = 'denied by human approver'
+
+/** The body `shellBody` renders for a rejection — and the mark the header recognises it by. */
+export const REJECTED_BODY = 'rejected — nothing ran'
+
+/**
+ * Whether this event is a call the human refused.
+ *
+ * TWO forms are accepted, and the reason is the order the framework applies things in: since
+ * getloopscale/loopzero-tui#156 the RESULT formatter runs before the header formatter and REPLACES
+ * `output`. So by the time the header sees the event, the runtime's raw payload has already become
+ * `REJECTED_BODY` — and matching only the raw form silently stopped working the moment the upstream
+ * fix landed, which is exactly how it was caught: the body read `rejected — nothing ran` under a
+ * header that still said `Ran echo parity-final`.
+ *
+ * The raw form is kept because `shellBody` only handles `run_shell`; a rejected `apply_patch` or
+ * `edit_file` still arrives with the runtime's own payload.
+ */
+function wasDenied(event: AgentToolEvent): boolean {
+  if (event.status !== 'failed') return false
+  const output = (event as { output?: unknown }).output
+  if (typeof output !== 'string') return false
+  return output === REJECTED_BODY || output.includes(DENIED_MARK)
+}
+
 export function formatToolHeader(
   event: AgentToolEvent,
 ): { name?: string; summary?: string } | undefined {
   const active = event.status === 'running' || event.status === 'pending'
   const input = (event.input ?? {}) as Record<string, unknown>
-  return HEADERS_BY_TOOL.get(String(event.name))?.(input, active)
+  const header = HEADERS_BY_TOOL.get(String(event.name))?.(input, active)
+  if (header === undefined) return undefined
+  if (!wasDenied(event)) return header
+
+  // The past tense was a lie. A rejected call renders `status: "failed"`, and every header here
+  // reads that as "not active" and prints `Ran <cmd>` — for a command that never ran. Whether the
+  // shell executed is the single fact this line exists to convey.
+  return {
+    name: deniedName(String(event.name), input),
+    summary: 'you rejected this call — nothing ran and nothing changed',
+  }
+}
+
+/** `Ran x` → `Rejected x`, per tool, so the noun still matches what was refused. */
+function deniedName(tool: string, input: Record<string, unknown>): string {
+  const cmd = typeof input.command === 'string' ? oneLine(input.command) : ''
+  switch (tool) {
+    case 'run_shell':
+      return `Rejected ${cmd}`.trim()
+    case 'interactive_shell':
+      return 'Rejected the interactive session'
+    case 'write_stdin':
+      return 'Rejected the input to the session'
+    case 'apply_patch':
+      return 'Rejected the patch'
+    case 'edit_file':
+      return 'Rejected the edit'
+    default:
+      return `Rejected ${tool}`
+  }
 }
 
 type Header = { name?: string; summary?: string }
@@ -164,6 +238,15 @@ function planBody(p: ParsedResult): { output: string } | undefined {
 
 function shellBody(p: ParsedResult): { output: string } | undefined {
   if (p.ok === false) return { output: `run_shell: ${errorText(p)}` }
+  // A rejected call, now that the formatter is reached on the failure path at all
+  // (getloopscale/loopzero-tui#156 — the override used to be gated on a field an errored part never
+  // populates, so the raw payload was printed verbatim). The runtime renders the veto as a shell
+  // result with camelCase `exitCode` 126 and the message on `stderr`; `exit_code` below is the
+  // snake_case a real shell run uses, and the two are deliberately not merged — 126 from a real
+  // shell means "not executable", which deserves different words.
+  if (typeof p.stderr === 'string' && p.stderr.includes(DENIED_MARK)) {
+    return { output: REJECTED_BODY }
+  }
   const body = [p.stdout, p.stderr]
     .map((s) =>
       typeof s === 'string' ? s.replace(/\r\n/g, '\n').replace(/\r/g, '').trimEnd() : '',
@@ -175,17 +258,55 @@ function shellBody(p: ParsedResult): { output: string } | undefined {
   return { output: `${body}${suffix}` || '(no output)' }
 }
 
+/**
+ * The keys that settle an approval, shown on the card that asks for one.
+ *
+ * Both references print this and this product printed nothing: Claude Code ends its prompt with
+ * `Enter to confirm · Esc to cancel`, Codex with `Press enter to continue`. Here the card offered
+ * `❯ 1. Yes / 2. No` and left the user to guess whether to type the digit, press Enter, or press
+ * Esc — on a card that is blocking a shell command, which is the worst moment to guess.
+ *
+ * `Esc` is named as REJECT rather than "cancel" because that is what it does: `PermissionPrompt`
+ * documents Esc as yielding the LAST choice's value, and the last choice here is No. Calling it
+ * "cancel" would suggest the question goes away, when in fact the tool call is refused.
+ */
+export const APPROVAL_KEY_HINT = 'Enter to confirm · Esc to reject'
+
+/**
+ * The choice labels on a consent card.
+ *
+ * `PermissionPrompt` defaults to a bare `Yes` / `No`, which names the KEYSTROKE and not the
+ * consequence. Both references say what the answer does — Codex: `1. Yes, continue` / `2. No, quit`;
+ * Claude Code: `1. Yes, I trust this folder` / `2. No, exit`. On a card that is blocking a shell
+ * command against your own checkout, "Yes" alone is the least informative word available.
+ *
+ * `no` stays LAST because `PermissionPrompt` documents Esc as yielding the last choice's value.
+ * Reordering these would silently make Esc approve.
+ */
+export function approvalChoices(deny: string): readonly { value: string; label: string }[] {
+  return [
+    { value: 'yes', label: 'Yes, proceed' },
+    { value: 'no', label: deny },
+  ]
+}
+
 export function formatApproval(pending: { toolName: string; input?: unknown }): {
   toolType: string
   command: string
   description?: string
+  hint: string
+  choices: readonly { value: string; label: string }[]
 } {
+  const shared = { hint: APPROVAL_KEY_HINT, choices: approvalChoices('No, reject this call') }
   const label = APPROVAL_LABELS.get(pending.toolName)
-  if (label !== undefined) return label((pending.input ?? {}) as Record<string, unknown>)
+  if (label !== undefined) {
+    return { ...label((pending.input ?? {}) as Record<string, unknown>), ...shared }
+  }
   return {
     toolType: 'Tool call',
     command: pending.toolName,
     ...(pending.input !== undefined ? { description: JSON.stringify(pending.input) } : {}),
+    ...shared,
   }
 }
 
