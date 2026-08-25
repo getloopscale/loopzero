@@ -6,9 +6,10 @@
   "description": "Code both surfaces need. Neither owns it.",
   "exports": {
     "./agent": "./src/agent.ts",
-    "./diagnostic-sink": "./src/diagnostic-sink.ts"
+    "./diagnostic-sink": "./src/diagnostic-sink.ts",
+    "./turn-error": "./src/turn-error.ts"
   },
   "dependencies": {
-    "@getloopscale/loopzero-agents": "^10.1.0"
+    "@getloopscale/loopzero-agents": "^11.0.0"
   }
 }
