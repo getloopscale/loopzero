@@ -40,7 +40,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@getloopscale/loopzero-sdk-pty": ">=0.2.0 <1.0.0"
+    "@getloopscale/loopzero-sdk-pty": ">=0.3.0 <1.0.0"
   },
   "devDependencies": {
     "tsup": "^8.5.1",
