@@ -1,6 +1,6 @@
 {
   "name": "@getloopscale/loopzero-agents-pty",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "The PTY interactive backend for @getloopscale/loopzero-agents — a separate package so a web application does not compile a terminal it will never open.",
   "repository": {
     "type": "git",
