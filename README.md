@@ -343,6 +343,19 @@ because the dispatcher delegates straight to the agent runtime.
 `HttpStatus` carries the 30 status codes the framework actually uses —
 `HttpStatus.OK`, `HttpStatus.CREATED`, `HttpStatus.TOO_MANY_REQUESTS`, and so on.
 
+### `.plugins([...])` is not `@getloopscale/loopzero-plugin-*`
+
+Two unrelated things wear the word, and both appear in this README:
+
+| | What it is | Where it goes |
+|---|---|---|
+| `@getloopscale/loopzero-plugin-canvas`, `@getloopscale/loopzero-auth-github`, … | **framework** plugins — routes, UI, devtools, CLI verbs | installed in the app, declared in its config |
+| `.plugins([...])` on the builder | **SDK** plugins — `PermissionPlugin`, `Handoff` — they extend the agent | passed through to `Agent.create` |
+
+Installing `@getloopscale/loopzero-plugin-payments` does nothing for an agent; passing `PermissionPlugin` does
+nothing for a route. The SDK's own option additionally has two mutually exclusive forms — see
+[`@getloopscale/loopzero-sdk`'s README](https://github.com/getloopscale/loopzero-sdk#three-things-are-called-plugin).
+
 ## Server Routes
 
 ```typescript
