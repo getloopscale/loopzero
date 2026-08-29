@@ -17,7 +17,7 @@ Common changes, and where they go. See [ARCHITECTURE](./ARCHITECTURE.md) for the
 
 ```ts
 // agents/tools/echo.ts
-import { tool } from 'loopzero/server'
+import { tool } from 'loopzero/server/define'
 import { z } from 'zod'
 
 export const echoTool = tool('echo')
