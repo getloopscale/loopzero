@@ -1,0 +1,14 @@
+{
+  "mode": "pre",
+  "tag": "next",
+  "initialVersions": {
+    "@getloopscale/loopzero-agents": "12.1.0",
+    "@getloopscale/loopzero-agents-pty": "0.2.1",
+    "create-loopzero": "1.25.3",
+    "@getloopscale/loopzero-http": "2.0.0",
+    "@getloopscale/loopzero-presenter": "0.8.0",
+    "@getloopscale/loopzero-tauri": "0.1.2",
+    "loopzero": "0.64.0"
+  },
+  "changesets": []
+}
