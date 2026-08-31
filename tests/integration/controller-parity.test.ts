@@ -30,12 +30,13 @@ const DIST_DIR = join(TEST_ROOT, '.loopzero')
 const CONTROLLER_SRC = `
 import 'reflect-metadata'
 import { z } from 'zod'
-import { Controller, Get, Post, Body, Param } from '@getloopscale/loopzero-http'
+import { Controller, Get, Post, Body, Param, Public } from '@getloopscale/loopzero-http'
 
 const zCreate = z.object({ title: z.string().min(3) })
 const store = [{ id: 1, title: 'seed' }]
 let nextId = 2
 
+@Public()
 @Controller('api/v2/things')
 export class ThingsController {
   @Get(':id')
