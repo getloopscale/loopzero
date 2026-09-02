@@ -16,6 +16,7 @@ data/
 *.swo
 *.pem
 code-review-output
+specs
 # Claude Code kit — LOCAL, never versioned. A tool for whoever develops this, not product
 # code: someone who clones LoopCode gets the agent, not the maintenance scaffolding of the
 # people who write it. Install it with `bash <squad>/scripts/install.sh .` when wanted.

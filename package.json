@@ -51,6 +51,7 @@
   },
   "overrides": {
     "@getloopscale/loopzero-presenter": "^0.8.0",
-    "@getloopscale/loopzero-tui": "^0.78.0"
+    "@getloopscale/loopzero-tui": "^0.79.0",
+    "@getloopscale/loopzero-sdk": "^4.63.3"
   }
 }

@@ -37,3 +37,10 @@ minimumReleaseAgeExclude:
   - '@typescript-eslint/visitor-keys@8.68.0'
   - typescript-eslint@8.68.0
   - '@getloopscale/loopzero-tui@0.78.0'
+
+# The transitive `@getloopscale/loopzero-sdk` is what carries `prompt_cache_key` and the cached-token read
+# (published 4.55.0). `@getloopscale/loopzero-agents` asks for `^4.52.1`, which a stale lock happily satisfied with
+# 4.53.1 while node_modules held a 4.54.0-labelled local tarball — three sources disagreeing about
+# one package. Pinning the floor here makes the resolution answer to something a reader can check.
+overrides:
+  '@getloopscale/loopzero-sdk': '^4.63.3'
