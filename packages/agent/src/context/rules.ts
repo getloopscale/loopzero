@@ -53,11 +53,39 @@ export function loadRules(
   warn: WarnFn = (m) => process.stderr.write(`${m}\n`),
   budget: TraversalBudget = DEFAULT_BUDGET,
 ): { text: string; count: number } {
+  return loadRulesFrom(cwd, join('.loopzero', 'rules'), warn, budget)
+}
+
+/**
+ * The operator's own rules — `~/.loopcode/rules/` (#65).
+ *
+ * `.loopcode` and not `.loopzero`, and the difference is not cosmetic: `.loopzero/` inside a PROJECT
+ * is the framework's directory, but what this product owns in the operator's home is `.loopcode/` —
+ * where `config.toml`, `auth.json` and `AGENTS.md` already live. A user rule is the operator's file,
+ * not the framework's.
+ *
+ * Read OUTSIDE the trust gate, for the reason `user-agents-md.ts` sets out at length: that gate asks
+ * whether this repository's code is trusted, and nobody's home directory is the repository.
+ */
+export function loadUserRules(
+  home: string,
+  warn: WarnFn = (m) => process.stderr.write(`${m}\n`),
+  budget: TraversalBudget = DEFAULT_BUDGET,
+): { text: string; count: number } {
+  return loadRulesFrom(home, join('.loopcode', 'rules'), warn, budget)
+}
+
+function loadRulesFrom(
+  cwd: string,
+  root: string,
+  warn: WarnFn,
+  budget: TraversalBudget,
+): { text: string; count: number } {
   requirePositiveBudget(budget)
 
   const tree = loadInstructionTree({
     cwd,
-    roots: [join('.loopzero', 'rules')],
+    roots: [root],
     // See § 3 — the walk is bounded by depth and file count, the ceilings this product declares.
     budget: {
       maxDepth: budget.maxDepth,
