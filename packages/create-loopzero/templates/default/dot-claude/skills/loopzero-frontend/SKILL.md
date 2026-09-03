@@ -3,7 +3,7 @@ name: loopzero-frontend
 description: LoopZero frontend — file-based routing, layouts, loopZeroFetch typed client, useAgent, React patterns
 user-invocable: false
 paths:
-  - 'app/**'
+  - 'src/app/**'
 ---
 
 # LoopZero Frontend (React + File-Based Routing)
