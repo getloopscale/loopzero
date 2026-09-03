@@ -39,7 +39,7 @@ node dist/loopcode.mjs sessions gc
 | `@loopcode/agent`  | The composition of the SDK with this product's policy. Not a library of agents — the SDK is `@getloopscale/loopzero-agents`; this is what decides how it behaves. | `@loopcode/agent/config`, `/auth`, `/session`, `/hooks`, … |
 | `@loopcode/shared` | Shutdown, the diagnostic sink, the agent seam.                                                                                                      | `@loopcode/shared/shutdown`, `/diagnostic-sink`, `/agent`  |
 | `@loopcode/tui`    | Ink + React. Owns nothing about the agent beyond driving it.                                                                                        | `npm run dev`                                              |
-| `@loopcode/cli`    | Headless. Five modes: `run`, `resume`, `review`, `goal`, `sessions gc`.                                                                             | `npm run exec`                                             |
+| `@loopcode/cli`    | Headless. Six modes: `run`, `resume`, `review`, `goal`, `sessions gc`, `doctor` (prints the RESOLVED state for a support session; exits non-zero on a failure, never prints a credential).                                                                             | `npm run exec`                                             |
 
 ## Where configuration lives
 
