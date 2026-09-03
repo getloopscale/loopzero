@@ -6,11 +6,24 @@
  * `✓ credential: present`. A diagnostic whose whole job is to say whether the product is ready to
  * run reported a green tick on the one thing that was going to fail first.
  */
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { describe, expect, it } from 'vitest'
+import { afterAll, describe, expect, it } from 'vitest'
+
+/**
+ * Scratch roots, removed when the file finishes.
+ *
+ * MEASURED 2026-09-03: /tmp held 2 773 leaked `loopcode-*` directories from suites that create one
+ * per case and never remove it. Sixteen other test files here already clean up, so this follows the
+ * convention rather than inventing one, and the cost of skipping it is paid once per test on every
+ * machine that ever runs the suite.
+ */
+const roots: string[] = []
+afterAll(() => {
+  for (const r of roots) rmSync(r, { recursive: true, force: true })
+})
 
 import { credentialState } from './doctor.js'
 
@@ -18,6 +31,7 @@ const NOW = 1_700_000_000_000
 
 function credentialFile(contents: string): string {
   const dir = mkdtempSync(join(tmpdir(), 'loopcode-doctor-'))
+  roots.push(dir)
   const path = join(dir, 'auth.json')
   writeFileSync(path, contents)
   return path
