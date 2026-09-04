@@ -48,7 +48,7 @@ minimumReleaseAgeExclude:
   - '@typescript-eslint/visitor-keys@8.68.0'
   - typescript-eslint@8.68.0
   - '@getloopscale/loopzero-tui@0.78.0 || 0.80.0'
-  - '@getloopscale/loopzero-sdk@5.0.0-next.1'
+  - '@getloopscale/loopzero-sdk@5.0.0-next.4'
 
 # The transitive `@getloopscale/loopzero-sdk` is what carries `prompt_cache_key` and the cached-token read
 # (published 4.55.0). `@getloopscale/loopzero-agents` asks for `^4.52.1`, which a stale lock happily satisfied with
@@ -67,4 +67,4 @@ minimumReleaseAgeExclude:
 # is what lets agents resolve the newer SDK. Verified in the installed tree, not on paper: agents
 # resolves to `@getloopscale+loopzero-sdk@5.0.0-next.1`, typecheck clean, 776 tests green.
 overrides:
-  '@getloopscale/loopzero-sdk': '5.0.0-next.1'
+  '@getloopscale/loopzero-sdk': '5.0.0-next.4'
