@@ -1,3 +1,4 @@
+import { homedir } from 'node:os'
 import { join } from 'node:path'
 
 import { LoopZeroAgentError } from '@getloopscale/loopzero-agents'
@@ -10,6 +11,33 @@ import { LoopZeroAgentError } from '@getloopscale/loopzero-agents'
  * by default would strand all of it.
  */
 export const DEFAULT_HOME_DIR = '.loopzero'
+
+/**
+ * The root this product used for the operator's config, instructions and credentials before
+ * `home_dir` existed. READ, never written.
+ *
+ * `#65` argued the split — "`.loopzero/` inside a PROJECT is the framework's directory, but what this
+ * product owns in the operator's home is `.loopcode/`" — and that argument was sound while there was
+ * no way to name one root. `home_dir` is that way, and keeping a second root it cannot reach makes
+ * the key a half-truth. The split had already cost a duplicated credential store: measured
+ * 2026-09-04, `~/.loopzero/auth.json` sat nine days stale beside the live `~/.loopcode/auth.json`,
+ * unread and unrotated.
+ */
+export const LEGACY_HOME_DIR = '.loopcode'
+
+/**
+ * The one directory this product keeps its state in, under the operator's home.
+ *
+ * `LOOPZERO_HOME` is read rather than the config key because both surfaces install it at bootstrap
+ * from that key, and the SDK reads the same variable — one resolved answer instead of a second
+ * resolution that can disagree with the first.
+ */
+export function homeStateDir(
+  env: Record<string, string | undefined> = process.env,
+  home: string = homedir(),
+): string {
+  return env.LOOPZERO_HOME ?? join(home, DEFAULT_HOME_DIR)
+}
 
 /**
  * Its own error rather than `ConfigError`, and the reason is structural.
