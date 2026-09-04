@@ -3,11 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Surface 1 — the terminal UI.",
+  "description": "Surface 1 \u2014 the terminal UI.",
   "dependencies": {
     "@loopcode/agent": "*",
     "@loopcode/shared": "*",
-    "@getloopscale/loopzero-agents": "^12.1.0",
+    "@getloopscale/loopzero-agents": "13.0.0-next.0",
     "@getloopscale/loopzero-tui": "^0.80.0",
     "ink": "^7.1.0",
     "lowlight": "^3.0.0",
