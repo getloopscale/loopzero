@@ -1,6 +1,7 @@
 import { getTuiRoot } from './agent-session/index.js'
 import { TUI_MAX_FPS } from './rendering/index.js'
 import { drainAll, installStderrGuard, installTerminalTitle } from './terminal-io/index.js'
+import { homedir } from 'node:os'
 import { join } from 'node:path'
 
 import { render } from 'ink'
@@ -12,7 +13,7 @@ import { setDiagnosticsSink } from '@getloopscale/loopzero-agents'
 import { installDiagnosticSink } from '@loopcode/shared/diagnostic-sink'
 import { setWorkingDirectory, workingDirectory } from './working-directory.js'
 import { guardedSweepStart } from '@loopcode/agent/session'
-import { resolveEffectiveConfig } from '@loopcode/agent/config'
+import { installConfiguredHome, resolveEffectiveConfig } from '@loopcode/agent/config'
 
 installDiagnosticSink(setDiagnosticsSink)
 
@@ -29,6 +30,16 @@ if (typeof process.loadEnvFile === 'function') {
 // twenty-three, and a second write throws rather than leaving trust and configuration describing
 // different directories.
 setWorkingDirectory(process.cwd())
+
+// AFTER the working directory is set and BEFORE anything resolves an SDK path: this decides which
+// directory the transcripts, the trust store and the collector all use, and it needs the cwd the
+// operator selected rather than the one the process started in.
+installConfiguredHome({
+  env: process.env,
+  home: homedir(),
+  read: () => resolveEffectiveConfig({ cwd: workingDirectory() }),
+  onWarn: (m) => process.stderr.write(`${m}\n`),
+})
 
 installStderrGuard(join(workingDirectory(), '.loopzero', 'tui-stderr.log'))
 
