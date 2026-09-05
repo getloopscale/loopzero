@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [create-loopzero 2.0.0-next.1] - 2026-09-04
+
+### Changed
+
+- **scaffold:** `LOOPZERO.md` ships at `.loopzero/LOOPZERO.md` rather than the project root, and the file
+  now carries a section explaining that choice. A root `LOOPZERO.md` is only discovered by SDK 5.x,
+  and the template pins `@getloopscale/loopzero-sdk` at `^4.52.1` — so a root file would be read by nothing in
+  a freshly generated project. Placing it where the pinned SDK looks means the scaffold works as
+  generated; the explanation is in the file so the next person moving it knows what has to change
+  first (#642).
+
 ## [create-loopzero 2.0.0-next.0, @getloopscale/loopzero-agents 13.0.0-next.0, @getloopscale/loopzero-http 2.1.0-next.0, loopzero 0.65.0-next.1] - 2026-09-04
 
 ### Added
