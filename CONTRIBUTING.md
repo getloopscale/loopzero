@@ -1,0 +1,68 @@
+# Contributing
+
+The conventions this repository enforces live in the code that enforces them — `npm run lint`
+chains six gates, `npm test` runs the suite, and every gate's reasoning is in its own source. This
+file holds the one thing no gate can check: **how to know that what you measured is what runs.**
+
+## Verifying a change
+
+`npm run lint && npm run typecheck && npm test && npm run depcruise` before a commit. `npm run build`
+before believing anything about the binary.
+
+Green gates are necessary and not sufficient. For a change that alters what the product *does* —
+a dependency bump, a new option reaching the framework, anything about what the agent can read —
+exercise the built binary in a throwaway project. The suite mocks the boundary this kind of change
+crosses, which is exactly why it stays green through the failure.
+
+## Two ways a careful measurement still lies
+
+Both of these happened here, hours apart, and neither is caught by being more careful with the
+measurement itself. The fault is upstream of it.
+
+### A compound command can skip the step that gave the rest its meaning
+
+```bash
+npm run build && rm -rf "$P/.loopzero/skills" && run-the-probe   # DON'T
+```
+
+That line reads as "rebuild, then measure". A repository hook refuses the `rm -rf`, the shell
+aborts, and the probe runs against the previous binary. The result was reproducible three times
+and described a defect that did not exist — an upstream issue was filed and had to be retracted.
+
+Run the destructive step and the verification as **separate commands**, and prove the build landed
+rather than assuming it:
+
+```bash
+npm run build
+grep -c MY_PROBE_MARKER dist/loopcode.mjs      # 1, or the probe is measuring the old binary
+```
+
+### Two legitimate artifacts can disagree, and only one is executed
+
+`AgentBuilder.build()` returns a definition carrying the raw declaration; `compileAgentDefinition`
+returns the compiled options carrying the resolved decision. Both are real, both are inspectable,
+and reading the first while the runtime uses the second produced a second wrong report the same day.
+
+`tools/check-sdk-pin.mjs` has the same shape by design: it compares declarations across three
+manifests and reported "one pin, agreed" while the installed tree still held the previous version.
+It is doing its job — it cannot see an install that did not happen.
+
+So the question is not *"did I inspect an artifact?"* but **"which artifact does the system
+execute?"** Answer it by following the call path, or by instrumenting the real call site and
+rebuilding.
+
+## Filing upstream
+
+This product is built on `@getloopscale/loopzero-*`, and a finding often belongs to a repository that is not this
+one. Before filing: reproduce against the **published** artifact, not a local checkout; search the
+target tracker for a duplicate; and state the measurement, not the conclusion drawn from it.
+
+If a maintainer cannot reproduce your report, that is data. Two upstream reports from this
+repository were retracted after the owning session refused to fix a defect it could not observe —
+in both cases the cause was on this side, and a "fix" there would have hidden it.
+
+## Changelog
+
+`CHANGELOG.md` is written for the person consuming this product, not for the person who changed it.
+Reasoning about how a change was measured belongs in the commit message and in the source; what the
+entry owes the reader is what became different for them.
