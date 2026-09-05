@@ -19,8 +19,10 @@
   },
   "dependencies": {
     "@loopcode/shared": "*",
-    "@getloopscale/loopzero-agents": "^11.0.0",
+    "@getloopscale/loopzero-agents": "13.0.0-next.0",
+    "@getloopscale/loopzero-agents-pty": "^0.2.1",
     "smol-toml": "^1.7.0",
-    "zod": "^4.0.0"
+    "zod": "^4.0.0",
+    "@getloopscale/loopzero-sdk": "5.0.1"
   }
 }

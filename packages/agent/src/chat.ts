@@ -1,5 +1,9 @@
+import { homedir } from 'node:os'
 import { AgentBuilder, ConfigurationError, loadMcpJson } from '@getloopscale/loopzero-agents'
-import { wiredCapabilities, type WiredCapabilities } from './wired-capabilities.js'
+
+import { mcpScopes } from './mcp-scopes.js'
+import { wiringRecord } from './composition-record.js'
+import type { WiredCapabilities } from './wired-capabilities.js'
 import { memoryEnabledForSession } from './memory-switch.js'
 import { sandboxModeForSession } from './sandbox-switch.js'
 import { withSandboxMode } from './config/effective-config.js'
@@ -16,11 +20,11 @@ import type { CustomTool } from '@getloopscale/loopzero-agents'
 import { Provider } from '@getloopscale/loopzero-agents'
 import type { InteractiveBackend } from '@getloopscale/loopzero-agents/interactive'
 
-import { PtyInteractiveBackend } from '@getloopscale/loopzero-agents/pty'
+import { PtyInteractiveBackend } from '@getloopscale/loopzero-agents-pty'
 import { z } from 'zod'
 
-import { MAX_AGGREGATE, agentsMdChain, composeInstructions, loadAgentsMd } from './context/index.js'
-import { loadRules } from './context/index.js'
+import { MAX_AGGREGATE, composeInstructions, loadAgentsMd, loadUserAgentsMd } from './context/index.js'
+import { loadRules, loadUserRules } from './context/index.js'
 import {
   resolveEffectiveConfig,
   type EffectiveConfig,
@@ -39,7 +43,9 @@ import { MAX_PTY_SESSIONS } from './pty/index.js'
 import type { SessionPtyOwner } from './pty/index.js'
 import { ToolRegistry, resolveToolScope } from './tools/index.js'
 import { declareAgent, toolsNamed } from './composition/agent-spec.js'
-import { projectSettingsPosture, projectSourceAllowed } from './config/project-source.js'
+import { settingSourcesFor } from './setting-sources.js'
+
+
 
 /** B-055 — told when a PreToolUse hook blocks a tool call, so a surface can render it. */
 export type HookVetoListener = (veto: { tool: string; reason: string }) => void
@@ -127,7 +133,7 @@ export function buildChatAgent(overrides: {
   // to be loaded inside the chain, where the result was passed to `.mcp()` and then unreachable —
   // which is why every listing that wanted it had to re-read the file and could disagree with what
   // actually ran.
-  const mcpServers = mcpServersFor(posture, cwd, overrides?.onMcpWarn)
+  const mcp = mcpScopes(posture, cwd, overrides?.onMcpWarn)
 
   const chain = withShellAndProjectEntities(withWrites, {
     registry,
@@ -138,25 +144,14 @@ export function buildChatAgent(overrides: {
     modelId,
     writePolicy,
     cwd,
-    mcpServers,
+    mcpServers: mcp.servers,
     searchConfigured,
   })
 
   // Derived from the SAME values the builder just received, at the point it received them. That is
   // the DoD bullet B-071 was reopened for: not a second read of config, but a record of the
   // decision.
-  const wired = wiredCapabilities({
-    posture,
-    projectSourcesAllowed: projectSourceAllowed(posture.allows),
-    mcpServers,
-    configuredSkills: cfg.skills,
-    hookEvents: configuredHookEvents(cfg),
-    // The same walk `projectDocument` runs below, so the record and the prompt cannot name
-    // different files. Paths only — the record is a listing, never a copy of the instructions.
-    agentsMdFiles: agentsMdChain(cwd),
-    // Already carries the session override — `chatContext` applied it once, above.
-    sandboxMode: cfg.sandbox_mode,
-  })
+  const wired = wiringRecord(posture, cwd, cfg, mcp)
 
   overrides?.onWired?.(wired)
 
@@ -173,16 +168,6 @@ export function buildChatAgent(overrides: {
  * list here and is surfaced by the consent gate, which already reports it (B-039) — this record is
  * not the place to raise it a second time.
  */
-function configuredHookEvents(cfg: EffectiveConfig): readonly string[] {
-  try {
-    // B-071 — event AND command: a listing that showed only the event would tell a user something
-    // is allowed to block them without saying what runs, which is the half that matters when the
-    // directory came from a clone.
-    return parseHooks(cfg.hooks).map((h) => `${h.event}  ${h.command}`)
-  } catch {
-    return []
-  }
-}
 
 function chatContext(overrides: {
   posture?: TrustPosture
@@ -222,9 +207,24 @@ function resolveInteractiveBackend(
   )
 }
 
+/**
+ * The instruction document, in precedence order: the operator's, then the repository's.
+ *
+ * The USER layer is outside the trust gate on purpose (#65). That gate is the defence against a
+ * repository hijacking the agent through instructions, and it answers "do I trust the code in this
+ * directory?" — a question about `~/.loopcode/AGENTS.md` that has no meaning, since nobody's home
+ * directory is the directory in question. `settingSourcesFor` already keeps `user: true` through an
+ * untrusted cwd for exactly this reason.
+ *
+ * Project LAST, so it wins: the two are concatenated, and the closer instruction is the one the
+ * model reads last. Same order the config layers already resolve in, and the same one the README
+ * states for them.
+ */
 function projectDocument(posture: TrustPosture, cwd: string): string {
-  if (!posture.allows.agentsMd) return ''
-  return [loadAgentsMd(cwd), loadRules(cwd).text].filter(Boolean).join('\n\n')
+  const home = homedir()
+  const user = [loadUserAgentsMd(home), loadUserRules(home).text].filter(Boolean).join('\n\n')
+  if (!posture.allows.agentsMd) return user
+  return [user, loadAgentsMd(cwd), loadRules(cwd).text].filter(Boolean).join('\n\n')
 }
 
 function resolveProviderPlugins(
@@ -353,7 +353,7 @@ function withShellAndProjectEntities(
         ),
       )
       // M14 — interactive session as a surface-agnostic built-in from @getloopscale/loopzero-agents/tools, backed by the
-      // injected @getloopscale/loopzero-agents/pty (local node-pty). `interactive_shell` starts a REPL/prompting session;
+      // injected @getloopscale/loopzero-agents-pty (local node-pty). `interactive_shell` starts a REPL/prompting session;
       // `write_stdin` drives it. Both gated below. Replaces the bespoke run_shell-interactive + write_stdin.
       // M101 #188 — OUR `interactive_shell`: the SDK's collapses `MaxSessionsError` into
       // `{"ok":false,"error":"interactive_unavailable"}`, so `max`/`liveSessionIds` — the only
@@ -662,48 +662,7 @@ function profileTools(
   }
 }
 
-/**
- * Which on-disk config roots this build may read.
- *
- * Lifted out of the chain for one mechanical reason and one better one: the ternary took
- * `buildChatAgent` from 10 to 11 cyclomatic complexity, over the lint ceiling — and a TRUST decision
- * buried in a builder link is where nobody looks when they ask "why did this repo manage to load
- * hooks?".
- *
- * `project` is OMITTED, not passed with a denying posture. The framework REFUSES a
- * requested-but-ungranted `project` — right for a caller that asked, and this build is not asking.
- * An untrusted directory here has always degraded to user-only and kept working; passing the grant
- * unconditionally would turn that into a hard failure on every untrusted repo. Omitting a root is
- * not enabling it.
- */
-function settingSourcesFor(posture: TrustPosture): {
-  user: true
-  project?: { trustedBy: ReturnType<typeof projectSettingsPosture> }
-} {
-  return projectSourceAllowed(posture.allows)
-    ? { user: true, project: { trustedBy: projectSettingsPosture(posture) } }
-    : { user: true }
-}
 
-/**
- * The MCP servers this build will start — or none.
- *
- * Lifted out for the same reason as `settingSourcesFor`: it is a TRUST GATE, and a gate buried in a
- * ternary inside a 60-line function is where nobody looks. An MCP server is local process execution
- * at agent init, before any per-tool approval exists to refuse it.
- *
- * `onWarn` travels with it deliberately. Without it the framework sends warnings to stderr — which
- * under the TUI is a log file nobody has open — while `/mcp` cheerfully lists the servers that DID
- * load and never says one was ignored.
- */
-function mcpServersFor(
-  posture: TrustPosture,
-  cwd: string,
-  onWarn?: (warning: string) => void,
-): ReturnType<typeof loadMcpJson> {
-  if (!posture.allows.mcp) return {}
-  return loadMcpJson(cwd, { onWarn })
-}
 
 /**
  * Whether a web-search PROVIDER is actually reachable — and therefore whether `web_search` is
