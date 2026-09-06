@@ -1,6 +1,6 @@
 {
   "name": "loopcode",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "packageManager": "pnpm@11.22.0",
   "private": true,
   "type": "module",
