@@ -39,7 +39,7 @@ async function buildGoalAgent({
   const { createUpdateGoalTool } = await import('@loopcode/agent/goal')
   const { resolveCredentialForModel } = await import('@loopcode/agent/auth')
   return toAgentFactory(
-    buildChatAgent({
+    await buildChatAgent({
       cwd,
       config: cfg,
       posture,
