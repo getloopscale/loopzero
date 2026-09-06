@@ -33,7 +33,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@getloopscale/loopzero-sdk": "5.1.0",
+    "@getloopscale/loopzero-sdk": "5.2.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@vitest/coverage-v8": "^4.1.11",
