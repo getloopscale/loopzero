@@ -14,9 +14,33 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
-/** Where `config-commands.ts` looks. Shared so the two cannot diverge. */
-export function subagentDir(cwd: string): string {
-  return join(cwd, '.loopzero', 'agents')
+/**
+ * Where subagents live, in the order they are searched.
+ *
+ * Two directories since #72, because the SDK already discovers both — its filebase returns
+ * `[join(cwd, LOOPZERO_DIR_LITERAL), join(cwd, CLAUDE_DIR_NAME)]`, and a skill declared only under
+ * `.claude/` was measured working end to end. So a subagent there could already be delegated to
+ * while this listing said it did not exist.
+ *
+ * Shared with `config-commands.ts` so the two cannot diverge. That sharing is the whole point of the
+ * function and it is why BOTH sides had to widen together: B-072's own words are that "a listing
+ * derived independently is a second source of truth, and the two drift" — widening the listing alone
+ * would have recreated exactly that, pointing at the other directory.
+ */
+export function subagentDirs(cwd: string): readonly string[] {
+  return [join(cwd, '.loopzero', 'agents'), join(cwd, '.claude', 'agents')]
+}
+
+/**
+ * The file that defines `name`, or `undefined` when nothing does.
+ *
+ * The resolver the router uses, so a listed subagent is by construction one the router can follow.
+ * First match wins: a repository that keeps the same file in both places has ONE subagent.
+ */
+export function subagentPath(cwd: string, name: string): string | undefined {
+  return subagentDirs(cwd)
+    .map((dir) => join(dir, `${name}.md`))
+    .find((p) => existsSync(p))
 }
 
 /**
@@ -26,17 +50,22 @@ export function subagentDir(cwd: string): string {
  * defines no subagents" is the normal case, not an error to raise at someone opening a listing.
  */
 export function listSubagents(cwd: string): string[] {
-  const dir = subagentDir(cwd)
-  if (!existsSync(dir)) return []
-  let entries: string[]
-  try {
-    entries = readdirSync(dir)
-  } catch {
-    return []
+  const names = new Set<string>()
+  for (const dir of subagentDirs(cwd)) {
+    if (!existsSync(dir)) continue
+    let entries: string[]
+    try {
+      entries = readdirSync(dir)
+    } catch {
+      continue
+    }
+    for (const entry of entries) {
+      if (!entry.endsWith('.md')) continue
+      const name = entry.slice(0, -'.md'.length)
+      // A Set rather than a list: the same name in both directories is ONE subagent, and the router
+      // resolves it to one file. Listing it twice would promise a choice that does not exist.
+      if (name.length > 0) names.add(name)
+    }
   }
-  return entries
-    .filter((name) => name.endsWith('.md'))
-    .map((name) => name.slice(0, -'.md'.length))
-    .filter((name) => name.length > 0)
-    .sort((a, b) => a.localeCompare(b))
+  return [...names].sort((a, b) => a.localeCompare(b))
 }

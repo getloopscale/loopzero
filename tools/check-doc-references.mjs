@@ -1,0 +1,113 @@
+/**
+ * Every repository path the README cites resolves — or is deliberately ignored.
+ *
+ * B-134 was a citation to `docs/adr/0002-cycle-artifacts-are-promoted-to-docs.md`, offered as the
+ * record of a decision. The file did not exist, was not tracked, and was not gitignored — so a
+ * reader who cloned and asked why the toolchain was absent was sent to a document they could not
+ * open. It was fixed by hand, and nothing stopped the next one.
+ *
+ * That is the shape B-150 named: a guarantee written into a Definition of Done is not a gate. This
+ * is the gate.
+ *
+ * A path that IS gitignored passes. `.claude/` is local by design, and citing it is a deliberate
+ * choice about what the reader can see — different from a citation that resolves to nothing.
+ */
+import { execFileSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+
+/**
+ * Paths the README DESCRIBES rather than cites, with the reason each is here.
+ *
+ * The distinction is real and the gate cannot see it: a citation says "the record is there", while a
+ * description says "a file of this name plays this role". Getting it wrong in the permissive
+ * direction is what B-134 was; getting it wrong in the strict direction makes the gate unusable and
+ * it gets removed. Each entry names why, because an unexplained exemption is how a guard rots.
+ */
+const DESCRIBED_NOT_CITED = new Map([
+  [
+    'AGENTS.md',
+    'the instruction file an operator may put in THEIR project — described in the configuration ' +
+      'table, not a record in this repository',
+  ],
+  [
+    'LOOPZERO.md',
+    'same reason as AGENTS.md: a name the loader reads from the OPERATOR\'s repository. Added when ' +
+      'the chain became LOOPZERO.md > AGENTS.md > CLAUDE.md — documenting a name we read is not the ' +
+      'same as citing a file we have.',
+  ],
+  [
+    'CLAUDE.md',
+    'same reason again, and the one that matters most: this file exists precisely so a repository ' +
+      'we did NOT write steers the agent. Requiring it here would mean the README could not ' +
+      'describe the interop it just gained.',
+  ],
+])
+
+/** Backticked paths that look like repository files, not URLs, globs or shell fragments. */
+// Foreign extensions (`rs`, `go`, `py`, `rb`, `java`, `sh`) are here deliberately. The list used to
+// hold only what THIS repository writes, so a citation INTO a peer project — the exact thing a
+// parity or provenance note contains — was invisible to the guard. Measured 2026-09-03: a Rust path
+// into the gitignored study clone passed clean.
+const PATH_RE =
+  /`([A-Za-z0-9_][A-Za-z0-9_./-]*\.(?:md|ts|tsx|mjs|cjs|json|yaml|yml|toml|rs|go|py|rb|java|sh))`/g
+
+export function citedPaths(markdown) {
+  return [...new Set([...markdown.matchAll(PATH_RE)].map((m) => m[1]))]
+}
+
+export function isIgnored(path, runGit = (args) => execFileSync('git', args, { encoding: 'utf8' })) {
+  try {
+    runGit(['check-ignore', '-q', path])
+    return true
+  } catch {
+    return false
+  }
+}
+
+/**
+ * A cited path is dangling when a person who CLONES this repository cannot open it.
+ *
+ * That is two conditions, and the second was originally written backwards. Absent from disk is the
+ * obvious one. Present but GITIGNORED is the other, and it is worse rather than exempt: the file is
+ * guaranteed missing for every reader who is not sitting at this checkout, permanently. `ignored`
+ * was an escape here until 2026-09-03, which admitted precisely the defect the guard was built for
+ * — B-134 was a citation to `rules/public-copy.md`, and writing it as `.claude/rules/public-copy.md`
+ * would have passed.
+ *
+ * `exists` and `ignored` are injected so the rule can be tested without a filesystem — the guard
+ * that has no test is the one that reports clean over anything.
+ */
+export function danglingReferences(paths, { exists = existsSync, ignored = isIgnored } = {}) {
+  return paths.filter((p) => !DESCRIBED_NOT_CITED.has(p) && (!exists(p) || ignored(p)))
+}
+
+/**
+ * CHANGELOG.md is deliberately NOT checked, and the reason is worth writing down because the
+ * omission looks like one.
+ *
+ * It was tried on 2026-09-03 — the CHANGELOG had been found citing a path into the gitignored study
+ * clone, the same defect this guard exists for — and the extension produced 72 findings, 34 of them
+ * still unresolvable after matching by filename suffix. Reading them is what settled it: the
+ * CHANGELOG legitimately names `config.toml` and `auth.json` (files the USER has, not this repo),
+ * `package-lock.json` (a file an entry describes DELETING), several under the gitignored `.claude/`,
+ * and `docs/adr/0002-…` inside the very entry that records B-134 as a defect.
+ *
+ * A changelog is a historical narrative. "Must resolve in a fresh clone TODAY" is a category error
+ * against a document whose job is to describe what was true then, and a gate that fires 34 times on
+ * correct prose is a gate someone turns off — taking the README check with it.
+ */
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const quiet = process.argv.includes('--quiet')
+  const file = 'README.md'
+  const dangling = danglingReferences(citedPaths(readFileSync(file, 'utf8')))
+  if (dangling.length > 0) {
+    process.stderr.write(
+      `${file} cites ${String(dangling.length)} path(s) a reader who clones cannot open:\n` +
+        dangling.map((p) => `  ${p}\n`).join('') +
+        'A citation that resolves to nothing reads as a record that exists (B-134).\n',
+    )
+    process.exit(1)
+  }
+  if (!quiet) process.stdout.write(`${file}: every cited path resolves in a fresh clone\n`)
+}

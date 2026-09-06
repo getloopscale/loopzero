@@ -12,20 +12,40 @@ import process from 'node:process'
 import { homedir } from 'node:os'
 import { existsSync, readFileSync } from 'node:fs'
 
+// From the package entry, not `@loopcode/agent/doctor`: that subpath is NOT in the package's
+// `exports` map, and `tsconfig.json` maps `@loopcode/agent/*` straight onto `src/*` — so TypeScript
+// resolves it happily and the bundle would fail at runtime. README.md names this exact trap.
+import type { CredentialState } from '@loopcode/agent'
+
 /** Presence only — the file is opened to tell "absent" from "corrupt", never to read a secret. */
-function credentialState(path: string): 'present' | 'absent' | 'unreadable' {
+/**
+ * What the stored credential is, WITHOUT reading its value.
+ *
+ * The expiry check is the point. Parsing the file and returning `present` reported `✓ credential:
+ * present` for an OAuth token ten days past its expiry (measured 2026-08-25) — a green tick on the
+ * one thing that was going to fail first.
+ *
+ * `expires` is optional and its absence is not expiry: an API-key credential has no expiry at all,
+ * and treating a missing field as expired would warn every key user about a problem they cannot
+ * have. Only a number in the past counts. `now` is injected so the boundary is testable without
+ * waiting for a real token to age.
+ */
+export function credentialState(path: string, now: number = Date.now()): CredentialState {
   if (!existsSync(path)) return 'absent'
+  let parsed: unknown
   try {
-    JSON.parse(readFileSync(path, 'utf8'))
-    return 'present'
+    parsed = JSON.parse(readFileSync(path, 'utf8'))
   } catch {
     return 'unreadable'
   }
+  const expires = (parsed as { expires?: unknown }).expires
+  return typeof expires === 'number' && expires <= now ? 'expired' : 'present'
 }
 
 export async function doctorCommand(opts: { json: boolean; cd?: string }): Promise<void> {
   const agent = await import('@loopcode/agent')
-  const { authFilePath } = await import('@loopcode/agent/auth')
+  const { authFilePath, strayCredentialFiles } = await import('@loopcode/agent/auth')
+  const { skillsOnDisk } = await import('@loopcode/agent')
   const { resolveEffectiveConfig, resolveTrustPosture } = await import('@loopcode/agent/config')
   const cwd = opts.cd ?? process.cwd()
 
@@ -40,6 +60,7 @@ export async function doctorCommand(opts: { json: boolean; cd?: string }): Promi
     mcpServers: {},
     configuredSkills: [],
     hookEvents: [],
+    agentsMdFiles: [],
     sandboxMode: cfg.sandbox_mode,
   })
   agent.buildChatAgent({ cwd, surface: 'headless', onWired: (w) => (wired = w) })
@@ -56,6 +77,14 @@ export async function doctorCommand(opts: { json: boolean; cd?: string }): Promi
     // either way, but computing the path a second way here would be the divergence a diagnostic
     // must never introduce — it would report on a file the product does not use.
     credential: credentialState(authFilePath(homedir(), process.env)),
+    // #72 — the split between our two state directories left a credential behind once already:
+    // `~/.loopzero/auth.json`, written by the SDK before `installAuthHome` pointed it at ours, then
+    // read by nothing and rotated by nothing. The store is deliberately NOT moved — that is the one
+    // step of the unification that can log an operator out — so the leftover is made visible.
+    strayCredentials: strayCredentialFiles(homedir(), process.env),
+    // #67 — the skills row is the DECLARED list, so it ticked green for a name with no SKILL.md and
+    // said nothing about a file no configuration named. This holds the two against each other.
+    skillsOnDisk: skillsOnDisk(cwd, cfg.skills),
     wired,
   })
   const result = agent.diagnose(checks)

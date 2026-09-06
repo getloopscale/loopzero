@@ -39,38 +39,133 @@ node dist/loopcode.mjs sessions gc
 | `@loopcode/agent`  | The composition of the SDK with this product's policy. Not a library of agents — the SDK is `@getloopscale/loopzero-agents`; this is what decides how it behaves. | `@loopcode/agent/config`, `/auth`, `/session`, `/hooks`, … |
 | `@loopcode/shared` | Shutdown, the diagnostic sink, the agent seam.                                                                                                      | `@loopcode/shared/shutdown`, `/diagnostic-sink`, `/agent`  |
 | `@loopcode/tui`    | Ink + React. Owns nothing about the agent beyond driving it.                                                                                        | `npm run dev`                                              |
-| `@loopcode/cli`    | Headless. Five modes: `run`, `resume`, `review`, `goal`, `sessions gc`.                                                                             | `npm run exec`                                             |
+| `@loopcode/cli`    | Headless. Six modes: `run`, `resume`, `review`, `goal`, `sessions gc`, `doctor` (prints the RESOLVED state for a support session; exits non-zero on a failure, never prints a credential).                                                                             | `npm run exec`                                             |
 
 ## Where configuration lives
 
-Two directories, and they are not interchangeable. This is written down because it is not guessable
-and because getting it wrong fails silently — a `[[hooks]]` block in the wrong one is ignored with
-no error, and a hook is arbitrary command execution on every tool call (B-086).
+One directory per side — `<project>/.loopzero/` in a repository, `~/<home_dir>/` under your home.
+It used to be two of each, and getting it wrong failed silently: a `[[hooks]]` block in the other one
+was ignored with no error, and a hook is arbitrary command execution on every tool call (B-086).
+
+`.loopcode/` was the other one. It is still **read**, so nothing you already configured stops
+working, and it is never written. When both hold a config file, the unified directory wins — the
+alternative is that moving your file has no visible effect.
 
 | Path                              | Read by            | Holds                                                                                           |
 | --------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------- |
-| `<project>/.loopcode/config.toml` | this product       | `model`, `reasoning_effort`, `sandbox_mode`, `approval_policy`, `skills`, `[[hooks]]`, profiles |
-| `~/.loopcode/config.toml`         | this product       | the same keys, as your defaults; the project layer wins                                         |
+| `<project>/.loopzero/config.toml`  | this product       | `model`, `reasoning_effort`, `sandbox_mode`, `approval_policy`, `memory`, `shell_timeout_ms`, `session_gc`, `context_window`, `goal_oracle`, `home_dir`, `skills`, `[[hooks]]`, profiles |
+| `~/<home_dir>/config.toml`        | this product       | the same keys, as your defaults; the project layer wins                                         |
+| `~/<home_dir>/`                   | both               | transcripts, trust, hook approvals — `.loopzero` by default; `home_dir` renames it, `.claude` included. A NAME, not a path, and an explicit `LOOPZERO_HOME` still wins |
+| `~/<home_dir>/AGENTS.md`          | this product       | instructions that belong to YOU, in every project; the project's own file is read after it. `~/.loopcode/AGENTS.md` still works |
+| `~/<home_dir>/rules/*.md`         | this product       | your own rules, scoped or not; the project's rules are read after them. `~/.loopcode/rules/` and `~/.claude/rules/` are read too — rules are additive |
+| `~/<home_dir>/agents/*.md`        | this product       | your own squad roles (`explorer`, `worker`), in every project; a role of the same name in the project wins, and yours are read even in an untrusted directory — the trust gate asks about THIS repository's code, and your home is not it |
+| `<project>/LOOPZERO.md`               | this product       | project instructions — **first-wins** over `AGENTS.md`, then `CLAUDE.md`; a Claude Code repo needs no migration |
 | `<project>/.loopzero/`             | the SDK's filebase | `agents/<name>.md` (subagents), `skills/<name>/SKILL.md`, `rules/`                              |
+| `<project>/.claude/`              | this product       | `rules/*.md` and `agents/<name>.md` are read from here too, so a Claude Code repository needs no migration; `skills/` already worked |
 | `<project>/.mcp.json`             | the SDK            | MCP servers, spawned when the directory is trusted                                              |
+| `~/<home_dir>/.mcp.json`          | this product       | YOUR MCP servers, in every project — not gated on whether a repository is trusted, because that gate is about the repository. A project cannot shadow one by reusing its name |
+| `~/<home_dir>/tui-theme`          | this product       | what `/theme` last picked; `NO_COLOR` and `LOOPCODE_THEME` both still override it                |
+| `~/.loopcode/auth.json`           | this product       | your credential — the one file deliberately left where it is; moving a live login is the one step of the unification that can log you out, so `loopcode doctor` reports any copy in another state directory instead |
+| `<project>/.loopcode/config.toml` | this product       | the previous location — still read, never written; the row above wins when both exist           |
 
-The project layer of `.loopcode/config.toml` is read **only for a trusted directory** — an untrusted
+The project layer is read **only for a trusted directory** — an untrusted
 one falls back to your user layer, and no repository hook is wired at all. `/hooks` reports which of
 those two you are in; `/status` reports the resolved model, effort, approval and sandbox.
 
 Hook events are `PreToolUse`, `PostToolUse`, `Stop`, `SessionStart`. An unknown event name is a
 loud parse failure, not a skipped hook.
 
+## Testing an unreleased loopzero fix
+
+The loopzero repositories publish a per-commit preview to pkg.pr.new on every push to `workspace`, so
+a fix there can be exercised here before it is released — an install rather than a release cycle.
+
+```yaml
+# pnpm-workspace.yaml
+blockExoticSubdeps: false                      # see below — required, and temporary
+overrides:
+  '@getloopscale/loopzero-agents': 'https://pkg.pr.new/getloopscale/loopzero/@getloopscale/loopzero-agents@<sha>'
+```
+
+`pnpm install`, then check the lockfile records the URL rather than a registry version — that is how
+you know the build under test is the commit and not what npm happens to serve.
+
+**`blockExoticSubdeps: false` is not optional and should not stay.** pnpm 11 defaults it to `true`,
+which refuses a URL-resolved package arriving as a *sub*dependency — and a preview of
+`@getloopscale/loopzero-agents` rewrites its sibling `@getloopscale/loopzero-presenter` to a preview URL too, so the whole
+install is refused without it. It disables a supply-chain guard for the entire tree, not just for the
+pinned package, so revert both lines once the answer is in. Filed upstream as
+[getloopscale/loopzero#632](https://github.com/getloopscale/loopzero/issues/632).
+
+Used this way it isolated [loopzero#631](https://github.com/getloopscale/loopzero/issues/631) to one
+repository in a single install: the fix under test was in `@getloopscale/loopzero-agents`, the symptom survived it,
+and that was enough to say the remaining half lived in `@getloopscale/loopzero-sdk`.
+
+## Contributing
+
+`CONTRIBUTING.md` holds the one thing the gates cannot check: how to know that what you measured is
+what runs. Three ways a careful measurement still lies — a compound command that skips the build, a negative
+result with no positive control, and two legitimate artifacts that disagree about which one the
+runtime executes — all taken from mistakes made here, with the retracted upstream reports they
+produced.
+
+## What a failure is allowed to cost
+
+**No availability number is claimed here, and that is deliberate.** This product has no sustained
+production measurement to back one, and this project's copy rules forbid publishing an
+availability figure without one — stated here rather than cited, because the rule lives in the
+local toolchain that `.gitignore` keeps out of a clone, and a citation a reader cannot open is
+what B-134 was. What it does have is a target for the SHAPE of a failure, which is reviewable
+without a metrics pipeline and falsifiable by a test:
+
+- **A failed turn says what failed.** Never `An error occurred.`: the provider's message, the error
+  code when the framework supplies one, and a next step for the classes common enough to have one.
+- **A failure that cost retries says so.** The transport retries; a turn that spent three attempts
+  reports three, so a refused credential cannot read as a quota problem.
+- **A failure names the way to see more**, when there is more to see and diagnostics are off.
+- **A secret scrubbed from the transcript does not come back on resume, and that is the trade.** The
+  live turn sees what you typed — `token: ABC123` is echoed back correctly — while the persisted
+  record stores `token: ***`. Resume replays the record, so the resumed conversation only knows the
+  redaction. Measured 2026-09-05: this reads exactly like a resume defect from the outside, and it is
+  the credential guard doing its job. Storing the value so resume could restore it would put every
+  pasted credential in a file that outlives the session, which is strictly worse than losing it.
+
+- **Housekeeping never takes the agent down.** The session collector reports its failures instead of
+  raising them, and sweeps at most once a day.
+- **The delete path fails towards keeping.** What the collector cannot classify is kept, and a
+  retention window below the floor is refused rather than honoured.
+- **Deletion is permanent, and that is why the guards above are the whole safety net.** Collection
+  calls `unlink`; there is no trash, no quarantine and no restore procedure for the transcript tree.
+  A trash directory was rejected rather than overlooked — it would grow without a bound of its own,
+  trading a failure mode the guards already cover for one nothing does. What the automation buys
+  instead is a first run that is always a dry run, so the first thing it ever does is tell you what
+  it would have removed.
+
+Each bullet is covered by a test, and that was checked rather than asserted — writing this section is
+what revealed that the retention floor, a guard on the delete path, had no test at all. The list is
+the contract: if one stops holding, that is a bug rather than a change of ambition. It is written down
+because the alternative — choosing by omission — is still a choice, and an unstated one cannot be
+argued with.
+
+**What was rejected, so the choice can be argued with.** The obvious alternative is a real SLO: an
+availability percentage, an error budget, and burn-rate alerting. It was considered and refused,
+because every input it needs is missing — there is no external commitment to breach, no on-call to
+page, and no sustained measurement to compute a budget from. Declaring one anyway produces a number
+nobody can act on, which is worse than the absence: it reads as a guarantee and functions as
+decoration. The bullets above are the cheaper form that survives having no telemetry, and they are
+what an SLO should replace once there is production measurement to build it from.
+
 ## What is deliberately not here
 
 This repository holds **production source and its tests**. `npm test` runs them:
-**71 files, 487 cases** (measured 2026-08-11). The following were left out by an explicit decision —
+**130 files, 1022 cases** (measured 2026-09-03 — `npm test`'s own count, which is the only one that is right. Two naive substitutes both undercount: a glob over `*.test.ts` finds 119, because 8 suites are `.test.tsx` and 3 are `.test.mjs`; and `grep -c 'it('` across all three extensions finds 959, because `it.each` expands into one case per row). The following were left out by an explicit decision —
 stated here so nobody assumes they were forgotten:
 
 - **The process toolchain** — the engineering-cycle kit, its rules, its plans and its audit trail.
-  `.gitignore` keeps all of `.claude/` local by design (`docs/adr/0002-cycle-artifacts-are-promoted-to-docs.md`),
-  so someone who clones this repository gets the agent, not the maintenance scaffolding of the people
-  who write it.
+  `.gitignore` keeps all of `.claude/` local by design: that directory is the maintainer's process,
+  not the product, and it is an installed plugin with a repository of its own — versioning it here
+  would commit a dependency's source into its consumer. So someone who clones this gets the agent,
+  not the maintenance scaffolding of the people who write it.
 - **The reference documentation** written against a different layout (journey map, parity register,
   configuration reference), whose paths no longer resolve.
 
@@ -96,8 +191,13 @@ shaped what shipped:
   modes and the three sandbox modes carry Codex's semantics.
 
 Beyond what shipped, Codex was the **measuring stick**. The question "do we have parity?" only had
-an honest answer because there was a real implementation to read: 55 slash commands, 27 CLI
-subcommands, the approval and sandbox postures, the keymap. Two capability gaps we would not have
+an honest answer because there was a real implementation to read: 58 slash commands, 30 CLI
+subcommands, the approval and sandbox postures, the keymap. The two counts are the variants of
+Codex's own `SlashCommand` and `Subcommand` enums, at the commit the parity run read (`d52478c`,
+2026-08-25). They are stated without a path on purpose — the study clone is gitignored, so any path
+into it is one a reader who clones this repository cannot open, and pointing at an unopenable file is
+the defect B-134 was. The figures that stood here before, 55 and 27, matched no source at all; no
+hidden or feature-gated variant explains the gap. Two capability gaps we would not have
 noticed on our own — listing and stopping background PTYs — were found by comparing against it.
 
 **Nothing was copied.** The study clone lived outside the tree, gitignored, read-only, and every
