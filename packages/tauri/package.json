@@ -1,6 +1,6 @@
 {
   "name": "@getloopscale/loopzero-tauri",
-  "version": "1.0.0-next.0",
+  "version": "1.0.0-next.1",
   "description": "Tauri desktop glue for LoopZero agents — the Channel/invoke transport source (webview) + the JSONL sidecar (node), over the unified client. UI is @getloopscale/loopzero-ui; the runtime is @getloopscale/loopzero-sdk.",
   "repository": {
     "type": "git",
