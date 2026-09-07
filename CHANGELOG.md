@@ -16,6 +16,17 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ## [Unreleased]
 
+### Fixed
+
+- `sessions gc` and `loopcode sessions delete` keep protecting a live session after the upstream
+  rename of `protectedTranscripts`. The map is keyed by transcript path now, not by session id, and
+  this product was still mapping each key forward as though it were an id — which produced an empty
+  guard. Caught before the upstream release, over a link into their candidate build (#107).
+
+### Changed
+
+- `@getloopscale/loopzero-agents` 13.0.0-next.2 → 13.0.0-next.3.
+
 ### Changed
 
 - **Correction to the 0.10.1 entry below.** It said `sessions gc` "no longer deletes a transcript it
