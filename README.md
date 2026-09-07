@@ -39,12 +39,32 @@ node dist/loopcode.mjs sessions gc
 | `@loopcode/agent`  | The composition of the SDK with this product's policy. Not a library of agents — the SDK is `@getloopscale/loopzero-agents`; this is what decides how it behaves. | `@loopcode/agent/config`, `/auth`, `/session`, `/hooks`, … |
 | `@loopcode/shared` | Shutdown, the diagnostic sink, the agent seam.                                                                                                      | `@loopcode/shared/shutdown`, `/diagnostic-sink`, `/agent`  |
 | `@loopcode/tui`    | Ink + React. Owns nothing about the agent beyond driving it.                                                                                        | `npm run dev`                                              |
-| `@loopcode/cli`    | Headless. Six modes: `run`, `resume`, `review`, `goal`, `sessions gc`, `doctor` (prints the RESOLVED state for a support session; exits non-zero on a failure, never prints a credential).                                                                             | `npm run exec`                                             |
+| `@loopcode/cli`    | Headless. Seven modes: `run`, `resume`, `review`, `goal`, `sessions gc`, `doctor` (prints the RESOLVED state for a support session; exits non-zero on a failure, never prints a credential), `migrate-config` (converts a leftover `config.toml` into `settings.json`; runs before configuration is resolved, so it stays reachable when the loader refuses to start).                                                                             | `npm run exec`                                             |
 
 ## Where configuration lives
 
+The file is **`settings.json`**, and the name is Claude Code's on purpose: paste a real one in and
+this product starts. Keys it does not implement are ignored and **named** by `loopcode doctor`, so
+you can always tell an unsupported setting from a misspelt one.
+
+Where it is read from, ours before theirs, per layer:
+
+```
+~/<home_dir>/settings.json          →  ~/.claude/settings.json            (your defaults)
+<project>/.loopzero/settings.json    →  <project>/.claude/settings.json    (the project)
+<project>/.loopzero/settings.local.json → <project>/.claude/settings.local.json  (personal, gitignored — wins)
+```
+
+**Tolerance depends on whose file it is.** Under `.claude/`, an unknown key is theirs and is
+tolerated; under this product's own root it is a typo, and the loader refuses by name — so
+`sandboxMode` never gets silently discarded in place of `sandbox_mode`.
+
+`config.toml` **replaced.** A leftover one with no `settings.json` in the same scope refuses the
+start and names `loopcode migrate-config`, which converts it through the same schema the loader
+parses with. Silently ignoring it would drop your whole configuration with no error.
+
 One directory per side — `<project>/.loopzero/` in a repository, `~/<home_dir>/` under your home.
-It used to be two of each, and getting it wrong failed silently: a `[[hooks]]` block in the other one
+It used to be two of each, and getting it wrong failed silently: a hooks block in the other one
 was ignored with no error, and a hook is arbitrary command execution on every tool call (B-086).
 
 `.loopcode/` was the other one. It is still **read**, so nothing you already configured stops
@@ -53,8 +73,8 @@ alternative is that moving your file has no visible effect.
 
 | Path                              | Read by            | Holds                                                                                           |
 | --------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------- |
-| `<project>/.loopzero/config.toml`  | this product       | `model`, `reasoning_effort`, `sandbox_mode`, `approval_policy`, `memory`, `shell_timeout_ms`, `session_gc`, `context_window`, `goal_oracle`, `home_dir`, `skills`, `[[hooks]]`, profiles |
-| `~/<home_dir>/config.toml`        | this product       | the same keys, as your defaults; the project layer wins                                         |
+| `<project>/.loopzero/settings.json` | this product       | `model`, `reasoning_effort`, `sandbox_mode`, `approval_policy`, `memory`, `shell_timeout_ms`, `session_gc`, `context_window`, `goal_oracle`, `home_dir`, `skills`, `hooks`, `output_style`, profiles |
+| `~/<home_dir>/settings.json`      | this product       | the same keys, as your defaults; the project layer wins                                         |
 | `~/<home_dir>/`                   | both               | transcripts, trust, hook approvals — `.loopzero` by default; `home_dir` renames it, `.claude` included. A NAME, not a path, and an explicit `LOOPZERO_HOME` still wins |
 | `~/<home_dir>/AGENTS.md`          | this product       | instructions that belong to YOU, in every project; the project's own file is read after it. `~/.loopcode/AGENTS.md` still works |
 | `~/<home_dir>/rules/*.md`         | this product       | your own rules, scoped or not; the project's rules are read after them. `~/.loopcode/rules/` and `~/.claude/rules/` are read too — rules are additive |
@@ -66,14 +86,88 @@ alternative is that moving your file has no visible effect.
 | `~/<home_dir>/.mcp.json`          | this product       | YOUR MCP servers, in every project — not gated on whether a repository is trusted, because that gate is about the repository. A project cannot shadow one by reusing its name |
 | `~/<home_dir>/tui-theme`          | this product       | what `/theme` last picked; `NO_COLOR` and `LOOPCODE_THEME` both still override it                |
 | `~/.loopcode/auth.json`           | this product       | your credential — the one file deliberately left where it is; moving a live login is the one step of the unification that can log you out, so `loopcode doctor` reports any copy in another state directory instead |
-| `<project>/.loopcode/config.toml` | this product       | the previous location — still read, never written; the row above wins when both exist           |
+| `<project>/.loopcode/settings.json` | this product     | the previous location — still read, never written; the row above wins when both exist           |
+| `<project>/.claude/settings.json` | this product       | read when neither of the two above is there. Keys this product does not implement are ignored and named by `doctor`; its `hooks` are left to the compatibility loader that already runs them, so nothing fires twice |
 
 The project layer is read **only for a trusted directory** — an untrusted
 one falls back to your user layer, and no repository hook is wired at all. `/hooks` reports which of
 those two you are in; `/status` reports the resolved model, effort, approval and sandbox.
 
-Hook events are `PreToolUse`, `PostToolUse`, `Stop`, `SessionStart`. An unknown event name is a
-loud parse failure, not a skipped hook.
+## Output styles
+
+`output_style` names a `.md` file under `~/.claude/output-styles/` or `<project>/.claude/output-styles/`
+— Claude Code's feature, in Claude Code's directories, with its frontmatter (`name`, `description`,
+`keep-coding-instructions`). The project wins a name collision.
+
+A style **replaces** the built-in coding instructions. It only appends to them when its frontmatter
+says `keep-coding-instructions: true` — that key defaults to `false`, and getting it backwards would
+make every style a no-op with a suffix.
+
+In a `settings.json` the key may be spelled `outputStyle`, Claude Code's name: it is the one setting
+besides `model` whose name and meaning are identical in both products, so it is translated rather
+than ignored. `LOOPCODE_OUTPUT_STYLE` sets it from the environment.
+
+A name that matches no file falls back to the built-in instructions rather than refusing the turn —
+a typo in an optional setting should not take the product away — and `loopcode doctor` names it.
+
+Your `~/.claude/output-styles/` is read, while your `~/.claude/skills/` and `~/.claude/agents/` are
+not. That asymmetry is a stated rule, not an oversight: a foreign root under your home may contribute
+text that **constrains** the agent, never artifacts that **add invokable surface**.
+
+## Keybindings
+
+`~/.claude/keybindings.json` — Claude Code's file and format
+(`{ bindings: [{ context, bindings: { "ctrl+r": "toggle-verbose" } }] }`), read at startup.
+
+**Small on purpose, and the product says how small.** This product has no key-to-action table to
+rebind: the router *computes* what a key means from what is on screen — Escape is a dismiss ladder
+whose meaning is the visual stacking order, and Ctrl-C means abandon, interrupt, arm-exit or quit
+depending on five state fields. Three keys in total.
+
+So what a file can bind here is the set of gestures that mean one thing regardless of screen state:
+**`toggle-verbose`, `interrupt-turn`, `quit`**, on `ctrl+<letter>`. Everything else a file asks for
+is refused **by name**: a reserved keystroke, an action this product does not expose, a shape the
+router cannot match (`shift+tab`, chords), or an unbind — this product's built-in keys are computed,
+so there is no table entry to remove.
+
+A built-in gesture always wins a collision, and a binding on a key the router always claims
+(`ctrl+o`, `ctrl+c`) is refused by name rather than accepted and left inert. A binding cannot reach past the gate that withholds keys from an untrusted
+directory or a pending approval.
+
+`/status` names what the file asked for and did not get. The file is read once at startup, so an
+edit needs a restart.
+
+## Custom themes
+
+`~/.claude/themes/*.json` — Claude Code's format (`{ name?, base?, overrides? }`). Select one with
+`/theme custom:<slug>`, where the slug is the filename without `.json`; `/theme` with no argument
+lists what is on disk.
+
+The two vocabularies do not line up, and the product says so rather than pretending. Claude Code has
+roughly forty flat colour tokens; this product's theme is structured, and **six tokens map**:
+`claude` → the accent, `error`/`success`/`warning` → the status colours, `diffAdded`/`diffRemoved` →
+the diff backgrounds. Colour values are read as `#rgb` and `#rrggbb`; `rgb()`, `ansi256()` and
+`ansi:` are not rendered here.
+
+Everything a theme asked for and did not get — an unmapped token, an unsupported colour notation, a
+base variant with no equivalent — is **named in the toast** when the theme is selected. A theme that
+silently applied a sixth of itself would teach you the rest arrived.
+
+Base names map on the light/dark axis: `dark`/`light` exactly, and `dark-daltonized`, `dark-ansi`,
+`light-daltonized`, `light-ansi` keep their axis while saying which variant was lost. Falling back to
+the default instead would repaint a light terminal over an accessibility variant we cannot reproduce.
+
+Hook events are `PreToolUse`, `PostToolUse`, `Stop`, `SessionStart` — but **`SessionStart` parses
+and never fires** (loopzero-sdk#613: the SDK has two hook subsystems and the event exists in only one
+of them). `/hooks` lists it marked rather than as active, and marked rather than hidden: a row that
+disappeared would answer "was my file read?" with silence. In this product's own file an
+unknown event name is a loud parse failure, not a skipped hook. In a `.claude/settings.json` — where
+the vocabulary is Claude Code's and is larger — an event we do not have is dropped and named by
+`doctor` instead, because refusing would stop a valid file of theirs from starting the product.
+
+`hooks` may be written in either dialect in this product's own file: the flat array
+(`{ "event": "Stop", "command": "…", "timeout_ms": 5000 }`) or Claude Code's nested-by-event shape,
+whose `timeout` is in **seconds** and whose `matcher: "*"` means every tool.
 
 ## Testing an unreleased loopzero fix
 

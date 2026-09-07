@@ -34,7 +34,7 @@ allowBuilds:
   node-pty: true
 
 minimumReleaseAgeExclude:
-  - '@getloopscale/loopzero-agents@11.0.0 || 13.0.0-next.2'
+  - '@getloopscale/loopzero-agents@11.0.0 || 13.0.0-next.3'
   - '@getloopscale/loopzero-presenter@0.8.0 || 0.9.0-next.0'
   - '@typescript-eslint/eslint-plugin@8.68.0'
   - '@typescript-eslint/parser@8.68.0'
@@ -63,7 +63,7 @@ minimumReleaseAgeExclude:
 # The version is pinned exactly rather than ranged because no stable range accepts a prerelease:
 # `^5.0.0` and `>=5.0.0` both reject `5.0.0-next.1`. The override is also the ONLY route — nothing
 # in `packages/*/src` imports `@getloopscale/loopzero-sdk` (there is a test asserting that), so it arrives as a
-# transitive dependency of `@getloopscale/loopzero-agents@13.0.0-next.2`, which declares `^4.52.1`. Upstream will not
+# transitive dependency of `@getloopscale/loopzero-agents@13.0.0-next.3`, which declares `^4.52.1`. Upstream will not
 # raise that floor while only a prerelease exists (getloopscale/loopzero#634), and overriding it here
 # is what lets agents resolve the newer SDK. Verified in the installed tree, not on paper: agents
 # resolves to `@getloopscale+loopzero-sdk@5.0.0-next.1`, typecheck clean, 776 tests green.
