@@ -18,6 +18,12 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ### Added
 
+- `loopcode --version` / `-v` prints the build and exits 0. It used to be rejected as an unknown
+  option with a usage dump and exit 1 — the first thing anyone types against an unfamiliar binary,
+  answered as though they had used the tool wrong. It runs before anything is set up, because a
+  version that needs a working configuration is useless in the bug report that needs it most, and
+  `doctor` now carries the same line (#128)
+
 ### Changed
 
 ### Deprecated
@@ -25,6 +31,15 @@ for `release.yml` in this repository will not find it, and should not have been 
 ### Removed
 
 ### Fixed
+
+- `sessions list` could not list a single session created by the headless CLI. It kept only ids
+  beginning with `tui-`, and three surfaces mint ids — the TUI, the headless CLI (`exec-`) and the
+  review runner (`review-`) — so every headless session was invisible to the only command that
+  reveals an id, while `archive`, `rename`, `delete` and `fork` all take one. Worse, it reported
+  that as `no sessions for this directory`: an assertion of absence, while `resume --last` resumed
+  the session and `sessions gc` counted it as kept. The filter is removed rather than widened —
+  the deletion-protection set is already built from this same listing with no filter, and two
+  answers to "what is a session" is how the two come to disagree (#124)
 
 ### Security
 
