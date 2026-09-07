@@ -28,6 +28,28 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ### Security
 
+## [0.13.0] - 2026-09-07
+
+### Added
+
+- A failed turn that reports `does not support image content in tool results` now says what it
+  means: **a tool** returned the image, not the attachment, and `ctrl+o` shows which tool ran. The
+  guard behind that error is reachable only from a `tool_result` part — an attachment is an `image`
+  part of a user message and takes a different branch — so the claim is safe to make. It cost two
+  sessions hours: the message read as "your attachment is unsupported", and the transcript collapses
+  tool activity to `Used 1 tool` unless `ctrl+o` is pressed, so the run that failed looked identical
+  to the five that passed (#133)
+
+
+### Changed
+
+- `@getloopscale/loopzero-sdk` pinned to `5.3.1`, which carries the fix for `Agent.delete` never hydrating the
+  registry from disk (loopzero-sdk#612). **What that changes here:** `sessions delete` re-reads the
+  listing to classify the registry half, and the state that re-read observes moves from
+  `still-present` to `removed` — the verification is unchanged, what it verifies now happens.
+  The SDK half was measured by the publisher against the installed npm package in a clean project;
+  it is **not** re-verified end-to-end here, because a registered session needs a real turn (#125)
+
 ## [0.12.0] - 2026-09-07
 
 ### Added
