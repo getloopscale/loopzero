@@ -3,6 +3,7 @@ import { useInput } from 'ink'
 import { abandonQuestion } from '@loopcode/agent/ask'
 import type { ScreenState } from '../rendering/index.js'
 import { routeKey, type KeyboardState } from './input-router.js'
+import { loadKeybindings, type Keybinding } from './keybindings.js'
 import { applyKeyActions } from './apply-key-action.js'
 
 export interface KeyboardDeps {
@@ -55,6 +56,30 @@ function keyboardState(deps: KeyboardDeps): KeyboardState {
   }
 }
 
+/**
+ * Read ONCE, at module load, not per keystroke.
+ *
+ * Their docs say Claude Code watches `~/.claude/themes/` and reloads; nothing says that about
+ * keybindings, and reading a file on every keypress would be a syscall per character typed. What is
+ * lost is picking up an edit without a restart, which is stated in the README rather than implied.
+ *
+ * `notApplied` is deliberately not surfaced here: this hook has no place to put a message, and
+ * stderr under the TUI is a log file nobody has open. `/status` reports it, beside the theme.
+ *
+ * NOT `loopcode doctor`, which is where the settings keys and the output style are reported. The CLI
+ * does not depend on the TUI and must not start: `theme-base.ts` records the same boundary for the
+ * same reason — a rendering preference does not belong in the agent's contract. The operator who has
+ * a keybindings file is the one running the TUI, and `/status` is where that operator already reads
+ * the theme decision.
+ */
+const CONFIGURED = loadKeybindings()
+const CONFIGURED_BINDINGS: readonly Keybinding[] = CONFIGURED.bound
+
+/** What the keybindings file asked for and did not get — read by `/status`. */
+export function keybindingsNotApplied(): readonly string[] {
+  return CONFIGURED.notApplied
+}
+
 export function useTuiKeyboard(deps: KeyboardDeps): void {
   const {
     screen,
@@ -68,7 +93,7 @@ export function useTuiKeyboard(deps: KeyboardDeps): void {
   } = deps
 
   useInput((input, key) => {
-    const actions = routeKey(input, key, keyboardState(deps))
+    const actions = routeKey(input, key, keyboardState(deps), CONFIGURED_BINDINGS)
 
     applyKeyActions(actions, {
       abandonQuestion: () => {
