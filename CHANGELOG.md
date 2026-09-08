@@ -20,6 +20,16 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ### Changed
 
+- `@getloopscale/loopzero-agents` pinned at `13.0.0-next.5` (was `next.3`). It carries a breaking rename in the
+  session API — `deleteSession`'s `registryRemoved: boolean` became `registryOutcome?: RegistryOutcome`
+  — and nothing here reads it: this product measures the registry half itself by re-reading the
+  listing (#125), because the boolean reported that the call did not reject, which with a
+  `Promise<void>` remover that never throws on a miss is indistinguishable from success. Typecheck
+  clean, 1453 tests green, `sessions gc` exercised on the built binary. The upstream taxonomy now has
+  a `not-attempted` value that describes this product's call exactly — it removes the registry entry
+  itself and passes no remover — so the local measurement becomes redundant once that reaches a
+  release; tracked for then rather than swapped now.
+
 ### Deprecated
 
 ### Removed
