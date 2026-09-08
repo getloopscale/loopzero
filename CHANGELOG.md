@@ -26,6 +26,14 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ### Fixed
 
+- `doctor` now says that hooks in a project `.claude/settings.json` run **without** this product's
+  per-hook approval, and names `.loopcode/settings.json` as where to move them to have them gated.
+  It already named the loader that runs them, which a reader finishes reassured — the fact that
+  matters is that nothing gates them. Measured on the v0.14.0 binary: such a hook still fires once,
+  ungated. Closing that half needs per-surface control over the foreign root (loopzero-sdk#631);
+  `claudeCode` is granted per source today, so opting hooks out would also drop the subagents,
+  skills and rules adopters come here for. (#130)
+
 - CHANGELOG correction to `[0.14.0] § Security`, which said *"Everything else in
   `.loopzero/settings.json` still loads"*. It does not: the refusal takes the whole file, so a `model`
   beside the `hooks` is refused too. Measured from the v0.14.0 tag in a clean clone — `model` alone
