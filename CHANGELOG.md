@@ -20,6 +20,18 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ### Changed
 
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [0.16.0] - 2026-09-08
+
+### Changed
+
 - `@getloopscale/loopzero-sdk` pinned at 5.4.0 (was 5.3.2). It carries the two capabilities #130 needs — a per-hook
   `approve` gate and per-surface narrowing of a compat source — and **neither reaches this product
   yet**: `@getloopscale/loopzero-agents@13.0.0-next.3` emits a hardcoded `["claude-code"]` for `compatSources` and
@@ -28,14 +40,6 @@ for `release.yml` in this repository will not find it, and should not have been 
   a control arm at zero where the same tool still runs. Taken anyway because it is the correct current
   version — 5.3.3 was declined as a docs-only republish, and the `latest` tag has since been restored
   after a `4.x` publish moved it backwards. (#130)
-
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### Security
 
 ## [0.15.2] - 2026-09-08
 
