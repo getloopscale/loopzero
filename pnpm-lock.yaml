@@ -66,8 +66,8 @@ importers:
         specifier: '*'
         version: link:../shared
       '@getloopscale/loopzero-agents':
-        specifier: 13.0.0-next.9
-        version: 13.0.0-next.9(@getloopscale/loopzero-http@2.1.0-next.0(react@19.2.8)(reflect-metadata@0.2.2)(zod@4.4.3))(react@19.2.8)(vitest@4.1.11)(ws@8.21.3)(zod@4.4.3)
+        specifier: 13.0.0-next.10
+        version: 13.0.0-next.10(@getloopscale/loopzero-http@2.1.0-next.0(react@19.2.8)(reflect-metadata@0.2.2)(zod@4.4.3))(react@19.2.8)(vitest@4.1.11)(ws@8.21.3)(zod@4.4.3)
       '@getloopscale/loopzero-agents-pty':
         specifier: ^0.2.1
         version: 0.2.1(@getloopscale/loopzero-sdk@5.4.0(ws@8.21.3))
@@ -90,8 +90,8 @@ importers:
         specifier: '*'
         version: link:../shared
       '@getloopscale/loopzero-agents':
-        specifier: 13.0.0-next.9
-        version: 13.0.0-next.9(@getloopscale/loopzero-http@2.1.0-next.0(react@19.2.8)(reflect-metadata@0.2.2)(zod@4.4.3))(react@19.2.8)(vitest@4.1.11)(ws@8.21.3)(zod@4.4.3)
+        specifier: 13.0.0-next.10
+        version: 13.0.0-next.10(@getloopscale/loopzero-http@2.1.0-next.0(react@19.2.8)(reflect-metadata@0.2.2)(zod@4.4.3))(react@19.2.8)(vitest@4.1.11)(ws@8.21.3)(zod@4.4.3)
       '@getloopscale/loopzero-presenter':
         specifier: ^0.8.0
         version: 0.8.0(@getloopscale/loopzero-sdk@5.4.0(ws@8.21.3))(zod@4.4.3)
@@ -99,8 +99,8 @@ importers:
   packages/shared:
     dependencies:
       '@getloopscale/loopzero-agents':
-        specifier: 13.0.0-next.9
-        version: 13.0.0-next.9(@getloopscale/loopzero-http@2.1.0-next.0(react@19.2.8)(reflect-metadata@0.2.2)(zod@4.4.3))(react@19.2.8)(vitest@4.1.11)(ws@8.21.3)(zod@4.4.3)
+        specifier: 13.0.0-next.10
+        version: 13.0.0-next.10(@getloopscale/loopzero-http@2.1.0-next.0(react@19.2.8)(reflect-metadata@0.2.2)(zod@4.4.3))(react@19.2.8)(vitest@4.1.11)(ws@8.21.3)(zod@4.4.3)
 
   packages/tui:
     dependencies:
@@ -111,8 +111,8 @@ importers:
         specifier: '*'
         version: link:../shared
       '@getloopscale/loopzero-agents':
-        specifier: 13.0.0-next.9
-        version: 13.0.0-next.9(@getloopscale/loopzero-http@2.1.0-next.0(react@19.2.8)(reflect-metadata@0.2.2)(zod@4.4.3))(react@19.2.8)(vitest@4.1.11)(ws@8.21.3)(zod@4.4.3)
+        specifier: 13.0.0-next.10
+        version: 13.0.0-next.10(@getloopscale/loopzero-http@2.1.0-next.0(react@19.2.8)(reflect-metadata@0.2.2)(zod@4.4.3))(react@19.2.8)(vitest@4.1.11)(ws@8.21.3)(zod@4.4.3)
       '@getloopscale/loopzero-tui':
         specifier: ^0.80.0
         version: 0.80.0(@types/react@19.2.18)(lowlight@3.3.0)(react@19.2.8)
@@ -837,8 +837,8 @@ packages:
     resolution: {integrity: sha512-JTNdU4T/XKHs3XRbKHTwqm9K4GqIv28udDUKB5rq9GJJfz3EAad7mp9qflABPqv2sDsJXsCRI1qrha40QsWCqw==}
     engines: {node: '>=22.12.0'}
 
-  '@getloopscale/loopzero-agents@13.0.0-next.9':
-    resolution: {integrity: sha512-u+tZLO3hWuOcMU4FvRn725VP/8MLSH7MSeAIKZaUOsSbEf5HB54saqSUeOKzUjZBqi7k94l80CiToN1aawDDfA==}
+  '@getloopscale/loopzero-agents@13.0.0-next.10':
+    resolution: {integrity: sha512-qgINKEg+uDTFwFZ+Ae2bEya4j8QGKHva7K6j1Cy7L5qdvy9kSH2tTory/qBN0Pv9pLHrcHvhUXtldFKLTrWt6A==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@getloopscale/loopzero-http': '>=2.1.0-next.0'
@@ -2547,7 +2547,7 @@ snapshots:
     transitivePeerDependencies:
       - '@getloopscale/loopzero-sdk'
 
-  '@getloopscale/loopzero-agents@13.0.0-next.9(@getloopscale/loopzero-http@2.1.0-next.0(react@19.2.8)(reflect-metadata@0.2.2)(zod@4.4.3))(react@19.2.8)(vitest@4.1.11)(ws@8.21.3)(zod@4.4.3)':
+  '@getloopscale/loopzero-agents@13.0.0-next.10(@getloopscale/loopzero-http@2.1.0-next.0(react@19.2.8)(reflect-metadata@0.2.2)(zod@4.4.3))(react@19.2.8)(vitest@4.1.11)(ws@8.21.3)(zod@4.4.3)':
     dependencies:
       '@getloopscale/loopzero-http': 2.1.0-next.0(react@19.2.8)(reflect-metadata@0.2.2)(zod@4.4.3)
       '@getloopscale/loopzero-presenter': 0.9.0-next.0(@getloopscale/loopzero-sdk@5.4.0(ws@8.21.3))(zod@4.4.3)
