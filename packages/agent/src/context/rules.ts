@@ -132,7 +132,26 @@ export function loadUserRules(
   warn: WarnFn = (m) => process.stderr.write(`${m}\n`),
   budget: TraversalBudget = DEFAULT_BUDGET,
 ): RulesLoad {
-  return loadRulesFrom(home, userRuleRoots(home), warn, budget)
+  const blocks = [...blocksFrom(home, userRuleRoots(home), warn, budget)]
+
+  // B-171 — the state directory may sit outside the home, and every other consumer follows it there:
+  // config, the trust store, MCP scopes all resolve through `homeStateDir`. Rules were the outlier,
+  // so one build could serve config from `$LOOPZERO_HOME` and instructions from `~/.loopzero`.
+  //
+  // Collected as blocks and assembled ONCE below, never assembled separately and merged: the ceiling
+  // belongs to the PROMPT, so applying it per-load lets two corpora that each fit produce a prompt
+  // that does not. The first attempt at this item did exactly that — 126,012 chars against a declared
+  // 64,000, with `truncated` reporting false — and was reversed for it.
+  //
+  // A base of its own rather than another root NAME, because `loadInstructionTree` joins names
+  // against a base and `join('/home/op', '/srv/state/rules')` is `/home/op/srv/state/rules`.
+  const stateDir = homeStateDir(process.env, home)
+  const outside = relative(home, stateDir)
+  if (outside.length === 0 || outside.startsWith('..') || isAbsolute(outside)) {
+    blocks.push(...blocksFrom(stateDir, ['rules'], warn, budget))
+  }
+
+  return assemble(blocks, warn)
 }
 
 /**
@@ -154,19 +173,24 @@ function loadRulesFrom(
   warn: WarnFn,
   budget: TraversalBudget,
 ): RulesLoad {
+  return assemble(blocksFrom(cwd, roots, warn, budget), warn)
+}
+
+/**
+ * The blocks under one base, WITHOUT assembling them.
+ *
+ * B-171 — split out so a caller reading two bases assembles ONCE. A first attempt assembled each and
+ * merged the results, which defeated the 64,000-char prompt ceiling: two corpora that each fit
+ * produced 126,012 chars with `truncated: false`, measured. The ceiling belongs to the prompt, so it
+ * has to be applied to everything that reaches it, together.
+ */
+function blocksFrom(cwd: string, roots: readonly string[], warn: WarnFn, budget: TraversalBudget): readonly string[] {
   requirePositiveBudget(budget)
 
   const tree = loadInstructionTree({
     cwd,
     roots,
-    // See § 3 — the walk is bounded by depth and file count, the ceilings this product declares.
-    budget: {
-      maxDepth: budget.maxDepth,
-      maxFiles: budget.maxFiles,
-      maxChars: Number.MAX_SAFE_INTEGER,
-    },
-    // Prefixed, not rewritten. The wording is the framework's — it knows what it refused and why —
-    // and the prefix says which subsystem is speaking.
+    budget: { maxDepth: budget.maxDepth, maxFiles: budget.maxFiles, maxChars: Number.MAX_SAFE_INTEGER },
     onWarn: (message) => {
       warn(`[rules] ${message}`)
     },
@@ -174,8 +198,7 @@ function loadRulesFrom(
     order: 'lexicographic',
   })
 
-  const blocks = tree.blocks.map(scopedBlock).filter((block) => block.length > 0)
-  return assemble(blocks, warn)
+  return tree.blocks.map(scopedBlock).filter((block) => block.length > 0)
 }
 
 /**
