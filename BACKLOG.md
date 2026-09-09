@@ -74,7 +74,7 @@ They enter as `status: triaged` / `source: discover-review` for the same reason 
 | Item | Title | Status | Severity |
 |---|---|---|---|
 | [`B-161`](#b-161--three-independent-channels-make-coverage-measure-the-machine-not-the-code----) | Three independent channels make coverage measure the machine, not the code | `raw` | — |
-| [`B-160`](#b-160--ci-cannot-check-the-tracked-coverage-floor-against-anything----) | CI cannot check the tracked coverage floor against anything | `raw` | — |
+| [`B-160`](#b-160--the-checker-returns-before-the-one-comparison-ci-can-make----) | The checker returns before the one comparison CI can make | `triaged` | — |
 
 ### In flight (0)
 
@@ -7425,15 +7425,15 @@ dod:
 
 > Registered 2026-09-09 from B-159's ACCEPTANCE run (verdict REJECTED, blocker defect).
 
-## B-160 — CI cannot check the tracked coverage floor against anything   [ ]
+## B-160 — The checker returns before the one comparison CI can make   [ ]
 
 domain: LoopCode
 repo: LoopCode
 suggested_mode: evolve
 source: discover-review
-evidence: `tools/check-coverage-floor.mjs` declares `DECLARED_FLOOR = 59.29` and compares it against `coverage.min_percent`, which `coverage_gate.py` resolves from `.claude/rules/code-quality-thresholds.txt`. That file is gitignored — `git ls-files .claude` returns 0 — so in CI and in every fresh clone there is nothing to compare against and the checker SKIPs. Measured during B-159's round-4 review: mutating `DECLARED_FLOOR` to 40 survives the whole suite wherever `.claude/` is absent, because `test_the_two_declarations_of_the_floor_agree_in_this_repository` is `skipIf`-guarded there. `.github/workflows/ci.yml` contains the string "coverage" zero times and runs `pnpm test` against `"test": "vitest run"`, so no CI step measures coverage either.
+evidence: MEASURED — opportunity `.claude/records/discoveries/opportunities/ci-cannot-check-the-floor-opportunity.md` (SHIPPABLE, 99.1). The filed premise is true and its framing is wrong. `DECLARED_FLOOR = 59.15` IS tracked and does travel; what does not is `coverage.min_percent`, and CI does not need it — it can compare the tracked constant against the coverage it just measured. The logic already exists and is exercised: `evaluateFloor` fails on slack, so `DECLARED_FLOOR = 40` against a measured 59.15 gives FAIL at 19.15 points, which is exactly the mutant this item was filed about, dying with no `.claude/` present. The defect is one early return: `main()` exits before reaching that comparison when the thresholds file is absent, and prints *"The tracked floor is 59.15%; nothing here to compare it against"* while a coverage report sits in the directory beside it. Cost measured rather than assumed, per the third DoD bullet: `pnpm test` 42.5s, `pnpm test:coverage` 65.3s, the CI `test` job 70s — **+23s**, not the 1347s that made mutation testing disproportionate.
 why_now: B-159 declared a coverage floor as a ratchet and made a downward edit visible in a diff, which was the gap it set out to close. What it did not close is enforcement outside a developer machine: the number binds a checkout that installed the kit, and a clone that did not is governed by nothing. The limit is stated in `CHANGELOG.md`, in `vitest.config.ts` and in the plan's R3, so it is disclosed rather than hidden — but disclosure is not enforcement, and every item after B-159 inherits the gap.
-status: raw
+status: triaged
 dod:
   - a coverage measurement runs somewhere CI can see it, or the decision not to is recorded with its reason where the floor is declared
   - mutating `DECLARED_FLOOR` fails the suite in a checkout with no `.claude/`, or the reason it cannot is written down
