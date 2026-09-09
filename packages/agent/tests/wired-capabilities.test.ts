@@ -113,6 +113,11 @@ describe('B-069/B-070/B-071 — buildChatAgent publishes the record', () => {
       // `composition.test.ts`, whose assertions compare exact lists, is not.
       // The half that was isolated was not the half the content arrives through.
       cwd: mkdtempSync(join(tmpdir(), 'b161-project-')),
+      // B-167 — the other half. A comment here once CLAIMED this file isolated HOME; it did not, and
+      // the claim was removed rather than made true, because the assertion below is shape-only and
+      // nothing depended on it. Now it is made true: the operator root is a parameter, so this build
+      // no longer reads whatever `~/.loopzero/` the machine holds.
+      home: mkdtempSync(join(tmpdir(), 'b167-home-')),
       surface: 'headless',
       onWired: (w) => {
         seen = w
