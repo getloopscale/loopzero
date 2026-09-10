@@ -1,7 +1,6 @@
-import type { classifyHooks, loadApprovedHooks, parseHooks } from '@loopcode/agent/hooks'
+import type { classifyHooks, parseHooks } from '@loopcode/agent/hooks'
 
 type ParseHooks = typeof parseHooks
-type LoadApprovedHooks = typeof loadApprovedHooks
 type ClassifyHooks = typeof classifyHooks
 type ClassifiedHook = ReturnType<ClassifyHooks>[number]
 
@@ -10,7 +9,6 @@ export interface HookConsentDeps {
   declined: ReadonlySet<string>
   resolveEffectiveConfig: (opts: { cwd: string }) => { hooks?: unknown }
   parseHooks: ParseHooks
-  loadApprovedHooks: LoadApprovedHooks
   classifyHooks: ClassifyHooks
   onError: (err: unknown) => void
 }
@@ -18,14 +16,20 @@ export interface HookConsentDeps {
 export function computePendingHooks(deps: HookConsentDeps): ClassifiedHook[] {
   try {
     const specs = deps.parseHooks(deps.resolveEffectiveConfig({ cwd: deps.cwd }).hooks)
-    const approved = deps.loadApprovedHooks(deps.cwd)
     return (
       deps
         // `previousByEvent` is gone: it was a heuristic (exactly one orphaned approval plus exactly
         // one new hook in the same event meant "edited"), and the framework store decides `modified`
         // by comparing the event+matcher SLOT — no counting, and no ambiguity when two hooks change at
         // once. What it needs instead is WHICH project is being asked about.
-        .classifyHooks(specs, approved, { dir: deps.cwd })
+        //
+        // The approval store is NOT read here, and that is the point of finding #61: this used to
+        // call `loadApprovedHooks(deps.cwd)` and pass the result, so the code read as though the
+        // classification were decided by that read. It never was — `classifyHooks` reads the store
+        // itself, deliberately, so a stale copy cannot answer a security question. The read is gone
+        // rather than kept as decoration, and with it a failure mode: it could throw, and the catch
+        // below turns any throw into "nothing pending", which closes the gate.
+        .classifyHooks(specs, { dir: deps.cwd })
         .filter((h) => h.status !== 'trusted' && !deps.declined.has(h.fingerprint))
     )
   } catch (err) {
