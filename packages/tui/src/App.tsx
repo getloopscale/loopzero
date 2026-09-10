@@ -5,7 +5,7 @@ import { InkInputProvider, Stack } from '@getloopscale/loopzero-tui'
 import { ConversationRegion } from './components/index.js'
 import { SessionFooter } from './components/index.js'
 import { InputSlot } from './components/index.js'
-import { ThemedSurface } from './theme-session.js'
+import { ThemedSurface } from './theme/theme-session.js'
 import { TerminalTitle } from './title-session.js'
 import { useTuiComposition } from './use-tui-composition.js'
 

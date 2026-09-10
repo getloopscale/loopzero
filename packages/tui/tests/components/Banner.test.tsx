@@ -18,7 +18,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Banner, fittedCwd } from '../../src/components/Banner.js'
 import { AGENT } from '@loopcode/shared/agent'
-import { BANNER_TIPS, centred, LOGO, LOGO_COLUMNS, WIDE_COLS } from '../../src/theme.js'
+import { BANNER_TIPS, centred, LOGO, LOGO_COLUMNS, WIDE_COLS } from '../../src/theme/theme.js'
 
 /**
  * The state of `process.stdout.columns` BEFORE any test in this file touched it. Captured at module
