@@ -87,13 +87,29 @@ export default defineConfig({
      *   `context/rules.ts` (route)  `showStatus` reaches the same fallback through `currentWiring()`,
      *                               which is undefined until a build publishes a record.
      *
-     * THE HOME AXIS IS NOT CLOSED, and this is B-167. Same tree, same commit, varying only $HOME:
-     * an empty home measures 2646/4488, a home with a 163,836-char `~/.loopzero/rules` measures
-     * 2648/4488. `ChatOverrides` has `cwd` and no `home`, so `homedir()` is called at three sites in
-     * one build and no caller can redirect it. The convergence experiment above cannot see this —
-     * it varies the checkout and holds $HOME fixed, so every home-keyed read is equal by
-     * construction. An experiment is blind to the variable it does not vary, and saying which
-     * variable that was is the difference between a measurement and a slogan.
+     * THE HOME AXIS IS CLOSED AS OF 2026-09-10, and the two halves of that took different work.
+     * B-167 landed the seam — `ChatOverrides.home`, threaded to the sites that used to call
+     * `homedir()` with no way for a caller to redirect them. What the seam did not do is prove the
+     * axis shut, and this block went on claiming the opposite with the pre-seam numbers under it.
+     *
+     * Re-measured at `e25f5b9`, same tree, varying only $HOME: an empty home and a home holding
+     * 189,660 chars of `~/.loopzero/rules` + `AGENTS.md` + a skill BOTH measure 2799/4491 (62.32%).
+     * Compared per file rather than on the totals — 242 files, four metrics, zero divergences.
+     *
+     * That result was NOT taken at face value, because "no divergence" and "the instrument is
+     * blind" print the same thing. A throwaway probe read the ambient root through production
+     * (`userSkills()`, `loadUserRules(homedir())`) with coverage scoped to `context/`, under the
+     * same two homes: 29/187 lines empty against 46/187 full, with `rules.ts` going 26/50 -> 42/50.
+     * A home that IS read moves the number by seventeen lines, so the suite's zero is a measurement
+     * and not a blind spot. The probe was deleted; none of it is in the tree.
+     *
+     * WHAT "CLOSED" DOES NOT CLAIM, so it is not over-read. It says no test in the CURRENT suite
+     * reads the ambient home in a way that changes coverage. Production still calls `homedir()`
+     * where `buildChatAgent` cannot redirect it — the B-171 set (trust store, config, hook trust,
+     * MCP scopes) and `commands/command-content.ts:63,128`, where the seam injects the chain
+     * FUNCTION and leaves the home ambient. No test exercises those against a populated home today,
+     * which is exactly why the number does not move. A future test that does, without isolating
+     * $HOME, reopens the axis with nothing here to catch it.
      *
      * The declared floor is 62.03 — the MINIMUM over the space, not "the clean number". Three
      * earlier attempts got it wrong and each failure is worth keeping: 59.29 came from this tree
