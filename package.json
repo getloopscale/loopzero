@@ -27,6 +27,7 @@
     "deps:loopzero:report": "node tools/report-loopzero-staleness.mjs --dry-run",
     "depcruise": "depcruise packages --config .dependency-cruiser.cjs",
     "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "lint:english": "node tools/check-english-only.mjs",
     "crossval": "python3 -B -m unittest discover -s tools && python3 tools/check-backlog-crossval.py",
     "test:coverage": "vitest run --coverage",
