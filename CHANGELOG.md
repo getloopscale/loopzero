@@ -28,7 +28,9 @@ for `release.yml` in this repository will not find it, and should not have been 
   second limit as its own clause: *"12 loaded; a later ceiling cut the block from 50,000 to 20,000
   chars"*. Two clauses rather than one percentage, because the limits count different things — the
   first source characters, the second rendered ones — and a single share over two units would be a
-  number no reader could check.
+  number no reader could check. A cut the aggregate limit takes from the surface document or the
+  AGENTS.md chain is not attributed to the rules — that mis-attribution is what made an earlier
+  attempt describe an intact 18-character rule block as cut from 200,000 chars to 86,346.
 - Three tests no longer fail for operators who export `$LOOPZERO_HOME`. They asserted about the
   operator-root seam while letting the environment decide where the loader looked, so an ordinary
   local setting produced three red tests that were about the environment rather than the code
