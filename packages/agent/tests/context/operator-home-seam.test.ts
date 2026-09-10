@@ -16,13 +16,25 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const realHome = process.env.HOME
+
+const realStateDir = process.env.LOOPZERO_HOME
+
+beforeEach(() => {
+  // B-172 — `$LOOPZERO_HOME` outranks the `home` argument by design: `homeStateDir` reads the env
+  // first, and config, the trust store and MCP scopes all resolve through it. An operator who
+  // exports it therefore sends this file's builds to their own state dir, and the seam these tests
+  // pin has nothing to do with that. Isolating it is what makes the assertions about the SEAM.
+  delete process.env.LOOPZERO_HOME
+})
 
 afterEach(() => {
   if (realHome === undefined) delete process.env.HOME
   else process.env.HOME = realHome
+  if (realStateDir === undefined) delete process.env.LOOPZERO_HOME
+  else process.env.LOOPZERO_HOME = realStateDir
 })
 
 function operatorRootWithAgentsMd(marker: string): string {
