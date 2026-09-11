@@ -19,13 +19,27 @@ import { render } from 'ink-testing-library'
 import { describe, expect, it } from 'vitest'
 
 import { useTimeline } from '../../src/rendering/use-timeline.js'
+import { waitFor } from '../helpers/wait-for.js'
 
 type Events = ReturnType<typeof useTimeline>['events']
 
 /**
- * Rendered TWICE and read after a tick, because `useCoalesced` bounds recomputation by TIME and lands
- * the last value on a trailing update. Reading the first render returns the window that has not
- * closed yet — which is an empty timeline, and looks exactly like the bug under test.
+ * Rendered TWICE and read once a timeline has actually been published, because `useCoalesced` bounds
+ * recomputation by TIME. Reading a window that has not closed yet returns an empty timeline, which
+ * looks exactly like the bug under test.
+ *
+ * The wait is on THE TIMELINE HAVING ARRIVED, not on a duration. It used to be `setTimeout(60)`
+ * against a 34 ms budget (`coalesceWindowMs(TUI_MAX_FPS)`) — a bet that the trailing update lands
+ * inside 60 ms of wall clock on a runner that runs `cpus - 4` files at once. Losing that bet reads as
+ * "the resumed history is not on screen", the exact defect these cases exist to catch, so the suite
+ * would have reported a product bug for a scheduling one.
+ *
+ * MEASURED while replacing the sleep, because the note it replaces asserted the opposite and nobody
+ * had checked: against the pinned `@getloopscale/loopzero-tui`, with the thread and the history both supplied at
+ * mount, the value is published on the LEADING edge — `events.length` is 2 immediately after the
+ * first render, and this wait therefore polls zero times. So the 60 ms was buying nothing here. The
+ * guard stays because the hook's contract permits the trailing update the old note described, and
+ * the day it takes it this fails by NAME rather than by handing the assertions an empty array.
  */
 async function eventsOf(thread: unknown[], history: unknown[], resumed = true): Promise<Events> {
   let seen: Events = []
@@ -35,8 +49,7 @@ async function eventsOf(thread: unknown[], history: unknown[], resumed = true): 
   }
   const instance = render(<Probe />)
   instance.rerender(<Probe />)
-  await new Promise((resolve) => setTimeout(resolve, 60))
-  instance.rerender(<Probe />)
+  await waitFor(() => seen.length > 0, 'the coalescing window to close and publish a timeline')
   instance.unmount()
   return seen
 }
@@ -58,6 +71,11 @@ describe('#70 — the resumed history in the timeline', () => {
     const out = await eventsOf([message('t0', 'live turn')], [message('h0', 'earlier turn')])
     const json = JSON.stringify(out)
 
+    // Present BEFORE ordered. Found by running the inversion for this file — deleting the history
+    // prefix from `useTimeline` left this case green, because `indexOf` returns -1 for the turn that
+    // is not there and -1 is duly less than the index of the one that is. An ordering assertion over
+    // an absent element orders nothing.
+    expect(json, 'the restored turn is not in the timeline at all').toContain('earlier turn')
     expect(json.indexOf('earlier turn')).toBeLessThan(json.indexOf('live turn'))
   })
 
