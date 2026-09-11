@@ -37,7 +37,7 @@ node dist/loopcode.mjs sessions gc
 | Package            | What it is                                                                                                                                          | Reached as                                                 |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | `@loopcode/agent`  | The composition of the SDK with this product's policy. Not a library of agents — the SDK is `@getloopscale/loopzero-agents`; this is what decides how it behaves. | `@loopcode/agent/config`, `/auth`, `/session`, `/hooks`, … |
-| `@loopcode/shared` | Shutdown, the diagnostic sink, the agent seam.                                                                                                      | `@loopcode/shared/shutdown`, `/diagnostic-sink`, `/agent`  |
+| `@loopcode/shared` | The agent seam, the diagnostic sink, and how a failed turn is reported. Shutdown is NOT here — the local copy was deleted in favour of the framework's. | `@loopcode/shared/agent`, `/diagnostic-sink`, `/turn-failure-reporting`, … |
 | `@loopcode/tui`    | Ink + React. Owns nothing about the agent beyond driving it.                                                                                        | `npm run dev`                                              |
 | `@loopcode/cli`    | Headless. Seven modes: `run`, `resume`, `review`, `goal`, `sessions gc`, `doctor` (prints the RESOLVED state for a support session; exits non-zero on a failure, never prints a credential), `migrate-config` (converts a leftover `config.toml` into `settings.json`; runs before configuration is resolved, so it stays reachable when the loader refuses to start), `version` (`--version`/`-v` — prints the build and exits 0, before anything is set up, because a version that needs a working configuration is useless in the bug report that needs it most).                                                                             | `npm run exec`                                             |
 
@@ -92,6 +92,42 @@ alternative is that moving your file has no visible effect.
 The project layer is read **only for a trusted directory** — an untrusted
 one falls back to your user layer, and no repository hook is wired at all. `/hooks` reports which of
 those two you are in; `/status` reports the resolved model, effort, approval and sandbox.
+
+## Environment
+
+Every knob below is read at runtime and wins over the `settings.json` layer beneath it. The list is
+not prose: `tools/check-env-knobs-documented.mjs` refuses a knob that is read in `packages/*/src` and
+missing from either this table or `packages/agent/src/config/env-knobs.ts`. It was added on
+2026-09-10 because two of these — `LOOPZERO_SEARCH_API_URL` and `LOOPCODE_DIAGNOSTICS` — changed real
+behaviour while appearing in no document anyone reads. The gate sees `env.NAME` and `env['NAME']`;
+a read assembled at runtime is invisible to it, so a clean run means those two shapes are covered,
+not that every knob is.
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `LOOPCODE_MODEL` | `openai/gpt-5.6-terra` | Switches the model. Wins over every settings layer. |
+| `LOOPCODE_REASONING_EFFORT` | `medium` | `minimal` … `xhigh`. A value outside the set fails loud. |
+| `LOOPCODE_SANDBOX_MODE` | `workspace-write` | Tool confinement. `read-only` registers no write tool; `danger-full-access` raises the write root to `/`. |
+| `LOOPCODE_APPROVAL_POLICY` | `on-request` | When you are consulted before a gated tool runs. |
+| `LOOPCODE_GOAL_ORACLE` | `judge` | Who decides the objective is met: the LLM judge (one extra call per turn) or the `update_goal` tool the model calls itself. |
+| `LOOPCODE_OUTPUT_STYLE` | — | The output style to apply, by name. See [Output styles](#output-styles). |
+| `LOOPCODE_CONTEXT_WINDOW` | — | Context window in tokens. Absent, it comes from the model catalogue. |
+| `LOOPCODE_SHELL_TIMEOUT_MS` | `10000` | Milliseconds before a custom command's shell expansion is killed. |
+| `LOOPCODE_MEMORY` | `false` | Durable memory across sessions. An unrecognised value fails loud rather than defaulting. |
+| `LOOPCODE_SESSION_GC` | `true` | Whether the session collector runs on its own, at most once a day. |
+| `LOOPCODE_PROVIDER` | — | Declares the provider explicitly. **Fail-closed**: if its key is absent, resolution aborts rather than silently falling back to another provider. |
+| `LOOPCODE_HOME` | `~/.loopcode` | Moves the credential store (`auth.json`). |
+| `LOOPZERO_HOME` | `~/.loopzero` | Root of runtime state, including transcripts. Moves what `sessions gc` sweeps. |
+| `LOOPZERO_AUTH_HOME` | derived | Points the SDK's ambient credential store at this product's. An explicit value wins. |
+| `LOOPCODE_TRUST_ALL_DIRS` | — | CI/headless escape: `=1` trusts EVERY directory. It switches **off** the defence against a hostile repository — set it only where you control the checkout. |
+| `LOOPZERO_TRUST_ALL_DIRS` | — | **Deprecated** alias of the above. Still grants, and warns once per process. |
+| `LOOPCODE_DIAGNOSTICS` | off | `stderr` to see the framework's diagnostics. This is the recovery path when a turn fails and the message does not say why — a rate-limit error has surfaced no other way. Unset and disabled look identical, which is the reason it is listed here. |
+| `LOOPCODE_THEME` | — | Forces the colour theme by name. Outranks `/theme` and `NO_COLOR`. A name outside the set is reported by `/status`, not applied. |
+| `NO_COLOR` | — | The [cross-tool convention](https://no-color.org): any value disables colour. `LOOPCODE_THEME` deliberately outranks it. |
+| `LOOPZERO_SEARCH_API_URL` | — | The web-search provider endpoint. Absent or misspelt, `web_search` is **not declared to the model at all** — the capability disappears in a way that looks exactly like a model choosing not to search. |
+| `OPENROUTER_API_KEY` / `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | — | Provider keys, in that precedence order. |
+| `SHELL` | `/bin/sh` | The shell used to expand a custom command in the TUI. |
+| `LIVE_MODEL` | `google/gemini-2.5-flash-lite` | Used by the live test harnesses only. Does not affect the product runtime. |
 
 ## Output styles
 

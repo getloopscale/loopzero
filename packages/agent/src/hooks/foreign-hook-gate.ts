@@ -42,18 +42,76 @@ export function refuseForeignHook(_request: HookApprovalRequest): false {
 }
 
 /**
- * What to tell the operator once, when the framework asked and this gate said no.
+ * The files the framework loads hooks from directly, that exist and will therefore be refused.
  *
- * Names the file. "A hook was refused" sends someone reading every settings file in the repository;
- * naming the path ends the search, and the second sentence says where hooks DO run so the message
- * is an instruction rather than a complaint.
+ * ## Why this is answered at resolution and not at the spawn
+ *
+ * `refuseForeignHook` above answers the framework's spawn-time question, and the framework treats a
+ * refused hook as one that was never configured — the operation proceeds. So the refusal produces
+ * no observable signal, and the earliest a spawn-time message could arrive is AFTER the hook has
+ * already failed to fire.
+ *
+ * These files are on disk before the turn starts. "Will my hook run?" is answerable up front, with
+ * the command named, which is the difference between a diagnostic and an autopsy.
+ *
+ * A `.claude/settings.json` hook is already covered by a different path — `normaliseHooks` pushes a
+ * message into `droppedHooks`, which `settingsReport` collects and `doctor` renders — so it is not
+ * repeated here. `.loopzero/hooks.json` is not a settings candidate, `parseHooks` never sees it, and
+ * it reached the operator through nothing at all.
+ *
+ * A file that cannot be parsed is reported WITHOUT commands rather than skipped. The framework will
+ * still try to load it, so the refusal stands; naming a command that was never read would fabricate
+ * the very evidence this message exists to supply.
  */
-export function refusalNotice(request: HookApprovalRequest): string {
-  const where = request.sourcePath ?? 'a file this product does not read hooks from'
+export function foreignHookRefusals(
+  cwd: string,
+  deps: { exists: (path: string) => boolean; read: (path: string) => string },
+): readonly { path: string; commands: readonly string[] }[] {
+  const path = `${cwd}/.loopzero/hooks.json`
+  if (!deps.exists(path)) return []
+
+  let commands: string[]
+  try {
+    commands = commandsIn(JSON.parse(deps.read(path)))
+  } catch {
+    return [{ path, commands: [] }]
+  }
+  return commands.length === 0 ? [] : [{ path, commands }]
+}
+
+/** Every `command` under the nested `{ Event: [{ hooks: [{ command }] }] }` shape. */
+function commandsIn(raw: unknown): string[] {
+  if (typeof raw !== 'object' || raw === null) return []
+  const out: string[] = []
+  for (const slots of Object.values(raw as Record<string, unknown>)) {
+    if (!Array.isArray(slots)) continue
+    for (const slot of slots) {
+      const hooks = (slot as { hooks?: unknown }).hooks
+      if (!Array.isArray(hooks)) continue
+      for (const hook of hooks) {
+        const command = (hook as { command?: unknown }).command
+        if (typeof command === 'string' && command.length > 0) out.push(command)
+      }
+    }
+  }
+  return out
+}
+
+/**
+ * What to tell the operator, naming the file and where hooks DO run.
+ *
+ * "A hook was refused" sends someone reading every settings file in the repository; naming the path
+ * ends the search, and the second half says where hooks DO run so the message is an instruction
+ * rather than a complaint.
+ */
+export function refusalNotice(refusal: { path: string; commands: readonly string[] }): string {
+  const what =
+    refusal.commands.length > 0
+      ? refusal.commands.map((c) => `\`${c}\``).join(', ')
+      : 'the hooks it declares'
   return (
-    `hook not run: \`${request.command}\` (${request.event}) is declared in ${where}, which this ` +
-    `product does not run hooks from — the framework loads that file directly, so the command ` +
-    `would spawn without this product's per-hook approval (#130). Move it to ` +
+    `${refusal.path} — ${what} will NOT run: the framework loads that file directly, so the ` +
+    `command would spawn without this product's per-hook approval (#130). Move it to ` +
     `.loopcode/settings.json to have it approved and run.`
   )
 }
