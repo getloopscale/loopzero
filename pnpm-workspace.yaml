@@ -34,7 +34,7 @@ allowBuilds:
   node-pty: true
 
 minimumReleaseAgeExclude:
-  - '@getloopscale/loopzero-agents@11.0.0 || 13.0.0-next.3 || 13.0.0-next.5 || 13.0.0-next.7 || 13.0.0-next.8 || 13.0.0-next.9 || 13.0.0-next.10 || 13.0.0-next.11 || 13.0.0 || 13.1.0 || 13.2.0'
+  - '@getloopscale/loopzero-agents@11.0.0 || 13.0.0-next.3 || 13.0.0-next.5 || 13.0.0-next.7 || 13.0.0-next.8 || 13.0.0-next.9 || 13.0.0-next.10 || 13.0.0-next.11 || 13.0.0 || 13.1.0 || 13.2.0 || 13.3.0'
   - '@getloopscale/loopzero-presenter@0.8.0 || 0.9.0-next.0 || 0.9.0'
   - '@typescript-eslint/eslint-plugin@8.68.0'
   - '@typescript-eslint/parser@8.68.0'
