@@ -1,6 +1,6 @@
 ---
 "@getloopscale/loopzero-agents": major
-"@getloopscale/loopzero-loopzero": major
+"loopzero": major
 ---
 
 The declared `@getloopscale/loopzero-sdk` range no longer admits a floor that delivers zero parity.
