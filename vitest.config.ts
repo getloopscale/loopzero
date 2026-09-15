@@ -237,6 +237,12 @@ export default defineConfig({
   },
   resolve: {
     alias: {
+      // The prefix trap this file warns about twice, caught once: without this line
+      // `loopzero/client/core` matches the `loopzero/client` alias and resolves to
+      // `…/src/client/index.ts/core`, which does not exist. The symptom is not a failing
+      // test — it is 19 unhandled TypeCheckErrors from `packages/tauri`, so `vitest run`
+      // exits 1 with every one of its 7974 tests green. Measured 2026-09-15.
+      'loopzero/client/core': path.resolve(__dirname, 'packages/loopzero/src/client/core.ts'),
       'loopzero/client': path.resolve(__dirname, 'packages/loopzero/src/client/index.ts'),
       'loopzero/server': path.resolve(__dirname, 'packages/loopzero/src/server/index.ts'),
       loopzero: path.resolve(__dirname, 'packages/loopzero/src/index.ts'),
