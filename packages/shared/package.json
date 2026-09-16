@@ -13,6 +13,6 @@
     "./turn-failure-reporting": "./src/turn-failure-reporting.ts"
   },
   "dependencies": {
-    "@getloopscale/loopzero-agents": "14.0.0"
+    "@getloopscale/loopzero-agents": "14.4.0"
   }
 }

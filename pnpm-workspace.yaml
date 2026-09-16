@@ -34,7 +34,7 @@ allowBuilds:
   node-pty: true
 
 minimumReleaseAgeExclude:
-  - '@getloopscale/loopzero-agents@11.0.0 || 13.0.0-next.3 || 13.0.0-next.5 || 13.0.0-next.7 || 13.0.0-next.8 || 13.0.0-next.9 || 13.0.0-next.10 || 13.0.0-next.11 || 13.0.0 || 13.1.0 || 13.2.0 || 13.3.0 || 13.4.0 || 14.0.0'
+  - '@getloopscale/loopzero-agents@11.0.0 || 13.0.0-next.3 || 13.0.0-next.5 || 13.0.0-next.7 || 13.0.0-next.8 || 13.0.0-next.9 || 13.0.0-next.10 || 13.0.0-next.11 || 13.0.0 || 13.1.0 || 13.2.0 || 13.3.0 || 13.4.0 || 14.0.0 || 14.1.0 || 14.2.0 || 14.3.0 || 14.4.0'
   - '@getloopscale/loopzero-presenter@0.8.0 || 0.9.0-next.0 || 0.9.0'
   - '@typescript-eslint/eslint-plugin@8.68.0'
   - '@typescript-eslint/parser@8.68.0'
@@ -48,7 +48,7 @@ minimumReleaseAgeExclude:
   - '@typescript-eslint/visitor-keys@8.68.0'
   - typescript-eslint@8.68.0
   - '@getloopscale/loopzero-tui@0.78.0 || 0.80.0'
-  - '@getloopscale/loopzero-sdk@5.0.0 || 5.0.1 || 5.1.0 || 5.2.0 || 5.2.1 || 5.3.0 || 5.3.1 || 5.3.2 || 5.4.0 || 5.5.0 || 5.6.0'
+  - '@getloopscale/loopzero-sdk@5.0.0 || 5.0.1 || 5.1.0 || 5.2.0 || 5.2.1 || 5.3.0 || 5.3.1 || 5.3.2 || 5.4.0 || 5.5.0 || 5.6.0 || 5.7.0 || 5.8.0 || 5.9.0'
   - '@getloopscale/loopzero-http@2.1.0-next.0'
 
 # The transitive `@getloopscale/loopzero-sdk` is what carries `prompt_cache_key` and the cached-token read
@@ -78,4 +78,12 @@ minimumReleaseAgeExclude:
 # else depends on the exact pin — and that needs its own verification rather than riding along with
 # a version bump. Recorded here so the decision is visible instead of inherited.
 overrides:
-  '@getloopscale/loopzero-sdk': '5.6.0'
+  # Pinned exactly. A `link:` to the sibling working tree is the validation posture, not a release
+  # one: it was used to exercise a fix in this TUI before publishing, and restored here afterwards.
+  # Measured 2026-09-15 — with the link the tree carried 4 type errors from two copies of zod 4.4.3
+  # (this project's and the linked package's own), and with the pin it carries none. Anyone
+  # re-linking should expect those four back and should not read them as a break.
+  #
+  # `tools/check-sdk-pin.mjs` refuses a mismatch between this override and the manifests, which is
+  # what stops a release going out against source nobody can install.
+  '@getloopscale/loopzero-sdk': '5.9.0'
