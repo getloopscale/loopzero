@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "jsx": "react-jsx",
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "paths": {
+      "@loopcode/agent": ["./packages/agent/src/index.ts"],
+      "@loopcode/agent/*": ["./packages/agent/src/*"],
+      "@loopcode/shared/*": ["./packages/shared/src/*"]
+    }
+  },
+  "include": ["packages/*/src/**/*", "packages/*/tests/**/*", "packages/*/tools/**/*", "tools/**/*", "*.config.ts"],
+  "exclude": ["node_modules", "dist"]
+}
