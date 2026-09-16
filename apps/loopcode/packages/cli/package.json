@@ -5,9 +5,9 @@
   "type": "module",
   "description": "Surface 2 \u2014 the headless CLI.",
   "dependencies": {
-    "@loopcode/agent": "*",
-    "@loopcode/shared": "*",
-    "@getloopscale/loopzero-agents": "14.5.1",
-    "@getloopscale/loopzero-presenter": "^0.9.0"
+    "@loopcode/agent": "workspace:*",
+    "@loopcode/shared": "workspace:*",
+    "@getloopscale/loopzero-agents": "workspace:*",
+    "@getloopscale/loopzero-presenter": "workspace:*"
   }
 }

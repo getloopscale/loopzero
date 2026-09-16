@@ -5,9 +5,9 @@
   "type": "module",
   "description": "Surface 1 \u2014 the terminal UI.",
   "dependencies": {
-    "@loopcode/agent": "*",
-    "@loopcode/shared": "*",
-    "@getloopscale/loopzero-agents": "14.5.1",
+    "@loopcode/agent": "workspace:*",
+    "@loopcode/shared": "workspace:*",
+    "@getloopscale/loopzero-agents": "workspace:*",
     "@getloopscale/loopzero-tui": "^0.80.0",
     "ink": "^7.1.0",
     "lowlight": "^3.0.0",
