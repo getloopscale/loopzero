@@ -270,6 +270,9 @@ importers:
       '@loopcode/shared':
         specifier: workspace:*
         version: link:../shared
+      '@loopcode/tui':
+        specifier: workspace:*
+        version: link:../tui
       '@getloopscale/loopzero-agents':
         specifier: workspace:*
         version: link:../../../../packages/agents
