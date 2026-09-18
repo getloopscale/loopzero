@@ -13,7 +13,6 @@ dist/
 .loopzero/
 .next/
 .output/
-.nitro/
 .cache/
 .vercel/
 .wrangler/
