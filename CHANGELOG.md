@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [@getloopscale/loopzero-agents 15.0.0, @getloopscale/loopzero-presenter 0.10.0, loopzero 0.66.1] - 2026-09-18
+
 ### Changed
 
 - **Source comments no longer attribute design decisions to third-party projects.** Nineteen
