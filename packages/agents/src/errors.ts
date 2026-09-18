@@ -12,7 +12,6 @@
  * from `@getloopscale/loopzero-agents` and runtime throws from `@getloopscale/loopzero-sdk` are the SAME class — `instanceof`
  * holds across the boundary in both directions. It gains the SDK's `{ code, cause, metadata }`
  * options (existing single-arg `new ConfigurationError('msg')` calls are unchanged — options are
- * optional) and stays `instanceof Error` (via `LoopZeroAgentError extends Error`). Decision in
- * `knowledge-base/adrs/0006-configuration-error-unification.md`.
+ * optional) and stays `instanceof Error` (via `LoopZeroAgentError extends Error`).
  */
 export { ConfigurationError } from '@getloopscale/loopzero-sdk/errors'
