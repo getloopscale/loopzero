@@ -339,7 +339,7 @@ export function renderCloudflareWorkerEntry(
     ``,
     !preloadsApply
       ? `import { matchRoute, executeRoute, compilePattern, extractTraceIdFromRequest, TRACE_HEADER, createCorsWebHandler } from 'loopzero/server'`
-      : `import { matchRoute, executeRoute, compilePattern, extractTraceIdFromRequest, TRACE_HEADER, createCorsWebHandler, injectModulePreloads } from 'loopzero/server'`,
+      : `import { matchRoute, executeRoute, compilePattern, extractTraceIdFromRequest, TRACE_HEADER, createCorsWebHandler } from 'loopzero/server'\nimport { injectModulePreloads } from 'loopzero/server/http'`,
     `import { createWebShim } from 'loopzero/adapters/web-shim'`,
     opts.ssrStreaming
       ? `import { buildSecurityHeaders, generateNonce, withSecurityHeaders } from 'loopzero/adapters/security-headers'`
