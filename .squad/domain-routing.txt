@@ -26,4 +26,4 @@
 # names but disk does not have stays listed rather than deleted. Read the rule
 # for why each is so.
 
-loopzero | loopzero, packages/agents, packages/agents-pty, packages/create-loopzero, packages/http, packages/presenter, packages/tauri, packages/loopzero | agents/loopzero.md
+loopzero | loopzero, apps/loopcode, apps/loopbot, packages/agents, packages/agents-pty, packages/create-loopzero, packages/http, packages/presenter, packages/tauri, packages/loopzero | agents/loopzero.md
