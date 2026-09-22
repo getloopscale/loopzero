@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-## [@getloopscale/loopzero-http 2.3.0, loopzero 0.69.0] - 2026-09-22
+## [create-loopzero 3.0.2, @getloopscale/loopzero-http 2.3.0, loopzero 0.69.0] - 2026-09-22
 
 ### Fixed
 
