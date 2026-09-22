@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [loopzero 0.70.1] - 2026-09-22
+
+Released with no entry under `[Unreleased]`. Per-package detail is in each package's
+own `CHANGELOG.md`.
+
 ## [create-loopzero 3.0.3, loopzero 0.70.0] - 2026-09-22
 
 Two packages were cut and the heading named one. `record-root-changelog.mjs` runs inside
