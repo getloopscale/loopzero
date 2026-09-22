@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [@getloopscale/loopzero-http 2.3.0, loopzero 0.69.0] - 2026-09-22
+
 ### Fixed
 
 - **Four production files rested an argument on an ADR nobody could open (B-238).**
