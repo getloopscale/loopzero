@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [create-loopzero 3.0.8] - 2026-09-23
+
+### Changed
+
+- The scaffold's pin follows the release it was cut with: `loopzero: ^0.72.0 -> ^0.72.1`, so a project
+  created from this version installs the middleware diagnostic below rather than the release before it
+  (#B-266)
+
 ## [loopzero 0.72.1] - 2026-09-23
 
 ### Fixed
