@@ -21,6 +21,7 @@
       "loopzero": ["./packages/loopzero/src/index.ts"],
       "loopzero/server": ["./packages/loopzero/src/server/index.ts"],
       "loopzero/server/agent": ["./packages/loopzero/src/server/agent/index.ts"],
+      "loopzero/server/rate-limit": ["./packages/loopzero/src/server/rate-limit/index.ts"],
       "loopzero/client": ["./packages/loopzero/src/client/index.ts"],
       "loopzero/*": ["./packages/loopzero/*"]
     }
