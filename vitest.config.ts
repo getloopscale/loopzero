@@ -251,6 +251,14 @@ export default defineConfig({
       // exits 1 with every one of its 7974 tests green. Measured 2026-09-15.
       'loopzero/client/core': path.resolve(__dirname, 'packages/loopzero/src/client/core.ts'),
       'loopzero/client': path.resolve(__dirname, 'packages/loopzero/src/client/index.ts'),
+      // B-257 — ABOVE `loopzero/server`, because a string alias matches by PREFIX. Below it,
+      // `loopzero/server/rate-limit` resolves to `…/src/server/index.ts/rate-limit`, which does not
+      // exist, and the symptom is the one recorded above: type errors in an unrelated package while
+      // every test stays green.
+      'loopzero/server/rate-limit': path.resolve(
+        __dirname,
+        'packages/loopzero/src/server/rate-limit/index.ts',
+      ),
       'loopzero/server': path.resolve(__dirname, 'packages/loopzero/src/server/index.ts'),
       loopzero: path.resolve(__dirname, 'packages/loopzero/src/index.ts'),
       // M84 — the subpath BEFORE the bar: a string alias matches by prefix, so `@getloopscale/loopzero-agents`
