@@ -34,9 +34,13 @@ describe('T1.4 — SSR and CSR React trees mirror each other', () => {
   it('with loopZeroUI enabled: server tree wraps StaticRouterProvider in LoopZeroUIProvider + Suspense', () => {
     const server = generateEntryServer({ loopZeroUI: { theme: 'violet-forge' } })
     const seq = extractWrapSequence(server)
-    expect(seq[0]).toBe('LoopZeroUIProvider')
-    expect(seq[1]).toBe('Suspense')
-    expect(seq[2]).toBe('StaticRouterProvider')
+    // `NonceProvider` is SERVER-ONLY and outermost, and both facts are load-bearing. The nonce is
+    // minted per request, so there is nothing for the client to provide; and it wraps everything
+    // because `useNonce` must resolve for any component below, including the ones LoopZeroUI renders.
+    expect(seq[0]).toBe('NonceProvider')
+    expect(seq[1]).toBe('LoopZeroUIProvider')
+    expect(seq[2]).toBe('Suspense')
+    expect(seq[3]).toBe('StaticRouterProvider')
   })
 
   it('with loopZeroUI enabled: client tree wraps RouterProvider in LoopZeroUIProvider + Suspense', () => {
@@ -50,8 +54,14 @@ describe('T1.4 — SSR and CSR React trees mirror each other', () => {
   it('with loopZeroUI enabled: only the leaf component differs (StaticRouterProvider vs RouterProvider)', () => {
     const server = extractWrapSequence(generateEntryServer({ loopZeroUI: { theme: 'noir' } }))
     const client = extractWrapSequence(generateEntryClient(true, { loopZeroUI: { theme: 'noir' } }))
-    // Strip the leaf, compare wrappers
-    expect(server.slice(0, -1)).toEqual(client.slice(0, -1))
+    // The trees differ in exactly two places now, and naming both is the point of this case:
+    // the leaf (Static vs plain RouterProvider), and the server-only `NonceProvider`. Asserting
+    // the server's extra wrapper HERE rather than tolerating a length difference is what keeps a
+    // third divergence from slipping in unnoticed.
+    expect(server[0]).toBe('NonceProvider')
+    expect(client).not.toContain('NonceProvider')
+    // Strip the server-only wrapper and the leaf, then the wrappers must mirror.
+    expect(server.slice(1, -1)).toEqual(client.slice(0, -1))
     expect(server[server.length - 1]).toBe('StaticRouterProvider')
     expect(client[client.length - 1]).toBe('RouterProvider')
   })
@@ -68,7 +78,11 @@ describe('T1.4 — SSR and CSR React trees mirror each other', () => {
     const client = extractWrapSequence(generateEntryClient(true))
     expect(server).not.toContain('LoopZeroUIProvider')
     expect(client).not.toContain('LoopZeroUIProvider')
-    expect(server[0]).toBe('Suspense')
+    // With LoopZeroUI off, the server still opens with `NonceProvider`: the nonce is independent of
+    // which UI library renders below it. The client, having no per-request nonce, opens with
+    // `Suspense` — which is the same asymmetry the case above names, measured with LoopZeroUI absent.
+    expect(server[0]).toBe('NonceProvider')
+    expect(server[1]).toBe('Suspense')
     expect(client[0]).toBe('Suspense')
   })
 })
