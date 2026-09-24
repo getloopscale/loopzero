@@ -27,3 +27,4 @@
 # for why each is so.
 
 loopzero | loopzero, apps/loopcode, apps/loopbot, packages/agents, packages/agents-pty, packages/create-loopzero, packages/http, packages/presenter, packages/tauri, packages/loopzero | agents/loopzero.md
+loopzero-ui | loopzero-ui | agents/loopzero-ui.md
