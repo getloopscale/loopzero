@@ -103,6 +103,8 @@ loopzero mcp <agent>                  # serve an agent as an MCP server over std
 `loopzero build --target <name>`: `node` (default), `loopscale-cloud`, `vercel`, `netlify`,
 `cloudflare`, `bun`, `deno-deploy`, `aws-lambda`, `static`.
 
+Cloudflare Workers, step by step: [`docs/wiki/sops/cloudflare-deploy.md`](https://github.com/getloopscale/loopzero/blob/main/docs/wiki/sops/cloudflare-deploy.md).
+
 ## Licence
 
 Apache-2.0 — see `LICENSE`.
