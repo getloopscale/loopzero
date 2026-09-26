@@ -407,7 +407,7 @@ export function renderCloudflareWorkerEntry(
     ...(opts.rateLimit === undefined
       ? []
       : [
-          `import { createRateLimiterWeb } from 'loopzero/server'`,
+          `import { createRateLimiterWeb } from 'loopzero/server/rate-limit'`,
           `import { resolveClientIpFromRequest } from 'loopzero/server/rate-limit'`,
         ]),
     streamingImport,

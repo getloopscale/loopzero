@@ -165,7 +165,7 @@ function awsLambdaHandlerFragment(
     ...(rateLimit === undefined
       ? []
       : [
-          `import { createRateLimiterWeb } from 'loopzero/server'`,
+          `import { createRateLimiterWeb } from 'loopzero/server/rate-limit'`,
           `import { resolveClientIpFromRequest } from 'loopzero/server/rate-limit'`,
           ``,
         ]),
@@ -250,7 +250,7 @@ export function renderAwsLambdaEntry(opts: DeployedEntryOptions = {}): string {
     `// Use with API Gateway HTTP API v2 (default).`,
     ``,
     `import { resolve } from 'node:path'`,
-    `import { scanServerRoutes, matchRoute, executeRoute, createProductionLoader, extractTraceIdFromRequest, TRACE_HEADER, createCorsWebHandler } from 'loopzero/server'`,
+    `import { scanServerRoutes, matchRoute, createProductionLoader } from 'loopzero/server/scan'\nimport { executeRoute, extractTraceIdFromRequest, TRACE_HEADER, createCorsWebHandler } from 'loopzero/server/http'`,
     `import { createWebShim } from 'loopzero/adapters/web-shim'`,
     `import { buildSecurityHeaders, withSecurityHeaders } from 'loopzero/adapters/security-headers'`,
     ``,

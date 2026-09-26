@@ -49,7 +49,7 @@ function vercelHandlerFragment(
     ...(rateLimit === undefined
       ? []
       : [
-          `import { createRateLimiterWeb } from 'loopzero/server'`,
+          `import { createRateLimiterWeb } from 'loopzero/server/rate-limit'`,
           `import { resolveClientIpFromRequest } from 'loopzero/server/rate-limit'`,
         ]),
     ...deployedRateLimitFragment(
@@ -243,7 +243,7 @@ export function renderVercelFunctionEntry(opts: DeployedEntryOptions = {}): stri
     `// Environment variables are resolved at RUNTIME, not build time.`,
     ``,
     `import { resolve } from 'node:path'`,
-    `import { scanServerRoutes, matchRoute, executeRoute, createProductionLoader, extractTraceIdFromRequest, TRACE_HEADER, createCorsWebHandler } from 'loopzero/server'`,
+    `import { scanServerRoutes, matchRoute, createProductionLoader } from 'loopzero/server/scan'\nimport { executeRoute, extractTraceIdFromRequest, TRACE_HEADER, createCorsWebHandler } from 'loopzero/server/http'`,
     `import { createWebShim } from 'loopzero/adapters/web-shim'`,
     `import { buildSecurityHeaders, withSecurityHeaders } from 'loopzero/adapters/security-headers'`,
     ``,
