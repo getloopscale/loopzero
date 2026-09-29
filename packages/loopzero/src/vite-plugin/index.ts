@@ -199,6 +199,8 @@ export async function loopZeroPluginAsync(
     cwd: projectRoot,
     serverDir: serverDirAbs,
     distDir: resolve(projectRoot, '.loopzero'),
+    // B-313 — the same name line 226 already passes. This call passed neither it nor the root.
+    agentsDir: agentsDirName,
   })
 
   // G3 — actions virtual module (`@loopzero/actions`). Always wired; the plugin
