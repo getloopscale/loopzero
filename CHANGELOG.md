@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- `loopzero build --target bun` prints the command that starts its output, `NODE_ENV=production bun .loopzero/bun/server.mjs`, and the emitted entry names that command when it refuses to start without `NODE_ENV=production`. It used to tell a user who had just made a production build to use `loopzero dev` (#936)
+- The `services.json` v1 warning prints only for `--target loopscale-cloud`, the one target that reads the file, and no longer promises a sunset in `loopzero 0.6.0` (#935)
+
 ## [create-loopzero 3.0.13, loopzero 0.74.2] - 2026-10-02
 
 Released with no entry under `[Unreleased]`. Per-package detail is in each package's
