@@ -17,7 +17,7 @@
  */
 import { writeFileSync } from 'node:fs'
 
-import { createA2ATool } from '@getloopscale/loopzero-agents'
+import { createA2ATool } from '@getloopscale/loopzero-agents/a2a'
 import {
   createSdkAgentStream,
   generateAgentRoutes,
