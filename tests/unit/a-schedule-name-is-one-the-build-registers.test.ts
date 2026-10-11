@@ -29,7 +29,7 @@ let dir: string
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'loopzero-gen-schedule-name-'))
   copyFileSync(SCAFFOLD_CONFIG, join(dir, 'loopzero.config.ts'))
-  writeFileSync(join(dir, 'package.json'), '{}')
+  writeFileSync(join(dir, 'package.json'), '{ "type": "module" }\n')
   mkdirSync(join(dir, 'node_modules'), { recursive: true })
   symlinkSync(resolve(REPO, 'packages/loopzero'), join(dir, 'node_modules/loopzero'), 'dir')
   mkdirSync(join(dir, 'src/server/agents'), { recursive: true })
