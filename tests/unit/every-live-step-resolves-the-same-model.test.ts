@@ -78,8 +78,8 @@ describe('the live files', () => {
     },
   )
 
-  it('covers the four agents live files and the LoopCode A2A test', () => {
-    expect(agentsFiles).toHaveLength(4)
+  it('covers the five agents live files and the LoopCode A2A test', () => {
+    expect(agentsFiles).toHaveLength(5)
     expect(loopcodeFiles).toContain(LOOPCODE_A2A_TEST)
   })
 })
