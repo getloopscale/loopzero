@@ -10,7 +10,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-1080 export(s) across 21 entry point(s).
+1100 export(s) across 23 entry point(s).
 
 Measured against `@getloopscale/loopzero-sdk@5.9.2`.
 
@@ -1129,6 +1129,36 @@ Measured against `@getloopscale/loopzero-sdk@5.9.2`.
 | `createA2ATool` | value |
 | `A2AAuth` | type |
 | `A2AToolConfig` | type |
+
+## `@getloopscale/loopzero-agents/evals`
+
+| Symbol | Kind |
+|---|---|
+| `EvalAlreadyRunningError` | value |
+| `EvalConfigError` | value |
+| `runAgentEvals` | value |
+| `Scorers` | value |
+| `AgentEvalCase` | type |
+| `AgentEvalCaseResult` | type |
+| `AgentEvalResult` | type |
+| `AgentEvalVerdict` | type |
+| `NamedScorer` | type |
+| `RunAgentEvalsOptions` | type |
+| `Scorer` | type |
+
+## `@getloopscale/loopzero-agents/handoff`
+
+| Symbol | Kind |
+|---|---|
+| `createHandoffConversation` | value |
+| `HandoffError` | value |
+| `CreateHandoffConversationOptions` | type |
+| `HandoffConversation` | type |
+| `HandoffErrorCode` | type |
+| `HandoffSendOptions` | type |
+| `HandoffTransfer` | type |
+| `HandoffTurn` | type |
+| `SubAgentSpec` | type |
 
 ## `@getloopscale/loopzero-agents/mcp-health`
 

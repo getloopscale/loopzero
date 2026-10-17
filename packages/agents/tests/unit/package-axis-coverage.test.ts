@@ -124,7 +124,7 @@ const DECISIONS: Record<string, Decision> = {
   '@getloopscale/loopzero-sdk-handoff': {
     verdict: 'out',
     reason:
-      'Agent-to-agent handoff. This layer exposes delegation through its own subagent surface; carrying a second handoff vocabulary would put two ways to do one thing in front of a consumer.',
+      'Call-and-return between agents: the agent called answers the caller, which keeps the turn. This layer owns a transfer instead (`@getloopscale/loopzero-agents/handoff`, where the next turn is answered by the receiver), and re-exporting the SDK package would put a second, different meaning of handoff in front of a consumer.',
   },
   '@getloopscale/loopzero-sdk-memory': {
     verdict: 'out',
