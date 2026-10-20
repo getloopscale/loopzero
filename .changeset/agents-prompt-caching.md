@@ -1,0 +1,7 @@
+---
+"@getloopscale/loopzero-agents": patch
+---
+
+An agent on an Anthropic model now reads its system prompt from the provider cache on later turns. `@getloopscale/loopzero-agents` requires `@getloopscale/loopzero-sdk` `^5.11.0`, the release that marks the configured prompt with `cache_control` for model ids starting with `anthropic/` or `claude` (also behind `openrouter/`, `vertex/` or `bedrock/`) and reports the cache counters Anthropic returns. A consumer on @getloopscale/loopzero-sdk 5.3 to 5.10 must upgrade to 5.11.0. Measured through OpenRouter on `anthropic/claude-haiku-4.5` with a 12 261-token cached prefix: the second turn reported `cacheReadTokens` 12 261. (B-412)
+
+Two things a caller sees change with that SDK. On the chat-completions client (OpenRouter included) `tokensInput` is now the uncached part of the prompt, so the whole prompt is `tokensInput + cacheReadTokens + cacheWriteTokens`. And the first turn of an Anthropic run pays the cache-write premium (1.25 times the input price); a run with one turn never reads it back.
