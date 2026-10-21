@@ -6,11 +6,12 @@ import { createAgentProvider } from "@getloopscale/loopzero-di-agent";
 
 import { createContainer } from "../src/composition.js";
 
+import { createHmac } from 'node:crypto'
 import { EventEmitter } from 'node:events'
 
 import { afterEach, vi } from 'vitest'
 
-import type { PlatformName } from '@getloopscale/loopzero-gateway'
+import type { PlatformName, WhatsAppMessageEvent } from '@getloopscale/loopzero-gateway'
 import { computeLineSignature } from '@getloopscale/loopzero-gateway-line'
 import type { RuntimeAdapter } from '@getloopscale/loopzero-http/runtime/node'
 
@@ -271,6 +272,63 @@ describe('composeLoopBot', () => {
 
     expect(response.status).toBe(413)
     expect(sms.verifications).toBe(0)
+    await loop.stopAll()
+  })
+})
+
+const WHATSAPP_ENV = {
+  LOOPBOT_WHATSAPP_ACCESS_TOKEN: 'wa-access',
+  LOOPBOT_WHATSAPP_PHONE_NUMBER_ID: '1234',
+  LOOPBOT_WHATSAPP_APP_SECRET: 'wa-app-secret',
+  LOOPBOT_WHATSAPP_VERIFY_TOKEN: 'wa-verify',
+}
+
+/** A started WhatsApp stand-in: a FakeAdapter that also converts envelopes, counting each call. */
+class ConvertingWhatsApp extends FakeAdapter {
+  conversions = 0
+
+  constructor() {
+    super('whatsapp')
+  }
+
+  toDeliverableEvents(): WhatsAppMessageEvent[] {
+    this.conversions += 1
+    return []
+  }
+}
+
+describe('composeLoopBot with WhatsApp', () => {
+  it('serves the WhatsApp route through the started adapter', async () => {
+    const whatsapp = new ConvertingWhatsApp()
+    const { builders } = fakeBuilders({ whatsapp })
+    const { loop, router } = composeLoopBot({ env: WHATSAPP_ENV, agentFactory: noAgent, builders, write: () => undefined })
+    await loop.ready
+    const body = JSON.stringify({ object: 'whatsapp_business_account', entry: [] })
+    const signature = `sha256=${createHmac('sha256', 'wa-app-secret').update(body).digest('hex')}`
+
+    const response = await router(
+      new Request('http://localhost/webhooks/whatsapp', {
+        method: 'POST',
+        headers: { 'x-hub-signature-256': signature },
+        body,
+      }),
+    )
+
+    expect(response.status).toBe(200)
+    expect(whatsapp.conversions).toBe(1)
+    await loop.stopAll()
+  })
+
+  it('a chunked oversized whatsapp post never reaches the route', async () => {
+    const whatsapp = new ConvertingWhatsApp()
+    const { builders } = fakeBuilders({ whatsapp })
+    const { loop, router } = composeLoopBot({ env: WHATSAPP_ENV, agentFactory: noAgent, builders, write: () => undefined })
+    await loop.ready
+
+    const response = await router(chunkedPost('/webhooks/whatsapp', MAX_BODY_BYTES + 1))
+
+    expect(response.status).toBe(413)
+    expect(whatsapp.conversions).toBe(0)
     await loop.stopAll()
   })
 })
