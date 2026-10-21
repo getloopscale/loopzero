@@ -25,7 +25,7 @@
     "@getloopscale/loopzero-gateway-telegram": "^0.4.0",
     "@getloopscale/loopzero-gateway-whatsapp": "^0.5.0",
     "@getloopscale/loopzero-http": "workspace:^",
-    "@getloopscale/loopzero-presenter": "^0.10.0",
+    "@getloopscale/loopzero-presenter": "workspace:^",
     "@getloopscale/loopzero-sdk": "^5.9.0",
     "discord.js": "^14.27.0",
     "grammy": "^1.46.0",
