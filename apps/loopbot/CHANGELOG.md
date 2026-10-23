@@ -26,10 +26,11 @@ and versioning follows [Semantic Versioning](https://semver.org/).
   `LOOPZERO_API_KEY` or else `OPENROUTER_API_KEY` to the SDK, and exits 0 on SIGINT or SIGTERM. No
   secret is ever written to its output. The parity ledger records OC-22 and OC-23 as shipped,
   checked against a real model by `tests/live/control-plane.live.test.ts` (`LOOPBOT_LIVE=1`).
-  B-369's webhook routes mount on this listener's handler when they land.
+  The channel loop's webhook routes (B-369) are served by this same listener.
 
 - LoopBot now replies on the ten gateway platforms (B-369).
-  - `node dist/main.js` (`pnpm start`) serves on `LOOPBOT_PORT` and runs one gateway runner per
+  - `node dist/main.js` (`pnpm start`) serves the webhook routes on the control plane's listener
+    (`LOOPBOT_PORT`, `127.0.0.1` unless `LOOPBOT_HOST` says otherwise) and runs one gateway runner per
     configured platform: Telegram, Discord, Slack, Matrix, Mattermost, e-mail, LINE, WhatsApp
     Cloud, Teams and SMS (Twilio). A platform runs when every one of its `LOOPBOT_*` variables is
     set; a platform missing any is skipped with one line naming the missing variables. A platform
@@ -37,9 +38,9 @@ and versioning follows [Semantic Versioning](https://semver.org/).
   - Each message with text gets one agent turn and exactly one reply, in the platform's own
     rendering (`channelRendering`, from `@getloopscale/loopzero-gateway` 0.11.0 in `loopzero-gateways`). A turn
     with no visible answer replies "I could not come up with an answer to that.", and a failed
-    turn replies with the presenter's error sentence. The agent runs `LOOPBOT_MODEL` and reads its
-    key from `LOOPZERO_API_KEY`. Every configured credential, and the API key when it is set, is
-    masked as `[redacted]` in everything the process writes to stdout and stderr, including what
+    turn replies with the presenter's error sentence. The agent runs `LOOPBOT_MODEL` with the
+    control plane's model key. Every configured credential, both model keys when they are set, and
+    the control token are masked as `[redacted]` in everything the process writes to stdout and stderr, including what
     the adapters write themselves.
   - Webhook platforms post to `/webhooks/line`, `/webhooks/sms`, `/webhooks/whatsapp` (GET answers
     Meta's subscription check) and `/webhooks/teams`, which answer without waiting for the agent
