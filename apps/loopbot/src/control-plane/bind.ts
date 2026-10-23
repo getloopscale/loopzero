@@ -21,8 +21,8 @@ function isLoopback(host: string): boolean {
 /**
  * The address the control plane binds. `LOOPBOT_HOST` names it and defaults to the loopback; a
  * non-loopback address also needs `LOOPBOT_PUBLIC_BIND=yes`. The generic `HOST` is never read:
- * `loopzero start` binds every interface from it, so an export meant for another tool would otherwise
- * open this one's port (plan D2).
+ * `loopzero start` binds all interfaces when it is set, so an export meant for another tool would
+ * otherwise open this one's port (plan D2).
  */
 export function resolveBindAddress(env: BindEnvironment): string {
   const host = (env.LOOPBOT_HOST ?? '').trim()
