@@ -1,12 +1,5 @@
+import { LoopBotConfigError } from '../control-plane/errors.js'
 import { maskSecrets } from './channel-loop.js'
-
-/** A setting the process cannot start with, named by its variable; never echoes a value. */
-export class LoopBotConfigError extends Error {
-  constructor(message: string) {
-    super(message)
-    this.name = 'LoopBotConfigError'
-  }
-}
 
 /** The part of a writable stream the mask wraps: `process.stdout` and `process.stderr` both fit. */
 export interface MaskableStream {

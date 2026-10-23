@@ -1,17 +1,21 @@
-import { Agent } from '@getloopscale/loopzero-sdk'
+import 'reflect-metadata'
 
 import { startLoopBot } from './composition.js'
+import { createAgentFactory } from './control-plane/agent-factory.js'
+import { describeError } from './control-plane/errors.js'
 
 /**
- * The process entry: real environment, real signals, real exit, an agent per message built by the
- * SDK. Everything it does is `startLoopBot`'s, which the tests drive with injected stand-ins.
+ * The process entry: the real environment, signals, exit and output streams, and agents built by
+ * the SDK with the model key passed explicitly. Everything else is `startLoopBot`'s, which the
+ * tests drive with stand-ins; `tests/control-plane-process.test.ts` drives this file from outside
+ * the process.
  */
 startLoopBot({
   env: process.env,
-  agentFactory: () => Agent.create({ model: (process.env.LOOPBOT_MODEL ?? '').trim() }),
+  agentFactory: createAgentFactory(process.env),
   signals: process,
   exit: (code) => process.exit(code),
 }).catch((error: unknown) => {
-  process.stderr.write(`loopbot: ${error instanceof Error ? error.message : String(error)}\n`)
+  process.stderr.write(`loopbot: ${describeError(error)}\n`)
   process.exit(1)
 })

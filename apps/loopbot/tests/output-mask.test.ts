@@ -5,8 +5,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { EmailAdapter } from '@getloopscale/loopzero-gateway-email'
 import { LineAdapter } from '@getloopscale/loopzero-gateway-line'
 
-import { LoopBotConfigError, installOutputMask } from '../src/channels/output-mask.js'
+import { installOutputMask } from '../src/channels/output-mask.js'
 import type { MaskableStream, OutputMask } from '../src/channels/output-mask.js'
+import { LoopBotConfigError } from '../src/control-plane/errors.js'
 
 /** A stream that keeps every byte written to it. */
 function capturingStream(): MaskableStream & { readonly bytes: () => Buffer; readonly text: () => string } {

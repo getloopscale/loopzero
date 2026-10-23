@@ -34,6 +34,7 @@ export const LINE_BODY = JSON.stringify({
 export const TELEGRAM_AND_LINE = {
   LOOPBOT_PORT: '0',
   LOOPBOT_MODEL: 'test-model',
+  OPENROUTER_API_KEY: 'openrouter-key-value',
   LOOPBOT_TELEGRAM_TOKEN: 'telegram-token-value',
   LOOPBOT_LINE_CHANNEL_SECRET: LINE_SECRET,
   LOOPBOT_LINE_CHANNEL_ACCESS_TOKEN: 'line-access-token',
