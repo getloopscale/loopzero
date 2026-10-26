@@ -224,6 +224,46 @@ set -a; . ~/.config/loopbot/dev.env; set +a
 LOOPBOT_LIVE=1 pnpm --filter loopbot exec vitest run tests/live/remote-access.live.test.ts
 ```
 
+## Several instances on one host
+
+Set `LOOPBOT_PROFILE` to run more than one LoopBot on one machine, each with its own state and its
+own name. The value is a name matching `^[a-z0-9][a-z0-9-]{0,15}$` (for example `work` or `home-2`);
+anything else stops the start with exit 1 and creates nothing. Give each instance its own
+`LOOPBOT_PORT` and its own bot credentials.
+
+With `LOOPBOT_PROFILE=work` the instance:
+
+- keeps everything under `~/.loopzero/profiles/work` (directory mode 0700): it sets `LOOPZERO_HOME`
+  and `LOOPZERO_AUTH_HOME` to that directory, so the SDK's turn records, settings and `auth.json` go
+  there, and `LOOPBOT_STATE_DIR` to `~/.loopzero/profiles/work/state`, so `pairing.json` does too
+  (a profiled instance always has a pairing store, empty until its owner approves someone);
+- builds its agents in `~/.loopzero/profiles/work/workspace`, so the agent registry and any memory
+  under the working directory stay in the profile. That directory is also the agent's working
+  directory: tools and project configuration resolve against it, not against the directory you
+  started LoopBot in;
+- calls itself `loopbot-work`. Its first line on stderr is
+  `loopbot-work: instance started, profile directory /home/<you>/.loopzero/profiles/work`, which is
+  the authoritative label. The process title (`ps`) is set to the same name, but the kernel
+  truncates it to the length of the original command line, so it can be cut short.
+
+A profile cannot be combined with an explicit `LOOPZERO_HOME`, `LOOPZERO_AUTH_HOME` or
+`LOOPBOT_STATE_DIR`: the start stops and names each one set. Unset them before moving to profiles.
+Restarting an instance with the same profile keeps everything it wrote before. With no
+`LOOPBOT_PROFILE`, nothing moves and the first line is `loopbot: instance started, no profile`.
+
+```bash
+LOOPBOT_PROFILE=work LOOPBOT_PORT=8787 ... pnpm --filter loopbot start
+LOOPBOT_PROFILE=home LOOPBOT_PORT=8788 ... pnpm --filter loopbot start
+```
+
+The live check starts two built instances under one scratch `HOME` and runs a real-model turn on
+each:
+
+```bash
+pnpm --filter loopbot run build
+LOOPBOT_LIVE=1 pnpm --filter loopbot exec vitest run tests/live/instance-profiles.live.test.ts
+```
+
 ## Keeping secrets out of the repository
 
 `.env` and `.env.*` are ignored at the repository root; only `.env.example` is tracked. Do not

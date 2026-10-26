@@ -37,6 +37,13 @@ and versioning follows [Semantic Versioning](https://semver.org/).
   directory and proves 401 without or with a wrong token, 404 with the token unset, a real-model
   turn, a reconnect with no restart, that the turn crossed that `sshd`, that no process printed the
   token, and that `~/.ssh` is untouched.
+- Several instances on one host (B-514). `LOOPBOT_PROFILE=<name>` (`^[a-z0-9][a-z0-9-]{0,15}$`)
+  keeps an instance's SDK state, `auth.json`, pairing store and agent working directory under
+  `~/.loopzero/profiles/<name>` (mode 0700), and names it `loopbot-<name>` in its first stderr line,
+  `loopbot-<name>: instance started, profile directory <dir>`, and in its process title. A bad
+  name, or a profile beside `LOOPZERO_HOME`, `LOOPZERO_AUTH_HOME` or `LOOPBOT_STATE_DIR`, stops the
+  start with exit 1 and creates nothing. Without a profile the start is unchanged apart from its new
+  first line, `loopbot: instance started, no profile`.
 - Exact dependency versions and an audit of what LoopBot installs (B-406). Every entry of
   `apps/loopbot/package.json` is now an exact version or `workspace:*`, and `pnpm --filter loopbot
   run check:versions` refuses any other form (`^`, `~`, `>=`, `*`, a tag, `workspace:^`, `file:`,
