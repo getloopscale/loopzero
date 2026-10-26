@@ -18,6 +18,8 @@ function validEnv(): Record<string, string | undefined> {
     OPENROUTER_API_KEY: MODEL_KEY,
     LOOPBOT_PORT: "0",
     LOOPBOT_CONTROL_TOKEN: TOKEN,
+    LOOPBOT_OWNERS: "telegram:owner",
+    LOOPBOT_DM_POLICY: "allowlist",
   };
 }
 
@@ -204,6 +206,18 @@ describe("startLoopBot", () => {
 
     expect(state.listenCalls).toBe(0);
     expect(state.agentsBuilt).toBe(0);
+  });
+
+  it("refuses a start without LOOPBOT_OWNERS before the shutdown or the output mask is installed", async () => {
+    const { state, start } = harness();
+    const { LOOPBOT_OWNERS: _omitted, ...env } = validEnv();
+
+    const error = await start(env).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(LoopBotConfigError);
+    expect((error as LoopBotConfigError).variable).toBe("LOOPBOT_OWNERS");
+    expect(state.signals.eventNames()).toEqual([]);
+    expect(state.listenCalls).toBe(0);
   });
 
   it("refuses a start without a model or a key before any socket opens", async () => {

@@ -31,6 +31,8 @@ const COMPLETE_ENV: Readonly<Record<string, string | undefined>> = {
   OPENROUTER_API_KEY: MODEL_KEY,
   LOOPBOT_PORT: "0",
   LOOPBOT_CONTROL_TOKEN: TOKEN,
+  LOOPBOT_OWNERS: "telegram:owner",
+  LOOPBOT_DM_POLICY: "allowlist",
 };
 
 /**

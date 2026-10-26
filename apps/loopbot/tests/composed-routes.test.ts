@@ -14,6 +14,9 @@ import { FakeAdapter } from './fakes.js'
  */
 
 const SMS_ENV = {
+  // A placeholder owner the app requires (B-371); these tests stay at the route level.
+  LOOPBOT_OWNERS: 'telegram:owner',
+  LOOPBOT_DM_POLICY: 'allowlist',
   LOOPBOT_SMS_TWILIO_ACCOUNT_SID: 'AC-composed',
   LOOPBOT_SMS_TWILIO_AUTH_TOKEN: 'sms-auth-token',
   LOOPBOT_SMS_TWILIO_FROM_NUMBER: '+12025550123',
@@ -21,6 +24,9 @@ const SMS_ENV = {
 }
 
 const WHATSAPP_ENV = {
+  // A placeholder owner the app requires (B-371); these tests stay at the route level.
+  LOOPBOT_OWNERS: 'telegram:owner',
+  LOOPBOT_DM_POLICY: 'allowlist',
   LOOPBOT_WHATSAPP_ACCESS_TOKEN: 'wa-access-token-value',
   LOOPBOT_WHATSAPP_PHONE_NUMBER_ID: '1234',
   LOOPBOT_WHATSAPP_APP_SECRET: 'wa-app-secret',

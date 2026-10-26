@@ -29,7 +29,13 @@ async function freePort(): Promise<number> {
 
 function start(port: number): Promise<ControlPlaneHandle> {
   return startLoopBot({
-    env: { LOOPBOT_MODEL: "m", OPENROUTER_API_KEY: "k", LOOPBOT_PORT: String(port) },
+    env: {
+      LOOPBOT_MODEL: "m",
+      OPENROUTER_API_KEY: "k",
+      LOOPBOT_PORT: String(port),
+      LOOPBOT_OWNERS: "telegram:owner",
+      LOOPBOT_DM_POLICY: "allowlist",
+    },
     agentFactory: () => {
       agentsBuilt += 1;
       return { send: () => Promise.reject(new Error("no turn in these tests")) };

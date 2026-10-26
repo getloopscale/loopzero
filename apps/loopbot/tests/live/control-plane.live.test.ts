@@ -56,6 +56,8 @@ describe.skipIf(!LIVE)("the control plane against a real model", () => {
         ...(process.env.OPENROUTER_API_KEY ? { OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY } : {}),
         LOOPBOT_PORT: "0",
         LOOPBOT_CONTROL_TOKEN: TOKEN,
+        LOOPBOT_OWNERS: "telegram:owner",
+        LOOPBOT_DM_POLICY: "allowlist",
       },
       stdio: ["ignore", "pipe", "pipe"],
     });
