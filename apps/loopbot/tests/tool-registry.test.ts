@@ -9,7 +9,7 @@ import { resolveSandboxPosture } from '@getloopscale/loopzero-agents/sandbox'
 import type { CustomTool } from '@getloopscale/loopzero-sdk'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { createLoopBotAgent } from '../src/agent/create-agent.js'
+import { createLoopBotAgent, loopBotAgentOptions } from '../src/agent/create-agent.js'
 import { LoopBotConfigError } from '../src/control-plane/errors.js'
 import { agentToolOptions, buildTools } from '../src/tools/tool-registry.js'
 import { resolveToolSettings } from '../src/tools/tool-settings.js'
@@ -70,7 +70,7 @@ function makeRepository(dir: string): void {
 async function advertisedBy(toolOptions: ReturnType<typeof agentToolOptions>): Promise<string[]> {
   const stub = await startModelStub()
   cleanups.push(() => void stub.close())
-  const agent = await createLoopBotAgent({ model: { id: 'lmstudio/stub', url: stub.url }, apiKey: 'stub-key', toolOptions })
+  const agent = await createLoopBotAgent(loopBotAgentOptions({ model: { id: 'lmstudio/stub', url: stub.url }, apiKey: 'stub-key', toolOptions }))
   const run = await agent.send('hello')
   await run.wait()
   await agent[Symbol.asyncDispose]()

@@ -1,6 +1,9 @@
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { EventEmitter } from 'node:events'
 
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 
 import { startLoopBot } from '../src/composition.js'
 import type { RunningLoopBot } from '../src/composition.js'
@@ -8,6 +11,11 @@ import { LoopBotBindError, LoopBotConfigError } from '../src/control-plane/error
 import { listenControlPlane } from '../src/control-plane/listener.js'
 import { capturingStream, fakeBuilders, noAgent, signedLinePost, TELEGRAM_AND_LINE } from './composition-fixtures.js'
 import { FakeAdapter, deferred, waitFor } from './fakes.js'
+
+// Each start makes its tool root `files/` in its working directory (B-382): a scratch one, never the checkout.
+const TOOL_CWD = mkdtempSync(join(tmpdir(), 'loopbot-start-'))
+afterAll(() => rmSync(TOOL_CWD, { recursive: true, force: true }))
+
 
 /** A `listen` that binds only when the test says so, and counts the closes of what it bound. */
 function heldListen(listening: Promise<void>) {
@@ -40,7 +48,7 @@ describe('startLoopBot', () => {
     const signals = new EventEmitter()
     const exit = vi.fn()
     const capture = capturingStream()
-    const app = await startLoopBot({ env: TELEGRAM_AND_LINE, agentFactory: noAgent, builders, signals, exit, streams: [capture] })
+    const app = await startLoopBot({ cwd: TOOL_CWD, env: TELEGRAM_AND_LINE, agentFactory: noAgent, builders, signals, exit, streams: [capture] })
     running.push(app)
     await app.loop.ready
     const base = `http://127.0.0.1:${app.address().port}`
@@ -60,7 +68,7 @@ describe('startLoopBot', () => {
     const { adapters, builders } = fakeBuilders()
     const signals = new EventEmitter()
     const exit = vi.fn()
-    const starting = startLoopBot({ env: TELEGRAM_AND_LINE, agentFactory: noAgent, builders, signals, exit, listen, streams: [capturingStream()] })
+    const starting = startLoopBot({ cwd: TOOL_CWD, env: TELEGRAM_AND_LINE, agentFactory: noAgent, builders, signals, exit, listen, streams: [capturingStream()] })
     await waitFor(() => adapters.size === 2 && [...adapters.values()].every((a) => a.connects === 1), 1000, 'both runners to connect')
     await new Promise((resolve) => setImmediate(resolve))
 
@@ -79,7 +87,7 @@ describe('startLoopBot', () => {
     const { builders } = fakeBuilders({ telegram: new FakeAdapter('telegram', { connect: () => new Promise<boolean>(() => {}) }) })
     const signals = new EventEmitter()
     const exit = vi.fn()
-    const app = await startLoopBot({ env: TELEGRAM_AND_LINE, agentFactory: noAgent, builders, signals, exit, streams: [capturingStream()], startTimeoutMs: 5000 })
+    const app = await startLoopBot({ cwd: TOOL_CWD, env: TELEGRAM_AND_LINE, agentFactory: noAgent, builders, signals, exit, streams: [capturingStream()], startTimeoutMs: 5000 })
 
     signals.emit('SIGTERM')
 
@@ -96,7 +104,7 @@ describe('startLoopBot', () => {
     const exit = vi.fn(() => {
       atExit = capture.text()
     })
-    const app = await startLoopBot({ env: TELEGRAM_AND_LINE, agentFactory: noAgent, builders, signals, exit, streams: [capture] })
+    const app = await startLoopBot({ cwd: TOOL_CWD, env: TELEGRAM_AND_LINE, agentFactory: noAgent, builders, signals, exit, streams: [capture] })
     running.push(app)
 
     capture.write('token telegram-token-value\n')
@@ -115,7 +123,7 @@ describe('startLoopBot', () => {
     const signals = new EventEmitter()
     const env = { ...TELEGRAM_AND_LINE, LOOPBOT_PORT: String(occupied.address().port) }
 
-    const starting = startLoopBot({ env, agentFactory: noAgent, builders, signals, exit: vi.fn(), streams: [capturingStream()] })
+    const starting = startLoopBot({ cwd: TOOL_CWD, env, agentFactory: noAgent, builders, signals, exit: vi.fn(), streams: [capturingStream()] })
 
     await expect(starting).rejects.toThrow(LoopBotBindError)
     await waitFor(
@@ -130,7 +138,7 @@ describe('startLoopBot', () => {
   it('masks the LOOPZERO_API_KEY model key', async () => {
     const { builders } = fakeBuilders()
     const capture = capturingStream()
-    const app = await startLoopBot({
+    const app = await startLoopBot({ cwd: TOOL_CWD,
       env: { ...TELEGRAM_AND_LINE, LOOPZERO_API_KEY: 'loopzero-api-key-value' },
       agentFactory: noAgent,
       builders,
@@ -150,7 +158,7 @@ describe('startLoopBot', () => {
     const { builders } = fakeBuilders()
     const capture = capturingStream()
     const token = 'control-token-value-0123456789abcdef'
-    const app = await startLoopBot({
+    const app = await startLoopBot({ cwd: TOOL_CWD,
       env: { ...TELEGRAM_AND_LINE, LOOPBOT_CONTROL_TOKEN: token },
       agentFactory: noAgent,
       builders,
@@ -170,7 +178,7 @@ describe('startLoopBot', () => {
   it('serves /health and the webhook routes on the one listener', async () => {
     const { builders } = fakeBuilders()
     const capture = capturingStream()
-    const app = await startLoopBot({ env: TELEGRAM_AND_LINE, agentFactory: noAgent, builders, signals: new EventEmitter(), exit: vi.fn(), streams: [capture] })
+    const app = await startLoopBot({ cwd: TOOL_CWD, env: TELEGRAM_AND_LINE, agentFactory: noAgent, builders, signals: new EventEmitter(), exit: vi.fn(), streams: [capture] })
     running.push(app)
     await app.loop.ready
     const base = `http://127.0.0.1:${app.address().port}`
@@ -188,7 +196,7 @@ describe('startLoopBot', () => {
     const { adapters, builders } = fakeBuilders()
     const { LOOPBOT_MODEL: _omitted, ...env } = TELEGRAM_AND_LINE
 
-    const starting = startLoopBot({ env, agentFactory: noAgent, builders, signals: new EventEmitter(), exit: vi.fn(), streams: [capturingStream()] })
+    const starting = startLoopBot({ cwd: TOOL_CWD, env, agentFactory: noAgent, builders, signals: new EventEmitter(), exit: vi.fn(), streams: [capturingStream()] })
 
     await expect(starting).rejects.toBeInstanceOf(LoopBotConfigError)
     await expect(starting).rejects.toThrow(/LOOPBOT_MODEL/)
