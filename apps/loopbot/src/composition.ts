@@ -417,5 +417,7 @@ export async function startLoopBot(options: StartOptions): Promise<RunningLoopBo
   if (settings.controlToken === undefined) {
     stdout('loopbot: control socket off (LOOPBOT_CONTROL_TOKEN unset)')
   }
-  return { ...handle, ...composed, announcement }
+  // `close` withdraws the announcement first, as the shutdown does: a caller that closes the
+  // running instance directly must not leave the service advertised.
+  return { ...handle, ...composed, announcement, close: () => stopThenClose(announcement, handle) }
 }
