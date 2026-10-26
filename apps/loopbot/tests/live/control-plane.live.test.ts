@@ -58,6 +58,7 @@ describe.skipIf(!LIVE)("the control plane against a real model", () => {
         LOOPBOT_CONTROL_TOKEN: TOKEN,
         LOOPBOT_OWNERS: "telegram:owner",
         LOOPBOT_DM_POLICY: "allowlist",
+        LOOPBOT_WORKSPACE: home,
       },
       stdio: ["ignore", "pipe", "pipe"],
     });

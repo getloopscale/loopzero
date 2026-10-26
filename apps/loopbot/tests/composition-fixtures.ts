@@ -2,7 +2,12 @@
  * Fixtures shared by the composed-app tests: `composition.test.ts` (composeLoopBot and its routes)
  * and `start-loopbot.test.ts` (the process lifecycle of startLoopBot).
  */
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
 import type { PlatformName } from '@getloopscale/loopzero-gateway'
+import { afterAll } from 'vitest'
 import { computeLineSignature } from '@getloopscale/loopzero-gateway-line'
 
 import type { PlatformBuild } from '../src/channels/channel-loop.js'
@@ -25,6 +30,18 @@ export function capturingStream(): MaskableStream & { readonly text: () => strin
   }
 }
 
+/**
+ * A scratch directory for `LOOPBOT_WORKSPACE`, which every start requires: created when the test
+ * file loads and removed after its last test.
+ */
+export function scratchWorkspace(): string {
+  const directory = mkdtempSync(join(tmpdir(), 'loopbot-workspace-'))
+  afterAll(() => rmSync(directory, { recursive: true, force: true }))
+  return directory
+}
+
+export const WORKSPACE = scratchWorkspace()
+
 export const LINE_SECRET = 'line-channel-secret'
 export const LINE_BODY = JSON.stringify({
   events: [
@@ -41,6 +58,7 @@ export const TELEGRAM_AND_LINE = {
   LOOPBOT_TELEGRAM_TOKEN: 'telegram-token-value',
   LOOPBOT_LINE_CHANNEL_SECRET: LINE_SECRET,
   LOOPBOT_LINE_CHANNEL_ACCESS_TOKEN: 'line-access-token',
+  LOOPBOT_WORKSPACE: WORKSPACE,
 }
 
 export function signedLinePost(base = 'http://localhost'): Request {
