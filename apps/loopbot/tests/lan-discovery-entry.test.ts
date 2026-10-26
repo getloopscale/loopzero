@@ -15,6 +15,8 @@ function lanEnv(extra: Record<string, string> = {}): Record<string, string | und
   return {
     LOOPBOT_MODEL: 'openrouter/some/model',
     OPENROUTER_API_KEY: 'model-key-value-5d1e8c',
+    LOOPBOT_OWNERS: 'telegram:owner',
+    LOOPBOT_DM_POLICY: 'allowlist',
     LOOPBOT_PORT: '0',
     LOOPBOT_HOST: '0.0.0.0',
     LOOPBOT_PUBLIC_BIND: 'yes',

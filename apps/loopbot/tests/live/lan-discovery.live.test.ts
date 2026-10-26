@@ -98,6 +98,8 @@ async function start(lan: boolean): Promise<Started> {
     LOOPBOT_MODEL: model,
     ...(process.env.LOOPZERO_API_KEY ? { LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY } : {}),
     ...(process.env.OPENROUTER_API_KEY ? { OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY } : {}),
+    LOOPBOT_OWNERS: 'telegram:owner',
+    LOOPBOT_DM_POLICY: 'allowlist',
     LOOPBOT_PORT: '0',
     LOOPBOT_CONTROL_TOKEN: token,
     ...(lan ? { LOOPBOT_HOST: lanAddress(), LOOPBOT_PUBLIC_BIND: 'yes' } : {}),
