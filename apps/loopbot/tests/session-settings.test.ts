@@ -1,0 +1,139 @@
+import { EventEmitter } from 'node:events'
+
+import { describe, expect, it, vi } from 'vitest'
+
+import { startLoopBot } from '../src/composition.js'
+import { LoopBotConfigError } from '../src/control-plane/errors.js'
+import { readSessionSettings } from '../src/sessions/session-settings.js'
+import { capturingStream, fakeBuilders, noAgent, TELEGRAM_AND_LINE } from './composition-fixtures.js'
+
+const WORKSPACE = '/srv/loopbot'
+const aDirectory = (): { isDirectory(): boolean } => ({ isDirectory: () => true })
+const BASE = { LOOPBOT_WORKSPACE: WORKSPACE }
+
+/** The refusal `readSessionSettings` throws for `env`, which must be a `LoopBotConfigError`. */
+function refusal(env: Record<string, string | undefined>, stat = aDirectory): LoopBotConfigError {
+  try {
+    readSessionSettings(env, stat)
+  } catch (error) {
+    expect(error).toBeInstanceOf(LoopBotConfigError)
+    return error as LoopBotConfigError
+  }
+  throw new Error('readSessionSettings accepted the environment')
+}
+
+describe('readSessionSettings', () => {
+  it('reads the defaults when only LOOPBOT_WORKSPACE is set', () => {
+    expect(readSessionSettings(BASE, aDirectory)).toEqual({
+      dmScope: 'per-channel-peer',
+      peerLinks: new Map(),
+      workspace: WORKSPACE,
+      idleMinutes: 30,
+      maxOpenSessions: 200,
+    })
+  })
+
+  it('refuses LOOPBOT_DM_SCOPE=per-room and names the four modes', () => {
+    const error = refusal({ ...BASE, LOOPBOT_DM_SCOPE: 'per-room' })
+    expect(error.variable).toBe('LOOPBOT_DM_SCOPE')
+    for (const mode of ['main', 'per-peer', 'per-channel-peer', 'per-account-channel-peer']) {
+      expect(error.message).toContain(mode)
+    }
+  })
+
+  it('refuses per-account-channel-peer without LOOPBOT_ACCOUNT_LABEL', () => {
+    const error = refusal({ ...BASE, LOOPBOT_DM_SCOPE: 'per-account-channel-peer', LOOPBOT_ACCOUNT_LABEL: '  ' })
+    expect(error.variable).toBe('LOOPBOT_ACCOUNT_LABEL')
+  })
+
+  it('reads the account label under per-account-channel-peer', () => {
+    const settings = readSessionSettings({ ...BASE, LOOPBOT_DM_SCOPE: 'per-account-channel-peer', LOOPBOT_ACCOUNT_LABEL: 'work' }, aDirectory)
+    expect(settings.accountLabel).toBe('work')
+  })
+
+  it('refuses a LOOPBOT_PEER_LINKS pair without an equals sign', () => {
+    expect(refusal({ ...BASE, LOOPBOT_PEER_LINKS: 'telegram:1' }).variable).toBe('LOOPBOT_PEER_LINKS')
+  })
+
+  it('refuses a LOOPBOT_PEER_LINKS that maps one sender twice', () => {
+    expect(refusal({ ...BASE, LOOPBOT_PEER_LINKS: 'telegram:1=a,telegram:1=b' }).variable).toBe('LOOPBOT_PEER_LINKS')
+  })
+
+  it('splits a peer link on the first colon and the last equals sign', () => {
+    const settings = readSessionSettings({ ...BASE, LOOPBOT_PEER_LINKS: 'matrix:@bob:example.org=bob, telegram:7=bob' }, aDirectory)
+    expect(settings.peerLinks).toEqual(
+      new Map([
+        ['matrix:@bob:example.org', 'bob'],
+        ['telegram:7', 'bob'],
+      ]),
+    )
+  })
+
+  it('refuses a peer name outside letters, digits and underscore', () => {
+    expect(refusal({ ...BASE, LOOPBOT_PEER_LINKS: 'telegram:1=bob smith' }).variable).toBe('LOOPBOT_PEER_LINKS')
+  })
+
+  it('refuses a relative LOOPBOT_WORKSPACE', () => {
+    expect(refusal({ LOOPBOT_WORKSPACE: 'rel/dir' }).variable).toBe('LOOPBOT_WORKSPACE')
+  })
+
+  it('refuses an unset LOOPBOT_WORKSPACE', () => {
+    expect(refusal({}).variable).toBe('LOOPBOT_WORKSPACE')
+  })
+
+  it('refuses a LOOPBOT_WORKSPACE that is not an existing directory', () => {
+    const missing = (): never => {
+      throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' })
+    }
+    expect(refusal(BASE, missing).variable).toBe('LOOPBOT_WORKSPACE')
+    expect(refusal(BASE, () => ({ isDirectory: () => false })).variable).toBe('LOOPBOT_WORKSPACE')
+  })
+
+  it('refuses LOOPBOT_SESSION_IDLE_MINUTES=0', () => {
+    const error = refusal({ ...BASE, LOOPBOT_SESSION_IDLE_MINUTES: '0' })
+    expect(error.variable).toBe('LOOPBOT_SESSION_IDLE_MINUTES')
+    expect(error.message).toContain('1 to 1440')
+  })
+
+  it('refuses LOOPBOT_MAX_OPEN_SESSIONS outside 1 to 10000', () => {
+    for (const value of ['0', '10001', '2.5', 'many']) {
+      const error = refusal({ ...BASE, LOOPBOT_MAX_OPEN_SESSIONS: value })
+      expect(error.variable).toBe('LOOPBOT_MAX_OPEN_SESSIONS')
+      expect(error.message).toContain('1 to 10000')
+    }
+  })
+
+  it('reads both bounds at their limits', () => {
+    const settings = readSessionSettings({ ...BASE, LOOPBOT_SESSION_IDLE_MINUTES: '1440', LOOPBOT_MAX_OPEN_SESSIONS: '1' }, aDirectory)
+    expect(settings.idleMinutes).toBe(1440)
+    expect(settings.maxOpenSessions).toBe(1)
+  })
+})
+
+describe('startLoopBot and the session settings', () => {
+  async function refusedStart(env: Record<string, string | undefined>) {
+    const { builders } = fakeBuilders()
+    const spy = vi.fn(builders)
+    const start = startLoopBot({
+      env,
+      agentFactory: noAgent,
+      builders: spy,
+      signals: new EventEmitter(),
+      exit: vi.fn(),
+      streams: [capturingStream()],
+    })
+    return { start, spy }
+  }
+
+  it('startLoopBot refuses a bad session setting before any runner starts', async () => {
+    const { start, spy } = await refusedStart({ ...TELEGRAM_AND_LINE, LOOPBOT_DM_SCOPE: 'per-room' })
+    await expect(start).rejects.toMatchObject({ name: 'LoopBotConfigError', variable: 'LOOPBOT_DM_SCOPE' })
+    expect(spy).toHaveBeenCalledTimes(0)
+  })
+
+  it('startLoopBot refuses an unset LOOPBOT_WORKSPACE before any runner starts', async () => {
+    const { start, spy } = await refusedStart({ ...TELEGRAM_AND_LINE, LOOPBOT_WORKSPACE: undefined })
+    await expect(start).rejects.toMatchObject({ name: 'LoopBotConfigError', variable: 'LOOPBOT_WORKSPACE' })
+    expect(spy).toHaveBeenCalledTimes(0)
+  })
+})
