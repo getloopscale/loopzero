@@ -1,5 +1,11 @@
 # create-loopzero
 
+## 3.0.19
+
+### Patch Changes
+
+- 606f1b5: The default template pins `@getloopscale/loopzero-sdk` `^5.11.0`, the floor `loopzero` now asks for in its peer range. It pinned `^5.9.2`, which admitted SDK releases `loopzero` refuses. (B-412)
+
 ## 3.0.18
 
 ### Patch Changes
