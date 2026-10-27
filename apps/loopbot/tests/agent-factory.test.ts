@@ -158,7 +158,14 @@ function chatPathRecording(): {
   const create = (env: Readonly<Record<string, string | undefined>>) => async (): Promise<void> => {
     const { adapters, builders } = fakeBuilders();
     const { loop, sessions } = composeLoopBot({
-      env: { LOOPBOT_TELEGRAM_TOKEN: TELEGRAM_AND_LINE.LOOPBOT_TELEGRAM_TOKEN, LOOPBOT_WORKSPACE: TELEGRAM_AND_LINE.LOOPBOT_WORKSPACE, ...env },
+      env: {
+        // Every DM reaches the agent, so the options the session agent is opened with are read.
+        LOOPBOT_OWNERS: TELEGRAM_AND_LINE.LOOPBOT_OWNERS,
+        LOOPBOT_DM_POLICY: "open",
+        LOOPBOT_TELEGRAM_TOKEN: TELEGRAM_AND_LINE.LOOPBOT_TELEGRAM_TOKEN,
+        LOOPBOT_WORKSPACE: TELEGRAM_AND_LINE.LOOPBOT_WORKSPACE,
+        ...env,
+      },
       agentFactory: () => unusedAgent,
       getOrCreate: async (_id, passed) => {
         options.push(passed);
