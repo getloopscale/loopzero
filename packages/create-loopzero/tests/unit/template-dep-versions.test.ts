@@ -37,6 +37,29 @@ describe('default template external dep pins (regression guard)', () => {
     expect(deps['@getloopscale/loopzero-sdk']).toMatch(/^\^5\./)
   })
 
+  it('pins an SDK floor no lower than the one the loopzero peer range asks for', () => {
+    // The scaffold installs `loopzero`, which peers `@getloopscale/loopzero-sdk`. A template floor below loopzero's
+    // peer floor admits an SDK loopzero refuses, and the app meets it as a peer warning or a second
+    // SDK copy. B-412 raised loopzero's peer to the caching release, so this pin follows it.
+    const loopzero = JSON.parse(
+      readFileSync(
+        join(dirname(fileURLToPath(import.meta.url)), '../../../loopzero/package.json'),
+        'utf8',
+      ),
+    ) as { peerDependencies: Record<string, string> }
+    const floor = (range: string): number => {
+      const m = /(\d+)\.(\d+)\.(\d+)/.exec(range)
+      if (m === null) throw new Error(`cannot read a floor out of "${range}"`)
+      return Number(m[1]) * 1_000_000 + Number(m[2]) * 1000 + Number(m[3])
+    }
+    const peer = loopzero.peerDependencies['@getloopscale/loopzero-sdk'] ?? ''
+    const pin = deps['@getloopscale/loopzero-sdk'] ?? ''
+    expect(
+      floor(pin),
+      `the template pins @getloopscale/loopzero-sdk "${pin}" below loopzero's peer range "${peer}"`,
+    ).toBeGreaterThanOrEqual(floor(peer))
+  })
+
   it('test_getloopscale_ui_satisfies_loopzero_ui_peer (>=0.22.0)', () => {
     // @getloopscale/loopzero-ui@1.x peers @getloopscale/ui `>=0.22.0 <1`; a stale `^0.14.0` breaks the peer.
     const pin = deps['@getloopscale/ui'] ?? ''
