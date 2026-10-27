@@ -10,6 +10,7 @@ import { type RunningLoopBot, startLoopBot } from '../src/composition.js'
 import { LoopBotConfigError } from '../src/control-plane/errors.js'
 import { type ControlPlaneHandle, listenControlPlane } from '../src/control-plane/listener.js'
 import type { PublishedService, PublisherFactory } from '../src/discovery/publisher.js'
+import { WORKSPACE } from './composition-fixtures.js'
 
 const EXIT_DEADLINE_MS = 5000
 
@@ -23,6 +24,7 @@ function lanEnv(extra: Record<string, string> = {}): Record<string, string | und
     LOOPBOT_PORT: '0',
     LOOPBOT_HOST: '0.0.0.0',
     LOOPBOT_PUBLIC_BIND: 'yes',
+    LOOPBOT_WORKSPACE: WORKSPACE,
     ...extra,
   }
 }
