@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 import type { BwrapDetection } from '@getloopscale/loopzero-agents/sandbox'
 import { resolveSandboxPosture } from '@getloopscale/loopzero-agents/sandbox'
+import { effectiveToolNames } from '@getloopscale/loopzero-sdk'
 import type { CustomTool } from '@getloopscale/loopzero-sdk'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -139,8 +140,9 @@ describe('the tool catalogue', () => {
   })
 
   it('the agent the process builds withholds the builtin shell', () => {
-    const options = agentToolOptions(resolveToolSettings({}, tempWorkspace(), { detect: notEnforced, ...quiet }))
-    expect(options.withheldBuiltinTools).toEqual(['shell'])
+    const toolOptions = agentToolOptions(resolveToolSettings({}, tempWorkspace(), { detect: notEnforced, ...quiet }))
+    const options = loopBotAgentOptions({ model: 'm', apiKey: 'k', toolOptions })
+    expect(effectiveToolNames(options).names).not.toContain('shell')
   })
 
   it('every tool comes from @getloopscale/loopzero-agents/tools', () => {
