@@ -73,9 +73,12 @@ and versioning follows [Semantic Versioning](https://semver.org/).
   several platforms. The parity ledger records OC-18, OC-19 and OC-21 as shipped, checked against a
   real model by `tests/live/authorization.live.test.ts` (`LOOPBOT_LIVE=1`). An existing setup must
   now set `LOOPBOT_OWNERS`, and `LOOPBOT_STATE_DIR` under the default policy, or the start stops
-  naming the variable. `LOOPBOT_OWNERS` refuses an `email:` owner and an e-mail sender is never
-  paired: the e-mail adapter does not authenticate the From header, so a forged one could act as the
-  owner and `/approve` anyone (CWE-290).
+  naming the variable. `LOOPBOT_OWNERS` and `LOOPBOT_BROADCAST_GROUPS` refuse an `email:` or
+  `sms:` entry, and an e-mail or SMS sender is never an owner or paired: nothing authenticates an
+  e-mail's From header or a text's caller id, so a forged one could act as the owner and `/approve`
+  anyone (CWE-290). Under every policy but `open` such a sender gets no reply at all, since the
+  reply would go to the address the forger wrote, and the start says so for each configured e-mail
+  or SMS channel. A platform the policy does not know is never trusted.
 - A control plane: `pnpm --filter loopbot run build && pnpm --filter loopbot start` starts one
   process that serves HTTP and an owner WebSocket on one port (B-372). It binds `127.0.0.1` unless
   `LOOPBOT_HOST` names another address; a non-loopback address also needs
