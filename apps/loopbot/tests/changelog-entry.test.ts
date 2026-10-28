@@ -25,4 +25,30 @@ describe('the CHANGELOG', () => {
     expect(section).toContain('push API')
     expect(section).toContain('130497')
   })
+
+  // B-371: an operator who does not know LOOPBOT_OWNERS is required cannot start the instance.
+  it('announces the owner policy and the README documents its six variables', () => {
+    expect(unreleased()).toContain('B-371')
+    expect(unreleased()).toContain('LOOPBOT_OWNERS')
+    const readme = readFileSync(join(__dirname, '..', 'README.md'), 'utf8')
+    for (const variable of [
+      'LOOPBOT_OWNERS',
+      'LOOPBOT_DM_POLICY',
+      'LOOPBOT_GROUP_ACTIVATION',
+      'LOOPBOT_REFUSAL_TEXT',
+      'LOOPBOT_STATE_DIR',
+      'LOOPBOT_BROADCAST_GROUPS',
+    ]) {
+      expect(readme).toContain(variable)
+    }
+  })
+
+  it('announces the core tools (B-382)', () => {
+    const section = unreleased()
+
+    expect(section).toContain('B-382')
+    expect(section).toContain('LOOPBOT_HOST_TOOLS')
+    expect(section).toContain('BRAVE_API_KEY')
+    expect(section).toContain('read every file')
+  })
 })

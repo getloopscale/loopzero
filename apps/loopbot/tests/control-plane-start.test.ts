@@ -1,12 +1,20 @@
+import { mkdtempSync, rmSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { EventEmitter } from "node:events";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, describe, expect, it } from "vitest";
 import WebSocket from "ws";
 
 import { startLoopBot } from "../src/composition.js";
 import { LoopBotBindError, LoopBotConfigError } from "../src/control-plane/errors.js";
 import { type ControlPlaneHandle, listenControlPlane } from "../src/control-plane/listener.js";
 import { readControlPlaneSettings, resolveModelKey } from "../src/control-plane/settings.js";
+
+// Each start makes its tool root `files/` in its working directory (B-382): a scratch one, never the checkout.
+const TOOL_CWD = mkdtempSync(join(tmpdir(), "loopbot-start-"));
+afterAll(() => rmSync(TOOL_CWD, { recursive: true, force: true }));
+
 
 const MODEL_KEY = "model-key-value-5d1e8c";
 const TOKEN = "control-token-value-0123456789abcdef"; // 36 characters
@@ -18,6 +26,8 @@ function validEnv(): Record<string, string | undefined> {
     OPENROUTER_API_KEY: MODEL_KEY,
     LOOPBOT_PORT: "0",
     LOOPBOT_CONTROL_TOKEN: TOKEN,
+    LOOPBOT_OWNERS: "telegram:owner",
+    LOOPBOT_DM_POLICY: "allowlist",
   };
 }
 
@@ -169,7 +179,7 @@ function harness(options: { wrapClose?: (close: () => Promise<void>) => Promise<
     },
   };
   const start = (env: Record<string, string | undefined>) =>
-    startLoopBot({
+    startLoopBot({ cwd: TOOL_CWD,
       env,
       agentFactory: () => {
         agentsBuilt += 1;
@@ -204,6 +214,18 @@ describe("startLoopBot", () => {
 
     expect(state.listenCalls).toBe(0);
     expect(state.agentsBuilt).toBe(0);
+  });
+
+  it("refuses a start without LOOPBOT_OWNERS before the shutdown or the output mask is installed", async () => {
+    const { state, start } = harness();
+    const { LOOPBOT_OWNERS: _omitted, ...env } = validEnv();
+
+    const error = await start(env).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(LoopBotConfigError);
+    expect((error as LoopBotConfigError).variable).toBe("LOOPBOT_OWNERS");
+    expect(state.signals.eventNames()).toEqual([]);
+    expect(state.listenCalls).toBe(0);
   });
 
   it("refuses a start without a model or a key before any socket opens", async () => {

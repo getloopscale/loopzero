@@ -1,6 +1,8 @@
 import { randomBytes } from 'node:crypto'
 import { EventEmitter } from 'node:events'
-import { hostname, networkInterfaces } from 'node:os'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { hostname, networkInterfaces, tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -98,6 +100,8 @@ async function start(lan: boolean): Promise<Started> {
     LOOPBOT_MODEL: model,
     ...(process.env.LOOPZERO_API_KEY ? { LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY } : {}),
     ...(process.env.OPENROUTER_API_KEY ? { OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY } : {}),
+    LOOPBOT_OWNERS: 'telegram:owner',
+    LOOPBOT_DM_POLICY: 'allowlist',
     LOOPBOT_PORT: '0',
     LOOPBOT_CONTROL_TOKEN: token,
     ...(lan ? { LOOPBOT_HOST: lanAddress(), LOOPBOT_PUBLIC_BIND: 'yes' } : {}),
@@ -106,8 +110,12 @@ async function start(lan: boolean): Promise<Started> {
   let onExit: (code: number) => void = () => undefined
   const exited = new Promise<number>((resolve) => (onExit = resolve))
   const called = performance.now()
+  // A scratch working directory, so the start makes its tool root `files/` there, not in the checkout.
+  const cwd = mkdtempSync(join(tmpdir(), 'loopbot-lan-live-'))
+  cleanups.push(async () => rmSync(cwd, { recursive: true, force: true }))
   const running = await startLoopBot({
     env,
+    cwd,
     agentFactory: createAgentFactory(env),
     builders: () => [],
     stdout: () => undefined,
