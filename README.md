@@ -509,7 +509,8 @@ loopzero check                            # Typecheck + scan (+ eslint)
 loopzero doctor                           # Report the resolved state of the installation
 loopzero info                             # Print environment info
 loopzero openapi                          # Emit openapi.json from route schemas
-loopzero db migrate                       # Database: migrate | generate | seed
+loopzero db generate                      # Write SQL migration files from the Drizzle schema
+loopzero db migrate                       # Apply them (drizzle-kit migrate); `db push` diffs without files
 loopzero migrate router                   # One-shot convention migrations
 loopzero add <package>                    # Install a known adapter or plugin (whitelist-only)
 loopzero docker                           # Generate a production Dockerfile
