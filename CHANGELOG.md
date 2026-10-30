@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - `loopzero`: **behavior change.** `loopzero db migrate` runs `drizzle-kit migrate`, which applies the files `loopzero db generate` writes and records them in `drizzle.__drizzle_migrations`. It ran `drizzle-kit push`, which ignores those files and keeps no journal. The push behavior is now `loopzero db push`. `loopzero db seed` runs `<serverDir>/db/seed.ts` instead of a hardcoded `server/db/seed.ts` (#1021)
+- `loopzero`: **behavior change.** an unknown key under `storage` in `loopzero.config.ts` fails config loading instead of being dropped, so a typo or a `postgres: [{ url }]` block no longer boots an app with no storage (#1023)
 
 ### Fixed
 
@@ -23,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `loopzero`: the `defineWebhook` docblock example imports `defineWebhook` and `stripe` from `loopzero/server/webhook`. It imported `stripe` from `loopzero/server/webhook/providers`, which is not exported and fails with `ERR_PACKAGE_PATH_NOT_EXPORTED` (#1024)
 - `loopzero`: doc comments in the storage, jobs, cron, webhook, cost and security modules no longer cite ADR numbers whose documents are about something else. The numbers came from an older ADR series that `docs/adr/` reused for unrelated decisions, and the comments ship in the published `.d.ts` (#1025)
 - `loopzero`: `loopzero generate resource` writes under the configured `serverDir`, prints the real reason when it refuses (it said "Not a LoopZero project" beside an existing `loopzero.config.ts`), imports the table builders it appends, and follows the project's dialect: PostgreSQL gets `pgTable` columns and awaited queries instead of SQLite-only `.all()`/`.get()`/`.run()`, and a dialect it cannot write for is refused by name (#1022)
+- `create-loopzero`: the scaffolded `loopzero-config` skill shows the `storage` format the schema accepts (`servers`, `databases`, `redis` records) instead of `postgres: [{ url }]` and `DATABASE_URL`, which loopzero never read; the `loopzero-database` skill states that its examples are SQLite and adds the PostgreSQL path through `getStorageManager().usePostgres(...)` (#1023)
 
 ## [@getloopscale/loopzero-agents 16.1.0, create-loopzero 3.0.19, loopzero 0.75.1] - 2026-10-27
 
