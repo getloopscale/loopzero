@@ -151,7 +151,9 @@ describe('live-model.yml', () => {
   // by what pnpm selects (B-659).
   it('runs the LoopBot live tests with LOOPBOT_LIVE=1, after LoopBot itself is built', () => {
     const loopbot = stepIndex('--filter loopbot test:live')
-    expect(loopbot).toBeGreaterThan(stepIndex('live-model-build.mjs loopbot'))
+    const build = stepIndex('live-model-build.mjs loopbot')
+    expect(loopbot).toBeGreaterThan(build)
+    expect(STEPS[build]?.run?.trim()).toBe('node scripts/live-model-build.mjs loopbot')
     const LIVE_STEP = STEPS[loopbot] as Step
     expect(LIVE_STEP.env?.LOOPBOT_LIVE).toBe('1')
     expect(LIVE_STEP.env?.LOOPBOT_HOST_TOOLS).toBe('on')
