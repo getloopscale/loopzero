@@ -19,8 +19,7 @@ import type {
  * @example
  * ```ts
  * // server/webhooks/stripe.ts
- * import { defineWebhook } from 'loopzero/server'
- * import { stripe } from 'loopzero/server/webhook/providers'
+ * import { defineWebhook, stripe } from 'loopzero/server/webhook'
  *
  * export default defineWebhook({
  *   verify: stripe({ secret: process.env.STRIPE_WEBHOOK_SECRET! }),
