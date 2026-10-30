@@ -25,6 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `loopzero`: doc comments in the storage, jobs, cron, webhook, cost and security modules no longer cite ADR numbers whose documents are about something else. The numbers came from an older ADR series that `docs/adr/` reused for unrelated decisions, and the comments ship in the published `.d.ts` (#1025)
 - `loopzero`: `loopzero generate resource` writes under the configured `serverDir`, prints the real reason when it refuses (it said "Not a LoopZero project" beside an existing `loopzero.config.ts`), imports the table builders it appends, and follows the project's dialect: PostgreSQL gets `pgTable` columns and awaited queries instead of SQLite-only `.all()`/`.get()`/`.run()`, and a dialect it cannot write for is refused by name (#1022)
 - `create-loopzero`: the scaffolded `loopzero-config` skill shows the `storage` format the schema accepts (`servers`, `databases`, `redis` records) instead of `postgres: [{ url }]` and `DATABASE_URL`, which loopzero never read; the `loopzero-database` skill states that its examples are SQLite and adds the PostgreSQL path through `getStorageManager().usePostgres(...)` (#1023)
+- `create-loopzero`: a `--bare` app passes its own `typecheck` and `test`. The transform left `src/server/agents/{hooks,skills}` importing packages it had removed and kept the chat page test; it now removes the agent tree and ships a test of the Hello page (#1008)
 
 ## [@getloopscale/loopzero-agents 16.1.0, create-loopzero 3.0.19, loopzero 0.75.1] - 2026-10-27
 
