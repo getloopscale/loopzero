@@ -250,9 +250,9 @@ function runBuildScript(
 /**
  * A copy of the script in an empty directory, so its repository root has no `apps/loopbot/dist`,
  * and a fake `pnpm` first on PATH that logs its arguments and runs `onAgents` (a shell command) for the agents
- * selector, 0 otherwise.
+ * selector and `onLoopBot` for the LoopBot selector, 0 otherwise.
  */
-function scratchCopy(onAgents = 'exit 0') {
+function scratchCopy(onAgents = 'exit 0', onLoopBot = 'true') {
   const dir = mkdtempSync(join(tmpdir(), 'live-model-build-'))
   SCRATCH_DIRS.push(dir)
   mkdirSync(join(dir, 'scripts'))
@@ -263,7 +263,7 @@ function scratchCopy(onAgents = 'exit 0') {
   const fakePnpm = join(dir, 'bin', 'pnpm')
   writeFileSync(
     fakePnpm,
-    `#!/bin/sh\necho "$*" >> '${calls}'\ncase "$*" in *@getloopscale/loopzero-agents...*) ${onAgents};; esac\nexit 0\n`,
+    `#!/bin/sh\necho "$*" >> '${calls}'\ncase "$*" in *@getloopscale/loopzero-agents...*) ${onAgents};; *loopbot...*) ${onLoopBot};; esac\nexit 0\n`,
   )
   chmodSync(fakePnpm, 0o755)
   const env = { ...process.env, PATH: `${join(dir, 'bin')}:${process.env.PATH ?? ''}` }
@@ -330,6 +330,19 @@ describe('scripts/live-model-build.mjs', () => {
     expect(result.stderr).toContain('status 3')
     expect(existsSync(calls), 'the fake pnpm was called').toBe(true)
     expect(readFileSync(calls, 'utf8')).not.toContain('loopbot...')
+  })
+
+  it('with no target the build script builds agents then LoopBot and exits 0 when the entry exists', () => {
+    const { script, calls, env } = scratchCopy(
+      'exit 0',
+      'mkdir -p apps/loopbot/dist && touch apps/loopbot/dist/main.js',
+    )
+    const result = runBuildScript([], { script, env })
+    expect(result.status, result.stderr).toBe(0)
+    expect(readFileSync(calls, 'utf8').trim().split('\n')).toEqual([
+      '--filter @getloopscale/loopzero-agents... build',
+      '--filter loopbot... build',
+    ])
   })
 
   it('a build killed by a signal fails naming the selector and the signal', () => {
