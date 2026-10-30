@@ -208,6 +208,9 @@ describe('composeLoopBot', () => {
     })('sms')
     const { builders } = fakeBuilders({ sms })
     const env = {
+      // A placeholder owner the app requires (B-371); this test stays at the route level.
+      LOOPBOT_OWNERS: 'telegram:owner',
+      LOOPBOT_DM_POLICY: 'allowlist',
       LOOPBOT_SMS_TWILIO_ACCOUNT_SID: 'AC-x',
       LOOPBOT_SMS_TWILIO_AUTH_TOKEN: 'auth-token',
       LOOPBOT_SMS_TWILIO_FROM_NUMBER: '+15550000000',
@@ -225,6 +228,9 @@ describe('composeLoopBot', () => {
 })
 
 const WHATSAPP_ENV = {
+  // A placeholder owner the app requires (B-371); these tests stay at the route level.
+  LOOPBOT_OWNERS: 'telegram:owner',
+  LOOPBOT_DM_POLICY: 'allowlist',
   LOOPBOT_WHATSAPP_ACCESS_TOKEN: 'wa-access',
   LOOPBOT_WHATSAPP_PHONE_NUMBER_ID: '1234',
   LOOPBOT_WHATSAPP_APP_SECRET: 'wa-app-secret',
@@ -282,6 +288,9 @@ describe('composeLoopBot with WhatsApp', () => {
 })
 
 const TEAMS_ENV = {
+  // A placeholder owner the app requires (B-371); these tests stay at the route level.
+  LOOPBOT_OWNERS: 'telegram:owner',
+  LOOPBOT_DM_POLICY: 'allowlist',
   LOOPBOT_TEAMS_CLIENT_ID: 'teams-client-id',
   LOOPBOT_TEAMS_CLIENT_SECRET: 'teams-client-secret',
   LOOPBOT_TEAMS_TENANT_ID: '00000000-0000-4000-8000-000000000000',
