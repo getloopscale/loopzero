@@ -52,3 +52,18 @@ jobs:
         # bash -eo pipefail: the test's exit code survives the pipe (D8)
         shell: bash
         run: pnpm --filter loopcode test:live 2>&1 | node scripts/redact-key-shapes.mjs
+      # LoopBot's live tests (apps/loopbot/tests/live) skip unless LOOPBOT_LIVE=1, and no job set
+      # it, so they skipped green on every push (S-004 loop-test-audit, TP-D2-skipped). Here they run
+      # with the flag, the model and the key, so a missing one fails by name. One file at a time:
+      # several of them start an sshd or an instance process and share the host's ports.
+      - name: Build LoopBot's workspace dependencies
+        run: TURBO_CONCURRENCY=1 pnpm --filter "loopbot^..." build
+      - name: LoopBot live tests (LOOPBOT_LIVE)
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          LOOPBOT_LIVE: '1'
+          LOOPBOT_HOST_TOOLS: 'on'
+          LOOPBOT_MODEL: ${{ env.LIVE_MODEL }}
+        # bash -eo pipefail: the suite's exit code survives the pipe (D8)
+        shell: bash
+        run: pnpm --filter loopbot test:live 2>&1 | node scripts/redact-key-shapes.mjs
