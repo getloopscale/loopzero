@@ -133,9 +133,14 @@ describe('live-model.yml', () => {
   // S-004 loop-test-audit (TP-D2-skipped): apps/loopbot/tests/live/*.live.test.ts skip unless
   // LOOPBOT_LIVE=1, and no job set it, so they skipped green on every push. This step sets it,
   // with the model and the key, so a missing one fails by name instead of skipping.
-  it('runs the LoopBot live tests with LOOPBOT_LIVE=1, after its dependencies are built', () => {
+  // F-dom-1 / F-wire-4 (B-651): `loopbot^...` selects only LoopBot's dependencies, so
+  // apps/loopbot/dist/main.js, which control-plane and instance-profiles spawn, was never built.
+  // `loopbot...` selects LoopBot and its dependencies.
+  it('runs the LoopBot live tests with LOOPBOT_LIVE=1, after LoopBot itself is built', () => {
     const loopbot = stepIndex('--filter loopbot test:live')
-    expect(loopbot).toBeGreaterThan(stepIndex('pnpm --filter "loopbot^..." build'))
+    const build = stepIndex('pnpm --filter "loopbot..." build')
+    expect(loopbot).toBeGreaterThan(build)
+    expect(STEPS[build]?.run).not.toContain('loopbot^...')
     const LIVE_STEP = STEPS[loopbot] as Step
     expect(LIVE_STEP.env?.LOOPBOT_LIVE).toBe('1')
     expect(LIVE_STEP.env?.LOOPBOT_HOST_TOOLS).toBe('on')
