@@ -84,8 +84,12 @@ async function startClaw(withToken: boolean): Promise<Claw> {
   if (!model || !modelKey) throw new Error('LOOPBOT_LIVE=1 needs LOOPBOT_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY')
   const token = withToken ? randomBytes(24).toString('hex') : undefined
   if (token !== undefined) tokensIssued.push(token)
+  // Every start needs the workspace its chat sessions are kept in (B-378).
+  const workspace = mkdtempSync(join(tmpdir(), 'loopbot-remote-workspace-'))
+  scratch.push(workspace)
   const env: Record<string, string | undefined> = {
     LOOPBOT_MODEL: model,
+    LOOPBOT_WORKSPACE: workspace,
     ...(process.env.LOOPZERO_API_KEY ? { LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY } : {}),
     ...(process.env.OPENROUTER_API_KEY ? { OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY } : {}),
     LOOPBOT_OWNERS: 'telegram:owner',
