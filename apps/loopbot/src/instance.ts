@@ -28,6 +28,13 @@ const PROFILE_OWNED = ['LOOPZERO_HOME', 'LOOPZERO_AUTH_HOME', 'LOOPBOT_STATE_DIR
 
 export const NO_PROFILE: LoopBotInstance = { label: 'loopbot', overrides: {} }
 
+/** The first line a start writes, naming the instance and where its state lives. */
+export function startLine(instance: LoopBotInstance): string {
+  return instance.directory === undefined
+    ? 'loopbot: instance started, no profile'
+    : `${instance.label}: instance started, profile directory ${instance.directory}`
+}
+
 type Env = Readonly<Record<string, string | undefined>>
 
 /**
