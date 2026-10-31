@@ -46,7 +46,12 @@ describe('resolveInstance', () => {
       directory,
       workspace: `${directory}/workspace`,
       stateDirectory: `${directory}/state`,
-      overrides: { LOOPZERO_HOME: directory, LOOPZERO_AUTH_HOME: directory, LOOPBOT_STATE_DIR: `${directory}/state` },
+      overrides: {
+        LOOPZERO_HOME: directory,
+        LOOPZERO_AUTH_HOME: directory,
+        LOOPBOT_STATE_DIR: `${directory}/state`,
+        LOOPBOT_WORKSPACE: `${directory}/workspace`,
+      },
     })
   })
 
@@ -66,8 +71,8 @@ describe('resolveInstance', () => {
     expect(resolveInstance({ LOOPBOT_PROFILE: 'a'.repeat(16) }, { homeDir: HOME }).label).toBe(`loopbot-${'a'.repeat(16)}`)
   })
 
-  it('refuses a profile combined with LOOPZERO_HOME, LOOPZERO_AUTH_HOME or LOOPBOT_STATE_DIR', () => {
-    for (const variable of ['LOOPZERO_HOME', 'LOOPZERO_AUTH_HOME', 'LOOPBOT_STATE_DIR']) {
+  it('refuses a profile combined with LOOPZERO_HOME, LOOPZERO_AUTH_HOME, LOOPBOT_STATE_DIR or LOOPBOT_WORKSPACE', () => {
+    for (const variable of ['LOOPZERO_HOME', 'LOOPZERO_AUTH_HOME', 'LOOPBOT_STATE_DIR', 'LOOPBOT_WORKSPACE']) {
       const error = refusal({ LOOPBOT_PROFILE: 'a', [variable]: '/secret-path' })
       expect(error.message).toBe(`LOOPBOT_PROFILE cannot be combined with ${variable}: unset them or the profile`)
       expect(error.message).not.toContain('/secret-path')
