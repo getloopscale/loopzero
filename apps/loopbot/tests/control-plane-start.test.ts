@@ -10,6 +10,7 @@ import { startLoopBot } from "../src/composition.js";
 import { LoopBotBindError, LoopBotConfigError } from "../src/control-plane/errors.js";
 import { type ControlPlaneHandle, listenControlPlane } from "../src/control-plane/listener.js";
 import { readControlPlaneSettings, resolveModelKey } from "../src/control-plane/settings.js";
+import { WORKSPACE } from "./composition-fixtures.js";
 
 // Each start makes its tool root `files/` in its working directory (B-382): a scratch one, never the checkout.
 const TOOL_CWD = mkdtempSync(join(tmpdir(), "loopbot-start-"));
@@ -28,6 +29,7 @@ function validEnv(): Record<string, string | undefined> {
     LOOPBOT_CONTROL_TOKEN: TOKEN,
     LOOPBOT_OWNERS: "telegram:owner",
     LOOPBOT_DM_POLICY: "allowlist",
+    LOOPBOT_WORKSPACE: WORKSPACE,
   };
 }
 
