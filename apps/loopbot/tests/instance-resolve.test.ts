@@ -46,7 +46,12 @@ describe('resolveInstance', () => {
       directory,
       workspace: `${directory}/workspace`,
       stateDirectory: `${directory}/state`,
-      overrides: { LOOPZERO_HOME: directory, LOOPZERO_AUTH_HOME: directory, LOOPBOT_STATE_DIR: `${directory}/state` },
+      overrides: {
+        LOOPZERO_HOME: directory,
+        LOOPZERO_AUTH_HOME: directory,
+        LOOPBOT_STATE_DIR: `${directory}/state`,
+        LOOPBOT_WORKSPACE: `${directory}/workspace`,
+      },
     })
   })
 
@@ -74,6 +79,13 @@ describe('resolveInstance', () => {
     }
     const both = refusal({ LOOPBOT_PROFILE: 'a', LOOPZERO_HOME: '/x', LOOPBOT_STATE_DIR: '/y' })
     expect(both.message).toBe('LOOPBOT_PROFILE cannot be combined with LOOPZERO_HOME, LOOPBOT_STATE_DIR: unset them or the profile')
+  })
+
+  // B-378: the profile owns the chat sessions' workspace too, so two profiles never share one.
+  it('refuses a profile combined with LOOPBOT_WORKSPACE without printing its value', () => {
+    const error = refusal({ LOOPBOT_PROFILE: 'a', LOOPBOT_WORKSPACE: '/secret-path' })
+    expect(error.message).toBe('LOOPBOT_PROFILE cannot be combined with LOOPBOT_WORKSPACE: unset them or the profile')
+    expect(error.message).not.toContain('/secret-path')
   })
 
   it('reports the name before a conflict', () => {
