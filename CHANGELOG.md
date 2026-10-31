@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - `loopzero`: a `pg.Pool` passed to `PostgresJobBackend` or `createPostgresCronLock` no longer exits the process when Postgres drops an idle connection. When the pool has no `error` listener, both attach one that logs a structured warning (`component: "loopzero:jobs"` or `"loopzero:cron"`, the table, the Postgres error code), and the next query reconnects. A listener attached before is left as the only one (#1037)
+- `loopzero`: `loopzero generate` writes route, action, page, ws, controller, agent, toolbox, workflow, eval, sandbox and memory files under the configured `serverDir`, `appDir` and `agentsDir`. They were hardcoded to `server/`, `app/` and `agents/`, so in the scaffold (`src/server`, `src/app`) the file landed outside every scanned directory. `generate agent` writes `<agentsDir>/<name>.ts`, which is served at `/api/agents/<name>`, with a placeholder `policy` that refuses every caller until one is declared (#1031)
 
 ## [create-loopzero 3.0.20, loopzero 0.76.0] - 2026-10-30
 
