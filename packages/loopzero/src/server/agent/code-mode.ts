@@ -12,5 +12,6 @@ export {
   type CodeModeApi,
   type CodeModeConfig,
   type CodeModePermission,
+  type CodeModeTool,
   type Sandbox,
 } from '@getloopscale/loopzero-agents/code-mode'
