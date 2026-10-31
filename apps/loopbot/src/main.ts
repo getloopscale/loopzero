@@ -6,11 +6,12 @@ import { Agent } from '@getloopscale/loopzero-sdk'
 import type { SDKAgent } from '@getloopscale/loopzero-sdk'
 
 import { startLoopBot } from './composition.js'
-import type { LoopBotAgentOptions } from './agent/create-agent.js'
+import type { AgentImport, LoopBotAgentOptions } from './agent/create-agent.js'
 import { type CreateAgent, createAgentFactory, createChannelAgentFactory } from './control-plane/agent-factory.js'
 import { loadConfiguration } from './config-file.js'
 import { describeError } from './control-plane/errors.js'
 import { applyInstance, resolveInstance, type LoopBotInstance } from './instance.js'
+import { importedSetupLine, readImportAtStart, requireImportedMcp } from './migration/import-start.js'
 
 /**
  * The process entry: the real environment, signals, exit and output streams, and the `/control`
@@ -23,7 +24,9 @@ import { applyInstance, resolveInstance, type LoopBotInstance } from './instance
  * The instance comes first (B-514, plan D2): `LOOPBOT_PROFILE` is resolved and applied to the real
  * environment before `startLoopBot` runs, so no agent exists while the SDK still reads the shared
  * home. Each `/control` agent works in the profile's `workspace`, and the profile sets
- * `LOOPBOT_WORKSPACE` to it, so the chat sessions keep their transcripts there too. Nothing imports this file, so
+ * `LOOPBOT_WORKSPACE` to it, so the chat sessions keep their transcripts there too. A migration
+ * import under `LOOPBOT_STATE_DIR` is read right after, and handed to the `/control` agents only.
+ * Nothing imports this file, so
  * `tests/live/instance-profiles.live.test.ts` is what proves the order.
  */
 function fail(error: unknown): never {
@@ -32,11 +35,16 @@ function fail(error: unknown): never {
 }
 
 let instance: LoopBotInstance
+let imported: AgentImport | undefined
 try {
   // The configuration file first (B-374): it fills only what the environment leaves unset.
   loadConfiguration(process.env, homedir())
   instance = resolveInstance(process.env, { homeDir: homedir() })
   applyInstance(instance, process.env)
+  // After the instance, so a profile's own state directory is the one read (FR-010, FR-011).
+  const mcp = requireImportedMcp(process.env)
+  const setup = readImportAtStart(process.env, (line) => process.stderr.write(`${line}\n`))
+  imported = setup === undefined ? undefined : { setup, mcp }
 } catch (error) {
   fail(error)
 }
@@ -51,7 +59,10 @@ const create: CreateAgent = createSdkAgent
 startLoopBot({
   env: process.env,
   instance,
-  agentFactory: createAgentFactory(process.env, create),
+  // The import reaches the `/control` agents only; WebChat's and the chat path's factories take none (FR-009).
+  agentFactory: createAgentFactory(process.env, create, imported),
+  webchatAgentFactory: createAgentFactory(process.env, create),
+  ...(imported === undefined ? {} : { importedLine: importedSetupLine(imported.setup, imported.mcp) }),
   // The `digest` tool's draft agents (B-387): the chat path's factory, so no tool, no shell, memory off.
   draftAgentFactory: createChannelAgentFactory(process.env, createSdkAgent),
   signals: process,
