@@ -37,13 +37,14 @@ path, published for an application to call, and present with no caller at all.
 | Tag validation | `validateTags`, **drops and warns, never refuses** | Wired — **correction, see below** | `packages/loopzero/src/cache/validation.ts:20` |
 | Key derivation from the request | excluded-query list, sorted query, lowercased host | Wired, but **its config key is inert** | `packages/loopzero/src/cache/key-derivation.ts:60` |
 | **Function-level caching** | `defineCachedFunction`, keyed by name + arguments | Published — **correction, see below** | `packages/loopzero/src/cache/define-cached-function.ts:39` |
-| Route-level caching | `defineCachedRoute` wrapping a handler | Published | `packages/loopzero/src/cache/define-cached-route.ts:77` |
+| Route-level caching | `defineCachedRoute` wrapping a handler | Published | `packages/loopzero/src/cache/define-cached-route.ts:83` |
+| **Single-flight per cached-route key** | `defineCachedRoute` single-flight per cache key: one handler run for concurrent misses, one background revalidation per stale key | Wired — new on 2026-10-31 (B-667) | `packages/loopzero/src/cache/define-cached-route.ts:239` |
 | Per-route rules | first match wins over compiled patterns | **No caller — see below** | `packages/loopzero/src/cache/route-rules.ts:24` |
 | Shared-cache headers | `s-maxage` + `stale-while-revalidate` | Wired | `packages/loopzero/src/cache/cache-control-header.ts:21` |
-| Cache-status header | `X-LoopZero-Cache`, **now emitted in production too** | Wired — new on 2026-08-20 | `packages/loopzero/src/cache/define-cached-route.ts:396` |
+| Cache-status header | `X-LoopZero-Cache`, **now emitted in production too** | Wired — new on 2026-08-20 | `packages/loopzero/src/cache/define-cached-route.ts:473` |
 | Pluggable storage | adapter interface, one in-memory implementation | Wired | `packages/loopzero/src/cache/in-memory-adapter.ts:24` |
 | Engine initialised at boot | `loopzero dev` and `loopzero start` both init from `loopzero.config.ts` | Wired — new on 2026-08-20 | `packages/loopzero/src/server/cache-bootstrap.ts:28` |
-| Cacheability guards | Set-Cookie, SSE, chunked, status, oversized body | Wired — **correction, see below** | `packages/loopzero/src/cache/define-cached-route.ts:312` |
+| Cacheability guards | Set-Cookie, SSE, chunked, status, oversized body | Wired — **correction, see below** | `packages/loopzero/src/cache/define-cached-route.ts:389` |
 | Error isolation | `onError` per phase | **Interface only — no production caller passes one** | `packages/loopzero/src/cache/cache-engine.ts:31` |
 
 `Published` means an application can import it from `loopzero/server`: the cache barrel
@@ -67,8 +68,8 @@ consequence this file used to carry:
 * **A configured `defaults` reaches the route that declared none.** The config's `defaults` object is
   passed through the bootstrap (`packages/loopzero/src/server/cache-bootstrap.ts:45`) into the engine
   (`packages/loopzero/src/cache/engine-singleton.ts:43`), and `defineCachedRoute` reads `engine.defaults` at
-  define time (`packages/loopzero/src/cache/define-cached-route.ts:90`).
-* **`X-LoopZero-Cache` is emitted unconditionally** (`packages/loopzero/src/cache/define-cached-route.ts:396`).
+  define time (`packages/loopzero/src/cache/define-cached-route.ts:96`).
+* **`X-LoopZero-Cache` is emitted unconditionally** (`packages/loopzero/src/cache/define-cached-route.ts:473`).
   It used to be written only when `NODE_ENV !== 'production'` — so the one signal distinguishing a hit
   from a miss vanished in the only environment where anyone needed to check.
 
@@ -96,8 +97,8 @@ and one of those was wrong about the guarantee as well.
    `packages/loopzero/src/cache/cache-engine.ts:249`, and a search of `packages/loopzero/src` and
    `packages/agents/src` finds no caller supplying one. The real guard is `tryCacheResponse`, which
    refuses a response carrying `set-cookie` and warns once per route
-   (`packages/loopzero/src/cache/define-cached-route.ts:318`), with a defence-in-depth strip when the surviving
-   headers are serialised (`packages/loopzero/src/cache/define-cached-route.ts:357`). Same outcome, different
+   (`packages/loopzero/src/cache/define-cached-route.ts:395`), with a defence-in-depth strip when the surviving
+   headers are serialised (`packages/loopzero/src/cache/define-cached-route.ts:434`). Same outcome, different
    code — and the difference matters, because the credited mechanism is the one nobody is protecting.
 3. **The excluded-query-parameter list is real and applied by default.** 29 tracking parameters
    (`packages/loopzero/src/cache/key-derivation.ts:6`) are dropped whenever a caller passes no explicit list
@@ -124,9 +125,8 @@ validation throws (`packages/loopzero/src/cache/validation.ts:75` and
 | Missing | Consequence |
 |---|---|
 | **A tag typo that fails** | See the correction above. `revalidateTag('user-42')` against a tag stored as `user_42` and `revalidateTag(reserved_prefix + 'x')` are indistinguishable to the caller: both return `{ deleted: 0 }`. This is the highest-value item on the list and it is a return type, not an engine change. |
-| **Single-flight for cached routes** | The engine has it; `defineCachedRoute` deliberately does not use it, because a `Response` body is a single-use stream that cannot be shared across concurrent callers (`packages/loopzero/src/cache/define-cached-route.ts:73`). The reasoning is sound for the miss path. It is not sound for the stale path: `scheduleRouteRevalidate` (`packages/loopzero/src/cache/define-cached-route.ts:241`) has no guard, so N concurrent stale readers run N background handler invocations and N writes of the same entry. |
 | **`routeRules` reaching the engine** | The config key is declared (`packages/loopzero/src/config/schemas/cache.ts:40`) and parsed, and the matcher is implemented (`packages/loopzero/src/cache/route-rules.ts:24`, `packages/loopzero/src/cache/route-rules.ts:35`). Nothing connects them: the bootstrap forwards only `enabled`, `storage`, `maxEntries` and `defaults` (`packages/loopzero/src/server/cache-bootstrap.ts:38`), and neither `compileRouteRules` nor `resolveRouteRule` has a production caller. A `routeRules` block in `loopzero.config.ts` validates and is discarded in silence. |
-| **`keyDerivation` reaching the engine** | Same shape, one layer down. The key is declared (`packages/loopzero/src/config/schemas/cache.ts:33`), but the only production call site passes just `prefix`, `varies` and `getKey` (`packages/loopzero/src/cache/define-cached-route.ts:141`), so a configured `excludeQuery` or `sortQuery` never applies. `lowercaseHost` is inert twice over: `KeyDerivationOptions` has no such field, and the host is lowercased unconditionally (`packages/loopzero/src/cache/key-derivation.ts:71`). |
+| **`keyDerivation` reaching the engine** | Same shape, one layer down. The key is declared (`packages/loopzero/src/config/schemas/cache.ts:33`), but the only production call site passes just `prefix`, `varies` and `getKey` (`packages/loopzero/src/cache/define-cached-route.ts:152`), so a configured `excludeQuery` or `sortQuery` never applies. `lowercaseHost` is inert twice over: `KeyDerivationOptions` has no such field, and the host is lowercased unconditionally (`packages/loopzero/src/cache/key-derivation.ts:71`). |
 | **An observable cache failure** | `onError` is declared per phase (`packages/loopzero/src/cache/cache-engine.ts:31`) and invoked on every storage fault (`packages/loopzero/src/cache/cache-engine.ts:197`, `packages/loopzero/src/cache/cache-engine.ts:285`, `packages/loopzero/src/cache/cache-engine.ts:299`), but the boot path passes no hook (`packages/loopzero/src/server/cache-bootstrap.ts:38`), so in a real application every one of those calls is a no-op. A cache that has stopped working is indistinguishable from a cache that is missing every time. |
 | **A safe default key for a cached function** | `defineCachedFunction` derives its key with `JSON.stringify(args)` unless `getKey` is given (`packages/loopzero/src/cache/define-cached-function.ts:53`). A `Date`, a `Map`, a `Set`, a function or an `undefined` argument all serialise lossily or collide, silently. The rule this needs is the one the previous edition wrote for captured values: represent it in the key, or refuse to cache. |
 | **Named lifetime profiles** | Every call site invents its own seconds. The shipped default is `maxAge: 1` (`packages/loopzero/src/cache/constants.ts:11`, mirrored at `packages/loopzero/src/config/schemas/cache.ts:28`) — a one-second cache, which is a reasonable floor and a terrible lifetime. Nothing to review, nothing to tune centrally. |
@@ -139,8 +139,9 @@ validation throws (`packages/loopzero/src/cache/validation.ts:75` and
 **Two rows were removed from this table on 2026-08-20, because the capabilities exist.**
 
 * *"Single-flight"* was listed as the single highest-value missing item. It is implemented for
-  `getOrCompute` and for the stale refresh (see the correction above). What is genuinely missing is
-  narrower — the stale path of `defineCachedRoute` — and it is now its own row.
+  `getOrCompute` and for the stale refresh (see the correction above). What was genuinely missing was
+  narrower — the stale path of `defineCachedRoute` — and it was its own row until `defineCachedRoute`
+  gained its own single-flight on 2026-10-31 (B-667).
 * *"Function-level caching — there is no way to cache a data function by identity + arguments"* was
   false. `defineCachedFunction` (`packages/loopzero/src/cache/define-cached-function.ts:39`) keys on
   `fn:${name}:${args}` (`packages/loopzero/src/cache/define-cached-function.ts:52`), resolves static or
@@ -174,11 +175,12 @@ list below starts from what is actually absent.
    and go nowhere (`packages/loopzero/src/server/cache-bootstrap.ts:38`). Each is a few lines in one function,
    and until they land, `loopzero.config.ts` accepts blocks it silently ignores — which is worse than not
    accepting them. `onError` goes first because it is the one that makes the other two debuggable.
-3. **Deduplicate the stale refresh for cached routes.** `scheduleRouteRevalidate`
-   (`packages/loopzero/src/cache/define-cached-route.ts:241`) needs the guard the engine already has at
-   `packages/loopzero/src/cache/cache-engine.ts:295`. The Response-sharing objection
-   (`packages/loopzero/src/cache/define-cached-route.ts:73`) does not apply here: the background refresh
-   discards the Response after serialising it, so nothing is shared.
+3. **Done on 2026-10-31 (B-667): `defineCachedRoute` single-flight.** Concurrent misses of one key share
+   one handler run (`packages/loopzero/src/cache/define-cached-route.ts:239`); followers build their own
+   `Response` from the cached value, and run the handler themselves when the leader's response is not
+   cacheable, so a `Set-Cookie` never crosses requests. A stale key starts one background revalidation at a
+   time (`packages/loopzero/src/cache/define-cached-route.ts:311`). A leader whose own client aborted does not
+   fail its followers, except behind a Node `IncomingMessage`, which reaches the wrapper with no signal.
 4. **Refuse an unrepresentable cache key.** Give `defineCachedFunction` a key derivation that either
    handles non-JSON arguments explicitly or throws at call time
    (`packages/loopzero/src/cache/define-cached-function.ts:53`). Silent collision is the worst failure a cache
