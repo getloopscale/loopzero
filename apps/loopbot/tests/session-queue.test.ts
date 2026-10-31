@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events'
-import { statSync } from 'node:fs'
+import { chmodSync, mkdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
 import type { MessageEvent } from '@getloopscale/loopzero-gateway'
@@ -133,6 +133,7 @@ const STUB_KEY = 'sk-stub-key-0123456789'
 describe('the chat path through startLoopBot', () => {
   const workspace = scratchWorkspace()
   const fresh = scratchWorkspace()
+  const existing = scratchWorkspace()
   const running: RunningLoopBot[] = []
   afterAll(async () => {
     for (const app of running.splice(0)) {
@@ -242,6 +243,23 @@ describe('the chat path through startLoopBot', () => {
     running.push(app)
 
     expect(statSync(join(fresh, '.loopbot')).mode & 0o777).toBe(0o700)
+  })
+
+  it("startLoopBot leaves an existing transcript directory's mode as it was", async () => {
+    const workspace = existing
+    mkdirSync(join(workspace, '.loopbot'))
+    chmodSync(join(workspace, '.loopbot'), 0o750)
+    const app = await startLoopBot({
+      env: { ...OPEN_DMS, LOOPBOT_WORKSPACE: workspace },
+      agentFactory: throwingAgentFactory().factory,
+      builders: fakeBuilders().builders,
+      signals: new EventEmitter(),
+      exit: vi.fn(),
+      streams: [capturingStream()],
+    })
+    running.push(app)
+
+    expect(statSync(join(workspace, '.loopbot')).mode & 0o777).toBe(0o750)
   })
 })
 
