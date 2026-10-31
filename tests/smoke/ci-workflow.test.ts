@@ -191,6 +191,21 @@ describe('CI Workflow', () => {
     expect(workflow.jobs.loopbot['timeout-minutes']).toBeLessThanOrEqual(3)
   })
 
+  // gateway-webchat review F-tests-2 / F-dom-3: the built-bundle test (AC-005) runs only under
+  // LOOPBOT_BUNDLE=1 after build:web, and no job did either, so a bundle that builds but throws at
+  // load, or grows past its budget, shipped green.
+  it('the loopbot job builds the WebChat page, then runs the built-bundle test with LOOPBOT_BUNDLE=1', () => {
+    const workflow = loadWorkflow('ci.yml')
+    const steps: { run?: string; env?: Record<string, string> }[] = workflow.jobs.loopbot.steps
+    const build = steps.findIndex(
+      (step) => step.run?.trim() === 'pnpm --filter loopbot run build:web',
+    )
+    const bundle = steps.findIndex((step) => step.run?.includes('tests/webchat-bundle.test.ts'))
+    expect(build, 'a build:web step').toBeGreaterThanOrEqual(0)
+    expect(bundle, 'a step running tests/webchat-bundle.test.ts').toBeGreaterThan(build)
+    expect(steps[bundle]?.env?.LOOPBOT_BUNDLE).toBe('1')
+  })
+
   it('every job reaches the one check branch protection requires', () => {
     const workflow = loadWorkflow('ci.yml')
     const needs: string[] = workflow.jobs['ci-ok'].needs
