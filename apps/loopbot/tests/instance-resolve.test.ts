@@ -68,29 +68,50 @@ describe('resolveInstance', () => {
       expect(error.message).toBe('LOOPBOT_PROFILE must match ^[a-z0-9][a-z0-9-]{0,15}$')
       expect(error.variable).toBe('LOOPBOT_PROFILE')
     }
-    expect(resolveInstance({ LOOPBOT_PROFILE: 'a'.repeat(16) }, { homeDir: HOME }).label).toBe(`loopbot-${'a'.repeat(16)}`)
+    expect(resolveInstance({ LOOPBOT_PROFILE: 'a'.repeat(16) }, { homeDir: HOME }).label).toBe(
+      `loopbot-${'a'.repeat(16)}`,
+    )
   })
 
-  it('refuses a profile combined with LOOPZERO_HOME, LOOPZERO_AUTH_HOME, LOOPBOT_STATE_DIR or LOOPBOT_WORKSPACE', () => {
-    for (const variable of ['LOOPZERO_HOME', 'LOOPZERO_AUTH_HOME', 'LOOPBOT_STATE_DIR', 'LOOPBOT_WORKSPACE']) {
+  it('refuses a profile combined with LOOPZERO_HOME, LOOPZERO_AUTH_HOME or LOOPBOT_STATE_DIR', () => {
+    for (const variable of ['LOOPZERO_HOME', 'LOOPZERO_AUTH_HOME', 'LOOPBOT_STATE_DIR']) {
       const error = refusal({ LOOPBOT_PROFILE: 'a', [variable]: '/secret-path' })
-      expect(error.message).toBe(`LOOPBOT_PROFILE cannot be combined with ${variable}: unset them or the profile`)
+      expect(error.message).toBe(
+        `LOOPBOT_PROFILE cannot be combined with ${variable}: unset them or the profile`,
+      )
       expect(error.message).not.toContain('/secret-path')
     }
     const both = refusal({ LOOPBOT_PROFILE: 'a', LOOPZERO_HOME: '/x', LOOPBOT_STATE_DIR: '/y' })
-    expect(both.message).toBe('LOOPBOT_PROFILE cannot be combined with LOOPZERO_HOME, LOOPBOT_STATE_DIR: unset them or the profile')
+    expect(both.message).toBe(
+      'LOOPBOT_PROFILE cannot be combined with LOOPZERO_HOME, LOOPBOT_STATE_DIR: unset them or the profile',
+    )
+  })
+
+  // B-378: the profile owns the chat sessions' workspace too, so two profiles never share one.
+  it('refuses a profile combined with LOOPBOT_WORKSPACE without printing its value', () => {
+    const error = refusal({ LOOPBOT_PROFILE: 'a', LOOPBOT_WORKSPACE: '/secret-path' })
+    expect(error.message).toBe(
+      'LOOPBOT_PROFILE cannot be combined with LOOPBOT_WORKSPACE: unset them or the profile',
+    )
+    expect(error.message).not.toContain('/secret-path')
   })
 
   it('reports the name before a conflict', () => {
-    expect(refusal({ LOOPBOT_PROFILE: '../x', LOOPZERO_HOME: '/x' }).message).toContain('must match')
+    expect(refusal({ LOOPBOT_PROFILE: '../x', LOOPZERO_HOME: '/x' }).message).toContain(
+      'must match',
+    )
   })
 
   it('resolves a padded profile name to its trimmed form', () => {
-    expect(resolveInstance({ LOOPBOT_PROFILE: '  a  ' }, { homeDir: HOME }).label).toBe('loopbot-a')
+    expect(resolveInstance({ LOOPBOT_PROFILE: '  a  ' }, { homeDir: HOME }).label).toBe(
+      'loopbot-a',
+    )
     expect(resolveInstance({ LOOPBOT_PROFILE: '0' }, { homeDir: HOME }).label).toBe('loopbot-0')
   })
 
   it('a blank home variable beside a profile is no conflict', () => {
-    expect(resolveInstance({ LOOPBOT_PROFILE: 'a', LOOPZERO_HOME: ' ' }, { homeDir: HOME }).label).toBe('loopbot-a')
+    expect(
+      resolveInstance({ LOOPBOT_PROFILE: 'a', LOOPZERO_HOME: ' ' }, { homeDir: HOME }).label,
+    ).toBe('loopbot-a')
   })
 })
