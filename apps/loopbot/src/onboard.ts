@@ -165,7 +165,7 @@ export async function onboard(opts: OnboardOptions, io: OnboardIo): Promise<stri
   assertWritable(entries)
   validate(entries, io)
   mkdirSync(entries.LOOPBOT_WORKSPACE!, { recursive: true, mode: 0o700 })
-  writeConfiguration(path, entries, { force: opts.force })
+  writeConfiguration(path, entries, { force: opts.force, ownsDirectory: !io.env.LOOPBOT_CONFIG?.trim() })
   io.stdout.write(`loopbot: configuration written to ${path}\n`)
   return path
 }
