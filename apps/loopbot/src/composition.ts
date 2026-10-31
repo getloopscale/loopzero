@@ -426,9 +426,15 @@ export async function startLoopBot(options: StartOptions): Promise<RunningLoopBo
   composedApp = composed
   const devices = devicePairingFor(policy.stateDir, settings.controlToken, stderr)
   // A chat completion is a chat surface: its agent is a chat agent, holding no tool (B-382), so
-  // `/tools/invoke` is the only way to the `/control` set.
+  // `/tools/invoke` is the only way to the `/control` set, built by the same call as that agent's.
   const chatAgents = createContainer<TurnAgent>({ factory: webchatAgentFactory(options.env, options.createChatAgent) })
-  const api = loopBotApiFor(settings.controlToken, { model: settings.model, withAgent: chatAgents.withAgent, toolSettings: tools, extraTools, stderr })
+  const api = loopBotApiFor(settings.controlToken, {
+    model: settings.model,
+    withAgent: chatAgents.withAgent,
+    toolSettings: tools,
+    controlTools: () => controlAgentToolOptions(tools, buildWorker, extraTools).tools,
+    stderr,
+  })
   const listen = options.listen ?? listenControlPlane
   serving = listen({
     handler: serveHandler(composed.router, startWebchat(options, settings.webchatToken, secretValues), devices, api),
