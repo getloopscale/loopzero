@@ -8,6 +8,7 @@ import type { SDKAgent } from '@getloopscale/loopzero-sdk'
 import { startLoopBot } from './composition.js'
 import type { LoopBotAgentOptions } from './agent/create-agent.js'
 import { type CreateAgent, createAgentFactory, createChannelAgentFactory } from './control-plane/agent-factory.js'
+import { loadConfiguration } from './config-file.js'
 import { describeError } from './control-plane/errors.js'
 import { applyInstance, resolveInstance, type LoopBotInstance } from './instance.js'
 
@@ -32,6 +33,8 @@ function fail(error: unknown): never {
 
 let instance: LoopBotInstance
 try {
+  // The configuration file first (B-374): it fills only what the environment leaves unset.
+  loadConfiguration(process.env, homedir())
   instance = resolveInstance(process.env, { homeDir: homedir() })
   applyInstance(instance, process.env)
 } catch (error) {

@@ -1,0 +1,58 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { parseEnv } from 'node:util'
+
+import { LoopBotConfigError } from './control-plane/errors.js'
+
+/**
+ * Where LoopBot's configuration lives and how it reaches the environment (B-374, plan D2). The
+ * file holds `KEY="value"` lines; the process entry loads it before anything reads a setting, so
+ * every way of starting LoopBot (the launcher, the user unit, the image) reads the same file.
+ */
+
+type Env = Readonly<Record<string, string | undefined>>
+
+function nonBlank(value: string | undefined): string | undefined {
+  const trimmed = value?.trim()
+  return trimmed === undefined || trimmed === '' ? undefined : trimmed
+}
+
+/**
+ * `LOOPBOT_CONFIG` when set, else `<XDG_CONFIG_HOME or ~/.config>/loopbot/loopbot.env`, or
+ * `loopbot-<profile>.env` with `LOOPBOT_PROFILE`. The profile is read raw: `resolveInstance`
+ * validates it next and refuses a bad name before anything else uses it.
+ */
+export function configurationPath(env: Env, homeDir: string): string {
+  const explicit = nonBlank(env.LOOPBOT_CONFIG)
+  if (explicit !== undefined) return explicit
+  const base = nonBlank(env.XDG_CONFIG_HOME) ?? join(homeDir, '.config')
+  const profile = nonBlank(env.LOOPBOT_PROFILE)
+  return join(base, 'loopbot', profile === undefined ? 'loopbot.env' : `loopbot-${profile}.env`)
+}
+
+/**
+ * Copy into `env` every key of the configuration file that `env` does not already hold, so a
+ * variable set by the caller always wins. Returns the path read, or `undefined` when the default
+ * file does not exist. A missing file that `LOOPBOT_CONFIG` names, or a file that cannot be read,
+ * throws `LoopBotConfigError` naming the path; no message carries a value from the file.
+ */
+export function loadConfiguration(env: NodeJS.ProcessEnv, homeDir: string): string | undefined {
+  const path = configurationPath(env, homeDir)
+  if (!existsSync(path)) {
+    if (nonBlank(env.LOOPBOT_CONFIG) !== undefined) {
+      throw new LoopBotConfigError(`LOOPBOT_CONFIG: ${path} does not exist`, { variable: 'LOOPBOT_CONFIG' })
+    }
+    return undefined
+  }
+  let text: string
+  try {
+    text = readFileSync(path, 'utf8')
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code ?? 'unknown error'
+    throw new LoopBotConfigError(`cannot read ${path}: ${code}`, { variable: 'LOOPBOT_CONFIG' })
+  }
+  for (const [key, value] of Object.entries(parseEnv(text))) {
+    if (env[key] === undefined) env[key] = value
+  }
+  return path
+}
