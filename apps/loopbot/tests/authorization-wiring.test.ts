@@ -79,6 +79,7 @@ describe('the owner policy hook in the composed app', () => {
         env: {
           LOOPBOT_OWNERS: 'telegram:owner',
           LOOPBOT_STATE_DIR: dir,
+          LOOPBOT_WORKSPACE: dir,
           ...(activation === undefined ? {} : { LOOPBOT_GROUP_ACTIVATION: activation }),
         },
         agentFactory: () => new FakeAgent({ frames: [] }),
@@ -103,7 +104,13 @@ describe('the owner policy hook in the composed app', () => {
     const lines = (dmPolicy: string): string[] => {
       const written: string[] = []
       const { loop } = composeLoopBot({
-        env: { LOOPBOT_OWNERS: 'telegram:owner', LOOPBOT_STATE_DIR: dir, LOOPBOT_DM_POLICY: dmPolicy, ...email },
+        env: {
+          LOOPBOT_OWNERS: 'telegram:owner',
+          LOOPBOT_STATE_DIR: dir,
+          LOOPBOT_WORKSPACE: dir,
+          LOOPBOT_DM_POLICY: dmPolicy,
+          ...email,
+        },
         agentFactory: () => new FakeAgent({ frames: [] }),
         builders: () => [],
         write: (line) => void written.push(line),
