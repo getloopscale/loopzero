@@ -32,6 +32,23 @@ never goes on the command line. The file is `~/.config/loopbot/loopbot.env` (mod
 value the way the start does and writes nothing when one is refused. It keeps an existing file
 unless you pass `--force`.
 
+## Run as a service
+
+```bash
+loopbot daemon install     # writes ~/.config/systemd/user/loopbot.service, enables and starts it
+loopbot daemon status      # exit 0 when the unit is active, 3 otherwise
+loopbot daemon uninstall   # stops, disables and removes the unit
+```
+
+The unit runs `node <checkout>/apps/loopbot/dist/main.js` with `LOOPBOT_CONFIG` set to the
+configuration file's absolute path, in the configured `LOOPBOT_WORKSPACE`, and restarts on
+failure. With `LOOPBOT_PROFILE` set, it is `loopbot-<profile>.service`, and several profiles run
+side by side. `install` refuses when the configuration file or the build is missing.
+
+A user unit stops when you log out unless lingering is on. `install` prints the command when it is
+off: `loginctl enable-linger "$USER"`. Only Linux with `systemd --user` is supported: macOS
+(launchd) and Windows are refused by name.
+
 ## Configuration
 
 LoopBot reads its configuration from environment variables, all prefixed `LOOPBOT_`. The full
