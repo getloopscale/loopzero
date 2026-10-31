@@ -250,9 +250,9 @@ function runBuildScript(
 /**
  * A copy of the script in an empty directory, so its repository root has no `apps/loopbot/dist`,
  * and a fake `pnpm` first on PATH that logs its arguments and runs `onAgents` (a shell command) for the agents
- * selector and `onLoopBot` for the LoopBot selector, 0 otherwise.
+ * selector, `onLoopBot` for the LoopBot selector and `onWeb` for LoopBot's build:web, 0 otherwise.
  */
-function scratchCopy(onAgents = 'exit 0', onLoopBot = 'true') {
+function scratchCopy(onAgents = 'exit 0', onLoopBot = 'true', onWeb = 'true') {
   const dir = mkdtempSync(join(tmpdir(), 'live-model-build-'))
   SCRATCH_DIRS.push(dir)
   mkdirSync(join(dir, 'scripts'))
@@ -263,7 +263,7 @@ function scratchCopy(onAgents = 'exit 0', onLoopBot = 'true') {
   const fakePnpm = join(dir, 'bin', 'pnpm')
   writeFileSync(
     fakePnpm,
-    `#!/bin/sh\necho "$*" >> '${calls}'\ncase "$*" in *@getloopscale/loopzero-agents...*) ${onAgents};; *loopbot...*) ${onLoopBot};; esac\nexit 0\n`,
+    `#!/bin/sh\necho "$*" >> '${calls}'\ncase "$*" in *@getloopscale/loopzero-agents...*) ${onAgents};; *loopbot...*) ${onLoopBot};; *build:web*) ${onWeb};; esac\nexit 0\n`,
   )
   chmodSync(fakePnpm, 0o755)
   const env = { ...process.env, PATH: `${join(dir, 'bin')}:${process.env.PATH ?? ''}` }
@@ -332,17 +332,43 @@ describe('scripts/live-model-build.mjs', () => {
     expect(readFileSync(calls, 'utf8')).not.toContain('loopbot...')
   })
 
-  it('with no target the build script builds agents then LoopBot and exits 0 when the entry exists', () => {
+  it('with no target the build script builds agents, LoopBot, then the WebChat page, and exits 0 when both outputs exist', () => {
     const { script, calls, env } = scratchCopy(
       'exit 0',
       'mkdir -p apps/loopbot/dist && touch apps/loopbot/dist/main.js',
+      'mkdir -p apps/loopbot/dist/web/assets && touch apps/loopbot/dist/web/assets/app.js',
     )
     const result = runBuildScript([], { script, env })
     expect(result.status, result.stderr).toBe(0)
     expect(readFileSync(calls, 'utf8').trim().split('\n')).toEqual([
       '--filter @getloopscale/loopzero-agents... build',
       '--filter loopbot... build',
+      '--filter loopbot run build:web',
     ])
+  })
+
+  // gateway-webchat review F-tests-1 / F-wire-1: tests/live/webchat.live.test.ts asserts GET /webchat
+  // is 200, which needs the page bundle; without build:web the live job answered 503 on every run.
+  it('the build script fails naming the WebChat bundle when build:web leaves no app.js', () => {
+    const { script, calls, env } = scratchCopy(
+      'exit 0',
+      'mkdir -p apps/loopbot/dist && touch apps/loopbot/dist/main.js',
+    )
+    const result = runBuildScript(['loopbot'], { script, env })
+    expect(result.status).toBe(1)
+    expect(result.stderr).toContain('apps/loopbot/dist/web/assets/app.js is missing')
+    expect(readFileSync(calls, 'utf8')).toContain('--filter loopbot run build:web')
+  })
+
+  it('a failed build:web fails naming the WebChat build', () => {
+    const { script, env } = scratchCopy(
+      'exit 0',
+      'mkdir -p apps/loopbot/dist && touch apps/loopbot/dist/main.js',
+      'exit 4',
+    )
+    const result = runBuildScript(['loopbot'], { script, env })
+    expect(result.status).toBe(1)
+    expect(result.stderr).toContain('building the WebChat page (build:web) failed with status 4')
   })
 
   it('a build killed by a signal fails naming the selector and the signal', () => {
