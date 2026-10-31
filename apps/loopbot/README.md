@@ -26,7 +26,7 @@ so a file kept outside the repository and sourced from your shell profile is als
 | `LOOPBOT_PORT` | Port of the one listener that serves the webhook routes, `/health` and `/control`. Digits only, 0 to 65535. |
 | `LOOPBOT_STATE_DIR` | Where pairings are kept. Required under the default `LOOPBOT_DM_POLICY=pairing`; see below. |
 | `LOOPBOT_OWNERS` | Who the instance serves: comma-separated `platform:senderId`, e.g. `telegram:42,matrix:@me:matrix.org`. Required even with no platform configured; see [Who may talk to the instance](#who-may-talk-to-the-instance). |
-| `LOOPBOT_WORKSPACE` | Absolute path of an existing directory. Each chat's transcript and the session generations are kept under `<LOOPBOT_WORKSPACE>/.loopbot/` (created with mode 0700). Startup fails and names the variable when it is unset, relative or not a directory. |
+| `LOOPBOT_WORKSPACE` | Absolute path of an existing directory. Each chat's transcript and the session generations are kept under `<LOOPBOT_WORKSPACE>/.loopbot/` (created with mode 0700). Startup fails and names the variable when it is unset, relative or not a directory. Under `LOOPBOT_PROFILE` the profile sets it to its own `workspace` and an explicit value is refused (see [Several instances on one host](#several-instances-on-one-host)). |
 
 ### Who may talk to the instance
 
@@ -296,7 +296,9 @@ With `LOOPBOT_PROFILE=work` the instance:
   there, and `LOOPBOT_STATE_DIR` to `~/.loopzero/profiles/work/state`, so `pairing.json` does too
   (a profiled instance always has a pairing store, empty until its owner approves someone);
 - builds its agents in `~/.loopzero/profiles/work/workspace`, so the agent registry and any memory
-  under the working directory stay in the profile. That directory is also the agent's working
+  under the working directory stay in the profile. It sets `LOOPBOT_WORKSPACE` to that directory,
+  so every chat's transcript and `sessions.json` are kept in its `.loopbot/` too, and two profiles
+  never share a conversation. That directory is also the agent's working
   directory: tools and project configuration resolve against it, not against the directory you
   started LoopBot in;
 - calls itself `loopbot-work`. Its first line on stderr is
@@ -304,8 +306,8 @@ With `LOOPBOT_PROFILE=work` the instance:
   the authoritative label. The process title (`ps`) is set to the same name, but the kernel
   truncates it to the length of the original command line, so it can be cut short.
 
-A profile cannot be combined with an explicit `LOOPZERO_HOME`, `LOOPZERO_AUTH_HOME` or
-`LOOPBOT_STATE_DIR`: the start stops and names each one set. Unset them before moving to profiles.
+A profile cannot be combined with an explicit `LOOPZERO_HOME`, `LOOPZERO_AUTH_HOME`,
+`LOOPBOT_STATE_DIR` or `LOOPBOT_WORKSPACE`: the start stops and names each one set. Unset them before moving to profiles.
 Restarting an instance with the same profile keeps everything it wrote before. With no
 `LOOPBOT_PROFILE`, nothing moves and the first line is `loopbot: instance started, no profile`.
 

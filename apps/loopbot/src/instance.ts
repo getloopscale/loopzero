@@ -7,8 +7,9 @@ import { LoopBotConfigError } from './control-plane/errors.js'
  * Which LoopBot this process is (B-514). With no `LOOPBOT_PROFILE` it is the instance `loopbot`
  * and nothing moves. With a profile it is `loopbot-<name>`, and every store the SDK and the app
  * write goes under the SDK's own profiles root, `<home>/.loopzero/profiles/<name>` (plan D1): the
- * overrides point `LOOPZERO_HOME`, `LOOPZERO_AUTH_HOME` and `LOOPBOT_STATE_DIR` at it, and the agent
- * works in its `workspace`, where memory, transcripts and the agent registry follow the cwd.
+ * overrides point `LOOPZERO_HOME`, `LOOPZERO_AUTH_HOME` and `LOOPBOT_STATE_DIR` at it, and
+ * `LOOPBOT_WORKSPACE` at its `workspace`, where every agent works and the chat sessions keep their
+ * transcripts and `sessions.json`: memory, transcripts and the agent registry follow the cwd.
  */
 export interface LoopBotInstance {
   /** `loopbot-<name>`, or `loopbot` with no profile. */
@@ -23,8 +24,12 @@ export interface LoopBotInstance {
 
 const PROFILE_PATTERN = /^[a-z0-9][a-z0-9-]{0,15}$/
 
-/** The settings a profile sets itself, so an explicit one beside it is refused (plan D3). */
-const PROFILE_OWNED = ['LOOPZERO_HOME', 'LOOPZERO_AUTH_HOME', 'LOOPBOT_STATE_DIR'] as const
+/**
+ * The settings a profile sets itself, so an explicit one beside it is refused (plan D3).
+ * `LOOPBOT_WORKSPACE` is one (B-378): it holds the chat transcripts and `sessions.json`, so two
+ * profiles given one workspace would share and overwrite each other's conversations.
+ */
+const PROFILE_OWNED = ['LOOPZERO_HOME', 'LOOPZERO_AUTH_HOME', 'LOOPBOT_STATE_DIR', 'LOOPBOT_WORKSPACE'] as const
 
 export const NO_PROFILE: LoopBotInstance = { label: 'loopbot', overrides: {} }
 
@@ -56,13 +61,14 @@ export function resolveInstance(env: Env, options: { readonly homeDir: string })
   }
   const directory = join(options.homeDir, '.loopzero', 'profiles', name)
   const stateDirectory = join(directory, 'state')
+  const workspace = join(directory, 'workspace')
   return {
     label: `loopbot-${name}`,
     profile: name,
     directory,
-    workspace: join(directory, 'workspace'),
+    workspace,
     stateDirectory,
-    overrides: { LOOPZERO_HOME: directory, LOOPZERO_AUTH_HOME: directory, LOOPBOT_STATE_DIR: stateDirectory },
+    overrides: { LOOPZERO_HOME: directory, LOOPZERO_AUTH_HOME: directory, LOOPBOT_STATE_DIR: stateDirectory, LOOPBOT_WORKSPACE: workspace },
   }
 }
 
