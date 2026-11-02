@@ -17,7 +17,7 @@ on:
         description: Which checks to run
         type: choice
         default: live-model
-        options: [live-model, loopbot-container]
+        options: [live-model, loopbot-container, loopbot-daemon]
 
 permissions:
   contents: read
@@ -25,7 +25,7 @@ permissions:
 jobs:
   live-model:
     name: Live model (real provider)
-    if: inputs.suite != 'loopbot-container'
+    if: inputs.suite != 'loopbot-container' && inputs.suite != 'loopbot-daemon'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # One model for the preflight and both live steps. The default must equal DEFAULT_LIVE_MODEL in
@@ -93,4 +93,11 @@ jobs:
   loopbot-container:
     if: github.event_name == 'workflow_dispatch' && inputs.suite == 'loopbot-container'
     uses: ./.github/workflows/loopbot-container.yml
+    secrets: inherit
+
+  # B-692: LoopBot's login service on macOS and Windows, reached by `gh workflow run live-model.yml
+  # --ref <ref> -f suite=loopbot-daemon`. A dispatch reads the called workflow at the dispatched ref.
+  loopbot-daemon:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'loopbot-daemon'
+    uses: ./.github/workflows/loopbot-daemon.yml
     secrets: inherit
