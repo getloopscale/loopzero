@@ -12,7 +12,11 @@ NestJS-style decorators (`@Controller`, `@Get`, `@Post`, `@Body`, `@UseGuards`) 
 
 ```bash
 pnpm add @getloopscale/loopzero-http reflect-metadata
+pnpm add -D @swc/core
 ```
+
+`loopzero dev` and `loopzero build` compile every controller file with SWC, so a loopzero app needs
+`@swc/core` even when its controllers use no parameter decorators.
 
 The decorators are the TypeScript legacy kind, so the consuming project needs:
 
