@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [create-loopzero 3.0.25, @getloopscale/loopzero-http 2.3.1, loopzero 0.77.1] - 2026-11-02
+
 ### Fixed
 
 - `loopzero`: `loopzero build` no longer deletes the agent context in `.loopzero/`. It emptied the whole directory before writing its output there, so the first build of a fresh scaffold removed `LOOPZERO.md`, `rules/` and `personalities/`. The build now keeps `LOOPZERO.md`, `rules/`, `personalities/`, `skills/`, `agents/`, `commands/` and `hooks.json`, plus local agent state such as `memory/`, `LOOPZERO.local.md` and `mcp-tokens.json` (#1079)
