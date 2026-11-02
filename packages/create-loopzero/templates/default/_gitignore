@@ -4,7 +4,17 @@ node_modules/
 .pnp.*
 
 # loopzero
-.loopzero/
+# `.loopzero/` holds the agent context you write AND what `loopzero build` generates. The context
+# (LOOPZERO.md, rules, personalities, skills, agents, commands, hooks.json) is versioned; build
+# output, agent memory, local overrides and MCP tokens stay out (#1075).
+.loopzero/*
+!.loopzero/LOOPZERO.md
+!.loopzero/rules/
+!.loopzero/personalities/
+!.loopzero/skills/
+!.loopzero/agents/
+!.loopzero/commands/
+!.loopzero/hooks.json
 dist/
 
 # env files

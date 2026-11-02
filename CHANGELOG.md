@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - `loopzero`: `loopzero generate controller` names every package a controller build needs that `package.json` does not declare (`@getloopscale/loopzero-http`, `reflect-metadata`, and `@swc/core` as a dev dependency) and prints the install command for the project's package manager. It checked whether `@getloopscale/loopzero-http` resolved, which it always does in an npm-installed scaffold, so the notice never appeared and `loopzero build` failed on the missing `@swc/core` (#986)
+- `loopzero`: `loopzero build` no longer deletes the agent context in `.loopzero/`. It emptied the whole directory before writing its output there, so the first build of a fresh scaffold removed `LOOPZERO.md`, `rules/` and `personalities/`. The build now keeps `LOOPZERO.md`, `rules/`, `personalities/`, `skills/`, `agents/`, `commands/` and `hooks.json`, plus local agent state such as `memory/`, `LOOPZERO.local.md` and `mcp-tokens.json` (#1079)
+- `create-loopzero`: the scaffold's `.gitignore` versions the agent context in `.loopzero/` (`LOOPZERO.md`, `rules/`, `personalities/`, `skills/`, `agents/`, `commands/`, `hooks.json`) and ignores everything else there: build output, agent memory, local overrides and MCP tokens. It ignored all of `.loopzero/`, so the files the scaffold writes and the docs tell you to edit never reached git (#1075)
 
 ## [@getloopscale/loopzero-agents 16.1.1, create-loopzero 3.0.22, loopzero 0.76.2] - 2026-11-02
 
