@@ -1,5 +1,0 @@
----
-"loopzero": patch
----
-
-`loopzero generate ws` writes a handler built with `websocket()` from `loopzero/server/define`. The old file imported `defineWebSocket` from `loopzero/server`, which no public entry point exports, so it failed to load and the socket closed on connect. `loopzero generate controller` writes a controller that `loopzero build` accepts: `@Controller()` serves it at `/api/<name>`, and a generated guard refuses every request with 403 until you replace it with your own guard or `@Public()`. The old `@Controller('<name>')` with no access decision failed the build twice, once for a prefix the runtime never routes to and once for an undeclared access decision. When the project does not depend on `@getloopscale/loopzero-http`, which the scaffold does not install, `generate controller` says so and prints the install command. The route, action, agent, toolbox and sandbox templates import from `loopzero/server/define` instead of the deprecated `loopzero/server` entry. (#986)
