@@ -321,8 +321,9 @@ function agentCommand(name, side, dir, prompt) {
   if (name === 'loopcode')
     return [
       side.bin,
+      // Headless LoopCode is the bare `loopcode [OPTIONS] PROMPT`: it has no `run` subcommand,
+      // and an unknown leading word would become part of the prompt.
       [
-        'run',
         '-C',
         dir,
         '--skip-git-repo-check',
