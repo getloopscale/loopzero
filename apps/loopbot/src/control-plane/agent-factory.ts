@@ -1,7 +1,8 @@
 import { join } from 'node:path'
 
 import { createLoopBotAgent, loopBotAgentOptions } from '../agent/create-agent.js'
-import type { AgentImport, LoopBotAgentOptions } from '../agent/create-agent.js'
+import type { AgentImport, LoopBotAgentOptions, LoopBotLocalOptions } from '../agent/create-agent.js'
+import { parseApprovedHooks } from '../agent/hook-approval.js'
 import type { AgentToolOptions } from '../tools/tool-registry.js'
 import type { BindEnvironment } from './bind.js'
 import { requireModel } from './settings.js'
@@ -12,7 +13,7 @@ export type CreateAgent = (options: LoopBotAgentOptions) => Promise<TurnAgent>
 
 /** A chat session's options: the protected set, plus where its transcripts live. */
 export interface SessionAgentOptions extends LoopBotAgentOptions {
-  readonly local: { readonly cwd: string; readonly sessionDir: string }
+  readonly local: LoopBotLocalOptions & { readonly cwd: string; readonly sessionDir: string }
 }
 
 /**
@@ -30,7 +31,7 @@ export interface SessionAgentOptions extends LoopBotAgentOptions {
  */
 export function agentOptionsFor(env: BindEnvironment): LoopBotAgentOptions {
   const { model, modelKey } = requireModel(env)
-  return loopBotAgentOptions({ model, apiKey: modelKey })
+  return loopBotAgentOptions({ model, apiKey: modelKey, approvedHooks: parseApprovedHooks(env) })
 }
 
 /**
@@ -40,7 +41,8 @@ export function agentOptionsFor(env: BindEnvironment): LoopBotAgentOptions {
  * profile, `workspace` is the profile's own, the directory its `/control` agents work in too.
  */
 export function sessionAgentOptions(env: BindEnvironment, workspace: string): SessionAgentOptions {
-  return { ...agentOptionsFor(env), local: { cwd: workspace, sessionDir: join(workspace, '.loopbot') } }
+  const options = agentOptionsFor(env)
+  return { ...options, local: { ...options.local, cwd: workspace, sessionDir: join(workspace, '.loopbot') } }
 }
 
 /**
@@ -61,6 +63,7 @@ export function createAgentFactory(
       loopBotAgentOptions({
         model,
         apiKey: modelKey,
+        approvedHooks: parseApprovedHooks(env),
         ...(toolOptions === undefined ? {} : { toolOptions }),
         ...(imported === undefined ? {} : { imported }),
       }),
@@ -81,4 +84,9 @@ export function createChannelAgentFactory<A>(
   create: (options: LoopBotAgentOptions) => Promise<A>,
 ): () => Promise<A> {
   return async () => create(agentOptionsFor(env))
+}
+
+/** The chat path's factory over the SDK, for a caller given no `create` of its own: a trigger run's default (B-397). */
+export function createSdkChannelAgentFactory(env: BindEnvironment): () => Promise<TurnAgent> {
+  return createChannelAgentFactory(env, createLoopBotAgent)
 }
