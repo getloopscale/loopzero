@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [@getloopscale/loopzero-agents 16.1.1, create-loopzero 3.0.22, loopzero 0.76.2] - 2026-11-02
+
 ### Fixed
 
 - `loopzero`: `loopzero generate ws` writes a handler that loads. It imported `defineWebSocket` from `loopzero/server`, which no public entry point exports, so the socket closed on connect; it now uses `websocket()` from `loopzero/server/define` (#986)
