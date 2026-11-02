@@ -84,15 +84,114 @@ describe('Docker Adapter', () => {
     }
   })
 
-  it('should contain loopzero build and loopzero start', async () => {
-    const dir = createTempProject()
+  // #1069 — `npx loopzero build` resolved the unrelated npm package `loopzero` (a design-tokens tool) from
+  // the registry, installed it inside the image build and ran it. The installed bin is `loopzero`.
+  it.each(['pnpm-lock.yaml', 'package-lock.json', 'yarn.lock'])(
+    'builds and starts with the installed loopzero bin, never a registry lookup (%s)',
+    async (lockfile) => {
+      const dir = createTempProject(lockfile)
+      const origCwd = process.cwd()
+      process.chdir(dir)
+      try {
+        await dockerCommand()
+        const content = readFileSync(join(dir, 'Dockerfile'), 'utf-8')
+        expect(content).not.toMatch(/\bloopzero (build|start)\b/)
+        expect(content).not.toContain('"loopzero"')
+        expect(content).toContain('RUN ./node_modules/.bin/loopzero build')
+        expect(content).toContain('CMD ["./node_modules/.bin/loopzero", "start"]')
+      } finally {
+        process.chdir(origCwd)
+        rmSync(dir, { recursive: true, force: true })
+      }
+    },
+  )
+
+  // #1069 — the runner copied `/app/server`, which does not exist when `serverDir` is `src/server`
+  // (the create-loopzero layout), so the image build failed at that COPY.
+  it('copies the directories the configured serverDir and agentsDir live in', async () => {
+    const dir = createTempProject('package-lock.json')
+    // ESM like the scaffold: without it, a Node that cannot strip types loads the config through
+    // tsx as CommonJS and the default export arrives wrapped, so the paths read as the defaults.
+    writeFileSync(join(dir, 'package.json'), '{"type":"module"}')
+    writeFileSync(
+      join(dir, 'loopzero.config.ts'),
+      "export default { appDir: 'src/app', serverDir: 'src/server', agentsDir: 'src/server/agents' }\n",
+    )
     const origCwd = process.cwd()
     process.chdir(dir)
     try {
       await dockerCommand()
       const content = readFileSync(join(dir, 'Dockerfile'), 'utf-8')
-      expect(content).toContain('loopzero build')
-      expect(content).toContain('"loopzero", "start"')
+      expect(content).toContain('COPY --from=builder /app/src ./src')
+      expect(content).not.toContain('/app/server')
+      expect(content).toContain('COPY --from=builder /app/loopzero.config.ts ./loopzero.config.ts')
+    } finally {
+      process.chdir(origCwd)
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('copies the flat layout directories when the config declares no paths', async () => {
+    const dir = createTempProject('package-lock.json')
+    const origCwd = process.cwd()
+    process.chdir(dir)
+    try {
+      await dockerCommand()
+      const content = readFileSync(join(dir, 'Dockerfile'), 'utf-8')
+      expect(content).toContain('COPY --from=builder /app/server ./server')
+      expect(content).toContain('COPY --from=builder /app/agents ./agents')
+      // No loopzero.config.ts in this project, so there is nothing to copy and a COPY would fail.
+      expect(content).not.toContain('loopzero.config.ts')
+    } finally {
+      process.chdir(origCwd)
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  // Inside a container `localhost` answers nobody (#402); the image has to bind every interface.
+  it('binds every interface inside the container', async () => {
+    const dir = createTempProject('package-lock.json')
+    const origCwd = process.cwd()
+    process.chdir(dir)
+    try {
+      await dockerCommand()
+      const content = readFileSync(join(dir, 'Dockerfile'), 'utf-8')
+      expect(content).toContain('ENV HOST=0.0.0.0')
+    } finally {
+      process.chdir(origCwd)
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('copies pnpm-workspace.yaml next to the lockfile when the project has one', async () => {
+    const dir = createTempProject('pnpm-lock.yaml')
+    writeFileSync(join(dir, 'pnpm-workspace.yaml'), 'allowBuilds:\n  esbuild: true\n')
+    const origCwd = process.cwd()
+    process.chdir(dir)
+    try {
+      await dockerCommand()
+      const content = readFileSync(join(dir, 'Dockerfile'), 'utf-8')
+      expect(content).toContain('COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./')
+    } finally {
+      process.chdir(origCwd)
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  // #1069 secondary — `.dockerignore` excluded all of `.loopzero`, so `.loopzero/LOOPZERO.md` never reached
+  // the image. The context goes in; runtime state and credentials stay out.
+  it('sends the agent context in .loopzero to the build and keeps the rest out', async () => {
+    const dir = createTempProject()
+    const origCwd = process.cwd()
+    process.chdir(dir)
+    try {
+      await dockerCommand()
+      const lines = readFileSync(join(dir, '.dockerignore'), 'utf-8').split('\n')
+      expect(lines).not.toContain('.loopzero')
+      expect(lines).toContain('.loopzero/*')
+      expect(lines).toContain('!.loopzero/LOOPZERO.md')
+      expect(lines).toContain('!.loopzero/rules')
+      expect(lines).toContain('!.loopzero/personalities')
     } finally {
       process.chdir(origCwd)
       rmSync(dir, { recursive: true, force: true })
