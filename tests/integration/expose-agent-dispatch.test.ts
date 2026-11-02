@@ -1,6 +1,7 @@
 import 'reflect-metadata'
 
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -16,7 +17,14 @@ import { createControllerDispatcher } from '../../packages/loopzero/src/server/h
  * proven by the showcase dogfood (Phase 4). The fixture lives under `packages/loopzero/` so the swc-compiled
  * controller's bare imports (`@getloopscale/loopzero-http`) resolve.
  */
-const TEST_ROOT = resolve(__dirname, '../../packages/loopzero/__expose_dispatch_e2e__')
+// Outside the source tree (B-429): a concurrent lint, build or typecheck must never see it. Bare
+// imports resolve through a link to the package's own node_modules in the parent directory.
+const TEST_PARENT = mkdtempSync(join(tmpdir(), 'loopzero-expose-dispatch-e2e-'))
+symlinkSync(
+  resolve(__dirname, '../../packages/loopzero/node_modules'),
+  join(TEST_PARENT, 'node_modules'),
+)
+const TEST_ROOT = join(TEST_PARENT, 'work')
 const CONTROLLERS_DIR = join(TEST_ROOT, 'controllers')
 
 const CONTROLLER_SRC = `
