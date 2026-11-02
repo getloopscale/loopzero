@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [create-loopzero 3.0.23, loopzero 0.76.3] - 2026-11-02
+
 ### Fixed
 
 - `loopzero`: `loopzero generate controller` names every package a controller build needs that `package.json` does not declare (`@getloopscale/loopzero-http`, `reflect-metadata`, and `@swc/core` as a dev dependency) and prints the install command for the project's package manager. It checked whether `@getloopscale/loopzero-http` resolved, which it always does in an npm-installed scaffold, so the notice never appeared and `loopzero build` failed on the missing `@swc/core` (#986)
