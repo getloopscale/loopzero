@@ -41,13 +41,15 @@ export interface CliIo extends DaemonIo {
 
 const USAGE = `usage: loopbot <command>
 
-  loopbot start [args]     run LoopBot in the foreground with the configuration file
+  loopbot start [--config <path>] [--profile <name>]
+                            run LoopBot in the foreground with the configuration file
   loopbot onboard          write the configuration file, asking for each setting
       --yes --model <id> --api-key-env <NAME> --port <n> --owners <platform:id,...>
       [--workspace <absolute dir>] [--force]
-  loopbot daemon install   run LoopBot as a systemd user unit, started now and at login
-  loopbot daemon uninstall stop and remove that unit
-  loopbot daemon status    exit 0 when the unit is active, 3 otherwise
+  loopbot daemon install   run LoopBot as a login service, started now and at login:
+                            a systemd user unit, a launchd agent or a Task Scheduler task
+  loopbot daemon uninstall stop and remove that service
+  loopbot daemon status    exit 0 when the service is running, 3 otherwise
   loopbot update [--channel stable|dev]
                             fetch and fast-forward the checkout on its channel, rebuild, restart
   loopbot security audit [--fix]
