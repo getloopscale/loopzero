@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `loopzero`: `loopzero generate controller` names every package a controller build needs that `package.json` does not declare (`@getloopscale/loopzero-http`, `reflect-metadata`, and `@swc/core` as a dev dependency) and prints the install command for the project's package manager. It checked whether `@getloopscale/loopzero-http` resolved, which it always does in an npm-installed scaffold, so the notice never appeared and `loopzero build` failed on the missing `@swc/core` (#986)
+
+## [@getloopscale/loopzero-agents 16.1.1, create-loopzero 3.0.22, loopzero 0.76.2] - 2026-11-02
+
+### Fixed
+
 - `loopzero`: `loopzero generate ws` writes a handler that loads. It imported `defineWebSocket` from `loopzero/server`, which no public entry point exports, so the socket closed on connect; it now uses `websocket()` from `loopzero/server/define` (#986)
 - `loopzero`: `loopzero generate controller` writes a controller that `loopzero build` accepts. `@Controller()` serves it at `/api/<name>` and a generated guard answers 403 until an access decision replaces it; the old `@Controller('<name>')` failed the build on an unreachable prefix and on an undeclared access decision. When the project does not depend on `@getloopscale/loopzero-http`, which the scaffold does not install, the command prints `pnpm add @getloopscale/loopzero-http reflect-metadata` (#986)
 - `loopzero`: the route, action, agent, toolbox and sandbox templates `loopzero generate` writes import from `loopzero/server/define` instead of the deprecated `loopzero/server` entry, which prints a deprecation warning when a file imports a value from it (#986)
