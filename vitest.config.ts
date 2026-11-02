@@ -259,6 +259,10 @@ export default defineConfig({
         __dirname,
         'packages/loopzero/src/server/rate-limit/index.ts',
       ),
+      // The authoring subpath every generator template imports from, above `loopzero/server` for the
+      // same prefix reason: below it, a generated route loaded under vitest failed with "Cannot
+      // find package 'loopzero/server/define'".
+      'loopzero/server/define': path.resolve(__dirname, 'packages/loopzero/src/server/define/index.ts'),
       'loopzero/server': path.resolve(__dirname, 'packages/loopzero/src/server/index.ts'),
       loopzero: path.resolve(__dirname, 'packages/loopzero/src/index.ts'),
       // M84 — the subpath BEFORE the bar: a string alias matches by prefix, so `@getloopscale/loopzero-agents`
