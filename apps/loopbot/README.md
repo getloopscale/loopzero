@@ -69,6 +69,7 @@ expose it.
 ## Update
 
 ```bash
+loopbot security audit        # report risky configuration; --fix narrows the file and directory modes (exit 3 while findings remain)
 loopbot update                  # the stable channel: follows main, which only releases reach
 loopbot update --channel dev    # follows develop, where work is integrated before a release
 ```
