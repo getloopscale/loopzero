@@ -202,3 +202,13 @@ describe('the composed trigger routes', () => {
     expect(listen).not.toHaveBeenCalled()
   })
 })
+
+describe('the goal settings at start', () => {
+  it('readEventSettings carries the goal budget', () => {
+    expect(readEventSettings({ ...CI, LOOPBOT_GOAL_TOKEN_BUDGET: '700' }, TELEGRAM).goal.tokenBudget).toBe(700)
+  })
+
+  it('refuses a bad goal budget at start, naming the variable', () => {
+    expect(() => readEventSettings({ ...CI, LOOPBOT_GOAL_TOKEN_BUDGET: '0' }, TELEGRAM)).toThrow('LOOPBOT_GOAL_TOKEN_BUDGET')
+  })
+})
