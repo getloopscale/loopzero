@@ -154,6 +154,14 @@ export class PostgresJobBackend implements JobBackend {
   }
 
   /**
+   * Round-trip `SELECT 1` on the pool; rejects when Postgres is unreachable. `GET /__loopzero/ready`
+   * calls it when this is the configured `jobs.backend` (getloopscale/loopzero#1071).
+   */
+  async ping(): Promise<void> {
+    await this.#pool.query('SELECT 1')
+  }
+
+  /**
    * Create or upgrade the schema. Idempotent (uses IF NOT EXISTS) and safe to re-run on every
    * deploy. `loopzero start` and `loopzero dev` call it once at boot when this is the configured
    * `jobs.backend` (getloopscale/loopzero#1072), so an app does not have to.
