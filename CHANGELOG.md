@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- `loopzero`: a server action gets `ctx.queue` when `jobs.backend` is set, under `loopzero start` and `loopzero dev`, with the outbox rule routes already had: the job reaches the backend after a successful response and is discarded when the action fails. The handler `ctx` of `action()` and `defineAction` is typed `RouteContext`, like a route's. Actions had neither: `ctx` was `unknown` and `ctx.queue` was `undefined` at runtime (#1096)
+- `loopzero`: the entries the `vercel`, `netlify`, `cloudflare`, `bun`, `deno-deploy` and `aws-lambda` targets emit answer `GET /__loopzero/health` (200) and `GET /__loopzero/ready` with the JSON envelope `loopzero start` uses, and the Vercel and Netlify routing sends both paths to the function. Both fell through to the SPA document and answered `200 text/html`, so a health check read any instance as ready. A `ready` probe in `loopzero.config.ts` cannot be carried to these targets: `loopzero build` now names it as not applied, and `/__loopzero/ready` answers 503 instead of claiming ready (#1097)
+
 ## [create-loopzero 3.0.26, loopzero 0.77.2] - 2026-11-03
 
 ### Fixed
@@ -23,8 +28,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `loopzero`: `loopzero add` installs the first-party plugins, by scoped name (`loopzero add @getloopscale/loopzero-plugin-db-drizzle`) or short name (`loopzero add plugin-db-drizzle`): canvas, copilot, db-drizzle, email, forms, payments, realtime and voice. The help text and the Plugins page documented `loopzero add @getloopscale/loopzero-plugin-payments`, but the whitelist held only the five bundled build targets and the name check refused every scoped name. Other scopes are still refused (#1076)
 - `create-loopzero`: the scaffold declares `vitest ^5.1.0`. `^3.0.0` installed tinypool and `@vitest/mocker` versions with two critical advisories (GHSA-5gmw-xhrv-c9v3, GHSA-85c8-ppgw-ccpr, GHSA-82fw-gwwq-j7x9), so every fresh install reported `2 critical`. The scaffold's tests, typecheck and lint pass on the new version (#1078)
 - `@getloopscale/loopzero-http`: without `@swc/core`, compiling a controller fails with an error that says every controller needs it and names it as a dev dependency to add, plus the file being compiled. It said `@swc/core` was required for parameter decorators, which a controller without `@Body`, `@Param` or `@Query` does not contain, and prescribed `pnpm add -D @swc/core` in npm and yarn projects too (#1086)
-- `loopzero`: a server action gets `ctx.queue` when `jobs.backend` is set, under `loopzero start` and `loopzero dev`, with the outbox rule routes already had: the job reaches the backend after a successful response and is discarded when the action fails. The handler `ctx` of `action()` and `defineAction` is typed `RouteContext`, like a route's. Actions had neither: `ctx` was `unknown` and `ctx.queue` was `undefined` at runtime (#1096)
-- `loopzero`: the entries the `vercel`, `netlify`, `cloudflare`, `bun`, `deno-deploy` and `aws-lambda` targets emit answer `GET /__loopzero/health` (200) and `GET /__loopzero/ready` with the JSON envelope `loopzero start` uses, and the Vercel and Netlify routing sends both paths to the function. Both fell through to the SPA document and answered `200 text/html`, so a health check read any instance as ready. A `ready` probe in `loopzero.config.ts` cannot be carried to these targets: `loopzero build` now names it as not applied, and `/__loopzero/ready` answers 503 instead of claiming ready (#1097)
 
 ## [create-loopzero 3.0.24, loopzero 0.77.0] - 2026-11-02
 
