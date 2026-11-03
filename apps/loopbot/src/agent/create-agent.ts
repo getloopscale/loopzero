@@ -2,6 +2,7 @@ import { Agent, SkillReadTool } from '@getloopscale/loopzero-sdk'
 import type { CustomTool, HookApprovalGate, InlineSkill, McpServerConfig, ModelSelection, Plugin, SDKAgent } from '@getloopscale/loopzero-sdk'
 
 import type { ImportedSetup } from '../migration/import-store.js'
+import type { AgentTelemetry } from '../telemetry/otel.js'
 import type { AgentToolOptions } from '../tools/tool-registry.js'
 import { createHookApprovalGate } from './hook-approval.js'
 import { UNTRUSTED_CONTENT_NOTICE } from './untrusted-content.js'
@@ -42,6 +43,8 @@ export interface LoopBotAgentOptions<Model extends string | ModelSelection = str
    * a chat agent.
    */
   readonly mcpServers?: Record<string, McpServerConfig>
+  /** SDK telemetry, present only with `LOOPBOT_OTEL=on` (B-400 FR-006); never prompt content. */
+  readonly telemetry?: AgentTelemetry
 }
 
 /** An import handed to a `/control` agent, and whether its MCP servers are on (`LOOPBOT_IMPORTED_MCP`). */
@@ -59,6 +62,8 @@ export interface LoopBotAgentInput<Model extends string | ModelSelection> {
   readonly imported?: AgentImport
   /** The hook fingerprints the owner approved (`LOOPBOT_APPROVED_HOOKS`); absent refuses every hook. */
   readonly approvedHooks?: ReadonlySet<string>
+  /** SDK telemetry for every agent while `LOOPBOT_OTEL=on` (B-400 FR-006). */
+  readonly telemetry?: AgentTelemetry
 }
 
 /**
@@ -75,6 +80,7 @@ export function loopBotAgentOptions<Model extends string | ModelSelection>(
     memory: { enabled: false } as const,
     systemPrompt: UNTRUSTED_CONTENT_NOTICE,
     local: { hooks: createHookApprovalGate(input.approvedHooks ?? new Set()) },
+    ...(input.telemetry === undefined ? {} : { telemetry: input.telemetry }),
   }
   const withTools: LoopBotAgentOptions<Model> = input.toolOptions === undefined ? base : withToolOptions(base, input.toolOptions)
   return input.imported === undefined ? withTools : withImport(withTools, input.imported)
@@ -139,5 +145,6 @@ export function createLoopBotAgent<Model extends string | ModelSelection>(
     systemPrompt: options.systemPrompt,
     ...(options.skills === undefined ? {} : { skills: options.skills }),
     ...(options.mcpServers === undefined ? {} : { mcpServers: options.mcpServers }),
+    ...(options.telemetry === undefined ? {} : { telemetry: { ...options.telemetry } }),
   })
 }

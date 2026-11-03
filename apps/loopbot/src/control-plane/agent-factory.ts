@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { createLoopBotAgent, loopBotAgentOptions } from '../agent/create-agent.js'
 import type { AgentImport, LoopBotAgentOptions, LoopBotLocalOptions } from '../agent/create-agent.js'
 import { parseApprovedHooks } from '../agent/hook-approval.js'
+import { agentTelemetry, readTelemetrySettings } from '../telemetry/otel.js'
 import type { AgentToolOptions } from '../tools/tool-registry.js'
 import type { BindEnvironment } from './bind.js'
 import { requireModel } from './settings.js'
@@ -31,7 +32,7 @@ export interface SessionAgentOptions extends LoopBotAgentOptions {
  */
 export function agentOptionsFor(env: BindEnvironment): LoopBotAgentOptions {
   const { model, modelKey } = requireModel(env)
-  return loopBotAgentOptions({ model, apiKey: modelKey, approvedHooks: parseApprovedHooks(env) })
+  return loopBotAgentOptions({ model, apiKey: modelKey, approvedHooks: parseApprovedHooks(env), ...agentTelemetry(readTelemetrySettings(env)) })
 }
 
 /**
@@ -64,6 +65,7 @@ export function createAgentFactory(
         model,
         apiKey: modelKey,
         approvedHooks: parseApprovedHooks(env),
+        ...agentTelemetry(readTelemetrySettings(env)),
         ...(toolOptions === undefined ? {} : { toolOptions }),
         ...(imported === undefined ? {} : { imported }),
       }),
