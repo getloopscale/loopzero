@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- `loopzero`: `loopzero dev` reads `PORT`, with the same precedence `loopzero start` has: `--port`, then `PORT`, then `port` in `loopzero.config.ts`. It listened on `config.port` whatever `PORT` said. Both commands now resolve the port through one function (#1134)
+
 ## [create-loopzero 3.0.28, loopzero 0.77.4] - 2026-11-03
 
 ### Fixed
