@@ -37,7 +37,7 @@
     "@getloopscale/loopzero-gateway-whatsapp": "0.5.0",
     "@getloopscale/loopzero-http": "workspace:*",
     "@getloopscale/loopzero-presenter": "workspace:*",
-    "@getloopscale/loopzero-sdk": "5.11.0",
+    "@getloopscale/loopzero-sdk": "5.13.0",
     "@getloopscale/loopzero-tui": "0.80.0",
     "@getloopscale/loopzero-ui": "1.12.2",
     "@getloopscale/ui": "0.28.2",

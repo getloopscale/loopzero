@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `@getloopscale/loopzero-agents`: `@getloopscale/loopzero-agents/sandbox` re-exports `shellEscapePosix` and the `SandboxNetworkPolicy` type, and `SandboxBackend` carries an optional `dispose()` and an optional `networkPolicy`, so a backend for a VM or a container can stop what it holds and state what it can reach. The layer requires `@getloopscale/loopzero-sdk` ^5.13.0 (#1130, #1131)
+
+### Changed
+
+- `loopzero`: requires `@getloopscale/loopzero-sdk` ^5.13.0, the floor `@getloopscale/loopzero-agents` now declares for the sandbox surface (#1130, #1131)
+
 ## [create-loopzero 3.0.29, loopzero 0.78.0] - 2026-11-03
 
 ### Added
