@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - `loopzero`: requires `@getloopscale/loopzero-sdk` ^5.13.0, the floor `@getloopscale/loopzero-agents` now declares for the sandbox surface (#1130, #1131)
+- `create-loopzero`: the default scaffold installs `@getloopscale/loopzero-sdk` ^5.13.0, the floor `loopzero` now declares (#1130, #1131)
 
 ## [create-loopzero 3.0.29, loopzero 0.78.0] - 2026-11-03
 
