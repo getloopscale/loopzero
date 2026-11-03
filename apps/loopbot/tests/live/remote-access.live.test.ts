@@ -21,8 +21,8 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import WebSocket from 'ws'
 
 import { type RunningLoopBot, startLoopBot } from '../../src/composition.js'
-import { createLoopBotAgent } from '../../src/agent/create-agent.js'
-import { createAgentFactory, type LoopBotAgentOptions } from '../../src/control-plane/agent-factory.js'
+import { createLoopBotAgent, type LoopBotAgentOptions } from '../../src/agent/create-agent.js'
+import { createAgentFactory } from '../../src/control-plane/agent-factory.js'
 import { useForwardCleanup } from './support/forward-cleanup.js'
 import { findBinary, openSshForward, type SshForward, waitForForward } from './support/ssh-forward.js'
 
