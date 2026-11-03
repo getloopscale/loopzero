@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import type { TurnAgent, TurnRun } from '../src/agent-port.js'
 import type { StartedPlatform } from '../src/channels/channel-loop.js'
+import { PLATFORMS } from '../src/channels/platforms.js'
 import { LoopBotConfigError } from '../src/control-plane/errors.js'
 import { HEARTBEAT_FILE, heartbeatJob, readHeartbeatSettings } from '../src/scheduler/heartbeat.js'
 import { type RunningScheduler, scheduleFile, wireScheduler } from '../src/scheduler/scheduler-wiring.js'
@@ -33,6 +34,9 @@ class RecordingAgent implements TurnAgent {
   }
 }
 
+/** Every platform configured: the tests of the variable's shape. */
+const TEN = PLATFORMS.map((spec) => spec.platform)
+
 /** A workflow that does nothing, to ask the SDK whether it accepts a cron. */
 const probe = () => Workflow.create({ name: 'probe' }).then(fn('noop', () => 'ok')).commit()
 
@@ -52,7 +56,7 @@ afterEach(async () => {
 })
 
 async function startWithHeartbeat(agent: RecordingAgent, telegram: FakeAdapter): Promise<RunningScheduler> {
-  const settings = readHeartbeatSettings({ LOOPBOT_HEARTBEAT: '*/30 * * * * telegram:-100200' })
+  const settings = readHeartbeatSettings({ LOOPBOT_HEARTBEAT: '*/30 * * * * telegram:-100200' }, ['telegram'])
   if (settings === undefined) throw new Error('the heartbeat was not read')
   const started = new Map<PlatformName, StartedPlatform>([['telegram', { adapter: telegram } as unknown as StartedPlatform]])
   running = wireScheduler({
@@ -77,11 +81,26 @@ describe('the heartbeat', () => {
     expect(await scheduler.fire('heartbeat')).toBe('delivered')
     expect(agent.prompts[0]).toContain('Task:\nCheck the build and report.')
     expect(telegram.sent).toEqual([{ channel: { id: '-100200', type: 'group' }, text: 'beat' }])
-    // Read on each fire: an edit reaches the next run without a restart.
+  })
+
+  it('reads HEARTBEAT.md again on each fire', async () => {
+    writeFileSync(join(dir, HEARTBEAT_FILE), 'Check the build and report.')
+    const agent = new RecordingAgent()
+    const { scheduler } = await startWithHeartbeat(agent, new FakeAdapter('telegram'))
+    await scheduler.fire('heartbeat')
     writeFileSync(join(dir, HEARTBEAT_FILE), 'Now check the queue.')
     await scheduler.fire('heartbeat')
     expect(agent.prompts[1]).toContain('Task:\nNow check the queue.')
-    expect(agent.prompts[1]).toContain('Previous output:\nbeat')
+  })
+
+  it("carries the heartbeat's previous output into its next prompt", async () => {
+    writeFileSync(join(dir, HEARTBEAT_FILE), 'Check the build and report.')
+    const agent = new RecordingAgent()
+    const { scheduler } = await startWithHeartbeat(agent, new FakeAdapter('telegram'))
+    await scheduler.fire('heartbeat')
+    await scheduler.fire('heartbeat')
+    expect(agent.prompts[0]).not.toContain('<previous-output>')
+    expect(agent.prompts[1]).toContain('<previous-output>\nbeat\n</previous-output>')
   })
 
   it('calls no model when HEARTBEAT.md is blank', async () => {
@@ -96,33 +115,51 @@ describe('the heartbeat', () => {
   })
 
   it('is off when LOOPBOT_HEARTBEAT is unset or blank', () => {
-    expect(readHeartbeatSettings({})).toBeUndefined()
-    expect(readHeartbeatSettings({ LOOPBOT_HEARTBEAT: '  ' })).toBeUndefined()
+    expect(readHeartbeatSettings({}, TEN)).toBeUndefined()
+    expect(readHeartbeatSettings({ LOOPBOT_HEARTBEAT: '  ' }, TEN)).toBeUndefined()
   })
 
   it('reads a shorthand cron and its target', () => {
-    expect(readHeartbeatSettings({ LOOPBOT_HEARTBEAT: '@hourly slack:C123' })).toEqual({
+    expect(readHeartbeatSettings({ LOOPBOT_HEARTBEAT: '@hourly slack:C123' }, TEN)).toEqual({
       cron: '@hourly',
       target: { platform: 'slack', channelId: 'C123' },
     })
   })
 
   it('refuses LOOPBOT_HEARTBEAT with no target naming the variable', () => {
-    const refusal = () => readHeartbeatSettings({ LOOPBOT_HEARTBEAT: '*/30 * * * *' })
+    const refusal = () => readHeartbeatSettings({ LOOPBOT_HEARTBEAT: '*/30 * * * *' }, TEN)
     expect(refusal).toThrow(LoopBotConfigError)
     expect(refusal).toThrow(expect.objectContaining({ variable: 'LOOPBOT_HEARTBEAT' }))
     expect(refusal).toThrow('LOOPBOT_HEARTBEAT')
   })
 
   it('refuses a heartbeat platform outside the ten', () => {
-    const refusal = () => readHeartbeatSettings({ LOOPBOT_HEARTBEAT: '@daily myspace:42' })
+    const refusal = () => readHeartbeatSettings({ LOOPBOT_HEARTBEAT: '@daily myspace:42' }, TEN)
     expect(refusal).toThrow(LoopBotConfigError)
     expect(refusal).toThrow(/LOOPBOT_HEARTBEAT.*myspace/)
   })
 
+  it('refuses a heartbeat platform that is not configured (F-wire-2)', () => {
+    const refusal = () => readHeartbeatSettings({ LOOPBOT_HEARTBEAT: '@daily slack:C1' }, ['telegram'])
+    expect(refusal).toThrow(LoopBotConfigError)
+    expect(refusal).toThrow(/LOOPBOT_HEARTBEAT.*slack.*not configured/)
+  })
+
+  it('refuses the start on a heartbeat to an unconfigured platform (F-wire-2)', async () => {
+    const workspace = tempCwd(cleanups)
+    const app = await startForTools(
+      { LOOPBOT_WORKSPACE: workspace, LOOPBOT_HEARTBEAT: '@daily slack:C1' },
+      workspace,
+      { detect: notEnforced },
+    )
+    await stop(app)
+    expect(app.error).toBeInstanceOf(LoopBotConfigError)
+    expect(app.builds()).toBe(0)
+  })
+
   it('refuses a heartbeat cron the SDK rejects', async () => {
     for (const cron of ['99 * * * *', '*/0 * * * *', '@fortnightly', '* * * *', '5-1 * * * *']) {
-      const refusal = () => readHeartbeatSettings({ LOOPBOT_HEARTBEAT: `${cron} telegram:42` })
+      const refusal = () => readHeartbeatSettings({ LOOPBOT_HEARTBEAT: `${cron} telegram:42` }, TEN)
       expect(refusal, cron).toThrow(LoopBotConfigError)
       expect(refusal, cron).toThrow('LOOPBOT_HEARTBEAT')
       await expect(Cron.create({ cron, enabled: false, workflow: probe() }), cron).rejects.toThrow(/cron/i)
@@ -131,7 +168,7 @@ describe('the heartbeat', () => {
 
   it('accepts every cron the SDK accepts', async () => {
     for (const cron of ['*/15 * * * *', '0 9 * * 1-5', '0,30 8-18 * * *', '0 0 1 1 *', '@weekly']) {
-      expect(readHeartbeatSettings({ LOOPBOT_HEARTBEAT: `${cron} telegram:42` })?.cron, cron).toBe(cron)
+      expect(readHeartbeatSettings({ LOOPBOT_HEARTBEAT: `${cron} telegram:42` }, TEN)?.cron, cron).toBe(cron)
       const created = await Cron.create({ cron, enabled: false, workflow: probe() })
       await Cron.delete(created.id)
     }
