@@ -55,13 +55,17 @@ describe('live-model.yml for LoopBot', () => {
     expect(container.if).toBe(
       "github.event_name == 'workflow_dispatch' && inputs.suite == 'loopbot-container'",
     )
-    expect(JOB.if).toBe("inputs.suite != 'loopbot-container'")
+    expect(JOB.if).toBe("inputs.suite != 'loopbot-container' && inputs.suite != 'loopbot-daemon'")
     const dispatch = WORKFLOW.on.workflow_dispatch as {
       inputs: { suite: { type: string; default: string; options: string[] } }
     }
     expect(dispatch.inputs.suite.type).toBe('choice')
     expect(dispatch.inputs.suite.default).toBe('live-model')
-    expect(dispatch.inputs.suite.options).toEqual(['live-model', 'loopbot-container'])
+    expect(dispatch.inputs.suite.options).toEqual([
+      'live-model',
+      'loopbot-container',
+      'loopbot-daemon',
+    ])
   })
 
   // S-004 loop-test-audit (TP-D2-skipped): apps/loopbot/tests/live/*.live.test.ts skip unless
