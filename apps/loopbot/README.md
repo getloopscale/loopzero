@@ -618,6 +618,14 @@ pnpm --filter loopbot run build && pnpm --filter loopbot run build:web
 LOOPBOT_LIVE=1 pnpm --filter loopbot exec vitest run tests/live/webchat.live.test.ts
 ```
 
+The offline DOM checks exercise both the page source and the built bundle, sending from the
+composer through the WebChat route with a deterministic agent stream:
+
+```bash
+pnpm --filter loopbot run build:web
+LOOPBOT_BUNDLE=1 pnpm --filter loopbot exec vitest run tests/webchat
+```
+
 ### Agent to agent (A2A)
 
 With `LOOPBOT_A2A_TOKEN` set, LoopBot answers A2A JSON-RPC `message/send` at `POST /a2a` with
