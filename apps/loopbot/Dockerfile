@@ -25,6 +25,7 @@ ENV LOOPBOT_HOST=0.0.0.0 \
   LOOPBOT_PUBLIC_BIND=yes \
   LOOPBOT_STATE_DIR=/data/state \
   LOOPBOT_CONFIG=/data/loopbot.env \
+  LOOPBOT_LOG_FILE=/data/state/loopbot.log \
   LOOPZERO_HOME=/data/loopzero \
   LOOPBOT_WORKSPACE=/data/work
 USER node
