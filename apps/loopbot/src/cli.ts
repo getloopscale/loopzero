@@ -14,6 +14,9 @@ import { daemonInstall, type DaemonIo, daemonStatus, daemonUninstall } from './d
 import { runCommand, type Runner } from './run-command.js'
 import { parseOnboard, parseUpdate, UsageError } from './cli-args.js'
 import { type OnboardInput, onboard } from './onboard.js'
+import { doctor } from './ops/doctor.js'
+import { logsCommand } from './ops/logs.js'
+import { statusCommand } from './ops/status.js'
 import { securityCommand } from './security-audit.js'
 import { update } from './update.js'
 
@@ -58,6 +61,10 @@ const USAGE = `usage: loopbot <command>
                             fetch and fast-forward the checkout on its channel, rebuild, restart
   loopbot security audit [--fix]
                             report risky configuration; --fix narrows file permissions; exit 3 while findings remain
+  loopbot doctor           check the configuration offline; exit 3 on a failed check, never printing a value
+  loopbot status           the instance, its model and channels, and whether the service runs; exit 3 when it does not
+  loopbot logs [--lines <n>] [--file <path>]
+                            the last log lines (file, launchd log or user journal), secrets masked
   loopbot backup <dir>     copy state and workspace; --live snapshots SQLite while running; LOOPBOT_BACKUP_TARGET uploads offsite
   loopbot restore <dir>    verify a backup and copy it into an empty instance
   loopbot --help           this text
@@ -142,6 +149,9 @@ const COMMANDS: Readonly<Record<string, Command>> = {
   daemon,
   update: (args, io) => update(parseUpdate(args), io, io.runner),
   security: securityCommand,
+  doctor: (_args, io) => Promise.resolve(doctor(io)),
+  status: (_args, io) => statusCommand(io, io.runner),
+  logs: (args, io) => logsCommand(args, io, io.runner),
   backup: backupCommand('backup'),
   restore: backupCommand('restore'),
   '--help': (_args, io) => {
