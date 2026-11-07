@@ -188,7 +188,7 @@ describe('run_code and delegate_all on a /control agent', () => {
 
     await tool.handler({ tasks: [{ agent: 'worker', task: 'one' }, { agent: 'worker', task: 'two' }] })
 
-    expect(plugins).toEqual([['loopbot-path-veto'], ['loopbot-path-veto']])
+    expect(plugins).toEqual([['loopbot-path-veto', 'loopbot-loop-detection'], ['loopbot-path-veto', 'loopbot-loop-detection']])
   })
 
   it('reports a worker whose stream carries an error as delegation_failed even when wait() says finished', async () => {
