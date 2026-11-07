@@ -196,15 +196,12 @@
   {
     "id": "OC-30",
     "status": "shipped",
-    "gaps": [
-      "B-691"
-    ],
     "check": {
       "path": "apps/loopbot/tests/container/install.container.test.ts",
       "test": "a clean container installs, onboards, replies within 60 s and updates"
     },
     "verified_on": "2026-10-31",
-    "note": "the README's install command clones the repository and runs install.sh, which installs and builds the app and writes the loopbot launcher; checked in a clean node:22 container on the dispatched loopbot-container run (https://github.com/getloopscale/loopzero/actions/runs/41188190008); installing from the npm registry waits on B-691"
+    "note": "the README's install command clones the repository and runs install.sh, which installs and builds the app and writes the loopbot launcher; checked in a clean node:22 container on the dispatched loopbot-container run (https://github.com/getloopscale/loopzero/actions/runs/41188190008); the npm registry install (`npm i -g loopbot`) is packaged but not run in a container here"
   },
   {
     "id": "OC-31",
