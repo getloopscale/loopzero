@@ -55,6 +55,15 @@ describe('resolveInstance', () => {
     })
   })
 
+  it('two profiles on one host keep separate state directories and report distinct labels', () => {
+    const a = resolveInstance({ LOOPBOT_PROFILE: 'a' }, { homeDir: HOME })
+    const b = resolveInstance({ LOOPBOT_PROFILE: 'b' }, { homeDir: HOME })
+    expect(a.label).not.toBe(b.label)
+    expect(a.stateDirectory).not.toBe(b.stateDirectory)
+    expect(a.workspace).not.toBe(b.workspace)
+    expect(a.overrides.LOOPZERO_HOME).not.toBe(b.overrides.LOOPZERO_HOME)
+  })
+
   it('the profile directory sits under the SDK profiles root', () => {
     scratch = mkdtempSync(join(tmpdir(), 'loopbot-resolve-'))
     process.env.HOME = scratch

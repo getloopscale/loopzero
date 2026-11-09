@@ -6,6 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Removed
+
+- `@getloopscale/loopzero-agents` (breaking): `HookGateUnsupportedError` and `CompatImportUnsupportedError` are removed from `@getloopscale/loopzero-agents/bridge`, with the `HOOK_GATE_SINCE` and `COMPAT_IMPORT_SINCE` guards behind them. Both refused an `@getloopscale/loopzero-sdk` older than 5.4.0, which the declared floor (`^5.11.0`) no longer admits, so no installable version could reach them. Removed rather than kept deprecated: nothing could throw them. `assembleM8CreateOptions` no longer takes `{ sdkVersion }`; code that caught either error by class can drop the `catch` (B-488)
+
+## [create-loopzero 3.0.32, loopzero 0.79.0] - 2026-11-06
+
+### Added
+
+- `loopzero`: `jobs.worker.shutdownTimeoutMs` sets how long `loopzero start` waits on `SIGTERM` for the job in progress to finish before it closes storage and exits. It was fixed at 20 seconds, so a restart cut any longer job; the default stays 20 seconds (#1292)
+
+### Changed
+
+- `create-loopzero`: the scaffold pins `loopzero` at `^0.79.0` (was `^0.78.1`), so a project created from it installs the version just cut
+
+## [@getloopscale/loopzero-agents 16.3.0, create-loopzero 3.0.31] - 2026-11-06
+
+### Added
+
+- `@getloopscale/loopzero-agents`: `new AuthProvider(config, store, { refreshBeforeMs })` refreshes an OAuth credential when its stored access token has less than that many milliseconds left, applied after the re-read under the lock, so a token handed to a long-running process outlives it. The default stays the SDK's one-minute skew (#1286)
+
 ## [@getloopscale/loopzero-agents 16.2.0, create-loopzero 3.0.30, loopzero 0.78.1] - 2026-11-04
 
 ### Added
@@ -78,12 +98,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - `loopzero`: `loopzero generate controller` names every package a controller build needs that `package.json` does not declare (`@getloopscale/loopzero-http`, `reflect-metadata`, and `@swc/core` as a dev dependency) and prints the install command for the project's package manager. It checked whether `@getloopscale/loopzero-http` resolved, which it always does in an npm-installed scaffold, so the notice never appeared and `loopzero build` failed on the missing `@swc/core` (#986)
-- `loopzero`: `loopzero build` no longer deletes the agent context in `.loopzero/`. It emptied the whole directory before writing its output there, so the first build of a fresh scaffold removed `LOOPZERO.md`, `rules/` and `personalities/`. The build now keeps `LOOPZERO.md`, `rules/`, `personalities/`, `skills/`, `agents/`, `commands/` and `hooks.json`, plus local agent state such as `memory/`, `LOOPZERO.local.md` and `mcp-tokens.json` (#1079)
-- `create-loopzero`: the scaffold's `.gitignore` versions the agent context in `.loopzero/` (`LOOPZERO.md`, `rules/`, `personalities/`, `skills/`, `agents/`, `commands/`, `hooks.json`) and ignores everything else there: build output, agent memory, local overrides and MCP tokens. It ignored all of `.loopzero/`, so the files the scaffold writes and the docs tell you to edit never reached git (#1075)
-- `loopzero`: the Dockerfile `loopzero docker` writes builds and runs a create-loopzero scaffold. It ran `npx loopzero build`, which installed and ran the unrelated npm package `loopzero` and failed the image build; it now calls `./node_modules/.bin/loopzero` for `build` and `start`. The runner stage copies the top-level directory of the configured `serverDir` and `agentsDir` (`src` in the scaffold) instead of a hardcoded `server/`, copies `pnpm-workspace.yaml` for pnpm projects, and sets `HOST=0.0.0.0` so the server answers outside the container. The generated `.dockerignore` sends the agent context in `.loopzero/` to the build and keeps local agent state and old build output out (#1069)
-- `loopzero`: `loopzero add` installs the first-party plugins, by scoped name (`loopzero add @getloopscale/loopzero-plugin-db-drizzle`) or short name (`loopzero add plugin-db-drizzle`): canvas, copilot, db-drizzle, email, forms, payments, realtime and voice. The help text and the Plugins page documented `loopzero add @getloopscale/loopzero-plugin-payments`, but the whitelist held only the five bundled build targets and the name check refused every scoped name. Other scopes are still refused (#1076)
-- `create-loopzero`: the scaffold declares `vitest ^5.1.0`. `^3.0.0` installed tinypool and `@vitest/mocker` versions with two critical advisories (GHSA-5gmw-xhrv-c9v3, GHSA-85c8-ppgw-ccpr, GHSA-82fw-gwwq-j7x9), so every fresh install reported `2 critical`. The scaffold's tests, typecheck and lint pass on the new version (#1078)
-- `@getloopscale/loopzero-http`: without `@swc/core`, compiling a controller fails with an error that says every controller needs it and names it as a dev dependency to add, plus the file being compiled. It said `@swc/core` was required for parameter decorators, which a controller without `@Body`, `@Param` or `@Query` does not contain, and prescribed `pnpm add -D @swc/core` in npm and yarn projects too (#1086)
 
 ## [@getloopscale/loopzero-agents 16.1.1, create-loopzero 3.0.22, loopzero 0.76.2] - 2026-11-02
 

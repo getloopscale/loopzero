@@ -111,7 +111,7 @@ const SURFACE_CONFIG: Record<Exclude<SurfaceKind, 'web'>, SurfaceConfig> = {
     deps: {
       '@getloopscale/loopzero-ui': '^1.0.0',
       '@getloopscale/ui': '^0.26.0',
-      '@getloopscale/loopzero-tauri': '^0.1.1',
+      '@getloopscale/loopzero-tauri': '^1.1.0',
       'lucide-react': '^0.469.0',
       ai: '^7.0.0',
     },
