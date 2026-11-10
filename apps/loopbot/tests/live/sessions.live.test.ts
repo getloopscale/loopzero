@@ -100,6 +100,7 @@ async function startLive(workspace: string) {
       OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
       LOOPBOT_PORT: '0',
       LOOPBOT_WORKSPACE: workspace,
+      LOOPBOT_TRANSCRIPTS: 'on',
       LOOPBOT_TELEGRAM_TOKEN: 'live-stand-in-telegram-token',
       // Every start names its owners (B-371); each live sender is one, so a group answers it too, and
       // a group answers without a mention, since these events carry no bot identity to mention.
