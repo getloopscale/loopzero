@@ -153,7 +153,7 @@ describe('the chat path through startLoopBot', () => {
     const control = throwingAgentFactory()
     const { adapters, builders } = fakeBuilders()
     const app = await startLoopBot({
-      env: { ...OPEN_DMS, LOOPBOT_MEMORY: 'off', OPENROUTER_API_KEY: STUB_KEY, LOOPBOT_WORKSPACE: workspace },
+      env: { ...OPEN_DMS, LOOPBOT_MEMORY: 'off', LOOPBOT_TRANSCRIPTS: 'on', OPENROUTER_API_KEY: STUB_KEY, LOOPBOT_WORKSPACE: workspace },
       agentFactory: control.factory,
       getOrCreate: (id, options) => {
         received.push(options)
@@ -205,7 +205,7 @@ describe('the chat path through startLoopBot', () => {
     const ids: string[] = []
     const { adapters, builders } = fakeBuilders()
     const app = await startLoopBot({
-      env: { ...OPEN_DMS, LOOPBOT_MEMORY: 'off', OPENROUTER_API_KEY: STUB_KEY, LOOPBOT_WORKSPACE: workspace },
+      env: { ...OPEN_DMS, LOOPBOT_MEMORY: 'off', LOOPBOT_TRANSCRIPTS: 'on', OPENROUTER_API_KEY: STUB_KEY, LOOPBOT_WORKSPACE: workspace },
       agentFactory: throwingAgentFactory().factory,
       getOrCreate: (id, options) => {
         ids.push(id)
@@ -233,7 +233,7 @@ describe('the chat path through startLoopBot', () => {
 
   it('startLoopBot creates the transcript directory with mode 0700', async () => {
     const app = await startLoopBot({
-      env: { ...OPEN_DMS, LOOPBOT_MEMORY: 'off', LOOPBOT_WORKSPACE: fresh },
+      env: { ...OPEN_DMS, LOOPBOT_MEMORY: 'off', LOOPBOT_TRANSCRIPTS: 'on', LOOPBOT_WORKSPACE: fresh },
       agentFactory: throwingAgentFactory().factory,
       builders: fakeBuilders().builders,
       signals: new EventEmitter(),
@@ -250,7 +250,7 @@ describe('the chat path through startLoopBot', () => {
     mkdirSync(join(workspace, '.loopbot'))
     chmodSync(join(workspace, '.loopbot'), 0o750)
     const app = await startLoopBot({
-      env: { ...OPEN_DMS, LOOPBOT_MEMORY: 'off', LOOPBOT_WORKSPACE: workspace },
+      env: { ...OPEN_DMS, LOOPBOT_MEMORY: 'off', LOOPBOT_TRANSCRIPTS: 'on', LOOPBOT_WORKSPACE: workspace },
       agentFactory: throwingAgentFactory().factory,
       builders: fakeBuilders().builders,
       signals: new EventEmitter(),
