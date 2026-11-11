@@ -3,6 +3,7 @@ import { createACPTool } from 'loopzero/server/agent'
 import { bindToolScope } from '@getloopscale/loopzero-agents/tool-scope'
 import { createExtractDocumentTool } from '@getloopscale/loopzero-sdk-tools/extract-document'
 import { createGithubLinkPreviewTool } from '@getloopscale/loopzero-sdk-tools/github-link-preview'
+import { createSearxngWebSearchAdapter, createTavilyWebSearchAdapter } from '@getloopscale/loopzero-sdk-tools/web-search-adapters'
 import { createReadPdfTool } from '@getloopscale/loopzero-sdk-tools/read-pdf'
 import { createScreenshotLogbookTool } from '@getloopscale/loopzero-sdk-tools/screenshot-logbook'
 import {
@@ -14,9 +15,7 @@ import {
   createInteractiveShellTool,
   createListDirTool,
   createReadFileTool,
-  createSearxngWebSearchAdapter,
   createShellTool,
-  createTavilyWebSearchAdapter,
   createTodolistTool,
   createViewImageTool,
   createWebFetchTool,
