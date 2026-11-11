@@ -40,6 +40,10 @@ const PLATFORM_VARIABLES = {
     clientSecret: 'LOOPBOT_TEAMS_CLIENT_SECRET',
     tenantId: 'LOOPBOT_TEAMS_TENANT_ID',
   },
+  google_chat: {
+    serviceAccountFile: 'LOOPBOT_GOOGLE_CHAT_SERVICE_ACCOUNT_FILE',
+    audience: 'LOOPBOT_GOOGLE_CHAT_AUDIENCE',
+  },
   tlon_urbit: {
     shipUrl: 'LOOPBOT_TLON_URBIT_SHIP_URL',
     ship: 'LOOPBOT_TLON_URBIT_SHIP',
