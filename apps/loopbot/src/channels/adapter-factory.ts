@@ -6,6 +6,7 @@ import { GoogleChatAdapter } from '@getloopscale/loopzero-gateway-google-chat'
 import { LineAdapter } from '@getloopscale/loopzero-gateway-line'
 import { MatrixAdapter } from '@getloopscale/loopzero-gateway-matrix'
 import { MattermostAdapter } from '@getloopscale/loopzero-gateway-mattermost'
+import { IMessageAdapter } from '@getloopscale/loopzero-gateway-imessage'
 import { SlackAdapter } from '@getloopscale/loopzero-gateway-slack'
 import { SignalAdapter } from '@getloopscale/loopzero-gateway-signal'
 import { SMSAdapter } from '@getloopscale/loopzero-gateway-sms'
@@ -178,6 +179,7 @@ const ADAPTERS: AdapterConstructors = {
   teams: (settings) => new TeamsAdapter(settings),
   google_chat: (settings) => new GoogleChatAdapter(googleChatOptions(settings)),
   signal: (settings) => new NumberKeyedSignalAdapter(settings),
+  imessage: (settings) => new IMessageAdapter(settings),
   tlon_urbit: (settings) => new TlonUrbitAdapter(settings),
   sms: (settings) => new SMSAdapter(smsOptions(settings)),
 }
