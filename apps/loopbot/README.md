@@ -29,6 +29,8 @@ loopbot onboard     # asks for the model, the key (not shown), the port, the own
 loopbot start
 ```
 
+`loopbot acp` serves the `/control` agent over the Agent Client Protocol on stdio, so an editor such as Zed can use it as an agent server (command `loopbot`, args `acp`). Tool calls ask the editor for permission.
+
 `loopbot onboard --yes --model <id> --api-key-env <NAME> --port <n> --owners <platform:id,...>`
 does the same without prompts, and reads the key from the variable `--api-key-env` names. The key
 never goes on the command line. The file is `~/.config/loopbot/loopbot.env` (mode 0600, in a
