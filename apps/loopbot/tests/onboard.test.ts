@@ -48,6 +48,7 @@ describe('loopbot onboard', () => {
       expect(() => parseAuthorizationPolicy(env)).not.toThrow()
       expect(readSessionSettings(env, statSync).workspace).toBe(env.LOOPBOT_WORKSPACE)
       expect(mode(env.LOOPBOT_WORKSPACE!)).toBe(0o700)
+      expect(mode(env.LOOPBOT_STATE_DIR!)).toBe(0o700)
     }
   })
 
