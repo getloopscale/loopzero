@@ -64,7 +64,7 @@
     "@getloopscale/loopzero-sdk": "5.15.3",
     "@getloopscale/loopzero-sdk-tools": "0.29.0",
     "@getloopscale/loopzero-tui": "0.80.0",
-    "@getloopscale/loopzero-ui": "1.12.2",
+    "@getloopscale/loopzero-ui": "1.13.0",
     "@getloopscale/ui": "0.28.2",
     "bonjour-service": "1.4.4",
     "discord.js": "14.27.0",
