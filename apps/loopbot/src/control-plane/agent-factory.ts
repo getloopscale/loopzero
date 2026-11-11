@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+import { customProviderPlugins, parseCustomProviders } from '../agent/custom-providers.js'
 import { createLoopBotAgent, loopBotAgentOptions } from '../agent/create-agent.js'
 import type { ThinkingLevel } from '../agent/failover.js'
 import type { AgentImport, LoopBotAgentOptions, LoopBotLocalOptions } from '../agent/create-agent.js'
@@ -44,6 +45,13 @@ export function keepsTranscripts(env: BindEnvironment): boolean {
   throw new LoopBotConfigError('LOOPBOT_TRANSCRIPTS must be on or off', { variable: 'LOOPBOT_TRANSCRIPTS' })
 }
 
+/** `<workspace>/skills` and the user's `~/.loopbot/skills` for every agent (OC-70). */
+function skillsDirOf(env: BindEnvironment): { skillsDir?: string; userSkillsDir: string } {
+  const workspace = env.LOOPBOT_WORKSPACE?.trim()
+  const userSkillsDir = join(env.HOME?.trim() || homedir(), '.loopbot', 'skills')
+  return workspace === undefined || workspace === '' ? { userSkillsDir } : { skillsDir: join(workspace, 'skills'), userSkillsDir }
+}
+
 /**
  * The options every LoopBot agent is built with, the model key passed explicitly (plan D4): the
  * SDK refuses `OPENROUTER_API_KEY` from the environment, so the key is resolved here by the same
@@ -59,7 +67,7 @@ export function keepsTranscripts(env: BindEnvironment): boolean {
  */
 export function agentOptionsFor(env: BindEnvironment): LoopBotAgentOptions {
   const { model, modelKey } = requireModel(env)
-  return loopBotAgentOptions({ model, apiKey: modelKey, approvedHooks: parseApprovedHooks(env), ...thinkingOf(env), ...agentTelemetry(readTelemetrySettings(env)) })
+  return loopBotAgentOptions({ model, apiKey: modelKey, ...skillsDirOf(env), approvedHooks: parseApprovedHooks(env), providers: customProviderPlugins(parseCustomProviders(env)), ...thinkingOf(env), ...agentTelemetry(readTelemetrySettings(env)) })
 }
 
 /**
@@ -125,6 +133,8 @@ export function createAgentFactory(
   env: BindEnvironment,
   create: CreateAgent = createLoopBotAgent,
   imported?: AgentImport,
+  /** `custodian`: the owner's `/control` agent also gets the custodian skills; workers and other agents never do. */
+  { custodian = false }: { readonly custodian?: boolean } = {},
 ): (toolOptions?: AgentToolOptions) => Promise<TurnAgent> {
   return async (toolOptions) => {
     const { model, modelKey } = requireModel(env)
@@ -135,6 +145,9 @@ export function createAgentFactory(
         model,
         apiKey: modelKey,
         approvedHooks: parseApprovedHooks(env),
+        providers: customProviderPlugins(parseCustomProviders(env)),
+        ...skillsDirOf(env),
+        ...(custodian ? { custodian: true } : {}),
         ...thinkingOf(env),
         ...agentTelemetry(readTelemetrySettings(env)),
         ...(toolOptions === undefined ? {} : { toolOptions }),
