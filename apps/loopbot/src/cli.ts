@@ -51,6 +51,7 @@ import { mintAttachGrant, writeAttachConfig } from './mcp/attach.js'
 import { resumeCommand, sessionsCommand } from './sessions/sessions-command.js'
 import { serveMcpStdio } from './mcp/serve-tools.js'
 import { PublishError, publishSkill } from './skills/publish.js'
+import { RegistryError, searchSkills } from './skills/registry-client.js'
 
 /**
  * The `loopbot` command (B-374, plan D2). A second leaf entry beside `src/main.ts`: it never
@@ -136,6 +137,8 @@ const USAGE = `usage: loopbot <command>
                             list the stored chat transcripts or print one's messages (an id prefix is enough)
   loopbot meetings join <meet link> [--minutes <n>] | list | show <id>
                             join a Google Meet as a guest in headless Chrome and keep the captions as notes; list or print the notes
+  loopbot skills search <term>
+                            list registry skills matching <term> (name, latest version, description) from LOOPBOT_SKILLS_REGISTRY
   loopbot skills publish <dir>
                             upload a skill folder (SKILL.md with name, description, version) to LOOPBOT_SKILLS_REGISTRY with LOOPBOT_SKILLS_TOKEN
   loopbot worker pair <control url> <setup code> [--name <n>] [--inference worker|gateway] | run <message> | status
@@ -374,9 +377,34 @@ const COMMANDS: Readonly<Record<string, Command>> = {
   claws: (args, io) => clawsCommand(args, io),
   meetings: (args, io) => meetingsCommand(args, io),
   skills: async (args, io) => {
+    if (args[0] === 'search') {
+      const [, term, ...more] = args
+      if (term === undefined || term.startsWith('-') || more.length > 0)
+        throw new UsageError('loopbot skills: expected search <term>')
+      const env: NodeJS.ProcessEnv = { ...io.env }
+      loadConfiguration(env, io.homeDir)
+      const base = (env.LOOPBOT_SKILLS_REGISTRY ?? '').trim()
+      if (base === '')
+        throw new LoopBotConfigError(
+          'LOOPBOT_SKILLS_REGISTRY is not set (the skills registry URL)',
+        )
+      try {
+        const found = await searchSkills(base, term)
+        io.stdout.write(
+          found.length === 0
+            ? 'no skills found\n'
+            : found.map((s) => `${s.name}  ${s.latest}  ${s.description}\n`).join(''),
+        )
+        return 0
+      } catch (error) {
+        if (!(error instanceof RegistryError)) throw error
+        io.stderr.write(`loopbot: ${error.message}\n`)
+        return 1
+      }
+    }
     const [verb, dir, ...extra] = args
     if (verb !== 'publish' || dir === undefined || dir.startsWith('-') || extra.length > 0)
-      throw new UsageError('loopbot skills: expected publish <dir>')
+      throw new UsageError('loopbot skills: expected search <term> or publish <dir>')
     try {
       io.stdout.write(`${await publishSkill(resolve(io.cwd, dir), { env: io.env })}\n`)
       return 0
