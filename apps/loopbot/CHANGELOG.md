@@ -11,6 +11,10 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `loopbot call <number> --message <text>` places an outbound phone call through Twilio and prints the call SID (OC-15, #1628). It needs `LOOPBOT_VOICE_CALL_TWILIO_ACCOUNT_SID`, `LOOPBOT_VOICE_CALL_TWILIO_AUTH_TOKEN` and `LOOPBOT_VOICE_CALL_FROM_NUMBER`, and refuses any number not in `LOOPBOT_VOICE_CALL_ALLOWED_NUMBERS`.
+
 ### Changed
 
 - A `/control` chat turn no longer writes its transcript under `HOME/.loopzero/projects` (#1434): it goes to a temp directory removed when the agent is disposed, unless `LOOPBOT_TRANSCRIPTS=on`. The SDK still records the agent in `<cwd>/.loopzero/agents/registry.json`, without message text.

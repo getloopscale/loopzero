@@ -47,3 +47,23 @@ export function parseUpdate(args: readonly string[]): { channel?: string } {
     throw new UsageError(`loopbot update: ${describeError(error)}`)
   }
 }
+
+/** `loopbot call <number> --message <text>`. */
+export function parseCall(args: readonly string[]): { to: string; message: string } {
+  const usage = 'loopbot call: expected <number> --message <text>'
+  let parsed
+  try {
+    parsed = parseArgs({
+      args: [...args],
+      strict: true,
+      allowPositionals: true,
+      options: { message: { type: 'string' } },
+    })
+  } catch (error) {
+    throw new UsageError(`loopbot call: ${describeError(error)}`)
+  }
+  const [to, ...extra] = parsed.positionals
+  const message = parsed.values.message
+  if (to === undefined || extra.length > 0 || message === undefined) throw new UsageError(usage)
+  return { to, message }
+}
