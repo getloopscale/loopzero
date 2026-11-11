@@ -82,6 +82,17 @@ export {
   withToolResultGuidance,
 } from '@getloopscale/loopzero-sdk-tools'
 
+// Keyless-with-a-self-hosted-instance (SearXNG) and keyed (Tavily) search adapters, on their own
+// `@getloopscale/loopzero-sdk-tools` subpath.
+export {
+  createSearxngWebSearchAdapter,
+  createTavilyWebSearchAdapter,
+} from '@getloopscale/loopzero-sdk-tools/web-search-adapters'
+export type {
+  CreateSearxngWebSearchAdapterOptions,
+  CreateTavilyWebSearchAdapterOptions,
+} from '@getloopscale/loopzero-sdk-tools/web-search-adapters'
+
 export type {
   CommandPolicy,
   ContextMatchReason,
