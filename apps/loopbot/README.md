@@ -81,7 +81,7 @@ docker run -d --name loopbot --user "$(id -u):$(id -g)" \
   -v ~/.config/loopbot:/data -p 127.0.0.1:8787:8787 ghcr.io/getloopscale/loopbot:<version>
 ```
 
-To build it from a checkout instead:
+Until a release has published an image, or to run unreleased code, build it from a checkout:
 
 ```bash
 docker build -f apps/loopbot/Dockerfile -t loopbot .     # from the repository root
