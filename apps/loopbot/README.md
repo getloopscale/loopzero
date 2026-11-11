@@ -70,10 +70,21 @@ cannot run `install.sh`, so rebuild by hand and run `loopbot daemon install` aga
 
 ## Container
 
+A release that publishes a new `loopbot` version to npm also publishes the image
+`ghcr.io/getloopscale/loopbot:<version>` (and `:latest`). It is available from the first release
+after this change; a release that does not bump loopbot publishes no image. To tell whether a
+version has an image, run `docker manifest inspect ghcr.io/getloopscale/loopbot:<version>`: it
+exits 0 when the image exists and non-zero when it does not.
+
+```bash
+docker run -d --name loopbot --user "$(id -u):$(id -g)" \
+  -v ~/.config/loopbot:/data -p 127.0.0.1:8787:8787 ghcr.io/getloopscale/loopbot:<version>
+```
+
+To build it from a checkout instead:
+
 ```bash
 docker build -f apps/loopbot/Dockerfile -t loopbot .     # from the repository root
-docker run -d --name loopbot --user "$(id -u):$(id -g)" \
-  -v ~/.config/loopbot:/data -p 127.0.0.1:8787:8787 loopbot
 ```
 
 The image runs `/app/apps/loopbot/dist/main.js` as a non-root user, reads the configuration file
