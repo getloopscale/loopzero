@@ -284,6 +284,7 @@ export function composeLoopBot(options: LoopBotOptions): ComposedLoopBot {
     handler: withVoiceReplies(createReplyHandler({
       withAgent: chat.withAgent,
       reset: (event) => chat.sessions.reset(event),
+      think: chat.think,
       secrets,
       display: readDisplayConfig(options.env),
       incognito: isIncognito(options.env),

@@ -1,3 +1,4 @@
+import { parseThinkingLevel } from '../agent/failover.js'
 import { customProviderOf } from '../agent/custom-providers.js'
 import { readBearerToken } from './bearer.js'
 import { type BindEnvironment, parsePort, resolveBindAddress } from './bind.js'
@@ -78,6 +79,11 @@ export function requireModel(env: BindEnvironment): {
  */
 export function readControlPlaneSettings(env: BindEnvironment): ControlPlaneSettings {
   const { model, modelKey } = requireModel(env)
+  try {
+    parseThinkingLevel(env.LOOPBOT_THINKING)
+  } catch (error) {
+    throw new LoopBotConfigError(error instanceof Error ? error.message : 'LOOPBOT_THINKING is invalid', { variable: 'LOOPBOT_THINKING' })
+  }
   const port = parsePort(env.LOOPBOT_PORT)
   const controlToken = readBearerToken(env, 'LOOPBOT_CONTROL_TOKEN')
   const webchatToken = readBearerToken(env, 'LOOPBOT_WEBCHAT_TOKEN')
