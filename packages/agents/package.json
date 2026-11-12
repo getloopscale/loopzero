@@ -168,7 +168,7 @@
   },
   "dependencies": {
     "@getloopscale/loopzero-presenter": "workspace:*",
-    "@getloopscale/loopzero-sdk": "^5.15.3",
+    "@getloopscale/loopzero-sdk": "^5.17.0",
     "@getloopscale/loopzero-sdk-tools": "^0.29.0"
   },
   "publishConfig": {
