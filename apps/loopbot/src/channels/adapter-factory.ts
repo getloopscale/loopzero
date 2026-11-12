@@ -9,6 +9,7 @@ import { MattermostAdapter } from '@getloopscale/loopzero-gateway-mattermost'
 import { IMessageAdapter } from '@getloopscale/loopzero-gateway-imessage'
 import { SlackAdapter } from '@getloopscale/loopzero-gateway-slack'
 import { SignalAdapter } from '@getloopscale/loopzero-gateway-signal'
+import { RaftAdapter } from '@getloopscale/loopzero-gateway-raft'
 import { SMSAdapter } from '@getloopscale/loopzero-gateway-sms'
 import type { TwilioOptions } from '@getloopscale/loopzero-gateway-sms'
 import { TeamsAdapter } from '@getloopscale/loopzero-gateway-teams'
@@ -148,7 +149,7 @@ export class GuardedSlackAdapter extends SlackAdapter {
 }
 
 /**
- * The one module that imports the eleven gateway packages: a missing peer or a renamed class fails
+ * The one module that imports the gateway packages: a missing peer or a renamed class fails
  * here and nowhere else. No constructor connects; some validate their options and throw, which
  * fails only that platform's builder.
  */
@@ -180,6 +181,7 @@ const ADAPTERS: AdapterConstructors = {
   google_chat: (settings) => new GoogleChatAdapter(googleChatOptions(settings)),
   signal: (settings) => new NumberKeyedSignalAdapter(settings),
   imessage: (settings) => new IMessageAdapter(settings),
+  raft: (settings) => new RaftAdapter(settings),
   tlon_urbit: (settings) => new TlonUrbitAdapter(settings),
   sms: (settings) => new SMSAdapter(smsOptions(settings)),
 }
