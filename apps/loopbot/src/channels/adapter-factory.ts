@@ -9,14 +9,19 @@ import { MattermostAdapter } from '@getloopscale/loopzero-gateway-mattermost'
 import { IMessageAdapter } from '@getloopscale/loopzero-gateway-imessage'
 import { SlackAdapter } from '@getloopscale/loopzero-gateway-slack'
 import { SignalAdapter } from '@getloopscale/loopzero-gateway-signal'
+import { QQAdapter } from '@getloopscale/loopzero-gateway-qq'
 import { RaftAdapter } from '@getloopscale/loopzero-gateway-raft'
 import { SMSAdapter } from '@getloopscale/loopzero-gateway-sms'
 import type { TwilioOptions } from '@getloopscale/loopzero-gateway-sms'
 import { TeamsAdapter } from '@getloopscale/loopzero-gateway-teams'
 import { TelegramAdapter } from '@getloopscale/loopzero-gateway-telegram'
 import { TlonUrbitAdapter } from '@getloopscale/loopzero-gateway-tlon-urbit'
+import { WeChatAdapter } from '@getloopscale/loopzero-gateway-wechat'
+import { WeComAdapter } from '@getloopscale/loopzero-gateway-wecom'
 import { WhatsAppAdapter } from '@getloopscale/loopzero-gateway-whatsapp'
 import { XAdapter } from '@getloopscale/loopzero-gateway-x'
+import { YuanbaoAdapter } from '@getloopscale/loopzero-gateway-yuanbao'
+import { ZaloAdapter } from '@getloopscale/loopzero-gateway-zalo'
 
 import { chmodSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -216,6 +221,11 @@ const ADAPTERS: AdapterConstructors = {
   imessage: (settings) => new IMessageAdapter(settings),
   raft: (settings) => new RaftAdapter(settings),
   x: (settings) => new XAdapter(xOptions(settings)),
+  wechat: (settings) => new WeChatAdapter(settings),
+  wecom: (settings) => new WeComAdapter(settings),
+  yuanbao: (settings) => new YuanbaoAdapter(settings),
+  qq: (settings) => new QQAdapter(settings),
+  zalo: (settings) => new ZaloAdapter(settings),
   tlon_urbit: (settings) => new TlonUrbitAdapter(settings),
   sms: (settings) => new SMSAdapter(smsOptions(settings)),
 }
