@@ -17,6 +17,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `loopbot hooks list` prints each project hook in `.loopzero/settings.json` with its event, its fingerprint and whether `LOOPBOT_APPROVED_HOOKS` approves it. (OC-87, #1615)
 - A test runs `loopbot skills publish`, `search` and `install` against the reference registry and shows the installed skill is offered on the next turn of an open session. (OC-72, #1586)
 - `LOOPBOT_ACK_REACTION=👀` reacts to each inbound message when its turn starts, through the adapter's `react` method; the gateway packages are raised to the releases that ship typing and reactions on Discord, Slack and Matrix (Teams still has no typing indicator). (#1542)
 - WebChat has a language switch in its settings (English or Svenska), using the `@getloopscale/loopzero-ui` 1.13.0 i18n layer, so switching to Svenska shows "Inställningar". (#1547)
