@@ -17,6 +17,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `loopbot mcp-relay smoke` runs relay, connector and `list_dir` on the loopback as a one-command check, and an end-to-end test covers a granted client, a refused tool and a revoke. OC-116 stays open: no real-client run. (#1588)
 - Documented the MCP relay (`loopbot mcp-relay serve|grant|list|revoke`, `LOOPBOT_MCP_RELAY_URL`, `LOOPBOT_MCP_RELAY_TOKEN`) in the README, with the clear-text and read-only-default notes, and recorded OC-116 in the parity ledger (and the inventory) as open: no hosted Control UI connected-apps view and no real-client run yet. (OC-116, #1638)
 - An X (Twitter) platform: mentions of the bot account become group-thread conversations and are answered with public replies, only to authors in `LOOPBOT_X_ALLOW_FROM` (optional guest mode with `LOOPBOT_X_GUEST_DAILY_LIMIT`), using `@getloopscale/loopzero-gateway-x` 0.1.0; `@getloopscale/loopzero-gateway` is raised to 0.16.0. The rotated refresh token is kept in `x-refresh-token` under `LOOPBOT_STATE_DIR`. Not yet run against a real X account. (OC-114, #1543)
 - WeChat, WeCom, Yuanbao, QQ Bot and Zalo platforms: each runs when its `LOOPBOT_WECHAT_*`, `LOOPBOT_WECOM_*`, `LOOPBOT_YUANBAO_*`, `LOOPBOT_QQ_*` or `LOOPBOT_ZALO_*` variables are set and receives at `/webhooks/<name>`, using `@getloopscale/loopzero-gateway-{wechat,wecom,yuanbao,qq,zalo}` 0.1.0 from `loopzero-gateways`. Not yet run against a real account. (OC-11, #1525)
