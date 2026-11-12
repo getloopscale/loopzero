@@ -55,6 +55,25 @@ const PLATFORM_VARIABLES = {
     refreshToken: 'LOOPBOT_X_REFRESH_TOKEN',
     allowFrom: 'LOOPBOT_X_ALLOW_FROM',
   },
+  wechat: { appId: 'LOOPBOT_WECHAT_APP_ID', appSecret: 'LOOPBOT_WECHAT_APP_SECRET', token: 'LOOPBOT_WECHAT_TOKEN' },
+  wecom: {
+    corpId: 'LOOPBOT_WECOM_CORP_ID',
+    corpSecret: 'LOOPBOT_WECOM_CORP_SECRET',
+    agentId: 'LOOPBOT_WECOM_AGENT_ID',
+    token: 'LOOPBOT_WECOM_TOKEN',
+    encodingAesKey: 'LOOPBOT_WECOM_ENCODING_AES_KEY',
+  },
+  yuanbao: {
+    appId: 'LOOPBOT_YUANBAO_APP_ID',
+    appSecret: 'LOOPBOT_YUANBAO_APP_SECRET',
+    callbackSecret: 'LOOPBOT_YUANBAO_CALLBACK_SECRET',
+  },
+  qq: { appId: 'LOOPBOT_QQ_APP_ID', appSecret: 'LOOPBOT_QQ_APP_SECRET' },
+  zalo: {
+    appId: 'LOOPBOT_ZALO_APP_ID',
+    oaSecretKey: 'LOOPBOT_ZALO_OA_SECRET_KEY',
+    accessToken: 'LOOPBOT_ZALO_ACCESS_TOKEN',
+  },
   tlon_urbit: {
     shipUrl: 'LOOPBOT_TLON_URBIT_SHIP_URL',
     ship: 'LOOPBOT_TLON_URBIT_SHIP',
