@@ -30,7 +30,7 @@ describe.skipIf(!LIVE)('memory across surfaces and the per-turn review, live', (
     async () => {
       const workspace = mkdtempSync(join(tmpdir(), 'loopbot-mem-live-'))
       const city = word()
-      const env = { ...process.env, LOOPBOT_WORKSPACE: workspace, LOOPBOT_TRANSCRIPTS: 'on', LOOPBOT_MEMORY: 'on' }
+      const env = { ...process.env, LOOPBOT_WORKSPACE: workspace, LOOPBOT_TRANSCRIPTS: 'on', LOOPBOT_MEMORY: 'on', LOOPBOT_OWNERS: 'telegram:u,line:u' }
       const { sessions, withAgent, memory } = chatSessions({
         env,
         write: () => undefined,
