@@ -1,5 +1,19 @@
 # @getloopscale/loopzero-agents
 
+## 16.6.0
+
+### Minor Changes
+
+- 5d55198: Export `ERROR_CODE_DATA_PART` from `@getloopscale/loopzero-agents/bridge`; it is now an alias of `WIRE_ERROR_CODE_PART` from `@getloopscale/loopzero-presenter/wire`.
+- 82e9aa1: `RefreshFailure` now extends `LoopZeroAgentError` (code `oauth_refresh_failed`, `isRetryable` mirrors `.transient`, `cause` is the original error), so `isTransientError` works on a refresh failure. It is exported from `@getloopscale/loopzero-agents/auth`.
+
+### Patch Changes
+
+- 8742832: `blockAppliesTo` no longer matches `src/**/test.ts` against `src/mytest.ts`: `**/` now matches whole directories only.
+- Updated dependencies [2aacc53]
+- Updated dependencies [5d55198]
+  - @getloopscale/loopzero-presenter@0.12.0
+
 ## 16.5.2
 
 ### Patch Changes
