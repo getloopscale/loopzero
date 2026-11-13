@@ -8,6 +8,7 @@ import { forkTranscript, transcriptPath, transcriptRoot } from '@getloopscale/lo
 import { deleteSession as deleteInFramework, protectedTranscriptPaths } from '@getloopscale/loopzero-agents/session'
 
 import { listAgents } from './agent-list.js'
+import { readPointerId } from './gc/pointer.js'
 
 const defaultBaseDir = transcriptRoot
 
@@ -241,7 +242,12 @@ export async function deleteSession(
  * miss rather than an incident.
  */
 export function protectedSessions(cwd: string, baseDir: string): string[] {
-  return [...protectedTranscriptPaths(cwd, baseDir).keys()]
+  const paths = new Set(protectedTranscriptPaths(cwd, baseDir).keys())
+  // The TUI's own pointer (`<cwd>/.loopzero/tui-session`) is not the framework's `last-session`, so
+  // the framework set does not contain it (#1905).
+  const pointed = readPointerId(cwd)
+  if (pointed !== undefined) paths.add(transcriptPath(baseDir, cwd, pointed))
+  return [...paths]
 }
 
 export function forkSession(
