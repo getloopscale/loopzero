@@ -16,6 +16,9 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ## [Unreleased]
 
+### Security
+- **A project `.env` can no longer set the SDK's sovereign keys, on the CLI or the TUI.** One `loadProjectEnv` now protects the union of the SDK's `SOVEREIGN_ENV_KEYS` (`LOOPZERO_REDACT_SECRETS`, `LOOPZERO_TRUSTED_PROVIDERS`, `LOOPZERO_OAUTH_TX_SALT`, …) and LoopCode's own keys; the TUI no longer calls `process.loadEnvFile` directly, so its `.env` also stops setting `LOOPZERO_HOME`, `LOOPZERO_AUTH_HOME` and `LOOPCODE_TRUST_ALL_DIRS`. (#1892)
+
 ### Fixed
 - **A Claude Code `managed-settings.json` no longer stops startup, and a malformed one is no longer silent.** The managed file is now read like a `.claude/settings.json`: our keys apply, `permissions` rules are enforced, other Claude Code keys are reported, and `doctor` lists the file with its path and what was ignored. A file that does not parse warns on every start. (#1908)
 - **Headless `exec` no longer exits 0 for a turn the loop cut.** A finish chunk carrying `stopReason` (`step_limit` or `no_progress`) now exits 2, the `[exec]` line reads `status=cut stop=<reason>`, and the JSONL stream closes the turn with `turn.failed` (`turn cut: <reason>`). Exit 1 stays for errors and empty turns; the usage text lists the code. (#1897)
