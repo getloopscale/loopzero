@@ -511,6 +511,10 @@ loopzero info                             # Print environment info
 loopzero openapi                          # Emit openapi.json from route schemas
 loopzero db generate                      # Write SQL migration files from the Drizzle schema
 loopzero db migrate                       # Apply them (drizzle-kit migrate); `db push` diffs without files
+loopzero db studio [--host h] [--port p]  # drizzle-kit studio (reads drizzle.config.ts)
+loopzero db check                         # drizzle-kit check (reads drizzle.config.ts)
+loopzero db seed                          # Run <serverDir>/db/seed.ts
+loopzero db reset --force                 # Run <serverDir>/db/reset.ts (destructive; you write the script)
 loopzero migrate router                   # One-shot convention migrations
 loopzero add <package>                    # Install a known adapter or plugin (whitelist-only)
 loopzero docker                           # Generate a production Dockerfile
