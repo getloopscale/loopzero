@@ -1,8 +1,5 @@
-import type {
-  WireMessage as UIMessage,
-  WireChunk as UIMessageChunk,
-} from '@getloopscale/loopzero-presenter/wire'
 import { pendingApprovals, type PendingApproval } from '@getloopscale/loopzero-presenter'
+import type { WireMessage as UIMessage, WireChunk as UIMessageChunk } from '@getloopscale/loopzero-presenter/wire'
 import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
 
 import { consumeChunkStream } from '../wire/consume-ui-message-stream.js'
