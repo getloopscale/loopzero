@@ -3,7 +3,7 @@
   "exports": {
     "./main": "./src/main.tsx"
   },
-  "version": "0.1.18",
+  "version": "0.1.19",
   "private": true,
   "type": "module",
   "description": "Surface 1 — the terminal UI.",
@@ -11,6 +11,7 @@
     "@loopcode/agent": "workspace:*",
     "@loopcode/shared": "workspace:*",
     "@getloopscale/loopzero-agents": "workspace:*",
+    "@getloopscale/loopzero-sdk": "5.17.0",
     "@getloopscale/loopzero-tui": "^0.80.0",
     "ink": "^7.1.0",
     "lowlight": "^3.0.0",

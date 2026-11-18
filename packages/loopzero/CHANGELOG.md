@@ -1,5 +1,28 @@
 # loopzero
 
+## 0.82.0
+
+### Minor Changes
+
+- 8d830b1: Breaking: remove the test-only reset helpers from every published entry. They stay in their source modules for this repository's tests.
+
+  - `loopzero/server`: `_resetMiddlewareCacheForTests`, `_resetUninvocableWarningsForTests`, `_resetRouteScanCacheForTests`, `_resetKeyCacheForTests`, `_resetWarnOnceForTests`, `_resetCacheEngine`, `_resetEnvCache`
+  - `loopzero/server/auth`: `_resetKeyCacheForTests`
+  - `loopzero/server/http`: `_resetMiddlewareCacheForTests`, `_resetUninvocableWarningsForTests`
+  - `loopzero/server/observability`: `_resetWarnOnceForTests`
+  - `loopzero/server/scan`: `_resetRouteScanCacheForTests`
+
+- 0b31263: Add `loopzero/testing` with `startTestServer`, which boots the app's own `loopzero dev` or `loopzero start` on a free port for an app's end-to-end tests, and `TestServerBootError`.
+
+### Patch Changes
+
+- Updated dependencies [4e4d1fa]
+- Updated dependencies [36444c2]
+- Updated dependencies [3811739]
+- Updated dependencies [8d43d6a]
+  - @getloopscale/loopzero-agents@16.9.0
+  - @getloopscale/loopzero-presenter@0.14.0
+
 ## 0.81.0
 
 ### Minor Changes
@@ -491,8 +514,8 @@
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                    [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                    were found and every /api/agents/* route will 404.
+                                                      [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                      were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 
