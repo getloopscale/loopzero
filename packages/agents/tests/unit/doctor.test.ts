@@ -190,4 +190,39 @@ describe('installDiagnosticSink — the seam ships with its only use', () => {
     expect(warnings).toEqual([])
     expect(readFileSync(path, 'utf8')).toContain('a diagnostic')
   })
+
+  it('envVar LOOPCODE_DIAGNOSTICS=stderr routes to stderr', async () => {
+    const { installDiagnosticSink } = await import('../../src/doctor/diagnostic-sink.js')
+    expect(
+      installDiagnosticSink({
+        envVar: 'LOOPCODE_DIAGNOSTICS',
+        env: { LOOPCODE_DIAGNOSTICS: 'stderr', LOOPZERO_DIAGNOSTICS: '/tmp/ignored.log' },
+        install: () => {},
+      }),
+    ).toEqual({ kind: 'stderr' })
+    expect(
+      installDiagnosticSink({
+        envVar: 'LOOPCODE_DIAGNOSTICS',
+        env: { LOOPZERO_DIAGNOSTICS: '1' },
+        install: () => {},
+      }),
+    ).toEqual({ kind: 'off' })
+  })
+
+  it('without envVar the default LOOPZERO_DIAGNOSTICS is still read', async () => {
+    const { installDiagnosticSink } = await import('../../src/doctor/diagnostic-sink.js')
+    expect(
+      installDiagnosticSink({
+        env: { LOOPZERO_DIAGNOSTICS: 'stderr', LOOPCODE_DIAGNOSTICS: '/tmp/x.log' },
+        install: () => {},
+      }),
+    ).toEqual({ kind: 'stderr' })
+  })
+
+  it('an empty envVar throws', async () => {
+    const { installDiagnosticSink } = await import('../../src/doctor/diagnostic-sink.js')
+    const { ConfigurationError } = await import('../../src/errors.js')
+    expect(() => installDiagnosticSink({ envVar: '', env: {} })).toThrow(ConfigurationError)
+    expect(() => installDiagnosticSink({ envVar: '', env: {} })).toThrow(/envVar/)
+  })
 })
