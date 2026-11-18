@@ -1,7 +1,7 @@
 /**
  * The agents producer types fit the presenter's wire reader types, so the two cannot drift.
  */
-import type { AgentStopReason, AgentTurnMetadata } from '@getloopscale/loopzero-agents/bridge'
+import type { AgentStopReason, AgentTurnMetadata } from '../../src/bridge/agent-stream-events.js'
 import type { WireStopReason, WireTurnMetadata } from '@getloopscale/loopzero-presenter/wire'
 import { expectTypeOf } from 'vitest'
 
