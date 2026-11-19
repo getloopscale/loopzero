@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [@getloopscale/loopzero-agents 16.11.0, create-loopzero 3.1.5] - 2026-11-19
+
+Released with no entry under `[Unreleased]`. Per-package detail is in each package's
+own `CHANGELOG.md`.
+
 ## [@getloopscale/loopzero-agents 16.10.0, create-loopzero 3.1.4, @getloopscale/loopzero-http 2.6.0, @getloopscale/loopzero-presenter 0.15.0, loopzero 0.83.0] - 2026-11-18
 
 Released with no entry under `[Unreleased]`. Per-package detail is in each package's
