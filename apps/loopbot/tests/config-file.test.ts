@@ -99,7 +99,7 @@ describe('the configuration file', () => {
     const dir = scratchDir()
     const results = await Promise.allSettled([
       writeConfiguration(join(dir, 'loopbot.env'), { LOOPBOT_MODEL: 'first' }, { force: false }),
-      writeConfiguration(join(dir, '.', 'loopbot.env'), { LOOPBOT_MODEL: 'second' }, { force: false }),
+      writeConfiguration(`${dir}/./loopbot.env`, { LOOPBOT_MODEL: 'second' }, { force: false }),
     ])
     expect(results.map((r) => r.status)).toEqual(['fulfilled', 'rejected'])
     expect(readFileSync(join(dir, 'loopbot.env'), 'utf8')).toBe('LOOPBOT_MODEL="first"\n')
