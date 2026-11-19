@@ -6,8 +6,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-## [@getloopscale/loopzero-agents 16.12.0] - 2026-11-19
-
 ### Added
 
 - `@getloopscale/loopzero-agents`: `streamFromEmitter()` in `@getloopscale/loopzero-agents/bridge` turns a callback producer into an abortable `AsyncIterable` for `generateAgentRoutes` and `streamAgentResponse`.
