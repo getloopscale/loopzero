@@ -10,6 +10,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `loopzero`: the route manifest gives each page, layout, error, loading and not-found component a unique identifier, so `tasks/[id]/page.tsx` and `plans/[id]/page.tsx` build together.
 
+## [@getloopscale/loopzero-agents 16.13.0, create-loopzero 3.1.7, loopzero 0.83.1, @getloopscale/loopzero-host 0.1.0, @getloopscale/loopzero-http 2.7.0, @getloopscale/loopzero-presenter 0.16.0] - 2026-11-19
+
+Released with no entry under `[Unreleased]`. Per-package detail is in each package's
+own `CHANGELOG.md`.
+
 ## [@getloopscale/loopzero-agents 16.12.0, create-loopzero 3.1.6] - 2026-11-19
 
 ### Added

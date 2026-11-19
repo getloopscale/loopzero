@@ -16,6 +16,9 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ## [Unreleased]
 
+### Removed
+- **The unused `writeCredential` wrapper and `StoredOAuthCredential` type in `auth/credentials.ts`.** Sign-in already writes through the framework's `loginWithApiKey`; nothing called the wrapper, and `knip` flagged both.
+
 ### Added
 - **A standalone consumer install (`standalone/`).** LoopCode's five manifests, with `@getloopscale/loopzero-agents`, `@getloopscale/loopzero-agents-pty` and `@getloopscale/loopzero-presenter` pinned to their registry releases and no `workspace:*` left, its own `pnpm-workspace.yaml` and a committed `pnpm-lock.yaml`. `standalone/auth.test.mjs` imports `@getloopscale/loopzero-agents/auth` from that install and exercises `loginWithApiKey`, `refreshOAuthTokens` and `ensureFreshCredential`; `tools/standalone-consumer.test.mjs` keeps the manifests in step with the real ones. (#2276)
 
