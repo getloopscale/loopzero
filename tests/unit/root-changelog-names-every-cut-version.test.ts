@@ -66,3 +66,22 @@ describe('the root record names every version that was cut (#656)', () => {
     ).toBeNull()
   })
 })
+
+describe('the 2026-11-18 release is on the root record (#2194)', () => {
+  it('names all five versions that were cut', async () => {
+    const { readFileSync } = await import('node:fs')
+    const text = readFileSync(new URL('../../CHANGELOG.md', import.meta.url), 'utf8')
+    const heading = text.split('\n').find((l) => l.startsWith('## [@getloopscale/loopzero-agents 16.10.0'))
+
+    expect(heading).toBeDefined()
+    for (const v of [
+      '@getloopscale/loopzero-agents 16.10.0',
+      'create-loopzero 3.1.4',
+      '@getloopscale/loopzero-http 2.6.0',
+      '@getloopscale/loopzero-presenter 0.15.0',
+      'loopzero 0.83.0',
+    ]) {
+      expect(heading).toContain(v)
+    }
+  })
+})
