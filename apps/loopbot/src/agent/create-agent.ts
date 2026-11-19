@@ -1,8 +1,13 @@
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
+
 import { Agent, SkillReadTool } from '@getloopscale/loopzero-sdk'
 import type { CustomTool, HookApprovalGate, InlineSkill, McpServerConfig, ModelSelection, Plugin, SDKAgent } from '@getloopscale/loopzero-sdk'
+import { discoverSkills, type Skill } from '@getloopscale/loopzero-sdk/skills'
 
 import { custodianSkills } from '../skills/custodian.js'
-import { BUNDLED_SKILLS, loadSkillDirectory, SkillRegistry } from '../skills/registry.js'
+import { legacyRequiresSkills } from '../skills/legacy-compat.js'
+import { BUNDLED_SKILLS_DIR } from '../skills/registry.js'
 import type { ImportedSetup } from '../migration/import-store.js'
 import type { AgentTelemetry } from '../telemetry/otel.js'
 import type { AgentToolOptions } from '../tools/tool-registry.js'
@@ -27,6 +32,12 @@ export interface LoopBotLocalOptions {
   readonly settingSources?: Array<'plugins' | 'project'>
 }
 
+/** The `SkillsSettings` fields LoopBot sets. */
+export interface LoopBotSkills {
+  readonly bundledDirs: string[]
+  readonly inline: InlineSkill[]
+}
+
 /** The options every LoopBot agent is created with, every one of them. */
 export interface LoopBotAgentOptions<Model extends string | ModelSelection = string> {
   /** The `LOOPBOT_MODEL` string in the process; a `{ id, url }` selection in the stub tests. */
@@ -44,13 +55,17 @@ export interface LoopBotAgentOptions<Model extends string | ModelSelection = str
    * import has the import's instructions and read-only memory after it (FR-008).
    */
   readonly systemPrompt: string
-  readonly skills?: { readonly inline: InlineSkill[] }
   /**
-   * Rediscovers `skills.inline` from disk. The SDK evaluates it on every `send()` (a `skills`
-   * resolver, see `withSdkSkills`), so a skill installed into the workspace after a session opened is
-   * offered on that session's next turn, and `skill_read` reads the same fresh list (OC-72).
+   * The SDK's `SkillsSettings`: `bundledDirs` (workspace, then user, then bundled; the SDK takes the
+   * first skill of a name) and `inline` (custodian, import, legacy `requires:` skills).
    */
-  readonly skillsRefresh?: () => InlineSkill[]
+  readonly skills?: LoopBotSkills
+  /**
+   * Rebuilds `skills`. The SDK evaluates it on every `send()` (a `skills` resolver, see
+   * `withSdkSkills`), so a skill installed into the workspace after a session opened is offered on
+   * that session's next turn, and `skill_read` reads the same fresh list (OC-72).
+   */
+  readonly skillsRefresh?: () => LoopBotSkills
   /**
    * Only on a `/control` agent: its browser server with `LOOPBOT_BROWSER=on`, the servers its
    * external tools file names, and an import's servers with `LOOPBOT_IMPORTED_MCP` on; never on
@@ -115,9 +130,15 @@ export function loopBotAgentOptions<Model extends string | ModelSelection>(
     ...(input.thinking === undefined ? {} : { thinking: input.thinking }),
   }
   const withTools: LoopBotAgentOptions<Model> = input.toolOptions === undefined ? base : withToolOptions(base, input.toolOptions)
-  const gather = (): InlineSkill[] => mergeSkills(input.custodian === true ? custodianSkills() : [], discoverSkills(input.skillsDir, input.userSkillsDir))
-  const discovered = gather()
-  const withSkills: LoopBotAgentOptions<Model> = discovered.length === 0 ? withTools : { ...withTools, skills: { inline: discovered }, skillsRefresh: gather }
+  // The SDK takes the first skill of a name, so the workspace comes before the user's, before ours.
+  // `bundledDirs` rather than `skillsDir`: the SDK reads `skillsDir` only with the `project` setting
+  // source, which would also load project hooks.
+  const bundledDirs = [input.skillsDir, input.userSkillsDir, BUNDLED_SKILLS_DIR].filter((dir): dir is string => dir !== undefined)
+  const gather = (): LoopBotSkills => ({
+    bundledDirs,
+    inline: [...(input.custodian === true ? custodianSkills() : []), ...legacyRequiresSkills(bundledDirs)],
+  })
+  const withSkills: LoopBotAgentOptions<Model> = { ...withTools, skills: gather(), skillsRefresh: gather }
   const imported = input.imported === undefined ? withSkills : withImport(withSkills, input.imported)
   const skilled = withSkillRead(withProviders(imported, input.providers))
   const suffix = input.toolOptions?.systemPromptSuffix
@@ -179,8 +200,8 @@ function withImport<Model extends string | ModelSelection>(
     systemPrompt: importedPrompt(setup),
     ...(hasSkills
       ? {
-          skills: { inline: mergeSkills(setup.skills, options.skills?.inline ?? []) },
-          ...(options.skillsRefresh === undefined ? {} : { skillsRefresh: () => mergeSkills(setup.skills, options.skillsRefresh?.() ?? []) }),
+          skills: withImported(setup.skills, options.skills),
+          ...(options.skillsRefresh === undefined ? {} : { skillsRefresh: () => withImported(setup.skills, options.skillsRefresh?.()) }),
         }
       : {}),
     // The browser server and the external tools file's servers keep their names: an imported
@@ -189,18 +210,18 @@ function withImport<Model extends string | ModelSelection>(
   }
 }
 
-/** Built-in skills, user skills, then workspace skills (which win by name); a skill whose required binary is missing is left out. */
-function discoverSkills(workspaceDir: string | undefined, userDir: string | undefined): InlineSkill[] {
-  const user = userDir === undefined ? [] : loadSkillDirectory(userDir, 'bundled')
-  const bundled = [...BUNDLED_SKILLS, ...user]
-  return new SkillRegistry({ ...(workspaceDir === undefined ? {} : { workspaceDir }), bundled }).inlineSkills()
-}
-
 /** Every agent with skills gets `skill_read`, so the model can read a body the prompt block lists by name only. */
 function withSkillRead<Model extends string | ModelSelection>(options: LoopBotAgentOptions<Model>): LoopBotAgentOptions<Model> {
-  const inline = options.skills?.inline ?? []
+  if (options.skills === undefined) return options
   // A function source is re-evaluated on every call, so skill_read stays in step with the refreshed list.
-  return inline.length === 0 ? options : { ...options, tools: [...(options.tools ?? []), SkillReadTool.create(options.skillsRefresh ?? inline)] }
+  const readable = async (): Promise<Skill[]> => {
+    const settings = options.skillsRefresh?.() ?? options.skills
+    const byName = new Map<string, Skill>()
+    for (const skill of settings?.inline ?? []) byName.set(skill.name, skill)
+    for (const dir of settings?.bundledDirs ?? []) for (const skill of await discoverSkills(dir)) if (!byName.has(skill.name)) byName.set(skill.name, skill)
+    return [...byName.values()]
+  }
+  return { ...options, tools: [...(options.tools ?? []), SkillReadTool.create(readable)] }
 }
 
 /**
@@ -211,15 +232,19 @@ function withSkillRead<Model extends string | ModelSelection>(options: LoopBotAg
  * turn without recreating the session or losing its history.
  */
 export function withSdkSkills<T extends { skills?: unknown }>(options: T): Omit<T, 'skillsRefresh'> {
-  const { skillsRefresh, ...rest } = options as T & { skillsRefresh?: () => InlineSkill[] }
-  return skillsRefresh === undefined ? rest : { ...rest, skills: (): { inline: InlineSkill[] } => ({ inline: skillsRefresh() }) }
+  const { skillsRefresh, ...rest } = options as T & { skillsRefresh?: () => LoopBotSkills }
+  return skillsRefresh === undefined ? rest : { ...rest, skills: (): LoopBotSkills => skillsRefresh() }
 }
 
-/** Imported skills, then workspace skills: a workspace skill replaces an imported one of the same name. */
-function mergeSkills(imported: readonly InlineSkill[], workspace: readonly InlineSkill[]): InlineSkill[] {
-  const byName = new Map<string, InlineSkill>()
-  for (const skill of [...imported, ...workspace]) byName.set(skill.name, skill)
-  return [...byName.values()]
+/**
+ * `skills` plus the imported ones. An inline skill beats a discovered one of the same name, so an
+ * imported skill that has a folder of that name in a skills directory is left out: the folder wins.
+ */
+function withImported(imported: readonly InlineSkill[], skills: LoopBotSkills | undefined): LoopBotSkills {
+  const dirs = skills?.bundledDirs ?? []
+  const names = new Set(skills?.inline.map((skill) => skill.name))
+  const kept = imported.filter((skill) => !names.has(skill.name) && !dirs.some((dir) => existsSync(join(dir, skill.name, 'SKILL.md'))))
+  return { bundledDirs: dirs, inline: [...kept, ...(skills?.inline ?? [])] }
 }
 
 /** Create the agent those options describe, through the SDK. */
