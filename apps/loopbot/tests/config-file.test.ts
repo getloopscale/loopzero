@@ -84,4 +84,14 @@ describe('the configuration file', () => {
     expect(readdirSync(dir)).toEqual(['loopbot.env'])
     expect(statSync(path).mode & 0o777).toBe(0o600)
   })
+
+  it('refuses the second of two concurrent writes without force', async () => {
+    const path = join(scratchDir(), 'loopbot.env')
+    const results = await Promise.allSettled([
+      writeConfiguration(path, { LOOPBOT_MODEL: 'first' }, { force: false }),
+      writeConfiguration(path, { LOOPBOT_MODEL: 'second' }, { force: false }),
+    ])
+    expect(results.map((r) => r.status)).toEqual(['fulfilled', 'rejected'])
+    expect(readFileSync(path, 'utf8')).toBe('LOOPBOT_MODEL="first"\n')
+  })
 })
