@@ -70,6 +70,7 @@ export default defineConfig({
     '@getloopscale/loopzero-sdk',
     '@getloopscale/loopzero-sdk-tools',
     'quickjs-emscripten-core',
+    'ws',
     'zod',
   ],
 })
