@@ -66,6 +66,7 @@ describe('loopzero resolves to the workspace, never to the registry (#561)', () 
       'loopzero',
       'agents',
       'agents-pty',
+      'host',
       'http',
       'presenter',
       'tauri',
