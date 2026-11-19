@@ -1,5 +1,6 @@
 import { chmod, rm, writeFile } from 'node:fs/promises'
 import { gzipSync } from 'node:zlib'
+
 import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
 
 /**
