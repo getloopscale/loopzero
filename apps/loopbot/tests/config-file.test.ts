@@ -94,4 +94,14 @@ describe('the configuration file', () => {
     expect(results.map((r) => r.status)).toEqual(['fulfilled', 'rejected'])
     expect(readFileSync(path, 'utf8')).toBe('LOOPBOT_MODEL="first"\n')
   })
+
+  it('queues equivalent spellings of one path together', async () => {
+    const dir = scratchDir()
+    const results = await Promise.allSettled([
+      writeConfiguration(join(dir, 'loopbot.env'), { LOOPBOT_MODEL: 'first' }, { force: false }),
+      writeConfiguration(join(dir, '.', 'loopbot.env'), { LOOPBOT_MODEL: 'second' }, { force: false }),
+    ])
+    expect(results.map((r) => r.status)).toEqual(['fulfilled', 'rejected'])
+    expect(readFileSync(join(dir, 'loopbot.env'), 'utf8')).toBe('LOOPBOT_MODEL="first"\n')
+  })
 })
