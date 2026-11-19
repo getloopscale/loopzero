@@ -1,0 +1,21 @@
+{
+  "name": "@loopcode/tui",
+  "exports": {
+    "./main": "./src/main.tsx"
+  },
+  "version": "0.1.21",
+  "private": true,
+  "type": "module",
+  "description": "Surface 1 — the terminal UI.",
+  "dependencies": {
+    "@loopcode/agent": "link:../agent",
+    "@loopcode/shared": "link:../shared",
+    "@getloopscale/loopzero-agents": "16.11.0",
+    "@getloopscale/loopzero-sdk": "5.17.0",
+    "@getloopscale/loopzero-tui": "^0.80.0",
+    "ink": "^7.1.0",
+    "lowlight": "^3.0.0",
+    "react": "^19.0.0",
+    "zod": "^4.0.0"
+  }
+}
