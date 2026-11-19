@@ -1,5 +1,49 @@
 # loopzero
 
+## 0.83.0
+
+### Minor Changes
+
+- 3a7bfbe: `handleChannelWebhook` now also accepts `{ agent, platform }` as its second argument, for apps that serve the webhook on their own route. A string path works as before.
+- 379accc: Add an optional `JobBackend.cancelInTransaction(client, { name, idempotencyKey })` and `ctx.queue.cancelInTransaction`. They remove a queued job inside the caller's transaction while no worker ever leased it, and answer whether one was removed. `PostgresJobBackend` implements it.
+- 3555fcd: `discoverOidcProvider` now checks every endpoint it returns (`authorization_endpoint`, `token_endpoint`, and `userinfo_endpoint`, `jwks_uri`, `end_session_endpoint` when present) and throws the new `OidcInsecureEndpointError` unless the URL is https or loopback (`localhost`, `[::1]`, `127.0.0.0/8`, never `0.0.0.0`). `isSafeOidcUrl` is exported too.
+- 6163d3a: `loopzero/server/webhook` now exports `verifyHmacSha256`, `decodeBase64Signature` and `decodeHexSignature` (and the `DecodeSignature` and `DecodeResult` types), so a webhook source the package does not ship can reuse the framework's constant-time, rotation-aware HMAC check. The `loopzero-gateways` scaffold skill shows a custom verifier built on it.
+
+### Patch Changes
+
+- Updated dependencies [5b6e883]
+- Updated dependencies [8854467]
+- Updated dependencies [5f102db]
+- Updated dependencies [c46c058]
+- Updated dependencies [8d53eb9]
+- Updated dependencies [8f1f165]
+  - @getloopscale/loopzero-agents@16.10.0
+  - @getloopscale/loopzero-http@2.6.0
+  - @getloopscale/loopzero-presenter@0.15.0
+
+## 0.82.0
+
+### Minor Changes
+
+- 8d830b1: Breaking: remove the test-only reset helpers from every published entry. They stay in their source modules for this repository's tests.
+
+  - `loopzero/server`: `_resetMiddlewareCacheForTests`, `_resetUninvocableWarningsForTests`, `_resetRouteScanCacheForTests`, `_resetKeyCacheForTests`, `_resetWarnOnceForTests`, `_resetCacheEngine`, `_resetEnvCache`
+  - `loopzero/server/auth`: `_resetKeyCacheForTests`
+  - `loopzero/server/http`: `_resetMiddlewareCacheForTests`, `_resetUninvocableWarningsForTests`
+  - `loopzero/server/observability`: `_resetWarnOnceForTests`
+  - `loopzero/server/scan`: `_resetRouteScanCacheForTests`
+
+- 0b31263: Add `loopzero/testing` with `startTestServer`, which boots the app's own `loopzero dev` or `loopzero start` on a free port for an app's end-to-end tests, and `TestServerBootError`.
+
+### Patch Changes
+
+- Updated dependencies [4e4d1fa]
+- Updated dependencies [36444c2]
+- Updated dependencies [3811739]
+- Updated dependencies [8d43d6a]
+  - @getloopscale/loopzero-agents@16.9.0
+  - @getloopscale/loopzero-presenter@0.14.0
+
 ## 0.81.0
 
 ### Minor Changes
@@ -491,8 +535,8 @@
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                    [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                    were found and every /api/agents/* route will 404.
+                                                        [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                        were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 

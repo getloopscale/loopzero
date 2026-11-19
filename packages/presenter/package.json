@@ -1,6 +1,6 @@
 {
   "name": "@getloopscale/loopzero-presenter",
-  "version": "0.13.0",
+  "version": "0.15.0",
   "description": "LoopZero's presentation layer — the canonical AgentOutputEvent + Presenter Strategy that turns @getloopscale/loopzero-sdk agent output into any surface (web UIMessageStream, terminal ANSI, JSON API) from ONE normalized event.",
   "repository": {
     "type": "git",
@@ -49,6 +49,14 @@
   "peerDependencies": {
     "@getloopscale/loopzero-sdk": "^5.3.0",
     "zod": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@getloopscale/loopzero-sdk": {
+      "optional": true
+    },
+    "zod": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@getloopscale/loopzero-sdk": "^5.3.0",
