@@ -37,3 +37,6 @@ export {
 } from '@getloopscale/loopzero-sdk-pty'
 
 export type { PtyInteractiveBackendOptions } from '@getloopscale/loopzero-sdk-pty'
+
+export { createPtyOwner, PtyOwnerConfigError } from './pty-owner.js'
+export type { OwnedPtyBackend, PtyOwner, PtyOwnerOptions } from './pty-owner.js'

@@ -1,0 +1,14 @@
+{
+  "name": "@loopcode/cli",
+  "version": "0.1.21",
+  "private": true,
+  "type": "module",
+  "description": "Surface 2 — the headless CLI.",
+  "dependencies": {
+    "@loopcode/agent": "link:../agent",
+    "@loopcode/shared": "link:../shared",
+    "@loopcode/tui": "link:../tui",
+    "@getloopscale/loopzero-agents": "16.11.0",
+    "@getloopscale/loopzero-presenter": "0.15.0"
+  }
+}
