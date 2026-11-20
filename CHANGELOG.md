@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [@getloopscale/loopzero-agents-pty 0.3.0, @getloopscale/loopzero-agents 17.0.0, create-loopzero 3.2.0, @getloopscale/loopzero-host 0.2.0, @getloopscale/loopzero-http 2.8.0, @getloopscale/loopzero-presenter 0.17.0, loopzero 1.0.0] - 2026-11-20
+
 ### Added
 
 - `@getloopscale/loopzero-host`: `@getloopscale/loopzero-host/backup` keeps backups in named storage locations, optionally encrypted with AES-256-GCM (`createStorageRegistry`).

@@ -1,6 +1,6 @@
 {
   "name": "@loopcode/agent",
-  "version": "0.1.23",
+  "version": "0.1.24",
   "private": true,
   "type": "module",
   "description": "The agent and everything that composes it.",
@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "@loopcode/shared": "workspace:*",
-    "@getloopscale/loopzero-agents": "workspace:16.13.0",
+    "@getloopscale/loopzero-agents": "workspace:17.0.0",
     "@getloopscale/loopzero-agents-pty": "workspace:*",
     "smol-toml": "^1.7.0",
     "zod": "^4.0.0",
