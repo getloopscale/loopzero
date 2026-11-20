@@ -344,6 +344,10 @@ carry, so on those targets `loopzero build` names it as not applied and `GET /__
 
 Cloudflare Workers, step by step: [`docs/wiki/sops/cloudflare-deploy.md`](https://github.com/getloopscale/loopzero/blob/main/docs/wiki/sops/cloudflare-deploy.md).
 
+## Guarding MCP tool calls with plugins
+
+`handleMcpToolsJsonRpc`, `handleMcpJsonRpc` and `handleMcpStdioLine` from `loopzero/server/agent` take a trailing `McpToolsOptions`: `plugins` (the `pre_tool_call` hooks of these plugins run before each `tools/call`) and `hookContext` (`{ agentId }`; a `runId` is generated per call). A blocking hook, or one that throws, answers the call with `isError: true` and the plugin message, and the tool does not run. `tools/list` is not filtered. Without options nothing changes.
+
 ## Licence
 
 Apache-2.0 — see `LICENSE`.
