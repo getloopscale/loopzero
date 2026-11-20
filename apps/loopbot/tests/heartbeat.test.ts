@@ -133,6 +133,13 @@ describe('the heartbeat', () => {
     expect(refusal).toThrow('LOOPBOT_HEARTBEAT')
   })
 
+  it('refuses a bad cron synchronously, before any await', () => {
+    // A synchronous throw (not a rejected promise) is what lets the start refuse before its first await.
+    const refusal = () => readHeartbeatSettings({ LOOPBOT_HEARTBEAT: '61 * * * * telegram:1' }, TEN)
+    expect(refusal).toThrow(LoopBotConfigError)
+    expect(refusal).toThrow(/LOOPBOT_HEARTBEAT.*cron/)
+  })
+
   it('refuses a heartbeat platform outside the ten', () => {
     const refusal = () => readHeartbeatSettings({ LOOPBOT_HEARTBEAT: '@daily myspace:42' }, TEN)
     expect(refusal).toThrow(LoopBotConfigError)
