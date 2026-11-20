@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { Agent, SkillReadTool } from '@getloopscale/loopzero-sdk'
-import type { CustomTool, HookApprovalGate, InlineSkill, McpServerConfig, ModelSelection, Plugin, SDKAgent } from '@getloopscale/loopzero-sdk'
+import type { CustomTool, HookApprovalGate, MemorySettings, InlineSkill, McpServerConfig, ModelSelection, Plugin, SDKAgent } from '@getloopscale/loopzero-sdk'
 import type { Skill } from '@getloopscale/loopzero-sdk/skills'
 
 import { custodianSkills } from '../skills/custodian.js'
@@ -47,8 +47,8 @@ export interface LoopBotAgentOptions<Model extends string | ModelSelection = str
   readonly apiKey: string
   /** The SDK registers an unsandboxed `shell` on every local agent; no LoopBot agent gets it. */
   readonly withheldBuiltinTools: readonly 'shell'[]
-  /** Off, so a finished turn writes no transcript under `.loopzero/memory/sessions/` in the cwd. */
-  readonly memory: { readonly enabled: false }
+  /** Off unless the caller passes SDK memory settings with a `directory`: a default would write transcripts under `.loopzero/memory/` in the cwd. */
+  readonly memory: MemorySettings
   readonly local: LoopBotLocalOptions
   readonly tools?: CustomTool[]
   readonly plugins?: Plugin[]
@@ -121,7 +121,7 @@ export function loopBotAgentOptions<Model extends string | ModelSelection>(
     model: input.model,
     apiKey: input.apiKey,
     withheldBuiltinTools: ['shell'] as const,
-    memory: { enabled: false } as const,
+    memory: input.toolOptions?.memory ?? ({ enabled: false } as const),
     systemPrompt: UNTRUSTED_CONTENT_NOTICE,
     local: {
       hooks: createHookApprovalGate(input.approvedHooks ?? new Set()),
