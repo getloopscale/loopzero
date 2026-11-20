@@ -4,7 +4,7 @@ import {
   DEFAULT_TURN_FAILURE_HINTS,
   classifyTurnFailure,
   describeTurnFailure,
-} from '@getloopscale/loopzero-agents'
+} from '@getloopscale/loopzero-agents/errors'
 
 const provider = (code: string, statusCode?: number, retry = false): LoopZeroAgentError =>
   new LoopZeroAgentError('provider said no', {
