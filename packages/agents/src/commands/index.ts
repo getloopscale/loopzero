@@ -46,3 +46,6 @@ export type {
   HeadlessTurnOptions,
   HeadlessTurnResult,
 } from './headless-turn.js'
+
+// `runHeadlessTurn` reports the turn's metadata in the wire shape `@getloopscale/loopzero-presenter` defines.
+export type { WireTurnMetadata } from '@getloopscale/loopzero-presenter/wire'
