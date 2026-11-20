@@ -40,6 +40,7 @@ The same agent, three frontends — only the transport differs:
 ```bash
 npx create-loopzero my-app                      # web (default) — HTTP transport
 npx create-loopzero my-app --surface=tui        # terminal (Ink) — in-process transport
+npx create-loopzero my-app --surface=cli        # one-shot command: prompt in, answer out
 npx create-loopzero my-app --surface=desktop    # desktop (Tauri) — channel transport
 ```
 
@@ -49,7 +50,7 @@ npx create-loopzero my-app --surface=desktop    # desktop (Tauri) — channel tr
 |---|---|
 | `--yes` | Take the recommended defaults, skip the prompts |
 | `--template=<name>` | Template to use (default `default`) |
-| `--surface=<web\|tui\|desktop>` | App surface (default `web`) |
+| `--surface=<web\|tui\|desktop\|cli>` | App surface (default `web`) |
 | `--bare` | Minimal app: no agent, no `@getloopscale/loopzero-*` runtime deps, a plain Hello LoopZero page |
 | `--skip-install` | Write the files, skip the install |
 | `--disable-git` | Skip `git init` |

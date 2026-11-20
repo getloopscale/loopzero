@@ -31,6 +31,8 @@ describe('M62 — @getloopscale/loopzero-agents/tools passes the sdk-tools facto
   it('exports the schedule module (B-396)', () => {
     for (const name of [
       'createJobStore',
+      'createPostgresJobStore',
+      'copyJobs',
       'ScheduleStoreError',
       'createScheduler',
       'createScheduleTools',

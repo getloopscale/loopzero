@@ -431,3 +431,6 @@ export type { RetryOptions } from '@getloopscale/loopzero-sdk/retry'
 export type { DiscoverSubagentsOptions } from '@getloopscale/loopzero-sdk/subagents-loader'
 export type { ContextWindowOptions } from './bridge/compile-context-window.js'
 export type { SkillsOptions } from './bridge/compile-skills.js'
+
+// `classifyTurnFailure` and `describeTurnFailure` ship from `@getloopscale/loopzero-agents/errors` (`src/errors-entry.ts`).
+export type { KnownAgentRunErrorCode } from '@getloopscale/loopzero-sdk/errors'

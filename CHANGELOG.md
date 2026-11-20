@@ -6,25 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `@getloopscale/loopzero-host`: `@getloopscale/loopzero-host/backup` keeps backups in named storage locations, optionally encrypted with AES-256-GCM (`createStorageRegistry`).
+- `@getloopscale/loopzero-host`: `defineInstanceConfig(...).onboard` asks for the model, key and settings (hidden secret prompts), checks them with the keys' own parsers and writes the config file.
+
+## [@getloopscale/loopzero-agents 16.13.0, create-loopzero 3.1.7, @getloopscale/loopzero-host 0.1.0, @getloopscale/loopzero-http 2.7.0, @getloopscale/loopzero-presenter 0.16.0, loopzero 0.83.1] - 2026-11-19
+
 ### Fixed
 
 - `loopzero`: the route manifest gives each page, layout, error, loading and not-found component a unique identifier, so `tasks/[id]/page.tsx` and `plans/[id]/page.tsx` build together.
-
-## [@getloopscale/loopzero-agents 16.13.0, create-loopzero 3.1.7, loopzero 0.83.1, @getloopscale/loopzero-host 0.1.0, @getloopscale/loopzero-http 2.7.0, @getloopscale/loopzero-presenter 0.16.0] - 2026-11-19
-
-Released with no entry under `[Unreleased]`. Per-package detail is in each package's
-own `CHANGELOG.md`.
 
 ## [@getloopscale/loopzero-agents 16.12.0, create-loopzero 3.1.6] - 2026-11-19
 
 ### Added
 
 - `@getloopscale/loopzero-agents`: `streamFromEmitter()` in `@getloopscale/loopzero-agents/bridge` turns a callback producer into an abortable `AsyncIterable` for `generateAgentRoutes` and `streamAgentResponse`.
-
-## [@getloopscale/loopzero-agents 16.12.0, create-loopzero 3.1.6] - 2026-11-19
-
-### Added
-
 - `@getloopscale/loopzero-agents`: `createGoalSignal()` gives `GoalRunner` an `update_goal` tool and a matching judge, so a goal loop ends when the agent reports `complete` or `blocked`.
 - `@getloopscale/loopzero-agents`: `.subagents()` accepts `model` (a `ModelSelection` or `'inherit'`) and `mcpServers` on a registered subagent, so a discovered definition keeps its declared model and MCP servers.
 

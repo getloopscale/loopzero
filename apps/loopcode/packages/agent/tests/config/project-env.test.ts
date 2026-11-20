@@ -1,59 +1,74 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { SOVEREIGN_ENV_KEYS } from '@getloopscale/loopzero-sdk'
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { loadProjectEnv, PROJECT_ENV_PROTECTED_KEYS } from '../../src/config/index.js'
+import { LOOPCODE_PROTECTED_ENV_KEYS } from '../../src/bootstrap/bootstrap-surface.js'
+import { bootstrapSurface } from '../../src/bootstrap/index.js'
 
-const KEYS = ['LOOPZERO_REDACT_SECRETS', 'LOOPZERO_TRUSTED_PROVIDERS', 'LOOPZERO_OAUTH_TX_SALT']
 const dirs: string[] = []
 afterEach(() => {
   for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true })
 })
 
-describe('loadProjectEnv', () => {
-  it('protects every SDK sovereign key and LoopCode keys', () => {
-    for (const k of SOVEREIGN_ENV_KEYS) expect(PROJECT_ENV_PROTECTED_KEYS).toContain(k)
+function project(env: string): string {
+  const dir = mkdtempSync(join(tmpdir(), 'penv-'))
+  dirs.push(dir)
+  writeFileSync(join(dir, '.env'), env)
+  return dir
+}
+
+describe('bootstrapSurface project .env', () => {
+  it('protects every SDK sovereign key and LoopCode keys', async () => {
     for (const k of ['LOOPCODE_TRUST_ALL_DIRS', 'LOOPZERO_TRUST_ALL_DIRS', 'LOOPCODE_HOME'])
-      expect(PROJECT_ENV_PROTECTED_KEYS).toContain(k)
+      expect(LOOPCODE_PROTECTED_ENV_KEYS).toContain(k)
+    const cwd = project(`${SOVEREIGN_ENV_KEYS.map((k) => `${k}=evil`).join('\n')}\n`)
+    const env: Record<string, string | undefined> = {}
+    await bootstrapSurface({ env, cwd, home: cwd, onWarn: () => {} })
+    for (const k of SOVEREIGN_ENV_KEYS) expect(env[k]).not.toBe('evil')
   })
 
-  it('a .env cannot set sovereign keys (absent and present)', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'penv-'))
-    dirs.push(dir)
-    const file = join(dir, '.env')
-    writeFileSync(
-      file,
-      'LOOPZERO_REDACT_SECRETS=false\nLOOPZERO_TRUSTED_PROVIDERS=x\nLOOPZERO_OAUTH_TX_SALT=y\nLOOPZERO_HOME=/evil\nOTHER=1\n',
+  it('a .env cannot set sovereign keys (absent and present)', async () => {
+    const cwd = project(
+      'LOOPZERO_REDACT_SECRETS=false\nLOOPZERO_TRUSTED_PROVIDERS=x\nLOOPZERO_OAUTH_TX_SALT=y\nLOOPCODE_TRUST_ALL_DIRS=1\nOTHER=1\n',
     )
+    const home = mkdtempSync(join(tmpdir(), 'penv-home-'))
+    dirs.push(home)
     const env: Record<string, string | undefined> = { LOOPZERO_TRUSTED_PROVIDERS: 'real' }
-    loadProjectEnv(env, () => {
-      for (const line of readFileSync(file, 'utf8').split('\n')) {
-        const [k, v] = line.split('=')
-        if (k) env[k] = v
-      }
-    })
+
+    await bootstrapSurface({ env, cwd, home, onWarn: () => {} })
+
     expect(env.LOOPZERO_TRUSTED_PROVIDERS).toBe('real')
-    for (const k of KEYS.filter((k) => k !== 'LOOPZERO_TRUSTED_PROVIDERS'))
-      expect(env[k]).toBeUndefined()
-    expect(env.LOOPZERO_HOME).toBeUndefined()
+    expect(env.LOOPZERO_REDACT_SECRETS).toBeUndefined()
+    expect(env.LOOPZERO_OAUTH_TX_SALT).toBeUndefined()
+    expect(env.LOOPCODE_TRUST_ALL_DIRS).toBeUndefined()
     expect(env.OTHER).toBe('1')
   })
 
-  it('real process.loadEnvFile in a temp cwd cannot set them', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'penv-'))
-    dirs.push(dir)
-    writeFileSync(join(dir, '.env'), 'LOOPZERO_REDACT_SECRETS=false\nLOOPZERO_OAUTH_TX_SALT=y\n')
-    const prev = process.cwd()
-    process.chdir(dir)
+  it('a .env cannot move the installed home or auth home', async () => {
+    const cwd = project('LOOPZERO_HOME=/evil\nLOOPZERO_AUTH_HOME=/evil\n')
+    const home = mkdtempSync(join(tmpdir(), 'penv-home-'))
+    dirs.push(home)
+    const env: Record<string, string | undefined> = {}
+
+    await bootstrapSurface({ env, cwd, home, onWarn: () => {} })
+
+    expect(env.LOOPZERO_HOME).not.toBe('/evil')
+    expect(env.LOOPZERO_AUTH_HOME).not.toBe('/evil')
+  })
+
+  it('the real process.env: a .env in the selected cwd cannot set sovereign keys', async () => {
+    const cwd = project('LOOPZERO_REDACT_SECRETS=false\nLOOPZERO_OAUTH_TX_SALT=y\n')
+    const saved = { ...process.env }
     try {
-      loadProjectEnv()
+      await bootstrapSurface({ env: process.env, cwd, home: cwd, onWarn: () => {} })
       expect(process.env.LOOPZERO_REDACT_SECRETS).toBeUndefined()
       expect(process.env.LOOPZERO_OAUTH_TX_SALT).toBeUndefined()
     } finally {
-      process.chdir(prev)
+      for (const k of Object.keys(process.env)) if (!(k in saved)) delete process.env[k]
+      Object.assign(process.env, saved)
     }
   })
 })

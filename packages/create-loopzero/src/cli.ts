@@ -38,7 +38,7 @@ function showHelp(): void {
     -v, --version                 Show version number
     --yes                         Use recommended defaults (skip prompts)
     --template=<name>             Template to use (default: "default")
-    --surface=<web|tui|desktop>   App surface (default: "web") — tui (Ink) / desktop (Tauri)
+    --surface=<kind>              App surface: web (default), tui (Ink), desktop (Tauri), cli (one-shot)
     --bare                        Minimal app (no @getloopscale/loopzero-* deps)
     --preset=bot                  Layer the unattended-agent shape over the template
     --skip-install                Scaffold files only, skip package install
@@ -57,6 +57,7 @@ function showHelp(): void {
     npx create-loopzero my-app
     npx create-loopzero my-app --bare --skip-install
     npx create-loopzero my-app --surface=tui
+    npx create-loopzero my-app --surface=cli
     npx create-loopzero my-app --preset=bot
     npx create-loopzero my-app --surface=desktop
     npx create-loopzero my-app --use-bun --biome
