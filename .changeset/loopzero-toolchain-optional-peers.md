@@ -1,5 +1,5 @@
 ---
-'loopzero': major
+'loopzero': minor
 'create-loopzero': minor
 ---
 
