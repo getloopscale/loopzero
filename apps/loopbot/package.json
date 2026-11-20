@@ -68,7 +68,7 @@
     "@getloopscale/loopzero-http": "workspace:*",
     "@getloopscale/loopzero-presenter": "workspace:*",
     "pg": "8.23.0",
-    "@getloopscale/loopzero-sdk": "5.17.0",
+    "@getloopscale/loopzero-sdk": "5.32.0",
     "@getloopscale/loopzero-sdk-tools": "0.29.0",
     "@getloopscale/loopzero-tui": "0.80.0",
     "@getloopscale/loopzero-ui": "1.13.0",

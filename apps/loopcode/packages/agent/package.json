@@ -20,10 +20,10 @@
   },
   "dependencies": {
     "@loopcode/shared": "workspace:*",
-    "@getloopscale/loopzero-agents": "workspace:16.13.0",
+    "@getloopscale/loopzero-agents": "workspace:*",
     "@getloopscale/loopzero-agents-pty": "workspace:*",
     "smol-toml": "^1.7.0",
     "zod": "^4.0.0",
-    "@getloopscale/loopzero-sdk": "5.17.0"
+    "@getloopscale/loopzero-sdk": "5.32.0"
   }
 }
