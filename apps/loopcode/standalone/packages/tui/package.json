@@ -11,7 +11,7 @@
     "@loopcode/agent": "link:../agent",
     "@loopcode/shared": "link:../shared",
     "@getloopscale/loopzero-agents": "17.0.0",
-    "@getloopscale/loopzero-sdk": "5.17.0",
+    "@getloopscale/loopzero-sdk": "5.32.0",
     "@getloopscale/loopzero-tui": "^0.80.0",
     "ink": "^7.1.0",
     "lowlight": "^3.0.0",

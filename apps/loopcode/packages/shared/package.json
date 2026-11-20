@@ -1,6 +1,6 @@
 {
   "name": "@loopcode/shared",
-  "version": "0.1.24",
+  "version": "0.1.23",
   "private": true,
   "type": "module",
   "description": "Code both surfaces need. Neither owns it.",
@@ -13,6 +13,6 @@
     "./turn-failure-reporting": "./src/turn-failure-reporting.ts"
   },
   "dependencies": {
-    "@getloopscale/loopzero-agents": "workspace:17.0.0"
+    "@getloopscale/loopzero-agents": "workspace:*"
   }
 }

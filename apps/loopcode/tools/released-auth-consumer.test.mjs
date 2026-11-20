@@ -18,14 +18,14 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const LOOPCODE = join(HERE, '..')
-const WORKSPACE_VERSION = JSON.parse(
-  readFileSync(join(LOOPCODE, '../../packages/agents/package.json'), 'utf8'),
-).version
+/** The release the standalone consumer pins; the workspace manifests declare `workspace:*` instead. */
+const PINNED_VERSION = JSON.parse(readFileSync(join(LOOPCODE, 'standalone/package.json'), 'utf8'))
+  .devDependencies['@getloopscale/loopzero-agents']
 
 /** The install needs the registry; without it (offline, sandbox) the suite is skipped, not failed. */
 const registryReachable = (() => {
   try {
-    execFileSync('npm', ['view', `@getloopscale/loopzero-agents@${WORKSPACE_VERSION}`, 'version'], {
+    execFileSync('npm', ['view', `@getloopscale/loopzero-agents@${PINNED_VERSION}`, 'version'], {
       stdio: 'pipe',
       timeout: 20_000,
     })
@@ -44,8 +44,15 @@ const MANIFESTS = [
 const declared = MANIFESTS.map((m) => {
   const json = JSON.parse(readFileSync(join(LOOPCODE, m), 'utf8'))
   const spec = { ...json.dependencies, ...json.devDependencies }['@getloopscale/loopzero-agents']
-  // `workspace:<exact>` links to this checkout in development and publishes as `<exact>`.
-  return { manifest: m, spec, version: String(spec).replace(/^workspace:/, '') }
+  return { manifest: m, spec }
+})
+
+// `workspace:*` follows `packages/agents` through every release; the exact released version the
+// standalone build installs lives in its own manifests, so nothing goes stale at Version Packages.
+describe('LoopCode manifests follow the workspace @getloopscale/loopzero-agents', () => {
+  it.each(declared)('$manifest declares workspace:*', ({ spec }) => {
+    expect(spec).toBe('workspace:*')
+  })
 })
 
 let root
@@ -68,7 +75,7 @@ describe.skipIf(!registryReachable)(
           '--no-audit',
           '--no-fund',
           '--ignore-scripts',
-          `@getloopscale/loopzero-agents@${declared[0].version}`,
+          `@getloopscale/loopzero-agents@${PINNED_VERSION}`,
         ],
         { cwd: root, stdio: 'pipe' },
       )
@@ -85,17 +92,10 @@ describe.skipIf(!registryReachable)(
       if (root) rmSync(root, { recursive: true, force: true })
     })
 
-    it('every LoopCode manifest pins one exact released version, not workspace:*', () => {
-      for (const { manifest, spec } of declared) {
-        expect(spec, manifest).toBe(`workspace:${WORKSPACE_VERSION}`)
-      }
-      expect(declared[0].version).toBe(WORKSPACE_VERSION)
-    })
-
     it('resolves the pinned version as a registry copy, not a link into the repository', () => {
       const dir = realpathSync(join(root, 'node_modules/@getloopscale/loopzero-agents'))
       const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
-      expect(pkg.version).toBe(declared[0].version)
+      expect(pkg.version).toBe(PINNED_VERSION)
       expect(relative(realpathSync(tmpdir()), dir).startsWith('..')).toBe(false)
       expect(dir.split(sep)).toContain('node_modules')
     })
