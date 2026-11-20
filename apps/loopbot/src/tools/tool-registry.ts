@@ -1,4 +1,4 @@
-import type { CustomTool, McpServerConfig, Plugin } from '@getloopscale/loopzero-sdk'
+import type { CustomTool, McpServerConfig, MemorySettings, Plugin } from '@getloopscale/loopzero-sdk'
 import { createACPTool } from 'loopzero/server/agent'
 import { bindToolScope } from '@getloopscale/loopzero-agents/tool-scope'
 import { createExtractDocumentTool } from '@getloopscale/loopzero-sdk-tools/extract-document'
@@ -48,8 +48,10 @@ export interface AgentToolOptions {
   readonly plugins: readonly Plugin[]
   /** The browser server with `LOOPBOT_BROWSER=on` (B-383) and the MCP servers of `LOOPBOT_EXTERNAL_TOOLS`; absent when neither names one. */
   readonly mcpServers?: Readonly<Record<string, McpServerConfig>>
-  /** Appended to the agent's system prompt: the facts earlier sessions kept (OC-56); absent adds nothing. */
+  /** Appended to the agent's system prompt; absent adds nothing. */
   readonly systemPromptSuffix?: string
+  /** SDK memory for this agent; absent leaves it off (`loopBotAgentOptions` owns that default). */
+  readonly memory?: MemorySettings
 }
 
 /** One `createACPTool` per agent of the external tools file, each run in the tool root without the host secrets. */
