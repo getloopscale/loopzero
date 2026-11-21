@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
@@ -30,7 +30,41 @@ describe('loopbot triage', () => {
       expect(text).not.toContain(token)
     }
     const tarText = gunzipSync(readFileSync(join(dir, 'out', files.find((f) => f.endsWith('.gz'))!))).toString('utf8')
+    const archive = files.find((f) => f.endsWith('.gz'))!
+    expect(statSync(join(dir, 'out', archive)).mode & 0o777).toBe(0o600)
     expect(tarText).toContain('report.json')
     expect(tarText).toContain('LOOPBOT_CONTROL_TOKEN')
+  })
+
+  async function refuse(env: NodeJS.ProcessEnv, log?: string) {
+    const dir = mkdtempSync(join(tmpdir(), 'triage-'))
+    if (log !== undefined) writeFileSync(join(dir, 'app.log'), log)
+    const stderr = new PassThrough()
+    let text = ''
+    stderr.on('data', (chunk: Buffer) => (text += chunk.toString()))
+    const code = await triageCommand(['--out', join(dir, 'out')], {
+      env: { LOOPBOT_CONFIG: join(dir, 'none.env'), ...(log === undefined ? {} : { LOOPBOT_LOG_FILE: join(dir, 'app.log') }), ...env },
+      homeDir: dir,
+      cwd: dir,
+      stdout: new PassThrough(),
+      stderr,
+    })
+    return { code, text, out: join(dir, 'out') }
+  }
+
+  it('refuses when a secret survives in an archive file name, writing nothing', async () => {
+    // "report" is the name of report.json: masking contents cannot remove it.
+    const { code, text, out } = await refuse({ LOOPBOT_CONTROL_TOKEN: 'report' })
+    expect(code).toBe(1)
+    expect(text).toBe('loopbot triage: a secret value survived masking; nothing was written\n')
+    expect(existsSync(out)).toBe(false)
+  })
+
+  it('refuses when a secret survives in the prompt, writing nothing', async () => {
+    // Masking "triage" writes "[redacted]", which holds the second secret "edact".
+    const { code, text, out } = await refuse({ LOOPBOT_CONTROL_TOKEN: 'triage', LOOPBOT_API_KEY: 'edact' }, 'x')
+    expect(code).toBe(1)
+    expect(text).toBe('loopbot triage: a secret value survived masking; nothing was written\n')
+    expect(existsSync(out)).toBe(false)
   })
 })

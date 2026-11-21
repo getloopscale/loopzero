@@ -13,6 +13,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- `loopbot triage` writes its archive with `writeDiagnosticBundle`, and `loopbot doctor` words credential defects through `credentialShape`, both from `@getloopscale/loopzero-agents/doctor`; LoopBot's own tar writer and shape checks are gone. Output and wording are unchanged (#1841, diagnostics part).
 - Triggers, the voice call turn, MCP events, broadcast fan-out and the scheduler's delivery now run on `@getloopscale/loopzero-gateway-agent` (`runAgentText`, `deliverText`, `gatewayDeliverPort`); LoopBot's own `channels/deliver.ts` and `runText` are gone. A scheduled answer is now rendered for its platform (a plain-text send carries `format: plain`), and an undelivered scheduled job reports `not_started` instead of `no_adapter` (#1832, first part).
 - The path veto on the workspace's `.loopzero` and `.loopbot` directories and the provenance guard now run on the framework (`createPathVetoPlugin`, `vetoPathCall`, `resolveRealPath` from `@getloopscale/loopzero-agents/tool-scope`; `createProvenanceGuard` from `@getloopscale/loopzero-agents/bridge`), and LoopBot's own `real-path.ts` is gone. A `git_diff` path with a wildcard is now refused too. Plugin names and refusal wording are unchanged; `run_code`, `/mcp` and the relay are tested to give the same verdict as a model call (#1837).
 
