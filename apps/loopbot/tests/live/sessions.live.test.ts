@@ -88,6 +88,10 @@ function watched(agent: SessionAgent, runs: RunRecord[]): SessionAgent {
 async function startLive(workspace: string) {
   const { startLoopBot } = await import('../../src/composition.js')
   const runs: RunRecord[] = []
+  // Memory lives in the state directory and is shared by every owner; without one of its own it is
+  // ~/.loopzero/loopbot/memory, where the code words of other cases and earlier runs are recalled as facts.
+  const stateDir = `${workspace}-state`
+  workspaces.push(stateDir)
   const signals = new EventEmitter()
   const exit = vi.fn()
   const output = capturingStream()
@@ -100,6 +104,7 @@ async function startLive(workspace: string) {
       OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
       LOOPBOT_PORT: '0',
       LOOPBOT_WORKSPACE: workspace,
+      LOOPBOT_STATE_DIR: stateDir,
       LOOPBOT_TRANSCRIPTS: 'on',
       LOOPBOT_TELEGRAM_TOKEN: 'live-stand-in-telegram-token',
       // Every start names its owners (B-371); each live sender is one, so a group answers it too, and
