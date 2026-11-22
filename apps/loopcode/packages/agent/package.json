@@ -24,6 +24,6 @@
     "@getloopscale/loopzero-agents-pty": "workspace:*",
     "smol-toml": "^1.7.0",
     "zod": "^4.0.0",
-    "@getloopscale/loopzero-sdk": "8.0.1"
+    "@getloopscale/loopzero-sdk": "9.0.0"
   }
 }
