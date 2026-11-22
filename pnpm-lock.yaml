@@ -270,74 +270,74 @@ importers:
         specifier: 0.6.0
         version: 0.6.0(@getloopscale/loopzero-di@0.3.1(reflect-metadata@0.2.2))(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))(reflect-metadata@0.2.2)
       '@getloopscale/loopzero-gateway':
-        specifier: 0.24.0
-        version: 0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
+        specifier: 0.25.0
+        version: 0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
       '@getloopscale/loopzero-gateway-agent':
         specifier: 0.3.1
-        version: 0.3.1(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(@getloopscale/loopzero-presenter@packages+presenter)(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
+        version: 0.3.1(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(@getloopscale/loopzero-presenter@packages+presenter)(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
       '@getloopscale/loopzero-gateway-discord':
         specifier: 0.8.0
-        version: 0.8.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(discord.js@14.27.0)
+        version: 0.8.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(discord.js@14.27.0)
       '@getloopscale/loopzero-gateway-email':
         specifier: 0.6.0
-        version: 0.6.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(imapflow@1.7.8)(mailparser@3.12.4)(nodemailer@10.2.1)
+        version: 0.6.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(imapflow@1.7.8)(mailparser@3.12.4)(nodemailer@10.2.1)
       '@getloopscale/loopzero-gateway-google-chat':
-        specifier: 0.3.0
-        version: 0.3.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(express@5.3.0)
+        specifier: 0.4.0
+        version: 0.4.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(express@5.3.0)
       '@getloopscale/loopzero-gateway-imessage':
         specifier: 0.2.0
-        version: 0.2.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))
+        version: 0.2.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))
       '@getloopscale/loopzero-gateway-line':
         specifier: 0.7.1
-        version: 0.7.1(@line/bot-sdk@11.3.0)(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(express@5.3.0)
+        version: 0.7.1(@line/bot-sdk@11.3.0)(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(express@5.3.0)
       '@getloopscale/loopzero-gateway-matrix':
         specifier: 0.7.0
-        version: 0.7.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(matrix-js-sdk@42.4.0)
+        version: 0.7.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(matrix-js-sdk@42.4.0)
       '@getloopscale/loopzero-gateway-mattermost':
         specifier: 0.4.0
-        version: 0.4.0(@mattermost/client@11.9.0(@mattermost/types@11.9.0(typescript@5.9.3))(typescript@5.9.3))(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(ws@8.22.0)
+        version: 0.4.0(@mattermost/client@11.9.0(@mattermost/types@11.9.0(typescript@5.9.3))(typescript@5.9.3))(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(ws@8.22.0)
       '@getloopscale/loopzero-gateway-qq':
         specifier: 0.3.0
-        version: 0.3.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))
+        version: 0.3.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))
       '@getloopscale/loopzero-gateway-raft':
         specifier: 0.2.0
-        version: 0.2.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))
+        version: 0.2.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))
       '@getloopscale/loopzero-gateway-signal':
         specifier: 0.3.0
-        version: 0.3.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))
+        version: 0.3.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))
       '@getloopscale/loopzero-gateway-slack':
         specifier: 0.7.0
-        version: 0.7.0(@slack/bolt@5.1.0(@types/express@5.0.6)(undici@7.30.1))(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))
+        version: 0.7.0(@slack/bolt@5.1.0(@types/express@5.0.6)(undici@7.30.1))(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))
       '@getloopscale/loopzero-gateway-sms':
         specifier: 0.6.0
-        version: 0.6.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(express@5.3.0)(libphonenumber-js@1.13.15)(twilio@6.2.0)
+        version: 0.6.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(express@5.3.0)(libphonenumber-js@1.13.15)(twilio@6.2.0)
       '@getloopscale/loopzero-gateway-teams':
         specifier: 0.8.0
-        version: 0.8.0(@microsoft/teams.apps@2.1.1)(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))
+        version: 0.8.0(@microsoft/teams.apps@2.1.1)(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))
       '@getloopscale/loopzero-gateway-telegram':
         specifier: 0.4.0
-        version: 0.4.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(grammy@1.46.0)
+        version: 0.4.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(grammy@1.46.0)
       '@getloopscale/loopzero-gateway-tlon-urbit':
         specifier: 0.2.0
-        version: 0.2.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))
+        version: 0.2.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))
       '@getloopscale/loopzero-gateway-wechat':
         specifier: 0.3.0
-        version: 0.3.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))
+        version: 0.3.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))
       '@getloopscale/loopzero-gateway-wecom':
         specifier: 0.3.0
-        version: 0.3.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))
+        version: 0.3.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))
       '@getloopscale/loopzero-gateway-whatsapp':
         specifier: 0.9.0
-        version: 0.9.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))
+        version: 0.9.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))
       '@getloopscale/loopzero-gateway-x':
         specifier: 0.4.0
-        version: 0.4.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))
+        version: 0.4.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))
       '@getloopscale/loopzero-gateway-yuanbao':
         specifier: 0.3.0
-        version: 0.3.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))
+        version: 0.3.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))
       '@getloopscale/loopzero-gateway-zalo':
         specifier: 0.3.0
-        version: 0.3.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))
+        version: 0.3.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))
       '@getloopscale/loopzero-http':
         specifier: workspace:*
         version: link:../../packages/http
@@ -3404,8 +3404,8 @@ packages:
       mailparser: ^3.0.0
       nodemailer: ^10.0.6
 
-  '@getloopscale/loopzero-gateway-google-chat@0.3.0':
-    resolution: {integrity: sha512-NKMGyVnWxdLhhrqJraf3tHDjDq2kHXHVgXdS31xfXW6l000uVxUeilf8ZvPRnveZL/7yNwqS7f0m8nT+c2TN4Q==}
+  '@getloopscale/loopzero-gateway-google-chat@0.4.0':
+    resolution: {integrity: sha512-GdUkp5oF7Z6Q+JLhfHsok+VczeQUvphqqRb2AhmBlg3bzni3oohuhUE4TGhZ+3uQQ/m36f3GAN2TsiRVZ/y8WA==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@getloopscale/loopzero-gateway': '>=0.20.0 <1.0.0'
@@ -3564,8 +3564,8 @@ packages:
     peerDependencies:
       '@getloopscale/loopzero-gateway': '>=0.20.0 <1.0.0'
 
-  '@getloopscale/loopzero-gateway@0.24.0':
-    resolution: {integrity: sha512-g4YnHI92dsd34mKxe7/xwjq5L63yFUm7FKVM1fxubrATVb9v4qdrVGH+Es+7bHUh3xLLftHiDVfhpfeDpNmDmA==}
+  '@getloopscale/loopzero-gateway@0.25.0':
+    resolution: {integrity: sha512-T5ThoeZu8uK9d1hKbs4rcFZAdZvInymCAN1r4EbAaBQlEMfxug0EG5zax/bo/eFbz6um17DyzM7I7YRPRaGLxg==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@getloopscale/loopzero-sdk': 5.32.0
@@ -11156,119 +11156,119 @@ snapshots:
     dependencies:
       reflect-metadata: 0.2.2
 
-  '@getloopscale/loopzero-gateway-agent@0.3.1(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(@getloopscale/loopzero-presenter@packages+presenter)(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))':
+  '@getloopscale/loopzero-gateway-agent@0.3.1(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(@getloopscale/loopzero-presenter@packages+presenter)(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))':
     dependencies:
-      '@getloopscale/loopzero-gateway': 0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
+      '@getloopscale/loopzero-gateway': 0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
       '@getloopscale/loopzero-presenter': link:packages/presenter
       '@getloopscale/loopzero-sdk': 5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)
 
-  '@getloopscale/loopzero-gateway-discord@0.8.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(discord.js@14.27.0)':
+  '@getloopscale/loopzero-gateway-discord@0.8.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(discord.js@14.27.0)':
     dependencies:
-      '@getloopscale/loopzero-gateway': 0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
+      '@getloopscale/loopzero-gateway': 0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
       discord.js: 14.27.0
 
-  '@getloopscale/loopzero-gateway-email@0.6.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(imapflow@1.7.8)(mailparser@3.12.4)(nodemailer@10.2.1)':
+  '@getloopscale/loopzero-gateway-email@0.6.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(imapflow@1.7.8)(mailparser@3.12.4)(nodemailer@10.2.1)':
     dependencies:
-      '@getloopscale/loopzero-gateway': 0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
+      '@getloopscale/loopzero-gateway': 0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
       imapflow: 1.7.8
       mailparser: 3.12.4
       nodemailer: 10.2.1
 
-  '@getloopscale/loopzero-gateway-google-chat@0.3.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(express@5.3.0)':
+  '@getloopscale/loopzero-gateway-google-chat@0.4.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(express@5.3.0)':
     dependencies:
-      '@getloopscale/loopzero-gateway': 0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
+      '@getloopscale/loopzero-gateway': 0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
     optionalDependencies:
       express: 5.3.0
 
-  '@getloopscale/loopzero-gateway-imessage@0.2.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))':
+  '@getloopscale/loopzero-gateway-imessage@0.2.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))':
     dependencies:
-      '@getloopscale/loopzero-gateway': 0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
+      '@getloopscale/loopzero-gateway': 0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
 
-  '@getloopscale/loopzero-gateway-line@0.7.1(@line/bot-sdk@11.3.0)(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(express@5.3.0)':
+  '@getloopscale/loopzero-gateway-line@0.7.1(@line/bot-sdk@11.3.0)(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(express@5.3.0)':
     dependencies:
-      '@getloopscale/loopzero-gateway': 0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
+      '@getloopscale/loopzero-gateway': 0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
     optionalDependencies:
       '@line/bot-sdk': 11.3.0
       express: 5.3.0
 
-  '@getloopscale/loopzero-gateway-matrix@0.7.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(matrix-js-sdk@42.4.0)':
+  '@getloopscale/loopzero-gateway-matrix@0.7.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(matrix-js-sdk@42.4.0)':
     dependencies:
-      '@getloopscale/loopzero-gateway': 0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
+      '@getloopscale/loopzero-gateway': 0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
     optionalDependencies:
       matrix-js-sdk: 42.4.0
 
-  '@getloopscale/loopzero-gateway-mattermost@0.4.0(@mattermost/client@11.9.0(@mattermost/types@11.9.0(typescript@5.9.3))(typescript@5.9.3))(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(ws@8.22.0)':
+  '@getloopscale/loopzero-gateway-mattermost@0.4.0(@mattermost/client@11.9.0(@mattermost/types@11.9.0(typescript@5.9.3))(typescript@5.9.3))(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(ws@8.22.0)':
     dependencies:
-      '@getloopscale/loopzero-gateway': 0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
+      '@getloopscale/loopzero-gateway': 0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
     optionalDependencies:
       '@mattermost/client': 11.9.0(@mattermost/types@11.9.0(typescript@5.9.3))(typescript@5.9.3)
       ws: 8.22.0
 
-  '@getloopscale/loopzero-gateway-qq@0.3.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))':
+  '@getloopscale/loopzero-gateway-qq@0.3.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))':
     dependencies:
-      '@getloopscale/loopzero-gateway': 0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
+      '@getloopscale/loopzero-gateway': 0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
 
-  '@getloopscale/loopzero-gateway-raft@0.2.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))':
+  '@getloopscale/loopzero-gateway-raft@0.2.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))':
     dependencies:
-      '@getloopscale/loopzero-gateway': 0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
+      '@getloopscale/loopzero-gateway': 0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
 
-  '@getloopscale/loopzero-gateway-signal@0.3.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))':
+  '@getloopscale/loopzero-gateway-signal@0.3.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))':
     dependencies:
-      '@getloopscale/loopzero-gateway': 0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
+      '@getloopscale/loopzero-gateway': 0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
 
-  '@getloopscale/loopzero-gateway-slack@0.7.0(@slack/bolt@5.1.0(@types/express@5.0.6)(undici@7.30.1))(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))':
+  '@getloopscale/loopzero-gateway-slack@0.7.0(@slack/bolt@5.1.0(@types/express@5.0.6)(undici@7.30.1))(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))':
     dependencies:
       '@slack/bolt': 5.1.0(@types/express@5.0.6)(undici@7.30.1)
-      '@getloopscale/loopzero-gateway': 0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
+      '@getloopscale/loopzero-gateway': 0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
 
-  '@getloopscale/loopzero-gateway-sms@0.6.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(express@5.3.0)(libphonenumber-js@1.13.15)(twilio@6.2.0)':
+  '@getloopscale/loopzero-gateway-sms@0.6.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(express@5.3.0)(libphonenumber-js@1.13.15)(twilio@6.2.0)':
     dependencies:
-      '@getloopscale/loopzero-gateway': 0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
+      '@getloopscale/loopzero-gateway': 0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
       libphonenumber-js: 1.13.15
     optionalDependencies:
       express: 5.3.0
       twilio: 6.2.0
 
-  '@getloopscale/loopzero-gateway-teams@0.8.0(@microsoft/teams.apps@2.1.1)(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))':
+  '@getloopscale/loopzero-gateway-teams@0.8.0(@microsoft/teams.apps@2.1.1)(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))':
     dependencies:
       '@microsoft/teams.apps': 2.1.1
-      '@getloopscale/loopzero-gateway': 0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
+      '@getloopscale/loopzero-gateway': 0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
 
-  '@getloopscale/loopzero-gateway-telegram@0.4.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(grammy@1.46.0)':
+  '@getloopscale/loopzero-gateway-telegram@0.4.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))(grammy@1.46.0)':
     dependencies:
-      '@getloopscale/loopzero-gateway': 0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
+      '@getloopscale/loopzero-gateway': 0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
       grammy: 1.46.0
 
-  '@getloopscale/loopzero-gateway-tlon-urbit@0.2.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))':
+  '@getloopscale/loopzero-gateway-tlon-urbit@0.2.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))':
     dependencies:
-      '@getloopscale/loopzero-gateway': 0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
+      '@getloopscale/loopzero-gateway': 0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
       '@urbit/aura': 3.0.0
 
-  '@getloopscale/loopzero-gateway-wechat@0.3.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))':
+  '@getloopscale/loopzero-gateway-wechat@0.3.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))':
     dependencies:
-      '@getloopscale/loopzero-gateway': 0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
+      '@getloopscale/loopzero-gateway': 0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
 
-  '@getloopscale/loopzero-gateway-wecom@0.3.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))':
+  '@getloopscale/loopzero-gateway-wecom@0.3.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))':
     dependencies:
-      '@getloopscale/loopzero-gateway': 0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
+      '@getloopscale/loopzero-gateway': 0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
 
-  '@getloopscale/loopzero-gateway-whatsapp@0.9.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))':
+  '@getloopscale/loopzero-gateway-whatsapp@0.9.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))':
     dependencies:
-      '@getloopscale/loopzero-gateway': 0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
+      '@getloopscale/loopzero-gateway': 0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
 
-  '@getloopscale/loopzero-gateway-x@0.4.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))':
+  '@getloopscale/loopzero-gateway-x@0.4.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))':
     dependencies:
-      '@getloopscale/loopzero-gateway': 0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
+      '@getloopscale/loopzero-gateway': 0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
 
-  '@getloopscale/loopzero-gateway-yuanbao@0.3.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))':
+  '@getloopscale/loopzero-gateway-yuanbao@0.3.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))':
     dependencies:
-      '@getloopscale/loopzero-gateway': 0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
+      '@getloopscale/loopzero-gateway': 0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
 
-  '@getloopscale/loopzero-gateway-zalo@0.3.0(@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))':
+  '@getloopscale/loopzero-gateway-zalo@0.3.0(@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)))':
     dependencies:
-      '@getloopscale/loopzero-gateway': 0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
+      '@getloopscale/loopzero-gateway': 0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))
 
-  '@getloopscale/loopzero-gateway@0.24.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))':
+  '@getloopscale/loopzero-gateway@0.25.0(@getloopscale/loopzero-sdk@5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0))':
     dependencies:
       '@getloopscale/loopzero-sdk': 5.32.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.10.0)(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.22.0)
 
