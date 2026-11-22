@@ -1,5 +1,12 @@
 # @getloopscale/loopzero-agents
 
+## 17.3.1
+
+### Patch Changes
+
+- Updated dependencies [88d3d87]
+  - @getloopscale/loopzero-presenter@0.18.0
+
 ## 17.3.0
 
 ### Minor Changes
