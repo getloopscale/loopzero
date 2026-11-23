@@ -194,7 +194,7 @@
   },
   "dependencies": {
     "@getloopscale/loopzero-presenter": "workspace:*",
-    "@getloopscale/loopzero-sdk": ">=5.32.0 <12",
+    "@getloopscale/loopzero-sdk": ">=5.32.0 <13",
     "@getloopscale/loopzero-sdk-tools": "^0.34.0",
     "yaml": "2.9.0"
   },
