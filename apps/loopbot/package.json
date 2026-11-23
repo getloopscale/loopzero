@@ -70,7 +70,7 @@
     "@getloopscale/loopzero-http": "workspace:*",
     "@getloopscale/loopzero-presenter": "workspace:*",
     "pg": "8.23.0",
-    "@getloopscale/loopzero-sdk": "9.0.0",
+    "@getloopscale/loopzero-sdk": "11.0.0",
     "@getloopscale/loopzero-sdk-pty": "0.4.0",
     "@getloopscale/loopzero-sdk-tools": "0.29.0",
     "@getloopscale/loopzero-skills-registry": "0.1.0",
