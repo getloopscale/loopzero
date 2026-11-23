@@ -66,6 +66,7 @@
     "@getloopscale/loopzero-gateway-x": "0.4.0",
     "@getloopscale/loopzero-gateway-yuanbao": "0.3.0",
     "@getloopscale/loopzero-gateway-zalo": "0.3.0",
+    "@getloopscale/loopzero-host": "workspace:*",
     "@getloopscale/loopzero-http": "workspace:*",
     "@getloopscale/loopzero-presenter": "workspace:*",
     "pg": "8.23.0",

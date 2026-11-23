@@ -11,6 +11,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- `loopbot backup` and `loopbot restore` now run on `backup` and `restore` from `@getloopscale/loopzero-host/backup`; LoopBot keeps its instance lock, exclusions, workspace re-homing, named storage and HTTPS transfer. Backups written before the change still restore, and new ones still record the workspace (#2603).
 - Chat transcripts are collected: the daemon removes transcripts older than `LOOPBOT_TRANSCRIPT_RETENTION_DAYS` (default 30) at start and daily, never a chat's current one, and `loopbot sessions gc [--dry-run]` runs the same collection by hand (#2602).
 
 - Control plane: the listener runs on `createNodeServer` with its trusted-proxy stamping, the bind and bearer rules are `@getloopscale/loopzero-http/guards`, and the `/control` socket, device pairing, `/control/pair` route and terminal, desktop and worker client are `@getloopscale/loopzero-agents/control` (`attachControlSocket`, `createDevicePairing`, `pairRoute`, `createControlClient`). The `/control` sessions are the framework's `createSessionStore` with the app's turn (secret masking, timeline events, usage) as its `runTurn`. Changes visible to a client: a trusted-proxy identity is stamped as `x-loopzero-trusted-identity`, and an internal server error answers `Internal Server Error` as text (#2608).
