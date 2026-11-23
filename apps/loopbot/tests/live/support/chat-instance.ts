@@ -73,7 +73,7 @@ for (const turn of turns) {
   replies.push(reply)
 }
 if (process.env.LOOPBOT_LIVE_BACKUP_DIR) {
-  backupInstance({ LOOPBOT_STATE_DIR: stateDir, LOOPBOT_WORKSPACE: workspace }, process.env.LOOPBOT_LIVE_BACKUP_DIR, { homeDir: process.env.HOME!, live: true })
+  await backupInstance({ LOOPBOT_STATE_DIR: stateDir, LOOPBOT_WORKSPACE: workspace }, process.env.LOOPBOT_LIVE_BACKUP_DIR, { homeDir: process.env.HOME!, live: true })
   await uploadBackup(process.env.LOOPBOT_LIVE_BACKUP_DIR, process.env.LOOPBOT_BACKUP_TARGET!, process.env.LOOPBOT_BACKUP_TOKEN)
 }
 signals.emit('SIGTERM')
