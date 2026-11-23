@@ -11,6 +11,7 @@
     "@loopcode/agent": "workspace:*",
     "@loopcode/shared": "workspace:*",
     "@getloopscale/loopzero-agents": "workspace:*",
+    "@getloopscale/loopzero-agents-pty": "workspace:*",
     "@getloopscale/loopzero-sdk": "9.0.0",
     "@getloopscale/loopzero-tui": "^0.83.4",
     "ink": "^7.1.0",
