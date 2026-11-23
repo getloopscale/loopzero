@@ -1,67 +1,67 @@
 import { describe, expect, it } from "vitest";
 
-import { parsePort, resolveBindAddress } from "../src/control-plane/bind.js";
+import { parsePort, resolveControlHost } from "../src/control-plane/bind.js";
 import { LoopBotBindError, LoopBotConfigError } from "../src/control-plane/errors.js";
 
 /**
  * AC-001 (B-372): the control plane binds the loopback unless the operator names another address
- * AND confirms it. `resolveBindAddress` reads only the environment it is given (NFR-005), so every
+ * AND confirms it. `resolveControlHost` reads only the environment it is given (NFR-005), so every
  * case here passes its own object and never touches `process.env`.
  */
-describe("resolveBindAddress", () => {
+describe("resolveControlHost", () => {
   it("binds the loopback when LOOPBOT_HOST is unset and HOST is 0.0.0.0", () => {
-    expect(resolveBindAddress({ HOST: "0.0.0.0" })).toBe("127.0.0.1");
+    expect(resolveControlHost({ HOST: "0.0.0.0" })).toBe("127.0.0.1");
   });
 
   it("accepts ::1 and 127.0.0.2 as loopback", () => {
-    expect(resolveBindAddress({ LOOPBOT_HOST: "::1" })).toBe("::1");
-    expect(resolveBindAddress({ LOOPBOT_HOST: "127.0.0.2" })).toBe("127.0.0.2");
+    expect(resolveControlHost({ LOOPBOT_HOST: "::1" })).toBe("::1");
+    expect(resolveControlHost({ LOOPBOT_HOST: "127.0.0.2" })).toBe("127.0.0.2");
   });
 
   it("trims LOOPBOT_HOST and falls back to the loopback when it is blank", () => {
-    expect(resolveBindAddress({ LOOPBOT_HOST: " localhost " })).toBe("localhost");
-    expect(resolveBindAddress({ LOOPBOT_HOST: "   " })).toBe("127.0.0.1");
+    expect(resolveControlHost({ LOOPBOT_HOST: " localhost " })).toBe("localhost");
+    expect(resolveControlHost({ LOOPBOT_HOST: "   " })).toBe("127.0.0.1");
   });
 
   it("refuses 0.0.0.0 without LOOPBOT_PUBLIC_BIND and names the variable", () => {
-    const attempt = () => resolveBindAddress({ LOOPBOT_HOST: "0.0.0.0" });
+    const attempt = () => resolveControlHost({ LOOPBOT_HOST: "0.0.0.0" });
 
     expect(attempt).toThrow(LoopBotBindError);
     expect(attempt).toThrow(/0\.0\.0\.0.*LOOPBOT_PUBLIC_BIND=yes/);
   });
 
   it("binds 0.0.0.0 when LOOPBOT_PUBLIC_BIND is yes", () => {
-    expect(resolveBindAddress({ LOOPBOT_HOST: "0.0.0.0", LOOPBOT_PUBLIC_BIND: "yes" })).toBe("0.0.0.0");
-    expect(resolveBindAddress({ LOOPBOT_HOST: "10.0.0.1", LOOPBOT_PUBLIC_BIND: "yes" })).toBe("10.0.0.1");
+    expect(resolveControlHost({ LOOPBOT_HOST: "0.0.0.0", LOOPBOT_PUBLIC_BIND: "yes" })).toBe("0.0.0.0");
+    expect(resolveControlHost({ LOOPBOT_HOST: "10.0.0.1", LOOPBOT_PUBLIC_BIND: "yes" })).toBe("10.0.0.1");
   });
 
   it("refuses a confirmation spelled other than yes", () => {
     for (const confirmation of ["YES", " yes", "true", "1"]) {
       expect(() =>
-        resolveBindAddress({ LOOPBOT_HOST: "10.0.0.1", LOOPBOT_PUBLIC_BIND: confirmation }),
+        resolveControlHost({ LOOPBOT_HOST: "10.0.0.1", LOOPBOT_PUBLIC_BIND: confirmation }),
       ).toThrow(LoopBotBindError);
     }
   });
 
   it("refuses :: and [::1] without LOOPBOT_PUBLIC_BIND", () => {
-    expect(() => resolveBindAddress({ LOOPBOT_HOST: "::" })).toThrow(LoopBotBindError);
-    expect(() => resolveBindAddress({ LOOPBOT_HOST: "[::1]" })).toThrow(LoopBotBindError);
+    expect(() => resolveControlHost({ LOOPBOT_HOST: "::" })).toThrow(LoopBotBindError);
+    expect(() => resolveControlHost({ LOOPBOT_HOST: "[::1]" })).toThrow(LoopBotBindError);
   });
 
   it("refuses localhost.example.com and 127.0.0.1.example.com without LOOPBOT_PUBLIC_BIND", () => {
     for (const host of ["localhost.example.com", "127.0.0.1.example.com", "LOCALHOST"]) {
-      expect(() => resolveBindAddress({ LOOPBOT_HOST: host })).toThrow(LoopBotBindError);
+      expect(() => resolveControlHost({ LOOPBOT_HOST: host })).toThrow(LoopBotBindError);
     }
   });
 
   it("accepts 127.255.255.255 and refuses 127.0.0.256 without LOOPBOT_PUBLIC_BIND", () => {
-    expect(resolveBindAddress({ LOOPBOT_HOST: "127.255.255.255" })).toBe("127.255.255.255");
-    expect(() => resolveBindAddress({ LOOPBOT_HOST: "127.0.0.256" })).toThrow(LoopBotBindError);
+    expect(resolveControlHost({ LOOPBOT_HOST: "127.255.255.255" })).toBe("127.255.255.255");
+    expect(() => resolveControlHost({ LOOPBOT_HOST: "127.0.0.256" })).toThrow(LoopBotBindError);
   });
 
   it("carries the refused address on the error", () => {
     try {
-      resolveBindAddress({ LOOPBOT_HOST: " 10.0.0.1 " });
+      resolveControlHost({ LOOPBOT_HOST: " 10.0.0.1 " });
       expect.unreachable("a public address without the confirmation must throw");
     } catch (error) {
       expect(error).toBeInstanceOf(LoopBotBindError);

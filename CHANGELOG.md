@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `@getloopscale/loopzero-host/browser`: `browserMcpServer` and `createSharedBrowser` give an agent a Playwright MCP browser with `browser_run_code_unsafe` always denied and its files confined to `outputDir`.
+- `@getloopscale/loopzero-host`: `applyOutboundProxy` and `validateProxy` for outbound proxying of global `fetch`.
+- `@getloopscale/loopzero-host/discovery`: `announceService` announces a service on the local network through an injected DNS-SD publisher; no announcement on a loopback bind, names trimmed to 63 bytes, bounded `stop()`.
+
+## [@getloopscale/loopzero-agents 17.3.1, create-loopzero 3.2.5, @getloopscale/loopzero-presenter 0.18.0, loopzero 0.85.2] - 2026-11-22
+
+Released with no entry under `[Unreleased]`. Per-package detail is in each package's
+own `CHANGELOG.md`.
+
 ## [@getloopscale/loopzero-http 2.9.0] - 2026-11-22
 
 Released with no entry under `[Unreleased]`. Per-package detail is in each package's

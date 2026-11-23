@@ -30,13 +30,19 @@
  */
 export {
   clampYield,
+  createConfinedPtyBackend,
   MaxSessionsError,
+  probeConfinement,
   PtyInteractiveBackend,
   YIELD_MAX_MS,
   YIELD_MIN_MS,
 } from '@getloopscale/loopzero-sdk-pty'
 
-export type { PtyInteractiveBackendOptions } from '@getloopscale/loopzero-sdk-pty'
+export type {
+  ConfinedPtyBackendOptions,
+  ConfinementProbeResult,
+  PtyInteractiveBackendOptions,
+} from '@getloopscale/loopzero-sdk-pty'
 
 export { createPtyOwner, PtyOwnerConfigError } from './pty-owner.js'
 export type { OwnedPtyBackend, PtyOwner, PtyOwnerOptions } from './pty-owner.js'
