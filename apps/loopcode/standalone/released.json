@@ -3,5 +3,5 @@
   "@getloopscale/loopzero-agents-pty": "0.2.1",
   "@getloopscale/loopzero-presenter": "0.15.0",
   "@getloopscale/loopzero-sdk": "13.0.0",
-  "create-loopzero": "3.3.2"
+  "create-loopzero": "3.3.1"
 }
