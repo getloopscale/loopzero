@@ -1,8 +1,8 @@
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import { createAgentEventMask } from '@getloopscale/loopzero-agents/bridge'
 import type { SDKAgent, SDKMessage } from '@getloopscale/loopzero-sdk'
+import { isAgentStreamEvent } from '@getloopscale/loopzero-agents/bridge'
 import {
-  isAgentStreamEvent,
   toSdkMessage,
   toSdkTimelineEvent,
   type TurnTimelineEvent,
