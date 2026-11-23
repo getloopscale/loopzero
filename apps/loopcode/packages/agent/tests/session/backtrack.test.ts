@@ -16,6 +16,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
 import { JsonlParseError, transcriptPath } from '@getloopscale/loopzero-agents/persistence'
+import { sessionPointerPath } from '@getloopscale/loopzero-agents/session'
 import { GOAL_CONTINUATION_MARKER } from '@getloopscale/loopzero-sdk'
 import { LiveTranscriptError } from '@getloopscale/loopzero-sdk/persistence'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -115,8 +116,8 @@ describe('fork before a user turn (framework forkBeforeUserTurn)', () => {
 
   it('refuses a destination the TUI pointer names, before writing anything', async () => {
     writeTranscript('src', [userTurn('first'), userTurn('second')])
-    mkdirSync(join(cwd, '.loopzero'), { recursive: true })
-    writeFileSync(join(cwd, '.loopzero', 'tui-session'), 'tui-live\n')
+    mkdirSync(dirname(sessionPointerPath(cwd, base)), { recursive: true })
+    writeFileSync(sessionPointerPath(cwd, base), 'tui-live\n')
 
     await expect(
       forkSessionBeforeUserTurn('src', 'tui-live', 1, { cwd, baseDir: base }),

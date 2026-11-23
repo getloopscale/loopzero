@@ -1,6 +1,6 @@
 {
   "name": "@getloopscale/loopzero-agents",
-  "version": "17.4.0",
+  "version": "17.4.1",
   "description": "AI agents as first-class citizens of the LoopZero pipeline. The AgentBuilder.create() authoring chain compiles to the @getloopscale/loopzero-sdk runtime.",
   "repository": {
     "type": "git",
@@ -194,8 +194,8 @@
   },
   "dependencies": {
     "@getloopscale/loopzero-presenter": "workspace:*",
-    "@getloopscale/loopzero-sdk": ">=5.32.0 <12",
-    "@getloopscale/loopzero-sdk-tools": "^0.29.0",
+    "@getloopscale/loopzero-sdk": ">=5.32.0 <14",
+    "@getloopscale/loopzero-sdk-tools": "^0.34.0",
     "yaml": "2.9.0"
   },
   "publishConfig": {

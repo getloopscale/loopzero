@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `@getloopscale/loopzero-agents/control`: `createControlStreamSource` turns a control client's frames into a TUI stream source with session-bound interrupt and steer.
+
+## [@getloopscale/loopzero-agents 17.4.1, create-loopzero 3.3.1, @getloopscale/loopzero-host 0.3.1, @getloopscale/loopzero-presenter 0.18.1, loopzero 0.86.1] - 2026-11-23
+
+Released with no entry under `[Unreleased]`. Per-package detail is in each package's
+own `CHANGELOG.md`.
+
 ## [@getloopscale/loopzero-agents-pty 0.3.1, @getloopscale/loopzero-agents 17.4.0, create-loopzero 3.3.0, @getloopscale/loopzero-host 0.3.0, @getloopscale/loopzero-http 2.10.0, loopzero 0.86.0] - 2026-11-23
 
 ### Added
