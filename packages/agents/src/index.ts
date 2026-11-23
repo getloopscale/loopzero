@@ -330,18 +330,11 @@ export {
   applySecurityFloor,
   auditEnvReachability,
   foldLayers,
-  offCapabilities,
   recordWiring,
   resolveTrustPosture,
   verifyLayerOrdering,
 } from '@getloopscale/loopzero-sdk'
-export type {
-  OffCapability,
-  ToolResultContentBlock,
-  WiredEntity,
-  WiredEntityScope,
-  WiringOffReason,
-} from '@getloopscale/loopzero-sdk'
+export type { ToolResultContentBlock, WiredEntity } from '@getloopscale/loopzero-sdk'
 
 // M67 (review fix) — the typed errors of the root bar. `export * from '@getloopscale/loopzero-sdk/errors'` above
 // covers the `/errors` SUBPATH; these five are `@public` and live only on the root bar, so that line
