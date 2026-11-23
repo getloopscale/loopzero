@@ -1,5 +1,15 @@
 # loopzero
 
+## 0.86.1
+
+### Patch Changes
+
+- 194e124: Widen the `@getloopscale/loopzero-sdk` range to `<12` so projects on SDK 10 and 11 install without `--force`.
+- Updated dependencies [17bb676]
+- Updated dependencies [194e124]
+  - @getloopscale/loopzero-agents@17.4.1
+  - @getloopscale/loopzero-presenter@0.18.1
+
 ## 0.86.0
 
 ### Minor Changes
@@ -708,8 +718,8 @@
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                    [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                    were found and every /api/agents/* route will 404.
+                                                                      [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                      were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 
