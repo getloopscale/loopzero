@@ -1,13 +1,10 @@
-import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
-
 import { Agent, SkillReadTool } from '@getloopscale/loopzero-sdk'
 import type { CustomTool, HookApprovalGate, MemorySettings, InlineSkill, McpServerConfig, ModelSelection, Plugin, SDKAgent } from '@getloopscale/loopzero-sdk'
-import type { Skill } from '@getloopscale/loopzero-sdk/skills'
+import { binaryOnPath, resolveSkillRoots, type Skill } from '@getloopscale/loopzero-sdk/skills'
 
 import { custodianSkills } from '../skills/custodian.js'
 import { discoverWinners, legacyRequiresSkills } from '../skills/legacy-compat.js'
-import { binaryOnPath, bundledSkills } from '../skills/registry.js'
+import { bundledSkills } from '../skills/registry.js'
 import type { ImportedSetup } from '../migration/import-store.js'
 import type { AgentTelemetry } from '../telemetry/otel.js'
 import type { AgentToolOptions } from '../tools/tool-registry.js'
@@ -156,14 +153,14 @@ export function loopBotAgentOptions<Model extends string | ModelSelection>(
   const withTools: LoopBotAgentOptions<Model> = input.toolOptions === undefined ? base : withToolOptions(base, input.toolOptions)
   // `bundledDirs` rather than `skillsDir`: the SDK reads `skillsDir` only with the `project` setting
   // source, which would also load project hooks. It takes the first skill of a name, so workspace first.
-  const dirs = skillRoots(input)
+  const dirs = explicitSkillRoots(input)
   const custodian = input.custodian === true ? custodianSkills() : []
   const imported = input.imported?.setup.skills ?? []
   const withSkills: LoopBotAgentOptions<Model> = {
     ...withTools,
     skills: { ...dirSettings(dirs), inline: mergeByName(imported, custodian, bundledSkills()) },
     // Roots are listed again each turn: a plugin skill folder added mid-session is found.
-    skillsRefresh: () => resolveSkills(skillRoots(input), imported, custodian),
+    skillsRefresh: async () => resolveSkills(await skillRoots(input), imported, custodian),
   }
   const importedOptions = input.imported === undefined ? withSkills : withImport(withSkills, input.imported)
   const skilled = withSkillRead(withProviders(importedOptions, input.providers))
@@ -187,55 +184,24 @@ function projectSourceOn(input: LoopBotAgentInput<string | ModelSelection>): boo
 }
 
 /**
- * Every directory skills are discovered from, in precedence order (the SDK takes the first skill of a
- * name): workspace, user, then, with the `project` source on, the project roots (`.loopzero`, and the
- * compat adapters `.loopzero/config.json` lists) and each plugin's `skills` folder. The SDK, the `requires:` adapter and `skill_read` all use this one list.
+ * The directories skills are read from before any project discovery: workspace, then user. The SDK takes
+ * the first skill of a name, so workspace wins.
  */
-function skillRoots(input: LoopBotAgentInput<string | ModelSelection>): string[] {
-  const roots = [input.skillsDir, input.userSkillsDir].filter((dir): dir is string => dir !== undefined)
-  if (!projectSourceOn(input)) return roots
-  return [...roots, ...projectSkillRoots(input.pluginWorkspace ?? process.cwd())]
+function explicitSkillRoots(input: LoopBotAgentInput<string | ModelSelection>): string[] {
+  return [input.skillsDir, input.userSkillsDir].filter((dir): dir is string => dir !== undefined)
 }
 
 /**
- * The skill folders the SDK reads once the `project` setting source is on: the project config roots
- * (`.loopzero`, and `.claude` when `.loopzero/config.json` lists the `claude-code` compat adapter), then each
- * plugin bundle's `skills`. The SDK keeps this private, so it is mirrored here to gate and read what it offers.
+ * Every directory skills are discovered from, in precedence order: workspace, user, then, with the `project`
+ * source on, the project roots (`.loopzero`, and the compat adapters `.loopzero/config.json` lists) and each
+ * plugin's `skills` folder, as the SDK's `resolveSkillRoots` reports them. The SDK, the `requires:` adapter
+ * and `skill_read` all use this one list.
  */
-type CompatSource = string | { kind?: string; import?: string[] }
-
-function compatSources(cwd: string): CompatSource[] {
-  try {
-    const parsed = JSON.parse(readFileSync(join(cwd, '.loopzero', 'config.json'), 'utf8')) as { compat?: { adapters?: unknown } }
-    return Array.isArray(parsed.compat?.adapters) ? (parsed.compat.adapters as CompatSource[]) : []
-  } catch {
-    return []
-  }
-}
-
-const kindOf = (source: CompatSource): string | undefined => (typeof source === 'string' ? source : source.kind)
-const admits = (source: CompatSource, surface: string): boolean => typeof source === 'string' || (source.import ?? []).includes(surface)
-
-function configRoots(cwd: string, sources: CompatSource[], surface: string): string[] {
-  const native = sources.filter((source) => kindOf(source) === 'loopzero')
-  const own = native.length === 0 || native.some((source) => admits(source, surface)) ? [join(cwd, '.loopzero')] : []
-  const claude = sources.some((source) => kindOf(source) === 'claude-code' && admits(source, surface)) ? [join(cwd, '.claude')] : []
-  return [...own, ...claude]
-}
-
-/** Project skill folders, then plugin skill folders, in the order the SDK searches them. */
-function projectSkillRoots(cwd: string): string[] {
-  const sources = compatSources(cwd)
-  const bundles: string[] = []
-  for (const root of configRoots(cwd, sources, 'plugins')) {
-    const plugins = join(root, 'plugins')
-    try {
-      for (const entry of readdirSync(plugins, { withFileTypes: true })) if (entry.isDirectory()) bundles.push(join(plugins, entry.name, 'skills'))
-    } catch {
-      // No plugins folder here.
-    }
-  }
-  return [...configRoots(cwd, sources, 'skills').map((root) => join(root, 'skills')), ...bundles]
+async function skillRoots(input: LoopBotAgentInput<string | ModelSelection>): Promise<string[]> {
+  const roots = explicitSkillRoots(input)
+  if (!projectSourceOn(input)) return roots
+  const found = await resolveSkillRoots({ cwd: input.pluginWorkspace ?? process.cwd(), settingSources: ['project', 'plugins'] })
+  return [...roots, ...found.filter((root) => root.kind === 'project' || root.kind === 'plugin').map((root) => root.dir)]
 }
 
 /** `options` with the custom provider plugins after its own. */
