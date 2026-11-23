@@ -9,9 +9,8 @@ import type { InteractiveBackend } from '@getloopscale/loopzero-agents/interacti
 import { isSubscriptionRoute } from '@getloopscale/loopzero-agents/auth'
 
 import { LoopBotConfigError } from '../control-plane/errors.js'
-import { createDockerBackend, readSandboxBackend } from '../sandbox/sandbox-backend.js'
-import type { DockerBackendDeps, SandboxBackendName } from '../sandbox/sandbox-backend.js'
-import { readSandboxMode, readSandboxSessions, sandboxModeForSession } from '../sandbox/sandbox-mode.js'
+import { createDockerBackend, readSandboxBackend, readSandboxMode, readSandboxSessions, sandboxModeForSession } from '../sandbox/sandbox-mode.js'
+import type { DockerBackendDeps, SandboxBackendName } from '../sandbox/sandbox-mode.js'
 import { browserLine, readBrowser } from './browser-server.js'
 import type { BrowserDeps, BrowserSettings } from './browser-server.js'
 import { computerLine, readComputer } from './computer-settings.js'
