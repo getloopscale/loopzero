@@ -7,7 +7,7 @@ import { stringify as stringifyYaml } from 'yaml'
 
 import { describeError, LoopBotConfigError } from '../control-plane/errors.js'
 import { type DroppedEntry, type ForeignSetup, readSkillsDir, SAFE_SKILL_NAME } from './foreign-setup.js'
-import { binaryOnPath } from '../skills/registry.js'
+import { binaryOnPath } from '@getloopscale/loopzero-sdk/skills'
 
 /** The MCP servers of an import, as `loadMcpJson` returns them (the shape of `@getloopscale/loopzero-agents`'s `McpServersMap`). */
 export type ImportedMcpServers = Record<string, McpServerConfig>
