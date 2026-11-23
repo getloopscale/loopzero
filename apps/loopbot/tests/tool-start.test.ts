@@ -157,7 +157,7 @@ describe('the tool settings at start', () => {
   it('a profiled start with no injected cwd makes files/ in the profile workspace, where its agents work', async () => {
     const home = tempCwd(cleanups)
     const instance = resolveInstance({ LOOPBOT_PROFILE: 'tools' }, { homeDir: home })
-    applyInstance(instance, {})
+    await applyInstance(instance, {})
     const before = existsSync(join(process.cwd(), 'files'))
     const result = await start({}, undefined, { detect: notEnforced }, { instance })
     expect(result.error).toBeUndefined()
@@ -196,7 +196,7 @@ describe('the tool options each agent receives', () => {
       'view_image',
       'web_fetch',
     ])
-    expect(options.plugins.map((plugin) => plugin.name)).toEqual(['loopbot-path-veto', 'loopbot-provenance-guard', 'loopbot-loop-detection'])
+    expect(options.plugins.map((plugin) => plugin.name)).toEqual(['loopbot-path-veto', 'loopbot-provenance-guard'])
   })
 
   it('composeLoopBot opens every chat session agent with shell withheld and no tool', async () => {

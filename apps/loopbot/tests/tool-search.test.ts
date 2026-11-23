@@ -114,6 +114,27 @@ describe('web search', () => {
     expect(buildTools(settings).map((tool) => tool.name)).toContain('web_search')
   })
 
+  it('a Tavily key alone does not turn search on, and is still masked', () => {
+    const settings = settingsFor({ TAVILY_API_KEY: 'tvly-secret' })
+    expect(settings.search.kind).toBe('off')
+    expect(settings.secrets).toContain('tvly-secret')
+    expect(settings.offLines).toContain(OFF_LINE)
+    expect(buildTools(settings).map((tool) => tool.name)).not.toContain('web_search')
+  })
+
+  it('a Tavily key does not outrank Brave or the generic adapter', () => {
+    expect(settingsFor({ TAVILY_API_KEY: 'tvly-secret', BRAVE_API_KEY: BRAVE_KEY }).search.kind).toBe('brave')
+    expect(settingsFor({ TAVILY_API_KEY: 'tvly-secret', LOOPZERO_SEARCH_API_URL: SEARCH_URL, LOOPZERO_SEARCH_API_KEY: SEARCH_KEY }).search.kind).toBe('generic')
+  })
+
+  it('a configuration error names the LoopBot variable', () => {
+    expect(() => settingsFor({ LOOPBOT_SEARCH: 'tavily' })).toThrow(expect.objectContaining({ variable: 'TAVILY_API_KEY' }))
+    expect(() => settingsFor({ LOOPBOT_SEARCH: 'duck' })).toThrow(expect.objectContaining({ variable: 'LOOPBOT_SEARCH' }))
+    expect(() => settingsFor({ LOOPZERO_SEARCH_API_URL: SEARCH_URL })).toThrow(expect.objectContaining({ variable: 'LOOPZERO_SEARCH_API_KEY' }))
+    expect(() => settingsFor({ LOOPZERO_SEARCH_API_KEY: SEARCH_KEY })).toThrow(expect.objectContaining({ variable: 'LOOPZERO_SEARCH_API_URL' }))
+    expect(() => settingsFor({ LOOPBOT_SEARCH: 'searxng:nope' })).toThrow(expect.objectContaining({ variable: 'LOOPBOT_SEARCH' }))
+  })
+
   it('refuses a bad LOOPBOT_SEARCH', () => {
     expect(() => settingsFor({ LOOPBOT_SEARCH: 'duck' })).toThrow('LOOPBOT_SEARCH')
     expect(() => settingsFor({ LOOPBOT_SEARCH: 'searxng:nope' })).toThrow('http(s) URL')

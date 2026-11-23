@@ -31,3 +31,16 @@ describe('LOOPBOT_PROVIDERS', () => {
     expect(() => requireModel({ ...env, PARTICLE_API_KEY: '' })).toThrow(/PARTICLE_API_KEY/)
   })
 })
+
+describe('the default model key', () => {
+  it('prefers LOOPZERO_API_KEY, falls back to OPENROUTER_API_KEY, treats blank as unset', () => {
+    const base = { LOOPBOT_MODEL: 'some/model' }
+    expect(requireModel({ ...base, LOOPZERO_API_KEY: 'a', OPENROUTER_API_KEY: 'b' }).modelKey).toBe('a')
+    expect(requireModel({ ...base, LOOPZERO_API_KEY: '  ', OPENROUTER_API_KEY: 'b' }).modelKey).toBe('b')
+    expect(() => requireModel({ ...base, LOOPZERO_API_KEY: ' ' })).toThrow(/LOOPZERO_API_KEY/)
+  })
+
+  it('ignores a stray LOOPZERO_PROVIDER pin', () => {
+    expect(requireModel({ LOOPBOT_MODEL: 'm/x', LOOPZERO_PROVIDER: 'anthropic', OPENROUTER_API_KEY: 'b' }).modelKey).toBe('b')
+  })
+})

@@ -2,7 +2,7 @@ import { buildAgentCard } from '@getloopscale/loopzero-agents'
 import { createA2AJsonRpcHandler } from '@getloopscale/loopzero-agents/a2a'
 
 import type { TurnAgent } from '../agent-port.js'
-import { maskSecrets } from '../channels/channel-loop.js'
+import { maskSecrets } from '@getloopscale/loopzero-gateway'
 import { bearerCheck } from '@getloopscale/loopzero-http/guards'
 import { describeError } from '../control-plane/errors.js'
 import { MAX_MESSAGE_BYTES } from '../control-plane/limits.js'

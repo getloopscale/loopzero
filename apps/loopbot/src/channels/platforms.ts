@@ -15,7 +15,7 @@ import { signalChannel } from '@getloopscale/loopzero-gateway-signal'
 import { slackChannel } from '@getloopscale/loopzero-gateway-slack'
 import { smsChannel } from '@getloopscale/loopzero-gateway-sms'
 import { teamsChannel } from '@getloopscale/loopzero-gateway-teams'
-import { TelegramAdapter } from '@getloopscale/loopzero-gateway-telegram'
+import { telegramChannel } from '@getloopscale/loopzero-gateway-telegram'
 import { tlonUrbitChannel } from '@getloopscale/loopzero-gateway-tlon-urbit'
 import { wechatChannel } from '@getloopscale/loopzero-gateway-wechat'
 import { wecomChannel } from '@getloopscale/loopzero-gateway-wecom'
@@ -25,20 +25,6 @@ import { yuanbaoChannel } from '@getloopscale/loopzero-gateway-yuanbao'
 import { zaloChannel } from '@getloopscale/loopzero-gateway-zalo'
 
 import { LoopBotConfigError } from '../control-plane/errors.js'
-
-/**
- * Telegram's descriptor, kept here: `@getloopscale/loopzero-gateway-telegram` ships its own from 0.6.0, but every
- * release from then on reads a voice note's audio before the owner and group hooks run, and
- * LoopBot downloads it only after them (`voice/voice-replies.ts`). Telegram stays on 0.4.0 until
- * the adapter can defer that read.
- */
-const telegramChannel: ChannelDescriptor<TelegramAdapter> = {
-  platform: 'telegram',
-  transport: 'socket',
-  senderIdentity: 'authenticated',
-  config: [{ key: 'token', required: true, secret: true, env: 'TELEGRAM_TOKEN', description: 'The bot token from BotFather.' }],
-  create: (config) => new TelegramAdapter({ token: String(config.token) }),
-}
 
 /** Every channel descriptor's `env` names are read behind this prefix: `TELEGRAM_TOKEN` is `LOOPBOT_TELEGRAM_TOKEN`. */
 const PREFIX = 'LOOPBOT_'

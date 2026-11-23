@@ -1,7 +1,7 @@
 import type { BasePlatformAdapter, GatewayHook, PlatformName } from '@getloopscale/loopzero-gateway'
 
 import type { TurnAgent } from '../agent-port.js'
-import { maskSecrets } from '../channels/channel-loop.js'
+import { maskSecrets } from '@getloopscale/loopzero-gateway'
 import { deliverText, frameUntrusted, runAgentText } from '@getloopscale/loopzero-gateway-agent'
 import { describeError } from '../control-plane/errors.js'
 import type { EmailTriggerSettings } from './trigger-settings.js'

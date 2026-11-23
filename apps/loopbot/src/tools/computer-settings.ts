@@ -2,9 +2,9 @@ import { accessSync, closeSync, constants, fstatSync, openSync, readSync, statSy
 import { delimiter, join } from 'node:path'
 
 import type { SandboxMode } from '@getloopscale/loopzero-agents/sandbox'
+import { readXwdHeader, XWD_LIMITS, XwdFormatError } from '@getloopscale/loopzero-sdk-tools'
 
 import { LoopBotConfigError } from '../control-plane/errors.js'
-import { MAX_HEADER_BYTES, readXwdHeader, XwdFormatError } from './xwd.js'
 
 type Env = Readonly<Record<string, string | undefined>>
 
@@ -54,8 +54,8 @@ function readFramebufferHead(path: string): Buffer {
   try {
     descriptor = openSync(path, constants.O_RDONLY | constants.O_NONBLOCK)
     if (!fstatSync(descriptor).isFile()) throw refusal(`needs LOOPBOT_COMPUTER_FRAMEBUFFER to name a regular file; ${path} is not one`)
-    const head = Buffer.alloc(MAX_HEADER_BYTES)
-    const read = readSync(descriptor, head, 0, MAX_HEADER_BYTES, 0)
+    const head = Buffer.alloc(XWD_LIMITS.maxHeaderBytes)
+    const read = readSync(descriptor, head, 0, XWD_LIMITS.maxHeaderBytes, 0)
     return head.subarray(0, read)
   } catch (error) {
     if (error instanceof LoopBotConfigError) throw error

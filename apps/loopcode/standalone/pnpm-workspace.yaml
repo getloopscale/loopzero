@@ -3,3 +3,5 @@ packages:
 allowBuilds:
   esbuild: true
   node-pty: true
+patchedDependencies:
+  '@getloopscale/loopzero-tui@0.83.4': patches/@getloopscale__loopzero-tui@0.83.4.patch
