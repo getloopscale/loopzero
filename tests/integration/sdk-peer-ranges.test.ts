@@ -156,7 +156,7 @@ describe('SDK-family peer/version ranges are closed + aligned (M48 T3.1)', () =>
     const patched = (
       readPkg('package.json').pnpm as { patchedDependencies: Record<string, string> }
     ).patchedDependencies
-    expect(patched['@getloopscale/loopzero-sdk@12.0.0']).toBe('patches/@getloopscale__loopzero-sdk@12.0.0.patch')
+    expect(patched['@getloopscale/loopzero-sdk@13.0.0']).toBe('patches/@getloopscale__loopzero-sdk@13.0.0.patch')
   })
 
   it('test_isClosed_rejects_the_open_shapes', () => {
