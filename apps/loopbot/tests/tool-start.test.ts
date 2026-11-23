@@ -196,7 +196,7 @@ describe('the tool options each agent receives', () => {
       'view_image',
       'web_fetch',
     ])
-    expect(options.plugins.map((plugin) => plugin.name)).toEqual(['loopbot-path-veto', 'loopbot-provenance-guard', 'loopbot-loop-detection'])
+    expect(options.plugins.map((plugin) => plugin.name)).toEqual(['loopbot-path-veto', 'loopbot-provenance-guard'])
   })
 
   it('composeLoopBot opens every chat session agent with shell withheld and no tool', async () => {
