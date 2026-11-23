@@ -1,4 +1,4 @@
-import { maskSecrets } from '../channels/channel-loop.js'
+import { maskSecrets } from '@getloopscale/loopzero-gateway'
 import { Security } from '@getloopscale/loopzero-sdk'
 import type { AgentStreamEvent } from '@getloopscale/loopzero-agents/bridge'
 
