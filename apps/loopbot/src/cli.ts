@@ -153,6 +153,8 @@ const USAGE = `usage: loopbot <command>
   loopbot hooks list       the project hooks in .loopzero/settings.json: event, fingerprint, approved or not approved; exit 1 when none
   loopbot sessions list|show <id>|export <id> [--json]
                             list the chat sessions, show one's summary, or print its messages (an id prefix is enough)
+  loopbot sessions gc [--dry-run] [--days <n>]
+                            remove chat transcripts older than the retention (LOOPBOT_TRANSCRIPT_RETENTION_DAYS, default 30); --dry-run lists them
   loopbot sessions share <id> --to <dir> | open <id> --from <dir>
                             share a session read-only with another instance through <dir>, or open one shared with you
   loopbot transcripts list|show <id>|export <id> [--json]
