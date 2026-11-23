@@ -496,8 +496,10 @@ const COMMANDS: Readonly<Record<string, Command>> = {
       throw new UsageError(
         'loopbot skills: expected search <term>, install <name>[@<version>] or publish <dir>',
       )
-    const registry = (io.env.LOOPBOT_SKILLS_REGISTRY ?? '').trim()
-    const token = (io.env.LOOPBOT_SKILLS_TOKEN ?? '').trim()
+    const env = { ...io.env }
+    loadConfiguration(env, io.homeDir)
+    const registry = (env.LOOPBOT_SKILLS_REGISTRY ?? '').trim()
+    const token = (env.LOOPBOT_SKILLS_TOKEN ?? '').trim()
     try {
       if (registry === '') throw new LoopBotConfigError('LOOPBOT_SKILLS_REGISTRY is not set')
       if (token === '') throw new LoopBotConfigError('LOOPBOT_SKILLS_TOKEN is not set')
