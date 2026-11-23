@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 
 import { replaceFileAtomic } from '@getloopscale/loopzero-sdk/persistence'
 
-import { bearerCheck } from '../control-plane/bearer.js'
+import { bearerCheck } from '@getloopscale/loopzero-http/guards'
 import type { Envelope } from './relay-crypto.js'
 
 /**
