@@ -16,6 +16,7 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ## [Unreleased]
 
+- The `Bash`, `Edit` and `ApplyPatch` headers come from `toolPresentation` with `aliases` (`shell_exec`, `edit_file`, `apply_patch`); LoopCode keeps the one-line command, the `file`/`files` fallbacks, the patch +/- counts, the refusal wording and the other headers. The `ToolPresentation` → `{formatToolHeader, formatToolResult}` adapter is not in `@getloopscale/loopzero-tui` yet (loopzero-tui#295), so the body and approval tables stay LoopCode's own (#2722).
 - Maintenance: the unused `join` import in `managed-settings.ts` is gone, and `createTuiSession` loads its initial config through a helper (`loadConfigOrConfined`) with the same confined fallback (#2845).
 - A refused tool call is recognised by the typed `refusal` on the event (`@getloopscale/loopzero-tui` 0.83.4), not by marker text or exit code 126 in its output; `human` and `timeout` read as `Rejected`, `policy` and `hook` as `Blocked` (#2721). A call that carries marker text or exit code 126 but no typed `refusal` now renders as an ordinary failure, and the Bash "rejected — nothing ran" body is gone (the framework's `errorText` is shown). Not verified: that the typed refusal reaches the TUI parts on the in-process presenter path; the test feeds a part carrying `refusal` to `messagesToAgentEvents`.
 - `loopcode doctor` derives the credential state with `credentialState` from `@getloopscale/loopzero-agents/doctor`; the local `credentialState` is gone.
