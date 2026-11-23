@@ -167,6 +167,30 @@ describe('loopbot sessions gc', () => {
   })
 })
 
+describe('collectTranscripts protection by the real file (#2746)', () => {
+  it('keeps a legacy-named, a forked and a held transcript, and collects the retired one', async () => {
+    const { workspace, paths } = setup({ ...FILES, 'newest-g0': 1 })
+    const dir = join(paths['loopbot-c-g0']!, '..')
+    const forkFile = join(dir, 'a-fork.jsonl') // rows name its source, file name is not the id's
+    writeFileSync(
+      forkFile,
+      `${JSON.stringify({ type: 'user', sessionId: 'loopbot-b-g1', message: { content: [] } })}\n`,
+    )
+    const old = new Date(Date.now() - 90 * DAY)
+    utimesSync(forkFile, old, old)
+    const result = await collectTranscripts(
+      { workspace, generations: await generations(), heldIds: () => ['loopbot-b-g1'] },
+      30,
+      true,
+    )
+    expect(existsSync(forkFile)).toBe(true) // no owner: kept
+    expect(existsSync(paths['loopbot-b-g1']!)).toBe(true) // held
+    expect(existsSync(paths['loopbot-c-g0']!)).toBe(false) // retired, nobody holds it
+    expect(result.removed).toContain('loopbot-c-g0')
+  })
+})
+
+
 describe('startTranscriptSweeper', () => {
   it('collects once at start and reports through write', async () => {
     const { workspace, paths } = setup({ ...FILES, 'loopbot-d-g0': 90 })
