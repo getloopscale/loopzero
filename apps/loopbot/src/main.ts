@@ -5,9 +5,9 @@ import { homedir } from 'node:os'
 
 import { Agent } from '@getloopscale/loopzero-sdk'
 import type { SDKAgent } from '@getloopscale/loopzero-sdk'
+import { resolveSecretRefs } from '@getloopscale/loopzero-agents/auth'
 
 import { startLoopBot } from './composition.js'
-import { resolveSecretRefs } from './secret-refs.js'
 import { createObjectGenerator } from './workflows/object-generator.js'
 import type { AgentImport, LoopBotAgentOptions } from './agent/create-agent.js'
 import { type CreateAgent, createAgentFactory, createChannelAgentFactory } from './control-plane/agent-factory.js'
