@@ -7,6 +7,7 @@
     "strict": true,
     "paths": {
       "@getloopscale/loopzero-http": ["../http/src/index.ts"],
+      "@getloopscale/loopzero-http/guards": ["../http/src/guards-entry.ts"],
       "@getloopscale/loopzero-http/runtime/node": ["../http/src/runtime-node.ts"],
       "@getloopscale/loopzero-presenter/wire": ["../presenter/src/wire/index.ts"],
       "@getloopscale/loopzero-presenter": ["../presenter/src/index.ts"]
