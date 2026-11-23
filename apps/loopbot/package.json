@@ -68,6 +68,7 @@
     "@getloopscale/loopzero-gateway-zalo": "0.3.0",
     "@getloopscale/loopzero-host": "workspace:*",
     "@getloopscale/loopzero-http": "workspace:*",
+    "@getloopscale/loopzero-plugin-voice": "0.12.0",
     "@getloopscale/loopzero-presenter": "workspace:*",
     "pg": "8.23.0",
     "@getloopscale/loopzero-sdk": "11.0.0",
