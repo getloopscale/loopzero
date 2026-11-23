@@ -2,7 +2,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSyn
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { getLoopZeroHome } from '@getloopscale/loopzero-sdk/internal/persistence'
+import { transcriptRoot } from '@getloopscale/loopzero-sdk/persistence'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { LoopBotConfigError } from '../src/control-plane/errors.js'
@@ -85,8 +85,11 @@ describe('applyInstance', () => {
     const profiled = resolveInstance({ ...process.env, LOOPBOT_PROFILE: 'a' }, { homeDir: home })
     applyInstance(profiled, process.env)
     const dir = profiled.directory!
-    expect(getLoopZeroHome(home)).toBe(dir)
-    expect(getLoopZeroHome(tmpdir())).toBe(dir)
+    // `getLoopZeroHome` left the public surface with `internal/persistence` (SDK 6): the home-anchored
+    // `transcriptRoot` is the public resolver, and it must follow the profile whatever HOME is.
+    expect(transcriptRoot()).toBe(dir)
+    process.env.HOME = tmpdir()
+    expect(transcriptRoot()).toBe(dir)
     expect(process.env.LOOPZERO_AUTH_HOME).toBe(dir)
     expect(process.env.LOOPBOT_STATE_DIR).toBe(join(dir, 'state'))
   })
