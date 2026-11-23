@@ -40,9 +40,9 @@ describe('createThemeController', () => {
   })
 
   it('rejects an invalid theme prop', () => {
-    expect(() => createThemeController('nope' as LoopZeroThemeProp)).toThrow()
+    expect(() => createThemeController('nope' as LoopZeroThemeProp)).toThrow(/unknown theme "nope"/)
     const c = createThemeController('dark')
-    expect(() => c.set('nope' as LoopZeroThemeProp)).toThrow()
+    expect(() => c.set('nope' as LoopZeroThemeProp)).toThrow(/unknown theme "nope"/)
     expect(c.get()).toBe('dark')
   })
 })
