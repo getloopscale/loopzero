@@ -4,14 +4,13 @@ import { mkdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { redactSecrets } from '@getloopscale/loopzero-gateway'
-import { createWebhookHandler } from '@getloopscale/loopzero-gateway'
-import type { BuiltChannel, ChannelDescriptor, PlatformName } from '@getloopscale/loopzero-gateway'
+import { createFilePairingStore, createWebhookHandler } from '@getloopscale/loopzero-gateway'
+import type { BuiltChannel, ChannelDescriptor, PairingStore, PlatformName } from '@getloopscale/loopzero-gateway'
 import { Agent } from '@getloopscale/loopzero-sdk'
 import type { AgentOptions, CustomTool, Plugin, SDKAgent } from '@getloopscale/loopzero-sdk'
 
 import { createContainer } from './agent-container.js'
 import { LoopBotConfigError } from './control-plane/errors.js'
-import { createPairingStore, type PairingStore } from './authorization/pairing-store.js'
 import {
   type AuthorizationPolicy,
   isAuthenticatedSender,
@@ -19,7 +18,8 @@ import {
   parseAuthorizationPolicy,
 } from './authorization/policy.js'
 import { type AdapterBuildOptions, adapterBuilders } from './channels/adapter-factory.js'
-import { maskSecrets, startChannelLoop } from './channels/channel-loop.js'
+import { maskSecrets } from '@getloopscale/loopzero-gateway'
+import { startChannelLoop } from './channels/channel-loop.js'
 import type { RetryPolicy } from './channels/channel-loop.js'
 import { channelHooks } from './channel-hooks.js'
 import { createChatExecApproval } from './channels/exec-approval-chat.js'
@@ -263,7 +263,7 @@ export function composeLoopBot(options: LoopBotOptions): ComposedLoopBot {
   // SDK error): masked here as the loop masks its own lines, whatever stream the caller writes to.
   const maskedWrite = (line: string): void => options.write(redactSecrets(maskSecrets(line, secrets)))
   // The store exists only with a state directory; the hook runs without one under the other policies.
-  const pairing = options.pairing ?? pairingStoreFor(policy, maskedWrite)
+  const pairing = options.pairing ?? pairingStoreFor(policy)
   const usage = createUsageHook({ keyOf: chat.keyOf })
   const model = options.env.LOOPBOT_MODEL
   const ackReaction = readAckReaction(options.env)
@@ -433,11 +433,16 @@ function execApprovalFor(given: LoopBotOptions['execApproval'], stateDir: string
 }
 
 /** The store of `policy.stateDir`, or none without one. Throws on a state file it cannot read. */
-function pairingStoreFor(
-  policy: AuthorizationPolicy,
-  write: (line: string) => void,
-): PairingStore | undefined {
-  return policy.stateDir === undefined ? undefined : createPairingStore({ dir: policy.stateDir, write })
+export function pairingStoreFor(policy: AuthorizationPolicy): PairingStore | undefined {
+  if (policy.stateDir === undefined) return undefined
+  const path = join(policy.stateDir, 'pairing.json')
+  try {
+    // Created at start, so a missing directory is not discovered at the first approval.
+    mkdirSync(policy.stateDir, { recursive: true, mode: 0o700 })
+    return createFilePairingStore({ dir: policy.stateDir })
+  } catch (error) {
+    throw new LoopBotConfigError(`${path} cannot be used as the pairing file: ${describeError(error)}; fix or remove it`, { variable: 'LOOPBOT_STATE_DIR' })
+  }
 }
 
 /**
@@ -589,8 +594,9 @@ async function startComposed(given: StartOptions, shared: { browser?: SharedBrow
   }
   const stderr = logged(options.stderr ?? lineWriter(streams[streams.length - 1]))
   // Loaded before the start line, the mask and the shutdown: an unreadable pairing file leaves nothing behind.
-  const secrets = resolvePlatforms(options.env).secrets
-  const pairing = pairingStoreFor(policy, (line) => stderr(redactSecrets(maskSecrets(line, secrets))))
+  // A bad platform setting throws here, before the pairing file is read or anything is installed.
+  resolvePlatforms(options.env)
+  const pairing = pairingStoreFor(policy)
   // First, once every setting is checked: the line holds a label and a directory, never a secret.
   const instance = announceInstance(options.instance, stderr, options.importedLine)
   const mask = installOutputMask(secretValues, streams)
