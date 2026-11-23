@@ -58,7 +58,7 @@
     "@getloopscale/loopzero-gateway-slack": "0.7.0",
     "@getloopscale/loopzero-gateway-sms": "0.7.0",
     "@getloopscale/loopzero-gateway-teams": "0.8.0",
-    "@getloopscale/loopzero-gateway-telegram": "0.4.0",
+    "@getloopscale/loopzero-gateway-telegram": "0.14.0",
     "@getloopscale/loopzero-gateway-tlon-urbit": "0.2.0",
     "@getloopscale/loopzero-gateway-wechat": "0.3.0",
     "@getloopscale/loopzero-gateway-wecom": "0.3.0",
