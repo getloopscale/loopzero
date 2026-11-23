@@ -10,7 +10,10 @@ import {
   forkSessionBeforeUserTurn,
   readUserTurnPreviewsAsync,
 } from '@loopcode/agent/session'
-import { SENTINEL } from './backtrack-select.js'
+import { CLOSED_BACKTRACK } from '@getloopscale/loopzero-tui'
+
+/** `selected` of an armed ladder with nothing chosen yet — the framework's own value. */
+export const SENTINEL = CLOSED_BACKTRACK.selected
 import type { ToastPayload } from '../screen-types.js'
 
 export interface PrimeBacktrackDeps {
