@@ -54,7 +54,7 @@ describe('the instance start line', () => {
     const home = mkdtempSync(join(tmpdir(), 'loopbot-start-line-'))
     homes.push(home)
     const instance = resolveInstance({ LOOPBOT_PROFILE: name }, { homeDir: home })
-    applyInstance(instance, {})
+    await applyInstance(instance, {})
     const profiled = await start(instance)
     expect(profiled.firstLine).toBe(
       `loopbot-${name}: instance started, profile directory ${home}/.loopzero/profiles/${name}`,

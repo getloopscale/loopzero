@@ -19,6 +19,8 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 - `@getloopscale/loopzero-sdk-tools` moves from 0.29.0 to 0.34.0, so the computer tool, the XWD helpers, `resolveWebSearchAdapter` and `baseDir` on the patch and edit tools are reachable from the app (#2696).
 ### Changed
 
+- The profile of `LOOPBOT_PROFILE` is now resolved and applied by the SDK's `resolveProfile` and `applyProfile` (`@getloopscale/loopzero-sdk/persistence`); the app keeps the name message, the conflict refusal before the instance lock and `LoopBotConfigError` (#2715).
+
 - Session generations (`sessions.json`) are read and written by the SDK's `jsonGenerations`; the app no longer defines the file format. The file is the same, and an unreadable or foreign file is still refused with a `LoopBotConfigError` naming it (#2709).
 
 - `@getloopscale/loopzero-gateway` is pinned at 0.30.0 (was 0.25.0). It brings `keys` on `scopedStrategy`, `reconnect.retryFalse` with the late-connect `failed` event, and `messages` on `createAccessPolicyHook`; the app code that these replace is left for later issues (#2703).

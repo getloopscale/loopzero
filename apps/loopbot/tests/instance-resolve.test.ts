@@ -74,7 +74,9 @@ describe('resolveInstance', () => {
   it('refuses a profile name outside the pattern without printing it', () => {
     for (const name of ['../x', '/abs', 'A', 'a_b', '-a', 'a'.repeat(17)]) {
       const error = refusal({ LOOPBOT_PROFILE: name })
-      expect(error.message).toBe('LOOPBOT_PROFILE must match ^[a-z0-9][a-z0-9-]{0,15}$')
+      expect(error.message).toBe(
+        'LOOPBOT_PROFILE must be 1 to 16 lowercase letters, digits or hyphens, starting with a letter or digit',
+      )
       expect(error.variable).toBe('LOOPBOT_PROFILE')
     }
     expect(resolveInstance({ LOOPBOT_PROFILE: 'a'.repeat(16) }, { homeDir: HOME }).label).toBe(`loopbot-${'a'.repeat(16)}`)
@@ -98,7 +100,7 @@ describe('resolveInstance', () => {
   })
 
   it('reports the name before a conflict', () => {
-    expect(refusal({ LOOPBOT_PROFILE: '../x', LOOPZERO_HOME: '/x' }).message).toContain('must match')
+    expect(refusal({ LOOPBOT_PROFILE: '../x', LOOPZERO_HOME: '/x' }).message).toContain('must be 1 to 16')
   })
 
   it('resolves a padded profile name to its trimmed form', () => {
