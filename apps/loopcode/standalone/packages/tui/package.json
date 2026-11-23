@@ -12,7 +12,7 @@
     "@loopcode/shared": "link:../shared",
     "@getloopscale/loopzero-agents": "17.0.0",
     "@getloopscale/loopzero-agents-pty": "0.2.1",
-    "@getloopscale/loopzero-sdk": "11.0.0",
+    "@getloopscale/loopzero-sdk": "12.0.0",
     "@getloopscale/loopzero-tui": "^0.83.4",
     "ink": "^7.1.0",
     "lowlight": "^3.0.0",
