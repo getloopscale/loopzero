@@ -16,6 +16,7 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ## [Unreleased]
 
+- `loopcode doctor` derives the credential state with `credentialState` from `@getloopscale/loopzero-agents/doctor`; the local `credentialState` is gone.
 - The directory trust and hook review gates render `WorkspaceTrustPrompt` and `HookReviewPrompt` over `useWorkspaceConsent` from `@getloopscale/loopzero-tui`; the consent state and hook-decision modules are gone, and a hook command is shown with control characters escaped (#2724).
 - Each built-in command is declared once with its description and action, and the composer's `/` menu comes from `registry.palette()`; `BUILTIN_COMMANDS` is gone (#2725).
 - The credential source stays the framework's typed `SourceOrigin` from resolution to the TUI footer; `toLocalSource` and the regular expression in `credential-helpers.ts` that rebuilt it from a string are gone.
