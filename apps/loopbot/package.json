@@ -56,7 +56,7 @@
     "@getloopscale/loopzero-gateway-raft": "0.2.0",
     "@getloopscale/loopzero-gateway-signal": "0.3.0",
     "@getloopscale/loopzero-gateway-slack": "0.7.0",
-    "@getloopscale/loopzero-gateway-sms": "0.6.0",
+    "@getloopscale/loopzero-gateway-sms": "0.7.0",
     "@getloopscale/loopzero-gateway-teams": "0.8.0",
     "@getloopscale/loopzero-gateway-telegram": "0.4.0",
     "@getloopscale/loopzero-gateway-tlon-urbit": "0.2.0",
