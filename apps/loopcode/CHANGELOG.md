@@ -41,6 +41,7 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ### Changed
 
+- The runtime theme switch (`/theme`) is driven by a `createThemeController` held by `ThemedSurface`, and `theme-session.tsx` no longer keeps its own `useSyncExternalStore` slot. `@getloopscale/loopzero-tui` 0.83.4 has no controller, so a local pnpm patch (`patches/@getloopscale__loopzero-tui@0.83.4.patch`, root and standalone) backports one that accepts any theme prop — a built-in name, an override, or `{base, override}` — and `<LoopZeroTUIProvider controller>`. Drop the patch when `loopzero-tui` ships a controller that takes theme objects (getloopscale/loopzero-tui#294); it must be removed once that release lands.
 - The standalone consumer pins `@getloopscale/loopzero-sdk` 11.0.0 (`standalone/released.json`, the three manifests and the lockfile), so the registry-consumer check passes against the current SDK.
 - `sessions gc` now runs through the shared `sessionsGcCommand` from `@getloopscale/loopzero-agents/commands`; the registry and live-session protections and the output are unchanged.
 
