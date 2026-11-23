@@ -142,7 +142,8 @@ shell, gates each side-effecting tool behind an approval, and loads project MCP 
 hooks only when the trust posture grants `projectSettings`.
 
 ```ts
-import { applyCapabilities, codingAgentPreset, ModelCapability } from '@getloopscale/loopzero-agents'
+import { applyCapabilities, ModelCapability } from '@getloopscale/loopzero-agents'
+import { codingAgentPreset } from '@getloopscale/loopzero-agents/presets'
 import { resolveTrustPosture } from '@getloopscale/loopzero-sdk'
 
 const draft = applyCapabilities([
