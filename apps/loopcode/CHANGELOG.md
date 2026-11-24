@@ -16,6 +16,7 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ## [Unreleased]
 
+- `web_search` is chosen by `resolveWebSearchAdapter` from `@getloopscale/loopzero-agents/tools`: `BRAVE_API_KEY`, `TAVILY_API_KEY` and `LOOPZERO_SEARCH=searxng:<url>` now enable it, and `LOOPZERO_SEARCH=off` disables it. A generic endpoint now needs `LOOPZERO_SEARCH_API_KEY` as well as `LOOPZERO_SEARCH_API_URL`, so a key-less endpoint stops working, and an unknown `LOOPZERO_SEARCH` value fails agent construction (#2926).
 - The `ask` verdict of the `permissions` plugin is answered by `onAskForPolicy` from `@getloopscale/loopzero-agents`; `askGateFor` is removed and the refusal wording stays here as `refusalMessage` (#2905).
 - The `LOOPZERO_HOME` entry in `ENV_KNOBS` cites one resolvable reader (`backtrack.ts:transcriptRootHint`) instead of a comma-joined list the path-existence invariant could not resolve (#2982).
 - Headless approval is decided by `approvalPostureFor` from `@getloopscale/loopzero-agents`; `resolveHeadlessApproval` and `headlessApprovalPosture` keep only the remediation and `danger-full-access` wording, and take a full `SandboxPosture` (#2903).
