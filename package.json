@@ -155,7 +155,6 @@
     },
     "patchedDependencies": {
       "@getloopscale/loopzero-sdk@13.0.0": "patches/@getloopscale__loopzero-sdk@13.0.0.patch",
-      "@getloopscale/loopzero-tui@0.83.4": "patches/@getloopscale__loopzero-tui@0.83.4.patch",
       "@vitest/utils@4.1.12": "patches/@vitest__utils@4.1.12.patch"
     }
   },
