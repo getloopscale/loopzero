@@ -1,5 +1,6 @@
 import { daemonCommands, serviceBackend, type ServiceBackend, UnsupportedPlatformError } from '@getloopscale/loopzero-host/service'
 
+import { loopbotConfig } from './config-file.js'
 import { describeError } from './control-plane/errors.js'
 import { type DaemonIo, checkInstallable, logPath, resolveTarget } from './daemon-common.js'
 import type { Runner } from './run-command.js'
@@ -49,14 +50,14 @@ export async function daemonInstall(io: DaemonIo, runner: Runner): Promise<numbe
   const target = checkInstallable(io)
   if (target === undefined) return 1
   return attempt(io, () =>
-    // A task carries no environment, so on Windows the entry takes the instance as arguments (`entry-arguments.ts`).
+    // A task carries no environment, so on Windows the entry takes the instance as arguments.
     commandsFor(io, runner, backend).install({
       label: target.label,
       description: `LoopBot (${target.label})`,
       command: io.nodePath,
       args: [io.entry],
       env: { LOOPBOT_CONFIG: target.configPath, ...(target.profile === undefined ? {} : { LOOPBOT_PROFILE: target.profile }) },
-      entryArgs: () => ['--config', target.configPath, ...(target.profile === undefined ? [] : ['--profile', target.profile])],
+      entryArgs: () => loopbotConfig.entryArgs({ LOOPBOT_CONFIG: target.configPath, ...(target.profile === undefined ? {} : { LOOPBOT_PROFILE: target.profile }) }, io.homeDir),
       workingDirectory: target.workingDirectory,
     }),
   )
