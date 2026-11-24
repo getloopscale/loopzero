@@ -8,6 +8,7 @@ import { dirname } from 'node:path'
 import { Agent } from '@getloopscale/loopzero-sdk'
 import type { SDKAgent } from '@getloopscale/loopzero-sdk'
 import { resolveSecretRefs } from '@getloopscale/loopzero-agents/auth'
+import { exitAfterFlush } from '@getloopscale/loopzero-agents/commands'
 import { teeOutput } from '@getloopscale/loopzero-host'
 import { InstanceConfigError } from '@getloopscale/loopzero-host/instance-config'
 import { restartSelf, waitForPredecessor } from '@getloopscale/loopzero-host/service'
@@ -36,7 +37,6 @@ import {
   readImportAtStart,
   requireImportedMcp,
 } from './migration/import-start.js'
-import { exitAfterFlush } from './exit-after-flush.js'
 import { applyProxyEnvironment } from './ops/proxy.js'
 import {
   readTelemetrySettings,
