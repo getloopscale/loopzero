@@ -1,5 +1,7 @@
 import { hostname as osHostname } from 'node:os'
 
+import { DiscoveryError } from '@getloopscale/loopzero-host/discovery'
+
 import { isLoopback } from '../control-plane/bind.js'
 import type { ControlPlaneHandle } from '../control-plane/listener.js'
 import { type DiscoveryMode, type PublisherFactory, type ServicePublisher, LoopBotDiscoveryError } from './publisher.js'
@@ -37,7 +39,9 @@ export function serviceName(hostname: string, port: number): string {
 }
 
 function discoveryErrorOf(error: unknown, route: LoopBotDiscoveryError['route']): LoopBotDiscoveryError {
-  return error instanceof LoopBotDiscoveryError ? error : new LoopBotDiscoveryError(error, route)
+  if (error instanceof LoopBotDiscoveryError) return error
+  if (error instanceof DiscoveryError) return new LoopBotDiscoveryError(error.cause, error.route)
+  return new LoopBotDiscoveryError(error, route)
 }
 
 /** Run one withdrawal step, resolving once it settles or once the bound passes, whichever is first. */

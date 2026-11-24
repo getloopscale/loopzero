@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `@getloopscale/loopzero-host/discovery-bonjour`: `createBonjourPublisher`, an optional `bonjour-service` adapter that reports socket, send and name-conflict errors. `announceService` takes `onError`, and `ServicePublisher` an optional `onError` subscription (#2948).
+
 ## [@getloopscale/loopzero-agents 17.5.0, create-loopzero 3.3.2, @getloopscale/loopzero-host 0.3.2, @getloopscale/loopzero-presenter 0.18.2, loopzero 0.87.0] - 2026-11-23
 
 ### Added
