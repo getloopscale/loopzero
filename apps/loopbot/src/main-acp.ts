@@ -5,15 +5,15 @@ import { homedir } from 'node:os'
 
 import { resolveSecretRefs } from '@getloopscale/loopzero-agents/auth'
 import { serveAcp } from '@getloopscale/loopzero-acp'
+import { InstanceConfigError } from '@getloopscale/loopzero-host/instance-config'
 import { Agent } from '@getloopscale/loopzero-sdk'
 import type { SDKAgent } from '@getloopscale/loopzero-sdk'
 
 import type { LoopBotAgentOptions } from './agent/create-agent.js'
-import { loadConfiguration } from './config-file.js'
+import { loadConfiguration, loopbotConfig } from './config-file.js'
 import { createAgentFactory } from './control-plane/agent-factory.js'
 import type { CreateAgent } from './control-plane/agent-factory.js'
 import { describeError } from './control-plane/errors.js'
-import { parseEntryArguments } from './entry-arguments.js'
 import { applyInstance, resolveInstance } from './instance.js'
 
 /**
@@ -28,9 +28,11 @@ function fail(error: unknown): never {
 }
 
 try {
-  const parsed = parseEntryArguments(process.argv.slice(2), process.env)
-  if (!parsed.ok) {
-    process.stderr.write(`loopbot: ${parsed.error}\n`)
+  try {
+    loopbotConfig.applyEntryArgs(process.argv.slice(2), process.env)
+  } catch (error) {
+    if (!(error instanceof InstanceConfigError)) throw error
+    process.stderr.write(`loopbot: ${error.message}\n`)
     process.exit(2)
   }
   loadConfiguration(process.env, homedir())

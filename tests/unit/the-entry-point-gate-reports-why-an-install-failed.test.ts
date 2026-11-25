@@ -13,7 +13,13 @@
  */
 import { describe, expect, it } from 'vitest'
 
-import { describeCommandFailure, runWithOneRetry } from '../../scripts/describe-command-failure.mjs'
+import {
+  describeCommandFailure,
+  missingPackage,
+  peerSpecs,
+  specForMissing,
+  runWithOneRetry,
+} from '../../scripts/describe-command-failure.mjs'
 
 const LONG_ARGV = `npm install ${'/tmp/load-siblings-abcdef/loopzero-presenter-1.0.0.tgz '.repeat(6)}`
 const NPM_STDERR = [
@@ -71,5 +77,64 @@ describe('the entry-point gate reports why an install failed', () => {
 
     expect(() => runWithOneRetry(attempt, () => {})).toThrow(/ECONNRESET[\s\S]*ECONNRESET/)
     expect(calls).toBe(2)
+  })
+})
+
+describe('the entry-point gate installs the peers a consumer owes', () => {
+  it('test_a_required_loopzero_peer_not_packed_installs_at_its_declared_range', () => {
+    const specs = peerSpecs(
+      {
+        peerDependencies: {
+          '@getloopscale/loopzero-sdk': '>=12.0.0 <14',
+          '@getloopscale/loopzero-gateway': '>=0.30.0 <1',
+          'bonjour-service': '1.4.4',
+          react: '>=18',
+        },
+        peerDependenciesMeta: { '@getloopscale/loopzero-gateway': { optional: true } },
+      },
+      new Set(),
+    )
+
+    expect(specs).toContain('@getloopscale/loopzero-sdk@>=12.0.0 <14')
+    expect(specs).toContain('react@18')
+    expect(specs.some((s) => s.startsWith('@getloopscale/loopzero-gateway'))).toBe(false)
+  })
+
+  it('test_a_packed_sibling_peer_is_left_to_its_tarball', () => {
+    const specs = peerSpecs(
+      { peerDependencies: { '@getloopscale/loopzero-agents': '^1.0.0' } },
+      new Set(['@getloopscale/loopzero-agents']),
+    )
+
+    expect(specs).toEqual([])
+  })
+})
+
+describe('the entry-point gate supplies what an entry imports and the consumer owes', () => {
+  const manifest = {
+    peerDependencies: { '@getloopscale/loopzero-gateway': '>=0.30.0 <1', '@getloopscale/loopzero-sdk': '>=12.0.0 <14' },
+    peerDependenciesMeta: { '@getloopscale/loopzero-gateway': { optional: true } },
+  }
+  const tarballs = new Map([['@getloopscale/loopzero-presenter', '/tmp/presenter.tgz']])
+
+  it('test_the_missing_package_is_read_from_node_stderr', () => {
+    expect(
+      missingPackage(
+        "Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@getloopscale/loopzero-gateway' imported",
+      ),
+    ).toBe('@getloopscale/loopzero-gateway')
+    expect(missingPackage('SyntaxError: boom')).toBeUndefined()
+  })
+
+  it('test_an_optional_peer_is_installed_at_its_range_and_a_packed_sibling_from_its_tarball', () => {
+    expect(specForMissing('@getloopscale/loopzero-gateway', manifest, tarballs)).toBe(
+      '@getloopscale/loopzero-gateway@>=0.30.0 <1',
+    )
+    expect(specForMissing('@getloopscale/loopzero-presenter', manifest, tarballs)).toBe('/tmp/presenter.tgz')
+  })
+
+  it('test_an_undeclared_dependency_is_not_supplied', () => {
+    expect(specForMissing('left-pad', manifest, tarballs)).toBeUndefined()
+    expect(specForMissing('@getloopscale/loopzero-sdk', manifest, tarballs)).toBeUndefined()
   })
 })
