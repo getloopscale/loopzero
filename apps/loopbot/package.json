@@ -42,7 +42,7 @@
     "@getloopscale/loopzero-agents-pty": "workspace:*",
     "@getloopscale/loopzero-di": "0.3.1",
     "@getloopscale/loopzero-di-agent": "0.6.0",
-    "@getloopscale/loopzero-gateway": "0.31.0",
+    "@getloopscale/loopzero-gateway": "0.33.0",
     "@getloopscale/loopzero-gateway-agent": "0.6.0",
     "@getloopscale/loopzero-gateway-discord": "0.8.0",
     "@getloopscale/loopzero-gateway-email": "0.6.0",
