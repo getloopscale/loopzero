@@ -8,7 +8,9 @@ import { dirname } from 'node:path'
 import { Agent } from '@getloopscale/loopzero-sdk'
 import type { SDKAgent } from '@getloopscale/loopzero-sdk'
 import { resolveSecretRefs } from '@getloopscale/loopzero-agents/auth'
+import { exitAfterFlush } from '@getloopscale/loopzero-agents/commands'
 import { teeOutput } from '@getloopscale/loopzero-host'
+import { InstanceConfigError } from '@getloopscale/loopzero-host/instance-config'
 import { restartSelf, waitForPredecessor } from '@getloopscale/loopzero-host/service'
 
 import { startLoopBot } from './composition.js'
@@ -19,9 +21,8 @@ import {
   createAgentFactory,
   createChannelAgentFactory,
 } from './control-plane/agent-factory.js'
-import { loadConfiguration } from './config-file.js'
+import { loadConfiguration, loopbotConfig } from './config-file.js'
 import { watchConfiguration } from './ops/hot-reload.js'
-import { parseEntryArguments } from './entry-arguments.js'
 import { describeError } from './control-plane/errors.js'
 import {
   claimInstance,
@@ -36,7 +37,6 @@ import {
   readImportAtStart,
   requireImportedMcp,
 } from './migration/import-start.js'
-import { exitAfterFlush } from './exit-after-flush.js'
 import { applyProxyEnvironment } from './ops/proxy.js'
 import {
   readTelemetrySettings,
@@ -78,9 +78,11 @@ let imported: AgentImport | undefined
 let telemetry: RegisteredTelemetry
 try {
   // The arguments first: a scheduled task passes its configuration as arguments, not as environment.
-  const parsed = parseEntryArguments(process.argv.slice(2), process.env)
-  if (!parsed.ok) {
-    process.stderr.write(`loopbot: ${parsed.error}\n`)
+  try {
+    loopbotConfig.applyEntryArgs(process.argv.slice(2), process.env)
+  } catch (error) {
+    if (!(error instanceof InstanceConfigError)) throw error
+    process.stderr.write(`loopbot: ${error.message}\n`)
     process.exit(2)
   }
   // The configuration file next (B-374): it fills only what the environment leaves unset.

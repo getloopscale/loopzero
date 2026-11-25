@@ -1,9 +1,11 @@
 import { randomBytes } from 'node:crypto'
+import { mkdirSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
 
 import { InstanceConfigError, defineInstanceConfig } from '@getloopscale/loopzero-host/instance-config'
+import { withFileLock } from '@getloopscale/loopzero-sdk/persistence'
 
 import { LoopBotConfigError } from './control-plane/errors.js'
-import { serializedPerFile } from './serial-queue.js'
 
 /**
  * LoopBot's configuration file (B-374, plan D2), declared once with `defineInstanceConfig`: the
@@ -111,13 +113,13 @@ export function assertWritable(entries: Readonly<Record<string, string>>): void 
  */
 export async function writeConfiguration(path: string, entries: Readonly<Record<string, string>>, options: { readonly force: boolean }): Promise<void> {
   assertWritable(entries)
-  // Two calls in one process are queued per path, so the second checks for the file only after the first
-  // has finished and is the one refused without `force`.
-  await serializedPerFile(path, async () => {
-    try {
-      await loopbotConfig.write(path, entries, options)
-    } catch (error) {
-      throw asConfigError(error, path)
-    }
-  })
+  // Two calls, in this process or another, are locked per path, so the second checks for the file only
+  // after the first has finished and is the one refused without `force`. The lock file sits beside the
+  // target, so the directory exists first.
+  try {
+    mkdirSync(dirname(path), { recursive: true, mode: 0o700 })
+    await withFileLock(resolve(path), () => loopbotConfig.write(path, entries, options))
+  } catch (error) {
+    throw asConfigError(error, path)
+  }
 }
