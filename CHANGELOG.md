@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [@getloopscale/loopzero-agents 17.6.0, create-loopzero 3.3.3, @getloopscale/loopzero-host 0.4.0] - 2026-11-25
+
 ### Added
 
 - `@getloopscale/loopzero-agents/config`: `loadInstructionTree` returns `found` and `chars`, and `budget.omissionNotice` appends a notice block when `maxChars` cuts; `render`, `separator` and `also` measure the ceiling on the rendered text across several bases (#2904).
