@@ -78,7 +78,7 @@
     "undici": "7.30.1"
   },
   "peerDependencies": {
-    "@getloopscale/loopzero-sdk": ">=12.0.0 <14",
+    "@getloopscale/loopzero-sdk": ">=12.0.0 <16",
     "bonjour-service": "1.4.4",
     "@getloopscale/loopzero-gateway": ">=0.33.0 <1"
   },
@@ -92,7 +92,7 @@
   },
   "devDependencies": {
     "@getloopscale/loopzero-gateway": "0.33.0",
-    "@getloopscale/loopzero-sdk": ">=12.0.0 <14",
+    "@getloopscale/loopzero-sdk": ">=12.0.0 <16",
     "bonjour-service": "1.4.4",
     "tsup": "^8.5.1",
     "typescript": "^5.9.3",
