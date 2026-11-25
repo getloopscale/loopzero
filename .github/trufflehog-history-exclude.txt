@@ -1,0 +1,1 @@
+^apps/loopbot/tests/proxy\.test\.ts$
