@@ -5,14 +5,14 @@
 <h1 align="center">Build the app your agent lives in.</h1>
 
 <p align="center">
-  The open-source TypeScript stack for agent products. Build your own coding agent,<br>
-  your own assistant on WhatsApp and Slack, or a web product with an agent inside.<br>
-  Runtime, interface, chat platforms and deploy come in the box.
+  LoopZero exists to raise the bar for building agents.<br>
+  Build your own coding agent. Build your own assistant on WhatsApp and Slack.<br>
+  Build a web product with an agent inside. Or use ours today: LoopCode and LoopClaw ship in this repository.
 </p>
 
 <p align="center">
   <a href="#start-in-one-command"><strong>Quick start</strong></a> ·
-  <a href="#three-products-you-can-build"><strong>What you can build</strong></a> ·
+  <a href="#build-your-own-or-use-ours"><strong>What you can build</strong></a> ·
   <a href="#the-code"><strong>The code</strong></a> ·
   <a href="#the-ecosystem"><strong>Ecosystem</strong></a> ·
   <a href="docs/guide.md"><strong>Guide</strong></a>
@@ -39,13 +39,17 @@
   </tr>
 </table>
 
-## Three products you can build
+## Build your own, or use ours
 
-Tools like Claude Code, Codex, Hermes Agent and OpenClaw are each an agent loop with a product built around it: an interface, tools, permissions, memory, sessions, channels. LoopZero is that surrounding product as open-source parts. Two complete products built with those parts ship in this repository, and you can run, read and fork both.
+Every agent product people love is a model loop wrapped in a lot of product: an interface, tools, permissions, memory, sessions, channels. The loop is a weekend. The product around it takes a team months, and that is the part LoopZero hands you as open-source TypeScript you own.
 
-### Your own coding agent
+The goal is to make a serious agent the work of days, and good enough to ship under your name.
 
-[**LoopCode**](apps/loopcode) is a terminal coding agent in the style of Claude Code, built on this framework.
+Two finished products in this repository are the proof. Use them as they are, or fork them and make them yours.
+
+### Build your own coding agent
+
+Claude Code and Codex set the standard for coding in a terminal. [**LoopCode**](apps/loopcode) is ours, in that style, built entirely with LoopZero. Every part of it is yours to read, change and ship.
 
 <p align="center">
   <img src="./assets/loopcode-demo.gif" alt="A 38 second recording of LoopCode in a terminal. Asked to fix failing tests in a small repository, it reads the files, asks for approval before running npm test, shows the patch to src/cart.js as a diff and asks again before writing it, then reruns the tests and reports that both pass." width="100%">
@@ -64,12 +68,11 @@ npm install && npm run install:local
 loopcode "explain this repository"
 ```
 
-Fork it to ship a coding agent with your own model, tools, rules and brand.
+Need a coding agent today? Use LoopCode. Want one with your model, your tools, your rules and your brand? Fork it.
 
-### Your own assistant, on every channel
+### Build your own assistant, on every channel
 
-[**LoopClaw**](apps/loopclaw) is a personal assistant in the style of Hermes Agent and OpenClaw. One agent answers where you already write: Telegram, Discord, Slack, WhatsApp, Microsoft Teams, Google Chat, Signal, iMessage, Matrix, e-mail, SMS and more.
-
+[**LoopClaw**](apps/loopclaw) is a personal assistant in the style of Hermes Agent and OpenClaw, running on your own server. One agent answers where you already write: Telegram, Discord, Slack, WhatsApp, Microsoft Teams, Google Chat, Signal, iMessage, Matrix, e-mail, SMS and more.
 
 - Runs as a background service on Linux, macOS and Windows, or as a container.
 - Remembers across conversations, with a built-in store or mem0, Honcho and Supermemory.
@@ -81,11 +84,11 @@ loopclaw onboard   # asks for the model, the key and who may talk to it
 loopclaw start
 ```
 
-### A web product with an agent inside
+### Build a web product with an agent inside
 
 The video above is a support desk for a small store. The agent looks up the order. Asked for a refund, it stops and waits, because a refund is money and a person approves it. Then it refunds and emails the customer, and every step shows on the side as it happens.
 
-The same parts make a booking assistant, an internal tool with a login, an analyst over your data, or a desktop app.
+The same parts make a booking assistant, an internal tool with a login, an analyst over your data, or a desktop app. One command starts yours.
 
 ## The code
 
