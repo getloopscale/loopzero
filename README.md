@@ -33,11 +33,17 @@ Node `>= 22.12.0` is required. The dev server prints the address when it is read
 
 Open it and you get a chat page wired to the agent in `agents/chat.ts`. Set a model key first: copy `.env.example` to `.env` and fill in `OPENROUTER_API_KEY`.
 
+From there you shape it into your own product. This is a support desk built on that starting point:
+
 <p align="center">
-  <img src="./assets/loopzero-demo.gif" alt="Recording of the generated app: a question about the weather and the time in São Paulo is typed, the agent calls its weather and current_time tools, and the answer streams in." width="100%">
+  <img src="./assets/loopzero-demo.gif" alt="Recording of a support desk built with LoopZero. The operator asks about order 4821; the agent calls lookup_order and shows the order. Asked to refund it, the agent stops and shows an approval card for a 129 dollar refund. The operator approves, the agent runs issue_refund and email_customer, and confirms. A side panel lists each tool call as it happens." width="100%">
 </p>
 
-That recording is the project as generated, with nothing edited. The agent in it calls two tools that ship in `agents/tools/`, and each call shows its input and output on the page.
+The agent has three tools, each one a file. `issue_refund` is gated: the run stops until a person approves, and that is one line in the agent file:
+
+```ts
+.approval('issue_refund', { question: 'Issue this refund?' })
+```
 
 ## Build it with your coding agent
 
