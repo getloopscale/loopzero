@@ -234,7 +234,13 @@ async function main(): Promise<void> {
 
   // Interactive prompts (skipped with --yes or --bare)
   let options: ProjectOptions
-  if (useDefaults || bare) {
+  // A coding agent or a CI job has no terminal to answer on. Reading the questions from a closed
+  // input ended the run with nothing created and exit 0, so the defaults are used there instead.
+  const noTerminal = !process.stdin.isTTY
+  if (noTerminal && !useDefaults && !bare) {
+    console.log('\n  No terminal detected, using the recommended defaults (same as --yes).')
+  }
+  if (useDefaults || bare || noTerminal) {
     options = getDefaults(projectName, bare)
     if (useBiome) options.eslint = false // Biome replaces ESLint
   } else {

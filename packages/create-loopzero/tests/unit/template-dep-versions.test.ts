@@ -62,13 +62,26 @@ describe('default template external dep pins (regression guard)', () => {
     ).toBeGreaterThanOrEqual(floor(peer))
   })
 
-  it('test_getloopscale_ui_satisfies_loopzero_ui_peer (>=0.22.0)', () => {
-    // loopzero-ui@1.x peers @getloopscale/ui `>=0.22.0 <1`; a stale `^0.14.0` breaks the peer.
+  it('pins a @getloopscale/ui range that the installed loopzero-ui peer range accepts', () => {
+    // The floor is read from the loopzero-ui this repository installs. It was a number written in
+    // this file, and it stayed at 22 while the peer moved to `>=0.37.1 <1`: a new project then
+    // failed `npm install` with ERESOLVE, because no version satisfies `^0.26.0` and the peer.
+    const here = dirname(fileURLToPath(import.meta.url))
+    const ui = JSON.parse(
+      readFileSync(join(here, '../../../loopzero/node_modules/loopzero-ui/package.json'), 'utf8'),
+    ) as { peerDependencies: Record<string, string> }
+    const peer = ui.peerDependencies['@getloopscale/ui'] ?? ''
+    const peerFloor = /^>=0\.(\d+)\.\d+ <1$/.exec(peer)
+    if (peerFloor === null) throw new Error(`unexpected loopzero-ui peer range "${peer}"`)
+
     const pin = deps['@getloopscale/ui'] ?? ''
-    const match = /^\^0\.(\d+)\./.exec(pin)
-    expect(match, `@getloopscale/ui pin '${pin}' must be a ^0.22+ caret`).not.toBeNull()
-    const minor = match === null ? 0 : Number(match[1])
-    expect(minor).toBeGreaterThanOrEqual(22)
+    const caret = /^\^0\.(\d+)\.\d+$/.exec(pin)
+    expect(caret, `@getloopscale/ui pin "${pin}" must be a caret on 0.x`).not.toBeNull()
+    // `^0.A.B` admits only 0.A.x, so it meets `>=0.X.Y <1` when A is at least X.
+    expect(
+      Number(caret?.[1]),
+      `the template pins @getloopscale/ui "${pin}", which loopzero-ui's peer range "${peer}" refuses`,
+    ).toBeGreaterThanOrEqual(Number(peerFloor[1]))
   })
 })
 

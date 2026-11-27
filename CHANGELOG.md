@@ -23,6 +23,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The starter page that `create-loopzero` scaffolds uses the same palette, and its buttons set ink text on the lime accent.
 - Nothing answers to the previous names. Update imports, scripts, the config file name, environment variables and the state directory when upgrading; an existing login and session history are not migrated.
 
+### Fixed
+
+- `create-loopzero` run without a terminal and without `--yes` creates the project with the recommended defaults; it used to print the first question, create nothing and exit 0 (#4)
+- A project created by `create-loopzero` installs with npm: the template asked for a `@getloopscale/ui` range that `loopzero-ui` refuses, and the install stopped with `ERESOLVE` (#5)
+
 ## [loopzero-agents 17.6.1, create-loopzero 3.3.4, loopzero-host 0.4.1, loopzero-presenter 0.18.3, loopzero 0.87.1] - 2026-11-25
 
 Released with no entry under `[Unreleased]`. Per-package detail is in each package's

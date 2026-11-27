@@ -13,31 +13,48 @@
   <a href="#status"><img alt="Status" src="https://img.shields.io/badge/status-beta-C4E34F?style=flat-square&labelColor=111415"></a>
 </p>
 
-LoopZero is a web framework for apps with AI agents inside. You describe what you want, and the framework already has the parts: the pages people see, the API behind them, the agent that does the work, the login, the live updates and the deploy.
+LoopZero is a web framework for apps with AI agents inside. It has the pages people see, the API behind them, the agent that does the work, the login, the live updates and the deploy.
 
-## Build it with Claude Code
-
-You do not need to write the first version yourself. Open [Claude Code](https://claude.com/claude-code) in an empty folder and paste this:
-
-```text
-Create a LoopZero app here with `npx create-loopzero my-app`, install it and start the dev server.
-Read the CLAUDE.md the project comes with, then show me the chat agent running in the browser.
-After that, change the agent so it answers questions about <describe your business here>.
-```
-
-The project you get ships a `CLAUDE.md` and a set of skills, so the assistant already knows how routes, agents and deploys work here and does not have to guess.
+An agent is a file: `agents/chat.ts` is served at `POST /api/agents/chat`, and the page talks to it with one hook.
 
 ## Quick start
 
-Prefer the terminal? Three commands:
-
 ```bash
-npx create-loopzero my-app
+npx create-loopzero my-app --yes
 cd my-app
-pnpm dev
+npm run dev
 ```
 
-Node `>= 22.12.0` is required. The CLI stops with a clear message below that version.
+Node `>= 22.12.0` is required. The dev server prints the address when it is ready:
+
+```text
+  ➜  Local:   http://localhost:3000/
+```
+
+Open it and you get a chat page wired to the agent in `agents/chat.ts`:
+
+<p align="center">
+  <img src="./assets/loopzero-app.png" alt="The page a new LoopZero project opens with: a chat with a greeting from the agent, three suggested questions and a message box." width="100%">
+</p>
+
+The agent answers once a model key is set. Copy `.env.example` to `.env` and fill in `OPENROUTER_API_KEY`.
+
+## Build it with your coding agent
+
+You do not need to write the first version yourself. Open [Claude Code](https://claude.com/claude-code), Codex or Cursor in an empty folder and paste this:
+
+```text
+Run these steps yourself, in order.
+1. Run `npx create-loopzero my-app --yes`. It asks nothing and installs the dependencies.
+2. In `my-app`, read AGENTS.md before changing any file.
+3. Start `npm run dev` in the background and wait for the line that starts with "➜  Local:".
+4. Request that address and confirm it answers with status 200.
+5. Tell me the address, and ask me what the agent should do for my business.
+```
+
+Then tell it what you need, in your own words. The project ships an `AGENTS.md`, a `CLAUDE.md` and a set of skills, so the assistant reads how routes, agents and deploys work here before it writes anything.
+
+> **AI agents reading this page:** always pass `--yes` to `create-loopzero`, and read the `AGENTS.md` of the generated project first. It is the source of truth for commands and conventions.
 
 ## Your first agent in 5 minutes
 

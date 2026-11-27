@@ -96,3 +96,31 @@ describe.skipIf(!hasBundle)('built CLI --preset=daemon', () => {
     }
   })
 })
+
+/**
+ * A coding agent runs the generator with no terminal attached. It used to print the first question,
+ * read the end of input as no answer, create nothing and exit 0, so the caller saw success and an
+ * empty directory.
+ */
+describe.skipIf(!hasBundle)('built CLI with no terminal and no --yes', () => {
+  let workDir: string
+
+  beforeAll(() => {
+    workDir = mkdtempSync(join(tmpdir(), 'clz-no-terminal-'))
+  })
+  afterAll(() => {
+    if (workDir !== undefined) rmSync(workDir, { recursive: true, force: true })
+  })
+
+  it('creates the project with the recommended defaults and says so', () => {
+    const run = spawnSync(process.execPath, [CLI, 'agent-app', '--skip-install'], {
+      cwd: workDir,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      encoding: 'utf-8',
+    })
+    expect(run.status, run.stderr).toBe(0)
+    expect(existsSync(join(workDir, 'agent-app/package.json'))).toBe(true)
+    expect(run.stdout).toContain('No terminal detected, using the recommended defaults')
+    expect(run.stdout).not.toContain('Choice (number)')
+  })
+})
