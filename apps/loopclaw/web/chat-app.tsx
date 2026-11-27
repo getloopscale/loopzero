@@ -3,10 +3,11 @@ import { ChatComposer } from 'loopzero-ui/chat-composer'
 import { ChatThread } from 'loopzero-ui/chat-thread'
 import { Markdown } from 'loopzero-ui/markdown'
 import { I18nProvider, useI18n } from 'loopzero-ui'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { parseWidget } from '../src/canvas/widget-schema.js'
 import { WEBCHAT_API, webchatAgentOptions } from './agent-options.js'
+import { WEBCHAT_MESSAGES } from './messages.js'
 import { type Overview, useOverview } from './overview.js'
 import { Dot, Quiet, Row, Rows, Surface } from './surface.js'
 import { WidgetView } from './widget-view.js'
@@ -61,15 +62,19 @@ function platformName(id: string): string {
     .join(' ')
 }
 
-/** What the owner can ask first, shown while the conversation is empty. */
-const FIRST_REQUESTS = [
-  'Plan my week from what I tell you next',
-  'Draft a reply I can paste into a chat',
-  'Summarize a long text I paste here',
-]
+/** The keys of what the owner can ask first, shown while the conversation is empty. */
+const FIRST_REQUESTS = ['empty.request1', 'empty.request2', 'empty.request3']
+
+/** The first thing the owner said in a thread: what the rail calls the conversation. */
+function titleOf(thread: readonly ThreadMessage[]): string | undefined {
+  const first = thread.find((message) => message.role === 'user')
+  const text = first === undefined ? '' : textOf(first).trim()
+  return text === '' ? undefined : text
+}
 
 /** The token form: shown until the owner gives the WebChat token. */
 function TokenForm({ onToken }: { readonly onToken: (token: string) => void }) {
+  const { t } = useI18n()
   const [value, setValue] = useState('')
   const submit = (event: { preventDefault(): void }): void => {
     event.preventDefault()
@@ -84,11 +89,9 @@ function TokenForm({ onToken }: { readonly onToken: (token: string) => void }) {
           <span aria-hidden className="claw-mark" />
           <h1>LoopClaw</h1>
         </header>
-        <p className="claw-gate-lede">
-          Your assistant, on your server. Paste the WebChat token to open it.
-        </p>
+        <p className="claw-gate-lede">{t('gate.lede')}</p>
         <label>
-          WebChat token
+          {t('gate.token')}
           <input
             type="password"
             autoComplete="off"
@@ -96,10 +99,8 @@ function TokenForm({ onToken }: { readonly onToken: (token: string) => void }) {
             onChange={(event) => setValue(event.target.value)}
           />
         </label>
-        <button type="submit">Open chat</button>
-        <p className="claw-gate-note">
-          The token is the value of <code>LOOPCLAW_WEBCHAT_TOKEN</code>. It stays in this tab.
-        </p>
+        <button type="submit">{t('gate.open')}</button>
+        <p className="claw-gate-note">{t('gate.note')}</p>
       </form>
     </main>
   )
@@ -129,11 +130,20 @@ function Settings() {
 /** What the rail shows about the instance: the model, where the agent answers, and what it runs by itself. */
 function Rail({
   overview,
+  conversations,
+  active,
+  onOpen,
   onNew,
 }: {
   readonly overview: Overview | undefined
+  readonly conversations: readonly Conversation[]
+  readonly active: string
+  readonly onOpen: (id: string) => void
   readonly onNew: () => void
 }) {
+  const { t } = useI18n()
+  // Newest first, and only the ones the owner has said something in.
+  const listed = conversations.filter((conversation) => conversation.title !== undefined).reverse()
   return (
     <aside className="claw-rail">
       <header className="claw-brand">
@@ -141,22 +151,40 @@ function Rail({
         <h1>LoopClaw</h1>
       </header>
       <button type="button" className="claw-new" onClick={onNew}>
-        New conversation
+        {t('conversation.new')}
       </button>
+      {listed.length === 0 ? null : (
+        <Surface title={t('conversations.title')} count={listed.length}>
+          <ul className="claw-rows">
+            {listed.map((conversation) => (
+              <li key={conversation.id}>
+                <button
+                  type="button"
+                  className="claw-row claw-row-button"
+                  aria-current={conversation.id === active ? 'true' : undefined}
+                  onClick={() => onOpen(conversation.id)}
+                >
+                  {conversation.title}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Surface>
+      )}
       {overview === undefined ? null : (
         <>
-          <Surface title="Agent">
+          <Surface title={t('agent.title')}>
             <Rows>
               <Row
                 lead={<Dot tone="success" live />}
-                title="Online"
+                title={t('agent.online')}
                 meta={modelName(overview.model)}
               />
             </Rows>
           </Surface>
-          <Surface title="Channels" count={overview.platforms.length + 1}>
+          <Surface title={t('channels.title')} count={overview.platforms.length + 1}>
             <Rows>
-              <Row lead={<Dot tone="primary" />} title="WebChat" meta="this page" />
+              <Row lead={<Dot tone="primary" />} title="WebChat" meta={t('channels.thisPage')} />
               {overview.platforms.map((platform) => (
                 <Row
                   key={platform}
@@ -167,9 +195,9 @@ function Rail({
               ))}
             </Rows>
           </Surface>
-          <Surface title="Schedules" count={overview.schedules.length}>
+          <Surface title={t('schedules.title')} count={overview.schedules.length}>
             {overview.schedules.length === 0 ? (
-              <Quiet>Nothing scheduled. Ask the agent to do something every morning.</Quiet>
+              <Quiet>{t('schedules.none')}</Quiet>
             ) : (
               <Rows>
                 {overview.schedules.map((job) => (
@@ -192,13 +220,14 @@ function Rail({
 
 /** The tools a message called, folded into one line; a failed call shows without opening it. */
 function Activity({ tools }: { readonly tools: { name: string; failed: boolean }[] }) {
+  const { t } = useI18n()
   if (tools.length === 0) return null
   const failed = tools.some((tool) => tool.failed)
   return (
     <details className="claw-activity">
       <summary>
         {failed ? <Dot tone="destructive" /> : null}
-        Used {tools.length} {tools.length === 1 ? 'tool' : 'tools'}
+        {tools.length === 1 ? t('activity.one') : t('activity.many', { count: tools.length })}
       </summary>
       <ol>
         {tools.map((tool, index) => (
@@ -213,9 +242,28 @@ function Activity({ tools }: { readonly tools: { name: string; failed: boolean }
 }
 
 /** The chat itself: the thread of messages and the composer, over `useAgent`. */
-function Chat({ token, model }: { readonly token: string; readonly model: string | undefined }) {
-  const { thread, send, status, abort } = useAgent(WEBCHAT_API, webchatAgentOptions(token))
+function Chat({
+  token,
+  model,
+  chatId,
+  initialThread,
+  onThread,
+}: {
+  readonly token: string
+  readonly model: string | undefined
+  /** The id every post of this conversation carries, so its turns share one session agent. */
+  readonly chatId: string
+  /** The messages of a conversation the owner comes back to. */
+  readonly initialThread: readonly ThreadMessage[] | undefined
+  readonly onThread: (thread: ThreadMessage[]) => void
+}) {
+  const { t } = useI18n()
+  const { thread, send, status, abort } = useAgent(WEBCHAT_API, {
+    ...webchatAgentOptions(token),
+    ...(initialThread === undefined ? {} : { initialThread }),
+  })
   const [draft, setDraft] = useState('')
+  useEffect(() => onThread(thread), [thread, onThread])
   // Keep the newest text in view while it streams; a reader who scrolled up is moved back down.
   const end = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -224,7 +272,7 @@ function Chat({ token, model }: { readonly token: string; readonly model: string
   const submit = (message: string): void => {
     if (message.trim() === '') return
     setDraft('')
-    void send({ message })
+    void send({ message, sessionId: chatId })
   }
   const streaming = status === 'streaming'
   const last = thread.at(-1)
@@ -234,13 +282,13 @@ function Chat({ token, model }: { readonly token: string; readonly model: string
       <ChatThread className="webchat-thread">
         {thread.length === 0 ? (
           <div className="claw-empty">
-            <h2>What can I do for you?</h2>
-            <p>Ask in your own words. The conversation stays on your server.</p>
+            <h2>{t('empty.title')}</h2>
+            <p>{t('empty.lede')}</p>
             <ul>
               {FIRST_REQUESTS.map((request) => (
                 <li key={request}>
-                  <button type="button" onClick={() => setDraft(request)}>
-                    {request}
+                  <button type="button" onClick={() => setDraft(t(request))}>
+                    {t(request)}
                   </button>
                 </li>
               ))}
@@ -274,7 +322,7 @@ function Chat({ token, model }: { readonly token: string; readonly model: string
         {waiting ? (
           <p className="claw-live" role="status">
             <Dot tone="success" live />
-            Working on it
+            {t('live.working')}
           </p>
         ) : null}
         <div ref={end} />
@@ -292,14 +340,60 @@ function Chat({ token, model }: { readonly token: string; readonly model: string
   )
 }
 
-/** The page behind the token: the rail and one conversation. A new conversation is a new chat, with a new id. */
+/** A conversation of this tab. It has no title until the owner says something in it. */
+interface Conversation {
+  readonly id: string
+  readonly title: string | undefined
+}
+
+const newConversation = (): Conversation => ({ id: crypto.randomUUID(), title: undefined })
+
+/**
+ * The page behind the token: the rail and the conversation that is open. The conversations live in
+ * the tab's memory and end with it, as the token does: with transcripts off the server keeps no
+ * message in a file, and the page keeps none in the browser's storage either.
+ */
 function Shell({ token }: { readonly token: string }) {
   const overview = useOverview(token)
-  const [conversation, setConversation] = useState(0)
+  const [conversations, setConversations] = useState<Conversation[]>(() => [newConversation()])
+  const [active, setActive] = useState(() => conversations[0]!.id)
+  const threads = useRef(new Map<string, ThreadMessage[]>())
+  const startNew = (): void => {
+    const fresh = newConversation()
+    // A conversation nobody said anything in leaves no trace.
+    setConversations((held) => [...held.filter((c) => c.title !== undefined), fresh])
+    setActive(fresh.id)
+  }
+  const keep = useCallback(
+    (thread: ThreadMessage[]): void => {
+      threads.current.set(active, thread)
+      const title = titleOf(thread)
+      if (title === undefined) return
+      setConversations((held) =>
+        held.some((c) => c.id === active && c.title === undefined)
+          ? held.map((c) => (c.id === active ? { ...c, title } : c))
+          : held,
+      )
+    },
+    [active],
+  )
   return (
     <div className="claw">
-      <Rail overview={overview} onNew={() => setConversation((n) => n + 1)} />
-      <Chat key={conversation} token={token} model={overview?.model} />
+      <Rail
+        overview={overview}
+        conversations={conversations}
+        active={active}
+        onOpen={setActive}
+        onNew={startNew}
+      />
+      <Chat
+        key={active}
+        token={token}
+        model={overview?.model}
+        chatId={active}
+        initialThread={threads.current.get(active)}
+        onThread={keep}
+      />
     </div>
   )
 }
@@ -312,7 +406,7 @@ export function ChatApp() {
     setToken(value)
   }
   return (
-    <I18nProvider locale={readLocale()}>
+    <I18nProvider locale={readLocale()} catalogues={WEBCHAT_MESSAGES}>
       {token === undefined ? <TokenForm onToken={keep} /> : <Shell token={token} />}
     </I18nProvider>
   )
