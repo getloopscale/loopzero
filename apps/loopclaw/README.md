@@ -771,7 +771,10 @@ token. Closing the tab mid-answer cancels the turn. Without `build:web`,
 `GET /webchat` answers 503 and names the script. `build:web` writes `dist/web/assets/app.js` and
 `app.css`, which the page loads first, and `chunk-<hash>.js` files it fetches when an answer needs
 them (Markdown, code highlighting, diagrams). It fails when the first two exceed 3 MiB. The chunks
-are served by name from a list read at start, so restart LoopClaw after a new `build:web`.
+are served by name from a list read at start, so restart LoopClaw after a new `build:web`. Beside the
+conversation the page shows the model, the connected platforms and the scheduled jobs, which it
+reads from `GET /webchat/overview` with the WebChat token. With `LOOPCLAW_DATABASE` set to
+PostgreSQL the list of jobs is empty there.
 
 The live check runs a real WebChat turn against the built entry, through the page's own transport
 configuration:

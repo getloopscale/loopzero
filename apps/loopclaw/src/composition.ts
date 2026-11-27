@@ -93,9 +93,18 @@ import { announceOnLan, type LanAnnouncement, stopThenClose } from './discovery/
 import { parseDiscoveryMode, type PublisherFactory } from './discovery/publisher.js'
 import { NO_PROFILE, startLine, type LoopClawInstance } from './instance.js'
 import { browserLine } from './tools/browser-server.js'
-import { createSharedBrowser, type BrowserLauncher, type SharedBrowser } from 'loopzero-host/browser'
+import {
+  createSharedBrowser,
+  type BrowserLauncher,
+  type SharedBrowser,
+} from 'loopzero-host/browser'
 import type { MemoryWiring } from './memory/wiring.js'
-import { type ChatBoundary, type ChatSessionPool, chatSessions, sessionsFile } from './sessions/chat-sessions.js'
+import {
+  type ChatBoundary,
+  type ChatSessionPool,
+  chatSessions,
+  sessionsFile,
+} from './sessions/chat-sessions.js'
 import { Generations } from './sessions/generations.js'
 import type { SessionAgent } from './sessions/session-agents.js'
 import { startTranscriptSweeper } from './sessions/transcript-gc.js'
@@ -135,7 +144,7 @@ import {
   readVoiceCallSettings,
   voiceCallSecrets,
 } from './voice/phone-call.js'
-import { createWebchatRoutes } from './webchat/routes.js'
+import { createWebchatRoutes, type WebchatOverview } from './webchat/routes.js'
 import { webchatTurnFor } from './webchat/session-commands.js'
 import { isGranted, visitorAccessOn, visitorsPath } from './webchat/visitors.js'
 import { configuredVoiceReplies, withVoiceReplies } from './voice/voice-replies.js'
@@ -703,6 +712,7 @@ function startWebchat(
   withChatAgent: ChatBoundary,
   think: (event: MessageEvent, level: ThinkingLevel) => void,
   trustedProxy = false,
+  overview?: () => WebchatOverview,
 ): HttpHandler | undefined {
   const token = settings.webchatToken
   if (token === undefined) return undefined
@@ -735,6 +745,7 @@ function startWebchat(
     assetsDir,
     write,
     trustedProxy,
+    ...(overview === undefined ? {} : { overview }),
     ...(grants === undefined
       ? {}
       : { visitorAllowed: (identity: string) => isGranted(grants, identity) }),
@@ -1073,6 +1084,16 @@ async function startComposed(
           composed.withChatAgent,
           composed.think,
           trustedProxy !== undefined,
+          () => ({
+            model: settings.model,
+            platforms,
+            schedules: (fileStore?.list() ?? []).map(({ id, name, cron, timezone }) => ({
+              id,
+              cron,
+              ...(name === undefined ? {} : { name }),
+              ...(timezone === undefined ? {} : { timezone }),
+            })),
+          }),
         ),
         devices,
         rpcFirst(settings.controlToken, devices, api),

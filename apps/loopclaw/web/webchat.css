@@ -1,4 +1,8 @@
-/* The WebChat page shell. Colours and fonts are the UI kit's tokens, so the page follows its themes. */
+/*
+ * The WebChat page. Colours and fonts are the UI kit's tokens, so the page follows its themes. The
+ * look is the one of the LoopScale panels: bordered sheets with a heading strip, rows parted by a
+ * hairline, a state shown as a dot, numbers and identifiers in the mono face, and no shadow.
+ */
 html,
 body,
 #root {
@@ -9,43 +13,198 @@ body,
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-body, system-ui, sans-serif);
-  font-size: 15px;
+  font-family: var(--font-body, 'Hanken Grotesk', system-ui, sans-serif);
+  font-size: 14px;
   line-height: 1.55;
 }
 
-.webchat {
+.claw {
+  display: grid;
+  grid-template-columns: 296px minmax(0, 1fr);
+  height: 100%;
+}
+
+/* The rail: the brand, a new conversation, and what the instance is doing. */
+.claw-rail {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 0 20px;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px;
+  border-right: 1px solid var(--border);
   box-sizing: border-box;
 }
 
-.webchat-header {
+.claw-brand {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--border);
+  gap: 10px;
+  padding: 2px 2px 6px;
 }
 
-.webchat-header h1 {
+.claw-brand h1 {
   margin: 0;
   font-size: 16px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
-.webchat-settings {
+/* The product's mark in running text: a square in the brand colour. The logo itself is never redrawn. */
+.claw-mark {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: 5px;
+  background: var(--primary);
+}
+
+.claw-new {
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.claw-new:hover {
+  background: var(--muted);
+}
+
+.claw-surface {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.claw-surface-heading {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--muted-foreground);
+  min-height: 36px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.claw-surface-heading h2 {
+  margin: 0;
   font-size: 13px;
+  font-weight: 600;
+}
+
+.claw-count,
+.claw-row-meta,
+.claw-turn-model {
+  font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+}
+
+.claw-surface-action {
+  margin-left: auto;
+}
+
+.claw-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.claw-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+}
+
+.claw-row + .claw-row {
+  border-top: 1px solid var(--border);
+}
+
+.claw-row-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.claw-row-title,
+.claw-row-meta {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.claw-row-title {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.claw-quiet {
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+.claw-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--muted-foreground);
+}
+
+.claw-dot[data-tone='primary'] {
+  background: var(--primary);
+}
+
+.claw-dot[data-tone='success'] {
+  background: var(--success);
+}
+
+.claw-dot[data-tone='warning'] {
+  background: var(--warning);
+}
+
+.claw-dot[data-tone='destructive'] {
+  background: var(--destructive);
+}
+
+.claw-dot[data-live]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: inherit;
+  animation: claw-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes claw-ping {
+  75%,
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .claw-dot[data-live]::after {
+    animation: none;
+  }
+}
+
+.webchat-settings {
+  margin-top: auto;
+  padding: 8px 2px 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
 }
 
 /* The heading names the region for assistive technology; the label beside the select is what shows. */
@@ -61,17 +220,35 @@ body {
 .webchat-settings label {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
 }
 
 .webchat-settings select,
-.webchat-token input {
+.claw-gate-sheet input {
   background: var(--card);
   color: var(--foreground);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 7px;
   padding: 6px 10px;
   font: inherit;
+}
+
+/* The conversation: a column a sentence can be read in, with the composer under it. */
+.webchat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  padding: 0 24px;
+  box-sizing: border-box;
+}
+
+.webchat-thread,
+.webchat-composer {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
 }
 
 .webchat-thread {
@@ -80,35 +257,75 @@ body {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 24px 0;
+  gap: 18px;
+  padding: 28px 0 20px;
+  box-sizing: border-box;
+}
+
+.claw-turn {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.claw-turn[data-from='user'] {
+  align-items: flex-end;
+}
+
+.claw-turn-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.claw-turn-head .claw-mark {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.claw-turn-name {
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .webchat-message {
-  max-width: 82%;
+  max-width: 100%;
   overflow-wrap: anywhere;
+  font-size: 15px;
 }
 
 .webchat-message[data-role='user'] {
-  align-self: flex-end;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 10px 14px;
+  max-width: 85%;
+  border-radius: 16px 4px 16px 16px;
+  background: var(--muted);
+  padding: 9px 14px;
   white-space: pre-wrap;
 }
 
 .webchat-message[data-role='assistant'] {
-  align-self: flex-start;
+  padding-left: 22px;
 }
 
 .webchat-message :is(h1, h2, h3) {
-  font-size: 16px;
+  font-size: 15px;
+  font-weight: 600;
   margin: 14px 0 6px;
 }
 
 .webchat-message :is(p, ul, ol) {
   margin: 0 0 10px;
+}
+
+.webchat-message > :last-child,
+.webchat-message > div > :last-child {
+  margin-bottom: 0;
+}
+
+.webchat-message code {
+  font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 0.9em;
 }
 
 /* A task list draws its own boxes; the bullet beside them is noise. */
@@ -121,62 +338,209 @@ body {
   margin-right: 8px;
 }
 
+.claw-activity {
+  margin-left: 22px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+
+.claw-activity summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.claw-activity summary::-webkit-details-marker {
+  display: none;
+}
+
+.claw-activity summary:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.claw-activity ol {
+  margin: 8px 0 0;
+  padding: 0 0 0 12px;
+  border-left: 1px solid var(--border);
+  list-style: none;
+  font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
+}
+
+.claw-activity li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.claw-live {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding-left: 22px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+.claw-empty {
+  margin: auto 0;
+  padding-bottom: 6vh;
+}
+
+.claw-empty h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.claw-empty p {
+  margin: 6px 0 20px;
+  color: var(--muted-foreground);
+}
+
+.claw-empty ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  overflow: hidden;
+}
+
+.claw-empty li + li {
+  border-top: 1px solid var(--border);
+}
+
+.claw-empty button {
+  display: block;
+  width: 100%;
+  padding: 11px 14px;
+  border: 0;
+  background: none;
+  color: var(--foreground);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.claw-empty button:hover {
+  background: var(--muted);
+}
+
 .webchat-composer {
   padding: 0 0 20px;
 }
 
-.webchat-gate {
-  justify-content: flex-start;
+/* The entry: one sheet in the middle of the page. */
+.claw-gate {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 20px;
+  box-sizing: border-box;
 }
 
-.webchat-token {
+.claw-gate-sheet {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  margin: 18vh auto 0;
-  width: min(380px, 100%);
+  width: min(400px, 100%);
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  box-sizing: border-box;
 }
 
-.webchat-token label {
+.claw-gate-lede,
+.claw-gate-note {
+  margin: 0;
+  color: var(--muted-foreground);
+}
+
+.claw-gate-note {
+  font-size: 12px;
+}
+
+.claw-gate-note code {
+  font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 11px;
+}
+
+.claw-gate-sheet label {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   color: var(--muted-foreground);
-  font-size: 13px;
+  font-size: 12px;
 }
 
-.webchat-token button {
+.claw-gate-sheet input {
+  background: var(--background);
+  padding: 8px 10px;
+}
+
+.claw-gate-sheet button {
+  height: 36px;
+  border: 0;
+  border-radius: 7px;
   background: var(--primary);
   color: var(--primary-foreground);
-  border: 0;
-  border-radius: 8px;
-  padding: 9px 14px;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 
-.webchat [data-widget] {
-  margin-top: 10px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 12px 16px;
-  white-space: normal;
+:is(
+  .claw-new,
+  .claw-empty button,
+  .claw-gate-sheet :is(input, button),
+  .webchat-settings select
+):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 
-.webchat [data-widget] h3 {
-  margin: 0 0 6px;
-  font-size: 14px;
-}
+/* A narrow screen: the rail goes over the conversation as a strip with the brand and the new conversation. */
+@media (max-width: 860px) {
+  .claw {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
 
-.webchat [data-widget] table {
-  border-collapse: collapse;
-  width: 100%;
-}
+  .claw-rail {
+    flex-direction: row;
+    align-items: center;
+    overflow: visible;
+    padding: 10px 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
 
-.webchat [data-widget] :is(th, td) {
-  text-align: left;
-  padding: 4px 12px 4px 0;
-  border-bottom: 1px solid var(--border);
+  .claw-rail .claw-surface,
+  .claw-rail .webchat-settings {
+    display: none;
+  }
+
+  .claw-brand {
+    padding: 0;
+  }
+
+  .claw-new {
+    margin-left: auto;
+    padding: 0 12px;
+  }
+
+  .webchat {
+    padding: 0 16px;
+  }
 }

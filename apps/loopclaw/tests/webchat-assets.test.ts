@@ -34,6 +34,16 @@ describe('the WebChat asset list', () => {
     })
   })
 
+  it('lists the fonts the build wrote, as fonts', () => {
+    dir = mkdtempSync(join(tmpdir(), 'webchat-assets-'))
+    for (const name of ['app.js', 'font-XY98ZW76.woff2', 'font-evil.woff2.txt', 'other.woff2']) {
+      writeFileSync(join(dir, name), '')
+    }
+
+    expect(webchatAssets(dir)['font-XY98ZW76.woff2']).toBe('font/woff2')
+    expect(Object.keys(webchatAssets(dir))).toEqual(['app.js', 'app.css', 'font-XY98ZW76.woff2'])
+  })
+
   it('is the two entry files when the bundle has not been built', () => {
     expect(Object.keys(webchatAssets('/no/such/directory'))).toEqual(['app.js', 'app.css'])
   })

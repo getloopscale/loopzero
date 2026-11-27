@@ -42,7 +42,9 @@ await build({
   entryNames: 'app',
   splitting: true,
   chunkNames: 'chunk-[hash]',
-  loader: { '.css': 'css' },
+  // The brand's two typefaces are files of their own: the page's policy refuses a font from a data URL.
+  loader: { '.css': 'css', '.woff2': 'file' },
+  assetNames: 'font-[hash]',
   plugins: [namedJsxRuntime],
   // React ships its development build unless NODE_ENV is replaced at build time.
   define: { 'process.env.NODE_ENV': '"production"' },

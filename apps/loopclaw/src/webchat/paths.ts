@@ -5,6 +5,8 @@ export const WEBCHAT_ROUTE = '/webchat'
 export const WEBCHAT_CHAT_PATH = `${WEBCHAT_ROUTE}/chat`
 /** The sandboxed frame that runs an html widget; the page posts the markup to it. */
 export const WEBCHAT_SANDBOX_PATH = `${WEBCHAT_ROUTE}/sandbox`
+/** What the page shows beside the chat: the model, the connected platforms and the scheduled jobs. */
+export const WEBCHAT_OVERVIEW_PATH = `${WEBCHAT_ROUTE}/overview`
 export const WEBCHAT_ASSETS_PREFIX = `${WEBCHAT_ROUTE}/assets/`
 
 /** `/webchat` itself or anything under `/webchat/`, and not `/webchatx` (EC-4). */

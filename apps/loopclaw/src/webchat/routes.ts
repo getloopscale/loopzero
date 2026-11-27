@@ -7,7 +7,22 @@ import { TRUSTED_IDENTITY_HEADER } from '../control-plane/trusted-proxy.js'
 import type { TurnRunner } from '../control-plane/turn.js'
 import { createWebchatRun } from './create-run.js'
 import { webchatAssets } from './page.js'
-import { WEBCHAT_ROUTE } from './paths.js'
+import { WEBCHAT_OVERVIEW_PATH, WEBCHAT_ROUTE } from './paths.js'
+
+/** A scheduled job as the page lists it: no prompt and no target, which may name a private chat. */
+export interface WebchatScheduleSummary {
+  readonly id: string
+  readonly name?: string
+  readonly cron: string
+  readonly timezone?: string
+}
+
+/** What the page shows beside the chat. Read on each request, so a job added by the agent shows on the next load. */
+export interface WebchatOverview {
+  readonly model: string
+  readonly platforms: readonly string[]
+  readonly schedules: readonly WebchatScheduleSummary[]
+}
 
 export interface WebchatRoutesOptions {
   /** The WebChat token every chat post must carry; at least 32 characters. */
@@ -20,6 +35,8 @@ export interface WebchatRoutesOptions {
   readonly turnFor: (chatId: string) => TurnRunner
   /** Where the built page assets are (`build:web` writes them). */
   readonly assetsDir: string | URL
+  /** What `GET /webchat/overview` answers. Default: the route answers 404. */
+  readonly overview?: () => WebchatOverview
   /** Where a finished turn's usage line goes (B-400 FR-004). Default: nowhere. */
   readonly write?: (line: string) => void
 }
@@ -45,25 +62,26 @@ export function createWebchatRoutes(
   }
   const accepts = bearerCheck(options.token)
   const { turnFor, write } = options
-  return createHostedChat({
+  const auth = (request: Request): { identity?: string } | Response => {
+    const identity =
+      options.trustedProxy === true ? (request.headers.get(TRUSTED_IDENTITY_HEADER) ?? '') : ''
+    if (identity === '') {
+      if (accepts(request.headers.get('authorization') ?? undefined)) return {}
+      return new Response(null, {
+        status: 401,
+        headers: { 'www-authenticate': 'Bearer', ...NO_STORE },
+      })
+    }
+    if (options.visitorAllowed?.(identity) === false) {
+      return new Response(null, { status: 403, headers: NO_STORE })
+    }
+    return { identity }
+  }
+  const chat = createHostedChat({
     route: WEBCHAT_ROUTE,
     createRun: (message, chatId, signal) =>
       createWebchatRun(turnFor, signal, write)(message, chatId),
-    auth: (request) => {
-      const identity =
-        options.trustedProxy === true ? (request.headers.get(TRUSTED_IDENTITY_HEADER) ?? '') : ''
-      if (identity === '') {
-        if (accepts(request.headers.get('authorization') ?? undefined)) return {}
-        return new Response(null, {
-          status: 401,
-          headers: { 'www-authenticate': 'Bearer', ...NO_STORE },
-        })
-      }
-      if (options.visitorAllowed?.(identity) === false) {
-        return new Response(null, { status: 403, headers: NO_STORE })
-      }
-      return { identity }
-    },
+    auth,
     assetsDir: options.assetsDir,
     maxBodyBytes: MAX_MESSAGE_BYTES,
     sessionScope: hashedSessionScope,
@@ -71,4 +89,17 @@ export function createWebchatRoutes(
     title: 'LoopClaw',
     missingBundleMessage: 'run the build:web script of the loopclaw package\n',
   })
+  const { overview } = options
+  if (overview === undefined) return chat
+  // The overview sits behind the gate of a chat post: it names the model and the owner's jobs.
+  return (request) => {
+    if (new URL(request.url).pathname !== WEBCHAT_OVERVIEW_PATH) return chat(request)
+    const allowed = auth(request)
+    if (allowed instanceof Response) return Promise.resolve(allowed)
+    if (request.method !== 'GET')
+      return Promise.resolve(
+        new Response(null, { status: 405, headers: { allow: 'GET', ...NO_STORE } }),
+      )
+    return Promise.resolve(Response.json(overview(), { headers: NO_STORE }))
+  }
 }

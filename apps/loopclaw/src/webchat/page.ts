@@ -17,9 +17,12 @@ const ENTRY_ASSETS = {
 /** A lazy chunk as `build:web` names it: `chunk-<hash>.js`, with no path separator in it. */
 const CHUNK_NAME = /^chunk-[A-Z0-9]+\.js$/
 
+/** A typeface as `build:web` names it: `font-<hash>.woff2`. The page's policy allows a font from its own origin only. */
+const FONT_NAME = /^font-[A-Z0-9]+\.woff2$/
+
 /**
- * The assets served by name and nothing else: the two entry files and the lazy chunks found in
- * `assetsDir` when the routes are built. The list is fixed then, so no URL path reaches the file
+ * The assets served by name and nothing else: the two entry files, and the lazy chunks and the
+ * fonts found in `assetsDir` when the routes are built. The list is fixed then, so no URL path reaches the file
  * system; a chunk written later is not served until the next start.
  */
 export function webchatAssets(assetsDir: string | URL): Readonly<Record<string, string>> {
@@ -31,7 +34,12 @@ export function webchatAssets(assetsDir: string | URL): Readonly<Record<string, 
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
   }
   const chunks = names.filter((name) => CHUNK_NAME.test(name)).sort()
-  return { ...ENTRY_ASSETS, ...Object.fromEntries(chunks.map((name) => [name, SCRIPT])) }
+  const fonts = names.filter((name) => FONT_NAME.test(name)).sort()
+  return {
+    ...ENTRY_ASSETS,
+    ...Object.fromEntries(chunks.map((name) => [name, SCRIPT])),
+    ...Object.fromEntries(fonts.map((name) => [name, 'font/woff2'])),
+  }
 }
 
 /**

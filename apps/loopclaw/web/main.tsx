@@ -1,4 +1,5 @@
 import 'loopzero-ui/components.css'
+import 'loopzero-ui/fonts.css'
 import './webchat.css'
 
 import { createRoot } from 'react-dom/client'

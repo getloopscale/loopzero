@@ -92,9 +92,14 @@ describe.runIf(process.env.LOOPCLAW_BUNDLE === '1')('the built bundle', () => {
       ),
     )
     expect(turns).toEqual(['hello served agent'])
-    expect(requests).toHaveLength(1)
-    expect(new URL(requests[0]!.url).pathname).toBe('/webchat/chat')
-    expect(requests[0]!.headers.get('authorization')).toBe(`Bearer ${token}`)
-    expect(requests[0]!.url).not.toContain(token)
+    // The page reads the overview for its rail and posts the message: two requests, both with the token in a header.
+    expect(requests.map((request) => new URL(request.url).pathname).sort()).toEqual([
+      '/webchat/chat',
+      '/webchat/overview',
+    ])
+    for (const request of requests) {
+      expect(request.headers.get('authorization')).toBe(`Bearer ${token}`)
+      expect(request.url).not.toContain(token)
+    }
   })
 })
