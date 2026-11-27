@@ -5,14 +5,16 @@
 <h1 align="center">Build the app your agent lives in.</h1>
 
 <p align="center">
-  One open-source framework for the whole product: the pages, the API, the agent,<br>
-  the login, the chat platforms and the deploy. Start with one command.
+  The open-source TypeScript stack for agent products. Build your own coding agent,<br>
+  your own assistant on WhatsApp and Slack, or a web product with an agent inside.<br>
+  Runtime, interface, chat platforms and deploy come in the box.
 </p>
 
 <p align="center">
   <a href="#start-in-one-command"><strong>Quick start</strong></a> ·
-  <a href="#let-your-coding-agent-build-it"><strong>Build it with Claude Code</strong></a> ·
-  <a href="#what-you-can-build"><strong>What you can build</strong></a> ·
+  <a href="#three-products-you-can-build"><strong>What you can build</strong></a> ·
+  <a href="#the-code"><strong>The code</strong></a> ·
+  <a href="#the-ecosystem"><strong>Ecosystem</strong></a> ·
   <a href="docs/guide.md"><strong>Guide</strong></a>
 </p>
 
@@ -22,25 +24,111 @@
   <a href="#status"><img alt="Status" src="https://img.shields.io/badge/status-beta-C4E34F?style=flat-square&labelColor=111415"></a>
 </p>
 
-## See it work
-
 <p align="center">
   <img src="./assets/loopzero-demo.gif" alt="A 34 second video. A terminal runs npx create-loopzero my-app, the project is created and the dev server starts. Then a support desk built on that project: the operator asks about order 4821, the agent calls lookup_order and shows the order. Asked to refund it, the agent stops and shows an approval card for a 129 dollar refund. The operator approves, the agent runs issue_refund and email_customer, and confirms." width="100%">
 </p>
 
-One command creates the project and the app opens with an agent already in it. From there it becomes your product. Here it is a support desk for a small store: the operator asks about an order and the agent looks it up. Asked for a refund, the agent stops and waits: a refund is money, so a person approves it. Then it refunds and emails the customer. Every step shows up on the side as it happens.
+<table>
+  <tr>
+    <td align="center"><strong>73</strong><br>packages</td>
+    <td align="center"><strong>43</strong><br>model providers</td>
+    <td align="center"><strong>30</strong><br>chat platforms</td>
+    <td align="center"><strong>9</strong><br>deploy targets</td>
+    <td align="center"><strong>3</strong><br>interfaces: web, terminal, desktop</td>
+    <td align="center"><strong>Apache-2.0</strong><br>your keys, your servers</td>
+  </tr>
+</table>
 
-That pause for approval is one line in the agent file:
+## Three products you can build
 
-```ts
-.approval('issue_refund', { question: 'Issue this refund?' })
+Tools like Claude Code, Codex, Hermes Agent and OpenClaw are each an agent loop with a product built around it: an interface, tools, permissions, memory, sessions, channels. LoopZero is that surrounding product as open-source parts. Two complete products built with those parts ship in this repository, and you can run, read and fork both.
+
+### Your own coding agent
+
+[**LoopCode**](apps/loopcode) is a terminal coding agent in the style of Claude Code, built on this framework.
+
+- An interactive terminal UI and a headless CLI over one agent core.
+- 46 slash commands, sessions you can resume, subagents, hooks, MCP servers and a review mode.
+- Three sandbox modes, from read-only to full access, and an approval policy for what the agent may run.
+- It reads Claude Code's `settings.json` and the `.claude/` rules, agents and skills, so a repository set up for Claude Code needs no migration.
+
+```bash
+git clone https://github.com/getloopscale/loopzero.git && cd loopzero/apps/loopcode
+npm install && npm run install:local
+loopcode "explain this repository"
 ```
 
-## An agent needs a product around it
+Fork it to ship a coding agent with your own model, tools, rules and brand.
 
-A chat box that answers questions is a weekend. A product people pay for needs the rest: screens, accounts, data, a way for a person to say no, a place to run, and the channels your customers already use.
+### Your own assistant, on every channel
 
-That is usually several tools and the glue between them. LoopZero ships it as one project, already connected, so the first thing you write is what your agent does.
+[**LoopBot**](apps/loopbot) is a personal assistant in the style of Hermes Agent and OpenClaw. One agent answers where you already write: Telegram, Discord, Slack, WhatsApp, Microsoft Teams, Google Chat, Signal, iMessage, Matrix, e-mail, SMS and more.
+
+- Runs as a background service on Linux, macOS and Windows, or as a container.
+- Remembers across conversations, with a built-in store or mem0, Honcho and Supermemory.
+- Runs scheduled jobs, speaks MCP, and serves the Agent Client Protocol so an editor such as Zed can use it.
+
+```bash
+npm i -g loopbot
+loopbot onboard   # asks for the model, the key and who may talk to it
+loopbot start
+```
+
+### A web product with an agent inside
+
+The video above is a support desk for a small store. The agent looks up the order. Asked for a refund, it stops and waits, because a refund is money and a person approves it. Then it refunds and emails the customer, and every step shows on the side as it happens.
+
+The same parts make a booking assistant, an internal tool with a login, an analyst over your data, or a desktop app.
+
+## The code
+
+An agent is one file. This one is the support agent from the video, served at `POST /api/agents/chat`:
+
+```ts
+// src/server/agents/chat.ts
+import { AgentBuilder } from 'loopzero-agents'
+import { z } from 'zod'
+
+import { emailCustomerTool, issueRefundTool, lookupOrderTool } from './tools/orders.js'
+
+export default AgentBuilder.create()
+  .input(z.object({ message: z.string() }))
+  .model('openrouter/openai/gpt-4o-mini')
+  .system('You are the support agent of a small online store.')
+  .tool(lookupOrderTool)
+  .tool(issueRefundTool)
+  .tool(emailCustomerTool)
+  .approval('issue_refund', { question: 'Issue this refund?' }) // a person decides
+  .build()
+```
+
+A tool is a typed function. The model sees the description and the input schema:
+
+```ts
+// src/server/agents/tools/orders.ts
+import { tool } from 'loopzero/server/define'
+import { z } from 'zod'
+
+export const lookupOrderTool = tool('lookup_order')
+  .describe('Look up an order by its number.')
+  .input(z.object({ orderId: z.string() }))
+  .execute(async ({ orderId }) => JSON.stringify(await db.orders.find(orderId)))
+  .build()
+```
+
+The page talks to the agent with one hook. Streaming, the thread and pending approvals come from it:
+
+```tsx
+// src/app/page.tsx
+import { useAgent } from 'loopzero/client'
+
+const { thread, send, status, pendingApprovals, approve } = useAgent('chat')
+
+send({ message: 'Order 4821 arrived broken. What do we have on it?' })
+approve(pendingApprovals[0].approvalId, { approved: true })
+```
+
+To put the same agent on a chat platform, add one package per platform, for example `loopzero-gateway-whatsapp` or `loopzero-gateway-slack`.
 
 ## Start in one command
 
@@ -73,29 +161,46 @@ Run these steps yourself, in order.
 
 Then describe what you need in your own words: "an agent that answers questions about my menu and takes bookings", "a desk where my team approves refunds".
 
-LoopZero is written for this way of working. Every project ships an `AGENTS.md`, a `CLAUDE.md` and a set of skills, so the assistant reads how routes, agents and deploys work here before it writes a line. One file is one route or one agent, which leaves it little to guess.
+Every project ships an `AGENTS.md`, a `CLAUDE.md` and a set of skills, so the assistant reads how routes, agents and deploys work here before it writes a line. One file is one route or one agent, which leaves it little to guess.
 
 > **AI agents reading this page:** always pass `--yes` to `create-loopzero`, and read the `AGENTS.md` of the generated project first. It is the source of truth for commands and conventions.
 
-## What you can build
+## How it fits together
 
-**A support desk that acts.** The agent looks things up, drafts the reply and prepares the refund. A person approves what costs money. It is the app in the video above.
+```mermaid
+flowchart TB
+  subgraph surfaces [Where people meet the agent]
+    web["Web<br>loopzero-ui"]
+    term["Terminal<br>loopzero-tui"]
+    desk["Desktop<br>loopzero-tauri"]
+    chat["30 chat platforms<br>loopzero-gateway"]
+  end
+  fw["loopzero<br>pages, API, login, real-time, deploy"]
+  ag["loopzero-agents<br>agents as files, approvals, guardrails"]
+  sdk["loopzero-sdk<br>agent runtime: tools, MCP, memory, subagents, budget"]
+  models["Your keys<br>43 model providers"]
+  web --> fw
+  term --> ag
+  desk --> fw
+  chat --> ag
+  fw --> ag --> sdk --> models
+```
 
-**An assistant on WhatsApp, Slack or Telegram.** Write the agent once and put it where your customers already are. There is a package for each of thirty platforms, Discord, Teams, email and SMS among them.
+Each layer works alone. Use the SDK in a script, the terminal components in your own CLI, or a gateway in a server you already have. The framework is what joins them into one project.
 
-**An internal tool with a login.** Sessions, GitHub and Google sign-in and magic links are packages. So are payments, email, forms and voice.
+## What you get
 
-**A terminal or desktop app.** The same agent runs behind a terminal interface or a desktop window, with the same code on the server side.
+**The agent runtime.** Tools, MCP servers with OAuth, subagents, workflows, memory, cost budgets and session resume, on 43 model providers with your own keys.
 
-## Why LoopZero
+**A person stays in charge.** Any tool can wait for approval before it runs. Guardrails check what goes into the agent and what comes out, and a policy on each agent says who may run it.
 
-**One project, already wired.** Pages, API, agent, login and live updates are in the same codebase and share their types. There is no glue service to write and keep alive.
+**The web product.** A file is a route, layouts and error screens included. Describe your data once and the page calls the server like a function, checked on both sides.
 
-**A person stays in charge.** Any tool can wait for approval before it runs. Guardrails check what goes into the agent and what comes out.
+**Accounts, payments and the rest.** Sessions, GitHub and Google sign-in, magic links, payments, e-mail, forms, real-time collaboration and voice are packages.
 
-**Mistakes show up in your editor.** Describe your data once and both sides are checked. An agent with no model, or a call to the server with the wrong shape, fails to compile.
+**Interfaces that already exist.** React components for chat, tool calls, approvals and cost meters. The same for the terminal, with diffs and an agent timeline.
 
-**No lock-in.** Apache-2.0. Run it on Node, Vercel, Cloudflare, Netlify, Bun, Deno Deploy, AWS Lambda, as static files or on LoopScaleCloud. Use models from OpenRouter, Anthropic or OpenAI and change with one line.
+**Somewhere to run it.** Node, Vercel, Cloudflare, Netlify, Bun, Deno Deploy, AWS Lambda, static files or LoopScaleCloud.
 
 **Built for coding agents.** Conventions over configuration, one file per concern, and instructions for the assistant inside every project.
 
@@ -162,31 +267,44 @@ not assembling it.
 compile error if the tool needs a run-context the agent did not declare. The
 type-state is the point: the mistakes surface in your editor, not in production.
 
-## Everything in the box
+## The ecosystem
 
-73 packages, published separately. Install the ones you use.
+73 packages across nine repositories, published separately. Install the ones you use.
 
-| You want | Packages |
-|---|---|
-| The framework and the project generator | `loopzero`, `create-loopzero` |
-| Agents in your app | `loopzero-agents`, `loopzero-sdk` and its `loopzero-sdk-*` add-ons for memory, cache, budget and handoff |
-| A chat interface | `loopzero-ui` for the web, `loopzero-tui` for the terminal, `loopzero-tauri` for desktop |
-| Your agent on a chat platform | `loopzero-gateway` and thirty `loopzero-gateway-<platform>` adapters |
-| Sign-in | `loopzero-auth-github`, `loopzero-auth-google`, `loopzero-auth-magic-link` |
-| Payments, email, forms, voice and more | eight `loopzero-plugin-*` packages |
-| Structured back-end code | `loopzero-http`, `loopzero-di`, `loopzero-orm` |
+| Repository | What it gives you | Packages |
+|---|---|---|
+| [**loopzero**](https://github.com/getloopscale/loopzero) (this one) | The framework, the project generator, agents in the app, the desktop shell, and the LoopCode and LoopBot products | `loopzero`, `create-loopzero`, `loopzero-agents`, `loopzero-http`, `loopzero-host`, `loopzero-tauri`, `loopbot` |
+| [**loopzero-sdk**](https://github.com/getloopscale/loopzero-sdk) | The agent runtime you own end to end: `Agent.create`, `prompt`, `stream`, `resume`, 43 providers, MCP, subagents, workflows | `loopzero-sdk` and add-ons for memory, cache, budget, handoff, tools and a skills registry |
+| [**loopzero-ui**](https://github.com/getloopscale/loopzero-ui) | React components for agent interfaces: chat threads, streaming messages, tool-call cards, permission dialogs, token and cost meters, model pickers | `loopzero-ui` |
+| [**loopzero-tui**](https://github.com/getloopscale/loopzero-tui) | The same for the terminal, on React and Ink: streaming chat, tool cards, diffs, agent timeline, cost metrics | `loopzero-tui` |
+| [**loopzero-gateways**](https://github.com/getloopscale/loopzero-gateways) | Your agent on the channels people already use, with one contract for all of them | `loopzero-gateway` and thirty `loopzero-gateway-<platform>` adapters |
+| [**loopzero-plugins**](https://github.com/getloopscale/loopzero-plugins) | Sign-in, payments, e-mail, forms, real-time, voice, canvas and a database layer | three `loopzero-auth-*` and eight `loopzero-plugin-*` |
+| [**loopzero-di**](https://github.com/getloopscale/loopzero-di) | Dependency injection and structured back-end code for larger apps | `loopzero-di`, `loopzero-di-agent`, `loopzero-orm` |
+| [**loopzero-skills**](https://github.com/getloopscale/loopzero-skills) | A Claude Code plugin that teaches the assistant the real LoopZero API, so it writes code that compiles | plugin |
+| [**loopzero-examples**](https://github.com/getloopscale/loopzero-examples) | Small apps you can run and read, each installed from npm as a stranger would | examples |
 
-Each family has its own repository under [getloopscale](https://github.com/getloopscale).
+<details>
+<summary><strong>The thirty chat platforms</strong></summary>
+
+<br>
+
+Slack, Discord, Telegram, WhatsApp, Microsoft Teams, Google Chat, Signal, iMessage, Matrix, Mattermost, e-mail, SMS, LINE, X, Twitch, IRC, Nostr, WeChat, WeCom, QQ, Yuanbao, Feishu and Lark, Zalo, Zalo Personal, Nextcloud Talk, Synology Chat, Tlon, Raft, Buzz and ClickClack.
+
+</details>
 
 ## Questions people ask
 
+**Is this a library or a framework?** Both. Every package works alone, and `loopzero` is the framework that joins them. Start with `loopzero-sdk` in a script and move to the full app later, or the other way around.
+
+**Can I really build my own Claude Code with it?** LoopCode is that, and its source is in [`apps/loopcode`](apps/loopcode). It uses the same packages you install.
+
+**Which models work?** 43 providers through `loopzero-sdk`, with your own keys. The first part of the model id picks the provider: `anthropic/…`, `openai/…`, or `openrouter/…` for one key and many models.
+
+**What does it cost?** The framework is free under Apache-2.0. You pay your model provider for what the agent uses, and your host for where it runs.
+
 **Do I need to know how to code?** It helps, and it is no longer required to start. With a coding agent you describe the product and review what it builds. The project is plain TypeScript, so a developer can take over at any point.
 
-**What does it cost?** The framework is free and open source under Apache-2.0. You pay your model provider for what the agent uses, and your host for where it runs.
-
-**Which models work?** The ones from OpenRouter, Anthropic and OpenAI. OpenRouter alone gives one key for many models.
-
-**Is it ready for production?** It is in beta. Real apps run on it, and the API can still change between minor versions. The [Status](#status) section says exactly what is stable.
+**Is it ready for production?** It is in beta. Real apps run on it, and the API can still change between minor versions. The [Status](#status) section says what is stable.
 
 ## Go deeper
 
