@@ -50,8 +50,8 @@ describe('ci.yml live-model-build', () => {
 })
 
 // B-659: the live-model build ran only after a merge to develop, so a selector that omitted
-// LoopBot (B-651, `loopbot^...`) merged green. One script holds both selectors; these cases run
-// it, so the LoopBot selector is checked by what pnpm selects, not by how it is spelled.
+// LoopClaw (B-651, `loopclaw^...`) merged green. One script holds both selectors; these cases run
+// it, so the LoopClaw selector is checked by what pnpm selects, not by how it is spelled.
 const REPO_ROOT = resolve(__dirname, '../..')
 const BUILD_SCRIPT = join(REPO_ROOT, 'scripts/live-model-build.mjs')
 const SCRATCH_DIRS: string[] = []
@@ -68,11 +68,11 @@ function runBuildScript(
 }
 
 /**
- * A copy of the script in an empty directory, so its repository root has no `apps/loopbot/dist`,
+ * A copy of the script in an empty directory, so its repository root has no `apps/loopclaw/dist`,
  * and a fake `pnpm` first on PATH that logs its arguments and runs `onAgents` (a shell command) for the agents
- * selector, `onLoopBot` for the LoopBot selector and `onWeb` for LoopBot's build:web, 0 otherwise.
+ * selector, `onLoopClaw` for the LoopClaw selector and `onWeb` for LoopClaw's build:web, 0 otherwise.
  */
-function scratchCopy(onAgents = 'exit 0', onLoopBot = 'true', onWeb = 'true') {
+function scratchCopy(onAgents = 'exit 0', onLoopClaw = 'true', onWeb = 'true') {
   const dir = mkdtempSync(join(tmpdir(), 'live-model-build-'))
   SCRATCH_DIRS.push(dir)
   mkdirSync(join(dir, 'scripts'))
@@ -83,7 +83,7 @@ function scratchCopy(onAgents = 'exit 0', onLoopBot = 'true', onWeb = 'true') {
   const fakePnpm = join(dir, 'bin', 'pnpm')
   writeFileSync(
     fakePnpm,
-    `#!/bin/sh\necho "$*" >> '${calls}'\ncase "$*" in *loopzero-agents...*) ${onAgents};; *loopbot...*) ${onLoopBot};; *build:web*) ${onWeb};; esac\nexit 0\n`,
+    `#!/bin/sh\necho "$*" >> '${calls}'\ncase "$*" in *loopzero-agents...*) ${onAgents};; *loopclaw...*) ${onLoopClaw};; *build:web*) ${onWeb};; esac\nexit 0\n`,
   )
   chmodSync(fakePnpm, 0o755)
   const env = { ...process.env, PATH: `${join(dir, 'bin')}:${process.env.PATH ?? ''}` }
@@ -95,8 +95,8 @@ describe('scripts/live-model-build.mjs', () => {
     for (const dir of SCRATCH_DIRS.splice(0)) rmSync(dir, { recursive: true, force: true })
   })
 
-  it('the LoopBot selector the build script uses selects the loopbot project', () => {
-    const printed = runBuildScript(['--print-selector', 'loopbot'])
+  it('the LoopClaw selector the build script uses selects the loopclaw project', () => {
+    const printed = runBuildScript(['--print-selector', 'loopclaw'])
     expect(printed.status, printed.stderr).toBe(0)
     const selector = printed.stdout.trim()
     // eslint-disable-next-line sonarjs/no-os-command-from-path -- toolchain binary, fixed argv
@@ -107,7 +107,7 @@ describe('scripts/live-model-build.mjs', () => {
     })
     expect(listed.status, `pnpm ls for ${selector}: ${listed.stderr}`).toBe(0)
     const names = (JSON.parse(listed.stdout) as { name: string }[]).map((pkg) => pkg.name)
-    expect(names, `the LoopBot build selector ${selector}`).toContain('loopbot')
+    expect(names, `the LoopClaw build selector ${selector}`).toContain('loopclaw')
   }, 30_000)
 
   it('the build script refuses an unknown target, naming it', () => {
@@ -123,9 +123,9 @@ describe('scripts/live-model-build.mjs', () => {
   })
 
   it('the build script refuses more than one target', () => {
-    const result = runBuildScript(['agents', 'loopbot'])
+    const result = runBuildScript(['agents', 'loopclaw'])
     expect(result.status).toBe(2)
-    expect(result.stderr).toContain('unknown argument loopbot')
+    expect(result.stderr).toContain('unknown argument loopclaw')
   })
 
   it('the build script fails naming the selector when its build tool is missing', () => {
@@ -134,36 +134,36 @@ describe('scripts/live-model-build.mjs', () => {
     expect(result.stderr).toContain('loopzero-agents...')
   })
 
-  it('the build script fails naming the entry when the LoopBot build leaves no main.js', () => {
+  it('the build script fails naming the entry when the LoopClaw build leaves no main.js', () => {
     const { script, calls, env } = scratchCopy()
-    const result = runBuildScript(['loopbot'], { script, env })
+    const result = runBuildScript(['loopclaw'], { script, env })
     expect(result.status).toBe(1)
-    expect(result.stderr).toContain('apps/loopbot/dist/main.js is missing')
-    expect(readFileSync(calls, 'utf8')).toContain('--filter loopbot... build')
+    expect(result.stderr).toContain('apps/loopclaw/dist/main.js is missing')
+    expect(readFileSync(calls, 'utf8')).toContain('--filter loopclaw... build')
   })
 
-  it('a failed agents build stops the script before the LoopBot build', () => {
+  it('a failed agents build stops the script before the LoopClaw build', () => {
     const { script, calls, env } = scratchCopy('exit 3')
     const result = runBuildScript([], { script, env })
     expect(result.status).toBe(1)
     expect(result.stderr).toContain('loopzero-agents...')
     expect(result.stderr).toContain('status 3')
     expect(existsSync(calls), 'the fake pnpm was called').toBe(true)
-    expect(readFileSync(calls, 'utf8')).not.toContain('loopbot...')
+    expect(readFileSync(calls, 'utf8')).not.toContain('loopclaw...')
   })
 
-  it('with no target the build script builds agents, LoopBot, then the WebChat page, and exits 0 when both outputs exist', () => {
+  it('with no target the build script builds agents, LoopClaw, then the WebChat page, and exits 0 when both outputs exist', () => {
     const { script, calls, env } = scratchCopy(
       'exit 0',
-      'mkdir -p apps/loopbot/dist && touch apps/loopbot/dist/main.js',
-      'mkdir -p apps/loopbot/dist/web/assets && touch apps/loopbot/dist/web/assets/app.js',
+      'mkdir -p apps/loopclaw/dist && touch apps/loopclaw/dist/main.js',
+      'mkdir -p apps/loopclaw/dist/web/assets && touch apps/loopclaw/dist/web/assets/app.js',
     )
     const result = runBuildScript([], { script, env })
     expect(result.status, result.stderr).toBe(0)
     expect(readFileSync(calls, 'utf8').trim().split('\n')).toEqual([
       '--filter loopzero-agents... build',
-      '--filter loopbot... build',
-      '--filter loopbot run build:web',
+      '--filter loopclaw... build',
+      '--filter loopclaw run build:web',
     ])
   })
 
@@ -172,31 +172,31 @@ describe('scripts/live-model-build.mjs', () => {
   it('the build script fails naming the WebChat bundle when build:web leaves no app.js', () => {
     const { script, calls, env } = scratchCopy(
       'exit 0',
-      'mkdir -p apps/loopbot/dist && touch apps/loopbot/dist/main.js',
+      'mkdir -p apps/loopclaw/dist && touch apps/loopclaw/dist/main.js',
     )
-    const result = runBuildScript(['loopbot'], { script, env })
+    const result = runBuildScript(['loopclaw'], { script, env })
     expect(result.status).toBe(1)
-    expect(result.stderr).toContain('apps/loopbot/dist/web/assets/app.js is missing')
-    expect(readFileSync(calls, 'utf8')).toContain('--filter loopbot run build:web')
+    expect(result.stderr).toContain('apps/loopclaw/dist/web/assets/app.js is missing')
+    expect(readFileSync(calls, 'utf8')).toContain('--filter loopclaw run build:web')
   })
 
   it('a stale app.js from an earlier build does not satisfy the check when build:web writes nothing', () => {
     const { script, env } = scratchCopy(
       'exit 0',
-      'mkdir -p apps/loopbot/dist/web/assets && touch apps/loopbot/dist/main.js apps/loopbot/dist/web/assets/app.js',
+      'mkdir -p apps/loopclaw/dist/web/assets && touch apps/loopclaw/dist/main.js apps/loopclaw/dist/web/assets/app.js',
     )
-    const result = runBuildScript(['loopbot'], { script, env })
+    const result = runBuildScript(['loopclaw'], { script, env })
     expect(result.status).toBe(1)
-    expect(result.stderr).toContain('apps/loopbot/dist/web/assets/app.js is missing')
+    expect(result.stderr).toContain('apps/loopclaw/dist/web/assets/app.js is missing')
   })
 
   it('a failed build:web fails naming the WebChat build', () => {
     const { script, env } = scratchCopy(
       'exit 0',
-      'mkdir -p apps/loopbot/dist && touch apps/loopbot/dist/main.js',
+      'mkdir -p apps/loopclaw/dist && touch apps/loopclaw/dist/main.js',
       'exit 4',
     )
-    const result = runBuildScript(['loopbot'], { script, env })
+    const result = runBuildScript(['loopclaw'], { script, env })
     expect(result.status).toBe(1)
     expect(result.stderr).toContain('building the WebChat page (build:web) failed with status 4')
   })

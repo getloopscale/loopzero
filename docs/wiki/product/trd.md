@@ -1,6 +1,6 @@
 # LoopZero - technical requirements
 
-> **Rewritten 2026-10-05: one cascade, three products.** REQ-1 to REQ-12 are LoopBot's, unchanged.
+> **Rewritten 2026-10-05: one cascade, three products.** REQ-1 to REQ-12 are LoopClaw's, unchanged.
 > REQ-13 to REQ-15 are the framework's, and REQ-16 and REQ-17 are LoopCode's.
 
 > **DRAFT, unsigned.** Every REQ cites the OBJ it serves (G-B3). Requirements whose value depends
@@ -130,7 +130,7 @@ path nobody exercises, and the local default must therefore be the one that is t
 
 serves: OBJ-1
 statement: request-scoped agents are composed through `createAgentProvider` and `@InjectAgent`, and nothing is built on the metadata-only decorators.
-acceptance: no agent in `apps/loopbot/src` is constructed outside a provider registered with `loopzero-di`, checked by a test over the composition root.
+acceptance: no agent in `apps/loopclaw/src` is constructed outside a provider registered with `loopzero-di`, checked by a test over the composition root.
 
 Where the product composes an agent with its tools, memory and channels, it SHALL use
 `loopzero-di` + `loopzero-di-agent` rather than hand-wiring, unless a measurement shows the
@@ -159,7 +159,7 @@ that records and stops.
 
 serves: OBJ-5
 statement: where a seam exists between the agent and a channel, the product consumes a public framework or gateway API, and where none exists the gap is closed in the framework.
-acceptance: `measure-app-joinery.mjs` reports 0 lines under `framework gap` and 0 under `presenter` for `apps/loopbot`.
+acceptance: `measure-app-joinery.mjs` reports 0 lines under `framework gap` and 0 under `presenter` for `apps/loopclaw`.
 
 Where a seam exists between the agent and a channel, the product SHALL consume a public API
 of the framework or a gateway package. Where no such API exists, the product SHALL close the
@@ -170,7 +170,7 @@ trade-off: a local workaround that ships sooner is the wrong answer here, becaus
 product's claim is that the framework does this work.
 
 Acceptance: `measure-app-joinery.mjs` reports 0 lines under `framework gap` and 0 under
-`presenter` for `apps/loopbot`.
+`presenter` for `apps/loopclaw`.
 
 **Known gaps this requirement points at, already filed by others:** `loopzero-gateways#83`
 (no public API to hand a webhook payload to `onInbound`), `#84` (reply addressing), B-018
@@ -181,7 +181,7 @@ channel presenter).
 
 serves: OBJ-5
 statement: the product publishes exact dependency versions and ships a command that reports known vulnerabilities in what it pinned.
-acceptance: `apps/loopbot/package.json` carries no `^` or `~` range, and the audit command exits non-zero when a pinned version has a known vulnerability.
+acceptance: `apps/loopclaw/package.json` carries no `^` or `~` range, and the audit command exits non-zero when a pinned version has a known vulnerability.
 
 The product SHALL publish with exact dependency versions rather than ranges, and a new version of
 any dependency SHALL reach a user only through an intentional update here.
@@ -193,7 +193,7 @@ no review on our side. It was tightened on **2026-05-12** after the Mini Shai-Hu
 an exact pin, every install in the hours before the quarantine would have pulled it."* Verified: 29
 exact pins against 6 ranges in its main `dependencies` block.
 
-**It matters more here than there.** LoopBot is open source and self-hosted, so every person who
+**It matters more here than there.** LoopClaw is open source and self-hosted, so every person who
 installs it resolves our manifest on their own machine. A transitive compromised between our
 release and their `install` is damage our pinning decides, for someone we will never meet.
 
@@ -258,8 +258,8 @@ silently dropped, which is the one outcome OBJ-6 forbids.
 ## REQ-11 - Every channel OpenClaw ships has a gateway package
 
 serves: OBJ-1
-statement: each of the 24 third-party surfaces in OBJ-1 has a package in `loopzero-gateways`, driven through `GatewayRunner` or `deliver()`, with no channel protocol written in `apps/loopbot`; the 25th, WebChat, is the browser UI LoopBot serves itself, built from `loopzero-ui` and the agent stream, and has no gateway package.
-acceptance: for each of the 24 third-party surfaces, a send-and-receive run against a real account is recorded with its date; for WebChat, a browser conversation with the served LoopBot against a real model is recorded with its date.
+statement: each of the 24 third-party surfaces in OBJ-1 has a package in `loopzero-gateways`, driven through `GatewayRunner` or `deliver()`, with no channel protocol written in `apps/loopclaw`; the 25th, WebChat, is the browser UI LoopClaw serves itself, built from `loopzero-ui` and the agent stream, and has no gateway package.
+acceptance: for each of the 24 third-party surfaces, a send-and-receive run against a real account is recorded with its date; for WebChat, a browser conversation with the served LoopClaw against a real model is recorded with its date.
 
 WebChat has no third party behind it: a gateway package would be a browser talking to the instance that serves it, so it is the app's own web surface (amended 2026-10-05 by Paulo after B-368's DISCOVER). Fourteen of the other 24 have no package today. Writing them in the app would be faster and is forbidden by
 REQ-7: platform knowledge belongs in the repository that holds platform knowledge.
@@ -273,7 +273,7 @@ acceptance: a test authors two skills, one whose example passes and one whose ex
 ## REQ-13 - Each pillar has an end-to-end test in a proof, against a real model
 
 serves: OBJ-8
-statement: for every pillar kept in OBJ-8, LoopBot or LoopCode holds a test that drives the pillar through a public loopzero API on a real model run, and a pillar map names that test or the reason the pillar is out.
+statement: for every pillar kept in OBJ-8, LoopClaw or LoopCode holds a test that drives the pillar through a public loopzero API on a real model run, and a pillar map names that test or the reason the pillar is out.
 acceptance: a check over the pillar map fails when a pillar has neither a named end-to-end test that passed on its last run nor a written reason.
 
 A unit test in `packages/` does not satisfy this, however good it is. The point is the call a
@@ -291,7 +291,7 @@ as a pass.
 ## REQ-15 - The proofs reach loopzero only through what a consumer can import
 
 serves: OBJ-8, OBJ-5
-statement: `apps/loopbot` and `apps/loopcode` import loopzero packages only through their published entry points, never through a package's `src/`.
+statement: `apps/loopclaw` and `apps/loopcode` import loopzero packages only through their published entry points, never through a package's `src/`.
 acceptance: a check fails on any import from either app that resolves into a loopzero package's `src/` directory.
 
 Without this the proofs prove less than they claim: an app that reaches into `src/` uses an API no

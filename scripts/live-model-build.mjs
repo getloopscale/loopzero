@@ -1,15 +1,15 @@
 /**
  * The builds the live-model job needs, defined once so the pull-request check in ci.yml builds
- * exactly what the live job on develop builds (B-659). A selector that omitted LoopBot
- * (`loopbot^...`, B-651) merged green because these builds ran only after the merge.
+ * exactly what the live job on develop builds (B-659). A selector that omitted LoopClaw
+ * (`loopclaw^...`, B-651) merged green because these builds ran only after the merge.
  *
  *   node scripts/live-model-build.mjs                    both builds, agents first
- *   node scripts/live-model-build.mjs agents|loopbot    one build
- *   node scripts/live-model-build.mjs --print-selector agents|loopbot
+ *   node scripts/live-model-build.mjs agents|loopclaw    one build
+ *   node scripts/live-model-build.mjs --print-selector agents|loopclaw
  *
- * The loopbot target also builds the WebChat page (`build:web`), which LoopBot's live tests serve.
+ * The loopclaw target also builds the WebChat page (`build:web`), which LoopClaw's live tests serve.
  *
- * Exit 1 names the build that failed, could not start or was killed, or the LoopBot entry or
+ * Exit 1 names the build that failed, could not start or was killed, or the LoopClaw entry or
  * WebChat bundle the build did not produce; exit 2 names an argument it does not take.
  */
 import { spawnSync } from 'node:child_process'
@@ -20,19 +20,19 @@ import { fileURLToPath } from 'node:url'
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 
 /** `name...` is the package and its workspace dependencies; `name^...` leaves the package out. */
-const SELECTORS = { agents: 'loopzero-agents...', loopbot: 'loopbot...' }
+const SELECTORS = { agents: 'loopzero-agents...', loopclaw: 'loopclaw...' }
 
-/** Spawned by LoopBot's control-plane and instance-profiles live tests. */
-const LOOPBOT_ENTRY = 'apps/loopbot/dist/main.js'
+/** Spawned by LoopClaw's control-plane and instance-profiles live tests. */
+const LOOPCLAW_ENTRY = 'apps/loopclaw/dist/main.js'
 
 /**
- * The WebChat page bundle `build:web` writes, which LoopBot serves at GET /webchat: without it the
+ * The WebChat page bundle `build:web` writes, which LoopClaw serves at GET /webchat: without it the
  * page answers 503 and tests/live/webchat.live.test.ts fails (gateway-webchat review F-wire-1).
  */
-const WEBCHAT_BUNDLE = 'apps/loopbot/dist/web/assets/app.js'
+const WEBCHAT_BUNDLE = 'apps/loopclaw/dist/web/assets/app.js'
 const WEBCHAT_BUILD = 'the WebChat page (build:web)'
 
-const USAGE = 'expected agents, loopbot or --print-selector agents|loopbot'
+const USAGE = 'expected agents, loopclaw or --print-selector agents|loopclaw'
 
 /** @param {string} message @returns {never} */
 function fail(message, code = 1) {
@@ -51,7 +51,7 @@ function isTarget(target) {
  */
 function oneTarget(args, missing = '') {
   const [target, extra] = args
-  if (args.length === 0 && missing === '') return ['agents', 'loopbot']
+  if (args.length === 0 && missing === '') return ['agents', 'loopclaw']
   if (isTarget(target) && extra === undefined) return [target]
   return fail(`unknown argument ${isTarget(target) ? extra : (target ?? missing)}; ${USAGE}`, 2)
 }
@@ -94,11 +94,11 @@ function requireOutput(entry, built) {
 /** @param {keyof typeof SELECTORS} target */
 function build(target) {
   pnpm(['--filter', SELECTORS[target], 'build'], SELECTORS[target])
-  if (target !== 'loopbot') return
-  requireOutput(LOOPBOT_ENTRY, SELECTORS.loopbot)
+  if (target !== 'loopclaw') return
+  requireOutput(LOOPCLAW_ENTRY, SELECTORS.loopclaw)
   // A bundle left by an earlier build must not stand in for the one build:web fails to write.
   rmSync(join(ROOT, WEBCHAT_BUNDLE), { force: true })
-  pnpm(['--filter', 'loopbot', 'run', 'build:web'], WEBCHAT_BUILD)
+  pnpm(['--filter', 'loopclaw', 'run', 'build:web'], WEBCHAT_BUILD)
   requireOutput(WEBCHAT_BUNDLE, WEBCHAT_BUILD)
 }
 

@@ -5,7 +5,10 @@ import { pathToFileURL } from 'node:url'
 
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { BUILD_HOOK_TIMEOUT_MS, buildLoopZeroPackageOnce } from './_helpers/build-loopzero-package.js'
+import {
+  BUILD_HOOK_TIMEOUT_MS,
+  buildLoopZeroPackageOnce,
+} from './_helpers/build-loopzero-package.js'
 
 /**
  * `loopzero start` configures the storage manager and the cache engine from `loopzero.config.ts`, and

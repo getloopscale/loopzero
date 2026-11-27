@@ -1,5 +1,5 @@
 /**
- * Consumer-facing compile-time contract (LoopBot): a real SDK `Run` / `SDKAgent` is assignable to
+ * Consumer-facing compile-time contract (LoopClaw): a real SDK `Run` / `SDKAgent` is assignable to
  * the bridge's structural handles, and stream/timeline/outcome types narrow without casts.
  * Checked by `tsc -p packages/agents/tsconfig.test.json --noEmit`.
  */
@@ -61,8 +61,8 @@ describe('bridge contract vs the real SDK', () => {
   })
 })
 
-/** What LoopBot's `TurnRun` (apps/loopbot/src/agent-port.ts) requires of a run, restated. */
-interface LoopBotTurnRun {
+/** What LoopClaw's `TurnRun` (apps/loopclaw/src/agent-port.ts) requires of a run, restated. */
+interface LoopClawTurnRun {
   stream(): AsyncIterable<{ readonly type: string }>
   wait(): Promise<{
     readonly status: string
@@ -75,9 +75,9 @@ interface LoopBotTurnRun {
   events?(): AsyncIterable<{ readonly kind: 'message' | 'delta' }>
 }
 
-describe('bridge contract vs LoopBot requirements', () => {
-  it('SdkRun and a real SDK Run are assignable to the LoopBot run port', () => {
-    expectTypeOf<SdkRun>().toExtend<LoopBotTurnRun>()
+describe('bridge contract vs LoopClaw requirements', () => {
+  it('SdkRun and a real SDK Run are assignable to the LoopClaw run port', () => {
+    expectTypeOf<SdkRun>().toExtend<LoopClawTurnRun>()
     expectTypeOf<Run>().toExtend<SdkRun>()
   })
 
@@ -87,8 +87,8 @@ describe('bridge contract vs LoopBot requirements', () => {
   })
 })
 
-/** LoopBot's `TurnAgent.send` (apps/loopbot/src/agent-port.ts), restated. */
-interface LoopBotTurnAgent {
+/** LoopClaw's `TurnAgent.send` (apps/loopclaw/src/agent-port.ts), restated. */
+interface LoopClawTurnAgent {
   send(
     message:
       | string
@@ -99,13 +99,13 @@ interface LoopBotTurnAgent {
       readonly queueMode?: 'followup' | 'steer' | 'collect'
       readonly onDelta?: (args: { readonly update: { readonly type: string } }) => void
     },
-  ): Promise<LoopBotTurnRun>
+  ): Promise<LoopClawTurnRun>
 }
 
-describe('SdkRunAgent vs LoopBot TurnAgent', () => {
-  it('a real SDKAgent send and SdkRunAgent can replace the LoopBot agent port', () => {
+describe('SdkRunAgent vs LoopClaw TurnAgent', () => {
+  it('a real SDKAgent send and SdkRunAgent can replace the LoopClaw agent port', () => {
     expectTypeOf<SDKAgent['send']>().toExtend<SdkRunAgent['send']>()
-    expectTypeOf<SdkRunAgent>().toExtend<LoopBotTurnAgent>()
+    expectTypeOf<SdkRunAgent>().toExtend<LoopClawTurnAgent>()
   })
 
   it('a complete real SDKAgent is assignable to SdkRunAgent and SdkAgentHandle', () => {

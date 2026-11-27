@@ -1,7 +1,7 @@
 /**
  * A proof that imports a loopzero package's `src/` fails its app's boundary check (B-416, REQ-15).
  *
- * LoopBot and LoopCode prove the framework through its public API, so an import that resolves into
+ * LoopClaw and LoopCode prove the framework through its public API, so an import that resolves into
  * `packages/<name>/src/` proves nothing about what a consumer can reach. Each app's own
  * dependency-cruiser config carries `proof-imports-only-published-entry-points`, and this file is
  * that rule's arming proof: deliberate probes that violate it, and a control that does not.
@@ -29,7 +29,7 @@ const CONTROL_IMPORT =
   "import { tokenBudgetCompactionStrategy } from 'loopzero-agents'\nexport const touched = tokenBudgetCompactionStrategy\n"
 const TIMEOUT_MS = 60_000
 
-type App = 'loopcode' | 'loopbot'
+type App = 'loopcode' | 'loopclaw'
 
 interface Dependency {
   resolved: string
@@ -109,48 +109,48 @@ function expectRefused(result: Cruise): void {
   expect(result.errExit).toBe(1)
 }
 
-describe('loopbot refuses a proof import into a package src', () => {
+describe('loopclaw refuses a proof import into a package src', () => {
   it(
-    'loopbot: a source file importing packages/agents/src fails boundaries',
+    'loopclaw: a source file importing packages/agents/src fails boundaries',
     () => {
-      expectRefused(cruiseProbe('loopbot', 'probe.ts', SRC_IMPORT))
+      expectRefused(cruiseProbe('loopclaw', 'probe.ts', SRC_IMPORT))
     },
     TIMEOUT_MS,
   )
 
   it(
-    'loopbot: a test file importing packages/agents/src fails boundaries',
+    'loopclaw: a test file importing packages/agents/src fails boundaries',
     () => {
-      expectRefused(cruiseProbe('loopbot', 'probe.test.ts', SRC_IMPORT))
+      expectRefused(cruiseProbe('loopclaw', 'probe.test.ts', SRC_IMPORT))
     },
     TIMEOUT_MS,
   )
 
   it(
-    'loopbot: files named distribution.ts and distribution.test.ts are cruised and refused',
+    'loopclaw: files named distribution.ts and distribution.test.ts are cruised and refused',
     () => {
       // cruise() fails the test when the probe is absent from the cruised modules, so a file
       // excluded because its name contains "dist" cannot pass here.
-      expectRefused(cruiseProbe('loopbot', 'distribution.ts', SRC_IMPORT))
-      expectRefused(cruiseProbe('loopbot', 'distribution.test.ts', SRC_IMPORT))
+      expectRefused(cruiseProbe('loopclaw', 'distribution.ts', SRC_IMPORT))
+      expectRefused(cruiseProbe('loopclaw', 'distribution.test.ts', SRC_IMPORT))
     },
     TIMEOUT_MS,
   )
 
   it(
-    'loopbot: a test file importing loopzero-agents/src by package name fails boundaries',
+    'loopclaw: a test file importing loopzero-agents/src by package name fails boundaries',
     () => {
-      expectRefused(cruiseProbe('loopbot', 'specifier.test.ts', SPECIFIER_SRC_IMPORT))
+      expectRefused(cruiseProbe('loopclaw', 'specifier.test.ts', SPECIFIER_SRC_IMPORT))
     },
     TIMEOUT_MS,
   )
 
   it(
-    'loopbot: a test file importing loopzero-agents passes boundaries',
+    'loopclaw: a test file importing loopzero-agents passes boundaries',
     () => {
-      // LoopBot's exclusion drops every edge into a dist/ directory, so this control can show
+      // LoopClaw's exclusion drops every edge into a dist/ directory, so this control can show
       // only that the probe was cruised and nothing fired, not where the import resolved.
-      const result = cruiseProbe('loopbot', 'control.test.ts', CONTROL_IMPORT)
+      const result = cruiseProbe('loopclaw', 'control.test.ts', CONTROL_IMPORT)
 
       expect(result.errExit).toBe(0)
       expect(result.errors).toBe(0)

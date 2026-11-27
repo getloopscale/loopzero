@@ -40,7 +40,7 @@ const PATH = resolve(__dirname, '../../.github/workflows/live-model.yml')
 const RAW = readFileSync(PATH, 'utf8')
 const WORKFLOW = parse(RAW) as Workflow
 const JOBS = Object.values(WORKFLOW.jobs)
-// B-374: a second job, dispatch-only, calls the LoopBot container workflow; every property below
+// B-374: a second job, dispatch-only, calls the LoopClaw container workflow; every property below
 // is pinned on the live-model job by name.
 const JOB = WORKFLOW.jobs['live-model'] as Job
 const STEPS = JOB.steps
@@ -72,17 +72,17 @@ describe('live-model.yml', () => {
   it('stops the job after 10 minutes', () => {
     expect(Object.keys(WORKFLOW.jobs).sort((a, b) => a.localeCompare(b))).toEqual([
       'live-model',
-      'loopbot-container',
-      'loopbot-daemon',
+      'loopclaw-container',
+      'loopclaw-daemon',
     ])
     expect(JOBS).toHaveLength(3)
     expect(JOB['timeout-minutes']).toBe(10)
   })
 
   it('hands the key only through step env and never names it in a run line', () => {
-    // 4 step envs here, plus the one secret each called LoopBot workflow declares (#1395).
+    // 4 step envs here, plus the one secret each called LoopClaw workflow declares (#1395).
     expect(RAW.match(/secrets\.OPENROUTER_API_KEY/g)).toHaveLength(6)
-    for (const called of ['loopbot-container', 'loopbot-daemon']) {
+    for (const called of ['loopclaw-container', 'loopclaw-daemon']) {
       expect(WORKFLOW.jobs[called].secrets).toEqual({
         OPENROUTER_API_KEY: '${{ secrets.OPENROUTER_API_KEY }}',
       })

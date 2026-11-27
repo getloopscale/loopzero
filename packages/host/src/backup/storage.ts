@@ -73,7 +73,7 @@ function archiveName(): string {
   return `backup-${stamp}-${randomBytes(4).toString('hex')}.tcbk`
 }
 
-/** An archive of an older LoopBot: `backup-<ISO time with - for : and .>.tcb`, base64 JSON. */
+/** An archive of an older LoopClaw: `backup-<ISO time with - for : and .>.tcb`, base64 JSON. */
 const LEGACY_ARCHIVE = /^backup-(\d{4})-(\d\d)-(\d\d)T(\d\d)-(\d\d)-(\d\d)-(\d{3})Z\.tcb$/
 
 /** The time an archive was written, as `YYYYMMDDTHHMMSSmmmZ`, for either format. */
@@ -95,7 +95,7 @@ async function archives(root: string): Promise<string[]> {
   return names.filter((n) => ARCHIVE.test(n) || LEGACY_ARCHIVE.test(n)).sort(byAge)
 }
 
-/** The flat `{ name: { root, encrypted, key? } }` registry of an older LoopBot; its keys are hex. */
+/** The flat `{ name: { root, encrypted, key? } }` registry of an older LoopClaw; its keys are hex. */
 function isLegacyRegistry(value: Record<string, unknown>): boolean {
   return Object.values(value).every((v) => isRecord(v) && typeof v.root === 'string')
 }

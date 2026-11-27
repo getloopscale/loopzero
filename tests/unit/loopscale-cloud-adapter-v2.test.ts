@@ -56,7 +56,9 @@ describe('Plan A v2.2 — loopscale-cloud adapter (thin Wave 3 v2.0)', () => {
     // EC-PA-V2-4: exact substring assertion per D1 spec
     expect(calls.some((l) => l.includes('TS-only app (no services)'))).toBe(true)
     // Architectural mental model invariant
-    expect(calls.some((l) => l.includes('LoopScaleCloud emits K8s manifests internally'))).toBe(true)
+    expect(calls.some((l) => l.includes('LoopScaleCloud emits K8s manifests internally'))).toBe(
+      true,
+    )
     // Wave 3 v2.0 version tag invariant
     expect(calls.some((l) => l.includes('Wave 3 v2.0'))).toBe(true)
     consoleSpy.mockRestore()

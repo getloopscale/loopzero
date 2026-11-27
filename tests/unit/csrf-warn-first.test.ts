@@ -61,9 +61,13 @@ describe('enforceCsrf — mode === "warn"', () => {
 
   it('Given a valid request, When mode is warn, Then allow=true and no warning', () => {
     const warn = vi.fn()
-    const result = enforceCsrf(makeReq({ headers: { 'x-loopzero-action': '1' } }) as never, 'warn', {
-      warn,
-    })
+    const result = enforceCsrf(
+      makeReq({ headers: { 'x-loopzero-action': '1' } }) as never,
+      'warn',
+      {
+        warn,
+      },
+    )
     expect(result.allow).toBe(true)
     expect(warn).not.toHaveBeenCalled()
   })
@@ -109,7 +113,10 @@ describe('enforceCsrf — mode === "strict"', () => {
   })
 
   it('Given a valid header, When mode is strict, Then allow=true', () => {
-    const result = enforceCsrf(makeReq({ headers: { 'x-loopzero-action': '1' } }) as never, 'strict')
+    const result = enforceCsrf(
+      makeReq({ headers: { 'x-loopzero-action': '1' } }) as never,
+      'strict',
+    )
     expect(result.allow).toBe(true)
   })
 

@@ -62,8 +62,14 @@ import {
   cloudflareAdapter,
   renderCloudflareWorkerEntry,
 } from '../../packages/loopzero/src/adapters/cloudflare.js'
-import { denoDeployAdapter, renderDenoEntry } from '../../packages/loopzero/src/adapters/deno-deploy.js'
-import { netlifyAdapter, renderNetlifyFunction } from '../../packages/loopzero/src/adapters/netlify.js'
+import {
+  denoDeployAdapter,
+  renderDenoEntry,
+} from '../../packages/loopzero/src/adapters/deno-deploy.js'
+import {
+  netlifyAdapter,
+  renderNetlifyFunction,
+} from '../../packages/loopzero/src/adapters/netlify.js'
 import { VALID_TARGETS, type DeployAdapter } from '../../packages/loopzero/src/adapters/types.js'
 import {
   renderVercelFunctionEntry,

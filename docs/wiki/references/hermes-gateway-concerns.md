@@ -61,7 +61,7 @@ It counts admitted bot messages per conversation and drops further ones for `coo
 against itself.** For an open-source, self-hosted assistant, where the expected outcome is many
 people running many instances in shared channels, two instances meeting is a matter of time.
 
-## What this means for LoopBot — as questions, not as a build list
+## What this means for LoopClaw — as questions, not as a build list
 
 These are seven concerns from a product that has been running longer. Naming them is worth more
 than adopting them.

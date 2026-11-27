@@ -44,7 +44,9 @@ describe('T3.3 — vite-plugin wires integrateUseLoopZeroUI', () => {
     // that returns `[loopZeroPlugin, ...uiPlugins, ...servicesPlugins]`.
     // Consumers spread its result into the plugins array.
     expect(src).toMatch(/export\s+async\s+function\s+loopZeroPluginAsync/)
-    expect(src).toMatch(/return\s*\[\s*loopZeroPlugin\(rootOrOptions\)\s*,\s*\.\.\.uiPlugins[\s\S]*\]/)
+    expect(src).toMatch(
+      /return\s*\[\s*loopZeroPlugin\(rootOrOptions\)\s*,\s*\.\.\.uiPlugins[\s\S]*\]/,
+    )
   })
 
   it('findConsumerConfig helper walks for tailwind.config + postcss.config', () => {

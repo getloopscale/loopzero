@@ -15,7 +15,11 @@ describe('validateCsrf', () => {
 
   it('should accept request with X-LoopZero-Action and matching origin', () => {
     const result = validateCsrf(
-      mockReq({ 'x-loopzero-action': '1', origin: 'http://localhost:3000', host: 'localhost:3000' }),
+      mockReq({
+        'x-loopzero-action': '1',
+        origin: 'http://localhost:3000',
+        host: 'localhost:3000',
+      }),
     )
     expect(result.valid).toBe(true)
   })
@@ -33,7 +37,9 @@ describe('validateCsrf', () => {
   })
 
   it('should accept request with X-LoopZero-Action and no Host header', () => {
-    const result = validateCsrf(mockReq({ 'x-loopzero-action': '1', origin: 'http://localhost:3000' }))
+    const result = validateCsrf(
+      mockReq({ 'x-loopzero-action': '1', origin: 'http://localhost:3000' }),
+    )
     expect(result.valid).toBe(true)
   })
 

@@ -36,7 +36,9 @@ describe('B-429 — test probes stay outside the source tree', () => {
 
   it('test_the_detector_flags_the_original_offending_shape', () => {
     expect(
-      PROBE_PATH.test("resolve(REPO, 'packages/loopzero/src/vite-plugin/__internal_privacy_probe.ts')"),
+      PROBE_PATH.test(
+        "resolve(REPO, 'packages/loopzero/src/vite-plugin/__internal_privacy_probe.ts')",
+      ),
     ).toBe(true)
     expect(
       PROBE_PATH.test(

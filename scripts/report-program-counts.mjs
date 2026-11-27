@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Run the two program instruments, `check-pillar-map.mjs` (OBJ-8's 33 pillars) and LoopBot's
+ * Run the two program instruments, `check-pillar-map.mjs` (OBJ-8's 33 pillars) and LoopClaw's
  * parity ledger (OBJ-6's 113 rows), and write their counts as markdown, to the job summary when
  * `GITHUB_STEP_SUMMARY` is set. `program-counts.yml` runs it on a schedule.
  *
@@ -30,8 +30,8 @@ const INSTRUMENTS = [
   },
   {
     name: 'parity',
-    title: 'LoopBot parity ledger (`pnpm --filter loopbot parity`)',
-    script: 'apps/loopbot/tools/check-parity-ledger.mjs',
+    title: 'LoopClaw parity ledger (`pnpm --filter loopclaw parity`)',
+    script: 'apps/loopclaw/tools/check-parity-ledger.mjs',
     headline: /^shipped \d+ · out \d+ · open \d+$/,
   },
 ]

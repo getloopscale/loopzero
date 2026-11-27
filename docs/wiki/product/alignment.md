@@ -7,7 +7,7 @@
 - [x] The requirements follow from the objectives
 - [x] The pieces cover every requirement
 
-**Unticked again 2026-10-05.** The cascade now describes three products: loopzero, and LoopBot and
+**Unticked again 2026-10-05.** The cascade now describes three products: loopzero, and LoopClaw and
 LoopCode as its two proofs. There are 11 objectives, 17 requirements and 20 pieces. A signature
 signed on 2026-10-05 was written under the wrong project by `/sign` (squad#574), removed, and does
 not count. Re-signing is `/sign`, run by Paulo in his own terminal.
@@ -27,12 +27,12 @@ number and the checklist together mean something neither means alone.
 
 | document | contents |
 |---|---|
-| `product-vision.md` | the product is loopzero; its problem is the 2026-10-04 audit (claims proven by mocks); LoopBot (bar: OpenClaw and Hermes) and LoopCode (bar: Codex and Claude Code) are its proofs; the LoopBot vision kept as a section, unchanged; three open questions named |
-| `objectives.md` | **11 objectives**, every horizon 2026-10-09: OBJ-1 to OBJ-7 LoopBot's, OBJ-8 (33 pillars on a real run) and OBJ-9 (audit findings closed, live model in CI) the framework's, OBJ-10 (Codex and Claude Code ledger) and OBJ-11 (side-by-side results) LoopCode's |
+| `product-vision.md` | the product is loopzero; its problem is the 2026-10-04 audit (claims proven by mocks); LoopClaw (bar: OpenClaw and Hermes) and LoopCode (bar: Codex and Claude Code) are its proofs; the LoopClaw vision kept as a section, unchanged; three open questions named |
+| `objectives.md` | **11 objectives**, every horizon 2026-10-09: OBJ-1 to OBJ-7 LoopClaw's, OBJ-8 (33 pillars on a real run) and OBJ-9 (audit findings closed, live model in CI) the framework's, OBJ-10 (Codex and Claude Code ledger) and OBJ-11 (side-by-side results) LoopCode's |
 | `trd.md` | **17 requirements**: REQ-13 to REQ-15 the framework's, REQ-16 and REQ-17 LoopCode's |
 | `technical-pieces.md` | **20 pieces**: PIECE-16 to PIECE-18 the framework's, PIECE-19 and PIECE-20 LoopCode's |
 
-The cascade moved from `apps/loopbot/.squad/wiki/product/` to `.squad/wiki/product/` on
+The cascade moved from `apps/loopclaw/.squad/wiki/product/` to `.squad/wiki/product/` on
 2026-10-05, at Paulo's direction: one product scope, one backlog.
 
 ## What was signed as of 2026-10-04

@@ -20,7 +20,10 @@ import { resolve } from 'node:path'
 // start-graceful-shutdown.ts → start/graceful-shutdown.ts (prefix dropped).
 // Tests assert both files combined cover the wiring.
 const START_SOURCE = [
-  readFileSync(resolve(__dirname, '../../packages/loopzero/src/cli/commands/start/index.ts'), 'utf8'),
+  readFileSync(
+    resolve(__dirname, '../../packages/loopzero/src/cli/commands/start/index.ts'),
+    'utf8',
+  ),
   readFileSync(
     resolve(__dirname, '../../packages/loopzero/src/cli/commands/start/graceful-shutdown.ts'),
     'utf8',

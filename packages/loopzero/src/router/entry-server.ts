@@ -84,7 +84,9 @@ function hydrationDataExtractSnippet(): string {
 }
 
 function generateSingleShotEntry(options: EntryServerOptions): string {
-  const loopZeroUIImport = options.loopZeroUI ? `import { LoopZeroUIProvider } from 'loopzero-ui'\n` : ''
+  const loopZeroUIImport = options.loopZeroUI
+    ? `import { LoopZeroUIProvider } from 'loopzero-ui'\n`
+    : ''
   const appTree = buildAppTreeJs(options)
   return [
     `import React, { Suspense } from 'react'`,
@@ -395,7 +397,9 @@ function backCompatRenderer(appTree: string): string[] {
 }
 
 function generateStreamingEntry(options: EntryServerOptions): string {
-  const loopZeroUIImport = options.loopZeroUI ? `import { LoopZeroUIProvider } from 'loopzero-ui'\n` : ''
+  const loopZeroUIImport = options.loopZeroUI
+    ? `import { LoopZeroUIProvider } from 'loopzero-ui'\n`
+    : ''
   const appTree = buildAppTreeJs(options)
   return [
     `import React, { Suspense } from 'react'`,

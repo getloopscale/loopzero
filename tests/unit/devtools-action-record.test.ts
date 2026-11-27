@@ -142,7 +142,8 @@ describe('devtools — PII mask heuristic (EC-12 + ADR D7)', () => {
   })
 
   it('should expose isSensitiveKey helper', async () => {
-    const { isSensitiveKey } = await import('../../packages/loopzero/src/devtools/format/pii-mask.js')
+    const { isSensitiveKey } =
+      await import('../../packages/loopzero/src/devtools/format/pii-mask.js')
     expect(isSensitiveKey('password')).toBe(true)
     expect(isSensitiveKey('PASSWORD')).toBe(true)
     expect(isSensitiveKey('userPassword')).toBe(true)

@@ -39,7 +39,10 @@ export class LoopScaleCloudObservabilityAdapter implements ObservabilityAdapter 
   private dropped = 0
   private readonly flushTimer: ReturnType<typeof setInterval>
   private readonly opts: Required<
-    Pick<LoopScaleCloudAdapterOptions, 'ingestUrl' | 'token' | 'flushIntervalMs' | 'maxPendingSpans'>
+    Pick<
+      LoopScaleCloudAdapterOptions,
+      'ingestUrl' | 'token' | 'flushIntervalMs' | 'maxPendingSpans'
+    >
   > &
     LoopScaleCloudAdapterOptions
 

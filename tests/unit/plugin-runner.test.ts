@@ -37,9 +37,9 @@ describe('PluginRunner — registry', () => {
   it('refuses duplicate plugin names', async () => {
     const runner = new PluginRunner()
     await runner.register(defineLoopZeroPlugin({ name: 'dup', register() {} }))
-    await expect(runner.register(defineLoopZeroPlugin({ name: 'dup', register() {} }))).rejects.toThrow(
-      DuplicatePluginError,
-    )
+    await expect(
+      runner.register(defineLoopZeroPlugin({ name: 'dup', register() {} })),
+    ).rejects.toThrow(DuplicatePluginError)
   })
 
   it('returns false for has() on unknown plugin', () => {

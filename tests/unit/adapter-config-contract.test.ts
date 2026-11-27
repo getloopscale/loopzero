@@ -321,7 +321,9 @@ describe('the build emits the warning, and stays quiet when there is nothing to 
     const adapter = await resolveAdapter('loopscale-cloud')
     const lines: string[] = []
 
-    warnUnappliedConfig(declaresRateLimit, adapter, 'loopscale-cloud', (message) => lines.push(message))
+    warnUnappliedConfig(declaresRateLimit, adapter, 'loopscale-cloud', (message) =>
+      lines.push(message),
+    )
 
     expect(lines).toEqual([])
   })

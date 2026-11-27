@@ -12,7 +12,10 @@ import {
   __resetSingletonForTests,
   getStorageManager,
 } from '../../packages/loopzero/src/server/storage/storage-manager.js'
-import type { PoolLike, RedisLike } from '../../packages/loopzero/src/server/storage/storage-types.js'
+import type {
+  PoolLike,
+  RedisLike,
+} from '../../packages/loopzero/src/server/storage/storage-types.js'
 
 beforeEach(() => {
   __resetSingletonForTests()

@@ -62,16 +62,16 @@ Fork it to ship a coding agent with your own model, tools, rules and brand.
 
 ### Your own assistant, on every channel
 
-[**LoopBot**](apps/loopbot) is a personal assistant in the style of Hermes Agent and OpenClaw. One agent answers where you already write: Telegram, Discord, Slack, WhatsApp, Microsoft Teams, Google Chat, Signal, iMessage, Matrix, e-mail, SMS and more.
+[**LoopClaw**](apps/loopclaw) is a personal assistant in the style of Hermes Agent and OpenClaw. One agent answers where you already write: Telegram, Discord, Slack, WhatsApp, Microsoft Teams, Google Chat, Signal, iMessage, Matrix, e-mail, SMS and more.
 
 - Runs as a background service on Linux, macOS and Windows, or as a container.
 - Remembers across conversations, with a built-in store or mem0, Honcho and Supermemory.
 - Runs scheduled jobs, speaks MCP, and serves the Agent Client Protocol so an editor such as Zed can use it.
 
 ```bash
-npm i -g loopbot
-loopbot onboard   # asks for the model, the key and who may talk to it
-loopbot start
+npm i -g loopclaw
+loopclaw onboard   # asks for the model, the key and who may talk to it
+loopclaw start
 ```
 
 ### A web product with an agent inside
@@ -273,7 +273,7 @@ type-state is the point: the mistakes surface in your editor, not in production.
 
 | Repository | What it gives you | Packages |
 |---|---|---|
-| [**loopzero**](https://github.com/getloopscale/loopzero) (this one) | The framework, the project generator, agents in the app, the desktop shell, and the LoopCode and LoopBot products | `loopzero`, `create-loopzero`, `loopzero-agents`, `loopzero-http`, `loopzero-host`, `loopzero-tauri`, `loopbot` |
+| [**loopzero**](https://github.com/getloopscale/loopzero) (this one) | The framework, the project generator, agents in the app, the desktop shell, and the LoopCode and LoopClaw products | `loopzero`, `create-loopzero`, `loopzero-agents`, `loopzero-http`, `loopzero-host`, `loopzero-tauri`, `loopclaw` |
 | [**loopzero-sdk**](https://github.com/getloopscale/loopzero-sdk) | The agent runtime you own end to end: `Agent.create`, `prompt`, `stream`, `resume`, 43 providers, MCP, subagents, workflows | `loopzero-sdk` and add-ons for memory, cache, budget, handoff, tools and a skills registry |
 | [**loopzero-ui**](https://github.com/getloopscale/loopzero-ui) | React components for agent interfaces: chat threads, streaming messages, tool-call cards, permission dialogs, token and cost meters, model pickers | `loopzero-ui` |
 | [**loopzero-tui**](https://github.com/getloopscale/loopzero-tui) | The same for the terminal, on React and Ink: streaming chat, tool cards, diffs, agent timeline, cost metrics | `loopzero-tui` |

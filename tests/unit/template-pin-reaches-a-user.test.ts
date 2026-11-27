@@ -100,7 +100,9 @@ describe('recordTemplatePinBump', () => {
 
     const text = readFileSync(file, 'utf8')
     expect(text, 'the new version has no heading').toContain('## 3.0.2')
-    expect(text, 'the pin that caused the bump is not named').toContain('loopzero: 0.68.0 -> 0.69.0')
+    expect(text, 'the pin that caused the bump is not named').toContain(
+      'loopzero: 0.68.0 -> 0.69.0',
+    )
     expect(text.indexOf('## 3.0.2'), 'the new entry did not land above the older one').toBeLessThan(
       text.indexOf('## 3.0.1'),
     )

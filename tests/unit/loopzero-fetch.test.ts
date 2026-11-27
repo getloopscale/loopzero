@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { loopZeroFetch, LoopZeroFetchError } from '../../packages/loopzero/src/client/loopzero-fetch.js'
+import {
+  loopZeroFetch,
+  LoopZeroFetchError,
+} from '../../packages/loopzero/src/client/loopzero-fetch.js'
 
 // Mock fetch globally
 const mockFetch = vi.fn()

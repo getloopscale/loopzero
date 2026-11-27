@@ -1,5 +1,8 @@
 import { describe, it, expect, vi } from 'vitest'
-import { createLogger, logRequest } from '../../packages/loopzero/src/server/observability/logger.js'
+import {
+  createLogger,
+  logRequest,
+} from '../../packages/loopzero/src/server/observability/logger.js'
 import type { StructuredLog } from '../../packages/loopzero/src/server/observability/logger.js'
 
 describe('createLogger', () => {

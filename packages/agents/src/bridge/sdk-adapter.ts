@@ -1012,7 +1012,7 @@ export interface SdkAgentHandle<M = AgentStreamEvent> {
 
 /**
  * An agent whose `send` resolves the strict {@link SdkRun}: what a consumer that streams, cancels
- * and reads priced outcomes (LoopBot) needs. A real SDK agent satisfies it; `SdkAgentHandle` stays
+ * and reads priced outcomes (LoopClaw) needs. A real SDK agent satisfies it; `SdkAgentHandle` stays
  * the lenient shape for injected doubles.
  */
 export type SdkRunAgent = Omit<SdkAgentHandle, 'send'> & {

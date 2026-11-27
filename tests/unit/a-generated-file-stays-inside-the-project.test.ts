@@ -18,7 +18,10 @@ describe('a generated file stays inside the project', () => {
 
   it.each([
     ['a .. escape', join(cwd, '../elsewhere/daily.ts')],
-    ['a sibling sharing the project prefix', resolve('/tmp/loopzero-containment/app-outside/daily.ts')],
+    [
+      'a sibling sharing the project prefix',
+      resolve('/tmp/loopzero-containment/app-outside/daily.ts'),
+    ],
     ['the project root itself', cwd],
     ['a path carrying a null byte', join(cwd, 'src/da\x00ily.ts')],
   ])('test_%s_is_refused_as_path_traversal', (_label, filePath) => {

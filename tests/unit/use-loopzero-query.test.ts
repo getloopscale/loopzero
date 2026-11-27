@@ -8,7 +8,11 @@ import {
 describe('useLoopZeroQuery internals (T4.1)', () => {
   it('exposes the queryKey via stableQueryKey', () => {
     const fetcher: FetcherFn = async () => ({ ok: true })
-    const internals = buildUseLoopZeroQueryInternals('/api/users', { query: { search: 'a' } }, fetcher)
+    const internals = buildUseLoopZeroQueryInternals(
+      '/api/users',
+      { query: { search: 'a' } },
+      fetcher,
+    )
     expect(internals.queryKey).toEqual(stableQueryKey('/api/users', { query: { search: 'a' } }))
   })
 

@@ -10,7 +10,10 @@ import { renderCloudflareWorkerEntry } from '../../packages/loopzero/src/adapter
 import { renderDenoEntry } from '../../packages/loopzero/src/adapters/deno-deploy.js'
 import { renderNetlifyFunction } from '../../packages/loopzero/src/adapters/netlify.js'
 import { renderVercelFunctionEntry } from '../../packages/loopzero/src/adapters/vercel.js'
-import { BUILD_HOOK_TIMEOUT_MS, buildLoopZeroPackageOnce } from './_helpers/build-loopzero-package.js'
+import {
+  BUILD_HOOK_TIMEOUT_MS,
+  buildLoopZeroPackageOnce,
+} from './_helpers/build-loopzero-package.js'
 import { loadDeployedEntry } from './_helpers/drive-deployed-entry.js'
 
 /**

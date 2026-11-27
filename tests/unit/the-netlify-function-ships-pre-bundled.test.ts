@@ -42,7 +42,11 @@ import {
 } from '../../packages/loopzero/src/adapters/netlify.js'
 import type { LoopZeroConfig } from '../../packages/loopzero/src/config/schema.js'
 
-const baseConfig = { distDir: '.loopzero', serverDir: 'server', ssr: false } as unknown as LoopZeroConfig
+const baseConfig = {
+  distDir: '.loopzero',
+  serverDir: 'server',
+  ssr: false,
+} as unknown as LoopZeroConfig
 
 describe('the Netlify function ships pre-bundled', () => {
   it('bundles the entry instead of writing the source raw', async () => {

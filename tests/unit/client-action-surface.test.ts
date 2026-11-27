@@ -38,11 +38,15 @@ describe('the client barrel carries the whole action surface', () => {
   })
 
   it('narrows a validation failure to its field map through the client entry alone', async () => {
-    const { ActionClient, isInputError } = await import('../../packages/loopzero/src/client/index.js')
+    const { ActionClient, isInputError } =
+      await import('../../packages/loopzero/src/client/index.js')
 
     const store = new ActionClient(async () => ({
       data: undefined,
-      error: { type: 'LoopZeroActionInputError', issues: [{ path: ['email'], message: 'Required' }] },
+      error: {
+        type: 'LoopZeroActionInputError',
+        issues: [{ path: ['email'], message: 'Required' }],
+      },
     }))
     await store.mutateAsync({}).catch(() => undefined)
 

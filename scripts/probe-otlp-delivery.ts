@@ -187,7 +187,11 @@ globalThis.fetch = recordingFetch
 
 const plugin = createObservabilityPluginFromConfig(
   {},
-  { LOOPSCALE_CLOUD_INGEST_URL: ingest, LOOPSCALE_CLOUD_API_KEY: 'otlp-probe', NODE_ENV: 'production' },
+  {
+    LOOPSCALE_CLOUD_INGEST_URL: ingest,
+    LOOPSCALE_CLOUD_API_KEY: 'otlp-probe',
+    NODE_ENV: 'production',
+  },
 )
 const adapter = getObservabilityAdapter()
 if (plugin === undefined || adapter === undefined) {

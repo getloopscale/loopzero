@@ -12,9 +12,11 @@ import { join, resolve } from 'node:path'
  * shell `grep`) so it is portable and needs no external binary.
  */
 const ROOT = resolve(__dirname, '../..')
-const SRC_DIRS = ['packages/loopzero/src', 'packages/agents/src', 'packages/create-loopzero/src'].map(
-  (d) => resolve(ROOT, d),
-)
+const SRC_DIRS = [
+  'packages/loopzero/src',
+  'packages/agents/src',
+  'packages/create-loopzero/src',
+].map((d) => resolve(ROOT, d))
 
 const SRC_EXT = /\.(ts|tsx|js|jsx|mts|cts)$/
 

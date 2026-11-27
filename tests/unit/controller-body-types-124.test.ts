@@ -40,7 +40,10 @@ import { collectControllerRouteData } from '../../packages/loopzero/src/vite-plu
 // Outside the source tree (B-429): a concurrent lint, build or typecheck must never see it. The
 // generated controller's bare imports resolve through a link to the package's own node_modules.
 const TEST_ROOT = mkdtempSync(join(tmpdir(), 'loopzero-controller-body-types-'))
-symlinkSync(resolve(__dirname, '../../packages/loopzero/node_modules'), join(TEST_ROOT, 'node_modules'))
+symlinkSync(
+  resolve(__dirname, '../../packages/loopzero/node_modules'),
+  join(TEST_ROOT, 'node_modules'),
+)
 const CONTROLLERS_DIR = join(TEST_ROOT, 'controllers')
 const DTS_OUT = join(TEST_ROOT, '.loopzero', 'client.d.ts')
 

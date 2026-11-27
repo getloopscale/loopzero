@@ -22,7 +22,10 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { RequestHandlerCtx } from '../../packages/loopzero/src/cli/commands/start/handlers.js'
 import { createRequestHandler } from '../../packages/loopzero/src/cli/commands/start/request-handler.js'
 import { createCorsHandler } from '../../packages/loopzero/src/server/http/cors.js'
-import { compilePattern, type ServerRouteNode } from '../../packages/loopzero/src/server/scan/match.js'
+import {
+  compilePattern,
+  type ServerRouteNode,
+} from '../../packages/loopzero/src/server/scan/match.js'
 import { createProductionLoader } from '../../packages/loopzero/src/server/scan/module-loader.js'
 
 const ALLOWED = 'https://other.example'

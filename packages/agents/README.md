@@ -518,7 +518,7 @@ reword the tool.
 ```ts
 import { copyJobs, createJobStore, createPostgresJobStore } from 'loopzero-agents/tools'
 
-const files = createJobStore('.loopbot/schedules.json')
+const files = createJobStore('.loopclaw/schedules.json')
 const db = await createPostgresJobStore(pool, { table: 'schedule_jobs' }) // /^[a-z_][a-z0-9_]{0,62}$/
 
 await copyJobs(files, db, { force: false }) // throws JobCopyError naming the count if `db` holds jobs

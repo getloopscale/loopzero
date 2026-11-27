@@ -44,7 +44,10 @@ export function validatePackageInput(input: string): true {
     )
   }
   if (input === FIRST_PARTY_PREFIX) {
-    throw new InvalidPackageNameError(input, `the ${FIRST_PARTY_PREFIX} prefix names no package on its own`)
+    throw new InvalidPackageNameError(
+      input,
+      `the ${FIRST_PARTY_PREFIX} prefix names no package on its own`,
+    )
   }
   return true
 }

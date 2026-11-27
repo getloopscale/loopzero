@@ -31,7 +31,9 @@ describe('Changeset Configuration', () => {
   // 0.2.0 release (2026-05-28): exited alpha series. Gate now pins the
   // stable line — versions must be valid semver, no longer pre-release.
   it('loopzero version should be valid stable semver (post-alpha exit)', () => {
-    const pkg = JSON.parse(readFileSync(resolve(rootDir, 'packages/loopzero/package.json'), 'utf-8'))
+    const pkg = JSON.parse(
+      readFileSync(resolve(rootDir, 'packages/loopzero/package.json'), 'utf-8'),
+    )
     // eslint-disable-next-line security/detect-unsafe-regex -- bounded semver assertion; no nested quantifiers
     expect(pkg.version).toMatch(/^\d+\.\d+\.\d+(-[a-z0-9.]+)?$/)
     expect(pkg.version).not.toMatch(/-alpha\./)
@@ -50,7 +52,9 @@ describe('Changeset Configuration', () => {
     // Regression guard against re-introducing a lockstep-version assumption: the two
     // packages are released independently, so their versions are NOT required to
     // match. (loopzero 0.x framework vs create-loopzero 1.x scaffolder.)
-    const loopzero = JSON.parse(readFileSync(resolve(rootDir, 'packages/loopzero/package.json'), 'utf-8'))
+    const loopzero = JSON.parse(
+      readFileSync(resolve(rootDir, 'packages/loopzero/package.json'), 'utf-8'),
+    )
     const create = JSON.parse(
       readFileSync(resolve(rootDir, 'packages/create-loopzero/package.json'), 'utf-8'),
     )
@@ -72,7 +76,9 @@ describe('CHANGELOG.md', () => {
   })
 
   it('loopzero CHANGELOG.md should mention the current package.json version', () => {
-    const pkg = JSON.parse(readFileSync(resolve(rootDir, 'packages/loopzero/package.json'), 'utf-8'))
+    const pkg = JSON.parse(
+      readFileSync(resolve(rootDir, 'packages/loopzero/package.json'), 'utf-8'),
+    )
     const content = readFileSync(resolve(rootDir, 'packages/loopzero/CHANGELOG.md'), 'utf-8')
     expect(content).toContain(pkg.version)
   })

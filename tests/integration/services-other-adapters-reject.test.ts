@@ -60,7 +60,8 @@ describe('T2.2 — 7 adapters reject services (live)', () => {
   })
 
   it('deno-deploy adapter throws on non-empty manifest', async () => {
-    const { denoDeployAdapter } = await import('../../packages/loopzero/src/adapters/deno-deploy.js')
+    const { denoDeployAdapter } =
+      await import('../../packages/loopzero/src/adapters/deno-deploy.js')
     await assertRejects(
       denoDeployAdapter.build.bind(denoDeployAdapter) as AnyBuildFn,
       'deno-deploy',
@@ -85,7 +86,8 @@ async function assertRejects(buildFn: AnyBuildFn, name: string) {
   const { mkdtempSync, rmSync } = await import('node:fs')
   const { tmpdir } = await import('node:os')
   const { join } = await import('node:path')
-  const { buildManifest, writeManifest } = await import('../../packages/loopzero/src/services/index.js')
+  const { buildManifest, writeManifest } =
+    await import('../../packages/loopzero/src/services/index.js')
 
   const tmp = mkdtempSync(join(tmpdir(), `wave2-${name}-reject-`))
   try {

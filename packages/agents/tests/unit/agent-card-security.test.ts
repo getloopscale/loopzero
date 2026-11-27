@@ -10,7 +10,7 @@ import { buildAgentCard } from '../../src/a2a/agent-card.js'
 import type { AgentManifestEntry } from '../../src/manifest/agent-manifest.js'
 
 const entry: AgentManifestEntry = {
-  name: 'loopbot',
+  name: 'loopclaw',
   route: '/a2a',
   stream: false,
   mainLoop: { method: 'message/send', strategy: 'worker' },
@@ -24,8 +24,8 @@ describe('buildAgentCard security fields', () => {
   it('copies security schemes into the card and leaves a card without them unchanged', () => {
     const plain = buildAgentCard(entry, { baseUrl: 'http://127.0.0.1:7300/' })
     expect(plain).toEqual({
-      name: 'loopbot',
-      description: 'LoopZero agent "loopbot".',
+      name: 'loopclaw',
+      description: 'LoopZero agent "loopclaw".',
       url: 'http://127.0.0.1:7300/a2a',
       version: '1.0',
       capabilities: { streaming: false, pushNotifications: false, stateTransitionHistory: false },

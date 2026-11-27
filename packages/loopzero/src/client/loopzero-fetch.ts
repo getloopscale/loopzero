@@ -161,7 +161,9 @@ function extractEnvelope(status: number, body: unknown): LoopZeroErrorEnvelope {
     const nested = obj.error as Record<string, unknown>
     return {
       code:
-        typeof nested.code === 'string' ? (nested.code as LoopZeroErrorCode) : 'INTERNAL_SERVER_ERROR',
+        typeof nested.code === 'string'
+          ? (nested.code as LoopZeroErrorCode)
+          : 'INTERNAL_SERVER_ERROR',
       message: typeof nested.message === 'string' ? nested.message : `HTTP ${String(status)}`,
     }
   }

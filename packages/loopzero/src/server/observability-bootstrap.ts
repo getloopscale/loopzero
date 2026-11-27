@@ -71,7 +71,8 @@ export function createObservabilityPluginFromConfig(
   // An ingest URL plus a key is an explicit deployment decision, so it opts in
   // on its own — that is what makes the env half of the documented chain reachable
   // without a config file.
-  const cloudConfigured = Boolean(env.LOOPSCALE_CLOUD_INGEST_URL) && Boolean(env.LOOPSCALE_CLOUD_API_KEY)
+  const cloudConfigured =
+    Boolean(env.LOOPSCALE_CLOUD_INGEST_URL) && Boolean(env.LOOPSCALE_CLOUD_API_KEY)
   if (parsed === undefined && !cloudConfigured) return undefined
 
   const adapter = resolveAdapter({

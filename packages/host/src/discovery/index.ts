@@ -54,7 +54,7 @@ export class DiscoveryError extends Error {
 }
 
 export interface AnnounceServiceOptions {
-  /** Service type without the `_` and protocol, e.g. `loopbot` for `_loopbot._tcp`. */
+  /** Service type without the `_` and protocol, e.g. `loopclaw` for `_loopclaw._tcp`. */
   readonly type: string
   readonly name: string
   readonly port: number

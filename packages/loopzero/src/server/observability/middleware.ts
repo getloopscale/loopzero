@@ -35,7 +35,12 @@
  * exporter carrying the reason it was cut — trading a memory leak for a silent
  * hole in the trace would be the worse bargain.
  */
-import type { PluginContext, PluginErrorContext, LoopZeroApp, LoopZeroPlugin } from '../plugin-types.js'
+import type {
+  PluginContext,
+  PluginErrorContext,
+  LoopZeroApp,
+  LoopZeroPlugin,
+} from '../plugin-types.js'
 
 import type { ObservabilityAdapter, SpanContextInput, SpanHandle } from './adapters/types.js'
 import { recordOutermostSpan, requestTrace } from './request-trace.js'

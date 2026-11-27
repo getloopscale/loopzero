@@ -84,7 +84,7 @@ function runReport(f: { root: string; bin: string }) {
 describe('a registry serving what the repository declares passes', () => {
   it('test_matching_licences_exit_zero', () => {
     const f = fixture([{ dir: 'a', name: 'loopzero', license: 'Apache-2.0', version: '0.49.0' }], {
-      'loopzero': { license: 'Apache-2.0', version: '0.49.0' },
+      loopzero: { license: 'Apache-2.0', version: '0.49.0' },
     })
 
     const run = runReport(f)
@@ -136,7 +136,7 @@ describe('the mismatch this exists for is reported', () => {
     // A tarball with no licence is "all rights reserved" to whoever installs it — the opposite of
     // shipping an open framework.
     const f = fixture([{ dir: 'a', name: 'loopzero', version: '0.49.0' }], {
-      'loopzero': { license: 'Apache-2.0', version: '0.49.0' },
+      loopzero: { license: 'Apache-2.0', version: '0.49.0' },
     })
 
     const run = runReport(f)

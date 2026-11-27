@@ -1,7 +1,7 @@
 /**
  * Shared rules for a parity ledger: rows of a reference product's capabilities, each either backed by
  * a named test that exists and runs, or carrying a reason. Dependency-free on purpose.
- * The comment and string scan is ported from `apps/loopbot/tools/check-parity-ledger.mjs`.
+ * The comment and string scan is ported from `apps/loopclaw/tools/check-parity-ledger.mjs`.
  */
 import { readFileSync, realpathSync } from 'node:fs'
 import { isAbsolute, relative, resolve, sep } from 'node:path'

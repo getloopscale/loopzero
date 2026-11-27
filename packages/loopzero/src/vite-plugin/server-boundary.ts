@@ -205,7 +205,10 @@ export function serverOnlyImportBoundary(opts: ServerBoundaryOptions): Plugin {
   // The framework's own server tree on disk — `src/server` in this workspace, `dist/server` in an
   // installed copy. Resolved through the same helper `loopZeroPlugin()` uses for its aliases, so the
   // boundary and the aliases can never point at different trees.
-  const loopZeroServerDir = join(resolveLoopZeroRootDir(dirname(fileURLToPath(import.meta.url))), 'server')
+  const loopZeroServerDir = join(
+    resolveLoopZeroRootDir(dirname(fileURLToPath(import.meta.url))),
+    'server',
+  )
 
   return {
     name: 'loopzero:server-only-import-boundary',
@@ -222,7 +225,10 @@ export function serverOnlyImportBoundary(opts: ServerBoundaryOptions): Plugin {
       // Vite's own alias plugin runs ahead of every `enforce: 'pre'` plugin, and `config-hook.ts`
       // installs an alias for exactly this prefix. Kept anyway so the boundary holds for a
       // consumer whose Vite config does not carry that alias.
-      if (source === LOOPZERO_SERVER_SPECIFIER || source.startsWith(`${LOOPZERO_SERVER_SPECIFIER}/`)) {
+      if (
+        source === LOOPZERO_SERVER_SPECIFIER ||
+        source.startsWith(`${LOOPZERO_SERVER_SPECIFIER}/`)
+      ) {
         throw new ServerOnlyImportError({
           module: source,
           importer: forHumans(importer, projectRoot),

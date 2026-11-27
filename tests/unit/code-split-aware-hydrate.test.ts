@@ -101,7 +101,9 @@ describe('Phase 4 — preload map for client-driven hydration', () => {
   it('Each preload map entry is a function returning an import() promise', () => {
     const out = generateRouteManifest(singlePageTree())
     // Pattern: `() => import('/app/page.tsx')` somewhere inside the preload map block.
-    expect(out).toMatch(/__loopZeroPreloadMap[\s\S]*?\(\s*\)\s*=>\s*import\(['"]\/app\/page\.tsx['"]/)
+    expect(out).toMatch(
+      /__loopZeroPreloadMap[\s\S]*?\(\s*\)\s*=>\s*import\(['"]\/app\/page\.tsx['"]/,
+    )
   })
 
   it('Routes without pages do NOT appear in the preload map (only pages can be preloaded)', () => {

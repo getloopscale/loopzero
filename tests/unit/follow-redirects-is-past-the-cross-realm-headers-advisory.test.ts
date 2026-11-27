@@ -7,8 +7,8 @@ import { describe, expect, it } from 'vitest'
 /**
  * Keeps this repository's lockfile off follow-redirects `>=1.16.0 <=1.16.1`,
  * GHSA-mrwp-f3q8-3g9p (high), which keeps CI's production audit
- * (`pnpm audit --prod --audit-level=high`) and LoopBot's own audit red. First patched release:
- * 1.16.2. It reaches the production tree through `loopbot > @microsoft/teams.apps > axios` (and
+ * (`pnpm audit --prod --audit-level=high`) and LoopClaw's own audit red. First patched release:
+ * 1.16.2. It reaches the production tree through `loopclaw > @microsoft/teams.apps > axios` (and
  * through twilio), and no workspace manifest declares it, so a root `pnpm.overrides` entry is what
  * moves it.
  *

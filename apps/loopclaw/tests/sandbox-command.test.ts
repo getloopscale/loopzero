@@ -1,0 +1,122 @@
+import { PassThrough } from 'node:stream'
+
+import type { DockerRunner } from 'loopzero-agents/sandbox'
+import { describe, expect, it } from 'vitest'
+
+import { UsageError } from '../src/cli-args.js'
+import { parseSandbox, sandboxCommand } from '../src/sandbox/sandbox-command.js'
+
+const ROWS = [
+  'aaa\tsbx-one\trunning\talpine:3\tloopclaw.sandbox=1,loopclaw.session=main',
+  'bbb\tsbx-two\texited\talpine:3\tloopclaw.sandbox=1,loopclaw.session=other',
+].join('\n')
+
+function stub(stdout = ROWS, code = 0): { runner: DockerRunner; calls: string[][] } {
+  const calls: string[][] = []
+  const runner: DockerRunner = (args) => {
+    calls.push([...args])
+    const wanted = args.filter((a) => a.startsWith('label=')).map((a) => a.slice(6))
+    const rows = stdout.split('\n').filter((row) => wanted.every((w) => row.split('\t')[4]?.split(',').includes(w)))
+    return Promise.resolve({ stdout: args[0] === 'ps' ? rows.join('\n') : '', stderr: code === 0 ? '' : 'boom', code, timedOut: false })
+  }
+  return { runner, calls }
+}
+
+function removals(calls: string[][]): string[][] {
+  return calls.filter((c) => c[0] === 'rm')
+}
+
+function run(args: string[], docker: DockerRunner, env: NodeJS.ProcessEnv = { LOOPCLAW_SANDBOX_BACKEND: 'docker' }, isTTY = false, answer = '') {
+  let out = ''
+  let err = ''
+  const stdout = new PassThrough().on('data', (c: Buffer) => (out += c.toString()))
+  const stderr = new PassThrough().on('data', (c: Buffer) => (err += c.toString()))
+  const stdin = new PassThrough()
+  if (answer !== '') stdin.end(answer)
+  return sandboxCommand(args, { env, stdin, stdout, stderr, isTTY, docker }).then((code) => ({ code, out, err }))
+}
+
+describe('parseSandbox', () => {
+  it('accepts list and recreate with --all or --session', () => {
+    expect(parseSandbox(['list'])).toEqual({ verb: 'list' })
+    expect(parseSandbox(['recreate', '--all', '--force'])).toEqual({ verb: 'recreate', force: true })
+    expect(parseSandbox(['recreate', '--session', 's1'])).toEqual({ verb: 'recreate', session: 's1', force: false })
+  })
+
+  it('refuses anything else', () => {
+    for (const bad of [[], ['x'], ['list', '--all'], ['recreate'], ['recreate', '--all', '--session', 'a'], ['recreate', '--session'], ['recreate', '--bogus']]) {
+      expect(() => parseSandbox(bad)).toThrow(UsageError)
+    }
+  })
+})
+
+describe('sandbox list', () => {
+  it('asks docker for labelled containers only and prints a line each and a total', async () => {
+    const { runner, calls } = stub()
+    const { code, out } = await run(['list'], runner)
+    expect(code).toBe(0)
+    expect(calls).toHaveLength(1)
+    expect(calls[0]).toContain('label=loopclaw.sandbox=1')
+    expect(out).toContain('sbx-one  Status: running  Image: alpine:3  Backend: docker  Session: main')
+    expect(out).toContain('Total: 2 (1 running)')
+  })
+
+  it('says nothing to manage under bwrap and never calls docker', async () => {
+    const { runner, calls } = stub()
+    const { code, out } = await run(['list'], runner, {})
+    expect(code).toBe(0)
+    expect(out).toMatch(/no containers to manage/)
+    expect(calls).toHaveLength(0)
+  })
+
+  it('exits 1 with the docker error', async () => {
+    const { runner } = stub('', 1)
+    const { code, err } = await run(['list'], runner)
+    expect(code).toBe(1)
+    expect(err).toMatch(/docker ps failed with exit code 1: boom/)
+  })
+})
+
+describe('sandbox recreate', () => {
+  it('--all --force removes every labelled container without asking', async () => {
+    const { runner, calls } = stub()
+    const { code } = await run(['recreate', '--all', '--force'], runner)
+    expect(code).toBe(0)
+    expect(removals(calls)).toEqual([['rm', 'bbb'], ['rm', '-f', 'aaa']])
+  })
+
+  it('--session removes only that session', async () => {
+    const { runner, calls } = stub()
+    await run(['recreate', '--session', 'other'], runner)
+    expect(removals(calls)).toEqual([['rm', 'bbb']])
+  })
+
+  it('without --force refuses a running container when not interactive', async () => {
+    const { runner, calls } = stub()
+    const { code, err } = await run(['recreate', '--all'], runner)
+    expect(code).toBe(1)
+    expect(err).toMatch(/--force/)
+    expect(calls.some((c) => c[0] === 'rm')).toBe(false)
+  })
+
+  it('asks on a terminal and removes on yes, keeps on no', async () => {
+    const yes = stub()
+    expect((await run(['recreate', '--all'], yes.runner, undefined, true, 'y\n')).code).toBe(0)
+    expect(removals(yes.calls)).toEqual([['rm', 'bbb'], ['rm', '-f', 'aaa']])
+    const no = stub()
+    expect((await run(['recreate', '--all'], no.runner, undefined, true, 'n\n')).code).toBe(1)
+    expect(no.calls.some((c) => c[0] === 'rm')).toBe(false)
+  })
+
+  it('removes a stopped container without asking', async () => {
+    const { runner, calls } = stub('bbb\tsbx-two\texited\talpine:3\tloopclaw.sandbox=1,loopclaw.session=other')
+    expect((await run(['recreate', '--all'], runner)).code).toBe(0)
+    expect(removals(calls)).toEqual([['rm', 'bbb']])
+  })
+
+  it('does nothing under bwrap', async () => {
+    const { runner, calls } = stub()
+    expect((await run(['recreate', '--all', '--force'], runner, {})).code).toBe(0)
+    expect(calls).toHaveLength(0)
+  })
+})

@@ -40,11 +40,7 @@ beforeAll(() => {
   const nodeModulesDir = join(projectDir, 'node_modules')
   mkdirSync(nodeModulesDir, { recursive: true })
   mkdirSync(nodeModulesDir, { recursive: true })
-  symlinkSync(
-    resolve(REPO, 'packages/loopzero'),
-    join(nodeModulesDir, 'loopzero'),
-    'dir',
-  )
+  symlinkSync(resolve(REPO, 'packages/loopzero'), join(nodeModulesDir, 'loopzero'), 'dir')
   linkToolchain(projectDir)
 }, 30_000)
 

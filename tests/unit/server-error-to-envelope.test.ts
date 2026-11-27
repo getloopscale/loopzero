@@ -93,7 +93,8 @@ describe('serverErrorToEnvelope (G5 T2.5)', () => {
 
   it('should pass through LoopZeroError instances without re-wrapping', async () => {
     // Given: an envelope-aware error already
-    const { LoopZeroError } = await import('../../packages/loopzero/src/core/contracts/loopzero-error.js')
+    const { LoopZeroError } =
+      await import('../../packages/loopzero/src/core/contracts/loopzero-error.js')
     const err = new LoopZeroError({ code: 'BAD_REQUEST', message: 'Already canonical' })
 
     // When: translated at boundary

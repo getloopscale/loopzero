@@ -19,7 +19,10 @@ import { generate, generateCommand } from '../../packages/loopzero/src/cli/comma
  * than falling back to a directory the build never scans.
  */
 const REPO = resolve(__dirname, '../..')
-const SCAFFOLD_CONFIG = resolve(REPO, 'packages/create-loopzero/templates/default/loopzero.config.ts')
+const SCAFFOLD_CONFIG = resolve(
+  REPO,
+  'packages/create-loopzero/templates/default/loopzero.config.ts',
+)
 
 /** The scaffold config imports `loopzero`, so the temp project resolves the framework from disk. */
 function linkFramework(projectDir: string): void {

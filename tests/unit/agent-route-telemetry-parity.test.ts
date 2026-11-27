@@ -52,7 +52,8 @@ const { createObservabilityPluginFromConfig, _resetObservabilityAdapter } =
   await import('../../packages/loopzero/src/server/observability-bootstrap.js')
 const { LoopScaleCloudObservabilityAdapter } =
   await import('../../packages/loopzero/src/server/observability/adapters/loopscale-cloud.js')
-const { getRunEventCache } = await import('../../packages/loopzero/src/server/agent/run-event-cache.js')
+const { getRunEventCache } =
+  await import('../../packages/loopzero/src/server/agent/run-event-cache.js')
 const { getApprovalRegistry } =
   await import('../../packages/loopzero/src/server/agent/approval-registry.js')
 

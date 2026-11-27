@@ -15,7 +15,10 @@
 import { createServer, type Server } from 'node:http'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { LoopZeroFetchError, loopZeroFetch } from '../../packages/loopzero/src/client/loopzero-fetch.js'
+import {
+  LoopZeroFetchError,
+  loopZeroFetch,
+} from '../../packages/loopzero/src/client/loopzero-fetch.js'
 import type { LoopZeroErrorEnvelope } from '../../packages/loopzero/src/core/contracts/error-envelope.js'
 
 interface RouteFixture {

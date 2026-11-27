@@ -124,7 +124,7 @@ describe('SDK-family peer/version ranges are closed + aligned (M48 T3.1)', () =>
   })
 
   it('test_the_apps_pin_an_sdk_of_the_current_line', () => {
-    for (const manifest of ['apps/loopcode/package.json', 'apps/loopbot/package.json']) {
+    for (const manifest of ['apps/loopcode/package.json', 'apps/loopclaw/package.json']) {
       const pkg = readPkg(manifest)
       const deps = {
         ...(pkg.dependencies as object),
@@ -145,7 +145,7 @@ describe('SDK-family peer/version ranges are closed + aligned (M48 T3.1)', () =>
     ).patchedDependencies
     // The framework packages are unscoped, so they are told apart by name, not by a scope.
     const firstParty = (name: string) =>
-      ['loopzero', 'create-loopzero', 'loopbot'].includes(name.split('@')[0]) ||
+      ['loopzero', 'create-loopzero', 'loopclaw'].includes(name.split('@')[0]) ||
       name.startsWith('loopzero-')
     expect(Object.keys(patched).filter(firstParty)).toEqual([])
   })

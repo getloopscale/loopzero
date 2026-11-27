@@ -1,0 +1,62 @@
+import { placeCall as sendCall, twiml } from 'loopzero-gateway-sms'
+
+import { UsageError } from '../cli-args.js'
+import { maskSecrets } from 'loopzero-gateway'
+import { LoopClawConfigError } from '../control-plane/errors.js'
+
+const E164 = /^\+[1-9]\d{1,14}$/
+const TIMEOUT_MS = 15_000
+/** The builders open a document with this; the outbound call's inline TwiML has never carried it. */
+const XML_DECLARATION = '<?xml version="1.0" encoding="UTF-8"?>'
+
+export interface PlaceCallInput {
+  readonly env: NodeJS.ProcessEnv
+  readonly to: string
+  readonly message: string
+  readonly fetch?: typeof fetch
+}
+
+function required(env: NodeJS.ProcessEnv, name: string): string {
+  const value = env[name]?.trim()
+  if (value === undefined || value === '') {
+    throw new LoopClawConfigError(`${name} is not set`, { variable: name })
+  }
+  return value
+}
+
+/** Place one outbound call through Twilio's REST API and return its call SID. */
+export async function placeCall(input: PlaceCallInput): Promise<string> {
+  const { env, to, message } = input
+  if (!E164.test(to)) throw new UsageError('loopclaw call: <number> must be E.164, such as +15550100')
+  if (message.trim() === '') throw new UsageError('loopclaw call: --message must not be empty')
+  const allowed = (env.LOOPCLAW_VOICE_CALL_ALLOWED_NUMBERS ?? '')
+    .split(',')
+    .map((n) => n.trim())
+    .filter((n) => n !== '')
+  if (allowed.length === 0) {
+    throw new UsageError(
+      'loopclaw call: LOOPCLAW_VOICE_CALL_ALLOWED_NUMBERS is not set; set it to a comma-separated list of E.164 numbers that may be called',
+    )
+  }
+  if (!allowed.includes(to)) {
+    throw new UsageError(`loopclaw call: ${to} is not in LOOPCLAW_VOICE_CALL_ALLOWED_NUMBERS`)
+  }
+  const sid = required(env, 'LOOPCLAW_VOICE_CALL_TWILIO_ACCOUNT_SID')
+  const token = required(env, 'LOOPCLAW_VOICE_CALL_TWILIO_AUTH_TOKEN')
+  const from = required(env, 'LOOPCLAW_VOICE_CALL_FROM_NUMBER')
+  const secrets = [token, Buffer.from(`${sid}:${token}`).toString('base64')]
+  const mask = (text: string): string => maskSecrets(text, secrets)
+
+  try {
+    return await sendCall({
+      to,
+      from,
+      twiml: twiml.response(twiml.say(message)).replace(XML_DECLARATION, ''),
+      credentials: { accountSid: sid, authToken: token },
+      ...(input.fetch === undefined ? {} : { fetch: input.fetch }),
+      timeoutMs: TIMEOUT_MS,
+    })
+  } catch (error) {
+    throw new Error(mask(error instanceof Error ? error.message : String(error)))
+  }
+}

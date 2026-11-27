@@ -22,7 +22,9 @@ import {
 describe('deriveKeyFromRequest (T5a.2 Phase D slice 1/3 — Web shape)', () => {
   it("keyBy='ip' uses ctx.clientIp", async () => {
     const request = new Request('http://example.com/api', { method: 'GET' })
-    const key = await deriveKeyFromRequest(request, 'ip', 'loopzero_session', { clientIp: '1.2.3.4' })
+    const key = await deriveKeyFromRequest(request, 'ip', 'loopzero_session', {
+      clientIp: '1.2.3.4',
+    })
     expect(key).toBe('ip:1.2.3.4')
   })
 
@@ -76,7 +78,9 @@ describe('deriveKeyFromRequest (T5a.2 Phase D slice 1/3 — Web shape)', () => {
 
   it("keyBy='user' falls back to IP when ctx.userId missing", async () => {
     const request = new Request('http://example.com/api', { method: 'GET' })
-    const key = await deriveKeyFromRequest(request, 'user', 'loopzero_session', { clientIp: '9.9.9.9' })
+    const key = await deriveKeyFromRequest(request, 'user', 'loopzero_session', {
+      clientIp: '9.9.9.9',
+    })
     expect(key).toBe('ip:9.9.9.9')
   })
 })

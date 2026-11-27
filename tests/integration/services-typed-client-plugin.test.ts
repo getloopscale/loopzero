@@ -4,7 +4,10 @@ import { resolve } from 'node:path'
 
 import { servicesTypedClientPlugin } from '../../packages/loopzero/src/vite-plugin/services-typed-client.js'
 
-const PLUGIN_TS = resolve(__dirname, '../../packages/loopzero/src/vite-plugin/services-typed-client.ts')
+const PLUGIN_TS = resolve(
+  __dirname,
+  '../../packages/loopzero/src/vite-plugin/services-typed-client.ts',
+)
 const INDEX_TS = resolve(__dirname, '../../packages/loopzero/src/vite-plugin/index.ts')
 
 describe('T3.1 — services-typed-client plugin', () => {

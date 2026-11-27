@@ -55,7 +55,9 @@ describe('validateTags', () => {
   it('drops reserved prefix _LOOPZERO_T_ tag with warn', () => {
     const result = validateTags(['_LOOPZERO_T_foo'], 'test')
     expect(result.valid).toEqual([])
-    expect(result.dropped).toEqual([{ value: '_LOOPZERO_T_foo', reason: 'reserved prefix "_LOOPZERO_T_"' }])
+    expect(result.dropped).toEqual([
+      { value: '_LOOPZERO_T_foo', reason: 'reserved prefix "_LOOPZERO_T_"' },
+    ])
   })
 
   it('truncates overflow at CACHE_TAG_MAX_ITEMS (128)', () => {

@@ -130,7 +130,9 @@ describe('PostgresJobBackend (T3.1)', () => {
     await backend.migrate()
     // Existing data survives re-migration (an aggregate query always returns
     // one row, so assert on the count value and the row itself).
-    const r = await pool.query<{ id: string }>('SELECT id FROM loopzero_jobs WHERE id = $1', [jobId])
+    const r = await pool.query<{ id: string }>('SELECT id FROM loopzero_jobs WHERE id = $1', [
+      jobId,
+    ])
     expect(r.rows.length).toBe(1)
     const c = await pool.query<{ c: string | number }>('SELECT COUNT(*) as c FROM loopzero_jobs')
     expect(Number(c.rows[0].c)).toBe(1)
@@ -167,9 +169,10 @@ describe('PostgresJobBackend defer, restore and reschedule', () => {
     expect(await backend.restore(pool, { name: 'run-task' })).toEqual([])
     expect(c.jobId).toBeTruthy()
     // The job input is untouched.
-    const r = await pool.query<{ input: unknown }>('SELECT input FROM loopzero_jobs WHERE id = $1', [
-      a.jobId,
-    ])
+    const r = await pool.query<{ input: unknown }>(
+      'SELECT input FROM loopzero_jobs WHERE id = $1',
+      [a.jobId],
+    )
     expect(r.rows[0].input).toEqual({ taskId: 2 })
   })
 

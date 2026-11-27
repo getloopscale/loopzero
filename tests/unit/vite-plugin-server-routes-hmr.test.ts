@@ -32,7 +32,10 @@ interface FakeViteModule {
 }
 
 beforeEach(() => {
-  projectRoot = join(tmpdir(), `loopzero-g6-hmr-${Date.now()}-${Math.random().toString(36).slice(2)}`)
+  projectRoot = join(
+    tmpdir(),
+    `loopzero-g6-hmr-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+  )
   serverDir = join(projectRoot, 'server')
   mkdirSync(join(serverDir, 'routes'), { recursive: true })
 

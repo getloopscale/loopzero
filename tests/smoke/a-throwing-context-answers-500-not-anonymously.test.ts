@@ -91,7 +91,10 @@ beforeAll(() => {
 
   // A real project shape. Without a `package.json` declaring the module kind, `importUserModule`'s
   // tsx fallback decides for itself what a `.ts` is, and the decision differs between machines.
-  writeFileSync(join(root, 'package.json'), `{"type":"module","name":"loopzero-throwing-fixture"}\n`)
+  writeFileSync(
+    join(root, 'package.json'),
+    `{"type":"module","name":"loopzero-throwing-fixture"}\n`,
+  )
 
   // The policy must READ the subject, or the resolver is never invoked and nothing throws.
   writeFileSync(

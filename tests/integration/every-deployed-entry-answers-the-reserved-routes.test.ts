@@ -20,7 +20,10 @@ import {
   renderVercelFunctionEntry,
 } from '../../packages/loopzero/src/adapters/vercel.js'
 import type { LoopZeroConfig } from '../../packages/loopzero/src/config/schema.js'
-import { BUILD_HOOK_TIMEOUT_MS, buildLoopZeroPackageOnce } from './_helpers/build-loopzero-package.js'
+import {
+  BUILD_HOOK_TIMEOUT_MS,
+  buildLoopZeroPackageOnce,
+} from './_helpers/build-loopzero-package.js'
 import { type DeployTarget, loadDeployedEntry } from './_helpers/drive-deployed-entry.js'
 
 /**

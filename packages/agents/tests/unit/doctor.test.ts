@@ -136,7 +136,9 @@ describe('installDiagnosticSink — the seam ships with its only use', () => {
     // stdout carries the agent's answer. A diagnostic interleaved with it corrupts the output for
     // anything reading — which is every script that pipes `loopzero agent`.
     const { installDiagnosticSink } = await import('../../src/doctor/diagnostic-sink.js')
-    expect(installDiagnosticSink({ env: { LOOPZERO_DIAGNOSTICS: '1' } })).toEqual({ kind: 'stderr' })
+    expect(installDiagnosticSink({ env: { LOOPZERO_DIAGNOSTICS: '1' } })).toEqual({
+      kind: 'stderr',
+    })
   })
 
   it('test_any_other_value_is_treated_as_a_file_path', async () => {

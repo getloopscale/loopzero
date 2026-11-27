@@ -39,13 +39,15 @@ describe('loopZeroConfigSchema — openapi block', () => {
   })
 
   it('openapi.specVersion rejects values not in ["3.1.0","3.0.3"] via ZodError', () => {
-    expect(() => loopZeroConfigSchema.parse({ openapi: { specVersion: '2.0.0' } })).toThrow(z.ZodError)
+    expect(() => loopZeroConfigSchema.parse({ openapi: { specVersion: '2.0.0' } })).toThrow(
+      z.ZodError,
+    )
   })
 
   it('openapi.servers[].url rejects non-URL strings via ZodError', () => {
-    expect(() => loopZeroConfigSchema.parse({ openapi: { servers: [{ url: 'not-a-url' }] } })).toThrow(
-      z.ZodError,
-    )
+    expect(() =>
+      loopZeroConfigSchema.parse({ openapi: { servers: [{ url: 'not-a-url' }] } }),
+    ).toThrow(z.ZodError)
   })
 
   it('openapi block accepts overrides over defaults', () => {

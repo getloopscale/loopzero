@@ -70,13 +70,15 @@ describe('global batcher isolation (EC-7)', () => {
   })
 
   it('returns no batcher when __LOOPZERO_BATCHING__ is unset (no overhead)', async () => {
-    const { getGlobalBatcher } = await import('../../packages/loopzero/src/client/batch-transport.js')
+    const { getGlobalBatcher } =
+      await import('../../packages/loopzero/src/client/batch-transport.js')
     expect(getGlobalBatcher()).toBeUndefined()
   })
 
   it('returns a singleton batcher when batching enabled', async () => {
     ;(globalThis as { __LOOPZERO_BATCHING__?: boolean }).__LOOPZERO_BATCHING__ = true
-    const { getGlobalBatcher } = await import('../../packages/loopzero/src/client/batch-transport.js')
+    const { getGlobalBatcher } =
+      await import('../../packages/loopzero/src/client/batch-transport.js')
     const b1 = getGlobalBatcher()
     const b2 = getGlobalBatcher()
     expect(b1).toBeDefined()

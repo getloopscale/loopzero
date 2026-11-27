@@ -274,7 +274,12 @@ export interface InstructionTree {
  * does not read would pair with nothing, and adding it would quietly widen what this default covers
  * under the guise of symmetry. If `CLAUDE.md` is ever added here, its companion comes with it.
  */
-const DEFAULT_FILE_NAMES = ['LOOPZERO.md', 'AGENTS.md', 'LOOPZERO.local.md', 'AGENTS.local.md'] as const
+const DEFAULT_FILE_NAMES = [
+  'LOOPZERO.md',
+  'AGENTS.md',
+  'LOOPZERO.local.md',
+  'AGENTS.local.md',
+] as const
 
 /**
  * `true` for the private half of {@link DEFAULT_FILE_NAMES}.

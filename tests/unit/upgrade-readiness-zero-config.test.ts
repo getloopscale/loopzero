@@ -22,7 +22,7 @@ function makeFixture(): string {
     join(dir, 'package.json'),
     JSON.stringify({
       name: 'fix',
-      dependencies: { 'loopzero': '0.1.0', 'loopzero-ui': '0.1.0' },
+      dependencies: { loopzero: '0.1.0', 'loopzero-ui': '0.1.0' },
     }),
   )
   writeFileSync(join(dir, 'app/page.tsx'), 'export default function() { return null }')
@@ -58,7 +58,7 @@ describe('T4.1 — zero-config hints', () => {
   it('no hint when loopzero-ui is absent (even with tailwind.config)', async () => {
     writeFileSync(
       join(tmpDir, 'package.json'),
-      JSON.stringify({ name: 'fix', dependencies: { 'loopzero': '0.1.0' } }),
+      JSON.stringify({ name: 'fix', dependencies: { loopzero: '0.1.0' } }),
     )
     writeFileSync(join(tmpDir, 'tailwind.config.ts'), `export default { content: ['./app/**'] }`)
     const report = await scanUpgradeReadiness({ cwd: tmpDir, allowWarnings: true })

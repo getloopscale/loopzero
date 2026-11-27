@@ -22,7 +22,10 @@ import { generate } from '../../packages/loopzero/src/cli/commands/generate.js'
  * build then rejects or never sees.
  */
 const REPO = resolve(__dirname, '../..')
-const SCAFFOLD_CONFIG = resolve(REPO, 'packages/create-loopzero/templates/default/loopzero.config.ts')
+const SCAFFOLD_CONFIG = resolve(
+  REPO,
+  'packages/create-loopzero/templates/default/loopzero.config.ts',
+)
 const SCHEDULES = 'src/server/agents/schedules'
 
 let dir: string

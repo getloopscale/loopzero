@@ -4,7 +4,7 @@
  *
  * ## Why this exists
  *
- * OBJ-8 asks for 33 of 33 framework pillars exercised end to end by LoopBot or LoopCode on a real
+ * OBJ-8 asks for 33 of 33 framework pillars exercised end to end by LoopClaw or LoopCode on a real
  * model run, or declared out with the reason written. Until this check the 33 names lived in one
  * prose sentence of `docs/wiki/product/objectives.md` and nothing mapped a pillar to a test, so
  * the count could only be made by eye. `docs/program/pillar-map.json` holds one row per pillar and
@@ -14,7 +14,7 @@
  *
  * - `out`: counted, with a `reason` of 8 words or more.
  * - `pending`: always fails.
- * - `proven`: names `app`, a test `file` in a `tests/live/` directory of `apps/loopbot` or
+ * - `proven`: names `app`, a test `file` in a `tests/live/` directory of `apps/loopclaw` or
  *   `apps/loopcode`, and the vitest `fullName` of the test. It counts only when the newest run of
  *   that file, in the vitest JSON reports passed with `--results`, records the assertion as
  *   `passed`. A skip is not a pass: the live tests skip when no model server answers. Titles are
@@ -120,7 +120,7 @@ function wordCount(text) {
 }
 
 /** `apps/<app>/.../tests/live/<name>.test.ts(x)`: where a live proof test lives (D6). */
-const LIVE_PROOF_PATH = /^apps\/(loopbot|loopcode)\/(.+\/)?tests\/live\/[^/]+\.test\.tsx?$/
+const LIVE_PROOF_PATH = /^apps\/(loopclaw|loopcode)\/(.+\/)?tests\/live\/[^/]+\.test\.tsx?$/
 
 /**
  * Test titles declared with a literal: `it('...')`, `test.skip("...")`, `it.concurrent(`...`)`. A
@@ -188,7 +188,7 @@ function newestRunProblem(row, records) {
 
 function provenRowProblem(row, records) {
   if (!isLiveProofPath(row.file)) {
-    return 'file must sit under apps/loopbot or apps/loopcode in a tests/live directory'
+    return 'file must sit under apps/loopclaw or apps/loopcode in a tests/live directory'
   }
   if (row.app !== row.file.split('/')[1]) {
     return `app ${JSON.stringify(row.app)} does not match file`

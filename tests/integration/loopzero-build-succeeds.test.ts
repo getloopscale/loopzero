@@ -1,7 +1,10 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { BUILD_HOOK_TIMEOUT_MS, buildLoopZeroPackageOnce } from './_helpers/build-loopzero-package.js'
+import {
+  BUILD_HOOK_TIMEOUT_MS,
+  buildLoopZeroPackageOnce,
+} from './_helpers/build-loopzero-package.js'
 
 const REPO = resolve(__dirname, '../..')
 const DIST = resolve(REPO, 'packages/loopzero/dist')

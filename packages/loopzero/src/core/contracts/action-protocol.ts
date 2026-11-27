@@ -22,7 +22,11 @@
  * helper in userland.
  */
 
-import type { LoopZeroErrorCode, LoopZeroErrorEnvelope, ValidationFieldsExt } from './error-envelope.js'
+import type {
+  LoopZeroErrorCode,
+  LoopZeroErrorEnvelope,
+  ValidationFieldsExt,
+} from './error-envelope.js'
 
 /**
  * HTTP-status mapping per IANA HTTP Status Code Registry (subset relevant to

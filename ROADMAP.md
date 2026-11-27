@@ -621,23 +621,23 @@ exists.
 - [ ] Tauri: *not applicable while deprioritized* — a desktop shell composes no zones today
 - [ ] TUI: *not applicable* — there is no origin behind which to compose
 
-### M17 — [ ] loopbot-first-channel
+### M17 — [ ] loopclaw-first-channel
 
-**Surface:** not a framework surface. This milestone closes sprint S-001 (opened by human/paulo on 2026-10-06), whose goal is that the framework's audited defects are closed and LoopBot answers a real person on a channel that already exists, with every answer recorded in the parity ledger. Its release is the sprint's single final cut.
+**Surface:** not a framework surface. This milestone closes sprint S-001 (opened by human/paulo on 2026-10-06), whose goal is that the framework's audited defects are closed and LoopClaw answers a real person on a channel that already exists, with every answer recorded in the parity ledger. Its release is the sprint's single final cut.
 **Dependencies:** none.
 
-**Band: delivery milestone.** It is graded by the same rule as every other milestone: `/acceptance` against the released packages and the released LoopBot, never the working tree.
+**Band: delivery milestone.** It is graded by the same rule as every other milestone: `/acceptance` against the released packages and the released LoopClaw, never the working tree.
 
 **Definition of done (all must hold):**
 
-- [ ] LoopBot replies to a real account on each of the ten existing gateway platforms, e-mail included, and with one platform's token revoked the other platforms still start and reply (B-369)
+- [ ] LoopClaw replies to a real account on each of the ten existing gateway platforms, e-mail included, and with one platform's token revoked the other platforms still start and reply (B-369)
 - [ ] `loopzero-gateway-teams` from the published registry refuses a forged or unsigned inbound activity with a typed refusal and accepts a genuine one, called from a plain `Request` handler (B-420)
 - [ ] `loopzero-gateway-whatsapp` from the published registry turns a Cloud API webhook into a deliverable event with the sender allowlist and the group drop applied, and refuses to verify with an empty app secret (B-421)
 - [ ] the published A2A client completes a call against a served A2A route backed by a real model (B-407)
 - [ ] the published ACP tool sends `initialize`, `session/new` and `session/prompt`, in that order, to a real ACP agent process (B-408)
 - [ ] a run whose next call would exceed `maxCostUsd` stops with a typed error naming the limit and the spend, and a run whose provider reports no cost is not treated as free (B-409, B-419)
 - [ ] `loopzero generate schedule` in a freshly scaffolded app produces a schedule that runs the chat agent at its time (B-411)
-- [ ] `pnpm --filter loopbot run parity` reads every one of the 113 OpenClaw and Hermes rows, accepts a row only with a passing end-to-end check or a written reason, and exits non-zero naming each row that has neither (B-404). Answering every open row is the parity programme of later sprints, not this milestone (decided by Paulo on 2026-10-07)
+- [ ] `pnpm --filter loopclaw run parity` reads every one of the 113 OpenClaw and Hermes rows, accepts a row only with a passing end-to-end check or a written reason, and exits non-zero naming each row that has neither (B-404). Answering every open row is the parity programme of later sprints, not this milestone (decided by Paulo on 2026-10-07)
 - [ ] the pillar check fails on a pillar with no passing named end-to-end test and no written reason, and on any import from `apps/` into a package's `src/` (B-416)
 - [ ] the CI job on the last push to `develop` shows a real model response, or states that the provider could not be reached, and no credential value appears in its log (B-415)
 - [ ] Applies to: Web. The changed packages run in the Node server runtime that the published build serves, and acceptance exercises them there

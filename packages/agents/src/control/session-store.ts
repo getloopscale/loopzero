@@ -2,7 +2,7 @@
  * Named sessions over agents: one kept agent per client-chosen session id, one turn at a time on
  * each, a bounded number kept, interrupt and steer of a running turn, a clean close.
  *
- * Ported from LoopBot's `createControlSessions`, without its secret masking: pass that through
+ * Ported from LoopClaw's `createControlSessions`, without its secret masking: pass that through
  * `sendOptions` or the `emit` callback.
  */
 

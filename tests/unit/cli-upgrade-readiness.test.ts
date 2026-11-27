@@ -36,7 +36,7 @@ function makeLoopZeroProject(contents: Record<string, string>): string {
   mkdirSync(dir, { recursive: true })
   writeFileSync(
     resolve(dir, 'package.json'),
-    JSON.stringify({ name: 'tmp-app', private: true, dependencies: { 'loopzero': '^0.2.0' } }),
+    JSON.stringify({ name: 'tmp-app', private: true, dependencies: { loopzero: '^0.2.0' } }),
   )
   for (const [rel, content] of Object.entries(contents)) {
     const full = resolve(dir, rel)
@@ -254,7 +254,7 @@ describe('scanUpgradeReadiness — EC-3 (non-LoopZero project detection)', () =>
     writeFileSync(resolve(dir, 'app', 'page.tsx'), 'export default function Home() { return null }')
     writeFileSync(
       resolve(dir, 'package.json'),
-      JSON.stringify({ name: 'loopzero-app', dependencies: { 'loopzero': '^0.2.0' } }),
+      JSON.stringify({ name: 'loopzero-app', dependencies: { loopzero: '^0.2.0' } }),
     )
     try {
       const report = await scanUpgradeReadiness({ cwd: dir })
@@ -270,7 +270,7 @@ describe('scanUpgradeReadiness — EC-3 (non-LoopZero project detection)', () =>
     writeFileSync(resolve(dir, 'app', 'page.tsx'), 'export default function Home() { return null }')
     writeFileSync(
       resolve(dir, 'package.json'),
-      JSON.stringify({ name: 'loopzero-dev', devDependencies: { 'loopzero': '^0.2.0' } }),
+      JSON.stringify({ name: 'loopzero-dev', devDependencies: { loopzero: '^0.2.0' } }),
     )
     try {
       const report = await scanUpgradeReadiness({ cwd: dir })

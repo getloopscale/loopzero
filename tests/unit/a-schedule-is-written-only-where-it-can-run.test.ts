@@ -15,7 +15,10 @@ import { generate, generateCommand } from '../../packages/loopzero/src/cli/comma
 import { scanCronDirs } from '../../packages/loopzero/src/server/cron/cron-scan.js'
 
 const REPO = resolve(__dirname, '../..')
-const SCAFFOLD_CONFIG = resolve(REPO, 'packages/create-loopzero/templates/default/loopzero.config.ts')
+const SCAFFOLD_CONFIG = resolve(
+  REPO,
+  'packages/create-loopzero/templates/default/loopzero.config.ts',
+)
 
 /**
  * A project at `<tmp>/app` whose `agentsDir` points outside it. By default a real `chat` agent waits

@@ -1,15 +1,15 @@
 # LoopZero - product vision
 
 > **Rewritten 2026-10-05: one cascade, three products.** Until this date the cascade described
-> LoopBot alone and lived under `apps/loopbot/.squad/`. Paulo, on reading it: *"temos dois
-> produtos o loopzero e loopbot (esse prova que o loopzero cumpri o que promete)"*, and then
-> *"insira tambem o loopcode no mesmo nivel que o loopbot"*. So the product is loopzero, and
-> LoopBot and LoopCode are the two products that prove it. One cascade and one backlog, because
+> LoopClaw alone and lived under `apps/loopclaw/.squad/`. Paulo, on reading it: *"temos dois
+> produtos o loopzero e loopclaw (esse prova que o loopzero cumpri o que promete)"*, and then
+> *"insira tambem o loopcode no mesmo nivel que o loopclaw"*. So the product is loopzero, and
+> LoopClaw and LoopCode are the two products that prove it. One cascade and one backlog, because
 > a backlog item can trace to only one set of objectives.
 >
-> The LoopBot text signed on 2026-09-18 is kept below as a section, with its headings one level
+> The LoopClaw text signed on 2026-09-18 is kept below as a section, with its headings one level
 > down and its wording unchanged. Objective, requirement and piece ids keep their numbers: OBJ-1 to
-> OBJ-7, REQ-1 to REQ-12 and PIECE-1 to PIECE-15 are LoopBot's as before, and the framework and
+> OBJ-7, REQ-1 to REQ-12 and PIECE-1 to PIECE-15 are LoopClaw's as before, and the framework and
 > LoopCode take the ids after them.
 
 ## What it is
@@ -23,7 +23,7 @@ show that, and each is held to an outside bar:
 
 | Proof | What it is | Its bar |
 |---|---|---|
-| **LoopBot** (`apps/loopbot`) | an open-source, self-hosted personal assistant on every messaging surface | OpenClaw and Hermes, equal or better |
+| **LoopClaw** (`apps/loopclaw`) | an open-source, self-hosted personal assistant on every messaging surface | OpenClaw and Hermes, equal or better |
 | **LoopCode** (`apps/loopcode`) | a terminal coding agent with a TUI and a headless CLI | Codex and Claude Code, equal or better |
 
 Both are built only on loopzero's public surface. That rule is what turns them into evidence: a
@@ -37,7 +37,7 @@ into the framework, not into the proof.
 delegation, the surfaces and the deploy target from one framework instead of assembling them.
 
 The two proofs have users of their own, and their bars are set by those users: anyone who
-self-hosts LoopBot (see its section below), and a developer working in a terminal with LoopCode.
+self-hosts LoopClaw (see its section below), and a developer working in a terminal with LoopCode.
 Those users are why the bars are outside products rather than our own feature lists: a person
 choosing between LoopCode and Codex compares the two, not LoopCode against a checklist.
 
@@ -62,7 +62,7 @@ advertises:
 that should have met it never left the mock. Green CI says nothing about whether the A2A call
 works.
 
-**What the two proofs add to that.** LoopBot carries two problems of its own, chosen by Paulo on
+**What the two proofs add to that.** LoopClaw carries two problems of its own, chosen by Paulo on
 2026-09-17 and kept unchanged in its section: the pieces exist and nothing is assembled, and the
 agent forgets between sessions. No separate problem was stated for LoopCode; it is held here as a
 proof of the framework problem above, and that is recorded as an open question rather than filled
@@ -70,10 +70,10 @@ in.
 
 ## What it is NOT
 
-- **Not a hosted service for LoopBot.** There is no signup page; LoopBot is software a person
+- **Not a hosted service for LoopClaw.** There is no signup page; LoopClaw is software a person
   runs. Decided 2026-09-17, unchanged.
-- **Not multi-tenant in LoopBot.** One instance serves one person. Decided 2026-09-17, unchanged.
-- **LoopBot and LoopCode do not replace each other.** One is a personal assistant on any surface,
+- **Not multi-tenant in LoopClaw.** One instance serves one person. Decided 2026-09-17, unchanged.
+- **LoopClaw and LoopCode do not replace each other.** One is a personal assistant on any surface,
   the other a coding agent in a terminal. If they converge, that is a later decision, never a
   premise here. Decided 2026-09-17, unchanged, and now true in both directions.
 
@@ -82,7 +82,7 @@ questions so it is not mistaken for "everything is in scope".
 
 ## Why now
 
-**For LoopBot: the competitive window**, answered by Paulo on 2026-09-17 and kept in its section.
+**For LoopClaw: the competitive window**, answered by Paulo on 2026-09-17 and kept in its section.
 OpenClaw and Hermes are defining the category now.
 
 **For the framework, inferred and not yet confirmed:** the 2026-10-04 audit found that several
@@ -94,21 +94,21 @@ open question.
 
 1. **The framework's non-goals.** None decided in the 2026-10-05 rewrite.
 2. **LoopCode's own problem.** It is held as a proof; whether it has a user problem of its own,
-   stated the way LoopBot's two are, was not asked.
+   stated the way LoopClaw's two are, was not asked.
 3. **Why now, for the framework.** The paragraph above is an inference.
 
-## Proof 1 - LoopBot
+## Proof 1 - LoopClaw
 
-The LoopBot vision as signed on 2026-09-18 and amended on 2026-10-04, wording unchanged.
+The LoopClaw vision as signed on 2026-09-18 and amended on 2026-10-04, wording unchanged.
 
-### What LoopBot is
+### What LoopClaw is
 
-LoopBot is an open-source personal AI assistant, and a direct competitor to OpenClaw and
+LoopClaw is an open-source personal AI assistant, and a direct competitor to OpenClaw and
 Hermes Agent. Anyone installs their own: it comes to live inside the messaging apps they
 already use, in the terminal and on the desktop, with a single agent core behind every
 surface, remembering what was said before on any of them.
 
-And it is built entirely on loopzero. That is the point: every capability LoopBot has is a
+And it is built entirely on loopzero. That is the point: every capability LoopClaw has is a
 loopzero capability somebody can watch working and copy. The product is the proof that
 assembling an assistant of this size on this ecosystem is easy.
 
@@ -131,15 +131,15 @@ one. The rejected ordering would have said that when *the feature works* and *th
 shows the framework* conflict, the second wins. This ordering does not say that. Later
 phases must not assume it does.
 
-### Who LoopBot is for
+### Who LoopClaw is for
 
-**Anyone who installs it.** LoopBot is open source and self-hosted: one instance, one
+**Anyone who installs it.** LoopClaw is open source and self-hosted: one instance, one
 person. Paulo is a user of it, not *the* user.
 
 This corrected a premise this front had been carrying. Asked in an open question rather
 than from a menu, he said (2026-09-17):
 
-> *"Ele não é o assistente do Paulo - qualquer um pode usar o LoopBot - ele é opensource -
+> *"Ele não é o assistente do Paulo - qualquer um pode usar o LoopClaw - ele é opensource -
 > ele é concorrente direto do OpenClaw e Hermes - mas no final ele tem como objetivo
 > demonstrar as capacidades real do loopzero - demonstrando como é fácil criar um assistente
 > pessoal como o OpenClaw/Hermes usando o loopzero."*
@@ -155,7 +155,7 @@ AO HERMES"*. The capability bar is absolute rather than situational. A surface t
 do what another surface does is not an answer to this, which is what makes the presentation
 layer a product requirement instead of a rendering detail.
 
-### The problems LoopBot answers
+### The problems LoopClaw answers
 
 Two, stated as what the person does today and what it costs — both chosen by Paulo from
 four candidates.
@@ -188,7 +188,7 @@ one: **the problem he feels is assembly and memory; the capability bar he set is
 better.** A capability can be required by the bar without being the problem that motivates
 the product, and the two rank differently.
 
-### What LoopBot is NOT
+### What LoopClaw is NOT
 
 Three, chosen from four candidates. They are what make this a decision rather than a wish.
 
@@ -204,11 +204,11 @@ Three, chosen from four candidates. They are what make this a decision rather th
 
 **A fourth was offered and NOT chosen: "not the owner of the gateways".** It is recorded as
 declined rather than omitted, because the difference matters downstream — with it declined,
-how deeply LoopBot may change `loopzero-gateways` is an open scope question and not a
+how deeply LoopClaw may change `loopzero-gateways` is an open scope question and not a
 settled boundary. Under the demonstration purpose that is coherent: fixing the framework IS
 the product working.
 
-### Why LoopBot now
+### Why LoopClaw now
 
 **ANSWERED by Paulo, 2026-09-17: the competitive window.**
 
@@ -245,7 +245,7 @@ nothing is done.
    admiration for the Hermes ops story and moved to the TRD's out-of-scope, which is what
    stops it from quietly shaping the architecture toward webhook-only gateways.
 
-### LoopBot's parity target
+### LoopClaw's parity target
 
 **Amended 2026-10-04: OpenClaw AND Hermes, equal or better.** Paulo, opening the backlog for this
 product: *"criando um sistmea IGUAL OU SUPERIOR AO OpenClaw"*. The bar was Hermes alone; it is now
@@ -261,7 +261,7 @@ Decided by Paulo on 2026-10-04, in one session:
 - **Three areas are declared out**: mobile apps and device nodes (OC-37 to OC-43), telephony and
   joining meetings (OC-15, OC-16), and the team or multi-user deployment (OC-29, which the first
   non-goal above already excludes).
-- **Where LoopBot must be better, not level**: skills the agent writes are verified by an
+- **Where LoopClaw must be better, not level**: skills the agent writes are verified by an
   executed check before they act (OBJ-7), and every capability is visibly the framework doing the
   work (OBJ-5).
 - **The horizon is 2026-10-09** for everything kept.
@@ -276,7 +276,7 @@ The Hermes comparison below is kept as it was measured on 2026-09-17. Hermes Age
 | skills the agent writes and improves | **refused by doctrine** — `loopzero-skills`: *"No line of code and no API signature in a generated skill is written by a model"* |
 | runs anywhere, hibernates when idle | **open question 3** |
 
-The refused row has a synthesis that would place LoopBot *above* Hermes rather than level
+The refused row has a synthesis that would place LoopClaw *above* Hermes rather than level
 with it: the agent authors the **example**, the example passes `loopzero-check-example` and
 CI, and only then becomes a skill by byte-for-byte copy — the pipeline `loopzero-skills`
 already defines. Self-created skills *with* an execution oracle; Hermes has the authoring
@@ -306,16 +306,16 @@ it already have instruments:
   paths as Claude Code, and `loopcode doctor` names every key it does not implement. Nothing yet
   measures Claude Code's other surface (hooks, skills, subagents, MCP, slash commands) against
   LoopCode. That inventory does not exist, which is the LoopCode equivalent of the OpenClaw
-  inventory LoopBot already has.
+  inventory LoopClaw already has.
 
 **Why it proves the framework.** A coding agent leans on the pillars a messaging assistant barely
 touches: long sessions and compaction, the PTY, sandboxed file and shell tools, subagents, goals,
-review, and an ACP entry (`dist/acp-entry.mjs`). LoopBot proves loopzero can reach a person; LoopCode
+review, and an ACP entry (`dist/acp-entry.mjs`). LoopClaw proves loopzero can reach a person; LoopCode
 proves it can do sustained work for one.
 
 ## Sign-off
 
-**2026-10-05:** the boxes below are the 2026-09-18 signature of the LoopBot vision, now the
+**2026-10-05:** the boxes below are the 2026-09-18 signature of the LoopClaw vision, now the
 "Proof 1" section above. The signature that covers this rewritten cascade is the one in
 `alignment.md`.
 

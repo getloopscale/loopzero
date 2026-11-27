@@ -6,7 +6,10 @@
  */
 import { describe, it, expect } from 'vitest'
 
-import { LoopZeroError, fromUnknown } from '../../packages/loopzero/src/core/contracts/loopzero-error.js'
+import {
+  LoopZeroError,
+  fromUnknown,
+} from '../../packages/loopzero/src/core/contracts/loopzero-error.js'
 import type { LoopZeroErrorEnvelope } from '../../packages/loopzero/src/core/contracts/error-envelope.js'
 
 describe('LoopZeroError constructor', () => {

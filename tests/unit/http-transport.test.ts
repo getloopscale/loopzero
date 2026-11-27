@@ -86,7 +86,9 @@ describe('HttpTransport (M41)', () => {
     const fetchImpl = vi.fn(async (url: string) => {
       calls.push(url)
       if (url.includes('/runs/')) return sseResponse([{ type: 'start' }, { type: 'finish' }])
-      return sseResponse([{ type: 'start' }, { type: 'finish' }], { 'x-loopzero-run-id': 'run-abc' })
+      return sseResponse([{ type: 'start' }, { type: 'finish' }], {
+        'x-loopzero-run-id': 'run-abc',
+      })
     }) as unknown as typeof fetch
 
     const transport = new HttpTransport({ api: '/api/agents/chat', fetch: fetchImpl })

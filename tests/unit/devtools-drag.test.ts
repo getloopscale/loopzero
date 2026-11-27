@@ -11,7 +11,10 @@
  * NEVER use dangerouslySetInnerHTML in any devtools component — see plan EC-20.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { computeCorners, nearestCorner } from '../../packages/loopzero/src/devtools/hooks/useDrag.js'
+import {
+  computeCorners,
+  nearestCorner,
+} from '../../packages/loopzero/src/devtools/hooks/useDrag.js'
 
 const originalWindow = globalThis.window
 const originalDocument = globalThis.document

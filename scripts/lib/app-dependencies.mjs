@@ -18,7 +18,7 @@ const isPlainObject = (value) =>
 const isExact = (specifier) =>
   typeof specifier === 'string' && (EXACT.test(specifier) || specifier === 'workspace:*')
 
-/** Same rule as LoopBot's check: exact semver (prerelease allowed) or exactly `workspace:*`. */
+/** Same rule as LoopClaw's check: exact semver (prerelease allowed) or exactly `workspace:*`. */
 export function exactVersionViolations(manifest) {
   const violations = []
   for (const section of SECTIONS) {

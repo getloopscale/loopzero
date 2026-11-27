@@ -82,7 +82,7 @@ enabled deliberately.
 Both are the same rule: **an extension point defaults closed, and opening it is a separate act.**
 That is the discipline `PIECE-9` reached for authorization, applied to code instead of people.
 
-## What this means for LoopBot
+## What this means for LoopClaw
 
 1. **The exfiltration gap is inheritable by reasoning, not by code.** A design that says "our
    execution gate covers it" copies the hole. The question to answer is *"what stops the agent from

@@ -18,7 +18,10 @@ import {
   handleCspReport,
   CSP_REPORT_PATH,
 } from '../../packages/loopzero/src/server/security/csp-report.js'
-import { checkThrottle, recordAttempt } from '../../packages/loopzero/src/server/auth/auth-throttle.js'
+import {
+  checkThrottle,
+  recordAttempt,
+} from '../../packages/loopzero/src/server/auth/auth-throttle.js'
 import {
   generateTotp,
   verifyTotp,

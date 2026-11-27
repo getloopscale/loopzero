@@ -126,7 +126,7 @@ export async function* openSealed(path: string, options: SealOptions): AsyncGene
 const LEGACY_MAGIC = Buffer.from('TCBK1')
 
 /**
- * The plain bytes of an archive written by an older LoopBot (`.tcb`): the whole file is read and,
+ * The plain bytes of an archive written by an older LoopClaw (`.tcb`): the whole file is read and,
  * when encrypted, authenticated (`TCBK1`, IV, GCM tag, body) before any byte is returned.
  */
 export async function openLegacy(path: string, options: SealOptions): Promise<Buffer> {

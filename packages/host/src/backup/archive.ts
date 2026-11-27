@@ -171,11 +171,11 @@ export async function unpackInto(plain: AsyncIterable<Buffer>, target: string): 
   }
 }
 
-/** The roots a LoopBot backup holds; its older manifests do not list them. */
+/** The roots a LoopClaw backup holds; its older manifests do not list them. */
 export const LEGACY_ROOTS: readonly string[] = ['state', 'workspace']
 
 /**
- * Write the files of an older LoopBot archive (`{ files: [{ path, data: base64 }] }`) below
+ * Write the files of an older LoopClaw archive (`{ files: [{ path, data: base64 }] }`) below
  * `target`, which must exist, with both roots present even when empty. Nothing is trusted until
  * the caller has verified the manifest.
  */

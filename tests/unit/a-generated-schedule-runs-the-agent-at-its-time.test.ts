@@ -16,7 +16,10 @@ import { generate } from '../../packages/loopzero/src/cli/commands/generate.js'
 import { importUserModule } from '../../packages/loopzero/src/config/import-user-module.js'
 import { createCronScheduler } from '../../packages/loopzero/src/server/cron/cron-runtime-node.js'
 import { scanCronDirs } from '../../packages/loopzero/src/server/cron/cron-scan.js'
-import type { CronContext, CronDefinition } from '../../packages/loopzero/src/server/cron/cron-types.js'
+import type {
+  CronContext,
+  CronDefinition,
+} from '../../packages/loopzero/src/server/cron/cron-types.js'
 
 /**
  * The schedule `loopzero generate schedule` writes into a scaffolded app runs the app's `chat` agent

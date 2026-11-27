@@ -20,16 +20,16 @@ describe('unpublishedPins', () => {
   const exists = (spec: string) => spec !== 'loopzero@0.50.0' && spec !== 'loopzero-agents@11.0.0'
 
   it('reports nothing when every first-party pin resolves', () => {
-    const deps = { 'loopzero': '^0.48.14', react: '^19.0.0' }
+    const deps = { loopzero: '^0.48.14', react: '^19.0.0' }
     expect(unpublishedPins(deps, exists)).toEqual([])
   })
 
   it('names the pin the registry does not have', () => {
-    expect(unpublishedPins({ 'loopzero': '^0.50.0' }, exists)).toEqual(['loopzero@0.50.0'])
+    expect(unpublishedPins({ loopzero: '^0.50.0' }, exists)).toEqual(['loopzero@0.50.0'])
   })
 
   it('reports every missing first-party pin, not just the first', () => {
-    const deps = { 'loopzero': '^0.50.0', 'loopzero-agents': '^11.0.0' }
+    const deps = { loopzero: '^0.50.0', 'loopzero-agents': '^11.0.0' }
     expect(unpublishedPins(deps, exists)).toEqual(['loopzero@0.50.0', 'loopzero-agents@11.0.0'])
   })
 
@@ -40,8 +40,8 @@ describe('unpublishedPins', () => {
   it('ignores a range it cannot pin to one version', () => {
     // `>=1 <2` or `workspace:*` name no single version to probe, so this function has nothing to
     // say about them. Reporting them would turn a range it does not understand into a skip.
-    expect(unpublishedPins({ 'loopzero': 'workspace:*' }, () => false)).toEqual([])
-    expect(unpublishedPins({ 'loopzero': '>=0.48 <0.51' }, () => false)).toEqual([])
+    expect(unpublishedPins({ loopzero: 'workspace:*' }, () => false)).toEqual([])
+    expect(unpublishedPins({ loopzero: '>=0.48 <0.51' }, () => false)).toEqual([])
   })
 
   it('has nothing to say about an app with no dependencies', () => {

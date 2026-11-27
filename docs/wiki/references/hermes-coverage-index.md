@@ -31,7 +31,7 @@ unvisited.
 | 7 gateway concerns | **docblock only** | `hermes-gateway-concerns.md` |
 | Supply-chain pinning | `pyproject.toml` read, incident dated | `trd.md` REQ-8 |
 
-## The gaps, ranked by what each one would decide for LoopBot
+## The gaps, ranked by what each one would decide for LoopClaw
 
 ### Tier 1 — **CLOSED 2026-09-17**, all five exercised against the running binary
 
@@ -47,9 +47,9 @@ What the five did **not** cover is listed at the end of that note: no gateway co
 
 1. **`cron` + autonomy.** Paulo declined "nothing happens unless you start it" as a problem, but set
    a Hermes-or-better bar, and Hermes has `cron`, `kanban` dispatch and `pause`/`resume`. **No PIECE
-   covers scheduled work.** Decides whether LoopBot acts unprompted at all.
+   covers scheduled work.** Decides whether LoopClaw acts unprompted at all.
 2. **`profile` — multiple isolated instances.** One instance per person was decided; profiles are a
-   different axis (one person, several isolated agents). Decides whether `~/.loopbot` is one root
+   different axis (one person, several isolated agents). Decides whether `~/.loopclaw` is one root
    or many.
 3. **The 26 `hermes_state_*` modules.** `compression`, `rewind` (`/undo`, `/retry`), `wal`,
    `readpool`, `lockguard`, `repair`, `portability`. **This is session durability, and no PIECE

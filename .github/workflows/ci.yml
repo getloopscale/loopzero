@@ -572,8 +572,8 @@ jobs:
       - name: build
         run: pnpm --filter loopcode run build
 
-  loopbot:
-    name: LoopBot (the assistant assembled on this framework)
+  loopclaw:
+    name: LoopClaw (the assistant assembled on this framework)
     runs-on: ubuntu-latest
     # NFR-001 of this item's brief bounds this job at 180 seconds. The bound was set from that
     # requirement before the job had ever run, and its first complete runs (CI runs 42646531518
@@ -595,7 +595,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: getloopscale/shared-workflows/actions/setup@v1 # zizmor: ignore[unpinned-uses] first-party moving major, ADR-0021
-        # `.nvmrc` pins the framework's floor (22.12), below LoopBot's own engines range
+        # `.nvmrc` pins the framework's floor (22.12), below LoopClaw's own engines range
         # (^22.16.0 || >=23.8.0, for node:sqlite's backup API), so this job asks for the latest 22.
         with:
           node-version: '22'
@@ -604,7 +604,7 @@ jobs:
           name: package-dist
           path: packages
 
-      # B-392: the sandbox-confinement tests run LoopBot's shell through a real bubblewrap and fail,
+      # B-392: the sandbox-confinement tests run LoopClaw's shell through a real bubblewrap and fail,
       # never skip, without one. The same step as the `test` job's (see its comment there for the
       # Ubuntu 24.04 AppArmor sysctl); the smoke check fails the step while user namespaces stay blocked.
       # Its own 1-minute bound, like the audit step's, so a slow mirror times out this named step and
@@ -621,46 +621,46 @@ jobs:
       - name: test
         # B-624: the sandbox-confinement tests fail, never skip, when bubblewrap is not enforced here.
         env:
-          LOOPBOT_REQUIRE_SANDBOX: '1'
-        run: pnpm --filter loopbot test
+          LOOPCLAW_REQUIRE_SANDBOX: '1'
+        run: pnpm --filter loopclaw test
       - name: typecheck
-        run: pnpm --filter loopbot run typecheck
+        run: pnpm --filter loopclaw run typecheck
       - name: boundaries
-        run: pnpm --filter loopbot run boundaries
+        run: pnpm --filter loopclaw run boundaries
       # AC-005 (B-368): the WebChat page bundle builds within its byte budget (build-web.mjs fails
-      # past it) and loads in a DOM. The bundle test runs only with LOOPBOT_BUNDLE=1, after
+      # past it) and loads in a DOM. The bundle test runs only with LOOPCLAW_BUNDLE=1, after
       # build:web, so until this step no job ran it (gateway-webchat review F-tests-2).
       - name: WebChat page bundle
-        run: pnpm --filter loopbot run build:web
+        run: pnpm --filter loopclaw run build:web
       - name: WebChat bundle loads
         env:
-          LOOPBOT_BUNDLE: '1'
-        run: pnpm --filter loopbot exec vitest run tests/webchat-bundle.test.ts
+          LOOPCLAW_BUNDLE: '1'
+        run: pnpm --filter loopclaw exec vitest run tests/webchat-bundle.test.ts
       # ESLint over `tools/`. The root config ignores `apps/**`, so the parity checker and its test
       # were read by no analyzer until this step (code review #67).
       - name: lint
-        run: pnpm --filter loopbot run lint
+        run: pnpm --filter loopclaw run lint
       # REQ-8 (B-406): the app pins exact versions and audits what it installs. The first step refuses
-      # any range in apps/loopbot/package.json (`^`, `~`, `>=`, `workspace:^`, ...). The second runs
+      # any range in apps/loopclaw/package.json (`^`, `~`, `>=`, `workspace:^`, ...). The second runs
       # one workspace `pnpm audit --json` and fails on any advisory whose path starts at the
-      # LoopBot importer, dev tree included, or at a production dependency of a workspace package
-      # LoopBot links (read from pnpm-lock.yaml); the `dependency-audit` job below is production-only
+      # LoopClaw importer, dev tree included, or at a production dependency of a workspace package
+      # LoopClaw links (read from pnpm-lock.yaml); the `dependency-audit` job below is production-only
       # and red for other importers, so it answers a different question. `run` is required: a bare
       # `pnpm audit` is pnpm's own command, not this script. The audit reads the live advisory
       # database, so a new advisory on a pinned version turns this step red on a PR that changed
       # nothing; the recovery is a bump commit. Exit 2 means the report or the lockfile could not be
-      # read (a registry outage, a malformed advisory, a lockfile with no LoopBot importer, or a
+      # read (a registry outage, a malformed advisory, a lockfile with no LoopClaw importer, or a
       # lockfile layout other than version 9.0), not a finding. Its own 1-minute bound
       # makes a hung registry time out this named step rather than the whole job, and leaves the
       # job the rest of its 3 minutes.
       - name: exact versions
-        run: pnpm --filter loopbot run check:versions
-      - name: audit (LoopBot's paths)
+        run: pnpm --filter loopclaw run check:versions
+      - name: audit (LoopClaw's paths)
         timeout-minutes: 1
-        run: pnpm --filter loopbot run audit
+        run: pnpm --filter loopclaw run audit
 
   # B-659: live-model.yml builds what its live tests need only on push to develop, so a selector
-  # that left LoopBot out (`loopbot^...`, B-651) merged green. This job runs the same script on
+  # that left LoopClaw out (`loopclaw^...`, B-651) merged green. This job runs the same script on
   # every pull request. It names no secret and runs no live test, so it reaches no provider; it
   # builds from source rather than from the `package-dist` artifact, because a prebuilt dependency
   # would hide a selector that omits it. No path filter: `ci-ok` requires it.
@@ -970,7 +970,7 @@ jobs:
       - scaffold-typecheck
       - dead-code
       - package-validation
-      - loopbot
+      - loopclaw
       - live-model-build
       - changeset-coverage
       # `loopcode` and `env-verdicts` were outside this list until 2026-09-18 (B-183). A job

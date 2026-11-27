@@ -1,4 +1,4 @@
-# Hermes Tier 1 — the five areas a LoopBot decision was waiting on, exercised
+# Hermes Tier 1 — the five areas a LoopClaw decision was waiting on, exercised
 
 **Source:** `github.com/NousResearch/hermes-agent`, MIT, Copyright (c) 2025 Nous Research.
 **v0.21.3 (2026.9.14)**, installed and configured against OpenRouter
@@ -38,7 +38,7 @@ run is a first-class session**, not a side effect.
 **And `source=direct` in the run record** distinguishes a manual trigger from a scheduled fire. An
 audit can tell why a job ran.
 
-**For LoopBot:** none of the nine PIECEs covers scheduled work. `--continuity`, `--no-agent` and
+**For LoopClaw:** none of the nine PIECEs covers scheduled work. `--continuity`, `--no-agent` and
 the incident ledger are three separate decisions, and only the first is obvious.
 
 ## 2. `profile` — isolation, verified by behaviour rather than by directory listing
@@ -64,8 +64,8 @@ workspace/ skins/ pairing/ logs/ config.yaml SOUL.md`. Each also gets a **wrappe
   profile must clean up **session and routing identity**, that can fail, and they made the cleanup
   re-runnable rather than assuming it worked.
 
-**For LoopBot:** one instance per person was decided; profiles are the *other* axis — one person,
-several isolated agents. It decides whether `~/.loopbot` is one root or many, and nothing in the
+**For LoopClaw:** one instance per person was decided; profiles are the *other* axis — one person,
+several isolated agents. It decides whether `~/.loopclaw` is one root or many, and nothing in the
 nine PIECEs takes that decision.
 
 ## 3. Session durability — the 26 `hermes_state_*` modules, exercised from the outside
@@ -92,7 +92,7 @@ distinct recovery verbs is a store whose authors expect corruption and built for
 title, and the `--usage-file` report showed `auxiliary.by_task: title_generation` costing
 $0.001467. The convenience has a line item.
 
-**For LoopBot:** OBJ-4 covers what the agent remembers about the user. **Nothing covers what a
+**For LoopClaw:** OBJ-4 covers what the agent remembers about the user. **Nothing covers what a
 session preserves about itself** — compression, rewind (`/undo`, `/retry`), WAL, repair,
 portability. That is a second axis, and it is unclaimed.
 
@@ -121,7 +121,7 @@ echo '{"jsonrpc":"2.0","id":1,"method":"initialize",…}' | hermes mcp serve
 approval requests and answer them. **The human in the loop can be a different agent** — which is
 what the approval gate's "gateway round-trip" path was built for.
 
-**For LoopBot:** `loopzero-agents` has MCP. The parity question is not "do we have MCP" — it is
+**For LoopClaw:** `loopzero-agents` has MCP. The parity question is not "do we have MCP" — it is
 *what do we expose when we are the server*, and Hermes' answer (conversations plus approvals, not
 tools) is a product decision we have not taken.
 
@@ -148,7 +148,7 @@ an **output filename**, not a session selector — it wrote all 7 sessions to a 
 id and printed one confirmation line. My first grep searched that one line and returned zero. The
 zero was about the probe.
 
-**For LoopBot:** `loopzero-agents` has delegation and A2A/ACP. Unmeasured against this; what is
+**For LoopClaw:** `loopzero-agents` has delegation and A2A/ACP. Unmeasured against this; what is
 now known is the *shape* Hermes returns, and that its subagents are in-process tool calls rather
 than separate sessions.
 

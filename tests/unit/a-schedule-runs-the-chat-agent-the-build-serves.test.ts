@@ -21,7 +21,10 @@ import { generate } from '../../packages/loopzero/src/cli/commands/generate.js'
  * create it.
  */
 const REPO = resolve(__dirname, '../..')
-const SCAFFOLD_CONFIG = resolve(REPO, 'packages/create-loopzero/templates/default/loopzero.config.ts')
+const SCAFFOLD_CONFIG = resolve(
+  REPO,
+  'packages/create-loopzero/templates/default/loopzero.config.ts',
+)
 const AGENTS = 'src/server/agents'
 
 /** A scaffold-layout project whose only agent file is `agentFile` (relative to the agents dir). */

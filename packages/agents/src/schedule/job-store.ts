@@ -1,7 +1,7 @@
 // B-396 — the durable store behind the scheduler. The SDK `Cron` keeps its jobs in a process
 // `Map`, so a job created there is gone on the next start; this file is what survives it.
 /* eslint-disable security/detect-non-literal-fs-filename --
-   every path here is the one store file the caller chose (the app passes `<workspace>/.loopbot/schedules.json`)
+   every path here is the one store file the caller chose (the app passes `<workspace>/.loopclaw/schedules.json`)
    or the temporary sibling the SDK writes; nothing in a path comes from a job, a prompt or a model answer */
 import { readFileSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
@@ -72,7 +72,7 @@ const DIRECTORY_MODE = 0o700
 
 /**
  * Open the store at `filePath`, reading it synchronously so a host can refuse its start on a bad
- * file before it installs anything (as LoopBot does with `sessions.json`). An absent file is an empty store; a file that does not parse, has
+ * file before it installs anything (as LoopClaw does with `sessions.json`). An absent file is an empty store; a file that does not parse, has
  * another version, or holds a job missing a required field raises {@link ScheduleStoreError}.
  * Every mutation writes a temporary file with mode 0600 beside it and renames it over the file, and
  * mutations run one after another, so the file is always whole.

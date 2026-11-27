@@ -28,7 +28,10 @@ beforeAll(() => {
   const invalidDir = path.join(TEMP_DIR, 'invalid-config')
   mkdirSync(path.join(invalidDir, 'app'), { recursive: true })
   writeFileSync(path.join(invalidDir, 'package.json'), '{ "type": "module" }')
-  writeFileSync(path.join(invalidDir, 'loopzero.config.ts'), "export default { port: 'not-a-port' }\n")
+  writeFileSync(
+    path.join(invalidDir, 'loopzero.config.ts'),
+    "export default { port: 'not-a-port' }\n",
+  )
 
   // These two omitted the `package.json` their siblings above declare, and that omission — not the
   // product — is the whole of getloopscale/loopzero#418's first failure. Without a nearest

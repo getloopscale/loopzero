@@ -1,5 +1,5 @@
 {
-  "about": "One row per OBJ-8 pillar, checked by `pnpm check:pillars` (scripts/check-pillar-map.mjs). A row is proven, out or pending. A proven row names a test file under a tests/live directory of LoopBot or LoopCode and the vitest fullName of the test, and counts only when, in the vitest JSON reports given with --results, the newest run of that file records the test as passed. An out row carries a reason of 8 words or more. A pending row always fails. Deciding which pillars are out is the call of the OBJ-8 owner.",
+  "about": "One row per OBJ-8 pillar, checked by `pnpm check:pillars` (scripts/check-pillar-map.mjs). A row is proven, out or pending. A proven row names a test file under a tests/live directory of LoopClaw or LoopCode and the vitest fullName of the test, and counts only when, in the vitest JSON reports given with --results, the newest run of that file records the test as passed. An out row carries a reason of 8 words or more. A pending row always fails. Deciding which pillars are out is the call of the OBJ-8 owner.",
   "pillars": [
     {
       "pillar": "agents",

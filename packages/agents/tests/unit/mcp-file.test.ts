@@ -310,12 +310,12 @@ describe('loadMcpServersFile', () => {
     expect(() => loadMcpServersFile('/v.json', { readFile: read(bad) })).toThrow(/extra/)
   })
 
-  it("loads LoopBot's external-tools example document unchanged", () => {
+  it("loads LoopClaw's external-tools example document unchanged", () => {
     const readme = readFileSync(
-      fileURLToPath(new URL('../../../../apps/loopbot/README.md', import.meta.url)),
+      fileURLToPath(new URL('../../../../apps/loopclaw/README.md', import.meta.url)),
       'utf8',
     )
-    const start = readme.indexOf('"mcpServers"', readme.indexOf('LOOPBOT_EXTERNAL_TOOLS'))
+    const start = readme.indexOf('"mcpServers"', readme.indexOf('LOOPCLAW_EXTERNAL_TOOLS'))
     const open = readme.lastIndexOf('{', start)
     const end = readme.indexOf('\n```', open)
     const out = loadMcpServersFile('/v.json', { readFile: () => readme.slice(open, end) })

@@ -2,7 +2,10 @@ import { describe, it, expectTypeOf } from 'vitest'
 
 import { defineCron } from '../../packages/loopzero/src/server/cron/define-cron.js'
 import type { QueueClient } from '../../packages/loopzero/src/server/jobs/queue-client.js'
-import type { CronContext, CronDefinition } from '../../packages/loopzero/src/server/cron/cron-types.js'
+import type {
+  CronContext,
+  CronDefinition,
+} from '../../packages/loopzero/src/server/cron/cron-types.js'
 
 describe('defineCron type inference (T1.2)', () => {
   it('inferred handler argument is CronContext', () => {

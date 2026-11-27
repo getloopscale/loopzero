@@ -43,7 +43,7 @@ afterEach(() => {
 
 describe('the controller notice', () => {
   it('names every package the build needs when package.json declares none, though loopzero-http resolves', async () => {
-    writeProject({ dependencies: { 'loopzero': '^0.76.0' } }, 'package-lock.json')
+    writeProject({ dependencies: { loopzero: '^0.76.0' } }, 'package-lock.json')
 
     const result = await generate({ cwd: app, type: 'controller', name: 'users' })
 

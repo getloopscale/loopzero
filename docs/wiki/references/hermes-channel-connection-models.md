@@ -10,7 +10,7 @@ that is stated rather than implied.
 A self-hosted assistant on somebody's laptop can hold an outbound socket forever. It cannot receive
 an inbound HTTPS request without a tunnel, a static IP or a hosted relay. **That single property
 splits the 22 into groups with completely different deployment costs**, and it is the first thing a
-LoopBot channel design has to decide per platform.
+LoopClaw channel design has to decide per platform.
 
 ### Group A — outbound only. Works behind NAT, no URL, no tunnel. (13)
 
@@ -131,12 +131,12 @@ within WhatsApp, *the number you pair with is not the id you route to*.
    `qrcode-terminal` small mode. It is not — the pairing succeeded on the first real attempt in a
    tmux pane with a TTY. The hypothesis was wrong and the QR was never the problem.
 
-**The lesson that transfers to LoopBot is #1.** A product with per-adapter config scopes will have
+**The lesson that transfers to LoopClaw is #1.** A product with per-adapter config scopes will have
 one adapter that works and one that silently does not, and the difference is invisible in the logs —
 the gateway never once said "whatsapp" while it was misconfigured. `hermes doctor` did not catch it
 either; it reported *"✓ WhatsApp bridge deps"* the whole time.
 
-## What this means for LoopBot
+## What this means for LoopClaw
 
 1. **Six of our ten catalog platforms are Group A** — telegram, discord, slack, matrix, mattermost,
    email(ish). That matches the six that already close the loop in `loopzero-gateways`, and it is not

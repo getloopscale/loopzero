@@ -1,6 +1,6 @@
 name: Program counts
 
-# The pillar map (`pnpm check:pillars`, OBJ-8) and the LoopBot parity ledger (OBJ-6) shipped in
+# The pillar map (`pnpm check:pillars`, OBJ-8) and the LoopClaw parity ledger (OBJ-6) shipped in
 # 0.75.0 and ran in no workflow, so their counts moved where nobody saw them. This runs both and
 # writes the counts to the job summary.
 #

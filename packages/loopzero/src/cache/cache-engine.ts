@@ -262,7 +262,9 @@ export function createCacheEngine(opts: CacheEngineOptions): CacheEngine {
     if (value === undefined) {
       if (!undefinedLoaderWarned.has(key)) {
         undefinedLoaderWarned.add(key)
-        console.warn(`[loopzero:cache] loader returned undefined for key "${key}"; entry not cached`)
+        console.warn(
+          `[loopzero:cache] loader returned undefined for key "${key}"; entry not cached`,
+        )
       }
       return value
     }

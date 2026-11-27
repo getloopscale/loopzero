@@ -19,10 +19,10 @@ describe('provider-key guard options', () => {
   })
 
   it('a custom requiredFlag is honoured', () => {
-    const opts = { requiredFlag: 'LOOPBOT_LIVE' }
+    const opts = { requiredFlag: 'LOOPCLAW_LIVE' }
     expect(() => assertProviderKeyWhenRequired({ LOOPZERO_LIVE_REQUIRED: '1' }, opts)).not.toThrow()
-    expect(() => assertProviderKeyWhenRequired({ LOOPBOT_LIVE: '1' }, opts)).toThrow(
-      /LOOPBOT_LIVE=1/,
+    expect(() => assertProviderKeyWhenRequired({ LOOPCLAW_LIVE: '1' }, opts)).toThrow(
+      /LOOPCLAW_LIVE=1/,
     )
   })
 

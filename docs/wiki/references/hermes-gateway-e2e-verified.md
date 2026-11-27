@@ -83,7 +83,7 @@ is what keeps them separate.
 2. I read the gateway log looking for a delivery line and found nothing after "Connected". **Normal
    operation is quiet.** Absence in a log is not absence of behaviour; the state store had it.
 
-## What this establishes for LoopBot
+## What this establishes for LoopClaw
 
 - **The full loop works in the product we are matching**, and the three-layer evidence above is the
   standard PIECE-4 should be held to: agent answered, platform received, obligation discharged.

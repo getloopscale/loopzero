@@ -92,7 +92,7 @@ it('round-trips a 50 MB file', async () => {
 }, 60_000)
 
 describe.each([true, false])(
-  'archives and registries of the earlier LoopBot (encrypted: %s)',
+  'archives and registries of the earlier LoopClaw (encrypted: %s)',
   (encrypted) => {
     async function legacy(base: string, name: string) {
       const { createCipheriv, createHash, randomBytes } = await import('node:crypto')

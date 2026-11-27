@@ -137,7 +137,10 @@ export async function loadConfig(dir: string): Promise<LoopZeroConfig> {
       try {
         envMod = await importUserModule(envPath)
       } catch (err) {
-        throw new LoopZeroConfigError([{ field: '_file', message: (err as Error).message }], envPath)
+        throw new LoopZeroConfigError(
+          [{ field: '_file', message: (err as Error).message }],
+          envPath,
+        )
       }
       rawConfig = deepMerge(rawConfig, readDefaultExport(envMod, envPath))
     }

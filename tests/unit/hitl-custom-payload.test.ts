@@ -14,7 +14,11 @@ import { createInProcessApprovalRegistry } from '../../packages/loopzero/src/ser
  */
 
 function csrfHeaders(): Record<string, string> {
-  return { 'content-type': 'application/json', 'X-LoopZero-Action': '1', origin: 'http://localhost' }
+  return {
+    'content-type': 'application/json',
+    'X-LoopZero-Action': '1',
+    origin: 'http://localhost',
+  }
 }
 
 describe('M20 — parseApprovalBody', () => {

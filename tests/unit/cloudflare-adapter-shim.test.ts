@@ -71,7 +71,8 @@ describe('renderCloudflareWorkerEntry — template (T2.1)', () => {
 
 describe('cloudflare wrangler.toml emission', () => {
   it('includes nodejs_compat flag (EC-3)', async () => {
-    const { renderWranglerToml } = await import('../../packages/loopzero/src/adapters/cloudflare.js')
+    const { renderWranglerToml } =
+      await import('../../packages/loopzero/src/adapters/cloudflare.js')
     const toml = renderWranglerToml()
     expect(toml).toContain('nodejs_compat')
   })

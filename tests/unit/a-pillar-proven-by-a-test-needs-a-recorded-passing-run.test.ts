@@ -2,7 +2,7 @@
  * A pillar marked proven counts only with a recorded passing run of a live proof test (B-416).
  *
  * A hand-written "it passed" in the map is a self-report nothing checks. So a `proven` row names a
- * test file under `apps/{loopbot,loopcode}/**\/tests/live/` and the vitest `fullName` of the test,
+ * test file under `apps/{loopclaw,loopcode}/**\/tests/live/` and the vitest `fullName` of the test,
  * and `scripts/check-pillar-map.mjs` looks for that assertion in the vitest JSON reports passed with
  * `--results`. Only the newest run of the file counts, and only `passed` passes: the one live
  * candidate today calls `ctx.skip()` when no model server answers, and a skip proves nothing.
@@ -208,7 +208,7 @@ describe('a proven row names a live proof test that exists and declares the titl
     const out = check([], compactionRow({ file: 'packages/agents/tests/live/turn.test.ts' }))
 
     expect(out.status).toBe(1)
-    expect(out.stdout).toContain('file must sit under apps/loopbot or apps/loopcode')
+    expect(out.stdout).toContain('file must sit under apps/loopclaw or apps/loopcode')
   })
 
   it('fails a proven row whose file does not exist', () => {
@@ -223,21 +223,21 @@ describe('a proven row names a live proof test that exists and declares the titl
     const out = check([], compactionRow({ file: escaping }))
 
     expect(out.status).toBe(1)
-    expect(out.stdout).toContain('file must sit under apps/loopbot or apps/loopcode')
+    expect(out.stdout).toContain('file must sit under apps/loopclaw or apps/loopcode')
   })
 
   it('fails an absolute path', () => {
     const out = check([], compactionRow({ file: `/${LIVE_FILE}` }))
 
     expect(out.status).toBe(1)
-    expect(out.stdout).toContain('file must sit under apps/loopbot or apps/loopcode')
+    expect(out.stdout).toContain('file must sit under apps/loopclaw or apps/loopcode')
   })
 
   it('fails a path with a ./ segment', () => {
     const out = check([], compactionRow({ file: LIVE_FILE.replace('/tests/', '/./tests/') }))
 
     expect(out.status).toBe(1)
-    expect(out.stdout).toContain('file must sit under apps/loopbot or apps/loopcode')
+    expect(out.stdout).toContain('file must sit under apps/loopclaw or apps/loopcode')
   })
 
   it('fails a path that reaches a package test through the app node_modules link', () => {
@@ -261,10 +261,10 @@ describe('a proven row names a live proof test that exists and declares the titl
   })
 
   it('fails a proven row whose app disagrees with its file', () => {
-    const out = check([[record(1, 'passed')]], compactionRow({ app: 'loopbot' }))
+    const out = check([[record(1, 'passed')]], compactionRow({ app: 'loopclaw' }))
 
     expect(out.status).toBe(1)
-    expect(out.stdout).toContain('app "loopbot" does not match file')
+    expect(out.stdout).toContain('app "loopclaw" does not match file')
   })
 })
 

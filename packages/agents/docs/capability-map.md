@@ -11,7 +11,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-1678 export(s) across 30 entry point(s).
+1681 export(s) across 30 entry point(s).
 
 Measured against `loopzero-sdk@0.1.0`.
 
@@ -897,6 +897,7 @@ Measured against `loopzero-sdk@0.1.0`.
 | `DockerRunner` | type |
 | `DockerRunResult` | type |
 | `DockerSandboxConfig` | type |
+| `E2BPty` | type |
 | `E2BSandboxConfig` | type |
 | `E2BSandboxHandle` | type |
 | `EgressProxy` | type |
@@ -910,6 +911,8 @@ Measured against `loopzero-sdk@0.1.0`.
 | `SandboxNetworkPolicy` | type |
 | `SandboxPosture` | type |
 | `SandboxProvider` | type |
+| `SandboxTerminal` | type |
+| `SandboxTerminalOptions` | type |
 | `SeccompOptions` | type |
 
 ## `loopzero-agents/persistence`

@@ -1,7 +1,7 @@
 # LoopZero - objectives
 
 > **Rewritten 2026-10-05: one cascade, three products** (see the note at the top of
-> `product-vision.md`). OBJ-1 to OBJ-7 are LoopBot's and keep their numbers and wording. OBJ-8 and
+> `product-vision.md`). OBJ-1 to OBJ-7 are LoopClaw's and keep their numbers and wording. OBJ-8 and
 > OBJ-9 are the framework's own. OBJ-10 and OBJ-11 are LoopCode's. Every horizon is 2026-10-09,
 > decided by Paulo for all three products on 2026-10-05.
 
@@ -152,7 +152,7 @@ metric: `measure-app-joinery.mjs` exits 0 with gap 0 and presenter 0.
 horizon: 2026-10-09.
 serves: the purpose (demonstration).
 
-**This objective exists because the vision's purpose is not decoration.** If LoopBot
+**This objective exists because the vision's purpose is not decoration.** If LoopClaw
 hand-writes the joinery, it demonstrates the opposite of its claim — that building an
 assistant on loopzero takes 268 lines of glue the framework should have owned.
 
@@ -168,7 +168,7 @@ the first two categories. The remaining 219 are not a failure.
 
 **The metric is one clause because the tool now carries the rest, and it did not always.**
 Drafted 2026-09-17, this objective read "0 lines under gap and presenter". Run against
-`apps/loopbot` that same day — before a line of product code existed — the tool answered
+`apps/loopclaw` that same day — before a line of product code existed — the tool answered
 `{gap: 0, presenter: 0, total: 0}`, every row `present: false`. It resolves a hardcoded list
 of filenames taken from `appteste`, so **the objective was already met, by an empty
 directory.**
@@ -181,7 +181,7 @@ nothing."*
 The tool was fixed in `loopzero-gateways` the same day and now exits 2 rather than 0 when it
 resolves none of its 12 named files, saying so: *"The zeros above are the absence of the
 query's targets, not the absence of joinery."* **Verified here by running both cases**:
-`apps/loopbot` → exit 2 with the refusal; `appteste` → exit 0, `present: 12, missing: 0`.
+`apps/loopclaw` → exit 2 with the refusal; `appteste` → exit 0, `present: 12, missing: 0`.
 
 **Two baselines, and they must not be merged.** B-018 registered 537 total / 268 gap on
 2026-08-30. The same tool on 2026-09-17 reports **573 total / 292 gap**. The figures are kept
@@ -196,7 +196,7 @@ direction that flattered the argument."* Both deltas are evidence; only one of t
 gap.
 
 **Consequence for the work:** the metric is not measurable against this product until the
-tool can see it — LoopBot adopts those filenames, or `FILES` learns the real ones. Until
+tool can see it — LoopClaw adopts those filenames, or `FILES` learns the real ones. Until
 then the tool exits 2 and OBJ-5 reports "not measurable", which is the honest state. That is
 the first task of PIECE-8, not an afterthought.
 
@@ -229,7 +229,7 @@ computer use, media generation, code mode, typed workflows, cloud workers, backu
 voice.
 
 **The risk of the date, written once.** 2026-10-09 is five days after the decision. On
-2026-10-04 LoopBot is one file (`src/composition.ts`); the gateways cover 10 of the 25 channels;
+2026-10-04 LoopClaw is one file (`src/composition.ts`); the gateways cover 10 of the 25 channels;
 and the framework audit of the same day found A2A broken, handoffs, prompt caching, evals and an
 ACP server absent, and scheduled agent runs stubbed. A row that misses the date is reported as
 missed, not quietly moved: the date is the instrument, and moving it would make it measure
@@ -290,7 +290,7 @@ metric: 100% of the skills the agent authors pass an executed check before they 
 horizon: 2026-10-09.
 serves: the capability bar, above it rather than level with it.
 
-**This is where LoopBot must be better, chosen by Paulo on 2026-10-04.** Both competitors let the
+**This is where LoopClaw must be better, chosen by Paulo on 2026-10-04.** Both competitors let the
 agent write skills: OpenClaw through `skill_workshop` and `/learn` (OC-73), Hermes through its
 background review (row 3). Neither runs what was written before using it. The synthesis already in
 `product-vision.md` is the one taken: the agent authors the skill with an example, the example is
@@ -308,7 +308,7 @@ loopzero API a reader can copy, and the joinery measurement proves it.
 ## OBJ-8 - Every pillar the framework advertises works on a real run of a proof
 
 metric: 33 of 33 pillars named in the readiness audit of 2026-10-04 are exercised end to end by
-LoopBot or LoopCode through a public loopzero API on a run against a real model, or declared out
+LoopClaw or LoopCode through a public loopzero API on a run against a real model, or declared out
 with the reason written; 0 pillars proven only by a suite that mocks the SDK.
 horizon: 2026-10-09.
 serves: the framework problem.
@@ -347,7 +347,7 @@ and `apps/loopcode/tools/check-codex-parity.mjs` reports 0 Codex commands answer
 horizon: 2026-10-09.
 serves: LoopCode's bar.
 
-**The rule is the one OBJ-6 already applies to LoopBot**, moved to the other proof. Codex has an
+**The rule is the one OBJ-6 already applies to LoopClaw**, moved to the other proof. Codex has an
 instrument and Claude Code does not: LoopCode reads Claude Code's `settings.json` and names the keys
 it ignores, and nothing compares the rest of Claude Code's surface (hooks, skills, subagents, MCP,
 slash commands). The inventory is therefore the first deliverable, in the way the OpenClaw inventory

@@ -96,7 +96,10 @@ beforeAll(() => {
     'package.json',
     `${JSON.stringify({ name: 'server-boundary-fixture', version: '0.0.0', private: true, type: 'module' }, null, 2)}\n`,
   )
-  write('loopzero.config.ts', "import { config } from 'loopzero'\n\nexport default config().build()\n")
+  write(
+    'loopzero.config.ts',
+    "import { config } from 'loopzero'\n\nexport default config().build()\n",
+  )
   write(
     'index.html',
     '<!doctype html>\n<html lang="en">\n  <head><title>fixture</title></head>\n  <body><div id="root"></div></body>\n</html>\n',

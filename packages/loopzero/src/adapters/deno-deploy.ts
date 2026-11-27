@@ -498,7 +498,9 @@ export function readProjectSourcesFromDisk(cwd: string, config: LoopZeroConfig):
   const nodeEnv = process.env.NODE_ENV
   // As `loadConfig`: without the base file the defaults apply and the override is never read.
   const base = existsSync(resolve(cwd, 'loopzero.config.ts'))
-  const configs = base ? ['loopzero.config.ts', ...(nodeEnv ? [`loopzero.config.${nodeEnv}.ts`] : [])] : []
+  const configs = base
+    ? ['loopzero.config.ts', ...(nodeEnv ? [`loopzero.config.${nodeEnv}.ts`] : [])]
+    : []
   const seen = new Set<string>()
   const aliases = readLocalAliases(cwd)
   for (const name of configs) collectLocalSources(resolve(cwd, name), seen, texts, aliases)

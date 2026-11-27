@@ -76,7 +76,7 @@ describe('createToolInvokeRoute', () => {
 
   it('answers 403 and never runs the tool when the veto refuses', async () => {
     const handler = vi.fn<Handler>(() => 'ran')
-    const veto = vi.fn(() => 'loopbot: no')
+    const veto = vi.fn(() => 'loopclaw: no')
 
     const { status, body } = await answered(
       { tools: [echoTool(handler)], veto },
@@ -84,7 +84,7 @@ describe('createToolInvokeRoute', () => {
     )
 
     expect(status).toBe(403)
-    expect(body.error).toEqual({ type: 'refused', message: 'loopbot: no' })
+    expect(body.error).toEqual({ type: 'refused', message: 'loopclaw: no' })
     expect(veto).toHaveBeenCalledWith('echo', { text: 'x' })
     expect(handler).not.toHaveBeenCalled()
   })

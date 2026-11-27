@@ -16,7 +16,9 @@ import { describe, expect, it } from 'vitest'
 const ROOT = resolve(import.meta.dirname, '../..')
 
 function exportedSubpaths(): Set<string> {
-  const pkg = JSON.parse(readFileSync(resolve(ROOT, 'packages/loopzero/package.json'), 'utf-8')) as {
+  const pkg = JSON.parse(
+    readFileSync(resolve(ROOT, 'packages/loopzero/package.json'), 'utf-8'),
+  ) as {
     exports: Record<string, unknown>
   }
   return new Set(Object.keys(pkg.exports).map((key) => key.replace(/^\.\/?/, '')))

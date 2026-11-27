@@ -1,7 +1,7 @@
 /**
  * One cancellable, streamed turn on an agent the caller already holds, with a typed outcome.
  *
- * Ported from LoopBot's `runLoopBotTurn`, without its untrusted-content policy: that is a
+ * Ported from LoopClaw's `runLoopClawTurn`, without its untrusted-content policy: that is a
  * caller hook (`sendOptions`, `mapEvent`). Secret masking is `secrets`.
  */
 import type { SDKUserMessage } from 'loopzero-sdk'

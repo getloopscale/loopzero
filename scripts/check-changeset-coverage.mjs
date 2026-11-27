@@ -21,8 +21,8 @@
  *
  * ## A changeset no release publishes (B-658)
  *
- * Measured 2026-10-30 at `origin/main` `e155964`: `.changeset/loopbot-pinned-deps.md` named only the
- * private `loopbot` app, so the Release workflow took its version branch and `pnpm version-packages`
+ * Measured 2026-10-30 at `origin/main` `e155964`: `.changeset/loopclaw-pinned-deps.md` named only the
+ * private `loopclaw` app, so the Release workflow took its version branch and `pnpm version-packages`
  * refused ("no package differs from origin/main"). Listing the app in changesets `ignore` did not
  * help: the changeset is then never consumed and every later run refuses the same way. So a
  * changeset whose every named package is private, or that names any ignored package (the changesets

@@ -247,7 +247,7 @@ describe('the declared SDK range delivers the parity the package advertises', ()
     // The control. `everySdkDeclaration()` reads the filesystem, and a rename or a moved root would
     // make it return nothing — at which point every loop below passes over an empty set and this
     // file reports agreement it never measured.
-    // Ten declarations on 2026-10-21 (root, presenter twice, agents, loopzero twice, loopbot, loopcode
+    // Ten declarations on 2026-10-21 (root, presenter twice, agents, loopzero twice, loopclaw, loopcode
     // twice); the floor of 8 leaves room to drop one or two without hiding a scan that lost apps/.
     expect(everySdkDeclaration().length).toBeGreaterThanOrEqual(8)
   })
@@ -277,7 +277,7 @@ describe('the declared SDK range delivers the parity the package advertises', ()
     //
     // One case is not a refusal: dep-check's floor leg rewrites the override to the bottom of the
     // intersection of the ranges (the highest of their floors) and runs this suite there. An app that
-    // ships one exact SDK (loopbot, loopcode) cannot admit that floor and was never meant to, so at
+    // ships one exact SDK (loopclaw, loopcode) cannot admit that floor and was never meant to, so at
     // the floor leg only the ranges are read.
     const installed = overriddenSdkVersion()
     const declarations = everySdkDeclaration()

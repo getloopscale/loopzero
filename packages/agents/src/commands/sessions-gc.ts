@@ -8,7 +8,7 @@ import type { RunTranscriptGCResult, TranscriptGCPlan } from '../session/index.j
  *
  * This deletes conversation history. Without `--apply` the command PRINTS the plan and changes
  * nothing, because a destructive retention policy an operator has never seen the output of is a
- * policy nobody reviewed. An app whose daemon already sweeps (LoopBot) may pass `defaultApply`.
+ * policy nobody reviewed. An app whose daemon already sweeps (LoopClaw) may pass `defaultApply`.
  *
  * The plan is printed in both modes: "removed 12 sessions" without which ones is a report nobody
  * can act on.

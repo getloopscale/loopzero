@@ -26,13 +26,22 @@ beforeAll(() => {
   // Base + production override
   const withProd = path.join(TEMP_DIR, 'with-prod')
   mkdirSync(withProd, { recursive: true })
-  writeFileSync(path.join(withProd, 'loopzero.config.ts'), 'export default { port: 4000, ssr: false }')
-  writeFileSync(path.join(withProd, 'loopzero.config.production.ts'), 'export default { port: 8080 }')
+  writeFileSync(
+    path.join(withProd, 'loopzero.config.ts'),
+    'export default { port: 4000, ssr: false }',
+  )
+  writeFileSync(
+    path.join(withProd, 'loopzero.config.production.ts'),
+    'export default { port: 8080 }',
+  )
 
   // Partial merge (only ssr override)
   const partial = path.join(TEMP_DIR, 'partial-merge')
   mkdirSync(partial, { recursive: true })
-  writeFileSync(path.join(partial, 'loopzero.config.ts'), 'export default { port: 5000, ssr: false }')
+  writeFileSync(
+    path.join(partial, 'loopzero.config.ts'),
+    'export default { port: 5000, ssr: false }',
+  )
   writeFileSync(path.join(partial, 'loopzero.config.production.ts'), 'export default { ssr: true }')
 
   // Missing env file (staging env, no file)
@@ -44,7 +53,10 @@ beforeAll(() => {
   const invalidEnv = path.join(TEMP_DIR, 'invalid-env')
   mkdirSync(invalidEnv, { recursive: true })
   writeFileSync(path.join(invalidEnv, 'loopzero.config.ts'), 'export default { port: 3000 }')
-  writeFileSync(path.join(invalidEnv, 'loopzero.config.production.ts'), 'export default { port: -1 }')
+  writeFileSync(
+    path.join(invalidEnv, 'loopzero.config.production.ts'),
+    'export default { port: -1 }',
+  )
 })
 
 afterEach(() => {
@@ -132,7 +144,9 @@ describe('loadConfig with per-environment merging', () => {
 
   it('should throw LoopZeroConfigError when merged config is invalid', async () => {
     process.env.NODE_ENV = 'production'
-    await expect(loadConfig(path.join(TEMP_DIR, 'invalid-env'))).rejects.toThrow(LoopZeroConfigError)
+    await expect(loadConfig(path.join(TEMP_DIR, 'invalid-env'))).rejects.toThrow(
+      LoopZeroConfigError,
+    )
   })
 
   it('should load base config when NODE_ENV is undefined', async () => {

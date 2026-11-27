@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import { checkThrottle, recordAttempt } from '../../packages/loopzero/src/server/auth/auth-throttle.js'
+import {
+  checkThrottle,
+  recordAttempt,
+} from '../../packages/loopzero/src/server/auth/auth-throttle.js'
 import { InMemoryStore } from '../../packages/loopzero/src/server/rate-limit/rate-limit-store.js'
 
 /**

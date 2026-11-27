@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest'
 
-import { compileRouteRules, resolveRouteRule } from '../../packages/loopzero/src/cache/route-rules.js'
+import {
+  compileRouteRules,
+  resolveRouteRule,
+} from '../../packages/loopzero/src/cache/route-rules.js'
 
 describe('compileRouteRules + resolveRouteRule', () => {
   it('matches glob pattern', () => {

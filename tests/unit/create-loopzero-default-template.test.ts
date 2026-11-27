@@ -96,7 +96,8 @@ describe('create-loopzero default template — package.json.tmpl SDK dep (EC-7)'
     // the version it names first, and that floor is what the template may not sit below.
     const asTuple = (pin: string): [number, number, number] => {
       const [floor = '', ceiling, ...rest] = pin.split(' ')
-      const bounded = floor.startsWith('>=') && /^<\d+$|^<\d+\.\d+\.\d+$/.test(ceiling ?? '') && rest.length === 0
+      const bounded =
+        floor.startsWith('>=') && /^<\d+$|^<\d+\.\d+\.\d+$/.test(ceiling ?? '') && rest.length === 0
       const m = /^\^(\d+)\.(\d+)\.(\d+)$/.exec(bounded ? `^${floor.slice(2)}` : pin)
       expect(m, `neither a caret nor a bounded range: ${pin}`).toBeTruthy()
       return [Number(m![1]), Number(m![2]), Number(m![3])]

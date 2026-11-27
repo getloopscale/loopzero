@@ -386,7 +386,7 @@ describe('renderTranscript', () => {
 })
 
 /**
- * LoopBot imports these handlers by package name, which resolves `dist/bridge.js` through
+ * LoopClaw imports these handlers by package name, which resolves `dist/bridge.js` through
  * `package.json#exports`; the tests above read the source. Build first
  * (`pnpm --filter loopzero-agents build`).
  */

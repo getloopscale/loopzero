@@ -3,7 +3,7 @@
  *
  * The arming probes in `a-proof-import-into-a-package-src-fails-the-boundary-check.test.ts` live in
  * an OS temp directory, so dependency-cruiser sees them as `../../../../tmp/...`. Real app files are
- * cruised as `packages/<pkg>/...` (LoopCode) or `src/...` and `tests/...` (LoopBot), a path shape
+ * cruised as `packages/<pkg>/...` (LoopCode) or `src/...` and `tests/...` (LoopClaw), a path shape
  * no probe has. A `from.pathNot` widened to exempt those prefixes left every probe refused and every
  * real file unguarded: the review of 2026-10-09 measured it, with the whole suite green.
  *
@@ -39,7 +39,7 @@ interface CruiserConfig {
 /** Each app and the package script its CI step runs (`ci.yml`: depcruise, boundaries). */
 const APPS: readonly (readonly [app: string, script: string])[] = [
   ['loopcode', 'depcruise'],
-  ['loopbot', 'boundaries'],
+  ['loopclaw', 'boundaries'],
 ]
 
 function loadConfig(app: string): CruiserConfig {

@@ -12,7 +12,10 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { devtoolsReducer, initialState } from '../../packages/loopzero/src/devtools/state/reducer.js'
+import {
+  devtoolsReducer,
+  initialState,
+} from '../../packages/loopzero/src/devtools/state/reducer.js'
 import {
   RING_BUFFER_CAP,
   MAX_QUEUE_SIZE,
@@ -195,7 +198,8 @@ describe('devtools index — EC-17 (NODE_ENV positive-prod check)', () => {
 
   it('DevtoolsInProd is ALWAYS the real component (escape hatch contract)', async () => {
     vi.stubEnv('NODE_ENV', 'production')
-    const { DevtoolsInProd, Overlay } = await import('../../packages/loopzero/src/devtools/index.js')
+    const { DevtoolsInProd, Overlay } =
+      await import('../../packages/loopzero/src/devtools/index.js')
     expect(DevtoolsInProd).toBe(Overlay)
   })
 })

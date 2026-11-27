@@ -1,10 +1,10 @@
 # LoopZero - technical pieces
 
-> **Rewritten 2026-10-05: one cascade, three products.** PIECE-1 to PIECE-15 are LoopBot's,
+> **Rewritten 2026-10-05: one cascade, three products.** PIECE-1 to PIECE-15 are LoopClaw's,
 > unchanged. PIECE-16 to PIECE-18 are the framework's, and PIECE-19 and PIECE-20 are LoopCode's.
 
 > **SIGNED 2026-09-18 by human/paulo** — see `## Sign-off`. *Amended 2026-09-21: this line read `DRAFT, unsigned` from the document's first commit (`f07069084`), which also carried the ticked box below. paulohenriquevn resolved the divergence on 2026-09-21.* Every PIECE cites the REQ it realises (G-B3). A piece that does not live in
-> `apps/loopbot` says which repository it lives in and why. `## Sign-off` is UNTICKED.
+> `apps/loopclaw` says which repository it lives in and why. `## Sign-off` is UNTICKED.
 
 **This front crosses three repositories**, and that is a property of the product rather than an
 accident: the assembly is here, the platform knowledge is in the gateways, the canonical event and
@@ -133,7 +133,7 @@ all eight.
 realises: REQ-1
 responsibility: route each inbound message to the agent and its reply back, through one `GatewayRunner` per platform.
 
-**Repository:** `apps/loopbot`.
+**Repository:** `apps/loopclaw`.
 
 One `GatewayRunner` per platform, each with the handler that routes an inbound message to the agent
 and the reply back through PIECE-1. This is the product's own code, and B-018 measured how much of
@@ -144,7 +144,7 @@ it should eventually move into the framework: 268 of 537 lines.
 realises: REQ-1, REQ-7
 responsibility: hand webhook payloads from the app's routes into the adapters through `deliver()`, mapping its three results onto the HTTP response.
 
-**Repository:** `loopzero-gateways` (the public API) + `apps/loopbot` (the routes).
+**Repository:** `loopzero-gateways` (the public API) + `apps/loopclaw` (the routes).
 
 LINE, WhatsApp Cloud, Teams and SMS deliver over HTTP, and `BasePlatformAdapter.onInbound` has no
 public counterpart to hand a webhook payload INTO it. So an app that hosts its own routes — every
@@ -164,7 +164,7 @@ Verified 2026-09-17: ten of ten `gateway-*/src/adapter.ts` implement it, and it 
 usable from a route, and its docblock says why: *"Answering a webhook 200 for the first is wrong —
 the provider would stop retrying a message nothing received."*
 
-**So this piece is route code in `apps/loopbot`, not a framework change:**
+**So this piece is route code in `apps/loopclaw`, not a framework change:**
 
 1. parse with `parseInbound` (sms) / `lineEventToMessageEvent` (line) — already public;
 2. verify with `smsWebhookVerifier` / `verifyLineSignature` — already public;
@@ -237,7 +237,7 @@ So this piece carries real work in `loopzero-sdk`, a fourth repository:
 realises: REQ-6
 responsibility: compose request-scoped agents through `createAgentProvider` and `@InjectAgent`.
 
-**Repository:** `apps/loopbot`, consuming `loopzero-di` + `loopzero-di-agent`.
+**Repository:** `apps/loopclaw`, consuming `loopzero-di` + `loopzero-di-agent`.
 
 **UNBLOCKED 2026-09-17, and narrowed.** The "two authoring surfaces" alarm was false: `di-agent`'s
 `Tool` records metadata and nothing acts on it, while the `@Tool` ADR-0043 removed was an authoring
@@ -256,7 +256,7 @@ against `@Workflow` and `@Step`, it would be written against a vocabulary that r
 realises: REQ-7
 responsibility: run the joinery measurement against this app as a gate that cannot pass on an empty directory.
 
-**Repository:** `apps/loopbot` (the gate) consuming
+**Repository:** `apps/loopclaw` (the gate) consuming
 `loopzero-gateways/tools/measure-app-joinery.mjs` (the measurement).
 
 OBJ-5 is the only objective whose failure is invisible without being measured on purpose: a
@@ -267,11 +267,11 @@ exists precisely so a later run subtracts from an earlier one.
 **It is a piece and not a chore** because without it the demonstration purpose has no oracle,
 and an objective with no oracle is a wish with a number attached.
 
-**The tool could pass vacuously, and no longer can.** Measured against `apps/loopbot` on
+**The tool could pass vacuously, and no longer can.** Measured against `apps/loopclaw` on
 2026-09-17, before any product code existed, it reported `gap: 0, presenter: 0, total: 0`
 with every row `present: false` — it resolves a hardcoded list of filenames taken from
 `appteste`. It was fixed the same day in `loopzero-gateways` and now exits 2 when it resolves
-none of its 12 named files. Verified here: `apps/loopbot` → exit 2; `appteste` → exit 0,
+none of its 12 named files. Verified here: `apps/loopclaw` → exit 2; `appteste` → exit 0,
 `present: 12`.
 
 **That fix is in a working tree and is not committed** (`git status` on `loopzero-gateways`,
@@ -282,7 +282,7 @@ swapping one for the other.
 
 So this piece does not start by wiring a gate around a working tool, and it does not start by
 fixing the tool either — that is done. **It starts by making the tool able to see this app**:
-LoopBot adopts those filenames, or `FILES` learns the real ones, which is again work in
+LoopClaw adopts those filenames, or `FILES` learns the real ones, which is again work in
 `loopzero-gateways`.
 
 Until then the tool exits 2 and OBJ-5 reports "not measurable" rather than "met". That is the
@@ -294,7 +294,7 @@ accident.
 realises: REQ-1
 responsibility: decide who may talk to the agent on each platform, what an unauthorized sender sees, and stop two instances from replying to each other forever.
 
-**Repository:** `apps/loopbot`.
+**Repository:** `apps/loopclaw`.
 
 **None of the other nine pieces mentions authorization, and the gap survives the self-hosted
 decision rather than being removed by it.**
@@ -306,7 +306,7 @@ decision rather than being removed by it.**
      numbers describe the same document and the sentence was never true. The Sign-off above
      says "The ten pieces are the right decomposition", which is the count the signer read.
      The number is corrected in place rather than by a rewrite, so what was written stays
-     visible: found by the `loopbot` lane, verified here. --> Hermes keeps it in `gateway/authz_mixin.py`, whose
+     visible: found by the `loopclaw` lane, verified here. --> Hermes keeps it in `gateway/authz_mixin.py`, whose
 docblock names four concerns: *"may this user/chat talk to the agent, the per-adapter DM policy,
 the unauthorized-DM behavior, and the bot loop guard."*
 
@@ -334,7 +334,7 @@ answers any inbound message from anyone is a decision, and it should be one some
 realises: REQ-9
 responsibility: run scheduled jobs unattended with their injected contract, and deliver success and failure to the targets the user chose.
 
-**Repository:** `apps/loopbot`, consuming `loopzero-sdk`'s `cron.ts` and the gateway adapters.
+**Repository:** `apps/loopclaw`, consuming `loopzero-sdk`'s `cron.ts` and the gateway adapters.
 
 **No other piece covers work that happens when nobody asked.** PIECE-4 routes an inbound message;
 this one has no inbound message to route — it starts from a clock.
@@ -357,9 +357,9 @@ three; nobody has looked at ours.
 ## PIECE-11 - Pinned dependencies and their audit
 
 realises: REQ-8
-responsibility: publish LoopBot with exact dependency versions and ship the command that reports known vulnerabilities in them.
+responsibility: publish LoopClaw with exact dependency versions and ship the command that reports known vulnerabilities in them.
 
-**Repository:** `apps/loopbot`.
+**Repository:** `apps/loopclaw`.
 
 **Added 2026-10-04.** REQ-8 had no piece, which the alignment scorer reports as
 `requirement_realised_by_no_piece`. The requirement was signed and nothing was going to build it.
@@ -369,7 +369,7 @@ responsibility: publish LoopBot with exact dependency versions and ship the comm
 realises: REQ-10
 responsibility: hold one entry per OpenClaw and Hermes row and fail when an entry has neither a passing end-to-end check nor a written reason.
 
-**Repository:** `apps/loopbot`.
+**Repository:** `apps/loopclaw`.
 
 The ledger is the oracle for OBJ-6, in the way PIECE-8 is the oracle for OBJ-5: without it, "all
 113 rows answered" is a count done by eye.
@@ -383,7 +383,7 @@ responsibility: add a package per missing channel to `loopzero-gateways`, each i
 
 Signal, iMessage, Google Chat, IRC, Nextcloud Talk, Nostr, Feishu/Lark, Synology Chat, Tlon/Urbit,
 Twitch, Zalo, Zalo Personal, ClickClack and Buzz. WebChat is not a gateway package: it is the
-browser UI LoopBot serves, built from `loopzero-ui` and the agent stream (REQ-11, amended
+browser UI LoopClaw serves, built from `loopzero-ui` and the agent stream (REQ-11, amended
 2026-10-05).
 
 ## PIECE-14 - Skill authoring with an executed oracle
@@ -391,14 +391,14 @@ browser UI LoopBot serves, built from `loopzero-ui` and the agent stream (REQ-11
 realises: REQ-12
 responsibility: let the agent author a skill with an example, execute the example, and make the skill loadable only after a passing run.
 
-**Repository:** `apps/loopbot` for the loop, `loopzero-skills` for the check if it already holds one.
+**Repository:** `apps/loopclaw` for the loop, `loopzero-skills` for the check if it already holds one.
 
 ## PIECE-15 - The capability surface consumed from loopzero
 
 realises: REQ-10
 responsibility: reach every kept OpenClaw row that is not a channel (tools, MCP, sandbox, providers, browser, voice, media, workflows, automation, ops) through public loopzero APIs.
 
-**Repository:** `apps/loopbot` consuming `loopzero`, `loopzero-sdk` and `loopzero-plugins`.
+**Repository:** `apps/loopclaw` consuming `loopzero`, `loopzero-sdk` and `loopzero-plugins`.
 
 Most of OpenClaw's rows are a capability the framework holds or should hold, which is the
 demonstration purpose at its widest. Where the framework lacks one, REQ-7 sends the work to the
@@ -459,7 +459,7 @@ run whose seeds differ or whose two sides used different models without saying s
 ## What is NOT a piece
 
 **Amended 2026-10-04: skill authoring is now a piece (PIECE-14).** It was left out because the
-generator it depended on did not exist. OBJ-7 brought it back as the place LoopBot must be better
+generator it depended on did not exist. OBJ-7 brought it back as the place LoopClaw must be better
 than both competitors, so the generator is part of the work rather than a reason to defer it.
 
 The original text, kept for the record: *Skills the agent writes and improves. The synthesis
@@ -475,7 +475,7 @@ signature that covers this rewritten cascade, PIECE-1 to PIECE-20, is the one in
 - [x] The ten pieces are the right decomposition.  <!-- signed-by: human/paulo -->
 - [x] PIECE-10 (unattended work) is accepted as first-release scope, or deferred with the consequence written.
 - [x] PIECE-8 is accepted — same decision as OBJ-5 on `objectives.md`, taken 2026-09-17. Recorded here rather than re-asked.
-- [x] Three repositories is acceptable — no longer a hypothesis. Five commits across `loopzero` and `loopzero-gateways` could not have lived in `apps/loopbot` without inverting the dependency PIECE-1 exists to preserve.
+- [x] Three repositories is acceptable — no longer a hypothesis. Five commits across `loopzero` and `loopzero-gateways` could not have lived in `apps/loopclaw` without inverting the dependency PIECE-1 exists to preserve.
 - [x] PIECE-1's SECOND decision is taken — yes, at Hermes parity, which means a per-platform resolver rather than three flags (Paulo, 2026-09-17).
 - [x] The BEHAVIOUR is already at parity and can be signed today: `chat.ts:131-134` returns `[]` for `tool-call`, `tool-result` and `status`, which is what Hermes ships on telegram and slack — reached independently, by different reasoning (ours: adding later breaks nothing; theirs: Bolt cannot edit, so `"all"` spams permanent lines).
 - [x] The MECHANISM is not, and this box is the choice to declare that as PIECE-1 work rather than carry it silently: Hermes resolves eleven display keys per platform over four tiers; we have one fixed behaviour. Turning progress on for one platform is a code change here and a config change there.

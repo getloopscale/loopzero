@@ -71,7 +71,9 @@ function LiveStreamSection({
             <span style={{ color: tokens.colors.textDim }}>
               {new Date(e.timestamp).toLocaleTimeString()}
             </span>{' '}
-            <span style={{ color: e.type === 'error' ? tokens.colors.danger : tokens.colors.accent }}>
+            <span
+              style={{ color: e.type === 'error' ? tokens.colors.danger : tokens.colors.accent }}
+            >
               {e.type}
             </span>
             {e.content && (

@@ -27,7 +27,11 @@ import { dirname, isAbsolute, posix, relative, resolve } from 'node:path'
 import type { Plugin, ViteDevServer } from 'vite'
 
 import { HTTP_METHODS, type HttpMethod } from '../core/contracts/http-methods.js'
-import { generateManifest, type ManifestRoute, type LoopZeroManifest } from '../server/internal-api.js'
+import {
+  generateManifest,
+  type ManifestRoute,
+  type LoopZeroManifest,
+} from '../server/internal-api.js'
 
 import { collectControllerRouteData, type ControllerRouteData } from './controller-client-emit.js'
 

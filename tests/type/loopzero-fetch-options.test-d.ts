@@ -126,7 +126,9 @@ describe('LoopZeroFetchOptions<T> — discrimination on query/body presence', ()
     expectTypeOf(_ok).toBeObject()
 
     // @ts-expect-error - a body without a method used to compile and go out as GET
-    const _missing: LoopZeroFetchOptions<POST_with_body> = { body: { name: 'ada', email: 'a@b.test' } }
+    const _missing: LoopZeroFetchOptions<POST_with_body> = {
+      body: { name: 'ada', email: 'a@b.test' },
+    }
     expectTypeOf(_missing).toBeObject()
   })
 

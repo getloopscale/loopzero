@@ -1,5 +1,5 @@
 /**
- * A `skills` resolver that returns an SDK `SkillsSettings` object (LoopBot's shape) reaches
+ * A `skills` resolver that returns an SDK `SkillsSettings` object (LoopClaw's shape) reaches
  * `Agent.create` on the agent-factory path in BOTH `skill_read` modes, not only `'advertised'`.
  */
 import 'reflect-metadata'

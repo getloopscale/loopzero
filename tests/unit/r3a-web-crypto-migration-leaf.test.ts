@@ -61,7 +61,9 @@ describe('T5a.1a — leaf-file Web Crypto migration (node:crypto → globalThis.
 
   it('trace-context-propagation.ts no longer imports from node:crypto', () => {
     // Given: the leaf file targeted by T5a.1a
-    const source = readSource('packages/loopzero/src/server/observability/trace-context-propagation.ts')
+    const source = readSource(
+      'packages/loopzero/src/server/observability/trace-context-propagation.ts',
+    )
 
     // Then: no node:crypto import remains
     expect(source).not.toMatch(/from\s+['"]node:crypto['"]/)
@@ -69,7 +71,9 @@ describe('T5a.1a — leaf-file Web Crypto migration (node:crypto → globalThis.
 
   it('trace-context-propagation.ts uses Web Crypto API (crypto.getRandomValues)', () => {
     // Given: the leaf file targeted by T5a.1a
-    const source = readSource('packages/loopzero/src/server/observability/trace-context-propagation.ts')
+    const source = readSource(
+      'packages/loopzero/src/server/observability/trace-context-propagation.ts',
+    )
 
     // Then: the Web Crypto substitution is in place
     expect(source).toMatch(/(globalThis\.)?crypto\.getRandomValues\(/)

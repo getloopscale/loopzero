@@ -48,7 +48,9 @@ export function createOpenApiHandler(opts: OpenApiDocsOptions = {}) {
   // dead guard. Reject any `..` path segment in the input instead; absolute
   // paths without traversal segments stay allowed.
   if (hasDotDotSegment(rawSpecFile)) {
-    throw new Error(`[loopzero:openapi] specFilePath must not contain ".." segments: ${rawSpecFile}`)
+    throw new Error(
+      `[loopzero:openapi] specFilePath must not contain ".." segments: ${rawSpecFile}`,
+    )
   }
   const specFile = resolve(rawSpecFile)
 

@@ -6,7 +6,13 @@ import type { AddressInfo } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { createDecoratorHandler } from '../../src/bridge/create-server.js'
-import { Controller, Get, UseGuards, LoopZeroApp, TooManyRequestsException } from '../../src/index.js'
+import {
+  Controller,
+  Get,
+  UseGuards,
+  LoopZeroApp,
+  TooManyRequestsException,
+} from '../../src/index.js'
 import { httpDecoratorsPlugin } from '../../src/loopzero-plugin.js'
 
 /**

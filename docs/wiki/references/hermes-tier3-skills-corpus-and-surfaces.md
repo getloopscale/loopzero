@@ -42,7 +42,7 @@ the documentation site. No workflow executes a skill test.
 executable oracle, 7% of the corpus uses it, and no pipeline enforces it. `loopzero-skills`'
 doctrine — code copied byte-for-byte from a CI-executed example — has **no counterpart here**, in
 the corpus or in the automation. The gap is real, it is not an oversight of one skill, and it is
-the one place a LoopBot could be honestly better rather than merely different.
+the one place a LoopClaw could be honestly better rather than merely different.
 
 ### The skill lifecycle is a package manager
 
@@ -98,7 +98,7 @@ Estimated cost ~$0.96
 the ~48 KB system prompt paid across 14 short sessions.
 
 **This is the cost shape of an agent, and it is not the shape people assume.** The conversation is
-noise; the prompt is the bill. Two consequences for LoopBot:
+noise; the prompt is the bill. Two consequences for LoopClaw:
 
 1. **OBJ-4's per-turn background-review fork multiplies the dominant cost, not the small one.**
    Hermes mitigates it by having the fork inherit the live runtime so it hits the same prefix cache

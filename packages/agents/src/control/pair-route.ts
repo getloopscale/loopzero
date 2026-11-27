@@ -21,7 +21,7 @@ function readBody(text: string): { code: string; name: string; credential: strin
     string,
     unknown
   >
-  // `token` is the wire name LoopBot clients send; `credential` is accepted as an alias.
+  // `token` is the wire name LoopClaw clients send; `credential` is accepted as an alias.
   const { code, name } = fields
   const credential = fields.token ?? fields.credential
   return typeof code === 'string' && typeof name === 'string' && typeof credential === 'string'

@@ -4,7 +4,10 @@ import { join, resolve } from 'node:path'
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { BUILD_HOOK_TIMEOUT_MS, buildLoopZeroPackageOnce } from './_helpers/build-loopzero-package.js'
+import {
+  BUILD_HOOK_TIMEOUT_MS,
+  buildLoopZeroPackageOnce,
+} from './_helpers/build-loopzero-package.js'
 
 /**
  * The scaffold's `types/jobs.d.ts`, used as its own comments say, has to make the documented
@@ -38,7 +41,8 @@ function uncommentDocumentedLines(template: string): string {
     .split('\n')
     .map((line) => {
       const uncommented = line.replace(/^(\s*)\/\/ ?/, '$1')
-      if (/^\s*\/\/ declare module 'loopzero\/server\/define'/.test(line)) inRouteContextBlock = true
+      if (/^\s*\/\/ declare module 'loopzero\/server\/define'/.test(line))
+        inRouteContextBlock = true
       if (inRouteContextBlock) {
         if (/^\s*\/\/ \}\s*$/.test(line)) inRouteContextBlock = false
         return uncommented

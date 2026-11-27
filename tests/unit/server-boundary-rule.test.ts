@@ -226,7 +226,10 @@ describe('the remedies the message names are real', () => {
   })
 
   it('`@loopzero/actions` really exports `actions`', () => {
-    const emitter = readFileSync(join(LOOPZERO_SRC, 'vite-plugin/actions-virtual-module.ts'), 'utf8')
+    const emitter = readFileSync(
+      join(LOOPZERO_SRC, 'vite-plugin/actions-virtual-module.ts'),
+      'utf8',
+    )
     expect(refusal.message).toContain("import { actions } from '@loopzero/actions'")
     expect(emitter).toContain("declare module '@loopzero/actions'")
     expect(emitter).toMatch(/export const actions\b/)

@@ -142,7 +142,9 @@ describe('T1.1 — useStorage<T> generic (ADR-0007 D4)', () => {
       m.configure({ redis: {} })
       expect(() =>
         m.useRedis('cache', () => ({ quit: () => Promise.resolve(), disconnect: () => {} })),
-      ).toThrow('Redis server "cache" not configured. Add it to loopzero.config.ts > storage.redis.')
+      ).toThrow(
+        'Redis server "cache" not configured. Add it to loopzero.config.ts > storage.redis.',
+      )
     })
   })
 

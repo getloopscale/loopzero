@@ -2,7 +2,7 @@
  * A typed client for the control socket (`attachControlSocket`): open with a credential, send a chat
  * on a session and read that turn's frames as an async iterable, interrupt and steer.
  *
- * Ported from LoopBot's control client. `ws` is an optional peer, loaded when this is called.
+ * Ported from LoopClaw's control client. `ws` is an optional peer, loaded when this is called.
  * No message carries the credential, and a refused upgrade is reported by HTTP status only.
  */
 import { createRequire } from 'node:module'

@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest'
 
-import { BodyTooLargeError, readRawBody } from '../../packages/loopzero/src/server/webhook/raw-body.js'
+import {
+  BodyTooLargeError,
+  readRawBody,
+} from '../../packages/loopzero/src/server/webhook/raw-body.js'
 
 const utf8 = (s: string): Uint8Array => new TextEncoder().encode(s)
 

@@ -378,7 +378,10 @@ function isGeneratorType(value: string): value is GeneratorType {
  * not kebab-case, or a reserved basename. `undefined` when the options are acceptable.
  */
 function refuseOptions({ cwd, type, name }: GenerateOptions): GenerateResult | undefined {
-  if (!existsSync(resolve(cwd, 'loopzero.config.ts')) && !existsSync(resolve(cwd, 'loopzero.config.js'))) {
+  if (
+    !existsSync(resolve(cwd, 'loopzero.config.ts')) &&
+    !existsSync(resolve(cwd, 'loopzero.config.js'))
+  ) {
     return {
       status: 'not_a_project',
       message: 'Not a LoopZero project. cwd has no loopzero.config.ts or loopzero.config.js',
@@ -557,7 +560,8 @@ const CLI_REFUSALS: Record<
   // The generator's own reason when it gave one: `generate resource` refuses a project that HAS a
   // loopzero.config.ts when the schema file is missing, and the generic text blamed the config (#1022).
   not_a_project: (result) =>
-    result.message ?? 'Not a LoopZero project. Run this from a project root with loopzero.config.ts',
+    result.message ??
+    'Not a LoopZero project. Run this from a project root with loopzero.config.ts',
   invalid_kind: (result) => result.message ?? 'Invalid kind',
   // `generate` returns invalid_name for a malformed name, a reserved name and a path that
   // resolves outside the project; each message says which, so the CLI must not replace it.

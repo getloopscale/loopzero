@@ -11,7 +11,7 @@ import {
 } from '../../src/server/agent/index.js'
 
 /**
- * A host application with no `defineAgent` module (LoopBot) serves its own `CustomTool`s over MCP
+ * A host application with no `defineAgent` module (LoopClaw) serves its own `CustomTool`s over MCP
  * through the `server/agent` entry point: an MCP client lists them with `tools/list` and runs them
  * with `tools/call`.
  */

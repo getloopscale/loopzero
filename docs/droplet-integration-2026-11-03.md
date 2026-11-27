@@ -31,11 +31,11 @@ history, which had 19 commits absent from the recovered checkout.
 
 The framework's additional item branches supplied:
 
-- `loopbot-scheduler`: durable store, cancellation, parallel scheduling and runtime wiring fixes.
-- `loopbot-remote-access`: the remote-access test's chat factory and recorded verification dates.
-- `loopbot-usage-telemetry-backup`: usage reporting, opt-in telemetry, instance locking and backup/restore.
-- `loopbot-http-api`: OpenAI-compatible routes and explicit tool invocation.
-- `loopbot-agent-to-agent`: authenticated A2A JSON-RPC and peer tools.
+- `loopclaw-scheduler`: durable store, cancellation, parallel scheduling and runtime wiring fixes.
+- `loopclaw-remote-access`: the remote-access test's chat factory and recorded verification dates.
+- `loopclaw-usage-telemetry-backup`: usage reporting, opt-in telemetry, instance locking and backup/restore.
+- `loopclaw-http-api`: OpenAI-compatible routes and explicit tool invocation.
+- `loopclaw-agent-to-agent`: authenticated A2A JSON-RPC and peer tools.
 - `B-651`: a historical B-418 side-by-side runner fix. Its final behavior was already
   present in the hardened runner, which was retained when joining the history.
 
@@ -51,7 +51,7 @@ branches. They reduce to three independent tips:
 - `0eb0e8046c8b`: its patches are already represented in the integration.
 - `1e4c85609a0a`: its patches are already represented in the integration.
 - `28e054642c4e`: an earlier HTTP implementation. A range comparison against the final
-  `loopbot-http-api` branch accounts for its patches; the final version adapts the
+  `loopclaw-http-api` branch accounts for its patches; the final version adapts the
   HTTP dispatch import, retains current dependencies and uses the chat-agent factory
   instead of the control-agent factory. The final branch also adds regression coverage
   proving chat completions hold no control tools. Generated capability maps were rebuilt
@@ -94,12 +94,12 @@ workflow; do not modify an installed gate to make it accept another branch.
 | Check | Result |
 | --- | --- |
 | Full `pnpm build` in all three repositories | PASS |
-| LoopBot production, test and web TypeScript projects | PASS |
+| LoopClaw production, test and web TypeScript projects | PASS |
 | SDK workspace and e2e TypeScript projects | PASS |
 | Gateways workspace TypeScript projects | PASS |
 | SDK Biome and subentry checks | PASS; five informational diagnostics |
 | SDK capability map and error-code documentation | PASS; 1270 exports / 53 entries and 256 error codes |
-| Selected LoopBot integration and unit tests | 157 passed |
+| Selected LoopClaw integration and unit tests | 157 passed |
 | Selected agents HTTP, A2A, scheduler and capability-map tests | 117 passed |
 | LoopCode side-by-side runner tests | 25 passed |
 | Gateway core tests | 339 passed |

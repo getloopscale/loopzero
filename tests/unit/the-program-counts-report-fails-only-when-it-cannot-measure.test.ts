@@ -1,5 +1,5 @@
 /**
- * `pnpm check:pillars` and the LoopBot parity ledger ran in no workflow, so their counts moved
+ * `pnpm check:pillars` and the LoopClaw parity ledger ran in no workflow, so their counts moved
  * where nobody saw them. `program-counts.yml` now runs both on a schedule through
  * `report-program-counts.mjs`, which writes the counts to the job summary.
  *

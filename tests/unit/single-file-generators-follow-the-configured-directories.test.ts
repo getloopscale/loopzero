@@ -23,7 +23,10 @@ import { scanAgents } from '../../packages/loopzero/src/server/scan/agent-scan.j
  * a file no scanner reads, and reported success.
  */
 const REPO = resolve(__dirname, '../..')
-const SCAFFOLD_CONFIG = resolve(REPO, 'packages/create-loopzero/templates/default/loopzero.config.ts')
+const SCAFFOLD_CONFIG = resolve(
+  REPO,
+  'packages/create-loopzero/templates/default/loopzero.config.ts',
+)
 
 let dir: string
 

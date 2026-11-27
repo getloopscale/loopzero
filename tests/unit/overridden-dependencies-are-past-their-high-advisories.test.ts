@@ -13,11 +13,11 @@ import { describe, expect, it } from 'vitest'
  *   vitest's optional peer under `loopzero-sdk-tools`.
  * - @azure/msal-node `>=5.0.0-beta.0 <7.1.0`, GHSA-xcx6-jx8p-x3h5 (high, the authorization code
  *   flow may disclose parameters to an attacker-controlled endpoint). First patched release:
- *   7.1.0. It reaches the production tree through `loopbot > @microsoft/teams.apps`.
+ *   7.1.0. It reaches the production tree through `loopclaw > @microsoft/teams.apps`.
  * - follow-redirects `>=1.16.0 <=1.16.1`, GHSA-mrwp-f3q8-3g9p (high, cross-realm
  *   `sensitiveHeaders` arrays are discarded and custom credentials can follow redirects). First
  *   patched release: 1.16.2. It reaches the production tree through
- *   `loopbot > @microsoft/teams.apps > axios`.
+ *   `loopclaw > @microsoft/teams.apps > axios`.
  *
  * No workspace manifest declares either, so a root `pnpm.overrides` entry is what moves each one.
  * The audit catches a regression too, but it needs the registry; this test reads two local files

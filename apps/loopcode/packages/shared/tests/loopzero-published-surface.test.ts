@@ -24,13 +24,13 @@ const ROOT = new URL("../../../", import.meta.url).pathname;
 
 /**
  * The framework publishes without an npm scope, so a first-party package is picked by name, not by
- * the directory it sits in: `loopzero`, `create-loopzero`, `loopbot`, or anything named `loopzero-*`.
+ * the directory it sits in: `loopzero`, `create-loopzero`, `loopclaw`, or anything named `loopzero-*`.
  */
 function isFirstParty(name: string): boolean {
   return (
     name === "loopzero" ||
     name === "create-loopzero" ||
-    name === "loopbot" ||
+    name === "loopclaw" ||
     name.startsWith("loopzero-")
   );
 }

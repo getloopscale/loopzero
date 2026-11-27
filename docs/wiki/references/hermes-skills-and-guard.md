@@ -114,7 +114,7 @@ The two systems are not two answers to one question. They answer **different** q
 | **Hermes skills-guard** — regex threat scan, trust-tiered | *exfiltration shapes*: curl/wget/fetch/httpx/requests interpolating a secret env var, reads of known credential files, Docker config references | whether the code works at all — and by default, on agent-created skills, nothing |
 
 **Neither covers the other's failure mode.** That is the finding, and it is more useful than the
-"synthesis" this front had sketched: a LoopBot that had both would not be beating Hermes
+"synthesis" this front had sketched: a LoopClaw that had both would not be beating Hermes
 rhetorically, it would be covering a gap Hermes leaves open by its own argument — and covering one
 loopzero leaves open too.
 
@@ -206,7 +206,7 @@ That is a real gap in the product this front is matching, found only by running 
 the policy table and the ordering — which is what the two paragraphs above this one did — produced
 a confident and wrong conclusion twice.
 
-**What it means for LoopBot.** If our design copies Hermes' reasoning ("the execution gate covers
+**What it means for LoopClaw.** If our design copies Hermes' reasoning ("the execution gate covers
 it"), it inherits a hole its own author's threat table already describes. The question a design here
 must answer is not *"do we scan skills"* but **"what stops the agent from posting a credential it
 legitimately holds"** — and neither product answers it today.

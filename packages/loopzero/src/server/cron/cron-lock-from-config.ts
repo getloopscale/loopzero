@@ -20,7 +20,9 @@ export interface ResolvedCronLock {
  * Duck-typed rather than `instanceof PostgresJobBackend`: the backend in the config comes from the
  * library build and this code from the CLI build, which carry separate copies of the class.
  */
-export function cronLockFromConfig(config: Pick<LoopZeroConfig, 'cron' | 'jobs'>): ResolvedCronLock {
+export function cronLockFromConfig(
+  config: Pick<LoopZeroConfig, 'cron' | 'jobs'>,
+): ResolvedCronLock {
   const declared = config.cron?.lock
   if (declared === false) {
     return { lock: undefined, description: 'no distributed lock (cron.lock: false)' }

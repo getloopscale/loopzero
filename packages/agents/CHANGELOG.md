@@ -90,7 +90,7 @@
 - 71e1ff0: `hashedSessionScope` from `loopzero/server/http` hashes with Web Crypto and returns a promise, and `createHostedChat` awaits a `sessionScope` that returns one, so `loopzero/server` no longer imports `node:crypto`.
 - 1077038: Regenerate the capability map against `loopzero-sdk` 11, the version the workspace now resolves.
 - 299d837: The capability map is measured against `loopzero-sdk@11.0.0`.
-- 3cf41ee: The `loopzero-sdk` peer range is widened to `<13`, so `loopzero-sdk@12.0.0` is supported. The capability map is measured against it, and LoopBot flushes its output mask through the `flush` of the `wrapStreams` handle that 12.0.0 adds.
+- 3cf41ee: The `loopzero-sdk` peer range is widened to `<13`, so `loopzero-sdk@12.0.0` is supported. The capability map is measured against it, and LoopClaw flushes its output mask through the `flush` of the `wrapStreams` handle that 12.0.0 adds.
 - 0a85dfa: Raise the `loopzero-sdk-tools` dependency to `^0.34.0` and re-export its new tools surface (`createComputerTool`, `resolveWebSearchAdapter`, the XWD helpers, `createImageGenerateTool`).
 - 999c6cc: The `loopzero-sdk-tools` range rises to `^0.32.0`, so the write tools forwarded by `loopzero-agents/tools` accept `baseDir`.
 - 3d21f1d: `loopzero-agents/session` exports `startInProcessSweeper(intervalMs, run)`, an in-process interval sweeper that returns a stop handle.
@@ -242,7 +242,7 @@
 
   The event interfaces in `agent-stream-events.ts` are now type aliases (with one eslint-disable for the interface-preferring rule), and `DoneEvent` gains the optional `finishReason`. A typed stream of a guarded turn that ends without a terminal message gets a `done` built from the run outcome (result, usage), or an `error` when the run failed; a cancelled run ends its stream with no terminal event. `runAgentTurn`, the delegation port from an agent factory and the control session store read the SDK vocabulary, so they take `SdkAgentHandle<SdkMessage>`.
 
-  Add `toAgentStreamEvent` and `isAgentStreamEvent` to `loopzero-agents/bridge` to validate untrusted values as typed `AgentStreamEvent`s, plus `isThinking`, `isInputRequested`, `isMessageTimelineEvent` and `isDeltaTimelineEvent` narrowing helpers, so LoopBot can consume the typed bridge contract without local declarations.
+  Add `toAgentStreamEvent` and `isAgentStreamEvent` to `loopzero-agents/bridge` to validate untrusted values as typed `AgentStreamEvent`s, plus `isThinking`, `isInputRequested`, `isMessageTimelineEvent` and `isDeltaTimelineEvent` narrowing helpers, so LoopClaw can consume the typed bridge contract without local declarations.
 
   `SdkTurnOutcome` now carries `cost` and `error.code`. `SdkTurnHandle` stays lenient, with `stream` and `cancel` optional, so wait-only handles keep compiling. The strict contract is `SdkRun` (required `stream`, `events`, `cancel`, and a `status` that is always set) and `SdkRunAgent` (an agent whose `send` resolves an `SdkRun`). A real SDK `Run` and `SDKAgent` are assignable to them.
 
@@ -411,7 +411,7 @@
 - ef5a02e: Internal only, no API change: the scheduled-run preamble constant is no longer exported from its internal module (no public entry re-exported it), and the code-mode source comments stop citing ADR-0041 and ADR-0049, which were never written. (#1101, #1102)
 - 3ad5b56: `generateAgentRoutes` chat route now reads the chat id `HttpTransport` sends as top-level `id` as the session id passed to `createRun`. `sessionId` still works and wins when both are sent; with neither, a session id is generated as before. (#1255)
 - 2fbeb17: `loopzero-agents` code mode now reports the failures it used to drop. `createQuickJsSandbox` keeps its default for an option passed as `undefined`, and refuses a limit that cannot bound a run (a `timeoutMs` or `memoryLimitBytes` that is not a finite number above 0, a `maxCalls` that is not an integer of at least 0) when the sandbox is built, with the new `CodeModeSandboxConfigError` (`code: 'CODE_MODE_SANDBOX_CONFIG'`) exported from `loopzero-agents/code-mode-quickjs`. A run now waits up to 250 ms, after aborting them, for the host calls it started. A script that starts a host call it does not await, against a tool that ignores the abort, now fails with the new `CodeModeSandboxError` code `host_call_unsettled` instead of returning while the call still runs. (B-697)
-- a08d373: The `loopzero-sdk` floor is now 5.14.0, in `loopzero-agents`, `loopzero` and the `create-loopzero` template. LoopBot's plugin install (`installPlugin`, B-391) needs the SDK to import a trusted manifest entry, which 5.14.0 added; the bottom-of-range install now agrees with the root override.
+- a08d373: The `loopzero-sdk` floor is now 5.14.0, in `loopzero-agents`, `loopzero` and the `create-loopzero` template. LoopClaw's plugin install (`installPlugin`, B-391) needs the SDK to import a trusted manifest entry, which 5.14.0 added; the bottom-of-range install now agrees with the root override.
 - ef05872: The `loopzero-sdk` floor is now 5.15.3, in `loopzero-agents`, `loopzero` and the `create-loopzero` template. 5.15.3 bounds the wait for a model response's headers (30 s by default), so a request whose response never starts fails with a retryable `NetworkError` and is retried, instead of holding the turn for up to 300 s.
 - Updated dependencies [1c3553b]
   - loopzero-presenter@0.11.0

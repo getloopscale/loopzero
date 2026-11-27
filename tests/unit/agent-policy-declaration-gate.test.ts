@@ -146,8 +146,8 @@ describe('the scanner refuses an agent that declares no access policy (#365)', (
     })
 
     // Reaching the compiler is the oracle: it means nothing refused before it.
-    await expect(mountAgent({ default: { __loopZeroAgent: true } }, request, 'k', {})).rejects.toThrow(
-      /must default-export/,
-    )
+    await expect(
+      mountAgent({ default: { __loopZeroAgent: true } }, request, 'k', {}),
+    ).rejects.toThrow(/must default-export/)
   })
 })

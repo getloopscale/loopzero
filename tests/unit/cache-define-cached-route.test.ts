@@ -3,7 +3,10 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { createCacheEngine } from '../../packages/loopzero/src/cache/cache-engine.js'
 import { defineCachedRoute } from '../../packages/loopzero/src/cache/define-cached-route.js'
 import { InMemoryCacheAdapter } from '../../packages/loopzero/src/cache/in-memory-adapter.js'
-import type { CacheEngine, CacheEngineOptions } from '../../packages/loopzero/src/cache/cache-engine.js'
+import type {
+  CacheEngine,
+  CacheEngineOptions,
+} from '../../packages/loopzero/src/cache/cache-engine.js'
 
 function makeCtx(req: Request): {
   query: undefined

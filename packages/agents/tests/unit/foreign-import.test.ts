@@ -83,12 +83,12 @@ describe('the stored foreign import', () => {
   let stateDir = ''
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'loopbot-migration-'))
+    dir = mkdtempSync(join(tmpdir(), 'loopclaw-migration-'))
     stateDir = join(dir, 'state')
   })
 
   afterEach(() => {
-    delete process.env.LOOPBOT_MIGRATION_UNSET_FOR_TEST
+    delete process.env.LOOPCLAW_MIGRATION_UNSET_FOR_TEST
     rmSync(dir, { recursive: true, force: true })
   })
 
@@ -166,7 +166,7 @@ describe('the stored foreign import', () => {
       mcpServers: {
         db: {
           command: 'x',
-          env: { TOKEN: '${LOOPBOT_MIGRATION_UNSET_FOR_TEST}', KEY: 'sk-note-sentinel' },
+          env: { TOKEN: '${LOOPCLAW_MIGRATION_UNSET_FOR_TEST}', KEY: 'sk-note-sentinel' },
         },
       },
     })
@@ -176,7 +176,7 @@ describe('the stored foreign import', () => {
     // Filtered by server: a malformed managed policy on the machine adds a note of its own.
     const aboutDb = notes.filter((note) => note.includes('"db"'))
     expect(aboutDb).toHaveLength(1)
-    expect(aboutDb[0]).toContain('LOOPBOT_MIGRATION_UNSET_FOR_TEST')
+    expect(aboutDb[0]).toContain('LOOPCLAW_MIGRATION_UNSET_FOR_TEST')
     expect(notes.join('\n')).not.toContain('sk-note-sentinel')
     expect(readImport(stateDir)?.mcpServers).toHaveProperty('db')
   })

@@ -2,8 +2,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { defineJob } from '../../packages/loopzero/src/server/jobs/define-job.js'
 import { InMemoryJobBackend } from '../../packages/loopzero/src/server/jobs/job-backend-memory.js'
-import { createJobRunner, type JobRunner } from '../../packages/loopzero/src/server/jobs/job-runner.js'
-import { createJobWorker, type JobWorker } from '../../packages/loopzero/src/server/jobs/job-worker.js'
+import {
+  createJobRunner,
+  type JobRunner,
+} from '../../packages/loopzero/src/server/jobs/job-runner.js'
+import {
+  createJobWorker,
+  type JobWorker,
+} from '../../packages/loopzero/src/server/jobs/job-worker.js'
 
 /**
  * `createJobRunner(...).tick()` runs one dequeue cycle and its doc left "the loop" to the caller;

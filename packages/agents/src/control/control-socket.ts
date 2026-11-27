@@ -2,7 +2,7 @@
  * A session store served over an authenticated WebSocket: chat, interrupt and steer frames map onto
  * the store's sessions, and a closed socket cancels the turns it started.
  *
- * Ported from LoopBot's control socket. `ws` is an optional peer, loaded when this is called.
+ * Ported from LoopClaw's control socket. `ws` is an optional peer, loaded when this is called.
  */
 import type { IncomingMessage, Server } from 'node:http'
 import { createRequire } from 'node:module'

@@ -1,9 +1,9 @@
 /**
  * A changeset that names only private or ignored packages is refused at the PR (B-658).
  *
- * Measured 2026-10-30 at `origin/main` `e155964`: `.changeset/loopbot-pinned-deps.md` named only the
- * private `loopbot` app, so the Release workflow took its version branch and `pnpm version-packages`
- * refused ("no package differs from origin/main"). Listing `loopbot` in changesets `ignore` alone did
+ * Measured 2026-10-30 at `origin/main` `e155964`: `.changeset/loopclaw-pinned-deps.md` named only the
+ * private `loopclaw` app, so the Release workflow took its version branch and `pnpm version-packages`
+ * refused ("no package differs from origin/main"). Listing `loopclaw` in changesets `ignore` alone did
  * not help: the changeset stayed pending and the same refusal repeated. The one state that releases
  * is a trunk with no such changeset, so `scripts/check-changeset-coverage.mjs` refuses it in CI.
  *
@@ -403,18 +403,18 @@ describe('this repository passes its own check', () => {
     expect(out.status, out.stderr).toBe(0)
   })
 
-  it('test_loopbot_is_ignored_by_changesets_and_a_loopbot_only_change_passes_the_gate', () => {
-    // B-658: a loopbot-only release must not leave a pending changeset no release consumes.
+  it('test_loopclaw_is_ignored_by_changesets_and_a_loopclaw_only_change_passes_the_gate', () => {
+    // B-658: a loopclaw-only release must not leave a pending changeset no release consumes.
     const config = JSON.parse(readFileSync(join(REPO, '.changeset', 'config.json'), 'utf8')) as {
       ignore: string[]
     }
     const manifest = JSON.parse(
-      readFileSync(join(REPO, 'apps', 'loopbot', 'package.json'), 'utf8'),
+      readFileSync(join(REPO, 'apps', 'loopclaw', 'package.json'), 'utf8'),
     ) as { name: string }
-    expect(manifest.name).toBe('loopbot')
-    expect(config.ignore).toContain('loopbot')
+    expect(manifest.name).toBe('loopclaw')
+    expect(config.ignore).toContain('loopclaw')
 
-    // Ignored and a changeset-free loopbot-only change: the gate passes.
+    // Ignored and a changeset-free loopclaw-only change: the gate passes.
     const only = run(
       fixture({ ignore: ['priv'], changed: { 'apps/priv/src/x.ts': 'export const x = 1\n' } }),
       'HEAD~1',

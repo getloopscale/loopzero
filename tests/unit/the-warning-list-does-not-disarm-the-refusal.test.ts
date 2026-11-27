@@ -71,6 +71,8 @@ describe('the warning list does not disarm the refusal (B-257 T1.4)', () => {
       appliesConfig: 'runtime-not-emitted-here' as const,
       enforcesRateLimit: 'not-ours-to-judge' as const,
     }
-    expect(() => assertRateLimitEnforceable(withRateLimit, adapter, 'loopscale-cloud')).not.toThrow()
+    expect(() =>
+      assertRateLimitEnforceable(withRateLimit, adapter, 'loopscale-cloud'),
+    ).not.toThrow()
   })
 })

@@ -25,7 +25,10 @@ import { LoopZeroError } from './loopzero-error.js'
  * are NOT in this table by design — they never cross the wire boundary,
  * so their canonical shape is `INTERNAL_SERVER_ERROR` via the default branch.
  */
-const ERROR_NAME_TO_CODE: ReadonlyMap<string, LoopZeroErrorCode> = new Map<string, LoopZeroErrorCode>([
+const ERROR_NAME_TO_CODE: ReadonlyMap<string, LoopZeroErrorCode> = new Map<
+  string,
+  LoopZeroErrorCode
+>([
   ['AuthRequiredError', 'UNAUTHORIZED'],
   ['FileTooLargeError', 'PAYLOAD_TOO_LARGE'],
   ['RequestBodyTooLargeError', 'PAYLOAD_TOO_LARGE'],

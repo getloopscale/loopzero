@@ -132,7 +132,7 @@ const DECISIONS: Record<string, Decision> = {
     verdict: 'out',
     reason:
       'MCP `events/subscribe` signing and verification (`signMcpEvent`, callback verification). Consumed ' +
-      'directly by apps/loopbot, which owns the callback route; the layer has no events surface to re-export.',
+      'directly by apps/loopclaw, which owns the callback route; the layer has no events surface to re-export.',
   },
   './mcp-auth': {
     verdict: 'out',

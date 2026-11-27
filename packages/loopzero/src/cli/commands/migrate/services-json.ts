@@ -198,7 +198,9 @@ export function servicesJsonMigrateCommand(opts: ServicesJsonMigrateOptions): Pr
 
   if (!existsSync(configPath)) {
     return Promise.reject(
-      new Error(`services-json migrate: ${configPath} not found. Run from a LoopZero project root.`),
+      new Error(
+        `services-json migrate: ${configPath} not found. Run from a LoopZero project root.`,
+      ),
     )
   }
 

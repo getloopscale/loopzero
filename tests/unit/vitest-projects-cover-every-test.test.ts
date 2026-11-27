@@ -5,7 +5,7 @@ import { join, relative, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parse as parseYaml } from 'yaml'
 
-import { nodeSupportsLoopBot } from '../../vitest.config'
+import { nodeSupportsLoopClaw } from '../../vitest.config'
 
 /**
  * The anti-vacuity floor for the vitest project split.
@@ -119,7 +119,7 @@ function filesVitestWillRun(): Map<string, Set<string>> {
  * `node_modules/`, `docs/`, `patches/` and `scripts/` and then needs the exclusion list it was
  * avoiding; a hardcoded container name is the omission the docblock above warns about, and it is
  * what this function did until 2026-09-18 — it knew about `packages/` and nothing else, so
- * `apps/loopbot/tests` was invisible to the guard written to make exactly that visible.
+ * `apps/loopclaw/tests` was invisible to the guard written to make exactly that visible.
  */
 function workspaceGlobs(): string[] {
   const parsed = parseYaml(readFileSync(join(ROOT, 'pnpm-workspace.yaml'), 'utf8')) as {
@@ -221,12 +221,12 @@ const DECLARED_EXCLUSIONS: { pattern: RegExp; why: string }[] = [
   },
 ]
 
-// Below LoopBot's engines range vitest.config.ts leaves its project out on purpose (it only
+// Below LoopClaw's engines range vitest.config.ts leaves its project out on purpose (it only
 // fails at import there; its own CI job runs it). Declared by name, and only on those Nodes.
-if (!nodeSupportsLoopBot()) {
+if (!nodeSupportsLoopClaw()) {
   DECLARED_EXCLUSIONS.push({
-    pattern: /^apps\/loopbot\//,
-    why: 'vitest.config.ts omits the LoopBot project on Node below its engines range (^22.16.0 || >=23.8.0)',
+    pattern: /^apps\/loopclaw\//,
+    why: 'vitest.config.ts omits the LoopClaw project on Node below its engines range (^22.16.0 || >=23.8.0)',
   })
 }
 
@@ -313,7 +313,7 @@ describe('the vitest project split reaches every test file', () => {
     const misplaced = [...claimed.entries()]
       .filter(([file]) => /(^|\/)tests\/(integration|smoke)\//.test(file))
       .filter(([file]) => !file.includes('packages/'))
-      // The apps own their projects too (`apps/loopbot/vitest.config.ts`): only the root tree is governed.
+      // The apps own their projects too (`apps/loopclaw/vitest.config.ts`): only the root tree is governed.
       .filter(([file]) => !file.startsWith('apps/'))
       .filter(([, projects]) => !projects.has('root-serial'))
       .map(([file]) => file)

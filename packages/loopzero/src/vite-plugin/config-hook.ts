@@ -95,8 +95,14 @@ export function runConfigHook(ctx: ConfigHookCtx): Record<string, unknown> {
         // rewrote `loopzero/client/core` into `…/client/index.ts/core` and the
         // build died with ENOTDIR. It did that for every subpath nobody had
         // listed, which made the failure open-ended rather than a typo.
-        { find: /^loopzero\/server$/u, replacement: resolve(ctx.loopZeroSrcDir, `server/index${ext}`) },
-        { find: /^loopzero\/client$/u, replacement: resolve(ctx.loopZeroSrcDir, `client/index${ext}`) },
+        {
+          find: /^loopzero\/server$/u,
+          replacement: resolve(ctx.loopZeroSrcDir, `server/index${ext}`),
+        },
+        {
+          find: /^loopzero\/client$/u,
+          replacement: resolve(ctx.loopZeroSrcDir, `client/index${ext}`),
+        },
         {
           // T2.1 (M5 lonely folders) moved the source from
           // `react-query/index.ts` into `client/react-query.ts` (sibling of

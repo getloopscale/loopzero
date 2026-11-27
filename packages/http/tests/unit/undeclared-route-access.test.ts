@@ -339,7 +339,10 @@ describe('the app applies the decision to controller routes too (#576)', () => {
       }
     }
 
-    const app = await LoopZeroApp.create({ controllers: [OpenController], undeclaredRoutes: 'deny' })
+    const app = await LoopZeroApp.create({
+      controllers: [OpenController],
+      undeclaredRoutes: 'deny',
+    })
     expect((await drive(app, new Request('http://x/all-open'))).status).toBe(200)
   })
 })

@@ -43,11 +43,11 @@ if (
 }
 
 /**
- * LoopBot refuses to load below Node 22.16 (SQLite's backup API; `apps/loopbot/package.json`
+ * LoopClaw refuses to load below Node 22.16 (SQLite's backup API; `apps/loopclaw/package.json`
  * engines), so on the framework's 22.12 floor leg its project would only fail at import. It runs
  * in its own CI job on a Node that meets its range; here it is left out below that range.
  */
-export function nodeSupportsLoopBot(version = process.versions.node): boolean {
+export function nodeSupportsLoopClaw(version = process.versions.node): boolean {
   const [major = 0, minor = 0] = version.split('.').map(Number)
   return (major === 22 && minor >= 16) || (major === 23 && minor >= 8) || major >= 24
 }
@@ -119,7 +119,7 @@ export default defineConfig({
       './packages/loopzero/vitest.config.ts',
       './packages/create-loopzero/vitest.config.ts',
       './packages/tauri/vitest.config.ts',
-      ...(nodeSupportsLoopBot() ? ['./apps/loopbot/vitest.config.ts'] : []),
+      ...(nodeSupportsLoopClaw() ? ['./apps/loopclaw/vitest.config.ts'] : []),
     ],
     // A better-sqlite3 NODE_MODULE_VERSION mismatch surfaces as a raw test failure. Run
     // `pnpm rebuild better-sqlite3` when it does.
@@ -287,9 +287,12 @@ export default defineConfig({
       // The authoring subpath every generator template imports from, above `loopzero/server` for the
       // same prefix reason: below it, a generated route loaded under vitest failed with "Cannot
       // find package 'loopzero/server/define'".
-      'loopzero/server/define': path.resolve(__dirname, 'packages/loopzero/src/server/define/index.ts'),
+      'loopzero/server/define': path.resolve(
+        __dirname,
+        'packages/loopzero/src/server/define/index.ts',
+      ),
       'loopzero/server': path.resolve(__dirname, 'packages/loopzero/src/server/index.ts'),
-      'loopzero': path.resolve(__dirname, 'packages/loopzero/src/index.ts'),
+      loopzero: path.resolve(__dirname, 'packages/loopzero/src/index.ts'),
       // M84 — the subpath BEFORE the bar: a string alias matches by prefix, so `loopzero-agents`
       // alone would turn `loopzero-agents/client` into `…/src/index.ts/client`. The same reason
       // `loopzero/client` comes before `loopzero`.

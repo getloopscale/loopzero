@@ -23,7 +23,7 @@ const shared = (
 
 describe('the shared proof boundary rule', () => {
   it("equals each app's rule", () => {
-    for (const app of ['loopcode', 'loopbot']) {
+    for (const app of ['loopcode', 'loopclaw']) {
       const config = require(join(REPO, 'apps', app, '.dependency-cruiser.cjs')) as {
         forbidden: ForbiddenRule[]
       }

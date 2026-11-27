@@ -50,7 +50,9 @@ describe('CI Workflow', () => {
     expect(matrix.length, 'the matrix must test at least one version').toBeGreaterThan(0)
 
     const engines = (
-      JSON.parse(readFileSync(resolve(__dirname, '../../packages/loopzero/package.json'), 'utf-8')) as {
+      JSON.parse(
+        readFileSync(resolve(__dirname, '../../packages/loopzero/package.json'), 'utf-8'),
+      ) as {
         engines: { node: string }
       }
     ).engines.node
@@ -176,38 +178,38 @@ describe('CI Workflow', () => {
   // The single check branch protection requires is `ci-ok` (`name: CI`, ci.yml:846). A job absent
   // from its `needs:` still runs and still reports, and nothing reads that report — so the gate is
   // advisory while looking mandatory. Measured 2026-09-18 by the independent audit of B-011
-  // (LCR2014): the `loopbot` job had just been added and was not listed, which left its three
+  // (LCR2014): the `loopclaw` job had just been added and was not listed, which left its three
   // gates unable to block the merge they were written to block.
   // NFR-001 of B-011's alignment brief bounds this job at 180 seconds. Until 2026-09-18 the file
   // declared `timeout-minutes: 10` — 600s, 3.3x the requirement — so the bound existed only in a
   // document and the workflow would have accepted anything under ten minutes.
   //
   // WHAT THIS TEST CANNOT DO, stated rather than implied: the brief lives at
-  // `apps/loopbot/.squad/records/alignment/ci-coverage-alignment.md` and is NOT tracked by git,
+  // `apps/loopclaw/.squad/records/alignment/ci-coverage-alignment.md` and is NOT tracked by git,
   // so this cannot read the requirement and compare. The 3 below is transcribed by hand. If the
   // requirement moves, this number does not follow it on its own.
   //
   // The job's first complete runs (CI runs 42646531518 and 42652704112) did not fit 180 seconds:
   // the test step alone took 92 s and 145 s. The ceiling is 8 minutes until #1391 brings the job
   // back under the requirement, and then both this number and the workflow's go back to 3.
-  it('the loopbot job cannot outlive the bound its requirement states', () => {
+  it('the loopclaw job cannot outlive the bound its requirement states', () => {
     const workflow = loadWorkflow('ci.yml')
-    expect(workflow.jobs.loopbot['timeout-minutes']).toBeLessThanOrEqual(8)
+    expect(workflow.jobs.loopclaw['timeout-minutes']).toBeLessThanOrEqual(8)
   })
 
   // gateway-webchat review F-tests-2 / F-dom-3: the built-bundle test (AC-005) runs only under
-  // LOOPBOT_BUNDLE=1 after build:web, and no job did either, so a bundle that builds but throws at
+  // LOOPCLAW_BUNDLE=1 after build:web, and no job did either, so a bundle that builds but throws at
   // load, or grows past its budget, shipped green.
-  it('the loopbot job builds the WebChat page, then runs the built-bundle test with LOOPBOT_BUNDLE=1', () => {
+  it('the loopclaw job builds the WebChat page, then runs the built-bundle test with LOOPCLAW_BUNDLE=1', () => {
     const workflow = loadWorkflow('ci.yml')
-    const steps: { run?: string; env?: Record<string, string> }[] = workflow.jobs.loopbot.steps
+    const steps: { run?: string; env?: Record<string, string> }[] = workflow.jobs.loopclaw.steps
     const build = steps.findIndex(
-      (step) => step.run?.trim() === 'pnpm --filter loopbot run build:web',
+      (step) => step.run?.trim() === 'pnpm --filter loopclaw run build:web',
     )
     const bundle = steps.findIndex((step) => step.run?.includes('tests/webchat-bundle.test.ts'))
     expect(build, 'a build:web step').toBeGreaterThanOrEqual(0)
     expect(bundle, 'a step running tests/webchat-bundle.test.ts').toBeGreaterThan(build)
-    expect(steps[bundle]?.env?.LOOPBOT_BUNDLE).toBe('1')
+    expect(steps[bundle]?.env?.LOOPCLAW_BUNDLE).toBe('1')
   })
 
   it('every job reaches the one check branch protection requires', () => {

@@ -151,7 +151,8 @@ describe('Job trace context propagation (T2.6 + R0.5.9)', () => {
   })
 
   it('NonRetryableError causes permanent removal', async () => {
-    const { NonRetryableError } = await import('../../packages/loopzero/src/server/jobs/job-backend.js')
+    const { NonRetryableError } =
+      await import('../../packages/loopzero/src/server/jobs/job-backend.js')
     const backend = new InMemoryJobBackend()
     const ob = createOutbox()
     const qc = createQueueClient(backend, ob)

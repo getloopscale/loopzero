@@ -190,7 +190,8 @@ describe('T2.2 — EC-2: dist emit skipped when Vite build fails', () => {
 
 describe('T2.2 — path templating wired correctly (smoke through emit)', () => {
   it('emit produces template { } not : in paths key', async () => {
-    const { emitOpenApi } = await import('../../packages/loopzero/src/vite-plugin/openapi-emit/emit.js')
+    const { emitOpenApi } =
+      await import('../../packages/loopzero/src/vite-plugin/openapi-emit/emit.js')
     mkdirSync(tmpDir, { recursive: true })
     const { document } = emitOpenApi({
       manifest: [{ routePath: '/users/:id', methods: ['GET'] }],
