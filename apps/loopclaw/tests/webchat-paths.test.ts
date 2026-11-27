@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
 import { WEBCHAT_API } from '../web/agent-options.js'
-import { renderPage, WEBCHAT_ASSETS } from '../src/webchat/page.js'
-import { isWebchatPath, WEBCHAT_ASSETS_PREFIX, WEBCHAT_CHAT_PATH, WEBCHAT_ROUTE } from '../src/webchat/paths.js'
+import { renderPage } from '../src/webchat/page.js'
+import {
+  isWebchatPath,
+  WEBCHAT_ASSETS_PREFIX,
+  WEBCHAT_CHAT_PATH,
+  WEBCHAT_ROUTE,
+} from '../src/webchat/paths.js'
 
 describe('the WebChat URL space, spelled once', () => {
   it('derives the chat path and the assets prefix from the route', () => {
@@ -17,7 +22,8 @@ describe('the WebChat URL space, spelled once', () => {
 
   it('links the page to every asset the routes serve, under the assets prefix', () => {
     const html = renderPage()
-    for (const name of Object.keys(WEBCHAT_ASSETS)) expect(html).toContain(`"${WEBCHAT_ASSETS_PREFIX}${name}"`)
+    for (const name of ['app.js', 'app.css'])
+      expect(html).toContain(`"${WEBCHAT_ASSETS_PREFIX}${name}"`)
   })
 
   it('matches the route itself and paths under it, and not a longer name (EC-4)', () => {

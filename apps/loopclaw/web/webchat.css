@@ -1,0 +1,182 @@
+/* The WebChat page shell. Colours and fonts are the UI kit's tokens, so the page follows its themes. */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.webchat {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 20px;
+  box-sizing: border-box;
+}
+
+.webchat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.webchat-header h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.webchat-settings {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+/* The heading names the region for assistive technology; the label beside the select is what shows. */
+.webchat-settings h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.webchat-settings label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.webchat-settings select,
+.webchat-token input {
+  background: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font: inherit;
+}
+
+.webchat-thread {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px 0;
+}
+
+.webchat-message {
+  max-width: 82%;
+  overflow-wrap: anywhere;
+}
+
+.webchat-message[data-role='user'] {
+  align-self: flex-end;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 14px;
+  white-space: pre-wrap;
+}
+
+.webchat-message[data-role='assistant'] {
+  align-self: flex-start;
+}
+
+.webchat-message :is(h1, h2, h3) {
+  font-size: 16px;
+  margin: 14px 0 6px;
+}
+
+.webchat-message :is(p, ul, ol) {
+  margin: 0 0 10px;
+}
+
+/* A task list draws its own boxes; the bullet beside them is noise. */
+.webchat-message li:has(> input[type='checkbox']) {
+  list-style: none;
+  margin-left: -1.25rem;
+}
+
+.webchat-message li > input[type='checkbox'] {
+  margin-right: 8px;
+}
+
+.webchat-composer {
+  padding: 0 0 20px;
+}
+
+.webchat-gate {
+  justify-content: flex-start;
+}
+
+.webchat-token {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 18vh auto 0;
+  width: min(380px, 100%);
+}
+
+.webchat-token label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+.webchat-token button {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 14px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.webchat [data-widget] {
+  margin-top: 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 16px;
+  white-space: normal;
+}
+
+.webchat [data-widget] h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.webchat [data-widget] table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.webchat [data-widget] :is(th, td) {
+  text-align: left;
+  padding: 4px 12px 4px 0;
+  border-bottom: 1px solid var(--border);
+}

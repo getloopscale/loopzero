@@ -769,7 +769,9 @@ ids never share history. A post with no valid chat id (`id` or `sessionId`) answ
 `chat_id_invalid`. The page and its two assets carry no secret and are served without the
 token. Closing the tab mid-answer cancels the turn. Without `build:web`,
 `GET /webchat` answers 503 and names the script. `build:web` writes `dist/web/assets/app.js` and
-`app.css`, and fails when the two exceed 3 MiB.
+`app.css`, which the page loads first, and `chunk-<hash>.js` files it fetches when an answer needs
+them (Markdown, code highlighting, diagrams). It fails when the first two exceed 3 MiB. The chunks
+are served by name from a list read at start, so restart LoopClaw after a new `build:web`.
 
 The live check runs a real WebChat turn against the built entry, through the page's own transport
 configuration:

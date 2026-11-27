@@ -11,11 +11,11 @@ describe('T1.1 — storageSchema (ADR-0007 D4)', () => {
   it('accepts a fully populated valid config (happy path)', () => {
     const result = storageSchema.safeParse({
       servers: {
-        // eslint-disable-next-line sonarjs/no-hardcoded-passwords -- intentional test stub
         primary: {
           host: 'pg.example.com',
           port: 5432,
           user: 'loopzero',
+          // eslint-disable-next-line sonarjs/no-hardcoded-passwords -- intentional test stub
           password: 'test-only-stub',
         },
       },

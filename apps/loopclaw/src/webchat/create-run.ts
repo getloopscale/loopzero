@@ -10,7 +10,12 @@ import { formatUsageLine, type TurnUsage } from '../usage/turn-usage.js'
  * client and writes it, unmasked, to the server's stderr.
  */
 function turnFailed(reason: string): TurnEvent {
-  return { type: 'error', code: 'turn_failed', message: `the turn failed: ${reason}`, retryable: false }
+  return {
+    type: 'error',
+    code: 'turn_failed',
+    message: `the turn failed: ${reason}`,
+    retryable: false,
+  }
 }
 
 /** The turn's typed event as the wire's `StreamEvent`; the copy carries the index signature the interfaces lack. */
@@ -71,11 +76,18 @@ function startTurn(
       }
       const outcome = await Promise.resolve()
         .then(() => runTurn(message, push, turnSignal))
-        .catch((error: unknown): TurnOutcome => ({ ok: false, code: 'turn_failed', reason: describeError(error) }))
+        .catch(
+          (error: unknown): TurnOutcome => ({
+            ok: false,
+            code: 'turn_failed',
+            reason: describeError(error),
+          }),
+        )
       const usage = outcome.ok ? outcome.usage : undefined
       if (usage !== undefined) write(formatUsageLine('webchat', usage))
       release(usage)
-      if (!outcome.ok && outcome.code === 'turn_failed' && !sawError) emit(toStreamEvent(turnFailed(outcome.reason)))
+      if (!outcome.ok && outcome.code === 'turn_failed' && !sawError)
+        emit(toStreamEvent(turnFailed(outcome.reason)))
     },
     { signal },
   )
@@ -90,5 +102,5 @@ export function createWebchatRun(
   signal: AbortSignal,
   write: (line: string) => void = () => undefined,
 ): (message: string, sessionId: string) => AsyncIterable<StreamEvent> {
-  return (message, chatId) => (startTurn(turnFor(chatId), message, signal, write))
+  return (message, chatId) => startTurn(turnFor(chatId), message, signal, write)
 }

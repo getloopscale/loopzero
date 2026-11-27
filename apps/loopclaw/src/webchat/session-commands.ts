@@ -55,7 +55,10 @@ export function webchatTurnFor(options: WebchatCommandOptions): (chatId: string)
         options.think(event, level)
       },
       thinking: () => thinking.get(chatId),
-      compact: () => options.withChatAgent(event, (lease) => runCompact(options.compact, lease.agentId).finally(() => lease.release())),
+      compact: () =>
+        options.withChatAgent(event, (lease) =>
+          runCompact(options.compact, lease.agentId).finally(() => lease.release()),
+        ),
       steer: (note) =>
         options.withChatAgent(event, async (lease) => {
           try {

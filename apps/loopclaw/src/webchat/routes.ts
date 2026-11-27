@@ -6,7 +6,7 @@ import { MAX_MESSAGE_BYTES } from '../control-plane/limits.js'
 import { TRUSTED_IDENTITY_HEADER } from '../control-plane/trusted-proxy.js'
 import type { TurnRunner } from '../control-plane/turn.js'
 import { createWebchatRun } from './create-run.js'
-import { WEBCHAT_ASSETS } from './page.js'
+import { webchatAssets } from './page.js'
 import { WEBCHAT_ROUTE } from './paths.js'
 
 export interface WebchatRoutesOptions {
@@ -47,7 +47,8 @@ export function createWebchatRoutes(
   const { turnFor, write } = options
   return createHostedChat({
     route: WEBCHAT_ROUTE,
-    createRun: (message, chatId, signal) => createWebchatRun(turnFor, signal, write)(message, chatId),
+    createRun: (message, chatId, signal) =>
+      createWebchatRun(turnFor, signal, write)(message, chatId),
     auth: (request) => {
       const identity =
         options.trustedProxy === true ? (request.headers.get(TRUSTED_IDENTITY_HEADER) ?? '') : ''
@@ -66,7 +67,7 @@ export function createWebchatRoutes(
     assetsDir: options.assetsDir,
     maxBodyBytes: MAX_MESSAGE_BYTES,
     sessionScope: hashedSessionScope,
-    assets: WEBCHAT_ASSETS,
+    assets: webchatAssets(options.assetsDir),
     title: 'LoopClaw',
     missingBundleMessage: 'run the build:web script of the loopclaw package\n',
   })

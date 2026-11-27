@@ -47,6 +47,12 @@ Tools like Claude Code, Codex, Hermes Agent and OpenClaw are each an agent loop 
 
 [**LoopCode**](apps/loopcode) is a terminal coding agent in the style of Claude Code, built on this framework.
 
+<p align="center">
+  <img src="./assets/loopcode-demo.gif" alt="A 38 second recording of LoopCode in a terminal. Asked to fix failing tests in a small repository, it reads the files, asks for approval before running npm test, shows the patch to src/cart.js as a diff and asks again before writing it, then reruns the tests and reports that both pass." width="100%">
+</p>
+
+A real session, sped up: the model, the approvals and the diff are what LoopCode printed.
+
 - An interactive terminal UI and a headless CLI over one agent core.
 - 46 slash commands, sessions you can resume, subagents, hooks, MCP servers and a review mode.
 - Three sandbox modes, from read-only to full access, and an approval policy for what the agent may run.
@@ -63,6 +69,12 @@ Fork it to ship a coding agent with your own model, tools, rules and brand.
 ### Your own assistant, on every channel
 
 [**LoopClaw**](apps/loopclaw) is a personal assistant in the style of Hermes Agent and OpenClaw. One agent answers where you already write: Telegram, Discord, Slack, WhatsApp, Microsoft Teams, Google Chat, Signal, iMessage, Matrix, e-mail, SMS and more.
+
+<p align="center">
+  <img src="./assets/loopclaw-demo.gif" alt="A 26 second recording of LoopClaw in its built-in WebChat. The owner says their daughter Ana has a piano recital on Friday and asks what not to forget; the assistant answers with a short numbered list. Asked for a two-line note to go with the flowers, it writes one, keeping the context of the conversation." width="100%">
+</p>
+
+The recording uses the WebChat that ships with it. The same agent is what answers on the chat platforms.
 
 - Runs as a background service on Linux, macOS and Windows, or as a container.
 - Remembers across conversations, with a built-in store or mem0, Honcho and Supermemory.

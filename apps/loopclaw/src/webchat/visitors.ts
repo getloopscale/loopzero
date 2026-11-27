@@ -38,7 +38,9 @@ export function readGrants(file: string): VisitorGrants {
     const parsed: unknown = JSON.parse(raw)
     if (typeof parsed !== 'object' || parsed === null) return {}
     return Object.fromEntries(
-      Object.entries(parsed).filter((entry): entry is [string, number] => typeof entry[1] === 'number'),
+      Object.entries(parsed).filter(
+        (entry): entry is [string, number] => typeof entry[1] === 'number',
+      ),
     )
   } catch {
     return {}
@@ -78,14 +80,20 @@ export interface VisitorsIo {
 const USAGE = 'loopclaw visitors: expected grant <email> --for <30m|12h|7d> | revoke <email> | list'
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-export async function visitorsCommand(args: readonly string[], io: VisitorsIo, now: number = Date.now()): Promise<number> {
+export async function visitorsCommand(
+  args: readonly string[],
+  io: VisitorsIo,
+  now: number = Date.now(),
+): Promise<number> {
   const [verb, email, ...rest] = args
   const file = visitorsPath(io.env, io.homeDir)
   if (verb === 'list') {
     if (email !== undefined) throw new UsageError(USAGE)
     const grants = readGrants(file)
     for (const [who, until] of Object.entries(grants).sort())
-      io.stdout.write(`${who} ${until > now ? 'until' : 'expired'} ${new Date(until).toISOString()}\n`)
+      io.stdout.write(
+        `${who} ${until > now ? 'until' : 'expired'} ${new Date(until).toISOString()}\n`,
+      )
     if (Object.keys(grants).length === 0) io.stdout.write('no visitor grants\n')
     return 0
   }
