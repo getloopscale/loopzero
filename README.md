@@ -74,6 +74,12 @@ Need a coding agent today? Use LoopCode. Want one with your model, your tools, y
 
 [**LoopClaw**](apps/loopclaw) is a personal assistant in the style of Hermes Agent and OpenClaw, running on your own server. One agent answers where you already write: Telegram, Discord, Slack, WhatsApp, Microsoft Teams, Google Chat, Signal, iMessage, Matrix, e-mail, SMS and more.
 
+<p align="center">
+  <img src="./assets/loopclaw-demo.gif" alt="A 29 second recording of LoopClaw's WebChat page. Asked to plan Monday to Wednesday of a launch week, it answers with three bullets per day; asked to turn Wednesday into a checklist, it rewrites that day as three unchecked items. The page shows a menu with channels and schedules, the model in the top bar and a status line." width="100%">
+</p>
+
+A real conversation, sped up, on the WebChat page LoopClaw serves from its own port.
+
 - Runs as a background service on Linux, macOS and Windows, or as a container.
 - Remembers across conversations, with a built-in store or mem0, Honcho and Supermemory.
 - Runs scheduled jobs, speaks MCP, and serves the Agent Client Protocol so an editor such as Zed can use it.

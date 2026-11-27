@@ -647,7 +647,20 @@ textarea {
 }
 
 .webchat-message li > input[type='checkbox'] {
-  margin: 0 8px 0 0;
+  position: relative;
+  top: 2px;
+  width: 15px;
+  height: 15px;
+  margin: 0 10px 0 0;
+  border: 1px solid color-mix(in srgb, var(--foreground) 35%, transparent);
+  border-radius: 4px;
+  background: none;
+  appearance: none;
+}
+
+.webchat-message li > input[type='checkbox']:checked {
+  border-color: var(--primary);
+  background: var(--primary);
 }
 
 /* A widget the agent drew: a sheet inside the answer. */
