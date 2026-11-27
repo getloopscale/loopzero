@@ -21,7 +21,10 @@ body {
 .claw {
   display: grid;
   grid-template-columns: 296px minmax(0, 1fr);
+  /* The row is as high as the window and no higher: a long answer scrolls inside the thread, and the composer stays in view. */
+  grid-template-rows: minmax(0, 1fr);
   height: 100%;
+  overflow: hidden;
 }
 
 /* The rail: the brand, a new conversation, and what the instance is doing. */
