@@ -3,10 +3,10 @@ import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { join } from 'node:path'
 
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import type { CustomTool } from 'loopzero-sdk'
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { startMcpRelayConnector, type McpRelayConnector } from '@getloopscale/loopzero-agents/mcp-relay'
+import { startMcpRelayConnector, type McpRelayConnector } from 'loopzero-agents/mcp-relay'
 import { mcpRelayDispatch, mcpRelaySecrets, readMcpRelaySettings } from '../src/mcp-relay/command.js'
 import { buildTools } from '../src/tools/tool-registry.js'
 import { resolveToolSettings } from '../src/tools/tool-settings.js'

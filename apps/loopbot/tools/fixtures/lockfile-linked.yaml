@@ -7,13 +7,13 @@ importers:
 
   .:
     devDependencies:
-      '@getloopscale/loopzero-presenter':
+      'loopzero-presenter':
         specifier: workspace:*
         version: link:packages/presenter
 
   apps/loopbot:
     dependencies:
-      '@getloopscale/loopzero-agents':
+      'loopzero-agents':
         specifier: workspace:*
         version: link:../../packages/agents
       ws:
@@ -26,14 +26,14 @@ importers:
 
   packages/agents:
     dependencies:
-      '@getloopscale/loopzero-presenter':
+      'loopzero-presenter':
         specifier: workspace:*
         version: link:../presenter
-      '@getloopscale/loopzero-sdk-tools':
+      'loopzero-sdk-tools':
         specifier: ^0.27.1
         version: 0.27.1
     devDependencies:
-      '@getloopscale/loopzero-http':
+      'loopzero-http':
         specifier: workspace:*
         version: link:../http
       vitest:

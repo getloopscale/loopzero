@@ -1,7 +1,7 @@
 /**
  * #65 — declaring `.claude/` as a setting source, and gating it exactly like the directory it is.
  *
- * `loopzero-sdk#524` put `<cwd>/.claude/` behind an opt-in and `@getloopscale/loopzero-agents@13.0.0-next.0`
+ * `loopzero-sdk#524` put `<cwd>/.claude/` behind an opt-in and `loopzero-agents@13.0.0-next.0`
  * forwards it. Without it a repository written for Claude Code gets its `skills/` and `agents/`
  * ignored; with it, both work — verified end to end on the built binary, one project holding both:
  *

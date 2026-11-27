@@ -6,7 +6,7 @@
  * never accumulating text. Nothing covered the emitter, and it is the contract every consumer of
  * the JSONL output reads.
  *
- * These pin the WIRE, not the fold. The fold's own invariants are tested in `@getloopscale/loopzero-presenter`;
+ * These pin the WIRE, not the fold. The fold's own invariants are tested in `loopzero-presenter`;
  * what belongs here is that this product's words come out in the right shape and in the right order.
  */
 import { describe, expect, it } from 'vitest'

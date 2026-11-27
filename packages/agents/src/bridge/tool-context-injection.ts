@@ -1,5 +1,5 @@
 /**
- * What `@getloopscale/loopzero-agents` adds to a tool handler's `ctx`, and why it adds it here.
+ * What `loopzero-agents` adds to a tool handler's `ctx`, and why it adds it here.
  *
  * Its own module for the reason `model-selection.ts` and `sdk-error.ts` give: `sdk-adapter.ts` sits
  * under a 500-line ceiling, and this is a cohesive concern with a name — the SDK's `ToolContext` is
@@ -10,7 +10,7 @@
  * token usage; both are injected at the ADAPTER layer, which is why they reach a handler even when
  * the SDK passes no ctx at all.
  */
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import type { CustomTool } from 'loopzero-sdk'
 
 import type { RunUsageMeter } from '../usage/run-usage.js'
 

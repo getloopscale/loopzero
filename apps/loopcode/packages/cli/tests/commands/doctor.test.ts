@@ -26,7 +26,7 @@ afterAll(() => {
 })
 
 import { parseExecArgs } from '../../src/runtime/args.js'
-import { credentialState } from '@getloopscale/loopzero-agents/doctor'
+import { credentialState } from 'loopzero-agents/doctor'
 import {
   doctorCommand,
   resolveDoctorTarget,

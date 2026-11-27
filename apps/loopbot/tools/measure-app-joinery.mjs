@@ -14,13 +14,13 @@
  * because zeros from a measurement that read nothing are the absence of targets, not of joinery.
  *
  * Classification reads the file, not a list of names: a file is `gap` or `presenter` when its text
- * contains a SIGNAL below, i.e. a hand-written copy of something @getloopscale already owns. `RULES`
+ * contains a SIGNAL below, i.e. a hand-written copy of something the framework already owns. `RULES`
  * (path patterns, first match wins) overrides the signals for a file they misjudge.
- * `joined` counts files that import the framework (@getloopscale/loopzero-*), so the report also says how much
+ * `joined` counts files that import the framework (loopzero-*), so the report also says how much
  * of the app is built on it. Adding a signal can turn the gate red; that is its purpose.
  *
  * A second signal is by name: a file that declares (top level) a function or class named like an export
- * of a `@getloopscale/loopzero-*` package the app depends on is reported as a `duplicate`, and the gate fails on it,
+ * of a `loopzero-*` package the app depends on is reported as a `duplicate`, and the gate fails on it,
  * unless `ALLOWED` lists the file (and symbol) with a reason. Exports are read from each package's
  * declaration files through the TypeScript checker, over every subpath of its `exports` map; when the
  * surface cannot be read the gate throws rather than pass on an empty set.
@@ -38,9 +38,9 @@ export const RULES = []
 
 /**
  * Hand-written copies of framework surface, matched against whole file text.
- *  - SSE framing by hand: `generateAgentRoutes` (@getloopscale/loopzero-agents/bridge) owns the chat stream.
+ *  - SSE framing by hand: `generateAgentRoutes` (loopzero-agents/bridge) owns the chat stream.
  *  - A hand-built agent chat route: the same generator owns the POST routes of an agent.
- *  - A hand-rolled DI container: @getloopscale/loopzero-di owns providers and `createAgentProvider` scoping.
+ *  - A hand-rolled DI container: loopzero-di owns providers and `createAgentProvider` scoping.
  *  - Hand-rolled ANSI rendering or reply formatting: the presenter belongs to the framework.
  */
 export const SIGNALS = [
@@ -57,7 +57,7 @@ export const SIGNALS = [
  */
 export const ALLOWED = []
 
-const FRAMEWORK_IMPORT = /from\s+['"]@getloopscale\/loopzero-/
+const FRAMEWORK_IMPORT = /from\s+['"]loopzero-/
 
 const APP_ROOT = fileURLToPath(new URL('..', import.meta.url))
 
@@ -132,7 +132,7 @@ function readDeps(root) {
   const pkgPath = join(root, 'package.json')
   if (!existsSync(pkgPath)) return []
   const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'))
-  return Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).filter((n) => n.startsWith('@getloopscale/loopzero-'))
+  return Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).filter((n) => n.startsWith('loopzero-'))
 }
 
 /** `{ module, file }` for each code subpath of a dependency's export map. */
@@ -154,7 +154,7 @@ function entriesOf(root, dep) {
   return found
 }
 
-/** Names exported by every subpath of every `@getloopscale/loopzero-*` dependency of the app at `root`. */
+/** Names exported by every subpath of every `loopzero-*` dependency of the app at `root`. */
 export function frameworkExports(root = APP_ROOT) {
   const deps = readDeps(root)
   if (deps.length === 0) return new Map()

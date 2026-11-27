@@ -34,7 +34,7 @@ export class AcpMessageDecoder {
         try {
           messages.push(JSON.parse(line))
         } catch (cause) {
-          throw new Error(`[@getloopscale/loopzero-agents] ACP decode failed on line: ${line}`, { cause })
+          throw new Error(`[loopzero-agents] ACP decode failed on line: ${line}`, { cause })
         }
       }
       newlineIndex = this.buffer.indexOf('\n')

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
 /**
- * M58 — the layered boundary `SDK → LoopZero → AgentBuilder`. `@getloopscale/loopzero-agents` re-exports (pass-through)
+ * M58 — the layered boundary `SDK → LoopZero → AgentBuilder`. `loopzero-agents` re-exports (pass-through)
  * the 5 already-OO / pure SDK domains so the consumer imports them from the LoopZero layer, not from
- * `@getloopscale/loopzero-sdk*` directly. This test LOCKS each barrel's surface: if a re-export is dropped in a
+ * `loopzero-sdk*` directly. This test LOCKS each barrel's surface: if a re-export is dropped in a
  * refactor, the consumer's import silently breaks — this fails loudly instead.
  *
  * Runtime `typeof` checks cover the VALUE exports (classes / functions). The type-only exports
@@ -41,14 +41,14 @@ type _TypeSurface = [
  * passed; in the full suite, under contention, it blew — and the message was "Test timed out", which
  * says nothing about the cause being module loading.
  *
- * The trigger was M79 moving the `@getloopscale/loopzero-sdk*` packages from peer to dependency, which changes
+ * The trigger was M79 moving the `loopzero-sdk*` packages from peer to dependency, which changes
  * pnpm's resolution path. But the defect predates it: module-loading cost does not belong in the
  * budget of a test that only checks the shape of what was loaded. At module scope, it is paid during
  * collection.
  */
 const barrel = await import('../../src/index.js')
 
-describe('M58 — @getloopscale/loopzero-agents pass-through barrels for the 5 already-OO/pure SDK domains', () => {
+describe('M58 — loopzero-agents pass-through barrels for the 5 already-OO/pure SDK domains', () => {
   it('core: Agent / Squad / Tool / Provider reach the main barrel', () => {
     const m = barrel
     for (const name of ['Agent', 'Squad', 'Tool', 'Provider'] as const) {
@@ -61,7 +61,7 @@ describe('M58 — @getloopscale/loopzero-agents pass-through barrels for the 5 a
 
   it('loopzero#173 — setDiagnosticsSink reaches the main barrel', () => {
     // The SDK owns the channel; the consumer must be able to INSTALL a sink without importing
-    // `@getloopscale/loopzero-sdk` directly, because a layered consumer forbids exactly that import.
+    // `loopzero-sdk` directly, because a layered consumer forbids exactly that import.
     //
     // The cost of the gap is measured, not hypothetical: loopzero-sdk#165 chased the wrong hypothesis
     // for a 429 because the retry was unobservable, and the SDK fix that made it observable
@@ -69,19 +69,19 @@ describe('M58 — @getloopscale/loopzero-agents pass-through barrels for the 5 a
     expect(barrel.setDiagnosticsSink).toBeTypeOf('function')
   })
 
-  it('sandbox: LocalSandbox reaches @getloopscale/loopzero-agents/sandbox', async () => {
+  it('sandbox: LocalSandbox reaches loopzero-agents/sandbox', async () => {
     const m = await import('../../src/sandbox-entry.js')
     expect(m.LocalSandbox).toBeTypeOf('function')
   })
 
-  it('persistence: the pure path/IO helpers reach @getloopscale/loopzero-agents/persistence', async () => {
+  it('persistence: the pure path/IO helpers reach loopzero-agents/persistence', async () => {
     const m = await import('../../src/persistence-entry.js')
     for (const name of ['transcriptPath', 'encodeProjectDir', 'atomicWriteText'] as const) {
       expect(m[name], name).toBeTypeOf('function')
     }
   })
 
-  it('pty: the backend moved to @getloopscale/loopzero-agents-pty; the subpath stays as a signpost (#460)', async () => {
+  it('pty: the backend moved to loopzero-agents-pty; the subpath stays as a signpost (#460)', async () => {
     // Asserted as an absence rather than deleted, because the absence is the point: this entry made
     // every web application compile a terminal, and a barrel test that simply stopped mentioning it
     // would let it drift back in without anything objecting.
@@ -101,7 +101,7 @@ describe('M58 — @getloopscale/loopzero-agents pass-through barrels for the 5 a
     // The DEPENDENCY is what must never come back: it is the native install step every application
     // was paying for, and a shim that re-imported it would undo the change it is shimming.
     expect(
-      manifest.dependencies?.['@getloopscale/loopzero-sdk-pty'],
+      manifest.dependencies?.['loopzero-sdk-pty'],
       'a native install step must not return to every consumer of this package',
     ).toBeUndefined()
   })
@@ -112,7 +112,7 @@ describe('M58 — @getloopscale/loopzero-agents pass-through barrels for the 5 a
   })
 })
 
-describe('M63 — the last pass-through re-exports that close the zero-`@getloopscale/loopzero-sdk*` boundary', () => {
+describe('M63 — the last pass-through re-exports that close the zero-`loopzero-sdk*` boundary', () => {
   it('a2a: SubAgent reaches the main barrel with its `.create()` shape intact', async () => {
     const m = await import('../../src/index.js')
     expect(m.SubAgent, 'SubAgent').toBeTypeOf('function')

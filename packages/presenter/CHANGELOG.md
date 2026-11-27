@@ -1,37 +1,37 @@
-# @getloopscale/loopzero-presenter
+# loopzero-presenter
 
 ## 0.18.3
 
 ### Patch Changes
 
-- 6b21aee: Widen the declared `@getloopscale/loopzero-sdk` range to `<16`, so these packages install next to SDK 14 and 15 (15.2.0 is the one tested).
+- 6b21aee: Widen the declared `loopzero-sdk` range to `<16`, so these packages install next to SDK 14 and 15 (15.2.0 is the one tested).
 
 ## 0.18.2
 
 ### Patch Changes
 
-- 0c21fb4: The declared `@getloopscale/loopzero-sdk` range now admits 12.x, which adds log export to `registerTelemetry`.
-- e600f00: Widen the declared `@getloopscale/loopzero-sdk` range to `<14`, so SDK 12 and 13 are admitted (#2861).
-- 3cf41ee: The `@getloopscale/loopzero-sdk` peer range is widened to `<13`, so `@getloopscale/loopzero-sdk@12.0.0` is supported. The capability map is measured against it, and LoopBot flushes its output mask through the `flush` of the `wrapStreams` handle that 12.0.0 adds.
+- 0c21fb4: The declared `loopzero-sdk` range now admits 12.x, which adds log export to `registerTelemetry`.
+- e600f00: Widen the declared `loopzero-sdk` range to `<14`, so SDK 12 and 13 are admitted (#2861).
+- 3cf41ee: The `loopzero-sdk` peer range is widened to `<13`, so `loopzero-sdk@12.0.0` is supported. The capability map is measured against it, and LoopBot flushes its output mask through the `flush` of the `wrapStreams` handle that 12.0.0 adds.
 
 ## 0.18.1
 
 ### Patch Changes
 
-- 194e124: Widen the `@getloopscale/loopzero-sdk` range to `<12` so projects on SDK 10 and 11 install without `--force`.
+- 194e124: Widen the `loopzero-sdk` range to `<12` so projects on SDK 10 and 11 install without `--force`.
 
 ## 0.18.0
 
 ### Minor Changes
 
-- 88d3d87: The optional `@getloopscale/loopzero-sdk` peer is now `>=5.3.0 <10`, so npm installs the presenter next to SDK 6 through 9 without `--legacy-peer-deps`. The presenter imports only the `InteractionUpdate` and `BuiltinToolName` types from the SDK, and 9.1.0 still exports both.
+- 88d3d87: The optional `loopzero-sdk` peer is now `>=5.3.0 <10`, so npm installs the presenter next to SDK 6 through 9 without `--legacy-peer-deps`. The presenter imports only the `InteractionUpdate` and `BuiltinToolName` types from the SDK, and 9.1.0 still exports both.
 
 ## 0.17.0
 
 ### Minor Changes
 
 - 4a234f3: Add `foldTranscript`, `EMPTY_TRANSCRIPT` and the `TranscriptState`, `TranscriptItem` and `TranscriptTool` types: a pure, terminal-final fold of `AgentOutputEvent` into render state (messages, reasoning, tool cards with a status and a `ToolResultView`, and an error).
-- c5e3952: Added `readTurnMetadata` to `@getloopscale/loopzero-presenter/wire`, which reads a `finish` chunk's usage, cost, model and `stopReason` as a typed `WireTurnMetadata`, dropping fields of the wrong type. A client can now tell a turn cut at `step_limit` or `no_progress` from one that finished.
+- c5e3952: Added `readTurnMetadata` to `loopzero-presenter/wire`, which reads a `finish` chunk's usage, cost, model and `stopReason` as a typed `WireTurnMetadata`, dropping fields of the wrong type. A client can now tell a turn cut at `step_limit` or `no_progress` from one that finished.
 
 ### Patch Changes
 
@@ -47,16 +47,16 @@
 
 ### Minor Changes
 
-- 5f102db: Mark the `@getloopscale/loopzero-sdk` and `zod` peers optional so the UI kits can import the root entry, which loads neither at runtime. Only `@getloopscale/loopzero-presenter/wire` needs `zod`.
-- c46c058: `@getloopscale/loopzero-presenter` now exports `pendingApprovals`, `readPendingApproval` and `PendingApproval`, the one projection of outstanding approvals off the wire thread. `@getloopscale/loopzero-agents` imports it instead of keeping a private copy; `PendingApproval` is still exported from `@getloopscale/loopzero-agents/client`.
+- 5f102db: Mark the `loopzero-sdk` and `zod` peers optional so the UI kits can import the root entry, which loads neither at runtime. Only `loopzero-presenter/wire` needs `zod`.
+- c46c058: `loopzero-presenter` now exports `pendingApprovals`, `readPendingApproval` and `PendingApproval`, the one projection of outstanding approvals off the wire thread. `loopzero-agents` imports it instead of keeping a private copy; `PendingApproval` is still exported from `loopzero-agents/client`.
 - 8d53eb9: `foldTurnLifecycle` takes `messageBoundary: 'tool-call'` to emit the preamble before a tool call as its own message item, and a failed tool result closes its item with `isError`. New `contentChunkFromEvent` and `finalMessageOf` convert canonical events and return the text after the last tool call.
-- 8f1f165: A tool result the SDK reported as `permission_denied` now carries a typed `refusal` (`ToolRefusal`: `by`, `reason?`). `@getloopscale/loopzero-presenter` adds `ToolRefusal`, `AgentToolResultEvent.refusal` and the transient `WIRE_TOOL_REFUSAL_PART` (`data-tool-refusal`); `readMessageStream` sets `refusal` on the tool part. `@getloopscale/loopzero-agents` maps the SDK `source` (`file_hook` → `hook`; `plugin`, `fork_whitelist` → `plugin`) onto `ToolResultEvent.refusal`. The message the model reads is unchanged.
+- 8f1f165: A tool result the SDK reported as `permission_denied` now carries a typed `refusal` (`ToolRefusal`: `by`, `reason?`). `loopzero-presenter` adds `ToolRefusal`, `AgentToolResultEvent.refusal` and the transient `WIRE_TOOL_REFUSAL_PART` (`data-tool-refusal`); `readMessageStream` sets `refusal` on the tool part. `loopzero-agents` maps the SDK `source` (`file_hook` → `hook`; `plugin`, `fork_whitelist` → `plugin`) onto `ToolResultEvent.refusal`. The message the model reads is unchanged.
 
 ## 0.14.0
 
 ### Minor Changes
 
-- 3811739: Add the `@getloopscale/loopzero-presenter/diff` subpath: one unified-diff model (`parseUnifiedDiff`, `foldDiffLines`, `segmentWords`, `pairIntraLines`, `DiffParseError`) for both UI kits. The root entry stays dependency-free.
+- 3811739: Add the `loopzero-presenter/diff` subpath: one unified-diff model (`parseUnifiedDiff`, `foldDiffLines`, `segmentWords`, `pairIntraLines`, `DiffParseError`) for both UI kits. The root entry stays dependency-free.
 - 8d43d6a: Add `TOOL_KINDS` and `toolKindOf`: one exact-match table of known tool names (the TUI's measured list plus the SDK builtins `shell`, `memory_search`, `memory_get`) giving each tool's kind and target input keys.
 
 ## 0.13.0
@@ -69,11 +69,11 @@
 
 ### Minor Changes
 
-- 5d55198: Add `createWireReader`, a stateful wire reader that attaches the `data-error-code` code to the next `error` event and tracks tool names, and export `WIRE_ERROR_CODE_PART` from `@getloopscale/loopzero-presenter/wire`.
+- 5d55198: Add `createWireReader`, a stateful wire reader that attaches the `data-error-code` code to the next `error` event and tracks tool names, and export `WIRE_ERROR_CODE_PART` from `loopzero-presenter/wire`.
 
 ### Patch Changes
 
-- 2aacc53: `fromSdkMessage` now reports a tool call with a non-zero `result.exitCode` (failed, timed out, vetoed, unknown tool) as `isError: true`, matching `@getloopscale/loopzero-agents`. It used to read only `status`, which the SDK sets to `completed` for every finished call.
+- 2aacc53: `fromSdkMessage` now reports a tool call with a non-zero `result.exitCode` (failed, timed out, vetoed, unknown tool) as `isError: true`, matching `loopzero-agents`. It used to read only `status`, which the SDK sets to `completed` for every finished call.
 
 ## 0.11.0
 
@@ -99,9 +99,9 @@
   behaviour only when a chunk lands exactly on the boundary, in production, with no signal from
   either side. Length is the adapter's decision and always was.
 
-  It knows nothing about any platform. Dialect translation is injected, so `@getloopscale/loopzero-presenter` keeps
+  It knows nothing about any platform. Dialect translation is injected, so `loopzero-presenter` keeps
   `dependencies: {}` and the framework acquires no dependency on a gateway package;
-  `OutboundMessage` is matched structurally for the same reason. `@getloopscale/loopzero-gateway` exports
+  `OutboundMessage` is matched structurally for the same reason. `loopzero-gateway` exports
   `toDialect(text, platform)` for callers that want the pairing, done at the composition root.
 
   An `error` event becomes a fixed sentence — neither `message` nor `code` reaches the channel, since
@@ -113,13 +113,13 @@
 
 ### Minor Changes
 
-- cfe7f4c: **`@getloopscale/loopzero-sdk@5.x` is now supported, alongside 4.x**
+- cfe7f4c: **`loopzero-sdk@5.x` is now supported, alongside 4.x**
   ([#654](https://github.com/getloopscale/loopzero/issues/654)).
 
-  The declared range becomes `^4.52.1 || ^5.0.0` (`^4.49.0 || ^5.0.0` for `@getloopscale/loopzero-presenter`), and
+  The declared range becomes `^4.52.1 || ^5.0.0` (`^4.49.0 || ^5.0.0` for `loopzero-presenter`), and
   the full suite passes on both halves: 7533 tests against `4.52.1` and 7533 against `5.0.1`.
 
-  This unblocks plugins whose open-ended `@getloopscale/loopzero-sdk` peer resolves to 5.x. Until now `loopzero` was
+  This unblocks plugins whose open-ended `loopzero-sdk` peer resolves to 5.x. Until now `loopzero` was
   the package that **refused** that resolution — the ERESOLVE named the plugin, but the bound that
   could not be satisfied was this one.
 
@@ -134,20 +134,20 @@
   truncated transcript still appears in a listing rather than dropping out of GC's sight.
 
   `LiveTranscriptError` — 5.x's new name for `LiveSessionError` — deliberately does not cross the
-  `@getloopscale/loopzero-agents` layer: it does not exist on the 4.x half, and 5.x keeps the old name working and
+  `loopzero-agents` layer: it does not exist on the 4.x half, and 5.x keeps the old name working and
   deprecated, so the name that crosses is the one both majors have.
 
 ## 0.9.0-next.0
 
 ### Minor Changes
 
-- cfe7f4c: **`@getloopscale/loopzero-sdk@5.x` is now supported, alongside 4.x**
+- cfe7f4c: **`loopzero-sdk@5.x` is now supported, alongside 4.x**
   ([#654](https://github.com/getloopscale/loopzero/issues/654)).
 
-  The declared range becomes `^4.52.1 || ^5.0.0` (`^4.49.0 || ^5.0.0` for `@getloopscale/loopzero-presenter`), and
+  The declared range becomes `^4.52.1 || ^5.0.0` (`^4.49.0 || ^5.0.0` for `loopzero-presenter`), and
   the full suite passes on both halves: 7533 tests against `4.52.1` and 7533 against `5.0.1`.
 
-  This unblocks plugins whose open-ended `@getloopscale/loopzero-sdk` peer resolves to 5.x. Until now `loopzero` was
+  This unblocks plugins whose open-ended `loopzero-sdk` peer resolves to 5.x. Until now `loopzero` was
   the package that **refused** that resolution — the ERESOLVE named the plugin, but the bound that
   could not be satisfied was this one.
 
@@ -162,7 +162,7 @@
   truncated transcript still appears in a listing rather than dropping out of GC's sight.
 
   `LiveTranscriptError` — 5.x's new name for `LiveSessionError` — deliberately does not cross the
-  `@getloopscale/loopzero-agents` layer: it does not exist on the 4.x half, and 5.x keeps the old name working and
+  `loopzero-agents` layer: it does not exist on the 4.x half, and 5.x keeps the old name working and
   deprecated, so the name that crosses is the one both majors have.
 
 ## 0.8.0
@@ -194,7 +194,7 @@
   without matching on text — masking that removed the discriminator would push them back into the
   habit that part exists to have removed.
 
-  **Breaking** for `@getloopscale/loopzero-agents`: an application that read the server's message out of
+  **Breaking** for `loopzero-agents`: an application that read the server's message out of
   `errorText` now reads `'An error occurred.'`. Pass `onError: (e) => e.message` to restore the old
   behaviour explicitly, which is the point — it becomes a decision instead of a default.
 
@@ -232,10 +232,10 @@
 
 ### Minor Changes
 
-- ed9197d: M67 — the config/trust/wiring family crosses the layered boundary, and the `@getloopscale/loopzero-sdk` floor rises
+- ed9197d: M67 — the config/trust/wiring family crosses the layered boundary, and the `loopzero-sdk` floor rises
   to `^4.49.0` to make that possible.
 
-  **Installation-contract change.** `loopzero` and `@getloopscale/loopzero-presenter` publish `@getloopscale/loopzero-sdk` as a
+  **Installation-contract change.** `loopzero` and `loopzero-presenter` publish `loopzero-sdk` as a
   `peerDependency`; raising the floor means a consumer pinned below 4.49.0 will now fail peer
   resolution. Sized as a minor rather than a major because the change is additive at the API level —
   nothing is removed or renamed — but the peer floor is a real break at install time and is called out
@@ -243,20 +243,20 @@
 
   Six values (`foldLayers`, `verifyLayerOrdering`, `applySecurityFloor`, `resolveTrustPosture`,
   `auditEnvReachability`, `recordWiring`) and two types (`WiredEntity`, `ToolResultContentBlock`) now
-  cross `@getloopscale/loopzero-agents`. Four more arrived with the floor: `classifySessionArtifact` +
+  cross `loopzero-agents`. Four more arrived with the floor: `classifySessionArtifact` +
   `SessionArtifact`, `atomicWriteTempTarget`, `writableRootsFor`, `assertSecureModes`.
 
 ## 0.5.0
 
 ### Minor Changes
 
-- a6dd4c1: O piso de `@getloopscale/loopzero-sdk` passa a ser o mesmo em todo o monorepo — `^4.40.0` (#183).
+- a6dd4c1: O piso de `loopzero-sdk` passa a ser o mesmo em todo o monorepo — `^4.40.0` (#183).
 
-  Três pacotes declaravam o mesmo requisito de três formas: `@getloopscale/loopzero-agents` exigia `^4.40.0` como
-  dependência direta, `loopzero` aceitava `^4.0.1` no peer, e `@getloopscale/loopzero-presenter` aceitava `>=3.5.0` —
+  Três pacotes declaravam o mesmo requisito de três formas: `loopzero-agents` exigia `^4.40.0` como
+  dependência direta, `loopzero` aceitava `^4.0.1` no peer, e `loopzero-presenter` aceitava `>=3.5.0` —
   uma major inteira abaixo.
 
-  Um app que **honrasse o peer** e instalasse, digamos, `@getloopscale/loopzero-sdk@4.5.0` satisfazia `loopzero` e não
+  Um app que **honrasse o peer** e instalasse, digamos, `loopzero-sdk@4.5.0` satisfazia `loopzero` e não
   satisfazia o `agents`, então o resolvedor instalava uma **segunda cópia**. Duas cópias produzem dois
   tipos nominalmente idênticos e estruturalmente incompatíveis, com a mensagem mais confusa do
   ecossistema:
@@ -277,13 +277,13 @@
 
 - O LoopZero passa a ser dono do wire `UIMessageStream`: instalar `loopzero` não traz mais o `ai`.
 
-  Schema, parser e reconstrutor vivem em `@getloopscale/loopzero-presenter/wire`. **O formato da frame não muda** —
+  Schema, parser e reconstrutor vivem em `loopzero-presenter/wire`. **O formato da frame não muda** —
   um cliente ai-sdk continua conversando com um servidor LoopZero, e nenhum app existente precisa
   migrar. `ai` deixa de ser `peerDependency`; quem o declarava só por causa do LoopZero pode removê-lo.
 
   Por que **minor** e não major: nada que um consumidor faz deixa de funcionar. Remover um peer é
   relaxamento, não quebra; os tipos são estruturalmente compatíveis (medido: as declarações do ai-sdk
-  não têm brand), então código que ainda importa de `ai` segue compilando. O `@getloopscale/loopzero-presenter` ganha
+  não têm brand), então código que ainda importa de `ai` segue compilando. O `loopzero-presenter` ganha
   `zod` como peer — a única exigência nova, e ele está em 0.x.
 
   Correções que vêm junto, todas de defeitos que existiriam em qualquer parser de wire escrito sem
@@ -303,4 +303,4 @@
 
 ### Minor Changes
 
-- 70a4daa: Presentation layer (M49): new `@getloopscale/loopzero-presenter` package — the canonical `AgentOutputEvent` (narrow-waist normalized event) + the `Presenter` Strategy contract + registry + `UIMessageStreamPresenter` (the web surface) + `fromSdk` source translator. `@getloopscale/loopzero-agents` now composes its web `UIMessageStream` path over the shared presenter (`presentUIMessageStream`), replacing the inline `translateToUIMessageStream` (removed — the public export is now `presentUIMessageStream`). Behavior is byte-identical (the full existing web test corpus — unit + M1 E2E — passes unchanged against the new path). This closes the web/terminal translation duplication surfaced by dogfooding agent-builder; terminal/JSON presenters follow in M50/M51. No backward-compat shim (owner-approved clean break).
+- 70a4daa: Presentation layer (M49): new `loopzero-presenter` package — the canonical `AgentOutputEvent` (narrow-waist normalized event) + the `Presenter` Strategy contract + registry + `UIMessageStreamPresenter` (the web surface) + `fromSdk` source translator. `loopzero-agents` now composes its web `UIMessageStream` path over the shared presenter (`presentUIMessageStream`), replacing the inline `translateToUIMessageStream` (removed — the public export is now `presentUIMessageStream`). Behavior is byte-identical (the full existing web test corpus — unit + M1 E2E — passes unchanged against the new path). This closes the web/terminal translation duplication surfaced by dogfooding agent-builder; terminal/JSON presenters follow in M50/M51. No backward-compat shim (owner-approved clean break).

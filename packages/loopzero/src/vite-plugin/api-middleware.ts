@@ -208,7 +208,7 @@ async function handleBatchInline(
 
 /**
  * P#3 T4.1 — fire pluginRunner.onRequest for unmatched routes so plugins
- * can intercept paths outside server/routes/ (e.g., @getloopscale/loopzero-plugin-openapi
+ * can intercept paths outside server/routes/ (e.g., loopzero-plugin-openapi
  * /api/docs). Returns true when a plugin short-circuited the response.
  */
 interface RunPluginsCtx {
@@ -411,7 +411,7 @@ export function createApiMiddleware(
       // doubled on the surface nobody instruments.
       //
       // The call still exists, at the bottom of the `!match` arm, because the reason it was added
-      // is real: a plugin that serves a path no route owns (`@getloopscale/loopzero-plugin-openapi` on
+      // is real: a plugin that serves a path no route owns (`loopzero-plugin-openapi` on
       // `/api/docs`) must still get its chance before the 404. What changed is that it is now the
       // LAST resort rather than the first, so it can no longer fire for a request that another
       // arm is about to give a lifecycle of its own.

@@ -12,7 +12,7 @@
  *
  * A KILL is not the only way to reach that shape, measured the same day and it corrected this
  * file. A real `pnpm --filter loopzero build` here exited **1** with `DTS Build error` and
- * `TS2307: Cannot find module '@getloopscale/loopzero-agents/config'` — that workspace dependency was not built
+ * `TS2307: Cannot find module 'loopzero-agents/config'` — that workspace dependency was not built
  * yet — and left **201 `.js` and 0 `.d.ts`**, byte for byte what the kill leaves. So the artifact
  * does not record why, and {@link describeDtsFinding} names every cause and points at the exit code
  * instead of asserting one. A guard that picked one would misattribute, which is this item's own
@@ -257,7 +257,7 @@ export const describeDtsFinding = (finding: DtsFinding): string => {
     `    the DTS worker FAILED        exit 1 with \`DTS Build error\` and an \`error TS….\` PRINTED above`,
     `                                 it — that printed error is what separates this from the row`,
     `                                 above. Measured 2026-09-24: a workspace dependency that is not`,
-    `                                 built yet does this — \`@getloopscale/loopzero-agents\` absent gave TS2307 and`,
+    `                                 built yet does this — \`loopzero-agents\` absent gave TS2307 and`,
     `                                 left 201 \`.js\` with 0 \`.d.ts\`, byte for byte what the kill`,
     `                                 leaves.`,
     ``,

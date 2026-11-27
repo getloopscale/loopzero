@@ -1,10 +1,10 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { detectBwrap } from '@getloopscale/loopzero-agents/sandbox'
-import { PtyInteractiveBackend } from '@getloopscale/loopzero-agents-pty'
-import { InteractiveBackend } from '@getloopscale/loopzero-agents/interactive'
-import { probeConfinement } from '@getloopscale/loopzero-sdk-pty'
+import { detectBwrap } from 'loopzero-agents/sandbox'
+import { PtyInteractiveBackend } from 'loopzero-agents-pty'
+import { InteractiveBackend } from 'loopzero-agents/interactive'
+import { probeConfinement } from 'loopzero-sdk-pty'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { createConfinedInteractive, withInteractiveShell } from '../src/tools/interactive-shell.js'

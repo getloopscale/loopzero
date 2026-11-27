@@ -66,7 +66,7 @@ interface TsCompilerApi {
 }
 
 export interface Entry {
-  /** The specifier a consumer writes, e.g. `@getloopscale/loopzero-agents/config`. */
+  /** The specifier a consumer writes, e.g. `loopzero-agents/config`. */
   readonly specifier: string
   /** The emitted declaration the manifest points at. */
   readonly emitted: string
@@ -133,13 +133,13 @@ export function exportedSymbols(files: string[]): Map<string, Symbols> {
 
 /** The document. Deterministic: same package, same bytes. */
 /**
- * The version of `@getloopscale/loopzero-sdk` this run measured against, read from its manifest.
+ * The version of `loopzero-sdk` this run measured against, read from its manifest.
  *
  * Exported because the drift gate needs the same number: comparing a committed map against a
  * different SDK's surface is comparing two different questions.
  */
 export function sdkVersion(): string {
-  const manifest = require_.resolve('@getloopscale/loopzero-sdk/package.json')
+  const manifest = require_.resolve('loopzero-sdk/package.json')
   return (JSON.parse(readFileSync(manifest, 'utf8')) as { version?: string }).version ?? 'unknown'
 }
 
@@ -169,7 +169,7 @@ export function renderCapabilityMap(entries: Entry[], symbols: Map<string, Symbo
     // the version lets `capability-map-is-current.test.ts` tell a map that ROTTED from one measured
     // against an older SDK — the `dep-check` leg installs this package's declared floor, where a
     // straight comparison reported drift on a tree nobody had touched.
-    `Measured against \`@getloopscale/loopzero-sdk@${sdkVersion()}\`.`,
+    `Measured against \`loopzero-sdk@${sdkVersion()}\`.`,
     '',
   ]
   for (const { e, s } of rows) {

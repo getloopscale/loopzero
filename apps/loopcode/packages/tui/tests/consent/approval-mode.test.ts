@@ -11,7 +11,7 @@
  * Trusting a directory is not the same as consenting to run unconfined: the trust gate answers
  * "may this repo configure the agent?", and this one answers "may commands run without me looking?".
  */
-import { resolveSandboxPosture } from '@getloopscale/loopzero-agents/sandbox'
+import { resolveSandboxPosture } from 'loopzero-agents/sandbox'
 import { describe, expect, it } from 'vitest'
 
 import { shouldAutoApprove } from '../../src/consent/approval-mode.js'
@@ -80,7 +80,7 @@ describe('B-006 — the other modes are unchanged', () => {
 /**
  * The gate this product chose, pinned against the framework's wider catalog.
  *
- * `shouldAutoApprove` is now `@getloopscale/loopzero-agents`' rule with our set passed in. The framework also
+ * `shouldAutoApprove` is now `loopzero-agents`' rule with our set passed in. The framework also
  * exports `WRITE_SCOPED_TOOLS` — `ApplyPatch`, `Edit`, `write_file` — as a catalog of which
  * SDK tools bound their own writes. Adopting it here would widen an approval gate: this surface
  * REGISTERS `Edit` (`agent/chat.ts:272-273`) and deliberately does not auto-approve it.

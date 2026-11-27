@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { runCli } from '../src/cli.js'
-import { discoverSkills } from '@getloopscale/loopzero-sdk/skills'
+import { discoverSkills } from 'loopzero-sdk/skills'
 import { harness, scratchDir } from './support/cli-harness.js'
 
 let server: Server | undefined

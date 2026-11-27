@@ -1,4 +1,4 @@
-import '@getloopscale/loopzero-ui/styles.css'
+import 'loopzero-ui/styles.css'
 
 import { Outlet } from 'react-router'
 

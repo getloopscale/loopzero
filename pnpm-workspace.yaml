@@ -16,7 +16,7 @@ packages:
   # into all five silently, and each would need an exclusion. A sibling directory needs none.
   - 'apps/*'
   - 'apps/*/packages/*'
-  # The @getloopscale/loopzero-sdk sibling packages are consumed from the npm registry, not linked: a workspace
+  # The loopzero-sdk sibling packages are consumed from the npm registry, not linked: a workspace
   # link would have to sit inside the repo root. For local cross-repo work:
   # `pnpm link ../loopzero-sdk/packages/sdk`
 
@@ -24,14 +24,14 @@ packages:
 # addon: without its postinstall there is no compiled binding and the two tools backed by
 # `PtyInteractiveBackend` stop existing rather than degrade.
 #
-# `minimumReleaseAgeExclude` did NOT come with it. Its `@getloopscale/loopzero-*` rows described packages that are
+# `minimumReleaseAgeExclude` did NOT come with it. Its `loopzero-*` rows described packages that are
 # now `workspace:*` and never fetched, and `pnpm config get minimumReleaseAge` returns undefined in
 # both repositories — so the rest was an exception list for a policy nobody enabled.
 allowBuilds:
   esbuild: true
   node-pty: true
 
-# The dep-check jobs install other `@getloopscale/loopzero-sdk` versions (the floor, the bottom of each range), so
-# the patch pinned to `@getloopscale/loopzero-sdk@13.0.0` has nothing to apply to there and pnpm would abort with
+# The dep-check jobs install other `loopzero-sdk` versions (the floor, the bottom of each range), so
+# the patch pinned to `loopzero-sdk@13.0.0` has nothing to apply to there and pnpm would abort with
 # ERR_PNPM_UNUSED_PATCH. The normal install still applies it.
 allowUnusedPatches: true

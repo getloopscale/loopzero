@@ -17,7 +17,7 @@ import type { HumanInTheLoopOptions } from '../types.js'
 import type { ApprovalRequiredEvent } from './agent-stream-events.js'
 import { recordRefusal } from './refusal-ledger.js'
 
-/** Minimal shapes mirrored from `@getloopscale/loopzero-sdk` (type-only — no runtime import, keeps the SDK peer optional). */
+/** Minimal shapes mirrored from `loopzero-sdk` (type-only — no runtime import, keeps the SDK peer optional). */
 interface PreToolCallContext {
   name: string
   args: Record<string, unknown>
@@ -41,7 +41,7 @@ interface PluginContext {
 }
 interface HitlPlugin {
   name: string
-  /** SDK `BasePlugin.version` — required by the `@getloopscale/loopzero-sdk` Plugin contract. */
+  /** SDK `BasePlugin.version` — required by the `loopzero-sdk` Plugin contract. */
   version: string
   /**
    * SDK Plugin discriminator. MUST be `'general'` — the SDK's `isCodePlugin()` gate drops any plugin
@@ -106,7 +106,7 @@ export interface HitlWiring {
    * asynchronous promise held exactly as long as someone was watching.
    *
    * This receives the same facts the stream carries and does whatever the APPLICATION does — Slack,
-   * email, a row in a table. Deliberately not a `@getloopscale/loopzero-gateway` dependency: this package must not
+   * email, a row in a table. Deliberately not a `loopzero-gateway` dependency: this package must not
    * import from it, and picking a channel is a policy decision the framework does not get to make.
    *
    * Fire-and-forget by contract. The run does not wait for it and does not fail on it: a dispatch
@@ -150,7 +150,7 @@ async function deferCall(
 
 /**
  * Build the HITL `pre_tool_call` plugin. Gated tools pause for approval; others pass through.
- * The returned object is a `@getloopscale/loopzero-sdk` `Plugin` (structural — `definePlugin` is an identity).
+ * The returned object is a `loopzero-sdk` `Plugin` (structural — `definePlugin` is an identity).
  */
 export function createHitlPlugin(wiring: HitlWiring): HitlPlugin {
   return {

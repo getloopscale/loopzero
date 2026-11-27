@@ -1,4 +1,4 @@
-import type { WireMessage as UIMessage } from '@getloopscale/loopzero-presenter/wire'
+import type { WireMessage as UIMessage } from 'loopzero-presenter/wire'
 import { useMemo, useRef, useSyncExternalStore } from 'react'
 
 import {

@@ -16,7 +16,7 @@ allowBuilds:
   # Measured 2026-09-20 on a scaffold generated from this template: 0 occurrences in
   # the generated pnpm-lock.yaml, out of 453 resolved packages, and pnpm raised no
   # ERR_PNPM_IGNORED_BUILDS. It arrives only if you add a package that depends on it.
-  # An earlier version of this comment said it was "reached through @getloopscale/loopzero-agents";
+  # An earlier version of this comment said it was "reached through loopzero-agents";
   # that package declares no pty dependency, so the line is corrected rather than
   # deleted — a wrong reason for a right entry is what sent the last reader looking
   # in the wrong place (getloopscale/loopzero#25).

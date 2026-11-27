@@ -1,5 +1,5 @@
 /**
- * #2238 — creation reporting against the REAL `@getloopscale/loopzero-sdk`: the SDK's in-flight map and live-agent
+ * #2238 — creation reporting against the REAL `loopzero-sdk`: the SDK's in-flight map and live-agent
  * cache stay the authority, so one id is one handle and the wiring is reported once, by the call that
  * created the agent.
  */
@@ -7,7 +7,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { Agent } from '@getloopscale/loopzero-sdk'
+import { Agent } from 'loopzero-sdk'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { compileAgentDefinition, defineAgent } from '../../src/bridge/define-agent.js'

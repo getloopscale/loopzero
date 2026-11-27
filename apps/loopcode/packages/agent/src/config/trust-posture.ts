@@ -1,5 +1,5 @@
 /**
- * B-097 — the DERIVATION is `@getloopscale/loopzero-sdk`'s: pick a level, and gate every declared capability on
+ * B-097 — the DERIVATION is `loopzero-sdk`'s: pick a level, and gate every declared capability on
  * it, with `allows` built FROM the declared list so a ninth capability cannot be forgotten. What
  * stays here is everything that is this product's: the eight capabilities and what withholding each
  * one actually costs, the environment variable's name, its deprecated alias, and where the operator
@@ -8,7 +8,7 @@
 import {
   resolveTrustPosture as resolvePosture,
   type TrustPosture as SdkTrustPosture,
-} from '@getloopscale/loopzero-agents'
+} from 'loopzero-agents'
 
 import { ENV_TRUST_ALL_DIRS, ENV_TRUST_ALL_DIRS_LEGACY } from './env-knobs.js'
 import { isTrusted, trustStorePath } from './trust-store.js'

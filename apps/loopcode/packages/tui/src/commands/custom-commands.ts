@@ -3,7 +3,7 @@ import {
   loadCustomCommands as loadInFramework,
   frontmatterValue,
   templateHints,
-} from '@getloopscale/loopzero-agents/config'
+} from 'loopzero-agents/config'
 
 import { BUILTIN_COMMAND_NAMES } from './registry.js'
 
@@ -52,7 +52,7 @@ export function loadCustomCommands(options: LoadOptions): Map<string, CustomComm
     projectTrusted: options.projectTrusted,
     // B-152 — ask for the foreign dialect, so `.claude/commands/*.md` is read alongside
     // `.loopzero/commands/*.md`. The framework has read it since `COMPAT_COMMANDS_DIR` landed; this
-    // product simply never asked, so `/tk-probe` reached the popup and the byte-identical
+    // product simply never asked, so `/lz-probe` reached the popup and the byte-identical
     // `/cc-probe` did not.
     //
     // No new door: `mergeProjectCommands` drops EVERY project directory when `projectTrusted` is

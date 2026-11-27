@@ -8,15 +8,15 @@ import {
   AuthProvider,
   CredentialError,
   credentialHome as storeCredentialHome,
-} from '@getloopscale/loopzero-agents/auth'
+} from 'loopzero-agents/auth'
 import {
   CredentialNotFoundError,
   DEFAULT_PROVIDERS,
   providerFromApiKeyPrefix,
   resolveAgentCredential,
-} from '@getloopscale/loopzero-agents/auth'
-import type { SourceOrigin } from '@getloopscale/loopzero-agents/auth'
-import type { CredentialProviderDescriptor as ProviderDescriptor } from '@getloopscale/loopzero-agents/auth'
+} from 'loopzero-agents/auth'
+import type { SourceOrigin } from 'loopzero-agents/auth'
+import type { CredentialProviderDescriptor as ProviderDescriptor } from 'loopzero-agents/auth'
 
 import { OPENAI_OAUTH_CONFIG, credentialStore } from './oauth-config.js'
 
@@ -28,7 +28,7 @@ export const PROVIDER_NAMES: readonly Provider[] = PROVIDERS
  * The provider table, DERIVED from the framework's defaults instead of hand-written.
  *
  * Three tables lived here (`PREFIXES`, `PREFIXES_BY_LENGTH`, `ENV_KEYS`) saying what every terminal
- * agent app says. `@getloopscale/loopzero-agents@9.2.0` ships them as `DEFAULT_PROVIDERS`, so this file narrows
+ * agent app says. `loopzero-agents@9.2.0` ships them as `DEFAULT_PROVIDERS`, so this file narrows
  * that list to the providers this product supports rather than restating their env vars, prefixes
  * and precedence.
  *
@@ -108,8 +108,8 @@ export class MissingCredentialError extends CredentialError {
  * That is a refinement, not a duplicated declaration, and it is recorded here because a surface
  * review reads the two shapes as the same fact written twice (finding SAC-07).
  *
- * The half of that finding which WAS a real gap — `@getloopscale/loopzero-agents/auth` not re-exporting the OAuth
- * engine — is fixed upstream and released in `@getloopscale/loopzero-agents@7.4.0`.
+ * The half of that finding which WAS a real gap — `loopzero-agents/auth` not re-exporting the OAuth
+ * engine — is fixed upstream and released in `loopzero-agents@7.4.0`.
  */
 export interface ResolvedCredential {
   kind: 'api' | 'oauth'
@@ -122,7 +122,7 @@ export interface ResolvedCredential {
 }
 
 /**
- * The resolution chain — the framework's since `@getloopscale/loopzero-agents@9.2.1`.
+ * The resolution chain — the framework's since `loopzero-agents@9.2.1`.
  *
  * ~165 lines lived here: the declared-provider pin, the env precedence walk, the file reader with
  * its Zod schemas, the key↔provider coherence check and the attempts list. None of it was about this

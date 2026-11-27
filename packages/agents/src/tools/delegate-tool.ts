@@ -1,14 +1,14 @@
 // `createDelegateTool` — the one agent-facing capability the framework was missing.
 //
-// Measured (`discoveries/blueprints/loopcode-baseline-gaps-blueprint.md`): `@getloopscale/loopzero-agents/tools`
-// ships 23 factories the agent can call mid-run, and `@getloopscale/loopzero-agents` ships `delegate()`,
+// Measured (`discoveries/blueprints/loopcode-baseline-gaps-blueprint.md`): `loopzero-agents/tools`
+// ships 23 factories the agent can call mid-run, and `loopzero-agents` ships `delegate()`,
 // `delegateWithScoring()`, `delegateBackground()` and `Squad` for the APP to call. Local sub-agent
 // delegation was the single capability present on one side and absent on the other — the framework
 // could delegate, and the agent had no way to ask it to. `createA2ATool` is not the counterpart:
 // its target is a REMOTE peer over a network transport, with none of the parent's tools, budget or
 // authority carried across.
 //
-// It cannot live beside the other 23. Those are `@getloopscale/loopzero-sdk-tools`, and `delegate()` is
+// It cannot live beside the other 23. Those are `loopzero-sdk-tools`, and `delegate()` is
 // framework-owned — an SDK-side factory would have the SDK importing the framework, inverting G1's
 // dependency direction. It is re-exported through the same `./tools` subpath so the consumer sees
 // one surface regardless of which side of the seam a factory is implemented on.
@@ -16,8 +16,8 @@
 // THIN BY DESIGN (parsimony rung 6). `delegate()` already merges the parent's tools, clamps the
 // budget and propagates authority. Re-deriving any of that here would put two owners on one rule,
 // which is how the two copies diverge in silence (G12).
-import { Tool } from '@getloopscale/loopzero-sdk'
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { Tool } from 'loopzero-sdk'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 import { z } from 'zod'
 
 import { delegate, type DelegateOptions } from '../bridge/agent-orchestrator.js'

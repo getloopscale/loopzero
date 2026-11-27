@@ -2,13 +2,13 @@ import { existsSync, mkdirSync } from 'node:fs'
 
 import { dirname } from 'node:path'
 
-import { Agent, LoopZeroAgentError } from '@getloopscale/loopzero-agents'
-import { forkTranscript, transcriptPath, transcriptRoot } from '@getloopscale/loopzero-agents/persistence'
+import { Agent, LoopZeroAgentError } from 'loopzero-agents'
+import { forkTranscript, transcriptPath, transcriptRoot } from 'loopzero-agents/persistence'
 import {
   deleteSession as deleteInFramework,
   protectedTranscriptPaths,
   SessionInUseError,
-} from '@getloopscale/loopzero-agents/session'
+} from 'loopzero-agents/session'
 
 import { listAgents } from './agent-list.js'
 

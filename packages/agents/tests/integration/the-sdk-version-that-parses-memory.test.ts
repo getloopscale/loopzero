@@ -31,14 +31,17 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { discoverSubagents } from '@getloopscale/loopzero-sdk/subagents-loader'
+import { discoverSubagents } from 'loopzero-sdk/subagents-loader'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-/** The first `@getloopscale/loopzero-sdk` whose frontmatter parser accepts `memory:`. */
-const PARSES_MEMORY_SINCE = { major: 5, minor: 9 } as const
+/**
+ * The first `loopzero-sdk` whose frontmatter parser accepts `memory:`. The version line
+ * restarted at 0.1.0 with that parser, so the versions in the note above belong to the earlier line.
+ */
+const PARSES_MEMORY_SINCE = { major: 0, minor: 1 } as const
 
 const installed = (): { major: number; minor: number } => {
-  const { version } = createRequire(import.meta.url)('@getloopscale/loopzero-sdk/package.json') as {
+  const { version } = createRequire(import.meta.url)('loopzero-sdk/package.json') as {
     version: string
   }
   const [major, minor] = version.split('.').map((n) => Number.parseInt(n, 10))

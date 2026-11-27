@@ -1,7 +1,7 @@
 // B-396 — the agent-facing side of the scheduler: the owner creates, lists and cancels jobs in a
 // sentence, through these three tools. They go to the owner's agents only (plan D3); a scheduled run
 // is never given them.
-import { Tool, type CustomTool } from '@getloopscale/loopzero-sdk'
+import { Tool, type CustomTool } from 'loopzero-sdk'
 import { z } from 'zod'
 
 import type { Scheduler } from './scheduler.js'

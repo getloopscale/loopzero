@@ -46,23 +46,19 @@ describe('satisfiesSdkRange (M48 T2.2)', () => {
     const pkg = JSON.parse(
       readFileSync(resolve(__dirname, '../../packages/loopzero/package.json'), 'utf8'),
     ) as { peerDependencies: Record<string, string> }
-    expect(SUPPORTED_SDK_RANGE).toBe(pkg.peerDependencies['@getloopscale/loopzero-sdk'])
+    expect(SUPPORTED_SDK_RANGE).toBe(pkg.peerDependencies['loopzero-sdk'])
   })
 
   it('test_supported_range_rejects_sdk_below_the_peer_floor', () => {
-    expect(SUPPORTED_SDK_RANGE).toBe('>=5.32.0 <16')
-    expect(satisfiesSdkRange('4.52.1', SUPPORTED_SDK_RANGE)).toBe(false)
-    expect(satisfiesSdkRange('5.0.1', SUPPORTED_SDK_RANGE)).toBe(false)
-    expect(satisfiesSdkRange('5.32.0', SUPPORTED_SDK_RANGE)).toBe(true)
-    expect(satisfiesSdkRange('6.0.0', SUPPORTED_SDK_RANGE)).toBe(true)
-    expect(satisfiesSdkRange('8.0.1', SUPPORTED_SDK_RANGE)).toBe(true)
-    expect(satisfiesSdkRange('8.99.0', SUPPORTED_SDK_RANGE)).toBe(true)
-    expect(satisfiesSdkRange('9.0.0', SUPPORTED_SDK_RANGE)).toBe(true)
-    expect(satisfiesSdkRange('10.0.0', SUPPORTED_SDK_RANGE)).toBe(true)
-    expect(satisfiesSdkRange('11.0.0', SUPPORTED_SDK_RANGE)).toBe(true)
-    expect(satisfiesSdkRange('12.0.0', SUPPORTED_SDK_RANGE)).toBe(true)
-    expect(satisfiesSdkRange('13.0.0', SUPPORTED_SDK_RANGE)).toBe(true)
+    expect(SUPPORTED_SDK_RANGE).toBe('>=0.1.0 <1.0.0')
+    expect(satisfiesSdkRange('0.0.1', SUPPORTED_SDK_RANGE)).toBe(false)
+    expect(satisfiesSdkRange('0.0.9', SUPPORTED_SDK_RANGE)).toBe(false)
+    expect(satisfiesSdkRange('0.1.0', SUPPORTED_SDK_RANGE)).toBe(true)
+    expect(satisfiesSdkRange('0.1.7', SUPPORTED_SDK_RANGE)).toBe(true)
+    expect(satisfiesSdkRange('0.2.0', SUPPORTED_SDK_RANGE)).toBe(true)
+    expect(satisfiesSdkRange('0.99.0', SUPPORTED_SDK_RANGE)).toBe(true)
+    expect(satisfiesSdkRange('1.0.0', SUPPORTED_SDK_RANGE)).toBe(false)
     expect(satisfiesSdkRange('16.0.0', SUPPORTED_SDK_RANGE)).toBe(false)
-    expect(satisfiesSdkRange('8.0.0-next.1', SUPPORTED_SDK_RANGE)).toBe(false)
+    expect(satisfiesSdkRange('0.2.0-next.1', SUPPORTED_SDK_RANGE)).toBe(false)
   })
 })

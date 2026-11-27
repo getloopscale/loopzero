@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from 'vitest'
 const agentFor = vi.fn((_event: unknown) => 'work')
 const createAgentBindings = vi.fn((_options: unknown) => ({ agentFor }))
 
-vi.mock('@getloopscale/loopzero-gateway', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@getloopscale/loopzero-gateway')>()),
+vi.mock('loopzero-gateway', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('loopzero-gateway')>()),
   createAgentBindings,
 }))
 

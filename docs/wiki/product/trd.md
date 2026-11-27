@@ -12,7 +12,7 @@ serves: OBJ-1
 statement: the product drives `GatewayRunner` for every platform that delivers inbound in-process, one runner per platform, and writes no connection lifecycle of its own.
 acceptance: with one platform's token revoked, a test shows the other platforms' runners still start and reply.
 
-The product SHALL drive `GatewayRunner` from `@getloopscale/loopzero-gateway` for every platform that delivers
+The product SHALL drive `GatewayRunner` from `loopzero-gateway` for every platform that delivers
 inbound in-process. It SHALL NOT write its own connection lifecycle.
 
 Measured: the runner already owns adapter connection with rollback on partial failure, drains
@@ -43,7 +43,7 @@ so a pre-splitting presenter would double-split).
 ## REQ-3 — Dialect translation is presentation, and it is new
 
 serves: OBJ-3
-statement: the presenter translates markdown into the target channel's dialect, through a pure function exported by `@getloopscale/loopzero-gateway`, before emitting.
+statement: the presenter translates markdown into the target channel's dialect, through a pure function exported by `loopzero-gateway`, before emitting.
 acceptance: on real accounts, `**bold**` arrives as `*bold*` on WhatsApp and as plain text on LINE.
 
 The presenter SHALL translate markdown into the target channel's dialect before emitting.
@@ -53,9 +53,9 @@ single character of text. What exists is markdown escape, HTML escape, phone nor
 post-cut newline cleanup. The adapters refuse translation deliberately — `gateway-whatsapp` reads
 `format` only to warn once, because emphasis there is inline in the text.
 
-**Direction of dependency:** the translation is exported as a pure function BY `@getloopscale/loopzero-gateway`
-and CALLED by the presenter in `loopzero`. `@getloopscale/loopzero-gateway` must never depend on
-`@getloopscale/loopzero-presenter`, or a gateway stops being usable without an agent.
+**Direction of dependency:** the translation is exported as a pure function BY `loopzero-gateway`
+and CALLED by the presenter in `loopzero`. `loopzero-gateway` must never depend on
+`loopzero-presenter`, or a gateway stops being usable without an agent.
 
 ## REQ-4 — A failed run is told, not swallowed
 
@@ -71,10 +71,10 @@ On a channel, silence is indistinguishable from an agent that ignored the user.
 ## REQ-5 — Memory is consumed from the SDK
 
 serves: OBJ-4
-statement: memory comes from `@getloopscale/loopzero-sdk-memory`, with a declared ceiling per store that refuses an over-ceiling write with an error, truncation reported to the caller, and `session_search` across every surface.
+statement: memory comes from `loopzero-sdk-memory`, with a declared ceiling per store that refuses an over-ceiling write with an error, truncation reported to the caller, and `session_search` across every surface.
 acceptance: a write over the ceiling returns an error naming what to consolidate, and `session_search` returns a session that was stored from a different surface.
 
-The product SHALL use `@getloopscale/loopzero-sdk-memory` and SHALL NOT implement its own store. The dreaming
+The product SHALL use `loopzero-sdk-memory` and SHALL NOT implement its own store. The dreaming
 sweep (light → REM → deep) is the consolidation mechanism.
 
 Following OBJ-4's specification, read out of Hermes:
@@ -130,14 +130,14 @@ path nobody exercises, and the local default must therefore be the one that is t
 
 serves: OBJ-1
 statement: request-scoped agents are composed through `createAgentProvider` and `@InjectAgent`, and nothing is built on the metadata-only decorators.
-acceptance: no agent in `apps/loopbot/src` is constructed outside a provider registered with `@getloopscale/loopzero-di`, checked by a test over the composition root.
+acceptance: no agent in `apps/loopbot/src` is constructed outside a provider registered with `loopzero-di`, checked by a test over the composition root.
 
 Where the product composes an agent with its tools, memory and channels, it SHALL use
-`@getloopscale/loopzero-di` + `@getloopscale/loopzero-di-agent` rather than hand-wiring, unless a measurement shows the
+`loopzero-di` + `loopzero-di-agent` rather than hand-wiring, unless a measurement shows the
 container costs more than it saves.
 
 **The "two authoring surfaces" alarm was false, and the measurement dissolved it (2026-09-17).**
-`@getloopscale/loopzero-di-agent`'s `Tool` is a `PropertyDecorator` that calls `Reflect.defineMetadata` and
+`loopzero-di-agent`'s `Tool` is a `PropertyDecorator` that calls `Reflect.defineMetadata` and
 returns, and its own docblock says so: *"Records metadata only. Nothing in this package acts on
 it."* The `@Tool` that ADR-0043 removed was an AUTHORING decorator read by loopzero's compiler,
 which produced an agent. Same name, different object. `AgentBuilder.create()` remains the single

@@ -1,4 +1,4 @@
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import type { CustomTool } from 'loopzero-sdk'
 import { expectTypeOf, it } from 'vitest'
 
 import { declareAgentShape, shapeToolsAsCustomTools } from '../../src/capability/agent-shape.js'

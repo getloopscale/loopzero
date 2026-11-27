@@ -113,7 +113,7 @@ export function generateAgentsDts({
 
   return `${FILE_HEADER}
 declare module '@loopzero/agents' {
-  import type { InferAgentInput, InferAgentToolNames } from '@getloopscale/loopzero-agents'
+  import type { InferAgentInput, InferAgentToolNames } from 'loopzero-agents'
   import type { UseAgentReturn, AgentTransport, AgentHandle } from 'loopzero/client'
 ${importBlock}
   export interface AppAgents ${body}

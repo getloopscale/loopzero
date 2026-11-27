@@ -1,4 +1,4 @@
-import type { LlmCallContext, PreUserSendContext } from '@getloopscale/loopzero-sdk'
+import type { LlmCallContext, PreUserSendContext } from 'loopzero-sdk'
 
 /**
  * M10 (loopzero-ai-first) — createToolHooksPlugin: `beforeToolCall` / `afterToolCall` observability.
@@ -88,7 +88,7 @@ export interface ToolHooksPluginContext {
 }
 export interface ToolHooksPlugin {
   name: string
-  /** SDK `BasePlugin.version` — required by the `@getloopscale/loopzero-sdk` Plugin contract. */
+  /** SDK `BasePlugin.version` — required by the `loopzero-sdk` Plugin contract. */
   version: string
   /**
    * SDK Plugin discriminator. MUST be `'general'` — the SDK's `isCodePlugin()` gate filters out any
@@ -101,7 +101,7 @@ export interface ToolHooksPlugin {
 
 /**
  * Build the tool-hooks plugin. Registers ONLY the hooks provided (inert when none) so it adds no
- * overhead unless used. The returned object is a structural `@getloopscale/loopzero-sdk` `Plugin`.
+ * overhead unless used. The returned object is a structural `loopzero-sdk` `Plugin`.
  */
 export function createToolHooksPlugin(hooks: ToolHooks): ToolHooksPlugin {
   return {

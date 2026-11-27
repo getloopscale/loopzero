@@ -73,8 +73,9 @@ beforeAll(() => {
   cpSync(join(ROOT, 'package.json'), join(loopZeroDir, 'package.json'))
   // A flat copy (no symlinks) of the entries' dependency closure, so resolution cannot escape
   // into the workspace or the pnpm store, where the toolchain is installed.
-  copyClosure(['@getloopscale/loopzero-agents', 'zod'], join(loopZeroDir, 'node_modules'))
-})
+  copyClosure(['loopzero-agents', 'zod'], join(loopZeroDir, 'node_modules'))
+  // Copies about 180 MB of installed packages: 1.4s with a warm page cache, up to 53s right after an install.
+}, 120_000)
 
 afterAll(() => {
   if (sandbox) rmSync(sandbox, { recursive: true, force: true })

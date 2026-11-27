@@ -31,7 +31,7 @@ const DTS_OUT = join(TEST_ROOT, '.loopzero', 'client.d.ts')
 const CONTROLLER_SRC = `
 import 'reflect-metadata'
 import { z } from 'zod'
-import { Controller, Get, Post, Body, Param } from '@getloopscale/loopzero-http'
+import { Controller, Get, Post, Body, Param } from 'loopzero-http'
 
 const zCreate = z.object({ title: z.string().min(3) })
 

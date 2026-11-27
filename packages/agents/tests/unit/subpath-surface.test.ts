@@ -19,7 +19,7 @@ const SNAPSHOT = JSON.parse(
  *
  * ## The defect this file closes
  *
- * Until M90, the whole of `tools-entry.ts` was `export * from '@getloopscale/loopzero-sdk-tools'`, and the emitted
+ * Until M90, the whole of `tools-entry.ts` was `export * from 'loopzero-sdk-tools'`, and the emitted
  * `dist/tools.d.ts` had **one line** saying the same thing. The layer lent its name without
  * interposing a decision: an upstream rename propagated verbatim, **with no build error here**, and
  * the consumer found out at a call site. The consumer's boundary gate pins the *specifier string*,
@@ -53,7 +53,7 @@ const MAJOR_SCOPED_GAPS = new Set([
   // `LiveTranscriptError` — the 5.x name for `LiveSessionError`, which 5.x keeps working and
   // deprecated. The name that crosses is the one both majors have.
   'persistence: LiveTranscriptError',
-  // Added by `@getloopscale/loopzero-sdk` 8, absent at the 5.32 floor: a re-export fails the DTS build there.
+  // Added by `loopzero-sdk` 8, absent at the 5.32 floor: a re-export fails the DTS build there.
   'persistence: atomicWriteJsonSync',
   'persistence: ensureSecureDir',
   'persistence: InsecureDirectoryError',
@@ -64,15 +64,15 @@ const MAJOR_SCOPED_GAPS = new Set([
   'sandbox: EgressProxy',
   'sandbox: EgressRule',
   'sandbox: startEgressProxy',
-  // Added by `@getloopscale/loopzero-sdk` 11, absent at the 5.32 floor.
+  // Added by `loopzero-sdk` 11, absent at the 5.32 floor.
   'sandbox: SANDBOX_MODES',
   'sandbox: parseSandboxMode',
 ])
 
 describe('M90 — the infra subpath surface is locked', () => {
   it('test_the_snapshot_covers_all_four_subpaths', () => {
-    // `pty` left this package (#460): it carried `@getloopscale/loopzero-sdk-pty`, whose native install step every
-    // web application was paying for, and it now lives in `@getloopscale/loopzero-agents-pty`. Its six symbols did
+    // `pty` left this package (#460): it carried `loopzero-sdk-pty`, whose native install step every
+    // web application was paying for, and it now lives in `loopzero-agents-pty`. Its six symbols did
     // not disappear — `packages/agents-pty/tests/unit/surface.test.ts` holds the same list and
     // asserts they are the upstream identities rather than a wrapper.
     const credKeys = Object.keys(SNAPSHOT).sort((a, b) => a.localeCompare(b))
@@ -81,11 +81,11 @@ describe('M90 — the infra subpath surface is locked', () => {
 
   /**
    * Anti-truncation floor. The number is measured, and it rises when the source grows — 173 until
-   * `@getloopscale/loopzero-sdk` started exporting `sessionHasWriter` (then under its Portuguese name, renamed in
+   * `loopzero-sdk` started exporting `sessionHasWriter` (then under its Portuguese name, renamed in
    * `4.39.0`), `transcriptRoot`, `TranscriptBlock` and `TranscriptMessage` from `/persistence`
    * (loopzero#161 A), 177 since then — the rename does not change the count, only the name.
    *
-   * **181 since M67.** The `@getloopscale/loopzero-sdk` floor moved from `^4.40.0` to `^4.49.0` (ADR 0060) and the
+   * **181 since M67.** The `loopzero-sdk` floor moved from `^4.40.0` to `^4.49.0` (ADR 0060) and the
    * source grew by four: `/persistence` gained `atomicWriteTempTarget`, `classifySessionArtifact` and
    * its return type `SessionArtifact`; `/sandbox` gained `writableRootsFor`. All four now cross.
    * `classifySessionArtifact` is worth naming — the roadmap's M72 was about to re-implement it under
@@ -95,12 +95,12 @@ describe('M90 — the infra subpath surface is locked', () => {
    * a regeneration that produced an empty file from a broken layer would pass on both sides. This one
    * fails a snapshot that shrank, whatever the cause.
    */
-  it('test_snapshot_holds_the_178_measured_symbols', () => {
+  it('test_snapshot_holds_the_measured_symbol_count', () => {
     // 181 until `pty` moved out (#460). The drop is exactly its six — five values and one type —
     // and it is the one kind of shrink this floor is not meant to catch: the symbols were relocated,
     // not lost, and the package that received them asserts the same six.
     //
-    // 178 since `@getloopscale/loopzero-sdk-tools` moved to ^0.27.1. The growth is exactly the image tool's three
+    // 178 since `loopzero-sdk-tools` moved to ^0.27.1. The growth is exactly the image tool's three
     // — `createViewImageTool`, `DEFAULT_MAX_IMAGE_BYTES` and `CreateViewImageToolOptions` — which
     // `tools-view-image-parity.test.ts` had been skipping loudly while the dependency was short.
     // Raising the floor is what turned that skip back into an assertion.
@@ -122,32 +122,40 @@ describe('M90 — the infra subpath surface is locked', () => {
     // barrel generated against the bottom of a range ships the bottom of the range. The number this
     // floor protects had been counting a smaller SDK than the one the package claimed to support.
     //
-    // 187 since the floor moved to `@getloopscale/loopzero-sdk` ^5.13.0 (getloopscale/loopzero#1130, #1131). The delta
+    // 187 since the floor moved to `loopzero-sdk` ^5.13.0 (getloopscale/loopzero#1130, #1131). The delta
     // is +2, both in `sandbox`, nothing removed: `shellEscapePosix` and the type
     // `SandboxNetworkPolicy`. `SandboxBackend.dispose` and `.networkPolicy` are members of a class that
     // was already on the surface, so they add no symbol.
     //
-    // 194 since `@getloopscale/loopzero-sdk-tools` moved to ^0.29.0: +7, the text-to-speech tool (#1411) —
+    // 194 since `loopzero-sdk-tools` moved to ^0.29.0: +7, the text-to-speech tool (#1411) —
     // `createTextToSpeechTool`, `DEFAULT_MAX_AUDIO_BYTES`, `DEFAULT_MAX_TEXT_CHARS` and the types
     // `CreateTextToSpeechToolOptions`, `SynthesizedAudio`, `TextToSpeechCallback`,
     // `TextToSpeechResult`. Upstream names differ from the issue text (`TextToSpeechToolOptions`
     // is `CreateTextToSpeechToolOptions`; `TextToSpeechFailure` is not exported), and the gate
     // forbids inventing names, so the layer mirrors upstream exactly.
     //
-    // 200 since the floor moved to `@getloopscale/loopzero-sdk` ^5.15.1: +6, nothing removed. In `persistence`,
+    // 200 since the floor moved to `loopzero-sdk` ^5.15.1: +6, nothing removed. In `persistence`,
     // `SqliteSessionStore` and the type `SqliteSessionStoreOptions`; in `sandbox`, `DockerSandbox`
     // and the types `DockerRunner`, `DockerRunResult`, `DockerSandboxConfig`.
     //
-    // 204 since the floor moved to `@getloopscale/loopzero-sdk` ^5.17.0: +4, nothing removed. In `sandbox`,
+    // 204 since the floor moved to `loopzero-sdk` ^5.17.0: +4, nothing removed. In `sandbox`,
     // `E2BSandbox`, `E2B_CA_BUNDLE` and the types `E2BSandboxConfig`, `E2BSandboxHandle`.
     //
-    // 219 since the floor moved to `@getloopscale/loopzero-sdk` ^5.32.0 (#1959): +15, nothing removed — seven in
+    // 219 since the floor moved to `loopzero-sdk` ^5.32.0 (#1959): +15, nothing removed — seven in
     // `persistence`, four values and `SandboxContainer` in `sandbox`, and three types.
     //
-    // 238 since `@getloopscale/loopzero-sdk-tools` moved to ^0.34.0: +19 in `tools`, nothing removed — the computer
+    // 238 since `loopzero-sdk-tools` moved to ^0.34.0: +19 in `tools`, nothing removed — the computer
     // tool, XWD helpers, `resolveWebSearchAdapter`, the image-generate tool and their types.
+    //
+    // 252 on the version line that restarted at 0.1.0: +14, nothing removed. Six in `persistence`
+    // (the secure-directory helpers and the project listing), six in `sandbox` (the sandbox modes
+    // and the egress proxy), and `readImageFile` with its result type in `tools`.
+    //
+    // 255 since `loopzero-sdk` gave `SandboxBackend` an optional `openTerminal`
+    // (getloopscale/loopzero-sdk#1614): +3 types in `sandbox`, nothing removed. They are
+    // `SandboxTerminal`, `SandboxTerminalOptions` and `E2BPty`.
     const total = Object.values(SNAPSHOT).reduce((n, s) => n + s.values.length + s.types.length, 0)
-    expect(total).toBe(238)
+    expect(total).toBe(255)
   })
 
   /**

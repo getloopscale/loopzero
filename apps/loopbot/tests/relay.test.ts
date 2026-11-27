@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { RelayClient, RelayTurnGate, relayTools } from '../src/relay/relay-client.js'
-import { generateA2AIdentity, type A2AMessage, type A2ATransport } from '@getloopscale/loopzero-sdk/a2a'
+import { generateA2AIdentity, type A2AMessage, type A2ATransport } from 'loopzero-sdk/a2a'
 import { relayRoute } from '../src/relay/relay-server.js'
 import { readRelaySettings } from '../src/relay/relay-settings.js'
 import { RelayState } from '../src/relay/relay-state.js'

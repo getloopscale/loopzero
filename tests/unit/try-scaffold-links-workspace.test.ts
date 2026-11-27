@@ -13,7 +13,7 @@
  *
  * 2. **The rot.** `^0.48.3` on a `0.x` version pins the MINOR: `>=0.48.3 <0.49.0`. The workspace was
  *    already at 0.49.0, so the range excluded the very build it was meant to admit, and nothing
- *    said so. Worse, one `try:scaffold` app could pair a LOCAL agent runtime (`@getloopscale/loopzero-agents
+ *    said so. Worse, one `try:scaffold` app could pair a LOCAL agent runtime (`loopzero-agents
  *    ^10.1.0` matches `10.1.0`) with a PUBLISHED framework — a combination that fails in ways
  *    neither version exhibits alone, and that reads as a framework bug.
  *
@@ -49,7 +49,7 @@ describe('try:scaffold resolves this working tree, not npm (#420)', () => {
 
     const linked = dependenciesOf(linkToWorkspace(manifest, names))
 
-    // `loopzero` and `@getloopscale/loopzero-agents` are the two the default template declares; asserting over
+    // `loopzero` and `loopzero-agents` are the two the default template declares; asserting over
     // the discovered set rather than that pair keeps this true when the template gains a third.
     const declared = Object.keys(manifest.dependencies).filter((d) => names.includes(d))
     expect(declared.length).toBeGreaterThan(0)
@@ -64,10 +64,10 @@ describe('try:scaffold resolves this working tree, not npm (#420)', () => {
 
     const linked = dependenciesOf(linkToWorkspace(manifest, names))
 
-    // `@getloopscale/loopzero-sdk` and `@getloopscale/ui` live in sibling repositories and are consumed from npm
+    // `loopzero-sdk` and `@getloopscale/ui` live in sibling repositories and are consumed from npm
     // (pnpm-workspace.yaml says so). Rewriting them to `workspace:*` would make the install fail
     // outright, which is a louder bug but still a bug.
-    expect(linked['@getloopscale/loopzero-sdk']).toBe(manifest.dependencies['@getloopscale/loopzero-sdk'])
+    expect(linked['loopzero-sdk']).toBe(manifest.dependencies['loopzero-sdk'])
     expect(linked.react).toBe(manifest.dependencies.react)
   })
 

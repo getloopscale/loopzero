@@ -190,7 +190,7 @@ describe('what the guard reports', () => {
   /**
    * Measured 2026-09-24, and it corrected this message. An earlier draft asserted the cause was a
    * SIGTERM. Then a real `pnpm --filter loopzero build` in this worktree exited **1** with
-   * `DTS Build error` and `TS2307: Cannot find module '@getloopscale/loopzero-agents/config'` -- because that
+   * `DTS Build error` and `TS2307: Cannot find module 'loopzero-agents/config'` -- because that
    * workspace dependency was not built yet -- and left **201 `.js` and 0 `.d.ts`**: byte for byte
    * the shape the kill produces.
    *

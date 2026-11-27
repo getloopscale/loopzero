@@ -21,7 +21,7 @@
  * rules that match *almost* the right calls, which is the failure above. Two forms are translated —
  * a bare tool name, and `Tool(prefix:*)` / `Tool(exact)` — and everything else is reported.
  */
-import type { PermissionAction, PermissionRule } from '@getloopscale/loopzero-sdk'
+import type { PermissionAction, PermissionRule } from 'loopzero-sdk'
 
 /** An entry that was understood well enough to refuse, but not well enough to translate. */
 export interface UnsupportedPermissionEntry {

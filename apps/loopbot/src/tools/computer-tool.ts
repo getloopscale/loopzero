@@ -1,5 +1,5 @@
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
-import { createComputerTool } from '@getloopscale/loopzero-sdk-tools'
+import type { CustomTool } from 'loopzero-sdk'
+import { createComputerTool } from 'loopzero-sdk-tools'
 
 import type { TurnAgent } from '../agent-port.js'
 import { runWorker } from './code-mode-tools.js'
@@ -20,7 +20,7 @@ function describePrompt(question: string | undefined, width: number, height: num
 }
 
 /**
- * The `computer` tool, from `createComputerTool` in `@getloopscale/loopzero-sdk-tools`: pointer and keys through
+ * The `computer` tool, from `createComputerTool` in `loopzero-sdk-tools`: pointer and keys through
  * `xdotool`, and screenshots shown to a tool-less agent on a user turn, whose text the tool returns
  * (D1). `buildDescriber` is the `/control` agent's own factory with no tools. `left_click` needs
  * both `x` and `y`; there is no click at the pointer.

@@ -1,5 +1,5 @@
 /**
- * `@getloopscale/loopzero-agents/doctor` — M84: the mechanism for a resolved-state report.
+ * `loopzero-agents/doctor` — M84: the mechanism for a resolved-state report.
  *
  * A subpath by the rule the M76/M82/M83 bundle findings established: an app that only defines an
  * agent should not carry a diagnostic renderer.

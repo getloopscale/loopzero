@@ -29,7 +29,7 @@ const h = vi.hoisted(() => ({
   messages: [] as SdkMsg[],
 }))
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Agent: {
     getOrCreate: () =>
       Promise.resolve({

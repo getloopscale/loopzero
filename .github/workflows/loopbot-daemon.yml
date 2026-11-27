@@ -41,7 +41,7 @@ jobs:
         with:
           persist-credentials: false
       # This job handles the provider key, so ADR-0021 pins the action by commit.
-      - uses: getloopscale/shared-workflows/actions/setup@95ef5a1ea79f0c4065fa7ca0466b0b07b4c7799d # v1
+      - uses: getloopscale/shared-workflows/actions/setup@113184169882f82a786546f0fe08ce0e28f98802 # v1
         with:
           # LoopBot needs Node 22.16 or later and `.nvmrc` holds the framework's 22.12 floor.
           node-version: '22'

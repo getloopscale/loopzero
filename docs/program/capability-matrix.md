@@ -6,7 +6,7 @@ Versioned recipe for `rules/northstar-app.md`. The application itself is not com
 
 | Surface | Count |
 |---|---|
-| Public subpaths | 55 — `loopzero` 24 · `@getloopscale/loopzero-agents` 20 · `@getloopscale/loopzero-http` 7 · `@getloopscale/loopzero-presenter` 2 · `@getloopscale/loopzero-tauri` 2 |
+| Public subpaths | 55 — `loopzero` 24 · `loopzero-agents` 20 · `loopzero-http` 7 · `loopzero-presenter` 2 · `loopzero-tauri` 2 |
 | Config keys (`loopzero.config.ts`) | 32 |
 | Reserved agent folders | 13 |
 | Reserved route filenames | 5 |
@@ -53,14 +53,14 @@ Non-negotiable: **the same run must render through both front-ends via the same 
 | Plugins | `loopzero/server/plugins` | `packages/loopzero/src/server/plugins/index.ts:1-2` | a config plugin marking the request |
 | Realtime channels | `loopzero/server/realtime` | `packages/loopzero/src/server/realtime/channel-manager.ts:3` | two ws clients on one channel |
 | In-process agent seam, code-mode, MCP stdio, ACP | `loopzero/server/agent` | `packages/loopzero/src/server/agent/index.ts:12-70` | TUI runs a turn with no HTTP |
-| Agent authoring + guardrails + A2A + skills | `@getloopscale/loopzero-agents` | `packages/agents/src/index.ts:19-31,136` | agent with a tool and a guardrail |
-| HITL approval | `@getloopscale/loopzero-agents/bridge` | `packages/agents/src/bridge-entry.ts:2-4` | a human approval blocking a tool |
-| Agent client + 3 transports | `@getloopscale/loopzero-agents/client` | `packages/agents/src/client-entry.ts:30-54` | **the same turn over all three transports** |
-| Session / persistence / hooks / ask / commands / doctor / tool-scope / mcp-health / testing | `@getloopscale/loopzero-agents/*` | per-entry barrels | resume a session; pre-tool hook; `askUserVia`; `diagnose()` |
-| `AgentOutputEvent` + Presenter strategy | `@getloopscale/loopzero-presenter` | `packages/presenter/src/index.ts:10-18` | **one turn rendered by all three presenters** |
-| Wire protocol | `@getloopscale/loopzero-presenter/wire` | `packages/presenter/src/wire/index.ts:10-25` | `readMessageStream` over a synthetic stream |
-| Tauri sidecar (turn → JSONL) | `@getloopscale/loopzero-tauri/sidecar` | `packages/tauri/src/sidecar.ts:23` | run the binary, read JSONL |
-| Decorator HTTP layer + `LoopZeroApp` | `@getloopscale/loopzero-http`, `/app`, `/runtime/node` | `packages/http/src/index.ts:2-6`, `packages/http/src/app.ts:172` | a decorated controller serving a route |
+| Agent authoring + guardrails + A2A + skills | `loopzero-agents` | `packages/agents/src/index.ts:19-31,136` | agent with a tool and a guardrail |
+| HITL approval | `loopzero-agents/bridge` | `packages/agents/src/bridge-entry.ts:2-4` | a human approval blocking a tool |
+| Agent client + 3 transports | `loopzero-agents/client` | `packages/agents/src/client-entry.ts:30-54` | **the same turn over all three transports** |
+| Session / persistence / hooks / ask / commands / doctor / tool-scope / mcp-health / testing | `loopzero-agents/*` | per-entry barrels | resume a session; pre-tool hook; `askUserVia`; `diagnose()` |
+| `AgentOutputEvent` + Presenter strategy | `loopzero-presenter` | `packages/presenter/src/index.ts:10-18` | **one turn rendered by all three presenters** |
+| Wire protocol | `loopzero-presenter/wire` | `packages/presenter/src/wire/index.ts:10-25` | `readMessageStream` over a synthetic stream |
+| Tauri sidecar (turn → JSONL) | `loopzero-tauri/sidecar` | `packages/tauri/src/sidecar.ts:23` | run the binary, read JSONL |
+| Decorator HTTP layer + `LoopZeroApp` | `loopzero-http`, `/app`, `/runtime/node` | `packages/http/src/index.ts:2-6`, `packages/http/src/app.ts:172` | a decorated controller serving a route |
 
 ## T1 — Web presentation
 
@@ -85,9 +85,9 @@ Non-negotiable: **the same run must render through both front-ends via the same 
 | Capability | Why |
 |---|---|
 | A real provider turn (Anthropic / OpenAI) | paid credential. With a mock it does not validate the provider; without one it does not run |
-| `@getloopscale/loopzero-agents/auth` device-code flow | interactive login at an external provider |
-| `@getloopscale/loopzero-tauri` client transport | needs `window.__TAURI__`; only the sidecar runs headless |
-| `@getloopscale/loopzero-agents/pty` | needs a real TTY |
+| `loopzero-agents/auth` device-code flow | interactive login at an external provider |
+| `loopzero-tauri` client transport | needs `window.__TAURI__`; only the sidecar runs headless |
+| `loopzero-agents/pty` | needs a real TTY |
 | Bun / Deno / Cloudflare shims | need runtimes that are not the CI's Node |
 | Polyglot `services` | need Python/Node sidecars and free ports |
 
@@ -102,9 +102,9 @@ These ship, are exported or reachable, and have no production caller. An app tha
 | `createObservabilityPlugin` | `packages/loopzero/src/server/observability/index.ts:11` | must be registered by hand in `plugins`; without that, no request span exists |
 | `trackAgentRun` | `packages/loopzero/src/server/cost/track-agent-run.ts:49` | the devtools agents tab stays empty — the code itself says "trigger a request to an endpoint using `trackAgentRun`" (`packages/loopzero/src/devtools/components/Tabs/AgentsTab.tsx:94`) |
 | `evaluateCsrfMultiHeader` | `packages/loopzero/src/server/security/csrf-multi-header.ts:128,171` | **not exported** by `security/index.ts` — unreachable by any consumer |
-| `@getloopscale/loopzero-http/action-encryption` | `packages/http/src/action-encryption.ts:21,52,72` | callable directly; nothing in the action pipeline uses it |
-| `@getloopscale/loopzero-http/server-inserted-html` | `packages/http/src/server-inserted-html.ts:38` | no SSR path consumes it |
-| `@getloopscale/loopzero-http/css-resource` | `packages/http/src/css-resource.ts:31` | same shape: test-only |
+| `loopzero-http/action-encryption` | `packages/http/src/action-encryption.ts:21,52,72` | callable directly; nothing in the action pipeline uses it |
+| `loopzero-http/server-inserted-html` | `packages/http/src/server-inserted-html.ts:38` | no SSR path consumes it |
+| `loopzero-http/css-resource` | `packages/http/src/css-resource.ts:31` | same shape: test-only |
 
 ## Not measured
 

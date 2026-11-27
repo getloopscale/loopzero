@@ -1,13 +1,13 @@
 import { createInterface } from 'node:readline'
 
-import { runTurnToJsonl } from '@getloopscale/loopzero-tauri/sidecar'
+import { runTurnToJsonl } from 'loopzero-tauri/sidecar'
 
 import * as chatAgent from '../agents/chat.js'
 
 /**
  * M47 / M36 (ADR-0045, ADR-0055) — the desktop sidecar entry. The Rust shell spawns this with the user
  * message as argv[2] and streams its stdout (JSONL chunks) to the webview over a Tauri `Channel`. The
- * turn is run by `@getloopscale/loopzero-tauri/sidecar`'s `runTurnToJsonl` (the shared desktop glue — no hand-rolled
+ * turn is run by `loopzero-tauri/sidecar`'s `runTurnToJsonl` (the shared desktop glue — no hand-rolled
  * copy). HITL: a gated tool pauses the run; the sidecar emits a `tool-approval-request` line and awaits
  * the decision on stdin (`{approvalId, approved}\n`, forwarded by the Rust `approve` command).
  */

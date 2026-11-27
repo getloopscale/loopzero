@@ -2,8 +2,8 @@ import { existsSync, mkdtempSync, rmSync, unlinkSync, writeFileSync } from 'node
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { resolveSandboxPosture } from '@getloopscale/loopzero-agents/sandbox'
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import { resolveSandboxPosture } from 'loopzero-agents/sandbox'
+import type { CustomTool } from 'loopzero-sdk'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { createLoopBotAgent, loopBotAgentOptions } from '../../src/agent/create-agent.js'

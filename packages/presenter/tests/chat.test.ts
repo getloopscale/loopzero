@@ -32,9 +32,9 @@ const run = (p: Presenter<ChatMessage>, events: AgentOutputEvent[]): unknown[] =
 ]
 
 /**
- * The contract `@getloopscale/loopzero-gateway` declares for `sendMessage`, copied here rather than imported.
+ * The contract `loopzero-gateway` declares for `sendMessage`, copied here rather than imported.
  *
- * Importing it would make `@getloopscale/loopzero-presenter` depend on a gateway package from another
+ * Importing it would make `loopzero-presenter` depend on a gateway package from another
  * repository, and `dependencies: {}` is the property `ChatPresenter` was built to preserve —
  * a gateway must stay usable without an agent, so the dependency may only point one way.
  *
@@ -42,7 +42,7 @@ const run = (p: Presenter<ChatMessage>, events: AgentOutputEvent[]): unknown[] =
  * notice that the original moved: if `OutboundMessage` gains a required field, this file keeps
  * passing and the real integration breaks. That risk is the price of `dependencies: {}` and it is
  * stated here rather than left for someone to discover — mirrored verbatim from
- * `@getloopscale/loopzero-gateway`'s `adapter/base.ts` on 2026-09-17.
+ * `loopzero-gateway`'s `adapter/base.ts` on 2026-09-17.
  */
 interface OutboundMessageContract {
   readonly channel: {

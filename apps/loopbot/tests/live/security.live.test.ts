@@ -4,7 +4,7 @@ import { chmodSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } fr
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { translateSdkEvent } from '@getloopscale/loopzero-agents/bridge'
+import { translateSdkEvent } from 'loopzero-agents/bridge'
 
 import { typedEvents } from '../../src/agent-port.js'
 import { afterAll, describe, expect, it } from 'vitest'

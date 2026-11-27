@@ -72,7 +72,7 @@ describe('skill_read through buildChatAgent (#1904)', () => {
     expect(await skillRead(agent, 'fromhome')).toContain('HOME-BODY')
     // The real home is never consulted: its skills are absent from the not-found list.
     const { homedir } = await import('node:os')
-    const { discoverSkills } = await import('@getloopscale/loopzero-sdk/skills')
+    const { discoverSkills } = await import('loopzero-sdk/skills')
     const real = (await discoverSkills(join(homedir(), '.loopzero', 'skills'))).map((s) => s.name)
     const listed = await skillRead(agent, 'no-such-skill')
     for (const name of real) if (name !== 'fromhome') expect(listed).not.toContain(name)

@@ -3,7 +3,7 @@ import { sdkMessage } from './fakes.js'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import type { CustomTool } from 'loopzero-sdk'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import type { TurnAgent } from '../src/agent-port.js'

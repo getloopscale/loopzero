@@ -289,50 +289,50 @@ export default defineConfig({
       // find package 'loopzero/server/define'".
       'loopzero/server/define': path.resolve(__dirname, 'packages/loopzero/src/server/define/index.ts'),
       'loopzero/server': path.resolve(__dirname, 'packages/loopzero/src/server/index.ts'),
-      loopzero: path.resolve(__dirname, 'packages/loopzero/src/index.ts'),
-      // M84 — the subpath BEFORE the bar: a string alias matches by prefix, so `@getloopscale/loopzero-agents`
-      // alone would turn `@getloopscale/loopzero-agents/client` into `…/src/index.ts/client`. The same reason
+      'loopzero': path.resolve(__dirname, 'packages/loopzero/src/index.ts'),
+      // M84 — the subpath BEFORE the bar: a string alias matches by prefix, so `loopzero-agents`
+      // alone would turn `loopzero-agents/client` into `…/src/index.ts/client`. The same reason
       // `loopzero/client` comes before `loopzero`.
-      '@getloopscale/loopzero-agents/client/react': path.resolve(
+      'loopzero-agents/client/react': path.resolve(
         __dirname,
         'packages/agents/src/client-react-entry.ts',
       ),
-      '@getloopscale/loopzero-agents/client': path.resolve(__dirname, 'packages/agents/src/client-entry.ts'),
+      'loopzero-agents/client': path.resolve(__dirname, 'packages/agents/src/client-entry.ts'),
       // M2 — resolve the workspace agent runtime to its SOURCE under vitest, so loopzero
       // production code (mount-agent.ts) and root tests share ONE module instance and
       // never hit a stale dist (mirrors the `loopzero → src` aliases above).
-      // M72 — same prefix trap as `/client` above: without this line `@getloopscale/loopzero-agents/session`
+      // M72 — same prefix trap as `/client` above: without this line `loopzero-agents/session`
       // resolves to `…/src/index.ts/session`.
-      '@getloopscale/loopzero-agents/session': path.resolve(__dirname, 'packages/agents/src/session/index.ts'),
+      'loopzero-agents/session': path.resolve(__dirname, 'packages/agents/src/session/index.ts'),
       // Agent configuration, trust and the instruction tree — moved out of `loopzero` (the web
       // package) so an agent builder reaches them from the package they install.
-      '@getloopscale/loopzero-agents/config': path.resolve(__dirname, 'packages/agents/src/config-entry.ts'),
-      // M75 — the hook engine subpath. Every new `@getloopscale/loopzero-agents/*` entry needs a line here, ABOVE
+      'loopzero-agents/config': path.resolve(__dirname, 'packages/agents/src/config-entry.ts'),
+      // M75 — the hook engine subpath. Every new `loopzero-agents/*` entry needs a line here, ABOVE
       // the bare specifier: a string alias matches by prefix, so without it this resolves to the
       // nonsense path `…/src/index.ts/hooks` instead of erroring.
       // B-386 — code mode, above the bare specifier for the same prefix reason; the more specific
       // `/code-mode-quickjs` first.
-      '@getloopscale/loopzero-agents/code-mode-quickjs': path.resolve(
+      'loopzero-agents/code-mode-quickjs': path.resolve(
         __dirname,
         'packages/agents/src/code-mode-quickjs-entry.ts',
       ),
-      '@getloopscale/loopzero-agents/code-mode': path.resolve(
+      'loopzero-agents/code-mode': path.resolve(
         __dirname,
         'packages/agents/src/code-mode-entry.ts',
       ),
-      '@getloopscale/loopzero-agents/tool-scope': path.resolve(__dirname, 'packages/agents/src/tools/index.ts'),
-      '@getloopscale/loopzero-agents/mcp-health': path.resolve(
+      'loopzero-agents/tool-scope': path.resolve(__dirname, 'packages/agents/src/tools/index.ts'),
+      'loopzero-agents/mcp-health': path.resolve(
         __dirname,
         'packages/agents/src/mcp-health-entry.ts',
       ),
-      '@getloopscale/loopzero-agents/commands': path.resolve(__dirname, 'packages/agents/src/commands/index.ts'),
-      '@getloopscale/loopzero-agents/doctor': path.resolve(__dirname, 'packages/agents/src/doctor/index.ts'),
-      '@getloopscale/loopzero-agents/usage': path.resolve(__dirname, 'packages/agents/src/usage/index.ts'),
-      '@getloopscale/loopzero-agents/ask': path.resolve(__dirname, 'packages/agents/src/ask/index.ts'),
-      '@getloopscale/loopzero-agents/hooks': path.resolve(__dirname, 'packages/agents/src/hooks/index.ts'),
+      'loopzero-agents/commands': path.resolve(__dirname, 'packages/agents/src/commands/index.ts'),
+      'loopzero-agents/doctor': path.resolve(__dirname, 'packages/agents/src/doctor/index.ts'),
+      'loopzero-agents/usage': path.resolve(__dirname, 'packages/agents/src/usage/index.ts'),
+      'loopzero-agents/ask': path.resolve(__dirname, 'packages/agents/src/ask/index.ts'),
+      'loopzero-agents/hooks': path.resolve(__dirname, 'packages/agents/src/hooks/index.ts'),
       // M73 — `/persistence`, needed the moment framework code composed the atomic-write and
       // file-lock primitives.
-      '@getloopscale/loopzero-agents/persistence': path.resolve(
+      'loopzero-agents/persistence': path.resolve(
         __dirname,
         'packages/agents/src/persistence-entry.ts',
       ),
@@ -342,8 +342,8 @@ export default defineConfig({
       // more subpaths — `/session` (M72) and `/persistence` (M73). The failure is silent by
       // construction: an unaliased subpath resolves to a nonsense path (`…/src/index.ts/persistence`)
       // instead of erroring, so it surfaces as "cannot find package" far from the cause. Every new
-      // `@getloopscale/loopzero-agents/*` entry point needs a line HERE, above this one.
-      '@getloopscale/loopzero-agents': path.resolve(__dirname, 'packages/agents/src/index.ts'),
+      // `loopzero-agents/*` entry point needs a line HERE, above this one.
+      'loopzero-agents': path.resolve(__dirname, 'packages/agents/src/index.ts'),
     },
   },
 })

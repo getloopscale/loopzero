@@ -1,7 +1,7 @@
 import { createServer, request } from 'node:http'
 import type { Server } from 'node:http'
 
-import { signMcpEvent } from '@getloopscale/loopzero-sdk/mcp-events'
+import { signMcpEvent } from 'loopzero-sdk/mcp-events'
 
 /** A local MCP server that implements `events/subscribe` and can deliver a signed event to the callback it was given. */
 export interface FakeMcpEventsServer {

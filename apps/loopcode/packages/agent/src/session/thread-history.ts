@@ -1,4 +1,4 @@
-import { readSessionMessages, type SessionMessage } from '@getloopscale/loopzero-sdk'
+import { readSessionMessages, type SessionMessage } from 'loopzero-sdk'
 
 /** The reader, injected so the failure paths are testable without a transcript on disk. */
 type Reader = (options: {
@@ -6,14 +6,14 @@ type Reader = (options: {
   cwd: string
 }) => Promise<readonly SessionMessage[]> | readonly SessionMessage[]
 
-// Kept local rather than `readThreadHistory` from `@getloopscale/loopzero-agents/session`: that returns raw
+// Kept local rather than `readThreadHistory` from `loopzero-agents/session`: that returns raw
 // transcript rows (`Record<string, unknown>`), not the display-shaped `SessionMessage` the TUI renders.
 /**
  * What a session already contains, for a surface that just repointed to it (#70).
  *
- * THE ONE PLACE THIS REPOSITORY IMPORTS `@getloopscale/loopzero-sdk`. Everything else goes through
- * `@getloopscale/loopzero-agents`, and that is still the layer — this is the exception, kept to a single file so it
- * is findable. `readSessionMessages` is only in the SDK: `@getloopscale/loopzero-agents@12.1.0` does not forward
+ * THE ONE PLACE THIS REPOSITORY IMPORTS `loopzero-sdk`. Everything else goes through
+ * `loopzero-agents`, and that is still the layer — this is the exception, kept to a single file so it
+ * is findable. `readSessionMessages` is only in the SDK: `loopzero-agents@12.1.0` does not forward
  * it, and `readThreadHistory`, which it does export, returns the raw Claude-shaped transcript rows
  * instead of the display shape. Measured, not assumed. Forwarding is worth asking for; reaching past
  * one layer for one function while saying so is better than blocking on the ask.

@@ -1,5 +1,5 @@
-import type { CompressibleMessage } from '@getloopscale/loopzero-sdk/compaction'
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import type { CompressibleMessage } from 'loopzero-sdk/compaction'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 import type { CompactionCallOptions, TranscriptCompactionStrategy } from './compaction-strategy.js'
 

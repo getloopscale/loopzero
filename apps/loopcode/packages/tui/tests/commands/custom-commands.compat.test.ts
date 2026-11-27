@@ -3,7 +3,7 @@
  *
  * The defect had the exact shape #83 had one directory over: the framework reads the foreign
  * dialect when asked (`COMPAT_COMMANDS_DIR = .claude/commands`, gated on `compatSources`), and this
- * product never asked. So `/tk-probe` from `.loopzero/commands/` reached the popup and the identical
+ * product never asked. So `/lz-probe` from `.loopzero/commands/` reached the popup and the identical
  * file in `.claude/commands/` did not — one dialect, two answers.
  *
  * The positive control is what makes the miss interpretable: without a `.loopzero/` command in the
@@ -54,7 +54,7 @@ beforeAll(() => {
   PROJ = join(base, 'proj')
   HOME = join(base, 'home')
   mkdirSync(HOME, { recursive: true })
-  command(PROJ, '.loopzero', 'tk-probe')
+  command(PROJ, '.loopzero', 'lz-probe')
   command(PROJ, '.claude', 'cc-probe')
 })
 
@@ -63,7 +63,7 @@ const load = (projectTrusted: boolean): Map<string, unknown> =>
 
 describe('B-152 — the foreign command dialect', () => {
   it('test_positive_control_a_native_command_is_loaded', () => {
-    expect([...load(true).keys()]).toContain('tk-probe')
+    expect([...load(true).keys()]).toContain('lz-probe')
   })
 
   it('test_a_command_in_dot_claude_commands_is_loaded', () => {
@@ -76,6 +76,6 @@ describe('B-152 — the foreign command dialect', () => {
     // is what would notice if passing the dialect ever routed around it.
     const keys = [...load(false).keys()]
     expect(keys).not.toContain('cc-probe')
-    expect(keys).not.toContain('tk-probe')
+    expect(keys).not.toContain('lz-probe')
   })
 })

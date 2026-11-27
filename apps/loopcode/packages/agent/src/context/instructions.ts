@@ -6,7 +6,7 @@
  * notice is for. Attribution belongs to the source and to `NOTICE`, where a person reads it; paying
  * for it on the wire bought nothing and cost 48 characters a round.
  */
-export const BASE_INSTRUCTIONS = `You are LoopCode, a Codex-style terminal coding agent living inside a LoopZero app, on @getloopscale/loopzero-agents.
+export const BASE_INSTRUCTIONS = `You are LoopCode, a Codex-style terminal coding agent living inside a LoopZero app, on loopzero-agents.
 Be a concise, factual coding teammate.
 
 ## Operating protocol — follow this order on EVERY task

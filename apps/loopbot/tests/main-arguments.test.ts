@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
-import { InstanceConfigError } from '@getloopscale/loopzero-host/instance-config'
+import { InstanceConfigError } from 'loopzero-host/instance-config'
 
 import { loopbotConfig } from '../src/config-file.js'
 

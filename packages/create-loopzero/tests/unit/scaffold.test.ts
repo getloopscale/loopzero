@@ -122,8 +122,8 @@ describe('scaffold', () => {
     scaffold(targetDir, 'test-app', 'default', { bare: true })
 
     const pkg = JSON.parse(readFileSync(join(targetDir, 'package.json'), 'utf-8'))
-    // @getloopscale/loopzero-ui should be removed by bare transform
-    expect(pkg.dependencies?.['@getloopscale/loopzero-ui']).toBeUndefined()
+    // loopzero-ui should be removed by bare transform
+    expect(pkg.dependencies?.['loopzero-ui']).toBeUndefined()
     // Page should be Hello LoopZero
     const page = readFileSync(join(targetDir, 'src/app/page.tsx'), 'utf-8')
     expect(page).toContain('Hello LoopZero')

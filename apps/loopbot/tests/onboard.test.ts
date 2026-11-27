@@ -20,13 +20,13 @@ describe('loopbot onboard', () => {
     expect(mode(path)).toBe(0o600)
     expect(mode(dirname(path))).toBe(0o700)
     expect(Object.keys(readBack(path)).sort()).toEqual([
-      'OPENROUTER_API_KEY',
       'LOOPBOT_CONTROL_TOKEN',
       'LOOPBOT_MODEL',
       'LOOPBOT_OWNERS',
       'LOOPBOT_PORT',
       'LOOPBOT_STATE_DIR',
       'LOOPBOT_WORKSPACE',
+      'OPENROUTER_API_KEY',
     ])
     expect(readBack(path).LOOPBOT_CONTROL_TOKEN).toMatch(/^[0-9a-f]{48}$/)
     expect(fresh.stdoutText()).toContain(`loopbot: configuration written to ${path}`)

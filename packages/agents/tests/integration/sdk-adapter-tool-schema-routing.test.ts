@@ -14,7 +14,7 @@ import { z } from 'zod'
 
 const h = vi.hoisted(() => ({ captured: null as { tools?: unknown[] } | null }))
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Agent: {
     getOrCreate: vi.fn(async (_id: string, opts: { tools?: unknown[] }) => {
       h.captured = opts

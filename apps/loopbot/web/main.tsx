@@ -1,4 +1,4 @@
-import '@getloopscale/loopzero-ui/components.css'
+import 'loopzero-ui/components.css'
 
 import { createRoot } from 'react-dom/client'
 

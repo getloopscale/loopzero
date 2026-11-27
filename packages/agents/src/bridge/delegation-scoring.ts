@@ -195,7 +195,7 @@ export async function delegateWithScoring(
   // The clamped `maxRounds >= 1` guarantees at least one delegate call — but assert it instead of
   // asserting the type away: if the invariant ever breaks, fail loudly rather than return undefined.
   if (lastResult === undefined) {
-    throw new Error('[@getloopscale/loopzero-agents] delegateWithScoring: no round ran (maxRounds < 1)')
+    throw new Error('[loopzero-agents] delegateWithScoring: no round ran (maxRounds < 1)')
   }
   return {
     result: lastResult,

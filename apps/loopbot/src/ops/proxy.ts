@@ -4,7 +4,7 @@ import net from 'node:net'
 import { join } from 'node:path'
 import type { Writable } from 'node:stream'
 
-import { applyOutboundProxy, validateProxy as hostValidateProxy } from '@getloopscale/loopzero-host'
+import { applyOutboundProxy, validateProxy as hostValidateProxy } from 'loopzero-host'
 
 import { UsageError } from '../cli-args.js'
 import { loadConfiguration } from '../config-file.js'

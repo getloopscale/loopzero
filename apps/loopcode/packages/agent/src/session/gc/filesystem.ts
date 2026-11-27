@@ -1,8 +1,8 @@
 import { readdirSync, statSync, openSync, readSync, closeSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { Agent } from '@getloopscale/loopzero-agents'
-import { sessionHasWriter } from '@getloopscale/loopzero-agents/persistence'
+import { Agent } from 'loopzero-agents'
+import { sessionHasWriter } from 'loopzero-agents/persistence'
 import {
   classifyProjects,
   planProjectsGC,
@@ -11,7 +11,7 @@ import {
   type FsSeam,
   type ProjectsGCKind,
   type ProjectsGCPlan,
-} from '@getloopscale/loopzero-agents/session'
+} from 'loopzero-agents/session'
 
 import { listAgents } from '../agent-list.js'
 import { claimDefaultRoot } from './root-claim.js'

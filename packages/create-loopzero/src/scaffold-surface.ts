@@ -34,11 +34,11 @@ const VALID_SURFACES = ['web', 'tui', 'desktop', 'cli'] as const
 /**
  * Web-only deps dropped for the tui/desktop surfaces (they ship no web UI). `react-router` is NOT dropped
  * — `loopzero` declares it a REQUIRED peer, so removing it breaks `npm install` (ERESOLVE). `ai` is NOT
- * dropped either: although the tui's RENDER is ai-free (`@getloopscale/loopzero-tui` + `useAgentTimeline`), loopzero's
+ * dropped either: although the tui's RENDER is ai-free (`loopzero-tui` + `useAgentTimeline`), loopzero's
  * in-process agent runtime (`streamAgentTurnInProcess` → the UIMessageStream protocol) imports `ai` at
  * RUNTIME, so every surface that runs an agent must keep it installed.
  */
-const WEB_ONLY_DEPS = ['@getloopscale/loopzero-ui', '@getloopscale/ui', 'lucide-react'] as const
+const WEB_ONLY_DEPS = ['loopzero-ui', '@getloopscale/ui', 'lucide-react'] as const
 const WEB_ONLY_DEV_DEPS = ['tailwindcss', '@tailwindcss/vite', 'tailwindcss-animate'] as const
 /** Web UI files removed for the tui/desktop surfaces. */
 // `src/app`, not `app`: the web UI moved under `src/` with the rest of the project. A surface that
@@ -62,23 +62,23 @@ interface SurfaceConfig {
 const SURFACE_CONFIG: Record<Exclude<SurfaceKind, 'web'>, SurfaceConfig> = {
   tui: {
     fragment: 'tui',
-    // `@getloopscale/loopzero-tui` renders the conversation via `<AgentTimeline>` (Markdown + fenced code + collapsible
+    // `loopzero-tui` renders the conversation via `<AgentTimeline>` (Markdown + fenced code + collapsible
     // tool cards — the Claude-Code render), projected from `useAgent().thread` by the ai-free
-    // `useAgentTimeline` (structural `UIMessageLike`) — so the TUI's own code + `@getloopscale/loopzero-tui` never
+    // `useAgentTimeline` (structural `UIMessageLike`) — so the TUI's own code + `loopzero-tui` never
     // import `ai`. `ai` is still declared because loopzero's in-process agent runtime
     // (`streamAgentTurnInProcess` → the UIMessageStream protocol) imports it at RUNTIME. `ink@7` is the
     // React-19 line (ink@5 crashes on React 19 with `ReactCurrentOwner`; the default template pins react@19;
-    // ink@6.0.0+ moved its peer to react>=19), matching @getloopscale/loopzero-tui's own ink@^7.1.0 so the app's
+    // ink@6.0.0+ moved its peer to react>=19), matching loopzero-tui's own ink@^7.1.0 so the app's
     // `import 'ink'` dedupes to one React-19 ink. `figlet` (banner ASCII) + `lowlight` (code highlight) are
-    // @getloopscale/loopzero-tui PEERS the app relies on — declared so pnpm (which never auto-installs peers) resolves them.
+    // loopzero-tui PEERS the app relies on — declared so pnpm (which never auto-installs peers) resolves them.
     deps: {
-      '@getloopscale/loopzero-tui': '^0.83.8',
+      'loopzero-tui': '^0.1.0',
       ink: '^7.1.0',
       ai: '^7.0.0',
       figlet: '^1.7.0',
       lowlight: '^3.0.0',
     },
-    devDeps: { tsx: '^4.19.0', esbuild: '^0.28.2', 'create-loopzero': '^3.3.2' },
+    devDeps: { tsx: '^4.19.0', esbuild: '^0.28.2', 'create-loopzero': '^0.1.0' },
     scripts: {
       dev: 'tsx tui/main.tsx',
       start: 'tsx tui/main.tsx',
@@ -104,10 +104,10 @@ const SURFACE_CONFIG: Record<Exclude<SurfaceKind, 'web'>, SurfaceConfig> = {
   },
   cli: {
     fragment: 'cli',
-    // `@getloopscale/loopzero-agents/commands` holds `runHeadlessTurn` / `readHeadlessPrompt`. `ai` stays because
+    // `loopzero-agents/commands` holds `runHeadlessTurn` / `readHeadlessPrompt`. `ai` stays because
     // loopzero's in-process agent runtime imports it at RUNTIME.
     // 16.13.0 is the first release that exports them (16.12.0 does not).
-    deps: { '@getloopscale/loopzero-agents': '^16.13.0', ai: '^7.0.0' },
+    deps: { 'loopzero-agents': '^0.1.0', ai: '^7.0.0' },
     devDeps: { tsx: '^4.19.0' },
     scripts: {
       dev: 'tsx cli/main.ts',
@@ -119,16 +119,16 @@ const SURFACE_CONFIG: Record<Exclude<SurfaceKind, 'web'>, SurfaceConfig> = {
   },
   desktop: {
     fragment: 'desktop',
-    // M47: the webview is a React app rendering with `@getloopscale/loopzero-ui`, driven by `useAgent` over a
-    // `ChannelTransport` whose source is `@getloopscale/loopzero-tauri`'s `createTauriChannelSource`; the Node sidecar
-    // runs the turn via `@getloopscale/loopzero-tauri/sidecar`. `ai` = the UIMessageStream reader + UIMessage type (was
-    // transitive via `@getloopscale/loopzero-ui`, re-added explicitly here). react/react-dom are inherited from the default.
+    // M47: the webview is a React app rendering with `loopzero-ui`, driven by `useAgent` over a
+    // `ChannelTransport` whose source is `loopzero-tauri`'s `createTauriChannelSource`; the Node sidecar
+    // runs the turn via `loopzero-tauri/sidecar`. `ai` = the UIMessageStream reader + UIMessage type (was
+    // transitive via `loopzero-ui`, re-added explicitly here). react/react-dom are inherited from the default.
     // Same rich surface as the web default → same UI deps: `@getloopscale/ui` (Button) + `lucide-react` (icons),
-    // matching the web template's versions. `@getloopscale/loopzero-ui` components self-style via the precompiled sheet.
+    // matching the web template's versions. `loopzero-ui` components self-style via the precompiled sheet.
     deps: {
-      '@getloopscale/loopzero-ui': '^1.0.0',
+      'loopzero-ui': '^0.1.0',
       '@getloopscale/ui': '^0.26.0',
-      '@getloopscale/loopzero-tauri': '^1.1.0',
+      'loopzero-tauri': '^0.1.0',
       'lucide-react': '^0.469.0',
       ai: '^7.0.0',
     },

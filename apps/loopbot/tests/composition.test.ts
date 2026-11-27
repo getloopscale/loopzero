@@ -1,8 +1,8 @@
 import "reflect-metadata";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { Container, ScopeViolationError } from "@getloopscale/loopzero-di";
-import { createAgentProvider } from "@getloopscale/loopzero-di-agent";
+import { Container, ScopeViolationError } from "loopzero-di";
+import { createAgentProvider } from "loopzero-di-agent";
 
 import { createContainer } from "../src/composition.js";
 
@@ -11,7 +11,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import type { AgentOptions, SDKAgent } from '@getloopscale/loopzero-sdk'
+import type { AgentOptions, SDKAgent } from 'loopzero-sdk'
 
 import { composeLoopBot } from '../src/composition.js'
 import { MAX_BODY_BYTES } from '../src/webhooks/router.js'
@@ -85,7 +85,7 @@ describe("the composition root", () => {
 describe("what the first round of tests could not see", () => {
   /**
    * RED before `resolveAsync`. `AgentCompositionOptions.factory` is typed `() => TAgent |
-   * Promise<TAgent>` and the canonical factory — `Agent.create` from `@getloopscale/loopzero-sdk` — is async, so
+   * Promise<TAgent>` and the canonical factory — `Agent.create` from `loopzero-sdk` — is async, so
    * this is not an edge case: it is the only shape a real consumer writes. Three reviewers reached
    * it independently by execution, and all three got `AsyncProviderInSyncResolveError`.
    */
@@ -322,7 +322,7 @@ const TEAMS_ENV = {
 /*
  * The Teams verifier (built once, from the client id alone, so a connector token without a `tid`
  * claim is not refused; a verifier that cannot be built; a refusal's wording) belongs to
- * `@getloopscale/loopzero-gateway-teams`' descriptor since LoopBot serves Teams through the gateway's webhook
+ * `loopzero-gateway-teams`' descriptor since LoopBot serves Teams through the gateway's webhook
  * handler, and its tests are in that package. What stays here is that LoopBot serves the route.
  */
 describe('composeLoopBot with Teams', () => {

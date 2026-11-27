@@ -1,4 +1,4 @@
-import { WhatsAppAdapter } from '@getloopscale/loopzero-gateway-whatsapp'
+import { WhatsAppAdapter } from 'loopzero-gateway-whatsapp'
 import { describe, expect, it } from 'vitest'
 
 import { adapterBuilders } from '../src/channels/adapter-factory.js'

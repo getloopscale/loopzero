@@ -1,5 +1,5 @@
-import type { SDKAgent } from '@getloopscale/loopzero-sdk'
-import { agentStep, fn, Workflow } from '@getloopscale/loopzero-sdk/workflow'
+import type { SDKAgent } from 'loopzero-sdk'
+import { agentStep, fn, Workflow } from 'loopzero-sdk/workflow'
 import { z } from 'zod'
 
 /** What the `digest` workflow takes: one text, never empty, at most 20000 characters. */

@@ -6,7 +6,7 @@ import {
   type ForeignSetup,
   readForeignSetup,
   type UntranslatedEntry,
-} from '@getloopscale/loopzero-agents/foreign-setup'
+} from 'loopzero-agents/foreign-setup'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { copyFixture, FIXTURE_SECRETS, readHermesSetup } from './migration-fixtures.js'

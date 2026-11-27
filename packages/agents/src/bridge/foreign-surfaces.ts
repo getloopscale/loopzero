@@ -62,7 +62,7 @@ export const WORKFLOW_REFUSAL_REASON =
   `subagents); a workflow file is code, and executing JavaScript found under a caller-supplied ` +
   `directory is a trust decision that belongs to you rather than to this library. The ` +
   `orchestration itself is supported: build the same pipeline with Workflow / agentStep / ` +
-  `createSquad from @getloopscale/loopzero-sdk, which you import explicitly.`
+  `createSquad from loopzero-sdk, which you import explicitly.`
 
 /** What a workflow script is named. `.mjs` and `.cjs` count — the refusal is about execution. */
 const SCRIPT_SUFFIXES = ['.js', '.mjs', '.cjs'] as const
@@ -291,17 +291,19 @@ function afterFenceLine(raw: string, from: number): number | undefined {
 let sdkFencesByLine: boolean | undefined
 
 /**
- * `@getloopscale/loopzero-sdk` 10 replaced the `---\s*\n` regexes with a line-based splitter (the closing fence may
+ * `loopzero-sdk` 10 replaced the `---\s*\n` regexes with a line-based splitter (the closing fence may
  * end the file) and a line parser that skips `#` comment lines and refuses a line with no key. Older
  * SDKs keep the regexes. The version is read once; when it cannot be read the older rules apply.
  */
 function sdkFencesByLines(): boolean {
   if (sdkFencesByLine === undefined) {
     try {
-      const { version } = createRequire(import.meta.url)('@getloopscale/loopzero-sdk/package.json') as {
+      const { version } = createRequire(import.meta.url)('loopzero-sdk/package.json') as {
         version?: string
       }
-      sdkFencesByLine = Number.parseInt(version ?? '', 10) >= 10
+      // The version line restarted at 0.1.0 fencing by line, so every release from there on does.
+      const [major, minor] = (version ?? '').split('.').map((part) => Number.parseInt(part, 10))
+      sdkFencesByLine = major > 0 || minor >= 1
     } catch {
       sdkFencesByLine = false
     }

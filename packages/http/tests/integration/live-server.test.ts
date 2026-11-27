@@ -2,7 +2,7 @@
  * Live Server — TypeScript com @ syntax REAL
  *
  * Brings up an HTTP server and KEEPS IT ALIVE until SIGINT (Ctrl+C).
- * Run with: pnpm --filter @getloopscale/loopzero-http exec vitest run tests/integration/live-server.test.ts
+ * Run with: pnpm --filter loopzero-http exec vitest run tests/integration/live-server.test.ts
  *
  * Then open another terminal and run:
  *   curl localhost:3333/users
@@ -112,7 +112,7 @@ class UsersController {
 
   @Public()
   @Get()
-  @Header('X-Powered-By', '@getloopscale/loopzero-http')
+  @Header('X-Powered-By', 'loopzero-http')
   findAll() {
     return this.svc.findAll()
   }
@@ -167,7 +167,7 @@ class ProductsController {
 class HealthController {
   @Get()
   check() {
-    return { status: 'ok', framework: 'LoopZero', package: '@getloopscale/loopzero-http' }
+    return { status: 'ok', framework: 'LoopZero', package: 'loopzero-http' }
   }
 }
 

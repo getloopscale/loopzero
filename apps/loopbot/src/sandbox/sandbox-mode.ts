@@ -1,5 +1,5 @@
-import { DockerSandbox } from '@getloopscale/loopzero-agents/sandbox'
-import type { DockerRunner, SandboxBackend, SandboxMode } from '@getloopscale/loopzero-agents/sandbox'
+import { DockerSandbox } from 'loopzero-agents/sandbox'
+import type { DockerRunner, SandboxBackend, SandboxMode } from 'loopzero-agents/sandbox'
 
 import { LoopBotConfigError } from '../control-plane/errors.js'
 

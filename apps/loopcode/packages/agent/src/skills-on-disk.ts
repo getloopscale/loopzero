@@ -2,7 +2,7 @@ import { existsSync, readdirSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
-import { checks } from '@getloopscale/loopzero-agents/doctor'
+import { checks } from 'loopzero-agents/doctor'
 
 import { DEFAULT_HOME_DIR } from './config/home-dir.js'
 
@@ -95,7 +95,7 @@ export interface SkillsOnDisk {
  *
  * Measured 2026-09-05, with the same file copied into the project as a positive control: a skill at
  * `~/.loopzero/skills/<name>/SKILL.md`, declared in config, leaves the model with no skill tool at
- * all, while the project copy answers. `@getloopscale/loopzero-sdk@5.0.1` builds every skill root from `cwd`
+ * all, while the project copy answers. `loopzero-sdk@5.0.1` builds every skill root from `cwd`
  * (`SkillsCapability.refresh`), so the operator's root contributes nothing to the resolver.
  *
  * Ignoring that root produced a diagnostic that named a FALSE cause — "declared with no SKILL.md"

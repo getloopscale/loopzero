@@ -7,7 +7,7 @@
  * that rule's arming proof: deliberate probes that violate it, and a control that does not.
  *
  * Probes are written to an OS temp directory, never under `apps/` (NFR-005), with a `node_modules`
- * link to LoopCode's so a control importing `@getloopscale/loopzero-agents` resolves at all; without the link it
+ * link to LoopCode's so a control importing `loopzero-agents` resolves at all; without the link it
  * is unresolved and passes vacuously. Each probe is cruised twice: the JSON run says which rule
  * fired and that the probe was cruised, the `err` run gives the exit code CI sees (the JSON
  * reporter exits 0 even with a violation).
@@ -24,9 +24,9 @@ const RULE = 'proof-imports-only-published-entry-points'
 const SRC_IMPORT = `import * as src from '${join(REPO, 'packages/agents/src/index.ts')}'\nexport const touched = src\n`
 /** The same reach into `src/`, written as a package specifier instead of a path. */
 const SPECIFIER_SRC_IMPORT =
-  "import * as src from '@getloopscale/loopzero-agents/src/index.ts'\nexport const touched = src\n"
+  "import * as src from 'loopzero-agents/src/index.ts'\nexport const touched = src\n"
 const CONTROL_IMPORT =
-  "import { tokenBudgetCompactionStrategy } from '@getloopscale/loopzero-agents'\nexport const touched = tokenBudgetCompactionStrategy\n"
+  "import { tokenBudgetCompactionStrategy } from 'loopzero-agents'\nexport const touched = tokenBudgetCompactionStrategy\n"
 const TIMEOUT_MS = 60_000
 
 type App = 'loopcode' | 'loopbot'
@@ -138,7 +138,7 @@ describe('loopbot refuses a proof import into a package src', () => {
   )
 
   it(
-    'loopbot: a test file importing @getloopscale/loopzero-agents/src by package name fails boundaries',
+    'loopbot: a test file importing loopzero-agents/src by package name fails boundaries',
     () => {
       expectRefused(cruiseProbe('loopbot', 'specifier.test.ts', SPECIFIER_SRC_IMPORT))
     },
@@ -146,7 +146,7 @@ describe('loopbot refuses a proof import into a package src', () => {
   )
 
   it(
-    'loopbot: a test file importing @getloopscale/loopzero-agents passes boundaries',
+    'loopbot: a test file importing loopzero-agents passes boundaries',
     () => {
       // LoopBot's exclusion drops every edge into a dist/ directory, so this control can show
       // only that the probe was cruised and nothing fired, not where the import resolved.
@@ -161,10 +161,10 @@ describe('loopbot refuses a proof import into a package src', () => {
 
 describe('the probes never touch the repository', () => {
   it('probes live outside apps/ and are gone after the run', () => {
-    // The link is what lets a control resolve @getloopscale/loopzero-agents at all; without it the import is
+    // The link is what lets a control resolve loopzero-agents at all; without it the import is
     // unresolved and the control passes having checked nothing.
     const seen = withProbeDir((dir) => {
-      expect(existsSync(join(dir, 'node_modules/@getloopscale/loopzero-agents/package.json'))).toBe(true)
+      expect(existsSync(join(dir, 'node_modules/loopzero-agents/package.json'))).toBe(true)
       return dir
     })
 
@@ -201,7 +201,7 @@ describe('loopcode refuses a proof import into a package src, from source and fr
   )
 
   it(
-    'loopcode: a test file importing @getloopscale/loopzero-agents/src by package name fails depcruise',
+    'loopcode: a test file importing loopzero-agents/src by package name fails depcruise',
     () => {
       // The specifier resolves through the workspace symlink to ../../packages/agents/src, which
       // is the only path shape the rule's to.path names.
@@ -217,7 +217,7 @@ describe('loopcode refuses a proof import into a package src, from source and fr
   )
 
   it(
-    'loopcode: a test file importing @getloopscale/loopzero-agents resolves to dist and passes',
+    'loopcode: a test file importing loopzero-agents resolves to dist and passes',
     () => {
       expect(
         existsSync(join(REPO, 'packages/agents/dist/index.js')),

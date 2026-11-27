@@ -11,7 +11,7 @@
  * first, so the only report that knew the call had failed never reached the wire, and the failure
  * text was published in the SUCCESS field.
  *
- * So these tests mock ONLY `@getloopscale/loopzero-sdk` and assert on what crosses the served boundary. The real
+ * So these tests mock ONLY `loopzero-sdk` and assert on what crosses the served boundary. The real
  * `createSdkAgentStream`, `event-translator`, `sdk-timeline`, `presentUIMessageStream` and
  * `streamAgentUIMessages` run — the last being what `mountAgent` calls. The presenter branch that
  * emits `tool-output-error` already existed and already had a passing unit test; what was missing
@@ -19,7 +19,7 @@
  *
  * ## The fixture is the shipped SDK's own output, not a convenient shape
  *
- * Every event below was read out of `@getloopscale/loopzero-sdk@4.52.1`'s installed bundle, not from its docs:
+ * Every event below was read out of `loopzero-sdk@4.52.1`'s installed bundle, not from its docs:
  *
  * - `dispatchSingleCall` pushes `buildToolUseRunning` (message, `status: 'running'`), then
  *   `runToolWithLifecycle` awaits the `tool-call-started` delta, awaits the `tool-call-completed`
@@ -39,12 +39,12 @@
 import 'reflect-metadata'
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { WireChunk } from '@getloopscale/loopzero-presenter/wire'
+import type { WireChunk } from 'loopzero-presenter/wire'
 
 /** The fake run's timeline — set per test, read inside the hoisted SDK mock. */
 const h = vi.hoisted(() => ({ timeline: [] as unknown[] }))
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Tool: { create: (spec: unknown) => spec },
   Agent: {
     getOrCreate: vi.fn(async (id: string) => ({

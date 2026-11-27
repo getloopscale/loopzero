@@ -57,10 +57,10 @@ describe('generalized .tmpl substitution', () => {
     try {
       scaffold(target, 'sdk-doc-app', 'default')
       const readme = readFileSync(join(target, 'README.md'), 'utf-8')
-      expect(readme).toMatch(/@getloopscale\/loopzero-sdk/)
+      expect(readme).toMatch(/loopzero-sdk/)
       expect(readme).toMatch(/AgentBuilder/)
       // The assertion this replaced demanded the README explain an "operator-deferred"
-      // @getloopscale/loopzero-sdk publish. That publish happened; a doc kept saying `npm install` might
+      // loopzero-sdk publish. That publish happened; a doc kept saying `npm install` might
       // 404. `defineAgent` / `defineAgentTool` went internal in M31 — a scaffold README that
       // teaches them hands the reader code that does not resolve.
       expect(readme).not.toMatch(/operator-deferred/i)

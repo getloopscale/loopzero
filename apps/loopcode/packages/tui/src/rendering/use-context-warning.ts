@@ -6,11 +6,11 @@
  * upward and stays quiet until the level changes again — including after a `/compact`, which drops
  * the level and re-arms it honestly.
  *
- * B-012 — the rise DETECTION now comes from `@getloopscale/loopzero-tui`'s `useRisingEdge`. Three owners, one
+ * B-012 — the rise DETECTION now comes from `loopzero-tui`'s `useRisingEdge`. Three owners, one
  * fact each:
  *
- *   classify  -> `@getloopscale/loopzero-agents/config` (`contextPressure`, and its thresholds)
- *   detect    -> `@getloopscale/loopzero-tui` (`useRisingEdge`)
+ *   classify  -> `loopzero-agents/config` (`contextPressure`, and its thresholds)
+ *   detect    -> `loopzero-tui` (`useRisingEdge`)
  *   speak     -> here (`contextWarning` names `/compact` and says what compaction costs)
  *
  * The middle one was eight hand-written lines with two silent failure modes the library's own
@@ -19,7 +19,7 @@
  */
 import { useRef } from 'react'
 
-import { useRisingEdge } from '@getloopscale/loopzero-tui'
+import { useRisingEdge } from 'loopzero-tui'
 
 import { contextPressure, contextWarning, type ContextPressure } from '../formatting/index.js'
 

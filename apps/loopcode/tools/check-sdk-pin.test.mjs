@@ -1,7 +1,7 @@
 /**
  * Tests for the SDK pin guard.
  *
- * #69 — `package.json` carried an npm-style `overrides` block pinning `@getloopscale/loopzero-sdk` to `^4.63.3`
+ * #69 — `package.json` carried an npm-style `overrides` block pinning `loopzero-sdk` to `^4.63.3`
  * while the effective version was `5.0.0-next.1`. Under pnpm that block is INERT: pnpm reads
  * `pnpm-workspace.yaml`, so the number sat there being wrong and reading as a control that works.
  * The issue's own words: an override nobody needs is worse than none.
@@ -17,21 +17,21 @@ import { disagreement, resolvedDisagreement } from './check-sdk-pin.mjs'
 
 describe('the SDK pin', () => {
   it('test_matching_declarations_pass', () => {
-    expect(disagreement('{"devDependencies":{"@getloopscale/loopzero-sdk":"1.2.3"}}', "overrides:\n  '@getloopscale/loopzero-sdk': 1.2.3\n")).toBeUndefined()
+    expect(disagreement('{"devDependencies":{"loopzero-sdk":"1.2.3"}}', "overrides:\n  'loopzero-sdk': 1.2.3\n")).toBeUndefined()
   })
 
   it('test_a_disagreement_is_reported_with_both_values', () => {
     // The #69 shape, exactly.
     const out = disagreement(
-      '{"devDependencies":{"@getloopscale/loopzero-sdk":"5.0.0-next.1"},"overrides":{"@getloopscale/loopzero-sdk":"^4.63.3"}}',
-      "overrides:\n  '@getloopscale/loopzero-sdk': 5.0.0-next.1\n",
+      '{"devDependencies":{"loopzero-sdk":"5.0.0-next.1"},"overrides":{"loopzero-sdk":"^4.63.3"}}',
+      "overrides:\n  'loopzero-sdk': 5.0.0-next.1\n",
     )
 
     expect(out, 'an npm overrides block pinning a different version was accepted').toContain('^4.63.3')
   })
 
   it('test_a_devDependency_that_drifts_from_the_override_is_reported', () => {
-    const out = disagreement('{"devDependencies":{"@getloopscale/loopzero-sdk":"9.9.9"}}', "overrides:\n  '@getloopscale/loopzero-sdk': 1.2.3\n")
+    const out = disagreement('{"devDependencies":{"loopzero-sdk":"9.9.9"}}', "overrides:\n  'loopzero-sdk': 1.2.3\n")
 
     expect(out).toContain('9.9.9')
     expect(out).toContain('1.2.3')
@@ -40,7 +40,7 @@ describe('the SDK pin', () => {
   it('test_an_absent_override_is_reported_rather_than_passing', () => {
     // Absence of the pin is absence of the guarantee, never a pass — the same rule the mutation
     // detector applies to a report it cannot read.
-    expect(disagreement('{"devDependencies":{"@getloopscale/loopzero-sdk":"1.2.3"}}', 'overrides:\n')).toContain('no `@getloopscale/loopzero-sdk` override')
+    expect(disagreement('{"devDependencies":{"loopzero-sdk":"1.2.3"}}', 'overrides:\n')).toContain('no `loopzero-sdk` override')
   })
 
   it('test_a_repository_that_does_not_declare_the_sdk_is_not_the_guard_s_business', () => {
@@ -52,8 +52,8 @@ describe('the SDK pin', () => {
     // The rule is about the FILE, not the entry. A redundant override is the same defect as a wrong
     // one with a luckier value — both read as a control that works, and neither is read by pnpm.
     const out = disagreement(
-      '{"devDependencies":{"@getloopscale/loopzero-sdk":"1.2.3"},"overrides":{"left-pad":"^1.0.0"}}',
-      "overrides:\n  '@getloopscale/loopzero-sdk': 1.2.3\n",
+      '{"devDependencies":{"loopzero-sdk":"1.2.3"},"overrides":{"left-pad":"^1.0.0"}}',
+      "overrides:\n  'loopzero-sdk': 1.2.3\n",
     )
 
     expect(out).toContain('left-pad')
@@ -64,7 +64,7 @@ describe('the SDK pin', () => {
     // `'5.0.0-next.1'` and `5.0.0-next.1` as the same string, and the raw capture kept the quotes.
     // Found by running it, not by reading it.
     expect(
-      disagreement('{"devDependencies":{"@getloopscale/loopzero-sdk":"5.0.0-next.1"}}', "overrides:\n  '@getloopscale/loopzero-sdk': '5.0.0-next.1'\n"),
+      disagreement('{"devDependencies":{"loopzero-sdk":"5.0.0-next.1"}}', "overrides:\n  'loopzero-sdk': '5.0.0-next.1'\n"),
     ).toBeUndefined()
   })
 })
@@ -72,17 +72,17 @@ describe('the SDK pin', () => {
 /**
  * A THIRD place can pin it now, and the guard has to see it.
  *
- * `packages/agent` declares `@getloopscale/loopzero-sdk` directly since `readSessionMessages` landed (#70): the
- * read side of a resumed session is only reachable from the SDK, and `@getloopscale/loopzero-agents@12.1.0` does
+ * `packages/agent` declares `loopzero-sdk` directly since `readSessionMessages` landed (#70): the
+ * read side of a resumed session is only reachable from the SDK, and `loopzero-agents@12.1.0` does
  * not forward it. That is a real declaration carrying a version, so it is a third number that can
  * drift from the other two — the exact defect #69 was about, one file over.
  */
 describe('#70 — the workspace package that now declares the SDK', () => {
-  const ws = "overrides:\n  '@getloopscale/loopzero-sdk': '5.0.0-next.4'\n"
-  const root = '{"devDependencies":{"@getloopscale/loopzero-sdk":"5.0.0-next.4"}}'
+  const ws = "overrides:\n  'loopzero-sdk': '5.0.0-next.4'\n"
+  const root = '{"devDependencies":{"loopzero-sdk":"5.0.0-next.4"}}'
 
   it('test_a_workspace_pin_that_agrees_is_accepted', () => {
-    const agent = '{"dependencies":{"@getloopscale/loopzero-sdk":"5.0.0-next.4"}}'
+    const agent = '{"dependencies":{"loopzero-sdk":"5.0.0-next.4"}}'
 
     expect(
       disagreement(root, ws, [{ path: 'packages/agent/package.json', json: agent }]),
@@ -90,7 +90,7 @@ describe('#70 — the workspace package that now declares the SDK', () => {
   })
 
   it('test_a_workspace_pin_that_drifts_is_reported_by_path', () => {
-    const agent = '{"dependencies":{"@getloopscale/loopzero-sdk":"5.0.0-next.1"}}'
+    const agent = '{"dependencies":{"loopzero-sdk":"5.0.0-next.1"}}'
 
     const out = disagreement(root, ws, [{ path: 'packages/agent/package.json', json: agent }])
 
@@ -102,7 +102,7 @@ describe('#70 — the workspace package that now declares the SDK', () => {
 
   it('test_a_workspace_that_does_not_declare_it_is_not_a_disagreement', () => {
     // Three of the four packages do not import the SDK, and must not be forced to name it.
-    const other = '{"dependencies":{"@getloopscale/loopzero-agents":"^12.1.0"}}'
+    const other = '{"dependencies":{"loopzero-agents":"^12.1.0"}}'
 
     expect(
       disagreement(root, ws, [{ path: 'packages/tui/package.json', json: other }]),
@@ -121,9 +121,9 @@ describe('#70 — the workspace package that now declares the SDK', () => {
  * The three declarations this file already reconciles are all declarative: they agree with each
  * other while every one of them can be wrong about the tree. Measured 2026-09-07:
  *
- *   package.json          @getloopscale/loopzero-agents  13.0.0-next.3
- *   pnpm-workspace.yaml   @getloopscale/loopzero-agents  13.0.0-next.3
- *   node_modules          @getloopscale/loopzero-agents  13.0.0-next.2      ← what actually ran
+ *   package.json          loopzero-agents  13.0.0-next.3
+ *   pnpm-workspace.yaml   loopzero-agents  13.0.0-next.3
+ *   node_modules          loopzero-agents  13.0.0-next.2      ← what actually ran
  *
  * `pnpm install --force` reported success and left the older copy in place, because the
  * `minimumReleaseAge` supply-chain policy rejected the newer entry and the default path swallowed
@@ -137,8 +137,8 @@ describe('#70 — the workspace package that now declares the SDK', () => {
 describe('#120 — the declared pin and the resolved tree', () => {
   it('test_an_exact_pin_that_does_not_match_the_resolved_copy_is_reported', () => {
     const found = resolvedDisagreement(
-      [{ path: 'package.json', name: '@getloopscale/loopzero-agents', version: '13.0.0-next.3' }],
-      new Map([['@getloopscale/loopzero-agents', '13.0.0-next.2']]),
+      [{ path: 'package.json', name: 'loopzero-agents', version: '13.0.0-next.3' }],
+      new Map([['loopzero-agents', '13.0.0-next.2']]),
     )
     expect(found).toMatch(/13\.0\.0-next\.3/)
     expect(found).toMatch(/13\.0\.0-next\.2/)
@@ -148,20 +148,20 @@ describe('#120 — the declared pin and the resolved tree', () => {
     // Anti-vacuity. A rule that reported on every pin would satisfy the arm above and fail every run.
     expect(
       resolvedDisagreement(
-        [{ path: 'package.json', name: '@getloopscale/loopzero-sdk', version: '5.3.0' }],
-        new Map([['@getloopscale/loopzero-sdk', '5.3.0']]),
+        [{ path: 'package.json', name: 'loopzero-sdk', version: '5.3.0' }],
+        new Map([['loopzero-sdk', '5.3.0']]),
       ),
     ).toBeUndefined()
   })
 
   it('test_a_RANGE_is_not_checked_by_equality', () => {
     // The design decision, and the one that would make this guard noise if it were wrong. Three of
-    // the five `@getloopscale/loopzero-*` declarations here are ranges (`^0.2.1`, `^0.8.0`, `^0.80.0`). A range
+    // the five `loopzero-*` declarations here are ranges (`^0.2.1`, `^0.8.0`, `^0.80.0`). A range
     // resolving ABOVE its floor is the range working, not drift. Only an exact pin asserts identity.
     expect(
       resolvedDisagreement(
-        [{ path: 'packages/tui/package.json', name: '@getloopscale/loopzero-tui', version: '^0.80.0' }],
-        new Map([['@getloopscale/loopzero-tui', '0.81.4']]),
+        [{ path: 'packages/tui/package.json', name: 'loopzero-tui', version: '^0.80.0' }],
+        new Map([['loopzero-tui', '0.81.4']]),
       ),
     ).toBeUndefined()
   })
@@ -171,7 +171,7 @@ describe('#120 — the declared pin and the resolved tree', () => {
     // missing entries, and reads as "the pin is honoured" — the direction this guard exists to
     // refuse.
     const found = resolvedDisagreement(
-      [{ path: 'package.json', name: '@getloopscale/loopzero-agents', version: '13.0.0-next.3' }],
+      [{ path: 'package.json', name: 'loopzero-agents', version: '13.0.0-next.3' }],
       new Map(),
     )
     expect(found).toMatch(/not installed|no resolved copy/i)
@@ -180,21 +180,21 @@ describe('#120 — the declared pin and the resolved tree', () => {
   it('test_a_version_inside_a_yaml_comment_is_not_read_as_the_override', () => {
     // The regex scanned the whole file and took the FIRST match, so a comment mentioning the package
     // with a version outranked the override twenty lines below it. Measured in CI on 2026-09-13: a
-    // comment recording WHY the override exists — `@getloopscale/loopzero-agents@14.0.0` declares
-    // `@getloopscale/loopzero-sdk: ^5.3.0` — made the gate report a disagreement between 5.6.0 and a string it had
+    // comment recording WHY the override exists — `loopzero-agents@14.0.0` declares
+    // `loopzero-sdk: ^5.3.0` — made the gate report a disagreement between 5.6.0 and a string it had
     // read out of prose, complete with the trailing backtick and comma.
     //
     // The failure direction is what makes it worth a test rather than a reworded comment: the gate
     // exists to catch a real pin drift, and a parser this easy to distract fails on the commit that
     // documents the override and passes on the one that breaks it.
     const yaml = [
-      '# `@getloopscale/loopzero-agents@14.0.0` declares `@getloopscale/loopzero-sdk: ^5.3.0`, and stable 5.x exists since 5.3.0.',
+      '# `loopzero-agents@14.0.0` declares `loopzero-sdk: ^5.3.0`, and stable 5.x exists since 5.3.0.',
       'overrides:',
-      "  '@getloopscale/loopzero-sdk': '5.6.0'",
+      "  'loopzero-sdk': '5.6.0'",
     ].join('\n')
 
     expect(
-      disagreement(JSON.stringify({ dependencies: { '@getloopscale/loopzero-sdk': '5.6.0' } }), yaml),
+      disagreement(JSON.stringify({ dependencies: { 'loopzero-sdk': '5.6.0' } }), yaml),
     ).toBeUndefined()
   })
 
@@ -202,13 +202,13 @@ describe('#120 — the declared pin and the resolved tree', () => {
     // The control. Ignoring comments must not turn the gate off — a genuine drift beneath the same
     // comment still has to fail, or the fix would have removed the check instead of repairing it.
     const yaml = [
-      '# `@getloopscale/loopzero-agents@14.0.0` declares `@getloopscale/loopzero-sdk: ^5.3.0`.',
+      '# `loopzero-agents@14.0.0` declares `loopzero-sdk: ^5.3.0`.',
       'overrides:',
-      "  '@getloopscale/loopzero-sdk': '5.4.0'",
+      "  'loopzero-sdk': '5.4.0'",
     ].join('\n')
 
     expect(
-      disagreement(JSON.stringify({ dependencies: { '@getloopscale/loopzero-sdk': '5.6.0' } }), yaml),
+      disagreement(JSON.stringify({ dependencies: { 'loopzero-sdk': '5.6.0' } }), yaml),
     ).toMatch(/5\.4\.0/)
   })
 })

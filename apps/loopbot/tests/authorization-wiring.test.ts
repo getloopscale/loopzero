@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
-import type { PlatformName } from '@getloopscale/loopzero-gateway'
+import type { PlatformName } from 'loopzero-gateway'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import type { PlatformBuild } from '../src/channels/channel-loop.js'

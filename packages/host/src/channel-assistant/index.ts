@@ -3,7 +3,7 @@ import {
   createWebhookHandler,
   maskSecrets,
   redactSecrets,
-} from '@getloopscale/loopzero-gateway'
+} from 'loopzero-gateway'
 import type {
   AccessPolicyOptions,
   BasePlatformAdapter,
@@ -12,9 +12,9 @@ import type {
   GatewayHook,
   MessageEvent,
   PlatformName,
-} from '@getloopscale/loopzero-gateway'
-import { Agent, Security } from '@getloopscale/loopzero-sdk'
-import type { GenerationStore, SDKAgent, SessionPool } from '@getloopscale/loopzero-sdk'
+} from 'loopzero-gateway'
+import { Agent, Security } from 'loopzero-sdk'
+import type { GenerationStore, SDKAgent, SessionPool } from 'loopzero-sdk'
 
 import { createAppHost } from '../app-host/app-host.js'
 import type { AppHost, AppHostCloseResult, SignalSource } from '../app-host/app-host.js'
@@ -43,7 +43,7 @@ export interface AgentLease {
 
 /**
  * Builds the reply handler over the owned pool, for example with `createAgentHandler` from
- * `@getloopscale/loopzero-gateway-agent`: `({ agentFor, secrets }) => createAgentHandler({ agentFor, secrets, ...reply })`.
+ * `loopzero-gateway-agent`: `({ agentFor, secrets }) => createAgentHandler({ agentFor, secrets, ...reply })`.
  */
 export type ReplyHandlerFactory = (args: {
   readonly agentFor: (event: MessageEvent) => Promise<AgentLease>

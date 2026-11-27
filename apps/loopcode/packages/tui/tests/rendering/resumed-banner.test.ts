@@ -11,7 +11,7 @@
  * mid-session `/resume` left it false, so the one place that could have said so said nothing.
  *
  * WHAT THIS DOES NOT DO, and the issue's acceptance criterion asks for it: render the history
- * itself. That needs two things `@getloopscale/loopzero-sdk@4.63.4-next.0` and `@getloopscale/loopzero-tui@0.79.0` do not offer
+ * itself. That needs two things `loopzero-sdk@4.63.4-next.0` and `loopzero-tui@0.79.0` do not offer
  * publicly — `readSessionMessages` exists in the SDK's compiled code but not in its `.d.ts`, and the
  * toolkit exposes no way to seed `agent.thread`. Both are filed upstream. Reaching into
  * `dist/chunk-*.js` to get at the first would be a private contract this product cannot hold.

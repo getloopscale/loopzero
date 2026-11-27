@@ -2,9 +2,9 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseEnv } from 'node:util'
 
-import { loadProjectEnv, SOVEREIGN_ENV_KEYS } from '@getloopscale/loopzero-sdk'
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
-import { resolveProfile } from '@getloopscale/loopzero-sdk/persistence'
+import { loadProjectEnv, SOVEREIGN_ENV_KEYS } from 'loopzero-sdk'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
+import { resolveProfile } from 'loopzero-sdk/persistence'
 
 import { resolveSecretRefs } from '../auth/secret-refs.js'
 
@@ -55,7 +55,7 @@ export class BootstrapStepError extends LoopZeroAgentError {
 
   constructor(step: string, cause: unknown) {
     const detail = cause instanceof Error ? cause.message : String(cause)
-    super(`[@getloopscale/loopzero-agents] bootstrap step "${step}" failed: ${detail}`, {
+    super(`[loopzero-agents] bootstrap step "${step}" failed: ${detail}`, {
       code: 'bootstrap_step_failed',
       isRetryable: false,
       cause,
@@ -69,7 +69,7 @@ export class BootstrapNotRunError extends LoopZeroAgentError {
   override readonly name = 'BootstrapNotRunError'
 
   constructor(caller: string) {
-    super(`[@getloopscale/loopzero-agents] ${caller} was called before the app bootstrap completed`, {
+    super(`[loopzero-agents] ${caller} was called before the app bootstrap completed`, {
       code: 'bootstrap_not_run',
       isRetryable: false,
     })
@@ -80,7 +80,7 @@ export function defineAppBootstrap(steps: readonly BootstrapStep[]): AppBootstra
   const seen = new Set<string>()
   for (const step of steps) {
     if (seen.has(step.name)) {
-      throw new Error(`[@getloopscale/loopzero-agents] defineAppBootstrap: duplicate step name "${step.name}"`)
+      throw new Error(`[loopzero-agents] defineAppBootstrap: duplicate step name "${step.name}"`)
     }
     seen.add(step.name)
   }
@@ -215,7 +215,7 @@ export class SdkHomeConflictError extends LoopZeroAgentError {
   readonly variable: string
 
   constructor(variable: string) {
-    super(`[@getloopscale/loopzero-agents] ${variable} is already set; sdkHomeStep refuses to override it`, {
+    super(`[loopzero-agents] ${variable} is already set; sdkHomeStep refuses to override it`, {
       code: 'sdk_home_conflict',
       isRetryable: false,
     })

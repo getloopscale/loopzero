@@ -1,4 +1,4 @@
-import type { SourceOrigin } from '@getloopscale/loopzero-agents/auth'
+import type { SourceOrigin } from 'loopzero-agents/auth'
 
 /** `dotenvKeys` are the names the bootstrap's project-env step actually loaded from the `.env`. */
 export function describeSource(

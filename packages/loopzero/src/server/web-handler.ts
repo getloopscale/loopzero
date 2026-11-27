@@ -42,13 +42,13 @@ import type { z } from 'zod'
 import { clientSafeErrorEnvelope } from '../core/contracts/client-safe-error.js'
 import { envelopeCodeToStatus } from '../core/contracts/envelope-code-to-status.js'
 import type { LoopZeroErrorEnvelope } from '../core/contracts/error-envelope.js'
+import { LoopZeroError } from '../core/contracts/loopzero-error.js'
 import {
   evaluateRoutePolicy,
   subjectFromContext,
   type RoutePolicy,
 } from '../core/contracts/route-policy.js'
 import { serverErrorToEnvelope } from '../core/contracts/server-error-to-envelope.js'
-import { LoopZeroError } from '../core/contracts/loopzero-error.js'
 
 import { isZodLike } from './http/execute-stages.js'
 import { validateRouteInput } from './http/validate-route-input.js'

@@ -1,4 +1,4 @@
-/** Sub-path entry: @getloopscale/loopzero-agents/mcp-relay — expose local tools to a hosted MCP client. */
+/** Sub-path entry: loopzero-agents/mcp-relay — expose local tools to a hosted MCP client. */
 export {
   createMcpRelayServer,
   MCP_PATH,
@@ -14,4 +14,4 @@ export {
   type McpRelayConnectorOptions,
   type RelayTool,
 } from './mcp-relay/connector.js'
-export type { Grant, GrantStore } from '@getloopscale/loopzero-http/guards'
+export type { Grant, GrantStore } from 'loopzero-http/guards'

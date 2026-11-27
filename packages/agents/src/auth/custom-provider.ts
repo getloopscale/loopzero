@@ -1,5 +1,5 @@
-import { Provider } from '@getloopscale/loopzero-sdk'
-import type { Plugin, ProviderProfile } from '@getloopscale/loopzero-sdk'
+import { Provider } from 'loopzero-sdk'
+import type { Plugin, ProviderProfile } from 'loopzero-sdk'
 
 import type { CustomProviderConfig } from './resolve-credential.js'
 

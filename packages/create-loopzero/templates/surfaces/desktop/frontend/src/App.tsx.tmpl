@@ -10,9 +10,9 @@ import {
   ThemeSwitcher,
   type UIMessage,
   type QuickAction,
-} from '@getloopscale/loopzero-ui'
+} from 'loopzero-ui'
 import { Button } from '@getloopscale/ui'
-import { createTauriChannelSource, type TauriCore } from '@getloopscale/loopzero-tauri'
+import { createTauriChannelSource, type TauriCore } from 'loopzero-tauri'
 import { Bot, Minus, Plus, Sparkles, Square, X } from 'lucide-react'
 import { ChannelTransport, useAgent } from 'loopzero/client'
 
@@ -20,12 +20,12 @@ import { AGENT } from '../../shared/agent'
 
 /**
  * M47 — the desktop webview renders the SAME agent-chat surface as the default web scaffold, from the exact
- * same `@getloopscale/loopzero-ui` components (`ChatThread` / `ChatMessage` / `ChatComposer` / `AgentStreaming` /
+ * same `loopzero-ui` components (`ChatThread` / `ChatMessage` / `ChatComposer` / `AgentStreaming` /
  * `AgentErrorCard` / `QuickActionChips`). The ONLY difference from web is the transport: a `ChannelTransport`
- * whose source is `@getloopscale/loopzero-tauri`'s `createTauriChannelSource` (the Tauri `Channel`/`invoke` bridge) instead
+ * whose source is `loopzero-tauri`'s `createTauriChannelSource` (the Tauri `Channel`/`invoke` bridge) instead
  * of an HTTP path — `useAgent` is transport-agnostic, so the UI code is identical.
  *
- * `@getloopscale/loopzero-ui` components ship their own styles in the precompiled `styles.css`, so they render styled with
+ * `loopzero-ui` components ship their own styles in the precompiled `styles.css`, so they render styled with
  * no Tailwind toolchain here; the app-level LAYOUT uses inline styles (reading the theme CSS vars, so
  * `ThemeSwitcher` still cascades) because the desktop bundle is plain Vite, not the framework's Tailwind build.
  */
@@ -77,7 +77,7 @@ const STARTERS: QuickAction[] = [
 ]
 
 // App-level layout in inline styles (the desktop bundle has no Tailwind). Colors read the theme CSS vars
-// `@getloopscale/loopzero-ui` sets — and those vars are `oklch()` colors, so wrap them in `color-mix(in oklch, …)` for
+// `loopzero-ui` sets — and those vars are `oklch()` colors, so wrap them in `color-mix(in oklch, …)` for
 // alpha (NOT `hsl(var(--x) / a)`, which is invalid CSS and silently renders transparent).
 const styles = {
   page: {
@@ -146,14 +146,14 @@ export function App(): ReactElement {
       {/* Window controls need :hover feedback — inline styles can't do pseudo-classes, so the button
           appearance (incl. hover, and the classic red close) lives in this small stylesheet. */}
       <style>{`
-        .tk-winbtn {
+        .lz-winbtn {
           display: inline-flex; align-items: center; justify-content: center;
           width: 20px; height: 20px; border: none; border-radius: 6px;
           background: transparent; color: var(--muted-foreground); cursor: pointer;
           transition: background 0.12s ease, color 0.12s ease;
         }
-        .tk-winbtn:hover { background: color-mix(in oklch, var(--foreground) 12%, transparent); color: var(--foreground); }
-        .tk-winbtn--close:hover { background: #e5484d; color: #fff; }
+        .lz-winbtn:hover { background: color-mix(in oklch, var(--foreground) 12%, transparent); color: var(--foreground); }
+        .lz-winbtn--close:hover { background: #E8705F; color: #111415; }
       `}</style>
       <div style={styles.page}>
         {/* Frameless title bar: `data-tauri-drag-region` makes the whole strip drag the window; the
@@ -168,7 +168,7 @@ export function App(): ReactElement {
             <ThemeSwitcher />
             <button
               type="button"
-              className="tk-winbtn"
+              className="lz-winbtn"
               onClick={minimizeWindow}
               aria-label="Minimize"
               title="Minimize"
@@ -177,7 +177,7 @@ export function App(): ReactElement {
             </button>
             <button
               type="button"
-              className="tk-winbtn"
+              className="lz-winbtn"
               onClick={maximizeWindow}
               aria-label="Maximize"
               title="Maximize"
@@ -186,7 +186,7 @@ export function App(): ReactElement {
             </button>
             <button
               type="button"
-              className="tk-winbtn tk-winbtn--close"
+              className="lz-winbtn lz-winbtn--close"
               onClick={closeWindow}
               aria-label="Close"
               title="Close"

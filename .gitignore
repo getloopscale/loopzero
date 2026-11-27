@@ -5,7 +5,7 @@ node_modules/
 # loopzero-ui link mode backup (ADR 0020) — never commit a backup workspace file
 pnpm-workspace.yaml.bak
 
-# SWC loader temp files (@getloopscale/loopzero-http-decorators)
+# SWC loader temp files (loopzero-http-decorators)
 *.__decorated__.mjs
 
 # Build output

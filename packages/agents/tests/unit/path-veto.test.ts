@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, realpathSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { SandboxProvider } from '@getloopscale/loopzero-sdk/sandbox'
+import type { SandboxProvider } from 'loopzero-sdk/sandbox'
 import { describe, expect, it } from 'vitest'
 
 import { createPathVetoPlugin, vetoPathCall } from '../../src/tools/path-veto.js'

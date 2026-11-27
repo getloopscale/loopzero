@@ -1,5 +1,5 @@
-import { createChannels, createFileCredentialStore } from '@getloopscale/loopzero-gateway'
-import type { BasePlatformAdapter, CredentialStore } from '@getloopscale/loopzero-gateway'
+import { createChannels, createFileCredentialStore } from 'loopzero-gateway'
+import type { BasePlatformAdapter, CredentialStore } from 'loopzero-gateway'
 
 import type { PlatformBuild } from './channel-loop.js'
 import { descriptorFor, isBaileys } from './platforms.js'

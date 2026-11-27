@@ -1,4 +1,4 @@
-import type { CustomTool, Plugin } from '@getloopscale/loopzero-sdk'
+import type { CustomTool, Plugin } from 'loopzero-sdk'
 import { describe, expect, it, vi } from 'vitest'
 
 import {
@@ -31,7 +31,7 @@ function spyTool(name: string): CustomTool & { handler: ReturnType<typeof vi.fn>
   }
 }
 
-describe('createCodeMode on @getloopscale/loopzero-agents/code-mode', () => {
+describe('createCodeMode on loopzero-agents/code-mode', () => {
   it('refuses a config without onPermissionRequest', () => {
     expect(() =>
       createCodeMode({ tools: [spyTool('read_file')], sandbox: toySandbox() } as never),

@@ -23,7 +23,7 @@
  *
  * ## Why the framework's capability layer rather than our own composer
  *
- * Parsimony ladder rung 4: `@getloopscale/loopzero-agents` already publishes `Capability`, `applyCapabilities`
+ * Parsimony ladder rung 4: `loopzero-agents` already publishes `Capability`, `applyCapabilities`
  * and `CapabilityPreset`, and they are present in the INSTALLED build — verified by execution, not
  * by reading the reference source, which is ahead of its own published dist. Writing a second
  * composer here would be the duplication this item exists to remove.
@@ -33,19 +33,19 @@
  * when two members declare the same scalar differently.
  */
 import type { ApprovalPolicy } from '../config/config.js'
-import { createPermissionsPlugin, onAskForPolicy } from '@getloopscale/loopzero-agents'
-import { permissionRulesFromLayers } from '@getloopscale/loopzero-agents/config'
-import type { PermissionRule } from '@getloopscale/loopzero-sdk'
+import { createPermissionsPlugin, onAskForPolicy } from 'loopzero-agents'
+import { permissionRulesFromLayers } from 'loopzero-agents/config'
+import type { PermissionRule } from 'loopzero-sdk'
 import { settingsReport } from '../config/settings-load.js'
-import type { Plugin } from '@getloopscale/loopzero-agents'
+import type { Plugin } from 'loopzero-agents'
 import {
   CapabilityPreset,
   ModelCapability,
   ToolsCapability,
   declareAgentShape,
   shapeToolsAsCustomTools,
-} from '@getloopscale/loopzero-agents'
-import type { Capability, CustomTool } from '@getloopscale/loopzero-agents'
+} from 'loopzero-agents'
+import type { Capability, CustomTool } from 'loopzero-agents'
 
 import type { ReasoningEffort } from '../config/index.js'
 import type { ToolRegistry } from '../tools/index.js'
@@ -132,7 +132,7 @@ export function reviewerShape(ctx: SpecContext): AgentShape {
  *
  * ## What this joins
  *
- * `translateSettings` has rendered the block into `PermissionRule[]` since `@getloopscale/loopzero-agents@14.0.0`,
+ * `translateSettings` has rendered the block into `PermissionRule[]` since `loopzero-agents@14.0.0`,
  * `reportOne` used to discard the result, and nothing built an engine. Measured 2026-09-17 beside
  * Claude Code on byte-identical configuration: it refused a `Read(./off-limits.txt)` deny rule and
  * this product answered with the file's contents.
@@ -142,7 +142,7 @@ export function reviewerShape(ctx: SpecContext): AgentShape {
  * The rules reach the plugin with the right tool name and the right argument — verified end to end on
  * the real binary. What has not been observed is the SDK's `pre_tool_call` seam vetoing a CUSTOM tool:
  * a `deny` on `Read` was carried and the call still returned `{"ok":true,...}`. That last joint lives
- * in `@getloopscale/loopzero-sdk`, which is published from another repository, and is tracked on #736 with the
+ * in `loopzero-sdk`, which is published from another repository, and is tracked on #736 with the
  * measurement. Nothing here pretends otherwise.
  */
 /** The text a tool no `permissions` rule matched is refused with: names `permissions.allow` and `approval_policy="never"`. */

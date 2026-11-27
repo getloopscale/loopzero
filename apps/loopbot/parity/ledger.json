@@ -258,15 +258,15 @@
     "status": "shipped",
     "check": {
       "path": "apps/loopbot/tests/live/surfaces.live.test.ts",
-      "test": "the desktop reaches the running instance through @getloopscale/loopzero-tauri, interrupted and redirected, for OC-36"
+      "test": "the desktop reaches the running instance through loopzero-tauri, interrupted and redirected, for OC-36"
     },
     "verified_on": "2026-10-31",
-    "note": "desktop part only, on Linux: @getloopscale/loopzero-tauri's transport and the real built sidecar process against one running instance, a stop through cancelCommand and a redirect on the same session; the template's Rust shell (cancel_turn) is not compiled here (no cargo on the host), and macOS, Windows and ChromeOS are not exercised; last run green at c8e6c66d"
+    "note": "desktop part only, on Linux: loopzero-tauri's transport and the real built sidecar process against one running instance, a stop through cancelCommand and a redirect on the same session; the template's Rust shell (cancel_turn) is not compiled here (no cargo on the host), and macOS, Windows and ChromeOS are not exercised; last run green at c8e6c66d"
   },
   {
     "id": "OC-37",
     "status": "out",
-    "reason": "A native desktop app per operating system is a product of its own; the desktop stays in through @getloopscale/loopzero-tauri.",
+    "reason": "A native desktop app per operating system is a product of its own; the desktop stays in through loopzero-tauri.",
     "declared_by": "human/paulo",
     "declared_on": "2026-10-06",
     "declared_at": "apps/loopbot/parity/decisions-2026-10-06.md"
@@ -274,7 +274,7 @@
   {
     "id": "OC-38",
     "status": "out",
-    "reason": "Native mobile apps and device nodes are a product of their own; the desktop stays in through @getloopscale/loopzero-tauri.",
+    "reason": "Native mobile apps and device nodes are a product of their own; the desktop stays in through loopzero-tauri.",
     "declared_by": "human/paulo",
     "declared_on": "2026-10-04",
     "declared_at": "docs/wiki/product/objectives.md:222"
@@ -282,7 +282,7 @@
   {
     "id": "OC-39",
     "status": "out",
-    "reason": "Native mobile apps and device nodes are a product of their own; the desktop stays in through @getloopscale/loopzero-tauri.",
+    "reason": "Native mobile apps and device nodes are a product of their own; the desktop stays in through loopzero-tauri.",
     "declared_by": "human/paulo",
     "declared_on": "2026-10-04",
     "declared_at": "docs/wiki/product/objectives.md:222"
@@ -290,7 +290,7 @@
   {
     "id": "OC-40",
     "status": "out",
-    "reason": "A native companion app per operating system is a product of its own; the desktop stays in through @getloopscale/loopzero-tauri.",
+    "reason": "A native companion app per operating system is a product of its own; the desktop stays in through loopzero-tauri.",
     "declared_by": "human/paulo",
     "declared_on": "2026-10-06",
     "declared_at": "apps/loopbot/parity/decisions-2026-10-06.md"
@@ -302,7 +302,7 @@
   {
     "id": "OC-42",
     "status": "out",
-    "reason": "Native mobile apps and device nodes are a product of their own; the desktop stays in through @getloopscale/loopzero-tauri.",
+    "reason": "Native mobile apps and device nodes are a product of their own; the desktop stays in through loopzero-tauri.",
     "declared_by": "human/paulo",
     "declared_on": "2026-10-04",
     "declared_at": "docs/wiki/product/objectives.md:222"
@@ -310,7 +310,7 @@
   {
     "id": "OC-43",
     "status": "out",
-    "reason": "Native mobile apps and device nodes are a product of their own; the desktop stays in through @getloopscale/loopzero-tauri.",
+    "reason": "Native mobile apps and device nodes are a product of their own; the desktop stays in through loopzero-tauri.",
     "declared_by": "human/paulo",
     "declared_on": "2026-10-04",
     "declared_at": "docs/wiki/product/objectives.md:222"
@@ -479,7 +479,7 @@
       "path": "apps/loopbot/tests/live/workflows.live.test.ts",
       "test": "a real model runs the two-step digest workflow for OC-66"
     },
-    "note": "B-387 verification pending: no named real-model passing run is recorded here. The sandbox cannot verify the chat-to-workflow live condition without model credentials; offline checks do not establish shipment. the check covers the typed pipeline: the committed two-step digest workflow (an agent step that drafts, then a step whose output schema types the points), run from a /control turn through the digest tool on a fresh tool-less draft agent per call; the committed triage workflow adds the JSON-only llm-task step (Agent.generateObject with shell withheld and memory off, schema-checked) and an approval step that suspends and is resumed by the triage_resume tool with the run id the model was given (@getloopscale/loopzero-sdk 5.14.0); only the /control agent holds the tool, and chat-reply agents hold none"
+    "note": "B-387 verification pending: no named real-model passing run is recorded here. The sandbox cannot verify the chat-to-workflow live condition without model credentials; offline checks do not establish shipment. the check covers the typed pipeline: the committed two-step digest workflow (an agent step that drafts, then a step whose output schema types the points), run from a /control turn through the digest tool on a fresh tool-less draft agent per call; the committed triage workflow adds the JSON-only llm-task step (Agent.generateObject with shell withheld and memory off, schema-checked) and an approval step that suspends and is resumed by the triage_resume tool with the run id the model was given (loopzero-sdk 5.14.0); only the /control agent holds the tool, and chat-reply agents hold none"
   },
   {
     "id": "OC-67",
@@ -493,7 +493,7 @@
       "test": "a real model calls a tool from a stdio MCP server"
     },
     "verified_on": "2026-10-31",
-    "note": "MCP servers come from the LOOPBOT_EXTERNAL_TOOLS file, through the SDK's mcpServers option; stdio and HTTP servers work, HTTP with credentials in headers; OAuth through auth is refused at start because @getloopscale/loopzero-sdk 5.11.0 ignores it (B-680); serving LoopBot's own tools over MCP waits on B-682; only the /control agent holds these tools, and chat-reply agents hold none"
+    "note": "MCP servers come from the LOOPBOT_EXTERNAL_TOOLS file, through the SDK's mcpServers option; stdio and HTTP servers work, HTTP with credentials in headers; OAuth through auth is refused at start because loopzero-sdk 5.11.0 ignores it (B-680); serving LoopBot's own tools over MCP waits on B-682; only the /control agent holds these tools, and chat-reply agents hold none"
   },
   {
     "id": "OC-68",
@@ -551,7 +551,7 @@
   {
     "id": "OC-75",
     "status": "open",
-    "note": "built and pinned to @getloopscale/loopzero-sdk 5.14.0 (which imports a trusted manifest entry): PLUGIN.md parser, defineLoopBotPlugin, installPlugin (copy plus trust record) and LOOPBOT_PLUGIN_WORKSPACE for the /control agent; tests/plugins.test.ts proves offline, on the real SDK and a stub model, that an installed plugin's tool is advertised and run; open because no end-to-end check against a real model exists yet, and one cannot be recorded as passing until it has been run"
+    "note": "built and pinned to loopzero-sdk 5.14.0 (which imports a trusted manifest entry): PLUGIN.md parser, defineLoopBotPlugin, installPlugin (copy plus trust record) and LOOPBOT_PLUGIN_WORKSPACE for the /control agent; tests/plugins.test.ts proves offline, on the real SDK and a stub model, that an installed plugin's tool is advertised and run; open because no end-to-end check against a real model exists yet, and one cannot be recorded as passing until it has been run"
   },
   {
     "id": "OC-76",
@@ -772,7 +772,7 @@
   {
     "id": "OC-106",
     "status": "open",
-    "note": "not shipped, no live check run: a typing indicator is shown through the adapter's startTyping/stopTyping while a turn or /goal runs (offline tests only); typingMode and per-channel ackReaction are not built, the installed @getloopscale/loopzero-gateway has no reaction API"
+    "note": "not shipped, no live check run: a typing indicator is shown through the adapter's startTyping/stopTyping while a turn or /goal runs (offline tests only); typingMode and per-channel ackReaction are not built, the installed loopzero-gateway has no reaction API"
   },
   {
     "id": "H-1",
@@ -782,7 +782,7 @@
       "test": "the TUI and the desktop share one conversation, each interrupted and redirected, for H-1"
     },
     "verified_on": "2026-10-31",
-    "note": "the Ink TUI on @getloopscale/loopzero-tui: multiline input, slash completion (/interrupt, /new, /quit), streamed text and a tool card, Esc to interrupt and a redirect that keeps the conversation; the code word given in the TUI is answered from the desktop on the same session; the tool card is checked by the name the card draws (ReadFile), which the prompt cannot supply, and the live run was repeated green at 7cb01c1e after that check replaced one the echoed prompt satisfied, and again at c8e6c66d, the tree with the later MCP/ACP and browser items landed"
+    "note": "the Ink TUI on loopzero-tui: multiline input, slash completion (/interrupt, /new, /quit), streamed text and a tool card, Esc to interrupt and a redirect that keeps the conversation; the code word given in the TUI is answered from the desktop on the same session; the tool card is checked by the name the card draws (ReadFile), which the prompt cannot supply, and the live run was repeated green at 7cb01c1e after that check replaced one the echoed prompt satisfied, and again at c8e6c66d, the tree with the later MCP/ACP and browser items landed"
   },
   {
     "id": "H-2",

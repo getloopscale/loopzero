@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { render, screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
-import { ChatThread, ChatMessage } from '@getloopscale/loopzero-ui'
+import { ChatThread, ChatMessage } from 'loopzero-ui'
 import { type UIMessage } from 'loopzero/client'
 
 import { toRenderable } from './lib/renderable'
 import Page from './page'
 
 /**
- * Guards the chat page against `@getloopscale/loopzero-ui` API drift (issue #80): a fresh scaffold
+ * Guards the chat page against `loopzero-ui` API drift (issue #80): a fresh scaffold
  * must both type-check AND render. Renders the real React tree in jsdom.
  */
 describe('default chat page', () => {

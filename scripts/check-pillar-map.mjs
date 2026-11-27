@@ -195,7 +195,7 @@ function provenRowProblem(row, records) {
   }
   const absolute = resolve(ROOT, row.file)
   if (!existsSync(absolute)) return 'file does not exist'
-  // The path is checked as spelled, and a link can make it lie: apps/<app>/node_modules/@getloopscale/loopzero-*
+  // The path is checked as spelled, and a link can make it lie: apps/<app>/node_modules/loopzero-*
   // links to packages/*, so a framework test would pass as an app proof. Its real location decides.
   if (!realpathSync(absolute).startsWith(realpathSync(resolve(ROOT, 'apps', row.app)) + sep)) {
     return `file resolves outside apps/${row.app}`

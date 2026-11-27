@@ -6,11 +6,11 @@
  *
  * `preview.yml` publishes EVERY publishable package in one `pkg-pr-new` invocation, and pkg.pr.new
  * rewrites the internal dependencies of everything in one invocation to preview URLs. So the preview
- * of `@getloopscale/loopzero-agents` declares `@getloopscale/loopzero-presenter` as a URL rather than a registry range, that URL
+ * of `loopzero-agents` declares `loopzero-presenter` as a URL rather than a registry range, that URL
  * is a SUBdependency from the consumer's side, and pnpm 11 ships `blockExoticSubdeps: true` by
  * default:
  *
- *     [ERR_PNPM_EXOTIC_SUBDEP] Exotic dependency "@getloopscale/loopzero-presenter" (resolved via url) is not
+ *     [ERR_PNPM_EXOTIC_SUBDEP] Exotic dependency "loopzero-presenter" (resolved via url) is not
  *     allowed in subdependencies when blockExoticSubdeps is enabled
  *
  * The preview exists so a sibling repository can verify a fix before a release; that is exactly the
@@ -26,7 +26,7 @@
  * Scoping to the touched packages keeps both properties:
  *
  *   - change inside one package  -> one package in the invocation -> siblings stay on registry
- *     ranges (measured: `pnpm pack` writes `"@getloopscale/loopzero-presenter": "0.8.0"` from `workspace:*`), and
+ *     ranges (measured: `pnpm pack` writes `"loopzero-presenter": "0.8.0"` from `workspace:*`), and
  *     the preview installs under a default pnpm 11;
  *   - change spanning two        -> both in the invocation -> the cross-URL between THEM survives,
  *     which is what that preview is for, and every untouched sibling still resolves from the

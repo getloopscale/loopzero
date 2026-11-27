@@ -22,7 +22,7 @@ describe.skipIf(!hasBundle)('built CLI (dist/cli.js) — runs as a published bin
   let workDir: string
 
   beforeAll(() => {
-    workDir = mkdtempSync(join(tmpdir(), 'ctk-built-cli-'))
+    workDir = mkdtempSync(join(tmpdir(), 'clz-built-cli-'))
   })
   afterAll(() => {
     if (workDir !== undefined) rmSync(workDir, { recursive: true, force: true })
@@ -48,7 +48,7 @@ describe.skipIf(!hasBundle)('built CLI (dist/cli.js) — runs as a published bin
     const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf-8')) as {
       dependencies: Record<string, string>
     }
-    expect(pkg.dependencies['@getloopscale/loopzero-tui']).toBeDefined()
+    expect(pkg.dependencies['loopzero-tui']).toBeDefined()
   })
 
   it('scaffolds a --surface=desktop app without a __dirname crash', () => {
@@ -76,7 +76,7 @@ describe.skipIf(!hasBundle)('built CLI (dist/cli.js) — runs as a published bin
 
 describe.skipIf(!hasBundle)('built CLI --preset=daemon', () => {
   it('scaffolds the daemon template and refuses incompatible flags before writing', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'ctk-built-daemon-'))
+    const dir = mkdtempSync(join(tmpdir(), 'clz-built-daemon-'))
     try {
       execFileSync(
         process.execPath,

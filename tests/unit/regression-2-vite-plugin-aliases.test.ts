@@ -24,7 +24,7 @@ import { loopZeroPlugin } from '../../packages/loopzero/src/vite-plugin/index.js
  * regression test.
  *
  * NOTE: config() became async after T3.3 (zero-config-polish) — it now
- * awaits integrateUseLoopZeroUI() for @getloopscale/loopzero-ui auto-config. Tests await.
+ * awaits integrateUseLoopZeroUI() for loopzero-ui auto-config. Tests await.
  */
 
 const EXPECTED_SUBPATHS = [

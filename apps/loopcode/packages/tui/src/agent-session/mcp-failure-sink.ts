@@ -1,4 +1,4 @@
-import type { RunEvent } from '@getloopscale/loopzero-agents'
+import type { RunEvent } from 'loopzero-agents'
 
 import { sinkRunEvent } from './mcp-failure-record.js'
 
@@ -17,7 +17,7 @@ import { sinkRunEvent } from './mcp-failure-record.js'
  * explaining that this avoided pinning an SDK version. The explanation was true, and it was also the
  * symptom: the payload was duck-checked because the TYPE did not reach this layer.
  *
- * It reaches now. `RunEvent` is re-exported from `@getloopscale/loopzero-agents`, so the parameter is the union
+ * It reaches now. `RunEvent` is re-exported from `loopzero-agents`, so the parameter is the union
  * itself, and a contract change fails the build here instead of silently matching nothing at
  * runtime — which is what a structural read does when the shape moves: it does not throw, it just
  * quietly stops reporting.

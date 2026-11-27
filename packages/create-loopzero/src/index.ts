@@ -35,7 +35,7 @@ interface ScaffoldOptions {
   bare?: boolean
   /** `--preset=bot`: layer the unattended-agent shape over the default template (#467). */
   botPreset?: boolean
-  /** `--preset=daemon`: scaffold the standalone `@getloopscale/loopzero-host` daemon template instead of a web app. */
+  /** `--preset=daemon`: scaffold the standalone `loopzero-host` daemon template instead of a web app. */
   daemonPreset?: boolean
   /** Test-only — force the bare transform to throw to validate EC-4 rollback. */
   _testForceTransformError?: string

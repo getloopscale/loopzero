@@ -11,7 +11,7 @@ import { controllerSwcTransformPlugin } from '../../packages/loopzero/src/vite-p
 
 // The transform never reads disk (Vite passes the source in), so `serverDir` is a
 // virtual path used only for the `controllers/` scope match. The transformed
-// output is written under `packages/loopzero/` so its bare imports (`@getloopscale/loopzero-http`,
+// output is written under `packages/loopzero/` so its bare imports (`loopzero-http`,
 // `zod`) resolve via that package's node_modules — root has neither.
 const LOOPZERO_PKG = resolve(__dirname, '../../packages/loopzero')
 const FIXTURE_SERVER = join(LOOPZERO_PKG, '__controller_swc_test_server__')
@@ -23,7 +23,7 @@ const CONTROLLERS_DIR = join(FIXTURE_SERVER, 'controllers')
 const CONTROLLER_SRC = `
 import 'reflect-metadata'
 import { z } from 'zod'
-import { Controller, Get, Post, Body, Param } from '@getloopscale/loopzero-http'
+import { Controller, Get, Post, Body, Param } from 'loopzero-http'
 
 const zCreate = z.object({ title: z.string().min(3) })
 

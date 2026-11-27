@@ -15,7 +15,7 @@ const NAMES = [
   'resolveBindAddress',
 ]
 
-describe('@getloopscale/loopzero-http/guards (built public entry)', () => {
+describe('loopzero-http/guards (built public entry)', () => {
   it('maps the subpath to the built entry', () => {
     const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'))
     expect(pkg.exports['./guards']).toEqual({

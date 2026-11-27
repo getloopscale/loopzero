@@ -14,7 +14,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ReactElement } from 'react'
 
-import { useLoopZeroTheme } from '@getloopscale/loopzero-tui'
+import { useLoopZeroTheme } from 'loopzero-tui'
 
 import { waitFor } from '../helpers/wait-for.js'
 import { loadCustomTheme } from '../../src/theme/custom-theme.js'

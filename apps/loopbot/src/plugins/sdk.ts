@@ -1,5 +1,5 @@
-import { Plugin } from '@getloopscale/loopzero-sdk'
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import { Plugin } from 'loopzero-sdk'
+import type { CustomTool } from 'loopzero-sdk'
 
 /**
  * The plugin SDK (OC-75): what a plugin's entry module default-exports. A plugin adds tools; the

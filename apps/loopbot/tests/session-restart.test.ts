@@ -4,8 +4,8 @@ import { mkdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { Agent, jsonGenerations } from '@getloopscale/loopzero-sdk'
-import type { AgentOptions } from '@getloopscale/loopzero-sdk'
+import { Agent, jsonGenerations } from 'loopzero-sdk'
+import type { AgentOptions } from 'loopzero-sdk'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { composeLoopBot, startLoopBot } from '../src/composition.js'

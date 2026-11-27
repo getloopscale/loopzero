@@ -8,7 +8,7 @@ import type {
   WireTransport as ChatTransport,
   WireMessage as UIMessage,
   WireChunk as UIMessageChunk,
-} from '@getloopscale/loopzero-presenter/wire'
+} from 'loopzero-presenter/wire'
 
 import { AgentClient } from '../../packages/agents/src/client/agent-client.js'
 import type {

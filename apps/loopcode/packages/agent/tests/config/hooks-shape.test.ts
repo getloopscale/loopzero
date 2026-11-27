@@ -1,7 +1,7 @@
 /**
  * #144 — a flat `hooks` array in a `settings.json` refuses every turn, and the refusal was the SDK's.
  *
- * `.loopzero/` is `@getloopscale/loopzero-agents`' filebase, so its own settings loader reads
+ * `.loopzero/` is `loopzero-agents`' filebase, so its own settings loader reads
  * `.loopzero/settings.json` and validates `hooks` against ITS shape — Claude Code's nested-by-event
  * object. Our flat array fails that validation and the failure is fatal to the turn.
  *

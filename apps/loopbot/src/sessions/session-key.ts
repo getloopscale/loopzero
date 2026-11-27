@@ -1,5 +1,5 @@
-import { SessionRouter, scopedStrategy } from '@getloopscale/loopzero-gateway'
-import type { MessageEvent } from '@getloopscale/loopzero-gateway'
+import { SessionRouter, scopedStrategy } from 'loopzero-gateway'
+import type { MessageEvent } from 'loopzero-gateway'
 
 /** How a direct message is keyed (`LOOPBOT_DM_SCOPE`); groups and threads ignore it. */
 export const DM_SCOPES = ['main', 'per-peer', 'per-channel-peer', 'per-account-channel-peer'] as const

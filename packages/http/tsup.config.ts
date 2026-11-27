@@ -20,7 +20,7 @@ export default defineConfig({
   // loopzero#154 — keep the mapping, drop the embedded sources.
   //
   // `sourcemap: true` alone shipped `sourcesContent`, which embeds the ORIGINAL TypeScript in the
-  // published map. Measured on @getloopscale/loopzero-agents before this change: 652K of a 1.2M `dist` was maps
+  // published map. Measured on loopzero-agents before this change: 652K of a 1.2M `dist` was maps
   // (54%), and the largest one carried 303 889 bytes of source across 48 files. Nobody decided to
   // publish the sources — it fell out of the bundler default.
   //
@@ -37,7 +37,7 @@ export default defineConfig({
     'reflect-metadata',
     'zod',
     '@swc/core',
-    '@getloopscale/loopzero-agents',
+    'loopzero-agents',
     'react',
     'react-dom',
     'react-dom/server',

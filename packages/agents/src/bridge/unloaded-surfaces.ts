@@ -16,7 +16,7 @@
  *
  * ## What is refused, and what is not
  *
- * The ORCHESTRATION is supported: `@getloopscale/loopzero-sdk` exports `Workflow`, `agentStep` and `createSquad`,
+ * The ORCHESTRATION is supported: `loopzero-sdk` exports `Workflow`, `agentStep` and `createSquad`,
  * and composing many subagents from a script is typed and tested. What is refused is DISCOVERING
  * AND EXECUTING a file found on disk. The report says so, because a refusal that does not name the
  * supported path sends the reader to a changelog to find out whether the capability exists at all.

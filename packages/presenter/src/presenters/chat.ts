@@ -40,12 +40,12 @@ import type { Presenter } from '../presenter.js'
  * ## It knows nothing about any platform
  *
  * Dialect translation is INJECTED (`translate`). The presenter never imports a gateway package, so
- * `@getloopscale/loopzero-presenter` keeps `dependencies: {}` and the framework does not acquire a dependency on
+ * `loopzero-presenter` keeps `dependencies: {}` and the framework does not acquire a dependency on
  * a package from another repository. `OutboundMessage` is matched structurally for the same reason:
  * TypeScript is structural, and `{ channel, text, format? }` satisfies the gateway's type without
  * either package knowing about the other.
  *
- * `@getloopscale/loopzero-gateway` exports `toDialect(text, platform)` for callers that want it — that is the
+ * `loopzero-gateway` exports `toDialect(text, platform)` for callers that want it — that is the
  * intended pairing, done by the composition root rather than by this file.
  */
 
@@ -56,7 +56,7 @@ export interface ChatChannel {
   readonly topicId?: string
 }
 
-/** What this presenter emits. Structurally compatible with `@getloopscale/loopzero-gateway`'s `OutboundMessage`. */
+/** What this presenter emits. Structurally compatible with `loopzero-gateway`'s `OutboundMessage`. */
 export interface ChatMessage {
   readonly channel: ChatChannel
   readonly text: string
@@ -72,7 +72,7 @@ export interface ChatMessage {
 export interface ChatPresenterOptions {
   readonly channel: ChatChannel
   /**
-   * Rewrite the assembled text for the destination — typically `@getloopscale/loopzero-gateway`'s
+   * Rewrite the assembled text for the destination — typically `loopzero-gateway`'s
    * `toDialect(text, platform)` bound to one platform. Identity when absent.
    */
   readonly translate?: (text: string) => string

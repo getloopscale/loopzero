@@ -23,7 +23,7 @@ import type {
   ModelSelection,
   SkillsSettings,
   TelemetrySettings,
-} from '@getloopscale/loopzero-sdk'
+} from 'loopzero-sdk'
 import type { z } from 'zod'
 
 import {
@@ -102,8 +102,8 @@ export interface DefineAgentConfig<TInput extends z.ZodType = z.ZodType> {
    */
   maxIterations?: number
   /**
-   * Pre-built tools. Accepts the `@getloopscale/loopzero-sdk` `CustomTool` that `defineAgentTool`
-   * (loopzero/server) and every `@getloopscale/loopzero-sdk-tools` factory return (issue #81) — they are
+   * Pre-built tools. Accepts the `loopzero-sdk` `CustomTool` that `defineAgentTool`
+   * (loopzero/server) and every `loopzero-sdk-tools` factory return (issue #81) — they are
    * normalized to the internal {@link CompiledTool} shape at compile time.
    */
   tools?: readonly CustomTool[]
@@ -117,7 +117,7 @@ export interface DefineAgentConfig<TInput extends z.ZodType = z.ZodType> {
   /**
    * M9 — guardrails: input/output guards applied at the framework boundary (ADR-0040 § D2).
    * Input guards run on the user message before the SDK runtime; a `block` fails the run fast.
-   * Built-ins live in `@getloopscale/loopzero-agents` (`promptInjectionDetector`, `piiDetector`, `costGuard`,
+   * Built-ins live in `loopzero-agents` (`promptInjectionDetector`, `piiDetector`, `costGuard`,
    * `unicodeNormalizer`, `outputModeration`).
    */
   guardrails?: readonly Guardrail[]
@@ -183,7 +183,7 @@ export interface DefineAgentConfig<TInput extends z.ZodType = z.ZodType> {
    * #686 — decide whether a hook declared in a config root is spawned at all, BEFORE it runs.
    *
    * Covers any root, including a foreign dialect imported through `settingSources.claudeCode`.
-   * Requires `@getloopscale/loopzero-sdk >= 5.4.0`: declaring it against an older SDK is REFUSED at assembly
+   * Requires `loopzero-sdk >= 5.4.0`: declaring it against an older SDK is REFUSED at assembly
    * rather than forwarded, because a gate that silently does not gate is worse than none.
    */
   hookApproval?: HookApprovalGate
@@ -304,7 +304,7 @@ function assertValidMaxIterations(value: number | undefined): void {
   if (value === undefined) return
   if (!Number.isInteger(value) || value < 1) {
     throw new Error(
-      `[@getloopscale/loopzero-agents] maxIterations must be a positive integer, got ${String(value)}.`,
+      `[loopzero-agents] maxIterations must be a positive integer, got ${String(value)}.`,
     )
   }
 }
@@ -340,7 +340,7 @@ export function compileAgentDefinition(def: AgentDefinition): CompiledAgentOptio
     for (const [toolName, options] of Object.entries(def.approvals)) {
       if (!toolNames.has(toolName)) {
         throw new Error(
-          `[@getloopscale/loopzero-agents] defineAgent approval references unknown tool "${toolName}". ` +
+          `[loopzero-agents] defineAgent approval references unknown tool "${toolName}". ` +
             `Declared tools: ${[...toolNames].join(', ') || '(none)'}.`,
         )
       }
@@ -518,7 +518,7 @@ function compileApprovals(def: AgentDefinition): Map<string, HumanInTheLoopOptio
   for (const [toolName, options] of Object.entries(def.approvals ?? {})) {
     if (!toolNames.has(toolName)) {
       throw new Error(
-        `[@getloopscale/loopzero-agents] defineAgent approval references unknown tool "${toolName}". ` +
+        `[loopzero-agents] defineAgent approval references unknown tool "${toolName}". ` +
           `Declared tools: ${[...toolNames].join(', ') || '(none)'}.`,
       )
     }

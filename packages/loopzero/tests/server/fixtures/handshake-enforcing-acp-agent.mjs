@@ -4,7 +4,7 @@
  *
  * It speaks newline-delimited JSON-RPC on stdio, like any ACP agent, and refuses what a real
  * agent refuses: a "session/new" before "initialize", and a "session/prompt" that names no
- * session it created (the sibling `@getloopscale/loopzero-acp` server answers that case with -32001). The
+ * session it created (the sibling `loopzero-acp` server answers that case with -32001). The
  * agent's reply text arrives the way ACP delivers it, as a "session/update" notification
  * carrying an `agent_message_chunk`, and the prompt response itself carries only `stopReason`.
  */

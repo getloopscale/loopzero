@@ -37,7 +37,7 @@ fails on 4.0.7 and passes on this copy.
 
 ## What it does not cover
 
-- Only this repository. A project that installs a published `@getloopscale/loopzero-*` package still resolves
+- Only this repository. A project that installs a published `loopzero-*` package still resolves
   `picomatch` from the registry, and gets 4.0.7 until upstream releases a fix.
 - `picomatch@2.3.2`, which `micromatch` and `anymatch` bring in. It sits outside the production tree,
   so it does not fail the production audit, and its 2.x API differs from 4.x, so this copy cannot

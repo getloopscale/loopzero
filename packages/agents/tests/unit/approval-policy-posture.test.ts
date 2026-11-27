@@ -1,5 +1,5 @@
-import { PermissionEngine } from '@getloopscale/loopzero-sdk'
-import type { SandboxPosture } from '@getloopscale/loopzero-sdk/sandbox'
+import { PermissionEngine } from 'loopzero-sdk'
+import type { SandboxPosture } from 'loopzero-sdk/sandbox'
 import { describe, expect, it } from 'vitest'
 
 import {

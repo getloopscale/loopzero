@@ -6,7 +6,7 @@ import {
   selectSurface,
   type PendingApproval,
   type SurfaceLayer,
-} from '@getloopscale/loopzero-tui'
+} from 'loopzero-tui'
 
 import { formatApproval } from '../formatting/index.js'
 import type { ApprovalMode } from '../consent/index.js'
@@ -78,7 +78,7 @@ function ApprovalCard({
  * Which surface owns the input row, in precedence order — read top to bottom.
  *
  * B-008 — this was a four-branch ternary inside the JSX, and the ORDER was the contract it
- * recorded nowhere. `selectSurface` (`@getloopscale/loopzero-tui`, shipped by B-007 from a measurement of this
+ * recorded nowhere. `selectSurface` (`loopzero-tui`, shipped by B-007 from a measurement of this
  * exact file) evaluates `when` in order and stops at the first that holds, which is what the
  * ternary did — the difference is that the order is now a list a test can read without mounting.
  *
@@ -119,7 +119,7 @@ export const INPUT_LAYERS: readonly SurfaceLayer<InputSlotProps>[] = [
   //
   // `when` already proved `pendingApproval` is defined; with a plain `SurfaceLayer` the proof was
   // discarded before `render` saw it, and the line below re-asserted it by hand three lines later.
-  // That `as PendingApproval` is the evidence @getloopscale/loopzero-tui's B-074 was extracted from.
+  // That `as PendingApproval` is the evidence loopzero-tui's B-074 was extracted from.
   narrowingLayer<InputSlotProps, WithApproval>({
     name: 'approval',
     when: (p): p is WithApproval => p.pendingApproval !== undefined,

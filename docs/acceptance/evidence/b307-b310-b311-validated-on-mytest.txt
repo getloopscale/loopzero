@@ -3,8 +3,8 @@ tree: 8da293978, git status clean
 
 WHAT my-test CONSUMES, read from the links rather than the manifest:
   loopzero          -> LINK to packages/loopzero      (workspace:*)
-  @getloopscale/loopzero-agents  -> LINK to packages/agents    (workspace:*)   <- carries B-307
-  @getloopscale/loopzero-ui      -> registry 1.12.2            (^1.12.0)       <- carries B-229, B-308
+  loopzero-agents  -> LINK to packages/agents    (workspace:*)   <- carries B-307
+  loopzero-ui      -> registry 1.12.2            (^1.12.0)       <- carries B-229, B-308
 
 B-310 — exactly one zod, and the residue that proves the fix was the right one:
   the lock resolves        zod@4.4.3          (one version)
@@ -25,6 +25,6 @@ B-311 — behaviour, on the built my-test:
   probe-hydration  uncaught exceptions: 0, console errors: 0    clean
 
 The probe's calibration, measured the same day on an out-of-workspace scaffold:
-  @getloopscale/loopzero-ui@1.12.0  -> 1 uncaught (React #418, args[]=HTML)
-  @getloopscale/loopzero-ui@1.12.1  -> 0
+  loopzero-ui@1.12.0  -> 1 uncaught (React #418, args[]=HTML)
+  loopzero-ui@1.12.1  -> 0
 A clean result here is therefore a measurement, not an instrument that cannot fail.

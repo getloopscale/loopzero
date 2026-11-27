@@ -22,7 +22,7 @@ import { Text } from 'ink'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ReactElement } from 'react'
 
-import { themes, useLoopZeroTheme } from '@getloopscale/loopzero-tui'
+import { themes, useLoopZeroTheme } from 'loopzero-tui'
 
 import { handleTheme } from '../../src/commands/theme-command.js'
 import { THEME_BASES } from '../../src/theme/theme-base.js'

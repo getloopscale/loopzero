@@ -4,7 +4,7 @@
  *
  * ## The failure this exists to prevent
  *
- * In M67 `pnpm version-packages` computed `@getloopscale/loopzero-agents@7.5.0`. npm had had that version for two
+ * In M67 `pnpm version-packages` computed `loopzero-agents@7.5.0`. npm had had that version for two
  * days, with different content: the release commit had landed on `main` and `workspace` never got
  * the back-merge, so the already-consumed changesets were still on disk and the bump was recomputed.
  *

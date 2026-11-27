@@ -15,8 +15,8 @@ import type {
   Plugin,
   PluginsSettings,
   ProviderRoutingSettings,
-} from '@getloopscale/loopzero-sdk'
-import type { RetryOptions } from '@getloopscale/loopzero-sdk/retry'
+} from 'loopzero-sdk'
+import type { RetryOptions } from 'loopzero-sdk/retry'
 
 import type { CompiledAgentOptions, CompiledTool } from '../bridge/agent-compiler.js'
 import type { StreamEvent } from '../bridge/agent-sse-handler.js'
@@ -138,7 +138,7 @@ export interface AgentRunnerRunOptions {
    * Accepts EITHER named-plugin discovery settings (`{ enabled: [...] }`) OR an
    * array of code `Plugin` objects (`[permissionPlugin, cachePlugin]`). Both are
    * forwarded RAW through the duck-typed `Agent.create` bridge to the SDK runtime,
-   * which accepts either form (mirrors the @getloopscale/loopzero-sdk `AgentOptions.plugins` widen).
+   * which accepts either form (mirrors the loopzero-sdk `AgentOptions.plugins` widen).
    */
   readonly plugins?: PluginsSettings | readonly Plugin[]
   /** V4-L.3 (Axis-A SWAP): per-run provider routing. */

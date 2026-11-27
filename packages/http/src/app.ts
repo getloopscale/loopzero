@@ -45,7 +45,7 @@ export interface AgentAppEntry {
    * `CompiledAgentOptions`, produced by the agent layer and opaque here.
    *
    * Typed `unknown` on purpose: naming the type would import it, and this package does not depend
-   * on `@getloopscale/loopzero-agents` (G1 — agents depends on http, never the reverse).
+   * on `loopzero-agents` (G1 — agents depends on http, never the reverse).
    */
   readonly compiled: unknown
   /** Guards to run before the agent routes (same shape the controller pipeline uses). */
@@ -76,10 +76,10 @@ export interface AgentRuntimeRoute {
 /**
  * The slice of the agent layer this app needs — declared HERE, supplied by the caller.
  *
- * This interface is the inversion. `autoWireAgents` used to reach into `@getloopscale/loopzero-agents` with a
+ * This interface is the inversion. `autoWireAgents` used to reach into `loopzero-agents` with a
  * dynamic `import()`, which put the agent layer on this package's manifest and inverted the
- * direction `system-design-guardrails.md` § G1 fixes ("`@getloopscale/loopzero-http` does NOT import
- * `@getloopscale/loopzero-agents` — agents depends on http, not the reverse").
+ * direction `system-design-guardrails.md` § G1 fixes ("`loopzero-http` does NOT import
+ * `loopzero-agents` — agents depends on http, not the reverse").
  *
  * "Dynamic" and "optional" were never an escape hatch: they change WHEN the module is needed, never
  * WHETHER this package depends on it. The manifest still had to declare the peer, pnpm still
@@ -92,7 +92,7 @@ export interface AgentRuntimeRoute {
  * depends on both.
  */
 export interface AgentRuntime {
-  /** Build the HTTP routes for one compiled agent. `@getloopscale/loopzero-agents` exports this by name. */
+  /** Build the HTTP routes for one compiled agent. `loopzero-agents` exports this by name. */
   generateAgentRoutes(input: {
     walkResult: { route: string }
     compiledOptions?: unknown
@@ -132,15 +132,15 @@ export interface LoopZeroAppOptions {
   /**
    * Agents to auto-wire (routes + SSE + tools). M53 — these are prepared ENTRIES, not decorated
    * classes: the app no longer reads agent metadata, so authoring is free to be capability-based
-   * (`applyCapabilities([...])` produces the `compiled` options). The `@getloopscale/loopzero-http` CONTROLLER
+   * (`applyCapabilities([...])` produces the `compiled` options). The `loopzero-http` CONTROLLER
    * decorators are untouched.
    */
   agents?: AgentAppEntry[]
   /** @Module class for structured DI. */
   module?: Function
   /**
-   * DI container (an `@getloopscale/loopzero-di` Container). With `module`, the module is registered into it;
-   * without one, `module` builds a Container from `@getloopscale/loopzero-di`, which must then be installed.
+   * DI container (an `loopzero-di` Container). With `module`, the module is registered into it;
+   * without one, `module` builds a Container from `loopzero-di`, which must then be installed.
    * A container passed here belongs to the caller and is not disposed by `close()`.
    */
   container?: DiContainer
@@ -153,7 +153,7 @@ export interface LoopZeroAppOptions {
   /**
    * The agent layer, supplied by the caller. REQUIRED whenever `agents` is non-empty.
    *
-   * Wire it with the two named exports of `@getloopscale/loopzero-agents`:
+   * Wire it with the two named exports of `loopzero-agents`:
    * `agentRuntime: { generateAgentRoutes, createSdkAgentStream }`.
    */
   agentRuntime?: AgentRuntime
@@ -206,15 +206,15 @@ interface RouteEntry {
 
 async function createDiContainer(): Promise<unknown> {
   try {
-    const specifier = '@getloopscale/loopzero-di'
+    const specifier = 'loopzero-di'
     const di = (await import(/* @vite-ignore */ specifier)) as {
       Container: new () => unknown
     }
     return new di.Container()
   } catch (cause) {
     throw new HttpDecoratorsConfigError(
-      '[LoopZeroApp] `module` needs `@getloopscale/loopzero-di` installed (or pass your own `container`). ' +
-        `Install it with: npm install @getloopscale/loopzero-di (${(cause as Error).message})`,
+      '[LoopZeroApp] `module` needs `loopzero-di` installed (or pass your own `container`). ' +
+        `Install it with: npm install loopzero-di (${(cause as Error).message})`,
     )
   }
 }
@@ -269,7 +269,7 @@ export class LoopZeroApp {
     const app = new LoopZeroApp(opts)
 
     // ── Dependency resolution ──
-    // `module` / `container` → a real @getloopscale/loopzero-di Container (scopes, @PostConstruct/@PreDestroy,
+    // `module` / `container` → a real loopzero-di Container (scopes, @PostConstruct/@PreDestroy,
     // typed errors, full import graph). Inline `providers` alone stay a plain zero-argument
     // construction: a provider with constructor parameters is refused rather than built with
     // missing arguments. Nothing falls back to a private map when `module` is given.
@@ -289,7 +289,7 @@ export class LoopZeroApp {
       if (opts.module) {
         if (typeof c.registerModule !== 'function') {
           throw new HttpDecoratorsConfigError(
-            '[LoopZeroApp] `module` needs a container with `registerModule` (an `@getloopscale/loopzero-di` Container).',
+            '[LoopZeroApp] `module` needs a container with `registerModule` (an `loopzero-di` Container).',
           )
         }
         c.registerModule(opts.module)
@@ -310,7 +310,7 @@ export class LoopZeroApp {
         if (params.length > 0 || Prov.length > 0) {
           throw new HttpDecoratorsConfigError(
             `[LoopZeroApp] Provider ${Prov.name} has constructor dependencies. Pass \`module\` ` +
-              'or `container` (needs @getloopscale/loopzero-di) so they can be resolved.',
+              'or `container` (needs loopzero-di) so they can be resolved.',
           )
         }
         if (!legacy.has(Prov)) legacy.set(Prov, new (Prov as new () => object)())
@@ -464,7 +464,7 @@ export class LoopZeroApp {
   private readonly undeclaredRoutes: UndeclaredRoutePolicy
 
   /**
-   * Synchronous since B-M67-21: the only `await` here was the dynamic `import('@getloopscale/loopzero-agents')`
+   * Synchronous since B-M67-21: the only `await` here was the dynamic `import('loopzero-agents')`
    * that the inversion removed, and `AgentRuntime.generateAgentRoutes` returns routes directly.
    *
    * The call site dropped its `await` with it. Keeping one "in case a runtime resolves
@@ -477,7 +477,7 @@ export class LoopZeroApp {
     opts: LoopZeroAppOptions,
   ) {
     // The agent layer arrives as an argument, never as an import. This branch used to do
-    // `await import('@getloopscale/loopzero-agents')`, which put the agent package on this manifest and inverted
+    // `await import('loopzero-agents')`, which put the agent package on this manifest and inverted
     // the direction G1 fixes — see the `AgentRuntime` docblock for what that cost.
     //
     // Fail fast and name the fix (Rule 8): a missing runtime here means the app was configured to
@@ -488,9 +488,9 @@ export class LoopZeroApp {
       throw new HttpDecoratorsConfigError(
         '[LoopZeroApp] `agents` was provided without `agentRuntime`, so there is nothing to build the ' +
           'agent routes with. Pass the agent layer explicitly:\n\n' +
-          "  import { generateAgentRoutes, createSdkAgentStream } from '@getloopscale/loopzero-agents'\n" +
+          "  import { generateAgentRoutes, createSdkAgentStream } from 'loopzero-agents'\n" +
           '  await LoopZeroApp.create({ agents, agentRuntime: { generateAgentRoutes, createSdkAgentStream } })\n\n' +
-          '`@getloopscale/loopzero-http` does not import `@getloopscale/loopzero-agents` (G1: agents depends on http, not the ' +
+          '`loopzero-http` does not import `loopzero-agents` (G1: agents depends on http, not the ' +
           'reverse), so the caller supplies it.',
       )
     }
@@ -746,7 +746,7 @@ export class LoopZeroApp {
     // #576 — the same question asked of controller routes. `entry.walk.guards` being empty ran the
     // loop below zero times and served, which was safe only while a separate build gate (#514)
     // refused undeclared controller routes. That makes least privilege a property of the pipeline;
-    // `@getloopscale/loopzero-http` is published on its own, so a dispatcher reached without that build is an
+    // `loopzero-http` is published on its own, so a dispatcher reached without that build is an
     // ordinary way to use it, not an exotic one.
     // Classified on the walk, so this dispatcher and the other two answer the same question the
     // same way — see `WalkResult.access`.

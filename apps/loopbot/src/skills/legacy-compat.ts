@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 
-import type { InlineSkill } from '@getloopscale/loopzero-sdk'
-import { discoverSkills, type Skill as SdkSkill } from '@getloopscale/loopzero-sdk/skills'
+import type { InlineSkill } from 'loopzero-sdk'
+import { discoverSkills, type Skill as SdkSkill } from 'loopzero-sdk/skills'
 
 /**
  * One release of compatibility for the old `requires: a, b` frontmatter key. The SDK reads only

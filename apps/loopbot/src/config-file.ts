@@ -2,8 +2,8 @@ import { randomBytes } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 
-import { InstanceConfigError, defineInstanceConfig } from '@getloopscale/loopzero-host/instance-config'
-import { withFileLock } from '@getloopscale/loopzero-sdk/persistence'
+import { InstanceConfigError, defineInstanceConfig } from 'loopzero-host/instance-config'
+import { withFileLock } from 'loopzero-sdk/persistence'
 
 import { LoopBotConfigError } from './control-plane/errors.js'
 

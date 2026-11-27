@@ -2,7 +2,7 @@
  * Hook approvals — a FACADE over the framework's `HookApprovalStore` since 2026-08-15.
  *
  * The fingerprint, the three-state classification, the per-project scoping and the private-mode
- * write all live in `@getloopscale/loopzero-agents/hooks` now. What stays here is the shape this product's consent
+ * write all live in `loopzero-agents/hooks` now. What stays here is the shape this product's consent
  * screen speaks: `ClassifiedHook`, and the `HookSpec` field names (`timeout_ms`, which the framework
  * calls `timeoutMs`).
  *
@@ -13,7 +13,7 @@
  *
  *  - **Scoping.** It keyed by fingerprint alone, so an approval was machine-wide. Adopting it would
  *    have WIDENED this product's posture — a hook approved in one repository pre-approved in the
- *    next one cloned. Fixed in `@getloopscale/loopzero-agents@9.0.0` (breaking: `scope` is required).
+ *    next one cloned. Fixed in `loopzero-agents@9.0.0` (breaking: `scope` is required).
  *  - **The directory mode.** The shared `.loopzero` directory was created without one and never
  *    repaired. Fixed in `9.0.1`.
  *  - **The records.** Only the set of approved hashes was readable, and a consent screen has to say
@@ -35,8 +35,8 @@
  * `untrusted` and the operator approves once more — fail-closed, the only safe direction for a
  * consent store to fail.
  */
-import { HookApprovalStore, hookFingerprint as frameworkFingerprint } from '@getloopscale/loopzero-agents/hooks'
-import type { HookIdentity } from '@getloopscale/loopzero-agents/hooks'
+import { HookApprovalStore, hookFingerprint as frameworkFingerprint } from 'loopzero-agents/hooks'
+import type { HookIdentity } from 'loopzero-agents/hooks'
 
 import { homedir } from 'node:os'
 

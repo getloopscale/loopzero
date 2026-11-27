@@ -13,7 +13,7 @@ import { httpDecoratorsPlugin } from '../../src/loopzero-plugin.js'
 /**
  * One classification, three dispatchers, one answer (getloopscale/loopzero#576).
  *
- * #576 shipped `undeclaredRoutes` on `LoopZeroApp` and stopped there. `@getloopscale/loopzero-http` has THREE
+ * #576 shipped `undeclaredRoutes` on `LoopZeroApp` and stopped there. `loopzero-http` has THREE
  * controller dispatchers over the same `WalkResult`, and the framework's own controller dispatch
  * (`loopzero dev`, `loopzero start`) reuses the one that had no check at all:
  *

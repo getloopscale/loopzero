@@ -1,5 +1,5 @@
-import { LoopZeroAgentError } from '@getloopscale/loopzero-agents'
-import { classifyTurnFailure } from '@getloopscale/loopzero-agents/errors'
+import { LoopZeroAgentError } from 'loopzero-agents'
+import { classifyTurnFailure } from 'loopzero-agents/errors'
 
 interface TurnErrorView {
   kind: 'transient' | 'fatal'

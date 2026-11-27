@@ -80,8 +80,8 @@ describe('loopbotAdvisories', () => {
   })
 
   it('keeps an advisory reported under a workspace package LoopBot links', () => {
-    const kept = loopbotAdvisories(report([advisory('x', 'low', ['packages__agents>@getloopscale/loopzero-sdk-tools>x'])]), SCOPE)
-    expect(kept.map((a) => a.path)).toEqual(['packages__agents>@getloopscale/loopzero-sdk-tools>x'])
+    const kept = loopbotAdvisories(report([advisory('x', 'low', ['packages__agents>loopzero-sdk-tools>x'])]), SCOPE)
+    expect(kept.map((a) => a.path)).toEqual(['packages__agents>loopzero-sdk-tools>x'])
   })
 
   it('keeps an advisory under a package linked through a linked package', () => {
@@ -165,10 +165,10 @@ describe('auditScope', () => {
 
   it('refuses an importer dependency written inline, with no version line', () => {
     const inline = LOCKFILE.replace(
-      "      '@getloopscale/loopzero-agents':\n        specifier: workspace:*\n        version: link:../../packages/agents\n",
-      "      '@getloopscale/loopzero-agents': link:../../packages/agents\n",
+      "      'loopzero-agents':\n        specifier: workspace:*\n        version: link:../../packages/agents\n",
+      "      'loopzero-agents': link:../../packages/agents\n",
     )
-    expect(() => auditScope(inline)).toThrow('apps/loopbot dependencies @getloopscale/loopzero-agents has no version line in pnpm-lock.yaml')
+    expect(() => auditScope(inline)).toThrow('apps/loopbot dependencies loopzero-agents has no version line in pnpm-lock.yaml')
   })
 
   it('refuses an importer section written as a flow mapping', () => {
@@ -190,9 +190,9 @@ describe('auditScope', () => {
 })
 
 describe('auditScope over a quoted lockfile entry', () => {
-  const PRESENTER_ENTRY = "      '@getloopscale/loopzero-presenter':\n        specifier: workspace:*\n        version: link:../presenter"
-  /** The fixture with the `@getloopscale/loopzero-presenter` key of `packages/agents` rewritten as `key`. */
-  const withPresenterKey = (key) => LOCKFILE.replace(PRESENTER_ENTRY, PRESENTER_ENTRY.replace("'@getloopscale/loopzero-presenter'", key))
+  const PRESENTER_ENTRY = "      'loopzero-presenter':\n        specifier: workspace:*\n        version: link:../presenter"
+  /** The fixture with the `loopzero-presenter` key of `packages/agents` rewritten as `key`. */
+  const withPresenterKey = (key) => LOCKFILE.replace(PRESENTER_ENTRY, PRESENTER_ENTRY.replace("'loopzero-presenter'", key))
   /** The fixture with the version line of that entry (line 31) rewritten as `version`. */
   const withPresenterVersion = (version) =>
     LOCKFILE.replace(PRESENTER_ENTRY, PRESENTER_ENTRY.replace('version: link:../presenter', version))
@@ -200,9 +200,9 @@ describe('auditScope over a quoted lockfile entry', () => {
   const lineOf = (text, line) => text.split('\n').indexOf(line) + 1
 
   it('reads a double-quoted dependency key with the quotes removed', () => {
-    const quoted = withPresenterKey('"@getloopscale/loopzero-presenter"')
+    const quoted = withPresenterKey('"loopzero-presenter"')
     expect(quoted).not.toBe(LOCKFILE)
-    const kept = loopbotAdvisories(report([advisory('marked', 'high', ['packages__agents>@getloopscale/loopzero-presenter>marked'])]), auditScope(quoted))
+    const kept = loopbotAdvisories(report([advisory('marked', 'high', ['packages__agents>loopzero-presenter>marked'])]), auditScope(quoted))
     expect(kept.map((a) => a.module)).toEqual(['marked'])
   })
 
@@ -225,16 +225,16 @@ describe('auditScope over a quoted lockfile entry', () => {
   })
 
   it('refuses an unbalanced quote naming the line', () => {
-    const broken = withPresenterKey('"@getloopscale/loopzero-presenter')
-    const line = lineOf(broken, '      "@getloopscale/loopzero-presenter:')
+    const broken = withPresenterKey('"loopzero-presenter')
+    const line = lineOf(broken, '      "loopzero-presenter:')
     expect(line).toBe(29)
     expect(() => auditScope(broken)).toThrow(`pnpm-lock.yaml line ${line}: unbalanced quote`)
   })
 
   it('refuses a backslash inside a double-quoted entry', () => {
-    const broken = withPresenterKey('"@getloopscale\\u002fpresenter"')
-    const line = lineOf(broken, '      "@getloopscale\\u002fpresenter":')
-    expect(() => auditScope(broken)).toThrow(`pnpm-lock.yaml line ${line}: escape in "@getloopscale\\u002fpresenter" is not read`)
+    const broken = withPresenterKey('"loopzero\\u002dpresenter"')
+    const line = lineOf(broken, '      "loopzero\\u002dpresenter":')
+    expect(() => auditScope(broken)).toThrow(`pnpm-lock.yaml line ${line}: escape in "loopzero\\u002dpresenter" is not read`)
   })
 
   it.each(["'it''s'", "'''"])('refuses a doubled single quote inside a single-quoted entry %s', (key) => {
@@ -262,25 +262,25 @@ describe('auditScope over a quoted lockfile entry', () => {
 
   it.each(['version:', "version: ''", 'version: ""'])('refuses the empty version line %s naming the entry', (version) => {
     expect(() => auditScope(withPresenterVersion(version))).toThrow(
-      'pnpm-lock.yaml line 31: packages/agents dependencies @getloopscale/loopzero-presenter has an empty version',
+      'pnpm-lock.yaml line 31: packages/agents dependencies loopzero-presenter has an empty version',
     )
   })
 
   it.each(['version:  ', "version: ' '", 'version: "  "'])('refuses the whitespace-only version line %j naming the entry', (version) => {
     expect(() => auditScope(withPresenterVersion(version))).toThrow(
-      'pnpm-lock.yaml line 31: packages/agents dependencies @getloopscale/loopzero-presenter has an empty version',
+      'pnpm-lock.yaml line 31: packages/agents dependencies loopzero-presenter has an empty version',
     )
   })
 
   it.each(['version: null', 'version: Null', 'version: NULL', 'version: ~'])('refuses the YAML null version line %s naming the entry', (version) => {
     expect(() => auditScope(withPresenterVersion(version))).toThrow(
-      'pnpm-lock.yaml line 31: packages/agents dependencies @getloopscale/loopzero-presenter has an empty version',
+      'pnpm-lock.yaml line 31: packages/agents dependencies loopzero-presenter has an empty version',
     )
   })
 
   it.each(['version: link:', "version: 'link:'", 'version: link:  '])('refuses the empty link target %j naming the entry', (version) => {
     expect(() => auditScope(withPresenterVersion(version))).toThrow(
-      'pnpm-lock.yaml line 31: packages/agents dependencies @getloopscale/loopzero-presenter has an empty link target',
+      'pnpm-lock.yaml line 31: packages/agents dependencies loopzero-presenter has an empty link target',
     )
   })
 
@@ -329,10 +329,10 @@ describe('runAudit', () => {
 
   it('prints an advisory reported under a linked workspace package and exits 1', () => {
     const { code, out } = audit({
-      stdout: JSON.stringify(report([advisory('x', 'moderate', ['packages__agents>@getloopscale/loopzero-sdk-tools>x'])])),
+      stdout: JSON.stringify(report([advisory('x', 'moderate', ['packages__agents>loopzero-sdk-tools>x'])])),
     })
     expect(code).toBe(1)
-    expect(out).toEqual(['moderate GHSA-x x@1.0.0 packages__agents>@getloopscale/loopzero-sdk-tools>x'])
+    expect(out).toEqual(['moderate GHSA-x x@1.0.0 packages__agents>loopzero-sdk-tools>x'])
   })
 
   it('runs pnpm audit --json from the repository root with a 64 MiB buffer', () => {

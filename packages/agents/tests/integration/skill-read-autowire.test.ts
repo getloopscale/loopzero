@@ -6,9 +6,9 @@
  * block (name + description) AND makes its body readable. Without the tool an inline skill's `instructions`
  * are unreachable to the model, so registering an inline skill implies wanting it readable.
  *
- * The auto-wire lives at the RUNTIME layer (`createSdkAgentStream`), where `@getloopscale/loopzero-sdk` is dynamically
+ * The auto-wire lives at the RUNTIME layer (`createSdkAgentStream`), where `loopzero-sdk` is dynamically
  * loaded — the pure compile module (`compileAgentDefinition`) keeps its type-only SDK dependency. This test
- * mocks `@getloopscale/loopzero-sdk` so `getOrCreate` can capture the tools it receives and `SkillReadTool.create` is a
+ * mocks `loopzero-sdk` so `getOrCreate` can capture the tools it receives and `SkillReadTool.create` is a
  * real factory. Dedup + graceful-degrade (older SDK without the factory) are covered too.
  */
 import 'reflect-metadata'
@@ -16,7 +16,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 
-import type * as SdkModule from '@getloopscale/loopzero-sdk'
+import type * as SdkModule from 'loopzero-sdk'
 import { z } from 'zod'
 import { describe, expect, it, beforeEach, vi } from 'vitest'
 
@@ -37,7 +37,7 @@ const h = vi.hoisted(() => ({
   lastAgent: undefined as undefined | { skillsManager?: { refresh: () => Promise<void> } },
 }))
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   // SE36 (SDK v3.0) — factories are `X.create()`.
   Tool: { create: (spec: { name: string }) => ({ name: spec.name }) },
   Skill: {
@@ -65,7 +65,7 @@ vi.mock('@getloopscale/loopzero-sdk', () => ({
       h.toolNames = (opts.tools ?? []).map((t) => t?.name ?? '<anon>')
       const real = h.realAgent
         ? await (
-            await vi.importActual<typeof SdkModule>('@getloopscale/loopzero-sdk')
+            await vi.importActual<typeof SdkModule>('loopzero-sdk')
           ).Agent.create({
             ...opts,
             tools: [],
@@ -93,7 +93,7 @@ vi.mock('@getloopscale/loopzero-sdk', () => ({
 const { createSdkAgentStream, toAgentFactory } = await import('../../src/bridge/sdk-adapter.js')
 const { compileAgentDefinition, defineAgent } = await import('../../src/bridge/define-agent.js')
 const { AgentBuilder } = await import('../../src/bridge/agent-builder.js')
-const { Skill } = await import('@getloopscale/loopzero-sdk')
+const { Skill } = await import('loopzero-sdk')
 
 const briefing = Skill.create({
   name: 'daily-briefing',
@@ -165,7 +165,7 @@ describe('read advertised — skill_read serves what the <skills> block lists', 
 
   /** What the model gets back from `skill_read`, through the SDK's real tool over the wired source. */
   async function read(name: string): Promise<string> {
-    const real = await vi.importActual<typeof SdkModule>('@getloopscale/loopzero-sdk')
+    const real = await vi.importActual<typeof SdkModule>('loopzero-sdk')
     const tool = real.SkillReadTool.create(h.readSource as never) as unknown as {
       handler: (args: { name: string }, ctx?: unknown) => unknown
     }
@@ -188,7 +188,7 @@ describe('read advertised — skill_read serves what the <skills> block lists', 
 
   /** The names the SDK itself lists for the same agent: `read` must agree with this, never exceed it. */
   async function listed(cwd: string, opts: Record<string, unknown>): Promise<string[]> {
-    const real = await vi.importActual<typeof SdkModule>('@getloopscale/loopzero-sdk')
+    const real = await vi.importActual<typeof SdkModule>('loopzero-sdk')
     const agent = await real.Agent.create({
       apiKey: 'test-key',
       model: 'm',
@@ -231,7 +231,7 @@ describe('read advertised — skill_read serves what the <skills> block lists', 
     const settingSources = { project: { trustedBy: trusted }, claudeCode: { trustedBy: trusted } }
     await run({ model: 'm', skills: ['dup'], skillsRead: 'advertised', settingSources }, cwd)
     // The listing's own winner, by path, from the SDK agent the bridge built.
-    const real = await vi.importActual<typeof SdkModule>('@getloopscale/loopzero-sdk')
+    const real = await vi.importActual<typeof SdkModule>('loopzero-sdk')
     const probe = await real.Agent.create({
       apiKey: 'test-key',
       model: 'm',

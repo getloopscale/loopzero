@@ -1,9 +1,9 @@
 /**
- * @getloopscale/loopzero-tauri (ADR-0055) — the desktop transport glue. `createTauriChannelSource` bridges the Tauri
+ * loopzero-tauri (ADR-0055) — the desktop transport glue. `createTauriChannelSource` bridges the Tauri
  * `Channel`/`invoke` into a `ChannelPushSource` (M42); `createTauriAgentClient` wires it to the M44 no-React
  * client. The Tauri primitives are injected (a fake `{ invoke, Channel }` — no `@tauri-apps` dep needed).
  */
-import type { WireMessage as UIMessage } from '@getloopscale/loopzero-presenter/wire'
+import type { WireMessage as UIMessage } from 'loopzero-presenter/wire'
 import { describe, expect, it, vi } from 'vitest'
 
 import {
@@ -31,7 +31,7 @@ function fakeCore(runLines: string[] = []): { core: TauriCore; invoke: ReturnTyp
 
 const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 0))
 
-describe('createTauriChannelSource (@getloopscale/loopzero-tauri)', () => {
+describe('createTauriChannelSource (loopzero-tauri)', () => {
   it('bridges pushed JSONL lines to onLine (splitting multi-line events) + resolves onClose', async () => {
     const { core, invoke } = fakeCore([
       '{"type":"start"}\n{"type":"text-delta","id":"t","delta":"hi"}',
@@ -131,7 +131,7 @@ function heldCore(): { core: TauriCore; invoke: ReturnType<typeof vi.fn> } {
 const commandsOf = (invoke: ReturnType<typeof vi.fn>): unknown[] =>
   invoke.mock.calls.map((c) => c[0])
 
-describe('createTauriChannelSource abort (@getloopscale/loopzero-tauri)', () => {
+describe('createTauriChannelSource abort (loopzero-tauri)', () => {
   it('abort invokes the cancel command when one is set', async () => {
     const { core, invoke } = heldCore()
     const source = createTauriChannelSource(core, { cancelCommand: 'cancel_turn' })
@@ -180,7 +180,7 @@ describe('createTauriChannelSource abort (@getloopscale/loopzero-tauri)', () => 
   })
 })
 
-describe('createTauriAgentClient (@getloopscale/loopzero-tauri)', () => {
+describe('createTauriAgentClient (loopzero-tauri)', () => {
   it('streams a turn over the Tauri transport into reconstructed UIMessages', async () => {
     const { core } = fakeCore([
       '{"type":"start"}',
@@ -201,7 +201,7 @@ describe('createTauriAgentClient (@getloopscale/loopzero-tauri)', () => {
   })
 })
 
-describe('createTauriAgentClient cancel (@getloopscale/loopzero-tauri)', () => {
+describe('createTauriAgentClient cancel (loopzero-tauri)', () => {
   it('createTauriAgentClient forwards the cancel command', async () => {
     const { core, invoke } = heldCore()
     const client = createTauriAgentClient(core, { cancelCommand: 'cancel_turn' })
@@ -213,7 +213,7 @@ describe('createTauriAgentClient cancel (@getloopscale/loopzero-tauri)', () => {
   })
 })
 
-describe('runTurnToJsonl (@getloopscale/loopzero-tauri/sidecar)', () => {
+describe('runTurnToJsonl (loopzero-tauri/sidecar)', () => {
   it('surfaces a failed turn as a trailing {type:error} JSONL line, never swallowed (Rule 8)', async () => {
     const lines: string[] = []
     // An empty module has no resolvable agent — streamAgentTurnInProcess fails fast (before any LLM

@@ -21,7 +21,7 @@ import type {
   PostToolCallContext,
   PreToolCallContext,
   ToolResultTransformContext,
-} from '@getloopscale/loopzero-sdk'
+} from 'loopzero-sdk'
 
 import type { HookHandlers } from '../bridge/hook-handlers.js'
 

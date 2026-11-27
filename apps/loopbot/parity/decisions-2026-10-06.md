@@ -7,8 +7,8 @@ nodes although three of those rows are not mobile.
 
 | Row | What | Decision | Why |
 |---|---|---|---|
-| OC-37 | macOS menu bar app | out | a native desktop app per OS is a product of its own, and the desktop stays in through `@getloopscale/loopzero-tauri` |
-| OC-40 | Linux companion and Windows hub | out | the same reason as OC-37: a native app per OS, while `@getloopscale/loopzero-tauri` covers the desktop |
+| OC-37 | macOS menu bar app | out | a native desktop app per OS is a product of its own, and the desktop stays in through `loopzero-tauri` |
+| OC-40 | Linux companion and Windows hub | out | the same reason as OC-37: a native app per OS, while `loopzero-tauri` covers the desktop |
 | OC-41 | terminal UI | in | `loopzero-tui` already exists, so the row stays open until it ships |
 | H-7 | research-ready: batch trajectory generation and compression for training tool-calling models | out | it is tooling for training models, not a capability of a personal messaging assistant |
 

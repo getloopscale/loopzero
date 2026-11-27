@@ -1,6 +1,6 @@
 import type { Writable } from 'node:stream'
 
-import { createJsonlLedger } from '@getloopscale/loopzero-agents/auth'
+import { createJsonlLedger } from 'loopzero-agents/auth'
 
 import { UsageError } from '../cli-args.js'
 import { loadConfiguration } from '../config-file.js'

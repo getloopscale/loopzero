@@ -1,13 +1,13 @@
-# `@getloopscale/loopzero-agents`
+# `loopzero-agents`
 
-The layer between `@getloopscale/loopzero-sdk` and an application that hosts an agent.
+The layer between `loopzero-sdk` and an application that hosts an agent.
 
 The SDK is the **runtime** — it calls the model, dispatches tools, stores the conversation, streams
 the response. This package is the **home**: the surfaces an app needs around that runtime — where
 credentials come from, which tools are in scope and under what sandbox, when a human is asked, what
 happens to a session after it ends.
 
-The division is not stylistic. `@getloopscale/loopzero-agents` never re-implements a runtime concern; when it
+The division is not stylistic. `loopzero-agents` never re-implements a runtime concern; when it
 looks like it does, that is a bug. What it does is **enrich**: adding the object-shaped surface where
 there is state or orchestration to hold, and forwarding the rest unchanged.
 
@@ -21,10 +21,10 @@ there is state or orchestration to hold, and forwarding the rest unchanged.
 ## Install
 
 ```bash
-pnpm add @getloopscale/loopzero-agents
+pnpm add loopzero-agents
 ```
 
-Peer dependencies: `zod` (schemas), `react` (only for `./client/react`), `@getloopscale/loopzero-http` (only when
+Peer dependencies: `zod` (schemas), `react` (only for `./client/react`), `loopzero-http` (only when
 you mount HTTP surfaces).
 
 ## Subpath map
@@ -64,7 +64,7 @@ Twenty-five entry points. Import the one you need — the barrel is not the API.
 A terminal command list, with aliases, hidden names and handlers, from `./commands`:
 
 ```ts
-import { createCommandRegistry, defineCommand } from '@getloopscale/loopzero-agents/commands'
+import { createCommandRegistry, defineCommand } from 'loopzero-agents/commands'
 
 const registry = createCommandRegistry<{ exit(): void }>([
   defineCommand({
@@ -83,7 +83,7 @@ await registry.dispatch('/exit', { exit: () => process.exit(0) })
 A one-shot mode (`myapp "prompt"`) from the same subpath: the answer goes to stdout, progress to stderr, and the exit code says how the turn ended (0 ok, 1 error or empty, 2 cut by a step limit).
 
 ```ts
-import { readHeadlessPrompt, runHeadlessTurn } from '@getloopscale/loopzero-agents/commands'
+import { readHeadlessPrompt, runHeadlessTurn } from 'loopzero-agents/commands'
 
 const prompt = readHeadlessPrompt({
   prompt: process.argv[2],
@@ -100,7 +100,7 @@ process.exitCode = result.exitCode
 
 `parseClaudeHooks(raw, { aliases? })` (from `./hooks`) turns the `hooks` object of a Claude Code `.claude/settings.json` (`{ "PreToolUse": [{ "matcher": "Bash", "hooks": [{ "type": "command", "command": "...", "timeout": 5 }] }] }`) into `{ specs, dropped }`. Each group is flattened to one spec per command, `timeout` seconds become `timeout_ms`, and a `"*"` matcher becomes no matcher. Every spec is validated with `hookSpecSchema`, so a command with control characters is refused. Anything skipped (unknown event, non-command hook, non-object group or entry, invalid spec) gets one line in `dropped`. Events map through `CLAUDE_HOOK_EVENT_ALIASES` (`PreToolUse` to `pre_tool_call`, `PostToolUse` to `transform_tool_result`, `Stop` to `post_assistant_reply`, `SessionStart` to `on_session_start`); pass `aliases` to override, and map a name to `null` for an event this engine does not deliver. Fingerprints are computed on the translated spec, so `HookApprovalStore` works unchanged. `buildHookHandlers({ projectDirEnv: 'CLAUDE_PROJECT_DIR' })` sets that variable to `cwd` in each hook process.
 
-`DEFAULT_PROVIDERS` (used by `resolveAgentCredential`) comes from the SDK provider table, `DEFAULT_PROVIDER_CANDIDATES` in `@getloopscale/loopzero-sdk/auth`: env var names and the default order are the SDK's, not a second table in this package. Pass `providers` to narrow or extend it.
+`DEFAULT_PROVIDERS` (used by `resolveAgentCredential`) comes from the SDK provider table, `DEFAULT_PROVIDER_CANDIDATES` in `loopzero-sdk/auth`: env var names and the default order are the SDK's, not a second table in this package. Pass `providers` to narrow or extend it.
 
 `AuthProvider.ensureFresh` throws `RefreshFailure` (exported from `./auth`) when a token refresh fails. It is a `LoopZeroAgentError` with `code: 'oauth_refresh_failed'`, `isRetryable` equal to `.transient`, and the original error as `cause`, so the SDK's `isTransientError(err)` is `true` for a network reset and `false` for `invalid_grant`.
 
@@ -112,20 +112,20 @@ process.exitCode = result.exitCode
 
 ## Stability tiers: experimental exports
 
-Every export without an `@experimental` tag on its own declaration is stable. `@getloopscale/loopzero-agents/testing` is a utility subpath for your own tests (not a test-only seam), and its tier is stable except for the legacy snake_case mock stream listed below. The list below is checked against `public-surface-baseline.json` by `tests/unit/experimental-exports.test.ts`.
+Every export without an `@experimental` tag on its own declaration is stable. `loopzero-agents/testing` is a utility subpath for your own tests (not a test-only seam), and its tier is stable except for the legacy snake_case mock stream listed below. The list below is checked against `public-surface-baseline.json` by `tests/unit/experimental-exports.test.ts`.
 
 <!-- experimental-exports:start -->
 
-- `@getloopscale/loopzero-agents/testing`: `MockAgentStreamOptions`, `MockResponse`, `MockStreamEvent`, `createMockAgentStream`
+- `loopzero-agents/testing`: `MockAgentStreamOptions`, `MockResponse`, `MockStreamEvent`, `createMockAgentStream`
 <!-- experimental-exports:end -->
 
 ## Testing: the live-suite guard
 
-A live (real-model) suite must not skip green in CI when the provider key is missing. `@getloopscale/loopzero-agents/testing` exports `assertProviderKeyWhenRequired`, `requireProviderKeySetup`, `LIVE_KEY_NAMES` and `MissingProviderKeyError`: when `LOOPZERO_LIVE_REQUIRED=1` and none of the key variables is set (whitespace-only counts as unset), the run fails with an error that names the variables, never a value. Without the flag it returns, so a local run keeps its skip.
+A live (real-model) suite must not skip green in CI when the provider key is missing. `loopzero-agents/testing` exports `assertProviderKeyWhenRequired`, `requireProviderKeySetup`, `LIVE_KEY_NAMES` and `MissingProviderKeyError`: when `LOOPZERO_LIVE_REQUIRED=1` and none of the key variables is set (whitespace-only counts as unset), the run fails with an error that names the variables, never a value. Without the flag it returns, so a local run keeps its skip.
 
 ```ts
 // tests/live/setup.ts — register it as vitest `globalSetup`
-import { requireProviderKeySetup } from '@getloopscale/loopzero-agents/testing'
+import { requireProviderKeySetup } from 'loopzero-agents/testing'
 
 export default requireProviderKeySetup({ requiredFlag: 'MYAPP_LIVE' }) // names and requiredFlag are optional
 ```
@@ -142,7 +142,7 @@ import {
   projectEnvStep,
   sdkHomeStep,
   secretRefsStep,
-} from '@getloopscale/loopzero-agents/config'
+} from 'loopzero-agents/config'
 
 export const bootstrap = defineAppBootstrap([
   projectEnvStep, // loads .env, refusing the SDK's sovereign keys
@@ -158,20 +158,20 @@ import { bootstrap } from './bootstrap.js'
 await bootstrap.run({ env: process.env, cwd: process.cwd(), home: homedir() })
 
 // any module that resolves SDK paths
-import { assertBootstrapped } from '@getloopscale/loopzero-agents/config'
+import { assertBootstrapped } from 'loopzero-agents/config'
 assertBootstrapped(bootstrap, 'openTranscriptStore')
 ```
 
 ### `@file` mentions
 
-`resolveFileMentions(text, { cwd, perFileTokens?, totalTokens?, allowHome?, readFile? })` from `@getloopscale/loopzero-agents/config` attaches the files a user message mentions with `@path`. `findFileMentions(text)` returns the `{ ref, index }` pairs and uses the same grammar as `expandCommandTemplate`: the `@` must start the text or follow whitespace, and a trailing `.` or `,` is punctuation. Paths resolve under `cwd` with `safePathJoin`, `assertNoSymlinkEscape` and `isForbiddenPath`; `~/` resolves under the home directory only with `allowHome: true`. Each file is capped at `perFileTokens` (default 2000, truncated with a marker) and the set at `totalTokens` (default 20000). The result is `{ message, attached, skipped }`; `skipped` carries `{ ref, reason }` with reason `forbidden`, `outside-root`, `not-found` or `budget` (`unreadable` is in the type but is not produced today), and the text of a skipped mention is left unchanged. Any other error, including a read error other than a missing file, is rethrown.
+`resolveFileMentions(text, { cwd, perFileTokens?, totalTokens?, allowHome?, readFile? })` from `loopzero-agents/config` attaches the files a user message mentions with `@path`. `findFileMentions(text)` returns the `{ ref, index }` pairs and uses the same grammar as `expandCommandTemplate`: the `@` must start the text or follow whitespace, and a trailing `.` or `,` is punctuation. Paths resolve under `cwd` with `safePathJoin`, `assertNoSymlinkEscape` and `isForbiddenPath`; `~/` resolves under the home directory only with `allowHome: true`. Each file is capped at `perFileTokens` (default 2000, truncated with a marker) and the set at `totalTokens` (default 20000). The result is `{ message, attached, skipped }`; `skipped` carries `{ ref, reason }` with reason `forbidden`, `outside-root`, `not-found` or `budget` (`unreadable` is in the type but is not produced today), and the text of a skipped mention is left unchanged. Any other error, including a read error other than a missing file, is rethrown.
 
 ## Config keys set from the environment
 
 Declare which keys the environment may set, then build a layer for `LayeredConfig` from the variables that are set:
 
 ```ts
-import { envKnob, envLayerFrom, auditEnvKnobs } from '@getloopscale/loopzero-agents/config'
+import { envKnob, envLayerFrom, auditEnvKnobs } from 'loopzero-agents/config'
 
 const KNOBS = {
   model: envKnob('MYAPP_MODEL', 'string'),
@@ -191,7 +191,7 @@ Any other value is passed through unchanged, so the schema rejects `MYAPP_MEMORY
 
 ## Resolving every config layer
 
-`defineLayeredConfig({ schema, defaults, env?, accumulate?, floors?, profiles? })` from `@getloopscale/loopzero-agents/config` returns `{ resolve }`. `resolve({ user, project, projectLocal, env, cli, managed })` folds the layers in this order, later winning: `defaults`, `user`, `project`, `project_local`, `profile`, `env`, `cli`, `managed`. It returns `{ values, profile, provenancePerKey }`.
+`defineLayeredConfig({ schema, defaults, env?, accumulate?, floors?, profiles? })` from `loopzero-agents/config` returns `{ resolve }`. `resolve({ user, project, projectLocal, env, cli, managed })` folds the layers in this order, later winning: `defaults`, `user`, `project`, `project_local`, `profile`, `env`, `cli`, `managed`. It returns `{ values, profile, provenancePerKey }`.
 
 - Each file layer is checked against the schema (as a partial) and a failure names the layer.
 - `profiles: { selectKey, tableKey }`: the last name chosen by user, project, project-local or cli selects a profile; the tables merge per name across the file layers, and an unknown name throws a `ConfigurationError` naming it.
@@ -200,7 +200,7 @@ Any other value is passed through unchanged, so the schema rejects `MYAPP_MEMORY
 
 ### `-c a.b=value` overrides
 
-`parseDottedOverrides(pairs, { coerce? })` from `@getloopscale/loopzero-agents/config` turns argv pairs into the
+`parseDottedOverrides(pairs, { coerce? })` from `loopzero-agents/config` turns argv pairs into the
 `command-line` layer. Pairs split at the first `=`, keys at `.`; `a.b=1` and `a.c=2` build one nested object.
 `__proto__`, `constructor` and `prototype` (in any position), empty segments, a pair without `=`, and pairs that
 build incompatible shapes (`a=1` with `a.b=2`, in either order) throw `DottedOverrideError`
@@ -216,7 +216,7 @@ const layer = parseDottedOverrides(['model=x', 'limits.turns=3'], {
 
 ### Trim policy per instruction source
 
-`composeInstructions(base, sources, { maxChars })` from `@getloopscale/loopzero-agents/config` walks `sources` from the last
+`composeInstructions(base, sources, { maxChars })` from `loopzero-agents/config` walks `sources` from the last
 entry. Each source may carry `trim`: `{ kind: 'drop' }` (default, the original behaviour), `keep-head` (cut the end),
 `keep-tail` (cut the start) or `{ kind: 'blocks-from-start', separator }` (drop whole blocks from the start, never
 cutting inside one). A source with a policy is trimmed as far as it allows before the walk moves on. Sources are
@@ -226,10 +226,10 @@ every source that lost characters (`to` is 0 when dropped); it is empty when eve
 ## Calling an agent route without `HttpTransport`
 
 An agent route's CSRF gate answers `403 CSRF_FAILED` unless the request carries `X-LoopZero-Action: 1`.
-`@getloopscale/loopzero-agents/client` exports the headers, so a script, a test or a plain `fetch` need not spell them:
+`loopzero-agents/client` exports the headers, so a script, a test or a plain `fetch` need not spell them:
 
 ```ts
-import { AGENT_ACTION_HEADERS, agentRequestHeaders } from '@getloopscale/loopzero-agents/client'
+import { AGENT_ACTION_HEADERS, agentRequestHeaders } from 'loopzero-agents/client'
 
 const res = await fetch('http://localhost:3000/agents/support', {
   method: 'POST',
@@ -245,7 +245,7 @@ const headers = agentRequestHeaders(AGENT_ACTION_HEADERS, { authorization: `Bear
 `generateAgentRoutes` needs only the route and a `createRun`; `compiledOptions` is optional and never read.
 
 ```ts
-import { generateAgentRoutes } from '@getloopscale/loopzero-agents/bridge'
+import { generateAgentRoutes } from 'loopzero-agents/bridge'
 
 const routes = generateAgentRoutes({
   walkResult: { route: '/api/agents/support' },
@@ -285,7 +285,7 @@ data, and a user cannot tell an explicit choice from a precedence fallback.
 `buildAgentCard` takes a manifest entry, or just a name and route when the agent was not built through the decorators:
 
 ```ts
-import { buildAgentCard, agentCardPath } from '@getloopscale/loopzero-agents/a2a'
+import { buildAgentCard, agentCardPath } from 'loopzero-agents/a2a'
 
 const card = buildAgentCard({ name: 'my-agent', route: '/a2a', baseUrl: 'https://app.example.com' })
 const path = agentCardPath('my-agent') // /.well-known/my-agent/agent-card.json
@@ -293,10 +293,10 @@ const path = agentCardPath('my-agent') // /.well-known/my-agent/agent-card.json
 
 ## Handing a conversation to another agent
 
-`@getloopscale/loopzero-agents/handoff` keeps a roster of compiled agents and the name of the one that answers.
+`loopzero-agents/handoff` keeps a roster of compiled agents and the name of the one that answers.
 
 ```ts
-import { createHandoffConversation } from '@getloopscale/loopzero-agents/handoff'
+import { createHandoffConversation } from 'loopzero-agents/handoff'
 
 const conversation = createHandoffConversation({ agents: [triage, billing], initial: 'triage' })
 const first = await conversation.send('I want a refund', { apiKey })
@@ -332,7 +332,7 @@ create the conversation with `initial` set to its `from` and call
 create the conversation with `initial` set to its `to`. A roster agent, or a per-run `sdkTools`
 entry, that brings its own `transfer_to_agent` tool is refused with `reserved_tool_name`.
 
-`@getloopscale/loopzero-sdk-handoff` and `createDelegateTool` work differently. They are call-and-return: the
+`loopzero-sdk-handoff` and `createDelegateTool` work differently. They are call-and-return: the
 agent you call answers the caller, and the caller keeps the turn.
 
 ## Reporting what an agent was built with
@@ -381,14 +381,14 @@ AgentBuilder.create().skills(['deploy'], { read: 'advertised' }) // or defineAge
 
 ## Delegating to a fresh agent per task
 
-`delegationPortFromAgentFactory(create, { sendOptions })` (from `@getloopscale/loopzero-agents/bridge`) returns a
+`delegationPortFromAgentFactory(create, { sendOptions })` (from `loopzero-agents/bridge`) returns a
 `DelegationPort` that builds an agent with `create` for each task, sends the task, cancels the run when
 the delegating signal aborts, and disposes the agent after success, failure or cancellation. A run that
 streamed an error or did not end `finished` rejects with a `DelegationError`; guardrail and delegation
 errors pass through unchanged.
 
 ```ts
-import { delegationPortFromAgentFactory } from '@getloopscale/loopzero-agents/bridge'
+import { delegationPortFromAgentFactory } from 'loopzero-agents/bridge'
 
 const worker = delegationPortFromAgentFactory(() => createWorkerAgent())
 const tool = createDelegateAllTool({ roster: [{ name: 'worker', target: worker }] })
@@ -408,14 +408,14 @@ when both are set, the union is passed.
 
 ## Describing a failed turn
 
-Import from `@getloopscale/loopzero-agents/errors`. `classifyTurnFailure(err)` walks `err.cause` (at most eight links) and returns `{ code, rawCode?, transient, message }`; `rawCode` is the code string as given, kept when `code` is coerced to `'unknown'`. A typed code anywhere in the chain wins over text, and `transient` comes only from `isTransientError` and typed provider status fields, never from digits in a message. `describeTurnFailure(failure, { attempts, hints, probe, suffix })` renders `"<message> [<code>]: <hint>"` (an unknown code prints `rawCode`), lets `probe(failure)` return a hint that wins over the per-code hint, appends `suffix` last, and appends `after N attempts` only when `attempts > 1`. `DEFAULT_TURN_FAILURE_HINTS` is neutral; pass `hints` to replace the wording for single codes.
+Import from `loopzero-agents/errors`. `classifyTurnFailure(err)` walks `err.cause` (at most eight links) and returns `{ code, rawCode?, transient, message }`; `rawCode` is the code string as given, kept when `code` is coerced to `'unknown'`. A typed code anywhere in the chain wins over text, and `transient` comes only from `isTransientError` and typed provider status fields, never from digits in a message. `describeTurnFailure(failure, { attempts, hints, probe, suffix })` renders `"<message> [<code>]: <hint>"` (an unknown code prints `rawCode`), lets `probe(failure)` return a hint that wins over the per-code hint, appends `suffix` last, and appends `after N attempts` only when `attempts > 1`. `DEFAULT_TURN_FAILURE_HINTS` is neutral; pass `hints` to replace the wording for single codes.
 
 ## Hooks the host owns
 
 `buildHookHandlers` wires hooks into one agent loop. Some events belong to the host instead:
 `on_session_start` fires once per loop context, so an app that builds a fresh agent per turn would
 run a session-start hook on every message. For those, call `runHostHooks(event, specs, options)` from
-`@getloopscale/loopzero-agents/hooks` at the moment the host starts the session. It applies the same trust and
+`loopzero-agents/hooks` at the moment the host starts the session. It applies the same trust and
 fingerprint gate as `buildHookHandlers`, ignores specs of other events, and returns one
 `HostHookOutcome` per spec (`ran`, `not-approved`, `failed`, `timed-out` or `could-not-start`)
 without throwing. `options.env` is required and is the whole environment of the hook; `process.env`
@@ -423,11 +423,11 @@ is never inherited. Leave the event unwired in the loop handlers so it is not de
 
 ## Code mode and plugin hooks
 
-`createCodeMode` (from `@getloopscale/loopzero-agents/code-mode`) runs each `api.<name>(input)` call of a script through `onPermissionRequest`. Pass `plugins` to also run their `pre_tool_call` hooks on every script call, after `onPermissionRequest`, so a path veto or approval gate that guards normal calls guards code mode too. A hook that returns `{ block: true, message }` refuses the call with that message; a hook that throws refuses it as well, and the handler never runs. `hookContext: { agentId, runId? }` becomes the `agentId` and `runId` of the hook context. Without `plugins` nothing changes.
+`createCodeMode` (from `loopzero-agents/code-mode`) runs each `api.<name>(input)` call of a script through `onPermissionRequest`. Pass `plugins` to also run their `pre_tool_call` hooks on every script call, after `onPermissionRequest`, so a path veto or approval gate that guards normal calls guards code mode too. A hook that returns `{ block: true, message }` refuses the call with that message; a hook that throws refuses it as well, and the handler never runs. `hookContext: { agentId, runId? }` becomes the `agentId` and `runId` of the hook context. Without `plugins` nothing changes.
 
 ## Blocking values copied from untrusted tool output
 
-`createProvenanceGuard(options?)` from `@getloopscale/loopzero-agents/bridge` returns an SDK plugin that refuses a
+`createProvenanceGuard(options?)` from `loopzero-agents/bridge` returns an SDK plugin that refuses a
 tool call whose argument was copied from untrusted output unless the person also said it. It
 remembers the output of untrusted tools (default `web_fetch`, `web_search`, `mcp_*`) on
 `post_tool_call`, the output of every other tool and the person's messages as trusted, and on
@@ -447,7 +447,7 @@ forgotten; the system prompt is not visible to a plugin, and only a tool result'
 
 ## Hooks for a child agent
 
-`hooksForChild(handlers, { forward?, childLabel? })` from `@getloopscale/loopzero-agents/hooks` turns the parent's
+`hooksForChild(handlers, { forward?, childLabel? })` from `loopzero-agents/hooks` turns the parent's
 `HookHandlers` into an SDK `Plugin` for a child you build yourself (`Agent.create`, a squad member,
 a reviewer), so the parent's `pre_tool_call` veto also covers the child. The parent handler gets the
 child's real `agentId` and `runId`. By default only `pre_tool_call` is forwarded; pass
@@ -458,7 +458,7 @@ call. It returns `undefined` when no forwarded handler exists, so spread it cond
 
 ## Validating direct tool calls
 
-`createToolInvokeRoute` (from `@getloopscale/loopzero-agents/bridge`) checks `args` against the tool's own `inputSchema` by default (`validateAgainstInputSchema`, compiled once per tool): a violation answers 400 `invalid_args` with `<path>: <message>`, and a schema that does not compile answers 500 `tool_error`. Pass `validate: myValidator` to replace the default, or `validate: false` to turn validation off.
+`createToolInvokeRoute` (from `loopzero-agents/bridge`) checks `args` against the tool's own `inputSchema` by default (`validateAgainstInputSchema`, compiled once per tool): a violation answers 400 `invalid_args` with `<path>: <message>`, and a schema that does not compile answers 500 `tool_error`. Pass `validate: myValidator` to replace the default, or `validate: false` to turn validation off.
 
 ## Ending a goal loop with a tool
 
@@ -470,7 +470,7 @@ and use one signal per concurrent goal. `toolName` and `description` rename or r
 
 ## Isolated workspaces for coding sub-agents
 
-`worktreeProvider(repo, root)` (from `@getloopscale/loopzero-agents/bridge`) gives each task its own
+`worktreeProvider(repo, root)` (from `loopzero-agents/bridge`) gives each task its own
 `git worktree add -b task/<id> <root>/<id>`. Pass it as `isolation` to `delegate` (or on the
 `SubAgentSpec`; the option wins): `delegate` acquires a workspace, runs with `cwd` set to it and
 releases it afterwards, on failure too. If the release fails, the task's error is still the one
@@ -486,7 +486,7 @@ the file) and they are copied in. A path that escapes the repository is refused.
 ### Preparing a fresh checkout
 
 A fresh worktree usually cannot build until its dependencies are installed.
-`prepareWorkspace(path, { exec?, setupScripts?, timeoutMs? })` (from `@getloopscale/loopzero-agents/bridge`) picks
+`prepareWorkspace(path, { exec?, setupScripts?, timeoutMs? })` (from `loopzero-agents/bridge`) picks
 exactly one recipe and runs it; `detectWorkspaceRecipe(root, { setupScripts? })` only reports it. The
 order is:
 
@@ -513,10 +513,10 @@ reword the tool.
 
 ## Scheduled jobs: file or PostgreSQL
 
-`createScheduler` keeps its jobs in a `JobStore` from `@getloopscale/loopzero-agents/tools`. Pick the file store for one host with a disk, or the PostgreSQL store when there are several replicas or no durable disk. The PostgreSQL store takes a ready pool (a `pg` `Pool` has the `query` it needs), so this package adds no driver.
+`createScheduler` keeps its jobs in a `JobStore` from `loopzero-agents/tools`. Pick the file store for one host with a disk, or the PostgreSQL store when there are several replicas or no durable disk. The PostgreSQL store takes a ready pool (a `pg` `Pool` has the `query` it needs), so this package adds no driver.
 
 ```ts
-import { copyJobs, createJobStore, createPostgresJobStore } from '@getloopscale/loopzero-agents/tools'
+import { copyJobs, createJobStore, createPostgresJobStore } from 'loopzero-agents/tools'
 
 const files = createJobStore('.loopbot/schedules.json')
 const db = await createPostgresJobStore(pool, { table: 'schedule_jobs' }) // /^[a-z_][a-z0-9_]{0,62}$/
@@ -533,7 +533,7 @@ agent `withAgent` hands it, sends with the scheduler's signal, drains and waits,
 `{ ok: false, error }` for a run that ends `error` or `cancelled` or has no result. `withAgent` owns disposal.
 
 ```ts
-import { agentRunPort, createScheduler, fileTransientJob } from '@getloopscale/loopzero-agents/tools'
+import { agentRunPort, createScheduler, fileTransientJob } from 'loopzero-agents/tools'
 
 const scheduler = createScheduler({ store, deliver, run: agentRunPort(withAgent) })
 const { job, transient } = fileTransientJob({
@@ -547,7 +547,7 @@ await scheduler.add(job, transient) // an absent or blank file means no run; oth
 
 ## Secret references in configuration
 
-`resolveSecretRefs(env, stores?)` from `@getloopscale/loopzero-agents/auth` replaces every value that names a secret
+`resolveSecretRefs(env, stores?)` from `loopzero-agents/auth` replaces every value that names a secret
 store with the value read from it, once at start. The syntax:
 
 - `secretref:env:NAME` reads another variable of `env`.
@@ -564,7 +564,7 @@ ones. The cause of a failure from your own store is never kept, since it could c
 
 ## Turning a pushed event stream into an iterable
 
-`streamFromEmitter(start, { signal, isFinal, onError })` from `@getloopscale/loopzero-agents/bridge` returns an
+`streamFromEmitter(start, { signal, isFinal, onError })` from `loopzero-agents/bridge` returns an
 `AsyncIterable` for a producer that pushes events to a callback. `return()` aborts the producer's signal
 at once, unless a final event (`done` or `error` by default) was already seen. A rejecting producer
 yields the `onError` event, unless an error event already went out.
@@ -603,11 +603,11 @@ configuration that had no effect.
 | `agent-memory/`                               | **read** — `applySubagentMemory` applies a subagent's `memory:` declaration, and `apps/loopcode` calls it (`apps/loopcode/packages/agent/src/delegation/role-discovery.ts`). The host still decides: nothing here calls it for you |
 | `workflows/*.js`                              | **refused**, and reported. Every other surface is data; a workflow is code, and executing JavaScript found under a caller-supplied directory is a decision that belongs to you                                                     |
 | `keybindings.json`                            | **out of scope HERE** — read by the consumer, see below                                                                                                                                                                            |
-| `themes/*.json`                               | **out of scope HERE** — read by the consumer, like `keybindings.json`. `apps/loopcode` resolves `~/.claude/themes/` in `apps/loopcode/packages/tui/src/theme/custom-theme.ts`; this package and `@getloopscale/loopzero-tui` read neither        |
+| `themes/*.json`                               | **out of scope HERE** — read by the consumer, like `keybindings.json`. `apps/loopcode` resolves `~/.claude/themes/` in `apps/loopcode/packages/tui/src/theme/custom-theme.ts`; this package and `loopzero-tui` read neither        |
 | `~/.claude.json` — OAuth state, UI toggles    | **out of scope** — a CLI's own state                                                                                                                                                                                               |
 | `~/.claude.json` — personal-scope MCP servers | **read** — `loadPersonalMcpServers`                                                                                                                                                                                                |
 
-**Output styles.** `loadOutputStyle({ name, cwd, homeDir })` matches a style by its file name (without `.md`) or by its frontmatter `name`. The project directory is searched before the home directory; within one directory a file-name match wins over another file's frontmatter name, and two files claiming the same frontmatter name throw `OutputStyleError` naming both paths. A named style with no match throws `OutputStyleError`. `applyOutputStyle(base, style)` (from `@getloopscale/loopzero-agents/config`) returns `base` unchanged when there is no style, `` `${base}\n\n${style.content}` `` when `keepCodingInstructions` is true, and `style.content` otherwise.
+**Output styles.** `loadOutputStyle({ name, cwd, homeDir })` matches a style by its file name (without `.md`) or by its frontmatter `name`. The project directory is searched before the home directory; within one directory a file-name match wins over another file's frontmatter name, and two files claiming the same frontmatter name throw `OutputStyleError` naming both paths. A named style with no match throws `OutputStyleError`. `applyOutputStyle(base, style)` (from `loopzero-agents/config`) returns `base` unchanged when there is no style, `` `${base}\n\n${style.content}` `` when `keepCodingInstructions` is true, and `style.content` otherwise.
 
 ### Out of scope, and who owns it instead
 
@@ -621,7 +621,7 @@ no colour: it produces text and tool calls, and the process that renders them ow
 what and which escape codes it emits. Reading them here would let this package hold configuration it
 cannot act on, which is the accepted-and-ignored failure the table above exists to prevent.
 
-**Where they actually go is the consumer, not `@getloopscale/loopzero-tui`.** Re-measured 2026-09-15: the toolkit
+**Where they actually go is the consumer, not `loopzero-tui`.** Re-measured 2026-09-15: the toolkit
 carries internal keybindings and reads no file; `loopcode` reads `~/.claude/keybindings.json` itself,
 in `terminal-io/keybindings.ts`, against a format it measured against the published documentation.
 Naming the toolkit as the owner sent a reader to the package that does the least with it — and the
@@ -629,7 +629,7 @@ row said `out of scope` without saying out of scope FOR WHOM, which is the half 
 
 `themes/*.json` is read by the CONSUMER, exactly as `keybindings.json` is: `apps/loopcode` resolves
 `~/.claude/themes/` in `apps/loopcode/packages/tui/src/theme/custom-theme.ts` and selects one through `/theme custom:<slug>`.
-This package reads it in 0 files and so does `@getloopscale/loopzero-tui` — measured 2026-09-17 against the
+This package reads it in 0 files and so does `loopzero-tui` — measured 2026-09-17 against the
 installed 0.80.0.
 
 **`~/.claude.json` is two things under one name, and the split is the point.** Its OAuth state and UI
@@ -642,18 +642,18 @@ gap worth declaring and one worth closing — so it was closed. `loadPersonalMcp
 and only that key, and returns empty on a malformed file rather than throwing, because one stray comma
 in a shared home file must not break every project on the machine.
 
-**One turn.** `runAgentTurn({ agent, message, runId, emit, signal?, sendOptions?, mapEvent? })` (from `@getloopscale/loopzero-agents/bridge`) runs one `agent.send` (the message is a string or `{ text, images }`) on an agent you already hold (it needs only `send`: no `agentId`, no `dispose`), passes each translated event to `emit` (final assistant text already streamed as deltas is not repeated), and resolves, never rejects, with `{ ok: true, usage? }` (`cancelled: true` when the SDK reports the run as cancelled, which is not a failure) or `{ ok: false, code: 'turn_failed' | 'turn_cancelled', reason }`. A streamed `error` fails the turn even when `wait()` reports finished. An aborted `signal` cancels the run and closes the stream without waiting on a hung cancel, and nothing is emitted after that. `completeFromTurn(withAgent)` adapts it to the `complete` port of `createOpenAICompatibleRoutes`; a failed turn throws, so the route answers 502. `withAgent` may yield any agent that has `send` (an `AgentTurnAgent`); a second argument `{ onCancelled?: 'throw' | 'complete', onFailure?(reason) }` sets what an SDK-cancelled run does (default `'throw'`; `'complete'` returns the text so far) and observes a failure's reason before it throws.
+**One turn.** `runAgentTurn({ agent, message, runId, emit, signal?, sendOptions?, mapEvent? })` (from `loopzero-agents/bridge`) runs one `agent.send` (the message is a string or `{ text, images }`) on an agent you already hold (it needs only `send`: no `agentId`, no `dispose`), passes each translated event to `emit` (final assistant text already streamed as deltas is not repeated), and resolves, never rejects, with `{ ok: true, usage? }` (`cancelled: true` when the SDK reports the run as cancelled, which is not a failure) or `{ ok: false, code: 'turn_failed' | 'turn_cancelled', reason }`. A streamed `error` fails the turn even when `wait()` reports finished. An aborted `signal` cancels the run and closes the stream without waiting on a hung cancel, and nothing is emitted after that. `completeFromTurn(withAgent)` adapts it to the `complete` port of `createOpenAICompatibleRoutes`; a failed turn throws, so the route answers 502. `withAgent` may yield any agent that has `send` (an `AgentTurnAgent`); a second argument `{ onCancelled?: 'throw' | 'complete', onFailure?(reason) }` sets what an SDK-cancelled run does (default `'throw'`; `'complete'` returns the text so far) and observes a failure's reason before it throws.
 
-**MCP scopes.** `loadMcpScopes({ cwd, home, projectAllowed, onClash?, personalFiles?, onWarn? })` (from `@getloopscale/loopzero-agents/bridge`) merges the personal servers (`~/.claude.json` by default) with `<cwd>/.mcp.json`. When `projectAllowed` is false the project's servers are withheld: the file is parsed only to list its names in `projectWithheld`. On a name clash the personal server wins by default, so a repository cannot replace a server the operator configured; pass `onClash: 'project-wins'` for the reference format. Clashes are returned as data in `shadowed`. A malformed file, project or personal, only warns (naming the file) and loads none of its servers; the other scope is kept.
+**MCP scopes.** `loadMcpScopes({ cwd, home, projectAllowed, onClash?, personalFiles?, onWarn? })` (from `loopzero-agents/bridge`) merges the personal servers (`~/.claude.json` by default) with `<cwd>/.mcp.json`. When `projectAllowed` is false the project's servers are withheld: the file is parsed only to list its names in `projectWithheld`. On a name clash the personal server wins by default, so a repository cannot replace a server the operator configured; pass `onClash: 'project-wins'` for the reference format. Clashes are returned as data in `shadowed`. A malformed file, project or personal, only warns (naming the file) and loads none of its servers; the other scope is kept.
 
-**MCP servers file with a security policy.** `loadMcpServersFile(path, { policy?, onWarn?, env? })` (from `@getloopscale/loopzero-agents/bridge`) reads an MCP servers file at a path you name, with the same parser as `loadMcpJson`, but it is strict even with no `policy`, which departs from `loadMcpJson` (that warns and skips): a violation or an unknown key throws `McpFileError` naming the file and the JSON path (never a value) instead of skipping the entry. A missing file is an error. Defaults, each overridable through `policy`: `requireAbsoluteCommandPaths: true` (a command containing `/` must be absolute), `requireAbsoluteCwd: true`, `allowedEnvPolicies: ['inherit-scrubbed', 'core']` (`all` is refused), `maxTimeoutMs: 2147483647` (`requestTimeoutMs` must be a positive integer up to it), `serverName: /^[a-z](?:[a-z0-9-]{0,62}[a-z0-9])?$/` (keeps `mcp_<server>_<tool>` intact) and `refuseUnknownKeys: true`. An HTTP `auth` field is always refused because the SDK ignores it. An invalid-JSON error never quotes the file. `mcpSecretValues(servers, minLength = 8)` returns every header and env value of at least `minLength` characters, for an output mask.
+**MCP servers file with a security policy.** `loadMcpServersFile(path, { policy?, onWarn?, env? })` (from `loopzero-agents/bridge`) reads an MCP servers file at a path you name, with the same parser as `loadMcpJson`, but it is strict even with no `policy`, which departs from `loadMcpJson` (that warns and skips): a violation or an unknown key throws `McpFileError` naming the file and the JSON path (never a value) instead of skipping the entry. A missing file is an error. Defaults, each overridable through `policy`: `requireAbsoluteCommandPaths: true` (a command containing `/` must be absolute), `requireAbsoluteCwd: true`, `allowedEnvPolicies: ['inherit-scrubbed', 'core']` (`all` is refused), `maxTimeoutMs: 2147483647` (`requestTimeoutMs` must be a positive integer up to it), `serverName: /^[a-z](?:[a-z0-9-]{0,62}[a-z0-9])?$/` (keeps `mcp_<server>_<tool>` intact) and `refuseUnknownKeys: true`. An HTTP `auth` field is always refused because the SDK ignores it. An invalid-JSON error never quotes the file. `mcpSecretValues(servers, minLength = 8)` returns every header and env value of at least `minLength` characters, for an output mask.
 
 Both MCP readers are called by the host, not from inside this package — `loadMcpJson` has no internal
 caller either, and a library with no `main()` cannot have one. That is why both rows say **read**: the
 criterion is not who calls, it is whether the chain is intact. Nothing drops an MCP server.
 
 `agent-memory/` said **resolvable** under the same criterion, and for a real reason — a `memory:`
-declaration was DROPPED by `@getloopscale/loopzero-sdk` before any reader could see it, so the applier could be called
+declaration was DROPPED by `loopzero-sdk` before any reader could see it, so the applier could be called
 and still govern nothing. **That is no longer true**, which is why its row says `read` now. The SDK
 carries the declaration, `packages/agents/tests/integration/the-sdk-version-that-parses-memory.test.ts`
 pins the half that was dangerous, and `apps/loopcode/packages/agent/src/delegation/role-discovery.ts:84-85`
@@ -757,7 +757,7 @@ a key that is parsed and dropped is the third state, and it was in this file's o
 
 ### Inventory of a foreign root
 
-`foreignSurfaceInventory({ cwd, root?, enabled? })` from `@getloopscale/loopzero-agents/bridge` returns one entry per
+`foreignSurfaceInventory({ cwd, root?, enabled? })` from `loopzero-agents/bridge` returns one entry per
 folder (`agents`, `commands`, `skills`, `agent-memory`, `workflows`, `plugins`) with `state`
 (`'read'` or `'refused'`), `count` (what that folder's loader would take: `.md` files that open with
 frontmatter for `agents`, `.md` files for `commands`, valid `SKILL.md` definitions for `skills`, one per
@@ -794,7 +794,7 @@ rather than silent.
 **The host calls it. Nothing here calls it for you** — and that sentence is the whole contract: this
 package exposes the reader, an application wires it.
 
-One does. `apps/loopcode` imports `applySubagentMemory` from `@getloopscale/loopzero-agents/config` and applies it
+One does. `apps/loopcode` imports `applySubagentMemory` from `loopzero-agents/config` and applies it
 to both role sets in `apps/loopcode/packages/agent/src/delegation/role-discovery.ts:84`; that reaches `resolveAgentMemory`
 through `agent-memory.ts:231`. So the chain runs end to end, and this document says **read** rather
 than **resolvable**.
@@ -805,12 +805,12 @@ taken: the consumer could not call it. Its own source says why — _"`applySubag
 the published 14.4.0 this project pins, so the one line that wires it does not compile here yet"_.
 The integration was written, tested, and left disconnected, waiting on a publish.
 
-What changed is not the code on either side. `apps/loopcode` joined this repository, `@getloopscale/loopzero-agents`
+What changed is not the code on either side. `apps/loopcode` joined this repository, `loopzero-agents`
 resolves through the workspace, and the line compiled. **A capability can be published, correct, and
 unreachable** — and a document that reports the reachable state as the real one is reporting a
 delivery problem as a design decision.
 
-`@getloopscale/loopzero-sdk` before 5.9.0 refuses `memory:` in frontmatter entirely, naming the field rather than
+`loopzero-sdk` before 5.9.0 refuses `memory:` in frontmatter entirely, naming the field rather than
 the version — `agent-memory.ts` carries that measurement, and
 `the-sdk-version-that-parses-memory.test.ts` pins it.
 
@@ -821,7 +821,7 @@ the version — `agent-memory.ts` carries that measurement, and
 | `user`    | `~/.claude/agent-memory/<agent>/`           | crosses projects                |
 
 ```ts
-import { resolveAgentMemory } from '@getloopscale/loopzero-agents/config'
+import { resolveAgentMemory } from 'loopzero-agents/config'
 
 const { root, memory, truncated } = resolveAgentMemory({ agent: 'auditor', scope: 'project', cwd })
 ```
@@ -916,14 +916,14 @@ See `LICENSE`.
 
 ## Named sessions with interrupt and steer
 
-`createSessionStore` (from `@getloopscale/loopzero-agents/control`) keeps one agent per client-chosen session id
+`createSessionStore` (from `loopzero-agents/control`) keeps one agent per client-chosen session id
 (`/^[A-Za-z0-9_-]{1,64}$/`, else `bad_session`), runs one turn at a time on each through `runAgentTurn`,
 and keeps at most `max` (default 16). Admission is synchronous, so two new sessions cannot both take
 the last slot; a full store disposes its least recently used idle agent, or answers `busy` when every
 session is running.
 
 ```ts
-import { createSessionStore } from '@getloopscale/loopzero-agents/control'
+import { createSessionStore } from 'loopzero-agents/control'
 
 const store = createSessionStore({ build: () => createMyAgent(), max: 16 })
 const outcome = await store.run('chat-1', 'hello', (event) => send(event), socket) // never rejects
@@ -940,12 +940,12 @@ After `close()`, `run` answers `turn_failed`.
 
 ## Device pairing
 
-`createDevicePairing({ dir })` (from `@getloopscale/loopzero-agents/control`) lets a phone or second machine reach a control surface. The owner calls `issueCode()` (valid `codeTtlMs`, default 10 minutes, and for one request). The device redeems it with a name (max 64 characters) and a credential it chose: `request(code, name, credential)` refuses `bad_credential` (shorter than `minCredentialLength`, default 32, or fewer than 10 distinct characters), `bad_name`, `unknown_or_expired` and `too_many_pending` (`maxPending`, default 20). The owner lists `pending()`, then `approve(id)` or `deny(id)`. Approved devices are stored in `<dir>/devices.json` (mode 0600) as SHA-256 digests only; `accepts(authorization)` compares a `Bearer` header in constant time.
+`createDevicePairing({ dir })` (from `loopzero-agents/control`) lets a phone or second machine reach a control surface. The owner calls `issueCode()` (valid `codeTtlMs`, default 10 minutes, and for one request). The device redeems it with a name (max 64 characters) and a credential it chose: `request(code, name, credential)` refuses `bad_credential` (shorter than `minCredentialLength`, default 32, or fewer than 10 distinct characters), `bad_name`, `unknown_or_expired` and `too_many_pending` (`maxPending`, default 20). The owner lists `pending()`, then `approve(id)` or `deny(id)`. Approved devices are stored in `<dir>/devices.json` (mode 0600) as SHA-256 digests only; `accepts(authorization)` compares a `Bearer` header in constant time.
 
 `redeemPairing({ url, code, name })` is the device side: it generates a credential, POSTs `{ code, name, token }` to `/control/pair` on the origin of `url` (`http(s)://` or `ws(s)://`) and returns `{ url, credential }`, where `url` is the `ws(s)://…/control` address. A refused or expired code throws `PairingRefusedError` (`status`, `reason`) and returns no credential. The device is only pending then: `createControlClient({ url, authorization: \`Bearer ${credential}\` })`connects after the owner calls`approve`.
 
 ```ts
-import { createDevicePairing, pairRoute } from '@getloopscale/loopzero-agents/control'
+import { createDevicePairing, pairRoute } from 'loopzero-agents/control'
 
 const pairing = createDevicePairing({ dir: stateDir })
 const handlePair = pairRoute(pairing) // POST { code, name, token } -> 202 { id } | 400 | 401 | 413 | 429
@@ -957,7 +957,7 @@ await pairing.revoke('my-phone') // removes every approved device with that name
 
 ## Sessions
 
-`@getloopscale/loopzero-agents/session` forks a session before a user turn with `forkBeforeUserTurn(srcId, newId, nth, { cwd })`.
+`loopzero-agents/session` forks a session before a user turn with `forkBeforeUserTurn(srcId, newId, nth, { cwd })`.
 `listUserTurns(sessionId, { cwd })` lists the turns it can cut before as `{ nth, text }`. `nth` is 1-based and is
 the number `forkBeforeUserTurn` takes, so a backtrack UI can show the list and fork at the chosen entry.
 
@@ -1044,7 +1044,7 @@ interval check.
 
 ```ts
 import { dirname, join } from 'node:path'
-import { projectsRoot, scheduleSessionSweep } from '@getloopscale/loopzero-agents/session'
+import { projectsRoot, scheduleSessionSweep } from 'loopzero-agents/session'
 
 scheduleSessionSweep({
   enabled: true,
@@ -1064,7 +1064,7 @@ import {
   planProjectsGC,
   projectsRoot,
   runProjectsGC,
-} from '@getloopscale/loopzero-agents/session'
+} from 'loopzero-agents/session'
 
 const root = projectsRoot()
 const apply = process.argv.includes('--apply')
@@ -1084,16 +1084,16 @@ console.log(
 
 ## Refused tool calls
 
-When the SDK reports `permission_denied` for a tool call, the bridge sets `ToolResultEvent.refusal` (`ToolRefusal` from `@getloopscale/loopzero-presenter`: `by`, `reason?`) on that call's result. `source: 'file_hook'` gives `by: 'hook'`; `'plugin'` and `'fork_whitelist'` give `by: 'plugin'`; `reason` is the SDK message. An exit code of 126 alone is not a refusal. A veto the framework made ends its model-facing message with a ` [veto:<random hex>]` marker (see the refusal paragraph above); a veto from an external plugin is passed through as written.
+When the SDK reports `permission_denied` for a tool call, the bridge sets `ToolResultEvent.refusal` (`ToolRefusal` from `loopzero-presenter`: `by`, `reason?`) on that call's result. `source: 'file_hook'` gives `by: 'hook'`; `'plugin'` and `'fork_whitelist'` give `by: 'plugin'`; `reason` is the SDK message. An exit code of 126 alone is not a refusal. A veto the framework made ends its model-facing message with a ` [veto:<random hex>]` marker (see the refusal paragraph above); a veto from an external plugin is passed through as written.
 
 ## Serving sessions over a WebSocket
 
 `attachControlSocket(server, { authorize, sessions, path?, maxPayloadBytes?, log? })` (from
-`@getloopscale/loopzero-agents/control`) attaches to an existing `node:http` server and serves a session store to a
+`loopzero-agents/control`) attaches to an existing `node:http` server and serves a session store to a
 remote surface. It needs the optional peer `ws`, loaded when you call it.
 
 ```ts
-import { attachControlSocket, createSessionStore } from '@getloopscale/loopzero-agents/control'
+import { attachControlSocket, createSessionStore } from 'loopzero-agents/control'
 
 const sessions = createSessionStore({ build: () => createMyAgent() })
 const control = attachControlSocket(server, {
@@ -1123,11 +1123,11 @@ private session id. When a socket closes, the turns it started are cancelled.
 
 ### Client
 
-`createControlClient({ url, authorization })` (from `@getloopscale/loopzero-agents/control`, also needs `ws`) opens a
+`createControlClient({ url, authorization })` (from `loopzero-agents/control`, also needs `ws`) opens a
 socket with the `authorization` header value you pass (include any `Bearer ` prefix). One chat runs at a time per client.
 
 ```ts
-import { createControlClient } from '@getloopscale/loopzero-agents/control'
+import { createControlClient } from 'loopzero-agents/control'
 
 const client = await createControlClient({
   url: 'ws://127.0.0.1:8080/control',
@@ -1148,6 +1148,6 @@ frame limit.
 
 Run `createMcpRelayServer({ instanceToken, grants })` where the client can reach it, and
 `startMcpRelayConnector({ url, token, tools, dispatch })` beside the agent. `grants` is a
-`createGrantStore(file)` from `@getloopscale/loopzero-http/guards`; a grant's scopes are tool names, and the
+`createGrantStore(file)` from `loopzero-http/guards`; a grant's scopes are tool names, and the
 connector passes `dispatch` only the tools the grant allows, so `tools/list` and `tools/call` both
 see the filtered set.

@@ -1,7 +1,7 @@
 /**
  * The session id is IN the transcript, not in its filename.
  *
- * `@getloopscale/loopzero-sdk@5.x` changed where a transcript is written:
+ * `loopzero-sdk@5.x` changed where a transcript is written:
  *
  *   4.52.1  `${safeSessionId(sessionId)}.jsonl`   — the filename IS the id
  *   5.0.1   `${sessionUuidFor(sessionId)}.jsonl`  — SHA-256 over a namespace, one-way
@@ -23,7 +23,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { transcriptPath } from '@getloopscale/loopzero-sdk/persistence'
+import { transcriptPath } from 'loopzero-sdk/persistence'
 import { mkdtempSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 

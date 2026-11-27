@@ -4,31 +4,31 @@
  * ## It is wired, and the delay is the part worth keeping
  *
  * `delegation/role-discovery.ts` applies this per definition origin. That took one line, and the
- * line could not be written for weeks: `applySubagentMemory` lives in `@getloopscale/loopzero-agents/config` and
+ * line could not be written for weeks: `applySubagentMemory` lives in `loopzero-agents/config` and
  * was not in the published `14.4.0` this project pinned, so committing it would have left the tree
  * red for a reason that had nothing to do with the code. The join was written, tested, and held
  * back — waiting on a publish, a pin move and a registry wait.
  *
  * What released it was not a fix on either side. `loopcode` moved into the framework's monorepo on
- * 2026-09-16, `@getloopscale/loopzero-agents` resolves through the workspace, and the line compiled. Keeping the
+ * 2026-09-16, `loopzero-agents` resolves through the workspace, and the line compiled. Keeping the
  * note because the shape recurs: **a capability can be published, correct, and unreachable**, and
  * the only visible symptom is an integration that exists and is not switched on.
  *
  * It was proved end to end before being held back, with both packages linked to their local builds:
  * an agent declaring `memory: project` came out of `discoverRoles` with its `MEMORY.md` note in the
  * prompt, and a sibling declaring nothing came out untouched. TWO dependency edges had to be
- * repointed for that — this project's pin AND the nested `@getloopscale/loopzero-sdk` inside the linked package,
+ * repointed for that — this project's pin AND the nested `loopzero-sdk` inside the linked package,
  * which resolved to 5.5.0 and rejects `memory:`. The second was invisible until the stack trace
  * named it. The workspace removed both edges; `the-sdk-version-that-parses-memory.test.ts` in
- * `@getloopscale/loopzero-agents` now pins the SDK half, which was the one that stayed dangerous.
+ * `loopzero-agents` now pins the SDK half, which was the one that stayed dangerous.
  *
  * The ROOT travels with each definition (its `origin`) on purpose: `project` and `local` resolve against the root the
  * agent came FROM, `user` against home. Applying after the merge loses that — by then both halves
  * share a key space and the origin is gone. Flip `agent-memory` to `read` in
  * `foreign-surfaces-on-disk.ts` in the SAME commit, and not before.
  *
- * MEASURED 2026-09-15: `@getloopscale/loopzero-sdk` carries the declaration on the definition and
- * `@getloopscale/loopzero-agents` resolves the root and reads `MEMORY.md` — and nothing joined them. The applier
+ * MEASURED 2026-09-15: `loopzero-sdk` carries the declaration on the definition and
+ * `loopzero-agents` resolves the root and reads `MEMORY.md` — and nothing joined them. The applier
  * had zero callers here, so an author wrote `memory: project`, saw no complaint, and concluded it
  * took effect. That is accepted-and-ignored arriving through an absent call rather than a refusal.
  *
@@ -46,7 +46,7 @@ export interface MemoryBearing {
   readonly memory?: string
 }
 
-/** The reader's shape — `applySubagentMemory` from `@getloopscale/loopzero-agents`. */
+/** The reader's shape — `applySubagentMemory` from `loopzero-agents`. */
 export type ApplyMemory = <T extends MemoryBearing>(
   definition: T,
   agent: string,

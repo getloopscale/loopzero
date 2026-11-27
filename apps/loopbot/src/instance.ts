@@ -1,8 +1,8 @@
 import { mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
-import { acquireInstanceLock, applyProfile, resolveProfile } from '@getloopscale/loopzero-sdk/persistence'
-import type { InstanceLock, ResolvedProfile } from '@getloopscale/loopzero-sdk/persistence'
+import { acquireInstanceLock, applyProfile, resolveProfile } from 'loopzero-sdk/persistence'
+import type { InstanceLock, ResolvedProfile } from 'loopzero-sdk/persistence'
 
 import { LoopBotConfigError } from './control-plane/errors.js'
 

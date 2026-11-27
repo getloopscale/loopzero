@@ -14,7 +14,7 @@
  */
 // V4-P: type-only import (erased at runtime) so the loop stays SDK-optional; the `withRetry`
 // VALUE is dynamic-imported inside consumeOneRound only when `retry` is configured.
-import type { RetryOptions } from '@getloopscale/loopzero-sdk/retry'
+import type { RetryOptions } from 'loopzero-sdk/retry'
 
 import type { StreamEvent } from '../bridge/agent-sse-handler.js'
 import {
@@ -238,7 +238,7 @@ interface RoundResult extends RoundUsage {
  *  1. error event           ⇒ 'error'
  *  2. explicit done.finishReason==='tool-calls' ⇒ 'tool-calls' (if a future SDK adapter sets it)
  *  3. ANY tool_result seen  ⇒ 'tool-calls' — the turn USED TOOLS ("still working"), so the
- *     outer reflective loop should reflect + re-prompt. The real `@getloopscale/loopzero-sdk` adapter ALWAYS
+ *     outer reflective loop should reflect + re-prompt. The real `loopzero-sdk` adapter ALWAYS
  *     appends a terminal `done` WITHOUT finishReason after a turn (sdk-adapter.ts / event-translator.ts);
  *     letting that `done` short-circuit a tool-using turn to 'stop' is exactly what made the loop
  *     dead in production (single-round). tool_result therefore OUTRANKS the bare done. Bounded by
@@ -350,7 +350,7 @@ async function startRound(
   if (!retry) return open()
   // SE36 (SDK v3.0) — `withRetry` became `Retry.create`, and 5.x renamed that to `Retry.run`; same
   // call shape. See `bridge/turn-retry.ts` for why the second rename only became visible with B-029.
-  const { Retry } = await import('@getloopscale/loopzero-sdk/retry')
+  const { Retry } = await import('loopzero-sdk/retry')
   return Retry.run(open, { ...retry, signal: retry.signal ?? signal })
 }
 

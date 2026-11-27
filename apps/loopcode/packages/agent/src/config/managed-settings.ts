@@ -1,4 +1,4 @@
-import { readManagedSettings } from '@getloopscale/loopzero-agents/config'
+import { readManagedSettings } from 'loopzero-agents/config'
 
 import { CONFIG_SCHEMA_KEYS } from './config-contract.js'
 import {

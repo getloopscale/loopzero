@@ -8,7 +8,7 @@
  * sandbox scope, so letting it run would leave an unsandboxed shell reachable (the failure B-017
  * recorded). Deleting it is only safe if every path is shown not to declare the tool.
  */
-import type { HookHandlers } from '@getloopscale/loopzero-agents'
+import type { HookHandlers } from 'loopzero-agents'
 
 const BUILTIN_SHELL = 'shell'
 

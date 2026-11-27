@@ -3,7 +3,7 @@
  *
  * ## The defect
  *
- * `RunEvent` is the SDK's typed runtime-observability stream, and `@getloopscale/loopzero-agents` threads its sink
+ * `RunEvent` is the SDK's typed runtime-observability stream, and `loopzero-agents` threads its sink
  * to `SendOptions.onRunEvent` on the HTTP path (`agent-endpoint.ts`, loopzero#132). The IN-PROCESS
  * entry point — the one an embedded terminal uses — declared no such field, so the sink had no way
  * in and every `RunEvent` was unobservable there.

@@ -4,10 +4,10 @@ import {
   flushPendingToolResults,
   translateSdkEvent,
   translateTimelineEvent,
-} from '@getloopscale/loopzero-agents/bridge'
+} from 'loopzero-agents/bridge'
 
 import { type TurnAgent, type TurnRun, typedEvents } from '../agent-port.js'
-import { maskSecrets } from '@getloopscale/loopzero-gateway'
+import { maskSecrets } from 'loopzero-gateway'
 import { describeStreamedError, outcomeOf, type TurnEvent, type TurnOutcome } from './turn.js'
 
 /** Where a session turn's translated events go, and who learns of the run once it exists. */

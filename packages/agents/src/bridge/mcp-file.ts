@@ -43,7 +43,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { isAbsolute, join } from 'node:path'
 
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 import { currentOperatorPolicy, mcpServerAdmitted } from '../config/operator-policy.js'
 import type { McpServerConfig, McpServersMap } from '../types.js'
@@ -127,7 +127,7 @@ function warningChannel(opts: LoadMcpJsonOptions): (warning: string) => void {
   return (
     opts.onWarn ??
     ((warning: string) => {
-      process.stderr.write(`[@getloopscale/loopzero-agents] ${warning}\n`)
+      process.stderr.write(`[loopzero-agents] ${warning}\n`)
     })
   )
 }
@@ -145,7 +145,7 @@ export class McpFileError extends LoopZeroAgentError {
   override readonly name = 'McpFileError'
 
   constructor(message: string) {
-    super(`[@getloopscale/loopzero-agents] ${message}`)
+    super(`[loopzero-agents] ${message}`)
   }
 }
 
@@ -280,7 +280,7 @@ export function loadMcpServersFile(
     policy?: McpServersPolicy
     /** Replaces the disk read; same contract as `readFileSync(path, 'utf8')` (throws when absent). */
     readFile?: (path: string, encoding: 'utf8') => string
-    /** The installed `@getloopscale/loopzero-sdk` version, when it cannot be read from the package. */
+    /** The installed `loopzero-sdk` version, when it cannot be read from the package. */
     sdkVersion?: string
   } & LoadMcpJsonOptions = {},
 ): McpServersMap {
@@ -293,20 +293,24 @@ export function loadMcpServersFile(
   )
 }
 
-/** `@getloopscale/loopzero-sdk` 9 is the first major whose remote MCP servers accept OAuth `auth`. Unknown → false. */
+/**
+ * Whether the installed SDK's remote MCP servers accept OAuth `auth`. The version line restarted
+ * at 0.1.0 with it, so every release from there on does. Unknown → false.
+ */
 function sdkSupportsMcpAuth(override?: string): boolean {
   let version = override
   if (version === undefined) {
     try {
       version = (
-        createRequire(import.meta.url)('@getloopscale/loopzero-sdk/package.json') as { version?: string }
+        createRequire(import.meta.url)('loopzero-sdk/package.json') as { version?: string }
       ).version
     } catch {
       return false
     }
   }
-  const major = Number.parseInt(version ?? '', 10)
-  return Number.isInteger(major) && major >= 9
+  const [major, minor] = (version ?? '').split('.').map((part) => Number.parseInt(part, 10))
+  if (!Number.isInteger(major) || !Number.isInteger(minor)) return false
+  return major > 0 || minor >= 1
 }
 
 /**

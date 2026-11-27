@@ -4,7 +4,7 @@
  * The FRAMEWORK-owned sibling of the HTTP mount + the stdout `runAgentInTerminal`: SAME
  * `compileAgentModule` + SAME `streamAgentUIMessages`, but returns the raw `UIMessageChunk` generator
  * so ANY consumer (Ink TUI, Tauri) drives it — with HITL resolved INLINE via a caller `awaitApproval`
- * callback (no HTTP second request, no approval registry). Here `@getloopscale/loopzero-agents` is stubbed so the
+ * callback (no HTTP second request, no approval registry). Here `loopzero-agents` is stubbed so the
  * stream is deterministic (no LLM); the test proves the WIRING.
  *
  * TDD RED-first.
@@ -26,7 +26,7 @@ const hoisted = vi.hoisted(() => ({
 }))
 
 // M84 — the transport CHANGED PACKAGE: it was `loopzero/server/agent` and now lives inside
-// `@getloopscale/loopzero-agents`. Mocking the PACKAGE stopped intercepting anything, because from inside it the
+// `loopzero-agents`. Mocking the PACKAGE stopped intercepting anything, because from inside it the
 // imports are internal. The mocks now target the source modules — which is where the functions always
 // were; the package was only the path they arrived through.
 vi.mock('../../packages/agents/src/bridge/agent-endpoint.js', () => ({

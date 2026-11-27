@@ -2,7 +2,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import type { MessageEvent } from '@getloopscale/loopzero-gateway'
+import type { MessageEvent } from 'loopzero-gateway'
 import { vi } from 'vitest'
 
 import { chatSessions } from '../src/sessions/chat-sessions.js'

@@ -9,7 +9,7 @@ cache, which is where a new developer actually stands.
 Machine: Linux 6.8.0-136, Node 22.22.2, npm 10.9.7. Nothing else heavy running.
 
 Lanes - the two applications this journey was actually measured on, unchanged
-  LoopZero  scratchpad j04/tk-thread  (loopzero 0.48.14 from npm, @getloopscale/loopzero-agents 10.1.0)
+  LoopZero  scratchpad j04/lz-thread  (loopzero 0.48.14 from npm, loopzero-agents 10.1.0)
   Next.js  scratchpad j04/nx-thread  (next 16.3.1, ai 7.0.70, @ai-sdk/react 4.0.73,
                                       @ai-sdk/openai-compatible 3.0.32)
 

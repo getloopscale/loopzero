@@ -2,8 +2,8 @@ import type { TurnBody } from '../agent-session/chat-transport.js'
 import type { TurnInput } from '../agent-session/turn-body.js'
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
 
-import { asGoalLoopAgent } from '@getloopscale/loopzero-agents/client'
-import { useAgent } from '@getloopscale/loopzero-agents/client/react'
+import { asGoalLoopAgent } from 'loopzero-agents/client'
+import { useAgent } from 'loopzero-agents/client/react'
 
 import type { ResolvedCredential } from '@loopcode/agent/auth'
 import { resolveEffectiveConfig } from '@loopcode/agent/config'

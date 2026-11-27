@@ -1,7 +1,7 @@
 /**
  * M15 (loopzero-ai-first) — serve the A2A agent card over HTTP (E2E route wiring).
  *
- * `buildAgentCard` (in @getloopscale/loopzero-agents) is the pure generator; this serves it at
+ * `buildAgentCard` (in loopzero-agents) is the pure generator; this serves it at
  * `/.well-known/<name>/agent-card.json` from a loaded agent module. Web-Standard Request→Response
  * (G8). Pure-enough to unit-test without a Vite server.
  */

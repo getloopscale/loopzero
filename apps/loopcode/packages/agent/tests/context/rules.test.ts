@@ -2,7 +2,7 @@
  * Characterization of `rules.ts` — 157 LoC that had no test at all (B-103, B-116).
  *
  * These do not assert what the module SHOULD do. They pin what it DOES, today, so that the
- * migration onto `@getloopscale/loopzero-sdk/context` has something to be equivalent to. Without them,
+ * migration onto `loopzero-sdk/context` has something to be equivalent to. Without them,
  * "behaviourally equivalent" is a claim nobody can check, and the module is consumed by
  * `config/trust-posture.ts` — which decides whether a project's `[[hooks]]` are honoured, and a
  * hook is arbitrary command execution on every tool call (B-086). Getting discovery wrong there is

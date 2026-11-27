@@ -1,4 +1,4 @@
-import type { AgentOptions, Plugin } from '@getloopscale/loopzero-sdk'
+import type { AgentOptions, Plugin } from 'loopzero-sdk'
 
 import { LoopBotConfigError } from '../control-plane/errors.js'
 
@@ -18,15 +18,15 @@ type Importer = (specifier: string) => Promise<Record<string, unknown>>
 const defaultImporter: Importer = (specifier) => import(specifier) as Promise<Record<string, unknown>>
 
 const ADAPTERS = {
-  mem0: { pkg: '@getloopscale/loopzero-memory-mem0', factory: 'mem0Memory', key: 'MEM0_API_KEY', peer: 'mem0ai' },
+  mem0: { pkg: 'loopzero-memory-mem0', factory: 'mem0Memory', key: 'MEM0_API_KEY', peer: 'mem0ai' },
   honcho: {
-    pkg: '@getloopscale/loopzero-memory-honcho',
+    pkg: 'loopzero-memory-honcho',
     factory: 'honchoMemory',
     key: 'HONCHO_API_KEY',
     peer: '@honcho-ai/sdk',
   },
   supermemory: {
-    pkg: '@getloopscale/loopzero-memory-supermemory',
+    pkg: 'loopzero-memory-supermemory',
     factory: 'supermemoryMemory',
     key: 'SUPERMEMORY_API_KEY',
     peer: 'supermemory',
@@ -77,9 +77,9 @@ export function memoryBackend(env: Readonly<Record<string, string | undefined>>,
       async agentOptions() {
         let mod: Record<string, unknown>
         try {
-          mod = await importer('@getloopscale/loopzero-sdk-memory')
+          mod = await importer('loopzero-sdk-memory')
         } catch (error) {
-          throw new Error(`LOOPBOT_MEMORY_BACKEND=sdk-memory needs @getloopscale/loopzero-sdk-memory installed (${String(error)})`)
+          throw new Error(`LOOPBOT_MEMORY_BACKEND=sdk-memory needs loopzero-sdk-memory installed (${String(error)})`)
         }
         return {
           memoryProvider: (mod.createInMemoryMarkdownProvider as () => unknown)(),

@@ -184,7 +184,9 @@ describe('installAuthHome points the SDK at this product store', () => {
 describe('refreshing an expiring sign-in', () => {
   function storeExpiredOAuth(): { env: Record<string, string | undefined>; before: string } {
     const env: Record<string, string | undefined> = {}
-    mkdirSync(credentialHome(home, env), { recursive: true })
+    // 0700 like the other helpers in this file: the SDK refuses a store directory other users can
+    // write, and without an explicit mode a umask of 002 creates it 0775.
+    mkdirSync(credentialHome(home, env), { recursive: true, mode: 0o700 })
     writeFileSync(
       authFilePath(home, env),
       JSON.stringify({

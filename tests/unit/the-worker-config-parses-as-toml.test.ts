@@ -71,7 +71,7 @@ describe('the generated worker config parses as TOML', () => {
   it('test_no_define_table_is_emitted', () => {
     // This case asserted the OPPOSITE until 2026-09-28: `[define]` had to be its own table, because the
     // config carried a compensation for a dependency that resolved a path at module scope. That cause is
-    // fixed upstream in `@getloopscale/loopzero-sdk@5.9.2` and the framework's declared floor is now `^5.9.2`, so the
+    // fixed upstream in `loopzero-sdk@5.9.2` and the framework's declared floor is now `^5.9.2`, so the
     // block is gone and its absence is what the emitter must keep — see
     // `the-worker-config-carries-no-vendor-compensation.test.ts` for the reasoning and the measurement.
     //

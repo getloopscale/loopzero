@@ -75,7 +75,7 @@ time in production. The scanner already refuses a dotted route basename and a co
 reserved batch path by name, before anything serves traffic. This is the same gate, for a bigger
 class of mistake.
 
-## `@getloopscale/loopzero-http` v2 — an undeclared route is refused, not served
+## `loopzero-http` v2 — an undeclared route is refused, not served
 
 **Breaking**, for every application serving `@Controller` classes or auto-wired agent routes.
 A route that declares no access decision now answers **403** instead of being served. Nothing
@@ -84,7 +84,7 @@ changes for a route that already declares one, which is every route in an applic
 
 ### What changed
 
-`@getloopscale/loopzero-http@1.2.0` made absence representable: `guards: []` had meant both *"open on purpose"*
+`loopzero-http@1.2.0` made absence representable: `guards: []` had meant both *"open on purpose"*
 and *"nobody said"*, and the dispatcher, unable to tell them apart, took the permissive reading. It
 shipped `undeclaredRoutes`, defaulting to `'warn'` — the request was still served, with a line in
 the log promising a 403 "in the next major".
@@ -93,13 +93,13 @@ This is that major, and it does two things the warn release did not:
 
 1. **The default is `'deny'`.** A safe default an app has to switch on is not a safe default: the
    population that never reads the warning is the population the gate exists for.
-2. **Every dispatcher enforces it.** The check lived in `LoopZeroApp` alone, while `@getloopscale/loopzero-http` ships
+2. **Every dispatcher enforces it.** The check lived in `LoopZeroApp` alone, while `loopzero-http` ships
    three dispatchers over the same route metadata — and the framework's own controller dispatch
    (`loopzero dev`, `loopzero start`) reuses `createDecoratorHandler`, which had no check at all. The
    decision is now computed once, on the metadata walk, so all three answer identically.
 
 A build gate has refused undeclared **controller** routes since loopzero 0.60.0. That gate is a
-property of the pipeline, not of the system: `loopzero dev` never runs it, and `@getloopscale/loopzero-http` is
+property of the pipeline, not of the system: `loopzero dev` never runs it, and `loopzero-http` is
 published on its own. Least privilege now holds at dispatch, with the build gate as the earlier,
 friendlier failure rather than the only one.
 
@@ -119,14 +119,14 @@ routes":
 | what you wrote | who serves it | gated by |
 |---|---|---|
 | `agents/chat.ts` with `export const policy` | `mountAgent`, from `loopzero dev` / `loopzero start` | the agent scanner (see the section below) |
-| `agents: [...]` passed to `LoopZeroApp.create` | `@getloopscale/loopzero-http`'s own dispatcher | this change |
+| `agents: [...]` passed to `LoopZeroApp.create` | `loopzero-http`'s own dispatcher | this change |
 | `@Expose(agent)` on a controller property | controller dispatch | this change, via the controller's declaration |
 
-The framework never constructs `LoopZeroApp` — it is the standalone `@getloopscale/loopzero-http` entry point — so an
+The framework never constructs `LoopZeroApp` — it is the standalone `loopzero-http` entry point — so an
 application that reaches its agents through the file scanner does not meet this gate at all. The
 boot-time notice is likewise only emitted for `LoopZeroApp`-mounted entries.
 
-The middle row is the population #576 was reporting: an app wiring `@getloopscale/loopzero-http` directly, where
+The middle row is the population #576 was reporting: an app wiring `loopzero-http` directly, where
 `entry.guards` was `undefined`, so `?? []`, so served.
 
 ### What you need to do
@@ -143,8 +143,8 @@ The middle row is the population #576 was reporting: an app wiring `@getloopscal
 | You need time to migrate | `undeclaredRoutes: 'warn'` on `LoopZeroApp.create` / `createDecoratorHandler` / `httpDecoratorsPlugin` restores the old behaviour, with one warning per route |
 
 ```diff
-- import { Controller, Get } from '@getloopscale/loopzero-http'
-+ import { Controller, Get, Public } from '@getloopscale/loopzero-http'
+- import { Controller, Get } from 'loopzero-http'
++ import { Controller, Get, Public } from 'loopzero-http'
 
 + @Public()
   @Controller('api/health')
@@ -214,7 +214,7 @@ One declaration per agent covers all of its endpoints, because they all reach th
 and the same paused tools.
 
 ```diff
-  import { AgentBuilder } from '@getloopscale/loopzero-agents'
+  import { AgentBuilder } from 'loopzero-agents'
 
 + export const policy = 'public'
 +
@@ -305,12 +305,12 @@ Deno adapters are built on, and each of those is a caller that would have had to
 It has no production caller in this repository today, so this closes a future boundary rather than
 a live exposure. That is the honest size of it.
 
-## `@getloopscale/loopzero-agents` v1.0 — agent decorators removed (M53)
+## `loopzero-agents` v1.0 — agent decorators removed (M53)
 
 **Breaking.** The **agent** decorators were removed. Authoring an agent is now composing
 **capabilities** — values you pass, not metadata a class carries.
 
-The `@getloopscale/loopzero-http` **controller** decorators (`@Controller`, `@Get`, `@Post`, `@UseGuards`, …) are
+The `loopzero-http` **controller** decorators (`@Controller`, `@Get`, `@Post`, `@UseGuards`, …) are
 **untouched**. This migration is only about the agent surface.
 
 ### Why
@@ -349,7 +349,7 @@ Then run it with `AgentRunner.fromSpec({ name: 'support', compiled: supportAgent
 
 ## Decorator → capability map
 
-Every removed decorator, and what replaces it. Import everything from `@getloopscale/loopzero-agents`.
+Every removed decorator, and what replaces it. Import everything from `loopzero-agents`.
 
 ### Group A — replaced by a capability
 
@@ -398,7 +398,7 @@ Two deserve a callout, because the name implied otherwise:
   nobody read. Use `ModelCapability`.
 - **`@Sandbox` did not sandbox anything.** Its metadata was unread and its exported
   `isPathAllowed`/`isCommandAllowed` helpers had no production caller. A real sandbox is
-  `@getloopscale/loopzero-sdk`'s, reached through `Agent.create`.
+  `loopzero-sdk`'s, reached through `Agent.create`.
 - **`@Budget` only emitted a warning saying it had no effect.** The warning went with it.
 
 ---
@@ -438,7 +438,7 @@ the same `compiled.hitl` map.
 instead of when the model finally decides to call the tool.
 
 > **Namespace separator changed (loopzero#145).** A namespaced tool is now `ns_tool`, not `ns.tool`.
-> The dot is outside the charset `@getloopscale/loopzero-sdk` accepts (`/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/`), so the
+> The dot is outside the charset `loopzero-sdk` accepts (`/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/`), so the
 > old form was rejected by `Agent.create` — a namespaced toolbox never actually worked against a
 > real provider. If you hardcoded a gate key or an allow-list entry as `ns.tool`, update it to
 > `ns_tool`. A namespace that cannot produce a valid name now fails at authoring time.
@@ -499,7 +499,7 @@ message names the offending **type**, never its content (a config file may carry
 - import 'reflect-metadata'
 ```
 
-> Keep all three **if** you also use the `@getloopscale/loopzero-http` controller decorators — those still need
+> Keep all three **if** you also use the `loopzero-http` controller decorators — those still need
 > them. This removal applies to the agent surface only.
 
 ## Codemod

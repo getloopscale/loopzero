@@ -1,5 +1,5 @@
-import { isTransientError } from '@getloopscale/loopzero-sdk'
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { isTransientError } from 'loopzero-sdk'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

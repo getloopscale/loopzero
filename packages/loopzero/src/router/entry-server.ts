@@ -29,7 +29,7 @@ export function generateEntryServer(options: EntryServerOptions = {}): string {
  * order — or hydration silently falls back to client-only render.
  */
 function buildAppTreeJs(options: EntryServerOptions): string {
-  const theme = options.loopZeroUI?.theme ?? 'violet-forge'
+  const theme = options.loopZeroUI?.theme ?? 'loopscale'
   // T4.1 — pass options.nonce to StaticRouterProvider so its internal
   // hydration data script (`<script>window.__staticRouterHydrationData
   // = ...</script>`) carries the nonce attribute. Without this, CSP
@@ -84,7 +84,7 @@ function hydrationDataExtractSnippet(): string {
 }
 
 function generateSingleShotEntry(options: EntryServerOptions): string {
-  const loopZeroUIImport = options.loopZeroUI ? `import { LoopZeroUIProvider } from '@getloopscale/loopzero-ui'\n` : ''
+  const loopZeroUIImport = options.loopZeroUI ? `import { LoopZeroUIProvider } from 'loopzero-ui'\n` : ''
   const appTree = buildAppTreeJs(options)
   return [
     `import React, { Suspense } from 'react'`,
@@ -395,7 +395,7 @@ function backCompatRenderer(appTree: string): string[] {
 }
 
 function generateStreamingEntry(options: EntryServerOptions): string {
-  const loopZeroUIImport = options.loopZeroUI ? `import { LoopZeroUIProvider } from '@getloopscale/loopzero-ui'\n` : ''
+  const loopZeroUIImport = options.loopZeroUI ? `import { LoopZeroUIProvider } from 'loopzero-ui'\n` : ''
   const appTree = buildAppTreeJs(options)
   return [
     `import React, { Suspense } from 'react'`,

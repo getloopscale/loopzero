@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest'
 
-import { ConfigurationError as SdkConfigurationError } from '@getloopscale/loopzero-sdk/errors'
+import { ConfigurationError as SdkConfigurationError } from 'loopzero-sdk/errors'
 
 /**
  * M61 — there is now ONE `ConfigurationError`. Before, the layer defined its own (`extends Error`)
  * while the SDK shipped a separate one (`extends LoopZeroAgentError`); a `catch (e instanceof
  * ConfigurationError)` caught one throw path and silently missed the other. These tests pin the
- * unification: the class `@getloopscale/loopzero-agents` exports IS the SDK's, so `instanceof` holds across the
+ * unification: the class `loopzero-agents` exports IS the SDK's, so `instanceof` holds across the
  * boundary in BOTH directions.
  */
 import { ConfigurationError, ModelCapability } from '../../src/index.js'
 
 describe('M61 — a single ConfigurationError across the SDK ↔ LoopZero boundary', () => {
-  it('the class @getloopscale/loopzero-agents exports is identically the SDK class (not a parallel copy)', () => {
+  it('the class loopzero-agents exports is identically the SDK class (not a parallel copy)', () => {
     expect(ConfigurationError).toBe(SdkConfigurationError)
   })
 
@@ -24,12 +24,12 @@ describe('M61 — a single ConfigurationError across the SDK ↔ LoopZero bounda
     } catch (e) {
       caught = e
     }
-    expect(caught).toBeInstanceOf(ConfigurationError) // caught via @getloopscale/loopzero-agents
-    expect(caught).toBeInstanceOf(SdkConfigurationError) // ...and via @getloopscale/loopzero-sdk/errors — same class
+    expect(caught).toBeInstanceOf(ConfigurationError) // caught via loopzero-agents
+    expect(caught).toBeInstanceOf(SdkConfigurationError) // ...and via loopzero-sdk/errors — same class
     expect(caught).toBeInstanceOf(Error) // still a plain Error (LoopZeroAgentError extends Error)
   })
 
-  it('an SDK-constructed ConfigurationError is caught by the @getloopscale/loopzero-agents type', () => {
+  it('an SDK-constructed ConfigurationError is caught by the loopzero-agents type', () => {
     const fromSdk = new SdkConfigurationError('runtime config problem', { code: 'bad_config' })
     expect(fromSdk).toBeInstanceOf(ConfigurationError) // the reverse direction that used to miss
     expect(fromSdk.name).toBe('ConfigurationError')

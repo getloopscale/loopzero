@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest'
  *
  * - happy-dom `>=17.0.0 <=21.0.3`, GHSA-834v-8h66-3h79 (high, host code execution through an
  *   unsanitized import alias). First patched release: 21.0.4. It reaches the production tree as
- *   vitest's optional peer under `@getloopscale/loopzero-sdk-tools`.
+ *   vitest's optional peer under `loopzero-sdk-tools`.
  * - @azure/msal-node `>=5.0.0-beta.0 <7.1.0`, GHSA-xcx6-jx8p-x3h5 (high, the authorization code
  *   flow may disclose parameters to an attacker-controlled endpoint). First patched release:
  *   7.1.0. It reaches the production tree through `loopbot > @microsoft/teams.apps`.

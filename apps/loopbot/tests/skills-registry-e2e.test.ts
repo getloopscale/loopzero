@@ -4,11 +4,11 @@ import { join } from 'node:path'
 
 import { afterEach, expect, it } from 'vitest'
 
-import { Agent } from '@getloopscale/loopzero-sdk'
+import { Agent } from 'loopzero-sdk'
 import { loopBotAgentOptions, withSdkSkills } from '../src/agent/create-agent.js'
 import { runCli } from '../src/cli.js'
-import { createNodeServer } from '@getloopscale/loopzero-http/runtime/node'
-import { createSkillsRegistryHandler } from '@getloopscale/loopzero-skills-registry'
+import { createNodeServer } from 'loopzero-http/runtime/node'
+import { createSkillsRegistryHandler } from 'loopzero-skills-registry'
 import { harness, scratchDir } from './support/cli-harness.js'
 import { startModelStub } from './model-stub.js'
 

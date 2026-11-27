@@ -177,8 +177,8 @@ describe.skipIf(!isVitest)('LoopZero plugin integration — httpDecoratorsPlugin
     expect(data.error.message).toContain('No LoopZero file-route matched')
   })
 
-  it('plugin.name is @getloopscale/loopzero-http', () => {
+  it('plugin.name is loopzero-http', () => {
     const plugin = httpDecoratorsPlugin({ controllers: [CatsCtrl] })
-    expect(plugin.name).toBe('@getloopscale/loopzero-http')
+    expect(plugin.name).toBe('loopzero-http')
   })
 })

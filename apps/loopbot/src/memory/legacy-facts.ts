@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { addMemoryFact, listMemoryFacts } from '@getloopscale/loopzero-sdk'
+import { addMemoryFact, listMemoryFacts } from 'loopzero-sdk'
 
 import { OWNER_SCOPE } from './memory-store.js'
 import { userIdOf } from './wiring.js'

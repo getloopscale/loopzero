@@ -7,7 +7,7 @@
  *
  * ## Why the SDK's own `registryRemoved` is not the answer
  *
- * `@getloopscale/loopzero-agents/session`'s `deleteSession` returns `{ registryRemoved, transcriptRemoved }`, and
+ * `loopzero-agents/session`'s `deleteSession` returns `{ registryRemoved, transcriptRemoved }`, and
  * this product was destructuring only the second. Carrying the first through looks like the fix and
  * is not: measured 2026-09-07, `registryRemoved` is `true` even when the injected removal returns
  * `undefined` and removes nothing. It reports that the call did not REJECT — which, with

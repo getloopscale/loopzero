@@ -7,8 +7,8 @@ import {
   loginWithDevice,
   logout as logoutStore,
   providerFromApiKeyPrefix,
-} from '@getloopscale/loopzero-agents/auth'
-import type { AuthMethod, DeviceAuthProvider } from '@getloopscale/loopzero-agents/auth'
+} from 'loopzero-agents/auth'
+import type { AuthMethod, DeviceAuthProvider } from 'loopzero-agents/auth'
 
 import {
   CredentialError,

@@ -15,7 +15,7 @@ import { loadSettings } from '../../src/config/settings-file.js'
  * 2026-09-11 across both repositories, with `loadMcpJson` (5 files) and an invented term (0) as
  * controls:
  *
- * | probe | @getloopscale/loopzero-agents | @getloopscale/loopzero-sdk dist |
+ * | probe | loopzero-agents | loopzero-sdk dist |
  * |---|---|---|
  * | `settings.local.json` | 1 — a COMMENT on line 51 | 0 |
  * | `outputStyle` | 0 | 0 |

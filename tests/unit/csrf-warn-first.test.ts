@@ -167,8 +167,8 @@ describe('T2.2 — warn payload includes code + docsUrl', () => {
       path: '/api/whatever',
     })
     const [arg] = warn.mock.calls[0]
-    expect((arg as CsrfWarnPayload).docsUrl).toMatch(/^https:\/\/loopzero\.dev\/upgrade\//)
-    expect(CSRF_WARN_DOCS_URL).toMatch(/^https:\/\/loopzero\.dev\/upgrade\//)
+    expect((arg as CsrfWarnPayload).docsUrl).toMatch(/^https:\/\/getloopscale\.com\/upgrade\//)
+    expect(CSRF_WARN_DOCS_URL).toMatch(/^https:\/\/getloopscale\.com\/upgrade\//)
   })
 
   it('Given 2 calls with different paths, Then both have identical code (cutover is stable across calls)', () => {
@@ -205,7 +205,7 @@ describe('T2.2 — warn payload includes code + docsUrl', () => {
       method: 'POST',
       path: '/api/login',
       code: 'CSRF_STRICT_CUTOVER',
-      docsUrl: expect.stringMatching(/^https:\/\/loopzero\.dev\/upgrade\//),
+      docsUrl: expect.stringMatching(/^https:\/\/getloopscale\.com\/upgrade\//),
     })
     expect(typeof (arg as CsrfWarnPayload).reason).toBe('string')
   })

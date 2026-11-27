@@ -2,8 +2,8 @@ import 'reflect-metadata'
 
 import { describe, expect, it } from 'vitest'
 
-import { GatewayRunner } from '@getloopscale/loopzero-gateway'
-import type { GatewayContext, MessageEvent, PlatformName, SendResult } from '@getloopscale/loopzero-gateway'
+import { GatewayRunner } from 'loopzero-gateway'
+import type { GatewayContext, MessageEvent, PlatformName, SendResult } from 'loopzero-gateway'
 
 import { createGroupActivationHook } from '../src/channels/group-activation-hook.js'
 import { createUsageHook } from '../src/channels/usage-hook.js'

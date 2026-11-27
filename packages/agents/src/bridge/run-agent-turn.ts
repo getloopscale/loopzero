@@ -4,7 +4,7 @@
  * Ported from LoopBot's `runLoopBotTurn`, without its untrusted-content policy: that is a
  * caller hook (`sendOptions`, `mapEvent`). Secret masking is `secrets`.
  */
-import type { SDKUserMessage } from '@getloopscale/loopzero-sdk'
+import type { SDKUserMessage } from 'loopzero-sdk'
 
 import type { AgentStreamEvent } from './agent-stream-events.js'
 import { createAgentEventMask, type AgentEventMask } from './event-mask.js'

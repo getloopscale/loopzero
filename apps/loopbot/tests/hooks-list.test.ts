@@ -3,7 +3,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { hookFingerprint } from '@getloopscale/loopzero-agents/hooks'
+import { hookFingerprint } from 'loopzero-agents/hooks'
 import { createHookApprovalGate, hookIdentity } from '../src/agent/hook-approval.js'
 import { runCli } from '../src/cli.js'
 import { harness, scratchDir } from './support/cli-harness.js'

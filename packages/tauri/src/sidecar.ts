@@ -18,7 +18,7 @@ export type WriteLine = (line: string) => void
 export type SidecarAwaitApproval = InProcessAwaitApproval
 
 /**
- * `@getloopscale/loopzero-tauri/sidecar` (ADR-0055 D2) — the NODE side of the desktop app. Run ONE agent turn via the
+ * `loopzero-tauri/sidecar` (ADR-0055 D2) — the NODE side of the desktop app. Run ONE agent turn via the
  * in-process seam (`streamAgentTurnInProcess`, M35/M36) and emit each `UIMessageChunk` as a single JSONL
  * line to `write`; the Rust shell streams these to the webview over a Tauri `Channel`. A thrown error is
  * surfaced as a trailing `{type:'error'}` line, never swallowed (Rule 8). HITL: a gated tool pauses; the

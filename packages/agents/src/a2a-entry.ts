@@ -1,5 +1,5 @@
 /**
- * `@getloopscale/loopzero-agents/a2a` — call a remote agent over HTTP as a tool.
+ * `loopzero-agents/a2a` — call a remote agent over HTTP as a tool.
  *
  * A subpath rather than a member of the root barrel. The root bundle reached 41 992 bytes against
  * its 42 000-byte cap once `createA2ATool` learned to read the served event stream (B-407), and the

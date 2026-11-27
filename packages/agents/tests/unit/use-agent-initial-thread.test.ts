@@ -1,4 +1,4 @@
-import type { WireMessage } from '@getloopscale/loopzero-presenter/wire'
+import type { WireMessage } from 'loopzero-presenter/wire'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'

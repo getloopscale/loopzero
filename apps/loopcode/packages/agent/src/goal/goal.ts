@@ -1,5 +1,5 @@
-import { GoalRunner, type GoalLoopAgent, LoopZeroAgentError } from '@getloopscale/loopzero-agents'
-import type { GoalEvent, GoalOptions, GoalResult, GoalRunnerDeps } from '@getloopscale/loopzero-agents'
+import { GoalRunner, type GoalLoopAgent, LoopZeroAgentError } from 'loopzero-agents'
+import type { GoalEvent, GoalOptions, GoalResult, GoalRunnerDeps } from 'loopzero-agents'
 
 import { routeToCredential } from '../auth/index.js'
 
@@ -26,7 +26,7 @@ function formatGoalEvent(event: GoalEvent): string {
     case 'continuation':
       return ''
     default:
-      // Events arrive at RUNTIME from `@getloopscale/loopzero-agents`. The cases above are exhaustive over the
+      // Events arrive at RUNTIME from `loopzero-agents`. The cases above are exhaustive over the
       // union this repository compiled against, so `tsc` is satisfied without this branch — but the
       // moment the SDK adds a variant, the switch returned `undefined` and the caller's
       // `line.length` threw a raw TypeError, killing the goal run mid-flight on a message that says

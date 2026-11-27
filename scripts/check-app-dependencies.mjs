@@ -2,7 +2,7 @@
 /**
  * check-app-dependencies.mjs <app-dir> [--json]
  *
- * Runs the exact-pin check and the @getloopscale staleness check over `<app-dir>/package.json` and
+ * Runs the exact-pin check and the loopzero-* staleness check over `<app-dir>/package.json` and
  * `<app-dir>/packages/*\/package.json`. Exit 1 on an exact-pin violation, 2 when it cannot judge.
  */
 import { execFileSync } from 'node:child_process'
@@ -91,7 +91,7 @@ function checkManifest(path, failures, publishedTags) {
   const declarations = collectDeclarations(manifest)
   // Resolved from the declaring manifest's own directory: pnpm links a package's dependencies there.
   const installedVersion = installedFrom(dirname(path))
-  const staleness = declarations.some((d) => d.name.startsWith('@getloopscale/loopzero-'))
+  const staleness = declarations.some((d) => d.name.startsWith('loopzero-'))
     ? loopzeroStaleness(declarations, {
         installedVersion,
         publishedVersion: (name, installed) =>

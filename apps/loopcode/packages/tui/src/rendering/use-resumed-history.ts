@@ -1,7 +1,7 @@
 import { readThreadMessages } from '@loopcode/agent/session'
 import { useEffect, useState } from 'react'
 
-import type { UIMessageLike } from '@getloopscale/loopzero-tui'
+import type { UIMessageLike } from 'loopzero-tui'
 
 import { workingDirectory } from '../working-directory.js'
 import { historyToThread, type StoredMessage } from './history-to-thread.js'

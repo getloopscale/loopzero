@@ -1,4 +1,4 @@
-import { type InlineSkill, Skill } from '@getloopscale/loopzero-sdk'
+import { type InlineSkill, Skill } from 'loopzero-sdk'
 
 /**
  * LoopBot's own skills. They are inline, not SKILL.md files, so they travel inside the single

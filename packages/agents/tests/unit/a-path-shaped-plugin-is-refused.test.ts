@@ -68,7 +68,7 @@ describe('a path-shaped plugin entry is refused rather than ignored', () => {
 /**
  * All three plugin kinds are code plugins — the SDK says so, and the refusal must agree.
  *
- * `Plugin` in `@getloopscale/loopzero-sdk` is a union discriminated on `kind`:
+ * `Plugin` in `loopzero-sdk` is a union discriminated on `kind`:
  *
  *   general         `register(ctx)`        registers tools, commands, hooks
  *   model-provider  `profile`              supplies a model provider
@@ -80,7 +80,7 @@ describe('a path-shaped plugin entry is refused rather than ignored', () => {
  * 'model-provider' | 'memory'`)", so the prose described three kinds while the type admitted one.
  *
  * LoopCode found it, which is the useful part. It passes a `model-provider` plugin, and on
- * `@getloopscale/loopzero-agents@13.0.0` its build stopped with `Property 'register' is missing in type
+ * `loopzero-agents@13.0.0` its build stopped with `Property 'register' is missing in type
  * 'BasePlugin & { kind: "model-provider"; profile: ProviderProfile; }'`. A guard written to refuse
  * the filesystem-bundle form was refusing two thirds of the code form instead.
  *

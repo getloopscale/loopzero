@@ -16,7 +16,7 @@
  * the divergence as the withholding reason. On measurement that conflates two separate questions,
  * and answering them together would close nothing:
  *
- *  - *Should the layer forward what `@getloopscale/loopzero-sdk-tools` exports?* Yes — that is the entry file's
+ *  - *Should the layer forward what `loopzero-sdk-tools` exports?* Yes — that is the entry file's
  *    own stated contract, and one consumer's local variant is not a reason to deny every other
  *    consumer the factory.
  *  - *Can THIS consumer drop the SDK factory in unchanged?* No. Their `toModelOutput` emits TWO
@@ -37,7 +37,7 @@ import { describe, expect, it } from 'vitest'
 import * as toolsEntry from '../../src/tools-entry.js'
 
 /**
- * Whether the INSTALLED `@getloopscale/loopzero-sdk-tools` carries the image tool at all.
+ * Whether the INSTALLED `loopzero-sdk-tools` carries the image tool at all.
  *
  * It does not today, and that is the finding rather than a test failure. Measured: `0.26.3` went to
  * the registry on 2026-08-11 and `createViewImageTool` was committed on 2026-08-14 (`897b6d75b`)
@@ -52,7 +52,7 @@ import * as toolsEntry from '../../src/tools-entry.js'
 function installedSdkToolsHasViewImage(): boolean {
   try {
     const require_ = createRequire(import.meta.url)
-    const sdkTools = require_('@getloopscale/loopzero-sdk-tools') as Record<string, unknown>
+    const sdkTools = require_('loopzero-sdk-tools') as Record<string, unknown>
     return typeof sdkTools.createViewImageTool === 'function'
   } catch {
     return false
@@ -100,7 +100,7 @@ async function writeScratchPng(): Promise<{ name: string; base64: string }> {
 
 if (!UPSTREAM_HAS_IT) {
   console.warn(
-    '[tools-view-image-parity] SKIPPED — the installed @getloopscale/loopzero-sdk-tools does not export ' +
+    '[tools-view-image-parity] SKIPPED — the installed loopzero-sdk-tools does not export ' +
       'createViewImageTool. It shipped in 0.27.0 and this package depends on ^0.27.1, so a skip ' +
       'here now means the installed tree is older than the manifest claims, not that upstream is short.',
   )
@@ -124,12 +124,12 @@ describe('T1.2 — the image tool crosses the layer seam', () => {
     // The count in the entry's comment is a claim about reality; this asserts reality instead.
     // A symbol added upstream and not forwarded is exactly how the consumer ended up writing its
     // own — the failure this test exists to make loud.
-    const sdkTools = (await import('@getloopscale/loopzero-sdk-tools')) as Record<string, unknown>
+    const sdkTools = (await import('loopzero-sdk-tools')) as Record<string, unknown>
     const factories = Object.keys(sdkTools).filter((n) => n.startsWith('create'))
     const missing = factories.filter((n) => !(n in (toolsEntry as Record<string, unknown>)))
     expect(
       missing,
-      `these @getloopscale/loopzero-sdk-tools factories are not reachable from @getloopscale/loopzero-agents/tools: ${missing.join(', ')}`,
+      `these loopzero-sdk-tools factories are not reachable from loopzero-agents/tools: ${missing.join(', ')}`,
     ).toEqual([])
   })
 

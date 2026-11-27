@@ -5,7 +5,7 @@ import {
   runTranscriptGC,
   startInProcessSweeper,
   type GCSession,
-} from '@getloopscale/loopzero-agents/session'
+} from 'loopzero-agents/session'
 
 import type { Generations } from './generations.js'
 

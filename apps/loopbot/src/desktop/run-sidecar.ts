@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 
-import { type AgentStreamEvent, isAgentStreamEvent, presentUIMessageStream } from '@getloopscale/loopzero-agents/bridge'
+import { type AgentStreamEvent, isAgentStreamEvent, presentUIMessageStream } from 'loopzero-agents/bridge'
 
 import { type ControlClient, type ControlFrame, connectControlClient } from '../control-client/control-client.js'
 import { type ControlClientSettings, readControlClientSettings } from '../control-client/settings.js'

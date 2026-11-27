@@ -5,7 +5,7 @@
  *   LOOPZERO_LIVE_REQUIRED=1 node --env-file=<path>/.env node_modules/vitest/vitest.mjs run \
  *     --config vitest.live.config.ts tests/live/live-agent-evals.test.ts
  *
- * Why live: every deterministic suite mocks `@getloopscale/loopzero-sdk`, so only a real run proves that each case
+ * Why live: every deterministic suite mocks `loopzero-sdk`, so only a real run proves that each case
  * goes through the definition (system prompt included) to a model, that the SDK's scorer reads the
  * real output, and that the verdict this layer computes matches what the model said. One case is
  * built to pass and one to fail, so a run that scored everything the same way cannot go green.

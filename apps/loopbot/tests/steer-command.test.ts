@@ -1,7 +1,7 @@
 /** OC-52: `/steer <text>` injects text into the turn already running, with queueMode 'steer'. */
 import { describe, expect, it } from 'vitest'
 
-import type { GatewayContext, MessageEvent } from '@getloopscale/loopzero-gateway'
+import type { GatewayContext, MessageEvent } from 'loopzero-gateway'
 
 import {
   createReplyHandler,

@@ -13,7 +13,7 @@ import { SessionStoreCapability } from '../../src/capability/agent-capabilities.
  * next request lands on a different host. Measured: `sessionStore` returned 0 files in this layer.
  *
  * This layer's stated doctrine, repeated across roughly eight docblocks, is that a consumer should
- * not import `@getloopscale/loopzero-sdk` directly. With no authoring surface for the store, the only way to reach
+ * not import `loopzero-sdk` directly. With no authoring surface for the store, the only way to reach
  * it was to do exactly that — so the doctrine and the capability disagreed, and the consumer paid.
  *
  * Both halves matter and the item says so: forwarding a capability whose TYPE cannot be named does

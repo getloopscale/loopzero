@@ -1,4 +1,4 @@
-import type { McpServerConfig as McpServerConfigDoSdk, SystemPromptResolver } from '@getloopscale/loopzero-sdk'
+import type { McpServerConfig as McpServerConfigDoSdk, SystemPromptResolver } from 'loopzero-sdk'
 import type { z } from 'zod'
 
 /**
@@ -161,7 +161,7 @@ export type {
   McpOAuthConfig,
   McpServerConfig,
   McpStdioServerConfig,
-} from '@getloopscale/loopzero-sdk'
+} from 'loopzero-sdk'
 
 export type McpServersMap = Record<string, McpServerConfigDoSdk>
 

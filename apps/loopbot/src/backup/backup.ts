@@ -22,7 +22,7 @@ import {
   rehomeTranscripts,
   restore as hostRestore,
   uploadDirectory,
-} from '@getloopscale/loopzero-host/backup'
+} from 'loopzero-host/backup'
 
 import { assertSupportedRuntime } from '../runtime.js'
 
@@ -129,7 +129,7 @@ function requireSource(path: string, variable: string): void {
 
 /**
  * Copy an instance's state directory and workspace to `<dir>/state` and `<dir>/workspace`
- * with a sha256 manifest, through `@getloopscale/loopzero-host/backup`. SQLite databases use consistent snapshots
+ * with a sha256 manifest, through `loopzero-host/backup`. SQLite databases use consistent snapshots
  * without their sidecars. Unless live is requested, takes the instance lock and refuses a running
  * instance. Refuses nonempty targets, targets inside either source, and symbolic links. Directories
  * are written 0700 and files 0600 (NFR-003); the migration import is left out (NFR-002). A copy that
@@ -270,7 +270,7 @@ function packageSource(source: string, manifest: Manifest): { readonly from: str
 }
 
 /**
- * Restore a backup into an empty profile (FR-009) through `@getloopscale/loopzero-host/backup`: read the manifest,
+ * Restore a backup into an empty profile (FR-009) through `loopzero-host/backup`: read the manifest,
  * refuse an entry that leaves its root (EC-3) and any file whose sha256 differs, before anything is
  * written; take the instance lock; refuse a non-empty target; the package stages each root beside its
  * target and renames it into place only once every file landed (EC-1), putting the first back if the
@@ -315,7 +315,7 @@ export async function restoreInstance(env: NodeJS.ProcessEnv, dir: string, optio
 }
 
 /**
- * Upload a verified backup directory to an HTTPS object directory through `@getloopscale/loopzero-host/backup`:
+ * Upload a verified backup directory to an HTTPS object directory through `loopzero-host/backup`:
  * every file first, the manifest last as the completion marker.
  */
 export async function uploadBackup(dir: string, target: string, token?: string): Promise<void> {

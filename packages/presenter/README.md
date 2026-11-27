@@ -1,4 +1,4 @@
-# `@getloopscale/loopzero-presenter`
+# `loopzero-presenter`
 
 The presentation layer: **one normalized agent-output event, N surfaces.**
 
@@ -21,13 +21,13 @@ format — so no surface leaks into the contract.
 ## Install
 
 ```bash
-pnpm add @getloopscale/loopzero-presenter
+pnpm add loopzero-presenter
 ```
 
-Peers (`@getloopscale/loopzero-sdk` and `zod`) are optional. What each entry needs:
+Peers (`loopzero-sdk` and `zod`) are optional. What each entry needs:
 
-- `@getloopscale/loopzero-presenter` (root): neither at runtime.
-- `@getloopscale/loopzero-presenter/wire`: `zod`.
+- `loopzero-presenter` (root): neither at runtime.
+- `loopzero-presenter/wire`: `zod`.
 - The `.d.ts` files reference types from both packages, so a TypeScript consumer without them needs `skipLibCheck` (or installs them as devDependencies).
 
 New root exports must stay free of runtime imports of either peer; `tests/root-entry-has-no-runtime-peers.test.ts` pins it.
@@ -50,7 +50,7 @@ Eight variants, discriminated on `type`:
 ## Sources and presenters
 
 ```typescript
-import { fromSdkMessage, TerminalPresenter } from '@getloopscale/loopzero-presenter'
+import { fromSdkMessage, TerminalPresenter } from 'loopzero-presenter'
 
 const presenter = new TerminalPresenter()
 for (const message of sdkMessages) {
@@ -70,7 +70,7 @@ tool lifecycle points, and holds a tool result until the other report can mark i
 state per run and flush it when the timeline ends:
 
 ```typescript
-import { createRunTimelineState, flushRunTimeline, fromRunTimelineEvent } from '@getloopscale/loopzero-presenter'
+import { createRunTimelineState, flushRunTimeline, fromRunTimelineEvent } from 'loopzero-presenter'
 
 const state = createRunTimelineState()
 for await (const item of run.events()) {
@@ -108,7 +108,7 @@ the turn made no tool call.
 `TOOL_KINDS` is one table of known tool names. Each entry has a `kind` (`shell`, `diff`, `read`, `write`, `list`, `search`, `fetch`, `plan`, `memory`, `other`) and the input `targetKeys` that name the call's target, in preference order. `toolKindOf(name)` looks a name up.
 
 ```ts
-import { toolKindOf } from '@getloopscale/loopzero-presenter'
+import { toolKindOf } from 'loopzero-presenter'
 
 toolKindOf('shell') // { kind: 'shell', targetKeys: ['command', 'cmd'] }
 toolKindOf('execute_sql') // undefined
@@ -120,7 +120,7 @@ Lookup is exact by design. A name that is not in the table gives `undefined`, ne
 
 `readToolResult(raw)` turns any tool result into one `ToolResultView` (`shell`, `diff`, `error` or `text`) and never throws. It accepts both shell dialects:
 
-- `@getloopscale/loopzero-sdk-tools` `shell_exec`: a JSON string `{ok, stdout, stderr, exit_code}`.
+- `loopzero-sdk-tools` `shell_exec`: a JSON string `{ok, stdout, stderr, exit_code}`.
 - The SDK runtime: an object `{stdout, stderr, exitCode}`.
 
 When both exit-code spellings are present and differ, `exitCode` wins. A missing exit code stays `undefined`, never 0. `{ok: false, error}` reads as `error` (`tool_failed` when absent, `stderr` as `detail`); `{ok: true, diff}` and a raw unified diff string read as `diff`; anything else is `text`.
@@ -139,7 +139,7 @@ Use `foldTranscript` to draw a chat screen. Use `foldTurnLifecycle` when you nee
 
 ## Turn metadata
 
-`readTurnMetadata(chunk)` (from `@getloopscale/loopzero-presenter/wire`) reads a `finish` chunk's `messageMetadata` as a `WireTurnMetadata { usage?, cost?, durationMs?, stopReason?, model? }`. Fields of the wrong type are dropped rather than thrown on, and an unknown `stopReason` is dropped. It returns `undefined` for any other chunk or a finish without object metadata. A `stopReason` of `'step_limit'` or `'no_progress'` means the turn was cut, not finished.
+`readTurnMetadata(chunk)` (from `loopzero-presenter/wire`) reads a `finish` chunk's `messageMetadata` as a `WireTurnMetadata { usage?, cost?, durationMs?, stopReason?, model? }`. Fields of the wrong type are dropped rather than thrown on, and an unknown `stopReason` is dropped. It returns `undefined` for any other chunk or a finish without object metadata. A `stopReason` of `'step_limit'` or `'no_progress'` means the turn was cut, not finished.
 
 ## Refused tool calls
 

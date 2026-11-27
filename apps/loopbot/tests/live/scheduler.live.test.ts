@@ -2,8 +2,8 @@ import { randomBytes } from 'node:crypto'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import type { PlatformName } from '@getloopscale/loopzero-gateway'
-import { createJobStore, type JobStore } from '@getloopscale/loopzero-agents/tools'
+import type { PlatformName } from 'loopzero-gateway'
+import { createJobStore, type JobStore } from 'loopzero-agents/tools'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { createLoopBotAgent, loopBotAgentOptions } from '../../src/agent/create-agent.js'

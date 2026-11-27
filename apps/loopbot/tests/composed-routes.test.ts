@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { MessageEvent } from '@getloopscale/loopzero-gateway'
+import type { MessageEvent } from 'loopzero-gateway'
 import { createHmac } from 'node:crypto'
 
 import { composeLoopBot } from '../src/composition.js'

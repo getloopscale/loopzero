@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { createTauriChannelSource, type TauriChannel, type TauriCore } from "@getloopscale/loopzero-tauri";
+import { createTauriChannelSource, type TauriChannel, type TauriCore } from "loopzero-tauri";
 import { render } from "ink-testing-library";
 import { createElement } from "react";
 import { ChannelTransport, createAgentClient } from "loopzero/client/core";
@@ -20,7 +20,7 @@ import { type HostToolsWorkspace, makeHostToolsWorkspace } from "../host-tools-w
 /**
  * AC-006 (B-376): OC-36 (desktop part) and H-1 against a real model, through the BUILT entries: one
  * started `dist/main.js`, the TUI rendered against it, and `dist/desktop/sidecar.js` spawned per turn
- * the way the desktop shell spawns it, behind `@getloopscale/loopzero-tauri`'s transport. Both surfaces join one
+ * the way the desktop shell spawns it, behind `loopzero-tauri`'s transport. Both surfaces join one
  * session, so the conversation crosses them. Runs only with LOOPBOT_LIVE=1 and the model settings;
  * without the flag it skips, so CI stays offline. Build first: `pnpm --filter loopbot run build`.
  */
@@ -204,7 +204,7 @@ describe.skipIf(!LIVE)("the TUI and the desktop on one running instance, against
     tui.view.unmount();
   });
 
-  it("the desktop reaches the running instance through @getloopscale/loopzero-tauri, interrupted and redirected, for OC-36", { timeout: 240_000 }, async () => {
+  it("the desktop reaches the running instance through loopzero-tauri, interrupted and redirected, for OC-36", { timeout: 240_000 }, async () => {
     const client = createAgentClient<{ message: string }>(
       new ChannelTransport({ source: createTauriChannelSource(desktopCore(), { cancelCommand: "cancel_turn" }) }),
     );

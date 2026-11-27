@@ -1,6 +1,6 @@
-import { pendingApprovals, type PendingApproval } from '@getloopscale/loopzero-presenter'
-import type { WireMessage as UIMessage, WireChunk as UIMessageChunk } from '@getloopscale/loopzero-presenter/wire'
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { pendingApprovals, type PendingApproval } from 'loopzero-presenter'
+import type { WireMessage as UIMessage, WireChunk as UIMessageChunk } from 'loopzero-presenter/wire'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 import { consumeChunkStream } from '../wire/consume-ui-message-stream.js'
 
@@ -505,7 +505,7 @@ export class AgentClient<TInput = unknown> {
    * not that `approve` takes an id — it was that nothing HANDED the caller one, so the id had to be
    * mined out of band. `pendingApprovals` hands it over, and taking the entry instead of its
    * `approvalId` would save no line while adding a second accepted shape to a published method that
-   * surfaces outside this repository (`@getloopscale/loopzero-tui`, `@getloopscale/loopzero-ui`).
+   * surfaces outside this repository (`loopzero-tui`, `loopzero-ui`).
    */
   approve = async (approvalId: string, decision: ApprovalDecision): Promise<void> => {
     await this.#transport.approve?.(approvalId, decision)

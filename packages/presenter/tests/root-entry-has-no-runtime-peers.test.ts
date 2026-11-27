@@ -27,7 +27,7 @@ function graph(entry: string): string[] {
 }
 
 describe('presenter runtime peers', () => {
-  it('the root entry imports no zod, @getloopscale/loopzero-sdk or ai at runtime', (ctx) => {
+  it('the root entry imports no zod, loopzero-sdk or ai at runtime', (ctx) => {
     if (!existsSync(resolve(distDir, 'index.js'))) {
       ctx.skip()
       return
@@ -36,7 +36,7 @@ describe('presenter runtime peers', () => {
     expect(files.length).toBeGreaterThan(1)
     for (const file of files) {
       const source = readFileSync(file, 'utf8')
-      for (const name of ['zod', '@getloopscale/loopzero-sdk', 'ai']) {
+      for (const name of ['zod', 'loopzero-sdk', 'ai']) {
         expect(source, `${file} imports ${name}`).not.toMatch(bareImport(name))
       }
     }

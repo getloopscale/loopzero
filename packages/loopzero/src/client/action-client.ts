@@ -4,9 +4,9 @@ import { ActionError, ActionInputError, isActionError } from '../core/contracts/
  * getloopscale/loopzero#453 — the framework-agnostic store behind {@link useAction}.
  *
  * `core/contracts/action-protocol.ts` opens by describing itself as the "cross-boundary contract
- * for `defineAction` + `useAction`" and points the client half at `@getloopscale/loopzero-react/useAction` — a
+ * for `defineAction` + `useAction`" and points the client half at `loopzero-react/useAction` — a
  * package outside this repository, with one version, no `repository` field, and a
- * `@getloopscale/loopzero-sdk ^1.1.0` peer against a published 4.x. The server half of that contract has always
+ * `loopzero-sdk ^1.1.0` peer against a published 4.x. The server half of that contract has always
  * lived here; this is the client half arriving.
  *
  * The state machine lives in a store rather than in the hook, following `useAgent`: it is testable
@@ -62,7 +62,7 @@ const IDLE: ActionState = Object.freeze({
  *
  * The wire carries JSON, not class instances, so the envelope's `error` arrives as a plain object;
  * `ActionError.fromJson` reconstructs the hierarchy — which is what gives a validation failure its
- * `fields` map back, the shape `@getloopscale/loopzero-plugin-forms` bridges into react-hook-form.
+ * `fields` map back, the shape `loopzero-plugin-forms` bridges into react-hook-form.
  */
 function toActionError(raw: unknown): ActionError {
   if (isActionError(raw)) return raw

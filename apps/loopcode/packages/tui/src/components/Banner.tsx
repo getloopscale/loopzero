@@ -4,7 +4,7 @@ import { Box, Text, useStdout } from 'ink'
 import { type ReactElement } from 'react'
 
 import { AGENT } from '@loopcode/shared/agent'
-import { WelcomeBanner } from '@getloopscale/loopzero-tui'
+import { WelcomeBanner } from 'loopzero-tui'
 import {
   ACCENT,
   BANNER_TIPS,
@@ -118,7 +118,7 @@ function AsideRule(): ReactElement {
  * U-7 added `art` (this had `aside` and no art, `Banner` had art and no `aside`, so neither could
  * draw both), U-7b sized the art column so an aside cannot compress it, and U-7c stopped the box
  * capping itself at a width sized for the single-column layout, which let content run past the
- * border. Released as `@getloopscale/loopzero-tui@0.50.2`.
+ * border. Released as `loopzero-tui@0.50.2`.
  *
  * `art` replaces the bold `name` header — the `Banner` idiom U-7 followed — so the welcome line goes
  * in `tagline`, rendered under the art where it sat before.
@@ -146,7 +146,7 @@ export function Banner(): ReactElement {
       //
       //     ╭─── LoopCode v0.4.7 ──────────────────────────────╮
       //
-      // It was not expressible until `@getloopscale/loopzero-tui` grew `borderTitle` (getloopscale/loopzero-tui):
+      // It was not expressible until `loopzero-tui` grew `borderTitle` (getloopscale/loopzero-tui):
       // the frame is an Ink `<Box borderStyle>` and Ink has no border label, so the only way to get
       // it was to hand-roll the whole box — which is what B-011 exists to stop.
       borderTitle={`${AGENT.name} v${AGENT.version}`}

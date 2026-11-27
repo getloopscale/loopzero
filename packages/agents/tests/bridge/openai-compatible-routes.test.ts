@@ -388,11 +388,11 @@ describe('renderTranscript', () => {
 /**
  * LoopBot imports these handlers by package name, which resolves `dist/bridge.js` through
  * `package.json#exports`; the tests above read the source. Build first
- * (`pnpm --filter @getloopscale/loopzero-agents build`).
+ * (`pnpm --filter loopzero-agents build`).
  */
 describe('the built ./bridge subpath', () => {
   it('exports the OpenAI-compatible routes, the tool route and the capped reader', async () => {
-    const built = (await import('@getloopscale/loopzero-agents/bridge')) as Record<string, unknown>
+    const built = (await import('loopzero-agents/bridge')) as Record<string, unknown>
 
     for (const name of [
       'createOpenAICompatibleRoutes',

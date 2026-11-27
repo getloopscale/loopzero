@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 /**
  * The README's "Your first agent in 5 minutes" teaches the framework's own authoring surface.
  *
- * It used to teach `@getloopscale/loopzero-sdk` directly — `Agent.create()`, then
+ * It used to teach `loopzero-sdk` directly — `Agent.create()`, then
  * `const result = await agent.send(msg, { throwOnError: true }); console.log(result.text)`. That
  * snippet did not work: `send()` resolves to a `Run`, which has no `text`; the terminal value comes
  * from `await run.wait()` as `RunResult.result`. The assertions here pinned that snippet in place,

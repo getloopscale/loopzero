@@ -8,7 +8,7 @@
 
 The stability policy for every published package of both repositories lives in one record, in
 loopzero-sdk, so the two repositories cannot drift into two policies. It covers `loopzero`,
-`@getloopscale/loopzero-agents`, `@getloopscale/loopzero-agents-pty`, `@getloopscale/loopzero-http`, `@getloopscale/loopzero-presenter`, `@getloopscale/loopzero-tauri`
+`loopzero-agents`, `loopzero-agents-pty`, `loopzero-http`, `loopzero-presenter`, `loopzero-tauri`
 and `create-loopzero` here, alongside the SDK packages.
 
 In short, the record sets stability tiers declared by a TSDoc `@experimental` tag (untagged means

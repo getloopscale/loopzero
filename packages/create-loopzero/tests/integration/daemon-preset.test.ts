@@ -29,11 +29,11 @@ describe('--preset=daemon scaffold', () => {
   let env: NodeJS.ProcessEnv
 
   beforeAll(() => {
-    root = mkdtempSync(join(tmpdir(), 'ctk-daemon-'))
+    root = mkdtempSync(join(tmpdir(), 'clz-daemon-'))
     dir = join(root, 'my-daemon')
     scaffold(dir, 'my-daemon', 'default', { daemonPreset: true })
-    mkdirSync(join(dir, 'node_modules/@getloopscale'), { recursive: true })
-    symlinkSync(HOST_DIR, join(dir, 'node_modules/@getloopscale/loopzero-host'))
+    mkdirSync(join(dir, 'node_modules'), { recursive: true })
+    symlinkSync(HOST_DIR, join(dir, 'node_modules/loopzero-host'))
     env = {
       PATH: process.env.PATH,
       HOME: join(root, 'home'),
@@ -60,7 +60,7 @@ describe('--preset=daemon scaffold', () => {
       dependencies: Record<string, string>
     }
     expect(pkg.name).toBe('my-daemon')
-    expect(pkg.dependencies['@getloopscale/loopzero-host']).toBeDefined()
+    expect(pkg.dependencies['loopzero-host']).toBeDefined()
     expect(readFileSync(join(dir, 'main.mjs'), 'utf-8')).toContain('createAppHost')
   })
 
@@ -106,8 +106,8 @@ describe('--preset=daemon scaffold', () => {
   it.skipIf(!dockerUp)(
     'the image keeps config and state on the /data volume',
     () => {
-      const tag = `ctk-daemon-test:${String(process.pid)}`
-      const volume = `ctk-daemon-vol-${String(process.pid)}`
+      const tag = `clz-daemon-test:${String(process.pid)}`
+      const volume = `clz-daemon-vol-${String(process.pid)}`
       const docker = (...a: string[]): string => execFileSync('docker', a, { encoding: 'utf-8' })
       // The template names a host version this release publishes; pack the workspace host and
       // install that tarball in the image instead of asking the registry for it.
@@ -126,10 +126,10 @@ describe('--preset=daemon scaffold', () => {
       const pkg = JSON.parse(readFileSync(pkgPath, 'utf-8')) as {
         dependencies: Record<string, string>
       }
-      pkg.dependencies['@getloopscale/loopzero-host'] = 'file:./loopzero-host.tgz'
+      pkg.dependencies['loopzero-host'] = 'file:./loopzero-host.tgz'
       // The packed host peers on the SDK range the workspace builds against; install that, so the
       // image runs the host against an SDK it supports rather than hiding the mismatch.
-      pkg.dependencies['@getloopscale/loopzero-sdk'] = hostPkg.peerDependencies['@getloopscale/loopzero-sdk']!
+      pkg.dependencies['loopzero-sdk'] = hostPkg.peerDependencies['loopzero-sdk']!
       writeFileSync(pkgPath, JSON.stringify(pkg, null, 2))
       const dockerfile = join(dir, 'Dockerfile')
       const original = readFileSync(dockerfile, 'utf-8')
@@ -148,7 +148,7 @@ describe('--preset=daemon scaffold', () => {
             '--entrypoint',
             'cat',
             tag,
-            'node_modules/@getloopscale/loopzero-host/package.json',
+            'node_modules/loopzero-host/package.json',
           ),
         ).toContain(`"version": "${hostPkg.version}"`)
         docker('run', '--rm', '-v', `${volume}:/data`, tag, 'onboard', '--yes')

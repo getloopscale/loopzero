@@ -5,7 +5,7 @@
  * receives that object as `ctx.context` — so shared config (e.g. `projectRoot`) is set ONCE at
  * the agent level instead of baked into each tool factory.
  *
- * This exercises the REAL `createSdkAgentStream` wiring end-to-end; only `@getloopscale/loopzero-sdk` is mocked.
+ * This exercises the REAL `createSdkAgentStream` wiring end-to-end; only `loopzero-sdk` is mocked.
  * loopzero OWNS the run-context concern: it injects it into every tool handler at the adapter layer
  * (`buildSdkTools`), so the context reaches tools EVEN WHEN the SDK passes no ctx at all. The mock's
  * `send` therefore invokes the handler with NO ctx — a green test proves loopzero injects it, with
@@ -14,7 +14,7 @@
 import 'reflect-metadata'
 import { describe, expect, it, beforeEach, vi } from 'vitest'
 
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import type { CustomTool } from 'loopzero-sdk'
 
 const h = vi.hoisted(() => ({
   /** The `ctx.context` the tool handler actually received (via loopzero's adapter injection). */
@@ -23,9 +23,9 @@ const h = vi.hoisted(() => ({
   handlerCalled: false,
 }))
 
-// @getloopscale/loopzero-sdk mock: getOrCreate captures the built tools; send invokes the first tool's handler
+// loopzero-sdk mock: getOrCreate captures the built tools; send invokes the first tool's handler
 // with NO ctx (the SDK is NOT the one forwarding context here) and yields a FINISHED stream.
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Tool: { create: (spec: unknown) => spec },
   Agent: {
     getOrCreate: vi.fn(

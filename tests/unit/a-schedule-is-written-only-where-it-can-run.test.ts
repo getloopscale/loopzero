@@ -115,11 +115,12 @@ describe('a schedule is written only where it can run', () => {
     try {
       copyFileSync(SCAFFOLD_CONFIG, join(dir, 'loopzero.config.ts'))
       writeFileSync(join(dir, 'package.json'), '{ "type": "module" }\n')
-      mkdirSync(join(dir, 'node_modules/@getloopscale'), { recursive: true })
+      mkdirSync(join(dir, 'node_modules'), { recursive: true })
+      mkdirSync(join(dir, 'node_modules'), { recursive: true })
       symlinkSync(resolve(REPO, 'packages/loopzero'), join(dir, 'node_modules/loopzero'), 'dir')
       symlinkSync(
         resolve(REPO, 'packages/agents'),
-        join(dir, 'node_modules/@getloopscale/loopzero-agents'),
+        join(dir, 'node_modules/loopzero-agents'),
         'dir',
       )
       mkdirSync(join(dir, 'src/server/agents'), { recursive: true })

@@ -37,7 +37,7 @@ async function* scriptedRun(): AsyncGenerator {
   yield { type: 'finish' }
 }
 
-vi.mock('@getloopscale/loopzero-agents', () => ({
+vi.mock('loopzero-agents', () => ({
   compileAgentModule: () => ({ tools: [], agents: {}, model: 'anthropic/claude-sonnet-4-6' }),
   // loopzero#663 — the served route compiles a module it loaded from disk.
   compileLoadedAgentModule: () => ({

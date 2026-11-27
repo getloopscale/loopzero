@@ -2,9 +2,9 @@ import { mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync } from 'node:f
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { type StoredForeignImport, readForeignImport as readImport, writeForeignImport as writeImport } from '@getloopscale/loopzero-agents/foreign-setup'
-import { Agent } from '@getloopscale/loopzero-sdk'
-import type { AgentOptions, SDKAgent } from '@getloopscale/loopzero-sdk'
+import { type StoredForeignImport, readForeignImport as readImport, writeForeignImport as writeImport } from 'loopzero-agents/foreign-setup'
+import { Agent } from 'loopzero-sdk'
+import type { AgentOptions, SDKAgent } from 'loopzero-sdk'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createLoopBotAgent, loopBotAgentOptions } from '../src/agent/create-agent.js'

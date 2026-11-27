@@ -3,7 +3,7 @@ import {
   CONTEXT_WINDOW_MARGIN,
   type EffectiveContextWindow,
   resolveEffectiveContextWindow,
-} from '@getloopscale/loopzero-agents'
+} from 'loopzero-agents'
 
 export const AGENT = {
   name: 'LoopCode',
@@ -22,7 +22,7 @@ export const AGENT = {
   version: '0.27.0',
   model: 'gpt-5.6-terra',
   greeting:
-    "Hi — I'm LoopCode, a Codex-style coding agent on @getloopscale/loopzero-agents. Ask me anything and I'll stream a reply.",
+    "Hi — I'm LoopCode, a Codex-style coding agent on loopzero-agents. Ask me anything and I'll stream a reply.",
 } as const
 
 export function modelContextWindow(opts: {

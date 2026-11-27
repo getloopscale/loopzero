@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 
-import type { UIMessageLike } from '@getloopscale/loopzero-tui'
+import type { UIMessageLike } from 'loopzero-tui'
 
 /**
  * #948: what the transcript says under a reply the user stopped with Esc. The interrupt cut the

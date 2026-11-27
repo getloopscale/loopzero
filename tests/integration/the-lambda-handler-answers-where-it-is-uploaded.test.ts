@@ -84,6 +84,7 @@ beforeAll(() => {
   // What a consumer has. Without it the bundler cannot resolve `loopzero/…` and there is nothing to
   // inline — the bundle would fail rather than produce an unresolvable entry, which is a different
   // failure from the one under test.
+  mkdirSync(join(project, 'node_modules'), { recursive: true })
   symlinkSync(resolve(REPO, 'packages/loopzero'), join(project, 'node_modules/loopzero'))
   writeFileSync(join(project, 'package.json'), JSON.stringify({ name: 'p', type: 'module' }))
   writeFileSync(

@@ -1,7 +1,7 @@
 /**
  * M16 (loopzero-ai-first) — serve an agent as an MCP server over HTTP (JSON-RPC).
  *
- * `buildMcpToolDescriptors` / `mcpServerInfo` (@getloopscale/loopzero-agents) are the pure generators; this
+ * `buildMcpToolDescriptors` / `mcpServerInfo` (loopzero-agents) are the pure generators; this
  * handler answers the two core MCP methods over JSON-RPC: `initialize` and `tools/list`. Unknown
  * methods return a JSON-RPC method-not-found error. Web Standards Response (G8). The stdio transport
  * stays SDK-side (sdk-runtime.md).

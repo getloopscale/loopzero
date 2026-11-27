@@ -5,12 +5,12 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { codingAgentTools } from '@getloopscale/loopzero-agents/presets'
+import { codingAgentTools } from 'loopzero-agents/presets'
 import {
   createGenericHttpSearchAdapter,
   createWebFetchTool,
   createWebSearchTool,
-} from '@getloopscale/loopzero-agents/tools'
+} from 'loopzero-agents/tools'
 
 import { tempRoot } from '../helpers/temp-root.js'
 

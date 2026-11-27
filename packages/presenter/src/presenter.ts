@@ -7,7 +7,7 @@ import type { AgentOutputEvent } from './agent-output-event.js'
  *
  * The contract is **per-event, driven by the caller**: the host loops the event stream and calls
  * `present(event)` for each, so it can INTERLEAVE a presenter's pure-output chunks with framework chunks
- * (HITL approval, checkpoints, done-metadata — `@getloopscale/loopzero-agents`) in true model order (ADR-4). Optional
+ * (HITL approval, checkpoints, done-metadata — `loopzero-agents`) in true model order (ADR-4). Optional
  * `start()` / `finish()` bracket the stream for stateful surfaces (the web stream's `start` framing and
  * its open-block close + `finish`). A stateful presenter (web) holds its open-block state internally and
  * is therefore instantiated **per stream**; stateless presenters (terminal/json) may be singletons.

@@ -1,20 +1,20 @@
 /**
- * SDK Adapter — bridges @getloopscale/loopzero-agents decorators → @getloopscale/loopzero-sdk runtime.
+ * SDK Adapter — bridges loopzero-agents decorators → loopzero-sdk runtime.
  *
- * Per rule sdk-runtime.md (UNBREAKABLE): @getloopscale/loopzero-sdk is the ONLY agent runtime.
+ * Per rule sdk-runtime.md (UNBREAKABLE): loopzero-sdk is the ONLY agent runtime.
  * This adapter replaces llm-runner.ts (which called OpenRouter API directly).
  *
  * Flow: @Agent decorator → compileAgent() → createSdkAgentStream() → SDK Agent.create() → Run.stream()
  */
-import type { ToolRefusal } from '@getloopscale/loopzero-presenter'
+import type { ToolRefusal } from 'loopzero-presenter'
 // M96 — the rationale below, and the `prettier-ignore`, exist for lint budget: this file sits at the
 // `max-lines` ceiling (500 lines of code) and the break prettier would make in this import costs
 // +11 lines, enough to blow the gate. The `prettier-ignore` must be the LAST comment before the node.
 // When `sdk-adapter.ts` is split, the directive goes with it.
 // prettier-ignore
-import type { AgentDefinition, BudgetTracker, CostBreakdown, CustomTool, InlineSkill, InteractionUpdate, ModelSelection, Plugin, PluginsSettings, ProviderRoutingSettings, RunEventSink, SDKAgent, SDKMessage, SDKUserMessage, SendOptions } from '@getloopscale/loopzero-sdk'
-import type { RetryOptions } from '@getloopscale/loopzero-sdk/retry'
-import type { Skill } from '@getloopscale/loopzero-sdk/skills'
+import type { AgentDefinition, BudgetTracker, CostBreakdown, CustomTool, InlineSkill, InteractionUpdate, ModelSelection, Plugin, PluginsSettings, ProviderRoutingSettings, RunEventSink, SDKAgent, SDKMessage, SDKUserMessage, SendOptions } from 'loopzero-sdk'
+import type { RetryOptions } from 'loopzero-sdk/retry'
+import type { Skill } from 'loopzero-sdk/skills'
 
 import { debugLog } from '../debug-log.js'
 import type { Guardrail } from '../guardrails/index.js'
@@ -53,7 +53,7 @@ import { runTurnWithRetry, type TurnOutcome } from './turn-retry.js'
  * a parameter explosion. Each field is Axis-A SWAP — a value the app holds at call time.
  */
 /**
- * A multimodal image for a send turn — the SDK's `SDKImage` shape, typed locally because `@getloopscale/loopzero-sdk`
+ * A multimodal image for a send turn — the SDK's `SDKImage` shape, typed locally because `loopzero-sdk`
  * is an optional peer (dynamic import). Either a URL or inline base64 `{ data, mimeType }`.
  */
 export type BridgeImage = { url: string } | { data: string; mimeType: string }
@@ -103,7 +103,7 @@ export interface RuntimeOverrides {
    * Per-run plugins (e.g. permission gate selected by request mode). Accepts EITHER
    * named-plugin discovery settings (`{ enabled: [...] }`) OR an array of code `Plugin`
    * objects, forwarded RAW through the duck-typed `Agent.create` bridge (mirrors the
-   * @getloopscale/loopzero-sdk `AgentOptions.plugins` widen).
+   * loopzero-sdk `AgentOptions.plugins` widen).
    */
   plugins?: PluginsSettings | readonly Plugin[]
   /** Per-run provider routing. */
@@ -131,7 +131,7 @@ export interface RuntimeOverrides {
    * `sessions/` stay behind — so the store looks alive and the capture looks broken. Since the
    * mount sets this unconditionally, it applies to every agent the framework serves.
    *
-   * Measured against `@getloopscale/loopzero-sdk` 4.62.0 and filed as getloopscale/loopzero-sdk#463; the downstream
+   * Measured against `loopzero-sdk` 4.62.0 and filed as getloopscale/loopzero-sdk#463; the downstream
    * report is getloopscale/loopzero#557. Documented here rather than worked around because one SDK
    * field governs both roots — there is no way to place them separately from this side.
    */
@@ -278,7 +278,7 @@ function applyStepCeiling(sendOptions: SendOptions, maxIterations: number | unde
   if (maxIterations !== undefined) sendOptions.maxIterations = maxIterations
 }
 
-/** The `@getloopscale/loopzero-sdk` `Agent` surface the adapter drives (dynamic-import shape, kept minimal). */
+/** The `loopzero-sdk` `Agent` surface the adapter drives (dynamic-import shape, kept minimal). */
 interface SdkAgentApi {
   getOrCreate: (
     id: string,
@@ -322,7 +322,7 @@ interface SdkAgentApi {
   }>
 }
 
-/** The resolved `@getloopscale/loopzero-sdk` runtime symbols the adapter needs, bound after the dynamic import. */
+/** The resolved `loopzero-sdk` runtime symbols the adapter needs, bound after the dynamic import. */
 interface SdkRuntime {
   Agent: SdkAgentApi
   defineTool: (spec: {
@@ -342,13 +342,13 @@ interface SdkRuntime {
 }
 
 /**
- * Dynamically import `@getloopscale/loopzero-sdk` (optional peer dep) and bind the runtime symbols; `null` when it
+ * Dynamically import `loopzero-sdk` (optional peer dep) and bind the runtime symbols; `null` when it
  * is not installed (the caller emits `SDK_NOT_INSTALLED`). SDK 4.0 (SE40) writes the session transcript
  * natively — there is no pluggable storage to load; persistence is automatic (see `local.baseDir`).
  */
 async function loadSdkRuntime(): Promise<SdkRuntime | null> {
   try {
-    const sdk = await import('@getloopscale/loopzero-sdk')
+    const sdk = await import('loopzero-sdk')
     // SE36 (SDK v3.0) — the public factories became `X.create()`: `defineTool`→`Tool.create`,
     // `defineSkillReadTool`→`SkillReadTool.create`. Guard on the VALUE (not `'…' in sdk`) so a peer
     // that omits `SkillReadTool` degrades gracefully instead of calling `.create` on `undefined`.
@@ -361,7 +361,7 @@ async function loadSdkRuntime(): Promise<SdkRuntime | null> {
       ...(skillReadTool ? { defineSkillReadTool: (skills) => skillReadTool.create(skills) } : {}),
     }
   } catch (err) {
-    console.warn('[loopzero] @getloopscale/loopzero-sdk import failed:', err)
+    console.warn('[loopzero] loopzero-sdk import failed:', err)
     return null
   }
 }
@@ -451,7 +451,7 @@ function buildSdkTools(
 }
 
 /**
- * Creates an agent stream factory using @getloopscale/loopzero-sdk as the runtime.
+ * Creates an agent stream factory using loopzero-sdk as the runtime.
  *
  * Returns a function that, given a message + sessionId, yields LoopZero
  * AgentStreamEvent via the SDK's Agent.create() + Run.stream() pipeline.
@@ -507,13 +507,13 @@ export function createSdkAgentStream(
       const runId = `run-${Date.now()}`
       const t0 = Date.now()
 
-      // Dynamic import — @getloopscale/loopzero-sdk is optional peer dep (null ⇒ not installed).
+      // Dynamic import — loopzero-sdk is optional peer dep (null ⇒ not installed).
       const rt = await loadSdkRuntime()
       if (!rt) {
         yield {
           type: 'error',
           code: 'SDK_NOT_INSTALLED',
-          message: 'Install @getloopscale/loopzero-sdk: pnpm add @getloopscale/loopzero-sdk',
+          message: 'Install loopzero-sdk: pnpm add loopzero-sdk',
           retryable: false,
         }
         return
@@ -893,7 +893,7 @@ async function* streamSdkAgent(
 /**
  * The minimal `SDKAgent` surface a serving host needs (ACP checks `agentId: string` + `send: fn`).
  * `Agent.getOrCreate` returns the real SDK agent — this alias just types what {@link toAgentFactory}
- * hands back without re-exporting the full `@getloopscale/loopzero-sdk` `Agent` type.
+ * hands back without re-exporting the full `loopzero-sdk` `Agent` type.
  */
 /**
  * The minimum a turn returns. Structural on purpose (M91's ADR-2).
@@ -968,8 +968,8 @@ export interface SdkAgentHandle<M = AgentStreamEvent> {
    *
    * The SDK's `agent.generate(input, { output })` "runs the agent's NORMAL tool loop (the user's
    * tools run first) and then coerces the final answer into a Zod schema". It existed and this
-   * handle did not declare it, so a consumer of `@getloopscale/loopzero-agents` could reach it only by importing
-   * `@getloopscale/loopzero-sdk` directly — the one thing this layer's doctrine forbids.
+   * handle did not declare it, so a consumer of `loopzero-agents` could reach it only by importing
+   * `loopzero-sdk` directly — the one thing this layer's doctrine forbids.
    *
    * The survey that filed this concluded the capability was absent, having measured `generateObject`
    * — which is the TOOLLESS path by design: it builds a transient agent whose only tool is the
@@ -1052,7 +1052,7 @@ export function toAgentFactory(
     const rt = await loadSdkRuntime()
     if (!rt) {
       throw new Error(
-        '[@getloopscale/loopzero-agents] @getloopscale/loopzero-sdk is not installed — run: pnpm add @getloopscale/loopzero-sdk',
+        '[loopzero-agents] loopzero-sdk is not installed — run: pnpm add loopzero-sdk',
       )
     }
     const sdkTools = buildSdkTools(compiled.tools, rt.defineTool, overrides.sdkTools, runContext)

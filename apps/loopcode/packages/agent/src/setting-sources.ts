@@ -42,7 +42,7 @@ type ForeignGrant = Grant & { import: typeof FOREIGN_SURFACES }
  *
  * `hooks` is absent, and that absence is the whole declaration. A `.claude/` directory usually
  * arrives with the clone, written for another product by someone who never heard of this one, and
- * its `hooks` key is arbitrary shell on every tool call. Until `@getloopscale/loopzero-agents@13.0.0-next.9` the
+ * its `hooks` key is arbitrary shell on every tool call. Until `loopzero-agents@13.0.0-next.9` the
  * grant was per SOURCE, so wanting the skills meant taking the hooks: measured, such a hook fired
  * once with no approval prompt and no approval file written.
  *
@@ -109,14 +109,14 @@ export const FOREIGN_SURFACES = [
 /**
  * The same list, minus what the SDK's vocabulary does not have.
  *
- * `@getloopscale/loopzero-agents@13.0.0-next.10` added `'commands'` to its `CompatSurface`; the published
- * `@getloopscale/loopzero-sdk@5.5.0` still has four names, because custom commands are loaded by the layer and
+ * `loopzero-agents@13.0.0-next.10` added `'commands'` to its `CompatSurface`; the published
+ * `loopzero-sdk@5.5.0` still has four names, because custom commands are loaded by the layer and
  * never by the SDK. So a call that builds SDK `local` options directly — `delegation/roles.ts`, for
  * a delegated child — cannot carry that name, and the compiler says so rather than the value being
  * dropped at runtime.
  *
  * `'context'` was excluded here TEMPORARILY while getloopscale/loopzero-sdk#652 was merged and
- * unpublished, and that clause is gone: `@getloopscale/loopzero-sdk@5.6.0` declares
+ * unpublished, and that clause is gone: `loopzero-sdk@5.6.0` declares
  * `"context" | "hooks" | "plugins" | "skills" | "subagents"`, measured against the resolved copy.
  * The name crosses now. Leaving the exclusion would have kept withholding the rules from a runtime
  * that had just learned to honour them — the same silence the grant exists to remove, produced from

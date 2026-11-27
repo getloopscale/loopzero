@@ -1,5 +1,5 @@
 /**
- * `@getloopscale/loopzero-agents/testing` — a utility subpath for consumers' own tests, not a test-only seam.
+ * `loopzero-agents/testing` — a utility subpath for consumers' own tests, not a test-only seam.
  *
  * Tier decision: stable by default (`createMockWireStream`, `createMockOutputEvents`, `wireChunk`,
  * `inspectCompiled`, the live-suite provider-key guard). The exception is the legacy snake_case
@@ -32,7 +32,7 @@ export type { CompiledInspection } from './inspect-compiled.js'
  * guard that DERIVES the requirement from the built barrels rather than listing it
  * (`tests/unit/every-public-type-crosses-the-barrel.test.ts`).
  */
-export type { AgentOutputEvent } from '@getloopscale/loopzero-presenter'
+export type { AgentOutputEvent } from 'loopzero-presenter'
 
 // The live-suite provider-key guard, published so apps stop copying it.
 export {
@@ -47,4 +47,4 @@ export {
 export { FakeAgent, type FakeTimelineEvent, type FakeTurn, type SdkFrame } from './fake-agent.js'
 
 // Named by `FakeTimelineEvent`, so a consumer can write it.
-export type { InteractionUpdate } from '@getloopscale/loopzero-sdk'
+export type { InteractionUpdate } from 'loopzero-sdk'

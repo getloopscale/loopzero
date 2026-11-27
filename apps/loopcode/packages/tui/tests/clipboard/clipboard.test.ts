@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest'
 
-import type { ClipboardCommand } from '@getloopscale/loopzero-tui/terminal'
+import type { ClipboardCommand } from 'loopzero-tui/terminal'
 
 import {
   ClipboardWriteError,

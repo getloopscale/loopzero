@@ -62,7 +62,7 @@ interface Inside {
   /**
    * Where the layer exposes them from. It is the SOURCE path (`../../src/…`), not the package name.
    *
-   * The first version used `'@getloopscale/loopzero-agents'`, which resolves to the package INSTALLED in
+   * The first version used `'loopzero-agents'`, which resolves to the package INSTALLED in
    * `node_modules` — so the test measured the published version, not the tree under test, and a
    * freshly written re-export stayed red. `auth-parity.test.ts` (M73) already imported from source
    * for the same reason; I did not follow the precedent and paid for it.
@@ -95,23 +95,22 @@ type Decision = Inside | Fora
 /** The major of the SDK actually installed; the supported range spans two. */
 function installedSdkMajor(): number {
   const require_ = createRequire(import.meta.url)
-  const { version } = require_('@getloopscale/loopzero-sdk/package.json') as { version: string }
+  const { version } = require_('loopzero-sdk/package.json') as { version: string }
   return Number(version.split('.')[0])
 }
 
 /** Why a symbol of SDK 8 stays out of the layer while the floor is below it. */
 const SINCE_8 =
-  'Added by `@getloopscale/loopzero-sdk` 8, absent at the 5.32 floor: re-exporting it fails the DTS build there. Revisit when the floor moves to 8.'
+  'Added by `loopzero-sdk` 8, absent at the 5.32 floor: re-exporting it fails the DTS build there. Revisit when the floor moves to 8.'
 
 /** Why a symbol of SDK 11 stays out of the layer while the floor is below it. */
 const SINCE_11 =
-  'Added by `@getloopscale/loopzero-sdk` 11, absent at the 5.32 floor: re-exporting it fails the DTS build there. Revisit when the floor moves to 11.'
+  'Added by `loopzero-sdk` 11, absent at the 5.32 floor: re-exporting it fails the DTS build there. Revisit when the floor moves to 11.'
 
 const DECISIONS: Record<string, Decision> = {
-  // ── Arrived with `@getloopscale/loopzero-sdk@5.x`. Each needed a verdict, and the reason each is `out` is
+  // ── Arrived with `loopzero-sdk@5.x`. Each needed a verdict, and the reason each is `out` is
   // different — which is the point of recording decisions rather than an allowlist.
   './providers': {
-    sinceMajor: 5,
     verdict: 'out',
     reason:
       'Model-provider discovery (`listProviders`, `getProviderProfile`). This layer never chooses a ' +
@@ -120,26 +119,22 @@ const DECISIONS: Record<string, Decision> = {
       'provider list in front of consumers for no capability they do not already have.',
   },
   './hooks-approval': {
-    sinceMajor: 5,
     verdict: 'out',
     reason:
-      'Added by the 5.32.0 bump (#1959); an SDK-direct surface this layer does not wrap, so a consumer imports it from `@getloopscale/loopzero-sdk`.',
+      'Added by the 5.32.0 bump (#1959); an SDK-direct surface this layer does not wrap, so a consumer imports it from `loopzero-sdk`.',
   },
   './process': {
-    sinceMajor: 5,
     verdict: 'out',
     reason:
-      'Added by the 5.32.0 bump (#1959); an SDK-direct surface this layer does not wrap, so a consumer imports it from `@getloopscale/loopzero-sdk`.',
+      'Added by the 5.32.0 bump (#1959); an SDK-direct surface this layer does not wrap, so a consumer imports it from `loopzero-sdk`.',
   },
   './mcp-events': {
-    sinceMajor: 5,
     verdict: 'out',
     reason:
       'MCP `events/subscribe` signing and verification (`signMcpEvent`, callback verification). Consumed ' +
       'directly by apps/loopbot, which owns the callback route; the layer has no events surface to re-export.',
   },
   './mcp-auth': {
-    sinceMajor: 5,
     verdict: 'out',
     reason:
       'MCP OAuth token handling (`runPkceFlow`, `getTokens`, `setTokens`, `lockedRefresh`). Deliberately ' +
@@ -148,11 +143,10 @@ const DECISIONS: Record<string, Decision> = {
       'credentials is the opposite of what a convenience barrel is for.',
   },
   './internal/memory-store': {
-    sinceMajor: 5,
     verdict: 'out',
     reason:
       'A SEMVER-EXEMPT path, by the `internal/` prefix the SDK uses to say so. It exists for ' +
-      '`@getloopscale/loopzero-sdk-memory` to share the store implementation (getloopscale/loopzero-sdk#554 added ' +
+      '`loopzero-sdk-memory` to share the store implementation (getloopscale/loopzero-sdk#554 added ' +
       '`memoryIndexRoot` to it). Crossing the layer with a path the SDK declares free to break in a ' +
       'minor would hand consumers a stable-looking name over an unstable contract.',
   },
@@ -281,8 +275,8 @@ const DECISIONS: Record<string, Decision> = {
   './internal/memory-adapters': {
     verdict: 'out',
     reason:
-      'A SEMVER-EXEMPT subpath, published by `@getloopscale/loopzero-sdk@4.39.0` (loopzero#160) with a single ' +
-      'purpose: letting `@getloopscale/loopzero-sdk-memory` reuse the SDK embedding runtime instead of keeping the ' +
+      'A SEMVER-EXEMPT subpath, published by `loopzero-sdk@4.39.0` (loopzero#160) with a single ' +
+      'purpose: letting `loopzero-sdk-memory` reuse the SDK embedding runtime instead of keeping the ' +
       '342-line copy that caused the adapter gap in loopzero#128. Crossing the layer with it would put ' +
       'a path the SDK declares free to break in a minor onto the public surface — the opposite of the ' +
       'contract this list exists to protect.',
@@ -333,7 +327,7 @@ const DECISIONS: Record<string, Decision> = {
   './server/auth': {
     verdict: 'out',
     reason:
-      'An HTTP server surface; this layer is about agents. `@getloopscale/loopzero-http` is the package for that domain.',
+      'An HTTP server surface; this layer is about agents. `loopzero-http` is the package for that domain.',
   },
   './server/errors-envelope': {
     verdict: 'out',
@@ -349,28 +343,19 @@ const DECISIONS: Record<string, Decision> = {
       'Secret redaction is applied by the SDK runtime on its own sinks. Exposing it invites the ' +
       'consumer to redact by hand, which is where a path gets forgotten.',
   },
-  './internal/persistence': {
-    untilMajor: 5,
-    verdict: 'out',
-    reason:
-      'Marked `internal/` by the SDK itself, and removed in SDK 6 (loopzero-sdk#1356); it exists only at the 5.32 floor.',
-  },
   './internal/security': {
     verdict: 'out',
     reason: "Marked `internal/` by the SDK itself — re-exporting contradicts the source's intent.",
   },
   './testing': {
-    sinceMajor: 8,
     verdict: 'out',
     reason: 'Added by SDK 8. Test doubles for SDK consumers; no consumer here asked for them.',
   },
   './telemetry-node': {
-    sinceMajor: 8,
     verdict: 'out',
     reason: 'Added by SDK 8. Node telemetry wiring the SDK owns; no consumer here asked for it.',
   },
   './mcp': {
-    sinceMajor: 8,
     verdict: 'out',
     reason:
       "Added by SDK 8. MCP is wired through the layer's own tools surface; no consumer asked.",
@@ -383,7 +368,7 @@ const DECISIONS: Record<string, Decision> = {
   './filesystem': {
     verdict: 'out',
     reason:
-      'The file operations the consumer needs arrive as TOOLS (`@getloopscale/loopzero-agents/tools`), which already ' +
+      'The file operations the consumer needs arrive as TOOLS (`loopzero-agents/tools`), which already ' +
       'carry the scope guard. The raw primitive would bypass that guard.',
   },
 }
@@ -393,8 +378,8 @@ const DECISIONS: Record<string, Decision> = {
  *
  * M90's review pointed out, correctly, that they were left without an oracle — 98 of 173 symbols
  * (57%), and it was through there that `TruncationMode` disappeared from the published surface of
- * `4.25.0`. The fix was **not** to extend them here: this map enumerates `@getloopscale/loopzero-sdk` subpaths, and
- * `/tools` and `/pty` come from SIBLING packages (`@getloopscale/loopzero-sdk-tools`, `@getloopscale/loopzero-sdk-pty`). Bringing
+ * `4.25.0`. The fix was **not** to extend them here: this map enumerates `loopzero-sdk` subpaths, and
+ * `/tools` and `/pty` come from SIBLING packages (`loopzero-sdk-tools`, `loopzero-sdk-pty`). Bringing
  * them in would require a second source of truth alongside this one, and two lists that must stay in
  * sync is the defect this very file's F-10 review recorded (the copy that lost `bench` while the
  * comment swore "same scope").
@@ -403,7 +388,7 @@ const DECISIONS: Record<string, Decision> = {
  * it compares what the layer emits (`dist/*.d.ts`) against what the source exports, in both directions.
  */
 const SUBPATHS_DO_SDK = Object.keys(
-  (require_('@getloopscale/loopzero-sdk/package.json') as { exports: Record<string, unknown> }).exports,
+  (require_('loopzero-sdk/package.json') as { exports: Record<string, unknown> }).exports,
 ).filter((k) => k !== './package.json')
 
 /**
@@ -431,7 +416,7 @@ const LOADED = new Map<string, Record<string, unknown>>()
   }
   for (const [subpath, decision] of Object.entries(DECISIONS)) {
     if (decision.verdict === 'in' && decision.coverage === 'total') {
-      specifiers.add(`@getloopscale/loopzero-sdk${subpath.slice(1)}`)
+      specifiers.add(`loopzero-sdk${subpath.slice(1)}`)
     }
   }
   await Promise.all(
@@ -536,7 +521,7 @@ describe('M78 T2.1 — subpath coverage policy', () => {
     // `RateLimitError` was left out of the re-export with nothing flagging it — the OAuth refresh
     // needed it to recognize a 429. Sampling proves SOMETHING crosses, not that the DOMAIN crosses.
     const layer = moduleOf(decision.via)
-    const sdk = moduleOf(`@getloopscale/loopzero-sdk${subpath.slice(1)}`)
+    const sdk = moduleOf(`loopzero-sdk${subpath.slice(1)}`)
 
     const missing = Object.keys(sdk).filter(
       (name) => layer[name] === undefined && decision.gaps?.[name] === undefined,
@@ -562,7 +547,7 @@ describe('M78 T2.1 — subpath coverage policy', () => {
       // `toBe`, not `toBeDefined` — M73's lesson. A wrapper would pass the previous test and break
       // `instanceof` here, silently, with no behavioural test going red.
       const layer = (await import(decision.via)) as Record<string, unknown>
-      const sdk = (await import(`@getloopscale/loopzero-sdk${subpath.slice(1)}`)) as Record<string, unknown>
+      const sdk = (await import(`loopzero-sdk${subpath.slice(1)}`)) as Record<string, unknown>
       for (const name of decision.symbols) {
         expect(layer[name], `\`${name}\` crosses as a COPY, not as the SDK class`).toBe(sdk[name])
       }

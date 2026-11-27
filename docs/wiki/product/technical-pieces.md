@@ -14,7 +14,7 @@ its presenters are in the framework.
 
 **Shipped**: `loopzero` `54d87cfa4` — `packages/presenter/src/presenters/chat.ts`, the fourth
 surface beside `json`, `terminal` and `ui-message-stream`. Verified here: the commit and the file
-both exist. 7 tests, `@getloopscale/loopzero-presenter` suite 136 passed, `tsc --noEmit` clean.
+both exist. 7 tests, `loopzero-presenter` suite 136 passed, `tsc --noEmit` clean.
 
 **Its first open decision is closed, by size rather than by taste.** One presenter per platform
 would be ten implementations with identical event mapping, carrying three table entries of
@@ -66,7 +66,7 @@ accumulating the whole stream with *"none of these platforms has a partial messa
 was flagged here as a claim to re-check, and Hermes' production code refutes it: its entire display
 design is organised around which platforms edit, and five of ours do.
 
-**A boundary the implementation preserved and could have destroyed:** `@getloopscale/loopzero-presenter` keeps
+**A boundary the implementation preserved and could have destroyed:** `loopzero-presenter` keeps
 `dependencies: {}`. The dialect is INJECTED and `OutboundMessage` is matched STRUCTURALLY, so
 neither package imports the other. Importing the type would have made a framework package depend
 on one from another repository — killing the property this piece exists to protect, inside the
@@ -78,7 +78,7 @@ responsibility: turn one agent run into exactly one channel message, dropping re
 
 **Repository:** `loopzero`, `packages/presenter`.
 **Why there:** it consumes `AgentOutputEvent`, and that type lives there. Putting it in the
-gateways would make `@getloopscale/loopzero-gateway` depend on `@getloopscale/loopzero-presenter` and break the property that a
+gateways would make `loopzero-gateway` depend on `loopzero-presenter` and break the property that a
 gateway is usable without an agent.
 
 The fourth surface beside `ui-message-stream`, `terminal` and `json`. Assembles `text`, drops
@@ -216,7 +216,7 @@ cost and survives the correction with room to spare.
 realises: REQ-5
 responsibility: give memory a declared ceiling that refuses instead of evicting, and report every truncation to the caller.
 
-**Repository:** consumed from `@getloopscale/loopzero-sdk-memory`. No code here beyond configuration.
+**Repository:** consumed from `loopzero-sdk-memory`. No code here beyond configuration.
 
 **No longer "just configuration", and that changed on 2026-09-17.** OBJ-4's specification was
 read out of Hermes at Paulo's direction, and it names one thing `sdk-memory` does not do: refuse.
@@ -230,14 +230,14 @@ So this piece carries real work in `loopzero-sdk`, a fourth repository:
    which slices to 500 facts and returns no signal that it did.
 
 **And one decision before any of it:** the user model is a local bounded file (Hermes' shape) or
-`@getloopscale/loopzero-memory-honcho` (loopzero's). That fork is in REQ-5 and it is not mine to take.
+`loopzero-memory-honcho` (loopzero's). That fork is in REQ-5 and it is not mine to take.
 
 ## PIECE-7 — Composition
 
 realises: REQ-6
 responsibility: compose request-scoped agents through `createAgentProvider` and `@InjectAgent`.
 
-**Repository:** `apps/loopbot`, consuming `@getloopscale/loopzero-di` + `@getloopscale/loopzero-di-agent`.
+**Repository:** `apps/loopbot`, consuming `loopzero-di` + `loopzero-di-agent`.
 
 **UNBLOCKED 2026-09-17, and narrowed.** The "two authoring surfaces" alarm was false: `di-agent`'s
 `Tool` records metadata and nothing acts on it, while the `@Tool` ADR-0043 removed was an authoring
@@ -334,14 +334,14 @@ answers any inbound message from anyone is a decision, and it should be one some
 realises: REQ-9
 responsibility: run scheduled jobs unattended with their injected contract, and deliver success and failure to the targets the user chose.
 
-**Repository:** `apps/loopbot`, consuming `@getloopscale/loopzero-sdk`'s `cron.ts` and the gateway adapters.
+**Repository:** `apps/loopbot`, consuming `loopzero-sdk`'s `cron.ts` and the gateway adapters.
 
 **No other piece covers work that happens when nobody asked.** PIECE-4 routes an inbound message;
 this one has no inbound message to route — it starts from a clock.
 
 Three parts, and the second is the one that gets forgotten:
 
-1. **The schedule and the run** — `@getloopscale/loopzero-sdk` ships `cron.ts`; whether it carries continuity,
+1. **The schedule and the run** — `loopzero-sdk` ships `cron.ts`; whether it carries continuity,
    per-job model pinning and a durable run record is unmeasured.
 2. **The injected contract.** A scheduled turn is not a chat turn, and the agent has to be told so:
    do not deliver yourself, here is how to say nothing, here is how to declare failure, and do not
@@ -350,7 +350,7 @@ Three parts, and the second is the one that gets forgotten:
 3. **Delivery, with a separate failure target.** Success and failure can go to different places —
    a nightly job that fails should not be silent on the same channel it would have reported to.
 
-**What must be measured before this is planned:** whether `@getloopscale/loopzero-sdk`'s `cron.ts` has a durable
+**What must be measured before this is planned:** whether `loopzero-sdk`'s `cron.ts` has a durable
 execution record, an incident ledger, and a notepad that survives between runs. Hermes has all
 three; nobody has looked at ours.
 

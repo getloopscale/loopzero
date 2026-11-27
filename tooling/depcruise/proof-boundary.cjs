@@ -10,9 +10,9 @@
  * `from.pathNot` keeps the framework's own internal edges out: without it one violating
  * import reported 139 errors, because the cruise follows into `packages/<pkg>/src`.
  * `to.path` names only `../../packages/`: a workspace specifier such as
- * `@getloopscale/loopzero-agents/src/index.ts` resolves through the pnpm symlink to that path (measured
+ * `loopzero-agents/src/index.ts` resolves through the pnpm symlink to that path (measured
  * 2026-10-09), and a module under `node_modules/` is dropped by `options.exclude` before any
- * rule sees it, so a `node_modules/@getloopscale` alternative could never fire. Only `src/` is
+ * rule sees it, so a `node_modules` alternative could never fire. Only `src/` is
  * refused; an import of a dist file outside the exports map is not.
  */
 const proofImportsOnlyPublishedEntryPoints = {

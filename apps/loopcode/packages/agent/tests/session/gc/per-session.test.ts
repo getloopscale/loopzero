@@ -13,8 +13,8 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync }
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { transcriptPath } from '@getloopscale/loopzero-agents/persistence'
-import { planTranscriptGC, runTranscriptGC, sessionPointerPath } from '@getloopscale/loopzero-agents/session'
+import { transcriptPath } from 'loopzero-agents/persistence'
+import { planTranscriptGC, runTranscriptGC, sessionPointerPath } from 'loopzero-agents/session'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { planAndRunCurrentProjectGC } from '../../../../cli/src/commands/sessions.js'

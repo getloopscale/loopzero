@@ -29,7 +29,7 @@ describe('B-047 — the submitted secret carries no pasted whitespace', () => {
     expect(submittableSecret('')).toBe(undefined)
   })
 
-  // The pasted-newline case moved to `@getloopscale/loopzero-tui@0.53.0`: `FreeTextInput mask` strips newlines on
+  // The pasted-newline case moved to `loopzero-tui@0.53.0`: `FreeTextInput mask` strips newlines on
   // insert, and asserts it there with an EXACT mask-length count. Keeping a copy of the assertion
   // here would test a function this package no longer owns.
 })

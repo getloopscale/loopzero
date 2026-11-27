@@ -13,7 +13,7 @@ import type {
   WireTransport as ChatTransport,
   WireMessage as UIMessage,
   WireChunk as UIMessageChunk,
-} from '@getloopscale/loopzero-presenter/wire'
+} from 'loopzero-presenter/wire'
 
 import { createAgentClient } from '../../packages/loopzero/src/client/create-agent-client.js'
 import {
@@ -184,7 +184,7 @@ describe('createAgentClient (M44)', () => {
   it('test_client_core_entry_imports_no_react', () => {
     // Recursively resolve the import closure of the React-free entry and assert none imports React.
     //
-    // M84 — the closure now CROSSES PACKAGES: the client chain moved to `@getloopscale/loopzero-agents`, and the
+    // M84 — the closure now CROSSES PACKAGES: the client chain moved to `loopzero-agents`, and the
     // walk stopped at the boundary because it only followed `./x.js`. The guarantee is about the
     // BUNDLE, and the bundle crosses the package — so the walk crosses too. Without this the test
     // would pass by VACUITY (an empty closure ⇒ no React found); what caught it was the sanity check
@@ -194,8 +194,8 @@ describe('createAgentClient (M44)', () => {
       if (spec.startsWith('.') && spec.endsWith('.js')) {
         return resolve(dirname(abs), spec.replace(/\.js$/, '.ts'))
       }
-      if (spec === '@getloopscale/loopzero-agents/client') return resolve(LAYER, 'client-entry.ts')
-      if (spec === '@getloopscale/loopzero-agents/client/react') return resolve(LAYER, 'client-react-entry.ts')
+      if (spec === 'loopzero-agents/client') return resolve(LAYER, 'client-entry.ts')
+      if (spec === 'loopzero-agents/client/react') return resolve(LAYER, 'client-react-entry.ts')
       return undefined
     }
     const seen = new Set<string>()

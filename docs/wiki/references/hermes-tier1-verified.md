@@ -121,7 +121,7 @@ echo '{"jsonrpc":"2.0","id":1,"method":"initialize",…}' | hermes mcp serve
 approval requests and answer them. **The human in the loop can be a different agent** — which is
 what the approval gate's "gateway round-trip" path was built for.
 
-**For LoopBot:** `@getloopscale/loopzero-agents` has MCP. The parity question is not "do we have MCP" — it is
+**For LoopBot:** `loopzero-agents` has MCP. The parity question is not "do we have MCP" — it is
 *what do we expose when we are the server*, and Hermes' answer (conversations plus approvals, not
 tools) is a product decision we have not taken.
 
@@ -148,7 +148,7 @@ an **output filename**, not a session selector — it wrote all 7 sessions to a 
 id and printed one confirmation line. My first grep searched that one line and returned zero. The
 zero was about the probe.
 
-**For LoopBot:** `@getloopscale/loopzero-agents` has delegation and A2A/ACP. Unmeasured against this; what is
+**For LoopBot:** `loopzero-agents` has delegation and A2A/ACP. Unmeasured against this; what is
 now known is the *shape* Hermes returns, and that its subagents are in-process tool calls rather
 than separate sessions.
 

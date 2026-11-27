@@ -1,7 +1,7 @@
 /** OC-53: `/compact` compacts the session's transcript and answers one line; LOOPBOT_COMPACT_AT does it after a big turn. */
 import { describe, expect, it } from 'vitest'
 
-import type { GatewayContext, MessageEvent } from '@getloopscale/loopzero-gateway'
+import type { GatewayContext, MessageEvent } from 'loopzero-gateway'
 
 import { readCompactSettings } from '../src/channels/compact-command.js'
 import { createReplyHandler } from '../src/channels/reply-handler.js'

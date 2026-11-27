@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 /**
- * M3 (clean break) — canonical agents/chat.ts + @getloopscale/loopzero-sdk dep in `create-loopzero` template.
+ * M3 (clean break) — canonical agents/chat.ts + loopzero-sdk dep in `create-loopzero` template.
  *
  * Verified via:
  *   - regex grep on package.json.tmpl (NOT JSON.parse — Mustache placeholders
@@ -26,7 +26,7 @@ describe('create-loopzero default template — agents/chat.ts shape (M3)', () =>
     const src = readFileSync(TEMPLATE_CHAT, 'utf-8')
     expect(src).toMatch(/export\s+default\s+AgentBuilder\.create\(\)/)
     expect(src).toMatch(/\.build\(\)/)
-    expect(src).toMatch(/from\s+['"]@getloopscale\/loopzero-agents['"]/)
+    expect(src).toMatch(/from\s+['"]loopzero-agents['"]/)
   })
 
   it('template agents/chat.ts declares a Zod input schema (typed end-to-end client)', () => {
@@ -69,34 +69,34 @@ describe('create-loopzero default template — agents/chat.ts shape (M3)', () =>
 })
 
 describe('create-loopzero default template — package.json.tmpl SDK dep (EC-7)', () => {
-  it('package.json.tmpl pins @getloopscale/loopzero-sdk at or above the floor the framework declares (M6 EC-7)', () => {
+  it('package.json.tmpl pins loopzero-sdk at or above the floor the framework declares (M6 EC-7)', () => {
     // Defensive grep — JSON.parse would fail on the {{name}} placeholder.
     //
-    // The guard was born in M6 freezing `^2.13`: `@getloopscale/loopzero-agents@0.30.x` required the
-    // `@getloopscale/loopzero-sdk/compaction` subpath, first shipped in 2.13.0, and an `npx create-loopzero` under
+    // The guard was born in M6 freezing `^2.13`: `loopzero-agents@0.30.x` required the
+    // `loopzero-sdk/compaction` subpath, first shipped in 2.13.0, and an `npx create-loopzero` under
     // the old `^1` pin broke with ERR_PACKAGE_PATH_NOT_EXPORTED. The floor has moved since (ADR 0060
     // took it to `^4.49.0`, the lowest version where the config/trust/wiring family exists) and the
     // literal went red by default — exact sibling of the fixture guard M67 fixed, and of the
-    // `@getloopscale/loopzero-ui` peer guards (backlog B-M67-01).
+    // `loopzero-ui` peer guards (backlog B-M67-01).
     //
     // The property it always meant to express is **coherence**: the floor the template pins may not
     // sit BELOW the floor the framework declares as a peer, or a lockfile resolving the template's
     // floor does not satisfy the peer and the freshly created scaffold does not install. That needs
     // no edit when the line legitimately advances.
     const src = readFileSync(TEMPLATE_PKG, 'utf-8')
-    const templatePin = /"@getloopscale\/loopzero-sdk":\s*"(\^\d+\.\d+\.\d+)"/.exec(src)?.[1]
-    expect(templatePin, 'the template must pin @getloopscale/loopzero-sdk as a caret').toBeTruthy()
+    const templatePin = /"loopzero-sdk":\s*"(\^\d+\.\d+\.\d+)"/.exec(src)?.[1]
+    expect(templatePin, 'the template must pin loopzero-sdk as a caret').toBeTruthy()
 
     const frameworkPeer = (
       JSON.parse(readFileSync(resolve(ROOT, 'packages/loopzero/package.json'), 'utf-8')) as {
         peerDependencies: Record<string, string>
       }
-    ).peerDependencies['@getloopscale/loopzero-sdk']
-    // A clause is a caret (`^5.32.0`) or a bounded range (`>=5.32.0 <10`); either way its floor is
+    ).peerDependencies['loopzero-sdk']
+    // A clause is a caret (`^0.1.0`) or a bounded range (`>=0.1.0 <1.0.0`); either way its floor is
     // the version it names first, and that floor is what the template may not sit below.
     const asTuple = (pin: string): [number, number, number] => {
       const [floor = '', ceiling, ...rest] = pin.split(' ')
-      const bounded = floor.startsWith('>=') && /^<\d+$/.test(ceiling ?? '') && rest.length === 0
+      const bounded = floor.startsWith('>=') && /^<\d+$|^<\d+\.\d+\.\d+$/.test(ceiling ?? '') && rest.length === 0
       const m = /^\^(\d+)\.(\d+)\.(\d+)$/.exec(bounded ? `^${floor.slice(2)}` : pin)
       expect(m, `neither a caret nor a bounded range: ${pin}`).toBeTruthy()
       return [Number(m![1]), Number(m![2]), Number(m![3])]
@@ -267,7 +267,7 @@ describe('create-loopzero — the installed components are findable (#471)', () 
 
   it('the README routes both packages, so neither is discovered by accident', () => {
     const readme = readFileSync(TEMPLATE_README, 'utf-8')
-    expect(readme).toMatch(/@getloopscale\/loopzero-ui/)
+    expect(readme).toMatch(/loopzero-ui/)
     expect(readme).toMatch(/@getloopscale\/ui/)
     // Naming them is not enough — the reader needs to know which one to reach for.
     expect(readme).toMatch(/llms\.txt/)

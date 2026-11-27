@@ -1,4 +1,4 @@
-import type { MessageEvent } from '@getloopscale/loopzero-gateway'
+import type { MessageEvent } from 'loopzero-gateway'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { composeLoopBot } from '../src/composition.js'
@@ -382,7 +382,7 @@ describe('the chat request boundary and the session agent', () => {
 })
 
 /**
- * An agent shaped like `@getloopscale/loopzero-sdk` 5.11's: the request boundary would tear it down through
+ * An agent shaped like `loopzero-sdk` 5.11's: the request boundary would tear it down through
  * `Symbol.asyncDispose`, and the chat sessions dispose it through `dispose()`.
  */
 class SdkShapedAgent extends FakeAgent {

@@ -13,7 +13,7 @@ import { spawn, type ChildProcessByStdio } from 'node:child_process'
 import { delimiter } from 'node:path'
 import type { Readable, Writable } from 'node:stream'
 
-import type { AcpTransport } from '@getloopscale/loopzero-agents'
+import type { AcpTransport } from 'loopzero-agents'
 
 import { absolutePathEntries, resolveAgentCommand } from './resolve-agent-command.js'
 

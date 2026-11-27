@@ -17,7 +17,7 @@ import * as barrel from '../../src/index.js'
  * `BudgetExceededError` existed on both sides and was NOT the same thing: in the SDK it is a context
  * WINDOW budget (`budgetName`/`window`/`spentUsd`/`mode`); here it is a DELEGATION budget
  * (`agentName`/`actualCost`/`budgetLimit`). Since the consumer holds an unbreakable rule never to
- * import `@getloopscale/loopzero-sdk` directly, it **never reached the SDK's** — and an `instanceof` against the
+ * import `loopzero-sdk` directly, it **never reached the SDK's** — and an `instanceof` against the
  * barrel matched the wrong domain **silently**.
  *
  * It is the failure mode M73 documented: when two classes compete for the same name, no behavioural

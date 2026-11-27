@@ -8,7 +8,7 @@ import { defineCommand, routeCommand } from '../../src/commands/command-router.j
  * ## Scope, stated before the code
  *
  * The consumer's terminal surface is 8 639 LOC. Most of it is chrome and widgets, and belongs to
- * `@getloopscale/loopzero-ui` / `@getloopscale/loopzero-tui`. What this absorbs is the piece with no counterpart anywhere: the
+ * `loopzero-ui` / `loopzero-tui`. What this absorbs is the piece with no counterpart anywhere: the
  * registry, longest-prefix routing, and the interpreter shape.
  *
  * What it deliberately does NOT absorb (Top-risk 1): help rendering, aliases, completions. Each is a

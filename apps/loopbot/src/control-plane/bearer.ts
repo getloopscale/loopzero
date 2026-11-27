@@ -1,4 +1,4 @@
-import { GuardConfigError, MIN_BEARER_TOKEN_LENGTH, readBearerToken as readGuardToken } from '@getloopscale/loopzero-http/guards'
+import { GuardConfigError, MIN_BEARER_TOKEN_LENGTH, readBearerToken as readGuardToken } from 'loopzero-http/guards'
 
 import type { BindEnvironment } from './bind.js'
 import { LoopBotConfigError } from './errors.js'

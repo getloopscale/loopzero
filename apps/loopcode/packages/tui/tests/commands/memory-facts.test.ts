@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { listMemoryFacts } from '@getloopscale/loopzero-sdk'
+import { listMemoryFacts } from 'loopzero-sdk'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { handleMemoryInfo } from '../../src/commands/session-commands.js'

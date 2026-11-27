@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/consistent-type-definitions -- type aliases (unlike interfaces) get an implicit index signature, which keeps every variant assignable to the looser `StreamEvent` */
-import type { ToolRefusal } from '@getloopscale/loopzero-presenter'
+import type { ToolRefusal } from 'loopzero-presenter'
 
 /**
  * Typed discriminated union for agent SSE stream events.

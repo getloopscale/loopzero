@@ -6,7 +6,7 @@
 import { existsSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { stat } from 'node:fs/promises'
 
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 import {
   forkTranscript,
   legacyTranscriptPath,
@@ -15,8 +15,8 @@ import {
   sessionHasWriter,
   transcriptPath,
   transcriptRoot,
-} from '@getloopscale/loopzero-sdk/persistence'
-import type { SessionListing } from '@getloopscale/loopzero-sdk/persistence'
+} from 'loopzero-sdk/persistence'
+import type { SessionListing } from 'loopzero-sdk/persistence'
 
 // T2.2 follow-up — the bound lives in ONE place now. `SessionRegistryRemoverError` is re-exported
 // because it was already public from this module: moving a symbol must not remove it from the
@@ -108,7 +108,7 @@ export type SessionSummary = SessionListing
 
 /**
  * Sessions under `cwd`'s project directory, most recent first. Delegates the scan to the SDK's
- * `listSessions` (the same listing `@getloopscale/loopzero-agents/persistence` exports), then drops directories
+ * `listSessions` (the same listing `loopzero-agents/persistence` exports), then drops directories
  * named like a transcript and sorts newest first.
  */
 export async function listSessions(
@@ -252,7 +252,7 @@ function readPointer(cwd: string, root: string): string | undefined {
  * both.
  *
  * `unconfirmed` is the one that matters, and it is the common case rather than an exotic one.
- * `Agent.delete` returns `Promise<void>`: measured in `@getloopscale/loopzero-sdk@4.52.1` and confirmed by the
+ * `Agent.delete` returns `Promise<void>`: measured in `loopzero-sdk@4.52.1` and confirmed by the
  * SDK's changelog for `5.3.1`, it mutates an in-memory map and — unlike `Agent.list` — never
  * hydrates from disk, so in any freshly started process it resolves having removed nothing and
  * throws nothing. Reporting that as a removal was this package asserting something no version below
@@ -440,7 +440,7 @@ export async function deleteSession(
       )
       // Three answers, and the third is silence. `false` is a REPORT that there was nothing —
       // ordinary, not a failure. Anything else truthy is a report that something went. `undefined`
-      // is the shape `Agent.delete` has, and it says nothing at all: below `@getloopscale/loopzero-sdk@5.3.1` it
+      // is the shape `Agent.delete` has, and it says nothing at all: below `loopzero-sdk@5.3.1` it
       // is what a no-op returns, so folding it into "removed" asserted a fact nobody had (#675).
       if (outcome === false) registryOutcome = 'nothing-to-remove'
       else if (outcome === undefined) registryOutcome = 'unconfirmed'

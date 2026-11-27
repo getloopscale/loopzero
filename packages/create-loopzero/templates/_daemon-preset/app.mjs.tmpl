@@ -1,6 +1,6 @@
-import { defineInstanceConfig } from '@getloopscale/loopzero-host/instance-config'
+import { defineInstanceConfig } from 'loopzero-host/instance-config'
 
-/** The app name: lowercase letters, digits and hyphens, as `@getloopscale/loopzero-host` requires. */
+/** The app name: lowercase letters, digits and hyphens, as `loopzero-host` requires. */
 export const APP = '{{name}}'.replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '') || 'daemon'
 
 const PREFIX = APP.toUpperCase().replaceAll('-', '_')

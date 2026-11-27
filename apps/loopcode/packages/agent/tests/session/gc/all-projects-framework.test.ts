@@ -9,7 +9,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync, existsSync, utimesSync }
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { encodeProjectDir } from '@getloopscale/loopzero-agents/persistence'
+import { encodeProjectDir } from 'loopzero-agents/persistence'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { planAllProjectsOnDisk, runAllProjectsOnDisk } from '../../../src/session/gc/filesystem.js'
@@ -70,13 +70,13 @@ describe('all-projects collection through the framework', () => {
     transcript(live, 'new.jsonl', 1)
     const pinned = transcript(live, 'pinned.jsonl', 100)
     // The pointer holds a session id; its transcript is named from it, so use the real mapping.
-    const { transcriptPath } = await import('@getloopscale/loopzero-agents/persistence')
+    const { transcriptPath } = await import('loopzero-agents/persistence')
     const named = transcriptPath(root, live, 'sess-1')
     mkdirSync(join(named, '..'), { recursive: true })
     writeFileSync(named, `${JSON.stringify({ cwd: live })}\n`)
     const t = new Date(Date.now() - 100 * DAY)
     utimesSync(named, t, t)
-    const { sessionPointerPath } = await import('@getloopscale/loopzero-agents/session')
+    const { sessionPointerPath } = await import('loopzero-agents/session')
     mkdirSync(join(sessionPointerPath(live, root), '..'), { recursive: true })
     writeFileSync(sessionPointerPath(live, root), 'sess-1\n')
     const plan = await planAllProjectsOnDisk({ ...options(), projectsRoot: join(base, 'projects') })

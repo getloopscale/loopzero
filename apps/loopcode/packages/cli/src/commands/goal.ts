@@ -1,19 +1,19 @@
 import process from 'node:process'
-import { DEFAULT_WATCHDOG_MS, exitAfterDrain } from '@getloopscale/loopzero-agents/commands'
+import { DEFAULT_WATCHDOG_MS, exitAfterDrain } from 'loopzero-agents/commands'
 import { createGoalCancellation } from '../runtime/index.js'
 import { homedir } from 'node:os'
 import { randomUUID } from 'node:crypto'
 import { resolveCompositionContext, routeRequestedModel } from '../run-composition.js'
 import type { CompositionSeams } from '../run-composition.js'
 import type { ExecGoal } from '../runtime/index.js'
-import type { Shutdown } from '@getloopscale/loopzero-agents/commands'
+import type { Shutdown } from 'loopzero-agents/commands'
 import type { resolveEffectiveConfig, resolveTrustPosture } from '@loopcode/agent/config'
 import type { runGoal } from '@loopcode/agent/goal'
 
 type EffectiveConfig = ReturnType<typeof resolveEffectiveConfig>
 type TrustPosture = ReturnType<typeof resolveTrustPosture>
 type GoalResult = Awaited<ReturnType<typeof runGoal>>
-type GoalSignal = ReturnType<typeof import('@getloopscale/loopzero-agents').createGoalSignal>
+type GoalSignal = ReturnType<typeof import('loopzero-agents').createGoalSignal>
 
 interface GoalAgentContext {
   /** B-015 — the directory this goal run resolved; the same one `cfg` and `posture` were built from. */
@@ -35,10 +35,10 @@ async function buildGoalAgent({
   updateGoalSignal,
   env,
 }: GoalAgentContext) {
-  const { toAgentFactory } = await import('@getloopscale/loopzero-agents')
+  const { toAgentFactory } = await import('loopzero-agents')
   const { buildChatAgent } = await import('@loopcode/agent/chat')
   const { headlessApprovalPosture } = await import('@loopcode/agent/config')
-  const { resolveSandboxPosture } = await import('@getloopscale/loopzero-agents/sandbox')
+  const { resolveSandboxPosture } = await import('loopzero-agents/sandbox')
   const { resolveCredentialForModel } = await import('@loopcode/agent/auth')
   return toAgentFactory(
     await buildChatAgent({
@@ -106,7 +106,7 @@ export async function resolveGoalContext(args: ExecGoal, seams: GoalContextSeams
 export async function goalCommand(args: ExecGoal, shutdown: Shutdown): Promise<void> {
   const { GOAL_DEFAULTS, runGoal } = await import('@loopcode/agent/goal')
   const { cwd, env, posture, cfg, oracle, routedModel, cred } = await resolveGoalContext(args)
-  const { createGoalSignal } = await import('@getloopscale/loopzero-agents')
+  const { createGoalSignal } = await import('loopzero-agents')
   const updateGoalSignal = createGoalSignal()
   try {
     const goalAgent = await buildGoalAgent({

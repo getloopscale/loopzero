@@ -1,4 +1,4 @@
-import type { BudgetTracker, BudgetUsageEvent } from '@getloopscale/loopzero-sdk'
+import type { BudgetTracker, BudgetUsageEvent } from 'loopzero-sdk'
 
 /**
  * The run's REAL token usage, reachable from inside a tool handler.
@@ -25,7 +25,7 @@ import type { BudgetTracker, BudgetUsageEvent } from '@getloopscale/loopzero-sdk
  * ## Where the number comes from — the provider, never an estimate
  *
  * `BudgetTracker.track(event)` is called by the SDK agent loop after EACH LLM completion, with the
- * provider's own `inputTokens` / `outputTokens` (verified in the shipped `@getloopscale/loopzero-sdk@4.52.1`
+ * provider's own `inputTokens` / `outputTokens` (verified in the shipped `loopzero-sdk@4.52.1`
  * bundle: `chunk-KELIQH7K.js:6325-6345`, inside `runIteration`, immediately after `streamLlmTurn`
  * and BEFORE the tool dispatch of that same iteration — so a tool called on iteration N reads the
  * usage of iterations 1..N).

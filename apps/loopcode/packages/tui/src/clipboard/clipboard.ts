@@ -2,16 +2,16 @@
  * B-075 — putting text on the system clipboard, or saying clearly that there is none.
  *
  * The copy itself (candidate binaries, the bounded `spawnSync`, ENOENT fall-through, typed errors)
- * is `@getloopscale/loopzero-tui/terminal`'s. This module keeps the app's two decisions: the result is `{ bin }`,
+ * is `loopzero-tui/terminal`'s. This module keeps the app's two decisions: the result is `{ bin }`,
  * and an absent clipboard says what to do instead (`/export`).
  */
 import {
   NoClipboardError,
   copyToClipboard as copy,
   type CopyToClipboardOptions,
-} from '@getloopscale/loopzero-tui/terminal'
+} from 'loopzero-tui/terminal'
 
-export { ClipboardWriteError, NoClipboardError } from '@getloopscale/loopzero-tui/terminal'
+export { ClipboardWriteError, NoClipboardError } from 'loopzero-tui/terminal'
 
 /** An absent clipboard, with the way out: this is normal over ssh, in a container, or in CI. */
 class NoClipboardWithGuidance extends NoClipboardError {

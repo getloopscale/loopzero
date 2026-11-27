@@ -1,8 +1,8 @@
 import { createInterface } from 'node:readline/promises'
 import type { Readable, Writable } from 'node:stream'
 
-import { defaultDockerRunner } from '@getloopscale/loopzero-agents/sandbox'
-import type { DockerRunner } from '@getloopscale/loopzero-agents/sandbox'
+import { defaultDockerRunner } from 'loopzero-agents/sandbox'
+import type { DockerRunner } from 'loopzero-agents/sandbox'
 
 import { UsageError } from '../cli-args.js'
 import { describeError } from '../control-plane/errors.js'

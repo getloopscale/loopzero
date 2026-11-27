@@ -7,7 +7,7 @@
  *
  * ## Absorbed 2026-08-15 — the classifier is the framework's, the words are ours
  *
- * `contextPressure` and its `ContextPressure` type now come from `@getloopscale/loopzero-agents/config`.
+ * `contextPressure` and its `ContextPressure` type now come from `loopzero-agents/config`.
  * Behaviour is identical, verified against the published build rather than assumed: the defaults
  * are `{warn: 0.75, critical: 0.9}`, 74% is `ok`, 75% is `warn`, 89% is `warn`, 90% is `critical`,
  * and a window of zero or less is `ok` — the same refusal to fire the alarm on a model with no
@@ -17,11 +17,11 @@
  * so the user is choosing rather than obeying. That is product copy, and a framework that wrote it
  * would be putting words in this product's mouth.
  */
-export { contextPressure } from '@getloopscale/loopzero-agents/config'
-export type { ContextPressure } from '@getloopscale/loopzero-agents/config'
+export { contextPressure } from 'loopzero-agents/config'
+export type { ContextPressure } from 'loopzero-agents/config'
 
-import { DEFAULT_CONTEXT_PRESSURE_THRESHOLDS } from '@getloopscale/loopzero-agents/config'
-import type { ContextPressure } from '@getloopscale/loopzero-agents/config'
+import { DEFAULT_CONTEXT_PRESSURE_THRESHOLDS } from 'loopzero-agents/config'
+import type { ContextPressure } from 'loopzero-agents/config'
 
 /**
  * The thresholds, DERIVED from the framework rather than restated.

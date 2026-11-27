@@ -1,4 +1,4 @@
-import { discoverSubagents, type DiscoverSubagentsOptions } from '@getloopscale/loopzero-sdk/subagents-loader'
+import { discoverSubagents, type DiscoverSubagentsOptions } from 'loopzero-sdk/subagents-loader'
 
 /**
  * M81 — the names of the subagents defined under `<cwd>/.loopzero/agents/*.md`.

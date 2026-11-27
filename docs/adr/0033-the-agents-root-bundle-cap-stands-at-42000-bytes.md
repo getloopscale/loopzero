@@ -1,4 +1,4 @@
-# 0033: The `@getloopscale/loopzero-agents` root bundle cap stands at 42 000 bytes
+# 0033: The `loopzero-agents` root bundle cap stands at 42 000 bytes
 
 - Status: Accepted
 - Date: 2026-11-02 (records decisions taken on 2026-10-06 and 2026-10-09)
@@ -8,7 +8,7 @@
 ## Context
 
 `bundle-size.test.ts` fails when `packages/agents/dist/index.js`, the root barrel every consumer
-of `@getloopscale/loopzero-agents` pays for, reaches its cap. Between 2026-10-06 and 2026-10-09 the cap went
+of `loopzero-agents` pays for, reaches its cap. Between 2026-10-06 and 2026-10-09 the cap went
 39 200 -> 40 500 -> 41 500 -> 42 000 bytes. A review of that sprint found no ADR and no changelog
 line stating the new ceiling or why. Each raise was explained in the test's docblock and in its
 commit message, but a reader of the decision log could not find it. This record gathers it.
@@ -25,7 +25,7 @@ In each case the implementation run stopped at the cap and did not move it. The 
 records that the raise was the owner's decision, on the date shown.
 
 On 2026-10-09 the bundle stood at 41 992 bytes, 8 under the new cap. That time the cap did not
-move. `b27673ab` moved `createA2ATool`, `A2AToolConfig` and `A2AAuth` to the `@getloopscale/loopzero-agents/a2a`
+move. `b27673ab` moved `createA2ATool`, `A2AToolConfig` and `A2AAuth` to the `loopzero-agents/a2a`
 subpath (decision F-arch-5 of B-407), which brought `dist/index.js` down to 39 332 bytes, with
 `dist/a2a.js` at 2 750. `the-a2a-tool-ships-on-its-own-subpath.test.ts` keeps the A2A module out
 of the root bundle.
@@ -48,7 +48,7 @@ Re-measured on `workspace` at `0b8f0620`, after `pnpm build` in `packages/agents
 - `dist/index.js`: 39 579 bytes (2 421 under the cap)
 - `dist/a2a.js`: 2 750 bytes
 
-The published `@getloopscale/loopzero-agents@16.1.0` tarball's `dist/index.js` is 39 437 bytes.
+The published `loopzero-agents@16.1.0` tarball's `dist/index.js` is 39 437 bytes.
 
 ## Consequences
 

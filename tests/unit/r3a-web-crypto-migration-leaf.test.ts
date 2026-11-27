@@ -377,7 +377,7 @@ describe('T5a.1a — leaf-file Web Crypto migration (node:crypto → globalThis.
       // `<serverDir>/controllers/**` from disk (node:fs/node:path) and writes
       // a Web Response into a Node ServerResponse — the same dev-server /
       // Node-adapter boundary as node-web-adapter.ts + the build-time scanners.
-      // The PORTABLE dispatch core lives in @getloopscale/loopzero-http (`createDecoratorHandler`,
+      // The PORTABLE dispatch core lives in loopzero-http (`createDecoratorHandler`,
       // pure Web-Standard); this file is only the Node FS-scan + req/res glue.
       'packages/loopzero/src/server/http/controller-dispatch.ts',
     ])

@@ -1,4 +1,4 @@
-import { AgentBuilder } from '@getloopscale/loopzero-agents'
+import { AgentBuilder } from 'loopzero-agents'
 import { z } from 'zod'
 
 import { publishTool } from './tools/publish.js'

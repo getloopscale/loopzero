@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process'
 import { readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 /** The one recipe that prepares a fresh checkout, and the steps it runs in order. */
 export interface WorkspaceRecipe {
@@ -29,7 +29,7 @@ export class WorkspaceRecipeError extends LoopZeroAgentError {
   readonly source: string
   readonly stage: string
   constructor(source: string, stage: string, detail: string, options: { cause?: unknown } = {}) {
-    super(`[@getloopscale/loopzero-agents] workspace recipe ${source}: ${stage} failed: ${detail}`, {
+    super(`[loopzero-agents] workspace recipe ${source}: ${stage} failed: ${detail}`, {
       code: 'WORKSPACE_RECIPE_FAILED',
       isRetryable: false,
       ...(options.cause === undefined ? {} : { cause: options.cause }),

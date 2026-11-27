@@ -1,5 +1,5 @@
-import type { SDKAgent } from '@getloopscale/loopzero-sdk'
-import type { WorkflowRun } from '@getloopscale/loopzero-sdk/workflow'
+import type { SDKAgent } from 'loopzero-sdk'
+import type { WorkflowRun } from 'loopzero-sdk/workflow'
 import { describe, expect, it, vi } from 'vitest'
 
 import { createDigestWorkflow, DigestInput, toPoints } from '../src/workflows/digest-workflow.js'

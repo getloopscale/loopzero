@@ -1,7 +1,7 @@
 /**
  * M4 (loopzero-ai-first) — the invariant guard (ADR 0017 enforcement teeth).
  *
- * The cohesive harness is an ADAPTER over `@getloopscale/loopzero-sdk`, never a parallel runtime. This guard
+ * The cohesive harness is an ADAPTER over `loopzero-sdk`, never a parallel runtime. This guard
  * reads the harness source and asserts, mechanically, that it:
  *   1. calls NO LLM provider API (G2 / sdk-runtime.md — the grep the rule mandates),
  *   2. issues NO `fetch(` of its own (all model I/O goes through the SDK),

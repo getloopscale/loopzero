@@ -2,9 +2,9 @@ import { rmSync, statSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join, resolve, sep } from 'node:path'
 
-import type { MessageEvent } from '@getloopscale/loopzero-gateway'
-import { Agent } from '@getloopscale/loopzero-sdk'
-import type { AgentOptions, Plugin, SDKAgent, SessionPool } from '@getloopscale/loopzero-sdk'
+import type { MessageEvent } from 'loopzero-gateway'
+import { Agent } from 'loopzero-sdk'
+import type { AgentOptions, Plugin, SDKAgent, SessionPool } from 'loopzero-sdk'
 
 import { isAuthenticatedSender, senderKey } from '../authorization/policy.js'
 import { OWNER_SCOPE } from '../memory/memory-store.js'
@@ -12,8 +12,8 @@ import { memoryBackend } from '../memory/backend.js'
 import { importLegacyFacts, legacyFactsFile } from '../memory/legacy-facts.js'
 import { createMemory, type MemoryWiring, memoryEnabled } from '../memory/wiring.js'
 import { withSdkSkills } from '../agent/create-agent.js'
-import { Container } from '@getloopscale/loopzero-di'
-import { createAgentBoundary } from '@getloopscale/loopzero-di-agent'
+import { Container } from 'loopzero-di'
+import { createAgentBoundary } from 'loopzero-di-agent'
 import { describeError, LoopBotConfigError } from '../control-plane/errors.js'
 import {
   createChannelAgentFactory,
@@ -22,7 +22,7 @@ import {
   sessionAgentOptions,
 } from '../control-plane/agent-factory.js'
 import type { AgentToolOptions } from '../tools/tool-registry.js'
-import { SessionRouter } from '@getloopscale/loopzero-gateway'
+import { SessionRouter } from 'loopzero-gateway'
 import { MAIN_AGENT, readAgentRouter } from '../routing/routing-env.js'
 import { Generations } from './generations.js'
 import type { ThinkingLevel } from '../agent/create-agent.js'

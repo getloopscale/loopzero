@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { join, resolve } from 'node:path'
 import type { Writable } from 'node:stream'
 
-import { DiagnosticBundleError, writeDiagnosticBundle } from '@getloopscale/loopzero-agents/doctor'
+import { DiagnosticBundleError, writeDiagnosticBundle } from 'loopzero-agents/doctor'
 
 import { loadConfiguration } from '../config-file.js'
 import { UsageError } from '../cli-args.js'

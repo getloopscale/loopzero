@@ -34,7 +34,7 @@ describe('generateAgentsDts (M2)', () => {
     })
     expect(dts).toContain(`declare module '@loopzero/agents'`)
     expect(dts).toContain(
-      `import type { InferAgentInput, InferAgentToolNames } from '@getloopscale/loopzero-agents'`,
+      `import type { InferAgentInput, InferAgentToolNames } from 'loopzero-agents'`,
     )
     // Import the agent's default export TYPE, relative from .loopzero/ to agents/.
     expect(dts).toContain(`import type _agent_support from '../agents/support'`)

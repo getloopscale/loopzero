@@ -1,10 +1,10 @@
-import { GOAL_CONTINUATION_MARKER } from '@getloopscale/loopzero-sdk'
+import { GOAL_CONTINUATION_MARKER } from 'loopzero-sdk'
 import {
   messagesToAgentEvents,
   type AgentEvent,
   type MessagesToEventsOptions,
   type UIMessageLike,
-} from '@getloopscale/loopzero-tui'
+} from 'loopzero-tui'
 
 export type TimelineDeps = MessagesToEventsOptions
 

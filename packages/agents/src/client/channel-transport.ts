@@ -1,7 +1,7 @@
 import type {
   WireTransport as ChatTransport,
   WireChunk as UIMessageChunk,
-} from '@getloopscale/loopzero-presenter/wire'
+} from 'loopzero-presenter/wire'
 
 import { extractLastUserText } from './last-user-text.js'
 import type { AgentTransport, ApprovalDecision } from './transport.js'

@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 
 import { Text } from 'ink'
 
-import { StatusFooter, footerHintFor } from '@getloopscale/loopzero-tui'
+import { StatusFooter, footerHintFor } from 'loopzero-tui'
 
 import { contextPressure, fmtK } from '../formatting/index.js'
 import { AGENTS_PANEL_WIRED } from './composer-capabilities.js'

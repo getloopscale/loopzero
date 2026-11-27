@@ -37,7 +37,7 @@ export async function resolveMcpServers(
   if (typeof selection !== 'function') return selection
   const resolved: unknown = await selection(ctx)
   if (typeof resolved !== 'object' || resolved === null) {
-    throw new Error('[@getloopscale/loopzero-agents] MCP resolver must return an McpServersMap object')
+    throw new Error('[loopzero-agents] MCP resolver must return an McpServersMap object')
   }
   return resolved as McpServersMap
 }

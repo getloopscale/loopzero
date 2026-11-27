@@ -6,7 +6,7 @@
  * file under `~/.loopzero/agents/` leaves the model reporting *"no such subagent/delegation tool is
  * available"*.
  *
- * The cause was ours, not upstream. `@getloopscale/loopzero-sdk` has no user-configuration layer for ANY surface —
+ * The cause was ours, not upstream. `loopzero-sdk` has no user-configuration layer for ANY surface —
  * its only user-root accessor appears in credential, transcript and token storage, never in config —
  * so the user-level rules and `AGENTS.md` that DO load are read by this product's own
  * `context/rules.ts` and `context/user-agents-md.ts`. Two surfaces got a user layer and two fell

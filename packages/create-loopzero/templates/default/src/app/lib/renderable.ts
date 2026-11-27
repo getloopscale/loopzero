@@ -2,7 +2,7 @@ import type {
   ToolInvocationState,
   UIMessage as RenderableMessage,
   UIMessagePart as RenderablePart,
-} from '@getloopscale/loopzero-ui'
+} from 'loopzero-ui'
 import type { UIMessage } from 'loopzero/client'
 
 /**
@@ -10,7 +10,7 @@ import type { UIMessage } from 'loopzero/client'
  *
  * `useAgent().thread` hands you `UIMessage` from `loopzero/client` — the wire shape, whose parts are
  * deliberately open (`{ type: string; [key: string]: unknown }`) so a `data-*` part or a part kind
- * invented after your app was written still arrives intact. `<ChatMessage>` wants `@getloopscale/loopzero-ui`'s
+ * invented after your app was written still arrives intact. `<ChatMessage>` wants `loopzero-ui`'s
  * `UIMessage`, whose parts are a closed discriminated union.
  *
  * Both are right, and neither can be made assignable to the other without one of them giving up
@@ -24,7 +24,7 @@ import type { UIMessage } from 'loopzero/client'
  * is the honest outcome for a part this version of the library has no renderer for.
  */
 
-/** The tool states `@getloopscale/loopzero-ui` knows how to render. Anything else is not renderable here. */
+/** The tool states `loopzero-ui` knows how to render. Anything else is not renderable here. */
 const TOOL_STATES = [
   'input-streaming',
   'input-available',
@@ -62,7 +62,7 @@ function toRenderablePart(part: UIMessage['parts'][number]): RenderablePart | nu
     return { ...part, type: `data-${type.slice('data-'.length)}`, data: part.data }
   }
 
-  // A kind this version of `@getloopscale/loopzero-ui` has no renderer for. Dropping it keeps the rest of the
+  // A kind this version of `loopzero-ui` has no renderer for. Dropping it keeps the rest of the
   // message readable; forcing it through would render nothing and hide the reason.
   return null
 }

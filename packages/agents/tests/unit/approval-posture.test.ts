@@ -42,7 +42,7 @@ const captured = vi.hoisted(() => ({
   options: undefined as Record<string, unknown> | undefined,
 }))
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Agent: {
     getOrCreate: async (id: string, opts: Record<string, unknown>) => {
       captured.options = opts

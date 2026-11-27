@@ -5,8 +5,8 @@
 // The decorator OPTION TYPES stay public (the framework + consumers annotate with them — e.g. the
 // HITL `TimeoutAction` used by the approval-registry and the `AgentBuilder.create().approval(...)` options).
 // M103 — the SDK value + types behind the narrowed `Agent` re-export at the bottom of the M58 block.
-import { Agent as AgentDoSdk } from '@getloopscale/loopzero-sdk'
-import type { ListAgentsOptions, ListResult, SDKAgentInfo } from '@getloopscale/loopzero-sdk'
+import { Agent as AgentDoSdk } from 'loopzero-sdk'
+import type { ListAgentsOptions, ListResult, SDKAgentInfo } from 'loopzero-sdk'
 
 export type { HumanInTheLoopOptions, TimeoutAction } from './types.js'
 // M35 — the settled HITL decision type is part of the public approval contract: an `awaitApproval`
@@ -22,7 +22,7 @@ export * from './loop/index.js'
 export * from './guardrails/index.js'
 export * from './a2a/agent-card.js'
 export * from './a2a/mcp-server-manifest.js'
-// `createA2ATool` ships from `@getloopscale/loopzero-agents/a2a` (`src/a2a-entry.ts`), not from here.
+// `createA2ATool` ships from `loopzero-agents/a2a` (`src/a2a-entry.ts`), not from here.
 export * from './conversation-scope.js'
 export * from './skills-resolver.js'
 export * from './acp/protocol.js'
@@ -51,16 +51,16 @@ export type {
 } from './types.js'
 
 // M58 — layered boundary `SDK → LoopZero → AgentBuilder`: the consumer imports the SDK's already-OO
-// core primitives from `@getloopscale/loopzero-agents`, not from `@getloopscale/loopzero-sdk` directly. PASS-THROUGH, never a
+// core primitives from `loopzero-agents`, not from `loopzero-sdk` directly. PASS-THROUGH, never a
 // wrapper (parsimony-ladder Rung 9): `Agent.create()` / `Tool.create()` / `Provider` are already the
 // target OO shape, so wrapping them would be ceremony without value. The domains with their own
 // infra surface (sandbox / persistence / interactive / pty) live on matching subpaths that mirror the
-// SDK's own subpath split (`@getloopscale/loopzero-agents/{sandbox,persistence,interactive,pty}`).
-export { Squad, Tool, Provider } from '@getloopscale/loopzero-sdk'
-export type { SDKAgent, CustomTool, SessionRecord } from '@getloopscale/loopzero-sdk'
+// SDK's own subpath split (`loopzero-agents/{sandbox,persistence,interactive,pty}`).
+export { Squad, Tool, Provider } from 'loopzero-sdk'
+export type { SDKAgent, CustomTool, SessionRecord } from 'loopzero-sdk'
 
 // loopzero#173 — the diagnostics channel crosses the layer too, for the same reason as the rest of
-// this block: a consumer whose boundary forbids importing `@getloopscale/loopzero-sdk` directly had no way to
+// this block: a consumer whose boundary forbids importing `loopzero-sdk` directly had no way to
 // install a sink, so the channel existed and was unreachable from inside the boundary.
 //
 // The cost was measured before it was fixed. In loopzero-sdk#165 a 429 was investigated on the wrong
@@ -70,14 +70,14 @@ export type { SDKAgent, CustomTool, SessionRecord } from '@getloopscale/loopzero
 //
 // Pass-through, never a wrapper (parsimony ladder, rung 5): the SDK's silent-by-default is already
 // the right posture for a library, and WHERE to write stays the consumer's decision.
-export { setDiagnosticsSink } from '@getloopscale/loopzero-sdk'
-export type { DiagnosticsSink } from '@getloopscale/loopzero-sdk'
+export { setDiagnosticsSink } from 'loopzero-sdk'
+export type { DiagnosticsSink } from 'loopzero-sdk'
 
 // M103 (agent-builder) — `Agent` is the ONE exception to the pass-through doctrine above, and it is a
 // narrowing of the TYPE only: the exported VALUE is the SDK's `Agent`, byte-identical.
 //
 // `ListAgentsOptions` promises `limit` and `cursor`; the runtime references NEITHER
-// (`@getloopscale/loopzero-sdk` `Agent.list` reads only `options.runtime`). A caller that passes `limit: 500`
+// (`loopzero-sdk` `Agent.list` reads only `options.runtime`). A caller that passes `limit: 500`
 // against a 688-entry registry believes it asked for a bounded page and silently receives the whole
 // set — and the day the runtime starts honouring the parameter, the SAME code silently receives a
 // TRUNCATED set instead. Both directions are silent, and one of them feeds a NEVER-delete guard in
@@ -110,7 +110,7 @@ export type ListOptionsWithoutPaginationAlias = ListOptionsWithoutPagination
  * A method whose name promises removal and delivers half of it is the kind of thing this layer is
  * supposed to say out loud — the same reason the `list` narrowing above carries its own note.
  *
- * The whole answer is `deleteSession` in `@getloopscale/loopzero-agents/session`, which returns
+ * The whole answer is `deleteSession` in `loopzero-agents/session`, which returns
  * `{ registryRemoved, transcriptRemoved }` precisely so the two stores are impossible to confuse,
  * and refuses by default when the session is protected. Reach for that unless you specifically want
  * the registry alone.
@@ -139,7 +139,7 @@ export const Agent: AgentWithNarrowedList = AgentDoSdk
 // these are already the target shape.
 //
 // T4.2 (2026-08-16) — this comment used to say the boundary was CLOSED: "the consumer imports ZERO
-// `@getloopscale/loopzero-sdk*` directly". Measured against the consumed SDK 4.52.1, that was false for 25 of its
+// `loopzero-sdk*` directly". Measured against the consumed SDK 4.52.1, that was false for 25 of its
 // published subpaths, and false in the expensive direction: a documented-closed boundary is worse
 // than a documented-partial one, because a consumer reads the claim and stops looking. That is how a
 // builder ends up rebuilding what already ships.
@@ -158,8 +158,8 @@ export const Agent: AgentWithNarrowedList = AgentDoSdk
 // failing on an undecided one. That is a milestone, not a comment.
 //  - `SubAgent` (a2a delegation primitive): `SubAgent.create()` is already OO; wrapping it adds nothing.
 //  - the path-safety helpers are pure functions — a class would be ceremony (parsimony-ladder Rung 5).
-export { SubAgent } from '@getloopscale/loopzero-sdk/a2a'
-export { assertNoSymlinkEscape, isForbiddenPath, safePathJoin } from '@getloopscale/loopzero-sdk/path-safety'
+export { SubAgent } from 'loopzero-sdk/a2a'
+export { assertNoSymlinkEscape, isForbiddenPath, safePathJoin } from 'loopzero-sdk/path-safety'
 
 // M77 — the context-window resolver, so a surface can render a budget meter against the REAL window
 // instead of a constant. Same PASS-THROUGH doctrine (Rung 9): `resolveEffectiveContextWindow` is a
@@ -173,8 +173,8 @@ export {
   CONTEXT_WINDOW_MARGIN,
   ContextWindowMarginError,
   resolveEffectiveContextWindow,
-} from '@getloopscale/loopzero-sdk/compaction'
-export type { ContextWindowSource, EffectiveContextWindow } from '@getloopscale/loopzero-sdk/compaction'
+} from 'loopzero-sdk/compaction'
+export type { ContextWindowSource, EffectiveContextWindow } from 'loopzero-sdk/compaction'
 
 // M78 — the declared coverage policy. Before this milestone the barrel grew REACTIVELY (symbol by
 // symbol, under bug pressure) and covered 9 of the SDK's 28 subpaths, with nothing warning when a
@@ -198,16 +198,16 @@ export type { ContextWindowSource, EffectiveContextWindow } from '@getloopscale/
 // The same holds for the other four: they are small, cohesive subpaths where "part of the domain"
 // is not a meaningful unit. `tests/unit/subpath-coverage.test.ts` verifies TOTAL coverage of these,
 // not a sample.
-export * from '@getloopscale/loopzero-sdk/errors'
-export * from '@getloopscale/loopzero-sdk/retry'
-export * from '@getloopscale/loopzero-sdk/concurrency'
-export * from '@getloopscale/loopzero-sdk/messages'
-export * from '@getloopscale/loopzero-sdk/models'
+export * from 'loopzero-sdk/errors'
+export * from 'loopzero-sdk/retry'
+export * from 'loopzero-sdk/concurrency'
+export * from 'loopzero-sdk/messages'
+export * from 'loopzero-sdk/models'
 // M81 — the on-disk subagent loader. The opposite asymmetry (skills with a public door, subagents
 // without) is what made the consumer write a SECOND `.md` parser — and then a test whose only job
 // was to watch the two diverge. What crosses is the PARSED config, never the file format:
 // exporting the format would freeze an internal detail as public API.
-export { discoverSubagents, loadSubagentDefinition } from '@getloopscale/loopzero-sdk/subagents-loader'
+export { discoverSubagents, loadSubagentDefinition } from 'loopzero-sdk/subagents-loader'
 // M81 — the name-shaped answer, exported from the SAME place as the reader it selects over, so the
 // inventory a product builds for an `/agents` command stops being a second oracle over
 // `.loopzero/agents/*.md`. Two readers of one convention disagree eventually, and the disagreement
@@ -225,9 +225,9 @@ export { listSubagentNames } from './bridge/subagent-inventory.js'
 // answer that: it crosses as a TYPE (no runtime value, no bundle cost, nothing to be stale at
 // runtime), and `tests/unit/mcp-health-sink.test.ts` plus the parity suites turn a shape change into
 // a red build here rather than a silent drift downstream.
-export type { RunEvent } from '@getloopscale/loopzero-sdk'
+export type { RunEvent } from 'loopzero-sdk'
 //
-// The SINK itself lives at `@getloopscale/loopzero-agents/mcp-health`, not here: it is machinery only a product
+// The SINK itself lives at `loopzero-agents/mcp-health`, not here: it is machinery only a product
 // that RENDERS server status needs, and the main barrel measured 36 797 bytes against a 36 500
 // ceiling with it inside. Same call as the M76 hook engine — the type crosses (types cost zero
 // bytes), the implementation gets a subpath.
@@ -237,7 +237,7 @@ export type { RunEvent } from '@getloopscale/loopzero-sdk'
 // consumer importing the source name would silently receive the wrong type, and the only remaining
 // way out was to redeclare the shape by hand. The alias resolves the collision without touching the
 // occupied name.
-export type { AgentDefinition as SubagentDefinition } from '@getloopscale/loopzero-sdk/subagents-loader'
+export type { AgentDefinition as SubagentDefinition } from 'loopzero-sdk/subagents-loader'
 
 // B-034 — the per-run sub-agent door, made nameable.
 //
@@ -253,10 +253,10 @@ export type { RuntimeOverrides } from './bridge/sdk-adapter.js'
 
 // NAME COLLISION RESOLVED in M91 — and the FIRST attempt was wrong.
 //
-// `@getloopscale/loopzero-sdk/errors` and `./bridge/index.js` both exported `BudgetExceededError`, and they were
+// `loopzero-sdk/errors` and `./bridge/index.js` both exported `BudgetExceededError`, and they were
 // NOT the same thing: the SDK's is a per-WINDOW budget (`budgetName`, `window`, `spentUsd`, `mode`);
 // the layer's is a per-DELEGATION budget (`agentName`, `actualCost`, `budgetLimit`). Since the
-// consumer holds an unbreakable rule never to import `@getloopscale/loopzero-sdk` directly, it never reached the
+// consumer holds an unbreakable rule never to import `loopzero-sdk` directly, it never reached the
 // SDK's — and an `instanceof` silently matched the wrong domain.
 //
 // ## What `4.26.0` got wrong, measured
@@ -281,7 +281,7 @@ export {
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   BudgetExceededError,
 } from './bridge/delegation-types.js'
-export { BudgetExceededError as WindowBudgetExceededError } from '@getloopscale/loopzero-sdk/errors'
+export { BudgetExceededError as WindowBudgetExceededError } from 'loopzero-sdk/errors'
 
 // M82 — the public type of the `.hooks()` handlers. Published because the alternative is the
 // consumer declaring its own (which is what agent-builder did, with `ctx: unknown` in four of five).
@@ -304,14 +304,14 @@ export type {
 // ## Why they were missing, and why that is not the story it looks like
 //
 // M63 declared this boundary closed. It was not — and the cause was NOT a forgotten line here. Seven
-// of these eight symbols DID NOT EXIST in the `@getloopscale/loopzero-sdk` this package depended on. Measured by
+// of these eight symbols DID NOT EXIST in the `loopzero-sdk` this package depended on. Measured by
 // downloading every published tarball and grepping `dist/`: 4.40.0 → 0/7, 4.45.0 → 1/7, 4.46.0 → 3/7,
 // 4.47.0 → 4/7, 4.48.0 → 6/7, 4.49.0 → 7/7. The floor moved to `^4.49.0` (ADR 0060) so that this
 // block could be written at all.
 //
 // ## The evidence that they were wanted
 //
-// The consumer holds "never import `@getloopscale/loopzero-sdk` directly" as an unbreakable rule, and broke it SIX
+// The consumer holds "never import `loopzero-sdk` directly" as an unbreakable rule, and broke it SIX
 // times in production to reach exactly this family: `config/layers.ts:10` (foldLayers,
 // verifyLayerOrdering), `config/config.ts:1` (auditEnvReachability), `config/trust-posture.ts:8-11`
 // (resolveTrustPosture), `config/security-floor.ts:22` (applySecurityFloor),
@@ -333,10 +333,10 @@ export {
   recordWiring,
   resolveTrustPosture,
   verifyLayerOrdering,
-} from '@getloopscale/loopzero-sdk'
-export type { ToolResultContentBlock, WiredEntity } from '@getloopscale/loopzero-sdk'
+} from 'loopzero-sdk'
+export type { ToolResultContentBlock, WiredEntity } from 'loopzero-sdk'
 
-// M67 (review fix) — the typed errors of the root bar. `export * from '@getloopscale/loopzero-sdk/errors'` above
+// M67 (review fix) — the typed errors of the root bar. `export * from 'loopzero-sdk/errors'` above
 // covers the `/errors` SUBPATH; these five are `@public` and live only on the root bar, so that line
 // never reached them. Verified against the SDK's own `.d.ts`: each carries `@public`, and
 // `grep -c <name> dist/errors.d.ts` returns 0.
@@ -344,7 +344,7 @@ export type { ToolResultContentBlock, WiredEntity } from '@getloopscale/loopzero
 // `LayerOrderError` is the one that made the omission indefensible: the SDK documents it as
 // `@throws` of `verifyLayerOrdering` — a function THIS block re-exports two lines above. A consumer
 // could call our `verifyLayerOrdering` and be unable to `catch` its declared error by type without
-// importing `@getloopscale/loopzero-sdk` directly: the precise rule-break this milestone exists to remove,
+// importing `loopzero-sdk` directly: the precise rule-break this milestone exists to remove,
 // reintroduced by the milestone itself.
 //
 // The reasoning is not new — `index.ts` states it above for `/errors`: "a HALF error hierarchy is
@@ -357,7 +357,7 @@ export {
   StreamObjectError,
   ToolError,
   UngatedCapabilityError,
-} from '@getloopscale/loopzero-sdk'
+} from 'loopzero-sdk'
 
 // M68 — the trust vocabulary. The `project` source of `settingSources` now requires a
 // `TrustPosture` as evidence (ADR 0063), and an API demanding a value whose TYPE the consumer
@@ -369,28 +369,28 @@ export {
 //
 // Closes, for these four, the type-coverage gap ADR 0005 recorded honestly: the ROOT-BAR gate
 // enumerates the namespace's `Object.keys` and by construction cannot see an `export type`.
-export type { TrustLevel, TrustPosture, TrustPostureInput, TrustSource } from '@getloopscale/loopzero-sdk'
+export type { TrustLevel, TrustPosture, TrustPostureInput, TrustSource } from 'loopzero-sdk'
 
 // M70 — the turn-lifecycle fold and the wire vocabulary, re-exported so a consumer reaches them
 // through the layer it already depends on.
 //
 // The gap this closes is the same one `fromWireChunk` closed on the other side: an embedded
-// consumer drives a transport, holds `WireChunk`s, and had to add `@getloopscale/loopzero-presenter` to its own
+// consumer drives a transport, holds `WireChunk`s, and had to add `loopzero-presenter` to its own
 // manifest just to name the type of the value it was already holding. A dependency declared only to
 // reach a type is a dependency the consumer cannot explain — and `loopzero/client` already
 // establishes the pattern of re-exporting the wire vocabulary rather than making every consumer
 // find it.
-export { foldTurnLifecycle } from '@getloopscale/loopzero-presenter'
+export { foldTurnLifecycle } from 'loopzero-presenter'
 export type {
   ContentChunk,
   LifecycleItem,
   LifecycleVocabulary,
   TurnLifecycle,
   TurnOutcome,
-} from '@getloopscale/loopzero-presenter'
-export type { WireChunk, WireDataPart } from '@getloopscale/loopzero-presenter/wire'
+} from 'loopzero-presenter'
+export type { WireChunk, WireDataPart } from 'loopzero-presenter/wire'
 
-// M75 — the hook engine lives at `@getloopscale/loopzero-agents/hooks`, NOT in this barrel.
+// M75 — the hook engine lives at `loopzero-agents/hooks`, NOT in this barrel.
 //
 // It was here first, and that pushed the main bundle from 34.1K to 42.9K against a 35K budget. The
 // budget is a decision, not an obstacle: an engine for running subprocesses should not be paid for
@@ -398,13 +398,13 @@ export type { WireChunk, WireDataPart } from '@getloopscale/loopzero-presenter/w
 //
 // Measured after the fact, which is the part worth recording — M75 merged with the ceiling already
 // blown because I read the test COUNT and not the bundle gate. The same lesson B-M74-01 had just
-// taught, one milestone earlier, about `@getloopscale/loopzero-http`.
+// taught, one milestone earlier, about `loopzero-http`.
 
 /**
  * B-061 — the types an exported signature NAMES, so a consumer can write them.
  *
  * Each of these appeared in a public signature of this barrel and crossed nothing: a caller could
- * read the shape in the emitted `.d.ts` and could only name it by importing `@getloopscale/loopzero-sdk` directly,
+ * read the shape in the emitted `.d.ts` and could only name it by importing `loopzero-sdk` directly,
  * which this layer's doctrine forbids and which has already made a consumer hand-write parallel
  * copies twice.
  *
@@ -425,12 +425,12 @@ export type {
   Plugin,
   PluginsSettings,
   ProviderRoutingSettings,
-} from '@getloopscale/loopzero-sdk'
+} from 'loopzero-sdk'
 // A subpath type, like the two below it — named from where it lives rather than guessed at the root.
-export type { RetryOptions } from '@getloopscale/loopzero-sdk/retry'
-export type { DiscoverSubagentsOptions } from '@getloopscale/loopzero-sdk/subagents-loader'
+export type { RetryOptions } from 'loopzero-sdk/retry'
+export type { DiscoverSubagentsOptions } from 'loopzero-sdk/subagents-loader'
 export type { ContextWindowOptions } from './bridge/compile-context-window.js'
 export type { SkillsOptions } from './bridge/compile-skills.js'
 
-// `classifyTurnFailure` and `describeTurnFailure` ship from `@getloopscale/loopzero-agents/errors` (`src/errors-entry.ts`).
-export type { KnownAgentRunErrorCode } from '@getloopscale/loopzero-sdk/errors'
+// `classifyTurnFailure` and `describeTurnFailure` ship from `loopzero-agents/errors` (`src/errors-entry.ts`).
+export type { KnownAgentRunErrorCode } from 'loopzero-sdk/errors'

@@ -3,7 +3,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { createGrantStore } from '@getloopscale/loopzero-http/guards'
+import { createGrantStore } from 'loopzero-http/guards'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { createMcpRelayServer, startMcpRelayConnector } from '../../src/mcp-relay-entry.js'

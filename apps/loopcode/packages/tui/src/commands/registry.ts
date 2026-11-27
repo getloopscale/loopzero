@@ -3,8 +3,8 @@ import {
   createCommandRegistry,
   sessionCommands,
   type CommandDefinition,
-} from '@getloopscale/loopzero-agents/commands'
-import type { ChatComposerCommand } from '@getloopscale/loopzero-tui'
+} from 'loopzero-agents/commands'
+import type { ChatComposerCommand } from 'loopzero-tui'
 import { CODEX_NAMES } from './codex-names.js'
 
 type DemoMode = 'plan' | 'ask' | 'select' | 'progress'

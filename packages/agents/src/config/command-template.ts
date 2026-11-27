@@ -35,7 +35,7 @@ import { currentOperatorPolicy } from './operator-policy.js'
  * The operator's policy, read once per process.
  *
  * Read through `./operator-policy.js` rather than the SDK's reader: this package depends on a
- * PUBLISHED `@getloopscale/loopzero-sdk`, so a symbol added to that package's source is not importable here until
+ * PUBLISHED `loopzero-sdk`, so a symbol added to that package's source is not importable here until
  * it is released — and a control that only works after somebody else cuts a release is a control
  * nobody can reach. One FORMAT, two readers; that file's docblock carries the reasoning.
  *
@@ -88,7 +88,7 @@ const PLACEHOLDER_REGEX = /(\\)?\$(ARGUMENTS\b|\d+)/g
  * | `@file` | the file's contents, resolved by the caller |
  *
  * **`${CLAUDE_SKILL_DIR}` is not here.** It belongs to a SKILL body, not a command template, and it
- * is substituted where a skill body is rendered (`@getloopscale/loopzero-sdk`'s `skill_read`), which is the only
+ * is substituted where a skill body is rendered (`loopzero-sdk`'s `skill_read`), which is the only
  * place that knows which directory the skill came from.
  *
  * **`${CLAUDE_PLUGIN_ROOT}` and `${CLAUDE_PLUGIN_DATA}` are out of scope, not pending.** They

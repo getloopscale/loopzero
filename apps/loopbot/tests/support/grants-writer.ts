@@ -1,4 +1,4 @@
-import { createGrantStore } from '@getloopscale/loopzero-http/guards'
+import { createGrantStore } from 'loopzero-http/guards'
 
 // Child process for the cross-process lock test: creates `count` uniquely named grants in one file.
 const [path, prefix, countText] = process.argv.slice(2)

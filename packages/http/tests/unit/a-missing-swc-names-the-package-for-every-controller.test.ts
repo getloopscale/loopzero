@@ -6,7 +6,7 @@ import { HttpDecoratorsConfigError } from '../../src/index.js'
 /**
  * #1086 — without @swc/core the error blamed parameter decorators and told every reader to run
  * `pnpm add -D @swc/core`. Every controller goes through SWC, decorators or not, and a scaffold
- * installed with npm or yarn should not be sent to pnpm. @getloopscale/loopzero-http cannot read the project's
+ * installed with npm or yarn should not be sent to pnpm. loopzero-http cannot read the project's
  * lockfile through loopzero (loopzero depends on this package), so the message names the package.
  */
 const CONTROLLER_WITHOUT_PARAMETER_DECORATORS =

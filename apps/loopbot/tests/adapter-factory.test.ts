@@ -4,7 +4,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it, vi } from 'vitest'
 
-import { WhatsAppAdapter } from '@getloopscale/loopzero-gateway-whatsapp'
+import { WhatsAppAdapter } from 'loopzero-gateway-whatsapp'
 
 import { adapterBuilders, depsFor } from '../src/channels/adapter-factory.js'
 import type { ConfiguredPlatform } from '../src/channels/platforms.js'
@@ -113,7 +113,7 @@ describe('adapterBuilders', () => {
 
 describe('the Slack credential guard', () => {
   it('reports a Slack credential rejection instead of letting it crash the process', async () => {
-    // GuardedSlackAdapter moved into @getloopscale/loopzero-gateway-slack 0.5.0+: connect() stops Bolt's own
+    // GuardedSlackAdapter moved into loopzero-gateway-slack 0.5.0+: connect() stops Bolt's own
     // background token check and answers false for a refused credential. Run that path for real,
     // with Bolt's socket start refusing the way Slack does.
     const { App } = await import('@slack/bolt')
@@ -141,9 +141,9 @@ describe('the Slack credential guard', () => {
 
 describe('signal sender id', () => {
   it('hands the handler the phone number, not the UUID, so signal:+number owners match', async () => {
-    // NumberKeyedSignalAdapter moved to @getloopscale/loopzero-gateway-signal 0.3.0 as its `senderKey` option: the
+    // NumberKeyedSignalAdapter moved to loopzero-gateway-signal 0.3.0 as its `senderKey` option: the
     // descriptor is given "number", and the package converts the envelope with it.
-    const { signalChannel, signalEnvelopeToMessageEvent } = await import('@getloopscale/loopzero-gateway-signal')
+    const { signalChannel, signalEnvelopeToMessageEvent } = await import('loopzero-gateway-signal')
     const create = vi.spyOn(signalChannel, 'create')
     const [signal] = adapterBuilders([{ platform: 'signal', settings: { account: '+5511999990000' } }])
     signal?.build()

@@ -1,10 +1,10 @@
-import { resolveSandboxPosture, type SandboxPosture } from '@getloopscale/loopzero-agents/sandbox'
+import { resolveSandboxPosture, type SandboxPosture } from 'loopzero-agents/sandbox'
 import { describe, expect, it } from 'vitest'
 
 import { headlessApprovalPosture, resolveHeadlessApproval } from '../../src/config/approval-policy.js'
 
 /**
- * M86 — the migration to `@getloopscale/loopzero-agents@8.0.0`, at the one place it is a breaking change.
+ * M86 — the migration to `loopzero-agents@8.0.0`, at the one place it is a breaking change.
  *
  * ## What the framework started requiring, and why
  *

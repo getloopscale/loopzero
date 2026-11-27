@@ -2,7 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import type { CustomTool } from 'loopzero-sdk'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { createJobStore, type JobStore } from '../../src/schedule/job-store.js'

@@ -10,7 +10,7 @@
  */
 import 'reflect-metadata'
 import { describe, it, expect, expectTypeOf, vi } from 'vitest'
-import type { SystemPromptResolver, SystemPromptContext } from '@getloopscale/loopzero-sdk'
+import type { SystemPromptResolver, SystemPromptContext } from 'loopzero-sdk'
 
 import { AgentConfigCapability } from '../../src/capability/agent-capabilities.js'
 import { applyCapabilities } from '../../src/capability/capability.js'
@@ -19,11 +19,11 @@ import type { AgentOptions } from '../../src/types.js'
 
 // @ProjectContext composition does FS I/O via these optional peers — mock them so the
 // compose tests are deterministic and never touch the real filesystem.
-vi.mock('@getloopscale/loopzero-sdk-tools', () => ({
+vi.mock('loopzero-sdk-tools', () => ({
   buildEnvContext: () => 'ENV',
   buildRepoMap: () => 'REPOMAP',
 }))
-vi.mock('@getloopscale/loopzero-sdk/project', () => ({
+vi.mock('loopzero-sdk/project', () => ({
   readProjectInstructions: async () => ({ content: 'INSTR' }),
 }))
 

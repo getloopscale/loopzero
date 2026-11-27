@@ -12,7 +12,7 @@
  * this product builds a new agent module **per turn** (`chat-transport.ts` calls `buildChatAgent`
  * inside `run(input)`). So honouring the mapping literally would run a `SessionStart` hook on
  * **every user message** — worse than not running it, because that is precisely the hook an author
- * writes assuming it happens once. `@getloopscale/loopzero-sdk` now documents the cadence on the public type and
+ * writes assuming it happens once. `loopzero-sdk` now documents the cadence on the public type and
  * names this architecture as the case where it bites.
  *
  * A session is this product's own concept — the surfaces mint the id — so the surfaces fire it.
@@ -23,11 +23,11 @@ import { join } from 'node:path'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import * as frameworkHooks from '@getloopscale/loopzero-agents/hooks'
+import * as frameworkHooks from 'loopzero-agents/hooks'
 
 // Wrap, don't replace: the real runner still runs, and the spy can see whether it was called.
-vi.mock('@getloopscale/loopzero-agents/hooks', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@getloopscale/loopzero-agents/hooks')>()
+vi.mock('loopzero-agents/hooks', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('loopzero-agents/hooks')>()
   return { ...actual, runHostHooks: vi.fn(actual.runHostHooks) }
 })
 

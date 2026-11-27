@@ -34,9 +34,9 @@ const ROOT = join(HERE, '..')
  * is exactly the omission failure mode that left this gate red on `develop`.
  */
 /**
- * `pty` is deliberately absent. It carried `@getloopscale/loopzero-sdk-pty`, whose `install` script downloads a
+ * `pty` is deliberately absent. It carried `loopzero-sdk-pty`, whose `install` script downloads a
  * prebuild or compiles C++, and as a hard dependency of this package every web application paid for
- * a terminal it never opened (getloopscale/loopzero#460). It lives in `@getloopscale/loopzero-agents-pty` now, which
+ * a terminal it never opened (getloopscale/loopzero#460). It lives in `loopzero-agents-pty` now, which
  * owns both the subpath and the dependency, so an app that wants a terminal declares that name and
  * one that does not never compiles it.
  *
@@ -44,10 +44,10 @@ const ROOT = join(HERE, '..')
  * barrel test asserts its absence from the manifest rather than merely not mentioning it.
  */
 export const INFRA_SUBPATHS: Readonly<Record<string, string>> = {
-  interactive: '@getloopscale/loopzero-sdk/interactive',
-  persistence: '@getloopscale/loopzero-sdk/persistence',
-  sandbox: '@getloopscale/loopzero-sdk/sandbox',
-  tools: '@getloopscale/loopzero-sdk-tools',
+  interactive: 'loopzero-sdk/interactive',
+  persistence: 'loopzero-sdk/persistence',
+  sandbox: 'loopzero-sdk/sandbox',
+  tools: 'loopzero-sdk-tools',
 }
 
 export interface Surface {

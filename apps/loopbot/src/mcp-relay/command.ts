@@ -3,9 +3,9 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { createMcpRelayServer, startMcpRelayConnector } from '@getloopscale/loopzero-agents/mcp-relay'
-import { createGrantStore, GuardConfigError, type GrantStore } from '@getloopscale/loopzero-http/guards'
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import { createMcpRelayServer, startMcpRelayConnector } from 'loopzero-agents/mcp-relay'
+import { createGrantStore, GuardConfigError, type GrantStore } from 'loopzero-http/guards'
+import type { CustomTool } from 'loopzero-sdk'
 
 import { UsageError } from '../cli-args.js'
 import type { CliIo } from '../cli.js'

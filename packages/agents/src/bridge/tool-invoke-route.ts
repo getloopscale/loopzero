@@ -5,7 +5,7 @@
  * `inputSchema` dispatch, so the caller passes both guards as ports: `veto` runs first, then
  * `validate` (D4), and the handler runs only when neither refuses.
  */
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import type { CustomTool } from 'loopzero-sdk'
 import { z } from 'zod'
 
 import { MAX_REQUEST_BODY_BYTES, readCappedJson } from './read-capped-body.js'

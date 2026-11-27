@@ -19,7 +19,7 @@ import { applyCapabilities } from '../../src/capability/capability.js'
  * This layer never projected the field. Measured before the fix: four occurrences of the word
  * "telemetry" in `packages/agents/src`, all four in prose — a doc comment about what a span would
  * record, a field description, two narrative paragraphs. Zero assignments. So an operator running
- * an agent built with `@getloopscale/loopzero-agents` could not see a run as a trace alongside the rest of their
+ * an agent built with `loopzero-agents` could not see a run as a trace alongside the rest of their
  * system, and the SDK underneath was ready to give them one.
  *
  * That is the M73 surface-parity invariant — this layer enriches the SDK and never reduces it —

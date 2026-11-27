@@ -25,8 +25,8 @@
  * Skips — never fails — when no local server answers, because a machine without one is not a
  * machine with a defect. The skip is loud in the report rather than silent.
  */
-import { tokenBudgetCompactionStrategy } from '@getloopscale/loopzero-agents'
-import type { CompressibleMessage } from '@getloopscale/loopzero-agents'
+import { tokenBudgetCompactionStrategy } from 'loopzero-agents'
+import type { CompressibleMessage } from 'loopzero-agents'
 import { describe, expect, it } from 'vitest'
 
 // Overridable so the SKIP path can be exercised. Pointing it at a dead port is the only way to

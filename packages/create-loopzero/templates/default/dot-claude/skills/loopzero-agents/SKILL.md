@@ -20,7 +20,7 @@ Create an `agents/<name>.ts` file at the project root. It is automatically serve
 
 ```typescript
 // agents/chat.ts
-import { AgentBuilder } from '@getloopscale/loopzero-agents'
+import { AgentBuilder } from 'loopzero-agents'
 import { z } from 'zod'
 
 export default AgentBuilder.create()
@@ -31,7 +31,7 @@ export default AgentBuilder.create()
 ```
 
 The endpoint streams the ai-sdk `UIMessageStream` that `useAgent` (client hook) consumes.
-`@getloopscale/loopzero-sdk` runs the agent; conversation turns auto-persist per session — the SDK owns storage.
+`loopzero-sdk` runs the agent; conversation turns auto-persist per session — the SDK owns storage.
 
 **Provider resolution:** the FIRST segment of the model id picks the provider, and that decides
 which key is needed — `openrouter/…` needs `OPENROUTER_API_KEY`, `anthropic/…` needs
@@ -42,11 +42,11 @@ vendor, not a hint: reaching OpenAI's catalog through OpenRouter means naming th
 ## Advanced Surface — @Agent Decorator (DI / class-based)
 
 When you need dependency injection or composition, build the agent from **capabilities**
-(`@getloopscale/loopzero-agents`). Each capability enriches the same compiled options; conflicts fail fast.
+(`loopzero-agents`). Each capability enriches the same compiled options; conflicts fail fast.
 
 ```typescript
 // server/agents/assistant.agent.ts
-import { applyCapabilities, AgentConfigCapability, ModelCapability } from '@getloopscale/loopzero-agents'
+import { applyCapabilities, AgentConfigCapability, ModelCapability } from 'loopzero-agents'
 
 export const assistantAgent = applyCapabilities([
   new ModelCapability('openrouter/openai/gpt-4o-mini'),
@@ -55,7 +55,7 @@ export const assistantAgent = applyCapabilities([
     maxIterations: 5,
   }),
 ])
-// The framework runs the LLM loop via @getloopscale/loopzero-sdk.
+// The framework runs the LLM loop via loopzero-sdk.
 ```
 
 ## Tools — `tool()`
@@ -78,7 +78,7 @@ export const currentTimeTool = tool('current_time')
 
 ```typescript
 // agents/chat.ts
-import { AgentBuilder } from '@getloopscale/loopzero-agents'
+import { AgentBuilder } from 'loopzero-agents'
 import { z } from 'zod'
 
 import { currentTimeTool } from './tools/current-time.js'
@@ -110,7 +110,7 @@ A toolbox declares its tools as DATA and keeps handlers as ordinary methods, so 
 state and receive dependencies by constructor:
 
 ```typescript
-import { ToolboxCapability, type ToolDeclaration } from '@getloopscale/loopzero-agents'
+import { ToolboxCapability, type ToolDeclaration } from 'loopzero-agents'
 import { z } from 'zod'
 
 export class TaskTools {
@@ -142,9 +142,9 @@ shell, gates each side-effecting tool behind an approval, and loads project MCP 
 hooks only when the trust posture grants `projectSettings`.
 
 ```ts
-import { applyCapabilities, ModelCapability } from '@getloopscale/loopzero-agents'
-import { codingAgentPreset } from '@getloopscale/loopzero-agents/presets'
-import { resolveTrustPosture } from '@getloopscale/loopzero-sdk'
+import { applyCapabilities, ModelCapability } from 'loopzero-agents'
+import { codingAgentPreset } from 'loopzero-agents/presets'
+import { resolveTrustPosture } from 'loopzero-sdk'
 
 const draft = applyCapabilities([
   new ModelCapability('openai/gpt-5.4'),
@@ -212,12 +212,12 @@ Before writing custom tools, check if they already exist:
 
 | Package              | What it provides                                                                                                                 | When to use                                                        |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `@getloopscale/loopzero-sdk`       | `Agent.create()`, `Tool.create()` (primitive), `Run.stream()`                                                                    | Core agent runtime — always installed                              |
-| `@getloopscale/loopzero-sdk-tools` | Ready-made tools: `createReadFileTool`, `createWriteFileTool`, `createSearchTextTool`, `createGlobTool`, `createShellTool`, etc. | **Check here FIRST** before writing custom tools for coding agents |
-| `@getloopscale/loopzero-di-agent`  | DI-powered agent with decorator injection                                                                                        | When using dependency injection pattern                            |
-| `@getloopscale/loopzero-di`        | Core DI container (`@Injectable`, `@Inject`)                                                                                     | When `@getloopscale/loopzero-di-agent` needs explicit bindings                   |
+| `loopzero-sdk`       | `Agent.create()`, `Tool.create()` (primitive), `Run.stream()`                                                                    | Core agent runtime — always installed                              |
+| `loopzero-sdk-tools` | Ready-made tools: `createReadFileTool`, `createWriteFileTool`, `createSearchTextTool`, `createGlobTool`, `createShellTool`, etc. | **Check here FIRST** before writing custom tools for coding agents |
+| `loopzero-di-agent`  | DI-powered agent with decorator injection                                                                                        | When using dependency injection pattern                            |
+| `loopzero-di`        | Core DI container (`@Injectable`, `@Inject`)                                                                                     | When `loopzero-di-agent` needs explicit bindings                   |
 
-**`Tool.create()` in `@getloopscale/loopzero-sdk` is the primitive API.** For coding agents, `@getloopscale/loopzero-sdk-tools` has batteries-included tools that wrap `Tool.create()` with file system access, search, shell execution, etc. Don't reimplement what `sdk-tools` already provides.
+**`Tool.create()` in `loopzero-sdk` is the primitive API.** For coding agents, `loopzero-sdk-tools` has batteries-included tools that wrap `Tool.create()` with file system access, search, shell execution, etc. Don't reimplement what `sdk-tools` already provides.
 
 ## Rules
 
@@ -225,13 +225,13 @@ Before writing custom tools, check if they already exist:
 - Tool `.input()` takes a Zod schema — same pattern as `route().body(…)`
 - `@UseGuards()` works on agents (shared with HTTP pipeline)
 - `@UseInterceptors()` and `@UseFilters()` on agents are metadata-only (emit warnings)
-- Agent runtime is `@getloopscale/loopzero-sdk` — NEVER call LLM APIs directly via fetch
-- Check `@getloopscale/loopzero-sdk-tools` BEFORE writing custom tools — it may already exist
+- Agent runtime is `loopzero-sdk` — NEVER call LLM APIs directly via fetch
+- Check `loopzero-sdk-tools` BEFORE writing custom tools — it may already exist
 
 ## Anti-patterns
 
 - NEVER call OpenAI/Anthropic/OpenRouter APIs directly — use `AgentBuilder.create()`
 - NEVER reimplement tool calling loop — the SDK handles it
-- NEVER reimplement file/search/shell tools — use `@getloopscale/loopzero-sdk-tools` (readFile, writeFile, search, etc.)
+- NEVER reimplement file/search/shell tools — use `loopzero-sdk-tools` (readFile, writeFile, search, etc.)
 - NEVER store conversations manually — SDK persistence is automatic (the SDK owns storage)
 - NEVER infer tool capability from method name — always provide explicit `name` + `description`

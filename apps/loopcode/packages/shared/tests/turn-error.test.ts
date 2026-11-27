@@ -170,7 +170,7 @@ describe('the failure names the switch that shows more', () => {
  *
  * The table was written against provider MESSAGE text — `401`, `unauthor`, `econnrefused`,
  * `context`+`length` — so it fires when the raw message happens to contain those strings and stays
- * silent on the typed path. Measured 2026-09-04 against `ErrorCode` in `@getloopscale/loopzero-sdk@4.63.4-next.0`:
+ * silent on the typed path. Measured 2026-09-04 against `ErrorCode` in `loopzero-sdk@4.63.4-next.0`:
  * only `rate_limit` matched, and only because the code string coincides with a text pattern.
  *
  * The case that matters is `auth_failed`, which is what a refused credential reports today. B-149

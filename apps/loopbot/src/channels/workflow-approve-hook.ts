@@ -1,5 +1,5 @@
-import { parseChatCommand } from '@getloopscale/loopzero-gateway'
-import type { GatewayHook } from '@getloopscale/loopzero-gateway'
+import { parseChatCommand } from 'loopzero-gateway'
+import type { GatewayHook } from 'loopzero-gateway'
 
 const TOKEN = /^wfr-[A-Za-z0-9_-]+$/
 

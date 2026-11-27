@@ -15,8 +15,8 @@
  */
 
 import { envelopeCodeToStatus } from '../core/contracts/envelope-code-to-status.js'
-import { serverErrorToEnvelope } from '../core/contracts/server-error-to-envelope.js'
 import { NotFoundError } from '../core/contracts/loopzero-error.js'
+import { serverErrorToEnvelope } from '../core/contracts/server-error-to-envelope.js'
 
 import { type ReservedRoutes, serveReservedRoute } from './define/health-route.js'
 

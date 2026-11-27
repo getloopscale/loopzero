@@ -32,7 +32,7 @@ function extractWrapSequence(generatedJs: string): string[] {
 
 describe('T1.4 — SSR and CSR React trees mirror each other', () => {
   it('with loopZeroUI enabled: server tree wraps StaticRouterProvider in LoopZeroUIProvider + Suspense', () => {
-    const server = generateEntryServer({ loopZeroUI: { theme: 'violet-forge' } })
+    const server = generateEntryServer({ loopZeroUI: { theme: 'loopscale' } })
     const seq = extractWrapSequence(server)
     // `NonceProvider` is SERVER-ONLY and outermost, and both facts are load-bearing. The nonce is
     // minted per request, so there is nothing for the client to provide; and it wraps everything
@@ -44,7 +44,7 @@ describe('T1.4 — SSR and CSR React trees mirror each other', () => {
   })
 
   it('with loopZeroUI enabled: client tree wraps RouterProvider in LoopZeroUIProvider + Suspense', () => {
-    const client = generateEntryClient(true, { loopZeroUI: { theme: 'violet-forge' } })
+    const client = generateEntryClient(true, { loopZeroUI: { theme: 'loopscale' } })
     const seq = extractWrapSequence(client)
     expect(seq[0]).toBe('LoopZeroUIProvider')
     expect(seq[1]).toBe('Suspense')

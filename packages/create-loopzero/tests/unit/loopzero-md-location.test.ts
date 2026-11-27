@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
  * Where `LOOPZERO.md` lives, and why the answer is tied to a version this template declares.
  *
  * `getloopscale/loopzero#642` asked whether the scaffold should keep two context files once the SDK
- * could read a root `LOOPZERO.md`. It can, since `@getloopscale/loopzero-sdk@5.0.0-next.3`.
+ * could read a root `LOOPZERO.md`. It can, since `loopzero-sdk@5.0.0-next.3`.
  *
  * THE PIN MOVED, and this file is the mechanism that made that a decision instead of an accident.
  * It used to read: the template pins a 4.x range, where a root copy is read by nothing, silently —
@@ -34,7 +34,7 @@ describe('the LOOPZERO.md location decision (#642)', () => {
   })
 
   it('the explanation cites the range the template actually declares', () => {
-    const pinned = JSON.parse(read('package.json.tmpl')).dependencies['@getloopscale/loopzero-sdk'] as string
+    const pinned = JSON.parse(read('package.json.tmpl')).dependencies['loopzero-sdk'] as string
     // Not a literal in the test: the point is that the two agree. If the pin moves, this fails and
     // the prose gets re-read — the alternative is an explanation that outlives its own premise.
     expect(read('dot-loopzero/LOOPZERO.md')).toContain(pinned)

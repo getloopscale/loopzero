@@ -3,7 +3,7 @@ import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { answerRelayJob } from '@getloopscale/loopzero-agents/mcp-relay'
+import { answerRelayJob } from 'loopzero-agents/mcp-relay'
 
 import { mcpRelayDispatch } from '../src/mcp-relay/command.js'
 import { handleMcpRequest } from '../src/mcp/serve-tools.js'

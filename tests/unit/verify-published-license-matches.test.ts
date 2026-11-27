@@ -3,8 +3,8 @@
  *
  * ## Why this test exists
  *
- * `verify-published-license-matches.mjs` is the answer to `@getloopscale/loopzero-http@1.1.0` and
- * `@getloopscale/loopzero-presenter@0.7.0` being `MIT` on npm while this repository licenses them `Apache-2.0` —
+ * `verify-published-license-matches.mjs` is the answer to `loopzero-http@1.1.0` and
+ * `loopzero-presenter@0.7.0` being `MIT` on npm while this repository licenses them `Apache-2.0` —
  * the same version numbers carrying two different licences depending on where the code came from.
  *
  * It had no test, and it is the kind that cannot be proven by running it: against the real registry
@@ -84,7 +84,7 @@ function runReport(f: { root: string; bin: string }) {
 describe('a registry serving what the repository declares passes', () => {
   it('test_matching_licences_exit_zero', () => {
     const f = fixture([{ dir: 'a', name: 'loopzero', license: 'Apache-2.0', version: '0.49.0' }], {
-      loopzero: { license: 'Apache-2.0', version: '0.49.0' },
+      'loopzero': { license: 'Apache-2.0', version: '0.49.0' },
     })
 
     const run = runReport(f)
@@ -96,13 +96,13 @@ describe('a registry serving what the repository declares passes', () => {
   it('test_a_package_the_registry_never_saw_is_skipped', () => {
     // There is no published licence to disagree with. Failing here would make every new package a
     // compliance problem on the day it is created.
-    const f = fixture([{ dir: 'a', name: '@getloopscale/loopzero-brand-new', license: 'Apache-2.0' }], {})
+    const f = fixture([{ dir: 'a', name: 'loopzero-brand-new', license: 'Apache-2.0' }], {})
 
     expect(runReport(f).status).toBe(0)
   })
 
   it('test_a_private_package_is_not_audited', () => {
-    const f = fixture([{ dir: 'x', name: '@getloopscale/loopzero-internal', license: 'MIT', private: true }], {})
+    const f = fixture([{ dir: 'x', name: 'loopzero-internal', license: 'MIT', private: true }], {})
 
     expect(runReport(f).status).toBe(0)
   })
@@ -113,19 +113,19 @@ describe('the mismatch this exists for is reported', () => {
     // Literally the reported state: repo says Apache-2.0, npm serves MIT, same version.
     const f = fixture(
       [
-        { dir: 'http', name: '@getloopscale/loopzero-http', license: 'Apache-2.0', version: '1.1.0' },
-        { dir: 'presenter', name: '@getloopscale/loopzero-presenter', license: 'Apache-2.0', version: '0.7.0' },
+        { dir: 'http', name: 'loopzero-http', license: 'Apache-2.0', version: '1.1.0' },
+        { dir: 'presenter', name: 'loopzero-presenter', license: 'Apache-2.0', version: '0.7.0' },
       ],
       {
-        '@getloopscale/loopzero-http': { license: 'MIT', version: '1.1.0' },
-        '@getloopscale/loopzero-presenter': { license: 'MIT', version: '0.7.0' },
+        'loopzero-http': { license: 'MIT', version: '1.1.0' },
+        'loopzero-presenter': { license: 'MIT', version: '0.7.0' },
       },
     )
 
     const run = runReport(f)
 
     expect(run.status).toBe(1)
-    expect(run.stderr).toContain('@getloopscale/loopzero-http')
+    expect(run.stderr).toContain('loopzero-http')
     expect(run.stderr).toContain('Apache-2.0')
     expect(run.stderr).toContain('MIT')
     // The remedy has to travel with the finding: a published version cannot be edited.
@@ -136,7 +136,7 @@ describe('the mismatch this exists for is reported', () => {
     // A tarball with no licence is "all rights reserved" to whoever installs it — the opposite of
     // shipping an open framework.
     const f = fixture([{ dir: 'a', name: 'loopzero', version: '0.49.0' }], {
-      loopzero: { license: 'Apache-2.0', version: '0.49.0' },
+      'loopzero': { license: 'Apache-2.0', version: '0.49.0' },
     })
 
     const run = runReport(f)

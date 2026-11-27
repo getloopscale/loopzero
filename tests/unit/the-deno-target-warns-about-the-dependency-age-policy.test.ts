@@ -1,9 +1,9 @@
 /**
  * Deno refuses an npm package published inside its minimum-dependency-age window — 24 hours
  * by default, a supply-chain protection it applies at resolution time. Measured 2026-09-30
- * against a freshly published `@getloopscale/loopzero-agents@15.0.2`:
+ * against a freshly published `loopzero-agents@15.0.2`:
  *
- *     error: Could not find npm package '@getloopscale/loopzero-agents' matching '^15.0.2'.
+ *     error: Could not find npm package 'loopzero-agents' matching '^15.0.2'.
  *     A newer matching version was found, but it was not used because it was newer than the
  *     specified minimum dependency date of 2026-09-29 19:41:05 UTC.
  *

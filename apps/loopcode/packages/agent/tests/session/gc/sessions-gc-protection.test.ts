@@ -12,9 +12,9 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync }
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { legacyTranscriptPath, transcriptPath } from '@getloopscale/loopzero-agents/persistence'
-import { GCFloorError, sessionPointerPath } from '@getloopscale/loopzero-agents/session'
-import { acquireSessionWriter } from '@getloopscale/loopzero-sdk/persistence'
+import { legacyTranscriptPath, transcriptPath } from 'loopzero-agents/persistence'
+import { GCFloorError, sessionPointerPath } from 'loopzero-agents/session'
+import { acquireSessionWriter } from 'loopzero-sdk/persistence'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
@@ -202,8 +202,8 @@ vi.mock('@loopcode/agent/session', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@loopcode/agent/session')>()),
   listAgents: async () => [],
 }))
-vi.mock('@getloopscale/loopzero-agents', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@getloopscale/loopzero-agents')>()),
+vi.mock('loopzero-agents', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('loopzero-agents')>()),
   Agent: { delete: async () => undefined, list: async () => ({ items: [] }) },
 }))
 
@@ -219,7 +219,7 @@ describe('loopcode sessions gc, through sessionsCommand', () => {
   }
 
   beforeEach(async () => {
-    const { transcriptRoot } = await import('@getloopscale/loopzero-agents/persistence')
+    const { transcriptRoot } = await import('loopzero-agents/persistence')
     process.env.LOOPZERO_HOME = fx.root
     fx.root = transcriptRoot()
     out = ''

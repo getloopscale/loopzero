@@ -1,5 +1,5 @@
 /**
- * `createA2ATool` ships from `@getloopscale/loopzero-agents/a2a`, not from the root entry.
+ * `createA2ATool` ships from `loopzero-agents/a2a`, not from the root entry.
  *
  * The root bundle had reached 41 992 bytes against a 42 000-byte cap, and the A2A client is a
  * remote-delegation tool most agents never import. Paulo decided on 2026-10-09 to move it to its

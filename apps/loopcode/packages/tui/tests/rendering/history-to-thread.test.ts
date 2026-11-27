@@ -10,7 +10,7 @@
  * that way renders the prose and loses every command the agent ran — a screen that looks complete and
  * is not, which is worse than the empty one this fixes.
  */
-import { messagesToAgentEvents } from '@getloopscale/loopzero-tui'
+import { messagesToAgentEvents } from 'loopzero-tui'
 import { describe, expect, it } from 'vitest'
 
 import { formatToolHeader, formatToolResult } from '../../src/formatting/index.js'

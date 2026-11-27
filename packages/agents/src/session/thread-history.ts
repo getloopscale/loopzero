@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 
-import { loadJsonl, transcriptPath, transcriptRoot } from '@getloopscale/loopzero-sdk/persistence'
+import { loadJsonl, transcriptPath, transcriptRoot } from 'loopzero-sdk/persistence'
 
 /**
  * The state of one thread's stored history (getloopscale/loopzero#399).

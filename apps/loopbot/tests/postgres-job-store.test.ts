@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { ScheduledJob } from '@getloopscale/loopzero-agents/tools'
+import type { ScheduledJob } from 'loopzero-agents/tools'
 import { StorageManager, type PoolLike } from 'loopzero/server/storage'
 
 const job: ScheduledJob = {

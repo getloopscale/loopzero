@@ -2,8 +2,8 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { Cron } from '@getloopscale/loopzero-sdk'
-import { fn, Workflow } from '@getloopscale/loopzero-sdk/workflow'
+import { Cron } from 'loopzero-sdk'
+import { fn, Workflow } from 'loopzero-sdk/workflow'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {

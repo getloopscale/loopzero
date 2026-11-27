@@ -3,7 +3,7 @@
  *
  * The channel seam answered 404 for `whatsapp` because no validator existed, and the subscribe
  * handshake Meta performs before delivering anything was not modelled at all. Between them, the one
- * platform `@getloopscale/loopzero-gateway-whatsapp` exists for was unreachable by construction — so an app had
+ * platform `loopzero-gateway-whatsapp` exists for was unreachable by construction — so an app had
  * to hand-roll HMAC-SHA256 over the RAW body, which is the sharp edge: hashing a parsed-and-
  * restringified body compares different bytes and rejects correct requests (#534's class of
  * defect).

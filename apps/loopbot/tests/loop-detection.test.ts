@@ -1,5 +1,5 @@
-import { Agent } from '@getloopscale/loopzero-sdk'
-import { startScriptedModelServer, type ScriptedStep } from '@getloopscale/loopzero-sdk/testing'
+import { Agent } from 'loopzero-sdk'
+import { startScriptedModelServer, type ScriptedStep } from 'loopzero-sdk/testing'
 import { describe, expect, it } from 'vitest'
 
 import { LOOP_REPEAT_LIMIT, LOOP_WINDOW, untrustedContentSendOptions } from '../src/agent/untrusted-content.js'

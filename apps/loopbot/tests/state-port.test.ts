@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import type { ScheduledJob } from '@getloopscale/loopzero-agents/tools'
+import type { ScheduledJob } from 'loopzero-agents/tools'
 import { StorageManager, type PoolLike } from 'loopzero/server/storage'
 import { afterEach, describe, expect, it } from 'vitest'
 

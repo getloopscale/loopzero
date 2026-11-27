@@ -55,17 +55,17 @@ describe('applySurface (M45)', () => {
     const p = JSON.parse(read('package.json'))
     expect(p.scripts.start).toBe('tsx cli/main.ts')
     expect(p.scripts.build).toBe('tsc --noEmit')
-    // runHeadlessTurn ships from 16.13.0; 16.12.0 lacks it
-    expect(p.dependencies['@getloopscale/loopzero-agents']).toBe('^16.13.0')
+    // every release of the line that restarted at 0.1.0 ships runHeadlessTurn
+    expect(p.dependencies['loopzero-agents']).toBe('^0.1.0')
     expect(p.devDependencies.tsx).toBeDefined()
     expect(JSON.parse(read('tsconfig.json')).include).toContain('cli/**/*.ts')
   })
 
-  it('the generated cli/main.ts imports runHeadlessTurn from @getloopscale/loopzero-agents/commands and sets process.exitCode from its result', () => {
+  it('the generated cli/main.ts imports runHeadlessTurn from loopzero-agents/commands and sets process.exitCode from its result', () => {
     scaffold(targetDir, 'my-cli')
     applySurface({ targetDir, projectName: 'my-cli', surface: 'cli' })
     const main = read('cli/main.ts')
-    expect(main).toMatch(/import \{[^}]*runHeadlessTurn[^}]*\} from '@getloopscale\/loopzero-agents\/commands'/)
+    expect(main).toMatch(/import \{[^}]*runHeadlessTurn[^}]*\} from 'loopzero-agents\/commands'/)
     expect(main).toContain('process.exitCode = result.exitCode')
     expect(main).toContain('loadProjectEnv()')
   })
@@ -94,8 +94,8 @@ describe('applySurface (M45)', () => {
     expect(app).toContain('streamAgentTurnInProcess')
     expect(read('tui/components/Banner.tsx')).toContain('my-tui') // {{name}} substituted (name lives in Banner)
     // Claude-Code render + AI-FREE: `<AgentTimeline>` (Markdown + tool cards) fed by `useAgentTimeline`
-    // (the ai-free projection from `@getloopscale/loopzero-tui`), NOT `<ChatThread>`/`@getloopscale/loopzero-tui/ai-sdk`/`ai`.
-    expect(app).toContain("from '@getloopscale/loopzero-tui'")
+    // (the ai-free projection from `loopzero-tui`), NOT `<ChatThread>`/`loopzero-tui/ai-sdk`/`ai`.
+    expect(app).toContain("from 'loopzero-tui'")
     expect(app).toContain('AgentTimeline')
     expect(app).toContain('useAgentTimeline')
     expect(app).toContain('prefix: PREFIX')
@@ -110,7 +110,7 @@ describe('applySurface (M45)', () => {
     // Global style lives in ONE editable file `tui/theme.ts` (the DX win): accent, banner wordmark + copy,
     // spinner words, placeholder. The App imports it and never needs touching for a restyle.
     const theme = read('tui/theme.ts')
-    expect(theme).toContain('#d97757') // Claude Code's coral accent
+    expect(theme).toContain('#C4E34F') // the LoopScale lime accent
     expect(theme).toContain('export const ACCENT')
     expect(theme).toContain('export const THEME')
     expect(theme).toContain('export const LOGO')
@@ -182,7 +182,7 @@ describe('applySurface (M45)', () => {
     ]) {
       expect(demos).toContain(sym)
     }
-    // @getloopscale/loopzero-tui ^0.41.0 (#50): rows are tight by default; the `gap` opt-in is documented for users who
+    // loopzero-tui ^0.41.0 (#50): rows are tight by default; the `gap` opt-in is documented for users who
     // want a blank line between items. (The default has no active `gap` prop — verified by live smoke.)
     expect(demos).toContain('Add `gap={1}`')
     // The Claude-Code friendly-spacing trick: the demo surface sits in a rounded, padded box so the GROUP
@@ -206,7 +206,7 @@ describe('applySurface (M45)', () => {
     const main = read('tui/main.tsx')
     expect(main).toContain('exitOnCtrlC: false')
     expect(app).not.toContain('ChatThread')
-    expect(app).not.toContain('@getloopscale/loopzero-tui/ai-sdk')
+    expect(app).not.toContain('loopzero-tui/ai-sdk')
     expect(app).not.toContain("from 'ai'")
     // M46 — the store owns the conversation: the template renders `useAgent().thread` directly (no
     // hand-rolled history/commit-once) and only prepends the warm greeting.
@@ -218,18 +218,18 @@ describe('applySurface (M45)', () => {
       dependencies: Record<string, string>
       scripts: Record<string, string>
     }
-    expect(pkg.dependencies['@getloopscale/loopzero-tui']).toBe('^0.83.8') // M46 renders the conversation; #50 gap prop; 0.41.1 smaller ○/● checkbox
+    expect(pkg.dependencies['loopzero-tui']).toBe('^0.1.0') // the restarted line carries the conversation renderer, the gap prop and the smaller checkbox
     expect(pkg.dependencies.ink).toBeDefined()
     // ink MUST be the React-19 line (^7) — ink@5 crashes on React 19 with `ReactCurrentOwner`, and the
     // default template pins react@19. Never regress below ^7 (found by dogfooding the TUI end-to-end).
     expect(pkg.dependencies.ink).toMatch(/\^?[7-9]/)
-    // figlet (WelcomeBanner ASCII) + lowlight (ChatMessage highlight) are @getloopscale/loopzero-tui PEERS the app
+    // figlet (WelcomeBanner ASCII) + lowlight (ChatMessage highlight) are loopzero-tui PEERS the app
     // relies on. They MUST be declared: pnpm never auto-installs peers, so without these the scaffolded
-    // TUI crashes at boot under pnpm (found by dogfooding the TUI end-to-end on the @getloopscale/loopzero-tui@0.31 bump).
+    // TUI crashes at boot under pnpm (found by dogfooding the TUI end-to-end on the loopzero-tui@0.31 bump).
     expect(pkg.dependencies.figlet).toBeDefined()
     expect(pkg.dependencies.lowlight).toBeDefined()
-    expect(pkg.dependencies['@getloopscale/loopzero-sdk']).toBeDefined() // agent runtime kept
-    expect(pkg.dependencies['@getloopscale/loopzero-ui']).toBeUndefined() // web-only dropped
+    expect(pkg.dependencies['loopzero-sdk']).toBeDefined() // agent runtime kept
+    expect(pkg.dependencies['loopzero-ui']).toBeUndefined() // web-only dropped
     // The tui's RENDER is ai-free (App.tsx imports no `ai`; see the App content assertions above), but `ai`
     // stays DECLARED because loopzero's in-process agent runtime (`streamAgentTurnInProcess`) imports it.
     expect(pkg.dependencies.ai).toBeDefined()
@@ -249,7 +249,7 @@ describe('applySurface (M45)', () => {
     scaffold(targetDir, 'my-desk')
     applySurface({ targetDir, projectName: 'my-desk', surface: 'desktop' })
 
-    // A desktop stop button aborts through `@getloopscale/loopzero-tauri`'s cancelCommand (B-376): the shell must
+    // A desktop stop button aborts through `loopzero-tauri`'s cancelCommand (B-376): the shell must
     // expose the command, and the webview must name it, or the abort stays a no-op.
     const lib = read('src-tauri/src/lib.rs')
     expect(lib).toContain('fn cancel_turn(')
@@ -257,33 +257,32 @@ describe('applySurface (M45)', () => {
     expect(read('frontend/src/App.tsx')).toContain("cancelCommand: 'cancel_turn'")
   })
 
-  it('the desktop pins an @getloopscale/loopzero-tauri range whose lowest release carries cancelCommand', () => {
+  it('the desktop pins an loopzero-tauri range whose lowest release carries cancelCommand', () => {
     scaffold(targetDir, 'my-desk')
     applySurface({ targetDir, projectName: 'my-desk', surface: 'desktop' })
 
-    // `cancelCommand` ships in @getloopscale/loopzero-tauri 1.1.0 (B-376): packages/tauri is at 1.0.0 and
-    // .changeset/tauri-cancel-command.md bumps it a minor. 1.0.0 and the 0.x line lack it, and a range
-    // that still admits them installs a transport whose abort is a no-op for the template above.
-    // A caret range's lowest release is its own version, so that version must be >= 1.1.0.
+    // `cancelCommand` is in every release of the line that restarted at 0.1.0. A transport without
+    // it makes abort a no-op for the template above. A caret range's lowest release is its own
+    // version, so that version must be >= 0.1.0.
     const pkg = JSON.parse(read('package.json')) as { dependencies: Record<string, string> }
-    const range = pkg.dependencies['@getloopscale/loopzero-tauri']
+    const range = pkg.dependencies['loopzero-tauri']
     const caret = /^\^(\d+)\.(\d+)\.(\d+)$/.exec(range ?? '')
-    expect(caret, `@getloopscale/loopzero-tauri range '${range}' is not a caret range`).not.toBeNull()
+    expect(caret, `loopzero-tauri range '${range}' is not a caret range`).not.toBeNull()
     const [major, minor] = [Number(caret![1]), Number(caret![2])]
-    const lowestCarriesCancel = major > 1 || (major === 1 && minor >= 1)
+    const lowestCarriesCancel = major > 0 || minor >= 1
     expect(
       lowestCarriesCancel,
-      `@getloopscale/loopzero-tauri range '${range}' admits a release below 1.1.0, which lacks cancelCommand`,
+      `loopzero-tauri range '${range}' admits a release below 0.1.0, which lacks cancelCommand`,
     ).toBe(true)
   })
 
-  it('desktop scaffolds a Tauri app: sidecar + src-tauri + React webview on @getloopscale/loopzero-ui + @getloopscale/loopzero-tauri', () => {
+  it('desktop scaffolds a Tauri app: sidecar + src-tauri + React webview on loopzero-ui + loopzero-tauri', () => {
     scaffold(targetDir, 'my-desk')
     applySurface({ targetDir, projectName: 'my-desk', surface: 'desktop' })
 
     // Three tiers (ADR-0045): webview / Rust shell / Node sidecar.
     expect(existsSync(join(targetDir, 'sidecar/sidecar.ts'))).toBe(true)
-    expect(existsSync(join(targetDir, 'sidecar/sidecar-core.ts'))).toBe(false) // M47 — replaced by @getloopscale/loopzero-tauri/sidecar
+    expect(existsSync(join(targetDir, 'sidecar/sidecar-core.ts'))).toBe(false) // M47 — replaced by loopzero-tauri/sidecar
     expect(existsSync(join(targetDir, 'src-tauri/Cargo.toml'))).toBe(true)
     expect(existsSync(join(targetDir, 'src-tauri/tauri.conf.json'))).toBe(true)
     expect(existsSync(join(targetDir, 'src-tauri/src/lib.rs'))).toBe(true)
@@ -293,16 +292,16 @@ describe('applySurface (M45)', () => {
     expect(existsSync(join(targetDir, 'frontend/src/App.tsx'))).toBe(true)
     expect(existsSync(join(targetDir, 'frontend/src/main.ts'))).toBe(false) // M47 — React entry now
 
-    // M47 — the webview is React + @getloopscale/loopzero-ui, driven by useAgent over @getloopscale/loopzero-tauri's ChannelTransport.
+    // M47 — the webview is React + loopzero-ui, driven by useAgent over loopzero-tauri's ChannelTransport.
     const app = read('frontend/src/App.tsx')
-    expect(app).toContain("from '@getloopscale/loopzero-ui'")
+    expect(app).toContain("from 'loopzero-ui'")
     expect(app).toContain('ChatThread')
     expect(app).toContain('useAgent')
     expect(app).toContain('ChannelTransport')
     expect(app).toContain('createTauriChannelSource')
-    expect(read('frontend/src/main.tsx')).toContain("import '@getloopscale/loopzero-ui/styles.css'")
+    expect(read('frontend/src/main.tsx')).toContain("import 'loopzero-ui/styles.css'")
 
-    // Parity with the web default surface — the SAME rich @getloopscale/loopzero-ui components (not a bare input/button),
+    // Parity with the web default surface — the SAME rich loopzero-ui components (not a bare input/button),
     // just a different transport. Guards against regressing the desktop back to a poorer chat.
     expect(app).toContain('ChatComposer')
     expect(app).toContain('AgentStreaming')
@@ -310,8 +309,8 @@ describe('applySurface (M45)', () => {
     expect(app).toContain('AgentErrorCard')
     expect(app).toContain('ThemeSwitcher')
 
-    // The sidecar runs the turn via @getloopscale/loopzero-tauri/sidecar (no hand-rolled copy).
-    expect(read('sidecar/sidecar.ts')).toContain("from '@getloopscale/loopzero-tauri/sidecar'")
+    // The sidecar runs the turn via loopzero-tauri/sidecar (no hand-rolled copy).
+    expect(read('sidecar/sidecar.ts')).toContain("from 'loopzero-tauri/sidecar'")
 
     // {{name}} substituted in the Rust + Tauri config.
     expect(read('src-tauri/Cargo.toml')).toContain('my-desk-desktop')
@@ -333,8 +332,8 @@ describe('applySurface (M45)', () => {
     expect(existsSync(join(targetDir, '.github/workflows/release.yml.tmpl'))).toBe(false) // no leftover .tmpl
 
     const pkg = JSON.parse(read('package.json')) as { dependencies: Record<string, string> }
-    expect(pkg.dependencies['@getloopscale/loopzero-ui']).toBeDefined() // M47 renders the webview
-    expect(pkg.dependencies['@getloopscale/loopzero-tauri']).toBeDefined() // M47 transport source + sidecar
+    expect(pkg.dependencies['loopzero-ui']).toBeDefined() // M47 renders the webview
+    expect(pkg.dependencies['loopzero-tauri']).toBeDefined() // M47 transport source + sidecar
     expect(pkg.dependencies['@getloopscale/ui']).toBeDefined() // rich surface parity — Button
     expect(pkg.dependencies['lucide-react']).toBeDefined() // rich surface parity — icons
 

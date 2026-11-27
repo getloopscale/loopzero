@@ -39,9 +39,9 @@ function showHelp(): void {
     --yes                         Use recommended defaults (skip prompts)
     --template=<name>             Template to use (default: "default")
     --surface=<kind>              App surface: web (default), tui (Ink), desktop (Tauri), cli (one-shot)
-    --bare                        Minimal app (no @getloopscale/loopzero-* deps)
+    --bare                        Minimal app (no loopzero-* deps)
     --preset=bot                  Layer the unattended-agent shape over the template
-    --preset=daemon               Long-running agent app on @getloopscale/loopzero-host (config, service, Dockerfile)
+    --preset=daemon               Long-running agent app on loopzero-host (config, service, Dockerfile)
     --skip-install                Scaffold files only, skip package install
     --disable-git                 Skip git init
     --use-npm                     Use npm as package manager

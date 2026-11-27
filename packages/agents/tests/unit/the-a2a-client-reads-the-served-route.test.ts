@@ -3,7 +3,7 @@
  *
  * `createA2ATool` POSTs `{ message }` and reads the response with `res.json()`. Every agent route
  * this framework serves answers that POST with an SSE stream of UIMessage wire chunks
- * (`streamAgentResponse` here, `durableUiMessageStreamResponse` in `@getloopscale/loopzero-loopzero`), so the client
+ * (`streamAgentResponse` here, `durableUiMessageStreamResponse` in `loopzero-loopzero`), so the client
  * fails on the first byte of a real reply. The existing client tests never saw it because their
  * fake remote answers JSON, a shape no served route produces.
  *

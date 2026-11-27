@@ -5,7 +5,7 @@
  *
  * A HITL-gated tool crossed the wire TWICE, under two ids. The approval id is minted by
  * `createHitlPlugin` (`hitl-plugin.ts`) because the SDK's `pre_tool_call` context carries `name`,
- * `args`, `agentId` and `runId` and no tool-call id at all — measured against `@getloopscale/loopzero-sdk@4.52.1`,
+ * `args`, `agentId` and `runId` and no tool-call id at all — measured against `loopzero-sdk@4.52.1`,
  * whose `vetoFromPluginPreHook` builds that context by hand. The runtime id is minted by the SDK's
  * own `dispatchSingleCall`. Neither producer can adopt the other's id, so the two ids are a fact and
  * the correlation has to happen where both are visible.

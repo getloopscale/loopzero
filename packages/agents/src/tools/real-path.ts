@@ -1,7 +1,7 @@
 import { lstatSync, readlinkSync } from 'node:fs'
 import { dirname, isAbsolute, join, parse, relative, resolve, sep } from 'node:path'
 
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 /** Symlinks followed before a path is refused as unresolvable, as the kernel's own limit. */
 const DEFAULT_MAX_HOPS = 40

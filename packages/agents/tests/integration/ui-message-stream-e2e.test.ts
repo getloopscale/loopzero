@@ -9,7 +9,7 @@
  *
  * Chain under test:
  *   fixed AgentStreamEvent[]  (mock run.stream — no live LLM, D3/EC-2)
- *     → presentUIMessageStream(..., { textId })   [@getloopscale/loopzero-agents]
+ *     → presentUIMessageStream(..., { textId })   [loopzero-agents]
  *     → uiMessageStreamResponse(chunks)               [loopzero/server/define]
  *     → parseJsonEventStream + readUIMessageStream     [ai — the consumer]
  *     → reconstructed text === emitted text
@@ -20,15 +20,15 @@
  * The `uiMessageStreamResponse` import reaches into `packages/loopzero/src` by
  * relative path ON PURPOSE: this is a test-only composition of the two halves
  * of the split (agents translate, loopzero transports) to prove the full chain.
- * It is NOT a production dependency of `@getloopscale/loopzero-agents` (the builder pulls
+ * It is NOT a production dependency of `loopzero-agents` (the builder pulls
  * only the erased `UIMessageChunk` type, no loopzero runtime).
  */
 import { parseJsonEventStream, readUIMessageStream, uiMessageChunkSchema } from 'ai'
 import { describe, expect, it } from 'vitest'
 
 import type { AgentStreamEvent } from '../../src/bridge/agent-stream-events.js'
-import type { WireChunk, WireMessage } from '@getloopscale/loopzero-presenter/wire'
-import { readMessageStream } from '@getloopscale/loopzero-presenter/wire'
+import type { WireChunk, WireMessage } from 'loopzero-presenter/wire'
+import { readMessageStream } from 'loopzero-presenter/wire'
 import { presentUIMessageStream } from '../../src/bridge/present-ui-message-stream.js'
 // Test-only cross-package composition — see file header.
 import { uiMessageStreamResponse } from '../../../loopzero/src/server/define/ui-message-stream-response.js'

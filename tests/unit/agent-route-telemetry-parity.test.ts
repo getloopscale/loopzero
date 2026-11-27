@@ -15,7 +15,7 @@
  * lifecycle is a real `PluginRunner` with the real observability plugin registered on it; and every
  * assertion reads the serialized OTLP body the exporter would have POSTed.
  *
- * Only `@getloopscale/loopzero-agents` is mocked — the LLM runtime. Nothing below is a claim about a model.
+ * Only `loopzero-agents` is mocked — the LLM runtime. Nothing below is a claim about a model.
  */
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
@@ -34,7 +34,7 @@ async function* scriptedRun(): AsyncGenerator {
   yield { type: 'finish' }
 }
 
-vi.mock('@getloopscale/loopzero-agents', () => ({
+vi.mock('loopzero-agents', () => ({
   compileAgentModule: () => ({ tools: [], agents: {}, model: MODEL }),
   // loopzero#663 — the HTTP/CLI entry points call the disk-boundary name. A double that offers only
   // `compileAgentModule` stops intercepting the moment the SUT stops calling it, and a double that

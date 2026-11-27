@@ -3,7 +3,7 @@ import {
   projectEnvStepWith,
   type BootstrapContext,
   type ProjectEnvRecord,
-} from '@getloopscale/loopzero-agents/config'
+} from 'loopzero-agents/config'
 
 import { installAuthHome } from '../auth/index.js'
 import { installConfiguredHome, resolveEffectiveConfig } from '../config/index.js'

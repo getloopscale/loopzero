@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { Box, Text } from 'ink'
 
-import { HookReviewPrompt, WorkspaceTrustPrompt } from '@getloopscale/loopzero-tui'
+import { HookReviewPrompt, WorkspaceTrustPrompt } from 'loopzero-tui'
 import { APPROVAL_KEY_HINT } from '../formatting/index.js'
 
 import type { ApprovalMode } from '../consent/index.js'

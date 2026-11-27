@@ -4,7 +4,7 @@
  * ## The defect this closes
  *
  * `buildHookHandlers` warns that an unwired event's handler "does not exist **yet**". Measured
- * 2026-09-10 against `@getloopscale/loopzero-sdk` 4.52.1, "yet" is wrong for two of the three and misleading for
+ * 2026-09-10 against `loopzero-sdk` 4.52.1, "yet" is wrong for two of the three and misleading for
  * the third:
  *
  * - `transform_llm_output` — `Guardrail.checkOutput` returning `action: 'redact'` already replaces

@@ -18,7 +18,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
-import { runProjectsGC } from '@getloopscale/loopzero-agents/session'
+import { runProjectsGC } from 'loopzero-agents/session'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { claimRoot, OWNER, LOOPCODE_MARKER } from '../../../src/session/gc/root-ownership.js'

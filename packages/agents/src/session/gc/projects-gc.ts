@@ -1,14 +1,14 @@
 import { readdirSync, readFileSync, rmdirSync, statSync, unlinkSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 
-import { Agent } from '@getloopscale/loopzero-sdk'
+import { Agent } from 'loopzero-sdk'
 import {
   classifySessionArtifact,
   encodeProjectDir,
   legacyTranscriptPath,
   sessionHasWriter,
   transcriptPath,
-} from '@getloopscale/loopzero-sdk/persistence'
+} from 'loopzero-sdk/persistence'
 
 import { classifyProjects, type FsSeam, type LivenessVerdict } from '../liveness-oracle.js'
 import { protectedTranscriptPaths } from '../session-lifecycle.js'

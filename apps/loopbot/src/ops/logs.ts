@@ -1,10 +1,10 @@
 import { existsSync, readFileSync } from 'node:fs'
 import type { Writable } from 'node:stream'
 
-import { redactSecrets } from '@getloopscale/loopzero-gateway'
-import { serviceBackend, UnsupportedPlatformError } from '@getloopscale/loopzero-host/service'
+import { redactSecrets } from 'loopzero-gateway'
+import { serviceBackend, UnsupportedPlatformError } from 'loopzero-host/service'
 
-import { maskSecrets } from '@getloopscale/loopzero-gateway'
+import { maskSecrets } from 'loopzero-gateway'
 import { loadConfiguration } from '../config-file.js'
 import { describeError } from '../control-plane/errors.js'
 import { UsageError } from '../cli-args.js'

@@ -51,7 +51,7 @@ npx create-loopzero my-app --surface=desktop    # desktop (Tauri) — channel tr
 | `--yes` | Take the recommended defaults, skip the prompts |
 | `--template=<name>` | Template to use (default `default`) |
 | `--surface=<web\|tui\|desktop\|cli>` | App surface (default `web`) |
-| `--bare` | Minimal app: no agent, no `@getloopscale/loopzero-*` runtime deps, a plain Hello LoopZero page |
+| `--bare` | Minimal app: no agent, no `loopzero-*` runtime deps, a plain Hello LoopZero page |
 | `--skip-install` | Write the files, skip the install |
 | `--disable-git` | Skip `git init` |
 | `--use-npm` / `--use-pnpm` / `--use-yarn` / `--use-bun` | Pick the package manager |

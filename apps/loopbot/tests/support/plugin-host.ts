@@ -1,4 +1,4 @@
-import type { PluginContext } from '@getloopscale/loopzero-sdk'
+import type { PluginContext } from 'loopzero-sdk'
 
 import type { GeneralPlugin } from '../../src/tools/general-plugin.js'
 

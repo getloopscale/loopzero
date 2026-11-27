@@ -55,9 +55,9 @@ What the five did **not** cover is listed at the end of that note: no gateway co
    `readpool`, `lockguard`, `repair`, `portability`. **This is session durability, and no PIECE
    mentions it.** OBJ-4 covers what the agent remembers about the user; nothing covers what a
    session preserves about itself.
-4. **`mcp`** — both directions: Hermes as MCP client and as MCP server. `@getloopscale/loopzero-agents` has MCP;
+4. **`mcp`** — both directions: Hermes as MCP client and as MCP server. `loopzero-agents` has MCP;
    the parity question is which direction and whether it is at parity.
-5. **`delegate_task` / sub-agents.** `@getloopscale/loopzero-agents` has delegation and A2A/ACP. Unmeasured
+5. **`delegate_task` / sub-agents.** `loopzero-agents` has delegation and A2A/ACP. Unmeasured
    against theirs.
 
 ### Tier 2 — **CLOSED 2026-09-18** · see `hermes-tier2-security-surface.md`
@@ -80,9 +80,9 @@ shape: **98.8% of tokens are prompt cache, not conversation.**
 7. **`security`** — OSV.dev audit of venv, plugins AND MCP servers.
 8. **`approvals`** — mining approval history into allowlist proposals; the learning half of the gate.
 9. **`hooks`** — shell-script hooks, i.e. the user's own extension point.
-10. **`plugins`** + `plugin-catalog/` — a distribution surface we have as `@getloopscale/loopzero-plugin-*`.
+10. **`plugins`** + `plugin-catalog/` — a distribution surface we have as `loopzero-plugin-*`.
 11. **`browser` / `computer-use`** — 20+ browser tools and a cua-driver backend.
-12. **`tts` / voice** — `@getloopscale/loopzero-plugin-voice` exists; parity unmeasured.
+12. **`tts` / voice** — `loopzero-plugin-voice` exists; parity unmeasured.
 
 ### Tier 3 — read for completeness, unlikely to change a decision
 

@@ -49,7 +49,7 @@ export const WIRE_DATA_PART_PREFIX = 'data-'
  * same reason (`render-terminal.ts`: "a FRAMEWORK signal carried as a `data-*` part, not agent
  * output").
  *
- * Exported so the producer (`@getloopscale/loopzero-agents`) and the reader name it once. Two ends agreeing on a
+ * Exported so the producer (`loopzero-agents`) and the reader name it once. Two ends agreeing on a
  * string literal by coincidence is how a wire silently stops carrying something.
  */
 export const WIRE_APPROVAL_DETAIL_PART = 'data-approval'
@@ -67,6 +67,6 @@ export const WIRE_TOOL_REFUSAL_PART = 'data-tool-refusal'
  *
  * `{ type: 'data-error-code', data: { code } }`. The code cannot ride on the `error` chunk itself
  * (`ai`'s strict schema rejects extra keys), so it travels as its own part. Exported so the
- * producer (`@getloopscale/loopzero-agents`) and the reader (`createWireReader`) name it once.
+ * producer (`loopzero-agents`) and the reader (`createWireReader`) name it once.
  */
 export const WIRE_ERROR_CODE_PART = 'data-error-code'

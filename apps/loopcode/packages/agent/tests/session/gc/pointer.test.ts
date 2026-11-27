@@ -8,8 +8,8 @@ import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
-import { transcriptPath } from '@getloopscale/loopzero-agents/persistence'
-import { protectedTranscriptPaths, sessionPointerPath } from '@getloopscale/loopzero-agents/session'
+import { transcriptPath } from 'loopzero-agents/persistence'
+import { protectedTranscriptPaths, sessionPointerPath } from 'loopzero-agents/session'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const cwd = '/p'

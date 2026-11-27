@@ -1,5 +1,5 @@
 /**
- * `runAgentEvals` ships from `@getloopscale/loopzero-agents/evals`, not from the root entry (B-413).
+ * `runAgentEvals` ships from `loopzero-agents/evals`, not from the root entry (B-413).
  *
  * The root bundle sits about 2.6 KB under its 42 000-byte cap, and evaluating an agent is
  * development-time work most apps never import, so the runner gets its own subpath the way the A2A

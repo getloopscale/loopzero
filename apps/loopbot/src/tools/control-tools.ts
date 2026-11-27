@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto'
 
-import { createQuestionTool, createTaskCompleteTool, createTaskDeclareTool } from '@getloopscale/loopzero-agents/tools'
-import type { TaskRegistry } from '@getloopscale/loopzero-agents/tools'
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import { createQuestionTool, createTaskCompleteTool, createTaskDeclareTool } from 'loopzero-agents/tools'
+import type { TaskRegistry } from 'loopzero-agents/tools'
+import type { CustomTool } from 'loopzero-sdk'
 
 /**
  * What the model reads of `question` on a `/control` agent: a `/control` turn is one socket request

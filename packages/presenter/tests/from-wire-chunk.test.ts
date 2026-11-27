@@ -10,7 +10,7 @@ import { WIRE_CHUNK_TYPES, type WireChunk } from '../src/wire/chunk-schema.js'
  * ## The gap this closes
  *
  * The presenter normalises agent output into `AgentOutputEvent` and ships three presenters plus a
- * registry. Its only source translators consumed RAW `@getloopscale/loopzero-sdk` messages — but every embedded
+ * registry. Its only source translators consumed RAW `loopzero-sdk` messages — but every embedded
  * consumer drives a transport, which produces `WireChunk`, already translated. There was no
  * `WireChunk → AgentOutputEvent` door, so the surface that actually receives the stream never
  * entered the canonical event.

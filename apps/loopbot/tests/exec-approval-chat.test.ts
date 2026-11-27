@@ -2,8 +2,8 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import type { MessageEvent } from '@getloopscale/loopzero-gateway'
-import type { AgentOptions, Plugin } from '@getloopscale/loopzero-sdk'
+import type { MessageEvent } from 'loopzero-gateway'
+import type { AgentOptions, Plugin } from 'loopzero-sdk'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { createOwnerPolicyHook } from '../src/authorization/owner-policy-hook.js'

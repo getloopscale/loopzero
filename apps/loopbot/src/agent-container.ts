@@ -1,6 +1,6 @@
 import 'reflect-metadata'
 
-import { createAgentBoundary } from '@getloopscale/loopzero-di-agent'
+import { createAgentBoundary } from 'loopzero-di-agent'
 
 /**
  * The agent container the composition root wires its concretes into (`rules/architecture.md` § 1:
@@ -19,7 +19,7 @@ import { createAgentBoundary } from '@getloopscale/loopzero-di-agent'
  * the scope exists to provide, inverted. The caller declares the request; everything resolved
  * inside it shares one agent.
  *
- * Decorators are deliberately absent. `@getloopscale/loopzero-di-agent` publishes sixteen, and its own README
+ * Decorators are deliberately absent. `loopzero-di-agent` publishes sixteen, and its own README
  * records — measured 2026-09-17 across every repository in the ecosystem — that fourteen are read
  * by nothing, anywhere; `@Workflow` and `@Step` are the two with a consumer, and that consumer
  * lives inside `di-agent` itself. A declaration this code carried would compile, record metadata,

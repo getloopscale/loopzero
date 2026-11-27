@@ -79,7 +79,7 @@ fn approve(
 }
 
 /// Stop the in-flight turn: kill the live sidecar, so the awaiting `run_turn` sees `Terminated` and
-/// resolves. The webview's `@getloopscale/loopzero-tauri` source invokes it on abort (`cancelCommand`). With no
+/// resolves. The webview's `loopzero-tauri` source invokes it on abort (`cancelCommand`). With no
 /// sidecar running it does nothing.
 #[tauri::command]
 fn cancel_turn(state: State<'_, SidecarState>) -> Result<(), String> {

@@ -1,4 +1,4 @@
-import { type InlineSkill, Skill } from '@getloopscale/loopzero-sdk'
+import { type InlineSkill, Skill } from 'loopzero-sdk'
 
 /**
  * OC-73 (B-390, REQ-12): a skill the agent wrote stays inactive until its example has run and

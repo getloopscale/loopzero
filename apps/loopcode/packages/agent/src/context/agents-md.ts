@@ -1,4 +1,4 @@
-import { loadInstructionWalk } from '@getloopscale/loopzero-agents/config'
+import { loadInstructionWalk } from 'loopzero-agents/config'
 import { basename, dirname, resolve } from 'node:path'
 
 type WarnFn = (message: string) => void
@@ -6,7 +6,7 @@ type WarnFn = (message: string) => void
 const MAX_CHARS = 64_000
 const SEPARATOR = '\n\n--- project-doc ---\n\n'
 /**
- * The upward walk is the framework's: `loadInstructionWalk` in `@getloopscale/loopzero-agents/config` climbs from
+ * The upward walk is the framework's: `loadInstructionWalk` in `loopzero-agents/config` climbs from
  * the working directory to the git root, strips frontmatter, expands `@file.md` imports inside a
  * containment root and keeps the public and `.local` chains independent. This file no longer
  * walks a directory.
@@ -113,7 +113,7 @@ export interface InstructionCut {
 /**
  * The composed persona, and what fitting it cost.
  *
- * The name and the shape follow `@getloopscale/loopzero-agents`, which publishes a `ComposedInstructions`
+ * The name and the shape follow `loopzero-agents`, which publishes a `ComposedInstructions`
  * for the same job. Its trimming semantics differ from ours and are deliberately not adopted
  * here; the vocabulary for REPORTING a cut was already designed, and a third one would be the
  * reinvention Rule 9 is about.
@@ -174,7 +174,7 @@ function renderParts(parts: ProjectDocParts): string {
 
 /**
  * Composes the LoopCode system prompt. Named apart from the framework's `composeInstructions`
- * (`@getloopscale/loopzero-agents/config`) because it behaves differently in three ways:
+ * (`loopzero-agents/config`) because it behaves differently in three ways:
  *  - the base is never cut: when it alone exceeds the ceiling it is returned whole, with a warning;
  *    the framework truncates it;
  *  - one cut is reported for all rules (`rules`, user and project summed), which

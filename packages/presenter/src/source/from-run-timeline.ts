@@ -1,4 +1,4 @@
-import type { InteractionUpdate } from '@getloopscale/loopzero-sdk'
+import type { InteractionUpdate } from 'loopzero-sdk'
 
 import type { AgentOutputEvent } from '../agent-output-event.js'
 

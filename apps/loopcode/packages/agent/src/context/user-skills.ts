@@ -1,8 +1,8 @@
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
-import { discoverSkills, loadSkillInstructions } from '@getloopscale/loopzero-sdk/skills'
-import type { InlineSkill } from '@getloopscale/loopzero-sdk'
+import { discoverSkills, loadSkillInstructions } from 'loopzero-sdk/skills'
+import type { InlineSkill } from 'loopzero-sdk'
 
 import { DEFAULT_HOME_DIR } from '../config/home-dir.js'
 
@@ -25,7 +25,7 @@ import { DEFAULT_HOME_DIR } from '../config/home-dir.js'
  * `InlineSkill` requires `instructions`, and `discoverSkills` deliberately does not return the body
  * — its docblock states *"the skill BODY is never included"*, a contract worth preserving so a
  * catalog still fits in a prompt. `loadSkillInstructions` is the door upstream published for exactly
- * this (getloopscale/loopzero-sdk, shipped in `@getloopscale/loopzero-sdk@5.1.0`). Splitting frontmatter from body by
+ * this (getloopscale/loopzero-sdk, shipped in `loopzero-sdk@5.1.0`). Splitting frontmatter from body by
  * hand was the alternative and is a second reader of a convention this module has one parser for —
  * it would fail SILENTLY if the format moved, with the frontmatter landing inside the instructions
  * and nothing saying so.

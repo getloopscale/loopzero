@@ -7,7 +7,7 @@ const PKG_ROOT = resolve(import.meta.dirname, '../../')
 describe('T1.1 — Package scaffold', () => {
   it('test_scaffold_package_json_has_correct_fields', () => {
     const pkg = JSON.parse(readFileSync(resolve(PKG_ROOT, 'package.json'), 'utf8'))
-    expect(pkg.name).toBe('@getloopscale/loopzero-http')
+    expect(pkg.name).toBe('loopzero-http')
     expect(pkg.version).toMatch(/^\d+\.\d+\.\d+/)
     expect(pkg.type).toBe('module')
     expect(pkg.peerDependencies).toHaveProperty('reflect-metadata')

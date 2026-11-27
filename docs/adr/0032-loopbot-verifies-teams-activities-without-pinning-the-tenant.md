@@ -9,7 +9,7 @@
 
 D4 of the plan built the Teams verifier as
 `teamsActivityVerifier({ clientId: LOOPBOT_TEAMS_CLIENT_ID, tenantId: LOOPBOT_TEAMS_TENANT_ID })`.
-The README of `@getloopscale/loopzero-gateway-teams` 0.3.0, the version the app installs, says what that does on
+The README of `loopzero-gateway-teams` 0.3.0, the version the app installs, says what that does on
 the Bot Framework path (section "Two refusals follow from Microsoft's tokens"):
 
 > A verifier configured with `tenantId` refuses every Bot Framework activity whose token carries no

@@ -3,8 +3,8 @@ import type {
   CompatSurface as SdkCompatSurface,
   SettingSource,
   TrustPosture,
-} from '@getloopscale/loopzero-sdk'
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+} from 'loopzero-sdk'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 import { currentOperatorPolicy } from '../config/operator-policy.js'
 
@@ -31,7 +31,7 @@ import { currentOperatorPolicy } from '../config/operator-policy.js'
  *
  * ## The evidence is the SDK's, not one invented here
  *
- * `TrustPosture` is `@getloopscale/loopzero-sdk`'s own trust primitive, and `recordWiring`'s doc says *"a posture
+ * `TrustPosture` is `loopzero-sdk`'s own trust primitive, and `recordWiring`'s doc says *"a posture
  * is the only thing in this package that retains a capability"*. A bespoke type would make two trust
  * grammars coexist and drift apart (ADR 0063).
  */
@@ -167,7 +167,7 @@ export interface SettingSourcesSelection {
      * its `hooks.json` executes shell, so "take the skills, refuse the hooks" is the ordinary thing
      * to want — and before this the only choices were all of it or none of it.
      *
-     * Requires `@getloopscale/loopzero-sdk >= 5.4.0`, which is where the narrowed form landed. On an older SDK the
+     * Requires `loopzero-sdk >= 5.4.0`, which is where the narrowed form landed. On an older SDK the
      * runtime drops an unrecognised shape in SILENCE, so declaring it there would import nothing at
      * all rather than importing less — refused at resolve time instead.
      */

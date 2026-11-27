@@ -10,7 +10,7 @@
  * `ANALYST_TOOLS` is the test that already existed and already passed while the bug was live —
  * re-asserting it here would reproduce the blind spot rather than close it.
  */
-import { effectiveToolNames } from '@getloopscale/loopzero-sdk'
+import { effectiveToolNames } from 'loopzero-sdk'
 import { describe, expect, it } from 'vitest'
 
 import { ToolRegistry, resolveToolScope } from '../../src/tools/index.js'
@@ -22,7 +22,7 @@ const registry = (): ToolRegistry =>
 describe('#80 — the analyst does not carry a builtin it was never granted', () => {
   it('test_the_effective_catalog_holds_no_shell', () => {
     // #583 — the assertion this file wanted from the start, and could not make until
-    // `@getloopscale/loopzero-sdk@5.2.0` published `effectiveToolNames`. The two arms below assert the INPUTS
+    // `loopzero-sdk@5.2.0` published `effectiveToolNames`. The two arms below assert the INPUTS
     // (the declared list, the withholding field); this one asserts the OUTPUT — what the runtime
     // will actually put in front of the model.
     //
@@ -63,7 +63,7 @@ describe('#80 — the analyst does not carry a builtin it was never granted', ()
     // Upstream #583, and the reason `analystSpec` exists as a separate function.
     //
     // `SubAgent.create` returns `{ name, description, inputSchema, handler }` and closes the spec
-    // inside the handler. In `@getloopscale/loopzero-sdk@5.2.0` that object satisfied `AgentOptions` BY VACUITY —
+    // inside the handler. In `loopzero-sdk@5.2.0` that object satisfied `AgentOptions` BY VACUITY —
     // every field optional — so `effectiveToolNames` answered `{ names: ["shell"], unresolved: [] }`
     // for it: a plausible wrong answer asserting completeness, about an object it never described.
     // Reported from here and fixed in `5.2.1`, which now refuses it.

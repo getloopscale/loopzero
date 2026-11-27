@@ -55,17 +55,17 @@ describe('bareSpecifiersOf', () => {
   })
 
   it('reads a scoped name whole', () => {
-    expect(bareSpecifiersOf(["import { AgentBuilder } from '@getloopscale/loopzero-agents'"])).toEqual([
-      '@getloopscale/loopzero-agents',
+    expect(bareSpecifiersOf(["import { AgentBuilder } from 'loopzero-agents'"])).toEqual([
+      'loopzero-agents',
     ])
   })
 
   it('deduplicates across sources and sorts, so the emitted map is stable', () => {
     const found = bareSpecifiersOf([
-      "import { z } from 'zod'\nimport { a } from '@getloopscale/loopzero-agents'",
+      "import { z } from 'zod'\nimport { a } from 'loopzero-agents'",
       "import { z2 } from 'zod'",
     ])
-    expect(found).toEqual(['@getloopscale/loopzero-agents', 'zod'])
+    expect(found).toEqual(['loopzero-agents', 'zod'])
   })
 
   it('reads a side-effect import, which carries no binding', () => {

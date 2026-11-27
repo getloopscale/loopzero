@@ -2,7 +2,7 @@ import { describe, expectTypeOf, it } from 'vitest'
 import type {
   WireTransport as ChatTransport,
   WireMessage as UIMessage,
-} from '@getloopscale/loopzero-presenter/wire'
+} from 'loopzero-presenter/wire'
 
 import type { ChannelTransport } from '../../packages/agents/src/client/channel-transport.js'
 import type { HttpTransport } from '../../packages/agents/src/client/http-transport.js'

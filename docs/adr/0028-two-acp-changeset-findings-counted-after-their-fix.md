@@ -15,7 +15,7 @@ with two blocking ids:
 Both release notes said a stdout line that breaks the ACP protocol rejects the call with
 `AcpTransportClosedError` (reason `broke the ACP protocol: ...`). Since `1b4769d9` and `c324f68a` the
 tool passes the client's typed error through, so the call rejects with `AcpProtocolError` from
-`@getloopscale/loopzero-agents`. A consumer writing a `catch` from the CHANGELOG would have missed every protocol
+`loopzero-agents`. A consumer writing a `catch` from the CHANGELOG would have missed every protocol
 break.
 
 `534e7149` rewrote both notes to name `AcpProtocolError` (code `ACP_PROTOCOL_ERROR`, carrying the

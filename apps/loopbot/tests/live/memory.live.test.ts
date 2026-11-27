@@ -3,8 +3,8 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { Agent } from '@getloopscale/loopzero-sdk'
-import type { AgentOptions } from '@getloopscale/loopzero-sdk'
+import { Agent } from 'loopzero-sdk'
+import type { AgentOptions } from 'loopzero-sdk'
 import { describe, expect, it, vi } from 'vitest'
 
 import { createChannelAgentFactory } from '../../src/control-plane/agent-factory.js'

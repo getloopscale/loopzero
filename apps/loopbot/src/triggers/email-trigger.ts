@@ -1,7 +1,7 @@
-import type { BasePlatformAdapter, GatewayHook, PlatformName } from '@getloopscale/loopzero-gateway'
+import type { BasePlatformAdapter, GatewayHook, PlatformName } from 'loopzero-gateway'
 
 import type { EventWithAgent } from './event-agent.js'
-import { createEventRun } from '@getloopscale/loopzero-gateway-agent'
+import { createEventRun } from 'loopzero-gateway-agent'
 import { leaseFrom } from './event-agent.js'
 import type { EmailTriggerSettings } from './trigger-settings.js'
 

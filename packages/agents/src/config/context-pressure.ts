@@ -1,15 +1,15 @@
 // Imported from the SDK directly, not from this package's own barrel: these files now LIVE in
-// `@getloopscale/loopzero-agents`, so `from '@getloopscale/loopzero-agents'` would be a package self-reference (and a cycle
+// `loopzero-agents`, so `from 'loopzero-agents'` would be a package self-reference (and a cycle
 // through `src/index.ts`). The barrel re-exports the same SDK symbols for consumers; inside the
 // package we reach the source.
-import { resolveEffectiveContextWindow } from '@getloopscale/loopzero-sdk/compaction'
-// These modules moved from `loopzero` into `@getloopscale/loopzero-agents`, and this package enforces an
+import { resolveEffectiveContextWindow } from 'loopzero-sdk/compaction'
+// These modules moved from `loopzero` into `loopzero-agents`, and this package enforces an
 // invariant the web package does not: no exported error class extends plain `Error`. A class
 // outside the `LoopZeroAgentError` hierarchy is invisible to `isTransientError` and to any
 // consumer catching `instanceof LoopZeroAgentError` — the exact defect U-11 measured across ten
 // classes. `tests/unit/error-taxonomy.test.ts` caught all three the moment they crossed the
 // boundary, which is the guard working.
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 /**
  * M74 — context pressure: the fraction of the window a run has consumed.

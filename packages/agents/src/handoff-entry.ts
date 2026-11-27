@@ -1,9 +1,9 @@
 /**
- * `@getloopscale/loopzero-agents/handoff` — a conversation one agent can hand to another, so the next turn is
+ * `loopzero-agents/handoff` — a conversation one agent can hand to another, so the next turn is
  * answered by the receiver.
  *
  * A subpath rather than a member of the root barrel: it is an app-facing orchestrator most agents
- * never import, and the root bundle sits close to its cap (B-410). It is not `@getloopscale/loopzero-sdk-handoff`,
+ * never import, and the root bundle sits close to its cap (B-410). It is not `loopzero-sdk-handoff`,
  * which is call-and-return: there the caller keeps the turn.
  */
 export { createHandoffConversation, HandoffError } from './handoff/handoff-conversation.js'

@@ -44,7 +44,7 @@
  * First veto wins; `undefined` falls through. No helper ships for this: it is one line, and a
  * `composePreToolCall` would be a second way to do what `??` already does.
  */
-import type { PermissionMode } from '@getloopscale/loopzero-sdk'
+import type { PermissionMode } from 'loopzero-sdk'
 
 import { recordRefusal } from '../bridge/refusal-ledger.js'
 import { debugLog } from '../debug-log.js'
@@ -52,14 +52,14 @@ import { debugLog } from '../debug-log.js'
 import type { PermissionQuery, PermissionStore } from './permission-store.js'
 
 /**
- * Minimal shape mirrored from `@getloopscale/loopzero-sdk`.
+ * Minimal shape mirrored from `loopzero-sdk`.
  *
  * The reason used to read "type-only, no runtime import, so the SDK peer stays optional", and that
  * does not justify mirroring anything: `bridge/hook-handlers.ts` imports these very two SDK types
  * (`PreToolCallContext`, `PreToolCallDecision`) with `import type` and costs the optional peer
  * nothing. A type-only import IS type-only.
  *
- * The real reason is the NAME, and it is written out three paragraphs down: `@getloopscale/loopzero-sdk` already
+ * The real reason is the NAME, and it is written out three paragraphs down: `loopzero-sdk` already
  * exports `PermissionGateContext` with a different shape, so a consumer importing both would get a
  * duplicate identifier or silently the wrong one. What is mirrored here is also a deliberate
  * SUBSET — the fields this gate reads — rather than a copy kept in step with the SDK's.
@@ -68,7 +68,7 @@ import type { PermissionQuery, PermissionStore } from './permission-store.js'
  * assignment this docblock instructs a consumer to make is pinned by
  * `tests/type/the-grant-gate-fits-the-hook-it-is-for.test-d.ts`.
  *
- * NOT named `PermissionGateContext`: `@getloopscale/loopzero-sdk` already exports a type by that name, with a
+ * NOT named `PermissionGateContext`: `loopzero-sdk` already exports a type by that name, with a
  * different shape (`{ toolName, mode }`), alongside `PermissionGate`, `PermissionGateDecision`,
  * `PermissionEngine` and `PermissionPlugin`. A consumer importing both would get a duplicate
  * identifier, or silently the wrong shape.

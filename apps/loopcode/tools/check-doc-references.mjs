@@ -109,7 +109,7 @@ export function danglingReferences(paths, { exists = existsSync, ignored = isIgn
  * A contributor following that row gets an unresolved specifier, which is exactly what this guard
  * exists to prevent — the extension is not new scope, it is the scope the guard already claimed.
  *
- * Scoped to `@loopcode/` deliberately. `@getloopscale/loopzero-agents/persistence` is a real, resolvable subpath
+ * Scoped to `@loopcode/` deliberately. `loopzero-agents/persistence` is a real, resolvable subpath
  * of an upstream dependency whose exports map is not ours to audit; treating it as ours would make
  * the guard report a dependency's surface as this repository's defect.
  */

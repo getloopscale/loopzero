@@ -6,7 +6,7 @@
  * Builds the component tree the SSR renderer walks.
  *
  * React is loaded via dynamic `import('react')` because it is an
- * optional peerDep of @getloopscale/loopzero-http (EC-2).
+ * optional peerDep of loopzero-http (EC-2).
  */
 
 import type * as ReactTypes from 'react'

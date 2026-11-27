@@ -1,17 +1,17 @@
-import type { InteractionUpdate } from '@getloopscale/loopzero-sdk'
+import type { InteractionUpdate } from 'loopzero-sdk'
 
 import type { AgentOutputEvent } from '../agent-output-event.js'
 
 /**
- * `fromSdk` (M49) — the SINGLE source translator: `@getloopscale/loopzero-sdk` output → the canonical
+ * `fromSdk` (M49) — the SINGLE source translator: `loopzero-sdk` output → the canonical
  * {@link AgentOutputEvent}. Every presenter (web / terminal / json) consumes the result, so the SDK is
  * parsed ONCE instead of each surface re-translating it (the duplication this layer removes).
  *
- * Ported faithfully from `@getloopscale/loopzero-agents/bridge/event-translator.ts` (the proven web-path logic), including
+ * Ported faithfully from `loopzero-agents/bridge/event-translator.ts` (the proven web-path logic), including
  * its exit-code rule (loopzero#388): the SDK ships every finished tool call as `status: "completed"` and
  * reports failure through `result.exitCode`, so a non-zero code is an error result. But
  * emitting the NARROW pure-output event: framework concerns (run-lifecycle, HITL approval, checkpoints,
- * devtools artifacts) are NOT SDK output and are layered by `@getloopscale/loopzero-agents` on top (ADR-4), so they are
+ * devtools artifacts) are NOT SDK output and are layered by `loopzero-agents` on top (ADR-4), so they are
  * intentionally NOT produced here.
  */
 

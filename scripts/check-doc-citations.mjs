@@ -131,7 +131,7 @@ export function extractCitations(text) {
 /**
  * #832 — `ADR-NNNN` references, which this gate did not look at.
  *
- * `README.md` justified the most consequential API decision in `@getloopscale/loopzero-agents` — agent authoring is
+ * `README.md` justified the most consequential API decision in `loopzero-agents` — agent authoring is
  * builder-only — by citing `ADR-0043`. `docs/adr/` holds four documents and none is 0043: the internal
  * decision trail was deliberately removed from the published tree (`1555f4ff5`), and the citation
  * pointing INTO it was not updated with it. A `grep -c "ADR"` over this script returned 0, so the one

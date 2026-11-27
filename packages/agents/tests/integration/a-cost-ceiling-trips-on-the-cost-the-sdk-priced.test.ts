@@ -7,14 +7,14 @@
  * could never trip (review F-wire-1). getloopscale/loopzero#969 (B-419) made the adapter read
  * `amountUsd`; these tests pin the two together.
  *
- * Only `@getloopscale/loopzero-sdk` is mocked. The runner gets no `streamFactory`, so each round goes through the
+ * Only `loopzero-sdk` is mocked. The runner gets no `streamFactory`, so each round goes through the
  * real `createSdkAgentStream`, whose terminal `done` is built from `Run.wait()`'s `CostBreakdown`.
  * Each round yields a completed tool call so the loop asks for another round, the shape of
  * `loop-session-history.test.ts`.
  */
 import 'reflect-metadata'
 
-import type { CostBreakdown } from '@getloopscale/loopzero-sdk'
+import type { CostBreakdown } from 'loopzero-sdk'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const h = vi.hoisted(() => ({
@@ -23,7 +23,7 @@ const h = vi.hoisted(() => ({
   sends: 0,
 }))
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Tool: { create: (spec: unknown) => spec },
   Agent: {
     getOrCreate: vi.fn(async (id: string) => ({

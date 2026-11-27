@@ -1,5 +1,5 @@
 /**
- * #1783: does `@getloopscale/loopzero-sdk` honour an HTTP MCP server's `auth`? These tests drive a real SDK agent,
+ * #1783: does `loopzero-sdk` honour an HTTP MCP server's `auth`? These tests drive a real SDK agent,
  * built from LoopBot's own options, against a loopback MCP server that answers `tools/list` only
  * with a bearer, and a loopback provider stub. The bearer is a stored OAuth token (`setTokens`), so
  * no browser flow runs.
@@ -10,8 +10,8 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { Agent } from '@getloopscale/loopzero-sdk'
-import { setTokens } from '@getloopscale/loopzero-sdk/mcp-auth'
+import { Agent } from 'loopzero-sdk'
+import { setTokens } from 'loopzero-sdk/mcp-auth'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { loopBotAgentOptions } from '../src/agent/create-agent.js'

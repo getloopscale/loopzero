@@ -30,6 +30,7 @@ function projectWithAgentAt(agentFile: string): string {
   copyFileSync(SCAFFOLD_CONFIG, join(dir, 'loopzero.config.ts'))
   writeFileSync(join(dir, 'package.json'), '{ "type": "module" }\n')
   mkdirSync(join(dir, 'node_modules'), { recursive: true })
+  mkdirSync(join(dir, 'node_modules'), { recursive: true })
   symlinkSync(resolve(REPO, 'packages/loopzero'), join(dir, 'node_modules/loopzero'), 'dir')
   const agentPath = join(dir, AGENTS, agentFile)
   mkdirSync(dirname(agentPath), { recursive: true })

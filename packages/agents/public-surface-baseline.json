@@ -1,5 +1,5 @@
 {
-  "package": "@getloopscale/loopzero-agents",
+  "package": "loopzero-agents",
   "entries": {
     ".": {
       "names": {
@@ -24723,7 +24723,7 @@
         },
         "PtyInteractiveBackendOptions": {
           "tier": "stable",
-          "declaration": "type PtyInteractiveBackendOptions = '`PtyInteractiveBackendOptions` moved to @getloopscale/loopzero-agents-pty — npm install @getloopscale/loopzero-agents-pty and import it from there (getloopscale/loopzero#460)';",
+          "declaration": "type PtyInteractiveBackendOptions = '`PtyInteractiveBackendOptions` moved to loopzero-agents-pty — npm install loopzero-agents-pty and import it from there (getloopscale/loopzero#460)';",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],

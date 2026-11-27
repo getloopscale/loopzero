@@ -1,9 +1,9 @@
-import type { CustomTool, McpServerConfig, MemorySettings, Plugin } from '@getloopscale/loopzero-sdk'
+import type { CustomTool, McpServerConfig, MemorySettings, Plugin } from 'loopzero-sdk'
 import { createACPTool } from 'loopzero/server/agent'
-import { assistantAgentTools, assistantWorkerTools } from '@getloopscale/loopzero-agents/presets'
-import type { ToolScope } from '@getloopscale/loopzero-agents/tool-scope'
-import { createScreenshotLogbookTool } from '@getloopscale/loopzero-sdk-tools/screenshot-logbook'
-import { createShellTool, createWebSearchTool } from '@getloopscale/loopzero-agents/tools'
+import { assistantAgentTools, assistantWorkerTools } from 'loopzero-agents/presets'
+import type { ToolScope } from 'loopzero-agents/tool-scope'
+import { createScreenshotLogbookTool } from 'loopzero-sdk-tools/screenshot-logbook'
+import { createShellTool, createWebSearchTool } from 'loopzero-agents/tools'
 
 import { widgetTool } from '../canvas/widget.js'
 import type { TurnAgent } from '../agent-port.js'
@@ -90,7 +90,7 @@ export function readOnlyTools(settings: ToolSettings): CustomTool[] {
 }
 
 /**
- * `scope.bind` for a factory whose sandbox option is typed by another copy of `@getloopscale/loopzero-sdk`.
+ * `scope.bind` for a factory whose sandbox option is typed by another copy of `loopzero-sdk`.
  * SDK 8 declares optional OpenTelemetry peers, which this app resolves differently from the
  * framework packages, so pnpm installs the SDK twice and the two `SandboxBackend` classes no longer
  * unify. The scope supplies the real values at run time; only the type identity differs.
@@ -100,7 +100,7 @@ function bindDuplicated<O>(scope: ToolScope, factory: (options: O) => CustomTool
 }
 
 /**
- * The tools of one agent, every one a published factory from `@getloopscale/loopzero-agents/tools`, bound to the
+ * The tools of one agent, every one a published factory from `loopzero-agents/tools`, bound to the
  * tool root and to the one sandbox backend built at start (plan D2, D3):
  *
  * - always the five read-only tools, and web search when a search key is set;

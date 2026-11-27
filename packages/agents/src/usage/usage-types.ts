@@ -5,7 +5,7 @@
  *
  * 1 715 LOC of observability and cost lived under `packages/loopzero/src/server/**`, and `loopzero` is
  * the Vite/React web framework. The only real product built on this stack depends on
- * `@getloopscale/loopzero-agents`, `@getloopscale/loopzero-tui` and `@getloopscale/loopzero-presenter`, and never on `loopzero` — a grep for
+ * `loopzero-agents`, `loopzero-tui` and `loopzero-presenter`, and never on `loopzero` — a grep for
  * `from 'loopzero` in it returns zero. So none of it was reachable, and what would have been is
  * HTTP-shaped.
  *

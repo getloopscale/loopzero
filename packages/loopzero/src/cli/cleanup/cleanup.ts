@@ -28,7 +28,7 @@ const DEFAULT_SKIP = ['.git', '.gitkeep', '.gitignore']
 
 /**
  * `.loopzero/` holds two unrelated things: what `loopzero build` writes (the default `distDir`), and
- * the agent context the framework and `@getloopscale/loopzero-sdk` read at runtime. These lists name the second
+ * the agent context the framework and `loopzero-sdk` read at runtime. These lists name the second
  * kind so the build stops deleting it (#1079) and the generated ignore files can tell the two apart
  * (#1075, #1069).
  */

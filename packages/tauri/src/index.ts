@@ -8,12 +8,12 @@ import {
 } from 'loopzero/client/core'
 
 /**
- * `@getloopscale/loopzero-tauri` (ADR-0055) — the desktop transport glue for LoopZero agents.
+ * `loopzero-tauri` (ADR-0055) — the desktop transport glue for LoopZero agents.
  *
  * The webview consumes the agent via the unified client (`ChannelTransport` M42 + `createAgentClient` M44 /
  * `useAgent` M41). This module turns the Tauri `Channel`/`invoke` push into a `ChannelPushSource` so the
- * webview app writes one call instead of hand-rolling the bridge. The UI is `@getloopscale/loopzero-ui` (the webview is a
- * browser); the runtime is `@getloopscale/loopzero-sdk` (in the sidecar — see `@getloopscale/loopzero-tauri/sidecar`). Core `loopzero`
+ * webview app writes one call instead of hand-rolling the bridge. The UI is `loopzero-ui` (the webview is a
+ * browser); the runtime is `loopzero-sdk` (in the sidecar — see `loopzero-tauri/sidecar`). Core `loopzero`
  * stays Tauri-agnostic — the `@tauri-apps/api` primitives are INJECTED here (ADR-0055 D3), never a hard dep.
  */
 
@@ -91,7 +91,7 @@ export function createTauriChannelSource(
  * Convenience: a standalone (no-React) agent client wired to the Tauri desktop transport. Equivalent to
  * `createAgentClient(new ChannelTransport({ source: createTauriChannelSource(core, opts) }), { context })`.
  * A React webview should instead use `useAgent(new ChannelTransport({ source: createTauriChannelSource(core) }))`
- * from `loopzero/client` (so it can render with `@getloopscale/loopzero-ui`).
+ * from `loopzero/client` (so it can render with `loopzero-ui`).
  */
 export function createTauriAgentClient<TInput = unknown>(
   core: TauriCore,

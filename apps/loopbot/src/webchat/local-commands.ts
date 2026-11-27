@@ -1,5 +1,5 @@
 
-import { createCommandRegistry, type CommandDefinition } from '@getloopscale/loopzero-agents/commands'
+import { createCommandRegistry, type CommandDefinition } from 'loopzero-agents/commands'
 
 import { CHAT_COMMANDS, infoReply } from '../channels/info-commands.js'
 import { THINKING_LEVELS, type ThinkingLevel } from '../agent/create-agent.js'

@@ -1,4 +1,4 @@
-import type { SDKAgent } from '@getloopscale/loopzero-sdk'
+import type { SDKAgent } from 'loopzero-sdk'
 import { expectTypeOf, it } from 'vitest'
 
 import type { TurnAgent, TurnRun } from '../src/agent-port.js'

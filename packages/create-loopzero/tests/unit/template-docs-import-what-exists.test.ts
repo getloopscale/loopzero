@@ -71,11 +71,9 @@ describe('the scaffold teaches imports that exist (#542, #79)', () => {
       // `[\w/-]+` inside an optional group is a nested quantifier the ReDoS lint refuses, and it is
       // right to: this runs over every template file. The subpath is captured as one flat class —
       // `/` is just another character in it — which needs no nesting and matches the same strings.
-      // Two alternatives, not one optional prefix: `(?:@getloopscale\/loopzero-)?loopzero?…` looked right and
-      // matched nothing scoped, because after `@getloopscale/loopzero-` the pattern still demanded `loopzeroki`.
-      // Caught by mutation — the un-mutated tree passed either way, which is what makes a
-      // mutation check the only thing that proves a guard guards.
-      const pattern = /import\s*\{([^}]*)\}\s*from\s*['"](@getloopscale\/loopzero-[\w-]+|loopzero[\w/-]*)['"]/g
+      // The packages are unscoped, so one class covers `loopzero`, `loopzero/<subpath>`,
+      // `loopzero-<name>` and `loopzero-<name>/<subpath>`; `resolveSpecifier` splits them.
+      const pattern = /import\s*\{([^}]*)\}\s*from\s*['"](loopzero[\w/-]*)['"]/g
       for (const match of text.matchAll(pattern)) {
         const names = match[1]
           .split(',')
@@ -106,9 +104,6 @@ describe('the scaffold teaches imports that exist (#542, #79)', () => {
    */
   it('every documented name is exported by the subpath it is imported from', () => {
     const PKG_ROOT = join(TEMPLATES, '../../loopzero')
-    const manifest = JSON.parse(readFileSync(join(PKG_ROOT, 'package.json'), 'utf8')) as {
-      exports: Record<string, { import?: string } | string>
-    }
 
     expect(
       existsSync(join(PKG_ROOT, 'dist', 'index.js')),
@@ -119,32 +114,42 @@ describe('the scaffold teaches imports that exist (#542, #79)', () => {
     // version of this test derived `dist/<subpath>.js` and reported eleven false offenders against
     // real files at `dist/<subpath>/index.js` — a gate wrong about its own subject, which is worse
     // than no gate because the noise is what gets it disabled.
-    const entryOf = (subpath: string): { root: string; file: string } | undefined => {
-      // A scoped sibling (`@getloopscale/loopzero-agents`) is a workspace package of its own — the fabricated
-      // `defineAgent` lived there, and the first version of this gate read only `loopzero`, so it
-      // could not see it. A blind spot in a gate is the defect it was written to prevent.
-      if (subpath.startsWith('@getloopscale/loopzero-')) {
-        const root = join(TEMPLATES, '../..', subpath.slice('@getloopscale/loopzero-'.length))
-        return { root, file: 'dist/index.js' }
+    /**
+     * Where a specifier's package lives in this workspace, and the export key it asks for.
+     *
+     * A sibling (`loopzero-agents`) is a workspace package of its own — the fabricated `defineAgent`
+     * lived there, and the first version of this gate read only `loopzero`, so it could not see it.
+     * A blind spot in a gate is the defect it was written to prevent. Its subpaths
+     * (`loopzero-agents/sandbox`) are read from ITS exports map, not from the framework's.
+     */
+    const resolveSpecifier = (specifier: string): { root: string; key: string } => {
+      const slash = specifier.indexOf('/')
+      const name = slash === -1 ? specifier : specifier.slice(0, slash)
+      const key = slash === -1 ? '.' : `./${specifier.slice(slash + 1)}`
+      const root =
+        name === 'loopzero' ? PKG_ROOT : join(TEMPLATES, '../..', name.slice('loopzero-'.length))
+      return { root, key }
+    }
+
+    const entryOf = (specifier: string): { root: string; file: string } | undefined => {
+      const { root, key } = resolveSpecifier(specifier)
+      const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+        exports?: Record<string, { import?: string } | string>
       }
-      const key = subpath === 'loopzero' ? '.' : `.${subpath.replace('loopzero', '')}`
-      const entry = manifest.exports[key]
+      const entry = manifest.exports?.[key]
       if (entry === undefined) return undefined
-      return { root: PKG_ROOT, file: typeof entry === 'string' ? entry : entry.import! }
+      return { root, file: typeof entry === 'string' ? entry : entry.import! }
     }
 
     /**
-     * A scoped name is checkable only when this workspace builds it.
+     * A sibling is checkable only when this workspace builds it.
      *
-     * Derived from `packages/` rather than listed: `@getloopscale/loopzero-tui` and `@getloopscale/loopzero-gateway-telegram`
+     * Derived from `packages/` rather than listed: `loopzero-tui` and `loopzero-gateway-telegram`
      * belong to other repositories, and a hardcoded allowlist reported both as defects the first
      * time this ran — the same vice as a hardcoded list of bad names, one level up.
      */
-    const isLocalPackage = (subpath: string): boolean => {
-      if (!subpath.startsWith('@getloopscale/loopzero-')) return false
-      const pkg = subpath.slice('@getloopscale/loopzero-'.length)
-      return existsSync(join(TEMPLATES, '../..', pkg, 'package.json'))
-    }
+    const isLocalPackage = (specifier: string): boolean =>
+      existsSync(join(resolveSpecifier(specifier).root, 'package.json'))
 
     /**
      * The RUNTIME export list of a built entry, read statically.
@@ -188,8 +193,8 @@ describe('the scaffold teaches imports that exist (#542, #79)', () => {
     const offenders: string[] = []
     const unchecked = new Set<string>()
     for (const { file, subpath, names } of documentedImports()) {
-      // Anything scoped that this workspace does not build, plus every non-loopzero package.
-      if (subpath.startsWith('@') && !isLocalPackage(subpath)) {
+      // A sibling package this workspace does not build.
+      if (!isLocalPackage(subpath)) {
         unchecked.add(subpath)
         continue
       }
@@ -209,7 +214,7 @@ describe('the scaffold teaches imports that exist (#542, #79)', () => {
       'a documented import that does not resolve is an instruction to write code that throws',
     ).toEqual([])
 
-    // Reported, never counted as a pass. `@getloopscale/loopzero-ui` is not built here, so its names are the one
+    // Reported, never counted as a pass. `loopzero-ui` is not built here, so its names are the one
     // thing this gate does not know — saying so is the difference between coverage and the
     // appearance of it.
     if (unchecked.size > 0) {

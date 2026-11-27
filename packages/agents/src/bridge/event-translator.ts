@@ -1,11 +1,11 @@
 /**
- * Translates @getloopscale/loopzero-sdk SDKMessage events → LoopZero AgentStreamEvent.
+ * Translates loopzero-sdk SDKMessage events → LoopZero AgentStreamEvent.
  *
  * The SDK yields SDKMessage (system/assistant/tool_call/thinking/status).
  * LoopZero devtools + SSE handler expect AgentStreamEvent (run_started/text_delta/tool_call/done).
  * This module bridges the two — Adapter pattern (per sdk-integration-blueprint ADR-D2).
  */
-import type { CostBreakdown, InteractionUpdate, SDKMessage } from '@getloopscale/loopzero-sdk'
+import type { CostBreakdown, InteractionUpdate, SDKMessage } from 'loopzero-sdk'
 
 import type { AgentStreamEvent } from './agent-stream-events.js'
 
@@ -15,7 +15,7 @@ type WithOptionalRunIds<M> = M extends unknown
   : never
 
 /**
- * One SDK message: the published `SDKMessage` discriminated union (`@getloopscale/loopzero-sdk`), type-only, with
+ * One SDK message: the published `SDKMessage` discriminated union (`loopzero-sdk`), type-only, with
  * `agent_id`/`run_id` optional, plus the single assistant message a guarded turn synthesizes (guarded
  * text, no `role`). There is no index signature: a real `SDKMessage` is accepted as it is, and `type`
  * narrows every field.
@@ -53,7 +53,7 @@ function asString(value: unknown, fallback: string): string {
  * getloopscale/loopzero#388 — the SDK's ONLY failure signal for a tool call, read from the payload
  * rather than from the lifecycle `status`.
  *
- * Measured against the installed `@getloopscale/loopzero-sdk@4.52.1` bundle, not against its documentation:
+ * Measured against the installed `loopzero-sdk@4.52.1` bundle, not against its documentation:
  * `runHandlerTool` catches everything a custom handler throws and returns
  * `{stdout: '', stderr: message, exitCode: 1}`; a vetoed call returns `126`, an unknown tool `127`,
  * an aborted/timed-out one `124`. Every one of those is then shipped by `buildToolUseCompleted`
@@ -317,7 +317,7 @@ export function translateSdkEvent(msg: SdkMessage, runId: string): AgentStreamEv
  * arrival order. This is the chronological path: routing `tool-call-started/completed` (and
  * `thinking-delta`) through `onDelta` — alongside `text-delta` — keeps tool/text/thinking
  * interleaved in true model order, instead of all-text-then-all-tools (the run.stream() buffer is
- * post-completion). Shapes per @getloopscale/loopzero-sdk types/updates.ts: `ToolCall { callId, name, args?, result? }`.
+ * post-completion). Shapes per loopzero-sdk types/updates.ts: `ToolCall { callId, name, args?, result? }`.
  * `partial-tool-call` is surfaced as a DISTINCT `partial_tool_call` event (loopzero-sdk#70) so
  * consumers can stream tool-input; it never duplicates `tool_call` (different lifecycle points).
  * Reuses `serializeToolOutput` for the tool-result `output` wire contract (#41 / DRY).
@@ -358,7 +358,7 @@ export function translateInteractionUpdate(update: InteractionUpdate): AgentStre
           output: serializeToolOutput(update.toolCall.result, ''),
           durationMs: 0,
           // #388 — the same predicate, and on this shape it answers `false` for a reason rather
-          // than by decree: `ToolCall` (`@getloopscale/loopzero-sdk/dist/types/updates.d.ts`) declares only
+          // than by decree: `ToolCall` (`loopzero-sdk/dist/types/updates.d.ts`) declares only
           // `{callId, name, args?, result?}`, and the SDK fills `result` with `renderToolResult()`
           // — a rendered string — so the exit code structurally cannot travel here. The message-
           // shaped report of the same call is the one that carries it, and `dedupeTools` is what

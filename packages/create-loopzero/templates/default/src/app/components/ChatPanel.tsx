@@ -1,4 +1,4 @@
-import { ChatThread, ChatMessage, AgentStreaming, QuickActionChips } from '@getloopscale/loopzero-ui'
+import { ChatThread, ChatMessage, AgentStreaming, QuickActionChips } from 'loopzero-ui'
 import { ScrollArea } from '@getloopscale/ui'
 import { type UIMessage } from 'loopzero/client'
 

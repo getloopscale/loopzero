@@ -7,8 +7,8 @@ import {
   type PushMetricExporter,
 } from '@opentelemetry/sdk-metrics'
 import type { SpanExporter } from '@opentelemetry/sdk-trace'
-import { redactSecrets } from '@getloopscale/loopzero-gateway'
-import { registerTelemetry as registerSdkTelemetry } from '@getloopscale/loopzero-sdk/telemetry-node'
+import { redactSecrets } from 'loopzero-gateway'
+import { registerTelemetry as registerSdkTelemetry } from 'loopzero-sdk/telemetry-node'
 
 import { LoopBotConfigError } from '../control-plane/errors.js'
 

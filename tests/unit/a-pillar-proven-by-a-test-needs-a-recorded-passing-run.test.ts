@@ -241,10 +241,10 @@ describe('a proven row names a live proof test that exists and declares the titl
   })
 
   it('fails a path that reaches a package test through the app node_modules link', () => {
-    // apps/loopcode/node_modules/@getloopscale/loopzero-agents is the pnpm link to packages/agents, so this file
+    // apps/loopcode/node_modules/loopzero-agents is the pnpm link to packages/agents, so this file
     // is the framework's own live test spelled as if it sat inside the app.
     const linked =
-      'apps/loopcode/node_modules/@getloopscale/loopzero-agents/tests/live/live-m52-capability.test.ts'
+      'apps/loopcode/node_modules/loopzero-agents/tests/live/live-m52-capability.test.ts'
     const fullName = 'file/registry authoring → same waist → real answer'
     const out = check([[record(1, 'passed', linked)]], compactionRow({ file: linked, fullName }))
 

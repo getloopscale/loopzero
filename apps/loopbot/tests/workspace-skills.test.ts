@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { agentOptionsFor, createAgentFactory, type CreateAgent } from '../src/control-plane/agent-factory.js'
 import { loopBotAgentOptions } from '../src/agent/create-agent.js'
-import type { StoredForeignImport } from '@getloopscale/loopzero-agents/foreign-setup'
+import type { StoredForeignImport } from 'loopzero-agents/foreign-setup'
 
 const dirs: string[] = []
 afterEach(() => {

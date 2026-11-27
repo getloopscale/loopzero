@@ -17,7 +17,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { sessionPointerPath } from '@getloopscale/loopzero-agents/session'
+import { sessionPointerPath } from 'loopzero-agents/session'
 
 import { fireAndForget } from '../../src/persistence/fire-and-forget.js'
 import { persistSessionId } from '../../src/persistence/session-store.js'

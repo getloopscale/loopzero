@@ -13,8 +13,8 @@ import {
 import { join } from 'node:path'
 import type { Writable } from 'node:stream'
 
-import { parseSessionsGcArgs, sessionsGcCommand } from '@getloopscale/loopzero-agents/commands'
-import { listSessions } from '@getloopscale/loopzero-agents/session'
+import { parseSessionsGcArgs, sessionsGcCommand } from 'loopzero-agents/commands'
+import { listSessions } from 'loopzero-agents/session'
 
 import { UsageError } from '../cli-args.js'
 import { loadConfiguration } from '../config-file.js'

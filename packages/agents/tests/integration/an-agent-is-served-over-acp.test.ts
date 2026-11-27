@@ -1,7 +1,7 @@
 /**
  * B-414 — a loopzero agent can be served over ACP.
  *
- * An editor reaches a loopzero agent through `@getloopscale/loopzero-acp`: `toAgentFactory` hands the server one
+ * An editor reaches a loopzero agent through `loopzero-acp`: `toAgentFactory` hands the server one
  * agent per session, and the editor speaks JSON-RPC over the server's stdin and stdout. Nothing
  * proved the two halves fit. This file serves an agent in process with the PUBLISHED server, on two
  * in-memory streams, and drives it with this package's own `AcpClient`, the way an editor would:
@@ -19,7 +19,7 @@
  * The last two cases pin what an editor gets when a guard BLOCKS: a JSON-RPC internal error and no
  * text, not the `refusal` stop reason (review round 1, loop-code-review LCR0122). The guarded turn
  * rejects with `GuardrailViolationError` (loopzero#139), and the server maps only a run that RESOLVES
- * with `error.code: 'safety_blocked'` to `refusal` (`mapStopReason` in `@getloopscale/loopzero-acp` 4.0.1). The
+ * with `error.code: 'safety_blocked'` to `refusal` (`mapStopReason` in `loopzero-acp` 4.0.1). The
  * redact case above is their control: it shows the fixture does reply BANANA. They run in `auto`
  * mode only, and the input case does not show the prompt never reached the model; the unit test
  * `factory-guardrails-139.test.ts` does.
@@ -29,7 +29,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
 
-import { serveAcp } from '@getloopscale/loopzero-acp'
+import { serveAcp } from 'loopzero-acp'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AcpClient } from '../../src/acp/client.js'

@@ -19,21 +19,21 @@ afterEach(() => {
 
 describe('app dependency checks', () => {
   it('a workspace:* declaration is skipped by the staleness check and listed as in-repo', () => {
-    const result = loopzeroStaleness([{ name: '@getloopscale/loopzero-agents', range: 'workspace:*' }], {
+    const result = loopzeroStaleness([{ name: 'loopzero-agents', range: 'workspace:*' }], {
       installedVersion: () => '2.0.0',
       publishedVersion: () => '1.9.0',
     })
     expect(result.rows).toEqual([])
-    expect(result.inRepo).toEqual(['@getloopscale/loopzero-agents'])
+    expect(result.inRepo).toEqual(['loopzero-agents'])
   })
 
   it('a registry pin behind the published version is reported behind', () => {
-    const result = loopzeroStaleness([{ name: '@getloopscale/loopzero-sdk', range: '5.15.3' }], {
+    const result = loopzeroStaleness([{ name: 'loopzero-sdk', range: '5.15.3' }], {
       installedVersion: () => '5.15.3',
       publishedVersion: () => '6.0.0',
     })
     expect(result.rows).toEqual([
-      { name: '@getloopscale/loopzero-sdk', installed: '5.15.3', latest: '6.0.0', current: false, major: true },
+      { name: 'loopzero-sdk', installed: '5.15.3', latest: '6.0.0', current: false, major: true },
     ])
     expect(result.inRepo).toEqual([])
   })
@@ -96,22 +96,22 @@ describe('app dependency checks', () => {
 
   it('the CLI exits 1 when a registry pin is behind, reading a package-local installation', () => {
     const app = fixture(
-      { '.': {}, 'packages/one': { dependencies: { '@getloopscale/loopzero-sdk': '1.0.0' } } },
-      { 'packages/one': { '@getloopscale/loopzero-sdk': '1.0.0' } },
+      { '.': {}, 'packages/one': { dependencies: { 'loopzero-sdk': '1.0.0' } } },
+      { 'packages/one': { 'loopzero-sdk': '1.0.0' } },
     )
     const result = run(app, () => ({ latest: '1.1.0' }))
     expect(result.code).toBe(1)
-    expect(result.out).toContain('@getloopscale/loopzero-sdk installed 1.0.0, published 1.1.0')
+    expect(result.out).toContain('loopzero-sdk installed 1.0.0, published 1.1.0')
     expect(run(app, () => ({ latest: '1.0.0' })).code).toBe(0)
   })
 
   it('the CLI exits 2 when a pin is not installed or the registry is unavailable', () => {
-    const app = fixture({ '.': { dependencies: { '@getloopscale/loopzero-sdk': '1.0.0' } } })
+    const app = fixture({ '.': { dependencies: { 'loopzero-sdk': '1.0.0' } } })
     expect(run(app, () => ({ latest: '1.0.0' })).out).toContain('not installed')
     expect(run(app, () => ({ latest: '1.0.0' })).code).toBe(2)
     const installed = fixture(
-      { '.': { dependencies: { '@getloopscale/loopzero-sdk': '1.0.0' } } },
-      { '.': { '@getloopscale/loopzero-sdk': '1.0.0' } },
+      { '.': { dependencies: { 'loopzero-sdk': '1.0.0' } } },
+      { '.': { 'loopzero-sdk': '1.0.0' } },
     )
     const failing = run(installed, () => {
       throw new Error('offline')
@@ -121,14 +121,14 @@ describe('app dependency checks', () => {
   })
 
   it('a peerDependencies pin is collected for staleness', () => {
-    expect(collectDeclarations({ peerDependencies: { '@getloopscale/loopzero-tui': '0.80.0' } })).toEqual([
-      { name: '@getloopscale/loopzero-tui', range: '0.80.0' },
+    expect(collectDeclarations({ peerDependencies: { 'loopzero-tui': '0.80.0' } })).toEqual([
+      { name: 'loopzero-tui', range: '0.80.0' },
     ])
   })
 
   it('a pin ahead of the published version is not behind, prereleases included', () => {
     const behind = (installed: string, latest: string) =>
-      loopzeroStaleness([{ name: '@getloopscale/loopzero-sdk', range: installed }], {
+      loopzeroStaleness([{ name: 'loopzero-sdk', range: installed }], {
         installedVersion: () => installed,
         publishedVersion: () => latest,
       }).rows.some((row) => !row.current)
@@ -145,14 +145,14 @@ describe('app dependency checks', () => {
       {
         '.': {},
         'packages/one': {
-          dependencies: { '@getloopscale/loopzero-sdk': '1.0.0', '@getloopscale/loopzero-agents': 'workspace:*' },
+          dependencies: { 'loopzero-sdk': '1.0.0', 'loopzero-agents': 'workspace:*' },
         },
       },
-      { '.': { '@getloopscale/loopzero-sdk': '1.0.0' } },
+      { '.': { 'loopzero-sdk': '1.0.0' } },
     )
     const result = run(app, () => ({ latest: '1.0.0' }))
     expect(result.code).toBe(0)
-    expect(result.out).toContain('@getloopscale/loopzero-agents')
+    expect(result.out).toContain('loopzero-agents')
   })
 
   it('a hyphen in build metadata is not a prerelease', () => {
@@ -162,52 +162,52 @@ describe('app dependency checks', () => {
   })
 
   it('a peerDependencies range is an exact-version violation', () => {
-    expect(exactVersionViolations({ peerDependencies: { '@getloopscale/loopzero-sdk': '^1.0.0' } })).toEqual([
-      { section: 'peerDependencies', name: '@getloopscale/loopzero-sdk', specifier: '^1.0.0' },
+    expect(exactVersionViolations({ peerDependencies: { 'loopzero-sdk': '^1.0.0' } })).toEqual([
+      { section: 'peerDependencies', name: 'loopzero-sdk', specifier: '^1.0.0' },
     ])
   })
 
   it('a plain exact pnpm.overrides entry is judged and other forms are listed', () => {
     const app = fixture({
-      '.': { pnpm: { overrides: { '@getloopscale/loopzero-sdk': '1.0.0', 'a>@getloopscale/loopzero-tui': '1.0.0' } } },
+      '.': { pnpm: { overrides: { 'loopzero-sdk': '1.0.0', 'a>loopzero-tui': '1.0.0' } } },
     })
     const behind = run(app, () => ({ latest: '1.1.0' }))
     expect(behind.code).toBe(1)
-    expect(behind.out).toMatch(/@getloopscale\/loopzero-sdk \(.*\) installed 1.0.0, published 1.1.0/)
-    expect(behind.out).toContain('not judged: a>@getloopscale/loopzero-tui: "1.0.0"')
+    expect(behind.out).toMatch(/loopzero-sdk \(.*\) installed 1.0.0, published 1.1.0/)
+    expect(behind.out).toContain('not judged: a>loopzero-tui: "1.0.0"')
     expect(run(app, () => ({ latest: '1.0.0' })).code).toBe(0)
   })
 
   it('overrides and pnpm.overrides declaring one package are both judged', () => {
     const app = fixture({
       '.': {
-        overrides: { '@getloopscale/loopzero-sdk': '1.0.0' },
-        pnpm: { overrides: { '@getloopscale/loopzero-sdk': '2.0.0' } },
+        overrides: { 'loopzero-sdk': '1.0.0' },
+        pnpm: { overrides: { 'loopzero-sdk': '2.0.0' } },
       },
     })
     const result = run(app, () => ({ latest: '1.5.0' }))
     expect(result.code).toBe(1)
-    expect(result.out).toContain('(overrides: @getloopscale/loopzero-sdk) installed 1.0.0, published 1.5.0')
+    expect(result.out).toContain('(overrides: loopzero-sdk) installed 1.0.0, published 1.5.0')
     expect(result.out).not.toContain('installed 2.0.0')
   })
 
   it('a plain exact override is judged', () => {
-    const app = fixture({ '.': { overrides: { '@getloopscale/loopzero-sdk': '1.0.0' } } })
+    const app = fixture({ '.': { overrides: { 'loopzero-sdk': '1.0.0' } } })
     expect(run(app, () => ({ latest: '1.0.0' })).code).toBe(0)
     const behind = run(app, () => ({ latest: '1.1.0' }))
     expect(behind.code).toBe(1)
-    expect(behind.out).toMatch(/@getloopscale\/loopzero-sdk \(.*\) installed 1.0.0, published 1.1.0/)
+    expect(behind.out).toMatch(/loopzero-sdk \(.*\) installed 1.0.0, published 1.1.0/)
   })
 
   const notJudged: Record<string, unknown>[] = [
-    { '@getloopscale/loopzero-sdk@^1': '1.2.3' },
-    { '@getloopscale/loopzero-sdk': { '.': '1.2.3' } },
-    { '@getloopscale/loopzero-sdk': '^1.2.3' },
-    { 'a > @getloopscale/loopzero-sdk': '1.2.3' },
-    { 'a>@getloopscale/loopzero-sdk': '1.2.3' },
-    { sdk: 'npm:@getloopscale/loopzero-sdk@1.2.3' },
-    { '@getloopscale/loopzero-sdk': '$@getloopscale/loopzero-sdk' },
-    { a: { '@getloopscale/loopzero-sdk': '1.2.3' } },
+    { 'loopzero-sdk@^1': '1.2.3' },
+    { 'loopzero-sdk': { '.': '1.2.3' } },
+    { 'loopzero-sdk': '^1.2.3' },
+    { 'a > loopzero-sdk': '1.2.3' },
+    { 'a>loopzero-sdk': '1.2.3' },
+    { sdk: 'npm:loopzero-sdk@1.2.3' },
+    { 'loopzero-sdk': '$loopzero-sdk' },
+    { a: { 'loopzero-sdk': '1.2.3' } },
   ]
   it.each(notJudged)(
     'an override form that is not judged is listed and does not change the exit code: %j',
@@ -222,6 +222,16 @@ describe('app dependency checks', () => {
       expect(asked).toBe(0)
       const [key, value] = Object.entries(overrides)[0]
       expect(result.out).toContain(`not judged: ${key}: ${JSON.stringify(value)}`)
+    },
+  )
+
+  it.each([{ 'my-loopzero-fork': '^1.0.0' }, { '@other/loopzero-sdk': '^1.0.0' }])(
+    'an override that only contains loopzero- inside another name is not listed: %j',
+    (overrides) => {
+      const app = fixture({ '.': { overrides } })
+      const result = run(app, () => ({ latest: '9.0.0' }))
+      expect(result.code).toBe(0)
+      expect(result.out).not.toContain('not judged')
     },
   )
 })

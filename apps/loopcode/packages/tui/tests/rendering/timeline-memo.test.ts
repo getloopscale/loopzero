@@ -7,8 +7,8 @@
  * that never calls it look identical from the unit's side — which is how the regression this file
  * exists to prevent got in, and it got in on a green suite.
  */
-import { GOAL_CONTINUATION_MARKER } from '@getloopscale/loopzero-sdk'
-import { messagesToAgentEvents } from '@getloopscale/loopzero-tui'
+import { GOAL_CONTINUATION_MARKER } from 'loopzero-sdk'
+import { messagesToAgentEvents } from 'loopzero-tui'
 import { describe, expect, it } from 'vitest'
 
 import { formatToolHeader, formatToolResult } from '../../src/formatting/index.js'

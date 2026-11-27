@@ -3,7 +3,7 @@
  *
  * ## What this test protects, and why it exists
  *
- * For three majors agent-builder ran with TWO copies of `@getloopscale/loopzero-agents` in the same process: the
+ * For three majors agent-builder ran with TWO copies of `loopzero-agents` in the same process: the
  * authoring one on 4.x and the in-process transport on 0.44.x, because the published CLI pinned the
  * old line. They interoperated — and the reason they managed to is the only thing this file pins:
  *

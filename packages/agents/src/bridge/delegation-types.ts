@@ -1,4 +1,4 @@
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 /**
  * Shared delegation value types + typed errors.
@@ -29,7 +29,7 @@ export interface DelegationResult {
   costUnknown?: true
   /**
    * Input plus output tokens across rounds, the SDK's `TokenUsage.totalTokens`. Cache reads and
-   * writes are not in it: from `@getloopscale/loopzero-sdk` 5.11.0 `tokensInput` is the uncached part of the
+   * writes are not in it: from `loopzero-sdk` 5.11.0 `tokensInput` is the uncached part of the
    * prompt on the chat-completions and Anthropic clients, so the whole prompt there is `tokensInput + cacheReadTokens +
    * cacheWriteTokens`, and a consumer pricing a run must add the cache buckets.
    */
@@ -96,7 +96,7 @@ function budgetMessage(
  * It was called `BudgetExceededError` and **shadowed** the SDK class of the same name, which belongs
  * to another domain: context-WINDOW budget (`budgetName`/`window`/`mode`) against DELEGATION budget
  * (`agentName`/`actualCost`). Since the consumer holds an unbreakable rule never to import
- * `@getloopscale/loopzero-sdk` directly, it **could never reach the SDK's** — and an `instanceof` against this
+ * `loopzero-sdk` directly, it **could never reach the SDK's** — and an `instanceof` against this
  * barrel silently matched the wrong domain.
  *
  * It is the failure mode M73 documented in `auth-parity.test.ts`: when two classes compete for the

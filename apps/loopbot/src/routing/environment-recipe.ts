@@ -4,7 +4,7 @@
  * `prepareWorkspace` (devcontainer, setup script, lockfile install); this file only names the
  * LoopBot setup scripts it should look for, after the devcontainer files.
  */
-import { prepareWorkspace, type RecipeExec, type WorkspaceRecipe } from '@getloopscale/loopzero-agents/bridge'
+import { prepareWorkspace, type RecipeExec, type WorkspaceRecipe } from 'loopzero-agents/bridge'
 
 export type { RecipeExec, WorkspaceRecipe }
 

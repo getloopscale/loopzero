@@ -53,7 +53,7 @@ const DIST_DIR = join(TEST_ROOT, '.loopzero')
 const CONTROLLER_SRC = `
 import 'reflect-metadata'
 import { z } from 'zod'
-import { Controller, Get, Post, Body, Param, SetMetadata } from '@getloopscale/loopzero-http'
+import { Controller, Get, Post, Body, Param, SetMetadata } from 'loopzero-http'
 
 export const zCreate = z.object({ title: z.string().min(3) })
 

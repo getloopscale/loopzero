@@ -1,6 +1,6 @@
-import { deriveConversationId } from '@getloopscale/loopzero-agents'
-import { bindToolScope } from '@getloopscale/loopzero-agents/tool-scope'
-import type { SandboxProvider } from '@getloopscale/loopzero-agents/sandbox'
+import { deriveConversationId } from 'loopzero-agents'
+import { bindToolScope } from 'loopzero-agents/tool-scope'
+import type { SandboxProvider } from 'loopzero-agents/sandbox'
 
 /**
  * Everything one bot needs, per request, in one call.

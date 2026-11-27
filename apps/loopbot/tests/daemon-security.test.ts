@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { launchdPlist, scheduledTaskXml } from '@getloopscale/loopzero-host/service'
+import { launchdPlist, scheduledTaskXml } from 'loopzero-host/service'
 
 // Moved from daemon-launchd.test.ts when B-728 removed the local XML escaper.
 describe('framework escaping in daemon definitions', () => {

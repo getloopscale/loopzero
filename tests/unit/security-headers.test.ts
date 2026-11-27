@@ -61,7 +61,7 @@ describe('buildSecurityHeaders — defaults', () => {
 
   /**
    * `media-src` was absent, so `<audio>`/`<video>` fell back to `default-src 'self'` and a
-   * `blob:` URL was blocked. That is not hypothetical: `@getloopscale/loopzero-plugin-voice` returns `audio/mpeg`
+   * `blob:` URL was blocked. That is not hypothetical: `loopzero-plugin-voice` returns `audio/mpeg`
    * from `/api/voice/tts`, and the obvious way to play it — `URL.createObjectURL(new Blob([bytes]))`
    * — was refused by the browser with
    *

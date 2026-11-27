@@ -3,7 +3,7 @@ import { sdkMessage } from './fakes.js'
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { type AgentRouteContext, generateAgentRoutes } from "@getloopscale/loopzero-agents/bridge";
+import { type AgentRouteContext, generateAgentRoutes } from "loopzero-agents/bridge";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createContainer } from "../src/composition.js";

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { maskSecrets } from '@getloopscale/loopzero-gateway'
-import { Security } from '@getloopscale/loopzero-sdk'
+import { maskSecrets } from 'loopzero-gateway'
+import { Security } from 'loopzero-sdk'
 
 const createStreamMask = (secrets: readonly string[]) => Security.createMask(secrets, { minLength: 1 }).stream()
 

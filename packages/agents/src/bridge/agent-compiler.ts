@@ -14,9 +14,9 @@ import type {
   SkillsSettings,
   SystemPromptResolver,
   TelemetrySettings,
-} from '@getloopscale/loopzero-sdk'
-import type { BuiltinToolName, PermissionGate, SessionStore } from '@getloopscale/loopzero-sdk'
-import type { AgentDefinition as SubagentDefinition } from '@getloopscale/loopzero-sdk/subagents-loader'
+} from 'loopzero-sdk'
+import type { BuiltinToolName, PermissionGate, SessionStore } from 'loopzero-sdk'
+import type { AgentDefinition as SubagentDefinition } from 'loopzero-sdk/subagents-loader'
 
 import { ConfigurationError } from '../errors.js'
 import type { Guardrail } from '../guardrails/index.js'
@@ -89,9 +89,9 @@ export interface CompiledTool {
 }
 
 /**
- * The charset `@getloopscale/loopzero-sdk` accepts for a custom tool name.
+ * The charset `loopzero-sdk` accepts for a custom tool name.
  *
- * MIRROR of `@getloopscale/loopzero-sdk@4.1.0 › validateToolName` (`TOOL_NAME_PATTERN`). The SDK does NOT export
+ * MIRROR of `loopzero-sdk@4.1.0 › validateToolName` (`TOOL_NAME_PATTERN`). The SDK does NOT export
  * the rule — it exists there as an internal constant plus prose in a JSDoc — so consuming it is
  * impossible and duplicating is the only option. The duplication is deliberate and alarmed: the
  * non-mocked contract suite (`tests/integration/tool-name-sdk-contract.test.ts`) exercises the real
@@ -330,7 +330,7 @@ export interface CompiledAgentOptions {
    *
    * Without it a serverless deployment resumed from a filesystem that no longer exists, and a
    * multi-pod one resumed from whichever host happened to take the request. The only way to reach
-   * it was importing `@getloopscale/loopzero-sdk` directly — the one thing this layer's doctrine forbids, so the
+   * it was importing `loopzero-sdk` directly — the one thing this layer's doctrine forbids, so the
    * doctrine and the capability disagreed and the consumer paid.
    *
    * Typed against the SDK's own `SessionStore` rather than restated here: a hand-written copy that

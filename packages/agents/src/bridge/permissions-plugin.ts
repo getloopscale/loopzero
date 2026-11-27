@@ -1,6 +1,6 @@
-import { PermissionEngine, PermissionPlugin } from '@getloopscale/loopzero-sdk'
-import type { PermissionRule } from '@getloopscale/loopzero-sdk'
-import type { Plugin } from '@getloopscale/loopzero-sdk'
+import { PermissionEngine, PermissionPlugin } from 'loopzero-sdk'
+import type { PermissionRule } from 'loopzero-sdk'
+import type { Plugin } from 'loopzero-sdk'
 
 /**
  * What an `ask` verdict resolves to, and who decides it.

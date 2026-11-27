@@ -8,7 +8,7 @@
 // The transfer is a tool the answering agent gets for its run. Its handler only RECORDS the target;
 // the conversation commits it after `run()` returns, because a run that fails after the tool call
 // would otherwise leave the user with a responder whose turn never completed (plan ADR D1).
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 import { z } from 'zod'
 
 import type { CompiledTool } from '../bridge/agent-compiler.js'

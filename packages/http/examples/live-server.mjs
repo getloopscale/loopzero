@@ -1,5 +1,5 @@
 /**
- * @getloopscale/loopzero-http-decorators — Live Server Demo (pure JS, no transpiler needed)
+ * loopzero-http-decorators — Live Server Demo (pure JS, no transpiler needed)
  *
  * Calls decorator functions imperatively to wire metadata — produces
  * the exact same result as writing @Controller/@Get/@Body in TypeScript.
@@ -131,7 +131,7 @@ UseGuards(ApiKeyGuard)(CatsController.prototype, 'adminStats')
 for (const m of ['findAll', 'search', 'findOne', 'create', 'remove']) {
   Public()(CatsController.prototype, m)
 }
-Header('X-Powered-By', '@getloopscale/loopzero-http-decorators')(
+Header('X-Powered-By', 'loopzero-http-decorators')(
   CatsController.prototype,
   'findAll',
   Object.getOwnPropertyDescriptor(CatsController.prototype, 'findAll'),
@@ -158,7 +158,7 @@ class HealthController {
     return {
       status: 'ok',
       uptime: process.uptime(),
-      package: '@getloopscale/loopzero-http-decorators v0.1.0-alpha.0',
+      package: 'loopzero-http-decorators v0.1.0-alpha.0',
     }
   }
 }
@@ -176,7 +176,7 @@ const PORT = 4000
 const server = createDecoratorServer([CatsController, HealthController])
 server.listen(PORT, () => {
   console.log(`
-  @getloopscale/loopzero-http-decorators LIVE on http://localhost:${PORT}
+  loopzero-http-decorators LIVE on http://localhost:${PORT}
 
   Endpoints:
     GET    /health              → health check

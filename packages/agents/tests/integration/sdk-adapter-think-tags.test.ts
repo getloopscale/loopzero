@@ -3,7 +3,7 @@
  * stream with the `<think>`-tag extractor, so inline `<think>…</think>` text the model streams via
  * `onDelta` surfaces as `thinking` StreamEvents. Off by default ⇒ the `<think>` stays in text.
  *
- * Reuses the `@getloopscale/loopzero-sdk` capture-mock pattern from `sdk-adapter-reasoning.test.ts`; the fake
+ * Reuses the `loopzero-sdk` capture-mock pattern from `sdk-adapter-reasoning.test.ts`; the fake
  * `send` drives `onDelta` with a `text-delta` (the adapter's real token-stream path, #44).
  */
 import 'reflect-metadata'
@@ -14,7 +14,7 @@ import type { StreamEvent } from '../../src/bridge/agent-sse-handler.js'
 
 const h = vi.hoisted(() => ({ deltaText: '' }))
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Agent: {
     getOrCreate: vi.fn(async () => ({
       // Drive onDelta with the configured text (the adapter's #44 token-stream path), then FINISH.

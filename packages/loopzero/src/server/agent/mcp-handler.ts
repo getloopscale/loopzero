@@ -7,9 +7,9 @@
  * (method not found). Web Standards Response (G8). The stdio transport + full method set stay
  * SDK-side (sdk-runtime.md); this exposes the agent over the app's own HTTP route.
  */
-import { type CompiledTool, compileLoadedAgentModule } from '@getloopscale/loopzero-agents'
-import { runPreToolCall } from '@getloopscale/loopzero-sdk'
-import type { CustomTool, Plugin, PreToolCallContext } from '@getloopscale/loopzero-sdk'
+import { type CompiledTool, compileLoadedAgentModule } from 'loopzero-agents'
+import { runPreToolCall } from 'loopzero-sdk'
+import type { CustomTool, Plugin, PreToolCallContext } from 'loopzero-sdk'
 
 import { type AppResource, buildResourceDescriptors, readAppResource } from './mcp-app-resources.js'
 

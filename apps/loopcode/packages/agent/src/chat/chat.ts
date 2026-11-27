@@ -1,6 +1,6 @@
 import { basename } from 'node:path'
 import { homedir } from 'node:os'
-import { AgentBuilder, ConfigurationError, loadMcpJson } from '@getloopscale/loopzero-agents'
+import { AgentBuilder, ConfigurationError, loadMcpJson } from 'loopzero-agents'
 
 import { mcpScopes } from '../mcp-scopes.js'
 import { bothRuleRoots, publishWiringAndListen } from '../composition/composition-record.js'
@@ -14,28 +14,28 @@ import {
   createGenericHttpSearchAdapter,
   createWebSearchTool,
   resolveWebSearchAdapter,
-} from '@getloopscale/loopzero-agents/tools'
-import { codingAgentPreset, codingAgentTools } from '@getloopscale/loopzero-agents/presets'
-import type { CustomTool } from '@getloopscale/loopzero-agents'
-import { Provider } from '@getloopscale/loopzero-agents'
-import type { InteractiveBackend } from '@getloopscale/loopzero-agents/interactive'
+} from 'loopzero-agents/tools'
+import { codingAgentPreset, codingAgentTools } from 'loopzero-agents/presets'
+import type { CustomTool } from 'loopzero-agents'
+import { Provider } from 'loopzero-agents'
+import type { InteractiveBackend } from 'loopzero-agents/interactive'
 
-import { PtyInteractiveBackend } from '@getloopscale/loopzero-agents-pty'
+import { PtyInteractiveBackend } from 'loopzero-agents-pty'
 import { z } from 'zod'
 
 import type { ProjectDocParts } from '../context/agents-md.js'
 import { MAX_AGGREGATE, agentsMdChain, composeLoopCodePrompt, loadAgentsMd, loadUserAgentsMd } from '../context/index.js'
 import type { RulesLoad } from '../context/rules.js'
-import type { InlineSkill } from '@getloopscale/loopzero-sdk'
+import type { InlineSkill } from 'loopzero-sdk'
 import {
   resolveEffectiveConfig,
   type EffectiveConfig,
   type ReasoningEffort,
 } from '../config/index.js'
-import { interactiveWrapCommand } from '@getloopscale/loopzero-agents/sandbox'
+import { interactiveWrapCommand } from 'loopzero-agents/sandbox'
 import { loadApprovedHooks } from '../hooks/index.js'
 import { buildHookHandlers, withBuiltinShellVeto, parseHooks } from '../hooks/index.js'
-import { sandboxWritePolicy } from '@getloopscale/loopzero-agents/tool-scope'
+import { sandboxWritePolicy } from 'loopzero-agents/tool-scope'
 import { resolveTrustPosture, type TrustPosture } from '../config/index.js'
 import { baseInstructionsFor } from '../output-style-wiring.js'
 import { createAnalystSubagent, createDelegateToTeamTool } from '../delegation/index.js'
@@ -580,7 +580,7 @@ function baseAgent(ctx: {
       // The block that lived here was compensation: `toAgentFactory` discarded the declared HITL gate, and
       // the consumer re-imposed the policy with a `beforeToolCall` over a copy of the gated tool list —
       // framework knowledge duplicated in the app, with a test watching the two lists for divergence.
-      // Since `@getloopscale/loopzero-agents@5.0.0` the approval posture is a MANDATORY bridge parameter, so enforcement
+      // Since `loopzero-agents@5.0.0` the approval posture is a MANDATORY bridge parameter, so enforcement
       // went back to its owner and the duplicate is gone.
       //
       // The DECISION remains the product's: each headless surface declares its posture at the composition

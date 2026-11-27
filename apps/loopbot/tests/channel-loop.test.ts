@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import type { GatewayHandler, PlatformName } from '@getloopscale/loopzero-gateway'
+import type { GatewayHandler, PlatformName } from 'loopzero-gateway'
 
-import { maskSecrets } from '@getloopscale/loopzero-gateway'
+import { maskSecrets } from 'loopzero-gateway'
 import { startChannelLoop } from '../src/channels/channel-loop.js'
 import type { ChannelLoop, PlatformBuild } from '../src/channels/channel-loop.js'
 import { FakeAdapter, TEN_PLATFORMS, deferred, messageEvent, waitFor } from './fakes.js'

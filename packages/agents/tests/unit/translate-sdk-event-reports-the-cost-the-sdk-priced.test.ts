@@ -1,7 +1,7 @@
 /**
  * B-424, code review #73: `DoneEvent.cost` absent means the price is not known, and 0 means the
  * SDK priced the run at zero. The public `translateSdkEvent` built its FINISHED / CANCELLED `done`
- * with a hard-coded `cost: 0`, so a consumer of `@getloopscale/loopzero-agents/bridge` was told every run was
+ * with a hard-coded `cost: 0`, so a consumer of `loopzero-agents/bridge` was told every run was
  * free, and a reflective loop over such a stream folded an unpriced round as a known $0 round,
  * skipping the fail-closed `DelegationBudgetCostUnknownError`. It now follows the adapter's
  * `knownCost` rule: a finite `amountUsd` on the message's `result.cost` is the cost, and anything

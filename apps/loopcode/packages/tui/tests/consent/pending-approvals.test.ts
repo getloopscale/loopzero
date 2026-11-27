@@ -20,7 +20,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { dropDeadMarkers } from '../../src/consent/use-approvals.js'
-import { createApprovalLedger, findNextApproval, ingest, prune, settle } from '@getloopscale/loopzero-tui'
+import { createApprovalLedger, findNextApproval, ingest, prune, settle } from 'loopzero-tui'
 
 /** One assistant message carrying a part in the `approval-requested` state. */
 const pendingThread = (id: string): Parameters<typeof ingest>[1] => [

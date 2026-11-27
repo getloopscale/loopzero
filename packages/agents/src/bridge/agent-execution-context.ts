@@ -4,7 +4,7 @@
  * Per ADR D2 (LSP): any guard that accepts ExecutionContext works unchanged with
  * AgentExecutionContext. Agent-specific guards can narrow via isAgentContext().
  */
-import type { ExecutionContext } from '@getloopscale/loopzero-http'
+import type { ExecutionContext } from 'loopzero-http'
 
 import type { AgentOptions, ToolOptions } from '../types.js'
 

@@ -3,7 +3,7 @@
  *
  * ## Why this exists, in one measurement
  *
- * `@getloopscale/loopzero-agents@14.5.0` shipped `applySubagentMemory` and nothing anywhere called it. Wiring it
+ * `loopzero-agents@14.5.0` shipped `applySubagentMemory` and nothing anywhere called it. Wiring it
  * into this product on 2026-09-16 ran the `user` scope for the first time and it THREW: the applier
  * built `{ home }` where the resolver reads `homeDir`. Six tests upstream covered that function and
  * all six declared `project`, so the one root that needs `home` had gone through it zero times. The
@@ -22,7 +22,7 @@
  * this test's input without anyone remembering to add it. A row that promises a reader and has no
  * probe fails. A probe that throws fails.
  *
- * Every probe imports from `@getloopscale/loopzero-agents`, never from source. That is not incidental: importing
+ * Every probe imports from `loopzero-agents`, never from source. That is not incidental: importing
  * `applySubagentMemory` from the root barrel TYPE-CHECKS — the bundled `.d.ts` declares it — and
  * throws at runtime with `does not provide an export named`, because it lives on the `./config`
  * subpath. A probe reading source would have passed while every consumer failed.
@@ -40,18 +40,18 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
-import { discoverSubagents, loadMcpJson, loadPersonalMcpServers } from '@getloopscale/loopzero-agents'
+import { discoverSubagents, loadMcpJson, loadPersonalMcpServers } from 'loopzero-agents'
 import {
   applySubagentMemory,
   loadInstructionTree,
   loadSettings,
   permissionRulesFromSettings,
   resolveOutputStyle,
-} from '@getloopscale/loopzero-agents/config'
+} from 'loopzero-agents/config'
 import { afterAll, describe, expect, it } from 'vitest'
 
 const require_ = createRequire(import.meta.url)
-const PKG = dirname(require_.resolve('@getloopscale/loopzero-agents/package.json'))
+const PKG = dirname(require_.resolve('loopzero-agents/package.json'))
 
 /**
  * The verdicts that PROMISE a reader, so a probe is owed.

@@ -4,25 +4,25 @@
 
 ### Minor Changes
 
-- 07529d9: `@getloopscale/loopzero-http/guards` adds `createGrantStore(file)`: named, scoped, revocable credentials stored as SHA-256 hashes (`create`, `revoke`, `authenticate`). `@getloopscale/loopzero-agents/mcp-relay` adds `createMcpRelayServer` and `startMcpRelayConnector`, a reverse relay that lets a hosted MCP client reach a local agent's tools without an open port, filtered by each grant's scopes.
+- 07529d9: `loopzero-http/guards` adds `createGrantStore(file)`: named, scoped, revocable credentials stored as SHA-256 hashes (`create`, `revoke`, `authenticate`). `loopzero-agents/mcp-relay` adds `createMcpRelayServer` and `startMcpRelayConnector`, a reverse relay that lets a hosted MCP client reach a local agent's tools without an open port, filtered by each grant's scopes.
 
 ## 2.9.0
 
 ### Minor Changes
 
-- 5272d70: `@getloopscale/loopzero-http` now declares `@getloopscale/loopzero-di` `>=0.3.1 <0.4` as its peer (it was `>=0.2.1 <0.3`). The rest of the ecosystem already moved to di 0.3 (`@getloopscale/loopzero-di-agent` 0.6 requires it), so an app that installed both got a peer dependency outside http's range. A project still on di 0.2 has to upgrade it to 0.3.1 with this release.
+- 5272d70: `loopzero-http` now declares `loopzero-di` `>=0.3.1 <0.4` as its peer (it was `>=0.2.1 <0.3`). The rest of the ecosystem already moved to di 0.3 (`loopzero-di-agent` 0.6 requires it), so an app that installed both got a peer dependency outside http's range. A project still on di 0.2 has to upgrade it to 0.3.1 with this release.
 
 ## 2.8.0
 
 ### Minor Changes
 
-- 6228390: Add `@getloopscale/loopzero-http/guards`: `readBearerToken`, `bearerCheck`, `bearerGuard`, `isLoopback`, `resolveBindAddress`, `parsePort`, and the `GuardConfigError` and `BindRefusedError` classes, so an agent app checks a shared token and refuses a public bind by default with one reviewed copy.
+- 6228390: Add `loopzero-http/guards`: `readBearerToken`, `bearerCheck`, `bearerGuard`, `isLoopback`, `resolveBindAddress`, `parsePort`, and the `GuardConfigError` and `BindRefusedError` classes, so an agent app checks a shared token and refuses a public bind by default with one reviewed copy.
 - caf098d: `createNodeServer` accepts `trustedProxy: { identityHeader, addresses }`: the identity header and `x-forwarded-proto` are believed only from an allowlisted TCP peer. New exports `trustedIdentity(request)`, `peerAddress(request)`, `PEER_ADDRESS_HEADER`, `TRUSTED_IDENTITY_HEADER` and `TrustedProxyOptions`. The server always strips client-supplied internal headers and, without `trustedProxy`, ignores `x-forwarded-proto`.
 
 ### Patch Changes
 
 - 0ce1fcf: The dispatcher leaves form bodies unread on routes without `@Body`, so `readCappedFormData` can stream and cap multipart and urlencoded uploads. Routes using `@Body` still get a parsed, validated body.
-- f0654a1: Move `createNodeServer`, `BindError` and their types into their own module, separate from the Node runtime adapter. The public `@getloopscale/loopzero-http/runtime/node` exports are unchanged.
+- f0654a1: Move `createNodeServer`, `BindError` and their types into their own module, separate from the Node runtime adapter. The public `loopzero-http/runtime/node` exports are unchanged.
 
 ## [Unreleased]
 
@@ -34,11 +34,11 @@
 
 ### Minor Changes
 
-- 1c93a6d: Add `createNodeServer` and `BindError` to `@getloopscale/loopzero-http/runtime/node`: a Node server whose `Request.signal` aborts when the client disconnects, with an `onUpgrade` hook (404 by default), a memoized `close({ force })` that ends open and upgraded connections, and a `listen` that rejects with a typed `BindError`. `writeResponseToNode` now cancels the response body when the client leaves.
+- 1c93a6d: Add `createNodeServer` and `BindError` to `loopzero-http/runtime/node`: a Node server whose `Request.signal` aborts when the client disconnects, with an `onUpgrade` hook (404 by default), a memoized `close({ force })` that ends open and upgraded connections, and a `listen` that rejects with a typed `BindError`. `writeResponseToNode` now cancels the response body when the client leaves.
 
 ### Patch Changes
 
-- 72370bb: The `AgentRuntime.generateAgentRoutes` input type declares `compiledOptions` optional, matching `@getloopscale/loopzero-agents`, which never reads it.
+- 72370bb: The `AgentRuntime.generateAgentRoutes` input type declares `compiledOptions` optional, matching `loopzero-agents`, which never reads it.
 
 ## 2.6.0
 
@@ -50,7 +50,7 @@
 
 ### Minor Changes
 
-- 7ff03d4: `LoopZeroApp.create({ module })` now resolves providers and controllers through an `@getloopscale/loopzero-di` `Container` instead of a private map built with `new`, so constructor dependencies, scopes and `@PreDestroy` work. New `container` option; `@getloopscale/loopzero-di` is an optional peer dependency, required for `module`.
+- 7ff03d4: `LoopZeroApp.create({ module })` now resolves providers and controllers through an `loopzero-di` `Container` instead of a private map built with `new`, so constructor dependencies, scopes and `@PreDestroy` work. New `container` option; `loopzero-di` is an optional peer dependency, required for `module`.
 
 ### Patch Changes
 
@@ -87,7 +87,7 @@
 
 ### Minor Changes
 
-- 2642c4d: `@getloopscale/loopzero-http/css-resource` and `@getloopscale/loopzero-http/server-inserted-html` now carry `@deprecated`, so a
+- 2642c4d: `loopzero-http/css-resource` and `loopzero-http/server-inserted-html` now carry `@deprecated`, so a
   consumer's editor says what the package could previously only say in a document nobody opens.
 
   Neither is removed. Under React 19 both are redundant — React hoists `<link rel="stylesheet"
@@ -130,7 +130,7 @@ precedence>` natively — but this package declares `react >=18.0.0`, and the Re
   not attach `X-RateLimit-*` to allowed responses, and says so in its docblock rather than shipping a
   header that appears under one dispatcher and vanishes under another.
 
-  **`@getloopscale/loopzero-http`:**
+  **`loopzero-http`:**
 
   - `HttpException` accepts and carries `headers`, and every dispatcher renders them through one
     `httpExceptionToResponse` instead of four hand-built `new Response(...)` calls. `429` without
@@ -179,7 +179,7 @@ precedence>` natively — but this package declares `react >=18.0.0`, and the Re
   not attach `X-RateLimit-*` to allowed responses, and says so in its docblock rather than shipping a
   header that appears under one dispatcher and vanishes under another.
 
-  **`@getloopscale/loopzero-http`:**
+  **`loopzero-http`:**
 
   - `HttpException` accepts and carries `headers`, and every dispatcher renders them through one
     `httpExceptionToResponse` instead of four hand-built `new Response(...)` calls. `429` without
@@ -200,11 +200,11 @@ precedence>` natively — but this package declares `react >=18.0.0`, and the Re
 - 0d8bfee: **An undeclared route is refused instead of served, in every dispatcher** (#576).
 
   A controller or agent route that declares neither a guard nor an explicit "open on purpose" now
-  answers 403. `undeclaredRoutes` defaulted to `'warn'` in `@getloopscale/loopzero-http@1.2.0`, which served the
+  answers 403. `undeclaredRoutes` defaulted to `'warn'` in `loopzero-http@1.2.0`, which served the
   request and logged a line promising this change; a safe default an app has to switch on protects
   only the apps that were already reading their logs.
 
-  The check also reached one dispatcher out of three. `@getloopscale/loopzero-http` ships `LoopZeroApp`,
+  The check also reached one dispatcher out of three. `loopzero-http` ships `LoopZeroApp`,
   `createDecoratorHandler` and `httpDecoratorsPlugin` over the same route metadata, and the framework's
   own controller dispatch — `loopzero dev`, `loopzero start` — reuses `createDecoratorHandler`, which
   looked at the question nowhere. The decision is computed once now, on the metadata walk
@@ -232,7 +232,7 @@ precedence>` natively — but this package declares `react >=18.0.0`, and the Re
 
 - 6cee319: Two authoring surfaces stop making consumers write framework internals by hand.
 
-  **`@Public()`** (`@getloopscale/loopzero-http`) — since #514 every controller route must declare an access
+  **`@Public()`** (`loopzero-http`) — since #514 every controller route must declare an access
   decision, so this sits on the critical path of every route an adopter writes. The route builder says
   `.policy('public')`; a controller had to say `@SetMetadata('loopzero:public', true)`, copying the
   framework's metadata key into app source from a build-time module no entry point reaches. Measured in
@@ -258,7 +258,7 @@ precedence>` natively — but this package declares `react >=18.0.0`, and the Re
   `guards: []` meant two things at once (#576) — _"open on purpose"_ and _"nobody said"_ — and the
   dispatcher, unable to tell them apart, took the permissive reading. For controllers that was safe
   only while a separate build gate (#514) refused undeclared controller routes, which makes least
-  privilege a property of the **pipeline** rather than of the system; `@getloopscale/loopzero-http` is published on
+  privilege a property of the **pipeline** rather than of the system; `loopzero-http` is published on
   its own, so reaching the dispatcher without that build is an ordinary way to use it. Agent routes
   had neither gate: they are auto-wired, dispatched before everything else, and a capability-authored
   agent has no class to hang `@UseGuards` on, so `guards` was `undefined` → `?? []` → served.
@@ -274,7 +274,7 @@ precedence>` natively — but this package declares `react >=18.0.0`, and the Re
   release. It becomes `'deny'` in the next major; `'deny'` is available now for anyone who wants the
   property before then.
 
-  `emit-controllers` now imports `PUBLIC_ROUTE_METADATA` from `@getloopscale/loopzero-http` instead of redeclaring
+  `emit-controllers` now imports `PUBLIC_ROUTE_METADATA` from `loopzero-http` instead of redeclaring
   it, and its refusal message teaches `@Public()` rather than the raw `@SetMetadata` string.
 
 ### Patch Changes
@@ -335,7 +335,7 @@ precedence>` natively — but this package declares `react >=18.0.0`, and the Re
   what was served. Each now opens one descriptor and does both through it. Where a size _limit_ was
   enforced this was the limit being bypassable rather than enforced: the custom error pages
   (`MAX_ERROR_HTML_BYTES`) and the OpenAPI spec endpoint (`MAX_SPEC_BYTES`) both measured one file and
-  could read another. `@getloopscale/loopzero-http` additionally reported `content-length` from a separately sampled
+  could read another. `loopzero-http` additionally reported `content-length` from a separately sampled
   `stat.size` while the body came from its own read, so a file that changed size between the two
   produced a response whose declared length disagreed with its body; the length now comes from the
   bytes that were actually read.
@@ -346,17 +346,17 @@ precedence>` natively — but this package declares `react >=18.0.0`, and the Re
 
 ### Minor Changes
 
-- Removida a `peerDependency` em `@getloopscale/loopzero-agents`. Ela invertia a direção do grafo (`agents`
+- Removida a `peerDependency` em `loopzero-agents`. Ela invertia a direção do grafo (`agents`
   depende de `http`, nunca o contrário) e sua faixa, `>=0.47.0`, nomeava a linha de versão de outro
   pacote — nunca foi uma declaração de compatibilidade. Na prática, arrastava uma cópia antiga de
-  `@getloopscale/loopzero-agents` para dentro da árvore de instalação de todo consumidor, ao lado da versão que ele
+  `loopzero-agents` para dentro da árvore de instalação de todo consumidor, ao lado da versão que ele
   realmente pediu.
 
   A correção já existia no código desde a quebra do ciclo `agents ↔ http`, mas nunca chegou a
   ninguém: `1.0.0` foi publicado antes dela e a versão não subiu, então o registry continuou servindo
   o manifesto antigo. Esta é a release que entrega o fix.
 
-  Nada a fazer para migrar. Quem depende de `@getloopscale/loopzero-agents` continua declarando essa dependência
+  Nada a fazer para migrar. Quem depende de `loopzero-agents` continua declarando essa dependência
   normalmente — a diferença é que agora só uma cópia é instalada.
 
 ## 1.0.0
@@ -365,7 +365,7 @@ precedence>` natively — but this package declares `react >=18.0.0`, and the Re
 
 - b77cf03: **Agent decorators removed — authoring is now capability composition (M53).**
 
-  BREAKING for `@getloopscale/loopzero-agents`: every **agent** decorator is gone. The `@getloopscale/loopzero-http` **controller**
+  BREAKING for `loopzero-agents`: every **agent** decorator is gone. The `loopzero-http` **controller**
   decorators (`@Controller`/`@Get`/`@Post`/`@UseGuards`) are untouched.
 
   - **Removed:** `@Agent`, `@MainLoop`, `@Tool`, `@Toolbox`, `@HumanInTheLoop`, `@Skills`, `@Memory`,
@@ -383,7 +383,7 @@ precedence>` natively — but this package declares `react >=18.0.0`, and the Re
     `reflect-metadata` **required peer dependency** and `experimentalDecorators`/
     `emitDecoratorMetadata` are gone from `packages/agents` — consumers of the agent surface can drop
     all three.
-  - **BREAKING for `@getloopscale/loopzero-http`:** `LoopZeroApp.create({ agents })` and `agentsPlugin({ agents })` take
+  - **BREAKING for `loopzero-http`:** `LoopZeroApp.create({ agents })` and `agentsPlugin({ agents })` take
     prepared entries (`{ name, route, compiled }`) instead of decorated classes; `delegate()` and
     `AgentRunner` take a spec instead of a class (`AgentRunner.builder(Class)` →
     `AgentRunner.fromSpec(spec)`).
@@ -393,7 +393,7 @@ precedence>` natively — but this package declares `react >=18.0.0`, and the Re
   Two real defects were found and fixed while doing this: every HTTP-served agent was silently running
   the **fallback model** (`@Agent({ model })` and `llmModel` were both dropped because `walk` was
   passed where `compiled` was expected, through an untyped dynamic import), and the agents branch of
-  `LoopZeroApp` had **no test at all** — `@getloopscale/loopzero-agents` was never declared in `packages/http`'s
+  `LoopZeroApp` had **no test at all** — `loopzero-agents` was never declared in `packages/http`'s
   `package.json`, so nothing could link it.
 
 ## 0.7.0
@@ -406,7 +406,7 @@ precedence>` natively — but this package declares `react >=18.0.0`, and the Re
 
   On the frontend, `import { chat } from '@loopzero/agents'; useAgent(chat)` binds with **no magic string and no duplicated input type**: the path comes from the generated typed handle and `send` is inferred from the agent's `.input()` (cmd-click `chat` → `agents/chat.ts`). The same handle drives every surface — web `useAgent(chat)`, terminal `useAgent(chat.inProcess(run))`, desktop `createAgentClient(chat.channel(source))`.
 
-  - `@getloopscale/loopzero-http` gains the `Expose` decorator + `ExposeOptions`/`ExposeEntry` types, the `WalkResult.agent` field, a `serveAgent` seam on `createDecoratorHandler` (http stays agent-runtime agnostic), and `@UseGuards` widened to a `PropertyDecorator` (per-agent auth on the `@Expose` property).
+  - `loopzero-http` gains the `Expose` decorator + `ExposeOptions`/`ExposeEntry` types, the `WalkResult.agent` field, a `serveAgent` seam on `createDecoratorHandler` (http stays agent-runtime agnostic), and `@UseGuards` widened to a `PropertyDecorator` (per-agent auth on the `@Expose` property).
   - `loopzero` gains `AgentHandle` / `agentHandle` in `loopzero/client`, a `useAgent(handle)` overload, and codegen that emits one typed handle per agent.
   - One runtime under it all (`mountAgent`): `@Expose`, `@Agent`, and the file convention are authoring surfaces, not competing paths (a grep gate proves no parallel agent streamer ships).
 
@@ -421,7 +421,7 @@ precedence>` natively — but this package declares `react >=18.0.0`, and the Re
   - File-based routes, the deploy manifest, and the routes-only typed client are unchanged (the swc transform is a strict no-op outside `controllers/`; controllers stay out of `generateManifest`).
   - Request `@Body`/`@Query` types are `unknown` for now — parameter decorators are invisible to the type system (#124); runtime `@Body` Zod validation is unaffected.
   - Production `loopzero start` serving of controllers is tracked separately (#123).
-  - `@getloopscale/loopzero-http` gains `transformControllerSource`, `createDecoratorHandler`, `isControllerClass`, `loadControllerWithSwc`, `loadControllersFromGlob` + supporting types so the framework reuses http's swc + dispatch rather than duplicating them.
+  - `loopzero-http` gains `transformControllerSource`, `createDecoratorHandler`, `isControllerClass`, `loadControllerWithSwc`, `loadControllersFromGlob` + supporting types so the framework reuses http's swc + dispatch rather than duplicating them.
 
 ## [Unreleased]
 

@@ -7,7 +7,7 @@ import { isAbsolute, relative, resolve } from 'node:path'
 
 import type { Dispatch, SetStateAction } from 'react'
 
-import { expandCommandTemplate, type TemplateDeps } from '@getloopscale/loopzero-agents/config'
+import { expandCommandTemplate, type TemplateDeps } from 'loopzero-agents/config'
 
 import {
   EFFORT_LEVELS,

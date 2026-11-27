@@ -80,7 +80,7 @@ describe('a project file the SDK owns', () => {
     // The THIRD false statement of this shape, and the same direction as the other two: it reassured.
     // This said the compatibility loader runs them, and it does not — measured 2026-09-12 down the
     // whole chain. `FOREIGN_SURFACES` is `['skills','subagents','plugins','commands']` with no
-    // `hooks`, and `@getloopscale/loopzero-sdk@5.5.0`'s `adaptersForSurface` admits a narrowed source only when
+    // `hooks`, and `loopzero-sdk@5.5.0`'s `adaptersForSurface` admits a narrowed source only when
     // `wanted.some((s) => s === surface)`. So `.claude/` never enters `projectConfigRoots(cwd, …,
     // 'hooks')`, and a hook written there is loaded by nobody.
     //

@@ -15,7 +15,7 @@ import type { McpHealthSink } from './mcp-health-sink.js'
  *
  * ## Why a composition rather than a new read
  *
- * The handshake belongs to `@getloopscale/loopzero-sdk`; nothing in this package ever connects to a server. But
+ * The handshake belongs to `loopzero-sdk`; nothing in this package ever connects to a server. But
  * the SDK already emits `mcp_server_failed` per failing server, and `createMcpHealthSink` already
  * turns that into state (M82). So the SERVER-level answer is a projection of two facts this package
  * already holds — `configured − failed = loaded` — rather than a second source of truth to keep in
@@ -28,7 +28,7 @@ import type { McpHealthSink } from './mcp-health-sink.js'
  * ## What this does NOT answer, stated rather than implied
  *
  * **Which tools each server exposed.** That inventory exists only as the agent loop's resolved tool
- * table (`@getloopscale/loopzero-sdk`, `internal/agent-loop/loop-types.ts`), the run-event union carries no
+ * table (`loopzero-sdk`, `internal/agent-loop/loop-types.ts`), the run-event union carries no
  * event for it, and this package cannot derive it: an MCP tool is only observable here once it is
  * CALLED, by its `mcp_<server>_<tool>` name, which reports use and not availability.
  *

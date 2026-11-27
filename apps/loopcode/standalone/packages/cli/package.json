@@ -8,7 +8,7 @@
     "@loopcode/agent": "link:../agent",
     "@loopcode/shared": "link:../shared",
     "@loopcode/tui": "link:../tui",
-    "@getloopscale/loopzero-agents": "17.0.0",
-    "@getloopscale/loopzero-presenter": "0.15.0"
+    "loopzero-agents": "0.1.0",
+    "loopzero-presenter": "0.1.0"
   }
 }

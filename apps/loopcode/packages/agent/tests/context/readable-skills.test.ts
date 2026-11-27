@@ -1,7 +1,7 @@
 // The skills a `skill_read` tool can actually open.
 //
 // `instructions.ts` tells the model to "call `skill_read` with its name to load the steps".
-// `@getloopscale/loopzero-sdk` will not add that tool by itself, and #1925 moved the wiring to the framework:
+// `loopzero-sdk` will not add that tool by itself, and #1925 moved the wiring to the framework:
 // `.skills(…, { read: 'advertised' })` serves exactly what the `<skills>` block lists. These cases
 // are the ones the product's own `readableSkills` used to answer, now asked of the framework path.
 //

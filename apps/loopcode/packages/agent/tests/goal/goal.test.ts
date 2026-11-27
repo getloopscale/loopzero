@@ -3,7 +3,7 @@
  *
  * Scope, stated rather than implied: `runGoal` is a thin driver. It validates the agent surface,
  * delegates to a loop generator, and forwards what that generator yields. The turn and token bounds
- * live in `@getloopscale/loopzero-agents`' `defaultGoalLoop`, NOT here — so these tests do not claim to cover
+ * live in `loopzero-agents`' `defaultGoalLoop`, NOT here — so these tests do not claim to cover
  * them, and a test asserting "the driver stops after maxTurns" would be testing the SDK through a
  * mock and proving nothing about either.
  *
@@ -104,7 +104,7 @@ describe('T4.2 — an event type the driver does not recognise must not crash th
   it('test_an_unknown_event_type_does_not_throw', async () => {
     // Found by these tests, not by review. `formatGoalEvent` is a switch with no default, exhaustive
     // over the DECLARED GoalEvent union — so `tsc` is satisfied. But events arrive at RUNTIME from
-    // @getloopscale/loopzero-agents, and the moment the SDK adds a variant this repository has not compiled
+    // loopzero-agents, and the moment the SDK adds a variant this repository has not compiled
     // against, the switch returns undefined and `line.length` throws a raw TypeError. The user's
     // goal run dies mid-flight, on a message that says nothing about goals.
     //
@@ -148,7 +148,7 @@ describe('T4.2 — the declared budget is a real budget', () => {
 
 describe('#2605 — the framework goal signal drives the judge (the per-run wiring in cli goalCommand is not unit-tested)', () => {
   it('test_signal_judge_follows_update_goal_call', async () => {
-    const { createGoalSignal } = await import('@getloopscale/loopzero-agents')
+    const { createGoalSignal } = await import('loopzero-agents')
     const a = createGoalSignal()
     const b = createGoalSignal()
     expect((await a.judge({} as never)).verdict).toBe('continue')

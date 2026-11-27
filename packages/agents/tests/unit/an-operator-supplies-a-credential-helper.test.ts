@@ -119,7 +119,7 @@ describe('an operator can declare a credential helper', () => {
  * the disagreement it existed to fix would have survived it intact. A test importing a module is not
  * a consumer; the export is. This case exists so the same omission cannot happen twice in one slice.
  */
-describe('the helper is reachable from @getloopscale/loopzero-agents/auth', () => {
+describe('the helper is reachable from loopzero-agents/auth', () => {
   it('exports resolveOperatorApiKey, and NOT the raw command runner', async () => {
     const auth = await import('../../src/auth-entry.js')
     expect(auth.resolveOperatorApiKey, 'the operator tier is unreachable').toBeTypeOf('function')

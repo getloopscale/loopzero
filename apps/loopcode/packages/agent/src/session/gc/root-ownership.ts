@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
-import { collectorRootOwner, type CollectorRootMarkerFormat } from '@getloopscale/loopzero-agents/session'
+import { collectorRootOwner, type CollectorRootMarkerFormat } from 'loopzero-agents/session'
 
 /**
  * Which product may delete inside a transcript root.

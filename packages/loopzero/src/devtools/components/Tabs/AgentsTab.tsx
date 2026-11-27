@@ -71,7 +71,7 @@ function LiveStreamSection({
             <span style={{ color: tokens.colors.textDim }}>
               {new Date(e.timestamp).toLocaleTimeString()}
             </span>{' '}
-            <span style={{ color: e.type === 'error' ? '#c92a2a' : tokens.colors.accent }}>
+            <span style={{ color: e.type === 'error' ? tokens.colors.danger : tokens.colors.accent }}>
               {e.type}
             </span>
             {e.content && (
@@ -135,7 +135,7 @@ export function AgentsTab() {
       font-weight: 500;
       font-size: ${tokens.font.sizeXs};
     }
-    tr.status-error td { color: #c92a2a; }
+    tr.status-error td { color: ${tokens.colors.danger}; }
     tr.status-aborted td { color: ${tokens.colors.textMuted}; }
   `
 

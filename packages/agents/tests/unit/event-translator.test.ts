@@ -1,5 +1,5 @@
 /**
- * NF-1 — event-translator must read the REAL @getloopscale/loopzero-sdk SDKMessage union.
+ * NF-1 — event-translator must read the REAL loopzero-sdk SDKMessage union.
  *
  * `Run.stream(): AsyncGenerator<SDKMessage, void>` (loopzero-sdk types/run.ts:279)
  * yields raw SDKMessage straight into translateSdkEvent (sdk-adapter.ts:139). The

@@ -8,7 +8,7 @@ import {
   type CredentialStoreConfig,
   type OAuthProviderConfig,
   type ResolvedCredential,
-} from '@getloopscale/loopzero-sdk/auth'
+} from 'loopzero-sdk/auth'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { AuthProvider } from '../../src/auth/auth-provider.js'

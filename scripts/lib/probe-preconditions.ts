@@ -3,7 +3,7 @@
  *
  * B-303 — `pnpm probe:otlp` is `npx tsx scripts/probe-otlp-delivery.ts`, the invocation the probe's
  * own docblock gives as the example, and from a clean checkout it raised `ERR_MODULE_NOT_FOUND`
- * twice: first `@getloopscale/loopzero-sdk`, with nothing installed, then `@getloopscale/loopzero-presenter/dist/index.js`, with
+ * twice: first `loopzero-sdk`, with nothing installed, then `loopzero-presenter/dist/index.js`, with
  * nothing built — the probe drives `packages/agents/src`, which imports a sibling's `dist`. Both
  * crashes exited 1, and the probe's header defines exit 1 as *"the run produced no span, the
  * collector refused the payload, or the transport never reached it"*. None of those happened. An
@@ -25,7 +25,7 @@
  *
  * pnpm links a workspace dependency into its consumer's own `node_modules`, so the path Node reports
  * for the second crash is not under `packages/presenter/` at all — it is
- * `packages/agents/node_modules/@getloopscale/loopzero-presenter/dist/index.js`. Reading `/dist/` out of the path
+ * `packages/agents/node_modules/loopzero-presenter/dist/index.js`. Reading `/dist/` out of the path
  * as text would also catch a third-party package's missing `dist`, which is a broken install and not
  * something a build can fix. So the unresolved path is walked up to its package root and
  * `realpath`ed: if that lands inside this repository's `packages/`, the sibling was never built.

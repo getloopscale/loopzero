@@ -23,7 +23,7 @@ const h = vi.hoisted(() => ({
   disposeCalls: 0,
 }))
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Agent: {
     getOrCreate: vi.fn(async () => ({
       send: async () => ({
@@ -147,7 +147,7 @@ describe('V4-N.1 adapter emits real SDK usage', () => {
   })
 
   it('counts only input and output in tokens on a cached turn, beside the cache counters', async () => {
-    // B-412: from @getloopscale/loopzero-sdk 5.11.0 the chat-completions inputTokens is the uncached slice, so a
+    // B-412: from loopzero-sdk 5.11.0 the chat-completions inputTokens is the uncached slice, so a
     // cached turn reports its prompt across inputTokens and the two cache buckets. `tokens` keeps
     // the SDK's TokenUsage.totalTokens meaning (inputTokens + outputTokens) and leaves the cache
     // out; the whole prompt is tokensInput + cacheReadTokens + cacheWriteTokens.

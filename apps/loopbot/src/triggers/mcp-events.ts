@@ -1,11 +1,11 @@
-import type { BasePlatformAdapter, PlatformName } from '@getloopscale/loopzero-gateway'
-import { createMcpEventSubscriber } from '@getloopscale/loopzero-sdk/mcp-events'
-import type { McpEventSubscriber } from '@getloopscale/loopzero-sdk/mcp-events'
+import type { BasePlatformAdapter, PlatformName } from 'loopzero-gateway'
+import { createMcpEventSubscriber } from 'loopzero-sdk/mcp-events'
+import type { McpEventSubscriber } from 'loopzero-sdk/mcp-events'
 
 import { leaseFrom } from './event-agent.js'
 import type { EventWithAgent } from './event-agent.js'
-import { createEventRun } from '@getloopscale/loopzero-gateway-agent'
-import type { EventRun } from '@getloopscale/loopzero-gateway-agent'
+import { createEventRun } from 'loopzero-gateway-agent'
+import type { EventRun } from 'loopzero-gateway-agent'
 import { describeError } from '../control-plane/errors.js'
 import type { McpEventsSettings } from './mcp-events-settings.js'
 

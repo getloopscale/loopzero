@@ -56,17 +56,17 @@ beforeAll(() => {
   projectDir = mkdtempSync(join(tmpdir(), 'loopzero-m2-e2e-'))
   mkdirSync(join(projectDir, 'agents'), { recursive: true })
   mkdirSync(join(projectDir, 'server', 'routes'), { recursive: true })
-  // Resolve the agent file's imports as a real app would: @getloopscale/loopzero-agents (workspace
+  // Resolve the agent file's imports as a real app would: loopzero-agents (workspace
   // package; its Symbol.for brand matches the src instance mountAgent uses) + zod.
   // #418 — without this the tsx fallback compiles `echo.ts` as CommonJS, so the bare import of
-  // `@getloopscale/loopzero-agents` becomes a `require` — and that package's `"."` export declares only `import`,
+  // `loopzero-agents` becomes a `require` — and that package's `"."` export declares only `import`,
   // so Node answers `No "exports" main defined`. Invisible above Node 22.18, where the native type
   // stripping means the fallback never runs.
   markEsmProject(projectDir)
-  mkdirSync(join(projectDir, 'node_modules', '@getloopscale'), { recursive: true })
+  mkdirSync(join(projectDir, 'node_modules'), { recursive: true })
   symlinkSync(
     resolve(REPO, 'packages/agents'),
-    join(projectDir, 'node_modules', '@getloopscale', 'loopzero-agents'),
+    join(projectDir, 'node_modules', 'loopzero-agents'),
     'dir',
   )
   symlinkSync(resolve(REPO, 'node_modules/zod'), join(projectDir, 'node_modules', 'zod'), 'dir')
@@ -74,7 +74,7 @@ beforeAll(() => {
   writeFileSync(
     join(projectDir, 'agents', 'echo.ts'),
     [
-      `import { AgentBuilder } from '@getloopscale/loopzero-agents'`,
+      `import { AgentBuilder } from 'loopzero-agents'`,
       `import { z } from 'zod'`,
       // getloopscale/loopzero#365 — the scanner refuses an agent that declares no access policy.
       // `'public'` is the declaration; what this file measures is the wire, not who may call.

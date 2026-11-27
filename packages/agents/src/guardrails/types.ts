@@ -1,4 +1,4 @@
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 /**
  * M9 (loopzero-ai-first) — guardrail contract + typed errors.

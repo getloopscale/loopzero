@@ -1,4 +1,4 @@
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 /** The largest request body the bridge's HTTP surfaces read: 1 MiB, far above any chat or tool request. */
 export const MAX_REQUEST_BODY_BYTES = 1_048_576

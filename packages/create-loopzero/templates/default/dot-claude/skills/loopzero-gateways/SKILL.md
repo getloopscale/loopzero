@@ -1,6 +1,6 @@
 ---
 name: loopzero-gateways
-description: Receiving messages from Telegram, WhatsApp, Slack and other platforms — handleChannelWebhook, the @getloopscale/loopzero-gateway-* adapters, signature validation, the onMessage seam
+description: Receiving messages from Telegram, WhatsApp, Slack and other platforms — handleChannelWebhook, the loopzero-gateway-* adapters, signature validation, the onMessage seam
 user-invocable: false
 paths:
   - 'src/server/routes/**'
@@ -15,9 +15,9 @@ Receiving a message from a messaging platform spans three packages, and each own
 
 | Package              | Its half                                                                                                                                                         |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `loopzero` (here)     | The HTTP route and the signature check. `handleChannelWebhook` verifies the signature, parses the body, and hands your app the parsed JSON as `payload: unknown` |
-| `@getloopscale/loopzero-gateway-*` | Translating that payload into a canonical event, so your app never re-declares a platform's wire format                                                          |
-| `@getloopscale/loopzero-sdk`       | Not involved in this path today                                                                                                                                  |
+| `loopzero` (here)    | The HTTP route and the signature check. `handleChannelWebhook` verifies the signature, parses the body, and hands your app the parsed JSON as `payload: unknown` |
+| `loopzero-gateway-*` | Translating that payload into a canonical event, so your app never re-declares a platform's wire format                                                          |
+| `loopzero-sdk`       | Not involved in this path today                                                                                                                                  |
 
 ## Wiring one
 
@@ -27,7 +27,7 @@ returns the `Response` your route must return.
 ```typescript
 import { handleChannelWebhook } from 'loopzero/server/agent'
 import { telegram } from 'loopzero/server/webhook' // also: discord, slack, github, stripe, whatsapp
-import { parseInbound } from '@getloopscale/loopzero-gateway-telegram'
+import { parseInbound } from 'loopzero-gateway-telegram'
 
 const response = await handleChannelWebhook(request, new URL(request.url).pathname, {
   validators: { telegram: telegram({ secretToken: process.env.TELEGRAM_SECRET_TOKEN! }) },

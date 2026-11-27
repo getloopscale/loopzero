@@ -1,4 +1,4 @@
-import type { WireMessage as UIMessage, WireMessagePart } from '@getloopscale/loopzero-presenter/wire'
+import type { WireMessage as UIMessage, WireMessagePart } from 'loopzero-presenter/wire'
 
 export type TranscriptFormat = 'text' | 'jsonl' | 'markdown'
 

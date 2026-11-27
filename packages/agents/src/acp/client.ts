@@ -7,7 +7,7 @@
  * requests (e.g. `session/request_permission`) to a registered handler, replying with its decision,
  * and delivers notifications (a `method` with no `id`, e.g. `session/update`) to their handler.
  */
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 import { encodeAcpMessage } from './protocol.js'
 
@@ -36,7 +36,7 @@ export class AcpProtocolError extends LoopZeroAgentError {
     readonly line: string,
     options?: { cause?: unknown },
   ) {
-    super(`[@getloopscale/loopzero-agents] ACP decode failed on line: ${line}`, {
+    super(`[loopzero-agents] ACP decode failed on line: ${line}`, {
       ...options,
       code: 'ACP_PROTOCOL_ERROR',
       isRetryable: false,
@@ -49,7 +49,7 @@ export class AcpConnectionClosedError extends LoopZeroAgentError {
   override readonly name = 'AcpConnectionClosedError'
 
   constructor(cause: Error) {
-    super(`[@getloopscale/loopzero-agents] ACP transport closed: ${cause.message}`, {
+    super(`[loopzero-agents] ACP transport closed: ${cause.message}`, {
       cause,
       code: 'ACP_CONNECTION_CLOSED',
       isRetryable: false,
@@ -193,7 +193,7 @@ export class AcpClient {
     try {
       await this.notificationHandlers.get(m.method)?.(m.params)
     } catch (err) {
-      console.warn('[@getloopscale/loopzero-agents] ACP notification handler threw', err)
+      console.warn('[loopzero-agents] ACP notification handler threw', err)
     }
   }
 

@@ -1,12 +1,12 @@
 /**
  * B-028 — the help panel does not advertise a shortcut this build has not wired.
  *
- * B-006 — the derivation moved to `@getloopscale/loopzero-tui` (`composerShortcutsFor`). These assertions are
+ * B-006 — the derivation moved to `loopzero-tui` (`composerShortcutsFor`). These assertions are
  * the ones B-028 wrote; only the CALL changed. That is deliberate: a test written after the swap
  * proves the swap agrees with itself, while a test that predates it proves the library form
  * preserves the behaviour.
  */
-import { DEFAULT_COMPOSER_SHORTCUTS, composerShortcutsFor } from '@getloopscale/loopzero-tui'
+import { DEFAULT_COMPOSER_SHORTCUTS, composerShortcutsFor } from 'loopzero-tui'
 import { describe, expect, it } from 'vitest'
 
 import { THIS_BUILD } from '../../src/components/composer-capabilities.js'

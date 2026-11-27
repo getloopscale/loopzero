@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import type { ToolResultTransformContext } from '@getloopscale/loopzero-sdk'
+import type { ToolResultTransformContext } from 'loopzero-sdk'
 
 import { hookFingerprint } from '../../src/hooks/hook-fingerprint.js'
 import {

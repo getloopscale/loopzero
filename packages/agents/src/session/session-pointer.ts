@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { atomicWriteText, transcriptRoot } from '@getloopscale/loopzero-sdk/persistence'
+import { atomicWriteText, transcriptRoot } from 'loopzero-sdk/persistence'
 
 import { ensureSecureDir } from '../hooks/secure-store.js'
 

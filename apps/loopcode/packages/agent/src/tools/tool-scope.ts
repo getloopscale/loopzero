@@ -1,5 +1,5 @@
-import { sandboxWritePolicy } from '@getloopscale/loopzero-agents/tool-scope'
-import { createSandboxBackend } from '@getloopscale/loopzero-agents/sandbox'
+import { sandboxWritePolicy } from 'loopzero-agents/tool-scope'
+import { createSandboxBackend } from 'loopzero-agents/sandbox'
 import type { AgentConfig } from '../config/index.js'
 import type { ToolScope } from './registry.js'
 

@@ -44,7 +44,7 @@
  * `packages/agents/tests/integration/effective-model-on-the-wire.test.ts`, against a mocked SDK and
  * the real adapter, because that is the layer where the resolution happens.
  */
-import type { CostBreakdown } from '@getloopscale/loopzero-sdk'
+import type { CostBreakdown } from 'loopzero-sdk'
 import { describe, expect, it } from 'vitest'
 
 import { presentUIMessageStream } from '../../packages/agents/src/bridge/present-ui-message-stream.js'

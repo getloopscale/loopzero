@@ -8,7 +8,7 @@
  * - `WindowView` reported overflow as `overflowUp` / `overflowDown` BOOLEANS, and the overlay
  *   renders "N hidden" — a boolean cannot be recovered into a count.
  *
- * Measured in `@getloopscale/loopzero-tui@0.67.0`, both now hold: `windowFor(count, selectionIndex, window,
+ * Measured in `loopzero-tui@0.67.0`, both now hold: `windowFor(count, selectionIndex, window,
  * "centred")` takes an anchor, and `WindowView` carries `hiddenBefore` / `hiddenAfter` as counts.
  * The record is kept rather than deleted, because it is what turned "two windowings, probably a
  * mistake" into a dated decision with an expiry — and the expiry arrived.

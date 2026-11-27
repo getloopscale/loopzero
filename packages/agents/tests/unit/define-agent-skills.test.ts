@@ -9,7 +9,7 @@
  */
 import { describe, expect, it } from 'vitest'
 
-import { Skill } from '@getloopscale/loopzero-sdk'
+import { Skill } from 'loopzero-sdk'
 
 import { compileAgentDefinition, defineAgent } from '../../src/bridge/define-agent.js'
 import { resolveEnabledSkills } from '../../src/skills-resolver.js'
@@ -68,7 +68,7 @@ describe('M13 — defineAgent({ skills })', () => {
     expect(compiled.skills).not.toHaveProperty('inline')
   })
 
-  // Auto-wiring the `skill_read` tool happens at the RUNTIME layer (where @getloopscale/loopzero-sdk is loaded), not
+  // Auto-wiring the `skill_read` tool happens at the RUNTIME layer (where loopzero-sdk is loaded), not
   // at compile time — the compile module stays free of a runtime SDK dependency. See
   // tests/integration/skill-read-autowire.test.ts.
 })

@@ -7,7 +7,7 @@
 
 ## Context
 
-`@getloopscale/loopzero-http` exports eight subpaths. Two of them have **zero consumers anywhere**:
+`loopzero-http` exports eight subpaths. Two of them have **zero consumers anywhere**:
 
 | Subpath | Symbol | Importers in `packages/*/src` + `apps/*/src` |
 |---|---|---|
@@ -15,7 +15,7 @@
 | `./css-resource` | `renderCssResource` (`src/css-resource.ts`) | 0 |
 
 Measured 2026-09-19, and the negative is controlled rather than assumed: the identical query
-over `renderToStream` returns 6 production sites, and `@getloopscale/loopzero-http/app` returns 50 — so the
+over `renderToStream` returns 6 production sites, and `loopzero-http/app` returns 50 — so the
 zero is a statement about these two symbols, not about the query. The project's own
 `docs/program/capability-matrix.md:106-107` already records both as "no SSR path consumes it"
 and "test-only".
@@ -46,8 +46,8 @@ and "test-only".
 
 
 The parsimony ladder's first rung asks whether a thing needs to exist, and for unreferenced
-internal code the answer here would be no. **These are not internal.** `@getloopscale/loopzero-http` is
-published — `npm view @getloopscale/loopzero-http version` returns `2.1.0` — so the set of importers is not
+internal code the answer here would be no. **These are not internal.** `loopzero-http` is
+published — `npm view loopzero-http version` returns `2.1.0` — so the set of importers is not
 the set I can enumerate.
 
 `renderCssResource` emits `precedence="…"`, which is React 19's native stylesheet-hoisting
@@ -81,7 +81,7 @@ a document consumers do not receive, while the package itself says nothing.
 
 ## Who is affected
 
-- **Consumers of `@getloopscale/loopzero-http@2.x` importing either subpath** — unknown and unenumerable,
+- **Consumers of `loopzero-http@2.x` importing either subpath** — unknown and unenumerable,
   which is the whole reason for choosing deprecation. Found by asking npm, not by recalling.
 - **This monorepo** — no one. Zero internal importers, measured above.
 - **`packages/http`'s own tests** — `tests/unit/server-inserted-html.test.ts` and

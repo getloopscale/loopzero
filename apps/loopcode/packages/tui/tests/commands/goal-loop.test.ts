@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { GoalTurnFailedError } from '@getloopscale/loopzero-agents/client'
+import { GoalTurnFailedError } from 'loopzero-agents/client'
 
 const runGoal = vi.fn()
 vi.mock('@loopcode/agent/goal', () => ({

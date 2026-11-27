@@ -18,7 +18,7 @@ date: 2026-09-21
 
 **What it does NOT prove, and the distinction matters:** that the B-228 fix works. It cannot,
 because the change does not reach loopcode. Measured rather than assumed — `apps/loopcode/package.json`
-declares `@getloopscale/loopzero-agents`, `@getloopscale/loopzero-agents-pty` and `@getloopscale/loopzero-sdk`, and **not** `loopzero`; a grep
+declares `loopzero-agents`, `loopzero-agents-pty` and `loopzero-sdk`, and **not** `loopzero`; a grep
 for `loopzero/vite-plugin` across `apps/loopcode/src` and `apps/loopcode/packages` returns zero.
 
 A green suite over code the change never touches is evidence of no regression and nothing else.

@@ -9,7 +9,7 @@
  */
 import { describe, expect, it } from 'vitest'
 
-import { Agent as AgentDoSdk } from '@getloopscale/loopzero-sdk'
+import { Agent as AgentDoSdk } from 'loopzero-sdk'
 
 import { Agent } from '../../src/index.js'
 

@@ -1,7 +1,7 @@
 /**
  * B-012 — read the transcript with the SDK's reader, and let its typed error through.
  *
- * `parseTranscript` hand-rolled JSONL parsing that `@getloopscale/loopzero-agents/persistence` exports as
+ * `parseTranscript` hand-rolled JSONL parsing that `loopzero-agents/persistence` exports as
  * `loadJsonl`, including the "tolerate a truncated LAST line" behaviour the SDK ships as an explicit
  * opt-in flag. It threw a bare `SyntaxError`; the SDK throws `JsonlParseError`, which carries the
  * 1-based line number the user needs to act.
@@ -15,10 +15,10 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
-import { JsonlParseError, transcriptPath } from '@getloopscale/loopzero-agents/persistence'
-import { sessionPointerPath } from '@getloopscale/loopzero-agents/session'
-import { GOAL_CONTINUATION_MARKER } from '@getloopscale/loopzero-sdk'
-import { LiveTranscriptError } from '@getloopscale/loopzero-sdk/persistence'
+import { JsonlParseError, transcriptPath } from 'loopzero-agents/persistence'
+import { sessionPointerPath } from 'loopzero-agents/session'
+import { GOAL_CONTINUATION_MARKER } from 'loopzero-sdk'
+import { LiveTranscriptError } from 'loopzero-sdk/persistence'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import {

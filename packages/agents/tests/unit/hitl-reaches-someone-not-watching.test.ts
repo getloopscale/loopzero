@@ -7,7 +7,7 @@
  * run was waiting, and it stayed parked until someone opened the surface and looked.
  *
  * `onApprovalRequired` is the seam the issue proposes: opt-in, transport-agnostic, and NOT a
- * dependency on `@getloopscale/loopzero-gateway` — this package must not import from it, and choosing a channel is
+ * dependency on `loopzero-gateway` — this package must not import from it, and choosing a channel is
  * the application's call rather than the framework's. The app receives the same facts the stream
  * carries and dispatches them however it already dispatches things.
  *

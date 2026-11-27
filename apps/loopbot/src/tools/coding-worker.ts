@@ -3,14 +3,14 @@ import { randomBytes } from 'node:crypto'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 
-import { bindToolScope } from '@getloopscale/loopzero-agents/tool-scope'
+import { bindToolScope } from 'loopzero-agents/tool-scope'
 import {
   createApplyPatchTool,
   createEditFileTool,
   createWriteFileTool,
-} from '@getloopscale/loopzero-agents/tools'
-import type { DelegationPort, DelegationResult } from '@getloopscale/loopzero-agents'
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+} from 'loopzero-agents/tools'
+import type { DelegationPort, DelegationResult } from 'loopzero-agents'
+import type { CustomTool } from 'loopzero-sdk'
 
 import { cloneMachineProvider, createCloudRunner, type CloudMachineProvider } from '../routing/cloud-worker.js'
 import { createWorktreeRunner } from '../routing/task-worktree.js'

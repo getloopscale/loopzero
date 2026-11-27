@@ -11,11 +11,11 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-1664 export(s) across 30 entry point(s).
+1678 export(s) across 30 entry point(s).
 
-Measured against `@getloopscale/loopzero-sdk@15.2.0`.
+Measured against `loopzero-sdk@0.1.0`.
 
-## `@getloopscale/loopzero-agents`
+## `loopzero-agents`
 
 | Symbol | Kind |
 |---|---|
@@ -158,6 +158,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `loadPersonalMcpServers` | value |
 | `loadSubagentDefinition` | value |
 | `loopStrategyConfigSchema` | value |
+| `LoopZeroAgentError` | value |
 | `MainLoopCapability` | value |
 | `MalformedGuardrailResultError` | value |
 | `mapWithConcurrency` | value |
@@ -247,7 +248,6 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `TaskNotFoundError` | value |
 | `TelemetryCapability` | value |
 | `textPayloadExtractor` | value |
-| `LoopZeroAgentError` | value |
 | `toAgentFactory` | value |
 | `toAgentStreamEvent` | value |
 | `tokenBudgetCompactionStrategy` | value |
@@ -537,7 +537,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `WorkspaceProvider` | type |
 | `WorkspaceRecipe` | type |
 
-## `@getloopscale/loopzero-agents/bridge`
+## `loopzero-agents/bridge`
 
 | Symbol | Kind |
 |---|---|
@@ -766,7 +766,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `WorkspaceProvider` | type |
 | `WorkspaceRecipe` | type |
 
-## `@getloopscale/loopzero-agents/mcp-relay`
+## `loopzero-agents/mcp-relay`
 
 | Symbol | Kind |
 |---|---|
@@ -784,7 +784,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `RelayJob` | type |
 | `RelayTool` | type |
 
-## `@getloopscale/loopzero-agents/control`
+## `loopzero-agents/control`
 
 | Symbol | Kind |
 |---|---|
@@ -824,7 +824,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `SocketSessions` | type |
 | `SocketVerdict` | type |
 
-## `@getloopscale/loopzero-agents/testing`
+## `loopzero-agents/testing`
 
 | Symbol | Kind |
 |---|---|
@@ -849,7 +849,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `ProviderKeyGuardOptions` | type |
 | `SdkFrame` | type |
 
-## `@getloopscale/loopzero-agents/sandbox`
+## `loopzero-agents/sandbox`
 
 | Symbol | Kind |
 |---|---|
@@ -867,6 +867,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `LinuxSandbox` | value |
 | `listSandboxContainers` | value |
 | `LocalSandbox` | value |
+| `parseSandboxMode` | value |
 | `provisionRepo` | value |
 | `realProbeCount` | value |
 | `realProbes` | value |
@@ -878,23 +879,28 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `resolveSandbox` | value |
 | `resolveSandboxPosture` | value |
 | `restrictedSeccompPath` | value |
+| `SANDBOX_MODES` | value |
 | `SandboxBackend` | value |
 | `SandboxDockerError` | value |
 | `SandboxNotAvailableError` | value |
 | `SandboxSecurityError` | value |
 | `seccompPathForArch` | value |
 | `shellEscapePosix` | value |
+| `startEgressProxy` | value |
 | `wrapCommandForSandbox` | value |
 | `writableRootsFor` | value |
 | `BwrapArgvOptions` | type |
 | `BwrapDetection` | type |
 | `BwrapProbes` | type |
 | `CreateSandboxBackendOptions` | type |
+| `CredentialRule` | type |
 | `DockerRunner` | type |
 | `DockerRunResult` | type |
 | `DockerSandboxConfig` | type |
 | `E2BSandboxConfig` | type |
 | `E2BSandboxHandle` | type |
+| `EgressProxy` | type |
+| `EgressRule` | type |
 | `ExecuteResult` | type |
 | `InteractiveWrapOptions` | type |
 | `ProvisionRepoOptions` | type |
@@ -906,7 +912,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `SandboxProvider` | type |
 | `SeccompOptions` | type |
 
-## `@getloopscale/loopzero-agents/persistence`
+## `loopzero-agents/persistence`
 
 | Symbol | Kind |
 |---|---|
@@ -916,17 +922,21 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `applyProfile` | value |
 | `applyWalWithFallback` | value |
 | `atomicWriteJson` | value |
+| `atomicWriteJsonSync` | value |
 | `atomicWriteTempTarget` | value |
 | `atomicWriteText` | value |
 | `classifySessionArtifact` | value |
 | `encodeProjectDir` | value |
+| `ensureSecureDir` | value |
 | `forkTranscript` | value |
 | `getProfilesRoot` | value |
 | `InMemorySessionStore` | value |
+| `InsecureDirectoryError` | value |
 | `InstanceLockedError` | value |
 | `isCorruptionError` | value |
 | `JsonlParseError` | value |
 | `legacyTranscriptPath` | value |
+| `listProjects` | value |
 | `listSessions` | value |
 | `LiveSessionError` | value |
 | `LiveTranscriptError` | value |
@@ -951,8 +961,10 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `FileLockOptions` | type |
 | `ForkTranscriptOptions` | type |
 | `InstanceLock` | type |
+| `ListProjectsOptions` | type |
 | `ListSessionsOptions` | type |
 | `OpenSqliteResilientOptions` | type |
+| `ProjectListing` | type |
 | `ReadJsonlTailOptions` | type |
 | `ResilientSqliteDb` | type |
 | `ResolvedProfile` | type |
@@ -966,7 +978,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `TranscriptMessage` | type |
 | `WalApplyResult` | type |
 
-## `@getloopscale/loopzero-agents/interactive`
+## `loopzero-agents/interactive`
 
 | Symbol | Kind |
 |---|---|
@@ -980,7 +992,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `WriteStdinOptions` | type |
 | `WriteStdinResult` | type |
 
-## `@getloopscale/loopzero-agents/auth`
+## `loopzero-agents/auth`
 
 | Symbol | Kind |
 |---|---|
@@ -1075,7 +1087,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `StoredOAuthCredential` | type |
 | `Veto` | type |
 
-## `@getloopscale/loopzero-agents/config`
+## `loopzero-agents/config`
 
 | Symbol | Kind |
 |---|---|
@@ -1220,7 +1232,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `UnsupportedPermissionEntry` | type |
 | `WithheldRoot` | type |
 
-## `@getloopscale/loopzero-agents/tools`
+## `loopzero-agents/tools`
 
 | Symbol | Kind |
 |---|---|
@@ -1286,6 +1298,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `isCommandAllowed` | value |
 | `JobCopyError` | value |
 | `JobCopyUnsupportedError` | value |
+| `readImageFile` | value |
 | `ReadTracker` | value |
 | `readXwdHeader` | value |
 | `ReasoningTools` | value |
@@ -1350,6 +1363,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `PlanNode` | type |
 | `QuestionTool` | type |
 | `QuestionToolOptions` | type |
+| `ReadImageResult` | type |
 | `RepoMapOptions` | type |
 | `ResolveAndScreenOptions` | type |
 | `ResolvedWebSearch` | type |
@@ -1380,7 +1394,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `WebSearchResult` | type |
 | `XwdHeader` | type |
 
-## `@getloopscale/loopzero-agents/code-mode`
+## `loopzero-agents/code-mode`
 
 | Symbol | Kind |
 |---|---|
@@ -1395,7 +1409,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `CodeModeTool` | type |
 | `Sandbox` | type |
 
-## `@getloopscale/loopzero-agents/code-mode-quickjs`
+## `loopzero-agents/code-mode-quickjs`
 
 | Symbol | Kind |
 |---|---|
@@ -1405,7 +1419,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `CodeModeSandboxErrorCode` | type |
 | `QuickJsSandboxOptions` | type |
 
-## `@getloopscale/loopzero-agents/client`
+## `loopzero-agents/client`
 
 | Symbol | Kind |
 |---|---|
@@ -1447,7 +1461,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `UseAgentStatus` | type |
 | `WireTransport` | type |
 
-## `@getloopscale/loopzero-agents/client/react`
+## `loopzero-agents/client/react`
 
 | Symbol | Kind |
 |---|---|
@@ -1458,7 +1472,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `UseAgentStatus` | type |
 | `WireMessage` | type |
 
-## `@getloopscale/loopzero-agents/session`
+## `loopzero-agents/session`
 
 | Symbol | Kind |
 |---|---|
@@ -1543,7 +1557,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `TranscriptToTextOptions` | type |
 | `UserTurnPreview` | type |
 
-## `@getloopscale/loopzero-agents/hooks`
+## `loopzero-agents/hooks`
 
 | Symbol | Kind |
 |---|---|
@@ -1581,7 +1595,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `HostHookOutcome` | type |
 | `ParsedClaudeHooks` | type |
 
-## `@getloopscale/loopzero-agents/ask`
+## `loopzero-agents/ask`
 
 | Symbol | Kind |
 |---|---|
@@ -1590,8 +1604,8 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `ConcurrentQuestionError` | value |
 | `createAskBridge` | value |
 | `createPendingLedger` | value |
-| `QuestionAbandonedError` | value |
 | `LoopZeroAgentError` | value |
+| `QuestionAbandonedError` | value |
 | `AskBridge` | type |
 | `DisposeListener` | type |
 | `ListenerOptions` | type |
@@ -1599,7 +1613,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `PendingLedger` | type |
 | `PendingQuestion` | type |
 
-## `@getloopscale/loopzero-agents/tool-scope`
+## `loopzero-agents/tool-scope`
 
 | Symbol | Kind |
 |---|---|
@@ -1615,7 +1629,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `ToolScope` | type |
 | `ToolScopeInput` | type |
 
-## `@getloopscale/loopzero-agents/a2a`
+## `loopzero-agents/a2a`
 
 | Symbol | Kind |
 |---|---|
@@ -1634,7 +1648,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `BuildAgentCardOptions` | type |
 | `PlainAgentCardInput` | type |
 
-## `@getloopscale/loopzero-agents/errors`
+## `loopzero-agents/errors`
 
 | Symbol | Kind |
 |---|---|
@@ -1647,7 +1661,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `TurnFailureHints` | type |
 | `TurnRetries` | type |
 
-## `@getloopscale/loopzero-agents/presets`
+## `loopzero-agents/presets`
 
 | Symbol | Kind |
 |---|---|
@@ -1668,7 +1682,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `GitRun` | type |
 | `TurnDiffOptions` | type |
 
-## `@getloopscale/loopzero-agents/evals`
+## `loopzero-agents/evals`
 
 | Symbol | Kind |
 |---|---|
@@ -1684,7 +1698,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `RunAgentEvalsOptions` | type |
 | `Scorer` | type |
 
-## `@getloopscale/loopzero-agents/handoff`
+## `loopzero-agents/handoff`
 
 | Symbol | Kind |
 |---|---|
@@ -1698,7 +1712,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `HandoffTurn` | type |
 | `SubAgentSpec` | type |
 
-## `@getloopscale/loopzero-agents/mcp-health`
+## `loopzero-agents/mcp-health`
 
 | Symbol | Kind |
 |---|---|
@@ -1711,7 +1725,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `McpServerState` | type |
 | `McpServerStatus` | type |
 
-## `@getloopscale/loopzero-agents/commands`
+## `loopzero-agents/commands`
 
 | Symbol | Kind |
 |---|---|
@@ -1754,7 +1768,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `ShutdownOutcome` | type |
 | `WireTurnMetadata` | type |
 
-## `@getloopscale/loopzero-agents/doctor`
+## `loopzero-agents/doctor`
 
 | Symbol | Kind |
 |---|---|
@@ -1779,7 +1793,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `SettingsFileReport` | type |
 | `WriteDiagnosticBundleOptions` | type |
 
-## `@getloopscale/loopzero-agents/usage`
+## `loopzero-agents/usage`
 
 | Symbol | Kind |
 |---|---|
@@ -1796,7 +1810,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `UsageResult` | type |
 | `UsageStorageAdapter` | type |
 
-## `@getloopscale/loopzero-agents/pty`
+## `loopzero-agents/pty`
 
 | Symbol | Kind |
 |---|---|
@@ -1807,7 +1821,7 @@ Measured against `@getloopscale/loopzero-sdk@15.2.0`.
 | `YIELD_MIN_MS` | value |
 | `PtyInteractiveBackendOptions` | type |
 
-## `@getloopscale/loopzero-agents/foreign-setup`
+## `loopzero-agents/foreign-setup`
 
 | Symbol | Kind |
 |---|---|

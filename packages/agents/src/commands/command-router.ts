@@ -4,7 +4,7 @@
  * ## Scope, stated before the code
  *
  * A consumer's terminal surface is 8 639 LOC. Most of it is chrome and widgets and belongs to
- * `@getloopscale/loopzero-ui` / `@getloopscale/loopzero-tui`. What has no counterpart anywhere is this: a registry, longest-prefix
+ * `loopzero-ui` / `loopzero-tui`. What has no counterpart anywhere is this: a registry, longest-prefix
  * routing, and the interpreter shape.
  *
  * What is deliberately NOT here (Top-risk 1 of the milestone): help rendering and completions.

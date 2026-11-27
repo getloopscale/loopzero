@@ -1,5 +1,5 @@
 // J9 re-measurement — a local Ollama-protocol model on 11434.
-// The instrument J6 declared: `@getloopscale/loopzero-sdk`'s `ollama` provider profile has
+// The instrument J6 declared: `loopzero-sdk`'s `ollama` provider profile has
 // authType "none" and speaks POST /api/chat NDJSON, so a scripted server on that
 // port is a complete model as far as the framework is concerned. No key, no credits.
 //

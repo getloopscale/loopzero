@@ -26,7 +26,7 @@
  * WHAT MUST EXIST FIRST. `pnpm install && pnpm build:packages`. The probe drives
  * `packages/agents/src`, which imports a sibling's `dist`, so an unbuilt workspace cannot be loaded
  * at all. Both are preconditions rather than failures: from a clean checkout this exited 1 twice —
- * once for an uninstalled `@getloopscale/loopzero-sdk`, once for an unbuilt `@getloopscale/loopzero-presenter` — and exit 1
+ * once for an uninstalled `loopzero-sdk`, once for an unbuilt `loopzero-presenter` — and exit 1
  * means the collector refused a payload (B-303). They exit 2 now, each naming its own command.
  *
  * WHAT IS OBSERVED, AND WHY THAT IS NOT A STUB. The adapter reports nothing: its `flush()` awaits the

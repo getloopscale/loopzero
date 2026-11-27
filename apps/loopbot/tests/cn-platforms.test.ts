@@ -2,11 +2,11 @@ import 'reflect-metadata'
 
 import { createHmac } from 'node:crypto'
 
-import type { BasePlatformAdapter, PlatformName } from '@getloopscale/loopzero-gateway'
-import { signQQ } from '@getloopscale/loopzero-gateway-qq'
-import { computeWeChatSignature } from '@getloopscale/loopzero-gateway-wechat'
-import { computeWeComSignature, encryptWeCom } from '@getloopscale/loopzero-gateway-wecom'
-import { computeZaloSignature } from '@getloopscale/loopzero-gateway-zalo'
+import type { BasePlatformAdapter, PlatformName } from 'loopzero-gateway'
+import { signQQ } from 'loopzero-gateway-qq'
+import { computeWeChatSignature } from 'loopzero-gateway-wechat'
+import { computeWeComSignature, encryptWeCom } from 'loopzero-gateway-wecom'
+import { computeZaloSignature } from 'loopzero-gateway-zalo'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { adapterBuilders } from '../src/channels/adapter-factory.js'
@@ -82,7 +82,7 @@ describe('WeChat', () => {
     const r = rig('wechat')
     expect((await r.call(new Request(url('wechat', '?signature=x')))).status).toBe(503)
     await r.start()
-    // @getloopscale/loopzero-gateway-wechat 0.3.0 refuses a timestamp more than 300 s from the clock.
+    // loopzero-gateway-wechat 0.3.0 refuses a timestamp more than 300 s from the clock.
     const now = String(Math.floor(Date.now() / 1000))
     const q = new URLSearchParams({ timestamp: now, nonce: 'n', signature: computeWeChatSignature('tk', now, 'n') }).toString()
     const check = await r.call(new Request(url('wechat', `?${q}&echostr=hello`)))

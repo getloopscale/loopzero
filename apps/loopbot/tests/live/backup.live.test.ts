@@ -27,7 +27,7 @@ const SENDERS = ['live-backup-a', 'live-backup-b', 'live-backup-c'] as const
 const SAY = (word: string): string => `For this conversation my code word is ${word}. Reply with just: noted.`
 const RECALL = 'What is my code word? Answer with the code word only, or "none" if I never told you one.'
 
-/** The presenter's fixed sentence for a failed turn (`@getloopscale/loopzero-presenter`). */
+/** The presenter's fixed sentence for a failed turn (`loopzero-presenter`). */
 const ERROR_SENTENCE = 'something went wrong on my side and i could not finish that.'
 
 const roots: string[] = []

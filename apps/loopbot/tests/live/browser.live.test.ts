@@ -86,7 +86,7 @@ async function waitForGone(path: string, pids: ReadonlySet<number>): Promise<voi
   }
 }
 
-/** The proxy's working directories (@getloopscale/loopzero-host/browser) present under the system temp directory now. */
+/** The proxy's working directories (loopzero-host/browser) present under the system temp directory now. */
 function wrapperDirs(): Set<string> {
   return new Set(readdirSync(tmpdir()).filter((name) => name.startsWith('loopzero-browser-')))
 }

@@ -1,9 +1,9 @@
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import { sdkMessage } from './fakes.js'
-import { createAgentEventMask } from '@getloopscale/loopzero-agents/bridge'
-import type { SDKAgent, SDKMessage } from '@getloopscale/loopzero-sdk'
-import { isAgentStreamEvent } from '@getloopscale/loopzero-agents/bridge'
-import type { SdkTimelineEvent } from '@getloopscale/loopzero-agents/bridge'
+import { createAgentEventMask } from 'loopzero-agents/bridge'
+import type { SDKAgent, SDKMessage } from 'loopzero-sdk'
+import { isAgentStreamEvent } from 'loopzero-agents/bridge'
+import type { SdkTimelineEvent } from 'loopzero-agents/bridge'
 
 import type {
   TurnAgent as ReplyTurnAgent,
@@ -27,7 +27,7 @@ interface DisposableAgent {
 }
 
 /**
- * An agent shaped like `@getloopscale/loopzero-sdk` 5.11's `Agent`: `close()` only marks it disposed, and
+ * An agent shaped like `loopzero-sdk` 5.11's `Agent`: `close()` only marks it disposed, and
  * `[Symbol.asyncDispose]()` runs the teardown unless that mark is already set. A turn that calls
  * `close()` therefore skips the teardown, which is the leak this file guards against.
  */

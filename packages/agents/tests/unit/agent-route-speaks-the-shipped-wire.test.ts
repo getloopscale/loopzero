@@ -49,7 +49,7 @@ describe('the generated agent route speaks the shipped wire (#386)', () => {
   })
 
   it('every payload validates against the schema the client parses with', async () => {
-    const { wireChunkSchema } = await import('@getloopscale/loopzero-presenter/wire')
+    const { wireChunkSchema } = await import('loopzero-presenter/wire')
     const payloads = await dataPayloads(
       streamAgentResponse(events({ type: 'text_delta', content: 'Hi' })),
     )

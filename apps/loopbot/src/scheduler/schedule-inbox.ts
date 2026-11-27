@@ -3,7 +3,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
-import { type CustomTool, Tool } from '@getloopscale/loopzero-sdk'
+import { type CustomTool, Tool } from 'loopzero-sdk'
 import { z } from 'zod'
 
 /** The platform name a job gives to deliver to the inbox; its channel id is free text (a label). */

@@ -49,7 +49,7 @@ function writeController(name: string, prefix: string): void {
     // with no access decision fails the build, and these fixtures are about the PATH check, not
     // about access — leaving them undeclared would make them fail for the wrong reason.
     `import 'reflect-metadata'
-import { Controller, Get, SetMetadata } from '@getloopscale/loopzero-http'
+import { Controller, Get, SetMetadata } from 'loopzero-http'
 
 @Controller('${prefix}')
 export class ${name[0]!.toUpperCase()}${name.slice(1)}Controller {

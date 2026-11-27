@@ -50,7 +50,7 @@ const discoverSubagentsAcrossRoots = vi.fn((o: { project: unknown }) => {
   return Promise.resolve({ definitions, shadowed: {}, withheld: [] })
 })
 
-vi.mock('@getloopscale/loopzero-agents/config', async (orig) => ({
+vi.mock('loopzero-agents/config', async (orig) => ({
   ...(await orig<Record<string, unknown>>()),
   discoverSubagentsAcrossRoots,
 }))

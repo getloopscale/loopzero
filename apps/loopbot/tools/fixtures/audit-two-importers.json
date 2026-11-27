@@ -18,7 +18,7 @@
       "findings": [
         {
           "version": "11.0.0",
-          "paths": ["packages__loopzero>@getloopscale/loopzero-ui>mermaid"]
+          "paths": ["packages__loopzero>loopzero-ui>mermaid"]
         }
       ]
     }

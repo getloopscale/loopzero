@@ -2,14 +2,14 @@
 
 A desktop agent app scaffolded by `create-loopzero --surface desktop`. Three tiers (ADR-0045):
 
-1. **Webview** (`frontend/`) — a Vite-bundled **React** page that renders with **`@getloopscale/loopzero-ui`**
+1. **Webview** (`frontend/`) — a Vite-bundled **React** page that renders with **`loopzero-ui`**
    (`<ChatThread>` + `<ChatMessage>`), driven by the same `useAgent` hook the web surface uses. The
-   transport is `new ChannelTransport({ source: createTauriChannelSource(...) })` from **`@getloopscale/loopzero-tauri`** —
+   transport is `new ChannelTransport({ source: createTauriChannelSource(...) })` from **`loopzero-tauri`** —
    the Tauri `Channel`/`invoke` bridge, injected. Same unified client + UI as the web surface; only the
    transport differs (M42 + M47).
 2. **Rust shell** (`src-tauri/`) — spawns the Node sidecar, pushes its stdout lines to the webview over
    a Tauri `Channel`, and forwards HITL decisions to the sidecar's stdin.
-3. **Node sidecar** (`sidecar/`) — runs the agent in-process via **`@getloopscale/loopzero-tauri/sidecar`**'s
+3. **Node sidecar** (`sidecar/`) — runs the agent in-process via **`loopzero-tauri/sidecar`**'s
    `runTurnToJsonl` (`streamAgentTurnInProcess` → JSONL stdout, M35/M36 server seam). No HTTP, no port.
 
 ## Prerequisites (toolchain)

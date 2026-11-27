@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { PUBLIC_ROUTE_METADATA } from '@getloopscale/loopzero-http'
+import { PUBLIC_ROUTE_METADATA } from 'loopzero-http'
 import {
   CONTROLLER_PREFIX,
   ROUTE_METHODS,
@@ -12,7 +12,7 @@ import {
   getMeta,
   isControllerClass,
   transformControllerSource,
-} from '@getloopscale/loopzero-http'
+} from 'loopzero-http'
 
 import { findControllerFiles } from '../../../server/http/controller-dispatch.js'
 
@@ -79,7 +79,7 @@ const CONTROLLER_OUT_DIR = 'controllers'
  * (NodeNext), and the emitted module has to name the file that exists, since it is loaded by the
  * same `importUserModule` path a file route takes — `.ts` included.
  *
- * BARE specifiers are left exactly as written. `@getloopscale/loopzero-http`, `zod` and every other package
+ * BARE specifiers are left exactly as written. `loopzero-http`, `zod` and every other package
  * resolve through `node_modules` from any directory, so rewriting them would replace something that
  * works with a path that pins a version.
  */
@@ -205,7 +205,7 @@ function assertControllerPathsReachable(
  * This was a local `const` under a docblock arguing that exporting it "would publish a new surface
  * for a string that appears once per open route". #574 measured the cost of that reasoning in the
  * first real adopter — 8 controllers, 6 hand-written copies of `'loopzero:public'` — and
- * `@getloopscale/loopzero-http` now exports both the key and `@Public()`. Keeping a second copy here would leave
+ * `loopzero-http` now exports both the key and `@Public()`. Keeping a second copy here would leave
  * the gate and the decorator agreeing by coincidence rather than by construction.
  *
  * It is an opt-out, never a default. A route that is open says so in the file, where review sees
@@ -248,7 +248,7 @@ export class UndeclaredControllerAccessError extends Error {
         ``,
         `  Or state that it is open on purpose — a health check, an OAuth callback:`,
         ``,
-        `      @Public()               // from '@getloopscale/loopzero-http'`,
+        `      @Public()               // from 'loopzero-http'`,
         ``,
         `  Both are declarations. What is refused is neither.`,
       ].join('\n'),

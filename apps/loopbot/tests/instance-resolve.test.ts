@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
-import { getProfilesRoot } from '@getloopscale/loopzero-sdk/persistence'
+import { getProfilesRoot } from 'loopzero-sdk/persistence'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { LoopBotConfigError } from '../src/control-plane/errors.js'

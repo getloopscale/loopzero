@@ -10,7 +10,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import type { CompiledWiring } from '@getloopscale/loopzero-agents'
+import type { CompiledWiring } from 'loopzero-agents'
 
 import { buildChatAgent } from '../src/chat/chat.js'
 import { withCompiledWiring } from '../src/composition/composition-record.js'

@@ -5,7 +5,7 @@ import path from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 
-import { replaceFileAtomic } from '@getloopscale/loopzero-sdk/persistence'
+import { replaceFileAtomic } from 'loopzero-sdk/persistence'
 
 import {
   LEGACY_ROOTS,

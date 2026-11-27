@@ -1,7 +1,7 @@
 /**
- * M84 — `@getloopscale/loopzero-agents/client/react`: the hook, separated from the rest of the chain.
+ * M84 — `loopzero-agents/client/react`: the hook, separated from the rest of the chain.
  *
- * The separation is not cosmetic. `@getloopscale/loopzero-agents/client` is **React-free by contract** so that a
+ * The separation is not cosmetic. `loopzero-agents/client` is **React-free by contract** so that a
  * Node consumer — an in-process transport in a process with no UI — does not drag React into its
  * graph merely by importing a transport. Putting the two in a single entry did exactly that, and the
  * gate inherited from the CLI (`test_client_core_entry_imports_no_react`) failed on the first run.
@@ -26,4 +26,4 @@ export type {
  * guard that DERIVES the requirement from the built barrels rather than listing it
  * (`tests/unit/every-public-type-crosses-the-barrel.test.ts`).
  */
-export type { WireMessage } from '@getloopscale/loopzero-presenter/wire'
+export type { WireMessage } from 'loopzero-presenter/wire'

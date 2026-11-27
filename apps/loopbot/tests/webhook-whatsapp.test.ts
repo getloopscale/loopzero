@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto'
 
 import { describe, expect, it } from 'vitest'
 
-import type { MessageEvent } from '@getloopscale/loopzero-gateway'
+import type { MessageEvent } from 'loopzero-gateway'
 
 import { adapterBuilders } from '../src/channels/adapter-factory.js'
 import { descriptorFor, resolvePlatforms } from '../src/channels/platforms.js'

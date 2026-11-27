@@ -1,5 +1,5 @@
-import { BodyTooLargeError, readCappedBody } from '@getloopscale/loopzero-agents/bridge'
-import type { PlatformName } from '@getloopscale/loopzero-gateway'
+import { BodyTooLargeError, readCappedBody } from 'loopzero-agents/bridge'
+import type { PlatformName } from 'loopzero-gateway'
 /** One webhook route: what it answers, and the methods it takes. */
 export interface WebhookRoute {
   readonly methods: readonly string[]

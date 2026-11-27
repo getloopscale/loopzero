@@ -7,7 +7,7 @@
  * to get.
  *
  * The scaffold's docblock claimed the opposite, that the prefix let OpenRouter route the model
- * upstream. Measured against `@getloopscale/loopzero-sdk`'s own provider catalog, it does not:
+ * upstream. Measured against `loopzero-sdk`'s own provider catalog, it does not:
  * `openai/gpt-4o-mini` resolves to `api.openai.com`, and only `openrouter/openai/gpt-4o-mini`
  * resolves to `openrouter.ai`. The gateway has to be NAMED in the id; a bare vendor prefix is a
  * selection of that vendor.

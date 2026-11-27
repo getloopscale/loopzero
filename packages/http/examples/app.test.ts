@@ -1,6 +1,6 @@
 /**
  * ╔═══════════════════════════════════════════════════════════╗
- * ║       @getloopscale/loopzero-http — Example App (TS)         ║
+ * ║       loopzero-http — Example App (TS)         ║
  * ╠═══════════════════════════════════════════════════════════╣
  * ║                                                           ║
  * ║  TypeScript REAL com @ syntax — NestJS-style full app     ║
@@ -198,7 +198,7 @@ Reflect.defineMetadata('design:paramtypes', [TaskService], TasksController)
 Reflect.defineMetadata('design:paramtypes', [CreateTaskDto], TasksController.prototype, 'create')
 
 // ╔═══════════════════════════════════════════════════════════╗
-// ║  6. DI CONTAINER — simulates the @getloopscale/loopzero-di Container    ║
+// ║  6. DI CONTAINER — simulates the loopzero-di Container    ║
 // ╚═══════════════════════════════════════════════════════════╝
 
 class Container implements DiContainer {

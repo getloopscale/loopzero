@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { computeLineSignature, lineChannel } from '@getloopscale/loopzero-gateway-line'
-import type { MessageEvent } from '@getloopscale/loopzero-gateway'
+import { computeLineSignature, lineChannel } from 'loopzero-gateway-line'
+import type { MessageEvent } from 'loopzero-gateway'
 
 import { gatewayRouter, offlineLine } from './webhook-fixtures.js'
 

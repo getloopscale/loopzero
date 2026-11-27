@@ -14,12 +14,12 @@
  * loosen: that is the operator typing an explicit flag for a single session, and the threat model
  * here is a repository or an inherited environment, not the person at the keyboard.
  *
- * B-097 — the RULE lives in `@getloopscale/loopzero-agents`; what stays here is the VOCABULARY. Which values
+ * B-097 — the RULE lives in `loopzero-agents`; what stays here is the VOCABULARY. Which values
  * count as more permissive, which layers may only tighten, and which one is the operator's override
  * are this product's words and belong to this product. The framework owns "a lower-trust layer may
  * confine and never widen", which is the part every agent product rebuilds identically.
  */
-import type { SecurityFloorSpec } from '@getloopscale/loopzero-agents/config'
+import type { SecurityFloorSpec } from 'loopzero-agents/config'
 
 /** Each vocabulary ordered from most confined to least. Index = permissiveness. */
 export const MORE_PERMISSIVE = {

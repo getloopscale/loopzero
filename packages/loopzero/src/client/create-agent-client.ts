@@ -1,6 +1,6 @@
-import { AgentClient, type AgentClientState } from '@getloopscale/loopzero-agents/client'
-import type { AgentTransport, ApprovalDecision, RequestContext } from '@getloopscale/loopzero-agents/client'
-import type { WireMessage as UIMessage } from '@getloopscale/loopzero-presenter/wire'
+import { AgentClient, type AgentClientState } from 'loopzero-agents/client'
+import type { AgentTransport, ApprovalDecision, RequestContext } from 'loopzero-agents/client'
+import type { WireMessage as UIMessage } from 'loopzero-presenter/wire'
 
 export interface CreateAgentClientOptions {
   /**

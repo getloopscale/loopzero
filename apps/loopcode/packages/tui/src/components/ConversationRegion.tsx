@@ -10,9 +10,9 @@ import {
   Toast,
   UsagePanel,
   composerShortcutsFor,
-} from '@getloopscale/loopzero-tui'
+} from 'loopzero-tui'
 import { BacktrackOverlay } from '../backtrack/index.js'
-import { KeyboardHelp } from '@getloopscale/loopzero-tui'
+import { KeyboardHelp } from 'loopzero-tui'
 
 import { THIS_BUILD } from './composer-capabilities.js'
 

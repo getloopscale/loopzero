@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { DevicePairing } from '@getloopscale/loopzero-agents/control'
+import type { DevicePairing } from 'loopzero-agents/control'
 import { rpcRoute } from '../src/control-plane/rpc-route.js'
 
 const TOKEN = 't'.repeat(32)

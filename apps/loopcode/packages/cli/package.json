@@ -8,7 +8,7 @@
     "@loopcode/agent": "workspace:*",
     "@loopcode/shared": "workspace:*",
     "@loopcode/tui": "workspace:*",
-    "@getloopscale/loopzero-agents": "workspace:*",
-    "@getloopscale/loopzero-presenter": "workspace:*"
+    "loopzero-agents": "workspace:*",
+    "loopzero-presenter": "workspace:*"
   }
 }

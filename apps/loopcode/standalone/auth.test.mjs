@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 const here = dirname(fileURLToPath(import.meta.url))
 const installed = createRequire(join(here, 'package.json'))
 
-const auth = await import('@getloopscale/loopzero-agents/auth')
+const auth = await import('loopzero-agents/auth')
 const {
   loginWithApiKey,
   ensureFreshCredential,
@@ -50,13 +50,13 @@ const tokenFetch = (calls) => async (url, init) => {
   )
 }
 
-describe('standalone @getloopscale/loopzero-agents install', () => {
-  it('resolves @getloopscale/loopzero-agents from this directory, as the pinned registry release', () => {
-    const pkgPath = installed.resolve('@getloopscale/loopzero-agents/package.json')
+describe('standalone loopzero-agents install', () => {
+  it('resolves loopzero-agents from this directory, as the pinned registry release', () => {
+    const pkgPath = installed.resolve('loopzero-agents/package.json')
     expect(pkgPath.startsWith(here + sep)).toBe(true)
     expect(pkgPath).toContain(`${sep}node_modules${sep}`)
     const declared = JSON.parse(readFileSync(join(here, 'package.json'), 'utf8')).devDependencies[
-      '@getloopscale/loopzero-agents'
+      'loopzero-agents'
     ]
     expect(JSON.parse(readFileSync(pkgPath, 'utf8')).version).toBe(declared)
   })

@@ -1,4 +1,4 @@
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 import { routeCommand } from './command-router.js'
 import type { CommandDefinition, RouteOptions, RoutedInput } from './command-router.js'

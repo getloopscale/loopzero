@@ -1,6 +1,6 @@
 import { CONFIG_SCHEMA_KEYS, ConfigError, type SchemaKey } from './config-contract.js'
-import { auditEnvReachability } from '@getloopscale/loopzero-agents'
-import { defineLayeredConfig, envKnob, envLayerFrom, type EnvKnob } from '@getloopscale/loopzero-agents/config'
+import { auditEnvReachability } from 'loopzero-agents'
+import { defineLayeredConfig, envKnob, envLayerFrom, type EnvKnob } from 'loopzero-agents/config'
 import { homedir } from 'node:os'
 import process from 'node:process'
 import { join } from 'node:path'
@@ -208,7 +208,7 @@ export const ENV_OPT_OUTS: readonly EnvOptOut[] = [
 ]
 
 /**
- * B-107 — the two detectors are `@getloopscale/loopzero-sdk`'s `auditEnvReachability`; the KEYS, the variable names
+ * B-107 — the two detectors are `loopzero-sdk`'s `auditEnvReachability`; the KEYS, the variable names
  * and the reasons stay here, because they are this product's vocabulary. The framework cannot
  * enumerate them and deliberately does not try (same reason the security floor takes its
  * permissiveness order as data), so what it owns is the rule and this ranges over its own keys.

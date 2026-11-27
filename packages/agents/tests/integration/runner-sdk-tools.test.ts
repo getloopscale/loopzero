@@ -1,7 +1,7 @@
 /**
  * V4-Q — `AgentRunner.stream()` forwards pre-built SDK `CustomTool[]` (`run-options.sdkTools`) RAW to
  * `Agent.create.tools`, bypassing `defineTool` (which requires a Zod schema). Lets an app whose tools
- * come from imperative SDK factories (`@getloopscale/loopzero-sdk-tools` → `CustomTool[]`) adopt the loop.
+ * come from imperative SDK factories (`loopzero-sdk-tools` → `CustomTool[]`) adopt the loop.
  */
 import 'reflect-metadata'
 import { describe, expect, it, beforeEach, vi } from 'vitest'
@@ -9,7 +9,7 @@ import { z } from 'zod'
 
 const h = vi.hoisted(() => ({ captured: null as { tools?: unknown[] } | null }))
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Agent: {
     getOrCreate: vi.fn(async (_id: string, opts: { tools?: unknown[] }) => {
       h.captured = opts

@@ -3,8 +3,8 @@
  * (`createWireReader`), each goes to `processor.event`, and the finish chunk's metadata reaches
  * `finish` as the framework turn result would carry it.
  */
-import { createWireReader } from '@getloopscale/loopzero-presenter'
-import { readTurnMetadata, type WireChunk } from '@getloopscale/loopzero-presenter/wire'
+import { createWireReader } from 'loopzero-presenter'
+import { readTurnMetadata, type WireChunk } from 'loopzero-presenter/wire'
 
 import {
   createHumanProcessor as human,

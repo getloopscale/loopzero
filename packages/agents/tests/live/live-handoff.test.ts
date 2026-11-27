@@ -2,7 +2,7 @@
  * LIVE proof — a conversation hands off from one agent to another on a REAL provider (B-410). Run
  * with a provider key in the environment:
  *
- *   LOOPZERO_LIVE_REQUIRED=1 pnpm --filter @getloopscale/loopzero-agents exec vitest run \
+ *   LOOPZERO_LIVE_REQUIRED=1 pnpm --filter loopzero-agents exec vitest run \
  *     --config vitest.live.config.ts tests/live/live-handoff.test.ts
  *
  * Why live: the integration suite mocks the SDK stream and calls the transfer tool's handler itself,

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, rmSync } from 'node:fs'
 
-import { atomicWriteText } from '@getloopscale/loopzero-agents/persistence'
+import { atomicWriteText } from 'loopzero-agents/persistence'
 import { z } from 'zod'
 
 import type { GoalRunState } from '../commands/index.js'

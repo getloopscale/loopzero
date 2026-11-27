@@ -3,11 +3,11 @@ import 'reflect-metadata'
 
 import { homedir } from 'node:os'
 
-import { resolveSecretRefs } from '@getloopscale/loopzero-agents/auth'
-import { serveAcp } from '@getloopscale/loopzero-acp'
-import { InstanceConfigError } from '@getloopscale/loopzero-host/instance-config'
-import { Agent } from '@getloopscale/loopzero-sdk'
-import type { SDKAgent } from '@getloopscale/loopzero-sdk'
+import { resolveSecretRefs } from 'loopzero-agents/auth'
+import { serveAcp } from 'loopzero-acp'
+import { InstanceConfigError } from 'loopzero-host/instance-config'
+import { Agent } from 'loopzero-sdk'
+import type { SDKAgent } from 'loopzero-sdk'
 
 import type { LoopBotAgentOptions } from './agent/create-agent.js'
 import { loadConfiguration, loopbotConfig } from './config-file.js'

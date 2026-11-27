@@ -7,7 +7,7 @@ import type { WireChunk } from '../wire/chunk-schema.js'
  * ## Why this was missing, and what it cost
  *
  * This package normalises agent output into {@link AgentOutputEvent} and ships three presenters plus
- * a registry. Its only source translators consumed RAW `@getloopscale/loopzero-sdk` messages — but every embedded
+ * a registry. Its only source translators consumed RAW `loopzero-sdk` messages — but every embedded
  * consumer drives a transport, which produces {@link WireChunk}, already translated. With no
  * `WireChunk → AgentOutputEvent` door, the surface that actually receives the stream could never
  * enter the canonical event.
@@ -17,7 +17,7 @@ import type { WireChunk } from '../wire/chunk-schema.js'
  * `server/agent/render-terminal.ts` switched on wire chunks by hand and never touched
  * `TerminalPresenter`.
  *
- * This is the inverse of the forward mapping in `@getloopscale/loopzero-agents`'
+ * This is the inverse of the forward mapping in `loopzero-agents`'
  * `bridge/present-ui-message-stream.ts`. The two must agree about which frames are agent OUTPUT and
  * which are framework concerns — see the `tool-approval-request` note below.
  *

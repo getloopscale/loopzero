@@ -4,16 +4,16 @@ import {
   openaiDeviceLogin,
   persistOAuthTokens,
   readStoredOAuth,
-} from '@getloopscale/loopzero-sdk/auth'
+} from 'loopzero-sdk/auth'
 import type {
   CredentialStoreConfig,
   OAuthProviderConfig,
   OAuthTokens,
   OpenAIDeviceConfig,
   ResolvedCredential,
-} from '@getloopscale/loopzero-sdk/auth'
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
-import { withFileLock } from '@getloopscale/loopzero-sdk/persistence'
+} from 'loopzero-sdk/auth'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
+import { withFileLock } from 'loopzero-sdk/persistence'
 
 /**
  * M60 — `AuthProvider`, the OO contract that unifies the SDK's free OAuth-lifecycle functions

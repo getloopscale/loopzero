@@ -22,7 +22,7 @@ import { describe, expect, it } from 'vitest'
 
 const DIST = join(import.meta.dirname, '..', '..', 'dist', 'index.d.ts')
 
-/** Names a consumer must be able to import from `@getloopscale/loopzero-agents` to use the hook gate at all. */
+/** Names a consumer must be able to import from `loopzero-agents` to use the hook gate at all. */
 const THE_GATE_NEEDS = [
   'HookApprovalCapability', // build the capability
   'HookApprovalGate', // type the object it takes

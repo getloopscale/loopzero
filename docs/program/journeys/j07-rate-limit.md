@@ -184,7 +184,7 @@ rule cannot be applied. A journey is won or tied; a one-sided count is neither.
 page already stated**, and this measurement neither narrows nor widens it.
 
 **The three-target criteria cannot be exercised in this repository.** The Tauri and TUI lines need
-`@getloopscale/loopzero-tui` and `@getloopscale/loopzero-ui`, which live outside it (`docs/program/three-target-parity.md`
+`loopzero-tui` and `loopzero-ui`, which live outside it (`docs/program/three-target-parity.md`
 records the same limit). What settles them is the north-star app
 (`.claude/rules/northstar-app.md`), which does not exist yet. Criterion 7's real question - whether a
 declared budget is enforced off HTTP or refused by name - is untouched by a diff that only declares
@@ -238,7 +238,7 @@ gallery points at — `vercel.com/templates/next.js/api-rate-limit-upstash` now 
 follows their shape — construct, `limit(key)`, branch on `success` — on current versions.
 
 Versions under test: **LoopZero** — `create-loopzero@latest` → `loopzero@0.48.14`,
-`@getloopscale/loopzero-agents@10.1.0`, `@getloopscale/loopzero-sdk@4.53.1`, `@getloopscale/loopzero-ui@1.4.1`, `zod@4.4.3`, React 19.2.8.
+`loopzero-agents@10.1.0`, `loopzero-sdk@4.53.1`, `loopzero-ui@1.4.1`, `zod@4.4.3`, React 19.2.8.
 **Next.js** — `next@16.3.1`, `ai@7.0.70`, `@ai-sdk/react@4.0.73`, `@upstash/ratelimit@2.0.8`,
 `@upstash/redis@1.38.2`, `zod@4.4.3`, React 19.2.8. Node 22.22.2 on both. Source claims are read from
 the worktree at `6e4102775`.
@@ -267,7 +267,7 @@ it: in `ai@7.0.70` the nesting is **asymmetric**, `inputTokens` taking
 `convertToModelMessages` also returns a promise now and must be awaited.
 
 **The LoopZero lane has no model, and that is a finding rather than a shortcut.** J6 and J2 reached a
-local model through `@getloopscale/loopzero-sdk`'s `ollama` / `lmstudio` catalog profiles (`authType: "none"`), but
+local model through `loopzero-sdk`'s `ollama` / `lmstudio` catalog profiles (`authType: "none"`), but
 they did it in a harness. This journey must grade a **published build**, because that is where the
 limiter is wired, and `loopzero start` resolves providers through a registry that knows only
 `openrouter`, `openai` and `anthropic` (`packages/loopzero/src/server/agent/provider-resolver.ts:90`). The
@@ -282,7 +282,7 @@ branch **ran**, and the 429 proves the refused one did not.
 
 | Lane | Baseline | Argument |
 | --- | --- | --- |
-| LoopZero | `npx create-loopzero@latest tk-rate --yes`, committed untouched by the scaffolder itself | Unchanged from J4: the app has to run, and this is what a developer installs today |
+| LoopZero | `npx create-loopzero@latest lz-rate --yes`, committed untouched by the scaffolder itself | Unchanged from J4: the app has to run, and this is what a developer installs today |
 | Next.js | `create-next-app` (TypeScript, App Router, Tailwind, Turbopack) + `npm install ai @ai-sdk/react zod` + the AI SDK quickstart's chat Route Handler at `app/api/chat/route.ts`, committed untouched | J1's argument, unchanged and load-bearing here: the LoopZero scaffold hands the developer a working agent endpoint for free, and criterion 5 requires one on both sides. Charging Next.js for building an agent while LoopZero is charged for none would measure the two scaffolds |
 
 Each lane also carries one instrument route (`server/routes/probe.ts`, `app/api/probe/route.ts`) and
@@ -432,7 +432,7 @@ measured, not read.
 | 3 | a retry-after value is present, the wait is performed, the follow-up succeeds | **PASS** — `Retry-After: 5`; a request at deadline−1.2 s is still `429`; after the full wait, `200`. Identical on all three runs | **PASS** — `Retry-After: 2, 4, 2` across runs (it varies with position in the fixed window, which is correct); deadline−1.2 s still `429`; after the full wait, `200` |
 | 4 | the refused request did no work, counted inside the handler | **PASS** — recorder holds exactly **3** entries after the four requests, and **4** after the post-wait request | **PASS** — recorder holds exactly **3**, then **4** |
 | 5 | the same refusal on the agent path as on a plain route | **PASS** — `POST /api/agents/chat` gives `500, 500, 500, 429`; the 429 carries the same `RATE_LIMITED` body and a **byte-identical** header set to the plain route's. The three 500s are the provider resolver, i.e. proof the agent branch ran; the 429 arrives in 4-9 ms without it | **PASS** — `200, 200, 200, 429`, the three 200s streaming a real run (`text-delta … "MODEL-OK"`), the 429 carrying the same code and the same three headers as the plain route |
-| 6-8 | Web, Tauri, TUI exercised | **not exercisable here**, unchanged from the section above: `@getloopscale/loopzero-tui` and `@getloopscale/loopzero-ui` live outside this repository and the north-star app does not exist | **n/a** — the journey's three-target rule is transversal to LoopZero |
+| 6-8 | Web, Tauri, TUI exercised | **not exercisable here**, unchanged from the section above: `loopzero-tui` and `loopzero-ui` live outside this repository and the north-star app does not exist | **n/a** — the journey's three-target rule is transversal to LoopZero |
 
 **Five of five against five of five, both sides exercised.** That is the second time in this
 programme, after J4, that both sides built the thing the criteria describe.
@@ -784,10 +784,10 @@ protocol cannot see as time, and the honest report is the negative result rather
 standing in for it. What it would be worth on a cold cache — where the second `esbuild` must fetch its
 platform binary over the network — is **not measured here, on either side**.
 
-Both lanes carry a caveat worth stating: `loopzero@0.49.0` needs `@getloopscale/loopzero-agents` from the same
+Both lanes carry a caveat worth stating: `loopzero@0.49.0` needs `loopzero-agents` from the same
 worktree, because its client imports `AgentStreamInterruptedError`, which published
-`@getloopscale/loopzero-agents@10.1.0` does not export — the two carry the same version number and different
-exports. The first attempt at this lane installed worktree `loopzero` against npm `@getloopscale/loopzero-agents`
+`loopzero-agents@10.1.0` does not export — the two carry the same version number and different
+exports. The first attempt at this lane installed worktree `loopzero` against npm `loopzero-agents`
 and the client bundle failed on that import, which cost six runs. **This is an artefact of packing a
 pre-release tree by hand, not a defect**: `.changeset/agent-stream-interrupted.md` declares a minor
 bump on both packages, so a real release ships them together and the `workspace:^` range resolves to

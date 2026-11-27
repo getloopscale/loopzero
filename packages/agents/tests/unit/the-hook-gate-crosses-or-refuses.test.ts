@@ -4,7 +4,7 @@ import { assembleM8CreateOptions } from '../../src/bridge/sdk-adapter-create-opt
 import type { CompiledAgentOptions } from '../../src/bridge/agent-compiler.js'
 
 /**
- * loopzero#686 — `@getloopscale/loopzero-sdk@5.4.0` added `local.hooks.approve`, a consumer's decision point
+ * loopzero#686 — `loopzero-sdk@5.4.0` added `local.hooks.approve`, a consumer's decision point
  * BEFORE the runtime spawns a hook. This layer never forwarded it, so a hook declared in a foreign
  * config root ran shell without passing the consumer's approval.
  *

@@ -10,34 +10,34 @@
 // The standalone client + the store it wraps.
 export { createAgentClient } from './create-agent-client.js'
 export type { AgentClientHandle, CreateAgentClientOptions } from './create-agent-client.js'
-export { AgentClient } from '@getloopscale/loopzero-agents/client'
-export type { AgentClientState, UseAgentStatus } from '@getloopscale/loopzero-agents/client'
+export { AgentClient } from 'loopzero-agents/client'
+export type { AgentClientState, UseAgentStatus } from 'loopzero-agents/client'
 // loopzero#384 — a run whose connection dropped settles `status: 'error'` carrying THIS error. It is
 // the only way to tell a resumable interruption from a real failure without matching message text.
-export { AgentStreamInterruptedError } from '@getloopscale/loopzero-agents/client'
+export { AgentStreamInterruptedError } from 'loopzero-agents/client'
 
 // The transport seam + the three shipped transports (identical to the React entry's exports).
-export type { AgentTransport, ApprovalDecision, RequestContext } from '@getloopscale/loopzero-agents/client'
-export { HttpTransport } from '@getloopscale/loopzero-agents/client'
-export type { HttpTransportOptions, HeadersResolver } from '@getloopscale/loopzero-agents/client'
-export { InProcessTransport } from '@getloopscale/loopzero-agents/client'
+export type { AgentTransport, ApprovalDecision, RequestContext } from 'loopzero-agents/client'
+export { HttpTransport } from 'loopzero-agents/client'
+export type { HttpTransportOptions, HeadersResolver } from 'loopzero-agents/client'
+export { InProcessTransport } from 'loopzero-agents/client'
 export type {
   InProcessTransportOptions,
   InProcessRunner,
   InProcessRunInput,
   InProcessApprovalRequestLike,
   InProcessAwaitApproval,
-} from '@getloopscale/loopzero-agents/client'
-export { ChannelTransport } from '@getloopscale/loopzero-agents/client'
+} from 'loopzero-agents/client'
+export { ChannelTransport } from 'loopzero-agents/client'
 export type {
   ChannelTransportOptions,
   ChannelPushSource,
   ChannelTurnHandlers,
-} from '@getloopscale/loopzero-agents/client'
+} from 'loopzero-agents/client'
 
 // The wire readers (used to build custom transports).
 export {
   consumeUIMessageStream,
   responseToChunkStream,
   consumeChunkStream,
-} from '@getloopscale/loopzero-agents/client'
+} from 'loopzero-agents/client'

@@ -4,7 +4,7 @@ import { join } from 'node:path'
 
 import { afterEach, expect, it } from 'vitest'
 
-import { Agent, type SDKAgent } from '@getloopscale/loopzero-sdk'
+import { Agent, type SDKAgent } from 'loopzero-sdk'
 import { loopBotAgentOptions, withSdkSkills } from '../src/agent/create-agent.js'
 import { startModelStub, type ModelStub } from './model-stub.js'
 

@@ -93,7 +93,7 @@ export async function runPrompts(projectName: string): Promise<ProjectOptions> {
 /**
  * `bare` has no Tailwind: the bare transform drops `tailwindcss` + `@tailwindcss/vite`, and a
  * default `tailwind: true` would add them back afterwards (an unpinned vite 8 then fails
- * `npm install` with ERESOLVE against @getloopscale/loopzero-ui's optional vite peer).
+ * `npm install` with ERESOLVE against loopzero-ui's optional vite peer).
  */
 export function getDefaults(projectName: string, bare = false): ProjectOptions {
   return { projectName, ...DEFAULTS, ...(bare ? { tailwind: false } : {}) }

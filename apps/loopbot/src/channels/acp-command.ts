@@ -1,5 +1,5 @@
-import { parseChatCommand } from '@getloopscale/loopzero-gateway'
-import type { ChatCommand, GatewayHook, MessageEvent } from '@getloopscale/loopzero-gateway'
+import { parseChatCommand } from 'loopzero-gateway'
+import type { ChatCommand, GatewayHook, MessageEvent } from 'loopzero-gateway'
 import type { AcpToolTransport } from 'loopzero/server/agent'
 
 import type { AcpAgentConfig } from '../tools/external-tools.js'

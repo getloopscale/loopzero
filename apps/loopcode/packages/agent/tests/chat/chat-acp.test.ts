@@ -20,10 +20,10 @@ const toAgentFactory = vi.fn((factory: unknown, _options?: unknown) => factory)
 const resolveFreshCredential = vi.fn()
 
 vi.mock('../../src/chat/chat.js', () => ({ buildChatAgent }))
-// The entry now runs the real bootstrap (#1893), which reaches the rest of `@getloopscale/loopzero-agents` and the
+// The entry now runs the real bootstrap (#1893), which reaches the rest of `loopzero-agents` and the
 // real `installAuthHome`; only the entry's own seams are replaced.
-vi.mock('@getloopscale/loopzero-agents', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@getloopscale/loopzero-agents')>()),
+vi.mock('loopzero-agents', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('loopzero-agents')>()),
   toAgentFactory,
   setDiagnosticsSink: vi.fn(),
 }))

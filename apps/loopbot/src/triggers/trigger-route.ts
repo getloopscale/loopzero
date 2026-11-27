@@ -1,6 +1,6 @@
-import type { BasePlatformAdapter, PlatformName } from '@getloopscale/loopzero-gateway'
-import { createTrigger } from '@getloopscale/loopzero-gateway-agent'
-import type { AgentLease } from '@getloopscale/loopzero-gateway-agent'
+import type { BasePlatformAdapter, PlatformName } from 'loopzero-gateway'
+import { createTrigger } from 'loopzero-gateway-agent'
+import type { AgentLease } from 'loopzero-gateway-agent'
 import { github } from 'loopzero/server/webhook'
 import type { VerifyFn } from 'loopzero/server/webhook'
 

@@ -5,8 +5,8 @@ import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { createNodeServer, type NodeServer } from '@getloopscale/loopzero-http/runtime/node'
-import { createSkillsRegistryHandler } from '@getloopscale/loopzero-skills-registry'
+import { createNodeServer, type NodeServer } from 'loopzero-http/runtime/node'
+import { createSkillsRegistryHandler } from 'loopzero-skills-registry'
 
 const servers: NodeServer[] = []
 afterEach(() => {

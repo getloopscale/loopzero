@@ -1,5 +1,5 @@
 /**
- * Both served paths, through the bridge's public boundary (`bridge/index`), with only `@getloopscale/loopzero-sdk`
+ * Both served paths, through the bridge's public boundary (`bridge/index`), with only `loopzero-sdk`
  * mocked: `toAgentFactory` keeps the SDK message vocabulary the ACP server dispatches on, and
  * `toTypedAgentFactory` yields `AgentStreamEvent`s from the same run.
  */
@@ -19,7 +19,7 @@ const RUN_MESSAGES = [
   { type: 'status', agent_id: 'a', run_id: 'r1', status: 'FINISHED' },
 ]
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Tool: { create: (spec: unknown) => spec },
   Agent: {
     getOrCreate: vi.fn((id: string) =>

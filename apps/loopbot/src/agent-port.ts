@@ -1,5 +1,5 @@
-import { type AgentStreamEvent, type AgentTurnMessage, isAgentStreamEvent, type SdkMessage, type SdkTimelineEvent } from '@getloopscale/loopzero-agents/bridge'
-import type { InteractionUpdate } from '@getloopscale/loopzero-sdk'
+import { type AgentStreamEvent, type AgentTurnMessage, isAgentStreamEvent, type SdkMessage, type SdkTimelineEvent } from 'loopzero-agents/bridge'
+import type { InteractionUpdate } from 'loopzero-sdk'
 
 /**
  * What LoopBot needs of an agent, for both the chat replies and the `/control` turns: one
@@ -10,7 +10,7 @@ import type { InteractionUpdate } from '@getloopscale/loopzero-sdk'
  * conversion.
  *
  * There is no `close` here on purpose. The request boundary (`createContainer().withAgent`) disposes
- * the agent through `Symbol.asyncDispose` when the turn ends. In `@getloopscale/loopzero-sdk` 5.11 `close()` only
+ * the agent through `Symbol.asyncDispose` when the turn ends. In `loopzero-sdk` 5.11 `close()` only
  * marks the agent disposed, so calling it first makes that disposal return without tearing the
  * session down, and every turn would leak its agent session.
  */

@@ -128,7 +128,7 @@ function scanSourceFile(file: string, rel: string, content: string, out: Violati
     const blockEnd = Math.min(lines.length - 1, i + 8)
     const block = lines.slice(blockStart, blockEnd + 1).join('\n')
     if (!/\bfetch\s*\(/.test(block)) continue
-    if (/\bloopzeroFetch\s*\(/.test(block)) continue
+    if (/\bloopZeroFetch\s*\(/.test(block)) continue
     if (/['"`]X-LoopZero-Action['"`]\s*:/i.test(block)) continue
 
     out.push({
@@ -183,9 +183,9 @@ function scanHtmlFile(file: string, rel: string, content: string, out: Violation
 }
 
 /**
- * T4.1 — Zero-config hint: consumer has @getloopscale/loopzero-ui in deps AND a manual
- * tailwind.config.* that does NOT import the @getloopscale/loopzero-ui preset. Suggest
- * extending via `import preset from '@getloopscale/loopzero-ui/preset'`.
+ * T4.1 — Zero-config hint: consumer has loopzero-ui in deps AND a manual
+ * tailwind.config.* that does NOT import the loopzero-ui preset. Suggest
+ * extending via `import preset from 'loopzero-ui/preset'`.
  */
 function scanZeroConfigTailwindHint(cwd: string, out: Violation[]): void {
   const pkgPath = resolve(cwd, 'package.json')
@@ -197,7 +197,7 @@ function scanZeroConfigTailwindHint(cwd: string, out: Violation[]): void {
     return
   }
   const hasUi =
-    Boolean(pkg.dependencies?.['@getloopscale/loopzero-ui']) || Boolean(pkg.devDependencies?.['@getloopscale/loopzero-ui'])
+    Boolean(pkg.dependencies?.['loopzero-ui']) || Boolean(pkg.devDependencies?.['loopzero-ui'])
   if (!hasUi) return
 
   for (const ext of ['.ts', '.js', '.mjs', '.cjs']) {
@@ -209,14 +209,14 @@ function scanZeroConfigTailwindHint(cwd: string, out: Violation[]): void {
     } catch {
       continue
     }
-    if (content.includes('@getloopscale/loopzero-ui/preset')) return // already using preset
+    if (content.includes('loopzero-ui/preset')) return // already using preset
     out.push({
       file: `tailwind.config${ext}`,
       line: 1,
       rule: 'zero-config-tailwind-suggest',
       message:
-        '@getloopscale/loopzero-ui detected with a manual tailwind.config — extend with the UI preset to keep theme tokens in sync.',
-      fix: "import preset from '@getloopscale/loopzero-ui/preset'; export default { presets: [preset], content: [...] }",
+        'loopzero-ui detected with a manual tailwind.config — extend with the UI preset to keep theme tokens in sync.',
+      fix: "import preset from 'loopzero-ui/preset'; export default { presets: [preset], content: [...] }",
     })
     return
   }

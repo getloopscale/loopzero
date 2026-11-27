@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 import {
   DEFAULT_TURN_FAILURE_HINTS,
   classifyTurnFailure,
   describeTurnFailure,
-} from '@getloopscale/loopzero-agents/errors'
+} from 'loopzero-agents/errors'
 
 const provider = (code: string, statusCode?: number, retry = false): LoopZeroAgentError =>
   new LoopZeroAgentError('provider said no', {

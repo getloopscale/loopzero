@@ -1,6 +1,6 @@
 // A PostgreSQL-backed `JobStore`: the same contract as the file store, over a pool the caller owns.
 // No driver is imported here; the caller passes a `pg` `Pool` or anything with `query`.
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 import { readJob, ScheduleStoreError, type JobStore, type ScheduledJob } from './job-store.js'
 

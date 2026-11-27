@@ -1,4 +1,4 @@
-/** Sub-path entry: @getloopscale/loopzero-http/runtime/node */
+/** Sub-path entry: loopzero-http/runtime/node */
 export {
   nodeIncomingToRequest,
   writeResponseToNode,

@@ -239,7 +239,7 @@ describe('readMessageStream — cancellation propagation', () => {
  *
  * `remove-ai-dependency` replaced the ai-sdk reader with this one, stating "the FRAME FORMAT is
  * unchanged". The format was; the reconstruction was not. `finish` was dropped whole, and with it
- * a documented behaviour: `@getloopscale/loopzero-agents` attaches per-turn usage there so a surface can show
+ * a documented behaviour: `loopzero-agents` attaches per-turn usage there so a surface can show
  * real tokens for the turn it just streamed.
  *
  * Nothing tested the field across the swap, so it went silently. Measured in a consumer months

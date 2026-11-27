@@ -1,4 +1,4 @@
-import type { CustomTool, Plugin } from '@getloopscale/loopzero-sdk'
+import type { CustomTool, Plugin } from 'loopzero-sdk'
 import { describe, expect, it } from 'vitest'
 
 import { handleMcpJsonRpc } from '../../src/server/agent/mcp-handler.js'

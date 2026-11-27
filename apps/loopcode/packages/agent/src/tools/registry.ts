@@ -1,7 +1,7 @@
-import { ConfigurationError, Toolset } from '@getloopscale/loopzero-agents'
-import type { CustomTool } from '@getloopscale/loopzero-agents'
-import { codingAgentTools } from '@getloopscale/loopzero-agents/presets'
-import type { SandboxBackend } from '@getloopscale/loopzero-agents/sandbox'
+import { ConfigurationError, Toolset } from 'loopzero-agents'
+import type { CustomTool } from 'loopzero-agents'
+import { codingAgentTools } from 'loopzero-agents/presets'
+import type { SandboxBackend } from 'loopzero-agents/sandbox'
 
 export interface ToolScope {
   cwd: string

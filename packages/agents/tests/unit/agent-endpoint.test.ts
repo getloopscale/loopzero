@@ -12,7 +12,7 @@ import { ModelCapability } from '../../src/capability/capabilities.js'
 import { CheckpointCapability } from '../../src/capability/agent-capabilities.js'
 import { applyCapabilities } from '../../src/capability/capability.js'
 import { ToolboxCapability, type ToolDeclaration } from '../../src/capability/toolbox.js'
-import type { WireChunk, WireDataPart } from '@getloopscale/loopzero-presenter/wire'
+import type { WireChunk, WireDataPart } from 'loopzero-presenter/wire'
 
 interface FakeStreamEvent {
   type: string

@@ -62,7 +62,7 @@ describe('untrusted text cannot reshape the escape sequence', () => {
     const s = sink(true)
 
     expect(() => {
-      writeTerminalTitle('loopzero\u0007code\u001b[31m', s.out)
+      writeTerminalTitle('loop\u0007code\u001b[31m', s.out)
     }, 'a control byte in the title propagated as a throw').not.toThrow()
     expect(s.all()).toBe('\u001b]0;loopcode[31m\u0007')
   })

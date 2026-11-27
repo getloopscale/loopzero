@@ -4,7 +4,7 @@ import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { createSandboxBackend } from '@getloopscale/loopzero-agents/sandbox'
+import { createSandboxBackend } from 'loopzero-agents/sandbox'
 import { buildRoleAgent } from '../../src/delegation/roles.js'
 import { discoverRoles } from '../../src/delegation/role-discovery.js'
 

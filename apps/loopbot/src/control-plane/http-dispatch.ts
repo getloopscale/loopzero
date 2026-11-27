@@ -1,5 +1,5 @@
-import { type DevicePairing, pairRoute } from '@getloopscale/loopzero-agents/control'
-import { peerAddress } from '@getloopscale/loopzero-http/runtime/node'
+import { type DevicePairing, pairRoute } from 'loopzero-agents/control'
+import { peerAddress } from 'loopzero-http/runtime/node'
 
 import { isA2APath } from '../a2a/a2a-route.js'
 import { isRelayPath } from '../relay/relay-server.js'

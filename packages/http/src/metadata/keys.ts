@@ -1,5 +1,5 @@
 /**
- * Global Symbol-keyed metadata namespace constants for @getloopscale/loopzero-http.
+ * Global Symbol-keyed metadata namespace constants for loopzero-http.
  *
  * Uses Symbol.for() (global Symbol registry) instead of Symbol() (local) because
  * the SWC loader imports controller files as separate module instances. With local

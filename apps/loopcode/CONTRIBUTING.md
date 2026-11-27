@@ -207,15 +207,15 @@ rebuilding.
 installing it in a worktree with a dependency override — and the main checkout still holds the
 pinned version. Both `.d.ts` files are real, both are on disk, and an editor or a `grep` run from the
 repository root resolves the *pinned* one. Measured here: a type read from the release tree's
-`@getloopscale/loopzero-sdk@5.0.1` was compared against behaviour from a snapshot build, and the field that the
+`loopzero-sdk@5.0.1` was compared against behaviour from a snapshot build, and the field that the
 snapshot had added read as absent — twice, across two rounds, while the answer sat in the file the
 worktree had installed. When an override is in play, read every signature from the worktree's
 `node_modules`, by absolute path, or the reading is stale by construction.
 
 That instruction has a hole, and it was found from the other side: it assumes you KNOW which tree
-you are in. The `loopzero` session reported a type as absent from `@getloopscale/loopzero-sdk@5.0.1`, ran the
+you are in. The `loopzero` session reported a type as absent from `loopzero-sdk@5.0.1`, ran the
 recursive search on what it believed was the right path, and got an honest zero — because its
-`node_modules/@getloopscale/loopzero-sdk` symlink still pointed at `4.52.1`, left behind when a temporary override
+`node_modules/loopzero-sdk` symlink still pointed at `4.52.1`, left behind when a temporary override
 was removed. Not the query lying. **The object.**
 
 So the practice is mechanical, and it costs one line:
@@ -287,7 +287,7 @@ a wider window.** Two lines of cost, and it does not depend on having been suspi
 
 ## Filing upstream
 
-This product is built on `@getloopscale/loopzero-*`, and a finding often belongs to a repository that is not this
+This product is built on `loopzero-*`, and a finding often belongs to a repository that is not this
 one. Before filing: reproduce against the **published** artifact, not a local checkout; search the
 target tracker for a duplicate; and state the measurement, not the conclusion drawn from it.
 

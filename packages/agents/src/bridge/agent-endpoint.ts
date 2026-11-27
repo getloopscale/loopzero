@@ -1,5 +1,5 @@
-import type { WireChunk as UIMessageChunk } from '@getloopscale/loopzero-presenter/wire'
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import type { WireChunk as UIMessageChunk } from 'loopzero-presenter/wire'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 /**
  * M2 (loopzero-ai-first) — the file-convention runtime bridge.
@@ -12,7 +12,7 @@ import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
  * Both agent surfaces converge here (ADR-B1): a `defineAgent` value lowers via
  * `compileAgentDefinition`, an `@Agent`-decorated class lowers via `compileAgent`
  * (which requires the full `@MainLoop` decoration — its existing errors surface for
- * DI-heavy classes). Neither runs an LLM directly — `@getloopscale/loopzero-sdk` stays the sole
+ * DI-heavy classes). Neither runs an LLM directly — `loopzero-sdk` stays the sole
  * runtime (G2 / sdk-runtime.md); this module only wires its output onto the wire.
  */
 
@@ -40,7 +40,7 @@ export class AgentDefinitionError extends LoopZeroAgentError {
   override readonly name = 'AgentDefinitionError'
   constructor(source: string) {
     super(
-      `[@getloopscale/loopzero-agents] ${source}: an agents/ file must default-export a ` +
+      `[loopzero-agents] ${source}: an agents/ file must default-export a ` +
         `defineAgent(...) value or an @Agent-decorated class.`,
 
       {
@@ -279,7 +279,7 @@ interface StreamAgentOptions {
    *
    * The seam a `get_context_remaining`-style tool needs: without it the only figure reachable from
    * inside a handler is a character-count estimate over `ctx.messages`. Read it with `readRunUsage`
-   * from `@getloopscale/loopzero-agents/usage`.
+   * from `loopzero-agents/usage`.
    *
    * Absent ⇒ handlers receive exactly the ctx they did before and the SDK receives no tracker it
    * was not already given.
@@ -449,7 +449,7 @@ function unguardedStream(
     })
     const sdkStream = createSdkAgentStream(compiled, compiled.tools, apiKey, {
       ...overrides,
-      // The HITL plugin is a structural @getloopscale/loopzero-sdk Plugin (createHitlPlugin returns the
+      // The HITL plugin is a structural loopzero-sdk Plugin (createHitlPlugin returns the
       // { name, register } shape); the RuntimeOverrides.plugins union is widened at the SDK edge.
       plugins: [plugin] as unknown as RuntimeOverrides['plugins'],
     })(input.message, input.sessionId)

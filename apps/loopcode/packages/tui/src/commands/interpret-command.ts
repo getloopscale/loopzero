@@ -8,7 +8,7 @@ import {
   handleListSubagents,
 } from './transcript-commands.js'
 
-import { CLEAR_SCREEN_AND_SCROLLBACK } from '@getloopscale/loopzero-tui/terminal'
+import { CLEAR_SCREEN_AND_SCROLLBACK } from 'loopzero-tui/terminal'
 import {
   handleApprovalMode,
   handleCustomCommand,

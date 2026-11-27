@@ -5,7 +5,7 @@
  * the HTTP path drive the consumer identically, because they both call the SAME `streamAgentUIMessages`
  * and both translate its `UIMessageChunk`s with the SAME logic. This test proves that: an identical
  * chunk sequence, drained through the in-process seam AND through the HTTP-style line reader, produces
- * an IDENTICAL sequence of handler dispatches. `@getloopscale/loopzero-agents` is stubbed so the stream is
+ * an IDENTICAL sequence of handler dispatches. `loopzero-agents` is stubbed so the stream is
  * deterministic (no LLM). If the two paths ever diverge, this test fails.
  */
 import { describe, expect, it, vi } from 'vitest'
@@ -20,7 +20,7 @@ const hoisted = vi.hoisted(() => ({ chunks: [] as Chunk[], stubCalls: 0 }))
 /**
  * The double must replace the module the SUT ACTUALLY imports.
  *
- * The previous version mocked `'@getloopscale/loopzero-agents'` — the public barrel. `in-process-turn.ts` imports
+ * The previous version mocked `'loopzero-agents'` — the public barrel. `in-process-turn.ts` imports
  * `compileAgentModule` and `streamAgentUIMessages` from `./bridge/agent-endpoint.js`, a relative
  * path, so the mock never intercepted anything: the real `compileAgentModule` ran against the
  * synthetic `{ __compiled: … }` module and refused with `AgentDefinitionError`. Backlog B-M67-01,

@@ -4,8 +4,8 @@ import { delimiter, join } from 'node:path'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { Agent } from '@getloopscale/loopzero-sdk'
-import type { StoredForeignImport } from '@getloopscale/loopzero-agents/foreign-setup'
+import { Agent } from 'loopzero-sdk'
+import type { StoredForeignImport } from 'loopzero-agents/foreign-setup'
 import { loopBotAgentOptions, withSdkSkills, type LoopBotAgentOptions } from '../src/agent/create-agent.js'
 import { startModelStub, type ModelStub } from './model-stub.js'
 

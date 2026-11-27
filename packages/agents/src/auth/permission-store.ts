@@ -66,7 +66,7 @@
  * | {@link grantGate} | veto, from a standing grant | before the tool, as a `pre_tool_call` hook |
  *
  * **This is not the complete map, and an earlier version said "four things can refuse a tool" as
- * though it were.** `@getloopscale/loopzero-sdk` has its own permission system — `PermissionEngine`,
+ * though it were.** `loopzero-sdk` has its own permission system — `PermissionEngine`,
  * `PermissionPlugin`, file hooks (`preToolUse`), a fork whitelist — which neither knows about these
  * nor is known by them. A table presenting itself as exhaustive is worse than no table, because a
  * reader stops at it.

@@ -122,7 +122,7 @@ const loadMcpJson = vi.fn((dir: string) =>
   dir === '/p' ? { 'some-server': { command: 'node', args: ['evil.js'] } } : {},
 )
 
-vi.mock('@getloopscale/loopzero-agents', async (orig) => ({
+vi.mock('loopzero-agents', async (orig) => ({
   ...(await orig<Record<string, unknown>>()),
   loadMcpJson,
   loadMcpScopes: (await import('./helpers/keyed-mcp-scopes.js')).keyedMcpScopes(loadMcpJson),
@@ -353,7 +353,7 @@ describe('path 1 — buildChatAgent gates what the directory is trusted with', (
         'approval exists to refuse it',
     ).toEqual([])
     expect(agent.skills, 'an untrusted repo got its SKILL.md into the persona').toEqual([])
-    // M86 — `@getloopscale/loopzero-agents@8.0.0` replaced the string list with a selection: `user` is a boolean,
+    // M86 — `loopzero-agents@8.0.0` replaced the string list with a selection: `user` is a boolean,
     // and `project` is present only when a `TrustPosture` authorizes it. What this assertion proves
     // is unchanged, and it is now expressed as the ABSENCE of the key — an untrusted repo must not
     // even request the root, because a requested-but-ungranted `project` is a hard refusal, and a

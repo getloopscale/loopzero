@@ -1,16 +1,16 @@
-import type { SandboxPosture } from '@getloopscale/loopzero-agents/sandbox'
+import type { SandboxPosture } from 'loopzero-agents/sandbox'
 import {
   APPROVAL_MODES,
   shouldAutoApprove as decide,
   type ApprovalMode,
-} from '@getloopscale/loopzero-agents/bridge'
+} from 'loopzero-agents/bridge'
 
 export type { ApprovalMode }
 
 /**
  * Which tools THIS product lets run without asking, in `auto-edit`.
  *
- * Passed explicitly on every call, and that is the point rather than ceremony. `@getloopscale/loopzero-agents`
+ * Passed explicitly on every call, and that is the point rather than ceremony. `loopzero-agents`
  * also exports `WRITE_SCOPED_TOOLS` — `ApplyPatch`, `Edit`, `write_file` — but that is a
  * CATALOG of which SDK tools bound their own writes, not a policy about who may skip the human.
  * Adopting it as a default here would silently widen an approval gate: this surface registers
@@ -27,7 +27,7 @@ const EDIT_TOOLS: ReadonlySet<string> = new Set(['ApplyPatch'])
 /**
  * Whether a gated tool may run without asking.
  *
- * The RULE is `@getloopscale/loopzero-agents`'; only the set above is ours. This replaces a local copy of the same
+ * The RULE is `loopzero-agents`'; only the set above is ours. This replaces a local copy of the same
  * switch, and the framework's version carries the reasoning that copy had to restate: `full-auto`
  * means "run commands without asking", which is only defensible when something else is confining
  * them, so an absent or unenforced sandbox posture auto-approves nothing (B-006) — absence of

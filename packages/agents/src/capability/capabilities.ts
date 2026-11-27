@@ -1,4 +1,4 @@
-import type { CustomTool, InlineSkill } from '@getloopscale/loopzero-sdk'
+import type { CustomTool, InlineSkill } from 'loopzero-sdk'
 
 import type { CompiledTool } from '../bridge/agent-compiler.js'
 import { compileSkillsSelection } from '../bridge/define-agent.js'
@@ -104,7 +104,7 @@ export class SkillsCapability implements Capability {
       // An inline skill reaches the `<skills>` system-prompt block. Accepting `{ name }` alone lets a
       // malformed skill through with `undefined` description/instructions — the same silent
       // corruption this boundary exists to stop, one level down. `InlineSkill extends Skill` requires
-      // all three (`@getloopscale/loopzero-sdk` create-skill.d.ts + discover-skills.d.ts).
+      // all three (`loopzero-sdk` create-skill.d.ts + discover-skills.d.ts).
       for (const field of ['name', 'description', 'instructions'] as const) {
         const value = (e as Record<string, unknown>)[field]
         if (typeof value !== 'string' || value.trim().length === 0) {

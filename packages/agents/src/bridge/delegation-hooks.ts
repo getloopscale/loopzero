@@ -29,7 +29,7 @@
  * (`post_tool_call`, session lifecycle) are fire-and-forget by contract, so a broken notifier is
  * isolated and never becomes the reason a turn failed.
  */
-import type { ToolResultTransformContext } from '@getloopscale/loopzero-sdk'
+import type { ToolResultTransformContext } from 'loopzero-sdk'
 
 import type { HookHandlers } from './hook-handlers.js'
 import { recordRefusal } from './refusal-ledger.js'
@@ -104,7 +104,7 @@ function chainObserver<TCtx>(
         // to report. That "declared, wired, never runs" shape is the defect this whole slice hunts,
         // so it does not get to hide here. A veto gate never reaches this path.
         const reason = cause instanceof Error ? cause.message : String(cause)
-        console.warn(`[@getloopscale/loopzero-agents] an inherited observer threw and was contained: ${reason}`)
+        console.warn(`[loopzero-agents] an inherited observer threw and was contained: ${reason}`)
       }
     }
   }

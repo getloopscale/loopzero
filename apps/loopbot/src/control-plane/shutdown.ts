@@ -1,4 +1,4 @@
-import { createAppHost } from '@getloopscale/loopzero-host/app-host'
+import { createAppHost } from 'loopzero-host/app-host'
 
 import { describeError } from './errors.js'
 
@@ -34,13 +34,13 @@ const FAILED: Readonly<Record<string, string>> = {
  * the listener is closed even when `stopAll` rejected. A second signal while stopping is written
  * and ignored. Returns what removes the listeners.
  *
- * The teardown is `@getloopscale/loopzero-host`'s `createAppHost`, which stops services in reverse order of their
+ * The teardown is `loopzero-host`'s `createAppHost`, which stops services in reverse order of their
  * registration: the control plane is registered first so it is stopped last. The host attaches its
  * listeners at creation (`attachSignalsEarly`), so a signal before `start()` has run is not lost.
  *
  * The channel loop's `stopAll` does not reject: it writes a runner whose `stop()` rejects and goes
  * on with the others. A failing `disconnect()` is not seen at all, because `GatewayRunner.stop()`
- * in `@getloopscale/loopzero-gateway` 0.11 discards it, so a platform that failed to disconnect still exits 0.
+ * in `loopzero-gateway` 0.11 discards it, so a platform that failed to disconnect still exits 0.
  */
 export function installShutdown(options: ShutdownOptions): () => void {
   const host = createAppHost({

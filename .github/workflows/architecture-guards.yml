@@ -75,13 +75,13 @@ jobs:
       # The M90 surface gate (`subpath-surface.test.ts` in the package) reads `dist/*.d.ts`, not the
       # source, because the `.d.ts` is what the consumer actually sees. Without a build it dies on
       # ENOENT and the whole job fails without measuring anything — which is what happened on every
-      # run from 2026-07-30. `...` pulls in the package's workspace dependencies (@getloopscale/loopzero-http,
+      # run from 2026-07-30. `...` pulls in the package's workspace dependencies (loopzero-http,
       # presenter), required by tsup's DTS. TURBO_CONCURRENCY=1 because the DTS for ~24 entrypoints
       # blows the runner's default heap.
-      - run: TURBO_CONCURRENCY=1 pnpm --filter "@getloopscale/loopzero-agents..." build
+      - run: TURBO_CONCURRENCY=1 pnpm --filter "loopzero-agents..." build
       # The referential-identity lock (`toBe`) lives in the package's own tests, and the root vitest
       # run only covers `tests/**` — without this it would never run in CI.
-      - run: pnpm --filter @getloopscale/loopzero-agents test
+      - run: pnpm --filter loopzero-agents test
 
   dep-cruiser:
     name: dependency-cruiser (architecture rules)
@@ -154,7 +154,7 @@ jobs:
         with:
           install-args: '--ignore-scripts'
       - run: TURBO_CONCURRENCY=1 pnpm --filter "./packages/*" build
-      - run: pnpm --filter @getloopscale/loopzero-presenter test
+      - run: pnpm --filter loopzero-presenter test
       # The check this job is NAMED for. It was absent: the job installed, built and ran the
       # presenter's tests, and nothing inspected a built surface for the ai-sdk — so it certified by
       # absence of execution, which is worse than having no job at all.

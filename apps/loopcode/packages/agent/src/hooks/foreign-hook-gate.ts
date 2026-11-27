@@ -1,4 +1,4 @@
-import type { HookApprovalRequest } from '@getloopscale/loopzero-agents'
+import type { HookApprovalRequest } from 'loopzero-agents'
 
 /**
  * #130 — the answer this product gives when the framework asks whether to spawn a hook IT loaded.

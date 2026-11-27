@@ -1,8 +1,8 @@
-import { createWireReader, finalMessageOf } from '@getloopscale/loopzero-presenter'
-import type { AgentOutputEvent } from '@getloopscale/loopzero-presenter'
-import { readTurnMetadata } from '@getloopscale/loopzero-presenter/wire'
-import type { WireChunk, WireTurnMetadata } from '@getloopscale/loopzero-presenter/wire'
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { createWireReader, finalMessageOf } from 'loopzero-presenter'
+import type { AgentOutputEvent } from 'loopzero-presenter'
+import { readTurnMetadata } from 'loopzero-presenter/wire'
+import type { WireChunk, WireTurnMetadata } from 'loopzero-presenter/wire'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 /** Where a one-shot turn writes: the answer on `out`, progress and diagnostics on `err`. */
 export interface HeadlessIo {

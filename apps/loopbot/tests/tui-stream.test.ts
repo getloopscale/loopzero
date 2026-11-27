@@ -1,10 +1,10 @@
 /**
  * B-376 — the TUI's frame adapter (`src/tui/frames.ts`): how a turn's control frames become the
- * `AgentStreamSource` that `@getloopscale/loopzero-tui`'s `agentStreamReducer` folds, and which frame-level notices
+ * `AgentStreamSource` that `loopzero-tui`'s `agentStreamReducer` folds, and which frame-level notices
  * LoopBot adds and where they sit in the turn. Unit tests, no socket and no terminal.
  */
-import { type AgentStreamEvent, agentStreamReducer, initialAgentStreamState } from '@getloopscale/loopzero-tui'
-import { createControlStreamInbox, createControlStreamSource } from '@getloopscale/loopzero-agents/control'
+import { type AgentStreamEvent, agentStreamReducer, initialAgentStreamState } from 'loopzero-tui'
+import { createControlStreamInbox, createControlStreamSource } from 'loopzero-agents/control'
 import { describe, expect, it } from 'vitest'
 
 import { deferred, waitFor } from './fakes.js'

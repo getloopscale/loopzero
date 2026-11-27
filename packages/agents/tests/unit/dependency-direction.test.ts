@@ -3,9 +3,9 @@
  *
  * ## What was inverted
  *
- * `@getloopscale/loopzero-agents` had **zero `dependencies`** and six `peerDependencies`, among them the three
- * `@getloopscale/loopzero-sdk*`. Declaring something a peer means "the host provides it" — and the host, here, is
- * agent-builder, which holds an UNBREAKABLE rule to **never import `@getloopscale/loopzero-sdk*`** (gate
+ * `loopzero-agents` had **zero `dependencies`** and six `peerDependencies`, among them the three
+ * `loopzero-sdk*`. Declaring something a peer means "the host provides it" — and the host, here, is
+ * agent-builder, which holds an UNBREAKABLE rule to **never import `loopzero-sdk*`** (gate
  * `agents/gates/m63-boundary.test.ts`).
  *
  * The consequence was literal: the consumer's `package.json` declared, and npm installed at the top
@@ -16,7 +16,7 @@
  *
  * `zod` has to be the **same instance** the consumer uses to create schemas — two copies of zod
  * produce validators that do not recognize each other. `ai` is genuinely swappable (it is the model
- * SDK). `@getloopscale/loopzero-http` is only used by whoever serves HTTP. Those three are legitimate peers.
+ * SDK). `loopzero-http` is only used by whoever serves HTTP. Those three are legitimate peers.
  *
  * The criterion is what the DoD itself states: peer remains for the **genuinely substitutable**.
  */
@@ -34,21 +34,21 @@ const peers = pkg.peerDependencies ?? {}
 
 /** Implementation: the consumer cannot import it, therefore cannot provide it. */
 const IMPLEMENTATION = [
-  '@getloopscale/loopzero-sdk',
-  '@getloopscale/loopzero-sdk-tools',
-  // `@getloopscale/loopzero-sdk-pty` LEFT this list, and the reason is not that the rule changed — it is that this
+  'loopzero-sdk',
+  'loopzero-sdk-tools',
+  // `loopzero-sdk-pty` LEFT this list, and the reason is not that the rule changed — it is that this
   // layer stopped carrying it. It made every web application compile a terminal, so it moved to
-  // `@getloopscale/loopzero-agents-pty`, which owns both the subpath and the dependency (getloopscale/loopzero#460).
+  // `loopzero-agents-pty`, which owns both the subpath and the dependency (getloopscale/loopzero#460).
   //
   // The rule travelled with it: that package asserts the same direction over the same specifier, so
   // dropping the line here does not drop the guarantee. `m58-barrel-surface.test.ts` additionally
   // asserts the dependency has not come BACK to this manifest, which is the failure this list would
   // otherwise have been the only thing watching for.
   //
-  // The wire (`@getloopscale/loopzero-presenter/wire`) has been this layer's implementation since the
+  // The wire (`loopzero-presenter/wire`) has been this layer's implementation since the
   // `remove-ai-dependency` plan: the consumer does not choose which frame parser we use, so it
   // cannot provide it. Externalized in tsup so that ONE instance of the schema exists at runtime.
-  '@getloopscale/loopzero-presenter',
+  'loopzero-presenter',
 ] as const
 /**
  * Genuinely substitutable by the host.
@@ -58,7 +58,7 @@ const IMPLEMENTATION = [
  * consumer no longer needs to provide it, so requiring it to be a peer started asserting the opposite
  * of the contract.
  */
-const REPLACEABLE = ['zod', '@getloopscale/loopzero-http'] as const
+const REPLACEABLE = ['zod', 'loopzero-http'] as const
 
 describe('M79 T1.1 — dependency direction', () => {
   it.each(IMPLEMENTATION)('test_%s_is_a_dependency_and_not_a_peer', (name) => {

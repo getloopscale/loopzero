@@ -23,7 +23,7 @@ interface AgentCommandDeps {
   /**
    * M83 — the interactive surface, when one is wired.
    *
-   * Injected rather than imported: the terminal app lives in `@getloopscale/loopzero-tui`, and importing it here
+   * Injected rather than imported: the terminal app lives in `loopzero-tui`, and importing it here
    * would make every `loopzero` install carry an Ink runtime for a command most users pass a message
    * to. Absent ⇒ a message is still required, and the error now says why rather than reciting usage.
    */
@@ -43,7 +43,7 @@ export async function agentCommand(
   // `loopzero agent chat` — fail with usage text, which reads as "this is broken", not as "pass an
   // argument".
   //
-  // The interactive loop itself is the surface's job (`@getloopscale/loopzero-tui`); what changes here is that the
+  // The interactive loop itself is the surface's job (`loopzero-tui`); what changes here is that the
   // CLI stops refusing, and reports which mode it entered so the caller is never guessing.
   const interactive = message === undefined || message.trim().length === 0
   if (interactive && deps.startInteractive === undefined) {

@@ -1,6 +1,6 @@
 /**
  * M48 (ecosystem-integration-guarantee) T1.1 / ADR D2 — the local `CustomTool` mirror
- * (`packages/loopzero/src/server/define/define-agent-tool.ts`) is hand-maintained so `@getloopscale/loopzero-sdk`
+ * (`packages/loopzero/src/server/define/define-agent-tool.ts`) is hand-maintained so `loopzero-sdk`
  * stays an OPTIONAL peer (an api-only app compiles loopzero's shipped `.d.ts` without the SDK
  * installed). This type gate proves the mirror does NOT silently drift from the SDK it mirrors.
  *
@@ -13,7 +13,7 @@
  */
 import { describe, expectTypeOf, it } from 'vitest'
 
-import type { CustomTool as SdkCustomTool } from '@getloopscale/loopzero-sdk'
+import type { CustomTool as SdkCustomTool } from 'loopzero-sdk'
 
 import type { CustomTool as LocalCustomTool } from '../../packages/loopzero/src/server/define/define-agent-tool.js'
 
@@ -22,7 +22,7 @@ type LocalCtx = Parameters<LocalCustomTool['handler']>[1]
 type SdkReturn = ReturnType<SdkCustomTool['handler']>
 type LocalReturn = ReturnType<LocalCustomTool['handler']>
 
-describe('CustomTool local mirror stays structurally equal to @getloopscale/loopzero-sdk (M48 T1.1 / D2)', () => {
+describe('CustomTool local mirror stays structurally equal to loopzero-sdk (M48 T1.1 / D2)', () => {
   it('mirror handler ctx equals the SDK handler ctx (catches #119 ctx.threadId + SE12 ctx.messages drift)', () => {
     expectTypeOf<LocalCtx>().toEqualTypeOf<SdkCtx>()
   })

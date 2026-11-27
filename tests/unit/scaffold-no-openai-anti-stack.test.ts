@@ -6,7 +6,7 @@ import { resolve } from 'node:path'
  * T2.3 — Anti-stack lint gate (FAANG-precise).
  *
  * The locked stack assumption (memory: project-stack-deps) says LoopZero's
- * default scaffold ALWAYS authors through `@getloopscale/loopzero-agents`, never a raw
+ * default scaffold ALWAYS authors through `loopzero-agents`, never a raw
  * provider SDK (OpenAI/Anthropic/etc).
  *
  * M3 (clean break): the scaffold agent file is `agents/chat.ts` (not the removed
@@ -61,11 +61,11 @@ describe('scaffold anti-stack lint — no raw OpenAI in default agents/chat.ts (
         /from\s+['"]@anthropic-ai\/sdk['"]/i.test(content)
       expect(
         rawSdkImport,
-        `${relativePath} must not import raw provider SDKs (locked stack: @getloopscale/loopzero-agents via defineAgent)`,
+        `${relativePath} must not import raw provider SDKs (locked stack: loopzero-agents via defineAgent)`,
       ).toBe(false)
     })
 
-    it(`${relativePath} authors through @getloopscale/loopzero-agents, not a provider SDK`, () => {
+    it(`${relativePath} authors through loopzero-agents, not a provider SDK`, () => {
       const content = readFileSync(absPath, 'utf-8')
       // The authoring surface is `AgentBuilder.create()…build()` (M57 renamed the free `agent()`
       // it replaced) composing `tool()…build()` capabilities — the compile-to-SDK bridge. The

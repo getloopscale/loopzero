@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { isAbsolute, resolve } from 'node:path'
 
-import { ForeignImportError, type StoredForeignImport, readForeignImport } from '@getloopscale/loopzero-agents/foreign-setup'
+import { ForeignImportError, type StoredForeignImport, readForeignImport } from 'loopzero-agents/foreign-setup'
 
 import type { AgentImport } from '../agent/create-agent.js'
 import { LoopBotConfigError } from '../control-plane/errors.js'

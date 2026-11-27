@@ -1,7 +1,7 @@
 /**
  * M48 (ecosystem-integration-guarantee) T3.2 — boot-time SDK compatibility fail-fast.
  *
- * The agent runtime is `@getloopscale/loopzero-sdk` (G2). Today a missing / mis-versioned SDK is invisible until
+ * The agent runtime is `loopzero-sdk` (G2). Today a missing / mis-versioned SDK is invisible until
  * the FIRST agent request, where `sdk-adapter.ts` yields a lazy `SDK_NOT_INSTALLED` stream event.
  * This runs at `loopzero start` boot instead: if the installed SDK is present but outside the
  * supported range it throws a typed error naming found-vs-required; if it is absent (a legitimately
@@ -15,7 +15,7 @@ import { createRequire } from 'node:module'
 
 import { SUPPORTED_SDK_RANGE, satisfiesSdkRange } from '../../../server/agent/sdk-compat.js'
 
-/** Typed error surfaced at boot when the installed `@getloopscale/loopzero-sdk` is incompatible or absent-but-required. */
+/** Typed error surfaced at boot when the installed `loopzero-sdk` is incompatible or absent-but-required. */
 export class SdkIncompatibleError extends Error {
   readonly code = 'SDK_INCOMPATIBLE' as const
   readonly found: string | undefined
@@ -23,8 +23,8 @@ export class SdkIncompatibleError extends Error {
   constructor(found: string | undefined, required: string) {
     super(
       found === undefined
-        ? `@getloopscale/loopzero-sdk is required but not installed — run: pnpm add @getloopscale/loopzero-sdk@${required}`
-        : `@getloopscale/loopzero-sdk ${found} does not satisfy the required range ${required} — run: pnpm add @getloopscale/loopzero-sdk@${required}`,
+        ? `loopzero-sdk is required but not installed — run: pnpm add loopzero-sdk@${required}`
+        : `loopzero-sdk ${found} does not satisfy the required range ${required} — run: pnpm add loopzero-sdk@${required}`,
     )
     this.name = 'SdkIncompatibleError'
     this.found = found
@@ -32,11 +32,11 @@ export class SdkIncompatibleError extends Error {
   }
 }
 
-/** Resolve the version of the ACTUALLY-installed `@getloopscale/loopzero-sdk`, or `undefined` when absent. */
+/** Resolve the version of the ACTUALLY-installed `loopzero-sdk`, or `undefined` when absent. */
 function defaultResolveSdkVersion(): string | undefined {
   try {
     const require = createRequire(import.meta.url)
-    const pkgPath = require.resolve('@getloopscale/loopzero-sdk/package.json')
+    const pkgPath = require.resolve('loopzero-sdk/package.json')
     const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as { version?: string }
     return typeof pkg.version === 'string' ? pkg.version : undefined
   } catch {
@@ -45,7 +45,7 @@ function defaultResolveSdkVersion(): string | undefined {
 }
 
 /**
- * Fail fast at boot when the installed `@getloopscale/loopzero-sdk` is incompatible.
+ * Fail fast at boot when the installed `loopzero-sdk` is incompatible.
  *
  * - present + in range  → returns (silent)
  * - present + out of range → throws {@link SdkIncompatibleError} (found + required)

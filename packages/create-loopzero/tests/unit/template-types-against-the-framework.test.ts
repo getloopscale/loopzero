@@ -1,7 +1,7 @@
 /**
  * The scaffolded app types its transcript against what it RECEIVES (getloopscale/loopzero#396, #80).
  *
- * Twice now the template has typed a message as `@getloopscale/loopzero-ui`'s `UIMessage` and filled it from
+ * Twice now the template has typed a message as `loopzero-ui`'s `UIMessage` and filled it from
  * `useAgent()`, which returns the framework's wire message. The two are deliberately different —
  * the wire's parts are open so a `data-*` part or a future kind survives the trip, the renderer's
  * are a closed union it can draw — and neither can be made assignable to the other without giving
@@ -11,7 +11,7 @@
  * in a file the template wrote. #80 was fixed in `app/page.tsx`; the same class came back in
  * `app/hooks/use-transcript.ts` as #396, because nothing pinned the rule.
  *
- * This pins it structurally. It is deliberately NOT a typecheck: a real one needs `@getloopscale/loopzero-ui`
+ * This pins it structurally. It is deliberately NOT a typecheck: a real one needs `loopzero-ui`
  * from the registry, and lives in the scaffold CI job. What this catches is the specific drift both
  * issues were — the template naming the renderer's message type as its own — offline, in the repo,
  * on every run.
@@ -38,9 +38,9 @@ describe('the default template does not name the renderer message type as its ow
   it('test_no_app_file_imports_UIMessage_from_the_component_library', () => {
     const offenders = sourceFiles(TEMPLATE_APP).filter((file) => {
       const source = readFileSync(file, 'utf8')
-      // Only the message types. `@getloopscale/loopzero-ui` is the renderer and the template imports plenty from
+      // Only the message types. `loopzero-ui` is the renderer and the template imports plenty from
       // it legitimately — components, `QuickAction`, the part types the conversion targets.
-      return /import\s*\{[^}]*\bUIMessage\b[^}]*\}\s*from\s*'@getloopscale\/loopzero-ui'/.test(source)
+      return /import\s*\{[^}]*\bUIMessage\b[^}]*\}\s*from\s*'loopzero-ui'/.test(source)
     })
 
     expect(offenders.map((f) => f.slice(TEMPLATE_APP.length + 1))).toEqual([])

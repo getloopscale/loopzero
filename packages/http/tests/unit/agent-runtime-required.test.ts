@@ -18,7 +18,7 @@ import { HttpDecoratorsConfigError } from '../../src/bridge/errors.js'
  * failure `error-handling.md` § 2 exists to forbid.
  *
  * Before the inversion (B-M67-21) this branch resolved the runtime with a dynamic
- * `import('@getloopscale/loopzero-agents')` inside a `try`/`catch`, so a missing agent layer surfaced as an
+ * `import('loopzero-agents')` inside a `try`/`catch`, so a missing agent layer surfaced as an
  * install instruction. The dependency now arrives as an argument, so the message names the
  * argument.
  */

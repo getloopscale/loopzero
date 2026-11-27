@@ -1,17 +1,17 @@
-import { runGoalLoop } from '@getloopscale/loopzero-sdk'
-import type { GoalEvent, GoalLoopAgent, GoalOptions, GoalResult } from '@getloopscale/loopzero-sdk'
+import { runGoalLoop } from 'loopzero-sdk'
+import type { GoalEvent, GoalLoopAgent, GoalOptions, GoalResult } from 'loopzero-sdk'
 
 // M59 — the goal domain's types travel WITH `GoalRunner` (the layer owns the whole goal surface now):
 // a consumer types against `GoalRunner` — `run(): AsyncGenerator<GoalEvent, GoalResult>`, the
-// `GoalLoopAgent` it binds, the `GoalOptions` it takes — entirely from `@getloopscale/loopzero-agents`, never
-// reaching back to `@getloopscale/loopzero-sdk`.
-export type { GoalEvent, GoalLoopAgent, GoalOptions, GoalResult } from '@getloopscale/loopzero-sdk'
+// `GoalLoopAgent` it binds, the `GoalOptions` it takes — entirely from `loopzero-agents`, never
+// reaching back to `loopzero-sdk`.
+export type { GoalEvent, GoalLoopAgent, GoalOptions, GoalResult } from 'loopzero-sdk'
 // M80 — the judge's vocabulary crosses alongside. Without `JudgeResult`/`Verdict`, a consumer
 // wanting to react to `blocked` without a magic string would have to redeclare the shape — and the
 // UNBREAKABLE boundary stops it importing from the SDK. `JudgeCredentialError` is the error M80's
 // fail-fast throws; whoever catches in the goal loop must tell it from any other failure.
-export type { JudgeResult, Verdict } from '@getloopscale/loopzero-sdk'
-export { JudgeCredentialError } from '@getloopscale/loopzero-sdk'
+export type { JudgeResult, Verdict } from 'loopzero-sdk'
+export { JudgeCredentialError } from 'loopzero-sdk'
 
 /**
  * M59 — `GoalRunner`, the OO twin of the SDK's free `runGoalLoop`, parallel to {@link AgentRunner}.

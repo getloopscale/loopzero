@@ -1,4 +1,4 @@
-import { resolveSandboxPosture } from '@getloopscale/loopzero-agents/sandbox'
+import { resolveSandboxPosture } from 'loopzero-agents/sandbox'
 
 import type { CliOverrides } from './runtime/index.js'
 

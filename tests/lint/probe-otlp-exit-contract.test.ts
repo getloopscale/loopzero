@@ -162,7 +162,7 @@ describe('probe-otlp-delivery — the documented exit codes are reachable', () =
  * B-303 — a precondition the probe needs and does not have must not be reported as a refused delivery.
  *
  * Measured from a clean worktree, twice: `pnpm probe:otlp` raised `ERR_MODULE_NOT_FOUND` for
- * `@getloopscale/loopzero-sdk` with nothing installed, then for `@getloopscale/loopzero-presenter/dist/index.js` with nothing
+ * `loopzero-sdk` with nothing installed, then for `loopzero-presenter/dist/index.js` with nothing
  * built, and BOTH ended at exit 1 — the code this probe's header reserves for *"the run produced no
  * span, the collector refused the payload, or the transport never reached it"*. The operator was sent
  * to the collector instead of to `pnpm install`.
@@ -208,7 +208,7 @@ describe('probe-otlp-delivery — a missing precondition is not a refused delive
       mkdirSync(dir, { recursive: true })
       writeFileSync(
         join(dir, 'package.json'),
-        JSON.stringify({ name: `@getloopscale/loopzero-${name}`, main: './dist/index.js' }),
+        JSON.stringify({ name: `loopzero-${name}`, main: './dist/index.js' }),
       )
     }
     return join(root, 'scripts', 'probe-otlp-delivery.ts')
@@ -229,7 +229,7 @@ describe('probe-otlp-delivery — a missing precondition is not a refused delive
   }
 
   /** The uninstalled case, in crash one's shape: a bare specifier nothing provides. */
-  const uninstalled = () => stagedProbe('@getloopscale/loopzero-sdk')
+  const uninstalled = () => stagedProbe('loopzero-sdk')
   /** The unbuilt case, in crash two's shape: a path into a workspace sibling's build output. */
   const unbuilt = () => stagedProbe('../../presenter/dist/index.js', 'presenter')
 
@@ -237,7 +237,7 @@ describe('probe-otlp-delivery — a missing precondition is not a refused delive
     const { code, stderr } = await runStaged(uninstalled())
 
     expect(code).toBe(2)
-    expect(stderr).toContain('@getloopscale/loopzero-sdk')
+    expect(stderr).toContain('loopzero-sdk')
     expect(stderr).toContain('pnpm install')
     expect(stderr).toContain('NOT MEASURED')
     // The sentence an operator used to be given for this state, and the reason they went to the
@@ -249,7 +249,7 @@ describe('probe-otlp-delivery — a missing precondition is not a refused delive
     const { code, stderr } = await runStaged(unbuilt())
 
     expect(code).toBe(2)
-    expect(stderr).toContain('@getloopscale/loopzero-presenter')
+    expect(stderr).toContain('loopzero-presenter')
     expect(stderr).toContain('pnpm build:packages')
     expect(stderr).toContain('NOT MEASURED')
   }, 130_000)

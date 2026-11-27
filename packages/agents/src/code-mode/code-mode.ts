@@ -1,6 +1,6 @@
 /**
  * B-386 — moved here from `loopzero` (`packages/loopzero/src/server/agent/code-mode.ts`, which now
- * re-exports it), so an app that depends on `@getloopscale/loopzero-agents` and not on the web package reaches it.
+ * re-exports it), so an app that depends on `loopzero-agents` and not on the web package reaches it.
  * Typed over the SDK's own `CustomTool`, so any SDK tool, a published factory's included, is accepted.
  *
  * M29 — `createCodeMode`: expose a set of tools to agent-authored code run inside an
@@ -10,7 +10,7 @@
  *  - The isolation boundary (`sandbox`) is **injected**, never hand-rolled here (Top-risk 1). The app
  *    supplies a vetted sandbox — isolated-vm, QuickJS-WASM, or a locked-down worker. This module
  *    imports no VM (same posture as the injected deploy adapter / the M17 transport); the QuickJS-WASM
- *    one is `@getloopscale/loopzero-agents/code-mode-quickjs`, whose VM packages are optional peers. `node:vm` is
+ *    one is `loopzero-agents/code-mode-quickjs`, whose VM packages are optional peers. `node:vm` is
  *    NOT a security boundary and MUST NOT be used as the sandbox.
  *  - LoopZero owns the **restricted API** (only the declared tools are reachable from the code — no
  *    `fs`, `process`, `require`, or network unless a declared, permission-gated tool provides it) and
@@ -22,8 +22,8 @@
  * throws). (b) is stopped by the injected sandbox (the restricted API is the ONLY surface the code
  * sees). If the app injects a weak sandbox, (b) is on the app — hence the vetted-sandbox requirement.
  */
-import { runPreToolCall, type CustomTool, type Plugin } from '@getloopscale/loopzero-sdk'
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { runPreToolCall, type CustomTool, type Plugin } from 'loopzero-sdk'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 /**
  * What a run hands along with each call: the run's `AbortSignal`, so a cancelled turn stops the

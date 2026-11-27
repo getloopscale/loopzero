@@ -1,4 +1,4 @@
-import { daemonCommands, serviceBackend, type ServiceBackend, UnsupportedPlatformError } from '@getloopscale/loopzero-host/service'
+import { daemonCommands, serviceBackend, type ServiceBackend, UnsupportedPlatformError } from 'loopzero-host/service'
 
 import { loopbotConfig } from './config-file.js'
 import { describeError } from './control-plane/errors.js'
@@ -7,7 +7,7 @@ import type { Runner } from './run-command.js'
 
 /**
  * `loopbot daemon install|uninstall|status|restart` (B-374, B-692, OC-32): the instance as a login
- * service. The service managers are `@getloopscale/loopzero-host/service`'s; this file maps the instance to a
+ * service. The service managers are `loopzero-host/service`'s; this file maps the instance to a
  * `ServiceSpec` and the backend's answers to the command's output and exit code. The backend runs
  * its manager through the injected `Runner`, so the tests drive the manager's answers and the live
  * check drives the real one.

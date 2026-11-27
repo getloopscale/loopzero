@@ -2,7 +2,7 @@
  * B-028 — `.claude/agent-memory/`, the per-subagent memory a `memory:` frontmatter key promises.
  *
  * Measured 2026-09-12 with controls (`loadMcpJson` 6 files here, an invented term 0): `agent-memory`
- * returns 0 files in this package, and the 7 hits in `@getloopscale/loopzero-sdk@5.5.0` — the version the
+ * returns 0 files in this package, and the 7 hits in `loopzero-sdk@5.5.0` — the version the
  * downstream product runs — are the internal module names `local-agent-memory.ts`,
  * `local-agent-memory-direct.ts` and `local-agent-memory-provider.ts`. The SDK's `MemorySettings` is
  * a different feature: a vector store with embeddings and `scope: "agent" | "user" | "team"`.
@@ -27,7 +27,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 /** Lines of `MEMORY.md` loaded, matching the reference. */
 export const MEMORY_LINE_CAP = 200
@@ -35,7 +35,7 @@ export const MEMORY_LINE_CAP = 200
 export const MEMORY_BYTE_CAP = 25_000
 
 /**
- * `memory:` is parsed by `@getloopscale/loopzero-sdk` from 5.9.0, and REFUSED before it.
+ * `memory:` is parsed by `loopzero-sdk` from 5.9.0, and REFUSED before it.
  *
  * Measured 2026-09-16 by loading a real subagent out of `.loopzero/agents/` against the published
  * tarballs, with a control (a second subagent declaring no `memory:`, which loads on both):
@@ -83,7 +83,7 @@ export class AgentMemoryError extends LoopZeroAgentError {
   constructor(message: string) {
     // Not retryable: a scope that is unrecognised on this call is unrecognised on the next, and a
     // name that escapes the root still escapes it. Retrying re-asks a settled question.
-    super(`[@getloopscale/loopzero-agents] ${message}`, { code: 'agent_memory_unresolved', isRetryable: false })
+    super(`[loopzero-agents] ${message}`, { code: 'agent_memory_unresolved', isRetryable: false })
   }
 }
 
@@ -199,7 +199,7 @@ export function resolveAgentMemory(input: ResolveAgentMemoryInput): AgentMemory 
 /**
  * A subagent definition with its declared memory appended to the prompt it will receive.
  *
- * `@getloopscale/loopzero-sdk` carries `memory:` on the definition and stops there, deliberately: which of three
+ * `loopzero-sdk` carries `memory:` on the definition and stops there, deliberately: which of three
  * roots a note lives under is a decision about who can see it, and a second copy of that rule in
  * that package is how the two drift into disagreeing about privacy. {@link resolveAgentMemory} owns
  * it here — and until this function existed, it owned it with no caller. The reader and the

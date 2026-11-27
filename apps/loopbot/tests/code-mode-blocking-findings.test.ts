@@ -1,8 +1,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { GuardrailViolationError } from '@getloopscale/loopzero-agents'
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import { GuardrailViolationError } from 'loopzero-agents'
+import type { CustomTool } from 'loopzero-sdk'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import type { TurnAgent } from '../src/agent-port.js'

@@ -125,7 +125,7 @@
             "dist/index.d.ts#LoopZeroUITheme"
           ],
           "internals": {
-            "dist/index.d.ts#BuiltinThemeName": "type BuiltinThemeName = 'violet-forge' | 'falcon-red' | 'classic-paper' | 'aurora-terminal' | 'vercel-mono' | 'github-dark' | 'dracula' | 'one-dark' | 'anthropic-style' | 'openai-style' | 'linear-glass';",
+            "dist/index.d.ts#BuiltinThemeName": "type BuiltinThemeName = 'loopscale' | 'classic-paper' | 'aurora-terminal' | 'vercel-mono' | 'github-dark' | 'dracula' | 'one-dark' | 'anthropic-style' | 'openai-style' | 'linear-glass';",
             "dist/index.d.ts#EntryClientOptions": "interface EntryClientOptions {\n    loopZeroUI?: {\n        fonts?: LoopZeroUIFonts;\n        theme?: LoopZeroUITheme;\n    };\n}",
             "dist/index.d.ts#LoopZeroUIFonts": "type LoopZeroUIFonts = 'bundled' | 'cdn';",
             "dist/index.d.ts#LoopZeroUITheme": "type LoopZeroUITheme = BuiltinThemeName | (string & {});"

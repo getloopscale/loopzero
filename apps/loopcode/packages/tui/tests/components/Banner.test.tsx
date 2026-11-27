@@ -8,7 +8,7 @@
  *
  * It could not be adopted before: `WelcomeBanner` had `aside` but no `art`, and `Banner` had `art`
  * but no `aside`, so neither could draw ASCII art beside a hints panel. Fixed upstream and released
- * as `@getloopscale/loopzero-tui@0.50.0`.
+ * as `loopzero-tui@0.50.0`.
  *
  * These tests assert what the user sees, not which component draws it — so the migration is provable
  * rather than assumed, and a future upstream change that drops one of these turns red here.

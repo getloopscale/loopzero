@@ -12,7 +12,7 @@
  * session tests nothing while appearing to pass.
  */
 import { mkdirSync, mkdtempSync, utimesSync, writeFileSync, existsSync, readdirSync } from 'node:fs'
-import { transcriptPath } from '@getloopscale/loopzero-sdk/persistence'
+import { transcriptPath } from 'loopzero-sdk/persistence'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 

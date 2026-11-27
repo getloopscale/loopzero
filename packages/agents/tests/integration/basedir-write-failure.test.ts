@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest'
  * EC-4 (malformed config) — proven here by a mocked SDK that rejects with a filesystem write error
  * when a `baseDir` is threaded.
  */
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Tool: { create: (s: unknown) => s },
   Agent: {
     getOrCreate: () =>

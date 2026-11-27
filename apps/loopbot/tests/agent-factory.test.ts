@@ -4,8 +4,8 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { effectiveToolNames, UNTRUSTED_TOOL_OUTPUT_NOTICE } from "@getloopscale/loopzero-sdk";
-import type { AgentOptions } from "@getloopscale/loopzero-sdk";
+import { effectiveToolNames, UNTRUSTED_TOOL_OUTPUT_NOTICE } from "loopzero-sdk";
+import type { AgentOptions } from "loopzero-sdk";
 
 import { composeLoopBot } from "../src/composition.js";
 
@@ -19,8 +19,8 @@ import {
 } from "../src/control-plane/agent-factory.js";
 import type { TurnAgent } from "../src/control-plane/turn.js";
 import { loopBotAgentOptions, type AgentImport } from "../src/agent/create-agent.js";
-import type { StoredForeignImport } from "@getloopscale/loopzero-agents/foreign-setup";
-import { hookFingerprint } from "@getloopscale/loopzero-agents/hooks";
+import type { StoredForeignImport } from "loopzero-agents/foreign-setup";
+import { hookFingerprint } from "loopzero-agents/hooks";
 import { hookIdentity } from "../src/agent/hook-approval.js";
 import { agentToolOptions } from "../src/tools/tool-registry.js";
 import { resolveToolSettings } from "../src/tools/tool-settings.js";

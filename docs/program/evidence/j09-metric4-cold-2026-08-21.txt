@@ -28,17 +28,17 @@ tried to execute a command named `npm_config_cache=/tmp/...`. Fixed with an expl
 runs are void, and they are listed here because a discarded run that is deleted instead of recorded
 is how a measurement stops being falsifiable.
 
-  tk-cold-r1 INSTALL_FAILED   nx-cold-r1 INSTALL_FAILED
-  tk-cold-r2 INSTALL_FAILED   nx-cold-r2 INSTALL_FAILED
-  tk-cold-r3 INSTALL_FAILED   nx-cold-r3 INSTALL_FAILED
+  lz-cold-r1 INSTALL_FAILED   nx-cold-r1 INSTALL_FAILED
+  lz-cold-r2 INSTALL_FAILED   nx-cold-r2 INSTALL_FAILED
+  lz-cold-r3 INSTALL_FAILED   nx-cold-r3 INSTALL_FAILED
 
 --- COLD cache, both lanes, three runs each, interleaved ---
 
-  tk-cold run1 install=8.2 build=4.7 start=1.0 total=13.9
+  lz-cold run1 install=8.2 build=4.7 start=1.0 total=13.9
   nx-cold run1 install=14.0 build=9.0 start=0.7 total=23.7
-  tk-cold run2 install=8.7 build=4.6 start=1.1 total=14.3
+  lz-cold run2 install=8.7 build=4.6 start=1.1 total=14.3
   nx-cold run2 install=14.2 build=11.3 start=0.6 total=26.1
-  tk-cold run3 install=8.7 build=5.6 start=1.0 total=15.3
+  lz-cold run3 install=8.7 build=5.6 start=1.0 total=15.3
   nx-cold run3 install=13.9 build=8.7 start=0.6 total=23.2
 
   loopzero  n=3  total 14.50 +/- 0.72  -> [13.78, 15.22]
@@ -49,11 +49,11 @@ is how a measurement stops being falsifiable.
 
 --- WARM cache, same trees, same day, three runs each, interleaved ---
 
-  tk-warm run1 install=5.0 build=4.6 start=1.1 total=10.6
+  lz-warm run1 install=5.0 build=4.6 start=1.1 total=10.6
   nx-warm run1 install=4.1 build=10.9 start=0.6 total=15.6
-  tk-warm run2 install=6.9 build=5.2 start=1.0 total=13.1
+  lz-warm run2 install=6.9 build=5.2 start=1.0 total=13.1
   nx-warm run2 install=5.4 build=11.8 start=0.6 total=17.8
-  tk-warm run3 install=4.2 build=4.7 start=1.0 total=10.0
+  lz-warm run3 install=4.2 build=4.7 start=1.0 total=10.0
   nx-warm run3 install=4.2 build=10.9 start=0.6 total=15.6
 
   loopzero  n=3  total 11.23 +/- 1.64  -> [ 9.59, 12.88]

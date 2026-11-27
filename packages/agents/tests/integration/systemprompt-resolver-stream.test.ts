@@ -10,7 +10,7 @@
 import 'reflect-metadata'
 import { describe, expect, it } from 'vitest'
 import { vi } from 'vitest'
-import type { SystemPromptResolver } from '@getloopscale/loopzero-sdk'
+import type { SystemPromptResolver } from 'loopzero-sdk'
 
 import { createSdkAgentStream } from '../../src/bridge/sdk-adapter.js'
 import type { CompiledAgentOptions } from '../../src/bridge/agent-compiler.js'
@@ -20,7 +20,7 @@ interface CapturedCreate {
 }
 const h = vi.hoisted(() => ({ captured: null as CapturedCreate | null }))
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Agent: {
     getOrCreate: vi.fn(async (_id: string, opts: CapturedCreate) => {
       h.captured = opts

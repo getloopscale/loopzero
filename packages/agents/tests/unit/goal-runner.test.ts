@@ -10,7 +10,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 const h = vi.hoisted(() => ({ calls: [] as unknown[][] }))
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   // A fake goal loop with a KNOWN event/result shape. GoalRunner must surface it unchanged.
   runGoalLoop: vi.fn((agent: unknown, goal: string, options: unknown, deps: unknown) => {
     h.calls.push([agent, goal, options, deps])
@@ -23,7 +23,7 @@ vi.mock('@getloopscale/loopzero-sdk', () => ({
 }))
 
 const { GoalRunner } = await import('../../src/loop/goal-runner.js')
-const sdk = await import('@getloopscale/loopzero-sdk')
+const sdk = await import('loopzero-sdk')
 
 const AGENT = { id: 'fake-goal-agent' } as never
 

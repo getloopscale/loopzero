@@ -13,7 +13,7 @@ import {
   isControllerClass,
   Reflector,
   type ServeAgent,
-} from '@getloopscale/loopzero-http'
+} from 'loopzero-http'
 
 import type { PluginContext } from '../plugin-types.js'
 import type { PluginRunner } from '../plugins/plugin-runner.js'
@@ -28,7 +28,7 @@ type ControllerClass = new (...args: never[]) => object
 
 /** Loads a controller module by absolute path. In dev this is Vite's `ssrLoadModule`
  * (the Task 1.1 swc transform has already compiled the parameter decorators); tests
- * inject `@getloopscale/loopzero-http`'s `loadControllerWithSwc`. */
+ * inject `loopzero-http`'s `loadControllerWithSwc`. */
 export type ControllerModuleLoader = (absPath: string) => Promise<Record<string, unknown>>
 
 /** A built controller route table exposed as a pure Web-Standard handler. */
@@ -188,7 +188,7 @@ interface ControllerModule {
  * Load every `@Controller` class under `controllersDir` via the injected loader,
  * keeping each class paired with its source file (needed by the typed-client
  * codegen to emit `import type { X } from '<file>'`). Non-controller exports are
- * ignored (`isControllerClass` — reused from @getloopscale/loopzero-http).
+ * ignored (`isControllerClass` — reused from loopzero-http).
  */
 export async function scanControllerModules(
   controllersDir: string,
@@ -221,7 +221,7 @@ async function scanControllers(
  * controllers found. Returns `null` when the directory has no controllers, so
  * the host can skip the controller path entirely (zero cost for routes-only apps).
  *
- * Dispatch REUSES @getloopscale/loopzero-http's `createDecoratorHandler` (match + `@Param`
+ * Dispatch REUSES loopzero-http's `createDecoratorHandler` (match + `@Param`
  * binding + `@Body` validation + Response building) — never re-implemented (ADR-1).
  */
 export async function createControllerDispatcher(opts: {
@@ -266,7 +266,7 @@ export async function createControllerDispatcher(opts: {
  * The body used to be read with `await response.text()`, under a comment asserting that controllers
  * never stream. The comment was true of this path and hid the real problem: `text()` decodes as
  * UTF-8, so every byte >= 0x80 became `U+FFFD`. A payload of all 256 byte values arrived as 512
- * bytes; a 55 296-byte MPEG from `@getloopscale/loopzero-plugin-voice` arrived as 76 790 bytes beginning
+ * bytes; a 55 296-byte MPEG from `loopzero-plugin-voice` arrived as 76 790 bytes beginning
  * `ef bf bd`. Status 200, correct content-type, plausible length — invisible until someone opens
  * the file. File routes were never affected: `executeRoute` pumps the stream, so this was a silent
  * divergence between two paths meant to be at parity.

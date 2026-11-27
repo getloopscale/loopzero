@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render } from 'ink-testing-library'
 
-import { InkInputProvider } from '@getloopscale/loopzero-tui'
+import { InkInputProvider } from 'loopzero-tui'
 import { HooksGate, TrustGate } from '../../src/components/ConsentGates.js'
 
 const hook = {

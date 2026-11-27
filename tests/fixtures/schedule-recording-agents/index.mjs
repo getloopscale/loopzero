@@ -1,5 +1,5 @@
 /**
- * A stand-in for `@getloopscale/loopzero-agents` inside a temp project, used by the generated-schedule tests.
+ * A stand-in for `loopzero-agents` inside a temp project, used by the generated-schedule tests.
  *
  * It re-exports the real built package and wraps `streamAgentTurnInProcess` so each run is
  * recorded on `globalThis.__scheduleProbe` and the model stream is the test's script. The real

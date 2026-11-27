@@ -18,7 +18,7 @@ spend that the ceiling and the budget errors read. A fully priced run carries no
 ## Options rejected
 
 - **Make `cost` optional**, as `DoneEvent.cost` is. It would mirror the event, but it is a breaking
-  change to a public type of `@getloopscale/loopzero-agents` 15.x, so a major version for one field.
+  change to a public type of `loopzero-agents` 15.x, so a major version for one field.
 - **Report `NaN` or `-1` for an unknown cost.** A magic value, which the error-handling rule forbids.
 
 ## Who is affected, and what breaks

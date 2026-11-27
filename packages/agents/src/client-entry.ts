@@ -1,5 +1,5 @@
 /**
- * M84 — `@getloopscale/loopzero-agents/client`: the agent's client chain, moved over from the CLI package.
+ * M84 — `loopzero-agents/client`: the agent's client chain, moved over from the CLI package.
  *
  * ## Why it changed package
  *
@@ -18,7 +18,7 @@
  * And one subpath was not enough: a Node consumer (a transport in a process with no UI) would import
  * the barrel and drag React along. This entry is **React-free** by contract — pinned by
  * `test_client_core_entry_imports_no_react`, a gate that already existed in the CLI and caught the
- * regression on its first run. The hook lives in `@getloopscale/loopzero-agents/client/react`.
+ * regression on its first run. The hook lives in `loopzero-agents/client/react`.
  *
  * The CLI now re-exports FROM HERE (a pure pass-through): two implementations of the same transport
  * in the same process is exactly what M79 just eliminated.
@@ -90,4 +90,4 @@ export type { UseAgentStatus } from './client/agent-client.js'
  * guard that DERIVES the requirement from the built barrels rather than listing it
  * (`tests/unit/every-public-type-crosses-the-barrel.test.ts`).
  */
-export type { WireTransport } from '@getloopscale/loopzero-presenter/wire'
+export type { WireTransport } from 'loopzero-presenter/wire'

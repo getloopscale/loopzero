@@ -47,7 +47,7 @@ describe('Zod single-version invariant (T0.1)', () => {
    * This used to `readdirSync(node_modules/.pnpm)` and count `zod@*` directories. That directory is
    * pnpm's content-addressed store: it keeps a directory per version ever materialised, whether or
    * not any importer still resolves it. So the assertion went red on residue — measured 2026-09-25
-   * while bumping `@getloopscale/loopzero-ui` for another item: the store held `zod@4.4.3` and `zod@4.6.5`, this
+   * while bumping `loopzero-ui` for another item: the store held `zod@4.4.3` and `zod@4.6.5`, this
    * test failed `expected 2 to be 1`, and `grep -c "zod@4.6.5" pnpm-lock.yaml` returned 0. Nothing
    * referenced it. `pnpm prune` made the test pass with no dependency change at all.
    *

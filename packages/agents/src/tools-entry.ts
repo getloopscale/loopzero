@@ -1,8 +1,8 @@
-// M62 — `@getloopscale/loopzero-agents/tools`: pass-through of `@getloopscale/loopzero-sdk-tools`'s ready-made tool factories
+// M62 — `loopzero-agents/tools`: pass-through of `loopzero-sdk-tools`'s ready-made tool factories
 // (`createReadFileTool`, `createShellTool`, … + `withName`/`withDescription`). These are stateless
 // third-party factories — enriching them would be reinventing the SDK-tools' own sugar (blueprint Q5),
 // so this is a pure re-export (parsimony Rung 9). The consumer imports its built-in tools from the
-// LoopZero layer, not from `@getloopscale/loopzero-sdk-tools` directly. `@getloopscale/loopzero-sdk-tools` is a hard DEPENDENCY of
+// LoopZero layer, not from `loopzero-sdk-tools` directly. `loopzero-sdk-tools` is a hard DEPENDENCY of
 // this package, not an optional peer: this file re-exports it statically, so a missing copy would
 // break the subpath at import time rather than degrade. (The manifest said "optional peer" in
 // `peerDependenciesMeta` long after the move — orphan metadata the npm client never reads. Removed,
@@ -71,6 +71,7 @@ export {
   isBlockedIp,
   isCommandAllowed,
   readXwdHeader,
+  readImageFile,
   ReadTracker,
   ReasoningTools,
   RedirectBlockedError,
@@ -91,7 +92,7 @@ export {
   XwdFormatError,
   XwdNotWrittenError,
   xwdToPng,
-} from '@getloopscale/loopzero-sdk-tools'
+} from 'loopzero-sdk-tools'
 
 export type {
   CommandPolicy,
@@ -127,6 +128,7 @@ export type {
   PlanNode,
   QuestionTool,
   QuestionToolOptions,
+  ReadImageResult,
   RepoMapOptions,
   ResolveAndScreenOptions,
   ResolvedWebSearch,
@@ -147,11 +149,11 @@ export type {
   WebSearchProvider,
   WebSearchResult,
   XwdHeader,
-} from '@getloopscale/loopzero-sdk-tools'
+} from 'loopzero-sdk-tools'
 
 // The 24th factory, and the only one implemented on this side of the seam.
 //
-// The other 23 come from `@getloopscale/loopzero-sdk-tools`. This one cannot: it wraps `delegate()`, which is
+// The other 23 come from `loopzero-sdk-tools`. This one cannot: it wraps `delegate()`, which is
 // framework-owned, so an SDK-side implementation would have the SDK importing the framework and
 // invert G1's dependency direction. It is re-exported here so a consumer reaching for an
 // agent-facing tool finds one surface and never has to know which package implements what.

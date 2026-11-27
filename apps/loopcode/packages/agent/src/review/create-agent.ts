@@ -1,7 +1,7 @@
-import { Agent, buildModelSelection } from '@getloopscale/loopzero-agents'
-import type { CustomTool, HookHandlers } from '@getloopscale/loopzero-agents'
+import { Agent, buildModelSelection } from 'loopzero-agents'
+import type { CustomTool, HookHandlers } from 'loopzero-agents'
 
-import { hooksForChild } from '@getloopscale/loopzero-agents/hooks'
+import { hooksForChild } from 'loopzero-agents/hooks'
 // B-084's back-compat re-export of `REVIEWER_TOOLS` is gone. Its own comment set the sunset —
 // "delete once nothing outside this file reads it" — and the one reader was `composition.test.ts`,
 // which now imports the name from `composition/agent-spec.ts`, where it is declared and where

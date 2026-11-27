@@ -8,7 +8,7 @@ import type { AgentImport, LoopBotAgentOptions } from '../src/agent/create-agent
 import { createAgentFactory } from '../src/control-plane/agent-factory.js'
 import { LoopBotConfigError } from '../src/control-plane/errors.js'
 import { importedMcpPaths, importedMcpSecrets } from '../src/migration/import-start.js'
-import type { StoredForeignImport } from '@getloopscale/loopzero-agents/foreign-setup'
+import type { StoredForeignImport } from 'loopzero-agents/foreign-setup'
 import { FakeAgent } from './fakes.js'
 import { makeHostToolsWorkspace } from './host-tools-workspace.js'
 import { CONTROL_TOKEN, enforced, notEnforced, startForTools, stop, tempCwd } from './tool-start-fixtures.js'

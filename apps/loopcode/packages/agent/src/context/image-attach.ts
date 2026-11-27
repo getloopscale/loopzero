@@ -1,4 +1,4 @@
-import { LoopZeroAgentError } from '@getloopscale/loopzero-agents'
+import { LoopZeroAgentError } from 'loopzero-agents'
 import { closeSync, fstatSync, openSync, readSync } from 'node:fs'
 import { extname } from 'node:path'
 

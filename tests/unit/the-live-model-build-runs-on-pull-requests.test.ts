@@ -83,7 +83,7 @@ function scratchCopy(onAgents = 'exit 0', onLoopBot = 'true', onWeb = 'true') {
   const fakePnpm = join(dir, 'bin', 'pnpm')
   writeFileSync(
     fakePnpm,
-    `#!/bin/sh\necho "$*" >> '${calls}'\ncase "$*" in *@getloopscale/loopzero-agents...*) ${onAgents};; *loopbot...*) ${onLoopBot};; *build:web*) ${onWeb};; esac\nexit 0\n`,
+    `#!/bin/sh\necho "$*" >> '${calls}'\ncase "$*" in *loopzero-agents...*) ${onAgents};; *loopbot...*) ${onLoopBot};; *build:web*) ${onWeb};; esac\nexit 0\n`,
   )
   chmodSync(fakePnpm, 0o755)
   const env = { ...process.env, PATH: `${join(dir, 'bin')}:${process.env.PATH ?? ''}` }
@@ -131,7 +131,7 @@ describe('scripts/live-model-build.mjs', () => {
   it('the build script fails naming the selector when its build tool is missing', () => {
     const result = runBuildScript(['agents'], { env: { ...process.env, PATH: '/nonexistent' } })
     expect(result.status).toBe(1)
-    expect(result.stderr).toContain('@getloopscale/loopzero-agents...')
+    expect(result.stderr).toContain('loopzero-agents...')
   })
 
   it('the build script fails naming the entry when the LoopBot build leaves no main.js', () => {
@@ -146,7 +146,7 @@ describe('scripts/live-model-build.mjs', () => {
     const { script, calls, env } = scratchCopy('exit 3')
     const result = runBuildScript([], { script, env })
     expect(result.status).toBe(1)
-    expect(result.stderr).toContain('@getloopscale/loopzero-agents...')
+    expect(result.stderr).toContain('loopzero-agents...')
     expect(result.stderr).toContain('status 3')
     expect(existsSync(calls), 'the fake pnpm was called').toBe(true)
     expect(readFileSync(calls, 'utf8')).not.toContain('loopbot...')
@@ -161,7 +161,7 @@ describe('scripts/live-model-build.mjs', () => {
     const result = runBuildScript([], { script, env })
     expect(result.status, result.stderr).toBe(0)
     expect(readFileSync(calls, 'utf8').trim().split('\n')).toEqual([
-      '--filter @getloopscale/loopzero-agents... build',
+      '--filter loopzero-agents... build',
       '--filter loopbot... build',
       '--filter loopbot run build:web',
     ])
@@ -205,6 +205,6 @@ describe('scripts/live-model-build.mjs', () => {
     const { script, env } = scratchCopy('kill -TERM $$')
     const result = runBuildScript(['agents'], { script, env })
     expect(result.status).toBe(1)
-    expect(result.stderr).toContain('building @getloopscale/loopzero-agents... failed with signal SIGTERM')
+    expect(result.stderr).toContain('building loopzero-agents... failed with signal SIGTERM')
   })
 })

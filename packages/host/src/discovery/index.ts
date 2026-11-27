@@ -14,8 +14,8 @@ export interface PublishedService {
 }
 
 /**
- * The DNS-SD backend, supplied by the caller. `@getloopscale/loopzero-host` takes no multicast dependency;
- * `@getloopscale/loopzero-host/discovery-bonjour` is an optional adapter over `bonjour-service`.
+ * The DNS-SD backend, supplied by the caller. `loopzero-host` takes no multicast dependency;
+ * `loopzero-host/discovery-bonjour` is an optional adapter over `bonjour-service`.
  */
 export interface ServicePublisher {
   publish(service: PublishedService): void

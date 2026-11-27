@@ -1,4 +1,4 @@
-import { Agent } from '@getloopscale/loopzero-sdk'
+import { Agent } from 'loopzero-sdk'
 
 import { describeError } from '../control-plane/errors.js'
 import { requireModel } from '../control-plane/settings.js'

@@ -1,8 +1,8 @@
 /**
  * What the OTLP probe is allowed to say when it cannot even LOAD the thing it measures.
  *
- * B-303 — `pnpm probe:otlp` from a clean checkout exited 1 twice over: first because `@getloopscale/loopzero-sdk`
- * was not installed, then because `@getloopscale/loopzero-presenter`'s `dist` had never been built. The probe's
+ * B-303 — `pnpm probe:otlp` from a clean checkout exited 1 twice over: first because `loopzero-sdk`
+ * was not installed, then because `loopzero-presenter`'s `dist` had never been built. The probe's
  * header defines exit 1 as *"the run produced no span, the collector refused the payload, or the
  * transport never reached it"*, so an operator following the documented invocation on a fresh clone
  * was told a collector had refused a payload that was never built — and sent to the collector
@@ -56,7 +56,7 @@ function workspace(...names: string[]): string {
     mkdirSync(dir, { recursive: true })
     writeFileSync(
       join(dir, 'package.json'),
-      JSON.stringify({ name: `@getloopscale/loopzero-${name}`, main: './dist/index.js' }),
+      JSON.stringify({ name: `loopzero-${name}`, main: './dist/index.js' }),
     )
   }
   return root
@@ -64,11 +64,11 @@ function workspace(...names: string[]): string {
 
 describe('classifyImportFailure — which precondition was not met', () => {
   it('Given an uninstalled dependency, Then names it and prescribes pnpm install', () => {
-    const gap = classifyImportFailure(packageNotFound('@getloopscale/loopzero-sdk'), workspace('agents'))
+    const gap = classifyImportFailure(packageNotFound('loopzero-sdk'), workspace('agents'))
 
     expect(gap?.kind).toBe('dependencies')
     expect(gap?.fix).toBe('pnpm install')
-    expect(gap?.specifier).toBe('@getloopscale/loopzero-sdk')
+    expect(gap?.specifier).toBe('loopzero-sdk')
   })
 
   it('Given a workspace sibling whose dist was never built, Then prescribes pnpm build:packages', () => {
@@ -80,30 +80,30 @@ describe('classifyImportFailure — which precondition was not met', () => {
     expect(gap?.kind).toBe('workspace-build')
     expect(gap?.fix).toBe('pnpm build:packages')
     // The package, so the reader knows WHICH sibling, and the file, so they can see it is an output.
-    expect(gap).toMatchObject({ pkg: '@getloopscale/loopzero-presenter' })
+    expect(gap).toMatchObject({ pkg: 'loopzero-presenter' })
     expect(gap?.specifier).toContain('dist')
   })
 
   /**
    * The shape the measured crash actually arrived in. pnpm links a workspace dependency into the
    * consumer's own `node_modules`, so the path Node reports is not under `packages/presenter/` at
-   * all — it is `packages/agents/node_modules/@getloopscale/loopzero-presenter/dist/index.js`. Reading the path as
+   * all — it is `packages/agents/node_modules/loopzero-presenter/dist/index.js`. Reading the path as
    * text would classify this as an uninstalled dependency and send the operator to `pnpm install`,
    * which cannot build anything.
    */
   it('Given the sibling reached through a pnpm workspace link, Then it is still a build gap', () => {
     const root = workspace('agents', 'presenter')
-    const links = join(root, 'packages', 'agents', 'node_modules', '@getloopscale')
+    const links = join(root, 'packages', 'agents', 'node_modules')
     mkdirSync(links, { recursive: true })
-    symlinkSync(join(root, 'packages', 'presenter'), join(links, 'presenter'), 'dir')
+    symlinkSync(join(root, 'packages', 'presenter'), join(links, 'loopzero-presenter'), 'dir')
 
     const gap = classifyImportFailure(
-      fileNotFound(join(links, 'presenter', 'dist', 'index.js')),
+      fileNotFound(join(links, 'loopzero-presenter', 'dist', 'index.js')),
       root,
     )
 
     expect(gap?.kind).toBe('workspace-build')
-    expect(gap).toMatchObject({ pkg: '@getloopscale/loopzero-presenter' })
+    expect(gap).toMatchObject({ pkg: 'loopzero-presenter' })
   })
 
   /**

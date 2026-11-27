@@ -141,7 +141,7 @@ describe('a version that IS published but has not propagated yet is not "NOT pub
   /**
    * The run of 2026-08-24 (32771822392) failed reporting five packages as unpublished. All five
    * were on the registry — `changeset publish` wrote them at 20:06:49 and this guard read at
-   * 20:06:52. The one package it passed, `@getloopscale/loopzero-tauri@0.1.2`, was the only one NOT published in
+   * 20:06:52. The one package it passed, `loopzero-tauri@0.1.2`, was the only one NOT published in
    * that run, so it had already propagated.
    *
    * A guard that fails a successful release is the mirror of the one that passes a failed release,
@@ -191,7 +191,7 @@ describe('a release whose versions all reached the registry passes', () => {
     const f = fixture(
       [
         { dir: 'a', name: 'loopzero', version: '0.49.0' },
-        { dir: 'internal', name: '@getloopscale/loopzero-internal', version: '1.0.0', private: true },
+        { dir: 'internal', name: 'loopzero-internal', version: '1.0.0', private: true },
       ],
       ['loopzero@0.49.0'],
     )
@@ -250,7 +250,7 @@ describe('an answer the guard could not obtain is not an answer', () => {
 describe('checking nothing is not passing', () => {
   it('test_no_publishable_package_fails_the_non_vacuity_floor', () => {
     const f = fixture(
-      [{ dir: 'x', name: '@getloopscale/loopzero-only-private', version: '1.0.0', private: true }],
+      [{ dir: 'x', name: 'loopzero-only-private', version: '1.0.0', private: true }],
       [],
     )
 

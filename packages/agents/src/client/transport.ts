@@ -1,4 +1,4 @@
-import type { WireTransport as ChatTransport } from '@getloopscale/loopzero-presenter/wire'
+import type { WireTransport as ChatTransport } from 'loopzero-presenter/wire'
 
 /**
  * M41 (ADR-0050 D2) — a HITL approval decision sent to settle a paused gated-tool call. Mirrors the

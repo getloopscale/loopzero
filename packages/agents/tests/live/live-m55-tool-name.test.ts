@@ -5,7 +5,7 @@
  *   node --env-file=<agent-builder>/.env node_modules/vitest/vitest.mjs run --config vitest.live.config.ts
  *
  * Why live and not a unit test: loopzero#145 was a documented path that never once worked against a
- * real provider, and every other suite in this package mocks `@getloopscale/loopzero-sdk` — which is exactly why
+ * real provider, and every other suite in this package mocks `loopzero-sdk` — which is exactly why
  * nothing caught it. Only a real round-trip proves the name survives all the way to the model and
  * back through `pre_tool_call`.
  *
@@ -15,7 +15,7 @@
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
-import { Agent } from '@getloopscale/loopzero-sdk'
+import { Agent } from 'loopzero-sdk'
 
 import { applyCapabilities } from '../../src/capability/capability.js'
 import { ConfigurationError } from '../../src/errors.js'

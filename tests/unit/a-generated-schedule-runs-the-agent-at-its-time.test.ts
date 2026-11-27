@@ -23,14 +23,14 @@ import type { CronContext, CronDefinition } from '../../packages/loopzero/src/se
  * in-process, at its time, once per fire, under the `auto-reject` approval posture.
  *
  * The generated file is loaded by `importUserModule` (tsx), outside vite, so `vi.mock` cannot reach
- * its imports. The temp project's `node_modules/@getloopscale/loopzero-agents` is instead a fixture that wraps the
+ * its imports. The temp project's `node_modules/loopzero-agents` is instead a fixture that wraps the
  * real built `streamAgentTurnInProcess`: it records each run and swaps in a scripted model stream,
  * while the real gate check and the real `auto-reject` resolver still run.
  *
  * The `chat` agent is the scaffold's own `src/server/agents` directory, copied from the template:
  * an `AgentBuilder` definition whose `.approval('send_notification')` gate reaches the run through
- * `compileAgentDefinition`, the path a scaffolded app takes. Its `zod` and `@getloopscale/loopzero-sdk` imports
- * resolve to the copies `@getloopscale/loopzero-agents` itself uses.
+ * `compileAgentDefinition`, the path a scaffolded app takes. Its `zod` and `loopzero-sdk` imports
+ * resolve to the copies `loopzero-agents` itself uses.
  *
  * Reads `packages/loopzero/dist` and `packages/agents/dist`: build both first.
  */
@@ -40,7 +40,7 @@ const SCAFFOLD_CONFIG = resolve(TEMPLATE, 'loopzero.config.ts')
 const SCAFFOLD_AGENTS = resolve(TEMPLATE, 'src/server/agents')
 const RECORDING_AGENTS = resolve(REPO, 'tests/fixtures/schedule-recording-agents')
 const agentsRequire = createRequire(resolve(REPO, 'packages/agents/package.json'))
-/** The package directory `@getloopscale/loopzero-agents` resolves `name` to. */
+/** The package directory `loopzero-agents` resolves `name` to. */
 function agentsDependency(name: string): string {
   return dirname(agentsRequire.resolve(`${name}/package.json`))
 }
@@ -92,11 +92,12 @@ function scheduleProject(): string {
   const dir = mkdtempSync(join(tmpdir(), 'loopzero-schedule-run-'))
   copyFileSync(SCAFFOLD_CONFIG, join(dir, 'loopzero.config.ts'))
   writeFileSync(join(dir, 'package.json'), '{ "type": "module" }\n')
-  mkdirSync(join(dir, 'node_modules/@getloopscale'), { recursive: true })
+  mkdirSync(join(dir, 'node_modules'), { recursive: true })
+  mkdirSync(join(dir, 'node_modules'), { recursive: true })
   symlinkSync(resolve(REPO, 'packages/loopzero'), join(dir, 'node_modules/loopzero'), 'dir')
-  symlinkSync(RECORDING_AGENTS, join(dir, 'node_modules/@getloopscale/loopzero-agents'), 'dir')
+  symlinkSync(RECORDING_AGENTS, join(dir, 'node_modules/loopzero-agents'), 'dir')
   symlinkSync(agentsDependency('zod'), join(dir, 'node_modules/zod'), 'dir')
-  symlinkSync(agentsDependency('@getloopscale/loopzero-sdk'), join(dir, 'node_modules/@getloopscale/loopzero-sdk'), 'dir')
+  symlinkSync(agentsDependency('loopzero-sdk'), join(dir, 'node_modules/loopzero-sdk'), 'dir')
   cpSync(SCAFFOLD_AGENTS, join(dir, 'src/server/agents'), { recursive: true })
   return dir
 }
@@ -330,7 +331,7 @@ describe('a generated schedule runs the agent at its time', () => {
     expect(importSpecifiers(source)).toEqual([
       'loopzero/server/cron',
       'loopzero/server/agent',
-      '@getloopscale/loopzero-agents',
+      'loopzero-agents',
       '../chat.js',
     ])
   })

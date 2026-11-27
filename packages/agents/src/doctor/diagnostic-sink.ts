@@ -1,6 +1,6 @@
 import { appendFileSync } from 'node:fs'
 
-import { setDiagnosticsSink } from '@getloopscale/loopzero-sdk'
+import { setDiagnosticsSink } from 'loopzero-sdk'
 
 import { ConfigurationError } from '../errors.js'
 

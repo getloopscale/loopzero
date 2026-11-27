@@ -21,7 +21,7 @@ actually does.
 > *"Skills are the agent's procedural memory (narrow 'how to do X'; MEMORY.md/USER.md are broad,
 > declarative)."*
 
-**That is a third object, and this front had been conflating two.** `@getloopscale/loopzero-skills` distributes
+**That is a third object, and this front had been conflating two.** `loopzero-skills` distributes
 skills to AI *coding tools* (Claude Code, Codex, Gemini CLI); Hermes' skills are the running
 agent's own procedural memory, written to `~/.hermes/skills/[category/]<skill>/SKILL.md` with
 optional `references/ templates/ scripts/ assets/`. The doctrine written about the first object may

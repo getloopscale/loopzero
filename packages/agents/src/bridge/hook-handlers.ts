@@ -28,7 +28,7 @@ import type {
   SessionLifecycleContext,
   ToolResultTransformContext,
   TransformContext,
-} from '@getloopscale/loopzero-sdk'
+} from 'loopzero-sdk'
 
 /**
  * Lifecycle handlers keyed by `HookName`.

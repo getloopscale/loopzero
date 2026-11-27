@@ -34,7 +34,7 @@
  * iteration is not a bound; that is precisely what produced the 64M figure.
  */
 
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 /**
  * The filesystem, as this module needs it. Every call is ONE operation against the budget, and any

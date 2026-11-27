@@ -15,7 +15,7 @@
 ## What it is
 
 LoopZero is a TypeScript framework for building agents and the app each agent lives in: the agent
-runtime (`@getloopscale/loopzero-agents`), routing, auth, real-time and deploy, wired. Its README states the
+runtime (`loopzero-agents`), routing, auth, real-time and deploy, wired. Its README states the
 promise in one line: *"Build the app your agent lives in."*
 
 **A promise is kept when a real product keeps it.** Two products in this repository exist to
@@ -167,9 +167,9 @@ four candidates.
 | ten chat platforms, eight proven send-and-receive against the real API | `loopzero-gateways` — 11 packages, `GatewayRunner` with lifecycle, drain, rollback, hooks |
 | memory that survives sessions | `sdk-memory` — FTS5 + sqlite-vec + LanceDB, plus `memory-honcho` |
 | memory the agent curates itself | `sdk-memory/internal/dreaming` — light / REM / deep consolidation sweep |
-| one event, N surfaces | `@getloopscale/loopzero-presenter` — `Presenter` Strategy (generic over its output) + `PresenterRegistry` |
-| tools, MCP, delegation, budget, cron | `sdk-tools`, `@getloopscale/loopzero-agents`, `sdk-budget`, `sdk/cron.ts` |
-| composition with request-scoped agents | `@getloopscale/loopzero-di-agent` v0.4.0 |
+| one event, N surfaces | `loopzero-presenter` — `Presenter` Strategy (generic over its output) + `PresenterRegistry` |
+| tools, MCP, delegation, budget, cron | `sdk-tools`, `loopzero-agents`, `sdk-budget`, `sdk/cron.ts` |
+| composition with request-scoped agents | `loopzero-di-agent` v0.4.0 |
 
 The only place these have ever been wired to an agent is `appteste`, a local tree with no
 git remote. It proves the assembly works and reaches nobody. **The cost:** to talk to an
@@ -271,8 +271,8 @@ The Hermes comparison below is kept as it was measured on 2026-09-17. Hermes Age
 | Hermes capability | Status here |
 |---|---|
 | agent-curated memory, cross-session recall | **exists** — dreaming sweep + FTS5 + vector + Honcho |
-| 60+ tools, MCP, open skills | **exists** — `sdk-tools`, `@getloopscale/loopzero-agents`, skills-resolver with per-request selection |
-| CLI, desktop, 20+ messaging platforms, voice | **wiring** — loopzero CLI, `loopzero-tui`, `@getloopscale/loopzero-tauri`, 10 gateways, `plugin-voice` |
+| 60+ tools, MCP, open skills | **exists** — `sdk-tools`, `loopzero-agents`, skills-resolver with per-request selection |
+| CLI, desktop, 20+ messaging platforms, voice | **wiring** — loopzero CLI, `loopzero-tui`, `loopzero-tauri`, 10 gateways, `plugin-voice` |
 | skills the agent writes and improves | **refused by doctrine** — `loopzero-skills`: *"No line of code and no API signature in a generated skill is written by a model"* |
 | runs anywhere, hibernates when idle | **open question 3** |
 
@@ -290,9 +290,9 @@ hypothesis, not a measurement.**
 ## Proof 2 - LoopCode
 
 **What it is.** A terminal coding agent with one agent core and two surfaces, the Ink TUI and a
-headless CLI (`apps/loopcode/README.md`). `@loopcode/agent` composes `@getloopscale/loopzero-agents` with this
+headless CLI (`apps/loopcode/README.md`). `@loopcode/agent` composes `loopzero-agents` with this
 product's policy, and the README is explicit that it is *"Not a library of agents - the SDK is
-`@getloopscale/loopzero-agents`"*.
+`loopzero-agents`"*.
 
 **Its bar: Codex and Claude Code, equal or better.** Decided by Paulo on 2026-10-05. Two parts of
 it already have instruments:

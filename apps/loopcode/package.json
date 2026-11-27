@@ -34,9 +34,9 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@getloopscale/loopzero-agents": "workspace:*",
-    "@getloopscale/loopzero-agents-pty": "workspace:*",
-    "@getloopscale/loopzero-sdk": "15.2.0",
+    "loopzero-agents": "workspace:*",
+    "loopzero-agents-pty": "workspace:*",
+    "loopzero-sdk": "0.1.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@vitest/coverage-v8": "^4.1.12",
@@ -54,6 +54,7 @@
     "vitest": "^4.1.12"
   },
   "bin": {
-    "loopcode": "./dist/loopcode.mjs"
+    "loopcode": "./dist/loopcode.mjs",
+    "lzcode": "./dist/loopcode.mjs"
   }
 }

@@ -6,9 +6,9 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import type { BasePlatformAdapter, OutboundMessage, PlatformName } from '@getloopscale/loopzero-gateway'
+import type { BasePlatformAdapter, OutboundMessage, PlatformName } from 'loopzero-gateway'
 import { afterAll } from 'vitest'
-import { computeLineSignature } from '@getloopscale/loopzero-gateway-line'
+import { computeLineSignature } from 'loopzero-gateway-line'
 
 import type { PlatformBuild } from '../src/channels/channel-loop.js'
 import type { MaskableStream } from '../src/control-client/masked-entry.js'

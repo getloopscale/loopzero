@@ -2,7 +2,7 @@ import 'reflect-metadata'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { MessageEvent } from '@getloopscale/loopzero-gateway'
+import type { MessageEvent } from 'loopzero-gateway'
 
 import { adapterBuilders } from '../src/channels/adapter-factory.js'
 import { startChannelLoop } from '../src/channels/channel-loop.js'

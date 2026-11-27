@@ -3,10 +3,10 @@ Harness: metric4-harness.sh, probe = "/" on both lanes. Warm npm cache (stated, 
 Machine: Linux 6.8.0-136, Node 22.22.2, npm 10.9.7.
 
 Versions under test
-  LoopZero  create-loopzero@latest -> loopzero@0.48.14 (npm), @getloopscale/loopzero-agents@10.1.0, @getloopscale/loopzero-ui@1.4.1
+  LoopZero  create-loopzero@latest -> loopzero@0.48.14 (npm), loopzero-agents@10.1.0, loopzero-ui@1.4.1
   Next.js  next@16.3.1, @upstash/ratelimit@2.0.8, @upstash/redis@1.38.2, ai@7.0.71, @ai-sdk/react@4.0.74
-  Worktree lanes: loopzero@0.49.0 packed from d635f7fe9, together with @getloopscale/loopzero-agents packed from the
-  same tree. The first attempt paired worktree loopzero with published @getloopscale/loopzero-agents@10.1.0 and every
+  Worktree lanes: loopzero@0.49.0 packed from d635f7fe9, together with loopzero-agents packed from the
+  same tree. The first attempt paired worktree loopzero with published loopzero-agents@10.1.0 and every
   run recorded BUILD_FAILED: 0.49.0's client imports AgentStreamInterruptedError, which the published
   10.1.0 does not export although it carries the same version number. Those six runs are discarded and
   recorded here rather than deleted.
@@ -33,14 +33,14 @@ Versions under test
 
 --- Without a lockfile on either side (J9's protocol, applied symmetrically) ---
 
-  tk-nolock run1 install=16.4 build=5.9 start=1.1 total=23.4
-  tk-nolock run2 install=15.9 build=5.6 start=1.1 total=22.6
-  tk-nolock run3 install=13.0 build=5.5 start=1.1 total=19.5
+  lz-nolock run1 install=16.4 build=5.9 start=1.1 total=23.4
+  lz-nolock run2 install=15.9 build=5.6 start=1.1 total=22.6
+  lz-nolock run3 install=13.0 build=5.5 start=1.1 total=19.5
   nx-nolock run1 install=12.2 build=8.1 start=0.6 total=20.9
   nx-nolock run2 install= 9.7 build=8.9 start=0.6 total=19.2
   nx-nolock run3 install= 9.1 build=8.7 start=0.6 total=18.4
 
-  tk-nolock n=3  total 21.83 +/- 2.06 -> [19.77, 23.89]   install 15.10+/-1.84
+  lz-nolock n=3  total 21.83 +/- 2.06 -> [19.77, 23.89]   install 15.10+/-1.84
   nx-nolock n=3  total 19.50 +/- 1.28 -> [18.22, 20.78]   install 10.33+/-1.64
 
   Intervals still overlap (19.77 < 20.78). Same conclusion under either protocol.

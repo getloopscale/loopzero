@@ -1,6 +1,6 @@
-// M58 — `@getloopscale/loopzero-agents/sandbox`: pass-through of the SDK's already-OO sandbox surface
+// M58 — `loopzero-agents/sandbox`: pass-through of the SDK's already-OO sandbox surface
 // (`LocalSandbox` class + `SandboxBackend` contract + `SandboxConfig`). The consumer imports its
-// sandbox primitives from the LoopZero layer, not from `@getloopscale/loopzero-sdk/sandbox` directly. Re-export,
+// sandbox primitives from the LoopZero layer, not from `loopzero-sdk/sandbox` directly. Re-export,
 // never a wrapper (parsimony-ladder Rung 9): `SandboxBackend` is already the interface to depend on.
 
 // M90 — the list is NAMED, not `export *`.
@@ -35,7 +35,7 @@
 //                  `docs/surfaces/sandbox-vocabulary.md`.
 //
 // The gap that matters is NETWORK. This surface ENFORCES no network policy — no domain allowlist,
-// no proxy, no per-path read/write lists. Since `@getloopscale/loopzero-sdk` 5.13 a backend can STATE its egress
+// no proxy, no per-path read/write lists. Since `loopzero-sdk` 5.13 a backend can STATE its egress
 // (`SandboxBackend.networkPolicy`, a `SandboxNetworkPolicy`; `LocalSandbox` says `unrestricted`), so a
 // tool can ask what a sandbox can reach, but nothing here restricts it: a microVM backend that does
 // (getloopscale/loopzero#1130) is written against `execute`/`uploadFile`/`dispose`. A checklist that
@@ -75,6 +75,7 @@ export {
   listSandboxContainers,
   LinuxSandbox,
   LocalSandbox,
+  parseSandboxMode,
   provisionRepo,
   removeSandboxContainers,
   realProbeCount,
@@ -86,18 +87,20 @@ export {
   resolveSandbox,
   resolveSandboxPosture,
   restrictedSeccompPath,
+  SANDBOX_MODES,
   SandboxBackend,
   SandboxDockerError,
   SandboxNotAvailableError,
   SandboxSecurityError,
   seccompPathForArch,
   shellEscapePosix,
+  startEgressProxy,
   wrapCommandForSandbox,
   // M67 — surfaced by the 4.49 floor bump. It states which roots a posture actually permits writing
   // to; a consumer deriving that by hand re-derives the confinement policy, which is how an
   // unconfined write becomes representable by accident.
   writableRootsFor,
-} from '@getloopscale/loopzero-sdk/sandbox'
+} from 'loopzero-sdk/sandbox'
 /* eslint-enable @typescript-eslint/no-deprecated */
 
 export type {
@@ -105,11 +108,15 @@ export type {
   BwrapDetection,
   BwrapProbes,
   CreateSandboxBackendOptions,
+  CredentialRule,
   DockerRunner,
   DockerRunResult,
   DockerSandboxConfig,
+  E2BPty,
   E2BSandboxConfig,
   E2BSandboxHandle,
+  EgressProxy,
+  EgressRule,
   ExecuteResult,
   InteractiveWrapOptions,
   ProvisionRepoOptions,
@@ -119,5 +126,7 @@ export type {
   SandboxNetworkPolicy,
   SandboxPosture,
   SandboxProvider,
+  SandboxTerminal,
+  SandboxTerminalOptions,
   SeccompOptions,
-} from '@getloopscale/loopzero-sdk/sandbox'
+} from 'loopzero-sdk/sandbox'

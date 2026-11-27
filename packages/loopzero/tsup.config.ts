@@ -64,7 +64,7 @@ export default defineConfig([
     // loopzero#154 — keep the mapping, drop the embedded sources.
     //
     // `sourcemap: true` alone shipped `sourcesContent`, which embeds the ORIGINAL TypeScript in the
-    // published map. Measured on @getloopscale/loopzero-agents before this change: 652K of a 1.2M `dist` was maps
+    // published map. Measured on loopzero-agents before this change: 652K of a 1.2M `dist` was maps
     // (54%), and the largest one carried 303 889 bytes of source across 48 files. Nobody decided to
     // publish the sources — it fell out of the bundler default.
     //
@@ -91,8 +91,8 @@ export default defineConfig([
       // marking it external is what lets the build succeed while keeping that behaviour. It became
       // necessary when the package stopped being declared as an optional peer: until then it sat in
       // the lockfile and resolved by accident. The pre-push build gate caught it.
-      '@getloopscale/loopzero-studio/plugin',
-      '@getloopscale/loopzero-presenter',
+      'loopzero-studio/plugin',
+      'loopzero-presenter',
       'vite',
       'react',
       'react-dom',
@@ -126,8 +126,8 @@ export default defineConfig([
       // marking it external is what lets the build succeed while keeping that behaviour. It became
       // necessary when the package stopped being declared as an optional peer: until then it sat in
       // the lockfile and resolved by accident. The pre-push build gate caught it.
-      '@getloopscale/loopzero-studio/plugin',
-      '@getloopscale/loopzero-presenter',
+      'loopzero-studio/plugin',
+      'loopzero-presenter',
       'vite',
       'react',
       'react-dom',

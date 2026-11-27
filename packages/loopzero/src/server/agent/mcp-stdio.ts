@@ -9,7 +9,7 @@
  * `mcpServers` command/args) — that stays SDK-side. Here LoopZero is the SERVER. The framework-side
  * placement of this server-exposure transport is recorded in ADR-0042 (refining ADR-0040's M16 note).
  */
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import type { CustomTool } from 'loopzero-sdk'
 
 import type { AppResource } from './mcp-app-resources.js'
 import { handleMcpJsonRpc, handleMcpToolsJsonRpc, type McpToolsOptions } from './mcp-handler.js'

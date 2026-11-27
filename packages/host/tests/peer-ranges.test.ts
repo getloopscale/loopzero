@@ -11,13 +11,13 @@ const read = (path: string) => JSON.parse(readFileSync(path, 'utf8')) as Manifes
 const host = read(new URL('../package.json', import.meta.url).pathname)
 const require_ = createRequire(import.meta.url)
 const upper = (range: string) => Number(/<\s*(\d+)/.exec(range)?.[1])
-const hostSdkCeiling = upper(host.peerDependencies?.['@getloopscale/loopzero-sdk'] ?? '')
+const hostSdkCeiling = upper(host.peerDependencies?.['loopzero-sdk'] ?? '')
 
 const sdkCeilingOf = (name: string) =>
-  upper(read(require_.resolve(`${name}/package.json`)).peerDependencies?.['@getloopscale/loopzero-sdk'] ?? '')
+  upper(read(require_.resolve(`${name}/package.json`)).peerDependencies?.['loopzero-sdk'] ?? '')
 
 const hostPeers = Object.keys(host.peerDependencies ?? {}).filter(
-  (name) => name.startsWith('@getloopscale/loopzero-') && name !== '@getloopscale/loopzero-sdk',
+  (name) => name.startsWith('loopzero-') && name !== 'loopzero-sdk',
 )
 
 describe('the host peer ranges can resolve together under npm', () => {
@@ -28,11 +28,11 @@ describe('the host peer ranges can resolve together under npm', () => {
     expect(sdkCeilingOf(name)).toBeGreaterThanOrEqual(hostSdkCeiling)
   })
 
-  it('does not depend on @getloopscale/loopzero-gateway-agent, whose SDK peer cap cannot resolve with the host range', () => {
+  it('does not depend on loopzero-gateway-agent, whose SDK peer cap cannot resolve with the host range', () => {
     const declared = [
       ...Object.keys(host.peerDependencies ?? {}),
       ...Object.keys(host.devDependencies ?? {}),
     ]
-    expect(declared).not.toContain('@getloopscale/loopzero-gateway-agent')
+    expect(declared).not.toContain('loopzero-gateway-agent')
   })
 })

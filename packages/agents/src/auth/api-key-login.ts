@@ -5,8 +5,8 @@ import {
   CredentialError,
   providerFromApiKeyPrefix,
   writeCredential,
-} from '@getloopscale/loopzero-sdk/auth'
-import type { CredentialStoreConfig } from '@getloopscale/loopzero-sdk/auth'
+} from 'loopzero-sdk/auth'
+import type { CredentialStoreConfig } from 'loopzero-sdk/auth'
 
 import { ProviderPrefixMismatchError } from './resolve-credential.js'
 

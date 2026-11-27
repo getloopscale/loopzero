@@ -8,9 +8,9 @@ import {
 } from '../../packages/loopzero/src/cli/commands/add.js'
 
 /**
- * #1076 — `loopzero --help` and the Plugins page say `loopzero add @getloopscale/loopzero-plugin-payments` installs a
- * plugin. The whitelist held five bundled build targets and the name check refused every scoped
- * name, so the documented command failed.
+ * #1076 — `loopzero --help` and the Plugins page say `loopzero add loopzero-plugin-payments` installs a
+ * plugin. The whitelist held five bundled build targets and the name check refused every
+ * first-party package name, so the documented command failed.
  */
 const FIRST_PARTY_PLUGINS = [
   'plugin-canvas',
@@ -39,24 +39,24 @@ async function installCall(input: string): Promise<{ cmd: string; args: string[]
 }
 
 describe('loopzero add installs the first-party plugins', () => {
-  it.each(FIRST_PARTY_PLUGINS)('installs @getloopscale/loopzero-%s by its scoped name', async (plugin) => {
-    expect(await installCall(`@getloopscale/loopzero-${plugin}`)).toEqual({
+  it.each(FIRST_PARTY_PLUGINS)('installs loopzero-%s by its full name', async (plugin) => {
+    expect(await installCall(`loopzero-${plugin}`)).toEqual({
       cmd: 'npm',
-      args: ['install', `@getloopscale/loopzero-${plugin}`],
+      args: ['install', `loopzero-${plugin}`],
     })
   })
 
-  it.each(FIRST_PARTY_PLUGINS)('installs @getloopscale/loopzero-%s by its short name', async (plugin) => {
-    expect((await installCall(plugin)).args).toEqual(['install', `@getloopscale/loopzero-${plugin}`])
+  it.each(FIRST_PARTY_PLUGINS)('installs loopzero-%s by its short name', async (plugin) => {
+    expect((await installCall(plugin)).args).toEqual(['install', `loopzero-${plugin}`])
   })
 
   it('lists every plugin in the whitelist', () => {
     for (const plugin of FIRST_PARTY_PLUGINS) {
-      expect(KNOWN_PACKAGES[plugin]?.npm).toBe(`@getloopscale/loopzero-${plugin}`)
+      expect(KNOWN_PACKAGES[plugin]?.npm).toBe(`loopzero-${plugin}`)
     }
   })
 
-  it.each(['@other/plugin-db-drizzle', '@getloopscale/loopzero-../plugin', '@getloopscale/loopzero-Plugin', '@getloopscale/loopzero-'])(
+  it.each(['@other/plugin-db-drizzle', 'loopzero-../plugin', 'loopzero-Plugin', 'loopzero-'])(
     'still refuses %s',
     (input) => {
       expect(() => validatePackageInput(input)).toThrow(InvalidPackageNameError)

@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 
-import type { ToolResultTransformContext } from '@getloopscale/loopzero-sdk'
+import type { ToolResultTransformContext } from 'loopzero-sdk'
 
 import type { HookHandlers } from '../bridge/hook-handlers.js'
 import { recordRefusal } from '../bridge/refusal-ledger.js'

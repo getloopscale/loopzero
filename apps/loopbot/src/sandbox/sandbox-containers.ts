@@ -1,4 +1,4 @@
-import { listSandboxContainers as listLabelled, removeSandboxContainers as removeLabelled, type DockerRunner } from '@getloopscale/loopzero-agents/sandbox'
+import { listSandboxContainers as listLabelled, removeSandboxContainers as removeLabelled, type DockerRunner } from 'loopzero-agents/sandbox'
 
 import { SANDBOX_LABEL, SESSION_LABEL } from './sandbox-mode.js'
 

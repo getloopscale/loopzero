@@ -1,4 +1,4 @@
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 /**
  * The live-suite guard: under the required flag (default `LOOPZERO_LIVE_REQUIRED=1`) an absent

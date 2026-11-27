@@ -26,7 +26,7 @@ import { mkdirSync, mkdtempSync, writeFileSync, chmodSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { transcriptPath } from '@getloopscale/loopzero-sdk/persistence'
+import { transcriptPath } from 'loopzero-sdk/persistence'
 import { describe, expect, it } from 'vitest'
 
 import { readThreadHistory, readThreadHistoryFile } from '../../src/session/thread-history.js'

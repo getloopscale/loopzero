@@ -1,5 +1,5 @@
 
-import { LinuxSandbox } from '@getloopscale/loopzero-agents/sandbox'
+import { LinuxSandbox } from 'loopzero-agents/sandbox'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { LoopBotConfigError } from '../src/control-plane/errors.js'

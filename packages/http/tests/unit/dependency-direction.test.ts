@@ -6,22 +6,22 @@ import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 
 /**
- * G1, asserted on the package it constrains: `@getloopscale/loopzero-http` does not depend on `@getloopscale/loopzero-agents`.
+ * G1, asserted on the package it constrains: `loopzero-http` does not depend on `loopzero-agents`.
  *
  * ## Why this had to be written
  *
- * `system-design-guardrails.md` § G1 states the direction in one line — "`@getloopscale/loopzero-http` does NOT
- * import `@getloopscale/loopzero-agents` (agents depends on http, not the reverse)" — and nothing checked it.
+ * `system-design-guardrails.md` § G1 states the direction in one line — "`loopzero-http` does NOT
+ * import `loopzero-agents` (agents depends on http, not the reverse)" — and nothing checked it.
  * `packages/agents/tests/unit/dependency-direction.test.ts` guards the OTHER side of the same rule,
  * over agents' own manifest. The half that constrains this package had no oracle at all, so the
  * violation lived in `src/app.ts` through every review that ever ran here.
  *
  * ## What the violation actually cost
  *
- * `LoopZeroApp.autoWireAgents` reached into `@getloopscale/loopzero-agents` with a dynamic `import()`, which forced
+ * `LoopZeroApp.autoWireAgents` reached into `loopzero-agents` with a dynamic `import()`, which forced
  * this package to declare it as a peer, which made pnpm auto-install the **published** copy next to
  * the workspace sibling one directory away. Measured on 2026-08-13: three published copies of our
- * own packages in the production tree (`@getloopscale/loopzero-agents`, `@getloopscale/loopzero-http`, `@getloopscale/loopzero-presenter`) —
+ * own packages in the production tree (`loopzero-agents`, `loopzero-http`, `loopzero-presenter`) —
  * the defect ADR 0062 recorded for the SDK, generalised. Two versions of one contract in one tree,
  * where the tests exercise one and the consumer may reach the other.
  *
@@ -31,7 +31,7 @@ import { describe, expect, it } from 'vitest'
  *
  * ## Why a dynamic import is not an escape hatch
  *
- * `await import('@getloopscale/loopzero-agents')` is still a dependency: it appears in the manifest, it resolves
+ * `await import('loopzero-agents')` is still a dependency: it appears in the manifest, it resolves
  * at install time, and it is what pnpm acts on. "Optional" and "dynamic" change WHEN the module is
  * needed, never WHETHER this package depends on it. The seam that replaced it inverts the
  * direction properly — the caller supplies the agent runtime, per DIP (`architecture.md` § 2) and
@@ -39,7 +39,7 @@ import { describe, expect, it } from 'vitest'
  */
 
 const PKG_DIR = fileURLToPath(new URL('../..', import.meta.url))
-const FORBIDDEN = '@getloopscale/loopzero-agents'
+const FORBIDDEN = 'loopzero-agents'
 
 interface Manifest {
   readonly dependencies?: Record<string, string>
@@ -77,7 +77,7 @@ function sourceFiles(dir = join(PKG_DIR, 'src')): string[] {
  * its first run against the fixed code, flagging `src/app.ts` because the new error message quotes
  * the import line as documentation:
  *
- *     "  import { generateAgentRoutes, createSdkAgentStream } from '@getloopscale/loopzero-agents'\n"
+ *     "  import { generateAgentRoutes, createSdkAgentStream } from 'loopzero-agents'\n"
  *
  * A string is not an import. That regex could not tell the difference between code and prose about
  * code, which is the same class of defect this whole guard exists to catch: an oracle that does not
@@ -89,7 +89,7 @@ function importedSpecifiers(path: string): string[] {
   return info.importedFiles.map((ref) => ref.fileName)
 }
 
-describe('G1 — this package does not depend on @getloopscale/loopzero-agents', () => {
+describe('G1 — this package does not depend on loopzero-agents', () => {
   it.each(['dependencies', 'peerDependencies', 'devDependencies', 'optionalDependencies'] as const)(
     'test_%s_does_not_declare_the_agents_package',
     (section) => {

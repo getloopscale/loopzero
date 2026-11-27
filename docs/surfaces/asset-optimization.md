@@ -23,7 +23,7 @@ re-checked here and hold, and the corrections below are additions it missed rath
 | `<Image>` component | A plain `<img>` with `loading="lazy"` by default, `decoding="async"`, everything else forwarded through the spread — so `width`/`height`/`srcSet`/`sizes` pass to the DOM untouched, and `priority` switches `loading` to eager | `packages/loopzero/src/client/image.tsx:42-49` |
 | Exported from the public client entry | `import { Image } from 'loopzero/client'` resolves | `packages/loopzero/src/client/index.ts:77` |
 | Static file serving in production | Extension-to-MIME map, path-traversal guard, whole-file synchronous read per request | `packages/loopzero/src/server/http/static.ts:11-28,37-42,52-58`, wired at `packages/loopzero/src/cli/commands/start/handlers.ts:473` and reached from `packages/loopzero/src/cli/commands/start/request-handler.ts:258` |
-| A second, richer static handler | `@getloopscale/loopzero-http` ships one with `.webp`/`.avif` in the MIME table and an optional `maxAge` | `packages/http/src/static.ts:38-39,188-192,238-240` |
+| A second, richer static handler | `loopzero-http` ships one with `.webp`/`.avif` in the MIME table and an optional `maxAge` | `packages/http/src/static.ts:38-39,188-192,238-240` |
 | Fonts | Nothing framework-side. No loader, no subsetting, no fallback generation, no preload | recorded decision at `packages/loopzero/src/vite-plugin/inject-stylesheets.ts:36-53` and `packages/loopzero/src/vite-plugin/transform-html-hook.ts:44-50` |
 
 **Addition the 2026-08-19 pass missed — `<Image>` has no production caller.** The symbol is exported
@@ -42,7 +42,7 @@ future transform contract would be landing on a component nobody in-tree consume
 every visit and never revalidated. Its MIME table has no `.webp` and no `.avif`
 (`packages/loopzero/src/server/http/static.ts:11-28`), so an author who produced modern formats by hand
 gets them served as `application/octet-stream`. The handler that does know those types
-(`packages/http/src/static.ts:38-39`) is reachable only through `@getloopscale/loopzero-http`'s own app
+(`packages/http/src/static.ts:38-39`) is reachable only through `loopzero-http`'s own app
 (`packages/http/src/app.ts:307`), which `loopzero start` does not use.
 
 ---
@@ -64,10 +64,10 @@ The font position is deliberate too, and it is written down rather than merely a
 font preload was added, measured, and reverted, because the dev symlink path and the production hashed
 path disagree, and because the CLS being chased was a hydration mismatch
 (`packages/loopzero/src/vite-plugin/inject-stylesheets.ts:36-53`). The comment names the correct fix and
-names its owner: `font-display: optional` or size-adjust metric matching **inside `@getloopscale/loopzero-ui`**
+names its owner: `font-display: optional` or size-adjust metric matching **inside `loopzero-ui`**
 (`packages/loopzero/src/vite-plugin/inject-stylesheets.ts:51-53`).
 
-**That named owner does not currently do it.** `@getloopscale/loopzero-ui` is a dependency of `packages/loopzero`
+**That named owner does not currently do it.** `loopzero-ui` is a dependency of `packages/loopzero`
 (`./pnpm-lock.yaml:288-290`) and its source lives **outside this repository**, so this is measured
 against the installed published artifact, version 1.3.2, and not against source: its `dist/fonts.css`
 declares six self-hosted Geist faces, every one of them `font-display: swap`, with no `size-adjust`,
@@ -130,7 +130,7 @@ both fonts at build time and doing arithmetic — which is exactly what a build 
 A framework where `font-display: swap` costs **zero** layout shift by default, without the author
 knowing the technique exists, is meaningfully better than one where the author must discover it. The
 incumbents do this only for their bundled font providers. The measurement above sharpens the argument:
-the bundled provider here (`@getloopscale/loopzero-ui@1.3.2`) ships `swap` with no overrides, so "the UI package will
+the bundled provider here (`loopzero-ui@1.3.2`) ships `swap` with no overrides, so "the UI package will
 handle it" is not a plan — it is the gap, one package over.
 
 ### 3. Fail the build on the static asset defects
@@ -165,7 +165,7 @@ regressions with a file and line, rather than a CSS selector. Generic tools cann
 3. **A font module**: self-hosted loading, subsetting by unicode range, `font-display` as an explicit
    choice, preload for the primary family — and **automatic metric-matched fallback generation** as the
    headline feature. Independent of the image work; the largest single stability win available. Settle
-   first whether it lands here or in `@getloopscale/loopzero-ui`, because the current comment delegates it and the
+   first whether it lands here or in `loopzero-ui`, because the current comment delegates it and the
    delegate does not do it.
 4. **The transform contract**: define what the build emits for an image variant — source, transform,
    content-addressed output — without implementing any transformer yet.

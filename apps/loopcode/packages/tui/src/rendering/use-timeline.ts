@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 
-import { readTurnUsage, useCoalesced, type UIMessageLike } from '@getloopscale/loopzero-tui'
+import { readTurnUsage, useCoalesced, type UIMessageLike } from 'loopzero-tui'
 
 import { formatToolHeader, formatToolResult } from '../formatting/index.js'
 import { latestUsage } from '../formatting/index.js'

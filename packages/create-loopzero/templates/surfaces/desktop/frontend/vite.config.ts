@@ -2,8 +2,8 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 /**
- * M47 — the desktop webview bundle. A React app (`@getloopscale/loopzero-ui` + `useAgent`) that imports bare specifiers
- * (`loopzero/client`, `@getloopscale/loopzero-ui`, `@getloopscale/loopzero-tauri`), so it must be bundled; Vite emits `frontend/dist`,
+ * M47 — the desktop webview bundle. A React app (`loopzero-ui` + `useAgent`) that imports bare specifiers
+ * (`loopzero/client`, `loopzero-ui`, `loopzero-tauri`), so it must be bundled; Vite emits `frontend/dist`,
  * which `src-tauri/tauri.conf.json` serves as `frontendDist`. `@vitejs/plugin-react` compiles the JSX.
  */
 export default defineConfig({

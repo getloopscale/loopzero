@@ -2,9 +2,9 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import type { BwrapDetection } from '@getloopscale/loopzero-agents/sandbox'
-import { detectBwrapMemoized, LinuxSandbox, LocalSandbox, resolveSandboxPosture, writableRootsFor } from '@getloopscale/loopzero-agents/sandbox'
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import type { BwrapDetection } from 'loopzero-agents/sandbox'
+import { detectBwrapMemoized, LinuxSandbox, LocalSandbox, resolveSandboxPosture, writableRootsFor } from 'loopzero-agents/sandbox'
+import type { CustomTool } from 'loopzero-sdk'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { agentToolOptions } from '../src/tools/tool-registry.js'

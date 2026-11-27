@@ -11,7 +11,7 @@
  * the same number got a refusal or a mass deletion according to a flag that has nothing to do with
  * it. One rule, enforced on both paths.
  */
-import { GCFloorError } from '@getloopscale/loopzero-agents/session'
+import { GCFloorError } from 'loopzero-agents/session'
 import { describe, expect, it } from 'vitest'
 
 import { planAndRunCurrentProjectGC } from '../../../../cli/src/commands/sessions.js'

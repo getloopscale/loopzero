@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-// `CredentialStoreConfig` was exported BY NAME from `@getloopscale/loopzero-sdk/auth` with no declaration that
+// `CredentialStoreConfig` was exported BY NAME from `loopzero-sdk/auth` with no declaration that
 // resolved — the barrel re-exported it from `./auth-types.js`, where it was not declared. Measured
-// 2026-08-14 against @getloopscale/loopzero-sdk 4.51.1; its runtime shape is `{ home, dirName, fileName,
+// 2026-08-14 against loopzero-sdk 4.51.1; its runtime shape is `{ home, dirName, fileName,
 // homeEnvVar? }`. Filed as an upstream type-export defect.
 //
 // FIXED UPSTREAM, measured 2026-09-12 against 5.5.0: `export interface CredentialStoreConfig {`
@@ -20,8 +20,8 @@ import {
   providerFromApiKeyPrefix,
   readAuthFile,
   type CredentialStoreConfig,
-} from '@getloopscale/loopzero-sdk/auth'
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+} from 'loopzero-sdk/auth'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 import { isSubscriptionRoute } from './model-route.js'
 
@@ -33,7 +33,7 @@ import { isSubscriptionRoute } from './model-route.js'
  * The genuinely hard half was already supplied: RFC 8628 device flow, refresh under a cross-process
  * lock, persistence, account-id extraction. The half every consumer meets FIRST was answered twice
  * inside the framework and exposed neither time — `resolveProvider()` locked behind
- * `internal-api.ts`, and `resolveCredential` deliberately withheld from `@getloopscale/loopzero-agents/auth`.
+ * `internal-api.ts`, and `resolveCredential` deliberately withheld from `loopzero-agents/auth`.
  *
  * The "app policy" framing defends **which** providers exist. It does not defend the precedence
  * chain, the prefix↔provider consistency check, or the provenance record: those are mechanism. A
@@ -448,7 +448,7 @@ export function resolveCredential(input: ResolveCredentialInput): CredentialReso
  * store indistinguishable from an absent one.
  */
 function diagnose(message: string): void {
-  console.warn(`[@getloopscale/loopzero-agents] ${message}`)
+  console.warn(`[loopzero-agents] ${message}`)
 }
 
 /**
@@ -600,7 +600,7 @@ export function requireCredential(input: ResolveCredentialInput): CredentialReso
 /**
  * The providers a LoopZero agent app starts with — so a new app writes no table at all.
  *
- * Derived from the SDK's provider table (`DEFAULT_PROVIDER_CANDIDATES` in `@getloopscale/loopzero-sdk/auth`), which
+ * Derived from the SDK's provider table (`DEFAULT_PROVIDER_CANDIDATES` in `loopzero-sdk/auth`), which
  * owns the env var names and the default order. This package holds no env var name and no key
  * prefix of its own: the coherence check in {@link assertKeyMatchesProvider} asks the SDK's
  * `providerFromApiKeyPrefix`, so a key's vendor is decided in one place.

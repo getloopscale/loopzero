@@ -8,7 +8,7 @@ import { render } from 'ink'
 
 import { App } from './App.js'
 
-import { setDiagnosticsSink } from '@getloopscale/loopzero-agents'
+import { setDiagnosticsSink } from 'loopzero-agents'
 
 import { installDiagnosticSink } from '@loopcode/shared/diagnostic-sink'
 import { setWorkingDirectory, workingDirectory } from './working-directory.js'

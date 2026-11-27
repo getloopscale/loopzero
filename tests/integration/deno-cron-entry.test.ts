@@ -164,7 +164,7 @@ async function loadBuiltEntry(handlerBody: string): Promise<() => Promise<void>>
   // emitted map the way Deno does (`npm:` targets resolve from node_modules, local targets
   // against the project root, the `loopzero/server/jobs` specifier to the workspace source).
   const entryText = readFileSync(entry, 'utf8')
-  expect(entryText).toMatch(/from\s+['"]npm:loopzero/u)
+  expect(entryText).toMatch(/from\s+['"]npm:loopzero[/@]/u)
   const runner = join(mkdtempSync(join(tmpdir(), 'deno-cron-runner-')), 'run.mjs')
   writeFileSync(runner, RUNNER)
   return async () => {

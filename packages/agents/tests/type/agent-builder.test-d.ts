@@ -6,7 +6,7 @@
 import { expectTypeOf } from 'vitest'
 import { z } from 'zod'
 
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import type { CustomTool } from 'loopzero-sdk'
 
 import { AgentBuilder, ContextualTool } from '../../src/bridge/agent-builder.js'
 import type { Capability } from '../../src/capability/capability.js'

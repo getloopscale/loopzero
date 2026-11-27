@@ -11,7 +11,7 @@
  * ## Why the fix is not a forwarded field
  *
  * `streamAgentUIMessages` had no `retry` parameter, and — measured in the shipped
- * `@getloopscale/loopzero-sdk@4.52.1` — the SDK never rejects on a provider failure: `agent.send()` resolves
+ * `loopzero-sdk@4.52.1` — the SDK never rejects on a provider failure: `agent.send()` resolves
  * before the model is called, and the loop's failure is caught and reported as the run's TERMINAL
  * `status: "ERROR"` event. A `Retry` wrapper around the stream's creation would have compiled,
  * shipped, and never fired. These tests are written to fail against that version of the fix: the
@@ -24,7 +24,7 @@
  * seam that retries nothing. Every assertion here is about how many turns really happened, what the
  * consumer saw, and whether the failed attempt was released.
  */
-import { AuthenticationError, RateLimitError } from '@getloopscale/loopzero-sdk/errors'
+import { AuthenticationError, RateLimitError } from 'loopzero-sdk/errors'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 
 interface TimelineEvent {
@@ -48,7 +48,7 @@ const h = vi.hoisted(() => ({
   disposals: 0,
 }))
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Tool: { create: (spec: unknown) => spec },
   Agent: {
     getOrCreate: () =>

@@ -4,7 +4,7 @@
  * (not inside `sdk-adapter.ts`) so the adapter stays under the G6 500-LoC budget and the helper has
  * a focused home (per the plan's T1.1 "or a small sibling").
  */
-import type { ModelSelection } from '@getloopscale/loopzero-sdk'
+import type { ModelSelection } from 'loopzero-sdk'
 
 import type { ReasoningEffort } from '../types.js'
 

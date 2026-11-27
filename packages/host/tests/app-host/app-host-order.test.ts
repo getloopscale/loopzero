@@ -55,7 +55,7 @@ describe('app host order', () => {
   })
 
   it('exposes createAppHost and AppHostStartError from the public subpath', async () => {
-    const publicApi = await import('@getloopscale/loopzero-host/app-host')
+    const publicApi = await import('loopzero-host/app-host')
     expect(typeof publicApi.createAppHost).toBe('function')
     expect(typeof publicApi.AppHostStartError).toBe('function')
   })

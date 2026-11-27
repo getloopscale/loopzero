@@ -58,7 +58,7 @@ const ROUTES_DIR = join(SERVER_DIR, 'routes')
 
 const CONTROLLER_SRC = `
 import 'reflect-metadata'
-import { Controller, Get, Public } from '@getloopscale/loopzero-http'
+import { Controller, Get, Public } from 'loopzero-http'
 
 @Public()
 @Controller('api/health')

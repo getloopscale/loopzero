@@ -1,4 +1,4 @@
-// @getloopscale/loopzero-http — public barrel
+// loopzero-http — public barrel
 export * from './decorators/index.js'
 export * from './metadata/index.js'
 export * from './bridge/index.js'
@@ -37,7 +37,7 @@ export {
 // reachable ONLY by relative path from that test, never through this barrel and never as a build
 // entry. No consumer could import them.
 //
-// They are now SUBPATHS (`@getloopscale/loopzero-http/action-encryption`, `/server-inserted-html`,
+// They are now SUBPATHS (`loopzero-http/action-encryption`, `/server-inserted-html`,
 // `/css-resource`) rather than members of this barrel. Putting them here first pushed the main
 // bundle from 28.9K to 31.1K against a 30K budget — and that budget is a real decision, not an
 // obstacle: three capabilities most apps never touch should not be paid for by every app that

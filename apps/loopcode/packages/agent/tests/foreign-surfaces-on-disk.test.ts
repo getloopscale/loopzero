@@ -144,7 +144,7 @@ describe('counting what the foreign root holds', () => {
   })
   it('test_agent_memory_is_read_because_a_consumer_finally_reads_it', () => {
     // `read` since 2026-09-16. This asserted `unread` until then, on a measurement that was true
-    // when written: `applySubagentMemory` had no caller here and the published `@getloopscale/loopzero-agents`
+    // when written: `applySubagentMemory` had no caller here and the published `loopzero-agents`
     // did not export it, so `read` would have told an author their memory took effect when it did
     // not — the accepted-and-ignored failure the surfaces rule exists to prevent.
     //
@@ -153,7 +153,7 @@ describe('counting what the foreign root holds', () => {
     // note back OUT of it — one per scope that resolves against a root. The row is backed by the
     // journey rather than by the function existing.
     //
-    // The wait earned its keep, and this is the part worth reading twice. `@getloopscale/loopzero-agents@14.5.0`
+    // The wait earned its keep, and this is the part worth reading twice. `loopzero-agents@14.5.0`
     // shipped the applier with no caller anywhere. Wiring it here ran the `user` scope for the
     // first time and it THREW: the applier passed `{ home }` where `resolveAgentMemory` reads
     // `homeDir`, so the one root that crosses projects could not resolve at all. Six tests upstream

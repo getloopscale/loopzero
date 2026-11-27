@@ -1,15 +1,15 @@
 /**
  * `createDelegateTool` — the agent asks the framework to delegate.
  *
- * Measured gap (`discoveries/blueprints/loopcode-baseline-gaps-blueprint.md`): `@getloopscale/loopzero-agents/tools`
- * ships 23 agent-facing factories and `@getloopscale/loopzero-agents` ships `delegate()` / `delegateWithScoring()`
+ * Measured gap (`discoveries/blueprints/loopcode-baseline-gaps-blueprint.md`): `loopzero-agents/tools`
+ * ships 23 agent-facing factories and `loopzero-agents` ships `delegate()` / `delegateWithScoring()`
  * / `delegateBackground()` / `Squad`. Exactly one capability is app-facing with no agent-facing
  * counterpart — local sub-agent delegation. `createA2ATool` is not it: its target is a REMOTE peer
  * over the network, with no inheritance of the parent's tools, budget or authority.
  *
  * ADR-0040 § D2 places this in core: wrapping a shipped function as a tool the agent may call makes
  * no LLM call, dispatches nothing and owns no storage. It also cannot live beside the other 23 —
- * those are `@getloopscale/loopzero-sdk-tools`, and `delegate()` is framework-owned, so an SDK-side factory would
+ * those are `loopzero-sdk-tools`, and `delegate()` is framework-owned, so an SDK-side factory would
  * invert G1's dependency direction.
  *
  * TDD RED-first. The tests inject a `DelegationPort` (`{run(message)}`) — the DIP seam the framework
@@ -307,7 +307,7 @@ describe('createDelegateTool — real delegate() path', () => {
 describe('createDelegateTool — reachability (wiring)', () => {
   it('is_exported_from_the_tools_subpath_barrel', async () => {
     // Pillar (a) of the wiring triad. A factory that exists and cannot be imported costs a consumer
-    // exactly what an absent one costs — the lesson `@getloopscale/loopzero-sdk` #283 already taught this repo,
+    // exactly what an absent one costs — the lesson `loopzero-sdk` #283 already taught this repo,
     // where a symbol shipped at runtime and was unreachable with types. Asserting the BARREL, not
     // the module, is what makes that failure visible here rather than in someone's app.
     const barrel = await import('../../src/tools-entry.js')

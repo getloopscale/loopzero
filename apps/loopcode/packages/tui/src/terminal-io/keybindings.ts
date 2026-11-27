@@ -25,7 +25,7 @@
  * context names onto four would be a translation nobody measured. A binding applies wherever its
  * gesture applies, which for the declared set is everywhere the composer has the key.
  */
-import { parseKeybindings } from '@getloopscale/loopzero-tui/keys'
+import { parseKeybindings } from 'loopzero-tui/keys'
 import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'

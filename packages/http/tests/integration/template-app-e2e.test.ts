@@ -2,7 +2,7 @@
  * REAL APP E2E — boots the exact code from create-loopzero template
  * as a LoopZeroApp, makes HTTP requests, validates the full user experience.
  *
- * This proves: template + @getloopscale/loopzero-http + @getloopscale/loopzero-agents = working app.
+ * This proves: template + loopzero-http + loopzero-agents = working app.
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import 'reflect-metadata'
@@ -345,7 +345,7 @@ describe.skipIf(!isVitest)('Template App E2E — create-loopzero default', () =>
     expect(r2.status).toBe(204)
   })
 
-  // Agent SSE tests skipped — requires dynamic import of @getloopscale/loopzero-agents
+  // Agent SSE tests skipped — requires dynamic import of loopzero-agents
   // which doesn't resolve in vitest test context. Agent E2E tested via
   // packages/agents/ tests and
 

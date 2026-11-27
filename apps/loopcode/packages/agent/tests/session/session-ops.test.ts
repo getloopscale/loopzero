@@ -25,8 +25,8 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
-import { legacyTranscriptPath, transcriptPath } from '@getloopscale/loopzero-agents/persistence'
-import { sessionPointerPath } from '@getloopscale/loopzero-agents/session'
+import { legacyTranscriptPath, transcriptPath } from 'loopzero-agents/persistence'
+import { sessionPointerPath } from 'loopzero-agents/session'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import {
@@ -175,7 +175,7 @@ describe('B-003 — protectedSessions covers what the caller can see', () => {
     // The assertion is deliberately over a transcript that is NEITHER the pointer NOR the most
     // recent: those two were already protected, so a test using one of them would pass against the
     // old implementation and prove nothing about what changed.
-    const { acquireSessionWriter } = await import('@getloopscale/loopzero-agents/persistence')
+    const { acquireSessionWriter } = await import('loopzero-agents/persistence')
     const leased = writeTranscript('leased', 3600) // old, and not pointed at
     writeTranscript('newest', 5) // the most recent, so `leased` is protected only by its lease
 
@@ -319,7 +319,7 @@ describe("deleteSession — the transcript mechanics are the framework's", () =>
     // It used to do `existsSync(target)` and then `rmSync(target, { force: true })`, reporting the
     // FIRST call's answer. Between the two, a concurrent GC sweep or a second TUI can unlink the
     // file — and the result then claims `transcriptRemoved: true` for a file this call did not
-    // remove. `@getloopscale/loopzero-agents`' `deleteSession` has no such window: it calls `rmSync` and derives
+    // remove. `loopzero-agents`' `deleteSession` has no such window: it calls `rmSync` and derives
     // the answer from whether that threw, so the reported outcome is the one that happened.
     //
     // Asserted through the observable contract rather than by racing the filesystem: the answer must
@@ -346,14 +346,14 @@ describe("deleteSession — the transcript mechanics are the framework's", () =>
   })
 
   it('test_it_delegates_the_transcript_removal_to_the_framework', async () => {
-    // Pillar of the migration: the mechanics live in `@getloopscale/loopzero-agents/session`, not here. Asserted
+    // Pillar of the migration: the mechanics live in `loopzero-agents/session`, not here. Asserted
     // on the seam — this module must not reach for `node:fs` to remove a transcript, because two
     // owners of "how a transcript is deleted" is how the two answers drift apart.
     const source = readFileSync(
       new URL('../../src/session/session-ops.ts', import.meta.url),
       'utf8',
     )
-    expect(source).toContain("from '@getloopscale/loopzero-agents/session'")
+    expect(source).toContain("from 'loopzero-agents/session'")
 
     // Comments stripped first. The prose above the delegation NAMES the call it replaced, and a
     // guard that reads its own documentation as a violation would force the explanation out of the

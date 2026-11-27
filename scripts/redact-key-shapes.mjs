@@ -8,7 +8,7 @@
  * nobody configured unless it still carries the prefix. The live suites also redact before they
  * truncate.
  *
- *   pnpm --filter @getloopscale/loopzero-agents test:live 2>&1 | node scripts/redact-key-shapes.mjs
+ *   pnpm --filter loopzero-agents test:live 2>&1 | node scripts/redact-key-shapes.mjs
  *
  * The step runs under `bash -eo pipefail`, so the suite's exit code survives the pipe, and a crash
  * of this filter fails the step.

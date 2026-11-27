@@ -1,7 +1,7 @@
 import { homedir } from 'node:os'
 
-import { type HookHandlers, type SDKAgent, Squad, LoopZeroAgentError, Tool } from '@getloopscale/loopzero-agents'
-import type { BuiltinToolName } from '@getloopscale/loopzero-sdk'
+import { type HookHandlers, type SDKAgent, Squad, LoopZeroAgentError, Tool } from 'loopzero-agents'
+import type { BuiltinToolName } from 'loopzero-sdk'
 import { z } from 'zod'
 
 import { type AgentConfig, type TrustPosture } from '../config/index.js'

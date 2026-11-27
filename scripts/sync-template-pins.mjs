@@ -130,13 +130,15 @@ function inPrereleaseMode() {
  * The dependency line for exactly one package name, capturing its prefix and its range.
  *
  * Two sites built this inline and they diverged by one invisible character. The rewrite used
- * `name.replaceAll('/', '\\\\/')` — four backslashes in source — so its regex source was
- * `("@getloopscale\\\\/loopzero-agents"\\s*:\\s*)"([^"]+)"`, demanding a LITERAL BACKSLASH before the slash.
- * Measured 2026-09-30 against `  "@getloopscale/loopzero-agents": "^12.1.0",`: the rewrite pattern returned false
- * and the audit pattern, one escape level down, returned true. An unscoped name matched either way.
+ * `name.replaceAll('/', '\\\\/')` — four backslashes in source — so for a scoped name its regex
+ * source demanded a LITERAL BACKSLASH before the slash. Measured 2026-09-30, when the first-party
+ * packages still carried an npm scope: on the agents pin line the rewrite pattern returned false and
+ * the audit pattern, one escape level down, returned true. An unscoped name matched either way.
  *
- * So every scoped package was skipped in silence: the template pinned `@getloopscale/loopzero-agents@^12.1.0`
- * while npm `latest` was `15.0.2`, three majors, in every scaffolded app.
+ * So every scoped package was skipped in silence: the template pinned the agents package at `^12.1.0`
+ * while npm `latest` was `15.0.2`, three majors, in every scaffolded app. Every workspace package is
+ * unscoped now, so no name the sync reads today has a slash; the function still takes a scoped name
+ * correctly, and its unit test keeps that case so the escape cannot come back unseen.
  *
  * A slash needs no escaping inside a `RegExp` built from a string — only a literal `/.../` needs it,
  * which is what the extra level was copied from. Group 1 is everything up to and including the colon
@@ -197,7 +199,7 @@ function auditPrereleasePins() {
 
     // Group 2, not 1. The audit built its own single-group pattern until `pinLinePattern` replaced
     // both; the shared one captures the prefix as group 1 so the rewrite can keep it, and reading
-    // group 1 here would hand `"@getloopscale/loopzero-agents": ` to `caretAdmits` as if it were a range.
+    // group 1 here would hand `"loopzero-agents": ` to `caretAdmits` as if it were a range.
     const range = match[2]
     const admits = caretAdmits(range, latest)
     if (admits === false) stale.push(`${name}: template pins ${range}, npm latest is ${latest}`)
@@ -212,7 +214,7 @@ function auditPrereleasePins() {
  *
  * That premise — "the pin it has points at the last stable line" — was asserted and never checked,
  * and it fails as soon as one workspace package publishes STABLE releases while another is
- * mid-prerelease. It did: `@getloopscale/loopzero-agents` reached 12.1.0 on `latest` while the template still
+ * mid-prerelease. It did: `loopzero-agents` reached 12.1.0 on `latest` while the template still
  * pinned `^10.1.0`, so every generated app ran two majors behind — missing, among other things,
  * the 11.0.0 fix that stopped the server's raw error text reaching the browser. The same defect as
  * getloopscale/loopzero#424, arriving through the one door this script left open.

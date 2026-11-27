@@ -11,7 +11,7 @@ import { isDeepStrictEqual } from 'node:util'
 
 import { describe, expect, it } from 'vitest'
 
-import { Agent } from '@getloopscale/loopzero-sdk'
+import { Agent } from 'loopzero-sdk'
 
 import { compileAgentDefinition, defineAgent } from '../../src/bridge/define-agent.js'
 import { buildModelSelection } from '../../src/bridge/model-selection.js'

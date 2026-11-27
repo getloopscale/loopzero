@@ -1,5 +1,5 @@
-import { approvalPostureFor, type ApprovalPosture } from '@getloopscale/loopzero-agents'
-import type { SandboxPosture } from '@getloopscale/loopzero-agents/sandbox'
+import { approvalPostureFor, type ApprovalPosture } from 'loopzero-agents'
+import type { SandboxPosture } from 'loopzero-agents/sandbox'
 
 import type { ApprovalPolicy } from './config.js'
 
@@ -50,7 +50,7 @@ function decideHeadless(
         `can. Use sandbox_mode="workspace-write" to keep the kernel sandbox.`
       : `approval_policy="${policy}" runs without asking; confinement is the kernel sandbox (${sandbox.detail})`
     return {
-      // M86 / `@getloopscale/loopzero-agents@8.0.0`: `auto-approve` carries the posture that permitted it.
+      // M86 / `loopzero-agents@8.0.0`: `auto-approve` carries the posture that permitted it.
       posture: { ...posture, reason },
       decision: { approved: true, unconfined, reason },
     }

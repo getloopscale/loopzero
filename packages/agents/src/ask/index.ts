@@ -1,5 +1,5 @@
 /**
- * `@getloopscale/loopzero-agents/ask` — M77: the channel for the agent to ask a human something mid-turn.
+ * `loopzero-agents/ask` — M77: the channel for the agent to ask a human something mid-turn.
  *
  * A subpath rather than a member of the main barrel, for the same reason as `/hooks`: an app that
  * only defines an agent should not carry the machinery for a surface that renders prompts. The main
@@ -59,4 +59,4 @@ export { askUserVia } from './ask-user-via.js'
  * guard that DERIVES the requirement from the built barrels rather than listing it
  * (`tests/unit/every-public-type-crosses-the-barrel.test.ts`).
  */
-export type { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+export type { LoopZeroAgentError } from 'loopzero-sdk/errors'

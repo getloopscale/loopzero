@@ -11,7 +11,7 @@
  *
  * @internal
  */
-import type { SDKUserMessage } from '@getloopscale/loopzero-sdk'
+import type { SDKUserMessage } from 'loopzero-sdk'
 
 import type { Guardrail } from '../guardrails/index.js'
 import { GuardrailViolationError, runInputGuards, runOutputGuards } from '../guardrails/index.js'

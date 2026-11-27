@@ -1,5 +1,5 @@
 /**
- * #1412: a 429 from the provider. The retry lives in `@getloopscale/loopzero-sdk` (`RetryingLlmClient`, three
+ * #1412: a 429 from the provider. The retry lives in `loopzero-sdk` (`RetryingLlmClient`, three
  * attempts in all, so two retries); LoopBot adds none. These tests drive a real SDK agent built
  * from LoopBot's own options against a provider stub that answers 429 first.
  */
@@ -9,7 +9,7 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { Agent } from '@getloopscale/loopzero-sdk'
+import { Agent } from 'loopzero-sdk'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { loopBotAgentOptions } from '../src/agent/create-agent.js'

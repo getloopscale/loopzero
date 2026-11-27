@@ -142,9 +142,9 @@ describe('scaffold (integration — real template)', () => {
     expect(pkg.dependencies).toBeDefined()
     expect(pkg.devDependencies).toBeDefined()
     expect(pkg.dependencies.zod).toBeDefined()
-    // Chat-surface default (ADR 0026): @getloopscale/loopzero-sdk runtime + @getloopscale/loopzero-ui components
-    expect(pkg.dependencies['@getloopscale/loopzero-sdk']).toBeDefined()
-    expect(pkg.dependencies['@getloopscale/loopzero-ui']).toBeDefined()
+    // Chat-surface default (ADR 0026): loopzero-sdk runtime + loopzero-ui components
+    expect(pkg.dependencies['loopzero-sdk']).toBeDefined()
+    expect(pkg.dependencies['loopzero-ui']).toBeDefined()
     expect(pkg.devDependencies.tailwindcss).toBeDefined()
     expect(pkg.devDependencies['@tailwindcss/vite']).toBeDefined()
     expect(pkg.devDependencies.vitest).toBeDefined()
@@ -171,16 +171,16 @@ describe('scaffold (integration — real template)', () => {
 
     // SDK-dependent deps should be removed
     const pkg = JSON.parse(readFileSync(join(targetDir, 'package.json'), 'utf-8'))
-    expect(pkg.dependencies?.['@getloopscale/loopzero-ui']).toBeUndefined()
-    expect(pkg.dependencies?.['@getloopscale/loopzero-sdk']).toBeUndefined()
-    // The chat frontend surface imports @getloopscale/loopzero-ui — --bare must drop it all (components/hooks/lib),
+    expect(pkg.dependencies?.['loopzero-ui']).toBeUndefined()
+    expect(pkg.dependencies?.['loopzero-sdk']).toBeUndefined()
+    // The chat frontend surface imports loopzero-ui — --bare must drop it all (components/hooks/lib),
     // not leave dead folders referencing a removed dep. layout.tsx is rewritten to an unstyled shell.
     expect(existsSync(join(targetDir, 'src/app/components'))).toBe(false)
     expect(existsSync(join(targetDir, 'src/app/hooks'))).toBe(false)
     expect(existsSync(join(targetDir, 'src/app/lib'))).toBe(false)
     expect(existsSync(join(targetDir, 'src/app/about'))).toBe(false)
     const bareLayout = readFileSync(join(targetDir, 'src/app/layout.tsx'), 'utf-8')
-    expect(bareLayout).not.toContain('@getloopscale/loopzero-ui')
+    expect(bareLayout).not.toContain('loopzero-ui')
     expect(bareLayout).not.toContain('./components/Header')
   })
 
@@ -192,11 +192,11 @@ describe('scaffold (integration — real template)', () => {
     const pkg = JSON.parse(readFileSync(join(targetDir, 'package.json'), 'utf-8'))
     // loopzero is the main dep
     expect(pkg.dependencies.loopzero).toMatch(/^\^\d+\.\d+\.\d+$/)
-    // @getloopscale/loopzero-http is NOT a direct dep (transitive via loopzero).
-    expect(pkg.dependencies['@getloopscale/loopzero-http']).toBeUndefined()
-    // @getloopscale/loopzero-agents IS a direct dep since M3 — the agents/*.ts convention
+    // loopzero-http is NOT a direct dep (transitive via loopzero).
+    expect(pkg.dependencies['loopzero-http']).toBeUndefined()
+    // loopzero-agents IS a direct dep since M3 — the agents/*.ts convention
     // imports `defineAgent` from it (the proprietary in-loopzero surface was removed).
-    expect(pkg.dependencies['@getloopscale/loopzero-agents']).toMatch(/^\^\d+\.\d+\.\d+/)
+    expect(pkg.dependencies['loopzero-agents']).toMatch(/^\^\d+\.\d+\.\d+/)
     // reflect-metadata is NOT a direct dep (loopzero handles it internally)
     expect(pkg.dependencies['reflect-metadata']).toBeUndefined()
     // @swc/core is NOT needed (no controllers — defineRoute only)
@@ -270,21 +270,21 @@ describe('scaffold (integration — real template)', () => {
 
     const config = readFileSync(join(targetDir, 'loopzero.config.ts'), 'utf-8')
     // The template uses the fluent `config().build()` API (was `defineConfig`); the intent of this test
-    // is that loopzero.config.ts wires NO httpDecoratorsPlugin / @getloopscale/loopzero-http.
+    // is that loopzero.config.ts wires NO httpDecoratorsPlugin / loopzero-http.
     expect(config).toContain('config(')
     expect(config).not.toContain('httpDecoratorsPlugin')
-    expect(config).not.toContain('@getloopscale/loopzero-http')
+    expect(config).not.toContain('loopzero-http')
   })
 
-  it('should import @getloopscale/loopzero-ui styles in the layout (chat-surface default)', () => {
+  it('should import loopzero-ui styles in the layout (chat-surface default)', () => {
     const targetDir = createTargetDir()
 
     scaffold(targetDir, 'css-test')
 
-    // Chat-surface default uses Tailwind v4 + @getloopscale/loopzero-ui's bundled stylesheet
+    // Chat-surface default uses Tailwind v4 + loopzero-ui's bundled stylesheet
     // (zero-config) — there is no hand-written app/globals.css to maintain.
     const layout = readFileSync(join(targetDir, 'src/app/layout.tsx'), 'utf-8')
-    expect(layout).toContain("import '@getloopscale/loopzero-ui/styles.css'")
+    expect(layout).toContain("import 'loopzero-ui/styles.css'")
     expect(layout).not.toContain('<link rel="stylesheet"')
   })
 
@@ -295,11 +295,11 @@ describe('scaffold (integration — real template)', () => {
 
     const page = readFileSync(join(targetDir, 'src/app/page.tsx'), 'utf-8')
     // The page is the composition root: it lays out the ChatPanel + Composer components and pulls transcript
-    // state from `useChatTranscript` (the hook wraps the M2 `useAgent`). @getloopscale/loopzero-ui lives in the components.
+    // state from `useChatTranscript` (the hook wraps the M2 `useAgent`). loopzero-ui lives in the components.
     expect(page).toContain('ChatPanel')
     expect(page).toContain('useChatTranscript')
     expect(readFileSync(join(targetDir, 'src/app/components/ChatPanel.tsx'), 'utf-8')).toContain(
-      '@getloopscale/loopzero-ui',
+      'loopzero-ui',
     )
     expect(readFileSync(join(targetDir, 'src/app/hooks/use-transcript.ts'), 'utf-8')).toContain(
       'useAgent',

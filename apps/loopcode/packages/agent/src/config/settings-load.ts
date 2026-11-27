@@ -19,12 +19,12 @@ import {
   readSettingsFile,
   settingsCandidates,
   translateSettingsDocument,
-} from '@getloopscale/loopzero-agents/config'
+} from 'loopzero-agents/config'
 import type {
   PermissionRule,
   SettingsFileRead,
   SettingsCandidate as FrameworkCandidate,
-} from '@getloopscale/loopzero-agents/config'
+} from 'loopzero-agents/config'
 
 /**
  * Read one `settings.json`, translate the foreign dialect out of it, and hand back what the schema

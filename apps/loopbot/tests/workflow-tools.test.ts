@@ -1,5 +1,5 @@
-import type { CustomTool, SDKAgent } from '@getloopscale/loopzero-sdk'
-import { WorkflowToolError } from '@getloopscale/loopzero-sdk/workflow'
+import type { CustomTool, SDKAgent } from 'loopzero-sdk'
+import { WorkflowToolError } from 'loopzero-sdk/workflow'
 import { describe, expect, it } from 'vitest'
 
 import type { LoopBotAgentOptions } from '../src/agent/create-agent.js'

@@ -2,7 +2,7 @@
  * The entry-point load gate (`check-pack-entry-points-load.mjs`) must say WHY `npm install` of a
  * tarball failed.
  *
- * Release run 38473703093 failed for `@getloopscale/loopzero-agents` with only
+ * Release run 38473703093 failed for `loopzero-agents` with only
  * `Command failed: npm install /tmp/load-.../loopzero-agents-15.1.1.tgz /tmp/load-siblings-...`: the
  * gate printed the first 110 characters of `err.message`, and those were filled by the argv, so
  * npm's own error never reached the log. A rerun passed, and nobody could tell a registry hiccup
@@ -85,25 +85,25 @@ describe('the entry-point gate installs the peers a consumer owes', () => {
     const specs = peerSpecs(
       {
         peerDependencies: {
-          '@getloopscale/loopzero-sdk': '>=12.0.0 <14',
-          '@getloopscale/loopzero-gateway': '>=0.30.0 <1',
+          'loopzero-sdk': '>=12.0.0 <14',
+          'loopzero-gateway': '>=0.30.0 <1',
           'bonjour-service': '1.4.4',
           react: '>=18',
         },
-        peerDependenciesMeta: { '@getloopscale/loopzero-gateway': { optional: true } },
+        peerDependenciesMeta: { 'loopzero-gateway': { optional: true } },
       },
       new Set(),
     )
 
-    expect(specs).toContain('@getloopscale/loopzero-sdk@>=12.0.0 <14')
+    expect(specs).toContain('loopzero-sdk@>=12.0.0 <14')
     expect(specs).toContain('react@18')
-    expect(specs.some((s) => s.startsWith('@getloopscale/loopzero-gateway'))).toBe(false)
+    expect(specs.some((s) => s.startsWith('loopzero-gateway'))).toBe(false)
   })
 
   it('test_a_packed_sibling_peer_is_left_to_its_tarball', () => {
     const specs = peerSpecs(
-      { peerDependencies: { '@getloopscale/loopzero-agents': '^1.0.0' } },
-      new Set(['@getloopscale/loopzero-agents']),
+      { peerDependencies: { 'loopzero-agents': '^1.0.0' } },
+      new Set(['loopzero-agents']),
     )
 
     expect(specs).toEqual([])
@@ -112,29 +112,29 @@ describe('the entry-point gate installs the peers a consumer owes', () => {
 
 describe('the entry-point gate supplies what an entry imports and the consumer owes', () => {
   const manifest = {
-    peerDependencies: { '@getloopscale/loopzero-gateway': '>=0.30.0 <1', '@getloopscale/loopzero-sdk': '>=12.0.0 <14' },
-    peerDependenciesMeta: { '@getloopscale/loopzero-gateway': { optional: true } },
+    peerDependencies: { 'loopzero-gateway': '>=0.30.0 <1', 'loopzero-sdk': '>=12.0.0 <14' },
+    peerDependenciesMeta: { 'loopzero-gateway': { optional: true } },
   }
-  const tarballs = new Map([['@getloopscale/loopzero-presenter', '/tmp/presenter.tgz']])
+  const tarballs = new Map([['loopzero-presenter', '/tmp/presenter.tgz']])
 
   it('test_the_missing_package_is_read_from_node_stderr', () => {
     expect(
       missingPackage(
-        "Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@getloopscale/loopzero-gateway' imported",
+        "Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'loopzero-gateway' imported",
       ),
-    ).toBe('@getloopscale/loopzero-gateway')
+    ).toBe('loopzero-gateway')
     expect(missingPackage('SyntaxError: boom')).toBeUndefined()
   })
 
   it('test_an_optional_peer_is_installed_at_its_range_and_a_packed_sibling_from_its_tarball', () => {
-    expect(specForMissing('@getloopscale/loopzero-gateway', manifest, tarballs)).toBe(
-      '@getloopscale/loopzero-gateway@>=0.30.0 <1',
+    expect(specForMissing('loopzero-gateway', manifest, tarballs)).toBe(
+      'loopzero-gateway@>=0.30.0 <1',
     )
-    expect(specForMissing('@getloopscale/loopzero-presenter', manifest, tarballs)).toBe('/tmp/presenter.tgz')
+    expect(specForMissing('loopzero-presenter', manifest, tarballs)).toBe('/tmp/presenter.tgz')
   })
 
   it('test_an_undeclared_dependency_is_not_supplied', () => {
     expect(specForMissing('left-pad', manifest, tarballs)).toBeUndefined()
-    expect(specForMissing('@getloopscale/loopzero-sdk', manifest, tarballs)).toBeUndefined()
+    expect(specForMissing('loopzero-sdk', manifest, tarballs)).toBeUndefined()
   })
 })

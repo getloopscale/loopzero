@@ -1,5 +1,5 @@
-import { startChannels } from '@getloopscale/loopzero-host/channel-assistant'
-import type { BasePlatformAdapter, GatewayHandler, GatewayHook, PlatformName } from '@getloopscale/loopzero-gateway'
+import { startChannels } from 'loopzero-host/channel-assistant'
+import type { BasePlatformAdapter, GatewayHandler, GatewayHook, PlatformName } from 'loopzero-gateway'
 
 /** One platform the loop may start: building the adapter can throw, and only fails that platform. */
 export interface PlatformBuild {
@@ -47,7 +47,7 @@ const DEFAULT_START_TIMEOUT_MS = 30_000
 
 /**
  * Start one `GatewayRunner` over every adapter that builds, through the framework's channel set
- * (`@getloopscale/loopzero-host/channel-assistant`): the platforms are isolated, each connect is bounded, a
+ * (`loopzero-host/channel-assistant`): the platforms are isolated, each connect is bounded, a
  * transient failure is retried in the background and the configured values are masked, so one
  * platform that cannot connect silences only itself (D1). An adapter that does not build is
  * reported and left out. Returns at once; `ready` settles when every start has.

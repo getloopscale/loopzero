@@ -27,7 +27,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, extname, join } from 'node:path'
 
-import type { LoopZeroThemeOverride } from '@getloopscale/loopzero-tui'
+import type { LoopZeroThemeOverride } from 'loopzero-tui'
 
 import { DEFAULT_THEME_BASE, type ThemeBase } from './theme-base.js'
 

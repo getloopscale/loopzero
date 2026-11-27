@@ -1,5 +1,5 @@
-import { auditEnvReachability } from '@getloopscale/loopzero-sdk'
-import type { EnvOptOut, EnvReachabilityAudit } from '@getloopscale/loopzero-sdk'
+import { auditEnvReachability } from 'loopzero-sdk'
+import type { EnvOptOut, EnvReachabilityAudit } from 'loopzero-sdk'
 
 export type EnvKnobKind = 'string' | 'boolean' | 'number'
 

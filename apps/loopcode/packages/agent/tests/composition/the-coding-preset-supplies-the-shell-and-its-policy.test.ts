@@ -48,8 +48,8 @@ vi.mock('../../src/config/index.js', async (orig) => ({
 }))
 
 const presetSpy = vi.fn()
-vi.mock('@getloopscale/loopzero-agents/presets', async (orig) => {
-  const real = await orig<typeof import('@getloopscale/loopzero-agents/presets')>()
+vi.mock('loopzero-agents/presets', async (orig) => {
+  const real = await orig<typeof import('loopzero-agents/presets')>()
   return {
     ...real,
     codingAgentPreset: (options: Parameters<typeof real.codingAgentPreset>[0]) => {

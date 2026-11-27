@@ -6,7 +6,7 @@
  * ReadableStream when `renderToReadableStream` is not available (React 17 — EC-4).
  *
  * React is loaded via dynamic `import('react-dom/server')` because react-dom
- * is an optional peerDep of @getloopscale/loopzero-http (ADR D2).
+ * is an optional peerDep of loopzero-http (ADR D2).
  */
 
 import type * as ReactTypes from 'react'

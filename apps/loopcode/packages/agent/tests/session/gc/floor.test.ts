@@ -7,7 +7,7 @@
  *
  * Per rules/testing.md § 3, business rules on a deletion path get tests. These are those rules.
  */
-import { GCFloorError } from '@getloopscale/loopzero-agents/session'
+import { GCFloorError } from 'loopzero-agents/session'
 import { describe, expect, it } from 'vitest'
 
 import { planSessionGCAllProjects } from './legacy-plan.js'

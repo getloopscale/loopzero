@@ -1,4 +1,4 @@
-import { createSandboxBackend, type SandboxProvider } from '@getloopscale/loopzero-agents/sandbox'
+import { createSandboxBackend, type SandboxProvider } from 'loopzero-agents/sandbox'
 
 /**
  * The confinement every bot in this scaffold runs under.

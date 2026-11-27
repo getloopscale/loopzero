@@ -10,8 +10,8 @@ import {
 import { join } from 'node:path'
 import type { Writable } from 'node:stream'
 
-import { PairingRefusedError, redeemPairing, type RedeemedPairing } from '@getloopscale/loopzero-agents/control'
-import type { RunResult } from '@getloopscale/loopzero-sdk'
+import { PairingRefusedError, redeemPairing, type RedeemedPairing } from 'loopzero-agents/control'
+import type { RunResult } from 'loopzero-sdk'
 
 import { UsageError } from '../cli-args.js'
 import type { ControlClient } from '../control-client/control-client.js'

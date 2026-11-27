@@ -1,6 +1,6 @@
 /**
  * `loopzero/server/agent` — the agent-seam sub-path (T2.5). Re-introduced so agent consumers (the TUI /
- * Tauri scaffold templates, `@getloopscale/loopzero-tauri`) have a NON-deprecated import path for `streamAgentTurnInProcess`
+ * Tauri scaffold templates, `loopzero-tauri`) have a NON-deprecated import path for `streamAgentTurnInProcess`
  * et al. instead of the `loopzero/server` umbrella (which logs a one-time deprecation warning on import).
  *
  * This guards two invariants: (1) the barrel exposes the public agent-seam surface, and (2) it stays lossless
@@ -12,7 +12,7 @@ import * as subpath from '../../packages/loopzero/src/server/agent/index.js'
 
 describe('loopzero/server/agent sub-path', () => {
   it('exposes the in-process turn seam + the agent-tool/code-mode/webhook/mcp surface', () => {
-    // The symbols the scaffold templates + @getloopscale/loopzero-tauri import.
+    // The symbols the scaffold templates + loopzero-tauri import.
     expect(typeof subpath.streamAgentTurnInProcess).toBe('function')
     expect(typeof subpath.InProcessApprovalRequiredError).toBe('function')
     // The rest of the public agent-domain surface, so the sub-path is the domain barrel (not a slice).

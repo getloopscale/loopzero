@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync }
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { acquireSessionWriter, transcriptPath } from '@getloopscale/loopzero-sdk/persistence'
+import { acquireSessionWriter, transcriptPath } from 'loopzero-sdk/persistence'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import {

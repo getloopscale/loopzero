@@ -5,7 +5,7 @@ import {
   loadOrCreateSessionId as loadFrameworkSessionId,
   persistSessionId as persistFrameworkSessionId,
   sessionPointerPath,
-} from '@getloopscale/loopzero-agents/session'
+} from 'loopzero-agents/session'
 
 import { enqueue } from '../terminal-io/index.js'
 import { fireAndForget } from './fire-and-forget.js'

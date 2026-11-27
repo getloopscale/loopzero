@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { SOVEREIGN_ENV_KEYS } from '@getloopscale/loopzero-sdk'
+import { SOVEREIGN_ENV_KEYS } from 'loopzero-sdk'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { LOOPCODE_PROTECTED_ENV_KEYS } from '../../src/bootstrap/bootstrap-surface.js'

@@ -6,7 +6,7 @@
  * simply could not read matched nothing, so it fell into "not registered" and was unlinked.
  *
  * "I could not read this" and "this belongs to nobody" are opposite claims, and only one of them
- * justifies deletion. `@getloopscale/loopzero-sdk@5.3.0` makes the distinction available for the first time:
+ * justifies deletion. `loopzero-sdk@5.3.0` makes the distinction available for the first time:
  * `listSessions` reports `idSource: "unavailable"` with `id: undefined` rather than falling back to
  * the filename — the fallback that produced the original defect in two independent consumers.
  *
@@ -23,7 +23,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync }
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { transcriptPath } from '@getloopscale/loopzero-agents/persistence'
+import { transcriptPath } from 'loopzero-agents/persistence'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { planAndRunCurrentProjectGC } from '../../../../cli/src/commands/sessions.js'

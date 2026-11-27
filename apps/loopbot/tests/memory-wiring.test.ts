@@ -2,8 +2,8 @@ import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import type { MessageEvent } from '@getloopscale/loopzero-gateway'
-import { listMemoryFacts, type AgentOptions } from '@getloopscale/loopzero-sdk'
+import type { MessageEvent } from 'loopzero-gateway'
+import { listMemoryFacts, type AgentOptions } from 'loopzero-sdk'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { MemoryStore } from '../src/memory/memory-store.js'

@@ -6,11 +6,11 @@
  * The sink took `unknown` and read the payload field by field, so three of the five tests here
  * asserted that a MALFORMED event was ignored at runtime: `{ type: 'mcp_server_failed' }` with no
  * server name, then `undefined`, then a bare string. The docblock justified the structural read as
- * "so this file does not depend on which version of `@getloopscale/loopzero-sdk` is installed".
+ * "so this file does not depend on which version of `loopzero-sdk` is installed".
  *
  * That justification was true, and it was the symptom. The payload was duck-checked because the
  * TYPE did not reach this layer — which is exactly the gap M82 closed. `RunEvent` is re-exported
- * from `@getloopscale/loopzero-agents` now, so those three inputs no longer compile.
+ * from `loopzero-agents` now, so those three inputs no longer compile.
  *
  * They are kept as `@ts-expect-error` assertions rather than deleted. A test that a malformed event
  * is ignored at runtime and a test that it cannot be WRITTEN are about the same defect, and the

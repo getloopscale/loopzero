@@ -18,7 +18,7 @@
  */
 import { describe, expect, it } from 'vitest'
 
-import { diagnose } from '@getloopscale/loopzero-agents/doctor'
+import { diagnose } from 'loopzero-agents/doctor'
 
 import { collectChecks } from '../../src/doctor/doctor.js'
 import { foreignHookRefusals } from '../../src/hooks/foreign-hook-gate.js'

@@ -1,4 +1,4 @@
-import type { ModelSelection } from '@getloopscale/loopzero-sdk'
+import type { ModelSelection } from 'loopzero-sdk'
 
 import {
   compileAgentDefinition,

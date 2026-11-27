@@ -28,8 +28,8 @@ import { resolvePluginConfig, type ResolvedOpenApi } from './config-resolve.js'
 import { runConfigureServer } from './configure-server-hook.js'
 import { integrateStudio } from './integrate-studio.js'
 import { integrateUseLoopZeroUI } from './integrate-ui.js'
-import { resolveLoopZeroRootDir } from './resolve-loopzero-root.js'
 import type { LoopZeroUIDetectResult } from './loopzeroui-detect.js'
+import { resolveLoopZeroRootDir } from './resolve-loopzero-root.js'
 import { runTransformIndexHtml } from './transform-html-hook.js'
 import {
   loadVirtualModule,
@@ -81,7 +81,7 @@ export interface LoopZeroPluginOptions {
    * — Vite cannot trace those without a hint, and the browser receives a
    * `Failed to resolve module specifier '<pkg>'` error.
    *
-   * Default targets pre-bundled regardless: `@getloopscale/loopzero-ui`, `lucide-react`.
+   * Default targets pre-bundled regardless: `loopzero-ui`, `lucide-react`.
    *
    * Example:
    *   viteOptimizeDeps: ['mermaid']
@@ -151,7 +151,7 @@ function findConsumerConfig(projectRoot: string, basename: string): string | und
  * `plugins` array.
  *
  * Consumers should prefer `await loopZeroPluginAsync(...)` over `loopZeroPlugin(...)`
- * when they want @getloopscale/loopzero-ui + @tailwindcss/vite auto-chaining. The sync
+ * when they want loopzero-ui + @tailwindcss/vite auto-chaining. The sync
  * factory remains for backward compatibility and tests.
  */
 export async function loopZeroPluginAsync(
@@ -238,7 +238,7 @@ export async function loopZeroPluginAsync(
     serverDir: serverDirAbs,
   })
 
-  // #122 (T1.1) — compile `<serverDir>/controllers/**` through @getloopscale/loopzero-http's
+  // #122 (T1.1) — compile `<serverDir>/controllers/**` through loopzero-http's
   // swc transform so parameter decorators (@Body/@Param/@Query) emit metadata
   // esbuild drops. No-op for every non-controller file (ADR-4 — file-based
   // routes are byte-for-byte unchanged).
@@ -275,7 +275,7 @@ export async function loopZeroPluginAsync(
 
 /**
  * Build the `optimizeDeps.include` array Vite uses to pre-bundle heavy
- * deps at server startup. Detects `@getloopscale/loopzero-ui` and `lucide-react` in
+ * deps at server startup. Detects `loopzero-ui` and `lucide-react` in
  * the consumer's `node_modules` (auto-include) and appends user-declared
  * peer deps via `viteOptimizeDeps` (e.g., `mermaid` for plugin-canvas
  * — without this hint Vite fails to resolve dynamic `import('mermaid')`
@@ -286,8 +286,8 @@ export function buildOptimizeDepsInclude(
   viteOptimizeDeps: readonly string[] | undefined,
 ): string[] {
   const include: string[] = []
-  if (existsSync(resolve(projectRoot, 'node_modules', '@getloopscale', 'loopzero-ui'))) {
-    include.push('@getloopscale/loopzero-ui')
+  if (existsSync(resolve(projectRoot, 'node_modules', 'loopzero-ui'))) {
+    include.push('loopzero-ui')
   }
   if (existsSync(resolve(projectRoot, 'node_modules', 'lucide-react'))) {
     include.push('lucide-react')
@@ -397,7 +397,7 @@ export function loopZeroPlugin(rootOrOptions?: string | LoopZeroPluginOptions): 
 
     // T2.6 (M6) — config() body extracted to config-hook.ts. The hook
     // owns optimizeDeps + warmup + services proxy + alias cascade.
-    // The @getloopscale/loopzero-ui + @tailwindcss/vite auto-chain lives in
+    // The loopzero-ui + @tailwindcss/vite auto-chain lives in
     // `loopZeroPluginAsync` because Vite drops plugins returned from a
     // child plugin's config() hook.
     config() {

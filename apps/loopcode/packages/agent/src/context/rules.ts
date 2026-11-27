@@ -1,7 +1,7 @@
 import { realpathSync } from 'node:fs'
 import { isAbsolute, join, relative } from 'node:path'
 
-import { loadInstructionTree, type InstructionBlock } from '@getloopscale/loopzero-agents/config'
+import { loadInstructionTree, type InstructionBlock } from 'loopzero-agents/config'
 
 import { DEFAULT_HOME_DIR, LEGACY_HOME_DIR, homeStateDir } from '../config/home-dir.js'
 
@@ -24,7 +24,7 @@ const DEFAULT_BUDGET: TraversalBudget = { maxDepth: 32, maxFiles: 2_000 }
  *
  * This file owned a directory walk (depth ceiling, file ceiling, inode-keyed cycle guard,
  * unreadable-entry tolerance) and a frontmatter parser (`paths:` extraction, unclosed-frontmatter
- * detection). Both are `@getloopscale/loopzero-agents/config` now, through `loadInstructionTree`, which returns
+ * detection). Both are `loopzero-agents/config` now, through `loadInstructionTree`, which returns
  * `{ path, content, scopes, scopesUnreadable }` per file with the frontmatter already handled.
  *
  * The walk was never product knowledge — it answers "how do I read a tree of instruction files
@@ -108,7 +108,7 @@ export function loadRules(
  * The rule directories under the operator's home, as NAMES relative to it.
  *
  * Relative, and measured rather than assumed: `loadInstructionTree` resolves a root against `cwd`
- * and returns `count: 0` for an absolute one — probed 2026-09-04 against `@getloopscale/loopzero-agents@12.1.0`.
+ * and returns `count: 0` for an absolute one — probed 2026-09-04 against `loopzero-agents@12.1.0`.
  * Passing `homeStateDir()` straight through would therefore have read nothing, silently, which is
  * the failure shape this whole issue is about.
  *

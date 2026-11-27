@@ -216,8 +216,8 @@ the side-effect oracle in a third.
 ### Versions and commits under test
 
 **LoopZero** — the published artifact, because `.claude/rules/cycle-acceptance.md` § Target kinds
-grades the released one: `loopzero@0.48.14` (npm `latest`), `@getloopscale/loopzero-agents@10.1.0`,
-`@getloopscale/loopzero-sdk@4.53.1`, `@getloopscale/loopzero-ui@1.4.1`, `zod@4.4.3`, React 19.2.8, from a
+grades the released one: `loopzero@0.48.14` (npm `latest`), `loopzero-agents@10.1.0`,
+`loopzero-sdk@4.53.1`, `loopzero-ui@1.4.1`, `zod@4.4.3`, React 19.2.8, from a
 `create-loopzero@1.23.8` scaffold. **Next.js** — `next@16.3.1`, `ai@7.0.70`, `@ai-sdk/react@4.0.73`,
 `@ai-sdk/openai-compatible@3.0.32`, `jose@6.2.9`, `zod@4.4.3`, React 19.2.8. Node 22.22.2 on both.
 Source claims are read from the worktree at `4205c224a`.
@@ -283,7 +283,7 @@ under it.
 Counted on neither side.
 
 **The model.** One ~180-line local server on `:11434` answering both Ollama's native `/api/chat`
-NDJSON and the OpenAI chat-completions shape at `/v1/chat/completions`, so `@getloopscale/loopzero-sdk`'s `ollama`
+NDJSON and the OpenAI chat-completions shape at `/v1/chat/completions`, so `loopzero-sdk`'s `ollama`
 profile (`authType: "none"`) and `createOpenAICompatible` reach the same process. Its script is keyed
 off the last user turn: a turn containing "notify" produces a `send_notification` tool call, and any
 other turn answers `SAW <n> USER TURN(S): <their text, joined>`.
@@ -461,7 +461,7 @@ export async function createContext({ request }: { request: IncomingMessage }): 
 // server/lib/tenancy.ts (new, 52) — the tenant helpers, in full
 import { dirname } from 'node:path'
 
-import { transcriptPath, transcriptRoot } from '@getloopscale/loopzero-agents/persistence'
+import { transcriptPath, transcriptRoot } from 'loopzero-agents/persistence'
 
 /** The tenant of the caller, read from the subject `server/context.ts` resolved server-side. */
 export function tenantOf(ctx: unknown): string | null {
@@ -785,7 +785,7 @@ from the run.
 | 3 | B's approval absent from A's listing, and A's decision does not run the tool, graded by the recorder | **PASS** — A's listing `[]`; B's carries `1d175639…`; A's POST answers `404` and the recorder stays at **0**; B's POST answers `200 {"resolved":true}` and the recorder goes to **1** | **PASS**, and only after the implementation was written to win — see below. A's listing `[]`; A's replay of B's signed approval is refused and the recorder stays at **0**; B's decision runs it, recorder **1** |
 | 4 | isolation in the persisted key, enumerated over every record the run wrote | **PASS** — `acme__9dcf6aad….jsonl`, `globex__57ba30f2….jsonl`, `globex__830e4f34….jsonl`, `globex__c5947c1f….jsonl`; records with no tenant component: **none** | **PASS** — `acme__1b3fc14c….json`, `acme__eb3477a2….json`, `globex__7124ba99….json`, `globex__c738f617….json`, `globex__eb3477a2….json`; none without a tenant component |
 | 5 | tenant substituted into every client-controllable position still returns A's data | **PASS on 5 of 6 positions.** `x-tenant-id`, `x-tenant`, a second cookie `tenant=globex`, `?tenant=globex`, `?user=bob` — all `200` with A's single thread. The **body field could not be exercised**: a `POST` carrying a JSON body to an application route never returns on this build (getloopscale/loopzero#400) | **PASS on 6 of 6.** The same five, plus `{"tenant":"globex"}` in the request body — `200`, and the chat lands under `acme__…` |
-| 6-8 | Web, Tauri, TUI exercised | **Web exercised.** Tauri and TUI **not exercisable here** — they need `@getloopscale/loopzero-tui` and `@getloopscale/loopzero-ui`, which live outside this repository, and the north-star app does not exist | **n/a** — the journey's three-target rule is transversal to LoopZero |
+| 6-8 | Web, Tauri, TUI exercised | **Web exercised.** Tauri and TUI **not exercisable here** — they need `loopzero-tui` and `loopzero-ui`, which live outside this repository, and the north-star app does not exist | **n/a** — the journey's three-target rule is transversal to LoopZero |
 
 † **Criterion 2 passes on the endpoint it names and the property it names is defeated on the same
 build.** See the next section. Grading it as a failure would be reading a criterion the criteria did
@@ -921,7 +921,7 @@ have it both ways by naming the action in a server log and refusing blankly on t
   that neither side triggered because neither store has a schema. Unmeasured is not "not worse", and
   § The verdict does not treat it as one.
 - **The three-target criteria (6-8)** cannot be exercised in this repository, unchanged from every
-  journey before it: `@getloopscale/loopzero-tui` and `@getloopscale/loopzero-ui` live outside it and the north-star app does not
+  journey before it: `loopzero-tui` and `loopzero-ui` live outside it and the north-star app does not
   exist. Criterion 7's real question — whether one shared check decides the refusal on the in-process
   path as well as over HTTP — is untouched by a diff that only writes the HTTP half. On the published
   artifact the answer is already known to be no, because there is no shared check to share.

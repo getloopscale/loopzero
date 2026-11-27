@@ -1,4 +1,4 @@
-import type { InteractionUpdate, SDKMessage } from '@getloopscale/loopzero-sdk'
+import type { InteractionUpdate, SDKMessage } from 'loopzero-sdk'
 
 import type { AgentStreamEvent } from './agent-stream-events.js'
 import {

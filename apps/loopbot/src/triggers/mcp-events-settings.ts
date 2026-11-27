@@ -1,5 +1,5 @@
-import type { PlatformName } from '@getloopscale/loopzero-gateway'
-import type { McpHttpServerConfig, McpServerConfig } from '@getloopscale/loopzero-sdk'
+import type { PlatformName } from 'loopzero-gateway'
+import type { McpHttpServerConfig, McpServerConfig } from 'loopzero-sdk'
 
 import { LoopBotConfigError } from '../control-plane/errors.js'
 

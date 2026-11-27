@@ -51,7 +51,7 @@ function stepIndex(fragment: string): number {
   return index
 }
 
-const SUITE = STEPS[stepIndex('@getloopscale/loopzero-agents test:live')] as Step
+const SUITE = STEPS[stepIndex('loopzero-agents test:live')] as Step
 
 const LOOPCODE = resolve(__dirname, '../../apps/loopcode')
 const A2A_LIVE_TEST = 'packages/agent/tests/live/an-a2a-call-reaches-a-real-model.test.ts'
@@ -162,7 +162,7 @@ describe('live-model.yml', () => {
     const source = readFileSync(configPath, 'utf8')
     expect(source).toContain(`include: ['${A2A_LIVE_TEST}']`)
     expect(existsSync(resolve(LOOPCODE, A2A_LIVE_TEST))).toBe(true)
-    expect(source).toContain("assertProviderKeyWhenRequired } from '@getloopscale/loopzero-agents/testing'")
+    expect(source).toContain("assertProviderKeyWhenRequired } from 'loopzero-agents/testing'")
     expect(source).toContain('assertProviderKeyWhenRequired(process.env)')
   })
 

@@ -1,13 +1,13 @@
-import { Agent, buildModelSelection, reasoningEffortOf } from '@getloopscale/loopzero-agents'
-import type { CustomTool, HookHandlers, SDKAgent, SubagentDefinition } from '@getloopscale/loopzero-agents'
+import { Agent, buildModelSelection, reasoningEffortOf } from 'loopzero-agents'
+import type { CustomTool, HookHandlers, SDKAgent, SubagentDefinition } from 'loopzero-agents'
 
 import { discoverRoles } from './role-discovery.js'
-import { ConfigurationError } from '@getloopscale/loopzero-agents'
-import type { BuiltinToolName } from '@getloopscale/loopzero-sdk'
-import type { SandboxBackend } from '@getloopscale/loopzero-agents/sandbox'
+import { ConfigurationError } from 'loopzero-agents'
+import type { BuiltinToolName } from 'loopzero-sdk'
+import type { SandboxBackend } from 'loopzero-agents/sandbox'
 import { SDK_FOREIGN_SURFACES } from '../setting-sources.js'
 import { ToolRegistry, type ToolScope } from '../tools/index.js'
-import { hooksForChild } from '@getloopscale/loopzero-agents/hooks'
+import { hooksForChild } from 'loopzero-agents/hooks'
 import { declareAgent, toolsNamed, type SpecContext } from '../composition/agent-spec.js'
 import { EFFORT_LEVELS, parseEffort } from '../config/index.js'
 import type { ReasoningEffort, TrustPosture } from '../config/index.js'
@@ -198,7 +198,7 @@ async function roleAgentOptions(
     apiKey: requireResolvedCredential(ctx.apiKey),
     model: buildModelSelection(modelId, effort),
     // #80 — the framework registers a `shell` tool for every local agent whether or not the caller
-    // asks, "including when you pass `tools: []`" (`LocalOptions` docblock, `@getloopscale/loopzero-sdk@5.0.1`).
+    // asks, "including when you pass `tools: []`" (`LocalOptions` docblock, `loopzero-sdk@5.0.1`).
     // A role therefore carried authority its definition never granted: measured on the built binary,
     // a child declared with three read tools enumerated `shell` first in its catalog, while the test
     // asserting its declared list went on passing. The list was right; the catalog was not.

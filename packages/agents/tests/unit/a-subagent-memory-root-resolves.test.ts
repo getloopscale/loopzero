@@ -15,7 +15,7 @@ import {
  * A subagent declaring `memory:` got a directory nobody read.
  *
  * Measured 2026-09-12 with controls (`loadMcpJson` 6 files in this package, an invented term 0):
- * `agent-memory` returns 0 files in `packages/agents/src`, and the 7 hits in `@getloopscale/loopzero-sdk@5.5.0` —
+ * `agent-memory` returns 0 files in `packages/agents/src`, and the 7 hits in `loopzero-sdk@5.5.0` —
  * the version the downstream product runs — are the internal module names `local-agent-memory.ts`,
  * `local-agent-memory-direct.ts` and `local-agent-memory-provider.ts`, not this surface. The SDK's
  * `MemorySettings` is a different feature entirely: a vector store with embeddings and

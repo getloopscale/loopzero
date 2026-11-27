@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync }
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { legacyTranscriptPath, transcriptPath } from '@getloopscale/loopzero-agents/persistence'
+import { legacyTranscriptPath, transcriptPath } from 'loopzero-agents/persistence'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { planAndRunCurrentProjectGC } from '../../../../cli/src/commands/sessions.js'

@@ -19,7 +19,7 @@
  */
 import { describe, expect, it } from 'vitest'
 
-import { CLAUDE_SETTINGS_KEYS } from '@getloopscale/loopzero-agents/config'
+import { CLAUDE_SETTINGS_KEYS } from 'loopzero-agents/config'
 import { translateSettings } from '../../src/config/settings-json.js'
 
 const OURS = [

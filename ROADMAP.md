@@ -129,7 +129,7 @@ contradictions below are corrected in place rather than edited away.
 | M8 | **the trace exists now** — identity is on the span and the serializer reads it, so B-019 is closed in code | `packages/loopzero/src/server/observability/span.ts:9-22`, `packages/loopzero/src/server/observability/otlp-serializer.ts:80` |
 | M9 | head hoisting and a metadata component both exist | `packages/loopzero/src/vite-plugin/hoist-head-tags.ts`, `packages/loopzero/src/client/metadata.tsx` |
 | M10 | `srcSet`/`sizes` forwarded; **no transform pipeline, no fonts module, no `sharp`** | `packages/loopzero/src/client/image.tsx:8,24-25` |
-| M11 | the pipeline lives in `@getloopscale/loopzero-ui`, outside this repository | — |
+| M11 | the pipeline lives in `loopzero-ui`, outside this repository | — |
 | M12 | `lang=` appears in **no file** under `packages/loopzero/src` | — |
 | M13 | the published builder's shape is not the shape the runner invokes | `packages/loopzero/src/server/define/middleware-builder.ts:26` vs `packages/loopzero/src/server/http/middleware-runner.ts:35-36` |
 | M14 | streaming and security headers landed; **`agent` appears in zero adapter files** | `packages/loopzero/src/adapters/` |
@@ -464,11 +464,11 @@ not itself a dependency — two milestones in the same wave may run in either or
 **Surface:** `.claude/skills/content-pipeline-specialist/` — how authored content becomes a route and a rendered document.
 **Dependencies:** M2, M3
 
-**Status:** The safe pipeline **already exists** — `@getloopscale/loopzero-ui` in the scaffold does sanitize-then-jsx with a streaming preprocess. This milestone closes two gaps in it and must not re-plan what is built.
+**Status:** The safe pipeline **already exists** — `loopzero-ui` in the scaffold does sanitize-then-jsx with a streaming preprocess. This milestone closes two gaps in it and must not re-plan what is built.
 
 **Band: minimum contract.** Full parity on this surface is not sought. The two gaps are small and the pipeline is already safe; the rest of a content platform is not this repository's surface.
 
-**Measured 2026-08-21:** The pipeline lives in `@getloopscale/loopzero-ui`, outside this repository, and already does sanitize-then-jsx with a streaming preprocess.
+**Measured 2026-08-21:** The pipeline lives in `loopzero-ui`, outside this repository, and already does sanitize-then-jsx with a streaming preprocess.
 
 **Definition of done — minimum contract (all must hold):**
 
@@ -631,8 +631,8 @@ exists.
 **Definition of done (all must hold):**
 
 - [ ] LoopBot replies to a real account on each of the ten existing gateway platforms, e-mail included, and with one platform's token revoked the other platforms still start and reply (B-369)
-- [ ] `@getloopscale/loopzero-gateway-teams` from the published registry refuses a forged or unsigned inbound activity with a typed refusal and accepts a genuine one, called from a plain `Request` handler (B-420)
-- [ ] `@getloopscale/loopzero-gateway-whatsapp` from the published registry turns a Cloud API webhook into a deliverable event with the sender allowlist and the group drop applied, and refuses to verify with an empty app secret (B-421)
+- [ ] `loopzero-gateway-teams` from the published registry refuses a forged or unsigned inbound activity with a typed refusal and accepts a genuine one, called from a plain `Request` handler (B-420)
+- [ ] `loopzero-gateway-whatsapp` from the published registry turns a Cloud API webhook into a deliverable event with the sender allowlist and the group drop applied, and refuses to verify with an empty app secret (B-421)
 - [ ] the published A2A client completes a call against a served A2A route backed by a real model (B-407)
 - [ ] the published ACP tool sends `initialize`, `session/new` and `session/prompt`, in that order, to a real ACP agent process (B-408)
 - [ ] a run whose next call would exceed `maxCostUsd` stops with a typed error naming the limit and the spend, and a run whose provider reports no cost is not treated as free (B-409, B-419)

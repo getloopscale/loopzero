@@ -1,7 +1,7 @@
 {
-  "name": "@getloopscale/loopzero-tauri",
-  "version": "1.1.1",
-  "description": "Tauri desktop glue for LoopZero agents — the Channel/invoke transport source (webview) + the JSONL sidecar (node), over the unified client. UI is @getloopscale/loopzero-ui; the runtime is @getloopscale/loopzero-sdk.",
+  "name": "loopzero-tauri",
+  "version": "0.1.0",
+  "description": "Tauri desktop glue for LoopZero agents — the Channel/invoke transport source (webview) + the JSONL sidecar (node), over the unified client. UI is loopzero-ui; the runtime is loopzero-sdk.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/getloopscale/loopzero.git",
@@ -36,7 +36,7 @@
     "prepublishOnly": "node ../../scripts/check-pack-no-workspace.mjs ."
   },
   "peerDependencies": {
-    "loopzero": ">=0.65.0",
+    "loopzero": ">=0.1.0 <1.0.0",
     "@tauri-apps/api": ">=2.0.0"
   },
   "peerDependenciesMeta": {
@@ -45,7 +45,7 @@
     }
   },
   "devDependencies": {
-    "@getloopscale/loopzero-presenter": "workspace:*",
+    "loopzero-presenter": "workspace:*",
     "loopzero": "workspace:*"
   },
   "publishConfig": {

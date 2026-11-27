@@ -1,8 +1,8 @@
-import { GatewayRunner } from '@getloopscale/loopzero-gateway'
-import type { GatewayHook, MessageEvent, PlatformName } from '@getloopscale/loopzero-gateway'
-import { mattermostChannel } from '@getloopscale/loopzero-gateway-mattermost'
-import { normalizeSlackEvent, slackChannel } from '@getloopscale/loopzero-gateway-slack'
-import { WhatsAppAdapter } from '@getloopscale/loopzero-gateway-whatsapp'
+import { GatewayRunner } from 'loopzero-gateway'
+import type { GatewayHook, MessageEvent, PlatformName } from 'loopzero-gateway'
+import { mattermostChannel } from 'loopzero-gateway-mattermost'
+import { normalizeSlackEvent, slackChannel } from 'loopzero-gateway-slack'
+import { WhatsAppAdapter } from 'loopzero-gateway-whatsapp'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { adapterBuilders } from '../src/channels/adapter-factory.js'

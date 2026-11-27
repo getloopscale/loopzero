@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest'
 // By the package specifier, not the `src` path: that is how the SUT imports it
 // (`consume-ui-message-stream.ts:1`), and a second copy of the class would make `instanceof` fail
 // against an error that is, in every other respect, the same.
-import { WireStreamError } from '@getloopscale/loopzero-presenter/wire'
+import { WireStreamError } from 'loopzero-presenter/wire'
 
 import { consumeUIMessageStream } from '../../packages/agents/src/wire/consume-ui-message-stream.js'
 

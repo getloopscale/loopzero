@@ -11,7 +11,7 @@
  * A caller uses this to tell that window apart from a real break. The distinction has to be narrow
  * or it becomes a way to skip genuine failures, so:
  *
- * - only first-party names (`loopzero`, `@getloopscale/loopzero-*`) count — a missing third-party package is
+ * - only first-party names (`loopzero`, `loopzero-*`) count — a missing third-party package is
  *   somebody else's outage and should still fail;
  * - only a range that names exactly one version is probed. `workspace:*`, `>=1 <2` and `latest`
  *   have nothing to look up, and treating a range this cannot parse as "missing" would turn every
@@ -41,7 +41,7 @@ export function unpublishedPins(
 ): string[] {
   const missing: string[] = []
   for (const [name, range] of Object.entries(dependencies ?? {})) {
-    if (!name.startsWith('loopzero') && !name.startsWith('@getloopscale/loopzero-')) continue
+    if (!name.startsWith('loopzero')) continue
     const version = EXACT_OR_CARET.exec(range)?.[1]
     if (version === undefined) continue
     if (!exists(`${name}@${version}`)) missing.push(`${name}@${version}`)

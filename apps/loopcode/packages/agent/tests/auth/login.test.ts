@@ -8,7 +8,7 @@
  * `login`.
  *
  * WHAT IS DELIBERATELY NOT COVERED: the device-code flow inside `loginWithDevice`. `oauthDeviceLogin`
- * is exercised only up to its own guards; past them it hands off to `@getloopscale/loopzero-agents/auth` with an
+ * is exercised only up to its own guards; past them it hands off to `loopzero-agents/auth` with an
  * injectable `fetch`/`sleep`/`now`, and driving it would mean asserting against a hand-built model of
  * another package's polling protocol. That is a test of the fixture, not of this file. It is named
  * here rather than left as an unexplained gap.

@@ -3,8 +3,8 @@ import { defineConfig } from 'tsup'
 export default defineConfig({
   entry: ['src/index.ts', 'src/wire/index.ts', 'src/diff/index.ts'],
   // One `external`, deliberately. There were two keys in this literal, and the second silently won
-  // (CodeQL `js/overwritten-property`, alert 258): `external: ['zod', '@getloopscale/loopzero-sdk']` here and
-  // `external: ['@getloopscale/loopzero-sdk', 'ai']` below. So the line naming `zod` had no effect at all.
+  // (CodeQL `js/overwritten-property`, alert 258): `external: ['zod', 'loopzero-sdk']` here and
+  // `external: ['loopzero-sdk', 'ai']` below. So the line naming `zod` had no effect at all.
   //
   // It did not break, and the reason it did not is worth writing down: `zod` is a peerDependency,
   // and tsup externalises peers by default — so the built output imports `zod` rather than bundling
@@ -12,16 +12,16 @@ export default defineConfig({
   // would start bundling with nothing to say so.
   //
   // Why that matters: a second `zod` instance in a consumer's process disagrees with the first on
-  // `instanceof` checks, in ways that are miserable to diagnose. `ai` and `@getloopscale/loopzero-sdk` are peers
+  // `instanceof` checks, in ways that are miserable to diagnose. `ai` and `loopzero-sdk` are peers
   // consumed through types and provided by the host.
-  external: ['zod', '@getloopscale/loopzero-sdk', 'ai'],
+  external: ['zod', 'loopzero-sdk', 'ai'],
   format: ['esm'],
   dts: true,
   sourcemap: true,
   // loopzero#154 — keep the mapping, drop the embedded sources.
   //
   // `sourcemap: true` alone shipped `sourcesContent`, which embeds the ORIGINAL TypeScript in the
-  // published map. Measured on @getloopscale/loopzero-agents before this change: 652K of a 1.2M `dist` was maps
+  // published map. Measured on loopzero-agents before this change: 652K of a 1.2M `dist` was maps
   // (54%), and the largest one carried 303 889 bytes of source across 48 files. Nobody decided to
   // publish the sources — it fell out of the bundler default.
   //

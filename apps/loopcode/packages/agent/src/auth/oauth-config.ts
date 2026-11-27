@@ -1,5 +1,5 @@
-import { CODEX_PROVIDER } from '@getloopscale/loopzero-agents/auth'
-import type { CredentialStoreConfig, OAuthProviderConfig } from '@getloopscale/loopzero-agents/auth'
+import { CODEX_PROVIDER } from 'loopzero-agents/auth'
+import type { CredentialStoreConfig, OAuthProviderConfig } from 'loopzero-agents/auth'
 
 import { ENV_HOME } from '../config/index.js'
 

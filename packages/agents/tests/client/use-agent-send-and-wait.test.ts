@@ -1,4 +1,4 @@
-import { runGoalLoop } from '@getloopscale/loopzero-sdk'
+import { runGoalLoop } from 'loopzero-sdk'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'

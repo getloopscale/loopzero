@@ -7,7 +7,7 @@ import {
   ChatComposer,
   FreeTextInput,
   selectSurface,
-} from '@getloopscale/loopzero-tui'
+} from 'loopzero-tui'
 
 import { abandonQuestion, answerQuestion } from '@loopcode/agent/ask'
 import { login } from '@loopcode/agent/auth'
@@ -29,7 +29,7 @@ function CredentialField({
   return (
     <FreeTextInput
       label={`API key for ${provider} — nothing is echoed`}
-      // `mask` is the framework's since @getloopscale/loopzero-tui@0.53.0 — it renders a placeholder and strips a
+      // `mask` is the framework's since loopzero-tui@0.53.0 — it renders a placeholder and strips a
       // pasted newline, which is what the local `SecretInput` existed to do.
       mask
       onSubmit={(raw) => {

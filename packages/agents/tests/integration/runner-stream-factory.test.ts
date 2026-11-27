@@ -2,7 +2,7 @@
  * V4-R — `AgentRunner.stream()` accepts an injected `RoundStreamFactory` (run-option). When provided,
  * the reflective loop is driven by it INSTEAD of `createSdkAgentStream`, so a consumer can drive the
  * loop with its own per-round stream (tests / custom transport). Absent ⇒ the SDK adapter (default).
- * The injected factory bypasses the SDK entirely — no `@getloopscale/loopzero-sdk` mock is needed here.
+ * The injected factory bypasses the SDK entirely — no `loopzero-sdk` mock is needed here.
  */
 import 'reflect-metadata'
 import { MainLoopCapability } from '../../src/capability/agent-capabilities.js'

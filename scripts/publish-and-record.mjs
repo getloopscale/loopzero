@@ -9,7 +9,7 @@
  *   getloopscale/loopzero#652   `info X is being published`, no error, and the GET 404s for minutes
  *
  * Both look identical on the read path, so the guard was calling published packages unpublished.
- * npm registered `@getloopscale/loopzero-sdk-cache@1.0.2` 5m04s after the call returned; no bounded read budget
+ * npm registered `loopzero-sdk-cache@1.0.2` 5m04s after the call returned; no bounded read budget
  * survives that, and an unbounded one is a gate people cancel.
  *
  * Output is streamed through unchanged — the CI log reads exactly as it did — and also written to

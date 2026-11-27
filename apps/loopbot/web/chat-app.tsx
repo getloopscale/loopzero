@@ -1,7 +1,7 @@
-import { useAgent, type UseAgentReturn } from '@getloopscale/loopzero-agents/client/react'
-import { ChatComposer } from '@getloopscale/loopzero-ui/chat-composer'
-import { ChatThread } from '@getloopscale/loopzero-ui/chat-thread'
-import { I18nProvider, useI18n } from '@getloopscale/loopzero-ui'
+import { useAgent, type UseAgentReturn } from 'loopzero-agents/client/react'
+import { ChatComposer } from 'loopzero-ui/chat-composer'
+import { ChatThread } from 'loopzero-ui/chat-thread'
+import { I18nProvider, useI18n } from 'loopzero-ui'
 import { useState } from 'react'
 
 import { parseWidget } from '../src/canvas/widget-schema.js'

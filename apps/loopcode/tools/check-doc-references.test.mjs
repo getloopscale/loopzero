@@ -117,10 +117,10 @@ describe('citedSubpaths', () => {
 
   it('test_it_ignores_a_bare_package_name_and_a_foreign_scope', () => {
     // Anti-vacuity twice over. A matcher returning everything passes the case above; one that
-    // resolved foreign scopes would report every `@getloopscale/loopzero-agents/persistence` in the docs as
+    // resolved foreign scopes would report every `loopzero-agents/persistence` in the docs as
     // dangling, because those packages are not in this workspace and their exports are not ours
     // to check.
-    expect(citedSubpaths('`@loopcode/tui` and `@getloopscale/loopzero-agents/persistence` and `npm test`')).toEqual(
+    expect(citedSubpaths('`@loopcode/tui` and `loopzero-agents/persistence` and `npm test`')).toEqual(
       [],
     )
   })

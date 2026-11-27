@@ -49,8 +49,8 @@ describe('foreign surface inventory by SDK version', () => {
     vi.resetModules()
   })
 
-  it('SDK 10+ closes a fence at end of file, skips comments and refuses a keyless line', async () => {
-    const inventory = await inventoryFor(() => ({ version: '11.2.0' }))
+  it('an SDK from 0.1.0 on closes a fence at end of file, skips comments and refuses a keyless line', async () => {
+    const inventory = await inventoryFor(() => ({ version: '0.1.0' }))
     const cwd = fixture()
     // eof and comment are valid; nokey (empty key) and plainline (no colon) are refused.
     expect(count(inventory, cwd, 'skills')).toBe(2)
@@ -58,7 +58,7 @@ describe('foreign surface inventory by SDK version', () => {
   })
 
   it('older SDKs keep the regex rules and skip a keyless line', async () => {
-    const inventory = await inventoryFor(() => ({ version: '9.4.1' }))
+    const inventory = await inventoryFor(() => ({ version: '0.0.9' }))
     const cwd = fixture()
     // eof needs a newline after the closing fence; comment, nokey and plainline parse leniently
     // (agents: ok and nokey load, eof does not).

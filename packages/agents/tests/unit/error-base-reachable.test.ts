@@ -3,13 +3,13 @@
  *
  * ## Why this test exists instead of the re-export the plan originally called for
  *
- * Registered gap 16 and the consumer's U-11 caveat both stated that `@getloopscale/loopzero-agents` does not
+ * Registered gap 16 and the consumer's U-11 caveat both stated that `loopzero-agents` does not
  * re-export `LoopZeroAgentError`, so a consumer's `catch (e instanceof LoopZeroAgentError)` could not
- * be written without importing `@getloopscale/loopzero-sdk` — a dependency LoopCode deliberately does not take
- * (`packages/shared/src/agent.test.ts:52` pins "82 imports of @getloopscale/loopzero-agents, 0 of @getloopscale/loopzero-sdk").
+ * be written without importing `loopzero-sdk` — a dependency LoopCode deliberately does not take
+ * (`packages/shared/src/agent.test.ts:52` pins "82 imports of loopzero-agents, 0 of loopzero-sdk").
  *
  * Both measurements were wrong, and wrong the same way: each grepped the emitted `.d.ts` for the
- * symbol and found only `import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'`. **Grep does not
+ * symbol and found only `import { LoopZeroAgentError } from 'loopzero-sdk/errors'`. **Grep does not
  * follow `export *`.** `dist/index.d.ts` forwards that whole module, so the class and
  * `isTransientError` are on the layer's root barrel and always were. Agreement between two runs of
  * the same blind technique is not corroboration.
@@ -87,7 +87,7 @@ function layer(): Record<string, unknown> {
   return barrel
 }
 
-describe('the framework error base class is reachable from @getloopscale/loopzero-agents', () => {
+describe('the framework error base class is reachable from loopzero-agents', () => {
   it('test_base_error_is_importable_from_the_published_entry', async () => {
     if (!DIST_BUILT) {
       // EC-22 — an unbuilt dist is an ordinary local state; failing on it would train people to
@@ -99,7 +99,7 @@ describe('the framework error base class is reachable from @getloopscale/loopzer
     expect(
       typeof m.LoopZeroAgentError,
       'LoopZeroAgentError must be reachable from the layer root barrel — a consumer that depends ' +
-        'on @getloopscale/loopzero-agents alone cannot import @getloopscale/loopzero-sdk/errors',
+        'on loopzero-agents alone cannot import loopzero-sdk/errors',
     ).toBe('function')
   })
 

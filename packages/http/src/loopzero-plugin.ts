@@ -1,6 +1,6 @@
 /* eslint-disable security/detect-non-literal-regexp */
 /**
- * LoopZero integration plugin for @getloopscale/loopzero-http.
+ * LoopZero integration plugin for loopzero-http.
  *
  * Two modes:
  *
@@ -12,7 +12,7 @@
  * ```ts
  * // loopzero.config.ts — NO controller import needed
  * import { defineConfig } from 'loopzero/server'
- * import { httpDecoratorsPlugin } from '@getloopscale/loopzero-http/loopzero-plugin'
+ * import { httpDecoratorsPlugin } from 'loopzero-http/loopzero-plugin'
  *
  * export default defineConfig({
  *   plugins: [
@@ -64,7 +64,7 @@ export interface HttpDecoratorsPluginOptions {
    *  Example: 'server/controllers/**\/*.controller.ts'
    *  Requires @swc/core as devDependency. */
   controllersGlob?: string
-  /** Optional DI container (e.g., @getloopscale/loopzero-di Container). */
+  /** Optional DI container (e.g., loopzero-di Container). */
   container?: DiContainer
   /** NestJS-style middleware configuration callback. */
   configure?: (consumer: MiddlewareConsumerImpl) => void
@@ -127,14 +127,14 @@ export function httpDecoratorsPlugin(opts: HttpDecoratorsPluginOptions) {
       buildRouteTable(routes, controllers, opts.container)
       initialized = true
       console.log(
-        `[@getloopscale/loopzero-http] Loaded ${controllers.length} controller(s) ` +
+        `[loopzero-http] Loaded ${controllers.length} controller(s) ` +
           `with ${routes.length} route(s) via SWC.`,
       )
     })()
   }
 
   return {
-    name: '@getloopscale/loopzero-http',
+    name: 'loopzero-http',
     register(app: {
       addHook: (name: string, fn: (ctx: Record<string, unknown>) => Promise<void>) => void
     }) {

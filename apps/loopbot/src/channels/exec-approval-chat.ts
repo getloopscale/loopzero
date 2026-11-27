@@ -1,6 +1,6 @@
-import { parseChatCommand } from '@getloopscale/loopzero-gateway'
-import type { ChatCommand, GatewayHook, HookDecision, MessageEvent } from '@getloopscale/loopzero-gateway'
-import { createChatApprover } from '@getloopscale/loopzero-gateway-agent'
+import { parseChatCommand } from 'loopzero-gateway'
+import type { ChatCommand, GatewayHook, HookDecision, MessageEvent } from 'loopzero-gateway'
+import { createChatApprover } from 'loopzero-gateway-agent'
 
 import type { ExecApprovalOptions, PersonReply } from '../tools/exec-approval.js'
 

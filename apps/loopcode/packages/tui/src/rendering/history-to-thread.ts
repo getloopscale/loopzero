@@ -1,9 +1,9 @@
-import { sessionMessagesToThread, type UIMessageLike } from '@getloopscale/loopzero-tui'
+import { sessionMessagesToThread, type UIMessageLike } from 'loopzero-tui'
 
 /**
  * A stored turn, as `readSessionMessages` returns it.
  *
- * Declared structurally rather than imported from `@getloopscale/loopzero-sdk`. This package renders; it has no
+ * Declared structurally rather than imported from `loopzero-sdk`. This package renders; it has no
  * business naming the framework's session module, and `packages/agent/src/session/thread-history.ts`
  * is deliberately the only file in this repository that does. The shape is small enough that
  * restating it costs less than the layer violation would.

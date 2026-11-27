@@ -6,8 +6,8 @@ import { homedir, tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 import type { Writable } from 'node:stream'
 
-import { exitAfterFlush } from '@getloopscale/loopzero-agents/commands'
-import type { DockerRunner } from '@getloopscale/loopzero-agents/sandbox'
+import { exitAfterFlush } from 'loopzero-agents/commands'
+import type { DockerRunner } from 'loopzero-agents/sandbox'
 import {
   SkillsRegistryError,
   buildSkillPackage,
@@ -15,7 +15,7 @@ import {
   installSkill,
   publishSkill,
   searchSkills,
-} from '@getloopscale/loopzero-skills-registry'
+} from 'loopzero-skills-registry'
 import { isSea } from 'node:sea'
 import { fileURLToPath } from 'node:url'
 
@@ -26,10 +26,10 @@ import {
   uploadBackup,
   downloadBackup,
 } from './backup/backup.js'
-import { BackupError, createStorageRegistry, type StorageRegistry } from '@getloopscale/loopzero-host/backup'
+import { BackupError, createStorageRegistry, type StorageRegistry } from 'loopzero-host/backup'
 import { portState, StatePortRefusal } from './state-port.js'
 import type { DatabaseDeps } from './scheduler/postgres-job-store.js'
-import { InstanceLockedError } from '@getloopscale/loopzero-sdk/persistence'
+import { InstanceLockedError } from 'loopzero-sdk/persistence'
 import { describeError, LoopBotConfigError } from './control-plane/errors.js'
 import { daemonInstall, type DaemonIo, daemonRestart, daemonStatus, daemonUninstall } from './daemon.js'
 import { runCommand, type Runner } from './run-command.js'

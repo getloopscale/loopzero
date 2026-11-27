@@ -10,7 +10,7 @@ export type { Runner, RunResult } from './run-command.js'
 /**
  * What the daemon commands share (B-374, B-692): the process IO, the instance's label and
  * configuration path, and the checks every install makes before it writes. The service managers
- * themselves are `@getloopscale/loopzero-host/service`'s.
+ * themselves are `loopzero-host/service`'s.
  */
 
 export interface DaemonIo {

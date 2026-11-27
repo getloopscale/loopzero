@@ -9,7 +9,7 @@
  * `metadataOnlyKnobs` so the walk can emit an honest `metadata-only` warning
  * (ADR D2) instead of silently dropping them (G10 — honest enforcement).
  */
-import type { ContextSettings } from '@getloopscale/loopzero-sdk'
+import type { ContextSettings } from 'loopzero-sdk'
 
 // `ContextCompactionStrategy` used to live here, enumerating exactly the four strategy knobs
 // (`truncate-oldest` | `summarize-oldest` | `sliding-window` | `priority-based`). M74 REMOVED those

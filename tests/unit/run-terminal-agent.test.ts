@@ -2,7 +2,7 @@
  * M5 (loopzero-ai-first) — runAgentInTerminal: the terminal sibling of mount-agent.
  *
  * Wires the M4 harness (compileAgentModule + streamAgentUIMessages) to the terminal render surface +
- * the shared approval registry. Here `@getloopscale/loopzero-agents` is stubbed so the chunk stream is deterministic
+ * the shared approval registry. Here `loopzero-agents` is stubbed so the chunk stream is deterministic
  * (no LLM); the test proves the WIRING: a gated agent renders the approval prompt, on approve the run
  * continues to the tool output, on deny the denial surfaces, and a non-gated agent never prompts. The
  * real pause (the SDK's awaited pre_tool_call hook) is proven by M4's hitl-harness E2E.
@@ -18,7 +18,7 @@ interface Chunk {
 
 const hoisted = vi.hoisted(() => ({ chunks: [] as Chunk[], lastStreamInput: null as unknown }))
 
-vi.mock('@getloopscale/loopzero-agents', () => ({
+vi.mock('loopzero-agents', () => ({
   // Pass a pre-built compiled agent through the mod wrapper (avoids the decorator compile path here).
   compileAgentModule: (mod: { __compiled: unknown }) => mod.__compiled,
   // loopzero#663 — `runAgentInTerminal` receives a module loaded from a path, so it calls the

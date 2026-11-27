@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync } from 'node:fs'
 import type { Writable } from 'node:stream'
 
-import { credentialShape, describeCredentialDefect, diagnose, renderDiagnosis, type Check } from '@getloopscale/loopzero-agents/doctor'
+import { credentialShape, describeCredentialDefect, diagnose, renderDiagnosis, type Check } from 'loopzero-agents/doctor'
 
 import { auditConfiguration, fixFindings } from '../security-audit.js'
 import { configurationPath, loadConfiguration } from '../config-file.js'
@@ -56,7 +56,7 @@ function repair(io: DoctorIo): string[] {
   return lines
 }
 
-/** LoopBot's checks, in report order; aggregation and rendering belong to `@getloopscale/loopzero-agents/doctor`. */
+/** LoopBot's checks, in report order; aggregation and rendering belong to `loopzero-agents/doctor`. */
 export function doctorChecks(io: DoctorIo): Check[] {
   const env: NodeJS.ProcessEnv = { ...io.env }
   const checks: Check[] = []

@@ -1,4 +1,4 @@
-import type { SubagentDefinition } from '@getloopscale/loopzero-agents'
+import type { SubagentDefinition } from 'loopzero-agents'
 
 import { discoverRoles } from './role-discovery.js'
 

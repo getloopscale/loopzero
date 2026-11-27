@@ -7,7 +7,7 @@
  * The cost of the gap, measured: `buildChatAgent` became async in 0.7.0 (#65), `mod.default` held
  * a Promise, and BOTH surfaces stopped being able to start a turn. `loopcode exec` answered
  *
- *   ERROR: [@getloopscale/loopzero-agents] agent module: an agents/ file must default-export a defineAgent(...)
+ *   ERROR: [loopzero-agents] agent module: an agents/ file must default-export a defineAgent(...)
  *
  * on every invocation. It shipped in v0.7.0 and v0.7.1 behind typecheck, 1211 tests, lint,
  * depcruise, crossval and twelve green CI checks. Nothing executed a turn, so nothing knew.
@@ -29,7 +29,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { compileAgentModule } from '@getloopscale/loopzero-agents'
+import { compileAgentModule } from 'loopzero-agents'
 import { afterAll, describe, expect, it } from 'vitest'
 
 import { composeRun } from '../src/run-composition.js'
@@ -81,7 +81,7 @@ describe('#96 — the composed module loads', () => {
     // Anti-vacuity, and it reproduces the exact 0.7.0 defect. Without this, an arm asserting
     // `not.toThrow()` would pass against a loader that accepted everything.
     //
-    // The cast is the good news. Reported from here as `loopzero#663`; in `@getloopscale/loopzero-agents@13.0.0-
+    // The cast is the good news. Reported from here as `loopzero#663`; in `loopzero-agents@13.0.0-
     // next.2` the parameter is `AgentModule`, so this line no longer compiles without help — the
     // shape that shipped broken in 0.7.0 and 0.7.1 is now a COMPILE error, caught before a commit
     // rather than on the first turn of a released version.

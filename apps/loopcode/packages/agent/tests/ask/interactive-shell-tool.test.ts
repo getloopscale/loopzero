@@ -6,15 +6,15 @@
  * `interactive_unavailable` with `max` and `liveSessionIds` discarded — the only fields the model
  * can act on. There was no error seam to override, so recovering them meant rebuilding the tool.
  *
- * That was fixed upstream and released as `@getloopscale/loopzero-sdk-tools@0.26.2`. This test asserts the
+ * That was fixed upstream and released as `loopzero-sdk-tools@0.26.2`. This test asserts the
  * behaviour the fork existed to provide, against the SDK's own tool — so if a future bump ever
  * regresses it, this turns red instead of the fork silently being needed again.
  */
 import { describe, expect, it } from 'vitest'
 
-import { createInteractiveShellTool } from '@getloopscale/loopzero-agents/tools'
+import { createInteractiveShellTool } from 'loopzero-agents/tools'
 
-/** A provider whose backend refuses with a session cap, the shape `@getloopscale/loopzero-sdk-pty` raises. */
+/** A provider whose backend refuses with a session cap, the shape `loopzero-sdk-pty` raises. */
 const cappedProvider = () =>
   (() => ({
     startInteractive: () => {
@@ -44,7 +44,7 @@ describe('B-009 — a session cap stays actionable through the SDK tool', () => 
     expect(
       out.error,
       'the session cap was flattened into interactive_unavailable — this is the regression the ' +
-        'local fork existed to work around, fixed in @getloopscale/loopzero-sdk-tools@0.26.2',
+        'local fork existed to work around, fixed in loopzero-sdk-tools@0.26.2',
     ).toBe('interactive_session_limit')
     expect(out.max).toBe(2)
     expect(out.live_session_ids).toEqual(['s-1', 's-2'])

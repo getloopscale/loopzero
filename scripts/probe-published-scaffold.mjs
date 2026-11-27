@@ -74,7 +74,7 @@ try {
   run('npm', ['install', '--no-audit', '--no-fund'], app)
 
   const declared = JSON.parse(readFileSync(join(app, 'package.json'), 'utf8')).dependencies ?? {}
-  for (const pkg of ['loopzero', '@getloopscale/loopzero-ui']) {
+  for (const pkg of ['loopzero', 'loopzero-ui']) {
     const got = resolvedVersion(app, pkg)
     process.stdout.write(
       `  ${pkg}\n    asked for  ${declared[pkg] ?? '(not declared)'}\n    resolved   ${got ?? 'ABSENT'}\n`,
@@ -83,7 +83,7 @@ try {
 
   // An expectation is checked against the resolved version, never against the range.
   for (const [flag, pkg] of [
-    ['expect-ui', '@getloopscale/loopzero-ui'],
+    ['expect-ui', 'loopzero-ui'],
     ['expect-loopzero', 'loopzero'],
   ]) {
     const want = arg(flag)

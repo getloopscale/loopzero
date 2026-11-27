@@ -12,7 +12,7 @@ import {
   compileLoadedAgentModule,
   streamAgentUIMessages,
   type HumanInTheLoopOptions,
-} from '@getloopscale/loopzero-agents'
+} from 'loopzero-agents'
 
 import { getApprovalRegistry, type ApprovalRegistry } from './approval-registry.js'
 import {

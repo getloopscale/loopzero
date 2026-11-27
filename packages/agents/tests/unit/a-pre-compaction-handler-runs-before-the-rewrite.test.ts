@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import type { CompressibleMessage } from '@getloopscale/loopzero-sdk/compaction'
+import type { CompressibleMessage } from 'loopzero-sdk/compaction'
 
 import type {
   CompactionCallOptions,

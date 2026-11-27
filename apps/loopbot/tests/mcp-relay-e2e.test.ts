@@ -5,8 +5,8 @@ import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { createMcpRelayServer, startMcpRelayConnector } from '@getloopscale/loopzero-agents/mcp-relay'
-import { createGrantStore } from '@getloopscale/loopzero-http/guards'
+import { createMcpRelayServer, startMcpRelayConnector } from 'loopzero-agents/mcp-relay'
+import { createGrantStore } from 'loopzero-http/guards'
 
 import { DEFAULT_GRANT_TOOLS, grantsPath, mcpRelayDispatch } from '../src/mcp-relay/command.js'
 import { buildTools } from '../src/tools/tool-registry.js'

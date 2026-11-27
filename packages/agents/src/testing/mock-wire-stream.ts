@@ -1,5 +1,5 @@
-import type { AgentOutputEvent } from '@getloopscale/loopzero-presenter'
-import { type WireChunk, wireChunkSchema } from '@getloopscale/loopzero-presenter/wire'
+import type { AgentOutputEvent } from 'loopzero-presenter'
+import { type WireChunk, wireChunkSchema } from 'loopzero-presenter/wire'
 
 /**
  * M85 — a test seam over the vocabulary production actually speaks.
@@ -32,7 +32,7 @@ function checked(chunk: WireChunk): WireChunk {
   const parsed = wireChunkSchema.safeParse(chunk)
   if (!parsed.success) {
     throw new TypeError(
-      `[@getloopscale/loopzero-agents/testing] this is not a valid wire chunk: ${parsed.error.message}. A fixture ` +
+      `[loopzero-agents/testing] this is not a valid wire chunk: ${parsed.error.message}. A fixture ` +
         `production would reject is a test that proves nothing.`,
     )
   }

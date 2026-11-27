@@ -1,9 +1,9 @@
 /** The toolkit's `createThemeController` (object signature), tested directly as LoopCode uses it. */
 import { describe, expect, it, vi } from 'vitest'
 
-import { createThemeController } from '@getloopscale/loopzero-tui'
+import { createThemeController } from 'loopzero-tui'
 
-import type { LoopZeroThemeProp } from '@getloopscale/loopzero-tui'
+import type { LoopZeroThemeProp } from 'loopzero-tui'
 
 describe('createThemeController', () => {
   it.each<[string, LoopZeroThemeProp]>([

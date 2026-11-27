@@ -1,4 +1,4 @@
-import type { UseAgentOptions } from '@getloopscale/loopzero-agents/client/react'
+import type { UseAgentOptions } from 'loopzero-agents/client/react'
 
 /**
  * The page's transport configuration (plan glossary): where the page posts a chat message and the

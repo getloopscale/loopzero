@@ -1,5 +1,5 @@
 /**
- * Types for `live-model.mjs`, so the root tests and the `@getloopscale/loopzero-agents` live files import it
+ * Types for `live-model.mjs`, so the root tests and the `loopzero-agents` live files import it
  * without a suppression. The script stays `.mjs` because the CI step runs the preflight that imports
  * it through plain `node`, with no build in front of it.
  */

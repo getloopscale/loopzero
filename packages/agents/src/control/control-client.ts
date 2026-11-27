@@ -7,7 +7,7 @@
  */
 import { createRequire } from 'node:module'
 
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 import type { WebSocket as WsSocket } from 'ws'
 
 import type { ControlClientFrame, ControlServerFrame } from './frames.js'

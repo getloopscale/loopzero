@@ -145,7 +145,7 @@ against a local scripted model; the instrument is described below and is counted
 
 | | |
 | --- | --- |
-| LoopZero | worktree at `98fb281a2` on `workspace`, with `0e9e6dc04` (the #361 fix) confirmed an ancestor. `loopzero` 0.49.0, `@getloopscale/loopzero-agents` 10.1.0, `@getloopscale/loopzero-presenter` 0.7.0, `@getloopscale/loopzero-sdk` 4.52.1 (real, not mocked), `zod` 4.4.3, Node 22.22.2 |
+| LoopZero | worktree at `98fb281a2` on `workspace`, with `0e9e6dc04` (the #361 fix) confirmed an ancestor. `loopzero` 0.49.0, `loopzero-agents` 10.1.0, `loopzero-presenter` 0.7.0, `loopzero-sdk` 4.52.1 (real, not mocked), `zod` 4.4.3, Node 22.22.2 |
 | Next.js | `next@16.3.1`, `ai@7.0.70`, `@ai-sdk/react@4.0.73`, `zod@4.4.3`, Node 22.22.2 — J1's versions, unchanged, and `ai@7.0.70` is still `latest` on npm |
 
 **#361 was confirmed by a run, not by reading this page.** The gated tool crosses once, and the
@@ -286,7 +286,7 @@ diff --git a/app/hooks/use-transcript.ts b/app/hooks/use-transcript.ts
 @@ -1,6 +1,7 @@
  'use client'
 
- import { type UIMessage } from '@getloopscale/loopzero-ui'
+ import { type UIMessage } from 'loopzero-ui'
 +import { useEffect, useState } from 'react'
  import { useAgent } from 'loopzero/client'
 @@ -11,6 +12,12 @@ import { GREETING } from '../lib/constants'
@@ -510,7 +510,7 @@ timeout policy — and § The break this journey was held on shows what that pol
 
 J6's instrument, reused with one substitution and one addition, and counted on neither side.
 
-**The model.** `@getloopscale/loopzero-sdk` 4.52.1's `provider-catalog.json` carries local profiles with
+**The model.** `loopzero-sdk` 4.52.1's `provider-catalog.json` carries local profiles with
 `authType: "none"`. J6 used `ollama` on `:11434`; that port was occupied by another process on this
 machine, so this measurement used the sibling profile `lmstudio` — `authType: "none"`,
 `apiMode: "chat_completions"`, `baseUrl: "http://localhost:1234/v1"`, `supportsToolUse: true`. The two
@@ -552,7 +552,7 @@ criterion 5 is exercisable, and the configured value is recorded here per J6's r
 | 3 | rejecting does not run it; the side effect is absent; the caller can read a refusal | **PASS** | **PASS** |
 | 4 | the approval id is not sufficient to decide | **FAIL** — a second process, holding nothing, discovered the id and ran the tool | **PASS** — invented id, captured id without signature, and tampered input all refused, side effect absent |
 | 5 | a decision after the timeout is refused by name; the timeout outcome is the documented one | **PASS** | **FAIL** — there is no window, so a signed approval replays and executes |
-| 6-8 | Web, Tauri, TUI | **not exercisable here** — `@getloopscale/loopzero-tui` and `@getloopscale/loopzero-ui` live outside this repository (`docs/program/three-target-parity.md` records the same limit) | **not applicable** — a route handler serves one target |
+| 6-8 | Web, Tauri, TUI | **not exercisable here** — `loopzero-tui` and `loopzero-ui` live outside this repository (`docs/program/three-target-parity.md` records the same limit) | **not applicable** — a route handler serves one target |
 
 **Criteria satisfied: 3 of 5 against 3 of 5.** Level, and level for opposite reasons, which is the
 most interesting sentence this journey produces.
@@ -932,7 +932,7 @@ diff --git a/agents/tools/send-email.ts b/agents/tools/send-email.ts
 +  .build()
 
 diff --git a/app/hooks/use-transcript.ts b/app/hooks/use-transcript.ts
-@@ -4 +4 @@ import { type UIMessage } from '@getloopscale/loopzero-ui'
+@@ -4 +4 @@ import { type UIMessage } from 'loopzero-ui'
 -import { useAgent } from 'loopzero/client'
 +import { type PendingApproval, useAgent } from 'loopzero/client'
 @@ -25,0 +26,4 @@ export interface ChatTranscript {
@@ -1073,7 +1073,7 @@ below.
 | 3 | rejecting does not run it; the side effect is absent; the caller can read a refusal | PASS | **PASS** | PASS |
 | 4 | the approval id is not sufficient to decide | FAIL | **FAIL — reproduced, unchanged** | PASS |
 | 5 | a decision after the timeout is refused by name; the timeout outcome is the documented one | PASS | **PASS** | FAIL |
-| 6-8 | Web, Tauri, TUI | not exercisable here | **unchanged** — `@getloopscale/loopzero-tui` and `@getloopscale/loopzero-ui` live outside this repository | not applicable |
+| 6-8 | Web, Tauri, TUI | not exercisable here | **unchanged** — `loopzero-tui` and `loopzero-ui` live outside this repository | not applicable |
 
 **Criteria satisfied: 4 of 5 against 3 of 5.** The first time on this journey the framework leads
 that row, and the row is not a countable metric.

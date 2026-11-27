@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util'
 
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 import type { CompiledAgentOptions } from '../bridge/agent-compiler.js'
 

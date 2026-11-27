@@ -57,7 +57,7 @@ describe('loopzero generate', () => {
       const filePath = join(dir, 'agents/workflows/greeting.ts')
       expect(existsSync(filePath)).toBe(true)
       const content = readFileSync(filePath, 'utf-8')
-      expect(content).toContain("from '@getloopscale/loopzero-sdk/workflow'")
+      expect(content).toContain("from 'loopzero-sdk/workflow'")
       expect(content).toContain('Workflow.create(')
       expect(content).toContain('.then(fn(')
       expect(content).toContain('.commit()')
@@ -77,7 +77,7 @@ describe('loopzero generate', () => {
       const filePath = join(dir, 'agents/evals/qa-smoke.ts')
       expect(existsSync(filePath)).toBe(true)
       const content = readFileSync(filePath, 'utf-8')
-      expect(content).toContain("from '@getloopscale/loopzero-sdk/eval'")
+      expect(content).toContain("from 'loopzero-sdk/eval'")
       expect(content).toContain('Eval.create(')
       expect(content).toContain('Scorers.containsExpected(')
       expect(content).toContain('qaSmokeEval')
@@ -102,7 +102,7 @@ describe('loopzero generate', () => {
       const content = readFileSync(filePath, 'utf-8')
       // The sandbox capability manifests as an agent TOOL (the canonical, connected use).
       expect(content).toContain("from 'loopzero/server/define'")
-      expect(content).toContain("from '@getloopscale/loopzero-sdk/sandbox'")
+      expect(content).toContain("from 'loopzero-sdk/sandbox'")
       expect(content).toContain("tool('run_command')")
       expect(content).toContain('runCommandTool')
       // Confinement is requested and checked before anything runs.

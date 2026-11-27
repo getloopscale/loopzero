@@ -137,7 +137,7 @@ describe('doc collection (loopzero#193)', () => {
 /**
  * #832 — an `ADR-NNNN` reference must resolve to a document, or fail.
  *
- * `README.md` justified the single most consequential API decision in `@getloopscale/loopzero-agents` — that agent
+ * `README.md` justified the single most consequential API decision in `loopzero-agents` — that agent
  * authoring is builder-only — by citing `ADR-0043`. `docs/adr/` holds four documents and none is
  * 0043: the internal decision trail was deliberately removed from the published tree
  * (`1555f4ff5`), and the citation pointing INTO it was not updated with it.

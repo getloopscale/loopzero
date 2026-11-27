@@ -118,6 +118,16 @@ describe('bundleOptions', () => {
     expect(options.outfile).toBe('/repo/dist/loopcode.mjs')
   })
 
+  it.each(['package.json', 'standalone/package.json'])(
+    'test_%s_installs_lzcode_as_a_second_name_for_the_same_file',
+    (manifest) => {
+      // `lzcode` is the short command; it must start the same program as `loopcode`.
+      const { bin } = JSON.parse(readFileSync(new URL(`../${manifest}`, import.meta.url), 'utf8'))
+      expect(bin.loopcode).toBe('./dist/loopcode.mjs')
+      expect(bin.lzcode).toBe(bin.loopcode)
+    },
+  )
+
   it('test_the_bundle_needs_no_sidecar_data_file', () => {
     // The inverse of what this asserted until 2026-09-28, and the inversion is the finding.
     //

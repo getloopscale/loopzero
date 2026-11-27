@@ -16,7 +16,7 @@ export default defineConfig({
      * ~5100 under full-suite parallelism while passing in ~700ms alone.
      *
      * MEASURED before changing this, because raising a timeout to silence a red test is how a real
-     * defect gets buried: importing `@getloopscale/loopzero-agents` costs ~420ms on its own, `resolveToolScope`
+     * defect gets buried: importing `loopzero-agents` costs ~420ms on its own, `resolveToolScope`
      * ~17ms, `new ToolRegistry` ~8ms, and the B-059 composition entry ~1ms. The cost is the
      * framework barrel, which every agent-building file pays once at import, and it predates any of
      * this work — the 51st test file simply pushed the parallel workers past the line.

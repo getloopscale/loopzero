@@ -1,7 +1,7 @@
 /**
  * What a keypress means, given what is on screen.
  *
- * B-104 slice 2 — the ORDERING is now `@getloopscale/loopzero-tui/keys`; the LAYERS are this product's. Every
+ * B-104 slice 2 — the ORDERING is now `loopzero-tui/keys`; the LAYERS are this product's. Every
  * agent CLI rebuilds "which of my overlays claims this key", and every one of them writes it as an
  * if-chain whose order is the entire contract and is recorded nowhere. What the framework owns is
  * that layers are tried in declared order, the first whose `when` holds claims the key exclusively,
@@ -13,9 +13,9 @@
  * were told apart eight lines into a helper, and a wrong answer there is silent — the key appears to
  * do nothing, or does the other thing.
  */
-import { routeThroughLayers, type KeyLayer } from '@getloopscale/loopzero-tui/keys'
+import { routeThroughLayers, type KeyLayer } from 'loopzero-tui/keys'
 
-import { backtrackReducer } from '@getloopscale/loopzero-tui'
+import { backtrackReducer } from 'loopzero-tui'
 import type { Keybinding } from './keybindings.js'
 
 export interface KeyboardState {
@@ -77,7 +77,7 @@ const isCtrlC = (input: string, key: KeyPress): boolean => key.ctrl && input ===
  *
  * ctrl+o and not a slash command: this is a READING gesture, reached mid-answer while the eye is on
  * the output, and a command would cost a round trip through the composer to change nothing but what
- * is on screen. `@getloopscale/loopzero-tui` names the same key in its own docblock for `verbose`, so both halves
+ * is on screen. `loopzero-tui` names the same key in its own docblock for `verbose`, so both halves
  * of the contract agree on the binding.
  */
 const isCtrlO = (input: string, key: KeyPress): boolean => key.ctrl && input === 'o'

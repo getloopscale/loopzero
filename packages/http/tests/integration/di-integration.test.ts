@@ -9,7 +9,7 @@ import { Public } from '../../src/decorators/public.js'
 // decorator syntax require SWC compilation provided by vitest. Skip on Bun.
 const isVitest = typeof process !== 'undefined' && !!process.env.VITEST
 
-// ── Simulate @getloopscale/loopzero-di Container with a minimal structural match ──
+// ── Simulate loopzero-di Container with a minimal structural match ──
 
 class CatsService {
   findAll() {
@@ -36,7 +36,7 @@ class CatsController {
   }
 }
 
-// Minimal DI container that structurally matches @getloopscale/loopzero-di Container
+// Minimal DI container that structurally matches loopzero-di Container
 class FakeContainer implements DiContainer {
   private registry = new Map<Function, object>()
 
@@ -50,7 +50,7 @@ class FakeContainer implements DiContainer {
     if (instance) return instance
 
     // For controllers: construct with deps resolved from registry
-    // This simulates @getloopscale/loopzero-di's reflect-metadata-based constructor injection
+    // This simulates loopzero-di's reflect-metadata-based constructor injection
     const paramTypes: Function[] = Reflect.getMetadata('design:paramtypes', token) ?? []
     const args = paramTypes.map((pt: Function) => {
       const dep = this.registry.get(pt)

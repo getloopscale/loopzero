@@ -1,4 +1,4 @@
-import type { MessageEvent } from '@getloopscale/loopzero-gateway'
+import type { MessageEvent } from 'loopzero-gateway'
 
 /**
  * The session event of a chat: a group channel of the chat's own, so its session key is

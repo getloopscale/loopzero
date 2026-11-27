@@ -53,7 +53,7 @@ describe('directories created under the transcript root', () => {
     // there first. `ensureSecureDir` chmods it back.
     //
     // Asserted on the LEAF — the directory this function creates — and deliberately not on its
-    // ancestors. Measured (`@getloopscale/loopzero-sdk` internal/auth/credential-store.ts): `assertSecureModes`
+    // ancestors. Measured (`loopzero-sdk` internal/auth/credential-store.ts): `assertSecureModes`
     // reads exactly ONE directory, the immediate parent of the file, and never walks up. Repairing
     // ancestors would mean chmod'ing directories this package did not create, on a path heading
     // toward `$HOME` — a far larger behaviour than the check demands, and not one to introduce as a

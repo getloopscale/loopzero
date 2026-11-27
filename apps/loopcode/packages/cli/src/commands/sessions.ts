@@ -1,14 +1,14 @@
 import { existsSync } from 'node:fs'
 import process from 'node:process'
-import { Agent } from '@getloopscale/loopzero-agents'
-import { exitAfterDrain, sessionsGcCommand } from '@getloopscale/loopzero-agents/commands'
+import { Agent } from 'loopzero-agents'
+import { exitAfterDrain, sessionsGcCommand } from 'loopzero-agents/commands'
 import {
   planTranscriptGC,
   runTranscriptGC,
   type GCSession,
   type RunTranscriptGCResult,
   type TranscriptGCPlan,
-} from '@getloopscale/loopzero-agents/session'
+} from 'loopzero-agents/session'
 
 import type { ExecSessions } from '../runtime/index.js'
 

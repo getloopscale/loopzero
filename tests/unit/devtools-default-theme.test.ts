@@ -2,7 +2,7 @@
  * Tests for devtools default theme being 'dark' end-to-end.
  *
  * Decision rationale: most consumers run the dogfood/dev surfaces in dark
- * terminals/themes already, and the violet-forge tokens were tuned against
+ * terminals/themes already, and the loopscale tokens were tuned against
  * the dark palette first. Defaulting to 'dark' gives a consistent visual
  * across initial boot until the user explicitly opts into light/system.
  *

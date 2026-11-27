@@ -1,7 +1,7 @@
 import {
   CLAUDE_HOOK_EVENT_ALIASES,
   type HookSpec as FrameworkHookSpec,
-} from '@getloopscale/loopzero-agents/hooks'
+} from 'loopzero-agents/hooks'
 
 /** The names users write: the framework's Claude Code dialect table is the single source. */
 export type HookEvent = 'PreToolUse' | 'PostToolUse' | 'Stop' | 'SessionStart'

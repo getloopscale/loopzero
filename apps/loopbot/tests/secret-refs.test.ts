@@ -7,7 +7,7 @@ import { EventEmitter } from 'node:events'
 import { afterAll, describe, expect, it } from 'vitest'
 
 import { startLoopBot } from '../src/composition.js'
-import { builtinSecretStores, resolveSecretRefs, type SecretStore } from '@getloopscale/loopzero-agents/auth'
+import { builtinSecretStores, resolveSecretRefs, type SecretStore } from 'loopzero-agents/auth'
 import { capturingStream, fakeBuilders, noAgent, TELEGRAM_AND_LINE } from './composition-fixtures.js'
 
 const TOOL_CWD = mkdtempSync(join(tmpdir(), 'loopbot-refs-'))

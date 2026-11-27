@@ -64,18 +64,18 @@ function indent(text) {
  * The `npm install` specs for the peers a consumer owes a package, so the probe does not accuse it
  * of what the consumer must supply.
  *
- * Third-party peers install at their declared floor (`>=18` -> `18`). A required `@getloopscale/loopzero-*` peer
- * that this run does not pack (`@getloopscale/loopzero-sdk`) installs at its declared range: left to npm it
- * resolves to whatever an OPTIONAL peer's range drags in (`@getloopscale/loopzero-host` -> `@getloopscale/loopzero-gateway`
+ * Third-party peers install at their declared floor (`>=18` -> `18`). A required `loopzero-*` peer
+ * that this run does not pack (`loopzero-sdk`) installs at its declared range: left to npm it
+ * resolves to whatever an OPTIONAL peer's range drags in (`loopzero-host` -> `loopzero-gateway`
  * -> sdk 9.x), which conflicts with the host's own `>=12 <14` and fails the install with ERESOLVE.
- * Optional `@getloopscale/loopzero-*` peers and packed siblings are not installed here; see `specForMissing`.
+ * Optional `loopzero-*` peers and packed siblings are not installed here; see `specForMissing`.
  * @param {{ peerDependencies?: Record<string, string>, peerDependenciesMeta?: Record<string, { optional?: boolean }> }} manifest
  * @param {ReadonlySet<string>} siblings names packed by this run
  * @returns {string[]}
  */
 export function peerSpecs(manifest, siblings) {
   return Object.entries(manifest.peerDependencies ?? {}).flatMap(([n, r]) => {
-    if (!n.startsWith('@getloopscale/loopzero-')) return [`${n}@${String(r).replace(/^>=/, '')}`]
+    if (!n.startsWith('loopzero-')) return [`${n}@${String(r).replace(/^>=/, '')}`]
     if (siblings.has(n) || manifest.peerDependenciesMeta?.[n]?.optional === true) return []
     return [`${n}@${String(r)}`]
   })
@@ -93,9 +93,9 @@ export function missingPackage(stderr) {
 
 /**
  * What to install so an entry that imports `name` can load, or undefined when `name` is nobody's to
- * supply: an OPTIONAL peer the package declares (`@getloopscale/loopzero-host/channel-assistant` imports
- * `@getloopscale/loopzero-gateway`) at its declared range, or a package this run packs (a peer of that peer,
- * `@getloopscale/loopzero-presenter`) from its tarball. Anything else is a real undeclared dependency.
+ * supply: an OPTIONAL peer the package declares (`loopzero-host/channel-assistant` imports
+ * `loopzero-gateway`) at its declared range, or a package this run packs (a peer of that peer,
+ * `loopzero-presenter`) from its tarball. Anything else is a real undeclared dependency.
  * @param {string} name
  * @param {{ peerDependencies?: Record<string, string>, peerDependenciesMeta?: Record<string, { optional?: boolean }> }} manifest
  * @param {ReadonlyMap<string, string>} tarballs packed siblings by name

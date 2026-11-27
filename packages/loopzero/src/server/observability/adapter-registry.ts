@@ -8,8 +8,8 @@
  *   4. Fallback → noop adapter
  */
 import { ConsoleObservabilityAdapter } from './adapters/console.js'
-import { NoopObservabilityAdapter } from './adapters/noop.js'
 import { LoopScaleCloudObservabilityAdapter } from './adapters/loopscale-cloud.js'
+import { NoopObservabilityAdapter } from './adapters/noop.js'
 import type { ObservabilityAdapter } from './adapters/types.js'
 
 interface ResolveAdapterOptions {

@@ -1,6 +1,6 @@
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
-import type { InteractiveBackend } from '@getloopscale/loopzero-sdk/interactive'
-import { createSandboxBackend, type SandboxMode, type SandboxProvider } from '@getloopscale/loopzero-sdk/sandbox'
+import type { CustomTool } from 'loopzero-sdk'
+import type { InteractiveBackend } from 'loopzero-sdk/interactive'
+import { createSandboxBackend, type SandboxMode, type SandboxProvider } from 'loopzero-sdk/sandbox'
 import {
   createApplyPatchTool,
   createEditFileTool,
@@ -14,10 +14,10 @@ import {
   createWebFetchTool,
   createWriteFileTool,
   createWriteStdinTool,
-} from '@getloopscale/loopzero-sdk-tools'
-import { createExtractDocumentTool } from '@getloopscale/loopzero-sdk-tools/extract-document'
-import { createGithubLinkPreviewTool } from '@getloopscale/loopzero-sdk-tools/github-link-preview'
-import { createReadPdfTool } from '@getloopscale/loopzero-sdk-tools/read-pdf'
+} from 'loopzero-sdk-tools'
+import { createExtractDocumentTool } from 'loopzero-sdk-tools/extract-document'
+import { createGithubLinkPreviewTool } from 'loopzero-sdk-tools/github-link-preview'
+import { createReadPdfTool } from 'loopzero-sdk-tools/read-pdf'
 
 import { bindToolScope, sandboxWritePolicy, type ToolScope } from '../tools/tool-scope.js'
 

@@ -8,8 +8,8 @@
  * changesets monorepo only the packages a changeset names get bumped, so every untouched package
  * sits at the version it was last published under — which is the steady state after any successful
  * release, and which the guard reported as a collision. Measured on `workspace`: a release bumping
- * `loopzero` and `create-loopzero` was refused because `@getloopscale/loopzero-agents`, `@getloopscale/loopzero-http`,
- * `@getloopscale/loopzero-presenter` and `@getloopscale/loopzero-tauri` were unchanged and therefore already published.
+ * `loopzero` and `create-loopzero` was refused because `loopzero-agents`, `loopzero-http`,
+ * `loopzero-presenter` and `loopzero-tauri` were unchanged and therefore already published.
  *
  * As written, the check could only pass if every package were bumped on every release — which is
  * precisely what changesets is designed not to do. It blocked correct releases and would have kept
@@ -25,7 +25,7 @@
 import { describe, it, expect } from 'vitest'
 import { releaseSet } from '../../scripts/verify-version-not-published.mjs'
 
-const AGENTS = { dir: 'packages/agents', name: '@getloopscale/loopzero-agents', version: '10.1.0' }
+const AGENTS = { dir: 'packages/agents', name: 'loopzero-agents', version: '10.1.0' }
 const LOOPZERO = { dir: 'packages/loopzero', name: 'loopzero', version: '0.48.14' }
 
 describe('release guard scope (loopzero#330)', () => {

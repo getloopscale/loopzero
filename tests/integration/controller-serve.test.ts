@@ -12,7 +12,7 @@ import { createControllerDispatcher } from '../../packages/loopzero/src/server/h
 // Runtime-parity boundary for decorator controllers (#122, T1.2). `loadModule` is
 // injected: here `loadControllerWithSwc` (swc-compiles the controller, mirroring the
 // Task 1.1 Vite transform + `ssrLoadModule` in a real dev server). The controller +
-// its temp `.mjs` live under `packages/loopzero/` so their bare imports (`@getloopscale/loopzero-http`,
+// its temp `.mjs` live under `packages/loopzero/` so their bare imports (`loopzero-http`,
 // `zod`) resolve — the repo root has neither.
 // Outside the source tree (B-429): a concurrent lint, build or typecheck must never see it. Bare
 // imports resolve through a link to the package's own node_modules in the parent directory.
@@ -27,7 +27,7 @@ const CONTROLLERS_DIR = join(TEST_ROOT, 'controllers')
 const CONTROLLER_SRC = `
 import 'reflect-metadata'
 import { z } from 'zod'
-import { Controller, Get, Post, Body, Param, Public } from '@getloopscale/loopzero-http'
+import { Controller, Get, Post, Body, Param, Public } from 'loopzero-http'
 
 const zCreate = z.object({ title: z.string().min(3) })
 const store = [{ id: 1, title: 'seed' }]

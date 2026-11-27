@@ -1,5 +1,5 @@
 {
-  "name": "@getloopscale/loopzero-agents",
+  "name": "loopzero-agents",
   "private": true,
   "type": "module",
   "exports": "./index.mjs"

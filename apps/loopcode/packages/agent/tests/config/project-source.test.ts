@@ -49,7 +49,7 @@ describe('B-008 — the project source requires every capability it enables', ()
 })
 
 /**
- * M86 — `@getloopscale/loopzero-agents@8.0.0` stopped accepting `.settingSources(['project', 'user'])`.
+ * M86 — `loopzero-agents@8.0.0` stopped accepting `.settingSources(['project', 'user'])`.
  *
  * The framework now asks for evidence instead of a string: `project` takes a grant carrying the
  * `TrustPosture` that authorized it, so a refusal downstream can say WHERE the decision came from
@@ -68,7 +68,7 @@ describe('B-008 — the project source requires every capability it enables', ()
 // The title names the PACKAGE VERSION, not a milestone. `M86` is a milestone of the framework's
 // roadmap; this repository has no ROADMAP.md, so citing it here would name something that resolves
 // to nothing for a reader of LoopCode — the B-046 rule, which its own guard caught me breaking.
-describe('@getloopscale/loopzero-agents@8.0.0 — projecting the trust decision into the framework vocabulary', () => {
+describe('loopzero-agents@8.0.0 — projecting the trust decision into the framework vocabulary', () => {
   // `TrustPosture['allows']` has one entry per DECLARED capability — the SDK builds it from the
   // catalog precisely so nothing is left ungated. A fixture with only the two keys this gate reads
   // is not a posture; it type-checks nowhere, and writing one taught me that the narrowing below is

@@ -42,7 +42,7 @@ export function createWorkflowTool(workflow: WorkflowLike, config: WorkflowToolC
   if (typeof runFn !== 'function') {
     throw new Error(
       'createWorkflowTool: the SDK does not expose a Workflow (expected an object with a run() method). ' +
-        'Pass a `Workflow.create(...).…build()` instance from @getloopscale/loopzero-sdk.',
+        'Pass a `Workflow.create(...).…build()` instance from loopzero-sdk.',
     )
   }
   // Open object by default so arbitrary workflow inputs pass through un-stripped.

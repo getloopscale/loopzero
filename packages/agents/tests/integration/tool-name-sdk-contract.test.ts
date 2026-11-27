@@ -9,7 +9,7 @@ import { ToolboxCapability, type ToolDeclaration } from '../../src/capability/to
 /**
  * Regression for getloopscale/loopzero#145 — a namespaced toolbox produced `ns.tool`, and the SDK
  * rejects the dot (`/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/`). A DOCUMENTED path never worked against a real
- * provider, and nothing caught it because every other suite here **mocks** `@getloopscale/loopzero-sdk`.
+ * provider, and nothing caught it because every other suite here **mocks** `loopzero-sdk`.
  *
  * This file deliberately does NOT mock the SDK. `Agent.create` validates tool names before it opens
  * any connection, so the real contract is exercised with a fake key and zero network.
@@ -31,7 +31,7 @@ class OpsTools {
 
 describe('tool name ↔ SDK contract (#145)', () => {
   it('a namespaced tool name is ACCEPTED by the real SDK validation', async () => {
-    const { Agent } = await import('@getloopscale/loopzero-sdk')
+    const { Agent } = await import('loopzero-sdk')
     const compiled = applyCapabilities([
       new ToolboxCapability(new OpsTools(), { namespace: 'ops' }),
     ])
@@ -92,7 +92,7 @@ describe('tool name ↔ SDK contract (#145)', () => {
  * (`rules/testing.md` § 4.1: a negative test that only asserts "it throws" passes even when the
  * message blames the wrong field).
  *
- * The rule set mirrors `@getloopscale/loopzero-sdk@4.1.0 › validateToolName`, which imposes THREE rules — not
+ * The rule set mirrors `loopzero-sdk@4.1.0 › validateToolName`, which imposes THREE rules — not
  * one. The previous fix for #145 replicated only the charset, so `namespace: 'mcp'` still produced
  * an agent that `Agent.create` rejects. That defect is what `reserved` covers here.
  */
@@ -166,7 +166,7 @@ describe('tool name minting validates at the mint point (M55)', () => {
 
   describe('the mirror is real, not invented', () => {
     it('the SDK rejects every name we reject', async () => {
-      const { Agent } = await import('@getloopscale/loopzero-sdk')
+      const { Agent } = await import('loopzero-sdk')
       const invalid = [
         'has space_deploy',
         'shell',
@@ -188,7 +188,7 @@ describe('tool name minting validates at the mint point (M55)', () => {
     })
 
     it('the SDK accepts every boundary name we accept', async () => {
-      const { Agent } = await import('@getloopscale/loopzero-sdk')
+      const { Agent } = await import('loopzero-sdk')
       for (const name of ['x_shell', 'mcpx_deploy', 'ops_deploy']) {
         await expect(
           Agent.create({

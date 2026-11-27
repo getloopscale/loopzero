@@ -1,5 +1,5 @@
-import { parseWireStream, readMessageStream } from '@getloopscale/loopzero-presenter/wire'
-import type { WireChunk, WireMessage } from '@getloopscale/loopzero-presenter/wire'
+import { parseWireStream, readMessageStream } from 'loopzero-presenter/wire'
+import type { WireChunk, WireMessage } from 'loopzero-presenter/wire'
 
 type UIMessage = WireMessage
 type UIMessageChunk = WireChunk
@@ -11,12 +11,12 @@ type UIMessageChunk = WireChunk
  * ## What changed, and why (plan `remove-ai-dependency`)
  *
  * This file used to be the ONLY runtime use of `ai` in the whole published surface — two
- * `await import('ai')` calls, measured in `@getloopscale/loopzero-agents@7.0.0/dist/chunk-FCGL2PEC.js`. It now
+ * `await import('ai')` calls, measured in `loopzero-agents@7.0.0/dist/chunk-FCGL2PEC.js`. It now
  * uses LoopZero's own wire module, so installing `loopzero` no longer pulls the ai-sdk. The FRAME
  * FORMAT is unchanged: an ai-sdk client still understands a LoopZero server and vice versa.
  *
  * The import is static again. It was dynamic only because `ai` was an OPTIONAL peer that an app
- * might not have installed; `@getloopscale/loopzero-presenter` is a real dependency, so there is nothing to defer.
+ * might not have installed; `loopzero-presenter` is a real dependency, so there is nothing to defer.
  *
  * ## The #136 workaround is gone with the thing it worked around
  *

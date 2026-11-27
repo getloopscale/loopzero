@@ -1,4 +1,4 @@
-import { diagnose, renderDiagnosis, secretPresence, type Check } from '@getloopscale/loopzero-agents/doctor'
+import { diagnose, renderDiagnosis, secretPresence, type Check } from 'loopzero-agents/doctor'
 
 /**
  * M84 — `loopzero doctor`: what will this installation actually DO?
@@ -15,7 +15,7 @@ import { diagnose, renderDiagnosis, secretPresence, type Check } from '@getloops
  *
  * ## The list lives here, the mechanism does not
  *
- * `diagnose` / `renderDiagnosis` / `Check` come from `@getloopscale/loopzero-agents/doctor`, because every product
+ * `diagnose` / `renderDiagnosis` / `Check` come from `loopzero-agents/doctor`, because every product
  * re-derives them identically. WHICH checks to run is what differs per product — so this file holds
  * the framework's own list, and a product composes its own on top.
  */
@@ -74,7 +74,7 @@ async function mcpCheck(projectRoot: string): Promise<Check> {
 
 /** Whether `.loopzero/agents/*.md` defines any subagent. */
 async function subagentCheck(projectRoot: string): Promise<Check> {
-  const { listSubagentNames } = await import('@getloopscale/loopzero-agents')
+  const { listSubagentNames } = await import('loopzero-agents')
   const names = await listSubagentNames(projectRoot)
   return names.length === 0
     ? { name: 'subagents', status: 'warn', detail: 'none defined in .loopzero/agents/' }

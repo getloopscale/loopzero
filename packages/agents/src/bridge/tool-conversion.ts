@@ -1,9 +1,9 @@
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import type { CustomTool } from 'loopzero-sdk'
 
 import type { CompiledTool } from './agent-compiler.js'
 
 /**
- * Normalize a pre-built `@getloopscale/loopzero-sdk` {@link CustomTool} to the internal
+ * Normalize a pre-built `loopzero-sdk` {@link CustomTool} to the internal
  * {@link CompiledTool} shape (issue #81). `CustomTool.handler` takes a narrower
  * `Record<string, unknown>` input than `CompiledTool.handler`'s `unknown`, so it cannot be
  * assigned directly (contravariance); this thin wrapper bridges the parameter. Runtime-safe:
@@ -23,7 +23,7 @@ export function toCompiledTool(tool: CustomTool): CompiledTool {
     ) => string | Promise<string>
   }
   // Copy EVERY own property other than the four known fields — string- and symbol-keyed, enumerable
-  // or not. Notably the `@getloopscale/loopzero-sdk/a2a` subagent credential-inheritance sink
+  // or not. Notably the `loopzero-sdk/a2a` subagent credential-inheritance sink
   // (`Symbol.for("loopzero.subagent.inheritCredentials")`), without which the SDK runtime can't hand the
   // parent's `apiKey` down to a delegated child (`provider_unresolved`). The wrapped handler still calls
   // the original tool's handler, so the sink (which mutates that handler's closure) stays effective.

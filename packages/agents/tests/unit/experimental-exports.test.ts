@@ -29,7 +29,7 @@ function fromReadme(): Record<string, string[]> {
   const b = text.indexOf('<!-- experimental-exports:end -->')
   if (a < 0 || b < a) throw new Error('README.md has no experimental-exports section')
   const out: Record<string, string[]> = {}
-  const prefix = '- `@getloopscale/loopzero-agents'
+  const prefix = '- `loopzero-agents'
   for (const raw of text.slice(a + start.length, b).split('\n')) {
     const line = raw.trim()
     if (!line.startsWith(prefix)) continue

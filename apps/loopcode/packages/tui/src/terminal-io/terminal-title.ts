@@ -1,5 +1,5 @@
 /**
- * The terminal window title: this app's wording over `@getloopscale/loopzero-tui`.
+ * The terminal window title: this app's wording over `loopzero-tui`.
  *
  * Sanitisation (`sanitizeTitle`), the TTY gate (`setTerminalTitle`) and the xterm title stack
  * (`pushTerminalTitle`) are the toolkit's. What stays here is the app's policy: the title is built
@@ -7,8 +7,8 @@
  * `setTerminalTitle` gets it — that call throws on a control byte, and a throw inside a React
  * effect over a cosmetic knob would take the session down. An empty result clears the title.
  */
-import type { OscSink } from '@getloopscale/loopzero-tui'
-import { pushTerminalTitle, sanitizeTitle, setTerminalTitle } from '@getloopscale/loopzero-tui'
+import type { OscSink } from 'loopzero-tui'
+import { pushTerminalTitle, sanitizeTitle, setTerminalTitle } from 'loopzero-tui'
 
 /** The title as it is safe to emit: no control characters, no whitespace runs, at most 240 chars. */
 export function titleText(raw: string): string {

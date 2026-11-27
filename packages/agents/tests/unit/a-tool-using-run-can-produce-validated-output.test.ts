@@ -22,8 +22,8 @@ import type { SdkAgentHandle } from '../../src/bridge/sdk-adapter.js'
  * ## The real gap
  *
  * `SdkAgentHandle` — what this layer serves to ACP, the delegation surfaces and the autonomous loop
- * — declared `send` and `dispose` and not `generate`. So a consumer of `@getloopscale/loopzero-agents` could reach
- * it only by importing `@getloopscale/loopzero-sdk` directly, which this layer's doctrine forbids. Same shape as
+ * — declared `send` and `dispose` and not `generate`. So a consumer of `loopzero-agents` could reach
+ * it only by importing `loopzero-sdk` directly, which this layer's doctrine forbids. Same shape as
  * the session store one item earlier: the capability existed, the door did not.
  *
  * The type half is what this file pins. A handle that forwards the method while the type omits it is

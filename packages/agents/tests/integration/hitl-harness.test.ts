@@ -21,7 +21,7 @@ import 'reflect-metadata'
 // `as never`; the assertion being made is about RUNTIME behaviour.
 import { readUIMessageStream } from 'ai'
 import { describe, expect, it, vi } from 'vitest'
-import type { WireChunk, WireChunk as UIMessageChunk } from '@getloopscale/loopzero-presenter/wire'
+import type { WireChunk, WireChunk as UIMessageChunk } from 'loopzero-presenter/wire'
 
 interface FakeEvent {
   type: string

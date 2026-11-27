@@ -17,6 +17,7 @@ const REPO = resolve(import.meta.dirname, '../..')
 function linkFramework(projectDir: string): void {
   const nodeModules = join(projectDir, 'node_modules')
   mkdirSync(nodeModules, { recursive: true })
+  mkdirSync(nodeModules, { recursive: true })
   symlinkSync(resolve(REPO, 'packages/loopzero'), join(nodeModules, 'loopzero'), 'dir')
 }
 

@@ -1,4 +1,4 @@
-import { CLEAR_SCREEN_AND_SCROLLBACK } from '@getloopscale/loopzero-tui/terminal'
+import { CLEAR_SCREEN_AND_SCROLLBACK } from 'loopzero-tui/terminal'
 import { randomUUID } from 'node:crypto'
 
 import { homedir } from 'node:os'
@@ -9,8 +9,8 @@ import {
   forkSessionBeforeUserTurn,
   readUserTurnPreviewsAsync,
 } from '@loopcode/agent/session'
-import { transcriptRootHint } from '@getloopscale/loopzero-agents/session'
-import { CLOSED_BACKTRACK } from '@getloopscale/loopzero-tui'
+import { transcriptRootHint } from 'loopzero-agents/session'
+import { CLOSED_BACKTRACK } from 'loopzero-tui'
 
 /** `selected` of an armed ladder with nothing chosen yet — the framework's own value. */
 export const SENTINEL = CLOSED_BACKTRACK.selected

@@ -11,7 +11,7 @@ describe('loopzero start on SIGTERM, with a job in progress', () => {
 
   // Shutdown imports these lazily; loading them first keeps that real I/O out of the fake clock.
   beforeAll(async () => {
-    await import('@getloopscale/loopzero-sdk').catch(() => null)
+    await import('loopzero-sdk').catch(() => null)
     await import('../../packages/loopzero/src/server/storage/storage-manager')
     await import('../../packages/loopzero/src/server/observability-bootstrap')
   })

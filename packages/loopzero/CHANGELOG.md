@@ -4,10 +4,10 @@
 
 ### Patch Changes
 
-- 6b21aee: Widen the declared `@getloopscale/loopzero-sdk` range to `<16`, so these packages install next to SDK 14 and 15 (15.2.0 is the one tested).
+- 6b21aee: Widen the declared `loopzero-sdk` range to `<16`, so these packages install next to SDK 14 and 15 (15.2.0 is the one tested).
 - Updated dependencies [6b21aee]
-  - @getloopscale/loopzero-agents@17.6.1
-  - @getloopscale/loopzero-presenter@0.18.3
+  - loopzero-agents@17.6.1
+  - loopzero-presenter@0.18.3
 
 ## 0.87.0
 
@@ -17,12 +17,12 @@
 
 ### Patch Changes
 
-- 0c21fb4: The declared `@getloopscale/loopzero-sdk` range now admits 12.x, which adds log export to `registerTelemetry`.
-- e600f00: Widen the declared `@getloopscale/loopzero-sdk` range to `<14`, so SDK 12 and 13 are admitted (#2861).
+- 0c21fb4: The declared `loopzero-sdk` range now admits 12.x, which adds log export to `registerTelemetry`.
+- e600f00: Widen the declared `loopzero-sdk` range to `<14`, so SDK 12 and 13 are admitted (#2861).
 - 71e1ff0: `hashedSessionScope` from `loopzero/server/http` hashes with Web Crypto and returns a promise, and `createHostedChat` awaits a `sessionScope` that returns one, so `loopzero/server` no longer imports `node:crypto`.
-- 3cf41ee: The `@getloopscale/loopzero-sdk` peer range is widened to `<13`, so `@getloopscale/loopzero-sdk@12.0.0` is supported. The capability map is measured against it, and LoopBot flushes its output mask through the `flush` of the `wrapStreams` handle that 12.0.0 adds.
+- 3cf41ee: The `loopzero-sdk` peer range is widened to `<13`, so `loopzero-sdk@12.0.0` is supported. The capability map is measured against it, and LoopBot flushes its output mask through the `flush` of the `wrapStreams` handle that 12.0.0 adds.
 - 8198202: An offsite download validates the manifest and each file's size and checksum before writing it, and `mountAgent` answers a failed credential resolution with a fixed message and code instead of the resolver's text.
-- a5df6cd: `@getloopscale/loopzero-agents/commands` exports `sessionsGcCommand`, `parseSessionsGcArgs`, `formatGcPlan` and `formatGcJson`: the `sessions gc` command with a dry-run default, `--apply`, age and keep bounds, and a JSON or human report. `loopzero agent sessions gc` now uses it.
+- a5df6cd: `loopzero-agents/commands` exports `sessionsGcCommand`, `parseSessionsGcArgs`, `formatGcPlan` and `formatGcJson`: the `sessions gc` command with a dry-run default, `--apply`, age and keep bounds, and a JSON or human report. `loopzero agent sessions gc` now uses it.
 - b219263: The served agent routes resolve a `skills` resolver through `resolveSkillsSettings`, so a resolver that returns an SDK `SkillsSettings` object no longer throws.
 - Updated dependencies [174ffe1]
 - Updated dependencies [4240677]
@@ -67,24 +67,24 @@
 - Updated dependencies [894aa62]
 - Updated dependencies [049512b]
 - Updated dependencies [f95f007]
-  - @getloopscale/loopzero-agents@17.5.0
-  - @getloopscale/loopzero-presenter@0.18.2
+  - loopzero-agents@17.5.0
+  - loopzero-presenter@0.18.2
 
 ## 0.86.1
 
 ### Patch Changes
 
-- 194e124: Widen the `@getloopscale/loopzero-sdk` range to `<12` so projects on SDK 10 and 11 install without `--force`.
+- 194e124: Widen the `loopzero-sdk` range to `<12` so projects on SDK 10 and 11 install without `--force`.
 - Updated dependencies [17bb676]
 - Updated dependencies [194e124]
-  - @getloopscale/loopzero-agents@17.4.1
-  - @getloopscale/loopzero-presenter@0.18.1
+  - loopzero-agents@17.4.1
+  - loopzero-presenter@0.18.1
 
 ## 0.86.0
 
 ### Minor Changes
 
-- 69eb280: Admit `@getloopscale/loopzero-sdk` 6 through 9: the ranges are now `>=5.32.0 <10`, so npm installs these packages next to the current SDK without `--legacy-peer-deps`. The boot-time SDK compatibility check reads the bounded range, accepting 9 and refusing 10.
+- 69eb280: Admit `loopzero-sdk` 6 through 9: the ranges are now `>=5.32.0 <10`, so npm installs these packages next to the current SDK without `--legacy-peer-deps`. The boot-time SDK compatibility check reads the bounded range, accepting 9 and refusing 10.
 
 ### Patch Changes
 
@@ -112,16 +112,16 @@
 - Updated dependencies [50aa29d]
 - Updated dependencies [2bf24a3]
 - Updated dependencies [69eb280]
-  - @getloopscale/loopzero-agents@17.4.0
-  - @getloopscale/loopzero-http@2.10.0
+  - loopzero-agents@17.4.0
+  - loopzero-http@2.10.0
 
 ## 0.85.2
 
 ### Patch Changes
 
 - Updated dependencies [88d3d87]
-  - @getloopscale/loopzero-presenter@0.18.0
-  - @getloopscale/loopzero-agents@17.3.1
+  - loopzero-presenter@0.18.0
+  - loopzero-agents@17.3.1
 
 ## 0.85.1
 
@@ -133,20 +133,20 @@
 
 ### Minor Changes
 
-- 5e2d8c1: Pending `@HumanInTheLoop` approvals can now survive a restart and be answered from another instance. `createFileApprovalStore(dir)`, `createDurableApprovalRegistry(store)` and `configureApprovalRegistry(registry)` are exported from `loopzero/server/agent`; with a durable registry a gated call is recorded and the run ends deferred, and `POST /api/agents/<name>/approve/<id>` resumes the session with the decision (an expired record is settled by its `onTimeout`, an unknown `schemaVersion` answers 409). The in-process registry stays the default. `@getloopscale/loopzero-agents`: `streamAgentUIMessages` accepts `hitl.onDefer` and `toolDecisions`, and the HITL plugin does not gate a call a person already approved on resume.
+- 5e2d8c1: Pending `@HumanInTheLoop` approvals can now survive a restart and be answered from another instance. `createFileApprovalStore(dir)`, `createDurableApprovalRegistry(store)` and `configureApprovalRegistry(registry)` are exported from `loopzero/server/agent`; with a durable registry a gated call is recorded and the run ends deferred, and `POST /api/agents/<name>/approve/<id>` resumes the session with the decision (an expired record is settled by its `onTimeout`, an unknown `schemaVersion` answers 409). The in-process registry stays the default. `loopzero-agents`: `streamAgentUIMessages` accepts `hitl.onDefer` and `toolDecisions`, and the HITL plugin does not gate a call a person already approved on resume.
 - 1ce4f22: `handleMcpToolsJsonRpc`, `handleMcpJsonRpc` and `handleMcpStdioLine` take an optional `McpToolsOptions` (`plugins`, `hookContext`). The `pre_tool_call` hooks of those plugins run before each MCP `tools/call`; a block or a throwing hook answers with `isError: true` and the tool does not run. `tools/list` is unchanged.
 
 ### Patch Changes
 
-- 58b577e: Require `@getloopscale/loopzero-sdk` ^5.32.0, which exports `runPreToolCall`.
+- 58b577e: Require `loopzero-sdk` ^5.32.0, which exports `runPreToolCall`.
 - e562c5f: Generated Deno cron entries encode names, schedules and paths as string literals, and the foreign-surface reader checks and reads one open descriptor.
-- 1e069ee: Raise the `@getloopscale/loopzero-sdk` floor to 5.32.0, the release the HITL defer veto ships in (#1959).
+- 1e069ee: Raise the `loopzero-sdk` floor to 5.32.0, the release the HITL defer veto ships in (#1959).
 - Updated dependencies [58b577e]
 - Updated dependencies [e562c5f]
 - Updated dependencies [5e2d8c1]
 - Updated dependencies [1e069ee]
 - Updated dependencies [8c164e6]
-  - @getloopscale/loopzero-agents@17.1.0
+  - loopzero-agents@17.1.0
 
 ## 0.84.0
 
@@ -233,9 +233,9 @@
 - Updated dependencies [45f7995]
 - Updated dependencies [5a98849]
 - Updated dependencies [b8935bf]
-  - @getloopscale/loopzero-agents@17.0.0
-  - @getloopscale/loopzero-http@2.8.0
-  - @getloopscale/loopzero-presenter@0.17.0
+  - loopzero-agents@17.0.0
+  - loopzero-http@2.8.0
+  - loopzero-presenter@0.17.0
 
 ## 0.83.1
 
@@ -249,9 +249,9 @@
 - Updated dependencies [1c93a6d]
 - Updated dependencies [72370bb]
 - Updated dependencies [6e1791d]
-  - @getloopscale/loopzero-agents@16.13.0
-  - @getloopscale/loopzero-http@2.7.0
-  - @getloopscale/loopzero-presenter@0.16.0
+  - loopzero-agents@16.13.0
+  - loopzero-http@2.7.0
+  - loopzero-presenter@0.16.0
 
 ## 0.83.0
 
@@ -270,9 +270,9 @@
 - Updated dependencies [c46c058]
 - Updated dependencies [8d53eb9]
 - Updated dependencies [8f1f165]
-  - @getloopscale/loopzero-agents@16.10.0
-  - @getloopscale/loopzero-http@2.6.0
-  - @getloopscale/loopzero-presenter@0.15.0
+  - loopzero-agents@16.10.0
+  - loopzero-http@2.6.0
+  - loopzero-presenter@0.15.0
 
 ## 0.82.0
 
@@ -294,8 +294,8 @@
 - Updated dependencies [36444c2]
 - Updated dependencies [3811739]
 - Updated dependencies [8d43d6a]
-  - @getloopscale/loopzero-agents@16.9.0
-  - @getloopscale/loopzero-presenter@0.14.0
+  - loopzero-agents@16.9.0
+  - loopzero-presenter@0.14.0
 
 ## 0.81.0
 
@@ -306,14 +306,14 @@
 ### Patch Changes
 
 - Updated dependencies [27de3e9]
-  - @getloopscale/loopzero-presenter@0.13.0
-  - @getloopscale/loopzero-agents@16.8.1
+  - loopzero-presenter@0.13.0
+  - loopzero-agents@16.8.1
 
 ## 0.80.2
 
 ### Patch Changes
 
-- ee2cf60: `SUPPORTED_SDK_RANGE` now mirrors the `^5.17.0` peer floor, so `loopzero start` refuses `@getloopscale/loopzero-sdk` 4.x and 5.0 to 5.15.2 at boot instead of failing on the first agent request.
+- ee2cf60: `SUPPORTED_SDK_RANGE` now mirrors the `^5.17.0` peer floor, so `loopzero start` refuses `loopzero-sdk` 4.x and 5.0 to 5.15.2 at boot instead of failing on the first agent request.
 - Updated dependencies [8742832]
 - Updated dependencies [5d55198]
 - Updated dependencies [82e9aa1]
@@ -322,17 +322,17 @@
 - Updated dependencies [f24d02c]
 - Updated dependencies [2aacc53]
 - Updated dependencies [5d55198]
-  - @getloopscale/loopzero-agents@16.6.0
-  - @getloopscale/loopzero-http@2.5.0
-  - @getloopscale/loopzero-presenter@0.12.0
+  - loopzero-agents@16.6.0
+  - loopzero-http@2.5.0
+  - loopzero-presenter@0.12.0
 
 ## 0.80.1
 
 ### Patch Changes
 
-- 90e7844: The `@getloopscale/loopzero-sdk` peer floor is now `^5.17.0`, matching `@getloopscale/loopzero-agents`, which needs the SDK's E2B exports.
+- 90e7844: The `loopzero-sdk` peer floor is now `^5.17.0`, matching `loopzero-agents`, which needs the SDK's E2B exports.
 - Updated dependencies [24f9a0e]
-  - @getloopscale/loopzero-agents@16.5.1
+  - loopzero-agents@16.5.1
 
 ## 0.80.0
 
@@ -342,13 +342,13 @@
 
 ### Patch Changes
 
-- 42b14d3: `@getloopscale/loopzero-agents` adds three things an agent uses inside its own turn. `@getloopscale/loopzero-agents/code-mode` exports `createCodeMode`, moved from `loopzero`. A script that calls tools as `api.<name>(input)` returns only its result to the model, and every call still passes the required permission gate. `@getloopscale/loopzero-agents/code-mode-quickjs` exports `createQuickJsSandbox`, which runs each script in a fresh QuickJS-WASM runtime with nothing of the host visible (no `require`, `process`, `fetch` or timers). A run is bounded at 10 s wall clock (host calls included), 32 MiB of memory and 16 api calls. Every failure is a typed `CodeModeSandboxError` whose `code` is `script_error`, `timeout`, `memory_limit`, `call_limit` `unserialisable_result` or `cancelled`. A run ends with `cancelled` when the `signal` passed to `Sandbox.run(code, api, { signal })` aborts, and each host call receives a signal of its own that aborts when the run ends for any reason, so a tool still in flight after a timeout is told to stop. `createCodeMode`'s tool forwards the run's `ctx.signal` to the sandbox and to each tool a script calls. Its two VM packages, `quickjs-emscripten-core` and `@jitl/quickjs-wasmfile-release-sync` at 0.32.0, are optional peers, and no other entry point loads them. `@getloopscale/loopzero-agents/tools` adds `createDelegateAllTool`, `delegate_all`: 1 to 4 delegations started together and answered together in input order. A refused task comes back as `{ agent, ok: false, error, message }` beside the others, and the same `defaults` apply to each task, so a `budget` bounds each task, not the call. It hands the run's `ctx.signal` to each `DelegationPort`, whose `run(message, { signal })` takes it as an optional second argument. (B-386)
+- 42b14d3: `loopzero-agents` adds three things an agent uses inside its own turn. `loopzero-agents/code-mode` exports `createCodeMode`, moved from `loopzero`. A script that calls tools as `api.<name>(input)` returns only its result to the model, and every call still passes the required permission gate. `loopzero-agents/code-mode-quickjs` exports `createQuickJsSandbox`, which runs each script in a fresh QuickJS-WASM runtime with nothing of the host visible (no `require`, `process`, `fetch` or timers). A run is bounded at 10 s wall clock (host calls included), 32 MiB of memory and 16 api calls. Every failure is a typed `CodeModeSandboxError` whose `code` is `script_error`, `timeout`, `memory_limit`, `call_limit` `unserialisable_result` or `cancelled`. A run ends with `cancelled` when the `signal` passed to `Sandbox.run(code, api, { signal })` aborts, and each host call receives a signal of its own that aborts when the run ends for any reason, so a tool still in flight after a timeout is told to stop. `createCodeMode`'s tool forwards the run's `ctx.signal` to the sandbox and to each tool a script calls. Its two VM packages, `quickjs-emscripten-core` and `@jitl/quickjs-wasmfile-release-sync` at 0.32.0, are optional peers, and no other entry point loads them. `loopzero-agents/tools` adds `createDelegateAllTool`, `delegate_all`: 1 to 4 delegations started together and answered together in input order. A refused task comes back as `{ agent, ok: false, error, message }` beside the others, and the same `defaults` apply to each task, so a `budget` bounds each task, not the call. It hands the run's `ctx.signal` to each `DelegationPort`, whose `run(message, { signal })` takes it as an optional second argument. (B-386)
 
-  `loopzero/server/agent` keeps every export name. Its `code-mode` module now re-exports `@getloopscale/loopzero-agents/code-mode`, so `createCodeMode` takes the SDK's `CustomTool` (a loopzero tool is still accepted). Its `tool.handler` still resolves to a `string` (the new `CodeModeTool` type). `CodeModePermissionDeniedError` now extends `LoopZeroAgentError`, with `code: 'CODE_MODE_PERMISSION_DENIED'` and `isRetryable: false`. Its name and message are unchanged.
+  `loopzero/server/agent` keeps every export name. Its `code-mode` module now re-exports `loopzero-agents/code-mode`, so `createCodeMode` takes the SDK's `CustomTool` (a loopzero tool is still accepted). Its `tool.handler` still resolves to a `string` (the new `CodeModeTool` type). `CodeModePermissionDeniedError` now extends `LoopZeroAgentError`, with `code: 'CODE_MODE_PERMISSION_DENIED'` and `isRetryable: false`. Its name and message are unchanged.
 
-- a08d373: The `@getloopscale/loopzero-sdk` floor is now 5.14.0, in `@getloopscale/loopzero-agents`, `loopzero` and the `create-loopzero` template. LoopBot's plugin install (`installPlugin`, B-391) needs the SDK to import a trusted manifest entry, which 5.14.0 added; the bottom-of-range install now agrees with the root override.
-- dee3337: The `@getloopscale/loopzero-sdk` floor is now 5.15.1, in `@getloopscale/loopzero-agents`, `loopzero` and the `create-loopzero` template. 5.15.1 recovers several Gemini `<ctrl42>call` calls under one marker and keeps that text out of `text_delta` while streaming. `@getloopscale/loopzero-agents/persistence` now re-exports `SqliteSessionStore` and `SqliteSessionStoreOptions`, and `@getloopscale/loopzero-agents/sandbox` re-exports `DockerSandbox`, `DockerRunner`, `DockerRunResult` and `DockerSandboxConfig`, which the SDK added in 5.15.0.
-- ef05872: The `@getloopscale/loopzero-sdk` floor is now 5.15.3, in `@getloopscale/loopzero-agents`, `loopzero` and the `create-loopzero` template. 5.15.3 bounds the wait for a model response's headers (30 s by default), so a request whose response never starts fails with a retryable `NetworkError` and is retried, instead of holding the turn for up to 300 s.
+- a08d373: The `loopzero-sdk` floor is now 5.14.0, in `loopzero-agents`, `loopzero` and the `create-loopzero` template. LoopBot's plugin install (`installPlugin`, B-391) needs the SDK to import a trusted manifest entry, which 5.14.0 added; the bottom-of-range install now agrees with the root override.
+- dee3337: The `loopzero-sdk` floor is now 5.15.1, in `loopzero-agents`, `loopzero` and the `create-loopzero` template. 5.15.1 recovers several Gemini `<ctrl42>call` calls under one marker and keeps that text out of `text_delta` while streaming. `loopzero-agents/persistence` now re-exports `SqliteSessionStore` and `SqliteSessionStoreOptions`, and `loopzero-agents/sandbox` re-exports `DockerSandbox`, `DockerRunner`, `DockerRunResult` and `DockerSandboxConfig`, which the SDK added in 5.15.0.
+- ef05872: The `loopzero-sdk` floor is now 5.15.3, in `loopzero-agents`, `loopzero` and the `create-loopzero` template. 5.15.3 bounds the wait for a model response's headers (30 s by default), so a request whose response never starts fails with a retryable `NetworkError` and is retried, instead of holding the turn for up to 300 s.
 - Updated dependencies [be2ce10]
 - Updated dependencies [42b14d3]
 - Updated dependencies [ef5a02e]
@@ -362,9 +362,9 @@
 - Updated dependencies [a08d373]
 - Updated dependencies [dee3337]
 - Updated dependencies [ef05872]
-  - @getloopscale/loopzero-agents@16.4.0
-  - @getloopscale/loopzero-http@2.4.0
-  - @getloopscale/loopzero-presenter@0.11.0
+  - loopzero-agents@16.4.0
+  - loopzero-http@2.4.0
+  - loopzero-presenter@0.11.0
 
 ## 0.79.0
 
@@ -376,9 +376,9 @@
 
 ### Patch Changes
 
-- dee6684: `loopzero` requires `@getloopscale/loopzero-sdk` ^5.13.0, the floor its `@getloopscale/loopzero-agents` now declares for the sandbox surface (`shellEscapePosix`, `SandboxBackend.dispose` and `networkPolicy`) (#1130, #1131).
+- dee6684: `loopzero` requires `loopzero-sdk` ^5.13.0, the floor its `loopzero-agents` now declares for the sandbox surface (`shellEscapePosix`, `SandboxBackend.dispose` and `networkPolicy`) (#1130, #1131).
 - Updated dependencies [dee6684]
-  - @getloopscale/loopzero-agents@16.2.0
+  - loopzero-agents@16.2.0
 
 ## 0.78.0
 
@@ -416,9 +416,9 @@
 
 - e2dc4e5: `loopzero build` no longer deletes the agent context in `.loopzero/`. It emptied the whole directory before writing its output there, so the first build of a fresh scaffold removed `LOOPZERO.md`, `rules/` and `personalities/`. The build now keeps `LOOPZERO.md`, `rules/`, `personalities/`, `skills/`, `agents/`, `commands/` and `hooks.json`, plus local agent state such as `memory/`, `LOOPZERO.local.md` and `mcp-tokens.json`. (#1079)
 - ef7574b: The Dockerfile `loopzero docker` writes builds and runs a create-loopzero scaffold. It ran `npx loopzero build`, which installed and ran the unrelated npm package `loopzero` and failed the image build; it now calls `./node_modules/.bin/loopzero` for `build` and `start`. The runner stage copies the top-level directory of the configured `serverDir` and `agentsDir` (`src` in the scaffold) instead of a hardcoded `server/`, copies `pnpm-workspace.yaml` for pnpm projects, and sets `HOST=0.0.0.0` so the server answers outside the container. The generated `.dockerignore` sends the agent context in `.loopzero/` to the build and keeps local agent state and old build output out. (#1069)
-- 9bd0f95: `loopzero add` installs the first-party plugins, by scoped name (`loopzero add @getloopscale/loopzero-plugin-db-drizzle`) or short name (`loopzero add plugin-db-drizzle`): canvas, copilot, db-drizzle, email, forms, payments, realtime and voice. The help text and the Plugins page documented `loopzero add @getloopscale/loopzero-plugin-payments`, but the whitelist held only the five bundled build targets and the name check refused every scoped name. Other scopes are still refused. (#1076)
+- 9bd0f95: `loopzero add` installs the first-party plugins, by scoped name (`loopzero add loopzero-plugin-db-drizzle`) or short name (`loopzero add plugin-db-drizzle`): canvas, copilot, db-drizzle, email, forms, payments, realtime and voice. The help text and the Plugins page documented `loopzero add loopzero-plugin-payments`, but the whitelist held only the five bundled build targets and the name check refused every scoped name. Other scopes are still refused. (#1076)
 - Updated dependencies [0ea22e5]
-  - @getloopscale/loopzero-http@2.3.1
+  - loopzero-http@2.3.1
 
 ## 0.77.0
 
@@ -437,15 +437,15 @@
 
 ### Patch Changes
 
-- 952e4c2: `loopzero generate controller` names every package a controller build needs that the project's `package.json` does not declare: `@getloopscale/loopzero-http` and `reflect-metadata`, plus `@swc/core` as a dev dependency. It prints the install command for the project's package manager, read from its lockfile. It used to check whether `@getloopscale/loopzero-http` resolved, and in an npm-installed scaffold it always does because `loopzero` depends on it, so the notice never appeared and `loopzero build` failed on the missing `@swc/core`. (#986)
+- 952e4c2: `loopzero generate controller` names every package a controller build needs that the project's `package.json` does not declare: `loopzero-http` and `reflect-metadata`, plus `@swc/core` as a dev dependency. It prints the install command for the project's package manager, read from its lockfile. It used to check whether `loopzero-http` resolved, and in an npm-installed scaffold it always does because `loopzero` depends on it, so the notice never appeared and `loopzero build` failed on the missing `@swc/core`. (#986)
 
 ## 0.76.2
 
 ### Patch Changes
 
-- a71ab34: `loopzero generate ws` writes a handler built with `websocket()` from `loopzero/server/define`. The old file imported `defineWebSocket` from `loopzero/server`, which no public entry point exports, so it failed to load and the socket closed on connect. `loopzero generate controller` writes a controller that `loopzero build` accepts: `@Controller()` serves it at `/api/<name>`, and a generated guard refuses every request with 403 until you replace it with your own guard or `@Public()`. The old `@Controller('<name>')` with no access decision failed the build twice, once for a prefix the runtime never routes to and once for an undeclared access decision. When the project does not depend on `@getloopscale/loopzero-http`, which the scaffold does not install, `generate controller` says so and prints the install command. The route, action, agent, toolbox and sandbox templates import from `loopzero/server/define` instead of the deprecated `loopzero/server` entry. (#986)
+- a71ab34: `loopzero generate ws` writes a handler built with `websocket()` from `loopzero/server/define`. The old file imported `defineWebSocket` from `loopzero/server`, which no public entry point exports, so it failed to load and the socket closed on connect. `loopzero generate controller` writes a controller that `loopzero build` accepts: `@Controller()` serves it at `/api/<name>`, and a generated guard refuses every request with 403 until you replace it with your own guard or `@Public()`. The old `@Controller('<name>')` with no access decision failed the build twice, once for a prefix the runtime never routes to and once for an undeclared access decision. When the project does not depend on `loopzero-http`, which the scaffold does not install, `generate controller` says so and prints the install command. The route, action, agent, toolbox and sandbox templates import from `loopzero/server/define` instead of the deprecated `loopzero/server` entry. (#986)
 - Updated dependencies [cbb431c]
-  - @getloopscale/loopzero-agents@16.1.1
+  - loopzero-agents@16.1.1
 
 ## 0.76.1
 
@@ -488,13 +488,13 @@
 ### Patch Changes
 
 - 003baec: The OpenAPI emitter writes a union of plain primitives (`z.union([z.string(), z.number()])`) as `oneOf: [{ type: 'string' }, { type: 'number' }]` again, with `nullable: true` when the union is nullable. From zod 4.6, `z.toJSONSchema` returns such a union as a type array (`type: ['string', 'number']`), which OpenAPI 3.0 does not accept, and the emitter passed it through unchanged.
-- edd5673: `loopzero` declares `@getloopscale/loopzero-sdk` `^5.11.0` as its optional peer, the floor its dependency `@getloopscale/loopzero-agents` already requires. The peer read `^5.9.2`, so an app on SDK 5.9 or 5.10 satisfied it and npm installed a second SDK copy under `@getloopscale/loopzero-agents`. An app on SDK 5.9 or 5.10 now gets a peer warning and must upgrade to 5.11.0. (B-412)
+- edd5673: `loopzero` declares `loopzero-sdk` `^5.11.0` as its optional peer, the floor its dependency `loopzero-agents` already requires. The peer read `^5.9.2`, so an app on SDK 5.9 or 5.10 satisfied it and npm installed a second SDK copy under `loopzero-agents`. An app on SDK 5.9 or 5.10 now gets a peer warning and must upgrade to 5.11.0. (B-412)
 - a2d97e3: `loopzero` requires vite `^7.3.7`, the first 7.x release with GHSA-587h-7wmj-h5pm fixed (vite 7.0.0 to 7.3.6 bundles a launch-editor with a high-severity advisory). The range read `^7.0.0`, so an app could install a vulnerable vite; an app on vite 7.0 to 7.3.6 now gets 7.3.7 on install. (B-560)
 - Updated dependencies [159d559]
 - Updated dependencies [8617aa5]
 - Updated dependencies [72cff7f]
 - Updated dependencies [0e692a2]
-  - @getloopscale/loopzero-agents@16.1.0
+  - loopzero-agents@16.1.0
 
 ## 0.75.0
 
@@ -513,9 +513,9 @@
   **Migration:** a schedule generated earlier into a stray `agents/schedules/` directory is not moved for you. Move it to `<agentsDir>/schedules/`, or regenerate it.
 
 - 0614614: An ACP agent started through a launcher no longer outlives the call. `NodeAcpTransport` signalled only the process it spawned, so when the configured command was a launcher (`npx`, `pnpm dlx`, a shell script), closing ended the launcher and left the real agent running, orphaned, after the call returned. On Linux and macOS the agent now runs in its own process group, and closing sends SIGTERM and then SIGKILL to the whole group and waits until every process in it has exited. On Windows the transport still signals only the spawned process. (B-408)
-- 03fb5f9: An ACP tool call survives an agent that misbehaves on its channel, and it no longer returns while its agent is still running. A line on the agent's stdout that is not JSON, such as a startup banner or a log line, used to throw out of the stream listener as an uncaught exception that ended the host process; it now rejects the call with `AcpProtocolError` from `@getloopscale/loopzero-agents` (code `ACP_PROTOCOL_ERROR`, carrying the offending `line`) and the agent is stopped. Stdout is decoded with a streaming UTF-8 decoder, so a multibyte character split across two chunks reaches the reply intact instead of as two U+FFFD characters. `NodeAcpTransport.close()` now returns a promise: it sends SIGTERM, waits up to 2 seconds for the process to exit, then sends SIGKILL and waits for that exit, and the tool call awaits it, so an agent that ignores SIGTERM is gone when the call returns. `AcpToolTransport.close` may return `void` or a promise; a transport whose `close` returns `void` still works. (B-408)
+- 03fb5f9: An ACP tool call survives an agent that misbehaves on its channel, and it no longer returns while its agent is still running. A line on the agent's stdout that is not JSON, such as a startup banner or a log line, used to throw out of the stream listener as an uncaught exception that ended the host process; it now rejects the call with `AcpProtocolError` from `loopzero-agents` (code `ACP_PROTOCOL_ERROR`, carrying the offending `line`) and the agent is stopped. Stdout is decoded with a streaming UTF-8 decoder, so a multibyte character split across two chunks reaches the reply intact instead of as two U+FFFD characters. `NodeAcpTransport.close()` now returns a promise: it sends SIGTERM, waits up to 2 seconds for the process to exit, then sends SIGKILL and waits for that exit, and the tool call awaits it, so an agent that ignores SIGTERM is gone when the call returns. `AcpToolTransport.close` may return `void` or a promise; a transport whose `close` returns `void` still works. (B-408)
 - aeb4aba: `AcpTransport` gains an optional `onClose(listener)`, through which a transport reports a channel that closed on its own (the agent process exited or failed). `AcpClient` registers on it: when it fires, every request in flight rejects with the new `AcpConnectionClosedError`, whose message names the cause and whose `cause` is the error the transport reported, and every later request rejects with the same error without being sent. A transport without `onClose` behaves as before. In `loopzero`, `AcpToolTransport` now inherits that `onClose` instead of redeclaring it, so its listener receives an `Error`; `NodeAcpTransport` still reports an `AcpTransportClosedError`, and a plain `AcpTransport` still fits where an `AcpToolTransport` is expected. (B-434)
-- f285321: An ACP tool call whose agent writes a stdout line that is JSON but not a JSON-RPC message (a scalar such as `42`, or an object that is neither a response, a request nor a notification) now rejects with `AcpProtocolError` from `@getloopscale/loopzero-agents` (code `ACP_PROTOCOL_ERROR`, carrying the offending `line`) and ends the agent, as a non-JSON line already did. A scalar used to reach the caller as a plain `Error` reading "the agent refused initialize", and a wrong-shaped object was dropped.
+- f285321: An ACP tool call whose agent writes a stdout line that is JSON but not a JSON-RPC message (a scalar such as `42`, or an object that is neither a response, a request nor a notification) now rejects with `AcpProtocolError` from `loopzero-agents` (code `ACP_PROTOCOL_ERROR`, carrying the offending `line`) and ends the agent, as a non-JSON line already did. A scalar used to reach the caller as a plain `Error` reading "the agent refused initialize", and a wrong-shaped object was dropped.
 - 166d8ea: An ACP tool call opens a session before prompting. The tool returned by `createACPTool` sent a single `session/prompt` and read `result.text`, so an ACP agent that enforces the protocol refused the call, and even a tolerant one gave back an empty string, because ACP streams the reply as `session/update` notifications. Each call now sends `initialize`, `session/new` and `session/prompt`, and returns the text of the `agent_message_chunk` updates for its session. A step the agent refuses rejects with an error that names the method, and nothing after it is sent. A `session/request_permission` request is still decided by `onPermissionRequest`, but the reply on the wire is now an ACP `outcome` (`selected` with the option chosen by kind, or `cancelled`) instead of `{ granted }`. `AcpClient` gains `onNotification(method, handler)`, which delivers JSON-RPC notifications to a registered handler.
 - 1ff0434: An ACP tool call releases the agent process it spawned, and a failing agent rejects the call instead of crashing the host or hanging it. The tool returned by `createACPTool` started a coding-agent process on every call and never ended it, so each call left one more process running. It now closes its transport when the call ends, on a reply, a refused step or an error. `NodeAcpTransport` listens for the process failing, its stdin breaking and the process exiting, so a command that does not exist rejects the call with `AcpTransportClosedError` naming the command, where it used to throw an uncaught `ENOENT` that took the host down, and an agent that exits mid-turn rejects with the same error and its exit code instead of leaving the call pending forever. Each request of the turn now has a timeout, `timeoutMs` in `AcpToolConfig` (default `DEFAULT_ACP_TIMEOUT_MS`, ten minutes); an agent that does not answer within it rejects the call with `AcpRequestTimeoutError`, naming the method. A `timeoutMs` that is not a positive finite number is refused when the tool is created. `AcpToolTransport` types a factory transport that can be closed and can report closing; a plain `AcpTransport` still works.
 - b2e3fc8: An ACP tool call stops when its run is cancelled. The handler of the tool `createACPTool` returns ignored the run's `AbortSignal` (`ctx.signal`), so a cancelled run left the call pending and the coding agent running until the request timeout, ten minutes by default. The call now rejects with the signal's abort reason as soon as the run is cancelled and closes the agent process the same way it does after a reply or an error, and a run already cancelled when the tool is called starts no agent. (B-408)
@@ -544,7 +544,7 @@
 - Updated dependencies [b8cb6c4]
 - Updated dependencies [c8e7f87]
 - Updated dependencies [cd10c2a]
-  - @getloopscale/loopzero-agents@16.0.0
+  - loopzero-agents@16.0.0
 
 ## 0.74.5
 
@@ -560,7 +560,7 @@
   compiled object parsing in the browser; the server is unaffected. (#937)
 
 - Updated dependencies [1eb358e]
-  - @getloopscale/loopzero-agents@15.1.0
+  - loopzero-agents@15.1.0
 
 ## 0.74.4
 
@@ -590,7 +590,7 @@
 
   Three defects found by exercising all nine `VALID_TARGETS` from one `create-loopzero` scaffold installed from npm. None was reachable by the test suite: two needed a scaffold rather than this repository, and one needed the platform.
 
-  **Cloudflare could not bundle a scaffold at all.** `@getloopscale/loopzero-sdk` reaches its optional storage backends through `overrides?.betterSqlite3?.() ?? import('better-sqlite3')`. The override seam is correct and the fallback is statically resolvable, so wrangler's esbuild resolved it at BUILD time and a project that never installed the package failed before a request existed — `Could not resolve "better-sqlite3"`. `my-test` in this repository deployed throughout because it resolves those names through the workspace.
+  **Cloudflare could not bundle a scaffold at all.** `loopzero-sdk` reaches its optional storage backends through `overrides?.betterSqlite3?.() ?? import('better-sqlite3')`. The override seam is correct and the fallback is statically resolvable, so wrangler's esbuild resolved it at BUILD time and a project that never installed the package failed before a request existed — `Could not resolve "better-sqlite3"`. `my-test` in this repository deployed throughout because it resolves those names through the workspace.
 
   The generated `wrangler.toml` now carries an `[alias]` table DERIVED from every direct dependency's `peerDependenciesMeta.<name>.optional`, each absent one pointing at a stub that throws and names the remedy. Derived rather than listed: the first attempt hardcoded the three names a grep produced and was already incomplete, since the SDK declares seven optional peers and `@lancedb/lancedb` was not among them. An installed optional peer is left alone, so the table shrinks by itself when a consumer adds one.
 
@@ -618,7 +618,7 @@
 
   Deno refuses an npm version published inside a 24-hour window — a supply-chain protection it applies at resolution time — and the error it raises names the PACKAGE rather than the policy:
 
-      Could not find npm package '@getloopscale/loopzero-agents' matching '^15.0.2'.
+      Could not find npm package 'loopzero-agents' matching '^15.0.2'.
 
   The range comes from the project's own `package.json`, which the upload carries, so a consumer who scaffolds right after a LoopZero release meets this and has no reason to read it as temporary. The emitted entry now names the policy and the flag that overrides it.
 
@@ -702,13 +702,13 @@
   From 2026-09-26 the config carried `[define] "import.meta.url" = "\"file:///worker\""`. Cloudflare executes
   the top-level module during validation, so a dependency that resolves a path at load time refused the whole
   upload — every deploy of a project declaring an agent was rejected with code 10021, because the transitive
-  `@getloopscale/loopzero-sdk` did exactly that in `internal/providers/catalog-loader.ts`.
+  `loopzero-sdk` did exactly that in `internal/providers/catalog-loader.ts`.
 
   It was never a hidden lie: the emitted comment said what it was and what it was not. What it WAS is
   unconditional, permanent, and a substitution — so the NEXT dependency with the same vice would be covered
   here in silence, and its symptom would be a wrong path rather than a refusal.
 
-  The cause is fixed upstream and published as `@getloopscale/loopzero-sdk@5.9.2`. Measured on the published tarball: 254
+  The cause is fixed upstream and published as `loopzero-sdk@5.9.2`. Measured on the published tarball: 254
   executable files in `dist`, and ZERO resolve a path at module scope — the five remaining textual hits are
   two source maps and three `.d.ts` declarations, none executed.
 
@@ -717,7 +717,7 @@
   broken one appear to work is the form that hides it. A consumer resolving below 5.9.2 now fails at install
   with a range it can read, rather than at deploy with `code 10021`.
 
-  `@getloopscale/loopzero-agents` and `@getloopscale/loopzero-presenter` keep `^5.3.0` deliberately. `agents` carries its own guard
+  `loopzero-agents` and `loopzero-presenter` keep `^5.3.0` deliberately. `agents` carries its own guard
   forbidding a raise past 5.4, with a measured reason — the features beyond it already throw a typed error
   naming the version, so raising would strand consumers to duplicate a refusal that announces itself. It does
   not weaken the guarantee: a real install must satisfy BOTH ranges, and `^5.9.2 ∩ ^5.3.0` is `^5.9.2`.
@@ -905,7 +905,7 @@ find module '<root>/src/src/server/agents/chat.ts'`, a 500 on every agent route 
 
 - Updated dependencies [2efbaa0]
 - Updated dependencies [74e5db8]
-  - @getloopscale/loopzero-agents@15.0.2
+  - loopzero-agents@15.0.2
 
 ## 0.73.0
 
@@ -925,7 +925,7 @@ find module '<root>/src/src/server/agents/chat.ts'`, a 500 on every agent route 
 ### Patch Changes
 
 - Updated dependencies [80509ca]
-  - @getloopscale/loopzero-agents@15.0.1
+  - loopzero-agents@15.0.1
 
 ## 0.72.1
 
@@ -1310,7 +1310,7 @@ find module '<root>/src/src/server/agents/chat.ts'`, a 500 on every agent route 
 ### Patch Changes
 
 - Updated dependencies [e5c4b19]
-  - @getloopscale/loopzero-http@2.3.0
+  - loopzero-http@2.3.0
 
 ## 0.68.0
 
@@ -1341,7 +1341,7 @@ find module '<root>/src/src/server/agents/chat.ts'`, a 500 on every agent route 
 ### Patch Changes
 
 - Updated dependencies [2642c4d]
-  - @getloopscale/loopzero-http@2.2.0
+  - loopzero-http@2.2.0
 
 ## 0.67.0
 
@@ -1389,14 +1389,14 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
 - Updated dependencies [d4c00bb]
 - Updated dependencies [f6a5526]
 - Updated dependencies [3d73fd2]
-  - @getloopscale/loopzero-agents@15.0.0
-  - @getloopscale/loopzero-presenter@0.10.0
+  - loopzero-agents@15.0.0
+  - loopzero-presenter@0.10.0
 
 ## 0.66.0
 
 ### Minor Changes
 
-- ef049e1: The declared `@getloopscale/loopzero-sdk` range no longer admits a floor that delivers zero parity.
+- ef049e1: The declared `loopzero-sdk` range no longer admits a floor that delivers zero parity.
 
   `packages/agents` declared `^4.52.1 || ^5.0.0` and `packages/loopzero` peer-declared the same. Measured
   by unpacking the published tarballs, against a control of `AgentOptions` (83-86 files in every one):
@@ -1418,7 +1418,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
   path where this layer PASSES AN OPTION to the SDK. The surfaces above are not like that: nothing is
   passed, the SDK reads a file or it does not, so there is no call site to guard. A fourth check could
   not have been written. The reason the floor stayed low is recorded in the code and has expired —
-  _"Until this package's floor can name a stable 5.x"_; `@getloopscale/loopzero-sdk@5.5.0` is `latest`, and stable
+  _"Until this package's floor can name a stable 5.x"_; `loopzero-sdk@5.5.0` is `latest`, and stable
   5.x has existed since 5.3.0.
 
   **The floor is `^5.3.0`, and the first attempt at `^5.0.0` was wrong for an instructive reason.**
@@ -1465,10 +1465,10 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
   statement about stability, not about this change. `loopzero` is at 0.65.0 and has never taken a major:
   its own CHANGELOG carries entries labelled "BREAKING for hand-built compiled options" that shipped as
   minors. `public-copy.md § 3` refuses the production-ready claim until there is sustained measured
-  evidence, and a 1.0.0 cut is that claim in the one place every consumer reads it. `@getloopscale/loopzero-agents`
+  evidence, and a 1.0.0 cut is that claim in the one place every consumer reads it. `loopzero-agents`
   (13.4.0) and `create-loopzero` (2.0.0) are past 1.0, so their majors are the ordinary encoding.
 
-  **Breaking:** a consumer pinned to `@getloopscale/loopzero-sdk@4.x` can no longer install these packages. That
+  **Breaking:** a consumer pinned to `loopzero-sdk@4.x` can no longer install these packages. That
   consumer was already receiving none of the `.claude` compatibility the packages advertise, and
   `HookGateUnsupportedError` was already refusing them outright if they declared a hook gate. `loopzero`
   moves with `agents` because it depends on it: a peer range advertising a major its own dependency
@@ -1481,7 +1481,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
 - Updated dependencies [24e1fab]
 - Updated dependencies [ef049e1]
 - Updated dependencies [914e177]
-  - @getloopscale/loopzero-agents@14.0.0
+  - loopzero-agents@14.0.0
 
 ## 0.65.0
 
@@ -1535,7 +1535,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
   doubled on the surface nobody instruments and correct on the one that ships.
 
   The pre-match call still exists, and still does the job it was added for — letting a plugin serve a
-  path no route owns, such as `@getloopscale/loopzero-plugin-openapi` on `/api/docs`. It has moved to the end of
+  path no route owns, such as `loopzero-plugin-openapi` on `/api/docs`. It has moved to the end of
   that arm, so it runs only when neither a file route nor a controller owns the request.
 
   Both defects had one cause: the dev middleware had a second, uncoordinated entry into the
@@ -1584,7 +1584,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
   not attach `X-RateLimit-*` to allowed responses, and says so in its docblock rather than shipping a
   header that appears under one dispatcher and vanishes under another.
 
-  **`@getloopscale/loopzero-http`:**
+  **`loopzero-http`:**
 
   - `HttpException` accepts and carries `headers`, and every dispatcher renders them through one
     `httpExceptionToResponse` instead of four hand-built `new Response(...)` calls. `429` without
@@ -1635,13 +1635,13 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
     the crash reporter, and everything that aggregates them; the index and the reason identify which
     secret is wrong without publishing half of it.
 
-- cfe7f4c: **`@getloopscale/loopzero-sdk@5.x` is now supported, alongside 4.x**
+- cfe7f4c: **`loopzero-sdk@5.x` is now supported, alongside 4.x**
   ([#654](https://github.com/getloopscale/loopzero/issues/654)).
 
-  The declared range becomes `^4.52.1 || ^5.0.0` (`^4.49.0 || ^5.0.0` for `@getloopscale/loopzero-presenter`), and
+  The declared range becomes `^4.52.1 || ^5.0.0` (`^4.49.0 || ^5.0.0` for `loopzero-presenter`), and
   the full suite passes on both halves: 7533 tests against `4.52.1` and 7533 against `5.0.1`.
 
-  This unblocks plugins whose open-ended `@getloopscale/loopzero-sdk` peer resolves to 5.x. Until now `loopzero` was
+  This unblocks plugins whose open-ended `loopzero-sdk` peer resolves to 5.x. Until now `loopzero` was
   the package that **refused** that resolution — the ERESOLVE named the plugin, but the bound that
   could not be satisfied was this one.
 
@@ -1656,7 +1656,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
   truncated transcript still appears in a listing rather than dropping out of GC's sight.
 
   `LiveTranscriptError` — 5.x's new name for `LiveSessionError` — deliberately does not cross the
-  `@getloopscale/loopzero-agents` layer: it does not exist on the 4.x half, and 5.x keeps the old name working and
+  `loopzero-agents` layer: it does not exist on the 4.x half, and 5.x keeps the old name working and
   deprecated, so the name that crosses is the one both majors have.
 
 ### Patch Changes
@@ -1664,7 +1664,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
 - 59d6dcc: A transcript nobody can read is listed without an id, and keeps its protection
 
   `listSessions` fell back to the filename stem whenever the first record could not be read. Under
-  `@getloopscale/loopzero-sdk` 5.x that stem is a one-way hash of the id, so the fallback did not return a degraded
+  `loopzero-sdk` 5.x that stem is a one-way hash of the id, so the fallback did not return a degraded
   id — it returned an identifier belonging to no session. Session GC keyed protection on it, so a
   session someone had DECLARED protected lost its protection and was planned for deletion, while the
   registry removal was called with the hash and left the real entry behind.
@@ -1694,7 +1694,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
 
   Closes getloopscale/loopzero#668.
 
-- 777258c: **`@getloopscale/loopzero-studio` is no longer declared as an optional peer dependency.**
+- 777258c: **`loopzero-studio` is no longer declared as an optional peer dependency.**
 
   Nothing changes at runtime. `/_studio` still mounts when Studio is installed, still no-ops when it
   is not, and still warns when an installed copy does not export `loopzeroStudio()`.
@@ -1703,8 +1703,8 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
   install. The declaration bought one thing — `npm install` refusing an incompatible pair up front —
   and charged the release train for it:
 
-  > `@getloopscale/loopzero-agents@13.0.0-next.0` could not publish. npm resolved this optional peer to the
-  > published `@getloopscale/loopzero-studio@0.3.0`, whose own peer read `@getloopscale/loopzero-agents ">=11.0.0 <13"`, and the
+  > `loopzero-agents@13.0.0-next.0` could not publish. npm resolved this optional peer to the
+  > published `loopzero-studio@0.3.0`, whose own peer read `loopzero-agents ">=11.0.0 <13"`, and the
   > install failed `ERESOLVE`.
 
   The 13 was not even a break. Changesets promotes a peer-dependent to major when a peer takes a minor
@@ -1753,7 +1753,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
   The type mirrors the runtime guard rather than the fuller `CompiledAgentOptions` — an array under
   `tools`, an object under `agents` — so it refuses nothing that compiled before.
 
-  `@getloopscale/loopzero-tauri/sidecar`'s `runTurnToJsonl` is narrowed too: a desktop sidecar imports its agent
+  `loopzero-tauri/sidecar`'s `runTurnToJsonl` is narrowed too: a desktop sidecar imports its agent
   module statically, which is exactly where a type catches the mistake.
 
   Entry points that receive a module from a path discovered at runtime keep taking `unknown`, and now
@@ -1766,7 +1766,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
   ([#652](https://github.com/getloopscale/loopzero/issues/652)).
 
   npm registers a version minutes after `publish` returns — measured 5m04s for
-  `@getloopscale/loopzero-sdk-cache@1.0.2` on 2026-09-04. `verify-release-published.mjs` read the registry with a
+  `loopzero-sdk-cache@1.0.2` on 2026-09-04. `verify-release-published.mjs` read the registry with a
   30s budget, so on any release with several packages it exhausted the budget and printed
   `✗ <pkg>@<version> was NOT published` for packages that had published fine.
 
@@ -1851,9 +1851,9 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
 - Updated dependencies [5451233]
 - Updated dependencies [cfe7f4c]
 - Updated dependencies [0731584]
-  - @getloopscale/loopzero-agents@13.0.0
-  - @getloopscale/loopzero-http@2.1.0
-  - @getloopscale/loopzero-presenter@0.9.0
+  - loopzero-agents@13.0.0
+  - loopzero-http@2.1.0
+  - loopzero-presenter@0.9.0
 
 ## 0.65.0-next.5
 
@@ -1875,7 +1875,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
   Closes getloopscale/loopzero#699.
 
 - Updated dependencies [c59abf6]
-  - @getloopscale/loopzero-agents@13.0.0-next.9
+  - loopzero-agents@13.0.0-next.9
 
 ## 0.65.0-next.4
 
@@ -1884,7 +1884,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
 - 59d6dcc: A transcript nobody can read is listed without an id, and keeps its protection
 
   `listSessions` fell back to the filename stem whenever the first record could not be read. Under
-  `@getloopscale/loopzero-sdk` 5.x that stem is a one-way hash of the id, so the fallback did not return a degraded
+  `loopzero-sdk` 5.x that stem is a one-way hash of the id, so the fallback did not return a degraded
   id — it returned an identifier belonging to no session. Session GC keyed protection on it, so a
   session someone had DECLARED protected lost its protection and was planned for deletion, while the
   registry removal was called with the hash and left the real entry behind.
@@ -1915,7 +1915,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
   Closes getloopscale/loopzero#668.
 
 - Updated dependencies [59d6dcc]
-  - @getloopscale/loopzero-agents@13.0.0-next.3
+  - loopzero-agents@13.0.0-next.3
 
 ## 0.65.0-next.3
 
@@ -1933,7 +1933,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
   The type mirrors the runtime guard rather than the fuller `CompiledAgentOptions` — an array under
   `tools`, an object under `agents` — so it refuses nothing that compiled before.
 
-  `@getloopscale/loopzero-tauri/sidecar`'s `runTurnToJsonl` is narrowed too: a desktop sidecar imports its agent
+  `loopzero-tauri/sidecar`'s `runTurnToJsonl` is narrowed too: a desktop sidecar imports its agent
   module statically, which is exactly where a type catches the mistake.
 
   Entry points that receive a module from a path discovered at runtime keep taking `unknown`, and now
@@ -1943,19 +1943,19 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
   Closes getloopscale/loopzero#663.
 
 - Updated dependencies [ecda4ae]
-  - @getloopscale/loopzero-agents@13.0.0-next.2
+  - loopzero-agents@13.0.0-next.2
 
 ## 0.65.0-next.2
 
 ### Minor Changes
 
-- cfe7f4c: **`@getloopscale/loopzero-sdk@5.x` is now supported, alongside 4.x**
+- cfe7f4c: **`loopzero-sdk@5.x` is now supported, alongside 4.x**
   ([#654](https://github.com/getloopscale/loopzero/issues/654)).
 
-  The declared range becomes `^4.52.1 || ^5.0.0` (`^4.49.0 || ^5.0.0` for `@getloopscale/loopzero-presenter`), and
+  The declared range becomes `^4.52.1 || ^5.0.0` (`^4.49.0 || ^5.0.0` for `loopzero-presenter`), and
   the full suite passes on both halves: 7533 tests against `4.52.1` and 7533 against `5.0.1`.
 
-  This unblocks plugins whose open-ended `@getloopscale/loopzero-sdk` peer resolves to 5.x. Until now `loopzero` was
+  This unblocks plugins whose open-ended `loopzero-sdk` peer resolves to 5.x. Until now `loopzero` was
   the package that **refused** that resolution — the ERESOLVE named the plugin, but the bound that
   could not be satisfied was this one.
 
@@ -1970,7 +1970,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
   truncated transcript still appears in a listing rather than dropping out of GC's sight.
 
   `LiveTranscriptError` — 5.x's new name for `LiveSessionError` — deliberately does not cross the
-  `@getloopscale/loopzero-agents` layer: it does not exist on the 4.x half, and 5.x keeps the old name working and
+  `loopzero-agents` layer: it does not exist on the 4.x half, and 5.x keeps the old name working and
   deprecated, so the name that crosses is the one both majors have.
 
 ### Patch Changes
@@ -1979,7 +1979,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
   ([#652](https://github.com/getloopscale/loopzero/issues/652)).
 
   npm registers a version minutes after `publish` returns — measured 5m04s for
-  `@getloopscale/loopzero-sdk-cache@1.0.2` on 2026-09-04. `verify-release-published.mjs` read the registry with a
+  `loopzero-sdk-cache@1.0.2` on 2026-09-04. `verify-release-published.mjs` read the registry with a
   30s budget, so on any release with several packages it exhausted the budget and printed
   `✗ <pkg>@<version> was NOT published` for packages that had published fine.
 
@@ -2014,8 +2014,8 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
 
 - Updated dependencies [e7a4d65]
 - Updated dependencies [cfe7f4c]
-  - @getloopscale/loopzero-agents@13.0.0-next.1
-  - @getloopscale/loopzero-presenter@0.9.0-next.0
+  - loopzero-agents@13.0.0-next.1
+  - loopzero-presenter@0.9.0-next.0
 
 ## 0.65.0-next.1
 
@@ -2077,7 +2077,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
   not attach `X-RateLimit-*` to allowed responses, and says so in its docblock rather than shipping a
   header that appears under one dispatcher and vanishes under another.
 
-  **`@getloopscale/loopzero-http`:**
+  **`loopzero-http`:**
 
   - `HttpException` accepts and carries `headers`, and every dispatcher renders them through one
     `httpExceptionToResponse` instead of four hand-built `new Response(...)` calls. `429` without
@@ -2130,7 +2130,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
 
 ### Patch Changes
 
-- 777258c: **`@getloopscale/loopzero-studio` is no longer declared as an optional peer dependency.**
+- 777258c: **`loopzero-studio` is no longer declared as an optional peer dependency.**
 
   Nothing changes at runtime. `/_studio` still mounts when Studio is installed, still no-ops when it
   is not, and still warns when an installed copy does not export `loopzeroStudio()`.
@@ -2139,8 +2139,8 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
   install. The declaration bought one thing — `npm install` refusing an incompatible pair up front —
   and charged the release train for it:
 
-  > `@getloopscale/loopzero-agents@13.0.0-next.0` could not publish. npm resolved this optional peer to the
-  > published `@getloopscale/loopzero-studio@0.3.0`, whose own peer read `@getloopscale/loopzero-agents ">=11.0.0 <13"`, and the
+  > `loopzero-agents@13.0.0-next.0` could not publish. npm resolved this optional peer to the
+  > published `loopzero-studio@0.3.0`, whose own peer read `loopzero-agents ">=11.0.0 <13"`, and the
   > install failed `ERESOLVE`.
 
   The 13 was not even a break. Changesets promotes a peer-dependent to major when a peer takes a minor
@@ -2164,8 +2164,8 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
 
 - Updated dependencies [fe8a0c6]
 - Updated dependencies [9b5da86]
-  - @getloopscale/loopzero-agents@13.0.0-next.0
-  - @getloopscale/loopzero-http@2.1.0-next.0
+  - loopzero-agents@13.0.0-next.0
+  - loopzero-http@2.1.0-next.0
 
 ## 0.65.0-next.0
 
@@ -2194,7 +2194,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
   doubled on the surface nobody instruments and correct on the one that ships.
 
   The pre-match call still exists, and still does the job it was added for — letting a plugin serve a
-  path no route owns, such as `@getloopscale/loopzero-plugin-openapi` on `/api/docs`. It has moved to the end of
+  path no route owns, such as `loopzero-plugin-openapi` on `/api/docs`. It has moved to the end of
   that arm, so it runs only when neither a file route nor a controller owns the request.
 
   Both defects had one cause: the dev middleware had a second, uncoordinated entry into the
@@ -2219,11 +2219,11 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
 - 0d8bfee: **An undeclared route is refused instead of served, in every dispatcher** (#576).
 
   A controller or agent route that declares neither a guard nor an explicit "open on purpose" now
-  answers 403. `undeclaredRoutes` defaulted to `'warn'` in `@getloopscale/loopzero-http@1.2.0`, which served the
+  answers 403. `undeclaredRoutes` defaulted to `'warn'` in `loopzero-http@1.2.0`, which served the
   request and logged a line promising this change; a safe default an app has to switch on protects
   only the apps that were already reading their logs.
 
-  The check also reached one dispatcher out of three. `@getloopscale/loopzero-http` ships `LoopZeroApp`,
+  The check also reached one dispatcher out of three. `loopzero-http` ships `LoopZeroApp`,
   `createDecoratorHandler` and `httpDecoratorsPlugin` over the same route metadata, and the framework's
   own controller dispatch — `loopzero dev`, `loopzero start` — reuses `createDecoratorHandler`, which
   looked at the question nowhere. The decision is computed once now, on the metadata walk
@@ -2248,7 +2248,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
 ### Patch Changes
 
 - Updated dependencies [0d8bfee]
-  - @getloopscale/loopzero-http@2.0.0
+  - loopzero-http@2.0.0
 
 ## 0.63.1
 
@@ -2305,7 +2305,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
 - 0f788df: `line({ channelSecret })` — LINE webhooks are servable through `handleChannelWebhook`.
 
   `server/webhook` shipped validators for six platforms and LINE was not one of them, while
-  `@getloopscale/loopzero-gateway-line` already published the primitive. Neither package was wrong on its own —
+  `loopzero-gateway-line` already published the primitive. Neither package was wrong on its own —
   nothing joined them, so every app that wanted LINE wrote the bridge itself. Measured in a real
   consumer: 19 non-comment lines, reimplementing two details that are easy to get wrong and expensive
   to debug.
@@ -2374,7 +2374,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
   `ollama` entry has occupied since #407. A prefix neither source knows is still refused.
 
   **Durable memory no longer lands wherever the process was started (#557, partial).** At the declared
-  floor (`@getloopscale/loopzero-sdk@^4.52.1`) the memory root is `resolve(memoryDir(opts.cwd))`, and `mount-agent`
+  floor (`loopzero-sdk@^4.52.1`) the memory root is `resolve(memoryDir(opts.cwd))`, and `mount-agent`
   passed a `cwd` only when the agent opted into file-based config — while `resolveDiscoveryCwd`'s own
   docblock records that `process.cwd()` "is not guaranteed to be the app root". An agent with memory
   enabled now names the resolved app root, so the location stops depending on where the operator
@@ -2388,7 +2388,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
 
 - 6cee319: Two authoring surfaces stop making consumers write framework internals by hand.
 
-  **`@Public()`** (`@getloopscale/loopzero-http`) — since #514 every controller route must declare an access
+  **`@Public()`** (`loopzero-http`) — since #514 every controller route must declare an access
   decision, so this sits on the critical path of every route an adopter writes. The route builder says
   `.policy('public')`; a controller had to say `@SetMetadata('loopzero:public', true)`, copying the
   framework's metadata key into app source from a build-time module no entry point reaches. Measured in
@@ -2416,7 +2416,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
   `guards: []` meant two things at once (#576) — _"open on purpose"_ and _"nobody said"_ — and the
   dispatcher, unable to tell them apart, took the permissive reading. For controllers that was safe
   only while a separate build gate (#514) refused undeclared controller routes, which makes least
-  privilege a property of the **pipeline** rather than of the system; `@getloopscale/loopzero-http` is published on
+  privilege a property of the **pipeline** rather than of the system; `loopzero-http` is published on
   its own, so reaching the dispatcher without that build is an ordinary way to use it. Agent routes
   had neither gate: they are auto-wired, dispatched before everything else, and a capability-authored
   agent has no class to hang `@UseGuards` on, so `guards` was `undefined` → `?? []` → served.
@@ -2432,13 +2432,13 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
   release. It becomes `'deny'` in the next major; `'deny'` is available now for anyone who wants the
   property before then.
 
-  `emit-controllers` now imports `PUBLIC_ROUTE_METADATA` from `@getloopscale/loopzero-http` instead of redeclaring
+  `emit-controllers` now imports `PUBLIC_ROUTE_METADATA` from `loopzero-http` instead of redeclaring
   it, and its refusal message teaches `@Public()` rather than the raw `@SetMetadata` string.
 
 - Updated dependencies [98b4f83]
 - Updated dependencies [6cee319]
 - Updated dependencies [f55cd1b]
-  - @getloopscale/loopzero-http@1.2.0
+  - loopzero-http@1.2.0
 
 ## 0.60.0
 
@@ -2464,7 +2464,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
 
 - 97166a4: WhatsApp can be served through `handleChannelWebhook`.
 
-  The channel seam could not serve the one platform `@getloopscale/loopzero-gateway-whatsapp` exists for, for two
+  The channel seam could not serve the one platform `loopzero-gateway-whatsapp` exists for, for two
   independent reasons. `loopzero/server/webhook` exported `stripe`, `github`, `slack`, `telegram` and
   `discord`, so a `validators` map with no `whatsapp` entry made the path answer 404 by construction.
   And Meta verifies an endpoint before it delivers anything — a `GET` carrying `hub.mode=subscribe`,
@@ -2493,7 +2493,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
 - ae182f1: The default CSP now declares `media-src 'self' data: blob:`.
 
   It was absent, so `<audio>` and `<video>` fell back to `default-src 'self'` and a `blob:` URL was
-  blocked. Not hypothetical: `@getloopscale/loopzero-plugin-voice` returns `audio/mpeg` from `/api/voice/tts`, and
+  blocked. Not hypothetical: `loopzero-plugin-voice` returns `audio/mpeg` from `/api/voice/tts`, and
   the obvious way to play it — `URL.createObjectURL(new Blob([bytes]))` — was refused by the browser:
 
       Loading media from 'blob:…' violates "default-src 'self'". Note that 'media-src' was not
@@ -2509,7 +2509,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
   so that id needs `OPENAI_API_KEY` — the one key the user was never told to get. The scaffold's own
   docblock promised the opposite, that the prefix let OpenRouter route the model upstream.
 
-  Measured against `@getloopscale/loopzero-sdk`'s provider catalog, it does not: `openai/gpt-4o-mini` resolves to
+  Measured against `loopzero-sdk`'s provider catalog, it does not: `openai/gpt-4o-mini` resolves to
   `api.openai.com`, and only `openrouter/openai/gpt-4o-mini` resolves to `openrouter.ai`. The gateway
   has to be named in the id.
 
@@ -2606,7 +2606,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
   It now reads a `clone()`. The JSON path is unchanged.
 
 - Updated dependencies [420ee70]
-  - @getloopscale/loopzero-http@1.1.2
+  - loopzero-http@1.1.2
 
 ## 0.57.1
 
@@ -2636,20 +2636,20 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
 
   Controllers still BUFFER the body — a streamed response is collected before the first byte goes out, unchanged from before. Progressive delivery on that path is tracked separately.
 
-- 460ff4f: Widen the optional `@getloopscale/loopzero-studio` peer from `^0.2.0` to `>=0.2.0 <1`.
+- 460ff4f: Widen the optional `loopzero-studio` peer from `^0.2.0` to `>=0.2.0 <1`.
 
-  `@getloopscale/loopzero-studio@0.3.0` shipped, and a caret on a `0.x` version pins the minor — so `^0.2.0` excluded it. Installing `loopzero` alongside the current studio produced an ERESOLVE:
+  `loopzero-studio@0.3.0` shipped, and a caret on a `0.x` version pins the minor — so `^0.2.0` excluded it. Installing `loopzero` alongside the current studio produced an ERESOLVE:
 
   ```
   While resolving: loopzero@0.56.0
-  Found: @getloopscale/loopzero-studio@0.3.0
-  Conflicting peer dependency: @getloopscale/loopzero-studio@0.2.0
+  Found: loopzero-studio@0.3.0
+  Conflicting peer dependency: loopzero-studio@0.2.0
   ```
 
-  Nothing about `0.3.0` justified the ceiling: it exports the same single `./plugin` subpath as `0.2.0`, its release changed only its own `@getloopscale/loopzero-agents` peer range, and `loopzero` reaches it through a runtime `import()` rather than a compiled dependency. The range described a boundary that was never measured.
+  Nothing about `0.3.0` justified the ceiling: it exports the same single `./plugin` subpath as `0.2.0`, its release changed only its own `loopzero-agents` peer range, and `loopzero` reaches it through a runtime `import()` rather than a compiled dependency. The range described a boundary that was never measured.
 
 - Updated dependencies [0f88b0e]
-  - @getloopscale/loopzero-agents@12.1.0
+  - loopzero-agents@12.1.0
 
 ## 0.56.0
 
@@ -2692,7 +2692,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
 - Updated dependencies [ed68f9f]
 - Updated dependencies [bf623e4]
 - Updated dependencies [8691f5c]
-  - @getloopscale/loopzero-agents@12.0.0
+  - loopzero-agents@12.0.0
 
 ## 0.55.0
 
@@ -2823,7 +2823,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
 
   The map is now inverted back into the issues it was derived from, and `ActionInputError` re-derives an identical one — dot paths, array indices and the empty-string root key intact.
 
-  Found by `@getloopscale/loopzero-plugin-forms`' own suite while swapping it off `@getloopscale/loopzero-react`.
+  Found by `loopzero-plugin-forms`' own suite while swapping it off `loopzero-react`.
 
 ## 0.52.0
 
@@ -2839,7 +2839,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
   <button disabled={save.isPending} onClick={() => save.mutate({ content })}>Save</button>
   ```
 
-  The framework generated the typed callable, served it at `/api/__actions/`, and defined the error hierarchy it answers with — and then had nothing to call it from a component. `core/contracts/action-protocol.ts` opens by describing itself as the contract for "`defineAction` + `useAction`" and points the client half at `@getloopscale/loopzero-react`, a package published outside this repository: one version, no `repository` field, and a `@getloopscale/loopzero-sdk ^1.1.0` peer against a published 4.x. That is why `@getloopscale/loopzero-plugin-forms` cannot be installed today without an unmet peer.
+  The framework generated the typed callable, served it at `/api/__actions/`, and defined the error hierarchy it answers with — and then had nothing to call it from a component. `core/contracts/action-protocol.ts` opens by describing itself as the contract for "`defineAction` + `useAction`" and points the client half at `loopzero-react`, a package published outside this repository: one version, no `repository` field, and a `loopzero-sdk ^1.1.0` peer against a published 4.x. That is why `loopzero-plugin-forms` cannot be installed today without an unmet peer.
 
   A failure lands in `error` as the protocol's own `ActionError`, so a validation failure is an `ActionInputError` with its `fields` map intact — the shape a form library binds to. Those classes are now exported from `loopzero/client` as well as `loopzero/server`; narrowing the error of a client hook previously meant importing the server barrel into a browser bundle.
 
@@ -3669,7 +3669,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
   what was served. Each now opens one descriptor and does both through it. Where a size _limit_ was
   enforced this was the limit being bypassable rather than enforced: the custom error pages
   (`MAX_ERROR_HTML_BYTES`) and the OpenAPI spec endpoint (`MAX_SPEC_BYTES`) both measured one file and
-  could read another. `@getloopscale/loopzero-http` additionally reported `content-length` from a separately sampled
+  could read another. `loopzero-http` additionally reported `content-length` from a separately sampled
   `stat.size` while the body came from its own read, so a file that changed size between the two
   produced a response whose declared length disagreed with its body; the length now comes from the
   bytes that were actually read.
@@ -3755,9 +3755,9 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
 - Updated dependencies [d222546]
 - Updated dependencies [a5c6353]
 - Updated dependencies [3126e58]
-  - @getloopscale/loopzero-agents@11.0.0
-  - @getloopscale/loopzero-presenter@0.8.0
-  - @getloopscale/loopzero-http@1.1.1
+  - loopzero-agents@11.0.0
+  - loopzero-presenter@0.8.0
+  - loopzero-http@1.1.1
 
 ## 0.49.0
 
@@ -3930,7 +3930,7 @@ no-store`. The prerender exemption that applies to the nonce deliberately does *
   used to ship inside the body — invisible to every crawler that does not run JavaScript, which is
   every social-media unfurler. (getloopscale/loopzero#319)
 
-- `ui.theme` accepts the themes `@getloopscale/loopzero-ui` actually ships. It was a closed enum of
+- `ui.theme` accepts the themes `loopzero-ui` actually ships. It was a closed enum of
   `violet-forge | noir | paper`, two of which never existed, so the only accepted value was the
   default and every real theme name was rejected.
 
@@ -3947,15 +3947,15 @@ Deprecated on the registry; use 0.48.5.
 - Updated dependencies [0513d03]
 - Updated dependencies [01735c7]
 - Updated dependencies [4cd49ef]
-  - @getloopscale/loopzero-agents@10.0.0
+  - loopzero-agents@10.0.0
 
 ## 0.48.2
 
 ### Patch Changes
 
-- 9af5256: `loopzero` now requires `@getloopscale/loopzero-sdk@^4.52.1` as a peer (was `^4.49.0`).
+- 9af5256: `loopzero` now requires `loopzero-sdk@^4.52.1` as a peer (was `^4.49.0`).
 
-  The old floor was already unreachable: `@getloopscale/loopzero-agents` depends on `^4.52.1` and `loopzero` depends
+  The old floor was already unreachable: `loopzero-agents` depends on `^4.52.1` and `loopzero` depends
   on `agents`, so no real install tree ever resolved 4.49.x. The manifest advertised a combination
   nobody tested — the exact divergence the peer-range suite exists to catch.
 
@@ -3969,14 +3969,14 @@ Deprecated on the registry; use 0.48.5.
 - Updated dependencies [b30fe9f]
 - Updated dependencies [e7c4d28]
 - Updated dependencies [b023cef]
-  - @getloopscale/loopzero-agents@9.4.0
+  - loopzero-agents@9.4.0
 
 ## 0.48.1
 
 ### Patch Changes
 
 - Updated dependencies
-  - @getloopscale/loopzero-agents@9.0.0
+  - loopzero-agents@9.0.0
 
 ## 0.48.0
 
@@ -4015,10 +4015,10 @@ Deprecated on the registry; use 0.48.5.
 
 ### Minor Changes
 
-- ed9197d: M67 — the config/trust/wiring family crosses the layered boundary, and the `@getloopscale/loopzero-sdk` floor rises
+- ed9197d: M67 — the config/trust/wiring family crosses the layered boundary, and the `loopzero-sdk` floor rises
   to `^4.49.0` to make that possible.
 
-  **Installation-contract change.** `loopzero` and `@getloopscale/loopzero-presenter` publish `@getloopscale/loopzero-sdk` as a
+  **Installation-contract change.** `loopzero` and `loopzero-presenter` publish `loopzero-sdk` as a
   `peerDependency`; raising the floor means a consumer pinned below 4.49.0 will now fail peer
   resolution. Sized as a minor rather than a major because the change is additive at the API level —
   nothing is removed or renamed — but the peer floor is a real break at install time and is called out
@@ -4026,7 +4026,7 @@ Deprecated on the registry; use 0.48.5.
 
   Six values (`foldLayers`, `verifyLayerOrdering`, `applySecurityFloor`, `resolveTrustPosture`,
   `auditEnvReachability`, `recordWiring`) and two types (`WiredEntity`, `ToolResultContentBlock`) now
-  cross `@getloopscale/loopzero-agents`. Four more arrived with the floor: `classifySessionArtifact` +
+  cross `loopzero-agents`. Four more arrived with the floor: `classifySessionArtifact` +
   `SessionArtifact`, `atomicWriteTempTarget`, `writableRootsFor`, `assertSecureModes`.
 
 ### Patch Changes
@@ -4034,8 +4034,8 @@ Deprecated on the registry; use 0.48.5.
 - Updated dependencies [762c446]
 - Updated dependencies [ed9197d]
 - Updated dependencies [92b962a]
-  - @getloopscale/loopzero-agents@7.5.0
-  - @getloopscale/loopzero-presenter@0.7.0
+  - loopzero-agents@7.5.0
+  - loopzero-presenter@0.7.0
 
 ## 0.46.1
 
@@ -4058,13 +4058,13 @@ Deprecated on the registry; use 0.48.5.
 
 ### Minor Changes
 
-- a6dd4c1: O piso de `@getloopscale/loopzero-sdk` passa a ser o mesmo em todo o monorepo — `^4.40.0` (#183).
+- a6dd4c1: O piso de `loopzero-sdk` passa a ser o mesmo em todo o monorepo — `^4.40.0` (#183).
 
-  Três pacotes declaravam o mesmo requisito de três formas: `@getloopscale/loopzero-agents` exigia `^4.40.0` como
-  dependência direta, `loopzero` aceitava `^4.0.1` no peer, e `@getloopscale/loopzero-presenter` aceitava `>=3.5.0` —
+  Três pacotes declaravam o mesmo requisito de três formas: `loopzero-agents` exigia `^4.40.0` como
+  dependência direta, `loopzero` aceitava `^4.0.1` no peer, e `loopzero-presenter` aceitava `>=3.5.0` —
   uma major inteira abaixo.
 
-  Um app que **honrasse o peer** e instalasse, digamos, `@getloopscale/loopzero-sdk@4.5.0` satisfazia `loopzero` e não
+  Um app que **honrasse o peer** e instalasse, digamos, `loopzero-sdk@4.5.0` satisfazia `loopzero` e não
   satisfazia o `agents`, então o resolvedor instalava uma **segunda cópia**. Duas cópias produzem dois
   tipos nominalmente idênticos e estruturalmente incompatíveis, com a mensagem mais confusa do
   ecossistema:
@@ -4082,8 +4082,8 @@ Deprecated on the registry; use 0.48.5.
 ### Patch Changes
 
 - Updated dependencies [a6dd4c1]
-  - @getloopscale/loopzero-presenter@0.5.0
-  - @getloopscale/loopzero-agents@7.3.1
+  - loopzero-presenter@0.5.0
+  - loopzero-agents@7.3.1
 
 ## 0.45.0
 
@@ -4091,13 +4091,13 @@ Deprecated on the registry; use 0.48.5.
 
 - O LoopZero passa a ser dono do wire `UIMessageStream`: instalar `loopzero` não traz mais o `ai`.
 
-  Schema, parser e reconstrutor vivem em `@getloopscale/loopzero-presenter/wire`. **O formato da frame não muda** —
+  Schema, parser e reconstrutor vivem em `loopzero-presenter/wire`. **O formato da frame não muda** —
   um cliente ai-sdk continua conversando com um servidor LoopZero, e nenhum app existente precisa
   migrar. `ai` deixa de ser `peerDependency`; quem o declarava só por causa do LoopZero pode removê-lo.
 
   Por que **minor** e não major: nada que um consumidor faz deixa de funcionar. Remover um peer é
   relaxamento, não quebra; os tipos são estruturalmente compatíveis (medido: as declarações do ai-sdk
-  não têm brand), então código que ainda importa de `ai` segue compilando. O `@getloopscale/loopzero-presenter` ganha
+  não têm brand), então código que ainda importa de `ai` segue compilando. O `loopzero-presenter` ganha
   `zod` como peer — a única exigência nova, e ele está em 0.x.
 
   Correções que vêm junto, todas de defeitos que existiriam em qualquer parser de wire escrito sem
@@ -4116,37 +4116,37 @@ Deprecated on the registry; use 0.48.5.
 ### Patch Changes
 
 - Updated dependencies
-  - @getloopscale/loopzero-presenter@0.4.0
-  - @getloopscale/loopzero-agents@7.1.0
+  - loopzero-presenter@0.4.0
+  - loopzero-agents@7.1.0
 
 ## 0.44.3
 
 ### Patch Changes
 
 - Updated dependencies
-  - @getloopscale/loopzero-agents@7.0.0
+  - loopzero-agents@7.0.0
 
 ## 0.44.2
 
 ### Patch Changes
 
 - Updated dependencies [24c8011]
-  - @getloopscale/loopzero-agents@6.0.0
+  - loopzero-agents@6.0.0
 
 ## 0.44.1
 
 ### Patch Changes
 
 - Updated dependencies [6aa5b6d]
-  - @getloopscale/loopzero-agents@5.0.0
+  - loopzero-agents@5.0.0
 
 ## 0.44.0
 
 ### Minor Changes
 
-- f099ff9: M79 — o CLI sobe para a linha 4.x de `@getloopscale/loopzero-agents`, colapsando as duas cópias.
+- f099ff9: M79 — o CLI sobe para a linha 4.x de `loopzero-agents`, colapsando as duas cópias.
 
-  O fonte já declarava `"@getloopscale/loopzero-agents": "workspace:^"`; o pin `^0.44.6` existia apenas no pacote
+  O fonte já declarava `"loopzero-agents": "workspace:^"`; o pin `^0.44.6` existia apenas no pacote
   publicado, porque o CLI não era republicado desde que `agents` foi para a linha 4.x. O skew de quatro
   majors do mesmo pacote dentro de um processo era **atraso de publicação**, não acoplamento
   arquitetural.
@@ -4157,56 +4157,56 @@ Deprecated on the registry; use 0.48.5.
   `tests/unit/cli-agents-line.test.ts` é o oráculo que faltava, com contraprova para não valer por
   vacuidade.
 
-  Acompanha `@getloopscale/loopzero-agents@4.19.0`, onde os três `@getloopscale/loopzero-sdk*` deixaram de ser `peerDependencies` e
+  Acompanha `loopzero-agents@4.19.0`, onde os três `loopzero-sdk*` deixaram de ser `peerDependencies` e
   viraram `dependencies` — peer permanece só para o genuinamente substituível (`zod`, `ai`,
-  `@getloopscale/loopzero-http`).
+  `loopzero-http`).
 
 ### Patch Changes
 
 - Updated dependencies [9aea11c]
-  - @getloopscale/loopzero-agents@4.25.0
+  - loopzero-agents@4.25.0
 
 ## 0.43.12
 
 ### Patch Changes
 
 - Updated dependencies [fcd1536]
-  - @getloopscale/loopzero-agents@4.0.0
+  - loopzero-agents@4.0.0
 
 ## 0.43.11
 
 ### Patch Changes
 
 - Updated dependencies [96c0b05]
-  - @getloopscale/loopzero-agents@2.0.0
+  - loopzero-agents@2.0.0
 
 ## 0.43.10
 
 ### Patch Changes
 
 - Updated dependencies [b77cf03]
-  - @getloopscale/loopzero-agents@1.0.0
-  - @getloopscale/loopzero-http@1.0.0
+  - loopzero-agents@1.0.0
+  - loopzero-http@1.0.0
 
 ## 0.43.9
 
 ### Patch Changes
 
 - Updated dependencies [5793ec1]
-  - @getloopscale/loopzero-agents@0.47.0
+  - loopzero-agents@0.47.0
 
 ## 0.43.8
 
 ### Patch Changes
 
 - Updated dependencies [70a4daa]
-  - @getloopscale/loopzero-agents@0.45.0
+  - loopzero-agents@0.45.0
 
 ## 0.43.4
 
 ### Patch Changes
 
-- 95bc32e: M35 (multimodal) — `streamAgentTurnInProcess` (the in-process agent-turn seam the TUI runs on) now accepts an optional `images` field on its input and threads it to `streamAgentUIMessages`, so an image sent from the composer reaches `agent.send({ text, images })`. Absent ⇒ the string turn is byte-unchanged (back-compat). Requires `@getloopscale/loopzero-agents` >= 0.44.5.
+- 95bc32e: M35 (multimodal) — `streamAgentTurnInProcess` (the in-process agent-turn seam the TUI runs on) now accepts an optional `images` field on its input and threads it to `streamAgentUIMessages`, so an image sent from the composer reaches `agent.send({ text, images })`. Absent ⇒ the string turn is byte-unchanged (back-compat). Requires `loopzero-agents` >= 0.44.5.
 
 ## 0.43.2
 
@@ -4219,37 +4219,37 @@ Deprecated on the registry; use 0.48.5.
 ### Patch Changes
 
 - Updated dependencies [d398561]
-  - @getloopscale/loopzero-agents@0.43.0
+  - loopzero-agents@0.43.0
 
 ## 0.43.0
 
 ### Minor Changes
 
-- Ecosystem integration guarantee for the `@getloopscale/loopzero-sdk` seam (M48) — the load-bearing seam (the SDK is the only agent runtime) is now drift-guaranteed to the same FAANG-grade posture as the `@getloopscale/loopzero-ui` and LoopScaleCloud seams.
+- Ecosystem integration guarantee for the `loopzero-sdk` seam (M48) — the load-bearing seam (the SDK is the only agent runtime) is now drift-guaranteed to the same FAANG-grade posture as the `loopzero-ui` and LoopScaleCloud seams.
 
   - **Tool handlers now see `ctx.threadId` (the run's session identity, #119) and `ctx.messages` (the turn transcript, SE12).** The local `CustomTool` type mirror is synced to the SDK and kept in sync by a `.test-d.ts` type gate, so a future SDK `ctx` change fails `tsc` instead of drifting silently — a stateful tool can scope state per session instead of leaking it.
-  - **`loopzero start` fails fast when the installed `@getloopscale/loopzero-sdk` is incompatible** — a typed `SdkIncompatibleError` (found-vs-required) at boot, instead of only a per-request error. An api-only app with no SDK installed still boots (the SDK is an optional peer).
-  - **Closed the SDK-family peer ranges** (`@getloopscale/loopzero-sdk-tools` `>=0.11.0` → `^0.11.0`) and added a consumer + producer contract test plus a version-drift guard so a breaking SDK change is caught in CI or at publish, never in production.
+  - **`loopzero start` fails fast when the installed `loopzero-sdk` is incompatible** — a typed `SdkIncompatibleError` (found-vs-required) at boot, instead of only a per-request error. An api-only app with no SDK installed still boots (the SDK is an optional peer).
+  - **Closed the SDK-family peer ranges** (`loopzero-sdk-tools` `>=0.11.0` → `^0.11.0`) and added a consumer + producer contract test plus a version-drift guard so a breaking SDK change is caught in CI or at publish, never in production.
 
-  No action needed for apps already on `@getloopscale/loopzero-sdk ^4.0.1`.
+  No action needed for apps already on `loopzero-sdk ^4.0.1`.
 
 ### Patch Changes
 
 - Updated dependencies
-  - @getloopscale/loopzero-agents@0.42.0
+  - loopzero-agents@0.42.0
 
 ## 0.42.0
 
 ### Minor Changes
 
-- Adopt `@getloopscale/loopzero-sdk@^4.0.1`. Agent conversation history now persists **automatically** via the SDK's native Claude-shaped `.jsonl` transcript — no storage adapter to wire. The framework roots each app's transcript under `<projectRoot>/.data/agent-sessions` (git-ignore `.data/`).
+- Adopt `loopzero-sdk@^4.0.1`. Agent conversation history now persists **automatically** via the SDK's native Claude-shaped `.jsonl` transcript — no storage adapter to wire. The framework roots each app's transcript under `<projectRoot>/.data/agent-sessions` (git-ignore `.data/`).
 
   **Breaking:** the pluggable conversation-storage surface is removed (SDK 4.0 no longer ships it). `AgentBuilder.conversationStorage()` and the `@Conversation` decorator are gone. Apps that passed a storage adapter should delete that wiring — persistence is on by default. Sessions still thread by `sessionId` for resume.
 
 ### Patch Changes
 
 - Updated dependencies
-  - @getloopscale/loopzero-agents@0.41.0
+  - loopzero-agents@0.41.0
 
 ## 0.41.0
 
@@ -4277,22 +4277,22 @@ Deprecated on the registry; use 0.48.5.
 ### Patch Changes
 
 - Updated dependencies [2cfc717]
-  - @getloopscale/loopzero-agents@0.40.0
+  - loopzero-agents@0.40.0
 
 ## 0.40.0
 
 ### Minor Changes
 
-- f61b77f: Adopt `@getloopscale/loopzero-sdk@3.x` (SE36 uniform `X.create()` API).
+- f61b77f: Adopt `loopzero-sdk@3.x` (SE36 uniform `X.create()` API).
 
-  SDK v3.0 removed the standalone factory functions in favor of static `X.create()` namespace methods. The `@getloopscale/loopzero-agents` bridge now binds the new names — `Tool.create` (was `defineTool`), `SkillReadTool.create` (was `defineSkillReadTool`), `Retry.create` (was `withRetry`) — and the scaffold's code-defined skill uses `Skill.create` (was `createSkill`). While migrating, the tool-handler wrapper (`withRunContext`) was fixed to forward the **full** tool `ctx` — the SE12 `messages` transcript projection was being dropped, which would have silently broken a tool that reads the turn transcript; the handler types now track the SDK's canonical `CustomTool['handler']` instead of a hand-maintained duplicate.
+  SDK v3.0 removed the standalone factory functions in favor of static `X.create()` namespace methods. The `loopzero-agents` bridge now binds the new names — `Tool.create` (was `defineTool`), `SkillReadTool.create` (was `defineSkillReadTool`), `Retry.create` (was `withRetry`) — and the scaffold's code-defined skill uses `Skill.create` (was `createSkill`). While migrating, the tool-handler wrapper (`withRunContext`) was fixed to forward the **full** tool `ctx` — the SE12 `messages` transcript projection was being dropped, which would have silently broken a tool that reads the turn transcript; the handler types now track the SDK's canonical `CustomTool['handler']` instead of a hand-maintained duplicate.
 
-  **Breaking (peer requirement):** `loopzero` and `@getloopscale/loopzero-agents` now require `@getloopscale/loopzero-sdk >= 3.5.0` (and `@getloopscale/loopzero-sdk-tools >= 0.9.1`, the SE36-migrated build). Apps on `@getloopscale/loopzero-sdk@2.x` must upgrade — run `npx @getloopscale/loopzero-codemod-sdk-3-0 --write` to migrate app code that calls the old factories directly.
+  **Breaking (peer requirement):** `loopzero` and `loopzero-agents` now require `loopzero-sdk >= 3.5.0` (and `loopzero-sdk-tools >= 0.9.1`, the SE36-migrated build). Apps on `loopzero-sdk@2.x` must upgrade — run `npx loopzero-codemod-sdk-3-0 --write` to migrate app code that calls the old factories directly.
 
 ### Patch Changes
 
 - Updated dependencies [f61b77f]
-  - @getloopscale/loopzero-agents@0.39.0
+  - loopzero-agents@0.39.0
 
 ## 0.39.1
 
@@ -4312,14 +4312,14 @@ Deprecated on the registry; use 0.48.5.
 
   On the frontend, `import { chat } from '@loopzero/agents'; useAgent(chat)` binds with **no magic string and no duplicated input type**: the path comes from the generated typed handle and `send` is inferred from the agent's `.input()` (cmd-click `chat` → `agents/chat.ts`). The same handle drives every surface — web `useAgent(chat)`, terminal `useAgent(chat.inProcess(run))`, desktop `createAgentClient(chat.channel(source))`.
 
-  - `@getloopscale/loopzero-http` gains the `Expose` decorator + `ExposeOptions`/`ExposeEntry` types, the `WalkResult.agent` field, a `serveAgent` seam on `createDecoratorHandler` (http stays agent-runtime agnostic), and `@UseGuards` widened to a `PropertyDecorator` (per-agent auth on the `@Expose` property).
+  - `loopzero-http` gains the `Expose` decorator + `ExposeOptions`/`ExposeEntry` types, the `WalkResult.agent` field, a `serveAgent` seam on `createDecoratorHandler` (http stays agent-runtime agnostic), and `@UseGuards` widened to a `PropertyDecorator` (per-agent auth on the `@Expose` property).
   - `loopzero` gains `AgentHandle` / `agentHandle` in `loopzero/client`, a `useAgent(handle)` overload, and codegen that emits one typed handle per agent.
   - One runtime under it all (`mountAgent`): `@Expose`, `@Agent`, and the file convention are authoring surfaces, not competing paths (a grep gate proves no parallel agent streamer ships).
 
 ### Patch Changes
 
 - Updated dependencies [acdf585]
-  - @getloopscale/loopzero-http@0.7.0
+  - loopzero-http@0.7.0
 
 ## 0.38.0
 
@@ -4341,12 +4341,12 @@ Deprecated on the registry; use 0.48.5.
   - File-based routes, the deploy manifest, and the routes-only typed client are unchanged (the swc transform is a strict no-op outside `controllers/`; controllers stay out of `generateManifest`).
   - Request `@Body`/`@Query` types are `unknown` for now — parameter decorators are invisible to the type system (#124); runtime `@Body` Zod validation is unaffected.
   - Production `loopzero start` serving of controllers is tracked separately (#123).
-  - `@getloopscale/loopzero-http` gains `transformControllerSource`, `createDecoratorHandler`, `isControllerClass`, `loadControllerWithSwc`, `loadControllersFromGlob` + supporting types so the framework reuses http's swc + dispatch rather than duplicating them.
+  - `loopzero-http` gains `transformControllerSource`, `createDecoratorHandler`, `isControllerClass`, `loadControllerWithSwc`, `loadControllersFromGlob` + supporting types so the framework reuses http's swc + dispatch rather than duplicating them.
 
 ### Patch Changes
 
 - Updated dependencies [55afcec]
-  - @getloopscale/loopzero-http@0.6.0
+  - loopzero-http@0.6.0
 
 ## 0.37.0
 
@@ -4380,17 +4380,17 @@ Deprecated on the registry; use 0.48.5.
 
 ### Patch Changes
 
-- Bump the `@getloopscale/loopzero-agents` floor to `^0.38.0` — the runtime auto-wires the `skill_read` tool for agents
+- Bump the `loopzero-agents` floor to `^0.38.0` — the runtime auto-wires the `skill_read` tool for agents
   that declare inline skills via `.skills([...])`. No loopzero API change.
 
 ## 0.35.0
 
 ### Patch Changes
 
-- Bump the `@getloopscale/loopzero-agents` floor to `^0.37.0` so the framework compiles agents that declare inline
+- Bump the `loopzero-agents` floor to `^0.37.0` so the framework compiles agents that declare inline
   `createSkill` skills via `.skills([...])`. loopzero's own code is unchanged, but the compile path
   (`compileAgentModule` → `compileAgentDefinition`) must be the version that splits a mixed skills list
-  into `skills.enabled` + `skills.inline`; an older `@getloopscale/loopzero-agents` would mis-map an inline object into
+  into `skills.enabled` + `skills.inline`; an older `loopzero-agents` would mis-map an inline object into
   `enabled`. No app-facing API change.
 
 ## 0.34.0
@@ -4415,7 +4415,7 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
   these are facets of the agent domain, not standalone top-level concerns. The folder-semantic scanner
   now also skips `agents/{workflows,evals,memory}` (it already skipped `sandbox`/`schedules`), so none
   become phantom routes. The emitted examples are wired to the agent: `sandbox` is a `tool()` you add
-  with `.tool(...)`; `memory` shows `.conversationStorage(...)` (new in `@getloopscale/loopzero-agents@0.36.0`);
+  with `.tool(...)`; `memory` shows `.conversationStorage(...)` (new in `loopzero-agents@0.36.0`);
   `eval`/`schedule` mirror the agent's model + system prompt; `workflow` documents `agentStep`.
 
 ## 0.32.0
@@ -4425,7 +4425,7 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
 - **Capability generators.** `loopzero generate <capability> <name>` now scaffolds a minimal, runnable
   example of five SDK capabilities — `workflow`, `eval`, `sandbox`, `schedule`, `memory` — alongside the
   existing `route`/`action`/`page`/`ws`/`controller`/`agent`/`toolbox`/`resource` kinds. Each emitted file
-  type-checks against `@getloopscale/loopzero-sdk`; `workflow` and `sandbox` run standalone. Learn the API by reading real
+  type-checks against `loopzero-sdk`; `workflow` and `sandbox` run standalone. Learn the API by reading real
   code (`rails g` style) instead of hunting docs.
 
 ## 0.30.0
@@ -4510,13 +4510,13 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
 
 - **M37 — resumable / reconnectable agent streams (durable transport over SSE).**
 
-  The durable-transport half of Mastra-style durable agents, over the existing `agents/*.ts → SSE` surface. Every agent run now carries a stable transport `runId` in the `x-loopzero-run-id` response header, and each SSE frame gains a monotonic `id:` line. A new `GET /api/agents/<name>/runs/<runId>/stream` endpoint replays the frames a dropped client missed (via SSE-native `Last-Event-ID`) then follows the live tail — so a client can reconnect, or a second client observe a run a first started, without missing chunks. Frames are buffered in a per-run `RunEventCache` (in-memory default; a persistent backend plugs in behind the interface — no broker in core); the atomic `attach()` guarantees no gap / no dup across the reconnect boundary. Transport-only (ADR-0046): wraps `streamAgentUIMessages`, never a new loop — the agent loop + suspend/resume stay in `@getloopscale/loopzero-sdk`. `untilIdle` + a shipped persistent cache backend are named follow-ups.
+  The durable-transport half of Mastra-style durable agents, over the existing `agents/*.ts → SSE` surface. Every agent run now carries a stable transport `runId` in the `x-loopzero-run-id` response header, and each SSE frame gains a monotonic `id:` line. A new `GET /api/agents/<name>/runs/<runId>/stream` endpoint replays the frames a dropped client missed (via SSE-native `Last-Event-ID`) then follows the live tail — so a client can reconnect, or a second client observe a run a first started, without missing chunks. Frames are buffered in a per-run `RunEventCache` (in-memory default; a persistent backend plugs in behind the interface — no broker in core); the atomic `attach()` guarantees no gap / no dup across the reconnect boundary. Transport-only (ADR-0046): wraps `streamAgentUIMessages`, never a new loop — the agent loop + suspend/resume stay in `loopzero-sdk`. `untilIdle` + a shipped persistent cache backend are named follow-ups.
 
 ## 0.23.1
 
 ### Patch Changes
 
-- Republish fix: 0.23.0 was accidentally published with an unresolved `@getloopscale/loopzero-agents: workspace:^` dependency (npm publish does not rewrite the pnpm workspace protocol; #92 regression). 0.23.1 is published via `pnpm publish`, which rewrites it to a real version range. 0.23.0 is deprecated on npm.
+- Republish fix: 0.23.0 was accidentally published with an unresolved `loopzero-agents: workspace:^` dependency (npm publish does not rewrite the pnpm workspace protocol; #92 regression). 0.23.1 is published via `pnpm publish`, which rewrites it to a real version range. 0.23.0 is deprecated on npm.
 
 ## 0.23.0
 
@@ -4530,13 +4530,13 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
     `awaitApproval` callback (the Claude Code / Codex single-process shape); a gated agent run without a
     resolver throws `InProcessApprovalRequiredError` (fail-closed — the #99 lesson). Parity with the HTTP
     mount is by construction: both call the same `streamAgentUIMessages`.
-  - `@getloopscale/loopzero-agents` now publicly exports the `HitlDecision` type — the settled approval decision an
+  - `loopzero-agents` now publicly exports the `HitlDecision` type — the settled approval decision an
     `awaitApproval` resolver may return (bare boolean OR `{ approved, reason?, payload? }`).
 
 ### Patch Changes
 
 - Updated dependencies [0e01bc6]
-  - @getloopscale/loopzero-agents@0.35.0
+  - loopzero-agents@0.35.0
 
 ## 0.22.1
 
@@ -4568,13 +4568,13 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
 ### Patch Changes
 
 - Updated dependencies [eb1b70e]
-  - @getloopscale/loopzero-agents@0.31.0
+  - loopzero-agents@0.31.0
 
 ## 0.15.2
 
 ### Patch Changes
 
-- 3a812f2: Fix: a fresh `npx create-loopzero` failed `npm install` with an `@getloopscale/loopzero-ui` peer `ERESOLVE`. `loopzero`'s optional `@getloopscale/loopzero-ui` peer range (`^0.14.0 || ^0.18.0 || ^0.19.0`) did not include the published stable major `@getloopscale/loopzero-ui@1.0.0` that the default template pins (`^1.0.0`). npm is strict on optional-peer conflicts (pnpm only warns, which is why the M6 pnpm dogfood missed it). The peer range now includes `^1.0.0`. Proven end-to-end: a fresh scaffold installs (0 vulnerabilities) and `loopzero build` succeeds. Regression-guarded by the `@getloopscale/loopzero-ui` peer-range tests.
+- 3a812f2: Fix: a fresh `npx create-loopzero` failed `npm install` with an `loopzero-ui` peer `ERESOLVE`. `loopzero`'s optional `loopzero-ui` peer range (`^0.14.0 || ^0.18.0 || ^0.19.0`) did not include the published stable major `loopzero-ui@1.0.0` that the default template pins (`^1.0.0`). npm is strict on optional-peer conflicts (pnpm only warns, which is why the M6 pnpm dogfood missed it). The peer range now includes `^1.0.0`. Proven end-to-end: a fresh scaffold installs (0 vulnerabilities) and `loopzero build` succeeds. Regression-guarded by the `loopzero-ui` peer-range tests.
 
 ## 0.15.1
 
@@ -4586,19 +4586,19 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
     already-lowered JSON-Schema tool through the SDK's `defineTool` (which expects a live Zod schema).
     It now routes by `inputSchema` shape — Zod schema → `defineTool`; already-SDK-ready `CustomTool`
     (JSON-Schema `inputSchema`) → forwarded raw. Regression test + confirmed minimal repro.
-  - **Fresh scaffold failed to start** (`ERR_PACKAGE_PATH_NOT_EXPORTED` on `@getloopscale/loopzero-sdk/compaction`):
-    the default template pinned `@getloopscale/loopzero-sdk@^1.1.0`, below the `@getloopscale/loopzero-agents@0.30.0` peer floor
+  - **Fresh scaffold failed to start** (`ERR_PACKAGE_PATH_NOT_EXPORTED` on `loopzero-sdk/compaction`):
+    the default template pinned `loopzero-sdk@^1.1.0`, below the `loopzero-agents@0.30.0` peer floor
     (`>= 2.13.0`). Bumped the template + fixture pins to `^2.13.0`.
 
 - Updated dependencies [2302dcb]
-  - @getloopscale/loopzero-agents@0.30.1
+  - loopzero-agents@0.30.1
 
 ## 0.15.0
 
 ### Minor Changes
 
 - 604bca9: Cohesive agent harness (M4, Eixo C) — make the shipped-but-dead `@HumanInTheLoop` + `@Checkpoint`
-  decorators functional as an adapter over `@getloopscale/loopzero-sdk`, with no parallel runtime (ADR 0038).
+  decorators functional as an adapter over `loopzero-sdk`, with no parallel runtime (ADR 0038).
 
   - **`@HumanInTheLoop`** now pauses the run before a gated tool: the stream emits the ai-sdk-native
     `tool-approval-request` chunk and the run stays paused (the SDK's own awaited `pre_tool_call`
@@ -4607,7 +4607,7 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
   - **`@Checkpoint({ storage: 'filesystem' })`** emits a transient `data-checkpoint` part and selects
     the SDK's durable `FileSystemConversationStorage`, so a same-session follow-up request resumes.
   - The M2 file convention gathers a class agent's `@Mixin` toolboxes so a gated tool actually gates
-    through the endpoint. `@getloopscale/loopzero-agents` adds `createHitlPlugin`; `loopzero` adds the approve route
+    through the endpoint. `loopzero-agents` adds `createHitlPlugin`; `loopzero` adds the approve route
     - in-process approval registry. Additive — the M2 surface is unchanged.
 
 - 55d11ca: Terminal harness (M5, Eixo D) — run a local agent in the terminal, reusing the M4 harness with a
@@ -4629,7 +4629,7 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
 ### Patch Changes
 
 - Updated dependencies [604bca9]
-  - @getloopscale/loopzero-agents@0.30.0
+  - loopzero-agents@0.30.0
 
 ## 0.14.0
 
@@ -4639,7 +4639,7 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
 
   Deleted: the `AgentEvent` SSE protocol (`loopzero/core/contracts` `AgentEvent` + variants), the server producers `defineAgentEndpoint` / `streamAgentRun` / `createConversationHistory` (and the `loopzero/server/agent` subpath export, removed entirely), and the client cluster `useAgentStream` / `deriveLiveText` / `deriveError` / `consumeAgentStream` / `parseSSEChunk` / `useAgentToolCards` / `foldAgentToolCards` / `defaultResolveEnvelope` (`loopzero/client`).
 
-  Use the M2 surface (shipped in 0.13.0): create a top-level `agents/<name>.ts` that `export default defineAgent({ input, model, system, tools })` (from `@getloopscale/loopzero-agents`) — auto-served at `POST /api/agents/<name>` on the ai-sdk `UIMessageStream` wire — and consume it with `useAgent` / `consumeUIMessageStream` (`loopzero/client`). `defineAgentTool`, `provider-resolver`, and the `@Agent` decorator are unchanged.
+  Use the M2 surface (shipped in 0.13.0): create a top-level `agents/<name>.ts` that `export default defineAgent({ input, model, system, tools })` (from `loopzero-agents`) — auto-served at `POST /api/agents/<name>` on the ai-sdk `UIMessageStream` wire — and consume it with `useAgent` / `consumeUIMessageStream` (`loopzero/client`). `defineAgentTool`, `provider-resolver`, and the `@Agent` decorator are unchanged.
 
   Migration guide: `docs/migration/0.13-to-0.14-agent-surface.md`.
 
@@ -4651,7 +4651,7 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
 
   Create a top-level `agents/support.ts` that default-exports `defineAgent({ input, model, system, tools })` and LoopZero auto-serves `POST /api/agents/support` at both `loopzero dev` and the built server — streaming the M0/M1 canonical `UIMessageStream`. On the client, `import { useAgent } from '@loopzero/agents'` gives a typed React hook: `useAgent('support').send(input)` where `input` is inferred end-to-end from the agent's Zod schema via the generated `.loopzero/agents.d.ts` — zero manual type wiring. The hook reconstructs the streamed assistant messages with the `ai` package's own `readUIMessageStream` (the exact reader `@ai-sdk/react`'s `useChat` runs — no reinvented parser); `loopzero/client` also exports the pure `consumeUIMessageStream` and the base `useAgent(path)`.
 
-  `@getloopscale/loopzero-agents` gains `defineAgent` — the canonical zero-config surface (ADR 0037) — a pure normalizer to the same SDK-ready shape the `@Agent` class decorator produces, so both surfaces converge on one runtime (`@getloopscale/loopzero-sdk` stays the sole agent runtime). New exports: `defineAgent`, `compileAgentModule`, `streamAgentUIMessages`, `AgentDefinitionError`, `InferAgentInput`.
+  `loopzero-agents` gains `defineAgent` — the canonical zero-config surface (ADR 0037) — a pure normalizer to the same SDK-ready shape the `@Agent` class decorator produces, so both surfaces converge on one runtime (`loopzero-sdk` stays the sole agent runtime). New exports: `defineAgent`, `compileAgentModule`, `streamAgentUIMessages`, `AgentDefinitionError`, `InferAgentInput`.
 
   The build scans a top-level `agents/` directory and records each agent in the manifest; dev and prod mount through a single shared `mountAgent` point so they never drift. The request body accepts both the `useChat` shape (`{ messages }`) and a simple `{ message }`. Agent endpoints enforce CSRF (the `X-LoopZero-Action` header + Origin match, strict by default) at the same mode as routes/actions — a cross-origin POST that would spend LLM tokens is rejected with 403 before it reaches the SDK. A non-agent file or an unknown route fails fast with a typed error. `/api/agents/` is a reserved prefix (a manual route there is shadowed by design, like `/api/__actions/`).
 
@@ -4660,15 +4660,15 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
 ### Patch Changes
 
 - Updated dependencies [a1182ae]
-  - @getloopscale/loopzero-agents@0.29.0
+  - loopzero-agents@0.29.0
 
 ## 0.12.1
 
 ### Patch Changes
 
-- 2ddfab9: Fix the coordinated-release frozen-lockfile catch-22 (#64): `packages/loopzero` now consumes `@getloopscale/loopzero-agents` and `@getloopscale/loopzero-http` via `workspace:^` instead of published-version ranges. pnpm resolves the local package in dev (the lockfile no longer churns on a same-release version bump) and converts `workspace:^` to the identical `^X.Y.Z` range at publish time — the published manifest is byte-identical, so no consumer-visible change. Matches the existing `@getloopscale/loopzero-agents → @getloopscale/loopzero-http = workspace:*` pattern.
+- 2ddfab9: Fix the coordinated-release frozen-lockfile catch-22 (#64): `packages/loopzero` now consumes `loopzero-agents` and `loopzero-http` via `workspace:^` instead of published-version ranges. pnpm resolves the local package in dev (the lockfile no longer churns on a same-release version bump) and converts `workspace:^` to the identical `^X.Y.Z` range at publish time — the published manifest is byte-identical, so no consumer-visible change. Matches the existing `loopzero-agents → loopzero-http = workspace:*` pattern.
 - Updated dependencies [2ddfab9]
-  - @getloopscale/loopzero-agents@0.28.0
+  - loopzero-agents@0.28.0
 
 ## 0.12.0
 
@@ -4676,20 +4676,20 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
 
 - 403fdd7: A loopzero agent's text stream now speaks the Vercel AI SDK `UIMessageStream` protocol, so `@ai-sdk/react`'s `useChat` renders it with no custom adapter (loopzero-ai-first M0 walking skeleton).
 
-  `@getloopscale/loopzero-agents` adds `translateToUIMessageStream(events, { textId })` — a pure mapping of the agent text stream to ai-sdk `UIMessageChunk`s (`start → text-start → text-delta* → text-end → finish`), surfacing an upstream stream error as an ai-sdk `error` chunk before a graceful `finish` (never swallowed, never thrown past the boundary). `loopzero/server/define` adds `uiMessageStreamResponse(chunks)`, which serializes them to an SSE `Response` on the exact wire `useChat` parses (`x-vercel-ai-ui-message-stream: v1` header + `data: [DONE]` terminal). `ai` is an optional `peerDependency` (with a devDependency for local build/tests) — zero runtime weight on the agent path; `@getloopscale/loopzero-sdk` stays the sole runtime. Additive and backward-compatible: the existing `AgentEvent` SSE path is untouched (its removal is the M3 clean break).
+  `loopzero-agents` adds `translateToUIMessageStream(events, { textId })` — a pure mapping of the agent text stream to ai-sdk `UIMessageChunk`s (`start → text-start → text-delta* → text-end → finish`), surfacing an upstream stream error as an ai-sdk `error` chunk before a graceful `finish` (never swallowed, never thrown past the boundary). `loopzero/server/define` adds `uiMessageStreamResponse(chunks)`, which serializes them to an SSE `Response` on the exact wire `useChat` parses (`x-vercel-ai-ui-message-stream: v1` header + `data: [DONE]` terminal). `ai` is an optional `peerDependency` (with a devDependency for local build/tests) — zero runtime weight on the agent path; `loopzero-sdk` stays the sole runtime. Additive and backward-compatible: the existing `AgentEvent` SSE path is untouched (its removal is the M3 clean break).
 
 ### Patch Changes
 
 - Updated dependencies [8842bc6]
 - Updated dependencies [403fdd7]
-  - @getloopscale/loopzero-agents@0.27.0
+  - loopzero-agents@0.27.0
 
 ## 0.11.7
 
 ### Patch Changes
 
 - Updated dependencies [c85145d]
-  - @getloopscale/loopzero-agents@0.26.0
+  - loopzero-agents@0.26.0
 
 ## 0.11.6
 
@@ -4706,7 +4706,7 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
 ### Patch Changes
 
 - Updated dependencies
-  - @getloopscale/loopzero-agents@0.25.0
+  - loopzero-agents@0.25.0
 
 ## 0.11.4
 
@@ -4719,34 +4719,34 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
 ### Patch Changes
 
 - Updated dependencies [6830737]
-  - @getloopscale/loopzero-agents@0.24.0
+  - loopzero-agents@0.24.0
 
 ## 0.11.2
 
 ### Patch Changes
 
 - Updated dependencies [a4f668f]
-  - @getloopscale/loopzero-agents@0.23.0
+  - loopzero-agents@0.23.0
 
 ## 0.11.1
 
 ### Patch Changes
 
 - Updated dependencies [9c04863]
-  - @getloopscale/loopzero-agents@0.22.0
+  - loopzero-agents@0.22.0
 
 ## 0.11.0
 
 ### Minor Changes
 
-- 2f5513c: Add `AgentThinkingEvent` (`{ type: 'thinking'; content: string }`) as a fifth variant of the `AgentEvent` wire contract, exported from `loopzero/client`. Additive and non-breaking — the four existing variants are unchanged and consumers that switch only on the known types are unaffected. It mirrors the `@getloopscale/loopzero-agents` stream-layer `ThinkingEvent`, so agent apps can carry the model's reasoning end-to-end instead of dropping it at the consumer's translation boundary. The framework's own SSE producer does not emit the variant yet (documented follow-up); the immediate consumer is loopcode via the `@getloopscale/loopzero-agents` `AgentRunner.stream()` path.
+- 2f5513c: Add `AgentThinkingEvent` (`{ type: 'thinking'; content: string }`) as a fifth variant of the `AgentEvent` wire contract, exported from `loopzero/client`. Additive and non-breaking — the four existing variants are unchanged and consumers that switch only on the known types are unaffected. It mirrors the `loopzero-agents` stream-layer `ThinkingEvent`, so agent apps can carry the model's reasoning end-to-end instead of dropping it at the consumer's translation boundary. The framework's own SSE producer does not emit the variant yet (documented follow-up); the immediate consumer is loopcode via the `loopzero-agents` `AgentRunner.stream()` path.
 
 ## 0.10.1
 
 ### Patch Changes
 
 - Updated dependencies [20338f5]
-  - @getloopscale/loopzero-agents@0.21.0
+  - loopzero-agents@0.21.0
 
 ## 0.10.0
 
@@ -4759,42 +4759,42 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
 ### Patch Changes
 
 - Updated dependencies [45f229a]
-  - @getloopscale/loopzero-agents@0.20.0
+  - loopzero-agents@0.20.0
 
 ## 0.9.14
 
 ### Patch Changes
 
 - Updated dependencies [01e9ea8]
-  - @getloopscale/loopzero-agents@0.19.0
+  - loopzero-agents@0.19.0
 
 ## 0.9.13
 
 ### Patch Changes
 
 - Updated dependencies [6d02c56]
-  - @getloopscale/loopzero-agents@0.18.0
+  - loopzero-agents@0.18.0
 
 ## 0.9.12
 
 ### Patch Changes
 
 - Updated dependencies [6ec6124]
-  - @getloopscale/loopzero-agents@0.17.0
+  - loopzero-agents@0.17.0
 
 ## 0.9.11
 
 ### Patch Changes
 
 - Updated dependencies [208ea7f]
-  - @getloopscale/loopzero-agents@0.16.0
+  - loopzero-agents@0.16.0
 
 ## 0.9.10
 
 ### Patch Changes
 
 - Updated dependencies [d69f7b4]
-  - @getloopscale/loopzero-agents@0.15.0
+  - loopzero-agents@0.15.0
 
 ## 0.9.9
 
@@ -4802,48 +4802,48 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
 
 - Updated dependencies [6f1a757]
 - Updated dependencies [a4e1c25]
-  - @getloopscale/loopzero-agents@0.14.0
+  - loopzero-agents@0.14.0
 
 ## 0.9.8
 
 ### Patch Changes
 
 - Updated dependencies [8811577]
-  - @getloopscale/loopzero-agents@0.13.0
+  - loopzero-agents@0.13.0
 
 ## 0.9.7
 
 ### Patch Changes
 
 - Updated dependencies [47dd837]
-  - @getloopscale/loopzero-agents@0.12.0
+  - loopzero-agents@0.12.0
 
 ## 0.9.6
 
 ### Patch Changes
 
 - Updated dependencies [b1c6a71]
-  - @getloopscale/loopzero-agents@0.11.0
+  - loopzero-agents@0.11.0
 
 ## 0.9.5
 
 ### Patch Changes
 
 - Updated dependencies [13a4abc]
-  - @getloopscale/loopzero-agents@0.10.0
+  - loopzero-agents@0.10.0
 
 ## 0.9.4
 
 ### Patch Changes
 
 - Updated dependencies [079f725]
-  - @getloopscale/loopzero-agents@0.9.0
+  - loopzero-agents@0.9.0
 
 ## 0.9.3
 
 ### Patch Changes
 
-- 45b1028: Declare `@getloopscale/loopzero-sdk` as an **optional** `peerDependency` (`>=2.9.0`). Apps using the agent layer (`@getloopscale/loopzero-agents`, which loopzero depends on) need `@getloopscale/loopzero-sdk >=2.9.0`; previously that requirement was only carried transitively via `@getloopscale/loopzero-agents@0.8.0`'s peer. Now loopzero signals it directly so consumers get a clear install-time message. Optional — apps that don't use the agent layer are unaffected (mirrors the `@getloopscale/loopzero-ui` optional-peer pattern).
+- 45b1028: Declare `loopzero-sdk` as an **optional** `peerDependency` (`>=2.9.0`). Apps using the agent layer (`loopzero-agents`, which loopzero depends on) need `loopzero-sdk >=2.9.0`; previously that requirement was only carried transitively via `loopzero-agents@0.8.0`'s peer. Now loopzero signals it directly so consumers get a clear install-time message. Optional — apps that don't use the agent layer are unaffected (mirrors the `loopzero-ui` optional-peer pattern).
 
 ## 0.9.2
 
@@ -4851,40 +4851,40 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
 
 - Updated dependencies [0620275]
 - Updated dependencies [0620275]
-  - @getloopscale/loopzero-agents@0.8.0
+  - loopzero-agents@0.8.0
 
 ## 0.9.1
 
 ### Patch Changes
 
-- V3-2 follow-up — extend the `@getloopscale/loopzero-ui` peer to also accept `^0.19.0`. The V3-2 valibot security bump shipped as `@getloopscale/loopzero-ui@0.19.0` (its `[Unreleased]` carried Added entries → minor), but the peer published in `loopzero@0.9.0` only covered `^0.14.0 || ^0.18.0`, which excludes `0.19.0` (`^0.18.0` := `>=0.18.0 <0.19.0`) — re-opening the ERESOLVE the slice set out to fix. Peer is now `^0.14.0 || ^0.18.0 || ^0.19.0`; the loop (`loopzero + @getloopscale/loopzero-ui@0.19.0`) resolves without `--force`.
+- V3-2 follow-up — extend the `loopzero-ui` peer to also accept `^0.19.0`. The V3-2 valibot security bump shipped as `loopzero-ui@0.19.0` (its `[Unreleased]` carried Added entries → minor), but the peer published in `loopzero@0.9.0` only covered `^0.14.0 || ^0.18.0`, which excludes `0.19.0` (`^0.18.0` := `>=0.18.0 <0.19.0`) — re-opening the ERESOLVE the slice set out to fix. Peer is now `^0.14.0 || ^0.18.0 || ^0.19.0`; the loop (`loopzero + loopzero-ui@0.19.0`) resolves without `--force`.
 
 ## 0.9.0
 
 ### Minor Changes
 
-- 65266c1: V3-2 — widen the optional `@getloopscale/loopzero-ui` peer from `^0.14.0` to `^0.14.0 || ^0.18.0`. The old range caused an `ERESOLVE` when an app installed `loopzero` alongside `@getloopscale/loopzero-ui@0.18.x` (`peerOptional @getloopscale/loopzero-ui@"^0.14.0" from loopzero` conflicting with `@getloopscale/loopzero-ui@0.14.4`), pinning consumers to the 0.14.x line — which transitively carried the HIGH-severity `valibot` ReDoS advisory GHSA-vqpr-j7v3-hqw9 (cleared in `@getloopscale/loopzero-ui@0.18.x`). Widening the peer is additive: existing 0.14.x consumers are unaffected (guarded by `tests/unit/ui-peer-range.test.ts`), and 0.18.x now resolves without `--force`.
+- 65266c1: V3-2 — widen the optional `loopzero-ui` peer from `^0.14.0` to `^0.14.0 || ^0.18.0`. The old range caused an `ERESOLVE` when an app installed `loopzero` alongside `loopzero-ui@0.18.x` (`peerOptional loopzero-ui@"^0.14.0" from loopzero` conflicting with `loopzero-ui@0.14.4`), pinning consumers to the 0.14.x line — which transitively carried the HIGH-severity `valibot` ReDoS advisory GHSA-vqpr-j7v3-hqw9 (cleared in `loopzero-ui@0.18.x`). Widening the peer is additive: existing 0.14.x consumers are unaffected (guarded by `tests/unit/ui-peer-range.test.ts`), and 0.18.x now resolves without `--force`.
 
 ## 0.8.3
 
 ### Patch Changes
 
 - Updated dependencies
-  - @getloopscale/loopzero-agents@0.7.0
+  - loopzero-agents@0.7.0
 
 ## 0.8.2
 
 ### Patch Changes
 
 - Updated dependencies [d9012b4]
-  - @getloopscale/loopzero-agents@0.6.0
+  - loopzero-agents@0.6.0
 
 ## 0.8.1
 
 ### Patch Changes
 
 - Updated dependencies [fa1518b]
-  - @getloopscale/loopzero-agents@0.5.0
+  - loopzero-agents@0.5.0
 
 ## 0.8.0
 
@@ -5049,17 +5049,17 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
   - `defineAgentEndpoint({ handler })` (`loopzero/server`) — sugar over `defineRoute` that turns an `async *handler(): AsyncGenerator<AgentEvent>` into a Server-Sent Events response. Standards-compliant `text/event-stream` framing; respects `request.signal` for prompt cancellation; emits a final `{ type: 'error', message }` event when the generator throws.
   - `useAgentStream(path, options?)` (`loopzero/client`) — React hook returning `{ events, status, send, abort, reset }`. Transport is `fetch + ReadableStream` (not `EventSource` — POST + body required). Cleans up on unmount (StrictMode-safe).
   - `consumeAgentStream(path, options)` + `parseSSEChunk(line)` (`loopzero/client`) — the pure primitive the hook glues, exposed for non-React consumers and for tests.
-  - Runtime `AgentEvent` discriminated union (`message | tool_call | tool_result | error`) exported from `loopzero/server` and `loopzero/client`. Server emits, client consumes — no cross-package type coupling with `@getloopscale/loopzero-ui`.
-  - Auto-injection of `@getloopscale/loopzero-ui` in the dev/build pipeline: when the user's project declares `@getloopscale/loopzero-ui` as a dependency and the package resolves, the Vite plugin emits `import '@getloopscale/loopzero-ui/styles.css'`, `import '@getloopscale/loopzero-ui/fonts.css'` (or `fonts-cdn.css` when configured), and wraps `RouterProvider` in `<LoopZeroUIProvider theme={{ defaultTheme }}>`. New optional `ui` field in `loopzero.config.ts` (`false | { theme, fonts }`) for opt-out and theme selection. Conservative detection: package must be declared in `package.json` AND resolvable — prevents false positives in monorepos.
+  - Runtime `AgentEvent` discriminated union (`message | tool_call | tool_result | error`) exported from `loopzero/server` and `loopzero/client`. Server emits, client consumes — no cross-package type coupling with `loopzero-ui`.
+  - Auto-injection of `loopzero-ui` in the dev/build pipeline: when the user's project declares `loopzero-ui` as a dependency and the package resolves, the Vite plugin emits `import 'loopzero-ui/styles.css'`, `import 'loopzero-ui/fonts.css'` (or `fonts-cdn.css` when configured), and wraps `RouterProvider` in `<LoopZeroUIProvider theme={{ defaultTheme }}>`. New optional `ui` field in `loopzero.config.ts` (`false | { theme, fonts }`) for opt-out and theme selection. Conservative detection: package must be declared in `package.json` AND resolvable — prevents false positives in monorepos.
 
   **`create-loopzero`** (`0.1.0-alpha.2`)
-  - Default template now scaffolds an **agent surface**: `app/page.tsx` ships `AgentComposer` + `AgentTimeline` from `@getloopscale/loopzero-ui`, `server/routes/chat.ts` is a mock SSE endpoint emitting three `AgentEvent`s. Replace the mock with your real LLM provider.
+  - Default template now scaffolds an **agent surface**: `app/page.tsx` ships `AgentComposer` + `AgentTimeline` from `loopzero-ui`, `server/routes/chat.ts` is a mock SSE endpoint emitting three `AgentEvent`s. Replace the mock with your real LLM provider.
   - New `--bare` flag — skips the LoopZeroUI defaults for users who want a minimal scaffold. Atomic rollback: if the bare transform fails for any reason (filesystem perms etc.), the entire target directory is removed so no half-scaffolded project is left behind. `--bare` is only valid with `--template=default`.
-  - `@getloopscale/loopzero-ui ^0.1.0-next.0` is now a direct dependency of the default template.
+  - `loopzero-ui ^0.1.0-next.0` is now a direct dependency of the default template.
 
 - ee1b596: **0.2.0 — Exit alpha + enforcement cutover (CSRF strict + CSP enforce).**
 
-  This release ends the `0.1.0-alpha.*` series and ships LoopZero's first `minor` on the `latest` npm tag. It combines the maturity work consolidated under the macro-roadmap convergence list (items #1-#6 done: scaffold + agent surface + canonical chat via `@getloopscale/loopzero-sdk` + `defineAgentTool` + `streamAgentRun` + `createConversationHistory` + example `full-stack-agent`) with the security defaults flip previously planned as 0.3.0 (commit `3ee9dac`).
+  This release ends the `0.1.0-alpha.*` series and ships LoopZero's first `minor` on the `latest` npm tag. It combines the maturity work consolidated under the macro-roadmap convergence list (items #1-#6 done: scaffold + agent surface + canonical chat via `loopzero-sdk` + `defineAgentTool` + `streamAgentRun` + `createConversationHistory` + example `full-stack-agent`) with the security defaults flip previously planned as 0.3.0 (commit `3ee9dac`).
 
   **BREAKING (per pre-1.0 semver — `minor` = breaking until 1.0):**
   - `config.security.csrf` default flipped from `'warn'` → **`'strict'`**. Every non-GET request without the `X-LoopZero-Action: 1` header now returns 403 `CSRF_INVALID`. The framework's own `useAgentStream` already attaches this header (`packages/loopzero/src/client/agent-stream-core.ts:75`); custom fetchers, raw `<form>` posts, third-party clients, and curl-based integrations must attach the header explicitly or set `csrf: 'warn'` / `csrf: 'off'` in `defineConfig` during migration.
@@ -5129,7 +5129,7 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
 
   Previously the React Query bridge lived in two places:
   - `loopzero/client` (canonical implementation)
-  - A separate `packages/loopzero-react-query/` package that was set to publish as `@getloopscale/loopzero-react-query@0.2.0` but never made it to the registry (scope didn't exist).
+  - A separate `packages/loopzero-react-query/` package that was set to publish as `loopzero-react-query@0.2.0` but never made it to the registry (scope didn't exist).
 
   The split duplicated code and forced consumers to manage an extra npm dependency for what is naturally a subpath of LoopZero. The standalone package has been removed from the monorepo.
 
@@ -5152,7 +5152,7 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
   - **`loopzero` framework** (loopzero/packages/loopzero):
     - `vite-plugin/loopzeroui-detect.ts` refatorado: substituído `createRequire(...).resolve()` por filesystem walk + leitura de `package.json:exports[subpath]`. **Resolve EC-S4 root cause** (Page não hidratava) — Chrome MCP confirmou `<main>`, `<header>`, `<textarea>` agora renderizam.
     - `vite-plugin/auto-detect.ts` refatorado: mesma técnica filesystem walk (eliminação de `createRequire`).
-    - D13 invariant gated por `tests/integration/no-require-on-esm-only-deps.test.ts` (2 BDD it()) — previne regressão de require em `@getloopscale/loopzero-ui` (ESM-only by design).
+    - D13 invariant gated por `tests/integration/no-require-on-esm-only-deps.test.ts` (2 BDD it()) — previne regressão de require em `loopzero-ui` (ESM-only by design).
     - Playwright spec `tests/e2e/scaffold-page-hydrates.spec.ts` (4 BDD it()) — required CI check para hydration regression.
 
   ADRs:
@@ -5207,13 +5207,13 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
 
   Stranger executando `npx create-loopzero my-app && cd my-app && pnpm install && pnpm dev` agora funciona end-to-end sem `pnpm approve-builds` interactive prompt.
 
-- ee1b596: **Template SDK bump → `@getloopscale/loopzero-sdk@^1.2.0` (D14 fault injection available).**
+- ee1b596: **Template SDK bump → `loopzero-sdk@^1.2.0` (D14 fault injection available).**
 
   New scaffolds get the SDK with `LOOPZERO_TEST_RESPONSE_OVERRIDE` fault-injection seam built in. Documented in the SDK's `docs.md` § "Test fault injection (v1.22+)". Use in `dogfood-stranger` Phase 13 (rate-limit chaos) for zero-cost / zero-quota-burn deterministic 429 / 5xx / 401 scenarios.
 
   No loopzero code changes — this is a template-side dep bump.
 
-- ee1b596: Bump `@getloopscale/loopzero-ui` peerDep range from `^0.11.0-next.0` to `^0.12.0-next.0` (alinha com create-loopzero templates pós-T1.1 dist-tag move).
+- ee1b596: Bump `loopzero-ui` peerDep range from `^0.11.0-next.0` to `^0.12.0-next.0` (alinha com create-loopzero templates pós-T1.1 dist-tag move).
 
 ## 0.1.0-alpha.17
 
@@ -5329,7 +5329,7 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
 
 ### Patch Changes
 
-- **Template SDK bump → `@getloopscale/loopzero-sdk@^1.2.0` (D14 fault injection available).**
+- **Template SDK bump → `loopzero-sdk@^1.2.0` (D14 fault injection available).**
 
   New scaffolds get the SDK with `LOOPZERO_TEST_RESPONSE_OVERRIDE` fault-injection seam built in. Documented in the SDK's `docs.md` § "Test fault injection (v1.22+)". Use in `dogfood-stranger` Phase 13 (rate-limit chaos) for zero-cost / zero-quota-burn deterministic 429 / 5xx / 401 scenarios.
 
@@ -5362,7 +5362,7 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
 
 ### Patch Changes
 
-- Bump `@getloopscale/loopzero-ui` peerDep range from `^0.11.0-next.0` to `^0.12.0-next.0` (alinha com create-loopzero templates pós-T1.1 dist-tag move).
+- Bump `loopzero-ui` peerDep range from `^0.11.0-next.0` to `^0.12.0-next.0` (alinha com create-loopzero templates pós-T1.1 dist-tag move).
 
 ## 0.1.0-alpha.6
 
@@ -5437,7 +5437,7 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
   - **`loopzero` framework** (loopzero/packages/loopzero):
     - `vite-plugin/loopzeroui-detect.ts` refatorado: substituído `createRequire(...).resolve()` por filesystem walk + leitura de `package.json:exports[subpath]`. **Resolve EC-S4 root cause** (Page não hidratava) — Chrome MCP confirmou `<main>`, `<header>`, `<textarea>` agora renderizam.
     - `vite-plugin/auto-detect.ts` refatorado: mesma técnica filesystem walk (eliminação de `createRequire`).
-    - D13 invariant gated por `tests/integration/no-require-on-esm-only-deps.test.ts` (2 BDD it()) — previne regressão de require em `@getloopscale/loopzero-ui` (ESM-only by design).
+    - D13 invariant gated por `tests/integration/no-require-on-esm-only-deps.test.ts` (2 BDD it()) — previne regressão de require em `loopzero-ui` (ESM-only by design).
     - Playwright spec `tests/e2e/scaffold-page-hydrates.spec.ts` (4 BDD it()) — required CI check para hydration regression.
 
   ADRs:
@@ -5454,7 +5454,7 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
 
   Previously the React Query bridge lived in two places:
   - `loopzero/client` (canonical implementation)
-  - A separate `packages/loopzero-react-query/` package that was set to publish as `@getloopscale/loopzero-react-query@0.2.0` but never made it to the registry (scope didn't exist).
+  - A separate `packages/loopzero-react-query/` package that was set to publish as `loopzero-react-query@0.2.0` but never made it to the registry (scope didn't exist).
 
   The split duplicated code and forced consumers to manage an extra npm dependency for what is naturally a subpath of LoopZero. The standalone package has been removed from the monorepo.
 
@@ -5486,13 +5486,13 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
   - `defineAgentEndpoint({ handler })` (`loopzero/server`) — sugar over `defineRoute` that turns an `async *handler(): AsyncGenerator<AgentEvent>` into a Server-Sent Events response. Standards-compliant `text/event-stream` framing; respects `request.signal` for prompt cancellation; emits a final `{ type: 'error', message }` event when the generator throws.
   - `useAgentStream(path, options?)` (`loopzero/client`) — React hook returning `{ events, status, send, abort, reset }`. Transport is `fetch + ReadableStream` (not `EventSource` — POST + body required). Cleans up on unmount (StrictMode-safe).
   - `consumeAgentStream(path, options)` + `parseSSEChunk(line)` (`loopzero/client`) — the pure primitive the hook glues, exposed for non-React consumers and for tests.
-  - Runtime `AgentEvent` discriminated union (`message | tool_call | tool_result | error`) exported from `loopzero/server` and `loopzero/client`. Server emits, client consumes — no cross-package type coupling with `@getloopscale/loopzero-ui`.
-  - Auto-injection of `@getloopscale/loopzero-ui` in the dev/build pipeline: when the user's project declares `@getloopscale/loopzero-ui` as a dependency and the package resolves, the Vite plugin emits `import '@getloopscale/loopzero-ui/styles.css'`, `import '@getloopscale/loopzero-ui/fonts.css'` (or `fonts-cdn.css` when configured), and wraps `RouterProvider` in `<LoopZeroUIProvider theme={{ defaultTheme }}>`. New optional `ui` field in `loopzero.config.ts` (`false | { theme, fonts }`) for opt-out and theme selection. Conservative detection: package must be declared in `package.json` AND resolvable — prevents false positives in monorepos.
+  - Runtime `AgentEvent` discriminated union (`message | tool_call | tool_result | error`) exported from `loopzero/server` and `loopzero/client`. Server emits, client consumes — no cross-package type coupling with `loopzero-ui`.
+  - Auto-injection of `loopzero-ui` in the dev/build pipeline: when the user's project declares `loopzero-ui` as a dependency and the package resolves, the Vite plugin emits `import 'loopzero-ui/styles.css'`, `import 'loopzero-ui/fonts.css'` (or `fonts-cdn.css` when configured), and wraps `RouterProvider` in `<LoopZeroUIProvider theme={{ defaultTheme }}>`. New optional `ui` field in `loopzero.config.ts` (`false | { theme, fonts }`) for opt-out and theme selection. Conservative detection: package must be declared in `package.json` AND resolvable — prevents false positives in monorepos.
 
   **`create-loopzero`** (`0.1.0-alpha.2`)
-  - Default template now scaffolds an **agent surface**: `app/page.tsx` ships `AgentComposer` + `AgentTimeline` from `@getloopscale/loopzero-ui`, `server/routes/chat.ts` is a mock SSE endpoint emitting three `AgentEvent`s. Replace the mock with your real LLM provider.
+  - Default template now scaffolds an **agent surface**: `app/page.tsx` ships `AgentComposer` + `AgentTimeline` from `loopzero-ui`, `server/routes/chat.ts` is a mock SSE endpoint emitting three `AgentEvent`s. Replace the mock with your real LLM provider.
   - New `--bare` flag — skips the LoopZeroUI defaults for users who want a minimal scaffold. Atomic rollback: if the bare transform fails for any reason (filesystem perms etc.), the entire target directory is removed so no half-scaffolded project is left behind. `--bare` is only valid with `--template=default`.
-  - `@getloopscale/loopzero-ui ^0.1.0-next.0` is now a direct dependency of the default template.
+  - `loopzero-ui ^0.1.0-next.0` is now a direct dependency of the default template.
 
 ## [Unreleased]
 
@@ -5500,13 +5500,13 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
 
 ### Added
 
-- **LoopZeroUI default integration — Phase 6: Dogfood checks** — `scripts/dogfood-smoke.sh` extended from 15 to 19 checks. Four new loopzeroui-specific gates: (#16) default template ships `@getloopscale/loopzero-ui` + `AgentTimeline` + `server/routes/chat.ts`, (#17) vite-plugin auto-detects LoopZeroUI and injects CSS + `LoopZeroUIProvider` wrap in entry.ts, (#18) `create-loopzero --bare` opt-out with EC-4 atomic rollback (`applyBareTransform` + `rmSync`), (#19) `defineAgentEndpoint` + `useAgentStream` + `consumeAgentStream` surfaces all exported. Current run: **19/19 PASS**.
+- **LoopZeroUI default integration — Phase 6: Dogfood checks** — `scripts/dogfood-smoke.sh` extended from 15 to 19 checks. Four new loopzeroui-specific gates: (#16) default template ships `loopzero-ui` + `AgentTimeline` + `server/routes/chat.ts`, (#17) vite-plugin auto-detects LoopZeroUI and injects CSS + `LoopZeroUIProvider` wrap in entry.ts, (#18) `create-loopzero --bare` opt-out with EC-4 atomic rollback (`applyBareTransform` + `rmSync`), (#19) `defineAgentEndpoint` + `useAgentStream` + `consumeAgentStream` surfaces all exported. Current run: **19/19 PASS**.
 - **LoopZeroUI default integration — Phase 5: `defineAgentEndpoint` + `useAgentStream`** — closes the loop between server-emitted `AgentEvent`s and React state, with no manual SSE parser in user code.
   - **`defineAgentEndpoint({ handler })`** (server): sugar over `defineRoute` (ADR D4). Accepts `async *handler(ctx): AsyncGenerator<AgentEvent>` and returns a `RouteConfig` whose handler responds with `text/event-stream` (`data: <JSON>\n\n` framing, `cache-control: no-cache, no-transform`, `connection: keep-alive`). Observes `request.signal` and calls `generator.return()` on abort — infinite streams shut down in &lt; 100ms. Errors thrown mid-stream emit a final `{ type: 'error', message }` event before the stream closes. Re-exported via `loopzero/server`.
   - **`useAgentStream(path, options?)`** (client): React hook returning `{ events, status, send, abort, reset }` where `status` is `idle | streaming | done | error`. Internally uses `fetch + ReadableStream` — **not `EventSource`** (EC-3: EventSource is GET-only and cannot carry a request body). New `send(body)` cancels any in-flight stream before opening a new connection; unmount cleanup aborts the controller (EC-8, StrictMode-safe). Re-exported via `loopzero/client`.
   - **Pure SSE primitive `consumeAgentStream(path, options)` + `parseSSEChunk(line)`** extracted to `loopzero/client` so the wire behavior is testable without React/DOM (handles chunk re-assembly across `read()` boundaries, malformed JSON tolerance, comment/blank-line skipping). Re-exported via `loopzero/client`.
   - 7 unit tests for `defineAgentEndpoint` (header/happy/error/abort/empty/ctx) + 12 for `useAgentStream` (3 parser + 6 primitive + 3 architectural EC-3 checks).
-- **`@getloopscale/loopzero-react-query` published as its own package (closes T5.3 ressalva)** — moved the React Query primitives from `loopzero/client` into `packages/loopzero-react-query/`. Idiomatic install path is now `pnpm add @getloopscale/loopzero-react-query @tanstack/react-query`. The original exports under `loopzero/client` remain in place for backward compatibility (a single source of truth lives in the new package and `loopzero/client` re-exports it conceptually — the implementation is duplicated as a small file rather than a runtime dependency, so `loopzero` does not pull in `@tanstack/react-query`). New package version: `0.2.0`. 3 unit tests cover the public surface of the standalone package.
+- **`loopzero-react-query` published as its own package (closes T5.3 ressalva)** — moved the React Query primitives from `loopzero/client` into `packages/loopzero-react-query/`. Idiomatic install path is now `pnpm add loopzero-react-query @tanstack/react-query`. The original exports under `loopzero/client` remain in place for backward compatibility (a single source of truth lives in the new package and `loopzero/client` re-exports it conceptually — the implementation is duplicated as a small file rather than a runtime dependency, so `loopzero` does not pull in `@tanstack/react-query`). New package version: `0.2.0`. 3 unit tests cover the public surface of the standalone package.
 - **T1.2 Deno Deploy runtime wiring (CLOSURE)** — Deno adapter now drives the full `executeRoute` pipeline. Earlier iteration documented this as "blocked"; re-evaluation showed the web-shim is Web Standards-only (`Uint8Array`/`Response`/`TextEncoder`/`Headers` — no `Buffer`) and Deno Deploy supports `node:fs`/`node:path`/`node:url` compat. Template imports `loopzero/server` and `loopzero/adapters/web-shim` via `npm:` specifier (Deno Deploy ≥ 1.40 native). 2 new tests confirm the npm specifier wiring and pipeline import surface.
 - **`scripts/dogfood-smoke.sh`** — reproducible 10-check dogfood proxy. Validates TS strict, sequential vitest, build, publint, zero-any audit, adapter dispatcher coverage, plugin/integration exports, web-shim presence, client surface. Exit code reflects PASS/FAIL with a `Health Score: X/Y` line that mirrors `/dogfood full`. Designed for environments where the slash skill cannot be invoked (CI, automation, Ralph Loop iterations). Current run: **10/10 PASS**.
 - **README: `## Plugins` and `## Integrations` sections** — public-facing documentation for the new extension surfaces. Plugins section covers `defineLoopZeroPlugin`, hook lifecycle, `decorateRequest`, and `loopzero.config.ts` wiring. Integrations section covers `defineLoopZeroIntegration`, `addRoute`/`addVirtualModule`, and the EC-5/EC-6 guards. CLI section updated to enumerate all 8 build targets and the 3 new commands (`check`/`add`/`info`).
@@ -5521,7 +5521,7 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
 - **Vite extension API: `defineLoopZeroIntegration` (T3.1)** — build-time integration system mirroring Astro Integrations. Public API: `defineLoopZeroIntegration({ name, hooks })` where hooks declare any subset of `loopzero:config:setup` / `loopzero:build:start` / `loopzero:build:done` / `loopzero:dev:start`. Each hook receives a context with `addVirtualModule(id, code)` and `addRoute(path, handler)`. EC-6 enforced: virtual module IDs must start with `virtual:integration:<name>/` — anything else throws `IntegrationVirtualModulePrefixError` (prevents collisions with `/@loopzero/*` internals and other integrations). EC-5 enforced: `addRoute(path, handler)` throws `IntegrationRouteCollisionError` when `path` collides with a user route OR with another integration's route — no silent override. Hooks fire in registration order. Hook errors propagate wrapped with the offending integration name. Tested with 11 BDD unit tests. Exposed via `loopzero/vite-plugin`.
 - **Pluggable response transformer (T5.2)** — `LoopZeroTransformer` interface (`name`, `serialize`, `deserialize`) with two built-ins: `superjsonTransformer` (default, preserves Date/Map/Set/BigInt) and `jsonTransformer` (lightweight, plain JSON). `resolveTransformer(selector)` accepts the string keys `'superjson'` / `'json'` or a custom object — validates the shape (`serialize` and `deserialize` must be functions) and throws a clear error on unknown strings or malformed customs. Tested with 10 BDD unit tests. Exposed via `loopzero/server`.
 - **Client batching (T5.1)** — `createBatcher({ transport, max? })` returns a `Batcher` whose `dispatch(req)` collapses all calls made within the same microtask into a single transport invocation. Per-item error isolation: a `{ error }` result in the batch response rejects only that caller's promise — other items in the same batch still resolve normally. `max` (default 32) splits oversized batches into multiple parallel transport calls. Transport failures (e.g., network) reject all pending dispatches in that batch. Tested with 6 BDD unit tests. Exposed via `loopzero/client`. The default HTTP transport (`POST /api/__loopzero_batch__`) is left for the consumer to compose, keeping the core primitive testable without network.
-- **React Query adapter primitives (T5.3)** — `stableQueryKey(path, options)` produces a deterministic `queryKey` that is equal across calls when query/body/params content is logically equal, regardless of property order or inline-object identity (EC-10: prevents inline `{ query: { search: input } }` → infinite refetch loops). `buildUseLoopZeroQueryConfig(path, options, fetcher)` returns the `{ queryKey, queryFn }` pair to pass directly to `useQuery` from `@tanstack/react-query`. Tested with 8 BDD unit tests. Exposed via `loopzero/client`. Ships inside `loopzero/client` rather than a separate `@getloopscale/loopzero-react-query` package for 0.2.0; package split is cheap to add later when downstream adopters appear.
+- **React Query adapter primitives (T5.3)** — `stableQueryKey(path, options)` produces a deterministic `queryKey` that is equal across calls when query/body/params content is logically equal, regardless of property order or inline-object identity (EC-10: prevents inline `{ query: { search: input } }` → infinite refetch loops). `buildUseLoopZeroQueryConfig(path, options, fetcher)` returns the `{ queryKey, queryFn }` pair to pass directly to `useQuery` from `@tanstack/react-query`. Tested with 8 BDD unit tests. Exposed via `loopzero/client`. Ships inside `loopzero/client` rather than a separate `loopzero-react-query` package for 0.2.0; package split is cheap to add later when downstream adopters appear.
 - **T6.1 closure — `loopzero start` consumes `renderStreaming`** — when `config.ssrStreaming === true` AND the SSR build emitted `renderStreaming`, the production server now uses the streaming path: pipes the React shell as soon as `onShellReady` fires, propagates an `AbortController` derived from `req.on('close')` (EC-11 client disconnect → `stream.abort()`), and falls back to a 500 with `custom500Html` on stream errors. Single-shot `render()` remains the path when `ssrStreaming` is false or `renderStreaming` is absent (backward compatible).
 - **Streaming SSR (T6.1, opt-in)** — `generateEntryServer({ streaming })` now branches between the legacy `renderToString`-style single-shot entry and a new `renderToPipeableStream` streaming entry that flushes the React shell as soon as it's ready (`onShellReady`) and streams Suspense boundaries progressively. Enabled per project via new `ssrStreaming` field in `loopzero.config.ts` (default `false` to preserve current behavior). The streaming entry sets `Transfer-Encoding: chunked`, propagates `request.signal` into `createStaticHandler`, and registers an abort listener that calls `stream.abort()` when the client disconnects (EC-11). Single-shot `render()` export is preserved alongside the new `renderStreaming()` for backward compatibility. The Vite plugin reads `options.ssrStreaming` and passes it through. Adapter wiring (Node/CF/Bun consuming `renderStreaming` instead of `render`) is the remaining piece, tracked separately. Tested with 11 unit tests.
 - **Bun adapter (T1.1)** — new `bun` build target. `loopzero build --target bun` runs the standard Node Vite build, then writes `.loopscale/bun/server.mjs` — a Bun-runtime entry that uses `Bun.serve` + `Bun.file` (no `node:http` import). The emitted entry embeds: dev-mode guard (EC-1: `NODE_ENV !== 'production'` → `process.exit(1)`), Bun version check (`Bun.version` parsed; requires `>= 1.1`), runtime presence check (`typeof Bun === 'undefined'` aborts), and a basic static + SPA fallback request loop. Full `executeRoute` pipeline (Zod, plugins, sessions) wiring against Bun's `Request`/`Response` is left for a follow-up. `'bun'` added to `BuildTarget` enum + `VALID_TARGETS`. Adapter dispatcher updated. Tested with 11 unit tests (`buildBun` orchestration is DI-friendly via `runNodeBuild`/`writeEntry`/`ensureDir` overrides).

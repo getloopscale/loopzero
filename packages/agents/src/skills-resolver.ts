@@ -7,7 +7,7 @@
  * run-context). Discovery + injection stay in the SDK; this only CHOOSES the enabled set per call.
  */
 
-import type { InlineSkill, SkillsSettings } from '@getloopscale/loopzero-sdk'
+import type { InlineSkill, SkillsSettings } from 'loopzero-sdk'
 
 /** The request context handed to a skills resolver (the M7 run-context — opaque per-request data). */
 export type SkillsRequestContext = Record<string, unknown>
@@ -67,13 +67,13 @@ export async function resolveSkillsSettings(
 
 function validateNames(resolved: unknown): string[] {
   if (!Array.isArray(resolved)) {
-    throw new Error('[@getloopscale/loopzero-agents] skills resolver must return an array of skill names')
+    throw new Error('[loopzero-agents] skills resolver must return an array of skill names')
   }
   // The resolver is USER code, so the array's ITEMS are validated too — previously only the array
   // shape was checked and a `[42, null]` would have reached `Agent.create` as "skill names".
   const names = resolved as readonly unknown[]
   if (!names.every((n): n is string => typeof n === 'string' && n.trim().length > 0)) {
-    throw new Error('[@getloopscale/loopzero-agents] skills resolver must return non-empty skill NAME strings')
+    throw new Error('[loopzero-agents] skills resolver must return non-empty skill NAME strings')
   }
   return [...names]
 }

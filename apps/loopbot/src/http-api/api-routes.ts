@@ -1,15 +1,15 @@
 import { randomUUID } from 'node:crypto'
 
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import type { CustomTool } from 'loopzero-sdk'
 import {
   createOpenAICompatibleRoutes,
   createToolInvokeRoute,
   type OpenAIChatRequest,
   type OpenAICompletion,
   renderTranscript,
-} from '@getloopscale/loopzero-agents/bridge'
+} from 'loopzero-agents/bridge'
 
-import { bearerCheck } from '@getloopscale/loopzero-http/guards'
+import { bearerCheck } from 'loopzero-http/guards'
 import type { PartialHandler } from '../control-plane/http-dispatch.js'
 import { runLoopBotTurn, type TurnEvent, type WithAgent } from '../control-plane/turn.js'
 import { handleMcpRequest } from '../mcp/serve-tools.js'

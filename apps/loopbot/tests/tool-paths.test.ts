@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import type { PluginContext } from '@getloopscale/loopzero-sdk'
+import type { PluginContext } from 'loopzero-sdk'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { createLoopBotAgent, loopBotAgentOptions } from '../src/agent/create-agent.js'

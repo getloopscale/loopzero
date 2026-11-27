@@ -488,7 +488,7 @@ export interface OptionalPeerProject {
  * only reaches when a consumer asked for that backend and supplied no override.
  *
  * Measured 2026-09-30 on a fresh `create-loopzero` scaffold installed from npm: `wrangler deploy`
- * answered `Could not resolve "better-sqlite3"` from `@getloopscale/loopzero-sdk/dist/chunk-XZHJYSPB.js:76`, and
+ * answered `Could not resolve "better-sqlite3"` from `loopzero-sdk/dist/chunk-XZHJYSPB.js:76`, and
  * the scaffold had 28 absent optional peers across four owners.
  *
  * **Derived, never written down.** The first cut of this listed the three names a grep of that dist
@@ -635,7 +635,7 @@ export function renderWranglerToml(opts?: {
     `# B-332 — the [define] "import.meta.url" compensation lived here until 2026-09-28.`,
     `#`,
     `# Cloudflare executes the top-level module during validation, so a dependency that resolves a`,
-    `# path at load time refused the whole upload (code 10021). The cause was @getloopscale/loopzero-sdk, in`,
+    `# path at load time refused the whole upload (code 10021). The cause was loopzero-sdk, in`,
     `# internal/providers/catalog-loader.ts, fixed upstream and published in 5.9.2 — measured on the`,
     `# published tarball: 0 of 254 executable files resolve a path at module scope.`,
     `#`,
@@ -657,7 +657,7 @@ export function renderWranglerToml(opts?: {
           `# import at BUILD time, so one absent module fails the whole bundle over a code path that`,
           `# only runs when a consumer asked for that backend and supplied no override. Measured`,
           `# 2026-09-30 on a fresh scaffold: \`Could not resolve "better-sqlite3"\` from`,
-          `# @getloopscale/loopzero-sdk/dist, before any request existed.`,
+          `# loopzero-sdk/dist, before any request existed.`,
           `#`,
           `# Install one of these and rebuild: it leaves this table, because the build derives it from`,
           `# what is present rather than from a list written here.`,

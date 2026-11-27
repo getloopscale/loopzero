@@ -6,7 +6,7 @@
 
 ## Context
 
-`@getloopscale/loopzero-agents` takes a USD ceiling in three places: the run option `budget` of `AgentRunner.run`
+`loopzero-agents` takes a USD ceiling in three places: the run option `budget` of `AgentRunner.run`
 and `stream` (a number, or since B-409 `{ maxCostUsd }`), and the `budget` and
 `parentBudgetRemaining` options of `delegate()`, which `createDelegateTool` forwards. Up to 15.1.1
 none of them was validated. The loop compared the spend with the ceiling after each round, so:
@@ -56,7 +56,7 @@ All three options are read by one function, `resolveRunBudget` in
 
 Searched `packages/` and `apps/` outside `packages/agents` for `budget`, `parentBudgetRemaining`,
 `maxCostUsd` and `createDelegateTool` on 2026-10-09: no caller in this repository passes a USD
-ceiling. The affected callers are external users of `@getloopscale/loopzero-agents`:
+ceiling. The affected callers are external users of `loopzero-agents`:
 
 - a caller passing `NaN` (for example from an unset environment variable) now gets
   `DelegationError` before any round, where the run used to go unbounded;
@@ -66,7 +66,7 @@ ceiling. The affected callers are external users of `@getloopscale/loopzero-agen
 
 ## Consequences
 
-- Shipped in the B-409 minor changeset of `@getloopscale/loopzero-agents`, which states both changed inputs.
+- Shipped in the B-409 minor changeset of `loopzero-agents`, which states both changed inputs.
   Treated as a minor: the only input whose result changes class was a defect that capped nothing.
 - `DelegationBudgetExceededError` gains a third refusal wording, "stopped before its first round:
   its $X limit leaves nothing to spend".

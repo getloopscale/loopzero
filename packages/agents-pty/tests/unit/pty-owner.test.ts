@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 
 import { createPtyOwner, PtyOwnerConfigError } from '../../src/index.js'
 import type { OwnedPtyBackend } from '../../src/index.js'
-import type { PtyInteractiveBackendOptions } from '@getloopscale/loopzero-sdk-pty'
+import type { PtyInteractiveBackendOptions } from 'loopzero-sdk-pty'
 
 type Mode = 'read-only' | 'workspace-write' | 'danger-full-access'
 

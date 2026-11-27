@@ -1,6 +1,6 @@
-import { createWebhookHandler } from '@getloopscale/loopzero-gateway'
-import type { BasePlatformAdapter, BuiltChannel, OutboundMessage, PlatformName } from '@getloopscale/loopzero-gateway'
-import { LineAdapter } from '@getloopscale/loopzero-gateway-line'
+import { createWebhookHandler } from 'loopzero-gateway'
+import type { BasePlatformAdapter, BuiltChannel, OutboundMessage, PlatformName } from 'loopzero-gateway'
+import { LineAdapter } from 'loopzero-gateway-line'
 
 import { createWebhookRouter, webhookPlatformOf } from '../src/webhooks/router.js'
 import type { WebhookRoute } from '../src/webhooks/router.js'

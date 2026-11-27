@@ -125,7 +125,7 @@ const DEFAULT_REGISTRY: ProviderDescriptor[] = [
     priority: 3,
   },
   {
-    // Mirrors the profile `@getloopscale/loopzero-sdk` already ships for this provider — same default host, same
+    // Mirrors the profile `loopzero-sdk` already ships for this provider — same default host, same
     // override variable — so the two cannot disagree about where ollama is listening. The SDK is
     // what dials it (see `baseUrlEnv`); this entry's job is to stop the resolver from rejecting the
     // model before the SDK is ever reached. No `envKey`: see that field's doc comment for why the
@@ -354,7 +354,7 @@ function takesCredential(desc: ProviderDescriptor): desc is CredentialedProvider
  * on it, and `mergeExplicitApiKey` excludes it from the credential pools, so it never reaches a
  * provider as an `authorization` header. That was the objection the old comment raised against any
  * non-empty value, and it is the reason this specific value is the one that answers it — measured
- * against @getloopscale/loopzero-sdk 4.52.1, where `apiKey: ''` throws `missing_api_key` and `apiKey: 'local'`
+ * against loopzero-sdk 4.52.1, where `apiKey: ''` throws `missing_api_key` and `apiKey: 'local'`
  * builds the agent.
  */
 const KEYLESS_API_KEY = 'local'
@@ -383,7 +383,7 @@ const KEYLESS_API_KEY = 'local'
  * environment — Codex refreshes OAuth per request inside the profile's own `transform.fetch` — and
  * that is the keyless class `ProviderDescriptor.envKey` already describes for `ollama` (#407).
  *
- * Structural, never imported: `@getloopscale/loopzero-sdk` is an optional peer, and this module must keep
+ * Structural, never imported: `loopzero-sdk` is an optional peer, and this module must keep
  * resolving its own four entries without it. The plugins arrive as `unknown` and are narrowed here.
  */
 function declaredPluginProviderFor(

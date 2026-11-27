@@ -63,7 +63,7 @@ export function RoutesTab() {
           border: 1px solid ${tokens.colors.accent};
           border-radius: 4px;
           text-decoration: none;
-          &:hover { background: ${tokens.colors.accent}22; }
+          &:hover { background: color-mix(in srgb, ${tokens.colors.accent} 13%, transparent); }
         `}
       >
         📖 View API Docs

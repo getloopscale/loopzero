@@ -8,7 +8,7 @@
  *
  * TDD RED-first.
  */
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import type { CustomTool } from 'loopzero-sdk'
 import { describe, expect, it } from 'vitest'
 
 import { compileAgentDefinition, defineAgent } from '../../src/bridge/define-agent.js'

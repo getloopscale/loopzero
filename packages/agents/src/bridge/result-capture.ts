@@ -1,5 +1,5 @@
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import type { CustomTool } from 'loopzero-sdk'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 import { z } from 'zod'
 
 import { ConfigurationError } from '../errors.js'

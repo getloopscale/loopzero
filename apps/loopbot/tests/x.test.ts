@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import type { XAdapter } from '@getloopscale/loopzero-gateway-x'
+import type { XAdapter } from 'loopzero-gateway-x'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { adapterBuilders } from '../src/channels/adapter-factory.js'

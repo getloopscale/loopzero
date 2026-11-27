@@ -1,14 +1,14 @@
-import { DiscoveryError, type DiscoveryErrorRoute, type ServicePublisher } from '@getloopscale/loopzero-host/discovery'
+import { DiscoveryError, type DiscoveryErrorRoute, type ServicePublisher } from 'loopzero-host/discovery'
 
 import { LoopBotConfigError } from '../control-plane/errors.js'
 
 /**
  * The port between the LAN announcer and the library that speaks DNS-SD (plan D2). This file
  * imports no library and no UDP module: the announcer is tested against a fake that opens no
- * socket, and `lan-publisher.ts` wraps the one adapter, `@getloopscale/loopzero-host/discovery-bonjour`.
+ * socket, and `lan-publisher.ts` wraps the one adapter, `loopzero-host/discovery-bonjour`.
  */
 
-export type { PublishedService, ServicePublisher } from '@getloopscale/loopzero-host/discovery'
+export type { PublishedService, ServicePublisher } from 'loopzero-host/discovery'
 
 export type PublisherFactory = (options: { onError(error: LoopBotDiscoveryError): void }) => ServicePublisher
 

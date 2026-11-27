@@ -20,7 +20,7 @@ pnpm dev
 ```
 
 Open the app and chat. Edit `src/server/agents/chat.ts` to change the model, add tools, or
-swap the persona — `@getloopscale/loopzero-sdk` is the runtime and resolves the provider from
+swap the persona — `loopzero-sdk` is the runtime and resolves the provider from
 your environment.
 
 ## Project Structure
@@ -60,9 +60,9 @@ at a different speed than code, and shipping a deploy to reword a system prompt 
 | You want to change                  | Edit                       | Rebuild? |
 | ----------------------------------- | -------------------------- | -------- |
 | what the agent can DO               | `src/server/agents/tools/` | yes      |
-| what it always knows                | `.loopzero/LOOPZERO.md`         | no       |
-| how it behaves near certain files   | `.loopzero/rules/`          | no       |
-| how it talks, switchable at runtime | `.loopzero/personalities/`  | no       |
+| what it always knows                | `.loopzero/LOOPZERO.md`    | no       |
+| how it behaves near certain files   | `.loopzero/rules/`         | no       |
+| how it talks, switchable at runtime | `.loopzero/personalities/` | no       |
 
 **Why agents live under `server/`.** An agent reads your API keys, calls tools that touch the
 network, and runs where the server runs. Every rule that applies to `server/` applies to it, so it
@@ -99,7 +99,7 @@ your project wants and update that file; nothing else needs to know.
   `const { thread, send, status, reset, error } = useAgent('/api/agents/chat')`.
 - **Human-in-the-loop.** `.approval(tool, …)` pauses the run before that tool and
   asks. Ask the agent to "notify me that …" to see it.
-- **Styling is wired for you.** Tailwind v4 and `@getloopscale/loopzero-ui` are detected and
+- **Styling is wired for you.** Tailwind v4 and `loopzero-ui` are detected and
   configured by the framework — there is no `tailwind.config.ts` to maintain.
 
 Deeper detail lives in [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md);
@@ -110,9 +110,9 @@ customization and environment variables have their own pages beside it.
 Two component libraries come with this template, and the split is by **what a component is for**,
 not by how generic it looks:
 
-| You need                                                | Import from       | Examples                                                                                                               |
-| ------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Agent surfaces — chat, streaming, tool calls, approvals | **`@getloopscale/loopzero-ui`** | `ChatThread`, `ChatMessage`, `ChatComposer`, `ToolCallCard`, `AgentStream`                                             |
+| You need                                                | Import from            | Examples                                                                                                               |
+| ------------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Agent surfaces — chat, streaming, tool calls, approvals | **`loopzero-ui`**      | `ChatThread`, `ChatMessage`, `ChatComposer`, `ToolCallCard`, `AgentStream`                                             |
 | App chrome — shell, navigation, tables, forms, feedback | **`@getloopscale/ui`** | `Sidebar`, `PageShell`, `DataTable`, `Select`, `FormField`, `Badge`, `EmptyState`, `Alert`, `Dialog`, `CommandPalette` |
 
 This template uses a handful of them. The rest are installed and waiting — **check before you write
@@ -120,7 +120,7 @@ markup by hand.** A real app built on this scaffold hand-wrote around 600 lines 
 filters, badges and empty states that already existed in these two packages
 (getloopscale/loopzero#471).
 
-The catalogue is `node_modules/@getloopscale/loopzero-ui/llms.txt` — written to be read by an agent, and it
+The catalogue is `node_modules/loopzero-ui/llms.txt` — written to be read by an agent, and it
 carries the routing table above in full.
 
 ## Adding a screen
@@ -140,7 +140,7 @@ Or run `loopzero generate page settings`, then link it from `src/app/components/
 The same agent runs behind a terminal or desktop frontend — only the transport
 changes. Scaffold them with `--surface=tui` (Ink) or `--surface=desktop` (Tauri).
 
-Want the opposite — a plain app with no agent and no `@getloopscale/loopzero-*` runtime
+Want the opposite — a plain app with no agent and no `loopzero-*` runtime
 dependencies? Scaffold with `--bare`: a Hello LoopZero page and the same clean
 structure to grow into.
 

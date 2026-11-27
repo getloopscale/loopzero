@@ -7,9 +7,9 @@ import {
   Stack,
   StatusFooter,
   LoopZeroTUIProvider,
-} from '@getloopscale/loopzero-tui'
-import { createControlStreamInbox, createControlStreamSource } from '@getloopscale/loopzero-agents/control'
-import { createCommandRegistry, defineCommand } from '@getloopscale/loopzero-agents/commands'
+} from 'loopzero-tui'
+import { createControlStreamInbox, createControlStreamSource } from 'loopzero-agents/control'
+import { createCommandRegistry, defineCommand } from 'loopzero-agents/commands'
 import { Text } from 'ink'
 import { type ReactElement, useRef, useState } from 'react'
 

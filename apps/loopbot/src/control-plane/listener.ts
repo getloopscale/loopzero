@@ -1,6 +1,6 @@
 import type { Server } from 'node:http'
 
-import { BindError, createNodeServer, type TrustedProxyOptions } from '@getloopscale/loopzero-http/runtime/node'
+import { BindError, createNodeServer, type TrustedProxyOptions } from 'loopzero-http/runtime/node'
 
 import { bindControlSocket, type ControlSocket, type ControlSocketOptions } from './control-socket.js'
 import { describeError, LoopBotBindError } from './errors.js'

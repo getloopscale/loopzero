@@ -12,7 +12,7 @@ import { nodeRequest, recordingResponse } from '../helpers/node-http-stubs.js'
 
 /**
  * A controller that answers with binary — audio, an image, a PDF, a gzip blob — must deliver the
- * bytes it produced. Measured 2026-08-26 against loopzero 0.56.0, it did not: `@getloopscale/loopzero-plugin-voice`
+ * bytes it produced. Measured 2026-08-26 against loopzero 0.56.0, it did not: `loopzero-plugin-voice`
  * synthesised a 55 296-byte MPEG whose first bytes were `ff f3 c4 c4`, and the same call through a
  * controller arrived as 76 790 bytes starting `ef bf bd` — the UTF-8 replacement character,
  * repeated. Every byte >= 0x80 had been replaced.
@@ -36,7 +36,7 @@ const EVERY_BYTE = new Uint8Array(256).map((_, i) => i)
 
 const CONTROLLER_SRC = `
 import 'reflect-metadata'
-import { Controller, Get, Public } from '@getloopscale/loopzero-http'
+import { Controller, Get, Public } from 'loopzero-http'
 
 @Public()
 @Controller('api/binary')

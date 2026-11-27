@@ -14,7 +14,7 @@
  * | 4.52.1 (the declared floor) | `memoryRoot = resolve(memoryDir(opts.cwd))` | `process.cwd()` |
  * | >= 4.61 | `memoryHome = explicitSessionDir(local)` | `local.baseDir` |
  *
- * `packages/loopzero` declares `@getloopscale/loopzero-sdk: ^4.52.1`, so both are inside the supported range and a
+ * `packages/loopzero` declares `loopzero-sdk: ^4.52.1`, so both are inside the supported range and a
  * `pnpm update` moves the memory without touching a line of app code.
  *
  * The framework's own contribution is this: `mount-agent` passes `baseDir` ALWAYS and `cwd` only

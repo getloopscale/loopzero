@@ -47,7 +47,7 @@ function write(name: string, body: string): void {
   mkdirSync(dir, { recursive: true })
   writeFileSync(
     join(dir, `${name}.controller.ts`),
-    `import 'reflect-metadata'\nimport { Controller, Get, Post, UseGuards, SetMetadata } from '@getloopscale/loopzero-http'\n\nclass AuthGuard { canActivate() { return true } }\n\n${body}\n`,
+    `import 'reflect-metadata'\nimport { Controller, Get, Post, UseGuards, SetMetadata } from 'loopzero-http'\n\nclass AuthGuard { canActivate() { return true } }\n\n${body}\n`,
   )
 }
 

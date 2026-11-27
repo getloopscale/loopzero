@@ -53,7 +53,7 @@ export function webchatTransport({ base, token }) {
   let client
   return {
     async send(turn) {
-      const { AgentClient, HttpTransport } = await import('@getloopscale/loopzero-agents/client')
+      const { AgentClient, HttpTransport } = await import('loopzero-agents/client')
       client = new AgentClient(new HttpTransport({ api: `${base}/webchat/chat`, headers: { Authorization: `Bearer ${token}` } }))
       client.send({ message: turn.message })
     },

@@ -38,7 +38,7 @@ Attribution is retained per Apache-2.0 § 4(d).
 
 NOTE ON SCOPE (2026-08-07): the NOTICE of the repository this code was extracted from also lists
 a patch-application sequence search and a cBPF seccomp filter as adapted components. Both were
-measured as absent from this tree — they now live in the `@getloopscale/loopzero-agents` SDK, which is consumed
+measured as absent from this tree — they now live in the `loopzero-agents` SDK, which is consumed
 here as a dependency and carries its own attribution. Listing them here would claim a derivation
 this repository does not distribute.
 

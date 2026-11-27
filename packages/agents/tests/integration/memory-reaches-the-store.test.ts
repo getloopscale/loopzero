@@ -15,7 +15,7 @@
  * looks at the filesystem, not at an options bag: asserting `options.memory === {enabled:true}`
  * would have passed for every version of the bug the report describes.
  *
- * Deliberately NOT mocking `@getloopscale/loopzero-sdk`, unlike its neighbours in this directory. The whole
+ * Deliberately NOT mocking `loopzero-sdk`, unlike its neighbours in this directory. The whole
  * question is what the SDK does with what it was handed, so a stubbed SDK answers a different one.
  * The provider is what gets stubbed instead: an Ollama-shaped NDJSON responder on loopback, so the
  * test needs no credential and no network.
@@ -108,7 +108,7 @@ describe('durable memory declared on the builder reaches the store (#557)', () =
    * WHERE it lands, not just that it lands — the assertion this file was missing (#557).
    *
    * `mountAgent` sets `baseDir` unconditionally, to root the session transcript under the app's
-   * `.data/`. From `@getloopscale/loopzero-sdk` 4.61 the SDK derives its MEMORY root from that same field
+   * `.data/`. From `loopzero-sdk` 4.61 the SDK derives its MEMORY root from that same field
    * (`memoryHome = explicitSessionDir(local)`), so `MEMORY.md` moves to
    * `<baseDir>/projects/<encoded-cwd>/memory/` while `.index/` and `sessions/` stay under
    * `<cwd>/.loopzero/memory/` — the store looks alive and the capture looks broken. That is the

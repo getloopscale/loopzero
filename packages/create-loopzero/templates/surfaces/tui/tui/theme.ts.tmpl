@@ -7,16 +7,18 @@
  *  needs touching for a restyle.
  * ════════════════════════════════════════════════════════════════════════════════════════════════
  */
-import type { LoopZeroThemeProp } from '@getloopscale/loopzero-tui'
+import type { LoopZeroThemeProp } from 'loopzero-tui'
 
 /**
  * The accent color — used for the banner, the `✻`/`⏺` markers, the box borders, and the `>` prompt.
- * Any Ink color: a name (`'cyan'`, `'green'`, `'magenta'`) or a hex (`'#d97757'`, truecolor).
+ * Any Ink color: a name (`'cyan'`, `'green'`, `'magenta'`) or a hex (`'#C4E34F'`, truecolor).
+ * The default is the LoopScale lime, which reads on a dark terminal. With `base: 'light'` below,
+ * use `'#556B00'`, the olive that keeps contrast on a light background.
  */
-export const ACCENT = '#d97757'
+export const ACCENT = '#C4E34F'
 
 /**
- * The global `@getloopscale/loopzero-tui` theme applied by `<LoopZeroTUIProvider>`. Partial-merge: override only what you
+ * The global `loopzero-tui` theme applied by `<LoopZeroTUIProvider>`. Partial-merge: override only what you
  * pass — everything else inherits the base theme. Uncomment a block below to restyle the bullets:
  *
  *   role: { assistant: { glyph: '▸ ' } },                              // the assistant message bullet
@@ -44,12 +46,12 @@ export const THEME: LoopZeroThemeProp = {
  * renders on every terminal.
  */
 export const LOGO = [
-  '████████╗██╗  ██╗███████╗ ██████╗',
-  '╚══██╔══╝██║  ██║██╔════╝██╔═══██╗',
-  '   ██║   ███████║█████╗  ██║   ██║',
-  '   ██║   ██╔══██║██╔══╝  ██║   ██║',
-  '   ██║   ██║  ██║███████╗╚██████╔╝',
-  '   ╚═╝   ╚═╝  ╚═╝╚══════╝ ╚═════╝ ',
+  '██╗      ██████╗  ██████╗ ██████╗',
+  '██║     ██╔═══██╗██╔═══██╗██╔══██╗',
+  '██║     ██║   ██║██║   ██║██████╔╝',
+  '██║     ██║   ██║██║   ██║██╔═══╝',
+  '███████╗╚██████╔╝╚██████╔╝██║',
+  '╚══════╝ ╚═════╝  ╚═════╝ ╚═╝',
 ].join('\n')
 
 /** The welcome banner's right column (shown on wide terminals). One string per line. */

@@ -30,7 +30,7 @@ function loadPersonalSource(
   try {
     return loadMcpJson(source, opts)
   } catch (err) {
-    const warn = opts.onWarn ?? ((m: string) => process.stderr.write(`[@getloopscale/loopzero-agents] ${m}\n`))
+    const warn = opts.onWarn ?? ((m: string) => process.stderr.write(`[loopzero-agents] ${m}\n`))
     warn(
       `${source}/.mcp.json could not be read for MCP servers, so none were loaded: ${describeIt(err)}`,
     )
@@ -73,7 +73,7 @@ export function loadMcpScopes(input: {
   try {
     project = loadMcpJson(input.cwd, opts)
   } catch (err) {
-    const warn = opts.onWarn ?? ((m: string) => process.stderr.write(`[@getloopscale/loopzero-agents] ${m}\n`))
+    const warn = opts.onWarn ?? ((m: string) => process.stderr.write(`[loopzero-agents] ${m}\n`))
     warn(
       `${input.cwd}/.mcp.json could not be read for MCP servers, so the project's were not loaded: ${describeIt(err)}`,
     )

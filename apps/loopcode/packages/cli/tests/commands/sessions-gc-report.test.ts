@@ -4,7 +4,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@getloopscale/loopzero-agents', async (orig) => ({
+vi.mock('loopzero-agents', async (orig) => ({
   ...(await orig<Record<string, unknown>>()),
   Agent: {
     list: () => Promise.resolve({ items: [] }),

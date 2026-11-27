@@ -1,7 +1,7 @@
 {
-  "name": "@getloopscale/loopzero-agents-pty",
-  "version": "0.3.1",
-  "description": "The PTY interactive backend for @getloopscale/loopzero-agents — a separate package so a web application does not compile a terminal it will never open.",
+  "name": "loopzero-agents-pty",
+  "version": "0.1.0",
+  "description": "The PTY interactive backend for loopzero-agents — a separate package so a web application does not compile a terminal it will never open.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/getloopscale/loopzero.git",
@@ -41,7 +41,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@getloopscale/loopzero-sdk-pty": ">=0.4.0 <1.0.0"
+    "loopzero-sdk-pty": "^0.1.0"
   },
   "devDependencies": {
     "tsup": "^8.5.1",

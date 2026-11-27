@@ -1,5 +1,5 @@
 /**
- * B-409 review F-wire-2: `DelegationBudgetCostUnknownError` crosses `@getloopscale/loopzero-agents/bridge` with
+ * B-409 review F-wire-2: `DelegationBudgetCostUnknownError` crosses `loopzero-agents/bridge` with
  * its parent class.
  *
  * The `./bridge` subpath serves `delegate()`, which is where the unpriced-round refusal is
@@ -10,7 +10,7 @@
  *
  * The built subpath is what a consumer resolves, so the second test imports the package by name
  * (Node's self-reference through `package.json#exports`), which reads `dist/bridge.js`. Build first:
- * `pnpm --filter @getloopscale/loopzero-agents build`.
+ * `pnpm --filter loopzero-agents build`.
  */
 import { describe, expect, it } from 'vitest'
 
@@ -26,7 +26,7 @@ describe('the unpriced-round refusal crosses the ./bridge subpath', () => {
   })
 
   it('test_the_built_bridge_subpath_exports_the_cost_unknown_refusal', async () => {
-    const built = await import('@getloopscale/loopzero-agents/bridge')
+    const built = await import('loopzero-agents/bridge')
 
     expect(typeof built.DelegationBudgetCostUnknownError).toBe('function')
     expect(new built.DelegationBudgetCostUnknownError('a', 0, 1)).toBeInstanceOf(

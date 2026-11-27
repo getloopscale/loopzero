@@ -49,7 +49,7 @@ afterEach(() => {
 
 describe('an unregistered provider prefix', () => {
   it('is refused even when another provider holds a key', () => {
-    // The exact repro: a real `@getloopscale/loopzero-sdk` profile the framework registry does not mirror.
+    // The exact repro: a real `loopzero-sdk` profile the framework registry does not mirror.
     process.env.OPENROUTER_API_KEY = 'sk-or-v1-placeholder'
 
     expect(() => resolveProvider('openai-chatgpt/gpt-5.4')).toThrow(/not registered/)

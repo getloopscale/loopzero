@@ -1,4 +1,4 @@
-import type { SandboxPosture } from '@getloopscale/loopzero-sdk/sandbox'
+import type { SandboxPosture } from 'loopzero-sdk/sandbox'
 import { describe, expect, it } from 'vitest'
 
 import { applyPosture, type ApprovalPosture } from '../../src/bridge/approval-posture.js'

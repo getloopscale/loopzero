@@ -12,7 +12,7 @@
  * the SDK's `CompressibleMessage` union (e.g. `'tool'`) cast at the call site, exactly
  * as the SDK's own type contract requires.
  */
-import { compactTranscript, type CompressibleMessage } from '@getloopscale/loopzero-sdk/compaction'
+import { compactTranscript, type CompressibleMessage } from 'loopzero-sdk/compaction'
 import { z } from 'zod'
 
 export type { CompressibleMessage }

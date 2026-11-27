@@ -8,11 +8,11 @@
 ## Context
 
 `subpath-coverage.test.ts` demands an explicit `in`/`out` verdict with a written reason for each of
-`@getloopscale/loopzero-sdk`'s subpaths, and its header states why a verdict beats an allowlist: without one,
+`loopzero-sdk`'s subpaths, and its header states why a verdict beats an allowlist: without one,
 *"nobody has decided yet"* is indistinguishable from *"we decided it stays out"*. Measured
-2026-09-18: 34 subpaths declared by `@getloopscale/loopzero-sdk@5.9.0`, 34 enumerated by the test, none missing.
+2026-09-18: 34 subpaths declared by `loopzero-sdk@5.9.0`, 34 enumerated by the test, none missing.
 
-That policy covered the subpath axis and not the SDK's **root bar** (`@getloopscale/loopzero-sdk` entry `.`), which
+That policy covered the subpath axis and not the SDK's **root bar** (`loopzero-sdk` entry `.`), which
 no gate enumerated. The measured consequence is in the test's own header: **nine consecutive minors
 (4.41 → 4.49) added symbols there and not one produced a signal.** The omission did not survive
 because reviewers were careless — it survived because the instrument's scope was narrower than the
@@ -43,7 +43,7 @@ can see, and that gap is declared rather than papered over.
 The cross-validation audit of 2026-09-17 put the unseen share at **324 of 422 root-bar exports**.
 **Re-measured 2026-09-18** with the compiler over the declared `types` entry — the oracle the audit's
 own remediation asked for — the split is **99 values and 323 types, 422 in total**. The one-symbol
-difference is the version skew the audit declared for itself: its baseline was `@getloopscale/loopzero-sdk@5.8.0`
+difference is the version skew the audit declared for itself: its baseline was `loopzero-sdk@5.8.0`
 and the installed artifact is 5.9.0.
 
 So the number stands, and it is now this repository's own rather than a figure quoted from a report
@@ -52,7 +52,7 @@ that is not in the tree.
 **The gap is closed as of 2026-09-18**, by `tests/unit/root-bar-types-coverage.test.ts` — and closed
 narrower than "a verdict for all 323", deliberately. A verdict exists to stop "nobody decided" from
 reading like "we decided it stays out". For a type that does NOT cross, the consumer reaches it from
-`@getloopscale/loopzero-sdk` directly, and the question they actually hit — *is there a type I need and cannot
+`loopzero-sdk` directly, and the question they actually hit — *is there a type I need and cannot
 name?* — is already DERIVED rather than listed, by `every-public-type-crosses-the-barrel.test.ts`.
 
 What had no decision anywhere was the other direction: **38 root-bar types cross into this package**,

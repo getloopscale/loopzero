@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 /**
  * Which app owns a `projects/` root. A JSON marker sits NEXT TO `projects/` (in its parent), so two
@@ -24,7 +24,7 @@ export class CollectorRootError extends LoopZeroAgentError {
     cause: unknown,
   ) {
     super(
-      `[@getloopscale/loopzero-agents] cannot ${action} the collector-root marker "${markerPath}": ${
+      `[loopzero-agents] cannot ${action} the collector-root marker "${markerPath}": ${
         cause instanceof Error ? cause.message : String(cause)
       }`,
       { code: 'collector_root_error', isRetryable: false, cause },
@@ -42,7 +42,7 @@ export class CollectorRootNotOwnedError extends LoopZeroAgentError {
     readonly actual: string | undefined,
   ) {
     super(
-      `[@getloopscale/loopzero-agents] refusing to collect "${projectsRoot}": this app is "${expected}" but the root is ` +
+      `[loopzero-agents] refusing to collect "${projectsRoot}": this app is "${expected}" but the root is ` +
         (actual === undefined ? 'not claimed by any app' : `owned by "${actual}"`) +
         `. Claim it with claimCollectorRoot() only if it is yours.`,
       { code: 'collector_root_not_owned', isRetryable: false },

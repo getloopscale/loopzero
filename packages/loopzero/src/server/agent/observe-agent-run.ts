@@ -4,8 +4,8 @@
  * ## Why this lives here and not in the agent loop
  *
  * The obvious reading of M8 is "instrument the agent loop". That is unreachable:
- * `packages/agents` depends on `@getloopscale/loopzero-presenter`, `@getloopscale/loopzero-sdk`,
- * `@getloopscale/loopzero-sdk-pty` and `@getloopscale/loopzero-sdk-tools` — not on `loopzero` — while
+ * `packages/agents` depends on `loopzero-presenter`, `loopzero-sdk`,
+ * `loopzero-sdk-pty` and `loopzero-sdk-tools` — not on `loopzero` — while
  * `ObservabilityAdapter` lives under `packages/loopzero/src/server/`. Instrumenting
  * the loop would mean inverting the package graph to get a telemetry type across.
  *

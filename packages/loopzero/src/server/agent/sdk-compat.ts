@@ -1,5 +1,5 @@
 /**
- * M48 (ecosystem-integration-guarantee) — the supported `@getloopscale/loopzero-sdk` version range + a pure,
+ * M48 (ecosystem-integration-guarantee) — the supported `loopzero-sdk` version range + a pure,
  * dependency-free `||`-aware caret semver check. Shared by the contract test's version-drift guard
  * (`tests/integration/contract-sdk-seam.test.ts`) and the boot-time fail-fast
  * (`cli/commands/start/assert-sdk-compatible.ts`) — one source of truth for "which SDK loopzero runs on".
@@ -10,7 +10,7 @@
  */
 
 /** The single source of truth for the supported SDK range. Mirrors the `package.json` peer floor. */
-export const SUPPORTED_SDK_RANGE = '>=5.32.0 <16'
+export const SUPPORTED_SDK_RANGE = '>=0.1.0 <1.0.0'
 
 // Bounded semver: three `\d+` tuples + an optional `-tag.N` prerelease. No nested quantifiers →
 // no catastrophic backtracking; the security/detect-unsafe-regex heuristic false-positives here.

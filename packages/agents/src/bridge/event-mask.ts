@@ -1,4 +1,4 @@
-import { Security } from '@getloopscale/loopzero-sdk'
+import { Security } from 'loopzero-sdk'
 
 import type { AgentStreamEvent } from './agent-stream-events.js'
 

@@ -1,4 +1,4 @@
-import { recordWiring, type WiredEntity, type WiringOffReason } from '@getloopscale/loopzero-sdk'
+import { recordWiring, type WiredEntity, type WiringOffReason } from 'loopzero-sdk'
 
 /** Entities of one capability that share a scope and a gate. */
 interface ScopedWiringGroup {

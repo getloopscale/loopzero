@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parseEnv } from 'node:util'
 
-import { SOVEREIGN_ENV_KEYS } from '@getloopscale/loopzero-sdk'
+import { SOVEREIGN_ENV_KEYS } from 'loopzero-sdk'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import {

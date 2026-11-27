@@ -13,8 +13,8 @@
 import { useApp, useStdout } from 'ink'
 import { useCallback, useRef, useState } from 'react'
 
-import { useTurnElapsed } from '@getloopscale/loopzero-tui'
-import { useAgent } from '@getloopscale/loopzero-agents/client/react'
+import { useTurnElapsed } from 'loopzero-tui'
+import { useAgent } from 'loopzero-agents/client/react'
 
 import type { TurnBody } from '../agent-session/chat-transport.js'
 import { buildTurnBody, type TurnInput } from '../agent-session/turn-body.js'

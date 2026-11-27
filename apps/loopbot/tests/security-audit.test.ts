@@ -26,14 +26,14 @@ const modeOf = (path: string): number => statSync(path).mode & 0o777
 describe('loopbot security audit', () => {
   it('reports a world-readable file, a wide directory, a public bind, an open DM policy and a weak token by id', () => {
     const { dir, path } = configFile(
-      [`LOOPBOT_CONTROL_TOKEN="tk-9f3a"`, 'LOOPBOT_HOST="0.0.0.0"', 'LOOPBOT_PUBLIC_BIND="yes"', 'LOOPBOT_DM_POLICY="open"', 'LOOPBOT_SANDBOX="danger-full-access"'],
+      [`LOOPBOT_CONTROL_TOKEN="lz-9f3a"`, 'LOOPBOT_HOST="0.0.0.0"', 'LOOPBOT_PUBLIC_BIND="yes"', 'LOOPBOT_DM_POLICY="open"', 'LOOPBOT_SANDBOX="danger-full-access"'],
       0o644,
     )
     chmodSync(dir, 0o755)
     const findings = auditConfiguration({ LOOPBOT_CONFIG: path }, dir)
     expect(findings.map((f) => f.id).sort()).toEqual(['SA-001', 'SA-002', 'SA-003', 'SA-004', 'SA-005', 'SA-006'])
     expect(findings.filter((f) => f.fixable).map((f) => f.id).sort()).toEqual(['SA-001', 'SA-002'])
-    expect(JSON.stringify(findings)).not.toContain("tk-9f3a")
+    expect(JSON.stringify(findings)).not.toContain("lz-9f3a")
   })
 
   it('a safe configuration has no finding', () => {

@@ -2,7 +2,7 @@
  * LINE must be servable through `handleChannelWebhook` (getloopscale/loopzero#590).
  *
  * `server/webhook` shipped validators for six platforms and LINE was not one of them, while
- * `@getloopscale/loopzero-gateway-line` already published `verifyLineSignature`. Neither package was wrong on its
+ * `loopzero-gateway-line` already published `verifyLineSignature`. Neither package was wrong on its
  * own — nothing joined them, so every app that wanted LINE wrote the bridge itself. Measured in a
  * real consumer: 19 non-comment lines, reimplementing two details that are easy to get wrong and
  * expensive to debug.

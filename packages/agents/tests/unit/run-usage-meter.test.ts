@@ -12,7 +12,7 @@
  *    invented answer.
  *  - wrapping a caller's own `budgetTracker` must not disarm it: `check()` is a spend gate.
  */
-import type { BudgetTracker } from '@getloopscale/loopzero-sdk'
+import type { BudgetTracker } from 'loopzero-sdk'
 import { describe, expect, it, vi } from 'vitest'
 
 import { createRunUsageMeter, readRunUsage } from '../../src/usage/run-usage.js'

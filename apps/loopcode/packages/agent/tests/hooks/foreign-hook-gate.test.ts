@@ -10,7 +10,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-import type { HookApprovalRequest } from '@getloopscale/loopzero-agents'
+import type { HookApprovalRequest } from 'loopzero-agents'
 import { describe, expect, it } from 'vitest'
 
 import { refusalNotice, refuseForeignHook } from '../../src/hooks/foreign-hook-gate.js'

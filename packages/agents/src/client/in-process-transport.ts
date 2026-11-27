@@ -1,8 +1,8 @@
 import type {
   WireTransport as ChatTransport,
   WireChunk as UIMessageChunk,
-} from '@getloopscale/loopzero-presenter/wire'
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+} from 'loopzero-presenter/wire'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 import { extractLastUserText } from './last-user-text.js'
 import type { AgentTransport, ApprovalDecision } from './transport.js'

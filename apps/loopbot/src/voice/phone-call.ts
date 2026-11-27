@@ -1,8 +1,8 @@
-import type { MessageEvent } from '@getloopscale/loopzero-gateway'
-import { runAgentText } from '@getloopscale/loopzero-gateway-agent'
-import { createVoiceCallHandler } from '@getloopscale/loopzero-gateway-sms'
+import type { MessageEvent } from 'loopzero-gateway'
+import { runAgentText } from 'loopzero-gateway-agent'
+import { createVoiceCallHandler } from 'loopzero-gateway-sms'
 
-import { maskSecrets } from '@getloopscale/loopzero-gateway'
+import { maskSecrets } from 'loopzero-gateway'
 import { LoopBotConfigError } from '../control-plane/errors.js'
 import { describeError } from '../control-plane/errors.js'
 import type { SessionLease } from '../sessions/session-agents.js'

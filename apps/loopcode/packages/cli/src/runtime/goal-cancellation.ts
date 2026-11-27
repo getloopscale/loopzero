@@ -1,7 +1,7 @@
 /**
  * The narrow slice of a shutdown this module needs — deliberately not the whole `Shutdown`.
  *
- * Kept local when `shared/shutdown.ts` was deleted for `@getloopscale/loopzero-agents/commands`: depending on the
+ * Kept local when `shared/shutdown.ts` was deleted for `loopzero-agents/commands`: depending on the
  * framework's full interface here would couple goal cancellation to `run()`, `exit` and the
  * watchdog, none of which it uses. Only the shape of the task changed, because the framework's
  * cleanups are named.

@@ -15,7 +15,7 @@ import { createControllerDispatcher } from '../../packages/loopzero/src/server/h
  * delegated to the injected `serveAgent` (in production: `mountAgent`), while a normal route is served as a
  * JSON method. `serveAgent` is a deterministic fake here; the real `mountAgent`-over-OpenRouter path is
  * proven by the showcase dogfood (Phase 4). The fixture lives under `packages/loopzero/` so the swc-compiled
- * controller's bare imports (`@getloopscale/loopzero-http`) resolve.
+ * controller's bare imports (`loopzero-http`) resolve.
  */
 // Outside the source tree (B-429): a concurrent lint, build or typecheck must never see it. Bare
 // imports resolve through a link to the package's own node_modules in the parent directory.
@@ -29,7 +29,7 @@ const CONTROLLERS_DIR = join(TEST_ROOT, 'controllers')
 
 const CONTROLLER_SRC = `
 import 'reflect-metadata'
-import { Controller, Get, Expose, Public } from '@getloopscale/loopzero-http'
+import { Controller, Get, Expose, Public } from 'loopzero-http'
 
 const chatAgent = { __agent: 'chat' }
 

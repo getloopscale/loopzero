@@ -26,7 +26,7 @@ import { generate } from '../../packages/loopzero/src/cli/commands/generate.js'
  * passes it to `streamAgentTurnInProcess`; this runs the compiler over exactly that.
  *
  * Scoped to the generated file (which imports `chat.ts` and its neighbours) rather than the whole
- * app, and every package resolves to the one copy `@getloopscale/loopzero-agents` uses. Two `zod` copies in one
+ * app, and every package resolves to the one copy `loopzero-agents` uses. Two `zod` copies in one
  * type graph exhaust tsc's heap (measured in the Demonstration, 2026-10-09), which says nothing
  * about the template.
  *
@@ -53,12 +53,13 @@ describe('a generated schedule typechecks beside the scaffold chat agent', () =>
     writeFileSync(join(dir, 'package.json'), '{ "type": "module" }\n')
     cpSync(join(TEMPLATE, 'src/server/agents'), join(dir, 'src/server/agents'), { recursive: true })
     const modules = join(dir, 'node_modules')
-    mkdirSync(join(modules, '@getloopscale'), { recursive: true })
+    mkdirSync(modules, { recursive: true })
     mkdirSync(join(modules, '@types'), { recursive: true })
+    mkdirSync(modules, { recursive: true })
     symlinkSync(resolve(REPO, 'packages/loopzero'), join(modules, 'loopzero'), 'dir')
-    symlinkSync(resolve(REPO, 'packages/agents'), join(modules, '@getloopscale/loopzero-agents'), 'dir')
+    symlinkSync(resolve(REPO, 'packages/agents'), join(modules, 'loopzero-agents'), 'dir')
     symlinkSync(packageDir(agentsRequire, 'zod'), join(modules, 'zod'), 'dir')
-    symlinkSync(packageDir(agentsRequire, '@getloopscale/loopzero-sdk'), join(modules, '@getloopscale/loopzero-sdk'), 'dir')
+    symlinkSync(packageDir(agentsRequire, 'loopzero-sdk'), join(modules, 'loopzero-sdk'), 'dir')
     symlinkSync(packageDir(repoRequire, '@types/node'), join(modules, '@types/node'), 'dir')
   })
 

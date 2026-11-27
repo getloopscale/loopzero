@@ -1,4 +1,4 @@
-import type { BasePlatformAdapter, GatewayContext, MessageEvent, PlatformName, SendResult } from '@getloopscale/loopzero-gateway'
+import type { BasePlatformAdapter, GatewayContext, MessageEvent, PlatformName, SendResult } from 'loopzero-gateway'
 import { describe, expect, it } from 'vitest'
 
 import type { BroadcastGroupConfig } from '../src/channels/broadcast-groups.js'

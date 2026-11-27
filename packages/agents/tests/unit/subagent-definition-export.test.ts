@@ -6,7 +6,7 @@
  * `packages/agents/src/index.ts` already re-exports `discoverSubagents` from the SDK, but not the
  * TYPE that function returns. The natural name — `AgentDefinition` — is **taken** in the same index:
  * in `bridge/index.ts` it is the builder's BRANDED type (`[AGENT_BRAND]: true`). A consumer writing
- * `import type { AgentDefinition } from '@getloopscale/loopzero-agents'` to name `discoverSubagents`'s return would
+ * `import type { AgentDefinition } from 'loopzero-agents'` to name `discoverSubagents`'s return would
  * silently receive the wrong type — and the only remaining way out was to redeclare the shape by
  * hand, which is exactly the duplication M81 existed to delete.
  *
@@ -39,7 +39,7 @@ import { AgentBuilder, discoverSubagents } from '../../src/index.js'
 import type { AgentDefinition, SubagentDefinition } from '../../src/index.js'
 
 /** The SDK version published in Phase 1 — the first one with `settingSources` (D11). */
-const PHASE_1_VERSION = '4.36.0'
+const PHASE_1_VERSION = '0.1.0'
 
 /**
  * Compares plain `X.Y.Z` versions. Not a semver library, and does not need to be: both sides here
@@ -100,7 +100,7 @@ describe('M96 U2 — SubagentDefinition alongside the loader', () => {
     const manifest = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8')) as {
       dependencies: Record<string, string>
     }
-    const range = manifest.dependencies['@getloopscale/loopzero-sdk']
+    const range = manifest.dependencies['loopzero-sdk']
     expect(range).toBeDefined()
     // FLOOR, never membership (D11): `^4.35.0` "includes" 4.36.0 and still permits installing the
     // version without `settingSources`.

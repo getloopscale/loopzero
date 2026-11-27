@@ -6,7 +6,7 @@
  *
  * 1. The controller dispatcher runs a zero-length guard loop and serves. Safe only while a separate
  *    build gate (#514) refuses undeclared controller routes — which makes least privilege a
- *    property of the pipeline, not of the system, and `@getloopscale/loopzero-http` ships on its own.
+ *    property of the pipeline, not of the system, and `loopzero-http` ships on its own.
  * 2. Agent routes make the fall-through explicit (`if (route.guards.length > 0)`) and are matched
  *    FIRST — before static, controllers and file routes.
  * 3. Nothing gates agent routes for absence at all. They are auto-wired, so no file exists for a

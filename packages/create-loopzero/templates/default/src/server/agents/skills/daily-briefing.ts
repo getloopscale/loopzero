@@ -1,4 +1,4 @@
-import { Skill } from '@getloopscale/loopzero-sdk'
+import { Skill } from 'loopzero-sdk'
 
 /**
  * A real, code-defined skill (`Skill.create`) — a documented procedure the MODEL can pull in on demand.

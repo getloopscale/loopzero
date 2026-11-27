@@ -1,5 +1,5 @@
-import { PtyInteractiveBackend } from '@getloopscale/loopzero-sdk-pty'
-import type { PtyInteractiveBackendOptions } from '@getloopscale/loopzero-sdk-pty'
+import { PtyInteractiveBackend } from 'loopzero-sdk-pty'
+import type { PtyInteractiveBackendOptions } from 'loopzero-sdk-pty'
 
 /** The public members `PtyInteractiveBackend` already has, named structurally (no new dependency). */
 type InteractiveBackendLike = { [K in keyof PtyInteractiveBackend]: PtyInteractiveBackend[K] }
@@ -14,7 +14,7 @@ export interface PtyOwnerOptions<M extends string> {
   /** Most confined first. Default: ['read-only', 'workspace-write', 'danger-full-access']. */
   readonly order?: readonly M[]
   readonly maxSessions: number
-  /** Builds the wrap for a mode, e.g. (mode) => interactiveWrapCommand({ mode }) from @getloopscale/loopzero-agents/sandbox. */
+  /** Builds the wrap for a mode, e.g. (mode) => interactiveWrapCommand({ mode }) from loopzero-agents/sandbox. */
   readonly wrapFor: (mode: M) => (command: string, cwd: string) => string | null
   /** Test seam. */
   readonly createBackend?: (options: PtyInteractiveBackendOptions) => OwnedPtyBackend

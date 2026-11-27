@@ -87,7 +87,7 @@ function buildActionsStyles(styles: ReturnType<typeof useDevtoolsContext>['style
       .name { font-family: ${tokens.font.mono}; }
       .time { color: ${tokens.colors.textMuted}; font-family: ${tokens.font.mono}; }
       .status-success { color: ${tokens.colors.accent}; }
-      .status-error { color: #c92a2a; }
+      .status-error { color: ${tokens.colors.danger}; }
       .duration { color: ${tokens.colors.textMuted}; text-align: right; }
     `,
     detail: styles.css`
@@ -117,7 +117,7 @@ function buildActionsStyles(styles: ReturnType<typeof useDevtoolsContext>['style
       }
       .reveal-btn:hover { color: ${tokens.colors.text}; }
       .section { margin-top: ${tokens.spacing.sm}; }
-      .field-errors { margin-top: ${tokens.spacing.xs}; color: #c92a2a; }
+      .field-errors { margin-top: ${tokens.spacing.xs}; color: ${tokens.colors.danger}; }
       .field-errors li { margin-left: ${tokens.spacing.md}; }
     `,
   }

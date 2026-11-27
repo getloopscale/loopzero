@@ -1,5 +1,5 @@
 /**
- * `@getloopscale/loopzero-agents/commands` — M83: terminal command routing and orderly shutdown.
+ * `loopzero-agents/commands` — M83: terminal command routing and orderly shutdown.
  *
  * A subpath, by the rule the M76 and M82 bundle findings established: an app that only defines an
  * agent should not pay for machinery a TERMINAL surface needs. The main barrel sits close enough to
@@ -60,5 +60,5 @@ export type {
   HeadlessTurnResult,
 } from './headless-turn.js'
 
-// `runHeadlessTurn` reports the turn's metadata in the wire shape `@getloopscale/loopzero-presenter` defines.
-export type { WireTurnMetadata } from '@getloopscale/loopzero-presenter/wire'
+// `runHeadlessTurn` reports the turn's metadata in the wire shape `loopzero-presenter` defines.
+export type { WireTurnMetadata } from 'loopzero-presenter/wire'

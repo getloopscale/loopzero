@@ -49,7 +49,7 @@ DEPLOYED — the chat does NOT work on either target, for framework reasons
 
   cloudflare  /api/agents/chat -> 404
     The worker in the air predates B-312, which was silently dropping every agent. With
-    agents included the upload now fails: @getloopscale/loopzero-sdk resolves __dirname at module scope
+    agents included the upload now fails: loopzero-sdk resolves __dirname at module scope
     (B-314 / getloopscale/loopzero-sdk#705), and Cloudflare executes the module at validation.
 
   vercel      /api/agents/chat -> 404   (was 500 before B-318)

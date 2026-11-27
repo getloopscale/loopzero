@@ -45,7 +45,7 @@ The TUI surface is a small React (Ink) app with ONE composition root and three p
 tui/main.tsx                       render(<App/>, { exitOnCtrlC: false })
 └─ tui/App.tsx                     COMPOSITION ROOT — owns useAgent + state + key routing
    ├─ components/Banner.tsx        welcome box (wordmark · model · cwd · tips) — presentational
-   ├─ <AgentTimeline/>             the conversation (from @getloopscale/loopzero-tui)
+   ├─ <AgentTimeline/>             the conversation (from loopzero-tui)
    ├─ components/UsagePanel.tsx    /usage: ContextWindowBar · TokenUsageChart · CostMeter — prop-driven
    ├─ components/Demos.tsx         /plan /ask /select /progress showcase — DELETABLE (see below)
    └─ <ChatComposer/> | <PermissionPrompt/>   the input area (composer, or a gated-tool approval card)
@@ -71,7 +71,7 @@ useAgent().thread ◀───────────────────�
 | `server/` (via `loopzero`) | the in-process runtime (`streamAgentTurnInProcess`) | one import |
 | `tui/` | the terminal surface (this folder) | — |
 
-The surface never imports `ai` — `@getloopscale/loopzero-tui` renders the conversation structurally; only loopzero's runtime touches the stream.
+The surface never imports `ai` — `loopzero-tui` renders the conversation structurally; only loopzero's runtime touches the stream.
 
 ### Extension points
 

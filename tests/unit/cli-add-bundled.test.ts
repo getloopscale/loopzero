@@ -38,7 +38,7 @@ describe('loopzero add — bundled adapters (T6.1)', () => {
       expect(KNOWN_PACKAGES[name].kind).toBe('bundled')
     }
     for (const [name, entry] of Object.entries(KNOWN_PACKAGES)) {
-      if (entry.kind === 'external') expect(entry.npm).toBe(`@getloopscale/loopzero-${name}`)
+      if (entry.kind === 'external') expect(entry.npm).toBe(`loopzero-${name}`)
     }
   })
 

@@ -1,7 +1,7 @@
 import type { spawn as nodeSpawn } from 'node:child_process'
 import { dirname, join } from 'node:path'
 
-import { projectsRoot, scheduleSessionSweep } from '@getloopscale/loopzero-agents/session'
+import { projectsRoot, scheduleSessionSweep } from 'loopzero-agents/session'
 
 /**
  * LoopCode's wiring of the framework's `scheduleSessionSweep`: the decision (enabled, due, first run

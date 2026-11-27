@@ -35,7 +35,7 @@
     "check:standalone": "node apps/loopcode/tools/sync-standalone.mjs --check && pnpm --dir apps/loopcode/standalone install --frozen-lockfile && pnpm --dir apps/loopcode/standalone test",
     "release": "pnpm check:standalone && pnpm build && node scripts/check-pack-no-workspace.mjs && node scripts/publish-and-record.mjs && node scripts/verify-release-published.mjs",
     "prepare": "git config core.hooksPath .githooks || true",
-    "check:public-surface": "node scripts/check-public-surface.mjs @getloopscale/loopzero-agents && node scripts/check-public-surface.mjs loopzero",
+    "check:public-surface": "node scripts/check-public-surface.mjs loopzero-agents && node scripts/check-public-surface.mjs loopzero",
     "check:app-deps": "node scripts/check-app-dependencies.mjs",
     "check:app-issue-reasons": "node scripts/check-app-issue-reasons.mjs",
     "check:pack-no-workspace": "node scripts/check-pack-no-workspace.mjs",
@@ -69,8 +69,8 @@
     "@opentelemetry/sdk-logs": "3.0.0",
     "@opentelemetry/sdk-metrics": "3.0.0",
     "@opentelemetry/sdk-trace-base": "2.12.1",
-    "@getloopscale/loopzero-presenter": "workspace:*",
-    "@getloopscale/loopzero-sdk": ">=5.32.0 <16",
+    "loopzero-presenter": "workspace:*",
+    "loopzero-sdk": ">=0.1.0 <1.0.0",
     "@types/cross-spawn": "^6.0.6",
     "@types/node": "^25.9.3",
     "@types/pg": "^8.21.0",
@@ -130,6 +130,7 @@
     ],
     "overrides": {
       "loopzero": "workspace:*",
+      "ws": "8.22.0",
       "zod": "^4.6.6",
       "eslint-plugin-sonarjs>minimatch": "^10.2.3",
       "react-router@>=7.12.0 <7.18.2": ">=7.18.2",
@@ -150,17 +151,24 @@
       "follow-redirects@<1.16.2": "^1.16.2",
       "katex@<0.18.2": "^0.18.2",
       "mermaid@<11.16.1": "^11.16.1",
-      "@getloopscale/loopzero-presenter": "workspace:*",
-      "@getloopscale/loopzero-sdk": "15.2.0",
+      "loopzero-presenter": "workspace:*",
+      "loopzero-sdk": "0.1.0",
       "picomatch@>=4.0.0 <=4.0.7": "file:./vendor/picomatch"
     },
     "patchedDependencies": {
-      "@getloopscale/loopzero-sdk@15.2.0": "patches/@getloopscale__loopzero-sdk@15.2.0.patch",
       "@vitest/utils@4.1.12": "patches/@vitest__utils@4.1.12.patch"
     }
   },
   "engines": {
     "node": ">=22.12.0",
     "pnpm": ">=10.34.1"
-  }
+  },
+  "workspaces": [
+    "packages/*",
+    "my-test",
+    "my-test-bot",
+    "examples/*",
+    "apps/*",
+    "apps/*/packages/*"
+  ]
 }

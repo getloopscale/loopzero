@@ -1,7 +1,7 @@
 import { isAbsolute } from 'node:path'
 
-import { createAgentBindings } from '@getloopscale/loopzero-gateway'
-import type { AgentBindingRule, MessageEvent } from '@getloopscale/loopzero-gateway'
+import { createAgentBindings } from 'loopzero-gateway'
+import type { AgentBindingRule, MessageEvent } from 'loopzero-gateway'
 
 import { LoopBotConfigError } from '../control-plane/errors.js'
 import { clawRouting } from './claws.js'

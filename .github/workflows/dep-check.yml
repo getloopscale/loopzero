@@ -55,7 +55,7 @@ jobs:
     # reason a reusable workflow exists: pinning ten callers turns one correction into ten
     # pull requests, and a central policy that costs ten pull requests is not central.
     #
-    # THE TOOL DOES NOT MOVE. @getloopscale/loopzero-dep-check is pinned to an exact version inside the
+    # THE TOOL DOES NOT MOVE. loopzero-dep-check is pinned to an exact version inside the
     # reusable workflow, so a change in what the detector detects is a version bump
     # somebody reviewed — never something that arrives overnight. A detector that silently
     # changes what it detects is indistinguishable from the codebase changing, and the
@@ -73,12 +73,12 @@ jobs:
       #
       # The floor legs also run on pull requests into `develop`. Gated on `main` alone, a
       # floor violation merged into `develop` and was caught only on the release pull
-      # request: `ToolContext` imported under `@getloopscale/loopzero-sdk ^5.3.0` though only 5.8.0
+      # request: `ToolContext` imported under `loopzero-sdk ^5.3.0` though only 5.8.0
       # exports it (#977, PR #976). A floor break belongs to the pull request that adds it.
       run-install-check: ${{ github.base_ref == 'main' || inputs.full == true }}
       run-floor-check: ${{ github.base_ref == 'main' || github.base_ref == 'develop' || inputs.full == true }}
       # The floors are a claim about the packages under `packages/*`, the only ones dep-check reads
-      # ranges from. `build` also compiles `apps/loopbot`, which pins `@getloopscale/loopzero-sdk` exactly and uses
+      # ranges from. `build` also compiles `apps/loopbot`, which pins `loopzero-sdk` exactly and uses
       # APIs the shared floor lacks, so the leg failed on the application instead of on a range (#2768).
       build-command: pnpm build:packages
       run-impact-check: ${{ github.base_ref == 'main' || inputs.full == true }}

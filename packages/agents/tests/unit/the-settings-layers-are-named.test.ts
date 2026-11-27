@@ -1,4 +1,4 @@
-import { foldLayers, verifyLayerOrdering } from '@getloopscale/loopzero-sdk'
+import { foldLayers, verifyLayerOrdering } from 'loopzero-sdk'
 import { describe, expect, it } from 'vitest'
 
 import {

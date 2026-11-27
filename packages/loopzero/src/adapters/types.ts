@@ -49,7 +49,7 @@ export type DeployedEntryOptions = {
  *
  *   The factory MAY return a Promise — `loopzero build` uses
  *   `loopZeroPluginAsync` to wire the full Plugin[] chain (actions virtual
- *   module + typed client + services + @getloopscale/loopzero-ui auto-chain) so adapters
+ *   module + typed client + services + loopzero-ui auto-chain) so adapters
  *   MUST `await` the result. See `cli/commands/build.ts` for the canonical
  *   invocation.
  */

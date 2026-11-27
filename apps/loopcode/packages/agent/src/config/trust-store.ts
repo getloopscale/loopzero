@@ -1,4 +1,4 @@
-import { TrustStore } from '@getloopscale/loopzero-agents/config'
+import { TrustStore } from 'loopzero-agents/config'
 
 import { DEFAULT_HOME_DIR, homeStateDir } from './home-dir.js'
 
@@ -109,10 +109,10 @@ function readDocument(store: string): Record<string, unknown> {
  * Directory trust — a FACADE over the framework's `TrustStore` since 2026-08-15.
  *
  * The membership list, the canonical key and the atomic write all live in
- * `@getloopscale/loopzero-agents/config` now. The framework version is stricter in the one place that matters: it
+ * `loopzero-agents/config` now. The framework version is stricter in the one place that matters: it
  * canonicalises with `realpath` on BOTH sides of the comparison, which is the defect B-005
  * documented here in prose and only half fixed. It could not move earlier — the framework store had
- * no `isTrusted` and keyed records by the raw string until `@getloopscale/loopzero-agents@8.7.0`, which landed
+ * no `isTrusted` and keyed records by the raw string until `loopzero-agents@8.7.0`, which landed
  * measured against this file.
  *
  * ## The one-time migration

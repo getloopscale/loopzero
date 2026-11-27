@@ -1,12 +1,12 @@
-import type { TrustPosture } from '@getloopscale/loopzero-sdk'
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
-import type { InteractiveBackend } from '@getloopscale/loopzero-sdk/interactive'
+import type { TrustPosture } from 'loopzero-sdk'
+import type { CustomTool } from 'loopzero-sdk'
+import type { InteractiveBackend } from 'loopzero-sdk/interactive'
 import {
   createSandboxBackend,
   writableRootsFor,
   type SandboxMode,
   type SandboxProvider,
-} from '@getloopscale/loopzero-sdk/sandbox'
+} from 'loopzero-sdk/sandbox'
 import {
   createApplyPatchTool,
   createCurrentTimeTool,
@@ -23,7 +23,7 @@ import {
   createWriteStdinTool,
   withDescription,
   withName,
-} from '@getloopscale/loopzero-sdk-tools'
+} from 'loopzero-sdk-tools'
 
 import type { SubagentAgentDefinition } from '../bridge/define-agent.js'
 import type { CompatSurface } from '../bridge/setting-sources-gate.js'

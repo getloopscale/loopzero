@@ -1,4 +1,4 @@
-import { createHttpMailboxHandler } from '@getloopscale/loopzero-sdk/a2a'
+import { createHttpMailboxHandler } from 'loopzero-sdk/a2a'
 
 /**
  * B-694 (OC-14) — the relay: the SDK's bearer-guarded store-and-forward HTTP mailbox, mounted at

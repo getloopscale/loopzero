@@ -1,6 +1,6 @@
 import { resolve } from 'node:path'
 
-import { transformControllerSource, type SwcCore } from '@getloopscale/loopzero-http'
+import { transformControllerSource, type SwcCore } from 'loopzero-http'
 import type { Plugin } from 'vite'
 
 /** Vite normalizes module ids to POSIX `/` on every OS; normalize the prefix to match. */
@@ -9,7 +9,7 @@ function toPosix(p: string): string {
 }
 
 /**
- * Vite plugin that compiles `<serverDir>/controllers/**` through @getloopscale/loopzero-http's
+ * Vite plugin that compiles `<serverDir>/controllers/**` through loopzero-http's
  * swc transform so parameter decorators (`@Body`, `@Param`, `@Query`) emit the
  * `design:paramtypes` metadata esbuild silently drops. Without it, controller
  * dispatch (Task 1.2) cannot validate `@Body` or bind `@Param`.
@@ -19,7 +19,7 @@ function toPosix(p: string): string {
  * unchanged. `enforce: 'pre'` runs it before esbuild would mangle the decorators.
  *
  * The swc-loader is REUSED, never reimplemented (ADR-1 / Rule 9 / G12): the swc
- * option block lives once in `@getloopscale/loopzero-http`.
+ * option block lives once in `loopzero-http`.
  */
 interface ControllerSwcTransformOptions {
   /** Absolute backend root (config `serverDir`). Only `controllers/` under it is transformed. */

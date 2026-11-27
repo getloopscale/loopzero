@@ -26,10 +26,10 @@ import { describe, expect, it } from 'vitest'
  * consumer can see the shape in the file and cannot import the name.
  *
  * Two ways a name reaches the barrel and stays unreachable: DECLARED locally without `export`, and
- * IMPORTED from `@getloopscale/loopzero-sdk` or a sibling chunk without being re-exported. The second is the form
+ * IMPORTED from `loopzero-sdk` or a sibling chunk without being re-exported. The second is the form
  * the real defect takes — the rollup writes
- * `import { PluginsSettings, BudgetTracker, InlineSkill } from '@getloopscale/loopzero-sdk'` and uses them in
- * signatures, so a consumer reads the shape and can only name it by importing `@getloopscale/loopzero-sdk`
+ * `import { PluginsSettings, BudgetTracker, InlineSkill } from 'loopzero-sdk'` and uses them in
+ * signatures, so a consumer reads the shape and can only name it by importing `loopzero-sdk`
  * directly.
  *
  * It cannot see a type that never reaches this file at all — one carried inside another chunk's
@@ -45,7 +45,7 @@ const NOT_A_TYPE = new Set(['default', 'export', 'import'])
 interface BarrelSurface {
   /** Declared in the rollup itself. */
   readonly declared: Map<string, ts.Node>
-  /** Pulled in from another module — `@getloopscale/loopzero-sdk`, or a sibling chunk. */
+  /** Pulled in from another module — `loopzero-sdk`, or a sibling chunk. */
   readonly imported: Set<string>
   readonly exported: Set<string>
   readonly referencedByExports: Set<string>
@@ -152,16 +152,16 @@ describe('every type an exported signature names crosses the barrel', () => {
     // compiler, the unit tests and the reviewer; only the emitted barrel says what a consumer can
     // reach. A missing build must fail loudly rather than let this suite pass over nothing — a
     // filter that matches no files reports the same green as one that found no problems.
-    expect(existsSync(BARREL), `${BARREL} is missing — build @getloopscale/loopzero-agents first`).toBe(true)
+    expect(existsSync(BARREL), `${BARREL} is missing — build loopzero-agents first`).toBe(true)
   })
 
   it('names nothing a consumer cannot import', () => {
     // The ROOT barrel is what a consumer imports from; the signatures live in the CHUNKS it
     // re-exports. Reading only the root was the first attempt and it found nothing — the defect is
-    // one file deeper, where `bridge-entry-*.d.ts` imports `PluginsSettings` from `@getloopscale/loopzero-sdk`,
+    // one file deeper, where `bridge-entry-*.d.ts` imports `PluginsSettings` from `loopzero-sdk`,
     // names it in an exported signature, and nothing re-exports it upward.
     // Reachable = the union of every barrel a consumer can IMPORT FROM, not just the root.
-    // `@getloopscale/loopzero-agents/auth` and `@getloopscale/loopzero-agents/client-react` are real entry points, so a type
+    // `loopzero-agents/auth` and `loopzero-agents/client-react` are real entry points, so a type
     // exported from `auth.d.ts` is nameable even though the root never mentions it. The hashed files
     // (`agent-compiler-BztdbNPn.d.ts`) are internal chunks — no consumer can write that specifier,
     // so what they export is not reachable and what they import is still a finding.

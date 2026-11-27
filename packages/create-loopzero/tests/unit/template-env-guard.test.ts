@@ -11,7 +11,7 @@
  * new product the unguarded version as its starting point, which is why it is pinned in the
  * scaffolder rather than left to each generated project to get right.
  *
- * The guard is `loadProjectEnv` from `@getloopscale/loopzero-sdk`: it applies everything else and refuses the keys
+ * The guard is `loadProjectEnv` from `loopzero-sdk`: it applies everything else and refuses the keys
  * that decide WHERE the framework looks.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
@@ -52,7 +52,7 @@ describe('B-124 — scaffolded products do not load a project .env unguarded', (
     // The CALL, not just the import: a file that imports the guard and then loads the env some
     // other way would satisfy a substring check while doing exactly the wrong thing.
     expect(main).toMatch(/^\s*loadProjectEnv\(\)/m)
-    expect(main).toMatch(/from '@getloopscale\/loopzero-sdk'/)
+    expect(main).toMatch(/from 'loopzero-sdk'/)
   })
 
   it('test_the_sdk_pin_is_new_enough_to_export_the_guard', () => {
@@ -61,14 +61,15 @@ describe('B-124 — scaffolded products do not load a project .env unguarded', (
     const pkg = JSON.parse(readFileSync(join(TEMPLATES, 'default/package.json.tmpl'), 'utf8')) as {
       dependencies: Record<string, string>
     }
-    const pin = pkg.dependencies['@getloopscale/loopzero-sdk'] ?? ''
+    const pin = pkg.dependencies['loopzero-sdk'] ?? ''
     // Compared as a (major, minor) TUPLE rather than by a v4-shaped regex, which is what this was.
     // That regex expressed "at least 4.50" as "matches ^4. and the minor is >= 50", and the two stop
     // agreeing the moment the pin crosses a major: B-029 moved it to `^5.0.0` — strictly newer, and
     // strictly more likely to export the guard — and the check read -1 and failed. A version
     // predicate that only works inside one major is a predicate that fails on the upgrade it exists
     // to permit.
-    const GUARD_SINCE: readonly [number, number] = [4, 50]
+    // The version line restarted at 0.1.0 with the guard exported.
+    const GUARD_SINCE: readonly [number, number] = [0, 1]
     const parsed = /^\^(\d+)\.(\d+)\./.exec(pin)
     expect(parsed, `\`${pin}\` is not a caret pin this check can read`).not.toBeNull()
     const [major, minor] = [Number(parsed?.[1]), Number(parsed?.[2])]

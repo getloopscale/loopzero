@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { EmptyPromptError, readHeadlessPrompt, runHeadlessTurn } from '../../src/commands/index.js'
 
-import type { WireChunk } from '@getloopscale/loopzero-presenter/wire'
+import type { WireChunk } from 'loopzero-presenter/wire'
 
 async function* from(chunks: unknown[]): AsyncGenerator<WireChunk> {
   for (const c of chunks) yield c as WireChunk

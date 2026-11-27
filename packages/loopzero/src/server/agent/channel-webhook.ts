@@ -4,7 +4,7 @@
  * Auto-generates a per-platform inbound webhook endpoint that VALIDATES the platform signature
  * (reusing the existing webhook `VerifyFn` providers — Slack/Telegram/Discord — never a hand-rolled
  * scheme) and hands the parsed payload to an injected `onMessage` seam. The seam is where an app
- * wires the SDK gateway package (`@getloopscale/loopzero-gateway-*`) that translates the payload into an agent
+ * wires the SDK gateway package (`loopzero-gateway-*`) that translates the payload into an agent
  * turn — LoopZero provides the route + signature gate, NOT the gateway's parsing (G2 / it does not
  * reimplement the gateway).
  */

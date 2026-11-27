@@ -2,9 +2,9 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 
-import type { AgentDefinition, TrustPosture } from '@getloopscale/loopzero-sdk'
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
-import { discoverSubagents } from '@getloopscale/loopzero-sdk/subagents-loader'
+import type { AgentDefinition, TrustPosture } from 'loopzero-sdk'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
+import { discoverSubagents } from 'loopzero-sdk/subagents-loader'
 
 /**
  * B-024 — read the operator's roots when `user: true`, or say why not.

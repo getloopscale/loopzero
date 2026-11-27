@@ -11,7 +11,7 @@
  * Such a case is never counted as `fail`, which would tell the caller the agent answered badly.
  */
 
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 import {
   Eval,
   type DatasetEntry,
@@ -19,7 +19,7 @@ import {
   type EvalRowResult,
   type NamedScorer,
   type Scorer,
-} from '@getloopscale/loopzero-sdk/eval'
+} from 'loopzero-sdk/eval'
 
 import type { ApprovalPosture } from '../bridge/approval-posture.js'
 import type { DefinitionOrThunk } from '../bridge/definition-or-thunk.js'
@@ -80,7 +80,7 @@ export class EvalConfigError extends LoopZeroAgentError {
 
   constructor(message: string) {
     // Not retryable: the same options are refused on every call.
-    super(`[@getloopscale/loopzero-agents] ${message}`, { code: 'eval_config_invalid', isRetryable: false })
+    super(`[loopzero-agents] ${message}`, { code: 'eval_config_invalid', isRetryable: false })
   }
 }
 

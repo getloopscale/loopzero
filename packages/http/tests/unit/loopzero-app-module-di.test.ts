@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-extraneous-class -- empty @Module classes are the metadata carriers */
 import 'reflect-metadata'
-import { Container, Injectable, Module, PreDestroy } from '@getloopscale/loopzero-di'
+import { Container, Injectable, Module, PreDestroy } from 'loopzero-di'
 import { describe, expect, it } from 'vitest'
 
 import { Controller, Get, Public, LoopZeroApp } from '../../src/index.js'
@@ -45,7 +45,7 @@ function makeController(...d: Function[]) {
 const routesOf = (app: LoopZeroApp) =>
   (app as unknown as { routes: { instance: { svc: { db: { url: string } } } }[] }).routes
 
-describe('LoopZeroApp.create({ module }) uses @getloopscale/loopzero-di', () => {
+describe('LoopZeroApp.create({ module }) uses loopzero-di', () => {
   it('injects provider dependencies', async () => {
     const { Db, Svc } = setup()
     class AppModule {}

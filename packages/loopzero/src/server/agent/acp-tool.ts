@@ -27,8 +27,8 @@
  */
 import { resolve } from 'node:path'
 
-import { AcpClient, AcpConnectionClosedError, AcpProtocolError } from '@getloopscale/loopzero-agents'
-import type { CustomTool, ToolContext } from '@getloopscale/loopzero-sdk'
+import { AcpClient, AcpConnectionClosedError, AcpProtocolError } from 'loopzero-agents'
+import type { CustomTool, ToolContext } from 'loopzero-sdk'
 
 import {
   AcpTransportClosedError,
@@ -354,4 +354,4 @@ export function createACPTool(config: AcpToolConfig): CustomTool {
 }
 
 // M56: the `encodeAcpMessage` re-export had no consumer — callers building custom transports
-// import it from `@getloopscale/loopzero-agents` directly, which is where it is defined.
+// import it from `loopzero-agents` directly, which is where it is defined.

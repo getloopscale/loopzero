@@ -30,14 +30,14 @@ Criterion 7 ("the exported signal comes from a production path: the same
 assertions hold against a PUBLISHED build started by the shipped CLI") is
 unmeasurable for the same reason and is not graded here. The app below runs
 `loopzero build` + `loopzero start` — the shipped CLI on a real build — but the
-`loopzero` and `@getloopscale/loopzero-agents` it loads are symlinks into the working tree, not
+`loopzero` and `loopzero-agents` it loads are symlinks into the working tree, not
 packages installed from a registry. That is a built artifact, not a published one.
 
 THE INSTRUMENT
 --------------
   tree under test   /home/paulo/Projetos/loopzero/loopzero-framework/loopzero @ 66964c89e
                     (workspace, `git status --porcelain` empty at run time)
-  packages          loopzero 0.49.0, @getloopscale/loopzero-agents 10.1.0 — symlinked from the tree
+  packages          loopzero 0.49.0, loopzero-agents 10.1.0 — symlinked from the tree
                     into the app's node_modules, so the app runs THIS source
   app               the create-loopzero default template, committed verbatim, plus
                     the two J9 `.env.local` lines and the one instrument line that
@@ -45,9 +45,9 @@ THE INSTRUMENT
                     NOT committed, per `.claude/rules/northstar-app.md`'s split: the
                     harness and the evidence travel, the disposable app does not.
                     Rebuild it with `create-loopzero`, then symlink node_modules/loopzero
-                    and node_modules/@getloopscale/loopzero-agents at packages/loopzero and packages/agents.
+                    and node_modules/loopzero-agents at packages/loopzero and packages/agents.
   model             a scripted Ollama-protocol server on 127.0.0.1:11533, reached via
-                    OLLAMA_HOST. No API key, no real model. `@getloopscale/loopzero-sdk` 4.53.1.
+                    OLLAMA_HOST. No API key, no real model. `loopzero-sdk` 4.53.1.
   collector         a node:http server accepting OTLP/JSON on POST 127.0.0.1:4318/v1/traces,
                     appending every received span to JSONL. Harness, committed beside
                     this file: docs/program/evidence/j09-harness/{collector,model,drive,

@@ -1,4 +1,4 @@
-import { runGoalLoop } from '@getloopscale/loopzero-sdk'
+import { runGoalLoop } from 'loopzero-sdk'
 import { describe, expect, it } from 'vitest'
 
 import { AgentClient } from '../../src/client/agent-client.js'

@@ -1,5 +1,5 @@
 /**
- * `classifyTurnFailure` ships from `@getloopscale/loopzero-agents/errors`, not from the root entry.
+ * `classifyTurnFailure` ships from `loopzero-agents/errors`, not from the root entry.
  *
  * With it in the root, `dist/index.js` measured 46 332 bytes against its 42 000-byte cap (ADR 0033): the
  * classifier and its default hints are 4 684 bytes of it. It had not been published from the root yet, so it

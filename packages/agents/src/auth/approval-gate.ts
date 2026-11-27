@@ -1,4 +1,4 @@
-import type { Plugin } from '@getloopscale/loopzero-sdk'
+import type { Plugin } from 'loopzero-sdk'
 
 import type { ApprovalLedger } from './approval-ledger.js'
 import type { GrantGateContext } from './permission-gate.js'

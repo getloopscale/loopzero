@@ -13,9 +13,9 @@ type UIMessageChunk = WireChunk
  * `UIMessageStreamPresenter` (M49) — the web surface: the canonical {@link AgentOutputEvent} → the Vercel
  * ai-sdk `UIMessageStream` (`UIMessageChunk`), consumed by `useChat` / assistant-ui.
  *
- * Ported faithfully from `@getloopscale/loopzero-agents/bridge/ui-message-stream-translator.ts` (the M1 web path) with
+ * Ported faithfully from `loopzero-agents/bridge/ui-message-stream-translator.ts` (the M1 web path) with
  * ZERO behavior change for the pure-output events. Framework chunks (HITL `tool-approval-request`,
- * `data-checkpoint`) are NOT emitted here — they ride on `@getloopscale/loopzero-agents` framework events and are
+ * `data-checkpoint`) are NOT emitted here — they ride on `loopzero-agents` framework events and are
  * composed by the agents web handler around this presenter (ADR-4).
  *
  * STATEFUL (open-block state machine) → instantiate ONE per stream. The host brackets the stream with

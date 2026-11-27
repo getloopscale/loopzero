@@ -4,7 +4,7 @@ import {
   isLoopback,
   parsePort as parseGuardPort,
   resolveBindAddress,
-} from '@getloopscale/loopzero-http/guards'
+} from 'loopzero-http/guards'
 
 import { LoopBotBindError, LoopBotConfigError } from './errors.js'
 

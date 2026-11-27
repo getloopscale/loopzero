@@ -20,8 +20,8 @@ import {
 /**
  * The sandbox type as THIS API declares it, derived from the function under test.
  *
- * Not `import type { SandboxProvider } from '@getloopscale/loopzero-sdk/sandbox'`: pnpm keeps three copies of
- * `@getloopscale/loopzero-sdk@4.51.1` (peer-resolution hashes), the root and `packages/agents` resolve different
+ * Not `import type { SandboxProvider } from 'loopzero-sdk/sandbox'`: pnpm keeps three copies of
+ * `loopzero-sdk@4.51.1` (peer-resolution hashes), the root and `packages/agents` resolve different
  * ones, and `SandboxProvider` carries a `protected` member — so the two are NOMINALLY incompatible
  * and the test failed on a difference that does not exist for any real caller.
  *

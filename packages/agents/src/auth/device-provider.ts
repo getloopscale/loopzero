@@ -4,8 +4,8 @@ import type {
   OAuthProviderConfig,
   OAuthTokens,
   OpenAIDeviceConfig,
-} from '@getloopscale/loopzero-sdk/auth'
-import { openaiDeviceLogin } from '@getloopscale/loopzero-sdk/auth'
+} from 'loopzero-sdk/auth'
+import { openaiDeviceLogin } from 'loopzero-sdk/auth'
 
 import { AuthProvider } from './auth-provider.js'
 

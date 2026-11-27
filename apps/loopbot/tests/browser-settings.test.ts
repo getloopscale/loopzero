@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { Agent } from '@getloopscale/loopzero-sdk'
-import type { SDKAgent } from '@getloopscale/loopzero-sdk'
+import { Agent } from 'loopzero-sdk'
+import type { SDKAgent } from 'loopzero-sdk'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { createLoopBotAgent, loopBotAgentOptions } from '../src/agent/create-agent.js'
@@ -13,7 +13,7 @@ import type { LoopBotAgentOptions } from '../src/agent/create-agent.js'
 import { LoopBotConfigError } from '../src/control-plane/errors.js'
 import { browserServer, readBrowser } from '../src/tools/browser-server.js'
 import type { BrowserDeps } from '../src/tools/browser-server.js'
-import type { StoredForeignImport } from '@getloopscale/loopzero-agents/foreign-setup'
+import type { StoredForeignImport } from 'loopzero-agents/foreign-setup'
 import type { TurnAgent } from '../src/agent-port.js'
 import { agentToolOptions, controlAgentToolOptions } from '../src/tools/tool-registry.js'
 import type { AgentToolOptions } from '../src/tools/tool-registry.js'
@@ -23,7 +23,7 @@ import type { ToolStart } from './tool-start-fixtures.js'
 
 const CLI = '/opt/fake/@playwright/mcp/cli.js'
 /** The proxy the host package ships: it filters the tool list and owns the file root. */
-const PROXY = fileURLToPath(import.meta.resolve('@getloopscale/loopzero-host/browser')).replace(/index\.js$/, 'proxy-entry.js')
+const PROXY = fileURLToPath(import.meta.resolve('loopzero-host/browser')).replace(/index\.js$/, 'proxy-entry.js')
 /** The inline browser config of the host's isolated mode: it names the headless shell `browser:install` installs. */
 const ISOLATED_CONFIG = JSON.stringify({
   browser: { browserName: 'chromium', launchOptions: { channel: 'chromium-headless-shell', chromiumSandbox: false } },

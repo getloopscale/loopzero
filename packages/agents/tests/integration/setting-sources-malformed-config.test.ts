@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest'
  * into a silent clean end. The SDK owns discovery + the ConfigurationError; loopzero's contract is
  * only "don't swallow" — proven here by a mocked SDK that rejects on create.
  */
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Tool: { create: (s: unknown) => s },
   Agent: {
     getOrCreate: () =>
@@ -32,7 +32,7 @@ import type { TrustPosture } from '../../src/index.js'
  * source, so they have to state the trust decision the same way a caller would.
  *
  * A LITERAL here, unlike the gate's own tests which build it through `resolveTrustPosture`: this
- * file mocks `@getloopscale/loopzero-sdk`, so the real resolver is unreachable by construction. The provenance
+ * file mocks `loopzero-sdk`, so the real resolver is unreachable by construction. The provenance
  * that makes a posture meaningful is proven in `setting-sources-gate.test.ts`, against the real
  * SDK; what this fixture supplies is a granted decision, because the subject here is cwd threading,
  * not trust.

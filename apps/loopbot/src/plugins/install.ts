@@ -1,4 +1,4 @@
-import { installWorkspacePlugin, type PluginManifest } from '@getloopscale/loopzero-sdk'
+import { installWorkspacePlugin, type PluginManifest } from 'loopzero-sdk'
 
 export interface InstallPluginInput {
   /** A folder holding `PLUGIN.md` and the entry it names. */

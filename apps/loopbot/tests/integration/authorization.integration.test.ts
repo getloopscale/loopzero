@@ -7,11 +7,11 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import type { MessageEvent, PlatformName } from '@getloopscale/loopzero-gateway'
+import type { MessageEvent, PlatformName } from 'loopzero-gateway'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { createOwnerPolicyHook } from '../../src/authorization/owner-policy-hook.js'
-import { createFilePairingStore } from '@getloopscale/loopzero-gateway'
+import { createFilePairingStore } from 'loopzero-gateway'
 import { isPolicyOwner, parseAuthorizationPolicy } from '../../src/authorization/policy.js'
 import type { PlatformBuild } from '../../src/channels/channel-loop.js'
 import { composeLoopBot } from '../../src/composition.js'

@@ -1,8 +1,8 @@
 import { accessSync, closeSync, constants, fstatSync, openSync, readSync, statSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
 
-import type { SandboxMode } from '@getloopscale/loopzero-agents/sandbox'
-import { readXwdHeader, XWD_LIMITS, XwdFormatError } from '@getloopscale/loopzero-sdk-tools'
+import type { SandboxMode } from 'loopzero-agents/sandbox'
+import { readXwdHeader, XWD_LIMITS, XwdFormatError } from 'loopzero-sdk-tools'
 
 import { LoopBotConfigError } from '../control-plane/errors.js'
 

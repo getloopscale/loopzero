@@ -23,7 +23,7 @@
  * before that iteration's tool dispatch). It invokes the handler with NO ctx of its own, so a green
  * test proves THIS layer injects the field rather than the SDK forwarding it.
  */
-import type { BudgetTracker, CustomTool } from '@getloopscale/loopzero-sdk'
+import type { BudgetTracker, CustomTool } from 'loopzero-sdk'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 
 import type { RunUsageSnapshot } from '../../src/usage/run-usage.js'
@@ -44,7 +44,7 @@ const h = vi.hoisted(() => ({
   createOptions: {} as Record<string, unknown>,
 }))
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Tool: { create: (spec: unknown) => spec },
   Agent: {
     getOrCreate: (_id: string, opts: Record<string, unknown>) => {

@@ -10,7 +10,7 @@
  * `realUsageDone` against a hand-written fixture would have been green against that, because the
  * fixture and the code shared the assumption that a run object carries `{result, usage, cost}`.
  *
- * So these tests mock ONLY `@getloopscale/loopzero-sdk` and assert on what crosses the served boundary. The real
+ * So these tests mock ONLY `loopzero-sdk` and assert on what crosses the served boundary. The real
  * `createSdkAgentStream`, `presentUIMessageStream` and `streamAgentUIMessages` run — the last being
  * what `mountAgent` calls — and the mocked `wait()` RETURNS the SDK's own flags, so the assertion is
  * that the information survives every layer between the SDK and the wire.
@@ -18,7 +18,7 @@
  * ## The fixture is anchored to the published SDK, not to a guess
  *
  * `stoppedAtIterationLimit` and `stoppedByDoomLoop` are the two optional booleans declared on
- * `RunResult` in `@getloopscale/loopzero-sdk@4.52.1`'s shipped `run-*.d.ts`. The doom-loop-wins precedence
+ * `RunResult` in `loopzero-sdk@4.52.1`'s shipped `run-*.d.ts`. The doom-loop-wins precedence
  * asserted below is the SDK's own `classifyRound`, which tests `stoppedByDoomLoop` first.
  *
  * ## Why it matters for every agent, not only a capped one
@@ -41,7 +41,7 @@ const h = vi.hoisted(() => ({
   waitResult: {} as Record<string, unknown>,
 }))
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Tool: { create: (spec: unknown) => spec },
   Agent: {
     getOrCreate: vi.fn(async (id: string) => ({

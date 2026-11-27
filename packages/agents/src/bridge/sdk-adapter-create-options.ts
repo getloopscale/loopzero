@@ -15,7 +15,7 @@ import type {
   ModelFallbackOptions,
   SkillsSettings,
   SystemPromptResolver,
-} from '@getloopscale/loopzero-sdk'
+} from 'loopzero-sdk'
 import type {
   CostBreakdown,
   HookApprovalGate,
@@ -23,9 +23,9 @@ import type {
   MemorySettings,
   TelemetrySettings,
   TokenUsage,
-} from '@getloopscale/loopzero-sdk'
-import { PermissionEngine, PermissionPlugin } from '@getloopscale/loopzero-sdk'
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+} from 'loopzero-sdk'
+import { PermissionEngine, PermissionPlugin } from 'loopzero-sdk'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 import { ConfigurationError } from '../errors.js'
 import type { McpServersMap } from '../types.js'
@@ -115,8 +115,13 @@ interface M8CreateOptions {
  */
 export type { HookApprovalGate, HookApprovalRequest }
 
-/** The major in which `compatSources` itself landed — reading the foreign root at all. */
-const COMPAT_ROOT_SINCE_MAJOR = 5
+/**
+ * The release in which `compatSources` itself landed — reading the foreign root at all.
+ *
+ * The package's version line restarted at 0.1.0 with the option already present, so every release
+ * of that line has it and the versions named in the notes below belong to the earlier line.
+ */
+const COMPAT_ROOT_SINCE = { major: 0, minor: 1 } as const
 
 /**
  * #739 — the installed SDK cannot read a foreign configuration root at all.
@@ -141,9 +146,9 @@ class CompatRootUnsupportedError extends LoopZeroAgentError {
   constructor(version: string | undefined) {
     super(
       `\`compatSources\` asks for a foreign configuration root to be read, but the installed ` +
-        `@getloopscale/loopzero-sdk (${version ?? 'version unreadable'}) does not know that option and drops it ` +
+        `loopzero-sdk (${version ?? 'version unreadable'}) does not know that option and drops it ` +
         `in silence — so EVERY foreign surface would be unavailable while the package resolves, ` +
-        `compiles and runs. It landed in ${String(COMPAT_ROOT_SINCE_MAJOR)}.0.0, and this package ` +
+        `compiles and runs. It landed in ${String(COMPAT_ROOT_SINCE.major)}.${String(COMPAT_ROOT_SINCE.minor)}.0, and this package ` +
         `declares a floor above it, so reaching this error means an override pinned the SDK lower. ` +
         `Remove the override, or drop \`compatSources\` if the foreign root is not wanted ` +
         `(getloopscale/loopzero#739).`,
@@ -209,7 +214,7 @@ export function compatSourcesForSdk(
  *
  * ## Why it reads the version rather than trusting the manifest
  *
- * `@getloopscale/loopzero-sdk` declares `"./package.json"` in `exports`, so its version is readable at runtime.
+ * `loopzero-sdk` declares `"./package.json"` in `exports`, so its version is readable at runtime.
  * The declared floor says what SHOULD be installed; an override says what is. Only the second can
  * be wrong in the direction that matters here.
  *
@@ -220,7 +225,7 @@ export function compatSourcesForSdk(
 function refuseIfSdkCannotReadCompatSources(): void {
   let version: string | undefined
   try {
-    version = (createRequire(import.meta.url)('@getloopscale/loopzero-sdk/package.json') as { version?: string })
+    version = (createRequire(import.meta.url)('loopzero-sdk/package.json') as { version?: string })
       .version
   } catch {
     return // cannot tell — say nothing rather than guess
@@ -231,7 +236,7 @@ function refuseIfSdkCannotReadCompatSources(): void {
 /**
  * #739 — refuse an SDK that cannot read the foreign root, naming the version that introduced it.
  *
- * `compatSources` landed in `@getloopscale/loopzero-sdk@5.0.0`. Below it the option is accepted and IGNORED, so
+ * `compatSources` landed in `loopzero-sdk@5.0.0`. Below it the option is accepted and IGNORED, so
  * every `.claude/` surface is unavailable while the package resolves, compiles and runs.
  *
  * A `console.warn` stood here, and its own text named the condition that kept it one: "Until this
@@ -249,9 +254,10 @@ function refuseIfSdkCannotReadCompatSources(): void {
  * version that reads the root perfectly well.
  */
 export function assertSdkCanReadCompatSources(version: string | undefined): void {
-  const major = Number.parseInt(version?.split('.')[0] ?? '', 10)
-  if (!Number.isFinite(major)) return // cannot tell — say nothing rather than guess
-  if (major >= COMPAT_ROOT_SINCE_MAJOR) return
+  const [major, minor] = (version ?? '').split('.').map((part) => Number.parseInt(part, 10))
+  if (!Number.isFinite(major) || !Number.isFinite(minor)) return // cannot tell — say nothing rather than guess
+  if (major > COMPAT_ROOT_SINCE.major) return
+  if (major === COMPAT_ROOT_SINCE.major && minor >= COMPAT_ROOT_SINCE.minor) return
   throw new CompatRootUnsupportedError(version)
 }
 

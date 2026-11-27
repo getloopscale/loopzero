@@ -1,6 +1,6 @@
 import { hostname as osHostname } from 'node:os'
 
-import { announceService, DiscoveryError, trimServiceName } from '@getloopscale/loopzero-host/discovery'
+import { announceService, DiscoveryError, trimServiceName } from 'loopzero-host/discovery'
 
 import { isLoopback } from '../control-plane/bind.js'
 import type { ControlPlaneHandle } from '../control-plane/listener.js'

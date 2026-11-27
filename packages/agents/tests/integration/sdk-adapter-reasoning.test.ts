@@ -3,7 +3,7 @@
  *
  * `reasoningEffort` is an Axis-A SWAP override (parallel to V4-L.2 `model`/`cwd`): merge-over-compiled
  * (`opts.reasoningEffort ?? compiled.reasoningEffort`), resolved at the single `getOrCreate` site in
- * `sdk-adapter.ts`, mapped via `buildModelSelection`. This file reuses the `@getloopscale/loopzero-sdk` capture-mock
+ * `sdk-adapter.ts`, mapped via `buildModelSelection`. This file reuses the `loopzero-sdk` capture-mock
  * harness from `runtime-overrides.test.ts` (the streaming test's mock is fixed and does not capture
  * `getOrCreate` opts, so a capture mock is the right harness for asserting the wire shape).
  */
@@ -15,7 +15,7 @@ const h = vi.hoisted(() => ({
   round: 0,
 }))
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Agent: {
     getOrCreate: vi.fn(async (_id: string, opts: Record<string, unknown>) => {
       h.captured = opts

@@ -12,4 +12,4 @@ export { abandonQuestion, answerQuestion, ask, currentQuestion, setListener } fr
  * them, and an entrypoint should expose what something consumes. Add one back the day a consumer
  * needs it, with the test that proves it.
  */
-export { ConcurrentQuestionError } from '@getloopscale/loopzero-agents/ask'
+export { ConcurrentQuestionError } from 'loopzero-agents/ask'

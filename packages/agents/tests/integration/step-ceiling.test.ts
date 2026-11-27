@@ -7,7 +7,7 @@
  * (`runReflectiveLoop`) has zero call sites under `packages/loopzero/src`. A unit test of a pure helper
  * would have been green against that.
  *
- * So these tests capture what actually crosses the SDK boundary. Only `@getloopscale/loopzero-sdk` is mocked; the
+ * So these tests capture what actually crosses the SDK boundary. Only `loopzero-sdk` is mocked; the
  * real `createSdkAgentStream` / `streamAgentUIMessages` / `toAgentFactory` run, and the assertion is
  * on the `SendOptions` the SDK's `send()` received — the same object the SDK's agent loop reads
  * `maxIterations` off to size its `IterationBudget`.
@@ -29,7 +29,7 @@ const h = vi.hoisted(() => ({
   create: undefined as Record<string, unknown> | undefined,
 }))
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Tool: { create: (spec: unknown) => spec },
   Agent: {
     getOrCreate: vi.fn(async (_id: string, opts: Record<string, unknown>) => {

@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { settingsReport } from '../../src/config/settings-load.js'
-import { createPermissionsPlugin } from '@getloopscale/loopzero-agents'
+import { createPermissionsPlugin } from 'loopzero-agents'
 
 /**
  * #736 — the last joint: a `permissions` block on disk becomes a plugin the run enforces.
@@ -13,7 +13,7 @@ import { createPermissionsPlugin } from '@getloopscale/loopzero-agents'
  * Every piece existed and none of them touched. `translateSettings` rendered the block into
  * `PermissionRule[]`; `reportOne` discarded the result; `chat.ts` composed an agent with no policy.
  * `settings-json.ts` described the gap in its own words — closing it "needs a seam in
- * `@getloopscale/loopzero-agents`" — and that seam is `createPermissionsPlugin`.
+ * `loopzero-agents`" — and that seam is `createPermissionsPlugin`.
  *
  * Measured 2026-09-17 beside Claude Code on byte-identical configuration: it refused a
  * `Read(./off-limits.txt)` deny rule; this product answered with the file's contents.

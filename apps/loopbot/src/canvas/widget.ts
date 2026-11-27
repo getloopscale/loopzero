@@ -1,7 +1,7 @@
 /** Widgets (B-384, OC-61): a declarative spec the agent produces with `show_widget` and the WebChat page draws. Only the `html` kind carries markup, and the page runs it in a script-only sandboxed iframe. */
 
-import { Tool, ToolError } from '@getloopscale/loopzero-sdk'
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import { Tool, ToolError } from 'loopzero-sdk'
+import type { CustomTool } from 'loopzero-sdk'
 import { z } from 'zod'
 
 import { MAX_ITEMS, text, widgetSchema } from './widget-schema.js'

@@ -18,7 +18,7 @@ import { describe, expect, it } from 'vitest'
 
 import { basename } from 'node:path'
 
-import { transcriptPath, transcriptRoot } from '@getloopscale/loopzero-agents/persistence'
+import { transcriptPath, transcriptRoot } from 'loopzero-agents/persistence'
 import { planSessionGCAllProjects } from './legacy-plan.js'
 
 const NOW = Date.UTC(2026, 8, 3)

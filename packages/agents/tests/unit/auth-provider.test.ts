@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type * as SdkAuth from '@getloopscale/loopzero-sdk/auth'
+import type * as SdkAuth from 'loopzero-sdk/auth'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 /**
@@ -20,8 +20,8 @@ const h = vi.hoisted(() => ({
   impl: undefined as undefined | ((deps: { fetch: typeof fetch }) => Promise<unknown>),
 }))
 
-vi.mock('@getloopscale/loopzero-sdk/auth', async () => {
-  const actual = await vi.importActual<typeof SdkAuth>('@getloopscale/loopzero-sdk/auth')
+vi.mock('loopzero-sdk/auth', async () => {
+  const actual = await vi.importActual<typeof SdkAuth>('loopzero-sdk/auth')
   return {
     ensureFreshCredential: vi.fn(async (resolved: never, opts: never, deps: never) => {
       // `h.real` runs the SDK's own refresh, to pin how transport failures look after it re-wraps them.
@@ -58,7 +58,7 @@ vi.mock('@getloopscale/loopzero-sdk/auth', async () => {
 })
 
 // The file lock polls with timers; under fake timers it would never settle, and it is not what these tests cover.
-vi.mock('@getloopscale/loopzero-sdk/persistence', () => ({
+vi.mock('loopzero-sdk/persistence', () => ({
   withFileLock: <T>(_path: string, fn: () => Promise<T>): Promise<T> => fn(),
 }))
 
@@ -228,7 +228,7 @@ describe('AuthProvider transport failures through the real SDK refresh', () => {
 
   beforeEach(async () => {
     home = mkdtempSync(join(tmpdir(), 'auth-transport-'))
-    const actual = await vi.importActual<typeof SdkAuth>('@getloopscale/loopzero-sdk/auth')
+    const actual = await vi.importActual<typeof SdkAuth>('loopzero-sdk/auth')
     actual.persistOAuthTokens(
       'openai',
       { access: 'STORED', refresh: 'R', expires: 1 },

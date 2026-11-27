@@ -1,4 +1,4 @@
-import { createBonjourPublisher as createHostBonjourPublisher } from '@getloopscale/loopzero-host/discovery-bonjour'
+import { createBonjourPublisher as createHostBonjourPublisher } from 'loopzero-host/discovery-bonjour'
 
 import { type ServicePublisher, LoopBotDiscoveryError } from './publisher.js'
 
@@ -10,7 +10,7 @@ export interface BonjourPublisherOptions {
   readonly ip?: string
 }
 
-/** The shared `@getloopscale/loopzero-host` adapter, with its errors reported as `LoopBotDiscoveryError`. */
+/** The shared `loopzero-host` adapter, with its errors reported as `LoopBotDiscoveryError`. */
 export function createBonjourPublisher(options: BonjourPublisherOptions): ServicePublisher {
   const { onError, ...rest } = options
   return createHostBonjourPublisher({

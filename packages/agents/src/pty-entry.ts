@@ -1,7 +1,7 @@
 /**
- * `@getloopscale/loopzero-agents/pty` — a stub that exists to explain where it went (#460, ADR 0004).
+ * `loopzero-agents/pty` — a stub that exists to explain where it went (#460, ADR 0004).
  *
- * The PTY backend moved to `@getloopscale/loopzero-agents-pty`, because carrying `@getloopscale/loopzero-sdk-pty` here made
+ * The PTY backend moved to `loopzero-agents-pty`, because carrying `loopzero-sdk-pty` here made
  * every web application run a native install step for a terminal it would never open (6.7 s against
  * 1.4 s to install this package alone).
  *
@@ -13,7 +13,7 @@
  * break that explains itself.
  *
  * It costs nothing it was meant to remove: no dependency, no native build, no import of
- * `@getloopscale/loopzero-sdk-pty`. That is the whole point — a compatibility shim that re-added the dependency
+ * `loopzero-sdk-pty`. That is the whole point — a compatibility shim that re-added the dependency
  * would undo the change it is shimming.
  *
  * ## Why it throws at CALL and not at import
@@ -24,11 +24,11 @@
  */
 
 const MIGRATION =
-  '`@getloopscale/loopzero-agents/pty` has moved to its own package.\n\n' +
-  '  npm install @getloopscale/loopzero-agents-pty\n\n' +
-  "  - import { PtyInteractiveBackend } from '@getloopscale/loopzero-agents/pty'\n" +
-  "  + import { PtyInteractiveBackend } from '@getloopscale/loopzero-agents-pty'\n\n" +
-  'The surface is identical — the same six symbols, re-exported from `@getloopscale/loopzero-sdk-pty` with no ' +
+  '`loopzero-agents/pty` has moved to its own package.\n\n' +
+  '  npm install loopzero-agents-pty\n\n' +
+  "  - import { PtyInteractiveBackend } from 'loopzero-agents/pty'\n" +
+  "  + import { PtyInteractiveBackend } from 'loopzero-agents-pty'\n\n" +
+  'The surface is identical — the same six symbols, re-exported from `loopzero-sdk-pty` with no ' +
   'wrapper. It moved because its native install step was being paid by every application, including ' +
   'the ones that never open a terminal. See getloopscale/loopzero#460.'
 
@@ -76,4 +76,4 @@ export const YIELD_MAX_MS: number = Object.defineProperty({}, 'valueOf', {
  * delivers for the values. `never` would have been the tidier alias and would have said nothing.
  */
 export type PtyInteractiveBackendOptions =
-  '`PtyInteractiveBackendOptions` moved to @getloopscale/loopzero-agents-pty — npm install @getloopscale/loopzero-agents-pty and import it from there (getloopscale/loopzero#460)'
+  '`PtyInteractiveBackendOptions` moved to loopzero-agents-pty — npm install loopzero-agents-pty and import it from there (getloopscale/loopzero#460)'

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const seen = vi.hoisted(() => ({ build: [] as unknown[], stream: [] as unknown[] }))
 
-vi.mock('@getloopscale/loopzero-agents', () => ({
+vi.mock('loopzero-agents', () => ({
   streamAgentTurnInProcess: async function* (_m: unknown, _k: unknown, input: unknown) {
     seen.stream.push(input)
     await Promise.resolve()

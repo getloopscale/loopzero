@@ -12,7 +12,7 @@
  */
 import 'reflect-metadata'
 
-import type { CostBreakdown } from '@getloopscale/loopzero-sdk'
+import type { CostBreakdown } from 'loopzero-sdk'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const h = vi.hoisted(() => ({
@@ -20,7 +20,7 @@ const h = vi.hoisted(() => ({
   waitResult: {} as Record<string, unknown>,
 }))
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Tool: { create: (spec: unknown) => spec },
   Agent: {
     getOrCreate: vi.fn(async (id: string) => ({

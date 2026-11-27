@@ -15,7 +15,7 @@ import {
  * notifications, not in the prompt response.
  *
  * The agent here is a real subprocess (`fixtures/handshake-enforcing-acp-agent.mjs`) that
- * refuses a prompt naming an unknown session, as the sibling `@getloopscale/loopzero-acp` server does. The
+ * refuses a prompt naming an unknown session, as the sibling `loopzero-acp` server does. The
  * scripted transport in `tests/unit/acp-tool.test.ts` answers any prompt unconditionally, which
  * is why it never saw the missing handshake.
  */

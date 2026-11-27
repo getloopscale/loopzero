@@ -12,7 +12,7 @@ import {
 /**
  * `loopzero/react-query` subpath — public surface.
  *
- * This used to be a separate npm package (`@getloopscale/loopzero-react-query`) but was
+ * This used to be a separate npm package (`loopzero-react-query`) but was
  * consolidated into a subpath of `loopzero` for consistency with
  * `loopzero/server`, `loopzero/client`, etc. The aliases
  * `buildUseLoopZeroQueryInternals` / `FetcherFn` / `UseLoopZeroQueryInternals`

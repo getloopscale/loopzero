@@ -48,7 +48,7 @@ async function pointerHolds(file: string, id: string): Promise<void> {
   }
 }
 
-import { sessionPointerPath } from '@getloopscale/loopzero-agents/session'
+import { sessionPointerPath } from 'loopzero-agents/session'
 
 import { createTuiSession } from '../../src/agent-session/tui-session.js'
 

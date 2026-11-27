@@ -11,13 +11,13 @@
 import 'reflect-metadata'
 import { describe, expect, it, beforeEach, vi } from 'vitest'
 
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import type { CustomTool } from 'loopzero-sdk'
 
 const h = vi.hoisted(() => ({ handlerContext: undefined as unknown }))
 
-// @getloopscale/loopzero-sdk mock (same contract as run-context.test.ts): send invokes the first tool handler
+// loopzero-sdk mock (same contract as run-context.test.ts): send invokes the first tool handler
 // with NO ctx — loopzero injects the run-context at the adapter layer — and yields a FINISHED stream.
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Tool: { create: (spec: unknown) => spec },
   Agent: {
     getOrCreate: vi.fn(
@@ -124,7 +124,7 @@ describe('M8 AgentBuilder.create() builder', () => {
   })
 
   it('forwards sendDefaults, modelFallback, sessionDir, skills settings and thinking to the SDK', async () => {
-    const { Agent } = await import('@getloopscale/loopzero-sdk')
+    const { Agent } = await import('loopzero-sdk')
     const skills = { bundledDirs: ['/skills'], skillsDir: '/skills', inline: [] }
     const sendDefaults = { toolResultGuard: { delimit: true }, perToolTimeoutMs: 5000 }
     const modelFallback = { models: ['fallback-model'] }

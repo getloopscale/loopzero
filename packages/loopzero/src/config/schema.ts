@@ -217,15 +217,15 @@ export const loopZeroConfigSchema = z
       })
       .optional(),
     /** LoopZeroUI auto-wire (T2.1). `false` = opt-out; object = explicit theme/fonts;
-     * undefined = enabled when @getloopscale/loopzero-ui is detected in node_modules. */
+     * undefined = enabled when loopzero-ui is detected in node_modules. */
     ui: z
       .union([
         z.literal(false),
         z.object({
-          // Any theme @getloopscale/loopzero-ui knows — built-in or from `defineTheme()`. This was a closed
-          // enum of `violet-forge | noir | paper`, two of which never existed in @getloopscale/loopzero-ui, so
+          // Any theme loopzero-ui knows — built-in or from `defineTheme()`. This was a closed
+          // enum of `loopscale | noir | paper`, two of which never existed in loopzero-ui, so
           // the only accepted value was the default and every real theme was rejected. The pattern
-          // mirrors what @getloopscale/loopzero-ui's ThemeProvider enforces, and it is load-bearing: the value is
+          // mirrors what loopzero-ui's ThemeProvider enforces, and it is load-bearing: the value is
           // interpolated into the generated entry and into a CSS selector.
           theme: z
             .string()
@@ -279,9 +279,9 @@ export const loopZeroConfigSchema = z
     /**
      * Extra package names to pre-bundle via Vite's `optimizeDeps.include`.
      *
-     * Framework auto-includes `@getloopscale/loopzero-ui` and `lucide-react` when present.
+     * Framework auto-includes `loopzero-ui` and `lucide-react` when present.
      * Apps adding plugin peer-deps that rely on a runtime `import('<pkg>')`
-     * (dynamic specifier) — e.g. `@getloopscale/loopzero-plugin-canvas` consumers
+     * (dynamic specifier) — e.g. `loopzero-plugin-canvas` consumers
      * installing `mermaid` for Mermaid SVG rendering — must declare those
      * here so Vite can resolve the literal in dev mode without
      * "Failed to resolve module specifier" errors. Production builds use
@@ -411,7 +411,7 @@ export const loopZeroConfigSchema = z
      * tags, etc.) BEFORE the envelope is serialized to the client. The
      * function signature is preserved via the explicit `FormatErrorHook`
      * type — TS inference flows from `loopzero.config.ts` into `@loopzero/client`
-     * codegen and `@getloopscale/loopzero-ui` AgentErrorCard consumers.
+     * codegen and `loopzero-ui` AgentErrorCard consumers.
      *
      * Use `z.custom<FormatErrorHook>(...)` because Zod's built-in
      * `z.function()` discards its TS signature after parse; `z.custom`

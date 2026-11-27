@@ -6,10 +6,10 @@
  * `plugin not registered: plugin-voice (OPENAI_API_KEY unset)` and `plugins registered: 2`, printed
  * its URL — and then exited on the first request to ANY route:
  *
- *   VoicePluginConfigError: Missing OPENAI_API_KEY for @getloopscale/loopzero-plugin-voice STT
+ *   VoicePluginConfigError: Missing OPENAI_API_KEY for loopzero-plugin-voice STT
  *       at VoiceController.<instance_members_initializer> (server/controllers/voice.controller.ts:28)
- *       at resolveOrNew (@getloopscale/loopzero-http)
- *       at createDecoratorHandler (@getloopscale/loopzero-http)
+ *       at resolveOrNew (loopzero-http)
+ *       at createDecoratorHandler (loopzero-http)
  *       at async dispatchControllerRequest (loopzero)
  *
  * Not a 500 for `/api/voice/*`. Process exit, from an unhandled rejection inside the dispatcher.
@@ -33,7 +33,7 @@ import { Public } from '../../src/decorators/public.js'
 
 class ConfigMissing extends Error {
   constructor() {
-    super('Missing OPENAI_API_KEY for @getloopscale/loopzero-plugin-voice STT (provider=openai)')
+    super('Missing OPENAI_API_KEY for loopzero-plugin-voice STT (provider=openai)')
     this.name = 'VoicePluginConfigError'
   }
 }

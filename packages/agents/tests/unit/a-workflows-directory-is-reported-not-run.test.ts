@@ -26,7 +26,7 @@ import { reportUnloadedSurfaces } from '../../src/bridge/unloaded-surfaces.js'
  *
  * ## The orchestration itself is NOT refused
  *
- * `@getloopscale/loopzero-sdk` ships `Workflow`, `agentStep` and `createSquad`; composing many subagents from a
+ * `loopzero-sdk` ships `Workflow`, `agentStep` and `createSquad`; composing many subagents from a
  * script is supported and typed. What is refused is DISCOVERING AND EXECUTING a file found on disk.
  * A refusal that did not say where the capability lives would send the reader to a changelog.
  *

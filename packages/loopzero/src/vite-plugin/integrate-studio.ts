@@ -3,30 +3,30 @@ import type { Plugin } from 'vite'
 /**
  * loopzero#133 — mount LoopZero Studio at `/_studio` on the dev server.
  *
- * `@getloopscale/loopzero-studio` ships a Vite plugin that serves the reflection API (`/_studio/api/*` — agents,
+ * `loopzero-studio` ships a Vite plugin that serves the reflection API (`/_studio/api/*` — agents,
  * tools, skills, workflows, health) and the SPA. It was proven end-to-end on the Studio side and
  * simply never registered here, so `/_studio` answered 404 in a real `loopzero dev` and the M1 DoD
  * ("reflection endpoint ON loopzero's dev server") stayed open.
  *
  * ## Optional and detected, not a hard dependency
  *
- * The issue proposed `dependencies += "@getloopscale/loopzero-studio"`. This mounts it the way the repo already
- * mounts `@getloopscale/loopzero-ui` instead — optional peer, dynamic import, absence is a no-op (ADR-0018 /
+ * The issue proposed `dependencies += "loopzero-studio"`. This mounts it the way the repo already
+ * mounts `loopzero-ui` instead — optional peer, dynamic import, absence is a no-op (ADR-0018 /
  * ADR-0020 established that shape). A hard dependency would make every deployed app download a
  * development UI it never runs, to serve a route that only exists in dev.
  *
  * The cost of the softer wiring is that `/_studio` silently does not exist when the package is not
- * installed. That is deliberate and symmetric with `@getloopscale/loopzero-ui`: an app that did not ask for Studio
+ * installed. That is deliberate and symmetric with `loopzero-ui`: an app that did not ask for Studio
  * should not be told about it on every boot.
  *
  * ## Not declared as a peer at all, since 2026-09-03
  *
- * It used to be `peerDependencies: { "@getloopscale/loopzero-studio": ">=0.2.0 <1" }`, optional. The declaration
+ * It used to be `peerDependencies: { "loopzero-studio": ">=0.2.0 <1" }`, optional. The declaration
  * bought one thing — npm warning at INSTALL time about a version skew — and cost the release train
  * every time the two repositories moved apart:
  *
- *   `@getloopscale/loopzero-agents@13.0.0-next.0` could not publish, because npm resolved this optional peer to
- *   the published `@getloopscale/loopzero-studio@0.3.0`, whose own peer said `@getloopscale/loopzero-agents ">=11.0.0 <13"`.
+ *   `loopzero-agents@13.0.0-next.0` could not publish, because npm resolved this optional peer to
+ *   the published `loopzero-studio@0.3.0`, whose own peer said `loopzero-agents ">=11.0.0 <13"`.
  *   ERESOLVE. The 13 was not even a break — changesets promotes a peer-dependent to major when a
  *   peer takes a minor bump, and that changelog carries Minor and Patch sections only.
  *
@@ -52,19 +52,19 @@ interface StudioModule {
 /**
  * The real import, injectable so tests can exercise all three branches.
  *
- * A seam rather than a module mock, because `@getloopscale/loopzero-studio` is an OPTIONAL peer and is therefore
+ * A seam rather than a module mock, because `loopzero-studio` is an OPTIONAL peer and is therefore
  * NOT installed in this repo — and vitest cannot mock a specifier it cannot resolve. Testing the
  * "package present" and "package malformed" branches has no other route. Mirrors `loadSwc` in
- * `@getloopscale/loopzero-http`'s swc loader, which is injectable for the same reason.
+ * `loopzero-http`'s swc loader, which is injectable for the same reason.
  */
 type StudioImporter = () => Promise<StudioModule>
 
 export async function integrateStudio(
-  // The specifier is resolved at RUNTIME, not by `tsc`: `@getloopscale/loopzero-studio` is an optional peer, so
+  // The specifier is resolved at RUNTIME, not by `tsc`: `loopzero-studio` is an optional peer, so
   // it is absent from this repo and a static import would fail the typecheck for every consumer who
   // never installs it. The `catch` above is the real contract — absence is a supported state.
   importStudio: StudioImporter = () =>
-    import(/* @vite-ignore */ '@getloopscale/loopzero-studio' + '/plugin') as Promise<StudioModule>,
+    import(/* @vite-ignore */ 'loopzero-studio' + '/plugin') as Promise<StudioModule>,
 ): Promise<Plugin[]> {
   let mod: StudioModule | undefined
   try {
@@ -80,8 +80,8 @@ export async function integrateStudio(
     // Silence here would present "Studio is broken" as "Studio is not installed", which sends the
     // user looking in the wrong place entirely (error-handling.md § 2).
     console.warn(
-      '[loopzero] @getloopscale/loopzero-studio is installed but does not export `loopzeroStudio()` from ' +
-        '`@getloopscale/loopzero-studio/plugin`. /_studio will not be served. Check the installed version.',
+      '[loopzero] loopzero-studio is installed but does not export `loopzeroStudio()` from ' +
+        '`loopzero-studio/plugin`. /_studio will not be served. Check the installed version.',
     )
     return []
   }

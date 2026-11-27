@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The two places that pin `@getloopscale/loopzero-sdk` must agree.
+ * The two places that pin `loopzero-sdk` must agree.
  *
  * #69 — `package.json` carried an npm-style `overrides` block pinning `^4.63.3` while the tree
  * actually resolved `5.0.0-next.1`. Under pnpm that block is INERT (pnpm reads
@@ -17,7 +17,7 @@
  *   - the `pnpm-workspace.yaml` override, because it decides what the WHOLE tree resolves to;
  *   - any `packages/*` manifest that declares it, because since #70 one of them imports the SDK
  *     directly — `readSessionMessages` is the read side of a resumed session and
- *     `@getloopscale/loopzero-agents@12.1.0` does not forward it.
+ *     `loopzero-agents@12.1.0` does not forward it.
  *
  * They pin the same fact. Nothing makes them move together, so this does. The third one was added
  * the moment it became possible to drift, rather than after it had: a pin nobody checks is what #69
@@ -31,7 +31,7 @@ import { dirname, join } from 'node:path'
 
 const PKG = 'package.json'
 const WS = 'pnpm-workspace.yaml'
-const NAME = '@getloopscale/loopzero-sdk'
+const NAME = 'loopzero-sdk'
 
 /**
  * What disagrees, or `undefined` when nothing does.
@@ -82,7 +82,7 @@ export function disagreement(pkgJson, workspaceYaml, workspaceManifests = [], ws
   }
 
   // A workspace that does NOT name the SDK is silent, not wrong: three of the four packages reach it
-  // only through `@getloopscale/loopzero-agents`, and forcing them to declare a dependency they do not import would
+  // only through `loopzero-agents`, and forcing them to declare a dependency they do not import would
   // be the redundant pin this guard exists to refuse.
   for (const { path, json } of workspaceManifests) {
     const manifest = JSON.parse(json)
@@ -101,9 +101,9 @@ export function disagreement(pkgJson, workspaceYaml, workspaceManifests = [], ws
  * The three checks above reconcile DECLARATIONS with each other. All three can agree and all three
  * can be wrong about the tree, which is what happened:
  *
- *   package.json          @getloopscale/loopzero-agents  13.0.0-next.3
- *   pnpm-workspace.yaml   @getloopscale/loopzero-agents  13.0.0-next.3
- *   node_modules          @getloopscale/loopzero-agents  13.0.0-next.2      ← what ran
+ *   package.json          loopzero-agents  13.0.0-next.3
+ *   pnpm-workspace.yaml   loopzero-agents  13.0.0-next.3
+ *   node_modules          loopzero-agents  13.0.0-next.2      ← what ran
  *
  * `pnpm install --force` printed a normal successful run and left the older copy in place: the
  * `minimumReleaseAge` supply-chain policy rejected the newer lockfile entry and the default path
@@ -116,7 +116,7 @@ export function disagreement(pkgJson, workspaceYaml, workspaceManifests = [], ws
  *
  * ## Only EXACT pins
  *
- * Three of the five `@getloopscale/loopzero-*` declarations here are ranges (`^0.2.1`, `^0.8.0`, `^0.80.0`). A
+ * Three of the five `loopzero-*` declarations here are ranges (`^0.2.1`, `^0.8.0`, `^0.80.0`). A
  * range resolving above its floor is the range working, not drift, so equality would make this
  * guard noise — and a noisy guard is one people switch off. Only a pin that asserts identity is
  * held to identity.
@@ -157,7 +157,7 @@ export function resolvedDisagreement(declarations, resolved) {
 }
 
 /**
- * Where the tree's `@getloopscale/loopzero-sdk` override actually lives, and what it says.
+ * Where the tree's `loopzero-sdk` override actually lives, and what it says.
  *
  * It was `pnpm-workspace.yaml` beside this file while this package was its own repository. Moved
  * under `apps/loopcode/` on 2026-09-16, the workspace root is the monorepo's and the override sits
@@ -218,7 +218,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const j = JSON.parse(json)
       const deps = { ...j.dependencies, ...j.devDependencies }
       return Object.entries(deps)
-        .filter(([name]) => name.startsWith('@getloopscale/loopzero-'))
+        .filter(([name]) => name.startsWith('loopzero-'))
         .map(([name, version]) => ({ path, name, version }))
     },
   )

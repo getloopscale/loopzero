@@ -1,4 +1,4 @@
-import type { AgentOutputEvent } from '@getloopscale/loopzero-presenter'
+import type { AgentOutputEvent } from 'loopzero-presenter'
 
 import type { DisplaySettings } from './display-config.js'
 

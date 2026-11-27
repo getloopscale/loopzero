@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process'
 
 import { describe, expect, it } from 'vitest'
 
-import { exitAfterFlush } from '@getloopscale/loopzero-agents/commands'
+import { exitAfterFlush } from 'loopzero-agents/commands'
 
 describe('exitAfterFlush', () => {
   it('exits only after every stream has handed its pending output to the system', async () => {
@@ -26,7 +26,7 @@ describe('exitAfterFlush', () => {
   it('keeps all of a large output that is followed at once by the exit, through a pipe', () => {
     // `loopbot update` prints install.sh's output (over 64 KiB) and then `updated ...`; a bare
     // process.exit dropped everything past the pipe's buffer, and with it that last line.
-    const module = import.meta.resolve('@getloopscale/loopzero-agents/commands')
+    const module = import.meta.resolve('loopzero-agents/commands')
     const script = `import { exitAfterFlush } from ${JSON.stringify(module)}; process.stdout.write('x'.repeat(300_000) + '\\nupdated a -> b\\n'); void exitAfterFlush(0)`
     const child = spawnSync(
       process.execPath,

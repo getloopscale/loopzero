@@ -1,5 +1,5 @@
 import { describe, expectTypeOf, it } from 'vitest'
-import type { Plugin, PluginsSettings } from '@getloopscale/loopzero-sdk'
+import type { Plugin, PluginsSettings } from 'loopzero-sdk'
 
 import type { AgentRunnerRunOptions } from '../../packages/agents/src/loop/agent-runner.js'
 
@@ -8,7 +8,7 @@ import type { AgentRunnerRunOptions } from '../../packages/agents/src/loop/agent
  *
  * The field was typed `PluginsSettings` only, but the runtime forwards plugins
  * through a duck-typed `Agent.create` (`Record<string, unknown>`) and the SDK
- * runtime accepts a code `Plugin[]` (the @getloopscale/loopzero-sdk #90.3a fix). Widening to
+ * runtime accepts a code `Plugin[]` (the loopzero-sdk #90.3a fix). Widening to
  * `PluginsSettings | readonly Plugin[]` lets consumers (LoopCode) pass a
  * `Plugin[]` without an `as unknown as PluginsSettings` cast.
  */

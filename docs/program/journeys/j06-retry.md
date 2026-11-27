@@ -113,7 +113,7 @@ values are recorded so the number is comparable across sides.
 
 **Three of four metrics, one side, and the tie this page predicted is not the one the diff shows.**
 § The Next.js side predicts a tie on the ground that *neither* side has a primitive. On this side
-that premise is false: `Retry.create` is re-exported from `@getloopscale/loopzero-agents`
+that premise is false: `Retry.create` is re-exported from `loopzero-agents`
 (`packages/agents/src/index.ts:202`), reaches a scaffolded application unchanged, and carries the
 loop, the wait, the attempt ceiling and the predicate seam. What the developer still writes is the
 error taxonomy, which the counting rule calls business logic and which both sides pay. What the
@@ -161,7 +161,7 @@ draw over the whole interval - so two consecutive waits can come out in the wron
 criterion 3 ("each interval strictly greater than the one before") fails at random rather than never.
 Drawing from the top quarter instead keeps criterion 4's jitter and makes every wait strictly longer
 than the last, because the smallest draw at attempt *n+1* is 1.5x the largest at *n*. That
-implementation was read from the installed `@getloopscale/loopzero-sdk` 4.52.1, which lives outside this
+implementation was read from the installed `loopzero-sdk` 4.52.1, which lives outside this
 repository and therefore carries no `file:line` here; the house style this repository does own
 computes its backoff the narrowed way (`packages/agents/src/auth/auth-provider.ts:91`).
 
@@ -209,7 +209,7 @@ everything else, so a wrong answer there is invisible to this diff.
 strengthens it, and a passing run would still be consistent with scheduler noise.
 
 **The three-target criteria cannot be exercised in this repository.** The Tauri and TUI lines need
-`@getloopscale/loopzero-tui` and `@getloopscale/loopzero-ui`, which live outside it (`docs/program/three-target-parity.md`
+`loopzero-tui` and `loopzero-ui`, which live outside it (`docs/program/three-target-parity.md`
 records the same limit). What settles them is the north-star app
 (`.claude/rules/northstar-app.md`), which does not exist yet.
 
@@ -239,7 +239,7 @@ tool result on a run that ends `done`. Filed as
 
 | Side | Under test |
 | --- | --- |
-| LoopZero | worktree at `c13117080` on `workspace`; `@getloopscale/loopzero-agents` 10.1.0, `@getloopscale/loopzero-sdk` 4.52.1 (real, not mocked), `zod` 4.4.3, Node 22.22.2. The measured tool file was additionally typechecked under `strict` against the **published** `loopzero@0.48.14` + `@getloopscale/loopzero-agents@10.1.0`, which is what a scaffolded app installs |
+| LoopZero | worktree at `c13117080` on `workspace`; `loopzero-agents` 10.1.0, `loopzero-sdk` 4.52.1 (real, not mocked), `zod` 4.4.3, Node 22.22.2. The measured tool file was additionally typechecked under `strict` against the **published** `loopzero@0.48.14` + `loopzero-agents@10.1.0`, which is what a scaffolded app installs |
 | Next.js | `next@16.3.1`, `ai@7.0.70`, `@ai-sdk/react@4.0.73`, `zod@4.4.3`, `p-retry@8.0.0`, Node 22.22.2. `next build` compiles and typechecks the route |
 
 ### The two version-specific facts, confirmed against the source
@@ -320,7 +320,7 @@ LoopZero, `git diff` between the J1 commit and the J6 commit, verbatim:
 ```diff
 diff --git a/agents/tools/order-lookup.ts b/agents/tools/order-lookup.ts
 @@ -1,13 +1,42 @@
-+import { Retry, LoopZeroAgentError, type RetryOptions } from '@getloopscale/loopzero-agents'
++import { Retry, LoopZeroAgentError, type RetryOptions } from 'loopzero-agents'
  import { tool } from 'loopzero/server/define'
  import { z } from 'zod'
 
@@ -428,7 +428,7 @@ diff --git a/app/api/chat/route.ts b/app/api/chat/route.ts
 
 | Class | LoopZero (33) | Next.js (29) |
 | --- | --- | --- |
-| **Glue** | **10** — the `@getloopscale/loopzero-agents` import; `const ORDER_SERVICE`; the five lines of `TOOL_RETRY` minus its `}` (which the diff reuses from the deleted table); `.execute(async ({ orderId }) =>`; `Retry.create(async () => {`; `}, TOOL_RETRY),`; the closing `)` | **9** — the `p-retry` import; `const ORDER_SERVICE`; four lines of `TOOL_RETRY` (declaration, `retries`, `minTimeout`, `randomize`); `execute: async ({ orderId }) =>`; `pRetry(async () => {`; `}, TOOL_RETRY),` |
+| **Glue** | **10** — the `loopzero-agents` import; `const ORDER_SERVICE`; the five lines of `TOOL_RETRY` minus its `}` (which the diff reuses from the deleted table); `.execute(async ({ orderId }) =>`; `Retry.create(async () => {`; `}, TOOL_RETRY),`; the closing `)` | **9** — the `p-retry` import; `const ORDER_SERVICE`; four lines of `TOOL_RETRY` (declaration, `retries`, `minTimeout`, `randomize`); `execute: async ({ orderId }) =>`; `pRetry(async () => {`; `}, TOOL_RETRY),` |
 | **Business logic** | **16** — the five lines of `TransientOrderError`, the one of `PermanentOrderError`, `RETRYABLE_STATUS`, the six of `classifyOrderFailure`, the `fetch`, the classify-and-throw, and the `return await res.text()` | **13** — the same, with the two error classes costing one line each instead of six, plus the `shouldRetry` predicate |
 | Comments | 2 | 2 |
 | Blank | 5 | 5 |
@@ -462,7 +462,7 @@ application for writing the predicate. Neither is free and the totals are equal.
 Every earlier measurement in this programme stopped at "no gateway key was available". This one did
 not, and the reason is reusable.
 
-**The model.** `@getloopscale/loopzero-sdk` 4.52.1 ships an `ollama` provider profile with `authType: "none"` and
+**The model.** `loopzero-sdk` 4.52.1 ships an `ollama` provider profile with `authType: "none"` and
 `baseUrl: "http://localhost:11434"`, speaking Ollama's own `POST /api/chat` NDJSON protocol. A
 70-line local server on that port, scripted to emit one `tool_calls` chunk on the first turn and a
 short final answer afterwards, is a complete model as far as the framework is concerned. Runs go
@@ -500,7 +500,7 @@ configured values are recorded, per this page's own rule: `retries: 3` and a 50 
 | 3 | with ≥ 3 attempts recorded, each interval strictly greater than the one before | **PASS** — 4 attempts, gaps **50, 81, 180 ms**. Achieved with the `rng` override; see below for what the shipped default does | **PASS** — 4 attempts, gaps **77, 167, 394 ms**. Achieved with `randomize: true`; the default `randomize: false` also passes this one and fails criterion 4 |
 | 4 | across ≥ 5 runs of the same transient scenario, the first-retry delays are not all equal | **PASS** — 47, 45, 47, 48, 42 ms; 4 distinct of 5. **The weak oracle this page labelled as such**, and nothing here strengthens it | **PASS** — 54, 61, 81, 63, 54 ms; 4 distinct of 5. Same caveat |
 | 5 | transience is a declared contract the application can read and extend; a tool author can mark an error permanent and criterion 2 then holds for it, with a custom type the framework has never seen | **PASS** — `class NeverSeenBefore extends Error {}`, thrown inside `Retry.create` with the shipped default predicate: **1 attempt**, and the rejection preserves the type (`rejectedWith: "NeverSeenBefore"`). Nothing was configured to make this happen | **PASS** — the same custom class under `shouldRetry`: **1 attempt**, type preserved. The predicate is the application's, which is the difference |
-| 6-8 | Web, Tauri, TUI | **not exercisable here** — `@getloopscale/loopzero-tui` and `@getloopscale/loopzero-ui` live outside this repository (`docs/program/three-target-parity.md` records the same limit) | **not applicable** — a route handler serves one target |
+| 6-8 | Web, Tauri, TUI | **not exercisable here** — `loopzero-tui` and `loopzero-ui` live outside this repository (`docs/program/three-target-parity.md` records the same limit) | **not applicable** — a route handler serves one target |
 
 **Criteria satisfied: 4 of 5 against 5 of 5.**
 
@@ -612,7 +612,7 @@ four attempts and gave up is byte-indistinguishable, on the wire, from a run who
 Named rather than adjusted for, because adjusting a count until it evens out is the failure the
 protocol was written to prevent:
 
-- **One side pays for a dependency, the other does not.** `@getloopscale/loopzero-agents` is already in the
+- **One side pays for a dependency, the other does not.** `loopzero-agents` is already in the
   scaffold's dependency list (`packages/create-loopzero/templates/default/package.json.tmpl:19`), so
   `Retry` costs nothing to reach; `p-retry` is an `npm install`. Judgement 2 prices that as a concept
   rather than a file, which is this page's own rule and is the reading less favourable to LoopZero on

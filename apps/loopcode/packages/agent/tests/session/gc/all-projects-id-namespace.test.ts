@@ -1,7 +1,7 @@
 /**
  * The all-projects sweep must speak ONE id namespace, the way `per-session.ts` already does.
  *
- * A session id and the name of its transcript are different strings: `@getloopscale/loopzero-agents` derives the
+ * A session id and the name of its transcript are different strings: `loopzero-agents` derives the
  * filename by hashing the id (`sessionUuidFor`), so `exec-522dc0ef-…` is stored as
  * `7dc7d4ef-419d-8142-….jsonl`. `per-session.ts` was fixed for this twice (#102, B-143) and pins it
  * with `id-namespace.test.ts`. The all-projects sweep never got the fix, and four of its guards
@@ -21,8 +21,8 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync }
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 
-import { transcriptPath, transcriptRoot } from '@getloopscale/loopzero-agents/persistence'
-import { runProjectsGC, sessionPointerPath } from '@getloopscale/loopzero-agents/session'
+import { transcriptPath, transcriptRoot } from 'loopzero-agents/persistence'
+import { runProjectsGC, sessionPointerPath } from 'loopzero-agents/session'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { claimRoot, OWNER, LOOPCODE_MARKER } from '../../../src/session/gc/root-ownership.js'

@@ -1,8 +1,8 @@
 // B-396 — the scheduler: the SDK `Cron` is the timer, and each fire reaches our code through its
 // public `workflow` target (plan D1). The SDK's own fire handler drops the run's text, so the prompt,
 // the delivery, the suppression and the previous output are all decided here.
-import { Cron } from '@getloopscale/loopzero-sdk'
-import { fn, Workflow } from '@getloopscale/loopzero-sdk/workflow'
+import { Cron } from 'loopzero-sdk'
+import { fn, Workflow } from 'loopzero-sdk/workflow'
 
 import type { JobStore, ScheduledJob, ScheduleTarget } from './job-store.js'
 import {

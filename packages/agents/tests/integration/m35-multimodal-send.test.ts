@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 // M35 (multimodal) — the adapter must send the SDK's structured `{ text, images }` form when images are
 // present, and the plain string otherwise (back-compat). Capture the first arg handed to `agent.send`.
 const sendArgs: unknown[] = []
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Agent: {
     getOrCreate: (_id: string, _opts: Record<string, unknown>) =>
       Promise.resolve({

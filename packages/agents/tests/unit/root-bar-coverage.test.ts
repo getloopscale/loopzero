@@ -3,7 +3,7 @@ import { createRequire } from 'node:module'
 import { describe, expect, it } from 'vitest'
 
 import * as barrel from '../../src/index.js'
-import * as sdk from '@getloopscale/loopzero-sdk'
+import * as sdk from 'loopzero-sdk'
 
 /**
  * M67 T5 — the coverage policy, extended to the axis that had none: the SDK's ROOT BAR.
@@ -14,7 +14,7 @@ import * as sdk from '@getloopscale/loopzero-sdk'
  * header explains why a verdict beats an allowlist: without one, "nobody has decided yet" is
  * indistinguishable from "we decided it stays out". That policy worked — for the axis it covers.
  *
- * The config/trust/wiring family lives on the ROOT BAR (`@getloopscale/loopzero-sdk` entry `.`), which no gate
+ * The config/trust/wiring family lives on the ROOT BAR (`loopzero-sdk` entry `.`), which no gate
  * enumerated. Measured consequence: NINE consecutive minors (4.41 → 4.49) added symbols there and not
  * one produced a signal here. The omission did not survive because reviewers were careless; it
  * survived because the instrument's scope was narrower than the property it claimed.
@@ -98,7 +98,7 @@ const R = {
  */
 function installedSdkVersion(): string {
   const require_ = createRequire(import.meta.url)
-  const { version } = require_('@getloopscale/loopzero-sdk/package.json') as { version: string }
+  const { version } = require_('loopzero-sdk/package.json') as { version: string }
   return version
 }
 
@@ -114,91 +114,88 @@ function atLeast(a: string, b: string): boolean {
 }
 
 const ROOT_BAR_VERDICTS: Record<string, Verdict> = {
-  // ── Arrived with `@getloopscale/loopzero-sdk@5.x`; `since` keeps them out of the orphan guard on earlier ones.
+  // ── Arrived with `loopzero-sdk@5.x`; `since` keeps them out of the orphan guard on earlier ones.
   //
   // The seven below arrived with the 5.5.0 → 5.9.0 bump that merging `apps/loopcode` forced: that
-  // product needs a `@getloopscale/loopzero-sdk` carrying the `memory:` frontmatter field, and one workspace has
+  // product needs a `loopzero-sdk` carrying the `memory:` frontmatter field, and one workspace has
   // one copy. Each is `out`, and each was checked rather than inferred from its name — signature
   // read in the SDK's `.d.ts`, and `0` occurrences in this package's `src`.
   //
   // Their `since` values are the reason this field stopped being a MAJOR. All seven were written as
   // `sinceMajor: 5`, which reads "present anywhere in the 5 line" and is false for every one of
-  // them: `@getloopscale/loopzero-agents` declared a 5.3 floor then (it declares `^5.11.0` since 5.11.0), the
+  // them: `loopzero-agents` declared a 5.3 floor then (it declares `^5.11.0` since 5.11.0), the
   // floor run installed exactly that, and the orphan guard then reported all seven as decisions
   // about symbols the SDK does not export. It was right.
   //
-  // Probed at runtime with `Object.keys(await import('@getloopscale/loopzero-sdk'))` across 5.3.0, 5.5.0, 5.6.0,
+  // Probed at runtime with `Object.keys(await import('loopzero-sdk'))` across 5.3.0, 5.5.0, 5.6.0,
   // 5.7.0, 5.8.0 and 5.9.0 — the same thing `rootBarValues()` reads. The `.d.ts` disagrees and
   // would have given two wrong answers: it carries `createTokenLimiter` from 5.3.0 while the module
   // does not export it until 5.8.0. Nothing here is 5.9.0, which is what guessing would have
   // produced from the bump that prompted the work.
   // ── Arrived by 8.0.1 (the SDK the workspace now installs); each decided `out`, none has a consumer here.
-  // Added by `@getloopscale/loopzero-sdk` 15.1.0 (absent from 15.0.0's `.d.ts`, present in 15.1.0's). No `src` here uses them.
-  isSecretEnvName: { since: '15.1.0', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  mergeAgentOptions: { since: '15.1.0', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  secretEnvValues: { since: '15.1.0', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  // Added by `@getloopscale/loopzero-sdk` 13 (measured from the 13.0.0 tarball: its only new root export). No `src` here uses it yet; #2742 adopts it.
-  offCapabilities: { since: '13.0.0', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  // Added by `@getloopscale/loopzero-sdk` 12. The untrusted-tool-output notice; no `src` here uses it.
-  UNTRUSTED_TOOL_OUTPUT_NOTICE: { since: '12.0.0', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  // Added by `@getloopscale/loopzero-sdk` 11. Memory-fact helpers the layer has no consumer for yet.
-  addMemoryFact: { since: '11.0.0', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  memoryPartitionId: { since: '11.0.0', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  checkToolName: { since: '8.0.1', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  diag: { since: '8.0.1', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  diagFailure: { since: '8.0.1', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  GenerationFileError: { since: '8.0.1', verdict: 'in', via: 'export * from @getloopscale/loopzero-sdk' },
-  installWorkspacePlugin: { since: '8.0.1', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  jsonGenerations: { since: '8.0.1', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  memoryGenerations: { since: '8.0.1', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  parsePluginManifest: { since: '8.0.1', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  PluginManifestError: { since: '8.0.1', verdict: 'in', via: 'export * from @getloopscale/loopzero-sdk' },
-  readSessionHistory: { since: '8.0.1', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  SessionPoolClosedError: { since: '8.0.1', verdict: 'in', via: 'export * from @getloopscale/loopzero-sdk' },
-  TrustRecordError: { since: '8.0.1', verdict: 'in', via: 'export * from @getloopscale/loopzero-sdk' },
-  trustWorkspacePlugin: { since: '8.0.1', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  untrustWorkspacePlugin: { since: '8.0.1', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  createTokenLimiter: { since: '5.8.0', verdict: 'out', reason: R.GUARDRAILS },
-  createUnicodeNormalizer: { since: '5.8.0', verdict: 'out', reason: R.GUARDRAILS },
-  isInside: { since: '5.6.0', verdict: 'out', reason: R.INTERNAL },
-  parsePermissionRules: { since: '5.6.0', verdict: 'out', reason: R.OWN_SURFACE },
-  permissionFloorReason: { since: '5.6.0', verdict: 'out', reason: R.PURE_CONVERTER },
-  decide: { since: '5.17.0', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  DecisionChecksumError: { since: '5.17.0', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  generateImage: { since: '5.17.0', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  managedSettingsPathFor: { since: '5.6.0', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  readManagedSettings: { since: '5.6.0', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  Workflow: { since: '5.0.0', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  BUILTIN_TOOL_NAMES: { since: '5.32.0', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  fingerprintHookGate: { since: '5.32.0', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  guardTools: { since: '5.32.0', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  hookFingerprint: { since: '5.32.0', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  InMemorySessionStore: { since: '5.32.0', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  isBuiltinToolName: { since: '5.32.0', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  listMemoryFacts: { since: '5.32.0', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  listProjectHooks: { since: '5.32.0', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  listWorkspacePlugins: { since: '5.32.0', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  MemoryFactAmbiguousError: { since: '5.32.0', verdict: 'in', via: 'export * from @getloopscale/loopzero-sdk' },
+  // Added by `loopzero-sdk` 15.1.0 (absent from 15.0.0's `.d.ts`, present in 15.1.0's). No `src` here uses them.
+  isSecretEnvName: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  mergeAgentOptions: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  secretEnvValues: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  // Added by `loopzero-sdk` 13 (measured from the 13.0.0 tarball: its only new root export). No `src` here uses it yet; #2742 adopts it.
+  offCapabilities: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  // Added by `loopzero-sdk` 12. The untrusted-tool-output notice; no `src` here uses it.
+  UNTRUSTED_TOOL_OUTPUT_NOTICE: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  // Added by `loopzero-sdk` 11. Memory-fact helpers the layer has no consumer for yet.
+  addMemoryFact: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  memoryPartitionId: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  checkToolName: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  diag: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  diagFailure: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  GenerationFileError: { verdict: 'in', via: 'export * from loopzero-sdk' },
+  installWorkspacePlugin: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  jsonGenerations: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  memoryGenerations: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  parsePluginManifest: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  PluginManifestError: { verdict: 'in', via: 'export * from loopzero-sdk' },
+  readSessionHistory: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  SessionPoolClosedError: { verdict: 'in', via: 'export * from loopzero-sdk' },
+  TrustRecordError: { verdict: 'in', via: 'export * from loopzero-sdk' },
+  trustWorkspacePlugin: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  untrustWorkspacePlugin: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  createTokenLimiter: { verdict: 'out', reason: R.GUARDRAILS },
+  createUnicodeNormalizer: { verdict: 'out', reason: R.GUARDRAILS },
+  isInside: { verdict: 'out', reason: R.INTERNAL },
+  parsePermissionRules: { verdict: 'out', reason: R.OWN_SURFACE },
+  permissionFloorReason: { verdict: 'out', reason: R.PURE_CONVERTER },
+  decide: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  DecisionChecksumError: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  generateImage: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  managedSettingsPathFor: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  readManagedSettings: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  Workflow: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  BUILTIN_TOOL_NAMES: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  fingerprintHookGate: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  guardTools: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  hookFingerprint: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  InMemorySessionStore: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  isBuiltinToolName: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  listMemoryFacts: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  listProjectHooks: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  listWorkspacePlugins: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  MemoryFactAmbiguousError: { verdict: 'in', via: 'export * from loopzero-sdk' },
   MemoryFactNotRemovableError: {
-    since: '5.32.0',
     verdict: 'in',
-    via: 'export * from @getloopscale/loopzero-sdk',
+    via: 'export * from loopzero-sdk',
   },
   ModelFallbackExhaustedError: {
-    since: '5.32.0',
     verdict: 'in',
-    via: 'export * from @getloopscale/loopzero-sdk',
+    via: 'export * from loopzero-sdk',
   },
-  readManagedSettingsDocument: { since: '5.32.0', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  removeMemoryFact: { since: '5.32.0', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  runPreToolCall: { since: '5.32.0', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  ToolCallBlockedError: { since: '5.32.0', verdict: 'in', via: 'export * from @getloopscale/loopzero-sdk' },
-  agentStep: { since: '5.0.0', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  fn: { since: '5.0.0', verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
-  isValidTaskId: { since: '5.0.0', verdict: 'out', reason: R.SCHEDULING },
-  TASK_RESERVED_PREFIXES: { since: '5.0.0', verdict: 'out', reason: R.SCHEDULING },
+  readManagedSettingsDocument: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  removeMemoryFact: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  runPreToolCall: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  ToolCallBlockedError: { verdict: 'in', via: 'export * from loopzero-sdk' },
+  agentStep: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  fn: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
+  isValidTaskId: { verdict: 'out', reason: R.SCHEDULING },
+  TASK_RESERVED_PREFIXES: { verdict: 'out', reason: R.SCHEDULING },
   readSessionMessages: {
-    since: '5.0.0',
     verdict: 'out',
     reason:
       'reads a stored session back as structured messages, so a host that repointed a session can ' +
@@ -208,26 +205,26 @@ const ROOT_BAR_VERDICTS: Record<string, Verdict> = {
   },
   // ── IN — errors + core primitives (M58/M63/M78 blocks) ──────────────────────────────────────
   Agent: { verdict: 'in', via: 'M103 narrowed re-export' },
-  AgentDisposedError: { verdict: 'in', via: "export * from '@getloopscale/loopzero-sdk/errors'" },
-  AgentRunError: { verdict: 'in', via: "export * from '@getloopscale/loopzero-sdk/errors'" },
-  AuthenticationError: { verdict: 'in', via: "export * from '@getloopscale/loopzero-sdk/errors'" },
+  AgentDisposedError: { verdict: 'in', via: "export * from 'loopzero-sdk/errors'" },
+  AgentRunError: { verdict: 'in', via: "export * from 'loopzero-sdk/errors'" },
+  AuthenticationError: { verdict: 'in', via: "export * from 'loopzero-sdk/errors'" },
   ConfigurationError: { verdict: 'in', via: './errors.js (layer home module)' },
-  IntegrationNotConnectedError: { verdict: 'in', via: "export * from '@getloopscale/loopzero-sdk/errors'" },
-  InvalidTaskIdError: { verdict: 'in', via: "export * from '@getloopscale/loopzero-sdk/errors'" },
+  IntegrationNotConnectedError: { verdict: 'in', via: "export * from 'loopzero-sdk/errors'" },
+  InvalidTaskIdError: { verdict: 'in', via: "export * from 'loopzero-sdk/errors'" },
   JudgeCredentialError: {
     verdict: 'in',
     via: 'loop/goal-runner.ts -> loop/index.ts (NOT the /errors subpath)',
   },
-  MemoryAdapterError: { verdict: 'in', via: "export * from '@getloopscale/loopzero-sdk/errors'" },
-  NetworkError: { verdict: 'in', via: "export * from '@getloopscale/loopzero-sdk/errors'" },
-  RateLimitError: { verdict: 'in', via: "export * from '@getloopscale/loopzero-sdk/errors'" },
-  TaskNotFoundError: { verdict: 'in', via: "export * from '@getloopscale/loopzero-sdk/errors'" },
-  LoopZeroAgentError: { verdict: 'in', via: "export * from '@getloopscale/loopzero-sdk/errors'" },
-  UnknownAgentError: { verdict: 'in', via: "export * from '@getloopscale/loopzero-sdk/errors'" },
-  UnsupportedBudgetOperationError: { verdict: 'in', via: "export * from '@getloopscale/loopzero-sdk/errors'" },
-  UnsupportedRunOperationError: { verdict: 'in', via: "export * from '@getloopscale/loopzero-sdk/errors'" },
-  UnsupportedTaskOperationError: { verdict: 'in', via: "export * from '@getloopscale/loopzero-sdk/errors'" },
-  isTransientError: { verdict: 'in', via: "export * from '@getloopscale/loopzero-sdk/errors'" },
+  MemoryAdapterError: { verdict: 'in', via: "export * from 'loopzero-sdk/errors'" },
+  NetworkError: { verdict: 'in', via: "export * from 'loopzero-sdk/errors'" },
+  RateLimitError: { verdict: 'in', via: "export * from 'loopzero-sdk/errors'" },
+  TaskNotFoundError: { verdict: 'in', via: "export * from 'loopzero-sdk/errors'" },
+  LoopZeroAgentError: { verdict: 'in', via: "export * from 'loopzero-sdk/errors'" },
+  UnknownAgentError: { verdict: 'in', via: "export * from 'loopzero-sdk/errors'" },
+  UnsupportedBudgetOperationError: { verdict: 'in', via: "export * from 'loopzero-sdk/errors'" },
+  UnsupportedRunOperationError: { verdict: 'in', via: "export * from 'loopzero-sdk/errors'" },
+  UnsupportedTaskOperationError: { verdict: 'in', via: "export * from 'loopzero-sdk/errors'" },
+  isTransientError: { verdict: 'in', via: "export * from 'loopzero-sdk/errors'" },
   Provider: { verdict: 'in', via: 'M58 core block' },
   Squad: { verdict: 'in', via: 'M58 core block' },
   Tool: { verdict: 'in', via: 'M58 core block' },
@@ -310,7 +307,7 @@ const ROOT_BAR_VERDICTS: Record<string, Verdict> = {
   // `defineAgent` result could not feed it without reaching past the layer anyway. Measured before
   // claiming PUBLIC_NO_CONSUMER, which is an assertion about consumers rather than about taste:
   // 0 files in `packages/*/src`, 0 in `packages/*/tests`, and 0 in LoopCode's `packages/*/src` —
-  // against probe controls of 3 (`resolveTrustPosture`) here and 90 (`@getloopscale/loopzero-agents`) there, so
+  // against probe controls of 3 (`resolveTrustPosture`) here and 90 (`loopzero-agents`) there, so
   // the zero is about the symbol and not about the query.
   effectiveToolNames: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },
   describeAction: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER },

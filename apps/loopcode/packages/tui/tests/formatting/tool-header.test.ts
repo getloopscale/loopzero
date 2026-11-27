@@ -82,7 +82,7 @@ describe('approvalChoices', () => {
  *
  * Every header here reads `failed` as "not active" and prints the past tense, so the transcript
  * said `Ran echo probe2` for a command that never executed. The refusal is the typed `refusal` on
- * the event (`@getloopscale/loopzero-tui` `ToolRefusal`); the result text and exit code are never consulted.
+ * the event (`loopzero-tui` `ToolRefusal`); the result text and exit code are never consulted.
  */
 const denied = (name: string, input: Record<string, unknown>) =>
   ({
@@ -347,11 +347,11 @@ describe('Bash, Edit and ApplyPatch headers come from the toolkit presentation',
 
   it('fails loudly when the installed toolkit has no entry for an aliased tool', async () => {
     vi.resetModules()
-    vi.doMock('@getloopscale/loopzero-tui', () => ({ toolPresentation: () => new Map() }))
+    vi.doMock('loopzero-tui', () => ({ toolPresentation: () => new Map() }))
     const mod = await import('../../src/formatting/tool-header.js')
     expect(() =>
       mod.formatToolHeader({ kind: 'tool', name: 'Bash', status: 'completed', input: {} } as never),
-    ).toThrow(/@getloopscale\/loopzero-tui >= 0\.83\.4/)
-    vi.doUnmock('@getloopscale/loopzero-tui')
+    ).toThrow(/loopzero-tui >= 0\.83\.4/)
+    vi.doUnmock('loopzero-tui')
   })
 })

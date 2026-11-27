@@ -78,7 +78,7 @@ describe('M91 — Toolset', () => {
  */
 describe('U-3 — ToolsetError is a LoopZeroAgentError', () => {
   it('test_it_is_recognised_by_the_sdk_error_hierarchy', async () => {
-    const { LoopZeroAgentError } = await import('@getloopscale/loopzero-sdk/errors')
+    const { LoopZeroAgentError } = await import('loopzero-sdk/errors')
 
     expect(
       new ToolsetError('nope', 'unknown_tool'),

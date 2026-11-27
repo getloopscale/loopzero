@@ -1,4 +1,4 @@
-import type { ToolRefusal } from '@getloopscale/loopzero-presenter'
+import type { ToolRefusal } from 'loopzero-presenter'
 
 /**
  * Run-scoped ledger of framework vetoes (internal).

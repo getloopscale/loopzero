@@ -11,7 +11,7 @@
  * carries an armed confirmation for a loosening, and a second way to change the same value would
  * either duplicate that guard or quietly bypass it.
  */
-import { APPROVAL_MODES } from '@getloopscale/loopzero-agents/bridge'
+import { APPROVAL_MODES } from 'loopzero-agents/bridge'
 import { SANDBOX_MODES } from '@loopcode/agent/config'
 
 import type { ApprovalMode } from '../consent/index.js'

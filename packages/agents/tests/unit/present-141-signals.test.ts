@@ -20,7 +20,7 @@ import { describe, expect, it } from 'vitest'
 // compatibility available. Our `WireChunk` is structurally wider (loose objects), so the runtime
 // value is passed through `as never` at the type boundary; the assertion being made is runtime.
 import { uiMessageChunkSchema } from 'ai'
-import type { WireChunk as UIMessageChunk } from '@getloopscale/loopzero-presenter/wire'
+import type { WireChunk as UIMessageChunk } from 'loopzero-presenter/wire'
 
 import type { AgentStreamEvent } from '../../src/bridge/agent-stream-events.js'
 import {

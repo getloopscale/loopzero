@@ -16,7 +16,7 @@ import { join } from 'node:path'
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { applyOutputStyle, loadOutputStyle as frameworkLoad } from '@getloopscale/loopzero-agents/config'
+import { applyOutputStyle, loadOutputStyle as frameworkLoad } from 'loopzero-agents/config'
 
 import { outputStyleResolves } from '../../src/output-style-wiring.js'
 

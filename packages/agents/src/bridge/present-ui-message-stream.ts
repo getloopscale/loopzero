@@ -1,13 +1,13 @@
-import { UIMessageStreamPresenter } from '@getloopscale/loopzero-presenter'
-import type { AgentOutputEvent } from '@getloopscale/loopzero-presenter'
-import { WIRE_APPROVAL_DETAIL_PART, WIRE_ERROR_CODE_PART } from '@getloopscale/loopzero-presenter/wire'
-import type { WireChunk as UIMessageChunk } from '@getloopscale/loopzero-presenter/wire'
+import { UIMessageStreamPresenter } from 'loopzero-presenter'
+import type { AgentOutputEvent } from 'loopzero-presenter'
+import { WIRE_APPROVAL_DETAIL_PART, WIRE_ERROR_CODE_PART } from 'loopzero-presenter/wire'
+import type { WireChunk as UIMessageChunk } from 'loopzero-presenter/wire'
 
 import type { AgentStreamEvent, AgentTurnMetadata, DoneEvent } from './agent-stream-events.js'
 import { HitlCallCorrelation } from './hitl-call-correlation.js'
 
 /**
- * M49 — the web surface, composed over `@getloopscale/loopzero-presenter`. Replaces the inline `translateToUIMessageStream`.
+ * M49 — the web surface, composed over `loopzero-presenter`. Replaces the inline `translateToUIMessageStream`.
  *
  * The PURE-OUTPUT variants of `AgentStreamEvent` map to the canonical `AgentOutputEvent` and are rendered
  * by the shared {@link UIMessageStreamPresenter} (the single source of the UIMessageChunk state machine,

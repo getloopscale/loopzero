@@ -121,7 +121,7 @@ describe('B-020 — a run that could not look does not report an empty result', 
 
 describe('B-020 — the cursor guard refuses a truncated protection set', () => {
   it('test_a_listing_that_returns_a_cursor_is_refused_not_truncated', async () => {
-    // The default listing cannot reach this: `@getloopscale/loopzero-agents` narrows `Agent.list` to a
+    // The default listing cannot reach this: `loopzero-agents` narrows `Agent.list` to a
     // non-paginated overload returning `Omit<ListResult, 'nextCursor'>`, so there is no cursor to
     // return. The guard is a tripwire for the SDK upgrade that lifts the narrowing — at which point
     // a truncated page would silently shrink a set that protects transcripts from deletion.

@@ -30,7 +30,7 @@ import { generateEntryServer } from '../src/router/entry-server.js'
 describe('the streaming SSR entry', () => {
   it('the streaming entry carries the provider in every interpolation', () => {
     const count = (src: string, lit: string): number => src.split(lit).length - 1
-    const src = generateEntryServer({ streaming: true, loopZeroUI: { theme: 'violet-forge' } })
+    const src = generateEntryServer({ streaming: true, loopZeroUI: { theme: 'loopscale' } })
 
     expect(count(src, 'React.createElement(')).toBe(12)
     // Three elements: one per renderer the builder's single result is interpolated into.

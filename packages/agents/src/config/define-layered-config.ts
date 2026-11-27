@@ -1,4 +1,4 @@
-import { applySecurityFloor } from '@getloopscale/loopzero-sdk'
+import { applySecurityFloor } from 'loopzero-sdk'
 import { z } from 'zod'
 
 import { ConfigurationError } from '../errors.js'

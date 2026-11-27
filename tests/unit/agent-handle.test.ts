@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type {
   WireTransport as ChatTransport,
   WireChunk as UIMessageChunk,
-} from '@getloopscale/loopzero-presenter/wire'
+} from 'loopzero-presenter/wire'
 
 import { agentHandle } from '../../packages/agents/src/client/agent-handle.js'
 import type { AgentHandle } from '../../packages/agents/src/client/agent-handle.js'

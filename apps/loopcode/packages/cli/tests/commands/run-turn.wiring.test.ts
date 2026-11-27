@@ -101,7 +101,7 @@ describe('the framework fork-if-busy path the run command uses', () => {
   const ok = [{ type: 'start' }, { type: 'text-start', id: 't' }, { type: 'finish' }]
 
   it('test_a_contended_session_is_reopened_once_on_a_fork_and_the_count_restarts', async () => {
-    const { streamTurnForkingIfBusy } = await import('@getloopscale/loopzero-agents/session')
+    const { streamTurnForkingIfBusy } = await import('loopzero-agents/session')
     const failure = turnFailureReporting({ diagnosticsEnabled: () => false })
     const opened: string[] = []
     const forks: string[] = []

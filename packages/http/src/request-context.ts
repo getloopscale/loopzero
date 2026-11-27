@@ -6,7 +6,7 @@
  * the current request without receiving it as a parameter.
  *
  * Usage:
- *   import { getRequestContext } from '@getloopscale/loopzero-http'
+ *   import { getRequestContext } from 'loopzero-http'
  *   const { request, pathname, method, params } = getRequestContext()
  *
  * The context is populated by LoopZeroApp.handleRequest() and available
@@ -38,7 +38,7 @@ const storage = new AsyncLocalStorage<LoopZeroRequestContext>()
  *
  * @example
  * ```typescript
- * import { getRequestContext } from '@getloopscale/loopzero-http'
+ * import { getRequestContext } from 'loopzero-http'
  *
  * class AuthGuard {
  *   canActivate() {

@@ -5,7 +5,7 @@
  * `ModelSelection`. No effort (or empty string) ⇒ bare `{ id }` (byte-identical to prior behavior,
  * backward-compat); an effort ⇒ the canonical reasoning param `{ id: 'thinking', value: effort }`.
  */
-import type { ModelSelection } from '@getloopscale/loopzero-sdk'
+import type { ModelSelection } from 'loopzero-sdk'
 import { describe, expect, it } from 'vitest'
 
 import { buildModelSelection, reasoningEffortOf } from '../../src/bridge/model-selection.js'

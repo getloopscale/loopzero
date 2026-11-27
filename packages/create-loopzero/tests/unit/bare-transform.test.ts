@@ -19,11 +19,11 @@ describe('applyBareTransform', () => {
     rmSync(targetDir, { recursive: true, force: true })
   })
 
-  it('should remove @getloopscale/loopzero-ui from package.json dependencies', () => {
+  it('should remove loopzero-ui from package.json dependencies', () => {
     // Arrange
     const pkg = {
       name: 'test-app',
-      dependencies: { '@getloopscale/loopzero-ui': '^0.11.0', zod: '^3.0.0' },
+      dependencies: { 'loopzero-ui': '^0.11.0', zod: '^3.0.0' },
       devDependencies: {},
     }
     writeFileSync(join(targetDir, 'package.json'), JSON.stringify(pkg, null, 2))
@@ -33,14 +33,14 @@ describe('applyBareTransform', () => {
 
     // Assert
     const result = JSON.parse(readFileSync(join(targetDir, 'package.json'), 'utf-8'))
-    expect(result.dependencies['@getloopscale/loopzero-ui']).toBeUndefined()
+    expect(result.dependencies['loopzero-ui']).toBeUndefined()
     expect(result.dependencies.zod).toBe('^3.0.0')
   })
 
-  it('should remove @getloopscale/loopzero-sdk from package.json dependencies', () => {
+  it('should remove loopzero-sdk from package.json dependencies', () => {
     const pkg = {
       name: 'test-app',
-      dependencies: { '@getloopscale/loopzero-sdk': '^0.1.0', zod: '^3.0.0' },
+      dependencies: { 'loopzero-sdk': '^0.1.0', zod: '^3.0.0' },
       devDependencies: {},
     }
     writeFileSync(join(targetDir, 'package.json'), JSON.stringify(pkg, null, 2))
@@ -48,7 +48,7 @@ describe('applyBareTransform', () => {
     applyBareTransform(targetDir)
 
     const result = JSON.parse(readFileSync(join(targetDir, 'package.json'), 'utf-8'))
-    expect(result.dependencies['@getloopscale/loopzero-sdk']).toBeUndefined()
+    expect(result.dependencies['loopzero-sdk']).toBeUndefined()
   })
 
   it('should remove lucide-react from package.json dependencies', () => {

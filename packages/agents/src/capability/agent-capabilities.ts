@@ -110,7 +110,7 @@ export class GuardrailsCapability extends FieldCapability<'guardrails'> {
  *
  * The distinction is written here because the word is the whole problem. Measured 2026-09-11:
  * `rewindFiles`, `rewind_files`, `restoreFile` and `backup` return 0 files in this package, 0 in the
- * SDK's `.d.ts` and 0 in `@getloopscale/loopzero-sdk-tools`, while `checkpoint` returns six — all of them this
+ * SDK's `.d.ts` and 0 in `loopzero-sdk-tools`, while `checkpoint` returns six — all of them this
  * subject. **Any parity checklist that greps for `checkpoint` is satisfied by the wrong one**, and
  * reports a capability that does not exist.
  *

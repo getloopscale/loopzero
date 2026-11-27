@@ -126,7 +126,7 @@ class HealthController {
     return {
       status: 'ok',
       uptime: process.uptime(),
-      decorators: '@getloopscale/loopzero-http v0.1.0-alpha.0',
+      decorators: 'loopzero-http v0.1.0-alpha.0',
     }
   }
 }
@@ -147,7 +147,7 @@ const server = createDecoratorServer([CatsController, HealthController])
 server.listen(PORT, () => {
   console.log(`
 ╔══════════════════════════════════════════════════════════╗
-║  @getloopscale/loopzero-http v0.1.0-alpha.0 — LIVE SERVER  ║
+║  loopzero-http v0.1.0-alpha.0 — LIVE SERVER  ║
 ║  http://localhost:${PORT}                                  ║
 ╠══════════════════════════════════════════════════════════╣
 ║                                                          ║

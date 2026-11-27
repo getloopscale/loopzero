@@ -34,7 +34,7 @@
  */
 import { describe, expect, it } from 'vitest'
 
-import type { WireChunk } from '@getloopscale/loopzero-presenter/wire'
+import type { WireChunk } from 'loopzero-presenter/wire'
 
 import type { RunEventCache } from '../../packages/loopzero/src/server/agent/run-event-cache.js'
 

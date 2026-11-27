@@ -70,7 +70,7 @@ describe('the committed capability map is what the package implies', () => {
   /**
    * The map re-exports the SDK, so its content is a function of which SDK is installed — and the
    * `dep-check / suite at the bottom of every declared range` leg installs this package's declared
-   * floor (`@getloopscale/loopzero-sdk: ^5.11.0` since 5.11.0; a 5.3 floor when the drift below was measured)
+   * floor (`loopzero-sdk: ^5.11.0` since 5.11.0; a 5.3 floor when the drift below was measured)
    * rather than the resolved one. Measured 2026-09-18: a straight
    * comparison reported drift there on a tree nobody had touched, while the typecheck was clean and
    * 1070 test files passed beside it.
@@ -82,7 +82,7 @@ describe('the committed capability map is what the package implies', () => {
    */
   it('test_the_committed_map_has_NOT_drifted', () => {
     const committed = existsSync(OUT) ? readFileSync(OUT, 'utf8') : ''
-    const stamp = /Measured against `@getloopscale\/loopzero-sdk@([^`]+)`\./.exec(committed)?.[1]
+    const stamp = /Measured against `loopzero-sdk@([^`]+)`\./.exec(committed)?.[1]
     if (stamp !== undefined && stamp !== sdkVersion()) {
       expect(
         stamp,

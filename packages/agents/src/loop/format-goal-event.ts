@@ -1,4 +1,4 @@
-import type { GoalEvent } from '@getloopscale/loopzero-sdk'
+import type { GoalEvent } from 'loopzero-sdk'
 
 /**
  * M69 — render one {@link GoalEvent} as a line, exhaustively and safely.

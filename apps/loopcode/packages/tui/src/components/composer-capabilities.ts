@@ -1,9 +1,9 @@
-import type { ComposerCapabilities } from '@getloopscale/loopzero-tui'
+import type { ComposerCapabilities } from 'loopzero-tui'
 
 /**
  * B-006 — what THIS build wires, declared once and read by every surface that advertises.
  *
- * The derivation itself lives in `@getloopscale/loopzero-tui` (`composerShortcutsFor` / `footerHintFor`, shipped
+ * The derivation itself lives in `loopzero-tui` (`composerShortcutsFor` / `footerHintFor`, shipped
  * by B-005). What cannot live there is this object: only the app knows which props it hands
  * `ChatComposer`. So the library owns the rule and the app owns the fact.
  *

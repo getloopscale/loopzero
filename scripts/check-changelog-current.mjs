@@ -46,7 +46,7 @@ import { dirname, resolve } from 'node:path'
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
-/** `loopzero@0.52.1`, `create-loopzero@1.23.11`, `@getloopscale/loopzero-agents@11.0.0` — not `v1.0.0`. */
+/** `loopzero@0.52.1`, `create-loopzero@1.23.11`, `loopzero-agents@11.0.0` — not `v1.0.0`. */
 const RELEASE_TAG = /^(?:@[a-z0-9-]+\/)?[a-z0-9-]+@\d+\.\d+\.\d+/
 
 /** `git tag` argv, hoisted so the call below fits on one line — see the directive there. */
@@ -115,7 +115,7 @@ if (section === null) {
  * Is this tag named by any dated heading?
  *
  * A tag is `loopzero@0.59.0`; a heading writes it `loopzero 0.59.0`, and may name several in one —
- * `## [loopzero 0.58.0, @getloopscale/loopzero-agents-pty 0.2.1] - 2026-08-27` — which is how a same-day batch is
+ * `## [loopzero 0.58.0, loopzero-agents-pty 0.2.1] - 2026-08-27` — which is how a same-day batch is
  * recorded. Normalising the `@` before the version and asking whether the heading CONTAINS it
  * handles both shapes without parsing the list.
  */

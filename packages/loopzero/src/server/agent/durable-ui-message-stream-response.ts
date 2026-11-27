@@ -1,4 +1,4 @@
-import type { WireChunk as UIMessageChunk } from '@getloopscale/loopzero-presenter/wire'
+import type { WireChunk as UIMessageChunk } from 'loopzero-presenter/wire'
 
 import type { RunEventCache } from './run-event-cache.js'
 

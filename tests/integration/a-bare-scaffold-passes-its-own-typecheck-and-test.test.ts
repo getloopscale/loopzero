@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { scaffold } from '../../packages/create-loopzero/src/index.js'
 
 /**
- * `create-loopzero --bare` removed `@getloopscale/loopzero-agents`, `@getloopscale/loopzero-sdk` and `@getloopscale/loopzero-ui` from
+ * `create-loopzero --bare` removed `loopzero-agents`, `loopzero-sdk` and `loopzero-ui` from
  * `package.json` but left `src/server/agents/{hooks,skills}` and the chat page test importing them,
  * so the first `typecheck` exited 2 and `test` exited 1 (getloopscale/loopzero#1008).
  *
@@ -56,6 +56,7 @@ describe('a --bare scaffold passes the scripts it ships with', () => {
     scaffold(app, 'bare', 'default', { bare: true })
     const modules = join(app, 'node_modules')
     mkdirSync(join(modules, '@types'), { recursive: true })
+    mkdirSync(modules, { recursive: true })
     symlinkSync(resolve(REPO, 'packages/loopzero'), join(modules, 'loopzero'), 'dir')
     for (const name of KEPT_PACKAGES) {
       const target = join(modules, name)

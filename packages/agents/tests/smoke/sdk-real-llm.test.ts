@@ -6,7 +6,7 @@
  *
  * Skips gracefully when:
  * - No API key env var is set (ANTHROPIC_API_KEY / OPENROUTER_API_KEY)
- * - @getloopscale/loopzero-sdk peer dep is not installed
+ * - loopzero-sdk peer dep is not installed
  */
 import { describe, it, expect } from 'vitest'
 import { createSdkAgentStream } from '../../src/bridge/sdk-adapter.js'
@@ -88,7 +88,7 @@ describe('SDK adapter — SDK import error path', () => {
     const errorEvent: StreamEvent = {
       type: 'error',
       code: 'SDK_NOT_INSTALLED',
-      message: 'Install @getloopscale/loopzero-sdk: pnpm add @getloopscale/loopzero-sdk',
+      message: 'Install loopzero-sdk: pnpm add loopzero-sdk',
       retryable: false,
     }
     expect(errorEvent.type).toBe('error')

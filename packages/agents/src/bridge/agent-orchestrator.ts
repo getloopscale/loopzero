@@ -14,8 +14,8 @@ import type {
   CustomTool,
   PluginsSettings,
   ProviderRoutingSettings,
-} from '@getloopscale/loopzero-sdk'
-import type { RetryOptions } from '@getloopscale/loopzero-sdk/retry'
+} from 'loopzero-sdk'
+import type { RetryOptions } from 'loopzero-sdk/retry'
 
 import { runInputGuards, runOutputGuards } from '../guardrails/index.js'
 import type { Guardrail } from '../guardrails/index.js'

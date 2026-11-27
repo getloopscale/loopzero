@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { bearerCheck, MIN_BEARER_TOKEN_LENGTH } from "@getloopscale/loopzero-http/guards";
+import { bearerCheck, MIN_BEARER_TOKEN_LENGTH } from "loopzero-http/guards";
 import { readBearerToken } from "../src/control-plane/bearer.js";
 import { LoopBotConfigError } from "../src/control-plane/errors.js";
 import { readControlPlaneSettings } from "../src/control-plane/settings.js";

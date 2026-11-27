@@ -36,7 +36,7 @@
  * which argument is the command, and that differs per tool. The classifier is passed in rather than
  * guessed, and this module does not invent a second taxonomy of dangerous tools.
  */
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 /** Refused because the run is in `plan` mode. Typed so a consumer can catch this and only this. */
 export class PlanOnlyRefusalError extends LoopZeroAgentError {

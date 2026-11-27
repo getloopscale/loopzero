@@ -1,7 +1,7 @@
-import type { WireChunk as UIMessageChunk } from '@getloopscale/loopzero-presenter/wire'
-import { WIRE_ERROR_CODE_PART } from '@getloopscale/loopzero-presenter/wire'
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
-import { sessionHasWriter, transcriptPath, transcriptRoot } from '@getloopscale/loopzero-sdk/persistence'
+import type { WireChunk as UIMessageChunk } from 'loopzero-presenter/wire'
+import { WIRE_ERROR_CODE_PART } from 'loopzero-presenter/wire'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
+import { sessionHasWriter, transcriptPath, transcriptRoot } from 'loopzero-sdk/persistence'
 
 const SESSION_BUSY = 'session_busy'
 const STRUCTURAL = new Set(['start', 'start-step', 'finish', 'finish-step'])

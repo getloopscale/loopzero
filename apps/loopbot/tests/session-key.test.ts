@@ -1,5 +1,5 @@
-import { scopedStrategy } from '@getloopscale/loopzero-gateway'
-import type { MessageEvent, PlatformName } from '@getloopscale/loopzero-gateway'
+import { scopedStrategy } from 'loopzero-gateway'
+import type { MessageEvent, PlatformName } from 'loopzero-gateway'
 import { describe, expect, it, vi } from 'vitest'
 
 import { createSessionRouter, sessionKeyFor } from '../src/sessions/session-key.js'

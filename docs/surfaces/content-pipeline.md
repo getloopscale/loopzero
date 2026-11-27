@@ -1,7 +1,7 @@
 # Content in this framework: what the scaffold already ships, what this repository does not, and the shape the rest should take
 
 Measured 2026-08-20 against `packages/loopzero/src`, `packages/agents/src/config/frontmatter.ts` and the
-installed `@getloopscale/loopzero-ui@1.3.2`. Re-measure before trusting: the 2026-08-19 pass called this a blank
+installed `loopzero-ui@1.3.2`. Re-measure before trusting: the 2026-08-19 pass called this a blank
 slate, and it is not one. The corrections below say what that pass claimed before saying what is
 there.
 
@@ -30,7 +30,7 @@ of something that already ships to every scaffolded project.
   (`packages/agents/src/config-entry.ts:85`). It is scalar-only: no YAML, no nesting, no schema. It
   serves agent instruction files, not content routes. But "no frontmatter module exists" is false, and
   the right statement is that the one that exists is not the one this surface needs.
-* **A safe markdown pipeline exists, and it is the scaffold's default.** It lives in `@getloopscale/loopzero-ui`,
+* **A safe markdown pipeline exists, and it is the scaffold's default.** It lives in `loopzero-ui`,
   whose source is **outside this repository** (`./pnpm-lock.yaml:288-290`), so what follows is measured
   against the installed published artifact, version 1.3.2, and not against source.
 
@@ -42,11 +42,11 @@ of something that already ships to every scaffolded project.
 | The `Image` component | Where content images should route — though nothing in this repository renders it yet | `packages/loopzero/src/client/image.tsx:42`, exported at `packages/loopzero/src/client/index.ts:77` |
 | The `Link` component | Where content links should route; the scaffold does use this one | `packages/loopzero/src/client/link.tsx:54`, used at `packages/create-loopzero/templates/default/src/app/about/page.tsx:40` |
 | A scalar frontmatter splitter | Prior art for the fence handling, not for the schema | `packages/agents/src/config/frontmatter.ts:34-61` |
-| A markdown-to-JSX pipeline that sanitizes | Ships in `@getloopscale/loopzero-ui`; see below | outside this repository — `./pnpm-lock.yaml:288-290` |
+| A markdown-to-JSX pipeline that sanitizes | Ships in `loopzero-ui`; see below | outside this repository — `./pnpm-lock.yaml:288-290` |
 
-### What the `@getloopscale/loopzero-ui` pipeline actually does
+### What the `loopzero-ui` pipeline actually does
 
-Measured against the installed artifact (`@getloopscale/loopzero-ui@1.3.2`), the order of operations is the correct
+Measured against the installed artifact (`loopzero-ui@1.3.2`), the order of operations is the correct
 one, which is the part worth recording because most hand-rolled pipelines get it wrong:
 
 1. a streaming preprocess pass, so a half-arrived fence renders instead of exploding;
@@ -71,7 +71,7 @@ Three limits, each of which is a real gap rather than a nitpick:
 **Not measured.** Everything in this subsection is read from a published bundle. The sanitize schema,
 the component map and the effect boundary were confirmed there; what the package's *source* intends,
 whether these are deliberate or incidental, and whether a newer version differs, cannot be established
-from this repository. Anyone acting on M11 should confirm against the `@getloopscale/loopzero-ui` repository first.
+from this repository. Anyone acting on M11 should confirm against the `loopzero-ui` repository first.
 
 **What is genuinely absent here**: no collection primitive, no frontmatter schema, no content-derived
 routes, no MDX, no build caching by content hash, no content build gates. Confirmed by
@@ -145,7 +145,7 @@ silently broken external link into a decision about a redirect.
 
 ## The order
 
-1. **Confirm the `@getloopscale/loopzero-ui` pipeline against its own source**, and close the element-mapping and
+1. **Confirm the `loopzero-ui` pipeline against its own source**, and close the element-mapping and
    export gaps there. First, because it is the only item on this list where the work is already
    two-thirds done, and because M11 grades exactly those gaps.
 2. **A collection primitive**: a directory plus a schema, with validation failing the build and naming

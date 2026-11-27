@@ -7,7 +7,7 @@
  * it — one of the entries the TDD gate has been listing underneath a BLOCK, which is precisely how
  * an advisory goes unread.
  */
-import { LoopZeroAgentError } from '@getloopscale/loopzero-agents'
+import { LoopZeroAgentError } from 'loopzero-agents'
 import { describe, expect, it } from 'vitest'
 
 import { formatTurnError } from '../../src/formatting/turn-error.js'

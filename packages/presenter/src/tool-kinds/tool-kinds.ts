@@ -1,4 +1,4 @@
-import type { BuiltinToolName } from '@getloopscale/loopzero-sdk'
+import type { BuiltinToolName } from 'loopzero-sdk'
 
 /** What kind of card a surface should pick for a tool. */
 export type ToolKind =

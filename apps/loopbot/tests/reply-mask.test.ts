@@ -3,8 +3,8 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { createAgentEventMask } from '@getloopscale/loopzero-agents/bridge'
-import type { BasePlatformAdapter, GatewayContext, MessageEvent, PlatformName } from '@getloopscale/loopzero-gateway'
+import { createAgentEventMask } from 'loopzero-agents/bridge'
+import type { BasePlatformAdapter, GatewayContext, MessageEvent, PlatformName } from 'loopzero-gateway'
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
 
 import { createReplyHandler } from '../src/channels/reply-handler.js'

@@ -2,7 +2,7 @@ import { homedir } from 'node:os'
 import process from 'node:process'
 
 import { bootstrapSurface } from '@loopcode/agent/bootstrap'
-import { createShutdown } from '@getloopscale/loopzero-agents/commands'
+import { createShutdown } from 'loopzero-agents/commands'
 import { gitGate, parseExecArgs, USAGE } from './runtime/index.js'
 import type {
   ExecArgs,
@@ -19,7 +19,7 @@ import { runCommand } from './commands/run.js'
 import { sessionsCommand } from './commands/sessions.js'
 import { doctorCommand } from './commands/doctor.js'
 import { migrateConfigCommand } from './commands/migrate-config.js'
-import { setDiagnosticsSink } from '@getloopscale/loopzero-agents'
+import { setDiagnosticsSink } from 'loopzero-agents'
 import { installDiagnosticSink } from '@loopcode/shared/diagnostic-sink'
 
 installDiagnosticSink(setDiagnosticsSink)

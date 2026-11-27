@@ -1,4 +1,4 @@
-import { backtrackReducer, CLOSED_BACKTRACK, type BacktrackState } from '@getloopscale/loopzero-tui'
+import { backtrackReducer, CLOSED_BACKTRACK, type BacktrackState } from 'loopzero-tui'
 import { useCallback, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 
 import { confirmBacktrack as confirmBacktrackCmd, primeBacktrack } from './backtrack.js'

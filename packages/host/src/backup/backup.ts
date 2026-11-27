@@ -1,7 +1,7 @@
 import { copyFile, chmod, lstat, rm, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 
-import { replaceFileAtomic } from '@getloopscale/loopzero-sdk/persistence'
+import { replaceFileAtomic } from 'loopzero-sdk/persistence'
 
 import { BackupError } from './errors.js'
 import { MANIFEST_NAME, sha256File, type BackupManifest, type ManifestEntry } from './manifest.js'

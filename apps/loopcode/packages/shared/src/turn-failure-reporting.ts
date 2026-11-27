@@ -1,4 +1,4 @@
-import { createTurnRetries, type TurnRetries } from '@getloopscale/loopzero-agents/errors'
+import { createTurnRetries, type TurnRetries } from 'loopzero-agents/errors'
 
 import { turnErrorText } from './turn-error.js'
 

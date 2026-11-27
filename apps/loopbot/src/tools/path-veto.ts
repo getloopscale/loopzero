@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 
-import { bindToolScope, createPathVetoPlugin, vetoPathCall } from '@getloopscale/loopzero-agents/tool-scope'
-import type { PathVetoOptions, ToolScope } from '@getloopscale/loopzero-agents/tool-scope'
+import { bindToolScope, createPathVetoPlugin, vetoPathCall } from 'loopzero-agents/tool-scope'
+import type { PathVetoOptions, ToolScope } from 'loopzero-agents/tool-scope'
 import type { GeneralPlugin } from './general-plugin.js'
 import type { ToolSettings } from './tool-settings.js'
 

@@ -1,4 +1,4 @@
-import '@getloopscale/loopzero-ui/styles.css'
+import 'loopzero-ui/styles.css'
 
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -6,7 +6,7 @@ import { createRoot } from 'react-dom/client'
 import { App } from './App.js'
 
 /**
- * M47 — the desktop webview React entry. `@getloopscale/loopzero-ui/styles.css` is the library's precompiled stylesheet
+ * M47 — the desktop webview React entry. `loopzero-ui/styles.css` is the library's precompiled stylesheet
  * (no Tailwind toolchain in the desktop app), so `<ChatThread>`/`<ChatMessage>` render styled out of the box.
  */
 const root = document.getElementById('root')

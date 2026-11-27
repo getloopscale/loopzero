@@ -10,7 +10,7 @@ import * as hookSpec from '../../src/hooks/hook-spec.js'
  * B-002 FR-004 and NFR-004 — the two criteria of the aligned brief that do not need upstream.
  *
  * FR-001..003 ask for a callback that runs before compaction. Measured 2026-09-12 against
- * `@getloopscale/loopzero-sdk@5.5.0`, `HookName` is a closed union of ten names with no compaction member, and
+ * `loopzero-sdk@5.5.0`, `HookName` is a closed union of ten names with no compaction member, and
  * `PluginContext.on` keys by it — so no event name can be added from this repository. That half is
  * blocked on `loopzero-sdk#653`.
  *

@@ -4,8 +4,8 @@
  */
 import 'reflect-metadata'
 
-import { chunkText, GatewayRunner } from '@getloopscale/loopzero-gateway'
-import type { GatewayContext, MessageEvent } from '@getloopscale/loopzero-gateway'
+import { chunkText, GatewayRunner } from 'loopzero-gateway'
+import type { GatewayContext, MessageEvent } from 'loopzero-gateway'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { createReplyHandler, type TurnAgent } from '../src/channels/reply-handler.js'

@@ -9,8 +9,8 @@
  * ## What broke without this
  *
  * `dep-check`'s floor legs pin a sibling at the bottom of its declared range —
- * `pnpm.overrides["@getloopscale/loopzero-http"] = "0.4.0"` — and reinstall. That override replaces the workspace
- * link with the published tarball, and `@getloopscale/loopzero-http@0.4.0` declares `peerDependencies: { loopzero:
+ * `pnpm.overrides["loopzero-http"] = "0.4.0"` — and reinstall. That override replaces the workspace
+ * link with the published tarball, and `loopzero-http@0.4.0` declares `peerDependencies: { loopzero:
  * ">=0.2.0" }`. With auto-installed peers, pnpm satisfies that peer from the REGISTRY rather than
  * from the workspace, asks for the version this tree declares, and gets:
  *
@@ -56,7 +56,7 @@ describe('loopzero resolves to the workspace, never to the registry (#561)', () 
   it('no package depends on `loopzero` by a registry range instead of the workspace', () => {
     // The override is a backstop, not a licence. A package inside this repository that names a
     // published range for its own sibling would resolve to a DIFFERENT copy than the one being
-    // built the moment the override is lifted or scoped — `@getloopscale/loopzero-tauri` already carries
+    // built the moment the override is lifted or scoped — `loopzero-tauri` already carries
     // `workspace:*` in devDependencies for exactly this reason.
     //
     // `peerDependencies` are excluded: a peer range is a statement about what a CONSUMER must

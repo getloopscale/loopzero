@@ -1,4 +1,4 @@
-import { createProvenanceGuard } from '@getloopscale/loopzero-agents/bridge'
+import { createProvenanceGuard } from 'loopzero-agents/bridge'
 
 import type { GeneralPlugin } from './general-plugin.js'
 

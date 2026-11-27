@@ -1,5 +1,5 @@
 /**
- * B-376 T2.4 — the session store's interrupt against the REAL `@getloopscale/loopzero-sdk` agent, offline. The
+ * B-376 T2.4 — the session store's interrupt against the REAL `loopzero-sdk` agent, offline. The
  * fakes honour the turn signal by construction; this proves the SDK does: aborting the signal a
  * session turn was sent with stops the provider request (a local `Run.cancel()` alone only moves the
  * status), and the next turn on the same agent still carries the earlier turn.

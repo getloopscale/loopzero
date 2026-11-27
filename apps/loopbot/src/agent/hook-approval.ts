@@ -1,5 +1,5 @@
-import { hookFingerprint, type HookIdentity } from '@getloopscale/loopzero-agents/hooks'
-import type { HookApprovalGate, HookApprovalRequest } from '@getloopscale/loopzero-sdk'
+import { hookFingerprint, type HookIdentity } from 'loopzero-agents/hooks'
+import type { HookApprovalGate, HookApprovalRequest } from 'loopzero-sdk'
 
 import { LoopBotConfigError } from '../control-plane/errors.js'
 

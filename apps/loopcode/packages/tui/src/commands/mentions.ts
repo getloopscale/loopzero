@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 
-import { resolveFileMentions } from '@getloopscale/loopzero-agents/config'
+import { resolveFileMentions } from 'loopzero-agents/config'
 
 /**
  * `@file` mentions in a user message, resolved by the framework's `resolveFileMentions`.

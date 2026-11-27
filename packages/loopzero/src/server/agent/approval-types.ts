@@ -5,7 +5,7 @@
  */
 // The timeout policy vocabulary is owned by the `@HumanInTheLoop` decorator (DRY / G12) — reuse it
 // rather than re-declaring the union, so the two can never drift.
-import type { TimeoutAction } from '@getloopscale/loopzero-agents'
+import type { TimeoutAction } from 'loopzero-agents'
 
 export interface RegisterOptions {
   /** Milliseconds before the approval auto-settles per `onTimeout`. */

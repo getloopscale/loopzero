@@ -8,7 +8,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs'
 
-import { atomicWriteJson, withFileLock } from '@getloopscale/loopzero-sdk/persistence'
+import { atomicWriteJson, withFileLock } from 'loopzero-sdk/persistence'
 
 import { ensureSecureDir } from '../hooks/secure-store.js'
 

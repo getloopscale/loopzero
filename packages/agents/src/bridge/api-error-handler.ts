@@ -1,7 +1,7 @@
 /**
  * M19 (loopzero-ai-first) — `processApiError`: app-level fallback around an agent run.
  *
- * ADR-0040 § D2 + sdk-runtime.md: the `@getloopscale/loopzero-sdk` runtime OWNS the LLM call AND its own
+ * ADR-0040 § D2 + sdk-runtime.md: the `loopzero-sdk` runtime OWNS the LLM call AND its own
  * retry/backoff, and exposes NO api-error hook to plugins. This module is therefore NOT a plugin —
  * it is a thin app-boundary wrapper (the M19 DoD explicitly allows "a sibling factory"). It
  * RE-INVOKES the caller's run thunk on error; it never calls an LLM, never dispatches a tool, never

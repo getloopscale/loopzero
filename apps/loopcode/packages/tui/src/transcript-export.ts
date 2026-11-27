@@ -16,7 +16,7 @@ import {
   agentEventsToMarkdown,
   lastAssistantText as frameworkLastAssistantText,
   type AgentEvent,
-} from '@getloopscale/loopzero-tui'
+} from 'loopzero-tui'
 
 /**
  * The conversation as Markdown. Empty in, empty out — so the caller can say "nothing to export"

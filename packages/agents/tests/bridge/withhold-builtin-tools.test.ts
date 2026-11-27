@@ -7,7 +7,7 @@ import { z } from 'zod'
 
 const h = vi.hoisted(() => ({ created: [] as Record<string, unknown>[] }))
 
-vi.mock('@getloopscale/loopzero-sdk', async (importOriginal) => ({
+vi.mock('loopzero-sdk', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   Agent: {
     getOrCreate: (_id: string, opts: Record<string, unknown>) => {

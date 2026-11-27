@@ -9,8 +9,8 @@ import {
   type A2ATransport,
   type SequenceStore,
   type TrustedPeers,
-} from '@getloopscale/loopzero-sdk/a2a'
-import { replaceFileAtomic, withFileLock } from '@getloopscale/loopzero-sdk/persistence'
+} from 'loopzero-sdk/a2a'
+import { replaceFileAtomic, withFileLock } from 'loopzero-sdk/persistence'
 
 
 /**

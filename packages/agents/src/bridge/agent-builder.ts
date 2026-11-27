@@ -23,7 +23,7 @@ import type {
   MemorySettings,
   ModelSelection,
   TelemetrySettings,
-} from '@getloopscale/loopzero-sdk'
+} from 'loopzero-sdk'
 import type { z } from 'zod'
 
 import type { Capability } from '../capability/capability.js'
@@ -302,7 +302,7 @@ export interface AgentBuilder<
    * whether hooks somebody ELSE declared — in `.loopzero/`, or in a foreign dialect imported through
    * `settingSources` — are allowed to run.
    *
-   * Requires `@getloopscale/loopzero-sdk >= 5.4.0`. Declaring it against an older SDK is refused at assembly
+   * Requires `loopzero-sdk >= 5.4.0`. Declaring it against an older SDK is refused at assembly
    * rather than forwarded: a gate that silently does not gate is worse than none.
    */
   hookApproval(gate: HookApprovalGate): AgentBuilder<TInput, TModel, TContext, TTools>

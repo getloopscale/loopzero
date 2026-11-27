@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
  * SAFE_FOR_TEMPLATES bypass) and GHSA-mrv2-3pqr-j5jr (high, IN_PLACE) cover. Both are patched in
  * 3.4.17.
  *
- * dompurify reaches the production tree only through `@getloopscale/loopzero-ui > mermaid` (an optional peer the
+ * dompurify reaches the production tree only through `loopzero-ui > mermaid` (an optional peer the
  * lockfile may no longer resolve), and no workspace manifest declares it, so the root
  * `pnpm.overrides` entry `dompurify@<3.4.17` is what moves it.
  * CI's `pnpm audit --prod --audit-level=high` catches a regression too, but it needs the registry;
@@ -71,7 +71,7 @@ describe('dompurify past the sanitizer bypass advisories', () => {
     const lockfile = readFileSync(resolve(ROOT, 'pnpm-lock.yaml'), 'utf-8')
     const versions = lockfileDompurifyVersions(lockfile)
 
-    // dompurify comes in only through mermaid, an optional peer of `@getloopscale/loopzero-ui` that pnpm stops
+    // dompurify comes in only through mermaid, an optional peer of `loopzero-ui` that pnpm stops
     // resolving once the lockfile is re-resolved. No dompurify key is a pass only when no mermaid is
     // resolved either; a mermaid key with no dompurify key means the scan stopped matching.
     if (versions.length === 0) {

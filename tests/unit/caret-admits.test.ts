@@ -8,7 +8,7 @@ import { caretAdmits } from '../../scripts/sync-template-pins.mjs'
  * Does a template's caret range admit the version npm actually serves?
  *
  * The question behind `getloopscale/loopzero#424`, asked a second time. That issue was `loopzero`
- * pinned at `^0.48.3` while the repo was at `0.49.0`; this is `@getloopscale/loopzero-agents` pinned at `^10.1.0`
+ * pinned at `^0.48.3` while the repo was at `0.49.0`; this is `loopzero-agents` pinned at `^10.1.0`
  * while npm's `latest` was `12.1.0` — two majors behind, so every generated app missed the 11.0.0
  * fix that stopped the server's raw error text reaching the browser.
  *

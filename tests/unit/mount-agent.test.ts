@@ -6,12 +6,12 @@
  * pure), returns 400 on a bad body, and fails fast on a non-agent module — none of which
  * reach the SDK. The happy-path streaming (SDK → UIMessageStream) is proven deterministically
  * by the built-server E2E (`tests/integration/unified-agent-surface.test.ts`) with a stubbed
- * SDK, because `@getloopscale/loopzero-agents` (and its dynamic `@getloopscale/loopzero-sdk` import) is only resolvable
+ * SDK, because `loopzero-agents` (and its dynamic `loopzero-sdk` import) is only resolvable
  * from inside `packages/loopzero/`, not from a root unit test.
  */
 import { describe, expect, it } from 'vitest'
 
-// Import from the workspace source (not the bare `@getloopscale/loopzero-agents`) so the root `tsc`
+// Import from the workspace source (not the bare `loopzero-agents`) so the root `tsc`
 // gate resolves it without the vitest alias; vitest resolves both to the same src file,
 // so `AgentDefinitionError instanceof` still matches what `mountAgent` throws.
 import { AgentDefinitionError } from '../../packages/agents/src/index.js'

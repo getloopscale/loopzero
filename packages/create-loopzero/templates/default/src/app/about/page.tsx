@@ -39,9 +39,9 @@ export default function AboutPage() {
         </p>
         <p className="text-muted-foreground text-sm leading-relaxed">
           Before you write markup for that screen, look at what is already installed:{' '}
-          <code>@getloopscale/loopzero-ui</code> for agent surfaces and <code>@getloopscale/ui</code> for app chrome —
-          sidebars, tables, selects, badges, empty states. The catalogue is{' '}
-          <code>node_modules/@getloopscale/loopzero-ui/llms.txt</code>, written to be read by an agent. The README
+          <code>loopzero-ui</code> for agent surfaces and <code>@getloopscale/ui</code> for app
+          chrome — sidebars, tables, selects, badges, empty states. The catalogue is{' '}
+          <code>node_modules/loopzero-ui/llms.txt</code>, written to be read by an agent. The README
           has the routing table.
         </p>
         <Link to="/" prefetch="intent" className="text-primary text-sm hover:underline">

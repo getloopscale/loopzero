@@ -4,10 +4,10 @@
  * against the code that replaced it.
  */
 
-import { encodeProjectDir, transcriptRoot } from '@getloopscale/loopzero-agents/persistence'
+import { encodeProjectDir, transcriptRoot } from 'loopzero-agents/persistence'
 import { join } from 'node:path'
 
-import { planProjectsGC, type ProjectsGCPlan } from '@getloopscale/loopzero-agents/session'
+import { planProjectsGC, type ProjectsGCPlan } from 'loopzero-agents/session'
 
 export interface ProjectEntry {
   name: string

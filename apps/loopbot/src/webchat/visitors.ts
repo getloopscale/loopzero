@@ -3,7 +3,7 @@ import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import type { Writable } from 'node:stream'
 
-import { atomicWriteJson, withFileLock } from '@getloopscale/loopzero-sdk/persistence'
+import { atomicWriteJson, withFileLock } from 'loopzero-sdk/persistence'
 
 import { UsageError } from '../cli-args.js'
 

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { codingAgentTools } from '@getloopscale/loopzero-agents/presets'
+import { codingAgentTools } from 'loopzero-agents/presets'
 import {
   createWebFetchTool,
   createWebSearchTool,
   createGenericHttpSearchAdapter,
-} from '@getloopscale/loopzero-agents/tools'
-import { onAskForPolicy } from '@getloopscale/loopzero-agents'
+} from 'loopzero-agents/tools'
+import { onAskForPolicy } from 'loopzero-agents'
 import { refusalMessage } from '../../src/composition/agent-spec.js'
 
 /**

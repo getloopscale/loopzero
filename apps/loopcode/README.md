@@ -37,6 +37,8 @@ loopcode "explain this"   # a prompt: one answer, then exit
 npm run uninstall:local   # remove the link
 ```
 
+`lzcode` is a shorter name for the same command.
+
 **`loopcode` with no arguments opens the UI.** That is the `ui` mode — a name the parser
 produces, never a subcommand you type; `loopcode ui` would be read as the prompt "ui".
 
@@ -57,7 +59,7 @@ node dist/loopcode.mjs sessions gc
 
 | Package            | What it is                                                                                                                                          | Reached as                                                 |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `@loopcode/agent`  | The composition of the SDK with this product's policy. Not a library of agents — the SDK is `@getloopscale/loopzero-agents`; this is what decides how it behaves. | `@loopcode/agent/config`, `/auth`, `/session`, `/hooks`, … |
+| `@loopcode/agent`  | The composition of the SDK with this product's policy. Not a library of agents — the SDK is `loopzero-agents`; this is what decides how it behaves. | `@loopcode/agent/config`, `/auth`, `/session`, `/hooks`, … |
 | `@loopcode/shared` | The agent seam, the diagnostic sink, and how a failed turn is reported. Shutdown is NOT here — the local copy was deleted in favour of the framework's. | `@loopcode/shared/agent`, `/diagnostic-sink`, `/turn-failure-reporting`, … |
 | `@loopcode/tui`    | Ink + React. Owns nothing about the agent beyond driving it.                                                                                        | `npm run dev`                                              |
 | `@loopcode/cli`    | Headless. Seven modes: `run`, `resume`, `review`, `goal`, `sessions gc`, `doctor` (prints the RESOLVED state for a support session; exits non-zero on a failure, never prints a credential), `migrate-config` (converts a leftover `config.toml` into `settings.json`; runs before configuration is resolved, so it stays reachable when the loader refuses to start), `version` (`--version`/`-v` — prints the build and exits 0, before anything is set up, because a version that needs a working configuration is useless in the bug report that needs it most).                                                                             | `npm run exec`                                             |
@@ -276,7 +278,7 @@ a fix there can be exercised here before it is released — an install rather th
 # pnpm-workspace.yaml
 blockExoticSubdeps: false                      # see below — required, and temporary
 overrides:
-  '@getloopscale/loopzero-agents': 'https://pkg.pr.new/getloopscale/loopzero/@getloopscale/loopzero-agents@<sha>'
+  'loopzero-agents': 'https://pkg.pr.new/getloopscale/loopzero/loopzero-agents@<sha>'
 ```
 
 `pnpm install`, then check the lockfile records the URL rather than a registry version — that is how
@@ -284,14 +286,14 @@ you know the build under test is the commit and not what npm happens to serve.
 
 **`blockExoticSubdeps: false` is not optional and should not stay.** pnpm 11 defaults it to `true`,
 which refuses a URL-resolved package arriving as a *sub*dependency — and a preview of
-`@getloopscale/loopzero-agents` rewrites its sibling `@getloopscale/loopzero-presenter` to a preview URL too, so the whole
+`loopzero-agents` rewrites its sibling `loopzero-presenter` to a preview URL too, so the whole
 install is refused without it. It disables a supply-chain guard for the entire tree, not just for the
 pinned package, so revert both lines once the answer is in. Filed upstream as
 [getloopscale/loopzero#632](https://github.com/getloopscale/loopzero/issues/632).
 
 Used this way it isolated [loopzero#631](https://github.com/getloopscale/loopzero/issues/631) to one
-repository in a single install: the fix under test was in `@getloopscale/loopzero-agents`, the symptom survived it,
-and that was enough to say the remaining half lived in `@getloopscale/loopzero-sdk`.
+repository in a single install: the fix under test was in `loopzero-agents`, the symptom survived it,
+and that was enough to say the remaining half lived in `loopzero-sdk`.
 
 ## Contributing
 

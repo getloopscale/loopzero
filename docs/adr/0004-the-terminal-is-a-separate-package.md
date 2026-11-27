@@ -1,22 +1,22 @@
 # ADR 0004 — The terminal is a separate package
 
-- **Status:** Accepted (2026-08-26) — implemented as `@getloopscale/loopzero-agents-pty` in this repository
+- **Status:** Accepted (2026-08-26) — implemented as `loopzero-agents-pty` in this repository
 - **Date:** 2026-08-25
 - **Deciders:** project owner (accepted 2026-08-26)
 - **Blocks:** getloopscale/loopzero#460; the fourth benchmark metric (time to first green run)
 
 ## Context
 
-`@getloopscale/loopzero-agents` declares `@getloopscale/loopzero-sdk-pty` as a hard `dependency`, and that package declares
+`loopzero-agents` declares `loopzero-sdk-pty` as a hard `dependency`, and that package declares
 `"install": "node scripts/prebuild.js || node-gyp rebuild"` — a native step that downloads a
-prebuild or falls back to a C++ compile. Every consumer of `@getloopscale/loopzero-agents` pays it, including
+prebuild or falls back to a C++ compile. Every consumer of `loopzero-agents` pays it, including
 every web application that will never open a terminal.
 
 Measured 2026-08-20 and recorded in `packages/agents/src/pty-entry.ts`:
 
 | | with `sdk-pty` | without |
 | --- | --- | --- |
-| `@getloopscale/loopzero-agents` install, alone | **6.7 s** | **1.4 s** |
+| `loopzero-agents` install, alone | **6.7 s** | **1.4 s** |
 
 In a scaffolded app the difference lands on the benchmark's fourth metric:
 
@@ -32,7 +32,7 @@ with our build faster and our dependency tree smaller. It is what retracted the 
 Moving it to an optional peer was attempted on 2026-08-20 and reverted.
 `packages/agents/tests/unit/dependency-direction.test.ts` refuses it for a reason that survives the
 measurement: a peer means *the host provides it*, while the M63 boundary gate forbids the host from
-importing `@getloopscale/loopzero-sdk*` at all. Asking a consumer to declare a package it may not import is the
+importing `loopzero-sdk*` at all. Asking a consumer to declare a package it may not import is the
 inversion M79 fixed.
 
 So two rules conflict and neither is wrong:
@@ -42,8 +42,8 @@ So two rules conflict and neither is wrong:
 
 ## Decision
 
-Move the `./pty` subpath into its own package, which owns `@getloopscale/loopzero-sdk-pty` as its dependency.
-`@getloopscale/loopzero-agents` keeps a zero-native install; a consumer that wants a terminal adds one package and
+Move the `./pty` subpath into its own package, which owns `loopzero-sdk-pty` as its dependency.
+`loopzero-agents` keeps a zero-native install; a consumer that wants a terminal adds one package and
 imports it directly.
 
 ### Why this shape resolves the conflict rather than relocating it
@@ -56,7 +56,7 @@ with no inversion and no exemption from either gate.
 
 The surface is small and bounded, which is the fact that makes this proposable at all:
 
-- **one** file imports `@getloopscale/loopzero-sdk-pty` inside `@getloopscale/loopzero-agents`: `src/pty-entry.ts`, 46 lines
+- **one** file imports `loopzero-sdk-pty` inside `loopzero-agents`: `src/pty-entry.ts`, 46 lines
 - **one** subpath exposes it: `./pty`, one of twenty
 - **six** symbols cross the boundary: `clampYield`, `MaxSessionsError`, `PtyInteractiveBackend`,
   `YIELD_MAX_MS`, `YIELD_MIN_MS`, and the type `PtyInteractiveBackendOptions`
@@ -66,7 +66,7 @@ A consumer's migration is one import line and one dependency.
 
 ## Consequences
 
-**Breaking**, and for a named set: anyone importing `@getloopscale/loopzero-agents/pty`.
+**Breaking**, and for a named set: anyone importing `loopzero-agents/pty`.
 
 The subpath itself is KEPT, as a stub that throws with the migration instruction. It imports
 nothing — no dependency, no native build — so it does not undo the change it accompanies. The
@@ -79,14 +79,14 @@ without using it is not broken before their own code runs.
 
 A note on how the blast radius was measured, because the first measurement was wrong: a grep of this
 monorepo found one importer, and that population is not the one a break lands on. It cannot see
-anyone who ran `npm i @getloopscale/loopzero-agents` and imported the subpath. The major and the stub are sized for
+anyone who ran `npm i loopzero-agents` and imported the subpath. The major and the stub are sized for
 the consumers a repository search is blind to. The change is mechanical
-(`@getloopscale/loopzero-agents/pty` → the new package) and `tests/unit/subpath-surface.test.ts` already pins the
+(`loopzero-agents/pty` → the new package) and `tests/unit/subpath-surface.test.ts` already pins the
 six symbols, so the parity claim is checkable rather than asserted.
 
 **Everyone else installs 5.3 s faster** and stops compiling a terminal they never open.
 
-`@getloopscale/loopzero-agents` returns to a dependency set with no native build step, which is the property the
+`loopzero-agents` returns to a dependency set with no native build step, which is the property the
 M79 inversion was fixed to restore.
 
 ### The two open sub-decisions, and how they were settled
@@ -94,15 +94,15 @@ M79 inversion was fixed to restore.
 This ADR deliberately left the package's **name** and its **home** to the owner. Both were decided
 on acceptance, and the reasoning is recorded here rather than left implicit in the code:
 
-**Name: `@getloopscale/loopzero-agents-pty`.** It reads as what it is — the PTY half of `@getloopscale/loopzero-agents` — and it
-keeps the migration mechanical: `@getloopscale/loopzero-agents/pty` → `@getloopscale/loopzero-agents-pty` is a slash becoming a
-hyphen. The alternative shapes both cost something: `@getloopscale/loopzero-pty` loses the association with the
-package it completes, and `@getloopscale/loopzero-terminal` names a concept broader than the one thing it carries.
+**Name: `loopzero-agents-pty`.** It reads as what it is — the PTY half of `loopzero-agents` — and it
+keeps the migration mechanical: `loopzero-agents/pty` → `loopzero-agents-pty` is a slash becoming a
+hyphen. The alternative shapes both cost something: `loopzero-pty` loses the association with the
+package it completes, and `loopzero-terminal` names a concept broader than the one thing it carries.
 
 **Home: this repository.** The dependency-direction rule that governed it here has to keep applying,
 and it now asserts inside the new package (`tests/unit/dependency-direction.test.ts`) — the rule
-travelled with the dependency rather than being deleted from one side. Beside `@getloopscale/loopzero-sdk-pty`
-would put a `@getloopscale/loopzero-*` layer package in the SDK's repo, which inverts the layering this ADR exists
+travelled with the dependency rather than being deleted from one side. Beside `loopzero-sdk-pty`
+would put a `loopzero-*` layer package in the SDK's repo, which inverts the layering this ADR exists
 to protect.
 
 Neither choice changes the argument above; both are named so a reader is not left inferring them.
@@ -123,7 +123,7 @@ using the framework, and a note in a README is read after that decision. It is a
 project has been on since M58, which is how it reached a benchmark retraction.
 
 **Make `sdk-pty` install without a native step.** Out of scope here — it is a different repository's
-decision, and it would fix the symptom for one dependency while leaving `@getloopscale/loopzero-agents` shaped so
+decision, and it would fix the symptom for one dependency while leaving `loopzero-agents` shaped so
 the next native dependency reproduces it.
 
 ## Provenance

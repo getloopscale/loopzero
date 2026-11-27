@@ -14,7 +14,7 @@ import { mountAgent } from '../../packages/loopzero/src/server/agent/mount-agent
  * when called, which is the case the docblock is about.
  *
  * It lives under `tests/unit/` rather than `packages/loopzero/tests/` for a resolution reason, not a
- * taxonomic one: `@getloopscale/loopzero-agents` does not resolve to the real module from the package's own test
+ * taxonomic one: `loopzero-agents` does not resolve to the real module from the package's own test
  * project, and `defineAgent` came back undefined there. The suites that build valid agent modules
  * — `serve-aux-routes.test.ts`, `mcp-stdio.test.ts` — are all here, and all import
  * `defineAgent` from the SOURCE path rather than the package name, which is what resolves.

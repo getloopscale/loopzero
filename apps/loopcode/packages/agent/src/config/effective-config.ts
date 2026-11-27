@@ -1,5 +1,5 @@
-import { type EffectiveContextWindow } from '@getloopscale/loopzero-agents'
-import { resolveSandboxPosture } from '@getloopscale/loopzero-agents/sandbox'
+import { type EffectiveContextWindow } from 'loopzero-agents'
+import { resolveSandboxPosture } from 'loopzero-agents/sandbox'
 
 import { modelContextWindow } from '@loopcode/shared/agent'
 import { cliOverridesLayer } from './cli-overrides.js'

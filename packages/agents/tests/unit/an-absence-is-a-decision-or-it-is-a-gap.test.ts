@@ -181,7 +181,7 @@ describe('an absence is a decision, or it is a gap', () => {
     // The DoD's third bullet. "Not supported" with no successor sends the reader looking.
     //
     // `the consumer` joined the list on 2026-09-15, and the reason is the finding that put it
-    // there: `keybindings.json` was attributed to `@getloopscale/loopzero-tui`, and re-measuring showed the
+    // there: `keybindings.json` was attributed to `loopzero-tui`, and re-measuring showed the
     // toolkit carries internal keybindings and reads no file while `loopcode` reads
     // `~/.claude/keybindings.json` itself. Naming a package that does the least with a surface
     // satisfies the letter of this test and defeats it — the reader still ends up in the wrong
@@ -196,14 +196,14 @@ describe('an absence is a decision, or it is a gap', () => {
       (r): r is string => r !== undefined,
     )) {
       // `nobody` joined on 2026-09-16, and it is a successor rather than a hole in the rule.
-      // `themes/*.json` was attributed to `@getloopscale/loopzero-tui` while this file's own prose said the row
+      // `themes/*.json` was attributed to `loopzero-tui` while this file's own prose said the row
       // "names no owner, because inventing one is exactly the mistake the `keybindings.json` row
       // already made". The document contradicted itself and the row is the half a reader checks.
       // Re-measured: no package in the ecosystem reads a theme file. An ownership that does not
       // exist is still an answer, and it is the one that stops a reader hunting for a fourth
       // package. What this rule forbids is SILENCE about the successor, not a measured absence.
       expect(
-        /@getloopscale\/loopzero-tui|a CLI's own state|the consumer|nobody/.test(line),
+        /loopzero-tui|a CLI's own state|the consumer|nobody/.test(line),
         `"${line.trim()}" refuses a surface without naming who owns it`,
       ).toBe(true)
     }

@@ -11,7 +11,7 @@
  * Faced with both readings it took the permissive one and served. For controllers that was safe
  * only because a separate build gate (#514) refuses an undeclared controller route — which makes
  * least privilege a property of the PIPELINE rather than of the system. Anything reaching a
- * dispatcher without having run that build is served, and `@getloopscale/loopzero-http` is published on its own,
+ * dispatcher without having run that build is served, and `loopzero-http` is published on its own,
  * so "without having run that build" is an ordinary way to use it.
  *
  * Agent routes had neither. They are auto-wired — the app never wrote them, so there is no file for
@@ -40,7 +40,7 @@ export type AccessDecision =
  * loudly, at the first dispatch — the migration escape, and nothing else.
  *
  * The default was `'warn'` for one release, so that flipping it did not break every app whose
- * agent endpoints were open, inside a patch. It is `'deny'` from `@getloopscale/loopzero-http@2.0.0`, which is
+ * agent endpoints were open, inside a patch. It is `'deny'` from `loopzero-http@2.0.0`, which is
  * the major that release bought: a safe default an app has to switch on is not a safe default, and
  * the population that never reads the warning is exactly the population #576 is about.
  */

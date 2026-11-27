@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest'
 import { loopZeroConfigSchema } from 'loopzero'
 
 /**
- * `ui.theme` accepts any theme @getloopscale/loopzero-ui can resolve.
+ * `ui.theme` accepts any theme loopzero-ui can resolve.
  *
- * It used to be a closed enum — `'violet-forge' | 'noir' | 'paper'` — and two of those three were
+ * It used to be a closed enum — `'loopscale' | 'noir' | 'paper'` — and two of those three were
  * never real themes. The practical effect was that the only accepted value was the default: every
  * theme the design system actually ships, and everything built with `defineTheme()`, was rejected
  * by config validation.
@@ -15,10 +15,9 @@ import { loopZeroConfigSchema } from 'loopzero'
 describe('config: ui.theme', () => {
   const parseTheme = (theme: string) => loopZeroConfigSchema.safeParse({ ui: { theme } })
 
-  it('accepts every theme @getloopscale/loopzero-ui ships', () => {
+  it('accepts every theme loopzero-ui ships', () => {
     const shipped = [
-      'violet-forge',
-      'falcon-red',
+      'loopscale',
       'classic-paper',
       'aurora-terminal',
       'vercel-mono',
@@ -40,10 +39,10 @@ describe('config: ui.theme', () => {
     expect(parseTheme('brand2').success).toBe(true)
   })
 
-  it('rejects names @getloopscale/loopzero-ui would refuse to render', () => {
+  it('rejects names loopzero-ui would refuse to render', () => {
     // The value reaches a CSS selector and an interpolated string in the generated entry, so a
     // name that is not a plain identifier is a code-injection vector, not just a typo.
-    expect(parseTheme("violet' , evil: '").success).toBe(false)
+    expect(parseTheme("loopscale' , evil: '").success).toBe(false)
     expect(parseTheme('has spaces').success).toBe(false)
     expect(parseTheme('9-leading-digit').success).toBe(false)
     expect(parseTheme('Upper-Case').success).toBe(false)

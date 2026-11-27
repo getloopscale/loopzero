@@ -3,7 +3,7 @@
  *
  * `createA2ATool` delegates a message to a remote agent. The unit tests put it in front of a
  * scripted run; this test puts it in front of a route whose answer comes from a real provider, so
- * the bytes the client reads are the bytes a deployed agent writes. It imports `@getloopscale/loopzero-agents`
+ * the bytes the client reads are the bytes a deployed agent writes. It imports `loopzero-agents`
  * the way LoopCode does, through the package's build, never through `src/`.
  *
  * The route handler is a Web `Request -> Response` function, so the tool's `fetchImpl` calls it in
@@ -17,13 +17,13 @@
  */
 import { writeFileSync } from 'node:fs'
 
-import { createA2ATool } from '@getloopscale/loopzero-agents/a2a'
+import { createA2ATool } from 'loopzero-agents/a2a'
 import {
   createSdkAgentStream,
   generateAgentRoutes,
   type CompiledAgentOptions,
   type StreamEvent,
-} from '@getloopscale/loopzero-agents/bridge'
+} from 'loopzero-agents/bridge'
 import { afterAll, describe, expect, it } from 'vitest'
 
 import { DEFAULT_LIVE_MODEL, resolveLiveModel, resolveSdkLiveModel } from './live-model.js'

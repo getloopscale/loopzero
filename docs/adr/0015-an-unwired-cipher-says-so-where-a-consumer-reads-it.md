@@ -8,7 +8,7 @@
 
 ## Context
 
-`@getloopscale/loopzero-http/action-encryption` publishes three symbols — `deriveActionKey`,
+`loopzero-http/action-encryption` publishes three symbols — `deriveActionKey`,
 `encryptActionArgs`, `decryptActionArgs`. Re-measured 2026-09-21 over `packages/*/src` and
 `apps/*/src`: **1, 2 and 1 occurrences, every one of them inside the file that defines them, and
 zero files outside it.** One test exercises them.
@@ -36,7 +36,7 @@ So the deprecation here carries a sentence the other two do not need: **what thi
 
 ## Decision
 
-**`@getloopscale/loopzero-http/action-encryption` is marked deprecated and keeps working**, on ADR 0007's terms —
+**`loopzero-http/action-encryption` is marked deprecated and keeps working**, on ADR 0007's terms —
 no removal in the 2.x line, removal only as a 3.0 change with the deprecation published ahead of it.
 
 Each of the three exports states the condition under which it is still the right tool: a caller
@@ -46,7 +46,7 @@ it is an opt-in and never a framework guarantee.
 
 ## Who is affected
 
-Any consumer importing `@getloopscale/loopzero-http/action-encryption`. **Measured zero in this repository and in
+Any consumer importing `loopzero-http/action-encryption`. **Measured zero in this repository and in
 `apps/`; unknown outside it**, which is the whole reason the decision is deprecate rather than
 delete. A deprecation is a compile-time notice and changes no behaviour, so nobody's build breaks.
 
@@ -112,6 +112,6 @@ Whether the action pipeline should encrypt its payloads. See *What was rejected*
 ## Verification
 
 `tests/unit/a-zero-consumer-subpath-carries-its-deprecation.test.ts` asserts that every
-`@getloopscale/loopzero-http/*` subpath `docs/program/capability-matrix.md` records as having no consumer carries
+`loopzero-http/*` subpath `docs/program/capability-matrix.md` records as having no consumer carries
 a `@deprecated` in the file the matrix names. It fails on a matrix row added tomorrow and left
 undecided, which is the state this ADR and ADR 0007 both exist to end.

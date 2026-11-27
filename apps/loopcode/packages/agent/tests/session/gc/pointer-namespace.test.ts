@@ -22,7 +22,7 @@
  */
 import { basename } from 'node:path'
 
-import { transcriptPath, transcriptRoot } from '@getloopscale/loopzero-agents/persistence'
+import { transcriptPath, transcriptRoot } from 'loopzero-agents/persistence'
 import { describe, expect, it } from 'vitest'
 
 import { planSessionGCAllProjects } from './legacy-plan.js'

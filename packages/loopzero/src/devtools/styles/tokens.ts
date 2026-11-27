@@ -1,6 +1,7 @@
 /**
  * Devtools design tokens.
  *
+ * The palettes are the LoopScale brand tokens (ink, bone, paper and one lime accent).
  * Colors are exposed as CSS custom properties at the shadow root so
  * theme changes (light/dark/system) are visually instant — no component
  * re-render needed. Each surface references `var(--loopzero-...)`.
@@ -20,34 +21,46 @@ interface Palette {
   textDim: string
   accent: string
   accentHover: string
+  success: string
+  info: string
+  warning: string
+  error: string
 }
 
 const darkPalette: Palette = {
-  bgPanel: '#13151a',
-  bgPanelHover: '#1c1f26',
-  bgChip: '#13151a',
-  bgChipHover: '#2a2d35',
-  border: '#343841',
-  borderSubtle: '#23262d',
-  text: '#e6e6e6',
-  textMuted: '#9aa0a6',
-  textDim: '#6b7280',
-  accent: '#7c3aed',
-  accentHover: '#9061f9',
+  bgPanel: '#111415',
+  bgPanelHover: '#181C1D',
+  bgChip: '#111415',
+  bgChipHover: '#2A3032',
+  border: '#2A3032',
+  borderSubtle: '#181C1D',
+  text: '#E7E6E0',
+  textMuted: '#9BA29F',
+  textDim: '#9BA29F',
+  accent: '#C4E34F',
+  accentHover: '#E7E6E0',
+  success: '#5DB98A',
+  info: '#7FA8D9',
+  warning: '#E6C84F',
+  error: '#E8705F',
 }
 
 const lightPalette: Palette = {
-  bgPanel: '#ffffff',
-  bgPanelHover: '#f5f5f7',
-  bgChip: '#ffffff',
-  bgChipHover: '#ececef',
-  border: '#d4d4d8',
-  borderSubtle: '#e4e4e7',
-  text: '#1a1a1f',
-  textMuted: '#52525b',
-  textDim: '#9aa0a6',
-  accent: '#6d28d9',
-  accentHover: '#5b21b6',
+  bgPanel: '#FBFAF7',
+  bgPanelHover: '#F4F3EF',
+  bgChip: '#FBFAF7',
+  bgChipHover: '#DCDAD3',
+  border: '#DCDAD3',
+  borderSubtle: '#F4F3EF',
+  text: '#16191A',
+  textMuted: '#5A615F',
+  textDim: '#5A615F',
+  accent: '#556B00',
+  accentHover: '#16191A',
+  success: '#1F7A4F',
+  info: '#2C5E99',
+  warning: '#7A6200',
+  error: '#B3372A',
 }
 
 /**
@@ -69,6 +82,10 @@ export function buildThemeCssVars(resolved: 'light' | 'dark'): string {
     --loopzero-text-dim: ${p.textDim};
     --loopzero-accent: ${p.accent};
     --loopzero-accent-hover: ${p.accentHover};
+    --loopzero-success: ${p.success};
+    --loopzero-info: ${p.info};
+    --loopzero-warning: ${p.warning};
+    --loopzero-error: ${p.error};
   `
 }
 
@@ -88,29 +105,33 @@ export const tokens = {
     textDim: 'var(--loopzero-text-dim)',
     accent: 'var(--loopzero-accent)',
     accentHover: 'var(--loopzero-accent-hover)',
+    success: 'var(--loopzero-success)',
+    info: 'var(--loopzero-info)',
+    warning: 'var(--loopzero-warning)',
+    danger: 'var(--loopzero-error)',
 
     method: {
-      GET: '#10b981',
-      POST: '#3b82f6',
-      PUT: '#f59e0b',
-      PATCH: '#f59e0b',
-      DELETE: '#ef4444',
-      HEAD: '#6b7280',
-      OPTIONS: '#6b7280',
+      GET: 'var(--loopzero-success)',
+      POST: 'var(--loopzero-info)',
+      PUT: 'var(--loopzero-warning)',
+      PATCH: 'var(--loopzero-warning)',
+      DELETE: 'var(--loopzero-error)',
+      HEAD: 'var(--loopzero-text-muted)',
+      OPTIONS: 'var(--loopzero-text-muted)',
     },
 
     status: {
-      success: '#10b981',
-      redirect: '#3b82f6',
-      clientError: '#f59e0b',
-      serverError: '#ef4444',
-      unknown: '#6b7280',
+      success: 'var(--loopzero-success)',
+      redirect: 'var(--loopzero-info)',
+      clientError: 'var(--loopzero-warning)',
+      serverError: 'var(--loopzero-error)',
+      unknown: 'var(--loopzero-text-muted)',
     },
 
     error: {
-      csrf: '#ef4444',
-      unhandled: '#ef4444',
-      console: '#f59e0b',
+      csrf: 'var(--loopzero-error)',
+      unhandled: 'var(--loopzero-error)',
+      console: 'var(--loopzero-warning)',
     },
   },
   spacing: {
@@ -123,8 +144,8 @@ export const tokens = {
   },
   radius: {
     sm: '4px',
-    md: '8px',
-    lg: '12px',
+    md: '7px',
+    lg: '10px',
     full: '9999px',
   },
   font: {

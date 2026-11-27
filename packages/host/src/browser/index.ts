@@ -3,7 +3,7 @@ import { createRequire } from 'node:module'
 import { dirname, isAbsolute, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import type { McpServerConfig } from '@getloopscale/loopzero-sdk'
+import type { McpServerConfig } from 'loopzero-sdk'
 
 import { HostError } from '../host-error.js'
 

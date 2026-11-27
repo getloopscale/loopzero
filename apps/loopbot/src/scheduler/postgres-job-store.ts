@@ -2,7 +2,7 @@
 // storage manager. Reads are served from the loaded rows, as the file store's are; every write goes
 // to the table first and enters memory only once the database took it. There is no fallback to the
 // file: a database that cannot be reached refuses the start.
-import { copyJobs, createPostgresJobStore, JobCopyError, type JobStore } from '@getloopscale/loopzero-agents/tools'
+import { copyJobs, createPostgresJobStore, JobCopyError, type JobStore } from 'loopzero-agents/tools'
 import { getStorageManager, type StorageManager } from 'loopzero/server/storage'
 import type { PoolLike } from 'loopzero/server/storage'
 

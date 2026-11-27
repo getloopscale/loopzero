@@ -1,4 +1,4 @@
-import type { AgentLease } from '@getloopscale/loopzero-gateway-agent'
+import type { AgentLease } from 'loopzero-gateway-agent'
 
 import type { TurnAgent } from '../agent-port.js'
 

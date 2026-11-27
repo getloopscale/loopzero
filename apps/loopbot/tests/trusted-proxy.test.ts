@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { peerAddress, trustedIdentity } from '@getloopscale/loopzero-http/runtime/node'
+import { peerAddress, trustedIdentity } from 'loopzero-http/runtime/node'
 import { type ControlPlaneHandle, listenControlPlane } from '../src/control-plane/listener.js'
 import { readTrustedProxy, TRUSTED_IDENTITY_HEADER } from '../src/control-plane/trusted-proxy.js'
 import { createWebchatRoutes } from '../src/webchat/routes.js'

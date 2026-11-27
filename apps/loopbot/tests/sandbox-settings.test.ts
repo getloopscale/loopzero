@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, realpathSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { LinuxSandbox, LocalSandbox } from '@getloopscale/loopzero-agents/sandbox'
+import { LinuxSandbox, LocalSandbox } from 'loopzero-agents/sandbox'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { LoopBotConfigError } from '../src/control-plane/errors.js'

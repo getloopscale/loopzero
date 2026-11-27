@@ -1,4 +1,4 @@
-import { createDevicePairing, type DevicePairing } from '@getloopscale/loopzero-agents/control'
+import { createDevicePairing, type DevicePairing } from 'loopzero-agents/control'
 
 import type { TurnAgent } from '../agent-port.js'
 import { createControlSessions } from './control-sessions.js'

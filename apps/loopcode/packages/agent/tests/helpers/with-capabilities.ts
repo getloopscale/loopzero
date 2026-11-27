@@ -1,4 +1,4 @@
-import { applyCapabilities } from '@getloopscale/loopzero-agents'
+import { applyCapabilities } from 'loopzero-agents'
 
 /**
  * The compiled shape of a built agent: what its `.capability()` links contributed, folded over the

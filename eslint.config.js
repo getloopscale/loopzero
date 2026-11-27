@@ -448,7 +448,7 @@ export default tseslint.config(
     },
   },
 
-  // @getloopscale/loopzero-http — CONTROLLER decorator metadata bridge requires `Function` type,
+  // loopzero-http — CONTROLLER decorator metadata bridge requires `Function` type,
   // `any` from reflect-metadata returns (Reflect.getMetadata returns `any` per spec), and
   // single-use type parameters. Inherent to the decorator/reflect-metadata pattern, not bugs.
   // M53: `packages/agents` is not on this list — it no longer uses reflect-metadata, so

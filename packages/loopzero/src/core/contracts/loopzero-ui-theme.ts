@@ -1,5 +1,5 @@
 /**
- * The `@getloopscale/loopzero-ui` theme name — a contract shared by the config schema, the entry generators and
+ * The `loopzero-ui` theme name — a contract shared by the config schema, the entry generators and
  * the Vite plugin's detector.
  *
  * It lives in `core/contracts/` because those three sit in different modules that may not depend on
@@ -9,20 +9,19 @@
  */
 
 /**
- * Theme names `@getloopscale/loopzero-ui` ships today — an autocomplete hint, NOT the accepted set.
+ * Theme names `loopzero-ui` ships today — an autocomplete hint, NOT the accepted set.
  *
- * The accepted set used to be exactly `'violet-forge' | 'noir' | 'paper'`, and two of those three
+ * The accepted set used to be exactly `'loopscale' | 'noir' | 'paper'`, and two of those three
  * were never real: the design system has no `noir` and no `paper`. So the only value config
  * validation accepted was the default, and every genuine theme — plus anything from
  * `defineTheme()` — was rejected.
  *
  * A closed union here is a copy of another package's catalogue; it rots the moment that package
  * ships a theme. This list is therefore advisory, and {@link LoopZeroUITheme} stays open. The
- * authoritative list is `builtinThemes`, exported by `@getloopscale/loopzero-ui`.
+ * authoritative list is `builtinThemes`, exported by `loopzero-ui`.
  */
 export type BuiltinThemeName =
-  | 'violet-forge'
-  | 'falcon-red'
+  | 'loopscale'
   | 'classic-paper'
   | 'aurora-terminal'
   | 'vercel-mono'
@@ -45,7 +44,7 @@ export type LoopZeroUITheme = BuiltinThemeName | (string & {})
 export type LoopZeroUIFonts = 'bundled' | 'cdn'
 
 /**
- * The shape a theme name must have — mirrors the pattern `@getloopscale/loopzero-ui`'s `ThemeProvider` enforces
+ * The shape a theme name must have — mirrors the pattern `loopzero-ui`'s `ThemeProvider` enforces
  * before it writes `[data-theme="<name>"]`.
  *
  * Validating here is not cosmetic. The value is interpolated into the generated entry

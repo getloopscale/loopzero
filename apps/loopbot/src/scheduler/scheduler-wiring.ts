@@ -12,13 +12,13 @@ import {
   type JobStore,
   type RunPort,
   type Scheduler,
-} from '@getloopscale/loopzero-agents/tools'
-import { gatewayDeliverPort } from '@getloopscale/loopzero-gateway-agent'
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+} from 'loopzero-agents/tools'
+import { gatewayDeliverPort } from 'loopzero-gateway-agent'
+import type { CustomTool } from 'loopzero-sdk'
 
 import { createContainer } from '../agent-container.js'
 import type { TurnAgent } from '../agent-port.js'
-import { maskSecrets } from '@getloopscale/loopzero-gateway'
+import { maskSecrets } from 'loopzero-gateway'
 import type { ChannelLoop } from '../channels/channel-loop.js'
 import { type AgentToolOptions, workerToolOptions } from '../tools/tool-registry.js'
 import type { ToolSettings } from '../tools/tool-settings.js'

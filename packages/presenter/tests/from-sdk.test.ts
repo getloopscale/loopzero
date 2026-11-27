@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { InteractionUpdate } from '@getloopscale/loopzero-sdk'
+import type { InteractionUpdate } from 'loopzero-sdk'
 
 import { fromInteractionUpdate, fromSdkMessage } from '../src/source/from-sdk.js'
 

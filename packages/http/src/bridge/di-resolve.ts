@@ -4,10 +4,10 @@
  * and loopzero-plugin.ts.
  */
 
-/** DI container interface — structural match for @getloopscale/loopzero-di Container. */
+/** DI container interface — structural match for loopzero-di Container. */
 export interface DiContainer {
   resolve(token: Function): unknown
-  /** @getloopscale/loopzero-di Container has it; optional so other containers keep working. */
+  /** loopzero-di Container has it; optional so other containers keep working. */
   has?(token: Function): boolean
 }
 

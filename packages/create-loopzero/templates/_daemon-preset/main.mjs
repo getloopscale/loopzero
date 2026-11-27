@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Entry of a long-running agent app on @getloopscale/loopzero-host.
+// Entry of a long-running agent app on loopzero-host.
 //   node main.mjs                      run the daemon (stops cleanly on SIGINT / SIGTERM)
 //   node main.mjs onboard [--yes] [--model <id>] [--force]
 //   node main.mjs daemon install|uninstall|status|restart|logs
@@ -10,8 +10,8 @@ import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
-import { createAppHost } from '@getloopscale/loopzero-host/app-host'
-import { daemonCommands, serviceBackend } from '@getloopscale/loopzero-host/service'
+import { createAppHost } from 'loopzero-host/app-host'
+import { daemonCommands, serviceBackend } from 'loopzero-host/service'
 
 import {
   APP,

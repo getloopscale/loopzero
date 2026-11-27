@@ -9,7 +9,7 @@
 
 The reply handler builds one `ChatPresenter` per message. D12 of the plan kept the presenter on
 `translate: (text) => toDialect(text, event.platform)`, as FR-004 of the signed brief words it, and
-rejected `channelRendering(platform)` from `@getloopscale/loopzero-gateway` 0.11.0 with two reasons: FR-004 names
+rejected `channelRendering(platform)` from `loopzero-gateway` 0.11.0 with two reasons: FR-004 names
 `toDialect`, and the rendering change was display work that B-370 would own.
 
 Building T1.6 showed that `toDialect` alone sends markdown that two of the ten platforms show raw.
@@ -67,7 +67,7 @@ the presenter hands `ctx.reply`, including a LINE case built from `channelRender
 
 - `apps/loopbot` only. Searched `apps/` and `packages/` on 2026-10-24: `channelRendering` is called
   from `apps/loopbot/src/channels/reply-handler.ts` and that app's tests, nowhere else.
-- Operators, per the `RENDERINGS` table of `@getloopscale/loopzero-gateway` 0.11.0: Telegram, Matrix and e-mail
+- Operators, per the `RENDERINGS` table of `loopzero-gateway` 0.11.0: Telegram, Matrix and e-mail
   get plain text with the four inline markers removed, instead of literal `**bold**`; Slack gets
   its single-asterisk dialect; WhatsApp, LINE and SMS get the same text `toDialect` gave them, as
   `plain`; Discord, Mattermost and Teams get the markdown unchanged. No text content is dropped:

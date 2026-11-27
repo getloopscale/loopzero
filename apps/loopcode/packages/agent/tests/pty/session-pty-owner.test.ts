@@ -9,8 +9,8 @@
  * Loosening is deliberately not disruptive: a session running under a stricter wrap than the current
  * mode is not a hazard, and killing the user's REPL to grant it more access would be gratuitous.
  */
-import { createPtyOwner } from '@getloopscale/loopzero-agents-pty'
-import type { OwnedPtyBackend } from '@getloopscale/loopzero-agents-pty'
+import { createPtyOwner } from 'loopzero-agents-pty'
+import type { OwnedPtyBackend } from 'loopzero-agents-pty'
 import { describe, expect, it, vi } from 'vitest'
 
 import { MAX_PTY_SESSIONS } from '../../src/pty/index.js'

@@ -1,12 +1,12 @@
 /**
- * The `@getloopscale/loopzero-agents/config` subpath — agent configuration, trust, and the instruction tree.
+ * The `loopzero-agents/config` subpath — agent configuration, trust, and the instruction tree.
  *
  * ## Why these modules live here and not in `loopzero`
  *
  * They used to be reachable only through `loopzero/server`, a barrel that announces its own removal
  * on first import. That is worse than an absent capability: a builder finds it, reads that it is
  * going away, and writes their own anyway. And the package holding it is the WEB framework — an
- * agent builder installs `@getloopscale/loopzero-agents` and may never install `loopzero` at all. The only real
+ * agent builder installs `loopzero-agents` and may never install `loopzero` at all. The only real
  * consumer of this layer has four packages and none of them depends on `loopzero`.
  *
  * The cost of that was measured, not hypothesised. Because `loadInstructionTree` was unreachable,
@@ -19,7 +19,7 @@
  *
  * ## Direction
  *
- * `loopzero` depends on `@getloopscale/loopzero-agents`, never the reverse (G1). Moving the modules DOWN preserves
+ * `loopzero` depends on `loopzero-agents`, never the reverse (G1). Moving the modules DOWN preserves
  * that: `loopzero/server` now re-exports from here, so its consumers keep working for the one minor
  * cycle it promised, and new consumers import from the package they already have.
  */
@@ -144,14 +144,14 @@ export {
  * The two SDK types `settingsLayerChain` speaks, re-exported so a consumer can NAME what it returns.
  *
  * `settingsLayerChain` hands back `LayerValues[]` and `SETTINGS_LAYERS` is a `DeclaredLayer[]`. Both
- * types live in `@getloopscale/loopzero-sdk`, and a consumer holding the result could not write its type down
+ * types live in `loopzero-sdk`, and a consumer holding the result could not write its type down
  * without adding a second dependency on a package they may not have imported — so the door opened
  * onto a value nobody could store in a typed variable.
  *
  * `every-public-type-crosses-the-barrel.test.ts` caught it, which is the fifth time this package has
  * paid for the same shape: a type crosses an exported signature and the name behind it does not.
  */
-export type { DeclaredLayer, LayerValues } from '@getloopscale/loopzero-sdk'
+export type { DeclaredLayer, LayerValues } from 'loopzero-sdk'
 
 /**
  * B-022 — the output style, resolved and read.
@@ -255,7 +255,7 @@ export {
   type ResolveAgentMemoryInput,
 } from './config/agent-memory.js'
 
-export type { PermissionAction, PermissionRule } from '@getloopscale/loopzero-sdk'
+export type { PermissionAction, PermissionRule } from 'loopzero-sdk'
 
 export {
   permissionRulesFromSettings,
@@ -305,7 +305,7 @@ export {
  * absence someone re-derives later.
  *
  * It needs `dotenv` + `dotenv-expand`, which are dependencies of the web package. Moving it would
- * add two runtime dependencies to EVERY `@getloopscale/loopzero-agents` install, for a capability an agent builder
+ * add two runtime dependencies to EVERY `loopzero-agents` install, for a capability an agent builder
  * mostly does not want — `.env` loading is a web-app concern, and it has five consumers inside
  * `loopzero` and none here. The measured damage that motivated this subpath (a consumer rewriting
  * 533 lines of instruction-tree loading and reintroducing a symlink-containment hole) was in the
@@ -327,4 +327,4 @@ export {
   type EnvKnob,
   type EnvKnobKind,
 } from './config/env-knobs.js'
-export type { EnvOptOut, EnvReachabilityAudit } from '@getloopscale/loopzero-sdk'
+export type { EnvOptOut, EnvReachabilityAudit } from 'loopzero-sdk'

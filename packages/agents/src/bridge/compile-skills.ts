@@ -12,7 +12,7 @@
  * - `{ autoDiscover: true }` → `{ autoInject: true }` (enabled omitted ⇒ the SDK
  *                              enables every discovered skill)
  */
-import type { SkillsSettings } from '@getloopscale/loopzero-sdk'
+import type { SkillsSettings } from 'loopzero-sdk'
 
 /**
  * M53 — the options shape lives WITH its conversion now. It used to be declared on the decorator

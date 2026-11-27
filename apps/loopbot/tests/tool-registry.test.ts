@@ -4,11 +4,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import type { BwrapDetection } from '@getloopscale/loopzero-agents/sandbox'
-import { resolveSandboxPosture } from '@getloopscale/loopzero-agents/sandbox'
-import { createJobStore, createScheduler, createScheduleTools } from '@getloopscale/loopzero-agents/tools'
-import { effectiveToolNames } from '@getloopscale/loopzero-sdk'
-import type { CustomTool, McpServerConfig } from '@getloopscale/loopzero-sdk'
+import type { BwrapDetection } from 'loopzero-agents/sandbox'
+import { resolveSandboxPosture } from 'loopzero-agents/sandbox'
+import { createJobStore, createScheduler, createScheduleTools } from 'loopzero-agents/tools'
+import { effectiveToolNames } from 'loopzero-sdk'
+import type { CustomTool, McpServerConfig } from 'loopzero-sdk'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { createLoopBotAgent, loopBotAgentOptions } from '../src/agent/create-agent.js'
@@ -24,8 +24,8 @@ import { advertisedTools, startModelStub } from './model-stub.js'
 
 const sandboxCalls = vi.hoisted(() => ({ create: 0, boundSandboxes: [] as unknown[] }))
 
-vi.mock('@getloopscale/loopzero-agents/sandbox', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@getloopscale/loopzero-agents/sandbox')>()
+vi.mock('loopzero-agents/sandbox', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('loopzero-agents/sandbox')>()
   return {
     ...actual,
     createSandboxBackend: (...args: Parameters<typeof actual.createSandboxBackend>) => {
@@ -35,8 +35,8 @@ vi.mock('@getloopscale/loopzero-agents/sandbox', async (importOriginal) => {
   }
 })
 
-vi.mock('@getloopscale/loopzero-agents/tool-scope', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@getloopscale/loopzero-agents/tool-scope')>()
+vi.mock('loopzero-agents/tool-scope', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('loopzero-agents/tool-scope')>()
   return {
     ...actual,
     bindToolScope: (input: Parameters<typeof actual.bindToolScope>[0]) => {
@@ -182,7 +182,7 @@ describe('the tool catalogue', () => {
     expect(effectiveToolNames(options).names).not.toContain('shell')
   })
 
-  it('every tool comes from @getloopscale/loopzero-agents/tools', () => {
+  it('every tool comes from loopzero-agents/tools', () => {
     const src = fileURLToPath(new URL('../src', import.meta.url))
     expect(handRolledToolFiles(src)).toEqual([])
   })

@@ -11,7 +11,7 @@ import { LayeredConfig, LayerOutOfOrderError } from '../../packages/agents/src/c
  * The framework's config module answered "load my framework's config file". It published no layering
  * engine, did not let the SDK's through, and said nothing about directory trust. The evidence that
  * this was a real gap and not a scope decision: a repository whose README forbids importing
- * `@getloopscale/loopzero-sdk` directly broke its own rule **six times**, and all six reach for config/trust/wiring
+ * `loopzero-sdk` directly broke its own rule **six times**, and all six reach for config/trust/wiring
  * primitives.
  *
  * ## What is policy and what is machine

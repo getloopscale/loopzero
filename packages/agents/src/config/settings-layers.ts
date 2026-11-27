@@ -1,7 +1,7 @@
 /**
  * B-067 — the settings precedence stack, NAMED.
  *
- * `@getloopscale/loopzero-sdk` ships the mechanism and deliberately not the vocabulary: `foldLayers` folds an
+ * `loopzero-sdk` ships the mechanism and deliberately not the vocabulary: `foldLayers` folds an
  * array of `{ layer, precedence?, values }`, `verifyLayerOrdering` refuses a chain that contradicts
  * itself, and `DeclaredLayer.layer` is a free-form `string` whose `precedence` is optional. That is
  * the right shape for a library — it cannot know what layers a consumer has — and it leaves one
@@ -28,12 +28,12 @@
  * ## Why this is here and not in the SDK
  *
  * Same reason as `operator-policy.ts` beside it: this package depends on a PUBLISHED
- * `@getloopscale/loopzero-sdk`, so a symbol added to that package's source is not importable here until somebody
+ * `loopzero-sdk`, so a symbol added to that package's source is not importable here until somebody
  * cuts a release. The names and the order are the contract, and they are stated where the consumer
  * that needs them can reach them today. What must not drift is the ORDER, which is the format's and
  * not ours to change.
  */
-import type { DeclaredLayer, LayerValues } from '@getloopscale/loopzero-sdk'
+import type { DeclaredLayer, LayerValues } from 'loopzero-sdk'
 
 /**
  * Every layer that can supply a setting, named.

@@ -1,12 +1,12 @@
 /**
- * Servers are read by `loadMcpServersFile` from `@getloopscale/loopzero-agents/bridge` (#2599). What it does not cover stays here: the `acpAgents` key, refusing a LoopBot server name,
+ * Servers are read by `loadMcpServersFile` from `loopzero-agents/bridge` (#2599). What it does not cover stays here: the `acpAgents` key, refusing a LoopBot server name,
  * an http(s)-only `url`, and the shape of an OAuth `auth` entry (`oauth` required, no `CLIENT_SECRET`).
  */
 import { readFileSync } from 'node:fs'
 import { isAbsolute } from 'node:path'
 
-import type { McpServerConfig } from '@getloopscale/loopzero-sdk'
-import { loadMcpServersFile, McpFileError, mcpSecretValues } from '@getloopscale/loopzero-agents/bridge'
+import type { McpServerConfig } from 'loopzero-sdk'
+import { loadMcpServersFile, McpFileError, mcpSecretValues } from 'loopzero-agents/bridge'
 import { z } from 'zod'
 
 import { LoopBotConfigError } from '../control-plane/errors.js'

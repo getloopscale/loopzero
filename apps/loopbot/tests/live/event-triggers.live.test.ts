@@ -4,12 +4,12 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import type { EmailMessageEvent, MessageEvent } from '@getloopscale/loopzero-gateway'
-import { EmailAdapter } from '@getloopscale/loopzero-gateway-email'
-import { Agent } from '@getloopscale/loopzero-sdk'
+import type { EmailMessageEvent, MessageEvent } from 'loopzero-gateway'
+import { EmailAdapter } from 'loopzero-gateway-email'
+import { Agent } from 'loopzero-sdk'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { hookFingerprint } from '@getloopscale/loopzero-agents/hooks'
+import { hookFingerprint } from 'loopzero-agents/hooks'
 import { hookIdentity } from '../../src/agent/hook-approval.js'
 import { startLoopBot } from '../../src/composition.js'
 import type { RunningLoopBot } from '../../src/composition.js'
@@ -24,7 +24,7 @@ import { messageEvent, waitFor } from '../fakes.js'
  * if its part were faked or skipped: the trigger reply must arrive exactly once with text, the hook
  * case has an approved control, and the goal reply must carry the status the budget forces.
  *
- * The e-mail case needs two mailboxes, because `@getloopscale/loopzero-gateway-email` drops a message from its own
+ * The e-mail case needs two mailboxes, because `loopzero-gateway-email` drops a message from its own
  * address (`[email] dropped own-address loopback`): the watched one (`LOOPBOT_EMAIL_*`) and a
  * sender (`LOOPBOT_EMAIL_TEST_FROM_ADDRESS`, `LOOPBOT_EMAIL_TEST_FROM_PASSWORD`, on the same hosts
  * unless `LOOPBOT_EMAIL_TEST_FROM_IMAP_HOST` and `..._SMTP_HOST` say otherwise). Without them it

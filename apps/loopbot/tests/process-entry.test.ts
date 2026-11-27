@@ -2,7 +2,7 @@ import { EventEmitter } from 'node:events'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { computeLineSignature, lineChannel } from '@getloopscale/loopzero-gateway-line'
+import { computeLineSignature, lineChannel } from 'loopzero-gateway-line'
 import { startChannelLoop } from '../src/channels/channel-loop.js'
 import { parsePort } from '../src/control-plane/bind.js'
 import { LoopBotBindError, LoopBotConfigError } from '../src/control-plane/errors.js'

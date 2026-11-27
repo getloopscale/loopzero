@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 
-import { replaceFileAtomic } from '@getloopscale/loopzero-sdk/persistence'
+import { replaceFileAtomic } from 'loopzero-sdk/persistence'
 
 import { ServiceCommandError } from './errors.js'
 import { logLines, type LogsOptions } from './logs.js'

@@ -16,30 +16,30 @@ import { describe, expect, it } from 'vitest'
  *
  * ## The cause — corrected 2026-08-13, because the first attribution was wrong
  *
- * This docblock used to blame `@getloopscale/loopzero-studio@0.1.0` for dragging in `@getloopscale/loopzero-agents@1.0.0`. It
- * does not, and never did: the published studio declares `@getloopscale/loopzero-agents` only as a **peer**, and
+ * This docblock used to blame `loopzero-studio@0.1.0` for dragging in `loopzero-agents@1.0.0`. It
+ * does not, and never did: the published studio declares `loopzero-agents` only as a **peer**, and
  * that peer resolves to the workspace 7.6.0. The attribution was inferred from co-occurrence and
  * never traced, which is how a plausible cause survives in a file everyone trusts.
  *
  * Traced through `pnpm-lock.yaml`, the real chain is a single edge inside this repository:
  *
- *   `packages/http` declares `@getloopscale/loopzero-agents: ">=0.47.0"` as a peerDependency, and nothing in the
+ *   `packages/http` declares `loopzero-agents: ">=0.47.0"` as a peerDependency, and nothing in the
  *   workspace satisfies it — so pnpm auto-installs it FROM THE REGISTRY, next to the sibling of the
  *   same name sitting one directory away. That published copy then brings its own published
- *   `@getloopscale/loopzero-http` and `@getloopscale/loopzero-presenter` with it.
+ *   `loopzero-http` and `loopzero-presenter` with it.
  *
  * So all three entries below descend from one unsatisfied peer, not from a sibling repository.
  *
  * ## How it was fixed (B-M67-21, 2026-08-13)
  *
- * The first attempt was the obvious one — `"@getloopscale/loopzero-agents": "workspace:*"` in `packages/http`'s
+ * The first attempt was the obvious one — `"loopzero-agents": "workspace:*"` in `packages/http`'s
  * devDependencies — and it **broke the build**: `packages/agents` already devDepends on
- * `@getloopscale/loopzero-http`, so the link closed a TYPE cycle and tsup's dts pass died with `TS5055: Cannot
+ * `loopzero-http`, so the link closed a TYPE cycle and tsup's dts pass died with `TS5055: Cannot
  * write file 'dist/app.d.ts' because it would overwrite input file`. Satisfying the peer was the
  * wrong move; the peer should never have existed.
  *
- * `system-design-guardrails.md` § G1 had said so all along — "`@getloopscale/loopzero-http` does NOT import
- * `@getloopscale/loopzero-agents` (agents depends on http, not the reverse)" — and nothing checked it. So the
+ * `system-design-guardrails.md` § G1 had said so all along — "`loopzero-http` does NOT import
+ * `loopzero-agents` (agents depends on http, not the reverse)" — and nothing checked it. So the
  * direction was inverted instead: `LoopZeroAppOptions.agentRuntime` declares the slice of the agent
  * layer that `LoopZeroApp` needs, the caller supplies it (DIP, `architecture.md` § 2), the dynamic
  * `import()` is gone, and the peer is off the manifest. `packages/http/tests/unit/
@@ -53,7 +53,7 @@ import { describe, expect, it } from 'vitest'
  * it says.
  *
  * The allowlist went with the condition it described. Both of its directions had already earned
- * their keep on the way out: the "has grown" direction caught `@getloopscale/loopzero-presenter` appearing after
+ * their keep on the way out: the "has grown" direction caught `loopzero-presenter` appearing after
  * a reinstall — which is how the wrong attribution above was finally noticed — and the
  * "disappeared" direction fired the moment the fix landed, asking to be narrowed. Keeping the
  * mechanism empty afterwards would be machinery for a hypothetical exemption (YAGNI), and it made
@@ -169,7 +169,7 @@ describe('own packages are not installed alongside themselves', () => {
     const own = workspacePackageNames()
     expect(own.size).toBeGreaterThan(3)
     expect(own.has('loopzero')).toBe(true)
-    expect(own.has('@getloopscale/loopzero-agents')).toBe(true)
+    expect(own.has('loopzero-agents')).toBe(true)
   })
 
   it('test_ROOT_resolves_to_this_repository', () => {

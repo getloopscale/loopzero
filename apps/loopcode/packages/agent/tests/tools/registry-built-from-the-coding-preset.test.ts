@@ -8,7 +8,7 @@ import { REGISTRY_TOOL_NAMES, ToolRegistry } from '../../src/tools/registry.js'
 import { resolveToolScope } from '../../src/tools/tool-scope.js'
 
 /**
- * The registry builds its tools from `codingAgentTools` in `@getloopscale/loopzero-agents/presets`. These pin what
+ * The registry builds its tools from `codingAgentTools` in `loopzero-agents/presets`. These pin what
  * the move must not change: the names and their order, the frozen tools, and the three options the
  * preset gained so this registry could adopt it — a write root apart from the project, absolute
  * reads, and the shell's default timeout.

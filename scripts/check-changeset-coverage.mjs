@@ -7,7 +7,7 @@
  * Measured 2026-09-22 (B-252): `develop` stood 65 commits ahead of `main` with changes to
  * `packages/loopzero/src` and `packages/http/src`, and two changesets, both declaring `loopzero`. Four
  * `fix(http)` commits — one of them the PBKDF2 salt fix — would have merged, published nothing, and
- * left `@getloopscale/loopzero-http` at the version a consumer already had. The version number still matches, the
+ * left `loopzero-http` at the version a consumer already had. The version number still matches, the
  * release reports success, and the only symptom is that the bug is still there.
  *
  * `changeset status --since=<base>` does not catch it. Measured with the changeset moved aside: it

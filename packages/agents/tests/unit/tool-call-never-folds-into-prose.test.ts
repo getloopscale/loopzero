@@ -1,5 +1,5 @@
-import { readMessageStream } from '@getloopscale/loopzero-presenter/wire'
-import type { WireChunk, WireMessage } from '@getloopscale/loopzero-presenter/wire'
+import { readMessageStream } from 'loopzero-presenter/wire'
+import type { WireChunk, WireMessage } from 'loopzero-presenter/wire'
 import { describe, expect, it } from 'vitest'
 
 import { type SdkMessage, translateSdkEvent } from '../../src/bridge/event-translator.js'
@@ -12,7 +12,7 @@ import type { AgentStreamEvent } from '../../src/bridge/agent-stream-events.js'
  * The report is a message reaching `agent.thread` as one `text` part reading
  * `"…report its output.[tool call] run_shell"` — the SDK's LOSSY projection (`partToText`, which
  * folds a `tool_use` to `[tool call] NAME` and drops the call id and every argument) surfacing where
- * a card UI expected structure. `@getloopscale/loopzero-tui`'s renderer does the right thing with structured
+ * a card UI expected structure. `loopzero-tui`'s renderer does the right thing with structured
  * parts, so a consumer can recover nothing once the fold has happened.
  *
  * The existing translator tests cover a text block ALONE and a tool_use block ALONE. The reported
@@ -22,7 +22,7 @@ import type { AgentStreamEvent } from '../../src/bridge/agent-stream-events.js'
  * carries.
  *
  * What this does NOT prove: that the string cannot arrive from somewhere else. `partToText` lives in
- * `@getloopscale/loopzero-sdk` and its only caller there is `readSessionMessages` (`Agent.transcript`), which no
+ * `loopzero-sdk` and its only caller there is `readSessionMessages` (`Agent.transcript`), which no
  * file in this repository calls — see the investigation on the issue. This locks the half that is
  * ours.
  */

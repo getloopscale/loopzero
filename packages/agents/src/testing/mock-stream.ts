@@ -7,7 +7,7 @@
  *
  * @example
  * ```ts
- * import { createMockAgentStream } from '@getloopscale/loopzero-agents/testing'
+ * import { createMockAgentStream } from 'loopzero-agents/testing'
  *
  * const stream = createMockAgentStream({
  *   responses: [

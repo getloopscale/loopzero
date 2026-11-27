@@ -1,4 +1,4 @@
-import { BacktrackOverlay as FrameworkBacktrackOverlay } from '@getloopscale/loopzero-tui'
+import { BacktrackOverlay as FrameworkBacktrackOverlay } from 'loopzero-tui'
 import { type ReactElement } from 'react'
 
 function overlayHeader(selected: number, count: number): string {

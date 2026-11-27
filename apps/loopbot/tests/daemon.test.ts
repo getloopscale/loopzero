@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { systemdUnit } from '@getloopscale/loopzero-host/service'
+import { systemdUnit } from 'loopzero-host/service'
 import { describe, expect, it } from 'vitest'
 
 import { daemonInstall, daemonRestart, daemonStatus, daemonUninstall, definitionPath } from '../src/daemon.js'

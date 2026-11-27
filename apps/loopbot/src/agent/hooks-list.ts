@@ -6,7 +6,7 @@ import { UsageError } from '../cli-args.js'
 import { loadConfiguration } from '../config-file.js'
 import { LoopBotConfigError } from '../control-plane/errors.js'
 import { resolveInstance } from '../instance.js'
-import { hookFingerprint } from '@getloopscale/loopzero-agents/hooks'
+import { hookFingerprint } from 'loopzero-agents/hooks'
 import { hookIdentity, parseApprovedHooks } from './hook-approval.js'
 
 /**

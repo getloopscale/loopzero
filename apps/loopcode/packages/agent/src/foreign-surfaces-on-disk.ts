@@ -1,4 +1,4 @@
-import { foreignSurfaceInventory } from '@getloopscale/loopzero-agents'
+import { foreignSurfaceInventory } from 'loopzero-agents'
 
 import type { ForeignSurface } from './doctor/doctor.js'
 

@@ -1,7 +1,7 @@
 /**
  * B-414 — both wrappers forward the plugin manager of the handle they wrap.
  *
- * `@getloopscale/loopzero-acp` installs its permission plugin through `agent.pluginManager()` and fails closed
+ * `loopzero-acp` installs its permission plugin through `agent.pluginManager()` and fails closed
  * without it. `withGuardrails` and `withStepCeiling` rebuild the handle and kept only the members
  * they name, so an agent with guardrails or a step ceiling could not be served in the server's
  * default `ask` mode. The fix (plan D2) forwards `pluginManager`, bound, the way `generate` already is.

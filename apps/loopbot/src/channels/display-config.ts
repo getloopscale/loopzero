@@ -1,4 +1,4 @@
-import type { PlatformName } from '@getloopscale/loopzero-gateway'
+import type { PlatformName } from 'loopzero-gateway'
 
 import { LoopBotConfigError } from '../control-plane/errors.js'
 

@@ -7,15 +7,15 @@
 - The scaffold's pins now match what this release publishes, so a project created from it
   installs the version just cut rather than the previous one:
 
-  - @getloopscale/loopzero-agents: ^17.6.0 -> ^17.6.1
+  - loopzero-agents: ^17.6.0 -> ^17.6.1
   - loopzero: ^0.87.0 -> ^0.87.1
 
 ## 3.3.3
 
 ### Patch Changes
 
-- 6d2c7fb: The daemon-preset image test installs the workspace's packed `@getloopscale/loopzero-host` instead of asking the registry for an unreleased version.
-- aa8df71: `@getloopscale/loopzero-host/service` exports `daemonCommands` (install, uninstall, status, restart and logs over a `ServiceBackend`, with the Linux linger notice and exit code 3 for a service that is not running) and `lingerEnabled`. On Windows `install` moves the target's `env` into the task's arguments through `entryArgs`. The `--preset=daemon` scaffold uses them, so `daemon install` no longer fails on Windows when its config variable is set, and it gains `daemon restart` and `daemon logs`.
+- 6d2c7fb: The daemon-preset image test installs the workspace's packed `loopzero-host` instead of asking the registry for an unreleased version.
+- aa8df71: `loopzero-host/service` exports `daemonCommands` (install, uninstall, status, restart and logs over a `ServiceBackend`, with the Linux linger notice and exit code 3 for a service that is not running) and `lingerEnabled`. On Windows `install` moves the target's `env` into the task's arguments through `entryArgs`. The `--preset=daemon` scaffold uses them, so `daemon install` no longer fails on Windows when its config variable is set, and it gains `daemon restart` and `daemon logs`.
 
 ## 3.3.2
 
@@ -28,17 +28,17 @@
 
 ### Patch Changes
 
-- ce3dc5c: The `--surface tui` template builds its timeline with `useAgentTimeline` from `@getloopscale/loopzero-tui` (now `^0.83.8`) instead of calling `messagesToAgentEvents` itself.
+- ce3dc5c: The `--surface tui` template builds its timeline with `useAgentTimeline` from `loopzero-tui` (now `^0.83.8`) instead of calling `messagesToAgentEvents` itself.
 
 ## 3.3.0
 
 ### Minor Changes
 
-- 5b3edb7: `--preset=daemon` scaffolds a long-running agent app on `@getloopscale/loopzero-host`: an entry built on `createAppHost`, `defineInstanceConfig` with an `onboard` command, `daemon install|uninstall|status`, and a Dockerfile with a `/data` volume and a non-root user.
+- 5b3edb7: `--preset=daemon` scaffolds a long-running agent app on `loopzero-host`: an entry built on `createAppHost`, `defineInstanceConfig` with an `onboard` command, `daemon install|uninstall|status`, and a Dockerfile with a `/data` volume and a non-root user.
 
 ### Patch Changes
 
-- 8b414d6: `@getloopscale/loopzero-agents` adds `codingAgentPreset({ cwd, sandboxMode, posture, approvals, interactive })`, from the new `@getloopscale/loopzero-agents/presets` subpath: a `CapabilityPreset` that wires the coding tool set by sandbox mode (no write or shell tool in `read-only`), withholds the built-in shell, gates side-effecting tools, and loads project MCP servers, skills, subagents and hooks only when the trust posture grants `projectSettings`. The scaffold's agents skill shows it.
+- 8b414d6: `loopzero-agents` adds `codingAgentPreset({ cwd, sandboxMode, posture, approvals, interactive })`, from the new `loopzero-agents/presets` subpath: a `CapabilityPreset` that wires the coding tool set by sandbox mode (no write or shell tool in `read-only`), withholds the built-in shell, gates side-effecting tools, and loads project MCP servers, skills, subagents and hooks only when the trust posture grants `projectSettings`. The scaffold's agents skill shows it.
 
 ## 3.2.5
 
@@ -47,7 +47,7 @@
 - The scaffold's pins now match what this release publishes, so a project created from it
   installs the version just cut rather than the previous one:
 
-  - @getloopscale/loopzero-agents: ^17.3.0 -> ^17.3.1
+  - loopzero-agents: ^17.3.0 -> ^17.3.1
   - loopzero: ^0.85.1 -> ^0.85.2
 
 ## 3.2.4
@@ -66,7 +66,7 @@
 - The scaffold's pins now match what this release publishes, so a project created from it
   installs the version just cut rather than the previous one:
 
-  - @getloopscale/loopzero-agents: ^17.2.0 -> ^17.3.0
+  - loopzero-agents: ^17.2.0 -> ^17.3.0
 
 ## 3.2.2
 
@@ -75,14 +75,14 @@
 - The scaffold's pins now match what this release publishes, so a project created from it
   installs the version just cut rather than the previous one:
 
-  - @getloopscale/loopzero-agents: ^17.1.0 -> ^17.2.0
+  - loopzero-agents: ^17.1.0 -> ^17.2.0
 
 ## 3.2.1
 
 ### Patch Changes
 
 - 447e2a1: The scaffold integration test accepts a stable caret range of any major version for the `loopzero` dependency, so the 1.0.0 promotion no longer fails it.
-- d2885f8: The default template pins `@getloopscale/loopzero-sdk` at `^5.32.0`, the floor `loopzero` declares for its peer, so a fresh project's lockfile satisfies the peer range.
+- d2885f8: The default template pins `loopzero-sdk` at `^5.32.0`, the floor `loopzero` declares for its peer, so a fresh project's lockfile satisfies the peer range.
 
 ## 3.2.0
 
@@ -98,7 +98,7 @@
 - The scaffold's pins now match what this release publishes, so a project created from it
   installs the version just cut rather than the previous one:
 
-  - @getloopscale/loopzero-agents: ^16.12.0 -> ^16.13.0
+  - loopzero-agents: ^16.12.0 -> ^16.13.0
   - loopzero: ^0.83.0 -> ^0.83.1
 
 ## 3.1.6
@@ -108,7 +108,7 @@
 - The scaffold's pins now match what this release publishes, so a project created from it
   installs the version just cut rather than the previous one:
 
-  - @getloopscale/loopzero-agents: ^16.11.0 -> ^16.12.0
+  - loopzero-agents: ^16.11.0 -> ^16.12.0
 
 ## 3.1.5
 
@@ -117,7 +117,7 @@
 - The scaffold's pins now match what this release publishes, so a project created from it
   installs the version just cut rather than the previous one:
 
-  - @getloopscale/loopzero-agents: ^16.10.0 -> ^16.11.0
+  - loopzero-agents: ^16.10.0 -> ^16.11.0
 
 ## 3.1.4
 
@@ -133,7 +133,7 @@
 - The scaffold's pins now match what this release publishes, so a project created from it
   installs the version just cut rather than the previous one:
 
-  - @getloopscale/loopzero-agents: ^16.8.1 -> ^16.9.0
+  - loopzero-agents: ^16.8.1 -> ^16.9.0
   - loopzero: ^0.81.0 -> ^0.82.0
 
 ## 3.1.2
@@ -143,7 +143,7 @@
 - The scaffold's pins now match what this release publishes, so a project created from it
   installs the version just cut rather than the previous one:
 
-  - @getloopscale/loopzero-agents: ^16.8.0 -> ^16.8.1
+  - loopzero-agents: ^16.8.0 -> ^16.8.1
   - loopzero: ^0.80.2 -> ^0.81.0
 
 ## 3.1.1
@@ -153,7 +153,7 @@
 - The scaffold's pins now match what this release publishes, so a project created from it
   installs the version just cut rather than the previous one:
 
-  - @getloopscale/loopzero-agents: ^16.7.0 -> ^16.8.0
+  - loopzero-agents: ^16.7.0 -> ^16.8.0
 
 ## 3.1.0
 
@@ -168,7 +168,7 @@
 - The scaffold's pins now match what this release publishes, so a project created from it
   installs the version just cut rather than the previous one:
 
-  - @getloopscale/loopzero-agents: ^16.5.2 -> ^16.6.0
+  - loopzero-agents: ^16.5.2 -> ^16.6.0
   - loopzero: ^0.80.1 -> ^0.80.2
 
 ## 3.0.36
@@ -178,13 +178,13 @@
 - The scaffold's pins now match what this release publishes, so a project created from it
   installs the version just cut rather than the previous one:
 
-  - @getloopscale/loopzero-agents: ^16.5.1 -> ^16.5.2
+  - loopzero-agents: ^16.5.1 -> ^16.5.2
 
 ## 3.0.35
 
 ### Patch Changes
 
-- 5831762: The default template pins `@getloopscale/loopzero-sdk` at `^5.17.0`, the floor `loopzero` now asks for.
+- 5831762: The default template pins `loopzero-sdk` at `^5.17.0`, the floor `loopzero` now asks for.
 
 ## 3.0.34
 
@@ -193,19 +193,19 @@
 - The scaffold's pins now match what this release publishes, so a project created from it
   installs the version just cut rather than the previous one:
 
-  - @getloopscale/loopzero-agents: ^16.4.0 -> ^16.5.0
+  - loopzero-agents: ^16.4.0 -> ^16.5.0
 
 ## 3.0.33
 
 ### Patch Changes
 
 - 40188b4: The agent-node service Dockerfile runs as a non-root user (uid 1000). (B-661)
-- a08d373: The `@getloopscale/loopzero-sdk` floor is now 5.14.0, in `@getloopscale/loopzero-agents`, `loopzero` and the `create-loopzero` template. LoopBot's plugin install (`installPlugin`, B-391) needs the SDK to import a trusted manifest entry, which 5.14.0 added; the bottom-of-range install now agrees with the root override.
-- dee3337: The `@getloopscale/loopzero-sdk` floor is now 5.15.1, in `@getloopscale/loopzero-agents`, `loopzero` and the `create-loopzero` template. 5.15.1 recovers several Gemini `<ctrl42>call` calls under one marker and keeps that text out of `text_delta` while streaming. `@getloopscale/loopzero-agents/persistence` now re-exports `SqliteSessionStore` and `SqliteSessionStoreOptions`, and `@getloopscale/loopzero-agents/sandbox` re-exports `DockerSandbox`, `DockerRunner`, `DockerRunResult` and `DockerSandboxConfig`, which the SDK added in 5.15.0.
-- ef05872: The `@getloopscale/loopzero-sdk` floor is now 5.15.3, in `@getloopscale/loopzero-agents`, `loopzero` and the `create-loopzero` template. 5.15.3 bounds the wait for a model response's headers (30 s by default), so a request whose response never starts fails with a retryable `NetworkError` and is retried, instead of holding the turn for up to 300 s.
+- a08d373: The `loopzero-sdk` floor is now 5.14.0, in `loopzero-agents`, `loopzero` and the `create-loopzero` template. LoopBot's plugin install (`installPlugin`, B-391) needs the SDK to import a trusted manifest entry, which 5.14.0 added; the bottom-of-range install now agrees with the root override.
+- dee3337: The `loopzero-sdk` floor is now 5.15.1, in `loopzero-agents`, `loopzero` and the `create-loopzero` template. 5.15.1 recovers several Gemini `<ctrl42>call` calls under one marker and keeps that text out of `text_delta` while streaming. `loopzero-agents/persistence` now re-exports `SqliteSessionStore` and `SqliteSessionStoreOptions`, and `loopzero-agents/sandbox` re-exports `DockerSandbox`, `DockerRunner`, `DockerRunResult` and `DockerSandboxConfig`, which the SDK added in 5.15.0.
+- ef05872: The `loopzero-sdk` floor is now 5.15.3, in `loopzero-agents`, `loopzero` and the `create-loopzero` template. 5.15.3 bounds the wait for a model response's headers (30 s by default), so a request whose response never starts fails with a retryable `NetworkError` and is retried, instead of holding the turn for up to 300 s.
 - 966a3d4: `createTauriChannelSource` and `createTauriAgentClient` take an optional `cancelCommand`. When it is set, aborting a desktop turn invokes that Tauri command (the desktop template's `cancel_turn`), so a stop button stops the turn instead of waiting for the next message. A rejected cancel command reaches the turn's `onError`; the abort itself never throws. Without the option the abort does nothing, as before. (B-376)
 
-  The `create-loopzero` desktop template ships a `cancel_turn` command that kills the in-flight sidecar, registers it beside `run_turn` and `approve`, and its webview passes `cancelCommand: 'cancel_turn'`. (B-376) A scaffolded desktop app now depends on `@getloopscale/loopzero-tauri` `^1.1.0`, the release that carries `cancelCommand`; it was `^0.1.1`, which never resolved to 1.x.
+  The `create-loopzero` desktop template ships a `cancel_turn` command that kills the in-flight sidecar, registers it beside `run_turn` and `approve`, and its webview passes `cancelCommand: 'cancel_turn'`. (B-376) A scaffolded desktop app now depends on `loopzero-tauri` `^1.1.0`, the release that carries `cancelCommand`; it was `^0.1.1`, which never resolved to 1.x.
 
 ## 3.0.32
 
@@ -223,13 +223,13 @@
 - The scaffold's pins now match what this release publishes, so a project created from it
   installs the version just cut rather than the previous one:
 
-  - @getloopscale/loopzero-agents: ^16.2.0 -> ^16.3.0
+  - loopzero-agents: ^16.2.0 -> ^16.3.0
 
 ## 3.0.30
 
 ### Patch Changes
 
-- fe5613e: The default scaffold installs `@getloopscale/loopzero-sdk` ^5.13.0, the floor `loopzero` now declares. At the old pin (^5.11.0) a lockfile resolved at the template's floor did not satisfy the peer range (#1130, #1131).
+- fe5613e: The default scaffold installs `loopzero-sdk` ^5.13.0, the floor `loopzero` now declares. At the old pin (^5.11.0) a lockfile resolved at the template's floor did not satisfy the peer range (#1130, #1131).
 
 ## 3.0.29
 
@@ -296,7 +296,7 @@
 - The scaffold's pins now match what this release publishes, so a project created from it
   installs the version just cut rather than the previous one:
 
-  - @getloopscale/loopzero-agents: ^16.1.0 -> ^16.1.1
+  - loopzero-agents: ^16.1.0 -> ^16.1.1
   - loopzero: ^0.76.1 -> ^0.76.2
 
 ## 3.0.21
@@ -312,7 +312,7 @@
 
 ### Patch Changes
 
-- 6892aed: A `--bare` app passes its own `typecheck` and `test`. The transform removed `@getloopscale/loopzero-agents`, `@getloopscale/loopzero-sdk` and `@getloopscale/loopzero-ui` from `package.json` but left `src/server/agents/hooks` and `skills` importing them and kept the chat page test, so a fresh bare app failed `typecheck` with exit 2 and `test` with exit 1. `--bare` now removes the whole `src/server/agents/` tree and `src/shared/agent.ts`, replaces `src/app/page.test.tsx` with a test of the Hello page, and drops the unused `@getloopscale/ui` dependency. (#1008)
+- 6892aed: A `--bare` app passes its own `typecheck` and `test`. The transform removed `loopzero-agents`, `loopzero-sdk` and `loopzero-ui` from `package.json` but left `src/server/agents/hooks` and `skills` importing them and kept the chat page test, so a fresh bare app failed `typecheck` with exit 2 and `test` with exit 1. `--bare` now removes the whole `src/server/agents/` tree and `src/shared/agent.ts`, replaces `src/app/page.test.tsx` with a test of the Hello page, and drops the unused `@getloopscale/ui` dependency. (#1008)
 - 6dfaef2: The scaffold's `types/jobs.d.ts` tells you to create jobs under `src/server/jobs/`, where the scaffold's `serverDir` points, instead of `server/jobs/`, where `loopzero build` never looks. (#1010)
 - d131621: The scaffolded `loopzero-config` skill shows the `storage` format the schema accepts (`servers`, `databases` and `redis` records with `host`, `user` and `password` fields) and how route code gets a pool with `getStorageManager().usePostgres(...)`. It taught `storage: { postgres: [{ url }], redis: [{ url }] }` and the `DATABASE_URL`/`REDIS_URL` variables, none of which loopzero reads. The `loopzero-database` skill says up front that its examples are SQLite, adds a PostgreSQL section (schema, connection through the storage manager, awaited queries), follows `serverDir`, and lists `loopzero db generate`, `migrate`, `push` and `seed`. (#1023)
 
@@ -320,7 +320,7 @@
 
 ### Patch Changes
 
-- 606f1b5: The default template pins `@getloopscale/loopzero-sdk` `^5.11.0`, the floor `loopzero` now asks for in its peer range. It pinned `^5.9.2`, which admitted SDK releases `loopzero` refuses. (B-412)
+- 606f1b5: The default template pins `loopzero-sdk` `^5.11.0`, the floor `loopzero` now asks for in its peer range. It pinned `^5.9.2`, which admitted SDK releases `loopzero` refuses. (B-412)
 
 ## 3.0.18
 
@@ -329,7 +329,7 @@
 - The scaffold's pins now match what this release publishes, so a project created from it
   installs the version just cut rather than the previous one:
 
-  - @getloopscale/loopzero-agents: ^15.1.1 -> ^16.0.0
+  - loopzero-agents: ^15.1.1 -> ^16.0.0
   - loopzero: ^0.74.5 -> ^0.75.0
 
 ## 3.0.17
@@ -339,7 +339,7 @@
 - The scaffold's pins now match what this release publishes, so a project created from it
   installs the version just cut rather than the previous one:
 
-  - @getloopscale/loopzero-agents: ^15.1.0 -> ^15.1.1
+  - loopzero-agents: ^15.1.0 -> ^15.1.1
 
 ## 3.0.16
 
@@ -348,7 +348,7 @@
 - The scaffold's pins now match what this release publishes, so a project created from it
   installs the version just cut rather than the previous one:
 
-  - @getloopscale/loopzero-agents: ^15.0.2 -> ^15.1.0
+  - loopzero-agents: ^15.0.2 -> ^15.1.0
   - loopzero: ^0.74.4 -> ^0.74.5
 
 ## 3.0.15
@@ -394,7 +394,7 @@
 - The scaffold's pins now match what this release publishes, so a project created from it
   installs the version just cut rather than the previous one:
 
-  - @getloopscale/loopzero-agents: ^12.1.0 -> ^15.0.2
+  - loopzero-agents: ^12.1.0 -> ^15.0.2
 
 ## 3.0.10
 
@@ -503,7 +503,7 @@
 
 ### Major Changes
 
-- f28ebd5: A scaffolded project now pins `@getloopscale/loopzero-sdk@^5.0.0`, the line that actually carries the parity.
+- f28ebd5: A scaffolded project now pins `loopzero-sdk@^5.0.0`, the line that actually carries the parity.
 
   The default template pinned `^4.52.1`. Measured by unpacking the published tarballs: `CompatSurface`,
   the `.claude/rules` discovery spec, `settings.local.json` and `CLAUDE_PROJECT_DIR` have **0 files**
@@ -525,7 +525,7 @@
   rewrite instead of letting the explanation outlive its premise; its anchor moved to the two
   priorities whose order is the actual reason.
 
-  **Breaking** for anyone generating a project that must stay on `@getloopscale/loopzero-sdk@4.x`. That project was
+  **Breaking** for anyone generating a project that must stay on `loopzero-sdk@4.x`. That project was
   already receiving none of the parity above.
 
 ## 2.0.0
@@ -667,15 +667,15 @@
 
 ### Patch Changes
 
-- c093fbd: **A generated app now installs the `@getloopscale/loopzero-agents` line that is actually published.**
+- c093fbd: **A generated app now installs the `loopzero-agents` line that is actually published.**
 
-  The template pinned `"@getloopscale/loopzero-agents": "^10.1.0"` while npm's `latest` was `12.1.0`. A caret does
+  The template pinned `"loopzero-agents": "^10.1.0"` while npm's `latest` was `12.1.0`. A caret does
   not cross a major, so every app scaffolded from it installed **10.1.0** — two majors behind, and
   missing what those majors carried:
 
   - **11.0.0** — the server's raw error text no longer reaches the browser by default. A generated app
     was still returning a tool handler's stderr verbatim to the client.
-  - **12.0.0** — `@getloopscale/loopzero-agents/pty` moved to its own package, so the native build step is no longer
+  - **12.0.0** — `loopzero-agents/pty` moved to its own package, so the native build step is no longer
     pulled in.
 
   Pin bumped to `^12.1.0`, verified end to end on a generated app: it installs `12.1.0`, and
@@ -690,7 +690,7 @@
 
   But the abstention rested on a premise it never checked — _"the pin it has points at the last stable
   line"_. That holds only while no workspace package publishes a stable release during another's
-  prerelease, and `@getloopscale/loopzero-agents` published 11.x and 12.x during `loopzero`'s.
+  prerelease, and `loopzero-agents` published 11.x and 12.x during `loopzero`'s.
 
   Prerelease mode now **verifies** that premise instead of asserting it: each template pin is checked
   against the version npm serves on `latest`, and a pin that excludes it fails `--check`. A range the
@@ -707,7 +707,7 @@
 
   - On the SDK this template pins (`^4.52.1`), `.loopzero/LOOPZERO.md` is the **only** path a `LOOPZERO.md` is
     read from. A copy at the root is read by nothing, silently.
-  - `@getloopscale/loopzero-sdk@5` adds a root spec at priority 55 (`loopzero-sdk#531`), so both work there and
+  - `loopzero-sdk@5` adds a root spec at priority 55 (`loopzero-sdk#531`), so both work there and
     `.loopzero/` still wins a conflict. 5.x is on the `next` channel only, so moving the file would
     break it for anyone on the default install.
 
@@ -736,7 +736,7 @@
 
   - On the SDK this template pins (`^4.52.1`), `.loopzero/LOOPZERO.md` is the **only** path a `LOOPZERO.md` is
     read from. A copy at the root is read by nothing, silently.
-  - `@getloopscale/loopzero-sdk@5` adds a root spec at priority 55 (`loopzero-sdk#531`), so both work there and
+  - `loopzero-sdk@5` adds a root spec at priority 55 (`loopzero-sdk#531`), so both work there and
     `.loopzero/` still wins a conflict. 5.x is on the `next` channel only, so moving the file would
     break it for anyone on the default install.
 
@@ -893,15 +893,15 @@
 
 ### Patch Changes
 
-- c093fbd: **A generated app now installs the `@getloopscale/loopzero-agents` line that is actually published.**
+- c093fbd: **A generated app now installs the `loopzero-agents` line that is actually published.**
 
-  The template pinned `"@getloopscale/loopzero-agents": "^10.1.0"` while npm's `latest` was `12.1.0`. A caret does
+  The template pinned `"loopzero-agents": "^10.1.0"` while npm's `latest` was `12.1.0`. A caret does
   not cross a major, so every app scaffolded from it installed **10.1.0** — two majors behind, and
   missing what those majors carried:
 
   - **11.0.0** — the server's raw error text no longer reaches the browser by default. A generated app
     was still returning a tool handler's stderr verbatim to the client.
-  - **12.0.0** — `@getloopscale/loopzero-agents/pty` moved to its own package, so the native build step is no longer
+  - **12.0.0** — `loopzero-agents/pty` moved to its own package, so the native build step is no longer
     pulled in.
 
   Pin bumped to `^12.1.0`, verified end to end on a generated app: it installs `12.1.0`, and
@@ -916,7 +916,7 @@
 
   But the abstention rested on a premise it never checked — _"the pin it has points at the last stable
   line"_. That holds only while no workspace package publishes a stable release during another's
-  prerelease, and `@getloopscale/loopzero-agents` published 11.x and 12.x during `loopzero`'s.
+  prerelease, and `loopzero-agents` published 11.x and 12.x during `loopzero`'s.
 
   Prerelease mode now **verifies** that premise instead of asserting it: each template pin is checked
   against the version npm serves on `latest`, and a pin that excludes it fails `--check`. A range the
@@ -940,9 +940,9 @@
   `AgentBuilder.create()`, which the generated app's own files already use.
 
   The guard that should have caught them read only `import` lines from `loopzero/…`, so it saw neither
-  prose in a rules file nor a scoped sibling. It now covers `@getloopscale/loopzero-*` packages this workspace
+  prose in a rules file nor a scoped sibling. It now covers `loopzero-*` packages this workspace
   builds, and derives what is verifiable from `packages/` rather than from a list — the first attempt
-  at a list immediately reported `@getloopscale/loopzero-tui` and `@getloopscale/loopzero-gateway-telegram`, which belong to other
+  at a list immediately reported `loopzero-tui` and `loopzero-gateway-telegram`, which belong to other
   repositories, as defects.
 
 ## 1.25.2
@@ -976,7 +976,7 @@
   so that id needs `OPENAI_API_KEY` — the one key the user was never told to get. The scaffold's own
   docblock promised the opposite, that the prefix let OpenRouter route the model upstream.
 
-  Measured against `@getloopscale/loopzero-sdk`'s provider catalog, it does not: `openai/gpt-4o-mini` resolves to
+  Measured against `loopzero-sdk`'s provider catalog, it does not: `openai/gpt-4o-mini` resolves to
   `api.openai.com`, and only `openrouter/openai/gpt-4o-mini` resolves to `openrouter.ai`. The gateway
   has to be named in the id.
 
@@ -992,7 +992,7 @@
 
 - 97166a4: WhatsApp can be served through `handleChannelWebhook`.
 
-  The channel seam could not serve the one platform `@getloopscale/loopzero-gateway-whatsapp` exists for, for two
+  The channel seam could not serve the one platform `loopzero-gateway-whatsapp` exists for, for two
   independent reasons. `loopzero/server/webhook` exported `stripe`, `github`, `slack`, `telegram` and
   `discord`, so a `validators` map with no `whatsapp` entry made the path answer 404 by construction.
   And Meta verifies an endpoint before it delivers anything — a `GET` carrying `hub.mode=subscribe`,
@@ -1060,9 +1060,9 @@
 
   It installs two component libraries and pointed at neither. A real app built on this template hand-wrote around 600 lines of navigation, queue rows, filters, status badges, empty states and a composer — and every one of them already existed in the packages the scaffold had put there. The components were present; nothing said so.
 
-  The README now carries a routing table — agent surfaces from `@getloopscale/loopzero-ui`, app chrome from `@getloopscale/ui` — and both it and the UI skill point at `node_modules/@getloopscale/loopzero-ui/llms.txt`, which is written for an agent to read and carries the same table in full. `@getloopscale/ui` has no such file, and that is stated rather than implied.
+  The README now carries a routing table — agent surfaces from `loopzero-ui`, app chrome from `@getloopscale/ui` — and both it and the UI skill point at `node_modules/loopzero-ui/llms.txt`, which is written for an agent to read and carries the same table in full. `@getloopscale/ui` has no such file, and that is stated rather than implied.
 
-  The UI skill also stops claiming a version. It said `@getloopscale/loopzero-ui` was "currently `1.0.0`" while npm served `1.5.1` — a document cannot hold a number that moves, and `package.json` already does.
+  The UI skill also stops claiming a version. It said `loopzero-ui` was "currently `1.0.0`" while npm served `1.5.1` — a document cannot hold a number that moves, and `package.json` already does.
 
 ## 1.23.12
 
@@ -1223,7 +1223,7 @@
   moving the transcripts breaks a test instead of quietly leaking again.
 
 - 171f4e3: A freshly scaffolded app passes `tsc --noEmit` again. The template typed its transcript as
-  `@getloopscale/loopzero-ui`'s `UIMessage` while filling it from `useAgent()`, which returns the framework's wire
+  `loopzero-ui`'s `UIMessage` while filling it from `useAgent()`, which returns the framework's wire
   message; the two are deliberately different types and neither can be assignable to the other.
 
   The app now types against what it receives and converts at the render boundary, in
@@ -1283,7 +1283,7 @@
 
 - `--surface desktop` polish + cross-platform CI:
 
-  - **Fix: theme colors were invisible.** The app-level styles wrapped `@getloopscale/loopzero-ui`'s `oklch()` theme vars in `hsl(var(--x) / a)`, which is invalid CSS and rendered transparent — so the title-bar tint (and any alpha color) silently disappeared. Switched to `var(--x)` / `color-mix(in oklch, …)`.
+  - **Fix: theme colors were invisible.** The app-level styles wrapped `loopzero-ui`'s `oklch()` theme vars in `hsl(var(--x) / a)`, which is invalid CSS and rendered transparent — so the title-bar tint (and any alpha color) silently disappeared. Switched to `var(--x)` / `color-mix(in oklch, …)`.
   - **Slim, evident title bar.** The frameless top bar is now a compact `--muted` band (thin padding) that reads clearly apart from the content.
   - **Window controls with hover.** Minimize / maximize / close get proper `:hover` feedback (subtle highlight, classic red on close) via a small stylesheet, since inline styles can't do pseudo-classes.
   - **Cleaner title.** The title bar shows just the app name (drops the verbose “— LoopZero agent” suffix).
@@ -1305,7 +1305,7 @@
 
 ### Patch Changes
 
-- TUI surface: adopt `@getloopscale/loopzero-tui@0.41.1` — the `/select` multi-select checkbox now uses the smaller `○` / `●` circle instead of the bulky `◯` / `◉` LARGE CIRCLE, so the option list reads lighter and less cramped inside the demo box.
+- TUI surface: adopt `loopzero-tui@0.41.1` — the `/select` multi-select checkbox now uses the smaller `○` / `●` circle instead of the bulky `◯` / `◉` LARGE CIRCLE, so the option list reads lighter and less cramped inside the demo box.
 
 ## 1.23.2
 
@@ -1317,7 +1317,7 @@
 
 ### Patch Changes
 
-- TUI surface adopts `@getloopscale/loopzero-tui@^0.41.0` and documents the opt-in row `gap`. The list/menu demos (`/progress`, `/ask`, `/select`) keep their tight, Claude-Code-matching default (no visual change from 1.23.0); a comment in `tui/components/Demos.tsx` shows how to add `gap={1}` to `MultiStepProgress` / `QuestionPrompt` / `SelectList` for a blank line between items, now that `@getloopscale/loopzero-tui@0.41.0` exposes the prop (getloopscale/loopzero-tui#50). Terminal spacing is whole-row only (0 = tight, 1 = one blank line) — the default is 0.
+- TUI surface adopts `loopzero-tui@^0.41.0` and documents the opt-in row `gap`. The list/menu demos (`/progress`, `/ask`, `/select`) keep their tight, Claude-Code-matching default (no visual change from 1.23.0); a comment in `tui/components/Demos.tsx` shows how to add `gap={1}` to `MultiStepProgress` / `QuestionPrompt` / `SelectList` for a blank line between items, now that `loopzero-tui@0.41.0` exposes the prop (getloopscale/loopzero-tui#50). Terminal spacing is whole-row only (0 = tight, 1 = one blank line) — the default is 0.
 
 ## 1.23.0
 
@@ -1329,13 +1329,13 @@
 
 ### Minor Changes
 
-- TUI surface wires the full `@getloopscale/loopzero-tui@0.40.0` component set live into the scaffolded app — each with a real hook, not a static gallery. `Stack` lays out the app with the Claude-Code one-line cadence. `/usage` toggles an observability panel built from the last turn's real usage: `ContextWindowBar` (context fill), `TokenUsageChart` (input/output/cached/reasoning breakdown), and `CostMeter` (session cost, when reported). A `Toast` surfaces transient outcomes (a demo answered, a task finished; auto-dismiss). Four slash-command demos run interactively from the composer: `/plan` → `PlanApproval` (approve/revise a markdown plan), `/ask` → `QuestionPrompt` (options + free-text), `/select` → `SelectList` (multi-select), `/progress` → `MultiStepProgress` + `ProgressActivity` + `ProgressBar` (timer-advanced multi-step task). Every surface is deletable from the one file. Live-verified end-to-end in a real terminal; the generated app typechecks against the 0.40.0 types.
+- TUI surface wires the full `loopzero-tui@0.40.0` component set live into the scaffolded app — each with a real hook, not a static gallery. `Stack` lays out the app with the Claude-Code one-line cadence. `/usage` toggles an observability panel built from the last turn's real usage: `ContextWindowBar` (context fill), `TokenUsageChart` (input/output/cached/reasoning breakdown), and `CostMeter` (session cost, when reported). A `Toast` surfaces transient outcomes (a demo answered, a task finished; auto-dismiss). Four slash-command demos run interactively from the composer: `/plan` → `PlanApproval` (approve/revise a markdown plan), `/ask` → `QuestionPrompt` (options + free-text), `/select` → `SelectList` (multi-select), `/progress` → `MultiStepProgress` + `ProgressActivity` + `ProgressBar` (timer-advanced multi-step task). Every surface is deletable from the one file. Live-verified end-to-end in a real terminal; the generated app typechecks against the 0.40.0 types.
 
 ## 1.21.0
 
 ### Minor Changes
 
-- TUI surface adopts `@getloopscale/loopzero-tui@^0.40.0` and upgrades the human-in-the-loop gate to the Claude-Code `PermissionPrompt` card. A gated tool now renders a structured approval card — tool-type header, the command on its own line, the proposed input as a description, `Do you want to proceed?`, and a numbered `1. Yes / 2. No` menu (↑/↓ + Enter, Esc → the safe `No` default) — replacing the previous `once/always/reject` `ApprovalPrompt` bar. The `onDecision` maps `yes` → approve. Live-verified end-to-end: a real model turn calls `send_notification`, the card renders, `Yes` approves, and the tool executes.
+- TUI surface adopts `loopzero-tui@^0.40.0` and upgrades the human-in-the-loop gate to the Claude-Code `PermissionPrompt` card. A gated tool now renders a structured approval card — tool-type header, the command on its own line, the proposed input as a description, `Do you want to proceed?`, and a numbered `1. Yes / 2. No` menu (↑/↓ + Enter, Esc → the safe `No` default) — replacing the previous `once/always/reject` `ApprovalPrompt` bar. The `onDecision` maps `yes` → approve. Live-verified end-to-end: a real model turn calls `send_notification`, the card renders, `Yes` approves, and the tool executes.
 
 ## 1.20.1
 
@@ -1353,18 +1353,18 @@
 
 ### Minor Changes
 
-- TUI: a single **`tui/theme.ts`** file to restyle the whole terminal UI. All the visual knobs — the accent color, the global `@getloopscale/loopzero-tui` theme (with commented bullet-glyph override examples), the welcome-banner wordmark (`LOGO`), the tips + what's-new copy, the thinking-spinner words, and the input placeholder — now live in one well-documented file. `tui/App.tsx` imports from it and never needs touching for a rebrand: change the accent, swap the ASCII wordmark (`npx figlet -f "ANSI Shadow" "YourApp"`), edit the copy — done. Verified live: editing only `tui/theme.ts` re-themes the banner (accent + copy) on the next launch.
+- TUI: a single **`tui/theme.ts`** file to restyle the whole terminal UI. All the visual knobs — the accent color, the global `loopzero-tui` theme (with commented bullet-glyph override examples), the welcome-banner wordmark (`LOGO`), the tips + what's-new copy, the thinking-spinner words, and the input placeholder — now live in one well-documented file. `tui/App.tsx` imports from it and never needs touching for a rebrand: change the accent, swap the ASCII wordmark (`npx figlet -f "ANSI Shadow" "YourApp"`), edit the copy — done. Verified live: editing only `tui/theme.ts` re-themes the banner (accent + copy) on the next launch.
 
 ## 1.18.0
 
 ### Minor Changes
 
-- TUI adopts `@getloopscale/loopzero-tui@0.37.0`, closing the last two Claude-Code parity gaps (issues #44 + #45):
+- TUI adopts `loopzero-tui@0.37.0`, closing the last two Claude-Code parity gaps (issues #44 + #45):
 
   - **Two-line footer** — the single-line status bar is replaced by `<StatusFooter>`: a top row with the model on the left and the context usage (`506/128k context`) justified to the right edge, and a bottom `? for shortcuts` row (the shortcuts move here from under the input box — the Claude Code layout).
   - **Thinking spinner: sparkle + token direction** — the spinner is now a cycling `✵`/`✳` sparkle (was a braille spinner) and the token count carries a `↓` arrow: `✵  Thinking (1s · ↓ 543 tokens · esc to interrupt)` — the exact Claude Code streaming line.
 
-  Bumps `@getloopscale/loopzero-tui ^0.36.0 → ^0.37.0`. Live-verified end-to-end against a real model turn.
+  Bumps `loopzero-tui ^0.36.0 → ^0.37.0`. Live-verified end-to-end against a real model turn.
 
 ## 1.17.2
 
@@ -1386,7 +1386,7 @@
   two-column box — LEFT: the `✻ Welcome to <app>` header, a little pixel mascot, the model, and the cwd
   (home tildeified); RIGHT: a `Tips for getting started` column and a `What's new` column — in Claude
   Code's warm coral border. It collapses to a single column (header + mascot + model + cwd) on narrow
-  terminals so nothing truncates. Built as a small custom `<Box>` banner because `@getloopscale/loopzero-tui`'s
+  terminals so nothing truncates. Built as a small custom `<Box>` banner because `loopzero-tui`'s
   `WelcomeBanner` caps its width at 60 cols, too narrow for the two-column layout. Live-verified in a real
   terminal. No new deps.
 
@@ -1394,13 +1394,13 @@
 
 ### Patch Changes
 
-- TUI surface adopts `@getloopscale/loopzero-tui@0.36.0` for the last mile of Claude-Code parity:
+- TUI surface adopts `loopzero-tui@0.36.0` for the last mile of Claude-Code parity:
 
   - **Thinking spinner shows the live token count + "esc to interrupt"** — the streaming hint is now the exact Claude Code shape `(Ns · N tokens · esc to interrupt)` (the scaffold passes the last turn's `totalTokens`), replacing the earlier `esc to cancel` with no count.
   - **Tighter assistant/tool alignment** — the `⏺` bullet's two-space gap now aligns assistant message rows with tool rows (from the theme), and `<AgentTimeline>` spacing between blocks reads cleaner.
   - **Errors render as a `<Notice variant="error">`** (`✗` marker) instead of a raw red line.
 
-  Bumps `@getloopscale/loopzero-tui ^0.35.0 → ^0.36.0`. Live-verified against a real model turn (`⠼  Thinking (1s · 510 tokens · esc to interrupt)`).
+  Bumps `loopzero-tui ^0.35.0 → ^0.36.0`. Live-verified against a real model turn (`⠼  Thinking (1s · 510 tokens · esc to interrupt)`).
 
 ## 1.16.0
 
@@ -1408,7 +1408,7 @@
 
 - TUI surface: a much closer Claude-Code look & feel out of the box.
 
-  - **Welcome banner** — `✻ Welcome to <app>` in Claude Code's warm accent, with a `/help for help · /clear to reset` tips line and the cwd, in a rounded box (via `@getloopscale/loopzero-tui`'s `WelcomeBanner`).
+  - **Welcome banner** — `✻ Welcome to <app>` in Claude Code's warm accent, with a `/help for help · /clear to reset` tips line and the cwd, in a rounded box (via `loopzero-tui`'s `WelcomeBanner`).
   - **Warm accent** — the theme accent is now Claude Code's coral `#d97757` (truecolor, degrades gracefully) instead of cyan: it colors the `✻`, the `⏺` assistant/tool markers, the box borders and the `>` prompt.
   - **Thinking spinner with personality** — while the agent streams, the spinner cycles whimsical status words (`Thinking · Pondering · Noodling · Percolating · Baking · Brewing · Simmering · Conjuring · Musing · Marinating`) and shimmers, with the elapsed seconds + `esc` hint (via `AgentStreaming`'s `phrases` + `shimmer`).
   - **Cleaner input** — a minimal `? for shortcuts` hint under the composer (the full keybinding list lives in the `?` panel), and an `Ask <app> anything…` placeholder.
@@ -1419,12 +1419,12 @@
 
 ### Patch Changes
 
-- TUI surface adopts `@getloopscale/loopzero-tui@0.35.0`, which closes the two gaps the previous scaffold worked around:
+- TUI surface adopts `loopzero-tui@0.35.0`, which closes the two gaps the previous scaffold worked around:
 
   - **Claude-Code bullet glyph `⏺`** restored in the theme (issue #40) — the assistant/tool marker now matches Claude Code exactly, with no scaffold change (it comes from the theme).
-  - **Real `<ApprovalPrompt>` choice bar** for HITL (issue #41). The scaffolded `tui/App.tsx` now wraps its tree in `<InkInputProvider>` (bridges Ink's stdin to the library's interactive surfaces) and renders `@getloopscale/loopzero-tui`'s `<ApprovalPrompt>` — an `Allow once / Allow always / Reject` choice bar navigable with ←/→ + Enter — in place of the earlier Ink-native `[y]/[n]` prompt. Maps the choice to `agent.approve(approvalId, { approved: decision !== 'reject' })` and remembers settled ids so the standalone gate part stops re-showing. Live-verified end-to-end against a real model turn: navigate → commit → the gated tool runs → the agent continues → the prompt clears.
+  - **Real `<ApprovalPrompt>` choice bar** for HITL (issue #41). The scaffolded `tui/App.tsx` now wraps its tree in `<InkInputProvider>` (bridges Ink's stdin to the library's interactive surfaces) and renders `loopzero-tui`'s `<ApprovalPrompt>` — an `Allow once / Allow always / Reject` choice bar navigable with ←/→ + Enter — in place of the earlier Ink-native `[y]/[n]` prompt. Maps the choice to `agent.approve(approvalId, { approved: decision !== 'reject' })` and remembers settled ids so the standalone gate part stops re-showing. Live-verified end-to-end against a real model turn: navigate → commit → the gated tool runs → the agent continues → the prompt clears.
 
-  Bumps `@getloopscale/loopzero-tui ^0.34.0 → ^0.35.0`.
+  Bumps `loopzero-tui ^0.34.0 → ^0.35.0`.
 
 ## 1.15.0
 
@@ -1433,25 +1433,25 @@
 - TUI surface: **human-in-the-loop approval** for gated tools. The default agent now ships a demo
   side-effecting tool (`send_notification`) gated via `.approval('send_notification', …)`; ask the agent to
   "notify me that …" and the run pauses. The scaffolded `tui/App.tsx` surfaces the pending gate with
-  `@getloopscale/loopzero-tui`'s new `findPendingApproval(agent.thread)` and shows an approval prompt in place of the
+  `loopzero-tui`'s new `findPendingApproval(agent.thread)` and shows an approval prompt in place of the
   composer — `[y] allow · [n] reject` — settling it via `agent.approve(approvalId, { approved })`, then
   clearing once answered. The whole gate is real: the SDK genuinely parks the tool until you decide, the
   tool runs on approve and is skipped on reject. Live-verified end-to-end against a real model turn. Bumps
-  `@getloopscale/loopzero-tui ^0.33.0 → ^0.34.0` (adds `findPendingApproval` + `PendingApproval`). (The prompt is
-  Ink-native — `@getloopscale/loopzero-tui`'s `ApprovalPrompt` component targets its own renderer's input system, which
+  `loopzero-tui ^0.33.0 → ^0.34.0` (adds `findPendingApproval` + `PendingApproval`). (The prompt is
+  Ink-native — `loopzero-tui`'s `ApprovalPrompt` component targets its own renderer's input system, which
   the plain-Ink scaffold does not run.)
 
 ## 1.14.1
 
 ### Patch Changes
 
-- Bump the default template's pins to the releases that carry the per-turn usage metadata the TUI footer reads end-to-end: `loopzero ^0.43.0 → ^0.43.1` and `@getloopscale/loopzero-agents ^0.42.0 → ^0.43.0`. Without this, a fresh scaffold installed `@getloopscale/loopzero-agents@0.42.x` whose stream did not ride usage on the finish chunk, so the footer's tokens/cost stayed blank against a real model turn. Now the whole chain — translator emits `messageMetadata` → `readUIMessageStream` lands it on `UIMessage.metadata` → `readTurnUsage` → `AppStatusBar` — ships from published bits.
+- Bump the default template's pins to the releases that carry the per-turn usage metadata the TUI footer reads end-to-end: `loopzero ^0.43.0 → ^0.43.1` and `loopzero-agents ^0.42.0 → ^0.43.0`. Without this, a fresh scaffold installed `loopzero-agents@0.42.x` whose stream did not ride usage on the finish chunk, so the footer's tokens/cost stayed blank against a real model turn. Now the whole chain — translator emits `messageMetadata` → `readUIMessageStream` lands it on `UIMessage.metadata` → `readTurnUsage` → `AppStatusBar` — ships from published bits.
 
 ## 1.14.0
 
 ### Minor Changes
 
-- TUI surface: Claude-Code interaction parity in the scaffolded `tui/App.tsx`. The composer already carried the primitives from `@getloopscale/loopzero-tui`; the app now wires the full set:
+- TUI surface: Claude-Code interaction parity in the scaffolded `tui/App.tsx`. The composer already carried the primitives from `loopzero-tui`; the app now wires the full set:
 
   - **Keyboard-help panel** — `?` on an empty line (or `/help`) toggles a `KeyboardHelp` overlay listing every shortcut (`DEFAULT_COMPOSER_SHORTCUTS`).
   - **Ctrl+C two-step quit** — a single press cancels a running turn or arms the exit (`Press Ctrl+C again to quit`); a second press quits. `tui/main.tsx` now renders with `exitOnCtrlC: false` so the app owns the key.
@@ -1464,7 +1464,7 @@
 
 ### Minor Changes
 
-- TUI surface: the status-bar footer now shows **real tokens and cost**, not just `model · cwd`. Bumped `@getloopscale/loopzero-tui ^0.32.0 → ^0.33.0` and wired the scaffolded `tui/App.tsx` to read each turn's usage off `useAgent().thread` (via `readTurnUsage`) — rendering the current turn's context tokens against the model's window (`12.3k/128k`) plus the summed session cost (`cost ~$0.01`). The window denominator is a new `AGENT.contextWindow` field in `shared/agent.ts` (a model property you set when you change models — 128k for gpt-4o-mini). The footer is now `model · cwd · tokens · cost · state`, the Claude-Code shape. Requires `@getloopscale/loopzero-tui ^0.33.0`.
+- TUI surface: the status-bar footer now shows **real tokens and cost**, not just `model · cwd`. Bumped `loopzero-tui ^0.32.0 → ^0.33.0` and wired the scaffolded `tui/App.tsx` to read each turn's usage off `useAgent().thread` (via `readTurnUsage`) — rendering the current turn's context tokens against the model's window (`12.3k/128k`) plus the summed session cost (`cost ~$0.01`). The window denominator is a new `AGENT.contextWindow` field in `shared/agent.ts` (a model property you set when you change models — 128k for gpt-4o-mini). The footer is now `model · cwd · tokens · cost · state`, the Claude-Code shape. Requires `loopzero-tui ^0.33.0`.
 
 ## 1.12.0
 
@@ -1472,19 +1472,19 @@
 
 - Scaffolds now work + look right on every surface:
 
-  - **SDK compatibility fixed (all surfaces).** The default template pinned a stale `@getloopscale/loopzero-sdk ^2.25.0` while `loopzero@0.43.0` peers `^4.0.1` — every freshly-scaffolded app installed an incompatible SDK 2.x. Bumped to `^4.0.1`, plus `@getloopscale/ui ^0.14.0 → ^0.26.0` (the `@getloopscale/loopzero-ui@1.x` peer). Guarded by a regression test.
-  - **TUI surface: Claude-Code render.** `create-loopzero --surface tui` now renders via `<AgentTimeline>` — assistant turns as Markdown (headings, lists, fenced code → syntax-highlighted code blocks) and tool calls as collapsible cards (`⎿` output) — instead of plain text. Bumped `@getloopscale/loopzero-tui ^0.30.0 → ^0.32.0` and declared its `figlet`/`lowlight` peers (pnpm never auto-installs peers, so without them the TUI crashed at boot under pnpm). The app's own code + `@getloopscale/loopzero-tui` are ai-free (project `useAgent().thread` via `messagesToAgentEvents`); `ai` stays a dep only for loopzero's in-process agent runtime.
+  - **SDK compatibility fixed (all surfaces).** The default template pinned a stale `loopzero-sdk ^2.25.0` while `loopzero@0.43.0` peers `^4.0.1` — every freshly-scaffolded app installed an incompatible SDK 2.x. Bumped to `^4.0.1`, plus `@getloopscale/ui ^0.14.0 → ^0.26.0` (the `loopzero-ui@1.x` peer). Guarded by a regression test.
+  - **TUI surface: Claude-Code render.** `create-loopzero --surface tui` now renders via `<AgentTimeline>` — assistant turns as Markdown (headings, lists, fenced code → syntax-highlighted code blocks) and tool calls as collapsible cards (`⎿` output) — instead of plain text. Bumped `loopzero-tui ^0.30.0 → ^0.32.0` and declared its `figlet`/`lowlight` peers (pnpm never auto-installs peers, so without them the TUI crashed at boot under pnpm). The app's own code + `loopzero-tui` are ai-free (project `useAgent().thread` via `messagesToAgentEvents`); `ai` stays a dep only for loopzero's in-process agent runtime.
   - **Clean start.** The default agent tools import `tool` from the `loopzero/server/define` sub-path instead of the deprecated umbrella `loopzero/server`, so the TUI boots without a deprecation warning.
 
 ## 1.11.2
 
 ### Patch Changes
 
-- f61b77f: Adopt `@getloopscale/loopzero-sdk@3.x` (SE36 uniform `X.create()` API).
+- f61b77f: Adopt `loopzero-sdk@3.x` (SE36 uniform `X.create()` API).
 
-  SDK v3.0 removed the standalone factory functions in favor of static `X.create()` namespace methods. The `@getloopscale/loopzero-agents` bridge now binds the new names — `Tool.create` (was `defineTool`), `SkillReadTool.create` (was `defineSkillReadTool`), `Retry.create` (was `withRetry`) — and the scaffold's code-defined skill uses `Skill.create` (was `createSkill`). While migrating, the tool-handler wrapper (`withRunContext`) was fixed to forward the **full** tool `ctx` — the SE12 `messages` transcript projection was being dropped, which would have silently broken a tool that reads the turn transcript; the handler types now track the SDK's canonical `CustomTool['handler']` instead of a hand-maintained duplicate.
+  SDK v3.0 removed the standalone factory functions in favor of static `X.create()` namespace methods. The `loopzero-agents` bridge now binds the new names — `Tool.create` (was `defineTool`), `SkillReadTool.create` (was `defineSkillReadTool`), `Retry.create` (was `withRetry`) — and the scaffold's code-defined skill uses `Skill.create` (was `createSkill`). While migrating, the tool-handler wrapper (`withRunContext`) was fixed to forward the **full** tool `ctx` — the SE12 `messages` transcript projection was being dropped, which would have silently broken a tool that reads the turn transcript; the handler types now track the SDK's canonical `CustomTool['handler']` instead of a hand-maintained duplicate.
 
-  **Breaking (peer requirement):** `loopzero` and `@getloopscale/loopzero-agents` now require `@getloopscale/loopzero-sdk >= 3.5.0` (and `@getloopscale/loopzero-sdk-tools >= 0.9.1`, the SE36-migrated build). Apps on `@getloopscale/loopzero-sdk@2.x` must upgrade — run `npx @getloopscale/loopzero-codemod-sdk-3-0 --write` to migrate app code that calls the old factories directly.
+  **Breaking (peer requirement):** `loopzero` and `loopzero-agents` now require `loopzero-sdk >= 3.5.0` (and `loopzero-sdk-tools >= 0.9.1`, the SE36-migrated build). Apps on `loopzero-sdk@2.x` must upgrade — run `npx loopzero-codemod-sdk-3-0 --write` to migrate app code that calls the old factories directly.
 
 ## 1.11.1
 
@@ -1556,7 +1556,7 @@
   `layout.tsx` composes `<Header/>`. `utils/`/`styles/`/`assets/` are documented as the convention but not
   shipped empty (YAGNI). No `main.tsx`/`index.js`/`pages/` — the entry is framework-owned and routes are
   files (Next.js-style). `--bare` drops `components/`+`hooks/`+`lib/` and rewrites `layout.tsx` to an
-  unstyled shell (also fixing a latent bare bug where `layout.tsx` imported the removed `@getloopscale/loopzero-ui`).
+  unstyled shell (also fixing a latent bare bug where `layout.tsx` imported the removed `loopzero-ui`).
 
 ## 1.8.0
 
@@ -1576,14 +1576,14 @@
   colocation), and `chat/` holds only the feature's modules. Grouping the feature in ONE folder — rather
   than scattering `hooks/` + `lib/` with a single file each — is feature-colocation that scales (a second
   feature becomes its own `<feature>/`). `docs/ARCHITECTURE.md` documents the split. `--bare` drops
-  `app/chat/` too (its files import `@getloopscale/loopzero-ui`, which bare removes).
+  `app/chat/` too (its files import `loopzero-ui`, which bare removes).
 
 ## 1.7.0
 
 ### Minor Changes
 
 - **Scaffold wires its skill in ONE call.** `agents/chat.ts` now uses just `.skills([dailyBriefingSkill])`
-  (requires `@getloopscale/loopzero-agents@^0.38.0`): registering the inline skill also auto-provisions the `skill_read`
+  (requires `loopzero-agents@^0.38.0`): registering the inline skill also auto-provisions the `skill_read`
   tool, so the separate `.tool(defineSkillReadTool([...]))` line + its import are gone. Same behaviour, half
   the wiring.
 
@@ -1593,7 +1593,7 @@
 
 - **Default scaffold registers its skill via `.skills([...])`, not just a read tool.** `agents/chat.ts`
   now wires the inline `dailyBriefingSkill` with `.skills([dailyBriefingSkill])` (requires
-  `@getloopscale/loopzero-agents@^0.37.0`), so the SDK lists the skill's name + description in the `<skills>` system-prompt
+  `loopzero-agents@^0.37.0`), so the SDK lists the skill's name + description in the `<skills>` system-prompt
   block automatically. The persona no longer hardcodes the skill name — the model discovers it from the
   block, then loads the body on demand via the `skill_read` tool (`defineSkillReadTool`). Removes the
   previous workaround (skill name repeated in the prompt).
@@ -1607,7 +1607,7 @@
 
   - **`react-router` was wrongly dropped** for tui/desktop. `loopzero` declares it a REQUIRED peer, so removing
     it broke `npm install` (unsatisfied peer). It is kept now (unused by tui/desktop, but the peer must resolve).
-  - **`ai` was missing** from the tui/desktop deps. It was transitive via `@getloopscale/loopzero-ui` (dropped for those
+  - **`ai` was missing** from the tui/desktop deps. It was transitive via `loopzero-ui` (dropped for those
     surfaces), but the unified client (`useAgent` / `createAgentClient`) consumes the `ai` UIMessageStream
     reader at runtime. Declared explicitly now.
   - **`JSX.Element` → `ReactElement`** in the Ink `App.tsx` template. React 19 removed the global `JSX`
@@ -1650,13 +1650,13 @@
 - 25f7723: Fix (#79): the shipped `loopzero-agents` skill doc taught the wrong `defineAgentTool` signature —
   `{ input, execute }` returning an object. The real API (`DefineAgentToolSpec`) is
   `{ inputSchema, handler }` where `handler` returns a **string**; a user copying the doc got code
-  that failed `tsc`. Corrected the example, fixed a stale `@getloopscale/loopzero-sdk-tools` tool name in the
+  that failed `tsc`. Corrected the example, fixed a stale `loopzero-sdk-tools` tool name in the
   "you are here" map (`createSearchTool` → `createSearchTextTool`/`createGlobTool`/`createShellTool`),
   and added a regression guard test that asserts the doc's `defineAgentTool` block uses `inputSchema` +
   `handler` (fail-closed on future drift).
-- 6a91f17: Fix (#81): `defineAgent({ tools })` now type-accepts the `@getloopscale/loopzero-sdk` `CustomTool` that `defineAgentTool` and every `@getloopscale/loopzero-sdk-tools` factory return (previously `CustomTool` was not assignable to the internal `CompiledTool`, so the documented tool pattern failed `tsc` even though it ran). The `tools` field is typed `readonly CustomTool[]` and normalized to `CompiledTool` at compile.
+- 6a91f17: Fix (#81): `defineAgent({ tools })` now type-accepts the `loopzero-sdk` `CustomTool` that `defineAgentTool` and every `loopzero-sdk-tools` factory return (previously `CustomTool` was not assignable to the internal `CompiledTool`, so the documented tool pattern failed `tsc` even though it ran). The `tools` field is typed `readonly CustomTool[]` and normalized to `CompiledTool` at compile.
 
-  Fix (#80): the `create-loopzero` default template now type-checks, builds, AND renders on a fresh scaffold. `app/page.tsx` was migrated to the `@getloopscale/loopzero-ui@1.0.0` auto-dispatch chat API (`ChatMessage` takes a `UIMessage` and renders its parts; the old manual `Message`/`ToolCallCard` flatten is gone), the template ships `@types/node` + `experimentalDecorators`/`emitDecoratorMetadata` (so tool handlers and the `@Agent` class surface type-check), and a jsdom render test (`app/page.test.tsx`) guards against future `@getloopscale/loopzero-ui` drift. A pristine scaffold now passes `tsc --noEmit` with 0 errors (was 7).
+  Fix (#80): the `create-loopzero` default template now type-checks, builds, AND renders on a fresh scaffold. `app/page.tsx` was migrated to the `loopzero-ui@1.0.0` auto-dispatch chat API (`ChatMessage` takes a `UIMessage` and renders its parts; the old manual `Message`/`ToolCallCard` flatten is gone), the template ships `@types/node` + `experimentalDecorators`/`emitDecoratorMetadata` (so tool handlers and the `@Agent` class surface type-check), and a jsdom render test (`app/page.test.tsx`) guards against future `loopzero-ui` drift. A pristine scaffold now passes `tsc --noEmit` with 0 errors (was 7).
 
 ## 1.0.16
 
@@ -1668,16 +1668,16 @@
     already-lowered JSON-Schema tool through the SDK's `defineTool` (which expects a live Zod schema).
     It now routes by `inputSchema` shape — Zod schema → `defineTool`; already-SDK-ready `CustomTool`
     (JSON-Schema `inputSchema`) → forwarded raw. Regression test + confirmed minimal repro.
-  - **Fresh scaffold failed to start** (`ERR_PACKAGE_PATH_NOT_EXPORTED` on `@getloopscale/loopzero-sdk/compaction`):
-    the default template pinned `@getloopscale/loopzero-sdk@^1.1.0`, below the `@getloopscale/loopzero-agents@0.30.0` peer floor
+  - **Fresh scaffold failed to start** (`ERR_PACKAGE_PATH_NOT_EXPORTED` on `loopzero-sdk/compaction`):
+    the default template pinned `loopzero-sdk@^1.1.0`, below the `loopzero-agents@0.30.0` peer floor
     (`>= 2.13.0`). Bumped the template + fixture pins to `^2.13.0`.
 
 ## 1.0.15
 
 ### Patch Changes
 
-- Default template now boots end-to-end. Pinned `loopzero` to `^0.6.0` and `zod` to `^4.0.0` (the framework requires zod 4 / `z.url()` — apps previously crashed at config load with `z.url is not a function`). Aligned `@getloopscale/loopzero-ui` to `^0.14.0`, fixing the `ERESOLVE` peer conflict that aborted `npm install` on a fresh scaffold. Added `pnpm.onlyBuiltDependencies` so pnpm 11 pre-approves native build scripts.
-- Default template is the agent chat surface (`@getloopscale/loopzero-ui` chat thread + a streaming `chat.ts` wired to `@getloopscale/loopzero-sdk`).
+- Default template now boots end-to-end. Pinned `loopzero` to `^0.6.0` and `zod` to `^4.0.0` (the framework requires zod 4 / `z.url()` — apps previously crashed at config load with `z.url is not a function`). Aligned `loopzero-ui` to `^0.14.0`, fixing the `ERESOLVE` peer conflict that aborted `npm install` on a fresh scaffold. Added `pnpm.onlyBuiltDependencies` so pnpm 11 pre-approves native build scripts.
+- Default template is the agent chat surface (`loopzero-ui` chat thread + a streaming `chat.ts` wired to `loopzero-sdk`).
 
 ## 0.4.0-beta.0
 
@@ -1689,15 +1689,15 @@
 
 ### Patch Changes
 
-- **Template pins bumped to stable** — `loopzero` `^0.1.0-alpha.16` → `^0.2.0`, `@getloopscale/loopzero-sdk` `^1.2.0` → `^1.3.0`, `@getloopscale/loopzero-ui` `^0.12.0-next.0` → `^0.12.0` across all 5 templates. Strangers now scaffold against current stable releases.
+- **Template pins bumped to stable** — `loopzero` `^0.1.0-alpha.16` → `^0.2.0`, `loopzero-sdk` `^1.2.0` → `^1.3.0`, `loopzero-ui` `^0.12.0-next.0` → `^0.12.0` across all 5 templates. Strangers now scaffold against current stable releases.
 - **`default/server/routes/chat.ts`** — model id prefixed with provider namespace (`openai/gpt-4o-mini` instead of bare `gpt-4o-mini`) so OpenRouter routing resolves correctly. Without the prefix the SDK fell back to a stub response.
-- **`default/app/page.tsx`** TS errors fixed — `AgentErrorCard` `kind="model"` → `kind="tool-failure"`, `description=` → `detail=`, `action=` → `actions=` (real props from `@getloopscale/loopzero-ui >= 0.12.0`). `QuickAction.label` narrowed to `string` before `handleSubmit()`.
+- **`default/app/page.tsx`** TS errors fixed — `AgentErrorCard` `kind="model"` → `kind="tool-failure"`, `description=` → `detail=`, `action=` → `actions=` (real props from `loopzero-ui >= 0.12.0`). `QuickAction.label` narrowed to `string` before `handleSubmit()`.
 - **`default/server/crons/cleanup-conversations.ts`** — dropped non-existent `CronContext.log` for plain `console.info` JSON lines; typed `entries: Dirent[]` for `node:fs` strict mode.
 - **All 5 templates devDeps** — added `@types/node ^22.10.0` (resolves missing module errors).
 
 ### Why
 
-`/dogfood-stranger` run 2026-05-30 surfaced 7 TS errors on a freshly scaffolded `default` project + a CRITICAL chat path failure (SDK returned canned response instead of calling the real provider). Root cause: bare model id + stale alpha pins incompatible with current `@getloopscale/loopzero-sdk` / `@getloopscale/loopzero-ui` releases. This patch fixes both at the template source.
+`/dogfood-stranger` run 2026-05-30 surfaced 7 TS errors on a freshly scaffolded `default` project + a CRITICAL chat path failure (SDK returned canned response instead of calling the real provider). Root cause: bare model id + stale alpha pins incompatible with current `loopzero-sdk` / `loopzero-ui` releases. This patch fixes both at the template source.
 
 ## 0.2.0
 
@@ -1712,7 +1712,7 @@
   - **`loopzero` framework** (loopzero/packages/loopzero):
     - `vite-plugin/loopzeroui-detect.ts` refatorado: substituído `createRequire(...).resolve()` por filesystem walk + leitura de `package.json:exports[subpath]`. **Resolve EC-S4 root cause** (Page não hidratava) — Chrome MCP confirmou `<main>`, `<header>`, `<textarea>` agora renderizam.
     - `vite-plugin/auto-detect.ts` refatorado: mesma técnica filesystem walk (eliminação de `createRequire`).
-    - D13 invariant gated por `tests/integration/no-require-on-esm-only-deps.test.ts` (2 BDD it()) — previne regressão de require em `@getloopscale/loopzero-ui` (ESM-only by design).
+    - D13 invariant gated por `tests/integration/no-require-on-esm-only-deps.test.ts` (2 BDD it()) — previne regressão de require em `loopzero-ui` (ESM-only by design).
     - Playwright spec `tests/e2e/scaffold-page-hydrates.spec.ts` (4 BDD it()) — required CI check para hydration regression.
 
   ADRs:
@@ -1727,17 +1727,17 @@
   - `defineAgentEndpoint({ handler })` (`loopzero/server`) — sugar over `defineRoute` that turns an `async *handler(): AsyncGenerator<AgentEvent>` into a Server-Sent Events response. Standards-compliant `text/event-stream` framing; respects `request.signal` for prompt cancellation; emits a final `{ type: 'error', message }` event when the generator throws.
   - `useAgentStream(path, options?)` (`loopzero/client`) — React hook returning `{ events, status, send, abort, reset }`. Transport is `fetch + ReadableStream` (not `EventSource` — POST + body required). Cleans up on unmount (StrictMode-safe).
   - `consumeAgentStream(path, options)` + `parseSSEChunk(line)` (`loopzero/client`) — the pure primitive the hook glues, exposed for non-React consumers and for tests.
-  - Runtime `AgentEvent` discriminated union (`message | tool_call | tool_result | error`) exported from `loopzero/server` and `loopzero/client`. Server emits, client consumes — no cross-package type coupling with `@getloopscale/loopzero-ui`.
-  - Auto-injection of `@getloopscale/loopzero-ui` in the dev/build pipeline: when the user's project declares `@getloopscale/loopzero-ui` as a dependency and the package resolves, the Vite plugin emits `import '@getloopscale/loopzero-ui/styles.css'`, `import '@getloopscale/loopzero-ui/fonts.css'` (or `fonts-cdn.css` when configured), and wraps `RouterProvider` in `<LoopZeroUIProvider theme={{ defaultTheme }}>`. New optional `ui` field in `loopzero.config.ts` (`false | { theme, fonts }`) for opt-out and theme selection. Conservative detection: package must be declared in `package.json` AND resolvable — prevents false positives in monorepos.
+  - Runtime `AgentEvent` discriminated union (`message | tool_call | tool_result | error`) exported from `loopzero/server` and `loopzero/client`. Server emits, client consumes — no cross-package type coupling with `loopzero-ui`.
+  - Auto-injection of `loopzero-ui` in the dev/build pipeline: when the user's project declares `loopzero-ui` as a dependency and the package resolves, the Vite plugin emits `import 'loopzero-ui/styles.css'`, `import 'loopzero-ui/fonts.css'` (or `fonts-cdn.css` when configured), and wraps `RouterProvider` in `<LoopZeroUIProvider theme={{ defaultTheme }}>`. New optional `ui` field in `loopzero.config.ts` (`false | { theme, fonts }`) for opt-out and theme selection. Conservative detection: package must be declared in `package.json` AND resolvable — prevents false positives in monorepos.
 
   **`create-loopzero`** (`0.1.0-alpha.2`)
-  - Default template now scaffolds an **agent surface**: `app/page.tsx` ships `AgentComposer` + `AgentTimeline` from `@getloopscale/loopzero-ui`, `server/routes/chat.ts` is a mock SSE endpoint emitting three `AgentEvent`s. Replace the mock with your real LLM provider.
+  - Default template now scaffolds an **agent surface**: `app/page.tsx` ships `AgentComposer` + `AgentTimeline` from `loopzero-ui`, `server/routes/chat.ts` is a mock SSE endpoint emitting three `AgentEvent`s. Replace the mock with your real LLM provider.
   - New `--bare` flag — skips the LoopZeroUI defaults for users who want a minimal scaffold. Atomic rollback: if the bare transform fails for any reason (filesystem perms etc.), the entire target directory is removed so no half-scaffolded project is left behind. `--bare` is only valid with `--template=default`.
-  - `@getloopscale/loopzero-ui ^0.1.0-next.0` is now a direct dependency of the default template.
+  - `loopzero-ui ^0.1.0-next.0` is now a direct dependency of the default template.
 
 - ee1b596: **0.2.0 — Exit alpha + enforcement cutover (CSRF strict + CSP enforce).**
 
-  This release ends the `0.1.0-alpha.*` series and ships LoopZero's first `minor` on the `latest` npm tag. It combines the maturity work consolidated under the macro-roadmap convergence list (items #1-#6 done: scaffold + agent surface + canonical chat via `@getloopscale/loopzero-sdk` + `defineAgentTool` + `streamAgentRun` + `createConversationHistory` + example `full-stack-agent`) with the security defaults flip previously planned as 0.3.0 (commit `3ee9dac`).
+  This release ends the `0.1.0-alpha.*` series and ships LoopZero's first `minor` on the `latest` npm tag. It combines the maturity work consolidated under the macro-roadmap convergence list (items #1-#6 done: scaffold + agent surface + canonical chat via `loopzero-sdk` + `defineAgentTool` + `streamAgentRun` + `createConversationHistory` + example `full-stack-agent`) with the security defaults flip previously planned as 0.3.0 (commit `3ee9dac`).
 
   **BREAKING (per pre-1.0 semver — `minor` = breaking until 1.0):**
   - `config.security.csrf` default flipped from `'warn'` → **`'strict'`**. Every non-GET request without the `X-LoopZero-Action: 1` header now returns 403 `CSRF_INVALID`. The framework's own `useAgentStream` already attaches this header (`packages/loopzero/src/client/agent-stream-core.ts:75`); custom fetchers, raw `<form>` posts, third-party clients, and curl-based integrations must attach the header explicitly or set `csrf: 'warn'` / `csrf: 'off'` in `defineConfig` during migration.
@@ -1813,7 +1813,7 @@
 
   Also bumps the template's `loopzero` pin to `^0.1.0-alpha.4` so freshly scaffolded projects pick up this hotfix.
 
-- ee1b596: Bump `@getloopscale/loopzero-ui` pin em templates de `^0.11.0-next.0` para `^0.12.0-next.0` (alinha com npm dist-tag latest pós-T1.1).
+- ee1b596: Bump `loopzero-ui` pin em templates de `^0.11.0-next.0` para `^0.12.0-next.0` (alinha com npm dist-tag latest pós-T1.1).
 - ee1b596: **Template default chat.ts: surface provider errors as AgentEvent `error`.**
 
   Pre-fix: `streamAgentRun(run)` could silently close SSE when SDK throws on
@@ -1833,7 +1833,7 @@
 
   Stranger executando `npx create-loopzero my-app && cd my-app && pnpm install && pnpm dev` agora funciona end-to-end sem `pnpm approve-builds` interactive prompt.
 
-- ee1b596: **Template SDK bump → `@getloopscale/loopzero-sdk@^1.2.0` (D14 fault injection available).**
+- ee1b596: **Template SDK bump → `loopzero-sdk@^1.2.0` (D14 fault injection available).**
 
   New scaffolds get the SDK with `LOOPZERO_TEST_RESPONSE_OVERRIDE` fault-injection seam built in. Documented in the SDK's `docs.md` § "Test fault injection (v1.22+)". Use in `dogfood-stranger` Phase 13 (rate-limit chaos) for zero-cost / zero-quota-burn deterministic 429 / 5xx / 401 scenarios.
 
@@ -1900,7 +1900,7 @@
 
 ### Patch Changes
 
-- **Template SDK bump → `@getloopscale/loopzero-sdk@^1.2.0` (D14 fault injection available).**
+- **Template SDK bump → `loopzero-sdk@^1.2.0` (D14 fault injection available).**
 
   New scaffolds get the SDK with `LOOPZERO_TEST_RESPONSE_OVERRIDE` fault-injection seam built in. Documented in the SDK's `docs.md` § "Test fault injection (v1.22+)". Use in `dogfood-stranger` Phase 13 (rate-limit chaos) for zero-cost / zero-quota-burn deterministic 429 / 5xx / 401 scenarios.
 
@@ -1945,7 +1945,7 @@
 
 ### Patch Changes
 
-- Bump `@getloopscale/loopzero-ui` pin em templates de `^0.11.0-next.0` para `^0.12.0-next.0` (alinha com npm dist-tag latest pós-T1.1).
+- Bump `loopzero-ui` pin em templates de `^0.11.0-next.0` para `^0.12.0-next.0` (alinha com npm dist-tag latest pós-T1.1).
 
 ## 0.1.0-alpha.6
 
@@ -1960,7 +1960,7 @@
   - **`loopzero` framework** (loopzero/packages/loopzero):
     - `vite-plugin/loopzeroui-detect.ts` refatorado: substituído `createRequire(...).resolve()` por filesystem walk + leitura de `package.json:exports[subpath]`. **Resolve EC-S4 root cause** (Page não hidratava) — Chrome MCP confirmou `<main>`, `<header>`, `<textarea>` agora renderizam.
     - `vite-plugin/auto-detect.ts` refatorado: mesma técnica filesystem walk (eliminação de `createRequire`).
-    - D13 invariant gated por `tests/integration/no-require-on-esm-only-deps.test.ts` (2 BDD it()) — previne regressão de require em `@getloopscale/loopzero-ui` (ESM-only by design).
+    - D13 invariant gated por `tests/integration/no-require-on-esm-only-deps.test.ts` (2 BDD it()) — previne regressão de require em `loopzero-ui` (ESM-only by design).
     - Playwright spec `tests/e2e/scaffold-page-hydrates.spec.ts` (4 BDD it()) — required CI check para hydration regression.
 
   ADRs:
@@ -1987,13 +1987,13 @@
   - `defineAgentEndpoint({ handler })` (`loopzero/server`) — sugar over `defineRoute` that turns an `async *handler(): AsyncGenerator<AgentEvent>` into a Server-Sent Events response. Standards-compliant `text/event-stream` framing; respects `request.signal` for prompt cancellation; emits a final `{ type: 'error', message }` event when the generator throws.
   - `useAgentStream(path, options?)` (`loopzero/client`) — React hook returning `{ events, status, send, abort, reset }`. Transport is `fetch + ReadableStream` (not `EventSource` — POST + body required). Cleans up on unmount (StrictMode-safe).
   - `consumeAgentStream(path, options)` + `parseSSEChunk(line)` (`loopzero/client`) — the pure primitive the hook glues, exposed for non-React consumers and for tests.
-  - Runtime `AgentEvent` discriminated union (`message | tool_call | tool_result | error`) exported from `loopzero/server` and `loopzero/client`. Server emits, client consumes — no cross-package type coupling with `@getloopscale/loopzero-ui`.
-  - Auto-injection of `@getloopscale/loopzero-ui` in the dev/build pipeline: when the user's project declares `@getloopscale/loopzero-ui` as a dependency and the package resolves, the Vite plugin emits `import '@getloopscale/loopzero-ui/styles.css'`, `import '@getloopscale/loopzero-ui/fonts.css'` (or `fonts-cdn.css` when configured), and wraps `RouterProvider` in `<LoopZeroUIProvider theme={{ defaultTheme }}>`. New optional `ui` field in `loopzero.config.ts` (`false | { theme, fonts }`) for opt-out and theme selection. Conservative detection: package must be declared in `package.json` AND resolvable — prevents false positives in monorepos.
+  - Runtime `AgentEvent` discriminated union (`message | tool_call | tool_result | error`) exported from `loopzero/server` and `loopzero/client`. Server emits, client consumes — no cross-package type coupling with `loopzero-ui`.
+  - Auto-injection of `loopzero-ui` in the dev/build pipeline: when the user's project declares `loopzero-ui` as a dependency and the package resolves, the Vite plugin emits `import 'loopzero-ui/styles.css'`, `import 'loopzero-ui/fonts.css'` (or `fonts-cdn.css` when configured), and wraps `RouterProvider` in `<LoopZeroUIProvider theme={{ defaultTheme }}>`. New optional `ui` field in `loopzero.config.ts` (`false | { theme, fonts }`) for opt-out and theme selection. Conservative detection: package must be declared in `package.json` AND resolvable — prevents false positives in monorepos.
 
   **`create-loopzero`** (`0.1.0-alpha.2`)
-  - Default template now scaffolds an **agent surface**: `app/page.tsx` ships `AgentComposer` + `AgentTimeline` from `@getloopscale/loopzero-ui`, `server/routes/chat.ts` is a mock SSE endpoint emitting three `AgentEvent`s. Replace the mock with your real LLM provider.
+  - Default template now scaffolds an **agent surface**: `app/page.tsx` ships `AgentComposer` + `AgentTimeline` from `loopzero-ui`, `server/routes/chat.ts` is a mock SSE endpoint emitting three `AgentEvent`s. Replace the mock with your real LLM provider.
   - New `--bare` flag — skips the LoopZeroUI defaults for users who want a minimal scaffold. Atomic rollback: if the bare transform fails for any reason (filesystem perms etc.), the entire target directory is removed so no half-scaffolded project is left behind. `--bare` is only valid with `--template=default`.
-  - `@getloopscale/loopzero-ui ^0.1.0-next.0` is now a direct dependency of the default template.
+  - `loopzero-ui ^0.1.0-next.0` is now a direct dependency of the default template.
 
 ## [Unreleased]
 

@@ -84,8 +84,8 @@ describe('Docker Adapter', () => {
     }
   })
 
-  // #1069 — `npx loopzero build` resolved the unrelated npm package `loopzero` (a design-tokens tool) from
-  // the registry, installed it inside the image build and ran it. The installed bin is `loopzero`.
+  // #1069 — `npx <bin> build` looks the bin name up in the registry when nothing local answers to it,
+  // and the unscoped name is not this framework's package. The image runs the installed bin by path.
   it.each(['pnpm-lock.yaml', 'package-lock.json', 'yarn.lock'])(
     'builds and starts with the installed loopzero bin, never a registry lookup (%s)',
     async (lockfile) => {
@@ -95,7 +95,7 @@ describe('Docker Adapter', () => {
       try {
         await dockerCommand()
         const content = readFileSync(join(dir, 'Dockerfile'), 'utf-8')
-        expect(content).not.toMatch(/\bloopzero (build|start)\b/)
+        expect(content).not.toMatch(/\bnpx loopzero (build|start)\b/)
         expect(content).not.toContain('"loopzero"')
         expect(content).toContain('RUN ./node_modules/.bin/loopzero build')
         expect(content).toContain('CMD ["./node_modules/.bin/loopzero", "start"]')

@@ -17,7 +17,7 @@ import { emitClientDts } from '../../packages/loopzero/src/vite-plugin/app-typed
  * decorator controller is BOTH served through the real `api-middleware` (scan →
  * swc → dispatch fall-through) AND surfaced typed in `.loopzero/client.d.ts` — the
  * full chain a `loopzero dev` user hits. The fixture lives under `packages/loopzero/`
- * so the swc-compiled controller's bare imports (`@getloopscale/loopzero-http`, `zod`) resolve.
+ * so the swc-compiled controller's bare imports (`loopzero-http`, `zod`) resolve.
  *
  * A real Vite dev server / browser boot is not runnable in this environment, so
  * the dev-server pipeline is exercised via its real seams: `createApiMiddleware`
@@ -38,7 +38,7 @@ const DIST_DIR = join(TEST_ROOT, '.loopzero')
 const CONTROLLER_SRC = `
 import 'reflect-metadata'
 import { z } from 'zod'
-import { Controller, Get, Post, Body, Param, Public } from '@getloopscale/loopzero-http'
+import { Controller, Get, Post, Body, Param, Public } from 'loopzero-http'
 
 const zCreate = z.object({ title: z.string().min(3) })
 const store = [{ id: 1, title: 'seed' }]

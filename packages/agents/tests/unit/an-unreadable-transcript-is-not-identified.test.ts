@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { transcriptPath } from '@getloopscale/loopzero-sdk/persistence'
+import { transcriptPath } from 'loopzero-sdk/persistence'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { planTranscriptGC, runTranscriptGC } from '../../src/session/gc/transcript-gc.js'
@@ -13,7 +13,7 @@ import { listSessions, protectedTranscriptPaths } from '../../src/session/sessio
  * loopzero#668 — "I could not read this transcript" and "this transcript belongs to nobody" are
  * opposite claims, and the listing collapsed them into one by falling back to the filename stem.
  *
- * Under `@getloopscale/loopzero-sdk` 5.x that stem is `sessionUuidFor(id)`, a one-way hash, so the fallback did
+ * Under `loopzero-sdk` 5.x that stem is `sessionUuidFor(id)`, a one-way hash, so the fallback did
  * not return a degraded id — it returned an identifier belonging to no session. Protection was then
  * looked up BY that id, so a session someone declared protected lost its protection.
  *

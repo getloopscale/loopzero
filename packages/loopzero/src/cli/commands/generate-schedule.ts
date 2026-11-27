@@ -131,7 +131,7 @@ function generateScheduleTemplate(name: string, chatSpecifier: string): string {
   return [
     `import { defineCron } from 'loopzero/server/cron'`,
     `import { resolveProvider } from 'loopzero/server/agent'`,
-    `import { streamAgentTurnInProcess } from '@getloopscale/loopzero-agents'`,
+    `import { streamAgentTurnInProcess } from 'loopzero-agents'`,
     ``,
     `import chat from '${chatSpecifier}'`,
     ``,

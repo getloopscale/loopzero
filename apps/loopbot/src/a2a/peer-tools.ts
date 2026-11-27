@@ -1,6 +1,6 @@
-import { createA2ATool } from '@getloopscale/loopzero-agents/a2a'
-import type { A2AToolConfig } from '@getloopscale/loopzero-agents/a2a'
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import { createA2ATool } from 'loopzero-agents/a2a'
+import type { A2AToolConfig } from 'loopzero-agents/a2a'
+import type { CustomTool } from 'loopzero-sdk'
 
 import type { A2APeer } from './a2a-settings.js'
 

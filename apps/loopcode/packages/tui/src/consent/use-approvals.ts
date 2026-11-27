@@ -1,4 +1,4 @@
-import type { SandboxPosture } from '@getloopscale/loopzero-agents/sandbox'
+import type { SandboxPosture } from 'loopzero-agents/sandbox'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import type { ApprovalMode } from './approval-mode.js'
@@ -11,7 +11,7 @@ import {
   settle,
   type ApprovalLedger,
   type UIMessageLike,
-} from '@getloopscale/loopzero-tui'
+} from 'loopzero-tui'
 
 /**
  * Drop settled entries whose message is no longer the last one. The toolkit keeps them until a

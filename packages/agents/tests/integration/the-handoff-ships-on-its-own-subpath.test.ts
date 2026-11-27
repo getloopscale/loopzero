@@ -1,5 +1,5 @@
 /**
- * `createHandoffConversation` ships from `@getloopscale/loopzero-agents/handoff`, not from the root entry (B-410).
+ * `createHandoffConversation` ships from `loopzero-agents/handoff`, not from the root entry (B-410).
  *
  * The root bundle sits about 2.6 KB under its 42 000-byte cap, and a conversation that hands off
  * between agents is an app-facing orchestrator most agents never import, so it gets its own subpath
@@ -14,7 +14,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const distDir = resolve(__dirname, '../../dist')
-const SPECIFIER = '@getloopscale/loopzero-agents/handoff'
+const SPECIFIER = 'loopzero-agents/handoff'
 const RELATIVE_IMPORT = /(?:from|import)\s*["']\.\/([^"']+\.js)["']/g
 
 /**
@@ -35,7 +35,7 @@ function rootGraph(): string[] {
 }
 
 describe('the handoff subpath', () => {
-  it('resolves @getloopscale/loopzero-agents/handoff through the package exports', async (ctx) => {
+  it('resolves loopzero-agents/handoff through the package exports', async (ctx) => {
     if (!existsSync(resolve(distDir, 'index.js'))) {
       ctx.skip()
       return

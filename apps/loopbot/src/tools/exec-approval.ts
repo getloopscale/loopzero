@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs'
 
-import { createApprovalGate, PermissionStore, type ApprovalLedger } from '@getloopscale/loopzero-agents/auth'
+import { createApprovalGate, PermissionStore, type ApprovalLedger } from 'loopzero-agents/auth'
 
 import { describeError } from '../control-plane/errors.js'
 import type { GeneralPlugin } from './general-plugin.js'

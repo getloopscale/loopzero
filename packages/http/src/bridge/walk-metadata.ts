@@ -93,7 +93,7 @@ function resolveBodySchema(
 
   // EC-4 relaxed: warn when @Body() has no schema and no paramtypes
   console.warn(
-    `[@getloopscale/loopzero-http] method ${String(propertyKey)} on ` +
+    `[loopzero-http] method ${String(propertyKey)} on ` +
       `${ControllerClass.name}: @Body() without explicit schema and ` +
       `emitDecoratorMetadata is not active. Body will be passed raw (no validation). ` +
       `Fix: use @Body(zodSchema) for validation without metadata emission.`,
@@ -147,7 +147,7 @@ export function walkControllerMetadata(ControllerClass: Function): WalkResult[] 
   // Q4: host captured but enforcement deferred to v0.2.0
   if (host) {
     console.warn(
-      `[@getloopscale/loopzero-http] @Controller host '${host}' captured but enforcement deferred to v0.2.0`,
+      `[loopzero-http] @Controller host '${host}' captured but enforcement deferred to v0.2.0`,
     )
   }
 

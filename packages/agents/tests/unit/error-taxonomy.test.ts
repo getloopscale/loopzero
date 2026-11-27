@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 /**
@@ -9,7 +9,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
  *
  * ## The defect
  *
- * `index.ts` re-exports `@getloopscale/loopzero-sdk/errors` and `/retry` whole, with the reason written down:
+ * `index.ts` re-exports `loopzero-sdk/errors` and `/retry` whole, with the reason written down:
  * without it the consumer was pushed into a PARALLEL hierarchy of five classes. The base was right.
  *
  * What was not right is that the framework did not obey it. Ten error classes under

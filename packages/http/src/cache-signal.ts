@@ -5,7 +5,7 @@
  * to signal that cached data is stale. The signals are collected in the request
  * context and consumed by the cache engine (when present).
  *
- * In standalone @getloopscale/loopzero-http (no full loopzero framework), signals are stored
+ * In standalone loopzero-http (no full loopzero framework), signals are stored
  * but not executed — no cache engine is wired. When loopzero is present, the
  * cache engine reads signals from the request context after the handler completes.
  *
@@ -27,7 +27,7 @@ export interface RevalidationSignal {
  *
  * @example
  * ```typescript
- * import { revalidateTag } from '@getloopscale/loopzero-http'
+ * import { revalidateTag } from 'loopzero-http'
  *
  * @Post()
  * async createTask(@Body(schema) body) {
@@ -46,7 +46,7 @@ export function revalidateTag(tag: string): void {
  *
  * @example
  * ```typescript
- * import { revalidatePath } from '@getloopscale/loopzero-http'
+ * import { revalidatePath } from 'loopzero-http'
  *
  * @Delete(':id')
  * async removeTask(@Param('id') id: string) {

@@ -15,7 +15,7 @@
  *   #366, credential gone   `error an error occurred while publishing X: E404 … PUT …`
  *   registration lag        `info X … is being published`, no error, and the GET 404s for minutes
  *
- * npm registers a version well after `publish` returns — 5m04s for `@getloopscale/loopzero-sdk-cache@1.0.2` on
+ * npm registers a version well after `publish` returns — 5m04s for `loopzero-sdk-cache@1.0.2` on
  * 2026-09-04 — so a read-only guard with any bounded budget reports the second as the first. The
  * publish already knows; this reads what it said.
  *
@@ -43,7 +43,7 @@ export function classifyFromPublishLog(log, pkg) {
  * Does this line name THIS package, rather than one whose name contains it?
  *
  * Substring matching is wrong here and the repository is the reason: `create-loopzero` contains
- * `loopzero`, and `@getloopscale/loopzero-agents-pty` contains `@getloopscale/loopzero-agents`. A substring test reports the
+ * `loopzero`, and `loopzero-agents-pty` contains `loopzero-agents`. A substring test reports the
  * publish of one package as evidence about another — and in the direction that matters, it reports
  * a package nobody published as written.
  *

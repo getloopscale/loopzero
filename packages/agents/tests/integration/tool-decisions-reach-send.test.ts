@@ -1,7 +1,7 @@
 /**
  * #1960 — the plumbing a durable approval needs from this package: `hitl.onDefer` reaches the HITL
  * plugin the SDK is given, and `toolDecisions` reaches `agent.send` on the real adapter path.
- * Only `@getloopscale/loopzero-sdk` is mocked.
+ * Only `loopzero-sdk` is mocked.
  */
 import 'reflect-metadata'
 
@@ -12,7 +12,7 @@ const h = vi.hoisted(() => ({
   create: undefined as Record<string, unknown> | undefined,
 }))
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Tool: { create: (spec: unknown) => spec },
   Agent: {
     getOrCreate: vi.fn(async (_id: string, opts: Record<string, unknown>) => {

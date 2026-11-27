@@ -38,8 +38,8 @@
  *
  * ## How this relates to `@Throttle()`
  *
- * `@Throttle()` / `@SkipThrottle()` in `@getloopscale/loopzero-http` store METADATA for the external
- * `@getloopscale/loopzero-plugin-rate-limit` to read; they enforce nothing on their own, and an app without that
+ * `@Throttle()` / `@SkipThrottle()` in `loopzero-http` store METADATA for the external
+ * `loopzero-plugin-rate-limit` to read; they enforce nothing on their own, and an app without that
  * plugin gets a decorator that reads like a limit and is one only if something else is installed.
  * `RateLimited(...)` is the opposite arrangement: it carries the limiter with it, so the line that
  * declares the budget is the line that enforces it. Use `@Throttle()` when that plugin owns your
@@ -54,8 +54,8 @@
  * `LoopZeroApp` and vanishes under `loopzero start`. The refusal — where the numbers actually decide
  * client behaviour — carries them.
  */
-import type { CanActivate, ExecutionContext } from '@getloopscale/loopzero-http'
-import { TooManyRequestsException } from '@getloopscale/loopzero-http'
+import type { CanActivate, ExecutionContext } from 'loopzero-http'
+import { TooManyRequestsException } from 'loopzero-http'
 
 import { resolveClientIpFromRequest, type TrustProxy } from './client-ip.js'
 import { createRouteRateLimiterWeb, type DeriveKeyRequestContext } from './rate-limit-per-route.js'
@@ -199,7 +199,7 @@ export function RateLimited(options: RateLimitedOptions): new () => CanActivate 
       if (limited) {
         // Thrown, not returned: `false` is the only thing a boolean can say, and it renders as 403
         // with the budget discarded. The exception carries both the status and the headers a client
-        // needs to back off — see `@getloopscale/loopzero-http`'s `HttpExceptionOptions.headers`.
+        // needs to back off — see `loopzero-http`'s `HttpExceptionOptions.headers`.
         throw new TooManyRequestsException(message, { headers })
       }
       return true

@@ -22,7 +22,7 @@
  * invents an entry point it never offered — `create-loopzero` failed exactly that way on the first
  * run, and reporting it would have been a defect in this script wearing the product's name.
  *
- * Peers are installed before importing. `@getloopscale/loopzero-agents/client/react` declares `react: >=18` as a
+ * Peers are installed before importing. `loopzero-agents/client/react` declares `react: >=18` as a
  * peer; without it the import fails for something the CONSUMER owes. Probing without peers accuses a
  * package of breaking the very contract it honours.
  *
@@ -69,8 +69,8 @@ const pkgs = readdirSync('packages', { withFileTypes: true })
 /**
  * Every publishable package, packed once, keyed by the name its manifest declares.
  *
- * MEASURED 2026-09-16 cutting `@getloopscale/loopzero-agents@14.5.0`: this gate runs BEFORE the publish step, and
- * `loopzero`'s `@getloopscale/loopzero-agents: workspace:^` packs to `^14.5.0` — a version the registry does not
+ * MEASURED 2026-09-16 cutting `loopzero-agents@14.5.0`: this gate runs BEFORE the publish step, and
+ * `loopzero`'s `loopzero-agents: workspace:^` packs to `^14.5.0` — a version the registry does not
  * have yet, by construction. `npm install` of that tarball then fails on a dependency the same run
  * is about to publish, and the release dies before publishing anything. 31 of 32 entry points
  * loaded; the one that did not was the meta-package waiting on its own sibling.
@@ -109,7 +109,7 @@ for (const dir of pkgs) {
       join(out, 'package.json'),
       JSON.stringify({ name: 'probe', private: true, type: 'module', version: '1.0.0' }),
     )
-    // PEERS TOO. `@getloopscale/loopzero-agents/client/react` declares `react: >=18` as a peer, and without it
+    // PEERS TOO. `loopzero-agents/client/react` declares `react: >=18` as a peer, and without it
     // the import fails for something the CONSUMER owes, not the package. Probing without peers
     // reports the package broken for honouring the contract it declared.
     const peers = peerSpecs(manifest, new Set(siblingTarballs.keys()))
@@ -117,7 +117,7 @@ for (const dir of pkgs) {
     // LINE, and prettier — which lint-staged runs before eslint, for exactly this reason — breaks a
     // long call across lines, leaving the directive on `execFileSync(` and the rule firing on
     // `'npm',` below it. Measured here: an orphaned directive at 83 and an unguarded call at 85.
-    // A `@getloopscale/loopzero-*` dependency this run also packs is installed FROM THAT TARBALL. Left to npm it
+    // A `loopzero-*` dependency this run also packs is installed FROM THAT TARBALL. Left to npm it
     // resolves from the registry, where the version does not exist until the publish step 50 lines
     // further down the workflow — see `siblingTarballs` above for the release this deadlocked.
     const siblings = Object.keys(manifest.dependencies ?? {})
@@ -157,7 +157,7 @@ for (const dir of pkgs) {
       try {
         // An entry may import an OPTIONAL peer or a peer of that peer. Install what is nobody's
         // fault but the consumer's and import again; `--legacy-peer-deps` because the specs are
-        // chosen here and the registry's `@getloopscale/loopzero-gateway` caps sdk below the host's floor.
+        // chosen here and the registry's `loopzero-gateway` caps sdk below the host's floor.
         const installed = new Set()
         for (;;) {
           try {

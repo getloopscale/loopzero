@@ -24,7 +24,7 @@ import { exportedSymbols } from '../../scripts/capability-map.mjs'
  * ## Why the verdict is demanded of the 38 that CROSS, and not of all 323
  *
  * A verdict exists to stop "nobody decided" from reading like "we decided it stays out". For a type
- * that does NOT cross, the consumer reaches it from `@getloopscale/loopzero-sdk` directly, and the question a
+ * that does NOT cross, the consumer reaches it from `loopzero-sdk` directly, and the question a
  * consumer actually hits — *is there a type I need and cannot name?* — is already derived, not
  * listed, by `every-public-type-crosses-the-barrel.test.ts`.
  *
@@ -123,7 +123,7 @@ let SURFACE: Surface
 describe('the root bar has a type half, and it is now visible', () => {
   beforeAll(() => {
     const sdkRoot = join(
-      dirname(require_.resolve('@getloopscale/loopzero-sdk/package.json')),
+      dirname(require_.resolve('loopzero-sdk/package.json')),
       'dist',
       'index.d.ts',
     )
@@ -169,7 +169,7 @@ describe('the root bar has a type half, and it is now visible', () => {
    *
    * A verdict naming a type that does not cross can mean the table rotted — somebody stopped
    * re-exporting the type and left the decision behind. It can also mean the INSTALLED SDK simply
-   * predates the type: this package declared a 5.3 floor for `@getloopscale/loopzero-sdk` when this was written
+   * predates the type: this package declared a 5.3 floor for `loopzero-sdk` when this was written
    * (it declares `^5.11.0` since 5.11.0), `HookApprovalGate` landed in `5.4.0`, and the
    * `dep-check / suite at the bottom of every declared range` leg installed that floor. There the
    * table was not stale; the environment was older than the table.

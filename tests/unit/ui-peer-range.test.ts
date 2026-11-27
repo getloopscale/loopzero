@@ -5,11 +5,11 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 /**
- * `loopzero`'s optional `@getloopscale/loopzero-ui` peer must accept the WHOLE line the canonical template pins.
+ * `loopzero`'s optional `loopzero-ui` peer must accept the WHOLE line the canonical template pins.
  *
  * ## The real defect this guard exists to catch
  *
- * V3-2 was born from an ERESOLVE: the peer was `^0.14.0` and the consumer adopted `@getloopscale/loopzero-ui@0.18.1`.
+ * V3-2 was born from an ERESOLVE: the peer was `^0.14.0` and the consumer adopted `loopzero-ui@0.18.1`.
  * npm is strict about optional-peer conflicts (pnpm is lenient, which is why the pnpm dogfood did not
  * catch it), so a freshly scaffolded `npx create-loopzero` failed `npm install`.
  *
@@ -69,18 +69,18 @@ function rangeAccepts(range: string, version: [number, number, number]): boolean
   return range.split('||').some((part) => caretAccepts(part, version))
 }
 
-describe('@getloopscale/loopzero-ui peer range (V3-2)', () => {
-  const range = loopZeroPkg.peerDependencies?.['@getloopscale/loopzero-ui']
-  const templatePin = /"@getloopscale\/loopzero-ui":\s*"([^"]+)"/.exec(templateTmpl)?.[1]
+describe('loopzero-ui peer range (V3-2)', () => {
+  const range = loopZeroPkg.peerDependencies?.['loopzero-ui']
+  const templatePin = /"loopzero-ui":\s*"([^"]+)"/.exec(templateTmpl)?.[1]
 
   it('test_ui_peer_is_declared', () => {
-    expect(range, '@getloopscale/loopzero-ui must remain an optional peer of loopzero').toBeTruthy()
+    expect(range, 'loopzero-ui must remain an optional peer of loopzero').toBeTruthy()
   })
 
   it('test_the_default_template_pins_a_single_caret', () => {
     // If the template pinned an open range (`*`, `>=1`), the coherence assertion below would have no
     // floor to compare against — and the scaffold could resolve anything.
-    expect(templatePin, 'the canonical template must declare @getloopscale/loopzero-ui').toBeTruthy()
+    expect(templatePin, 'the canonical template must declare loopzero-ui').toBeTruthy()
     expect(caretParts(templatePin!), `template pin is not a caret: ${templatePin}`).toBeTruthy()
   })
 

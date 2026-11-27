@@ -1,5 +1,5 @@
 /**
- * B-376 T4.2 — the TUI: an Ink app on `@getloopscale/loopzero-tui`, a client of the running instance. Rendered with
+ * B-376 T4.2 — the TUI: an Ink app on `loopzero-tui`, a client of the running instance. Rendered with
  * `ink-testing-library` against a real listener whose session agents are fakes, so every keypress
  * crosses the real `/control` socket.
  */

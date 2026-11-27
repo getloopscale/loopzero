@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 
-import { createAccessPolicyHook, redactSecrets } from '@getloopscale/loopzero-gateway'
-import type { GatewayHook, HookDecision, MessageEvent, PairingStore, PreInboundContext } from '@getloopscale/loopzero-gateway'
+import { createAccessPolicyHook, redactSecrets } from 'loopzero-gateway'
+import type { GatewayHook, HookDecision, MessageEvent, PairingStore, PreInboundContext } from 'loopzero-gateway'
 
 import { isAuthenticatedSender, isPolicyOwner } from './policy.js'
 import type { AuthorizationPolicy } from './policy.js'

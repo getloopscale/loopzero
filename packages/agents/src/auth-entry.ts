@@ -1,15 +1,15 @@
-// M60 — `@getloopscale/loopzero-agents/auth`: the OO auth contract. `AuthProvider` (ENRICH — it holds the shared
+// M60 — `loopzero-agents/auth`: the OO auth contract. `AuthProvider` (ENRICH — it holds the shared
 // `config`+`store` state and delegates to the SDK's free OAuth-lifecycle functions), plus the auth
 // domain's types re-exported so a consumer types the whole surface from the LoopZero layer, never
-// reaching back to `@getloopscale/loopzero-sdk/auth`.
+// reaching back to `loopzero-sdk/auth`.
 export { CredentialExistsError, loginWithApiKey, logout } from './auth/api-key-login.js'
 export { AuthProvider, RefreshFailure, type AuthProviderOptions } from './auth/auth-provider.js'
 
 // M73 — "enriching never reduces". The SDK's store mechanics cross as a PURE PASS-THROUGH.
 //
-// Before this, this subpath exported 1 value and 6 types while `@getloopscale/loopzero-sdk/auth` exported 19
+// Before this, this subpath exported 1 value and 6 types while `loopzero-sdk/auth` exported 19
 // symbols: no function crossed. Since the consumer holds an UNBREAKABLE rule never to import
-// `@getloopscale/loopzero-sdk*` directly, **reimplementing was the only legal way out** — and agent-builder
+// `loopzero-sdk*` directly, **reimplementing was the only legal way out** — and agent-builder
 // rewrote six of these names, ~120 lines of duplicated mechanics. The gap was ours, not indiscipline
 // on their side.
 //
@@ -36,7 +36,7 @@ export {
   readAuthFile,
   readStoredOAuth,
   writeCredential,
-} from '@getloopscale/loopzero-sdk/auth'
+} from 'loopzero-sdk/auth'
 
 // M110 — the **RFC 8628** device flow crosses, on the SAME argument as M73 above, over symbols that
 // milestone did not cover.
@@ -63,19 +63,19 @@ export {
   openaiDeviceLogin,
   pollDeviceToken,
   requestDeviceCode,
-} from '@getloopscale/loopzero-sdk/auth'
-export type { DeviceCodeGrant, DeviceOAuthConfig } from '@getloopscale/loopzero-sdk/auth'
+} from 'loopzero-sdk/auth'
+export type { DeviceCodeGrant, DeviceOAuthConfig } from 'loopzero-sdk/auth'
 
 // M112 — the OAuth ENGINE crosses over, by the SAME argument as M73 and M110, over the subsystem
 // neither of them covered.
 //
-// Measured in the LoopCode ↔ loopzero cross-validation of 2026-08-07: `@getloopscale/loopzero-sdk/auth` exports the
+// Measured in the LoopCode ↔ loopzero cross-validation of 2026-08-07: `loopzero-sdk/auth` exports the
 // full engine (`ensureFreshCredential`, `persistOAuthTokens`, `refreshOAuthTokens`) plus the JWT
 // helper `extractAccountId`; this subpath re-exported NONE of the four. M73 opened the store and
 // M110 opened the device flow — what sits BETWEEN them (exchange a device grant for tokens, refresh
 // before expiry, persist the result) had no door at all.
 //
-// The consumer cannot import `@getloopscale/loopzero-sdk*` directly, so it did the only legal thing left: it
+// The consumer cannot import `loopzero-sdk*` directly, so it did the only legal thing left: it
 // rewrote the mechanics by hand in `packages/agent/src/auth/credentials.ts` (finding SAC-07). This
 // is the third re-enactment of the sentence M73 wrote — *"the gap was ours, not their indiscipline"*.
 //
@@ -92,8 +92,8 @@ export {
   extractAccountId,
   persistOAuthTokens,
   refreshOAuthTokens,
-} from '@getloopscale/loopzero-sdk/auth'
-export type { ResolveCredentialOptions } from '@getloopscale/loopzero-sdk/auth'
+} from 'loopzero-sdk/auth'
+export type { ResolveCredentialOptions } from 'loopzero-sdk/auth'
 export type {
   CredentialStoreConfig,
   DeviceDeps,
@@ -103,12 +103,12 @@ export type {
   ResolvedCredential,
   StoredCredential,
   StoredOAuthCredential,
-} from '@getloopscale/loopzero-sdk/auth'
+} from 'loopzero-sdk/auth'
 
 /**
  * "Which provider issued this key?" — the question a login flow asks before any profile exists.
  *
- * Forwarded now that it is typed. It was published in `@getloopscale/loopzero-sdk@4.52.0` and absent from the
+ * Forwarded now that it is typed. It was published in `loopzero-sdk@4.52.0` and absent from the
  * emitted declaration until 4.52.1, so forwarding it earlier did not compile (measured: TS2305).
  * The surface-parity gate is what surfaced the moment it became forwardable — `./auth` is the one
  * subpath under a HARD gate, and an SDK export with no written decision here fails CI. Nobody had
@@ -119,7 +119,7 @@ export type {
  * it is the single owner of the prefix knowledge — `assertKeyMatchesProvider` asks it rather than
  * restating the table.
  */
-export { providerFromApiKeyPrefix } from '@getloopscale/loopzero-sdk/auth'
+export { providerFromApiKeyPrefix } from 'loopzero-sdk/auth'
 
 // M111 — device auth PLUG-AND-PLAY. M110 made the RFC 8628 flow cross; it did not touch ergonomics.
 //
@@ -259,7 +259,7 @@ export {
  * guard that DERIVES the requirement from the built barrels rather than listing it
  * (`tests/unit/every-public-type-crosses-the-barrel.test.ts`).
  */
-export type { PermissionMode } from '@getloopscale/loopzero-sdk'
+export type { PermissionMode } from 'loopzero-sdk'
 
 /**
  * Secret references in configuration: `secretref:env:`, `secretref:file:`, `op://` (1Password) and

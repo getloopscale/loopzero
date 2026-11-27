@@ -4,8 +4,8 @@ import { currentAttempts, startRetryTurn } from './retry-record-holder.js'
 import { runEventSink } from './run-event-sink.js'
 import { recordWiring } from './wiring-record.js'
 
-import { InProcessTransport } from '@getloopscale/loopzero-agents/client'
-import { streamAgentTurnInProcess } from '@getloopscale/loopzero-agents'
+import { InProcessTransport } from 'loopzero-agents/client'
+import { streamAgentTurnInProcess } from 'loopzero-agents'
 import { diagnosticsEnabled } from '@loopcode/shared/diagnostic-sink'
 import { turnErrorText } from '@loopcode/shared/turn-error'
 

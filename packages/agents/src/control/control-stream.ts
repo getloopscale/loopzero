@@ -1,6 +1,6 @@
 /**
  * Adapts one turn of a control client's frames to the stream a TUI folds (`AgentStreamSource` of
- * `@getloopscale/loopzero-tui`, matched structurally: this package takes no dependency on the TUI).
+ * `loopzero-tui`, matched structurally: this package takes no dependency on the TUI).
  */
 
 /** A line for the user that is not the assistant's text or a tool: what a surface adds around the turn. */

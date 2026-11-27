@@ -16,7 +16,7 @@
  * most expensive form: one rule, two call sites, and the one nobody was watching was the one that
  * mattered.
  */
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 /**
  * The registry did not answer in time.
@@ -30,7 +30,7 @@ export class SessionRegistryRemoverError extends LoopZeroAgentError {
 
   constructor(sessionId: string, timeoutMs: number) {
     super(
-      `[@getloopscale/loopzero-agents] the registry remover for session "${sessionId}" timed out: it did not ` +
+      `[loopzero-agents] the registry remover for session "${sessionId}" timed out: it did not ` +
         `settle within ${String(timeoutMs)}ms. The transcript was left on disk — an orphan file is collected by ` +
         `the next sweep, while a registry entry pointing at a deleted transcript is repaired by ` +
         `nothing, because GC works from transcripts.`,

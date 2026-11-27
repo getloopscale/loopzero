@@ -4,8 +4,8 @@ import {
   DEFAULT_CONTINUATION_BUDGET,
   type HookEvent as FrameworkEvent,
   type HookSpec as FrameworkSpec,
-} from '@getloopscale/loopzero-agents/hooks'
-import type { HookHandlers } from '@getloopscale/loopzero-agents'
+} from 'loopzero-agents/hooks'
+import type { HookHandlers } from 'loopzero-agents'
 
 import { hookFingerprint } from './hook-trust.js'
 import type { HookEvent, HookSpec } from './hooks-spec.js'
@@ -16,7 +16,7 @@ import type { HookEvent, HookSpec } from './hooks-spec.js'
  * ## What moved
  *
  * The whole builder — the veto chain, the per-event grouping, the result transform with its
- * continuation budget, the fail-closed/fail-open asymmetry — is `@getloopscale/loopzero-agents/hooks` now. What
+ * continuation budget, the fail-closed/fail-open asymmetry — is `loopzero-agents/hooks` now. What
  * remains here is the two things the framework cannot know: our EVENT NAMES and our FINGERPRINT.
  *
  * ## The event names, and why they stay ours

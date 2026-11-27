@@ -1,6 +1,6 @@
-import { Tool } from '@getloopscale/loopzero-sdk'
-import { httpMailboxTransport, type A2ATransport } from '@getloopscale/loopzero-sdk/a2a'
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import { Tool } from 'loopzero-sdk'
+import { httpMailboxTransport, type A2ATransport } from 'loopzero-sdk/a2a'
+import type { CustomTool } from 'loopzero-sdk'
 import { z } from 'zod'
 
 import type { RelayState } from './relay-state.js'

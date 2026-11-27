@@ -1,11 +1,11 @@
 /**
- * M79 T2.1 — the CLI is on the 4.x line of `@getloopscale/loopzero-agents`, and the reason saying otherwise died.
+ * M79 T2.1 — the CLI is on the 4.x line of `loopzero-agents`, and the reason saying otherwise died.
  *
  * ## The premise this test buries
  *
  * agent-builder's dedup guard (`agents/lib/hooks/hooks-wiring.test.ts:123-124`) claimed the second
- * copy of `@getloopscale/loopzero-agents` was *"unavoidable"* because this CLI was
- * *"still pinned to `@getloopscale/loopzero-agents@0.44.x` — **it uses the `agent()` free function M57 removed**"*.
+ * copy of `loopzero-agents` was *"unavoidable"* because this CLI was
+ * *"still pinned to `loopzero-agents@0.44.x` — **it uses the `agent()` free function M57 removed**"*.
  *
  * That stopped being true at some point between M57 and today, and nobody noticed: the comment
  * stayed, and with it a whole architectural debt — two majors of the same package in one process,
@@ -42,13 +42,13 @@ describe('M79 T2.1 — the CLI on the 4.x line', () => {
     const pkg = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf-8')) as {
       dependencies: Record<string, string>
     }
-    const decl = pkg.dependencies['@getloopscale/loopzero-agents']
+    const decl = pkg.dependencies['loopzero-agents']
 
     // `workspace:^` resolves to the monorepo version (4.x). A literal `^0.44.x` pin would reintroduce
     // the four-major skew this milestone eliminated.
     expect(
       decl,
-      '`@getloopscale/loopzero-agents` must come from the workspace, not from an old published pin',
+      '`loopzero-agents` must come from the workspace, not from an old published pin',
     ).toBe('workspace:^')
   })
 
@@ -59,7 +59,7 @@ describe('M79 T2.1 — the CLI on the 4.x line', () => {
     for (const file of tsFiles(join(packageRoot, 'src'))) {
       const source = readFileSync(file, 'utf-8')
       // A named import of the free function from the barrel — the shape the removed one had.
-      if (/import\s*\{[^}]*\bagent\b[^}]*\}\s*from\s*['"]@getloopscale\/loopzero-agents['"]/.test(source)) {
+      if (/import\s*\{[^}]*\bagent\b[^}]*\}\s*from\s*['"]loopzero-agents['"]/.test(source)) {
         useSites.push(file)
       }
     }
@@ -72,10 +72,10 @@ describe('M79 T2.1 — the CLI on the 4.x line', () => {
   })
 
   it('test_COUNTERPROOF_the_CLI_actually_IMPORTS_from_the_agents_barrel', () => {
-    // Without this, deleting every use of `@getloopscale/loopzero-agents` from the CLI would pass the test above —
+    // Without this, deleting every use of `loopzero-agents` from the CLI would pass the test above —
     // and "it does not use the free function" would be true by vacuity, not by correctness.
     const importers = tsFiles(join(packageRoot, 'src')).filter((a) =>
-      /from\s*['"]@getloopscale\/loopzero-agents['"]/.test(readFileSync(a, 'utf-8')),
+      /from\s*['"]loopzero-agents['"]/.test(readFileSync(a, 'utf-8')),
     )
     expect(importers.length, 'the CLI must keep consuming the barrel').toBeGreaterThan(0)
   })

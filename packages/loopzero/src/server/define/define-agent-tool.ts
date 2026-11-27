@@ -3,7 +3,7 @@ import { z } from 'zod'
 /**
  * Item #4 — `defineAgentTool`
  *
- * Sugar over the `@getloopscale/loopzero-sdk` `CustomTool` contract. Takes a Zod schema +
+ * Sugar over the `loopzero-sdk` `CustomTool` contract. Takes a Zod schema +
  * handler and produces a structurally-compatible `CustomTool` that
  * `Agent.create({ tools: [...] })` accepts.
  *
@@ -19,7 +19,7 @@ import { z } from 'zod'
 
 /**
  * Local mirror of the SDK's `CustomTool` interface. We don't `import type`
- * from `@getloopscale/loopzero-sdk` because the SDK is an optional peer (consumers who
+ * from `loopzero-sdk` because the SDK is an optional peer (consumers who
  * never call `defineAgentTool` shouldn't need it installed). The shape is
  * the wire contract; any structurally-matching object is accepted by
  * `Agent.create({ tools })`.
@@ -27,11 +27,11 @@ import { z } from 'zod'
  * @public
  */
 /**
- * M48 — the tool-handler run context, a standalone mirror of `@getloopscale/loopzero-sdk`'s tool `ctx` (kept in
+ * M48 — the tool-handler run context, a standalone mirror of `loopzero-sdk`'s tool `ctx` (kept in
  * sync by the `tests/type/custom-tool-mirror.test-d.ts` type gate). `context` (M7) is the object
  * supplied once at agent/run level; `messages` (SE12) is a read-only transcript projection of the
  * current turn; `threadId` (#119) is the run's session identity — so a stateful tool shared across
- * sessions can scope its state per session instead of leaking it. Standalone (no `@getloopscale/loopzero-sdk`
+ * sessions can scope its state per session instead of leaking it. Standalone (no `loopzero-sdk`
  * import) because the SDK is an optional peer.
  */
 export interface ToolHandlerContext {

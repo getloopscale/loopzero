@@ -2,7 +2,7 @@
  * M68 T1 — the SDK's trust vocabulary crosses the barrel.
  *
  * COMPILE-time assertions: `npx tsc --noEmit -p packages/agents/tsconfig.test.json` fails if any of
- * these names stops being nameable from `@getloopscale/loopzero-agents`, or stops being the SDK's own type.
+ * these names stops being nameable from `loopzero-agents`, or stops being the SDK's own type.
  *
  * ## Why these four, and why now
  *
@@ -23,7 +23,7 @@ import type {
   TrustPosture as SdkTrustPosture,
   TrustPostureInput as SdkTrustPostureInput,
   TrustSource as SdkTrustSource,
-} from '@getloopscale/loopzero-sdk'
+} from 'loopzero-sdk'
 
 // ── 1. Nameable from the barrel ───────────────────────────────────────────────────────────────
 expectTypeOf<TrustLevel>().not.toBeNever()

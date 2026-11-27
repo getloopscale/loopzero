@@ -4,8 +4,8 @@
  * `dep-check.yml` turned `run-floor-check` on only for `github.base_ref == 'main'`, so on every
  * `workspace -> develop` pull request the "suite at the bottom of every declared range" and "floors
  * the shared pin cannot reach" legs were SKIPPED (PR #978). A floor violation then merged into
- * `develop` and surfaced only on the release pull request: `@getloopscale/loopzero-agents` imported `ToolContext`,
- * which `@getloopscale/loopzero-sdk` exports only from 5.8.0, under a declared `^5.3.0` (caught on PR #976).
+ * `develop` and surfaced only on the release pull request: `loopzero-agents` imported `ToolContext`,
+ * which `loopzero-sdk` exports only from 5.8.0, under a declared `^5.3.0` (caught on PR #976).
  *
  * The strand list (`run-impact-check`) and the tarball install stay on the release pull request,
  * where they can still change a publish decision.

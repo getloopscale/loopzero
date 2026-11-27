@@ -4,7 +4,7 @@ import { applyCapabilities } from '../../src/capability/capability.js'
 import http from 'node:http'
 import { generateAgentRoutes } from '../../src/bridge/agent-route-generator.js'
 import type { StreamEvent } from '../../src/bridge/agent-sse-handler.js'
-import { nodeIncomingToRequest, writeResponseToNode } from '@getloopscale/loopzero-http/runtime/node'
+import { nodeIncomingToRequest, writeResponseToNode } from 'loopzero-http/runtime/node'
 
 describe('agent-route-generator', () => {
   function setupAgent() {
@@ -161,7 +161,7 @@ describe('agent-route-generator', () => {
         .filter((l) => l.startsWith('data: '))
         .map((l) => l.slice('data: '.length))
 
-      const { wireChunkSchema } = await import('@getloopscale/loopzero-presenter/wire')
+      const { wireChunkSchema } = await import('loopzero-presenter/wire')
       const chunks = payloads
         .filter((p) => p !== '[DONE]')
         .map((p) => JSON.parse(p) as { type: string; delta?: string })

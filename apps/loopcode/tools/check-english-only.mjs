@@ -130,7 +130,7 @@ const ALLOWED = new Set([
   // A regression test asserting an error message carries no Portuguese. The accented characters ARE
   // the subject: the assertion is that the message contains none of them.
   //
-  // The line moved from 76 to 156 when the ask module was migrated to `@getloopscale/loopzero-agents/ask` and this
+  // The line moved from 76 to 156 when the ask module was migrated to `loopzero-agents/ask` and this
   // file was rewritten, and from 156 to 166 when the dead-export cleanup added a static import at
   // the top of that file. A line-numbered allowlist entry is a citation that rots on any edit above
   // it — twice now it has silently stopped covering anything and turned the check red. It is kept

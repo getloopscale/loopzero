@@ -1,7 +1,7 @@
 import { copyFile, chmod, lstat, rename, rm, rmdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 
-import { encodeProjectDir } from '@getloopscale/loopzero-sdk/persistence'
+import { encodeProjectDir } from 'loopzero-sdk/persistence'
 
 import { withLock, type BackupLock } from './backup.js'
 import { BackupError } from './errors.js'

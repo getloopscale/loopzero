@@ -26,7 +26,7 @@ export type ApiKeyResolver = (
    * (#579). Optional and additive: an existing one-argument resolver stays valid, and a caller that
    * ignores this keeps the registry-only behaviour byte-for-byte.
    *
-   * `unknown[]` because `@getloopscale/loopzero-sdk` is an optional peer — the consumer narrows the shape.
+   * `unknown[]` because `loopzero-sdk` is an optional peer — the consumer narrows the shape.
    */
   plugins?: readonly unknown[],
 ) => string

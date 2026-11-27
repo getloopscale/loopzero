@@ -1,7 +1,7 @@
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
-import { LoopZeroAgentError } from '@getloopscale/loopzero-agents'
+import { LoopZeroAgentError } from 'loopzero-agents'
 
 /**
  * The directory this product keeps its state in, under the operator's home.

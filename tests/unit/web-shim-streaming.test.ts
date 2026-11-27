@@ -18,7 +18,7 @@
 import { describe, it, expect } from 'vitest'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 
-import type { WireChunk } from '@getloopscale/loopzero-presenter/wire'
+import type { WireChunk } from 'loopzero-presenter/wire'
 
 import { createWebShim } from '../../packages/loopzero/src/adapters/web-shim.js'
 import { durableUiMessageStreamResponse } from '../../packages/loopzero/src/server/agent/durable-ui-message-stream-response.js'

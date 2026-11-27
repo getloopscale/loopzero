@@ -12,7 +12,7 @@ import { resolve } from 'node:path'
  * A per-package LICENSE does travel — npm includes one from the package directory
  * automatically — and every publishable package here has one. That is the fact the
  * first version of this comment had backwards, and getting it backwards is why the
- * third assertion below did not exist: measured on the registry, `@getloopscale/loopzero-http@1.1.0`
+ * third assertion below did not exist: measured on the registry, `loopzero-http@1.1.0`
  * ships `package.json` saying MIT beside a bundled LICENSE reading "Apache License"
  * (getloopscale/loopzero#422). One artifact, two grants, and a reader resolves it
  * differently depending on which one they open.
@@ -26,7 +26,7 @@ import { resolve } from 'node:path'
  * the root. A manifest saying MIT inside an Apache-2.0 repository is worse than
  * an absent field: absence reads as "ask us", a wrong value is a grant somebody
  * may rely on, and it is not revocable once published. That is not hypothetical
- * here — `@getloopscale/loopzero-http@1.1.0` and `@getloopscale/loopzero-presenter@0.7.0` are on npm under
+ * here — `loopzero-http@1.1.0` and `loopzero-presenter@0.7.0` are on npm under
  * MIT while these manifests, at the same version numbers, say Apache-2.0.
  *
  * **Self-consistent in the tarball.** The LICENSE the package SHIPS grants the same

@@ -1,8 +1,8 @@
 import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
-import { effectiveToolNames } from '@getloopscale/loopzero-sdk'
-import type { AgentOptions } from '@getloopscale/loopzero-sdk'
+import { effectiveToolNames } from 'loopzero-sdk'
+import type { AgentOptions } from 'loopzero-sdk'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { loopBotAgentOptions } from '../src/agent/create-agent.js'

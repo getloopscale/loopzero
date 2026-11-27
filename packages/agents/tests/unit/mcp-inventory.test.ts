@@ -9,7 +9,7 @@
  *
  * ## What is answerable here, measured rather than assumed
  *
- * The handshake belongs to `@getloopscale/loopzero-sdk`; this package never connects to a server. But the SDK
+ * The handshake belongs to `loopzero-sdk`; this package never connects to a server. But the SDK
  * already emits `mcp_server_failed` per failing server, and `createMcpHealthSink` already turns
  * that into state (M82). So the SERVER-level answer is a composition of two things this package
  * already holds:

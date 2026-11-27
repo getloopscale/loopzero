@@ -1,4 +1,4 @@
-import { DottedOverrideError, coerceEnvValue, parseDottedOverrides } from '@getloopscale/loopzero-agents/config'
+import { DottedOverrideError, coerceEnvValue, parseDottedOverrides } from 'loopzero-agents/config'
 
 import { ConfigError, ENV_BY_KEY, type SchemaKey } from './config.js'
 

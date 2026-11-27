@@ -33,7 +33,7 @@ function validateUniqueRoutes(results: readonly RouteIdentity[]): void {
     const existing = seen.get(r.route)
     if (existing !== undefined) {
       throw new Error(
-        `[@getloopscale/loopzero-agents] Duplicate agent route '${r.route}': ` +
+        `[loopzero-agents] Duplicate agent route '${r.route}': ` +
           `both '${existing}' and '${r.agentConfig.name}' declare it.`,
       )
     }
@@ -62,7 +62,7 @@ export function agentsPlugin(opts: AgentsPluginOptions) {
   let routes: CompiledRoute[] | null = null
 
   return {
-    name: '@getloopscale/loopzero-agents',
+    name: 'loopzero-agents',
 
     register(app: PluginApp) {
       app.addHook('onRequest', async (pluginCtx) => {
@@ -119,7 +119,7 @@ function defaultCreateRun(compiled: CompiledAgentOptions) {
       type: 'error',
       code: 'SDK_NOT_WIRED',
       message:
-        'No createRunFactory provided — wire @getloopscale/loopzero-sdk Agent.create() to enable real agent execution.',
+        'No createRunFactory provided — wire loopzero-sdk Agent.create() to enable real agent execution.',
       retryable: false,
     }
   }

@@ -1,17 +1,17 @@
-# `@getloopscale/loopzero-http`
+# `loopzero-http`
 
 NestJS-style decorators (`@Controller`, `@Get`, `@Post`, `@Body`, `@UseGuards`) over Web Standards —
 `Request` and `Response`, not `node:http`. They compile down to the same route registrations
 [`loopzero`](https://www.npmjs.com/package/loopzero) serves, so a decorator controller and a
 `route()` builder are two authoring surfaces over one runtime.
 
-> **Renamed.** This package was published as `@getloopscale/loopzero-http-decorators` until 0.3.0. That name is
-> frozen at the old surface — install `@getloopscale/loopzero-http`.
+> **Renamed.** This package was published as `loopzero-http-decorators` until 0.3.0. That name is
+> frozen at the old surface — install `loopzero-http`.
 
 ## Install
 
 ```bash
-pnpm add @getloopscale/loopzero-http reflect-metadata
+pnpm add loopzero-http reflect-metadata
 pnpm add -D @swc/core
 ```
 
@@ -35,7 +35,7 @@ form — `@Body(schema)` — works without it.
 ## Quick start
 
 ```typescript
-import { Controller, Get, Post, Body, Param, Public } from '@getloopscale/loopzero-http'
+import { Controller, Get, Post, Body, Param, Public } from 'loopzero-http'
 import { z } from 'zod'
 
 // Convention: @Controller() on CatsController infers the prefix "api/cats".
@@ -128,7 +128,7 @@ silently skipped.
 `middleware → guards → interceptors → handler`, with filters catching what escapes.
 
 ```typescript
-import { Controller, Get, UseGuards, type CanActivate, type ExecutionContext } from '@getloopscale/loopzero-http'
+import { Controller, Get, UseGuards, type CanActivate, type ExecutionContext } from 'loopzero-http'
 
 class AuthGuard implements CanActivate {
   canActivate(ctx: ExecutionContext): boolean {
@@ -163,7 +163,7 @@ the request that failed.
 streaming and its auth are visible in one place:
 
 ```typescript
-import { Controller, Expose, UseGuards } from '@getloopscale/loopzero-http'
+import { Controller, Expose, UseGuards } from 'loopzero-http'
 
 import supportAgent from '../../agents/support.js'
 
@@ -186,7 +186,7 @@ refuses the body as soon as more than `maxBytes` have arrived (413), and refuses
 is a 400.
 
 ```typescript
-import { Controller, Post, Req, readCappedFormData } from '@getloopscale/loopzero-http'
+import { Controller, Post, Req, readCappedFormData } from 'loopzero-http'
 
 @Controller('api/upload')
 export class UploadController {
@@ -201,10 +201,10 @@ export class UploadController {
 
 ## `module` and `container`
 
-`LoopZeroApp.create({ module })` resolves providers and controllers through an `@getloopscale/loopzero-di`
+`LoopZeroApp.create({ module })` resolves providers and controllers through an `loopzero-di`
 `Container`: constructor dependencies, scopes, `@PostConstruct` and `@PreDestroy` are honoured, the
 whole import graph is loaded, and a missing provider rejects `create()` with the container's typed
-error. **`@getloopscale/loopzero-di` must be installed for `module`** (it is an optional peer dependency).
+error. **`loopzero-di` must be installed for `module`** (it is an optional peer dependency).
 
 Pass `container` to use your own; the module is registered into it and you dispose it yourself.
 Without `container`, `create` builds one and `app.close()` disposes it. Inline `providers` without
@@ -256,10 +256,10 @@ const Roles = createDecorator<string[]>()
 
 ## Guards: bearer token and loopback bind
 
-`@getloopscale/loopzero-http/guards` is the one reviewed copy of the checks a self-hosted app needs (Node built-ins only).
+`loopzero-http/guards` is the one reviewed copy of the checks a self-hosted app needs (Node built-ins only).
 
 ```ts
-import { bearerGuard, readBearerToken, resolveBindAddress, parsePort } from '@getloopscale/loopzero-http/guards'
+import { bearerGuard, readBearerToken, resolveBindAddress, parsePort } from 'loopzero-http/guards'
 
 const token = readBearerToken(process.env, 'APP_TOKEN') // undefined = surface off
 const guard = token && bearerGuard(token) // (request) => Response | undefined
@@ -275,10 +275,10 @@ const port = parsePort(process.env, 'APP_PORT')
 
 ## Node server with a disconnect signal
 
-`createNodeServer` from `@getloopscale/loopzero-http/runtime/node` serves a Web-standard handler on Node.
+`createNodeServer` from `loopzero-http/runtime/node` serves a Web-standard handler on Node.
 
 ```ts
-import { createNodeServer, BindError } from '@getloopscale/loopzero-http/runtime/node'
+import { createNodeServer, BindError } from 'loopzero-http/runtime/node'
 
 const node = createNodeServer(
   async (request) => {
@@ -318,7 +318,7 @@ LOOPZERO_TEST_RUN_ID=1 pnpm exec vitest run packages/http/tests/integration/node
 When a reverse proxy authenticates the user (Tailscale serve, Caddy, nginx with auth) and forwards the identity in a header, believe it only from the proxy's address:
 
 ```ts
-import { createNodeServer, trustedIdentity, peerAddress } from '@getloopscale/loopzero-http/runtime/node'
+import { createNodeServer, trustedIdentity, peerAddress } from 'loopzero-http/runtime/node'
 
 const node = createNodeServer(
   (request) => new Response(`hello ${trustedIdentity(request) ?? 'anonymous'}`),
@@ -339,7 +339,7 @@ Caddy: `reverse_proxy 127.0.0.1:3000 { header_up X-Auth-User {http.auth.user.id}
 For advanced use without the Vite plugin:
 
 ```typescript
-import { registerControllers } from '@getloopscale/loopzero-http'
+import { registerControllers } from 'loopzero-http'
 
 const routes = registerControllers([CatsController])
 // RouteRegistration[] — verb, fullPath, and the metadata walk per method
@@ -379,7 +379,7 @@ Apache-2.0 — see `LICENSE`.
 `createGrantStore(file)` keeps named credentials in a file as SHA-256 hashes (mode 0600), never in clear.
 
 ```ts
-import { createGrantStore } from '@getloopscale/loopzero-http/guards'
+import { createGrantStore } from 'loopzero-http/guards'
 
 const grants = createGrantStore('/var/lib/app/grants.json')
 const { credential } = await grants.create('alice', ['read_file']) // shown once

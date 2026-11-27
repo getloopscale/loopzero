@@ -59,9 +59,9 @@ describe('provider resolver — a local model needs no cloud credential (#407)',
   // the string. The bug survived a suite that already covered this branch because every test that
   // "proved the mount path accepts a keyless key" handed it to a FAKE agent module, which accepts
   // whatever it is given. `''` only fails where a real `createLocalAgent` reads it, so that is
-  // where this asserts. Measured against @getloopscale/loopzero-sdk 4.52.1: `''` throws `missing_api_key`.
+  // where this asserts. Measured against loopzero-sdk 4.52.1: `''` throws `missing_api_key`.
   it('returns a key the SDK actually accepts — a keyless provider can build an agent', async () => {
-    const { Agent } = await import('@getloopscale/loopzero-sdk')
+    const { Agent } = await import('loopzero-sdk')
     const resolved = resolveProvider('ollama/llama3.2', { announce: () => undefined })
 
     await expect(

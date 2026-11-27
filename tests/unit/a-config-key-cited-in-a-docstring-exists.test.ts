@@ -10,7 +10,7 @@ import { loopZeroConfigSchema } from '../../packages/loopzero/src/config/schema.
  * and no `cost` key has ever existed in the schema — measured against a control of `observability`,
  * which returns 3. The item read that as a missing capability; it is not. `loopzero/server/cost` is a
  * published subpath and `trackAgentRun` reaches the built `.d.ts` through it, so an app supplies its
- * adapter through `opts.storage`, which is what `@getloopscale/loopzero-agents/usage`'s own contract decides:
+ * adapter through `opts.storage`, which is what `loopzero-agents/usage`'s own contract decides:
  * "the framework owns the vocabulary; the app owns the storage".
  *
  * So what was broken is one sentence on a published surface, pointing a reader at configuration

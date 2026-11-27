@@ -1,7 +1,7 @@
 /**
- * LoopZero brand logo — the official purple logo from the loopzero-business asset repository.
+ * The LoopScale mark on its ink tile.
  *
- * Embedded as base64 PNG (see ./assets/logo-data.ts) so the devtools UI has
+ * Embedded as a base64 SVG (see ./assets/logo-data.ts) so the devtools UI has
  * zero external asset dependency.
  *
  * NEVER use dangerouslySetInnerHTML in any devtools component — see plan EC-20.

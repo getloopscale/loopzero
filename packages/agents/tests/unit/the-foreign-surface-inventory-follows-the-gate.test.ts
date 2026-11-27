@@ -11,8 +11,8 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { discoverSkills } from '@getloopscale/loopzero-sdk/skills'
-import { discoverSubagents } from '@getloopscale/loopzero-sdk/subagents-loader'
+import { discoverSkills } from 'loopzero-sdk/skills'
+import { discoverSubagents } from 'loopzero-sdk/subagents-loader'
 import { describe, expect, it } from 'vitest'
 
 import { foreignSurfaceInventory } from '../../src/bridge/index.js'
@@ -24,11 +24,13 @@ import {
 } from '../../src/bridge/setting-sources-gate.js'
 import { reportUnloadedSurfaces } from '../../src/bridge/unloaded-surfaces.js'
 
-const sdkSkipsCommentLines =
-  Number.parseInt(
-    (createRequire(import.meta.url)('@getloopscale/loopzero-sdk/package.json') as { version: string }).version,
-    10,
-  ) >= 10
+// The version line restarted at 0.1.0 skipping them, so every release from there on does.
+const [sdkMajor = 0, sdkMinor = 0] = (
+  createRequire(import.meta.url)('loopzero-sdk/package.json') as { version: string }
+).version
+  .split('.')
+  .map(Number)
+const sdkSkipsCommentLines = sdkMajor > 0 || sdkMinor >= 1
 
 function project(): string {
   return mkdtempSync(join(tmpdir(), 'foreign-inventory-'))

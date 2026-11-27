@@ -4,7 +4,7 @@ import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
-import { type ForeignSetup, plannedForeignImportFiles, readForeignSetup, writeForeignImport } from '@getloopscale/loopzero-agents/foreign-setup'
+import { type ForeignSetup, plannedForeignImportFiles, readForeignSetup, writeForeignImport } from 'loopzero-agents/foreign-setup'
 
 import { describeError, LoopBotConfigError } from './control-plane/errors.js'
 import { applyInstance, resolveInstance } from './instance.js'

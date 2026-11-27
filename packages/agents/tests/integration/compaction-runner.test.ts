@@ -11,7 +11,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 const h = vi.hoisted(() => ({ lastArgs: null as unknown, returnValue: [] as unknown[] }))
 
-vi.mock('@getloopscale/loopzero-sdk/compaction', () => ({
+vi.mock('loopzero-sdk/compaction', () => ({
   compactTranscript: vi.fn(async (messages: unknown[], options: unknown) => {
     h.lastArgs = { messages, options }
     return h.returnValue

@@ -1,4 +1,4 @@
-import { PermissionEngine } from '@getloopscale/loopzero-sdk'
+import { PermissionEngine } from 'loopzero-sdk'
 import { describe, expect, it } from 'vitest'
 
 import { permissionRulesFromSettings } from '../../src/config/settings-permissions.js'

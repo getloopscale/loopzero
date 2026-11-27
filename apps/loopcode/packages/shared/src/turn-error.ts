@@ -1,8 +1,8 @@
-import { classifyTurnFailure, describeTurnFailure } from '@getloopscale/loopzero-agents/errors'
-import type { TurnFailure } from '@getloopscale/loopzero-agents/errors'
+import { classifyTurnFailure, describeTurnFailure } from 'loopzero-agents/errors'
+import type { TurnFailure } from 'loopzero-agents/errors'
 
 /**
- * Built on `describeTurnFailure` (`@getloopscale/loopzero-agents/errors`), which owns the layout:
+ * Built on `describeTurnFailure` (`loopzero-agents/errors`), which owns the layout:
  * `"<message> [<code>]: <hint>"`, then `after N attempts`, then a suffix. What stays here is the
  * product's own: the hint table below, handed over as a `probe` so it wins over the framework's
  * default wording. The probe answers `''` when this product has no hint, so a code it never hinted
@@ -46,7 +46,7 @@ import type { TurnFailure } from '@getloopscale/loopzero-agents/errors'
  * The code half was DESCRIBED here and not implemented until 2026-09-04. The probe concatenated code
  * and message and ran the text patterns over both, so a typed code only matched when its own string
  * happened to look like one — measured across the eleven `ErrorCode` values of
- * `@getloopscale/loopzero-sdk@4.63.4-next.0`, exactly one did (`rate_limit`), and the other ten produced no hint at
+ * `loopzero-sdk@4.63.4-next.0`, exactly one did (`rate_limit`), and the other ten produced no hint at
  * all. The one that matters is `auth_failed`: a refused credential reported the bare message and no
  * next step, while the same failure with a raw `401` in its text got the hint. That is B-149's
  * remaining half — upstream now keeps the class distinct, and this side was throwing it away.
@@ -139,7 +139,7 @@ const HINTS: readonly {
  */
 export interface TurnErrorContext {
   /**
-   * The highest attempt the provider reached, from `createTurnRetries` (`@getloopscale/loopzero-agents/errors`).
+   * The highest attempt the provider reached, from `createTurnRetries` (`loopzero-agents/errors`).
    *
    * `0` or `1` is not a retry and is not reported: a single attempt IS the turn, and "after 1
    * attempt" on every ordinary failure is the noise that gets a message skipped.

@@ -18,7 +18,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
@@ -261,14 +261,14 @@ describe('loadMcpServersFile', () => {
   it('refuses unknown keys and http auth', () => {
     expect(() => load({ s: { command: 'npx', extra: 1 } })).toThrow(/mcpServers\.s\.extra/)
     expect(() =>
-      load({ s: { url: 'https://x.test/mcp', auth: {} } }, { sdkVersion: '8.9.0' }),
+      load({ s: { url: 'https://x.test/mcp', auth: {} } }, { sdkVersion: '0.0.9' }),
     ).toThrow(/ignores "auth"/)
   })
 
   it('loads a remote entry with auth when the installed SDK supports it', () => {
     const auth = { oauth: { clientId: 'c' } }
     expect(
-      load({ s: { url: 'https://x.test/mcp', auth } }, { sdkVersion: '9.0.0' }).s,
+      load({ s: { url: 'https://x.test/mcp', auth } }, { sdkVersion: '0.1.0' }).s,
     ).toMatchObject({ auth })
   })
 
@@ -276,7 +276,7 @@ describe('loadMcpServersFile', () => {
     // The suite also runs at the bottom of the declared SDK range, where `auth` is not supported, so the default
     // is compared with an explicit run on the installed version instead of assumed to accept.
     const installed = (
-      createRequire(import.meta.url)('@getloopscale/loopzero-sdk/package.json') as { version: string }
+      createRequire(import.meta.url)('loopzero-sdk/package.json') as { version: string }
     ).version
     const doc = { s: { url: 'https://x.test/mcp', auth: { oauth: { clientId: 'c' } } } }
     const outcome = (opts?: { sdkVersion: string }): string => {

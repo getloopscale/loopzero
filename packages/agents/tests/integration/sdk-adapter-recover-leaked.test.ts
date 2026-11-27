@@ -10,11 +10,11 @@ import 'reflect-metadata'
 import type { CompiledAgentOptions } from '../../src/bridge/agent-compiler.js'
 import { describe, expect, it, vi } from 'vitest'
 
-import type { ProviderRoutingSettings } from '@getloopscale/loopzero-sdk'
+import type { ProviderRoutingSettings } from 'loopzero-sdk'
 
 const getOrCreateMock = vi.hoisted(() => vi.fn())
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Agent: {
     getOrCreate: getOrCreateMock.mockImplementation(async () => ({
       send: async (_msg: string, opts?: { onDelta?: (d: { update: unknown }) => void }) => {

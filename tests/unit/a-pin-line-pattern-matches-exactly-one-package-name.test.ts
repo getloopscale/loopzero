@@ -5,25 +5,30 @@ import { describe, expect, it } from 'vitest'
 import { pinLinePattern } from '../../scripts/sync-template-pins.mjs'
 
 /**
- * The escape level that made the sync skip every scoped package in silence.
+ * The pin line for one package name, matched exactly: a scoped name, an unscoped one, and never a
+ * longer name that starts with it.
  *
- * `sync-template-pins.mjs` built its rewrite pattern inline with
- * `name.replaceAll('/', '\\\\/')` — four backslashes in the source — producing the regex source
- * `("@getloopscale\\\/loopzero-agents"\s*:\s*)"([^"]+)"`, which demands a LITERAL BACKSLASH before the slash.
- * Measured 2026-09-30 by running both patterns in node against `  "@getloopscale/loopzero-agents": "^12.1.0",`:
+ * `sync-template-pins.mjs` once built its rewrite pattern inline with
+ * `name.replaceAll('/', '\\\\/')` — four backslashes in the source — so for a scoped name the regex
+ * source demanded a LITERAL BACKSLASH before the slash. Measured 2026-09-30, when the first-party
+ * packages still carried an npm scope, by running both patterns in node against the agents pin line:
  *
  *     rewrite (:228, four backslashes)  ->  false
  *     audit   (:164, two backslashes)   ->  true
  *     `loopzero`, no slash               ->  true
  *
  * So an unscoped pin was rewritten and a scoped one never was. On disk when this was found:
- * `templates/default/package.json.tmpl` pinned `@getloopscale/loopzero-agents@^12.1.0` while npm `latest` was
+ * `templates/default/package.json.tmpl` pinned the agents package at `^12.1.0` while npm `latest` was
  * `15.0.2` — three majors — and every scaffolded app imports that package from
  * `src/server/agents/chat.ts`.
  *
  * The guard that exists for this could not fire either: `reportPrereleasePins` returns 1 on a pin
  * that excludes the published stable, and it runs only when `inPrereleaseMode()`. `.changeset/pre.json`
  * is absent, so in normal mode nothing audited and the rewrite that should have bumped could not match.
+ *
+ * The first-party packages are unscoped now (`loopzero-agents`), so the sync reads no name with a
+ * slash today. The scoped case stays because the function still claims to take one, and a pattern
+ * that regrows the escape would pass every unscoped case.
  *
  * ## Why one function rather than two corrected copies
  *
@@ -34,17 +39,25 @@ import { pinLinePattern } from '../../scripts/sync-template-pins.mjs'
 describe('pinLinePattern', () => {
   it('matches a scoped name', () => {
     // THE case. `.test()` returned false here, which is the whole defect.
-    const line = '  "@getloopscale/loopzero-agents": "^12.1.0",'
+    const line = '  "@types/node": "^22.0.0",'
 
-    const match = pinLinePattern('@getloopscale/loopzero-agents').exec(line)
+    const match = pinLinePattern('@types/node').exec(line)
 
     expect(match, 'a scoped pin line did not match, so the sync skips it in silence').not.toBeNull()
+    expect(match?.[2]).toBe('^22.0.0')
+  })
+
+  it('matches a first-party name', () => {
+    // The names the sync actually reads: unscoped, with hyphens.
+    const match = pinLinePattern('loopzero-agents').exec('  "loopzero-agents": "^12.1.0",')
+
+    expect(match).not.toBeNull()
     expect(match?.[2]).toBe('^12.1.0')
   })
 
   it('matches an unscoped name', () => {
     // COUNTERPROOF: the fix must not be a widening that stops matching what already worked.
-    const match = pinLinePattern('loopzero').exec('  "loopzero": "^0.74.0",')
+    const match = pinLinePattern('zod').exec('  "zod": "^0.74.0",')
 
     expect(match).not.toBeNull()
     expect(match?.[2]).toBe('^0.74.0')
@@ -53,7 +66,7 @@ describe('pinLinePattern', () => {
   it('carries no doubled escape in its source', () => {
     // The two patterns differed by a character no reader sees in a diff. Asserting the source is what
     // makes the difference visible, and a match assertion alone would pass on several wrong patterns.
-    expect(pinLinePattern('@getloopscale/loopzero-agents').source).not.toContain('\\\\')
+    expect(pinLinePattern('@types/node').source).not.toContain('\\\\')
   })
 
   it('does not match a different package whose name contains it', () => {
@@ -65,8 +78,8 @@ describe('pinLinePattern', () => {
   it('captures the prefix so a replacement can keep it', () => {
     // The rewrite does `updated.replace(line, `$1"${wanted}"`)`, so group 1 must be everything up to
     // and including the colon and its spacing. Without it the replacement destroys the key.
-    const match = pinLinePattern('@getloopscale/loopzero-agents').exec('  "@getloopscale/loopzero-agents":   "^12.1.0",')
+    const match = pinLinePattern('loopzero-agents').exec('  "loopzero-agents":   "^12.1.0",')
 
-    expect(match?.[1]).toBe('"@getloopscale/loopzero-agents":   ')
+    expect(match?.[1]).toBe('"loopzero-agents":   ')
   })
 })

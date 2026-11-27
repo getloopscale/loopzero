@@ -13,7 +13,7 @@
  * this product builds a new agent module **per turn** (`chat-transport.ts` calls `buildChatAgent`
  * inside `run(input)`). Honouring the mapping literally would run a `SessionStart` hook on **every
  * user message** — worse than not running it, because that is exactly the hook an author writes
- * assuming it happens once. `@getloopscale/loopzero-sdk` now documents the cadence on its public type and names a
+ * assuming it happens once. `loopzero-sdk` now documents the cadence on its public type and names a
  * per-turn agent as the case where it bites.
  *
  * A session is this product's own concept: the surfaces mint the id (`tui-…`, `exec-…`). So the
@@ -33,7 +33,7 @@ import {
   runHostHooks,
   type HostHookOutcome,
   type HookSpec as FrameworkSpec,
-} from '@getloopscale/loopzero-agents/hooks'
+} from 'loopzero-agents/hooks'
 
 import { parseHooks } from './hooks.js'
 import type { HookSpec } from './hooks-spec.js'

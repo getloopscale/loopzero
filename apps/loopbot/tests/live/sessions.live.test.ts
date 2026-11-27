@@ -4,8 +4,8 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import type { MessageEvent } from '@getloopscale/loopzero-gateway'
-import { Agent } from '@getloopscale/loopzero-sdk'
+import type { MessageEvent } from 'loopzero-gateway'
+import { Agent } from 'loopzero-sdk'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import type { RunningLoopBot } from '../../src/composition.js'
@@ -24,7 +24,7 @@ import type { FakeAdapter } from '../fakes.js'
  */
 const LIVE = process.env.LOOPBOT_LIVE === '1'
 const TURN_TIMEOUT_MS = 120_000
-/** The presenter's fixed sentence for a failed turn (`@getloopscale/loopzero-presenter`). */
+/** The presenter's fixed sentence for a failed turn (`loopzero-presenter`). */
 const ERROR_SENTENCE = 'Something went wrong on my side and I could not finish that.'
 
 /** A random 8-letter word: what a reply can only hold if the model saw the earlier turn. */

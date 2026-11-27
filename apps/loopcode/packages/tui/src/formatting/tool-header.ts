@@ -1,4 +1,4 @@
-import { toolPresentation, type AgentToolEvent } from '@getloopscale/loopzero-tui'
+import { toolPresentation, type AgentToolEvent } from 'loopzero-tui'
 
 function oneLine(value: string, max = 120): string {
   const flat = value.replace(/\r?\n/g, '⏎')
@@ -6,7 +6,7 @@ function oneLine(value: string, max = 120): string {
 }
 
 /**
- * A refused call arrives with a typed `refusal` (`@getloopscale/loopzero-tui` `ToolRefusal`), so nothing here reads
+ * A refused call arrives with a typed `refusal` (`loopzero-tui` `ToolRefusal`), so nothing here reads
  * the result text or an exit code to decide that a call was refused. `human` and `timeout` read as
  * `Rejected`, `policy` and `hook` as `Blocked` — the toolkit's own split.
  */
@@ -79,7 +79,7 @@ type Header = { name?: string; summary?: string }
  * they alias. What the toolkit does not do and LoopCode keeps: flatten a multi-line command to one
  * line (`⏎`), fall back to `file` / `files` when the target is missing, and append the +/- counts
  * of a patch. The adapter that turns a presentation into the `formatToolHeader` /
- * `formatToolResult` pair is still missing from `@getloopscale/loopzero-tui` (loopzero-tui#295), so this reads
+ * `formatToolResult` pair is still missing from `loopzero-tui` (loopzero-tui#295), so this reads
  * `header` from the map directly.
  */
 const PRESENTATION = toolPresentation(
@@ -89,8 +89,8 @@ const PRESENTATION = toolPresentation(
 
 function presented(tool: string, input: Record<string, unknown>, active: boolean): string {
   const entry = PRESENTATION.get(tool)
-  // An installed `@getloopscale/loopzero-tui` older than 0.83.4 ignores `aliases`; an empty header would hide that.
-  if (!entry) throw new Error(`@getloopscale/loopzero-tui >= 0.83.4 is required: no presentation for ${tool}`)
+  // An installed `loopzero-tui` older than 0.83.4 ignores `aliases`; an empty header would hide that.
+  if (!entry) throw new Error(`loopzero-tui >= 0.83.4 is required: no presentation for ${tool}`)
   return entry.header(input, active)
 }
 

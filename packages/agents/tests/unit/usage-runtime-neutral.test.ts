@@ -5,7 +5,7 @@ import { InMemoryUsageStorage } from '../../src/usage/index.js'
 /**
  * M84 — the acceptance criterion, stated as a test.
  *
- * > a terminal product that depends **only** on `@getloopscale/loopzero-agents` can record and query usage without
+ * > a terminal product that depends **only** on `loopzero-agents` can record and query usage without
  * > adding `loopzero`.
  *
  * This file imports nothing from `loopzero`, which is the assertion: 1 715 LOC of observability and

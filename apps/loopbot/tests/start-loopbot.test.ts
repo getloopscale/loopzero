@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { EventEmitter } from 'node:events'
 
-import { createAppHost } from '@getloopscale/loopzero-host/app-host'
+import { createAppHost } from 'loopzero-host/app-host'
 import { StorageManager, type PoolLike } from 'loopzero/server/storage'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 

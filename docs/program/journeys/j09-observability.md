@@ -238,7 +238,7 @@ rule cannot be applied. § The Next.js side already predicted this is a journey 
 starts ahead, and a one-file count on our side does not settle a race whose other lane is empty.
 
 **The three-target criteria cannot be exercised in this repository.** The Tauri and TUI lines need
-`@getloopscale/loopzero-tui` and `@getloopscale/loopzero-ui`, which live outside it (`docs/program/three-target-parity.md`
+`loopzero-tui` and `loopzero-ui`, which live outside it (`docs/program/three-target-parity.md`
 records the same limit). What settles them is the north-star app
 (`.claude/rules/northstar-app.md`), which does not exist yet.
 
@@ -652,7 +652,7 @@ forbids.
   metric 4 is unmeasured on both, which the winning rule's "not worse on time to green" clause leaves
   untested.
 - **The three-target criteria cannot be exercised in this repository.** The Tauri and TUI lines need
-  `@getloopscale/loopzero-tui` and `@getloopscale/loopzero-ui`, which live outside it. The comparison above is LoopZero's Web path
+  `loopzero-tui` and `loopzero-ui`, which live outside it. The comparison above is LoopZero's Web path
   only, and a route handler serves one target — a dimension the Next.js side does not have at all and
   which this measurement silently gives away.
 - **Neither application is committed.** `../dx-benchmark.md` § Evidence asks for both under
@@ -716,7 +716,7 @@ with the exporter selected only by the two counted `.env.local` lines, driven by
 HTTP client. No vitest, no injected adapter, no framework entry point called by hand.
 
 **The model is local and keyless**, reusing the instrument `j06-retry.md` § The instrument declared:
-`@getloopscale/loopzero-sdk@4.52.1` ships an `ollama` provider profile with `authType: "none"` speaking Ollama's own
+`loopzero-sdk@4.52.1` ships an `ollama` provider profile with `authType: "none"` speaking Ollama's own
 `POST /api/chat` NDJSON, so a scripted server on `127.0.0.1:11434` is a complete model as far as the
 framework is concerned. Runs go through the real `loopzero start`, the real scanner, the real
 `mountAgent`, the real `streamAgentUIMessages` and the real span translator. The one instrument line
@@ -734,7 +734,7 @@ measurement used, so both sides and both runs are read with one instrument.
 | --- | --- |
 | LoopZero | `workspace` @ `91fce4761`; `0e9e6dc04`, `d15f8888e` and `2893c8997` confirmed as ancestors |
 | App | the `create-loopzero` default template, copied verbatim with `_gitignore`, `package.json.tmpl` and `README.md.tmpl` renamed as the scaffolder renames them, committed untouched, then built and served |
-| Model | a local Ollama-protocol server, scripted; `@getloopscale/loopzero-sdk@4.52.1` |
+| Model | a local Ollama-protocol server, scripted; `loopzero-sdk@4.52.1` |
 | Next.js side | **carried over unchanged** — `next@16.3.1`, `ai@7.0.70`, `@ai-sdk/react@4.0.73`, `@ai-sdk/otel@1.0.70`, `@vercel/otel@2.1.3`, Node 22.22.2 |
 
 ### The LoopZero diff, unchanged
@@ -1061,7 +1061,7 @@ Named rather than absorbed.
   § Re-measured — both sides. Nothing changed on that side; the reuse is stated so a reader knows the
   two halves of every comparison above are of different ages.
 - **The three-target criteria still cannot be exercised in this repository.** Tauri and TUI need
-  `@getloopscale/loopzero-tui` and `@getloopscale/loopzero-ui`, which live outside it. The comparison is LoopZero's Web path only,
+  `loopzero-tui` and `loopzero-ui`, which live outside it. The comparison is LoopZero's Web path only,
   and a route handler serves one target — a dimension the Next.js side does not have and which this
   measurement again gives away.
 - **Neither application is committed** under `docs/program/evidence/j9-observability/`, which
@@ -1360,7 +1360,7 @@ the missing lockfile, the machine's warmth, and whatever produced a σ of 7.50 o
 **Criterion 7 is unmeasurable here for the same reason, and is not graded.** Its wording asks for a
 *published* build started by the shipped CLI. The app below is a real build started by the real CLI —
 `loopzero build && loopzero start`, no vitest, no injected adapter, an HTTP client outside the process —
-but the `loopzero` and `@getloopscale/loopzero-agents` it loads are symlinks into the working tree rather than
+but the `loopzero` and `loopzero-agents` it loads are symlinks into the working tree rather than
 packages installed from a registry. A built artifact is not a published one, and stretching the word
 would be the substitution the acceptance rule exists to refuse.
 
@@ -1377,13 +1377,13 @@ what travels and what is disposable.
 
 | | |
 | --- | --- |
-| LoopZero | `workspace` @ `66964c89e`, clean tree; `loopzero` 0.49.0, `@getloopscale/loopzero-agents` 10.1.0 |
+| LoopZero | `workspace` @ `66964c89e`, clean tree; `loopzero` 0.49.0, `loopzero-agents` 10.1.0 |
 | Since the last graded run | six commits on `packages/`, one of them observability (`e39ce9831` — #405 and #406) |
 | App | the `create-loopzero` default template committed verbatim, plus the two J9 `.env.local` lines |
-| Model | a scripted Ollama-protocol server on 127.0.0.1:11533 reached through `OLLAMA_HOST`; `@getloopscale/loopzero-sdk` 4.53.1 |
+| Model | a scripted Ollama-protocol server on 127.0.0.1:11533 reached through `OLLAMA_HOST`; `loopzero-sdk` 4.53.1 |
 | Collector | a `node:http` server accepting OTLP/JSON on `POST 127.0.0.1:4318/v1/traces` |
 
-`@getloopscale/loopzero-sdk` is **4.53.1 here and 4.52.1 in § Re-measured a second time**. The drift is recorded
+`loopzero-sdk` is **4.53.1 here and 4.52.1 in § Re-measured a second time**. The drift is recorded
 rather than corrected: it is the app's own dependency, it was not pinned, and saying so is cheaper
 than a re-run that would change nothing about the two ids compared below.
 

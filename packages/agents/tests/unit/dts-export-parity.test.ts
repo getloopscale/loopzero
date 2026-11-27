@@ -24,7 +24,7 @@ import tsupConfig from '../../tsup.config.js'
  * whether what is there resolves. A symbol that never reached the emit is invisible to both, and the
  * emit resolves precisely because nothing dangles.
  *
- * Measured on the reference repository (`@getloopscale/loopzero-sdk-memory`, 2026-08-20): four symbols exported
+ * Measured on the reference repository (`loopzero-sdk-memory`, 2026-08-20): four symbols exported
  * from `src/index.ts` and absent from `dist/index.d.ts`, with the typecheck gate reporting ✓. The
  * mechanism is `stripInternal` — TypeScript deletes a declaration when the literal `@internal`
  * appears in ANY leading comment range, including a file header no statement separates from the

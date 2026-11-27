@@ -13,14 +13,14 @@ import {
   exitAfterDrain,
   readHeadlessPrompt,
   runHeadlessTurn,
-} from '@getloopscale/loopzero-agents/commands'
-import { sessionHasWriter, transcriptPath, transcriptRoot } from '@getloopscale/loopzero-agents/persistence'
-import { streamTurnForkingIfBusy } from '@getloopscale/loopzero-agents/session'
+} from 'loopzero-agents/commands'
+import { sessionHasWriter, transcriptPath, transcriptRoot } from 'loopzero-agents/persistence'
+import { streamTurnForkingIfBusy } from 'loopzero-agents/session'
 import { randomUUID } from 'node:crypto'
 import { homedir } from 'node:os'
 import { readFileSync, writeFileSync } from 'node:fs'
 import type { ExecFinish, ExecRun } from '../runtime/index.js'
-import type { Shutdown } from '@getloopscale/loopzero-agents/commands'
+import type { Shutdown } from 'loopzero-agents/commands'
 import { resolveSession } from '../runtime/index.js'
 import { fireSessionStart } from '../runtime/session-start.js'
 import { diagnosticsEnabled } from '@loopcode/shared/diagnostic-sink'
@@ -225,7 +225,7 @@ function printHeadlessApprovalNotice(decision: Parameters<typeof headlessApprova
 
 /** The turn's stream, opened per attempt so the framework can fork it once on `session_busy`. */
 function openTurnStream(
-  streamAgentTurnInProcess: typeof import('@getloopscale/loopzero-agents').streamAgentTurnInProcess,
+  streamAgentTurnInProcess: typeof import('loopzero-agents').streamAgentTurnInProcess,
   target: Awaited<ReturnType<typeof resolveRunTarget>>,
   prompt: string,
   failure: ReturnType<typeof turnFailureReporting>,
@@ -298,7 +298,7 @@ export async function runCommand(args: ExecRun, shutdown: Shutdown): Promise<voi
   const prompt = readPrompt(args)
   if (prompt === undefined) return
 
-  const { streamAgentTurnInProcess } = await import('@getloopscale/loopzero-agents')
+  const { streamAgentTurnInProcess } = await import('loopzero-agents')
   const target = await resolveRunTarget(args)
   const { headlessPolicy, shellTimeoutMs } = target
   printHeadlessApprovalNotice(headlessPolicy)

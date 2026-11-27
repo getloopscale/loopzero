@@ -1,4 +1,4 @@
-import type { HookHandlers } from '@getloopscale/loopzero-agents'
+import type { HookHandlers } from 'loopzero-agents'
 
 /**
  * Lifecycle hooks — the seam where you observe or intercept the agent loop.

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { statusForDeliver } from '@getloopscale/loopzero-gateway'
-import { normalizeTeamsActivity } from '@getloopscale/loopzero-gateway-teams'
-import type { ChannelDescriptor, MessageEvent } from '@getloopscale/loopzero-gateway'
+import { statusForDeliver } from 'loopzero-gateway'
+import { normalizeTeamsActivity } from 'loopzero-gateway-teams'
+import type { ChannelDescriptor, MessageEvent } from 'loopzero-gateway'
 
 import { descriptorFor, resolvePlatforms } from '../src/channels/platforms.js'
 import { offlineAdapter } from './composition-fixtures.js'
@@ -10,7 +10,7 @@ import { gatewayRouter } from './webhook-fixtures.js'
 
 /*
  * The Teams webhook as the gateway's webhook handler serves it. Which token a Bot Framework
- * activity must carry, and the status of each refusal reason, are `@getloopscale/loopzero-gateway-teams`' own
+ * activity must carry, and the status of each refusal reason, are `loopzero-gateway-teams`' own
  * (its descriptor builds the verifier from the client id alone); what is checked here is that
  * LoopBot serves it: nothing unverified is delivered, and the handler's statuses hold.
  * Moved to that package, which owns the verifier: "delivers an accepted message activity", "delivers a

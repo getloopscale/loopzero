@@ -1,6 +1,6 @@
 {
   "name": "loopzero",
-  "version": "0.87.1",
+  "version": "0.1.0",
   "description": "The LoopZero web framework — file-based routing, typed server surfaces, the Vite plugin, the CLI and the deploy adapters, around agents served from agents/*.ts.",
   "repository": {
     "type": "git",
@@ -20,7 +20,8 @@
     "prepublishOnly": "node ../../scripts/check-pack-no-workspace.mjs ."
   },
   "bin": {
-    "loopzero": "./dist/cli/index.js"
+    "loopzero": "./dist/cli/index.js",
+    "lzero": "./dist/cli/index.js"
   },
   "exports": {
     ".": {
@@ -145,9 +146,9 @@
     "dist"
   ],
   "dependencies": {
-    "@getloopscale/loopzero-agents": "workspace:^",
-    "@getloopscale/loopzero-http": "workspace:^",
-    "@getloopscale/loopzero-presenter": "workspace:^",
+    "loopzero-agents": "workspace:^",
+    "loopzero-http": "workspace:^",
+    "loopzero-presenter": "workspace:^",
     "busboy": "^1.6.0",
     "cac": "^6.7.14",
     "cron-parser": "^5.5.0",
@@ -160,8 +161,8 @@
     "superjson": "^2.2.6"
   },
   "peerDependencies": {
-    "@getloopscale/loopzero-sdk": ">=5.32.0 <16",
-    "@getloopscale/loopzero-ui": "^1.1.0",
+    "loopzero-sdk": ">=0.1.0 <1.0.0",
+    "loopzero-ui": "^0.1.0",
     "@vitejs/plugin-react": "^4.7.0",
     "db0": "^0.3.0",
     "react": "^19.0.0",
@@ -175,10 +176,10 @@
     "zod": "^4.0.0"
   },
   "peerDependenciesMeta": {
-    "@getloopscale/loopzero-sdk": {
+    "loopzero-sdk": {
       "optional": true
     },
-    "@getloopscale/loopzero-ui": {
+    "loopzero-ui": {
       "optional": true
     },
     "@vitejs/plugin-react": {
@@ -205,7 +206,7 @@
   },
   "devDependencies": {
     "@agentclientprotocol/sdk": "1.9.0",
-    "@getloopscale/loopzero-sdk": ">=5.32.0 <16",
+    "loopzero-sdk": ">=0.1.0 <1.0.0",
     "@types/busboy": "^1.5.4",
     "@types/picomatch": "^4.0.3",
     "@vitejs/plugin-react": "^4.7.0",

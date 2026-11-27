@@ -1,8 +1,8 @@
 /**
- * `@getloopscale/loopzero-agents/usage` — M84: the runtime-neutral half of cost tracking.
+ * `loopzero-agents/usage` — M84: the runtime-neutral half of cost tracking.
  *
  * The acceptance criterion of the milestone, stated as a package boundary: a terminal product that
- * depends ONLY on `@getloopscale/loopzero-agents` can record and query usage without adding `loopzero`.
+ * depends ONLY on `loopzero-agents` can record and query usage without adding `loopzero`.
  *
  * The HTTP wiring — `trackAgentRun`, spans named `http.request`, keying by `requestId` — stays in
  * `loopzero/server/cost`, and re-exports these for one major so nothing breaks (Top-risk 1).

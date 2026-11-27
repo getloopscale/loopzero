@@ -15,7 +15,7 @@
  *
  * ## What is mocked
  *
- * Only `@getloopscale/loopzero-sdk`, exactly as `stop-reason.test.ts` does and for the same reason. The real
+ * Only `loopzero-sdk`, exactly as `stop-reason.test.ts` does and for the same reason. The real
  * `createSdkAgentStream`, `presentUIMessageStream` and `streamAgentUIMessages` run — the last being
  * what `mountAgent` calls — so what is asserted is that the resolved value survives every layer
  * between the resolution site and the wire, not that a helper returns its argument.
@@ -30,7 +30,7 @@ const h = vi.hoisted(() => ({
   waitResult: {} as Record<string, unknown>,
 }))
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Tool: { create: (spec: unknown) => spec },
   Agent: {
     getOrCreate: vi.fn((id: string) =>

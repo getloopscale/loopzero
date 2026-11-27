@@ -22,7 +22,7 @@ export interface TrackAgentRunOptions {
    * returns 3. It pointed a reader at configuration to write and there was none to write.
    *
    * The route is the parameter, and that is a decision rather than an omission:
-   * `@getloopscale/loopzero-agents/usage`'s `UsageStorageAdapter` says "the framework owns the vocabulary; the
+   * `loopzero-agents/usage`'s `UsageStorageAdapter` says "the framework owns the vocabulary; the
    * app owns the storage" — and the price too, since `costUsd` arrives on the record rather than
    * being computed from tokens by anyone here. An app imports `trackAgentRun` from the published
    * `loopzero/server/cost` subpath and passes its own adapter, or passes `undefined` and this is a
@@ -44,7 +44,7 @@ const __IS_DEV = (() => {
 
 /**
  * Record a single agent run's usage + cost. Companion to the client-side
- * `<CostMeter>` from `@getloopscale/loopzero-ui`.
+ * `<CostMeter>` from `loopzero-ui`.
  *
  * EC-14: this function NEVER bubbles errors back to the caller. Adapter
  * failures (network outage, DB down, etc.) are logged via `console.warn`

@@ -2,7 +2,7 @@
  * M67 T4 — the two TYPE-only members of the config/trust/wiring family cross the barrel.
  *
  * These are COMPILE-TIME assertions: `npx tsc --noEmit -p packages/agents/tsconfig.test.json` fails
- * if either type stops being nameable from `@getloopscale/loopzero-agents`, or stops matching the SDK's.
+ * if either type stops being nameable from `loopzero-agents`, or stops matching the SDK's.
  *
  * ## Why they are here and not in `tests/unit/root-bar-passthrough.test.ts`
  *
@@ -22,7 +22,7 @@ import type { ToolResultContentBlock, WiredEntity } from '../../src/index.js'
 import type {
   ToolResultContentBlock as SdkToolResultContentBlock,
   WiredEntity as SdkWiredEntity,
-} from '@getloopscale/loopzero-sdk'
+} from 'loopzero-sdk'
 
 // ── 1. Both types are nameable from the barrel ────────────────────────────────────────────────
 // A consumer that cannot NAME the type is forced to redeclare its shape by hand — which is what

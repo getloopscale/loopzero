@@ -1,4 +1,4 @@
-import { formatUsd, usageFromRun } from '@getloopscale/loopzero-agents/usage'
+import { formatUsd, usageFromRun } from 'loopzero-agents/usage'
 
 import type { TurnRun } from '../agent-port.js'
 

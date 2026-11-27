@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import { useTurnElapsed } from '@getloopscale/loopzero-tui'
+import { useTurnElapsed } from 'loopzero-tui'
 
 import type { GoalRunState } from '../commands/index.js'
 import { loadGoalRun, persistGoalRun } from './goal-store.js'

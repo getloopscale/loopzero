@@ -2,12 +2,12 @@ import { chmodSync, lstatSync, mkdirSync, realpathSync } from 'node:fs'
 import type { Stats } from 'node:fs'
 import { dirname, join } from 'node:path'
 
-import type { OffTool } from '@getloopscale/loopzero-agents'
-import { createSandboxBackend, DockerSandbox, LinuxSandbox, resolveSandboxPosture, writableRootsFor } from '@getloopscale/loopzero-agents/sandbox'
-import type { BwrapDetection, SandboxBackend, SandboxMode } from '@getloopscale/loopzero-agents/sandbox'
-import type { InteractiveBackend } from '@getloopscale/loopzero-agents/interactive'
+import type { OffTool } from 'loopzero-agents'
+import { createSandboxBackend, DockerSandbox, LinuxSandbox, resolveSandboxPosture, writableRootsFor } from 'loopzero-agents/sandbox'
+import type { BwrapDetection, SandboxBackend, SandboxMode } from 'loopzero-agents/sandbox'
+import type { InteractiveBackend } from 'loopzero-agents/interactive'
 
-import { isSubscriptionRoute } from '@getloopscale/loopzero-agents/auth'
+import { isSubscriptionRoute } from 'loopzero-agents/auth'
 
 import { LoopBotConfigError } from '../control-plane/errors.js'
 import { createDockerBackend, readSandboxBackend, readSandboxMode, readSandboxSessions, sandboxModeForSession } from '../sandbox/sandbox-mode.js'
@@ -18,9 +18,9 @@ import { computerLine, readComputer } from './computer-settings.js'
 import type { ComputerDeps, ComputerSettings } from './computer-settings.js'
 import { externalToolPaths, resolveExternalTools } from './external-tools.js'
 import type { ExternalTools } from './external-tools.js'
-import { isWithin, resolveRealPath, SymlinkLoopError } from '@getloopscale/loopzero-agents/tool-scope'
-import { resolveWebSearchAdapter } from '@getloopscale/loopzero-sdk-tools'
-import type { WebSearchCallback, WebSearchProvider } from '@getloopscale/loopzero-sdk-tools'
+import { isWithin, resolveRealPath, SymlinkLoopError } from 'loopzero-agents/tool-scope'
+import { resolveWebSearchAdapter } from 'loopzero-sdk-tools'
+import type { WebSearchCallback, WebSearchProvider } from 'loopzero-sdk-tools'
 
 /** Where web search goes, chosen from the keys present at start. */
 export interface SearchSettings {

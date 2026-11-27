@@ -1,11 +1,11 @@
-import { createAskBridge } from '@getloopscale/loopzero-agents/ask'
+import { createAskBridge } from 'loopzero-agents/ask'
 
 /**
  * The ask channel, reduced to the translation that is genuinely this product's.
  *
  * The rendezvous — pending questions, the promise a paused turn awaits, the refusal to attach a
  * second listener to a thread, the settle-before-notify ordering B-004 was about — moved to
- * `@getloopscale/loopzero-agents/ask` and was deleted here. So did `ConcurrentQuestionError`,
+ * `loopzero-agents/ask` and was deleted here. So did `ConcurrentQuestionError`,
  * `ConcurrentListenerError` and `QuestionAbandonedError`, which now come from there: the framework
  * is what raises them, so keeping local classes of the same name would leave a typed error nobody
  * could catch by `instanceof` — the exact defect B-004 recorded, reintroduced from the other side.

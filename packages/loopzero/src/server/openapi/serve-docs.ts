@@ -3,7 +3,7 @@
  * Built-in OpenAPI docs — serves Scalar UI at /api/docs and the JSON spec at
  * /api/docs/openapi.json. Zero npm deps (Scalar loaded via CDN).
  *
- * Absorbed from @getloopscale/loopzero-plugin-openapi (loopzero-plugins sibling repo).
+ * Absorbed from loopzero-plugin-openapi (loopzero-plugins sibling repo).
  * Core already emits the spec via vite-plugin/openapi-emit/ — this module
  * adds the runtime serving layer.
  *

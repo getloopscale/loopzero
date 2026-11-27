@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { BasePlatformAdapter, maskSecrets } from '@getloopscale/loopzero-gateway'
+import { BasePlatformAdapter, maskSecrets } from 'loopzero-gateway'
 import type {
   GatewayHook,
   MessageEvent,
   OutboundMessage,
   PlatformName,
   SendResult,
-} from '@getloopscale/loopzero-gateway'
-import type { SDKAgent } from '@getloopscale/loopzero-sdk'
+} from 'loopzero-gateway'
+import type { SDKAgent } from 'loopzero-sdk'
 import { describe, expect, it } from 'vitest'
 
 import { createChannelAssistant } from '../../src/channel-assistant/index.js'
@@ -379,12 +379,14 @@ describe('createChannelAssistant', () => {
   })
 })
 
-describe('the declared @getloopscale/loopzero-sdk range', () => {
+describe('the declared loopzero-sdk range', () => {
   it('starts at the SDK that has Agent.sessionPool({ agent }) and the mask flush()', () => {
     const pkg = JSON.parse(readFileSync(join(__dirname, '../../package.json'), 'utf8')) as {
       peerDependencies: Record<string, string>
     }
-    const floor = /^>=(\d+)\./.exec(pkg.peerDependencies['@getloopscale/loopzero-sdk'] ?? '')
-    expect(Number(floor?.[1])).toBeGreaterThanOrEqual(12)
+    // The version line restarted at 0.1.0, and every release of it has both.
+    const floor = /^>=(\d+)\.(\d+)\./.exec(pkg.peerDependencies['loopzero-sdk'] ?? '')
+    expect(floor).not.toBeNull()
+    expect(Number(floor?.[1]) * 1000 + Number(floor?.[2])).toBeGreaterThanOrEqual(1)
   })
 })

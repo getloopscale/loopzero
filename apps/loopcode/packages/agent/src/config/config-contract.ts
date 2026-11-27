@@ -8,7 +8,7 @@
  *
  * Both are re-exported from `config.ts`, so no caller outside this directory changes.
  */
-import { LoopZeroAgentError } from '@getloopscale/loopzero-agents'
+import { LoopZeroAgentError } from 'loopzero-agents'
 
 export class ConfigError extends LoopZeroAgentError {
   override readonly name = 'ConfigError'

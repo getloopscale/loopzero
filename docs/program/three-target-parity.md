@@ -34,7 +34,7 @@ Each of the 16 surface milestones MUST declare, in its Definition of done, which
 
 ## Anti-patterns
 
-- **Declaring a target supported because a package exists for it.** `@getloopscale/loopzero-tauri` shipping is not evidence that a Tauri app can approve a HITL call. The evidence is an exercised path.
+- **Declaring a target supported because a package exists for it.** `loopzero-tauri` shipping is not evidence that a Tauri app can approve a HITL call. The evidence is an exercised path.
 - **Forking the core per target.** A second implementation of the agent loop for the terminal is how the three targets drift into three products.
 - **Leaking presentation into the core.** A React import in a code path a TUI must execute is the concrete form this takes.
 - **Treating the in-process path as a test-only convenience.** For Tauri and TUI it is the production path.
@@ -59,7 +59,7 @@ Already agnostic, and the model for the rest:
 
 - `packages/presenter` in full — zero `node:`, zero DOM, three presenters over one canonical `AgentOutputEvent`.
 - `packages/agents/src/client/**` and `loopzero/client/core` — React-free, verified transitively. `ChannelTransport` / `InProcessTransport` / `HttpTransport` already cover IPC, in-process and HTTP behind one consumer API.
-- `@getloopscale/loopzero-tauri` — 90 lines that *inject* the Tauri primitives rather than depend on them. A bridge, correctly, not a wrapper.
+- `loopzero-tauri` — 90 lines that *inject* the Tauri primitives rather than depend on them. A bridge, correctly, not a wrapper.
 - `packages/loopzero/src/cache` — no measured coupling.
 
 Blocking three-target parity:
@@ -70,7 +70,7 @@ Blocking three-target parity:
 | Session typed on `IncomingMessage`/`ServerResponse` + `Set-Cookie` | TUI, Tauri IPC | `packages/loopzero/src/server/auth/session.ts:1,49,141` |
 | Both middleware runners bound to a transport (`node:http` / `Request`) | TUI, Tauri IPC | `middleware-runner.ts:6-7`, `web-middleware-runner.ts:19` |
 | Router entry emits `window` / `document` | TUI | `packages/loopzero/src/router/entry.ts:79,125` |
-| React-free gate does not walk `@getloopscale/loopzero-presenter` | TUI/Node | `tests/unit/create-agent-client.test.ts:197-199` |
+| React-free gate does not walk `loopzero-presenter` | TUI/Node | `tests/unit/create-agent-client.test.ts:197-199` |
 | Surface tests assert scaffolded files, never a build or a run | TUI, Tauri | `packages/create-loopzero/tests/integration/surface-matrix.test.ts:77-83` |
 
 ### The authorization seam — decided and half-implemented
@@ -99,4 +99,4 @@ it would refuse every existing route in every consumer at once. That half needs 
 makes it survivable, and the ADR is still `Proposed` pending the owner's sign-off for it. `session.ts`
 also still carries `ServerResponse` in its public signature.
 
-**Not measured:** whether the scaffolded TUI and desktop apps actually build and run. That requires `@getloopscale/loopzero-tui` and `@getloopscale/loopzero-ui`, which live outside this repository. Until it is, both targets are correct in code and unproven in CI — which is exactly what the north-star app exists to settle (`rules/northstar-app.md`).
+**Not measured:** whether the scaffolded TUI and desktop apps actually build and run. That requires `loopzero-tui` and `loopzero-ui`, which live outside this repository. Until it is, both targets are correct in code and unproven in CI — which is exactly what the north-star app exists to settle (`rules/northstar-app.md`).

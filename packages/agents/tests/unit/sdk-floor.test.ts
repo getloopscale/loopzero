@@ -6,12 +6,12 @@ import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 /**
- * M67 T1 — the `@getloopscale/loopzero-sdk` floor is a contract, and the contract is the INSTALLED version.
+ * M67 T1 — the `loopzero-sdk` floor is a contract, and the contract is the INSTALLED version.
  *
  * ## The defect this file closes
  *
  * `packages/agents/src/index.ts:53-58` declares the layered boundary: the consumer imports the SDK's
- * core primitives from `@getloopscale/loopzero-agents`, never from `@getloopscale/loopzero-sdk` directly. M63 called that
+ * core primitives from `loopzero-agents`, never from `loopzero-sdk` directly. M63 called that
  * boundary closed. It was not — eight symbols of the config/trust/wiring family never crossed, and
  * the real consumer (LoopCode) broke its own rule six times in production to reach them.
  *
@@ -30,7 +30,7 @@ import { describe, expect, it } from 'vitest'
  * on 4.40.0 while every re-export compiles against a `.d.ts` that is not what the runtime loads.
  *
  * That failure mode is not hypothetical here: it is the SAME defect this milestone exists to close,
- * one level down. `@getloopscale/loopzero-presenter` declared peer `^4.40.0` and dev `^3.8.0` — its green suite
+ * one level down. `loopzero-presenter` declared peer `^4.40.0` and dev `^3.8.0` — its green suite
  * proved the code worked against a major that could not contain what its peer promised (ADR 0062).
  * A gate that only reads the declaration would have called that healthy.
  *
@@ -40,7 +40,9 @@ import { describe, expect, it } from 'vitest'
 const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 
 /** The floor every declaration must respect. Raising it is an ADR-level decision (ADR 0060). */
-const SDK_FLOOR = { major: 4, minor: 49, patch: 0 } as const
+// The version line restarted at 0.1.0 with the whole milestone in it; the measurements above are
+// from the earlier line.
+const SDK_FLOOR = { major: 0, minor: 1, patch: 0 } as const
 
 const DEP_SECTIONS = ['dependencies', 'devDependencies', 'peerDependencies'] as const
 
@@ -93,7 +95,7 @@ function workspaceManifests(): string[] {
  * `examples/*`, which are fixtures. Those are CONSUMERS of the framework, not packages it ships —
  * and this gate's own assertion says "the three packages must load ONE sdk". A scaffolded app that
  * installed a newer sdk from npm therefore failed a gate about the framework's internal
- * consistency: measured 2026-08-22, `my-test/node_modules/@getloopscale/loopzero-sdk` resolved `4.53.1` against
+ * consistency: measured 2026-08-22, `my-test/node_modules/loopzero-sdk` resolved `4.53.1` against
  * `4.52.1` everywhere else, purely because the app was scaffolded and installed from the registry.
  *
  * The predicate is "git ignores it" rather than a hardcoded `my-test`, because that is the actual
@@ -115,14 +117,14 @@ function isScratch(manifest: string): boolean {
   }
 }
 
-/** Workspace manifests that declare `@getloopscale/loopzero-sdk` in any dependency section. */
+/** Workspace manifests that declare `loopzero-sdk` in any dependency section. */
 function manifestsDeclaringSdk(): string[] {
   return workspaceManifests().filter((manifest) => {
     const pkg = JSON.parse(readFileSync(join(REPO_ROOT, manifest), 'utf8')) as Record<
       string,
       Record<string, string> | undefined
     >
-    return DEP_SECTIONS.some((section) => pkg[section]?.['@getloopscale/loopzero-sdk'] !== undefined)
+    return DEP_SECTIONS.some((section) => pkg[section]?.['loopzero-sdk'] !== undefined)
   })
 }
 
@@ -165,7 +167,7 @@ function gte(
 function resolvedPerPackage(): { manifest: string; version: string }[] {
   return manifestsDeclaringSdk().map((manifest) => {
     const from = createRequire(join(REPO_ROOT, manifest))
-    const pkg = from('@getloopscale/loopzero-sdk/package.json') as { version: string }
+    const pkg = from('loopzero-sdk/package.json') as { version: string }
     return { manifest, version: pkg.version }
   })
 }
@@ -178,7 +180,7 @@ function declaredRanges(): DeclaredRange[] {
       Record<string, string> | undefined
     >
     for (const section of DEP_SECTIONS) {
-      const range = pkg[section]?.['@getloopscale/loopzero-sdk']
+      const range = pkg[section]?.['loopzero-sdk']
       if (range !== undefined) found.push({ manifest, section, range })
     }
   }
@@ -211,7 +213,7 @@ describe('M67 T1 — the range parser refuses what it does not understand', () =
   })
 })
 
-describe('M67 T1 — the @getloopscale/loopzero-sdk floor', () => {
+describe('M67 T1 — the loopzero-sdk floor', () => {
   it('test_the_gate_discovers_every_workspace_member_not_a_hardcoded_list', () => {
     // The scope of this gate must be the WORKSPACE, not a list someone remembered to update.
     // The anchor left is the one that matters and that the first version missed: the ROOT manifest,
@@ -229,7 +231,7 @@ describe('M67 T1 — the @getloopscale/loopzero-sdk floor', () => {
     )
     expect(
       violations.map((v) => `${v.manifest} ${v.section}=${v.range}`),
-      'every declared range must have a lower bound >= 4.49.0 (ADR 0060)',
+      'every declared range must have a lower bound >= 0.1.0 (ADR 0060)',
     ).toEqual([])
   })
 
@@ -241,7 +243,7 @@ describe('M67 T1 — the @getloopscale/loopzero-sdk floor', () => {
     )
     expect(
       offenders.map((o) => `${o.manifest} resolves ${o.version}`),
-      'every workspace package must RESOLVE an sdk >= 4.49.0 — run `pnpm install`',
+      'every workspace package must RESOLVE an sdk >= 0.1.0 — run `pnpm install`',
     ).toEqual([])
   })
 

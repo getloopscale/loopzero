@@ -3,10 +3,10 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import type { PlatformName, SendResult } from '@getloopscale/loopzero-gateway'
-import { createJobStore, type JobStore, ScheduleStoreError } from '@getloopscale/loopzero-agents/tools'
-import type { AgentOptions } from '@getloopscale/loopzero-sdk'
-import { Cron } from '@getloopscale/loopzero-sdk'
+import type { PlatformName, SendResult } from 'loopzero-gateway'
+import { createJobStore, type JobStore, ScheduleStoreError } from 'loopzero-agents/tools'
+import type { AgentOptions } from 'loopzero-sdk'
+import { Cron } from 'loopzero-sdk'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { TurnAgent, TurnRun } from '../src/agent-port.js'

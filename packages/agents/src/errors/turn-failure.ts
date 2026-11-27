@@ -1,5 +1,5 @@
-import { coerceToKnownAgentRunErrorCode, isTransientError } from '@getloopscale/loopzero-sdk/errors'
-import type { KnownAgentRunErrorCode } from '@getloopscale/loopzero-sdk/errors'
+import { coerceToKnownAgentRunErrorCode, isTransientError } from 'loopzero-sdk/errors'
+import type { KnownAgentRunErrorCode } from 'loopzero-sdk/errors'
 
 /** A thrown turn error reduced to a category, a retry verdict and a message. */
 export interface TurnFailure {

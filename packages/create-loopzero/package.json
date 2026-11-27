@@ -1,6 +1,6 @@
 {
   "name": "create-loopzero",
-  "version": "3.3.4",
+  "version": "0.1.0",
   "type": "module",
   "description": "Scaffold a new LoopZero project",
   "repository": {

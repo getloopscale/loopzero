@@ -1,7 +1,7 @@
 /**
  * The guard pipeline, once, for every dispatcher (getloopscale/loopzero#612).
  *
- * `@getloopscale/loopzero-http` has three controller dispatchers over the same `WalkResult` — `LoopZeroApp`
+ * `loopzero-http` has three controller dispatchers over the same `WalkResult` — `LoopZeroApp`
  * (`app.ts`), `createDecoratorHandler` (`bridge/create-server.ts`) and the LoopZero plugin
  * (`loopzero-plugin.ts`) — and each carried its own copy of "run the guards, refuse on false".
  * #576 is the cost of that arrangement written down: a gate shipped into one copy, the framework's

@@ -3,7 +3,7 @@
  * the bridge's structural handles, and stream/timeline/outcome types narrow without casts.
  * Checked by `tsc -p packages/agents/tsconfig.test.json --noEmit`.
  */
-import type { Run, SDKAgent, SDKMessage, SDKUserMessage, SendOptions } from '@getloopscale/loopzero-sdk'
+import type { Run, SDKAgent, SDKMessage, SDKUserMessage, SendOptions } from 'loopzero-sdk'
 import { describe, expectTypeOf, it } from 'vitest'
 import { z } from 'zod'
 

@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync }
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { acquireSessionWriter, transcriptPath, transcriptRoot } from '@getloopscale/loopzero-sdk/persistence'
+import { acquireSessionWriter, transcriptPath, transcriptRoot } from 'loopzero-sdk/persistence'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import {
@@ -162,7 +162,7 @@ describe('deleteSession — the two stores are reported separately', () => {
     // truthy before it settled — but completion is not confirmation, and the two were conflated.
     //
     // That distinction is not academic here: this is the exact shape `Agent.delete` has, and below
-    // `@getloopscale/loopzero-sdk@5.3.1` it resolves `void` having left `registry.json` untouched.
+    // `loopzero-sdk@5.3.1` it resolves `void` having left `registry.json` untouched.
     expect(result.registryOutcome, 'a remover that says nothing has confirmed nothing').toBe(
       'unconfirmed',
     )
@@ -600,7 +600,7 @@ describe('deleteSession with a verifier', () => {
 
 describe('protectedTranscriptPaths — legacy name of the pointer (#2746)', () => {
   it('protects the legacy-named file of the pointed session', async () => {
-    const { legacyTranscriptPath } = await import('@getloopscale/loopzero-sdk/persistence')
+    const { legacyTranscriptPath } = await import('loopzero-sdk/persistence')
     writeTranscriptFile('other', 0)
     await persistSessionId(CWD, 'pointed', root)
     const got = await protectedTranscriptPaths(CWD, root)
@@ -608,7 +608,7 @@ describe('protectedTranscriptPaths — legacy name of the pointer (#2746)', () =
   })
 
   it('names only the file on disk when the pointed session has one', async () => {
-    const { legacyTranscriptPath } = await import('@getloopscale/loopzero-sdk/persistence')
+    const { legacyTranscriptPath } = await import('loopzero-sdk/persistence')
     writeTranscriptFile('pointed', 0)
     await persistSessionId(CWD, 'pointed', root)
     const got = await protectedTranscriptPaths(CWD, root)
@@ -619,7 +619,7 @@ describe('protectedTranscriptPaths — legacy name of the pointer (#2746)', () =
   })
 
   it('names only the legacy file when only it exists', async () => {
-    const { legacyTranscriptPath } = await import('@getloopscale/loopzero-sdk/persistence')
+    const { legacyTranscriptPath } = await import('loopzero-sdk/persistence')
     const legacy = legacyTranscriptPath(root, CWD, 'pointed')
     mkdirSync(projectDirFor(CWD, root), { recursive: true })
     writeFileSync(legacy, `${JSON.stringify({ type: 'user', sessionId: 'pointed' })}\n`, 'utf8')
@@ -630,7 +630,7 @@ describe('protectedTranscriptPaths — legacy name of the pointer (#2746)', () =
   })
 
   it('names both files when both exist', async () => {
-    const { legacyTranscriptPath } = await import('@getloopscale/loopzero-sdk/persistence')
+    const { legacyTranscriptPath } = await import('loopzero-sdk/persistence')
     const legacy = legacyTranscriptPath(root, CWD, 'pointed')
     writeTranscriptFile('pointed', 0)
     writeFileSync(legacy, `${JSON.stringify({ type: 'user', sessionId: 'pointed' })}\n`, 'utf8')
@@ -641,7 +641,7 @@ describe('protectedTranscriptPaths — legacy name of the pointer (#2746)', () =
   })
 
   it('keeps both candidates when neither file exists', async () => {
-    const { legacyTranscriptPath } = await import('@getloopscale/loopzero-sdk/persistence')
+    const { legacyTranscriptPath } = await import('loopzero-sdk/persistence')
     await persistSessionId(CWD, 'ghost', root)
     const got = await protectedTranscriptPaths(CWD, root)
     expect(got.has(legacyTranscriptPath(root, CWD, 'ghost'))).toBe(true)

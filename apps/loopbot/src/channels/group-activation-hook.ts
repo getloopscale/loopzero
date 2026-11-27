@@ -1,6 +1,6 @@
-import { parseChatCommand } from '@getloopscale/loopzero-gateway'
-import type { ChatCommand, GatewayHook, HookDecision, MessageEvent } from '@getloopscale/loopzero-gateway'
-import { shouldRespondInChat } from '@getloopscale/loopzero-gateway-telegram'
+import { parseChatCommand } from 'loopzero-gateway'
+import type { ChatCommand, GatewayHook, HookDecision, MessageEvent } from 'loopzero-gateway'
+import { shouldRespondInChat } from 'loopzero-gateway-telegram'
 import type { Context } from 'grammy'
 
 export type GroupActivationMode = 'mention' | 'always'

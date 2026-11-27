@@ -79,6 +79,7 @@ beforeAll(() => {
   mkdirSync(nodeModules, { recursive: true })
   symlinkSync(resolve(REPO, 'packages/loopzero'), join(nodeModules, 'loopzero'), 'dir')
   for (const entry of readdirSync(resolve(REPO, 'node_modules'))) {
+    // The framework link above points at the workspace source and must not be overwritten.
     if (entry === 'loopzero') continue
     symlinkSync(resolve(REPO, 'node_modules', entry), join(nodeModules, entry), 'dir')
   }

@@ -1,7 +1,7 @@
 import type {
   WireTransport as ChatTransport,
   WireChunk as UIMessageChunk,
-} from '@getloopscale/loopzero-presenter/wire'
+} from 'loopzero-presenter/wire'
 
 import { AGENT_ACTION_HEADERS, agentRequestHeaders } from '../wire/agent-request-headers.js'
 import { responseToChunkStream } from '../wire/consume-ui-message-stream.js'

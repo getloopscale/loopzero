@@ -54,7 +54,7 @@ export interface CreateDecoratorServerOptions {
    *
    * This seam is where least privilege has to hold, not only `LoopZeroApp`: the framework's own
    * controller dispatch reuses this handler, `loopzero dev` never runs the build gate that refuses
-   * an undeclared controller, and `@getloopscale/loopzero-http` is published on its own. A gate that lives in one
+   * an undeclared controller, and `loopzero-http` is published on its own. A gate that lives in one
    * of three dispatchers is a lint, which is exactly what #576 reported.
    */
   undeclaredRoutes?: UndeclaredRoutePolicy

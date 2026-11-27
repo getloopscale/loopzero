@@ -165,7 +165,7 @@ Reflect.defineMetadata('design:paramtypes', [UserService], UsersController)
 Reflect.defineMetadata('design:paramtypes', [CreateUserDto], UsersController.prototype, 'create')
 
 // ═══════════════════════════════════════════════════════
-// DI Container (simulates the @getloopscale/loopzero-di Container)
+// DI Container (simulates the loopzero-di Container)
 // ═══════════════════════════════════════════════════════
 
 class SimpleContainer implements DiContainer {

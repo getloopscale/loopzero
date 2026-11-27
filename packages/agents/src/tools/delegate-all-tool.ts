@@ -4,7 +4,7 @@
 //
 // It reuses `delegate`'s roster check and per-task outcome (`runDelegation`), so what a refusal
 // tells the model is decided in one place for both tools.
-import { Tool } from '@getloopscale/loopzero-sdk'
+import { Tool } from 'loopzero-sdk'
 import { z } from 'zod'
 
 import {

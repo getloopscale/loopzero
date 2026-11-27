@@ -1,5 +1,5 @@
-import { type CommandDefinition, defineCommand, routeCommand } from '@getloopscale/loopzero-agents/commands'
-import type { GatewayHook } from '@getloopscale/loopzero-gateway'
+import { type CommandDefinition, defineCommand, routeCommand } from 'loopzero-agents/commands'
+import type { GatewayHook } from 'loopzero-gateway'
 
 /** The commands answered from what the process knows, never by the model (OC-105), routed by the agents command router. */
 export const INFO_COMMANDS = [

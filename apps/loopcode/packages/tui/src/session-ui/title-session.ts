@@ -26,7 +26,7 @@
  */
 import { useEffect } from 'react'
 
-import type { OscSink } from '@getloopscale/loopzero-tui'
+import type { OscSink } from 'loopzero-tui'
 
 import { createItemSelection, useItemSelection } from './session-items.js'
 import { writeTerminalTitle } from '../terminal-io/terminal-title.js'

@@ -1,4 +1,4 @@
-import { Tool, type CustomTool } from '@getloopscale/loopzero-sdk'
+import { Tool, type CustomTool } from 'loopzero-sdk'
 import { z } from 'zod'
 
 import type { GoalRunnerDeps, JudgeResult } from './goal-runner.js'

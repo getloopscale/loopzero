@@ -18,12 +18,12 @@ generated code itself.
 
 | Record | Says |
 |---|---|
-| `packages/loopzero/src/server/rate-limit/rate-limit.ts:48-52` | external stores *"must wire it via a dedicated async middleware path (out-of-scope for T2.1; tracked for the follow-up `@getloopscale/loopzero-rate-limit-redis` package)"* |
+| `packages/loopzero/src/server/rate-limit/rate-limit.ts:48-52` | external stores *"must wire it via a dedicated async middleware path (out-of-scope for T2.1; tracked for the follow-up `loopzero-rate-limit-redis` package)"* |
 | `packages/loopzero/src/server/rate-limit/rate-limit-per-route.ts:164` | the throw itself: *"async RateLimitStore implementations require a dedicated async middleware path"* |
 | `CHANGELOG.md:6442,6450,6461` | the rejection is shipped contract — `CR-005 parity` |
 | `docs/adr/0017:31-34` | *"**No durable store ships.** The interface is injectable … and none is built (YAGNI). A framework that shipped one would be choosing everybody's datastore."* |
 
-`@getloopscale/loopzero-rate-limit-redis` exists in neither `packages/` (which holds seven packages, none of them
+`loopzero-rate-limit-redis` exists in neither `packages/` (which holds seven packages, none of them
 it) nor the npm registry (404). The comment promising it is scoped to `0.3.x`; the version today is
 `0.71.0`.
 
@@ -49,7 +49,7 @@ Three halves, and the third is what makes the first two honest:
 3. **The framework still ships no store.** ADR 0017's rule is not narrowed: what this adds is the
    path by which an application reaches a store it brought, which is what `rate-limit-store.ts:5-7`
    already describes — *"Multi-instance deployments … opt in to a distributed adapter (Redis,
-   Cloudflare KV)"*. No `@getloopscale/loopzero-rate-limit-redis` is built, and that half of the 2026 comment is
+   Cloudflare KV)"*. No `loopzero-rate-limit-redis` is built, and that half of the 2026 comment is
    withdrawn rather than deferred again.
 
 ## Who is affected
@@ -80,7 +80,7 @@ this decision costs none of them; and it contradicts what the code prescribes in
 superseding it. Its one merit — a single code path rather than two — is real and is not worth a
 break on a deprecated, promised surface.
 
-**B — build `@getloopscale/loopzero-rate-limit-redis`.** Rejected because it is what ADR 0017 forbids, in its own
+**B — build `loopzero-rate-limit-redis`.** Rejected because it is what ADR 0017 forbids, in its own
 words: a framework shipping a durable store chooses everybody's datastore. The comment promising it
 predates that ADR and does not survive it.
 

@@ -5,8 +5,8 @@ import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 
 const created = vi.hoisted(() => [] as string[])
-vi.mock('@getloopscale/loopzero-agents/sandbox', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@getloopscale/loopzero-agents/sandbox')>()
+vi.mock('loopzero-agents/sandbox', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('loopzero-agents/sandbox')>()
   return {
     ...actual,
     createSandboxBackend: (...args: Parameters<typeof actual.createSandboxBackend>) => {

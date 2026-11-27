@@ -15,9 +15,9 @@ import { Public } from '../../src/decorators/public.js'
  * `Request` handed to `@Req()` arrives with `bodyUsed: true` and every later read throws
  * "Body is unusable: Body has already been read".
  *
- * Measured 2026-08-27 against @getloopscale/loopzero-http@1.1.1 through a running app: a `multipart/form-data`
+ * Measured 2026-08-27 against loopzero-http@1.1.1 through a running app: a `multipart/form-data`
  * upload reached the handler with its content-type and boundary intact and its body gone, so
- * `@getloopscale/loopzero-plugin-voice`'s transcription endpoint answered 400 for every request including valid
+ * `loopzero-plugin-voice`'s transcription endpoint answered 400 for every request including valid
  * audio. The same read breaks Stripe webhook verification, which needs the exact bytes that were
  * signed — there, a body the handler cannot read is a signature that cannot be checked.
  */

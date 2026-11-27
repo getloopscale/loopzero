@@ -1,5 +1,5 @@
 /**
- * Every entry point the @getloopscale packages DECLARE must be importable from this project.
+ * Every entry point the first-party LoopZero packages DECLARE must be importable from this project.
  *
  * This is the consumer half of a gate that already exists upstream: loopzero-sdk checks that a
  * symbol marked `@public` resolves from its export map. That check runs inside the package that
@@ -22,35 +22,53 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = new URL("../../../", import.meta.url).pathname;
 
-/** Every @getloopscale package this project can see, with the entry points it declares. */
+/**
+ * The framework publishes without an npm scope, so a first-party package is picked by name, not by
+ * the directory it sits in: `loopzero`, `create-loopzero`, `loopbot`, or anything named `loopzero-*`.
+ */
+function isFirstParty(name: string): boolean {
+  return (
+    name === "loopzero" ||
+    name === "create-loopzero" ||
+    name === "loopbot" ||
+    name.startsWith("loopzero-")
+  );
+}
+
+/** Every first-party package this project can see, with the entry points it declares. */
 function installedPackages(): Array<{ name: string; from: string; entries: string[] }> {
   const roots = [
-    join(ROOT, "node_modules/@getloopscale"),
+    join(ROOT, "node_modules"),
     ...readdirSync(join(ROOT, "packages")).map((p) =>
-      join(ROOT, "packages", p, "node_modules/@getloopscale"),
+      join(ROOT, "packages", p, "node_modules"),
     ),
   ];
   const found = new Map<string, { name: string; from: string; entries: string[] }>();
   for (const root of roots) {
     if (!existsSync(root)) continue;
     for (const pkg of readdirSync(root)) {
+      if (!isFirstParty(pkg)) continue;
       const dir = join(root, pkg);
       const manifest = join(dir, "package.json");
       if (!existsSync(manifest)) continue;
       const json = JSON.parse(readFileSync(manifest, "utf8")) as {
         name: string;
         exports?: Record<string, unknown>;
+        main?: string;
       };
       // First occurrence wins: a transitive older copy must not mask the one this project pins.
       if (found.has(json.name)) continue;
+      // A package with neither `exports` nor `main` declares no import entry point: the scaffolder
+      // `create-loopzero` publishes a `bin` only, and importing it promises nothing.
+      if (json.exports === undefined && json.main === undefined) continue;
       const entries = json.exports
         ? Object.keys(json.exports).filter((k) => k.startsWith("."))
         : ["."];
       // Resolve FROM THE CONSUMER, never from the package's own directory: self-referencing a
       // package by name asks a different question and fails with ERR_PACKAGE_PATH_NOT_EXPORTED on
-      // any map without a "." key. Measured here on all 20 @getloopscale/loopzero-agents entries at once — and
+      // any map without a "." key. Measured here on all 20 loopzero-agents entries at once — and
       // everything failing, including what demonstrably works, is what a broken query looks like.
-      found.set(json.name, { name: json.name, from: join(root, "../.."), entries });
+      found.set(json.name, { name: json.name, from: join(root, ".."), entries });
     }
   }
   return [...found.values()].sort((a, b) => a.name.localeCompare(b.name));
@@ -71,7 +89,7 @@ function importExpression(specifier: string): string {
 
 const packages = installedPackages();
 
-describe("the published @getloopscale surface, from a project that installed it", () => {
+describe("the published LoopZero surface, from a project that installed it", () => {
   it("finds packages to check — an empty sweep proves nothing", () => {
     expect(packages.length).toBeGreaterThan(0);
     expect(packages.reduce((n, p) => n + p.entries.length, 0)).toBeGreaterThan(0);

@@ -1,8 +1,8 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { MessageEvent } from '@getloopscale/loopzero-gateway'
-import type { AgentOptions } from '@getloopscale/loopzero-sdk'
+import type { MessageEvent } from 'loopzero-gateway'
+import type { AgentOptions } from 'loopzero-sdk'
 import { describe, expect, it } from 'vitest'
 
 import { chatSessions } from '../src/sessions/chat-sessions.js'

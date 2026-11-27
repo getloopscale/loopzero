@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import type { CustomTool } from 'loopzero-sdk'
 import {
   fn,
   Workflow,
@@ -12,7 +12,7 @@ import {
   type WorkflowBuilder,
   type WorkflowRun,
   type StepContext,
-} from '@getloopscale/loopzero-sdk/workflow'
+} from 'loopzero-sdk/workflow'
 import { z } from 'zod'
 
 import type { GenerateObject } from './triage-workflow.js'

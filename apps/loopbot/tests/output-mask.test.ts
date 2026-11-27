@@ -2,12 +2,12 @@ import { Console } from 'node:console'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { EmailAdapter } from '@getloopscale/loopzero-gateway-email'
-import { LineAdapter } from '@getloopscale/loopzero-gateway-line'
+import { EmailAdapter } from 'loopzero-gateway-email'
+import { LineAdapter } from 'loopzero-gateway-line'
 
 import { installOutputMask } from '../src/control-client/masked-entry.js'
 import type { MaskableStream, OutputMask } from '../src/control-client/masked-entry.js'
-import { ConfigurationError } from '@getloopscale/loopzero-sdk'
+import { ConfigurationError } from 'loopzero-sdk'
 
 /** A stream that keeps every byte written to it. */
 function capturingStream(): MaskableStream & { readonly bytes: () => Buffer; readonly text: () => string } {

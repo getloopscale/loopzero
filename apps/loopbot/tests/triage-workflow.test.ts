@@ -1,4 +1,4 @@
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import type { CustomTool } from 'loopzero-sdk'
 import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
@@ -55,7 +55,7 @@ describe('the triage tools', () => {
 
 describe('the object generator', () => {
   it('calls generateObject with shell withheld and memory off', async () => {
-    const { Agent } = await import('@getloopscale/loopzero-sdk')
+    const { Agent } = await import('loopzero-sdk')
     const spy = vi.spyOn(Agent, 'generateObject').mockResolvedValue({ object: GOOD } as never)
     const out = await createObjectGenerator({ LOOPBOT_MODEL: 'openrouter/m', OPENROUTER_API_KEY: 'k' }, '/w')(
       'p',

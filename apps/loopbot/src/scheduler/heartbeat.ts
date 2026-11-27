@@ -2,8 +2,8 @@
 // is `<workspace>/HEARTBEAT.md` read on each fire. An absent or blank file calls no model.
 import { join } from 'node:path'
 
-import { fileTransientJob } from '@getloopscale/loopzero-agents/tools'
-import { validateCron } from '@getloopscale/loopzero-sdk/cron'
+import { fileTransientJob } from 'loopzero-agents/tools'
+import { validateCron } from 'loopzero-sdk/cron'
 
 import { LoopBotConfigError } from '../control-plane/errors.js'
 import { PLATFORMS } from '../channels/platforms.js'

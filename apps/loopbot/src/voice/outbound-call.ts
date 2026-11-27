@@ -1,7 +1,7 @@
-import { placeCall as sendCall, twiml } from '@getloopscale/loopzero-gateway-sms'
+import { placeCall as sendCall, twiml } from 'loopzero-gateway-sms'
 
 import { UsageError } from '../cli-args.js'
-import { maskSecrets } from '@getloopscale/loopzero-gateway'
+import { maskSecrets } from 'loopzero-gateway'
 import { LoopBotConfigError } from '../control-plane/errors.js'
 
 const E164 = /^\+[1-9]\d{1,14}$/

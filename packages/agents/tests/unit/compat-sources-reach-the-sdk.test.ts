@@ -8,9 +8,9 @@ import { assembleM8CreateOptions } from '../../src/bridge/sdk-adapter-create-opt
  * The argument for waiting was that a forward written against an SDK that ignores the key would be
  * SILENTLY inert: the consumer declares the opt-in, passes this layer's gate, and gets nothing. The
  * silence is the defect, not the inertness — and the silence is removable from here, because
- * `@getloopscale/loopzero-sdk` declares `"./package.json"` in `exports`, so its version is readable at runtime.
+ * `loopzero-sdk` declares `"./package.json"` in `exports`, so its version is readable at runtime.
  *
- * Measured on the published artefact: `require('@getloopscale/loopzero-sdk/package.json').version` → `5.0.0-next.1`.
+ * Measured on the published artefact: `require('loopzero-sdk/package.json').version` → `5.0.0-next.1`.
  *
  * So the forward ships without raising the floor. On an SDK that knows the key it works; on one that
  * does not, the warning comes from HERE — which is the half where `loopzero-sdk#526` cannot help,

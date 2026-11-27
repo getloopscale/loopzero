@@ -9,7 +9,7 @@
  * id describe the same call — which requires both producers, the merge queue that interleaves them,
  * and the translator downstream of both.
  *
- * So these tests mock ONLY `@getloopscale/loopzero-sdk` and assert on what crosses the served boundary. The real
+ * So these tests mock ONLY `loopzero-sdk` and assert on what crosses the served boundary. The real
  * `createSdkAgentStream`, `event-translator`, `sdk-timeline`, `presentUIMessageStream` and
  * `streamAgentUIMessages` run — the last being what `mountAgent` calls — and the last test drives
  * the wire through the framework's real span translator, which is the consumer the issue was filed
@@ -17,7 +17,7 @@
  *
  * ## The fake SDK is shaped after the published one, not after what would be convenient
  *
- * Every ordering decision below was read from `@getloopscale/loopzero-sdk@4.52.1`'s shipped `chunk-*.js`:
+ * Every ordering decision below was read from `loopzero-sdk@4.52.1`'s shipped `chunk-*.js`:
  *
  * - `dispatchSingleCall` mints `callId` and pushes the `tool_call` (`status: 'running'`) event
  *   BEFORE awaiting `vetoFromPluginPreHook`. The runtime id therefore exists during the pause, and
@@ -35,7 +35,7 @@
 import 'reflect-metadata'
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { WireChunk } from '@getloopscale/loopzero-presenter/wire'
+import type { WireChunk } from 'loopzero-presenter/wire'
 
 import type {
   ObservabilityAdapter,
@@ -165,7 +165,7 @@ function createFakeRun(options: { plugins?: unknown[] }): {
   }
 }
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Tool: { create: (spec: unknown) => spec },
   Agent: {
     getOrCreate: vi.fn(async (id: string, options: { plugins?: unknown[] }) => ({

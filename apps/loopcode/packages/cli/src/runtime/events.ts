@@ -3,9 +3,9 @@ import {
   finalMessageOf,
   foldTurnLifecycle,
   type AgentOutputEvent,
-} from '@getloopscale/loopzero-presenter'
-import type { AgentTurnMetadata } from '@getloopscale/loopzero-agents/bridge'
-import { changedPathsOf, turnDiff } from '@getloopscale/loopzero-agents/presets'
+} from 'loopzero-presenter'
+import type { AgentTurnMetadata } from 'loopzero-agents/bridge'
+import { changedPathsOf, turnDiff } from 'loopzero-agents/presets'
 
 export interface ExecIo {
   out: (line: string) => void

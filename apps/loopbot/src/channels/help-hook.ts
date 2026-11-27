@@ -1,11 +1,11 @@
-import { commandHook, helpText } from '@getloopscale/loopzero-gateway'
+import { commandHook, helpText } from 'loopzero-gateway'
 import { THINKING_LEVELS } from '../agent/create-agent.js'
 import { ACP_DESCRIPTION } from './acp-command.js'
 import { CHAT_COMMANDS } from './info-commands.js'
 import { EXEC_DESCRIPTIONS } from './exec-approval-chat.js'
 import { ACTIVATION_DESCRIPTION } from './group-activation-hook.js'
 import { USAGE_DESCRIPTION } from './usage-hook.js'
-import type { ChatCommand, GatewayHook, HookDecision } from '@getloopscale/loopzero-gateway'
+import type { ChatCommand, GatewayHook, HookDecision } from 'loopzero-gateway'
 
 type Description = Pick<ChatCommand, 'name' | 'usage' | 'description'>
 

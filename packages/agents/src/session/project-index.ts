@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { encodeProjectDir, transcriptRoot } from '@getloopscale/loopzero-sdk/persistence'
+import { encodeProjectDir, transcriptRoot } from 'loopzero-sdk/persistence'
 
 import { ensureSecureDir } from '../hooks/secure-store.js'
 

@@ -1,5 +1,5 @@
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
-import type { RetryOptions } from '@getloopscale/loopzero-sdk/retry'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
+import type { RetryOptions } from 'loopzero-sdk/retry'
 
 import type { AgentStreamEvent } from './agent-stream-events.js'
 
@@ -12,7 +12,7 @@ import type { AgentStreamEvent } from './agent-stream-events.js'
  * that works because a `RoundStreamFactory` is allowed to THROW. This path is a different runtime:
  * `streamAgentTurnInProcess` → `streamAgentUIMessages` → `createSdkAgentStream` runs ONE SDK turn
  * with no loop, and the SDK does not throw a provider failure at it. Measured in the shipped
- * `@getloopscale/loopzero-sdk@4.52.1`:
+ * `loopzero-sdk@4.52.1`:
  *
  *  - `agent.send()` resolves BEFORE the model is called — the loop is detached
  *    (`bootstrap()` → `setTimeout(() => void driveLoop())`, `chunk-KELIQH7K.js:7166`). So a 429 can
@@ -124,7 +124,7 @@ async function startTurn(
   // declared range — verified in the 5.0.0, 5.3.0 and 5.4.0 tarballs, not just the installed copy.
   // Dynamic-imported so the
   // symbol is loaded only by a caller that opted in, matching `run-reflective-loop`'s discipline.
-  const { Retry } = await import('@getloopscale/loopzero-sdk/retry')
+  const { Retry } = await import('loopzero-sdk/retry')
   return Retry.run(attempt, retry)
 }
 

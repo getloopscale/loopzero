@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { readForeignImport, writeForeignImport } from '@getloopscale/loopzero-agents/foreign-setup'
+import { readForeignImport, writeForeignImport } from 'loopzero-agents/foreign-setup'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { LoopBotConfigError } from '../src/control-plane/errors.js'
@@ -11,7 +11,7 @@ import { copyFixture, readClaudeCodeSetup, readHermesSetup } from './migration-f
 
 const now = new Date('2026-10-31T12:00:00Z')
 
-/** The store lives in `@getloopscale/loopzero-agents/foreign-setup`; these cover the fixtures and the app's error mapping. */
+/** The store lives in `loopzero-agents/foreign-setup`; these cover the fixtures and the app's error mapping. */
 describe('the stored import in LoopBot', () => {
   let dir = ''
 

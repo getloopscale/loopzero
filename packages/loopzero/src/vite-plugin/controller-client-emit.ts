@@ -15,7 +15,7 @@
  * `unknown` (runtime `@Body` Zod validation from Phase 1 still applies). Full body
  * inference is tracked in the follow-up issue.
  */
-import { loadControllerWithSwc, walkControllerMetadata } from '@getloopscale/loopzero-http'
+import { loadControllerWithSwc, walkControllerMetadata } from 'loopzero-http'
 
 import {
   scanControllerModules,
@@ -97,7 +97,7 @@ export async function collectControllerRouteData(opts: {
       const bodySchemaExport = exportedNameOf(walk.bodySchema, exports)
       // `walk.querySchema` is DECLARED on `WalkResult` and never populated — `walkControllerMetadata`
       // resolves a body schema and has no query counterpart, so the field always reads `undefined`
-      // (grep: the only occurrence in `@getloopscale/loopzero-http` is its own declaration). Reading the entry
+      // (grep: the only occurrence in `loopzero-http` is its own declaration). Reading the entry
       // directly is therefore not a shortcut around an API; it is the only place the schema exists.
       //
       // Deliberately NOT fixed by populating `querySchema` here: that field feeds runtime validation

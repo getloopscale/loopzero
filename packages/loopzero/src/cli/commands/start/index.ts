@@ -60,7 +60,7 @@ export async function startCommand(options: StartOptions): Promise<void> {
   loadEnv({ cwd, mode: 'production' })
   const config = await loadConfig(cwd)
 
-  // M48 — fail fast if the installed @getloopscale/loopzero-sdk is present but incompatible (before serving any
+  // M48 — fail fast if the installed loopzero-sdk is present but incompatible (before serving any
   // request). Absent SDK stays silent here (an api-only app is valid); the request path guards it lazily.
   assertSdkCompatible()
 

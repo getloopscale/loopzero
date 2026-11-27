@@ -5,13 +5,13 @@ import { resolve } from 'node:path'
 export default defineConfig({
   resolve: {
     alias: {
-      '@getloopscale/loopzero-http/guards': resolve(__dirname, '../http/src/guards-entry.ts'),
-      '@getloopscale/loopzero-http/runtime/node': resolve(__dirname, '../http/src/runtime-node.ts'),
-      '@getloopscale/loopzero-http': resolve(__dirname, '../http/src/index.ts'),
+      'loopzero-http/guards': resolve(__dirname, '../http/src/guards-entry.ts'),
+      'loopzero-http/runtime/node': resolve(__dirname, '../http/src/runtime-node.ts'),
+      'loopzero-http': resolve(__dirname, '../http/src/index.ts'),
       // The subpath comes BEFORE the barrel: the alias is prefix-first, so mapping only
-      // `@getloopscale/loopzero-presenter` would make `@getloopscale/loopzero-presenter/wire` resolve to the barrel and fail.
-      '@getloopscale/loopzero-presenter/wire': resolve(__dirname, '../presenter/src/wire/index.ts'),
-      '@getloopscale/loopzero-presenter': resolve(__dirname, '../presenter/src/index.ts'),
+      // `loopzero-presenter` would make `loopzero-presenter/wire` resolve to the barrel and fail.
+      'loopzero-presenter/wire': resolve(__dirname, '../presenter/src/wire/index.ts'),
+      'loopzero-presenter': resolve(__dirname, '../presenter/src/index.ts'),
     },
   },
   test: {
@@ -34,7 +34,7 @@ export default defineConfig({
       include: ['tests/**/*.test-d.ts'],
       // The PACKAGE's test tsconfig, not the root one. The root config expects the
       // whole monorepo built, and the CI job that runs this builds only
-      // `@getloopscale/loopzero-agents...` — so pointing at the root turned every unbuilt
+      // `loopzero-agents...` — so pointing at the root turned every unbuilt
       // sibling into `Cannot find module 'loopzero/client/core'`. This one carries
       // the package's own path mappings and includes `tests/**`.
       tsconfig: './tsconfig.test.json',

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 
-import { type AgentStreamEvent, runAgentTurn } from '@getloopscale/loopzero-agents/bridge'
-import { maskSecrets } from '@getloopscale/loopzero-gateway'
+import { type AgentStreamEvent, runAgentTurn } from 'loopzero-agents/bridge'
+import { maskSecrets } from 'loopzero-gateway'
 
 import type { TurnAgent, TurnRun } from '../agent-port.js'
 import { type TurnUsage, usageOf } from '../usage/turn-usage.js'

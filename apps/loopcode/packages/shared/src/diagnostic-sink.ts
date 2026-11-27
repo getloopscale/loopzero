@@ -1,10 +1,10 @@
-import { installDiagnosticSink as installFrameworkSink } from '@getloopscale/loopzero-agents/doctor'
+import { installDiagnosticSink as installFrameworkSink } from 'loopzero-agents/doctor'
 
 /**
  * The diagnostics sink, reduced to the one thing that is genuinely ours: the variable name.
  *
  * The mechanism — read a destination, route to stderr or to a file, never take the run down when
- * that file cannot be written — moved to `@getloopscale/loopzero-agents/doctor` and was deleted here. What could
+ * that file cannot be written — moved to `loopzero-agents/doctor` and was deleted here. What could
  * not move is the KEY: the framework reads `LOOPZERO_DIAGNOSTICS`, and this product's operators have
  * `LOOPCODE_DIAGNOSTICS` in their shells and their scripts. Adopting the framework's name would be a
  * breaking change disguised as a refactor, and it would fail silently — diagnostics would simply

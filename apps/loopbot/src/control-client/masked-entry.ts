@@ -1,4 +1,4 @@
-import { Security } from '@getloopscale/loopzero-sdk'
+import { Security } from 'loopzero-sdk'
 
 /** The part of a writable stream the mask wraps: `process.stdout` and `process.stderr` both fit. */
 export interface MaskableStream {

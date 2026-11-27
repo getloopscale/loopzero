@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 const outcome = vi.hoisted(() => ({ usage: {} as Record<string, number> }))
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Agent: {
     getOrCreate: () =>
       Promise.resolve({

@@ -1,4 +1,4 @@
-import { resolveSandboxPosture } from '@getloopscale/loopzero-agents/sandbox'
+import { resolveSandboxPosture } from 'loopzero-agents/sandbox'
 import { describe, expect, it } from 'vitest'
 
 import { sandboxRequirement } from './sandbox-requirement.js'

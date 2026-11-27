@@ -1,11 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { LoopZeroApp } from '@getloopscale/loopzero-http'
+import { LoopZeroApp } from 'loopzero-http'
 
 import { generateAgentRoutes } from '../../src/bridge/agent-route-generator.js'
 
 /**
- * M53 — lives in `@getloopscale/loopzero-agents` (not `@getloopscale/loopzero-http`) on purpose: `agents` already depends on
+ * M53 — lives in `loopzero-agents` (not `loopzero-http`) on purpose: `agents` already depends on
  * `http`, so testing the bridge here keeps the dependency graph ACYCLIC. Declaring `agents` as a
  * devDep of `http` (the first attempt) created a build cycle that broke `pnpm -r build` ordering.
  *
@@ -17,8 +17,8 @@ import { generateAgentRoutes } from '../../src/bridge/agent-route-generator.js'
  * ## Why `agentRuntime` is passed explicitly now (B-M67-21)
  *
  * The paragraph above described the cycle and then routed AROUND it — moving the test was a
- * workaround, and the cause stayed in `LoopZeroApp`, which reached into `@getloopscale/loopzero-agents` with a
- * dynamic `import()`. That kept the agent package on `@getloopscale/loopzero-http`'s manifest, which made pnpm
+ * workaround, and the cause stayed in `LoopZeroApp`, which reached into `loopzero-agents` with a
+ * dynamic `import()`. That kept the agent package on `loopzero-http`'s manifest, which made pnpm
  * auto-install the **published** copy beside the workspace sibling: three published copies of our
  * own packages in the production tree, measured 2026-08-13.
  *

@@ -1,4 +1,4 @@
-import type { WireMessage } from '@getloopscale/loopzero-presenter/wire'
+import type { WireMessage } from 'loopzero-presenter/wire'
 import { describe, expect, it } from 'vitest'
 
 import { transcriptToText } from '../../src/session/transcript-to-text.js'

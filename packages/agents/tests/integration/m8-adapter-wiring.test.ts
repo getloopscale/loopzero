@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Capture the options handed to Agent.create() by the adapter.
 const createSpy = vi.fn()
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Agent: {
     getOrCreate: (_id: string, opts: Record<string, unknown>) => {
       createSpy(opts)
@@ -54,7 +54,7 @@ async function drain(compiled: CompiledAgentOptions) {
  * source, so they have to state the trust decision the same way a caller would.
  *
  * A LITERAL here, unlike the gate's own tests which build it through `resolveTrustPosture`: this
- * file mocks `@getloopscale/loopzero-sdk`, so the real resolver is unreachable by construction. The provenance
+ * file mocks `loopzero-sdk`, so the real resolver is unreachable by construction. The provenance
  * that makes a posture meaningful is proven in `setting-sources-gate.test.ts`, against the real
  * SDK; what this fixture supplies is a granted decision, because the subject here is cwd threading,
  * not trust.

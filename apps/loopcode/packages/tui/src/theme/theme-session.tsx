@@ -34,9 +34,9 @@
  */
 import type { ReactElement, ReactNode } from 'react'
 
-import { LoopZeroTUIProvider, createThemeController } from '@getloopscale/loopzero-tui'
+import { LoopZeroTUIProvider, createThemeController } from 'loopzero-tui'
 
-import type { LoopZeroThemeProp } from '@getloopscale/loopzero-tui'
+import type { LoopZeroThemeProp } from 'loopzero-tui'
 
 import type { ThemeBase } from './theme-base.js'
 import { THEME_RESOLUTION, THEMES } from './theme.js'

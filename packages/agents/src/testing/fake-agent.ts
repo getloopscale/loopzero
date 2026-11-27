@@ -1,8 +1,8 @@
-import type { InteractionUpdate } from '@getloopscale/loopzero-sdk'
+import type { InteractionUpdate } from 'loopzero-sdk'
 
 import type { SdkMessage, SdkTimelineEvent } from '../bridge/index.js'
 
-/** A stream frame as `@getloopscale/loopzero-sdk` emits it, narrowed to what the presenter reads. */
+/** A stream frame as `loopzero-sdk` emits it, narrowed to what the presenter reads. */
 export type SdkFrame = { readonly type: string } & Readonly<Record<string, unknown>>
 
 export interface FakeTurn {

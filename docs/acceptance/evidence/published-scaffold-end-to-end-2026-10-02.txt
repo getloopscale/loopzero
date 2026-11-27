@@ -2,7 +2,7 @@ The published scaffold, end to end, on every target this machine could reach: 20
 ====================================================================================
 
 Artifact: `npm create loopzero@3.0.13 e2e-app -- --yes`, which resolved loopzero@0.74.2,
-@getloopscale/loopzero-agents@15.0.2, @getloopscale/loopzero-sdk@5.9.2, @getloopscale/loopzero-ui@1.12.2 and devalue@5.9.4 from npm. No file of
+loopzero-agents@15.0.2, loopzero-sdk@5.9.2, loopzero-ui@1.12.2 and devalue@5.9.4 from npm. No file of
 the scaffold was edited. Node v22.23.3, Bun 1.4.2, Deno 2.9.7, Ubuntu 24.04.5, Chrome 154.
 
 The probe (one script, the same eight checks everywhere it applies):
@@ -44,7 +44,7 @@ AWS Lambda, real Function URL (us-east-1, nodejs22.x, created for this run and d
   So on Lambda this run proves the agent module loads and reaches provider resolution; the model
   answering on Lambda was last observed on 2026-09-29 (b347-aws-lambda-agent-after-fix.txt).
 
-LoopCode against the PUBLISHED packages (a copy of apps/loopcode with @getloopscale/loopzero-agents 15.0.2,
+LoopCode against the PUBLISHED packages (a copy of apps/loopcode with loopzero-agents 15.0.2,
 agents-pty 0.2.1 and presenter 0.10.0 from npm instead of workspace:*)
   vitest: all passing once the copy is a git repository (one gitGate case needs one)
   tsc --noEmit 0 errors

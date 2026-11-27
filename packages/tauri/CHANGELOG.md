@@ -1,10 +1,10 @@
-# Changelog — @getloopscale/loopzero-tauri
+# Changelog — loopzero-tauri
 
 ## 1.1.1
 
 ### Patch Changes
 
-- 01df0e8: Raise the `loopzero` peer floor to `>=0.65.0`. `@getloopscale/loopzero-tauri/sidecar` imports `AgentModule` from `loopzero/server/agent`, which `0.65.0-next.0` does not export, so the declared floor could not build.
+- 01df0e8: Raise the `loopzero` peer floor to `>=0.65.0`. `loopzero-tauri/sidecar` imports `AgentModule` from `loopzero/server/agent`, which `0.65.0-next.0` does not export, so the declared floor could not build.
 
 ## 1.1.0
 
@@ -12,7 +12,7 @@
 
 - 966a3d4: `createTauriChannelSource` and `createTauriAgentClient` take an optional `cancelCommand`. When it is set, aborting a desktop turn invokes that Tauri command (the desktop template's `cancel_turn`), so a stop button stops the turn instead of waiting for the next message. A rejected cancel command reaches the turn's `onError`; the abort itself never throws. Without the option the abort does nothing, as before. (B-376)
 
-  The `create-loopzero` desktop template ships a `cancel_turn` command that kills the in-flight sidecar, registers it beside `run_turn` and `approve`, and its webview passes `cancelCommand: 'cancel_turn'`. (B-376) A scaffolded desktop app now depends on `@getloopscale/loopzero-tauri` `^1.1.0`, the release that carries `cancelCommand`; it was `^0.1.1`, which never resolved to 1.x.
+  The `create-loopzero` desktop template ships a `cancel_turn` command that kills the in-flight sidecar, registers it beside `run_turn` and `approve`, and its webview passes `cancelCommand: 'cancel_turn'`. (B-376) A scaffolded desktop app now depends on `loopzero-tauri` `^1.1.0`, the release that carries `cancelCommand`; it was `^0.1.1`, which never resolved to 1.x.
 
 ## 1.0.0
 
@@ -30,7 +30,7 @@
   The type mirrors the runtime guard rather than the fuller `CompiledAgentOptions` — an array under
   `tools`, an object under `agents` — so it refuses nothing that compiled before.
 
-  `@getloopscale/loopzero-tauri/sidecar`'s `runTurnToJsonl` is narrowed too: a desktop sidecar imports its agent
+  `loopzero-tauri/sidecar`'s `runTurnToJsonl` is narrowed too: a desktop sidecar imports its agent
   module statically, which is exactly where a type catches the mistake.
 
   Entry points that receive a module from a path discovered at runtime keep taking `unknown`, and now
@@ -43,7 +43,7 @@
 
 - 3162888: **Released because its peer requirement moved, not because this package changed.**
 
-  Nothing inside `@getloopscale/loopzero-tauri` changed in this release. It ships because `loopzero` moved and this
+  Nothing inside `loopzero-tauri` changed in this release. It ships because `loopzero` moved and this
   package peers it, so the peer range it declares moved with it — from the 0.64 line to
   `>=0.65.0-next.0`. For a consumer that is a real, breaking difference even though no code here
   differs: a project pinned to `loopzero@0.64.x` cannot install this version.
@@ -53,7 +53,7 @@
   patch — the code is untouched and the contract is not.
 
   **What to do:** upgrade `loopzero` to `>=0.65.0` alongside this package, or stay on the previous
-  `@getloopscale/loopzero-tauri` while you stay on the 0.64 line. Nothing else about the Tauri glue — the
+  `loopzero-tauri` while you stay on the 0.64 line. Nothing else about the Tauri glue — the
   Channel/invoke transport, the JSONL sidecar — behaves differently.
 
   This entry exists because the release would otherwise carry an empty section
@@ -76,7 +76,7 @@
   The type mirrors the runtime guard rather than the fuller `CompiledAgentOptions` — an array under
   `tools`, an object under `agents` — so it refuses nothing that compiled before.
 
-  `@getloopscale/loopzero-tauri/sidecar`'s `runTurnToJsonl` is narrowed too: a desktop sidecar imports its agent
+  `loopzero-tauri/sidecar`'s `runTurnToJsonl` is narrowed too: a desktop sidecar imports its agent
   module statically, which is exactly where a type catches the mistake.
 
   Entry points that receive a module from a path discovered at runtime keep taking `unknown`, and now
@@ -91,7 +91,7 @@
 
 - 3162888: **Released because its peer requirement moved, not because this package changed.**
 
-  Nothing inside `@getloopscale/loopzero-tauri` changed in this release. It ships because `loopzero` moved and this
+  Nothing inside `loopzero-tauri` changed in this release. It ships because `loopzero` moved and this
   package peers it, so the peer range it declares moved with it — from the 0.64 line to
   `>=0.65.0-next.0`. For a consumer that is a real, breaking difference even though no code here
   differs: a project pinned to `loopzero@0.64.x` cannot install this version.
@@ -101,7 +101,7 @@
   patch — the code is untouched and the contract is not.
 
   **What to do:** upgrade `loopzero` to `>=0.65.0` alongside this package, or stay on the previous
-  `@getloopscale/loopzero-tauri` while you stay on the 0.64 line. Nothing else about the Tauri glue — the
+  `loopzero-tauri` while you stay on the 0.64 line. Nothing else about the Tauri glue — the
   Channel/invoke transport, the JSONL sidecar — behaves differently.
 
   This entry exists because the release would otherwise carry an empty section
@@ -121,13 +121,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- **Published package no longer carries a `workspace:*` dependency.** `0.1.0` was published with `npm publish`, which (unlike `pnpm publish`) does not resolve the `loopzero: workspace:*` dev dependency — so `npm install`-ing any project that depended on `@getloopscale/loopzero-tauri@0.1.0` failed with `EUNSUPPORTEDPROTOCOL "workspace:"`. Republished with `pnpm publish` so every dependency resolves to a real version. `0.1.0` is deprecated.
+- **Published package no longer carries a `workspace:*` dependency.** `0.1.0` was published with `npm publish`, which (unlike `pnpm publish`) does not resolve the `loopzero: workspace:*` dev dependency — so `npm install`-ing any project that depended on `loopzero-tauri@0.1.0` failed with `EUNSUPPORTEDPROTOCOL "workspace:"`. Republished with `pnpm publish` so every dependency resolves to a real version. `0.1.0` is deprecated.
 
 ## [0.1.0] - 2026-07-12
 
 ### Added
 
 - Initial release — desktop transport glue for LoopZero agents (ADR-0055).
-- **Webview** (`@getloopscale/loopzero-tauri`): `createTauriChannelSource(core, { runCommand?, approveCommand? })` bridges an injected Tauri `{ invoke, Channel }` into a `ChannelPushSource` (the M42 `ChannelTransport` push contract) — JSONL `Channel` events (possibly multi-line) become `onLine`, the `run_turn` invoke resolves to `onClose` / rejects to `onError` (never swallowed, Rule 8), and `settle` routes a HITL decision to the `approve` command. `createTauriAgentClient(core, options?)` is the no-React convenience over M44 `createAgentClient`.
-- **Node sidecar** (`@getloopscale/loopzero-tauri/sidecar`): `runTurnToJsonl(mod, apiKey, message, write, awaitApproval?)` streams one agent turn via `streamAgentTurnInProcess` and writes each `UIMessageChunk` as a JSONL line; a thrown error is emitted as a trailing `{type:'error'}` line.
+- **Webview** (`loopzero-tauri`): `createTauriChannelSource(core, { runCommand?, approveCommand? })` bridges an injected Tauri `{ invoke, Channel }` into a `ChannelPushSource` (the M42 `ChannelTransport` push contract) — JSONL `Channel` events (possibly multi-line) become `onLine`, the `run_turn` invoke resolves to `onClose` / rejects to `onError` (never swallowed, Rule 8), and `settle` routes a HITL decision to the `approve` command. `createTauriAgentClient(core, options?)` is the no-React convenience over M44 `createAgentClient`.
+- **Node sidecar** (`loopzero-tauri/sidecar`): `runTurnToJsonl(mod, apiKey, message, write, awaitApproval?)` streams one agent turn via `streamAgentTurnInProcess` and writes each `UIMessageChunk` as a JSONL line; a thrown error is emitted as a trailing `{type:'error'}` line.
 - `@tauri-apps/api` is an **optional** peer dependency — its primitives are injected structurally, so framework core `loopzero` stays Tauri-agnostic (ADR-0045).

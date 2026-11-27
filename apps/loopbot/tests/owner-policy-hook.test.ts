@@ -1,4 +1,4 @@
-import type { GatewayHook, HookDecision, MessageEvent, PairingStore, PlatformName } from '@getloopscale/loopzero-gateway'
+import type { GatewayHook, HookDecision, MessageEvent, PairingStore, PlatformName } from 'loopzero-gateway'
 import { describe, expect, it, vi } from 'vitest'
 
 import { createOwnerPolicyHook } from '../src/authorization/owner-policy-hook.js'

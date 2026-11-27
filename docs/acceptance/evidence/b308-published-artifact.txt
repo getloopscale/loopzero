@@ -1,7 +1,7 @@
 B-308 — the published registry artifact, fetched from the endpoint a consumer uses, 2026-09-25
 
 GET https://getloopscale.github.io/loopzero-ui/r/theme-provider.json
-  @getloopscale/loopzero-ui@1.12.2 (npm dist-tags.latest confirmed)
+  loopzero-ui@1.12.2 (npm dist-tags.latest confirmed)
 
   files shipped:                 25   (was 7)
   themes/density.ts present:     yes

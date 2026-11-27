@@ -12,8 +12,8 @@ const hold = vi.hoisted(() => ({
   entered: undefined as (() => void) | undefined,
 }))
 
-vi.mock('@getloopscale/loopzero-sdk/a2a', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@getloopscale/loopzero-sdk/a2a')>()
+vi.mock('loopzero-sdk/a2a', async (importOriginal) => {
+  const real = await importOriginal<typeof import('loopzero-sdk/a2a')>()
   return {
     ...real,
     // The counter write is held open while `hold.pending` is set.

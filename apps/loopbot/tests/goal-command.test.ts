@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest'
 
-import type { GatewayContext, MessageEvent } from '@getloopscale/loopzero-gateway'
+import type { GatewayContext, MessageEvent } from 'loopzero-gateway'
 
 import type { TurnAgent } from '../src/agent-port.js'
 import { GOAL_USAGE_REPLY, readGoalSettings, runGoal } from '../src/channels/goal-command.js'

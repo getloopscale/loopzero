@@ -1,5 +1,5 @@
 /**
- * B-376 — the SDK timeline translator crosses `@getloopscale/loopzero-agents/bridge`, so a consumer that reads
+ * B-376 — the SDK timeline translator crosses `loopzero-agents/bridge`, so a consumer that reads
  * `run.events()` (live text deltas) translates it with the framework's code instead of a copy.
  *
  * Imported from the package's own `./bridge` subpath, not `../src`: a unit suite against the source
@@ -11,7 +11,7 @@ import {
   type SdkMessage,
   type SdkTimelineEvent,
   translateTimelineEvent,
-} from '@getloopscale/loopzero-agents/bridge'
+} from 'loopzero-agents/bridge'
 import { describe, expect, it } from 'vitest'
 
 const assistantText = (text: string): SdkMessage =>
@@ -45,7 +45,7 @@ describe('the bridge exports the timeline translator', () => {
 
 describe('timeline narrowing helpers', () => {
   it('narrows message and delta events', async () => {
-    const { isDeltaTimelineEvent, isMessageTimelineEvent } = await import('@getloopscale/loopzero-agents/bridge')
+    const { isDeltaTimelineEvent, isMessageTimelineEvent } = await import('loopzero-agents/bridge')
     const msg: SdkTimelineEvent = { kind: 'message', message: assistantText('x') }
     const delta: SdkTimelineEvent = { kind: 'delta', update: { type: 'text-delta', text: 'a' } }
     expect(isMessageTimelineEvent(msg)).toBe(true)

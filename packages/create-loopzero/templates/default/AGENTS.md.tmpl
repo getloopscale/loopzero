@@ -48,11 +48,11 @@ reads that file, not a convention.
 
 ## The two context files
 
-|          | `AGENTS.md` (this file)                     | `.loopzero/LOOPZERO.md`                   |
+|          | `AGENTS.md` (this file)                     | `.loopzero/LOOPZERO.md`              |
 | -------- | ------------------------------------------- | ------------------------------------ |
 | Audience | agents that **write** this code             | the agent your **users** talk to     |
 | Content  | commands, layout, conventions               | product facts, domain vocabulary     |
-| Read by  | many tools (root, walks up to the git root) | LoopZero only, this directory         |
+| Read by  | many tools (root, walks up to the git root) | LoopZero only, this directory        |
 | Priority | 10 — anything else can override it          | 60 — the strongest file-layer source |
 
 Because `LOOPZERO.md` wins conflicts, keep facts there and preferences here.

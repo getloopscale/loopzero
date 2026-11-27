@@ -165,7 +165,7 @@ const ERROR_CASES: readonly ErrorCase[] = [
   },
   {
     className: 'UnknownPackageError',
-    factory: () => new UnknownPackageError('@getloopscale/loopzero-nonexistent'),
+    factory: () => new UnknownPackageError('loopzero-nonexistent'),
     expectedCode: 'INTERNAL_SERVER_ERROR',
     category: 'BUILD_TIME',
   },

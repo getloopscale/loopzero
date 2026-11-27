@@ -1,9 +1,15 @@
-import type { LoopZeroThemeOverride, LoopZeroThemeProp } from '@getloopscale/loopzero-tui'
+import type { LoopZeroThemeOverride, LoopZeroThemeProp } from 'loopzero-tui'
 import { AGENT } from '@loopcode/shared/agent'
 import { resolveThemeBase, THEME_BASES, type ThemeBase } from './theme-base.js'
 import { storedThemeBase } from './theme-store.js'
 
-export const ACCENT = '#d97757'
+/**
+ * The brand accent for a base: lime on a dark terminal, and the olive that keeps 5.4:1 on a light
+ * one, where lime has no contrast as text.
+ */
+export function accentFor(base: ThemeBase): string {
+  return base === 'light' ? '#556B00' : '#C4E34F'
+}
 
 /**
  * B-073 — resolved once at module load. The resolver takes its inputs as arguments so IT stays
@@ -35,6 +41,9 @@ export const ACCENT = '#d97757'
  * both facts — the base being drawn, and the one the terminal would have picked.
  */
 export const THEME_RESOLUTION = resolveThemeBase(process.env, storedThemeBase())
+
+/** The accent the banner draws with, picked once from the base the environment resolved. */
+export const ACCENT = accentFor(THEME_RESOLUTION.base)
 
 /**
  * The product's own marks, applied on top of whichever base is active.
@@ -117,12 +126,12 @@ export function centred(line: string): string {
  * which is what would catch a future edit knocking a row out of line.
  */
 const WORDMARK = [
-  '████████╗██╗  ██╗███████╗ ██████╗',
-  '╚══██╔══╝██║  ██║██╔════╝██╔═══██╗',
-  '   ██║   ███████║█████╗  ██║   ██║',
-  '   ██║   ██╔══██║██╔══╝  ██║   ██║',
-  '   ██║   ██║  ██║███████╗╚██████╔╝',
-  '   ╚═╝   ╚═╝  ╚═╝╚══════╝ ╚═════╝ ',
+  '██╗      ██████╗  ██████╗ ██████╗',
+  '██║     ██╔═══██╗██╔═══██╗██╔══██╗',
+  '██║     ██║   ██║██║   ██║██████╔╝',
+  '██║     ██║   ██║██║   ██║██╔═══╝',
+  '███████╗╚██████╔╝╚██████╔╝██║',
+  '╚══════╝ ╚═════╝  ╚═════╝ ╚═╝',
 ]
 
 const WORDMARK_COLUMNS = Math.max(...WORDMARK.map((row) => [...row].length))

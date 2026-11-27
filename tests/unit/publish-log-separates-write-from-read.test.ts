@@ -2,7 +2,7 @@
  * A published package reported as unpublished is the failure this separates.
  *
  * `verify-release-published.mjs` reads the registry, and npm registers a version minutes after
- * `publish` returns — measured 2026-09-04 during the `@getloopscale/loopzero-sdk@5.0.0` cut: `sdk-cache@1.0.2`
+ * `publish` returns — measured 2026-09-04 during the `loopzero-sdk@5.0.0` cut: `sdk-cache@1.0.2`
  * registered 5m04s after the call returned. The guard's budget is 30s, so it prints
  * `✗ … was NOT published` for packages that published fine (#652).
  *
@@ -27,7 +27,7 @@ const E404 = [
 const OK = [
   'info loopzero is being published because our local version (0.65.0) has not been published on npm',
   'success packages published successfully:',
-  '@getloopscale/loopzero-http@2.1.0',
+  'loopzero-http@2.1.0',
 ].join('\n')
 
 describe('the publish log separates a failed write from a lagging read (#652)', () => {
@@ -42,7 +42,7 @@ describe('the publish log separates a failed write from a lagging read (#652)', 
   it('reports a package the publish never mentioned as unattempted', () => {
     // This is the #366 empty green: the credential was absent, nothing was attempted, and the run
     // was still green because every local version already existed.
-    expect(classifyFromPublishLog(OK, '@getloopscale/loopzero-tauri')).toBe('unattempted')
+    expect(classifyFromPublishLog(OK, 'loopzero-tauri')).toBe('unattempted')
   })
 
   it('reports unknown when there is no log to read', () => {

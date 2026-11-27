@@ -4,7 +4,7 @@ import { join } from 'node:path'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { createSharedBrowser } from '@getloopscale/loopzero-host/browser'
+import { createSharedBrowser } from 'loopzero-host/browser'
 
 const dirs: string[] = []
 afterEach(() => {

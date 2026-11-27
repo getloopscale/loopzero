@@ -24,7 +24,7 @@ const base = {
 
 describe('B-081 — collectChecks', () => {
   it('test_a_healthy_install_has_no_failure', () => {
-    // `failed` is a COUNT since the quartet moved to `@getloopscale/loopzero-agents/doctor` — `toBe(false)`
+    // `failed` is a COUNT since the quartet moved to `loopzero-agents/doctor` — `toBe(false)`
     // would now pass on `+0` for the wrong reason, and fail on any real count.
     expect(diagnose(collectChecks(base)).failed).toBe(0)
   })

@@ -1,4 +1,4 @@
-import { modelForCredential } from '@getloopscale/loopzero-agents/auth'
+import { modelForCredential } from 'loopzero-agents/auth'
 
 import type { ResolvedCredential } from './credentials.js'
 

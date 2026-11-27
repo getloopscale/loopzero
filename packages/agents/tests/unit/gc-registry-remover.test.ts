@@ -28,7 +28,7 @@
  *    settle (EC-8).
  */
 import { mkdtempSync, mkdirSync, writeFileSync, existsSync, utimesSync } from 'node:fs'
-import { transcriptPath } from '@getloopscale/loopzero-sdk/persistence'
+import { transcriptPath } from 'loopzero-sdk/persistence'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -74,7 +74,7 @@ describe('deleteSession — the registry seam accepts what the ecosystem actuall
     })
     expect(calls).toEqual(['s1'])
     // This is THE shape the issue is about: `Agent.delete(id): Promise<void>` resolves saying
-    // nothing, and below `@getloopscale/loopzero-sdk@5.3.1` it resolves having removed nothing. Awaiting proves
+    // nothing, and below `loopzero-sdk@5.3.1` it resolves having removed nothing. Awaiting proves
     // it finished; it cannot prove what it did (#675).
     expect(result.registryOutcome, 'silence is not a confirmation').toBe('unconfirmed')
   })

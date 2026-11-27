@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * @getloopscale/loopzero-http-decorators — Full App Demo
+ * loopzero-http-decorators — Full App Demo
  *
  * Simulates a complete LoopZero app with:
  *   ✅ Controllers com @Controller/@Get/@Post/@Delete
@@ -138,7 +138,7 @@ class CreateProductDto {
 // LAYER 4 — Controllers (HTTP endpoints)
 // ═══════════════════════════════════════════════════════
 
-// --- DI Container (simulates @getloopscale/loopzero-di) ---
+// --- DI Container (simulates loopzero-di) ---
 const userService = new UserService()
 const productService = new ProductService()
 
@@ -277,7 +277,7 @@ class HealthController {
       status: 'ok',
       uptime: process.uptime(),
       framework: 'LoopZero',
-      package: '@getloopscale/loopzero-http-decorators v0.1.0-alpha.0',
+      package: 'loopzero-http-decorators v0.1.0-alpha.0',
       features: ['decorators', 'DI', 'guards', 'Zod validation', 'typed client bridge'],
       timestamp: new Date().toISOString(),
     }
@@ -300,7 +300,7 @@ const server = createDecoratorServer({
 server.listen(PORT, () => {
   console.log(`
   ╔═══════════════════════════════════════════════════════════╗
-  ║     LoopZero Full-Stack App — @getloopscale/loopzero-http-decorators     ║
+  ║     LoopZero Full-Stack App — loopzero-http-decorators     ║
   ║     http://localhost:${PORT}                                 ║
   ╠═══════════════════════════════════════════════════════════╣
   ║                                                           ║

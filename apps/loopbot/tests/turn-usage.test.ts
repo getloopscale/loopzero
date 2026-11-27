@@ -1,4 +1,4 @@
-import { formatUsd } from '@getloopscale/loopzero-agents/usage'
+import { formatUsd } from 'loopzero-agents/usage'
 import { describe, expect, it } from 'vitest'
 
 import type { TurnRun } from '../src/agent-port.js'

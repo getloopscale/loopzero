@@ -3,8 +3,8 @@
 import { accessSync, constants } from 'node:fs'
 import { delimiter, join } from 'node:path'
 
-import type { InlineSkill } from '@getloopscale/loopzero-sdk'
-import type { Skill } from '@getloopscale/loopzero-sdk/skills'
+import type { InlineSkill } from 'loopzero-sdk'
+import type { Skill } from 'loopzero-sdk/skills'
 
 import type { CompiledAgentOptions } from './agent-compiler.js'
 import { BUILD_WIRED_SKILL_READERS } from './compiled-wiring.js'
@@ -28,7 +28,7 @@ interface WireRuntime {
 }
 
 /**
- * The SDK's own binary gate, `binaryOnPath` from `@getloopscale/loopzero-sdk/skills` (exported since 10.0.0). An older SDK
+ * The SDK's own binary gate, `binaryOnPath` from `loopzero-sdk/skills` (exported since 10.0.0). An older SDK
  * does not export it: a local PATH lookup then stands in, so a skill whose binary is present is still served.
  */
 function localBinaryOnPath(bin: string): boolean {
@@ -48,7 +48,7 @@ function localBinaryOnPath(bin: string): boolean {
 }
 
 async function binaryGate(): Promise<(bin: string) => boolean> {
-  const skills = (await import('@getloopscale/loopzero-sdk/skills')) as {
+  const skills = (await import('loopzero-sdk/skills')) as {
     binaryOnPath?: (bin: string) => boolean
   }
   return skills.binaryOnPath ?? localBinaryOnPath

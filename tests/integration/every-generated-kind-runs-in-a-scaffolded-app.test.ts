@@ -37,14 +37,14 @@ import { scanRoutes } from '../../packages/loopzero/src/router/scan.js'
  * `loopzero dev` for what is served, by calling what is composed.
  *
  * The app's `node_modules` holds only packages the scaffold's `package.json` declares (`loopzero`,
- * `@getloopscale/loopzero-agents`, `@getloopscale/loopzero-sdk`, `zod`; `react` and `react-dom` resolve from the repository
- * root). `@getloopscale/loopzero-http` is linked only after the controller is generated, because the scaffold
+ * `loopzero-agents`, `loopzero-sdk`, `zod`; `react` and `react-dom` resolve from the repository
+ * root). `loopzero-http` is linked only after the controller is generated, because the scaffold
  * does not install it and the generator must say so.
  *
  * This layout cannot catch a missing `@swc/core`. The link points at `packages/http`, whose own
  * `node_modules` holds `@swc/core` as a dev dependency, so the controller transform finds it
  * although the app never declares it. In an npm-installed scaffold nothing provides it and
- * `loopzero build` failed (#986). Nor can it catch a notice that keys on resolution: `@getloopscale/loopzero-http`
+ * `loopzero build` failed (#986). Nor can it catch a notice that keys on resolution: `loopzero-http`
  * is absent here, while npm hoists it into a real scaffold. The notice is pinned against that
  * layout in `tests/unit/the-controller-notice-names-what-package-json-lacks.test.ts`.
  *
@@ -133,10 +133,11 @@ beforeAll(async () => {
   writeFileSync(join(dir, 'src/server/db/index.ts'), DB_INDEX)
 
   const modules = join(dir, 'node_modules')
-  mkdirSync(join(modules, '@getloopscale'), { recursive: true })
+  mkdirSync(modules, { recursive: true })
+  mkdirSync(modules, { recursive: true })
   symlinkSync(resolve(REPO, 'packages/loopzero'), join(modules, 'loopzero'), 'dir')
-  symlinkSync(resolve(REPO, 'packages/agents'), join(modules, '@getloopscale/loopzero-agents'), 'dir')
-  symlinkSync(packageDir(agentsRequire, '@getloopscale/loopzero-sdk'), join(modules, '@getloopscale/loopzero-sdk'), 'dir')
+  symlinkSync(resolve(REPO, 'packages/agents'), join(modules, 'loopzero-agents'), 'dir')
+  symlinkSync(packageDir(agentsRequire, 'loopzero-sdk'), join(modules, 'loopzero-sdk'), 'dir')
   symlinkSync(packageDir(agentsRequire, 'zod'), join(modules, 'zod'), 'dir')
   symlinkSync(drizzleDir, join(modules, 'drizzle-orm'), 'dir')
 
@@ -154,7 +155,7 @@ beforeAll(async () => {
   await generated('resource', 'posts', ['title:string'])
 
   // The step the controller notice asks for.
-  symlinkSync(resolve(REPO, 'packages/http'), join(modules, '@getloopscale/loopzero-http'), 'dir')
+  symlinkSync(resolve(REPO, 'packages/http'), join(modules, 'loopzero-http'), 'dir')
 
   vi.spyOn(console, 'log').mockImplementation(() => {})
   server = await startDevServer(dir, { port: 0 })
@@ -222,7 +223,7 @@ describe('every generated kind runs in a scaffolded app', () => {
     const response = await fetch(`${origin}/api/users`)
     expect(response.status).toBe(403)
 
-    expect(controllerResult.message).toContain('npm install @getloopscale/loopzero-http reflect-metadata')
+    expect(controllerResult.message).toContain('npm install loopzero-http reflect-metadata')
     expect(controllerResult.message).toContain('npm install -D @swc/core')
   }, 60_000)
 
@@ -300,7 +301,7 @@ describe('every generated kind runs in a scaffolded app', () => {
     const { runCommandTool } = (await load('src/server/agents/sandbox/run-command.ts')) as {
       runCommandTool: BuiltTool
     }
-    const { resolveSandboxPosture } = await import('@getloopscale/loopzero-sdk/sandbox')
+    const { resolveSandboxPosture } = await import('loopzero-sdk/sandbox')
     if (resolveSandboxPosture({ mode: 'workspace-write' }).enforced) {
       expect(await runCommandTool.handler({ command: 'echo sandboxed' })).toBe('sandboxed\n')
       const escape = join(dir, 'escape-proof.txt')

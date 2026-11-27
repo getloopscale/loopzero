@@ -16,7 +16,7 @@
 
 /**
  * The quartet — `Check`, `Diagnosis`, `diagnose`, `renderDiagnosis` — moved to
- * `@getloopscale/loopzero-agents/doctor` and was deleted here. It is the part every product re-derives
+ * `loopzero-agents/doctor` and was deleted here. It is the part every product re-derives
  * identically; the LIST of checks below is the part that is actually this product's.
  *
  * Two things came back richer than what was removed. `Diagnosis.failed` is now a COUNT rather than
@@ -26,7 +26,7 @@
  */
 import type { SettingsFileReport } from '../config/settings-load.js'
 import { refusalNotice } from '../hooks/foreign-hook-gate.js'
-import { checks, type Check, type CredentialState } from '@getloopscale/loopzero-agents/doctor'
+import { checks, type Check, type CredentialState } from 'loopzero-agents/doctor'
 
 /**
  * What is known about the stored credential — the framework's type, re-exported for the CLI.
@@ -34,7 +34,7 @@ import { checks, type Check, type CredentialState } from '@getloopscale/loopzero
  */
 export type { CredentialState }
 
-export { diagnose, renderDiagnosis } from '@getloopscale/loopzero-agents/doctor'
+export { diagnose, renderDiagnosis } from 'loopzero-agents/doctor'
 
 /**
  * The credential row. The status of each state comes from the framework's `checks.credential`; the

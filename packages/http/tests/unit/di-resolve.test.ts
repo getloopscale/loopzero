@@ -1,9 +1,9 @@
 import 'reflect-metadata'
 import { describe, expect, it } from 'vitest'
-import { Container, Injectable } from '@getloopscale/loopzero-di'
+import { Container, Injectable } from 'loopzero-di'
 import { resolveOrNew, type DiContainer } from '../../src/bridge/di-resolve.js'
 
-/** Real container; @getloopscale/loopzero-di's Token<T> is wider than DiContainer's Function. */
+/** Real container; loopzero-di's Token<T> is wider than DiContainer's Function. */
 const asDi = (c: Container): DiContainer => c as unknown as DiContainer
 
 const deps = (C: Function, ...d: Function[]): void => {

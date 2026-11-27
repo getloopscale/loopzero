@@ -60,15 +60,15 @@ reads it at runtime, so a wording change is an edit, not a release.
 
 The SDK loads context from seven sources in priority order, and yours sit inside it:
 
-| Priority | Source                    | Scope                    |
-| -------- | ------------------------- | ------------------------ |
-| 10       | `AGENTS.md`               | walks up to the git root |
-| 20       | `GEMINI.md`               | walks up to the git root |
-| 30       | `CLAUDE.md`               | walks up to the git root |
-| 40       | `.cursor/rules/*.mdc`     | glob-activated           |
-| **45**   | **`.loopzero/rules/*.md`** | **glob-activated**       |
-| 50       | `.loopzero/context/*.md`   | glob-activated           |
-| **60**   | **`.loopzero/LOOPZERO.md`**    | this directory only      |
+| Priority | Source                      | Scope                    |
+| -------- | --------------------------- | ------------------------ |
+| 10       | `AGENTS.md`                 | walks up to the git root |
+| 20       | `GEMINI.md`                 | walks up to the git root |
+| 30       | `CLAUDE.md`                 | walks up to the git root |
+| 40       | `.cursor/rules/*.mdc`       | glob-activated           |
+| **45**   | **`.loopzero/rules/*.md`**  | **glob-activated**       |
+| 50       | `.loopzero/context/*.md`    | glob-activated           |
+| **60**   | **`.loopzero/LOOPZERO.md`** | this directory only      |
 
 Later wins where they conflict, so `LOOPZERO.md` is the strongest thing in the file layer — which is
 why it should hold facts rather than preferences. A preference that always wins is a preference you
@@ -126,9 +126,9 @@ The same agent is reached from three interchangeable frontends — only the tran
 | ------- | ------------ | ------------------------------------- |
 | web     | `src/app/`   | `HttpTransport` (`/api/agents/chat`)  |
 | tui     | `tui/`       | `InProcessTransport`                  |
-| desktop | `frontend/`  | `ChannelTransport` (`@getloopscale/loopzero-tauri`) |
+| desktop | `frontend/`  | `ChannelTransport` (`loopzero-tauri`) |
 
-All three render the same `@getloopscale/loopzero-ui` chat and read `src/shared/agent.ts` for the greeting + model label.
+All three render the same `loopzero-ui` chat and read `src/shared/agent.ts` for the greeting + model label.
 
 ## Frontend organization
 

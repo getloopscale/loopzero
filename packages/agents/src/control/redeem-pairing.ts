@@ -1,4 +1,4 @@
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 /** The gateway refused a setup code. `status` is the HTTP status; the message never contains the credential. */
 export class PairingRefusedError extends LoopZeroAgentError {

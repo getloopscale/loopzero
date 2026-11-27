@@ -1,5 +1,5 @@
 /**
- * `@getloopscale/loopzero-agents/hooks` — the M75 hook engine.
+ * `loopzero-agents/hooks` — the M75 hook engine.
  *
  * A subpath rather than a member of the main barrel: this is the machinery for running user-declared
  * subprocesses, and an app that only defines an agent should not carry it. See `../index.ts` for the

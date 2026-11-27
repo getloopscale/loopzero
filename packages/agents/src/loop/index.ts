@@ -9,7 +9,7 @@
  */
 export { AgentRunner, AgentRunnerBuilder, type AgentRunnerRunOptions } from './agent-runner.js'
 // M59 — `GoalRunner` (the OO twin of the SDK's free `runGoalLoop`), parallel to `AgentRunner`. The
-// goal domain's types travel with it so a consumer types the whole surface from `@getloopscale/loopzero-agents`.
+// goal domain's types travel with it so a consumer types the whole surface from `loopzero-agents`.
 export { GoalRunner, type GoalRunnerDeps } from './goal-runner.js'
 export type { GoalEvent, GoalLoopAgent, GoalOptions, GoalResult } from './goal-runner.js'
 // M69 — the one place that knows every GoalEvent variant, so consumers stop writing the
@@ -17,7 +17,7 @@ export type { GoalEvent, GoalLoopAgent, GoalOptions, GoalResult } from './goal-r
 export { createGoalSignal, type GoalSignal, type GoalSignalStatus } from './goal-signal.js'
 export { formatGoalEvent } from './format-goal-event.js'
 // M80 — the judge's vocabulary travels with the goal domain, for the same reason as the line above:
-// the consumer types the whole surface from `@getloopscale/loopzero-agents`.
+// the consumer types the whole surface from `loopzero-agents`.
 export type { JudgeResult, Verdict } from './goal-runner.js'
 export { JudgeCredentialError } from './goal-runner.js'
 // V4-R: the per-round stream factory type — public so a consumer can type an injected `streamFactory`

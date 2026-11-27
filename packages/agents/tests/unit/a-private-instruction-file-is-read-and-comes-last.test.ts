@@ -12,7 +12,7 @@ import { loadInstructionTree, loadInstructionWalk } from '../../src/config/instr
  * `LOOPZERO.local.md` / `AGENTS.local.md` is where an operator keeps the standing corrections that
  * matter most to them — the ones too personal or too situational to commit. Measured 2026-09-12: a
  * grep for the four `.local` spellings returned 0 files across every package source tree, against a
- * control of 4 for `AGENTS.md`, and 0 against the newly-resolved `@getloopscale/loopzero-sdk@5.5.0` with a control
+ * control of 4 for `AGENTS.md`, and 0 against the newly-resolved `loopzero-sdk@5.5.0` with a control
  * of 23 for `CLAUDE.md`. The gap is in both layers, and raising the SDK floor did not close it.
  *
  * The failure is the silent kind: the file exists, it is named the documented way, nothing loads it,

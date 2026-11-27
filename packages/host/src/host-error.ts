@@ -1,4 +1,4 @@
-/** Base class for every error @getloopscale/loopzero-host throws. `code` is stable and machine-readable. */
+/** Base class for every error loopzero-host throws. `code` is stable and machine-readable. */
 export class HostError extends Error {
   readonly code: string
 

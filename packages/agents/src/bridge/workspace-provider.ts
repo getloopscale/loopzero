@@ -4,7 +4,7 @@ import { lstat, mkdir, open, readFile, readdir, realpath, stat, unlink } from 'n
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { promisify } from 'node:util'
 
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 import { prepareWorkspace } from './prepare-workspace.js'
 
@@ -26,7 +26,7 @@ export interface WorkspaceProvider {
 export class WorkspaceProviderError extends LoopZeroAgentError {
   override readonly name = 'WorkspaceProviderError'
   constructor(message: string, options: { cause?: unknown } = {}) {
-    super(`[@getloopscale/loopzero-agents] ${message}`, {
+    super(`[loopzero-agents] ${message}`, {
       code: 'WORKSPACE_PROVIDER_FAILED',
       isRetryable: false,
       ...(options.cause === undefined ? {} : { cause: options.cause }),

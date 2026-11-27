@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
 import * as barrel from '../../src/index.js'
-import * as sdk from '@getloopscale/loopzero-sdk'
+import * as sdk from 'loopzero-sdk'
 
 /**
- * M67 T3/T4 — the config/trust/wiring family crosses `@getloopscale/loopzero-agents`.
+ * M67 T3/T4 — the config/trust/wiring family crosses `loopzero-agents`.
  *
  * ## What was broken
  *
  * `src/index.ts:53-58` states the doctrine: the consumer imports the SDK's core primitives from
- * `@getloopscale/loopzero-agents`, never from `@getloopscale/loopzero-sdk` directly. M63 declared that boundary closed. It was
+ * `loopzero-agents`, never from `loopzero-sdk` directly. M63 declared that boundary closed. It was
  * not: an entire family lived on the SDK's ROOT BAR and never crossed, and the real consumer
  * (LoopCode) broke its own unbreakable rule SIX times in production to reach it —
  * `config/layers.ts:10`, `config/config.ts:1`, `config/trust-posture.ts:8-11`,

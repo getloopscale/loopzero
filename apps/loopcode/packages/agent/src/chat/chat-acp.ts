@@ -1,12 +1,12 @@
 import { homedir } from 'node:os'
 
 import { resolveFreshCredential } from '../auth/index.js'
-import { toAgentFactory } from '@getloopscale/loopzero-agents'
+import { toAgentFactory } from 'loopzero-agents'
 
 import { bootstrapSurface } from '../bootstrap/index.js'
 import { buildChatAgent } from './chat.js'
 
-import { setDiagnosticsSink } from '@getloopscale/loopzero-agents'
+import { setDiagnosticsSink } from 'loopzero-agents'
 
 import { installDiagnosticSink } from '@loopcode/shared/diagnostic-sink'
 

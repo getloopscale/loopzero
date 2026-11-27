@@ -5,7 +5,7 @@ import { assertSdkCanReadCompatSources } from '../../src/bridge/sdk-adapter-crea
 /**
  * #739 — an SDK that cannot read the foreign root is refused, not warned about.
  *
- * `compatSources` landed in `@getloopscale/loopzero-sdk@5.0.0`. Below it the option is accepted and ignored, so
+ * `compatSources` landed in `loopzero-sdk@5.0.0`. Below it the option is accepted and ignored, so
  * every `.claude/` surface is unavailable while the package resolves, compiles and runs — a consumer
  * at the permitted minimum got zero parity and nothing stopped them.
  *
@@ -22,18 +22,18 @@ import { assertSdkCanReadCompatSources } from '../../src/bridge/sdk-adapter-crea
 describe('an SDK below the compat floor', () => {
   it('test_it_is_refused_with_the_version_that_introduced_the_root', () => {
     expect(() => {
-      assertSdkCanReadCompatSources('4.52.1')
-    }).toThrow(/5\.0\.0/)
+      assertSdkCanReadCompatSources('0.0.9')
+    }).toThrow(/0\.1\.0/)
   })
 
   it('test_a_supported_version_passes', () => {
     // The control: the refusal must not fire on the versions the manifest actually permits, or the
     // package would refuse to start on its own floor.
     expect(() => {
-      assertSdkCanReadCompatSources('5.3.0')
+      assertSdkCanReadCompatSources('0.1.0')
     }).not.toThrow()
     expect(() => {
-      assertSdkCanReadCompatSources('6.0.0')
+      assertSdkCanReadCompatSources('1.0.0')
     }).not.toThrow()
   })
 

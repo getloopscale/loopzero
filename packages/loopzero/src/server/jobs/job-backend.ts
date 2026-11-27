@@ -5,7 +5,7 @@
  *   - `InMemoryJobBackend` (T2.2) — dev + tests; no external deps
  *   - `PostgresJobBackend` (T3.1) — production; requires `pg` peer dep
  *
- * Community packages (`@getloopscale/loopzero-jobs-redis`, `@getloopscale/loopzero-jobs-sqs`, etc.)
+ * Community packages (`loopzero-jobs-redis`, `loopzero-jobs-sqs`, etc.)
  * implement this same interface to plug in alternate substrates without
  * modifying LoopZero core.
  */

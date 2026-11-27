@@ -132,11 +132,11 @@ describe('framework-name duplicates', () => {
     exportsMap = { '.': { types: './dist/index.d.ts' }, './sub': { types: './dist/sub.d.ts' } },
   ) {
     const root = app(files)
-    const pkg = join(root, 'node_modules', '@getloopscale', 'loopzero-fw')
+    const pkg = join(root, 'node_modules', 'loopzero-fw')
     mkdirSync(join(pkg, 'dist'), { recursive: true })
     writeFileSync(
       join(pkg, 'package.json'),
-      JSON.stringify({ name: '@getloopscale/loopzero-fw', exports: exportsMap }),
+      JSON.stringify({ name: 'loopzero-fw', exports: exportsMap }),
     )
     writeFileSync(
       join(pkg, 'dist', 'index.d.ts'),
@@ -148,7 +148,7 @@ describe('framework-name duplicates', () => {
     )
     writeFileSync(
       join(root, 'package.json'),
-      JSON.stringify({ dependencies: { '@getloopscale/loopzero-fw': '1.0.0' } }),
+      JSON.stringify({ dependencies: { 'loopzero-fw': '1.0.0' } }),
     )
     return root
   }
@@ -156,7 +156,7 @@ describe('framework-name duplicates', () => {
   it('reads exports of every subpath', () => {
     const names = frameworkExports(appWithDep({}))
     expect([...names.keys()].sort()).toEqual(['Gamma', 'alpha', 'beta'])
-    expect(names.get('Gamma')).toEqual(['@getloopscale/loopzero-fw/sub'])
+    expect(names.get('Gamma')).toEqual(['loopzero-fw/sub'])
   })
 
   it('finds function and class declarations, not other statements', () => {
@@ -196,7 +196,7 @@ describe('framework-name duplicates', () => {
     const root = appWithDep({})
     writeFileSync(
       join(root, 'package.json'),
-      JSON.stringify({ dependencies: { '@getloopscale/loopzero-missing': '1.0.0' } }),
+      JSON.stringify({ dependencies: { 'loopzero-missing': '1.0.0' } }),
     )
     expect(() => frameworkExports(root)).toThrow(/cannot resolve/)
   })

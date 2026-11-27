@@ -2,9 +2,9 @@
  * B-413 — `runAgentEvals` runs cases against a loopzero agent definition and reports a verdict per
  * case.
  *
- * Only `@getloopscale/loopzero-sdk` is mocked, as in `step-ceiling.test.ts`: `Agent.getOrCreate` returns a
+ * Only `loopzero-sdk` is mocked, as in `step-ceiling.test.ts`: `Agent.getOrCreate` returns a
  * scripted agent, so the real `toAgentFactory`, guardrail wrapper and step-ceiling wrapper build
- * each case's handle. `@getloopscale/loopzero-sdk/eval` is a different specifier and stays REAL, so these tests
+ * each case's handle. `loopzero-sdk/eval` is a different specifier and stays REAL, so these tests
  * also pin the SDK runner behaviour the verdict mapping relies on: a run that does not finish is a
  * row error, a throw from `send` or `wait` is a row error, a scorer's result reaches the row as
  * scored, and the runner never disposes an agent it got from a function.
@@ -16,7 +16,7 @@ import 'reflect-metadata'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type * as EvalModule from '@getloopscale/loopzero-sdk/eval'
+import type * as EvalModule from 'loopzero-sdk/eval'
 
 import type { ApprovalPosture } from '../../src/bridge/approval-posture.js'
 
@@ -47,7 +47,7 @@ const h = vi.hoisted(() => ({
   evalAgents: [] as unknown[],
 }))
 
-vi.mock('@getloopscale/loopzero-sdk/eval', async (importOriginal) => {
+vi.mock('loopzero-sdk/eval', async (importOriginal) => {
   const actual = await importOriginal<typeof EvalModule>()
   const realCreate = actual.Eval.create.bind(actual.Eval)
   const SpyEval = Object.assign(Object.create(actual.Eval) as typeof actual.Eval, {
@@ -59,7 +59,7 @@ vi.mock('@getloopscale/loopzero-sdk/eval', async (importOriginal) => {
   return { ...actual, Eval: SpyEval }
 })
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Tool: { create: (spec: unknown) => spec },
   Agent: {
     getOrCreate: vi.fn(async (id: string, opts: Record<string, unknown>) => {
@@ -102,7 +102,7 @@ const KIWI = AgentBuilder.create().model('m').system('KIWI').build()
  * The definition as a thunk that lets one case reach `Agent.getOrCreate` at a time.
  *
  * Needed because of the test runner, not the code under test. Measured on vitest 4.1 here: of
- * several CONCURRENT `import('@getloopscale/loopzero-sdk')` calls made from `src/`, only the first resolves the
+ * several CONCURRENT `import('loopzero-sdk')` calls made from `src/`, only the first resolves the
  * mock and the others resolve the REAL module, every time and not only on the first load
  * (`[true, false, false]` for three, `[true, false]` again afterwards). The SDK runner builds up to
  * 4 cases at once, so without this the second case of a run called a real provider
@@ -153,7 +153,7 @@ afterEach(() => {
   const calls = network.mock.calls.length
   network.mockClear()
   vi.unstubAllGlobals()
-  expect(calls, 'a case missed the @getloopscale/loopzero-sdk mock and called the network').toBe(0)
+  expect(calls, 'a case missed the loopzero-sdk mock and called the network').toBe(0)
 })
 
 describe('runAgentEvals verdicts', () => {
@@ -511,7 +511,7 @@ describe('runAgentEvals names', () => {
     expect(first.status).toBe('fulfilled')
     expect((second as PromiseRejectedResult).reason).toBeInstanceOf(EvalAlreadyRunningError)
     // The class the caller catches is the SDK's own, so the rejection is the SDK's guard firing.
-    const sdkEval = await import('@getloopscale/loopzero-sdk/eval')
+    const sdkEval = await import('loopzero-sdk/eval')
     expect(EvalAlreadyRunningError).toBe(sdkEval.EvalAlreadyRunningError)
   })
 

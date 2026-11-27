@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest'
 import http from 'node:http'
 import { agentsPlugin } from '../../src/loopzero-plugin.js'
 import type { StreamEvent } from '../../src/bridge/agent-sse-handler.js'
-import { nodeIncomingToRequest, writeResponseToNode } from '@getloopscale/loopzero-http/runtime/node'
+import { nodeIncomingToRequest, writeResponseToNode } from 'loopzero-http/runtime/node'
 
 const testAgent = {
   name: 'test',
@@ -39,7 +39,7 @@ function createPluginServer(hooks: Function[], fallbackHandler?: (request: Reque
 describe('agentsPlugin()', () => {
   it('test_plugin_registers_hook', () => {
     const plugin = agentsPlugin({ agents: [testAgent] })
-    expect(plugin.name).toBe('@getloopscale/loopzero-agents')
+    expect(plugin.name).toBe('loopzero-agents')
 
     let hookName = ''
     plugin.register({

@@ -1,5 +1,5 @@
-import { readThreadHistoryFile, threadToUIMessages } from '@getloopscale/loopzero-agents/session'
-import type { WireMessage } from '@getloopscale/loopzero-presenter/wire'
+import { readThreadHistoryFile, threadToUIMessages } from 'loopzero-agents/session'
+import type { WireMessage } from 'loopzero-presenter/wire'
 
 /**
  * Every turn of a transcript, in file order. The framework reader takes the real path and skips

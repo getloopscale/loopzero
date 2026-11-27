@@ -1,5 +1,5 @@
 /**
- * #1411 — the text-to-speech factory crosses the `@getloopscale/loopzero-agents/tools` seam and works offline
+ * #1411 — the text-to-speech factory crosses the `loopzero-agents/tools` seam and works offline
  * against an injected provider.
  */
 import { mkdtemp, readFile } from 'node:fs/promises'

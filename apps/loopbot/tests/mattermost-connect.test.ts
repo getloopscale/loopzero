@@ -1,7 +1,7 @@
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 
-import { MattermostAdapter } from '@getloopscale/loopzero-gateway-mattermost'
+import { MattermostAdapter } from 'loopzero-gateway-mattermost'
 import { describe, expect, it } from 'vitest'
 
 // Regression for #1433: gateway-mattermost 0.2.1 failed with "mod.Client4 is not a constructor"

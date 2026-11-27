@@ -16,7 +16,7 @@ import {
   isForbiddenPath,
   PathTraversalError,
   safePathJoin,
-} from '@getloopscale/loopzero-sdk/path-safety'
+} from 'loopzero-sdk/path-safety'
 
 import { estimateTokens } from '../guardrails/detectors.js'
 

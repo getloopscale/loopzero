@@ -14,12 +14,12 @@
  * Built ONCE for every consumer. Building it privately per command is what B-085 had to undo for
  * the composer, and there would have been four of them.
  *
- * B-108 — the derivation is now `@getloopscale/loopzero-sdk`'s `recordWiring`, which takes the trust posture as
+ * B-108 — the derivation is now `loopzero-sdk`'s `recordWiring`, which takes the trust posture as
  * its gate. What stays here is this product's shape: which three capabilities are lists of NAMES
  * (the posture gates eight things, and durable memory is not a list), plus the two fields that are
  * not entities at all — whether project sources loaded, and which sandbox mode the build was given.
  */
-import type { WiredEntity } from '@getloopscale/loopzero-agents'
+import type { WiredEntity } from 'loopzero-agents'
 
 import { recordScopedWiring } from './scoped-wiring.js'
 

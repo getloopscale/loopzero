@@ -1,9 +1,9 @@
-import { createTurnRetries } from '@getloopscale/loopzero-agents/errors'
+import { createTurnRetries } from 'loopzero-agents/errors'
 
 /**
  * B-130 — where the TUI keeps the attempts the CURRENT turn has spent.
  *
- * The mechanism is `createTurnRetries` (`@getloopscale/loopzero-agents/errors`); what lives here is the PROCESS HOLDER, for the
+ * The mechanism is `createTurnRetries` (`loopzero-agents/errors`); what lives here is the PROCESS HOLDER, for the
  * reason `mcp-failure-record.ts` states about its own: there is exactly one agent in this process,
  * the value changes outside render, and threading it through React state would make it pretend to
  * change during one.

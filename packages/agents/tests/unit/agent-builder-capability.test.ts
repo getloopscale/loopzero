@@ -1,4 +1,4 @@
-import { resolveTrustPosture } from '@getloopscale/loopzero-sdk'
+import { resolveTrustPosture } from 'loopzero-sdk'
 import { describe, expect, it } from 'vitest'
 
 import { AgentBuilder, ToolsCapability } from '../../src/index.js'

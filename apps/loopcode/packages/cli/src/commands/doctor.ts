@@ -9,8 +9,8 @@
  * Exits non-zero on a failure so it is usable in a script, and never prints a credential value.
  */
 import process from 'node:process'
-import { exitAfterDrain } from '@getloopscale/loopzero-agents/commands'
-import { credentialState, type Check } from '@getloopscale/loopzero-agents/doctor'
+import { exitAfterDrain } from 'loopzero-agents/commands'
+import { credentialState, type Check } from 'loopzero-agents/doctor'
 import { homedir } from 'node:os'
 import { existsSync, readFileSync } from 'node:fs'
 

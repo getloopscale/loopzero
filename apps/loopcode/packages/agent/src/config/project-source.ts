@@ -29,7 +29,7 @@ type ProjectSettingsPosture = {
 /**
  * M86 — project this repository's trust decision into the framework's vocabulary.
  *
- * `@getloopscale/loopzero-agents@8.0.0` stopped taking `.settingSources(['project', 'user'])`. `project` now
+ * `loopzero-agents@8.0.0` stopped taking `.settingSources(['project', 'user'])`. `project` now
  * requires the `TrustPosture` that authorized it, so a downstream refusal can say WHERE the decision
  * came from (`env` / `store` / `default`) instead of only that it was refused.
  *

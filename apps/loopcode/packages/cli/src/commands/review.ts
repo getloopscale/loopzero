@@ -1,8 +1,8 @@
 import process from 'node:process'
-import { exitAfterDrain } from '@getloopscale/loopzero-agents/commands'
+import { exitAfterDrain } from 'loopzero-agents/commands'
 import { createGitRunner } from '@loopcode/shared/git-runner'
 import type { ExecReview } from '../runtime/index.js'
-import type { Shutdown } from '@getloopscale/loopzero-agents/commands'
+import type { Shutdown } from 'loopzero-agents/commands'
 
 export async function reviewCommand(args: ExecReview, shutdown: Shutdown): Promise<void> {
   const approvalRequested = args.overrides.some((o) => o.startsWith('approval_policy'))

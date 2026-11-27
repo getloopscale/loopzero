@@ -1,5 +1,5 @@
 /**
- * `@getloopscale/loopzero-agents/mcp-health` — per-turn, per-server MCP health, and the inventory built from it.
+ * `loopzero-agents/mcp-health` — per-turn, per-server MCP health, and the inventory built from it.
  *
  * A subpath rather than a member of the main barrel, for the reason the M76 bundle finding
  * established and this milestone re-measured (36 797 bytes against a 36 500 ceiling): an app that

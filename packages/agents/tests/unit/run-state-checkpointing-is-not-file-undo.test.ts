@@ -15,7 +15,7 @@ import { CheckpointCapability } from '../../src/capability/agent-capabilities.js
  * interactive coding agent needs to offer an undo.
  *
  * Measured 2026-09-11: `rewindFiles`, `rewind_files`, `restoreFile` and `backup` returned 0 files
- * here, 0 in the SDK `.d.ts` and 0 in `@getloopscale/loopzero-sdk-tools`, while `checkpoint` returned six — all of
+ * here, 0 in the SDK `.d.ts` and 0 in `loopzero-sdk-tools`, while `checkpoint` returned six — all of
  * them run state.
  *
  * ## Why a test and not only a comment

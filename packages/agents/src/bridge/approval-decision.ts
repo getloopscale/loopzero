@@ -29,7 +29,7 @@
  *
  * An omitted posture resolves to the conservative answer rather than to a permissive one.
  */
-import type { SandboxPosture } from '@getloopscale/loopzero-sdk/sandbox'
+import type { SandboxPosture } from 'loopzero-sdk/sandbox'
 
 /**
  * What a surface does about asking, as the three modes a coding agent actually offers.

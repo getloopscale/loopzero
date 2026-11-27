@@ -1,7 +1,7 @@
 import { accessSync, constants, statSync } from 'node:fs'
 import { delimiter, isAbsolute, join } from 'node:path'
 
-import { allowlistedEnv } from '@getloopscale/loopzero-agents/sandbox'
+import { allowlistedEnv } from 'loopzero-agents/sandbox'
 
 import {
   AcpTransportClosedError,

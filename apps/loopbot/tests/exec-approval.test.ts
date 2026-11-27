@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { resolveToolSettings } from '../src/tools/tool-settings.js'
 import { controlAgentToolOptions } from '../src/tools/tool-registry.js'
 import { handlerOf as hookOf } from './support/plugin-host.js'
-import { createJsonlLedger } from '@getloopscale/loopzero-agents/auth'
+import { createJsonlLedger } from 'loopzero-agents/auth'
 
 import { createExecApproval, createExecApprovalStore, execApprovalPlugin } from '../src/tools/exec-approval.js'
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * @getloopscale/loopzero-http-decorators — LIVE TEST
+ * loopzero-http-decorators — LIVE TEST
  *
  * Brings up a real HTTP server with full CRUD + Zod validation + Guards,
  * runs 11 requests automatically, and shows the result of each.
@@ -86,7 +86,7 @@ Delete(':id')(CatsController.prototype, 'remove')
 HttpCode(204)(CatsController.prototype, 'remove')
 Get('stats')(CatsController.prototype, 'stats')
 UseGuards(ApiKeyGuard)(CatsController.prototype, 'stats')
-Header('X-Powered-By', '@getloopscale/loopzero-http-decorators')(CatsController.prototype, 'findAll')
+Header('X-Powered-By', 'loopzero-http-decorators')(CatsController.prototype, 'findAll')
 
 // Wire params
 function wp(ctrl, method, idx, src, key) {
@@ -104,7 +104,7 @@ Reflect.defineMetadata('design:paramtypes', [CreateCatDto], CatsController.proto
 
 class HealthController {
   check() {
-    return { status: 'ok', package: '@getloopscale/loopzero-http-decorators v0.1.0-alpha.0' }
+    return { status: 'ok', package: 'loopzero-http-decorators v0.1.0-alpha.0' }
   }
 }
 Controller('health')(HealthController)
@@ -153,7 +153,7 @@ async function test(name, url, opts, expectStatus, expectBodyCheck) {
   }
 }
 
-console.log(`\n  @getloopscale/loopzero-http-decorators — Live Test on port ${port}\n`)
+console.log(`\n  loopzero-http-decorators — Live Test on port ${port}\n`)
 console.log('  ─────────────────────────────────────────────────')
 
 await test('GET /health', '/health', {}, 200, (b) => b.status === 'ok')

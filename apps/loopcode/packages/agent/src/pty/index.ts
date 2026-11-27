@@ -1,5 +1,5 @@
-import type { PtyOwner } from '@getloopscale/loopzero-agents-pty'
-import type { SandboxMode } from '@getloopscale/loopzero-agents/sandbox'
+import type { PtyOwner } from 'loopzero-agents-pty'
+import type { SandboxMode } from 'loopzero-agents/sandbox'
 
 export const MAX_PTY_SESSIONS = 16
 

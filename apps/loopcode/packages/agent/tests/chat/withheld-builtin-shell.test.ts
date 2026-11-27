@@ -67,7 +67,7 @@ async function declaredToolNames(make: () => Promise<unknown>): Promise<string[]
  * which is what #1913 is about. Without this a "not declared" check would hold either way.
  */
 async function withShellOptIn<T>(run: () => Promise<T>, dropWithheld = false): Promise<T> {
-  const sdk = await import('@getloopscale/loopzero-sdk')
+  const sdk = await import('loopzero-sdk')
   const real = sdk.Agent.create.bind(sdk.Agent)
   const spy = vi.spyOn(sdk.Agent, 'create').mockImplementation(((o: Record<string, unknown>) =>
     real({
@@ -84,7 +84,7 @@ async function withShellOptIn<T>(run: () => Promise<T>, dropWithheld = false): P
 
 async function chatAgentToolNames(surface: 'interactive' | 'headless', unwithhold: boolean) {
   const { buildChatAgent } = await import('../../src/chat/chat.js')
-  const { toAgentFactory } = await import('@getloopscale/loopzero-agents')
+  const { toAgentFactory } = await import('loopzero-agents')
   const built = await buildChatAgent({ surface, cwd: tmp('c1913-p-'), home: tmp('c1913-h-') })
   return withShellOptIn(
     () =>
@@ -100,7 +100,7 @@ async function chatAgentToolNames(surface: 'interactive' | 'headless', unwithhol
 describe('#1913 — the builtin shell is not declared to the chat agent', () => {
   it('control_an_agent_that_withholds_nothing_declares_shell', async () => {
     // The SDK declares `shell` only on opt-in (`builtinTools`), so the control opts in directly.
-    const { Agent } = await import('@getloopscale/loopzero-sdk')
+    const { Agent } = await import('loopzero-sdk')
     const names = await declaredToolNames(() =>
       Agent.create({
         apiKey: 'sk-test-1913-0000000000',

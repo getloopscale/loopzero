@@ -1,17 +1,35 @@
-# LoopZero
+<p align="center">
+  <img src="./assets/loopzero-header.png" alt="LoopZero. The largest full-stack agentic framework ever built. 73 packages, 30 chat platforms, one install." width="100%">
+</p>
 
-**Build the app your agent lives in.** Routing, auth, real-time, deploy — wired.
+<p align="center">
+  <strong>Build the app your agent lives in.</strong><br>
+  Pages, APIs, agents, auth, real-time and deploy, already wired together.
+</p>
 
-Part of the [LoopZero](https://getloopscale.com) family of products. LoopZero is the **web framework** layer — independent and self-contained, with **LoopScaleCloud** as its principal deploy target. See [the Ecosystem section](#ecosystem) for how it relates to its siblings.
+<p align="center">
+  <a href="./LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-C4E34F?style=flat-square&labelColor=111415"></a>
+  <a href="https://www.npmjs.com/package/loopzero"><img alt="npm" src="https://img.shields.io/npm/v/loopzero?style=flat-square&label=loopzero&color=C4E34F&labelColor=111415"></a>
+  <a href="#status"><img alt="Status" src="https://img.shields.io/badge/status-beta-C4E34F?style=flat-square&labelColor=111415"></a>
+</p>
 
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square)](./LICENSE)
-[![Status](https://img.shields.io/badge/status-beta-yellow?style=flat-square)](#status)
-[![CI](https://img.shields.io/github/actions/workflow/status/getloopscale/loopzero/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/getloopscale/loopzero/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/loopzero?style=flat-square&label=loopzero)](https://www.npmjs.com/package/loopzero)
-[![npm](https://img.shields.io/npm/v/@getloopscale/loopzero-agents?style=flat-square&label=@getloopscale/loopzero-agents)](https://www.npmjs.com/package/@getloopscale/loopzero-agents)
-[![npm](https://img.shields.io/npm/v/@getloopscale/loopzero-http?style=flat-square&label=@getloopscale/loopzero-http)](https://www.npmjs.com/package/@getloopscale/loopzero-http)
+LoopZero is a web framework for apps with AI agents inside. You describe what you want, and the framework already has the parts: the pages people see, the API behind them, the agent that does the work, the login, the live updates and the deploy.
 
-## Quick Start
+## Build it with Claude Code
+
+You do not need to write the first version yourself. Open [Claude Code](https://claude.com/claude-code) in an empty folder and paste this:
+
+```text
+Create a LoopZero app here with `npx create-loopzero my-app`, install it and start the dev server.
+Read the CLAUDE.md the project comes with, then show me the chat agent running in the browser.
+After that, change the agent so it answers questions about <describe your business here>.
+```
+
+The project you get ships a `CLAUDE.md` and a set of skills, so the assistant already knows how routes, agents and deploys work here and does not have to guess.
+
+## Quick start
+
+Prefer the terminal? Three commands:
 
 ```bash
 npx create-loopzero my-app
@@ -19,8 +37,7 @@ cd my-app
 pnpm dev
 ```
 
-Node `>= 22.12.0` is required — every manifest declares it and the CLI refuses to
-start below it rather than failing later somewhere unrelated.
+Node `>= 22.12.0` is required. The CLI stops with a clear message below that version.
 
 ## Your first agent in 5 minutes
 
@@ -28,7 +45,7 @@ The scaffold ships a working agent chat, so the five minutes are spent reading i
 not assembling it.
 
 1. Point the agent at a provider. The FIRST segment of the model id picks it, and
-   that decides which key is read — so the id and the key move together:
+   that decides which key is read, so the id and the key move together:
 
    ```bash
    echo 'OPENROUTER_API_KEY=sk-or-v1-...' >> .env   # matches `openrouter/…` below
@@ -36,14 +53,14 @@ not assembling it.
 
    `openrouter/openai/gpt-4o-mini` reaches OpenAI's catalog THROUGH the gateway. A
    bare `openai/gpt-4o-mini` goes to OpenAI directly and needs `OPENAI_API_KEY`,
-   even with an OpenRouter key present — the prefix is a selection, not a hint.
+   even with an OpenRouter key present: the prefix is a selection, not a hint.
 
-2. **An agent is a file.** `agents/chat.ts` is served at `POST /api/agents/chat` —
-   there is nothing to register:
+2. **An agent is a file.** `agents/chat.ts` is served at `POST /api/agents/chat`.
+   There is nothing to register:
 
    ```ts
    // agents/chat.ts
-   import { AgentBuilder } from '@getloopscale/loopzero-agents'
+   import { AgentBuilder } from 'loopzero-agents'
    import { z } from 'zod'
 
    import { weatherTool } from './tools/weather.js'
@@ -58,7 +75,7 @@ not assembling it.
      .build()
    ```
 
-3. **A tool is a file too** — pure metadata plus a handler. It never calls an LLM;
+3. **A tool is a file too**: pure metadata plus a handler. It never calls an LLM;
    the agent decides when to invoke it:
 
    ```ts
@@ -85,551 +102,46 @@ not assembling it.
 compile error if the tool needs a run-context the agent did not declare. The
 type-state is the point: the mistakes surface in your editor, not in production.
 
-## What You Get
+## What you get
 
-- **Routes are just files** — `app/page.tsx` → `/`. Layouts, errors, loading, not-found — no config.
-- **Route groups** — `app/(marketing)/pricing/page.tsx` → `/pricing`. Organize without affecting URLs.
-- **Agents are just files** — `agents/support.ts` → `POST /api/agents/support`, bound by `useAgent`.
-- **The authoring surface is a typed builder** — `AgentBuilder.create()` accumulates type-state, so an unset model or a context-hungry tool fails at compile time.
-- **APIs that validate themselves** — Zod schemas in, types out, end-to-end.
-- **NestJS-style decorators** — `@Controller`, `@Get`, `@Post`, `@Body(Zod)`, `@UseGuards`, `@UseInterceptors`, `@UseFilters` for structured HTTP pipelines.
-- **Convention over configuration** — `@Controller()` on `UsersController` infers the `api/users` prefix. An agent's name is its filename.
-- **Human-in-the-loop, guardrails, skills, MCP** — approval gates per tool, input/output guards at the boundary, on-demand skill loading, MCP servers — all links in the same chain.
-- **Server actions without plumbing** — CSRF, validation, serialization handled.
-- **Backend calls that compile** — import the route type, get request and response inferred.
-- **Sessions that just work** — encrypted cookies with key rotation, one helper to require a logged-in user.
-- **WebSocket as a file** — drop a file in `server/ws/`, it's a real-time endpoint.
-- **SDK is the only agent runtime** — `@getloopscale/loopzero-sdk` handles LLM calls, tool execution, conversation persistence. No reimplemented runners.
-- **Nine deploy targets** — node, vercel, cloudflare, netlify, bun, deno-deploy, aws-lambda, static, and LoopScaleCloud.
+**A web app.** A file is a route: `app/page.tsx` is `/`. Layouts, loading and error screens follow the same rule, with no configuration.
 
-## Architecture
+**Agents that are part of the app.** A file in `agents/` becomes an endpoint the page can talk to. Approval steps before a tool runs, guardrails on what goes in and out, skills and MCP servers are built in.
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                        User Application                             │
-│  app/           Frontend — file-based routing + route groups        │
-│  agents/        Agents — one file per agent, plus tools/ prompts/   │
-│  server/        Backend — routes, actions, controllers, ws          │
-└─────────────────────────────────────────────────────────────────────┘
-                              │
-    ┌───────────────┬──────┴────────┬─────────────────┐
-    ▼               ▼               ▼                 ▼
-┌────────────┐ ┌──────────────┐ ┌──────────────┐ ┌──────────────────┐
-│  loopzero   │ │@getloopscale/loopzero-http │ │@getloopscale/loopzero-agents│ │@getloopscale/loopzero-presenter│
-│  router    │ │ decorators   │ │ AgentBuilder  │ │ one event,       │
-│  server    │ │ pipeline     │ │ compiler      │ │ N surfaces:      │
-│  vite+cli  │ │ typed client │ │ guardrails    │ │ web·term·json    │
-└────────────┘ └──────────────┘ └───────┬──────┘ └──────────────────┘
-                                        ▼
-                                  @getloopscale/loopzero-sdk
-                                  Agent.create()
-                                  the only runtime
-```
+**An API that checks itself.** Describe the data once and get validation and types on both sides. The page calls the server like a function, and a typo is a compile error.
 
-**Key design decisions:**
+**Login and live updates.** Encrypted sessions with one helper to require a signed-in user. A file in `server/ws/` is a real-time endpoint.
 
-- HTTP and AI run through **distinct execution pipelines** — not the same middleware chain. A file-based agent is gated in its own chain, with `.approval()`, `.guardrail()` and `.hooks()`. Guards become shared only where the two surfaces meet: an agent bound to a controller property with `@Expose` is served through the controller's dispatch, so the controller's `@UseGuards` protects it (interceptors do not run on that path).
-- **Agent authoring is builder-only.** The `@Agent` / `@Tool` / `@Toolbox` / `@MainLoop` decorators were removed from the public API — one authoring surface rather than two grammars that must be kept in step, and a decorator path that could drift from the builder without a compile error saying so (`CHANGELOG.md`, the `builder-only-authoring-api` entries); their implementations remain internal, read by the compiler. `AgentBuilder.create()` and `tool()` are the single authoring surface.
-- `@getloopscale/loopzero-sdk` is the **only** agent runtime. LoopZero compiles definitions and owns the surface; the SDK owns the loop, the providers, and conversation persistence.
-- A tool always requires an explicit name, description, and input schema — no implicit capability exposure.
+**Thirty chat platforms.** The same agent can answer on WhatsApp, Slack, Telegram, Discord, Teams and more, one package per platform.
 
-## Project Structure
+**Somewhere to run it.** Nine deploy targets: Node, Vercel, Cloudflare, Netlify, Bun, Deno Deploy, AWS Lambda, static, and LoopScaleCloud.
 
-```
-my-app/
-├── agents/                    # The agent, and what composes it
-│   ├── chat.ts                #   → POST /api/agents/chat, useAgent('/api/agents/chat')
-│   ├── prompts/               #   system prompts / personas
-│   ├── tools/                 #   tools the agent can call
-│   └── skills/                #   procedures the model loads on demand
-├── app/                       # Pages — file-based routing + route groups
-│   ├── page.tsx               #   /
-│   ├── layout.tsx             #   root layout
-│   ├── (marketing)/           #   route group (not in the URL)
-│   │   └── pricing/page.tsx   #   /pricing
-│   ├── components/            #   presentational UI (never routes)
-│   ├── hooks/                 #   custom hooks — where state lives
-│   └── lib/                   #   app modules / config
-├── server/                    # Backend — explicit and typed
-│   ├── routes/                #   API routes (route() builder)
-│   ├── actions/               #   server actions (action() builder)
-│   ├── controllers/           #   @Controller classes
-│   ├── middleware/            #   request middleware (alphabetical; use 01-, 02- prefixes)
-│   ├── ws/                    #   WebSocket endpoints
-│   └── context.ts             #   createContext() — what every handler sees as `ctx`
-├── shared/                    # Code imported by more than one layer
-├── loopzero.config.ts             # Framework config
-└── package.json
-```
+## Everything in the box
 
-The sub-folders under `agents/` are **semantic, not routes**. Thirteen names are reserved
-as composition concerns — `tools skills prompts lib hooks channels connections subagents
-schedules sandbox workflows evals memory` — so `agents/tools/weather.ts` never becomes a
-phantom `/api/agents/tools/weather` endpoint. An agent that outgrows one file becomes a
-folder instead: `agents/<name>/index.ts` with its own `tools/` and `prompts/` beside it.
+73 packages, published separately. Install the ones you use.
 
-Same idea in `app/`: a folder is a route only when it holds a
-`page`/`layout`/`loading`/`error`/`not-found` file, so `components/`, `hooks/` and `lib/`
-sit next to the routes without becoming any.
-
-## Agents (`@getloopscale/loopzero-agents`)
-
-### The builder
-
-Every link returns a new builder type, so what you have set is visible to the compiler.
-
-| Group | Methods |
+| You want | Packages |
 |---|---|
-| **Contract** | `.input(schema)`, `.model(id)`, `.system(prompt)`, `.reasoningEffort(effort)`, `.context(value)` |
-| **Capabilities** | `.tool(t)`, `.tools([...])`, `.skills(selection)`, `.mcp(servers)`, `.plugins([...])` |
-| **Policy** | `.approval(tool, options)`, `.approvals(map)`, `.guardrail(g)`, `.guardrails([...])`, `.hooks(map)` |
-| **State** | `.memory(settings)`, `.settingSources(selection)` |
-| **Composition** | `.use(preset)`, `.when(condition, apply)`, `.build()` |
-
-`.use(preset)` applies a reusable sub-chain and carries its type-state through;
-`.when(cond, apply)` skips a link mid-chain without collapsing what came before.
-
-### Guardrails
-
-Pluggable input/output guards that run at the framework boundary, before the SDK:
-
-```ts
-import { promptInjectionDetector, piiDetector, costGuard } from '@getloopscale/loopzero-agents'
-
-AgentBuilder.create()
-  .model('openrouter/openai/gpt-4o-mini')
-  .guardrails([promptInjectionDetector(), piiDetector(), costGuard({ maxTokens: 100_000 })])
-  .build()
-```
-
-Also shipped: `unicodeNormalizer`, `outputModeration`, and `moderateOutputStream`
-for streaming responses.
-
-### Stream events
-
-A discriminated union of 18 variants, opened by `run_started` and closed by `done` or `error`:
-
-| Group | Variants |
-|---|---|
-| Output | `text_delta`, `thinking`, `artifact_start`, `artifact_chunk` |
-| Tools | `partial_tool_call`, `tool_call`, `tool_result`, `shell_output`, `file_edit` |
-| Control | `run_started`, `iteration`, `task_progress`, `state_update`, `checkpoint_saved` |
-| Human | `approval_required`, `input_requested` |
-| Terminal | `done`, `error` |
-
-Type guards ship with the union: `isTextDelta`, `isToolCall`, `isPartialToolCall`,
-`isToolResult`, `isApprovalRequired`, `isDone`, `isError`.
-
-### Multi-agent delegation
-
-```typescript
-import { delegate } from '@getloopscale/loopzero-agents/bridge'
-
-const result = await delegate(
-  { name: 'research', compiled: compiledResearchAgent },
-  'Find papers on RAG',
-  {
-    apiKey: process.env.API_KEY,
-    budget: 0.5,                  // USD cap for this delegation
-    parentBudgetRemaining: 1.0,   // clamped to min(budget, parent)
-    parentTools: compiledTools,   // inherited tools (sub-agent wins on collision)
-    parentHooks,                  // the member runs under the parent's authority
-  },
-)
-```
-
-Budget is clamped at delegation and enforced mid-stream; each delegation gets an
-isolated session.
-
-## HTTP Decorators (`@getloopscale/loopzero-http`)
-
-NestJS-compatible decorator system on Web Standards (`Request`/`Response`, not `node:http`).
-
-```typescript
-import { Controller, Get, Post, Body, Param, UseGuards, HttpCode, HttpStatus } from '@getloopscale/loopzero-http'
-import { z } from 'zod'
-
-// Convention: @Controller() on UsersController → prefix "api/users"
-@Controller()
-@UseGuards(AuthGuard)
-class UsersController {
-  @Get()
-  async list() {
-    return { users: await db.users.findAll() }
-  }
-
-  @Post()
-  @HttpCode(HttpStatus.CREATED)
-  async create(@Body(z.object({ name: z.string(), email: z.string().email() })) body) {
-    return db.users.create(body)
-  }
-
-  @Get(':id')
-  async findOne(@Param('id') id: string) {
-    return db.users.findById(id)
-  }
-}
-```
-
-Every route declares who may call it — `@UseGuards(...)` names who decides, `@Public()` says it is
-open on purpose. A route that declares neither is refused with 403 rather than served, and
-`loopzero build` fails on it first. `loopzero/server/auth` ships `Authenticated(sessions)` for the
-commonest answer, so "any signed-in caller" is not a guard each app writes by hand, and
-`loopzero/server/rate-limit` ships `RateLimited({ max, windowMs })` for the second commonest —
-a caller over budget gets `429` with `Retry-After` and the remaining budget, which is the answer a
-boolean guard cannot give:
-
-```typescript
-import { RateLimited } from 'loopzero/server/rate-limit'
-
-@Post('transcribe')
-@UseGuards(Authenticated(sessions), RateLimited({ max: 20, windowMs: 60_000 }))
-transcribe(@Body(schema) body) { ... }
-```
-
-### Pipeline
-
-`middleware → guards → interceptors → handler`, with filters catching what escapes.
-
-```typescript
-import { HttpException } from '@getloopscale/loopzero-http'
-import type { ArgumentsHost, CanActivate, ExecutionContext, Interceptor } from '@getloopscale/loopzero-http'
-
-// Guards — decide whether the request enters. `false` answers 403; throw an HttpException when
-// the refusal needs its own status or headers (429 + Retry-After, 401 + WWW-Authenticate).
-class AuthGuard implements CanActivate {
-  canActivate(ctx: ExecutionContext): boolean {
-    return ctx.getRequest().headers.get('authorization') !== null
-  }
-}
-
-// Interceptors — wrap the handler call. Skip `next()` and the handler never runs.
-class TimingInterceptor implements Interceptor {
-  async intercept(request: Request, next: () => Promise<unknown>): Promise<unknown> {
-    const start = Date.now()
-    const result = await next()
-    console.log(`${request.method} ${request.url} — ${Date.now() - start}ms`)
-    return result
-  }
-}
-
-// Exception filters — turn what was thrown into a Response.
-class HttpErrorFilter {
-  catch(error: unknown, host: ArgumentsHost): Response {
-    const status = error instanceof HttpException ? error.statusCode : 500
-    return Response.json({ error: String(error), path: host.getRequest().url }, { status })
-  }
-}
-```
-
-An `ExecutionContext` carries `getRequest()`, `getUrl()`, `getClass()` and `getMethodName()` —
-enough for a guard to decide, and no response to mutate before there is one.
-
-### Available decorators
-
-| Category | Decorators |
-|---|---|
-| **Routing** | `@Controller`, `@Get`, `@Post`, `@Put`, `@Patch`, `@Delete`, `@Options`, `@Head`, `@All` |
-| **Parameters** | `@Body`, `@Param`, `@Query`, `@Headers`, `@Session`, `@Req`, `@Res`, `@Ip`, `@HostParam` |
-| **Response** | `@HttpCode`, `@Header`, `@Redirect` |
-| **Pipeline** | `@UseGuards`, `@UseInterceptors`, `@UseFilters`, `@Catch` |
-| **Policies** | `@Throttle`, `@SkipThrottle` |
-| **Metadata** | `@SetMetadata`, `createDecorator` + `Reflector` |
-| **Agents** | `@Expose` (bind a built agent to a controller property) |
-
-`createDecorator` is how you build your own: `const Roles = createDecorator<string[]>()`,
-then read it back in a guard with `reflector.get(Roles, handler)`.
-
-`@Expose` is where the HTTP and AI surfaces meet. It binds an agent built in
-`agents/<name>.ts` to a controller property, serving it at `POST <prefix>/<property>`
-through `mountAgent` — the one runtime, never a parallel one. The exposure, its route
-and its auth then sit in a single code review:
-
-```typescript
-import { Controller, Expose, UseGuards } from '@getloopscale/loopzero-http'
-
-import supportAgent from '../../agents/support.js'
-
-@Controller('api/agents')
-@UseGuards(AuthGuard)
-class AgentsController {
-  @Expose(supportAgent)
-  support!: unknown // → POST /api/agents/support, behind AuthGuard
-}
-```
-
-Guards run on that route (`middleware → guards → handler`); interceptors do not,
-because the dispatcher delegates straight to the agent runtime.
-
-`HttpStatus` carries the 30 status codes the framework actually uses —
-`HttpStatus.OK`, `HttpStatus.CREATED`, `HttpStatus.TOO_MANY_REQUESTS`, and so on.
-
-### `.plugins([...])` is not `@getloopscale/loopzero-plugin-*`
-
-Two unrelated things wear the word, and both appear in this README:
-
-| | What it is | Where it goes |
-|---|---|---|
-| `@getloopscale/loopzero-plugin-canvas`, `@getloopscale/loopzero-auth-github`, … | **framework** plugins — routes, UI, devtools, CLI verbs | installed in the app, declared in its config |
-| `.plugins([...])` on the builder | **SDK** plugins — `PermissionPlugin`, `Handoff` — they extend the agent | passed through to `Agent.create` |
-
-Installing `@getloopscale/loopzero-plugin-payments` does nothing for an agent; passing `PermissionPlugin` does
-nothing for a route. The SDK's own option additionally has two mutually exclusive forms — see
-[`@getloopscale/loopzero-sdk`'s README](https://github.com/getloopscale/loopzero-sdk#three-things-are-called-plugin).
-
-## Server Routes
-
-```typescript
-// server/routes/users.ts
-import { route } from 'loopzero/server/define'
-import { z } from 'zod'
-
-export const GET = route()
-  .query(z.object({ search: z.string().optional() }))
-  .handler(({ query }) => ({ users: [{ name: 'Alice' }], search: query.search }))
-  .build()
-
-export const POST = route()
-  .body(z.object({ name: z.string().min(1), email: z.string().email() }))
-  .status(201)
-  .handler(({ body }) => ({ id: crypto.randomUUID(), ...body }))
-  .build()
-```
-
-`.params(schema)` types the path params, `.response(schema)` validates the return at
-runtime, and `.csrf(false)` opts a webhook or OAuth callback out of CSRF enforcement.
-`.build()` is a compile error before `.handler()`.
-
-## Typed Client
-
-```typescript
-import { loopZeroFetch } from 'loopzero/client'
-import type { GET } from '../../server/routes/users'
-
-const data = await loopZeroFetch<typeof GET>('/api/users', {
-  query: { search: 'alice' }
-})
-// data is typed as { users: { name: string }[] }
-```
-
-`loopzero/client` also ships `Link` (with route prefetch), `Metadata`, `Image`,
-`useAgent`, and the `loopzero/react-query` adapter.
-
-### Navigation
-
-`Link` prefetches the route it points at. The strategy decides how many requests
-that costs, so it is stated here rather than left to be discovered in a network
-panel — for a viewport holding **N** prefetchable links:
-
-| `prefetch` | Requests | When they fire |
-|---|---|---|
-| `intent` *(default)* | one per link the reader hovers or focuses | ~200 ms before a click, so a click that never happens still cost a request |
-| `viewport` | **N** — every link visible | as each link enters the viewport |
-| `none` | zero | never |
-
-Each URL is fetched at most once per session, so a second hover over the same
-link is free. `viewport` on a long index page is the case worth thinking about:
-it is the fastest option for the reader and the only one whose cost scales with
-the page rather than with what the reader does.
-
-Scroll position is restored on back navigation. The router mounts restoration at
-the root, and the document needs no application code.
-
-**An element that scrolls has to say so.** A layout that scrolls an inner element
-instead of the document — `h-full` with `overflow-hidden` on a wrapper, which is
-what the default scaffold ships — leaves the document with no offset to save, and
-browsers and react-router alike restore only the document. Mark the element and
-its offset is restored too:
-
-```tsx
-<main data-loopzero-scroll="main" className="overflow-y-auto">…</main>
-```
-
-The attribute's value is the id, so a page with two scrollers stays unambiguous.
-It is declared rather than detected on purpose: walking the DOM for
-`overflow: auto` picks one container silently, and picks a different one as the
-layout changes. Measured in a browser on 2026-08-22, before this existed: the
-offset of an inner container was not restored across a back navigation.
-
-## Auth
-
-```typescript
-import { createSessionManager, requireAuth } from 'loopzero/server/auth'
-import { route } from 'loopzero/server/define'
-
-const auth = createSessionManager<{ userId: string }>({
-  secret: process.env.SESSION_SECRET!, // min 32 chars; pass an array to rotate keys
-})
-
-export const GET = route()
-  .handler(({ ctx }) => {
-    requireAuth(ctx.user) // throws AuthRequiredError (401) if null, narrows the type
-    return { userId: ctx.user.userId }
-  })
-  .build()
-```
-
-`ctx` is whatever `server/context.ts` returns from `createContext({ request, response })` —
-that factory is what puts `user` there, and its return type is the `ctx` every handler sees.
-
-Cookies are encrypted and `httpOnly`. The array form of `secret` (max 5) enables
-dual-key rotation: encryption always uses the newest, decryption walks the list and
-transparently re-encrypts on a hit against an older key.
-
-## WebSocket
-
-```typescript
-// server/ws/chat.ts → ws://localhost:3000/ws/chat
-import { websocket } from 'loopzero/server/define'
-
-export default websocket()
-  .onOpen((ws) => ws.send('connected'))
-  .onMessage((ws, data) => ws.send(`echo: ${data}`))
-  .build()
-```
-
-`.onClose()` and `.onError()` complete the surface.
-
-## CLI
-
-```bash
-loopzero dev                              # Dev server with HMR (--crons also schedules crons)
-loopzero build                            # Production build (--target <adapter>)
-loopzero start                            # Production server (serves the last build)
-loopzero preview                          # Build, then serve it — one step
-loopzero generate page dashboard          # Scaffold a page
-loopzero generate route users             # Scaffold an API route
-loopzero generate agent support           # Scaffold an agent
-loopzero generate resource posts title:string  # Scaffold a full resource (name:type fields)
-loopzero agent support "hello"            # Run an agent in the terminal (stream + approvals)
-loopzero agent sessions gc                # Collect old transcripts (dry run unless --apply)
-loopzero mcp support                      # Serve an agent as an MCP server over stdio
-loopzero routes                           # List all routes, actions and WebSocket endpoints
-loopzero check                            # Typecheck + scan (+ eslint)
-loopzero doctor                           # Report the resolved state of the installation
-loopzero info                             # Print environment info
-loopzero openapi                          # Emit openapi.json from route schemas
-loopzero db generate                      # Write SQL migration files from the Drizzle schema
-loopzero db migrate                       # Apply them (drizzle-kit migrate); `db push` diffs without files
-loopzero db studio [--host h] [--port p]  # drizzle-kit studio (reads drizzle.config.ts)
-loopzero db check                         # drizzle-kit check (reads drizzle.config.ts)
-loopzero db seed                          # Run <serverDir>/db/seed.ts
-loopzero db reset --force                 # Run <serverDir>/db/reset.ts (destructive; you write the script)
-loopzero migrate router                   # One-shot convention migrations
-loopzero add <package>                    # Install a known adapter or plugin (whitelist-only)
-loopzero docker                           # Generate a production Dockerfile
-```
-
-`loopzero generate` also knows `action`, `ws`, `controller`, `toolbox`, `workflow`,
-`eval`, `sandbox`, `schedule`, and `memory`.
-
-## Configuration
-
-```typescript
-// loopzero.config.ts
-import { config } from 'loopzero'
-
-export default config()
-  .port(3000)
-  .ssr(false)
-  // Named setters: name, port, host, allowedHosts, ssr, appDir, serverDir, agentsDir, distDir.
-  // `.set()` carries anything else.
-  .set({ rateLimit: { windowMs: 60_000, max: 100 } })
-  .build()
-```
-
-Defaults: `appDir: 'app'`, `serverDir: 'server'`, `agentsDir: 'agents'`.
-
-### Reaching the dev server through a tunnel
-
-Developing against a webhook platform means the platform has to reach your machine, which means a
-tunnel or a reverse proxy — and a `Host` header the dev server refuses by default. `allowedHosts` is
-what allows it:
-
-```typescript
-export default config()
-  .allowedHosts(['.trycloudflare.com']) // a leading dot covers the subdomains too
-  .build()
-```
-
-`host()` is a different setting and does not help here: it is the bind address, and the request is
-refused by hostname rather than by interface. Pass `true` when the tunnel mints a fresh random
-hostname per run — it turns the check off, including the DNS-rebinding protection it provides, so
-prefer the list whenever the hostname is knowable. Dev only; `loopzero start` has no such check.
-
-## Deploy
-
-`loopzero build --target <name>` selects the adapter:
-
-| Target | Notes |
-|---|---|
-| `node` | Default — a self-contained Node server |
-| `loopscale-cloud` | **Principal target.** Validates `.loopzero/services.json` and prepares the bundle; LoopScaleCloud emits the K8s manifests on its side |
-| `vercel`, `netlify`, `cloudflare` | Platform adapters |
-| `bun`, `deno-deploy`, `aws-lambda` | Alternative runtimes |
-| `static` | Prerendered output |
-
-Step by step, with the traps a green build does not show: [`docs/wiki/sops/cloudflare-deploy.md`](docs/wiki/sops/cloudflare-deploy.md). Five defects sat between that build and a URL that answered, and three of them are invisible to `wrangler deploy --dry-run`.
-
-## Built With
-
-| Layer | Technology |
-|---|---|
-| Bundler + Dev Server | Vite 6 |
-| UI Framework | React 19 |
-| Routing (client) | react-router 7 |
-| Type Validation | Zod 4 |
-| Build | tsup |
-| Testing | Vitest 4 (unit, integration, type-level) |
-| Agent Runtime | `@getloopscale/loopzero-sdk` |
-
-## Packages
-
-### LoopZero (this repo)
-
-| Package | Version | Description |
-|---|---|---|
-| [`loopzero`](https://www.npmjs.com/package/loopzero) | ![npm](https://img.shields.io/npm/v/loopzero?style=flat-square&label=) | Framework core — router, server, CLI, config, adapters, devtools, the agent mount + HITL/checkpoint harness |
-| [`@getloopscale/loopzero-agents`](https://www.npmjs.com/package/@getloopscale/loopzero-agents) | ![npm](https://img.shields.io/npm/v/@getloopscale/loopzero-agents?style=flat-square&label=) | `AgentBuilder`, the SDK adapter, guardrails, skills, MCP, A2A/ACP, delegation |
-| [`@getloopscale/loopzero-agents-pty`](https://www.npmjs.com/package/@getloopscale/loopzero-agents-pty) | ![npm](https://img.shields.io/npm/v/@getloopscale/loopzero-agents-pty?style=flat-square&label=) | The PTY/terminal backend, split out by ADR 0004 so a web app stops compiling one. **Install it only if you drive a terminal** — `@getloopscale/loopzero-agents` no longer pulls it in |
-| [`@getloopscale/loopzero-host`](https://www.npmjs.com/package/@getloopscale/loopzero-host) | ![npm](https://img.shields.io/npm/v/@getloopscale/loopzero-host?style=flat-square&label=) | Node-only utilities for long-running agent apps (daemon, config, backup). No web or agent runtime code |
-| [`@getloopscale/loopzero-http`](https://www.npmjs.com/package/@getloopscale/loopzero-http) | ![npm](https://img.shields.io/npm/v/@getloopscale/loopzero-http?style=flat-square&label=) | NestJS-style HTTP decorators + pipeline + typed client |
-| [`@getloopscale/loopzero-presenter`](https://www.npmjs.com/package/@getloopscale/loopzero-presenter) | ![npm](https://img.shields.io/npm/v/@getloopscale/loopzero-presenter?style=flat-square&label=) | The canonical `AgentOutputEvent` + presenters for web / terminal / JSON |
-| [`@getloopscale/loopzero-tauri`](https://www.npmjs.com/package/@getloopscale/loopzero-tauri) | ![npm](https://img.shields.io/npm/v/@getloopscale/loopzero-tauri?style=flat-square&label=) | Desktop glue — the Channel/invoke transport + the JSONL sidecar |
-| [`create-loopzero`](https://www.npmjs.com/package/create-loopzero) | ![npm](https://img.shields.io/npm/v/create-loopzero?style=flat-square&label=) | Project scaffolding CLI (`--surface=web\|tui\|desktop`, `--bare`) |
-
-### Sibling repos
-
-Published independently; install what you need.
-
-| Family | Packages |
-|---|---|
-| **Agent runtime** | `@getloopscale/loopzero-sdk` — the only agent runtime — plus `sdk-tools`, `sdk-budget`, `sdk-cache`, `sdk-memory`, `sdk-handoff` |
-| **UI** | `@getloopscale/loopzero-ui` (chat + agent surfaces), `@getloopscale/ui` (generic primitives) |
-| **Auth providers** | `@getloopscale/loopzero-auth-github`, `@getloopscale/loopzero-auth-google`, `@getloopscale/loopzero-auth-magic-link` |
-| **Plugins** | `@getloopscale/loopzero-plugin-canvas`, `-copilot`, `-db-drizzle`, `-email`, `-forms`, `-payments`, `-realtime`, `-voice` |
-| **Gateways** | `@getloopscale/loopzero-gateway-sms`, `-line`, `-matrix`, `-mattermost` |
-
-`@getloopscale/loopzero-codemod-sdk-2-0` is **deprecated and archived** — it targeted an
-abandoned rename that never shipped. Do not use it.
-
-## Ecosystem
-
-LoopZero sits inside the [LoopZero](https://getloopscale.com) product family. It is
-**self-contained** — it builds, ships, and runs without any sibling project.
-
-| Sibling | Direction | How it relates |
-|---------|-----------|----------------|
-| **`@getloopscale/loopzero-sdk`** — agent runtime | LoopZero ← sibling | The **only** agent runtime. `Agent.create()`, `Run`, `Tool.create()`, `Skill.create()`, providers, persistence. Consumed from npm, not workspace-linked. |
-| **`@getloopscale/loopzero-ui`** — AI-native React components | LoopZero ← sibling | The chat and agent surfaces, on the Violet Forge design system. Detected at build time: when it and `@tailwindcss/vite` are installed, the framework wires Tailwind v4 and the UI plugin for you. Generic primitives live in `@getloopscale/ui`. |
-| **`@getloopscale/loopzero-auth-*`**, **`@getloopscale/loopzero-gateway-*`** | LoopZero ← sibling | OAuth/magic-link providers and messaging channels, each an independent package. |
-| **`@getloopscale/loopzero-plugin-*`** | LoopZero → sibling | Eight plugins. Apps install them explicitly. |
-| **LoopScaleCloud** — managed platform | LoopZero → sibling | **Principal deploy target.** LoopZero ships a thin validator adapter; K8s emission lives inside LoopScaleCloud. |
+| The framework and the project generator | `loopzero`, `create-loopzero` |
+| Agents in your app | `loopzero-agents`, `loopzero-sdk` and its `loopzero-sdk-*` add-ons for memory, cache, budget and handoff |
+| A chat interface | `loopzero-ui` for the web, `loopzero-tui` for the terminal, `loopzero-tauri` for desktop |
+| Your agent on a chat platform | `loopzero-gateway` and thirty `loopzero-gateway-<platform>` adapters |
+| Sign-in | `loopzero-auth-github`, `loopzero-auth-google`, `loopzero-auth-magic-link` |
+| Payments, email, forms, voice and more | eight `loopzero-plugin-*` packages |
+| Structured back-end code | `loopzero-http`, `loopzero-di`, `loopzero-orm` |
+
+Each family has its own repository under [getloopscale](https://github.com/getloopscale).
+
+## Go deeper
+
+- [Guide](docs/guide.md): architecture, project structure, agents, HTTP decorators, server routes, the typed client, auth, WebSocket, the CLI, configuration and deploy.
+- [Examples](https://github.com/getloopscale/loopzero-examples): small apps you can run and read.
+- [Changelog](CHANGELOG.md) and [migration notes](MIGRATION.md).
 
 ## Status
 
 Beta. The framework is used to build real apps, and the surface still moves between
-minor versions — breaking changes are recorded in [`CHANGELOG.md`](CHANGELOG.md)
+minor versions. Breaking changes are recorded in [`CHANGELOG.md`](CHANGELOG.md)
 against the version that carried them.
 
 `loopzero` is at `0.Y.Z`, so a `0.Y` bump is the breaking bump. Every export without an
@@ -646,8 +158,8 @@ exports of `loopzero`, by entry (checked against `packages/loopzero/public-surfa
 - `loopzero/server/realtime`: `ChannelManager`
 <!-- experimental-exports:end -->
 
-- **7232 tests in 930 files** (7211 passing, 21 skipped, zero type errors) — unit, integration and type-level suites across `loopzero`, `@getloopscale/loopzero-http`, `@getloopscale/loopzero-agents`, `@getloopscale/loopzero-agents-pty`, `@getloopscale/loopzero-presenter` and `create-loopzero`. One command: `pnpm test`. Measured 2026-08-26; a number nobody re-measures is a claim, not a fact.
-- **Nine CI jobs gate every PR**: lint + format, typecheck + build, unit + type tests, a coverage floor of 80%, dead code (`knip`), package validation (`publint` + `attw` + an install smoke test), a production dependency audit, and license compliance. Alongside them run the architecture guards — `dependency-cruiser` rules, `ls-lint` filename conventions, SDK surface parity — plus CodeQL and a two-layer secret scan (pre-commit hook and workflow).
+- **7232 tests in 930 files** (7211 passing, 21 skipped, zero type errors): unit, integration and type-level suites across `loopzero`, `loopzero-http`, `loopzero-agents`, `loopzero-agents-pty`, `loopzero-presenter` and `create-loopzero`. One command: `pnpm test`. Measured 2026-08-26; a number nobody re-measures is a claim, not a fact.
+- **Nine CI jobs gate every PR**: lint + format, typecheck + build, unit + type tests, a coverage floor of 80%, dead code (`knip`), package validation (`publint` + `attw` + an install smoke test), a production dependency audit, and license compliance. Alongside them run the architecture guards (`dependency-cruiser` rules, `ls-lint` filename conventions, SDK surface parity), plus CodeQL and a two-layer secret scan (pre-commit hook and workflow).
 - **Nine deploy targets**, with LoopScaleCloud as the principal one.
 - **There is no browser/E2E harness.** A change to rendering or hydration needs a reviewer to exercise it by hand.
 - The **`wiki/`** that held the internal decision trail was removed from the tree; the CHANGELOG is the public record, and the documents remain in git history.
@@ -661,7 +173,7 @@ through [SECURITY.md](SECURITY.md); upgrading an app across versions is document
 
 ## License
 
-Apache-2.0 — see [LICENSE](LICENSE).
+Apache-2.0. See [LICENSE](LICENSE).
 
 ## Community
 

@@ -17,7 +17,7 @@
  * script had been measuring the published package.
  *
  * The sharp edge was not that it missed the local build; it is that it missed only SOME of it.
- * `@getloopscale/loopzero-agents ^10.1.0` matched the workspace `10.1.0` and linked, so one scaffolded app could
+ * `loopzero-agents ^10.1.0` matched the workspace `10.1.0` and linked, so one scaffolded app could
  * pair a local agent runtime with a published framework — a combination that fails in ways neither
  * version exhibits alone, and whose failure reads as a framework bug.
  *
@@ -49,7 +49,7 @@ export interface Manifest {
  * the first time the default template depends on a third package here.
  *
  * `packages/*` only. `pnpm-workspace.yaml` also declares `my-test` and `examples/*`, which are
- * consumers rather than dependencies, and the `@getloopscale/loopzero-sdk` line is consumed from npm by design —
+ * consumers rather than dependencies, and the `loopzero-sdk` line is consumed from npm by design —
  * rewriting it would make the install fail outright.
  */
 export function workspacePackageNames(root: string): string[] {

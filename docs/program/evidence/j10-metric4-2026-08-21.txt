@@ -18,7 +18,7 @@ TWO ASYMMETRIES, BOTH DECLARED, BOTH AGAINST THE READING BELOW BEING TAKEN AS J1
    unmeasured. Recorded as a gap, not resolved by relabelling the local number.
 
 2. The LoopZero lane resolves four of its dependencies from vendored tarballs in .vendor
-   (loopzero 0.49.0, @getloopscale/loopzero-agents 10.1.0, @getloopscale/loopzero-http 1.1.0, @getloopscale/loopzero-presenter 0.7.0), built
+   (loopzero 0.49.0, loopzero-agents 10.1.0, loopzero-http 1.1.0, loopzero-presenter 0.7.0), built
    from the worktree because J10 needed an unreleased fix. Those are local file copies rather than
    registry fetches. With a warm cache a registry fetch is also served locally, so the difference is
    smaller than it sounds, but it is not zero and it favours the LoopZero lane.

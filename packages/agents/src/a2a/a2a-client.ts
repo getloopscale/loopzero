@@ -6,16 +6,16 @@
  * Standards, G8). The target is a remote AGENT endpoint, not an LLM provider, so the G2 grep guard
  * (`openrouter.ai|api.openai.com|api.anthropic.com`) is unaffected. `fetchImpl` is injectable for tests.
  */
-import type { WireMessage } from '@getloopscale/loopzero-presenter/wire'
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import type { WireMessage } from 'loopzero-presenter/wire'
+import type { CustomTool } from 'loopzero-sdk'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 import { AGENT_ACTION_HEADERS, agentRequestHeaders } from '../wire/agent-request-headers.js'
 import { consumeUIMessageStream } from '../wire/consume-ui-message-stream.js'
 
 /**
  * The one field of the handler's second argument this tool reads. Declared here rather than
- * imported: `@getloopscale/loopzero-sdk` exports `ToolContext` from its root only from 5.8.0, and this package
+ * imported: `loopzero-sdk` exports `ToolContext` from its root only from 5.8.0, and this package
  * declares `^5.3.0`, where the same argument is an inline `{ signal?: AbortSignal; ... }` (#977).
  */
 interface A2AToolContext {

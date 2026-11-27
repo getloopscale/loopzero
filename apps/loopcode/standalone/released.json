@@ -1,7 +1,7 @@
 {
-  "@getloopscale/loopzero-agents": "17.0.0",
-  "@getloopscale/loopzero-agents-pty": "0.2.1",
-  "@getloopscale/loopzero-presenter": "0.15.0",
-  "@getloopscale/loopzero-sdk": "15.2.0",
-  "create-loopzero": "3.3.1"
+  "loopzero-agents": "0.1.0",
+  "loopzero-agents-pty": "0.1.0",
+  "loopzero-presenter": "0.1.0",
+  "loopzero-sdk": "0.1.0",
+  "create-loopzero": "0.1.0"
 }

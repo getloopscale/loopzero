@@ -89,7 +89,7 @@ jobs:
         with:
           name: package-dist
           path: packages
-      # The type-aware ESLint rules resolve `@getloopscale/loopzero-agents` through its package
+      # The type-aware ESLint rules resolve `loopzero-agents` through its package
       # `types` field, which points at `dist/`. On a fresh checkout that directory
       # does not exist, every type crossing the package boundary resolves to an
       # `error` type, and the rules report it as `acts as 'any'` — a red job whose
@@ -329,7 +329,7 @@ jobs:
       - name: Point it at this working tree, not at npm (#420)
         run: node_modules/.bin/tsx scripts/link-scaffold-to-workspace.ts my-test
       # `my-test` is a declared workspace member, so the ROOT install is what links it and pulls the
-      # app's own dependencies — `@getloopscale/loopzero-ui` among them, which is the package the template names
+      # app's own dependencies — `loopzero-ui` among them, which is the package the template names
       # and this repository otherwise never installs.
       - run: pnpm install --no-frozen-lockfile
       - name: tsc --noEmit on the untouched scaffold
@@ -394,7 +394,7 @@ jobs:
       # The two tarball gates, moved here from release-only on 2026-09-16.
       #
       # They ran ONLY in `release.yml`, which is why a release died at them instead of a PR: the
-      # entry-point gate runs BEFORE the publish step, and `loopzero`'s `@getloopscale/loopzero-agents:
+      # entry-point gate runs BEFORE the publish step, and `loopzero`'s `loopzero-agents:
       # workspace:^` packs to the version being released — which the registry does not have, by
       # construction. Every release bumping a package the meta-package depends on failed there, and
       # the first signal was a dead release rather than a red check.
@@ -417,7 +417,7 @@ jobs:
   # ONE job and not six, because every one of them was `pnpm run <script>` in the same directory:
   # the definitions stay in `apps/loopcode/package.json`, which is where that product owns them.
   #
-  # `needs: typecheck-build` and the artifact download are not ceremony. `@getloopscale/loopzero-agents` resolves
+  # `needs: typecheck-build` and the artifact download are not ceremony. `loopzero-agents` resolves
   # through its own `exports` map to `dist/`, so these tests import the BUILT framework — the same
   # precondition `package-validation` has, and the reason this job sits beside it rather than in the
   # `test` job, which has no dist.
@@ -583,7 +583,7 @@ jobs:
     # 180 s (#1391); then this goes back to 3.
     timeout-minutes: 8
     # Waits on `typecheck-build` for the same reason the `loopcode` job does: the app links
-    # `@getloopscale/loopzero-http`, `@getloopscale/loopzero-agents` and `@getloopscale/loopzero-presenter` from this workspace (`link:` in the
+    # `loopzero-http`, `loopzero-agents` and `loopzero-presenter` from this workspace (`link:` in the
     # lockfile), and their `exports` point at `dist/`, which only the `package-dist` artifact
     # carries. They were not linked until the control plane (B-372) and the channel loop (B-369),
     # and the root gate
@@ -686,7 +686,7 @@ jobs:
           persist-credentials: false
       # SHA-pinned, unlike the tag references elsewhere in this file. A supply-chain gate that
       # resolves its own tooling through a movable tag can be silenced by whoever moves the tag.
-      - uses: getloopscale/shared-workflows/actions/setup@95ef5a1ea79f0c4065fa7ca0466b0b07b4c7799d # v1
+      - uses: getloopscale/shared-workflows/actions/setup@113184169882f82a786546f0fe08ce0e28f98802 # v1
         with:
           install-args: --ignore-scripts
       # `--ignore-scripts`: this job never builds or runs the tree, it only reads it. Executing

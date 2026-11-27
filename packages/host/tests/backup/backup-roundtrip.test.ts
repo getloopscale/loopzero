@@ -119,7 +119,7 @@ it('restore with transform writes the mapped path only, and rejects escapes and 
 })
 
 it('restores to a new project path and resumes the session there', async () => {
-  const { listSessions, transcriptPath } = await import('@getloopscale/loopzero-sdk/persistence')
+  const { listSessions, transcriptPath } = await import('loopzero-sdk/persistence')
   const base = await scratch()
   const state = join(base, 'state')
   const oldCwd = join(base, 'old-project')

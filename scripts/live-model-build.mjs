@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url'
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 
 /** `name...` is the package and its workspace dependencies; `name^...` leaves the package out. */
-const SELECTORS = { agents: '@getloopscale/loopzero-agents...', loopbot: 'loopbot...' }
+const SELECTORS = { agents: 'loopzero-agents...', loopbot: 'loopbot...' }
 
 /** Spawned by LoopBot's control-plane and instance-profiles live tests. */
 const LOOPBOT_ENTRY = 'apps/loopbot/dist/main.js'

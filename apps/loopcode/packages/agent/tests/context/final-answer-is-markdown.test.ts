@@ -1,7 +1,7 @@
 // The final answer may use the formatting the surface was built to render.
 //
 // `## Final-answer style` opened with "Plain text; the CLI styles it", and the surface disagrees.
-// `@getloopscale/loopzero-tui`'s own timeline passes `markdown={role === "assistant"}` under the comment "Claude
+// `loopzero-tui`'s own timeline passes `markdown={role === "assistant"}` under the comment "Claude
 // Code parity: an assistant turn is Markdown (headings, lists, fenced code → CodeBlock syntax
 // highlight)", and ships 66 passing tests for that rendering — in 0.80.0, the version this product
 // consumes.

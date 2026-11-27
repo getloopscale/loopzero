@@ -137,7 +137,7 @@ so a file kept outside the repository and sourced from your shell profile is als
 | `LOOPBOT_OWNERS`                         | Who the instance serves: comma-separated `platform:senderId`, e.g. `telegram:42,matrix:@me:matrix.org`. Required even with no platform configured; see [Who may talk to the instance](#who-may-talk-to-the-instance).                                                                                                                                                                                                                                                                                                                  |
 | `LOOPBOT_TRANSCRIPTS`                    | `on` or `off` (default `off`). Off, a chat turn's transcript is kept in a temp directory removed when the session's agent is disposed and the memory store is off, so a message is stored in no file; the cost is that a conversation does not survive a restart, `session_search` finds nothing, and memory is off (`LOOPBOT_MEMORY=on` with transcripts off refuses to start). On, each chat's transcript is kept under `<LOOPBOT_WORKSPACE>/.loopbot/`, a conversation survives a restart, and memory follows `LOOPBOT_MEMORY`. |
 | `LOOPBOT_DATABASE`                       | `sqlite` (default, same as `files`) or a `postgres://user:password@host:port/db` URL (a secret ref works). With a URL the scheduled jobs (the store with a schema) are rows in the `loopbot_schedules` table instead of `.loopbot/schedules.json`, and survive a restart; sessions, memory and the rest stay in files and SQLite. The start fails if the database cannot be reached, with no fallback to the files. Needs the `pg` package installed beside loopbot. `loopbot state port --to <postgres url> [--force]` copies the existing jobs across (it refuses a target that already holds rows unless `--force`, prints the rows copied per store, and never deletes the source). Stop the instance first: a job written while the port runs can be missed).                            |
-| `LOOPBOT_MEMORY_BACKEND`                 | `builtin` (default), `mem0`, `honcho`, `supermemory` or `sdk-memory`. The hosted three mirror each saved fact to the service and recall from it when a session opens (key in `MEM0_API_KEY`, `HONCHO_API_KEY` or `SUPERMEMORY_API_KEY`; install `@getloopscale/loopzero-memory-<name>` and its peer SDK). `sdk-memory` gives agents `@getloopscale/loopzero-sdk-memory`'s provider. The built-in store stays the fallback.                                                                                                                                         |
+| `LOOPBOT_MEMORY_BACKEND`                 | `builtin` (default), `mem0`, `honcho`, `supermemory` or `sdk-memory`. The hosted three mirror each saved fact to the service and recall from it when a session opens (key in `MEM0_API_KEY`, `HONCHO_API_KEY` or `SUPERMEMORY_API_KEY`; install `loopzero-memory-<name>` and its peer SDK). `sdk-memory` gives agents `loopzero-sdk-memory`'s provider. The built-in store stays the fallback.                                                                                                                                         |
 | `LOOPBOT_WORKSPACE`                      | Absolute path of an existing directory. Each chat's transcript and the session generations are kept under `<LOOPBOT_WORKSPACE>/.loopbot/` (created with mode 0700). Startup fails and names the variable when it is unset, relative or not a directory. Under `LOOPBOT_PROFILE` the profile sets it to its own `workspace` and an explicit value is refused (see [Several instances on one host](#several-instances-on-one-host)).                                                                                                  |
 
 Remembered facts are scoped to who said them: all owners (`LOOPBOT_OWNERS`) and `/control` share one scope, every other DM sender has their own, and a group or thread has one per channel. A fact is recalled only into sessions of its scope. Facts saved before scopes existed count as the owner's.
@@ -396,7 +396,7 @@ the listener. `GET /health` answers `{"status":"ok"}`.
 
 ### The `/control` socket
 
-Turns read the SDK agent through the typed port in `src/agent-port.ts` (`TurnAgent`, `TurnRun`, `TurnTimelineEvent`, with `InteractionUpdate` from `@getloopscale/loopzero-sdk`) and the bridge's `SdkMessage`, `SdkTimelineEvent` and `AgentStreamEvent`; the typed helpers `toSdkMessage`, `toSdkTimelineEvent` and `isAgentStreamEvent` replace every cast.
+Turns read the SDK agent through the typed port in `src/agent-port.ts` (`TurnAgent`, `TurnRun`, `TurnTimelineEvent`, with `InteractionUpdate` from `loopzero-sdk`) and the bridge's `SdkMessage`, `SdkTimelineEvent` and `AgentStreamEvent`; the typed helpers `toSdkMessage`, `toSdkTimelineEvent` and `isAgentStreamEvent` replace every cast.
 
 Connect to `ws://127.0.0.1:<port>/control` with `Authorization: Bearer <LOOPBOT_CONTROL_TOKEN>`;
 any other path answers 404 and a missing or wrong token 401, before any agent is built. Send
@@ -415,7 +415,7 @@ never a chat session's. The SDK still adds one entry per turn to
 
 ### The `/control` agent's tools
 
-The `/control` turn's agent gets tools built only from `@getloopscale/loopzero-agents/tools`, bound to the tool
+The `/control` turn's agent gets tools built only from `loopzero-agents/tools`, bound to the tool
 root `files/` under the process's working directory, or a profiled instance's workspace (created at start with mode 0700; a symlinked
 or non-directory `files` is refused). Chat replies get no tool: anyone who can message the bot
 writes their prompt.
@@ -554,7 +554,7 @@ and the others the server lists), so the agent can read what a page renders with
 `web_fetch` cannot. Chat agents never get it. The browser can open any URL the process can reach,
 loopback services included, which is why it is off unless set.
 
-The server runs under the proxy of `@getloopscale/loopzero-host/browser`, which leaves `browser_run_code_unsafe` out:
+The server runs under the proxy of `loopzero-host/browser`, which leaves `browser_run_code_unsafe` out:
 that tool runs model-written JavaScript in the server process, outside every sandbox, so a page
 carrying a prompt injection could have asked for host code execution. A call to it is refused
 before it reaches the server. The server's working directory, which is also where its tools
@@ -646,7 +646,7 @@ before any runner starts, and refuses it naming the file and the key:
   its tools `mcp_<server>_<tool>`, so a server name must match `^[a-z](?:[a-z0-9-]{0,62}[a-z0-9])?$`,
   and may not be `browser`, the server `LOOPBOT_BROWSER=on` adds beside them.
 - An HTTP server may carry `auth` with `CLIENT_ID`, `scopes` and a required
-  `oauth` block (`authorizationEndpoint`, `tokenEndpoint`, `redirectMode`). `@getloopscale/loopzero-sdk` sends
+  `oauth` block (`authorizationEndpoint`, `tokenEndpoint`, `redirectMode`). `loopzero-sdk` sends
   the OAuth bearer from its token store, refreshing it or running the PKCE flow when none is
   stored (tested end to end against a local MCP server on 5.17.0). An `auth` without `oauth` is
   refused, as the SDK refuses it. `CLIENT_SECRET` is refused too: 5.17.0 sends only `client_id` to the

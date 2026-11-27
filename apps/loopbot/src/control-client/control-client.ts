@@ -1,4 +1,4 @@
-import { ControlConnectionError, createControlClient as openClient } from '@getloopscale/loopzero-agents/control'
+import { ControlConnectionError, createControlClient as openClient } from 'loopzero-agents/control'
 
 import type { TurnEvent } from '../control-plane/turn.js'
 

@@ -1,4 +1,4 @@
-import type { RunTimelineEvent } from '@getloopscale/loopzero-sdk'
+import type { RunTimelineEvent } from 'loopzero-sdk'
 import { describe, expect, it } from 'vitest'
 
 import {

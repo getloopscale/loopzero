@@ -1,7 +1,7 @@
 import { backupInstance, uploadBackup } from '../../../src/backup/backup.js'
 import { EventEmitter } from 'node:events'
 
-import { Agent } from '@getloopscale/loopzero-sdk'
+import { Agent } from 'loopzero-sdk'
 
 import { startLoopBot } from '../../../src/composition.js'
 import { FakeAdapter, messageEvent, waitFor } from '../../fakes.js'
@@ -16,7 +16,7 @@ import { FakeAdapter, messageEvent, waitFor } from '../../fakes.js'
  *   node --import tsx chat-instance.ts <workspace> <stateDir> <sender=text>...
  */
 const TURN_TIMEOUT_MS = 110_000
-/** The presenter's fixed sentence for a failed turn (`@getloopscale/loopzero-presenter`). */
+/** The presenter's fixed sentence for a failed turn (`loopzero-presenter`). */
 const ERROR_SENTENCE = 'Something went wrong on my side and I could not finish that.'
 /** A provider's rate limit fails a turn now and then; it says nothing of a backup, so it is asked again. */
 const ATTEMPTS = 3

@@ -9,10 +9,10 @@
  * equivalent: the fold resets on a reconnect and history must survive that, because it was never
  * part of the fold.
  *
- * NOTE ON THE SEAM. `@getloopscale/loopzero-tui@0.80.0` added `initialMessages` to `useAgentStream` for exactly
- * this, and this product does not use that hook — its agent comes from `@getloopscale/loopzero-agents`'
+ * NOTE ON THE SEAM. `loopzero-tui@0.80.0` added `initialMessages` to `useAgentStream` for exactly
+ * this, and this product does not use that hook — its agent comes from `loopzero-agents`'
  * `useAgent`, and `useTimeline` owns the composition. So the toolkit fix is not what unblocked this;
- * `readSessionMessages` in `@getloopscale/loopzero-sdk@5.0.0-next.4` is. Written down because the two look
+ * `readSessionMessages` in `loopzero-sdk@5.0.0-next.4` is. Written down because the two look
  * interchangeable from the issue thread and are not.
  */
 import { render } from 'ink-testing-library'
@@ -35,7 +35,7 @@ type Events = ReturnType<typeof useTimeline>['events']
  * would have reported a product bug for a scheduling one.
  *
  * MEASURED while replacing the sleep, because the note it replaces asserted the opposite and nobody
- * had checked: against the pinned `@getloopscale/loopzero-tui`, with the thread and the history both supplied at
+ * had checked: against the pinned `loopzero-tui`, with the thread and the history both supplied at
  * mount, the value is published on the LEADING edge — `events.length` is 2 immediately after the
  * first render, and this wait therefore polls zero times. So the 60 ms was buying nothing here. The
  * guard stays because the hook's contract permits the trailing update the old note described, and

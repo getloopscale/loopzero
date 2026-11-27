@@ -1,4 +1,4 @@
-import { createWireReader } from '@getloopscale/loopzero-presenter'
+import { createWireReader } from 'loopzero-presenter'
 import { describe, expect, it } from 'vitest'
 import { ERROR_CODE_DATA_PART } from '../src/bridge/index.js'
 import { presentUIMessageStream } from '../src/bridge/present-ui-message-stream.js'

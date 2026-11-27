@@ -46,7 +46,7 @@ export async function buildThroughRuntime(
   skills: string[] = [],
 ): Promise<BuiltChat> {
   const { buildChatAgent } = await import('../../src/chat/chat.js')
-  const { toAgentFactory } = await import('@getloopscale/loopzero-agents')
+  const { toAgentFactory } = await import('loopzero-agents')
   const def = await buildChatAgent({
     surface: 'headless',
     cwd,

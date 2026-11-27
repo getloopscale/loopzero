@@ -31,6 +31,7 @@ beforeEach(() => {
   copyFileSync(SCAFFOLD_CONFIG, join(dir, 'loopzero.config.ts'))
   writeFileSync(join(dir, 'package.json'), '{ "type": "module" }\n')
   mkdirSync(join(dir, 'node_modules'), { recursive: true })
+  mkdirSync(join(dir, 'node_modules'), { recursive: true })
   symlinkSync(resolve(REPO, 'packages/loopzero'), join(dir, 'node_modules/loopzero'), 'dir')
   mkdirSync(join(dir, 'src/server/agents'), { recursive: true })
   writeFileSync(join(dir, 'src/server/agents/chat.ts'), 'export default {}\n')

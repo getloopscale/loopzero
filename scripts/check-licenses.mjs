@@ -39,7 +39,7 @@ const ALLOWED = new Set([
   // clause deleted, so there is nothing to discharge and it belongs here rather than in
   // ALLOWED_WITH_REASON. Measured in the production tree on 2026-09-25, as this set requires:
   // `@csstools/color-helpers@5.1.0`, reached through `@csstools/css-color-parser`, which arrived
-  // with `@getloopscale/loopzero-ui@1.12.2`. Terms read from the tarball's own LICENSE.md, not inferred from
+  // with `loopzero-ui@1.12.2`. Terms read from the tarball's own LICENSE.md, not inferred from
   // the SPDX string.
   'MIT-0',
   'ISC',

@@ -101,7 +101,7 @@ jobs:
       - name: Rebuild native bindings (better-sqlite3 ABI guard)
         run: pnpm rebuild better-sqlite3 || echo "::warning::native rebuild failed — preflight will surface details at test time"
       # The boot and readiness cases run `loopzero start` and `loopzero dev`, which load the workspace
-      # packages through their built entry points (`@getloopscale/loopzero-http` among them). The SKIP LOCKED
+      # packages through their built entry points (`loopzero-http` among them). The SKIP LOCKED
       # cases alone never needed a build, which is why this step came late (#1072, #1071).
       - name: Build workspace packages
         run: pnpm build:packages

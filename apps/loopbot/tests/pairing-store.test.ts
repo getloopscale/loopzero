@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync }
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { createFilePairingStore } from '@getloopscale/loopzero-gateway'
+import { createFilePairingStore } from 'loopzero-gateway'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AuthorizationPolicy } from '../src/authorization/policy.js'

@@ -4,14 +4,14 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { discoverSubagents } from '@getloopscale/loopzero-sdk/subagents-loader'
+import { discoverSubagents } from 'loopzero-sdk/subagents-loader'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { SubagentAgentDefinition } from '../../src/bridge/define-agent.js'
 
 const h = vi.hoisted(() => ({ created: [] as Record<string, unknown>[] }))
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Tool: { create: (spec: unknown) => spec },
   Agent: {
     getOrCreate: vi.fn(async (id: string, opts: Record<string, unknown>) => {

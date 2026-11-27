@@ -1,5 +1,5 @@
-import type { CustomTool, SDKAgent } from '@getloopscale/loopzero-sdk'
-import { workflowAsTool, workflowResumeTool, type WorkflowRun } from '@getloopscale/loopzero-sdk/workflow'
+import type { CustomTool, SDKAgent } from 'loopzero-sdk'
+import { workflowAsTool, workflowResumeTool, type WorkflowRun } from 'loopzero-sdk/workflow'
 
 import { createTriageWorkflow, TriageInput, type GenerateObject, type TriageInputValue } from './triage-workflow.js'
 import { createDigestWorkflow, DigestInput, type DigestInputValue, type DigestOutputValue } from './digest-workflow.js'

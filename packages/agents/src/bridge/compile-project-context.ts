@@ -3,11 +3,11 @@
  *
  * There is no native `AgentOptions` field that carries a repo map, so the bridge
  * composes the documented `systemPrompt` seam (`string | SystemPromptResolver`):
- * the resolver prepends `buildEnvContext` + `buildRepoMap` (`@getloopscale/loopzero-sdk-tools`)
- * and the nearest `LOOPZERO.md` (`@getloopscale/loopzero-sdk/project#readProjectInstructions`) to
+ * the resolver prepends `buildEnvContext` + `buildRepoMap` (`loopzero-sdk-tools`)
+ * and the nearest `LOOPZERO.md` (`loopzero-sdk/project#readProjectInstructions`) to
  * the agent's base prompt (ADR D3). The SDK primitives are dynamically imported so they stay out of
  * the eager module graph — only loaded when a `@ProjectContext` agent actually sends. (The original
- * reason given here was "so `@getloopscale/loopzero-sdk-tools` stays an OPTIONAL peer"; it is a hard dependency of
+ * reason given here was "so `loopzero-sdk-tools` stays an OPTIONAL peer"; it is a hard dependency of
  * this package, and `tools-entry.ts` re-exports it statically. The laziness is still worth keeping,
  * for the reason above.)
  *
@@ -16,7 +16,7 @@
  * {@link projectContextMetadataOnlyKnobs} so the walk warns honestly (G10).
  * Only `ignorePatterns` is forwarded (to `buildRepoMap`).
  */
-import type { SystemPromptResolver } from '@getloopscale/loopzero-sdk'
+import type { SystemPromptResolver } from 'loopzero-sdk'
 
 import type { ProjectContextOptions } from '../types.js'
 
@@ -54,8 +54,8 @@ export function compileProjectContext(
       return resolvedBase ?? ''
     }
 
-    const { buildEnvContext, buildRepoMap } = await import('@getloopscale/loopzero-sdk-tools')
-    const { readProjectInstructions } = await import('@getloopscale/loopzero-sdk/project')
+    const { buildEnvContext, buildRepoMap } = await import('loopzero-sdk-tools')
+    const { readProjectInstructions } = await import('loopzero-sdk/project')
 
     const env = buildEnvContext(cwd)
     const repoMap = buildRepoMap(cwd, { ignore: options.ignorePatterns })

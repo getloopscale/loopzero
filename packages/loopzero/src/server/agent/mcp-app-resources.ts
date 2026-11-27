@@ -102,7 +102,7 @@ function isAppResource(v: unknown): v is AppResource {
  * (`export const appResources = [defineAppResource(...)]`). Returns only the well-formed entries; a
  * module without the export (or with a malformed one) yields `[]`. This is how per-agent `ui://`
  * resources reach the MCP server's `resources/list` + `resources/read` without a runtime dependency
- * from `@getloopscale/loopzero-agents` on this loopzero-side type (the module exports them; the serving path reads them).
+ * from `loopzero-agents` on this loopzero-side type (the module exports them; the serving path reads them).
  */
 export function extractAppResources(mod: unknown): AppResource[] {
   const raw = (mod as { appResources?: unknown } | null | undefined)?.appResources

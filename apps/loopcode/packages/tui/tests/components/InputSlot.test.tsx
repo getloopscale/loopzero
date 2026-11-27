@@ -12,7 +12,7 @@
  */
 import { render } from 'ink-testing-library'
 import { describe, expect, it } from 'vitest'
-import { selectSurface } from '@getloopscale/loopzero-tui'
+import { selectSurface } from 'loopzero-tui'
 
 import { INPUT_LAYERS, type InputSlotProps } from '../../src/components/InputSlot.js'
 import { CONVERSATION_LAYERS, type ConversationSlotProps } from '../../src/components/ConversationSlot.js'

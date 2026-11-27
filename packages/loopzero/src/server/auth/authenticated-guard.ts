@@ -27,10 +27,10 @@
  * fail louder, it is not making every adopter write the guard at all. `parsimony-ladder.md` is
  * explicit that security is the one thing the ladder never trims.
  *
- * ## Why it lives in `loopzero` and not in `@getloopscale/loopzero-http`
+ * ## Why it lives in `loopzero` and not in `loopzero-http`
  *
- * The issue asked for it from `@getloopscale/loopzero-http`, and it cannot be there: `loopzero` depends on
- * `@getloopscale/loopzero-http`, never the reverse, and this guard has to know what a session IS. A guard shipped
+ * The issue asked for it from `loopzero-http`, and it cannot be there: `loopzero` depends on
+ * `loopzero-http`, never the reverse, and this guard has to know what a session IS. A guard shipped
  * from the HTTP package could only take a resolver — which is the callback an app would have had to
  * write correctly anyway, so it would move the hazard rather than remove it.
  *
@@ -44,7 +44,7 @@
  * an authenticated stranger is an authorised one. `@UseGuards` and `@SetMetadata` stay exported for
  * anything this does not say.
  */
-import type { CanActivate, ExecutionContext } from '@getloopscale/loopzero-http'
+import type { CanActivate, ExecutionContext } from 'loopzero-http'
 
 /**
  * The half of a session manager this needs.

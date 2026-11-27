@@ -1,4 +1,4 @@
-import { ChatComposer, AgentErrorCard } from '@getloopscale/loopzero-ui'
+import { ChatComposer, AgentErrorCard } from 'loopzero-ui'
 import { Button } from '@getloopscale/ui'
 import { Plus } from 'lucide-react'
 

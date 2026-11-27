@@ -2,7 +2,7 @@ create-loopzero: the nine declared targets, exercised from one scaffold
 date: 2026-09-30
 validated_by: claude (measured); operator validated the four platform links on 2026-09-29
 scaffold: create-loopzero default template, --skip-install --yes, then `pnpm install` from npm
-installed: loopzero@0.74.0, @getloopscale/loopzero-agents@15.0.2, zero ERR_PNPM_IGNORED_BUILDS
+installed: loopzero@0.74.0, loopzero-agents@15.0.2, zero ERR_PNPM_IGNORED_BUILDS
 
 Every row is one build of THIS scaffold followed by a real run or a real deploy. The builds
 were taken one at a time: a build empties the dist dir, so a loop over the nine targets leaves
@@ -28,7 +28,7 @@ loopzero-b263-netlify.netlify.app, 7wmpyqptkna3x7zfgkux5iwmgm0axgvr.lambda-url.u
 TWO DEFECTS THIS EXERCISE FOUND, neither visible to the test suite:
 
   B-352 — no scaffold could be bundled for Cloudflare. `wrangler deploy` answered
-  `Could not resolve "better-sqlite3"` from @getloopscale/loopzero-sdk's dist, at
+  `Could not resolve "better-sqlite3"` from loopzero-sdk's dist, at
   `overrides?.betterSqlite3?.() ?? import('better-sqlite3')`. The override seam is correct and
   the fallback is statically resolvable, so esbuild resolves it at BUILD time over a path that
   only runs when a consumer asked for that backend. INVISIBLE because `my-test` in this

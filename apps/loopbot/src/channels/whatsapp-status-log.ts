@@ -1,5 +1,5 @@
-import type { ChannelDescriptor } from '@getloopscale/loopzero-gateway'
-import { parseWebhookPayload } from '@getloopscale/loopzero-gateway-whatsapp'
+import type { ChannelDescriptor } from 'loopzero-gateway'
+import { parseWebhookPayload } from 'loopzero-gateway-whatsapp'
 
 function record(value: unknown): Record<string, unknown> | undefined {
   return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : undefined

@@ -1,7 +1,7 @@
 /** OC-118: LOOPBOT_ADVISOR=on reviews the turn on a fork and steers it with approved advice only. */
 import { describe, expect, it } from 'vitest'
 
-import type { GatewayContext, MessageEvent } from '@getloopscale/loopzero-gateway'
+import type { GatewayContext, MessageEvent } from 'loopzero-gateway'
 
 import { approvedAdvice, readAdvisorSettings } from '../src/channels/advisor.js'
 import { createReplyHandler } from '../src/channels/reply-handler.js'

@@ -22,7 +22,7 @@
  * stack: the consumer infers a provider from the key prefix at login, the SDK answered exactly that
  * from an `@internal` module no entry exported, and its lookup depended on the prefix table being
  * hand-written in longest-first order. `providerFromApiKeyPrefix` is now public in
- * `@getloopscale/loopzero-sdk/auth` with the ordering derived. It is a DIFFERENT question from this resolver's —
+ * `loopzero-sdk/auth` with the ordering derived. It is a DIFFERENT question from this resolver's —
  * "whose is this string?" versus "what credential should I use?" — so it stays a separate symbol,
  * and the forward through `./auth` is pending the SDK publish (see `auth-entry.ts`).
  */
@@ -30,7 +30,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync, chmodSync } from 'node:f
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { DEFAULT_PROVIDER_CANDIDATES, resolveProviderCredential } from '@getloopscale/loopzero-sdk/auth'
+import { DEFAULT_PROVIDER_CANDIDATES, resolveProviderCredential } from 'loopzero-sdk/auth'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import {

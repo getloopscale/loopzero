@@ -61,7 +61,7 @@ describe('useNonce', () => {
     expect(JSON.stringify(hydrationData)).not.toContain(sentinel)
 
     // The generated entry's own payload object, read out of the source it emits.
-    const src = generateEntryServer({ loopZeroUI: { theme: 'violet-forge' } })
+    const src = generateEntryServer({ loopZeroUI: { theme: 'loopscale' } })
     const open = src.indexOf('const hydrationData = {')
     expect(open).toBeGreaterThan(-1)
     const payloadBlock = src.slice(open, src.indexOf('}', open))
@@ -91,7 +91,7 @@ describe('useNonce', () => {
   /**
    * FR-002. Asserted PER BRANCH, on a separate generator call each, because a single count over the
    * generator's source rewards wrapping only one of the two return shapes — and the `loopZeroUI` branch is
-   * the one `@getloopscale/loopzero-ui` consumers hit, which is to say the ones rendering `ThemeScript`.
+   * the one `loopzero-ui` consumers hit, which is to say the ones rendering `ThemeScript`.
    *
    * Three things per branch, because presence alone is too weak: the import has to be emitted (an
    * element referencing an unimported name is a module that throws on evaluation), the provider has to
@@ -109,7 +109,7 @@ describe('useNonce', () => {
   }
 
   it('the provider wraps the tree with loopZeroUI on', () => {
-    expectWrappedTree(generateEntryServer({ loopZeroUI: { theme: 'violet-forge' } }))
+    expectWrappedTree(generateEntryServer({ loopZeroUI: { theme: 'loopscale' } }))
   })
 
   it('the provider wraps the tree with loopZeroUI off', () => {
@@ -132,7 +132,7 @@ describe('useNonce', () => {
     // twice with the import forgotten". The bare count is asserted as a consistency check beside it.
     const count = (src: string, lit: string): number => src.split(lit).length - 1
 
-    const themed = generateEntryServer({ loopZeroUI: { theme: 'violet-forge' } })
+    const themed = generateEntryServer({ loopZeroUI: { theme: 'loopscale' } })
     expect(count(themed, 'React.createElement(')).toBe(4)
     expect(count(themed, 'React.createElement(NonceProvider')).toBe(1)
     expect(count(themed, 'NonceProvider')).toBe(2)

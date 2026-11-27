@@ -1,4 +1,4 @@
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import type { CustomTool } from 'loopzero-sdk'
 import { describe, expect, it, vi } from 'vitest'
 
 import { createCodeMode, type CodeModeApi, type Sandbox } from '../../src/code-mode-entry.js'

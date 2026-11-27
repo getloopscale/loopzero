@@ -10,7 +10,7 @@
  *
  * ## The failure this exists to prevent
  *
- * `@getloopscale/loopzero-http@1.1.0` and `@getloopscale/loopzero-presenter@0.7.0` are `MIT` on npm and `Apache-2.0` here — the
+ * `loopzero-http@1.1.0` and `loopzero-presenter@0.7.0` are `MIT` on npm and `Apache-2.0` here — the
  * SAME version numbers, two different licences depending on where you got the code
  * (getloopscale/loopzero#422). Nothing detected it, because the licence gate this repository already
  * has (`check-licenses.mjs`) audits what we CONSUME, not what we PUBLISH.

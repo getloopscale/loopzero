@@ -2,13 +2,13 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { GatewayRunner } from '@getloopscale/loopzero-gateway'
-import type { MessageEvent, PlatformName } from '@getloopscale/loopzero-gateway'
+import { GatewayRunner } from 'loopzero-gateway'
+import type { MessageEvent, PlatformName } from 'loopzero-gateway'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createOwnerPolicyHook } from '../src/authorization/owner-policy-hook.js'
-import { createFilePairingStore } from '@getloopscale/loopzero-gateway'
-import type { PairingStore } from '@getloopscale/loopzero-gateway'
+import { createFilePairingStore } from 'loopzero-gateway'
+import type { PairingStore } from 'loopzero-gateway'
 import { parseAuthorizationPolicy } from '../src/authorization/policy.js'
 import { FakeAdapter, messageEvent, waitFor } from './fakes.js'
 

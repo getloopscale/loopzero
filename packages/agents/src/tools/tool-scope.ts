@@ -1,6 +1,6 @@
 import { resolve } from 'node:path'
 
-import { writableRootsFor, type SandboxMode, type SandboxProvider } from '@getloopscale/loopzero-sdk/sandbox'
+import { writableRootsFor, type SandboxMode, type SandboxProvider } from 'loopzero-sdk/sandbox'
 
 /**
  * M78 — the tool scope binder: bind `{ projectRoot, writeRoot, sandbox }` once, so an unconfined
@@ -9,7 +9,7 @@ import { writableRootsFor, type SandboxMode, type SandboxProvider } from '@getlo
  * ## The defect this closes
  *
  * The framework shipped the ingredients — `createSandboxBackend`, `resolveSandboxPosture` — and no
- * binder. Measured against `@getloopscale/loopzero-sdk-tools@0.26.1`: `projectRoot` is REQUIRED on eleven
+ * binder. Measured against `loopzero-sdk-tools@0.26.1`: `projectRoot` is REQUIRED on eleven
  * factories, while `sandbox` is **optional** on three — `createGitDiffTool`, `createGitStatusTool`
  * and, the one that matters, `createShellTool`.
  *
@@ -84,7 +84,7 @@ export function sandboxWritePolicy(mode: SandboxMode, cwd: string): SandboxWrite
   // deep. Fail fast, fail clear (Rule 8), naming the value and the alternatives.
   if (roots === undefined) {
     throw new TypeError(
-      `[@getloopscale/loopzero-agents] unknown sandbox mode ${JSON.stringify(mode)} — write policy is undefined ` +
+      `[loopzero-agents] unknown sandbox mode ${JSON.stringify(mode)} — write policy is undefined ` +
         `for it. Expected one of: "read-only", "workspace-write", "danger-full-access". ` +
         `Refusing to guess: guessing permissive would grant writes, and guessing restrictive would ` +
         `silently disable a tool.`,
@@ -135,7 +135,7 @@ type ToolFactory<TOptions, TTool> = (options: TOptions) => TTool
 
 /**
  * What a factory's options must have to be bindable. The `sandbox` type is deliberately `unknown`:
- * a factory from another installed copy of `@getloopscale/loopzero-sdk` declares its own (nominally different)
+ * a factory from another installed copy of `loopzero-sdk` declares its own (nominally different)
  * `SandboxProvider`, and a structural constraint on ours would reject it.
  */
 interface ScopedOptions {

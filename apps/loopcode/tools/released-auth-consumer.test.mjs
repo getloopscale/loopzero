@@ -1,11 +1,11 @@
 /**
- * #2243 — a consumer outside this checkout can use the released `@getloopscale/loopzero-agents` auth APIs.
+ * #2243 — a consumer outside this checkout can use the released `loopzero-agents` auth APIs.
  *
- * The workspace tests resolve `@getloopscale/loopzero-agents` through a symlink to `packages/agents`, which proves
+ * The workspace tests resolve `loopzero-agents` through a symlink to `packages/agents`, which proves
  * nothing about the PUBLISHED artifact. This installs the exact version LoopCode's manifest pins
  * into an empty temp directory with npm, checks that the result is a real registry install (not a
  * link back into this repo), and drives `loginWithApiKey`, `ensureFreshCredential` and
- * `refreshOAuthTokens` through the published `@getloopscale/loopzero-agents/auth` entry point. Credentials live in
+ * `refreshOAuthTokens` through the published `loopzero-agents/auth` entry point. Credentials live in
  * the temp directory and HTTP is a stub, so nothing touches `$HOME` or the network beyond the install.
  */
 import { execFileSync } from 'node:child_process'
@@ -20,12 +20,12 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const LOOPCODE = join(HERE, '..')
 /** The release the standalone consumer pins; the workspace manifests declare `workspace:*` instead. */
 const PINNED_VERSION = JSON.parse(readFileSync(join(LOOPCODE, 'standalone/package.json'), 'utf8'))
-  .devDependencies['@getloopscale/loopzero-agents']
+  .devDependencies['loopzero-agents']
 
 /** The install needs the registry; without it (offline, sandbox) the suite is skipped, not failed. */
 const registryReachable = (() => {
   try {
-    execFileSync('npm', ['view', `@getloopscale/loopzero-agents@${PINNED_VERSION}`, 'version'], {
+    execFileSync('npm', ['view', `loopzero-agents@${PINNED_VERSION}`, 'version'], {
       stdio: 'pipe',
       timeout: 20_000,
     })
@@ -43,13 +43,13 @@ const MANIFESTS = [
 
 const declared = MANIFESTS.map((m) => {
   const json = JSON.parse(readFileSync(join(LOOPCODE, m), 'utf8'))
-  const spec = { ...json.dependencies, ...json.devDependencies }['@getloopscale/loopzero-agents']
+  const spec = { ...json.dependencies, ...json.devDependencies }['loopzero-agents']
   return { manifest: m, spec }
 })
 
 // `workspace:*` follows `packages/agents` through every release; the exact released version the
 // standalone build installs lives in its own manifests, so nothing goes stale at Version Packages.
-describe('LoopCode manifests follow the workspace @getloopscale/loopzero-agents', () => {
+describe('LoopCode manifests follow the workspace loopzero-agents', () => {
   it.each(declared)('$manifest declares workspace:*', ({ spec }) => {
     expect(spec).toBe('workspace:*')
   })
@@ -59,7 +59,7 @@ let root
 let auth
 
 describe.skipIf(!registryReachable)(
-  'released @getloopscale/loopzero-agents auth APIs, from a standalone consumer install',
+  'released loopzero-agents auth APIs, from a standalone consumer install',
   () => {
     beforeAll(() => {
       root = mkdtempSync(join(tmpdir(), 'loopcode-released-auth-'))
@@ -75,14 +75,14 @@ describe.skipIf(!registryReachable)(
           '--no-audit',
           '--no-fund',
           '--ignore-scripts',
-          `@getloopscale/loopzero-agents@${PINNED_VERSION}`,
+          `loopzero-agents@${PINNED_VERSION}`,
         ],
         { cwd: root, stdio: 'pipe' },
       )
       // A module that lives in the consumer and uses the bare specifier, so Node resolves it through
       // the published `exports` map exactly as a real consumer's would.
       const entry = join(root, 'consumer.mjs')
-      writeFileSync(entry, "export * from '@getloopscale/loopzero-agents/auth'\n")
+      writeFileSync(entry, "export * from 'loopzero-agents/auth'\n")
       return import(pathToFileURL(entry).href).then((m) => {
         auth = m
       })
@@ -93,7 +93,7 @@ describe.skipIf(!registryReachable)(
     })
 
     it('resolves the pinned version as a registry copy, not a link into the repository', () => {
-      const dir = realpathSync(join(root, 'node_modules/@getloopscale/loopzero-agents'))
+      const dir = realpathSync(join(root, 'node_modules/loopzero-agents'))
       const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
       expect(pkg.version).toBe(PINNED_VERSION)
       expect(relative(realpathSync(tmpdir()), dir).startsWith('..')).toBe(false)

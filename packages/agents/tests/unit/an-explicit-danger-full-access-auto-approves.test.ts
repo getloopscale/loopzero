@@ -1,4 +1,4 @@
-import { resolveSandboxPosture } from '@getloopscale/loopzero-sdk/sandbox'
+import { resolveSandboxPosture } from 'loopzero-sdk/sandbox'
 import { describe, expect, it } from 'vitest'
 
 import { shouldAutoApprove } from '../../src/bridge/approval-decision.js'

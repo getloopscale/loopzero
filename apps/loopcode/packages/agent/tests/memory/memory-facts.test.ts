@@ -8,7 +8,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { listMemoryFacts, removeMemoryFact } from '@getloopscale/loopzero-sdk'
+import { listMemoryFacts, removeMemoryFact } from 'loopzero-sdk'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const STORE = `# Memory

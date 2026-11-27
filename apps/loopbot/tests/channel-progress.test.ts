@@ -2,7 +2,7 @@ import 'reflect-metadata'
 
 import { describe, expect, it } from 'vitest'
 
-import type { GatewayContext, MessageEvent, PlatformName } from '@getloopscale/loopzero-gateway'
+import type { GatewayContext, MessageEvent, PlatformName } from 'loopzero-gateway'
 
 import { createReplyHandler } from '../src/channels/reply-handler.js'
 import type { DisplayConfig } from '../src/channels/display-config.js'

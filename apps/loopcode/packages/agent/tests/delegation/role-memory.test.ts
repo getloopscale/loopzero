@@ -1,7 +1,7 @@
 /**
  * A subagent's `memory:` declaration reaches the prompt it governs.
  *
- * MEASURED 2026-09-15: the SDK carries the declaration on the definition, `@getloopscale/loopzero-agents`
+ * MEASURED 2026-09-15: the SDK carries the declaration on the definition, `loopzero-agents`
  * resolves the root and reads `MEMORY.md`, and NOTHING joined the two — `applySubagentMemory` had
  * zero callers in this product. An author wrote `memory: project`, saw no complaint, and concluded
  * it took effect. That is the accepted-and-ignored failure the surfaces rule exists to prevent,

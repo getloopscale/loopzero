@@ -11,7 +11,7 @@
  * capability; nothing filtered the toolkit's FOOTER HINT, and its docstring claimed a scope
  * ("the next unwired shortcut cannot be advertised either") that only ever covered the list.
  *
- * B-006 — both channels are now derived by `@getloopscale/loopzero-tui` (`composerShortcutsFor` /
+ * B-006 — both channels are now derived by `loopzero-tui` (`composerShortcutsFor` /
  * `footerHintFor`) from one declaration in `composer-capabilities.ts`. These tests did not move
  * and were not edited: they assert the rendered frame, so they are the migration's proof.
  *

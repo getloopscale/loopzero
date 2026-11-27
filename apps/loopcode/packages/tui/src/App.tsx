@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 
-import { InkInputProvider, Stack } from '@getloopscale/loopzero-tui'
+import { InkInputProvider, Stack } from 'loopzero-tui'
 
 import { ConversationRegion } from './components/index.js'
 import { SessionFooter } from './components/index.js'

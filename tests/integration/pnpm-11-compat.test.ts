@@ -34,7 +34,7 @@ const TEMPLATES = ['default'] as const
 const LOCAL_CLI = join(import.meta.dirname, '../../packages/create-loopzero/dist/cli.js')
 
 /**
- * The scaffolded app pins the WORKSPACE versions of `loopzero` / `@getloopscale/loopzero-agents`, written by
+ * The scaffolded app pins the WORKSPACE versions of `loopzero` / `loopzero-agents`, written by
  * `pnpm sync:templates` at `changeset version` time — before `changeset publish` runs. Between those
  * two steps every fresh scaffold is uninstallable, and this test is red for a reason that has nothing
  * to do with pnpm 11 or the `onlyBuiltDependencies` hint it exists to guard.

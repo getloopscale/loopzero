@@ -1,4 +1,4 @@
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 /**
  * M91 — `Toolset`: a named, immutable collection of tools, with a resolution policy that fails loud.
  *

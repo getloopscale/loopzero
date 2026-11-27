@@ -10,7 +10,7 @@ import { doctorCommand, type DoctorDeps } from '../../packages/loopzero/src/cli/
  * M84 — `loopzero doctor` composes the checks the framework knows.
  *
  * The mechanism (`diagnose`, `renderDiagnosis`, `secretPresence`) comes from
- * `@getloopscale/loopzero-agents/doctor`; the LIST is here, because which things to check is what differs per
+ * `loopzero-agents/doctor`; the LIST is here, because which things to check is what differs per
  * product.
  */
 

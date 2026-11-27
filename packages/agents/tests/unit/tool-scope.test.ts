@@ -1,4 +1,4 @@
-import { writableRootsFor, type SandboxMode, type SandboxProvider } from '@getloopscale/loopzero-sdk/sandbox'
+import { writableRootsFor, type SandboxMode, type SandboxProvider } from 'loopzero-sdk/sandbox'
 import { describe, expect, it } from 'vitest'
 
 import { bindToolScope, sandboxWritePolicy } from '../../src/tools/tool-scope.js'
@@ -9,7 +9,7 @@ import { bindToolScope, sandboxWritePolicy } from '../../src/tools/tool-scope.js
  * ## The defect
  *
  * The framework ships the ingredients (`createSandboxBackend`, `resolveSandboxPosture`) and no
- * BINDER. Measured on `@getloopscale/loopzero-sdk-tools@0.26.1`: `projectRoot` is REQUIRED on 11 factories, and
+ * BINDER. Measured on `loopzero-sdk-tools@0.26.1`: `projectRoot` is REQUIRED on 11 factories, and
  * `sandbox` is **optional** on three — `createGitDiffTool`, `createGitStatusTool` and, the one that
  * matters, `createShellTool`.
  *

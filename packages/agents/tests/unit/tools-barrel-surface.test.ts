@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 /**
- * M62 — `@getloopscale/loopzero-agents/tools` re-exports the `@getloopscale/loopzero-sdk-tools` factory surface as a pure
+ * M62 — `loopzero-agents/tools` re-exports the `loopzero-sdk-tools` factory surface as a pure
  * pass-through (parsimony Rung 9 — the sugar is the SDK-tools', not the layer's, so enriching would be
  * reinventing; blueprint Q5). This test LOCKS the symbols the agent-builder actually imports, so a
  * dropped re-export (or an sdk-tools version regression below what the consumer needs) fails loudly.
@@ -31,7 +31,7 @@ const REQUIRED = [
   'withName',
 ] as const
 
-describe('M62 — @getloopscale/loopzero-agents/tools passes the sdk-tools factory surface through', () => {
+describe('M62 — loopzero-agents/tools passes the sdk-tools factory surface through', () => {
   it('exports the schedule module (B-396)', () => {
     for (const name of [
       'createJobStore',

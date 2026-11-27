@@ -40,5 +40,5 @@ export function loopzeroStaleness(
 }
 /** Semver precedence: negative, 0 or positive as `a` is lower than, equal to or higher than `b`. */
 export function compareVersions(a: string, b: string): number
-/** Overrides naming an `@getloopscale` package other than a plain exact one, as `key: value`. */
+/** Overrides naming a `loopzero-*` package other than a plain exact one, as `key: value`. */
 export function unjudgedOverrides(manifest: Record<string, unknown>): string[]

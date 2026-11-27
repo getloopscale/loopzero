@@ -1,4 +1,4 @@
-import type { PlatformName } from '@getloopscale/loopzero-gateway'
+import type { PlatformName } from 'loopzero-gateway'
 
 import { parseApprovedHooks } from '../agent/hook-approval.js'
 import { type GoalSettings, readGoalSettings } from '../channels/goal-command.js'

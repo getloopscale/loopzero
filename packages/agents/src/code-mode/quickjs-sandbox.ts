@@ -22,11 +22,11 @@
  * Every handle and deferred a run creates is disposed before its context and runtime, on every
  * path, so a failure surfaces its own code and never the runtime's leak assertion (EC-2).
  *
- * The VM packages are optional peers of `@getloopscale/loopzero-agents`, imported by this module alone, so only
- * an app that imports `@getloopscale/loopzero-agents/code-mode-quickjs` installs or loads the WASM.
+ * The VM packages are optional peers of `loopzero-agents`, imported by this module alone, so only
+ * an app that imports `loopzero-agents/code-mode-quickjs` installs or loads the WASM.
  */
 import variant from '@jitl/quickjs-wasmfile-release-sync'
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 import {
   newQuickJSWASMModuleFromVariant,
   type QuickJSContext,

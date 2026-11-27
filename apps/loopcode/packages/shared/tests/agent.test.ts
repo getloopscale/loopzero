@@ -6,8 +6,8 @@
  * the system prompt, the greeting, the banner, the composer placeholder, and the dialog that asks
  * for filesystem and command-execution permission.
  *
- * It also claimed to run on `@getloopscale/loopzero-sdk` while importing `@getloopscale/loopzero-agents` 82 times and
- * `@getloopscale/loopzero-sdk` zero times — so the agent stated, with confidence, a fact about itself that was
+ * It also claimed to run on `loopzero-sdk` while importing `loopzero-agents` 82 times and
+ * `loopzero-sdk` zero times — so the agent stated, with confidence, a fact about itself that was
  * false.
  *
  * `AGENT` already exists as the single source of truth. The defect is that five call sites declare
@@ -65,12 +65,12 @@ describe('B-002 — the agent identifies itself as LoopCode', () => {
   })
 
   it('test_the_agent_does_not_claim_to_run_on_a_sdk_it_does_not_import', () => {
-    // Measured: 82 imports of `@getloopscale/loopzero-agents`, 0 of `@getloopscale/loopzero-sdk`.
+    // Measured: 82 imports of `loopzero-agents`, 0 of `loopzero-sdk`.
     expect(
       AGENT.greeting,
-      'the greeting names `@getloopscale/loopzero-sdk`, which this codebase never imports. Stating a false fact ' +
+      'the greeting names `loopzero-sdk`, which this codebase never imports. Stating a false fact ' +
         'about itself is worse than stating none.',
-    ).not.toMatch(/@getloopscale\/loopzero-sdk/)
+    ).not.toMatch(/loopzero-sdk/)
   })
 
   it('test_no_source_file_hard_codes_the_old_product_name', () => {

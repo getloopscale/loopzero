@@ -206,7 +206,7 @@ section against it will now mislead a reader on exactly the question the section
 
 **Correction, measured the same evening: the native dependency is the largest single cost and it is
 not the whole cost.** The paragraph originally read "the cause is one native dependency", which was a
-step further than the evidence went — the 6.7 s → 1.4 s figure was for installing `@getloopscale/loopzero-agents`
+step further than the evidence went — the 6.7 s → 1.4 s figure was for installing `loopzero-agents`
 alone, and what metric 4 times is the whole application. Measured on the scaffolded app, two runs
 each: **26.1 s as it ships against 15.5 s with `node-pty` out of the tree**, its absence verified
 rather than assumed. That is between 2.6 s and 10.6 s saved depending on which pair of runs is
@@ -348,7 +348,7 @@ and for the first time it is not short of the thing the criteria describe either
 recording rather than editing away.** It reported criterion 1 as having *no implementable path* on the
 grounds that reading a transcript back means inventing a reader over a format that lives outside this
 repository. The format is re-exported by this repository — `loadJsonl`, `transcriptPath` and the
-`TranscriptMessage` type are public on `@getloopscale/loopzero-agents/persistence`, a subpath a scaffolded app
+`TranscriptMessage` type are public on `loopzero-agents/persistence`, a subpath a scaffolded app
 already depends on — so the history endpoint is 27 lines of ordinary route. getloopscale/loopzero#364
 still describes the code it cites exactly, and its claim that no supported path exists is now refuted;
 that correction is posted on the issue, which stays open because the identity workaround is still

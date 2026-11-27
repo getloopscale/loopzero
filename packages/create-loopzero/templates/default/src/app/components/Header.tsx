@@ -1,4 +1,4 @@
-import { ThemeSwitcher } from '@getloopscale/loopzero-ui'
+import { ThemeSwitcher } from 'loopzero-ui'
 import { Bot } from 'lucide-react'
 
 import { Nav } from './Nav'

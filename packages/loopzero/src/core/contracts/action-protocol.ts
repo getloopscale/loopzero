@@ -6,13 +6,13 @@
  * by server (`server/http/action-execute.ts`, `server/define/define-action.ts`)
  * and client (`client/use-action.ts`, `vite-plugin/actions-virtual-module`).
  *
- * That client pointer named `@getloopscale/loopzero-react/useAction` until #453 — a package published outside
- * this repository, with one version and a `@getloopscale/loopzero-sdk ^1.1.0` peer against a published 4.x. The
+ * That client pointer named `loopzero-react/useAction` until #453 — a package published outside
+ * this repository, with one version and a `loopzero-sdk ^1.1.0` peer against a published 4.x. The
  * hook lives beside the contract now, in `loopzero/client`.
  *
  * Lives in `core/contracts/` per architecture.md v3.1 exception — cross-module
  * deep imports ALLOWED for this file. Core depends on NOTHING intra-monorepo;
- * `extractUniversalIssues` is implemented INLINE (NOT imported from `@getloopscale/loopzero-sdk`)
+ * `extractUniversalIssues` is implemented INLINE (NOT imported from `loopzero-sdk`)
  * to honor dep-cruiser `core-depends-on-nothing` invariant (EC-1 absorbed).
  *
  * Field-key convention (D6 + EC-13): dot-notation full path. Nested objects use

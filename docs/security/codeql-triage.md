@@ -17,7 +17,7 @@ what the scanner got right, not as a blanket claim that it cries wolf.
 |---|---|---|
 | Symlink escape from the served root | `serveStaticFile`, `createStaticHandler` | Arbitrary file read over an unauthenticated `GET`. Reproduced against both before fixing. See [#428](https://github.com/getloopscale/loopzero/issues/428). |
 | Bypassable size limits | `error-pages.ts`, `serve-docs.ts` | The file was measured by path and then read by path, so the cap applied to a different file than the one served. |
-| `content-length` disagreeing with the body | `@getloopscale/loopzero-http` `readFileNode` | Length came from a separately sampled `stat.size`. |
+| `content-length` disagreeing with the body | `loopzero-http` `readFileNode` | Length came from a separately sampled `stat.size`. |
 | Internal detail disclosed over one transport but not another | `web-handler.ts`, `proxy.ts` | The redaction rule existed twice and was missing from a third path. |
 | Log injection | `sendError` | A newline in an exception message appended forged lines to the log. |
 | Quadratic padding strip | `base32Decode` | `/=+$/` on an authentication path. |

@@ -1,9 +1,9 @@
 /**
  * The entry-point gate probes EVERY publishable package, and says how many it probed.
  *
- * MEASURED 2026-09-16 cutting `@getloopscale/loopzero-agents@14.5.0`. The gate reported `FAIL — 1 of 32 did not
+ * MEASURED 2026-09-16 cutting `loopzero-agents@14.5.0`. The gate reported `FAIL — 1 of 32 did not
  * load`, and the one was the meta-package: `npm install` of its tarball could not resolve
- * `@getloopscale/loopzero-agents`, because `workspace:^` packs to the version being released and the publish step
+ * `loopzero-agents`, because `workspace:^` packs to the version being released and the publish step
  * is fifty lines further down the same workflow. Every release that bumps a package `loopzero`
  * depends on died there, before publishing anything.
  *
@@ -83,8 +83,8 @@ describe('the entry-point gate reaches every publishable package', () => {
   })
 
   it('the host is probed, with an SDK its peer range of 12 admits', () => {
-    expect(output).toMatch(/@getloopscale\/loopzero-host: \d+ entry point\(s\) probed/)
-    expect(output).not.toMatch(/@getloopscale\/loopzero-host: npm install/)
+    expect(output).toMatch(/loopzero-host: \d+ entry point\(s\) probed/)
+    expect(output).not.toMatch(/loopzero-host: npm install/)
   })
 
   it('the total is at least what a working run already reached', () => {

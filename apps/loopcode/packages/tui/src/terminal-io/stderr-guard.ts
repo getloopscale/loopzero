@@ -1,9 +1,9 @@
-import { installStderrGuard as install } from '@getloopscale/loopzero-tui/terminal'
+import { installStderrGuard as install } from 'loopzero-tui/terminal'
 
 /**
  * Redirect `process.stderr.write` to a log file so a warning cannot corrupt the Ink frame (B-104).
  *
- * The implementation moved to `@getloopscale/loopzero-tui/terminal`, including the property that matters most and
+ * The implementation moved to `loopzero-tui/terminal`, including the property that matters most and
  * is easiest to lose: a write that FAILS is counted and reported at teardown rather than swallowed.
  * Falling back to the real stderr would corrupt the display, which is the reason the guard exists;
  * staying silent produces a session where every diagnostic is dead and nothing says so — and this is

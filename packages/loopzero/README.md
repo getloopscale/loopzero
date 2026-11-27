@@ -4,9 +4,9 @@
 
 This is the framework core: the file-based router, the server surfaces, the Vite plugin, the CLI,
 the deploy adapters and the devtools. The agent pipeline lives in
-[`@getloopscale/loopzero-agents`](https://www.npmjs.com/package/@getloopscale/loopzero-agents), the decorator pipeline in
-[`@getloopscale/loopzero-http`](https://www.npmjs.com/package/@getloopscale/loopzero-http), and the runtime in
-[`@getloopscale/loopzero-sdk`](https://www.npmjs.com/package/@getloopscale/loopzero-sdk) — LoopZero compiles and serves; the SDK
+[`loopzero-agents`](https://www.npmjs.com/package/loopzero-agents), the decorator pipeline in
+[`loopzero-http`](https://www.npmjs.com/package/loopzero-http), and the runtime in
+[`loopzero-sdk`](https://www.npmjs.com/package/loopzero-sdk) — LoopZero compiles and serves; the SDK
 runs the agent.
 
 Full documentation, examples and the changelog live in the
@@ -23,7 +23,7 @@ pnpm dev
 ```
 
 Node `>= 22.12.0`. Peers: `react`, `react-dom`, `react-router`, `zod`, and — where you use them —
-`@getloopscale/loopzero-sdk`, `@getloopscale/loopzero-ui`, `@getloopscale/loopzero-studio`, `ws`, `db0`, `unstorage`.
+`loopzero-sdk`, `loopzero-ui`, `loopzero-studio`, `ws`, `db0`, `unstorage`.
 
 ## The conventions
 

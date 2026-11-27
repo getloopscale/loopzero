@@ -3,7 +3,7 @@ import { rmSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { loadInstructionTree } from '@getloopscale/loopzero-agents/config'
+import { loadInstructionTree } from 'loopzero-agents/config'
 
 import { customProviderPlugins, parseCustomProviders } from '../agent/custom-providers.js'
 import { createLoopBotAgent, loopBotAgentOptions } from '../agent/create-agent.js'

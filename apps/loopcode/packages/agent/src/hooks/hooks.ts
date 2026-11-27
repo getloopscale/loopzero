@@ -1,4 +1,4 @@
-import { CLAUDE_HOOK_EVENT_ALIASES, hookSpecSchema } from '@getloopscale/loopzero-agents/hooks'
+import { CLAUDE_HOOK_EVENT_ALIASES, hookSpecSchema } from 'loopzero-agents/hooks'
 
 import {
   DEFAULT_HOOK_TIMEOUT_MS,
@@ -17,7 +17,7 @@ import { HookError } from './hook-error.js'
  * docblock naming a file the code does not read sends the next reader looking for a loader that is
  * not there.
  *
- * The engine moved to `@getloopscale/loopzero-agents/hooks` (`build-handlers.ts` bridges to it). What stays is the
+ * The engine moved to `loopzero-agents/hooks` (`build-handlers.ts` bridges to it). What stays is the
  * one thing the framework cannot know: the VOCABULARY users write in their file — `PreToolUse`,
  * `PostToolUse`, `Stop`, `SessionStart`, Claude Code's names. The framework's schema is `.strict()`
  * over eight snake_case names; handing it a user's file would throw at boot for anyone who has one.

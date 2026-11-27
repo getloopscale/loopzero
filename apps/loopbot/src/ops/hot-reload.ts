@@ -1,4 +1,4 @@
-import { type ReloadEvent } from '@getloopscale/loopzero-host/instance-config'
+import { type ReloadEvent } from 'loopzero-host/instance-config'
 
 import { loopbotConfig } from '../config-file.js'
 import { readControlPlaneSettings, requireModel } from '../control-plane/settings.js'

@@ -1,5 +1,5 @@
 /**
- * M103 (agent-builder) — `Agent.list` re-exported by `@getloopscale/loopzero-agents` NARROWS the SDK signature:
+ * M103 (agent-builder) — `Agent.list` re-exported by `loopzero-agents` NARROWS the SDK signature:
  * `limit` and `cursor` are ACCEPTED by the SDK's type and IGNORED by its runtime, so asking for a
  * page is a latent silent-truncation bug. These are COMPILE-TIME assertions:
  * `npx tsc --noEmit -p packages/agents/tsconfig.test.json` fails if any `@ts-expect-error` line

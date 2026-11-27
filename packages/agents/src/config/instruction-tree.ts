@@ -8,12 +8,12 @@ import type { Stats } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 
 // Imported from the SDK directly, not from this package's own barrel: these files now LIVE in
-// `@getloopscale/loopzero-agents`, so `from '@getloopscale/loopzero-agents'` would be a package self-reference (and a cycle
+// `loopzero-agents`, so `from 'loopzero-agents'` would be a package self-reference (and a cycle
 // through `src/index.ts`). The barrel re-exports the same SDK symbols for consumers; inside the
 // package we reach the source.
-import { runDiscovery } from '@getloopscale/loopzero-sdk/context'
-import type { DiscoverySpec } from '@getloopscale/loopzero-sdk/context'
-import { assertNoSymlinkEscape } from '@getloopscale/loopzero-sdk/path-safety'
+import { runDiscovery } from 'loopzero-sdk/context'
+import type { DiscoverySpec } from 'loopzero-sdk/context'
+import { assertNoSymlinkEscape } from 'loopzero-sdk/path-safety'
 
 import { ConfigurationError } from '../errors.js'
 
@@ -252,7 +252,7 @@ export interface InstructionTree {
  * B-023 — the `.local` companion is where an operator keeps the standing corrections that matter
  * most to them, and nothing read it. Measured 2026-09-12: a grep for the four `.local` spellings
  * returned **0 files** across every package source tree, against a control of 4 for `AGENTS.md`;
- * query over the newly-resolved `@getloopscale/loopzero-sdk@5.5.0` returned **0** against a control of 23 for
+ * query over the newly-resolved `loopzero-sdk@5.5.0` returned **0** against a control of 23 for
  * `CLAUDE.md`. So the gap survives in both layers, and raising the SDK floor (B-029) did not
  * close it.
  *

@@ -1,8 +1,8 @@
 /**
- * B-414 — `@getloopscale/loopzero-acp` is a dev dependency of `@getloopscale/loopzero-agents`, and nothing it ships reaches it.
+ * B-414 — `loopzero-acp` is a dev dependency of `loopzero-agents`, and nothing it ships reaches it.
  *
  * The package serves an agent over ACP in a test only: `tests/integration/an-agent-is-served-over-
- * acp.test.ts` drives the published server. A consumer of `@getloopscale/loopzero-agents` must not install the
+ * acp.test.ts` drives the published server. A consumer of `loopzero-agents` must not install the
  * server, so the key lives in `devDependencies` and in no section a consumer resolves, and no source
  * file imports or re-exports it.
  */
@@ -12,7 +12,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const PACKAGE_ROOT = join(import.meta.dirname, '..', '..')
-const ACP = '@getloopscale/loopzero-acp'
+const ACP = 'loopzero-acp'
 
 interface PackageManifest {
   dependencies?: Record<string, string>
@@ -29,7 +29,7 @@ function sourceFiles(dir: string): string[] {
   })
 }
 
-describe('@getloopscale/loopzero-acp stays a dev dependency', () => {
+describe('loopzero-acp stays a dev dependency', () => {
   it('test_acp_is_in_devDependencies_and_in_no_other_dependency_section', () => {
     const manifest = JSON.parse(
       readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8'),

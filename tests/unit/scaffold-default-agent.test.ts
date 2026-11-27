@@ -30,9 +30,9 @@ function readAppTree(): string {
 }
 
 describe('create-loopzero default template — agent surface (T3.1)', () => {
-  it('package.json.tmpl includes @getloopscale/loopzero-ui in dependencies', () => {
+  it('package.json.tmpl includes loopzero-ui in dependencies', () => {
     const pkg = read('package.json.tmpl')
-    expect(pkg).toMatch(/"@getloopscale\/loopzero-ui"/)
+    expect(pkg).toMatch(/"loopzero-ui"/)
   })
 
   it('package.json.tmpl declares loopzero peer dependencies (regression — smoke real)', () => {
@@ -80,9 +80,9 @@ describe('create-loopzero default template — agent surface (T3.1)', () => {
     expect(app).toContain('AgentStreaming')
   })
 
-  it('app surface imports from @getloopscale/loopzero-ui (not local stub)', () => {
+  it('app surface imports from loopzero-ui (not local stub)', () => {
     const app = readAppTree()
-    expect(app).toMatch(/from ['"]@getloopscale\/loopzero-ui['"]/)
+    expect(app).toMatch(/from ['"]loopzero-ui['"]/)
   })
 
   it('src/app/page.tsx is a Client Component ("use client" directive)', () => {
@@ -101,11 +101,11 @@ describe('create-loopzero default template — agent surface (T3.1)', () => {
     expect(existsSync(resolve(TEMPLATE_ROOT, 'src/server/routes/chat.ts'))).toBe(false)
   })
 
-  it('M31: agents/chat.ts default-exports the agent() builder from @getloopscale/loopzero-agents', () => {
+  it('M31: agents/chat.ts default-exports the agent() builder from loopzero-agents', () => {
     const agent = read('src/server/agents/chat.ts')
     expect(agent).toMatch(/export\s+default\s+AgentBuilder\.create\(\)/)
     expect(agent).toMatch(/\.build\(\)/)
-    expect(agent).toMatch(/from\s+['"]@getloopscale\/loopzero-agents['"]/)
+    expect(agent).toMatch(/from\s+['"]loopzero-agents['"]/)
   })
 
   it('M31: agents/chat.ts declares a Zod input schema (typed end-to-end client)', () => {
@@ -204,14 +204,14 @@ describe('create-loopzero default template — agent surface (T3.1)', () => {
     expect(layout).toMatch(/<Outlet/)
   })
 
-  it('zero-config: template DOES NOT ship tailwind.config.ts or postcss.config.js (Phase 3 / @getloopscale/loopzero-ui ^0.5)', () => {
+  it('zero-config: template DOES NOT ship tailwind.config.ts or postcss.config.js (Phase 3 / loopzero-ui ^0.5)', () => {
     expect(() => read('tailwind.config.ts')).toThrow()
     expect(() => read('postcss.config.js')).toThrow()
   })
 
-  it('layout imports @getloopscale/loopzero-ui/styles.css (Tailwind v4 entry — pre-bundled by @getloopscale/loopzero-ui)', () => {
+  it('layout imports loopzero-ui/styles.css (Tailwind v4 entry — pre-bundled by loopzero-ui)', () => {
     const layout = read('src/app/layout.tsx')
-    expect(layout).toMatch(/import\s+['"]@getloopscale\/loopzero-ui\/styles\.css['"]/)
+    expect(layout).toMatch(/import\s+['"]loopzero-ui\/styles\.css['"]/)
   })
 
   it('package.json.tmpl declares tailwindcss@^4 + @tailwindcss/vite (v4 zero-config) + lucide-react', () => {

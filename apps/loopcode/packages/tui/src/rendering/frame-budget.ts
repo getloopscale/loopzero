@@ -4,7 +4,7 @@ export const TUI_MAX_FPS = 30
 /**
  * The coalescing window for a given frame rate — one frame, rounded up.
  *
- * B-010 — the coalescing behaviour now comes from `@getloopscale/loopzero-tui`'s `useCoalesced`, whose default
+ * B-010 — the coalescing behaviour now comes from `loopzero-tui`'s `useCoalesced`, whose default
  * window is 34ms. That equals `ceil(1000 / 30)` and would have made this file deletable — but only
  * while `TUI_MAX_FPS` is 30. Taking the default converts ONE derived pair into TWO constants that
  * agree by coincidence, and the next change to the frame rate moves one of them. So the derivation

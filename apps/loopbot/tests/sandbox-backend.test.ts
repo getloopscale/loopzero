@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process'
 
-import type { DockerRunner } from '@getloopscale/loopzero-agents/sandbox'
-import { DockerSandbox } from '@getloopscale/loopzero-agents/sandbox'
+import type { DockerRunner } from 'loopzero-agents/sandbox'
+import { DockerSandbox } from 'loopzero-agents/sandbox'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { LoopBotConfigError } from '../src/control-plane/errors.js'

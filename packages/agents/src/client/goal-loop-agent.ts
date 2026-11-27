@@ -1,5 +1,5 @@
-import type { GoalLoopAgent } from '@getloopscale/loopzero-sdk'
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import type { GoalLoopAgent } from 'loopzero-sdk'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 import type { AgentClient, TurnSettled } from './agent-client.js'
 

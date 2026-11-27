@@ -1,4 +1,4 @@
-import { Skill, type InlineSkill } from '@getloopscale/loopzero-sdk'
+import { Skill, type InlineSkill } from 'loopzero-sdk'
 
 /**
  * OC-137: operational skills for the system agent only. They are offered to the owner's `/control`

@@ -2,9 +2,9 @@ import 'reflect-metadata'
 
 import { describe, expect, it, vi } from 'vitest'
 
-import { GatewayRunner, channelRendering } from '@getloopscale/loopzero-gateway'
-import type { GatewayContext, GatewayHandler, MessageEvent, SendResult } from '@getloopscale/loopzero-gateway'
-import type { SDKAgent } from '@getloopscale/loopzero-sdk'
+import { GatewayRunner, channelRendering } from 'loopzero-gateway'
+import type { GatewayContext, GatewayHandler, MessageEvent, SendResult } from 'loopzero-gateway'
+import type { SDKAgent } from 'loopzero-sdk'
 
 import {
   AgentTurnError,
@@ -19,7 +19,7 @@ import type { SessionLease } from '../src/sessions/session-agents.js'
 import { FakeAdapter, FakeAgent, assistant, deferred, finished, messageEvent, thinking, waitFor } from './fakes.js'
 import type { FakeTurn } from './fakes.js'
 
-/** The presenter's fixed sentence for a turn that failed before any text (`@getloopscale/loopzero-presenter`). */
+/** The presenter's fixed sentence for a turn that failed before any text (`loopzero-presenter`). */
 const ERROR_SENTENCE = 'Something went wrong on my side and I could not finish that.'
 
 interface Reply {
@@ -202,7 +202,7 @@ describe('createReplyHandler', () => {
     expect(replies.map((reply) => reply.text)).toEqual([ERROR_SENTENCE])
   })
 
-  it('a cancelled run is a failed turn since @getloopscale/loopzero-gateway-agent 0.4: one error reply, then the error', async () => {
+  it('a cancelled run is a failed turn since loopzero-gateway-agent 0.4: one error reply, then the error', async () => {
     const agent = new FakeAgent({ frames: [], result: { status: 'cancelled' } })
     const event = messageEvent('email', 'hello')
     const { ctx, replies } = fakeContext(event)
@@ -439,7 +439,7 @@ describe('createReplyHandler in a GatewayRunner', () => {
 })
 
 /**
- * An agent shaped like `@getloopscale/loopzero-sdk` 5.11's local `Agent`: `close()` only marks it disposed, and
+ * An agent shaped like `loopzero-sdk` 5.11's local `Agent`: `close()` only marks it disposed, and
  * `[Symbol.asyncDispose]()` runs the session teardown unless that mark is already set. A reply that
  * calls `close()` inside the request boundary therefore skips the teardown and leaks the session.
  */
@@ -508,7 +508,7 @@ describe("the /control request boundary tears its agent down", () => {
     const event = messageEvent('telegram', 'hello')
     const { ctx, replies } = fakeContext(event)
 
-    // `@getloopscale/loopzero-di` reports a failed request-scope disposal as an AggregateError of each failure.
+    // `loopzero-di` reports a failed request-scope disposal as an AggregateError of each failure.
     await expect(handlerOver(agent)(event, ctx)).rejects.toHaveProperty('errors', [teardown])
 
     expect(replies.map((reply) => reply.text)).toEqual(['Hi!'])

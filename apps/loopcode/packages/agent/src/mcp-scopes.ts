@@ -1,4 +1,4 @@
-import { loadMcpScopes, type McpScopesResult } from '@getloopscale/loopzero-agents'
+import { loadMcpScopes, type McpScopesResult } from 'loopzero-agents'
 
 import { homedir } from 'node:os'
 

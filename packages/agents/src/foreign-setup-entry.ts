@@ -1,5 +1,5 @@
 /**
- * `@getloopscale/loopzero-agents/foreign-setup` — read a Claude Code or Hermes setup as data, and store it for the next start. A subpath, not the root:
+ * `loopzero-agents/foreign-setup` — read a Claude Code or Hermes setup as data, and store it for the next start. A subpath, not the root:
  * it carries filesystem and YAML code most apps never need.
  */
 export { readForeignSetup } from './foreign-setup/index.js'

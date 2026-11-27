@@ -23,14 +23,15 @@ export class UnknownPackageError extends Error {
 /**
  * EC-4 — strict whitelist of characters allowed in package input.
  * Lowercase ASCII letters, digits, hyphens. Must start with letter/digit.
- * Rejects: shell metacharacters, path traversal, uppercase, and every scope but `@getloopscale/loopzero-`.
+ * Rejects: shell metacharacters, path traversal, uppercase, and any npm scope (`@scope/name`).
  *
- * The `@getloopscale/loopzero-` scope is accepted because the help text and the Plugins page document
- * `loopzero add @getloopscale/loopzero-plugin-payments` (#1076). The scope is stripped before the whitelist
- * lookup, so it only ever names an entry already in `KNOWN_PACKAGES`.
+ * The first-party packages are published without a scope, as `loopzero-<name>`. The full name is
+ * accepted because the help text and the Plugins page document
+ * `loopzero add loopzero-plugin-payments` (#1076). The `loopzero-` prefix is stripped before the
+ * whitelist lookup, so it only ever names an entry already in `KNOWN_PACKAGES`.
  */
-const FIRST_PARTY_SCOPE = '@getloopscale/loopzero-'
-const PACKAGE_NAME_REGEX = /^(@getloopscale\/loopzero-)?[a-z0-9][a-z0-9-]*$/
+const FIRST_PARTY_PREFIX = 'loopzero-'
+const PACKAGE_NAME_REGEX = /^[a-z0-9][a-z0-9-]*$/
 
 export function validatePackageInput(input: string): true {
   if (typeof input !== 'string' || input.length === 0) {
@@ -39,8 +40,11 @@ export function validatePackageInput(input: string): true {
   if (!PACKAGE_NAME_REGEX.test(input)) {
     throw new InvalidPackageNameError(
       input,
-      'allowed: lowercase letters, digits, hyphens, and an optional @getloopscale/loopzero- scope',
+      'allowed: lowercase letters, digits and hyphens, starting with a letter or digit',
     )
+  }
+  if (input === FIRST_PARTY_PREFIX) {
+    throw new InvalidPackageNameError(input, `the ${FIRST_PARTY_PREFIX} prefix names no package on its own`)
   }
   return true
 }
@@ -99,7 +103,7 @@ export const KNOWN_PACKAGES: Record<string, PackageRegistryEntry> = {
     kind: 'bundled',
     usage: 'loopzero build --target=static',
   },
-  // #1076 — the first-party plugins published under @getloopscale. Install by short or scoped name.
+  // #1076 — the first-party plugins, published as `loopzero-<name>`. Install by short or full name.
   ...firstPartyPlugins([
     'plugin-canvas',
     'plugin-copilot',
@@ -115,7 +119,7 @@ export const KNOWN_PACKAGES: Record<string, PackageRegistryEntry> = {
 function firstPartyPlugins(names: readonly string[]): Record<string, PackageRegistryEntry> {
   return Object.fromEntries(
     names.map((name) => {
-      const npm = `${FIRST_PARTY_SCOPE}${name}`
+      const npm = `${FIRST_PARTY_PREFIX}${name}`
       return [name, { kind: 'external', npm, usage: `import { ... } from '${npm}'` }]
     }),
   )
@@ -173,8 +177,8 @@ export async function runAdd(deps: RunAddDeps): Promise<AddResult> {
   validatePackageInput(deps.input)
 
   const registry = deps.registry ?? KNOWN_PACKAGES
-  const name = deps.input.startsWith(FIRST_PARTY_SCOPE)
-    ? deps.input.slice(FIRST_PARTY_SCOPE.length)
+  const name = deps.input.startsWith(FIRST_PARTY_PREFIX)
+    ? deps.input.slice(FIRST_PARTY_PREFIX.length)
     : deps.input
   if (!Object.hasOwn(registry, name)) {
     const suggestion = findSuggestion(name, Object.keys(registry))

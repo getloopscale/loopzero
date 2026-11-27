@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { parsePluginManifest } from '@getloopscale/loopzero-sdk'
+import { parsePluginManifest } from 'loopzero-sdk'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createLoopBotAgent, loopBotAgentOptions } from '../src/agent/create-agent.js'

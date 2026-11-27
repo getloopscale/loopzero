@@ -1,4 +1,4 @@
-import { AgentBuilder } from '@getloopscale/loopzero-agents'
+import { AgentBuilder } from 'loopzero-agents'
 import { z } from 'zod'
 
 import { BASE_INSTRUCTIONS } from './prompts/instructions.js'
@@ -15,7 +15,7 @@ import { weatherTool } from './tools/weather.js'
  * treats `prompts/ tools/ skills/ lib/ …` as semantic folders, so `agents/tools/weather.ts` never becomes
  * a `/api/agents/tools/weather` endpoint. Add a second agent as another `agents/<name>.ts`.
  *
- * `@getloopscale/loopzero-sdk` runs the agent; conversation turns auto-persist per session.
+ * `loopzero-sdk` runs the agent; conversation turns auto-persist per session.
  *
  * The FIRST segment of the model id picks the provider, and the key it needs follows from that:
  * `openrouter/…` needs `OPENROUTER_API_KEY`, `anthropic/…` needs `ANTHROPIC_API_KEY`, `openai/…`

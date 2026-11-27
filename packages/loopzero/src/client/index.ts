@@ -1,5 +1,5 @@
 /**
- * M84 — the agent's client symbols now LIVE in `@getloopscale/loopzero-agents/client`. What remains here is a
+ * M84 — the agent's client symbols now LIVE in `loopzero-agents/client`. What remains here is a
  * PASS-THROUGH: keeping a second implementation of the same transport in the same process is exactly
  * what M79 just eliminated. The re-export exists so that anyone already importing `loopzero/client` is
  * not broken.
@@ -30,7 +30,7 @@ export {
   consumeUIMessageStream,
   responseToChunkStream,
   consumeChunkStream,
-} from '@getloopscale/loopzero-agents/client'
+} from 'loopzero-agents/client'
 // getloopscale/loopzero#453 — the action half of the client surface. `core/contracts/action-protocol.ts`
 // has always described itself as the contract for "defineAction + useAction" and pointed the client
 // half at a package published outside this repository; this is that half arriving beside `useAgent`.
@@ -50,43 +50,43 @@ export {
   type ActionResult,
 } from '../core/contracts/action-protocol.js'
 
-export { useAgent } from '@getloopscale/loopzero-agents/client/react'
+export { useAgent } from 'loopzero-agents/client/react'
 export type {
   PendingApproval,
   UseAgentReturn,
   UseAgentOptions,
   UseAgentStatus,
-} from '@getloopscale/loopzero-agents/client/react'
+} from 'loopzero-agents/client/react'
 
 // M47 (ADR-M47-2) — the typed, client-safe agent handle (`useAgent(chat)` — no magic string, no dup type).
-export { agentHandle, isAgentHandle } from '@getloopscale/loopzero-agents/client'
-export type { AgentHandle } from '@getloopscale/loopzero-agents/client'
+export { agentHandle, isAgentHandle } from 'loopzero-agents/client'
+export type { AgentHandle } from 'loopzero-agents/client'
 
 // M41 (ADR-0050) — the unified agent-client transport seam (`ai`'s ChatTransport + optional approve),
 // the two shipped transports, and the framework-agnostic store `useAgent` binds over.
-export type { AgentTransport, ApprovalDecision, RequestContext } from '@getloopscale/loopzero-agents/client'
-export { HttpTransport } from '@getloopscale/loopzero-agents/client'
-export type { HttpTransportOptions } from '@getloopscale/loopzero-agents/client'
-export { InProcessTransport } from '@getloopscale/loopzero-agents/client'
+export type { AgentTransport, ApprovalDecision, RequestContext } from 'loopzero-agents/client'
+export { HttpTransport } from 'loopzero-agents/client'
+export type { HttpTransportOptions } from 'loopzero-agents/client'
+export { InProcessTransport } from 'loopzero-agents/client'
 export type {
   InProcessTransportOptions,
   InProcessRunner,
   InProcessRunInput,
   InProcessApprovalRequestLike,
   InProcessAwaitApproval,
-} from '@getloopscale/loopzero-agents/client'
+} from 'loopzero-agents/client'
 // M42 (ADR-0051) — Tauri desktop push transport over an injected Channel-shaped source.
-export { ChannelTransport } from '@getloopscale/loopzero-agents/client'
+export { ChannelTransport } from 'loopzero-agents/client'
 export type {
   ChannelTransportOptions,
   ChannelPushSource,
   ChannelTurnHandlers,
-} from '@getloopscale/loopzero-agents/client'
-export { AgentClient } from '@getloopscale/loopzero-agents/client'
-export type { AgentClientState } from '@getloopscale/loopzero-agents/client'
+} from 'loopzero-agents/client'
+export { AgentClient } from 'loopzero-agents/client'
+export type { AgentClientState } from 'loopzero-agents/client'
 // loopzero#384 — a run whose connection dropped settles `status: 'error'` carrying THIS error. It is
 // the only way to tell a resumable interruption from a real failure without matching message text.
-export { AgentStreamInterruptedError } from '@getloopscale/loopzero-agents/client'
+export { AgentStreamInterruptedError } from 'loopzero-agents/client'
 // M44 (ADR-0053) — the standalone (no-React) client is also re-exported here for convenience; a node
 // consumer should import it from the React-free `loopzero/client/core` entry instead.
 export { createAgentClient } from './create-agent-client.js'
@@ -117,16 +117,16 @@ export type { GuestMessage, McpAppHostOptions, McpAppHandle } from './mcp-app-ho
 /**
  * The wire types, re-exported (plan `remove-ai-dependency`, EC-7).
  *
- * A scaffolded app pins `loopzero`, not `@getloopscale/loopzero-presenter` — so an app that needs to name a
+ * A scaffolded app pins `loopzero`, not `loopzero-presenter` — so an app that needs to name a
  * message type must reach it through a package it already declares. Pointing app code at
- * `@getloopscale/loopzero-presenter/wire` directly would make the scaffold import something its manifest never
+ * `loopzero-presenter/wire` directly would make the scaffold import something its manifest never
  * mentions, and it would break on the user's first `npm test`.
  */
 export type {
   WireChunk as UIMessageChunk,
   WireMessage as UIMessage,
   WireMessagePart as UIMessagePart,
-} from '@getloopscale/loopzero-presenter/wire'
+} from 'loopzero-presenter/wire'
 
 // B-270 — the request's CSP nonce, readable from an application component. The node SSR target mints
 // one per request and stamps the scripts IT emits; without this seam an application's own inline

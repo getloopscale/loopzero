@@ -21,7 +21,7 @@
  * Omission resolves in the safe direction — never auto-approved — and the human's stand-in is named
  * rather than inferred from the absence of one.
  */
-import type { SandboxPosture } from '@getloopscale/loopzero-sdk/sandbox'
+import type { SandboxPosture } from 'loopzero-sdk/sandbox'
 
 import { debugLog } from '../debug-log.js'
 import type { HumanInTheLoopOptions } from '../types.js'
@@ -128,7 +128,7 @@ export function applyPosture(
   const currentOnes = extra.plugins ?? m8.plugins
   if (currentOnes !== undefined && !Array.isArray(currentOnes)) {
     throw new Error(
-      `[@getloopscale/loopzero-agents] approval posture "${posturePolicy.kind}" needs to install a plugin, but ` +
+      `[loopzero-agents] approval posture "${posturePolicy.kind}" needs to install a plugin, but ` +
         `\`plugins\` was supplied in the legacy object form, which cannot carry both. Pass ` +
         `\`plugins\` as an array so the approval gate is not dropped.`,
     )
@@ -180,7 +180,7 @@ function posturePlugins(
       // declared reason) — the predicate answers whether, this answers what to say about it.
       if (!shouldAutoApprove('full-auto', '*', posturePolicy.confinedBy)) {
         throw new Error(
-          `[@getloopscale/loopzero-agents] approval posture "auto-approve" claims confinement ` +
+          `[loopzero-agents] approval posture "auto-approve" claims confinement ` +
             `("${posturePolicy.reason}"), but the sandbox reports it is NOT enforced: ` +
             `${posturePolicy.confinedBy.detail} (mode: ${posturePolicy.confinedBy.mode}). ` +
             `Auto-approving gated tools without enforced confinement runs arbitrary commands with ` +

@@ -1,8 +1,8 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 
-import { loadProjectEnv } from '@getloopscale/loopzero-sdk'
-import { readHeadlessPrompt, runHeadlessTurn } from '@getloopscale/loopzero-agents/commands'
+import { loadProjectEnv } from 'loopzero-sdk'
+import { readHeadlessPrompt, runHeadlessTurn } from 'loopzero-agents/commands'
 import { streamAgentTurnInProcess } from 'loopzero/server/agent'
 
 import * as chatAgent from '../agents/chat.js'

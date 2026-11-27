@@ -6,7 +6,7 @@
  * is the whole justification for the one genuine gap the measurement found.
  *
  * WHAT THIS PINS, precisely — review corrected an overclaim here. The docblock used to say an SDK
- * change would fail this test. It would not: `@getloopscale/loopzero-sdk` 4.52.1 types every hook as
+ * change would fail this test. It would not: `loopzero-sdk` 4.52.1 types every hook as
  * `(ctx: unknown) => unknown | Promise<unknown>` and narrows nothing per-hook, so the SDK already
  * permits a decision-shaped return and will never "add" one. `HookHandlers['on_session_end']` is
  * THIS package's own hand-authored narrowing (`src/bridge/hook-handlers.ts`).

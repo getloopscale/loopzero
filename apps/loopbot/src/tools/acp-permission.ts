@@ -1,4 +1,4 @@
-import { createApprovalGate, type PermissionStore } from '@getloopscale/loopzero-agents/auth'
+import { createApprovalGate, type PermissionStore } from 'loopzero-agents/auth'
 
 import type { PersonReply } from './exec-approval.js'
 

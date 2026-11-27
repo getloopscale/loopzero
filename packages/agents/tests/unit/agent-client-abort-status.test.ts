@@ -11,7 +11,7 @@ import { AgentClient } from '../../src/client/agent-client.js'
  * not, a first-turn Esc/Ctrl-C left `status` on `'streaming'` forever — a spinner that never stops
  * and a surface the user cannot type into. Mandatory Codex-parity control, so it is not a corner.
  *
- * The fix shipped in db67da7b (2026-07-18, first released in `@getloopscale/loopzero-agents@0.44.5`) with no test.
+ * The fix shipped in db67da7b (2026-07-18, first released in `loopzero-agents@0.44.5`) with no test.
  * These are the regression tests it should have had: a fix nothing pins is a fix waiting to be
  * refactored away.
  */

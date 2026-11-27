@@ -7,16 +7,16 @@ import { chmodSync, existsSync, readFileSync, realpathSync, statSync } from 'nod
 import { resolve } from 'node:path'
 
 // Imported from the SDK directly, not from this package's own barrel: these files now LIVE in
-// `@getloopscale/loopzero-agents`, so `from '@getloopscale/loopzero-agents'` would be a package self-reference (and a cycle
+// `loopzero-agents`, so `from 'loopzero-agents'` would be a package self-reference (and a cycle
 // through `src/index.ts`). The barrel re-exports the same SDK symbols for consumers; inside the
 // package we reach the source.
-import { resolveTrustPosture } from '@getloopscale/loopzero-sdk'
-import type { TrustPosture } from '@getloopscale/loopzero-sdk'
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
-import { atomicWriteJson, withFileLock } from '@getloopscale/loopzero-sdk/persistence'
+import { resolveTrustPosture } from 'loopzero-sdk'
+import type { TrustPosture } from 'loopzero-sdk'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
+import { atomicWriteJson, withFileLock } from 'loopzero-sdk/persistence'
 
 import { ensureSecureDir } from '../hooks/secure-store.js'
-// These modules moved from `loopzero` into `@getloopscale/loopzero-agents`, and this package enforces an
+// These modules moved from `loopzero` into `loopzero-agents`, and this package enforces an
 // invariant the web package does not: no exported error class extends plain `Error`. A class
 // outside the `LoopZeroAgentError` hierarchy is invisible to `isTransientError` and to any
 // consumer catching `instanceof LoopZeroAgentError` — the exact defect U-11 measured across ten

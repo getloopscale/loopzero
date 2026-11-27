@@ -1,4 +1,4 @@
-import type { RunEvent } from '@getloopscale/loopzero-sdk'
+import type { RunEvent } from 'loopzero-sdk'
 
 /**
  * M82 — per-turn, per-server MCP health.

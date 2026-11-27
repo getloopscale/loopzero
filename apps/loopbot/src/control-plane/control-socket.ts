@@ -5,8 +5,8 @@ import {
   type DevicePairing,
   type SocketOutcome,
   type SocketVerdict,
-} from '@getloopscale/loopzero-agents/control'
-import { bearerCheck, MIN_BEARER_TOKEN_LENGTH } from '@getloopscale/loopzero-http/guards'
+} from 'loopzero-agents/control'
+import { bearerCheck, MIN_BEARER_TOKEN_LENGTH } from 'loopzero-http/guards'
 
 import { formatUsageLine, type TurnUsage, usageFrameFields } from '../usage/turn-usage.js'
 import type { ControlSessions } from './control-sessions.js'

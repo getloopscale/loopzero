@@ -1,8 +1,8 @@
 import { homedir } from 'node:os'
 
-import type { CompiledWiring } from '@getloopscale/loopzero-agents'
-import { CLAUDE_HOOK_EVENT_ALIASES } from '@getloopscale/loopzero-agents/hooks'
-import type { InlineSkill } from '@getloopscale/loopzero-sdk'
+import type { CompiledWiring } from 'loopzero-agents'
+import { CLAUDE_HOOK_EVENT_ALIASES } from 'loopzero-agents/hooks'
+import type { InlineSkill } from 'loopzero-sdk'
 
 import type { EffectiveConfig, TrustPosture } from '../config/index.js'
 import { projectSourceAllowed } from '../config/project-source.js'

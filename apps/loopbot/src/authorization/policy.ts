@@ -1,5 +1,5 @@
-import { senderKey } from '@getloopscale/loopzero-gateway'
-import type { PlatformName } from '@getloopscale/loopzero-gateway'
+import { senderKey } from 'loopzero-gateway'
+import type { PlatformName } from 'loopzero-gateway'
 
 /** The key an owner or a sender is compared by; the gateway's, which folds e-mail addresses to lower case (EC-4). */
 export { senderKey }

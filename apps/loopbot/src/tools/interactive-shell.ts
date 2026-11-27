@@ -2,9 +2,9 @@ import { randomBytes } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 
-import type { InteractiveBackend } from '@getloopscale/loopzero-agents/interactive'
-import { createConfinedPtyBackend, probeConfinement } from '@getloopscale/loopzero-sdk-pty'
-import type { ConfinedPtyBackendOptions } from '@getloopscale/loopzero-sdk-pty'
+import type { InteractiveBackend } from 'loopzero-agents/interactive'
+import { createConfinedPtyBackend, probeConfinement } from 'loopzero-sdk-pty'
+import type { ConfinedPtyBackendOptions } from 'loopzero-sdk-pty'
 
 import { offToolLine } from './tool-settings.js'
 import type { ToolSettings } from './tool-settings.js'

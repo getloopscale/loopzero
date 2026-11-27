@@ -31,7 +31,7 @@
  * })
  * ```
  *
- * `@getloopscale/loopzero-plugin-email` gives you the same thing with a provider contract, if you would rather not
+ * `loopzero-plugin-email` gives you the same thing with a provider contract, if you would rather not
  * bind to one vendor.
  */
 export interface DeliveryMessage {

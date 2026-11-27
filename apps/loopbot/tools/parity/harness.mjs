@@ -46,7 +46,7 @@ function git(args) {
 function versions() {
   const own = JSON.parse(readFileSync(join(APP_DIR, 'package.json'), 'utf8'))
   const dep = (name) => own.dependencies[name]
-  return { loopbot: own.version, '@getloopscale/loopzero-sdk': dep('@getloopscale/loopzero-sdk'), '@getloopscale/loopzero-gateway': dep('@getloopscale/loopzero-gateway'), '@getloopscale/loopzero-agents': dep('@getloopscale/loopzero-agents'), node: process.version }
+  return { loopbot: own.version, 'loopzero-sdk': dep('loopzero-sdk'), 'loopzero-gateway': dep('loopzero-gateway'), 'loopzero-agents': dep('loopzero-agents'), node: process.version }
 }
 
 async function startProcess(home, env) {

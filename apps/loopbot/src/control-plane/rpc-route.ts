@@ -1,5 +1,5 @@
-import type { DevicePairing } from '@getloopscale/loopzero-agents/control'
-import { bearerCheck } from '@getloopscale/loopzero-http/guards'
+import type { DevicePairing } from 'loopzero-agents/control'
+import { bearerCheck } from 'loopzero-http/guards'
 import type { PartialHandler } from './http-dispatch.js'
 
 /** The path prefix of the opt-in HTTP form of control-plane methods (OC-128). */

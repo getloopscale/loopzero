@@ -1,8 +1,8 @@
-import { BasePlatformAdapter } from '@getloopscale/loopzero-gateway'
-import type { MessageEvent, OutboundMessage, PlatformName, SendResult } from '@getloopscale/loopzero-gateway'
-import { FakeAgent } from '@getloopscale/loopzero-agents/testing'
-import type { SdkMessage } from '@getloopscale/loopzero-agents/bridge'
-import type { SdkFrame } from '@getloopscale/loopzero-agents/testing'
+import { BasePlatformAdapter } from 'loopzero-gateway'
+import type { MessageEvent, OutboundMessage, PlatformName, SendResult } from 'loopzero-gateway'
+import { FakeAgent } from 'loopzero-agents/testing'
+import type { SdkMessage } from 'loopzero-agents/bridge'
+import type { SdkFrame } from 'loopzero-agents/testing'
 
 import type { TurnMessage } from '../src/agent-port.js'
 
@@ -131,7 +131,7 @@ export async function waitFor(
   }
 }
 
-export type { FakeTimelineEvent, FakeTurn, SdkFrame } from '@getloopscale/loopzero-agents/testing'
+export type { FakeTimelineEvent, FakeTurn, SdkFrame } from 'loopzero-agents/testing'
 export { FakeAgent }
 
 /** The model's thinking: the presenter drops it from a chat reply. */

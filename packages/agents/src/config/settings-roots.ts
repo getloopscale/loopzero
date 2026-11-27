@@ -9,8 +9,8 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
-import type { PermissionRule } from '@getloopscale/loopzero-sdk'
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import type { PermissionRule } from 'loopzero-sdk'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 import { FOREIGN_KEY_DECISIONS } from './settings-file.js'
 import { permissionRulesFromSettings } from './settings-permissions.js'

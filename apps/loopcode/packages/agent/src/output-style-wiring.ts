@@ -6,7 +6,7 @@
  * through it means constructing one. Here the question is a pure function of a name and two roots.
  *
  * #1925 — the LOADER and the composition are the framework's (`loadOutputStyle`, `applyOutputStyle`
- * from `@getloopscale/loopzero-agents/config`): `.claude/output-styles/*.md` under the project and the home, the
+ * from `loopzero-agents/config`): `.claude/output-styles/*.md` under the project and the home, the
  * project winning, `keep-coding-instructions` defaulting to false. What stays here is the product
  * decision the framework refuses to make for everyone: the framework THROWS for a configured style
  * no file backs, because a silent fallback hides a style that had no effect; this product takes the
@@ -19,7 +19,7 @@ import {
   loadOutputStyle,
   OutputStyleError,
   type OutputStyle,
-} from '@getloopscale/loopzero-agents/config'
+} from 'loopzero-agents/config'
 
 import { BASE_INSTRUCTIONS } from './context/index.js'
 

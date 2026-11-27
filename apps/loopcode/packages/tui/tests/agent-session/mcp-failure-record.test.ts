@@ -3,7 +3,7 @@
  *
  * ## What this file tests now
  *
- * The map, the per-turn clear and the deduplication moved to `@getloopscale/loopzero-agents/mcp-health` (M82) and
+ * The map, the per-turn clear and the deduplication moved to `loopzero-agents/mcp-health` (M82) and
  * are covered where they live, plus once through the sink in `mcp-failure-sink.test.ts`. Repeating
  * them here would be testing the framework from a consumer, which pins nothing this product owns.
  *

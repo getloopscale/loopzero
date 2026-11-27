@@ -195,7 +195,7 @@ in § Measured - Next.js side, metrics 1-3 - so the comparison this paragraph de
 least code here, is not what the diff showed.
 
 **The three-target criteria cannot be exercised in this repository.** The Tauri and TUI lines need
-`@getloopscale/loopzero-tui` and `@getloopscale/loopzero-ui`, which live outside it (`docs/program/three-target-parity.md`
+`loopzero-tui` and `loopzero-ui`, which live outside it (`docs/program/three-target-parity.md`
 records the same limit). What settles them is the north-star app
 (`.claude/rules/northstar-app.md`), which does not exist yet.
 
@@ -696,8 +696,8 @@ Everything § What is still unmeasured recorded still holds, and the fix moved n
   touches, which is the builder.
 - **Neither application is committed** under `docs/program/evidence/j5-multi-step/`. The gap
   § Evidence names is open here for the second time, and now for a third document.
-- **The three-target criteria still cannot be exercised** in this repository: `@getloopscale/loopzero-tui` and
-  `@getloopscale/loopzero-ui` live outside it, and this journey was counted against the Web path alone.
+- **The three-target criteria still cannot be exercised** in this repository: `loopzero-tui` and
+  `loopzero-ui` live outside it, and this journey was counted against the Web path alone.
 
 ## The deliberately broken state
 

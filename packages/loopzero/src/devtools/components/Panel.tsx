@@ -9,6 +9,7 @@ import { useDevtoolsContext } from '../hooks/useDevtoolsContext.js'
 import type { DevtoolsTab } from '../shared.js'
 import { tokens } from '../styles/tokens.js'
 
+import { LoopZeroLogo } from './LoopZeroLogo.js'
 import { ActionsTab } from './Tabs/ActionsTab.js'
 import { AgentsTab } from './Tabs/AgentsTab.js'
 import { CsrfReadinessTab } from './Tabs/CsrfReadinessTab.js'
@@ -16,7 +17,6 @@ import { ErrorsTab } from './Tabs/ErrorsTab.js'
 import { RequestsTab } from './Tabs/RequestsTab.js'
 import { RoutesTab } from './Tabs/RoutesTab.js'
 import { SettingsTab } from './Tabs/SettingsTab.js'
-import { LoopZeroLogo } from './LoopZeroLogo.js'
 
 const TABS: DevtoolsTab[] = [
   'requests',

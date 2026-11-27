@@ -15,7 +15,7 @@
  * - `compileAgentDefinition` produces `{ systemPrompt, model, tools, agents:{}, stream:true }`
  *   — the same shape `compileAgent` produces for the decorator path (convergence).
  */
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import type { CustomTool } from 'loopzero-sdk'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import { z } from 'zod'
 
@@ -41,7 +41,7 @@ describe('defineAgent (M2)', () => {
   })
 
   it('test_defineAgent_tools_accepts_sdk_CustomTool (issue #81)', () => {
-    // `defineAgentTool` (loopzero/server) and every `@getloopscale/loopzero-sdk-tools` factory return the
+    // `defineAgentTool` (loopzero/server) and every `loopzero-sdk-tools` factory return the
     // SDK `CustomTool`. The `tools` field MUST accept it — the runtime already routes it
     // (buildSdkTools), so the type contract has to agree or the documented pattern
     // `defineAgent({ tools: [defineAgentTool(...)] })` fails `tsc`.
@@ -52,7 +52,7 @@ describe('defineAgent (M2)', () => {
   })
 
   it('preserves symbol-keyed tool metadata through compile (a2a subagent credential sink)', () => {
-    // A `@getloopscale/loopzero-sdk/a2a` SubAgent installs its credential-inheritance sink under a `Symbol.for` key.
+    // A `loopzero-sdk/a2a` SubAgent installs its credential-inheritance sink under a `Symbol.for` key.
     // `compileAgentDefinition` must carry symbol-keyed props onto the compiled tool — copying only the
     // 4 known fields drops the sink, so the SDK runtime can't hand the parent's apiKey to the child
     // (child fails with `provider_unresolved` / "(no response)"). Regression for the a2a-in-adapter path.

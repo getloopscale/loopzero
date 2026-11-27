@@ -66,7 +66,7 @@
  * Not measured, and therefore not claimed: user scope. A `~/.claude/settings.json` under an isolated
  * HOME produced 0 fires and 0 prompts, which three different explanations fit equally well.
  */
-import { LoopZeroAgentError } from '@getloopscale/loopzero-agents'
+import { LoopZeroAgentError } from 'loopzero-agents'
 // Both from `/config`: `PermissionRule` is re-exported there and NOT from the root barrel, which
 // the framework's own `names nothing a consumer cannot import` gate measured on 2026-09-12.
 import {
@@ -74,9 +74,9 @@ import {
   type PermissionRule,
   type ReadSettingsFileOptions,
   type SettingsFileRead,
-} from '@getloopscale/loopzero-agents/config'
+} from 'loopzero-agents/config'
 
-import { CLAUDE_HOOK_EVENT_ALIASES, parseClaudeHooks } from '@getloopscale/loopzero-agents/hooks'
+import { CLAUDE_HOOK_EVENT_ALIASES, parseClaudeHooks } from 'loopzero-agents/hooks'
 import { DEFAULT_HOOK_TIMEOUT_MS as DEFAULT_HOOK_TIMEOUT_MS_OURS } from '../hooks/hooks-spec.js'
 
 /** Raised when `settings.json` carries a shape the SDK's own read of the same file would reject. */
@@ -288,7 +288,7 @@ function normaliseHooks(
 
   if (delivery === 'sdk') {
     // Measured 2026-09-12 down the whole chain: `FOREIGN_SURFACES` is
-    // `['skills','subagents','plugins','commands']` with no `hooks`, and `@getloopscale/loopzero-sdk@5.5.0`'s
+    // `['skills','subagents','plugins','commands']` with no `hooks`, and `loopzero-sdk@5.5.0`'s
     // `adaptersForSurface` admits a narrowed compat source only when `wanted.some((s) => s ===
     // surface)`. So `.claude/` never enters `projectConfigRoots(cwd, …, 'hooks')` and a hook written
     // there is loaded by nobody.

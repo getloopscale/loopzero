@@ -1,5 +1,5 @@
 /**
- * `@getloopscale/loopzero-agents/pty` still resolves, and every member of it explains the move (#460).
+ * `loopzero-agents/pty` still resolves, and every member of it explains the move (#460).
  *
  * The backend left this package because its native install step was paid by every application,
  * including the ones that never open a terminal. Removing the subpath outright would have handed an
@@ -7,7 +7,7 @@
  * search for. The stub spends the same break on a sentence.
  *
  * The measurement that decided this was NOT "one consumer in the monorepo" — a repository grep
- * cannot see anyone who ran `npm i @getloopscale/loopzero-agents` and imported the subpath, which is exactly the
+ * cannot see anyone who ran `npm i loopzero-agents` and imported the subpath, which is exactly the
  * population a break lands on. Same blindness that let a broken install sit behind 5000 green tests
  * one layer over.
  */
@@ -27,21 +27,21 @@ describe('the pty subpath after the move', () => {
     } catch (e) {
       message = (e as Error).message
     }
-    expect(message).toContain('@getloopscale/loopzero-agents-pty')
+    expect(message).toContain('loopzero-agents-pty')
     expect(message).toContain('npm install')
     // The diff, so a reader does not have to work out what changed.
-    expect(message).toContain("from '@getloopscale/loopzero-agents-pty'")
+    expect(message).toContain("from 'loopzero-agents-pty'")
   })
 
   it('does NOT reintroduce the dependency it exists to have removed', async () => {
-    // A shim that imported `@getloopscale/loopzero-sdk-pty` to "keep working" would undo the entire change. This
+    // A shim that imported `loopzero-sdk-pty` to "keep working" would undo the entire change. This
     // is the assertion that makes the stub safe rather than a compromise.
     const source = (await import('node:fs')).readFileSync(
       new URL('../../src/pty-entry.ts', import.meta.url),
       'utf-8',
     )
-    expect(source).not.toMatch(/from '@getloopscale\/loopzero-sdk-pty'/)
-    expect(source).not.toMatch(/import\(['"]@getloopscale\/loopzero-sdk-pty/)
+    expect(source).not.toMatch(/from 'loopzero-sdk-pty'/)
+    expect(source).not.toMatch(/import\(['"]loopzero-sdk-pty/)
   })
 
   it('fails on USE, not on import, so a re-export of the path does not break', async () => {

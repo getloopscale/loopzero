@@ -1,6 +1,6 @@
 import { PassThrough } from 'node:stream'
 
-import type { DockerRunner } from '@getloopscale/loopzero-agents/sandbox'
+import type { DockerRunner } from 'loopzero-agents/sandbox'
 import { describe, expect, it } from 'vitest'
 
 import { UsageError } from '../src/cli-args.js'

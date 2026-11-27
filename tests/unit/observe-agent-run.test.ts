@@ -12,8 +12,8 @@ import type {
  * 0 of 4: no production file created an agent span at all.
  *
  * They are emitted here rather than inside the agent loop because `packages/agents`
- * cannot reach the adapter: its dependencies are `@getloopscale/loopzero-presenter`,
- * `@getloopscale/loopzero-sdk`, `@getloopscale/loopzero-sdk-pty` and `@getloopscale/loopzero-sdk-tools`, and
+ * cannot reach the adapter: its dependencies are `loopzero-presenter`,
+ * `loopzero-sdk`, `loopzero-sdk-pty` and `loopzero-sdk-tools`, and
  * `ObservabilityAdapter` lives under `packages/loopzero/src/server/`. Instrumenting the
  * loop would mean inverting the package graph.
  *

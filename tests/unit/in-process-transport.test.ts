@@ -5,7 +5,7 @@
  * HITL pending-map so `approve(id, decision)` resolves a parked approval.
  */
 import { describe, expect, it } from 'vitest'
-import type { WireMessage as UIMessage, WireChunk as UIMessageChunk } from '@getloopscale/loopzero-presenter/wire'
+import type { WireMessage as UIMessage, WireChunk as UIMessageChunk } from 'loopzero-presenter/wire'
 
 import {
   InProcessTransport,

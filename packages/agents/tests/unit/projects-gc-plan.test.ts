@@ -11,7 +11,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { encodeProjectDir, legacyTranscriptPath, transcriptPath } from '@getloopscale/loopzero-sdk/persistence'
+import { encodeProjectDir, legacyTranscriptPath, transcriptPath } from 'loopzero-sdk/persistence'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { GCFloorError, planProjectsGC, type ProjectsGCFs } from '../../src/session/index.js'

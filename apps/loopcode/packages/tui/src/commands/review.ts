@@ -1,11 +1,11 @@
 import { homedir } from 'node:os'
 
-import { Agent } from '@getloopscale/loopzero-agents'
+import { Agent } from 'loopzero-agents'
 
 import { resolveCredentialForModel } from '@loopcode/agent/auth'
 import { resolveEffectiveConfig } from '@loopcode/agent/config'
-import { createShutdown, DEFAULT_WATCHDOG_MS } from '@getloopscale/loopzero-agents/commands'
-import type { Shutdown } from '@getloopscale/loopzero-agents/commands'
+import { createShutdown, DEFAULT_WATCHDOG_MS } from 'loopzero-agents/commands'
+import type { Shutdown } from 'loopzero-agents/commands'
 import { createReviewAgent } from '@loopcode/agent/review'
 import { runReview } from '@loopcode/agent/review'
 import type { ToastPayload } from '../screen-types.js'

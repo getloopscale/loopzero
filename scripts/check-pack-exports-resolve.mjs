@@ -36,7 +36,7 @@
  * ## Where it runs, and why not in `check:all`
  *
  * It packs, and `check:all` runs through `run-p` beside a suite that packs too —
- * `@getloopscale/loopzero-agents`' `test_the_list_reaches_the_packed_tarball` builds its own tarball. Measured
+ * `loopzero-agents`' `test_the_list_reaches_the_packed_tarball` builds its own tarball. Measured
  * 2026-09-15: with both packing at once that test went from passing alone to timing out at its 30s
  * budget, having taken 42s. The repair is not to widen somebody else's timeout so a new gate fits;
  * it is to put the gate where packing is already serial. It runs in `release.yml` after the build,

@@ -1,6 +1,6 @@
 import { resolve } from 'node:path'
 
-import type { Plugin, PreToolCallContext } from '@getloopscale/loopzero-sdk'
+import type { Plugin, PreToolCallContext } from 'loopzero-sdk'
 
 import { isWithin, resolveRealPath } from './real-path.js'
 import type { ToolScope } from './tool-scope.js'

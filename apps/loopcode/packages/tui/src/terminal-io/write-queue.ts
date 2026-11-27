@@ -1,9 +1,9 @@
-import { createWriteQueue } from '@getloopscale/loopzero-tui/terminal'
+import { createWriteQueue } from 'loopzero-tui/terminal'
 
 /**
  * THE write queue for this application (B-104).
  *
- * The implementation moved to `@getloopscale/loopzero-tui/terminal`, where it is a factory rather than
+ * The implementation moved to `loopzero-tui/terminal`, where it is a factory rather than
  * module-level state — correct for a library, since two consumers in one process must not serialise
  * against each other. An application has one of everything, so the instance belongs here, at the
  * only place that can guarantee there is exactly one.

@@ -1,4 +1,4 @@
-import { GatewayRunner, maskSecrets, redactSecrets } from '@getloopscale/loopzero-gateway'
+import { GatewayRunner, maskSecrets, redactSecrets } from 'loopzero-gateway'
 import type {
   BasePlatformAdapter,
   BuiltChannel,
@@ -6,7 +6,7 @@ import type {
   GatewayHandler,
   GatewayHook,
   PlatformName,
-} from '@getloopscale/loopzero-gateway'
+} from 'loopzero-gateway'
 
 /** One platform the assistant serves. `build` runs once, at start, and may throw: that platform is then left out. */
 export interface ChannelAssistantChannel {

@@ -2,7 +2,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { atomicWriteJson } from '@getloopscale/loopzero-sdk/persistence'
+import { atomicWriteJson } from 'loopzero-sdk/persistence'
 
 /**
  * Device pairing for a control surface: the owner issues a short-lived setup code, a device redeems

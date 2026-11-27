@@ -1,7 +1,7 @@
 /**
  * @Throttle() + @SkipThrottle() — NestJS-style rate limiting decorators.
  *
- * Thin bridge over @getloopscale/loopzero-plugin-rate-limit. These decorators store
+ * Thin bridge over loopzero-plugin-rate-limit. These decorators store
  * metadata that the rate-limit plugin reads at request time to override
  * or skip the global throttle config per route/controller.
  *

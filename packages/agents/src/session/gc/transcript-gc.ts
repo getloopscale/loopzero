@@ -1,7 +1,7 @@
 import { rmSync } from 'node:fs'
 
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
-import { legacyTranscriptPath, transcriptPath, transcriptRoot } from '@getloopscale/loopzero-sdk/persistence'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
+import { legacyTranscriptPath, transcriptPath, transcriptRoot } from 'loopzero-sdk/persistence'
 
 import { listSessions, protectedTranscriptPaths, transcriptOf } from '../session-lifecycle.js'
 

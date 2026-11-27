@@ -1,4 +1,4 @@
-import { createSessionStore, type SessionStore } from '@getloopscale/loopzero-agents/control'
+import { createSessionStore, type SessionStore } from 'loopzero-agents/control'
 
 import type { TurnAgent } from '../agent-port.js'
 import { runSessionTurn } from './session-turn.js'

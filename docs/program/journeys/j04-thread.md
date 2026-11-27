@@ -204,7 +204,7 @@ side pays for a database and ours pays for identity, and the report must show bo
 netting them into one.
 
 **The three-target criteria cannot be exercised in this repository.** The Tauri and TUI lines need
-`@getloopscale/loopzero-tui` and `@getloopscale/loopzero-ui`, which live outside it (`docs/program/three-target-parity.md`
+`loopzero-tui` and `loopzero-ui`, which live outside it (`docs/program/three-target-parity.md`
 records the same limit). What settles them is the north-star app
 (`.claude/rules/northstar-app.md`), which does not exist yet.
 
@@ -272,7 +272,7 @@ false. The decision behind the change is recorded at
 
 | Side | Under test |
 | --- | --- |
-| LoopZero | worktree at `98fb281a2` on `workspace` for every source claim. The measured app runs the **published** packages a scaffolded app installs today: `create-loopzero@1.23.8`, `loopzero@0.48.14`, `@getloopscale/loopzero-agents@10.1.0`, `@getloopscale/loopzero-sdk@4.53.1` (real, not mocked), `@getloopscale/loopzero-ui@1.4.1`, `zod@4.4.3`, React 19.2.8, Node 22.22.2 |
+| LoopZero | worktree at `98fb281a2` on `workspace` for every source claim. The measured app runs the **published** packages a scaffolded app installs today: `create-loopzero@1.23.8`, `loopzero@0.48.14`, `loopzero-agents@10.1.0`, `loopzero-sdk@4.53.1` (real, not mocked), `loopzero-ui@1.4.1`, `zod@4.4.3`, React 19.2.8, Node 22.22.2 |
 | Next.js | `next@16.3.1`, `ai@7.0.70`, `@ai-sdk/react@4.0.73`, `zod@4.4.3`, React 19.2.8, Node 22.22.2 — the same set J1, J3, J5, J6 and J9 measured against. `tsc --noEmit` is clean on the finished app |
 | The model | one local server on Ollama's port, byte-identical for both sides — see § The instrument |
 
@@ -304,7 +304,7 @@ therefore part of the official example, and it is counted.
 
 ### The baselines, declared
 
-**LoopZero.** The output of the **published scaffolder**, `npx create-loopzero@latest tk-thread --yes
+**LoopZero.** The output of the **published scaffolder**, `npx create-loopzero@latest lz-thread --yes
 --use-pnpm --disable-git`, committed untouched. This departs from the convention J9 recorded — copying
 `packages/create-loopzero/templates/default/` by hand with the three renames — and the departure is
 deliberate: this journey needed the app to *run*, which needs an install, and running the real scaffolder
@@ -344,7 +344,7 @@ format lives outside this repository". That second step is what did not hold. Th
 packages/agents/src/persistence-entry.ts:19
 export {
   … loadJsonl, … transcriptPath, transcriptRoot, …
-} from '@getloopscale/loopzero-sdk/persistence'
+} from 'loopzero-sdk/persistence'
 ```
 
 along with `TranscriptMessage` and `TranscriptBlock` as types (`packages/agents/src/persistence-entry.ts:55`),
@@ -407,7 +407,7 @@ export function pinnedTransport(api: string, threadId: string): AgentTransport {
 
 ```ts
 // server/routes/thread-history.ts (new, 27)
-import { loadJsonl, transcriptPath, type TranscriptMessage } from '@getloopscale/loopzero-agents/persistence'
+import { loadJsonl, transcriptPath, type TranscriptMessage } from 'loopzero-agents/persistence'
 import { route } from 'loopzero/server/define'
 import { z } from 'zod'
 
@@ -439,7 +439,7 @@ export const GET = route()
 ```diff
 --- a/app/hooks/use-transcript.ts   (edited, +15 -3)
 +++ b/app/hooks/use-transcript.ts
- import { type UIMessage } from '@getloopscale/loopzero-ui'
+ import { type UIMessage } from 'loopzero-ui'
 +import { useEffect, useMemo, useState } from 'react'
  import { useAgent } from 'loopzero/client'
 
@@ -581,10 +581,10 @@ theirs. Counting them gives 17 and 16, and starts measuring the runtime rather t
 
 ### The instrument, and why this journey could be run without credits
 
-**The model.** `@getloopscale/loopzero-sdk@4.53.1` ships an `ollama` provider profile with `authType: "none"` and
+**The model.** `loopzero-sdk@4.53.1` ships an `ollama` provider profile with `authType: "none"` and
 `baseUrl: "http://localhost:11434/v1"` (`dist/provider-catalog.json`); its native client strips the
 trailing `/v1` and speaks Ollama's own `POST /api/chat` NDJSON protocol
-(read from the installed `@getloopscale/loopzero-sdk@4.53.1`, whose `OllamaNativeClient` normalizes the base URL and
+(read from the installed `loopzero-sdk@4.53.1`, whose `OllamaNativeClient` normalizes the base URL and
 posts to `/api/chat`; it lives outside this repository and therefore carries no `file:line` here). A ~130-line local server on that port answering both that protocol **and** the OpenAI
 chat-completions shape at `/v1/chat/completions` is a complete model for both stacks at once: LoopZero
 reaches it as `.model('ollama/llama3.2')` through `mountAgent` → `streamAgentUIMessages` → the real SDK,
@@ -623,7 +623,7 @@ transcripts.
 | 3 | the identifier sent after the reload equals the one sent before, read from the request | **passes.** Read from disk rather than from the client: both turns landed in one transcript, `.data/agent-sessions/projects/<encoded-cwd>/7897470a-….jsonl`, whose name is the `?thread=` value the URL carried across the reload | **passes.** Both turns landed in `.chats/a6EJxjH4JoeoI4bm.json`, whose name is the `id` the route read out of the request body |
 | 4 | history survives clearing all browser storage for the origin | **passes.** `localStorage`, `sessionStorage`, cookies, IndexedDB and the Cache API all cleared, then a cache-ignoring reload: both turns still rendered. The id survives because it is in the URL, which is the reason judgement 3 of the section above chose the URL over `localStorage` | **passes.** Same clear, same reload, same result — the id is a path segment |
 | 5 | two threads do not bleed, by set intersection over message ids | **passes.** `['362a…','a024…','e282…','0733…']` against `['78a6…','ff92…']`, intersection empty; the second thread rendered only its own marker `ECHO-55178` | **passes — after the fix on the guide's own page.** With `generateMessageId`: `['EljX…','msg-dvjU…','jcHv…','msg-dc0W…']` against `['PCIc…','msg-yHFn…']`, intersection empty. Without it, the intersection is `{''}` and the criterion fails |
-| 6-8 | Web, Tauri, TUI | **Web exercised.** Tauri and TUI **not exercisable here** — they need `@getloopscale/loopzero-tui` and `@getloopscale/loopzero-ui`, which live outside this repository | **not applicable** — a Next.js app has one target |
+| 6-8 | Web, Tauri, TUI | **Web exercised.** Tauri and TUI **not exercisable here** — they need `loopzero-tui` and `loopzero-ui`, which live outside this repository | **not applicable** — a Next.js app has one target |
 
 ### What the fifth metric found, and it is a fifth of something
 
@@ -730,7 +730,7 @@ cannot be run: the whole diff exists to stop the id from changing.
 did not create it. **Open for the sixth time**, after J1, J3, J5, J6 and J9.
 
 **The three-target criteria cannot be exercised in this repository.** The Tauri and TUI lines need
-`@getloopscale/loopzero-tui` and `@getloopscale/loopzero-ui`, which live outside it (`docs/program/three-target-parity.md` records the
+`loopzero-tui` and `loopzero-ui`, which live outside it (`docs/program/three-target-parity.md` records the
 same limit). What settles them is the north-star app (`.claude/rules/northstar-app.md`), which does not
 exist yet.
 
@@ -748,7 +748,7 @@ whether anything schedules it was not read. It decides how often a live thread i
 - getloopscale/loopzero#395 — agent transcripts land in git: the template ignores `data/`, the framework
   writes `.data/`, and a code comment asserts the protection that is missing
 - getloopscale/loopzero#396 — the pristine scaffold fails `tsc` again, in `app/hooks/use-transcript.ts`
-  against `@getloopscale/loopzero-ui@1.4.1`; #80 closed the same class one file over
+  against `loopzero-ui@1.4.1`; #80 closed the same class one file over
 - getloopscale/loopzero#397 — `create-loopzero` reports a successful install as a failure, because the template
   declares `onlyBuiltDependencies` where pnpm 10+ no longer reads it
 - getloopscale/loopzero#398 — `.env.example` documents `LLM_MODEL`, which is read nowhere

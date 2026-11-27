@@ -127,7 +127,7 @@ const TECHNICAL = new Set([
   'aci', // agent-computer interface
   'ecma', // ECMAScript
   'cnpj', // the Brazilian company registry id — same reason as cpf
-  'noir', // a theme name shipped by @getloopscale/loopzero-ui
+  'noir', // a theme name shipped by loopzero-ui
   'correlator', // the tool-card correlator
   'crm', // customer relationship management
   'consolas', // the font, in a font stack

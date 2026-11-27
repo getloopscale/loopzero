@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
-import { serviceBackend, type ServiceBackend, UnsupportedPlatformError } from '@getloopscale/loopzero-host/service'
+import { serviceBackend, type ServiceBackend, UnsupportedPlatformError } from 'loopzero-host/service'
 
 import { loadConfiguration } from './config-file.js'
 import { LoopBotConfigError, describeError } from './control-plane/errors.js'

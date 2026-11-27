@@ -6,21 +6,21 @@
  * T4.1 — `--bare` transformation.
  *
  * Applied AFTER the default template is copied. Removes:
- *   - `@getloopscale/loopzero-ui` from `package.json` dependencies (LoopZeroUI bundled components)
- *   - `@getloopscale/loopzero-sdk` from `package.json` dependencies (agent SDK — see below)
- *   - `@getloopscale/loopzero-agents` from `package.json` dependencies (only agents/chat.ts used it)
+ *   - `loopzero-ui` from `package.json` dependencies (LoopZeroUI bundled components)
+ *   - `loopzero-sdk` from `package.json` dependencies (agent SDK — see below)
+ *   - `loopzero-agents` from `package.json` dependencies (only agents/chat.ts used it)
  *   - `app/page.tsx` agent-surface content (replaces with Hello LoopZero)
  *   - `src/server/agents/` (the demo agent, its hooks, skills, tools and prompts)
  *   - `src/app/page.test.tsx` (tests the chat page; replaced with a test of the Hello page)
  *   - tailwind* + postcss* from devDependencies, `@tailwindcss/vite` included
- *     (toolchain cleanup — only the @getloopscale/loopzero-ui-driven surface needs it)
+ *     (toolchain cleanup — only the loopzero-ui-driven surface needs it)
  *   - `tailwind.config.ts` + `postcss.config.js` when a template ships them.
  *     The default template does NOT: Tailwind v4 is configured by the framework
- *     when it detects `@getloopscale/loopzero-ui` + `@tailwindcss/vite`, so there is no config
+ *     when it detects `loopzero-ui` + `@tailwindcss/vite`, so there is no config
  *     file to maintain. The removals stay for templates that predate v4.
  *
  * Why SDK removal is in --bare:
- *   `--bare` drops the demo agent, and `@getloopscale/loopzero-sdk` is the runtime only that
+ *   `--bare` drops the demo agent, and `loopzero-sdk` is the runtime only that
  *   agent needs. Shipping it in a scaffold with no agent is a dependency the
  *   app never imports. (It is published — the removal is about scope, not
  *   availability.)
@@ -39,7 +39,7 @@ const HELLO_PAGE = `export default function Page() {
 }
 `
 
-// The default `page.test.tsx` renders the chat page through `@getloopscale/loopzero-ui`, which --bare removes, so
+// The default `page.test.tsx` renders the chat page through `loopzero-ui`, which --bare removes, so
 // the bare app replaces it with a test of its own page. Server rendering keeps it in the default
 // `node` environment: no DOM library is needed to read one heading.
 const HELLO_PAGE_TEST = `import { renderToStaticMarkup } from 'react-dom/server'
@@ -54,8 +54,8 @@ describe('home page', () => {
 })
 `
 
-// --bare ships an unstyled shell: no @getloopscale/loopzero-ui Header, no styles.css import. Replaces the default
-// layout (which composes components/Header.tsx + imports @getloopscale/loopzero-ui, both dropped by --bare).
+// --bare ships an unstyled shell: no loopzero-ui Header, no styles.css import. Replaces the default
+// layout (which composes components/Header.tsx + imports loopzero-ui, both dropped by --bare).
 const BARE_LAYOUT = `import { Outlet } from 'react-router'
 
 export default function RootLayout() {
@@ -73,7 +73,7 @@ export function applyBareTransform(targetDir: string, options: BareTransformOpti
     throw new Error(`Forced transform failure: ${options._testForceError}`)
   }
 
-  // 1. Remove @getloopscale/loopzero-ui + @getloopscale/loopzero-sdk + tailwind toolchain from deps
+  // 1. Remove loopzero-ui + loopzero-sdk + tailwind toolchain from deps
   const pkgPath = join(targetDir, 'package.json')
   if (existsSync(pkgPath)) {
     interface PartialPackageJson {
@@ -83,13 +83,13 @@ export function applyBareTransform(targetDir: string, options: BareTransformOpti
     }
     const pkg = JSON.parse(readFileSync(pkgPath, 'utf-8')) as PartialPackageJson
     if (pkg.dependencies) {
-      delete pkg.dependencies['@getloopscale/loopzero-ui']
+      delete pkg.dependencies['loopzero-ui']
       // The SDK is the runtime of the demo agent, which --bare removes. A
       // scaffold with no agent should not carry the agent runtime.
-      delete pkg.dependencies['@getloopscale/loopzero-sdk']
+      delete pkg.dependencies['loopzero-sdk']
       // --bare removes the demo agent (agents/chat.ts), so its runtime dep
-      // (@getloopscale/loopzero-agents, imported only by that file) goes with it.
-      delete pkg.dependencies['@getloopscale/loopzero-agents']
+      // (loopzero-agents, imported only by that file) goes with it.
+      delete pkg.dependencies['loopzero-agents']
       // lucide-react ships with the LoopZeroUI surface; --bare doesn't render
       // any icons so it's safe to drop.
       delete pkg.dependencies['lucide-react']
@@ -97,7 +97,7 @@ export function applyBareTransform(targetDir: string, options: BareTransformOpti
       delete pkg.dependencies['@getloopscale/ui']
     }
     if (pkg.devDependencies) {
-      // Tailwind toolchain is only needed by the @getloopscale/loopzero-ui-driven default
+      // Tailwind toolchain is only needed by the loopzero-ui-driven default
       // surface. --bare ships unstyled Hello LoopZero; no Tailwind required.
       // `@tailwindcss/vite` is the entry the default template declares (v4 has
       // no config file or postcss step) — dropping `tailwindcss` without it
@@ -112,7 +112,7 @@ export function applyBareTransform(targetDir: string, options: BareTransformOpti
   }
 
   // 2. Replace app/page.tsx (Hello LoopZero) + app/layout.tsx (unstyled shell) — the defaults compose the chat
-  //    surface + import @getloopscale/loopzero-ui, which --bare drops.
+  //    surface + import loopzero-ui, which --bare drops.
   const pagePath = join(targetDir, 'src/app/page.tsx')
   if (existsSync(pagePath)) {
     writeScaffoldFile(pagePath, HELLO_PAGE)
@@ -128,14 +128,14 @@ export function applyBareTransform(targetDir: string, options: BareTransformOpti
   }
 
   // 3. Remove the agent: the whole `src/server/agents/` tree, not only `chat.ts`. Its hooks import
-  //    `@getloopscale/loopzero-agents` and its skills `@getloopscale/loopzero-sdk`, both removed from package.json above, so
+  //    `loopzero-agents` and its skills `loopzero-sdk`, both removed from package.json above, so
   //    leaving them failed the bare app's own `typecheck` (getloopscale/loopzero#1008). The tools and
   //    prompts typecheck, but they are agent code in an app that has no agent. `src/shared/agent.ts`
   //    is the agent's display metadata and goes with it.
   rmSync(join(targetDir, 'src/server/agents'), { recursive: true, force: true })
   rmSync(join(targetDir, 'src/shared/agent.ts'), { force: true })
 
-  // 3b. Remove the chat frontend surface — `app/{components,hooks,lib}/` (import @getloopscale/loopzero-ui) + the
+  // 3b. Remove the chat frontend surface — `app/{components,hooks,lib}/` (import loopzero-ui) + the
   //     `app/about/` example route (part of the chat demo). The Hello-LoopZero page references none of them.
   //     (The route surface — layout/page/error/… — is kept; page + layout are rewritten above.)
   for (const dir of ['src/app/components', 'src/app/hooks', 'src/app/lib', 'src/app/about']) {

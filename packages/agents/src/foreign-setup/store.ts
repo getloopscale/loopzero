@@ -13,8 +13,8 @@ import {
 } from 'node:fs'
 import { delimiter, join } from 'node:path'
 
-import type { InlineSkill } from '@getloopscale/loopzero-sdk'
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import type { InlineSkill } from 'loopzero-sdk'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 import { stringify as stringifyYaml } from 'yaml'
 
 import { loadMcpJson } from '../bridge/mcp-file.js'

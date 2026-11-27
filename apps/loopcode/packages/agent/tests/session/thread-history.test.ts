@@ -1,8 +1,8 @@
 /**
  * #70 — reading what a resumed session already contains.
  *
- * `readSessionMessages` published in `@getloopscale/loopzero-sdk@5.0.0-next.4` (getloopscale/loopzero-sdk#546). It is
- * reachable ONLY from the SDK: `@getloopscale/loopzero-agents@12.1.0` does not forward it, and the one function it
+ * `readSessionMessages` published in `loopzero-sdk@5.0.0-next.4` (getloopscale/loopzero-sdk#546). It is
+ * reachable ONLY from the SDK: `loopzero-agents@12.1.0` does not forward it, and the one function it
  * does export for this — `readThreadHistory` — returns the raw Claude-shaped transcript rows rather
  * than the display shape. So this module is the seam, and it is deliberately thin: it exists to keep
  * the SDK import in ONE file, so the layer boundary is a thing a reader can find.

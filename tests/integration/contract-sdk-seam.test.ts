@@ -1,6 +1,6 @@
 /**
  * M48 (ecosystem-integration-guarantee) T2.1 + T2.2 — the CONSUMER contract test for the
- * `loopzero ↔ @getloopscale/loopzero-sdk` seam. Mirrors the loopzero-ui seam recipe
+ * `loopzero ↔ loopzero-sdk` seam. Mirrors the loopzero-ui seam recipe
  * (`contract-getloopscale-ui-vite-plugin.test.ts`): exercise the REAL installed SDK (no mocks) and pin
  * exactly the surface loopzero binds, so a future SDK release that renames/removes a consumed symbol
  * fails HERE, in CI, instead of silently at an app's first agent request.
@@ -29,16 +29,16 @@ let sdkPresent = true
 let sdkEntry = ''
 let sdkVersion = ''
 try {
-  sdkEntry = consumerRequire.resolve('@getloopscale/loopzero-sdk')
+  sdkEntry = consumerRequire.resolve('loopzero-sdk')
   const pkg = JSON.parse(
-    readFileSync(consumerRequire.resolve('@getloopscale/loopzero-sdk/package.json'), 'utf8'),
+    readFileSync(consumerRequire.resolve('loopzero-sdk/package.json'), 'utf8'),
   ) as { version: string }
   sdkVersion = pkg.version
 } catch {
   sdkPresent = false
 }
 
-describe.skipIf(!sdkPresent)('contract: @getloopscale/loopzero-sdk seam surface loopzero binds (M48 T2.1)', () => {
+describe.skipIf(!sdkPresent)('contract: loopzero-sdk seam surface loopzero binds (M48 T2.1)', () => {
   it('test_sdk_exports_Agent_with_getOrCreate_and_registry', async () => {
     const sdk = await import(pathToFileURL(sdkEntry).href)
     expect(typeof sdk.Agent).toBe('function')
@@ -83,11 +83,11 @@ describe.skipIf(!sdkPresent)('contract: @getloopscale/loopzero-sdk seam surface 
     const consumerPkg = JSON.parse(readFileSync(CONSUMER_PKG, 'utf8')) as {
       peerDependencies: Record<string, string>
     }
-    const declared = consumerPkg.peerDependencies['@getloopscale/loopzero-sdk']
-    expect(declared, 'packages/loopzero must declare an @getloopscale/loopzero-sdk peer range').toBeTruthy()
+    const declared = consumerPkg.peerDependencies['loopzero-sdk']
+    expect(declared, 'packages/loopzero must declare an loopzero-sdk peer range').toBeTruthy()
     expect(
       satisfiesSdkRange(sdkVersion, declared),
-      `resolved @getloopscale/loopzero-sdk@${sdkVersion} does not satisfy packages/loopzero peer range ${declared}`,
+      `resolved loopzero-sdk@${sdkVersion} does not satisfy packages/loopzero peer range ${declared}`,
     ).toBe(true)
   })
 })

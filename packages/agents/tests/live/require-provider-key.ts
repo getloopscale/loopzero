@@ -1,5 +1,5 @@
 /**
- * The live suite's globalSetup. The guard now lives in the published `@getloopscale/loopzero-agents/testing`
+ * The live suite's globalSetup. The guard now lives in the published `loopzero-agents/testing`
  * entry; this file keeps the existing import paths and `vitest.live.config.ts` working.
  */
 import { requireProviderKeySetup } from '../../src/testing/provider-key.js'

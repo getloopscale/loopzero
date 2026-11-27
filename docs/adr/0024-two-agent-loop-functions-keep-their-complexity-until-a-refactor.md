@@ -7,7 +7,7 @@
 ## Context
 
 The independent `loop-code-review` audit of sprint S-001 measures cyclomatic complexity with lizard
-and blocks on two functions in `@getloopscale/loopzero-agents`:
+and blocks on two functions in `loopzero-agents`:
 
 - `delegate()` in `packages/agents/src/bridge/agent-orchestrator.ts`, CCN 24;
 - `runReflectiveLoopStream()` in `packages/agents/src/loop/run-reflective-loop.ts`, CCN 12.

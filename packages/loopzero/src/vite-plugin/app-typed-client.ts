@@ -445,7 +445,7 @@ interface AppTypedClientPluginOptions {
    * Additional routes to merge into the typed client alongside file-system routes.
    * Each entry follows ManifestRoute shape (filePath, routePath, methods, paramNames).
    *
-   * Used by `@getloopscale/loopzero-http` `httpDecoratorsPlugin` to inject
+   * Used by `loopzero-http` `httpDecoratorsPlugin` to inject
    * decorator-defined routes — zero coupling between loopzero core and the
    * decorator package (the walk happens in http-decorators; only data arrives here).
    */
@@ -522,7 +522,7 @@ async function emitClientDts(
   }
   const manifest = generateManifest(opts.serverDir, opts.cwd, opts.agentsDir)
 
-  // Decorator-client-bridge: merge extra routes (from @getloopscale/loopzero-http
+  // Decorator-client-bridge: merge extra routes (from loopzero-http
   // or any other source) into the manifest so generateClientDts() produces a
   // SINGLE typed client covering both file-system routes AND injected routes.
   if (opts.extraRoutes?.length) {

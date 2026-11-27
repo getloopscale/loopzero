@@ -1,4 +1,4 @@
-import { expandInstructionImports } from '@getloopscale/loopzero-agents/config'
+import { expandInstructionImports } from 'loopzero-agents/config'
 
 import { LEGACY_HOME_DIR, homeStateDir } from '../config/home-dir.js'
 import { existsSync, readFileSync } from 'node:fs'

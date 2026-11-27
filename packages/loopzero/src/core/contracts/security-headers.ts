@@ -51,7 +51,7 @@
  *                                         `<audio>` fell back to default-src
  *                                         and a blob: from plugin-voice's TTS
  *                                         was blocked in the browser
- *   - font-src 'self' data:           — Geist fonts inline-base64
+ *   - font-src 'self' data:           — fonts inlined as base64
  *   - connect-src 'self' ws: wss:     — WebSocket dev HMR + agent streams
  *   - frame-ancestors 'none'          — clickjacking defense
  */

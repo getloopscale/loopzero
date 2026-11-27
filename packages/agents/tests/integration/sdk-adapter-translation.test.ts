@@ -1,6 +1,6 @@
 /**
  * NF-1 end-to-end — createSdkAgentStream drives the REAL translateSdkEvent over a
- * mocked @getloopscale/loopzero-sdk `Run.stream()` that yields genuine `SDKMessage` shapes
+ * mocked loopzero-sdk `Run.stream()` that yields genuine `SDKMessage` shapes
  * (verified against loopzero-sdk/packages/sdk/src/types/messages.ts).
  *
  * Closes the H1 residual gap the re-review flagged: every other test mocks
@@ -25,7 +25,7 @@ const h = vi.hoisted(() => ({
   onSend: undefined as undefined | ((opts: { onRunEvent?: (e: unknown) => void }) => void),
 }))
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Agent: {
     getOrCreate: () =>
       Promise.resolve({

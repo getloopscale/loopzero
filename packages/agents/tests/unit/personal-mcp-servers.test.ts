@@ -77,7 +77,7 @@ describe('loadPersonalMcpServers', () => {
   it('names the file it actually read, not the project one it reuses the parser from', () => {
     // MEASURED 2026-09-15 against the real `~/.claude.json` on the machine this shipped from:
     //
-    //   [@getloopscale/loopzero-agents] .mcp.json: server "context7" declares "type", ... it is NOT being applied.
+    //   [loopzero-agents] .mcp.json: server "context7" declares "type", ... it is NOT being applied.
     //
     // That text came from the PERSONAL file. `reportUncarriedKeys` hardcoded the project filename,
     // and reusing `parseMcpJson` for the personal scope — which is the right call, one parser for

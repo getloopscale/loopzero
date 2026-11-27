@@ -10,7 +10,7 @@
  * `__matchesForTests` is exported — so extracting it would have forced that symbol public to satisfy
  * a line count. Trading an invariant for a number is the wrong direction.
  */
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 import { z } from 'zod'
 
 /**
@@ -19,7 +19,7 @@ import { z } from 'zod'
  * ## What this list cannot cover, and why (B-002 FR-004)
  *
  * There is no event that fires BEFORE the transcript is compacted, and none can be added from this
- * package. Measured 2026-09-12 against `@getloopscale/loopzero-sdk@5.5.0`: `HookName` is a closed union —
+ * package. Measured 2026-09-12 against `loopzero-sdk@5.5.0`: `HookName` is a closed union —
  * `pre_tool_call`, `post_tool_call`, `pre_llm_call`, `post_llm_call`, `on_session_start`,
  * `on_session_end`, `transform_tool_result`, `transform_llm_output`, `pre_user_send`,
  * `post_assistant_reply` — with no compaction member, and `PluginContext.on` keys its callback by

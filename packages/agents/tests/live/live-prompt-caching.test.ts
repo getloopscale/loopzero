@@ -2,11 +2,11 @@
  * LIVE proof — an agent on an Anthropic-family model reuses its system prompt from the provider
  * cache, so turn 2 is billed at the cache rate (B-412). Run with a provider key in the environment:
  *
- *   LOOPZERO_LIVE_REQUIRED=1 pnpm --filter @getloopscale/loopzero-agents exec vitest run \
+ *   LOOPZERO_LIVE_REQUIRED=1 pnpm --filter loopzero-agents exec vitest run \
  *     --config vitest.live.config.ts tests/live/live-prompt-caching.test.ts
  *
  * Why live: the Anthropic family caches only what the request marks with `cache_control`, and only
- * a real provider reports whether turn 2 read the cache. On `@getloopscale/loopzero-sdk` 5.9.2 the system prompt
+ * a real provider reports whether turn 2 read the cache. On `loopzero-sdk` 5.9.2 the system prompt
  * is sent as one unmarked string, so turn 2 reports no cache read even with a prompt far above the
  * model's 4096-token minimum.
  *
@@ -151,7 +151,7 @@ describe.skipIf(!HAS_KEY && !REQUIRED)('LIVE — prompt caching on an Anthropic-
     console.log(`[live] turn 2: upstream=${upstreamLabel(turn2Upstream)}`)
 
     // The prefix is long enough to cache, so a zero read below is the missing directive, not a
-    // prompt under the minimum. Since @getloopscale/loopzero-sdk 5.11.0 `tokensInput` is the uncached portion
+    // prompt under the minimum. Since loopzero-sdk 5.11.0 `tokensInput` is the uncached portion
     // only, so the whole prompt is that plus what the turn read from and wrote to the cache.
     const turn1Prompt =
       (turn1.tokensInput ?? 0) + (turn1.cacheReadTokens ?? 0) + (turn1.cacheWriteTokens ?? 0)

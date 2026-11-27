@@ -3,11 +3,11 @@
  *
  * ## Why this file exists
  *
- * `@getloopscale/loopzero-sdk/auth` exports 19 symbols; `@getloopscale/loopzero-agents/auth` exported **1 value and 6 types** —
+ * `loopzero-sdk/auth` exports 19 symbols; `loopzero-agents/auth` exported **1 value and 6 types** —
  * `AuthProvider` plus the domain types. **Zero functions crossed.**
  *
  * This is not a convenience detail. The consumer (`agent-builder`) holds an UNBREAKABLE rule never
- * to import `@getloopscale/loopzero-sdk*` directly: every SDK surface must arrive through this layer. Without the
+ * to import `loopzero-sdk*` directly: every SDK surface must arrive through this layer. Without the
  * re-export, **reimplementing was the only legal way out** — and that is what happened: six identical
  * names
  * (`credentialHome`, `authFilePath`, `CredentialError`, `readStoredOAuth`, `resolveCredential`,
@@ -32,7 +32,7 @@
 import { describe, expect, it } from 'vitest'
 
 import * as layerDir from '../../src/auth-entry.js'
-import * as sdk from '@getloopscale/loopzero-sdk/auth'
+import * as sdk from 'loopzero-sdk/auth'
 
 import { resolveCredential as frameworkResolveCredential } from '../../src/auth/resolve-credential.js'
 
@@ -74,9 +74,9 @@ const STANDARD_DEVICE_FLOW = [
  * M112 — the OAuth ENGINE (exchange / refresh / persist), by the SAME argument as M73 and M110, over
  * the subsystem neither of them covered.
  *
- * Measured in the LoopCode ↔ loopzero cross-validation of 2026-08-07: `@getloopscale/loopzero-sdk/auth` exports
+ * Measured in the LoopCode ↔ loopzero cross-validation of 2026-08-07: `loopzero-sdk/auth` exports
  * `ensureFreshCredential`, `persistOAuthTokens`, `refreshOAuthTokens` and `extractAccountId`; this
- * subpath re-exported NONE of the four. The consumer, which cannot import `@getloopscale/loopzero-sdk*` directly,
+ * subpath re-exported NONE of the four. The consumer, which cannot import `loopzero-sdk*` directly,
  * did the only legal thing left — it rewrote the mechanics by hand (LoopCode's
  * `packages/agent/src/auth/credentials.ts`, finding SAC-07).
  *
@@ -116,7 +116,7 @@ describe("M79 — `resolveCredential` crosses, and it is OURS, not the SDK's", (
     const exported = (layerDir as Record<string, unknown>).resolveCredential
     expect(
       exported,
-      '`resolveCredential` must be reachable from `@getloopscale/loopzero-agents/auth` (M79)',
+      '`resolveCredential` must be reachable from `loopzero-agents/auth` (M79)',
     ).toBeTypeOf('function')
     expect(exported, "the exported symbol must be the framework's own, not the SDK re-export").toBe(
       frameworkResolveCredential,
@@ -167,11 +167,11 @@ describe('M110 — the layerDir does NOT hide the standard device flow behind th
   })
 })
 
-describe('M73 — @getloopscale/loopzero-agents/auth lets the store mechanics cross', () => {
+describe('M73 — loopzero-agents/auth lets the store mechanics cross', () => {
   it.each(PASS_THROUGH)('test_the_layer_re_exports_%s_from_the_sdk', (name) => {
     expect(
       (layerDir as Record<string, unknown>)[name],
-      `\`${name}\` does not cross the layer. The consumer cannot import \`@getloopscale/loopzero-sdk*\` directly ` +
+      `\`${name}\` does not cross the layer. The consumer cannot import \`loopzero-sdk*\` directly ` +
         '(an UNBREAKABLE boundary), so without this re-export its only legal way out is to ' +
         'reimplement — which is exactly how six identical names ended up in agent-builder.',
     ).toBeDefined()

@@ -24,7 +24,7 @@ export function generateSandboxTemplate(name: string): string {
     `  createSandboxBackend,`,
     `  resolveSandboxPosture,`,
     `  SandboxNotAvailableError,`,
-    `} from '@getloopscale/loopzero-sdk/sandbox'`,
+    `} from 'loopzero-sdk/sandbox'`,
     `import { tool } from 'loopzero/server/define'`,
     `import { z } from 'zod'`,
     ``,

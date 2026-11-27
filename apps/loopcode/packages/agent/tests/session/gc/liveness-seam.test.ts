@@ -1,7 +1,7 @@
 /**
  * The seam the absorption did NOT remove.
  *
- * `classifyProjects` from `@getloopscale/loopzero-agents/session` replaced 188 lines of oracle that lived in this
+ * `classifyProjects` from `loopzero-agents/session` replaced 188 lines of oracle that lived in this
  * package, and the framework carries that algorithm's tests. What it cannot carry is the part that
  * is still ours: the `FsSeam` adapter, and the translation from the framework's verdict into this
  * GC's vocabulary. Both sit on the path that UNLINKS user data, and a regression in either is
@@ -20,7 +20,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync, chmodSync, utimesSync } 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { encodeProjectDir } from '@getloopscale/loopzero-agents/persistence'
+import { encodeProjectDir } from 'loopzero-agents/persistence'
 
 import { claimRoot } from '../../../src/session/gc/root-ownership.js'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'

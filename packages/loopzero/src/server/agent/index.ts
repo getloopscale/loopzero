@@ -33,8 +33,8 @@ export { handleChannelWebhook, parseChannelPath, isChannelPath } from './channel
 export type { ChannelMessage, ChannelWebhookConfig } from './channel-webhook.js'
 
 // In-process agent-turn seam (M35, Model A): drive an agent turn in one process with inline HITL.
-// M84 — the transport LIVES in `@getloopscale/loopzero-agents`. A pass-through, not a copy (ADR-2).
-export { streamAgentTurnInProcess, InProcessApprovalRequiredError } from '@getloopscale/loopzero-agents'
+// M84 — the transport LIVES in `loopzero-agents`. A pass-through, not a copy (ADR-2).
+export { streamAgentTurnInProcess, InProcessApprovalRequiredError } from 'loopzero-agents'
 export type {
   StreamAgentTurnInProcessInput,
   StreamAgentTurnDeps,
@@ -44,7 +44,7 @@ export type {
   // while withholding the type it now accepts would leave a consumer unable to NAME what it must
   // pass, which is how the `unknown` got there in the first place.
   AgentModule,
-} from '@getloopscale/loopzero-agents'
+} from 'loopzero-agents'
 
 // MCP stdio transport + `ui://` app resources served by the MCP server.
 export {

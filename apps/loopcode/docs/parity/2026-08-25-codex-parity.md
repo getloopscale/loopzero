@@ -27,7 +27,7 @@ treat a single figure as an order of magnitude and the direction as the finding.
 
 ## Re-measured on the current stack, 2026-09-02
 
-The figures below were taken with `@getloopscale/loopzero-agents@11.0.0`, `@getloopscale/loopzero-tui@0.78.0` and an SDK tarball.
+The figures below were taken with `loopzero-agents@11.0.0`, `loopzero-tui@0.78.0` and an SDK tarball.
 The stack has since moved across a MAJOR — `agents@12.1.0`, `tui@0.79.0`, `sdk@4.63.3` — which
 changed real behaviour: transcript replay reads structure instead of prose, the PTY moved to its own
 package, and `prompt_cache_key` is now published rather than local. So the run was repeated.
@@ -75,7 +75,7 @@ varying 2x between identical runs.
 
 What the gross-versus-blended gap does confirm is that the cache is working from a PUBLISHED package:
 27,682 gross against 13,858 blended means half the traffic was served from cache. On the first
-measurement that came from a local tarball; it now comes from `@getloopscale/loopzero-sdk@4.63.3`.
+measurement that came from a local tarball; it now comes from `loopzero-sdk@4.63.3`.
 
 ### A divergence in scope, which the earlier run did not surface
 
@@ -222,17 +222,17 @@ Filed as [getloopscale/loopzero-sdk#383](https://github.com/getloopscale/loopzer
 ### Shipped and verified
 
 Both fixes are published. Verified by unpacking the tarball from the registry, **not** by reading a
-green CI badge — which matters, because the first `@getloopscale/loopzero-sdk` release reported success and
+green CI badge — which matters, because the first `loopzero-sdk` release reported success and
 contained none of them:
 
 | package | version | verified in the published tarball |
 |---|---|---|
-| `@getloopscale/loopzero-sdk` | 4.55.0 | `prompt_cache_key` in 11 files, `input_tokens_details` in 8, `withheldBuiltinTools` in 8; SLSA provenance |
-| `@getloopscale/loopzero-tui` | 0.78.0 | first published version of the package to carry a provenance attestation |
+| `loopzero-sdk` | 4.55.0 | `prompt_cache_key` in 11 files, `input_tokens_details` in 8, `withheldBuiltinTools` in 8; SLSA provenance |
+| `loopzero-tui` | 0.78.0 | first published version of the package to carry a provenance attestation |
 
 ### Still to land in the surface
 
-The transport reads the cached count now; a consumer going through `@getloopscale/loopzero-agents` still receives
+The transport reads the cached count now; a consumer going through `loopzero-agents` still receives
 `cacheReadTokens: 0`, so `loopcode run` prints the gross figure. The blended numbers above were
 measured off the wire. Noted on loopzero-sdk#386.
 

@@ -20,7 +20,7 @@ import { emitControllerArtifacts } from '../../packages/loopzero/src/cli/command
  * does not exist. `../auth/index.js` becomes `.loopzero/auth/index.js`, which nothing writes.
  *
  * Bare specifiers were never affected, which is exactly why no test caught it: the #123 fixture
- * imports `zod` and `@getloopscale/loopzero-http` and nothing else, so it never exercised a relative one.
+ * imports `zod` and `loopzero-http` and nothing else, so it never exercised a relative one.
  *
  * The fix rewrites relative specifiers to absolute paths into the SOURCE tree — the same files the
  * app runs from, loaded the same way file routes already are. Nothing is copied, nothing is
@@ -55,7 +55,7 @@ beforeAll(() => {
   writeFileSync(
     join(SERVER_DIR, 'controllers', 'greet.controller.ts'),
     `import 'reflect-metadata'
-import { Controller, Get, SetMetadata } from '@getloopscale/loopzero-http'
+import { Controller, Get, SetMetadata } from 'loopzero-http'
 import { z } from 'zod'
 
 import { greeter } from '../services/greeter.js'
@@ -98,9 +98,9 @@ describe('a controller may import the app it belongs to (#516)', () => {
     // an assertion on the surrounding syntax tests the compiler rather than the rewrite. What must
     // hold is that a package name survives verbatim and never becomes a path.
     const code = readFileSync(join(DIST_DIR, 'controllers', 'greet.controller.mjs'), 'utf-8')
-    expect(code).toContain('@getloopscale/loopzero-http')
+    expect(code).toContain('loopzero-http')
     expect(code).toContain('zod')
-    expect(code).not.toMatch(/file:\/\/[^'"]*@getloopscale\/loopzero-http/u)
+    expect(code).not.toMatch(/file:\/\/[^'"]*loopzero-http/u)
     expect(code).not.toMatch(/file:\/\/[^'"]*node_modules/u)
   })
 })

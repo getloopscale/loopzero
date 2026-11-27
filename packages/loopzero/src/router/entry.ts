@@ -4,7 +4,7 @@ interface EntryClientOptions {
   loopZeroUI?: {
     fonts?: LoopZeroUIFonts
     // Imported rather than restated. This union was spelled out here, in entry-server.ts and in
-    // the config schema, and all three drifted from the themes @getloopscale/loopzero-ui actually ships.
+    // the config schema, and all three drifted from the themes loopzero-ui actually ships.
     theme?: LoopZeroUITheme
   }
 }
@@ -18,17 +18,17 @@ export function generateEntryClient(ssr?: boolean, opts: EntryClientOptions = {}
   if (opts.loopZeroUI) {
     loopZeroUIImports.push(
       `// T2.2 — LoopZeroUI CSS auto-injected (config.ui)`,
-      `import '@getloopscale/loopzero-ui/styles.css'`,
+      `import 'loopzero-ui/styles.css'`,
     )
     const fontsModule = opts.loopZeroUI.fonts === 'cdn' ? 'fonts-cdn.css' : 'fonts.css'
     loopZeroUIImports.push(
-      `import '@getloopscale/loopzero-ui/${fontsModule}'`,
+      `import 'loopzero-ui/${fontsModule}'`,
       `// T2.3 — LoopZeroUIProvider auto-wraps RouterProvider`,
-      `import { LoopZeroUIProvider } from '@getloopscale/loopzero-ui'`,
+      `import { LoopZeroUIProvider } from 'loopzero-ui'`,
     )
   }
 
-  const theme = opts.loopZeroUI?.theme ?? 'violet-forge'
+  const theme = opts.loopZeroUI?.theme ?? 'loopscale'
   // Build the React tree: when loopZeroUI enabled, RouterProvider sits inside
   // LoopZeroUIProvider; otherwise RouterProvider is the top-level child.
   const routerTree = opts.loopZeroUI

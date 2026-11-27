@@ -1,7 +1,7 @@
 {
-  "name": "@getloopscale/loopzero-agents",
-  "version": "17.6.1",
-  "description": "AI agents as first-class citizens of the LoopZero pipeline. The AgentBuilder.create() authoring chain compiles to the @getloopscale/loopzero-sdk runtime.",
+  "name": "loopzero-agents",
+  "version": "0.1.0",
+  "description": "AI agents as first-class citizens of the LoopZero pipeline. The AgentBuilder.create() authoring chain compiles to the loopzero-sdk runtime.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/getloopscale/loopzero.git",
@@ -155,7 +155,7 @@
   },
   "peerDependencies": {
     "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
-    "@getloopscale/loopzero-http": ">=2.1.0-next.0",
+    "loopzero-http": ">=0.1.0 <1.0.0",
     "quickjs-emscripten-core": "0.32.0",
     "react": ">=18",
     "ws": ">=8",
@@ -178,8 +178,8 @@
   "devDependencies": {
     "@agentclientprotocol/sdk": "^0.22.1",
     "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
-    "@getloopscale/loopzero-acp": "^4.0.1",
-    "@getloopscale/loopzero-http": "workspace:*",
+    "loopzero-acp": "^0.1.0",
+    "loopzero-http": "workspace:*",
     "@types/ws": "8.18.1",
     "ai": "7.0.14",
     "quickjs-emscripten-core": "0.32.0",
@@ -193,9 +193,9 @@
     "node": ">=22.12.0"
   },
   "dependencies": {
-    "@getloopscale/loopzero-presenter": "workspace:*",
-    "@getloopscale/loopzero-sdk": ">=5.32.0 <16",
-    "@getloopscale/loopzero-sdk-tools": "^0.34.0",
+    "loopzero-presenter": "workspace:*",
+    "loopzero-sdk": "^0.1.0",
+    "loopzero-sdk-tools": "^0.1.0",
     "yaml": "2.9.0"
   },
   "publishConfig": {

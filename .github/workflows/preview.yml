@@ -19,12 +19,12 @@ name: Preview releases
 # A consumer pinning ONE preview of a package from this monorepo can be refused before anything is
 # downloaded:
 #
-#   [ERR_PNPM_EXOTIC_SUBDEP] Exotic dependency "@getloopscale/loopzero-presenter" (resolved via url) is not
+#   [ERR_PNPM_EXOTIC_SUBDEP] Exotic dependency "loopzero-presenter" (resolved via url) is not
 #   allowed in subdependencies when blockExoticSubdeps is enabled
 #
 # The preview is not broken, and neither is the consumer's manifest. pkg.pr.new rewrites the
 # internal dependencies of everything published in the SAME invocation to preview URLs, so the
-# preview of `@getloopscale/loopzero-agents` declares `@getloopscale/loopzero-presenter` as a URL. One level down from the
+# preview of `loopzero-agents` declares `loopzero-presenter` as a URL. One level down from the
 # consumer that is a SUBdependency, and pnpm 11 ships `blockExoticSubdeps: true` by default.
 #
 # The workaround is `blockExoticSubdeps: false` in the consuming workspace. It works — measured on a
@@ -34,7 +34,7 @@ name: Preview releases
 #
 # Measured 2026-09-02, both halves: `pkg-pr-new@0.0.88 --help` offers no flag to keep an internal
 # dependency on its registry range, and `pnpm pack` on `packages/agents` ALREADY writes
-# `"@getloopscale/loopzero-presenter": "0.8.0"` (from `workspace:*`) — so the URL comes from the cross-package
+# `"loopzero-presenter": "0.8.0"` (from `workspace:*`) — so the URL comes from the cross-package
 # rewrite, not from the manifest. Publishing fewer packages per invocation would avoid it, at the
 # cost of a preview that cannot carry an unpublished change in a sibling. That decision belongs with
 # the shared workflow, not here.
@@ -147,7 +147,7 @@ jobs:
       # `workspace:*` with a preview URL on its way out. Take the rewrite away, and the raw protocol
       # is what ships.
       #
-      # Measured on the preview this workflow produced for d2903f1cc — `@getloopscale/loopzero-presenter` came out
+      # Measured on the preview this workflow produced for d2903f1cc — `loopzero-presenter` came out
       # as `workspace:*`. `pnpm pack` resolves it to the real version (`0.8.0`), which is what makes
       # the preview installable, and `--pnpm` is what selects it.
       #
@@ -156,7 +156,7 @@ jobs:
       # Scoped to the publishable packages, which is what this workflow publishes previews OF.
       #
       # The shared workflow's default build is recursive, and on 2026-09-16 `apps/loopcode` joined
-      # the workspace — a PRIVATE application that esbuilds against `@getloopscale/loopzero-agents/*` subpaths.
+      # the workspace — a PRIVATE application that esbuilds against `loopzero-agents/*` subpaths.
       # The recursive build reached it before the framework's dist existed and failed with 77
       # `Could not resolve` errors, in a job whose purpose has nothing to do with that package.
       #

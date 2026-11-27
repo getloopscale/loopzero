@@ -1,4 +1,4 @@
-import { SubAgent } from '@getloopscale/loopzero-agents'
+import { SubAgent } from 'loopzero-agents'
 
 import type { ToolRegistry } from '../tools/index.js'
 

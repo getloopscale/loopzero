@@ -1,4 +1,4 @@
-import { assertProviderKeyWhenRequired } from '@getloopscale/loopzero-agents/testing'
+import { assertProviderKeyWhenRequired } from 'loopzero-agents/testing'
 import { defineConfig } from 'vitest/config'
 
 // Fails the run at config load under LOOPZERO_LIVE_REQUIRED=1 with no provider key.

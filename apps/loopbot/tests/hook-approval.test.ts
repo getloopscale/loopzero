@@ -7,11 +7,11 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { Agent } from '@getloopscale/loopzero-sdk'
+import { Agent } from 'loopzero-sdk'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { createLoopBotAgent, loopBotAgentOptions, type LoopBotAgentOptions } from '../src/agent/create-agent.js'
-import { hookFingerprint } from '@getloopscale/loopzero-agents/hooks'
+import { hookFingerprint } from 'loopzero-agents/hooks'
 import { createHookApprovalGate, hookIdentity, parseApprovedHooks } from '../src/agent/hook-approval.js'
 import { createAgentFactory } from '../src/control-plane/agent-factory.js'
 import { agentToolOptions } from '../src/tools/tool-registry.js'

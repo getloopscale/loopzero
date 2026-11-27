@@ -2,7 +2,7 @@ The published scaffold, deployed live to every hosted target, with the agent ans
 =================================================================================================
 
 Artifact: `npm create loopzero@3.0.14 v3-app -- --yes`, which resolved loopzero@0.74.3 and
-@getloopscale/loopzero-agents@15.0.2 from npm. No file of the scaffold was edited. The agent calls OpenRouter with
+loopzero-agents@15.0.2 from npm. No file of the scaffold was edited. The agent calls OpenRouter with
 a real key, set on each platform as a secret or environment variable. The key was passed from the
 shell environment and does not appear in any log or in this record.
 

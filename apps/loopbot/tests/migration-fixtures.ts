@@ -2,7 +2,7 @@ import { cpSync, mkdirSync, readdirSync, renameSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { type ForeignSetup, readForeignSetup } from '@getloopscale/loopzero-agents/foreign-setup'
+import { type ForeignSetup, readForeignSetup } from 'loopzero-agents/foreign-setup'
 
 /**
  * The checked-in migration samples (FR-012). Their dot-entries are stored as `dot-…` (plan D2), so

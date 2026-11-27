@@ -1,6 +1,6 @@
 // The declaration the SDK now carries, turned into something the subagent can read.
 //
-// `@getloopscale/loopzero-sdk` stops at `AgentDefinition.memory` on purpose: which of three roots a note lives
+// `loopzero-sdk` stops at `AgentDefinition.memory` on purpose: which of three roots a note lives
 // under is a decision about who can see it, and a second copy of that rule there is how the two
 // packages drift into disagreeing about privacy. `resolveAgentMemory` owns it here — and until this
 // existed, it owned it with no caller. The reader and the declaration were one function call apart

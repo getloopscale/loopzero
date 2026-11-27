@@ -23,9 +23,9 @@
 import { createInterface } from 'node:readline'
 import type { Readable, Writable } from 'node:stream'
 
-import { TerminalPresenter, fromWireChunk } from '@getloopscale/loopzero-presenter'
-import type { TerminalRow } from '@getloopscale/loopzero-presenter'
-import type { WireChunk as UIMessageChunk } from '@getloopscale/loopzero-presenter/wire'
+import { TerminalPresenter, fromWireChunk } from 'loopzero-presenter'
+import type { TerminalRow } from 'loopzero-presenter'
+import type { WireChunk as UIMessageChunk } from 'loopzero-presenter/wire'
 
 /** ANSI helpers — applied only on a TTY so a captured (non-TTY) sink stays plain-text for tests. */
 const ANSI = {

@@ -1,5 +1,5 @@
-import { GenerationFileError, jsonGenerations, memoryGenerations } from '@getloopscale/loopzero-sdk'
-import type { GenerationStore } from '@getloopscale/loopzero-sdk'
+import { GenerationFileError, jsonGenerations, memoryGenerations } from 'loopzero-sdk'
+import type { GenerationStore } from 'loopzero-sdk'
 
 import { LoopBotConfigError } from '../control-plane/errors.js'
 

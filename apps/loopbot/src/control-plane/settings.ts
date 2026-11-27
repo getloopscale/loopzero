@@ -3,7 +3,7 @@ import {
   isSubscriptionRoute,
   resolveAgentCredential,
   type CredentialProviderDescriptor as ProviderDescriptor,
-} from '@getloopscale/loopzero-agents/auth'
+} from 'loopzero-agents/auth'
 
 import { parseThinkingLevel } from '../agent/create-agent.js'
 import { customProviderOf, parseCustomProviders } from '../agent/custom-providers.js'

@@ -2,9 +2,9 @@ import { EventEmitter } from 'node:events'
 import { chmodSync, mkdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
-import type { MessageEvent } from '@getloopscale/loopzero-gateway'
-import { Agent } from '@getloopscale/loopzero-sdk'
-import type { AgentOptions } from '@getloopscale/loopzero-sdk'
+import type { MessageEvent } from 'loopzero-gateway'
+import { Agent } from 'loopzero-sdk'
+import type { AgentOptions } from 'loopzero-sdk'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
 import { composeLoopBot, startLoopBot } from '../src/composition.js'

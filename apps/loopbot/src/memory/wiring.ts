@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 
-import type { AgentOptions, CustomTool, MemorySettings } from '@getloopscale/loopzero-sdk'
+import type { AgentOptions, CustomTool, MemorySettings } from 'loopzero-sdk'
 
 import type { TurnAgent, TurnMessage, TurnRun } from '../agent-port.js'
 import type { MemoryBackend } from './backend.js'

@@ -39,7 +39,12 @@ beforeAll(() => {
   // 'loopzero'`) resolves without a full `pnpm install`.
   const nodeModulesDir = join(projectDir, 'node_modules')
   mkdirSync(nodeModulesDir, { recursive: true })
-  symlinkSync(resolve(REPO, 'packages/loopzero'), join(nodeModulesDir, 'loopzero'), 'dir')
+  mkdirSync(nodeModulesDir, { recursive: true })
+  symlinkSync(
+    resolve(REPO, 'packages/loopzero'),
+    join(nodeModulesDir, 'loopzero'),
+    'dir',
+  )
   linkToolchain(projectDir)
 }, 30_000)
 
@@ -71,7 +76,7 @@ describe('T7.4 Sub-phase D — scaffold → build → start E2E', () => {
     expect(config).toMatch(/\.build\(\)/)
   })
 
-  it('scaffolded app uses `loopzero` imports (not `loopzero`) — locked stack', () => {
+  it('scaffolded app imports the framework by its scoped name — locked stack', () => {
     const health = readFileSync(join(projectDir, 'src/server/routes/health.ts'), 'utf8')
     // Accept the canonical barrel OR a documented subpath (`loopzero/server`,
     // `loopzero/server/define`, …) — the locked-stack invariant is the

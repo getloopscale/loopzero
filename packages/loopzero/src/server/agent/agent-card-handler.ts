@@ -1,11 +1,11 @@
 /**
  * M15 (loopzero-ai-first) — serve the A2A agent card at `/.well-known/<name>/agent-card.json`.
  *
- * `buildAgentCard` (@getloopscale/loopzero-agents) is the pure generator; this handler compiles a loaded agent
+ * `buildAgentCard` (loopzero-agents) is the pure generator; this handler compiles a loaded agent
  * module to its tools + streaming capability, builds the card, and returns it as a Web-Standard
  * JSON `Response` (G8). The dev middleware + prod handler branch to this before the agent POST route.
  */
-import { type AgentManifestEntry, buildAgentCard, compileLoadedAgentModule } from '@getloopscale/loopzero-agents'
+import { type AgentManifestEntry, buildAgentCard, compileLoadedAgentModule } from 'loopzero-agents'
 
 const WELL_KNOWN = /^\/\.well-known\/([^/]+)\/agent-card\.json$/
 

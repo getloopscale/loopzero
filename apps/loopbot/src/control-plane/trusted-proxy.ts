@@ -1,4 +1,4 @@
-import { PEER_ADDRESS_HEADER, TRUSTED_IDENTITY_HEADER, type TrustedProxyOptions } from '@getloopscale/loopzero-http/runtime/node'
+import { PEER_ADDRESS_HEADER, TRUSTED_IDENTITY_HEADER, type TrustedProxyOptions } from 'loopzero-http/runtime/node'
 
 import { LoopBotConfigError } from './errors.js'
 

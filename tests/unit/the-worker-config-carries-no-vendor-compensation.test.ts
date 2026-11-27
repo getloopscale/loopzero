@@ -4,7 +4,7 @@
  * It carried `[define] "import.meta.url" = "\"file:///worker\""` from 2026-09-26 to 2026-09-28. Cloudflare
  * executes the top-level module during validation, so a dependency that resolves a path at load time
  * refused the whole upload — every deploy of a project declaring an agent was rejected with code 10021,
- * because the transitive `@getloopscale/loopzero-sdk` did exactly that in `internal/providers/catalog-loader.ts`.
+ * because the transitive `loopzero-sdk` did exactly that in `internal/providers/catalog-loader.ts`.
  *
  * It was never a hidden lie: the emitted comment and the test that guarded it both said what it was and
  * what it was not. What it WAS is unconditional and permanent, and it substituted a literal for an
@@ -13,7 +13,7 @@
  *
  * ## Why it could be removed, measured rather than assumed
  *
- * The cause is fixed upstream and published as `@getloopscale/loopzero-sdk@5.9.2`. Measured on the published tarball
+ * The cause is fixed upstream and published as `loopzero-sdk@5.9.2`. Measured on the published tarball
  * itself — 254 executable files in `dist`, and ZERO of them resolve a path at module scope. The five
  * remaining textual hits are two source maps and three `.d.ts` declarations, none of which is executed.
  *

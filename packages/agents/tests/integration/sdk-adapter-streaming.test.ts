@@ -27,7 +27,7 @@ const h = vi.hoisted(() => ({
   disposed: 0,
 }))
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Agent: {
     getOrCreate: () =>
       Promise.resolve({

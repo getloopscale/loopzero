@@ -4,7 +4,7 @@ import {
   createAgentExecutionContext,
   isAgentContext,
 } from '../../src/bridge/agent-execution-context.js'
-import type { ExecutionContext, CanActivate } from '@getloopscale/loopzero-http'
+import type { ExecutionContext, CanActivate } from 'loopzero-http'
 
 describe('AgentExecutionContext', () => {
   const mockReq = new Request('http://localhost/test', { method: 'POST' })

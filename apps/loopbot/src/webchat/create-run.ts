@@ -1,4 +1,4 @@
-import { streamFromEmitter, type DoneEvent, type StreamEvent } from '@getloopscale/loopzero-agents/bridge'
+import { streamFromEmitter, type DoneEvent, type StreamEvent } from 'loopzero-agents/bridge'
 
 import { describeError } from '../control-plane/errors.js'
 import type { TurnEvent, TurnOutcome, TurnRunner } from '../control-plane/turn.js'

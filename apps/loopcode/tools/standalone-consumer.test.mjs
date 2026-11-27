@@ -38,12 +38,12 @@ describe('standalone consumer manifests', () => {
   })
 
   it.each(manifests)(
-    '%s has no workspace protocol and takes @getloopscale packages from the registry',
+    '%s has no workspace protocol and takes first-party packages from the registry',
     (p) => {
       const real = depsOf(read(p))
       for (const [name, range] of Object.entries(depsOf(read(`standalone/${p}`)))) {
         expect(range, name).not.toMatch(/^workspace:/)
-        if (name.startsWith('@getloopscale/loopzero-')) expect(range, name).toMatch(/^[~^]?\d/)
+        if (name.startsWith('loopzero-')) expect(range, name).toMatch(/^[~^]?\d/)
         // `workspace:*` links this checkout; the standalone manifest names the release a registry consumer gets (#2243).
         if (real[name] !== 'workspace:*')
           expect(range, name).toBe(real[name].replace(/^workspace:/, ''))
@@ -51,8 +51,8 @@ describe('standalone consumer manifests', () => {
     },
   )
 
-  it('pins one exact released @getloopscale/loopzero-agents in every standalone manifest', () => {
-    const pins = manifests.map((p) => depsOf(read(`standalone/${p}`))['@getloopscale/loopzero-agents'])
+  it('pins one exact released loopzero-agents in every standalone manifest', () => {
+    const pins = manifests.map((p) => depsOf(read(`standalone/${p}`))['loopzero-agents'])
     expect(new Set(pins.filter(Boolean)).size).toBe(1)
     for (const pin of pins.filter(Boolean)) expect(pin).toMatch(/^\d+\.\d+\.\d+$/)
   })
@@ -61,7 +61,8 @@ describe('standalone consumer manifests', () => {
     expect(existsSync(join(app, 'standalone/pnpm-workspace.yaml'))).toBe(true)
     const lock = readFileSync(join(app, 'standalone/pnpm-lock.yaml'), 'utf8')
     expect(lock).not.toContain('workspace:')
-    expect(lock).toContain("'@getloopscale/loopzero-agents':")
+    // pnpm quotes a key only when YAML needs it, and an unscoped name never does.
+    expect(lock).toMatch(/^ {6}loopzero-agents:$/m)
   })
 })
 
@@ -87,9 +88,9 @@ describe('standalone released.json synchronization', () => {
     try {
       const path = join(dir, 'packages/cli/package.json')
       const m = JSON.parse(readFileSync(path, 'utf8'))
-      m.dependencies['@getloopscale/loopzero-agents'] = '1.0.0'
+      m.dependencies['loopzero-agents'] = '1.0.0'
       writeFileSync(path, JSON.stringify(m))
-      expect(syncStandalone(dir).join('\n')).toContain('packages/cli/package.json: @getloopscale/loopzero-agents')
+      expect(syncStandalone(dir).join('\n')).toContain('packages/cli/package.json: loopzero-agents')
       expect(syncStandalone(dir, { write: true }).join('\n')).not.toContain('package.json')
       expect(syncStandalone(dir)).toEqual([])
     } finally {
@@ -102,7 +103,7 @@ describe('standalone released.json synchronization', () => {
     try {
       writeFileSync(
         join(dir, 'released.json'),
-        JSON.stringify({ ...released, '@getloopscale/loopzero-sdk': '9.9.9' }),
+        JSON.stringify({ ...released, 'loopzero-sdk': '9.9.9' }),
       )
       const run = () =>
         execFileSync(
@@ -112,10 +113,10 @@ describe('standalone released.json synchronization', () => {
             stdio: 'pipe',
           },
         )
-      expect(run).toThrow(/no importer specifier @getloopscale\/loopzero-sdk@9.9.9/)
+      expect(run).toThrow(/no importer specifier loopzero-sdk@9.9.9/)
       // the manifests were still rewritten to the new pin
       expect(
-        JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).devDependencies['@getloopscale/loopzero-sdk'],
+        JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).devDependencies['loopzero-sdk'],
       ).toBe('9.9.9')
     } finally {
       rmSync(dir, { recursive: true, force: true })
@@ -127,13 +128,13 @@ describe('standalone released.json synchronization', () => {
     try {
       writeFileSync(
         join(dir, 'released.json'),
-        JSON.stringify({ ...released, '@getloopscale/loopzero-sdk': '9.9.9' }),
+        JSON.stringify({ ...released, 'loopzero-sdk': '9.9.9' }),
       )
       const out = syncStandalone(dir).join('\n')
-      expect(out).toContain('pnpm-lock.yaml: no importer specifier @getloopscale/loopzero-sdk@9.9.9')
+      expect(out).toContain('pnpm-lock.yaml: no importer specifier loopzero-sdk@9.9.9')
       writeFileSync(
         join(dir, 'released.json'),
-        JSON.stringify({ ...released, '@getloopscale/loopzero-sdk': '^5.32.0' }),
+        JSON.stringify({ ...released, 'loopzero-sdk': '^5.32.0' }),
       )
       expect(syncStandalone(dir).join('\n')).toContain('not an exact version')
     } finally {
@@ -144,7 +145,7 @@ describe('standalone released.json synchronization', () => {
 
 // The release runs `pnpm install --frozen-lockfile` here before Version Packages, and a lockfile
 // edited by hand fails it there, after the promotion: the patchedDependencies section was dropped
-// (4b6d720f), a snapshot kept @getloopscale/loopzero-sdk 12.0.0 after the bump to 13.0.0 (c128dcf5), and
+// (4b6d720f), a snapshot kept loopzero-sdk 12.0.0 after the bump to 13.0.0 (c128dcf5), and
 // create-loopzero was pinned to a version never published, with no package entry (eb5ac75b).
 describe('the standalone lockfile is one pnpm would accept frozen', () => {
   const lock = readFileSync(join(app, 'standalone', 'pnpm-lock.yaml'), 'utf8')
@@ -172,9 +173,12 @@ describe('the standalone lockfile is one pnpm would accept frozen', () => {
   })
 
   it('names in each snapshot the same version of a package its key resolves against', () => {
-    const stale = [...lock.matchAll(/^ {2}'[^']+\(@getloopscale\/loopzero-sdk@(\S+?)\(ws[^\n]*\n(?: {4}.*\n)*/gm)]
+    const snapshots = [...lock.matchAll(/^ {2}'?[^'\s(]+\(loopzero-sdk@(\S+?)\(ws[^\n]*\n(?: {4}.*\n)*/gm)]
+    // An empty sweep would pass over nothing: the standalone agent does depend on the SDK.
+    expect(snapshots.length).toBeGreaterThan(0)
+    const stale = snapshots
       .filter(([block, keyed]) => {
-        const named = /'@getloopscale\/loopzero-sdk': (\S+?)\(/.exec(block)?.[1]
+        const named = /'?loopzero-sdk'?: (\S+?)\(/.exec(block)?.[1]
         return named !== undefined && named !== keyed
       })
       .map(([block]) => block.split('\n')[0])
@@ -191,7 +195,7 @@ describe('the standalone lockfile is one pnpm would accept frozen', () => {
     }
   })
 
-  it('fails the frozen install, naming the lockfile, when the agent pins another @getloopscale/loopzero-sdk', () => {
+  it('fails the frozen install, naming the lockfile, when the agent pins another loopzero-sdk', () => {
     const dir = mkdtempSync(join(tmpdir(), 'standalone-frozen-'))
     try {
       cpSync(join(app, 'standalone'), dir, {
@@ -200,7 +204,7 @@ describe('the standalone lockfile is one pnpm would accept frozen', () => {
       })
       const pkg = join(dir, 'packages/agent/package.json')
       const m = JSON.parse(readFileSync(pkg, 'utf8'))
-      m.dependencies['@getloopscale/loopzero-sdk'] = '1.0.0'
+      m.dependencies['loopzero-sdk'] = '1.0.0'
       writeFileSync(pkg, JSON.stringify(m, null, 2))
       let out = ''
       let status = 0

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { AgentClient, HttpTransport } from "@getloopscale/loopzero-agents/client";
+import { AgentClient, HttpTransport } from "loopzero-agents/client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { WEBCHAT_API, webchatAgentOptions } from "../../web/agent-options.js";

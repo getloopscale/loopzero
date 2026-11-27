@@ -16,7 +16,7 @@
  * so every cell from then on draws its source text, and that is unreachable here for two reasons
  * measured against this build's dependencies rather than assumed:
  *
- *   1. `AgentTimeline` (`@getloopscale/loopzero-tui@0.77.0`) takes `events`, `windowSize`, `windowOverscan` and
+ *   1. `AgentTimeline` (`loopzero-tui@0.77.0`) takes `events`, `windowSize`, `windowOverscan` and
  *      `header`. There is no render-mode prop, so the transcript cannot be asked for raw cells.
  *   2. Even replacing it would not be enough. Ink 7's `textWrap` admits `wrap | hard | truncate-*`
  *      and nothing that means "leave the line alone", so ANY text rendered inside the layout is

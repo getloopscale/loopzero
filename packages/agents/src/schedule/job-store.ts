@@ -7,8 +7,8 @@ import { readFileSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
 
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
-import { atomicWriteJson } from '@getloopscale/loopzero-sdk/persistence'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
+import { atomicWriteJson } from 'loopzero-sdk/persistence'
 
 /** Where a scheduled job's answer is sent: one platform and one channel on it. */
 export interface ScheduleTarget {

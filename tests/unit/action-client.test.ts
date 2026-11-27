@@ -3,8 +3,8 @@
  *
  * The framework generates a typed action callable, serves it at `/api/__actions/`, and defines the
  * error hierarchy it answers with — and then had no way to call one from a component. That gap is
- * why `@getloopscale/loopzero-plugin-forms` depends on `@getloopscale/loopzero-react@1.1.0`: one version, published once in
- * June, no `repository` field, and a `@getloopscale/loopzero-sdk ^1.1.0` peer against a published 4.x.
+ * why `loopzero-plugin-forms` depends on `loopzero-react@1.1.0`: one version, published once in
+ * June, no `repository` field, and a `loopzero-sdk ^1.1.0` peer against a published 4.x.
  *
  * The logic lives in this store rather than in the hook, following `useAgent` — the state machine
  * is testable without a DOM, and a non-React surface can subscribe to it directly.
@@ -117,7 +117,7 @@ describe('ActionClient — errors arrive typed', () => {
     // produces the field map directly is the shape that has no issues to read, and dropping it
     // turned a validation failure into INTERNAL_SERVER_ERROR with the map gone. `fields` is the
     // whole reason a form library subscribes to this error, so losing it silently is the worst
-    // available outcome. Found by @getloopscale/loopzero-plugin-forms' own suite.
+    // available outcome. Found by loopzero-plugin-forms' own suite.
     const client = new ActionClient(
       envelopeAction({
         error: {
@@ -142,7 +142,7 @@ describe('ActionClient — errors arrive typed', () => {
     // no reason to know it exists, and the case the rebuild was written for is exactly the
     // hand-written one. So the guard that gates it also excludes it.
     //
-    // Measured through @getloopscale/loopzero-plugin-forms (getloopscale/loopzero-plugins#175): an action returning
+    // Measured through loopzero-plugin-forms (getloopscale/loopzero-plugins#175): an action returning
     // `{ code: 'ACTION_INPUT_ERROR', message, fields }` reached `LoopZeroForm` as an ActionError with
     // no `fields`, the form's duck-type found nothing to place, and it re-threw — an uncaught
     // rejection and a user who sees no message at all. The package's headline feature, unreachable

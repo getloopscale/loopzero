@@ -88,14 +88,14 @@ describe('M45 surface matrix — full scaffold per surface', () => {
     expect(has('index.html')).toBe(false)
     expect(noTmplLeftover()).toBe(true)
 
-    // Unified-client wiring (ADR-0054 D2) + Claude-Code render via @getloopscale/loopzero-tui + {{name}}
+    // Unified-client wiring (ADR-0054 D2) + Claude-Code render via loopzero-tui + {{name}}
     const app = read('tui/App.tsx')
     for (const s of [
       'useAgent',
       'InProcessTransport',
       'streamAgentTurnInProcess',
       // Claude-Code render: <AgentTimeline> (Markdown + tool cards) fed by the `useAgentTimeline` hook
-      "from '@getloopscale/loopzero-tui'",
+      "from 'loopzero-tui'",
       'AgentTimeline',
       'useAgentTimeline',
     ]) {
@@ -106,23 +106,23 @@ describe('M45 surface matrix — full scaffold per surface', () => {
     expect(read('tui/components/Banner.tsx')).toContain('term-app') // {{name}} substituted
     // NOT the old text-only path, and the app source never imports `ai` directly.
     expect(app).not.toContain('ChatThread')
-    expect(app).not.toContain("from '@getloopscale/loopzero-tui/ai-sdk'")
+    expect(app).not.toContain("from 'loopzero-tui/ai-sdk'")
     expect(app).not.toContain("from 'ai'")
     expect(read('tui/main.tsx')).toContain("from './App.js'")
 
-    // Deps: @getloopscale/loopzero-tui + ink + ai added, agent runtime + loopzero peers kept, UI-only removed
+    // Deps: loopzero-tui + ink + ai added, agent runtime + loopzero peers kept, UI-only removed
     const p = pkg()
-    expect(p.dependencies['@getloopscale/loopzero-tui']).toBeDefined() // renders the conversation
+    expect(p.dependencies['loopzero-tui']).toBeDefined() // renders the conversation
     expect(p.dependencies.ink).toBeDefined()
-    expect(p.dependencies.figlet).toBeDefined() // @getloopscale/loopzero-tui banner peer (pnpm never auto-installs peers)
-    expect(p.dependencies.lowlight).toBeDefined() // @getloopscale/loopzero-tui code-highlight peer
+    expect(p.dependencies.figlet).toBeDefined() // loopzero-tui banner peer (pnpm never auto-installs peers)
+    expect(p.dependencies.lowlight).toBeDefined() // loopzero-tui code-highlight peer
     expect(p.dependencies.ai).toBeDefined() // loopzero's in-process agent runtime imports it (render is ai-free)
-    expect(p.dependencies['@getloopscale/loopzero-sdk']).toBeDefined()
-    expect(p.dependencies['@getloopscale/loopzero-agents']).toBeDefined()
+    expect(p.dependencies['loopzero-sdk']).toBeDefined()
+    expect(p.dependencies['loopzero-agents']).toBeDefined()
     expect(p.dependencies.react).toBeDefined()
     expect(p.dependencies['react-router']).toBeDefined() // loopzero REQUIRED peer — must stay
     expect(p.dependencies.zod).toBeDefined() // loopzero REQUIRED peer
-    expect(p.dependencies['@getloopscale/loopzero-ui']).toBeUndefined() // UI-only dropped
+    expect(p.dependencies['loopzero-ui']).toBeUndefined() // UI-only dropped
     expect(p.dependencies['@getloopscale/ui']).toBeUndefined()
     expect(p.dependencies['lucide-react']).toBeUndefined()
     expect(p.devDependencies.tailwindcss).toBeUndefined()
@@ -138,7 +138,7 @@ describe('M45 surface matrix — full scaffold per surface', () => {
     scaffold(dir, 'desk-app')
     applySurface({ targetDir: dir, projectName: 'desk-app', surface: 'desktop' })
 
-    // Tier files (M47: React webview + @getloopscale/loopzero-tauri sidecar — no hand-rolled sidecar-core.ts)
+    // Tier files (M47: React webview + loopzero-tauri sidecar — no hand-rolled sidecar-core.ts)
     for (const f of [
       'sidecar/sidecar.ts',
       'frontend/index.html',
@@ -154,28 +154,28 @@ describe('M45 surface matrix — full scaffold per surface', () => {
     ]) {
       expect(has(f), `missing ${f}`).toBe(true)
     }
-    expect(has('sidecar/sidecar-core.ts')).toBe(false) // M47 — replaced by @getloopscale/loopzero-tauri/sidecar
+    expect(has('sidecar/sidecar-core.ts')).toBe(false) // M47 — replaced by loopzero-tauri/sidecar
     expect(has('frontend/src/main.ts')).toBe(false) // M47 — React main.tsx now
     expect(has('src/app')).toBe(false)
     expect(noTmplLeftover()).toBe(true)
 
-    // Webview = React + @getloopscale/loopzero-ui, driven by useAgent over @getloopscale/loopzero-tauri's ChannelTransport (M47)
+    // Webview = React + loopzero-ui, driven by useAgent over loopzero-tauri's ChannelTransport (M47)
     const app = read('frontend/src/App.tsx')
     for (const s of [
       'useAgent',
       'ChannelTransport',
-      "from '@getloopscale/loopzero-ui'",
+      "from 'loopzero-ui'",
       'ChatThread',
       'ChatMessage',
       'createTauriChannelSource',
-      "from '@getloopscale/loopzero-tauri'",
+      "from 'loopzero-tauri'",
       'desk-app', // {{name}} substituted
     ]) {
       expect(app).toContain(s)
     }
-    expect(read('frontend/src/main.tsx')).toContain("import '@getloopscale/loopzero-ui/styles.css'")
-    // Sidecar = @getloopscale/loopzero-tauri/sidecar (no hand-rolled copy)
-    expect(read('sidecar/sidecar.ts')).toContain("from '@getloopscale/loopzero-tauri/sidecar'")
+    expect(read('frontend/src/main.tsx')).toContain("import 'loopzero-ui/styles.css'")
+    // Sidecar = loopzero-tauri/sidecar (no hand-rolled copy)
+    expect(read('sidecar/sidecar.ts')).toContain("from 'loopzero-tauri/sidecar'")
     expect(read('sidecar/sidecar.ts')).toContain('runTurnToJsonl')
     // Rust shell has both commands + externalBin wiring
     const lib = read('src-tauri/src/lib.rs')
@@ -195,8 +195,8 @@ describe('M45 surface matrix — full scaffold per surface', () => {
     // Deps + tsconfig
     const p = pkg()
     expect(p.dependencies.ai).toBeDefined() // webview UIMessageStream reader
-    expect(p.dependencies['@getloopscale/loopzero-ui']).toBeDefined() // M47 — renders the webview
-    expect(p.dependencies['@getloopscale/loopzero-tauri']).toBeDefined() // M47 — transport source + sidecar glue
+    expect(p.dependencies['loopzero-ui']).toBeDefined() // M47 — renders the webview
+    expect(p.dependencies['loopzero-tauri']).toBeDefined() // M47 — transport source + sidecar glue
     expect(p.dependencies.react).toBeDefined() // React webview
     expect(p.dependencies['react-router']).toBeDefined() // loopzero REQUIRED peer kept
     expect(p.devDependencies['@tauri-apps/cli']).toBeDefined()

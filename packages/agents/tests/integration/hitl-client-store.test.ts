@@ -16,7 +16,7 @@
  *
  * ## What is real here
  *
- * Only `@getloopscale/loopzero-sdk` is mocked, and the fake is shaped after the published one (the orderings and
+ * Only `loopzero-sdk` is mocked, and the fake is shaped after the published one (the orderings and
  * the concurrency cases are pinned next door in `hitl-call-correlation.test.ts`; this file drives
  * one call and looks at the other end of the wire). Everything between the gate and the snapshot is
  * production code: `createHitlPlugin`, `presentUIMessageStream`, `streamAgentUIMessages`, a real
@@ -39,7 +39,7 @@ import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { WireChunk } from '@getloopscale/loopzero-presenter/wire'
+import type { WireChunk } from 'loopzero-presenter/wire'
 
 /** How long the fake human takes to answer, per test. */
 const h = vi.hoisted(() => ({ toolResult: 'deployed' }))
@@ -47,7 +47,7 @@ const h = vi.hoisted(() => ({ toolResult: 'deployed' }))
 /**
  * The SDK's dispatch for one tool call, reduced to what the gate depends on.
  *
- * Read from `@getloopscale/loopzero-sdk@4.52.1`'s shipped `chunk-*.js`, same as the sibling file: the runtime
+ * Read from `loopzero-sdk@4.52.1`'s shipped `chunk-*.js`, same as the sibling file: the runtime
  * `tool_call` (`status: 'running'`) is pushed BEFORE the awaited veto hook, `PreToolCallContext`
  * carries no call id (which is why the plugin mints its own), and a veto completes the call with the
  * message on `stderr` and exit code 126.
@@ -134,7 +134,7 @@ function createFakeRun(options: { plugins?: unknown[] }): {
   }
 }
 
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Tool: { create: (spec: unknown) => spec },
   Agent: {
     getOrCreate: vi.fn(async (id: string, options: { plugins?: unknown[] }) => ({

@@ -5,7 +5,7 @@
  *  - maxIterations → per-call loop ceiling (re-resolved strategy), terminal 'step_limit'
  * All merge-over-compiled; absent ⇒ build-time defaults (parallel to V4-J `tools`).
  *
- * Mocks @getloopscale/loopzero-sdk: Agent.create captures its options (model/cwd/tools) and returns
+ * Mocks loopzero-sdk: Agent.create captures its options (model/cwd/tools) and returns
  * a stream of SDK-native messages per round — an assistant text plus a completed
  * tool_call with a UNIQUE tool name per round (so the round signature differs and no_progress
  * never masks the maxIterations ceiling; post loopzero#53 the signature keys on tool
@@ -19,7 +19,7 @@ import type {
   AgentDefinition,
   BudgetTracker,
   TrustPosture,
-} from '@getloopscale/loopzero-sdk'
+} from 'loopzero-sdk'
 
 import type { SettingSourceCapability } from '../../src/bridge/setting-sources-gate.js'
 
@@ -33,7 +33,7 @@ const h = vi.hoisted(() => ({
 // round (so the round signature differs and the no_progress detector never masks the
 // maxIterations ceiling; post loopzero#53 the signature keys on tool name+input only),
 // ⇒ finishReason 'tool-calls' (the "still working" signal), and a FINISHED status (⇒ done).
-vi.mock('@getloopscale/loopzero-sdk', () => ({
+vi.mock('loopzero-sdk', () => ({
   Agent: {
     getOrCreate: vi.fn(async (_id: string, opts: Record<string, unknown>) => {
       h.captured = opts
@@ -120,7 +120,7 @@ const reactAgent = applyCapabilities([
  * The subject of the test below is unchanged (a `cwd` override must MERGE with existing
  * `settingSources`, never clobber). Only the fixture is: the sources it merges against are now
  * declared, with the evidence that authorizes them, instead of appearing by side effect. The
- * posture is a literal because this file mocks `@getloopscale/loopzero-sdk`; provenance is proven in
+ * posture is a literal because this file mocks `loopzero-sdk`; provenance is proven in
  * `setting-sources-gate.test.ts` against the real resolver.
  */
 const skilledAgent = {
@@ -253,7 +253,7 @@ describe('V4-L.2 per-request overrides on AgentRunner', () => {
 
 // V4-L.3 — the remaining per-request Agent.create surface: plugins / providers / agents /
 // budgetTracker. Each is a flat AgentRunnerRunOptions field forwarded (when present) to
-// Agent.create; absent ⇒ no key. Reuses the same @getloopscale/loopzero-sdk capture mock above.
+// Agent.create; absent ⇒ no key. Reuses the same loopzero-sdk capture mock above.
 const PLUGINS = [{ name: 'perm' }] as unknown as PluginsSettings
 const PROVIDERS = {
   routes: [{ capability: 'chat', provider: 'openrouter' }],

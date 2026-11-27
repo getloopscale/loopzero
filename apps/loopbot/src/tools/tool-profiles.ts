@@ -1,6 +1,6 @@
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
-import { Toolset } from '@getloopscale/loopzero-agents'
-import { createSandboxBackend } from '@getloopscale/loopzero-agents/sandbox'
+import type { CustomTool } from 'loopzero-sdk'
+import { Toolset } from 'loopzero-agents'
+import { createSandboxBackend } from 'loopzero-agents/sandbox'
 
 import { LoopBotConfigError } from '../control-plane/errors.js'
 import { buildTools, shellToolFor } from './tool-registry.js'

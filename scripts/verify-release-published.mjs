@@ -123,7 +123,7 @@ if (packages.length === 0) {
  *
  * Run 32771822392 (2026-08-24) is the demonstration. `changeset publish` wrote five packages at
  * 20:06:49; this guard read at 20:06:52 and failed the release naming all five as unpublished. All
- * five were on the registry. The single package it passed — `@getloopscale/loopzero-tauri@0.1.2` — was the only
+ * five were on the registry. The single package it passed — `loopzero-tauri@0.1.2` — was the only
  * one NOT published in that run, so it had propagated long before.
  *
  * So `absent` is retried before it is believed. `unknown` is not: an unreachable registry is an
@@ -189,7 +189,7 @@ function describeFailure(pkg, said) {
 }
 
 // What the publish SAID, for the versions the registry has not shown yet. npm registers a version
-// minutes after `publish` returns (5m04s for `@getloopscale/loopzero-sdk-cache@1.0.2` on 2026-09-04), so a read
+// minutes after `publish` returns (5m04s for `loopzero-sdk-cache@1.0.2` on 2026-09-04), so a read
 // that has not resolved is not evidence that nothing was written — and `was NOT published` is a
 // claim this guard was making without having established it (getloopscale/loopzero#652).
 const publishLog = existsSync(PUBLISH_LOG) ? readFileSync(PUBLISH_LOG, 'utf8') : undefined

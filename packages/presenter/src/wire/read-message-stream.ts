@@ -95,7 +95,7 @@ export async function* readMessageStream(
     //
     // It emits nothing EXCEPT when it carries `messageMetadata`. Dropping the whole chunk is what
     // the `remove-ai-dependency` migration did, and it silently removed a documented behaviour:
-    // `@getloopscale/loopzero-agents` attaches per-turn usage there so a surface can show real tokens for the
+    // `loopzero-agents` attaches per-turn usage there so a surface can show real tokens for the
     // turn it just streamed, and the reconstructed message stopped carrying it. Measured in a
     // consumer (LoopCode B-090): an assistant message in a live thread had keys
     // `["id","role","parts"]` and no `metadata`, so the TUI's token readout never rendered.

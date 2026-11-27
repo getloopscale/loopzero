@@ -27,7 +27,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 import { splitFrontmatter, frontmatterValue } from './frontmatter.js'
 import { loadSettings } from './settings-file.js'
@@ -48,7 +48,7 @@ export class OutputStyleError extends LoopZeroAgentError {
     // Not retryable: a style file that is absent on this call is absent on the next one. Retrying
     // re-asks a question whose answer cannot have changed, and the repository's error taxonomy makes
     // that judgement explicit rather than leaving it to `isTransientError` to guess.
-    super(`[@getloopscale/loopzero-agents] ${message}`, {
+    super(`[loopzero-agents] ${message}`, {
       code: 'output_style_not_found',
       isRetryable: false,
     })

@@ -204,7 +204,7 @@ two encoders emitting different event shapes; this measurement produced no run, 
 which one a benchmark run would exercise.
 
 **The three-target criteria cannot be exercised in this repository.** The Tauri and TUI lines need
-`@getloopscale/loopzero-tui` and `@getloopscale/loopzero-ui`, which live outside it (`docs/program/three-target-parity.md`
+`loopzero-tui` and `loopzero-ui`, which live outside it (`docs/program/three-target-parity.md`
 records the same limit). What settles them is the north-star app
 (`.claude/rules/northstar-app.md`), which does not exist yet.
 
@@ -518,7 +518,7 @@ criteria are what separates the two sides here, and they separate them the other
 | 3 - time-to-first-chunk at most half of completion | **PASS** on the served path (0.26). **FAIL** through the shim (0.999) | **PASS** (0.21) |
 | 4 - the same holds behind the deployed adapter | **FAIL**, twice over. No adapter serves an agent at all - the string `agent` appears zero times across all fourteen files in `packages/loopzero/src/adapters/` (getloopscale/loopzero#367) - and the shim buffers whatever does reach it (getloopscale/loopzero#382) | **PASS** on the self-hosted Node adapter, measured. Not measured on the vendor's own platform, which no account here can reach |
 | 5 - reconnect resumes with no duplicate text | **FAIL**, measured. The drop settles as `'done'`, so the wired reconnect never fires (getloopscale/loopzero#384); and the run id does not survive a reload | **PASS**, measured against a live Redis: replay from the start, 204 when idle, duplication absorbed by id-keyed reassembly |
-| 6-8 - Web, Tauri, TUI | **not exercisable here** - `@getloopscale/loopzero-tui` and `@getloopscale/loopzero-ui` live outside this repository | **not applicable** - a route handler serves one target |
+| 6-8 - Web, Tauri, TUI | **not exercisable here** - `loopzero-tui` and `loopzero-ui` live outside this repository | **not applicable** - a route handler serves one target |
 
 **Where the comparison is not apples to apples.** Named rather than adjusted for:
 
@@ -563,7 +563,7 @@ handlers is built on, and what it does to a stream. A deploy would strengthen th
 not change the direction of it, since a buffered body cannot become progressive downstream.
 
 **Criteria 6 to 8 cannot be exercised in this repository.** The Tauri and TUI lines need
-`@getloopscale/loopzero-tui` and `@getloopscale/loopzero-ui`, which live outside it. What settles them is the north-star app,
+`loopzero-tui` and `loopzero-ui`, which live outside it. What settles them is the north-star app,
 which does not exist yet.
 
 **Neither application is committed.** `../dx-benchmark.md` § Evidence asks for both implementations

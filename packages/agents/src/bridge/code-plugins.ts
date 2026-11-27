@@ -8,7 +8,7 @@
  *
  * ## What a bundle actually contributes today, measured
  *
- * A bundle DIRECTORY is discovered: `pluginBundleDirs` in `@getloopscale/loopzero-sdk` reads `.claude/plugins/*`
+ * A bundle DIRECTORY is discovered: `pluginBundleDirs` in `loopzero-sdk` reads `.claude/plugins/*`
  * and `.loopzero/plugins/*`, and the `skills/` and `agents/` subdirectories of each are loaded. What
  * is absent is the MANIFEST (`.claude-plugin/plugin.json`), marketplaces, and the format's other
  * contributions — hooks, MCP servers, output styles, LSP servers.
@@ -30,7 +30,7 @@ import { ConfigurationError } from '../errors.js'
  * tells a code plugin from a bundle reference.
  */
 /**
- * A code plugin, in any of the three kinds `@getloopscale/loopzero-sdk`'s `Plugin` union defines.
+ * A code plugin, in any of the three kinds `loopzero-sdk`'s `Plugin` union defines.
  *
  *   `general`         `register(ctx)`     registers tools, commands, hooks
  *   `model-provider`  `profile`           supplies a model provider
@@ -38,7 +38,7 @@ import { ConfigurationError } from '../errors.js'
  *
  * The first version of this type required `register`, which accepted the first kind and refused the
  * other two — while the docblock on `AgentBuilder.plugins`, written in the same commit, already
- * described all three. A real consumer found it: on `@getloopscale/loopzero-agents@13.0.0` a `model-provider`
+ * described all three. A real consumer found it: on `loopzero-agents@13.0.0` a `model-provider`
  * plugin failed to compile with "Property 'register' is missing". A guard written to refuse the
  * FILESYSTEM-bundle form was refusing two thirds of the CODE form instead.
  *

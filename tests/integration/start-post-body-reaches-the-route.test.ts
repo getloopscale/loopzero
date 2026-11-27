@@ -77,7 +77,7 @@ export const POST = {
  * Request that misreports its own state.
  *
  * It matters because handing back handlers is a published pattern rather than a curiosity:
- * `@getloopscale/loopzero-plugin-canvas`'s `createArtifactRouteHandlers` says in its own docblock that it
+ * `loopzero-plugin-canvas`'s `createArtifactRouteHandlers` says in its own docblock that it
  * returns handlers "for the application to mount" precisely because a plugin cannot register a
  * route, and `handleChannelWebhook` — the seam for Telegram, Slack and Discord — is the same
  * shape. Both take a `Request` and read it themselves.
@@ -287,7 +287,7 @@ describe('loopzero start — a POST body survives the dispatch chain', () => {
     //
     // Before getloopscale/loopzero#445 this answered `body: null` and an empty string — while
     // `bodyUsed` stayed `false`, so a caller asking whether the body was still available was told
-    // yes and then handed nothing. `@getloopscale/loopzero-plugin-canvas` reported `INVALID_BODY` for a valid
+    // yes and then handed nothing. `loopzero-plugin-canvas` reported `INVALID_BODY` for a valid
     // JSON body on exactly this path, in a real app, which is how it was found again.
     const { status, json } = await postJson('/api/reads-request', { a: 1, nested: { b: 2 } })
 

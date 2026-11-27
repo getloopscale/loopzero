@@ -2,7 +2,7 @@
  * Opt-in debug logging for agent-run runtime metrics (the wiring-triad "runtime metric" pillar).
  *
  * These metrics are observable proof the decorators fired, but emitting them to stdout unconditionally
- * corrupts any stdout consumer — a `@getloopscale/loopzero-tui` Ink render, a piped log, a JSON pipeline (G9: no
+ * corrupts any stdout consumer — a `loopzero-tui` Ink render, a piped log, a JSON pipeline (G9: no
  * unconditional `console.*` in production paths). Gate them behind `LOOPZERO_DEBUG` so the observability is
  * preserved (set `LOOPZERO_DEBUG=1` to see the M7/M8/mainloop wiring metrics) while the default is silent.
  */

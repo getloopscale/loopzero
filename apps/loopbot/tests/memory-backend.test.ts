@@ -2,7 +2,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { Agent, type MemoryContext } from '@getloopscale/loopzero-sdk'
+import { Agent, type MemoryContext } from 'loopzero-sdk'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { memoryBackend, memoryBackendName } from '../src/memory/backend.js'
@@ -37,7 +37,7 @@ const fakeMem0 = () => {
   }
   const plugin = { kind: 'memory', name: 'mem0', createProvider: () => adapter }
   const importer = (specifier: string) =>
-    Promise.resolve(specifier === '@getloopscale/loopzero-memory-mem0' ? { mem0Memory: () => plugin } : {})
+    Promise.resolve(specifier === 'loopzero-memory-mem0' ? { mem0Memory: () => plugin } : {})
   return { plugin, written, importer }
 }
 
@@ -177,7 +177,7 @@ describe('LOOPBOT_MEMORY_BACKEND', () => {
     await second.agent.dispose()
     await second.stub.close()
     expect(JSON.stringify(second.stub.requests)).toContain('local fact')
-    expect(lines.join('\n')).toMatch(/needs @getloopscale\/loopzero-memory-mem0/)
+    expect(lines.join('\n')).toMatch(/needs loopzero-memory-mem0/)
   })
 
   it('gives agents the sdk-memory provider', async () => {

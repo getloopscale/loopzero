@@ -1,4 +1,4 @@
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import type { CustomTool } from 'loopzero-sdk'
 import { describe, expect, it, vi } from 'vitest'
 
 import { createToolInvokeRoute, type ToolInvokeRouteOptions } from '../../src/bridge/index.js'

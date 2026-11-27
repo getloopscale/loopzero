@@ -131,7 +131,7 @@ writes an example, CI decides whether it becomes a skill — attacks only half o
 - **The shape already matches.** `sdk-memory` keeps `MEMORY.md` plus `notes/` and `wiki/`,
   indexed by FTS5 with vector recall — the same corpus Hermes describes.
 - **There is no `USER.md` equivalent.** `grep` for a user-profile store in `sdk-memory/src`
-  returns nothing; the dialectic user model exists only through `@getloopscale/loopzero-memory-honcho`, an
+  returns nothing; the dialectic user model exists only through `loopzero-memory-honcho`, an
   external service. Hermes keeps it as a local 500-token file. That is a design difference
   the TRD must settle, not a gap to close by reflex.
 - **No declared ceiling, therefore no refusal.** Nothing in `sdk-memory` bounds the durable
@@ -219,7 +219,7 @@ declared out, and nothing disappears.
 
 | Rows | What | Why out |
 |---|---|---|
-| OC-37 to OC-43, and the iOS/Android part of OC-36 | native mobile apps and device nodes (camera, screen, location, node file transfer) | a native app per OS is a product of its own; the desktop stays in through `@getloopscale/loopzero-tauri` |
+| OC-37 to OC-43, and the iOS/Android part of OC-36 | native mobile apps and device nodes (camera, screen, location, node file transfer) | a native app per OS is a product of its own; the desktop stays in through `loopzero-tauri` |
 | OC-15, OC-16 | telephony (Twilio, Telnyx, Plivo) and joining Meet, Zoom, Teams or FaceTime calls | real-time voice over phone and meeting infrastructure is a different product from a messaging assistant |
 | OC-29 | team server, roles, shared sessions | the first non-goal in `product-vision.md`: one instance serves one person |
 | OC-11 | WeChat, WeCom, Yuanbao, Zalo ClawBot, QQ Bot | OpenClaw does not ship them; see OBJ-1 |
@@ -275,7 +275,7 @@ hypothetical. The two rank differently and phase 2 must keep them apart.
 | 2 surfaces | **six of ten proven**; gateway core exists; two identity models already differ (Telegram id vs WhatsApp LID) |
 | 3 learning loop | memory **exists** (FTS5 + vector + dreaming + Honcho); **skill authoring does not** |
 | 4 scheduled | **nothing.** No PIECE covers cron, delivery-on-schedule, or `[SILENT]`-style suppression |
-| 5 delegation | `@getloopscale/loopzero-agents` has delegation and A2A/ACP — unmeasured against theirs |
+| 5 delegation | `loopzero-agents` has delegation and A2A/ACP — unmeasured against theirs |
 | 1 terminal | `loopzero-tui` exists; interrupt-and-redirect unmeasured |
 | 6 runs anywhere | hibernation **already declared out of scope** (2026-09-17) — one row is answered |
 | 7 research | undecided, and the likeliest honest "out of scope" |

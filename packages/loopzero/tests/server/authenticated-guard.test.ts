@@ -21,7 +21,7 @@ class Probe {
   readonly name = 'probe'
 }
 
-/** A context of exactly the shape `@getloopscale/loopzero-http` builds for a guard: no `subject` on it. */
+/** A context of exactly the shape `loopzero-http` builds for a guard: no `subject` on it. */
 const contextFor = (request: Request) => ({
   getRequest: () => request,
   getUrl: () => new URL(request.url),

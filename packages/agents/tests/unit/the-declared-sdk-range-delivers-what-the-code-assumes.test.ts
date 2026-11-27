@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 /**
  * The declared range promised a floor that delivered none of the parity it advertises.
  *
- * `packages/agents` declared `"@getloopscale/loopzero-sdk": "^4.52.1 || ^5.0.0"`. Measured 2026-09-12 by
+ * `packages/agents` declared `"loopzero-sdk": "^4.52.1 || ^5.0.0"`. Measured 2026-09-12 by
  * unpacking the published tarballs, against a control of `AgentOptions` (83-86 files in every one):
  *
  * | surface                 | 4.52.1 | 5.0.0 | 5.3.0 | 5.4.0 |
@@ -29,7 +29,7 @@ import { describe, expect, it } from 'vitest'
  * not, so there is no call site to guard. A fourth check could not have been written.
  *
  * The reason the floor stayed low is recorded in `sdk-adapter-create-options.ts` and has expired:
- * *"Until this package's floor can name a stable 5.x"*. `@getloopscale/loopzero-sdk@5.5.0` is published and is
+ * *"Until this package's floor can name a stable 5.x"*. `loopzero-sdk@5.5.0` is published and is
  * `latest`; stable 5.x has existed since 5.3.0.
  *
  * ## The invariant this file pins
@@ -98,7 +98,7 @@ function subdirectories(dir: string): string[] {
 }
 
 /**
- * EVERY declaration of `@getloopscale/loopzero-sdk` anywhere in the workspace, enumerated from disk.
+ * EVERY declaration of `loopzero-sdk` anywhere in the workspace, enumerated from disk.
  *
  * Enumerated rather than listed, and that is this file's own scar. The first version took a
  * hardcoded pair — `packages/agents` dependencies, `packages/loopzero` peerDependencies — narrowed
@@ -122,7 +122,7 @@ function everySdkDeclaration(): Array<{ pkg: string; field: string; range: strin
       Record<string, string> | undefined
     >
     for (const field of DEPENDENCY_FIELDS) {
-      const range = json[field]?.['@getloopscale/loopzero-sdk']
+      const range = json[field]?.['loopzero-sdk']
       if (range !== undefined) out.push({ pkg: rel, field, range })
     }
   }
@@ -135,7 +135,7 @@ function declaredSdkRange(pkg: string, field: string): string {
   )
   // A narrowing `tsc` understands, rather than `as` or `!`. Both of those tell the compiler to stop
   // asking while leaving the runtime unprotected; a throw is the same line count and is true.
-  if (found === undefined) throw new Error(`${pkg} declares no @getloopscale/loopzero-sdk under ${field}`)
+  if (found === undefined) throw new Error(`${pkg} declares no loopzero-sdk under ${field}`)
   return found.range
 }
 
@@ -148,8 +148,14 @@ function floorsOf(range: string): Array<{ major: number; minor: number }> {
   })
 }
 
-/** The major below which every `.claude` parity surface is absent from the SDK. Measured, not assumed. */
-const PARITY_SINCE_MAJOR = 5
+/**
+ * The major below which every `.claude` parity surface is absent from the SDK. Measured, not assumed.
+ *
+ * The version line restarted at 0.1.0 with the parity surfaces, the persistence surface and the
+ * cache directive all present, so the three thresholds below name the first release of that line.
+ * The measurements in the notes are from the earlier line.
+ */
+const PARITY_SINCE_MAJOR = 0
 
 /**
  * The lowest minor PROVEN to carry the persistence surface this package re-exports.
@@ -168,7 +174,7 @@ const PARITY_SINCE_MAJOR = 5
  * MEASURED to work, not necessarily the first — the two tarballs between them were not published to
  * this scratch set, and declaring a floor that was proven beats declaring one that was inferred.
  */
-const SURFACE_SINCE_MINOR = 3
+const SURFACE_SINCE_MINOR = 1
 
 /**
  * The minor that first marks the system prompt cacheable for an Anthropic-family model.
@@ -176,15 +182,15 @@ const SURFACE_SINCE_MINOR = 3
  * Below it the agent runs, compiles and pays full price on every turn, and no error or warning
  * names the gap: the silent kind of gap the invariant above says the range must close.
  */
-const CACHING_SINCE_MINOR = 11
+const CACHING_SINCE_MINOR = 1
 
 /** The version the root `pnpm.overrides` resolves for every importer in the workspace. */
 function overriddenSdkVersion(): string {
   const root = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as {
     pnpm?: { overrides?: Record<string, string> }
   }
-  const pinned = root.pnpm?.overrides?.['@getloopscale/loopzero-sdk']
-  if (pinned === undefined) throw new Error('the root package.json has no @getloopscale/loopzero-sdk override')
+  const pinned = root.pnpm?.overrides?.['loopzero-sdk']
+  if (pinned === undefined) throw new Error('the root package.json has no loopzero-sdk override')
   return pinned
 }
 
@@ -285,7 +291,7 @@ describe('the declared SDK range delivers the parity the package advertises', ()
       if (atTheFloorLeg && belongsToAHigherFloor(range, installed)) continue
       expect(
         admits(range, installed),
-        `${pkg} [${field}] declares @getloopscale/loopzero-sdk "${range}", which does not admit ${installed}, ` +
+        `${pkg} [${field}] declares loopzero-sdk "${range}", which does not admit ${installed}, ` +
           'the version the root pnpm.overrides installs for every importer',
       ).toBe(true)
     }
@@ -308,14 +314,14 @@ describe('the declared SDK range delivers the parity the package advertises', ()
         if (floor.major === PARITY_SINCE_MAJOR) {
           expect(
             floor.minor,
-            `${pkg} [${field}] admits @getloopscale/loopzero-sdk@5.${floor.minor}.x, where six of this ` +
+            `${pkg} [${field}] admits loopzero-sdk@${floor.major}.${floor.minor}.x, where six of this ` +
               `package's persistence re-exports do not exist — the DTS build fails against the ` +
               `bottom of that range, which the consumer meets as a build error`,
           ).toBeGreaterThanOrEqual(SURFACE_SINCE_MINOR)
         }
         expect(
           floor.major,
-          `${pkg} [${field}] admits @getloopscale/loopzero-sdk@${floor.major}.${floor.minor}.x, where ` +
+          `${pkg} [${field}] admits loopzero-sdk@${floor.major}.${floor.minor}.x, where ` +
             `CompatSurface, the .claude/rules spec, settings.local.json and CLAUDE_PROJECT_DIR ` +
             `are all absent — so that floor delivers zero parity and nothing tells anyone. ` +
             `A devDependency counts: it is what the workspace installs.`,
@@ -333,7 +339,7 @@ describe('the declared SDK range delivers the parity the package advertises', ()
 
     // Compared as (major, minor), not by major alone: loopzero's peer read ^5.9.2 beside the agents
     // floor ^5.11.0, a consumer on 5.9 or 5.10 satisfied the peer, and npm then installed a second
-    // SDK copy under @getloopscale/loopzero-agents (B-412 review round 2, F-dom-3).
+    // SDK copy under loopzero-agents (B-412 review round 2, F-dom-3).
     const lowest = (fs: Array<{ major: number; minor: number }>) =>
       Math.min(...fs.map((f) => f.major * 1000 + f.minor))
 
@@ -351,16 +357,13 @@ describe('the declared SDK range delivers the parity the package advertises', ()
     // the caching gap outranks that, by decision of human/paulo on 2026-10-20 (B-412 option A).
     const floors = floorsOf(declaredSdkRange('packages/agents', 'dependencies'))
     expect(floors).toHaveLength(1)
-    expect(floors[0]?.major).toBe(5)
-    expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '8.0.1')).toBe(true)
-    expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '9.0.0')).toBe(true)
-    expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '12.0.0')).toBe(true)
-    expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '13.0.0')).toBe(true)
-    expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '15.2.0')).toBe(true)
-    expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '16.0.0')).toBe(false)
+    expect(floors[0]?.major).toBe(0)
+    expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '0.1.0')).toBe(true)
+    expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '0.1.9')).toBe(true)
+    expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '1.0.0')).toBe(false)
     expect(
       floors[0]?.minor,
-      `the agents floor admits @getloopscale/loopzero-sdk@5.${floors[0]?.minor}.x, where an Anthropic-family ` +
+      `the agents floor admits loopzero-sdk@0.${floors[0]?.minor}.x, where an Anthropic-family ` +
         'agent sends no cache directive and nothing tells the consumer; the floor must be the ' +
         'caching release',
     ).toBeGreaterThanOrEqual(CACHING_SINCE_MINOR)

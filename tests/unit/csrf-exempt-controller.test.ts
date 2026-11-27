@@ -39,7 +39,7 @@ const CONTROLLERS_DIR = join(TEST_ROOT, 'controllers')
 
 const CONTROLLER_SRC = `
 import 'reflect-metadata'
-import { Controller, Post, SetMetadata } from '@getloopscale/loopzero-http'
+import { Controller, Post, SetMetadata } from 'loopzero-http'
 
 @Controller('api/hook')
 @SetMetadata('loopzero:public', true)

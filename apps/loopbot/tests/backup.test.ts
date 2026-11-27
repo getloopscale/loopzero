@@ -27,7 +27,7 @@ import {
   type Manifest,
   restoreInstance,
 } from '../src/backup/backup.js'
-import { InstanceLockedError } from '@getloopscale/loopzero-sdk/persistence'
+import { InstanceLockedError } from 'loopzero-sdk/persistence'
 
 import {
   claimInstance,
@@ -40,7 +40,7 @@ import { waitFor } from './fakes.js'
 
 const APP_DIR = fileURLToPath(new URL('..', import.meta.url))
 const TSX_LOADER = import.meta.resolve('tsx')
-const SDK_PERSISTENCE = import.meta.resolve('@getloopscale/loopzero-sdk/persistence')
+const SDK_PERSISTENCE = import.meta.resolve('loopzero-sdk/persistence')
 
 const scratch: string[] = []
 const children: ChildProcess[] = []
@@ -536,7 +536,7 @@ describe('loopbot restore (FR-009)', () => {
   })
 
   it('a backup written before the package switch restores, re-homing its transcripts', async () => {
-    const { encodeProjectDir } = await import('@getloopscale/loopzero-sdk/persistence')
+    const { encodeProjectDir } = await import('loopzero-sdk/persistence')
     const { createHash } = await import('node:crypto')
     const source = populated()
     const projects = join(source.workspace, '.loopbot', 'projects', encodeProjectDir(source.workspace))
@@ -588,7 +588,7 @@ describe('loopbot restore (FR-009)', () => {
   })
 
   it("restore re-homes the session transcripts under the new workspace's own name", async () => {
-    const { encodeProjectDir } = await import('@getloopscale/loopzero-sdk/persistence')
+    const { encodeProjectDir } = await import('loopzero-sdk/persistence')
     const source = populated()
     const projects = join(
       source.workspace,

@@ -9,13 +9,13 @@ import { CONFIG_SCHEMA_KEYS } from '../../src/config/config-contract.js'
  * Measured 2026-09-13 against the built CLI: the settings row read
  * `not implemented here: $schema, env, permissions, statusLine, ...` — and it was right.
  * `permissionRulesFromSettings` and `loadSettings` returned **0 files** across this product's source
- * against controls of 5 (`loadMcpJson`) and 90 (`@getloopscale/loopzero-agents`). The framework shipped the
- * translation in `@getloopscale/loopzero-agents@14.0.0`; nothing here called it, so an operator who wrote a `deny`
+ * against controls of 5 (`loadMcpJson`) and 90 (`loopzero-agents`). The framework shipped the
+ * translation in `loopzero-agents@14.0.0`; nothing here called it, so an operator who wrote a `deny`
  * entry got no rule and no warning.
  *
  * ## Why this goes through the translator and not the SDK's raw block
  *
- * `@getloopscale/loopzero-sdk` accepts `permissions: { allow, deny, ask }` directly, and its `parsePermissionRules`
+ * `loopzero-sdk` accepts `permissions: { allow, deny, ask }` directly, and its `parsePermissionRules`
  * **throws** a `ConfigurationError` on a line it cannot read — its own docblock says a silently
  * ignored policy line "is the belief-in-an-absent-protection the whole tier removes". That is the
  * right behaviour for OUR `.loopzero/settings.json`, where a bad entry is our bug.

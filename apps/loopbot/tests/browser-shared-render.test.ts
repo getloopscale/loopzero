@@ -9,7 +9,7 @@ import { createInterface } from 'node:readline'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { browserServer, readBrowser } from '../src/tools/browser-server.js'
-import { createSharedBrowser } from '@getloopscale/loopzero-host/browser'
+import { createSharedBrowser } from 'loopzero-host/browser'
 
 /**
  * Issue #1152: the instance's shared browser, through the real wrapper and `@playwright/mcp` on the

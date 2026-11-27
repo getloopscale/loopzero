@@ -11,7 +11,7 @@
  *
  * ## Why this file no longer constructs a bridge
  *
- * The rendezvous moved to `@getloopscale/loopzero-agents/ask`; what remains here is the ADDRESS TRANSLATION
+ * The rendezvous moved to `loopzero-agents/ask`; what remains here is the ADDRESS TRANSLATION
  * between the framework (answers by question id) and this product's surface (answers by thread).
  * The tests therefore drive the module's functions, which are what the TUI imports and what the
  * translation lives in — and they are a process singleton, so each case uses its own thread id and
@@ -28,7 +28,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 // dead-export gate. Importing it from its real home keeps the `instanceof` assertions below exactly
 // as strong — there is one class under this name in the process, which is the property B-004 cared
 // about — and removes the indirection that made it look consumed.
-import { ConcurrentQuestionError } from '@getloopscale/loopzero-agents/ask'
+import { ConcurrentQuestionError } from 'loopzero-agents/ask'
 
 // The package entrypoint's own re-export, aliased so the assertion below reads as the identity
 // check it is: what `@loopcode/agent/ask` hands a consumer IS the framework's class.

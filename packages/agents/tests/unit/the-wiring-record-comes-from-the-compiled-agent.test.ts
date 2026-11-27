@@ -47,7 +47,7 @@ async function sdkCreate(opts: Opts & { agentId: string; onBeforeCreate?: () => 
   return fakeAgent(opts)
 }
 
-vi.mock('@getloopscale/loopzero-sdk', async (importOriginal) => ({
+vi.mock('loopzero-sdk', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   Agent: {
     // The SDK's documented shape: live cache, then in-flight, then resume-or-create.
@@ -197,7 +197,7 @@ describe('onWired', () => {
   })
 
   it('two concurrent creations for one session make one Agent.create and one onWired call', async () => {
-    const { Agent } = await import('@getloopscale/loopzero-sdk')
+    const { Agent } = await import('loopzero-sdk')
     const seen: Wiring[] = []
     const options = {
       tools: [{ name: 'lookup' }],

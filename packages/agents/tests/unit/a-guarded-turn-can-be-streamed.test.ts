@@ -1,7 +1,7 @@
 /**
  * B-414 — a guarded turn can be streamed, and its guards run once.
  *
- * `@getloopscale/loopzero-acp` reads a turn through `run.stream()` after `send()`. The turn `withGuardrails` built
+ * `loopzero-acp` reads a turn through `run.stream()` after `send()`. The turn `withGuardrails` built
  * had `wait` only, so a guarded agent served over ACP had nothing to stream. The fix (plan D1) gives
  * the guarded turn a `stream()` that yields ONE assistant message carrying the guarded text, after
  * the output guards, and shares one promise with `wait()` so the guards run once per turn.

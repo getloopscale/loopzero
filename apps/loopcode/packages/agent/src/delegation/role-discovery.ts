@@ -1,15 +1,15 @@
 import { homedir } from 'node:os'
 
-import { resolveTrustPosture } from '@getloopscale/loopzero-agents'
+import { resolveTrustPosture } from 'loopzero-agents'
 // `applySubagentMemory` is on the `./config` subpath, not the root: it lives in
 // `src/config/agent-memory.ts` and the root barrel does not re-export it. Importing it from
 // the root type-checks — the bundled `.d.ts` declares it — and throws at RUNTIME with
 // `does not provide an export named`. Measured 2026-09-16, and the types never said a word.
-import { applySubagentMemory, discoverSubagentsAcrossRoots } from '@getloopscale/loopzero-agents/config'
+import { applySubagentMemory, discoverSubagentsAcrossRoots } from 'loopzero-agents/config'
 
 import { FOREIGN_SURFACES } from '../setting-sources.js'
 import { applyMemoryToRoles } from './role-memory.js'
-import type { SubagentDefinition } from '@getloopscale/loopzero-agents'
+import type { SubagentDefinition } from 'loopzero-agents'
 
 /**
  * The roles a delegation may resolve, across both roots (#65).
@@ -18,14 +18,14 @@ import type { SubagentDefinition } from '@getloopscale/loopzero-agents'
  *
  * Measured 2026-09-05 with a positive control: `.loopzero/agents/<name>.md` in the project delegates
  * and answers; the identical file under `~/.loopzero/agents/` leaves the model reporting that no such
- * subagent exists. The gap was ours. `@getloopscale/loopzero-sdk` has no user-configuration layer for any surface —
+ * subagent exists. The gap was ours. `loopzero-sdk` has no user-configuration layer for any surface —
  * its only user-root accessor lives in credential, transcript and token storage — so the user-level
  * rules and `AGENTS.md` that DO load are read by `context/rules.ts` and `context/user-agents-md.ts`,
  * this product's own code. Two surfaces got a user layer; two fell through to nothing.
  *
  * ## Why the framework does the merge
  *
- * `discoverSubagentsAcrossRoots` (`@getloopscale/loopzero-agents`) reads both roots through the SDK's one parser,
+ * `discoverSubagentsAcrossRoots` (`loopzero-agents`) reads both roots through the SDK's one parser,
  * gates the project root by trust, leaves the operator's alone, and labels each definition with the
  * root it came from. The SDK itself has no user-configuration layer; the framework adds it.
  *

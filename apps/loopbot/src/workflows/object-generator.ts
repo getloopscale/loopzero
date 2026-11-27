@@ -1,4 +1,4 @@
-import { Agent } from '@getloopscale/loopzero-sdk'
+import { Agent } from 'loopzero-sdk'
 
 import { requireModel } from '../control-plane/settings.js'
 import type { BindEnvironment } from '../control-plane/bind.js'

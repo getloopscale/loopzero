@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 
-import { LiveTranscriptError, transcriptPath, transcriptRoot } from '@getloopscale/loopzero-agents/persistence'
-import { forkBeforeUserTurn, listUserTurns } from '@getloopscale/loopzero-agents/session'
+import { LiveTranscriptError, transcriptPath, transcriptRoot } from 'loopzero-agents/persistence'
+import { forkBeforeUserTurn, listUserTurns } from 'loopzero-agents/session'
 
 import { protectedSessions } from './session-ops.js'
 

@@ -1,7 +1,7 @@
 /**
- * `@getloopscale/loopzero-presenter/wire` — LoopZero's own declaration of the `UIMessageStream` wire.
+ * `loopzero-presenter/wire` — LoopZero's own declaration of the `UIMessageStream` wire.
  *
- * Lives here because `@getloopscale/loopzero-presenter` is the only LEAF of the package graph among the packages
+ * Lives here because `loopzero-presenter` is the only LEAF of the package graph among the packages
  * that need it (`presenter` → nothing intra-repo; `agents` → sdk-*; `loopzero` → agents, http), so
  * nothing can import it "upwards" and create the cycle `G1` forbids. It is also the semantic owner:
  * the presenter already produces these frames.

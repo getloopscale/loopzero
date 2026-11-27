@@ -1,5 +1,5 @@
-import { handleSttRequest, handleTtsRequest } from '@getloopscale/loopzero-plugin-voice'
-import type { GatewayHandler, InboundAudio } from '@getloopscale/loopzero-gateway'
+import { handleSttRequest, handleTtsRequest } from 'loopzero-plugin-voice'
+import type { GatewayHandler, InboundAudio } from 'loopzero-gateway'
 
 export interface VoiceReplies {
   transcribe(audio: InboundAudio): Promise<string>

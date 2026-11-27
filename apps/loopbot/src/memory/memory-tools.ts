@@ -1,5 +1,5 @@
-import { createWebSearchTool } from '@getloopscale/loopzero-agents/tools'
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import { createWebSearchTool } from 'loopzero-agents/tools'
+import type { CustomTool } from 'loopzero-sdk'
 
 import type { MemoryStore } from './memory-store.js'
 

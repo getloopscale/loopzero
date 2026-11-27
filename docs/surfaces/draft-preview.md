@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **`createPreviewMarker`** (`packages/loopzero/src/server/auth/preview-marker.ts`, published on `@getloopscale/loopzero-loopzero/server/auth`) | a signed, expiring credential. A configured instance of `createSessionManagerWeb` under its own cookie — the same encryption and key rotation, not a second implementation of either |
+| **`createPreviewMarker`** (`packages/loopzero/src/server/auth/preview-marker.ts`, published on `loopzero-loopzero/server/auth`) | a signed, expiring credential. A configured instance of `createSessionManagerWeb` under its own cookie — the same encryption and key rotation, not a second implementation of either |
 | **`buildSecurityHeaders(..., { preview: true })`** | `X-Robots-Tag: noindex, nofollow` and `Cache-Control: private, no-store` on that response |
 
 **The expiry is inside the signed payload, not only on the cookie.** `Max-Age` is a client-side
@@ -203,7 +203,7 @@ they move two silent failure modes into the framework and into the test suite.
 * **Whether the Vite dev pipeline reaches the document path the same way as `loopzero start`.** The
   production branch order was traced (`packages/loopzero/src/cli/commands/start/request-handler.ts:253`);
   the dev server's was not, so item 1 above may have two answers rather than one.
-* **Whether `@getloopscale/loopzero-ui` or the scaffold carries any preview concept.** Only
+* **Whether `loopzero-ui` or the scaffold carries any preview concept.** Only
   `packages/loopzero/src` and `packages/agents/src` were searched, per the reachability rule. A preview
   helper living in another package would not have been found.
 * **Whether the session cookie's `Max-Age` can be set per-issue.** The rotation and encryption

@@ -9,7 +9,7 @@ import { execFile } from 'node:child_process'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 
-import { worktreeProvider } from '@getloopscale/loopzero-agents/bridge'
+import { worktreeProvider } from 'loopzero-agents/bridge'
 
 const run = promisify(execFile)
 

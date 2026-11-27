@@ -13,7 +13,7 @@ import {
   compileLoadedAgentModule,
   resolveSkillsSettings,
   streamAgentUIMessages,
-} from '@getloopscale/loopzero-agents'
+} from 'loopzero-agents'
 
 import type { RoutePolicy } from '../../core/contracts/route-policy.js'
 import { validateCsrfRequest, type CsrfMode } from '../security/csrf.js'
@@ -389,7 +389,7 @@ export function makeApprovalResume(
  * `undefined` is what the SDK reads as "enable everything discovered" — widening it would change
  * skill selection for every agent that never asked for memory.
  *
- * This one exists because at the declared floor (`@getloopscale/loopzero-sdk@^4.52.1`) the memory root is
+ * This one exists because at the declared floor (`loopzero-sdk@^4.52.1`) the memory root is
  * `resolve(memoryDir(opts.cwd))`, so an absent cwd sends `MEMORY.md` to `process.cwd()` — and
  * `resolveDiscoveryCwd`'s own docblock already records that `process.cwd()` "is not guaranteed to
  * be the app root". An operator who starts the server from a different directory gets their memory

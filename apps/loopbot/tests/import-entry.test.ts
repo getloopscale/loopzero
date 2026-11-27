@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { readForeignImport as readImport } from '@getloopscale/loopzero-agents/foreign-setup'
+import { readForeignImport as readImport } from 'loopzero-agents/foreign-setup'
 import { copyFixture, FIXTURE_SECRETS } from './migration-fixtures.js'
 
 /** The built import entry; `pnpm --filter loopbot run build` writes it. */

@@ -1,5 +1,5 @@
-import { parseChatCommand } from '@getloopscale/loopzero-gateway'
-import type { ChatCommand, GatewayHook, HookDecision, MessageEvent } from '@getloopscale/loopzero-gateway'
+import { parseChatCommand } from 'loopzero-gateway'
+import type { ChatCommand, GatewayHook, HookDecision, MessageEvent } from 'loopzero-gateway'
 
 import { sessionKeyFor } from '../sessions/session-key.js'
 import type { UsageFooterMode } from '../usage/turn-usage.js'

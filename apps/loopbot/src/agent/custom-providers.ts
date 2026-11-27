@@ -1,5 +1,5 @@
-import { customProviderPlugin } from '@getloopscale/loopzero-agents/auth'
-import type { Plugin } from '@getloopscale/loopzero-sdk'
+import { customProviderPlugin } from 'loopzero-agents/auth'
+import type { Plugin } from 'loopzero-sdk'
 
 import { LoopBotConfigError } from '../control-plane/errors.js'
 

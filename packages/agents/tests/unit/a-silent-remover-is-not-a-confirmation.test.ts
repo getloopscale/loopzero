@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { transcriptPath } from '@getloopscale/loopzero-sdk/persistence'
+import { transcriptPath } from 'loopzero-sdk/persistence'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { projectDirFor } from '../../src/session/project-index.js'
@@ -13,7 +13,7 @@ import { deleteSession } from '../../src/session/session-lifecycle.js'
  * saying NOTHING was reported as a removal.
  *
  * That is the shape `Agent.delete` has, and it is exactly the shape that lies. Measured in
- * `@getloopscale/loopzero-sdk@4.52.1` (`dist/chunk-KELIQH7K.js:589`) and confirmed by the SDK's own changelog for
+ * `loopzero-sdk@4.52.1` (`dist/chunk-KELIQH7K.js:589`) and confirmed by the SDK's own changelog for
  * `5.3.1`: `removeRegisteredAgent` mutates an IN-MEMORY map and schedules a save only when the entry
  * was in it, while `delete` — unlike `list` — never hydrates from disk. In any freshly started
  * process the entry is not in memory, so `Agent.delete` resolves `void` having left `registry.json`

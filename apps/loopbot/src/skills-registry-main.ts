@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 
-import { createNodeServer } from '@getloopscale/loopzero-http/runtime/node'
-import { createSkillsRegistryHandler } from '@getloopscale/loopzero-skills-registry'
+import { createNodeServer } from 'loopzero-http/runtime/node'
+import { createSkillsRegistryHandler } from 'loopzero-skills-registry'
 
 /**
  * The reference skill registry entry (OC-72): `node dist/skills-registry-main.js`. Needs

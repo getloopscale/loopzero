@@ -1,6 +1,6 @@
 import http from 'node:http'
 
-import { bearerCheck, type Grant, type GrantStore } from '@getloopscale/loopzero-http/guards'
+import { bearerCheck, type Grant, type GrantStore } from 'loopzero-http/guards'
 
 /** A queued remote MCP request, scoped by the grant that sent it. */
 export interface RelayJob {

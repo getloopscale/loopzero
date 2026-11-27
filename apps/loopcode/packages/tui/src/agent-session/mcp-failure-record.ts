@@ -1,10 +1,10 @@
-import { createMcpHealthSink, type McpFailure } from '@getloopscale/loopzero-agents/mcp-health'
+import { createMcpHealthSink, type McpFailure } from 'loopzero-agents/mcp-health'
 
 /**
  * B-088 — where the TUI keeps the MCP servers that did not answer during the current turn.
  *
  * The mechanism — the map keyed by server name, the per-turn clear, the deduplication — moved to
- * `@getloopscale/loopzero-agents/mcp-health` (M82). What remains here is the PROCESS HOLDER: there is exactly one
+ * `loopzero-agents/mcp-health` (M82). What remains here is the PROCESS HOLDER: there is exactly one
  * agent in this process, the value changes outside render, and threading it through React state
  * would make it pretend to change during one. That decision belongs to the surface, and the
  * framework says so explicitly — whoever owns the process decides where the shared instance lives.

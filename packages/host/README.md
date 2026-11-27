@@ -1,15 +1,15 @@
-# @getloopscale/loopzero-host
+# loopzero-host
 
 Node-only utilities for long-running agent apps: a daemon, a personal assistant, a bot host. It holds the process-level pieces such an app needs (login service, config file, ordered start and stop, backups).
 
-It contains no web code and no agent runtime code. Those live in `loopzero` and `@getloopscale/loopzero-agents`.
+It contains no web code and no agent runtime code. Those live in `loopzero` and `loopzero-agents`.
 
 ## `HostError`
 
-Base class for every error `@getloopscale/loopzero-host` throws.
+Base class for every error `loopzero-host` throws.
 
 ```ts
-import { HostError } from '@getloopscale/loopzero-host'
+import { HostError } from 'loopzero-host'
 
 try {
   throw new HostError('host_example', 'something failed', { cause: new Error('root') })
@@ -23,10 +23,10 @@ try {
 
 ## `defineInstanceConfig`
 
-Declare an app's per-user config file (`@getloopscale/loopzero-host/instance-config`) and get its path, load, write and audit.
+Declare an app's per-user config file (`loopzero-host/instance-config`) and get its path, load, write and audit.
 
 ```ts
-import { defineInstanceConfig } from '@getloopscale/loopzero-host/instance-config'
+import { defineInstanceConfig } from 'loopzero-host/instance-config'
 import { homedir } from 'node:os'
 
 const config = defineInstanceConfig({
@@ -78,7 +78,7 @@ config.watch(path, process.env, {
 })
 ```
 
-## `@getloopscale/loopzero-host/service`
+## `loopzero-host/service`
 
 Install an agent app as a login service and restart it through its supervisor. Linux (`systemd --user`), macOS (launchd LaunchAgent) and Windows (Task Scheduler) exist today; `serviceBackend` throws `UnsupportedPlatformError` for any other platform.
 
@@ -88,7 +88,7 @@ import {
   isSupervised,
   restartSelf,
   waitForPredecessor,
-} from '@getloopscale/loopzero-host/service'
+} from 'loopzero-host/service'
 
 const backend = serviceBackend() // linux -> systemd
 await backend.install({
@@ -128,12 +128,12 @@ if (next.kind === 'exit') process.exit(next.code) // 75: the supervisor starts t
 
 `isSupervised` is true for `INVOCATION_ID` on Linux and for `XPC_SERVICE_NAME` other than `0` on macOS. Otherwise `restartSelf` spawns a detached successor (it gets `LOOPZERO_HOST_RESTART_AFTER_PID`) and resolves with its pid. `restartSelf` is asynchronous because Node reports a failed spawn through the child's `error` event after `spawn` returns: it rejects with a `RestartError` whose `cause` is that actual error (or the error `spawn` threw). On a platform other than Linux or macOS it rejects with `UnsupportedPlatformError`.
 
-## `@getloopscale/loopzero-host/backup`
+## `loopzero-host/backup`
 
-Back up and restore named directories of an agent app. Needs `@getloopscale/loopzero-sdk` (peer) for the atomic manifest write; SQLite databases need Node 22.16 or later.
+Back up and restore named directories of an agent app. Needs `loopzero-sdk` (peer) for the atomic manifest write; SQLite databases need Node 22.16 or later.
 
 ```ts
-import { backup, restore, BackupError } from '@getloopscale/loopzero-host/backup'
+import { backup, restore, BackupError } from 'loopzero-host/backup'
 
 const roots = { state: '/srv/app/state', workspace: '/srv/app/workspace' } // names: [a-z0-9-]+, absolute paths
 
@@ -164,7 +164,7 @@ await restore({ from: '/srv/backups/2026-11-19', roots })
 Keep backups in named places, optionally encrypted at rest with AES-256-GCM.
 
 ```ts
-import { createStorageRegistry } from '@getloopscale/loopzero-host/backup'
+import { createStorageRegistry } from 'loopzero-host/backup'
 
 const storage = createStorageRegistry({
   file: '/srv/app/config/storage.json',
@@ -187,12 +187,12 @@ await storage.test('offsite') // writes, reads back, decrypts and removes a prob
 - **HTTPS location.** `init('cloud', { root: 'https://host/dir', encrypted, token })` stores archives on a server instead of a directory (`createStorageRegistry({ ..., ca })` adds trusted PEM authorities for a private server). `token` is sent as `Authorization: Bearer` and kept in the registry file only; `list` and errors omit it. The server holds objects at `<url>/<name>`: `PUT` with `If-None-Match: *` (answer 412 for an existing name), `GET`, and `GET <url>/` returning `{"names": [...]}`. `store` uploads `backup-….tcbk` first and `backup-….tcbk.manifest.json` (the manifest) last; only an archive with that marker is a backup, so an interrupted upload is never fetched. `test` checks the listing only (`sizeBytes` is 0).
 - Registry updates are not locked across processes.
 
-## `createAppHost` (`@getloopscale/loopzero-host/app-host`)
+## `createAppHost` (`loopzero-host/app-host`)
 
 Starts an app's services in order, stops them in reverse, and does it once however the app ends: a failed start, `close()` or SIGINT/SIGTERM.
 
 ```ts
-import { createAppHost } from '@getloopscale/loopzero-host/app-host'
+import { createAppHost } from 'loopzero-host/app-host'
 
 const host = createAppHost({
   signals: process,
@@ -219,11 +219,11 @@ await host.start() // a failure stops the started services in reverse, then reje
 - `close()` stops the started services in reverse, once; later calls return the same promise. A stop that throws is reported through `onError` and the remaining stops still run. One watchdog (`stopTimeoutMs`) covers the whole teardown; stops still pending then are listed in `timedOut` and not run. A `close()` during `start()` waits for the start to settle and stops what started.
 - With `signals`, the first SIGINT or SIGTERM runs `close()`, then `exit(0)`, or `exit(1)` if a step failed or timed out. A second signal goes to `onError` and is ignored. Listeners are removed when the teardown ends.
 
-Use `createAppHost` for a supervised service (systemd, a container), where a clean stop exits 0. For a terminal session (Ctrl-C, exit code 130) keep using `createShutdown` from `@getloopscale/loopzero-agents/commands`. `@getloopscale/loopzero-host` does not import `@getloopscale/loopzero-agents`.
+Use `createAppHost` for a supervised service (systemd, a container), where a clean stop exits 0. For a terminal session (Ctrl-C, exit code 130) keep using `createShutdown` from `loopzero-agents/commands`. `loopzero-host` does not import `loopzero-agents`.
 
-## `createChannelAssistant` (`@getloopscale/loopzero-host/channel-assistant`)
+## `createChannelAssistant` (`loopzero-host/channel-assistant`)
 
-Turns channels, an agent factory and an access policy into a running chat assistant. Needs the optional peer `@getloopscale/loopzero-gateway`. The host does not import `@getloopscale/loopzero-gateway-agent`: with owned sessions, pass `replyHandler` (or `handler`) yourself.
+Turns channels, an agent factory and an access policy into a running chat assistant. Needs the optional peer `loopzero-gateway`. The host does not import `loopzero-gateway-agent`: with owned sessions, pass `replyHandler` (or `handler`) yourself.
 
 ```ts
 const assistant = createChannelAssistant({
@@ -234,7 +234,7 @@ const assistant = createChannelAssistant({
   hooks: [appHook], // after the access policy, before `help`
   help: helpHook,
   replyHandler: ({ agentFor, secrets }) =>
-    createAgentHandler({ agentFor, secrets, decorateReply, onTurnEnd }), // createAgentHandler is from `@getloopscale/loopzero-gateway-agent`
+    createAgentHandler({ agentFor, secrets, decorateReply, onTurnEnd }), // createAgentHandler is from `loopzero-gateway-agent`
   maskStreams: [process.stdout, process.stderr], // masked with `secrets`; `assistant.flushMask()` on exit
   transcripts: { start: (heldIds) => startSweeper(heldIds) },
   services: [{ name: 'control-plane', start, stop }], // after the channels, stopped first
@@ -251,7 +251,7 @@ Hook order is `preHooks`, access policy, `hooks`, `help`. An assistant with no a
 ## `applyOutboundProxy` and `validateProxy`
 
 ```ts
-import { applyOutboundProxy, validateProxy } from '@getloopscale/loopzero-host'
+import { applyOutboundProxy, validateProxy } from 'loopzero-host'
 
 const { installed } = applyOutboundProxy(process.env, { variable: 'APP_PROXY' })
 const check = await validateProxy(process.env.APP_PROXY!, {
@@ -268,12 +268,12 @@ if (!check.ok) console.error(check.reason, check.message) // 'connect_refused' |
 
 `teeOutput({ file, maxBytes, keep, streams? })` mirrors this process's stdout and stderr (or `streams`) into a 0600 file that never grows past `maxBytes`, keeping `keep` rotated files (`file.1` newest). It returns an uninstall function that restores the streams. It throws if the file cannot be opened.
 
-## `announceService` (`@getloopscale/loopzero-host/discovery`)
+## `announceService` (`loopzero-host/discovery`)
 
 Announces a running service on the local network (DNS-SD) through a publisher you inject; the package has no multicast dependency.
 
 ```ts
-import { announceService } from '@getloopscale/loopzero-host/discovery'
+import { announceService } from 'loopzero-host/discovery'
 
 const announcement = announceService({
   type: 'myagent',
@@ -287,7 +287,7 @@ const announcement = announceService({
 await announcement.stop()
 ```
 
-- `publisher` is `{ publish({ name, type, port, txt }), unpublishAll(): Promise<void>, destroy(): Promise<void>, onError?(listener): () => void }`. `@getloopscale/loopzero-host/discovery-bonjour` exports `createBonjourPublisher({ onError?, interface?, ip? })`, an adapter over `bonjour-service`, an optional peer dependency pinned to `1.4.4`. It reports socket, answer-path, send and name-conflict errors as `DiscoveryError` instead of letting the library exit the process.
+- `publisher` is `{ publish({ name, type, port, txt }), unpublishAll(): Promise<void>, destroy(): Promise<void>, onError?(listener): () => void }`. `loopzero-host/discovery-bonjour` exports `createBonjourPublisher({ onError?, interface?, ip? })`, an adapter over `bonjour-service`, an optional peer dependency pinned to `1.4.4`. It reports socket, answer-path, send and name-conflict errors as `DiscoveryError` instead of letting the library exit the process.
 - `onError` (optional) is called once, after the announcement has stopped, for the first error a publisher with `onError` reports after `publish`. You create it, so a loopback `host` avoids using it but not building it.
 - A loopback `host` (`localhost`, `::1`, `127.0.0.0/8`) announces nothing; the result has `announced: false` and `reason: 'loopback'`.
 - `name` is trimmed to 63 UTF-8 bytes (RFC 6763) on a character boundary; the result's `name` is what was published.
@@ -297,7 +297,7 @@ await announcement.stop()
 
 Apache-2.0
 
-## Browser (`@getloopscale/loopzero-host/browser`)
+## Browser (`loopzero-host/browser`)
 
 `browserMcpServer(options)` returns a stdio MCP server config for a Playwright MCP browser an agent can drive (`browser_navigate`, `browser_snapshot`, ...). The server runs behind a filtering proxy:
 
@@ -306,7 +306,7 @@ Apache-2.0
 - Page snapshots are inlined into tool results; JSON-RPC batches are refused; calls run one at a time.
 
 ```ts
-import { browserMcpServer, createSharedBrowser } from '@getloopscale/loopzero-host/browser'
+import { browserMcpServer, createSharedBrowser } from 'loopzero-host/browser'
 
 // A fresh headless Chromium per session.
 const isolated = browserMcpServer({ mode: 'isolated', outputDir: '/var/app/browser-out' })

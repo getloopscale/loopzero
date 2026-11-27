@@ -1,7 +1,7 @@
 import { createInterface } from 'node:readline'
 import type { Readable, Writable } from 'node:stream'
 
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import type { CustomTool } from 'loopzero-sdk'
 import { handleMcpToolsHttp, serveMcpToolsStdio } from 'loopzero/server/agent'
 
 import { LoopBotConfigError } from '../control-plane/errors.js'

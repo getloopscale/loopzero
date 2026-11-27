@@ -1,5 +1,5 @@
 /**
- * `@getloopscale/loopzero-presenter` — LoopZero's presentation layer (M49).
+ * `loopzero-presenter` — LoopZero's presentation layer (M49).
  *
  * The canonical {@link AgentOutputEvent} (the narrow waist) + the {@link Presenter} Strategy contract +
  * registry + the single SDK source translator. Sources translate INTO the canonical event; presenters

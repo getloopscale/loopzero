@@ -1,6 +1,6 @@
 # Two things named `sandbox`, and which 38 keys we do not have
 
-Measured 2026-09-11 against `@getloopscale/loopzero-sdk/sandbox` (`packages/sdk/src/sandbox/{types,bwrap,index}.ts`
+Measured 2026-09-11 against `loopzero-sdk/sandbox` (`packages/sdk/src/sandbox/{types,bwrap,index}.ts`
 in `loopzero-sdk`, re-exported by `packages/agents/src/sandbox-entry.ts`) and against the Claude Code
 settings reference at <https://code.claude.com/docs/en/settings-reference>, which is the only
 place the list can be re-derived. Re-measure before trusting.

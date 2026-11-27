@@ -89,7 +89,7 @@ function unresolvedRanges(manifest) {
  *
  * The gate above packs through `pnpm`, which SUBSTITUTES the range — so it reports a clean tarball
  * even when the publish about to happen will ship the raw protocol. That blind spot is not
- * hypothetical: `loopzero@0.48.4` passed this check and shipped `"@getloopscale/loopzero-agents": "workspace:^"`,
+ * hypothetical: `loopzero@0.48.4` passed this check and shipped `"loopzero-agents": "workspace:^"`,
  * uninstallable for every consumer, because it was published with `npm publish` rather than
  * `pnpm publish`.
  *

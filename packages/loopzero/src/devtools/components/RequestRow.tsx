@@ -48,7 +48,7 @@ function buildRequestRowStyles(
       min-width: 44px;
       padding: 1px 6px;
       border-radius: ${tokens.radius.sm};
-      background: ${methodColor(request.method)}33;
+      background: color-mix(in srgb, ${methodColor(request.method)} 20%, transparent);
       color: ${methodColor(request.method)};
       font-family: ${tokens.font.mono};
       font-size: ${tokens.font.sizeXs};

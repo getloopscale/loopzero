@@ -1,11 +1,15 @@
 /**
- * Dependency checks shared by every app under `apps/`: registry pins are exact, and `@getloopscale/loopzero-*`
+ * Dependency checks shared by every app under `apps/`: registry pins are exact, and `loopzero-*`
  * registry pins are not behind what is published. In-repo links are never compared with the registry.
  */
 
 const SECTIONS = ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies']
 const EXACT = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/
-const SCOPE = '@getloopscale/loopzero-'
+// The framework publishes without an npm scope, so `loopzero-` is a name prefix, not a scope.
+const FIRST_PARTY_PREFIX = 'loopzero-'
+// A first-party name inside an override key or value: `loopzero-` that does not continue another
+// name (`my-loopzero-fork`) or follow a scope (`@other/loopzero-sdk`).
+const NAMES_FIRST_PARTY = /(?<![a-z0-9._/-])loopzero-[a-z0-9]/
 const DEFAULT_SKIP = ['workspace:', 'link:', 'file:']
 
 const isPlainObject = (value) =>
@@ -31,7 +35,7 @@ export function exactVersionViolations(manifest) {
 const isPlainOverride = (key, value) =>
   typeof value === 'string' && EXACT.test(value) && !/[>@\s]/.test(key.slice(1))
 
-const namesLoopZero = (key, value) => (key + JSON.stringify(value)).includes(SCOPE)
+const namesLoopZero = (key, value) => NAMES_FIRST_PARTY.test(`${key} ${JSON.stringify(value)}`)
 
 /** Top-level entries of `overrides` and `pnpm.overrides`. */
 const overrideEntries = (manifest) =>
@@ -60,7 +64,7 @@ export function collectDeclarations(manifest) {
   return out
 }
 
-/** Overrides naming an `@getloopscale` package that are not a plain exact override, as written. */
+/** Overrides naming a `loopzero-*` package that are not a plain exact override, as written. */
 export function unjudgedOverrides(manifest) {
   return overrideEntries(manifest)
     .filter(([key, value]) => namesLoopZero(key, value) && !isPlainOverride(key, value))
@@ -107,7 +111,7 @@ const publishedOf = (publishedVersion, name, installed) =>
 const majorOf = (version) => Number(String(version).split('.')[0])
 
 /**
- * @getloopscale/loopzero-* staleness for registry pins only. A range starting with one of `skipProtocols` is
+ * loopzero-* staleness for registry pins only. A range starting with one of `skipProtocols` is
  * skipped and listed in `inRepo`.
  */
 export function loopzeroStaleness(
@@ -118,7 +122,7 @@ export function loopzeroStaleness(
   const pinned = new Map()
   for (const declaration of declarations) {
     const { name, range, override } = declaration
-    if (!name.startsWith(SCOPE)) continue
+    if (!name.startsWith(FIRST_PARTY_PREFIX)) continue
     if (typeof range === 'string' && skipProtocols.some((p) => range.startsWith(p)))
       inRepo.add(name)
     else pinned.set(`${name}\0${override ?? ''}`, declaration)

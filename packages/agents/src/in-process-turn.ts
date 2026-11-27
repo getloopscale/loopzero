@@ -1,5 +1,5 @@
-import type { WireChunk as UIMessageChunk } from '@getloopscale/loopzero-presenter/wire'
-import { LoopZeroAgentError } from '@getloopscale/loopzero-sdk/errors'
+import type { WireChunk as UIMessageChunk } from 'loopzero-presenter/wire'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 /**
  * M35 (multi-surface) — the in-process agent-turn seam (Model A).
@@ -124,7 +124,7 @@ export interface StreamAgentTurnInProcessInput {
    * loopzero#475 — expose the run's REAL token usage to tool handlers as `ctx.usage`, so a tool can
    * answer "how much context is left?" from the provider's own numbers.
    *
-   * Read it with `readRunUsage` from `@getloopscale/loopzero-agents/usage`. It reports `undefined` until the first
+   * Read it with `readRunUsage` from `loopzero-agents/usage`. It reports `undefined` until the first
    * provider report arrives: "not known yet" and "zero tokens" are different facts, and only one of
    * them is ever true.
    *

@@ -11,8 +11,8 @@ import {
   type HumanInTheLoopOptions,
   resolveSkillsSettings,
   streamAgentUIMessages,
-} from '@getloopscale/loopzero-agents'
-import type { WireChunk as UIMessageChunk } from '@getloopscale/loopzero-presenter/wire'
+} from 'loopzero-agents'
+import type { WireChunk as UIMessageChunk } from 'loopzero-presenter/wire'
 
 import type { ApiKeyResolver } from './api-key-resolver.js'
 import { getApprovalRegistry } from './approval-registry.js'

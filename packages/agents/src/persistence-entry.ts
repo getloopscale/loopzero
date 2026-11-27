@@ -1,4 +1,4 @@
-// M58 — `@getloopscale/loopzero-agents/persistence`: pass-through of the SDK's pure persistence helpers
+// M58 — `loopzero-agents/persistence`: pass-through of the SDK's pure persistence helpers
 // (`transcriptPath`, `encodeProjectDir`, `atomicWriteText`, `SessionRecord`). These are stateless
 // path/IO helpers — wrapping a pure free function in a class would be the ceremony parsimony refuses
 // (Rung 5). Re-export only (Rung 9); the consumer imports them from the LoopZero layer.
@@ -37,17 +37,21 @@ export {
   applyProfile,
   applyWalWithFallback,
   atomicWriteJson,
+  atomicWriteJsonSync,
   atomicWriteTempTarget,
   atomicWriteText,
   classifySessionArtifact,
   encodeProjectDir,
+  ensureSecureDir,
   forkTranscript,
   getProfilesRoot,
   InMemorySessionStore,
+  InsecureDirectoryError,
   InstanceLockedError,
   isCorruptionError,
   JsonlParseError,
   legacyTranscriptPath,
+  listProjects,
   listSessions,
   LiveSessionError,
   LiveTranscriptError,
@@ -68,14 +72,16 @@ export {
   transcriptRoot,
   withCwdMutex,
   withFileLock,
-} from '@getloopscale/loopzero-sdk/persistence'
+} from 'loopzero-sdk/persistence'
 export type {
   AtomicWriteJsonOptions,
   FileLockOptions,
   ForkTranscriptOptions,
   InstanceLock,
+  ListProjectsOptions,
   ListSessionsOptions,
   OpenSqliteResilientOptions,
+  ProjectListing,
   ReadJsonlTailOptions,
   ResilientSqliteDb,
   ResolvedProfile,
@@ -88,4 +94,4 @@ export type {
   TranscriptBlock,
   TranscriptMessage,
   WalApplyResult,
-} from '@getloopscale/loopzero-sdk/persistence'
+} from 'loopzero-sdk/persistence'

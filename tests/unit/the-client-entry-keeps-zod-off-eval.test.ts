@@ -8,7 +8,7 @@ import { generateEntryClient } from '../../packages/loopzero/src/router/entry.js
  * zod v4 probes for `eval` support with `new Function("")` the first time it parses an object
  * schema. The default CSP refuses it, zod catches the refusal and falls back to its jitless path, and
  * the browser still POSTs a `script-src` report to `/__loopzero/csp-report` for every visitor. The zod in
- * the page chunk is `@getloopscale/loopzero-presenter`'s wire validation, not the app's.
+ * the page chunk is `loopzero-presenter`'s wire validation, not the app's.
  *
  * Under that CSP the jitless path is where zod ends up anyway, so the client entry sets it before
  * anything renders. `zod` is a required peer of `loopzero`, so the import resolves in every app and

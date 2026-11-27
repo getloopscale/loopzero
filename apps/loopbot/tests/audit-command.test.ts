@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { runCli } from '../src/cli.js'
-import { createJsonlLedger } from '@getloopscale/loopzero-agents/auth'
+import { createJsonlLedger } from 'loopzero-agents/auth'
 
 import { execApprovalPlugin, createExecApprovalStore } from '../src/tools/exec-approval.js'
 import { handlerOf } from './support/plugin-host.js'

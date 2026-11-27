@@ -110,7 +110,7 @@ describe('#67 — declared against what is on disk', () => {
   it('test_a_skill_only_under_the_user_root_is_named_as_not_loading', () => {
     // And it is NOT clean either. Same measurement, with the same file copied into the project as a
     // positive control: the project copy loads (`PROBE-OK`), the user copy leaves the model with no
-    // skill tool at all. `@getloopscale/loopzero-sdk@5.0.1` builds every skill root from `cwd`
+    // skill tool at all. `loopzero-sdk@5.0.1` builds every skill root from `cwd`
     // (`SkillsCapability.refresh`), so the operator's root contributes nothing.
     //
     // Reporting it as present would be the failure this whole module exists to end, one root over:

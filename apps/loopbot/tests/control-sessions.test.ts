@@ -37,7 +37,7 @@ describe('the fake run honours the turn signal (T2.1)', () => {
 // T2.2 — the control session store
 // ---------------------------------------------------------------------------------------------
 
-import type { SessionOutcome } from '@getloopscale/loopzero-agents/control'
+import type { SessionOutcome } from 'loopzero-agents/control'
 import { afterEach, vi } from 'vitest'
 
 import { createContainer } from '../src/composition.js'

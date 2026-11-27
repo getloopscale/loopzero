@@ -100,7 +100,7 @@ flowchart TD
 - **Upload refused naming a `.node` file** → workerd cannot load a native addon at any bundler
   setting. Find the import that drags it (a deprecated umbrella export is the usual carrier) and
   replace it with the narrow subpath.
-- **An app declaring an agent will not upload** → `@getloopscale/loopzero-sdk` resolves `__dirname` at module
+- **An app declaring an agent will not upload** → `loopzero-sdk` resolves `__dirname` at module
   scope, in **5.9.0 and 5.9.1 alike**. Tracked as `getloopscale/loopzero-sdk#705`; deploy without
   agents until it lands, and say so rather than reporting the target as clean.
 - **`/` answers 200 with an empty `<div id="root">` and no security headers** → Cloudflare's asset

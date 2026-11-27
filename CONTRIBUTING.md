@@ -45,7 +45,7 @@ pnpm knip
 There is no browser suite: the project ships no end-to-end harness, so a
 change to rendering or hydration needs a reviewer to exercise it by hand.
 
-### Which `@getloopscale/loopzero-sdk` are you actually reading?
+### Which `loopzero-sdk` are you actually reading?
 
 `loopzero` supports two SDK majors (`^4.52.1 || ^5.0.0`), and a pnpm store routinely holds both at
 once — one because the lockfile resolves it, another left by a `pnpm.overrides` entry someone used
@@ -55,7 +55,7 @@ tests see, and it changes under you without saying so.
 Before concluding anything from a search under `node_modules`, name the object:
 
 ```bash
-L=$(readlink -f node_modules/@getloopscale/loopzero-sdk) \
+L=$(readlink -f node_modules/loopzero-sdk) \
   && node -e "console.log(require('$L/package.json').version)"
 ```
 
@@ -66,7 +66,7 @@ answered about a different package than the one the sentence named.
 "Verify against the artifact, not the indicator" presumes there is ONE artifact. Two trees, one
 name, on one machine is the case where that rule fails silently.
 
-## Regenerating the `@getloopscale/loopzero-agents` capability map
+## Regenerating the `loopzero-agents` capability map
 
 `packages/agents/docs/capability-map.md` is generated from the built declarations; never edit it. From `packages/agents`:
 
@@ -76,7 +76,7 @@ pnpm exec tsx scripts/capability-map.mts      # rewrite the map
 pnpm exec tsx scripts/capability-map.mts --check   # verify, byte for byte
 ```
 
-Review the diff for export changes you did not intend. The map is stamped with the `@getloopscale/loopzero-sdk` version it was measured against: `--check` compares bytes strictly, while `capability-map-is-current.test.ts` skips the drift comparison when the installed SDK differs from the stamp.
+Review the diff for export changes you did not intend. The map is stamped with the `loopzero-sdk` version it was measured against: `--check` compares bytes strictly, while `capability-map-is-current.test.ts` skips the drift comparison when the installed SDK differs from the stamp.
 
 ## How to add a feature
 
@@ -135,7 +135,7 @@ longer exists.
 export const resolveThing = () => null
 
 // Breaks at `tsc` the day the signature moves.
-import type { ResolveThing } from '@getloopscale/loopzero-http'
+import type { ResolveThing } from 'loopzero-http'
 export const resolveThing: ResolveThing = () => null
 ```
 
@@ -209,7 +209,7 @@ Two releases were cut on 2026-09-07 by someone who found the branch by hand and
 filed the design as a defect (#673) before reading the notice that was already
 there. Reading the run's annotations is one API call; concluding from the PR list
 that the run did nothing is the same "right answer, wrong object" mistake this file
-warns about for `node_modules/@getloopscale/loopzero-sdk`.
+warns about for `node_modules/loopzero-sdk`.
 
 If the branch exists and no PR is open, the release is not stuck: it is waiting for
 that click.

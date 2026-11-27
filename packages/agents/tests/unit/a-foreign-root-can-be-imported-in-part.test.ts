@@ -7,13 +7,13 @@ import type { SettingSourcesSelection } from '../../src/bridge/setting-sources-g
  * loopzero#686, the second half. `resolveCompatSources` returned the bare literal `'claude-code'`,
  * which the SDK reads as "import EVERY surface of that root" — hooks, plugins, skills, subagents.
  *
- * `@getloopscale/loopzero-sdk@5.4.0` accepts a narrowed form, so a consumer can take a foreign root's skills and
+ * `loopzero-sdk@5.4.0` accepts a narrowed form, so a consumer can take a foreign root's skills and
  * subagents WITHOUT its hooks. That distinction is the whole reason the grant exists: `.claude/`
  * usually arrives with the clone, and `hooks.json` executes shell. Being forced to choose between
  * all of it and none of it is what the consumer reported.
  *
  * The union is declared locally rather than imported, for the reason already written beside the
- * literal: `CompatSource` does not exist in `@getloopscale/loopzero-sdk@4.52.1`, this package's declared floor, so
+ * literal: `CompatSource` does not exist in `loopzero-sdk@4.52.1`, this package's declared floor, so
  * importing it would stop the package building against its own minimum.
  */
 

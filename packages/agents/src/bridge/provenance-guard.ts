@@ -1,4 +1,4 @@
-import type { Plugin, PreToolCallContext } from '@getloopscale/loopzero-sdk'
+import type { Plugin, PreToolCallContext } from 'loopzero-sdk'
 
 export interface ProvenanceGuardOptions {
   /**

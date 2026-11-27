@@ -1,7 +1,7 @@
 /**
  * The optional peer dependencies that broke every scaffold's first Cloudflare deploy.
  *
- * `@getloopscale/loopzero-sdk` reaches its storage backends through bare dynamic imports behind a loader-override
+ * `loopzero-sdk` reaches its storage backends through bare dynamic imports behind a loader-override
  * seam — `overrides?.betterSqlite3?.() ?? import('better-sqlite3')`. The seam is right; the fallback
  * is statically resolvable, so wrangler's esbuild resolves it at BUILD time and a project that never
  * installed the package cannot be bundled at all.
@@ -10,7 +10,7 @@
  *
  *     wrangler deploy
  *       ✘ [ERROR] Could not resolve "better-sqlite3"
- *           node_modules/@getloopscale/loopzero-sdk/dist/chunk-XZHJYSPB.js:76:74
+ *           node_modules/loopzero-sdk/dist/chunk-XZHJYSPB.js:76:74
  *
  * ## Why the list is DERIVED and not written down
  *
@@ -25,7 +25,7 @@
  *
  * ## Why aliasing all of them is correct rather than over-broad
  *
- * Most of those 28 belong to `@getloopscale/loopzero-ui` and appear only in the CLIENT bundle, which vite builds.
+ * Most of those 28 belong to `loopzero-ui` and appear only in the CLIENT bundle, which vite builds.
  * An alias for a module the worker graph never imports is inert config — it changes nothing. The
  * alternative is deciding which owners are "server-side", and that judgement is exactly the
  * hardcoding this design removes.
@@ -48,12 +48,12 @@ import {
 /** Who declares which optional peers, as a table rather than a nested ternary. */
 const OPTIONAL_PEERS: Record<string, readonly string[]> = {
   loopzero: ['better-sqlite3', 'sqlite-vec', 'ws', '@types/ws'],
-  '@getloopscale/loopzero-ui': ['mermaid', 'tailwindcss'],
+  'loopzero-ui': ['mermaid', 'tailwindcss'],
 }
 
 /** The shape `absentOptionalPeers` reads, so the decision is testable without a node_modules tree. */
 const PROJECT = {
-  directDependencies: ['loopzero', '@getloopscale/loopzero-ui'],
+  directDependencies: ['loopzero', 'loopzero-ui'],
   optionalPeersOf: (name: string) => OPTIONAL_PEERS[name] ?? [],
   isInstalled: (name: string) => name === 'ws' || name === 'tailwindcss',
 }

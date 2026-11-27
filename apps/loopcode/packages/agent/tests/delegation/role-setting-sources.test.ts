@@ -7,7 +7,7 @@
  *   trusted, no delegation        -> 0 notices        (measured on the built binary)
  *   trusted, delegating to a role -> 1 notice         ← the child, not the parent
  *
- * The notice is `@getloopscale/loopzero-sdk@5.0.1` reporting an undeclared `.claude/`, and it became visible only
+ * The notice is `loopzero-sdk@5.0.1` reporting an undeclared `.claude/`, and it became visible only
  * because getloopscale/loopzero-sdk#563 moved it off a channel that is off by default. Behind it sits
  * the real cost: an undeclared directory is not read, so a squad member was held to a narrower view
  * of the workspace than the agent that created it — nobody chose that, and nothing said so.
@@ -19,7 +19,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { buildRoleAgent } from '../../src/delegation/roles.js'
 
-vi.mock('@getloopscale/loopzero-agents/config', async (orig) => ({
+vi.mock('loopzero-agents/config', async (orig) => ({
   ...(await orig<Record<string, unknown>>()),
   discoverSubagentsAcrossRoots: vi.fn(async () => ({
     definitions: {
@@ -84,7 +84,7 @@ describe('#74 — what a delegated role is allowed to read', () => {
     // surface, never the SDK's, and `SDK_FOREIGN_SURFACES` is that one list projected onto the
     // narrower vocabulary rather than a second list written by hand.
     //
-    // `context` joined the list when `@getloopscale/loopzero-sdk@5.6.0` published the grant for the foreign root's
+    // `context` joined the list when `loopzero-sdk@5.6.0` published the grant for the foreign root's
     // instructions (upstream `loopzero-sdk#652`). It belongs HERE and not only on the parent for the
     // reason this assertion's own message states: a child that read a narrower view of the directory
     // than the agent that spawned it would silently lose `.claude/rules` at exactly the delegation
@@ -128,7 +128,7 @@ describe('#74 — what a delegated role is allowed to read', () => {
 
   it('test_a_role_does_not_get_the_builtin_shell_nobody_declared', async () => {
     // #80 — a local agent is given a `shell` tool by the framework whether or not the caller asks,
-    // "including when you pass `tools: []`" (`LocalOptions` docblock, `@getloopscale/loopzero-sdk@5.0.1`). Measured
+    // "including when you pass `tools: []`" (`LocalOptions` docblock, `loopzero-sdk@5.0.1`). Measured
     // on the built binary: the `analyst`, declared with three read tools and instructions saying it
     // cannot run commands, enumerates its catalog as `shell, read_file, Glob, grep, parallel`.
     //

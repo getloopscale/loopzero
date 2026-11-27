@@ -32,14 +32,14 @@ import {
 
 describe('wireChunk builders produce chunks the schema accepts', () => {
   it('test_a_text_chunk_is_valid', async () => {
-    const { wireChunkSchema } = await import('@getloopscale/loopzero-presenter/wire')
+    const { wireChunkSchema } = await import('loopzero-presenter/wire')
     expect(wireChunkSchema.safeParse(wireChunk.text('hello')).success).toBe(true)
   })
 
   it('test_an_error_chunk_is_valid_and_needs_no_cast', async () => {
     // The literal the consumer was writing by hand, with `as never` on the end. That cast was the
     // seam admitting it did not fit.
-    const { wireChunkSchema } = await import('@getloopscale/loopzero-presenter/wire')
+    const { wireChunkSchema } = await import('loopzero-presenter/wire')
     expect(wireChunkSchema.safeParse(wireChunk.error('boom')).success).toBe(true)
   })
 
@@ -53,7 +53,7 @@ describe('wireChunk builders produce chunks the schema accepts', () => {
   it('test_every_builder_produces_a_type_in_WIRE_CHUNK_TYPES', async () => {
     // The anti-drift assertion: a builder emitting a type the parser does not know is exactly the
     // failure this milestone exists to end, one level down.
-    const { WIRE_CHUNK_TYPES } = await import('@getloopscale/loopzero-presenter/wire')
+    const { WIRE_CHUNK_TYPES } = await import('loopzero-presenter/wire')
     const known = new Set<string>(WIRE_CHUNK_TYPES)
     for (const chunk of [wireChunk.text('a'), wireChunk.error('b'), wireChunk.finish()]) {
       expect(known, `${chunk.type} is not a known wire chunk type`).toContain(chunk.type)
@@ -94,7 +94,7 @@ describe('the acceptance criterion — no cast anywhere in this file', () => {
     // The mechanical criterion the DoD names, expressed where it can be checked: this whole file
     // contains one `@ts-expect-error` (which asserts a REFUSAL) and no `as`. If the seam needed a
     // cast to be usable, it would appear here.
-    const { fromWireChunk } = await import('@getloopscale/loopzero-presenter')
+    const { fromWireChunk } = await import('loopzero-presenter')
     const events = []
     for await (const chunk of createMockWireStream([wireChunk.text('hi')])) {
       events.push(...fromWireChunk(chunk))

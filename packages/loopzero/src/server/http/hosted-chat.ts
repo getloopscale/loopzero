@@ -6,13 +6,13 @@ import { access, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-/** One event of a run's stream: what `@getloopscale/loopzero-agents/bridge` calls a `StreamEvent`, declared here so this file's types do not pull the agents declarations into loopzero's. */
+/** One event of a run's stream: what `loopzero-agents/bridge` calls a `StreamEvent`, declared here so this file's types do not pull the agents declarations into loopzero's. */
 export interface HostedChatEvent {
   readonly type: string
   readonly [key: string]: unknown
 }
 
-/** The part of `@getloopscale/loopzero-agents/bridge` this file uses, declared here so no agents type reaches loopzero's declarations. */
+/** The part of `loopzero-agents/bridge` this file uses, declared here so no agents type reaches loopzero's declarations. */
 interface Bridge {
   readonly readCappedBody: (request: Request, maxBytes: number) => Promise<Uint8Array<ArrayBuffer>>
   readonly BodyTooLargeError: abstract new (...args: never[]) => Error
@@ -26,7 +26,7 @@ interface Bridge {
   }[]
 }
 /** Loaded on first use: the server barrel re-exports this file, and most servers never host a chat. */
-const BRIDGE_SPECIFIER = '@getloopscale/loopzero-agents/bridge'
+const BRIDGE_SPECIFIER = 'loopzero-agents/bridge'
 const loadBridge = (): Promise<Bridge> =>
   // A variable specifier on purpose: a literal one makes the declaration build load the agents declarations for this entry, which runs it out of memory.
   import(/* @vite-ignore */ BRIDGE_SPECIFIER) as Promise<Bridge>

@@ -4,7 +4,7 @@
  *
  * The vendor RUNTIME stays theirs — LoopZero only wires. The vendor client is INJECTED (the real
  * vendor SDK client in prod, a fake in tests), so no vendor dependency enters core; vendor-specific
- * client packages belong under `@getloopscale/loopzero-agent-*`, never here. This calls no LLM of its own and runs
+ * client packages belong under `loopzero-agent-*`, never here. This calls no LLM of its own and runs
  * no loop — it delegates each prompt to `client.query(...)` (sdk-runtime.md / G2). Resume is threaded
  * via the vendor's own session id.
  */
@@ -51,7 +51,7 @@ export function createVendorAgentTool(config: VendorAgentToolConfig): CustomTool
   if (typeof queryFn !== 'function') {
     throw new Error(
       `createVendorAgentTool(${JSON.stringify(config.vendor)}): the vendor client does not expose a query() method. ` +
-        'Pass the vendor SDK client (or a @getloopscale/loopzero-agent-* wrapper).',
+        'Pass the vendor SDK client (or a loopzero-agent-* wrapper).',
     )
   }
 

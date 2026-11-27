@@ -3,8 +3,8 @@ import { createRequire } from 'node:module'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 
-import { browserMcpServer, type BrowserLauncher } from '@getloopscale/loopzero-host/browser'
-import type { McpServerConfig } from '@getloopscale/loopzero-sdk'
+import { browserMcpServer, type BrowserLauncher } from 'loopzero-host/browser'
+import type { McpServerConfig } from 'loopzero-sdk'
 
 import { LoopBotConfigError } from '../control-plane/errors.js'
 
@@ -113,7 +113,7 @@ export function browserLine(settings: BrowserSettings | undefined): string {
 }
 
 /**
- * The stdio server a `/control` agent spawns, built by `browserMcpServer` of `@getloopscale/loopzero-host/browser`:
+ * The stdio server a `/control` agent spawns, built by `browserMcpServer` of `loopzero-host/browser`:
  * headless Chromium on a fresh profile per session, or the shared browser when an endpoint is known.
  * The host's proxy leaves `browser_run_code_unsafe` out of the tool list and owns the server's file
  * root. It carries neither `env` nor `envPolicy`, so the SDK's `inherit-scrubbed` default applies (NFR-004).

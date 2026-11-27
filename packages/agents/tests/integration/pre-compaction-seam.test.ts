@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 const h = vi.hoisted(() => ({ seen: null as unknown }))
 
-vi.mock('@getloopscale/loopzero-sdk/compaction', () => ({
+vi.mock('loopzero-sdk/compaction', () => ({
   compactTranscript: vi.fn(async (messages: unknown[], options: unknown) => {
     h.seen = { count: (messages as unknown[]).length, options }
     return (messages as unknown[]).slice(1)

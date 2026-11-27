@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import type { CustomTool } from '@getloopscale/loopzero-sdk'
+import type { CustomTool } from 'loopzero-sdk'
 import { AcpRequestTimeoutError, AcpTransportClosedError } from 'loopzero/server/agent'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

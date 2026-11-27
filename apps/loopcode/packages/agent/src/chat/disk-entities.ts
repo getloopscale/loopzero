@@ -1,4 +1,4 @@
-import type { InlineSkill } from '@getloopscale/loopzero-sdk'
+import type { InlineSkill } from 'loopzero-sdk'
 
 import type { TrustPosture } from '../config/trust-posture.js'
 import { namedSubagentDefinitions } from '../delegation/named-subagents.js'
