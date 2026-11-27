@@ -1,20 +1,37 @@
 import { useAgent, type UseAgentReturn } from 'loopzero-agents/client/react'
-import { ChatComposer } from 'loopzero-ui/chat-composer'
 import { ChatThread } from 'loopzero-ui/chat-thread'
 import { Markdown } from 'loopzero-ui/markdown'
 import { I18nProvider, useI18n } from 'loopzero-ui'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 
 import { parseWidget } from '../src/canvas/widget-schema.js'
 import { WEBCHAT_API, webchatAgentOptions } from './agent-options.js'
+import {
+  ArrowUp,
+  BrandMark,
+  CalendarClock,
+  Languages,
+  Menu,
+  MessageSquare,
+  Moon,
+  PanelLeft,
+  Radio,
+  Square,
+  SquarePen,
+  Sun,
+} from './icons.js'
+import { readLocale, writeLocale } from './locale-store.js'
 import { WEBCHAT_MESSAGES } from './messages.js'
 import { type Overview, useOverview } from './overview.js'
-import { Dot, Quiet, Row, Rows, Surface } from './surface.js'
-import { WidgetView } from './widget-view.js'
-import { readLocale, writeLocale } from './locale-store.js'
+import { Dot, PageHeader, Quiet, Row, Rows, Stats, Surface } from './surface.js'
+import { useTheme } from './theme.js'
 import { readToken, writeToken } from './token-store.js'
+import { WidgetView } from './widget-view.js'
 
 type ThreadMessage = UseAgentReturn['thread'][number]
+
+/** What the main area shows: the conversation, or one page about the instance. */
+type View = 'chat' | 'channels' | 'schedules'
 
 /** A message's text parts joined. */
 function textOf(message: ThreadMessage): string {
@@ -65,7 +82,7 @@ function platformName(id: string): string {
 /** The keys of what the owner can ask first, shown while the conversation is empty. */
 const FIRST_REQUESTS = ['empty.request1', 'empty.request2', 'empty.request3']
 
-/** The first thing the owner said in a thread: what the rail calls the conversation. */
+/** The first thing the owner said in a thread: what the menu calls the conversation. */
 function titleOf(thread: readonly ThreadMessage[]): string | undefined {
   const first = thread.find((message) => message.role === 'user')
   const text = first === undefined ? '' : textOf(first).trim()
@@ -86,7 +103,7 @@ function TokenForm({ onToken }: { readonly onToken: (token: string) => void }) {
     <main className="claw-gate">
       <form className="claw-gate-sheet" onSubmit={submit}>
         <header className="claw-brand">
-          <span aria-hidden className="claw-mark" />
+          <BrandMark size={28} />
           <h1>LoopClaw</h1>
         </header>
         <p className="claw-gate-lede">{t('gate.lede')}</p>
@@ -106,18 +123,156 @@ function TokenForm({ onToken }: { readonly onToken: (token: string) => void }) {
   )
 }
 
-/** The settings: the language switch, English or Svenska, kept for the tab. */
-function Settings() {
+/** A conversation of this tab. It has no title until the owner says something in it. */
+interface Conversation {
+  readonly id: string
+  readonly title: string | undefined
+}
+
+const newConversation = (): Conversation => ({ id: crypto.randomUUID(), title: undefined })
+
+/** One place in the menu: an icon, a name, and a count when there is one. */
+function Place({
+  icon,
+  label,
+  count,
+  active,
+  onClick,
+}: {
+  readonly icon: ReactNode
+  readonly label: string
+  readonly count?: number
+  readonly active: boolean
+  readonly onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      className="claw-place"
+      aria-current={active ? 'page' : undefined}
+      onClick={onClick}
+    >
+      {icon}
+      <span className="claw-place-label">{label}</span>
+      {count === undefined ? null : <span className="claw-place-count">{count}</span>}
+    </button>
+  )
+}
+
+/** The menu: the places of the instance, a new chat, the conversations of the tab, and who is here. */
+function Sidebar({
+  overview,
+  view,
+  conversations,
+  active,
+  onView,
+  onOpen,
+  onNew,
+  onHide,
+}: {
+  readonly overview: Overview | undefined
+  readonly view: View
+  readonly conversations: readonly Conversation[]
+  readonly active: string
+  readonly onView: (view: View) => void
+  readonly onOpen: (id: string) => void
+  readonly onNew: () => void
+  readonly onHide: () => void
+}) {
+  const { t } = useI18n()
+  // Newest first, and only the ones the owner has said something in.
+  const listed = conversations.filter((conversation) => conversation.title !== undefined).reverse()
+  const onFresh =
+    view === 'chat' && conversations.find((c) => c.id === active)?.title === undefined
+  return (
+    <aside className="claw-side">
+      <header className="claw-side-head">
+        <span className="claw-brand">
+          <BrandMark />
+          <h1>LoopClaw</h1>
+        </span>
+        <button type="button" className="claw-tool" aria-label={t('nav.hide')} onClick={onHide}>
+          <PanelLeft />
+        </button>
+      </header>
+      <div className="claw-side-scroll">
+        <nav aria-label={t('nav.assistant')}>
+          <h2 className="claw-group">{t('nav.assistant')}</h2>
+          <Place
+            icon={<MessageSquare />}
+            label={t('nav.chat')}
+            active={view === 'chat' && !onFresh}
+            onClick={() => onView('chat')}
+          />
+          <Place
+            icon={<Radio />}
+            label={t('nav.channels')}
+            count={overview === undefined ? undefined : overview.platforms.length + 1}
+            active={view === 'channels'}
+            onClick={() => onView('channels')}
+          />
+          <Place
+            icon={<CalendarClock />}
+            label={t('nav.schedules')}
+            count={overview === undefined ? undefined : overview.schedules.length}
+            active={view === 'schedules'}
+            onClick={() => onView('schedules')}
+          />
+        </nav>
+        <nav aria-label={t('conversation.new')}>
+          <h2 className="claw-group">{t('nav.conversations')}</h2>
+          <Place
+            icon={<SquarePen />}
+            label={t('conversation.new')}
+            active={onFresh}
+            onClick={onNew}
+          />
+        </nav>
+        <nav aria-label="Conversations">
+          <h2 className="claw-group">{t('nav.recent')}</h2>
+          {listed.length === 0 ? (
+            <p className="claw-group-empty">{t('nav.none')}</p>
+          ) : (
+            listed.map((conversation) => (
+              <button
+                key={conversation.id}
+                type="button"
+                className="claw-recent"
+                aria-current={view === 'chat' && conversation.id === active ? 'true' : undefined}
+                onClick={() => onOpen(conversation.id)}
+              >
+                {conversation.title}
+              </button>
+            ))
+          )}
+        </nav>
+      </div>
+      <footer className="claw-side-foot">
+        <span aria-hidden className="claw-avatar">
+          {t('owner.name').slice(0, 2).toUpperCase()}
+        </span>
+        <span className="claw-owner">
+          <span className="claw-owner-name">{t('owner.name')}</span>
+          <span className="claw-owner-role">{t('owner.role')}</span>
+        </span>
+      </footer>
+    </aside>
+  )
+}
+
+/** The language switch, English or Svenska, kept for the tab. */
+function LanguageSwitch() {
   const { t, locale, setLocale } = useI18n()
   const choose = (value: string): void => {
     writeLocale(value)
     setLocale(value)
   }
   return (
-    <section className="webchat-settings" aria-label={t('settings.label')}>
-      <h2>{t('settings.label')}</h2>
-      <label>
-        {t('language.label')}
+    <section className="claw-language" aria-label={t('settings.label')}>
+      <h2 className="claw-hidden">{t('settings.label')}</h2>
+      <label className="claw-tool">
+        <Languages />
+        <span className="claw-hidden">{t('language.label')}</span>
         <select value={locale} onChange={(event) => choose(event.target.value)}>
           <option value="en">English</option>
           <option value="sv">Svenska</option>
@@ -127,94 +282,105 @@ function Settings() {
   )
 }
 
-/** What the rail shows about the instance: the model, where the agent answers, and what it runs by itself. */
-function Rail({
+/** The bar on top: the two halves of the page, where the owner is, what the agent runs on, and the page's own switches. */
+function TopBar({
   overview,
-  conversations,
-  active,
-  onOpen,
-  onNew,
+  view,
+  menuHidden,
+  onView,
+  onMenu,
 }: {
   readonly overview: Overview | undefined
-  readonly conversations: readonly Conversation[]
-  readonly active: string
-  readonly onOpen: (id: string) => void
-  readonly onNew: () => void
+  readonly view: View
+  readonly menuHidden: boolean
+  readonly onView: (view: View) => void
+  readonly onMenu: () => void
 }) {
   const { t } = useI18n()
-  // Newest first, and only the ones the owner has said something in.
-  const listed = conversations.filter((conversation) => conversation.title !== undefined).reverse()
+  const [mode, toggleMode] = useTheme()
+  const onChat = view === 'chat'
   return (
-    <aside className="claw-rail">
-      <header className="claw-brand">
-        <span aria-hidden className="claw-mark" />
-        <h1>LoopClaw</h1>
-      </header>
-      <button type="button" className="claw-new" onClick={onNew}>
-        {t('conversation.new')}
-      </button>
-      {listed.length === 0 ? null : (
-        <Surface title={t('conversations.title')} count={listed.length}>
-          <ul className="claw-rows">
-            {listed.map((conversation) => (
-              <li key={conversation.id}>
-                <button
-                  type="button"
-                  className="claw-row claw-row-button"
-                  aria-current={conversation.id === active ? 'true' : undefined}
-                  onClick={() => onOpen(conversation.id)}
-                >
-                  {conversation.title}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </Surface>
+    <header className="claw-top">
+      {menuHidden ? (
+        <button type="button" className="claw-tool" aria-label={t('nav.show')} onClick={onMenu}>
+          <Menu size={18} />
+        </button>
+      ) : null}
+      <div className="claw-tabs" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={onChat}
+          className="claw-tab"
+          onClick={() => onView('chat')}
+        >
+          {t('tab.chat')}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={!onChat}
+          className="claw-tab"
+          onClick={() => onView(onChat ? 'channels' : view)}
+        >
+          {t('tab.instance')}
+        </button>
+      </div>
+      {onChat ? null : (
+        <ol className="claw-crumbs">
+          <li>{t('crumb.instance')}</li>
+          <li aria-current="page">
+            {view === 'channels' ? t('channels.title') : t('schedules.title')}
+          </li>
+        </ol>
       )}
-      {overview === undefined ? null : (
-        <>
-          <Surface title={t('agent.title')}>
-            <Rows>
-              <Row
-                lead={<Dot tone="success" live />}
-                title={t('agent.online')}
-                meta={modelName(overview.model)}
-              />
-            </Rows>
-          </Surface>
-          <Surface title={t('channels.title')} count={overview.platforms.length + 1}>
-            <Rows>
-              <Row lead={<Dot tone="primary" />} title="WebChat" meta={t('channels.thisPage')} />
-              {overview.platforms.map((platform) => (
-                <Row
-                  key={platform}
-                  lead={<Dot tone="success" />}
-                  title={platformName(platform)}
-                  meta={platform}
-                />
-              ))}
-            </Rows>
-          </Surface>
-          <Surface title={t('schedules.title')} count={overview.schedules.length}>
-            {overview.schedules.length === 0 ? (
-              <Quiet>{t('schedules.none')}</Quiet>
-            ) : (
-              <Rows>
-                {overview.schedules.map((job) => (
-                  <Row
-                    key={job.id}
-                    lead={<Dot />}
-                    title={job.name ?? job.id}
-                    meta={job.timezone === undefined ? job.cron : `${job.cron} ${job.timezone}`}
-                  />
-                ))}
-              </Rows>
-            )}
-          </Surface>
-        </>
-      )}
-      <Settings />
-    </aside>
+      <div className="claw-top-tools">
+        {overview === undefined ? null : (
+          <span className="claw-now">
+            <Dot tone="success" live />
+            {t('status.online')}
+            <span aria-hidden className="claw-now-sep">
+              ·
+            </span>
+            {modelName(overview.model)}
+          </span>
+        )}
+        <LanguageSwitch />
+        <button
+          type="button"
+          className="claw-tool"
+          aria-label={mode === 'dark' ? t('theme.toLight') : t('theme.toDark')}
+          onClick={toggleMode}
+        >
+          {mode === 'dark' ? <Sun /> : <Moon />}
+        </button>
+      </div>
+    </header>
+  )
+}
+
+/** The line under the page: what the instance is, in the mono face. */
+function StatusBar({ overview }: { readonly overview: Overview | undefined }) {
+  const { t } = useI18n()
+  if (overview === undefined) return null
+  const channels = overview.platforms.length + 1
+  const jobs = overview.schedules.length
+  return (
+    <footer className="claw-status">
+      <span className="claw-status-cell">
+        <Dot tone="success" />
+        {t('status.online')}
+      </span>
+      <span className="claw-status-cell">
+        <Dot tone="primary" />
+        {channels === 1 ? t('status.channels.one') : t('status.channels.many', { count: channels })}
+      </span>
+      <span className="claw-status-cell">
+        <Dot />
+        {jobs === 1 ? t('status.schedules.one') : t('status.schedules.many', { count: jobs })}
+      </span>
+      <span className="claw-status-cell claw-status-end">{overview.model}</span>
+    </footer>
   )
 }
 
@@ -238,6 +404,75 @@ function Activity({ tools }: { readonly tools: { name: string; failed: boolean }
         ))}
       </ol>
     </details>
+  )
+}
+
+/** Where the owner writes: a box that grows with the text, the model it goes to, and the send or stop button. */
+function Composer({
+  value,
+  onValueChange,
+  onSubmit,
+  running,
+  onStop,
+  model,
+}: {
+  readonly value: string
+  readonly onValueChange: (next: string) => void
+  readonly onSubmit: (message: string) => void
+  readonly running: boolean
+  readonly onStop: () => void
+  readonly model: string | undefined
+}) {
+  const { t } = useI18n()
+  return (
+    <form
+      className="claw-composer"
+      onSubmit={(event) => {
+        event.preventDefault()
+        onSubmit(value)
+      }}
+    >
+      <label>
+        <span className="claw-hidden">{t('composer.label')}</span>
+        <textarea
+          rows={1}
+          value={value}
+          placeholder={t('composer.placeholder')}
+          onChange={(event) => onValueChange(event.target.value)}
+          onKeyDown={(event) => {
+            // Enter sends; Shift+Enter is a new line, and a composing key (an IME) is left alone.
+            if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
+            event.preventDefault()
+            onSubmit(value)
+          }}
+        />
+      </label>
+      <div className="claw-composer-bar">
+        {model === undefined ? null : (
+          <span className="claw-composer-model">{modelName(model)}</span>
+        )}
+        {running ? (
+          <button
+            type="button"
+            className="claw-send"
+            data-running
+            aria-label={t('composer.stop')}
+            onClick={onStop}
+          >
+            <Square size={14} />
+          </button>
+        ) : (
+          <button
+            type="submit"
+            className="claw-send"
+            aria-label={t('composer.send')}
+            disabled={value.trim() === ''}
+          >
+            <ArrowUp />
+          </button>
+        )}
+      </div>
+    </form>
   )
 }
 
@@ -277,92 +512,189 @@ function Chat({
   const streaming = status === 'streaming'
   const last = thread.at(-1)
   const waiting = streaming && (last?.role !== 'assistant' || textOf(last) === '')
+  const composer = (
+    <Composer
+      value={draft}
+      onValueChange={setDraft}
+      onSubmit={submit}
+      running={streaming}
+      onStop={abort}
+      model={model}
+    />
+  )
+  if (thread.length === 0) {
+    // Nothing said yet: the composer is the page, with a few first requests under it.
+    return (
+      <main className="webchat claw-ready">
+        <div className="claw-ready-inner">
+          <h2>{t('empty.title')}</h2>
+          {composer}
+          <ul className="claw-requests">
+            {FIRST_REQUESTS.map((request) => (
+              <li key={request}>
+                <button type="button" onClick={() => setDraft(t(request))}>
+                  <MessageSquare size={18} />
+                  {t(request)}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </main>
+    )
+  }
   return (
     <main className="webchat">
       <ChatThread className="webchat-thread">
-        {thread.length === 0 ? (
-          <div className="claw-empty">
-            <h2>{t('empty.title')}</h2>
-            <p>{t('empty.lede')}</p>
-            <ul>
-              {FIRST_REQUESTS.map((request) => (
-                <li key={request}>
-                  <button type="button" onClick={() => setDraft(t(request))}>
-                    {t(request)}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-        {thread.map((message: ThreadMessage) => (
-          <div key={message.id} className="claw-turn" data-from={message.role}>
-            {message.role === 'assistant' ? (
-              <p className="claw-turn-head">
-                <span aria-hidden className="claw-mark" />
-                <span className="claw-turn-name">LoopClaw</span>
-                {model === undefined ? null : (
-                  <span className="claw-turn-model">{modelName(model)}</span>
-                )}
-              </p>
-            ) : null}
-            <Activity tools={toolsOf(message)} />
-            <div className="webchat-message" data-role={message.role}>
+        <div className="webchat-column">
+          {thread.map((message: ThreadMessage) => (
+            <div key={message.id} className="claw-turn" data-from={message.role}>
               {message.role === 'assistant' ? (
-                <Markdown source={textOf(message)} isStreaming={streaming} />
-              ) : (
-                textOf(message)
-              )}
-              {widgetsOf(message).map((widget, index) => (
-                <WidgetView key={index} widget={widget} />
-              ))}
+                <p className="claw-turn-head">
+                  <span aria-hidden className="claw-turn-mark">
+                    <BrandMark size={16} />
+                  </span>
+                  <span className="claw-turn-name">LoopClaw</span>
+                  {model === undefined ? null : (
+                    <span className="claw-turn-model">{modelName(model)}</span>
+                  )}
+                </p>
+              ) : null}
+              <Activity tools={toolsOf(message)} />
+              <div className="webchat-message" data-role={message.role}>
+                {message.role === 'assistant' ? (
+                  <Markdown source={textOf(message)} isStreaming={streaming} />
+                ) : (
+                  textOf(message)
+                )}
+                {widgetsOf(message).map((widget, index) => (
+                  <WidgetView key={index} widget={widget} />
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
-        {waiting ? (
-          <p className="claw-live" role="status">
-            <Dot tone="success" live />
-            {t('live.working')}
-          </p>
-        ) : null}
-        <div ref={end} />
+          ))}
+          {waiting ? (
+            <p className="claw-live" role="status">
+              <Dot tone="success" live />
+              {t('live.working')}
+            </p>
+          ) : null}
+          <div ref={end} />
+        </div>
       </ChatThread>
-      <footer className="webchat-composer">
-        <ChatComposer
-          value={draft}
-          onValueChange={setDraft}
-          onSubmit={submit}
-          running={streaming}
-          onStop={abort}
-        />
-      </footer>
+      <footer className="webchat-composer">{composer}</footer>
     </main>
   )
 }
 
-/** A conversation of this tab. It has no title until the owner says something in it. */
-interface Conversation {
-  readonly id: string
-  readonly title: string | undefined
+/** Where the agent answers: this page, and each platform the configuration connects. */
+function ChannelsPage({ overview }: { readonly overview: Overview }) {
+  const { t } = useI18n()
+  return (
+    <main className="claw-page">
+      <PageHeader title={t('channels.title')} lede={t('channels.lede')} />
+      <Surface label={t('channels.title')}>
+        <Stats
+          items={[
+            { label: t('channels.connected'), value: overview.platforms.length + 1 },
+            { label: t('channels.model'), value: modelName(overview.model) },
+          ]}
+        />
+      </Surface>
+      <Surface title={t('channels.list')} count={overview.platforms.length + 1}>
+        <Rows>
+          <Row
+            lead={<Dot tone="primary" />}
+            title="WebChat"
+            meta={t('channels.thisPage')}
+            trail={t('channels.live')}
+          />
+          {overview.platforms.map((platform) => (
+            <Row
+              key={platform}
+              lead={<Dot tone="success" />}
+              title={platformName(platform)}
+              meta={platform}
+              trail={t('channels.live')}
+            />
+          ))}
+        </Rows>
+      </Surface>
+    </main>
+  )
 }
 
-const newConversation = (): Conversation => ({ id: crypto.randomUUID(), title: undefined })
+/** What the agent does by itself: each job, its cron expression and its time zone. */
+function SchedulesPage({ overview }: { readonly overview: Overview }) {
+  const { t } = useI18n()
+  return (
+    <main className="claw-page">
+      <PageHeader title={t('schedules.title')} lede={t('schedules.lede')} />
+      <Surface title={t('schedules.list')} count={overview.schedules.length}>
+        {overview.schedules.length === 0 ? (
+          <Quiet>{t('schedules.none')}</Quiet>
+        ) : (
+          <table className="claw-table">
+            <thead>
+              <tr>
+                <th>{t('schedules.name')}</th>
+                <th>{t('schedules.when')}</th>
+                <th>{t('schedules.zone')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {overview.schedules.map((job) => (
+                <tr key={job.id}>
+                  <td>{job.name ?? job.id}</td>
+                  <td className="claw-mono">{job.cron}</td>
+                  <td className="claw-mono">{job.timezone ?? 'UTC'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </Surface>
+    </main>
+  )
+}
+
+/** Whether the window is wide enough to keep the menu beside the page. */
+function isWide(): boolean {
+  return typeof matchMedia !== 'function' || matchMedia('(min-width: 900px)').matches
+}
 
 /**
- * The page behind the token: the rail and the conversation that is open. The conversations live in
- * the tab's memory and end with it, as the token does: with transcripts off the server keeps no
- * message in a file, and the page keeps none in the browser's storage either.
+ * The page behind the token: the menu, the bar on top, the conversation or a page of the instance,
+ * and the status line. The conversations live in the tab's memory and end with it, as the token
+ * does: with transcripts off the server keeps no message in a file, and the page keeps none in the
+ * browser's storage either.
  */
 function Shell({ token }: { readonly token: string }) {
   const overview = useOverview(token)
+  const [view, setView] = useState<View>('chat')
+  const [menu, setMenu] = useState(isWide)
   const [conversations, setConversations] = useState<Conversation[]>(() => [newConversation()])
   const [active, setActive] = useState(() => conversations[0]!.id)
   const threads = useRef(new Map<string, ThreadMessage[]>())
+  // On a narrow window the menu lies over the page, so a choice in it closes it.
+  const settle = (): void => {
+    if (!isWide()) setMenu(false)
+  }
+  const show = (next: View): void => {
+    // A page of the instance needs the overview; without one the tab leads nowhere.
+    setView(next === 'chat' || overview !== undefined ? next : 'chat')
+    settle()
+  }
+  const open = (id: string): void => {
+    setActive(id)
+    setView('chat')
+    settle()
+  }
   const startNew = (): void => {
     const fresh = newConversation()
     // A conversation nobody said anything in leaves no trace.
     setConversations((held) => [...held.filter((c) => c.title !== undefined), fresh])
-    setActive(fresh.id)
+    open(fresh.id)
   }
   const keep = useCallback(
     (thread: ThreadMessage[]): void => {
@@ -378,22 +710,51 @@ function Shell({ token }: { readonly token: string }) {
     [active],
   )
   return (
-    <div className="claw">
-      <Rail
-        overview={overview}
-        conversations={conversations}
-        active={active}
-        onOpen={setActive}
-        onNew={startNew}
-      />
-      <Chat
-        key={active}
-        token={token}
-        model={overview?.model}
-        chatId={active}
-        initialThread={threads.current.get(active)}
-        onThread={keep}
-      />
+    <div className="claw" data-menu={menu ? 'open' : 'hidden'}>
+      {menu ? (
+        <>
+          <Sidebar
+            overview={overview}
+            view={view}
+            conversations={conversations}
+            active={active}
+            onView={show}
+            onOpen={open}
+            onNew={startNew}
+            onHide={() => setMenu(false)}
+          />
+          <button
+            type="button"
+            className="claw-scrim"
+            aria-label="Close the menu"
+            onClick={() => setMenu(false)}
+          />
+        </>
+      ) : null}
+      <div className="claw-body">
+        <TopBar
+          overview={overview}
+          view={view}
+          menuHidden={!menu}
+          onView={show}
+          onMenu={() => setMenu(true)}
+        />
+        {view === 'channels' && overview !== undefined ? (
+          <ChannelsPage overview={overview} />
+        ) : view === 'schedules' && overview !== undefined ? (
+          <SchedulesPage overview={overview} />
+        ) : (
+          <Chat
+            key={active}
+            token={token}
+            model={overview?.model}
+            chatId={active}
+            initialThread={threads.current.get(active)}
+            onThread={keep}
+          />
+        )}
+        <StatusBar overview={overview} />
+      </div>
     </div>
   )
 }

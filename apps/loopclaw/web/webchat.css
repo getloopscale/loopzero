@@ -1,7 +1,8 @@
 /*
  * The WebChat page. Colours and fonts are the UI kit's tokens, so the page follows its themes. The
- * look is the one of the LoopScale panels: bordered sheets with a heading strip, rows parted by a
- * hairline, a state shown as a dot, numbers and identifiers in the mono face, and no shadow.
+ * frame is the one of the LoopScale panels: a menu on the left, a bar on top, a status line under
+ * the page, hairlines between them and no shadow. A state is a dot, numbers and identifiers are in
+ * the mono face, and the brand colour marks one thing at a time.
  */
 html,
 body,
@@ -16,182 +17,424 @@ body {
   font-family: var(--font-body, 'Hanken Grotesk', system-ui, sans-serif);
   font-size: 14px;
   line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
 
+* {
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring, var(--primary));
+  outline-offset: 2px;
+}
+
+.claw-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.claw-icon,
+.claw-brandmark {
+  flex: none;
+  display: block;
+}
+
+.claw-brandmark-point {
+  fill: var(--primary);
+}
+
+.claw-mono {
+  font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 12px;
+}
+
+/* The frame: the menu beside the body, and the body as a column of bar, page and status line. */
 .claw {
-  display: grid;
-  grid-template-columns: 296px minmax(0, 1fr);
-  /* The row is as high as the window and no higher: a long answer scrolls inside the thread, and the composer stays in view. */
-  grid-template-rows: minmax(0, 1fr);
+  display: flex;
   height: 100%;
   overflow: hidden;
 }
 
-/* The rail: the brand, a new conversation, and what the instance is doing. */
-.claw-rail {
+.claw-body {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 12px;
+  min-width: 0;
   min-height: 0;
-  overflow-y: auto;
-  padding: 16px;
-  border-right: 1px solid var(--border);
-  box-sizing: border-box;
 }
 
 .claw-brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 2px 2px 6px;
+  min-width: 0;
 }
 
 .claw-brand h1 {
   margin: 0;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 
-/* The product's mark in running text: a square in the brand colour. The logo itself is never redrawn. */
-.claw-mark {
-  width: 18px;
-  height: 18px;
-  flex: none;
-  border-radius: 5px;
-  background: var(--primary);
-}
-
-.claw-new {
-  height: 34px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--card);
-  color: var(--foreground);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.claw-new:hover {
-  background: var(--muted);
-}
-
-.claw-surface {
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--card);
-}
-
-.claw-surface-heading {
-  display: flex;
+/* A small square button that holds an icon: the menu switch, the theme, the language. */
+.claw-tool {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 0 14px;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: color-mix(in srgb, var(--foreground) 70%, transparent);
+  cursor: pointer;
+  transition: background-color 120ms, color 120ms;
+}
+
+.claw-tool:hover {
+  background: color-mix(in srgb, var(--muted) 60%, transparent);
+  color: var(--foreground);
+}
+
+/* The menu. */
+.claw-side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 256px;
+  border-right: 1px solid var(--border);
+  background: var(--card);
+}
+
+.claw-side-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  padding: 0 8px 0 14px;
   border-bottom: 1px solid var(--border);
 }
 
-.claw-surface-heading h2 {
+.claw-side-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 8px 12px;
+}
+
+.claw-side nav {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: 16px;
+}
+
+.claw-group {
   margin: 0;
+  padding: 0 10px 5px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--foreground) 45%, transparent);
+}
+
+.claw-group-empty {
+  margin: 0;
+  padding: 5px 10px;
   font-size: 13px;
+  color: color-mix(in srgb, var(--foreground) 35%, transparent);
+}
+
+.claw-place,
+.claw-recent {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: color-mix(in srgb, var(--foreground) 80%, transparent);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms, color 120ms;
+}
+
+.claw-place .claw-icon {
+  opacity: 0.8;
+}
+
+.claw-place:hover,
+.claw-recent:hover {
+  background: color-mix(in srgb, var(--muted) 60%, transparent);
+  color: var(--foreground);
+}
+
+/* Where the owner is: a lighter row, and a bar in the brand colour on its left. */
+.claw-place[aria-current],
+.claw-recent[aria-current] {
+  background: var(--muted);
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.claw-place[aria-current] .claw-icon {
+  opacity: 1;
+}
+
+.claw-place[aria-current]::before,
+.claw-recent[aria-current]::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+.claw-place-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.claw-place-count {
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+  color: color-mix(in srgb, var(--foreground) 85%, transparent);
+}
+
+.claw-recent {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 32px;
+}
+
+.claw-side-foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+}
+
+.claw-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--muted);
+  font-size: 11px;
   font-weight: 600;
 }
 
-.claw-count,
-.claw-row-meta,
-.claw-turn-model {
+.claw-owner {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.claw-owner-name {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.claw-owner-role {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: color-mix(in srgb, var(--foreground) 50%, transparent);
+}
+
+.claw-scrim {
+  display: none;
+}
+
+/* The bar on top. */
+.claw-top {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  padding: 0 12px 0 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+
+.claw-tabs {
+  display: flex;
+  flex: none;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--muted);
+}
+
+.claw-tab {
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: color-mix(in srgb, var(--foreground) 60%, transparent);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms, color 120ms;
+}
+
+.claw-tab:hover {
+  color: var(--foreground);
+}
+
+.claw-tab[aria-selected='true'] {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.claw-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 0 12px;
+  border-left: 1px solid var(--border);
+  list-style: none;
+  font-size: 13px;
+  color: color-mix(in srgb, var(--foreground) 55%, transparent);
+}
+
+.claw-crumbs li + li::before {
+  content: '›';
+  margin-right: 8px;
+  color: color-mix(in srgb, var(--foreground) 30%, transparent);
+}
+
+.claw-crumbs [aria-current] {
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.claw-top-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+/* What the agent runs on, in the mono face, with a dot that says it is up. */
+.claw-now {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  margin-right: 4px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 12px;
+  color: color-mix(in srgb, var(--foreground) 80%, transparent);
+  white-space: nowrap;
+}
+
+.claw-now-sep {
+  color: color-mix(in srgb, var(--foreground) 30%, transparent);
+}
+
+.claw-language {
+  display: flex;
+}
+
+.claw-language select {
+  border: 0;
+  background: none;
+  font-size: 13px;
+  cursor: pointer;
+  appearance: none;
+}
+
+.claw-language option {
+  background: var(--card);
+  color: var(--foreground);
+}
+
+/* The status line. */
+.claw-status {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  height: 28px;
+  border-top: 1px solid var(--border);
+  background: var(--card);
   font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   color: var(--muted-foreground);
 }
 
-.claw-surface-action {
-  margin-left: auto;
-}
-
-.claw-rows {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.claw-row {
+.claw-status-cell {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 14px;
-}
-
-.claw-row + .claw-row {
-  border-top: 1px solid var(--border);
-}
-
-/* A conversation in the rail: the whole row is the button, and the open one is tinted. */
-.claw-rows li + li .claw-row-button {
-  border-top: 1px solid var(--border);
-}
-
-.claw-row-button {
-  display: block;
-  width: 100%;
-  overflow: hidden;
-  border: 0;
-  background: none;
-  color: var(--foreground);
-  font: inherit;
-  font-size: 13px;
-  text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.claw-row-button:hover,
-.claw-row-button[aria-current='true'] {
-  background: var(--muted);
-}
-
-.claw-row-button:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: -2px;
-}
-
-.claw-row-body {
-  flex: 1;
-  min-width: 0;
-}
-
-.claw-row-title,
-.claw-row-meta {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  gap: 6px;
+  padding: 0 10px;
   white-space: nowrap;
 }
 
-.claw-row-title {
-  font-size: 13px;
-  font-weight: 500;
+.claw-status-end {
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.claw-quiet {
-  margin: 0;
-  padding: 10px 14px;
-  font-size: 13px;
-  color: var(--muted-foreground);
-}
-
+/* The dot that says a state. */
 .claw-dot {
   position: relative;
-  width: 8px;
-  height: 8px;
   flex: none;
-  border-radius: 50%;
-  background: var(--muted-foreground);
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted-foreground) 55%, transparent);
 }
 
 .claw-dot[data-tone='primary'] {
@@ -199,11 +442,11 @@ body {
 }
 
 .claw-dot[data-tone='success'] {
-  background: var(--success);
+  background: var(--success, var(--primary));
 }
 
 .claw-dot[data-tone='warning'] {
-  background: var(--warning);
+  background: var(--status-degraded, var(--muted-foreground));
 }
 
 .claw-dot[data-tone='destructive'] {
@@ -214,7 +457,7 @@ body {
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: 50%;
+  border-radius: 999px;
   background: inherit;
   animation: claw-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
@@ -222,7 +465,7 @@ body {
 @keyframes claw-ping {
   75%,
   100% {
-    transform: scale(2.4);
+    transform: scale(2.6);
     opacity: 0;
   }
 }
@@ -233,72 +476,35 @@ body {
   }
 }
 
-.webchat-settings {
-  margin-top: auto;
-  padding: 8px 2px 0;
-  color: var(--muted-foreground);
-  font-size: 12px;
-}
-
-/* The heading names the region for assistive technology; the label beside the select is what shows. */
-.webchat-settings h2 {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.webchat-settings label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.webchat-settings select,
-.claw-gate-sheet input {
-  background: var(--card);
-  color: var(--foreground);
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  padding: 6px 10px;
-  font: inherit;
-}
-
-/* The conversation: a column a sentence can be read in, with the composer under it. */
+/* The conversation. */
 .webchat {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  min-width: 0;
-  height: 100%;
-  padding: 0 24px;
-  box-sizing: border-box;
-}
-
-.webchat-thread,
-.webchat-composer {
-  width: 100%;
-  max-width: 780px;
-  margin: 0 auto;
+  min-height: 0;
 }
 
 .webchat-thread {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+}
+
+.webchat-column {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 28px 0 20px;
-  box-sizing: border-box;
+  gap: 28px;
+  width: 100%;
+  max-width: 768px;
+  margin: 0 auto;
+  padding: 32px 24px 24px;
 }
 
 .claw-turn {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .claw-turn[data-from='user'] {
@@ -310,45 +516,78 @@ body {
   align-items: center;
   gap: 8px;
   margin: 0;
+  font-size: 13px;
 }
 
-.claw-turn-head .claw-mark {
-  width: 14px;
-  height: 14px;
-  border-radius: 4px;
+.claw-turn-mark {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--card);
 }
 
 .claw-turn-name {
-  font-size: 13px;
   font-weight: 600;
 }
 
+.claw-turn-model {
+  font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+
 .webchat-message {
-  max-width: 100%;
-  overflow-wrap: anywhere;
+  min-width: 0;
   font-size: 15px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
 }
 
 .webchat-message[data-role='user'] {
-  max-width: 85%;
+  max-width: 82%;
+  padding: 9px 14px;
   border-radius: 16px 4px 16px 16px;
   background: var(--muted);
-  padding: 9px 14px;
   white-space: pre-wrap;
 }
 
 .webchat-message[data-role='assistant'] {
-  padding-left: 22px;
+  padding-left: 32px;
 }
 
-.webchat-message :is(h1, h2, h3) {
+.webchat-message :is(h1, h2, h3, h4) {
+  margin: 1.3em 0 0.4em;
   font-size: 15px;
   font-weight: 600;
-  margin: 14px 0 6px;
+  letter-spacing: -0.005em;
 }
 
-.webchat-message :is(p, ul, ol) {
-  margin: 0 0 10px;
+.webchat-message :is(p, ul, ol, pre, table, blockquote) {
+  margin: 0 0 0.8em;
+}
+
+.webchat-message :is(ul, ol) {
+  padding-left: 1.3em;
+}
+
+.webchat-message li {
+  margin: 0.2em 0;
+}
+
+.webchat-message li::marker {
+  color: var(--muted-foreground);
+}
+
+.webchat-message li > :is(ul, ol) {
+  margin: 0.2em 0 0.4em;
+}
+
+.webchat-message > :first-child,
+.webchat-message > div > :first-child {
+  margin-top: 0;
 }
 
 .webchat-message > :last-child,
@@ -356,23 +595,84 @@ body {
   margin-bottom: 0;
 }
 
-.webchat-message code {
-  font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
-  font-size: 0.9em;
+.webchat-message a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--primary);
+  text-underline-offset: 3px;
 }
 
-/* A task list draws its own boxes; the bullet beside them is noise. */
+.webchat-message code {
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--card);
+  font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 0.86em;
+}
+
+.webchat-message pre {
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.webchat-message pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.webchat-message blockquote {
+  padding-left: 12px;
+  border-left: 2px solid var(--border);
+  color: var(--muted-foreground);
+}
+
+.webchat-message :is(table, .claw-table) {
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.webchat-message :is(th, td) {
+  padding: 6px 12px 6px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
 .webchat-message li:has(> input[type='checkbox']) {
   list-style: none;
-  margin-left: -1.25rem;
+  margin-left: -1.3em;
 }
 
 .webchat-message li > input[type='checkbox'] {
-  margin-right: 8px;
+  margin: 0 8px 0 0;
 }
 
+/* A widget the agent drew: a sheet inside the answer. */
+.webchat-message [data-widget] {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+.webchat-message [data-widget] h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+
+.webchat-message [data-widget] iframe {
+  width: 100%;
+  border: 0;
+}
+
+/* The tools a message used, folded into one line. */
 .claw-activity {
-  margin-left: 22px;
+  margin-left: 32px;
+  font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
   font-size: 12px;
   color: var(--muted-foreground);
 }
@@ -380,12 +680,12 @@ body {
 .claw-activity summary {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
+  gap: 8px;
+  padding: 2px 10px;
   border: 1px solid var(--border);
   border-radius: 999px;
-  cursor: pointer;
   list-style: none;
+  cursor: pointer;
 }
 
 .claw-activity summary::-webkit-details-marker {
@@ -393,16 +693,13 @@ body {
 }
 
 .claw-activity summary:hover {
-  background: var(--muted);
   color: var(--foreground);
 }
 
 .claw-activity ol {
   margin: 8px 0 0;
-  padding: 0 0 0 12px;
-  border-left: 1px solid var(--border);
+  padding: 0 0 0 10px;
   list-style: none;
-  font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
 }
 
 .claw-activity li {
@@ -417,163 +714,421 @@ body {
   align-items: center;
   gap: 10px;
   margin: 0;
-  padding-left: 22px;
+  padding-left: 34px;
   font-size: 13px;
   color: var(--muted-foreground);
 }
 
-.claw-empty {
-  margin: auto 0;
-  padding-bottom: 6vh;
+.webchat-composer {
+  flex: none;
+  width: 100%;
+  max-width: 768px;
+  margin: 0 auto;
+  padding: 0 24px 20px;
 }
 
-.claw-empty h2 {
-  margin: 0;
+/* Where the owner writes: one sheet, the text on top and the bar under it. */
+.claw-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 12px 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  transition: border-color 120ms;
+}
+
+.claw-composer:focus-within {
+  border-color: color-mix(in srgb, var(--foreground) 40%, transparent);
+}
+
+.claw-composer label {
+  display: flex;
+}
+
+.claw-composer textarea {
+  flex: 1;
+  min-height: 24px;
+  max-height: 200px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  line-height: 24px;
+  resize: none;
+  outline: none;
+  field-sizing: content;
+}
+
+.claw-composer textarea::placeholder {
+  color: color-mix(in srgb, var(--foreground) 40%, transparent);
+}
+
+.claw-composer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-height: 32px;
+}
+
+.claw-composer-model {
+  font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+
+.claw-send {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+  cursor: pointer;
+  transition: opacity 120ms;
+}
+
+.claw-send:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.claw-send[data-running] .claw-icon {
+  fill: currentColor;
+}
+
+/* Nothing said yet: the composer is the page. */
+.claw-ready {
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+.claw-ready-inner {
+  width: 100%;
+  max-width: 768px;
+  padding-bottom: 8vh;
+}
+
+.claw-ready h2 {
+  margin: 0 0 24px;
   font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.claw-requests {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.claw-requests button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: color-mix(in srgb, var(--foreground) 70%, transparent);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms, color 120ms;
+}
+
+.claw-requests button .claw-icon {
+  opacity: 0.6;
+}
+
+.claw-requests button:hover {
+  background: color-mix(in srgb, var(--muted) 60%, transparent);
+  color: var(--foreground);
+}
+
+/* A page of the instance: a header and a stack of sheets. */
+.claw-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 28px 32px 32px;
+}
+
+.claw-page > * {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.claw-page-head h2 {
+  margin: 0;
+  font-size: 22px;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
 
-.claw-empty p {
-  margin: 6px 0 20px;
+.claw-page-head p {
+  max-width: 62ch;
+  margin: 4px 0 4px;
   color: var(--muted-foreground);
 }
 
-.claw-empty ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.claw-surface {
+  flex: none;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--card);
   overflow: hidden;
 }
 
-.claw-empty li + li {
+.claw-surface-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.claw-surface-heading h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.claw-count {
+  font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+
+.claw-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.claw-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 16px;
+}
+
+.claw-row + .claw-row {
   border-top: 1px solid var(--border);
 }
 
-.claw-empty button {
-  display: block;
+.claw-row-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.claw-row-title {
+  font-weight: 500;
+}
+
+.claw-row-meta,
+.claw-row-trail {
+  font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+
+.claw-row-trail {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.claw-quiet {
+  margin: 0;
+  padding: 28px 16px;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+.claw-stats {
+  display: flex;
+  margin: 0;
+}
+
+.claw-stats > div {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 16px;
+}
+
+.claw-stats > div + div {
+  border-left: 1px solid var(--border);
+}
+
+.claw-stats dt {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--foreground) 45%, transparent);
+}
+
+.claw-stats dd {
+  margin: 4px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.claw-table {
   width: 100%;
-  padding: 11px 14px;
-  border: 0;
-  background: none;
-  color: var(--foreground);
-  font: inherit;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.claw-table th {
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-align: left;
-  cursor: pointer;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--foreground) 45%, transparent);
 }
 
-.claw-empty button:hover {
-  background: var(--muted);
+.claw-table td {
+  padding: 10px 16px;
 }
 
-.webchat-composer {
-  padding: 0 0 20px;
+.claw-table tr + tr td {
+  border-top: 1px solid var(--border);
 }
 
-/* The entry: one sheet in the middle of the page. */
+/* The token form. */
 .claw-gate {
   display: grid;
   place-items: center;
   height: 100%;
-  padding: 20px;
-  box-sizing: border-box;
+  padding: 24px;
 }
 
 .claw-gate-sheet {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  width: min(400px, 100%);
-  padding: 22px;
+  width: 100%;
+  max-width: 380px;
+  padding: 24px;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--card);
-  box-sizing: border-box;
 }
 
-.claw-gate-lede,
-.claw-gate-note {
+.claw-gate-sheet .claw-brand h1 {
+  font-size: 18px;
+}
+
+.claw-gate-lede {
   margin: 0;
   color: var(--muted-foreground);
-}
-
-.claw-gate-note {
-  font-size: 12px;
-}
-
-.claw-gate-note code {
-  font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
-  font-size: 11px;
 }
 
 .claw-gate-sheet label {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  color: var(--muted-foreground);
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .claw-gate-sheet input {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
   background: var(--background);
-  padding: 8px 10px;
+  font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  outline: none;
+}
+
+.claw-gate-sheet input:focus {
+  border-color: color-mix(in srgb, var(--foreground) 40%, transparent);
 }
 
 .claw-gate-sheet button {
-  height: 36px;
+  height: 38px;
   border: 0;
   border-radius: 7px;
   background: var(--primary);
   color: var(--primary-foreground);
-  font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 
-:is(
-  .claw-new,
-  .claw-empty button,
-  .claw-gate-sheet :is(input, button),
-  .webchat-settings select
-):focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
+.claw-gate-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted-foreground);
 }
 
-/* A narrow screen: the rail goes over the conversation as a strip with the brand and the new conversation. */
-@media (max-width: 860px) {
-  .claw {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+/* A narrow window: the menu lies over the page, and the bar keeps only what fits. */
+@media (max-width: 899px) {
+  .claw-side {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 20;
+    max-width: 82vw;
   }
 
-  .claw-rail {
-    flex-direction: row;
-    align-items: center;
-    overflow: visible;
-    padding: 10px 16px;
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
+  .claw-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    border: 0;
+    background: color-mix(in srgb, var(--background) 70%, transparent);
   }
 
-  .claw-rail .claw-surface,
-  .claw-rail .webchat-settings {
+  .claw-now,
+  .claw-crumbs,
+  .claw-status-end {
     display: none;
   }
 
-  .claw-brand {
-    padding: 0;
+  .webchat-column,
+  .webchat-composer {
+    padding-left: 16px;
+    padding-right: 16px;
   }
 
-  .claw-new {
-    margin-left: auto;
-    padding: 0 12px;
+  .claw-page {
+    padding: 20px 16px;
   }
 
-  .webchat {
-    padding: 0 16px;
+  .claw-stats {
+    flex-direction: column;
+  }
+
+  .claw-stats > div + div {
+    border-top: 1px solid var(--border);
+    border-left: 0;
   }
 }

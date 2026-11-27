@@ -76,7 +76,7 @@ describe('the conversations of a tab', () => {
     await mountWith(undefined)
     await vi.waitFor(() => expect(container.querySelector('textarea')).not.toBeNull())
     await send('first topic')
-    await act(async () => button('New conversation').click())
+    await act(async () => button('New chat').click())
     expect(container.querySelector('main')!.textContent).not.toContain('first topic')
     await send('second topic')
 
@@ -98,7 +98,7 @@ describe('the conversations of a tab', () => {
     await vi.waitFor(() => expect(container.querySelector('textarea')).not.toBeNull())
     await send('one')
     await send('one again')
-    await act(async () => button('New conversation').click())
+    await act(async () => button('New chat').click())
     await send('two')
 
     const ids = posted.map((body) => body.sessionId)
@@ -119,44 +119,117 @@ describe('the WebChat page in Swedish', () => {
       select.dispatchEvent(new Event('change', { bubbles: true }))
     })
 
-    expect(button('Ny konversation')).toBeDefined()
+    expect(button('Ny chatt')).toBeDefined()
     expect(container.querySelector('aside')!.textContent).toContain('Kanaler')
-    expect(container.querySelector('main')!.textContent).toContain('Vad kan jag göra för dig?')
+    expect(container.querySelector('main')!.textContent).toContain('Redo när du är det.')
   })
 })
 
-describe('the WebChat rail', () => {
-  it('names the model, the platforms the agent answers on and the scheduled jobs', async () => {
-    await mountWith(() => ({
-      model: 'openrouter/anthropic/claude-sonnet-4.5',
-      platforms: ['telegram', 'google-chat'],
-      schedules: [{ id: 'j1', name: 'Morning brief', cron: '0 8 * * *', timezone: 'UTC' }],
-    }))
+/** The menu item with this name, once the overview has put its count beside it. */
+async function place(label: string): Promise<HTMLButtonElement> {
+  return vi.waitFor(() => {
+    const found = [...container.querySelectorAll<HTMLButtonElement>('aside button')].find(
+      (b) => b.querySelector('.claw-place-label')?.textContent === label,
+    )
+    if (found?.querySelector('.claw-place-count') == null) {
+      throw new Error(`the menu has no counted item "${label}" yet`)
+    }
+    return found
+  })
+}
+
+describe('the pages of the instance', () => {
+  const overview = (): WebchatOverview => ({
+    model: 'openrouter/anthropic/claude-sonnet-4.5',
+    platforms: ['telegram', 'google-chat'],
+    schedules: [{ id: 'j1', name: 'Morning brief', cron: '0 8 * * *', timezone: 'UTC' }],
+  })
+
+  it('names the model in the top bar without the provider path', async () => {
+    await mountWith(overview)
 
     await vi.waitFor(() =>
-      expect(container.querySelector('aside')?.textContent).toContain('Telegram'),
+      expect(container.querySelector('.claw-now')?.textContent).toContain('claude-sonnet-4.5'),
     )
-    const rail = container.querySelector('aside')!.textContent
-    expect(rail).toContain('claude-sonnet-4.5')
-    expect(rail).not.toContain('openrouter/')
-    expect(rail).toContain('Google Chat')
-    expect(rail).toContain('Morning brief')
-    expect(rail).toContain('0 8 * * * UTC')
+    expect(container.querySelector('.claw-now')!.textContent).not.toContain('openrouter/')
+  })
+
+  it('counts the channels and the scheduled jobs in the menu', async () => {
+    await mountWith(overview)
+
+    const channels = await place('Channels')
+    const schedules = await place('Schedules')
+
+    // WebChat itself is a channel, beside the two platforms.
+    expect(channels.querySelector('.claw-place-count')!.textContent).toBe('3')
+    expect(schedules.querySelector('.claw-place-count')!.textContent).toBe('1')
+  })
+
+  it('lists the platforms the agent answers on in the channels page', async () => {
+    await mountWith(overview)
+
+    const channels = await place('Channels')
+    await act(async () => channels.click())
+
+    const page = container.querySelector('main')!.textContent
+    expect(page).toContain('WebChat')
+    expect(page).toContain('Telegram')
+    expect(page).toContain('Google Chat')
+    expect(channels.getAttribute('aria-current')).toBe('page')
+  })
+
+  it('lists each scheduled job with its cron expression and time zone', async () => {
+    await mountWith(overview)
+
+    const schedules = await place('Schedules')
+    await act(async () => schedules.click())
+
+    const cells = [...container.querySelectorAll('main td')].map((cell) => cell.textContent)
+    expect(cells).toEqual(['Morning brief', '0 8 * * *', 'UTC'])
   })
 
   it('says so when nothing is scheduled', async () => {
     await mountWith(() => ({ model: 'm', platforms: [], schedules: [] }))
 
-    await vi.waitFor(() =>
-      expect(container.querySelector('aside')?.textContent).toContain('Nothing scheduled'),
+    const schedules = await place('Schedules')
+    await act(async () => schedules.click())
+
+    expect(container.querySelector('main')!.textContent).toContain('Nothing scheduled')
+  })
+
+  it('comes back to the conversation from a page of the instance', async () => {
+    await mountWith(overview)
+    const channels = await place('Channels')
+    await act(async () => channels.click())
+
+    await act(async () => button('Chat').click())
+
+    expect(container.querySelector('textarea')).not.toBeNull()
+  })
+})
+
+describe('the WebChat menu', () => {
+  it('hides and shows again', async () => {
+    await mountWith(undefined)
+    await vi.waitFor(() => expect(container.querySelector('aside')).not.toBeNull())
+
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[aria-label="Hide the menu"]')!.click(),
     )
+    expect(container.querySelector('aside')).toBeNull()
+
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[aria-label="Show the menu"]')!.click(),
+    )
+    expect(container.querySelector('aside')).not.toBeNull()
   })
 
   it('keeps the chat usable when the server gives no overview', async () => {
     await mountWith(undefined)
 
     await vi.waitFor(() => expect(container.querySelector('textarea')).not.toBeNull())
-    expect(container.querySelector('aside .claw-surface')).toBeNull()
+    expect(container.querySelector('.claw-now')).toBeNull()
+    expect(container.querySelector('.claw-place-count')).toBeNull()
     expect(container.querySelector('header h1')?.textContent).toBe('LoopClaw')
   })
 
@@ -174,7 +247,7 @@ describe('the WebChat rail', () => {
     expect(textarea.value).toBe('Plan my week from what I tell you next')
 
     const fresh = [...container.querySelectorAll('button')].find(
-      (button) => button.textContent === 'New conversation',
+      (button) => button.textContent === 'New chat',
     )!
     await act(async () => fresh.click())
 
