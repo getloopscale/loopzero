@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/loopzero-header.png" alt="LoopZero. The largest full-stack agentic framework ever built. 73 packages, 30 chat platforms, one install." width="100%">
+  <img src="./assets/loopzero-header.png" alt="LoopZero, the full-stack agentic framework. 73 packages, 30 chat platforms, 9 deploy targets." width="100%">
 </p>
 
 <p align="center">
@@ -31,13 +31,13 @@ Node `>= 22.12.0` is required. The dev server prints the address when it is read
   ➜  Local:   http://localhost:3000/
 ```
 
-Open it and you get a chat page wired to the agent in `agents/chat.ts`:
+Open it and you get a chat page wired to the agent in `agents/chat.ts`. Set a model key first: copy `.env.example` to `.env` and fill in `OPENROUTER_API_KEY`.
 
 <p align="center">
-  <img src="./assets/loopzero-app.png" alt="The page a new LoopZero project opens with: a chat with a greeting from the agent, three suggested questions and a message box." width="100%">
+  <img src="./assets/loopzero-demo.gif" alt="Recording of the generated app: a question about the weather and the time in São Paulo is typed, the agent calls its weather and current_time tools, and the answer streams in." width="100%">
 </p>
 
-The agent answers once a model key is set. Copy `.env.example` to `.env` and fill in `OPENROUTER_API_KEY`.
+That recording is the project as generated, with nothing edited. The agent in it calls two tools that ship in `agents/tools/`, and each call shows its input and output on the page.
 
 ## Build it with your coding agent
 
