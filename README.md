@@ -25,7 +25,7 @@
 ## See it work
 
 <p align="center">
-  <img src="./assets/loopzero-demo.gif" alt="A 36 second video. A terminal runs npx create-loopzero my-app, the project is created and the dev server starts. The browser opens on the generated chat page. Then a support desk built on it: the operator asks about order 4821, the agent calls lookup_order and shows the order. Asked to refund it, the agent stops and shows an approval card for a 129 dollar refund. The operator approves, the agent runs issue_refund and email_customer, and confirms." width="100%">
+  <img src="./assets/loopzero-demo.gif" alt="A 34 second video. A terminal runs npx create-loopzero my-app, the project is created and the dev server starts. Then a support desk built on that project: the operator asks about order 4821, the agent calls lookup_order and shows the order. Asked to refund it, the agent stops and shows an approval card for a 129 dollar refund. The operator approves, the agent runs issue_refund and email_customer, and confirms." width="100%">
 </p>
 
 One command creates the project and the app opens with an agent already in it. From there it becomes your product. Here it is a support desk for a small store: the operator asks about an order and the agent looks it up. Asked for a refund, the agent stops and waits: a refund is money, so a person approves it. Then it refunds and emails the customer. Every step shows up on the side as it happens.
