@@ -61,6 +61,7 @@ interface ToolContextError<TRequired> {
 }
 
 /** The agent context before `.context()` is called — satisfies only tools with no requirement. */
+// eslint-disable-next-line @typescript-eslint/no-generated-empty-object-type -- deliberate: the context before `.context()` must accept any object and require no key
 type EmptyContext = Record<never, never>
 
 /**
