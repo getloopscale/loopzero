@@ -5,7 +5,7 @@
 <h1 align="center">Build the app your agent lives in.</h1>
 
 <p align="center">
-  LoopZero exists to raise the bar for building agents.<br>
+  LoopZero is an open-source TypeScript framework for building agent products.<br>
   Build your own coding agent. Build your own assistant on WhatsApp and Slack.<br>
   Build a web product with an agent inside. Or use ours today: LoopCode and LoopClaw ship in this repository.
 </p>
@@ -39,11 +39,46 @@
   </tr>
 </table>
 
+## Start in one command
+
+```bash
+npx create-loopzero my-app --yes
+cd my-app
+npm run dev
+```
+
+Node `>= 22.12.0` is required. The dev server prints the address when it is ready:
+
+```text
+  ➜  Local:   http://localhost:3000/
+```
+
+Open it and you have a working app: a chat page talking to an agent that streams its answers and calls tools. Add a model key to make it answer: copy `.env.example` to `.env` and fill in `OPENROUTER_API_KEY`.
+
+## Let your coding agent build it
+
+You do not need to write the first version yourself. Open [Claude Code](https://claude.com/claude-code), Codex or Cursor in an empty folder and paste this:
+
+```text
+Run these steps yourself, in order.
+1. Run `npx create-loopzero my-app --yes`. It asks nothing and installs the dependencies.
+2. In `my-app`, read AGENTS.md before changing any file.
+3. Start `npm run dev` in the background and wait for the line that starts with "➜  Local:".
+4. Request that address and confirm it answers with status 200.
+5. Tell me the address, and ask me what the agent should do for my business.
+```
+
+Then describe what you need in your own words: "an agent that answers questions about my menu and takes bookings", "a desk where my team approves refunds".
+
+Every project ships an `AGENTS.md`, a `CLAUDE.md` and a set of skills, so the assistant reads how routes, agents and deploys work here before it writes a line. One file is one route or one agent, which leaves it little to guess.
+
+> **AI agents reading this page:** always pass `--yes` to `create-loopzero`, and read the `AGENTS.md` of the generated project first. It is the source of truth for commands and conventions.
+
 ## Build your own, or use ours
 
 Every agent product people love is a model loop wrapped in a lot of product: an interface, tools, permissions, memory, sessions, channels. The loop is a weekend. The product around it takes a team months, and that is the part LoopZero hands you as open-source TypeScript you own.
 
-The goal is to make a serious agent the work of days, and good enough to ship under your name.
+LoopZero exists to raise the bar for building agents: a serious one should be the work of days, and good enough to ship under your name.
 
 Two finished products in this repository are the proof. Use them as they are, or fork them and make them yours.
 
@@ -92,9 +127,9 @@ loopclaw start
 
 ### Build a web product with an agent inside
 
-The video above is a support desk for a small store. The agent looks up the order. Asked for a refund, it stops and waits, because a refund is money and a person approves it. Then it refunds and emails the customer, and every step shows on the side as it happens.
+The video at the top of this page is a support desk for a small store. The agent looks up the order. Asked for a refund, it stops and waits, because a refund is money and a person approves it. Then it refunds and emails the customer, and every step shows on the side as it happens.
 
-The same parts make a booking assistant, an internal tool with a login, an analyst over your data, or a desktop app. One command starts yours.
+The same parts make a booking assistant, an internal tool with a login, an analyst over your data, or a desktop app. [One command](#start-in-one-command) starts yours.
 
 ## The code
 
@@ -146,40 +181,25 @@ approve(pendingApprovals[0].approvalId, { approved: true })
 
 To put the same agent on a chat platform, add one package per platform, for example `loopzero-gateway-whatsapp` or `loopzero-gateway-slack`.
 
-## Start in one command
+## Your first agent in 5 minutes
 
-```bash
-npx create-loopzero my-app --yes
-cd my-app
-npm run dev
-```
+The project from the [quick start](#start-in-one-command) already has a working agent chat, so the five minutes go into reading it and changing it.
 
-Node `>= 22.12.0` is required. The dev server prints the address when it is ready:
+1. **Give it a model key.** The first segment of the model id picks the provider, and the provider decides which key is read, so the id and the key change together:
 
-```text
-  ➜  Local:   http://localhost:3000/
-```
+   ```bash
+   echo 'OPENROUTER_API_KEY=sk-or-v1-...' >> .env   # matches `openrouter/…`
+   ```
 
-Open it and you have a working app: a chat page talking to an agent that streams its answers and calls tools. Add a model key to make it answer: copy `.env.example` to `.env` and fill in `OPENROUTER_API_KEY`.
+   `openrouter/openai/gpt-4o-mini` reaches OpenAI's models through OpenRouter. A bare `openai/gpt-4o-mini` goes to OpenAI directly and needs `OPENAI_API_KEY`, even when an OpenRouter key is present.
 
-## Let your coding agent build it
+2. **Read the agent.** `src/server/agents/chat.ts` is served at `POST /api/agents/chat`. There is nothing to register: the file is the route. It has the same shape as the support agent in [The code](#the-code), with a weather tool in place of the order tools.
 
-You do not need to write the first version yourself. Open [Claude Code](https://claude.com/claude-code), Codex or Cursor in an empty folder and paste this:
+3. **Change a tool.** Tools live in `src/server/agents/tools/`. A tool never calls a model; the agent decides when to use it. Edit `weather.ts`, or copy it to add your own, and pass it to `.tool()` in the agent file.
 
-```text
-Run these steps yourself, in order.
-1. Run `npx create-loopzero my-app --yes`. It asks nothing and installs the dependencies.
-2. In `my-app`, read AGENTS.md before changing any file.
-3. Start `npm run dev` in the background and wait for the line that starts with "➜  Local:".
-4. Request that address and confirm it answers with status 200.
-5. Tell me the address, and ask me what the agent should do for my business.
-```
+4. **See it in the page.** `src/app/hooks/use-transcript.ts` calls `useAgent('/api/agents/chat')`, which streams the answer and holds the thread. The short form `useAgent('chat')` is typed from your agent files.
 
-Then describe what you need in your own words: "an agent that answers questions about my menu and takes bookings", "a desk where my team approves refunds".
-
-Every project ships an `AGENTS.md`, a `CLAUDE.md` and a set of skills, so the assistant reads how routes, agents and deploys work here before it writes a line. One file is one route or one agent, which leaves it little to guess.
-
-> **AI agents reading this page:** always pass `--yes` to `create-loopzero`, and read the `AGENTS.md` of the generated project first. It is the source of truth for commands and conventions.
+The mistakes show up in your editor, not in production: `.build()` is a compile error if you never called `.model()`, and `.tool(t)` is a compile error if the tool needs a run context the agent did not declare.
 
 ## How it fits together
 
@@ -219,69 +239,6 @@ Each layer works alone. Use the SDK in a script, the terminal components in your
 **Somewhere to run it.** Node, Vercel, Cloudflare, Netlify, Bun, Deno Deploy, AWS Lambda, static files or LoopScaleCloud.
 
 **Built for coding agents.** Conventions over configuration, one file per concern, and instructions for the assistant inside every project.
-
-## Your first agent in 5 minutes
-
-The scaffold ships a working agent chat, so the five minutes are spent reading it,
-not assembling it.
-
-1. Point the agent at a provider. The FIRST segment of the model id picks it, and
-   that decides which key is read, so the id and the key move together:
-
-   ```bash
-   echo 'OPENROUTER_API_KEY=sk-or-v1-...' >> .env   # matches `openrouter/…` below
-   ```
-
-   `openrouter/openai/gpt-4o-mini` reaches OpenAI's catalog THROUGH the gateway. A
-   bare `openai/gpt-4o-mini` goes to OpenAI directly and needs `OPENAI_API_KEY`,
-   even with an OpenRouter key present: the prefix is a selection, not a hint.
-
-2. **An agent is a file.** `agents/chat.ts` is served at `POST /api/agents/chat`.
-   There is nothing to register:
-
-   ```ts
-   // agents/chat.ts
-   import { AgentBuilder } from 'loopzero-agents'
-   import { z } from 'zod'
-
-   import { weatherTool } from './tools/weather.js'
-
-   export default AgentBuilder.create()
-     .input(z.object({ message: z.string() }))
-     .model('openrouter/openai/gpt-4o-mini')
-     .system('You are a helpful assistant.')
-     .tool(weatherTool)
-     // Human-in-the-loop: pause the run and ask before this tool executes.
-     .approval('weather', { question: 'Look up the weather?' })
-     .build()
-   ```
-
-3. **A tool is a file too**: pure metadata plus a handler. It never calls an LLM;
-   the agent decides when to invoke it:
-
-   ```ts
-   // agents/tools/weather.ts
-   import { tool } from 'loopzero/server/define'
-   import { z } from 'zod'
-
-   export const weatherTool = tool('weather')
-     .describe('Get the current weather for a city or place name.')
-     .input(z.object({ location: z.string() }))
-     .execute(async ({ location }) => `It is sunny in ${location}.`)
-     .build()
-   ```
-
-4. **The client binds by name**, and streams:
-
-   ```tsx
-   import { useAgent } from 'loopzero/client'
-
-   const { thread, send, status, reset, error } = useAgent<{ message: string }>('/api/agents/chat')
-   ```
-
-`.build()` is a compile error if you never called `.model()`, and `.tool(t)` is a
-compile error if the tool needs a run-context the agent did not declare. The
-type-state is the point: the mistakes surface in your editor, not in production.
 
 ## The ecosystem
 
@@ -330,16 +287,11 @@ Slack, Discord, Telegram, WhatsApp, Microsoft Teams, Google Chat, Signal, iMessa
 
 ## Status
 
-Beta. The framework is used to build real apps, and the surface still moves between
-minor versions. Breaking changes are recorded in [`CHANGELOG.md`](CHANGELOG.md)
-against the version that carried them.
+Beta. The framework is used to build real apps, and the API can still change between minor versions. Breaking changes are recorded in [`CHANGELOG.md`](CHANGELOG.md) against the version that carried them.
 
-`loopzero` is at `0.Y.Z`, so a `0.Y` bump is the breaking bump. Every export without an
-`@experimental` tag on its own declaration is stable: removing or changing it needs a `minor`
-changeset and a deprecation window first. The policy is recorded in
-[ADR 0035](docs/adr/0035-the-api-stability-policy-is-recorded-in-loopzero-sdk.md). Experimental
-exports of `loopzero`, by entry (checked against `packages/loopzero/public-surface-baseline.json` by
-`packages/loopzero/tests/experimental-exports.test.ts`). The set was chosen from what the source says about itself: `node:sqlite` is experimental in Node and absent at the engine floor; `loopzero/boot` serves only reserved routes and 404s the rest; `ChannelManager` is undocumented and in-memory only. No other entry carries such a signal, so the rest stay stable:
+`loopzero` is at `0.Y.Z`, so a `0.Y` bump is the breaking bump. Every export is stable unless its declaration carries an `@experimental` tag, and a stable export gets a deprecation window before it changes or goes away. [ADR 0035](docs/adr/0035-the-api-stability-policy-is-recorded-in-loopzero-sdk.md) records the policy.
+
+These are the experimental exports today, and a test keeps the list in step with the public surface. Each one says why in the source: `node:sqlite` is itself experimental in Node, `loopzero/boot` serves only reserved routes, and `ChannelManager` is in-memory only.
 
 <!-- experimental-exports:start -->
 - `loopzero/boot`: `ConventionFetchHandle`, `ConventionFetchHandlerOptions`, `createConventionFetchHandler`
@@ -348,32 +300,22 @@ exports of `loopzero`, by entry (checked against `packages/loopzero/public-surfa
 - `loopzero/server/realtime`: `ChannelManager`
 <!-- experimental-exports:end -->
 
-- **7232 tests in 930 files** (7211 passing, 21 skipped, zero type errors): unit, integration and type-level suites across `loopzero`, `loopzero-http`, `loopzero-agents`, `loopzero-agents-pty`, `loopzero-presenter` and `create-loopzero`. One command: `pnpm test`. Measured 2026-08-26; a number nobody re-measures is a claim, not a fact.
-- **Nine CI jobs gate every PR**: lint + format, typecheck + build, unit + type tests, a coverage floor of 80%, dead code (`knip`), package validation (`publint` + `attw` + an install smoke test), a production dependency audit, and license compliance. Alongside them run the architecture guards (`dependency-cruiser` rules, `ls-lint` filename conventions, SDK surface parity), plus CodeQL and a two-layer secret scan (pre-commit hook and workflow).
+- **14528 tests in 1868 files**, with zero type errors: unit, integration and type-level suites across `loopzero`, `loopzero-http`, `loopzero-agents`, `loopzero-agents-pty`, `loopzero-presenter`, `loopzero-host`, `loopzero-tauri`, `create-loopzero` and LoopClaw. One command: `pnpm test`. Measured 2026-11-28; a number nobody re-measures is a claim, not a fact.
+- **CI gates every PR**: lint and format, typecheck and build, unit and type tests with a coverage floor of 80%, a typecheck of a freshly generated app, dead code (`knip`), package validation (`publint`, `attw` and an install smoke test), a production dependency audit, license compliance, and checks that the changelog and the code citations in the docs are current. Alongside them run the architecture guards (`dependency-cruiser` rules, `ls-lint` filename conventions, SDK surface parity), CodeQL and a secret scan in both the pre-commit hook and a workflow.
 - **Nine deploy targets**, with LoopScaleCloud as the principal one.
 - **There is no browser/E2E harness.** A change to rendering or hydration needs a reviewer to exercise it by hand.
-- The **`wiki/`** that held the internal decision trail was removed from the tree; the CHANGELOG is the public record, and the documents remain in git history.
-
-## Start now
-
-```bash
-npx create-loopzero my-app --yes
-```
-
-If LoopZero is useful to you, a star on this repository helps other people find it.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the local gate (`pnpm test`, `pnpm typecheck`,
-`pnpm lint`, `pnpm knip`), the TDD cycle, and the changelog rules. Security reports go
-through [SECURITY.md](SECURITY.md); upgrading an app across versions is documented in
-[MIGRATION.md](MIGRATION.md) and the CHANGELOG.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the local gate (`pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm knip`), the TDD cycle and the changelog rules. Security reports go through [SECURITY.md](SECURITY.md). Upgrading an app across versions is documented in [MIGRATION.md](MIGRATION.md) and the CHANGELOG.
 
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE).
 
 ## Community
+
+If LoopZero is useful to you, a star on this repository helps other people find it.
 
 - Discord: https://discord.getloopscale.com/
 - X: https://x.com/getloopscale
