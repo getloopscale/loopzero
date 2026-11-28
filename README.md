@@ -39,6 +39,15 @@
   </tr>
 </table>
 
+<p align="center"><strong>Thirty platforms, one package each.</strong></p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/gateways-on-dark.svg">
+    <img src="./assets/gateways-on-light.svg" alt="The thirty chat platforms LoopZero connects to: Slack, Discord, Telegram, WhatsApp, Microsoft Teams, Google Chat, Signal, iMessage, Matrix, Mattermost, e-mail, SMS, LINE, X, Twitch, IRC, Nostr, WeChat, WeCom, QQ, Yuanbao, Feishu and Lark, Zalo, Zalo Personal, Nextcloud Talk, Synology Chat, Tlon, Raft, Buzz and ClickClack." width="100%">
+  </picture>
+</p>
+
 ## Start in one command
 
 ```bash
@@ -124,15 +133,6 @@ npm i -g loopclaw
 loopclaw onboard   # asks for the model, the key and who may talk to it
 loopclaw start
 ```
-
-Thirty platforms, one package each:
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/gateways-on-dark.svg">
-    <img src="./assets/gateways-on-light.svg" alt="The thirty chat platforms LoopZero connects to: Slack, Discord, Telegram, WhatsApp, Microsoft Teams, Google Chat, Signal, iMessage, Matrix, Mattermost, e-mail, SMS, LINE, X, Twitch, IRC, Nostr, WeChat, WeCom, QQ, Yuanbao, Feishu and Lark, Zalo, Zalo Personal, Nextcloud Talk, Synology Chat, Tlon, Raft, Buzz and ClickClack." width="100%">
-  </picture>
-</p>
 
 ### Build a web product with an agent inside
 
