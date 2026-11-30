@@ -8,7 +8,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createLoopClawAgent, loopClawAgentOptions } from '../src/agent/create-agent.js'
 import { advertisedTools, startModelStub } from './model-stub.js'
 import { installPlugin } from '../src/plugins/install.js'
-import { defineLoopClawPlugin } from '../src/plugins/sdk.js'
 
 const MANIFEST = '---\nname: hello-plugin\nversion: 1.0.0\nentry: index.mjs\n---\nA plugin.\n'
 
@@ -90,14 +89,7 @@ describe('plugin install', () => {
   })
 })
 
-describe('plugin sdk and agent wiring', () => {
-  it('registers every tool through the SDK plugin', async () => {
-    const registered: string[] = []
-    const p = defineLoopClawPlugin({ name: 'p', tools: [{ name: 'a' }, { name: 'b' }] as never })
-    if (p.kind !== 'general') throw new Error('kind')
-    await p.register({ registerTool: (t: { name: string }) => registered.push(t.name) } as never)
-    expect(registered).toEqual(['a', 'b'])
-  })
+describe('plugin agent wiring', () => {
   it('loads plugin folders only for an agent given a plugin workspace', () => {
     const base = { model: 'm', apiKey: 'k' }
     expect(loopClawAgentOptions(base).local).not.toHaveProperty('settingSources')

@@ -199,7 +199,9 @@ describe('the tool options each agent receives', () => {
     expect(options.plugins.map((plugin) => plugin.name)).toEqual(['loopclaw-path-veto', 'loopclaw-provenance-guard'])
   })
 
-  it('composeLoopClaw opens every chat session agent with shell withheld and no tool', async () => {
+  it('composeLoopClaw opens an owner chat session with shell withheld and only the skill tools', async () => {
+    // The sender of the fixture owns the instance, so the session has `skill_write` (OC-73); a
+    // sender who is no owner gets `skill_read` alone (`skill-workshop-wiring.test.ts`).
     // The chat path no longer calls `agentFactory`: each session's agent is opened through
     // `getOrCreate`, with the options `createChannelAgentFactory` pins (loopclaw-sessions D5).
     // It replaces B-382's "with no toolSettings still hands the factory shell withheld", whose
@@ -222,8 +224,8 @@ describe('the tool options each agent receives', () => {
     await loop.stopAll()
     await sessions.disposeAll()
     expect(received[0]?.withheldBuiltinTools).toEqual(['shell'])
-    expect((received[0]?.tools ?? []).map((tool) => tool.name)).toEqual(['skill_read'])
+    expect((received[0]?.tools ?? []).map((tool) => tool.name)).toEqual(['skill_read', 'skill_write'])
     expect(received[0]?.plugins).toBeUndefined()
-    expect(effectiveToolNames({ ...received[0] }).names).toEqual(['skill_read'])
+    expect(effectiveToolNames({ ...received[0] }).names).toEqual(['skill_read', 'skill_write'])
   })
 })

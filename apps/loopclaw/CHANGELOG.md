@@ -10,6 +10,8 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 `loopzero-sdk` or the framework packages rather than here. Those carry the repository name.
 
 ## [Unreleased]
+- The agent can write skills for itself (parity row OC-73). In an owner's direct message it has `skill_write`, and `/learn [what]` asks for a skill of what was just done. A skill is saved only after a second model run answers its example with the expected text. `LOOPCLAW_SKILL_WORKSHOP=off` removes the tool.
+- `loopclaw plugins install <dir>` copies a plugin folder into `LOOPCLAW_PLUGIN_WORKSPACE` and trusts it, and the owner's `/control` agent loads its tools (parity row OC-75). A plugin's entry exports a `Plugin` of `loopzero-sdk`; the unused `defineLoopClawPlugin` wrapper is removed.
 - Nine more chat platforms start from their own variables: IRC, Nextcloud Talk, Nostr, Feishu/Lark, Synology Chat, Twitch, Zalo Personal, ClickClack and Buzz (parity row OC-10). An IRC, Nextcloud Talk or Nostr sender can chat and is never an owner, because those adapters do not declare the sender authenticated. The nine have unit coverage only, and their packages are not on npm yet, so an install from npm fails until they are published.
 - `loopclaw backup --live` no longer fails when the running instance renames a temporary file away during the copy (#19, fixed in `loopzero-host`).
 - The parity ledger records eleven rows as verified on 2026-11-30: OC-35, OC-54, OC-72, OC-84, OC-85, OC-87, OC-89, OC-98, OC-99, OC-116 and H-4. Open rows went from 58 to 51.

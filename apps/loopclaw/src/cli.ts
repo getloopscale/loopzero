@@ -30,7 +30,9 @@ import { BackupError, createStorageRegistry, type StorageRegistry } from 'loopze
 import { portState, StatePortRefusal } from './state-port.js'
 import type { DatabaseDeps } from './scheduler/postgres-job-store.js'
 import { InstanceLockedError } from 'loopzero-sdk/persistence'
+import { LoopZeroAgentError } from 'loopzero-sdk'
 import { describeError, LoopClawConfigError } from './control-plane/errors.js'
+import { installPlugin } from './plugins/install.js'
 import { daemonInstall, type DaemonIo, daemonRestart, daemonStatus, daemonUninstall } from './daemon.js'
 import { runCommand, type Runner } from './run-command.js'
 import { parseCall, parseOnboard, parseUpdate, UsageError } from './cli-args.js'
@@ -130,6 +132,8 @@ const USAGE = `usage: loopclaw <command>
                             expiring WebChat visitor grants; enforced for trusted-proxy identities when LOOPCLAW_VISITOR_ACCESS=on
   loopclaw logs [--lines <n>] [--file <path>]
                             the last log lines (file, launchd log or user journal), secrets masked
+  loopclaw plugins install <dir>
+                            copy a plugin folder (PLUGIN.md and its entry) into LOOPCLAW_PLUGIN_WORKSPACE and trust it
   loopclaw backup <dir>     copy state and workspace; --live snapshots SQLite while running; LOOPCLAW_BACKUP_TARGET uploads offsite
   loopclaw restore <dir>    verify a backup and copy it into an empty instance
   loopclaw backup --to <name>        write the backup, encrypted when the location is, into a named storage location
@@ -471,6 +475,7 @@ const COMMANDS: Readonly<Record<string, Command>> = {
   triage: (args, io) => triageCommand(args, io),
   claws: (args, io) => clawsCommand(args, io),
   meetings: (args, io) => meetingsCommand(args, io),
+  plugins: (args, io) => pluginsCommand(args, io),
   skills: async (args, io) => {
     if (args[0] === 'search') {
       const [, term, ...more] = args
@@ -641,6 +646,35 @@ const COMMANDS: Readonly<Record<string, Command>> = {
     io.stdout.write(USAGE)
     return Promise.resolve(0)
   },
+}
+
+/**
+ * `plugins install <dir>` (OC-75): copy a plugin folder into the plugin workspace and trust it, so
+ * the agent loads its tools on the next start. Running it is the owner's act of trust.
+ */
+async function pluginsCommand(args: readonly string[], io: CliIo): Promise<number> {
+  const [verb, source, ...extra] = args
+  if (verb !== 'install' || source === undefined || source.startsWith('-') || extra.length > 0)
+    throw new UsageError('loopclaw plugins: expected install <dir>')
+  const env: NodeJS.ProcessEnv = { ...io.env }
+  loadConfiguration(env, io.homeDir)
+  const workspace = (env.LOOPCLAW_PLUGIN_WORKSPACE ?? '').trim()
+  if (workspace === '')
+    throw new LoopClawConfigError(
+      'LOOPCLAW_PLUGIN_WORKSPACE is not set (the workspace whose .loopzero/plugins the agent loads)',
+    )
+  const target = resolve(io.cwd, workspace)
+  try {
+    const manifest = await installPlugin({ source: resolve(io.cwd, source), workspace: target })
+    io.stdout.write(
+      `Installed ${manifest.name}@${manifest.version} -> ${join(target, '.loopzero', 'plugins', manifest.name)}\n`,
+    )
+    return 0
+  } catch (error) {
+    if (!(error instanceof LoopZeroAgentError)) throw error
+    io.stderr.write(`loopclaw: ${error.message}\n`)
+    return 1
+  }
 }
 
 /** Every command name `loopclaw` answers, so a text that tells someone to run one can be checked against it. */

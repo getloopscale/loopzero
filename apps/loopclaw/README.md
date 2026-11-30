@@ -1032,6 +1032,52 @@ stay off until you set `LOOPCLAW_IMPORTED_MCP=on`; any other value stops the sta
 on, the start refuses an imported stdio command, cwd or script argument the sandboxed shell could
 write. Imported env and header values are masked in the output, and two imports never run at once.
 
+## Skills the agent writes
+
+In an owner's direct message the agent has a `skill_write` tool, and `/learn [what]` asks it to
+write a skill for what it just did, or for what you name. A draft carries an example request and a
+short text the answer must contain. A second model run, which has only the draft's instructions and
+none of the conversation, answers the example. The skill is saved to `<workspace>/skills/<name>/`
+only if that answer contains the text, and from the next turn on every session is offered it. A
+draft that fails is not saved, and it removes an earlier version the agent wrote under that name. A
+skill installed by other means is never replaced.
+
+Each attempt is one line in the log, saved or refused with the reason. A saved skill is text the
+model will follow in later conversations, including other people's, so read what the agent wrote:
+the folder also holds `.workshop.json` with the example that earned it its place. No other sender
+has the tool, and `/learn` from anyone else is refused without a model turn.
+`LOOPCLAW_SKILL_WORKSHOP=off` removes it for the owner too.
+
+## Plugins
+
+A plugin is a folder that adds tools to the owner's `/control` agent. It holds a `PLUGIN.md` whose
+frontmatter names the plugin (`name`, `version`, `entry`) and the entry module it names, whose
+default export is a `Plugin` from `loopzero-sdk`:
+
+```js
+// index.mjs
+export default {
+  kind: 'general',
+  name: 'hello-plugin',
+  version: '1.0.0',
+  register(ctx) {
+    ctx.registerTool({
+      name: 'hello',
+      description: 'Says hello',
+      inputSchema: { type: 'object', properties: {} },
+      handler: async () => 'hello',
+    })
+  },
+}
+```
+
+Set `LOOPCLAW_PLUGIN_WORKSPACE` to a directory and run `loopclaw plugins install <dir>`. The command
+checks the manifest and the entry, copies the folder to `<workspace>/.loopzero/plugins/<name>/`
+(replacing an earlier copy) and records that folder as trusted under `~/.loopzero/plugins/`. The
+agent imports code only from a trusted folder, so running the command is the act of trust: read a
+plugin before you install it. Tools appear on the next `/control` turn. A chat agent never loads
+installed plugins.
+
 ## Usage, telemetry and backups
 
 **Usage and cost.** Every finished turn, chat, `/control` or WebChat, writes one line to stderr:

@@ -11,7 +11,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-1681 export(s) across 30 entry point(s).
+1693 export(s) across 30 entry point(s).
 
 Measured against `loopzero-sdk@0.1.0`.
 
@@ -1301,6 +1301,8 @@ Measured against `loopzero-sdk@0.1.0`.
 | `isCommandAllowed` | value |
 | `JobCopyError` | value |
 | `JobCopyUnsupportedError` | value |
+| `learnPrompt` | value |
+| `modelExampleRunner` | value |
 | `readImageFile` | value |
 | `ReadTracker` | value |
 | `readXwdHeader` | value |
@@ -1312,6 +1314,10 @@ Measured against `loopzero-sdk@0.1.0`.
 | `resolveWebSearchAdapter` | value |
 | `ScheduleStoreError` | value |
 | `screenedFetch` | value |
+| `SKILL_WRITE_TOOL` | value |
+| `skillShelf` | value |
+| `SkillWorkshop` | value |
+| `skillWriteTool` | value |
 | `SsrfBlockedError` | value |
 | `todoItemsToPlanNodes` | value |
 | `truncateOutput` | value |
@@ -1324,6 +1330,7 @@ Measured against `loopzero-sdk@0.1.0`.
 | `XwdFormatError` | value |
 | `XwdNotWrittenError` | value |
 | `xwdToPng` | value |
+| `AuthoredSkill` | type |
 | `CommandPolicy` | type |
 | `ContextMatchReason` | type |
 | `CreateApplyPatchToolOptions` | type |
@@ -1355,6 +1362,8 @@ Measured against `loopzero-sdk@0.1.0`.
 | `DeliverPort` | type |
 | `DeliveryResult` | type |
 | `EnvContextOptions` | type |
+| `ExampleResult` | type |
+| `ExampleRunner` | type |
 | `FireOutcome` | type |
 | `GeneratedImageData` | type |
 | `ImageGenerateCallback` | type |
@@ -1378,6 +1387,9 @@ Measured against `loopzero-sdk@0.1.0`.
 | `ScreenedFetchOptions` | type |
 | `SessionArtifactStore` | type |
 | `SessionArtifactStoreOptions` | type |
+| `SkillDraft` | type |
+| `SkillShelf` | type |
+| `SkillState` | type |
 | `SqlPool` | type |
 | `SynthesizedAudio` | type |
 | `TaskRegistry` | type |

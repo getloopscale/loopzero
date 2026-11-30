@@ -30,9 +30,6 @@ function entryPoints(): string[] {
  * wiring a module in (or deleting it) means removing its line, and a stale line fails below.
  */
 const UNREACHABLE_ALLOWLIST: Readonly<Record<string, string>> = {
-  'agent/skill-workshop.ts': 'No caller yet (#1516): skill workshop is not offered to any agent.',
-  'plugins/install.ts': 'No caller yet (#1516): no CLI command installs a plugin.',
-  'plugins/sdk.ts': 'No caller yet (#1516): the plugin SDK surface is not loaded by the product.',
   'voice/talk-session.ts': 'No caller yet (#1516): no entry point starts a talk session.',
 }
 

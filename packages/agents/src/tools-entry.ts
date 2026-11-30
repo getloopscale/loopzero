@@ -164,6 +164,24 @@ export {
   type DelegateRosterEntry,
 } from './tools/delegate-tool.js'
 
+// The tool an agent writes a skill for itself with, and the workshop that keeps a skill only once
+// its example has passed. It needs `Skill` and a skills folder, which a product owns, so it sits on
+// this side of the seam with the other framework-owned tools.
+export {
+  learnPrompt,
+  modelExampleRunner,
+  SKILL_WRITE_TOOL,
+  skillShelf,
+  SkillWorkshop,
+  skillWriteTool,
+  type AuthoredSkill,
+  type ExampleResult,
+  type ExampleRunner,
+  type SkillDraft,
+  type SkillShelf,
+  type SkillState,
+} from './tools/skill-workshop.js'
+
 // B-386 — the fan-out counterpart: several delegations in one call, answered together. Same side
 // of the seam as `createDelegateTool`, for the same reason.
 export {

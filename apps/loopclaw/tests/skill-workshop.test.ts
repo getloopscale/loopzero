@@ -1,32 +1,80 @@
-import { describe, expect, it } from 'vitest'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
-import { type ExampleRunner, SkillWorkshop } from '../src/agent/skill-workshop.js'
+import {
+  modelExampleRunner,
+  skillShelf,
+  SkillWorkshop,
+  skillWriteTool,
+} from 'loopzero-agents/tools'
+import { Agent } from 'loopzero-sdk'
+import { afterEach, describe, expect, it } from 'vitest'
 
-const runner: ExampleRunner = async (draft) => ({ passed: draft.example === 'echo ok', output: `ran ${draft.example}` })
-const draft = (name: string, example: string) => ({ name, description: `${name} skill`, instructions: 'do it', example })
+import {
+  createLoopClawAgent,
+  loopClawAgentOptions,
+  withSdkSkills,
+} from '../src/agent/create-agent.js'
+import { advertisedTools, startModelStub } from './model-stub.js'
 
-describe('SkillWorkshop (REQ-12)', () => {
-  it('makes only the skill whose example passes loadable', async () => {
-    const shop = new SkillWorkshop(runner)
-    expect((await shop.author(draft('good', 'echo ok'))).state).toBe('active')
-    expect((await shop.author(draft('bad', 'echo no'))).state).toBe('inactive')
-    expect(shop.loadable().map((s) => s.name)).toEqual(['good'])
-    expect(shop.status('bad')?.reason).toBe('ran echo no')
-  })
+const cleanups: (() => Promise<void> | void)[] = []
+afterEach(async () => {
+  for (const cleanup of cleanups.splice(0)) await cleanup()
+})
 
-  it('keeps a skill inactive when the example throws or is missing', async () => {
-    const shop = new SkillWorkshop(async () => {
-      throw new Error('boom')
-    })
-    expect((await shop.author(draft('t', 'x'))).reason).toBe('example threw: boom')
-    expect((await shop.author(draft('e', '  '))).reason).toBe('no example')
-    expect(shop.loadable()).toEqual([])
-  })
+function skillsDir(): string {
+  const root = mkdtempSync(join(tmpdir(), 'loopclaw-workshop-'))
+  cleanups.push(() => rmSync(root, { recursive: true, force: true }))
+  return join(root, 'skills')
+}
 
-  it('deactivates a skill re-authored with a failing example', async () => {
-    const shop = new SkillWorkshop(runner)
-    await shop.author(draft('s', 'echo ok'))
-    await shop.author(draft('s', 'echo no'))
-    expect(shop.loadable()).toEqual([])
+describe('a skill written in one turn', () => {
+  it('is run by a second agent, kept, and offered on the next turn of the same session', async () => {
+    const stub = await startModelStub([
+      {
+        toolCalls: [
+          {
+            name: 'skill_write',
+            args: {
+              name: 'fruit-word',
+              description: 'Answers with the fruit word.',
+              instructions: 'Always answer PINEAPPLE.',
+              example: 'What is the word?',
+              expect: 'pineapple',
+            },
+          },
+        ],
+      },
+      { text: 'PINEAPPLE' },
+      { text: 'saved' },
+      { text: 'second' },
+    ])
+    cleanups.push(() => stub.close())
+    const dir = skillsDir()
+    const model = { id: 'lmstudio/stub', url: stub.url }
+    const ask = async (prompt: string): Promise<string> => {
+      const trial = await createLoopClawAgent(loopClawAgentOptions({ model, apiKey: 'stub-key' }))
+      try {
+        return String((await (await trial.send(prompt)).wait()).result ?? '')
+      } finally {
+        await trial[Symbol.asyncDispose]()
+      }
+    }
+    const tool = skillWriteTool(new SkillWorkshop(modelExampleRunner(ask), skillShelf(dir)))
+    const base = loopClawAgentOptions({ model, apiKey: 'stub-key', skillsDir: dir })
+    const agent = await Agent.create(
+      withSdkSkills({ ...base, tools: [...(base.tools ?? []), tool] }) as never,
+    )
+    cleanups.push(() => agent[Symbol.asyncDispose]())
+
+    await (await agent.send('learn it')).wait()
+    expect(advertisedTools(stub.requests[0])).toContain('skill_write')
+    expect(JSON.stringify(stub.requests[0])).not.toContain('Answers with the fruit word.')
+    expect(JSON.stringify(stub.requests[1])).toContain('Always answer PINEAPPLE.')
+    expect(JSON.stringify(stub.requests[2])).toContain('Skill fruit-word is saved')
+
+    await (await agent.send('again')).wait()
+    expect(JSON.stringify(stub.requests[3])).toContain('Answers with the fruit word.')
   })
 })

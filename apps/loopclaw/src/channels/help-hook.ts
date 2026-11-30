@@ -29,12 +29,13 @@ const aliased = new Set(
 
 /**
  * The chat commands WebChat and channels answer, read from `CHAT_COMMANDS` so a command added there
- * is listed with its own description. `/new` and `/goal` are answered inside the reply handler, which
- * defines no command object, so those two stay described here.
+ * is listed with its own description. `/new`, `/goal` and `/learn` are answered inside the reply handler,
+ * which defines no command object, so those three stay described here.
  */
 const OTHER_DESCRIPTIONS: readonly Description[] = [
   { name: 'new', usage: '/new, /reset', description: 'start a new conversation' },
   { name: 'goal', usage: '/goal <what you want done>', description: 'run a goal to its end' },
+  { name: 'learn', usage: '/learn [what]', description: 'save a skill for what was just done, or for what you name (owner only)' },
   ...CHAT_COMMANDS.filter((command) => !aliased.has(command.name)).map(
     (command): Description => ({
       name: command.name,

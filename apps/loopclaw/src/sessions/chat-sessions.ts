@@ -12,11 +12,13 @@ import { memoryBackend } from '../memory/backend.js'
 import { importLegacyFacts, legacyFactsFile } from '../memory/legacy-facts.js'
 import { createMemory, type MemoryWiring, memoryEnabled } from '../memory/wiring.js'
 import { toSdkAgentOptions } from '../agent/create-agent.js'
+import { modelExampleRunner, skillShelf, SkillWorkshop, skillWriteTool } from 'loopzero-agents/tools'
 import { Container } from 'loopzero-di'
 import { createAgentBoundary } from 'loopzero-di-agent'
 import { describeError, LoopClawConfigError } from '../control-plane/errors.js'
 import {
   createChannelAgentFactory,
+  createSdkChannelAgentFactory,
   isIncognito,
   keepsTranscripts,
   sessionAgentOptions,
@@ -82,6 +84,8 @@ export function chatSessions(options: ChatSessionsOptions): {
   readonly keyOf: (event: MessageEvent) => string
   /** Set the session's thinking level; its agent is rebuilt for the next turn. */
   readonly think: (event: MessageEvent, level: ThinkingLevel) => void
+  /** Whether the session of this message has the skill workshop: an owner's direct message, unless it is turned off. */
+  readonly teaches: (event: MessageEvent) => boolean
   readonly memory: MemoryWiring | undefined
 } {
   const settings = options.sessionSettings ?? readSessionSettings(options.env, statSync)
@@ -113,6 +117,34 @@ export function chatSessions(options: ChatSessionsOptions): {
     ? createMemory(memoryDirectory(options.env), options.write, memoryBackend(options.env))
     : undefined
   const owners = ownerKeys(options.env)
+  const workshopOn = options.env.LOOPCLAW_SKILL_WORKSHOP?.trim().toLowerCase() !== 'off'
+  // OC-73: only the owner's own direct messages write skills, since a skill is offered to every later session.
+  const teaches = (event: MessageEvent): boolean =>
+    workshopOn && event.channel.type === 'dm' && scopeOf(event, owners) === OWNER_SCOPE
+  // The example of a draft is answered by a fresh agent with no history and no tool.
+  const askFresh = async (prompt: string): Promise<string> => {
+    const trial = await createSdkChannelAgentFactory(options.env)()
+    try {
+      const outcome = await (await trial.send(prompt)).wait()
+      if (outcome.status !== 'finished') throw new Error(`the example run ended ${outcome.status}`)
+      return String(outcome.result ?? '')
+    } finally {
+      // The port names no dispose; the SDK's agent has one, and a trial left open would leak its session.
+      await (trial as Partial<AsyncDisposable>)[Symbol.asyncDispose]?.()
+    }
+  }
+  const workshopTool = (workspace: string) => {
+    // A refused draft is logged with its reason: the operator sees what the agent tried to teach itself.
+    const run = modelExampleRunner(askFresh)
+    const logged: typeof run = async (draft) => {
+      const result = await run(draft)
+      if (!result.passed) options.write(`loopclaw: the agent's skill ${draft.name} was not saved: ${result.output ?? 'its example failed'}`)
+      return result
+    }
+    return skillWriteTool(new SkillWorkshop(logged, skillShelf(join(workspace, 'skills'))), (name) =>
+      options.write(`loopclaw: the agent saved the skill ${name} in ${join(workspace, 'skills')} (its example passed)`),
+    )
+  }
   const imported = new Map<string, Promise<void>>()
   // Facts earlier versions kept under the workspace move into the sender's SDK partition, once per scope.
   // A session of the same scope that opens meanwhile waits for the copy rather than starting without it.
@@ -177,6 +209,9 @@ export function chatSessions(options: ChatSessionsOptions): {
               }),
           // The session's prompt carries the persona; `...channel` would replace it with the bare notice.
           systemPrompt: extra.systemPrompt ?? sessionOptions.systemPrompt ?? channel.systemPrompt,
+          ...(teaches(event) && typeof sessionOptions.local?.cwd === 'string'
+            ? { tools: [...(extra.tools ?? channel.tools ?? sessionOptions.tools ?? []), workshopTool(sessionOptions.local.cwd)] }
+            : {}),
           local: { ...sessionOptions.local, ...channel.local },
         }),
       )()
@@ -237,6 +272,7 @@ export function chatSessions(options: ChatSessionsOptions): {
       thinking.set(router.resolveAgentId(event), level)
       sessions.rebuild(event)
     },
+    teaches,
     withAgent: (event, work) => boundary.withAgent(event, work),
   }
 }

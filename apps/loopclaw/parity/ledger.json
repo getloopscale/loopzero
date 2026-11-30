@@ -555,8 +555,13 @@
   },
   {
     "id": "OC-73",
-    "status": "open",
-    "note": "the oracle gate exists (src/agent/skill-workshop.ts, REQ-12 test offline) but no skill_workshop tool, /learn turn, real example runner or real-model check exists yet; not shipped, and not declared out because only a person may declare out"
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/skill-workshop.live.test.ts",
+      "test": "a skill written by /learn is kept once its example passes and used by a later session; one whose example fails is not kept"
+    },
+    "verified_on": "2026-11-30",
+    "note": "Run on openrouter/google/gemini-2.5-flash-lite. The workshop and the skill_write tool live in loopzero-agents/tools. Only an owner's direct message has the tool; WebChat and the /control agent do not."
   },
   {
     "id": "OC-74",
@@ -565,8 +570,13 @@
   },
   {
     "id": "OC-75",
-    "status": "open",
-    "note": "built and pinned to loopzero-sdk 5.14.0 (which imports a trusted manifest entry): PLUGIN.md parser, defineLoopClawPlugin, installPlugin (copy plus trust record) and LOOPCLAW_PLUGIN_WORKSPACE for the /control agent; tests/plugins.test.ts proves offline, on the real SDK and a stub model, that an installed plugin's tool is advertised and run; open because no end-to-end check against a real model exists yet, and one cannot be recorded as passing until it has been run"
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/plugins.live.test.ts",
+      "test": "the tool of an installed plugin answers a turn, and an agent without the plugin cannot"
+    },
+    "verified_on": "2026-11-30",
+    "note": "Run on openrouter/google/gemini-2.5-flash-lite. `loopclaw plugins install` copies a folder and the owner's /control agent calls its tool; a chat agent never loads installed plugins. A plugin is written against `Plugin` of loopzero-sdk, and there is no plugin marketplace."
   },
   {
     "id": "OC-76",

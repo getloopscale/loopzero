@@ -3,7 +3,10 @@ import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { useAgent } from '../../src/client/use-agent.js'
-import type { AgentTransport, SendMessagesOptions } from '../../src/client/transport.js'
+import type { AgentTransport } from '../../src/client/transport.js'
+
+/** What `sendMessages` is called with, read off the transport's own type so the fixture cannot drift from it. */
+type SendMessagesOptions = Parameters<AgentTransport['sendMessages']>[0]
 
 /** A transport that records the conversation id of every send and ends the stream at once. */
 function recordingTransport(): { transport: AgentTransport; chatIds: (string | undefined)[] } {

@@ -436,6 +436,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
         withAgent: chat.withAgent,
         reset: (event) => chat.sessions.reset(event),
         think: chat.think,
+        learn: chat.teaches,
         secrets,
         display: readDisplayConfig(options.env),
         incognito: isIncognito(options.env),

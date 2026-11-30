@@ -1,5 +1,7 @@
 import type { BasePlatformAdapter, GatewayContext, GatewayHandler, MessageEvent, SendResult } from 'loopzero-gateway'
-import { createCommandRegistry, sessionCommands } from 'loopzero-agents/commands'
+import { createCommandRegistry, defineCommand, sessionCommands } from 'loopzero-agents/commands'
+
+import { learnPrompt } from 'loopzero-agents/tools'
 import type { ChatMessage } from 'loopzero-presenter'
 
 import type { TurnAgent, TurnRun } from '../agent-port.js'
@@ -70,6 +72,8 @@ export interface ReplyHandlerOptions {
   readonly reset: (event: MessageEvent) => Promise<void>
   /** `/think <level>`: set the session's thinking level; without it, `/think` is an ordinary message. */
   readonly think?: (event: MessageEvent, level: ThinkingLevel) => void
+  /** `/learn` (OC-73): whether this message's session can write a skill. Absent, `/learn` is an ordinary message. */
+  readonly learn?: (event: MessageEvent) => boolean
   /** Without it, every channel is its own conversation. */
   readonly broadcast?: BroadcastOptions
   /**
@@ -326,6 +330,9 @@ function withTurnSignal<A extends TurnAgent>(agent: A, signal: AbortSignal): A {
   })
 }
 
+/** What `/learn` answers a sender whose session has no skill workshop. */
+export const LEARN_OWNER_ONLY_REPLY = 'Only an owner can teach me a skill, in a direct message.'
+
 /** End every turn the session is running; with none running, the person is told and no model turn starts. */
 async function answerStop(options: ReplyHandlerOptions, event: MessageEvent): Promise<string> {
   return options.withAgent(event, async (lease) => {
@@ -391,7 +398,7 @@ interface ChannelCommandContext {
  * `/new chat` is no command and goes to the model (FR-008); `/think`, `/compact` and `/goal` exist
  * only when their option does, and without it they are ordinary messages.
  */
-function channelCommands(options: ReplyHandlerOptions) {
+function channelCommands(options: ReplyHandlerOptions, broadcast: BroadcastGroups | undefined) {
   const say = async ({ ctx }: ChannelCommandContext, text: string): Promise<void> =>
     send(ctx, { text, format: 'plain' }, { failed: false, answer: text })
   const { think, compact, goal } = options
@@ -427,6 +434,19 @@ function channelCommands(options: ReplyHandlerOptions) {
   // `/new` and `/reset` stay `exact`; every other verb takes its argument (or none) as typed and
   // answers an empty one with its own usage reply, so the shared "required"/"exact" shapes are relaxed.
   const definitions = shared.map((def) => (def.name === 'new' ? def : { ...def, arg: 'optional' as const, exact: false }))
+  const { learn } = options
+  if (learn !== undefined) {
+    definitions.push(
+      defineCommand<ChannelCommandContext>({
+        name: 'learn',
+        description: 'Write a skill for what was just done, or for what you name',
+        arg: 'optional',
+        // An ordinary turn on the session's agent, with the command replaced by the request to write the skill.
+        run: (arg, c) =>
+          learn(c.event) ? answerTurn(options, broadcast, { ...c.event, text: learnPrompt(arg.trim()) }, c.ctx) : say(c, LEARN_OWNER_ONLY_REPLY),
+      }),
+    )
+  }
   return createCommandRegistry<ChannelCommandContext>(definitions, CHANNEL_ROUTING)
 }
 
@@ -441,8 +461,8 @@ const CHANNEL_ROUTING = { caseInsensitive: true, stripBotSuffix: true, anyWhites
  * disposed here: it is the session's, owned by the chat session pool.
  */
 export function createReplyHandler(options: ReplyHandlerOptions): GatewayHandler {
-  const registry = channelCommands(options)
   const broadcast = options.broadcast === undefined ? undefined : createMaskedBroadcast({ secrets: options.secrets ?? [], ...options.broadcast })
+  const registry = channelCommands(options, broadcast)
   return async (event, ctx) => {
     const text = event.text.trim()
     if (text === '') return

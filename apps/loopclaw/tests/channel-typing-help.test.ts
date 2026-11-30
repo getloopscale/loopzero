@@ -122,6 +122,7 @@ describe('every registered command has a help line', () => {
       '/new',
       '/reset',
       '/goal',
+      '/learn',
       '/help',
       '/usage',
       '/activation',
