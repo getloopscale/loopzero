@@ -42,6 +42,10 @@ const app = await startLoopClaw({
     LOOPCLAW_TELEGRAM_TOKEN: 'live-stand-in-telegram-token',
     LOOPCLAW_OWNERS: [...new Set(turns.map((turn) => `telegram:${turn.sender}`))].join(','),
     LOOPCLAW_DM_POLICY: 'allowlist',
+    // Settings a check turns on for its instance; unset leaves each at the product's default.
+    LOOPCLAW_TRANSCRIPTS: process.env.LOOPCLAW_TRANSCRIPTS,
+    LOOPCLAW_COMPACT_AT: process.env.LOOPCLAW_COMPACT_AT,
+    LOOPCLAW_MEMORY: process.env.LOOPCLAW_MEMORY,
   },
   agentFactory: () => {
     throw new Error('the /control factory must not build a chat agent')

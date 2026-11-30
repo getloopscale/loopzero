@@ -39,6 +39,15 @@ export async function withLock<T>(
   }
 }
 
+/** True when `error` is ENOENT and `source` no longer exists: it went away after it was listed. */
+async function vanished(source: string, error: unknown): Promise<boolean> {
+  if ((error as NodeJS.ErrnoException).code !== 'ENOENT') return false
+  return lstat(source).then(
+    () => false,
+    (cause: unknown) => (cause as NodeJS.ErrnoException).code === 'ENOENT',
+  )
+}
+
 async function copyOne(source: string, target: string): Promise<void> {
   await mkdirPrivate(dirname(target))
   if (isSQLite(source)) await snapshotSQLite(source, target)
@@ -110,7 +119,16 @@ export async function backup(options: BackupOptions): Promise<BackupManifest> {
           const base = sidecarOf(rel)
           if (base !== undefined && listedSet.has(base) && isSQLite(join(dir, base))) continue
           const target = join(out, name, rel)
-          await copyOne(join(dir, rel), target)
+          try {
+            await copyOne(join(dir, rel), target)
+          } catch (error) {
+            // A running instance replaces files by writing a temporary one and renaming it. A name
+            // that was listed and is gone by the time it is copied was never part of the state, so
+            // it is left out. Any other failure, or a file that is still there, stops the backup.
+            if (!(await vanished(join(dir, rel), error))) throw error
+            await rm(target, { force: true })
+            continue
+          }
           const size = (await stat(target)).size
           files.push({ path: `${name}/${rel}`, sha256: await sha256File(target), size })
           options.onFileCopied?.(`${name}/${rel}`)

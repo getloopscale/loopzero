@@ -11,6 +11,8 @@ export interface RecordingProxy {
   readonly url: string
   /** The provider's own usage objects, one per answered request that carried one. */
   readonly usages: Array<{ readonly prompt_tokens?: number; readonly completion_tokens?: number }>
+  /** The JSON body of each request, as LoopClaw sent it, in order. */
+  readonly bodies: string[]
   /** How many requests reached the upstream. */
   requests(): number
   close(): Promise<void>
@@ -44,11 +46,13 @@ function usagesIn(text: string): RecordingProxy['usages'] {
 
 export async function startRecordingProxy(upstream: string): Promise<RecordingProxy> {
   const usages: RecordingProxy['usages'] = []
+  const bodies: string[] = []
   let requests = 0
   const server = createServer((request, response) => {
     void (async () => {
       const body = await readBody(request)
       requests += 1
+      if (body.length > 0) bodies.push(body.toString('utf8'))
       const headers = new Headers()
       for (const [name, value] of Object.entries(request.headers)) {
         if (typeof value === 'string' && !['host', 'connection', 'content-length', 'accept-encoding'].includes(name)) headers.set(name, value)
@@ -77,6 +81,7 @@ export async function startRecordingProxy(upstream: string): Promise<RecordingPr
   return {
     url: `http://127.0.0.1:${port}/v1`,
     usages,
+    bodies,
     requests: () => requests,
     close: () =>
       new Promise((resolve) => {

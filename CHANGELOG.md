@@ -27,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `backup` in `loopzero-host` leaves out a file that was listed and is gone when its turn to be copied comes, and goes on. A backup of a running instance used to fail with `ENOENT` on a writer's temporary file (#19)
 - `create-loopzero` run without a terminal and without `--yes` creates the project with the recommended defaults; it used to print the first question, create nothing and exit 0 (#4)
 - A project created by `create-loopzero` installs with npm: the template asked for a `@getloopscale/ui` range that `loopzero-ui` refuses, and the install stopped with `ERESOLVE` (#5)
 - A project created by `create-loopzero` renders replies as Markdown. The template did not install the parser packages that `loopzero-ui` loads, so `###` and `**` showed as text (getloopscale/loopzero-ui#3)

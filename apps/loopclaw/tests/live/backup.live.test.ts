@@ -67,9 +67,11 @@ function profile(create: boolean): Profile {
 /** Run one instance in its own process over `target`, one DM per sender; its replies, lower-cased, and its stderr. */
 function chat(target: Profile, texts: readonly string[], backupDir?: string): Promise<{ readonly replies: string[]; readonly log: string }> {
   const pairs = SENDERS.map((sender, index) => `${sender}=${texts[index]}`)
+  // Transcripts are off unless asked for, and a conversation that was never written cannot be restored.
+  // Memory is off: the three senders are one owner and share it, so a word could come from another conversation.
   const child = spawn(process.execPath, ['--import', TSX_LOADER, INSTANCE, target.workspace, target.state, ...pairs], {
     // A scratch HOME, so nothing the instance keys on the home directory lands in the developer's.
-    env: { LOOPCLAW_LIVE_BACKUP_DIR: backupDir, LOOPCLAW_BACKUP_TARGET: process.env.LOOPCLAW_BACKUP_TARGET, LOOPCLAW_BACKUP_TOKEN: process.env.LOOPCLAW_BACKUP_TOKEN, PATH: process.env.PATH, HOME: join(target.workspace, '..'), XDG_CONFIG_HOME: target.env.XDG_CONFIG_HOME, LOOPCLAW_MODEL: process.env.LOOPCLAW_MODEL, LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY, OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY },
+    env: { LOOPCLAW_LIVE_BACKUP_DIR: backupDir, LOOPCLAW_BACKUP_TARGET: process.env.LOOPCLAW_BACKUP_TARGET, LOOPCLAW_BACKUP_TOKEN: process.env.LOOPCLAW_BACKUP_TOKEN, PATH: process.env.PATH, NODE_EXTRA_CA_CERTS: process.env.NODE_EXTRA_CA_CERTS, LOOPCLAW_TRANSCRIPTS: 'on', LOOPCLAW_MEMORY: 'off', HOME: join(target.workspace, '..'), XDG_CONFIG_HOME: target.env.XDG_CONFIG_HOME, LOOPCLAW_MODEL: process.env.LOOPCLAW_MODEL, LOOPZERO_API_KEY: process.env.LOOPZERO_API_KEY, OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY },
     stdio: ['ignore', 'pipe', 'pipe'],
   })
   children.push(child)
