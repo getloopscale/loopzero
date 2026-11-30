@@ -346,18 +346,18 @@ precedence>` natively — but this package declares `react >=18.0.0`, and the Re
 
 ### Minor Changes
 
-- Removida a `peerDependency` em `loopzero-agents`. Ela invertia a direção do grafo (`agents`
-  depende de `http`, nunca o contrário) e sua faixa, `>=0.47.0`, nomeava a linha de versão de outro
-  pacote — nunca foi uma declaração de compatibilidade. Na prática, arrastava uma cópia antiga de
-  `loopzero-agents` para dentro da árvore de instalação de todo consumidor, ao lado da versão que ele
-  realmente pediu.
+- Removed the `peerDependency` on `loopzero-agents`. It inverted the direction of the graph (`agents`
+  depends on `http`, never the reverse) and its range, `>=0.47.0`, named the version line of another
+  package; it was never a compatibility statement. In practice it dragged an old copy of
+  `loopzero-agents` into every consumer's install tree, next to the version the consumer
+  actually asked for.
 
-  A correção já existia no código desde a quebra do ciclo `agents ↔ http`, mas nunca chegou a
-  ninguém: `1.0.0` foi publicado antes dela e a versão não subiu, então o registry continuou servindo
-  o manifesto antigo. Esta é a release que entrega o fix.
+  The fix had been in the code since the `agents ↔ http` cycle was broken, but it never reached
+  anyone: `1.0.0` was published before it and the version was not bumped, so the registry kept serving
+  the old manifest. This is the release that delivers the fix.
 
-  Nada a fazer para migrar. Quem depende de `loopzero-agents` continua declarando essa dependência
-  normalmente — a diferença é que agora só uma cópia é instalada.
+  Nothing to do to migrate. Anyone who depends on `loopzero-agents` keeps declaring that dependency
+  as usual. The difference is that now only one copy is installed.
 
 ## 1.0.0
 

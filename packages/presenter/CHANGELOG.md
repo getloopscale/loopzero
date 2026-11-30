@@ -250,54 +250,54 @@
 
 ### Minor Changes
 
-- a6dd4c1: O piso de `loopzero-sdk` passa a ser o mesmo em todo o monorepo — `^4.40.0` (#183).
+- a6dd4c1: The `loopzero-sdk` floor is now the same across the whole monorepo: `^4.40.0` (#183).
 
-  Três pacotes declaravam o mesmo requisito de três formas: `loopzero-agents` exigia `^4.40.0` como
-  dependência direta, `loopzero` aceitava `^4.0.1` no peer, e `loopzero-presenter` aceitava `>=3.5.0` —
-  uma major inteira abaixo.
+  Three packages declared the same requirement in three ways: `loopzero-agents` required `^4.40.0` as
+  a direct dependency, `loopzero` accepted `^4.0.1` in the peer, and `loopzero-presenter` accepted `>=3.5.0`,
+  a whole major below.
 
-  Um app que **honrasse o peer** e instalasse, digamos, `loopzero-sdk@4.5.0` satisfazia `loopzero` e não
-  satisfazia o `agents`, então o resolvedor instalava uma **segunda cópia**. Duas cópias produzem dois
-  tipos nominalmente idênticos e estruturalmente incompatíveis, com a mensagem mais confusa do
-  ecossistema:
+  An app that **honored the peer** and installed, say, `loopzero-sdk@4.5.0` satisfied `loopzero` and did not
+  satisfy `agents`, so the resolver installed a **second copy**. Two copies produce two
+  nominally identical and structurally incompatible types, with the most confusing message in the
+  ecosystem:
 
   ```
   SandboxBackend is not assignable to SandboxBackend
   ```
 
-  Isso já custou uma sessão de debug a um consumidor.
+  This has already cost a consumer a debugging session.
 
-  **Nenhuma configuração que funciona hoje quebra.** Quem já está em `>= 4.40.0` não é afetado; quem
-  está abaixo já recebia a cópia dupla — a mudança troca uma falha confusa de tipo por um erro claro
-  de instalação. O que a declaração permitia e não funcionava, ela deixa de permitir.
+  **No configuration that works today breaks.** Anyone already on `>= 4.40.0` is not affected; anyone
+  below was already getting the double copy. The change trades a confusing type failure for a clear
+  install error. What the declaration allowed and did not work, it no longer allows.
 
 ## 0.4.0
 
 ### Minor Changes
 
-- O LoopZero passa a ser dono do wire `UIMessageStream`: instalar `loopzero` não traz mais o `ai`.
+- LoopZero now owns the `UIMessageStream` wire: installing `loopzero` no longer brings in `ai`.
 
-  Schema, parser e reconstrutor vivem em `loopzero-presenter/wire`. **O formato da frame não muda** —
-  um cliente ai-sdk continua conversando com um servidor LoopZero, e nenhum app existente precisa
-  migrar. `ai` deixa de ser `peerDependency`; quem o declarava só por causa do LoopZero pode removê-lo.
+  Schema, parser and reconstructor live in `loopzero-presenter/wire`. **The frame format does not change**:
+  an ai-sdk client keeps talking to a LoopZero server, and no existing app needs to
+  migrate. `ai` is no longer a `peerDependency`; anyone who declared it only because of LoopZero can remove it.
 
-  Por que **minor** e não major: nada que um consumidor faz deixa de funcionar. Remover um peer é
-  relaxamento, não quebra; os tipos são estruturalmente compatíveis (medido: as declarações do ai-sdk
-  não têm brand), então código que ainda importa de `ai` segue compilando. O `loopzero-presenter` ganha
-  `zod` como peer — a única exigência nova, e ele está em 0.x.
+  Why **minor** and not major: nothing a consumer does stops working. Removing a peer is a
+  relaxation, not a break; the types are structurally compatible (measured: the ai-sdk declarations
+  have no brand), so code that still imports from `ai` keeps compiling. `loopzero-presenter` gains
+  `zod` as a peer, the only new requirement, and it is at 0.x.
 
-  Correções que vêm junto, todas de defeitos que existiriam em qualquer parser de wire escrito sem
-  elas:
+  Fixes that come along, all for defects that would exist in any wire parser written without
+  them:
 
-  - O frame terminal `data: [DONE]` não é JSON. Sem guarda, um parser quebraria no **último frame de
-    toda resposta**.
-  - Terminadores CRLF/CR passam a ser normalizados. Sem isso, um proxy que os reescreve produzia
-    silêncio total — nem erro, nem renderização.
-  - Um erro de provider no meio do stream preserva o texto já entregue e só então falha.
+  - The terminal frame `data: [DONE]` is not JSON. Without a guard, a parser would break on the **last frame of
+    every response**.
+  - CRLF/CR terminators are now normalized. Without that, a proxy that rewrites them produced
+    total silence: no error, no rendering.
+  - A provider error mid-stream preserves the text already delivered and only then fails.
 
-  `ai` permanece como `devDependency`: um teste diferencial alimenta o mesmo stream nele e no nosso
-  parser, exigindo saída idêntica variante por variante. É o que torna a reimplementação verificável
-  em vez de uma aposta.
+  `ai` stays as a `devDependency`: a differential test feeds the same stream to it and to our
+  parser, requiring identical output variant by variant. That is what makes the reimplementation verifiable
+  instead of a bet.
 
 ## 0.2.0
 

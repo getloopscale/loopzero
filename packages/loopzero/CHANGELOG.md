@@ -3982,34 +3982,34 @@ Deprecated on the registry; use 0.48.5.
 
 ### Minor Changes
 
-- M79–M86 — o que o framework passou a oferecer para um produto de agente, tudo aditivo aqui.
+- M79-M86: what the framework now offers an agent product, all additive here.
 
-  **`loopzero doctor`.** `loopzero info` responde "meu projeto parseia?"; a pergunta de um produto de
-  agente é outra — **o que esta instalação vai fazer?**: qual credencial, quais servidores MCP, quais
-  subagents. A regra dura: uma credencial é reportada como `present`/`absent`/`unreadable` e **nunca**
-  como valor — nem prefixo, nem truncamento, nem comprimento. Um doctor que imprime segredo é o único
-  comando feito para suporte que você não pode colar num pedido de suporte.
+  **`loopzero doctor`.** `loopzero info` answers "does my project parse?"; an agent product asks a
+  different question: **what will this installation do?** Which credential, which MCP servers, which
+  subagents. The hard rule: a credential is reported as `present`/`absent`/`unreadable` and **never**
+  as a value (no prefix, no truncation, no length). A doctor that prints a secret is the only
+  command made for support that you cannot paste into a support request.
 
-  Um `.mcp.json` **ausente** é aviso (a maioria dos projetos não usa MCP, e falhar aí faria uma
-  instalação saudável sair não-zero, e o CI aprenderia a ignorar o comando); um que **existe e não
-  parseia** é falha, porque o operador acredita que ele está em efeito.
+  A **missing** `.mcp.json` is a warning (most projects do not use MCP, and failing there would make a
+  healthy installation exit non-zero, and CI would learn to ignore the command); one that **exists and does not
+  parse** is a failure, because the operator believes it is in effect.
 
-  **`loopzero agent <name>` sem mensagem entra em modo interativo.** Recusar era o que deixava a
-  primitiva de roteamento de comando sem consumidor de produção, e fazia a primeira coisa que um
-  usuário novo roda falhar com texto de uso — o que lê como "isto está quebrado", não como "passe um
-  argumento". A superfície interativa é injetada: importá-la aqui faria toda instalação carregar um
-  runtime Ink por causa de um comando ao qual a maioria passa mensagem.
+  **`loopzero agent <name>` with no message enters interactive mode.** Refusing was what left the
+  command-routing primitive with no production consumer, and made the first thing a
+  new user runs fail with usage text, which reads as "this is broken", not as "pass an
+  argument". The interactive surface is injected: importing it here would make every installation load an
+  Ink runtime because of a command that most people pass a message to.
 
-  **`resolveProvider` / `registerProvider` / `ProviderDescriptor` deixam de ser inalcançáveis**
-  (ADR 0041). Estavam marcados `@public` no próprio JSDoc e exportados por nada. A alternativa —
-  deletar o registry e tirar as URLs de vendor de `packages/` — foi medida e rejeitada: o SDK não
-  possui as baseUrl dos providers, então os três endpoints migrariam para a config de cada app,
-  quebrando o `loopzero dev` zero-config.
+  **`resolveProvider` / `registerProvider` / `ProviderDescriptor` are no longer unreachable**
+  (ADR 0041). They were marked `@public` in their own JSDoc and exported by nothing. The alternative
+  (deleting the registry and removing the vendor URLs from `packages/`) was measured and rejected: the SDK does not
+  own the providers' baseUrl, so the three endpoints would move into each app's config,
+  breaking zero-config `loopzero dev`.
 
-  **Os erros de agente entram na tabela de fronteira HTTP.** Um `GuardrailViolationError` — lançado
-  quando um guard de prompt-injection ou PII **bloqueia** — atravessava como HTTP 500,
-  indistinguível de falha real de servidor, e middleware de retry reenviava a entrada bloqueada.
-  Agora: bloqueio ⇒ 400, budget ⇒ 429, aprovação pendente ⇒ 403.
+  **Agent errors join the HTTP boundary table.** A `GuardrailViolationError`, thrown
+  when a prompt-injection or PII guard **blocks**, crossed as HTTP 500,
+  indistinguishable from a real server failure, and retry middleware resent the blocked input.
+  Now: block ⇒ 400, budget ⇒ 429, pending approval ⇒ 403.
 
 ## 0.47.0
 
@@ -4041,43 +4041,43 @@ Deprecated on the registry; use 0.48.5.
 
 ### Patch Changes
 
-- 95b8e94: `publishConfig.provenance` sai dos pacotes: ele nunca produziu attestation e impedia o publish
-  manual (#169).
+- 95b8e94: `publishConfig.provenance` is removed from the packages: it never produced an attestation and it blocked manual
+  publishing (#169).
 
-  O npm recusa attestation de provenance para repositório-fonte **privado** (E422), e este repo é
-  privado. Medido: nenhuma versão publicada de nenhum pacote daqui tem `dist.attestations` não-nulo —
-  o campo era aspiracional desde o primeiro release.
+  npm refuses provenance attestation for a **private** source repository (E422), and this repo is
+  private. Measured: no published version of any package here has a non-null `dist.attestations`;
+  the field was aspirational since the first release.
 
-  O custo não era só cosmético. `provenance: true` no `publishConfig` vence a flag `--no-provenance` e
-  a variável `npm_config_provenance`, então com o CI quebrado o `loopzero` ficou **sem via de release
-  nenhuma**: nem automática, nem manual.
+  The cost was not only cosmetic. `provenance: true` in `publishConfig` overrides the `--no-provenance` flag and
+  the `npm_config_provenance` variable, so with CI broken `loopzero` was left **with no release path
+  at all**: neither automatic nor manual.
 
-  Quando o repo for público, o campo volta junto com `NPM_CONFIG_PROVENANCE` e os trusted publishers.
+  When the repo goes public, the field comes back together with `NPM_CONFIG_PROVENANCE` and the trusted publishers.
 
 ## 0.46.0
 
 ### Minor Changes
 
-- a6dd4c1: O piso de `loopzero-sdk` passa a ser o mesmo em todo o monorepo — `^4.40.0` (#183).
+- a6dd4c1: The `loopzero-sdk` floor is now the same across the whole monorepo: `^4.40.0` (#183).
 
-  Três pacotes declaravam o mesmo requisito de três formas: `loopzero-agents` exigia `^4.40.0` como
-  dependência direta, `loopzero` aceitava `^4.0.1` no peer, e `loopzero-presenter` aceitava `>=3.5.0` —
-  uma major inteira abaixo.
+  Three packages declared the same requirement in three ways: `loopzero-agents` required `^4.40.0` as
+  a direct dependency, `loopzero` accepted `^4.0.1` in the peer, and `loopzero-presenter` accepted `>=3.5.0`,
+  a whole major below.
 
-  Um app que **honrasse o peer** e instalasse, digamos, `loopzero-sdk@4.5.0` satisfazia `loopzero` e não
-  satisfazia o `agents`, então o resolvedor instalava uma **segunda cópia**. Duas cópias produzem dois
-  tipos nominalmente idênticos e estruturalmente incompatíveis, com a mensagem mais confusa do
-  ecossistema:
+  An app that **honored the peer** and installed, say, `loopzero-sdk@4.5.0` satisfied `loopzero` and did not
+  satisfy `agents`, so the resolver installed a **second copy**. Two copies produce two
+  nominally identical and structurally incompatible types, with the most confusing message in the
+  ecosystem:
 
   ```
   SandboxBackend is not assignable to SandboxBackend
   ```
 
-  Isso já custou uma sessão de debug a um consumidor.
+  This has already cost a consumer a debugging session.
 
-  **Nenhuma configuração que funciona hoje quebra.** Quem já está em `>= 4.40.0` não é afetado; quem
-  está abaixo já recebia a cópia dupla — a mudança troca uma falha confusa de tipo por um erro claro
-  de instalação. O que a declaração permitia e não funcionava, ela deixa de permitir.
+  **No configuration that works today breaks.** Anyone already on `>= 4.40.0` is not affected; anyone
+  below was already getting the double copy. The change trades a confusing type failure for a clear
+  install error. What the declaration allowed and did not work, it no longer allows.
 
 ### Patch Changes
 
@@ -4089,29 +4089,29 @@ Deprecated on the registry; use 0.48.5.
 
 ### Minor Changes
 
-- O LoopZero passa a ser dono do wire `UIMessageStream`: instalar `loopzero` não traz mais o `ai`.
+- LoopZero now owns the `UIMessageStream` wire: installing `loopzero` no longer brings in `ai`.
 
-  Schema, parser e reconstrutor vivem em `loopzero-presenter/wire`. **O formato da frame não muda** —
-  um cliente ai-sdk continua conversando com um servidor LoopZero, e nenhum app existente precisa
-  migrar. `ai` deixa de ser `peerDependency`; quem o declarava só por causa do LoopZero pode removê-lo.
+  Schema, parser and reconstructor live in `loopzero-presenter/wire`. **The frame format does not change**:
+  an ai-sdk client keeps talking to a LoopZero server, and no existing app needs to
+  migrate. `ai` is no longer a `peerDependency`; anyone who declared it only because of LoopZero can remove it.
 
-  Por que **minor** e não major: nada que um consumidor faz deixa de funcionar. Remover um peer é
-  relaxamento, não quebra; os tipos são estruturalmente compatíveis (medido: as declarações do ai-sdk
-  não têm brand), então código que ainda importa de `ai` segue compilando. O `loopzero-presenter` ganha
-  `zod` como peer — a única exigência nova, e ele está em 0.x.
+  Why **minor** and not major: nothing a consumer does stops working. Removing a peer is a
+  relaxation, not a break; the types are structurally compatible (measured: the ai-sdk declarations
+  have no brand), so code that still imports from `ai` keeps compiling. `loopzero-presenter` gains
+  `zod` as a peer, the only new requirement, and it is at 0.x.
 
-  Correções que vêm junto, todas de defeitos que existiriam em qualquer parser de wire escrito sem
-  elas:
+  Fixes that come along, all for defects that would exist in any wire parser written without
+  them:
 
-  - O frame terminal `data: [DONE]` não é JSON. Sem guarda, um parser quebraria no **último frame de
-    toda resposta**.
-  - Terminadores CRLF/CR passam a ser normalizados. Sem isso, um proxy que os reescreve produzia
-    silêncio total — nem erro, nem renderização.
-  - Um erro de provider no meio do stream preserva o texto já entregue e só então falha.
+  - The terminal frame `data: [DONE]` is not JSON. Without a guard, a parser would break on the **last frame of
+    every response**.
+  - CRLF/CR terminators are now normalized. Without that, a proxy that rewrites them produced
+    total silence: no error, no rendering.
+  - A provider error mid-stream preserves the text already delivered and only then fails.
 
-  `ai` permanece como `devDependency`: um teste diferencial alimenta o mesmo stream nele e no nosso
-  parser, exigindo saída idêntica variante por variante. É o que torna a reimplementação verificável
-  em vez de uma aposta.
+  `ai` stays as a `devDependency`: a differential test feeds the same stream to it and to our
+  parser, requiring identical output variant by variant. That is what makes the reimplementation verifiable
+  instead of a bet.
 
 ### Patch Changes
 
@@ -4144,21 +4144,21 @@ Deprecated on the registry; use 0.48.5.
 
 ### Minor Changes
 
-- f099ff9: M79 — o CLI sobe para a linha 4.x de `loopzero-agents`, colapsando as duas cópias.
+- f099ff9: M79: the CLI moves up to the 4.x line of `loopzero-agents`, collapsing the two copies.
 
-  O fonte já declarava `"loopzero-agents": "workspace:^"`; o pin `^0.44.6` existia apenas no pacote
-  publicado, porque o CLI não era republicado desde que `agents` foi para a linha 4.x. O skew de quatro
-  majors do mesmo pacote dentro de um processo era **atraso de publicação**, não acoplamento
-  arquitetural.
+  The source already declared `"loopzero-agents": "workspace:^"`; the `^0.44.6` pin existed only in the
+  published package, because the CLI had not been republished since `agents` moved to the 4.x line. The skew of four
+  majors of the same package inside one process was **publishing lag**, not architectural
+  coupling.
 
-  A razão registrada para não fazer isso estava obsoleta há vários milestones: um comentário no
-  consumidor afirmava que o CLI usava a free function `agent()` removida no M57, e por isso a segunda
-  cópia seria "inevitável". Ele não usa — zero chamadas no fonte, apenas uma menção em comentário.
-  `tests/unit/cli-agents-line.test.ts` é o oráculo que faltava, com contraprova para não valer por
-  vacuidade.
+  The recorded reason for not doing this had been obsolete for several milestones: a comment in the
+  consumer claimed the CLI used the free function `agent()` removed in M57, and that the second
+  copy was therefore "unavoidable". It does not use it: zero calls in the source, only one mention in a comment.
+  `tests/unit/cli-agents-line.test.ts` is the missing oracle, with a counter-proof so it does not pass
+  vacuously.
 
-  Acompanha `loopzero-agents@4.19.0`, onde os três `loopzero-sdk*` deixaram de ser `peerDependencies` e
-  viraram `dependencies` — peer permanece só para o genuinamente substituível (`zod`, `ai`,
+  Ships alongside `loopzero-agents@4.19.0`, where the three `loopzero-sdk*` stopped being `peerDependencies` and
+  became `dependencies`; peer stays only for what is genuinely replaceable (`zod`, `ai`,
   `loopzero-http`).
 
 ### Patch Changes
@@ -5143,17 +5143,17 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
 
   This is a purely additive change — `loopzero/client` continues to expose the same primitives. No code needs to change for existing users.
 
-- ee1b596: **Templates DX overhaul + scaffold SDK wiring (fix EC-S2/S3/S6 do dogfood-stranger run 2026-05-28)**
+- ee1b596: **Templates DX overhaul + scaffold SDK wiring (fix EC-S2/S3/S6 from the dogfood-stranger run 2026-05-28)**
   - **`create-loopzero` templates** (default/dashboard/api-only/postgres/saas):
-    - Scripts completos: `dev` + `build` + `start` + `typecheck` declarados em todos
-    - `.nvmrc` com `22.12` em todos
-    - `public/favicon.ico` em todos (resolve 404 cosmético EC-S8)
-    - `drizzle-kit` em devDeps de postgres + saas (EC-10 SHOULD TEST)
+    - Complete scripts: `dev` + `build` + `start` + `typecheck` declared in all of them
+    - `.nvmrc` with `22.12` in all of them
+    - `public/favicon.ico` in all of them (fixes cosmetic 404 EC-S8)
+    - `drizzle-kit` in devDeps of postgres + saas (EC-10 SHOULD TEST)
   - **`loopzero` framework** (loopzero/packages/loopzero):
-    - `vite-plugin/loopzeroui-detect.ts` refatorado: substituído `createRequire(...).resolve()` por filesystem walk + leitura de `package.json:exports[subpath]`. **Resolve EC-S4 root cause** (Page não hidratava) — Chrome MCP confirmou `<main>`, `<header>`, `<textarea>` agora renderizam.
-    - `vite-plugin/auto-detect.ts` refatorado: mesma técnica filesystem walk (eliminação de `createRequire`).
-    - D13 invariant gated por `tests/integration/no-require-on-esm-only-deps.test.ts` (2 BDD it()) — previne regressão de require em `loopzero-ui` (ESM-only by design).
-    - Playwright spec `tests/e2e/scaffold-page-hydrates.spec.ts` (4 BDD it()) — required CI check para hydration regression.
+    - `vite-plugin/loopzeroui-detect.ts` refactored: replaced `createRequire(...).resolve()` with a filesystem walk + reading `package.json:exports[subpath]`. **Fixes the EC-S4 root cause** (Page did not hydrate). Chrome MCP confirmed `<main>`, `<header>`, `<textarea>` now render.
+    - `vite-plugin/auto-detect.ts` refactored: same filesystem walk technique (removal of `createRequire`).
+    - D13 invariant gated by `tests/integration/no-require-on-esm-only-deps.test.ts` (2 BDD it()): prevents a require regression on `loopzero-ui` (ESM-only by design).
+    - Playwright spec `tests/e2e/scaffold-page-hydrates.spec.ts` (4 BDD it()): required CI check for hydration regression.
 
   ADRs:
   - [`loopzero/docs/adr/0021-dogfood-stranger-coverage-expansion.md`](docs/adr/0021-dogfood-stranger-coverage-expansion.md) — D4-D14
@@ -5167,7 +5167,7 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
   graceful), then passed undefined apiKey to SDK's `Agent.getOrCreate`. SDK
   exhibited an undocumented silent-fallback behavior — returning a canned LLM-
   shape response `"Hello! How can I assist you today?"` regardless of input.
-  Stranger sem KEY pensava que o agente funcionava.
+  A stranger with no KEY thought the agent worked.
 
   Post-fix: `createConversationHistory` now throws actionable error when:
   - No `options.apiKey` passed (consumer override)
@@ -5201,11 +5201,11 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
   Validated via `run-headless.sh` Phase 5 dogfood automation
   (`dogfood-fixes-and-coverage-expansion-plan.md` v1.1 Phase 5).
 
-- ee1b596: **Template fix: `pnpm.onlyBuiltDependencies: ["esbuild"]` para destravar pnpm 11+ approve-builds gate.**
+- ee1b596: **Template fix: `pnpm.onlyBuiltDependencies: ["esbuild"]` to unblock the pnpm 11+ approve-builds gate.**
 
-  Sem esse hint, `pnpm install` + `loopzero dev` falham com `ERR_PNPM_IGNORED_BUILDS` em pnpm 11+ (security default: build scripts de transitivas como esbuild não rodam sem aprovação explícita). Como esbuild é dep transitiva mandatória do Vite, declaramos o opt-in nos 5 templates oficiais (default, dashboard, api-only, postgres, saas).
+  Without this hint, `pnpm install` + `loopzero dev` fail with `ERR_PNPM_IGNORED_BUILDS` on pnpm 11+ (security default: build scripts of transitive deps such as esbuild do not run without explicit approval). Since esbuild is a mandatory transitive dep of Vite, we declare the opt-in in the 5 official templates (default, dashboard, api-only, postgres, saas).
 
-  Stranger executando `npx create-loopzero my-app && cd my-app && pnpm install && pnpm dev` agora funciona end-to-end sem `pnpm approve-builds` interactive prompt.
+  A stranger running `npx create-loopzero my-app && cd my-app && pnpm install && pnpm dev` now works end-to-end without the `pnpm approve-builds` interactive prompt.
 
 - ee1b596: **Template SDK bump → `loopzero-sdk@^1.2.0` (D14 fault injection available).**
 
@@ -5213,7 +5213,7 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
 
   No loopzero code changes — this is a template-side dep bump.
 
-- ee1b596: Bump `loopzero-ui` peerDep range from `^0.11.0-next.0` to `^0.12.0-next.0` (alinha com create-loopzero templates pós-T1.1 dist-tag move).
+- ee1b596: Bump `loopzero-ui` peerDep range from `^0.11.0-next.0` to `^0.12.0-next.0` (aligns with the create-loopzero templates after the T1.1 dist-tag move).
 
 ## 0.1.0-alpha.17
 
@@ -5225,7 +5225,7 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
   graceful), then passed undefined apiKey to SDK's `Agent.getOrCreate`. SDK
   exhibited an undocumented silent-fallback behavior — returning a canned LLM-
   shape response `"Hello! How can I assist you today?"` regardless of input.
-  Stranger sem KEY pensava que o agente funcionava.
+  A stranger with no KEY thought the agent worked.
 
   Post-fix: `createConversationHistory` now throws actionable error when:
   - No `options.apiKey` passed (consumer override)
@@ -5319,11 +5319,11 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
 
 ### Patch Changes
 
-- **Template fix: `pnpm.onlyBuiltDependencies: ["esbuild"]` para destravar pnpm 11+ approve-builds gate.**
+- **Template fix: `pnpm.onlyBuiltDependencies: ["esbuild"]` to unblock the pnpm 11+ approve-builds gate.**
 
-  Sem esse hint, `pnpm install` + `loopzero dev` falham com `ERR_PNPM_IGNORED_BUILDS` em pnpm 11+ (security default: build scripts de transitivas como esbuild não rodam sem aprovação explícita). Como esbuild é dep transitiva mandatória do Vite, declaramos o opt-in nos 5 templates oficiais (default, dashboard, api-only, postgres, saas).
+  Without this hint, `pnpm install` + `loopzero dev` fail with `ERR_PNPM_IGNORED_BUILDS` on pnpm 11+ (security default: build scripts of transitive deps such as esbuild do not run without explicit approval). Since esbuild is a mandatory transitive dep of Vite, we declare the opt-in in the 5 official templates (default, dashboard, api-only, postgres, saas).
 
-  Stranger executando `npx create-loopzero my-app && cd my-app && pnpm install && pnpm dev` agora funciona end-to-end sem `pnpm approve-builds` interactive prompt.
+  A stranger running `npx create-loopzero my-app && cd my-app && pnpm install && pnpm dev` now works end-to-end without the `pnpm approve-builds` interactive prompt.
 
 ## 0.1.0-alpha.12
 
@@ -5362,7 +5362,7 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
 
 ### Patch Changes
 
-- Bump `loopzero-ui` peerDep range from `^0.11.0-next.0` to `^0.12.0-next.0` (alinha com create-loopzero templates pós-T1.1 dist-tag move).
+- Bump `loopzero-ui` peerDep range from `^0.11.0-next.0` to `^0.12.0-next.0` (aligns with the create-loopzero templates after the T1.1 dist-tag move).
 
 ## 0.1.0-alpha.6
 
@@ -5428,17 +5428,17 @@ workflow|eval|sandbox|schedule|memory <name>` emits under `agents/<capability>/`
 
 ### Patch Changes
 
-- **Templates DX overhaul + scaffold SDK wiring (fix EC-S2/S3/S6 do dogfood-stranger run 2026-05-28)**
+- **Templates DX overhaul + scaffold SDK wiring (fix EC-S2/S3/S6 from the dogfood-stranger run 2026-05-28)**
   - **`create-loopzero` templates** (default/dashboard/api-only/postgres/saas):
-    - Scripts completos: `dev` + `build` + `start` + `typecheck` declarados em todos
-    - `.nvmrc` com `22.12` em todos
-    - `public/favicon.ico` em todos (resolve 404 cosmético EC-S8)
-    - `drizzle-kit` em devDeps de postgres + saas (EC-10 SHOULD TEST)
+    - Complete scripts: `dev` + `build` + `start` + `typecheck` declared in all of them
+    - `.nvmrc` with `22.12` in all of them
+    - `public/favicon.ico` in all of them (fixes cosmetic 404 EC-S8)
+    - `drizzle-kit` in devDeps of postgres + saas (EC-10 SHOULD TEST)
   - **`loopzero` framework** (loopzero/packages/loopzero):
-    - `vite-plugin/loopzeroui-detect.ts` refatorado: substituído `createRequire(...).resolve()` por filesystem walk + leitura de `package.json:exports[subpath]`. **Resolve EC-S4 root cause** (Page não hidratava) — Chrome MCP confirmou `<main>`, `<header>`, `<textarea>` agora renderizam.
-    - `vite-plugin/auto-detect.ts` refatorado: mesma técnica filesystem walk (eliminação de `createRequire`).
-    - D13 invariant gated por `tests/integration/no-require-on-esm-only-deps.test.ts` (2 BDD it()) — previne regressão de require em `loopzero-ui` (ESM-only by design).
-    - Playwright spec `tests/e2e/scaffold-page-hydrates.spec.ts` (4 BDD it()) — required CI check para hydration regression.
+    - `vite-plugin/loopzeroui-detect.ts` refactored: replaced `createRequire(...).resolve()` with a filesystem walk + reading `package.json:exports[subpath]`. **Fixes the EC-S4 root cause** (Page did not hydrate). Chrome MCP confirmed `<main>`, `<header>`, `<textarea>` now render.
+    - `vite-plugin/auto-detect.ts` refactored: same filesystem walk technique (removal of `createRequire`).
+    - D13 invariant gated by `tests/integration/no-require-on-esm-only-deps.test.ts` (2 BDD it()): prevents a require regression on `loopzero-ui` (ESM-only by design).
+    - Playwright spec `tests/e2e/scaffold-page-hydrates.spec.ts` (4 BDD it()): required CI check for hydration regression.
 
   ADRs:
   - [`loopzero/docs/adr/0021-dogfood-stranger-coverage-expansion.md`](docs/adr/0021-dogfood-stranger-coverage-expansion.md) — D4-D14

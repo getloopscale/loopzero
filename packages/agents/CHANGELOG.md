@@ -4059,383 +4059,383 @@ RetryOptions`. A transient provider failure that kills the turn before it produc
 
 ### Minor Changes
 
-- **A tabela de prefixos passa a ter UM dono, e `providerFromApiKeyPrefix` e encaminhado.**
+- **The prefix table now has ONE owner, and `providerFromApiKeyPrefix` is forwarded.**
 
-  A coerencia chave↔provider restatava os prefixos; agora ela PERGUNTA ao SDK
-  (`providerFromApiKeyPrefix`, cuja ordenacao e derivada do comprimento). Uma segunda copia mantida a
-  mao e exatamente o que produziu o bug de longest-prefix corrigido no `loopzero-sdk@4.52.0`, e a
-  duplicacao so existia porque o simbolo estava exportado em runtime e ausente do `.d.ts` ate o
+  The key↔provider coherence check restated the prefixes; now it ASKS the SDK
+  (`providerFromApiKeyPrefix`, whose ordering is derived from length). A second hand-maintained copy
+  is exactly what produced the longest-prefix bug fixed in `loopzero-sdk@4.52.0`, and the
+  duplication only existed because the symbol was exported at runtime and missing from the `.d.ts` until
   4.52.1.
 
-  `keyPrefix` no descritor continua, agora como escape hatch: um provider que o SDK nunca ouviu falar
-  (um gateway self-hosted) ainda declara o proprio prefixo. E so um desacordo POSITIVO e recusado —
-  `undefined` do SDK significa "nao reconheco a forma desta chave", que nao e contradicao.
+  `keyPrefix` on the descriptor stays, now as an escape hatch: a provider the SDK has never heard of
+  (a self-hosted gateway) still declares its own prefix. And only a POSITIVE disagreement is refused:
+  `undefined` from the SDK means "I don't recognize the shape of this key", which is not a contradiction.
 
-  O simbolo tambem passa a ser encaminhado por `loopzero-agents/auth`. Quem surfaced o momento em que
-  isso virou possivel foi o gate de paridade: `./auth` e o unico subpath sob gate DURO, e um export do
-  SDK sem decisao escrita derruba o CI. Ninguem precisou lembrar.
+  The symbol is also forwarded by `loopzero-agents/auth`. What surfaced the moment this
+  became possible was the parity gate: `./auth` is the only subpath under a HARD gate, and an SDK
+  export without a written decision fails CI. Nobody had to remember.
 
 ## 9.2.1
 
 ### Patch Changes
 
-- **O resolver passa a LER a credencial de chave de API que `writeCredential` escreve.**
+- **The resolver now READS the API key credential that `writeCredential` writes.**
 
-  `writeCredential` persiste `{ provider, api_key }` no store, e o resolver lia de volta apenas a
-  variante `oauth` — usava `readStoredOAuth`, que por construcao so responde uma delas. O framework
-  conseguia GRAVAR uma chave que nada nele conseguia depois usar, e e por isso que o consumidor medido
-  mantinha o proprio leitor de arquivo.
+  `writeCredential` persists `{ provider, api_key }` in the store, and the resolver read back only the
+  `oauth` variant: it used `readStoredOAuth`, which by construction answers only one of them. The framework
+  could WRITE a key that nothing in it could use afterwards, which is why the measured consumer
+  kept its own file reader.
 
-  Escrever sem conseguir ler e a mesma classe de defeito de uma capacidade que existe e nao se alcanca.
+  Writing without being able to read is the same class of defect as a capability that exists and cannot be reached.
 
-  A proveniencia diz `{ kind: 'file', path }` — "por que esta chamando a Anthropic?" precisa ser
-  respondivel pelos dados, e "veio do store" e uma resposta diferente de "veio do ambiente". A
-  coerencia chave↔provider e aplicada tambem aqui, e um provider que o app nunca declarou continua
-  ignorado nas DUAS variantes.
+  The provenance says `{ kind: 'file', path }`: "why is it calling Anthropic?" has to be
+  answerable from the data, and "it came from the store" is a different answer from "it came from the environment". The
+  key↔provider coherence check is applied here too, and a provider the app never declared is still
+  ignored in BOTH variants.
 
-  Achado ao tentar a migracao do consumidor, nao ao revisar o desenho.
+  Found while attempting the consumer migration, not while reviewing the design.
 
 ## 9.2.0
 
 ### Minor Changes
 
-- bb01ce8: **`resolveAgentCredential` — a montagem de autenticacao, para um app novo nao reescrever nenhuma.**
+- bb01ce8: **`resolveAgentCredential`: the authentication assembly, so a new app does not rewrite any of it.**
 
-  O framework ja entregava as PECAS (store no 0600, device flow RFC 8628, refresh, `writeCredential`) e
-  nao entregava a MONTAGEM. Medido no consumidor mais proximo: ele importa seis simbolos nossos e
-  escreve ~250 linhas em cima, e nenhuma delas e sobre o dominio dele — sao a politica de resolucao que
-  todo app de agente de terminal precisa e nenhum consegue importar.
+  The framework already shipped the PIECES (store at 0600, RFC 8628 device flow, refresh, `writeCredential`) and
+  did not ship the ASSEMBLY. Measured on the closest consumer: it imports six of our symbols and
+  writes ~250 lines on top, and none of them is about its domain: they are the resolution policy that
+  every terminal agent app needs and none can import.
 
-  Adicionado:
+  Added:
 
-  - **`DEFAULT_PROVIDERS`** — openrouter, anthropic, openai com variavel de ambiente, prioridade e
-    prefixo de chave. O consumidor abre com TRES tabelas escritas a mao dizendo isto; agora um app novo
-    nao escreve nenhuma. Prioridades espacadas de 10 para caber um provider entre dois padroes sem
-    renumerar.
-  - **`resolveAgentCredential({ env })`** — a chamada unica. Aplica os padroes e mantem todos
-    sobrescreviveis: `providers` para estreitar (um produto que so fala com um provider) ou estender
-    (um gateway self-hosted).
-  - **O pin de provider** (`LOOPZERO_PROVIDER` por padrao) que se RECUSA a cair para outro. Cair
-    mandaria a requisicao — e a conta, e os dados — para um provider que o operador nao escolheu. Um
-    typo no nome tambem e recusado: um erro de digitacao nao pode desligar o pin em silencio.
-  - **Coerencia chave↔provider** via `keyPrefix`. `ANTHROPIC_API_KEY=sk-proj-…` e uma colagem na
-    variavel errada, pega aqui de graca em vez de virar um 401 remoto cuja mensagem nao fala do
-    desencontro.
-  - **`requireCredential`** e `CredentialNotFoundError` carregando ONDE procurou. "Nenhuma credencial
-    encontrada" sem a lista e a frase menos util que um CLI pode imprimir, e e por isso que o consumidor
-    carregava a propria.
+  - **`DEFAULT_PROVIDERS`**: openrouter, anthropic, openai with environment variable, priority and
+    key prefix. The consumer opens with THREE hand-written tables saying this; now a new app
+    writes none. Priorities are spaced by 10 so a provider fits between two defaults without
+    renumbering.
+  - **`resolveAgentCredential({ env })`**: the single call. It applies the defaults and keeps all of them
+    overridable: `providers` to narrow (a product that talks to only one provider) or extend
+    (a self-hosted gateway).
+  - **The provider pin** (`LOOPZERO_PROVIDER` by default), which REFUSES to fall back to another one. Falling back
+    would send the request (and the bill, and the data) to a provider the operator did not choose. A
+    typo in the name is also refused: a typing mistake must not silently turn the pin off.
+  - **Key↔provider coherence** via `keyPrefix`. `ANTHROPIC_API_KEY=sk-proj-…` is a paste into the
+    wrong variable, caught here for free instead of turning into a remote 401 whose message does not mention the
+    mismatch.
+  - **`requireCredential`** and `CredentialNotFoundError` carrying WHERE it looked. "No credential
+    found" without the list is the least useful sentence a CLI can print, which is why the consumer
+    carried its own.
 
-  `resolveCredential` segue devolvendo `undefined` — a forma nao-lancante e o que o caminho de primeira
-  execucao quer, e `requireCredential` e o opt-in de quem nao pode continuar. Duas funcoes em vez de uma
-  flag: a intencao fica visivel no call site.
+  `resolveCredential` still returns `undefined`: the non-throwing form is what the first-run
+  path wants, and `requireCredential` is the opt-in for callers that cannot continue. Two functions instead of a
+  flag: the intent is visible at the call site.
 
-  Os prefixos vivem aqui E no SDK (`providerFromApiKeyPrefix`), o que nao e ideal e esta guardado: um
-  teste falha quando as duas tabelas discordam. Uma tabela so seria melhor, mas o simbolo do SDK esta
-  exportado em runtime e AUSENTE do `auth/index.d.ts` (medido contra 4.52.0), entao um import tipado nao
-  resolve. Guardado por CI em vez de esperado.
+  The prefixes live here AND in the SDK (`providerFromApiKeyPrefix`), which is not ideal and is guarded: a
+  test fails when the two tables disagree. A single table would be better, but the SDK symbol is
+  exported at runtime and MISSING from `auth/index.d.ts` (measured against 4.52.0), so a typed import does not
+  resolve. Guarded by CI instead of hoped for.
 
 ## 9.1.1
 
 ### Patch Changes
 
-- **`readSecureJson` passa a recusar um store que outro usuario local pode ESCREVER.**
+- **`readSecureJson` now refuses a store that another local user can WRITE.**
 
-  `ensureSecureDir` segurava o diretorio em owner-only e a leitura entao abria o arquivo sem olhar o
-  modo dele. Um `hook-approvals.json` deixado group- ou world-writable — por uma versao antiga, por um
-  umask ruim, por quem tivesse acesso de escrita — era lido como autoritativo. Esse arquivo decide
-  quais linhas de comando chegam ao `spawn(cmd, { shell: true })`.
+  `ensureSecureDir` kept the directory owner-only, and the read then opened the file without looking at its
+  mode. A `hook-approvals.json` left group- or world-writable (by an old version, by a
+  bad umask, by anyone with write access) was read as authoritative. That file decides
+  which command lines reach `spawn(cmd, { shell: true })`.
 
-  Falha FECHADA e reporta, em vez de lancar: um store ilegivel ja significa "nada aprovado", o turno
-  do chamador nao deve terminar por causa disso, e `lastReadError` e como o operador descobre que as
-  aprovacoes dele pararam de valer. Silencio tornaria um store adulterado indistinguivel de um vazio.
+  It fails CLOSED and reports, instead of throwing: an unreadable store already means "nothing approved", the caller's
+  turn should not end because of it, and `lastReadError` is how the operator finds out that their
+  approvals stopped counting. Silence would make a tampered store indistinguishable from an empty one.
 
-  Recusado em vez de reparado: apertar o modo em silencio esconderia que algo o mudou, que e o fato
-  que importa saber.
+  Refused instead of repaired: silently tightening the mode would hide that something changed it, which is the fact
+  worth knowing.
 
-  Achado por um teste do consumidor (B-019) falhando enquanto ele migrava para este helper.
+  Found by a consumer test (B-019) failing while it migrated to this helper.
 
 ## 9.1.0
 
 ### Minor Changes
 
-- **`HookApprovalStore.approvals(scope)` — os registros, nao so os fingerprints.**
+- **`HookApprovalStore.approvals(scope)`: the records, not just the fingerprints.**
 
-  `approvedFingerprints` responde "quais hashes estao aprovados aqui", que e o que `buildHookHandlers`
-  precisa e mais nada. Uma tela de consentimento precisa dizer QUAL comando foi aprovado e quando — e
-  o consumidor medido mantem a propria store exatamente por isso: sem os registros, adotar a nossa
-  custaria a tela dele.
+  `approvedFingerprints` answers "which hashes are approved here", which is what `buildHookHandlers`
+  needs and nothing more. A consent screen has to say WHICH command was approved and when, and
+  the measured consumer keeps its own store exactly for that reason: without the records, adopting ours
+  would cost it its screen.
 
-  `ApprovalRecord` passa a ser exportado pela mesma razao. Devolve copias, nao o mapa interno: um
-  chamador que mutasse o retorno mudaria o que o proximo `stateOf` responde sem nunca escrever em
-  disco.
+  `ApprovalRecord` is now exported for the same reason. It returns copies, not the internal map: a
+  caller that mutated the return value would change what the next `stateOf` answers without ever writing to
+  disk.
 
 ## 9.0.1
 
 ### Patch Changes
 
-- **`TrustStore` passa a garantir o modo do DIRETORIO, nao so o do arquivo.**
+- **`TrustStore` now guarantees the DIRECTORY mode, not just the file mode.**
 
-  Ela chamava `mkdirSync(dir, { recursive: true })` sem modo e sem reparo. O argumento `mode` e um
-  NO-OP num diretorio que ja existe, e este diretorio e compartilhado com a raiz de transcricoes do
-  SDK — quem cria primeiro define as permissoes. Resultado medido: o diretorio que guarda o arquivo
-  que autoriza execucao de comando ficava em 0775 por umask, ou em 0777 se o SDK o criara assim.
+  It called `mkdirSync(dir, { recursive: true })` with no mode and no repair. The `mode` argument is a
+  NO-OP on a directory that already exists, and this directory is shared with the SDK's transcript
+  root: whoever creates it first sets the permissions. Measured result: the directory holding the file
+  that authorizes command execution ended up at 0775 by umask, or at 0777 if the SDK had created it that way.
 
-  Os dois stores irmaos deste pacote (`HookApprovalStore`, `PermissionStore`) ja passavam por
-  `ensureSecureDir`, que faz chmod e depois AFIRMA, exatamente por causa desse no-op. Tres stores no
-  mesmo pacote, todos gateando execucao; dois impunham a propriedade e um nao.
+  The two sibling stores in this package (`HookApprovalStore`, `PermissionStore`) already went through
+  `ensureSecureDir`, which runs chmod and then ASSERTS, precisely because of that no-op. Three stores in the
+  same package, all gating execution; two enforced the property and one did not.
 
-  Achado por um teste do consumidor falhando durante a migracao, nao por leitura do nosso codigo — a
-  mesma forma dos outros achados desta serie.
+  Found by a consumer test failing during the migration, not by reading our code: the
+  same shape as the other findings in this series.
 
 ## 9.0.0
 
 ### Major Changes
 
-- **`HookApprovalStore` passa a escopar aprovacoes por PROJETO. `scope` e obrigatorio.**
+- **`HookApprovalStore` now scopes approvals per PROJECT. `scope` is required.**
 
-  BREAKING: `approve`, `revoke`, `stateOf` e `approvedFingerprints` recebem o diretorio do projeto.
+  BREAKING: `approve`, `revoke`, `stateOf` and `approvedFingerprints` take the project directory.
 
-  O store chaveava so pelo fingerprint, o que torna uma aprovacao valida na maquina inteira: um hook
-  aprovado trabalhando num repositorio ficava pre-aprovado ao abrir outro que a pessoa acabou de
-  clonar. O consumidor medido chaveia por `hooks[canonicalDir(dir)][fingerprint]` exatamente por isso —
-  e nao conseguia adotar este store sem ALARGAR a propria postura de seguranca, que e a unica direcao
-  que uma absorcao nunca pode tomar.
+  The store keyed only on the fingerprint, which makes an approval valid across the whole machine: a hook
+  approved while working in one repository stayed pre-approved when opening another one the person had just
+  cloned. The measured consumer keys on `hooks[canonicalDir(dir)][fingerprint]` exactly for that reason,
+  and could not adopt this store without WIDENING its own security posture, which is the one direction
+  an absorption can never take.
 
-  A lacuna apareceu ao TENTAR a migracao, nao ao revisar o desenho. Ela nao e de formato de dados: e
-  uma propriedade de seguranca que faltava aqui e existia la.
+  The gap showed up while ATTEMPTING the migration, not while reviewing the design. It is not about data format: it is
+  a security property that was missing here and existed there.
 
-  `scope` e OBRIGATORIO, pela mesma razao que `approved` e obrigatorio em `buildHookHandlers` — um
-  portao de seguranca opcional e um portao que alguem esquece, e esquecer este roda o comando de shell
-  de um estranho porque foi aprovado em outro lugar. Manter a assinatura antiga como sobrecarga
-  deixaria o caminho global disponivel, que e justamente o defeito.
+  `scope` is REQUIRED, for the same reason `approved` is required in `buildHookHandlers`: an
+  optional security gate is a gate someone forgets, and forgetting this one runs a stranger's shell command
+  because it was approved somewhere else. Keeping the old signature as an overload
+  would leave the global path available, which is exactly the defect.
 
-  O escopo e canonicalizado com `realpath`, a mesma regra de `PermissionStore` e `TrustStore`: `/repo`
-  e `/repo/` sao um diretorio e duas strings, e sem isso o operador aprova uma vez e e perguntado de
-  novo no mesmo projeto — que e como se aprende a aprovar sem ler.
+  The scope is canonicalized with `realpath`, the same rule as `PermissionStore` and `TrustStore`: `/repo`
+  and `/repo/` are one directory and two strings, and without this the operator approves once and is asked
+  again in the same project, which is how people learn to approve without reading.
 
-  `modified` continua distinguivel de `unknown` DENTRO do projeto. Num projeto que nunca aprovou nada
-  nao ha aprovacao por tras da qual algo possa ter mudado, entao a resposta la e `unknown`.
+  `modified` stays distinguishable from `unknown` WITHIN the project. In a project that never approved anything
+  there is no approval behind which something could have changed, so the answer there is `unknown`.
 
 ## 8.7.0
 
 ### Minor Changes
 
-- **`PermissionStore` — conceder "sempre permita isto" sem conceder "permita tudo".** Medido por
-  grep nos dois lados: nada persistia uma concessao permanente para tools. A unica saida era o
-  `full-auto`, que remove o portao em vez de estreita-lo — e a decima aprovacao da mesma coisa e
-  onde a pessoa para de ler o que aprova, o que faz da opcao "segura" a que produz comportamento
-  inseguro. A chave `(tool, scope, signature)` E a propriedade de seguranca: o escopo passa por
-  `realpath` (um symlink nao toma emprestado concessao feita para outro lugar) e a assinatura nunca
-  e casada por aproximacao (`npm test` nao autoriza `npm test --force`).
+- **`PermissionStore`: grant "always allow this" without granting "allow everything".** Measured by
+  grep on both sides: nothing persisted a permanent grant for tools. The only way out was
+  `full-auto`, which removes the gate instead of narrowing it, and the tenth approval of the same thing is
+  where the person stops reading what they approve, which makes the "safe" option the one that produces unsafe
+  behavior. The key `(tool, scope, signature)` IS the security property: the scope goes through
+  `realpath` (a symlink does not borrow a grant made for another place) and the signature is never
+  matched approximately (`npm test` does not authorize `npm test --force`).
 
-- **`HookApprovalStore` — o portao de fingerprint ganha um produtor.** `buildHookHandlers` exige
-  `approved` e nega por padrao; o framework entregava o portao e nada que produzisse o conjunto,
-  deixando ao consumidor duas saidas — aprovar tudo, ou escrever o store. Tres estados, nao dois:
-  `modified` (alguem editou um comando DEPOIS de aprovado) e um evento diferente de `unknown`.
+- **`HookApprovalStore`: the fingerprint gate gets a producer.** `buildHookHandlers` requires
+  `approved` and denies by default; the framework shipped the gate and nothing that produced the set,
+  leaving the consumer two options: approve everything, or write the store. Three states, not two:
+  `modified` (someone edited a command AFTER it was approved) is a different event from `unknown`.
 
-- **`loopzero-agents/config` — configuracao de agente, trust e arvore de instrucoes ganham porta
-  propria.** Estavam alcancaveis so por um barrel que anuncia a propria remocao, num pacote que o
-  consumidor nao instala. Foi por isso que um consumidor reescreveu 533 linhas e reintroduziu a
-  falha de contencao de symlink que `assertNoSymlinkEscape` existe para fechar.
+- **`loopzero-agents/config`: agent configuration, trust and the instruction tree get their own
+  entry point.** They were reachable only through a barrel that announces its own removal, in a package the
+  consumer does not install. That is why a consumer rewrote 533 lines and reintroduced the
+  symlink containment flaw that `assertNoSymlinkEscape` exists to close.
 
-- **O pacote publicado passa a levar prosa.** O tarball entregava `dist/`, `LICENSE` e
-  `package.json`. O README estava declarado em `files` e **nao existia em disco** (o npm omite o
-  declarado-e-ausente em silencio); o CHANGELOG existia e nao estava declarado.
+- **The published package now ships prose.** The tarball shipped `dist/`, `LICENSE` and
+  `package.json`. The README was declared in `files` and **did not exist on disk** (npm silently omits
+  declared-but-missing files); the CHANGELOG existed and was not declared.
 
-- **`resolveCredential` passa a produzir a variante `oauth`.** O tipo publicado declarava
-  `'api-key' | 'oauth'` e todo caminho de retorno construia `'api-key'`. Uma variante declarada e
-  improduzivel e pior que ausente: o consumidor escreve o `case 'oauth':` que nunca roda.
+- **`resolveCredential` now produces the `oauth` variant.** The published type declared
+  `'api-key' | 'oauth'` and every return path built `'api-key'`. A declared but
+  unproducible variant is worse than a missing one: the consumer writes the `case 'oauth':` that never runs.
 
-- **A protecao de ponteiro do GC de transcricoes fica injetavel.** Ela derivava a protecao da
-  convencao DESTE framework; para um consumidor cujo ponteiro de sessao viva mora em outro lugar, a
-  guarda era inerte — em silencio, dentro de algo que apaga transcricoes. A injecao so ADICIONA
-  protecao, nunca remove, e um provedor que lanca falha FECHADO.
+- **The transcript GC pointer protection becomes injectable.** It derived the protection from
+  THIS framework's convention; for a consumer whose live session pointer lives somewhere else, the
+  guard was inert, silently, inside something that deletes transcripts. Injection only ADDS
+  protection, never removes it, and a provider that throws fails CLOSED.
 
 ### Patch Changes
 
-- **Duas escritas simultaneas no store de consentimento podiam disputar o mesmo arquivo
-  temporario.** O nome saia de relogio + pid; medido, doze escritas de um mesmo processo produziam
-  UM nome, e o segundo `rename` de um temp ja renomeado lanca `ENOENT`. Chamadas sincronas numa
-  unica thread serializam e nunca colidem — por isso a suite estava verde —, mas `worker_threads`
-  compartilham pid. O nome agora sai de `randomUUID()` e a unicidade e asserida diretamente.
+- **Two simultaneous writes to the consent store could race for the same temporary
+  file.** The name came from clock + pid; measured, twelve writes from the same process produced
+  ONE name, and the second `rename` of an already renamed temp throws `ENOENT`. Synchronous calls on a
+  single thread serialize and never collide (which is why the suite was green), but `worker_threads`
+  share a pid. The name now comes from `randomUUID()` and uniqueness is asserted directly.
 
-- **`forkBeforeUserTurn` estava publicado quebrado.** Discriminava por `role`, que no
-  `SessionRecord` do SDK mora aninhado sob `message.role`; o campo de topo e `type`. Toda chamada
-  lancava. Junto, uma guarda para o caso de a sessao de origem e a nova coincidirem.
+- **`forkBeforeUserTurn` was published broken.** It discriminated on `role`, which in the SDK's
+  `SessionRecord` lives nested under `message.role`; the top-level field is `type`. Every call
+  threw. Also added: a guard for the case where the source session and the new one coincide.
 
-- **Um observador de hook herdado que falhasse desaparecia sem deixar rastro.** Nao derrubar o turno
-  esta certo; sumir em silencio nao — um notificador que nunca dispara le igual a um que nao tem
-  nada a reportar.
+- **An inherited hook observer that failed disappeared without a trace.** Not taking down the turn
+  is right; vanishing silently is not: a notifier that never fires reads the same as one that has
+  nothing to report.
 
-- **Um membro delegado passa a herdar o veto do supervisor.** A ordem e a propriedade de seguranca:
-  a recusa do pai e avaliada primeiro, e o membro so pode ADICIONAR motivo para recusar.
+- **A delegated member now inherits the supervisor's veto.** The order is the security property:
+  the parent's refusal is evaluated first, and the member can only ADD a reason to refuse.
 
 ## 8.6.0
 
 ### Minor Changes
 
-- `transform_tool_result` roda UMA VEZ POR TOOL CALL, nao uma por lote, e o payload passa a ser o
-  mesmo formato dos irmaos: `{ tool, name, args, result }`.
+- `transform_tool_result` runs ONCE PER TOOL CALL, not once per batch, and the payload now has the
+  same shape as its siblings: `{ tool, name, args, result }`.
 
-  A primeira versao mandava o lote inteiro como `{ tools: [...] }` — um TERCEIRO formato, num modulo
-  cujos outros dois handlers mandam `{ tool, args, ... }`. Um script de hook escrito contra os irmaos
-  nao conseguia ler, e um hook que decide sobre "qual tool, com quais argumentos" quer uma chamada
-  por vez de qualquer forma.
+  The first version sent the whole batch as `{ tools: [...] }`: a THIRD shape, in a module
+  whose other two handlers send `{ tool, args, ... }`. A hook script written against the siblings
+  could not read it, and a hook that decides about "which tool, with which arguments" wants one call
+  at a time anyway.
 
-  `name` e alias de `tool`, e e deliberado em vez de redundante: scripts de hook moldados na
-  convencao do Claude Code leem `.name`, e esses scripts estao no disco de usuarios. Mandar so uma
-  chave e quebrar todos eles seria mudanca de formato disfarcada de refactor.
+  `name` is an alias of `tool`, and that is deliberate rather than redundant: hook scripts modeled on the
+  Claude Code convention read `.name`, and those scripts are on users' disks. Sending only one
+  key and breaking all of them would be a format change disguised as a refactor.
 
-  Um hook SEM matcher continua rodando uma vez mesmo com o lote vazio — e o que "sem matcher"
-  significa, e `.some()` sobre array vazio dizia o contrario.
+  A hook WITHOUT a matcher still runs once even with an empty batch: that is what "no matcher"
+  means, and `.some()` over an empty array said the opposite.
 
-  **Nota de proveniencia:** o codigo desta mudanca entrou no repositorio junto com o `8.5.2`, porque
-  o comando que faria o bump de versao foi bloqueado e o commit do codigo nao. Durante algumas horas
-  o fonte e o `8.5.2` do registry divergiram sob o mesmo numero — a mesma deriva que o
-  `loopzero-http@1.0.0` teve e que esta sessao passou a caçar. Esta versao e o que fecha.
+  **Provenance note:** the code for this change entered the repository together with `8.5.2`, because
+  the command that would bump the version was blocked and the code commit was not. For a few hours
+  the source and the registry's `8.5.2` diverged under the same number: the same drift that
+  `loopzero-http@1.0.0` had and that this session started hunting. This version is what closes it.
 
 ## 8.5.2
 
 ### Patch Changes
 
-- Duas regressoes no `transform_tool_result` que estreou no 8.5.0. As duas eram minhas, e as duas
-  foram encontradas pelos testes que ja existiam num produto — nao por revisao.
+- Two regressions in the `transform_tool_result` that debuted in 8.5.0. Both were mine, and both
+  were found by tests that already existed in a product, not by review.
 
-  **Um hook SEM matcher parava de rodar quando o lote de tool calls estava vazio.** A checagem era
-  `ctx.toolCalls.some(...)`, e `.some()` sobre array vazio e `false` — entao um hook que pediu para
-  ver TUDO nao via nada no momento em que nao havia nada com que casar. Agora um hook sem matcher
-  roda sempre; com matcher, a regra de casar por qualquer chamada do lote continua.
+  **A hook WITHOUT a matcher stopped running when the tool call batch was empty.** The check was
+  `ctx.toolCalls.some(...)`, and `.some()` over an empty array is `false`, so a hook that asked to
+  see EVERYTHING saw nothing at the moment there was nothing to match. Now a hook without a matcher
+  always runs; with a matcher, the rule of matching on any call in the batch stays.
 
-  **Os ARGUMENTOS da tool nao chegavam ao payload.** Eu mandava so os nomes. O produto que motivou
-  este milestone ja tinha corrigido esse mesmo defeito na copia dele, com a razao escrita: um hook
-  conseguia ver QUAL tool rodou e o resultado dela, e nunca com o que ela foi chamada. Uma guarda que
-  nao le os argumentos nao consegue decidir sobre eles. Agora vao `{ name, args }`.
+  **The tool's ARGUMENTS did not reach the payload.** I was sending only the names. The product that motivated
+  this milestone had already fixed this same defect in its own copy, with the reason written down: a hook
+  could see WHICH tool ran and its result, and never what it was called with. A guard that
+  does not read the arguments cannot decide about them. Now `{ name, args }` is sent.
 
-  Os dois casos entraram como teste aqui, com contra-prova — sem elas, "rodar sempre" satisfaria o
-  primeiro e apagaria o matcher.
+  Both cases went in as tests here, with counter-proof: without it, "always run" would satisfy the
+  first one and erase the matcher.
 
 ## 8.5.1
 
 ### Patch Changes
 
-- Republicacao do 8.5.0 a partir do fonte commitado. Nenhuma mudanca de comportamento — os mesmos 37
-  testes do motor de hooks passam nos dois.
+- Republish of 8.5.0 from the committed source. No behavior change: the same 37
+  hook engine tests pass on both.
 
-  O 8.5.0 foi publicado a partir de uma arvore de trabalho cujo commit o `lint-staged` recusou
-  (`buildHookHandlers` tinha passado do teto de 120 linhas). Corrigi extraindo dois construtores de
-  handler e commitei — mas o `dist` no registry ficou sendo o de ANTES da extracao.
+  8.5.0 was published from a working tree whose commit `lint-staged` refused
+  (`buildHookHandlers` had gone past the 120-line ceiling). I fixed it by extracting two handler
+  constructors and committed, but the `dist` in the registry remained the one from BEFORE the extraction.
 
-  Isso e a mesma deriva que o `loopzero-http@1.0.0` teve e que custou uma investigacao inteira: fonte
-  e registry divergirem sob o mesmo numero de versao. Um patch e mais barato que deixar a divergencia
-  de pe.
+  This is the same drift `loopzero-http@1.0.0` had, which cost a whole investigation: source
+  and registry diverging under the same version number. A patch is cheaper than leaving the divergence
+  standing.
 
 ## 8.5.0
 
 ### Minor Changes
 
-- Tres eventos passam a ser CONECTADOS de verdade: `transform_tool_result`, `on_session_start` e
-  `post_assistant_reply`. O motor sai de dois handlers para cinco.
+- Three events are now actually WIRED: `transform_tool_result`, `on_session_start` and
+  `post_assistant_reply`. The engine goes from two handlers to five.
 
-  `transform_tool_result` e o que o par `pre`/`post` nao consegue expressar: um hook que le o
-  RESULTADO de uma tool e anexa feedback que o modelo depois ve. Era o unico evento cujo retorno o
-  SDK consome, e era declarado, aceito pelo schema e nunca construido.
+  `transform_tool_result` is what the `pre`/`post` pair cannot express: a hook that reads the
+  RESULT of a tool and attaches feedback the model then sees. It was the only event whose return value the
+  SDK consumes, and it was declared, accepted by the schema and never built.
 
-- **`continuationBudget` deixa de ser inerte.** Ele e `DEFAULT_CONTINUATION_BUDGET` estavam
-  exportados e **lidos por nada** — um `grep` achava a declaracao e nenhum uso. Um knob que o
-  chamador pode ajustar e que nunca faz nada le como funcionalidade, que foi o motivo do M74 ter
-  REMOVIDO quatro. Este nao foi removido: implementar `transform_tool_result` e exatamente o que lhe
-  da um trabalho, porque feedback anexado e o que permite um hook se realimentar. O orcamento e o que
-  para o laco.
+- **`continuationBudget` is no longer inert.** It and `DEFAULT_CONTINUATION_BUDGET` were
+  exported and **read by nothing**: a `grep` found the declaration and no use. A knob the
+  caller can tune that never does anything reads as a feature, which is why M74
+  REMOVED four. This one was not removed: implementing `transform_tool_result` is exactly what gives it
+  a job, because attached feedback is what lets a hook feed itself back. The budget is what
+  stops the loop.
 
-  Os dois observacionais sao FAIL-OPEN sem excecao: disparam depois do fato, e um notificador
-  quebrado nunca pode ser o motivo de um turno concluido ser descartado.
+  The two observational ones are FAIL-OPEN without exception: they fire after the fact, and a broken
+  notifier can never be the reason a completed turn is discarded.
 
-  Restam tres eventos sem consumidor pedindo (`transform_llm_output`, `on_session_end`,
-  `pre_user_send`). Eles seguem cobertos pelo aviso do 8.4.0 — construi-los seria superficie que
-  ninguem pediu.
+  Three events remain with no consumer asking for them (`transform_llm_output`, `on_session_end`,
+  `pre_user_send`). They stay covered by the 8.4.0 warning: building them would be surface
+  nobody asked for.
 
 ## 8.4.0
 
 ### Minor Changes
 
-- Um hook declarado num evento que este motor **nao conecta** agora AVISA, em vez de nao fazer nada
-  em silencio.
+- A hook declared on an event this engine **does not wire** now WARNS, instead of silently doing
+  nothing.
 
-  `HOOK_EVENTS` publica oito nomes e `hookSpecSchema` aceita os oito — mas `buildHookHandlers` so
-  conecta dois: `pre_tool_call` e `post_tool_call`. Medido sobre os oito: **seis nao produziam
-  handler nem aviso**.
+  `HOOK_EVENTS` publishes eight names and `hookSpecSchema` accepts all eight, but `buildHookHandlers` only
+  wires two: `pre_tool_call` and `post_tool_call`. Measured over the eight: **six produced neither a
+  handler nor a warning**.
 
-  O efeito: um operador escreve `on_session_start` no arquivo de hooks, ele passa no parse, ganha
-  fingerprint, e a pessoa aprova — e nunca dispara, sem nada dito. O docblock deste modulo proibe
-  exatamente isso, escrito sobre um evento COM ERRO DE DIGITACAO; o mesmo silencio cobria seis
-  corretamente escritos.
+  The effect: an operator writes `on_session_start` in the hooks file, it passes parsing, gets a
+  fingerprint, and the person approves it, and it never fires, with nothing said. This module's docblock forbids
+  exactly that, written about a MISTYPED event; the same silence covered six
+  correctly written ones.
 
-  Conectar os outros seis e trabalho de verdade. Dizer que eles nao existem e um `if`, e e a metade
-  que nao podia esperar.
+  Wiring the other six is real work. Saying they do not exist is an `if`, and it is the half
+  that could not wait.
 
-  Apareceu tentando migrar um consumidor real, que conecta quatro eventos — incluindo um
-  `transform_tool_result` com orcamento de continuacao proprio, que este motor nao tem.
+  It showed up while trying to migrate a real consumer, which wires four events, including a
+  `transform_tool_result` with its own continuation budget, which this engine does not have.
 
 ## 8.3.0
 
 ### Minor Changes
 
-- `buildHookHandlers` aceita `onVeto` — chamado quando um hook `pre_tool_call` VETA uma chamada,
-  para que uma superficie possa dizer isso ao usuario.
+- `buildHookHandlers` accepts `onVeto`, called when a `pre_tool_call` hook VETOES a call,
+  so that a surface can tell the user.
 
-  O sinal precisa sair dali. Um veto bloqueia a chamada e entrega ao modelo uma mensagem para ele se
-  corrigir, e no fio isso e deliberadamente indistinguivel de um resultado de tool comum — o SDK
-  documenta assim. Entao uma superficie nao consegue reconhecer um veto observando o stream; este e o
-  unico ponto que sabe que houve um.
+  The signal has to come from there. A veto blocks the call and hands the model a message so it can
+  correct itself, and on the wire that is deliberately indistinguishable from an ordinary tool result: the SDK
+  documents it that way. So a surface cannot recognize a veto by watching the stream; this is the
+  only point that knows there was one.
 
-  Sem ele, um consumidor que mostra "um hook bloqueou isto" precisava manter a copia inteira deste
-  builder so para disparar uma notificacao. Era exatamente o caso medido numa migracao real.
+  Without it, a consumer that shows "a hook blocked this" had to keep a full copy of this
+  builder just to fire a notification. That was exactly the case measured in a real migration.
 
-  Dispara tambem no veto por ESTOURO DE ORCAMENTO da cadeia. Omitir ali faria a superficie reportar
-  todo bloqueio menos o causado por lentidao — que e o que um operador mais precisa ver nomeado.
+  It also fires on a veto caused by the chain going OVER BUDGET. Leaving it out there would make the surface report
+  every block except the one caused by slowness, which is the one an operator most needs to see named.
 
-  **Opcional, e nao e default de seguranca:** o veto bloqueia de qualquer forma. Isto decide apenas
-  se alguem e informado — uma superficie headless nao tem a quem contar.
+  **Optional, and not a security default:** the veto blocks either way. This only decides
+  whether someone is told: a headless surface has nobody to tell.
 
 ## 8.2.0
 
 ### Minor Changes
 
-- `buildHookHandlers` aceita um `fingerprint` opcional — como um spec vira a chave conferida contra
-  `approved`. O default continua sendo o nosso `hookFingerprint`.
+- `buildHookHandlers` accepts an optional `fingerprint`: how a spec becomes the key checked against
+  `approved`. The default is still our `hookFingerprint`.
 
-  A lacuna apareceu numa migracao real, nao em hipotese. Um consumidor chegou com um store de
-  aprovacoes JA EM DISCO, chaveado pelo esquema dele (projecao JSON com chaves ordenadas e prefixo
-  `sha256:`), enquanto o nosso junta os campos com U+001E e emite hex cru. Os dois sao solidos; sao
-  diferentes — o mesmo hook gera dois valores.
+  The gap showed up in a real migration, not in a hypothesis. A consumer arrived with an approvals
+  store ALREADY ON DISK, keyed by its own scheme (JSON projection with sorted keys and a
+  `sha256:` prefix), while ours joins the fields with U+001E and emits raw hex. Both are sound; they are
+  different: the same hook produces two values.
 
-  Com a funcao fixa no codigo, o `approved` daquele consumidor nao casava com nada e **todo hook era
-  recusado**. Nao um crash: um aviso por hook e silencio depois, que e a pior forma que uma regressao
-  de seguranca pode ter.
+  With the function fixed in the code, that consumer's `approved` matched nothing and **every hook was
+  refused**. Not a crash: one warning per hook and silence afterwards, which is the worst shape a security
+  regression can take.
 
-  A alternativa era migrar os dados do store de aprovacoes — e uma migracao pela metade re-pergunta
-  ao operador por hooks que ele ja aprovou. Re-perguntar tudo e como um usuario aprende a aprovar por
-  reflexo, que e exatamente o que este gate existe para impedir.
+  The alternative was to migrate the approvals store data, and a half-done migration re-asks
+  the operator about hooks they already approved. Re-asking everything is how a user learns to approve by
+  reflex, which is exactly what this gate exists to prevent.
 
-  **O que NAO muda:** `approved` continua obrigatorio, um set vazio continua recusando tudo, e o
-  default continua o nosso. Injetar a funcao decide como um hook e NOMEADO, nunca se o gate se
-  aplica — e ha teste para os dois lados.
+  **What does NOT change:** `approved` is still required, an empty set still refuses everything, and the
+  default is still ours. Injecting the function decides how a hook is NAMED, never whether the gate
+  applies, and there are tests for both sides.
 
 ## 8.1.0
 
 ### Minor Changes
 
-- Os tres erros do canal de pergunta (`ConcurrentQuestionError`, `ConcurrentListenerError`,
-  `QuestionAbandonedError`) passam a carregar um `code` estavel:
+- The three question channel errors (`ConcurrentQuestionError`, `ConcurrentListenerError`,
+  `QuestionAbandonedError`) now carry a stable `code`:
   `question_already_pending`, `listener_already_attached`, `question_abandoned`.
 
-  Eles ja eram tipados e ja diziam o que fazer — mas sem `code`. `name` e string de exibicao; `code`
-  e o que um `switch` consome e o que sobrevive a minificacao. Os erros irmaos deste mesmo pacote
-  (`DELEGATION_TIMEOUT`, `DELEGATION_FAILED`) sempre tiveram um; estes tres sairam sem, e apareceu
-  quando um consumidor migrou da propria copia e encontrou `undefined`.
+  They were already typed and already said what to do, but had no `code`. `name` is a display string; `code`
+  is what a `switch` consumes and what survives minification. The sibling errors in this same package
+  (`DELEGATION_TIMEOUT`, `DELEGATION_FAILED`) always had one; these three shipped without it, and it showed up
+  when a consumer migrated from its own copy and found `undefined`.
 
-  O teste que deveria ter pego se chamava `test_every_error_is_a_LoopZeroAgentError_with_a_stable_code`
-  e verificava `name` e a mensagem — nunca o `code`. Agora verifica os tres.
+  The test that should have caught it was called `test_every_error_is_a_LoopZeroAgentError_with_a_stable_code`
+  and checked `name` and the message, never the `code`. Now it checks all three.
 
 ## 7.6.0
 
@@ -4516,37 +4516,37 @@ RetryOptions`. A transient provider failure that kills the turn before it produc
 
 ### Minor Changes
 
-- A bridge consome UMA timeline ordenada do SDK — o merge de duas fontes acabou (#140).
+- The bridge consumes ONE ordered timeline from the SDK: the merge of two sources is gone (#140).
 
-  Antes, ela fundia `onDelta` (tokens e ciclo de vida de tool, sem `run_started`/`system`) com um
-  `run.stream()` pós-conclusão (mensagens completas, em lote). Nenhuma das duas era completa sozinha,
-  então todo o aparelho de dedup existia só para reconciliá-las — e essa reconciliação é de onde saíram
-  o #47 (ordem), o #138 (namespace de `callId`) e o fallback de timestamp.
+  Before, it merged `onDelta` (tokens and tool lifecycle, without `run_started`/`system`) with a
+  post-completion `run.stream()` (complete messages, in batch). Neither was complete on its own,
+  so the whole dedup apparatus existed only to reconcile them, and that reconciliation is where
+  #47 (ordering), #138 (`callId` namespace) and the timestamp fallback came from.
 
-  `sdk-adapter-merge.ts` (221 linhas) foi deletado; `sdk-timeline.ts` (137) o substitui. Foram junto a
-  fila assíncrona, o sink de delta, `mergeDeltaStream`, `MergeState` — e a dedup **por comparação de
-  conteúdo**.
+  `sdk-adapter-merge.ts` (221 lines) was deleted; `sdk-timeline.ts` (137) replaces it. Gone with it: the
+  async queue, the delta sink, `mergeDeltaStream`, `MergeState`, and the dedup **by content
+  comparison**.
 
-  Sobrevive uma dedup de tool **keyed por id** (`callId` + `modelCallId`), e ela não é resíduo: só o
-  delta carrega `modelCallId`, e só a mensagem reporta um erro de tool que o delta apenas abriu.
-  Preferir uma das fontes perde os casos da outra em silêncio. Comparar texto era a doença; comparar
-  ids não é.
+  A tool dedup **keyed by id** (`callId` + `modelCallId`) survives, and it is not leftover: only the
+  delta carries `modelCallId`, and only the message reports a tool error that the delta merely opened.
+  Preferring one of the sources silently loses the other's cases. Comparing text was the disease; comparing
+  ids is not.
 
-  Nada muda no que o consumidor recebe: os mesmos `StreamEvent`s, na mesma ordem. O que muda é de onde
-  eles vêm — e que a classe de bug que produziu #47 e #138 deixa de ser representável.
+  Nothing changes in what the consumer receives: the same `StreamEvent`s, in the same order. What changes is where
+  they come from, and that the bug class that produced #47 and #138 is no longer representable.
 
-  Requer `loopzero-sdk >= 4.40.0` (já declarado como dependência direta deste pacote).
+  Requires `loopzero-sdk >= 4.40.0` (already declared as a direct dependency of this package).
 
 ## 7.2.0
 
 ### Minor Changes
 
-- `setDiagnosticsSink` e o tipo `DiagnosticsSink` passam a ser exportados pelo barril (#173).
+- `setDiagnosticsSink` and the `DiagnosticsSink` type are now exported from the barrel (#173).
 
-  Um consumidor cuja fronteira de camadas proíbe importar `loopzero-sdk` diretamente não tinha como
-  instalar um sink: o canal existia e era inalcançável de dentro da fronteira. Reexport puro, sem
-  semântica nova — o silêncio-por-padrão do SDK continua sendo a postura certa para uma biblioteca, e
-  **onde** escrever segue sendo decisão do consumidor.
+  A consumer whose layer boundary forbids importing `loopzero-sdk` directly had no way to
+  install a sink: the channel existed and was unreachable from inside the boundary. Pure re-export, no
+  new semantics: the SDK's silent-by-default stance is still the right posture for a library, and
+  **where** to write is still the consumer's decision.
 
   ```ts
   import { setDiagnosticsSink } from 'loopzero-agents'
@@ -4554,38 +4554,38 @@ RetryOptions`. A transient provider failure that kills the turn before it produc
   // retry 1/3 in 431ms — RateLimitError (Retry-After: 400ms)
   ```
 
-  Acompanha o `loopzero-sdk@4.39.2`, que é o release em que esse canal passou a funcionar de fato: até
-  o 4.39.1 o registro do sink era um singleton **por instância de módulo**, então com duas cópias do
-  SDK na árvore o sink instalado aqui caía num registro diferente daquele em que o emissor escreve — o
-  símbolo resolvia, nada lançava, e nenhum diagnóstico chegava.
+  Ships alongside `loopzero-sdk@4.39.2`, the release in which this channel actually started working: up to
+  4.39.1 the sink registry was a singleton **per module instance**, so with two copies of the
+  SDK in the tree the sink installed here landed in a different registry from the one the emitter writes to: the
+  symbol resolved, nothing threw, and no diagnostic arrived.
 
 ## 7.1.0
 
 ### Minor Changes
 
-- O LoopZero passa a ser dono do wire `UIMessageStream`: instalar `loopzero` não traz mais o `ai`.
+- LoopZero now owns the `UIMessageStream` wire: installing `loopzero` no longer brings in `ai`.
 
-  Schema, parser e reconstrutor vivem em `loopzero-presenter/wire`. **O formato da frame não muda** —
-  um cliente ai-sdk continua conversando com um servidor LoopZero, e nenhum app existente precisa
-  migrar. `ai` deixa de ser `peerDependency`; quem o declarava só por causa do LoopZero pode removê-lo.
+  Schema, parser and reconstructor live in `loopzero-presenter/wire`. **The frame format does not change**:
+  an ai-sdk client still talks to a LoopZero server, and no existing app needs to
+  migrate. `ai` is no longer a `peerDependency`; anyone who declared it only because of LoopZero can remove it.
 
-  Por que **minor** e não major: nada que um consumidor faz deixa de funcionar. Remover um peer é
-  relaxamento, não quebra; os tipos são estruturalmente compatíveis (medido: as declarações do ai-sdk
-  não têm brand), então código que ainda importa de `ai` segue compilando. O `loopzero-presenter` ganha
-  `zod` como peer — a única exigência nova, e ele está em 0.x.
+  Why **minor** and not major: nothing a consumer does stops working. Removing a peer is a
+  relaxation, not a break; the types are structurally compatible (measured: the ai-sdk declarations
+  have no brand), so code that still imports from `ai` keeps compiling. `loopzero-presenter` gains
+  `zod` as a peer: the only new requirement, and it is at 0.x.
 
-  Correções que vêm junto, todas de defeitos que existiriam em qualquer parser de wire escrito sem
-  elas:
+  Fixes that come along, all for defects that would exist in any wire parser written without
+  them:
 
-  - O frame terminal `data: [DONE]` não é JSON. Sem guarda, um parser quebraria no **último frame de
-    toda resposta**.
-  - Terminadores CRLF/CR passam a ser normalizados. Sem isso, um proxy que os reescreve produzia
-    silêncio total — nem erro, nem renderização.
-  - Um erro de provider no meio do stream preserva o texto já entregue e só então falha.
+  - The terminal frame `data: [DONE]` is not JSON. Without a guard, a parser would break on the **last frame of
+    every response**.
+  - CRLF/CR terminators are now normalized. Without this, a proxy that rewrites them produced
+    total silence: no error, no rendering.
+  - A provider error in the middle of the stream preserves the text already delivered and only then fails.
 
-  `ai` permanece como `devDependency`: um teste diferencial alimenta o mesmo stream nele e no nosso
-  parser, exigindo saída idêntica variante por variante. É o que torna a reimplementação verificável
-  em vez de uma aposta.
+  `ai` stays as a `devDependency`: a differential test feeds the same stream into it and into our
+  parser, requiring identical output variant by variant. That is what makes the reimplementation verifiable
+  instead of a bet.
 
 ### Patch Changes
 
@@ -4596,70 +4596,70 @@ RetryOptions`. A transient provider failure that kills the turn before it produc
 
 ### Major Changes
 
-- Dois re-exports mudam de nome, acompanhando o `loopzero-sdk@4.39.0`.
+- Two re-exports are renamed, following `loopzero-sdk@4.39.0`.
 
   - `loopzero-agents/persistence`: `sessaoTemEscritor` → `sessionHasWriter`
   - `loopzero-agents/sandbox`: `detectBwrapMemoizado` → `detectBwrapMemoized`
 
-  Os dois nomes eram portugueses e atravessavam a camada verbatim. O SDK os traduziu
-  ao tornar seu código inglês-only, e a camada **não guarda alias**: um alias manteria
-  o identificador português vivo na superfície publicada, que é justamente o que a
-  mudança existe para remover. Quem importa qualquer um dos dois renomeia na chamada;
-  o comportamento é idêntico.
+  Both names were Portuguese and crossed the layer verbatim. The SDK translated them
+  when it made its code English-only, and the layer **keeps no alias**: an alias would keep
+  the Portuguese identifier alive on the published surface, which is exactly what the
+  change exists to remove. Anyone importing either one renames it at the call site;
+  the behavior is identical.
 
-  Junto vem o bump de `loopzero-sdk` 4.27.0 → 4.39.0, com doze correções pedidas deste
-  repo — entre elas `run.stream()` deixando de terminar em silêncio quando o run falha
-  (#101), `Agent.describe()` reportando os subagents que o runtime de fato resolve
-  (#123), `mcpLifecycle: 'session'` mantendo o servidor MCP vivo entre turnos (#155) e
-  as embeddings de `azure-openai`/`cohere`/`gemini` passando a funcionar (#128, #159).
+  Along with it comes the `loopzero-sdk` bump 4.27.0 → 4.39.0, with twelve fixes requested from this
+  repo, among them `run.stream()` no longer ending silently when the run fails
+  (#101), `Agent.describe()` reporting the subagents the runtime actually resolves
+  (#123), `mcpLifecycle: 'session'` keeping the MCP server alive between turns (#155) and
+  the `azure-openai`/`cohere`/`gemini` embeddings starting to work (#128, #159).
 
-  Atenção a uma quebra de **comportamento** herdada do SDK: as diagnostics agora são
-  silenciosas por padrão. Sem um sink instalado a biblioteca não escreve no terminal —
-  antes ia direto ao stderr e corrompia o frame de qualquer TUI. Para restaurar:
+  Note a **behavior** break inherited from the SDK: diagnostics are now
+  silent by default. Without an installed sink the library does not write to the terminal;
+  before, it went straight to stderr and corrupted the frame of any TUI. To restore:
   `setDiagnosticsSink((m) => process.stderr.write(m))`.
 
 ## 6.4.2
 
 ### Patch Changes
 
-- **Correção de segurança.** O release anterior repassava a entrada do `.mcp.json` como veio do arquivo,
-  em vez de montá-la a partir dos campos declarados. Isso deixava o `envPolicy` atravessar — e ele é o
-  campo que decide se o processo do servidor MCP herda o ambiente **com** ou **sem** as variáveis
-  sensíveis do host. Um `.mcp.json` (arquivo de projeto, versionado) podia declarar `envPolicy: "all"` e
-  entregar chaves de API do ambiente a um binário de terceiro.
+- **Security fix.** The previous release passed the `.mcp.json` entry through as it came from the file,
+  instead of building it from the declared fields. That let `envPolicy` through, and it is the
+  field that decides whether the MCP server process inherits the environment **with** or **without** the host's
+  sensitive variables. A `.mcp.json` (a versioned project file) could declare `envPolicy: "all"` and
+  hand API keys from the environment to a third-party binary.
 
-  Agora a entrada é montada por allowlist, ramo a ramo: `command`/`args`/`env`/`cwd` no stdio,
-  `url`/`type`/`headers`/`auth`/`requestTimeoutMs` no remoto. Campo desconhecido não atravessa —
-  inclusive um que o SDK venha a criar. `envPolicy` fica de fora deliberadamente: é decisão de postura do
-  host, e o SDK a aceita do código que constrói o agente, onde um humano revisa.
+  Now the entry is built by allowlist, branch by branch: `command`/`args`/`env`/`cwd` for stdio,
+  `url`/`type`/`headers`/`auth`/`requestTimeoutMs` for remote. An unknown field does not cross,
+  including one the SDK might add later. `envPolicy` is deliberately left out: it is a posture decision for the
+  host, and the SDK accepts it from the code that builds the agent, where a human reviews it.
 
-  **E o aviso deixou de poder sumir.** `onWarn` continua opcional, mas quando omitido os avisos vão para
-  `stderr` em vez de para lugar nenhum — antes, um chamador que não assinasse o canal descartava entradas
-  em silêncio absoluto.
+  **And the warning can no longer vanish.** `onWarn` is still optional, but when omitted the warnings go to
+  `stderr` instead of nowhere; before, a caller that did not subscribe to the channel discarded entries
+  in complete silence.
 
 ## 6.4.1
 
 ### Patch Changes
 
-- a432fda: Os tipos de configuração de servidor MCP passaram a alcançar a raiz do pacote. Estavam em `types.ts` e
-  não chegavam ao `index.d.ts` — na prática, o consumidor conseguia _usar_ um servidor remoto mas não
-  conseguia **nomear** o tipo do mapa que `loadMcpJson` devolve, que é metade do problema que o release
-  anterior resolveu. `McpServerConfig`, `McpServersMap`, `McpStdioServerConfig`, `McpHttpServerConfig`,
-  `McpAuthConfig` e `McpOAuthConfig` agora atravessam.
+- a432fda: The MCP server configuration types now reach the package root. They were in `types.ts` and
+  did not reach `index.d.ts`: in practice, the consumer could _use_ a remote server but could not
+  **name** the type of the map `loadMcpJson` returns, which is half the problem the previous
+  release solved. `McpServerConfig`, `McpServersMap`, `McpStdioServerConfig`, `McpHttpServerConfig`,
+  `McpAuthConfig` and `McpOAuthConfig` now cross.
 
 ## 6.4.0
 
 ### Minor Changes
 
-- f950538: Um servidor MCP que o carregador não entende deixou de derrubar os que ele entende, e o transporte
-  remoto passou a atravessar.
+- f950538: An MCP server the loader does not understand no longer takes down the ones it does understand, and the remote
+  transport now crosses.
 
-  Antes, um `.mcp.json` com um servidor stdio perfeitamente válido e um vizinho que o parser não
-  reconhecia produzia `McpFileError` — e **os dois** eram perdidos. Fail-closed no raio errado: recusar
-  _uma entrada_ é correto; recusar _o arquivo_ transforma "esse servidor não é suportado" em "você não
-  tem MCP nenhum".
+  Before, a `.mcp.json` with a perfectly valid stdio server and a neighbor the parser did not
+  recognize produced `McpFileError`, and **both** were lost. Fail-closed at the wrong radius: refusing
+  _one entry_ is correct; refusing _the file_ turns "this server is not supported" into "you have
+  no MCP at all".
 
-  Agora o raio é a entrada:
+  Now the radius is the entry:
 
   ```jsonc
   {
@@ -4670,65 +4670,65 @@ RetryOptions`. A transient provider failure that kills the turn before it produc
   }
   ```
 
-  Os dois sobem. Uma entrada inválida é **omitida e NOMEADA** pelo canal `onWarn` — o erro continua
-  tipado e visível, apenas deixou de ser fatal para os vizinhos. Um arquivo **impartível** (JSON quebrado,
-  `mcpServers` que não é objeto) continua lançando: ali não há entradas para separar.
+  Both start. An invalid entry is **omitted and NAMED** through the `onWarn` channel: the error stays
+  typed and visible, it just stopped being fatal to its neighbors. An **unparseable** file (broken JSON,
+  `mcpServers` that is not an object) still throws: there are no entries to separate there.
 
-  **Nenhuma dependência nova.** O transporte remoto já era do SDK — `McpServerConfig` é
-  `McpStdioServerConfig | McpHttpServerConfig`, com `type`/`url`/`headers`/`auth`/`requestTimeoutMs`.
-  Este pacote declarava um tipo **mais estreito** e recusava o que o runtime aceita; agora re-exporta o
-  do SDK. `McpAuthConfig`, `McpHttpServerConfig`, `McpOAuthConfig` e `McpStdioServerConfig` passaram a
-  atravessar junto.
+  **No new dependency.** The remote transport already belonged to the SDK: `McpServerConfig` is
+  `McpStdioServerConfig | McpHttpServerConfig`, with `type`/`url`/`headers`/`auth`/`requestTimeoutMs`.
+  This package declared a **narrower** type and refused what the runtime accepts; now it re-exports the
+  SDK's. `McpAuthConfig`, `McpHttpServerConfig`, `McpOAuthConfig` and `McpStdioServerConfig` now
+  cross along with it.
 
-  **Mudança de contrato:** `loadMcpJson` deixa de lançar em defeito de entrada. Quem dependia disso
-  recebe a entrada omitida e um aviso no `onWarn` opcional; o comportamento em defeito de **arquivo** é
-  o mesmo de antes.
+  **Contract change:** `loadMcpJson` no longer throws on an entry defect. Anyone who relied on that
+  gets the entry omitted and a warning on the optional `onWarn`; the behavior on a **file** defect is
+  the same as before.
 
-  O valor de `headers` nunca entra num aviso — a mensagem descreve a **forma** do campo, nunca o
-  conteúdo.
+  The `headers` value never goes into a warning: the message describes the **shape** of the field, never its
+  content.
 
 ## 6.3.1
 
 ### Patch Changes
 
-- 8847d94: Testes do device provider endurecidos após review: o override de `clientId` por ambiente
-  (`CODEX_CLIENT_ID_ENV_VAR`) ganhou oráculo — antes era API pública documentada com zero teste, e
-  remover a leitura da variável mantinha tudo verde. Um teste que não invocava nenhum símbolo de
-  produção (passava com o pacote deletado) foi removido; a cobertura real do caso vive no consumidor.
-  Nenhuma mudança de comportamento.
+- 8847d94: Device provider tests hardened after review: the `clientId` override via environment
+  (`CODEX_CLIENT_ID_ENV_VAR`) got an oracle; before, it was documented public API with zero tests, and
+  removing the variable read kept everything green. A test that invoked no production
+  symbol (it passed with the package deleted) was removed; the real coverage for the case lives in the consumer.
+  No behavior change.
 
 ## 6.3.0
 
 ### Minor Changes
 
-- e7d99d9: O device flow **RFC 8628** atravessa a camada, e o do Codex também.
+- e7d99d9: The **RFC 8628** device flow crosses the layer, and so does the Codex one.
 
-  `loopzero-sdk` já implementava o padrão (`deviceLogin`, `requestDeviceCode`, `pollDeviceToken`,
-  `DeviceOAuthConfig`), e `loopzero-agents/auth` não re-exportava nenhum deles. Como o consumidor tem
-  regra inquebrável de nunca importar `loopzero-sdk*` direto, quem precisasse do padrão tinha duas
-  saídas: violar a fronteira, ou reimplementar o protocolo — exatamente a situação que o M73 já
-  documentou neste arquivo (_"a lacuna era daqui, não indisciplina de lá"_).
+  `loopzero-sdk` already implemented the standard (`deviceLogin`, `requestDeviceCode`, `pollDeviceToken`,
+  `DeviceOAuthConfig`), and `loopzero-agents/auth` re-exported none of them. Since the consumer has an
+  unbreakable rule never to import `loopzero-sdk*` directly, anyone who needed the standard had two
+  options: violate the boundary, or reimplement the protocol. That is exactly the situation M73 already
+  documented in this file (_"the gap was on this side, not indiscipline on that side"_).
 
-  Medido junto: `openaiDeviceLogin` era **importado** para uso interno do `AuthProvider` e nunca
-  re-exportado. Consequência — o flow do Codex só era alcançável construindo um `AuthProvider` (que
-  exige `config` + `store`). Ele atravessa agora também.
+  Measured along with it: `openaiDeviceLogin` was **imported** for internal use by `AuthProvider` and never
+  re-exported. Consequence: the Codex flow was only reachable by building an `AuthProvider` (which
+  requires `config` + `store`). It now crosses too.
 
-  As duas formas **coexistem e não são unificadas**: `DeviceOAuthConfig` tem um `deviceCodeEndpoint`
-  (RFC); `OpenAIDeviceConfig` tem dois (`deviceUsercodeEndpoint` → `devicePollEndpoint`, com PKCE).
-  Fundi-las quebraria o Codex.
+  The two shapes **coexist and are not unified**: `DeviceOAuthConfig` has one `deviceCodeEndpoint`
+  (RFC); `OpenAIDeviceConfig` has two (`deviceUsercodeEndpoint` → `devicePollEndpoint`, with PKCE).
+  Merging them would break Codex.
 
-  Pass-through **puro**, pelo critério que o M73 escreveu: são funções de I/O sem estado a segurar, e
-  envolver quebraria `instanceof`. `tests/unit/auth-parity.test.ts` trava a identidade dos quatro com
+  **Pure** pass-through, by the criterion M73 wrote down: they are I/O functions with no state to hold, and
+  wrapping them would break `instanceof`. `tests/unit/auth-parity.test.ts` locks the identity of all four with
   `toBe`.
 
-- 18fa6ef: Autenticar por device flow passa a caber numa chamada, e um provider novo entra sem editar a camada.
+- 18fa6ef: Authenticating via device flow now fits in one call, and a new provider plugs in without editing the layer.
 
-  Antes, quem usava `loopzero-agents/auth` para autenticar no Codex precisava saber que existem **duas**
-  formas de device flow, copiar o `clientId` e três URLs da OpenAI para dentro do próprio código, montar
-  `{ fetch, sleep, now }`, chamar `deviceLogin` e **lembrar** de chamar `persist` — e esquecer o último
-  custava um round-trip OAuth completo que não guardava nada.
+  Before, anyone using `loopzero-agents/auth` to authenticate with Codex had to know there are **two**
+  device flow shapes, copy the `clientId` and three OpenAI URLs into their own code, build
+  `{ fetch, sleep, now }`, call `deviceLogin` and **remember** to call `persist`, and forgetting the last one
+  cost a full OAuth round trip that saved nothing.
 
-  Agora:
+  Now:
 
   ```ts
   import { CODEX_PROVIDER, loginWithDevice } from 'loopzero-agents/auth'
@@ -4737,19 +4737,19 @@ RetryOptions`. A transient provider failure that kills the turn before it produc
   const { path } = await loginWithDevice(CODEX_PROVIDER, metodo, store, { onPrompt })
   ```
 
-  Um provider de terceiro usa a **mesma** chamada: basta construir um `DeviceAuthProvider` com os seus
-  métodos. Nada na camada muda.
+  A third-party provider uses the **same** call: just build a `DeviceAuthProvider` with its own
+  methods. Nothing in the layer changes.
 
-  **Novos símbolos:** `CODEX_PROVIDER`, `loginWithDevice`, `CODEX_CLIENT_ID_ENV_VAR`, e os tipos
+  **New symbols:** `CODEX_PROVIDER`, `loginWithDevice`, `CODEX_CLIENT_ID_ENV_VAR`, and the types
   `AuthMethod`, `DeviceAuthProvider`, `PromptHooks`, `LoginWithDeviceOptions`.
 
-  `AuthMethod` é união discriminada — um método `type: 'oauth'` **tem** de carregar `authorize`, e o
-  compilador recusa `{ label, type: 'oauth' }`. Não há discriminante de protocolo: cada método aponta
-  para a sua própria função, então o RFC 8628 e a variante da OpenAI coexistem sem `switch` e sem risco
-  de serem fundidas.
+  `AuthMethod` is a discriminated union: a `type: 'oauth'` method **must** carry `authorize`, and the
+  compiler refuses `{ label, type: 'oauth' }`. There is no protocol discriminant: each method points
+  to its own function, so RFC 8628 and the OpenAI variant coexist with no `switch` and no risk
+  of being merged.
 
-  `deps` é opcional; `AuthProvider.deviceLogin` e `.persist` continuam públicos para quem precisa da
-  granularidade. Nenhum símbolo existente mudou de assinatura.
+  `deps` is optional; `AuthProvider.deviceLogin` and `.persist` stay public for anyone who needs the
+  granularity. No existing symbol changed signature.
 
 ## 6.1.1
 
@@ -4815,275 +4815,275 @@ RetryOptions`. A transient provider failure that kills the turn before it produc
 
 ### Patch Changes
 
-- O mapeamento de erro do SDK para o evento de stream ganha módulo próprio.
+- SDK error mapping to the stream event gets its own module.
 
-  Um mapeador puro, com o mesmo tratamento que a seleção de modelo já tinha. Ter casa própria também deixa óbvio que existe **um** lugar construindo o evento de erro — antes era um objeto literal dentro de um `catch`, e era exatamente ali que o código do erro se perdia.
+  A pure mapper, with the same treatment model selection already had. Having its own home also makes it obvious that there is **one** place building the error event; before, it was an object literal inside a `catch`, and that was exactly where the error code got lost.
 
 ## 4.30.1
 
 ### Patch Changes
 
-- Re-exporta a consulta que responde se uma sessão já tem escritor, sem tomar a trava.
+- Re-exports the query that answers whether a session already has a writer, without taking the lock.
 
 ## 4.30.0
 
 ### Minor Changes
 
-- O chunk de erro do stream passa a carregar o código do erro, não só o texto.
+- The stream's error chunk now carries the error code, not just the text.
 
-  Uma falha de runtime não sobe como exceção para quem consome o stream — é convertida num chunk de erro, e esse é o contrato. Mas o chunk levava **só a mensagem**, então um consumidor que precise distinguir a falha (por exemplo, derivar uma sessão nova quando a original já tem escritor) não tinha alternativa senão casar texto de mensagem de erro. O código sempre existiu no evento de origem; ele só não atravessava. Um erro sem código continua exatamente como antes.
+  A runtime failure does not surface as an exception to whoever consumes the stream: it is converted into an error chunk, and that is the contract. But the chunk carried **only the message**, so a consumer that needs to tell the failure apart (for example, forking a new session when the original already has a writer) had no alternative but to match error message text. The code always existed on the source event; it just did not cross over. An error without a code stays exactly as before.
 
 ## 4.29.1
 
 ### Patch Changes
 
-- Corrige um turno que quebrava quando a janela de contexto era declarada na seleção de modelo.
+- Fixes a turn that broke when the context window was declared in the model selection.
 
-  A versão anterior passou a **aceitar** a seleção completa em `AgentBuilder.model()` e parou aí: o caminho de runtime por onde todo turno passa continuava assumindo um id em texto, e aninhava a seleção dentro de si mesma. O resultado era uma falha em **todo** turno de quem declarasse a janela. Passar um id continua funcionando exatamente como antes, e a janela declarada agora sobrevive à conversão.
+  The previous version started **accepting** the full selection in `AgentBuilder.model()` and stopped there: the runtime path every turn goes through still assumed a text id, and nested the selection inside itself. The result was a failure on **every** turn for anyone who declared the window. Passing an id still works exactly as before, and the declared window now survives the conversion.
 
 ## 4.29.0
 
 ### Minor Changes
 
-- `AgentBuilder.model()` aceita `ModelSelection`, não só o id cru.
+- `AgentBuilder.model()` accepts `ModelSelection`, not just the raw id.
 
-  A implementação do SDK sempre aceitou as duas formas; era a fachada tipada desta camada que estreitava para `string`. O estreitamento tornava **inalcançável** qualquer campo da seleção — incluindo a janela de contexto que o SDK passou a publicar. Passar um id continua funcionando exatamente como antes.
+  The SDK implementation always accepted both shapes; it was this layer's typed facade that narrowed it to `string`. The narrowing made every field of the selection **unreachable**, including the context window the SDK started publishing. Passing an id still works exactly as before.
 
 ## 4.28.0
 
 ### Minor Changes
 
-- M94 — re-exporta os resolvedores que o SDK passou a publicar.
+- M94: re-exports the resolvers the SDK started publishing.
 
-  - `transcriptRoot` — a raiz do estado de transcript, que honra `LOOPZERO_HOME`. O consumidor a duplicava em três arquivos, e as três cópias ignoravam a variável junto com a original.
-  - `TranscriptMessage` / `TranscriptBlock` — a forma do corpo de um registro de sessão, que antes era `Record<string, unknown>` e obrigava o consumidor a recuperar o tipo com cast a cada leitura.
+  - `transcriptRoot`: the root of transcript state, which honors `LOOPZERO_HOME`. The consumer duplicated it in three files, and all three copies ignored the variable along with the original.
+  - `TranscriptMessage` / `TranscriptBlock`: the shape of a session record body, which used to be `Record<string, unknown>` and forced the consumer to recover the type with a cast on every read.
 
-  `Provider.forModel` já atravessa a camada pelo re-export existente de `Provider`.
+  `Provider.forModel` already crosses the layer through the existing `Provider` re-export.
 
 ## 4.27.1
 
 ### Patch Changes
 
-- 191aef8: **Correções da revisão adversarial do M92 — dois BLOCKERs e três furos de eviction.**
+- 191aef8: **Fixes from the M92 adversarial review: two BLOCKERs and three eviction holes.**
 
-  - **O `concat` que o `4.27.0` prometeu e não entregou.** O `#prefixo` era um **alias** do `#committed`
-    (mesma referência) e o `#emit` continuava espalhando: byte-idêntico ao anterior, medido em ~2 µs @400.
-    Agora é um `concat` único. O ganho é de constante, não de ordem — e é honesto dizer isso.
-  - **O coalescing não tinha teste capaz de falhar.** Substituir o corpo inteiro de `#agendarEmit` por
-    `return` deixava **580/580 verdes**: os testes instalavam timers falsos e nunca os avançavam, e só
-    exercitavam `reset()`, que faz flush síncrono por decisão. Os testes novos dirigem 30 deltas por um
-    transporte falso e medem a razão de emits — **32 contra 2**, e o mutante mata 2 testes.
-  - **Três furos na eviction de aprovação, todos medidos:**
-    - Sinal **já abortado** no `sendMessages` não dispara `addEventListener`, então uma aprovação que
-      estacionasse depois ficava pendente para sempre — o travamento que o milestone existe para fechar,
-      alcançável por outro caminho. Agora o sinal é consultado **no momento em que a aprovação estaciona**.
-    - O turno era lido de um **campo compartilhado**, então um runner do turno 1 estacionando depois do
-      `send` do turno 2 nascia etiquetado turno 2 e o abort do turno 1 não o alcançava. O turno passou a
-      viver num **closure por turno** — o único lugar onde não é sobrescrito.
-    - Rejeitar sem handler mata o processo em Node ≥ 15; o caminho tem teste.
+  - **The `concat` that `4.27.0` promised and did not deliver.** `#prefixo` was an **alias** of `#committed`
+    (same reference) and `#emit` kept spreading: byte-identical to before, measured at ~2 µs @400.
+    Now it is a single `concat`. The gain is a constant factor, not an order of magnitude, and it is honest to say so.
+  - **Coalescing had no test capable of failing.** Replacing the whole body of `#agendarEmit` with
+    `return` left **580/580 green**: the tests installed fake timers and never advanced them, and only
+    exercised `reset()`, which flushes synchronously by design. The new tests drive 30 deltas through a
+    fake transport and measure the emit ratio: **32 versus 2**, and the mutant kills 2 tests.
+  - **Three holes in approval eviction, all measured:**
+    - An **already aborted** signal in `sendMessages` does not fire `addEventListener`, so an approval that
+      parked afterwards stayed pending forever: the hang the milestone exists to close,
+      reachable by another path. Now the signal is checked **at the moment the approval parks**.
+    - The turn was read from a **shared field**, so a runner from turn 1 parking after turn 2's
+      `send` was born labeled turn 2 and turn 1's abort did not reach it. The turn now
+      lives in a **per-turn closure**: the only place where it is not overwritten.
+    - Rejecting without a handler kills the process on Node ≥ 15; the path has a test.
 
 ## 4.27.0
 
 ### Minor Changes
 
-- f486258: **O stream ganha coalescing opt-in, e o transporte para de vazar aprovação estacionada.**
+- f486258: **The stream gets opt-in coalescing, and the transport stops leaking parked approvals.**
 
-  - **`AgentClient` cacheia o prefixo commitado.** `#committed` só muda em dois lugares (o `done` de
-    `send()` e o `reset()`), então reconstruí-lo por delta de token era trabalho que a estrutura já
-    garantia inútil. Honestidade sobre o tamanho: medido, o spread custa **0,0062 ms por delta @400
-    mensagens** — 3,1 ms no turno inteiro. É real e é micro.
-  - **Coalescing opt-in: `new AgentClient(transport, ctx, { emitIntervalMs })`.** Sem o campo, emite por
-    delta como sempre. É aqui que está a ordem de grandeza: o que pende de cada emit é a derivação da
-    timeline, medida em **3,274 ms por chamada** no mesmo tamanho de thread — **≈ 528×** o spread. O
-    coalescing não torna o emit mais barato; faz **menos emits acontecerem**. As transições de status
-    (`done`/`error`/`abort`) fazem **flush síncrono**, porque um estado final preso num timer de 16 ms é
-    um estado final perdido se o processo sair antes.
-  - **`InProcessTransport` evicta aprovação de turno abortado**, rejeitando com `ApprovalAbortedError`.
-    Antes, `#pending` guardava só o `resolve` e nada apagava a entrada: a promessa ficava pendente **para
-    sempre** e a chamada de tool do SDK pendurava com ela. Uma promessa que nunca resolve **nem** rejeita
-    é a forma mais silenciosa de engolir um erro — nem stack trace existe. Rejeitar e não `resolve(false)`
-    porque `false` é indistinguível de _"o usuário negou"_: negar é decisão, abortar é interrupção. As
-    entradas passaram a ser chaveadas por turno, então um `send()` novo varre o anterior.
+  - **`AgentClient` caches the committed prefix.** `#committed` only changes in two places (the `done` of
+    `send()` and `reset()`), so rebuilding it per token delta was work the structure already
+    guaranteed was useless. Honesty about size: measured, the spread costs **0,0062 ms per delta @400
+    messages**, 3,1 ms over the whole turn. It is real and it is micro.
+  - **Opt-in coalescing: `new AgentClient(transport, ctx, { emitIntervalMs })`.** Without the field, it emits per
+    delta as always. This is where the order of magnitude is: what hangs on each emit is the timeline
+    derivation, measured at **3,274 ms per call** at the same thread size: **≈ 528×** the spread. Coalescing
+    does not make the emit cheaper; it makes **fewer emits happen**. Status transitions
+    (`done`/`error`/`abort`) **flush synchronously**, because a final state stuck in a 16 ms timer is
+    a lost final state if the process exits first.
+  - **`InProcessTransport` evicts approvals from an aborted turn**, rejecting with `ApprovalAbortedError`.
+    Before, `#pending` held only the `resolve` and nothing deleted the entry: the promise stayed pending **forever**
+    and the SDK tool call hung with it. A promise that never resolves **or** rejects
+    is the quietest way to swallow an error: not even a stack trace exists. Reject rather than `resolve(false)`
+    because `false` is indistinguishable from _"the user denied"_: denying is a decision, aborting is an interruption. The
+    entries are now keyed per turn, so a new `send()` sweeps the previous one.
 
 ## 4.26.2
 
 ### Patch Changes
 
-- 379e5c0: **Restaura a compatibilidade que o `4.26.0` quebrou em silêncio: `BudgetExceededError` volta a ser a
-  classe de DELEGAÇÃO no barril raiz.**
+- 379e5c0: **Restores the compatibility that `4.26.0` silently broke: `BudgetExceededError` is again the
+  DELEGATION class in the root barrel.**
 
-  O `4.26.0` **reaproveitou** o nome — o barril passou a exportar a classe do SDK (orçamento de JANELA)
-  sob `BudgetExceededError`. Medido contra os tarballs publicados:
+  `4.26.0` **reused** the name: the barrel started exporting the SDK class (WINDOW budget)
+  under `BudgetExceededError`. Measured against the published tarballs:
 
-  |                                                   | 4.25.1   | 4.26.1                                           |
-  | ------------------------------------------------- | -------- | ------------------------------------------------ |
-  | `new BudgetExceededError('agente', 5, 1)` da raiz | funciona | `TypeError: Cannot read properties of undefined` |
-  | raiz `===` `/bridge`                              | `true`   | `false`                                          |
+  |                                                     | 4.25.1 | 4.26.1                                           |
+  | --------------------------------------------------- | ------ | ------------------------------------------------ |
+  | `new BudgetExceededError('agente', 5, 1)` from root | works  | `TypeError: Cannot read properties of undefined` |
+  | root `===` `/bridge`                                | `true` | `false`                                          |
 
-  Para quem estava em `^4.25` com `catch (e) { if (e instanceof BudgetExceededError) … }`, o ramo de
-  orçamento de delegação **deixou de casar, em silêncio** — o modo de falha exato que o rename existia
-  para matar, em espelho, e publicado como MINOR.
+  For anyone on `^4.25` with `catch (e) { if (e instanceof BudgetExceededError) … }`, the delegation
+  budget branch **silently stopped matching**: the exact failure mode the rename existed
+  to kill, mirrored, and published as a MINOR.
 
-  Agora: `BudgetExceededError` é o alias `@deprecated` de `DelegationBudgetExceededError` — mesma
-  identidade referencial de sempre, zero quebra. A classe do SDK atravessa como
-  `WindowBudgetExceededError`, que fecha a lacuna original **sem redefinir o que um nome significa**.
-  Travado por `tests/unit/erro-de-dominio.test.ts`, que assere `barril.BudgetExceededError` **é** a
-  classe de delegação e que as duas são classes distintas.
+  Now: `BudgetExceededError` is the `@deprecated` alias of `DelegationBudgetExceededError`, with the same
+  referential identity as always, zero breakage. The SDK class crosses as
+  `WindowBudgetExceededError`, which closes the original gap **without redefining what a name means**.
+  Locked by `tests/unit/erro-de-dominio.test.ts`, which asserts that `barril.BudgetExceededError` **is** the
+  delegation class and that the two are distinct classes.
 
 ## 4.26.1
 
 ### Patch Changes
 
-- 228d423: Corrige o tipo de `SdkAgentHandle.send` introduzido no `4.26.0`: ele devolve
-  `Promise<SdkTurnHandle>`, não `SdkTurnHandle`.
+- 228d423: Fixes the type of `SdkAgentHandle.send` introduced in `4.26.0`: it returns
+  `Promise<SdkTurnHandle>`, not `SdkTurnHandle`.
 
-  `SDKAgent.send` é `(message, options?) => Promise<Run>`, e o `GoalLoopAgent` do SDK declara
-  `send(prompt): Promise<{ wait(): … }>`. A primeira versão do tipo era síncrona — e o detalhe é que o
-  `tsc` do consumidor **não teria pegado**, porque o adaptador que este milestone existe para apagar
-  (`runner-facade.ts`, com um `as never` na origem) absorvia exatamente essa diferença.
+  `SDKAgent.send` is `(message, options?) => Promise<Run>`, and the SDK's `GoalLoopAgent` declares
+  `send(prompt): Promise<{ wait(): … }>`. The first version of the type was synchronous, and the catch is that the
+  consumer's `tsc` **would not have caught it**, because the adapter this milestone exists to delete
+  (`runner-facade.ts`, with an `as never` at the source) absorbed exactly that difference.
 
-  É a divergência que o docstring daquele adaptador descrevia, reencontrada ao tentar removê-lo — a
-  prova de que o `unknown` não era só feio: ele desligava a checagem no ponto onde o contrato importa.
+  It is the divergence that adapter's docstring described, found again while trying to remove it: the
+  proof that the `unknown` was not just ugly: it turned off the check at the point where the contract matters.
 
 ## 4.26.0
 
 ### Minor Changes
 
-- 3fb0d9e: **Contratos de tipo honestos: a camada passa a devolver o tipo que já sabe.**
+- 3fb0d9e: **Honest type contracts: the layer now returns the type it already knows.**
 
-  - **`toAgentFactory` aceita um THUNK de definição** — `(sessionId) => AgentDefinition`. O parâmetro
-    `apiKey` já aceitava thunk desde o M74, adicionado por exatamente esta razão; a assimetria custava
-    caro: com a forma objeto, trust, hooks, skills e MCP são compilados no load do módulo e ficam
-    **congelados para o processo inteiro**. Num `loopzero acp` que uma IDE mantém aberto por horas, isso
-    reintroduzia a obsolescência que o M67 removeu. A forma objeto continua **byte-idêntica** — projeta
-    uma vez, fora do closure; só o thunk paga por sessão.
-  - **`SdkAgentHandle.send` deixa de ser `=> unknown`** e passa a `(msg, opts?) => { wait(): … }`, com
-    `SdkSendOptions`/`SdkTurnHandle` publicados. O `unknown` custava ao consumidor um módulo inteiro de
-    38 linhas cujo único trabalho era re-estreitar este retorno — e o docstring daquele módulo registra
-    que, antes dele, o chamador escrevia `as never`, sob cuja capa a superfície goal divergiu do agente
-    real por vários milestones.
-  - **`Toolset` é a primitiva que faltava** (`loopzero-agents` barril). Coleção nomeada e imutável com
-    política de resolução que falha alto em nome **desconhecido** e em **duplicado** — nos dois casos, o
-    silêncio seria uma mudança de autoridade não observável, que é o que uma whitelist existe para
-    impedir. **Não prefixa namespace**: o nome de uma tool é contrato com o modelo. Não constrói tools —
-    quais e com que escopo é decisão do consumidor.
-  - **`BudgetExceededError` → `DelegationBudgetExceededError`**, com alias `@deprecated` por uma major.
-    O nome antigo **sombreava** a classe homônima do SDK (orçamento de JANELA contra orçamento de
-    DELEGAÇÃO), e como o consumidor tem regra de nunca importar `loopzero-sdk` direto, ele nunca
-    alcançava a do SDK: `instanceof` casava com o domínio errado **em silêncio**. O barril agora exporta
-    as duas. A `lacuna` registrada em `subpath-coverage.test.ts` saiu junto com o conflito que a criou.
+  - **`toAgentFactory` accepts a definition THUNK**: `(sessionId) => AgentDefinition`. The `apiKey`
+    parameter had accepted a thunk since M74, added for exactly this reason; the asymmetry was
+    costly: with the object form, trust, hooks, skills and MCP are compiled at module load and stay
+    **frozen for the whole process**. In a `loopzero acp` that an IDE keeps open for hours, that
+    reintroduced the staleness M67 removed. The object form stays **byte-identical**: it projects
+    once, outside the closure; only the thunk pays per session.
+  - **`SdkAgentHandle.send` is no longer `=> unknown`** and becomes `(msg, opts?) => { wait(): … }`, with
+    `SdkSendOptions`/`SdkTurnHandle` published. The `unknown` cost the consumer a whole
+    38-line module whose only job was to re-narrow this return value, and that module's docstring records
+    that, before it, the caller wrote `as never`, under whose cover the goal surface diverged from the real
+    agent for several milestones.
+  - **`Toolset` is the missing primitive** (`loopzero-agents` barrel). A named, immutable collection with a
+    resolution policy that fails loudly on an **unknown** name and on a **duplicate**: in both cases,
+    silence would be an unobservable change of authority, which is what an allowlist exists to
+    prevent. **It does not prefix a namespace**: a tool's name is a contract with the model. It does not build tools:
+    which ones and with what scope is the consumer's decision.
+  - **`BudgetExceededError` → `DelegationBudgetExceededError`**, with a `@deprecated` alias for one major.
+    The old name **shadowed** the SDK's class of the same name (WINDOW budget versus DELEGATION
+    budget), and since the consumer has a rule never to import `loopzero-sdk` directly, it never
+    reached the SDK's: `instanceof` matched the wrong domain **silently**. The barrel now exports
+    both. The `lacuna` recorded in `subpath-coverage.test.ts` went away together with the conflict that created it.
 
 ## 4.25.1
 
 ### Patch Changes
 
-- 5167910: **Corrige uma regressão de superfície introduzida no `4.25.0`: `TruncationMode` voltou a ser exportado
-  por `loopzero-agents/tools`.**
+- 5167910: **Fixes a surface regression introduced in `4.25.0`: `TruncationMode` is exported again
+  by `loopzero-agents/tools`.**
 
-  A entrada do `4.25.0` afirma _"172 símbolos, superfície preservada inteira (nada sai)"_. Isso era falso:
-  o gerador de re-exports rodou contra uma cópia local de `loopzero-sdk-tools@0.26.0` (92 exports)
-  enquanto o registro já publicara `0.26.1` (93, com `TruncationMode`). O peer é uma faixa flutuante
-  (`>=0.24.1 <1.0.0`), então consumidores instalavam a versão nova e perdiam o símbolo: sob `export *` ele
-  atravessava; enumerado a partir da cópia velha, sumiu. A entrada anterior não pode ser editada, então
-  a correção fica aqui.
+  The `4.25.0` entry states _"172 symbols, surface preserved in full (nothing leaves)"_. That was false:
+  the re-export generator ran against a local copy of `loopzero-sdk-tools@0.26.0` (92 exports)
+  while the registry had already published `0.26.1` (93, with `TruncationMode`). The peer is a floating range
+  (`>=0.24.1 <1.0.0`), so consumers installed the new version and lost the symbol: under `export *` it
+  crossed; enumerated from the old copy, it vanished. The previous entry cannot be edited, so
+  the fix lives here.
 
-  O gate que deveria ter pego isso era **vacuo para `/tools` e `/pty`** — 98 dos 173 símbolos, 57% da
-  superfície. Ele comparava _a fonte_ contra o snapshot, e nunca _a camada_ contra a fonte; remover
-  símbolos reais desses dois entries deixava a suíte inteira verde. `tests/unit/subpath-surface.test.ts`
-  passa a enumerar o `dist/*.d.ts` **emitido** e a comparar nas duas direções (nada da fonte falta na
-  camada; nada na camada é inventado), e deixa de engolir a ausência de `dist/`, que o fazia passar por
-  vacuidade num clone sem build.
+  The gate that should have caught this was **vacuous for `/tools` and `/pty`**: 98 of the 173 symbols, 57% of the
+  surface. It compared _the source_ against the snapshot, and never _the layer_ against the source; removing
+  real symbols from those two entries left the whole suite green. `tests/unit/subpath-surface.test.ts`
+  now enumerates the **emitted** `dist/*.d.ts` and compares in both directions (nothing from the source is missing in the
+  layer; nothing in the layer is invented), and no longer swallows the absence of `dist/`, which made it pass
+  vacuously in a clone without a build.
 
-  Superfície agora: **173 símbolos** (`tools` 93, `sandbox` 36, `persistence` 29, `pty` 6,
+  Surface now: **173 symbols** (`tools` 93, `sandbox` 36, `persistence` 29, `pty` 6,
   `interactive` 9).
 
 ## 4.25.0
 
 ### Minor Changes
 
-- 9aea11c: Os cinco subpaths de infra (`/tools`, `/sandbox`, `/persistence`, `/pty`, `/interactive`) deixam de ser
-  alias e viram camada.
+- 9aea11c: The five infra subpaths (`/tools`, `/sandbox`, `/persistence`, `/pty`, `/interactive`) stop being
+  aliases and become a layer.
 
-  Até aqui, o corpo inteiro de cada `*-entry.ts` era uma linha `export *`, e o `dist/*.d.ts` emitido
-  carregava a mesma coisa: o pacote emprestava o nome sem interpor decisão. Um rename upstream se
-  propagava verbatim, **sem erro de build aqui**, e o consumidor descobria em call site.
+  Until now, the whole body of each `*-entry.ts` was a single `export *` line, and the emitted `dist/*.d.ts`
+  carried the same thing: the package lent its name without interposing any decision. An upstream rename
+  propagated verbatim, **with no build error here**, and the consumer found out at the call site.
 
-  Agora os cinco enumeram — **172 símbolos**, superfície preservada inteira (nada sai; reduzir seria
-  breaking, e a regra do `auth-entry.ts` desde o M73 é que enriquecer nunca reduz). Medido lado a lado no
-  mesmo cenário de rename: com `export *` o build passa; com lista nomeada, `tsc` reprova com `TS2724` e
-  sugere o nome novo.
+  Now all five enumerate: **172 symbols**, surface preserved in full (nothing leaves; shrinking would be
+  breaking, and the `auth-entry.ts` rule since M73 is that enriching never shrinks). Measured side by side in the
+  same rename scenario: with `export *` the build passes; with a named list, `tsc` fails with `TS2724` and
+  suggests the new name.
 
-  Acompanham a mudança um snapshot da superfície sobre `dist/*.d.ts`
-  (`tests/unit/subpath-surface.test.ts`) e a promoção dos três subpaths de SDK em
-  `subpath-coverage.test.ts` de `cobertura: 'amostra'` com lista **vazia** para `'total'`.
+  The change comes with a surface snapshot over `dist/*.d.ts`
+  (`tests/unit/subpath-surface.test.ts`) and the promotion of the three SDK subpaths in
+  `subpath-coverage.test.ts` from `cobertura: 'amostra'` with an **empty** list to `'total'`.
 
 ## 4.9.1
 
 ### Patch Changes
 
-- O retry com backoff do refresh de OAuth passa a existir de fato no caminho de execução. As funções que
-  classificam a falha e calculam a espera estavam presentes e testadas, mas nenhuma era chamada — uma
-  reescrita de bloco as desconectou, e os testes que existiam validavam o classificador isolado, o que
-  não prova que ele está ligado. Uma falha transitória agora é repetida até três vezes; `invalid_grant`
-  continua falhando na primeira, porque repetir um token revogado só atrasa a mensagem.
+- The OAuth refresh retry with backoff now actually exists in the execution path. The functions that
+  classify the failure and compute the wait were present and tested, but none was called: a
+  block rewrite disconnected them, and the existing tests validated the classifier in isolation, which
+  does not prove it is wired. A transient failure is now retried up to three times; `invalid_grant`
+  still fails on the first one, because retrying a revoked token only delays the message.
 
 ## 4.9.0
 
 ### Minor Changes
 
-- `toAgentFactory` também aceita um resolvedor de credencial (`() => string | Promise<string>`), resolvido
-  quando a sessão é criada.
+- `toAgentFactory` also accepts a credential resolver (`() => string | Promise<string>`), resolved
+  when the session is created.
 
-  A 4.8.0 alargou `AgentRunnerRunOptions.apiKey`, que é um seam real — mas não é o que as superfícies de
-  consumidor usam. Um cliente ACP, um loop autônomo e uma delegação de time constroem o agente por
-  `toAgentFactory`, e ali a credencial continuava sendo uma string obtida antes. O alargamento sem este
-  complemento não alcançava nenhuma das três.
+  4.8.0 widened `AgentRunnerRunOptions.apiKey`, which is a real seam, but it is not what consumer
+  surfaces use. An ACP client, an autonomous loop and a team delegation build the agent through
+  `toAgentFactory`, and there the credential was still a string obtained beforehand. The widening without this
+  complement reached none of the three.
 
 ## 4.8.0
 
 ### Minor Changes
 
-- `AgentRunnerRunOptions.apiKey` passa a aceitar um resolvedor (`() => string | Promise<string>`) além do
-  valor. Ele é chamado quando o stream começa, não quando o agente é construído.
+- `AgentRunnerRunOptions.apiKey` now accepts a resolver (`() => string | Promise<string>`) in addition to the
+  value. It is called when the stream starts, not when the agent is built.
 
-  O ponto de injeção já era por run; o que travava era o tipo. Com `string`, quem chama precisa ter o
-  valor em mãos antes — então o momento era por run, mas o valor era obtido antes e congelado, e um
-  bearer OAuth de validade curta atravessava a run inteira sem ser reconsultado. Uma sessão de IDE que
-  dura horas, um loop autônomo de vinte turnos e uma delegação de time longa exibem o mesmo sintoma.
+  The injection point was already per run; what got in the way was the type. With `string`, the caller has to have the
+  value in hand beforehand, so the timing was per run, but the value was obtained earlier and frozen, and a
+  short-lived OAuth bearer crossed the entire run without being re-checked. An IDE session that
+  lasts hours, a twenty-turn autonomous loop and a long team delegation show the same symptom.
 
-  `string` continua válido e continua sendo o caminho de quem usa chave de API: ela não expira, e exigir
-  um resolvedor ali seria cerimônia sem ganho.
+  `string` is still valid and is still the path for API key users: it does not expire, and requiring
+  a resolver there would be ceremony with no gain.
 
-  O refresh de OAuth passa a rodar sob lock entre processos, com releitura depois de adquiri-lo — sem a
-  releitura o lock apenas serializa, e o segundo processo refresca com estado velho, invalidando o token
-  que o primeiro acabou de gravar. Como o lock não é reentrante e o resolvedor agora é chamado de dentro
-  do stream, há um single-flight em processo antes dele: uma execução aninhada resolve pela promise em
-  voo em vez de disputar o arquivo consigo mesma.
+  OAuth refresh now runs under a cross-process lock, re-reading after acquiring it: without the
+  re-read the lock only serializes, and the second process refreshes with stale state, invalidating the token
+  the first one just wrote. Since the lock is not reentrant and the resolver is now called from inside
+  the stream, there is an in-process single-flight before it: a nested execution resolves through the in-flight
+  promise instead of contending for the file with itself.
 
-  Falhas de refresh passam a ser classificadas: rede e 5xx são repetidos com backoff e jitter,
-  `invalid_grant` falha na primeira tentativa. Repetir um token revogado só atrasa a mensagem que o
-  usuário precisa ler. A mensagem de erro nunca carrega material de token.
+  Refresh failures are now classified: network errors and 5xx are retried with backoff and jitter,
+  `invalid_grant` fails on the first attempt. Retrying a revoked token only delays the message the
+  user needs to read. The error message never carries token material.
 
 ## 4.7.0
 
 ### Minor Changes
 
-- `loopzero-agents/auth` passa a re-exportar a mecânica de store do `loopzero-sdk/auth` como
-  pass-through puro: `credentialHome`, `authFilePath`, `CredentialError`, `readAuthFile`,
-  `readStoredOAuth`, `writeCredential` e o tipo `ResolveCredentialOptions`.
+- `loopzero-agents/auth` now re-exports the store mechanics from `loopzero-sdk/auth` as a
+  pure pass-through: `credentialHome`, `authFilePath`, `CredentialError`, `readAuthFile`,
+  `readStoredOAuth`, `writeCredential` and the `ResolveCredentialOptions` type.
 
-  O subpath exportava um valor e seis tipos contra os dezenove símbolos do SDK — nenhuma função
-  atravessava. Para um consumidor que não pode importar `loopzero-sdk*` direto, reimplementar era a
-  única saída legal; um deles reescreveu seis destes nomes. A camada existe para enriquecer, e enriquecer
-  nunca deve reduzir.
+  The subpath exported one value and six types against the SDK's nineteen symbols: no function
+  crossed. For a consumer that cannot import `loopzero-sdk*` directly, reimplementing was the
+  only legal way out; one of them rewrote six of these names. The layer exists to enrich, and enriching
+  must never shrink.
 
-  Pass-through puro, e não wrapper: são funções de I/O sem estado a segurar, e envolvê-las quebraria
-  `instanceof` para quem captura `CredentialError`. O novo `check:auth-parity` exige decisão escrita por
-  símbolo do SDK — coberto, ou fora de escopo com a razão — para que a lacuna não se repita em silêncio.
+  Pure pass-through, not a wrapper: they are I/O functions with no state to hold, and wrapping them would break
+  `instanceof` for anyone catching `CredentialError`. The new `check:auth-parity` requires a written decision per
+  SDK symbol (covered, or out of scope with the reason) so the gap does not silently recur.
 
-  `resolveCredential` deliberadamente não atravessa: o SDK e o consumidor têm funções diferentes com
-  esse nome, e o próprio SDK declara a precedência de env e a inferência de provider como política do
-  consumidor.
+  `resolveCredential` deliberately does not cross: the SDK and the consumer have different functions with
+  that name, and the SDK itself declares env precedence and provider inference as consumer
+  policy.
 
 ## 4.6.0
 

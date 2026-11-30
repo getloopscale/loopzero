@@ -1763,78 +1763,78 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ### Fixed
 
-- **A fase CODE-QUALITY, rodada pela primeira vez nesta sequencia, achou quatro coisas — todas
-  minhas, todas desta sessao.**
-  - Tres imports orfaos em `session/session-ops.ts`, sobra da migracao de `protectedTranscripts`.
-  - `buildChatAgent` passou de 10 para 11 de complexidade ciclomatica. Os dois gates de CONFIANCA
-    que estavam em ternarios inline — quais raizes de config ler, e se os servidores MCP sobem —
-    viraram `settingSourcesFor` e `mcpServersFor`. Um gate de confianca enterrado numa expressao
-    dentro de uma funcao de 60 linhas e onde ninguem o procura.
-  - 63 comentarios em portugues em `packages/`, que e English-only.
-  - Uma entrada do allowlist do `check-english-only` apontando para `ask-bridge.test.ts:76` — a linha
-    tinha ido para 156 quando o modulo `ask` foi migrado. Um allowlist por NUMERO DE LINHA e uma
-    citacao que apodrece a qualquer edicao acima dela, e esta parou de cobrir o que devia sem dizer
-    nada.
+- **The CODE-QUALITY phase, run for the first time in this sequence, found four things, all
+  mine, all from this session.**
+  - Three orphan imports in `session/session-ops.ts`, left over from the `protectedTranscripts` migration.
+  - `buildChatAgent` went from 10 to 11 cyclomatic complexity. The two TRUST gates
+    that were inline ternaries (which config roots to read, and whether the MCP servers start)
+    became `settingSourcesFor` and `mcpServersFor`. A trust gate buried in an expression
+    inside a 60-line function is where nobody looks for it.
+  - 63 Portuguese comments in `packages/`, which is English-only.
+  - An allowlist entry in `check-english-only` pointing at `ask-bridge.test.ts:76`; the line
+    had moved to 156 when the `ask` module was migrated. An allowlist by LINE NUMBER is a
+    citation that rots with any edit above it, and this one stopped covering what it should without saying
+    anything.
 
-  Os tres gates (`lint`, `typecheck`, suite) ficam verdes ao mesmo tempo.
+  The three gates (`lint`, `typecheck`, suite) are green at the same time.
 
 ### Fixed
 
-- **`tsc` fica limpo: 6 erros -> 0.** Os seis nao eram ruido herdado — eram seis chamadas de
-  `processor.finish('ok')` num teste, contra uma assinatura que aceita `'finished' | 'error'`. `'ok'`
-  e o vocabulario INTERNO (`outcome.status`), nao o da API.
+- **`tsc` is clean: 6 errors -> 0.** The six were not inherited noise: they were six calls to
+  `processor.finish('ok')` in a test, against a signature that accepts `'finished' | 'error'`. `'ok'`
+  is the INTERNAL vocabulary (`outcome.status`), not the API's.
 
-  Passavam porque a implementacao so pergunta `status === 'error'`, entao `'ok'` caia no mesmo ramo
-  de `'finished'`: comportamento acidentalmente correto sobre uma chamada invalida.
+  They passed because the implementation only asks `status === 'error'`, so `'ok'` fell into the same branch
+  as `'finished'`: accidentally correct behavior on top of an invalid call.
 
-- **Oito `as never` removidos do mesmo arquivo.** Nao eram necessarios: `ChunkLike` e estrutural e
-  frouxa, e cada literal ja a satisfazia.
+- **Eight `as never` removed from the same file.** They were not needed: `ChunkLike` is structural and
+  loose, and every literal already satisfied it.
 
-  A relacao entre os dois defeitos e o que vale registrar. Os casts **anestesiavam o arquivo**: com
-  `as never` espalhado, ninguem olha os erros que sobram. Foi por isso que esses seis atravessaram
-  uma sessao inteira sendo chamados de "linha de base pre-existente" sem que ninguem lesse o que
-  diziam.
+  The relationship between the two defects is what is worth recording. The casts **numbed the file**: with
+  `as never` scattered around, nobody looks at the errors that remain. That is why these six went through
+  an entire session being called "pre-existing baseline" without anyone reading what
+  they said.
 
 ### Changed
 
-- O registry de tools passa a LIGAR o escopo uma vez, via `bindToolScope` de
-  `loopzero-agents/tool-scope`, em vez de repetir `projectRoot: scope.cwd` em sete entradas e
-  `sandbox` em uma.
+- The tool registry now BINDS the scope once, via `bindToolScope` from
+  `loopzero-agents/tool-scope`, instead of repeating `projectRoot: scope.cwd` in seven entries and
+  `sandbox` in one.
 
-  Cada repeticao era um lugar onde se pode esquecer — e esquecer o `sandbox` no `createShellTool`
-  produz um shell NAO CONFINADO sem erro e sem aviso, que e o defeito que o B-006 documentou aqui.
+  Each repetition was a place where it could be forgotten, and forgetting `sandbox` on `createShellTool`
+  produces an UNCONFINED shell with no error and no warning, which is the defect B-006 documented here.
 
-  As duas tools de ESCRITA passam `projectRoot: scope.writeRoot` explicitamente, com override. Nao e
-  detalhe: para elas a raiz do projeto E a raiz de escrita, e deixar o bind aplicar o `cwd`
-  ESTREITARIA o escopo de escrita em silencio quando os dois divergem — o caso de
-  `danger-full-access`. Ha teste sobre exatamente essa divergencia.
+  The two WRITE tools pass `projectRoot: scope.writeRoot` explicitly, as an override. This is not a
+  detail: for them the project root IS the write root, and letting the bind apply `cwd`
+  WOULD NARROW the write scope silently when the two diverge (the
+  `danger-full-access` case). There is a test on exactly that divergence.
 
 ### Removed
 
-- **331 linhas mortas em `hooks/hooks.ts`** — `preToolUseVeto`, `transformResult`,
-  `fireObservational`, `appendOneHookFeedback`, `policyBlock`, `chainBudgetBlock`, `decideBudget` e o
-  resto do motor antigo. Estavam inalcancaveis desde que o `buildHookHandlers` local foi deletado: o
-  unico chamador delas era ele.
+- **331 dead lines in `hooks/hooks.ts`**: `preToolUseVeto`, `transformResult`,
+  `fireObservational`, `appendOneHookFeedback`, `policyBlock`, `chainBudgetBlock`, `decideBudget` and the
+  rest of the old engine. They were unreachable since the local `buildHookHandlers` was deleted: it
+  was their only caller.
 
-  O arquivo caiu de **423 para 78 linhas** e agora e o que o nome sempre deveria ter dito: o PARSER
-  de `.loopzero/hooks.json`, e so ele. O motor e do framework.
+  The file dropped from **423 to 78 lines** and is now what the name should always have said: the PARSER
+  of `.loopzero/hooks.json`, and only that. The engine belongs to the framework.
 
-  Deletar so o ponto de entrada e deixar o corpo para tras e como duplicacao sobrevive a uma
-  migracao: nada quebra, nada aponta para la, e o proximo leitor encontra dois motores. Foi
-  exatamente o que eu tinha feito.
+  Deleting only the entry point and leaving the body behind is how duplication survives a
+  migration: nothing breaks, nothing points there, and the next reader finds two engines. That was
+  exactly what I had done.
 
-- `hooks/continuation-budget.ts` — ficou orfao quando o motor saiu. O framework tem o orcamento de
-  continuacao desde o `loopzero-agents@8.5.x`, e ele e o que de fato roda.
+- `hooks/continuation-budget.ts`: became an orphan when the engine left. The framework has had the continuation
+  budget since `loopzero-agents@8.5.x`, and that is what actually runs.
 
 ### Changed
 
-- O motor de hooks passa a ser o do framework. `buildHookHandlers` local (486 LOC) deletado; ficou um
-  adaptador que faz as duas coisas que o framework nao pode saber: traduz os NOMES DE EVENTO deste
-  produto (`PreToolUse`/`PostToolUse`/`Stop`/`SessionStart`, que os usuarios escrevem em
-  `.loopzero/hooks.json`) e injeta o NOSSO fingerprint, para que nenhuma aprovacao ja em disco perca a
-  validade.
-- `hook-runner.ts`: 164 -> 83 linhas. O spawn, o grupo de processo, o teto de saida e o drain budget
-  sairam para `loopzero-agents/hooks`.
+- The hook engine is now the framework's. Local `buildHookHandlers` (486 LOC) deleted; what remains is an
+  adapter that does the two things the framework cannot know: it translates this product's EVENT NAMES
+  (`PreToolUse`/`PostToolUse`/`Stop`/`SessionStart`, which users write in
+  `.loopzero/hooks.json`) and injects OUR fingerprint, so that no approval already on disk loses its
+  validity.
+- `hook-runner.ts`: 164 -> 83 lines. The spawn, the process group, the output cap and the drain budget
+  moved to `loopzero-agents/hooks`.
 
 
 ### Added

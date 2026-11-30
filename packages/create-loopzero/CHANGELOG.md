@@ -1264,18 +1264,18 @@
 
 ### Patch Changes
 
-- 95b8e94: `publishConfig.provenance` sai dos pacotes: ele nunca produziu attestation e impedia o publish
-  manual (#169).
+- 95b8e94: `publishConfig.provenance` is removed from the packages: it never produced an attestation and it blocked manual
+  publishing (#169).
 
-  O npm recusa attestation de provenance para repositório-fonte **privado** (E422), e este repo é
-  privado. Medido: nenhuma versão publicada de nenhum pacote daqui tem `dist.attestations` não-nulo —
-  o campo era aspiracional desde o primeiro release.
+  npm refuses provenance attestation for a **private** source repository (E422), and this repo is
+  private. Measured: no published version of any package here has a non-null `dist.attestations`;
+  the field was aspirational since the first release.
 
-  O custo não era só cosmético. `provenance: true` no `publishConfig` vence a flag `--no-provenance` e
-  a variável `npm_config_provenance`, então com o CI quebrado o `loopzero` ficou **sem via de release
-  nenhuma**: nem automática, nem manual.
+  The cost was not only cosmetic. `provenance: true` in `publishConfig` overrides the `--no-provenance` flag and
+  the `npm_config_provenance` variable, so with CI broken `loopzero` was left **with no release path
+  at all**: neither automatic nor manual.
 
-  Quando o repo for público, o campo volta junto com `NPM_CONFIG_PROVENANCE` e os trusted publishers.
+  When the repo goes public, the field comes back together with `NPM_CONFIG_PROVENANCE` and the trusted publishers.
 
 ## 1.23.6
 
@@ -1703,17 +1703,17 @@
 
 ### Minor Changes
 
-- ee1b596: **Templates DX overhaul + scaffold SDK wiring (fix EC-S2/S3/S6 do dogfood-stranger run 2026-05-28)**
+- ee1b596: **Templates DX overhaul + scaffold SDK wiring (fix EC-S2/S3/S6 from the dogfood-stranger run 2026-05-28)**
   - **`create-loopzero` templates** (default/dashboard/api-only/postgres/saas):
-    - Scripts completos: `dev` + `build` + `start` + `typecheck` declarados em todos
-    - `.nvmrc` com `22.12` em todos
-    - `public/favicon.ico` em todos (resolve 404 cosmético EC-S8)
-    - `drizzle-kit` em devDeps de postgres + saas (EC-10 SHOULD TEST)
+    - Complete scripts: `dev` + `build` + `start` + `typecheck` declared in all of them
+    - `.nvmrc` with `22.12` in all of them
+    - `public/favicon.ico` in all of them (fixes cosmetic 404 EC-S8)
+    - `drizzle-kit` in devDeps of postgres + saas (EC-10 SHOULD TEST)
   - **`loopzero` framework** (loopzero/packages/loopzero):
-    - `vite-plugin/loopzeroui-detect.ts` refatorado: substituído `createRequire(...).resolve()` por filesystem walk + leitura de `package.json:exports[subpath]`. **Resolve EC-S4 root cause** (Page não hidratava) — Chrome MCP confirmou `<main>`, `<header>`, `<textarea>` agora renderizam.
-    - `vite-plugin/auto-detect.ts` refatorado: mesma técnica filesystem walk (eliminação de `createRequire`).
-    - D13 invariant gated por `tests/integration/no-require-on-esm-only-deps.test.ts` (2 BDD it()) — previne regressão de require em `loopzero-ui` (ESM-only by design).
-    - Playwright spec `tests/e2e/scaffold-page-hydrates.spec.ts` (4 BDD it()) — required CI check para hydration regression.
+    - `vite-plugin/loopzeroui-detect.ts` refactored: replaced `createRequire(...).resolve()` with a filesystem walk + reading `package.json:exports[subpath]`. **Fixes the EC-S4 root cause** (Page did not hydrate). Chrome MCP confirmed `<main>`, `<header>`, `<textarea>` now render.
+    - `vite-plugin/auto-detect.ts` refactored: same filesystem walk technique (removal of `createRequire`).
+    - D13 invariant gated by `tests/integration/no-require-on-esm-only-deps.test.ts` (2 BDD it()): prevents a require regression on `loopzero-ui` (ESM-only by design).
+    - Playwright spec `tests/e2e/scaffold-page-hydrates.spec.ts` (4 BDD it()): required CI check for hydration regression.
 
   ADRs:
   - [`loopzero/docs/adr/0021-dogfood-stranger-coverage-expansion.md`](docs/adr/0021-dogfood-stranger-coverage-expansion.md) — D4-D14
@@ -1807,13 +1807,13 @@
 
   No breaking changes; all wiring is additive + opt-in via dev mode.
 
-- ee1b596: Fix template default chat.ts modelId: substituído `openrouter/anthropic/claude-3.5-sonnet` (model ID inválido — OpenRouter rejeita 400) por `openai/gpt-4o-mini` (cheap, always-available, empíricamente testado 2026-05-28). Resolve falha "openrouter API error: unknown (HTTP 404)" em stranger Phase 7 real LLM test.
-- ee1b596: Fix template default chat.ts: adiciona `providers: { routes: [{ capability: 'chat', provider: 'openrouter' }] }` quando OPENROUTER_API_KEY presente. Sem isso, SDK inferia provider do prefixo do model id (`openai/gpt-4o-mini` → tentava OpenAI direto, exigindo `OPENAI_API_KEY`). Stranger agora pode usar APENAS OPENROUTER_API_KEY e tudo roteia corretamente.
+- ee1b596: Fix template default chat.ts modelId: replaced `openrouter/anthropic/claude-3.5-sonnet` (invalid model ID, OpenRouter rejects it with 400) with `openai/gpt-4o-mini` (cheap, always-available, empirically tested 2026-05-28). Fixes the "openrouter API error: unknown (HTTP 404)" failure in the stranger Phase 7 real LLM test.
+- ee1b596: Fix template default chat.ts: adds `providers: { routes: [{ capability: 'chat', provider: 'openrouter' }] }` when OPENROUTER_API_KEY is present. Without it, the SDK inferred the provider from the model id prefix (`openai/gpt-4o-mini` → tried OpenAI directly, requiring `OPENAI_API_KEY`). A stranger can now use ONLY OPENROUTER_API_KEY and everything routes correctly.
 - 4b97fee: Hotfix: default template now declares `react-router` and `zod` (loopzero peer dependencies). Without these, `pnpm dev` failed immediately on a freshly scaffolded project — entry-client couldn't resolve `react-router`, and `server/routes/chat.ts` couldn't resolve `zod`. Found by running `pnpm dlx create-loopzero my-app` end-to-end against the published packages. Regression test added in `tests/unit/scaffold-default-agent.test.ts` to keep peer deps locked to the template.
 
   Also bumps the template's `loopzero` pin to `^0.1.0-alpha.4` so freshly scaffolded projects pick up this hotfix.
 
-- ee1b596: Bump `loopzero-ui` pin em templates de `^0.11.0-next.0` para `^0.12.0-next.0` (alinha com npm dist-tag latest pós-T1.1).
+- ee1b596: Bump the `loopzero-ui` pin in templates from `^0.11.0-next.0` to `^0.12.0-next.0` (aligns with the npm dist-tag latest after T1.1).
 - ee1b596: **Template default chat.ts: surface provider errors as AgentEvent `error`.**
 
   Pre-fix: `streamAgentRun(run)` could silently close SSE when SDK throws on
@@ -1827,11 +1827,11 @@
   Validated via `run-headless.sh` Phase 5 dogfood automation
   (`dogfood-fixes-and-coverage-expansion-plan.md` v1.1 Phase 5).
 
-- ee1b596: **Template fix: `pnpm.onlyBuiltDependencies: ["esbuild"]` para destravar pnpm 11+ approve-builds gate.**
+- ee1b596: **Template fix: `pnpm.onlyBuiltDependencies: ["esbuild"]` to unblock the pnpm 11+ approve-builds gate.**
 
-  Sem esse hint, `pnpm install` + `loopzero dev` falham com `ERR_PNPM_IGNORED_BUILDS` em pnpm 11+ (security default: build scripts de transitivas como esbuild não rodam sem aprovação explícita). Como esbuild é dep transitiva mandatória do Vite, declaramos o opt-in nos 5 templates oficiais (default, dashboard, api-only, postgres, saas).
+  Without this hint, `pnpm install` + `loopzero dev` fail with `ERR_PNPM_IGNORED_BUILDS` on pnpm 11+ (security default: build scripts of transitive deps such as esbuild do not run without explicit approval). Since esbuild is a mandatory transitive dep of Vite, we declare the opt-in in the 5 official templates (default, dashboard, api-only, postgres, saas).
 
-  Stranger executando `npx create-loopzero my-app && cd my-app && pnpm install && pnpm dev` agora funciona end-to-end sem `pnpm approve-builds` interactive prompt.
+  A stranger running `npx create-loopzero my-app && cd my-app && pnpm install && pnpm dev` now works end-to-end without the `pnpm approve-builds` interactive prompt.
 
 - ee1b596: **Template SDK bump → `loopzero-sdk@^1.2.0` (D14 fault injection available).**
 
@@ -1890,11 +1890,11 @@
 
 ### Patch Changes
 
-- **Template fix: `pnpm.onlyBuiltDependencies: ["esbuild"]` para destravar pnpm 11+ approve-builds gate.**
+- **Template fix: `pnpm.onlyBuiltDependencies: ["esbuild"]` to unblock the pnpm 11+ approve-builds gate.**
 
-  Sem esse hint, `pnpm install` + `loopzero dev` falham com `ERR_PNPM_IGNORED_BUILDS` em pnpm 11+ (security default: build scripts de transitivas como esbuild não rodam sem aprovação explícita). Como esbuild é dep transitiva mandatória do Vite, declaramos o opt-in nos 5 templates oficiais (default, dashboard, api-only, postgres, saas).
+  Without this hint, `pnpm install` + `loopzero dev` fail with `ERR_PNPM_IGNORED_BUILDS` on pnpm 11+ (security default: build scripts of transitive deps such as esbuild do not run without explicit approval). Since esbuild is a mandatory transitive dep of Vite, we declare the opt-in in the 5 official templates (default, dashboard, api-only, postgres, saas).
 
-  Stranger executando `npx create-loopzero my-app && cd my-app && pnpm install && pnpm dev` agora funciona end-to-end sem `pnpm approve-builds` interactive prompt.
+  A stranger running `npx create-loopzero my-app && cd my-app && pnpm install && pnpm dev` now works end-to-end without the `pnpm approve-builds` interactive prompt.
 
 ## 0.1.0-alpha.12
 
@@ -1933,35 +1933,35 @@
 
 ### Patch Changes
 
-- Fix template default chat.ts: adiciona `providers: { routes: [{ capability: 'chat', provider: 'openrouter' }] }` quando OPENROUTER_API_KEY presente. Sem isso, SDK inferia provider do prefixo do model id (`openai/gpt-4o-mini` → tentava OpenAI direto, exigindo `OPENAI_API_KEY`). Stranger agora pode usar APENAS OPENROUTER_API_KEY e tudo roteia corretamente.
+- Fix template default chat.ts: adds `providers: { routes: [{ capability: 'chat', provider: 'openrouter' }] }` when OPENROUTER_API_KEY is present. Without it, the SDK inferred the provider from the model id prefix (`openai/gpt-4o-mini` → tried OpenAI directly, requiring `OPENAI_API_KEY`). A stranger can now use ONLY OPENROUTER_API_KEY and everything routes correctly.
 
 ## 0.1.0-alpha.9
 
 ### Patch Changes
 
-- Fix template default chat.ts modelId: substituído `openrouter/anthropic/claude-3.5-sonnet` (model ID inválido — OpenRouter rejeita 400) por `openai/gpt-4o-mini` (cheap, always-available, empíricamente testado 2026-05-28). Resolve falha "openrouter API error: unknown (HTTP 404)" em stranger Phase 7 real LLM test.
+- Fix template default chat.ts modelId: replaced `openrouter/anthropic/claude-3.5-sonnet` (invalid model ID, OpenRouter rejects it with 400) with `openai/gpt-4o-mini` (cheap, always-available, empirically tested 2026-05-28). Fixes the "openrouter API error: unknown (HTTP 404)" failure in the stranger Phase 7 real LLM test.
 
 ## 0.1.0-alpha.7
 
 ### Patch Changes
 
-- Bump `loopzero-ui` pin em templates de `^0.11.0-next.0` para `^0.12.0-next.0` (alinha com npm dist-tag latest pós-T1.1).
+- Bump the `loopzero-ui` pin in templates from `^0.11.0-next.0` to `^0.12.0-next.0` (aligns with the npm dist-tag latest after T1.1).
 
 ## 0.1.0-alpha.6
 
 ### Minor Changes
 
-- **Templates DX overhaul + scaffold SDK wiring (fix EC-S2/S3/S6 do dogfood-stranger run 2026-05-28)**
+- **Templates DX overhaul + scaffold SDK wiring (fix EC-S2/S3/S6 from the dogfood-stranger run 2026-05-28)**
   - **`create-loopzero` templates** (default/dashboard/api-only/postgres/saas):
-    - Scripts completos: `dev` + `build` + `start` + `typecheck` declarados em todos
-    - `.nvmrc` com `22.12` em todos
-    - `public/favicon.ico` em todos (resolve 404 cosmético EC-S8)
-    - `drizzle-kit` em devDeps de postgres + saas (EC-10 SHOULD TEST)
+    - Complete scripts: `dev` + `build` + `start` + `typecheck` declared in all of them
+    - `.nvmrc` with `22.12` in all of them
+    - `public/favicon.ico` in all of them (fixes cosmetic 404 EC-S8)
+    - `drizzle-kit` in devDeps of postgres + saas (EC-10 SHOULD TEST)
   - **`loopzero` framework** (loopzero/packages/loopzero):
-    - `vite-plugin/loopzeroui-detect.ts` refatorado: substituído `createRequire(...).resolve()` por filesystem walk + leitura de `package.json:exports[subpath]`. **Resolve EC-S4 root cause** (Page não hidratava) — Chrome MCP confirmou `<main>`, `<header>`, `<textarea>` agora renderizam.
-    - `vite-plugin/auto-detect.ts` refatorado: mesma técnica filesystem walk (eliminação de `createRequire`).
-    - D13 invariant gated por `tests/integration/no-require-on-esm-only-deps.test.ts` (2 BDD it()) — previne regressão de require em `loopzero-ui` (ESM-only by design).
-    - Playwright spec `tests/e2e/scaffold-page-hydrates.spec.ts` (4 BDD it()) — required CI check para hydration regression.
+    - `vite-plugin/loopzeroui-detect.ts` refactored: replaced `createRequire(...).resolve()` with a filesystem walk + reading `package.json:exports[subpath]`. **Fixes the EC-S4 root cause** (Page did not hydrate). Chrome MCP confirmed `<main>`, `<header>`, `<textarea>` now render.
+    - `vite-plugin/auto-detect.ts` refactored: same filesystem walk technique (removal of `createRequire`).
+    - D13 invariant gated by `tests/integration/no-require-on-esm-only-deps.test.ts` (2 BDD it()): prevents a require regression on `loopzero-ui` (ESM-only by design).
+    - Playwright spec `tests/e2e/scaffold-page-hydrates.spec.ts` (4 BDD it()): required CI check for hydration regression.
 
   ADRs:
   - [`loopzero/docs/adr/0021-dogfood-stranger-coverage-expansion.md`](docs/adr/0021-dogfood-stranger-coverage-expansion.md) — D4-D14
