@@ -382,8 +382,13 @@
   },
   {
     "id": "OC-53",
-    "status": "open",
-    "note": "not shipped: the SDK compacts a run's history itself and LoopClaw adds no /compact command or compaction setting; the real-model check (a long conversation crossing the context limit, next turn answered) has not been run, and no 'out' is declared because that needs a human declarer"
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/compaction.live.test.ts",
+      "test": "/compact shrinks the conversation and the next turn still knows a fact from before it"
+    },
+    "verified_on": "2026-11-30",
+    "note": "Run on openrouter/google/gemini-2.5-flash-lite with loopzero-sdk 0.1.1, which carries the fix of getloopscale/loopzero-sdk#1: before it /compact failed with a 400 on a model id that names its provider."
   },
   {
     "id": "OC-54",

@@ -88,7 +88,7 @@
     "loopzero-http": "workspace:*",
     "loopzero-plugin-voice": "0.1.0",
     "loopzero-presenter": "workspace:*",
-    "loopzero-sdk": "0.1.0",
+    "loopzero-sdk": "0.1.1",
     "loopzero-sdk-pty": "0.1.0",
     "loopzero-sdk-tools": "0.1.0",
     "loopzero-skills-registry": "0.1.0",
