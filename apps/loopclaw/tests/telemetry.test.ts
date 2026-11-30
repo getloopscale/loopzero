@@ -5,7 +5,7 @@ import { createServer } from "node:http";
  */
 import { InMemoryMetricExporter, AggregationTemporality } from "@opentelemetry/sdk-metrics";
 import { InMemoryLogRecordExporter } from "@opentelemetry/sdk-logs";
-import { InMemorySpanExporter } from "@opentelemetry/sdk-trace";
+import { InMemorySpanExporter } from "@opentelemetry/sdk-trace-base";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { createLoopClawAgent } from "../src/agent/create-agent.js";

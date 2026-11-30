@@ -6,7 +6,7 @@ import {
   PeriodicExportingMetricReader,
   type PushMetricExporter,
 } from '@opentelemetry/sdk-metrics'
-import type { SpanExporter } from '@opentelemetry/sdk-trace'
+import type { SpanExporter } from '@opentelemetry/sdk-trace-base'
 import { redactSecrets } from 'loopzero-gateway'
 import { registerTelemetry as registerSdkTelemetry } from 'loopzero-sdk/telemetry-node'
 
@@ -182,12 +182,7 @@ export async function registerInstanceTelemetry(
           url: `${settings.endpoint}/v1/logs`,
           timeoutMillis: EXPORT_TIMEOUT_MS,
         }),
-      // The app's SpanExporter is sdk-trace-base 2.x's; the SDK types its option against its own
-      // copy of that package, a structurally identical interface (export/shutdown/forceFlush), so
-      // the cast only bridges two installed copies of the same type.
-      ...(options.spanExporter === undefined
-        ? {}
-        : { spanExporter: options.spanExporter as never }),
+      ...(options.spanExporter === undefined ? {} : { spanExporter: options.spanExporter }),
       ...(options.metricExporter === undefined ? {} : { metricExporter: options.metricExporter }),
     })
   } catch (error) {

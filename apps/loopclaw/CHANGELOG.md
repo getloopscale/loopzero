@@ -10,6 +10,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 `loopzero-sdk` or the framework packages rather than here. Those carry the repository name.
 
 ## [Unreleased]
+- `npm install loopclaw` resolves. The OpenTelemetry packages are on the 2.x line that `loopzero-sdk` accepts as peers (`@opentelemetry/api` 1.9.1), where a mix of 2.x and 3.x made npm stop with `ERESOLVE`. The manifest also names the repository, so the npm page links to it (#13).
 - `LOOPCLAW_MEMORY_BACKEND=loopmem` keeps memory on a LoopMem server, named by `LOOPMEM_URL` and `LOOPMEM_API_KEY` (parity row OC-57, on `loopzero-memory-loopmem` 0.1.0). A saved fact is mirrored to the server and recalled by an instance that starts on empty directories.
 - `LOOPCLAW_MODEL=ollama/<model>` and `lmstudio/<model>` start with no model key and answer from the local server (parity row OC-45). A cloud key in the environment is not sent to it.
 - A picture a person posts reaches the model with the message, so the agent can answer about what it shows (parity row OC-104). Mattermost hands the pictures over today, on `loopzero-gateway` 0.1.1, `loopzero-gateway-mattermost` 0.1.1 and `loopzero-gateway-agent` 0.1.2 from `loopzero-gateways`. The same release lets a generated picture go out as an attachment on Mattermost.
