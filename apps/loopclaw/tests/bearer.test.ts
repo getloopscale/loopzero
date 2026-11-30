@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { bearerCheck, MIN_BEARER_TOKEN_LENGTH } from "loopzero-http/guards";
-import { readBearerToken } from "../src/control-plane/bearer.js";
+import { readSurfaceToken } from "../src/control-plane/bearer.js";
 import { LoopClawConfigError } from "../src/control-plane/errors.js";
 import { readControlPlaneSettings } from "../src/control-plane/settings.js";
 
@@ -60,14 +60,14 @@ describe("bearerCheck", () => {
   });
 });
 
-describe("readBearerToken", () => {
+describe("readSurfaceToken", () => {
   it("returns undefined for an unset or empty variable", () => {
-    expect(readBearerToken({}, "SOME_TOKEN")).toBeUndefined();
-    expect(readBearerToken({ SOME_TOKEN: "" }, "SOME_TOKEN")).toBeUndefined();
+    expect(readSurfaceToken({}, "SOME_TOKEN")).toBeUndefined();
+    expect(readSurfaceToken({ SOME_TOKEN: "" }, "SOME_TOKEN")).toBeUndefined();
   });
 
   it("returns a token of the minimum length as it is", () => {
-    expect(readBearerToken({ SOME_TOKEN: TOKEN }, "SOME_TOKEN")).toBe(TOKEN);
+    expect(readSurfaceToken({ SOME_TOKEN: TOKEN }, "SOME_TOKEN")).toBe(TOKEN);
   });
 
   it.each([
@@ -75,7 +75,7 @@ describe("readBearerToken", () => {
     ["a trailing space", `${TOKEN} `],
     ["a trailing newline", `${TOKEN}\n`],
   ])("refuses a value padded with %s, naming the variable and not the value", (_padding, padded) => {
-    const error = refusalOf(() => readBearerToken({ SOME_TOKEN: padded }, "SOME_TOKEN"));
+    const error = refusalOf(() => readSurfaceToken({ SOME_TOKEN: padded }, "SOME_TOKEN"));
     expect(error.variable).toBe("SOME_TOKEN");
     expect(error.message).toContain("SOME_TOKEN");
     expect(error.message).toContain("whitespace");
@@ -84,7 +84,7 @@ describe("readBearerToken", () => {
 
   it("refuses a 31-character value naming the variable and not the value", () => {
     const short = "s".repeat(MIN_BEARER_TOKEN_LENGTH - 1);
-    const error = refusalOf(() => readBearerToken({ SOME_TOKEN: short }, "SOME_TOKEN"));
+    const error = refusalOf(() => readSurfaceToken({ SOME_TOKEN: short }, "SOME_TOKEN"));
     expect(error.variable).toBe("SOME_TOKEN");
     expect(error.message).toContain(`at least ${MIN_BEARER_TOKEN_LENGTH} characters`);
     expect(error.message).not.toContain(short);

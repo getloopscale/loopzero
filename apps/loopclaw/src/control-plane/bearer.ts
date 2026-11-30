@@ -8,7 +8,7 @@ import { LoopClawConfigError } from './errors.js'
  * The rules are the framework's `readBearerToken`; a refusal is the app's `LoopClawConfigError` and
  * names the variable, never the value. The comparison itself is the framework's `bearerCheck`.
  */
-export function readBearerToken(env: BindEnvironment, variable: string): string | undefined {
+export function readSurfaceToken(env: BindEnvironment, variable: string): string | undefined {
   try {
     return readGuardToken(env, variable, { minLength: MIN_BEARER_TOKEN_LENGTH })
   } catch (error) {

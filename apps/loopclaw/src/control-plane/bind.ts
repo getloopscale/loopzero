@@ -28,7 +28,7 @@ export function resolveControlHost(env: BindEnvironment): string {
 }
 
 /** `LOOPCLAW_PORT` through the framework's `parsePort`; the refusal is the app's `LoopClawConfigError`. */
-export function parsePort(value: string | undefined): number {
+export function parseListenerPort(value: string | undefined): number {
   try {
     return parseGuardPort({ LOOPCLAW_PORT: value }, 'LOOPCLAW_PORT')
   } catch (error) {

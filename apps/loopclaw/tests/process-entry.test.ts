@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { computeLineSignature, lineChannel } from 'loopzero-gateway-line'
 import { startChannelLoop } from '../src/channels/channel-loop.js'
-import { parsePort } from '../src/control-plane/bind.js'
+import { parseListenerPort } from '../src/control-plane/bind.js'
 import { LoopClawBindError, LoopClawConfigError } from '../src/control-plane/errors.js'
 import { type ControlPlaneHandle, listenControlPlane } from '../src/control-plane/listener.js'
 import { installShutdown } from '../src/control-plane/shutdown.js'
@@ -213,17 +213,17 @@ describe('the process entry', () => {
   })
 
   it('rejects a port that is not an integer', () => {
-    expect(() => parsePort('abc')).toThrow(LoopClawConfigError)
-    expect(() => parsePort('abc')).toThrow(/LOOPCLAW_PORT/)
-    expect(() => parsePort(undefined)).toThrow(/LOOPCLAW_PORT/)
+    expect(() => parseListenerPort('abc')).toThrow(LoopClawConfigError)
+    expect(() => parseListenerPort('abc')).toThrow(/LOOPCLAW_PORT/)
+    expect(() => parseListenerPort(undefined)).toThrow(/LOOPCLAW_PORT/)
   })
 
   it('rejects a port out of range or fractional', () => {
     for (const value of ['8080.5', '-1', '65536', ' 80', '']) {
-      expect(() => parsePort(value)).toThrow(/LOOPCLAW_PORT/)
+      expect(() => parseListenerPort(value)).toThrow(/LOOPCLAW_PORT/)
     }
-    expect(parsePort('0')).toBe(0)
-    expect(parsePort('65535')).toBe(65535)
+    expect(parseListenerPort('0')).toBe(0)
+    expect(parseListenerPort('65535')).toBe(65535)
   })
 
   it('refuses an oversized body with 413', async () => {

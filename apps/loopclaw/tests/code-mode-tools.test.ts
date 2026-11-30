@@ -149,7 +149,7 @@ describe('run_code and delegate_all on a /control agent', () => {
     const handled = Promise.resolve(tool.handler({ code: 'return "x".repeat(16385)' }))
     const fits = await tool.handler({ code: 'return "x".repeat(16384)' })
 
-    await expect(handled).rejects.toThrow("the script's result is 16385 characters, past the 16384")
+    await expect(handled).rejects.toThrow("the script's result is 16385 characters, over the limit of 16384")
     expect(fits).toHaveLength(16384)
   })
 

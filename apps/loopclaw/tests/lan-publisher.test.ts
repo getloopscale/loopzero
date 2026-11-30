@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { createBonjourPublisher } from '../src/discovery/lan-publisher.js'
+import { createLanPublisher } from '../src/discovery/lan-publisher.js'
 import type { ServicePublisher, LoopClawDiscoveryError } from '../src/discovery/publisher.js'
 
 /** An address reserved for documentation (RFC 5737): no host owns it, so binding it fails. */
@@ -15,7 +15,7 @@ afterEach(async () => {
 })
 
 /** FR-006 (B-513): the real library's bind error reaches onError instead of Node's unhandled path. */
-describe('createBonjourPublisher', () => {
+describe('createLanPublisher', () => {
   it('a bind failure of the real library reaches onError and the process lives', async () => {
     let timer: NodeJS.Timeout | undefined
     const reported = new Promise<LoopClawDiscoveryError>((resolve, reject) => {
@@ -23,7 +23,7 @@ describe('createBonjourPublisher', () => {
         () => reject(new Error(`no EADDRNOTAVAIL reached onError within ${DEADLINE_MS} ms`)),
         DEADLINE_MS,
       )
-      publisher = createBonjourPublisher({ interface: UNOWNED_INTERFACE, onError: resolve })
+      publisher = createLanPublisher({ interface: UNOWNED_INTERFACE, onError: resolve })
     })
 
     try {

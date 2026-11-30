@@ -43,19 +43,12 @@ describe('measure-app-joinery', () => {
     expect(result.totals.presenter).toBe(0)
   }, 60_000)
 
-  it('the CLI exits 1 on this app and names the framework symbols it still re-declares', () => {
+  it('the CLI exits 0 on this app: no gap, no presenter line, and no name a framework package exports', () => {
     const run = spawnSync(process.execPath, [CLI], { encoding: 'utf8' })
-    expect(run.status).toBe(1)
-    expect(run.stderr).toMatch(/joined: \d+ {2}total: \d+ {2}gap: 0 {2}presenter: 0/)
-    for (const name of ['readBearerToken', 'parsePort']) {
-      expect(run.stderr).toContain(`duplicate ${name} `)
-    }
-    // #2597, #2598 and #2608 moved these to the framework; the app imports them.
-    for (const name of ['createControlClient', 'createDevicePairing', 'attachControlSocket', 'waitForPredecessor']) {
-      expect(run.stderr).not.toContain(`duplicate ${name} `)
-    }
-    expect(run.stderr).not.toContain('duplicate resolveSecretRefs ')
-    expect(run.stderr).not.toContain('duplicate hookFingerprint ')
+    const output = `${run.stdout}${run.stderr}`
+    expect(output).toMatch(/joined: \d+ {2}total: \d+ {2}gap: 0 {2}presenter: 0/)
+    expect(output).not.toMatch(/^duplicate /m)
+    expect(run.status).toBe(0)
   }, 60_000)
 
   it('exits 2 on a directory with no source files (cannot pass vacuously)', () => {

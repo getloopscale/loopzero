@@ -1,7 +1,11 @@
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
 import { describe, expect, it } from 'vitest'
 
 import type { TurnAgent } from '../src/agent-port.js'
-import { createAgentFactory, type CreateAgent } from '../src/control-plane/agent-factory.js'
+import { createAgentFactory, sessionAgentOptions, type CreateAgent } from '../src/control-plane/agent-factory.js'
 import { parseFallbackModel, parseThinkingLevel } from '../src/agent/create-agent.js'
 
 describe('provider settings', () => {
@@ -35,5 +39,12 @@ describe('model fallback wiring (OC-47)', () => {
     await createAgentFactory({ LOOPCLAW_MODEL: 'a', OPENROUTER_API_KEY: 'k' }, create)()
     await createAgentFactory({ LOOPCLAW_MODEL: 'a', LOOPCLAW_MODEL_FALLBACK: 'a', OPENROUTER_API_KEY: 'k' }, create)()
     expect(seen).toEqual([undefined, undefined])
+  })
+
+  it('reaches a chat session agent too, so a channel turn fails over like a /control turn', () => {
+    const workspace = mkdtempSync(join(tmpdir(), 'loopclaw-failover-'))
+    const env = { LOOPCLAW_MODEL: 'a', LOOPCLAW_MODEL_FALLBACK: 'b', OPENROUTER_API_KEY: 'k' }
+    expect(sessionAgentOptions(env, workspace).modelFallback).toEqual({ models: ['b'] })
+    expect(sessionAgentOptions({ ...env, LOOPCLAW_MODEL_FALLBACK: 'a' }, workspace).modelFallback).toBeUndefined()
   })
 })

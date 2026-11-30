@@ -1,5 +1,5 @@
 import { isLoopback, type BindEnvironment } from '../control-plane/bind.js'
-import { readBearerToken } from '../control-plane/bearer.js'
+import { readSurfaceToken } from '../control-plane/bearer.js'
 import { LoopClawConfigError } from '../control-plane/errors.js'
 
 /**
@@ -74,7 +74,7 @@ function readPeer(env: BindEnvironment, entry: string, index: number, seen: Set<
   seen.add(name)
   const baseUrl = peerBaseUrl(entry.slice(separator + 1).trim(), index)
   const variable = PEER_TOKEN_PREFIX + name.toUpperCase()
-  const token = readBearerToken(env, variable)
+  const token = readSurfaceToken(env, variable)
   if (token === undefined) {
     throw new LoopClawConfigError(`${variable} must be set for the peer "${name}" in ${PEERS}`, {
       variable,
@@ -85,7 +85,7 @@ function readPeer(env: BindEnvironment, entry: string, index: number, seen: Set<
 
 /** Read and validate the A2A variables; throws `LoopClawConfigError` before anything opens. */
 export function readA2ASettings(env: BindEnvironment): A2ASettings {
-  const token = readBearerToken(env, 'LOOPCLAW_A2A_TOKEN')
+  const token = readSurfaceToken(env, 'LOOPCLAW_A2A_TOKEN')
   const list = env[PEERS] ?? ''
   if (list.trim() === '') return { token, peers: [] }
   const seen = new Set<string>()

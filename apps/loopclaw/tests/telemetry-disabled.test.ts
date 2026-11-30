@@ -7,12 +7,12 @@ vi.mock('@opentelemetry/sdk-logs', () => { throw new Error('loaded log SDK while
 vi.mock('@opentelemetry/exporter-prometheus', () => { throw new Error('loaded Prometheus exporter while telemetry was off') })
 
 import { agentOptionsFor } from '../src/control-plane/agent-factory.js'
-import { readTelemetrySettings, registerTelemetry } from '../src/telemetry/otel.js'
+import { readTelemetrySettings, registerInstanceTelemetry } from '../src/telemetry/otel.js'
 
 describe('telemetry-disabled startup', () => {
   it('reads agent settings and starts without loading optional exporters', async () => {
     expect(agentOptionsFor({ LOOPCLAW_MODEL: 'stub', LOOPZERO_API_KEY: 'stub-key' })).not.toHaveProperty('telemetry')
-    const registered = await registerTelemetry(readTelemetrySettings({}), { write: () => undefined })
+    const registered = await registerInstanceTelemetry(readTelemetrySettings({}), { write: () => undefined })
     registered.log('local operational line')
     expect(await registered.prometheusEndpoint).toBeUndefined()
     await registered.flush()

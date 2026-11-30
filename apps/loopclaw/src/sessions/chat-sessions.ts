@@ -6,12 +6,12 @@ import type { MessageEvent } from 'loopzero-gateway'
 import { Agent } from 'loopzero-sdk'
 import type { AgentOptions, Plugin, SDKAgent, SessionPool } from 'loopzero-sdk'
 
-import { isAuthenticatedSender, senderKey } from '../authorization/policy.js'
+import { platformAuthenticatesSender, senderKey } from '../authorization/policy.js'
 import { OWNER_SCOPE } from '../memory/memory-store.js'
 import { memoryBackend } from '../memory/backend.js'
 import { importLegacyFacts, legacyFactsFile } from '../memory/legacy-facts.js'
 import { createMemory, type MemoryWiring, memoryEnabled } from '../memory/wiring.js'
-import { withSdkSkills } from '../agent/create-agent.js'
+import { toSdkAgentOptions } from '../agent/create-agent.js'
 import { Container } from 'loopzero-di'
 import { createAgentBoundary } from 'loopzero-di-agent'
 import { describeError, LoopClawConfigError } from '../control-plane/errors.js'
@@ -100,7 +100,7 @@ export function chatSessions(options: ChatSessionsOptions): {
   const open =
     options.getOrCreate ??
     // The skills folder is re-read on every turn of the session, not only when it opens (OC-72).
-    ((id: string, agentOptions: AgentOptions) => Agent.getOrCreate(id, withSdkSkills(agentOptions)))
+    ((id: string, agentOptions: AgentOptions) => Agent.getOrCreate(id, toSdkAgentOptions(agentOptions)))
   if (!incognito && transient && options.env.LOOPCLAW_MEMORY?.trim().toLowerCase() === 'on') {
     throw new LoopClawConfigError(
       'LOOPCLAW_MEMORY=on needs LOOPCLAW_TRANSCRIPTS=on: memory recalls from the chat transcripts, and with transcripts off none is kept',
@@ -278,7 +278,7 @@ function scopeOf(event: MessageEvent | undefined, owners: ReadonlySet<string>): 
   if (event === undefined) return OWNER_SCOPE
   const sender = senderKey(event.platform, event.sender.id)
   if (event.channel.type === 'dm')
-    return isAuthenticatedSender(event.platform) && owners.has(sender) ? OWNER_SCOPE : sender
+    return platformAuthenticatesSender(event.platform) && owners.has(sender) ? OWNER_SCOPE : sender
   return `${event.platform}:channel:${event.channel.id}`
 }
 

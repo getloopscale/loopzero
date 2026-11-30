@@ -50,7 +50,7 @@ interface SessionProps {
 }
 
 /** One session's screen: remounted (by `key`) when `/new` moves to another session, which clears it. */
-function Session({ client, session, previous, onFresh, onQuit }: SessionProps): ReactElement {
+function SessionScreen({ client, session, previous, onFresh, onQuit }: SessionProps): ReactElement {
   // The turn the stream is on, for the notices and the refusal of `/new` while it runs.
   const turn = useRef<{ readonly inbox: ReturnType<typeof createControlStreamInbox>; readonly signal: AbortSignal; ended: boolean } | undefined>(undefined)
 
@@ -128,7 +128,7 @@ export function LoopClawTui({ client, session: base, onExit }: LoopClawTuiProps)
     <LoopZeroTUIProvider>
       <InkInputProvider>
         <Stack gap={1}>
-          <Session
+          <SessionScreen
             key={session}
             client={client}
             session={session}

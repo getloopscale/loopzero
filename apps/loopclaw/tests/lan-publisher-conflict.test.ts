@@ -4,7 +4,7 @@ import { once } from 'node:events'
 import { Bonjour } from 'bonjour-service'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { createBonjourPublisher } from '../src/discovery/lan-publisher.js'
+import { createLanPublisher } from '../src/discovery/lan-publisher.js'
 import { announceOnLan, type LanAnnouncement } from '../src/discovery/lan-announcer.js'
 import type { ServicePublisher, LoopClawDiscoveryError } from '../src/discovery/publisher.js'
 
@@ -90,13 +90,13 @@ function emitterOf(bonjour: Bonjour): ControlledEmitter {
 const routeAndCode = (error: LoopClawDiscoveryError) => ({ route: error.route, code: error.code })
 
 /** B-613 (LCR0101): a DNS-SD name conflict withdraws the service, and the adapter must say so. */
-describe.skipIf(!hasMulticast)('createBonjourPublisher on a name another host already answers for', () => {
+describe.skipIf(!hasMulticast)('createLanPublisher on a name another host already answers for', () => {
   it('reports the withdrawal through onError', async () => {
     const name = `conflict-${randomUUID()}`
     await holdName(name)
     const conflictLogged = captureLibraryLog()
     const errors: LoopClawDiscoveryError[] = []
-    publisher = createBonjourPublisher({ onError: (error) => errors.push(error) })
+    publisher = createLanPublisher({ onError: (error) => errors.push(error) })
     publisher.publish({ name, type: 'loopclaw', port: 40002, txt: { path: '/control' } })
 
     // Positive control: the library itself saw the conflict and withdrew the service.
@@ -120,7 +120,7 @@ describe.skipIf(!hasMulticast)('createBonjourPublisher on a name another host al
     }
     process.on('uncaughtException', onUncaught)
     try {
-      publisher = createBonjourPublisher({
+      publisher = createLanPublisher({
         onError: () => {
           throw new Error('the log stream is closed')
         },
@@ -148,7 +148,7 @@ describe.skipIf(!hasMulticast)('createBonjourPublisher on a name another host al
     const lines: string[] = []
     announcement = announceOnLan(
       { address: () => ({ host: LAN_HOST, port }) },
-      { mode: 'on', log: (line) => lines.push(line), createPublisher: createBonjourPublisher, hostname: () => short },
+      { mode: 'on', log: (line) => lines.push(line), createPublisher: createLanPublisher, hostname: () => short },
     )
 
     await waitFor(conflictLogged, 'the library withdrawal')
@@ -160,7 +160,7 @@ describe.skipIf(!hasMulticast)('createBonjourPublisher on a name another host al
 })
 
 /** FR-003: a withdrawal LoopClaw asked for is not a conflict and reports nothing. */
-describe.skipIf(!hasMulticast)('createBonjourPublisher withdrawing its own service', () => {
+describe.skipIf(!hasMulticast)('createLanPublisher withdrawing its own service', () => {
   it('reports nothing when shutdown precedes a late answer', async () => {
     const name = `late-${randomUUID()}`
     const fqdn = `${name}._loopclaw._tcp.local`
@@ -172,7 +172,7 @@ describe.skipIf(!hasMulticast)('createBonjourPublisher withdrawing its own servi
     })
     const conflictLogged = captureLibraryLog()
     const errors: LoopClawDiscoveryError[] = []
-    publisher = createBonjourPublisher({ onError: (error) => errors.push(error) })
+    publisher = createLanPublisher({ onError: (error) => errors.push(error) })
     publisher.publish({ name, type: 'loopclaw', port: 40004, txt: { path: '/control' } })
 
     await waitFor(() => queried, "the adapter's probe query")
@@ -191,7 +191,7 @@ describe.skipIf(!hasMulticast)('createBonjourPublisher withdrawing its own servi
     const seen: string[] = []
     holder.find({ type: 'loopclaw' }, (service) => seen.push(service.name))
     const errors: LoopClawDiscoveryError[] = []
-    publisher = createBonjourPublisher({ onError: (error) => errors.push(error) })
+    publisher = createLanPublisher({ onError: (error) => errors.push(error) })
     publisher.publish({ name, type: 'loopclaw', port: 40005, txt: { path: '/control' } })
 
     await waitFor(() => seen.includes(name), 'the announce')

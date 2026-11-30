@@ -18,7 +18,7 @@ interface PolicyRule {
 
 const isStrings = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string')
 
-function parseRules(text: string): PolicyRule[] | string {
+function parsePolicyRules(text: string): PolicyRule[] | string {
   let data: unknown
   try {
     data = JSON.parse(text)
@@ -59,7 +59,7 @@ export function checkPolicy(env: NodeJS.ProcessEnv, configPath: string): string[
   } catch {
     return [`policy: ${path} cannot be read`]
   }
-  const rules = parseRules(text)
+  const rules = parsePolicyRules(text)
   if (typeof rules === 'string') return [`policy: ${path} ${rules}`]
   const failures: string[] = []
   for (const rule of rules) {

@@ -1,4 +1,4 @@
-import { readBearerToken } from '../control-plane/bearer.js'
+import { readSurfaceToken } from '../control-plane/bearer.js'
 import type { BindEnvironment } from '../control-plane/bind.js'
 import { LoopClawConfigError } from '../control-plane/errors.js'
 
@@ -19,7 +19,7 @@ const PEER_NAME = /^[a-z][a-z0-9_]{0,31}$/
 const KEY = /^[A-Za-z0-9_-]{43}$/
 
 export function readRelaySettings(env: BindEnvironment): RelaySettings {
-  const serveToken = readBearerToken(env, 'LOOPCLAW_RELAY_TOKEN')
+  const serveToken = readSurfaceToken(env, 'LOOPCLAW_RELAY_TOKEN')
   const rawUrl = env.LOOPCLAW_RELAY_URL
   const peers = new Map<string, string>()
   for (const entry of (env.LOOPCLAW_RELAY_PEERS ?? '')
@@ -54,7 +54,7 @@ export function readRelaySettings(env: BindEnvironment): RelaySettings {
       variable: 'LOOPCLAW_RELAY_URL',
     })
   }
-  const token = readBearerToken(env, 'LOOPCLAW_RELAY_CLIENT_TOKEN')
+  const token = readSurfaceToken(env, 'LOOPCLAW_RELAY_CLIENT_TOKEN')
   if (token === undefined) {
     throw new LoopClawConfigError(
       'LOOPCLAW_RELAY_CLIENT_TOKEN must be set with LOOPCLAW_RELAY_URL',

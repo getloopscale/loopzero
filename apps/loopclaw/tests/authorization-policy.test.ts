@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { isAuthenticatedSender, isPolicyOwner, parseAuthorizationPolicy } from '../src/authorization/policy.js'
+import { platformAuthenticatesSender, isPolicyOwner, parseAuthorizationPolicy } from '../src/authorization/policy.js'
 import { LoopClawConfigError } from '../src/control-plane/errors.js'
 import { requireGroupPlatformsConfigured } from '../src/composition.js'
 
@@ -153,17 +153,17 @@ describe('parseAuthorizationPolicy', () => {
   })
 })
 
-describe('isAuthenticatedSender', () => {
+describe('platformAuthenticatesSender', () => {
   it('trusts the eight platforms that authenticate their sender and no other', () => {
     const trusted = ['telegram', 'discord', 'slack', 'matrix', 'mattermost', 'line', 'whatsapp', 'teams']
-    for (const platform of trusted) expect(isAuthenticatedSender(platform), platform).toBe(true)
-    expect(isAuthenticatedSender('email')).toBe(false)
-    expect(isAuthenticatedSender('sms')).toBe(false)
+    for (const platform of trusted) expect(platformAuthenticatesSender(platform), platform).toBe(true)
+    expect(platformAuthenticatesSender('email')).toBe(false)
+    expect(platformAuthenticatesSender('sms')).toBe(false)
   })
 
   it('refuses a platform it does not know, rather than trusting it', () => {
-    expect(isAuthenticatedSender('carrier-pigeon')).toBe(false)
-    expect(isAuthenticatedSender('')).toBe(false)
+    expect(platformAuthenticatesSender('carrier-pigeon')).toBe(false)
+    expect(platformAuthenticatesSender('')).toBe(false)
   })
 })
 

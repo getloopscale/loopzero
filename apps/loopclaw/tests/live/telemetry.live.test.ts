@@ -6,7 +6,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 import { createLoopClawAgent } from '../../src/agent/create-agent.js'
 import { agentOptionsFor } from '../../src/control-plane/agent-factory.js'
 import type { TurnAgent } from '../../src/control-plane/turn.js'
-import { readTelemetrySettings, registerTelemetry, type RegisteredTelemetry } from '../../src/telemetry/otel.js'
+import { readTelemetrySettings, registerInstanceTelemetry, type RegisteredTelemetry } from '../../src/telemetry/otel.js'
 import { waitFor } from '../fakes.js'
 
 /**
@@ -69,7 +69,7 @@ describe.skipIf(!LIVE)('OpenTelemetry export against a real model (OC-98)', () =
     closers.push(() => receiver.close())
     const env = { ...process.env, LOOPCLAW_OTEL: 'on', OTEL_EXPORTER_OTLP_ENDPOINT: receiver.endpoint, LOOPCLAW_PROMETHEUS_PORT: '0' }
     const lines: string[] = []
-    const registered: RegisteredTelemetry = await registerTelemetry(readTelemetrySettings(env), { write: (line) => void lines.push(line) })
+    const registered: RegisteredTelemetry = await registerInstanceTelemetry(readTelemetrySettings(env), { write: (line) => void lines.push(line) })
     closers.push(() => registered.shutdown())
     const agent = (await createLoopClawAgent(agentOptionsFor(env))) as unknown as TurnAgent & { [Symbol.asyncDispose](): Promise<void> }
     closers.push(() => agent[Symbol.asyncDispose]())

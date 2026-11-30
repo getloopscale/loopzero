@@ -94,7 +94,7 @@ export interface LoopClawAgentOptions<Model extends string | ModelSelection = st
   readonly mcpServers?: Record<string, McpServerConfig>
   /** SDK telemetry, present only with `LOOPCLAW_OTEL=on` (B-400 FR-006); never prompt content. */
   readonly telemetry?: AgentTelemetry
-  /** `LOOPCLAW_THINKING` (OC-48), handed to the SDK as `thinking`; absent leaves the model's default. */
+  /** `LOOPCLAW_THINKING` (OC-48), handed to the SDK inside `model.params`; absent leaves the model's default. */
   readonly thinking?: ThinkingLevel
 }
 
@@ -306,13 +306,39 @@ export function withSdkSkills<T extends { skills?: unknown }>(options: T): Omit<
   return skillsRefresh === undefined ? rest : { ...rest, skills: skillsRefresh }
 }
 
+/**
+ * The model selection with the thinking level on it. The SDK reads a reasoning effort only from
+ * `model.params`, so the level rides there; `off` and an unset level leave the model as it was,
+ * which is how the SDK is asked for no reasoning.
+ */
+export function modelWithThinking(model: string | ModelSelection, thinking: ThinkingLevel | undefined): string | ModelSelection {
+  if (thinking === undefined || thinking === 'off') return model
+  const selection: ModelSelection = typeof model === 'string' ? { id: model } : model
+  const others = (selection.params ?? []).filter((param) => param.id !== 'thinking')
+  return { ...selection, params: [...others, { id: 'thinking', value: thinking }] }
+}
+
+/**
+ * The options as the SDK takes them: the skill resolver under `skills`, and the thinking level
+ * inside the model selection instead of under a key of its own, which the SDK does not read.
+ * Every place that hands LoopClaw's options to `Agent.create` or `Agent.getOrCreate` goes through
+ * this, so a level set by `LOOPCLAW_THINKING` or `/think` reaches the provider on every surface.
+ */
+export function toSdkAgentOptions<T extends { model?: unknown; skills?: unknown; thinking?: unknown }>(
+  options: T,
+): Omit<T, 'skillsRefresh' | 'thinking'> {
+  const { thinking, ...rest } = withSdkSkills(options) as Omit<T, 'skillsRefresh'> & { thinking?: ThinkingLevel }
+  const model = (rest as { model?: string | ModelSelection }).model
+  return (model === undefined ? rest : { ...rest, model: modelWithThinking(model, thinking) }) as Omit<T, 'skillsRefresh' | 'thinking'>
+}
+
 /** Create the agent those options describe, through the SDK. */
 export async function createLoopClawAgent<Model extends string | ModelSelection>(
   options: LoopClawAgentOptions<Model>,
 ): Promise<SDKAgent> {
   const skills = options.skillsRefresh === undefined ? options.skills : await options.skillsRefresh()
   return Agent.create({
-    model: options.model,
+    model: modelWithThinking(options.model, options.thinking),
     apiKey: options.apiKey,
     withheldBuiltinTools: [...options.withheldBuiltinTools],
     memory: options.memory,
@@ -325,6 +351,5 @@ export async function createLoopClawAgent<Model extends string | ModelSelection>
     ...(skills === undefined ? {} : { skills }),
     ...(options.mcpServers === undefined ? {} : { mcpServers: options.mcpServers }),
     ...(options.telemetry === undefined ? {} : { telemetry: { ...options.telemetry } }),
-    ...(options.thinking === undefined ? {} : { thinking: options.thinking }),
   })
 }

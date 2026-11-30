@@ -132,7 +132,8 @@ function withModelFallback(env: BindEnvironment, options: LoopClawAgentOptions):
 export function sessionAgentOptions(env: BindEnvironment, workspace: string): SessionAgentOptions {
   const incognito = isIncognito(env)
   const transient = incognito || !keepsTranscripts(env)
-  const { telemetry, ...withoutTelemetry } = agentOptionsFor(env)
+  // The fallback model rides on a chat session as it does on a `/control` turn (OC-47).
+  const { telemetry, ...withoutTelemetry } = withModelFallback(env, agentOptionsFor(env))
   const options: LoopClawAgentOptions = incognito || telemetry === undefined ? withoutTelemetry : { ...withoutTelemetry, telemetry }
   const persona = readPersonaPrompt(workspace)
   return {

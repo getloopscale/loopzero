@@ -9,7 +9,7 @@ import { InstanceConfigError } from 'loopzero-host/instance-config'
 import { Agent } from 'loopzero-sdk'
 import type { SDKAgent } from 'loopzero-sdk'
 
-import type { LoopClawAgentOptions } from './agent/create-agent.js'
+import { toSdkAgentOptions, type LoopClawAgentOptions } from './agent/create-agent.js'
 import { loadConfiguration, loopclawConfig } from './config-file.js'
 import { createAgentFactory } from './control-plane/agent-factory.js'
 import type { CreateAgent } from './control-plane/agent-factory.js'
@@ -41,7 +41,7 @@ try {
   const secretRefs = await resolveSecretRefs(process.env)
   Object.assign(process.env, secretRefs.env)
   const workspace = instance.workspace
-  const createSdkAgent = (options: LoopClawAgentOptions): Promise<SDKAgent> => Agent.create({ ...options, local: { ...options.local, ...(workspace === undefined ? {} : { cwd: workspace }) } })
+  const createSdkAgent = (options: LoopClawAgentOptions): Promise<SDKAgent> => Agent.create(toSdkAgentOptions({ ...options, local: { ...options.local, ...(workspace === undefined ? {} : { cwd: workspace }) } }))
   const create: CreateAgent = createSdkAgent
   const factory = createAgentFactory(process.env, create)
   await serveAcp({

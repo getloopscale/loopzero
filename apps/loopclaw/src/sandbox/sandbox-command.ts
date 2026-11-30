@@ -7,7 +7,7 @@ import type { DockerRunner } from 'loopzero-agents/sandbox'
 import { UsageError } from '../cli-args.js'
 import { describeError } from '../control-plane/errors.js'
 import { readSandboxBackend } from './sandbox-mode.js'
-import { listSandboxContainers, recreateSandboxContainers } from './sandbox-containers.js'
+import { listInstanceSandboxContainers, recreateSandboxContainers } from './sandbox-containers.js'
 
 const USAGE = 'loopclaw sandbox: expected list | recreate (--all | --session <id>) [--force]'
 
@@ -54,7 +54,7 @@ export async function sandboxCommand(args: readonly string[], io: SandboxIo): Pr
   const runner = io.docker ?? defaultDockerRunner()
   try {
     if (action.verb === 'list') {
-      const containers = await listSandboxContainers(runner)
+      const containers = await listInstanceSandboxContainers(runner)
       for (const c of containers) {
         io.stdout.write(`${c.name}  Status: ${c.status}  Image: ${c.image}  Backend: docker  Session: ${c.session}\n`)
       }

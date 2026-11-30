@@ -29,13 +29,22 @@ export const RESET_FAILED_REPLY = 'I could not start a new conversation; this on
 export const STEER_USAGE_REPLY = 'Usage: /steer <text> (redirects the turn that is running)'
 export const STEER_IDLE_REPLY = 'Nothing is running to steer; send your message as usual.'
 export const STEERED_REPLY = 'Steering the running turn.'
+export const STOPPED_REPLY = 'Stopped the running turn.'
+export const STOP_IDLE_REPLY = 'Nothing is running to stop.'
 
-/** The turns each session agent is running now, so `/steer` knows whether there is one to redirect. */
-const activeTurns = new WeakMap<object, Set<object>>()
+/** One running turn: `stop` exists once the run has started and ends it. */
+interface ActiveTurn {
+  stop?: () => Promise<void>
+  /** Set by `/stop`: the turn ended because the person asked, which is not a failure. */
+  stopped?: boolean
+}
+
+/** The turns each session agent is running now, so `/steer` and `/stop` find the one to act on. */
+const activeTurns = new WeakMap<object, Set<ActiveTurn>>()
 
 /** Note a running turn of `agent`; the returned function removes exactly that entry. */
-function trackTurn(agent: object, turn: object): () => void {
-  const turns = activeTurns.get(agent) ?? new Set<object>()
+function trackTurn(agent: object, turn: ActiveTurn): () => void {
+  const turns = activeTurns.get(agent) ?? new Set<ActiveTurn>()
   turns.add(turn)
   activeTurns.set(agent, turns)
   return () => void turns.delete(turn)
@@ -203,6 +212,8 @@ async function answerTurn(options: ReplyHandlerOptions, broadcast: BroadcastGrou
   let result: Promise<Awaited<ReturnType<TurnRun['wait']>> | undefined> | undefined
   let answer = ''
   let streamFailed = false
+  const active: ActiveTurn = {}
+  const stopSignal = new AbortController()
   const agentFor = (forEvent: MessageEvent): Promise<AgentLease> =>
     new Promise<AgentLease>((resolve, reject) => {
       boundary = options.withAgent(forEvent, (lease) =>
@@ -210,9 +221,11 @@ async function answerTurn(options: ReplyHandlerOptions, broadcast: BroadcastGrou
           agentId = lease.agentId
           sessionAgent = lease.agent
           // Counted from the lease, as before, so a `/steer` finds the turn until it is released.
-          const untrack = trackTurn(lease.agent, {})
+          const untrack = trackTurn(lease.agent, active)
           resolve({
-            agent: lease.agent,
+            // The turn's own signal rides on its send: `run.cancel()` alone moves the run's status
+            // and leaves the model request open, so `/stop` aborts the signal as well.
+            agent: withTurnSignal(lease.agent, stopSignal.signal),
             // The package releases before `onTurnEnd`, so compaction runs here, while the lease is held.
             release: async () => {
               try {
@@ -250,6 +263,11 @@ async function answerTurn(options: ReplyHandlerOptions, broadcast: BroadcastGrou
     },
     onTurnStart: (_forEvent, turn: RunningTurn) => {
       result = turn.run.wait().catch(() => undefined)
+      active.stop = async () => {
+        active.stopped = true
+        stopSignal.abort()
+        await turn.run.cancel?.()
+      }
       if (options.advisor !== undefined) {
         advisor = watchTurn(options.advisor, advisorHistoryOf(options.advisor), agentId ?? event.channel.id)
         if (sessionAgent !== undefined) advisor.start(sessionAgent, prompt)
@@ -276,15 +294,50 @@ async function answerTurn(options: ReplyHandlerOptions, broadcast: BroadcastGrou
     ...(options.ack === undefined ? {} : { ackEmoji: options.ack.emoji, adapters: [...options.ack.adapters()] }),
   })
   let failure: { readonly error: unknown } | undefined
+  // `createAgentHandler` reports a cancelled run as a failed turn: it sends `errorText` and throws.
+  // A turn the person stopped is neither, so its error reply is dropped and its throw is not passed
+  // on. This goes away once the handler can tell a cancelled run apart (getloopscale/loopzero-gateways#2).
+  const quietWhenStopped: GatewayContext = {
+    ...ctx,
+    reply: async (...args: Parameters<GatewayContext['reply']>) => (active.stopped === true ? { ok: true, messageId: '' } : ctx.reply(...args)),
+  }
   try {
-    await (broadcast === undefined ? handler : broadcast.wrap(handler))(event, ctx)
+    await (broadcast === undefined ? handler : broadcast.wrap(handler))(event, quietWhenStopped)
   } catch (error) {
-    failure = { error }
+    if (!(active.stopped === true && error instanceof AgentTurnError)) failure = { error }
   }
   // The boundary's own failure (a disposal that threw) surfaces when the turn itself did not fail.
   const disposal = await boundary.then(() => undefined, (error: unknown) => ({ error }))
   const thrown = failure ?? disposal
   if (thrown !== undefined) throw thrown.error
+}
+
+/** `agent` with every `send` carrying `signal`; everything else is the agent's own. */
+function withTurnSignal<A extends TurnAgent>(agent: A, signal: AbortSignal): A {
+  return new Proxy(agent, {
+    get(target, key) {
+      if (key === 'send') {
+        return (message: Parameters<TurnAgent['send']>[0], sendOptions?: Parameters<TurnAgent['send']>[1]) =>
+          target.send(message, { ...sendOptions, signal })
+      }
+      const value: unknown = Reflect.get(target, key, target)
+      return typeof value === 'function' ? (value.bind(target) as unknown) : value
+    },
+  })
+}
+
+/** End every turn the session is running; with none running, the person is told and no model turn starts. */
+async function answerStop(options: ReplyHandlerOptions, event: MessageEvent): Promise<string> {
+  return options.withAgent(event, async (lease) => {
+    try {
+      const stoppable = [...(activeTurns.get(lease.agent) ?? [])].flatMap((turn) => (turn.stop === undefined ? [] : [turn.stop]))
+      if (stoppable.length === 0) return STOP_IDLE_REPLY
+      await Promise.all(stoppable.map((stop) => stop()))
+      return STOPPED_REPLY
+    } finally {
+      lease.release()
+    }
+  })
 }
 
 /** Inject `note` into the session's running turn; with none running, nothing is sent and the person is told. */
@@ -356,6 +409,7 @@ function channelCommands(options: ReplyHandlerOptions) {
     },
     steer: async (arg, c) =>
       say(c, arg === '' ? STEER_USAGE_REPLY : await answerSteer(options, c.event, arg)),
+    stop: async (c) => say(c, await answerStop(options, c.event)),
     ...(think === undefined ? {} : { setEffort: (arg: string, c: ChannelCommandContext) => say(c, answerThink(think, c.event, arg)) }),
     ...(compact === undefined
       ? {}

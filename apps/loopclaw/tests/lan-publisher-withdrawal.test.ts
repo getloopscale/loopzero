@@ -24,15 +24,15 @@ vi.mock('bonjour-service', () => ({
   },
 }))
 
-const { createBonjourPublisher } = await import('../src/discovery/lan-publisher.js')
+const { createLanPublisher } = await import('../src/discovery/lan-publisher.js')
 
 const svc = (name: string): PublishedService => ({ name, type: 'loopclaw', port: 40000, txt: { path: '/control' } })
 
 /** B-613: a withdrawal covers the services published before it, not one published afterwards. */
-describe('createBonjourPublisher conflict after a withdrawal (offline)', () => {
+describe('createLanPublisher conflict after a withdrawal (offline)', () => {
   it('reports a conflict on a service published after unpublishAll', async () => {
     const errors: { code: string }[] = []
-    const publisher = createBonjourPublisher({ onError: (error) => errors.push(error) })
+    const publisher = createLanPublisher({ onError: (error) => errors.push(error) })
     publisher.publish(svc('before'))
     await publisher.unpublishAll()
     services[0]?.stop?.() // late probe answer for the withdrawn service: not a conflict
@@ -44,7 +44,7 @@ describe('createBonjourPublisher conflict after a withdrawal (offline)', () => {
   })
 
   it('rejects unpublishAll with the shared DiscoveryError when the goodbye send fails', async () => {
-    const publisher = createBonjourPublisher({ onError: () => undefined })
+    const publisher = createLanPublisher({ onError: () => undefined })
     publisher.publish(svc('goodbye'))
     goodbyeError = Object.assign(new Error('send EACCES'), { code: 'EACCES' })
     try {

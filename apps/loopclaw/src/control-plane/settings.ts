@@ -7,8 +7,8 @@ import {
 
 import { parseThinkingLevel } from '../agent/create-agent.js'
 import { customProviderOf, parseCustomProviders } from '../agent/custom-providers.js'
-import { readBearerToken } from './bearer.js'
-import { type BindEnvironment, parsePort, resolveControlHost } from './bind.js'
+import { readSurfaceToken } from './bearer.js'
+import { type BindEnvironment, parseListenerPort, resolveControlHost } from './bind.js'
 import { LoopClawConfigError } from './errors.js'
 
 /** Everything the control plane reads from its environment, read once at start. */
@@ -115,8 +115,8 @@ export function readControlPlaneSettings(env: BindEnvironment): ControlPlaneSett
   } catch (error) {
     throw new LoopClawConfigError(error instanceof Error ? error.message : 'LOOPCLAW_THINKING is invalid', { variable: 'LOOPCLAW_THINKING' })
   }
-  const port = parsePort(env.LOOPCLAW_PORT)
-  const controlToken = readBearerToken(env, 'LOOPCLAW_CONTROL_TOKEN')
-  const webchatToken = readBearerToken(env, 'LOOPCLAW_WEBCHAT_TOKEN')
+  const port = parseListenerPort(env.LOOPCLAW_PORT)
+  const controlToken = readSurfaceToken(env, 'LOOPCLAW_CONTROL_TOKEN')
+  const webchatToken = readSurfaceToken(env, 'LOOPCLAW_WEBCHAT_TOKEN')
   return { host: resolveControlHost(env), port, model, modelKey, controlToken, webchatToken }
 }

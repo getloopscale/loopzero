@@ -1,7 +1,7 @@
 import { DelegationError } from 'loopzero-agents'
 import type { DelegationPort, DelegationResult } from 'loopzero-agents'
 import { delegationPortFromAgentFactory } from 'loopzero-agents/bridge'
-import { createCodeMode } from 'loopzero-agents/code-mode'
+import { CodeModeResultTooLongError, createCodeMode } from 'loopzero-agents/code-mode'
 import { createQuickJsSandbox } from 'loopzero-agents/code-mode-quickjs'
 import { createDelegateAllTool, createDelegateTool } from 'loopzero-agents/tools'
 import type { CustomTool } from 'loopzero-sdk'
@@ -38,17 +38,6 @@ const SCRIPT_LANGUAGE = [
 /** Builds one worker: a fresh agent holding only the read-only tools (plan D4). */
 export type CreateWorker = () => Promise<TurnAgent>
 
-/** A script's result too long to hand back to the model. */
-class CodeModeResultTooLongError extends Error {
-  override readonly name = 'CodeModeResultTooLongError'
-
-  constructor(readonly length: number) {
-    super(
-      `run_code: the script's result is ${String(length)} characters, past the ${String(MAX_RESULT_CHARACTERS)} a tool result may carry; return a smaller value`,
-    )
-  }
-}
-
 /**
  * `run_code`: the agent's script calls the read-only `tools` as `api.<name>(input)` inside QuickJS,
  * and only its return value reaches the model (plan D3). A script's call runs the handler directly,
@@ -71,7 +60,7 @@ export function codeModeTool(tools: readonly CustomTool[], settings: ToolSetting
     // The run's signal reaches the sandbox, which ends the script and its host calls on abort.
     handler: async (input, ctx) => {
       const result = await tool.handler(input, ctx?.signal === undefined ? undefined : { signal: ctx.signal })
-      if (result.length > MAX_RESULT_CHARACTERS) throw new CodeModeResultTooLongError(result.length)
+      if (result.length > MAX_RESULT_CHARACTERS) throw new CodeModeResultTooLongError(MAX_RESULT_CHARACTERS, result.length)
       return result
     },
   }

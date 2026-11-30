@@ -13,7 +13,7 @@ import { type AgentComposition, createContainer } from './agent-container.js'
 import { LoopClawConfigError } from './control-plane/errors.js'
 import {
   type AuthorizationPolicy,
-  isAuthenticatedSender,
+  platformAuthenticatesSender,
   isPolicyOwner,
   parseAuthorizationPolicy,
 } from './authorization/policy.js'
@@ -88,7 +88,7 @@ import {
   type RunningScheduler,
   wireScheduler,
 } from './scheduler/scheduler-wiring.js'
-import { createBonjourPublisher } from './discovery/lan-publisher.js'
+import { createLanPublisher } from './discovery/lan-publisher.js'
 import { announceOnLan, type LanAnnouncement, stopThenClose } from './discovery/lan-announcer.js'
 import { parseDiscoveryMode, type PublisherFactory } from './discovery/publisher.js'
 import { NO_PROFILE, startLine, type LoopClawInstance } from './instance.js'
@@ -290,7 +290,7 @@ function reportUnservedPlatforms(
   // Only `open` admits a sender no platform authenticates; under the rest such a channel serves nobody.
   if (policy.dmPolicy !== 'open') {
     for (const { platform } of configured.filter(
-      (entry) => !isAuthenticatedSender(entry.platform),
+      (entry) => !platformAuthenticatesSender(entry.platform),
     )) {
       write(
         `${platform}: no sender can be admitted under LOOPCLAW_DM_POLICY=${policy.dmPolicy}: its sender id is not authenticated, so its messages are dropped without a reply`,
@@ -1143,7 +1143,7 @@ async function startComposed(
   announcement = announceOnLan(handle, {
     mode: discovery,
     log: stderr,
-    createPublisher: options.createPublisher ?? createBonjourPublisher,
+    createPublisher: options.createPublisher ?? createLanPublisher,
   })
   reportSurfacesOff(settings, stdout)
   // Last: a shutdown that began during the start has already stopped it, and then this registers nothing.

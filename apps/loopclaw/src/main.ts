@@ -15,7 +15,7 @@ import { restartSelf, waitForPredecessor } from 'loopzero-host/service'
 
 import { startLoopClaw } from './composition.js'
 import { createObjectGenerator } from './workflows/object-generator.js'
-import type { AgentImport, LoopClawAgentOptions } from './agent/create-agent.js'
+import { toSdkAgentOptions, type AgentImport, type LoopClawAgentOptions } from './agent/create-agent.js'
 import {
   type CreateAgent,
   createAgentFactory,
@@ -40,7 +40,7 @@ import {
 import { applyProxyEnvironment } from './ops/proxy.js'
 import {
   readTelemetrySettings,
-  registerTelemetry,
+  registerInstanceTelemetry,
   type RegisteredTelemetry,
 } from './telemetry/otel.js'
 
@@ -129,7 +129,7 @@ try {
   const setup = readImportAtStart(process.env, (line) => process.stderr.write(`${line}\n`))
   imported = setup === undefined ? undefined : { setup, mcp }
   // Before any agent exists, so every agent records through the providers (B-400 FR-006).
-  telemetry = await registerTelemetry(readTelemetrySettings(process.env), {
+  telemetry = await registerInstanceTelemetry(readTelemetrySettings(process.env), {
     write: (line) => process.stderr.write(`${line}\n`),
   })
 } catch (error) {
@@ -140,10 +140,12 @@ process.title = instance.label
 
 const workspace = instance.workspace
 const createSdkAgent = (options: LoopClawAgentOptions): Promise<SDKAgent> =>
-  Agent.create({
-    ...options,
-    local: { ...options.local, ...(workspace === undefined ? {} : { cwd: workspace }) },
-  })
+  Agent.create(
+    toSdkAgentOptions({
+      ...options,
+      local: { ...options.local, ...(workspace === undefined ? {} : { cwd: workspace }) },
+    }),
+  )
 const create: CreateAgent = createSdkAgent
 
 // Secret references become their values in the process environment, so the agent factories that read it

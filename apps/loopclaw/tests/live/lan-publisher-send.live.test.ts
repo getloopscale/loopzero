@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { createBonjourPublisher } from '../../src/discovery/lan-publisher.js'
+import { createLanPublisher } from '../../src/discovery/lan-publisher.js'
 import type { ServicePublisher, LoopClawDiscoveryError } from '../../src/discovery/publisher.js'
 import { type MdnsSocket, openMdnsSocket, querySrv } from './support/mdns-client.js'
 
@@ -37,7 +37,7 @@ describe.skipIf(!LIVE)('the adapter on a host that cannot send', () => {
         () => reject(new Error(`no EACCES with route answer reached onError within ${DEADLINE_MS} ms`)),
         DEADLINE_MS,
       )
-      publisher = createBonjourPublisher({
+      publisher = createLanPublisher({
         ip: '255.255.255.255',
         // Failed announcements arrive as send-respond and probes as send-query; only the answer route counts.
         onError: (error) => {

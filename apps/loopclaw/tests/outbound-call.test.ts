@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { runCli } from '../src/cli.js'
-import { placeCall } from '../src/voice/outbound-call.js'
+import { placeOutboundCall } from '../src/voice/outbound-call.js'
 import { harness } from './support/cli-harness.js'
 
 const env = {
@@ -12,10 +12,10 @@ const env = {
 }
 const ok = () => vi.fn(async () => new Response(JSON.stringify({ sid: 'CA123' }), { status: 201 }))
 
-describe('placeCall', () => {
+describe('placeOutboundCall', () => {
   it('posts the form with basic auth and escapes the message', async () => {
     const fetch = ok()
-    const sid = await placeCall({ env, to: '+15550100', message: 'a < b & c', fetch })
+    const sid = await placeOutboundCall({ env, to: '+15550100', message: 'a < b & c', fetch })
     expect(sid).toBe('CA123')
     expect(fetch).toHaveBeenCalledTimes(1)
     const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit]
@@ -32,23 +32,23 @@ describe('placeCall', () => {
 
   it('refuses bad, unlisted numbers and an unset list without a request', async () => {
     const fetch = ok()
-    await expect(placeCall({ env, to: '5550100', message: 'x', fetch })).rejects.toThrow(/E\.164/)
-    await expect(placeCall({ env, to: '+15550333', message: 'x', fetch })).rejects.toThrow(/ALLOWED_NUMBERS/)
+    await expect(placeOutboundCall({ env, to: '5550100', message: 'x', fetch })).rejects.toThrow(/E\.164/)
+    await expect(placeOutboundCall({ env, to: '+15550333', message: 'x', fetch })).rejects.toThrow(/ALLOWED_NUMBERS/)
     await expect(
-      placeCall({ env: { ...env, LOOPCLAW_VOICE_CALL_ALLOWED_NUMBERS: undefined }, to: '+15550100', message: 'x', fetch }),
+      placeOutboundCall({ env: { ...env, LOOPCLAW_VOICE_CALL_ALLOWED_NUMBERS: undefined }, to: '+15550100', message: 'x', fetch }),
     ).rejects.toThrow(/not set/)
     expect(fetch).not.toHaveBeenCalled()
   })
 
   it('names a missing credential', async () => {
     await expect(
-      placeCall({ env: { ...env, LOOPCLAW_VOICE_CALL_FROM_NUMBER: undefined }, to: '+15550100', message: 'x', fetch: ok() }),
+      placeOutboundCall({ env: { ...env, LOOPCLAW_VOICE_CALL_FROM_NUMBER: undefined }, to: '+15550100', message: 'x', fetch: ok() }),
     ).rejects.toThrow('LOOPCLAW_VOICE_CALL_FROM_NUMBER')
   })
 
   it('reports Twilio errors without the token', async () => {
     const fetch = vi.fn(async () => new Response(JSON.stringify({ message: 'bad tok-secret' }), { status: 401 }))
-    const error = await placeCall({ env, to: '+15550100', message: 'x', fetch }).catch((e: Error) => e)
+    const error = await placeOutboundCall({ env, to: '+15550100', message: 'x', fetch }).catch((e: Error) => e)
     expect((error as Error).message).toContain('401')
     expect((error as Error).message).toContain('Twilio')
     expect((error as Error).message).toContain('bad')

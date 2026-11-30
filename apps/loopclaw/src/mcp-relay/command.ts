@@ -9,7 +9,7 @@ import type { CustomTool } from 'loopzero-sdk'
 
 import { UsageError } from '../cli-args.js'
 import type { CliIo } from '../cli.js'
-import { readBearerToken } from '../control-plane/bearer.js'
+import { readSurfaceToken } from '../control-plane/bearer.js'
 import { resolveControlHost, type BindEnvironment } from '../control-plane/bind.js'
 import { LoopClawConfigError } from '../control-plane/errors.js'
 import { handleMcpRequest } from '../mcp/serve-tools.js'
@@ -39,7 +39,7 @@ export interface McpRelaySettings {
 /** Both variables set switches the connector on; neither set leaves it off; one alone is refused. */
 export function readMcpRelaySettings(env: BindEnvironment): McpRelaySettings | undefined {
   const rawUrl = env.LOOPCLAW_MCP_RELAY_URL
-  const token = readBearerToken(env, 'LOOPCLAW_MCP_RELAY_TOKEN')
+  const token = readSurfaceToken(env, 'LOOPCLAW_MCP_RELAY_TOKEN')
   if ((rawUrl === undefined || rawUrl === '') && token === undefined) return undefined
   if (rawUrl === undefined || rawUrl === '') {
     throw new LoopClawConfigError('LOOPCLAW_MCP_RELAY_URL must be set with LOOPCLAW_MCP_RELAY_TOKEN', {
@@ -143,7 +143,7 @@ async function serve(rest: readonly string[], io: CliIo): Promise<number> {
     else throw new UsageError(USAGE)
   }
   if (port === undefined) throw new UsageError(USAGE)
-  const instanceToken = readBearerToken(io.env, 'LOOPCLAW_MCP_RELAY_TOKEN')
+  const instanceToken = readSurfaceToken(io.env, 'LOOPCLAW_MCP_RELAY_TOKEN')
   if (instanceToken === undefined) {
     throw new LoopClawConfigError('LOOPCLAW_MCP_RELAY_TOKEN is not set', {
       variable: 'LOOPCLAW_MCP_RELAY_TOKEN',

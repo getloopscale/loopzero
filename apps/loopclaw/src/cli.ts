@@ -35,7 +35,7 @@ import { daemonInstall, type DaemonIo, daemonRestart, daemonStatus, daemonUninst
 import { runCommand, type Runner } from './run-command.js'
 import { parseCall, parseOnboard, parseUpdate, UsageError } from './cli-args.js'
 import { type OnboardInput, onboard } from './onboard.js'
-import { placeCall } from './voice/outbound-call.js'
+import { placeOutboundCall } from './voice/outbound-call.js'
 import { doctor } from './ops/doctor.js'
 import { logsCommand } from './ops/logs.js'
 import { pathCommand } from './ops/oc-path.js'
@@ -50,7 +50,7 @@ import { statusCommand } from './ops/status.js'
 import { loginWhatsApp } from './channels/whatsapp-qr.js'
 import { readControlClientSettings } from './control-client/settings.js'
 import { configurationPath, loadConfiguration } from './config-file.js'
-import { whatsappSessionDir } from './channels/platforms.js'
+import { resolvePlatforms, whatsappSessionDir } from './channels/platforms.js'
 import { auditCommand } from './ops/audit.js'
 import { securityCommand } from './security-audit.js'
 import { sandboxCommand } from './sandbox/sandbox-command.js'
@@ -115,6 +115,7 @@ const USAGE = `usage: loopclaw <command>
                             the exec decision ledger: each command, whether it ran, who approved it and when; exit 1 when empty
   loopclaw doctor [--fix]   check the configuration offline (--fix: file modes, missing state directory); exit 3 on a failed check, never printing a value
   loopclaw status           the instance, its model and channels, and whether the service runs; exit 3 when it does not
+  loopclaw channels         each chat platform: configured, or the variables it still needs; exit 3 when none is configured
   loopclaw triage [--out <dir>]
                             write a sanitized diagnostics archive (.tar.gz) and a prompt for a coding agent; no secret value is written
   loopclaw claws add|update <dir> | remove <id> | list
@@ -416,7 +417,22 @@ function tuiCommand(args: readonly string[], io: CliIo): Promise<number> {
   return startChild([], io, join(dirname(io.entry), 'tui', 'main.js'), env)
 }
 
+/**
+ * `loopclaw channels`: one line per platform, from the same reading of the configuration `start`
+ * does. A missing platform names its variables; no value is printed.
+ */
+function channelsCommand(args: readonly string[], io: CliIo): number {
+  if (args.length > 0) throw new UsageError('loopclaw channels: expected no arguments')
+  const env: NodeJS.ProcessEnv = { ...io.env }
+  loadConfiguration(env, io.homeDir)
+  const { configured, skipped } = resolvePlatforms(env, io.platform)
+  for (const { platform } of configured) io.stdout.write(`${platform}: configured\n`)
+  for (const { platform, missing } of skipped) io.stdout.write(`${platform}: not configured (missing ${missing.join(', ')})\n`)
+  return configured.length === 0 ? 3 : 0
+}
+
 const COMMANDS: Readonly<Record<string, Command>> = {
+  channels: (args, io) => Promise.resolve(channelsCommand(args, io)),
   start: startChild,
   // The ACP server is its own leaf entry beside `main.js`: stdin and stdout are the protocol, so the child inherits them.
   acp: (args, io) => startChild(args, io, join(dirname(io.entry), 'main-acp.js')),
@@ -603,7 +619,7 @@ const COMMANDS: Readonly<Record<string, Command>> = {
     const env: NodeJS.ProcessEnv = { ...io.env }
     loadConfiguration(env, io.homeDir)
     try {
-      const sid = await placeCall({ env, to, message, fetch: io.fetch })
+      const sid = await placeOutboundCall({ env, to, message, fetch: io.fetch })
       io.stdout.write(`${sid}\n`)
       return 0
     } catch (error) {
@@ -626,6 +642,9 @@ const COMMANDS: Readonly<Record<string, Command>> = {
     return Promise.resolve(0)
   },
 }
+
+/** Every command name `loopclaw` answers, so a text that tells someone to run one can be checked against it. */
+export const COMMAND_NAMES: readonly string[] = Object.keys(COMMANDS)
 
 export async function runCli(argv: readonly string[], io: CliIo): Promise<number> {
   const [name, ...rest] = argv

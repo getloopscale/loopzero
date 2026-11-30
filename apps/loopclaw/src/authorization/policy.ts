@@ -121,13 +121,13 @@ function splitAddress(entry: string, variable: string): { platform: SupportedPla
  * Whether the platform's sender id can identify an owner or a paired sender. A platform this
  * module does not know is not trusted.
  */
-export function isAuthenticatedSender(platform: string): boolean {
+export function platformAuthenticatesSender(platform: string): boolean {
   return isPlatform(platform) && UNAUTHENTICATED_BECAUSE[platform] === null
 }
 
 /** The policy's rule for who is an owner: a listed key on a platform that authenticates its sender. */
 export function isPolicyOwner(policy: Pick<AuthorizationPolicy, 'owners'>, platform: string, senderId: string): boolean {
-  return isAuthenticatedSender(platform) && policy.owners.has(senderKey(platform, senderId))
+  return platformAuthenticatesSender(platform) && policy.owners.has(senderKey(platform, senderId))
 }
 
 /**

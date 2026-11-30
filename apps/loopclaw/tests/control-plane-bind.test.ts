@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parsePort, resolveControlHost } from "../src/control-plane/bind.js";
+import { parseListenerPort, resolveControlHost } from "../src/control-plane/bind.js";
 import { LoopClawBindError, LoopClawConfigError } from "../src/control-plane/errors.js";
 
 /**
@@ -71,20 +71,20 @@ describe("resolveControlHost", () => {
   });
 });
 
-describe("parsePort", () => {
+describe("parseListenerPort", () => {
   it("refuses a port outside 0 to 65535 and names LOOPCLAW_PORT", () => {
-    expect(parsePort("0")).toBe(0);
-    expect(parsePort("65535")).toBe(65_535);
+    expect(parseListenerPort("0")).toBe(0);
+    expect(parseListenerPort("65535")).toBe(65_535);
     for (const value of ["65536", "-1", "80a", "", undefined]) {
-      expect(() => parsePort(value)).toThrow(LoopClawConfigError);
-      expect(() => parsePort(value)).toThrow("LOOPCLAW_PORT must be an integer from 0 to 65535");
+      expect(() => parseListenerPort(value)).toThrow(LoopClawConfigError);
+      expect(() => parseListenerPort(value)).toThrow("LOOPCLAW_PORT must be an integer from 0 to 65535");
     }
   });
 
   it("never echoes the refused value", () => {
     for (const value of ["not-a-port-9f3c", "987654"]) {
       try {
-        parsePort(value);
+        parseListenerPort(value);
         expect.unreachable("an invalid port must throw");
       } catch (error) {
         expect(String(error)).not.toContain(value);

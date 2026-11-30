@@ -25,7 +25,7 @@ function required(env: NodeJS.ProcessEnv, name: string): string {
 }
 
 /** Place one outbound call through Twilio's REST API and return its call SID. */
-export async function placeCall(input: PlaceCallInput): Promise<string> {
+export async function placeOutboundCall(input: PlaceCallInput): Promise<string> {
   const { env, to, message } = input
   if (!E164.test(to)) throw new UsageError('loopclaw call: <number> must be E.164, such as +15550100')
   if (message.trim() === '') throw new UsageError('loopclaw call: --message must not be empty')

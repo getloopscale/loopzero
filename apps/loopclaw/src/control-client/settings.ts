@@ -1,5 +1,5 @@
 import { MIN_BEARER_TOKEN_LENGTH } from 'loopzero-http/guards'
-import { parsePort } from '../control-plane/bind.js'
+import { parseListenerPort } from '../control-plane/bind.js'
 import { LoopClawConfigError } from '../control-plane/errors.js'
 
 /** Where a surface reaches the running instance, and as whom. */
@@ -25,7 +25,7 @@ function readToken(env: Readonly<Record<string, string | undefined>>): string {
 }
 
 function readPort(value: string | undefined): number {
-  const port = parsePort(value)
+  const port = parseListenerPort(value)
   if (port === 0) {
     throw new LoopClawConfigError('LOOPCLAW_PORT must name the port the instance listens on, 1 to 65535', {
       variable: 'LOOPCLAW_PORT',

@@ -11,7 +11,7 @@ export interface BonjourPublisherOptions {
 }
 
 /** The shared `loopzero-host` adapter, with its errors reported as `LoopClawDiscoveryError`. */
-export function createBonjourPublisher(options: BonjourPublisherOptions): ServicePublisher {
+export function createLanPublisher(options: BonjourPublisherOptions): ServicePublisher {
   const { onError, ...rest } = options
   return createHostBonjourPublisher({
     ...rest,

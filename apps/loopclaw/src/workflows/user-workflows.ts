@@ -67,7 +67,7 @@ export function readDefinitions(workspace: string, write: (line: string) => void
   return [...found.values()]
 }
 
-function buildWorkflow(def: WorkflowDefinitionValue, generate: GenerateObject, stateDir: string) {
+function buildUserWorkflow(def: WorkflowDefinitionValue, generate: GenerateObject, stateDir: string) {
   let builder: WorkflowBuilder<StartInput, unknown> = Workflow.create<StartInput>({
     name: def.name,
     inputSchema: z.union([Input, Approval]),
@@ -124,9 +124,9 @@ export function loadUserWorkflows(options: {
   readonly write: (line: string) => void
 }): LoadedWorkflows {
   const tools: CustomTool[] = []
-  const committed: Array<ReturnType<typeof buildWorkflow>> = []
+  const committed: Array<ReturnType<typeof buildUserWorkflow>> = []
   for (const def of readDefinitions(options.workspace, options.write)) {
-    const workflow = buildWorkflow(def, options.generate, join(options.stateDir, 'workflows'))
+    const workflow = buildUserWorkflow(def, options.generate, join(options.stateDir, 'workflows'))
     const logged = {
       run: async (input: z.infer<typeof Input>): Promise<WorkflowRun> => {
         const run = await workflow.run(input)

@@ -3,7 +3,7 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 import { createAccessPolicyHook, redactSecrets } from 'loopzero-gateway'
 import type { GatewayHook, HookDecision, MessageEvent, PairingStore, PreInboundContext } from 'loopzero-gateway'
 
-import { isAuthenticatedSender, isPolicyOwner } from './policy.js'
+import { platformAuthenticatesSender, isPolicyOwner } from './policy.js'
 import type { AuthorizationPolicy } from './policy.js'
 
 const HOOK_NAME = 'loopclaw-owner-policy'
@@ -46,7 +46,7 @@ export function createOwnerPolicyHook(options: OwnerPolicyHookOptions): GatewayH
   const owns = (event: MessageEvent): boolean => isPolicyOwner(policy, event.platform, event.sender.id)
   const isDm = (event: MessageEvent): boolean => event.channel.type === 'dm'
   const authenticated = (keys: ReadonlySet<string>): Set<string> =>
-    new Set([...keys].filter((key) => isAuthenticatedSender(key.slice(0, Math.max(key.indexOf(':'), 0)))))
+    new Set([...keys].filter((key) => platformAuthenticatesSender(key.slice(0, Math.max(key.indexOf(':'), 0)))))
 
   // The gateway records a refusal before it asks the store for a code, so a failed issue() would
   // silence the sender for the hour. Counting failures lets the hook start over without that memory.
@@ -84,7 +84,7 @@ export function createOwnerPolicyHook(options: OwnerPolicyHookOptions): GatewayH
     // Without a store `pairing` cannot issue codes: the refusal text answers instead.
     dm: policy.dmPolicy === 'pairing' && pairing === undefined ? 'allowlist' : policy.dmPolicy,
     groups: 'silent',
-    isAuthenticated: isAuthenticatedSender,
+    isAuthenticated: platformAuthenticatesSender,
     ...(issuing === undefined ? {} : { pairing: issuing }),
     refusalText: policy.refusalText,
     messages: {

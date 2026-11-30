@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { createBonjourPublisher } from '../../src/discovery/lan-publisher.js'
+import { createLanPublisher } from '../../src/discovery/lan-publisher.js'
 import type { ServicePublisher, LoopClawDiscoveryError } from '../../src/discovery/publisher.js'
 
 /**
@@ -30,7 +30,7 @@ function publishUnsendable(): { readonly errors: LoopClawDiscoveryError[]; first
       () => reject(new Error(`no EACCES with route send-respond within ${DEADLINE_MS} ms: ${JSON.stringify(errors)}`)),
       DEADLINE_MS,
     )
-    publisher = createBonjourPublisher({
+    publisher = createLanPublisher({
       ip: '255.255.255.255',
       onError: (error) => {
         errors.push(error)

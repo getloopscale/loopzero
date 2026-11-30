@@ -12,7 +12,7 @@ export interface SandboxContainer {
 }
 
 /** The containers carrying loopclaw's label, running or not; containers without it are never returned. */
-export async function listSandboxContainers(runner: DockerRunner): Promise<SandboxContainer[]> {
+export async function listInstanceSandboxContainers(runner: DockerRunner): Promise<SandboxContainer[]> {
   const found = await listLabelled({ [SANDBOX_LABEL]: '1' }, { runner })
   return found.map(({ id, name, state, image, labels }) => ({ id, name, status: state, image, session: labels[SESSION_LABEL] ?? '' }))
 }
@@ -33,7 +33,7 @@ export interface RecreateResult {
 
 /** Removes the matching containers; the next command of that session starts a fresh one. */
 export async function recreateSandboxContainers(runner: DockerRunner, options: RecreateOptions): Promise<RecreateResult> {
-  const all = await listSandboxContainers(runner)
+  const all = await listInstanceSandboxContainers(runner)
   const matching = options.session === undefined ? all : all.filter((container) => container.session === options.session)
   if (matching.length === 0) return { removed: [], declined: false }
   const running = matching.filter((container) => container.status === 'running')

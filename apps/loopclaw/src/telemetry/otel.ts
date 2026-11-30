@@ -157,7 +157,7 @@ const NOTHING_REGISTERED: RegisteredTelemetry = {
  * path (FR-006, NFR-004). Nothing is registered while telemetry is off. The anonymous meter, with
  * its own constant resource, stays here: the SDK registers one resource only.
  */
-export async function registerTelemetry(
+export async function registerInstanceTelemetry(
   settings: TelemetrySettings,
   options: RegisterTelemetryOptions,
 ): Promise<RegisteredTelemetry> {
