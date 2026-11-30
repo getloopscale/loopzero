@@ -74,16 +74,16 @@ describe('scaffold (integration — real template)', () => {
     // components/ (real UI split), hooks/ (the transcript hook), lib/ (constants).
     expect(existsSync(join(targetDir, 'src/app/components/ChatPanel.tsx'))).toBe(true)
     expect(existsSync(join(targetDir, 'src/app/components/Composer.tsx'))).toBe(true)
-    expect(existsSync(join(targetDir, 'src/app/components/Header.tsx'))).toBe(true)
+    expect(existsSync(join(targetDir, 'src/app/components/Sidebar.tsx'))).toBe(true)
+    expect(existsSync(join(targetDir, 'src/app/components/TopBar.tsx'))).toBe(true)
     expect(existsSync(join(targetDir, 'src/app/hooks/use-transcript.ts'))).toBe(true)
     expect(existsSync(join(targetDir, 'src/app/lib/constants.ts'))).toBe(true)
-    // A second, self-documenting screen (`/about`) + a nav menu — shows how the app grows. Both use
+    // A second, self-documenting screen (`/about`), linked from the sidebar, shows how the app grows. Both use
     // LoopZero's own client primitives (`Link` with prefetch, `Metadata` for the title), not raw react-router.
     expect(existsSync(join(targetDir, 'src/app/about/page.tsx'))).toBe(true)
-    expect(existsSync(join(targetDir, 'src/app/components/Nav.tsx'))).toBe(true)
-    const nav = readFileSync(join(targetDir, 'src/app/components/Nav.tsx'), 'utf-8')
-    expect(nav).toContain("from 'loopzero/client'")
-    expect(nav).toContain('prefetch')
+    const sidebar = readFileSync(join(targetDir, 'src/app/components/Sidebar.tsx'), 'utf-8')
+    expect(sidebar).toContain("from 'loopzero/client'")
+    expect(sidebar).toContain('prefetch')
     expect(readFileSync(join(targetDir, 'src/app/about/page.tsx'), 'utf-8')).toContain('Metadata')
     // The page is the composition root: pulls transcript state from the hook, lays out the components.
     const pageSrc = readFileSync(join(targetDir, 'src/app/page.tsx'), 'utf-8')
@@ -93,10 +93,30 @@ describe('scaffold (integration — real template)', () => {
     expect(readFileSync(join(targetDir, 'src/app/hooks/use-transcript.ts'), 'utf-8')).toContain(
       'useAgent',
     )
-    // layout.tsx composes the Header component (not an inline header).
-    expect(readFileSync(join(targetDir, 'src/app/layout.tsx'), 'utf-8')).toContain(
-      "from './components/Header'",
+    // layout.tsx composes the sidebar and the top bar, and shares the conversation list with the page.
+    const layoutSrc = readFileSync(join(targetDir, 'src/app/layout.tsx'), 'utf-8')
+    expect(layoutSrc).toContain("from './components/Sidebar'")
+    expect(layoutSrc).toContain("from './components/TopBar'")
+    expect(layoutSrc).toContain('ConversationsProvider')
+    // The conversation continues on the server under the id the list stored.
+    expect(readFileSync(join(targetDir, 'src/app/hooks/use-transcript.ts'), 'utf-8')).toContain(
+      'chatId: conversationId',
     )
+    // A reply is Markdown. Without these the renderer shows the raw source, `###` and `**` included.
+    const scaffolded = JSON.parse(readFileSync(join(targetDir, 'package.json'), 'utf-8')) as {
+      dependencies: Record<string, string>
+    }
+    for (const name of [
+      'mdast-util-from-markdown',
+      'mdast-util-gfm',
+      'micromark-extension-gfm',
+      'mdast-util-to-hast',
+      'hast-util-sanitize',
+      'hast-util-to-jsx-runtime',
+      'shiki',
+    ]) {
+      expect(scaffolded.dependencies[name], name).toBeDefined()
+    }
     // docs/ — the structure is documented.
     expect(existsSync(join(targetDir, 'docs/ARCHITECTURE.md'))).toBe(true)
 
@@ -181,7 +201,11 @@ describe('scaffold (integration — real template)', () => {
     expect(existsSync(join(targetDir, 'src/app/about'))).toBe(false)
     const bareLayout = readFileSync(join(targetDir, 'src/app/layout.tsx'), 'utf-8')
     expect(bareLayout).not.toContain('loopzero-ui')
-    expect(bareLayout).not.toContain('./components/Header')
+    expect(bareLayout).not.toContain('./components/')
+    expect(existsSync(join(targetDir, 'src/app/app.css'))).toBe(false)
+    const barePackage = readFileSync(join(targetDir, 'package.json'), 'utf-8')
+    expect(barePackage).not.toContain('shiki')
+    expect(barePackage).not.toContain('mdast-util')
   })
 
   it('should use loopzero as main dep without controller-era packages', () => {

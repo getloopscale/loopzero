@@ -13,6 +13,8 @@ import { injectStylesheets } from './inject-stylesheets.js'
 interface TransformHtmlCtx {
   isDevMode: { value: boolean }
   devtoolsEnabled: boolean
+  /** `devtools.position` from the config; the overlay starts there. */
+  devtoolsPosition?: string
   projectRoot: string
 }
 
@@ -36,6 +38,7 @@ export function runTransformIndexHtml(html: string, ctx: TransformHtmlCtx): stri
   const devtools = injectDevtoolsScript(next, {
     isDev: ctx.isDevMode.value,
     enabled: ctx.devtoolsEnabled,
+    position: ctx.devtoolsPosition,
   })
 
   if (devtools.warning) console.warn(devtools.warning)

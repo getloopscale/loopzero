@@ -17,4 +17,6 @@ export default config()
   .appDir('src/app')
   .serverDir('src/server')
   .agentsDir('src/server/agents')
+  // The devtools button only exists in development. The chat screen keeps this corner empty for it.
+  .set({ devtools: { position: 'top-right' } })
   .build()

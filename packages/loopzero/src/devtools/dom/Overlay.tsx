@@ -20,6 +20,7 @@ import { useActiveRoute } from '../hooks/useActiveRoute.js'
 import { DevtoolsContext } from '../hooks/useDevtoolsContext.js'
 import { useResolvedTheme } from '../hooks/useResolvedTheme.js'
 import { useShortcuts } from '../hooks/useShortcuts.js'
+import { configuredPosition } from '../state/configured-position.js'
 import { loadFromStorage, writeToStorage } from '../state/persistence.js'
 import { devtoolsReducer, initialState } from '../state/reducer.js'
 import { createStyles } from '../styles/styles.js'
@@ -56,8 +57,9 @@ export function Overlay({ shadowRoot }: Readonly<{ shadowRoot: ShadowRoot }>) {
   const [state, dispatch] = useReducer(
     devtoolsReducer,
     initialState,
-    // T4.2 — lazy init merges persisted preferences over defaults
-    (initial) => ({ ...initial, ...loadFromStorage() }),
+    // T4.2: lazy init. Defaults, then `devtools.position` from the config, then what this browser
+    // stored, so a position picked in the settings tab outlives a config change.
+    (initial) => ({ ...initial, ...configuredPosition(document), ...loadFromStorage() }),
   )
   const styles = useMemo(() => createStyles(shadowRoot), [shadowRoot])
   const resolvedTheme = useResolvedTheme(state.theme)

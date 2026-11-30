@@ -30,18 +30,26 @@ agent file and what composes it (prompts, tools, skills) sit together with clean
 │   │   └── routes/         #   Backend routes / actions (POST/GET handlers, jobs)
 │   ├── app/                # Frontend (web surface). tui → tui/, desktop → frontend/
 │   │   ├── page.tsx        #   the `/` route — composition root (components + the hook)
-│   │   ├── layout.tsx      #   root layout — composes <Header/> over the routed page
+│   │   ├── layout.tsx      #   root layout: the sidebar, the top bar and the routed page
+│   │   ├── app.css         #   styles that belong to this app
 │   │   ├── error/loading/not-found.tsx  #   route surface (special files)
 │   │   ├── about/page.tsx  #   an EXAMPLE `/about` route (delete when done)
 │   │   ├── components/     #   presentational UI (Tailwind, flat .tsx — no CSS modules)
-│   │   │   ├── Header.tsx  #     the top bar (composes Nav + theme toggle)
-│   │   │   ├── Nav.tsx     #     the navigation menu (a link per screen)
-│   │   │   ├── ChatPanel.tsx   #   the transcript + streaming indicator + starters
-│   │   │   └── Composer.tsx    #   the input + error card + new-chat
+│   │   │   ├── Sidebar.tsx     #   new chat, saved conversations, links to other screens
+│   │   │   ├── TopBar.tsx      #   opens the sidebar, names what is on screen
+│   │   │   ├── WelcomeScreen.tsx  # what a new chat shows: one line, the input, things to try
+│   │   │   ├── ChatPanel.tsx   #   the messages, following the reply as it arrives
+│   │   │   ├── Composer.tsx    #   the input: grows with the text, sends, stops
+│   │   │   ├── MessageActions.tsx  # the row under a reply (copy)
+│   │   │   ├── ToolActivity.tsx    # one folded line per tool call
+│   │   │   └── ApprovalRequest.tsx # the question before a tool that needs a yes
 │   │   ├── hooks/          #   custom hooks
-│   │   │   └── use-transcript.ts  # transcript STATE (history + streaming)
+│   │   │   ├── use-transcript.ts     # the conversation on screen (messages + streaming)
+│   │   │   └── use-conversations.tsx # the saved conversations, shared by sidebar and page
 │   │   └── lib/            #   app modules / config
-│   │       └── constants.ts       # greeting + starter prompts
+│   │       ├── constants.ts       # welcome line + starter prompts
+│   │       ├── conversations.ts   # where conversations are kept (the browser, by default)
+│   │       └── renderable.ts      # what the framework streams → what the library renders
 │   └── shared/             # Code imported by BOTH sides — and only that
 │       └── agent.ts        #   branding (name, model, greeting) — one source of truth
 ├── .loopzero/               # Agent context, read at runtime — no rebuild to change it
@@ -206,8 +214,19 @@ LoopZero's `loopzero/client` gives you the Next-parity building blocks: **`Link`
 **`loopZeroFetch`** + the **`loopzero/react-query`** adapter (typed data fetching against your `src/server/`
 routes), and **`useAgent`** (the chat stream). Reach for these instead of generic libraries.
 
-The primary menu is `src/app/components/Nav.tsx` (LoopZero `Link` + `useLocation` for the active route). A worked
-example ships as `src/app/about/page.tsx` (the `/about` route, linked from the `Nav`, with its own `Metadata`
+Links to other screens live at the foot of `src/app/components/Sidebar.tsx` (LoopZero `Link`). A worked
+example ships as `src/app/about/page.tsx` (the `/about` route, linked from the sidebar, with its own `Metadata`
 title); it explains this and tells you to delete it once you've got the idea.
+
+### Conversations
+
+The sidebar lists past conversations and reopens them. Two things make that real:
+
+- The messages are kept in the browser's `localStorage` by `src/app/lib/conversations.ts`. That is per
+  browser. When your app has accounts, replace `loadConversations` and `saveConversations` there with calls
+  to your own API.
+- Each conversation has an id, passed to `useAgent` as `chatId`. The server keeps the agent's memory under
+  that id (in `.data/agent-sessions`), so a reopened conversation is one the agent still remembers. Deleting
+  a conversation in the sidebar removes it from the browser, not from the server.
 
 See also: [CUSTOMIZATION](./CUSTOMIZATION.md).

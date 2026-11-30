@@ -16,5 +16,5 @@ export const AGENT = {
    */
   contextWindow: 128_000,
   /** The agent's opening line, shown before the first user turn so the conversation starts warm. */
-  greeting: "Hi — I'm your LoopZero agent. Ask me anything and I'll stream a reply.",
+  greeting: "Hi, I'm your LoopZero agent. Ask me anything.",
 } as const

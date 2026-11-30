@@ -1,0 +1,16 @@
+/*
+ * Styles that belong to this app. The component library's stylesheet is imported before this file
+ * in `layout.tsx`, so a rule here wins over it. Add your own below.
+ */
+
+/*
+ * Code blocks in the dark mode.
+ *
+ * The highlighter writes two colors on every token: the light one as the color itself and the dark
+ * one in `--shiki-dark`. Nothing selects the second, so a dark page showed light-theme colors, some
+ * of them close to black. This picks the dark set when the page is dark.
+ */
+.dark .shiki,
+.dark .shiki span {
+  color: var(--shiki-dark) !important;
+}

@@ -357,6 +357,7 @@ export function loopZeroPlugin(rootOrOptions?: string | LoopZeroPluginOptions): 
   let auditLogger: AuditLogger | undefined
   // T1.2 — devtools opt-out. `false` skips injection; anything else enables (dev only).
   let devtoolsEnabled = true
+  let devtoolsPosition: string | undefined
   // P#3 T1.1 — OpenAPI dev-emit config. undefined = opt-out (no behavior).
   let resolvedOpenApi: ResolvedOpenApi | undefined
   let resolvedDistDir = '.loopzero'
@@ -389,6 +390,7 @@ export function loopZeroPlugin(rootOrOptions?: string | LoopZeroPluginOptions): 
       cors = resolved.cors
       auditLogger = resolved.auditLogger
       devtoolsEnabled = resolved.devtoolsEnabled
+      devtoolsPosition = resolved.devtoolsPosition
       resolvedOpenApi = resolved.openapi
       resolvedDistDir = resolved.distDir
       jobBackend = resolved.jobBackend
@@ -418,6 +420,7 @@ export function loopZeroPlugin(rootOrOptions?: string | LoopZeroPluginOptions): 
         return runTransformIndexHtml(html, {
           isDevMode: isDevModeRef,
           devtoolsEnabled,
+          devtoolsPosition,
           projectRoot,
         })
       },

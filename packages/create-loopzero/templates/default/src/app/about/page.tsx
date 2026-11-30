@@ -2,7 +2,7 @@ import { Link, Metadata } from 'loopzero/client'
 
 /**
  * An EXAMPLE second route — you're looking at `app/about/page.tsx`, served at `/about`. It exists to show
- * how the app grows past one screen (and how the `Nav` menu links between them). Delete this folder when
+ * how the app grows past one screen (and how the sidebar links to it). Delete this folder when
  * you don't need it — nothing else depends on it.
  *
  * It also demonstrates two LoopZero client primitives: `<Metadata>` (sets the `<title>` / meta tags for
@@ -33,9 +33,9 @@ export default function AboutPage() {
           </li>
         </ul>
         <p className="text-muted-foreground text-sm leading-relaxed">
-          The navigation menu lives in <code>app/components/Nav.tsx</code> — add a link there per
-          screen. See <code>docs/ARCHITECTURE.md</code> § Adding a screen. Delete this page when you
-          don't need it.
+          Links to screens live at the foot of <code>app/components/Sidebar.tsx</code>. Add one
+          there per screen. See <code>docs/ARCHITECTURE.md</code> § Adding a screen. Delete this
+          page when you don't need it.
         </p>
         <p className="text-muted-foreground text-sm leading-relaxed">
           Before you write markup for that screen, look at what is already installed:{' '}

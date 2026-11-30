@@ -48,6 +48,8 @@ interface ResolvedPluginConfig {
   cors: CorsConfig | undefined
   auditLogger: AuditLogger | undefined
   devtoolsEnabled: boolean
+  /** `devtools.position`, written on the injected script tag for the overlay to read. */
+  devtoolsPosition: string | undefined
   // P#3 T1.1 — undefined when config.openapi opt-out; otherwise validated config block
   openapi: ResolvedOpenApi | undefined
   // P#3 T1.1 — distDir resolved relative to projectRoot for openapi-emit output
@@ -72,10 +74,18 @@ const DEFAULT_RESOLVED: ResolvedPluginConfig = {
   cors: undefined,
   auditLogger: undefined,
   devtoolsEnabled: true,
+  devtoolsPosition: undefined,
   openapi: undefined,
   distDir: '.loopzero',
   jobBackend: undefined,
   reservedRoutes: {},
+}
+
+/** `devtools` is `false`, absent, or an object that may name a corner. */
+function devtoolsPositionFromConfig(userConfig: {
+  devtools?: false | { position?: string }
+}): string | undefined {
+  return userConfig.devtools === false ? undefined : userConfig.devtools?.position
 }
 
 export async function resolvePluginConfig(projectRoot: string): Promise<ResolvedPluginConfig> {
@@ -128,6 +138,7 @@ export async function resolvePluginConfig(projectRoot: string): Promise<Resolved
       cors: userConfig.security?.cors,
       auditLogger,
       devtoolsEnabled: userConfig.devtools !== false,
+      devtoolsPosition: devtoolsPositionFromConfig(userConfig),
       openapi: userConfig.openapi,
       distDir: userConfig.distDir,
       jobBackend: jobBackendFromConfig(userConfig),

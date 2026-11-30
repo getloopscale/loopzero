@@ -18368,7 +18368,7 @@
             "dist/agent-handle-<hash>.d.ts#UseAgentStatus"
           ],
           "internals": {
-            "dist/agent-handle-<hash>.d.ts#AgentClientOptions": "interface AgentClientOptions {\n    readonly emitIntervalMs?: number;\n    readonly chatId?: string;\n    readonly initialThread?: readonly WireMessage[];\n}",
+            "dist/agent-handle-<hash>.d.ts#AgentClientOptions": "interface AgentClientOptions {\n    readonly emitIntervalMs?: number;\n    readonly chatId?: string;\n    readonly initialThread?: readonly WireMessage[];\n    chatId?: string;\n}",
             "dist/agent-handle-<hash>.d.ts#AgentClientState": "interface AgentClientState {\n    messages: WireMessage[];\n    thread: WireMessage[];\n    status: UseAgentStatus;\n    error: Error | undefined;\n    pendingApprovals: PendingApproval[];\n}",
             "dist/agent-handle-<hash>.d.ts#AgentTransport": "type AgentTransport = WireTransport & {\n    approve?(approvalId: string, decision: ApprovalDecision): Promise<void>;\n};",
             "dist/agent-handle-<hash>.d.ts#ApprovalDecision": "interface ApprovalDecision {\n    approved: boolean;\n    reason?: string;\n    payload?: unknown;\n}",
@@ -18379,7 +18379,7 @@
         },
         "AgentClientOptions": {
           "tier": "stable",
-          "declaration": "interface AgentClientOptions {\n    readonly emitIntervalMs?: number;\n    readonly chatId?: string;\n    readonly initialThread?: readonly WireMessage[];\n}",
+          "declaration": "interface AgentClientOptions {\n    readonly emitIntervalMs?: number;\n    readonly chatId?: string;\n    readonly initialThread?: readonly WireMessage[];\n    chatId?: string;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -18777,7 +18777,7 @@
           ],
           "internals": {
             "dist/agent-handle-<hash>.d.ts#AgentClient": "declare class AgentClient<TInput = unknown> {\n    #private;\n    constructor(transport: AgentTransport, contextResolver?: () => RequestContext | undefined, options?: AgentClientOptions);\n    get chatId(): string;\n    subscribe: (listener: () => void) => (() => void);\n    getSnapshot: () => AgentClientState;\n    send: (input: TInput) => void;\n    sendAndWait: (input: TInput) => Promise<TurnSettled>;\n    reconnect: () => void;\n    abort: () => void;\n    reset: () => void;\n    approve: (approvalId: string, decision: ApprovalDecision) => Promise<void>;\n}",
-            "dist/agent-handle-<hash>.d.ts#AgentClientOptions": "interface AgentClientOptions {\n    readonly emitIntervalMs?: number;\n    readonly chatId?: string;\n    readonly initialThread?: readonly WireMessage[];\n}",
+            "dist/agent-handle-<hash>.d.ts#AgentClientOptions": "interface AgentClientOptions {\n    readonly emitIntervalMs?: number;\n    readonly chatId?: string;\n    readonly initialThread?: readonly WireMessage[];\n    chatId?: string;\n}",
             "dist/agent-handle-<hash>.d.ts#AgentClientState": "interface AgentClientState {\n    messages: WireMessage[];\n    thread: WireMessage[];\n    status: UseAgentStatus;\n    error: Error | undefined;\n    pendingApprovals: PendingApproval[];\n}",
             "dist/agent-handle-<hash>.d.ts#AgentTransport": "type AgentTransport = WireTransport & {\n    approve?(approvalId: string, decision: ApprovalDecision): Promise<void>;\n};",
             "dist/agent-handle-<hash>.d.ts#ApprovalDecision": "interface ApprovalDecision {\n    approved: boolean;\n    reason?: string;\n    payload?: unknown;\n}",
@@ -18881,7 +18881,7 @@
         },
         "UseAgentOptions": {
           "tier": "stable",
-          "declaration": "interface UseAgentOptions {\n    headers?: Record<string, string>;\n    fetch?: typeof fetch;\n    context?: RequestContext | (() => RequestContext | undefined);\n    initialThread?: readonly WireMessage[];\n}",
+          "declaration": "interface UseAgentOptions {\n    headers?: Record<string, string>;\n    fetch?: typeof fetch;\n    context?: RequestContext | (() => RequestContext | undefined);\n    initialThread?: readonly WireMessage[];\n    chatId?: string;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": ["dist/agent-handle-<hash>.d.ts#RequestContext"],
@@ -18963,7 +18963,7 @@
             "dist/agent-handle-<hash>.d.ts#RequestContext": "interface RequestContext {\n    headers?: Record<string, string>;\n    metadata?: unknown;\n}",
             "dist/agent-handle-<hash>.d.ts#TurnSettled": "interface TurnSettled {\n    readonly status: 'done' | 'error' | 'aborted';\n    readonly text?: string;\n    readonly usage?: {\n        readonly totalTokens?: number;\n    };\n    readonly error?: Error;\n}",
             "dist/agent-handle-<hash>.d.ts#UseAgentStatus": "type UseAgentStatus = 'idle' | 'streaming' | 'done' | 'error';",
-            "dist/client-react.d.ts#UseAgentOptions": "interface UseAgentOptions {\n    headers?: Record<string, string>;\n    fetch?: typeof fetch;\n    context?: RequestContext | (() => RequestContext | undefined);\n    initialThread?: readonly WireMessage[];\n}",
+            "dist/client-react.d.ts#UseAgentOptions": "interface UseAgentOptions {\n    headers?: Record<string, string>;\n    fetch?: typeof fetch;\n    context?: RequestContext | (() => RequestContext | undefined);\n    initialThread?: readonly WireMessage[];\n    chatId?: string;\n}",
             "dist/client-react.d.ts#UseAgentReturn": "interface UseAgentReturn<TInput = unknown, TToolNames extends string = string> {\n    messages: WireMessage[];\n    thread: WireMessage[];\n    status: UseAgentStatus;\n    error: Error | undefined;\n    send: (input: TInput) => void;\n    sendAndWait: (input: TInput) => Promise<TurnSettled>;\n    abort: () => void;\n    reset: () => void;\n    pendingApprovals: PendingApproval[];\n    approve: (approvalId: string, decision: ApprovalDecision) => Promise<void>;\n    reconnect: () => void;\n    readonly __toolNames?: TToolNames;\n}"
           }
         }

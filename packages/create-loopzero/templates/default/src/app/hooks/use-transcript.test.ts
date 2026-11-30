@@ -3,69 +3,84 @@ import { act, renderHook } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 import type { UIMessage } from 'loopzero/client'
 
-// Mock the agent client. Since M46 the store owns the conversation `thread`; the hook is a thin
-// projection, so we drive the mock's `thread`/`status` and assert the hook maps + delegates correctly.
+// Mock the agent client. The framework's store owns the conversation `thread`; the hook is a thin
+// projection, so the mock's `thread` and `status` are driven here and the test asserts what the hook
+// reports and what it passes on.
 const send = vi.fn()
-const resetAgent = vi.fn()
+const abort = vi.fn()
+const approve = vi.fn(() => Promise.resolve())
+const useAgent = vi.fn()
 let agentThread: UIMessage[] = []
 let agentStatus = 'idle'
 vi.mock('loopzero/client', () => ({
-  useAgent: () => ({
-    thread: agentThread,
-    send,
-    status: agentStatus,
-    reset: resetAgent,
-    error: undefined,
-  }),
+  useAgent: (...args: unknown[]) => {
+    useAgent(...args)
+    return {
+      thread: agentThread,
+      send,
+      status: agentStatus,
+      abort,
+      error: undefined,
+      pendingApprovals: [],
+      approve,
+    }
+  },
 }))
 
 const { useChatTranscript } = await import('./use-transcript')
 
-function textOf(part: unknown): string {
-  return (part as { text?: string }).text ?? ''
-}
+const SAVED: UIMessage[] = [
+  { id: 'u-0', role: 'user', parts: [{ type: 'text', text: 'hi' }] },
+  { id: 'a-0', role: 'assistant', parts: [{ type: 'text', text: 'hello there' }] },
+]
 
 describe('useChatTranscript', () => {
-  it('starts warm — the thread is just the greeting, and onlyGreeting is true', () => {
+  it('is empty before the first message', () => {
     agentThread = []
     agentStatus = 'idle'
-    const { result } = renderHook(() => useChatTranscript())
-    expect(result.current.thread).toHaveLength(1)
-    expect(result.current.thread[0].id).toBe('greeting')
-    expect(result.current.onlyGreeting).toBe(true)
+    const { result } = renderHook(() => useChatTranscript('conversation-1', []))
+    expect(result.current.thread).toEqual([])
+    expect(result.current.isEmpty).toBe(true)
   })
 
-  it('sendMessage delegates to the store (which owns appending the user turn)', () => {
+  it('continues the conversation it is given: same id, saved messages', () => {
+    agentThread = SAVED
+    agentStatus = 'idle'
+    const { result } = renderHook(() => useChatTranscript('conversation-1', SAVED))
+    expect(useAgent).toHaveBeenLastCalledWith('/api/agents/chat', {
+      chatId: 'conversation-1',
+      initialThread: SAVED,
+    })
+    expect(result.current.thread).toEqual(SAVED)
+    expect(result.current.isEmpty).toBe(false)
+  })
+
+  it('is not empty while the first reply is on its way', () => {
+    agentThread = []
+    agentStatus = 'streaming'
+    const { result } = renderHook(() => useChatTranscript('conversation-1', []))
+    expect(result.current.isStreaming).toBe(true)
+    expect(result.current.isEmpty).toBe(false)
+  })
+
+  it('sendMessage hands the text to the store, which appends the user turn', () => {
     agentThread = []
     agentStatus = 'idle'
-    const { result } = renderHook(() => useChatTranscript())
+    const { result } = renderHook(() => useChatTranscript('conversation-1', []))
     act(() => result.current.sendMessage('hello'))
     expect(send).toHaveBeenCalledWith({ message: 'hello' })
   })
 
-  it('projects the store thread after the greeting; onlyGreeting is false once a turn exists', () => {
-    agentThread = [
-      { id: 'u-0', role: 'user', parts: [{ type: 'text', text: 'hi' }] },
-      { id: 'a-0', role: 'assistant', parts: [{ type: 'text', text: 'hello there' }] },
-    ]
-    agentStatus = 'done'
-    const { result } = renderHook(() => useChatTranscript())
-    expect(result.current.thread).toHaveLength(3) // greeting + user + assistant
-    expect(result.current.thread[0].id).toBe('greeting')
-    const last = result.current.thread[2]
-    expect(last.role).toBe('assistant')
-    expect(textOf(last.parts[0])).toBe('hello there')
-    expect(result.current.onlyGreeting).toBe(false)
+  it('stop aborts the reply in flight', () => {
+    agentStatus = 'streaming'
+    const { result } = renderHook(() => useChatTranscript('conversation-1', []))
+    act(() => result.current.stop())
+    expect(abort).toHaveBeenCalled()
   })
 
-  it('reset delegates to the store reset and the transcript returns to the greeting', () => {
-    // After reset the store yields an empty thread; the hook must project back to just the greeting.
-    agentThread = []
-    agentStatus = 'idle'
-    const { result } = renderHook(() => useChatTranscript())
-    act(() => result.current.reset())
-    expect(resetAgent).toHaveBeenCalled()
-    expect(result.current.thread).toHaveLength(1)
-    expect(result.current.thread[0].id).toBe('greeting')
+  it('decide answers an approval with the choice made', () => {
+    const { result } = renderHook(() => useChatTranscript('conversation-1', []))
+    act(() => result.current.decide('approval-9', false))
+    expect(approve).toHaveBeenCalledWith('approval-9', { approved: false })
   })
 })

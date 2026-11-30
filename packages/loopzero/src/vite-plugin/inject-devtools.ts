@@ -17,7 +17,11 @@
 export const DEVTOOLS_VIRTUAL_ID = '/@loopzero/devtools/entry.js'
 export const DEVTOOLS_RESOLVED_ID = '\0@loopzero/devtools/entry.js'
 
-const SCRIPT_TAG = `<script type="module" src="${DEVTOOLS_VIRTUAL_ID}"></script>`
+/** `position` is one of four literals validated by the config schema, so it needs no escaping. */
+function scriptTag(position: string | undefined): string {
+  const attribute = position === undefined ? '' : ` data-position="${position}"`
+  return `<script type="module" src="${DEVTOOLS_VIRTUAL_ID}"${attribute}></script>`
+}
 
 interface InjectDevtoolsResult {
   html: string
@@ -27,7 +31,7 @@ interface InjectDevtoolsResult {
 
 export function injectDevtoolsScript(
   html: string,
-  opts: { isDev: boolean; enabled?: boolean },
+  opts: { isDev: boolean; enabled?: boolean; position?: string },
 ): InjectDevtoolsResult {
   // Build mode → no inject
   if (!opts.isDev) return { html, injected: false }
@@ -43,7 +47,10 @@ export function injectDevtoolsScript(
   const headClosePattern = /<\/head\s*>/i
   if (headClosePattern.test(html)) {
     return {
-      html: html.replace(headClosePattern, (match) => `    ${SCRIPT_TAG}\n  ${match}`),
+      html: html.replace(
+        headClosePattern,
+        (match) => `    ${scriptTag(opts.position)}\n  ${match}`,
+      ),
       injected: true,
     }
   }

@@ -1,27 +1,51 @@
-import { type QuickAction } from 'loopzero-ui'
-import { type UIMessage } from 'loopzero/client'
-import { Sparkles } from 'lucide-react'
+import { CalendarClock, FileText, Headset, PenLine, type LucideIcon } from 'lucide-react'
 
 import { AGENT } from '../../shared/agent'
 
 /**
- * Chat UI constants — kept out of the view so the page + components stay declarative (the pattern Vercel's
- * ai-chatbot uses: starter prompts + greeting live in a constants module, not inline in the component).
+ * Chat UI copy, kept out of the view so the page and components stay declarative. Change the
+ * wording here; nothing else needs to move.
  */
 
-/** The model id shown in the streaming indicator (from `agents/chat.ts` via `shared/agent.ts`). */
+/** The model id shown under the composer (from `agents/chat.ts` via `shared/agent.ts`). */
 export const MODEL_NAME = AGENT.model
 
-/** The agent's opening line — so the conversation starts warm instead of empty. */
-export const GREETING: UIMessage = {
-  id: 'greeting',
-  role: 'assistant',
-  parts: [{ type: 'text', text: AGENT.greeting }],
+/** The line the welcome screen opens with. */
+export const WELCOME_HEADLINE = 'How can I help today?'
+
+export interface Starter {
+  id: string
+  /** Shown on the card. */
+  title: string
+  /** The message sent when the card is chosen. Each one is something the agent can answer. */
+  prompt: string
+  icon: LucideIcon
 }
 
-/** Honest starter prompts — each sends a real message the scaffold agent can actually answer. */
-export const STARTERS: QuickAction[] = [
-  { id: 'help', label: 'What can you help me with?', icon: Sparkles },
-  { id: 'haiku', label: 'Write a haiku about TypeScript', icon: Sparkles },
-  { id: 'async', label: 'Explain async/await in one paragraph', icon: Sparkles },
+export const STARTERS: Starter[] = [
+  {
+    id: 'reply',
+    title: 'Answer a customer',
+    prompt:
+      'A customer says their order arrived late and asks for a refund. Write a short, kind reply.',
+    icon: Headset,
+  },
+  {
+    id: 'schedule',
+    title: 'Plan my week',
+    prompt: 'Help me plan this week. Ask what I need to get done, then propose a schedule by day.',
+    icon: CalendarClock,
+  },
+  {
+    id: 'summarize',
+    title: 'Summarize a text',
+    prompt: 'I will paste a text. Summarize it in five bullet points and list any open questions.',
+    icon: FileText,
+  },
+  {
+    id: 'write',
+    title: 'Write a message',
+    prompt: 'Write a short message inviting my team to a 30 minute meeting on Thursday afternoon.',
+    icon: PenLine,
+  },
 ]

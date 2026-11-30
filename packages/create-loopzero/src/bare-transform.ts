@@ -55,7 +55,7 @@ describe('home page', () => {
 `
 
 // --bare ships an unstyled shell: no loopzero-ui Header, no styles.css import. Replaces the default
-// layout (which composes components/Header.tsx + imports loopzero-ui, both dropped by --bare).
+// layout (which composes the sidebar and the top bar and imports loopzero-ui, all dropped by --bare).
 const BARE_LAYOUT = `import { Outlet } from 'react-router'
 
 export default function RootLayout() {
@@ -95,6 +95,15 @@ export function applyBareTransform(targetDir: string, options: BareTransformOpti
       delete pkg.dependencies['lucide-react']
       // The app-chrome kit, imported only by the chat components removed below.
       delete pkg.dependencies['@getloopscale/ui']
+      // What `loopzero-ui` loads to render a reply as Markdown and to highlight its code. With the
+      // chat gone nothing asks for them.
+      delete pkg.dependencies['hast-util-sanitize']
+      delete pkg.dependencies['hast-util-to-jsx-runtime']
+      delete pkg.dependencies['mdast-util-from-markdown']
+      delete pkg.dependencies['mdast-util-gfm']
+      delete pkg.dependencies['mdast-util-to-hast']
+      delete pkg.dependencies['micromark-extension-gfm']
+      delete pkg.dependencies.shiki
     }
     if (pkg.devDependencies) {
       // Tailwind toolchain is only needed by the loopzero-ui-driven default
@@ -142,6 +151,8 @@ export function applyBareTransform(targetDir: string, options: BareTransformOpti
     const p = join(targetDir, dir)
     if (existsSync(p)) rmSync(p, { recursive: true, force: true })
   }
+  // The chat's own stylesheet, imported only by the layout that step 2 replaced.
+  rmSync(join(targetDir, 'src/app/app.css'), { force: true })
 
   // 4. Remove tailwind + postcss config files (toolchain dropped from devDeps)
   const tailwindCfg = join(targetDir, 'tailwind.config.ts')

@@ -100,6 +100,14 @@ export interface UseAgentOptions {
    * when the binding's store is created; later changes do not replace live history.
    */
   initialThread?: readonly UIMessage[]
+  /**
+   * The conversation this binding continues. Absent, a fresh id is drawn and every mount is a new
+   * conversation. The server keeps history by this id, so an app that lists past conversations
+   * stores it next to each one and supplies it here to continue where the user left off. Read once
+   * when the binding's store is created, like `initialThread`: to switch conversation, remount the
+   * component (a `key` does it).
+   */
+  chatId?: string
 }
 
 /**
@@ -141,7 +149,7 @@ export function useAgent<TInput = unknown>(
           const ctx = optionsRef.current.context
           return typeof ctx === 'function' ? ctx() : ctx
         },
-        { initialThread: optionsRef.current.initialThread },
+        { initialThread: optionsRef.current.initialThread, chatId: optionsRef.current.chatId },
       ),
     // bindingIdentity captures api/binding; options resolve live via optionsRef (rebuild would drop messages).
     // eslint-disable-next-line react-hooks/exhaustive-deps
