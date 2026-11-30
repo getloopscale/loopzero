@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - `loopzero-agents/sandbox` exports the types `SandboxTerminal`, `SandboxTerminalOptions` and `E2BPty`, so a backend's optional `openTerminal` can be typed from the LoopZero layer (getloopscale/loopzero-sdk#1614).
+- `useAgent` accepts `chatId`. The server keeps an agent's history under that id, so a client that stores the id can reopen a conversation the agent still remembers.
 
 ### Changed
 
@@ -22,11 +23,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The devtools panel uses the LoopScale mark and the brand palette (ink and paper neutrals with a lime accent) in both themes.
 - The starter page that `create-loopzero` scaffolds uses the same palette, and its buttons set ink text on the lime accent.
 - Nothing answers to the previous names. Update imports, scripts, the config file name, environment variables and the state directory when upgrading; an existing login and session history are not migrated.
+- The chat that `create-loopzero` scaffolds was redrawn. A new chat opens on a welcome screen with the message box in the middle and four suggestions. A sidebar lists past conversations and reopens them, and on a phone it is a drawer. The message box grows with the text and has a Stop button, a tool call is one folded line, and a reply has a copy button.
 
 ### Fixed
 
 - `create-loopzero` run without a terminal and without `--yes` creates the project with the recommended defaults; it used to print the first question, create nothing and exit 0 (#4)
 - A project created by `create-loopzero` installs with npm: the template asked for a `@getloopscale/ui` range that `loopzero-ui` refuses, and the install stopped with `ERESOLVE` (#5)
+- A project created by `create-loopzero` renders replies as Markdown. The template did not install the parser packages that `loopzero-ui` loads, so `###` and `**` showed as text (getloopscale/loopzero-ui#3)
+- Code in a reply uses the dark palette on a dark page in a project created by `create-loopzero` (getloopscale/loopzero-ui#2)
+- The scaffolded chat no longer scrolls sideways at 360px, and the devtools button no longer covers Send.
+- `devtools.position` in `loopzero.config.ts` is applied. The schema accepted the option and nothing read it.
 
 ## [loopzero-agents 17.6.1, create-loopzero 3.3.4, loopzero-host 0.4.1, loopzero-presenter 0.18.3, loopzero 0.87.1] - 2026-11-25
 
