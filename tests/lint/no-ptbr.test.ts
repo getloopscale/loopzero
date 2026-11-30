@@ -72,7 +72,15 @@ const SCAN_ROOTS = ['packages', 'tests']
  * Loanwords English legitimately borrows with their diacritics. `façade` is a
  * locked term of the architecture vocabulary ("Agent façade"), so it is not a violation.
  */
-const WORD_ALLOWLIST = new Set(['façade', 'façades', 'naïve', 'café', 'résumé'])
+const WORD_ALLOWLIST = new Set([
+  'façade',
+  'façades',
+  'naïve',
+  'café',
+  'résumé',
+  // The Swedish label the LoopClaw changelog quotes to show what its language switch displays.
+  'inställningar',
+])
 
 /** Files exempt from the scan, relative to the repository root. */
 /** B-065 — every CHANGELOG, root or per package. Released entries are immutable (Rule 6). */
@@ -537,5 +545,69 @@ describe('codebase is English-only (no PT-BR)', () => {
       line: o.line + start,
     }))
     expect(offenders).toEqual([])
+  })
+
+  /**
+   * The root file is not the only draft. Each application keeps its own `[Unreleased]` section, and
+   * a package's changelog is written by changesets from the pending files in `.changeset/`, so those
+   * files are the draft of every package entry. Both freeze into a released record at the next
+   * version cut, which is the same reason the root section is scanned. Until this covered them,
+   * Portuguese entries reached the released sections of five repositories (getloopscale/loopzero#12).
+   */
+  it("each application's CHANGELOG [Unreleased] section carries no Portuguese", async () => {
+    // english-only: the gate must name what it detects
+    const apps = (await readdir(join(REPO_ROOT, 'apps'), { withFileTypes: true }))
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => `apps/${entry.name}/CHANGELOG.md`)
+    const scanned: string[] = []
+    const offenders: Offender[] = []
+
+    for (const rel of apps) {
+      let text: string
+      try {
+        text = await readFile(join(REPO_ROOT, rel), 'utf8')
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') continue
+        throw error
+      }
+      const lines = text.split('\n')
+      const start = lines.findIndex((l) => l.startsWith('## [Unreleased]'))
+      if (start === -1) continue
+      const after = lines.slice(start + 1).findIndex((l) => l.startsWith('## '))
+      const end = after === -1 ? lines.length : start + 1 + after
+      scanned.push(rel)
+      offenders.push(
+        ...scanText(rel, lines.slice(start, end).join('\n')).map((o) => ({
+          ...o,
+          line: o.line + start,
+        })),
+      )
+    }
+
+    // Non-vacuity floor: with no application section found, the loop above scans nothing.
+    expect(scanned.length, 'no apps/*/CHANGELOG.md has an `[Unreleased]` section').toBeGreaterThan(
+      0,
+    )
+    expect(offenders).toEqual([])
+  })
+
+  it('pending changesets carry no Portuguese', async () => {
+    // english-only: the gate must name what it detects
+    // The directory must exist; having no pending changeset in it is the normal state after a cut.
+    const entries = await readdir(join(REPO_ROOT, '.changeset'))
+    const pending = entries.filter((name) => name.endsWith('.md') && name !== 'README.md')
+    const offenders: Offender[] = []
+    for (const name of pending) {
+      const rel = `.changeset/${name}`
+      offenders.push(...scanText(rel, await readFile(join(REPO_ROOT, rel), 'utf8')))
+    }
+    expect(offenders).toEqual([])
+  })
+
+  it('reads a changeset written in Portuguese as an offender', () => {
+    // english-only: the gate must name what it detects
+    const changeset =
+      "---\n'loopzero': patch\n---\n\nA sessão não era retomada depois da reconexão.\n" // english-only: the gate must name what it detects
+    expect(scanText('.changeset/example.md', changeset)).toHaveLength(1)
   })
 })
