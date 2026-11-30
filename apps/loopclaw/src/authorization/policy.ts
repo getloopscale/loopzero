@@ -74,6 +74,18 @@ const UNAUTHENTICATED_BECAUSE = {
   tlon_urbit: null,
   // The Twilio signature proves the request came from Twilio, not who sent the text.
   sms: 'the caller id of a text message',
+  // OC-10. These six are the ones whose gateway descriptor declares `senderIdentity: 'authenticated'`.
+  feishu_lark: null,
+  synology_chat: null,
+  twitch: null,
+  zalo_personal: null,
+  clickclack: null,
+  buzz: null,
+  // The three below declare none, so their senders can chat and can never be an owner. A nick is
+  // whoever took it first; the other two packages make no claim about the id they pass on.
+  irc: 'the nick of an IRC message',
+  nextcloud_talk: 'the actor id of a Nextcloud Talk message',
+  nostr: 'the author key of a Nostr event',
 } as const satisfies Record<SupportedPlatform, string | null>
 const PLATFORMS = Object.keys(UNAUTHENTICATED_BECAUSE) as SupportedPlatform[]
 const DM_POLICIES: readonly DmPolicy[] = ['pairing', 'allowlist', 'open', 'disabled']

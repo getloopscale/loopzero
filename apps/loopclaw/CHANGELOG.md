@@ -10,6 +10,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 `loopzero-sdk` or the framework packages rather than here. Those carry the repository name.
 
 ## [Unreleased]
+- Nine more chat platforms start from their own variables: IRC, Nextcloud Talk, Nostr, Feishu/Lark, Synology Chat, Twitch, Zalo Personal, ClickClack and Buzz (parity row OC-10). An IRC, Nextcloud Talk or Nostr sender can chat and is never an owner, because those adapters do not declare the sender authenticated. The nine have unit coverage only, and their packages are not on npm yet, so an install from npm fails until they are published.
 - `loopclaw backup --live` no longer fails when the running instance renames a temporary file away during the copy (#19, fixed in `loopzero-host`).
 - The parity ledger records eleven rows as verified on 2026-11-30: OC-35, OC-54, OC-72, OC-84, OC-85, OC-87, OC-89, OC-98, OC-99, OC-116 and H-4. Open rows went from 58 to 51.
 - New live checks: `/compact` (OC-53), pruned tool results (OC-54), the skills registry (OC-72), standing orders (OC-87) and the MCP relay (OC-116). The backup check turns transcripts on and memory off, and accepts an HTTPS target signed by a test certificate through `NODE_EXTRA_CA_CERTS`.

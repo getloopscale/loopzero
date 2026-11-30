@@ -1,7 +1,7 @@
 # LoopClaw
 
 A personal AI assistant that lives where its user already writes: one agent answering on Telegram,
-Discord, Slack, Matrix, Mattermost, e-mail, LINE, WhatsApp, Microsoft Teams, Google Chat, Signal, iMessage, Raft, X (Twitter), WeChat, WeCom, Yuanbao, QQ Bot, Zalo and SMS.
+Discord, Slack, Matrix, Mattermost, e-mail, LINE, WhatsApp, Microsoft Teams, Google Chat, Signal, iMessage, Raft, X (Twitter), WeChat, WeCom, Yuanbao, QQ Bot, Zalo, SMS, IRC, Nextcloud Talk, Nostr, Feishu/Lark, Synology Chat, Twitch, Zalo Personal, ClickClack and Buzz.
 
 ## Install
 
@@ -224,8 +224,17 @@ otherwise startup skips it and prints `<platform>: not configured (missing ...)`
 | Zalo Official Account | `ZALO_APP_ID`, `ZALO_OA_SECRET_KEY`, `ZALO_ACCESS_TOKEN` (expires; supply a fresh one) | webhook `/webhooks/zalo` |
 | X (Twitter)                        | `X_USER_ID`, `X_USERNAME`, `X_CLIENT_ID`, `X_CLIENT_SECRET`, `X_REFRESH_TOKEN`, `X_ALLOW_FROM` (comma list of handles or user ids); optional `X_BEARER_TOKEN`, `X_GUEST_DAILY_LIMIT`. Public replies only; no DMs, likes or media | none (polls the X API; the rotated refresh token is kept in `x-refresh-token` under `STATE_DIR`) |
 | SMS (Twilio)                       | `SMS_TWILIO_ACCOUNT_SID`, `SMS_TWILIO_AUTH_TOKEN`, `SMS_TWILIO_FROM_NUMBER`, `SMS_PUBLIC_URL`                                                                                                                                                                                                                                                          | webhook `/webhooks/sms`                              |
+| IRC | `IRC_HOST`, `IRC_NICK`, `IRC_CHANNELS`; optional `IRC_PORT`, `IRC_TLS`, `IRC_PASSWORD`, `IRC_SASL_ACCOUNT`, `IRC_SASL_PASSWORD`. A nick is not an authenticated sender, so an IRC sender is never an owner |
+| Nextcloud Talk | `NEXTCLOUD_TALK_BASE_URL`, `NEXTCLOUD_TALK_SECRET` (40 to 128 characters); optional `NEXTCLOUD_TALK_PORT`, `NEXTCLOUD_TALK_PATH`. The adapter serves its own listener. A sender is never an owner |
+| Nostr | `NOSTR_SECRET_KEY`, `NOSTR_RELAYS`; optional `NOSTR_IGNORE_BEFORE`. A sender is never an owner |
+| Feishu / Lark | `FEISHU_LARK_APP_ID`, `FEISHU_LARK_APP_SECRET`; optional `FEISHU_LARK_DOMAIN` |
+| Synology Chat | `SYNOLOGY_CHAT_BOT_TOKEN`, `SYNOLOGY_CHAT_INCOMING_URL`; optional `SYNOLOGY_CHAT_PORT`, `SYNOLOGY_CHAT_PATH` |
+| Twitch | `TWITCH_ACCESS_TOKEN`, `TWITCH_BOT_USER_ID`, `TWITCH_BROADCASTER_USER_IDS`; optional `TWITCH_EVENT_SUB_URL` |
+| Zalo Personal | `ZALO_PERSONAL_CREDENTIALS` (the credentials JSON of a logged-in session) |
+| ClickClack | `CLICKCLACK_BASE_URL`, `CLICKCLACK_TOKEN`, `CLICKCLACK_WORKSPACE_ID`, `CLICKCLACK_BOT_USER_ID` |
+| Buzz | `BUZZ_BASE_URL`, `BUZZ_TOKEN`, `BUZZ_WORKSPACE_ID`, `BUZZ_BOT_USER_ID` |
 
-Names in the table omit the `LOOPCLAW_` prefix.
+Names in the table omit the `LOOPCLAW_` prefix. The last nine rows have unit coverage only: none has been run against its platform.
 
 ### Webhooks need a public URL
 
@@ -1071,7 +1080,7 @@ instance too.
 Both commands, and every start, take `<state directory>.instance.lock`, beside the state directory,
 which names the process holding it. A start while a backup or a restore runs is refused naming that
 process, and so is a backup of a running instance. A lock left by a process that is gone is taken
-over. Snapshots of a running instance and offsite copies are not built (B-713).
+over. A running instance is backed up with `--live`, described below.
 
 ## Fetched content and configured values
 
@@ -1130,8 +1139,8 @@ Without a target, backup and restore continue to use local directories.
 The credential-gated `tests/live/backup.live.test.ts` checks model recall after a
 running instance uploads and a new instance restores from offsite. It requires
 `LOOPCLAW_LIVE=1`, a named `LOOPCLAW_MODEL`, its API key, and a fresh
-`LOOPCLAW_BACKUP_TARGET` (plus its token if needed); without the target the test skips and says why. OC-99 remains open until that
-check is actually run and the model and passing result are recorded in the ledger.
+`LOOPCLAW_BACKUP_TARGET` (plus its token if needed); without the target the test skips and says why. It passed on
+2026-11-30 against an HTTPS store on loopback, and the ledger row OC-99 records the model.
 
 Telegram voice notes can receive spoken replies when
 `LOOPCLAW_VOICE_OPENAI_API_KEY` is set alongside the existing Telegram and chat

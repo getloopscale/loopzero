@@ -114,6 +114,15 @@ describe('resolvePlatforms', () => {
       'zalo',
       'tlon_urbit',
       'sms',
+      'irc',
+      'nextcloud_talk',
+      'nostr',
+      'feishu_lark',
+      'synology_chat',
+      'twitch',
+      'zalo_personal',
+      'clickclack',
+      'buzz',
     ])
   })
 

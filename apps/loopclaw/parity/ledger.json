@@ -37,7 +37,13 @@
   },
   {
     "id": "OC-10",
-    "status": "open"
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/more-platforms.test.ts",
+      "test": "all nine run side by side from one environment, each with its own adapter"
+    },
+    "verified_on": "2026-11-30",
+    "note": "Every platform of the row has its adapter wired: LINE, Mattermost, Tlon/Urbit, Zalo and SMS were already, and IRC, Nextcloud Talk, Nostr, Feishu/Lark, Synology Chat, Twitch, Zalo Personal, ClickClack and Buzz are now. The check is offline: it reads each one from its variables and builds its adapter. None of the nine was run against its platform, and their packages are not on npm yet."
   },
   {
     "id": "OC-11",

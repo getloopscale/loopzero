@@ -4,9 +4,8 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 /**
- * AC-010 (B-400 FR-011): only a row whose whole capability shipped is `shipped`. OC-97 (usage and
- * cost) is, with its live check named beside it; OC-98 and OC-99 keep their unbuilt halves (log
- * export, Prometheus and anonymous telemetry in B-712; offsite snapshots in B-713) and stay open.
+ * Only a row whose whole capability shipped is `shipped`, and each names the live check that proved
+ * it. OC-97 (usage and cost), OC-98 (telemetry) and OC-99 (backup, local and offsite) are.
  */
 interface Row {
   readonly id: string
@@ -20,14 +19,17 @@ const rows = JSON.parse(readFileSync(join(APP, 'parity', 'ledger.json'), 'utf8')
 const row = (id: string): Row | undefined => rows.find((entry) => entry.id === id)
 
 describe('the usage, telemetry and backup rows of the parity ledger', () => {
-  it('OC-97 is shipped with the usage live check; OC-98 and OC-99 are open', () => {
-    const usage = row('OC-97')
-    expect(usage?.status).toBe('shipped')
-    expect(usage?.check?.path).toBe('apps/loopclaw/tests/live/usage.live.test.ts')
-    const live = readFileSync(join(APP, 'tests', 'live', 'usage.live.test.ts'), 'utf8')
-    expect(live).toContain(`it(${JSON.stringify(usage?.check?.test)}`)
-    expect(usage?.verified_on).toMatch(/^\d{4}-\d{2}-\d{2}$/)
-    expect(row('OC-98')?.status).toBe('open')
-    expect(row('OC-99')?.status).toBe('open')
+  it.each([
+    ['OC-97', 'usage.live.test.ts'],
+    ['OC-98', 'telemetry.live.test.ts'],
+    ['OC-99', 'backup.live.test.ts'],
+  ])('%s is shipped with a live check in %s', (id, file) => {
+    const entry = row(id)
+    expect(entry?.status).toBe('shipped')
+    expect(entry?.check?.path).toBe(`apps/loopclaw/tests/live/${file}`)
+    const live = readFileSync(join(APP, 'tests', 'live', file), 'utf8')
+    expect(entry?.check?.test).toBeTruthy()
+    expect(live).toContain(entry?.check?.test)
+    expect(entry?.verified_on).toMatch(/^\d{4}-\d{2}-\d{2}$/)
   })
 })

@@ -2,27 +2,36 @@ import { join } from 'node:path'
 
 import { configFromEnv } from 'loopzero-gateway'
 import type { ChannelDescriptor, EnvOptions, EnvConfig, PlatformName } from 'loopzero-gateway'
+import { buzzChannel } from 'loopzero-gateway-buzz'
+import { clickclackChannel } from 'loopzero-gateway-clickclack'
 import { discordChannel } from 'loopzero-gateway-discord'
 import { emailChannel } from 'loopzero-gateway-email'
+import { feishuLarkChannel } from 'loopzero-gateway-feishu-lark'
 import { googleChatChannel } from 'loopzero-gateway-google-chat'
 import { imessageChannel } from 'loopzero-gateway-imessage'
+import { ircChannel } from 'loopzero-gateway-irc'
 import { lineChannel } from 'loopzero-gateway-line'
 import { matrixChannel } from 'loopzero-gateway-matrix'
 import { mattermostChannel } from 'loopzero-gateway-mattermost'
+import { nextcloudTalkChannel } from 'loopzero-gateway-nextcloud-talk'
+import { nostrChannel } from 'loopzero-gateway-nostr'
 import { qqChannel } from 'loopzero-gateway-qq'
 import { raftChannel } from 'loopzero-gateway-raft'
 import { signalChannel } from 'loopzero-gateway-signal'
 import { slackChannel } from 'loopzero-gateway-slack'
 import { smsChannel } from 'loopzero-gateway-sms'
+import { synologyChatChannel } from 'loopzero-gateway-synology-chat'
 import { teamsChannel } from 'loopzero-gateway-teams'
 import { telegramChannel } from 'loopzero-gateway-telegram'
 import { tlonUrbitChannel } from 'loopzero-gateway-tlon-urbit'
+import { twitchChannel } from 'loopzero-gateway-twitch'
 import { wechatChannel } from 'loopzero-gateway-wechat'
 import { wecomChannel } from 'loopzero-gateway-wecom'
 import { whatsappChannel } from 'loopzero-gateway-whatsapp'
 import { xChannel } from 'loopzero-gateway-x'
 import { yuanbaoChannel } from 'loopzero-gateway-yuanbao'
 import { zaloChannel } from 'loopzero-gateway-zalo'
+import { zaloPersonalChannel } from 'loopzero-gateway-zalo-personal'
 
 import { LoopClawConfigError } from '../control-plane/errors.js'
 
@@ -101,18 +110,34 @@ const CHANNELS: Readonly<Record<SupportedPlatform, ChannelSpec>> = {
       fromNumber: 'SMS_TWILIO_FROM_NUMBER',
     },
   },
+  // OC-10: the gateway's further adapters. Each reads its required keys first, in the order they are
+  // reported missing, then the optional ones; only the descriptor's secret fields are masked, since
+  // a nick, a channel list or a relay URL in the output is what the operator needs to read.
+  irc: {
+    descriptor: ircChannel,
+    keys: ['host', 'nick', 'channels', 'port', 'tls', 'username', 'realname', 'password', 'saslAccount', 'saslPassword'],
+    mask: 'secret',
+  },
+  nextcloud_talk: { descriptor: nextcloudTalkChannel, keys: ['baseUrl', 'secret', 'port', 'path'], mask: 'secret' },
+  nostr: { descriptor: nostrChannel, keys: ['secretKey', 'relays', 'ignoreBefore'], mask: 'secret' },
+  feishu_lark: { descriptor: feishuLarkChannel, keys: ['appId', 'appSecret', 'domain'], mask: 'secret' },
+  synology_chat: { descriptor: synologyChatChannel, keys: ['botToken', 'incomingUrl', 'path', 'port'] },
+  twitch: { descriptor: twitchChannel, keys: ['accessToken', 'botUserId', 'broadcasterUserIds', 'eventSubUrl'], mask: 'secret' },
+  zalo_personal: { descriptor: zaloPersonalChannel, keys: ['credentials'] },
+  clickclack: { descriptor: clickclackChannel, keys: ['baseUrl', 'token', 'workspaceId', 'botUserId'], mask: 'secret' },
+  buzz: { descriptor: buzzChannel, keys: ['baseUrl', 'token', 'workspaceId', 'botUserId'], mask: 'secret' },
 }
 
 /**
- * The platforms LoopClaw can run. `PlatformName` also lists the gateway's other platforms (IRC,
- * ...), which have no adapter package here, so every map keyed by all platforms is keyed by this
- * instead: adding a platform to the table above is what makes those maps demand a decision.
+ * The platforms LoopClaw can run. Every map keyed by all platforms is keyed by this, so adding a
+ * platform to the table above is what makes those maps demand a decision.
  */
 export type SupportedPlatform = Extract<
   PlatformName,
   | 'telegram' | 'discord' | 'slack' | 'matrix' | 'mattermost' | 'email' | 'line' | 'whatsapp' | 'teams'
   | 'google_chat' | 'signal' | 'imessage' | 'raft' | 'x' | 'wechat' | 'wecom' | 'yuanbao' | 'qq' | 'zalo'
-  | 'tlon_urbit' | 'sms'
+  | 'tlon_urbit' | 'sms' | 'irc' | 'nextcloud_talk' | 'nostr' | 'feishu_lark' | 'synology_chat' | 'twitch'
+  | 'zalo_personal' | 'clickclack' | 'buzz'
 >
 
 /** What `descriptorFor` hands `createChannels`: the platform's descriptor, variant chosen. */
