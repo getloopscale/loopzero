@@ -229,6 +229,8 @@ export {
   type ApprovalDecision,
   type ApprovalGateOptions,
 } from './auth/approval-gate.js'
+/** A `reviewer` for the gate that asks a model about one shell command and approves nothing it is unsure of. */
+export { createModelCommandReviewer, type CommandVerdict } from './auth/command-reviewer.js'
 export {
   createJsonlLedger,
   type ApprovalLedger,

@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-agents/auth` exports `createModelCommandReviewer`, a `reviewer` for `createApprovalGate` that asks a model about one shell command. Any answer other than `allow` or `deny` leaves the decision to the person.
 - `loopzero-agents/tools` exports `skillWriteTool`, `SkillWorkshop`, `skillShelf`, `modelExampleRunner` and `learnPrompt`: a tool an agent writes a skill for itself with. The skill is saved to a skills folder only after its example, answered by a model that has just the draft's instructions, contains the expected text.
 - `loopzero-agents/sandbox` exports the types `SandboxTerminal`, `SandboxTerminalOptions` and `E2BPty`, so a backend's optional `openTerminal` can be typed from the LoopZero layer (getloopscale/loopzero-sdk#1614).
 - `useAgent` accepts `chatId`. The server keeps an agent's history under that id, so a client that stores the id can reopen a conversation the agent still remembers.

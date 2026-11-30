@@ -60,6 +60,7 @@ import { processSecrets } from './secrets.js'
 import {
   builtinSecretStores,
   createJsonlLedger,
+  createModelCommandReviewer,
   resolveSecretRefs,
   type SecretStore,
 } from 'loopzero-agents/auth'
@@ -332,6 +333,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
         const gate = execApprovalFor(
           { ...options.execApproval, ...execChat.options },
           policy.stateDir,
+          options.env,
         )
         chatGate = gate === undefined ? [] : [execApprovalPlugin(gate)]
       }
@@ -618,9 +620,39 @@ function startToolSettings(options: StartOptions, policy: AuthorizationPolicy): 
 function execApprovalFor(
   given: LoopClawOptions['execApproval'],
   stateDir: string | undefined,
+  env: Readonly<Record<string, string | undefined>>,
 ): ExecApprovalOptions | undefined {
   if (stateDir === undefined) return undefined
-  return { ...given, store: createExecApprovalStore(stateDir), ledger: createJsonlLedger(stateDir) }
+  const reviewer = given?.reviewer ?? execReviewerFor(env)
+  return {
+    ...given,
+    ...(reviewer === undefined ? {} : { reviewer }),
+    store: createExecApprovalStore(stateDir),
+    ledger: createJsonlLedger(stateDir),
+  }
+}
+
+/**
+ * `LOOPCLAW_EXEC_REVIEWER=on` (OC-78): a model looks at a command no saved approval covers before
+ * the person is asked. It runs on a fresh agent with no tool and no history, and only a plain
+ * `allow` or `deny` decides; anything else goes to the person as before. Off by default.
+ */
+export function execReviewerFor(env: Readonly<Record<string, string | undefined>>): ExecApprovalOptions['reviewer'] {
+  const value = env.LOOPCLAW_EXEC_REVIEWER?.trim().toLowerCase() ?? ''
+  if (value === '' || value === 'off') return undefined
+  if (value !== 'on') {
+    throw new LoopClawConfigError('LOOPCLAW_EXEC_REVIEWER must be "on" or "off"', { variable: 'LOOPCLAW_EXEC_REVIEWER' })
+  }
+  return createModelCommandReviewer(async (prompt) => {
+    const agent = await createSdkChannelAgentFactory(env)()
+    try {
+      const outcome = await (await agent.send(prompt)).wait()
+      if (outcome.status !== 'finished') throw new Error(`the review ended ${outcome.status}`)
+      return String(outcome.result ?? '')
+    } finally {
+      await (agent as Partial<AsyncDisposable>)[Symbol.asyncDispose]?.()
+    }
+  })
 }
 
 /** The store of `policy.stateDir`, or none without one. Throws on a state file it cannot read. */
@@ -999,7 +1031,7 @@ async function startComposed(
       ...(userWorkflows?.tools ?? []),
       ...peerTools(a2a.peers),
     ]
-    const execApproval = execApprovalFor(options.execApproval, policy.stateDir)
+    const execApproval = execApprovalFor(options.execApproval, policy.stateDir, options.env)
     const controlExtras = (): CustomTool[] => [
       ...extraTools(),
       ...relayToolsFor(),

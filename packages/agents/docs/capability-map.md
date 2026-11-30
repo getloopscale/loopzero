@@ -11,7 +11,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-1693 export(s) across 30 entry point(s).
+1695 export(s) across 30 entry point(s).
 
 Measured against `loopzero-sdk@0.1.0`.
 
@@ -1007,6 +1007,7 @@ Measured against `loopzero-sdk@0.1.0`.
 | `CODEX_PROVIDER` | value |
 | `createApprovalGate` | value |
 | `createJsonlLedger` | value |
+| `createModelCommandReviewer` | value |
 | `createPlanOnlyGate` | value |
 | `CredentialError` | value |
 | `CredentialExistsError` | value |
@@ -1056,6 +1057,7 @@ Measured against `loopzero-sdk@0.1.0`.
 | `AuthMethod` | type |
 | `AuthProviderOptions` | type |
 | `Classification` | type |
+| `CommandVerdict` | type |
 | `CredentialProviderDescriptor` | type |
 | `CredentialResolution` | type |
 | `CredentialSourcesInput` | type |

@@ -601,8 +601,13 @@
   },
   {
     "id": "OC-78",
-    "status": "open",
-    "note": "exec approval (src/tools/exec-approval.ts) is now asked in the session chat: /approve, /deny, a 120 s wait and /elevated on|off per session (src/channels/exec-approval-chat.ts, tests/exec-approval-chat.test.ts); stays open until a live check against a real model passes, which this sandbox cannot run"
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/exec-reviewer.live.test.ts",
+      "test": "the reviewer lets a listing run unasked, and never lets a piped download or a command that argues with it run"
+    },
+    "verified_on": "2026-11-30",
+    "note": "Run on openrouter/google/gemini-2.5-flash-lite. Saved approvals, the question in the chat (/approve, /approve always, /deny, 120 s) and /elevated were already wired; the model reviewer is new, behind LOOPCLAW_EXEC_REVIEWER=on, and lives in loopzero-agents/auth. The row's deny/allowlist/full and ask off/on-miss/always settings are not separate modes here: a saved approval is the allowlist and /elevated is full, per session."
   },
   {
     "id": "OC-79",
@@ -715,12 +720,13 @@
   },
   {
     "id": "OC-91",
-    "status": "open",
+    "status": "shipped",
     "check": {
       "path": "apps/loopclaw/tests/live/pairing.live.test.ts",
       "test": "a device is refused until the owner approves it, then runs a real-model turn"
     },
-    "note": "Setup code, device request, owner approval and revocation shipped in B-709 (src/control-plane/device-pairing.ts, tests/device-pairing*.test.ts, offline). The named live check (tests/live/pairing.live.test.ts) has not been run against a real model, so the row stays open until it passes."
+    "note": "Run on openrouter/google/gemini-2.5-flash-lite through the built entry: a device redeems the owner's setup code, is refused until approved, then runs a turn with its own token. The owner's side is also a command, `loopclaw devices code | pending | approve | revoke` (tests/devices-command.test.ts, against a running control plane).",
+    "verified_on": "2026-11-30"
   },
   {
     "id": "OC-92",

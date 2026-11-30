@@ -1032,6 +1032,38 @@ stay off until you set `LOOPCLAW_IMPORTED_MCP=on`; any other value stops the sta
 on, the start refuses an imported stdio command, cwd or script argument the sandboxed shell could
 write. Imported env and header values are masked in the output, and two imports never run at once.
 
+## Approving shell commands
+
+With a state directory set, a shell command the agent wants to run in an owner's chat is held
+until someone decides. A command approved with `/approve always` is saved and runs from then on.
+Any other command is put to the owner in the chat that asked for it: `/approve` runs it once,
+`/deny` or 120 s of silence refuses it, and `/elevated on` waives the question for that session.
+
+`LOOPCLAW_EXEC_REVIEWER=on` puts a model between the saved approvals and the owner. It sees the
+command on an agent with no tool and no history, and answers one word. `allow` runs the command
+without asking and `deny` refuses it; any other answer, or a model that fails, sends the question
+to the owner as before. Each decision is written to the approval ledger in the state directory
+with who made it. The reviewer is off by default, since a model that says `allow` runs a command
+nobody looked at.
+
+## Pair a device
+
+A second machine can reach the instance without the owner's control token. Pairing needs
+`LOOPCLAW_STATE_DIR` and `LOOPCLAW_CONTROL_TOKEN` on the instance; without either it is off.
+
+On the instance's host, with `LOOPCLAW_CONTROL_TOKEN` and `LOOPCLAW_PORT` set as the instance has them:
+
+```bash
+loopclaw devices code            # prints a one-time setup code
+loopclaw devices pending         # the devices that redeemed a code and wait: <id>  <name>
+loopclaw devices approve <id>
+loopclaw devices revoke <id>     # closes the device's connection and refuses its token from then on
+```
+
+On the device, `loopclaw worker pair <control url> <setup code> [--name <n>]` redeems the code with
+a token the device makes for itself. The token opens `/control` only after `approve`, and approved
+devices are kept in `devices.json` under the state directory.
+
 ## Skills the agent writes
 
 In an owner's direct message the agent has a `skill_write` tool, and `/learn [what]` asks it to

@@ -172,6 +172,8 @@ const USAGE = `usage: loopclaw <command>
                             download, verify (sha256) and install a registry skill into <LOOPCLAW_WORKSPACE>/skills/<name>
   loopclaw skills publish <dir>
                             upload a skill folder (SKILL.md with name, description, version) to LOOPCLAW_SKILLS_REGISTRY with LOOPCLAW_SKILLS_TOKEN
+  loopclaw devices code | pending | approve <id> | revoke <id>
+                            issue a one-time setup code for worker pair, list the devices waiting, approve or revoke one
   loopclaw worker pair <control url> <setup code> [--name <n>] [--inference worker|gateway] | run <message> | status
                             pair this device as a worker; with inference worker its model calls run here and log in worker.log
   loopclaw call <number> --message <text>
@@ -554,6 +556,7 @@ const COMMANDS: Readonly<Record<string, Command>> = {
     }
   },
   worker: async (args, io) => (await import('./worker/worker.js')).workerCommand(args, io),
+  devices: async (args, io) => (await import('./control-client/devices-command.js')).devicesCommand(args, io),
   path: (args, io) => pathCommand(args, io),
   whatsapp: whatsappCommand,
   tui: tuiCommand,
