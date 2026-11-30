@@ -543,7 +543,8 @@ describe('generated Deno cron entry, executed', () => {
     // eslint-disable-next-line sonarjs/no-os-command-from-path -- optional dev tool lookup
     if (spawnSync('deno', ['--version']).status === 0) {
       // eslint-disable-next-line sonarjs/no-os-command-from-path -- optional dev tool
-      expect(spawnSync('deno', ['check', entry], { encoding: 'utf8' }).status).toBe(0)
+      const checked = spawnSync('deno', ['check', entry], { encoding: 'utf8' })
+      expect(checked.status, checked.stderr).toBe(0)
     }
   })
 })

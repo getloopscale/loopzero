@@ -70,6 +70,22 @@ describe('LOOPCLAW_MEMORY_BACKEND', () => {
     expect(() => memoryBackendName({ LOOPCLAW_MEMORY_BACKEND: 'nope' })).toThrow(/must be one of/)
   })
 
+  it('loopmem needs LOOPMEM_URL and hands the adapter the URL and the key, which is optional', async () => {
+    expect(() => memoryBackend({ LOOPCLAW_MEMORY_BACKEND: 'loopmem' })).toThrow(/LOOPMEM_URL/)
+    const made: unknown[] = []
+    const importer = (specifier: string) =>
+      Promise.resolve(
+        specifier === 'loopzero-memory-loopmem'
+          ? { loopmemMemory: (options: unknown) => (made.push(options), { kind: 'memory', name: 'loopmem' }) }
+          : {},
+      )
+    const keyed = memoryBackend({ LOOPCLAW_MEMORY_BACKEND: 'loopmem', LOOPMEM_URL: ' http://127.0.0.1:8080 ', LOOPMEM_API_KEY: 'k' }, importer)
+    expect(keyed).toMatchObject({ name: 'loopmem', mirrored: true })
+    expect((await keyed?.agentOptions())?.plugins).toHaveLength(1)
+    await memoryBackend({ LOOPCLAW_MEMORY_BACKEND: 'loopmem', LOOPMEM_URL: 'http://mem.internal' }, importer)?.agentOptions()
+    expect(made).toEqual([{ baseUrl: 'http://127.0.0.1:8080', apiKey: 'k' }, { baseUrl: 'http://mem.internal' }])
+  })
+
   it('needs the backend key', () => {
     expect(() => memoryBackend({ LOOPCLAW_MEMORY_BACKEND: 'mem0' })).toThrow(/MEM0_API_KEY/)
   })

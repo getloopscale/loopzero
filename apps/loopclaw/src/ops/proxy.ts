@@ -27,7 +27,8 @@ export interface ProxyIo {
   readonly signals?: { on(signal: 'SIGINT' | 'SIGTERM', listener: () => void): unknown }
 }
 
-const USAGE = 'loopclaw proxy: expected validate [--proxy-url <url>] [--target <host:port>] | start [--port <n>] | sessions'
+const USAGE =
+  'loopclaw proxy: expected validate [--proxy-url <url>] [--target <host:port>] | start [--port <n>] | sessions'
 const DEFAULT_TARGET = 'api.openai.com:443'
 const TIMEOUT_MS = 5000
 
@@ -38,7 +39,9 @@ export function capturePath(env: NodeJS.ProcessEnv, homeDir: string): string {
 
 /** Routes this process's `fetch` through the debug proxy if set, else the operator proxy. */
 export function applyProxyEnvironment(env: NodeJS.ProcessEnv): string | undefined {
-  const variable = env.LOOPCLAW_DEBUG_PROXY_URL?.trim() ? 'LOOPCLAW_DEBUG_PROXY_URL' : 'LOOPCLAW_PROXY_URL'
+  const variable = env.LOOPCLAW_DEBUG_PROXY_URL?.trim()
+    ? 'LOOPCLAW_DEBUG_PROXY_URL'
+    : 'LOOPCLAW_PROXY_URL'
   return applyOutboundProxy(env, { variable }).installed ? env[variable]!.trim() : undefined
 }
 
@@ -63,7 +66,10 @@ async function checkProxy(proxyUrl: string, target: string): Promise<Validation>
   const shown = shownProxy(proxyUrl)
   if (result.ok) return { ok: true, message: `${shown} is reachable and tunnels to ${target}` }
   if (result.reason === 'connect_refused')
-    return { ok: false, message: `${shown} is reachable but refused the tunnel to ${target} (HTTP ${result.statusCode ?? '?'})` }
+    return {
+      ok: false,
+      message: `${shown} is reachable but refused the tunnel to ${target} (HTTP ${result.statusCode ?? '?'})`,
+    }
   return { ok: false, message: `${shown}: ${result.message}` }
 }
 
@@ -77,7 +83,11 @@ export interface Capture {
 export function startCaptureProxy(file: string, port: number): Promise<http.Server> {
   mkdirSync(join(file, '..'), { recursive: true, mode: 0o700 })
   const record = (method: string, target: string): void =>
-    appendFileSync(file, `${JSON.stringify({ at: new Date().toISOString(), method, target } satisfies Capture)}\n`, { mode: 0o600 })
+    appendFileSync(
+      file,
+      `${JSON.stringify({ at: new Date().toISOString(), method, target } satisfies Capture)}\n`,
+      { mode: 0o600 },
+    )
   const server = http.createServer((req, res) => {
     let url: URL
     try {
@@ -146,7 +156,8 @@ export async function proxyCommand(args: readonly string[], io: ProxyIo): Promis
   loadConfiguration(env, io.homeDir)
   const file = capturePath(env, io.homeDir)
   if (verb === 'validate') {
-    const url = option(rest, '--proxy-url') ?? env.LOOPCLAW_PROXY_URL ?? env.HTTPS_PROXY ?? env.https_proxy
+    const url =
+      option(rest, '--proxy-url') ?? env.LOOPCLAW_PROXY_URL ?? env.HTTPS_PROXY ?? env.https_proxy
     if (url === undefined || url.trim() === '') {
       io.stdout.write('proxy validation requires --proxy-url, LOOPCLAW_PROXY_URL or HTTPS_PROXY\n')
       return 1
@@ -167,7 +178,9 @@ export async function proxyCommand(args: readonly string[], io: ProxyIo): Promis
     if (!/^\d{1,5}$/.test(raw)) throw new UsageError(USAGE)
     const server = await startCaptureProxy(file, Number(raw))
     const address = server.address() as net.AddressInfo
-    io.stdout.write(`Debug proxy: http://127.0.0.1:${address.port}\nCaptures: ${file}\nStart loopclaw with LOOPCLAW_DEBUG_PROXY_URL set to this URL.\n`)
+    io.stdout.write(
+      `Debug proxy: http://127.0.0.1:${address.port}\nCaptures: ${file}\nStart loopclaw with LOOPCLAW_DEBUG_PROXY_URL set to this URL.\n`,
+    )
     await new Promise<void>((resolve) => {
       for (const signal of ['SIGINT', 'SIGTERM'] as const) io.signals?.on(signal, resolve)
       if (io.signals === undefined) server.once('close', resolve)

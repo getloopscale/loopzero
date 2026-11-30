@@ -1,7 +1,13 @@
 import { existsSync, mkdirSync } from 'node:fs'
 import type { Writable } from 'node:stream'
 
-import { credentialShape, describeCredentialDefect, diagnose, renderDiagnosis, type Check } from 'loopzero-agents/doctor'
+import {
+  credentialShape,
+  describeCredentialDefect,
+  diagnose,
+  renderDiagnosis,
+  type Check,
+} from 'loopzero-agents/doctor'
 
 import { auditConfiguration, fixFindings } from '../security-audit.js'
 import { configurationPath, loadConfiguration } from '../config-file.js'
@@ -50,7 +56,9 @@ function repair(io: DoctorIo): string[] {
       mkdirSync(stateDir, { recursive: true, mode: 0o700 })
       lines.push('fixed LOOPCLAW_STATE_DIR: created the state directory')
     } catch (error) {
-      lines.push(`LOOPCLAW_STATE_DIR: cannot create the state directory: ${(error as NodeJS.ErrnoException).code ?? 'unknown error'}`)
+      lines.push(
+        `LOOPCLAW_STATE_DIR: cannot create the state directory: ${(error as NodeJS.ErrnoException).code ?? 'unknown error'}`,
+      )
     }
   }
   return lines
@@ -68,16 +76,24 @@ export function doctorChecks(io: DoctorIo): Check[] {
     path = loadConfiguration(env, io.homeDir) ?? path
     checks.push({ name: 'config', status: 'ok', detail: path })
   } catch (error) {
-    checks.push({ name: 'config', status: 'fail', detail: `${path}: ${(error as LoopClawConfigError).message}` })
+    checks.push({
+      name: 'config',
+      status: 'fail',
+      detail: `${path}: ${(error as LoopClawConfigError).message}`,
+    })
   }
   try {
     requireModel(env)
     checks.push({ name: 'model', status: 'ok', detail: 'the model settings are readable' })
   } catch (error) {
-    fail('model', error instanceof LoopClawConfigError ? error.message : 'the model settings cannot be read')
+    fail(
+      'model',
+      error instanceof LoopClawConfigError ? error.message : 'the model settings cannot be read',
+    )
   }
   const stateDir = (env.LOOPCLAW_STATE_DIR ?? '').trim()
-  if (stateDir !== '' && !existsSync(stateDir)) fail('state', 'LOOPCLAW_STATE_DIR names a directory that does not exist (fixable with --fix)')
+  if (stateDir !== '' && !existsSync(stateDir))
+    fail('state', 'LOOPCLAW_STATE_DIR names a directory that does not exist (fixable with --fix)')
   for (const key of KEYS) {
     const value = env[key]
     const defect = value === undefined || value.trim() === '' ? undefined : credentialDefect(value)

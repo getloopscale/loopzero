@@ -32,6 +32,18 @@ describe('LOOPCLAW_PROVIDERS', () => {
   })
 })
 
+describe('a model on this machine (OC-45)', () => {
+  it('starts with no key on ollama/ and lmstudio/, and never hands a cloud key to the local server', () => {
+    expect(requireModel({ LOOPCLAW_MODEL: 'ollama/qwen2.5:0.5b' })).toEqual({ model: 'ollama/qwen2.5:0.5b', modelKey: 'local' })
+    expect(requireModel({ LOOPCLAW_MODEL: 'lmstudio/any' }).modelKey).toBe('local')
+    expect(requireModel({ LOOPCLAW_MODEL: 'ollama/x', OPENROUTER_API_KEY: 'cloud', LOOPZERO_API_KEY: 'cloud-2' }).modelKey).toBe('local')
+  })
+
+  it('still asks for a key on a hosted provider', () => {
+    expect(() => requireModel({ LOOPCLAW_MODEL: 'openrouter/ollama/x' })).toThrow(/LOOPZERO_API_KEY/)
+  })
+})
+
 describe('the default model key', () => {
   it('prefers LOOPZERO_API_KEY, falls back to OPENROUTER_API_KEY, treats blank as unset', () => {
     const base = { LOOPCLAW_MODEL: 'some/model' }

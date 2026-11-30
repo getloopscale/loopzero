@@ -1,5 +1,5 @@
 import type { BasePlatformAdapter, PlatformName } from 'loopzero-gateway'
-import { createTrigger } from 'loopzero-gateway-agent'
+import { createTrigger, payloadTemplate } from 'loopzero-gateway-agent'
 import type { AgentLease } from 'loopzero-gateway-agent'
 import { github } from 'loopzero/server/webhook'
 import type { VerifyFn } from 'loopzero/server/webhook'
@@ -31,7 +31,8 @@ export interface TriggerRouteOptions {
 /**
  * The route of one trigger (D1, D2). A delivery whose signature fails answers 401 and nothing about
  * its body is written. A reply platform that has not started answers 503, and the id is not kept,
- * so the sender's retry runs. A delivery id seen before answers 200. Otherwise the id is kept
+ * so the sender's retry runs. With a template, a body that is not JSON answers 400 and the run is
+ * given the template's text in place of the body. A delivery id seen before answers 200. Otherwise the id is kept
  * before anything else is awaited, the route answers 202, and one run starts without being awaited;
  * its answer is sent once to the trigger's reply channel.
  */
@@ -54,6 +55,7 @@ export function createTriggerRoute(options: TriggerRouteOptions): WebhookRoute {
         ).catch(reject)
       }),
     instructions: [trigger.instructions, `The following was delivered by trigger ${trigger.name}:`].filter((part): part is string => part !== undefined).join('\n\n'),
+    ...(trigger.template === undefined ? {} : { map: payloadTemplate(trigger.template) }),
     dedupeHeader: DELIVERY_HEADER,
     rememberDeliveries: REMEMBERED_DELIVERIES,
     secrets: options.secrets ?? [],

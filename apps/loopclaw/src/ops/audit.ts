@@ -26,19 +26,26 @@ export async function auditCommand(args: readonly string[], io: AuditIo): Promis
   else if (args.length > 0) throw new UsageError(USAGE_TEXT)
   const env: NodeJS.ProcessEnv = { ...io.env }
   loadConfiguration(env, io.homeDir)
-  const stateDir = env.LOOPCLAW_STATE_DIR?.trim() || resolveInstance(env, { homeDir: io.homeDir }).stateDirectory
+  const stateDir =
+    env.LOOPCLAW_STATE_DIR?.trim() || resolveInstance(env, { homeDir: io.homeDir }).stateDirectory
   if (stateDir === undefined || stateDir === '') {
-    io.stderr.write('loopclaw: LOOPCLAW_STATE_DIR must be set to the directory LoopClaw keeps its activity ledger in\n')
+    io.stderr.write(
+      'loopclaw: LOOPCLAW_STATE_DIR must be set to the directory LoopClaw keeps its activity ledger in\n',
+    )
     return 1
   }
-  const records = (await createJsonlLedger(stateDir).read()).filter((entry) => run === undefined || entry.runId.startsWith(run))
+  const records = (await createJsonlLedger(stateDir).read()).filter(
+    (entry) => run === undefined || entry.runId.startsWith(run),
+  )
   if (records.length === 0) {
     io.stderr.write(`loopclaw: no activity recorded${run === undefined ? '' : ` for run ${run}`}\n`)
     return 1
   }
   for (const entry of records) {
     const verdict = entry.allowed ? 'approved' : 'refused'
-    io.stdout.write(`${entry.at} run=${entry.runId} ${entry.tool} ${verdict} by ${entry.decidedBy} (${entry.reason}): ${JSON.stringify(commandOfReceipt(entry))}\n`)
+    io.stdout.write(
+      `${entry.at} run=${entry.runId} ${entry.tool} ${verdict} by ${entry.decidedBy} (${entry.reason}): ${JSON.stringify(commandOfReceipt(entry))}\n`,
+    )
   }
   return 0
 }

@@ -2,9 +2,9 @@ import { rmSync, statSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join, resolve, sep } from 'node:path'
 
-import type { MessageEvent } from 'loopzero-gateway'
+import type { MessageEvent, OutboundAttachment } from 'loopzero-gateway'
 import { Agent } from 'loopzero-sdk'
-import type { AgentOptions, Plugin, SDKAgent, SessionPool } from 'loopzero-sdk'
+import type { AgentOptions, CustomTool, Plugin, SDKAgent, SessionPool } from 'loopzero-sdk'
 
 import { platformAuthenticatesSender, senderKey } from '../authorization/policy.js'
 import { OWNER_SCOPE } from '../memory/memory-store.js'
@@ -23,7 +23,10 @@ import {
   keepsTranscripts,
   sessionAgentOptions,
 } from '../control-plane/agent-factory.js'
+import { ImageOutbox, imageGenerateTool, readImageSettings } from '../tools/image-generation.js'
 import type { AgentToolOptions } from '../tools/tool-registry.js'
+import { discoverWinners } from '../skills/legacy-compat.js'
+import { bundledSkills } from '../skills/registry.js'
 import { SessionRouter } from 'loopzero-gateway'
 import { MAIN_AGENT, readAgentRouter } from '../routing/routing-env.js'
 import { Generations } from './generations.js'
@@ -86,6 +89,12 @@ export function chatSessions(options: ChatSessionsOptions): {
   readonly think: (event: MessageEvent, level: ThinkingLevel) => void
   /** Whether the session of this message has the skill workshop: an owner's direct message, unless it is turned off. */
   readonly teaches: (event: MessageEvent) => boolean
+  /** Whether the message comes from an owner in a direct message: who the owner-only chat commands answer. */
+  readonly isOwner: (event: MessageEvent) => boolean
+  /** The skills offered to the session of this message: its workspace's, the user's own, then the bundled ones. */
+  readonly skills: (event: MessageEvent) => Promise<readonly { readonly name: string; readonly description: string }[]>
+  /** The images `image_generate` made in this message's session since they were last taken (OC-64). */
+  readonly images: (event: MessageEvent) => OutboundAttachment[]
   readonly memory: MemoryWiring | undefined
 } {
   const settings = options.sessionSettings ?? readSessionSettings(options.env, statSync)
@@ -145,6 +154,19 @@ export function chatSessions(options: ChatSessionsOptions): {
       options.write(`loopclaw: the agent saved the skill ${name} in ${join(workspace, 'skills')} (its example passed)`),
     )
   }
+  // OC-64: with LOOPCLAW_IMAGE_MODEL set, an owner's direct message can draw. Each image costs
+  // money on the owner's key, so no other sender's session has the tool.
+  const imageSettings = readImageSettings(options.env)
+  const outbox = new ImageOutbox()
+  const draws = (event: MessageEvent): boolean =>
+    imageSettings !== undefined && event.channel.type === 'dm' && scopeOf(event, owners) === OWNER_SCOPE
+  /** The tools only an owner's direct message holds, bound to the session's workspace. */
+  const ownerTools = (event: MessageEvent, workspace: string): CustomTool[] => [
+    ...(teaches(event) ? [workshopTool(workspace)] : []),
+    ...(imageSettings !== undefined && draws(event)
+      ? [imageGenerateTool(imageSettings, workspace, (image) => outbox.add(router.resolveAgentId(event), image))]
+      : []),
+  ]
   const imported = new Map<string, Promise<void>>()
   // Facts earlier versions kept under the workspace move into the sender's SDK partition, once per scope.
   // A session of the same scope that opens meanwhile waits for the copy rather than starting without it.
@@ -209,8 +231,8 @@ export function chatSessions(options: ChatSessionsOptions): {
               }),
           // The session's prompt carries the persona; `...channel` would replace it with the bare notice.
           systemPrompt: extra.systemPrompt ?? sessionOptions.systemPrompt ?? channel.systemPrompt,
-          ...(teaches(event) && typeof sessionOptions.local?.cwd === 'string'
-            ? { tools: [...(extra.tools ?? channel.tools ?? sessionOptions.tools ?? []), workshopTool(sessionOptions.local.cwd)] }
+          ...((teaches(event) || draws(event)) && typeof sessionOptions.local?.cwd === 'string'
+            ? { tools: [...(extra.tools ?? channel.tools ?? sessionOptions.tools ?? []), ...ownerTools(event, sessionOptions.local.cwd)] }
             : {}),
           local: { ...sessionOptions.local, ...channel.local },
         }),
@@ -273,6 +295,21 @@ export function chatSessions(options: ChatSessionsOptions): {
       sessions.rebuild(event)
     },
     teaches,
+    images: (event) => outbox.take(router.resolveAgentId(event)),
+    isOwner: (event) => event.channel.type === 'dm' && scopeOf(event, owners) === OWNER_SCOPE,
+    skills: async (event) => {
+      const workspace = optionsFor(event).local?.cwd
+      const dirs = [
+        ...(typeof workspace === 'string' ? [join(workspace, 'skills')] : []),
+        join(options.env.HOME?.trim() || homedir(), '.loopclaw', 'skills'),
+      ]
+      const found = await discoverWinners(dirs)
+      const names = new Set(found.map((skill) => skill.name))
+      return [...found, ...bundledSkills().filter((skill) => !names.has(skill.name))].map((skill) => ({
+        name: skill.name,
+        description: skill.description ?? '',
+      }))
+    },
     withAgent: (event, work) => boundary.withAgent(event, work),
   }
 }

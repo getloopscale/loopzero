@@ -39,6 +39,7 @@ import { parseCall, parseOnboard, parseUpdate, UsageError } from './cli-args.js'
 import { type OnboardInput, onboard } from './onboard.js'
 import { placeOutboundCall } from './voice/outbound-call.js'
 import { doctor } from './ops/doctor.js'
+import { healthCommand } from './ops/health.js'
 import { logsCommand } from './ops/logs.js'
 import { pathCommand } from './ops/oc-path.js'
 import { meetingsCommand } from './meetings/meetings.js'
@@ -130,7 +131,8 @@ const USAGE = `usage: loopclaw <command>
                             standing orders every new chat session of the agent keeps until removed
   loopclaw visitors grant <email> --for <30m|12h|7d> | revoke <email> | list
                             expiring WebChat visitor grants; enforced for trusted-proxy identities when LOOPCLAW_VISITOR_ACCESS=on
-  loopclaw logs [--lines <n>] [--file <path>]
+  loopclaw logs [--lines <n>] [--file <path>] [--follow]
+  loopclaw health
                             the last log lines (file, launchd log or user journal), secrets masked
   loopclaw plugins install <dir>
                             copy a plugin folder (PLUGIN.md and its entry) into LOOPCLAW_PLUGIN_WORKSPACE and trust it
@@ -474,6 +476,7 @@ const COMMANDS: Readonly<Record<string, Command>> = {
   },
   visitors: (args, io) => visitorsCommand(args, io),
   logs: (args, io) => logsCommand(args, io, io.runner),
+  health: (args, io) => healthCommand(args, io),
   triage: (args, io) => triageCommand(args, io),
   claws: (args, io) => clawsCommand(args, io),
   meetings: (args, io) => meetingsCommand(args, io),

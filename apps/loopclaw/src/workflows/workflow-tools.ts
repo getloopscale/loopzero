@@ -1,3 +1,4 @@
+import { createLlmTaskTool } from 'loopzero-agents/tools'
 import type { CustomTool, SDKAgent } from 'loopzero-sdk'
 import { workflowAsTool, workflowResumeTool, type WorkflowRun } from 'loopzero-sdk/workflow'
 
@@ -14,8 +15,8 @@ export interface WorkflowToolOptions {
    */
   readonly withDraftAgent?: WithDraftAgent
   /**
-   * The JSON-only model call of the `triage` workflow (B-678), shell withheld and memory off. Absent:
-   * no `triage` tool and no `triage_resume` tool.
+   * The JSON-only model call (B-678), shell withheld and memory off: the `triage` workflow's step
+   * and the standalone `llm_task` tool (OC-66). Absent: no `triage`, `triage_resume` or `llm_task`.
    */
   readonly generateObject?: GenerateObject
   readonly write: (line: string) => void
@@ -89,8 +90,9 @@ function triageTools(generate: GenerateObject, write: (line: string) => void): C
 /**
  * The workflow tools of a `/control` agent: `digest`, through the SDK's `workflowAsTool` (plan D1),
  * which validates the model's arguments, runs the workflow and turns a run that did not complete into
- * a `WorkflowToolError`, so the model gets a tool error; and with a JSON-only model call, `triage` and
- * `triage_resume` (B-679). Each is absent without its seam.
+ * a `WorkflowToolError`, so the model gets a tool error; and with a JSON-only model call, `triage`,
+ * `triage_resume` (B-679) and `llm_task`, one JSON-only call outside any workflow (OC-66). Each is
+ * absent without its seam.
  */
 export function createWorkflowTools(options: WorkflowToolOptions): CustomTool[] {
   const tools: CustomTool[] = []
@@ -102,6 +104,9 @@ export function createWorkflowTools(options: WorkflowToolOptions): CustomTool[] 
       ),
     )
   }
-  if (options.generateObject !== undefined) tools.push(...triageTools(options.generateObject, options.write))
+  if (options.generateObject !== undefined) {
+    tools.push(...triageTools(options.generateObject, options.write))
+    tools.push(createLlmTaskTool({ generate: options.generateObject }) as unknown as CustomTool)
+  }
   return tools
 }

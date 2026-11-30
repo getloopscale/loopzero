@@ -47,7 +47,7 @@ describe("readControlPlaneSettings", () => {
   it("refuses an unknown LOOPCLAW_THINKING at start, naming the allowed values", () => {
     const error = refusal({ ...validEnv(), LOOPCLAW_THINKING: "ultra" });
     expect(error).toBeInstanceOf(LoopClawConfigError);
-    expect(error.message).toBe("LOOPCLAW_THINKING must be one of off, low, medium, high");
+    expect(error.message).toBe("LOOPCLAW_THINKING must be one of off, minimal, low, medium, high, xhigh, max");
   });
 
   it("reads a complete environment", () => {

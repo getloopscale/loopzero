@@ -10,6 +10,23 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 `loopzero-sdk` or the framework packages rather than here. Those carry the repository name.
 
 ## [Unreleased]
+- `LOOPCLAW_MEMORY_BACKEND=loopmem` keeps memory on a LoopMem server, named by `LOOPMEM_URL` and `LOOPMEM_API_KEY` (parity row OC-57, on `loopzero-memory-loopmem` 0.1.0). A saved fact is mirrored to the server and recalled by an instance that starts on empty directories.
+- `LOOPCLAW_MODEL=ollama/<model>` and `lmstudio/<model>` start with no model key and answer from the local server (parity row OC-45). A cloud key in the environment is not sent to it.
+- A picture a person posts reaches the model with the message, so the agent can answer about what it shows (parity row OC-104). Mattermost hands the pictures over today, on `loopzero-gateway` 0.1.1, `loopzero-gateway-mattermost` 0.1.1 and `loopzero-gateway-agent` 0.1.2 from `loopzero-gateways`. The same release lets a generated picture go out as an attachment on Mattermost.
+- `LOOPCLAW_MODEL_KEYS` names more keys of the model's provider. A turn whose key is throttled, out of credit or refused goes on with the next one (parity row OC-47, on `loopzero-sdk` 0.1.2).
+- `LOOPCLAW_TRIGGER_<NAME>_TEMPLATE` gives a trigger's run a text built from the fields of the JSON body it names, in place of the raw body (parity row OC-86). A body the template cannot read answers 400.
+- The `/control` agent has `llm_task`: one model call with no tools that answers only with a JSON object, optionally held to a JSON Schema (parity row OC-66).
+- `/activation mention|always` changes a group's mode while the instance runs on Slack, Mattermost, WhatsApp, Discord, Matrix and Teams, as it already did on Telegram (parity row OC-20). `LOOPCLAW_GROUP_ACTIVATION` now applies to Discord, Matrix and Teams too: under `always` they answer an unmentioned group message, which their adapters used to drop.
+- `LOOPCLAW_THINKING` and `/think` take three more levels, `minimal`, `xhigh` and `max` (parity row OC-48).
+- Fixed: a chat with reasoning shown never received the reasoning of a turn that called no tool. It now arrives ahead of the answer.
+- Typing and the reaction to an inbound message are set per platform: `LOOPCLAW_TYPING` and `LOOPCLAW_TYPING_<PLATFORM>` (`on` or `off`), and `LOOPCLAW_ACK_REACTION_<PLATFORM>` (an emoji or `off`), the platform's own variable winning (parity row OC-106).
+- `LOOPCLAW_MODEL_FALLBACK` takes several models separated by commas and tries them in order (parity row OC-47, the model list).
+- More chat commands are answered without the model (parity row OC-105): `/skills`, `/plugins`, `/mcp` and `/config` for an owner in a direct message, `/reasoning on|off` in any chat, and `/new`, `/reset`, `/help` and `/commands` in WebChat. `/config` prints setting names and never a value.
+- `LOOPCLAW_IMAGE_MODEL=<provider>/<model>` gives an owner's direct message the `image_generate` tool: the picture is saved under `images/` in the workspace and the reply carries it as an attachment (parity row OC-64, the image part). A platform whose adapter cannot send attachments gets the text and a line saying where the picture is.
+- `loopclaw logs --follow` prints each new log line as it is written, masked like the rest (parity row OC-96).
+- `loopclaw health` asks the running instance's `/health` and exits 0 or 1 (OC-95).
+- A skill written for OpenClaw is gated on the binaries it names under `metadata.openclaw.requires.bins`, with no edit to the file; `metadata.requires.bins` is read too (parity row OC-71).
+- The owner's `/control` agent opens with the workspace persona files (`SOUL.md`, `IDENTITY.md`, `USER.md`, `AGENTS.md`, `STANDING-ORDERS.md`), as a chat session does (OC-55).
 - `LOOPCLAW_EXEC_REVIEWER=on` makes a model review a shell command no saved approval covers before the owner is asked (parity row OC-78). Only a plain `allow` or `deny` from it decides.
 - `loopclaw devices code | pending | approve <id> | revoke <id>` is the owner's side of device pairing, which until now took hand-written `/control` frames (parity row OC-91).
 - The agent can write skills for itself (parity row OC-73). In an owner's direct message it has `skill_write`, and `/learn [what]` asks for a skill of what was just done. A skill is saved only after a second model run answers its example with the expected text. `LOOPCLAW_SKILL_WORKSHOP=off` removes the tool.

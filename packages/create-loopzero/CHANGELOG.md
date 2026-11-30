@@ -1,5 +1,14 @@
 # create-loopzero
 
+## 0.1.1
+
+### Patch Changes
+
+- The scaffolded chat was redrawn: a welcome screen with four suggestions, a sidebar that lists and reopens past conversations, a message box that grows with the text and has a Stop button, and tool calls folded to one line.
+- Run without a terminal and without `--yes`, it creates the project with the recommended defaults. It used to print the first question, create nothing and exit 0 (#4).
+- A created project installs with npm (#5), renders replies as Markdown (getloopscale/loopzero-ui#3) and uses the dark code palette on a dark page (getloopscale/loopzero-ui#2).
+- The scaffold pins `loopzero` and `loopzero-agents` at `^0.1.1`.
+
 ## 3.3.4
 
 ### Patch Changes

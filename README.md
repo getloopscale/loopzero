@@ -202,7 +202,7 @@ The project from the [quick start](#start-in-one-command) already has a working 
 
    `openrouter/openai/gpt-4o-mini` reaches OpenAI's models through OpenRouter. A bare `openai/gpt-4o-mini` goes to OpenAI directly and needs `OPENAI_API_KEY`, even when an OpenRouter key is present.
 
-2. **Read the agent.** `src/server/agents/chat.ts` is served at `POST /api/agents/chat`. There is nothing to register: the file is the route. It has the same shape as the support agent in [The code](#the-code), with a weather tool in place of the order tools.
+2. **Read the agent.** `src/server/agents/chat.ts` is served at `POST /api/agents/chat`. There is nothing to register: the file is the route. It is an `AgentBuilder.create()` chain that ends in `.build()`, and it has the same shape as the support agent in [The code](#the-code), with a weather tool in place of the order tools.
 
 3. **Change a tool.** Tools live in `src/server/agents/tools/`. A tool never calls a model; the agent decides when to use it. Edit `weather.ts`, or copy it to add your own, and pass it to `.tool()` in the agent file.
 

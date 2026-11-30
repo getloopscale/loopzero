@@ -16,6 +16,22 @@ function harness(generate: GenerateObject) {
 }
 const good: GenerateObject = async (_prompt, schema) => schema.parse(GOOD)
 
+describe('the llm_task tool of the control agent', () => {
+  it('answers with the JSON object of one model call held to the schema it was given', async () => {
+    const prompts: string[] = []
+    const h = harness(async (prompt, schema) => {
+      prompts.push(prompt)
+      return schema.parse({ sentiment: 'negative' })
+    })
+    const task = h.tools.find((tool) => tool.name === 'llm_task') as CustomTool
+    const schema = { type: 'object', properties: { sentiment: { type: 'string', enum: ['positive', 'negative'] } }, required: ['sentiment'] }
+    const out = JSON.parse(String(await task.handler({ prompt: 'Classify the sentiment.', input: { text: 'it fails' }, schema })))
+    expect(out).toEqual({ ok: true, output: { sentiment: 'negative' } })
+    expect(prompts).toHaveLength(1)
+    expect(prompts[0]).toContain('"text":"it fails"')
+  })
+})
+
 describe('the triage tools', () => {
   it('registers none without a JSON-only model call', () => {
     expect(createWorkflowTools({ write: () => {} })).toEqual([])
@@ -23,7 +39,7 @@ describe('the triage tools', () => {
 
   it('suspends with a run id, then resumes through the tool with that id', async () => {
     const h = harness(good)
-    expect(h.tools.map((tool) => tool.name)).toEqual(['triage', 'triage_resume'])
+    expect(h.tools.map((tool) => tool.name)).toEqual(['triage', 'triage_resume', 'llm_task'])
     const report = JSON.parse(String(await h.triage.handler({ text: 'it fails' })))
     expect(report).toMatchObject({ status: 'suspended', stepId: 'approve' })
     expect(report.runId).toMatch(/^wfr-/)

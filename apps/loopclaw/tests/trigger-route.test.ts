@@ -113,6 +113,24 @@ describe('createTriggerRoute', () => {
     expect(prompt).toContain('<payload>\n{}\n</payload>')
   })
 
+  it('gives the run the text of the trigger template in place of the raw body', async () => {
+    const h = harness(undefined, { ...TRIGGER, template: 'Build of {{repository.name}} on {{ref}}: {{status}}' })
+    const response = await h.handle(delivery(JSON.stringify({ repository: { name: 'loopzero' }, ref: 'main', status: 'failed', noise: 'x'.repeat(50) })))
+    expect(response.status).toBe(202)
+    await waitFor(() => h.agents.length === 1, 5000, 'the run')
+    const prompt = h.agents[0]?.sent[0] ?? ''
+    expect(prompt).toContain('<payload>\nBuild of loopzero on main: failed\n</payload>')
+    expect(prompt).not.toContain('noise')
+  })
+
+  it('answers 400, starts no run and writes one line when a templated trigger is sent a body that is not JSON', async () => {
+    const h = harness(undefined, { ...TRIGGER, template: '{{status}}' })
+    const response = await h.handle(delivery('status=failed'))
+    expect(response.status).toBe(400)
+    expect(h.agents).toHaveLength(0)
+    expect(h.lines).toEqual(['trigger ci: delivery refused (payload_mapping_failed)'])
+  })
+
   it('answers 200 and starts no run for a repeated delivery id', async () => {
     const h = harness()
     expect((await h.handle(delivery('{}', { 'x-loopclaw-delivery': 'd-1' }))).status).toBe(202)

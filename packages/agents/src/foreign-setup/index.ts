@@ -86,13 +86,39 @@ function textFiles(files: readonly (readonly [string, string])[], out: Out): For
   return read
 }
 
-/** The `metadata.requires.bins` strings of a skill's frontmatter; none when absent or malformed. */
-function requiredBins(metadata: unknown): string[] {
-  if (!isRecord(metadata) || !isRecord(metadata.requires)) return []
-  const { bins } = metadata.requires
+/** The `requires.bins` strings of one record; none when absent or malformed. */
+function binsOf(holder: unknown): string[] {
+  if (!isRecord(holder) || !isRecord(holder.requires)) return []
+  const { bins } = holder.requires
   return Array.isArray(bins)
     ? bins.filter((b): b is string => typeof b === 'string' && b !== '')
     : []
+}
+
+/**
+ * The binaries a skill's `metadata` names: `metadata.requires.bins`, and the same list under one
+ * vendor key (`metadata.openclaw.requires.bins` is how an OpenClaw skill writes it). Each name once.
+ */
+function requiredBins(metadata: unknown): string[] {
+  if (!isRecord(metadata)) return []
+  return [...new Set([metadata, ...Object.values(metadata)].flatMap(binsOf))]
+}
+
+/**
+ * The binaries the frontmatter of a SKILL.md names under `metadata`; none without frontmatter, or
+ * with one that is not YAML. `loopzero-sdk` gates a skill on `requires-bins` only, so a host that
+ * accepts skills written for another harness reads their binaries with this.
+ */
+export function skillRequiredBins(text: string): string[] {
+  const match = FRONTMATTER.exec(text)
+  if (match === null) return []
+  let front: unknown
+  try {
+    front = parseYaml(match[1])
+  } catch {
+    return []
+  }
+  return isRecord(front) ? requiredBins(front.metadata) : []
 }
 
 function parseSkill(

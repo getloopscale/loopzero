@@ -7,29 +7,24 @@ import type { ConfiguredPlatform } from './platforms.js'
 
 /** Options that apply to every build, from the authorization policy. */
 export interface AdapterBuildOptions {
-  /**
-   * Whether Slack, Mattermost and WhatsApp answer a group message only when mentioned
-   * (`LOOPCLAW_GROUP_ACTIVATION`). Unset leaves each adapter's own default.
-   */
-  readonly requireMention?: boolean
   /** Where a WhatsApp pairing QR goes; unset leaves the package default (stderr). */
   readonly onQr?: (qr: string) => void
   /** How long the Baileys backend waits for the session to open (the QR scan); the package default is 60 s. */
   readonly connectTimeoutMs?: number
 }
 
-/** The platforms whose descriptor takes a `requireMention` setting LoopClaw drives from `LOOPCLAW_GROUP_ACTIVATION`. */
-const MENTION_GATED: ReadonlySet<string> = new Set(['slack', 'mattermost', 'whatsapp'])
-
-function mention(options: AdapterBuildOptions): { readonly requireMention?: boolean } {
-  return options.requireMention === undefined ? {} : { requireMention: options.requireMention }
-}
+/**
+ * The platforms whose adapter can drop an unmentioned group message itself and marks every group
+ * message `addressed`. LoopClaw builds them with that gate off and decides in its own hook, per
+ * group, so an owner's `/activation` can change a group's mode while the instance runs (OC-20).
+ */
+export const MENTION_AWARE: ReadonlySet<string> = new Set(['slack', 'mattermost', 'whatsapp', 'discord', 'matrix', 'teams'])
 
 /** What the descriptor is given besides the environment's settings. */
-function configFor(entry: ConfiguredPlatform, options: AdapterBuildOptions): Readonly<Record<string, unknown>> {
+function configFor(entry: ConfiguredPlatform): Readonly<Record<string, unknown>> {
   return {
     ...entry.settings,
-    ...(MENTION_GATED.has(entry.platform) ? mention(options) : {}),
+    ...(MENTION_AWARE.has(entry.platform) ? { requireMention: false } : {}),
     // The Signal adapter names a sender by `sourceUuid`; an owner written as `signal:+5511...` matches the number.
     ...(entry.platform === 'signal' ? { senderKey: 'number' } : {}),
     // A LINE group message reaches the agent without a mention, as it did before the gateway's webhook handler served it
@@ -80,7 +75,7 @@ function buildAdapter(entry: ConfiguredPlatform, options: AdapterBuildOptions): 
   const deps = depsFor(entry, options)
   const { adapters, rejected } = createChannels([
     { descriptor: descriptorFor(entry.platform, entry.settings),
-      config: configFor(entry, options),
+      config: configFor(entry),
       envPrefix: 'LOOPCLAW_',
       ...(deps === undefined ? {} : { deps }),
     },

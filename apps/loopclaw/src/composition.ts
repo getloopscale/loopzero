@@ -1,7 +1,9 @@
 import 'reflect-metadata'
 
-import { mkdirSync, statSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { createReasoningSwitch } from './channels/owner-commands.js'
+import { resolveExternalTools } from './tools/external-tools.js'
 
 import { redactSecrets } from 'loopzero-gateway'
 import { createFilePairingStore } from 'loopzero-gateway'
@@ -42,7 +44,7 @@ import { qrWriter } from './channels/whatsapp-qr.js'
 
 import { readDisplayConfig } from './channels/display-config.js'
 import { createReplyHandler, type TurnAgent } from './channels/reply-handler.js'
-import { readAckReaction } from './channels/typing.js'
+import { readAckReaction, typingEnabled, withoutTyping } from './channels/typing.js'
 import {
   createSdkChannelAgentFactory,
   isIncognito,
@@ -155,6 +157,24 @@ export {
   type AgentComposition,
   type AgentCompositionOptions,
 } from './agent-container.js'
+
+/** The plugin folders under the plugin workspace, by name; none when the workspace is unset or holds no plugin. */
+function installedPlugins(env: Readonly<Record<string, string | undefined>>): string[] {
+  const workspace = env.LOOPCLAW_PLUGIN_WORKSPACE?.trim() ?? ''
+  const root = join(workspace, '.loopzero', 'plugins')
+  if (workspace === '' || !existsSync(root)) return []
+  return readdirSync(root, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort()
+}
+
+/** The names of the `LOOPCLAW_*` variables that hold a value. A name tells the owner what is configured; no value leaves the process. */
+function settingNames(env: Readonly<Record<string, string | undefined>>): string[] {
+  return Object.keys(env)
+    .filter((name) => name.startsWith('LOOPCLAW_') && (env[name]?.trim() ?? '') !== '')
+    .sort()
+}
 
 /** Everything the running app is made of, for the entry and for tests. */
 export interface LoopClawOptions {
@@ -355,7 +375,8 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
   const pairing = options.pairing ?? pairingStoreFor(policy)
   const usage = createUsageHook({ keyOf: chat.keyOf })
   const model = options.env.LOOPCLAW_MODEL
-  const ackReaction = readAckReaction(options.env)
+  // Read for every configured platform now, so a mistyped LOOPCLAW_TYPING_<PLATFORM> stops the start.
+  const typingOff = new Set(configured.map(({ platform }) => platform).filter((platform) => !typingEnabled(options.env, platform)))
   const advisor = readAdvisorSettings(options.env, maskedWrite)
   const execChat = createChatExecApproval({
     env: options.env,
@@ -423,12 +444,11 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
           })
   const assistant = createChannelAssistant({
     channels: (options.builders ?? adapterBuilders)(configured, {
-      requireMention: policy.groupActivation === 'mention',
       onQr: qrWriter(options.write),
       connectTimeoutMs: PAIRING_WAIT_MS,
     }).map(({ platform, build }) => ({
       platform,
-      build,
+      build: typingOff.has(platform) ? () => withoutTyping(build()) : build,
       ...(descriptors.get(platform) === undefined ? {} : { descriptor: descriptors.get(platform) }),
     })),
     // The sessions are the app's own (memory recording, incognito cleanup): the assistant disposes them last.
@@ -439,6 +459,15 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
         reset: (event) => chat.sessions.reset(event),
         think: chat.think,
         learn: chat.teaches,
+        images: chat.images,
+        reasoning: createReasoningSwitch(),
+        inspect: {
+          isOwner: chat.isOwner,
+          skills: chat.skills,
+          plugins: () => installedPlugins(options.env),
+          mcpServers: () => Object.keys(resolveExternalTools(options.env).mcpServers).sort(),
+          settings: () => settingNames(options.env),
+        },
         secrets,
         display: readDisplayConfig(options.env),
         incognito: isIncognito(options.env),
@@ -455,14 +484,10 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
         goal: events.goal,
         compact: readCompactSettings(options.env, maskedWrite, options.compact),
         ...(advisor === undefined ? {} : { advisor }),
-        ...(ackReaction === undefined
-          ? {}
-          : {
-              ack: {
-                emoji: ackReaction,
-                adapters: () => [...loop.started.values()].map((entry) => entry.adapter),
-              },
-            }),
+        ack: {
+          emoji: (platform) => readAckReaction(options.env, platform),
+          adapters: () => [...loop.started.values()].map((entry) => entry.adapter),
+        },
       }),
       configuredVoiceReplies(options.env),
     ),
@@ -744,6 +769,7 @@ function startWebchat(
   write: (line: string) => void,
   withChatAgent: ChatBoundary,
   think: (event: MessageEvent, level: ThinkingLevel) => void,
+  reset: (event: MessageEvent) => Promise<void>,
   trustedProxy = false,
   overview?: () => WebchatOverview,
 ): HttpHandler | undefined {
@@ -763,12 +789,13 @@ function startWebchat(
       })
     return createTurnRunner(withAgent, secrets, settings.model)
   }
-  // `/status`, `/model`, `/think`, `/compact`, `/stop` and `/steer` are answered here, without a model turn (OC-105).
+  // `/status`, `/model`, `/think`, `/compact`, `/stop`, `/steer`, `/new` and `/help` are answered here, without a model turn (OC-105).
   const turnFor = webchatTurnFor({
     model: settings.model,
     runnerFor,
     withChatAgent,
     think,
+    reset,
     compact: readCompactSettings(options.env, write, options.compact),
   })
   const grants = visitorAccessOn(options.env) ? visitorsPath(options.env) : undefined
@@ -1116,6 +1143,7 @@ async function startComposed(
           stderr,
           composed.withChatAgent,
           composed.think,
+          (event) => composed.sessions.reset(event),
           trustedProxy !== undefined,
           () => ({
             model: settings.model,

@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-agents/tools` exports `createLlmTaskTool`: an `llm_task` tool that runs one JSON-only model call through a function the embedder supplies and holds the answer to a JSON Schema the caller names.
+- A `loopzero-host/service` backend has `follow`, which hands over what the service logs from now on: the user journal on systemd, the log file on launchd and Task Scheduler. `followFile` does the same for any file.
+- `loopzero-agents/foreign-setup` exports `skillRequiredBins`, which reads the binaries a `SKILL.md` names under `metadata.requires.bins` or under one vendor key such as `metadata.openclaw.requires.bins`.
 - `loopzero-agents/auth` exports `createModelCommandReviewer`, a `reviewer` for `createApprovalGate` that asks a model about one shell command. Any answer other than `allow` or `deny` leaves the decision to the person.
 - `loopzero-agents/tools` exports `skillWriteTool`, `SkillWorkshop`, `skillShelf`, `modelExampleRunner` and `learnPrompt`: a tool an agent writes a skill for itself with. The skill is saved to a skills folder only after its example, answered by a model that has just the draft's instructions, contains the expected text.
 - `loopzero-agents/sandbox` exports the types `SandboxTerminal`, `SandboxTerminalOptions` and `E2BPty`, so a backend's optional `openTerminal` can be typed from the LoopZero layer (getloopscale/loopzero-sdk#1614).

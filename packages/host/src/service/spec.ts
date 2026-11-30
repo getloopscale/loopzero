@@ -1,7 +1,7 @@
 import { isAbsolute, win32 } from 'node:path'
 
 import { ServiceDefinitionError } from './errors.js'
-import type { LogsOptions } from './logs.js'
+import type { FollowOptions, Follower, LogsOptions } from './logs.js'
 import type { Runner } from './runner.js'
 
 export interface ServiceSpec {
@@ -27,10 +27,14 @@ export interface ServiceBackend {
   restart(label: string): Promise<void>
   /** The last `lines` lines: the user journal on systemd, the log file on launchd and Task Scheduler. */
   logs(label: string, options?: LogsOptions): Promise<string>
+  /** What the service logs from now on, handed over as it comes, until the signal aborts. */
+  follow(label: string, onText: (text: string) => void, options: FollowOptions): Promise<void>
 }
 
 export interface ServiceBackendOptions {
   readonly runner?: Runner
+  /** systemd: what runs `journalctl -f`; defaults to a spawned process. */
+  readonly follower?: Follower
   readonly homeDir?: string
   readonly env?: NodeJS.ProcessEnv
   readonly uid?: number

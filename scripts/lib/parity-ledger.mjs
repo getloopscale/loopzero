@@ -40,7 +40,8 @@ const opensNotRunCall = (text, i) =>
  * desynchronise the scan: this is a tokenizer, not a parser.
  */
 function runnableCode(text, blankStrings = false) {
-  const out = [...text]
+  // One entry per UTF-16 unit, the unit every index below counts in: a spread would split by code point.
+  const out = text.split('')
   const blank = (from, to) => {
     for (let j = from; j < to; j++) if (out[j] !== '\n') out[j] = ' '
   }

@@ -3,6 +3,8 @@ import type { ChatCommand, GatewayHook, HookDecision, MessageEvent } from 'loopz
 import { shouldRespondInChat } from 'loopzero-gateway-telegram'
 import type { Context } from 'grammy'
 
+import { MENTION_AWARE } from './adapter-factory.js'
+
 export type GroupActivationMode = 'mention' | 'always'
 
 export interface GroupActivationOptions {
@@ -41,24 +43,39 @@ function isMode(value: string | undefined): value is GroupActivationMode {
 }
 
 /**
- * Group activation (FR-007). Slack, Mattermost and WhatsApp gate mentions in their adapters, built
- * from the start-time mode; Telegram is gated here, per group, with `shouldRespondInChat`. Runs after
- * the owner policy hook, so only owners and paired senders reach it, and an owner's
- * `/activation mention|always` changes a Telegram group's mode for the life of the process.
+ * Group activation (FR-007, OC-20), decided here per group. A Telegram message is read with
+ * `shouldRespondInChat`; on the platforms of `MENTION_AWARE` the adapter marks each group message
+ * `addressed` and under `mention` only a message marked `true` goes on. Any other platform's
+ * adapter cannot tell, so its group messages go on as they always did. Runs after the owner policy
+ * hook, so only owners and paired senders reach it, and an owner's `/activation mention|always`
+ * changes that group's mode for the life of the process.
  */
 export function createGroupActivationHook(options: GroupActivationOptions): GatewayHook {
   const write = options.write ?? ((line: string) => void process.stderr.write(`${line}\n`))
   const modes = new Map<string, GroupActivationMode>()
   let reportedUnreadable = false
+  const reportedUnmarked = new Set<string>()
+  // A Slack channel and a Discord channel may share an id; a mode belongs to one of them.
+  const keyOf = (event: MessageEvent): string => (event.platform === 'telegram' ? event.channel.id : `${event.platform}:${event.channel.id}`)
+  const decides = (platform: string): boolean => platform === 'telegram' || MENTION_AWARE.has(platform)
 
   const activation = (event: MessageEvent, argument: string | undefined): HookDecision => {
-    if (event.platform !== 'telegram') {
-      return { block: true, message: `Group activation on ${event.platform} is set at start by LOOPCLAW_GROUP_ACTIVATION.` }
+    if (!decides(event.platform)) {
+      return { block: true, message: `Group activation cannot be changed on ${event.platform}: its adapter does not say whether a message mentions the bot.` }
     }
     const mode = argument?.trim()
     if (!isMode(mode)) return { block: true, message: USAGE }
-    modes.set(event.channel.id, mode)
+    modes.set(keyOf(event), mode)
     return { block: true, message: `Group activation is now ${mode}.` }
+  }
+
+  /** Whether a group message of a `MENTION_AWARE` platform mentions the bot; one the adapter left unmarked does not. */
+  const marked = (event: MessageEvent): boolean => {
+    if (event.addressed === undefined && !reportedUnmarked.has(event.platform)) {
+      reportedUnmarked.add(event.platform)
+      write(`${HOOK_NAME}: a ${event.platform} group message did not say whether it mentions the bot; treated as unmentioned`)
+    }
+    return event.addressed === true
   }
 
   /** Whether a Telegram group message is addressed to the bot; an unreadable context is not. */
@@ -81,9 +98,10 @@ export function createGroupActivationHook(options: GroupActivationOptions): Gate
         // Only an owner changes a mode; anyone else's command never becomes a prompt either.
         return options.isOwner(event.platform, event.sender.id) ? activation(event, command.arg) : { block: true }
       }
-      if (event.platform !== 'telegram') return undefined
-      const mode = modes.get(event.channel.id) ?? options.mode
-      return mode === 'always' || addressed(event) ? undefined : { block: true }
+      if (!decides(event.platform)) return undefined
+      const mode = modes.get(keyOf(event)) ?? options.mode
+      if (mode === 'always') return undefined
+      return (event.platform === 'telegram' ? addressed(event) : marked(event)) ? undefined : { block: true }
     },
   }
 }

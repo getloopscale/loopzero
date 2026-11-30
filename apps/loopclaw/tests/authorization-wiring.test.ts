@@ -72,28 +72,6 @@ describe('the owner policy hook in the composed app', () => {
     await loop.stopAll()
   })
 
-  it('passes requireMention from LOOPCLAW_GROUP_ACTIVATION to the adapter builders', async () => {
-    const seen: unknown[] = []
-    for (const activation of [undefined, 'mention', 'always']) {
-      const { loop } = composeLoopClaw({
-        env: {
-          LOOPCLAW_OWNERS: 'telegram:owner',
-          LOOPCLAW_STATE_DIR: dir,
-          LOOPCLAW_WORKSPACE: dir,
-          ...(activation === undefined ? {} : { LOOPCLAW_GROUP_ACTIVATION: activation }),
-        },
-        agentFactory: () => new FakeAgent({ frames: [] }),
-        builders: (_configured, options) => {
-          seen.push(options.requireMention)
-          return []
-        },
-        write: () => undefined,
-      })
-      await loop.stopAll()
-    }
-    expect(seen).toEqual([true, true, false])
-  })
-
   it('says at start that an email channel admits nobody under a policy other than open', async () => {
     const email = {
       LOOPCLAW_EMAIL_ADDRESS: 'bot@example.com',

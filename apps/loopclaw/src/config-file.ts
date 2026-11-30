@@ -15,7 +15,7 @@ import { LoopClawConfigError } from './control-plane/errors.js'
  */
 
 /** The settings read per agent: a change to one applies to the next session or turn without a restart. */
-export const HOT_KEYS = ['LOOPCLAW_MODEL', 'LOOPCLAW_MODEL_FALLBACK', 'LOOPCLAW_THINKING', 'LOOPZERO_API_KEY', 'OPENROUTER_API_KEY'] as const
+export const HOT_KEYS = ['LOOPCLAW_MODEL', 'LOOPCLAW_MODEL_FALLBACK', 'LOOPCLAW_MODEL_KEYS', 'LOOPCLAW_THINKING', 'LOOPZERO_API_KEY', 'OPENROUTER_API_KEY'] as const
 
 export const loopclawConfig = defineInstanceConfig({
   app: 'loopclaw',
@@ -23,6 +23,7 @@ export const loopclawConfig = defineInstanceConfig({
   keys: {
     LOOPCLAW_MODEL: { hot: true },
     LOOPCLAW_MODEL_FALLBACK: { hot: true },
+    LOOPCLAW_MODEL_KEYS: { hot: true, secret: true },
     LOOPCLAW_THINKING: { hot: true },
     LOOPZERO_API_KEY: { hot: true, secret: true },
     OPENROUTER_API_KEY: { hot: true, secret: true },

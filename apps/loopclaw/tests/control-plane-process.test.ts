@@ -125,7 +125,7 @@ describe("the process entry", () => {
     const run = spawnEntry({ LOOPCLAW_THINKING: "ultra" });
 
     expect(await run.exited).toEqual({ code: 1, signal: null });
-    expect(run.output()).toContain("LOOPCLAW_THINKING must be one of off, low, medium, high");
+    expect(run.output()).toContain("LOOPCLAW_THINKING must be one of off, minimal, low, medium, high, xhigh, max");
   });
 
   it("the entry process ignores a configuration file outside its XDG_CONFIG_HOME", { timeout: 20_000 }, async () => {

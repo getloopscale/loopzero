@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { replaceFileAtomic } from 'loopzero-sdk/persistence'
 
 import { ServiceCommandError } from './errors.js'
-import { logLines, type LogsOptions } from './logs.js'
+import { followCommand, logLines, type FollowOptions, type LogsOptions } from './logs.js'
 import { runCommand, type Runner } from './runner.js'
 import {
   assertLabel,
@@ -166,6 +166,20 @@ export function createSystemdBackend(options: ServiceBackendOptions = {}): Servi
           result.stderr.trim(),
         )
       return result.stdout
+    },
+
+    async follow(label, onText, followOptions: FollowOptions) {
+      assertLabel(label)
+      const args = ['--user', '-u', `${label}.service`, '-f', '-n', '0', '--no-pager', '-o', 'cat']
+      const code = await (options.follower ?? followCommand)(
+        'journalctl',
+        args,
+        onText,
+        followOptions.signal,
+      )
+      // journalctl ends by itself only when it failed; stopped by the signal, it is the caller's doing.
+      if (!followOptions.signal.aborted)
+        throw new ServiceCommandError(`journalctl ${args.join(' ')}`, code, '')
     },
 
     async restart(label) {

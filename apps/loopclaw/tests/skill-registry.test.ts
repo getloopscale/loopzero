@@ -6,7 +6,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { Agent } from 'loopzero-sdk'
 import type { StoredForeignImport } from 'loopzero-agents/foreign-setup'
-import { loopClawAgentOptions, withSdkSkills, type LoopClawAgentOptions } from '../src/agent/create-agent.js'
+import {
+  loopClawAgentOptions,
+  withSdkSkills,
+  type LoopClawAgentOptions,
+} from '../src/agent/create-agent.js'
 import { startModelStub, type ModelStub } from './model-stub.js'
 
 const skillFile = (name: string, body: string, key = '', bins = '') =>
@@ -26,13 +30,24 @@ afterEach(async () => {
   for (const stub of stubs.splice(0)) await stub.close()
 })
 
-type Extra = { approvedHooks?: ReadonlySet<string>; pluginWorkspace?: string; userSkillsDir?: string; custodian?: boolean; imported?: { setup: StoredForeignImport; mcp: boolean } }
+type Extra = {
+  approvedHooks?: ReadonlySet<string>
+  pluginWorkspace?: string
+  userSkillsDir?: string
+  custodian?: boolean
+  imported?: { setup: StoredForeignImport; mcp: boolean }
+}
 
 /** What the model is sent in the first request of one turn, with the real SDK reading `skillsDir` (and the rest). */
 async function firstRequest(skillsDir: string, extra: Extra = {}): Promise<string> {
   const stub = await startModelStub([{ text: 'ok' }])
   stubs.push(stub)
-  const options = loopClawAgentOptions({ model: { id: 'lmstudio/stub', url: stub.url }, apiKey: 'stub-key', skillsDir, ...extra })
+  const options = loopClawAgentOptions({
+    model: { id: 'lmstudio/stub', url: stub.url },
+    apiKey: 'stub-key',
+    skillsDir,
+    ...extra,
+  })
   const agent = await Agent.create(withSdkSkills(options) as never)
   try {
     await (await agent.send('hello')).wait()
@@ -44,10 +59,14 @@ async function firstRequest(skillsDir: string, extra: Extra = {}): Promise<strin
 
 async function skillRead(options: LoopClawAgentOptions, name: string): Promise<string> {
   const tool = options.tools?.find((t) => t.name === 'skill_read')
-  return JSON.stringify(await (tool?.handler as unknown as (input: unknown, ctx: unknown) => unknown)({ name }, {}))
+  return JSON.stringify(
+    await (tool?.handler as unknown as (input: unknown, ctx: unknown) => unknown)({ name }, {}),
+  )
 }
 
-const importOf = (...skills: Array<{ name: string; description: string; instructions: string }>): { setup: StoredForeignImport; mcp: boolean } => ({
+const importOf = (
+  ...skills: Array<{ name: string; description: string; instructions: string }>
+): { setup: StoredForeignImport; mcp: boolean } => ({
   setup: { instructions: '', memory: '', mcpServers: {}, skills } as unknown as StoredForeignImport,
   mcp: false,
 })
@@ -92,9 +111,17 @@ describe('skills through the SDK (OC-70..72, OC-74)', () => {
   it('with the project source on, the SDK reads only our folders: a project skill cannot shadow the workspace one', async () => {
     const cwd = dirWith({})
     mkdirSync(join(cwd, '.loopzero', 'skills', 'dup'), { recursive: true })
-    writeFileSync(join(cwd, '.loopzero', 'skills', 'dup', 'SKILL.md'), skillFile('dup', 'p').replace('dup skill', 'PROJECT-DESCRIPTION'))
-    const workspace = dirWith({ dup: skillFile('dup', 'w').replace('dup skill', 'WORKSPACE-DESCRIPTION') })
-    const text = await firstRequest(workspace, { approvedHooks: new Set(['fingerprint']), pluginWorkspace: cwd })
+    writeFileSync(
+      join(cwd, '.loopzero', 'skills', 'dup', 'SKILL.md'),
+      skillFile('dup', 'p').replace('dup skill', 'PROJECT-DESCRIPTION'),
+    )
+    const workspace = dirWith({
+      dup: skillFile('dup', 'w').replace('dup skill', 'WORKSPACE-DESCRIPTION'),
+    })
+    const text = await firstRequest(workspace, {
+      approvedHooks: new Set(['fingerprint']),
+      pluginWorkspace: cwd,
+    })
     expect(text).toContain('WORKSPACE-DESCRIPTION')
     expect(text).not.toContain('PROJECT-DESCRIPTION')
   })
@@ -102,41 +129,66 @@ describe('skills through the SDK (OC-70..72, OC-74)', () => {
   it.each([
     ['project', ['.loopzero', 'skills']],
     ['plugin', ['.loopzero', 'plugins', 'acme', 'skills']],
-  ])('with the project source on, a legacy skill in a %s root is gated, warned by file and readable only with its binary', async (_label, parts) => {
-    const cwd = dirWith({})
-    const root = join(cwd, ...parts)
-    mkdirSync(join(root, 'legacy-root'), { recursive: true })
-    if (parts.includes('plugins')) writeFileSync(join(root, '..', 'plugin.json'), JSON.stringify({ name: 'acme', version: '1.0.0' }))
-    const file = join(root, 'legacy-root', 'SKILL.md')
-    writeFileSync(file, skillFile('legacy-root', 'ROOT-BODY', 'requires', 'loopclaw-root-bin'))
-    const extra = { approvedHooks: new Set(['fingerprint']), pluginWorkspace: cwd }
-    const warn = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
-    try {
-      expect(await firstRequest(dirWith({}), extra)).not.toContain('legacy-root skill')
-      const options = loopClawAgentOptions({ model: 'm', apiKey: 'stub-key', skillsDir: dirWith({}), ...extra })
-      expect(await skillRead(options, 'legacy-root')).not.toContain('ROOT-BODY')
-      const restore = withBin('loopclaw-root-bin')
+  ])(
+    'with the project source on, a legacy skill in a %s root is gated, warned by file and readable only with its binary',
+    async (_label, parts) => {
+      const cwd = dirWith({})
+      const root = join(cwd, ...parts)
+      mkdirSync(join(root, 'legacy-root'), { recursive: true })
+      if (parts.includes('plugins'))
+        writeFileSync(
+          join(root, '..', 'plugin.json'),
+          JSON.stringify({ name: 'acme', version: '1.0.0' }),
+        )
+      const file = join(root, 'legacy-root', 'SKILL.md')
+      writeFileSync(file, skillFile('legacy-root', 'ROOT-BODY', 'requires', 'loopclaw-root-bin'))
+      const extra = { approvedHooks: new Set(['fingerprint']), pluginWorkspace: cwd }
+      const warn = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
       try {
-        expect(await firstRequest(dirWith({}), extra)).toContain('legacy-root skill')
-        expect(await skillRead(options, 'legacy-root')).toContain('ROOT-BODY')
+        expect(await firstRequest(dirWith({}), extra)).not.toContain('legacy-root skill')
+        const options = loopClawAgentOptions({
+          model: 'm',
+          apiKey: 'stub-key',
+          skillsDir: dirWith({}),
+          ...extra,
+        })
+        expect(await skillRead(options, 'legacy-root')).not.toContain('ROOT-BODY')
+        const restore = withBin('loopclaw-root-bin')
+        try {
+          expect(await firstRequest(dirWith({}), extra)).toContain('legacy-root skill')
+          expect(await skillRead(options, 'legacy-root')).toContain('ROOT-BODY')
+        } finally {
+          restore()
+        }
+        const warnings = warn.mock.calls
+          .map((call) => String(call[0]))
+          .filter((line) => line.includes('deprecated'))
+        expect(warnings.some((line) => line.includes(file))).toBe(true)
       } finally {
-        restore()
+        warn.mockRestore()
       }
-      const warnings = warn.mock.calls.map((call) => String(call[0])).filter((line) => line.includes('deprecated'))
-      expect(warnings.some((line) => line.includes(file))).toBe(true)
-    } finally {
-      warn.mockRestore()
-    }
-  })
+    },
+  )
 
   it('with the project source on, keeps the compat sources .loopzero/config.json lists: their skills are gated and the SDK keeps loading their hooks and plugins', async () => {
     const cwd = dirWith({})
     mkdirSync(join(cwd, '.loopzero'), { recursive: true })
     mkdirSync(join(cwd, '.claude', 'skills', 'foreign'), { recursive: true })
-    writeFileSync(join(cwd, '.claude', 'skills', 'foreign', 'SKILL.md'), skillFile('foreign', 'FOREIGN-BODY', 'requires-bins', 'loopclaw-foreign-bin'))
-    writeFileSync(join(cwd, '.loopzero', 'config.json'), JSON.stringify({ compat: { adapters: ['claude-code'] } }))
+    writeFileSync(
+      join(cwd, '.claude', 'skills', 'foreign', 'SKILL.md'),
+      skillFile('foreign', 'FOREIGN-BODY', 'requires-bins', 'loopclaw-foreign-bin'),
+    )
+    writeFileSync(
+      join(cwd, '.loopzero', 'config.json'),
+      JSON.stringify({ compat: { adapters: ['claude-code'] } }),
+    )
     const extra = { approvedHooks: new Set(['fingerprint']), pluginWorkspace: cwd }
-    const options = loopClawAgentOptions({ model: 'm', apiKey: 'stub-key', skillsDir: dirWith({}), ...extra })
+    const options = loopClawAgentOptions({
+      model: 'm',
+      apiKey: 'stub-key',
+      skillsDir: dirWith({}),
+      ...extra,
+    })
     expect(options.local).not.toHaveProperty('compatSources')
     expect(await skillRead(options, 'foreign')).not.toContain('FOREIGN-BODY')
     expect(await firstRequest(dirWith({}), extra)).not.toContain('foreign skill')
@@ -153,13 +205,22 @@ describe('skills through the SDK (OC-70..72, OC-74)', () => {
     const cwd = dirWith({})
     const stub = await startModelStub([{ text: 'one' }, { text: 'two' }])
     stubs.push(stub)
-    const options = loopClawAgentOptions({ model: { id: 'lmstudio/stub', url: stub.url }, apiKey: 'stub-key', skillsDir: dirWith({}), approvedHooks: new Set(['f']), pluginWorkspace: cwd })
+    const options = loopClawAgentOptions({
+      model: { id: 'lmstudio/stub', url: stub.url },
+      apiKey: 'stub-key',
+      skillsDir: dirWith({}),
+      approvedHooks: new Set(['f']),
+      pluginWorkspace: cwd,
+    })
     const agent = await Agent.create(withSdkSkills(options) as never)
     try {
       await (await agent.send('hello')).wait()
       const root = join(cwd, '.loopzero', 'plugins', 'acme', 'skills')
       mkdirSync(join(root, 'late-plugin'), { recursive: true })
-      writeFileSync(join(root, '..', 'plugin.json'), JSON.stringify({ name: 'acme', version: '1.0.0' }))
+      writeFileSync(
+        join(root, '..', 'plugin.json'),
+        JSON.stringify({ name: 'acme', version: '1.0.0' }),
+      )
       writeFileSync(join(root, 'late-plugin', 'SKILL.md'), skillFile('late-plugin', 'LATE-BODY'))
       await (await agent.send('again')).wait()
     } finally {
@@ -172,9 +233,19 @@ describe('skills through the SDK (OC-70..72, OC-74)', () => {
   it('with the project source on, a workspace skill beats a user skill, which beats a project skill', async () => {
     const cwd = dirWith({})
     mkdirSync(join(cwd, '.loopzero', 'skills', 'dup'), { recursive: true })
-    writeFileSync(join(cwd, '.loopzero', 'skills', 'dup', 'SKILL.md'), skillFile('dup', 'PROJECT-BODY'))
+    writeFileSync(
+      join(cwd, '.loopzero', 'skills', 'dup', 'SKILL.md'),
+      skillFile('dup', 'PROJECT-BODY'),
+    )
     const user = dirWith({ dup: skillFile('dup', 'USER-BODY') })
-    const options = loopClawAgentOptions({ model: 'm', apiKey: 'stub-key', skillsDir: dirWith({}), userSkillsDir: user, approvedHooks: new Set(['f']), pluginWorkspace: cwd })
+    const options = loopClawAgentOptions({
+      model: 'm',
+      apiKey: 'stub-key',
+      skillsDir: dirWith({}),
+      userSkillsDir: user,
+      approvedHooks: new Set(['f']),
+      pluginWorkspace: cwd,
+    })
     expect(await skillRead(options, 'dup')).toContain('USER-BODY')
   })
 
@@ -186,7 +257,9 @@ describe('skills through the SDK (OC-70..72, OC-74)', () => {
     const warn = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
     try {
       await firstRequest(dir)
-      const warnings = warn.mock.calls.map((call) => String(call[0])).filter((line) => line.includes('deprecated'))
+      const warnings = warn.mock.calls
+        .map((call) => String(call[0]))
+        .filter((line) => line.includes('deprecated'))
       expect(warnings.some((line) => line.includes(join(dir, 'both', 'SKILL.md')))).toBe(true)
       expect(warnings.some((line) => line.includes(join(dir, 'blank', 'SKILL.md')))).toBe(true)
     } finally {
@@ -195,7 +268,9 @@ describe('skills through the SDK (OC-70..72, OC-74)', () => {
   })
 
   it('has skill_read refuse a skill whose binary name holds a path separator, as the SDK gate does', async () => {
-    const dir = dirWith({ sneaky: skillFile('sneaky', 'SNEAKY-BODY', 'requires-bins', '../../bin/sh') })
+    const dir = dirWith({
+      sneaky: skillFile('sneaky', 'SNEAKY-BODY', 'requires-bins', '../../bin/sh'),
+    })
     const options = loopClawAgentOptions({ model: 'm', apiKey: 'stub-key', skillsDir: dir })
     expect(await skillRead(options, 'sneaky')).not.toContain('SNEAKY-BODY')
   })
@@ -212,13 +287,43 @@ describe('skills through the SDK (OC-70..72, OC-74)', () => {
   })
 
   it('lets a workspace skill override a bundled one of the same name', async () => {
-    const workspace = dirWith({ 'summarize-text': skillFile('summarize-text', 'w').replace('summarize-text skill', 'WORKSPACE-DESCRIPTION') })
-    const user = dirWith({ 'summarize-text': skillFile('summarize-text', 'u').replace('summarize-text skill', 'USER-DESCRIPTION'), 'git-helper': skillFile('git-helper', 'u').replace('git-helper skill', 'USER-GIT') })
+    const workspace = dirWith({
+      'summarize-text': skillFile('summarize-text', 'w').replace(
+        'summarize-text skill',
+        'WORKSPACE-DESCRIPTION',
+      ),
+    })
+    const user = dirWith({
+      'summarize-text': skillFile('summarize-text', 'u').replace(
+        'summarize-text skill',
+        'USER-DESCRIPTION',
+      ),
+      'git-helper': skillFile('git-helper', 'u').replace('git-helper skill', 'USER-GIT'),
+    })
     const text = await firstRequest(workspace, { userSkillsDir: user })
     expect(text).toContain('WORKSPACE-DESCRIPTION')
     expect(text).not.toContain('USER-DESCRIPTION')
     expect(text).toContain('USER-GIT')
     expect(text).not.toContain('Inspect repository state')
+  })
+
+  it('gates a skill written for OpenClaw on the binaries its metadata names, with no edit to the file', async () => {
+    const openclaw =
+      '---\nname: sonos\ndescription: "sonos skill"\nmetadata:\n  {\n    "openclaw":\n      {\n        "emoji": "S",\n        "requires": { "bins": ["loopclaw-openclaw-bin"] },\n      },\n  }\n---\nbody\n'
+    const plain =
+      '---\nname: plain\ndescription: plain skill\nmetadata:\n  requires:\n    bins: [loopclaw-openclaw-bin]\n---\nbody\n'
+    const dir = dirWith({ sonos: openclaw, plain })
+    const without = await firstRequest(dir)
+    expect(without).not.toContain('sonos skill')
+    expect(without).not.toContain('plain skill')
+    const restore = withBin('loopclaw-openclaw-bin')
+    try {
+      const withIt = await firstRequest(dir)
+      expect(withIt).toContain('sonos skill')
+      expect(withIt).toContain('plain skill')
+    } finally {
+      restore()
+    }
   })
 
   it('keeps a skill with the old requires: key working: offered with its binary, hidden without, warned by file', async () => {
@@ -232,7 +337,9 @@ describe('skills through the SDK (OC-70..72, OC-74)', () => {
       } finally {
         restore()
       }
-      const warnings = warn.mock.calls.map((call) => String(call[0])).filter((line) => line.includes('deprecated'))
+      const warnings = warn.mock.calls
+        .map((call) => String(call[0]))
+        .filter((line) => line.includes('deprecated'))
       expect(warnings).toHaveLength(1)
       expect(warnings[0]).toContain(join(dir, 'old', 'SKILL.md'))
       expect(warnings[0]).toContain('requires-bins')
@@ -244,7 +351,10 @@ describe('skills through the SDK (OC-70..72, OC-74)', () => {
   it('keeps what the SDK parsed from a legacy skill: disable-model-invocation still hides it', async () => {
     const restore = withBin('loopclaw-hidden-bin')
     try {
-      const file = skillFile('quiet', 'x', 'requires', 'loopclaw-hidden-bin').replace('---\nname', '---\ndisable-model-invocation: true\nname')
+      const file = skillFile('quiet', 'x', 'requires', 'loopclaw-hidden-bin').replace(
+        '---\nname',
+        '---\ndisable-model-invocation: true\nname',
+      )
       expect(await firstRequest(dirWith({ quiet: file }))).not.toContain('quiet skill')
     } finally {
       restore()
@@ -259,20 +369,41 @@ describe('skills through the SDK (OC-70..72, OC-74)', () => {
 
   it('matches an import against the declared skill name, not the folder name', async () => {
     const workspace = dirWith({ other: skillFile('dup', 'workspace body') })
-    const options = loopClawAgentOptions({ model: 'm', apiKey: 'stub-key', skillsDir: workspace, imported: importOf({ name: 'dup', description: 'imported', instructions: 'imported body' }) })
+    const options = loopClawAgentOptions({
+      model: 'm',
+      apiKey: 'stub-key',
+      skillsDir: workspace,
+      imported: importOf({ name: 'dup', description: 'imported', instructions: 'imported body' }),
+    })
     expect(await skillRead(options, 'dup')).toContain('workspace body')
     const invalid = dirWith({ dup: '---\nname: dup\n---\nbroken\n' })
-    const kept = loopClawAgentOptions({ model: 'm', apiKey: 'stub-key', skillsDir: invalid, imported: importOf({ name: 'dup', description: 'imported', instructions: 'imported body' }) })
+    const kept = loopClawAgentOptions({
+      model: 'm',
+      apiKey: 'stub-key',
+      skillsDir: invalid,
+      imported: importOf({ name: 'dup', description: 'imported', instructions: 'imported body' }),
+    })
     expect(await skillRead(kept, 'dup')).toContain('imported body')
   })
 
   it('lets a workspace skill replace a custodian skill of the same name', async () => {
-    const text = await firstRequest(dirWith({ 'diagnose-gateway': skillFile('diagnose-gateway', 'x').replace('diagnose-gateway skill', 'WORKSPACE-DIAGNOSE') }), { custodian: true })
+    const text = await firstRequest(
+      dirWith({
+        'diagnose-gateway': skillFile('diagnose-gateway', 'x').replace(
+          'diagnose-gateway skill',
+          'WORKSPACE-DIAGNOSE',
+        ),
+      }),
+      { custodian: true },
+    )
     expect(text).toContain('WORKSPACE-DIAGNOSE')
   })
 
   it('has skill_read refuse a skill whose binary is missing', async () => {
-    const dir = dirWith({ needy: skillFile('needy', 'NEEDY-BODY', 'requires-bins', 'loopclaw-fake-bin'), ok: skillFile('ok', 'OK-BODY') })
+    const dir = dirWith({
+      needy: skillFile('needy', 'NEEDY-BODY', 'requires-bins', 'loopclaw-fake-bin'),
+      ok: skillFile('ok', 'OK-BODY'),
+    })
     const options = loopClawAgentOptions({ model: 'm', apiKey: 'stub-key', skillsDir: dir })
     expect(await skillRead(options, 'ok')).toContain('OK-BODY')
     expect(await skillRead(options, 'needy')).not.toContain('NEEDY-BODY')

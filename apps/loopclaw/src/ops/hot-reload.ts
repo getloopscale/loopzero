@@ -19,8 +19,13 @@ type Env = Record<string, string | undefined>
 export type ReloadResult = ReloadEvent
 
 /** The successor reads every setting: a file it would refuse must not stop the running instance. */
-function validate(candidate: Readonly<NodeJS.ProcessEnv>, successor: Readonly<NodeJS.ProcessEnv>): void {
-  const restarts = [...new Set([...Object.keys(candidate), ...Object.keys(successor)])].some((key) => candidate[key] !== successor[key])
+function validate(
+  candidate: Readonly<NodeJS.ProcessEnv>,
+  successor: Readonly<NodeJS.ProcessEnv>,
+): void {
+  const restarts = [...new Set([...Object.keys(candidate), ...Object.keys(successor)])].some(
+    (key) => candidate[key] !== successor[key],
+  )
   if (restarts) readControlPlaneSettings(successor)
   else requireModel(candidate)
 }
@@ -49,10 +54,13 @@ export interface WatchOptions {
 export function describeReload(result: ReloadResult): string | undefined {
   if (result.kind === 'unchanged') return undefined
   if (result.kind === 'refused') return `config: reload refused: ${result.reason}`
-  if (result.kind === 'watch-failed') return 'config: cannot watch the configuration directory; changes need a restart'
+  if (result.kind === 'watch-failed')
+    return 'config: cannot watch the configuration directory; changes need a restart'
   const parts = [
     ...(result.applied.length > 0 ? [`applied ${result.applied.join(', ')}`] : []),
-    ...(result.restartRequired.length > 0 ? [`restart required for ${result.restartRequired.join(', ')}`] : []),
+    ...(result.restartRequired.length > 0
+      ? [`restart required for ${result.restartRequired.join(', ')}`]
+      : []),
   ]
   return `config: reloaded: ${parts.join('; ')}`
 }
@@ -65,7 +73,11 @@ export function watchConfiguration(path: string, env: Env, options: WatchOptions
     onEvent: (event) => {
       const line = describeReload(event)
       if (line !== undefined) options.write(line)
-      if (event.kind === 'applied' && event.restartRequired.length > 0 && options.restart !== undefined) {
+      if (
+        event.kind === 'applied' &&
+        event.restartRequired.length > 0 &&
+        options.restart !== undefined
+      ) {
         options.write('config: restarting to apply them')
         options.restart()
       }

@@ -4,6 +4,7 @@ import type { ControlPlaneSettings } from './control-plane/settings.js'
 import type { ToolSettings } from './tools/tool-settings.js'
 import { voiceCallSecrets } from './voice/phone-call.js'
 import { eventSecrets, type EventSettings } from './triggers/trigger-settings.js'
+import { extraModelKeys } from './control-plane/settings.js'
 
 /** What the secrets list is read from: the environment and an import's own values. */
 export interface SecretSources {
@@ -25,7 +26,7 @@ export function processSecrets(
   a2a?: A2ASettings,
 ): string[] {
   const { env } = sources
-  const keys = [env.LOOPZERO_API_KEY, env.OPENROUTER_API_KEY, env.LOOPCLAW_VOICE_OPENAI_API_KEY]
+  const keys = [env.LOOPZERO_API_KEY, env.OPENROUTER_API_KEY, env.LOOPCLAW_VOICE_OPENAI_API_KEY, env.LOOPMEM_API_KEY, ...extraModelKeys(env)]
     .map((value) => (value ?? '').trim())
     .filter((value) => value !== '')
   const tokens = [settings.controlToken, settings.webchatToken].filter((token) => token !== undefined)

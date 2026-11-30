@@ -157,7 +157,8 @@ describe('composeLoopClaw with parseAuthorizationPolicy, createPairingStore and 
         telegram: { chatId: -100, messageId: 1, raw: { chat: { id: -100, type: 'group' }, message: { text }, me: { username: 'loopzero_bot', id: 99 } } },
       }) as unknown as MessageEvent
     const discordGroup = (text: string): MessageEvent =>
-      ({ ...messageEvent('discord', text, 'owner'), channel: { id: 'dc-1', type: 'group' } }) as MessageEvent
+      // The Discord adapter marks a group message that mentions the bot; the activation hook reads the mark.
+      ({ ...messageEvent('discord', text, 'owner'), channel: { id: 'dc-1', type: 'group' }, addressed: true }) as MessageEvent
     await app.deliver(telegramGroup('nobody asked the bot'), 0)
     await app.deliver(telegramGroup('@loopzero_bot first question'), 1)
     await waitFor(() => app.sent('discord').length === 1, 2000, 'the broadcast to reach the discord group')

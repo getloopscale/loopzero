@@ -30,7 +30,8 @@ const LOG_LINES = 200
 function parseTriage(args: readonly string[]): string | undefined {
   if (args.length === 0) return undefined
   const out = args[1]
-  if (args.length === 2 && args[0] === '--out' && out !== undefined && !out.startsWith('-')) return out
+  if (args.length === 2 && args[0] === '--out' && out !== undefined && !out.startsWith('-'))
+    return out
   throw new UsageError('loopclaw triage: expected [--out <dir>]')
 }
 
@@ -53,14 +54,19 @@ export async function triageCommand(args: readonly string[], io: TriageIo): Prom
     loadError ??= error instanceof Error ? error.message : String(error)
   }
   const logFile = env.LOOPCLAW_LOG_FILE
-  const logTail = logFile !== undefined && existsSync(logFile) ? readFileSync(logFile, 'utf8').split('\n').slice(-LOG_LINES).join('\n') : ''
+  const logTail =
+    logFile !== undefined && existsSync(logFile)
+      ? readFileSync(logFile, 'utf8').split('\n').slice(-LOG_LINES).join('\n')
+      : ''
 
   const report = {
     generatedAt: new Date().toISOString(),
     platform: process.platform,
     node: process.version,
     configurationError: loadError ?? null,
-    settingNames: Object.keys(env).filter((name) => name.startsWith('LOOPCLAW_')).sort(),
+    settingNames: Object.keys(env)
+      .filter((name) => name.startsWith('LOOPCLAW_'))
+      .sort(),
     findings,
   }
   const stamp = new Date().toISOString().replace(/[:.]/g, '-')
@@ -75,7 +81,9 @@ export async function triageCommand(args: readonly string[], io: TriageIo): Prom
     'Do not ask for, print or store credential values.',
     '',
     '## Findings',
-    ...(findings.length === 0 ? ['none'] : findings.map((finding) => `- ${finding.id}: ${finding.message}`)),
+    ...(findings.length === 0
+      ? ['none']
+      : findings.map((finding) => `- ${finding.id}: ${finding.message}`)),
     ...(loadError === undefined ? [] : ['', `Configuration error: ${loadError}`]),
     '',
     '## Suggested commands',
@@ -108,6 +116,8 @@ export async function triageCommand(args: readonly string[], io: TriageIo): Prom
     throw error
   }
   writeFileSync(join(outDir, promptName), promptText, { mode: 0o600 })
-  io.stdout.write(`${JSON.stringify({ promptPath: join(outDir, promptName), bundlePath: join(outDir, archiveName), findings: findings.length })}\n`)
+  io.stdout.write(
+    `${JSON.stringify({ promptPath: join(outDir, promptName), bundlePath: join(outDir, archiveName), findings: findings.length })}\n`,
+  )
   return 0
 }

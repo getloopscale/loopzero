@@ -1,5 +1,13 @@
 # loopzero
 
+## 0.1.1
+
+### Patch Changes
+
+- `devtools.position` in `loopzero.config.ts` is applied. The schema accepted the option and nothing read it.
+- Updated dependencies
+  - loopzero-agents@0.1.1
+
 ## 0.87.1
 
 ### Patch Changes

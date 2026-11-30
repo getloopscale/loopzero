@@ -414,11 +414,11 @@ function readRealInputs() {
 }
 
 describe('check-parity-ledger: the real ledger', () => {
-  it('the real ledger holds exactly the 114 source ids', () => {
+  it('the real ledger holds exactly the 159 source ids', () => {
     const realLedger = JSON.parse(readReal(LEDGER_PATH))
     const sourceIds = [...parseInventoryIds(readReal(INVENTORY_PATH)), ...parseHermesIds(readReal(HERMES_PATH))]
-    expect(sourceIds).toHaveLength(114)
-    expect(realLedger).toHaveLength(114)
+    expect(sourceIds).toHaveLength(159)
+    expect(realLedger).toHaveLength(159)
     expect(realLedger.map((e) => e.id).sort()).toEqual([...sourceIds].sort())
   })
 

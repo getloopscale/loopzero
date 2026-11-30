@@ -1,4 +1,5 @@
 import type { PlatformName } from 'loopzero-gateway'
+import { payloadTemplate } from 'loopzero-gateway-agent'
 
 import { parseApprovedHooks } from '../agent/hook-approval.js'
 import { type GoalSettings, readGoalSettings } from '../channels/goal-command.js'
@@ -18,6 +19,8 @@ export interface TriggerSettings {
   readonly secret: string
   readonly replyTo: { readonly platform: PlatformName; readonly channelId: string }
   readonly instructions?: string
+  /** `{{path.to.field}}` text built from the JSON body, which the run is given in place of the raw body (OC-86). */
+  readonly template?: string
 }
 
 /** What the event features read at start: the triggers, the hook fingerprints the owner approved, and `/goal`'s budget. */
@@ -82,6 +85,21 @@ function replyTarget(env: Env, name: string, configured: readonly PlatformName[]
   return { platform: platform as PlatformName, channelId }
 }
 
+/** The trigger's payload template, checked now so a bad one refuses the start; the value is not printed. */
+function readTemplate(env: Env, variable: string): string | undefined {
+  const template = (env[variable] ?? '').trim()
+  if (template === '') return undefined
+  try {
+    payloadTemplate(template)
+  } catch {
+    throw new LoopClawConfigError(
+      `${variable} is not a payload template: it needs at least one {{path.to.field}} placeholder, each a dotted path of letters, digits, _, $ or -`,
+      { variable },
+    )
+  }
+  return template
+}
+
 function triggerSettings(env: Env, name: string, configured: readonly PlatformName[]): TriggerSettings {
   const secretVariable = variableOf(name, 'SECRET')
   const secret = required(env, secretVariable)
@@ -89,17 +107,19 @@ function triggerSettings(env: Env, name: string, configured: readonly PlatformNa
     throw new LoopClawConfigError(`${secretVariable} is shorter than ${MIN_SECRET_LENGTH} characters`, { variable: secretVariable })
   }
   const instructions = (env[variableOf(name, 'INSTRUCTIONS')] ?? '').trim()
+  const template = readTemplate(env, variableOf(name, 'TEMPLATE'))
   return {
     name,
     secret,
     replyTo: replyTarget(env, name, configured),
     ...(instructions === '' ? {} : { instructions }),
+    ...(template === undefined ? {} : { template }),
   }
 }
 
 /**
  * The triggers `LOOPCLAW_TRIGGERS` names, with each one's `SECRET`, `REPLY_TO` and optional
- * `INSTRUCTIONS`. Unset or blank names none. A bad trigger throws `LoopClawConfigError` naming the
+ * `INSTRUCTIONS` and `TEMPLATE`. Unset or blank names none. A bad trigger throws `LoopClawConfigError` naming the
  * variable, never its value, so the start refuses before anything opens (FR-002).
  */
 export function readTriggerSettings(env: Env, configured: readonly PlatformName[]): readonly TriggerSettings[] {

@@ -16,7 +16,8 @@ interface PolicyRule {
   readonly require?: readonly string[]
 }
 
-const isStrings = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string')
+const isStrings = (v: unknown): v is string[] =>
+  Array.isArray(v) && v.every((x) => typeof x === 'string')
 
 function parsePolicyRules(text: string): PolicyRule[] | string {
   let data: unknown
@@ -52,7 +53,8 @@ function parsePolicyRules(text: string): PolicyRule[] | string {
 export function checkPolicy(env: NodeJS.ProcessEnv, configPath: string): string[] {
   const explicit = (env.LOOPCLAW_POLICY_FILE ?? '').trim()
   const path = explicit !== '' ? explicit : join(dirname(configPath), 'policy.json')
-  if (!existsSync(path)) return explicit !== '' ? [`policy: LOOPCLAW_POLICY_FILE names a file that does not exist`] : []
+  if (!existsSync(path))
+    return explicit !== '' ? [`policy: LOOPCLAW_POLICY_FILE names a file that does not exist`] : []
   let text: string
   try {
     text = readFileSync(path, 'utf8')
@@ -64,7 +66,8 @@ export function checkPolicy(env: NodeJS.ProcessEnv, configPath: string): string[
   const failures: string[] = []
   for (const rule of rules) {
     const value = (env[rule.variable] ?? '').trim()
-    if (rule.forbid?.includes(value) === true) failures.push(`policy ${rule.id}: ${rule.variable} is set to a forbidden value`)
+    if (rule.forbid?.includes(value) === true)
+      failures.push(`policy ${rule.id}: ${rule.variable} is set to a forbidden value`)
     else if (rule.require !== undefined && !rule.require.includes(value)) {
       failures.push(`policy ${rule.id}: ${rule.variable} is not one of the required values`)
     }

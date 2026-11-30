@@ -4,7 +4,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { readForeignSetup } from '../../src/foreign-setup/index.js'
+import { readForeignSetup, skillRequiredBins } from '../../src/foreign-setup/index.js'
 
 function write(root: string, rel: string, text: string): void {
   const path = join(root, rel)
@@ -146,6 +146,25 @@ describe('readForeignSetup', () => {
         { path: 'project/.mcp.json#bad', reason: 'both command and url' },
       ]),
     )
+  })
+
+  it('reads the binaries a SKILL.md names under metadata, plain or under one vendor key', () => {
+    expect(
+      skillRequiredBins('---\nname: s\nmetadata:\n  requires:\n    bins: [git, 3, ""]\n---\nb'),
+    ).toEqual(['git'])
+    expect(
+      skillRequiredBins(
+        '---\nname: s\nmetadata: { "openclaw": { "requires": { "bins": ["gh", "jq"] } } }\n---\nb',
+      ),
+    ).toEqual(['gh', 'jq'])
+    expect(
+      skillRequiredBins(
+        '---\nname: s\nmetadata: { "a": { "requires": { "bins": ["x"] } }, "b": { "requires": { "bins": ["y", "x"] } } }\n---\nb',
+      ),
+    ).toEqual(['x', 'y'])
+    expect(skillRequiredBins('---\nname: s\n---\nb')).toEqual([])
+    expect(skillRequiredBins('no frontmatter')).toEqual([])
+    expect(skillRequiredBins('---\nname: [unclosed\n---\nb')).toEqual([])
   })
 
   it('reads Claude auto memory by git root, requiresBins, a configDir and shadowed servers', () => {

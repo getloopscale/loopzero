@@ -75,7 +75,13 @@
   },
   {
     "id": "OC-14",
-    "status": "open"
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/relay.live.test.ts",
+      "test": "a phrase one instance sends reaches the other through a relay that holds only ciphertext, for OC-14"
+    },
+    "verified_on": "2026-11-30",
+    "note": "Run on openrouter/google/gemini-2.5-flash-lite with three LoopClaw processes on the loopback: one serving the mailbox and two trading a message. Trust is a list of public keys set at start (LOOPCLAW_RELAY_PEERS). OpenClaw's friend handshake and its use of Reef as a chat channel are not built; adopted as the plan's recommendation for this row."
   },
   {
     "id": "OC-15",
@@ -119,7 +125,13 @@
   },
   {
     "id": "OC-20",
-    "status": "open"
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/group-activation.live.test.ts",
+      "test": "a slack group is answered on a mention, on every message after /activation always, and on a mention again after /activation mention"
+    },
+    "verified_on": "2026-11-30",
+    "note": "Run on openrouter/google/gemini-2.5-flash-lite with Slack as a stand-in that marks each group message addressed, as the Slack adapter does; no real Slack workspace was used. The mode is per group and changes at run time on Telegram, Slack, Mattermost, WhatsApp, Discord, Matrix and Teams. OpenClaw's groupPolicy and groupAllowFrom are not built as settings of their own: who may talk in a group is LOOPCLAW_OWNERS and pairing."
   },
   {
     "id": "OC-21",
@@ -305,7 +317,13 @@
   },
   {
     "id": "OC-41",
-    "status": "open"
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/surfaces.live.test.ts",
+      "test": "the TUI and the desktop share one conversation, each interrupted and redirected, for H-1"
+    },
+    "verified_on": "2026-11-30",
+    "note": "Run on openrouter/google/gemini-2.5-flash-lite: the loopzero-tui terminal UI attaches to a running instance over /control, streams a turn, is interrupted and redirected. The TUI always connects to a running instance; OpenClaw's embedded mode, where the TUI starts the gateway itself, is not built (the plan's recommendation for this row)."
   },
   {
     "id": "OC-42",
@@ -329,7 +347,13 @@
   },
   {
     "id": "OC-45",
-    "status": "open"
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/local-model.live.test.ts",
+      "test": "the built entry starts and answers on an Ollama model with no key in its environment, for OC-45"
+    },
+    "verified_on": "2026-11-30",
+    "note": "Run on the built entry in an environment holding no model key, against Ollama 0.40.19 in Docker serving qwen2.5:0.5b: the start line appeared and one /control turn finished with text. Not covered: LM Studio and vLLM, which were not run, and how well a small local model uses the tools."
   },
   {
     "id": "OC-46",
@@ -337,11 +361,23 @@
   },
   {
     "id": "OC-47",
-    "status": "open"
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/model-fallback.live.test.ts",
+      "test": "a turn is answered on the second key when the provider refuses the first"
+    },
+    "verified_on": "2026-11-30",
+    "note": "Run against OpenRouter on openrouter/google/gemini-2.5-flash-lite, four cases in one run: a turn answered on the second key of LOOPCLAW_MODEL_KEYS after the first got HTTP 401, the same turn failing on the refused key alone, a turn answered by the second fallback model after two retired ids, and that turn failing when every listed model is retired. Key rotation is the credential pool of loopzero-sdk 0.1.2. OpenClaw's auth profiles (OAuth and key profiles per provider, chosen per session) are not built: one provider's keys rotate, and models fall over within that provider."
   },
   {
     "id": "OC-48",
-    "status": "open"
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/thinking-levels.live.test.ts",
+      "test": "a chat set to xhigh with reasoning on is sent the reasoning, then the answer"
+    },
+    "verified_on": "2026-11-30",
+    "note": "Run on openrouter/google/gemini-2.5-flash-lite. Levels are off, minimal, low, medium, high, xhigh and max, the set OpenRouter accepted that day; /think sets one per conversation and /reasoning shows or hides the reasoning per chat. OpenClaw's /fast (a provider service tier) is not built: the SDK has no option for it."
   },
   {
     "id": "OC-49",
@@ -402,17 +438,33 @@
   },
   {
     "id": "OC-55",
-    "status": "open",
-    "note": "not shipped: SOUL.md, IDENTITY.md, USER.md and AGENTS.md are injected into each chat session agent's system prompt and covered by offline tests, but the real-model end-to-end check has not been run"
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/persona-files.live.test.ts",
+      "test": "a chat channel and the /control agent both answer from the persona files"
+    },
+    "verified_on": "2026-11-30",
+    "note": "Run on openrouter/google/gemini-2.5-flash-lite. SOUL.md, IDENTITY.md, USER.md, AGENTS.md and STANDING-ORDERS.md open every chat session, WebChat session and /control agent. WebChat goes through the same session options as a channel and is not run separately here."
   },
   {
     "id": "OC-56",
-    "status": "open",
-    "note": "not shipped, no live check run: wired and covered by offline tests (tests/memory-wiring.test.ts): chat and WebChat turns and /control, TUI and desktop turns are stored, session_search is on the /control agent, new sessions of every surface open with the kept facts in their prompt, and a forked reviewer with save_memory runs after each turn; the real-model check tests/live/memory.live.test.ts is written but has not been run because this sandbox has no model credentials"
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/memory.live.test.ts",
+      "test": "session_search finds a Telegram session from the control surface, and the reviewer fact is recalled"
+    },
+    "verified_on": "2026-11-30",
+    "note": "Run on openrouter/google/gemini-2.5-flash-lite with LOOPCLAW_MEMORY=on: the reviewer saved a fact from a Telegram turn, a new LINE session recalled it, and session_search on the control agent found it. Search is FTS5 with BM25; vector and hybrid search are not wired, and memory is off by default."
   },
   {
     "id": "OC-57",
-    "status": "open"
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/loopmem-memory.live.test.ts",
+      "test": "a fact saved in one instance is on the LoopMem server and is recalled by an instance with empty directories"
+    },
+    "verified_on": "2026-11-30",
+    "note": "Run with a real model against a LoopMem server built from its repository, on Postgres with pgvector. The alternative backends are LoopMem, mem0, Honcho and Supermemory. The owner asked for LoopMem in place of LanceDB, so there is no LanceDB backend. Not covered: Active Memory, Dreaming consolidation and an Obsidian memory wiki, which are not built."
   },
   {
     "id": "OC-58",
@@ -476,7 +528,8 @@
   },
   {
     "id": "OC-64",
-    "status": "open"
+    "status": "open",
+    "note": "The image part is built and verified: apps/loopclaw/tests/live/image-generation.live.test.ts, run on 2026-11-30 with openrouter/google/gemini-2.5-flash-lite and openrouter/google/gemini-2.5-flash-image. The chat side of that run is a stand-in that takes attachments; of the real adapters only Telegram sends them. video_generate and music_generate are not built, so the row stays open until they are, or until the owner declares them out."
   },
   {
     "id": "OC-65",
@@ -489,12 +542,13 @@
   },
   {
     "id": "OC-66",
-    "status": "open",
+    "status": "shipped",
     "check": {
       "path": "apps/loopclaw/tests/live/workflows.live.test.ts",
-      "test": "a real model runs the two-step digest workflow for OC-66"
+      "test": "a real model calls llm_task and gets a JSON object held to its schema, for OC-66"
     },
-    "note": "B-387 verification pending: no named real-model passing run is recorded here. The sandbox cannot verify the chat-to-workflow live condition without model credentials; offline checks do not establish shipment. the check covers the typed pipeline: the committed two-step digest workflow (an agent step that drafts, then a step whose output schema types the points), run from a /control turn through the digest tool on a fresh tool-less draft agent per call; the committed triage workflow adds the JSON-only llm-task step (Agent.generateObject with shell withheld and memory off, schema-checked) and an approval step that suspends and is resumed by the triage_resume tool with the run id the model was given (loopzero-sdk 5.14.0); only the /control agent holds the tool, and chat-reply agents hold none"
+    "verified_on": "2026-11-30",
+    "note": "Run on openrouter/google/gemini-2.5-flash-lite, with the two other cases of the file passing in the same run: the two-step digest workflow, and the triage workflow that suspends for approval and is resumed with its run id. llm_task is createLlmTaskTool from loopzero-agents/tools over Agent.generateObject with shell withheld and memory off; only the /control agent holds it. OpenClaw's Lobster pipeline language is not built: workflows here are typed TypeScript or JSON definitions (the plan's recommendation for this row)."
   },
   {
     "id": "OC-67",
@@ -540,13 +594,23 @@
   },
   {
     "id": "OC-70",
-    "status": "open",
-    "note": "SKILL.md format (frontmatter name/description/requires plus body) parsed by src/skills/registry.ts; offline test tests/skill-registry.test.ts ; open because no end-to-end check against a real model exists yet, and none was run"
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/skill-files.live.test.ts",
+      "test": "a skill in the OpenClaw format is followed when its binary is installed and absent when it is not"
+    },
+    "verified_on": "2026-11-30",
+    "note": "Run on openrouter/google/gemini-2.5-flash-lite. Four levels of precedence (workspace, user, project, bundled). The three that OpenClaw adds are plugin and team levels and are not built."
   },
   {
     "id": "OC-71",
-    "status": "open",
-    "note": "precedence built: a workspace skill overrides a bundled one of the same name (tests/skill-registry.test.ts); tests/skills-registry-e2e.test.ts runs publish, search and install through the CLI against the reference registry and checks the skill is offered on the next turn of an open session; open because no end-to-end check against a real model exists yet, and none was run"
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/skill-files.live.test.ts",
+      "test": "a skill in the OpenClaw format is followed when its binary is installed and absent when it is not"
+    },
+    "verified_on": "2026-11-30",
+    "note": "Run on openrouter/google/gemini-2.5-flash-lite. A skill is gated on requires-bins, on metadata.requires.bins and on metadata.openclaw.requires.bins, so a skill written for OpenClaw is gated with no edit. anyBins, env and config requirements of the OpenClaw format are not read."
   },
   {
     "id": "OC-72",
@@ -602,7 +666,7 @@
     "gaps": [
       "B-565"
     ],
-    "note": "moved to B-565 (dod reduced 2026-10-22, delegated): none of the six sandbox backends exists in the ecosystem, so nothing here can be built or checked yet; built for the docker backend (#1609): loopclaw sandbox list and recreate [--all | --session <id>] [--force], unit-tested with a stubbed docker runner; the live check tests/live/sandbox-docker.live.test.ts needs a Docker daemon and is not yet run"
+    "note": "The docker backend passed tests/live/sandbox-docker.live.test.ts on 2026-11-30 (sandbox list names the container of a shell_exec and recreate removes it), and bwrap is covered by tests/live/sandbox.live.test.ts. Open because Podman and remote SSH are not built; OpenShell, Crabbox, MXC and noVNC are proposed as out and wait for a human decision."
   },
   {
     "id": "OC-78",
@@ -678,7 +742,13 @@
   },
   {
     "id": "OC-86",
-    "status": "open"
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/event-triggers.live.test.ts",
+      "test": "a templated trigger hands the model only the fields its template names, for OC-86"
+    },
+    "verified_on": "2026-11-30",
+    "note": "Run on openrouter/google/gemini-2.5-flash-lite: a signed POST /hooks/<name> whose template names two fields is answered on the trigger channel with those fields and without a third one the body carried. The mapping is payloadTemplate and createTrigger's map from loopzero-gateway-agent 0.1.1. Inbound mail is the IMAP e-mail trigger; OpenClaw's Gmail Pub/Sub watcher and its JS/TS transform modules are not built (the plan's recommendation for this row)."
   },
   {
     "id": "OC-87",
@@ -745,18 +815,33 @@
   },
   {
     "id": "OC-94",
-    "status": "open",
-    "note": "Config, hot reload, doctor, status and logs shipped in B-399 (src/ops, tests/ops.test.ts, offline). No passing end-to-end check against a real model has been run, so the row stays open until tests/live gains one."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/config-restart.live.test.ts",
+      "test": "answers a turn on the new port and token after the file changed"
+    },
+    "verified_on": "2026-11-30",
+    "note": "Run on openrouter/google/gemini-2.5-flash-lite. Five settings apply with no restart and any other changed setting restarts the instance by itself. There is no switch that turns the reload off."
   },
   {
     "id": "OC-95",
-    "status": "open",
-    "note": "Config, hot reload, doctor, status and logs shipped in B-399 (src/ops, tests/ops.test.ts, offline). No passing end-to-end check against a real model has been run, so the row stays open until tests/live gains one."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/ops.live.test.ts",
+      "test": "health, doctor and a followed log track an instance through a real-model turn and its stop"
+    },
+    "verified_on": "2026-11-30",
+    "note": "Run on openrouter/google/gemini-2.5-flash-lite. doctor, doctor --fix, status, health, the /status command and GET /health. No configuration migration exists because no stored format has changed yet."
   },
   {
     "id": "OC-96",
-    "status": "open",
-    "note": "Config, hot reload, doctor, status and logs shipped in B-399 (src/ops, tests/ops.test.ts, offline). No passing end-to-end check against a real model has been run, so the row stays open until tests/live gains one."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/ops.live.test.ts",
+      "test": "health, doctor and a followed log track an instance through a real-model turn and its stop"
+    },
+    "verified_on": "2026-11-30",
+    "note": "Run on openrouter/google/gemini-2.5-flash-lite. logs prints the last lines with secrets masked and --follow prints each new line as it is written. There is no log RPC on /control."
   },
   {
     "id": "OC-97",
@@ -810,18 +895,28 @@
   },
   {
     "id": "OC-104",
-    "status": "open",
-    "note": "not shipped, no live check run: image description, audio transcript, video, PDF and link understanding are not built (the media-understanding module was removed as unwired, #2763); the real-model check (recorded audio with known text transcribed word for word, image of a known object described naming it) has not been run"
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/inbound-image.live.test.ts",
+      "test": "a real model names the colour of a picture a person posted, for OC-104"
+    },
+    "verified_on": "2026-11-30",
+    "note": "Run through the started app with the real Mattermost adapter against a Mattermost server in Docker and a real model: a second account posted a flat blue PNG and the reply named the colour. Voice notes were already transcribed on Telegram. Not covered: pictures on the other adapters, which do not fill event.images yet, and PDF, video and link understanding, which are not built."
   },
   {
     "id": "OC-105",
     "status": "open",
-    "note": "not shipped, no live check run: chat answers /help, /commands, /new, /reset, /goal, /usage and /activation without the model (offline tests only, tests/channel-typing-help.test.ts); /status /model /think /reasoning /fast /elevated /compact /stop /tts /config /mcp /plugins /skill /learn /loop /steer /export /approve /allowlist /acp and the rest of the registry are not built"
+    "note": "Verified on 2026-11-30 with openrouter/google/gemini-2.5-flash-lite: apps/loopclaw/tests/live/chat-commands.live.test.ts (channel: /help, /skills, /config, /plugins, /mcp, /reasoning and /new between real turns of one conversation) and apps/loopclaw/tests/live/webchat.live.test.ts (WebChat: /new and /help). Channels also answer /status, /model, /think, /compact, /stop, /steer, /goal, /usage, /activation, /approve, /deny, /elevated, /acp and /learn. Not built: /fast, /tts, /loop, /export and /allowlist, so the row stays open."
   },
   {
     "id": "OC-106",
-    "status": "open",
-    "note": "not shipped, no live check run: a typing indicator is shown through the adapter's startTyping/stopTyping while a turn or /goal runs (offline tests only); typingMode and per-channel ackReaction are not built, the installed loopzero-gateway has no reaction API"
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/typing-and-reactions.live.test.ts",
+      "test": "the settings of one platform win there: its typing off and its own emoji"
+    },
+    "verified_on": "2026-11-30",
+    "note": "Run on openrouter/google/gemini-2.5-flash-lite through a stand-in platform that records typing and reactions. Typing is on or off per platform; OpenClaw's typingMode also chooses when typing starts (instant, thinking, message), which is not built. Which adapters can type or react is each adapter's own capability."
   },
   {
     "id": "H-1",
@@ -839,8 +934,13 @@
   },
   {
     "id": "H-3",
-    "status": "open",
-    "note": "not shipped, no live check run: wired and covered by offline tests (tests/memory-wiring.test.ts): chat and WebChat turns and /control, TUI and desktop turns are stored, session_search is on the /control agent, new sessions of every surface open with the kept facts in their prompt, and a forked reviewer with save_memory runs after each turn; the real-model check tests/live/memory.live.test.ts is written but has not been run because this sandbox has no model credentials"
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/memory.live.test.ts",
+      "test": "session_search finds a Telegram session from the control surface, and the reviewer fact is recalled"
+    },
+    "verified_on": "2026-11-30",
+    "note": "Run on openrouter/google/gemini-2.5-flash-lite with LOOPCLAW_MEMORY=on: the reviewer saved a fact from a Telegram turn, a new LINE session recalled it, and session_search on the control agent found it. Skill creation is OC-73, checked in tests/live/skill-workshop.live.test.ts."
   },
   {
     "id": "H-4",
@@ -886,5 +986,185 @@
     },
     "verified_on": "2026-11-30",
     "note": "Run on the started process with the real relay, grant store, connector and tools over loopback, and a JSON-RPC client holding a granted token. Not covered: a run from a hosted ChatGPT, Claude or Codex client, and a connected-apps view in the Control UI, which is not built."
+  },
+  {
+    "id": "OC-117",
+    "status": "open"
+  },
+  {
+    "id": "OC-118",
+    "status": "open"
+  },
+  {
+    "id": "OC-119",
+    "status": "open"
+  },
+  {
+    "id": "OC-120",
+    "status": "open"
+  },
+  {
+    "id": "OC-121",
+    "status": "open"
+  },
+  {
+    "id": "OC-122",
+    "status": "open"
+  },
+  {
+    "id": "OC-123",
+    "status": "open"
+  },
+  {
+    "id": "OC-124",
+    "status": "open"
+  },
+  {
+    "id": "OC-125",
+    "status": "open"
+  },
+  {
+    "id": "OC-126",
+    "status": "open"
+  },
+  {
+    "id": "OC-127",
+    "status": "open"
+  },
+  {
+    "id": "OC-128",
+    "status": "open"
+  },
+  {
+    "id": "OC-129",
+    "status": "open"
+  },
+  {
+    "id": "OC-130",
+    "status": "open"
+  },
+  {
+    "id": "OC-131",
+    "status": "open"
+  },
+  {
+    "id": "OC-132",
+    "status": "open"
+  },
+  {
+    "id": "OC-133",
+    "status": "open"
+  },
+  {
+    "id": "OC-134",
+    "status": "open"
+  },
+  {
+    "id": "OC-135",
+    "status": "open"
+  },
+  {
+    "id": "OC-136",
+    "status": "open"
+  },
+  {
+    "id": "OC-137",
+    "status": "open"
+  },
+  {
+    "id": "OC-138",
+    "status": "open"
+  },
+  {
+    "id": "OC-139",
+    "status": "open"
+  },
+  {
+    "id": "OC-140",
+    "status": "open"
+  },
+  {
+    "id": "OC-141",
+    "status": "open"
+  },
+  {
+    "id": "OC-142",
+    "status": "open"
+  },
+  {
+    "id": "OC-143",
+    "status": "open"
+  },
+  {
+    "id": "OC-144",
+    "status": "open"
+  },
+  {
+    "id": "OC-145",
+    "status": "open"
+  },
+  {
+    "id": "OC-146",
+    "status": "open"
+  },
+  {
+    "id": "OC-147",
+    "status": "open"
+  },
+  {
+    "id": "OC-148",
+    "status": "open"
+  },
+  {
+    "id": "OC-149",
+    "status": "open"
+  },
+  {
+    "id": "OC-150",
+    "status": "open"
+  },
+  {
+    "id": "OC-151",
+    "status": "open"
+  },
+  {
+    "id": "OC-152",
+    "status": "open"
+  },
+  {
+    "id": "OC-153",
+    "status": "open"
+  },
+  {
+    "id": "OC-154",
+    "status": "open"
+  },
+  {
+    "id": "OC-155",
+    "status": "open"
+  },
+  {
+    "id": "OC-156",
+    "status": "open"
+  },
+  {
+    "id": "OC-157",
+    "status": "open"
+  },
+  {
+    "id": "OC-158",
+    "status": "open"
+  },
+  {
+    "id": "OC-159",
+    "status": "open"
+  },
+  {
+    "id": "OC-160",
+    "status": "open"
+  },
+  {
+    "id": "OC-161",
+    "status": "open"
   }
 ]

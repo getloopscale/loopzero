@@ -41,6 +41,20 @@ describe('parity ledger rows', () => {
     expect(declaresActiveTest('const s = "it(\'x\', () => {})"', 'x')).toBe(false)
   })
 
+  it('a test that follows an emoji in the file is still found', () => {
+    // An emoji is two UTF-16 units and one code point: a scan that mixes the two loses every later test.
+    const source =
+      "it('reacts', () => expect(sent).toEqual(['\u{1F440}']))\nit('comes after', () => {})\n"
+    expect(declaresActiveTest(source, 'reacts')).toBe(true)
+    expect(declaresActiveTest(source, 'comes after')).toBe(true)
+    expect(
+      declaresActiveTest(
+        `/* \u{1F440} */ it.skip('skipped', () => {})\nit('kept', () => {})`,
+        'skipped',
+      ),
+    ).toBe(false)
+  })
+
   it('an evidence path with ../ that leaves the root is refused', () => {
     expect(() => resolveEvidenceFile(root, '../etc/passwd')).toThrow(ParityEvidencePathError)
     expect(() => resolveEvidenceFile(root, '../etc/passwd')).toThrow(/\.\.\/etc\/passwd/)

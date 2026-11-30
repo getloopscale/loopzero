@@ -2,7 +2,7 @@
  * `loopzero-agents/foreign-setup` — read a Claude Code or Hermes setup as data, and store it for the next start. A subpath, not the root:
  * it carries filesystem and YAML code most apps never need.
  */
-export { readForeignSetup } from './foreign-setup/index.js'
+export { readForeignSetup, skillRequiredBins } from './foreign-setup/index.js'
 export {
   ForeignImportError,
   plannedForeignImportFiles,

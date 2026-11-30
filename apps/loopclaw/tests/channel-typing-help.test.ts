@@ -11,7 +11,8 @@ import { createAcpCommandHook, createAcpSessions } from '../src/channels/acp-com
 import { CHAT_COMMANDS } from '../src/channels/info-commands.js'
 import { createHelpHook, HELP_COMMANDS, HELP_TEXT } from '../src/channels/help-hook.js'
 import { createReplyHandler } from '../src/channels/reply-handler.js'
-import { readAckReaction } from '../src/channels/typing.js'
+import { readAckReaction, typingEnabled, withoutTyping } from '../src/channels/typing.js'
+import { LoopClawConfigError } from '../src/control-plane/errors.js'
 import { readGoalSettings } from '../src/channels/goal-command.js'
 import type { TurnAgent } from '../src/agent-port.js'
 import { FakeAdapter, FakeAgent, assistant, finished, messageEvent, waitFor } from './fakes.js'
@@ -62,6 +63,16 @@ describe('typing indicator through GatewayRunner (OC-106)', () => {
     expect(calls.indexOf('reply')).toBeLessThan(calls.indexOf('release'))
     expect(calls.indexOf('release')).toBeLessThan(calls.indexOf(`stop:${channel}`))
     expect(calls.at(-1)).toBe(`stop:${channel}`)
+  })
+
+  it('shows no typing on a platform whose typing is off, and still replies', async () => {
+    const { calls, replies } = await runThrough(
+      'hello',
+      new FakeAgent({ frames: [assistant('Hi!'), finished()] }) as unknown as TurnAgent,
+      withoutTyping(new TypingAdapter('telegram')),
+    )
+    expect(replies).toEqual(['Hi!'])
+    expect(calls).toEqual(['reply', 'release'])
   })
 
   it('still replies when the adapter cannot show typing (it throws)', async () => {
@@ -130,6 +141,11 @@ describe('every registered command has a help line', () => {
       '/deny',
       '/elevated',
       '/acp',
+      '/skills',
+      '/plugins',
+      '/mcp',
+      '/config',
+      '/reasoning',
     ]
     expect([...HELP_COMMANDS].sort()).toEqual([...new Set(answered)].sort())
   })
@@ -199,7 +215,7 @@ describe('/think', () => {
     }
     expect(set).toEqual(['high'])
     expect(log.join('\n')).toContain('Thinking level set to high.')
-    expect(log.filter((l) => l.includes('Usage: /think off|low|medium|high'))).toHaveLength(2)
+    expect(log.filter((l) => l.includes('Usage: /think off|minimal|low|medium|high|xhigh|max'))).toHaveLength(2)
   })
 })
 
@@ -269,6 +285,55 @@ describe('ack reaction (OC-106)', () => {
   it('an adapter with the base react() (unsupported) is harmless', async () => {
     const { log } = await runTurn(new TypingAdapter('discord'), '👀')
     expect(log.some((line) => line.startsWith('reply:'))).toBe(true)
+  })
+})
+
+describe('typingEnabled (OC-106)', () => {
+  it('is on unless the instance or the platform says off, the platform winning', () => {
+    expect(typingEnabled({}, 'telegram')).toBe(true)
+    expect(typingEnabled({ LOOPCLAW_TYPING: 'off' }, 'telegram')).toBe(false)
+    expect(typingEnabled({ LOOPCLAW_TYPING: 'off', LOOPCLAW_TYPING_TELEGRAM: ' ON ' }, 'telegram')).toBe(true)
+    expect(typingEnabled({ LOOPCLAW_TYPING_TELEGRAM: 'off' }, 'telegram')).toBe(false)
+    expect(typingEnabled({ LOOPCLAW_TYPING_TELEGRAM: 'off' }, 'slack')).toBe(true)
+    expect(typingEnabled({ LOOPCLAW_TYPING_NEXTCLOUD_TALK: 'off' }, 'nextcloud-talk')).toBe(false)
+  })
+
+  it('refuses any other value, naming the variable that holds it', () => {
+    expect(() => typingEnabled({ LOOPCLAW_TYPING_SLACK: 'sometimes' }, 'slack')).toThrow(
+      new LoopClawConfigError('LOOPCLAW_TYPING_SLACK must be on or off', { variable: 'LOOPCLAW_TYPING_SLACK' }),
+    )
+    expect(() => typingEnabled({ LOOPCLAW_TYPING: 'yes' }, 'slack')).toThrow(
+      new LoopClawConfigError('LOOPCLAW_TYPING must be on or off', { variable: 'LOOPCLAW_TYPING' }),
+    )
+  })
+})
+
+describe('a reaction chosen per platform (OC-106)', () => {
+  const env = { LOOPCLAW_ACK_REACTION: '👀', LOOPCLAW_ACK_REACTION_DISCORD: '🫡', LOOPCLAW_ACK_REACTION_SLACK: 'off' }
+
+  it('reads the platform variable first, off included', () => {
+    expect(readAckReaction(env, 'discord')).toBe('🫡')
+    expect(readAckReaction(env, 'slack')).toBeUndefined()
+    expect(readAckReaction(env, 'telegram')).toBe('👀')
+    expect(readAckReaction({ LOOPCLAW_ACK_REACTION_DISCORD: '🫡' }, 'telegram')).toBeUndefined()
+  })
+
+  it('reaches the adapter with the emoji of the message platform, and with none where it is off', async () => {
+    const react = async (platform: PlatformName): Promise<string[]> => {
+      const adapter = new ReactingAdapter(platform, { ok: true })
+      const event = messageEvent(platform, 'hello')
+      const handler = createReplyHandler({
+        withAgent: async (_e, work) => work({ agent: new FakeAgent({ frames: [assistant('Hi!'), finished()] }), release: () => undefined }),
+        reset: async () => undefined,
+        ack: { emoji: (name) => readAckReaction(env, name), adapters: () => [adapter] },
+      })
+      await handler(event, ctxFor(event, []))
+      await new Promise((r) => setTimeout(r, 5))
+      return adapter.reactions.map((line) => line.split('|').at(-1)!)
+    }
+    expect(await react('discord')).toEqual(['🫡'])
+    expect(await react('telegram')).toEqual(['👀'])
+    expect(await react('slack')).toEqual([])
   })
 })
 

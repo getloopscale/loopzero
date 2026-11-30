@@ -4,6 +4,7 @@ import { ACP_DESCRIPTION } from './acp-command.js'
 import { CHAT_COMMANDS } from './info-commands.js'
 import { EXEC_DESCRIPTIONS } from './exec-approval-chat.js'
 import { ACTIVATION_DESCRIPTION } from './group-activation-hook.js'
+import { OWNER_COMMAND_DESCRIPTIONS } from './owner-commands.js'
 import { USAGE_DESCRIPTION } from './usage-hook.js'
 import type { ChatCommand, GatewayHook, HookDecision } from 'loopzero-gateway'
 
@@ -60,6 +61,7 @@ const LISTED: readonly ChatCommand[] = [
     ACTIVATION_DESCRIPTION,
     ...EXEC_DESCRIPTIONS,
     ACP_DESCRIPTION,
+    ...OWNER_COMMAND_DESCRIPTIONS,
   ].map((entry): ChatCommand => ({ ...entry, run: passThrough })),
 ]
 

@@ -1,6 +1,6 @@
 {
   "name": "loopzero-host",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Node-only process utilities for long-running agent apps: the pieces a daemon or bot host needs that belong in neither loopzero-agents nor loopzero.",
   "repository": {
     "type": "git",
@@ -91,7 +91,7 @@
     }
   },
   "devDependencies": {
-    "loopzero-gateway": "0.1.0",
+    "loopzero-gateway": "0.1.1",
     "loopzero-sdk": ">=0.1.0 <1.0.0",
     "bonjour-service": "1.4.4",
     "tsup": "^8.5.1",

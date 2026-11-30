@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { ServiceCommandError, ServiceDefinitionError } from './errors.js'
-import { logLines, tailFile, type LogsOptions } from './logs.js'
+import { followFile, logLines, tailFile, type FollowOptions, type LogsOptions } from './logs.js'
 import { runCommand, type Runner, type RunResult } from './runner.js'
 import {
   assertLabel,
@@ -214,6 +214,17 @@ export function createSchtasksBackend(options: ServiceBackendOptions = {}): Serv
         )
       }
       return await tailFile(options.logFile, lines)
+    },
+
+    async follow(label, onText, followOptions: FollowOptions) {
+      assertLabel(label)
+      if (options.logFile === undefined) {
+        throw new ServiceDefinitionError(
+          'logFile',
+          'is required: a scheduled task writes no log of its own; have the app use teeOutput with this file',
+        )
+      }
+      await followFile(options.logFile, onText, followOptions)
     },
 
     async restart(label) {

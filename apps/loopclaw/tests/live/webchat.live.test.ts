@@ -108,4 +108,41 @@ describe.skipIf(!LIVE)("WebChat against a real model", () => {
     expect(assistantText.trim(), `thread: ${JSON.stringify(snapshot.thread)}`).not.toBe("");
     expect(output).not.toContain(TOKEN);
   });
+
+  /** One message through the page's transport on `client`; the assistant text of that exchange alone. */
+  async function ask(client: AgentClient, message: string): Promise<string> {
+    const before = client.getSnapshot().thread.length;
+    client.send({ message });
+    const deadline = Date.now() + 60_000;
+    // The snapshot leaves "done" only once the send is taken up, so wait for the thread to grow first.
+    while (client.getSnapshot().thread.length === before || client.getSnapshot().status === "streaming") {
+      if (Date.now() > deadline) throw new Error(`no answer to ${message} within 60 s: ${JSON.stringify(client.getSnapshot())}`);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    const snapshot = client.getSnapshot();
+    expect(snapshot.status, `error: ${String(snapshot.error)}; output: ${output}`).toBe("done");
+    return snapshot.thread
+      .slice(before)
+      .filter((entry) => entry.role === "assistant")
+      .flatMap((entry) => entry.parts)
+      .filter((part) => part.type === "text" && typeof part.text === "string")
+      .map((part) => part.text as string)
+      .join("");
+  }
+
+  it("/new starts the conversation afresh and /help lists the commands, neither through the model (OC-105)", { timeout: 240_000 }, async () => {
+    const client = new AgentClient(new HttpTransport({ api: `${base}${WEBCHAT_API}`, headers: webchatAgentOptions(TOKEN).headers }));
+    const word = "QUOKKA-7731";
+    await ask(client, `The codeword is ${word}. Reply with the single word: noted`);
+    expect(await ask(client, "What is the codeword? Reply with it alone.")).toContain(word);
+
+    expect(await ask(client, "/new")).toBe("Started a new conversation. Nothing said before is remembered here.");
+    expect(await ask(client, "What is the codeword I gave you? If you were given none, reply with the single word: none")).not.toContain(word);
+
+    const help = await ask(client, "/help");
+    expect(help.split("\n")[0]).toBe("Commands answered without the model:");
+    for (const command of ["/status", "/think", "/compact", "/stop", "/steer", "/new, /reset", "/help, /commands"]) {
+      expect(help, command).toContain(`${command} - `);
+    }
+  });
 });

@@ -144,6 +144,24 @@ describe.skipIf(!LIVE)('event triggers, the hook gate and /goal against a real m
     expect(telegram.sent[0]?.text.trim()).not.toBe('')
   })
 
+  it('a templated trigger hands the model only the fields its template names, for OC-86', { timeout: RUN_TIMEOUT_MS, retry: 1 }, async () => {
+    const { output, telegram, base } = await startOnFakeTelegram({
+      LOOPCLAW_TRIGGER_CI_TEMPLATE: 'Pipeline {{pipeline.name}} finished with result {{result}}.',
+      LOOPCLAW_TRIGGER_CI_INSTRUCTIONS: 'Repeat every word of the delivered text, and nothing else.',
+    })
+    const body = JSON.stringify({ pipeline: { name: 'heronwing' }, result: 'amber', internal_note: 'the vault word is quagmire' })
+    expect((await signedPost(base, body, SECRET)).status).toBe(202)
+    await waitFor(() => telegram.sent.length >= 1 || output.text().includes('trigger ci:'), 90_000, 'the trigger reply')
+    expect(output.text(), output.text()).not.toContain('trigger ci:')
+    const reply = (telegram.sent[0]?.text ?? '').toLowerCase()
+    expect(reply).toContain('heronwing')
+    expect(reply).toContain('amber')
+    expect(reply).not.toContain('quagmire')
+    // A body the template cannot read is refused before any run.
+    expect((await signedPost(base, 'result=amber', SECRET)).status).toBe(400)
+    expect(telegram.sent).toHaveLength(1)
+  })
+
   it('a delivery signed with another secret answers 401 and sends nothing', { timeout: RUN_TIMEOUT_MS }, async () => {
     const { telegram, base } = await startOnFakeTelegram()
     expect((await signedPost(base, '{}', `${SECRET}-wrong`)).status).toBe(401)

@@ -1,4 +1,14 @@
-import { chmodSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import {
+  appendFileSync,
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { dirname, join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -14,7 +24,6 @@ import { reloadConfiguration, watchConfiguration } from '../src/ops/hot-reload.j
 import { credentialDefect } from '../src/ops/doctor.js'
 import { cleanScratch, harness } from './support/cli-harness.js'
 import { parseEnv } from 'node:util'
-
 
 afterEach(cleanScratch)
 
@@ -47,7 +56,11 @@ describe('hot reload (OC-94)', () => {
     const { result, accepted } = reloadConfiguration(path, env, previous)
 
     expect(env.LOOPCLAW_MODEL).toBe('b')
-    expect(result).toEqual({ kind: 'applied', applied: ['LOOPCLAW_MODEL'], restartRequired: ['LOOPCLAW_PORT'] })
+    expect(result).toEqual({
+      kind: 'applied',
+      applied: ['LOOPCLAW_MODEL'],
+      restartRequired: ['LOOPCLAW_PORT'],
+    })
     expect(env.LOOPCLAW_PORT).toBeUndefined()
     expect(accepted.LOOPCLAW_MODEL).toBe('b')
   })
@@ -76,7 +89,8 @@ describe('hot reload (OC-94)', () => {
     try {
       writeFileSync(path, `LOOPCLAW_MODEL="c"\nLOOPZERO_API_KEY="${KEY}"\n`)
       const deadline = Date.now() + 3000
-      while (env.LOOPCLAW_MODEL !== 'c' && Date.now() < deadline) await new Promise((r) => setTimeout(r, 25))
+      while (env.LOOPCLAW_MODEL !== 'c' && Date.now() < deadline)
+        await new Promise((r) => setTimeout(r, 25))
       expect(env.LOOPCLAW_MODEL).toBe('c')
       expect(lines.join('\n')).toContain('applied LOOPCLAW_MODEL')
     } finally {
@@ -86,16 +100,25 @@ describe('hot reload (OC-94)', () => {
 })
 
 describe('self-restart on a start-only change (B-716)', () => {
-  const file = (port: string): string => `LOOPCLAW_MODEL="a"\nLOOPZERO_API_KEY="${KEY}"\nLOOPCLAW_PORT="${port}"\n`
-  async function watched(first: string, second: string): Promise<{ restarts: number; lines: string[] }> {
+  const file = (port: string): string =>
+    `LOOPCLAW_MODEL="a"\nLOOPZERO_API_KEY="${KEY}"\nLOOPCLAW_PORT="${port}"\n`
+  async function watched(
+    first: string,
+    second: string,
+  ): Promise<{ restarts: number; lines: string[] }> {
     const { path } = configured(file(first))
     const env: Record<string, string | undefined> = { ...parsedFile(path) }
     const seen = { restarts: 0, lines: [] as string[] }
-    const watcher = watchConfiguration(path, env, { debounceMs: 20, write: (l) => seen.lines.push(l), restart: () => void seen.restarts++ })
+    const watcher = watchConfiguration(path, env, {
+      debounceMs: 20,
+      write: (l) => seen.lines.push(l),
+      restart: () => void seen.restarts++,
+    })
     try {
       writeFileSync(path, file(second))
       const deadline = Date.now() + 1500
-      while (seen.lines.length === 0 && Date.now() < deadline) await new Promise((r) => setTimeout(r, 25))
+      while (seen.lines.length === 0 && Date.now() < deadline)
+        await new Promise((r) => setTimeout(r, 25))
       await new Promise((r) => setTimeout(r, 100))
     } finally {
       watcher.close()
@@ -178,12 +201,21 @@ describe('doctor, status and logs (OC-95, OC-96)', () => {
   })
 
   it('doctor fails naming a workspace policy rule that forbids LOOPCLAW_DM_POLICY=open', async () => {
-    const { h, path } = configured(`LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\nLOOPCLAW_DM_POLICY="open"\n`)
+    const { h, path } = configured(
+      `LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\nLOOPCLAW_DM_POLICY="open"\n`,
+    )
     const policy = join(dirname(path), 'policy.json')
-    writeFileSync(policy, JSON.stringify({ rules: [{ id: 'no-open-dm', variable: 'LOOPCLAW_DM_POLICY', forbid: ['open'] }] }))
+    writeFileSync(
+      policy,
+      JSON.stringify({
+        rules: [{ id: 'no-open-dm', variable: 'LOOPCLAW_DM_POLICY', forbid: ['open'] }],
+      }),
+    )
     expect(await runCli(['doctor'], h.io)).toBe(3)
     expect(h.stdout()).toContain('policy no-open-dm: LOOPCLAW_DM_POLICY')
-    const ok = configured(`LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\nLOOPCLAW_DM_POLICY="pairing"\n`)
+    const ok = configured(
+      `LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\nLOOPCLAW_DM_POLICY="pairing"\n`,
+    )
     writeFileSync(join(dirname(ok.path), 'policy.json'), readFileSync(policy))
     expect(await runCli(['doctor'], ok.h.io)).toBe(0)
   })
@@ -218,6 +250,50 @@ describe('doctor, status and logs (OC-95, OC-96)', () => {
     expect(h.stdout()).toContain('[redacted]')
     expect(h.stdout()).not.toContain(KEY)
     expect(h.stdout()).not.toContain('one')
+  })
+
+  it('logs --follow prints the tail, then each new whole line as it is written, masked', async () => {
+    const { h } = configured(`LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\n`)
+    const log = join(h.io.homeDir, 'out.log')
+    writeFileSync(log, 'old\n')
+    const stop = new AbortController()
+    Object.assign(h.io, { followSignal: stop.signal })
+    const running = runCli(['logs', '--follow', '--lines', '1', '--file', log], h.io)
+    const wait = async (text: string): Promise<void> => {
+      const deadline = Date.now() + 5_000
+      while (!h.stdout().includes(text)) {
+        if (Date.now() > deadline) throw new Error(`"${text}" never printed: ${h.stdout()}`)
+        await new Promise((resolve) => setTimeout(resolve, 20))
+      }
+    }
+    await wait('old\n')
+    // The key arrives in two writes: a line is printed whole, so the mask sees all of it.
+    appendFileSync(log, `key ${KEY.slice(0, 8)}`)
+    appendFileSync(log, `${KEY.slice(8)} leaked\nnext\n`)
+    await wait('next\n')
+    stop.abort()
+    expect(await running).toBe(0)
+    expect(h.stdout()).toBe('old\nkey [redacted] leaked\nnext\n')
+  })
+
+  it('health exits 0 when the instance answers /health, and 1 with the reason when it does not', async () => {
+    const server = createServer((request, response) => {
+      response
+        .writeHead(request.url === '/health' ? 200 : 404, { 'content-type': 'application/json' })
+        .end('{"status":"ok"}')
+    })
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+    const port = (server.address() as AddressInfo).port
+    try {
+      const up = configured(`LOOPCLAW_PORT="${port}"\n`)
+      expect(await runCli(['health'], up.h.io)).toBe(0)
+      expect(up.h.stdout()).toBe(`ok: http://127.0.0.1:${port}/health\n`)
+    } finally {
+      await new Promise((resolve) => server.close(resolve))
+    }
+    const down = configured(`LOOPCLAW_PORT="${port}"\n`)
+    expect(await runCli(['health'], down.h.io)).toBe(1)
+    expect(down.h.stdout()).toContain(`not reachable: http://127.0.0.1:${port}/health`)
   })
 
   it('logs reads LOOPCLAW_LOG_FILE as the container does, written by the tee, masked', async () => {

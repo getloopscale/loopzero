@@ -41,6 +41,7 @@ function fake(platform: NodeJS.Platform) {
     status: async () => 'running',
     restart: async () => undefined,
     logs: async () => '',
+    follow: async () => undefined,
   }
   return { backend, installed }
 }

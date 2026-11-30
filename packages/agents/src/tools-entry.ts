@@ -203,6 +203,14 @@ export {
   type TaskToolOptions,
 } from './tools/task-tools.js'
 
+// One JSON-only model call as a tool (`llm_task`). The call is the embedder's function, so the
+// tool carries no model, key or transport of its own.
+export {
+  createLlmTaskTool,
+  type CreateLlmTaskToolOptions,
+  type LlmTaskGenerate,
+} from './tools/llm-task-tool.js'
+
 // B-396 — scheduled runs: a durable job store, a scheduler over the SDK `Cron`'s public `workflow`
 // target, and the three tools through which an owner schedules in a sentence. The SDK `Cron` keeps
 // its jobs in a process `Map` and drops each run's text, so delivery, suppression and continuity

@@ -11,10 +11,10 @@ import { FakeAgent, assistant, finished, messageEvent, thinking } from './fakes.
 
 const toolCall = (name: string, args: unknown) => ({ type: 'tool_call', call_id: `c-${name}`, name, status: 'running', args })
 
-async function turn(platform: PlatformName, display?: DisplayConfig): Promise<string[]> {
-  const agent = new FakeAgent({
-    frames: [thinking('hmm'), toolCall('read', { path: '/a' }), toolCall('read', { path: '/b' }), assistant('Done.'), finished()],
-  })
+const WITH_TOOLS = [thinking('hmm'), toolCall('read', { path: '/a' }), toolCall('read', { path: '/b' }), assistant('Done.'), finished()]
+
+async function turn(platform: PlatformName, display?: DisplayConfig, frames = WITH_TOOLS): Promise<string[]> {
+  const agent = new FakeAgent({ frames })
   const event: MessageEvent = messageEvent(platform, 'go')
   const sent: string[] = []
   const ctx: GatewayContext = {
@@ -56,6 +56,15 @@ describe('display tiers in the reply path', () => {
     const sent = await turn('telegram', { platforms: { telegram: { tool_progress: 'new', show_reasoning: true } } })
     // One progress line per event: a reasoning line held back until the next event shares its message (loopzero-gateways#712).
     expect(sent).toEqual(['hmm\nread {"path":"/a"}', 'Done.'])
+  })
+
+  it('sends the reasoning of a turn that called no tool, ahead of its answer', async () => {
+    const reasoningOn = { platforms: { telegram: { show_reasoning: true } } }
+    // The SDK's stream ends on the assistant message, with no status frame after it (seen on 2026-11-30),
+    // so nothing follows the reasoning that would release it.
+    expect(await turn('telegram', reasoningOn, [thinking('17 times 23 is 391'), assistant('351')])).toEqual(['17 times 23 is 391', '351'])
+    // Reasoning after the last tool call is held back the same way.
+    expect(await turn('telegram', reasoningOn, [toolCall('read', { path: '/a' }), thinking('so it is 351'), assistant('351')])).toEqual(['so it is 351', '351'])
   })
 
   it('never sends reasoning by default, even where progress is on', async () => {

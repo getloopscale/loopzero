@@ -3,7 +3,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { PERSONA_FILE_LIMIT, readPersonaPrompt } from '../src/control-plane/agent-factory.js'
+import {
+  createAgentFactory,
+  PERSONA_FILE_LIMIT,
+  readPersonaPrompt,
+} from '../src/control-plane/agent-factory.js'
 
 const dirs: string[] = []
 const workspace = (): string => {
@@ -32,7 +36,9 @@ describe('readPersonaPrompt', () => {
   it('cuts a file over the limit', () => {
     const dir = workspace()
     writeFileSync(join(dir, 'SOUL.md'), 'x'.repeat(PERSONA_FILE_LIMIT + 5))
-    expect(readPersonaPrompt(dir)).toBe(`## SOUL.md\n\n${'x'.repeat(PERSONA_FILE_LIMIT)}\n[truncated]`)
+    expect(readPersonaPrompt(dir)).toBe(
+      `## SOUL.md\n\n${'x'.repeat(PERSONA_FILE_LIMIT)}\n[truncated]`,
+    )
   })
 
   it('loads all five files in the fixed order, each capped on its own', () => {
@@ -42,7 +48,44 @@ describe('readPersonaPrompt', () => {
     }
     const cut = `${'y'.repeat(PERSONA_FILE_LIMIT)}\n[truncated]`
     expect(readPersonaPrompt(dir)).toBe(
-      ['SOUL.md', 'IDENTITY.md', 'USER.md', 'AGENTS.md', 'STANDING-ORDERS.md'].map((n) => `## ${n}\n\n${cut}`).join('\n\n'),
+      ['SOUL.md', 'IDENTITY.md', 'USER.md', 'AGENTS.md', 'STANDING-ORDERS.md']
+        .map((n) => `## ${n}\n\n${cut}`)
+        .join('\n\n'),
     )
+  })
+})
+
+describe('the /control agent', () => {
+  const build = async (dir: string | undefined): Promise<string> => {
+    let prompt = ''
+    await createAgentFactory(
+      {
+        LOOPCLAW_MODEL: 'openai/stub',
+        OPENROUTER_API_KEY: 'sk-stub-key-0123456789',
+        ...(dir === undefined ? {} : { LOOPCLAW_WORKSPACE: dir }),
+      },
+      (options) => {
+        prompt = options.systemPrompt ?? ''
+        return Promise.resolve({} as never)
+      },
+    )()
+    return prompt
+  }
+
+  it('opens with the persona files of the workspace, after its own prompt (OC-55)', async () => {
+    const dir = workspace()
+    writeFileSync(join(dir, 'SOUL.md'), 'Be terse.')
+    writeFileSync(join(dir, 'USER.md'), 'The user is Ada.')
+    const prompt = await build(dir)
+    expect(prompt.endsWith('## SOUL.md\n\nBe terse.\n\n## USER.md\n\nThe user is Ada.')).toBe(true)
+    expect(prompt).toBe(
+      [await build(undefined), '## SOUL.md\n\nBe terse.\n\n## USER.md\n\nThe user is Ada.']
+        .filter((part) => part !== '')
+        .join('\n\n'),
+    )
+  })
+
+  it('has the same prompt as before in a workspace with no persona file', async () => {
+    expect(await build(workspace())).toBe(await build(undefined))
   })
 })

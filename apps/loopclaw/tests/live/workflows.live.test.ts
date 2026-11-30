@@ -91,7 +91,7 @@ describe.skipIf(!LIVE)('the triage workflow against a real model', () => {
         if (event.type === 'tool_call' && 'name' in event && 'status' in event && event.status === 'running') toolCalls.push(String(event.name))
       }
       const outcome = await run.wait()
-      if (outcome.status !== 'finished') throw new Error(`the run ended ${outcome.status}`)
+      if (outcome.status !== 'finished') throw new Error(`the run ended ${outcome.status}: ${JSON.stringify({ outcome, toolCalls, lines })}`)
       answer = String((outcome as { result?: unknown }).result ?? '')
     } finally {
       await (agent as unknown as AsyncDisposable)[Symbol.asyncDispose]()
@@ -100,5 +100,49 @@ describe.skipIf(!LIVE)('the triage workflow against a real model', () => {
     expect(toolCalls, seen).toEqual(expect.arrayContaining(['triage', 'triage_resume']))
     expect(lines, seen).toContainEqual(expect.stringMatching(/^loopclaw-workflow: triage wfr-\S+ suspended$/))
     expect(answer.toLowerCase(), seen).toContain('bug')
+  })
+})
+
+describe.skipIf(!LIVE)('the llm_task tool against a real model', () => {
+  it('a real model calls llm_task and gets a JSON object held to its schema, for OC-66', { timeout: 180_000, retry: 1 }, async () => {
+    const env = liveEnv()
+    const workspace = mkdtempSync(join(tmpdir(), 'loopclaw-llm-task-live-'))
+    cleanups.push(() => rmSync(workspace, { recursive: true, force: true }))
+    const outputs: unknown[] = []
+    const generate = createObjectGenerator(env, workspace)
+    const tools = createWorkflowTools({
+      generateObject: async (prompt, schema) => {
+        const object = await generate(prompt, schema)
+        outputs.push(object)
+        return object
+      },
+      write: () => undefined,
+    })
+    const settings = resolveToolSettings({}, workspace, { warn: () => undefined })
+    const agent = await createAgentFactory(env, createLoopClawAgent)(agentToolOptions(settings, tools))
+    const toolCalls: string[] = []
+    let answer = ''
+    try {
+      const run = await agent.send(
+        'Make exactly one call to the llm_task tool with prompt "Classify the sentiment of the review and name its product.", ' +
+          'input {"review": "The Quillfeather kettle stopped heating after two days."} and this schema: ' +
+          '{"type":"object","properties":{"sentiment":{"type":"string","enum":["positive","negative"]},"product":{"type":"string"}},"required":["sentiment","product"]}. ' +
+          'Then reply with the sentiment and the product it returned.',
+      )
+      for await (const event of run.stream()) {
+        if (event.type === 'tool_call' && 'name' in event && 'status' in event && event.status === 'running') toolCalls.push(String(event.name))
+      }
+      const outcome = await run.wait()
+      if (outcome.status !== 'finished') throw new Error(`the run ended ${outcome.status}: ${JSON.stringify({ outcome, toolCalls })}`)
+      answer = String((outcome as { result?: unknown }).result ?? '')
+    } finally {
+      await (agent as unknown as AsyncDisposable)[Symbol.asyncDispose]()
+    }
+    const seen = JSON.stringify({ toolCalls, outputs, answer })
+    expect(toolCalls, seen).toContain('llm_task')
+    expect(outputs, seen).toHaveLength(1)
+    expect(outputs[0], seen).toMatchObject({ sentiment: 'negative' })
+    expect(String((outputs[0] as { product: string }).product).toLowerCase(), seen).toContain('quillfeather')
+    expect(answer.toLowerCase(), seen).toContain('negative')
   })
 })

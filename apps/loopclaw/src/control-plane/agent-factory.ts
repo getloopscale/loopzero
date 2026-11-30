@@ -7,8 +7,13 @@ import { loadInstructionTree } from 'loopzero-agents/config'
 
 import { customProviderPlugins, parseCustomProviders } from '../agent/custom-providers.js'
 import { createLoopClawAgent, loopClawAgentOptions } from '../agent/create-agent.js'
-import type { AgentImport, LoopClawAgentOptions, LoopClawLocalOptions, ThinkingLevel } from '../agent/create-agent.js'
-import { parseFallbackModel, parseThinkingLevel } from '../agent/create-agent.js'
+import type {
+  AgentImport,
+  LoopClawAgentOptions,
+  LoopClawLocalOptions,
+  ThinkingLevel,
+} from '../agent/create-agent.js'
+import { parseFallbackModels, parseThinkingLevel } from '../agent/create-agent.js'
 import { parseApprovedHooks } from '../agent/hook-approval.js'
 import { agentTelemetry, readTelemetrySettings } from '../telemetry/otel.js'
 import type { AgentToolOptions } from '../tools/tool-registry.js'
@@ -21,7 +26,13 @@ import type { TurnAgent } from './turn.js'
  * OC-55 (B-379): the persona files of a workspace, injected into a chat agent's system prompt, in this order.
  * HEARTBEAT.md is left out: it steers the heartbeat run, not a conversation.
  */
-export const PERSONA_FILES = ['SOUL.md', 'IDENTITY.md', 'USER.md', 'AGENTS.md', 'STANDING-ORDERS.md'] as const
+export const PERSONA_FILES = [
+  'SOUL.md',
+  'IDENTITY.md',
+  'USER.md',
+  'AGENTS.md',
+  'STANDING-ORDERS.md',
+] as const
 
 /** One file is cut at this many characters, so a runaway file cannot fill the context. */
 export const PERSONA_FILE_LIMIT = 20_000
@@ -33,7 +44,12 @@ export function readPersonaPrompt(workspace: string): string {
     roots: ['.'],
     fileNames: PERSONA_FILES,
     order: 'as-listed',
-    budget: { maxDepth: 0, maxFiles: PERSONA_FILES.length, maxChars: Number.MAX_SAFE_INTEGER, maxCharsPerFile: PERSONA_FILE_LIMIT },
+    budget: {
+      maxDepth: 0,
+      maxFiles: PERSONA_FILES.length,
+      maxChars: Number.MAX_SAFE_INTEGER,
+      maxCharsPerFile: PERSONA_FILE_LIMIT,
+    },
   })
   return blocks
     .filter((block) => block.content.trim() !== '')
@@ -54,7 +70,9 @@ export function isIncognito(env: BindEnvironment): boolean {
   const value = env.LOOPCLAW_INCOGNITO?.trim()
   if (value === undefined || value === '' || value === 'off') return false
   if (value === 'on') return true
-  throw new LoopClawConfigError('LOOPCLAW_INCOGNITO must be on or off', { variable: 'LOOPCLAW_INCOGNITO' })
+  throw new LoopClawConfigError('LOOPCLAW_INCOGNITO must be on or off', {
+    variable: 'LOOPCLAW_INCOGNITO',
+  })
 }
 
 /**
@@ -66,14 +84,18 @@ export function keepsTranscripts(env: BindEnvironment): boolean {
   const value = env.LOOPCLAW_TRANSCRIPTS?.trim()
   if (value === undefined || value === '' || value === 'off') return false
   if (value === 'on') return true
-  throw new LoopClawConfigError('LOOPCLAW_TRANSCRIPTS must be on or off', { variable: 'LOOPCLAW_TRANSCRIPTS' })
+  throw new LoopClawConfigError('LOOPCLAW_TRANSCRIPTS must be on or off', {
+    variable: 'LOOPCLAW_TRANSCRIPTS',
+  })
 }
 
 /** `<workspace>/skills` and the user's `~/.loopclaw/skills` for every agent (OC-70). */
 function skillsDirOf(env: BindEnvironment): { skillsDir?: string; userSkillsDir: string } {
   const workspace = env.LOOPCLAW_WORKSPACE?.trim()
   const userSkillsDir = join(env.HOME?.trim() || homedir(), '.loopclaw', 'skills')
-  return workspace === undefined || workspace === '' ? { userSkillsDir } : { skillsDir: join(workspace, 'skills'), userSkillsDir }
+  return workspace === undefined || workspace === ''
+    ? { userSkillsDir }
+    : { skillsDir: join(workspace, 'skills'), userSkillsDir }
 }
 
 /**
@@ -90,8 +112,17 @@ function skillsDirOf(env: BindEnvironment): { skillsDir?: string; userSkillsDir:
  * `<cwd>/.loopzero/agents/registry.json`; no option turns that off.
  */
 export function agentOptionsFor(env: BindEnvironment): LoopClawAgentOptions {
-  const { model, modelKey } = requireModel(env)
-  return loopClawAgentOptions({ model, apiKey: modelKey, ...skillsDirOf(env), approvedHooks: parseApprovedHooks(env), providers: customProviderPlugins(parseCustomProviders(env)), ...thinkingOf(env), ...agentTelemetry(readTelemetrySettings(env)) })
+  const { model, modelKey, keyPool } = requireModel(env)
+  return loopClawAgentOptions({
+    model,
+    apiKey: modelKey,
+    ...(keyPool === undefined ? {} : { keyPool }),
+    ...skillsDirOf(env),
+    approvedHooks: parseApprovedHooks(env),
+    providers: customProviderPlugins(parseCustomProviders(env)),
+    ...thinkingOf(env),
+    ...agentTelemetry(readTelemetrySettings(env)),
+  })
 }
 
 /**
@@ -101,10 +132,16 @@ export function agentOptionsFor(env: BindEnvironment): LoopClawAgentOptions {
  * the state the operator configured. Incognito sends it to a temp path instead. Absent a workspace
  * (a test), the options are returned as they were.
  */
-export function withSessionHome(env: BindEnvironment, options: LoopClawAgentOptions): LoopClawAgentOptions {
+export function withSessionHome(
+  env: BindEnvironment,
+  options: LoopClawAgentOptions,
+): LoopClawAgentOptions {
   const workspace = env.LOOPCLAW_WORKSPACE?.trim()
-  if (workspace === undefined || workspace === '' || options.local.sessionDir !== undefined) return options
-  const sessionDir = isIncognito(env) ? join(tmpdir(), `loopclaw-incognito-${randomUUID()}`) : join(workspace, '.loopclaw')
+  if (workspace === undefined || workspace === '' || options.local.sessionDir !== undefined)
+    return options
+  const sessionDir = isIncognito(env)
+    ? join(tmpdir(), `loopclaw-incognito-${randomUUID()}`)
+    : join(workspace, '.loopclaw')
   return { ...options, local: { ...options.local, sessionDir } }
 }
 
@@ -114,13 +151,16 @@ function thinkingOf(env: BindEnvironment): { thinking?: ThinkingLevel } {
 }
 
 /**
- * `options` with the SDK's `modelFallback` when `LOOPCLAW_MODEL_FALLBACK` names a model other than the
- * primary (OC-47): the SDK reruns a turn that failed before any output on that model, on the same
- * agent and key; a secondary on another provider's key is not supported.
+ * `options` with the SDK's `modelFallback` when `LOOPCLAW_MODEL_FALLBACK` names models other than the
+ * primary (OC-47): the SDK reruns a turn that failed before any output on each of them in turn, on
+ * the same agent and key; a secondary on another provider's key is not supported.
  */
-function withModelFallback(env: BindEnvironment, options: LoopClawAgentOptions): LoopClawAgentOptions {
-  const fallback = parseFallbackModel(env.LOOPCLAW_MODEL_FALLBACK)
-  return fallback === undefined || fallback === options.model ? options : { ...options, modelFallback: { models: [fallback] } }
+function withModelFallback(
+  env: BindEnvironment,
+  options: LoopClawAgentOptions,
+): LoopClawAgentOptions {
+  const models = parseFallbackModels(env.LOOPCLAW_MODEL_FALLBACK).filter((model) => model !== options.model)
+  return models.length === 0 ? options : { ...options, modelFallback: { models } }
 }
 
 /**
@@ -134,14 +174,21 @@ export function sessionAgentOptions(env: BindEnvironment, workspace: string): Se
   const transient = incognito || !keepsTranscripts(env)
   // The fallback model rides on a chat session as it does on a `/control` turn (OC-47).
   const { telemetry, ...withoutTelemetry } = withModelFallback(env, agentOptionsFor(env))
-  const options: LoopClawAgentOptions = incognito || telemetry === undefined ? withoutTelemetry : { ...withoutTelemetry, telemetry }
+  const options: LoopClawAgentOptions =
+    incognito || telemetry === undefined ? withoutTelemetry : { ...withoutTelemetry, telemetry }
   const persona = readPersonaPrompt(workspace)
   return {
     ...options,
     systemPrompt: [options.systemPrompt, persona].filter((part) => part !== '').join('\n\n'),
     // Incognito: the transcript goes to a fresh path under the temp root, never the workspace, created by
     // the SDK only when it writes; the chat sessions remove it when the agent is disposed.
-    local: { ...options.local, cwd: workspace, sessionDir: transient ? join(tmpdir(), `loopclaw-incognito-${randomUUID()}`) : join(workspace, '.loopclaw') },
+    local: {
+      ...options.local,
+      cwd: workspace,
+      sessionDir: transient
+        ? join(tmpdir(), `loopclaw-incognito-${randomUUID()}`)
+        : join(workspace, '.loopclaw'),
+    },
   }
 }
 
@@ -160,25 +207,48 @@ export function createAgentFactory(
   { custodian = false }: { readonly custodian?: boolean } = {},
 ): (toolOptions?: AgentToolOptions) => Promise<TurnAgent> {
   return async (toolOptions) => {
-    const { model, modelKey } = requireModel(env)
+    const { model, modelKey, keyPool } = requireModel(env)
     // A `/control` turn's transcript goes to a temp directory removed on dispose, unless LOOPCLAW_TRANSCRIPTS=on.
     const transient = isIncognito(env) || !keepsTranscripts(env)
     const dir = transient ? join(tmpdir(), `loopclaw-incognito-${randomUUID()}`) : undefined
     const options = loopClawAgentOptions({
-        model,
-        apiKey: modelKey,
-        approvedHooks: parseApprovedHooks(env),
-        providers: customProviderPlugins(parseCustomProviders(env)),
-        ...skillsDirOf(env),
-        ...(custodian ? { custodian: true } : {}),
-        ...thinkingOf(env),
-        ...agentTelemetry(readTelemetrySettings(env)),
-        ...(toolOptions === undefined ? {} : { toolOptions }),
-        // Installed plugins reach only the owner's `/control` agent, never a chat agent (OC-75).
-        ...(env.LOOPCLAW_PLUGIN_WORKSPACE === undefined || env.LOOPCLAW_PLUGIN_WORKSPACE === '' ? {} : { pluginWorkspace: env.LOOPCLAW_PLUGIN_WORKSPACE }),
-        ...(imported === undefined ? {} : { imported }),
-      })
-    const agent = await create(withModelFallback(env, dir === undefined ? options : { ...options, local: { ...options.local, sessionDir: dir } }))
+      model,
+      apiKey: modelKey,
+    ...(keyPool === undefined ? {} : { keyPool }),
+      ...(keyPool === undefined ? {} : { keyPool }),
+      approvedHooks: parseApprovedHooks(env),
+      providers: customProviderPlugins(parseCustomProviders(env)),
+      ...skillsDirOf(env),
+      ...(custodian ? { custodian: true } : {}),
+      ...thinkingOf(env),
+      ...agentTelemetry(readTelemetrySettings(env)),
+      ...(toolOptions === undefined ? {} : { toolOptions }),
+      // Installed plugins reach only the owner's `/control` agent, never a chat agent (OC-75).
+      ...(env.LOOPCLAW_PLUGIN_WORKSPACE === undefined || env.LOOPCLAW_PLUGIN_WORKSPACE === ''
+        ? {}
+        : { pluginWorkspace: env.LOOPCLAW_PLUGIN_WORKSPACE }),
+      ...(imported === undefined ? {} : { imported }),
+    })
+    // The owner's `/control` agent is the same assistant as the chat one, so it opens with the same persona files (OC-55).
+    const workspace = env.LOOPCLAW_WORKSPACE?.trim() ?? ''
+    const persona = workspace === '' ? '' : readPersonaPrompt(workspace)
+    const withPersona =
+      persona === ''
+        ? options
+        : {
+            ...options,
+            systemPrompt: [options.systemPrompt, persona]
+              .filter((part) => part !== undefined && part !== '')
+              .join('\n\n'),
+          }
+    const agent = await create(
+      withModelFallback(
+        env,
+        dir === undefined
+          ? withPersona
+          : { ...withPersona, local: { ...withPersona.local, sessionDir: dir } },
+      ),
+    )
     return dir === undefined ? agent : removingOnDispose(agent, dir)
   }
 }
@@ -200,7 +270,8 @@ export function createChannelAgentFactory<A>(
 
 /** The chat path's factory over the SDK, for a caller given no `create` of its own: a trigger run's default (B-397). */
 export function createSdkChannelAgentFactory(env: BindEnvironment): () => Promise<TurnAgent> {
-  return async () => createLoopClawAgent(withModelFallback(env, withSessionHome(env, agentOptionsFor(env))))
+  return async () =>
+    createLoopClawAgent(withModelFallback(env, withSessionHome(env, agentOptionsFor(env))))
 }
 
 /**

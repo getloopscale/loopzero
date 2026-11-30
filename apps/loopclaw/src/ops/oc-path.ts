@@ -29,10 +29,15 @@ export interface OcAddress {
 
 export function parseOcAddress(text: string): OcAddress {
   const match = /^oc:\/\/([^/#]+)\/([^#]+)(?:#(.*))?$/.exec(text)
-  if (match === null) throw new UsageError(`loopclaw path: "${text}" is not an oc://<agent>/<file>[#<fragment>] address`)
+  if (match === null)
+    throw new UsageError(
+      `loopclaw path: "${text}" is not an oc://<agent>/<file>[#<fragment>] address`,
+    )
   const file = decodeURIComponent(match[2]!)
-  if (file.split('/').includes('..')) throw new UsageError('loopclaw path: the file must stay inside the workspace')
-  const fragment = match[3] === undefined || match[3] === '' ? undefined : decodeURIComponent(match[3])
+  if (file.split('/').includes('..'))
+    throw new UsageError('loopclaw path: the file must stay inside the workspace')
+  const fragment =
+    match[3] === undefined || match[3] === '' ? undefined : decodeURIComponent(match[3])
   return { agent: match[1]!, file, fragment }
 }
 
@@ -49,9 +54,13 @@ function workspaceOf(agent: string, io: OcPathIo): string {
 function locate(address: OcAddress, io: OcPathIo): string {
   const root = resolve(io.cwd, workspaceOf(address.agent, io))
   const file = resolve(root, address.file)
-  if (!existsSync(file)) throw new UsageError(`loopclaw path: ${address.file} does not exist in the ${address.agent} workspace`)
+  if (!existsSync(file))
+    throw new UsageError(
+      `loopclaw path: ${address.file} does not exist in the ${address.agent} workspace`,
+    )
   const inside = relative(realpathSync(root), realpathSync(file))
-  if (inside.startsWith('..') || isAbsolute(inside)) throw new UsageError('loopclaw path: the file must stay inside the workspace')
+  if (inside.startsWith('..') || isAbsolute(inside))
+    throw new UsageError('loopclaw path: the file must stay inside the workspace')
   return file
 }
 
@@ -74,7 +83,13 @@ function sections(lines: readonly string[]): Section[] {
     const level = heading[1]!.length
     while (stack.length > 0 && stack[stack.length - 1]!.level >= level) stack.pop()
     stack.push({ level, title: heading[2]! })
-    found.push({ level, title: heading[2]!, path: stack.map((entry) => entry.title).join('/'), start: index, end: lines.length })
+    found.push({
+      level,
+      title: heading[2]!,
+      path: stack.map((entry) => entry.title).join('/'),
+      start: index,
+      end: lines.length,
+    })
   })
   found.forEach((section, i) => {
     const next = found.slice(i + 1).find((other) => other.level <= section.level)
@@ -86,7 +101,9 @@ function sections(lines: readonly string[]): Section[] {
 function findSection(lines: readonly string[], fragment: string): Section {
   const wanted = fragment.toLowerCase()
   const all = sections(lines)
-  const hit = all.find((s) => s.path.toLowerCase() === wanted) ?? all.find((s) => s.title.toLowerCase() === wanted) ??
+  const hit =
+    all.find((s) => s.path.toLowerCase() === wanted) ??
+    all.find((s) => s.title.toLowerCase() === wanted) ??
     all.find((s) => s.path.toLowerCase().endsWith(`/${wanted}`))
   if (hit === undefined) throw new UsageError(`loopclaw path: no section "${fragment}"`)
   return hit
@@ -94,7 +111,8 @@ function findSection(lines: readonly string[], fragment: string): Section {
 
 function leaves(value: unknown, prefix: string, out: string[]): string[] {
   if (typeof value === 'object' && value !== null) {
-    for (const [key, child] of Object.entries(value)) leaves(child, prefix === '' ? key : `${prefix}.${key}`, out)
+    for (const [key, child] of Object.entries(value))
+      leaves(child, prefix === '' ? key : `${prefix}.${key}`, out)
   } else out.push(prefix)
   return out
 }
@@ -103,11 +121,13 @@ function walk(root: unknown, fragment: string): { parent: Record<string, unknown
   const keys = fragment.split('.')
   let node = root
   for (const key of keys.slice(0, -1)) {
-    if (typeof node !== 'object' || node === null || !(key in node)) throw new UsageError(`loopclaw path: no value at "${fragment}"`)
+    if (typeof node !== 'object' || node === null || !(key in node))
+      throw new UsageError(`loopclaw path: no value at "${fragment}"`)
     node = (node as Record<string, unknown>)[key]
   }
   const key = keys[keys.length - 1]!
-  if (typeof node !== 'object' || node === null || !(key in node)) throw new UsageError(`loopclaw path: no value at "${fragment}"`)
+  if (typeof node !== 'object' || node === null || !(key in node))
+    throw new UsageError(`loopclaw path: no value at "${fragment}"`)
   return { parent: node as Record<string, unknown>, key }
 }
 
@@ -135,7 +155,8 @@ function resolveText(address: OcAddress, text: string): string {
 }
 
 function setText(address: OcAddress, text: string, value: string): string {
-  if (address.fragment === undefined) throw new UsageError('loopclaw path set: the address needs a #fragment')
+  if (address.fragment === undefined)
+    throw new UsageError('loopclaw path set: the address needs a #fragment')
   if (isJson(address.file)) {
     const root = parseJson(text, address.file)
     const { parent, key } = walk(root, address.fragment)
@@ -158,9 +179,12 @@ export async function pathCommand(args: readonly string[], io: OcPathIo): Promis
   loadConfiguration(io.env, io.homeDir)
   const dryRun = args.includes('--dry-run')
   const [action, uri, ...rest] = args.filter((arg) => arg !== '--dry-run')
-  const usage = 'loopclaw path: expected resolve|find|validate <oc://agent/file[#fragment]> | set <oc://...> <value> [--dry-run]'
-  if (uri === undefined || !['resolve', 'find', 'validate', 'set'].includes(action ?? '')) throw new UsageError(usage)
-  if (rest.length !== (action === 'set' ? 1 : 0) || (dryRun && action !== 'set')) throw new UsageError(usage)
+  const usage =
+    'loopclaw path: expected resolve|find|validate <oc://agent/file[#fragment]> | set <oc://...> <value> [--dry-run]'
+  if (uri === undefined || !['resolve', 'find', 'validate', 'set'].includes(action ?? ''))
+    throw new UsageError(usage)
+  if (rest.length !== (action === 'set' ? 1 : 0) || (dryRun && action !== 'set'))
+    throw new UsageError(usage)
   const address = parseOcAddress(uri)
   const file = locate(address, io)
   const text = readFileSync(file, 'utf8')
@@ -188,4 +212,3 @@ export async function pathCommand(args: readonly string[], io: OcPathIo): Promis
   else io.stdout.write(`ok ${uri}\n`)
   return 0
 }
-

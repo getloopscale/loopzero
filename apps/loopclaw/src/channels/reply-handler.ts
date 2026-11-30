@@ -1,10 +1,11 @@
-import type { BasePlatformAdapter, GatewayContext, GatewayHandler, MessageEvent, SendResult } from 'loopzero-gateway'
+import type { BasePlatformAdapter, GatewayContext, GatewayHandler, MessageEvent, OutboundAttachment, SendResult } from 'loopzero-gateway'
 import { createCommandRegistry, defineCommand, sessionCommands } from 'loopzero-agents/commands'
 
 import { learnPrompt } from 'loopzero-agents/tools'
 import type { ChatMessage } from 'loopzero-presenter'
 
 import type { TurnAgent, TurnRun } from '../agent-port.js'
+import { ownerCommands, type OwnerInspection, type ReasoningSwitch } from './owner-commands.js'
 import { maskSecrets } from 'loopzero-gateway'
 import { type BroadcastOptions, createMaskedBroadcast } from './broadcast-groups.js'
 import { type DisplayConfig, resolveDisplay } from './display-config.js'
@@ -54,7 +55,7 @@ function trackTurn(agent: object, turn: ActiveTurn): () => void {
 
 function answerThink(think: (event: MessageEvent, level: ThinkingLevel) => void, event: MessageEvent, arg: string): string {
   const level = arg.toLowerCase()
-  if ( !(THINKING_LEVELS as readonly string[]).includes(level)) return `Usage: /think ${THINKING_LEVELS.join('|')} (only these four levels)`
+  if ( !(THINKING_LEVELS as readonly string[]).includes(level)) return `Usage: /think ${THINKING_LEVELS.join('|')} (only these levels)`
   think(event, level as ThinkingLevel)
   return `Thinking level set to ${level}.`
 }
@@ -95,9 +96,22 @@ export interface ReplyHandlerOptions {
    * `LOOPCLAW_ACK_REACTION`: the emoji that reacts to an inbound message when its turn starts, and
    * the started adapters that send it. Typing while a turn runs is the runner's, not this handler's.
    */
-  readonly ack?: { readonly emoji: string; readonly adapters: () => readonly BasePlatformAdapter[] }
+  readonly ack?: {
+    /** One emoji for every platform, or what each platform reacts with (`undefined`: no reaction there). */
+    readonly emoji: string | ((platform: string) => string | undefined)
+    readonly adapters: () => readonly BasePlatformAdapter[]
+  }
   /** `LOOPCLAW_ADVISOR=on` (OC-118): a reviewer that steers the running turn; without it, none. */
   readonly advisor?: AdvisorSettings
+  /**
+   * The images the message's session made and has not sent yet (OC-64); taking them empties the
+   * list. They go out with the turn's next reply, and without this option no reply carries any.
+   */
+  readonly images?: (event: MessageEvent) => readonly OutboundAttachment[]
+  /** `/skills`, `/plugins`, `/mcp` and `/config` (OC-105); without it those are ordinary messages. */
+  readonly inspect?: OwnerInspection
+  /** `/reasoning on|off` (OC-105); without it, `/reasoning` is an ordinary message. */
+  readonly reasoning?: ReasoningSwitch
 }
 
 export interface ReplyUsageOptions {
@@ -207,7 +221,9 @@ function advisorHistoryOf(settings: AdvisorSettings): AdvisorHistory {
  */
 async function answerTurn(options: ReplyHandlerOptions, broadcast: BroadcastGroups | undefined, event: MessageEvent, ctx: GatewayContext): Promise<void> {
   const secrets = options.secrets ?? []
-  const gate = createProgressGate(resolveDisplay(event.platform, options.display), options.incognito === true)
+  const display = resolveDisplay(event.platform, options.display)
+  const reasoningShown = options.reasoning?.shown(event)
+  const gate = createProgressGate(reasoningShown === undefined ? display : { ...display, show_reasoning: reasoningShown }, options.incognito === true)
   let boundary: Promise<void> = Promise.resolve()
   let agentId: string | undefined
   let sessionAgent: TurnAgent | undefined
@@ -251,6 +267,7 @@ async function answerTurn(options: ReplyHandlerOptions, broadcast: BroadcastGrou
       )
       boundary.catch(reject)
     })
+  const ackEmoji = typeof options.ack?.emoji === 'function' ? options.ack.emoji(event.platform) : options.ack?.emoji
   const handler = createAgentHandler({
     agentFor,
     prompt: (forEvent) => {
@@ -295,7 +312,7 @@ async function answerTurn(options: ReplyHandlerOptions, broadcast: BroadcastGrou
       // The thread and the other members get the answer without the usage footer.
       await broadcast?.onTurnEnd(forEvent, { ...outcome, text: answer === '' ? outcome.text : answer })
     },
-    ...(options.ack === undefined ? {} : { ackEmoji: options.ack.emoji, adapters: [...options.ack.adapters()] }),
+    ...(ackEmoji === undefined || options.ack === undefined ? {} : { ackEmoji, adapters: [...options.ack.adapters()] }),
   })
   let failure: { readonly error: unknown } | undefined
   // `createAgentHandler` reports a cancelled run as a failed turn: it sends `errorText` and throws.
@@ -303,7 +320,14 @@ async function answerTurn(options: ReplyHandlerOptions, broadcast: BroadcastGrou
   // on. This goes away once the handler can tell a cancelled run apart (getloopscale/loopzero-gateways#2).
   const quietWhenStopped: GatewayContext = {
     ...ctx,
-    reply: async (...args: Parameters<GatewayContext['reply']>) => (active.stopped === true ? { ok: true, messageId: '' } : ctx.reply(...args)),
+    reply: async (...args: Parameters<GatewayContext['reply']>) => {
+      if (active.stopped === true) return { ok: true, messageId: '' }
+      // Reasoning is held until the next progress event shares its message. The SDK's stream ends
+      // on the answer with no event after it, so what is still held goes out ahead of this reply.
+      const held = gate.flush()
+      if (held.length > 0) await ctx.reply(held.join('\n'), { format: 'plain' })
+      return replyWithImages(ctx, options.images?.(event) ?? [], args)
+    },
   }
   try {
     await (broadcast === undefined ? handler : broadcast.wrap(handler))(event, quietWhenStopped)
@@ -314,6 +338,24 @@ async function answerTurn(options: ReplyHandlerOptions, broadcast: BroadcastGrou
   const disposal = await boundary.then(() => undefined, (error: unknown) => ({ error }))
   const thrown = failure ?? disposal
   if (thrown !== undefined) throw thrown.error
+}
+
+/** What a reply says under its text when the platform's adapter cannot send the images made for it. */
+export const IMAGES_NOT_SENT_NOTE = '(This chat cannot receive images. The picture is saved in the workspace, under images/.)'
+
+/**
+ * One reply, carrying `images` when there are any. An adapter that cannot send attachments refuses
+ * the whole message, so the text goes again alone with a line saying where the picture is.
+ */
+async function replyWithImages(
+  ctx: GatewayContext,
+  images: readonly OutboundAttachment[],
+  [text, opts]: Parameters<GatewayContext['reply']>,
+): Promise<SendResult> {
+  if (images.length === 0) return ctx.reply(text, opts)
+  const sent = await ctx.reply(text, { ...opts, attachments: images })
+  if (sent.ok || sent.error?.code !== 'attachments_unsupported') return sent
+  return ctx.reply(`${text}\n\n${IMAGES_NOT_SENT_NOTE}`, opts)
 }
 
 /** `agent` with every `send` carrying `signal`; everything else is the agent's own. */
@@ -447,6 +489,7 @@ function channelCommands(options: ReplyHandlerOptions, broadcast: BroadcastGroup
       }),
     )
   }
+  definitions.push(...ownerCommands<ChannelCommandContext>(say, options.inspect, options.reasoning))
   return createCommandRegistry<ChannelCommandContext>(definitions, CHANNEL_ROUTING)
 }
 

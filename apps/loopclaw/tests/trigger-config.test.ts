@@ -55,6 +55,20 @@ describe('readTriggerSettings', () => {
     ])
   })
 
+  it('reads the TEMPLATE of a trigger', () => {
+    const [ci] = readTriggerSettings({ ...CI, LOOPCLAW_TRIGGER_CI_TEMPLATE: ' {{repository.name}}: {{status}} ' }, TELEGRAM)
+    expect(ci?.template).toBe('{{repository.name}}: {{status}}')
+  })
+
+  it('refuses a TEMPLATE with no placeholder or a malformed one, naming the variable and not its value', () => {
+    for (const template of ['no placeholder at all', 'status {{a..b}}']) {
+      const error = refusal({ ...CI, LOOPCLAW_TRIGGER_CI_TEMPLATE: template })
+      expect(error.variable).toBe('LOOPCLAW_TRIGGER_CI_TEMPLATE')
+      expect(error.message).toContain('LOOPCLAW_TRIGGER_CI_TEMPLATE')
+      expect(error.message).not.toContain('no placeholder at all')
+    }
+  })
+
   it('refuses a trigger whose reply platform is not configured, naming the variable and the platform', () => {
     const error = refusal({ ...CI, LOOPCLAW_TRIGGER_CI_REPLY_TO: 'slack:C1' })
     expect(error.variable).toBe('LOOPCLAW_TRIGGER_CI_REPLY_TO')

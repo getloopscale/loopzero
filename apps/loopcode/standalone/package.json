@@ -33,7 +33,7 @@
     "@eslint/js": "^10.0.1",
     "loopzero-agents": "0.1.0",
     "loopzero-agents-pty": "0.1.0",
-    "loopzero-sdk": "0.1.1",
+    "loopzero-sdk": "0.1.2",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@vitest/coverage-v8": "^4.1.12",

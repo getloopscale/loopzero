@@ -12,7 +12,7 @@ export {
 } from './errors.js'
 export { runCommand, type Runner, type RunResult } from './runner.js'
 export type { ServiceBackend, ServiceBackendOptions, ServiceSpec, ServiceState } from './spec.js'
-export type { LogsOptions } from './logs.js'
+export { followFile, type FollowOptions, type Follower, type LogsOptions } from './logs.js'
 export { teeOutput, type TeeOutputOptions } from './tee-output.js'
 export {
   daemonCommands,
@@ -21,6 +21,7 @@ export {
   type DaemonCommandsIo,
   type DaemonTarget,
 } from './daemon-commands.js'
+export { createSystemdBackend } from './systemd.js'
 export { launchdPlist } from './launchd.js'
 export { scheduledTaskXml } from './schtasks.js'
 export { systemdUnit } from './systemd.js'

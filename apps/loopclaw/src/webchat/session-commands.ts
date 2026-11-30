@@ -14,11 +14,13 @@ export interface WebchatCommandOptions {
   /** Sets the session's thinking level (`ChatSessionPool` of the chat path). */
   readonly think: (event: ReturnType<typeof webchatEvent>, level: ThinkingLevel) => void
   readonly compact: CompactSettings
+  /** Starts the chat's session afresh (`ChatSessionPool.reset`); without it, `/new` is an ordinary message. */
+  readonly reset?: (event: ReturnType<typeof webchatEvent>) => Promise<void>
 }
 
 /**
- * The WebChat turn runner of each chat id with `/status`, `/model`, `/think`, `/compact`, `/stop`
- * and `/steer` answered without a model turn (OC-105). The turns running and the thinking level are
+ * The WebChat turn runner of each chat id with `/status`, `/model`, `/think`, `/compact`, `/stop`,
+ * `/steer`, `/new` and `/help` answered without a model turn (OC-105). The turns running and the thinking level are
  * kept per chat for the life of the process.
  */
 export function webchatTurnFor(options: WebchatCommandOptions): (chatId: string) => TurnRunner {
@@ -69,6 +71,15 @@ export function webchatTurnFor(options: WebchatCommandOptions): (chatId: string)
             lease.release()
           }
         }),
+      ...(options.reset === undefined
+        ? {}
+        : {
+            reset: async () => {
+              await options.reset?.(event)
+              // The level was the old conversation's; the new one starts at the instance's default.
+              thinking.delete(chatId)
+            },
+          }),
       running: () => turnsOf(chatId).size,
       stop: () => {
         const turns = [...turnsOf(chatId)]

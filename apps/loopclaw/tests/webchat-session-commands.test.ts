@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import type { TurnEvent, TurnRunner } from '../src/control-plane/turn.js'
+import { NEW_CONVERSATION_REPLY } from '../src/webchat/local-commands.js'
 import { webchatTurnFor } from '../src/webchat/session-commands.js'
 
 function collect() {
@@ -10,7 +11,8 @@ function collect() {
   return { emit, text, events }
 }
 
-function build(runner: TurnRunner) {
+function build(runner: TurnRunner, withReset = true) {
+  const reset = vi.fn(async () => undefined)
   const sent: { note: string; queueMode: unknown }[] = []
   const think = vi.fn()
   const compactRun = vi.fn(async () => ({ preTokens: 9, postTokens: 3 }))
@@ -21,8 +23,9 @@ function build(runner: TurnRunner) {
       work({ agent: { send: async (note: string, o: { queueMode?: unknown }) => (sent.push({ note, queueMode: o.queueMode }), {}) }, agentId: 'a-1', release: () => undefined } as never),
     think,
     compact: { run: compactRun, write: () => undefined },
+    ...(withReset ? { reset } : {}),
   })
-  return { turnFor, sent, think, compactRun }
+  return { turnFor, sent, think, compactRun, reset }
 }
 
 describe('WebChat slash commands', () => {
@@ -98,5 +101,63 @@ describe('WebChat slash commands', () => {
     expect(runner).not.toHaveBeenCalled()
     await run('/stop now', collect().emit)
     expect(runner).toHaveBeenCalledTimes(1)
+  })
+
+  it('/new and /reset start the conversation afresh, stopping its running turn and dropping its thinking level', async () => {
+    let started!: () => void
+    const running = new Promise<void>((r) => (started = r))
+    const runner: TurnRunner = (_m, _e, signal) =>
+      new Promise((resolve) => {
+        started()
+        signal?.addEventListener('abort', () => resolve({ ok: false, code: 'turn_cancelled', reason: 'stopped' }))
+      })
+    const { turnFor, reset } = build(runner)
+    const run = turnFor('c-new')
+    await run('/think high', collect().emit)
+    const turn = run('a long task', collect().emit)
+    await running
+
+    const a = collect()
+    expect(await run('/new', a.emit)).toEqual({ ok: true })
+    expect(a.text()).toBe(NEW_CONVERSATION_REPLY)
+    expect(reset).toHaveBeenCalledTimes(1)
+    expect(await turn).toMatchObject({ ok: false, code: 'turn_cancelled' })
+    const status = collect()
+    await run('/status', status.emit)
+    expect(status.text()).toContain('Thinking: default')
+
+    await run('/reset', collect().emit)
+    expect(reset).toHaveBeenCalledTimes(2)
+  })
+
+  it('leaves /new with an argument, and /new on a chat with no reset, to the model', async () => {
+    const runner = vi.fn<TurnRunner>(async () => ({ ok: true }))
+    const withReset = build(runner)
+    await withReset.turnFor('c-arg')('/new feature ideas', collect().emit)
+    expect(withReset.reset).not.toHaveBeenCalled()
+    await build(runner, false).turnFor('c-none')('/new', collect().emit)
+    expect(runner).toHaveBeenCalledTimes(2)
+  })
+
+  it('/help and /commands list every command the chat answers, and no other', async () => {
+    const full = collect()
+    await build(vi.fn<TurnRunner>()).turnFor('c-help')('/help', full.emit)
+    expect(full.text().split('\n')).toEqual([
+      'Commands answered without the model:',
+      '/status - the model and surface of this chat',
+      '/model - the model this chat runs',
+      '/think - the thinking level of this session',
+      '/compact - summarize the conversation so far',
+      '/stop - stop the turn that is running',
+      '/steer - redirect the turn that is running',
+      '/new, /reset - start a new conversation',
+      '/help, /commands - this list',
+    ])
+    const alias = collect()
+    await build(vi.fn<TurnRunner>()).turnFor('c-help')('/commands', alias.emit)
+    expect(alias.text()).toBe(full.text())
+    const bare = collect()
+    await build(vi.fn<TurnRunner>(), false).turnFor('c-help')('/help', bare.emit)
+    expect(bare.text()).not.toContain('/new')
   })
 })

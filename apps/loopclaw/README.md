@@ -68,6 +68,21 @@ platform and exits 2 on any other.
 `loopclaw update` restarts the Linux unit and the macOS agent onto the new build. On Windows it
 cannot run `install.sh`, so rebuild by hand and run `loopclaw daemon install` again.
 
+### Checking on a running instance
+
+```bash
+loopclaw status           # the instance, its configuration file, model and channels, then the service state
+loopclaw health           # asks the instance's own /health; exit 0 when it answers, 1 with the reason when not
+loopclaw doctor           # reads the configuration for defects; --fix repairs what it safely can
+loopclaw logs --follow    # the last lines of the log, then each new line as it is written
+```
+
+`logs` reads `--file` or `LOOPCLAW_LOG_FILE` when either is given, and the service's own log
+otherwise. Every line goes through the secret mask before it is printed: the values of the
+configured credentials first, then patterns that look like tokens. `--follow` prints whole lines
+only, so a value split across two writes is still masked, and it ends on Ctrl+C. `--lines <n>`
+sets how many trailing lines come first (100 by default).
+
 ## Container
 
 A release that publishes a new `loopclaw` version to npm also publishes the image
@@ -128,19 +143,57 @@ so a file kept outside the repository and sourced from your shell profile is als
 
 ### Required
 
-| Variable                                  | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `LOOPCLAW_MODEL`                          | Model id the agent runs, e.g. `openrouter/google/gemini-2.5-flash-lite`. There is no default: startup fails and names the variable.                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `LOOPZERO_API_KEY` or `OPENROUTER_API_KEY` | The model key, passed to the SDK; `LOOPZERO_API_KEY` wins when both are set.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `LOOPCLAW_PORT`                           | Port of the one listener that serves the webhook routes, `/health` and `/control`. Digits only, 0 to 65535.                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `LOOPCLAW_STATE_DIR`                      | Where pairings are kept. Required under the default `LOOPCLAW_DM_POLICY=pairing`; see below.                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `LOOPCLAW_OWNERS`                         | Who the instance serves: comma-separated `platform:senderId`, e.g. `telegram:42,matrix:@me:matrix.org`. Required even with no platform configured; see [Who may talk to the instance](#who-may-talk-to-the-instance).                                                                                                                                                                                                                                                                                                                  |
-| `LOOPCLAW_TRANSCRIPTS`                    | `on` or `off` (default `off`). Off, a chat turn's transcript is kept in a temp directory removed when the session's agent is disposed and the memory store is off, so a message is stored in no file; the cost is that a conversation does not survive a restart, `session_search` finds nothing, and memory is off (`LOOPCLAW_MEMORY=on` with transcripts off refuses to start). On, each chat's transcript is kept under `<LOOPCLAW_WORKSPACE>/.loopclaw/`, a conversation survives a restart, and memory follows `LOOPCLAW_MEMORY`. |
-| `LOOPCLAW_DATABASE`                       | `sqlite` (default, same as `files`) or a `postgres://user:password@host:port/db` URL (a secret ref works). With a URL the scheduled jobs (the store with a schema) are rows in the `loopclaw_schedules` table instead of `.loopclaw/schedules.json`, and survive a restart; sessions, memory and the rest stay in files and SQLite. The start fails if the database cannot be reached, with no fallback to the files. Needs the `pg` package installed beside loopclaw. `loopclaw state port --to <postgres url> [--force]` copies the existing jobs across (it refuses a target that already holds rows unless `--force`, prints the rows copied per store, and never deletes the source). Stop the instance first: a job written while the port runs can be missed).                            |
-| `LOOPCLAW_MEMORY_BACKEND`                 | `builtin` (default), `mem0`, `honcho`, `supermemory` or `sdk-memory`. The hosted three mirror each saved fact to the service and recall from it when a session opens (key in `MEM0_API_KEY`, `HONCHO_API_KEY` or `SUPERMEMORY_API_KEY`; install `loopzero-memory-<name>` and its peer SDK). `sdk-memory` gives agents `loopzero-sdk-memory`'s provider. The built-in store stays the fallback.                                                                                                                                         |
-| `LOOPCLAW_WORKSPACE`                      | Absolute path of an existing directory. Each chat's transcript and the session generations are kept under `<LOOPCLAW_WORKSPACE>/.loopclaw/` (created with mode 0700). Startup fails and names the variable when it is unset, relative or not a directory. Under `LOOPCLAW_PROFILE` the profile sets it to its own `workspace` and an explicit value is refused (see [Several instances on one host](#several-instances-on-one-host)).                                                                                                  |
+| Variable                                   | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LOOPCLAW_MODEL`                           | Model id the agent runs, e.g. `openrouter/google/gemini-2.5-flash-lite`. There is no default: startup fails and names the variable.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `LOOPZERO_API_KEY` or `OPENROUTER_API_KEY` | The model key, passed to the SDK; `LOOPZERO_API_KEY` wins when both are set.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `LOOPCLAW_PORT`                            | Port of the one listener that serves the webhook routes, `/health` and `/control`. Digits only, 0 to 65535.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `LOOPCLAW_STATE_DIR`                       | Where pairings are kept. Required under the default `LOOPCLAW_DM_POLICY=pairing`; see below.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `LOOPCLAW_OWNERS`                          | Who the instance serves: comma-separated `platform:senderId`, e.g. `telegram:42,matrix:@me:matrix.org`. Required even with no platform configured; see [Who may talk to the instance](#who-may-talk-to-the-instance).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `LOOPCLAW_TRANSCRIPTS`                     | `on` or `off` (default `off`). Off, a chat turn's transcript is kept in a temp directory removed when the session's agent is disposed and the memory store is off, so a message is stored in no file; the cost is that a conversation does not survive a restart, `session_search` finds nothing, and memory is off (`LOOPCLAW_MEMORY=on` with transcripts off refuses to start). On, each chat's transcript is kept under `<LOOPCLAW_WORKSPACE>/.loopclaw/`, a conversation survives a restart, and memory follows `LOOPCLAW_MEMORY`.                                                                                                                                                                                                                                 |
+| `LOOPCLAW_DATABASE`                        | `sqlite` (default, same as `files`) or a `postgres://user:password@host:port/db` URL (a secret ref works). With a URL the scheduled jobs (the store with a schema) are rows in the `loopclaw_schedules` table instead of `.loopclaw/schedules.json`, and survive a restart; sessions, memory and the rest stay in files and SQLite. The start fails if the database cannot be reached, with no fallback to the files. Needs the `pg` package installed beside loopclaw. `loopclaw state port --to <postgres url> [--force]` copies the existing jobs across (it refuses a target that already holds rows unless `--force`, prints the rows copied per store, and never deletes the source). Stop the instance first: a job written while the port runs can be missed). |
+| `LOOPCLAW_MEMORY_BACKEND`                  | `builtin` (default), `loopmem`, `mem0`, `honcho`, `supermemory` or `sdk-memory`. `loopmem` keeps memory on a [LoopMem](https://github.com/getloopscale/loop-mem) server you run: `LOOPMEM_URL` is its address and `LOOPMEM_API_KEY` its key, when it has one. Each saved fact is mirrored to the server and recalled from it when a session opens, so an instance on empty directories still remembers. The hosted three do the same against their service (key in `MEM0_API_KEY`, `HONCHO_API_KEY` or `SUPERMEMORY_API_KEY`; install `loopzero-memory-<name>` and its peer SDK). `sdk-memory` gives agents `loopzero-sdk-memory`'s provider. The built-in store stays the fallback.                                                                                                                                                                                                                                                                                                                                                                         |
+| `LOOPCLAW_WORKSPACE`                       | Absolute path of an existing directory. Each chat's transcript and the session generations are kept under `<LOOPCLAW_WORKSPACE>/.loopclaw/` (created with mode 0700). Startup fails and names the variable when it is unset, relative or not a directory. Under `LOOPCLAW_PROFILE` the profile sets it to its own `workspace` and an explicit value is refused (see [Several instances on one host](#several-instances-on-one-host)).                                                                                                                                                                                                                                                                                                                                  |
 
 Remembered facts are scoped to who said them: all owners (`LOOPCLAW_OWNERS`) and `/control` share one scope, every other DM sender has their own, and a group or thread has one per channel. A fact is recalled only into sessions of its scope. Facts saved before scopes existed count as the owner's.
+
+### Thinking
+
+`LOOPCLAW_THINKING` sets how much the model reasons before it answers: `off`, `minimal`, `low`,
+`medium`, `high`, `xhigh` or `max`. Unset or `off` sends no reasoning request and the model uses
+its own default. `/think <level>` changes it for one conversation. The level is passed to the
+provider as it is written, and a provider or model that does not know a level refuses the turn.
+
+The reasoning itself is hidden. `/reasoning on` shows it in that chat ahead of each answer, and
+`LOOPCLAW_DISPLAY_<PLATFORM>_SHOW_REASONING=on` sets it for one platform.
+
+### Model fallback
+
+`LOOPCLAW_MODEL_FALLBACK` names the models a turn is rerun on when `LOOPCLAW_MODEL` fails before
+it produced any output: one id, or several separated by commas, tried in that order.
+
+```bash
+LOOPCLAW_MODEL=openrouter/google/gemini-2.5-flash
+LOOPCLAW_MODEL_FALLBACK=openrouter/google/gemini-2.5-flash-lite,openrouter/openai/gpt-4o-mini
+```
+
+Every model in the list runs on the same key as the primary, so they belong to the same provider.
+A rate limit, a provider outage and a model the provider retired (HTTP 404) move the turn to the
+next name. A request the provider calls invalid, such as a model id that never existed, does not:
+it is reported as the configuration mistake it is. A turn that already produced text or called a
+tool stays on its model.
+
+`LOOPCLAW_MODEL_KEYS` holds more keys of the same provider, separated by commas. The model key
+(`OPENROUTER_API_KEY` or `LOOPZERO_API_KEY`) is used first; when the provider throttles it (HTTP
+429), reports it out of credit (402) or refuses it (401), the turn goes on with the next key. A key
+is tried before a fallback model is. It needs a `LOOPCLAW_MODEL` that names its provider, as in
+`<provider>/<model>`, and the extra keys are masked in everything the instance prints and replies.
+
+A model served on this machine needs no key. `LOOPCLAW_MODEL=ollama/<model>` runs on the Ollama
+server at `OLLAMA_HOST` (`http://127.0.0.1:11434` when unset), and `lmstudio/<model>` on LM Studio
+at `LMSTUDIO_HOST`. The start asks for neither `LOOPZERO_API_KEY` nor `OPENROUTER_API_KEY` on these
+two, and a cloud key that is set is not sent to the local server. The model has to be one the
+server already holds, and one that calls tools, since the agent's tools go with every request.
 
 ### Who may talk to the instance
 
@@ -154,7 +207,7 @@ policy below; owners and paired senders are answered there as in a direct messag
 | `LOOPCLAW_DM_POLICY`        | What a direct message from anyone else gets: `pairing` (default) a pairing code, `allowlist` the refusal text, `disabled` nothing, `open` the agent. A refused sender is answered at most once an hour; after that, silence.                                                                                                                                                                                                                                                                                                                        |
 | `LOOPCLAW_STATE_DIR`        | Directory holding `pairing.json` (mode 0600, the directory created 0700). Required under `pairing`, optional otherwise; pairings made earlier still apply when it is set. A `pairing.json` that does not parse stops the start. With `LOOPCLAW_HOST_TOOLS=on` it may not lie under `files/` or `/tmp`, which the sandboxed shell can write.                                                                                                                                                                                                         |
 | `LOOPCLAW_REFUSAL_TEXT`     | The refusal under `allowlist`. Default `This assistant answers its owner only.`                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `LOOPCLAW_GROUP_ACTIVATION` | Slack, Mattermost, WhatsApp and Telegram only: `mention` (default) answers a group message only when it mentions the bot; `always` answers every message from an owner or a paired sender. The other six platforms answer an owner or a paired sender in a group either way.                                                                                                                                                                                                                                                                        |
+| `LOOPCLAW_GROUP_ACTIVATION` | `mention` (default) answers a group message only when it mentions the bot; `always` answers every message from an owner or a paired sender. It is the mode of every group on Telegram, Slack, Mattermost, WhatsApp, Discord, Matrix and Teams until an owner sends `/activation mention` or `/activation always` in a group, which changes that group for as long as the instance runs. On any other platform the adapter cannot tell a mention, and a group message from an owner or a paired sender is answered either way. |
 | `LOOPCLAW_BROADCAST_GROUPS` | Channels that share one agent thread: `"name=platform:channelId,platform:channelId;name2=..."`. Double-quote the value in the env file: the shell loader (`set -a; . ./.env`) cuts an unquoted value at the first `;`. Each group needs two channels or more, a channel belongs to one group, and an `email:` or `sms:` channel is refused for the reason above. The thread keeps the last 20 turns, at most 16384 characters, and every answer reaches every member channel.                                                                       |
 | `LOOPCLAW_ACCESS_GROUPS`    | Named sender lists: `"family=matrix:@a:hs,matrix:@b:hs;..."`. Double-quote the value. An `email:` or `sms:` sender is refused.                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `LOOPCLAW_ALLOWLIST`        | Senders answered besides the owners and paired senders: `platform:senderId` or `platform:accessGroup:<name>` (members on that platform only), comma-separated. A group not defined in `LOOPCLAW_ACCESS_GROUPS` stops the start.                                                                                                                                                                                                                                                                                                                     |
@@ -181,13 +234,13 @@ forum topic is one conversation for all its members, and a direct message follow
 with that turn in its history. Sending exactly `/new` or `/reset` starts the chat afresh: LoopClaw
 answers `Started a new conversation.` and runs no model turn; the earlier transcript stays on disk.
 
-| Variable                        | Meaning                                                                                                                                                                                                                                                                                                                 |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `LOOPCLAW_DM_SCOPE`             | How direct messages are grouped: `main` (one conversation for every direct message), `per-peer` (one per person, across platforms, through `LOOPCLAW_PEER_LINKS`), `per-channel-peer` (the default: one per platform and sender) or `per-account-channel-peer` (the same, keyed with `LOOPCLAW_ACCOUNT_LABEL` as well). |
-| `LOOPCLAW_PEER_LINKS`           | `<platform>:<senderId>=<name>` pairs separated by commas; senders linked to one name share a session under `per-peer`. A name holds letters, digits and underscores.                                                                                                                                                    |
-| `LOOPCLAW_ACCOUNT_LABEL`        | Required by `per-account-channel-peer`.                                                                                                                                                                                                                                                                                 |
-| `LOOPCLAW_SESSION_IDLE_MINUTES` | Minutes a chat's agent stays open with no turn, 1 to 1440, default 30. Its conversation is kept: the next message resumes it from disk.                                                                                                                                                                                 |
-| `LOOPCLAW_MAX_OPEN_SESSIONS`    | Chat agents kept open at once, 1 to 10000, default 200; above it the least recently used idle one is closed.                                                                                                                                                                                                            |
+| Variable                             | Meaning                                                                                                                                                                                                                                                                                                                       |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LOOPCLAW_DM_SCOPE`                  | How direct messages are grouped: `main` (one conversation for every direct message), `per-peer` (one per person, across platforms, through `LOOPCLAW_PEER_LINKS`), `per-channel-peer` (the default: one per platform and sender) or `per-account-channel-peer` (the same, keyed with `LOOPCLAW_ACCOUNT_LABEL` as well).       |
+| `LOOPCLAW_PEER_LINKS`                | `<platform>:<senderId>=<name>` pairs separated by commas; senders linked to one name share a session under `per-peer`. A name holds letters, digits and underscores.                                                                                                                                                          |
+| `LOOPCLAW_ACCOUNT_LABEL`             | Required by `per-account-channel-peer`.                                                                                                                                                                                                                                                                                       |
+| `LOOPCLAW_SESSION_IDLE_MINUTES`      | Minutes a chat's agent stays open with no turn, 1 to 1440, default 30. Its conversation is kept: the next message resumes it from disk.                                                                                                                                                                                       |
+| `LOOPCLAW_MAX_OPEN_SESSIONS`         | Chat agents kept open at once, 1 to 10000, default 200; above it the least recently used idle one is closed.                                                                                                                                                                                                                  |
 | `LOOPCLAW_TRANSCRIPT_RETENTION_DAYS` | Days a chat transcript is kept, 1 to 3650, default 30. The daemon removes older transcripts at start and daily; the chat's current transcript, one a running turn holds, and the newest transcript are never removed. `loopclaw sessions gc [--dry-run] [--days <n>]` runs it by hand; `--dry-run` lists and removes nothing. |
 
 **What is stored, and who can write it.** Every sender who reaches the agent starts a conversation:
@@ -201,40 +254,56 @@ off. To forget every conversation, stop LoopClaw and delete that directory.
 Every platform is optional. A platform runs when all of its variables are set and non-blank;
 otherwise startup skips it and prints `<platform>: not configured (missing ...)` with the names.
 
-| Platform                           | Variables                                                                                                                                                                                                                                                                                                                                              | Transport                                            |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
-| Telegram                           | `TELEGRAM_TOKEN`                                                                                                                                                                                                                                                                                                                                       | long polling                                         |
-| Discord                            | `DISCORD_TOKEN`                                                                                                                                                                                                                                                                                                                                        | gateway; the bot needs the Message Content intent    |
-| Slack                              | `SLACK_BOT_TOKEN`, `SLACK_APP_TOKEN`                                                                                                                                                                                                                                                                                                                   | Socket Mode; the app token needs `connections:write` |
-| Matrix                             | `MATRIX_HOMESERVER_URL`, `MATRIX_ACCESS_TOKEN`, `MATRIX_USER_ID`                                                                                                                                                                                                                                                                                       | client-server API                                    |
-| Mattermost                         | `MATTERMOST_BASE_URL`, `MATTERMOST_ACCESS_TOKEN`                                                                                                                                                                                                                                                                                                       | REST and WebSocket, bot account                      |
-| E-mail                             | `EMAIL_ADDRESS`, `EMAIL_PASSWORD`, `EMAIL_IMAP_HOST`, `EMAIL_SMTP_HOST`                                                                                                                                                                                                                                                                                | IMAP in, SMTP out                                    |
-| LINE                               | `LINE_CHANNEL_SECRET`, `LINE_CHANNEL_ACCESS_TOKEN`                                                                                                                                                                                                                                                                                                     | webhook `/webhooks/line`; replies use the push API   |
-| WhatsApp Cloud                     | `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`                                                                                                                                                                                                                                                    | webhook `/webhooks/whatsapp`                         |
-| WhatsApp Web (Baileys, unofficial) | `LOOPCLAW_WHATSAPP_BACKEND=baileys`, optional `LOOPCLAW_WHATSAPP_SESSION_DIR` (default: `whatsapp-session` under `LOOPCLAW_STATE_DIR`); install the `baileys` package. Run `loopclaw whatsapp login` and scan the QR (Linked devices); `loopclaw start` prints the QR too while unlinked. Use a number made for this: Meta's terms do not sanction it. | none (a socket, no public URL)                       |
-| Microsoft Teams                    | `TEAMS_CLIENT_ID`, `TEAMS_CLIENT_SECRET`, `TEAMS_TENANT_ID`                                                                                                                                                                                                                                                                                            | Bot Framework webhook; needs a work tenant           |
-| Google Chat                        | `GOOGLE_CHAT_SERVICE_ACCOUNT_FILE` (path of the service account's JSON key), `GOOGLE_CHAT_AUDIENCE` (the exact HTTP endpoint URL set in the Chat app)                                                                                                                                                                                                  | webhook `/webhooks/google_chat`; spaces and DMs      |
-| Signal                             | `SIGNAL_ACCOUNT` (the linked number, E.164); optional `SIGNAL_CLI_PATH` (default: `signal-cli` on `PATH`). Owners are written `signal:+<number>`                                                                                                                                                                                                       | none (a `signal-cli jsonRpc` child)                  |
-| iMessage                           | `IMESSAGE_ENABLED=1`; optional `IMESSAGE_CLI_PATH` (default: `imsg` on `PATH`, or a script running `imsg rpc` over ssh), `IMESSAGE_DB_PATH`. macOS only with Messages signed in; refused on other systems. Owners are written `imessage:<handle>`                                                                                                      | none (an `imsg rpc` child)                           |
-| Raft                               | `RAFT_ENABLED=1`; optional `RAFT_CLI_PATH` (default: `raft` on `PATH`). The Raft CLI holds its own login                                                                                                                                                                                                                                               | none (a `raft wake --json` child)                    |
-| WeChat Official Account | `WECHAT_APP_ID`, `WECHAT_APP_SECRET`, `WECHAT_TOKEN` | webhook `/webhooks/wechat` |
-| WeCom | `WECOM_CORP_ID`, `WECOM_CORP_SECRET`, `WECOM_AGENT_ID`, `WECOM_TOKEN`, `WECOM_ENCODING_AES_KEY` | webhook `/webhooks/wecom` |
-| Yuanbao | `YUANBAO_APP_ID`, `YUANBAO_APP_SECRET`, `YUANBAO_CALLBACK_SECRET` | webhook `/webhooks/yuanbao` |
-| QQ Bot | `QQ_APP_ID`, `QQ_APP_SECRET` | webhook `/webhooks/qq` |
-| Zalo Official Account | `ZALO_APP_ID`, `ZALO_OA_SECRET_KEY`, `ZALO_ACCESS_TOKEN` (expires; supply a fresh one) | webhook `/webhooks/zalo` |
-| X (Twitter)                        | `X_USER_ID`, `X_USERNAME`, `X_CLIENT_ID`, `X_CLIENT_SECRET`, `X_REFRESH_TOKEN`, `X_ALLOW_FROM` (comma list of handles or user ids); optional `X_BEARER_TOKEN`, `X_GUEST_DAILY_LIMIT`. Public replies only; no DMs, likes or media | none (polls the X API; the rotated refresh token is kept in `x-refresh-token` under `STATE_DIR`) |
-| SMS (Twilio)                       | `SMS_TWILIO_ACCOUNT_SID`, `SMS_TWILIO_AUTH_TOKEN`, `SMS_TWILIO_FROM_NUMBER`, `SMS_PUBLIC_URL`                                                                                                                                                                                                                                                          | webhook `/webhooks/sms`                              |
-| IRC | `IRC_HOST`, `IRC_NICK`, `IRC_CHANNELS`; optional `IRC_PORT`, `IRC_TLS`, `IRC_PASSWORD`, `IRC_SASL_ACCOUNT`, `IRC_SASL_PASSWORD`. A nick is not an authenticated sender, so an IRC sender is never an owner |
-| Nextcloud Talk | `NEXTCLOUD_TALK_BASE_URL`, `NEXTCLOUD_TALK_SECRET` (40 to 128 characters); optional `NEXTCLOUD_TALK_PORT`, `NEXTCLOUD_TALK_PATH`. The adapter serves its own listener. A sender is never an owner |
-| Nostr | `NOSTR_SECRET_KEY`, `NOSTR_RELAYS`; optional `NOSTR_IGNORE_BEFORE`. A sender is never an owner |
-| Feishu / Lark | `FEISHU_LARK_APP_ID`, `FEISHU_LARK_APP_SECRET`; optional `FEISHU_LARK_DOMAIN` |
-| Synology Chat | `SYNOLOGY_CHAT_BOT_TOKEN`, `SYNOLOGY_CHAT_INCOMING_URL`; optional `SYNOLOGY_CHAT_PORT`, `SYNOLOGY_CHAT_PATH` |
-| Twitch | `TWITCH_ACCESS_TOKEN`, `TWITCH_BOT_USER_ID`, `TWITCH_BROADCASTER_USER_IDS`; optional `TWITCH_EVENT_SUB_URL` |
-| Zalo Personal | `ZALO_PERSONAL_CREDENTIALS` (the credentials JSON of a logged-in session) |
-| ClickClack | `CLICKCLACK_BASE_URL`, `CLICKCLACK_TOKEN`, `CLICKCLACK_WORKSPACE_ID`, `CLICKCLACK_BOT_USER_ID` |
-| Buzz | `BUZZ_BASE_URL`, `BUZZ_TOKEN`, `BUZZ_WORKSPACE_ID`, `BUZZ_BOT_USER_ID` |
+| Platform                           | Variables                                                                                                                                                                                                                                                                                                                                              | Transport                                                                                        |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Telegram                           | `TELEGRAM_TOKEN`                                                                                                                                                                                                                                                                                                                                       | long polling                                                                                     |
+| Discord                            | `DISCORD_TOKEN`                                                                                                                                                                                                                                                                                                                                        | gateway; the bot needs the Message Content intent                                                |
+| Slack                              | `SLACK_BOT_TOKEN`, `SLACK_APP_TOKEN`                                                                                                                                                                                                                                                                                                                   | Socket Mode; the app token needs `connections:write`                                             |
+| Matrix                             | `MATRIX_HOMESERVER_URL`, `MATRIX_ACCESS_TOKEN`, `MATRIX_USER_ID`                                                                                                                                                                                                                                                                                       | client-server API                                                                                |
+| Mattermost                         | `MATTERMOST_BASE_URL`, `MATTERMOST_ACCESS_TOKEN`                                                                                                                                                                                                                                                                                                       | REST and WebSocket, bot account                                                                  |
+| E-mail                             | `EMAIL_ADDRESS`, `EMAIL_PASSWORD`, `EMAIL_IMAP_HOST`, `EMAIL_SMTP_HOST`                                                                                                                                                                                                                                                                                | IMAP in, SMTP out                                                                                |
+| LINE                               | `LINE_CHANNEL_SECRET`, `LINE_CHANNEL_ACCESS_TOKEN`                                                                                                                                                                                                                                                                                                     | webhook `/webhooks/line`; replies use the push API                                               |
+| WhatsApp Cloud                     | `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`                                                                                                                                                                                                                                                    | webhook `/webhooks/whatsapp`                                                                     |
+| WhatsApp Web (Baileys, unofficial) | `LOOPCLAW_WHATSAPP_BACKEND=baileys`, optional `LOOPCLAW_WHATSAPP_SESSION_DIR` (default: `whatsapp-session` under `LOOPCLAW_STATE_DIR`); install the `baileys` package. Run `loopclaw whatsapp login` and scan the QR (Linked devices); `loopclaw start` prints the QR too while unlinked. Use a number made for this: Meta's terms do not sanction it. | none (a socket, no public URL)                                                                   |
+| Microsoft Teams                    | `TEAMS_CLIENT_ID`, `TEAMS_CLIENT_SECRET`, `TEAMS_TENANT_ID`                                                                                                                                                                                                                                                                                            | Bot Framework webhook; needs a work tenant                                                       |
+| Google Chat                        | `GOOGLE_CHAT_SERVICE_ACCOUNT_FILE` (path of the service account's JSON key), `GOOGLE_CHAT_AUDIENCE` (the exact HTTP endpoint URL set in the Chat app)                                                                                                                                                                                                  | webhook `/webhooks/google_chat`; spaces and DMs                                                  |
+| Signal                             | `SIGNAL_ACCOUNT` (the linked number, E.164); optional `SIGNAL_CLI_PATH` (default: `signal-cli` on `PATH`). Owners are written `signal:+<number>`                                                                                                                                                                                                       | none (a `signal-cli jsonRpc` child)                                                              |
+| iMessage                           | `IMESSAGE_ENABLED=1`; optional `IMESSAGE_CLI_PATH` (default: `imsg` on `PATH`, or a script running `imsg rpc` over ssh), `IMESSAGE_DB_PATH`. macOS only with Messages signed in; refused on other systems. Owners are written `imessage:<handle>`                                                                                                      | none (an `imsg rpc` child)                                                                       |
+| Raft                               | `RAFT_ENABLED=1`; optional `RAFT_CLI_PATH` (default: `raft` on `PATH`). The Raft CLI holds its own login                                                                                                                                                                                                                                               | none (a `raft wake --json` child)                                                                |
+| WeChat Official Account            | `WECHAT_APP_ID`, `WECHAT_APP_SECRET`, `WECHAT_TOKEN`                                                                                                                                                                                                                                                                                                   | webhook `/webhooks/wechat`                                                                       |
+| WeCom                              | `WECOM_CORP_ID`, `WECOM_CORP_SECRET`, `WECOM_AGENT_ID`, `WECOM_TOKEN`, `WECOM_ENCODING_AES_KEY`                                                                                                                                                                                                                                                        | webhook `/webhooks/wecom`                                                                        |
+| Yuanbao                            | `YUANBAO_APP_ID`, `YUANBAO_APP_SECRET`, `YUANBAO_CALLBACK_SECRET`                                                                                                                                                                                                                                                                                      | webhook `/webhooks/yuanbao`                                                                      |
+| QQ Bot                             | `QQ_APP_ID`, `QQ_APP_SECRET`                                                                                                                                                                                                                                                                                                                           | webhook `/webhooks/qq`                                                                           |
+| Zalo Official Account              | `ZALO_APP_ID`, `ZALO_OA_SECRET_KEY`, `ZALO_ACCESS_TOKEN` (expires; supply a fresh one)                                                                                                                                                                                                                                                                 | webhook `/webhooks/zalo`                                                                         |
+| X (Twitter)                        | `X_USER_ID`, `X_USERNAME`, `X_CLIENT_ID`, `X_CLIENT_SECRET`, `X_REFRESH_TOKEN`, `X_ALLOW_FROM` (comma list of handles or user ids); optional `X_BEARER_TOKEN`, `X_GUEST_DAILY_LIMIT`. Public replies only; no DMs, likes or media                                                                                                                      | none (polls the X API; the rotated refresh token is kept in `x-refresh-token` under `STATE_DIR`) |
+| SMS (Twilio)                       | `SMS_TWILIO_ACCOUNT_SID`, `SMS_TWILIO_AUTH_TOKEN`, `SMS_TWILIO_FROM_NUMBER`, `SMS_PUBLIC_URL`                                                                                                                                                                                                                                                          | webhook `/webhooks/sms`                                                                          |
+| IRC                                | `IRC_HOST`, `IRC_NICK`, `IRC_CHANNELS`; optional `IRC_PORT`, `IRC_TLS`, `IRC_PASSWORD`, `IRC_SASL_ACCOUNT`, `IRC_SASL_PASSWORD`. A nick is not an authenticated sender, so an IRC sender is never an owner                                                                                                                                             |
+| Nextcloud Talk                     | `NEXTCLOUD_TALK_BASE_URL`, `NEXTCLOUD_TALK_SECRET` (40 to 128 characters); optional `NEXTCLOUD_TALK_PORT`, `NEXTCLOUD_TALK_PATH`. The adapter serves its own listener. A sender is never an owner                                                                                                                                                      |
+| Nostr                              | `NOSTR_SECRET_KEY`, `NOSTR_RELAYS`; optional `NOSTR_IGNORE_BEFORE`. A sender is never an owner                                                                                                                                                                                                                                                         |
+| Feishu / Lark                      | `FEISHU_LARK_APP_ID`, `FEISHU_LARK_APP_SECRET`; optional `FEISHU_LARK_DOMAIN`                                                                                                                                                                                                                                                                          |
+| Synology Chat                      | `SYNOLOGY_CHAT_BOT_TOKEN`, `SYNOLOGY_CHAT_INCOMING_URL`; optional `SYNOLOGY_CHAT_PORT`, `SYNOLOGY_CHAT_PATH`                                                                                                                                                                                                                                           |
+| Twitch                             | `TWITCH_ACCESS_TOKEN`, `TWITCH_BOT_USER_ID`, `TWITCH_BROADCASTER_USER_IDS`; optional `TWITCH_EVENT_SUB_URL`                                                                                                                                                                                                                                            |
+| Zalo Personal                      | `ZALO_PERSONAL_CREDENTIALS` (the credentials JSON of a logged-in session)                                                                                                                                                                                                                                                                              |
+| ClickClack                         | `CLICKCLACK_BASE_URL`, `CLICKCLACK_TOKEN`, `CLICKCLACK_WORKSPACE_ID`, `CLICKCLACK_BOT_USER_ID`                                                                                                                                                                                                                                                         |
+| Buzz                               | `BUZZ_BASE_URL`, `BUZZ_TOKEN`, `BUZZ_WORKSPACE_ID`, `BUZZ_BOT_USER_ID`                                                                                                                                                                                                                                                                                 |
 
 Names in the table omit the `LOOPCLAW_` prefix. The last nine rows have unit coverage only: none has been run against its platform.
+
+### Typing and reactions
+
+While a turn runs, a platform whose adapter can show a typing indicator shows it. A reaction to
+the inbound message is off until an emoji is set.
+
+| Variable | Meaning |
+|---|---|
+| `LOOPCLAW_TYPING` | `on` (default) or `off`, for every platform. |
+| `LOOPCLAW_TYPING_<PLATFORM>` | `on` or `off` for one platform. It wins over `LOOPCLAW_TYPING`. |
+| `LOOPCLAW_ACK_REACTION` | The emoji that reacts to a message when its turn starts, for every platform. Unset or `off`: no reaction. |
+| `LOOPCLAW_ACK_REACTION_<PLATFORM>` | The emoji for one platform, or `off`. It wins over `LOOPCLAW_ACK_REACTION`. |
+
+`<PLATFORM>` is the platform name in capitals with `_` for any other character:
+`LOOPCLAW_TYPING_TELEGRAM`, `LOOPCLAW_ACK_REACTION_NEXTCLOUD_TALK`. The start refuses a typing
+value other than `on` or `off` and names the variable.
 
 ### Webhooks need a public URL
 
@@ -268,17 +337,30 @@ the name upper-cased and `-` written as `_`:
 | `LOOPCLAW_TRIGGER_<NAME>_SECRET`       | The signing secret, at least 16 characters.                                                |
 | `LOOPCLAW_TRIGGER_<NAME>_REPLY_TO`     | `<platform>:<channel id>`, for example `telegram:123456`; the platform must be configured. |
 | `LOOPCLAW_TRIGGER_<NAME>_INSTRUCTIONS` | Optional text put before the delivered body.                                               |
+| `LOOPCLAW_TRIGGER_<NAME>_TEMPLATE`     | Optional. The run is given this text in place of the raw body; see below.                  |
 
 A bad trigger refuses the start and names the variable, never its value. A trigger is called with
 `POST /hooks/<name>`, signed the way GitHub signs a webhook: an `x-hub-signature-256` header holding
 `sha256=` and the hex HMAC-SHA256 of the raw body, keyed by the secret. A GitHub webhook pointed at
 `https://<host>/hooks/<name>` with the same secret works as it is.
 
+With a `TEMPLATE`, the run reads the fields you name and nothing else of the payload, which keeps a
+40 KB webhook body out of the prompt. Each `{{path.to.field}}` is filled from the JSON body: `.`
+steps into an object key or an array index, an object or array is written as JSON, and a missing
+field as nothing.
+
+```sh
+LOOPCLAW_TRIGGER_CI_TEMPLATE='Build of {{repository.full_name}} on {{ref}}: {{workflow_run.conclusion}}'
+```
+
+A template with no placeholder, or with one that is not a dotted path, refuses the start. The
+rendered text is still the sender's data and reaches the model framed as untrusted.
+
 | Answer              | When                                                                                               |
 | ------------------- | -------------------------------------------------------------------------------------------------- |
 | `202`               | Accepted: one run starts on a fresh agent with no tool, and its answer is sent once to `REPLY_TO`. |
 | `401`               | The signature is missing or wrong. Nothing runs and nothing about the body is written.             |
-| `400`               | `x-loopclaw-delivery` is longer than 256 characters.                                               |
+| `400`               | `x-loopclaw-delivery` is longer than 256 characters, or the trigger has a template and the body is not a JSON object or array. |
 | `200`               | A delivery whose `x-loopclaw-delivery` id was already accepted: nothing runs again.                |
 | `503`               | The reply platform has not started yet. The id is not kept, so a retry runs.                       |
 | `404`, `405`, `413` | An unknown trigger name, a method other than POST, a body over 1 MiB.                              |
@@ -389,19 +471,19 @@ It prints `loopclaw: control plane listening on 127.0.0.1:8787`, read from the b
 one gateway runner per configured platform, and stops cleanly on Ctrl-C: the runners first, then
 the listener. `GET /health` answers `{"status":"ok"}`.
 
-| Variable                                  | Meaning                                                                                                                                                                                          |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `LOOPCLAW_MODEL`                          | Required. The model each turn runs.                                                                                                                                                              |
-| `LOOPZERO_API_KEY` or `OPENROUTER_API_KEY` | Required. The model key, passed to the SDK; `LOOPZERO_API_KEY` wins when both are set.                                                                                                            |
-| `LOOPCLAW_PORT`                           | Required. Digits only, 0 to 65535; 0 picks a free port. A port in use is refused by name.                                                                                                        |
-| `LOOPCLAW_WORKSPACE`                      | Required. An absolute, existing directory; chat sessions are kept under its `.loopclaw/`.                                                                                                        |
-| `LOOPCLAW_HOST`                           | Optional. The address to bind; default `127.0.0.1`. `localhost`, `::1` and `127.x.y.z` are loopback. The generic `HOST` is ignored.                                                              |
-| `LOOPCLAW_PUBLIC_BIND`                    | Must be exactly `yes` to bind a non-loopback `LOOPCLAW_HOST`. The bearer token is then the whole gate.                                                                                           |
-| `LOOPCLAW_CONTROL_TOKEN`                  | Optional, 32 characters or more. Without it the `/control` socket is off and every upgrade answers 404.                                                                                          |
-| `LOOPCLAW_WEBCHAT_TOKEN`                  | Optional, 32 characters or more. Without it `/webchat` is off and every `/webchat` path answers 404.                                                                                             |
-| `LOOPCLAW_A2A_TOKEN`                      | Optional, 32 characters or more. Without it `/a2a` and `/.well-known/agent-card.json` are off and answer 404.                                                                                    |
-| `LOOPCLAW_A2A_PEERS`                      | Optional. Comma-separated `<name>=<base url>` peers the `/control` agent can send a task to; a name is lower case, `^[a-z][a-z0-9_]{0,31}$`. A URL is `https:`, or `http:` only on the loopback. |
-| `LOOPCLAW_A2A_PEER_TOKEN_<NAME>`          | Required for each peer in `LOOPCLAW_A2A_PEERS`, 32 characters or more: the peer's own `LOOPCLAW_A2A_TOKEN`. `<NAME>` is the peer's name in upper case.                                           |
+| Variable                                   | Meaning                                                                                                                                                                                          |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `LOOPCLAW_MODEL`                           | Required. The model each turn runs.                                                                                                                                                              |
+| `LOOPZERO_API_KEY` or `OPENROUTER_API_KEY` | Required. The model key, passed to the SDK; `LOOPZERO_API_KEY` wins when both are set.                                                                                                           |
+| `LOOPCLAW_PORT`                            | Required. Digits only, 0 to 65535; 0 picks a free port. A port in use is refused by name.                                                                                                        |
+| `LOOPCLAW_WORKSPACE`                       | Required. An absolute, existing directory; chat sessions are kept under its `.loopclaw/`.                                                                                                        |
+| `LOOPCLAW_HOST`                            | Optional. The address to bind; default `127.0.0.1`. `localhost`, `::1` and `127.x.y.z` are loopback. The generic `HOST` is ignored.                                                              |
+| `LOOPCLAW_PUBLIC_BIND`                     | Must be exactly `yes` to bind a non-loopback `LOOPCLAW_HOST`. The bearer token is then the whole gate.                                                                                           |
+| `LOOPCLAW_CONTROL_TOKEN`                   | Optional, 32 characters or more. Without it the `/control` socket is off and every upgrade answers 404.                                                                                          |
+| `LOOPCLAW_WEBCHAT_TOKEN`                   | Optional, 32 characters or more. Without it `/webchat` is off and every `/webchat` path answers 404.                                                                                             |
+| `LOOPCLAW_A2A_TOKEN`                       | Optional, 32 characters or more. Without it `/a2a` and `/.well-known/agent-card.json` are off and answer 404.                                                                                    |
+| `LOOPCLAW_A2A_PEERS`                       | Optional. Comma-separated `<name>=<base url>` peers the `/control` agent can send a task to; a name is lower case, `^[a-z][a-z0-9_]{0,31}$`. A URL is `https:`, or `http:` only on the loopback. |
+| `LOOPCLAW_A2A_PEER_TOKEN_<NAME>`           | Required for each peer in `LOOPCLAW_A2A_PEERS`, 32 characters or more: the peer's own `LOOPCLAW_A2A_TOKEN`. `<NAME>` is the peer's name in upper case.                                           |
 
 ### The `/control` socket
 
@@ -429,13 +511,19 @@ root `files/` under the process's working directory, or a profiled instance's wo
 or non-directory `files` is refused). Chat replies get no tool: anyone who can message the bot
 writes their prompt.
 
-| Tool                                                           | When                                                                                                                                                                                                                                                                |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `read_file`, `list_dir`, `view_image`, `web_fetch`, `todolist` | always                                                                                                                                                                                                                                                              |
+| Tool                                                           | When                                                                                                                                                                                                                                                                  |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `read_file`, `list_dir`, `view_image`, `web_fetch`, `todolist` | always                                                                                                                                                                                                                                                                |
 | `web_search`                                                   | with `LOOPCLAW_SEARCH=searxng:<url>` (keyless, your SearXNG with `format=json` enabled) or `LOOPCLAW_SEARCH=tavily` (with `TAVILY_API_KEY`), which win over the rest; else with `BRAVE_API_KEY`, or with both `LOOPZERO_SEARCH_API_URL` and `LOOPZERO_SEARCH_API_KEY` |
-| `git_diff`                                                     | when `files/` is itself a git repository and the sandbox is enforced                                                                                                                                                                                                |
-| `shell_exec`                                                   | with `LOOPCLAW_HOST_TOOLS=on`                                                                                                                                                                                                                                       |
-| `write_file`, `edit_file`, `apply_patch`                       | with `LOOPCLAW_HOST_TOOLS=on`, unless `LOOPCLAW_SANDBOX=read-only`                                                                                                                                                                                                  |
+| `git_diff`                                                     | when `files/` is itself a git repository and the sandbox is enforced                                                                                                                                                                                                  |
+| `shell_exec`                                                   | with `LOOPCLAW_HOST_TOOLS=on`                                                                                                                                                                                                                                         |
+| `write_file`, `edit_file`, `apply_patch`                       | with `LOOPCLAW_HOST_TOOLS=on`, unless `LOOPCLAW_SANDBOX=read-only`                                                                                                                                                                                                    |
+
+The agent also has `llm_task`: one model call with no tools that answers only with a JSON object,
+for a classification, an extraction or a score in the middle of longer work. It takes a `prompt`,
+an optional `input` (any JSON, passed as data) and an optional JSON Schema whose root is an object;
+an answer that does not fit the schema comes back as an error the agent can read. The call uses
+`LOOPCLAW_MODEL` with shell withheld and memory off.
 
 `LOOPCLAW_HOST_TOOLS` is `on` or unset; any other value is refused. With it on, under the default
 `LOOPCLAW_SANDBOX=workspace-write` (the modes are below), the shell runs in a bubblewrap sandbox
@@ -1063,6 +1151,90 @@ loopclaw devices revoke <id>     # closes the device's connection and refuses it
 On the device, `loopclaw worker pair <control url> <setup code> [--name <n>]` redeems the code with
 a token the device makes for itself. The token opens `/control` only after `approve`, and approved
 devices are kept in `devices.json` under the state directory.
+
+## Persona files
+
+Five files in the workspace open every conversation, in this order: `SOUL.md`, `IDENTITY.md`,
+`USER.md`, `AGENTS.md` and `STANDING-ORDERS.md`. Each one present and not blank goes into the
+system prompt under its own name, cut at 20,000 characters. They reach a chat session on any
+platform, a WebChat session and the owner's `/control` agent. A file is read when a session opens,
+so an edit shows in the next new session.
+
+## Skill files
+
+A skill is a folder with a `SKILL.md`: a frontmatter with `name` and `description`, then the
+instructions. The agent is offered each skill by name and description and reads the body with
+`skill_read` when it needs it. A skill in `<workspace>/skills/` wins over one of the same name in
+`~/.loopclaw/skills/`, which wins over a bundled one.
+
+A skill that needs a program names it, and is offered only while that program is on `PATH`:
+
+```yaml
+---
+name: github
+description: Issues, pull requests and CI logs through the gh CLI.
+requires-bins: gh
+---
+```
+
+A skill written for OpenClaw works as it is. Its binaries are read from
+`metadata.openclaw.requires.bins`, and from `metadata.requires.bins`. The other requirements of that
+format (`anyBins`, `env`, `config`) and its `install` steps are not read.
+
+## Chat commands
+
+A message that starts with one of these is answered by the instance itself. No model turn runs
+and nothing is charged. `/help` prints the list in the chat.
+
+| Command | What it does |
+|---|---|
+| `/help`, `/commands` | the list |
+| `/new`, `/reset` | start a new conversation |
+| `/status`, `/model` | the model and the surface |
+| `/think off\|minimal\|low\|medium\|high\|xhigh\|max` | the thinking level of this conversation |
+| `/reasoning on\|off` | show or hide the model reasoning while a turn runs |
+| `/compact` | summarize the conversation so far |
+| `/stop`, `/steer <text>` | end or redirect the turn that is running |
+| `/goal <what you want done>` | run a goal to its end |
+| `/usage off\|tokens\|cost\|full` | the usage line under each reply |
+| `/activation mention\|always` | when the agent answers in a group |
+| `/approve [always]`, `/deny`, `/elevated on\|off` | shell command approval |
+| `/acp start <agent>\|list\|stop <id>` | ACP agents |
+| `/learn [what]` | save a skill (owner, direct message) |
+| `/skills`, `/plugins`, `/mcp`, `/config` | what the instance offers and which settings are set (owner, direct message) |
+
+`/config` prints the names of the `LOOPCLAW_*` variables that hold a value and never a value.
+WebChat answers `/help`, `/new`, `/status`, `/model`, `/think`, `/compact`, `/stop` and `/steer`.
+A command typed with an argument it does not take is an ordinary message and goes to the model.
+
+## Pictures
+
+Set `LOOPCLAW_IMAGE_MODEL=<provider>/<model>` and an owner can ask for a picture in a direct
+message. The agent then holds `image_generate`: the image is written under `images/` in the
+workspace and the reply carries it as an attachment.
+
+| Provider | Endpoint | Key |
+|---|---|---|
+| `openrouter` | `https://openrouter.ai/api/v1` | `OPENROUTER_API_KEY`, then `LOOPZERO_API_KEY` |
+| `openai` | OpenAI's own | `OPENAI_API_KEY` |
+
+`LOOPCLAW_IMAGE_BASE_URL` sends the same request to another OpenAI-compatible
+`/images/generations` endpoint. The start refuses an unknown provider or a missing key and names
+the variable.
+
+Each image is paid for with the owner's key, so no other sender and no group gets the tool. Of the
+adapters, Telegram and Mattermost send the attachment today. On any other platform the reply
+arrives as text with a line saying the picture is in the workspace. Video and music generation are
+not built.
+
+### Pictures a person sends
+
+A picture posted to the bot goes to the model with the message, so the agent can answer about what
+it shows. Up to 4 pictures of at most 5 MiB each are read per message; one left out, or one the
+platform would not hand over, is named to the model in a line under the text. The model in
+`LOOPCLAW_MODEL` has to take image input: one that does not fails the turn. Of the adapters,
+Mattermost hands over the pictures of a post today. On the other platforms a picture still arrives
+as its caption alone. PDFs, video and the content of links are not read.
 
 ## Skills the agent writes
 

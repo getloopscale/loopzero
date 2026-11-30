@@ -1,5 +1,15 @@
 # loopzero-agents
 
+## 0.1.1
+
+### Minor Changes
+
+- `loopzero-agents/tools` exports `createLlmTaskTool`: an `llm_task` tool that runs one JSON-only model call through a function the embedder supplies and holds the answer to a JSON Schema the caller names.
+- `loopzero-agents/tools` exports `skillWriteTool`, `SkillWorkshop`, `skillShelf`, `modelExampleRunner` and `learnPrompt`: a tool an agent writes a skill for itself with. The skill is saved only after its example, answered by a model that has just the draft's instructions, contains the expected text.
+- `loopzero-agents/auth` exports `createModelCommandReviewer`, a `reviewer` for `createApprovalGate` that asks a model about one shell command and approves nothing it is unsure of.
+- `loopzero-agents/foreign-setup` exports `skillRequiredBins`, which reads the binaries a `SKILL.md` names under `metadata.requires.bins` or under one vendor key such as `metadata.openclaw.requires.bins`.
+- `useAgent` accepts `chatId`. The server keeps an agent's history under that id, so a client that stores the id can reopen a conversation the agent still remembers.
+
 ## 17.6.1
 
 ### Patch Changes

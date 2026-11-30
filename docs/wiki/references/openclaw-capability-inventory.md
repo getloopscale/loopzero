@@ -14,6 +14,14 @@ TypeScript on Node `>=24.16.0 <25 || >=26.1.0`, pnpm workspace; native apps in S
 means only the repository's own `docs/` (mirrored at docs.openclaw.ai) claims it. Nothing was
 run: behaviour is read from code, not exercised.
 
+**Measured again 2026-11-30** from a shallow clone at
+`3f488adafb57edf559dd3f814d3bc8911788d067` (2026-11-30 16:14 UTC), `package.json` version
+`2026.11.12`. The file lists of the two commits were compared, along with the core tool names and
+the "Adds/Lets/Allows" entries of the changelogs from 2026.10.5 to 2026.11.12. Rows OC-117 to OC-161
+hold what none of the earlier rows covers: 27 come from files that did not exist at `2026.9.8`,
+and 18 were already there and had not been recorded. The changelog was not read in full, so a
+capability described only in a fix entry may be missing.
+
 ## Rows
 
 | # | Area | Capability | How OpenClaw does it | Evidence | Label |
@@ -125,6 +133,51 @@ run: behaviour is read from code, not exercised.
 | OC-105 | Chat UX | Slash commands | /help /status /model /think /reasoning /fast /elevated /compact /new /reset /stop /usage /tts /config /mcp /plugins /skill /learn /loop /goal /steer /export /approve /allowlist /acp and more | src/auto-reply/commands-registry.shared.ts:103-613 | Observed |
 | OC-106 | Chat UX | Typing and reactions | `typingMode`, per-channel `ackReaction` | src/config/zod-schema.core.ts:434 | Observed |
 | OC-116 | Tools | MCP relay | a hosted relay that lets ChatGPT, Claude or Codex reach an instance's tools as an MCP connector | added 2026-11-12 (#1638), not in the 2026-10-04 clone; see apps/loopclaw/README.md | Reported |
+| OC-117 | Channels | X / Twitter channel | turns mentions of the bot account into conversations and posts the answer as a public reply, with an author allowlist and media (image, GIF, MP4) | extensions/x/openclaw.plugin.json:11, docs/channels/x.md | Observed |
+| OC-118 | Models | Decision models | `decisionModel` role and `decision_evaluate` tool that return typed answers (boolean, choice, score); new providers Celeris, Fastino, Levanto, Liquid AI, Nace, Rerank, SubQ; TypeSafe and local ONNX already existed | docs/concepts/decision-models.md, src/agents/tools/decision-tool-schema.ts, extensions/levanto/openclaw.plugin.json:16 | Observed |
+| OC-119 | Models | New model providers | Abliteration, Bifrost, Particle, Requesty and oMLX (local embeddings on Apple Silicon) as plugins; new pages for Poolside, Neon, Llama, Google AI Ultra, Google Vertex and Liquid Inference | extensions/{abliteration,bifrost,particle,requesty,omlx}/openclaw.plugin.json, docs/providers/poolside.md | Observed |
+| OC-120 | Runtime | Muse Code runtime | external plugin that runs turns of `meta/*` models through the Muse Code CLI (`muse serve`, MSP protocol) | docs/plugins/muse.md, extensions/muse/openclaw.plugin.json | Observed |
+| OC-121 | Memory | Knowledge | memory provider with a typed Markdown vault (people, organizations, projects, decisions, commitments), an evidence excerpt per claim, Git checkpoints, Scribes, explorer and Timeline in the Control UI; 82 `knowledge_*` tools | extensions/knowledge/openclaw.plugin.json:3, docs/plugins/knowledge.md, docs/plugins/knowledge/scribes.md | Observed |
+| OC-122 | Tools | Deep Research | `deep_research` tool that plans sub-questions, searches and reads sources, checks verbatim citations and reports gaps; portable mode or Google managed research | extensions/deep-research/openclaw.plugin.json:9, docs/tools/deep-research.md | Observed |
+| OC-123 | Guardrails | Advisor | reviews work in progress with the session's own model and injects a short correction when the agent repeats a mistake or drifts from the request | extensions/advisor/openclaw.plugin.json, docs/plugins/reference/advisor.md | Observed |
+| OC-124 | Multi-agent | Agent Guidance | shares instruction files across chosen agents, injected into the prompt without editing `AGENTS.md` or `SOUL.md` | extensions/agent-guidance/openclaw.plugin.json, docs/plugins/agent-guidance.md | Observed |
+| OC-125 | Tools | Auto Review | optional `autoreview` tool that reviews repository changes inside the session sandbox | extensions/autoreview/openclaw.plugin.json:2, docs/tools/autoreview.md | Observed |
+| OC-126 | Automation | MCP Events | subscribes to events from remote MCP servers (OpenAI webhook profile, MCP protocol `2026-07-28`) and fires existing automations through a signed webhook | extensions/mcp-events/openclaw.plugin.json:43, docs/automation/mcp-events.md | Observed |
+| OC-127 | Gateway | OpenClaw ID (identity-based remote access) | private tunnel (iroh binding) to reach the instance without SSH, with invites, members, a guest role with sandboxed tools, a recovery kit and `openclaw id rebind/unlink` | extensions/openclaw-id-access/openclaw.plugin.json:4, docs/cli/id.md, crates/openclaw-iroh-node/Cargo.toml:4, packages/openclaw-id-protocol | Observed |
+| OC-128 | Nodes | Node join by invite | `openclaw node join` enrolls a headless node with an OpenClaw ID invite and a six-digit code, without LAN, Tailscale or token | src/cli/node-cli/register.ts:51 | Observed |
+| OC-129 | Security | Browser pairing by code | the Control UI shows a code and the owner approves it with `openclaw pair ABCD-EFGH`, without pasting the gateway token | docs/cli/pair.md, src/cli/pair-cli.ts | Observed |
+| OC-130 | Multi-agent | Agent templates | portable package (`CLAW.md`) with instructions, files, skills, plugins, MCP and automations; `openclaw templates` creates a regular agent from it; catalog in the Control UI and through ClawHub | docs/cli/templates.md, src/cli/templates-cli.ts, docs/concepts/agents-and-templates.md | Observed |
+| OC-131 | Gateway | PostgreSQL backend | PostgreSQL 16 to 19 as an alternative to SQLite for five storage families, with migration, backup and text and vector search | docs/gateway/postgresql.md, docs/reference/database-engines.md | Reported |
+| OC-132 | Install | Standalone build | single executable built with Bun and a `runtime/` directory next to it; JIT, bytecode and experimental AOT modes, with runtime profiles | docs/install/standalone.md, docs/concepts/runtime-profiles.md | Reported |
+| OC-133 | Install | Jetson and Boat host guides | setup of NVIDIA Jetson (Linux ARM64) and use of Boat VMs as host or as worker via Crabbox | docs/install/jetson.md, docs/install/boat.md | Reported |
+| OC-134 | Runtime | Local inference on the worker | cloud worker turns that call the model on the worker's own host; variant with credentials brokered by OpenShell | docs/gateway/cloud-workers/native-inference.md, docs/gateway/openshell-workers.md | Reported |
+| OC-135 | Chat UX | Fork a conversation with `/fork` | `/fork [title]` in chat creates an independent session from the current conversation | src/auto-reply/reply/commands-fork.ts:70 | Observed |
+| OC-136 | Multi-agent | `sessions_create` tool | the agent opens an independent session, with no child supervision, instead of using `sessions_spawn` | src/agents/tools/sessions-create-tool.ts:19, docs/concepts/session-tool.md | Observed |
+| OC-137 | Chat UX | Session snooze | `snoozedUntil` removes the session from the active list until a given time; the agent can snooze its own session | docs/concepts/session-tool.md:267, src/agents/tools/sessions-tool-snooze.ts | Observed |
+| OC-138 | Tools | `session_project` | the agent moves the conversation into a registered project, which then works in a managed checkout with its own branch | src/agents/tools/session-project-tool.ts:52, docs/tools/session-project.md | Observed |
+| OC-139 | Skills | On-demand skill search and read | `skills_search` and `skills_read` find and read installed skills left out of the prompt directory | src/agents/tools/installed-skill-tools.ts:98 | Observed |
+| OC-140 | Skills | Personal skill library | `skill_library` creates and revises skills in each person's library, when the run owner grants that capability | src/agents/tools/skill-library-tool.ts:15 | Observed |
+| OC-141 | Tools | Agent GitHub tools | `github_read` and `github_search` in the GitHub plugin, which in 2026.9.8 only did link previews | extensions/github/index.ts:73, extensions/github/index.ts:103 | Observed |
+| OC-142 | Models | Recommended model list | global, ordered list of suggested models, hand-curated and used in onboarding and in the picker | scripts/lib/recommended-models.json, docs/concepts/recommended-models.md | Observed |
+| OC-143 | Skills | New creative skills | `create-blobster` (deterministic SVG/PNG avatars), `create-template` and `creative-project` (branding, poster and illustration workflow) | skills/create-blobster/SKILL.md, skills/create-template/SKILL.md, skills/creative-project/SKILL.md | Observed |
+| OC-144 | Chat UX | Side questions with `/btw` | `/btw` (alias `/side`) asks a quick question about the session without writing it to history, including over WhatsApp, Telegram and Discord | src/auto-reply/commands-registry.shared.ts:265, docs/tools/btw.md | Observed |
+| OC-145 | Tools | Tool Search | `tool_search`, `tool_describe` and `dispatch_action` hide large tool catalogs behind search and call | src/agents/tool-search-directory.ts, docs/tools/tool-search.md | Observed |
+| OC-146 | Tools | Progress card | `progress_card` keeps a step plan and a note per session, read back after reconnect | src/agents/tools/progress-card-tool.ts:32, docs/tools/progress-card.md | Observed |
+| OC-147 | Tools | Portals | exposes a dev server on the host or on a worker to the operator's browser, with HTTP and WebSocket proxy | src/agents/tools/portal-tool.ts:62, docs/gateway/portals.md | Observed |
+| OC-148 | Gateway | Beam | receives sanitized snapshots of coding sessions through `POST /api/v1/beam/sessions` and shows them in a catalog for the team | docs/plugins/beam.md:15, extensions/beam | Observed |
+| OC-149 | Gateway | Session Share and public links | publishes chosen sessions, read-only, to another gateway through a paired node, with a per-person filter and a public transcript link | docs/plugins/session-share.md, extensions/session-share | Observed |
+| OC-150 | Automation | Team Reports | daily, weekly and monthly activity reports on GitHub and Discord with a model-written summary | extensions/team-reports/openclaw.plugin.json, docs/plugins/reference/team-reports.md | Observed |
+| OC-151 | Security | Visitor Access | grants time-limited visitor access through an e-mail policy in Cloudflare Access, with a note and instructions in the invite | extensions/visitor-access/openclaw.plugin.json, docs/plugins/reference/visitor-access.md | Observed |
+| OC-152 | Plugins | Client geolocation | resolves the client IP to an approximate city with a cached local database | extensions/geolocation/openclaw.plugin.json, docs/plugins/reference/geolocation.md | Observed |
+| OC-153 | Channels | Control UI as a Telegram Mini App | `/controlui` opens the panel inside Telegram as a WebApp | docs/channels/telegram/mini-app.md | Reported |
+| OC-154 | Gateway | `openclaw infer` CLI | headless command for inference by family (model, image, audio, tts, video, web, embedding) with stable JSON output | docs/cli/infer.md | Reported |
+| OC-155 | Ops | System agent and Custodian skills | versioned operational playbooks (`add-model-provider`, `configure-channel`, `diagnose-gateway` and others) visible only to the configured system agent | custodian-skills/, docs/tools/custodian-skills.md | Observed |
+| OC-156 | Tools | Hugging Face Hub tools | besides inference, optional tools for Hub models, datasets, Spaces and papers | extensions/huggingface/openclaw.plugin.json, docs/plugins/reference/huggingface.md | Observed |
+| OC-157 | Sandbox | Remote Python execution on xAI | `code_execution` runs Python analysis in a sandbox on xAI servers, billed per call | extensions/xai/openclaw.plugin.json:243, docs/tools/code-execution.md | Observed |
+| OC-158 | Plugins | `oc://` addressing | `openclaw path` CLI to address workspace files by `oc://` URI | extensions/oc-path/openclaw.plugin.json, docs/plugins/reference/oc-path.md | Observed |
+| OC-159 | Channels | Raft channel | channel for "wake" bridges from the Raft CLI | extensions/raft/openclaw.plugin.json, docs/plugins/reference/raft.md | Observed |
+| OC-160 | Gateway | Admin HTTP RPC | HTTP endpoint for administrative gateway RPC | extensions/admin-http-rpc, docs/plugins/reference/admin-http-rpc.md | Observed |
+| OC-161 | Ops | QA Lab and synthetic channel | plugin with a private debugging UI and a scenario runner, plus a synthetic channel for tests | extensions/qa-lab/openclaw.plugin.json, extensions/qa-channel/openclaw.plugin.json | Observed |
 
 ## Not verified
 

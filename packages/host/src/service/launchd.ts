@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { replaceFileAtomic } from 'loopzero-sdk/persistence'
 
 import { ServiceCommandError, ServiceDefinitionError } from './errors.js'
-import { logLines, tailFile, type LogsOptions } from './logs.js'
+import { followFile, logLines, tailFile, type FollowOptions, type LogsOptions } from './logs.js'
 import { runCommand, type Runner } from './runner.js'
 import {
   assertLabel,
@@ -141,6 +141,15 @@ export function createLaunchdBackend(options: ServiceBackendOptions = {}): Servi
       assertLabel(label)
       const lines = logLines(logOptions)
       return await tailFile(options.logFile ?? join(home, 'Library', 'Logs', `${label}.log`), lines)
+    },
+
+    async follow(label, onText, followOptions: FollowOptions) {
+      assertLabel(label)
+      await followFile(
+        options.logFile ?? join(home, 'Library', 'Logs', `${label}.log`),
+        onText,
+        followOptions,
+      )
     },
 
     async restart(label) {

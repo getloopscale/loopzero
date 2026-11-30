@@ -25,6 +25,15 @@ export interface ControlPlaneSettings {
 
 const KEYLESS_MODEL_KEY = 'local'
 
+/** The providers the SDK reaches on this machine: Ollama (`OLLAMA_HOST`) and LM Studio (`LMSTUDIO_HOST`). */
+const LOCAL_PROVIDERS: ReadonlySet<string> = new Set(['ollama', 'lmstudio'])
+
+/** Whether `model` names a provider served on this machine, as in `ollama/<model>`. */
+function isLocalRoute(model: string): boolean {
+  const separator = model.indexOf('/')
+  return separator > 0 && LOCAL_PROVIDERS.has(model.slice(0, separator))
+}
+
 /** The default route's keys, in order; any key shape, as before (no `keyPrefix`). */
 const DEFAULT_KEY_PROVIDERS: readonly ProviderDescriptor[] = [
   { name: 'loopzero', envKey: 'LOOPZERO_API_KEY', priority: 0, custom: true },
@@ -62,7 +71,7 @@ export function resolveModelKey(env: BindEnvironment): string | undefined {
  * The model and its key, or the refusal naming what is missing. Shared by the start and the agent
  * factory, so both refuse with the same words.
  */
-export function requireModel(env: BindEnvironment): {
+function requireModelKey(env: BindEnvironment): {
   readonly model: string
   readonly modelKey: string
 } {
@@ -92,6 +101,8 @@ export function requireModel(env: BindEnvironment): {
   // is the SDK's keyless sentinel: it builds the agent and never reaches a provider as a credential.
   if (isSubscriptionRoute(model))
     return { model, modelKey: resolveModelKey(env) ?? KEYLESS_MODEL_KEY }
+  // A model served on this machine takes no key, and a cloud key is never sent to it.
+  if (isLocalRoute(model)) return { model, modelKey: KEYLESS_MODEL_KEY }
   const modelKey = resolveModelKey(env)
   if (modelKey === undefined) {
     // `variable` names the preferred of the two; the message names both.
@@ -100,6 +111,50 @@ export function requireModel(env: BindEnvironment): {
     })
   }
   return { model, modelKey }
+}
+
+/** Several keys of one provider, which the SDK rotates between when one is throttled, out of credit or refused. */
+export interface ModelKeyPool {
+  readonly provider: string
+  readonly keys: readonly string[]
+}
+
+/** The variable holding the extra keys of the model's provider, comma-separated (OC-47). */
+export const MODEL_KEYS_VARIABLE = 'LOOPCLAW_MODEL_KEYS'
+
+/** The extra keys `LOOPCLAW_MODEL_KEYS` names, each once, in their order. */
+export function extraModelKeys(env: BindEnvironment): string[] {
+  const keys = (env[MODEL_KEYS_VARIABLE] ?? '').split(',').map((key) => key.trim())
+  return [...new Set(keys.filter((key) => key !== ''))]
+}
+
+/** The model key followed by the extra keys, or `undefined` when there is nothing to rotate to. */
+function keyPoolOf(env: BindEnvironment, model: string, modelKey: string): ModelKeyPool | undefined {
+  const extra = extraModelKeys(env).filter((key) => key !== modelKey)
+  if (extra.length === 0) return undefined
+  const separator = model.indexOf('/')
+  if (separator <= 0) {
+    throw new LoopClawConfigError(
+      `${MODEL_KEYS_VARIABLE} needs a LOOPCLAW_MODEL that names its provider, as in <provider>/<model>: the keys are that provider's`,
+      { variable: MODEL_KEYS_VARIABLE },
+    )
+  }
+  return { provider: model.slice(0, separator), keys: [modelKey, ...extra] }
+}
+
+/**
+ * The model and its key, or the refusal naming what is missing. Shared by the start and the agent
+ * factory, so both refuse with the same words. With `LOOPCLAW_MODEL_KEYS`, also the pool the SDK
+ * rotates through: the model key first, then the extra ones.
+ */
+export function requireModel(env: BindEnvironment): {
+  readonly model: string
+  readonly modelKey: string
+  readonly keyPool?: ModelKeyPool
+} {
+  const { model, modelKey } = requireModelKey(env)
+  const keyPool = keyPoolOf(env, model, modelKey)
+  return keyPool === undefined ? { model, modelKey } : { model, modelKey, keyPool }
 }
 
 /**

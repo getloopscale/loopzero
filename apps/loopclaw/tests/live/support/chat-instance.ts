@@ -1,7 +1,6 @@
 import { backupInstance, uploadBackup } from '../../../src/backup/backup.js'
 import { EventEmitter } from 'node:events'
-
-import { Agent } from 'loopzero-sdk'
+import { writeFileSync } from 'node:fs'
 
 import { startLoopClaw } from '../../../src/composition.js'
 import { FakeAdapter, messageEvent, waitFor } from '../../fakes.js'
@@ -31,6 +30,14 @@ let exited = false
 // The one platform is a stand-in (decision B-369); `composition-fixtures.ts` is not used here
 // because it registers a vitest hook, and this file runs outside vitest.
 const telegram = new FakeAdapter('telegram')
+// A check of outbound attachments needs a stand-in that takes them, as the real Telegram adapter does.
+if (process.env.LOOPCLAW_LIVE_ATTACHMENTS_FILE) Object.defineProperty(telegram, 'supportsAttachments', { value: true })
+// What the platform was shown besides messages: the typing indicator and the reactions, in order.
+const shown: string[] = []
+telegram.startTyping = async () => void shown.push('typing')
+telegram.react = async (_channel, _message, emoji) => (shown.push(`react:${emoji}`), { ok: true, messageId: 'reaction' })
+// Every per-platform and display setting of the check is passed on as it is named.
+const perPlatform = Object.fromEntries(Object.entries(process.env).filter(([name]) => /^LOOPCLAW_(TYPING|ACK_REACTION|THINKING|DISPLAY)(_|$)/.test(name)))
 const app = await startLoopClaw({
   env: {
     LOOPCLAW_MODEL: process.env.LOOPCLAW_MODEL,
@@ -46,11 +53,14 @@ const app = await startLoopClaw({
     LOOPCLAW_TRANSCRIPTS: process.env.LOOPCLAW_TRANSCRIPTS,
     LOOPCLAW_COMPACT_AT: process.env.LOOPCLAW_COMPACT_AT,
     LOOPCLAW_MEMORY: process.env.LOOPCLAW_MEMORY,
+    LOOPCLAW_IMAGE_MODEL: process.env.LOOPCLAW_IMAGE_MODEL,
+    ...perPlatform,
+    LOOPCLAW_MODEL_FALLBACK: process.env.LOOPCLAW_MODEL_FALLBACK,
+    LOOPCLAW_MODEL_KEYS: process.env.LOOPCLAW_MODEL_KEYS,
   },
   agentFactory: () => {
     throw new Error('the /control factory must not build a chat agent')
   },
-  getOrCreate: (id, options) => Agent.getOrCreate(id, options),
   builders: (configured) => configured.map(({ platform }) => ({ platform, build: () => telegram })),
   signals,
   exit: () => {
@@ -80,6 +90,21 @@ if (process.env.LOOPCLAW_LIVE_BACKUP_DIR) {
   await backupInstance({ LOOPCLAW_STATE_DIR: stateDir, LOOPCLAW_WORKSPACE: workspace }, process.env.LOOPCLAW_LIVE_BACKUP_DIR, { homeDir: process.env.HOME!, live: true })
   await uploadBackup(process.env.LOOPCLAW_LIVE_BACKUP_DIR, process.env.LOOPCLAW_BACKUP_TARGET!, process.env.LOOPCLAW_BACKUP_TOKEN)
 }
+if (process.env.LOOPCLAW_LIVE_ATTACHMENTS_FILE) {
+  // What every sent message carried, by kind, type, size and first bytes: enough to tell a real image from a stub.
+  const carried = telegram.sent.map((message) =>
+    (message.attachments ?? []).map((attachment) => ({
+      kind: attachment.kind,
+      mediaType: attachment.mediaType,
+      bytes: attachment.data.byteLength,
+      head: Buffer.from(attachment.data.subarray(0, 8)).toString('hex'),
+    })),
+  )
+  writeFileSync(process.env.LOOPCLAW_LIVE_ATTACHMENTS_FILE, JSON.stringify(carried))
+}
+// Every message the platform was sent, progress lines included, in order.
+if (process.env.LOOPCLAW_LIVE_SENT_FILE) writeFileSync(process.env.LOOPCLAW_LIVE_SENT_FILE, JSON.stringify(telegram.sent.map((message) => message.text)))
+if (process.env.LOOPCLAW_LIVE_SHOWN_FILE) writeFileSync(process.env.LOOPCLAW_LIVE_SHOWN_FILE, JSON.stringify(shown))
 signals.emit('SIGTERM')
 await waitFor(() => exited, 40_000, 'LoopClaw to stop')
 process.stdout.write(`${JSON.stringify(replies)}\n`)

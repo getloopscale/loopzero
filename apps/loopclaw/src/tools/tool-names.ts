@@ -36,6 +36,7 @@ export const CONTROL_TOOL_NAMES: readonly string[] = [
   'digest',
   'triage',
   'triage_resume',
+  'llm_task',
   'schedule_job',
   'list_scheduled_jobs',
   'cancel_scheduled_job',

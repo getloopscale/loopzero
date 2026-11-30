@@ -37,7 +37,7 @@ export interface LoopClawSkills {
 }
 
 /** The thinking levels `LOOPCLAW_THINKING` accepts (OC-48). */
-export const THINKING_LEVELS = ['off', 'low', 'medium', 'high'] as const
+export const THINKING_LEVELS = ['off', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'] as const
 export type ThinkingLevel = (typeof THINKING_LEVELS)[number]
 
 /** The level `LOOPCLAW_THINKING` names; unset or blank is `undefined`, anything else is refused. */
@@ -48,10 +48,13 @@ export function parseThinkingLevel(value: string | undefined): ThinkingLevel | u
   throw new Error(`LOOPCLAW_THINKING must be one of ${THINKING_LEVELS.join(', ')}`)
 }
 
-/** The secondary model `LOOPCLAW_MODEL_FALLBACK` names (OC-47), or `undefined` when none is set. */
-export function parseFallbackModel(value: string | undefined): string | undefined {
-  const trimmed = value?.trim()
-  return trimmed === undefined || trimmed === '' ? undefined : trimmed
+/**
+ * The models `LOOPCLAW_MODEL_FALLBACK` names (OC-47), in the order they are tried: one id, or
+ * several separated by commas. A name written twice is tried once; unset or blank names none.
+ */
+export function parseFallbackModels(value: string | undefined): string[] {
+  const names = (value ?? '').split(',').map((name) => name.trim())
+  return [...new Set(names.filter((name) => name !== ''))]
 }
 
 /** The options every LoopClaw agent is created with, every one of them. */
@@ -96,6 +99,8 @@ export interface LoopClawAgentOptions<Model extends string | ModelSelection = st
   readonly telemetry?: AgentTelemetry
   /** `LOOPCLAW_THINKING` (OC-48), handed to the SDK inside `model.params`; absent leaves the model's default. */
   readonly thinking?: ThinkingLevel
+  /** `LOOPCLAW_MODEL_KEYS` (OC-47): the SDK is given this pool in place of `apiKey` and rotates through it. */
+  readonly keyPool?: { readonly provider: string; readonly keys: readonly string[] }
 }
 
 /** An import handed to a `/control` agent, and whether its MCP servers are on (`LOOPCLAW_IMPORTED_MCP`). */
@@ -116,6 +121,7 @@ export interface LoopClawAgentInput<Model extends string | ModelSelection> {
   /** SDK telemetry for every agent while `LOOPCLAW_OTEL=on` (B-400 FR-006). */
   readonly telemetry?: AgentTelemetry
   readonly thinking?: ThinkingLevel
+  readonly keyPool?: { readonly provider: string; readonly keys: readonly string[] }
   /** The `LOOPCLAW_PROVIDERS` plugins (OC-119); added to every agent so `<provider>/<model>` resolves. */
   readonly providers?: readonly Plugin[]
   /** A workspace whose `.loopzero/plugins/` holds installed, trusted plugins (OC-75); absent loads none. */
@@ -149,6 +155,7 @@ export function loopClawAgentOptions<Model extends string | ModelSelection>(
     },
     ...(input.telemetry === undefined ? {} : { telemetry: input.telemetry }),
     ...(input.thinking === undefined ? {} : { thinking: input.thinking }),
+    ...(input.keyPool === undefined ? {} : { keyPool: input.keyPool }),
   }
   const withTools: LoopClawAgentOptions<Model> = input.toolOptions === undefined ? base : withToolOptions(base, input.toolOptions)
   // `bundledDirs` rather than `skillsDir`: the SDK reads `skillsDir` only with the `project` setting
@@ -324,12 +331,33 @@ export function modelWithThinking(model: string | ModelSelection, thinking: Thin
  * Every place that hands LoopClaw's options to `Agent.create` or `Agent.getOrCreate` goes through
  * this, so a level set by `LOOPCLAW_THINKING` or `/think` reaches the provider on every surface.
  */
-export function toSdkAgentOptions<T extends { model?: unknown; skills?: unknown; thinking?: unknown }>(
+export function toSdkAgentOptions<T extends { model?: unknown; skills?: unknown; thinking?: unknown; keyPool?: unknown }>(
   options: T,
-): Omit<T, 'skillsRefresh' | 'thinking'> {
-  const { thinking, ...rest } = withSdkSkills(options) as Omit<T, 'skillsRefresh'> & { thinking?: ThinkingLevel }
+): Omit<T, 'skillsRefresh' | 'thinking' | 'keyPool'> {
+  const { thinking, keyPool, ...withKey } = withSdkSkills(options) as Omit<T, 'skillsRefresh'> & {
+    thinking?: ThinkingLevel
+    keyPool?: LoopClawAgentOptions['keyPool']
+    apiKey?: string
+  }
+  const { apiKey, ...withoutKey } = withKey
+  const rest = { ...withoutKey, ...credentialFor(apiKey, keyPool) }
   const model = (rest as { model?: string | ModelSelection }).model
-  return (model === undefined ? rest : { ...rest, model: modelWithThinking(model, thinking) }) as Omit<T, 'skillsRefresh' | 'thinking'>
+  return (model === undefined ? rest : { ...rest, model: modelWithThinking(model, thinking) }) as unknown as Omit<
+    T,
+    'skillsRefresh' | 'thinking' | 'keyPool'
+  >
+}
+
+/**
+ * The credential as the SDK takes it: the pool under `providers.apiKeys` when there is one, and the
+ * single key otherwise. Never both, which the SDK refuses.
+ */
+function credentialFor(
+  apiKey: string | undefined,
+  keyPool: LoopClawAgentOptions['keyPool'],
+): { apiKey?: string; providers?: { routes: never[]; apiKeys: Record<string, string[]> } } {
+  if (keyPool !== undefined) return { providers: { routes: [], apiKeys: { [keyPool.provider]: [...keyPool.keys] } } }
+  return apiKey === undefined ? {} : { apiKey }
 }
 
 /** Create the agent those options describe, through the SDK. */
@@ -339,7 +367,7 @@ export async function createLoopClawAgent<Model extends string | ModelSelection>
   const skills = options.skillsRefresh === undefined ? options.skills : await options.skillsRefresh()
   return Agent.create({
     model: modelWithThinking(options.model, options.thinking),
-    apiKey: options.apiKey,
+    ...credentialFor(options.apiKey, options.keyPool),
     withheldBuiltinTools: [...options.withheldBuiltinTools],
     memory: options.memory,
     local: options.local,

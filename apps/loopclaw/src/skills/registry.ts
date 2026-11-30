@@ -11,14 +11,16 @@ export function bundledSkills(): InlineSkill[] {
       ...Skill.create({
         name: 'git-helper',
         description: 'Inspect repository state and history with git before changing anything.',
-        instructions: 'Run `git status` and `git log --oneline -10` first; never rewrite history without being asked.',
+        instructions:
+          'Run `git status` and `git log --oneline -10` first; never rewrite history without being asked.',
       }),
       requiresBins: ['git'],
     },
     Skill.create({
       name: 'summarize-text',
       description: 'Summarize a long text into a short list of points.',
-      instructions: 'Read the whole text, then answer with at most five bullet points that keep names and numbers.',
+      instructions:
+        'Read the whole text, then answer with at most five bullet points that keep names and numbers.',
     }),
   ]
 }

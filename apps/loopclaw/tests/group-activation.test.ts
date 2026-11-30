@@ -25,12 +25,12 @@ afterEach(async () => {
   await Promise.all(runners.splice(0).map((runner) => runner.stop()))
 })
 
-/** The `requireMention` each of the three gated descriptors was given; each still builds the real adapter. */
-function builtRequireMention(requireMention: boolean): unknown[] {
+/** The `requireMention` each of the three descriptors was given; each still builds the real adapter. */
+function builtRequireMention(): unknown[] {
   const slack = vi.spyOn(slackChannel, 'create')
   const mattermost = vi.spyOn(mattermostChannel, 'create')
   const from = vi.spyOn(WhatsAppAdapter, 'from')
-  for (const { build } of adapterBuilders(MENTION_GATED, { requireMention })) build()
+  for (const { build } of adapterBuilders(MENTION_GATED, {})) build()
   const given = [slack.mock.calls[0]?.[0]?.requireMention, mattermost.mock.calls[0]?.[0]?.requireMention, from.mock.calls[0]?.[1]?.requireMention]
   slack.mockRestore()
   mattermost.mockRestore()
@@ -48,8 +48,13 @@ function telegramGroup(text: string, senderId = OWNER, chatId = -100): MessageEv
   } as unknown as MessageEvent
 }
 
-function group(platform: PlatformName, text: string, senderId = OWNER): MessageEvent {
-  return { ...messageEvent(platform, text, senderId), channel: { id: 'group-1', type: 'group' } } as MessageEvent
+/** A group message as a mention-aware adapter delivers it: `addressed` says whether it mentions the bot (unset: the adapter could not tell). */
+function group(platform: PlatformName, text: string, senderId = OWNER, addressed?: boolean, channelId = 'group-1'): MessageEvent {
+  return {
+    ...messageEvent(platform, text, senderId),
+    channel: { id: channelId, type: 'group' },
+    ...(addressed === undefined ? {} : { addressed }),
+  } as MessageEvent
 }
 
 /** The owner check composition builds from the policy, here for one owner on one platform. */
@@ -86,12 +91,58 @@ describe('group activation', () => {
     expect(normalizeSlackEvent(body('hello everyone'), 'UBOT', { requireMention: false })).toBeDefined()
   })
 
-  it('builds mattermost slack and whatsapp with requireMention under mention', () => {
-    expect(builtRequireMention(true)).toEqual([true, true, true])
+  it('builds slack, mattermost and whatsapp with their own mention gate off: the hook decides, per group', () => {
+    expect(builtRequireMention()).toEqual([false, false, false])
   })
 
-  it('always builds mattermost slack and whatsapp with requireMention false', () => {
-    expect(builtRequireMention(false)).toEqual([false, false, false])
+  it.each(['slack', 'mattermost', 'whatsapp', 'discord', 'matrix', 'teams'] as const)(
+    'a %s group message reaches the handler under mention only when its adapter marked it addressed',
+    async (platform) => {
+      const lines: string[] = []
+      const chat = await app(platform, createGroupActivationHook({ isOwner: ownerOn(platform), mode: 'mention', write: (line) => void lines.push(line) }))
+      await chat.send(group(platform, 'hello everyone', OWNER, false))
+      expect(chat.handled()).toBe(0)
+      await chat.send(group(platform, 'hello bot', OWNER, true))
+      expect(chat.handled()).toBe(1)
+      // An adapter that could not tell is read as unmentioned, and says so once.
+      await chat.send(group(platform, 'hello?'))
+      await chat.send(group(platform, 'hello??'))
+      expect(chat.handled()).toBe(1)
+      expect(lines).toEqual([`loopclaw-group-activation: a ${platform} group message did not say whether it mentions the bot; treated as unmentioned`])
+      // A direct message is never gated.
+      await chat.send({ ...messageEvent(platform, 'hi', OWNER), addressed: false } as MessageEvent)
+      expect(chat.handled()).toBe(2)
+    },
+  )
+
+  it('every group message of a mention-aware platform reaches the handler under always', async () => {
+    const slack = await app('slack', createGroupActivationHook({ isOwner: ownerOn('slack'), mode: 'always' }))
+    await slack.send(group('slack', 'hello everyone', OWNER, false))
+    await slack.send(group('slack', 'hello?'))
+    expect(slack.handled()).toBe(2)
+  })
+
+  it('an owner /activation changes one slack group while the instance runs, and back', async () => {
+    const slack = await app('slack', createGroupActivationHook({ isOwner: ownerOn('slack'), mode: 'mention' }))
+    await slack.send(group('slack', '/activation always', OWNER, false))
+    await slack.send(group('slack', 'hello everyone', OWNER, false))
+    expect(slack.handled()).toBe(1)
+    // Another group keeps the start-time mode.
+    await slack.send(group('slack', 'hello everyone', OWNER, false, 'group-2'))
+    expect(slack.handled()).toBe(1)
+    await slack.send(group('slack', '/activation mention', OWNER, false))
+    await slack.send(group('slack', 'hello everyone', OWNER, false))
+    expect(slack.handled()).toBe(1)
+    expect(slack.adapter.sent.map((message) => message.text)).toEqual(['Group activation is now always.', 'Group activation is now mention.'])
+  })
+
+  it('a mode set in a slack group does not reach a discord group of the same id', async () => {
+    const hook = createGroupActivationHook({ isOwner: (_platform, sender) => sender === OWNER, mode: 'mention' })
+    const slack = await app('slack', hook)
+    const discord = await app('discord', hook)
+    await slack.send(group('slack', '/activation always', OWNER, false))
+    await discord.send(group('discord', 'hello everyone', OWNER, false))
+    expect(discord.handled()).toBe(0)
   })
 
   it('a telegram group message without a mention never reaches the handler under mention', async () => {
@@ -113,15 +164,15 @@ describe('group activation', () => {
     expect(telegram.handled()).toBe(1)
   })
 
-  it('an owner /activation in a slack group replies that the mode is set at start and changes nothing', async () => {
-    const slack = await app('slack', createGroupActivationHook({ isOwner: ownerOn('slack'), mode: 'mention' }))
-    await slack.send(group('slack', '/activation always'))
-    expect(slack.adapter.sent.map((message) => message.text)).toEqual([
-      'Group activation on slack is set at start by LOOPCLAW_GROUP_ACTIVATION.',
+  it('an owner /activation on a platform whose adapter cannot tell a mention says so and changes nothing', async () => {
+    const irc = await app('irc', createGroupActivationHook({ isOwner: ownerOn('irc'), mode: 'mention' }))
+    await irc.send(group('irc', '/activation always'))
+    expect(irc.adapter.sent.map((message) => message.text)).toEqual([
+      'Group activation cannot be changed on irc: its adapter does not say whether a message mentions the bot.',
     ])
-    expect(slack.handled()).toBe(0)
-    await slack.send(group('slack', 'hello everyone'))
-    expect(slack.handled()).toBe(1)
+    expect(irc.handled()).toBe(0)
+    await irc.send(group('irc', 'hello everyone'))
+    expect(irc.handled()).toBe(1)
   })
 
   it('reads an owner /activation that the platform delivers behind a mention of the bot', async () => {
@@ -129,9 +180,7 @@ describe('group activation', () => {
     await slack.send(group('slack', '<@U123BOT> /activation always'))
     const telegram = await app('telegram', createGroupActivationHook({ isOwner: ownerOn('telegram'), mode: 'mention' }))
     await telegram.send(telegramGroup('/activation@loopzero_bot always'))
-    expect(slack.adapter.sent.map((message) => message.text)).toEqual([
-      'Group activation on slack is set at start by LOOPCLAW_GROUP_ACTIVATION.',
-    ])
+    expect(slack.adapter.sent.map((message) => message.text)).toEqual(['Group activation is now always.'])
     expect(telegram.adapter.sent.map((message) => message.text)).toEqual(['Group activation is now always.'])
     expect(slack.handled() + telegram.handled()).toBe(0)
   })
