@@ -41,6 +41,7 @@ import { discoverWinners } from '../skills/legacy-compat.js'
 import { bundledSkills } from '../skills/registry.js'
 import { SessionRouter } from 'loopzero-gateway'
 import { MAIN_AGENT, readAgentRouter } from '../routing/routing-env.js'
+import { workerPlacements, workerSessionAgent, type WorkerDispatch } from './worker-sessions.js'
 import { Generations } from './generations.js'
 import type { ThinkingLevel } from '../agent/create-agent.js'
 import { agentIdFor, type SessionAgent, type SessionLease } from './session-agents.js'
@@ -65,6 +66,8 @@ export interface ChatSessionsOptions {
   readonly ownerChatAgent?: <A extends SessionAgent>(agent: A, key: string) => A
   /** What a session's prompt adds about it (the project it works on), read when its agent opens. */
   readonly contextFor?: (key: string) => string | undefined
+  /** The paired workers an agent's turns go to (`LOOPCLAW_AGENT_WORKERS`, OC-134); required when that is set. */
+  readonly workerHub?: WorkerDispatch
   readonly write: (line: string) => void
 }
 
@@ -142,6 +145,8 @@ export function chatSessions(options: ChatSessionsOptions): {
 } {
   const settings = options.sessionSettings ?? readSessionSettings(options.env, statSync)
   const agentRouter = readAgentRouter(options.env, settings.workspace)
+  // OC-134: the agents whose turns run whole on a paired worker; a bad setting refuses the start.
+  const placements = workerPlacements(options.env, options.workerHub)
   // Read once at start (OC-124); a refused file refuses the start.
   const guidance = readAgentGuidance(options.env)
   // OC-140: a person's own skill library, for a direct-message session that serves only them.
@@ -297,6 +302,9 @@ export function chatSessions(options: ChatSessionsOptions): {
   // `shell` withholding and memory off hold whatever `optionsFor` returns (B-377 option A). Only
   // those keys are re-pinned, `local` merged so the session's cwd and the hook gate both hold (B-397).
   const openSession = async (id: string, event: MessageEvent): Promise<SessionAgent> => {
+    const placed = placements.get(agentRouter?.route({ platform: event.platform, peer: event.sender.id }).id ?? MAIN_AGENT)
+    // The worker keeps this session's conversation and persona; nothing of the local agent opens here.
+    if (placed !== undefined && options.workerHub !== undefined) return workerSessionAgent(options.workerHub, placed, id)
     const sessionOptions = optionsFor(event)
     const dir = sessionOptions.local?.sessionDir
     const cwd = sessionOptions.local?.cwd

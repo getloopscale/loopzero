@@ -44,6 +44,10 @@ export interface DevicePairing {
   revokeDevice(id: string): Promise<boolean>
   /** The id of the approved device whose credential the header carries, or undefined. */
   deviceIdFor(authorization: string | undefined): string | undefined
+  /** The id and name of the approved device whose credential the header carries, or undefined. */
+  deviceFor(
+    authorization: string | undefined,
+  ): { readonly id: string; readonly name: string } | undefined
   /** True for an `Authorization: Bearer ...` header carrying an approved device's credential. */
   accepts(authorization: string | undefined): boolean
   /** Called with the id of each device removed by `revoke` or replaced by an approval with the same credential, after the store is written. */
@@ -243,6 +247,10 @@ export function createDevicePairing(options: DevicePairingOptions): DevicePairin
     },
     deviceIdFor(authorization) {
       return matching(authorization)?.id
+    },
+    deviceFor(authorization) {
+      const device = matching(authorization)
+      return device === undefined ? undefined : { id: device.id, name: device.name }
     },
     accepts(authorization) {
       return matching(authorization) !== undefined

@@ -1,7 +1,5 @@
-import { readFileSync } from 'node:fs'
-import { parseEnv } from 'node:util'
-
 import { InstanceConfigError } from './errors.js'
+import { readInstanceFile } from './include.js'
 import type { ResolvedPath } from './path.js'
 
 export function loadInstanceConfig(
@@ -9,10 +7,11 @@ export function loadInstanceConfig(
   declared: ReadonlySet<string> | undefined,
   env: NodeJS.ProcessEnv,
 ): string | undefined {
-  let text: string
+  let values: Readonly<Record<string, string>>
   try {
-    text = readFileSync(resolved.path, 'utf8')
+    values = readInstanceFile(resolved.path).values
   } catch (error) {
+    if (error instanceof InstanceConfigError) throw error
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
       if (resolved.explicit) {
         throw new InstanceConfigError(
@@ -27,14 +26,26 @@ export function loadInstanceConfig(
       cause: error,
     })
   }
-  const parsed = parseEnv(text)
-  for (const [key, value] of Object.entries(parsed)) {
-    if (
-      (declared === undefined || declared.has(key)) &&
-      env[key] === undefined &&
-      value !== undefined
-    )
-      env[key] = value
+  for (const [key, value] of Object.entries(values)) {
+    if ((declared === undefined || declared.has(key)) && env[key] === undefined) env[key] = value
   }
   return resolved.path
+}
+
+/**
+ * The configuration file and every file it includes, the main file first, as absolute paths.
+ * Empty when the main file does not exist; an include that cannot be followed throws.
+ */
+export function instanceConfigFiles(path: string): string[] {
+  const files: string[] = []
+  try {
+    readInstanceFile(path, files)
+  } catch (error) {
+    if (error instanceof InstanceConfigError) throw error
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return []
+    throw new InstanceConfigError('instance_config_unreadable', `cannot read ${path}`, {
+      cause: error,
+    })
+  }
+  return files
 }

@@ -14,6 +14,8 @@ import type { AgentStreamEvent } from '../bridge/agent-stream-events.js'
 
 import type { DevicePairing } from './device-pairing.js'
 import { parseControlFrame, type ControlServerFrame } from './frames.js'
+import { isWorkerFrameType, parseWorkerUpFrame, type WorkerDownFrame } from './worker-frames.js'
+import type { WorkerDevice, WorkerHub, WorkerLink } from './worker-hub.js'
 
 /** How a turn ended, as the socket needs it: `usage` is passed to `doneFields` untouched. */
 export type SocketOutcome =
@@ -39,6 +41,11 @@ export interface SocketVerdict {
   owner?: boolean
   /** Called once with a callback that closes the socket; may return a function that unsubscribes. */
   revoked?: (close: () => void) => (() => void) | undefined
+  /**
+   * The approved device this socket belongs to. Only a device socket may speak the worker protocol
+   * (`workers`); a revoked device's socket closes, and the worker turns it ran fail as revoked.
+   */
+  device?: WorkerDevice
 }
 
 export interface ControlSocketOptions {
@@ -68,6 +75,11 @@ export interface ControlSocketOptions {
   /** The largest frame accepted; a larger one closes the socket with 1009. Default 65_536. */
   maxPayloadBytes?: number
   log?: (line: string) => void
+  /**
+   * Worker turn dispatch (OC-134): `worker_*` frames from a device socket go to this hub, which
+   * then sends that worker turns. Any other socket gets `forbidden` for them.
+   */
+  workers?: Pick<WorkerHub, 'link'>
 }
 
 const DEFAULT_PATH = '/control'
@@ -158,20 +170,27 @@ export function attachControlSocket(
 ): { close(): Promise<void> } {
   const path = options.path ?? DEFAULT_PATH
   const log = options.log ?? ((): void => undefined)
-  const { sessions, runTurn, devices } = options
+  const { sessions, runTurn, devices, workers } = options
   const wss = new (loadWs().WebSocketServer)({
     noServer: true,
     maxPayload: options.maxPayloadBytes ?? DEFAULT_MAX_PAYLOAD,
   })
 
-  function serve(ws: WebSocket, isOwner: boolean): void {
+  function serve(
+    ws: WebSocket,
+    isOwner: boolean,
+    device: WorkerDevice | undefined,
+    revocation: { revoked: boolean },
+  ): void {
     const owner = {}
+    /** This socket's worker link, made on its first worker frame. */
+    let link: WorkerLink | undefined
     /** Used when a chat names no session and there is no `runTurn`: private to this socket. */
     const privateSession = `sock-${crypto.randomUUID()}`
     let turning = false
     /** The session of this socket's running turn: its own final frame answers an interrupt. */
     let current: string | undefined
-    const send = (frame: Record<string, unknown> | ControlServerFrame): void => {
+    const send = (frame: Record<string, unknown> | ControlServerFrame | WorkerDownFrame): void => {
       if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(frame))
     }
 
@@ -248,7 +267,22 @@ export function attachControlSocket(
         return
       }
       const text = rawToText(data)
-      const raw = devices === undefined ? undefined : readObject(text)
+      const worker = readObject(text)
+      if (isWorkerFrameType(worker?.type)) {
+        if (workers === undefined || device === undefined) {
+          send({ type: 'error', code: 'forbidden' })
+          return
+        }
+        const frame = parseWorkerUpFrame(worker)
+        if (frame === undefined) {
+          send({ type: 'error', code: 'bad_frame' })
+          return
+        }
+        link ??= workers.link(device, send)
+        link.receive(frame)
+        return
+      }
+      const raw = devices === undefined ? undefined : worker
       if (devices !== undefined && typeof raw?.type === 'string' && DEVICE_FRAMES.has(raw.type)) {
         if (!isOwner) {
           send({ type: 'error', code: 'forbidden' })
@@ -266,6 +300,7 @@ export function attachControlSocket(
     })
     ws.on('close', () => {
       sessions?.cancelOwnedBy(owner)
+      link?.closed(revocation.revoked ? 'revoked' : 'disconnected')
     })
     ws.on('error', (error) => {
       log(`control socket error: ${error.message}`)
@@ -289,13 +324,16 @@ export function attachControlSocket(
       return
     }
     wss.handleUpgrade(req, socket, head, (ws) => {
+      const revocation = { revoked: false }
       if (typeof verdict === 'object' && verdict.revoked !== undefined) {
         const stop = verdict.revoked(() => {
+          revocation.revoked = true
           ws.close(POLICY_VIOLATION, 'revoked')
         })
         if (typeof stop === 'function') ws.on('close', stop)
       }
-      serve(ws, typeof verdict !== 'object' || verdict.owner !== false)
+      const device = typeof verdict === 'object' ? verdict.device : undefined
+      serve(ws, typeof verdict !== 'object' || verdict.owner !== false, device, revocation)
     })
   }
 

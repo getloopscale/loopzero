@@ -10,10 +10,10 @@ import {
 } from 'loopzero-agents/doctor'
 
 import { auditConfiguration, fixFindings } from '../security-audit.js'
-import { configurationPath, loadConfiguration } from '../config-file.js'
-import { LoopClawConfigError } from '../control-plane/errors.js'
+import { configurationPath, includedConfigurationFiles, loadConfiguration } from '../config-file.js'
+import { LoopClawBindError, LoopClawConfigError } from '../control-plane/errors.js'
 import { checkPolicy } from './policy.js'
-import { requireModel } from '../control-plane/settings.js'
+import { readControlPlaneSettings, requireModel } from '../control-plane/settings.js'
 
 /**
  * `loopclaw doctor` (B-399, OC-95): checks the configuration the start would see, offline. A
@@ -75,6 +75,10 @@ export function doctorChecks(io: DoctorIo): Check[] {
   try {
     path = loadConfiguration(env, io.homeDir) ?? path
     checks.push({ name: 'config', status: 'ok', detail: path })
+    // OC-93: each file the configuration reads through an include line, nested ones too.
+    for (const included of includedConfigurationFiles(path)) {
+      checks.push({ name: 'include', status: 'ok', detail: included })
+    }
   } catch (error) {
     checks.push({
       name: 'config',
@@ -82,14 +86,27 @@ export function doctorChecks(io: DoctorIo): Check[] {
       detail: `${path}: ${(error as LoopClawConfigError).message}`,
     })
   }
+  let modelReadable = false
   try {
     requireModel(env)
+    modelReadable = true
     checks.push({ name: 'model', status: 'ok', detail: 'the model settings are readable' })
   } catch (error) {
     fail(
       'model',
       error instanceof LoopClawConfigError ? error.message : 'the model settings cannot be read',
     )
+  }
+  // OC-93: the start's own reading of its listener, token and thinking settings, so a file the start
+  // refuses is never reported healthy. Run only once the model reads, which that reading repeats.
+  if (modelReadable) {
+    try {
+      readControlPlaneSettings(env)
+      checks.push({ name: 'settings', status: 'ok', detail: 'the start accepts the listener settings' })
+    } catch (error) {
+      if (!(error instanceof LoopClawConfigError || error instanceof LoopClawBindError)) throw error
+      fail('settings', error.message)
+    }
   }
   const stateDir = (env.LOOPCLAW_STATE_DIR ?? '').trim()
   if (stateDir !== '' && !existsSync(stateDir))

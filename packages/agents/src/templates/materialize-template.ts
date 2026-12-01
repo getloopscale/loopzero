@@ -74,6 +74,11 @@ export interface AgentTemplateRecord {
   }
   readonly createdAt: string
   readonly automations: readonly AgentTemplateAutomation[]
+  /**
+   * The names of the bundled plugins accepted and installed with the template. A record written
+   * before this field existed has none, and reads as `[]`.
+   */
+  readonly plugins?: readonly string[]
 }
 
 /** What was written, for a caller to report. */
@@ -134,6 +139,7 @@ function recordOf(template: AgentTemplate, agentId: string, now: Date): AgentTem
     },
     createdAt: now.toISOString(),
     automations: manifest.automations ?? [],
+    plugins: template.plugins.map((plugin) => plugin.name),
   }
 }
 
@@ -254,12 +260,14 @@ export function readAgentTemplateRecord(workspace: string): AgentTemplateRecord 
     typeof record.template?.name !== 'string' ||
     typeof record.agent?.id !== 'string' ||
     typeof record.createdAt !== 'string' ||
-    !Array.isArray(record.automations)
+    !Array.isArray(record.automations) ||
+    (record.plugins !== undefined &&
+      (!Array.isArray(record.plugins) || record.plugins.some((name) => typeof name !== 'string')))
   ) {
     throw new AgentTemplateError(
       'invalid',
       file,
-      'is not an agent template record (schemaVersion 1 with template, agent, createdAt and automations)',
+      'is not an agent template record (schemaVersion 1 with template, agent, createdAt, automations and an optional list of plugin names)',
     )
   }
   return record as AgentTemplateRecord

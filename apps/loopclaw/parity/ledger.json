@@ -343,7 +343,8 @@
   },
   {
     "id": "OC-44",
-    "status": "open"
+    "status": "open",
+    "note": "LoopClaw now reads the key of the route's own provider (`apps/loopclaw/tests/route-provider-model-key.test.ts`), over the SDK's 27 built-in providers plus its catalog. The live proof `tests/live/provider-routes.live.test.ts` fails: the SDK's `huggingface` route points at a host that no longer resolves (getloopscale/loopzero-sdk#3, being fixed), and the available HF token has no credits (HTTP 402). Open until a direct provider answers a live turn."
   },
   {
     "id": "OC-45",
@@ -357,7 +358,8 @@
   },
   {
     "id": "OC-46",
-    "status": "open"
+    "status": "open",
+    "note": "`loopclaw login [openai]`, `login status` and `logout` use `loopzero-agents/auth`'s device flow and store the login where the SDK's `openai-chatgpt` route reads it (`apps/loopclaw/tests/subscription-login.test.ts`). External harnesses run as ACP tools. Open until a real ChatGPT Plus or Pro account signs in and answers a turn."
   },
   {
     "id": "OC-47",
@@ -674,10 +676,7 @@
   {
     "id": "OC-77",
     "status": "open",
-    "gaps": [
-      "B-565"
-    ],
-    "note": "The docker backend passed tests/live/sandbox-docker.live.test.ts on 2026-11-30 (sandbox list names the container of a shell_exec and recreate removes it), and bwrap is covered by tests/live/sandbox.live.test.ts. Open because Podman and remote SSH are not built; OpenShell, Crabbox, MXC and noVNC are proposed as out and wait for a human decision."
+    "note": "Docker passed `tests/live/sandbox-docker.live.test.ts` on 2026-11-30 and bwrap is covered by `tests/live/sandbox.live.test.ts`. `PodmanSandbox`, `SshSandbox` and `SshFilesystem` are built in `loopzero-agents/sandbox-backends` with live tests of their own; Podman is not installed on the verification host, and the SSH file tools need the SDK's injectable filesystem, not published yet. OpenShell, Crabbox, Windows MXC and the noVNC observer are not built."
   },
   {
     "id": "OC-78",
@@ -691,27 +690,18 @@
   },
   {
     "id": "OC-79",
-    "status": "out",
-    "reason": "Elevated mode and the minimal, coding, messaging and full tool profiles are not built, and no real-model end-to-end check was run because model credentials are unavailable in this sandbox.",
-    "declared_by": "human/issue-1216-requester",
-    "declared_on": "2026-11-07",
-    "declared_at": "Issue #1216: permits out with a written reason in place of a real-model check"
+    "status": "open",
+    "note": "Reopened on 2026-12-01: marked out on 2026-11-07 only because no model credentials were available for a live check, which is not a product decision; credentials are available now. State recorded then: Elevated mode and the minimal, coding, messaging and full tool profiles are not built, and no real-model end-to-end check was run because model credentials are unavailable in this sandbox."
   },
   {
     "id": "OC-80",
-    "status": "out",
-    "reason": "Narrowed scope: only repeat detection is built (the SDK window guard in sendDefaults.doomLoop, a fourth identical tool call within the last 20 is blocked with a stated reason; the SDK also counts blocked calls, and its consecutive guard stops a run after 5 identical calls, tests/loop-detection.test.ts, offline). Argument-churn and no-progress detection are the SDK's own consecutive guards, not tuned here, and no real-model end-to-end check was run because model credentials are unavailable in this sandbox.",
-    "declared_by": "human/issue-1216-requester",
-    "declared_on": "2026-11-07",
-    "declared_at": "Issue #1216: permits out with a written reason in place of a real-model check"
+    "status": "open",
+    "note": "Reopened on 2026-12-01: marked out on 2026-11-07 only because no model credentials were available for a live check, which is not a product decision; credentials are available now. State recorded then: Narrowed scope: only repeat detection is built (the SDK window guard in sendDefaults.doomLoop, a fourth identical tool call within the last 20 is blocked with a stated reason; the SDK also counts blocked calls, and its consecutive guard stops a run after 5 identical calls, tests/loop-detection.test.ts, offline). Argument-churn and no-progress detection are the SDK's own consecutive guards, not tuned here, and no real-model end-to-end check was run because model credentials are unavailable in this sandbox."
   },
   {
     "id": "OC-81",
-    "status": "out",
-    "reason": "Routing rules and per-agent profiles are implemented and tested offline, but they are not yet wired into the channel reply handler, and no real-model end-to-end check was run because model credentials are unavailable in this sandbox.",
-    "declared_by": "human/issue-1172-requester",
-    "declared_on": "2026-11-07",
-    "declared_at": "Issue #1172: permits out with a written reason when live verification is unavailable"
+    "status": "open",
+    "note": "Reopened on 2026-12-01: marked out on 2026-11-07 only because no model credentials were available for a live check, which is not a product decision; credentials are available now. State recorded then: Routing rules and per-agent profiles are implemented and tested offline, but they are not yet wired into the channel reply handler, and no real-model end-to-end check was run because model credentials are unavailable in this sandbox."
   },
   {
     "id": "OC-82",
@@ -725,11 +715,8 @@
   },
   {
     "id": "OC-83",
-    "status": "out",
-    "reason": "Managed git worktrees for delegated tasks are implemented and tested offline, but dispatching a turn to a disposable remote machine is not built and no real-model end-to-end check was run because model credentials are unavailable in this sandbox.",
-    "declared_by": "human/issue-1172-requester",
-    "declared_on": "2026-11-07",
-    "declared_at": "Issue #1172: permits out with a written reason when live verification is unavailable"
+    "status": "open",
+    "note": "Reopened on 2026-12-01: marked out on 2026-11-07 only because no model credentials were available for a live check, which is not a product decision; credentials are available now. State recorded then: Managed git worktrees for delegated tasks are implemented and tested offline, but dispatching a turn to a disposable remote machine is not built and no real-model end-to-end check was run because model credentials are unavailable in this sandbox."
   },
   {
     "id": "OC-84",
@@ -826,8 +813,13 @@
   },
   {
     "id": "OC-93",
-    "status": "open",
-    "note": "Config, hot reload, doctor, status and logs shipped in B-399 (src/ops, tests/ops.test.ts, offline). No passing end-to-end check against a real model has been run, so the row stays open until tests/live gains one."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/ops-config.live.test.ts",
+      "test": "doctor, status, a real-model turn, a hot-reloaded model and the logs, all on one configuration file"
+    },
+    "verified_on": "2026-12-01",
+    "note": "Run live on 2026-12-01 with openrouter/google/gemini-2.5-flash-lite through the real `loopclaw` command on a configuration file named by `LOOPCLAW_CONFIG` (OpenClaw's `OPENCLAW_CONFIG_PATH`) whose model sits in an included file: `doctor` reports it healthy and names a broken setting, `status` shows the running instance and the included file, a real turn answers, editing the included file switches the model without a restart, and `logs` shows the turns. `include \"<path>\"` lines (`loopzero-host/instance-config`) follow OpenClaw's `$include` semantics: relative to the including file, depth 10, cycle detection, later wins. The format stays `KEY=\"value\"`, not JSON5. The run found and fixed two bugs: `doctor` passed settings the start refuses, and `status` missed a foreground instance."
   },
   {
     "id": "OC-94",
@@ -1018,7 +1010,8 @@
   },
   {
     "id": "OC-120",
-    "status": "open"
+    "status": "open",
+    "note": "LoopClaw runs `meta/` (Muse) routes without a key and never hands them a cloud key. The live turn hangs: the SDK's MuseClient predates the JSON-RPC protocol of Muse Code 1.4.25 (getloopscale/loopzero-sdk#4, being fixed). Open until a live `meta/` turn answers."
   },
   {
     "id": "OC-121",
@@ -1089,7 +1082,7 @@
   {
     "id": "OC-130",
     "status": "open",
-    "note": "Built: `loopzero-agents/templates` (an `AGENT.md` template folder validated with typed errors naming file and field, then materialized into an agent workspace) and `loopclaw templates validate|create|list`; `apps/loopclaw/tests/templates-command.test.ts` shows a routed agent opening with the template's persona and skills. Open because a `LOOPCLAW_AGENTS` agent does not load the template's MCP servers, plugins and automations, which are written but not used."
+    "note": "Built: `loopzero-agents/templates` and `loopclaw templates validate|create|list`; a routed agent opens with the template's persona and skills, and the template's automations run on the scheduler as that agent with its MCP servers and accepted plugins (`apps/loopclaw/tests/template-automations.test.ts`, \"run as the agent, call its MCP server and accepted plugin, and answer into the inbox masked\"). Open because the routed chat agent itself does not use the template's MCP servers and plugins: LoopClaw's rules say a chat agent holds no tool and no server (`src/tools/tool-registry.ts`) and plugins reach only the `/control` agent (OC-75). Whether to make an exception for the owner's direct chat is the owner's decision."
   },
   {
     "id": "OC-131",
@@ -1097,7 +1090,13 @@
   },
   {
     "id": "OC-132",
-    "status": "open"
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tools/build-sea-standalone.test.mjs",
+      "test": "starts the service from loopclaw and runtime/ alone, with no node on PATH, answers health and status, and stops on SIGINT"
+    },
+    "verified_on": "2026-12-01",
+    "note": "`pnpm build:sea` writes the Node SEA executable and a `runtime/` directory beside it (service bundles, WebChat assets, native addons), the shape of OpenClaw's Bun executable plus `runtime/`. The test copies only those two into an empty directory, strips node from PATH and starts the service; it runs with `LOOPCLAW_STANDALONE_TEST=1` and passed on 2026-12-01 on Linux x64. Node SEA rather than Bun because LoopZero targets Node and its native addons use Node's ABI. Not in the standalone build: the browser and meeting tools; no bytecode mode; macOS signing not done."
   },
   {
     "id": "OC-133",
@@ -1105,8 +1104,13 @@
   },
   {
     "id": "OC-134",
-    "status": "open",
-    "note": "Not built: LoopZero has no way to send a whole turn to another host. LoopClaw's cloud worker clones a repository locally and the SSH sandbox runs only tool commands, so a worker-local model needs worker turn dispatch first (OC-83's real form)."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/worker-turns-process.test.ts",
+      "test": "a chat turn of an agent placed on a paired worker runs on the worker model, and stops when the device is revoked"
+    },
+    "verified_on": "2026-12-01",
+    "note": "`loopzero-agents/control` dispatches a whole turn to a paired, approved worker (`createWorkerHub`, `connectWorkerHost`, `createWorkerTurnAgent`), with typed failures for offline, busy, disconnected, revoked, missing model, timeout and cancel; the frames carry no provider key or endpoint. LoopClaw: `LOOPCLAW_AGENT_WORKERS` and `loopclaw worker serve`. Run live on 2026-12-01: `tests/live/worker-local-model.live.test.ts` answered a routed chat turn on the worker's Ollama `qwen2.5:0.5b` while the gateway's model was unreachable. Not covered: pictures, `/steer`, the TUI and WebChat sessions, and the gateway's transcript of such turns."
   },
   {
     "id": "OC-135",

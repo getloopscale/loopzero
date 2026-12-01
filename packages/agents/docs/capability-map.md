@@ -11,7 +11,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-1921 export(s) across 34 entry point(s).
+1964 export(s) across 34 entry point(s).
 
 Measured against `loopzero-sdk@0.1.2`.
 
@@ -789,17 +789,29 @@ Measured against `loopzero-sdk@0.1.2`.
 | Symbol | Kind |
 |---|---|
 | `attachControlSocket` | value |
+| `connectWorkerHost` | value |
 | `ControlConnectionError` | value |
 | `createControlClient` | value |
 | `createControlStreamInbox` | value |
 | `createControlStreamSource` | value |
 | `createDevicePairing` | value |
 | `createSessionStore` | value |
+| `createSessionTurnRunner` | value |
+| `createWorkerHub` | value |
+| `createWorkerTurnAgent` | value |
+| `DEFAULT_WORKER_TURN_TIMEOUT_MS` | value |
+| `isWorkerFrameType` | value |
 | `PairingRefusedError` | value |
 | `pairRoute` | value |
+| `parseWorkerDownFrame` | value |
+| `parseWorkerUpFrame` | value |
 | `redeemPairing` | value |
 | `Server` | value |
+| `WORKER_PROTOCOL_VERSION` | value |
+| `WorkerHostError` | value |
+| `WorkerTurnError` | value |
 | `AgentTurnUsage` | type |
+| `ConnectedWorker` | type |
 | `ControlClient` | type |
 | `ControlClientFrame` | type |
 | `ControlServerFrame` | type |
@@ -817,12 +829,38 @@ Measured against `loopzero-sdk@0.1.2`.
 | `PairingRequestResult` | type |
 | `RedeemedPairing` | type |
 | `RedeemPairingOptions` | type |
+| `SDKUserMessage` | type |
 | `SessionOutcome` | type |
 | `SessionStore` | type |
 | `SessionStoreOptions` | type |
+| `SessionTurnRunner` | type |
+| `SessionTurnRunnerOptions` | type |
 | `SocketOutcome` | type |
 | `SocketSessions` | type |
 | `SocketVerdict` | type |
+| `WorkerDevice` | type |
+| `WorkerDispatchOptions` | type |
+| `WorkerDownFrame` | type |
+| `WorkerHost` | type |
+| `WorkerHostEnd` | type |
+| `WorkerHostFailureCode` | type |
+| `WorkerHostOptions` | type |
+| `WorkerHub` | type |
+| `WorkerHubOptions` | type |
+| `WorkerLink` | type |
+| `WorkerReportedFailure` | type |
+| `WorkerRunOutcome` | type |
+| `WorkerSessionAgent` | type |
+| `WorkerTurnAgent` | type |
+| `WorkerTurnAgentOptions` | type |
+| `WorkerTurnFailureCode` | type |
+| `WorkerTurnHandle` | type |
+| `WorkerTurnRequest` | type |
+| `WorkerTurnResult` | type |
+| `WorkerTurnRun` | type |
+| `WorkerTurnRunner` | type |
+| `WorkerTurnSendOptions` | type |
+| `WorkerUpFrame` | type |
 
 ## `loopzero-agents/testing`
 
@@ -2076,6 +2114,8 @@ Measured against `loopzero-sdk@0.1.2`.
 | `AGENT_TEMPLATE_RECORD` | value |
 | `AGENT_TEMPLATE_SCHEMA_VERSION` | value |
 | `AgentTemplateError` | value |
+| `agentTemplateJobId` | value |
+| `agentTemplateJobs` | value |
 | `loadAgentTemplate` | value |
 | `materializeAgentTemplate` | value |
 | `parseAgentManifest` | value |
@@ -2085,9 +2125,12 @@ Measured against `loopzero-sdk@0.1.2`.
 | `AgentTemplateCopy` | type |
 | `AgentTemplateErrorReason` | type |
 | `AgentTemplateFolder` | type |
+| `AgentTemplateJob` | type |
+| `AgentTemplateJobsOptions` | type |
 | `AgentTemplateManifest` | type |
 | `AgentTemplateMcpServer` | type |
 | `AgentTemplateRecord` | type |
+| `AgentTemplateRuntime` | type |
 | `MaterializeAgentTemplateOptions` | type |
 | `MaterializedAgent` | type |
 | `ParsedAgentManifest` | type |

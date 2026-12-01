@@ -233,6 +233,26 @@ describe('createScheduler', () => {
     ).toEqual([])
   })
 
+  it('hands the run the job that fired, with the agent it runs as', async () => {
+    const agents: (string | undefined)[] = []
+    const s = make((_prompt, _signal, fired) => {
+      agents.push(fired?.agent)
+      return Promise.resolve({ ok: true, text: 'done' })
+    })
+    await store.put(job('stored', { agent: 'triage' }))
+    await s.add(job('own'), { durable: false, prompt: () => Promise.resolve('beat') })
+    expect(await s.fire('stored')).toBe('delivered')
+    expect(await s.fire('own')).toBe('delivered')
+    expect(agents).toEqual(['triage', undefined])
+  })
+
+  it('refuses a stored job whose agent is not a string', async () => {
+    await store.put({ ...job('a'), agent: 7 } as unknown as ScheduledJob)
+    expect(() => createJobStore(join(dir, 'schedules.json'))).toThrow(
+      /job 0 has a agent that is not a string/,
+    )
+  })
+
   it('adds a job the store keeps and reports its next run', async () => {
     const s = make(answering().run)
     const added = await s.add(job('a'))

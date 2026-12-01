@@ -10,7 +10,16 @@ import {
 import { join } from 'node:path'
 import type { Writable } from 'node:stream'
 
-import { PairingRefusedError, redeemPairing, type RedeemedPairing } from 'loopzero-agents/control'
+import {
+  connectWorkerHost,
+  createSessionTurnRunner,
+  PairingRefusedError,
+  redeemPairing,
+  WorkerHostError,
+  type RedeemedPairing,
+  type WorkerHost,
+  type WorkerSessionAgent,
+} from 'loopzero-agents/control'
 import type { RunResult } from 'loopzero-sdk'
 
 import { UsageError } from '../cli-args.js'
@@ -43,10 +52,12 @@ export interface WorkerIo {
   /** Tests inject a fake agent factory; the process builds the real one. */
   readonly agentFactory?: () => Promise<TurnAgent>
   readonly fetch?: typeof fetch
+  /** Ends `worker serve`; the process passes SIGINT and SIGTERM. */
+  readonly signal?: AbortSignal
 }
 
 const USAGE_TEXT =
-  'loopclaw worker: expected pair <control url> <setup code> [--name <n>] [--inference worker|gateway] | run <message> | status'
+  'loopclaw worker: expected pair <control url> <setup code> [--name <n>] [--inference worker|gateway] | run <message> | serve | status'
 
 function stateDir(env: NodeJS.ProcessEnv): string {
   const dir = env.LOOPCLAW_STATE_DIR?.trim()
@@ -179,6 +190,103 @@ async function runProxied(message: string, profile: WorkerProfile, io: WorkerIo)
   }
 }
 
+/** The first wait before reconnecting to a gateway that dropped, doubled up to the ceiling. */
+const RECONNECT_FIRST_MS = 1_000
+const RECONNECT_CEILING_MS = 30_000
+
+/** The process's stop signal: SIGINT or SIGTERM ends `worker serve`. */
+function processStopSignal(): AbortSignal {
+  const controller = new AbortController()
+  const stop = (): void => controller.abort()
+  process.once('SIGINT', stop)
+  process.once('SIGTERM', stop)
+  return controller.signal
+}
+
+function pause(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, ms)
+    signal.addEventListener('abort', () => {
+      clearTimeout(timer)
+      resolve()
+    }, { once: true })
+  })
+}
+
+/** One session agent of this worker, from its own model configuration; `dispose` closes it. */
+async function openSessionAgent(io: WorkerIo): Promise<WorkerSessionAgent> {
+  const create =
+    io.agentFactory ??
+    (async () => (await import('../control-plane/agent-factory.js')).createAgentFactory(io.env)())
+  const agent = (await create()) as TurnAgent & Partial<AsyncDisposable> & { dispose?: () => Promise<void> }
+  return {
+    send: (message, options) => agent.send(message, options as Parameters<TurnAgent['send']>[1]),
+    dispose: async () => {
+      await agent.dispose?.()
+      await agent[Symbol.asyncDispose]?.()
+    },
+  }
+}
+
+/**
+ * `loopclaw worker serve` (OC-134): stay connected to the gateway's `/control` socket with this
+ * device's credential and run whole agent turns the gateway sends, on this device's own model
+ * (`LOOPCLAW_MODEL`, `LOOPCLAW_PROVIDERS`, its own keys); each session keeps its conversation here.
+ * A dropped connection is retried with a doubling wait; a revoked or unapproved device ends it with 1.
+ */
+async function serve(profile: WorkerProfile, io: WorkerIo): Promise<number> {
+  if (profile.inference !== 'worker')
+    throw new UsageError('loopclaw worker: serve runs turns on this device; pair it with --inference worker')
+  const model = io.env.LOOPCLAW_MODEL?.trim()
+  if (model === undefined || model === '')
+    throw new UsageError('loopclaw worker: serve needs LOOPCLAW_MODEL, the model this worker runs')
+  const signal = io.signal ?? processStopSignal()
+  const runner = createSessionTurnRunner({
+    open: () => openSessionAgent(io),
+    report: (line) => io.stderr.write(`loopclaw ${line}\n`),
+  })
+  let wait = RECONNECT_FIRST_MS
+  try {
+    while (!signal.aborted) {
+      let host: WorkerHost
+      try {
+        host = await connectWorkerHost({
+          url: profile.url,
+          authorization: `Bearer ${profile.token}`,
+          models: [model],
+          runTurn: async (request, context) => {
+            logLine(io.env, `turn: session=${request.session} model=${request.model ?? model} device=${profile.name}`)
+            const result = await runner.runTurn(request, context)
+            logLine(io.env, `turn ended: session=${request.session} status=${result.status}`)
+            return result
+          },
+          log: (line) => io.stderr.write(`loopclaw ${line}\n`),
+        })
+      } catch (error) {
+        if (!(error instanceof WorkerHostError) || error.failureCode !== 'unreachable') throw error
+        io.stderr.write(`loopclaw worker: ${error.message}; retrying in ${String(wait / 1000)} s\n`)
+        await pause(wait, signal)
+        wait = Math.min(wait * 2, RECONNECT_CEILING_MS)
+        continue
+      }
+      wait = RECONNECT_FIRST_MS
+      io.stdout.write(`loopclaw worker: ${host.device} is serving turns on ${model}\n`)
+      const stop = (): void => void host.close()
+      signal.addEventListener('abort', stop, { once: true })
+      const end = await host.ended
+      signal.removeEventListener('abort', stop)
+      if (end === 'revoked') {
+        io.stderr.write(`loopclaw worker: the owner revoked ${profile.name}; pair it again to serve\n`)
+        return 1
+      }
+      if (end === 'disconnected') io.stderr.write('loopclaw worker: the gateway connection ended; reconnecting\n')
+    }
+    return 0
+  } finally {
+    await runner.dispose()
+  }
+}
+
 export async function workerCommand(args: readonly string[], io: WorkerIo): Promise<number> {
   const [verb, ...rest] = args
   if (verb === 'pair') return pair(rest, io)
@@ -186,6 +294,16 @@ export async function workerCommand(args: readonly string[], io: WorkerIo): Prom
     const p = readWorkerProfile(io.env)
     io.stdout.write(`${p.name}\t${p.url}\tinference: ${p.inference}\n`)
     return 0
+  }
+  if (verb === 'serve' && rest.length === 0) {
+    const profile = readWorkerProfile(io.env)
+    try {
+      return await serve(profile, io)
+    } catch (error) {
+      if (error instanceof UsageError) throw error
+      io.stderr.write(`loopclaw worker: ${describeError(error)}\n`)
+      return 1
+    }
   }
   if (verb === 'run' && rest.length > 0) {
     const profile = readWorkerProfile(io.env)

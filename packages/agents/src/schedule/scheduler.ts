@@ -14,8 +14,16 @@ import {
 /** What one run of a scheduled prompt produced. */
 export type RunResult = { ok: true; text: string } | { ok: false; error: string }
 
-/** Runs one prompt on an agent. `signal` is aborted when the scheduler stops. */
-export type RunPort = (prompt: string, signal: AbortSignal) => Promise<RunResult>
+/**
+ * Runs one prompt on an agent. `signal` is aborted when the scheduler stops. `job` is the job that
+ * fired, so a host can run it as the agent its `agent` names; the scheduler always passes it, and
+ * it is optional only so a port can still be called directly with a bare prompt.
+ */
+export type RunPort = (
+  prompt: string,
+  signal: AbortSignal,
+  job?: ScheduledJob,
+) => Promise<RunResult>
 
 /** What a delivery attempt reports. `error.code` names why nothing was sent. */
 export interface DeliveryResult {
@@ -131,7 +139,7 @@ export function createScheduler(options: CreateSchedulerOptions): Scheduler {
     const built = await promptOf(store, transients, id)
     if (built === undefined) return 'empty'
     const { job, prompt } = built
-    const result = await runCaught(run, prompt, signal)
+    const result = await runCaught(run, prompt, signal, job)
     if (cancelledDuring(id, signal)) return 'cancelled'
     if (!result.ok) {
       await send(job, `Scheduled job ${job.name ?? job.id} failed: ${result.error}`)
@@ -306,9 +314,14 @@ async function remember(
 }
 
 /** Run the prompt; a run that throws is reported as a failed result, like one that ends `error`. */
-async function runCaught(run: RunPort, prompt: string, signal: AbortSignal): Promise<RunResult> {
+async function runCaught(
+  run: RunPort,
+  prompt: string,
+  signal: AbortSignal,
+  job: ScheduledJob,
+): Promise<RunResult> {
   try {
-    return await run(prompt, signal)
+    return await run(prompt, signal, job)
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : String(error) }
   }

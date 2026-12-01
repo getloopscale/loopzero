@@ -39,6 +39,14 @@ never goes on the command line. The file is `~/.config/loopclaw/loopclaw.env` (m
 value the way the start does and writes nothing when one is refused. It keeps an existing file
 unless you pass `--force`.
 
+The configuration file can read other files with `include "<path>"` lines, for example to keep the
+model key in a file of its own. A relative path resolves against the directory of the file holding
+the line. Includes nest up to 10 levels, and a later line replaces an earlier definition of the
+same setting, so put `include` lines first when the main file should override them.
+`loopclaw doctor` and `loopclaw status` list every included file, and an edit to an included file
+is hot-reloaded like an edit to the main file. `onboard --force` rewrites the main file and drops
+its `include` lines.
+
 ## Run as a service
 
 ```bash
@@ -146,7 +154,7 @@ so a file kept outside the repository and sourced from your shell profile is als
 | Variable                                   | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `LOOPCLAW_MODEL`                           | Model id the agent runs, e.g. `openrouter/google/gemini-2.5-flash-lite`. There is no default: startup fails and names the variable.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `LOOPZERO_API_KEY` or `OPENROUTER_API_KEY` | The model key, passed to the SDK; `LOOPZERO_API_KEY` wins when both are set.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `LOOPZERO_API_KEY` or `OPENROUTER_API_KEY` | The model key, passed to the SDK; `LOOPZERO_API_KEY` wins when both are set. With neither set, a model on a provider's own route reads that provider's key (`anthropic/...` reads `ANTHROPIC_API_KEY`, `huggingface/...` reads `HF_TOKEN`), and the refusal names the variable it expects. Local routes (`ollama/`, `lmstudio/`, `llamacpp/`, `meta/` for Muse) need no key. `loopclaw login` signs in to a ChatGPT Plus or Pro plan for `openai-chatgpt/<model>`; `loopclaw login status` and `loopclaw logout` check and remove it. |
 | `LOOPCLAW_PORT`                            | Port of the one listener that serves the webhook routes, `/health` and `/control`. Digits only, 0 to 65535.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `LOOPCLAW_STATE_DIR`                       | Where pairings are kept. Required under the default `LOOPCLAW_DM_POLICY=pairing`; see below.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `LOOPCLAW_OWNERS`                          | Who the instance serves: comma-separated `platform:senderId`, e.g. `telegram:42,matrix:@me:matrix.org`. Required even with no platform configured; see [Who may talk to the instance](#who-may-talk-to-the-instance).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
@@ -1155,12 +1163,12 @@ With `LOOPCLAW_PROFILE` set, the import goes to that profile's state directory, 
 
 What each source reads:
 
-- **Claude Code** — `<source>/CLAUDE.md`, then the project's `CLAUDE.md` and `.claude/CLAUDE.md`;
+- **Claude Code:** `<source>/CLAUDE.md`, then the project's `CLAUDE.md` and `.claude/CLAUDE.md`;
   the `mcpServers` of `<home>/.claude.json` and of the project's `.mcp.json`; the skills under
   `<source>/skills` and the project's `.claude/skills`; and the `*.md` files of the auto memory under
   `<source>/projects/<the project's git root, encoded>/memory`, `MEMORY.md` first. A project entry
   wins over a user entry of the same name.
-- **Hermes** — `SOUL.md`, then `AGENTS.md`; the MCP map of `config.yaml` (`mcp_servers`, else
+- **Hermes:** `SOUL.md`, then `AGENTS.md`; the MCP map of `config.yaml` (`mcp_servers`, else
   `mcp.servers`, else `mcp`); the skills under `skills/<name>/SKILL.md`; and `memories/MEMORY.md`
   then `memories/USER.md`. Channels (`platforms/`, `channel_directory.json`) are not imported.
 
@@ -1206,8 +1214,10 @@ nobody looked at.
 front matter lists its skills, files, MCP servers, plugins and automations.
 `loopclaw templates create <dir> --agent <id>` writes a new agent workspace from it and prints the
 `LOOPCLAW_AGENTS` entry to add; plugins are written only with `--accept-plugins`. A routed chat
-agent reads the template's persona and skills; its MCP servers, plugins and automations are written
-to the workspace but not loaded yet.
+agent reads the template's persona and skills, and holds no tool, server or plugin, like every chat
+agent. The template's automations run on the scheduler as that agent, with its persona, its MCP
+servers and its accepted plugins, and answer into the local inbox; one whose MCP variable or
+plugin is missing is logged as disabled.
 
 ## Pair a device
 
@@ -1226,6 +1236,19 @@ loopclaw devices revoke <id>     # closes the device's connection and refuses it
 On the device, `loopclaw worker pair <control url> <setup code> [--name <n>]` redeems the code with
 a token the device makes for itself. The token opens `/control` only after `approve`, and approved
 devices are kept in `devices.json` under the state directory.
+
+
+### Run an agent's turns on a paired worker
+
+`LOOPCLAW_AGENT_WORKERS=<agent>=<worker>[@<model>]` (comma separated) sends every chat turn of a
+`LOOPCLAW_AGENTS` agent to the paired, approved device named `<worker>`. The turn runs there on the
+worker's own model and key, and the answer comes back to the chat. On the device, run
+`loopclaw worker serve` with its own `LOOPCLAW_MODEL` (an `ollama/...` model needs no key): it
+reconnects with a growing delay up to 30 seconds and exits with code 1 once the device is revoked.
+The gateway never falls back to its own model; a worker that is offline, busy, revoked or lacks the
+model makes the turn fail with the reason. The conversation history lives on the worker, so
+`/export`, `/fork` and the gateway's memory do not apply to such an agent, and it accepts no
+pictures.
 
 ## Persona files
 
@@ -1535,6 +1558,9 @@ than 4 tool rounds is trimmed from the next request. `LOOPCLAW_PRUNE_TOOL_RESULT
 
 ## Standalone executable (no Node needed)
 
-`pnpm build && pnpm build:sea` writes `dist/sea/loopclaw`, a single executable (Node SEA) that runs
-`./loopclaw --help` on a machine without Node. Commands that start the service (`start`, `acp`) still
-spawn `main.js` from a checkout or npm install.
+`pnpm build && pnpm build:web && pnpm build:sea` writes `dist/sea/loopclaw`, a single executable (Node
+SEA), and `dist/sea/runtime/` beside it. Copy both together to a machine of the same OS and
+architecture: `./loopclaw start`, `acp`, `tui` and `import` run there with no Node and no checkout.
+`runtime/` holds the service bundles, the WebChat assets and the native addons (`node-pty`,
+`better-sqlite3`). The browser and meeting tools are not in the standalone build, and it has only
+been run on Linux x64.

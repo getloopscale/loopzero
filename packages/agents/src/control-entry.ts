@@ -48,5 +48,55 @@ export {
   type RedeemPairingOptions,
 } from './control/redeem-pairing.js'
 
+export {
+  isWorkerFrameType,
+  parseWorkerDownFrame,
+  parseWorkerUpFrame,
+  WORKER_PROTOCOL_VERSION,
+  type WorkerDownFrame,
+  type WorkerReportedFailure,
+  type WorkerTurnFailureCode,
+  type WorkerTurnRequest,
+  type WorkerTurnResult,
+  type WorkerUpFrame,
+} from './control/worker-frames.js'
+/** The message shape `WorkerTurnAgent.send` accepts, re-exported so a consumer can name it. */
+export type { SDKUserMessage } from 'loopzero-sdk'
+export {
+  WorkerHostError,
+  WorkerTurnError,
+  type WorkerHostFailureCode,
+} from './control/worker-errors.js'
+export {
+  createWorkerHub,
+  type ConnectedWorker,
+  type WorkerDevice,
+  type WorkerDispatchOptions,
+  type WorkerHub,
+  type WorkerHubOptions,
+  type WorkerLink,
+  type WorkerTurnHandle,
+} from './control/worker-hub.js'
+export {
+  connectWorkerHost,
+  createSessionTurnRunner,
+  type SessionTurnRunner,
+  type SessionTurnRunnerOptions,
+  type WorkerHost,
+  type WorkerHostEnd,
+  type WorkerHostOptions,
+  type WorkerSessionAgent,
+  type WorkerTurnRunner,
+} from './control/worker-host.js'
+export {
+  createWorkerTurnAgent,
+  DEFAULT_WORKER_TURN_TIMEOUT_MS,
+  type WorkerRunOutcome,
+  type WorkerTurnAgent,
+  type WorkerTurnAgentOptions,
+  type WorkerTurnRun,
+  type WorkerTurnSendOptions,
+} from './control/worker-turn-agent.js'
+
 // `attachControlSocket` takes the `node:http` server it attaches to, so its type crosses this barrel.
 export type { Server } from 'node:http'

@@ -54,6 +54,7 @@ import {
 } from './control-plane/agent-factory.js'
 import type { CreateAgent } from './control-plane/agent-factory.js'
 import { controlOptions, devicePairingFor } from './control-plane/control-wiring.js'
+import { workerHubFor } from './sessions/worker-sessions.js'
 import { loadCityLookup } from './control-plane/geo-city.js'
 import { rpcFirst } from './control-plane/rpc-route.js'
 import { browsersFirst } from './control-plane/browsers-route.js'
@@ -99,6 +100,8 @@ import {
   type RunningScheduler,
   wireScheduler,
 } from './scheduler/scheduler-wiring.js'
+import { readAgentAutomations } from './scheduler/agent-automations.js'
+import type { AgentProfile } from './routing/routing-env.js'
 import { createLanPublisher } from './discovery/lan-publisher.js'
 import { announceOnLan, type LanAnnouncement, stopThenClose } from './discovery/lan-announcer.js'
 import { parseDiscoveryMode, type PublisherFactory } from './discovery/publisher.js'
@@ -204,9 +207,10 @@ export interface LoopClawOptions {
   readonly env: Readonly<Record<string, string | undefined>>
   /**
    * Builds the agent of one `/control` turn (one request boundary each), with the tool options the
-   * start resolved: a fresh tool list per agent (plan D3). Chat replies never use it.
+   * start resolved: a fresh tool list per agent (plan D3). Chat replies never use it. `identity`: the
+   * template agent a scheduled automation runs as (OC-130).
    */
-  readonly agentFactory: (toolOptions: AgentToolOptions) => TurnAgent | Promise<TurnAgent>
+  readonly agentFactory: (toolOptions: AgentToolOptions, identity?: AgentProfile) => TurnAgent | Promise<TurnAgent>
   /**
    * The person-facing side of exec approval (B-549): who is asked, and an optional model reviewer.
    * With `ask` and a `LOOPCLAW_STATE_DIR`, every `shell_exec` of a `/control` agent is held to a
@@ -269,6 +273,8 @@ export interface LoopClawOptions {
   readonly ownerChatAgent?: ChatSessionsOptions['ownerChatAgent']
   /** The in-process synthetic platform (`LOOPCLAW_SYNTHETIC_CHANNEL=on`, OC-161), started with the others. */
   readonly syntheticChannel?: SyntheticChannel
+  /** The paired workers placed agents run on (`LOOPCLAW_AGENT_WORKERS`, OC-134). */
+  readonly workerHub?: ChatSessionsOptions['workerHub']
   /** `LOOPCLAW_SESSION_SHARE=on` (OC-149): the share store `/share` publishes to. */
   readonly sessionShare?: LoopClawSessionShare
 }
@@ -980,6 +986,7 @@ async function startComposed(
   const discovery = parseDiscoveryMode(options.env)
   // Read before the mask and the shutdown are installed, so a missing owner leaves nothing behind.
   const policy = parseAuthorizationPolicy(options.env)
+  const workerHub = workerHubFor(options.env, settings.controlToken, policy.stateDir, (line) => stderr(line))
   let tools = startToolSettings(options, policy)
   readToolProfile(options.env)
   const platforms = resolvePlatforms(options.env).configured.map((entry) => entry.platform)
@@ -1178,6 +1185,7 @@ async function startComposed(
             : { ownerChatTools: (event) => researchJobTools(researchJobs, { chat: { platform: event.platform, channelId: event.channel.id } }) }),
           ...(learnFromTurns === undefined ? {} : { ownerChatAgent: (agent, key) => learnFromTurns(agent, key) }),
           ...(syntheticChannel === undefined ? {} : { syntheticChannel }),
+          ...(workerHub === undefined ? {} : { workerHub }),
           write: stderr,
           secrets: secretValues,
         }),
@@ -1214,6 +1222,7 @@ async function startComposed(
           ...teamReport,
           write: stderr,
           secrets: secretValues,
+          agentAutomations: () => readAgentAutomations(options.env),
         }),
       (running) => {
         chatLoops = undefined
@@ -1408,6 +1417,7 @@ async function startComposed(
               secretValues,
               devices,
               settings.model,
+              workerHub,
             ),
           }),
     })

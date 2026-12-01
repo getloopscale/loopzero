@@ -72,6 +72,20 @@ export function configurationPath(env: NodeJS.ProcessEnv, homeDir: string): stri
 }
 
 /**
+ * The files the configuration at `path` includes with `include "<path>"` lines (OC-93), nested
+ * ones too, as absolute paths in the order they are read; the configuration file itself is not
+ * listed. Empty when the file does not exist. An include that cannot be followed throws
+ * `LoopClawConfigError` naming the file and line.
+ */
+export function includedConfigurationFiles(path: string): string[] {
+  try {
+    return loopclawConfig.files(path).slice(1)
+  } catch (error) {
+    throw asConfigError(error, path)
+  }
+}
+
+/**
  * Copy into `env` every key of the configuration file that `env` does not already hold, so a
  * variable set by the caller always wins. Returns the path read, or `undefined` when the default
  * file does not exist. A missing file that `LOOPCLAW_CONFIG` names, or a file that cannot be read,

@@ -1,15 +1,16 @@
 import { homedir } from 'node:os'
 
 import { auditInstanceConfig, fixInstanceConfig } from './audit.js'
-import { InstanceConfigError } from './errors.js'
-import { loadInstanceConfig } from './load.js'
+import { InstanceConfigError, InstanceConfigIncludeError } from './errors.js'
+import { MAX_INCLUDE_DEPTH } from './include.js'
+import { instanceConfigFiles, loadInstanceConfig } from './load.js'
 import { onboardInstanceConfig, type OnboardIo, type OnboardOptions } from './onboard.js'
 import { assertAppName, defaultVariable, resolveConfigPath } from './path.js'
 import { reloadInstanceConfig, type ReloadEvent } from './reload.js'
 import { watchInstanceConfig, type WatchOptions } from './watch.js'
 import { writeInstanceConfig } from './write.js'
 
-export { InstanceConfigError }
+export { InstanceConfigError, InstanceConfigIncludeError, MAX_INCLUDE_DEPTH }
 export type { OnboardIo, OnboardOptions } from './onboard.js'
 export type { ReloadEvent } from './reload.js'
 export type { WatchOptions } from './watch.js'
@@ -46,8 +47,20 @@ export interface AuditFinding {
 
 export interface InstanceConfig<K extends string> {
   path(env: NodeJS.ProcessEnv, homeDir: string): string
-  /** Copies absent declared keys into env; returns the path read or undefined for a missing default file. */
+  /**
+   * Copies absent declared keys into env; returns the path read or undefined for a missing default file.
+   * A line `include "<path>"` reads another file of the same format in its place (a relative path is
+   * resolved against the directory of the file holding the line), up to `MAX_INCLUDE_DEPTH` levels
+   * deep; a later definition of a key replaces an earlier one. A missing included file, a cycle, a
+   * nest too deep or a malformed include line throws `InstanceConfigIncludeError` naming the file
+   * and line of the include.
+   */
   load(env: NodeJS.ProcessEnv, homeDir: string): string | undefined
+  /**
+   * The absolute paths of the file at `path` and of every file it includes, the main file first,
+   * each once. Empty when `path` does not exist; an include that cannot be followed throws.
+   */
+  files(path: string): string[]
   write(
     path: string,
     entries: Readonly<Partial<Record<K, string>> & Record<string, string | undefined>>,
@@ -72,6 +85,7 @@ export interface InstanceConfig<K extends string> {
    * accepted; a malformed list throws `InstanceConfigError` and leaves `env` unchanged.
    */
   applyEntryArgs(argv: readonly string[], env: NodeJS.ProcessEnv): void
+  /** Mode findings for the file and every file it includes, and for each of their directories named after the app. */
   audit(path: string): AuditFinding[]
   /** Applies chmod to each finding and returns the findings that were fixed. */
   fix(findings: readonly AuditFinding[]): AuditFinding[]
@@ -86,7 +100,11 @@ export interface InstanceConfig<K extends string> {
     previous: Readonly<Record<string, string>>,
     validate?: WatchOptions['validate'],
   ): { result: ReloadEvent; accepted: Readonly<Record<string, string>> }
-  /** Watches the file's directory (so a rename-over is seen), debounced; the watcher is unref'd. */
+  /**
+   * Watches the directory of the file and of each file it includes (so a rename-over is seen),
+   * debounced; a change to an included file reloads like a change to the main file. The watchers
+   * are unref'd.
+   */
   watch(path: string, env: NodeJS.ProcessEnv, options: WatchOptions): { close(): void }
 }
 
@@ -105,6 +123,7 @@ export function defineInstanceConfig<K extends string>(
     path: (env, homeDir) => resolve(env, homeDir).path,
     load: (env, homeDir) =>
       loadInstanceConfig(resolve(env, homeDir), keep ? undefined : declared, env),
+    files: (path) => instanceConfigFiles(path),
     write: (path, entries, opts) =>
       writeInstanceConfig(app, keys, path, entries, { ...opts, keep }),
     onboard: (io, opts) =>

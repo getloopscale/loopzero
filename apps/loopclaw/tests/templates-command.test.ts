@@ -70,10 +70,11 @@ describe('loopclaw templates', () => {
     await expect(run(['validate', './tpl'])).rejects.toThrow(/AGENT\.md \(mcpServers\.gh\.env\.TOKEN\): must be a whole \$\{VAR\} reference/)
   })
 
-  it('create says which parts a routed agent does not load', async () => {
+  it('create says the automations run as the agent and its MCP servers reach them only', async () => {
     template('mcpServers:\n  gh: { command: npx, env: { TOKEN: "${GH_TOKEN}" } }\nautomations:\n  - { id: daily, name: Daily, schedule: { cron: "0 9 * * *" }, message: Report }\n')
     const { out } = await run(['create', './tpl', '--agent', 'pirate'])
-    expect(out).toContain('Written but not loaded by a routed chat agent: MCP servers (gh) in .mcp.json; automations (daily) in .loopzero/agent-template.json.')
+    expect(out).toContain('Automations (daily) run on the scheduler as this agent once LOOPCLAW_AGENTS names it; their answers go to the local inbox.')
+    expect(out).toContain('Its MCP servers (gh) reach its automations only; a routed chat reply loads neither.')
   })
 
   it('create refuses a bundled plugin without --accept-plugins and writes nothing', async () => {

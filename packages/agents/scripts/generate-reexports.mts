@@ -249,12 +249,17 @@ export function enumerateLayerSurface(sub: string): Surface {
   // in the first version, and rightly — `\s+` adjacent to `\s*` opens quadratic backtracking over a
   // file that is uncontrolled input (the `.d.ts` comes from the bundler). A single space is enough
   // for the emitted format.
-  for (const m of source.matchAll(/export (type )?\{([^}]*)\} ?from/g)) {
+  for (const m of source.matchAll(/export (type )?\{([^}]*)\} ?from '([^']*)'/g)) {
+    // A relative `from './chunk.js'` is the layer's own code that the bundler moved into a shared
+    // chunk (e.g. `createJobStore`), not a re-export of the source package.
+    if (m[3].startsWith('.')) continue
     // `m[1]`/`m[2]` are typed `string` (no `noUncheckedIndexedAccess`), so checking for `undefined`
     // is dead code the lint rejects. Group 1 is optional in the regex and arrives as `''` when absent.
     const target = m[1] === '' ? values : types
     for (const raw of m[2].split(',')) {
-      const name = raw.trim().split(' as ')[0].trim()
+      // `b as ScheduleStoreError` re-exports a bundler chunk's local `b`: the consumer sees the
+      // name after `as`, so that is the surface.
+      const name = (raw.trim().split(' as ').pop() ?? '').trim()
       if (name !== '') target.push(name)
     }
   }

@@ -30,18 +30,33 @@ export async function healthCommand(args: readonly string[], io: HealthIo): Prom
       { variable: 'LOOPCLAW_PORT' },
     )
   }
+  const probe = await probeHealth(env, port)
+  if (probe.kind === 'answered') io.stdout.write(`ok: ${probe.url}\n`)
+  else if (probe.kind === 'unhealthy')
+    io.stdout.write(`not healthy: ${probe.url} answered HTTP ${probe.httpStatus}\n`)
+  else io.stdout.write(`not reachable: ${probe.url} (${probe.reason})\n`)
+  return probe.kind === 'answered' ? 0 : 1
+}
+
+/** What `GET /health` on the instance's port said: a 200, another status, or no answer and why. */
+export type HealthProbe =
+  | { readonly kind: 'answered'; readonly url: string }
+  | { readonly kind: 'unhealthy'; readonly url: string; readonly httpStatus: number }
+  | { readonly kind: 'unreachable'; readonly url: string; readonly reason: string }
+
+/**
+ * One `GET /health` at `LOOPCLAW_CONNECT_HOST` (default 127.0.0.1) on `port`, shared by `loopclaw
+ * health` and `loopclaw status`, which counts an instance in the foreground as running (OC-93).
+ */
+export async function probeHealth(env: NodeJS.ProcessEnv, port: number): Promise<HealthProbe> {
   const host = env.LOOPCLAW_CONNECT_HOST ?? '127.0.0.1'
   const url = `http://${host.includes(':') ? `[${host}]` : host}:${port}/health`
   try {
     const response = await fetch(url, { signal: AbortSignal.timeout(ANSWER_TIMEOUT_MS) })
-    if (response.status === 200) {
-      io.stdout.write(`ok: ${url}\n`)
-      return 0
-    }
-    io.stdout.write(`not healthy: ${url} answered HTTP ${response.status}\n`)
+    if (response.status === 200) return { kind: 'answered', url }
+    return { kind: 'unhealthy', url, httpStatus: response.status }
   } catch (error) {
     const cause = error instanceof Error && error.cause !== undefined ? error.cause : error
-    io.stdout.write(`not reachable: ${url} (${describeError(cause)})\n`)
+    return { kind: 'unreachable', url, reason: describeError(cause) }
   }
-  return 1
 }

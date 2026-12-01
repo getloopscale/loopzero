@@ -219,6 +219,10 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- `loopclaw doctor` fails, naming the variable, on a configuration the start refuses (an invalid `LOOPCLAW_THINKING` or `LOOPCLAW_PORT`, a short `LOOPCLAW_CONTROL_TOKEN`) instead of reporting it healthy.
+- `loopclaw status` reports an instance started in the foreground that answers `/health` on `LOOPCLAW_PORT` as running (exit 0), instead of only the login service.
+- A `LOOPCLAW_MODEL` on a provider's own route (such as `anthropic/...` or `huggingface/...`) starts with only that provider's key set, and the refusal names the variable it expects.
+- `meta/` (Muse) routes run without a key and are never handed a cloud key.
 - WebChat reads its post body with the shared `readCappedBody`, which no longer waits on cancelling an oversized body, so a cancel that rejects or stalls still gets HTTP 413 (#2318).
 - The live session tests keep their memory in a state directory of their own, so a code word saved by another case or an earlier run is no longer recalled in place of the one the test sent (#2504).
 - A scheduled run's agent send now carries the untrusted content options itself, next to the scheduler's cancellation signal.
@@ -252,6 +256,11 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- The configuration file reads other files through `include "<path>"` lines; `loopclaw doctor` and `loopclaw status` list them, `loopclaw security audit` checks their modes, and an edit to an included file is hot-reloaded.
+- The automations of a `LOOPCLAW_AGENTS` agent made from a template run on the scheduler as that agent, with its persona, its MCP servers and its accepted plugins, and answer into the local inbox; one with a missing requirement is logged as disabled.
+- `LOOPCLAW_AGENT_WORKERS` runs an agent's chat turns on a paired worker with the worker's own model, and `loopclaw worker serve` keeps the worker connected.
+- `loopclaw login [openai] [--force]`, `loopclaw login status` and `loopclaw logout` sign in to a ChatGPT Plus or Pro plan by device code for `LOOPCLAW_MODEL=openai-chatgpt/<model>`.
+- `pnpm build:sea` writes a `runtime/` directory beside the `loopclaw` executable, and `loopclaw start`, `acp`, `tui` and `import` run from it with no Node and no checkout on the machine.
 - `/share` and `/share revoke` give an owner a read-only public link to a conversation, and `/api/v1/shared-sessions` receives session snapshots, with `LOOPCLAW_SESSION_SHARE=on`.
 - `loopclaw visitors grant <email> --for <time> --note <text>` also lets the email through Cloudflare Access when `CLOUDFLARE_API_TOKEN` and the Access settings are present; expired visitors are removed automatically.
 - `LOOPCLAW_GEOIP_DB` takes an MMDB city database, and a pairing browser is labelled with the city it connected from.

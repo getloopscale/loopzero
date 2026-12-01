@@ -20,6 +20,7 @@ import {
   readAgentTemplateRecord,
 } from './materialize-template.js'
 import { AgentTemplateError } from './template-errors.js'
+import { agentTemplateJobs } from './template-jobs.js'
 import { parseAgentManifest } from './template-manifest.js'
 
 let base: string
@@ -253,6 +254,7 @@ describe('materializeAgentTemplate', () => {
           message: 'Sweep the incident queue',
         },
       ],
+      plugins: [],
     })
   })
 
@@ -307,6 +309,7 @@ describe('materializeAgentTemplate', () => {
       acceptPlugins: true,
     })
     expect(made.plugins).toEqual(['pager'])
+    expect(readAgentTemplateRecord(made.workspace)?.plugins).toEqual(['pager'])
     expect(existsSync(join(made.workspace, '.loopzero/plugins/pager/index.js'))).toBe(true)
     const trust = readFileSync(
       join(home, '.loopzero/plugins/trusted-workspace-plugins.json'),
@@ -317,5 +320,96 @@ describe('materializeAgentTemplate', () => {
 
   it('a workspace without a record reads as not made from a template', () => {
     expect(readAgentTemplateRecord(base)).toBeUndefined()
+  })
+})
+
+describe('agentTemplateJobs', () => {
+  const target = { platform: 'inbox', channelId: 'triage' }
+  const withPager = (): string =>
+    template(FULL.replace('mcpServers:', 'plugins:\n  - { path: plugins/pager }\nmcpServers:'))
+
+  async function made(root: string, acceptPlugins = false): Promise<string> {
+    const result = await materializeAgentTemplate(loadAgentTemplate(root), {
+      workspace: join(base, 'runtime'),
+      acceptPlugins,
+      now: () => new Date('2026-12-01T10:00:00.000Z'),
+    })
+    return result.workspace
+  }
+
+  it('turns each automation into a job that runs as the agent, with the servers resolved', async () => {
+    const root = withPager()
+    withPlugin(root)
+    const workspace = await made(root, true)
+    const runtime = await agentTemplateJobs(workspace, {
+      agentId: 'triage',
+      target,
+      env: { GITHUB_TOKEN: 'from-host' },
+    })
+    expect(runtime?.missing).toEqual([])
+    expect(runtime?.plugins).toEqual(['pager'])
+    expect(runtime?.mcpServers.github).toMatchObject({
+      command: 'npx',
+      env: { GITHUB_TOKEN: 'from-host' },
+    })
+    expect(runtime?.jobs).toEqual([
+      {
+        automation: expect.objectContaining({ id: 'morning' }),
+        job: {
+          id: 'agent-triage-morning',
+          name: 'Morning sweep',
+          cron: '0 8 * * *',
+          timezone: 'Europe/Lisbon',
+          prompt: 'Sweep the incident queue',
+          target,
+          agent: 'triage',
+          createdAt: Date.parse('2026-12-01T10:00:00.000Z'),
+        },
+      },
+    ])
+  })
+
+  it('disables every automation, naming the variable, when an MCP reference is not set', async () => {
+    const runtime = await agentTemplateJobs(await made(template()), {
+      agentId: 'triage',
+      target,
+      env: {},
+    })
+    expect(runtime?.jobs[0]?.disabled).toMatch(/a requirement is not met: .*GITHUB_TOKEN.*not set/)
+  })
+
+  it('disables the automations when an accepted plugin left the workspace', async () => {
+    const root = withPager()
+    withPlugin(root)
+    const workspace = await made(root, true)
+    rmSync(join(workspace, '.loopzero/plugins/pager'), { recursive: true })
+    const runtime = await agentTemplateJobs(workspace, {
+      agentId: 'triage',
+      target,
+      env: { GITHUB_TOKEN: 't' },
+    })
+    expect(runtime?.plugins).toEqual([])
+    expect(runtime?.jobs[0]?.disabled).toContain(
+      'plugin pager was accepted with the template and is no longer in the workspace',
+    )
+  })
+
+  it('keeps an automation the template declares disabled off', async () => {
+    const root = template(
+      FULL.replace(
+        'message: Sweep the incident queue',
+        'message: Sweep the incident queue\n    enabled: false',
+      ),
+    )
+    const runtime = await agentTemplateJobs(await made(root), {
+      agentId: 'triage',
+      target,
+      env: { GITHUB_TOKEN: 't' },
+    })
+    expect(runtime?.jobs[0]?.disabled).toBe('the template declares it disabled')
+  })
+
+  it('reads a workspace not made from a template as undefined', async () => {
+    expect(await agentTemplateJobs(base, { agentId: 'x', target, env: {} })).toBeUndefined()
   })
 })

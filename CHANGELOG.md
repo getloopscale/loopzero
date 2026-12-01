@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-host/instance-config`: `include "<path>"` lines read other files, relative to the including file and nested up to `MAX_INCLUDE_DEPTH` (10) levels, later lines winning. A missing file, a cycle, a nest too deep or a malformed line throws `InstanceConfigIncludeError` naming the file and line; `files(path)` lists them, `audit` checks their modes and `watch` reloads on their changes.
+- `loopzero-agents/templates`: `agentTemplateJobs()` turns a template workspace's automations into scheduler jobs for that agent, with its MCP servers and accepted plugins; a job whose requirement is missing comes back disabled with the reason. `ScheduledJob` has an optional `agent` field, and a `RunPort` receives the job that fired.
+- `loopzero-agents/control` dispatches a whole agent turn to a paired worker device (`createWorkerHub`, `connectWorkerHost`, `createWorkerTurnAgent`), which runs it on its own model; failures are typed `WorkerTurnError` values (offline, busy, disconnected, revoked, model unavailable, timeout, cancelled).
 - `loopzero-host/session-share`: sanitized read-only session snapshots, expiring and revocable public links with a script-free transcript page, and a bearer-guarded endpoint that receives snapshots into a catalog filtered by person.
 - `loopzero-host/team-reports`: daily, weekly, monthly or rolling activity reports from GitHub and Discord, with a summary from an injected model call, rendered as Markdown.
 - `loopzero-host/geolocation`: a coarse city for a client IP from a local MMDB city database, with an LRU cache and typed errors; `createBrowserAccess` takes `placeOf` to label a pairing browser with it.

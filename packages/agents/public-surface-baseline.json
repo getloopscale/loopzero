@@ -9552,11 +9552,11 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/bridge-entry-<hash>.d.ts#LoadMcpJsonOptions",
+            "dist/mcp-file-<hash>.d.ts#LoadMcpJsonOptions",
             "dist/types-<hash>.d.ts#McpServersMap"
           ],
           "internals": {
-            "dist/bridge-entry-<hash>.d.ts#LoadMcpJsonOptions": "interface LoadMcpJsonOptions {\n    onWarn?: (warning: string) => void;\n    env?: Record<string, string | undefined>;\n}",
+            "dist/mcp-file-<hash>.d.ts#LoadMcpJsonOptions": "interface LoadMcpJsonOptions {\n    onWarn?: (warning: string) => void;\n    env?: Record<string, string | undefined>;\n}",
             "dist/types-<hash>.d.ts#McpServersMap": "type McpServersMap = Record<string, McpServerConfig>;"
           }
         },
@@ -9580,13 +9580,13 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/bridge-entry-<hash>.d.ts#LoadMcpJsonOptions",
-            "dist/bridge-entry-<hash>.d.ts#McpServersPolicy",
+            "dist/mcp-file-<hash>.d.ts#LoadMcpJsonOptions",
+            "dist/mcp-file-<hash>.d.ts#McpServersPolicy",
             "dist/types-<hash>.d.ts#McpServersMap"
           ],
           "internals": {
-            "dist/bridge-entry-<hash>.d.ts#LoadMcpJsonOptions": "interface LoadMcpJsonOptions {\n    onWarn?: (warning: string) => void;\n    env?: Record<string, string | undefined>;\n}",
-            "dist/bridge-entry-<hash>.d.ts#McpServersPolicy": "interface McpServersPolicy {\n    requireAbsoluteCommandPaths?: boolean;\n    requireAbsoluteCwd?: boolean;\n    allowedEnvPolicies?: readonly ('inherit-scrubbed' | 'core' | 'all')[];\n    maxTimeoutMs?: number;\n    serverName?: RegExp;\n    refuseUnknownKeys?: boolean;\n}",
+            "dist/mcp-file-<hash>.d.ts#LoadMcpJsonOptions": "interface LoadMcpJsonOptions {\n    onWarn?: (warning: string) => void;\n    env?: Record<string, string | undefined>;\n}",
+            "dist/mcp-file-<hash>.d.ts#McpServersPolicy": "interface McpServersPolicy {\n    requireAbsoluteCommandPaths?: boolean;\n    requireAbsoluteCwd?: boolean;\n    allowedEnvPolicies?: readonly ('inherit-scrubbed' | 'core' | 'all')[];\n    maxTimeoutMs?: number;\n    serverName?: RegExp;\n    refuseUnknownKeys?: boolean;\n}",
             "dist/types-<hash>.d.ts#McpServersMap": "type McpServersMap = Record<string, McpServerConfig>;"
           }
         },
@@ -9596,11 +9596,11 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/bridge-entry-<hash>.d.ts#LoadMcpJsonOptions",
+            "dist/mcp-file-<hash>.d.ts#LoadMcpJsonOptions",
             "dist/types-<hash>.d.ts#McpServersMap"
           ],
           "internals": {
-            "dist/bridge-entry-<hash>.d.ts#LoadMcpJsonOptions": "interface LoadMcpJsonOptions {\n    onWarn?: (warning: string) => void;\n    env?: Record<string, string | undefined>;\n}",
+            "dist/mcp-file-<hash>.d.ts#LoadMcpJsonOptions": "interface LoadMcpJsonOptions {\n    onWarn?: (warning: string) => void;\n    env?: Record<string, string | undefined>;\n}",
             "dist/types-<hash>.d.ts#McpServersMap": "type McpServersMap = Record<string, McpServerConfig>;"
           }
         },
@@ -17406,11 +17406,11 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/bridge-entry-<hash>.d.ts#LoadMcpJsonOptions",
+            "dist/mcp-file-<hash>.d.ts#LoadMcpJsonOptions",
             "dist/types-<hash>.d.ts#McpServersMap"
           ],
           "internals": {
-            "dist/bridge-entry-<hash>.d.ts#LoadMcpJsonOptions": "interface LoadMcpJsonOptions {\n    onWarn?: (warning: string) => void;\n    env?: Record<string, string | undefined>;\n}",
+            "dist/mcp-file-<hash>.d.ts#LoadMcpJsonOptions": "interface LoadMcpJsonOptions {\n    onWarn?: (warning: string) => void;\n    env?: Record<string, string | undefined>;\n}",
             "dist/types-<hash>.d.ts#McpServersMap": "type McpServersMap = Record<string, McpServerConfig>;"
           }
         },
@@ -17434,13 +17434,13 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/bridge-entry-<hash>.d.ts#LoadMcpJsonOptions",
-            "dist/bridge-entry-<hash>.d.ts#McpServersPolicy",
+            "dist/mcp-file-<hash>.d.ts#LoadMcpJsonOptions",
+            "dist/mcp-file-<hash>.d.ts#McpServersPolicy",
             "dist/types-<hash>.d.ts#McpServersMap"
           ],
           "internals": {
-            "dist/bridge-entry-<hash>.d.ts#LoadMcpJsonOptions": "interface LoadMcpJsonOptions {\n    onWarn?: (warning: string) => void;\n    env?: Record<string, string | undefined>;\n}",
-            "dist/bridge-entry-<hash>.d.ts#McpServersPolicy": "interface McpServersPolicy {\n    requireAbsoluteCommandPaths?: boolean;\n    requireAbsoluteCwd?: boolean;\n    allowedEnvPolicies?: readonly ('inherit-scrubbed' | 'core' | 'all')[];\n    maxTimeoutMs?: number;\n    serverName?: RegExp;\n    refuseUnknownKeys?: boolean;\n}",
+            "dist/mcp-file-<hash>.d.ts#LoadMcpJsonOptions": "interface LoadMcpJsonOptions {\n    onWarn?: (warning: string) => void;\n    env?: Record<string, string | undefined>;\n}",
+            "dist/mcp-file-<hash>.d.ts#McpServersPolicy": "interface McpServersPolicy {\n    requireAbsoluteCommandPaths?: boolean;\n    requireAbsoluteCwd?: boolean;\n    allowedEnvPolicies?: readonly ('inherit-scrubbed' | 'core' | 'all')[];\n    maxTimeoutMs?: number;\n    serverName?: RegExp;\n    refuseUnknownKeys?: boolean;\n}",
             "dist/types-<hash>.d.ts#McpServersMap": "type McpServersMap = Record<string, McpServerConfig>;"
           }
         },
@@ -17450,11 +17450,11 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/bridge-entry-<hash>.d.ts#LoadMcpJsonOptions",
+            "dist/mcp-file-<hash>.d.ts#LoadMcpJsonOptions",
             "dist/types-<hash>.d.ts#McpServersMap"
           ],
           "internals": {
-            "dist/bridge-entry-<hash>.d.ts#LoadMcpJsonOptions": "interface LoadMcpJsonOptions {\n    onWarn?: (warning: string) => void;\n    env?: Record<string, string | undefined>;\n}",
+            "dist/mcp-file-<hash>.d.ts#LoadMcpJsonOptions": "interface LoadMcpJsonOptions {\n    onWarn?: (warning: string) => void;\n    env?: Record<string, string | undefined>;\n}",
             "dist/types-<hash>.d.ts#McpServersMap": "type McpServersMap = Record<string, McpServerConfig>;"
           }
         },
@@ -21401,6 +21401,14 @@
             "dist/run-agent-turn-<hash>.d.ts#AgentTurnOutcome": "type AgentTurnOutcome = {\n    ok: true;\n    cancelled?: true;\n    usage?: {\n        inputTokens: number;\n        outputTokens: number;\n        costUsd?: number;\n    };\n} | {\n    ok: false;\n    code: 'turn_failed' | 'turn_cancelled';\n    reason: string;\n};"
           }
         },
+        "ConnectedWorker": {
+          "tier": "stable",
+          "declaration": "interface ConnectedWorker {\n    readonly name: string;\n    readonly deviceId: string;\n    readonly models: readonly string[];\n    readonly capacity: number;\n    readonly running: number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "ControlClient": {
           "tier": "stable",
           "declaration": "interface ControlClient {\n    chat(message: string, session: string): AsyncIterable<ControlServerFrame>;\n    interrupt(session: string): void;\n    steer(session: string, message: string): void;\n    close(): Promise<void>;\n}",
@@ -21529,7 +21537,7 @@
         },
         "ControlSocketOptions": {
           "tier": "stable",
-          "declaration": "interface ControlSocketOptions {\n    path?: string;\n    authorize: (authorization: string | undefined) => boolean | SocketVerdict;\n    sessions?: SocketSessions;\n    runTurn?: (message: string, emit: (e: AgentStreamEvent) => void) => Promise<SocketOutcome>;\n    doneFields?: (usage: unknown) => Record<string, unknown>;\n    onTurnEnd?: (end: {\n        session?: string;\n        outcome: SocketOutcome;\n    }) => void;\n    devices?: Pick<DevicePairing, 'issueCode' | 'pending' | 'approve' | 'revokeDevice'>;\n    maxPayloadBytes?: number;\n    log?: (line: string) => void;\n}",
+          "declaration": "interface ControlSocketOptions {\n    path?: string;\n    authorize: (authorization: string | undefined) => boolean | SocketVerdict;\n    sessions?: SocketSessions;\n    runTurn?: (message: string, emit: (e: AgentStreamEvent) => void) => Promise<SocketOutcome>;\n    doneFields?: (usage: unknown) => Record<string, unknown>;\n    onTurnEnd?: (end: {\n        session?: string;\n        outcome: SocketOutcome;\n    }) => void;\n    devices?: Pick<DevicePairing, 'issueCode' | 'pending' | 'approve' | 'revokeDevice'>;\n    maxPayloadBytes?: number;\n    log?: (line: string) => void;\n    workers?: Pick<WorkerHub, 'link'>;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
@@ -21553,12 +21561,26 @@
             "dist/agent-stream-events-<hash>.d.ts#ThinkingEvent",
             "dist/agent-stream-events-<hash>.d.ts#ToolCallEvent",
             "dist/agent-stream-events-<hash>.d.ts#ToolResultEvent",
+            "dist/control.d.ts#ConnectedWorker",
             "dist/control.d.ts#DevicePairing",
             "dist/control.d.ts#PairingApproval",
             "dist/control.d.ts#PairingRequestResult",
             "dist/control.d.ts#SocketOutcome",
             "dist/control.d.ts#SocketSessions",
-            "dist/control.d.ts#SocketVerdict"
+            "dist/control.d.ts#SocketVerdict",
+            "dist/control.d.ts#WorkerDevice",
+            "dist/control.d.ts#WorkerDispatchOptions",
+            "dist/control.d.ts#WorkerDownFrame",
+            "dist/control.d.ts#WorkerHub",
+            "dist/control.d.ts#WorkerLink",
+            "dist/control.d.ts#WorkerReportedFailure",
+            "dist/control.d.ts#WorkerTurnFailureCode",
+            "dist/control.d.ts#WorkerTurnHandle",
+            "dist/control.d.ts#WorkerTurnRequest",
+            "dist/control.d.ts#WorkerTurnResult",
+            "dist/control.d.ts#WorkerUpFrame",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds"
           ],
           "internals": {
             "dist/agent-stream-events-<hash>.d.ts#AgentStopReason": "type AgentStopReason = 'step_limit' | 'no_progress';",
@@ -21581,12 +21603,26 @@
             "dist/agent-stream-events-<hash>.d.ts#ThinkingEvent": "type ThinkingEvent = {\n    type: 'thinking';\n    content: string;\n};",
             "dist/agent-stream-events-<hash>.d.ts#ToolCallEvent": "type ToolCallEvent = {\n    type: 'tool_call';\n    callId: string;\n    toolName: string;\n    input: unknown;\n};",
             "dist/agent-stream-events-<hash>.d.ts#ToolResultEvent": "type ToolResultEvent = {\n    type: 'tool_result';\n    callId: string;\n    toolName: string;\n    output: string;\n    durationMs: number;\n    isError: boolean;\n    refusal?: ToolRefusal;\n};",
-            "dist/control.d.ts#DevicePairing": "interface DevicePairing {\n    issueCode(): string;\n    request(code: string, name: string, credential: string, city?: string): PairingRequestResult;\n    pending(): readonly {\n        id: string;\n        name: string;\n        since: number;\n        city?: string;\n    }[];\n    approve(id: string): Promise<PairingApproval>;\n    deny(id: string): boolean;\n    revoke(name: string): Promise<boolean>;\n    revokeDevice(id: string): Promise<boolean>;\n    deviceIdFor(authorization: string | undefined): string | undefined;\n    accepts(authorization: string | undefined): boolean;\n    onRevoke(listener: (id: string) => void): () => void;\n}",
+            "dist/control.d.ts#ConnectedWorker": "interface ConnectedWorker {\n    readonly name: string;\n    readonly deviceId: string;\n    readonly models: readonly string[];\n    readonly capacity: number;\n    readonly running: number;\n}",
+            "dist/control.d.ts#DevicePairing": "interface DevicePairing {\n    issueCode(): string;\n    request(code: string, name: string, credential: string, city?: string): PairingRequestResult;\n    pending(): readonly {\n        id: string;\n        name: string;\n        since: number;\n        city?: string;\n    }[];\n    approve(id: string): Promise<PairingApproval>;\n    deny(id: string): boolean;\n    revoke(name: string): Promise<boolean>;\n    revokeDevice(id: string): Promise<boolean>;\n    deviceIdFor(authorization: string | undefined): string | undefined;\n    deviceFor(authorization: string | undefined): {\n        readonly id: string;\n        readonly name: string;\n    } | undefined;\n    accepts(authorization: string | undefined): boolean;\n    onRevoke(listener: (id: string) => void): () => void;\n}",
             "dist/control.d.ts#PairingApproval": "type PairingApproval = {\n    readonly ok: true;\n    readonly name: string;\n} | {\n    readonly ok: false;\n    readonly reason: 'unknown_request' | 'write_failed';\n};",
             "dist/control.d.ts#PairingRequestResult": "type PairingRequestResult = {\n    readonly ok: true;\n    readonly id: string;\n} | {\n    readonly ok: false;\n    readonly reason: 'unknown_or_expired' | 'bad_credential' | 'bad_name' | 'too_many_pending';\n};",
             "dist/control.d.ts#SocketOutcome": "type SocketOutcome = {\n    readonly ok: true;\n    readonly usage?: unknown;\n} | {\n    readonly ok: false;\n    readonly code: string;\n    readonly reason?: string;\n};",
             "dist/control.d.ts#SocketSessions": "interface SocketSessions {\n    run(session: string, message: string, emit: (e: AgentStreamEvent) => void, owner: object): Promise<SocketOutcome>;\n    interrupt(session: string): 'cancelled' | 'no_turn';\n    steer(session: string, message: string): Promise<'steered' | 'no_turn'>;\n    cancelOwnedBy(owner: object): void;\n}",
-            "dist/control.d.ts#SocketVerdict": "interface SocketVerdict {\n    owner?: boolean;\n    revoked?: (close: () => void) => (() => void) | undefined;\n}"
+            "dist/control.d.ts#SocketVerdict": "interface SocketVerdict {\n    owner?: boolean;\n    revoked?: (close: () => void) => (() => void) | undefined;\n    device?: WorkerDevice;\n}",
+            "dist/control.d.ts#WorkerDevice": "interface WorkerDevice {\n    readonly id: string;\n    readonly name: string;\n}",
+            "dist/control.d.ts#WorkerDispatchOptions": "interface WorkerDispatchOptions {\n    readonly onMessage?: (message: SdkMessage) => void;\n    readonly signal?: AbortSignal;\n}",
+            "dist/control.d.ts#WorkerDownFrame": "type WorkerDownFrame = {\n    readonly type: 'worker_ready';\n    readonly device: string;\n} | {\n    readonly type: 'worker_refused';\n    readonly code: 'protocol_mismatch' | 'name_in_use';\n    readonly reason: string;\n} | ({\n    readonly type: 'worker_turn';\n    readonly turn: string;\n} & WorkerTurnRequest) | {\n    readonly type: 'worker_cancel';\n    readonly turn: string;\n};",
+            "dist/control.d.ts#WorkerHub": "interface WorkerHub {\n    link(device: WorkerDevice, send: (frame: WorkerDownFrame) => void): WorkerLink;\n    workers(): readonly ConnectedWorker[];\n    dispatch(worker: string, request: WorkerTurnRequest, options?: WorkerDispatchOptions): WorkerTurnHandle;\n}",
+            "dist/control.d.ts#WorkerLink": "interface WorkerLink {\n    receive(frame: WorkerUpFrame): void;\n    closed(reason: 'revoked' | 'disconnected'): void;\n}",
+            "dist/control.d.ts#WorkerReportedFailure": "type WorkerReportedFailure = Extract<WorkerTurnFailureCode, 'model_unavailable' | 'turn_failed' | 'worker_busy' | 'frame_too_large'>;",
+            "dist/control.d.ts#WorkerTurnFailureCode": "type WorkerTurnFailureCode = 'worker_offline' | 'worker_busy' | 'worker_disconnected' | 'device_revoked' | 'model_unavailable' | 'timeout' | 'cancelled' | 'turn_failed' | 'frame_too_large' | 'unsupported_send';",
+            "dist/control.d.ts#WorkerTurnHandle": "interface WorkerTurnHandle {\n    readonly result: Promise<WorkerTurnResult>;\n    cancel(): void;\n}",
+            "dist/control.d.ts#WorkerTurnRequest": "interface WorkerTurnRequest {\n    readonly session: string;\n    readonly message: string;\n    readonly model?: string;\n    readonly tools?: readonly string[];\n    readonly timeoutMs: number;\n}",
+            "dist/control.d.ts#WorkerTurnResult": "interface WorkerTurnResult {\n    readonly status: 'finished' | 'cancelled' | 'error';\n    readonly result?: string;\n    readonly usage?: {\n        readonly inputTokens?: number;\n        readonly outputTokens?: number;\n    };\n    readonly cost?: {\n        readonly amountUsd?: number;\n    };\n    readonly error?: {\n        readonly code?: string;\n        readonly message?: string;\n    };\n}",
+            "dist/control.d.ts#WorkerUpFrame": "type WorkerUpFrame = {\n    readonly type: 'worker_hello';\n    readonly protocol: number;\n    readonly models: readonly string[];\n    readonly capacity: number;\n} | {\n    readonly type: 'worker_event';\n    readonly turn: string;\n    readonly message: SdkMessage;\n} | {\n    readonly type: 'worker_done';\n    readonly turn: string;\n    readonly result: WorkerTurnResult;\n} | {\n    readonly type: 'worker_failed';\n    readonly turn: string;\n    readonly code: WorkerReportedFailure;\n    readonly reason: string;\n};",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage": "type SdkMessage = WithOptionalRunIds<SDKMessage> | {\n    type: 'assistant';\n    agent_id?: string;\n    run_id?: string;\n    message: {\n        role?: 'assistant';\n        content: {\n            type: 'text';\n            text: string;\n        }[];\n    };\n};",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds": "type WithOptionalRunIds<M> = M extends unknown ? Omit<M, 'agent_id' | 'run_id'> & {\n    agent_id?: string;\n    run_id?: string;\n} : never;"
           }
         },
         "ControlStreamClient": {
@@ -21657,9 +21693,17 @@
             "dist/control.d.ts#ControlStreamEvent": "type ControlStreamEvent = {\n    readonly type: 'text-delta';\n    readonly text: string;\n} | {\n    readonly type: 'tool_call';\n    readonly call_id: string;\n    readonly name?: string;\n    readonly status: 'running' | 'completed' | 'error';\n} | {\n    readonly type: 'notice';\n    readonly variant: 'warning' | 'error';\n    readonly text: string;\n} | {\n    readonly type: 'interrupted';\n};"
           }
         },
+        "DEFAULT_WORKER_TURN_TIMEOUT_MS": {
+          "tier": "stable",
+          "declaration": "DEFAULT_WORKER_TURN_TIMEOUT_MS = 600000",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "DevicePairing": {
           "tier": "stable",
-          "declaration": "interface DevicePairing {\n    issueCode(): string;\n    request(code: string, name: string, credential: string, city?: string): PairingRequestResult;\n    pending(): readonly {\n        id: string;\n        name: string;\n        since: number;\n        city?: string;\n    }[];\n    approve(id: string): Promise<PairingApproval>;\n    deny(id: string): boolean;\n    revoke(name: string): Promise<boolean>;\n    revokeDevice(id: string): Promise<boolean>;\n    deviceIdFor(authorization: string | undefined): string | undefined;\n    accepts(authorization: string | undefined): boolean;\n    onRevoke(listener: (id: string) => void): () => void;\n}",
+          "declaration": "interface DevicePairing {\n    issueCode(): string;\n    request(code: string, name: string, credential: string, city?: string): PairingRequestResult;\n    pending(): readonly {\n        id: string;\n        name: string;\n        since: number;\n        city?: string;\n    }[];\n    approve(id: string): Promise<PairingApproval>;\n    deny(id: string): boolean;\n    revoke(name: string): Promise<boolean>;\n    revokeDevice(id: string): Promise<boolean>;\n    deviceIdFor(authorization: string | undefined): string | undefined;\n    deviceFor(authorization: string | undefined): {\n        readonly id: string;\n        readonly name: string;\n    } | undefined;\n    accepts(authorization: string | undefined): boolean;\n    onRevoke(listener: (id: string) => void): () => void;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
@@ -21714,6 +21758,14 @@
         "RedeemedPairing": {
           "tier": "stable",
           "declaration": "interface RedeemedPairing {\n    url: string;\n    credential: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SDKUserMessage": {
+          "tier": "stable",
+          "declaration": "interface SDKUserMessage {\n    text: string;\n    images?: SDKImage[];\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -21859,6 +21911,42 @@
             "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds": "type WithOptionalRunIds<M> = M extends unknown ? Omit<M, 'agent_id' | 'run_id'> & {\n    agent_id?: string;\n    run_id?: string;\n} : never;"
           }
         },
+        "SessionTurnRunner": {
+          "tier": "stable",
+          "declaration": "interface SessionTurnRunner {\n    readonly runTurn: WorkerTurnRunner;\n    dispose(): Promise<void>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/control.d.ts#WorkerTurnRequest",
+            "dist/control.d.ts#WorkerTurnResult",
+            "dist/control.d.ts#WorkerTurnRunner",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds"
+          ],
+          "internals": {
+            "dist/control.d.ts#WorkerTurnRequest": "interface WorkerTurnRequest {\n    readonly session: string;\n    readonly message: string;\n    readonly model?: string;\n    readonly tools?: readonly string[];\n    readonly timeoutMs: number;\n}",
+            "dist/control.d.ts#WorkerTurnResult": "interface WorkerTurnResult {\n    readonly status: 'finished' | 'cancelled' | 'error';\n    readonly result?: string;\n    readonly usage?: {\n        readonly inputTokens?: number;\n        readonly outputTokens?: number;\n    };\n    readonly cost?: {\n        readonly amountUsd?: number;\n    };\n    readonly error?: {\n        readonly code?: string;\n        readonly message?: string;\n    };\n}",
+            "dist/control.d.ts#WorkerTurnRunner": "type WorkerTurnRunner = (request: WorkerTurnRequest, context: {\n    readonly emit: (message: SdkMessage) => void;\n    readonly signal: AbortSignal;\n}) => Promise<WorkerTurnResult>;",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage": "type SdkMessage = WithOptionalRunIds<SDKMessage> | {\n    type: 'assistant';\n    agent_id?: string;\n    run_id?: string;\n    message: {\n        role?: 'assistant';\n        content: {\n            type: 'text';\n            text: string;\n        }[];\n    };\n};",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds": "type WithOptionalRunIds<M> = M extends unknown ? Omit<M, 'agent_id' | 'run_id'> & {\n    agent_id?: string;\n    run_id?: string;\n} : never;"
+          }
+        },
+        "SessionTurnRunnerOptions": {
+          "tier": "stable",
+          "declaration": "interface SessionTurnRunnerOptions {\n    readonly open: (session: string) => Promise<WorkerSessionAgent>;\n    readonly maxSessions?: number;\n    readonly report?: (line: string) => void;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/control.d.ts#WorkerSessionAgent",
+            "dist/run-agent-turn-<hash>.d.ts#AgentTurnMessage",
+            "dist/sdk-adapter-<hash>.d.ts#SdkSendOptions"
+          ],
+          "internals": {
+            "dist/control.d.ts#WorkerSessionAgent": "interface WorkerSessionAgent {\n    send(message: AgentTurnMessage, options?: SdkSendOptions): Promise<{\n        stream(): AsyncIterable<{\n            readonly type: string;\n        }>;\n        wait(): Promise<{\n            readonly status?: string;\n            readonly result?: string;\n            readonly error?: {\n                readonly message?: string;\n                readonly code?: string;\n            };\n            readonly usage?: {\n                readonly inputTokens?: number;\n                readonly outputTokens?: number;\n            };\n            readonly cost?: {\n                readonly amountUsd?: number | undefined;\n            };\n        }>;\n        cancel?(): unknown;\n    }>;\n    dispose?(): Promise<void>;\n}",
+            "dist/run-agent-turn-<hash>.d.ts#AgentTurnMessage": "type AgentTurnMessage = string | SDKUserMessage;",
+            "dist/sdk-adapter-<hash>.d.ts#SdkSendOptions": "type SdkSendOptions = SendOptions;"
+          }
+        },
         "SocketOutcome": {
           "tier": "stable",
           "declaration": "type SocketOutcome = {\n    readonly ok: true;\n    readonly usage?: unknown;\n} | {\n    readonly ok: false;\n    readonly code: string;\n    readonly reason?: string;\n};",
@@ -21921,11 +22009,379 @@
         },
         "SocketVerdict": {
           "tier": "stable",
-          "declaration": "interface SocketVerdict {\n    owner?: boolean;\n    revoked?: (close: () => void) => (() => void) | undefined;\n}",
+          "declaration": "interface SocketVerdict {\n    owner?: boolean;\n    revoked?: (close: () => void) => (() => void) | undefined;\n    device?: WorkerDevice;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/control.d.ts#WorkerDevice"],
+          "internals": {
+            "dist/control.d.ts#WorkerDevice": "interface WorkerDevice {\n    readonly id: string;\n    readonly name: string;\n}"
+          }
+        },
+        "WORKER_PROTOCOL_VERSION": {
+          "tier": "stable",
+          "declaration": "WORKER_PROTOCOL_VERSION = 1",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "WorkerDevice": {
+          "tier": "stable",
+          "declaration": "interface WorkerDevice {\n    readonly id: string;\n    readonly name: string;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "WorkerDispatchOptions": {
+          "tier": "stable",
+          "declaration": "interface WorkerDispatchOptions {\n    readonly onMessage?: (message: SdkMessage) => void;\n    readonly signal?: AbortSignal;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds"
+          ],
+          "internals": {
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage": "type SdkMessage = WithOptionalRunIds<SDKMessage> | {\n    type: 'assistant';\n    agent_id?: string;\n    run_id?: string;\n    message: {\n        role?: 'assistant';\n        content: {\n            type: 'text';\n            text: string;\n        }[];\n    };\n};",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds": "type WithOptionalRunIds<M> = M extends unknown ? Omit<M, 'agent_id' | 'run_id'> & {\n    agent_id?: string;\n    run_id?: string;\n} : never;"
+          }
+        },
+        "WorkerDownFrame": {
+          "tier": "stable",
+          "declaration": "type WorkerDownFrame = {\n    readonly type: 'worker_ready';\n    readonly device: string;\n} | {\n    readonly type: 'worker_refused';\n    readonly code: 'protocol_mismatch' | 'name_in_use';\n    readonly reason: string;\n} | ({\n    readonly type: 'worker_turn';\n    readonly turn: string;\n} & WorkerTurnRequest) | {\n    readonly type: 'worker_cancel';\n    readonly turn: string;\n};",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/control.d.ts#WorkerTurnRequest"],
+          "internals": {
+            "dist/control.d.ts#WorkerTurnRequest": "interface WorkerTurnRequest {\n    readonly session: string;\n    readonly message: string;\n    readonly model?: string;\n    readonly tools?: readonly string[];\n    readonly timeoutMs: number;\n}"
+          }
+        },
+        "WorkerHost": {
+          "tier": "stable",
+          "declaration": "interface WorkerHost {\n    readonly device: string;\n    readonly ended: Promise<WorkerHostEnd>;\n    running(): number;\n    close(): Promise<void>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/control.d.ts#WorkerHostEnd"],
+          "internals": {
+            "dist/control.d.ts#WorkerHostEnd": "type WorkerHostEnd = 'closed' | 'revoked' | 'disconnected';"
+          }
+        },
+        "WorkerHostEnd": {
+          "tier": "stable",
+          "declaration": "type WorkerHostEnd = 'closed' | 'revoked' | 'disconnected';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "WorkerHostError": {
+          "tier": "stable",
+          "declaration": "declare class WorkerHostError extends LoopZeroAgentError {\n    readonly failureCode: WorkerHostFailureCode;\n    readonly name = \"WorkerHostError\";\n    constructor(failureCode: WorkerHostFailureCode, message: string);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/control.d.ts#WorkerHostFailureCode"],
+          "internals": {
+            "dist/control.d.ts#WorkerHostFailureCode": "type WorkerHostFailureCode = 'unauthorized' | 'unreachable' | 'refused' | 'bad_options';"
+          }
+        },
+        "WorkerHostFailureCode": {
+          "tier": "stable",
+          "declaration": "type WorkerHostFailureCode = 'unauthorized' | 'unreachable' | 'refused' | 'bad_options';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "WorkerHostOptions": {
+          "tier": "stable",
+          "declaration": "interface WorkerHostOptions {\n    readonly url: string;\n    readonly authorization: string;\n    readonly models: readonly string[];\n    readonly capacity?: number;\n    readonly runTurn: WorkerTurnRunner;\n    readonly maxFrameBytes?: number;\n    readonly helloTimeoutMs?: number;\n    readonly log?: (line: string) => void;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/control.d.ts#WorkerTurnRequest",
+            "dist/control.d.ts#WorkerTurnResult",
+            "dist/control.d.ts#WorkerTurnRunner",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds"
+          ],
+          "internals": {
+            "dist/control.d.ts#WorkerTurnRequest": "interface WorkerTurnRequest {\n    readonly session: string;\n    readonly message: string;\n    readonly model?: string;\n    readonly tools?: readonly string[];\n    readonly timeoutMs: number;\n}",
+            "dist/control.d.ts#WorkerTurnResult": "interface WorkerTurnResult {\n    readonly status: 'finished' | 'cancelled' | 'error';\n    readonly result?: string;\n    readonly usage?: {\n        readonly inputTokens?: number;\n        readonly outputTokens?: number;\n    };\n    readonly cost?: {\n        readonly amountUsd?: number;\n    };\n    readonly error?: {\n        readonly code?: string;\n        readonly message?: string;\n    };\n}",
+            "dist/control.d.ts#WorkerTurnRunner": "type WorkerTurnRunner = (request: WorkerTurnRequest, context: {\n    readonly emit: (message: SdkMessage) => void;\n    readonly signal: AbortSignal;\n}) => Promise<WorkerTurnResult>;",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage": "type SdkMessage = WithOptionalRunIds<SDKMessage> | {\n    type: 'assistant';\n    agent_id?: string;\n    run_id?: string;\n    message: {\n        role?: 'assistant';\n        content: {\n            type: 'text';\n            text: string;\n        }[];\n    };\n};",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds": "type WithOptionalRunIds<M> = M extends unknown ? Omit<M, 'agent_id' | 'run_id'> & {\n    agent_id?: string;\n    run_id?: string;\n} : never;"
+          }
+        },
+        "WorkerHub": {
+          "tier": "stable",
+          "declaration": "interface WorkerHub {\n    link(device: WorkerDevice, send: (frame: WorkerDownFrame) => void): WorkerLink;\n    workers(): readonly ConnectedWorker[];\n    dispatch(worker: string, request: WorkerTurnRequest, options?: WorkerDispatchOptions): WorkerTurnHandle;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/control.d.ts#ConnectedWorker",
+            "dist/control.d.ts#WorkerDevice",
+            "dist/control.d.ts#WorkerDispatchOptions",
+            "dist/control.d.ts#WorkerDownFrame",
+            "dist/control.d.ts#WorkerLink",
+            "dist/control.d.ts#WorkerReportedFailure",
+            "dist/control.d.ts#WorkerTurnFailureCode",
+            "dist/control.d.ts#WorkerTurnHandle",
+            "dist/control.d.ts#WorkerTurnRequest",
+            "dist/control.d.ts#WorkerTurnResult",
+            "dist/control.d.ts#WorkerUpFrame",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds"
+          ],
+          "internals": {
+            "dist/control.d.ts#ConnectedWorker": "interface ConnectedWorker {\n    readonly name: string;\n    readonly deviceId: string;\n    readonly models: readonly string[];\n    readonly capacity: number;\n    readonly running: number;\n}",
+            "dist/control.d.ts#WorkerDevice": "interface WorkerDevice {\n    readonly id: string;\n    readonly name: string;\n}",
+            "dist/control.d.ts#WorkerDispatchOptions": "interface WorkerDispatchOptions {\n    readonly onMessage?: (message: SdkMessage) => void;\n    readonly signal?: AbortSignal;\n}",
+            "dist/control.d.ts#WorkerDownFrame": "type WorkerDownFrame = {\n    readonly type: 'worker_ready';\n    readonly device: string;\n} | {\n    readonly type: 'worker_refused';\n    readonly code: 'protocol_mismatch' | 'name_in_use';\n    readonly reason: string;\n} | ({\n    readonly type: 'worker_turn';\n    readonly turn: string;\n} & WorkerTurnRequest) | {\n    readonly type: 'worker_cancel';\n    readonly turn: string;\n};",
+            "dist/control.d.ts#WorkerLink": "interface WorkerLink {\n    receive(frame: WorkerUpFrame): void;\n    closed(reason: 'revoked' | 'disconnected'): void;\n}",
+            "dist/control.d.ts#WorkerReportedFailure": "type WorkerReportedFailure = Extract<WorkerTurnFailureCode, 'model_unavailable' | 'turn_failed' | 'worker_busy' | 'frame_too_large'>;",
+            "dist/control.d.ts#WorkerTurnFailureCode": "type WorkerTurnFailureCode = 'worker_offline' | 'worker_busy' | 'worker_disconnected' | 'device_revoked' | 'model_unavailable' | 'timeout' | 'cancelled' | 'turn_failed' | 'frame_too_large' | 'unsupported_send';",
+            "dist/control.d.ts#WorkerTurnHandle": "interface WorkerTurnHandle {\n    readonly result: Promise<WorkerTurnResult>;\n    cancel(): void;\n}",
+            "dist/control.d.ts#WorkerTurnRequest": "interface WorkerTurnRequest {\n    readonly session: string;\n    readonly message: string;\n    readonly model?: string;\n    readonly tools?: readonly string[];\n    readonly timeoutMs: number;\n}",
+            "dist/control.d.ts#WorkerTurnResult": "interface WorkerTurnResult {\n    readonly status: 'finished' | 'cancelled' | 'error';\n    readonly result?: string;\n    readonly usage?: {\n        readonly inputTokens?: number;\n        readonly outputTokens?: number;\n    };\n    readonly cost?: {\n        readonly amountUsd?: number;\n    };\n    readonly error?: {\n        readonly code?: string;\n        readonly message?: string;\n    };\n}",
+            "dist/control.d.ts#WorkerUpFrame": "type WorkerUpFrame = {\n    readonly type: 'worker_hello';\n    readonly protocol: number;\n    readonly models: readonly string[];\n    readonly capacity: number;\n} | {\n    readonly type: 'worker_event';\n    readonly turn: string;\n    readonly message: SdkMessage;\n} | {\n    readonly type: 'worker_done';\n    readonly turn: string;\n    readonly result: WorkerTurnResult;\n} | {\n    readonly type: 'worker_failed';\n    readonly turn: string;\n    readonly code: WorkerReportedFailure;\n    readonly reason: string;\n};",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage": "type SdkMessage = WithOptionalRunIds<SDKMessage> | {\n    type: 'assistant';\n    agent_id?: string;\n    run_id?: string;\n    message: {\n        role?: 'assistant';\n        content: {\n            type: 'text';\n            text: string;\n        }[];\n    };\n};",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds": "type WithOptionalRunIds<M> = M extends unknown ? Omit<M, 'agent_id' | 'run_id'> & {\n    agent_id?: string;\n    run_id?: string;\n} : never;"
+          }
+        },
+        "WorkerHubOptions": {
+          "tier": "stable",
+          "declaration": "interface WorkerHubOptions {\n    readonly log?: (line: string) => void;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "WorkerLink": {
+          "tier": "stable",
+          "declaration": "interface WorkerLink {\n    receive(frame: WorkerUpFrame): void;\n    closed(reason: 'revoked' | 'disconnected'): void;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/control.d.ts#WorkerReportedFailure",
+            "dist/control.d.ts#WorkerTurnFailureCode",
+            "dist/control.d.ts#WorkerTurnResult",
+            "dist/control.d.ts#WorkerUpFrame",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds"
+          ],
+          "internals": {
+            "dist/control.d.ts#WorkerReportedFailure": "type WorkerReportedFailure = Extract<WorkerTurnFailureCode, 'model_unavailable' | 'turn_failed' | 'worker_busy' | 'frame_too_large'>;",
+            "dist/control.d.ts#WorkerTurnFailureCode": "type WorkerTurnFailureCode = 'worker_offline' | 'worker_busy' | 'worker_disconnected' | 'device_revoked' | 'model_unavailable' | 'timeout' | 'cancelled' | 'turn_failed' | 'frame_too_large' | 'unsupported_send';",
+            "dist/control.d.ts#WorkerTurnResult": "interface WorkerTurnResult {\n    readonly status: 'finished' | 'cancelled' | 'error';\n    readonly result?: string;\n    readonly usage?: {\n        readonly inputTokens?: number;\n        readonly outputTokens?: number;\n    };\n    readonly cost?: {\n        readonly amountUsd?: number;\n    };\n    readonly error?: {\n        readonly code?: string;\n        readonly message?: string;\n    };\n}",
+            "dist/control.d.ts#WorkerUpFrame": "type WorkerUpFrame = {\n    readonly type: 'worker_hello';\n    readonly protocol: number;\n    readonly models: readonly string[];\n    readonly capacity: number;\n} | {\n    readonly type: 'worker_event';\n    readonly turn: string;\n    readonly message: SdkMessage;\n} | {\n    readonly type: 'worker_done';\n    readonly turn: string;\n    readonly result: WorkerTurnResult;\n} | {\n    readonly type: 'worker_failed';\n    readonly turn: string;\n    readonly code: WorkerReportedFailure;\n    readonly reason: string;\n};",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage": "type SdkMessage = WithOptionalRunIds<SDKMessage> | {\n    type: 'assistant';\n    agent_id?: string;\n    run_id?: string;\n    message: {\n        role?: 'assistant';\n        content: {\n            type: 'text';\n            text: string;\n        }[];\n    };\n};",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds": "type WithOptionalRunIds<M> = M extends unknown ? Omit<M, 'agent_id' | 'run_id'> & {\n    agent_id?: string;\n    run_id?: string;\n} : never;"
+          }
+        },
+        "WorkerReportedFailure": {
+          "tier": "stable",
+          "declaration": "type WorkerReportedFailure = Extract<WorkerTurnFailureCode, 'model_unavailable' | 'turn_failed' | 'worker_busy' | 'frame_too_large'>;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/control.d.ts#WorkerTurnFailureCode"],
+          "internals": {
+            "dist/control.d.ts#WorkerTurnFailureCode": "type WorkerTurnFailureCode = 'worker_offline' | 'worker_busy' | 'worker_disconnected' | 'device_revoked' | 'model_unavailable' | 'timeout' | 'cancelled' | 'turn_failed' | 'frame_too_large' | 'unsupported_send';"
+          }
+        },
+        "WorkerRunOutcome": {
+          "tier": "stable",
+          "declaration": "interface WorkerRunOutcome {\n    readonly status: 'finished' | 'cancelled' | 'error';\n    readonly result?: string;\n    readonly usage?: {\n        readonly inputTokens?: number;\n        readonly outputTokens?: number;\n    };\n    readonly cost?: {\n        readonly amountUsd?: number;\n    };\n    readonly error?: {\n        readonly code?: string;\n        readonly message?: string;\n    };\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "WorkerSessionAgent": {
+          "tier": "stable",
+          "declaration": "interface WorkerSessionAgent {\n    send(message: AgentTurnMessage, options?: SdkSendOptions): Promise<{\n        stream(): AsyncIterable<{\n            readonly type: string;\n        }>;\n        wait(): Promise<{\n            readonly status?: string;\n            readonly result?: string;\n            readonly error?: {\n                readonly message?: string;\n                readonly code?: string;\n            };\n            readonly usage?: {\n                readonly inputTokens?: number;\n                readonly outputTokens?: number;\n            };\n            readonly cost?: {\n                readonly amountUsd?: number | undefined;\n            };\n        }>;\n        cancel?(): unknown;\n    }>;\n    dispose?(): Promise<void>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/run-agent-turn-<hash>.d.ts#AgentTurnMessage",
+            "dist/sdk-adapter-<hash>.d.ts#SdkSendOptions"
+          ],
+          "internals": {
+            "dist/run-agent-turn-<hash>.d.ts#AgentTurnMessage": "type AgentTurnMessage = string | SDKUserMessage;",
+            "dist/sdk-adapter-<hash>.d.ts#SdkSendOptions": "type SdkSendOptions = SendOptions;"
+          }
+        },
+        "WorkerTurnAgent": {
+          "tier": "stable",
+          "declaration": "interface WorkerTurnAgent {\n    send(message: string | SDKUserMessage, options?: WorkerTurnSendOptions): Promise<WorkerTurnRun>;\n    dispose(): Promise<void>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/control.d.ts#WorkerRunOutcome",
+            "dist/control.d.ts#WorkerTurnError",
+            "dist/control.d.ts#WorkerTurnFailureCode",
+            "dist/control.d.ts#WorkerTurnRun",
+            "dist/control.d.ts#WorkerTurnSendOptions",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds"
+          ],
+          "internals": {
+            "dist/control.d.ts#WorkerRunOutcome": "interface WorkerRunOutcome {\n    readonly status: 'finished' | 'cancelled' | 'error';\n    readonly result?: string;\n    readonly usage?: {\n        readonly inputTokens?: number;\n        readonly outputTokens?: number;\n    };\n    readonly cost?: {\n        readonly amountUsd?: number;\n    };\n    readonly error?: {\n        readonly code?: string;\n        readonly message?: string;\n    };\n}",
+            "dist/control.d.ts#WorkerTurnError": "declare class WorkerTurnError extends LoopZeroAgentError {\n    readonly failureCode: WorkerTurnFailureCode;\n    readonly name = \"WorkerTurnError\";\n    constructor(failureCode: WorkerTurnFailureCode, message: string);\n}",
+            "dist/control.d.ts#WorkerTurnFailureCode": "type WorkerTurnFailureCode = 'worker_offline' | 'worker_busy' | 'worker_disconnected' | 'device_revoked' | 'model_unavailable' | 'timeout' | 'cancelled' | 'turn_failed' | 'frame_too_large' | 'unsupported_send';",
+            "dist/control.d.ts#WorkerTurnRun": "interface WorkerTurnRun {\n    stream(): AsyncIterable<SdkMessage>;\n    wait(): Promise<WorkerRunOutcome>;\n    cancel(): Promise<void>;\n    failure(): WorkerTurnError | undefined;\n}",
+            "dist/control.d.ts#WorkerTurnSendOptions": "interface WorkerTurnSendOptions {\n    readonly signal?: AbortSignal;\n    readonly queueMode?: string;\n}",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage": "type SdkMessage = WithOptionalRunIds<SDKMessage> | {\n    type: 'assistant';\n    agent_id?: string;\n    run_id?: string;\n    message: {\n        role?: 'assistant';\n        content: {\n            type: 'text';\n            text: string;\n        }[];\n    };\n};",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds": "type WithOptionalRunIds<M> = M extends unknown ? Omit<M, 'agent_id' | 'run_id'> & {\n    agent_id?: string;\n    run_id?: string;\n} : never;"
+          }
+        },
+        "WorkerTurnAgentOptions": {
+          "tier": "stable",
+          "declaration": "interface WorkerTurnAgentOptions {\n    readonly hub: Pick<WorkerHub, 'dispatch'>;\n    readonly worker: string;\n    readonly session: string;\n    readonly model?: string;\n    readonly tools?: readonly string[];\n    readonly timeoutMs?: number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/control.d.ts#ConnectedWorker",
+            "dist/control.d.ts#WorkerDevice",
+            "dist/control.d.ts#WorkerDispatchOptions",
+            "dist/control.d.ts#WorkerDownFrame",
+            "dist/control.d.ts#WorkerHub",
+            "dist/control.d.ts#WorkerLink",
+            "dist/control.d.ts#WorkerReportedFailure",
+            "dist/control.d.ts#WorkerTurnFailureCode",
+            "dist/control.d.ts#WorkerTurnHandle",
+            "dist/control.d.ts#WorkerTurnRequest",
+            "dist/control.d.ts#WorkerTurnResult",
+            "dist/control.d.ts#WorkerUpFrame",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds"
+          ],
+          "internals": {
+            "dist/control.d.ts#ConnectedWorker": "interface ConnectedWorker {\n    readonly name: string;\n    readonly deviceId: string;\n    readonly models: readonly string[];\n    readonly capacity: number;\n    readonly running: number;\n}",
+            "dist/control.d.ts#WorkerDevice": "interface WorkerDevice {\n    readonly id: string;\n    readonly name: string;\n}",
+            "dist/control.d.ts#WorkerDispatchOptions": "interface WorkerDispatchOptions {\n    readonly onMessage?: (message: SdkMessage) => void;\n    readonly signal?: AbortSignal;\n}",
+            "dist/control.d.ts#WorkerDownFrame": "type WorkerDownFrame = {\n    readonly type: 'worker_ready';\n    readonly device: string;\n} | {\n    readonly type: 'worker_refused';\n    readonly code: 'protocol_mismatch' | 'name_in_use';\n    readonly reason: string;\n} | ({\n    readonly type: 'worker_turn';\n    readonly turn: string;\n} & WorkerTurnRequest) | {\n    readonly type: 'worker_cancel';\n    readonly turn: string;\n};",
+            "dist/control.d.ts#WorkerHub": "interface WorkerHub {\n    link(device: WorkerDevice, send: (frame: WorkerDownFrame) => void): WorkerLink;\n    workers(): readonly ConnectedWorker[];\n    dispatch(worker: string, request: WorkerTurnRequest, options?: WorkerDispatchOptions): WorkerTurnHandle;\n}",
+            "dist/control.d.ts#WorkerLink": "interface WorkerLink {\n    receive(frame: WorkerUpFrame): void;\n    closed(reason: 'revoked' | 'disconnected'): void;\n}",
+            "dist/control.d.ts#WorkerReportedFailure": "type WorkerReportedFailure = Extract<WorkerTurnFailureCode, 'model_unavailable' | 'turn_failed' | 'worker_busy' | 'frame_too_large'>;",
+            "dist/control.d.ts#WorkerTurnFailureCode": "type WorkerTurnFailureCode = 'worker_offline' | 'worker_busy' | 'worker_disconnected' | 'device_revoked' | 'model_unavailable' | 'timeout' | 'cancelled' | 'turn_failed' | 'frame_too_large' | 'unsupported_send';",
+            "dist/control.d.ts#WorkerTurnHandle": "interface WorkerTurnHandle {\n    readonly result: Promise<WorkerTurnResult>;\n    cancel(): void;\n}",
+            "dist/control.d.ts#WorkerTurnRequest": "interface WorkerTurnRequest {\n    readonly session: string;\n    readonly message: string;\n    readonly model?: string;\n    readonly tools?: readonly string[];\n    readonly timeoutMs: number;\n}",
+            "dist/control.d.ts#WorkerTurnResult": "interface WorkerTurnResult {\n    readonly status: 'finished' | 'cancelled' | 'error';\n    readonly result?: string;\n    readonly usage?: {\n        readonly inputTokens?: number;\n        readonly outputTokens?: number;\n    };\n    readonly cost?: {\n        readonly amountUsd?: number;\n    };\n    readonly error?: {\n        readonly code?: string;\n        readonly message?: string;\n    };\n}",
+            "dist/control.d.ts#WorkerUpFrame": "type WorkerUpFrame = {\n    readonly type: 'worker_hello';\n    readonly protocol: number;\n    readonly models: readonly string[];\n    readonly capacity: number;\n} | {\n    readonly type: 'worker_event';\n    readonly turn: string;\n    readonly message: SdkMessage;\n} | {\n    readonly type: 'worker_done';\n    readonly turn: string;\n    readonly result: WorkerTurnResult;\n} | {\n    readonly type: 'worker_failed';\n    readonly turn: string;\n    readonly code: WorkerReportedFailure;\n    readonly reason: string;\n};",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage": "type SdkMessage = WithOptionalRunIds<SDKMessage> | {\n    type: 'assistant';\n    agent_id?: string;\n    run_id?: string;\n    message: {\n        role?: 'assistant';\n        content: {\n            type: 'text';\n            text: string;\n        }[];\n    };\n};",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds": "type WithOptionalRunIds<M> = M extends unknown ? Omit<M, 'agent_id' | 'run_id'> & {\n    agent_id?: string;\n    run_id?: string;\n} : never;"
+          }
+        },
+        "WorkerTurnError": {
+          "tier": "stable",
+          "declaration": "declare class WorkerTurnError extends LoopZeroAgentError {\n    readonly failureCode: WorkerTurnFailureCode;\n    readonly name = \"WorkerTurnError\";\n    constructor(failureCode: WorkerTurnFailureCode, message: string);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/control.d.ts#WorkerTurnFailureCode"],
+          "internals": {
+            "dist/control.d.ts#WorkerTurnFailureCode": "type WorkerTurnFailureCode = 'worker_offline' | 'worker_busy' | 'worker_disconnected' | 'device_revoked' | 'model_unavailable' | 'timeout' | 'cancelled' | 'turn_failed' | 'frame_too_large' | 'unsupported_send';"
+          }
+        },
+        "WorkerTurnFailureCode": {
+          "tier": "stable",
+          "declaration": "type WorkerTurnFailureCode = 'worker_offline' | 'worker_busy' | 'worker_disconnected' | 'device_revoked' | 'model_unavailable' | 'timeout' | 'cancelled' | 'turn_failed' | 'frame_too_large' | 'unsupported_send';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "WorkerTurnHandle": {
+          "tier": "stable",
+          "declaration": "interface WorkerTurnHandle {\n    readonly result: Promise<WorkerTurnResult>;\n    cancel(): void;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/control.d.ts#WorkerTurnResult"],
+          "internals": {
+            "dist/control.d.ts#WorkerTurnResult": "interface WorkerTurnResult {\n    readonly status: 'finished' | 'cancelled' | 'error';\n    readonly result?: string;\n    readonly usage?: {\n        readonly inputTokens?: number;\n        readonly outputTokens?: number;\n    };\n    readonly cost?: {\n        readonly amountUsd?: number;\n    };\n    readonly error?: {\n        readonly code?: string;\n        readonly message?: string;\n    };\n}"
+          }
+        },
+        "WorkerTurnRequest": {
+          "tier": "stable",
+          "declaration": "interface WorkerTurnRequest {\n    readonly session: string;\n    readonly message: string;\n    readonly model?: string;\n    readonly tools?: readonly string[];\n    readonly timeoutMs: number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "WorkerTurnResult": {
+          "tier": "stable",
+          "declaration": "interface WorkerTurnResult {\n    readonly status: 'finished' | 'cancelled' | 'error';\n    readonly result?: string;\n    readonly usage?: {\n        readonly inputTokens?: number;\n        readonly outputTokens?: number;\n    };\n    readonly cost?: {\n        readonly amountUsd?: number;\n    };\n    readonly error?: {\n        readonly code?: string;\n        readonly message?: string;\n    };\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "WorkerTurnRun": {
+          "tier": "stable",
+          "declaration": "interface WorkerTurnRun {\n    stream(): AsyncIterable<SdkMessage>;\n    wait(): Promise<WorkerRunOutcome>;\n    cancel(): Promise<void>;\n    failure(): WorkerTurnError | undefined;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/control.d.ts#WorkerRunOutcome",
+            "dist/control.d.ts#WorkerTurnError",
+            "dist/control.d.ts#WorkerTurnFailureCode",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds"
+          ],
+          "internals": {
+            "dist/control.d.ts#WorkerRunOutcome": "interface WorkerRunOutcome {\n    readonly status: 'finished' | 'cancelled' | 'error';\n    readonly result?: string;\n    readonly usage?: {\n        readonly inputTokens?: number;\n        readonly outputTokens?: number;\n    };\n    readonly cost?: {\n        readonly amountUsd?: number;\n    };\n    readonly error?: {\n        readonly code?: string;\n        readonly message?: string;\n    };\n}",
+            "dist/control.d.ts#WorkerTurnError": "declare class WorkerTurnError extends LoopZeroAgentError {\n    readonly failureCode: WorkerTurnFailureCode;\n    readonly name = \"WorkerTurnError\";\n    constructor(failureCode: WorkerTurnFailureCode, message: string);\n}",
+            "dist/control.d.ts#WorkerTurnFailureCode": "type WorkerTurnFailureCode = 'worker_offline' | 'worker_busy' | 'worker_disconnected' | 'device_revoked' | 'model_unavailable' | 'timeout' | 'cancelled' | 'turn_failed' | 'frame_too_large' | 'unsupported_send';",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage": "type SdkMessage = WithOptionalRunIds<SDKMessage> | {\n    type: 'assistant';\n    agent_id?: string;\n    run_id?: string;\n    message: {\n        role?: 'assistant';\n        content: {\n            type: 'text';\n            text: string;\n        }[];\n    };\n};",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds": "type WithOptionalRunIds<M> = M extends unknown ? Omit<M, 'agent_id' | 'run_id'> & {\n    agent_id?: string;\n    run_id?: string;\n} : never;"
+          }
+        },
+        "WorkerTurnRunner": {
+          "tier": "stable",
+          "declaration": "type WorkerTurnRunner = (request: WorkerTurnRequest, context: {\n    readonly emit: (message: SdkMessage) => void;\n    readonly signal: AbortSignal;\n}) => Promise<WorkerTurnResult>;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/control.d.ts#WorkerTurnRequest",
+            "dist/control.d.ts#WorkerTurnResult",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds"
+          ],
+          "internals": {
+            "dist/control.d.ts#WorkerTurnRequest": "interface WorkerTurnRequest {\n    readonly session: string;\n    readonly message: string;\n    readonly model?: string;\n    readonly tools?: readonly string[];\n    readonly timeoutMs: number;\n}",
+            "dist/control.d.ts#WorkerTurnResult": "interface WorkerTurnResult {\n    readonly status: 'finished' | 'cancelled' | 'error';\n    readonly result?: string;\n    readonly usage?: {\n        readonly inputTokens?: number;\n        readonly outputTokens?: number;\n    };\n    readonly cost?: {\n        readonly amountUsd?: number;\n    };\n    readonly error?: {\n        readonly code?: string;\n        readonly message?: string;\n    };\n}",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage": "type SdkMessage = WithOptionalRunIds<SDKMessage> | {\n    type: 'assistant';\n    agent_id?: string;\n    run_id?: string;\n    message: {\n        role?: 'assistant';\n        content: {\n            type: 'text';\n            text: string;\n        }[];\n    };\n};",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds": "type WithOptionalRunIds<M> = M extends unknown ? Omit<M, 'agent_id' | 'run_id'> & {\n    agent_id?: string;\n    run_id?: string;\n} : never;"
+          }
+        },
+        "WorkerTurnSendOptions": {
+          "tier": "stable",
+          "declaration": "interface WorkerTurnSendOptions {\n    readonly signal?: AbortSignal;\n    readonly queueMode?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "WorkerUpFrame": {
+          "tier": "stable",
+          "declaration": "type WorkerUpFrame = {\n    readonly type: 'worker_hello';\n    readonly protocol: number;\n    readonly models: readonly string[];\n    readonly capacity: number;\n} | {\n    readonly type: 'worker_event';\n    readonly turn: string;\n    readonly message: SdkMessage;\n} | {\n    readonly type: 'worker_done';\n    readonly turn: string;\n    readonly result: WorkerTurnResult;\n} | {\n    readonly type: 'worker_failed';\n    readonly turn: string;\n    readonly code: WorkerReportedFailure;\n    readonly reason: string;\n};",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/control.d.ts#WorkerReportedFailure",
+            "dist/control.d.ts#WorkerTurnFailureCode",
+            "dist/control.d.ts#WorkerTurnResult",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds"
+          ],
+          "internals": {
+            "dist/control.d.ts#WorkerReportedFailure": "type WorkerReportedFailure = Extract<WorkerTurnFailureCode, 'model_unavailable' | 'turn_failed' | 'worker_busy' | 'frame_too_large'>;",
+            "dist/control.d.ts#WorkerTurnFailureCode": "type WorkerTurnFailureCode = 'worker_offline' | 'worker_busy' | 'worker_disconnected' | 'device_revoked' | 'model_unavailable' | 'timeout' | 'cancelled' | 'turn_failed' | 'frame_too_large' | 'unsupported_send';",
+            "dist/control.d.ts#WorkerTurnResult": "interface WorkerTurnResult {\n    readonly status: 'finished' | 'cancelled' | 'error';\n    readonly result?: string;\n    readonly usage?: {\n        readonly inputTokens?: number;\n        readonly outputTokens?: number;\n    };\n    readonly cost?: {\n        readonly amountUsd?: number;\n    };\n    readonly error?: {\n        readonly code?: string;\n        readonly message?: string;\n    };\n}",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage": "type SdkMessage = WithOptionalRunIds<SDKMessage> | {\n    type: 'assistant';\n    agent_id?: string;\n    run_id?: string;\n    message: {\n        role?: 'assistant';\n        content: {\n            type: 'text';\n            text: string;\n        }[];\n    };\n};",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds": "type WithOptionalRunIds<M> = M extends unknown ? Omit<M, 'agent_id' | 'run_id'> & {\n    agent_id?: string;\n    run_id?: string;\n} : never;"
+          }
         },
         "attachControlSocket": {
           "tier": "stable",
@@ -21953,13 +22409,27 @@
             "dist/agent-stream-events-<hash>.d.ts#ThinkingEvent",
             "dist/agent-stream-events-<hash>.d.ts#ToolCallEvent",
             "dist/agent-stream-events-<hash>.d.ts#ToolResultEvent",
+            "dist/control.d.ts#ConnectedWorker",
             "dist/control.d.ts#ControlSocketOptions",
             "dist/control.d.ts#DevicePairing",
             "dist/control.d.ts#PairingApproval",
             "dist/control.d.ts#PairingRequestResult",
             "dist/control.d.ts#SocketOutcome",
             "dist/control.d.ts#SocketSessions",
-            "dist/control.d.ts#SocketVerdict"
+            "dist/control.d.ts#SocketVerdict",
+            "dist/control.d.ts#WorkerDevice",
+            "dist/control.d.ts#WorkerDispatchOptions",
+            "dist/control.d.ts#WorkerDownFrame",
+            "dist/control.d.ts#WorkerHub",
+            "dist/control.d.ts#WorkerLink",
+            "dist/control.d.ts#WorkerReportedFailure",
+            "dist/control.d.ts#WorkerTurnFailureCode",
+            "dist/control.d.ts#WorkerTurnHandle",
+            "dist/control.d.ts#WorkerTurnRequest",
+            "dist/control.d.ts#WorkerTurnResult",
+            "dist/control.d.ts#WorkerUpFrame",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds"
           ],
           "internals": {
             "dist/agent-stream-events-<hash>.d.ts#AgentStopReason": "type AgentStopReason = 'step_limit' | 'no_progress';",
@@ -21982,13 +22452,53 @@
             "dist/agent-stream-events-<hash>.d.ts#ThinkingEvent": "type ThinkingEvent = {\n    type: 'thinking';\n    content: string;\n};",
             "dist/agent-stream-events-<hash>.d.ts#ToolCallEvent": "type ToolCallEvent = {\n    type: 'tool_call';\n    callId: string;\n    toolName: string;\n    input: unknown;\n};",
             "dist/agent-stream-events-<hash>.d.ts#ToolResultEvent": "type ToolResultEvent = {\n    type: 'tool_result';\n    callId: string;\n    toolName: string;\n    output: string;\n    durationMs: number;\n    isError: boolean;\n    refusal?: ToolRefusal;\n};",
-            "dist/control.d.ts#ControlSocketOptions": "interface ControlSocketOptions {\n    path?: string;\n    authorize: (authorization: string | undefined) => boolean | SocketVerdict;\n    sessions?: SocketSessions;\n    runTurn?: (message: string, emit: (e: AgentStreamEvent) => void) => Promise<SocketOutcome>;\n    doneFields?: (usage: unknown) => Record<string, unknown>;\n    onTurnEnd?: (end: {\n        session?: string;\n        outcome: SocketOutcome;\n    }) => void;\n    devices?: Pick<DevicePairing, 'issueCode' | 'pending' | 'approve' | 'revokeDevice'>;\n    maxPayloadBytes?: number;\n    log?: (line: string) => void;\n}",
-            "dist/control.d.ts#DevicePairing": "interface DevicePairing {\n    issueCode(): string;\n    request(code: string, name: string, credential: string, city?: string): PairingRequestResult;\n    pending(): readonly {\n        id: string;\n        name: string;\n        since: number;\n        city?: string;\n    }[];\n    approve(id: string): Promise<PairingApproval>;\n    deny(id: string): boolean;\n    revoke(name: string): Promise<boolean>;\n    revokeDevice(id: string): Promise<boolean>;\n    deviceIdFor(authorization: string | undefined): string | undefined;\n    accepts(authorization: string | undefined): boolean;\n    onRevoke(listener: (id: string) => void): () => void;\n}",
+            "dist/control.d.ts#ConnectedWorker": "interface ConnectedWorker {\n    readonly name: string;\n    readonly deviceId: string;\n    readonly models: readonly string[];\n    readonly capacity: number;\n    readonly running: number;\n}",
+            "dist/control.d.ts#ControlSocketOptions": "interface ControlSocketOptions {\n    path?: string;\n    authorize: (authorization: string | undefined) => boolean | SocketVerdict;\n    sessions?: SocketSessions;\n    runTurn?: (message: string, emit: (e: AgentStreamEvent) => void) => Promise<SocketOutcome>;\n    doneFields?: (usage: unknown) => Record<string, unknown>;\n    onTurnEnd?: (end: {\n        session?: string;\n        outcome: SocketOutcome;\n    }) => void;\n    devices?: Pick<DevicePairing, 'issueCode' | 'pending' | 'approve' | 'revokeDevice'>;\n    maxPayloadBytes?: number;\n    log?: (line: string) => void;\n    workers?: Pick<WorkerHub, 'link'>;\n}",
+            "dist/control.d.ts#DevicePairing": "interface DevicePairing {\n    issueCode(): string;\n    request(code: string, name: string, credential: string, city?: string): PairingRequestResult;\n    pending(): readonly {\n        id: string;\n        name: string;\n        since: number;\n        city?: string;\n    }[];\n    approve(id: string): Promise<PairingApproval>;\n    deny(id: string): boolean;\n    revoke(name: string): Promise<boolean>;\n    revokeDevice(id: string): Promise<boolean>;\n    deviceIdFor(authorization: string | undefined): string | undefined;\n    deviceFor(authorization: string | undefined): {\n        readonly id: string;\n        readonly name: string;\n    } | undefined;\n    accepts(authorization: string | undefined): boolean;\n    onRevoke(listener: (id: string) => void): () => void;\n}",
             "dist/control.d.ts#PairingApproval": "type PairingApproval = {\n    readonly ok: true;\n    readonly name: string;\n} | {\n    readonly ok: false;\n    readonly reason: 'unknown_request' | 'write_failed';\n};",
             "dist/control.d.ts#PairingRequestResult": "type PairingRequestResult = {\n    readonly ok: true;\n    readonly id: string;\n} | {\n    readonly ok: false;\n    readonly reason: 'unknown_or_expired' | 'bad_credential' | 'bad_name' | 'too_many_pending';\n};",
             "dist/control.d.ts#SocketOutcome": "type SocketOutcome = {\n    readonly ok: true;\n    readonly usage?: unknown;\n} | {\n    readonly ok: false;\n    readonly code: string;\n    readonly reason?: string;\n};",
             "dist/control.d.ts#SocketSessions": "interface SocketSessions {\n    run(session: string, message: string, emit: (e: AgentStreamEvent) => void, owner: object): Promise<SocketOutcome>;\n    interrupt(session: string): 'cancelled' | 'no_turn';\n    steer(session: string, message: string): Promise<'steered' | 'no_turn'>;\n    cancelOwnedBy(owner: object): void;\n}",
-            "dist/control.d.ts#SocketVerdict": "interface SocketVerdict {\n    owner?: boolean;\n    revoked?: (close: () => void) => (() => void) | undefined;\n}"
+            "dist/control.d.ts#SocketVerdict": "interface SocketVerdict {\n    owner?: boolean;\n    revoked?: (close: () => void) => (() => void) | undefined;\n    device?: WorkerDevice;\n}",
+            "dist/control.d.ts#WorkerDevice": "interface WorkerDevice {\n    readonly id: string;\n    readonly name: string;\n}",
+            "dist/control.d.ts#WorkerDispatchOptions": "interface WorkerDispatchOptions {\n    readonly onMessage?: (message: SdkMessage) => void;\n    readonly signal?: AbortSignal;\n}",
+            "dist/control.d.ts#WorkerDownFrame": "type WorkerDownFrame = {\n    readonly type: 'worker_ready';\n    readonly device: string;\n} | {\n    readonly type: 'worker_refused';\n    readonly code: 'protocol_mismatch' | 'name_in_use';\n    readonly reason: string;\n} | ({\n    readonly type: 'worker_turn';\n    readonly turn: string;\n} & WorkerTurnRequest) | {\n    readonly type: 'worker_cancel';\n    readonly turn: string;\n};",
+            "dist/control.d.ts#WorkerHub": "interface WorkerHub {\n    link(device: WorkerDevice, send: (frame: WorkerDownFrame) => void): WorkerLink;\n    workers(): readonly ConnectedWorker[];\n    dispatch(worker: string, request: WorkerTurnRequest, options?: WorkerDispatchOptions): WorkerTurnHandle;\n}",
+            "dist/control.d.ts#WorkerLink": "interface WorkerLink {\n    receive(frame: WorkerUpFrame): void;\n    closed(reason: 'revoked' | 'disconnected'): void;\n}",
+            "dist/control.d.ts#WorkerReportedFailure": "type WorkerReportedFailure = Extract<WorkerTurnFailureCode, 'model_unavailable' | 'turn_failed' | 'worker_busy' | 'frame_too_large'>;",
+            "dist/control.d.ts#WorkerTurnFailureCode": "type WorkerTurnFailureCode = 'worker_offline' | 'worker_busy' | 'worker_disconnected' | 'device_revoked' | 'model_unavailable' | 'timeout' | 'cancelled' | 'turn_failed' | 'frame_too_large' | 'unsupported_send';",
+            "dist/control.d.ts#WorkerTurnHandle": "interface WorkerTurnHandle {\n    readonly result: Promise<WorkerTurnResult>;\n    cancel(): void;\n}",
+            "dist/control.d.ts#WorkerTurnRequest": "interface WorkerTurnRequest {\n    readonly session: string;\n    readonly message: string;\n    readonly model?: string;\n    readonly tools?: readonly string[];\n    readonly timeoutMs: number;\n}",
+            "dist/control.d.ts#WorkerTurnResult": "interface WorkerTurnResult {\n    readonly status: 'finished' | 'cancelled' | 'error';\n    readonly result?: string;\n    readonly usage?: {\n        readonly inputTokens?: number;\n        readonly outputTokens?: number;\n    };\n    readonly cost?: {\n        readonly amountUsd?: number;\n    };\n    readonly error?: {\n        readonly code?: string;\n        readonly message?: string;\n    };\n}",
+            "dist/control.d.ts#WorkerUpFrame": "type WorkerUpFrame = {\n    readonly type: 'worker_hello';\n    readonly protocol: number;\n    readonly models: readonly string[];\n    readonly capacity: number;\n} | {\n    readonly type: 'worker_event';\n    readonly turn: string;\n    readonly message: SdkMessage;\n} | {\n    readonly type: 'worker_done';\n    readonly turn: string;\n    readonly result: WorkerTurnResult;\n} | {\n    readonly type: 'worker_failed';\n    readonly turn: string;\n    readonly code: WorkerReportedFailure;\n    readonly reason: string;\n};",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage": "type SdkMessage = WithOptionalRunIds<SDKMessage> | {\n    type: 'assistant';\n    agent_id?: string;\n    run_id?: string;\n    message: {\n        role?: 'assistant';\n        content: {\n            type: 'text';\n            text: string;\n        }[];\n    };\n};",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds": "type WithOptionalRunIds<M> = M extends unknown ? Omit<M, 'agent_id' | 'run_id'> & {\n    agent_id?: string;\n    run_id?: string;\n} : never;"
+          }
+        },
+        "connectWorkerHost": {
+          "tier": "stable",
+          "declaration": "declare function connectWorkerHost(options: WorkerHostOptions): Promise<WorkerHost>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/control.d.ts#WorkerHost",
+            "dist/control.d.ts#WorkerHostEnd",
+            "dist/control.d.ts#WorkerHostOptions",
+            "dist/control.d.ts#WorkerTurnRequest",
+            "dist/control.d.ts#WorkerTurnResult",
+            "dist/control.d.ts#WorkerTurnRunner",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds"
+          ],
+          "internals": {
+            "dist/control.d.ts#WorkerHost": "interface WorkerHost {\n    readonly device: string;\n    readonly ended: Promise<WorkerHostEnd>;\n    running(): number;\n    close(): Promise<void>;\n}",
+            "dist/control.d.ts#WorkerHostEnd": "type WorkerHostEnd = 'closed' | 'revoked' | 'disconnected';",
+            "dist/control.d.ts#WorkerHostOptions": "interface WorkerHostOptions {\n    readonly url: string;\n    readonly authorization: string;\n    readonly models: readonly string[];\n    readonly capacity?: number;\n    readonly runTurn: WorkerTurnRunner;\n    readonly maxFrameBytes?: number;\n    readonly helloTimeoutMs?: number;\n    readonly log?: (line: string) => void;\n}",
+            "dist/control.d.ts#WorkerTurnRequest": "interface WorkerTurnRequest {\n    readonly session: string;\n    readonly message: string;\n    readonly model?: string;\n    readonly tools?: readonly string[];\n    readonly timeoutMs: number;\n}",
+            "dist/control.d.ts#WorkerTurnResult": "interface WorkerTurnResult {\n    readonly status: 'finished' | 'cancelled' | 'error';\n    readonly result?: string;\n    readonly usage?: {\n        readonly inputTokens?: number;\n        readonly outputTokens?: number;\n    };\n    readonly cost?: {\n        readonly amountUsd?: number;\n    };\n    readonly error?: {\n        readonly code?: string;\n        readonly message?: string;\n    };\n}",
+            "dist/control.d.ts#WorkerTurnRunner": "type WorkerTurnRunner = (request: WorkerTurnRequest, context: {\n    readonly emit: (message: SdkMessage) => void;\n    readonly signal: AbortSignal;\n}) => Promise<WorkerTurnResult>;",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage": "type SdkMessage = WithOptionalRunIds<SDKMessage> | {\n    type: 'assistant';\n    agent_id?: string;\n    run_id?: string;\n    message: {\n        role?: 'assistant';\n        content: {\n            type: 'text';\n            text: string;\n        }[];\n    };\n};",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds": "type WithOptionalRunIds<M> = M extends unknown ? Omit<M, 'agent_id' | 'run_id'> & {\n    agent_id?: string;\n    run_id?: string;\n} : never;"
           }
         },
         "createControlClient": {
@@ -22099,7 +22609,7 @@
             "dist/control.d.ts#PairingRequestResult"
           ],
           "internals": {
-            "dist/control.d.ts#DevicePairing": "interface DevicePairing {\n    issueCode(): string;\n    request(code: string, name: string, credential: string, city?: string): PairingRequestResult;\n    pending(): readonly {\n        id: string;\n        name: string;\n        since: number;\n        city?: string;\n    }[];\n    approve(id: string): Promise<PairingApproval>;\n    deny(id: string): boolean;\n    revoke(name: string): Promise<boolean>;\n    revokeDevice(id: string): Promise<boolean>;\n    deviceIdFor(authorization: string | undefined): string | undefined;\n    accepts(authorization: string | undefined): boolean;\n    onRevoke(listener: (id: string) => void): () => void;\n}",
+            "dist/control.d.ts#DevicePairing": "interface DevicePairing {\n    issueCode(): string;\n    request(code: string, name: string, credential: string, city?: string): PairingRequestResult;\n    pending(): readonly {\n        id: string;\n        name: string;\n        since: number;\n        city?: string;\n    }[];\n    approve(id: string): Promise<PairingApproval>;\n    deny(id: string): boolean;\n    revoke(name: string): Promise<boolean>;\n    revokeDevice(id: string): Promise<boolean>;\n    deviceIdFor(authorization: string | undefined): string | undefined;\n    deviceFor(authorization: string | undefined): {\n        readonly id: string;\n        readonly name: string;\n    } | undefined;\n    accepts(authorization: string | undefined): boolean;\n    onRevoke(listener: (id: string) => void): () => void;\n}",
             "dist/control.d.ts#DevicePairingOptions": "interface DevicePairingOptions {\n    dir: string;\n    codeTtlMs?: number;\n    maxPending?: number;\n    minCredentialLength?: number;\n    now?: () => number;\n    report?: (line: string) => void;\n}",
             "dist/control.d.ts#PairingApproval": "type PairingApproval = {\n    readonly ok: true;\n    readonly name: string;\n} | {\n    readonly ok: false;\n    readonly reason: 'unknown_request' | 'write_failed';\n};",
             "dist/control.d.ts#PairingRequestResult": "type PairingRequestResult = {\n    readonly ok: true;\n    readonly id: string;\n} | {\n    readonly ok: false;\n    readonly reason: 'unknown_or_expired' | 'bad_credential' | 'bad_name' | 'too_many_pending';\n};"
@@ -22179,6 +22689,134 @@
             "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds": "type WithOptionalRunIds<M> = M extends unknown ? Omit<M, 'agent_id' | 'run_id'> & {\n    agent_id?: string;\n    run_id?: string;\n} : never;"
           }
         },
+        "createSessionTurnRunner": {
+          "tier": "stable",
+          "declaration": "declare function createSessionTurnRunner(options: SessionTurnRunnerOptions): SessionTurnRunner;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/control.d.ts#SessionTurnRunner",
+            "dist/control.d.ts#SessionTurnRunnerOptions",
+            "dist/control.d.ts#WorkerSessionAgent",
+            "dist/control.d.ts#WorkerTurnRequest",
+            "dist/control.d.ts#WorkerTurnResult",
+            "dist/control.d.ts#WorkerTurnRunner",
+            "dist/run-agent-turn-<hash>.d.ts#AgentTurnMessage",
+            "dist/sdk-adapter-<hash>.d.ts#SdkSendOptions",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds"
+          ],
+          "internals": {
+            "dist/control.d.ts#SessionTurnRunner": "interface SessionTurnRunner {\n    readonly runTurn: WorkerTurnRunner;\n    dispose(): Promise<void>;\n}",
+            "dist/control.d.ts#SessionTurnRunnerOptions": "interface SessionTurnRunnerOptions {\n    readonly open: (session: string) => Promise<WorkerSessionAgent>;\n    readonly maxSessions?: number;\n    readonly report?: (line: string) => void;\n}",
+            "dist/control.d.ts#WorkerSessionAgent": "interface WorkerSessionAgent {\n    send(message: AgentTurnMessage, options?: SdkSendOptions): Promise<{\n        stream(): AsyncIterable<{\n            readonly type: string;\n        }>;\n        wait(): Promise<{\n            readonly status?: string;\n            readonly result?: string;\n            readonly error?: {\n                readonly message?: string;\n                readonly code?: string;\n            };\n            readonly usage?: {\n                readonly inputTokens?: number;\n                readonly outputTokens?: number;\n            };\n            readonly cost?: {\n                readonly amountUsd?: number | undefined;\n            };\n        }>;\n        cancel?(): unknown;\n    }>;\n    dispose?(): Promise<void>;\n}",
+            "dist/control.d.ts#WorkerTurnRequest": "interface WorkerTurnRequest {\n    readonly session: string;\n    readonly message: string;\n    readonly model?: string;\n    readonly tools?: readonly string[];\n    readonly timeoutMs: number;\n}",
+            "dist/control.d.ts#WorkerTurnResult": "interface WorkerTurnResult {\n    readonly status: 'finished' | 'cancelled' | 'error';\n    readonly result?: string;\n    readonly usage?: {\n        readonly inputTokens?: number;\n        readonly outputTokens?: number;\n    };\n    readonly cost?: {\n        readonly amountUsd?: number;\n    };\n    readonly error?: {\n        readonly code?: string;\n        readonly message?: string;\n    };\n}",
+            "dist/control.d.ts#WorkerTurnRunner": "type WorkerTurnRunner = (request: WorkerTurnRequest, context: {\n    readonly emit: (message: SdkMessage) => void;\n    readonly signal: AbortSignal;\n}) => Promise<WorkerTurnResult>;",
+            "dist/run-agent-turn-<hash>.d.ts#AgentTurnMessage": "type AgentTurnMessage = string | SDKUserMessage;",
+            "dist/sdk-adapter-<hash>.d.ts#SdkSendOptions": "type SdkSendOptions = SendOptions;",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage": "type SdkMessage = WithOptionalRunIds<SDKMessage> | {\n    type: 'assistant';\n    agent_id?: string;\n    run_id?: string;\n    message: {\n        role?: 'assistant';\n        content: {\n            type: 'text';\n            text: string;\n        }[];\n    };\n};",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds": "type WithOptionalRunIds<M> = M extends unknown ? Omit<M, 'agent_id' | 'run_id'> & {\n    agent_id?: string;\n    run_id?: string;\n} : never;"
+          }
+        },
+        "createWorkerHub": {
+          "tier": "stable",
+          "declaration": "declare function createWorkerHub(options?: WorkerHubOptions): WorkerHub;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/control.d.ts#ConnectedWorker",
+            "dist/control.d.ts#WorkerDevice",
+            "dist/control.d.ts#WorkerDispatchOptions",
+            "dist/control.d.ts#WorkerDownFrame",
+            "dist/control.d.ts#WorkerHub",
+            "dist/control.d.ts#WorkerHubOptions",
+            "dist/control.d.ts#WorkerLink",
+            "dist/control.d.ts#WorkerReportedFailure",
+            "dist/control.d.ts#WorkerTurnFailureCode",
+            "dist/control.d.ts#WorkerTurnHandle",
+            "dist/control.d.ts#WorkerTurnRequest",
+            "dist/control.d.ts#WorkerTurnResult",
+            "dist/control.d.ts#WorkerUpFrame",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds"
+          ],
+          "internals": {
+            "dist/control.d.ts#ConnectedWorker": "interface ConnectedWorker {\n    readonly name: string;\n    readonly deviceId: string;\n    readonly models: readonly string[];\n    readonly capacity: number;\n    readonly running: number;\n}",
+            "dist/control.d.ts#WorkerDevice": "interface WorkerDevice {\n    readonly id: string;\n    readonly name: string;\n}",
+            "dist/control.d.ts#WorkerDispatchOptions": "interface WorkerDispatchOptions {\n    readonly onMessage?: (message: SdkMessage) => void;\n    readonly signal?: AbortSignal;\n}",
+            "dist/control.d.ts#WorkerDownFrame": "type WorkerDownFrame = {\n    readonly type: 'worker_ready';\n    readonly device: string;\n} | {\n    readonly type: 'worker_refused';\n    readonly code: 'protocol_mismatch' | 'name_in_use';\n    readonly reason: string;\n} | ({\n    readonly type: 'worker_turn';\n    readonly turn: string;\n} & WorkerTurnRequest) | {\n    readonly type: 'worker_cancel';\n    readonly turn: string;\n};",
+            "dist/control.d.ts#WorkerHub": "interface WorkerHub {\n    link(device: WorkerDevice, send: (frame: WorkerDownFrame) => void): WorkerLink;\n    workers(): readonly ConnectedWorker[];\n    dispatch(worker: string, request: WorkerTurnRequest, options?: WorkerDispatchOptions): WorkerTurnHandle;\n}",
+            "dist/control.d.ts#WorkerHubOptions": "interface WorkerHubOptions {\n    readonly log?: (line: string) => void;\n}",
+            "dist/control.d.ts#WorkerLink": "interface WorkerLink {\n    receive(frame: WorkerUpFrame): void;\n    closed(reason: 'revoked' | 'disconnected'): void;\n}",
+            "dist/control.d.ts#WorkerReportedFailure": "type WorkerReportedFailure = Extract<WorkerTurnFailureCode, 'model_unavailable' | 'turn_failed' | 'worker_busy' | 'frame_too_large'>;",
+            "dist/control.d.ts#WorkerTurnFailureCode": "type WorkerTurnFailureCode = 'worker_offline' | 'worker_busy' | 'worker_disconnected' | 'device_revoked' | 'model_unavailable' | 'timeout' | 'cancelled' | 'turn_failed' | 'frame_too_large' | 'unsupported_send';",
+            "dist/control.d.ts#WorkerTurnHandle": "interface WorkerTurnHandle {\n    readonly result: Promise<WorkerTurnResult>;\n    cancel(): void;\n}",
+            "dist/control.d.ts#WorkerTurnRequest": "interface WorkerTurnRequest {\n    readonly session: string;\n    readonly message: string;\n    readonly model?: string;\n    readonly tools?: readonly string[];\n    readonly timeoutMs: number;\n}",
+            "dist/control.d.ts#WorkerTurnResult": "interface WorkerTurnResult {\n    readonly status: 'finished' | 'cancelled' | 'error';\n    readonly result?: string;\n    readonly usage?: {\n        readonly inputTokens?: number;\n        readonly outputTokens?: number;\n    };\n    readonly cost?: {\n        readonly amountUsd?: number;\n    };\n    readonly error?: {\n        readonly code?: string;\n        readonly message?: string;\n    };\n}",
+            "dist/control.d.ts#WorkerUpFrame": "type WorkerUpFrame = {\n    readonly type: 'worker_hello';\n    readonly protocol: number;\n    readonly models: readonly string[];\n    readonly capacity: number;\n} | {\n    readonly type: 'worker_event';\n    readonly turn: string;\n    readonly message: SdkMessage;\n} | {\n    readonly type: 'worker_done';\n    readonly turn: string;\n    readonly result: WorkerTurnResult;\n} | {\n    readonly type: 'worker_failed';\n    readonly turn: string;\n    readonly code: WorkerReportedFailure;\n    readonly reason: string;\n};",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage": "type SdkMessage = WithOptionalRunIds<SDKMessage> | {\n    type: 'assistant';\n    agent_id?: string;\n    run_id?: string;\n    message: {\n        role?: 'assistant';\n        content: {\n            type: 'text';\n            text: string;\n        }[];\n    };\n};",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds": "type WithOptionalRunIds<M> = M extends unknown ? Omit<M, 'agent_id' | 'run_id'> & {\n    agent_id?: string;\n    run_id?: string;\n} : never;"
+          }
+        },
+        "createWorkerTurnAgent": {
+          "tier": "stable",
+          "declaration": "declare function createWorkerTurnAgent(options: WorkerTurnAgentOptions): WorkerTurnAgent;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/control.d.ts#ConnectedWorker",
+            "dist/control.d.ts#WorkerDevice",
+            "dist/control.d.ts#WorkerDispatchOptions",
+            "dist/control.d.ts#WorkerDownFrame",
+            "dist/control.d.ts#WorkerHub",
+            "dist/control.d.ts#WorkerLink",
+            "dist/control.d.ts#WorkerReportedFailure",
+            "dist/control.d.ts#WorkerRunOutcome",
+            "dist/control.d.ts#WorkerTurnAgent",
+            "dist/control.d.ts#WorkerTurnAgentOptions",
+            "dist/control.d.ts#WorkerTurnError",
+            "dist/control.d.ts#WorkerTurnFailureCode",
+            "dist/control.d.ts#WorkerTurnHandle",
+            "dist/control.d.ts#WorkerTurnRequest",
+            "dist/control.d.ts#WorkerTurnResult",
+            "dist/control.d.ts#WorkerTurnRun",
+            "dist/control.d.ts#WorkerTurnSendOptions",
+            "dist/control.d.ts#WorkerUpFrame",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds"
+          ],
+          "internals": {
+            "dist/control.d.ts#ConnectedWorker": "interface ConnectedWorker {\n    readonly name: string;\n    readonly deviceId: string;\n    readonly models: readonly string[];\n    readonly capacity: number;\n    readonly running: number;\n}",
+            "dist/control.d.ts#WorkerDevice": "interface WorkerDevice {\n    readonly id: string;\n    readonly name: string;\n}",
+            "dist/control.d.ts#WorkerDispatchOptions": "interface WorkerDispatchOptions {\n    readonly onMessage?: (message: SdkMessage) => void;\n    readonly signal?: AbortSignal;\n}",
+            "dist/control.d.ts#WorkerDownFrame": "type WorkerDownFrame = {\n    readonly type: 'worker_ready';\n    readonly device: string;\n} | {\n    readonly type: 'worker_refused';\n    readonly code: 'protocol_mismatch' | 'name_in_use';\n    readonly reason: string;\n} | ({\n    readonly type: 'worker_turn';\n    readonly turn: string;\n} & WorkerTurnRequest) | {\n    readonly type: 'worker_cancel';\n    readonly turn: string;\n};",
+            "dist/control.d.ts#WorkerHub": "interface WorkerHub {\n    link(device: WorkerDevice, send: (frame: WorkerDownFrame) => void): WorkerLink;\n    workers(): readonly ConnectedWorker[];\n    dispatch(worker: string, request: WorkerTurnRequest, options?: WorkerDispatchOptions): WorkerTurnHandle;\n}",
+            "dist/control.d.ts#WorkerLink": "interface WorkerLink {\n    receive(frame: WorkerUpFrame): void;\n    closed(reason: 'revoked' | 'disconnected'): void;\n}",
+            "dist/control.d.ts#WorkerReportedFailure": "type WorkerReportedFailure = Extract<WorkerTurnFailureCode, 'model_unavailable' | 'turn_failed' | 'worker_busy' | 'frame_too_large'>;",
+            "dist/control.d.ts#WorkerRunOutcome": "interface WorkerRunOutcome {\n    readonly status: 'finished' | 'cancelled' | 'error';\n    readonly result?: string;\n    readonly usage?: {\n        readonly inputTokens?: number;\n        readonly outputTokens?: number;\n    };\n    readonly cost?: {\n        readonly amountUsd?: number;\n    };\n    readonly error?: {\n        readonly code?: string;\n        readonly message?: string;\n    };\n}",
+            "dist/control.d.ts#WorkerTurnAgent": "interface WorkerTurnAgent {\n    send(message: string | SDKUserMessage, options?: WorkerTurnSendOptions): Promise<WorkerTurnRun>;\n    dispose(): Promise<void>;\n}",
+            "dist/control.d.ts#WorkerTurnAgentOptions": "interface WorkerTurnAgentOptions {\n    readonly hub: Pick<WorkerHub, 'dispatch'>;\n    readonly worker: string;\n    readonly session: string;\n    readonly model?: string;\n    readonly tools?: readonly string[];\n    readonly timeoutMs?: number;\n}",
+            "dist/control.d.ts#WorkerTurnError": "declare class WorkerTurnError extends LoopZeroAgentError {\n    readonly failureCode: WorkerTurnFailureCode;\n    readonly name = \"WorkerTurnError\";\n    constructor(failureCode: WorkerTurnFailureCode, message: string);\n}",
+            "dist/control.d.ts#WorkerTurnFailureCode": "type WorkerTurnFailureCode = 'worker_offline' | 'worker_busy' | 'worker_disconnected' | 'device_revoked' | 'model_unavailable' | 'timeout' | 'cancelled' | 'turn_failed' | 'frame_too_large' | 'unsupported_send';",
+            "dist/control.d.ts#WorkerTurnHandle": "interface WorkerTurnHandle {\n    readonly result: Promise<WorkerTurnResult>;\n    cancel(): void;\n}",
+            "dist/control.d.ts#WorkerTurnRequest": "interface WorkerTurnRequest {\n    readonly session: string;\n    readonly message: string;\n    readonly model?: string;\n    readonly tools?: readonly string[];\n    readonly timeoutMs: number;\n}",
+            "dist/control.d.ts#WorkerTurnResult": "interface WorkerTurnResult {\n    readonly status: 'finished' | 'cancelled' | 'error';\n    readonly result?: string;\n    readonly usage?: {\n        readonly inputTokens?: number;\n        readonly outputTokens?: number;\n    };\n    readonly cost?: {\n        readonly amountUsd?: number;\n    };\n    readonly error?: {\n        readonly code?: string;\n        readonly message?: string;\n    };\n}",
+            "dist/control.d.ts#WorkerTurnRun": "interface WorkerTurnRun {\n    stream(): AsyncIterable<SdkMessage>;\n    wait(): Promise<WorkerRunOutcome>;\n    cancel(): Promise<void>;\n    failure(): WorkerTurnError | undefined;\n}",
+            "dist/control.d.ts#WorkerTurnSendOptions": "interface WorkerTurnSendOptions {\n    readonly signal?: AbortSignal;\n    readonly queueMode?: string;\n}",
+            "dist/control.d.ts#WorkerUpFrame": "type WorkerUpFrame = {\n    readonly type: 'worker_hello';\n    readonly protocol: number;\n    readonly models: readonly string[];\n    readonly capacity: number;\n} | {\n    readonly type: 'worker_event';\n    readonly turn: string;\n    readonly message: SdkMessage;\n} | {\n    readonly type: 'worker_done';\n    readonly turn: string;\n    readonly result: WorkerTurnResult;\n} | {\n    readonly type: 'worker_failed';\n    readonly turn: string;\n    readonly code: WorkerReportedFailure;\n    readonly reason: string;\n};",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage": "type SdkMessage = WithOptionalRunIds<SDKMessage> | {\n    type: 'assistant';\n    agent_id?: string;\n    run_id?: string;\n    message: {\n        role?: 'assistant';\n        content: {\n            type: 'text';\n            text: string;\n        }[];\n    };\n};",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds": "type WithOptionalRunIds<M> = M extends unknown ? Omit<M, 'agent_id' | 'run_id'> & {\n    agent_id?: string;\n    run_id?: string;\n} : never;"
+          }
+        },
+        "isWorkerFrameType": {
+          "tier": "stable",
+          "declaration": "declare function isWorkerFrameType(type: unknown): boolean;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "pairRoute": {
           "tier": "stable",
           "declaration": "declare function pairRoute(pairing: DevicePairing, options?: {\n    cityOf?: (request: Request) => string | undefined;\n    errorNames?: Partial<Record<keyof typeof STATUS, string>>;\n}): (request: Request) => Promise<Response>;",
@@ -22191,10 +22829,46 @@
             "dist/control.d.ts#STATUS"
           ],
           "internals": {
-            "dist/control.d.ts#DevicePairing": "interface DevicePairing {\n    issueCode(): string;\n    request(code: string, name: string, credential: string, city?: string): PairingRequestResult;\n    pending(): readonly {\n        id: string;\n        name: string;\n        since: number;\n        city?: string;\n    }[];\n    approve(id: string): Promise<PairingApproval>;\n    deny(id: string): boolean;\n    revoke(name: string): Promise<boolean>;\n    revokeDevice(id: string): Promise<boolean>;\n    deviceIdFor(authorization: string | undefined): string | undefined;\n    accepts(authorization: string | undefined): boolean;\n    onRevoke(listener: (id: string) => void): () => void;\n}",
+            "dist/control.d.ts#DevicePairing": "interface DevicePairing {\n    issueCode(): string;\n    request(code: string, name: string, credential: string, city?: string): PairingRequestResult;\n    pending(): readonly {\n        id: string;\n        name: string;\n        since: number;\n        city?: string;\n    }[];\n    approve(id: string): Promise<PairingApproval>;\n    deny(id: string): boolean;\n    revoke(name: string): Promise<boolean>;\n    revokeDevice(id: string): Promise<boolean>;\n    deviceIdFor(authorization: string | undefined): string | undefined;\n    deviceFor(authorization: string | undefined): {\n        readonly id: string;\n        readonly name: string;\n    } | undefined;\n    accepts(authorization: string | undefined): boolean;\n    onRevoke(listener: (id: string) => void): () => void;\n}",
             "dist/control.d.ts#PairingApproval": "type PairingApproval = {\n    readonly ok: true;\n    readonly name: string;\n} | {\n    readonly ok: false;\n    readonly reason: 'unknown_request' | 'write_failed';\n};",
             "dist/control.d.ts#PairingRequestResult": "type PairingRequestResult = {\n    readonly ok: true;\n    readonly id: string;\n} | {\n    readonly ok: false;\n    readonly reason: 'unknown_or_expired' | 'bad_credential' | 'bad_name' | 'too_many_pending';\n};",
             "dist/control.d.ts#STATUS": "STATUS: {\n    readonly unknown_or_expired: 401;\n    readonly too_many_pending: 429;\n    readonly bad_credential: 400;\n    readonly bad_name: 400;\n}"
+          }
+        },
+        "parseWorkerDownFrame": {
+          "tier": "stable",
+          "declaration": "declare function parseWorkerDownFrame(value: unknown): WorkerDownFrame | undefined;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/control.d.ts#WorkerDownFrame",
+            "dist/control.d.ts#WorkerTurnRequest"
+          ],
+          "internals": {
+            "dist/control.d.ts#WorkerDownFrame": "type WorkerDownFrame = {\n    readonly type: 'worker_ready';\n    readonly device: string;\n} | {\n    readonly type: 'worker_refused';\n    readonly code: 'protocol_mismatch' | 'name_in_use';\n    readonly reason: string;\n} | ({\n    readonly type: 'worker_turn';\n    readonly turn: string;\n} & WorkerTurnRequest) | {\n    readonly type: 'worker_cancel';\n    readonly turn: string;\n};",
+            "dist/control.d.ts#WorkerTurnRequest": "interface WorkerTurnRequest {\n    readonly session: string;\n    readonly message: string;\n    readonly model?: string;\n    readonly tools?: readonly string[];\n    readonly timeoutMs: number;\n}"
+          }
+        },
+        "parseWorkerUpFrame": {
+          "tier": "stable",
+          "declaration": "declare function parseWorkerUpFrame(value: unknown): WorkerUpFrame | undefined;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/control.d.ts#WorkerReportedFailure",
+            "dist/control.d.ts#WorkerTurnFailureCode",
+            "dist/control.d.ts#WorkerTurnResult",
+            "dist/control.d.ts#WorkerUpFrame",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds"
+          ],
+          "internals": {
+            "dist/control.d.ts#WorkerReportedFailure": "type WorkerReportedFailure = Extract<WorkerTurnFailureCode, 'model_unavailable' | 'turn_failed' | 'worker_busy' | 'frame_too_large'>;",
+            "dist/control.d.ts#WorkerTurnFailureCode": "type WorkerTurnFailureCode = 'worker_offline' | 'worker_busy' | 'worker_disconnected' | 'device_revoked' | 'model_unavailable' | 'timeout' | 'cancelled' | 'turn_failed' | 'frame_too_large' | 'unsupported_send';",
+            "dist/control.d.ts#WorkerTurnResult": "interface WorkerTurnResult {\n    readonly status: 'finished' | 'cancelled' | 'error';\n    readonly result?: string;\n    readonly usage?: {\n        readonly inputTokens?: number;\n        readonly outputTokens?: number;\n    };\n    readonly cost?: {\n        readonly amountUsd?: number;\n    };\n    readonly error?: {\n        readonly code?: string;\n        readonly message?: string;\n    };\n}",
+            "dist/control.d.ts#WorkerUpFrame": "type WorkerUpFrame = {\n    readonly type: 'worker_hello';\n    readonly protocol: number;\n    readonly models: readonly string[];\n    readonly capacity: number;\n} | {\n    readonly type: 'worker_event';\n    readonly turn: string;\n    readonly message: SdkMessage;\n} | {\n    readonly type: 'worker_done';\n    readonly turn: string;\n    readonly result: WorkerTurnResult;\n} | {\n    readonly type: 'worker_failed';\n    readonly turn: string;\n    readonly code: WorkerReportedFailure;\n    readonly reason: string;\n};",
+            "dist/sdk-timeline-<hash>.d.ts#SdkMessage": "type SdkMessage = WithOptionalRunIds<SDKMessage> | {\n    type: 'assistant';\n    agent_id?: string;\n    run_id?: string;\n    message: {\n        role?: 'assistant';\n        content: {\n            type: 'text';\n            text: string;\n        }[];\n    };\n};",
+            "dist/sdk-timeline-<hash>.d.ts#WithOptionalRunIds": "type WithOptionalRunIds<M> = M extends unknown ? Omit<M, 'agent_id' | 'run_id'> & {\n    agent_id?: string;\n    run_id?: string;\n} : never;"
           }
         },
         "redeemPairing": {
@@ -26958,6 +27632,40 @@
           "references": [],
           "internals": {}
         },
+        "AgentTemplateJob": {
+          "tier": "stable",
+          "declaration": "interface AgentTemplateJob {\n    readonly automation: AgentTemplateAutomation;\n    readonly job: ScheduledJob;\n    readonly disabled?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
+            "dist/job-store-<hash>.d.ts#ScheduledJob",
+            "dist/templates.d.ts#AgentTemplateAutomation",
+            "dist/templates.d.ts#AgentTemplateManifest",
+            "dist/templates.d.ts#manifestSchema"
+          ],
+          "internals": {
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}",
+            "dist/templates.d.ts#AgentTemplateAutomation": "type AgentTemplateAutomation = NonNullable<AgentTemplateManifest['automations']>[number];",
+            "dist/templates.d.ts#AgentTemplateManifest": "type AgentTemplateManifest = z.infer<typeof manifestSchema>;",
+            "dist/templates.d.ts#manifestSchema": "manifestSchema: z.ZodObject<{\n    schemaVersion: z.ZodLiteral<1>;\n    name: z.ZodString;\n    version: z.ZodOptional<z.ZodString>;\n    description: z.ZodOptional<z.ZodString>;\n    agent: z.ZodOptional<z.ZodObject<{\n        id: z.ZodOptional<z.ZodString>;\n        name: z.ZodOptional<z.ZodString>;\n        description: z.ZodOptional<z.ZodString>;\n        model: z.ZodOptional<z.ZodString>;\n    }, z.core.$strict>>;\n    files: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        source: z.ZodString;\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    skills: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    plugins: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    mcpServers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodLiteral<\"stdio\">>;\n            command: z.ZodString;\n            args: z.ZodOptional<z.ZodArray<z.ZodString>>;\n            env: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>,\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodEnum<{\n                http: \"http\";\n                sse: \"sse\";\n            }>>;\n            url: z.ZodURL;\n            headers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>\n    ]>>>;\n    automations: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        id: z.ZodString;\n        name: z.ZodString;\n        schedule: z.ZodObject<{\n            cron: z.ZodString;\n            timezone: z.ZodOptional<z.ZodString>;\n        }, z.core.$strict>;\n        message: z.ZodString;\n        enabled: z.ZodOptional<z.ZodBoolean>;\n    }, z.core.$strict>>>;\n}, z.core.$strict>"
+          }
+        },
+        "AgentTemplateJobsOptions": {
+          "tier": "stable",
+          "declaration": "interface AgentTemplateJobsOptions {\n    readonly agentId: string;\n    readonly target: ScheduleTarget;\n    readonly env: Readonly<Record<string, string | undefined>>;\n    readonly policy?: McpServersPolicy;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
+            "dist/mcp-file-<hash>.d.ts#McpServersPolicy"
+          ],
+          "internals": {
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
+            "dist/mcp-file-<hash>.d.ts#McpServersPolicy": "interface McpServersPolicy {\n    requireAbsoluteCommandPaths?: boolean;\n    requireAbsoluteCwd?: boolean;\n    allowedEnvPolicies?: readonly ('inherit-scrubbed' | 'core' | 'all')[];\n    maxTimeoutMs?: number;\n    serverName?: RegExp;\n    refuseUnknownKeys?: boolean;\n}"
+          }
+        },
         "AgentTemplateManifest": {
           "tier": "stable",
           "declaration": "type AgentTemplateManifest = z.infer<typeof manifestSchema>;",
@@ -26984,7 +27692,7 @@
         },
         "AgentTemplateRecord": {
           "tier": "stable",
-          "declaration": "interface AgentTemplateRecord {\n    readonly schemaVersion: 1;\n    readonly template: {\n        readonly name: string;\n        readonly version?: string;\n    };\n    readonly agent: {\n        readonly id: string;\n        readonly name?: string;\n        readonly description?: string;\n        readonly model?: string;\n    };\n    readonly createdAt: string;\n    readonly automations: readonly AgentTemplateAutomation[];\n}",
+          "declaration": "interface AgentTemplateRecord {\n    readonly schemaVersion: 1;\n    readonly template: {\n        readonly name: string;\n        readonly version?: string;\n    };\n    readonly agent: {\n        readonly id: string;\n        readonly name?: string;\n        readonly description?: string;\n        readonly model?: string;\n    };\n    readonly createdAt: string;\n    readonly automations: readonly AgentTemplateAutomation[];\n    readonly plugins?: readonly string[];\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
@@ -26996,6 +27704,32 @@
             "dist/templates.d.ts#AgentTemplateAutomation": "type AgentTemplateAutomation = NonNullable<AgentTemplateManifest['automations']>[number];",
             "dist/templates.d.ts#AgentTemplateManifest": "type AgentTemplateManifest = z.infer<typeof manifestSchema>;",
             "dist/templates.d.ts#manifestSchema": "manifestSchema: z.ZodObject<{\n    schemaVersion: z.ZodLiteral<1>;\n    name: z.ZodString;\n    version: z.ZodOptional<z.ZodString>;\n    description: z.ZodOptional<z.ZodString>;\n    agent: z.ZodOptional<z.ZodObject<{\n        id: z.ZodOptional<z.ZodString>;\n        name: z.ZodOptional<z.ZodString>;\n        description: z.ZodOptional<z.ZodString>;\n        model: z.ZodOptional<z.ZodString>;\n    }, z.core.$strict>>;\n    files: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        source: z.ZodString;\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    skills: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    plugins: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    mcpServers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodLiteral<\"stdio\">>;\n            command: z.ZodString;\n            args: z.ZodOptional<z.ZodArray<z.ZodString>>;\n            env: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>,\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodEnum<{\n                http: \"http\";\n                sse: \"sse\";\n            }>>;\n            url: z.ZodURL;\n            headers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>\n    ]>>>;\n    automations: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        id: z.ZodString;\n        name: z.ZodString;\n        schedule: z.ZodObject<{\n            cron: z.ZodString;\n            timezone: z.ZodOptional<z.ZodString>;\n        }, z.core.$strict>;\n        message: z.ZodString;\n        enabled: z.ZodOptional<z.ZodBoolean>;\n    }, z.core.$strict>>>;\n}, z.core.$strict>"
+          }
+        },
+        "AgentTemplateRuntime": {
+          "tier": "stable",
+          "declaration": "interface AgentTemplateRuntime {\n    readonly agentId: string;\n    readonly workspace: string;\n    readonly record: AgentTemplateRecord;\n    readonly mcpServers: McpServersMap;\n    readonly plugins: readonly string[];\n    readonly missing: readonly string[];\n    readonly jobs: readonly AgentTemplateJob[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
+            "dist/job-store-<hash>.d.ts#ScheduledJob",
+            "dist/templates.d.ts#AgentTemplateAutomation",
+            "dist/templates.d.ts#AgentTemplateJob",
+            "dist/templates.d.ts#AgentTemplateManifest",
+            "dist/templates.d.ts#AgentTemplateRecord",
+            "dist/templates.d.ts#manifestSchema",
+            "dist/types-<hash>.d.ts#McpServersMap"
+          ],
+          "internals": {
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}",
+            "dist/templates.d.ts#AgentTemplateAutomation": "type AgentTemplateAutomation = NonNullable<AgentTemplateManifest['automations']>[number];",
+            "dist/templates.d.ts#AgentTemplateJob": "interface AgentTemplateJob {\n    readonly automation: AgentTemplateAutomation;\n    readonly job: ScheduledJob;\n    readonly disabled?: string;\n}",
+            "dist/templates.d.ts#AgentTemplateManifest": "type AgentTemplateManifest = z.infer<typeof manifestSchema>;",
+            "dist/templates.d.ts#AgentTemplateRecord": "interface AgentTemplateRecord {\n    readonly schemaVersion: 1;\n    readonly template: {\n        readonly name: string;\n        readonly version?: string;\n    };\n    readonly agent: {\n        readonly id: string;\n        readonly name?: string;\n        readonly description?: string;\n        readonly model?: string;\n    };\n    readonly createdAt: string;\n    readonly automations: readonly AgentTemplateAutomation[];\n    readonly plugins?: readonly string[];\n}",
+            "dist/templates.d.ts#manifestSchema": "manifestSchema: z.ZodObject<{\n    schemaVersion: z.ZodLiteral<1>;\n    name: z.ZodString;\n    version: z.ZodOptional<z.ZodString>;\n    description: z.ZodOptional<z.ZodString>;\n    agent: z.ZodOptional<z.ZodObject<{\n        id: z.ZodOptional<z.ZodString>;\n        name: z.ZodOptional<z.ZodString>;\n        description: z.ZodOptional<z.ZodString>;\n        model: z.ZodOptional<z.ZodString>;\n    }, z.core.$strict>>;\n    files: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        source: z.ZodString;\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    skills: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    plugins: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    mcpServers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodLiteral<\"stdio\">>;\n            command: z.ZodString;\n            args: z.ZodOptional<z.ZodArray<z.ZodString>>;\n            env: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>,\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodEnum<{\n                http: \"http\";\n                sse: \"sse\";\n            }>>;\n            url: z.ZodURL;\n            headers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>\n    ]>>>;\n    automations: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        id: z.ZodString;\n        name: z.ZodString;\n        schedule: z.ZodObject<{\n            cron: z.ZodString;\n            timezone: z.ZodOptional<z.ZodString>;\n        }, z.core.$strict>;\n        message: z.ZodString;\n        enabled: z.ZodOptional<z.ZodBoolean>;\n    }, z.core.$strict>>>;\n}, z.core.$strict>",
+            "dist/types-<hash>.d.ts#McpServersMap": "type McpServersMap = Record<string, McpServerConfig>;"
           }
         },
         "MaterializeAgentTemplateOptions": {
@@ -27020,7 +27754,7 @@
           "internals": {
             "dist/templates.d.ts#AgentTemplateAutomation": "type AgentTemplateAutomation = NonNullable<AgentTemplateManifest['automations']>[number];",
             "dist/templates.d.ts#AgentTemplateManifest": "type AgentTemplateManifest = z.infer<typeof manifestSchema>;",
-            "dist/templates.d.ts#AgentTemplateRecord": "interface AgentTemplateRecord {\n    readonly schemaVersion: 1;\n    readonly template: {\n        readonly name: string;\n        readonly version?: string;\n    };\n    readonly agent: {\n        readonly id: string;\n        readonly name?: string;\n        readonly description?: string;\n        readonly model?: string;\n    };\n    readonly createdAt: string;\n    readonly automations: readonly AgentTemplateAutomation[];\n}",
+            "dist/templates.d.ts#AgentTemplateRecord": "interface AgentTemplateRecord {\n    readonly schemaVersion: 1;\n    readonly template: {\n        readonly name: string;\n        readonly version?: string;\n    };\n    readonly agent: {\n        readonly id: string;\n        readonly name?: string;\n        readonly description?: string;\n        readonly model?: string;\n    };\n    readonly createdAt: string;\n    readonly automations: readonly AgentTemplateAutomation[];\n    readonly plugins?: readonly string[];\n}",
             "dist/templates.d.ts#manifestSchema": "manifestSchema: z.ZodObject<{\n    schemaVersion: z.ZodLiteral<1>;\n    name: z.ZodString;\n    version: z.ZodOptional<z.ZodString>;\n    description: z.ZodOptional<z.ZodString>;\n    agent: z.ZodOptional<z.ZodObject<{\n        id: z.ZodOptional<z.ZodString>;\n        name: z.ZodOptional<z.ZodString>;\n        description: z.ZodOptional<z.ZodString>;\n        model: z.ZodOptional<z.ZodString>;\n    }, z.core.$strict>>;\n    files: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        source: z.ZodString;\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    skills: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    plugins: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    mcpServers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodLiteral<\"stdio\">>;\n            command: z.ZodString;\n            args: z.ZodOptional<z.ZodArray<z.ZodString>>;\n            env: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>,\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodEnum<{\n                http: \"http\";\n                sse: \"sse\";\n            }>>;\n            url: z.ZodURL;\n            headers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>\n    ]>>>;\n    automations: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        id: z.ZodString;\n        name: z.ZodString;\n        schedule: z.ZodObject<{\n            cron: z.ZodString;\n            timezone: z.ZodOptional<z.ZodString>;\n        }, z.core.$strict>;\n        message: z.ZodString;\n        enabled: z.ZodOptional<z.ZodBoolean>;\n    }, z.core.$strict>>>;\n}, z.core.$strict>"
           }
         },
@@ -27036,6 +27770,46 @@
           "internals": {
             "dist/templates.d.ts#AgentTemplateManifest": "type AgentTemplateManifest = z.infer<typeof manifestSchema>;",
             "dist/templates.d.ts#manifestSchema": "manifestSchema: z.ZodObject<{\n    schemaVersion: z.ZodLiteral<1>;\n    name: z.ZodString;\n    version: z.ZodOptional<z.ZodString>;\n    description: z.ZodOptional<z.ZodString>;\n    agent: z.ZodOptional<z.ZodObject<{\n        id: z.ZodOptional<z.ZodString>;\n        name: z.ZodOptional<z.ZodString>;\n        description: z.ZodOptional<z.ZodString>;\n        model: z.ZodOptional<z.ZodString>;\n    }, z.core.$strict>>;\n    files: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        source: z.ZodString;\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    skills: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    plugins: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    mcpServers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodLiteral<\"stdio\">>;\n            command: z.ZodString;\n            args: z.ZodOptional<z.ZodArray<z.ZodString>>;\n            env: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>,\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodEnum<{\n                http: \"http\";\n                sse: \"sse\";\n            }>>;\n            url: z.ZodURL;\n            headers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>\n    ]>>>;\n    automations: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        id: z.ZodString;\n        name: z.ZodString;\n        schedule: z.ZodObject<{\n            cron: z.ZodString;\n            timezone: z.ZodOptional<z.ZodString>;\n        }, z.core.$strict>;\n        message: z.ZodString;\n        enabled: z.ZodOptional<z.ZodBoolean>;\n    }, z.core.$strict>>>;\n}, z.core.$strict>"
+          }
+        },
+        "agentTemplateJobId": {
+          "tier": "stable",
+          "declaration": "declare function agentTemplateJobId(agentId: string, automationId: string): string;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "agentTemplateJobs": {
+          "tier": "stable",
+          "declaration": "declare function agentTemplateJobs(workspace: string, options: AgentTemplateJobsOptions): Promise<AgentTemplateRuntime | undefined>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
+            "dist/job-store-<hash>.d.ts#ScheduledJob",
+            "dist/mcp-file-<hash>.d.ts#McpServersPolicy",
+            "dist/templates.d.ts#AgentTemplateAutomation",
+            "dist/templates.d.ts#AgentTemplateJob",
+            "dist/templates.d.ts#AgentTemplateJobsOptions",
+            "dist/templates.d.ts#AgentTemplateManifest",
+            "dist/templates.d.ts#AgentTemplateRecord",
+            "dist/templates.d.ts#AgentTemplateRuntime",
+            "dist/templates.d.ts#manifestSchema",
+            "dist/types-<hash>.d.ts#McpServersMap"
+          ],
+          "internals": {
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}",
+            "dist/mcp-file-<hash>.d.ts#McpServersPolicy": "interface McpServersPolicy {\n    requireAbsoluteCommandPaths?: boolean;\n    requireAbsoluteCwd?: boolean;\n    allowedEnvPolicies?: readonly ('inherit-scrubbed' | 'core' | 'all')[];\n    maxTimeoutMs?: number;\n    serverName?: RegExp;\n    refuseUnknownKeys?: boolean;\n}",
+            "dist/templates.d.ts#AgentTemplateAutomation": "type AgentTemplateAutomation = NonNullable<AgentTemplateManifest['automations']>[number];",
+            "dist/templates.d.ts#AgentTemplateJob": "interface AgentTemplateJob {\n    readonly automation: AgentTemplateAutomation;\n    readonly job: ScheduledJob;\n    readonly disabled?: string;\n}",
+            "dist/templates.d.ts#AgentTemplateJobsOptions": "interface AgentTemplateJobsOptions {\n    readonly agentId: string;\n    readonly target: ScheduleTarget;\n    readonly env: Readonly<Record<string, string | undefined>>;\n    readonly policy?: McpServersPolicy;\n}",
+            "dist/templates.d.ts#AgentTemplateManifest": "type AgentTemplateManifest = z.infer<typeof manifestSchema>;",
+            "dist/templates.d.ts#AgentTemplateRecord": "interface AgentTemplateRecord {\n    readonly schemaVersion: 1;\n    readonly template: {\n        readonly name: string;\n        readonly version?: string;\n    };\n    readonly agent: {\n        readonly id: string;\n        readonly name?: string;\n        readonly description?: string;\n        readonly model?: string;\n    };\n    readonly createdAt: string;\n    readonly automations: readonly AgentTemplateAutomation[];\n    readonly plugins?: readonly string[];\n}",
+            "dist/templates.d.ts#AgentTemplateRuntime": "interface AgentTemplateRuntime {\n    readonly agentId: string;\n    readonly workspace: string;\n    readonly record: AgentTemplateRecord;\n    readonly mcpServers: McpServersMap;\n    readonly plugins: readonly string[];\n    readonly missing: readonly string[];\n    readonly jobs: readonly AgentTemplateJob[];\n}",
+            "dist/templates.d.ts#manifestSchema": "manifestSchema: z.ZodObject<{\n    schemaVersion: z.ZodLiteral<1>;\n    name: z.ZodString;\n    version: z.ZodOptional<z.ZodString>;\n    description: z.ZodOptional<z.ZodString>;\n    agent: z.ZodOptional<z.ZodObject<{\n        id: z.ZodOptional<z.ZodString>;\n        name: z.ZodOptional<z.ZodString>;\n        description: z.ZodOptional<z.ZodString>;\n        model: z.ZodOptional<z.ZodString>;\n    }, z.core.$strict>>;\n    files: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        source: z.ZodString;\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    skills: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    plugins: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    mcpServers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodLiteral<\"stdio\">>;\n            command: z.ZodString;\n            args: z.ZodOptional<z.ZodArray<z.ZodString>>;\n            env: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>,\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodEnum<{\n                http: \"http\";\n                sse: \"sse\";\n            }>>;\n            url: z.ZodURL;\n            headers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>\n    ]>>>;\n    automations: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        id: z.ZodString;\n        name: z.ZodString;\n        schedule: z.ZodObject<{\n            cron: z.ZodString;\n            timezone: z.ZodOptional<z.ZodString>;\n        }, z.core.$strict>;\n        message: z.ZodString;\n        enabled: z.ZodOptional<z.ZodBoolean>;\n    }, z.core.$strict>>>;\n}, z.core.$strict>",
+            "dist/types-<hash>.d.ts#McpServersMap": "type McpServersMap = Record<string, McpServerConfig>;"
           }
         },
         "loadAgentTemplate": {
@@ -27080,7 +27854,7 @@
             "dist/templates.d.ts#AgentTemplateCopy": "interface AgentTemplateCopy {\n    readonly source: string;\n    readonly path: string;\n}",
             "dist/templates.d.ts#AgentTemplateFolder": "interface AgentTemplateFolder {\n    readonly source: string;\n    readonly name: string;\n}",
             "dist/templates.d.ts#AgentTemplateManifest": "type AgentTemplateManifest = z.infer<typeof manifestSchema>;",
-            "dist/templates.d.ts#AgentTemplateRecord": "interface AgentTemplateRecord {\n    readonly schemaVersion: 1;\n    readonly template: {\n        readonly name: string;\n        readonly version?: string;\n    };\n    readonly agent: {\n        readonly id: string;\n        readonly name?: string;\n        readonly description?: string;\n        readonly model?: string;\n    };\n    readonly createdAt: string;\n    readonly automations: readonly AgentTemplateAutomation[];\n}",
+            "dist/templates.d.ts#AgentTemplateRecord": "interface AgentTemplateRecord {\n    readonly schemaVersion: 1;\n    readonly template: {\n        readonly name: string;\n        readonly version?: string;\n    };\n    readonly agent: {\n        readonly id: string;\n        readonly name?: string;\n        readonly description?: string;\n        readonly model?: string;\n    };\n    readonly createdAt: string;\n    readonly automations: readonly AgentTemplateAutomation[];\n    readonly plugins?: readonly string[];\n}",
             "dist/templates.d.ts#MaterializeAgentTemplateOptions": "interface MaterializeAgentTemplateOptions {\n    readonly workspace: string;\n    readonly agentId?: string;\n    readonly acceptPlugins?: boolean;\n    readonly now?: () => Date;\n}",
             "dist/templates.d.ts#MaterializedAgent": "interface MaterializedAgent {\n    readonly agentId: string;\n    readonly workspace: string;\n    readonly record: AgentTemplateRecord;\n    readonly files: readonly string[];\n    readonly skills: readonly string[];\n    readonly plugins: readonly string[];\n    readonly mcpServers: readonly string[];\n}",
             "dist/templates.d.ts#manifestSchema": "manifestSchema: z.ZodObject<{\n    schemaVersion: z.ZodLiteral<1>;\n    name: z.ZodString;\n    version: z.ZodOptional<z.ZodString>;\n    description: z.ZodOptional<z.ZodString>;\n    agent: z.ZodOptional<z.ZodObject<{\n        id: z.ZodOptional<z.ZodString>;\n        name: z.ZodOptional<z.ZodString>;\n        description: z.ZodOptional<z.ZodString>;\n        model: z.ZodOptional<z.ZodString>;\n    }, z.core.$strict>>;\n    files: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        source: z.ZodString;\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    skills: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    plugins: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    mcpServers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodLiteral<\"stdio\">>;\n            command: z.ZodString;\n            args: z.ZodOptional<z.ZodArray<z.ZodString>>;\n            env: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>,\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodEnum<{\n                http: \"http\";\n                sse: \"sse\";\n            }>>;\n            url: z.ZodURL;\n            headers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>\n    ]>>>;\n    automations: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        id: z.ZodString;\n        name: z.ZodString;\n        schedule: z.ZodObject<{\n            cron: z.ZodString;\n            timezone: z.ZodOptional<z.ZodString>;\n        }, z.core.$strict>;\n        message: z.ZodString;\n        enabled: z.ZodOptional<z.ZodBoolean>;\n    }, z.core.$strict>>>;\n}, z.core.$strict>"
@@ -27116,7 +27890,7 @@
           "internals": {
             "dist/templates.d.ts#AgentTemplateAutomation": "type AgentTemplateAutomation = NonNullable<AgentTemplateManifest['automations']>[number];",
             "dist/templates.d.ts#AgentTemplateManifest": "type AgentTemplateManifest = z.infer<typeof manifestSchema>;",
-            "dist/templates.d.ts#AgentTemplateRecord": "interface AgentTemplateRecord {\n    readonly schemaVersion: 1;\n    readonly template: {\n        readonly name: string;\n        readonly version?: string;\n    };\n    readonly agent: {\n        readonly id: string;\n        readonly name?: string;\n        readonly description?: string;\n        readonly model?: string;\n    };\n    readonly createdAt: string;\n    readonly automations: readonly AgentTemplateAutomation[];\n}",
+            "dist/templates.d.ts#AgentTemplateRecord": "interface AgentTemplateRecord {\n    readonly schemaVersion: 1;\n    readonly template: {\n        readonly name: string;\n        readonly version?: string;\n    };\n    readonly agent: {\n        readonly id: string;\n        readonly name?: string;\n        readonly description?: string;\n        readonly model?: string;\n    };\n    readonly createdAt: string;\n    readonly automations: readonly AgentTemplateAutomation[];\n    readonly plugins?: readonly string[];\n}",
             "dist/templates.d.ts#manifestSchema": "manifestSchema: z.ZodObject<{\n    schemaVersion: z.ZodLiteral<1>;\n    name: z.ZodString;\n    version: z.ZodOptional<z.ZodString>;\n    description: z.ZodOptional<z.ZodString>;\n    agent: z.ZodOptional<z.ZodObject<{\n        id: z.ZodOptional<z.ZodString>;\n        name: z.ZodOptional<z.ZodString>;\n        description: z.ZodOptional<z.ZodString>;\n        model: z.ZodOptional<z.ZodString>;\n    }, z.core.$strict>>;\n    files: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        source: z.ZodString;\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    skills: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    plugins: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    mcpServers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodLiteral<\"stdio\">>;\n            command: z.ZodString;\n            args: z.ZodOptional<z.ZodArray<z.ZodString>>;\n            env: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>,\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodEnum<{\n                http: \"http\";\n                sse: \"sse\";\n            }>>;\n            url: z.ZodURL;\n            headers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>\n    ]>>>;\n    automations: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        id: z.ZodString;\n        name: z.ZodString;\n        schedule: z.ZodObject<{\n            cron: z.ZodString;\n            timezone: z.ZodOptional<z.ZodString>;\n        }, z.core.$strict>;\n        message: z.ZodString;\n        enabled: z.ZodOptional<z.ZodBoolean>;\n    }, z.core.$strict>>>;\n}, z.core.$strict>"
           }
         }
@@ -28281,6 +29055,7 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
             "dist/tools.d.ts#DeepResearchReport",
             "dist/tools.d.ts#ResearchBudget",
             "dist/tools.d.ts#ResearchClaim",
@@ -28296,10 +29071,10 @@
             "dist/tools.d.ts#ResearchSource",
             "dist/tools.d.ts#ResearchStopReason",
             "dist/tools.d.ts#ResearchUsage",
-            "dist/tools.d.ts#ResolvedResearchBudget",
-            "dist/tools.d.ts#ScheduleTarget"
+            "dist/tools.d.ts#ResolvedResearchBudget"
           ],
           "internals": {
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
             "dist/tools.d.ts#DeepResearchReport": "interface DeepResearchReport {\n    readonly question: string;\n    readonly subQuestions: readonly string[];\n    readonly summary: readonly ResearchClaim[];\n    readonly sections: readonly ResearchSection[];\n    readonly gaps: readonly string[];\n    readonly sources: readonly ResearchSource[];\n    readonly markdown: string;\n    readonly usage: ResearchUsage;\n}",
             "dist/tools.d.ts#ResearchBudget": "interface ResearchBudget {\n    readonly maxSubQuestions?: number;\n    readonly maxSearches?: number;\n    readonly maxSources?: number;\n    readonly maxDurationMs?: number;\n    readonly resultsPerSearch?: number;\n    readonly maxCharsPerSource?: number;\n}",
             "dist/tools.d.ts#ResearchClaim": "interface ResearchClaim {\n    readonly text: string;\n    readonly sourceIds: readonly number[];\n    readonly evidence: readonly {\n        readonly sourceId: number;\n        readonly quote: string;\n    }[];\n}",
@@ -28315,8 +29090,7 @@
             "dist/tools.d.ts#ResearchSource": "interface ResearchSource {\n    readonly id: number;\n    readonly url: string;\n    readonly title: string;\n}",
             "dist/tools.d.ts#ResearchStopReason": "type ResearchStopReason = 'searches' | 'sources' | 'time';",
             "dist/tools.d.ts#ResearchUsage": "interface ResearchUsage {\n    readonly searches: number;\n    readonly sourcesRead: number;\n    readonly sourcesFailed: number;\n    readonly passagesRejected: number;\n    readonly claimsDropped: number;\n    readonly elapsedMs: number;\n    readonly stoppedBy: readonly ResearchStopReason[];\n}",
-            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;",
-            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}"
+            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;"
           }
         },
         "CreateResearchJobsOptions": {
@@ -28325,6 +29099,7 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
             "dist/tools.d.ts#DeepResearchReport",
             "dist/tools.d.ts#DeliverPort",
             "dist/tools.d.ts#DeliveryResult",
@@ -28343,10 +29118,10 @@
             "dist/tools.d.ts#ResearchSource",
             "dist/tools.d.ts#ResearchStopReason",
             "dist/tools.d.ts#ResearchUsage",
-            "dist/tools.d.ts#ResolvedResearchBudget",
-            "dist/tools.d.ts#ScheduleTarget"
+            "dist/tools.d.ts#ResolvedResearchBudget"
           ],
           "internals": {
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
             "dist/tools.d.ts#DeepResearchReport": "interface DeepResearchReport {\n    readonly question: string;\n    readonly subQuestions: readonly string[];\n    readonly summary: readonly ResearchClaim[];\n    readonly sections: readonly ResearchSection[];\n    readonly gaps: readonly string[];\n    readonly sources: readonly ResearchSource[];\n    readonly markdown: string;\n    readonly usage: ResearchUsage;\n}",
             "dist/tools.d.ts#DeliverPort": "type DeliverPort = (target: ScheduleTarget, text: string) => Promise<DeliveryResult>;",
             "dist/tools.d.ts#DeliveryResult": "interface DeliveryResult {\n    ok: boolean;\n    error?: {\n        code: string;\n    };\n}",
@@ -28365,8 +29140,7 @@
             "dist/tools.d.ts#ResearchSource": "interface ResearchSource {\n    readonly id: number;\n    readonly url: string;\n    readonly title: string;\n}",
             "dist/tools.d.ts#ResearchStopReason": "type ResearchStopReason = 'searches' | 'sources' | 'time';",
             "dist/tools.d.ts#ResearchUsage": "interface ResearchUsage {\n    readonly searches: number;\n    readonly sourcesRead: number;\n    readonly sourcesFailed: number;\n    readonly passagesRejected: number;\n    readonly claimsDropped: number;\n    readonly elapsedMs: number;\n    readonly stoppedBy: readonly ResearchStopReason[];\n}",
-            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;",
-            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}"
+            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;"
           }
         },
         "CreateRunVitestToolOptions": {
@@ -28383,16 +29157,16 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
+            "dist/job-store-<hash>.d.ts#ScheduledJob",
             "dist/tools.d.ts#FireOutcome",
-            "dist/tools.d.ts#ScheduleTarget",
-            "dist/tools.d.ts#ScheduledJob",
             "dist/tools.d.ts#Scheduler",
             "dist/tools.d.ts#TransientJobOptions"
           ],
           "internals": {
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}",
             "dist/tools.d.ts#FireOutcome": "type FireOutcome = 'delivered' | 'suppressed' | 'failed' | 'skipped' | 'empty' | 'undelivered' | 'cancelled';",
-            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/tools.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    createdAt: number;\n}",
             "dist/tools.d.ts#Scheduler": "interface Scheduler {\n    start(): Promise<void>;\n    stop(): Promise<void>;\n    add(job: ScheduledJob, transient?: TransientJobOptions): Promise<{\n        nextRunAt?: number;\n    }>;\n    cancel(id: string): Promise<boolean>;\n    list(): ScheduledJob[];\n    fire(id: string): Promise<FireOutcome>;\n    skipped(id: string): number;\n}",
             "dist/tools.d.ts#TransientJobOptions": "interface TransientJobOptions {\n    durable: false;\n    prompt: () => Promise<string | undefined>;\n}"
           }
@@ -28403,22 +29177,22 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
+            "dist/job-store-<hash>.d.ts#JobStore",
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
+            "dist/job-store-<hash>.d.ts#ScheduledJob",
             "dist/tools.d.ts#DeliverPort",
             "dist/tools.d.ts#DeliveryResult",
-            "dist/tools.d.ts#JobStore",
             "dist/tools.d.ts#RunPort",
-            "dist/tools.d.ts#RunResult",
-            "dist/tools.d.ts#ScheduleTarget",
-            "dist/tools.d.ts#ScheduledJob"
+            "dist/tools.d.ts#RunResult"
           ],
           "internals": {
+            "dist/job-store-<hash>.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}",
             "dist/tools.d.ts#DeliverPort": "type DeliverPort = (target: ScheduleTarget, text: string) => Promise<DeliveryResult>;",
             "dist/tools.d.ts#DeliveryResult": "interface DeliveryResult {\n    ok: boolean;\n    error?: {\n        code: string;\n    };\n}",
-            "dist/tools.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
-            "dist/tools.d.ts#RunPort": "type RunPort = (prompt: string, signal: AbortSignal) => Promise<RunResult>;",
-            "dist/tools.d.ts#RunResult": "type RunResult = {\n    ok: true;\n    text: string;\n} | {\n    ok: false;\n    error: string;\n};",
-            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/tools.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    createdAt: number;\n}"
+            "dist/tools.d.ts#RunPort": "type RunPort = (prompt: string, signal: AbortSignal, job?: ScheduledJob) => Promise<RunResult>;",
+            "dist/tools.d.ts#RunResult": "type RunResult = {\n    ok: true;\n    text: string;\n} | {\n    ok: false;\n    error: string;\n};"
           }
         },
         "CreateSearchTextToolOptions": {
@@ -28742,10 +29516,13 @@
           "declaration": "type DeliverPort = (target: ScheduleTarget, text: string) => Promise<DeliveryResult>;",
           "runtime": false,
           "deprecatedSince": null,
-          "references": ["dist/tools.d.ts#DeliveryResult", "dist/tools.d.ts#ScheduleTarget"],
+          "references": [
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
+            "dist/tools.d.ts#DeliveryResult"
+          ],
           "internals": {
-            "dist/tools.d.ts#DeliveryResult": "interface DeliveryResult {\n    ok: boolean;\n    error?: {\n        code: string;\n    };\n}",
-            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}"
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
+            "dist/tools.d.ts#DeliveryResult": "interface DeliveryResult {\n    ok: boolean;\n    error?: {\n        code: string;\n    };\n}"
           }
         },
         "DeliveryResult": {
@@ -28902,10 +29679,13 @@
           "declaration": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
           "runtime": false,
           "deprecatedSince": null,
-          "references": ["dist/tools.d.ts#ScheduleTarget", "dist/tools.d.ts#ScheduledJob"],
+          "references": [
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
+            "dist/job-store-<hash>.d.ts#ScheduledJob"
+          ],
           "internals": {
-            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/tools.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    createdAt: number;\n}"
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}"
           }
         },
         "KNOWLEDGE_ENTITY_KINDS": {
@@ -29520,6 +30300,7 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
             "dist/tools.d.ts#DeepResearchReport",
             "dist/tools.d.ts#ResearchBudget",
             "dist/tools.d.ts#ResearchClaim",
@@ -29531,10 +30312,10 @@
             "dist/tools.d.ts#ResearchSource",
             "dist/tools.d.ts#ResearchStopReason",
             "dist/tools.d.ts#ResearchUsage",
-            "dist/tools.d.ts#ResolvedResearchBudget",
-            "dist/tools.d.ts#ScheduleTarget"
+            "dist/tools.d.ts#ResolvedResearchBudget"
           ],
           "internals": {
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
             "dist/tools.d.ts#DeepResearchReport": "interface DeepResearchReport {\n    readonly question: string;\n    readonly subQuestions: readonly string[];\n    readonly summary: readonly ResearchClaim[];\n    readonly sections: readonly ResearchSection[];\n    readonly gaps: readonly string[];\n    readonly sources: readonly ResearchSource[];\n    readonly markdown: string;\n    readonly usage: ResearchUsage;\n}",
             "dist/tools.d.ts#ResearchBudget": "interface ResearchBudget {\n    readonly maxSubQuestions?: number;\n    readonly maxSearches?: number;\n    readonly maxSources?: number;\n    readonly maxDurationMs?: number;\n    readonly resultsPerSearch?: number;\n    readonly maxCharsPerSource?: number;\n}",
             "dist/tools.d.ts#ResearchClaim": "interface ResearchClaim {\n    readonly text: string;\n    readonly sourceIds: readonly number[];\n    readonly evidence: readonly {\n        readonly sourceId: number;\n        readonly quote: string;\n    }[];\n}",
@@ -29546,8 +30327,7 @@
             "dist/tools.d.ts#ResearchSource": "interface ResearchSource {\n    readonly id: number;\n    readonly url: string;\n    readonly title: string;\n}",
             "dist/tools.d.ts#ResearchStopReason": "type ResearchStopReason = 'searches' | 'sources' | 'time';",
             "dist/tools.d.ts#ResearchUsage": "interface ResearchUsage {\n    readonly searches: number;\n    readonly sourcesRead: number;\n    readonly sourcesFailed: number;\n    readonly passagesRejected: number;\n    readonly claimsDropped: number;\n    readonly elapsedMs: number;\n    readonly stoppedBy: readonly ResearchStopReason[];\n}",
-            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;",
-            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}"
+            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;"
           }
         },
         "ResearchJobDelivery": {
@@ -29564,6 +30344,7 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
             "dist/tools.d.ts#DeepResearchReport",
             "dist/tools.d.ts#ResearchBudget",
             "dist/tools.d.ts#ResearchClaim",
@@ -29576,10 +30357,10 @@
             "dist/tools.d.ts#ResearchSource",
             "dist/tools.d.ts#ResearchStopReason",
             "dist/tools.d.ts#ResearchUsage",
-            "dist/tools.d.ts#ResolvedResearchBudget",
-            "dist/tools.d.ts#ScheduleTarget"
+            "dist/tools.d.ts#ResolvedResearchBudget"
           ],
           "internals": {
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
             "dist/tools.d.ts#DeepResearchReport": "interface DeepResearchReport {\n    readonly question: string;\n    readonly subQuestions: readonly string[];\n    readonly summary: readonly ResearchClaim[];\n    readonly sections: readonly ResearchSection[];\n    readonly gaps: readonly string[];\n    readonly sources: readonly ResearchSource[];\n    readonly markdown: string;\n    readonly usage: ResearchUsage;\n}",
             "dist/tools.d.ts#ResearchBudget": "interface ResearchBudget {\n    readonly maxSubQuestions?: number;\n    readonly maxSearches?: number;\n    readonly maxSources?: number;\n    readonly maxDurationMs?: number;\n    readonly resultsPerSearch?: number;\n    readonly maxCharsPerSource?: number;\n}",
             "dist/tools.d.ts#ResearchClaim": "interface ResearchClaim {\n    readonly text: string;\n    readonly sourceIds: readonly number[];\n    readonly evidence: readonly {\n        readonly sourceId: number;\n        readonly quote: string;\n    }[];\n}",
@@ -29592,8 +30373,7 @@
             "dist/tools.d.ts#ResearchSource": "interface ResearchSource {\n    readonly id: number;\n    readonly url: string;\n    readonly title: string;\n}",
             "dist/tools.d.ts#ResearchStopReason": "type ResearchStopReason = 'searches' | 'sources' | 'time';",
             "dist/tools.d.ts#ResearchUsage": "interface ResearchUsage {\n    readonly searches: number;\n    readonly sourcesRead: number;\n    readonly sourcesFailed: number;\n    readonly passagesRejected: number;\n    readonly claimsDropped: number;\n    readonly elapsedMs: number;\n    readonly stoppedBy: readonly ResearchStopReason[];\n}",
-            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;",
-            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}"
+            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;"
           }
         },
         "ResearchJobNotFoundError": {
@@ -29619,10 +30399,13 @@
           "declaration": "interface ResearchJobRequest {\n    readonly question: string;\n    readonly budget?: ResearchBudget;\n    readonly target?: ScheduleTarget;\n    readonly requestedBy?: string;\n    readonly idempotencyKey?: string;\n}",
           "runtime": false,
           "deprecatedSince": null,
-          "references": ["dist/tools.d.ts#ResearchBudget", "dist/tools.d.ts#ScheduleTarget"],
+          "references": [
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
+            "dist/tools.d.ts#ResearchBudget"
+          ],
           "internals": {
-            "dist/tools.d.ts#ResearchBudget": "interface ResearchBudget {\n    readonly maxSubQuestions?: number;\n    readonly maxSearches?: number;\n    readonly maxSources?: number;\n    readonly maxDurationMs?: number;\n    readonly resultsPerSearch?: number;\n    readonly maxCharsPerSource?: number;\n}",
-            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}"
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
+            "dist/tools.d.ts#ResearchBudget": "interface ResearchBudget {\n    readonly maxSubQuestions?: number;\n    readonly maxSearches?: number;\n    readonly maxSources?: number;\n    readonly maxDurationMs?: number;\n    readonly resultsPerSearch?: number;\n    readonly maxCharsPerSource?: number;\n}"
           }
         },
         "ResearchJobStateError": {
@@ -29663,6 +30446,7 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
             "dist/tools.d.ts#DeepResearchReport",
             "dist/tools.d.ts#ResearchBudget",
             "dist/tools.d.ts#ResearchClaim",
@@ -29676,10 +30460,10 @@
             "dist/tools.d.ts#ResearchSource",
             "dist/tools.d.ts#ResearchStopReason",
             "dist/tools.d.ts#ResearchUsage",
-            "dist/tools.d.ts#ResolvedResearchBudget",
-            "dist/tools.d.ts#ScheduleTarget"
+            "dist/tools.d.ts#ResolvedResearchBudget"
           ],
           "internals": {
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
             "dist/tools.d.ts#DeepResearchReport": "interface DeepResearchReport {\n    readonly question: string;\n    readonly subQuestions: readonly string[];\n    readonly summary: readonly ResearchClaim[];\n    readonly sections: readonly ResearchSection[];\n    readonly gaps: readonly string[];\n    readonly sources: readonly ResearchSource[];\n    readonly markdown: string;\n    readonly usage: ResearchUsage;\n}",
             "dist/tools.d.ts#ResearchBudget": "interface ResearchBudget {\n    readonly maxSubQuestions?: number;\n    readonly maxSearches?: number;\n    readonly maxSources?: number;\n    readonly maxDurationMs?: number;\n    readonly resultsPerSearch?: number;\n    readonly maxCharsPerSource?: number;\n}",
             "dist/tools.d.ts#ResearchClaim": "interface ResearchClaim {\n    readonly text: string;\n    readonly sourceIds: readonly number[];\n    readonly evidence: readonly {\n        readonly sourceId: number;\n        readonly quote: string;\n    }[];\n}",
@@ -29693,8 +30477,7 @@
             "dist/tools.d.ts#ResearchSource": "interface ResearchSource {\n    readonly id: number;\n    readonly url: string;\n    readonly title: string;\n}",
             "dist/tools.d.ts#ResearchStopReason": "type ResearchStopReason = 'searches' | 'sources' | 'time';",
             "dist/tools.d.ts#ResearchUsage": "interface ResearchUsage {\n    readonly searches: number;\n    readonly sourcesRead: number;\n    readonly sourcesFailed: number;\n    readonly passagesRejected: number;\n    readonly claimsDropped: number;\n    readonly elapsedMs: number;\n    readonly stoppedBy: readonly ResearchStopReason[];\n}",
-            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;",
-            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}"
+            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;"
           }
         },
         "ResearchPage": {
@@ -29803,11 +30586,17 @@
         },
         "RunPort": {
           "tier": "stable",
-          "declaration": "type RunPort = (prompt: string, signal: AbortSignal) => Promise<RunResult>;",
+          "declaration": "type RunPort = (prompt: string, signal: AbortSignal, job?: ScheduledJob) => Promise<RunResult>;",
           "runtime": false,
           "deprecatedSince": null,
-          "references": ["dist/tools.d.ts#RunResult"],
+          "references": [
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
+            "dist/job-store-<hash>.d.ts#ScheduledJob",
+            "dist/tools.d.ts#RunResult"
+          ],
           "internals": {
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}",
             "dist/tools.d.ts#RunResult": "type RunResult = {\n    ok: true;\n    text: string;\n} | {\n    ok: false;\n    error: string;\n};"
           }
         },
@@ -29853,12 +30642,12 @@
         },
         "ScheduledJob": {
           "tier": "stable",
-          "declaration": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    createdAt: number;\n}",
+          "declaration": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}",
           "runtime": false,
           "deprecatedSince": null,
-          "references": ["dist/tools.d.ts#ScheduleTarget"],
+          "references": ["dist/job-store-<hash>.d.ts#ScheduleTarget"],
           "internals": {
-            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}"
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}"
           }
         },
         "Scheduler": {
@@ -29867,15 +30656,15 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
+            "dist/job-store-<hash>.d.ts#ScheduledJob",
             "dist/tools.d.ts#FireOutcome",
-            "dist/tools.d.ts#ScheduleTarget",
-            "dist/tools.d.ts#ScheduledJob",
             "dist/tools.d.ts#TransientJobOptions"
           ],
           "internals": {
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}",
             "dist/tools.d.ts#FireOutcome": "type FireOutcome = 'delivered' | 'suppressed' | 'failed' | 'skipped' | 'empty' | 'undelivered' | 'cancelled';",
-            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/tools.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    createdAt: number;\n}",
             "dist/tools.d.ts#TransientJobOptions": "interface TransientJobOptions {\n    durable: false;\n    prompt: () => Promise<string | undefined>;\n}"
           }
         },
@@ -30208,14 +30997,18 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
+            "dist/job-store-<hash>.d.ts#ScheduledJob",
             "dist/sdk-adapter-<hash>.d.ts#SdkSendOptions",
             "dist/tools.d.ts#RunPort",
             "dist/tools.d.ts#RunResult",
             "dist/tools.d.ts#ScheduledRunAgent"
           ],
           "internals": {
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}",
             "dist/sdk-adapter-<hash>.d.ts#SdkSendOptions": "type SdkSendOptions = SendOptions;",
-            "dist/tools.d.ts#RunPort": "type RunPort = (prompt: string, signal: AbortSignal) => Promise<RunResult>;",
+            "dist/tools.d.ts#RunPort": "type RunPort = (prompt: string, signal: AbortSignal, job?: ScheduledJob) => Promise<RunResult>;",
             "dist/tools.d.ts#RunResult": "type RunResult = {\n    ok: true;\n    text: string;\n} | {\n    ok: false;\n    error: string;\n};",
             "dist/tools.d.ts#ScheduledRunAgent": "interface ScheduledRunAgent {\n    send(message: string, options?: SdkSendOptions): Promise<{\n        stream?: () => AsyncIterable<unknown>;\n        wait: () => Promise<{\n            status?: string;\n            result?: string;\n            error?: {\n                message?: string;\n                code?: string;\n            };\n        }>;\n    }>;\n}"
           }
@@ -30290,14 +31083,14 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/tools.d.ts#JobStore",
-            "dist/tools.d.ts#ScheduleTarget",
-            "dist/tools.d.ts#ScheduledJob"
+            "dist/job-store-<hash>.d.ts#JobStore",
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
+            "dist/job-store-<hash>.d.ts#ScheduledJob"
           ],
           "internals": {
-            "dist/tools.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
-            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/tools.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    createdAt: number;\n}"
+            "dist/job-store-<hash>.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}"
           }
         },
         "createApplyPatchTool": {
@@ -30646,14 +31439,14 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/tools.d.ts#JobStore",
-            "dist/tools.d.ts#ScheduleTarget",
-            "dist/tools.d.ts#ScheduledJob"
+            "dist/job-store-<hash>.d.ts#JobStore",
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
+            "dist/job-store-<hash>.d.ts#ScheduledJob"
           ],
           "internals": {
-            "dist/tools.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
-            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/tools.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    createdAt: number;\n}"
+            "dist/job-store-<hash>.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}"
           }
         },
         "createKnowledgeCheckpoints": {
@@ -30876,15 +31669,15 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/tools.d.ts#JobStore",
-            "dist/tools.d.ts#ScheduleTarget",
-            "dist/tools.d.ts#ScheduledJob",
+            "dist/job-store-<hash>.d.ts#JobStore",
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
+            "dist/job-store-<hash>.d.ts#ScheduledJob",
             "dist/tools.d.ts#SqlPool"
           ],
           "internals": {
-            "dist/tools.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
-            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/tools.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}",
             "dist/tools.d.ts#SqlPool": "interface SqlPool {\n    query<R = unknown>(sql: string, params?: readonly unknown[]): Promise<{\n        rows: R[];\n    }>;\n}"
           }
         },
@@ -30910,6 +31703,7 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
             "dist/tools.d.ts#CreateResearchJobToolsOptions",
             "dist/tools.d.ts#DeepResearchReport",
             "dist/tools.d.ts#ResearchBudget",
@@ -30926,10 +31720,10 @@
             "dist/tools.d.ts#ResearchSource",
             "dist/tools.d.ts#ResearchStopReason",
             "dist/tools.d.ts#ResearchUsage",
-            "dist/tools.d.ts#ResolvedResearchBudget",
-            "dist/tools.d.ts#ScheduleTarget"
+            "dist/tools.d.ts#ResolvedResearchBudget"
           ],
           "internals": {
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
             "dist/tools.d.ts#CreateResearchJobToolsOptions": "interface CreateResearchJobToolsOptions {\n    readonly jobs: ResearchJobs;\n    readonly target?: ScheduleTarget;\n    readonly platforms?: readonly string[];\n    readonly requestedBy?: (ctx: ResearchJobToolContext | undefined) => string | undefined;\n}",
             "dist/tools.d.ts#DeepResearchReport": "interface DeepResearchReport {\n    readonly question: string;\n    readonly subQuestions: readonly string[];\n    readonly summary: readonly ResearchClaim[];\n    readonly sections: readonly ResearchSection[];\n    readonly gaps: readonly string[];\n    readonly sources: readonly ResearchSource[];\n    readonly markdown: string;\n    readonly usage: ResearchUsage;\n}",
             "dist/tools.d.ts#ResearchBudget": "interface ResearchBudget {\n    readonly maxSubQuestions?: number;\n    readonly maxSearches?: number;\n    readonly maxSources?: number;\n    readonly maxDurationMs?: number;\n    readonly resultsPerSearch?: number;\n    readonly maxCharsPerSource?: number;\n}",
@@ -30946,8 +31740,7 @@
             "dist/tools.d.ts#ResearchSource": "interface ResearchSource {\n    readonly id: number;\n    readonly url: string;\n    readonly title: string;\n}",
             "dist/tools.d.ts#ResearchStopReason": "type ResearchStopReason = 'searches' | 'sources' | 'time';",
             "dist/tools.d.ts#ResearchUsage": "interface ResearchUsage {\n    readonly searches: number;\n    readonly sourcesRead: number;\n    readonly sourcesFailed: number;\n    readonly passagesRejected: number;\n    readonly claimsDropped: number;\n    readonly elapsedMs: number;\n    readonly stoppedBy: readonly ResearchStopReason[];\n}",
-            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;",
-            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}"
+            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;"
           }
         },
         "createResearchJobs": {
@@ -30956,6 +31749,7 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
             "dist/tools.d.ts#CreateResearchJobsOptions",
             "dist/tools.d.ts#DeepResearchReport",
             "dist/tools.d.ts#DeliverPort",
@@ -30977,10 +31771,10 @@
             "dist/tools.d.ts#ResearchSource",
             "dist/tools.d.ts#ResearchStopReason",
             "dist/tools.d.ts#ResearchUsage",
-            "dist/tools.d.ts#ResolvedResearchBudget",
-            "dist/tools.d.ts#ScheduleTarget"
+            "dist/tools.d.ts#ResolvedResearchBudget"
           ],
           "internals": {
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
             "dist/tools.d.ts#CreateResearchJobsOptions": "interface CreateResearchJobsOptions {\n    readonly directory: string;\n    readonly search: WebSearchCallback;\n    readonly readSource: ResearchReadSource;\n    readonly generate: ResearchGenerate;\n    readonly budget?: ResearchBudget;\n    readonly deliver?: DeliverPort;\n    readonly maxConcurrentRuns?: number;\n    readonly maxJobs?: number;\n    readonly maxAttempts?: number;\n    readonly onEvent?: (event: ResearchJobEvent) => void;\n    readonly write?: (line: string) => void;\n    readonly now?: () => number;\n}",
             "dist/tools.d.ts#DeepResearchReport": "interface DeepResearchReport {\n    readonly question: string;\n    readonly subQuestions: readonly string[];\n    readonly summary: readonly ResearchClaim[];\n    readonly sections: readonly ResearchSection[];\n    readonly gaps: readonly string[];\n    readonly sources: readonly ResearchSource[];\n    readonly markdown: string;\n    readonly usage: ResearchUsage;\n}",
             "dist/tools.d.ts#DeliverPort": "type DeliverPort = (target: ScheduleTarget, text: string) => Promise<DeliveryResult>;",
@@ -31002,8 +31796,7 @@
             "dist/tools.d.ts#ResearchSource": "interface ResearchSource {\n    readonly id: number;\n    readonly url: string;\n    readonly title: string;\n}",
             "dist/tools.d.ts#ResearchStopReason": "type ResearchStopReason = 'searches' | 'sources' | 'time';",
             "dist/tools.d.ts#ResearchUsage": "interface ResearchUsage {\n    readonly searches: number;\n    readonly sourcesRead: number;\n    readonly sourcesFailed: number;\n    readonly passagesRejected: number;\n    readonly claimsDropped: number;\n    readonly elapsedMs: number;\n    readonly stoppedBy: readonly ResearchStopReason[];\n}",
-            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;",
-            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}"
+            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;"
           }
         },
         "createRunVitestTool": {
@@ -31020,18 +31813,18 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
+            "dist/job-store-<hash>.d.ts#ScheduledJob",
             "dist/tools.d.ts#CreateScheduleToolsOptions",
             "dist/tools.d.ts#FireOutcome",
-            "dist/tools.d.ts#ScheduleTarget",
-            "dist/tools.d.ts#ScheduledJob",
             "dist/tools.d.ts#Scheduler",
             "dist/tools.d.ts#TransientJobOptions"
           ],
           "internals": {
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}",
             "dist/tools.d.ts#CreateScheduleToolsOptions": "interface CreateScheduleToolsOptions {\n    scheduler: Scheduler;\n    platforms: readonly (string | {\n        name: string;\n        description: string;\n        channelIdHint?: string;\n    })[];\n    maxJobs?: number;\n}",
             "dist/tools.d.ts#FireOutcome": "type FireOutcome = 'delivered' | 'suppressed' | 'failed' | 'skipped' | 'empty' | 'undelivered' | 'cancelled';",
-            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/tools.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    createdAt: number;\n}",
             "dist/tools.d.ts#Scheduler": "interface Scheduler {\n    start(): Promise<void>;\n    stop(): Promise<void>;\n    add(job: ScheduledJob, transient?: TransientJobOptions): Promise<{\n        nextRunAt?: number;\n    }>;\n    cancel(id: string): Promise<boolean>;\n    list(): ScheduledJob[];\n    fire(id: string): Promise<FireOutcome>;\n    skipped(id: string): number;\n}",
             "dist/tools.d.ts#TransientJobOptions": "interface TransientJobOptions {\n    durable: false;\n    prompt: () => Promise<string | undefined>;\n}"
           }
@@ -31042,28 +31835,28 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
+            "dist/job-store-<hash>.d.ts#JobStore",
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
+            "dist/job-store-<hash>.d.ts#ScheduledJob",
             "dist/tools.d.ts#CreateSchedulerOptions",
             "dist/tools.d.ts#DeliverPort",
             "dist/tools.d.ts#DeliveryResult",
             "dist/tools.d.ts#FireOutcome",
-            "dist/tools.d.ts#JobStore",
             "dist/tools.d.ts#RunPort",
             "dist/tools.d.ts#RunResult",
-            "dist/tools.d.ts#ScheduleTarget",
-            "dist/tools.d.ts#ScheduledJob",
             "dist/tools.d.ts#Scheduler",
             "dist/tools.d.ts#TransientJobOptions"
           ],
           "internals": {
+            "dist/job-store-<hash>.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}",
             "dist/tools.d.ts#CreateSchedulerOptions": "interface CreateSchedulerOptions {\n    store: JobStore;\n    run: RunPort;\n    deliver: DeliverPort;\n    write?: (line: string) => void;\n}",
             "dist/tools.d.ts#DeliverPort": "type DeliverPort = (target: ScheduleTarget, text: string) => Promise<DeliveryResult>;",
             "dist/tools.d.ts#DeliveryResult": "interface DeliveryResult {\n    ok: boolean;\n    error?: {\n        code: string;\n    };\n}",
             "dist/tools.d.ts#FireOutcome": "type FireOutcome = 'delivered' | 'suppressed' | 'failed' | 'skipped' | 'empty' | 'undelivered' | 'cancelled';",
-            "dist/tools.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
-            "dist/tools.d.ts#RunPort": "type RunPort = (prompt: string, signal: AbortSignal) => Promise<RunResult>;",
+            "dist/tools.d.ts#RunPort": "type RunPort = (prompt: string, signal: AbortSignal, job?: ScheduledJob) => Promise<RunResult>;",
             "dist/tools.d.ts#RunResult": "type RunResult = {\n    ok: true;\n    text: string;\n} | {\n    ok: false;\n    error: string;\n};",
-            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/tools.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    createdAt: number;\n}",
             "dist/tools.d.ts#Scheduler": "interface Scheduler {\n    start(): Promise<void>;\n    stop(): Promise<void>;\n    add(job: ScheduledJob, transient?: TransientJobOptions): Promise<{\n        nextRunAt?: number;\n    }>;\n    cancel(id: string): Promise<boolean>;\n    list(): ScheduledJob[];\n    fire(id: string): Promise<FireOutcome>;\n    skipped(id: string): number;\n}",
             "dist/tools.d.ts#TransientJobOptions": "interface TransientJobOptions {\n    durable: false;\n    prompt: () => Promise<string | undefined>;\n}"
           }
@@ -31252,6 +32045,7 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
             "dist/tools.d.ts#DeepResearchReport",
             "dist/tools.d.ts#ResearchBudget",
             "dist/tools.d.ts#ResearchClaim",
@@ -31264,10 +32058,10 @@
             "dist/tools.d.ts#ResearchSource",
             "dist/tools.d.ts#ResearchStopReason",
             "dist/tools.d.ts#ResearchUsage",
-            "dist/tools.d.ts#ResolvedResearchBudget",
-            "dist/tools.d.ts#ScheduleTarget"
+            "dist/tools.d.ts#ResolvedResearchBudget"
           ],
           "internals": {
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
             "dist/tools.d.ts#DeepResearchReport": "interface DeepResearchReport {\n    readonly question: string;\n    readonly subQuestions: readonly string[];\n    readonly summary: readonly ResearchClaim[];\n    readonly sections: readonly ResearchSection[];\n    readonly gaps: readonly string[];\n    readonly sources: readonly ResearchSource[];\n    readonly markdown: string;\n    readonly usage: ResearchUsage;\n}",
             "dist/tools.d.ts#ResearchBudget": "interface ResearchBudget {\n    readonly maxSubQuestions?: number;\n    readonly maxSearches?: number;\n    readonly maxSources?: number;\n    readonly maxDurationMs?: number;\n    readonly resultsPerSearch?: number;\n    readonly maxCharsPerSource?: number;\n}",
             "dist/tools.d.ts#ResearchClaim": "interface ResearchClaim {\n    readonly text: string;\n    readonly sourceIds: readonly number[];\n    readonly evidence: readonly {\n        readonly sourceId: number;\n        readonly quote: string;\n    }[];\n}",
@@ -31280,8 +32074,7 @@
             "dist/tools.d.ts#ResearchSource": "interface ResearchSource {\n    readonly id: number;\n    readonly url: string;\n    readonly title: string;\n}",
             "dist/tools.d.ts#ResearchStopReason": "type ResearchStopReason = 'searches' | 'sources' | 'time';",
             "dist/tools.d.ts#ResearchUsage": "interface ResearchUsage {\n    readonly searches: number;\n    readonly sourcesRead: number;\n    readonly sourcesFailed: number;\n    readonly passagesRejected: number;\n    readonly claimsDropped: number;\n    readonly elapsedMs: number;\n    readonly stoppedBy: readonly ResearchStopReason[];\n}",
-            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;",
-            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}"
+            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;"
           }
         },
         "denyCatastrophicCommands": {
@@ -31298,13 +32091,13 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/tools.d.ts#ScheduleTarget",
-            "dist/tools.d.ts#ScheduledJob",
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
+            "dist/job-store-<hash>.d.ts#ScheduledJob",
             "dist/tools.d.ts#TransientJobOptions"
           ],
           "internals": {
-            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/tools.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}",
             "dist/tools.d.ts#TransientJobOptions": "interface TransientJobOptions {\n    durable: false;\n    prompt: () => Promise<string | undefined>;\n}"
           }
         },
@@ -31388,6 +32181,7 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
             "dist/tools.d.ts#DeepResearchReport",
             "dist/tools.d.ts#ResearchBudget",
             "dist/tools.d.ts#ResearchClaim",
@@ -31400,10 +32194,10 @@
             "dist/tools.d.ts#ResearchSource",
             "dist/tools.d.ts#ResearchStopReason",
             "dist/tools.d.ts#ResearchUsage",
-            "dist/tools.d.ts#ResolvedResearchBudget",
-            "dist/tools.d.ts#ScheduleTarget"
+            "dist/tools.d.ts#ResolvedResearchBudget"
           ],
           "internals": {
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
             "dist/tools.d.ts#DeepResearchReport": "interface DeepResearchReport {\n    readonly question: string;\n    readonly subQuestions: readonly string[];\n    readonly summary: readonly ResearchClaim[];\n    readonly sections: readonly ResearchSection[];\n    readonly gaps: readonly string[];\n    readonly sources: readonly ResearchSource[];\n    readonly markdown: string;\n    readonly usage: ResearchUsage;\n}",
             "dist/tools.d.ts#ResearchBudget": "interface ResearchBudget {\n    readonly maxSubQuestions?: number;\n    readonly maxSearches?: number;\n    readonly maxSources?: number;\n    readonly maxDurationMs?: number;\n    readonly resultsPerSearch?: number;\n    readonly maxCharsPerSource?: number;\n}",
             "dist/tools.d.ts#ResearchClaim": "interface ResearchClaim {\n    readonly text: string;\n    readonly sourceIds: readonly number[];\n    readonly evidence: readonly {\n        readonly sourceId: number;\n        readonly quote: string;\n    }[];\n}",
@@ -31416,8 +32210,7 @@
             "dist/tools.d.ts#ResearchSource": "interface ResearchSource {\n    readonly id: number;\n    readonly url: string;\n    readonly title: string;\n}",
             "dist/tools.d.ts#ResearchStopReason": "type ResearchStopReason = 'searches' | 'sources' | 'time';",
             "dist/tools.d.ts#ResearchUsage": "interface ResearchUsage {\n    readonly searches: number;\n    readonly sourcesRead: number;\n    readonly sourcesFailed: number;\n    readonly passagesRejected: number;\n    readonly claimsDropped: number;\n    readonly elapsedMs: number;\n    readonly stoppedBy: readonly ResearchStopReason[];\n}",
-            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;",
-            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}"
+            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;"
           }
         },
         "mergeSkillLibraryFiles": {

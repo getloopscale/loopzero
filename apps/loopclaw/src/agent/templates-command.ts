@@ -23,11 +23,12 @@ import { MAIN_AGENT } from '../routing/routing-env.js'
  * `<LOOPCLAW_STATE_DIR>/agents/<id>/workspace`, then prints the `LOOPCLAW_AGENTS` entry that adds the
  * agent. `list` shows the agents made from a template under the state directory.
  *
- * What a `LOOPCLAW_AGENTS` agent reads from that workspace today: the persona files (`SOUL.md` and
- * the other persona names) and `skills/`. The workspace also gets the template's MCP servers in
- * `.mcp.json`, its plugins under `.loopzero/plugins/` (only with `--accept-plugins`) and its
- * automations in `.loopzero/agent-template.json`; a routed chat agent loads none of those three,
- * and `create` says so when the template has them.
+ * What a `LOOPCLAW_AGENTS` agent reads from that workspace: the persona files (`SOUL.md` and the
+ * other persona names) and `skills/`, in its chat replies and its automations alike. The template's
+ * automations (`.loopzero/agent-template.json`) run on the scheduler as that agent, answering into
+ * the local inbox, with the template's MCP servers (`.mcp.json`) and the plugins accepted with
+ * `--accept-plugins` (`.loopzero/plugins/`). A routed chat reply loads neither servers nor plugins:
+ * a chat agent holds no server and loads no installed plugin. `create` says so when the template has them.
  */
 
 export interface TemplatesIo {
@@ -113,12 +114,17 @@ async function create(args: readonly string[], env: NodeJS.ProcessEnv, io: Templ
     `Add it to LOOPCLAW_AGENTS (comma-separated with the others) and route a platform to it with LOOPCLAW_ROUTES:`,
     `  LOOPCLAW_AGENTS=${made.agentId}=${made.workspace}`,
   ]
-  const unread = [
-    made.mcpServers.length > 0 ? `MCP servers (${made.mcpServers.join(', ')}) in .mcp.json` : undefined,
-    made.plugins.length > 0 ? `plugins (${made.plugins.join(', ')}) in .loopzero/plugins` : undefined,
-    made.record.automations.length > 0 ? `automations (${made.record.automations.map((automation) => automation.id).join(', ')}) in .loopzero/agent-template.json` : undefined,
+  const automationOnly = [
+    made.mcpServers.length > 0 ? `MCP servers (${made.mcpServers.join(', ')})` : undefined,
+    made.plugins.length > 0 ? `plugins (${made.plugins.join(', ')})` : undefined,
   ].filter((part): part is string => part !== undefined)
-  if (unread.length > 0) lines.push(`Written but not loaded by a routed chat agent: ${unread.join('; ')}.`)
+  const automations = made.record.automations.map((automation) => automation.id)
+  if (automations.length > 0) {
+    lines.push(`Automations (${automations.join(', ')}) run on the scheduler as this agent once LOOPCLAW_AGENTS names it; their answers go to the local inbox.`)
+  }
+  if (automationOnly.length > 0) {
+    lines.push(`Its ${automationOnly.join(' and ')} reach its automations only; a routed chat reply loads neither.`)
+  }
   if (made.record.agent.model !== undefined) lines.push(`The template suggests the model ${made.record.agent.model}; the agent runs on LOOPCLAW_MODEL.`)
   io.stdout.write(`${lines.join('\n')}\n`)
   return 0

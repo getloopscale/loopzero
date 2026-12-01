@@ -5,6 +5,7 @@ import {
   type DevicePairing,
   type SocketOutcome,
   type SocketVerdict,
+  type WorkerHub,
 } from 'loopzero-agents/control'
 import { bearerCheck, MIN_BEARER_TOKEN_LENGTH } from 'loopzero-http/guards'
 
@@ -28,6 +29,8 @@ export interface ControlSocketOptions {
    * bearer token, and only an owner socket can issue a setup code or approve a device.
    */
   readonly devices?: DevicePairing
+  /** Worker turn dispatch (OC-134): an approved device's socket may connect as a worker of this hub. */
+  readonly workers?: WorkerHub
 }
 
 /** What the listener holds of the socket server: the clients it must end before closing. */
@@ -60,8 +63,13 @@ export function bindControlSocket(server: Server, options: ControlSocketOptions,
   const authorize = (authorization: string | undefined): boolean | SocketVerdict => {
     if (isOwner(authorization)) return { owner: true }
     if (devices?.accepts(authorization) !== true) return false
-    const id = devices.deviceIdFor(authorization)
-    return { owner: false, revoked: (close) => devices.onRevoke((revoked) => revoked === id && close()) }
+    const device = devices.deviceFor(authorization)
+    const id = device?.id
+    return {
+      owner: false,
+      ...(device === undefined ? {} : { device }),
+      revoked: (close) => devices.onRevoke((revoked) => revoked === id && close()),
+    }
   }
   return attachControlSocket(server, {
     authorize,
@@ -75,5 +83,6 @@ export function bindControlSocket(server: Server, options: ControlSocketOptions,
     log: (line) => stderr(`loopclaw: ${line}`),
     ...(options.sessions === undefined ? {} : { sessions: options.sessions }),
     ...(devices === undefined ? {} : { devices }),
+    ...(options.workers === undefined ? {} : { workers: options.workers }),
   })
 }

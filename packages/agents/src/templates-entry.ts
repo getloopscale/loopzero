@@ -28,3 +28,10 @@ export {
   type MaterializeAgentTemplateOptions,
   type MaterializedAgent,
 } from './templates/materialize-template.js'
+export {
+  agentTemplateJobId,
+  agentTemplateJobs,
+  type AgentTemplateJob,
+  type AgentTemplateJobsOptions,
+  type AgentTemplateRuntime,
+} from './templates/template-jobs.js'

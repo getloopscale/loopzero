@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs'
-import { parseEnv } from 'node:util'
+import { InstanceConfigIncludeError } from './errors.js'
+import { readInstanceFile } from './include.js'
 
 import type { InstanceKey } from './index.js'
 
@@ -15,12 +15,9 @@ export interface ReloadResult {
   accepted: Readonly<Record<string, string>>
 }
 
-export function readSnapshot(path: string): Record<string, string> {
-  const out: Record<string, string> = {}
-  for (const [k, v] of Object.entries(parseEnv(readFileSync(path, 'utf8')))) {
-    if (v !== undefined) out[k] = v
-  }
-  return out
+/** The keys of `path` and of every file it includes; `files` receives each file reached, even on a throw. */
+export function readSnapshot(path: string, files?: string[]): Record<string, string> {
+  return readInstanceFile(path, files).values
 }
 
 type Lookup = Readonly<Record<string, string | undefined>>
@@ -64,6 +61,7 @@ export function reloadInstanceConfig(
     candidate: Readonly<NodeJS.ProcessEnv>,
     successor: Readonly<NodeJS.ProcessEnv>,
   ) => void,
+  files?: string[],
 ): ReloadResult {
   const refuse = (reason: string): ReloadResult => ({
     result: { kind: 'refused', reason },
@@ -71,9 +69,12 @@ export function reloadInstanceConfig(
   })
   let next: Lookup
   try {
-    next = readSnapshot(path)
-  } catch {
-    return refuse(`cannot read ${path}`)
+    next = readSnapshot(path, files)
+  } catch (error) {
+    // An include error names the file and line of the include and never a value.
+    return refuse(
+      error instanceof InstanceConfigIncludeError ? error.message : `cannot read ${path}`,
+    )
   }
   const before: Lookup = previous
   const applied: string[] = []

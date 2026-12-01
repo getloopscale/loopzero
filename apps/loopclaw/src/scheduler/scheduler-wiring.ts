@@ -15,11 +15,14 @@ import {
 } from 'loopzero-agents/tools'
 import { gatewayDeliverPort } from 'loopzero-gateway-agent'
 import type { CustomTool } from 'loopzero-sdk'
+import type { AgentTemplateRuntime } from 'loopzero-agents/templates'
+import { mcpSecretValues } from 'loopzero-agents/bridge'
 
 import { createContainer } from '../agent-container.js'
 import type { TurnAgent } from '../agent-port.js'
 import { maskSecrets } from 'loopzero-gateway'
 import type { ChannelLoop } from '../channels/channel-loop.js'
+import type { AgentProfile } from '../routing/routing-env.js'
 import { type AgentToolOptions, workerToolOptions } from '../tools/tool-registry.js'
 import type { ToolSettings } from '../tools/tool-settings.js'
 import { createInboxTool, INBOX_PLATFORM, inboxFile, ScheduleInbox } from './schedule-inbox.js'
@@ -37,8 +40,11 @@ export function loadScheduleStore(workspace: string): JobStore {
   return createJobStore(scheduleFile(workspace))
 }
 
-/** Builds one agent from tool options: the start's worker factory. */
-export type BuildRunAgent = (toolOptions: AgentToolOptions) => TurnAgent | Promise<TurnAgent>
+/**
+ * Builds one agent from tool options: the start's worker factory. `identity` names the agent a
+ * template automation runs as (OC-130); absent, the instance's own.
+ */
+export type BuildRunAgent = (toolOptions: AgentToolOptions, identity?: AgentProfile) => TurnAgent | Promise<TurnAgent>
 
 /**
  * A scheduled run's agent options: the read-only worker's, which hold no schedule tool, so a
@@ -52,11 +58,26 @@ function runAgentToolOptions(tools: ToolSettings): AgentToolOptions {
  * Run one prompt on a fresh worker agent inside its own request boundary, which disposes it. A run
  * that ends `error` or `cancelled`, or with no answer, is a failure naming its status or code.
  */
-function createRunPort(buildRunAgent: BuildRunAgent, tools: ToolSettings): RunPort {
+function createRunPort(buildRunAgent: BuildRunAgent, tools: ToolSettings, agents: ReadonlyMap<string, AgentTemplateRuntime>): RunPort {
   const { withAgent } = createContainer<TurnAgent>({
     factory: () => buildRunAgent(runAgentToolOptions(tools)),
   })
-  return agentRunPort((work) => withAgent((agent) => work(agent)))
+  const own = agentRunPort((work) => withAgent((agent) => work(agent)))
+  return (prompt, signal, job) => {
+    if (job?.agent === undefined) return own(prompt, signal)
+    const runtime = agents.get(job.agent)
+    if (runtime === undefined) return Promise.resolve({ ok: false, error: `agent ${job.agent} is not a template agent of LOOPCLAW_AGENTS` })
+    // A template automation (OC-130): the worker's read-only tools, plus the agent's own MCP servers,
+    // and its persona, skills and accepted plugins through `identity`. A chat agent never gets these.
+    const { withAgent: withTemplateAgent } = createContainer<TurnAgent>({
+      factory: () =>
+        buildRunAgent(
+          { ...runAgentToolOptions(tools), mcpServers: { ...runtime.mcpServers } },
+          { id: runtime.agentId, workspace: runtime.workspace },
+        ),
+    })
+    return agentRunPort((work) => withTemplateAgent((agent) => work(agent)))(prompt, signal)
+  }
 }
 
 /**
@@ -110,6 +131,8 @@ export interface WireSchedulerOptions {
   readonly write: (line: string) => void
   /** The configured values masked out of every delivered answer (OC-90). */
   readonly secrets?: readonly string[]
+  /** The template agents whose automations `start()` schedules (OC-130), read when it runs. */
+  readonly agentAutomations?: () => Promise<readonly AgentTemplateRuntime[]>
 }
 
 export interface RunningScheduler {
@@ -132,7 +155,9 @@ export interface RunningScheduler {
  * can hand the tools to its `/control` agents while its own start is still synchronous.
  */
 export function wireScheduler(options: WireSchedulerOptions): RunningScheduler {
-  const secrets = options.secrets ?? []
+  // Grows at start by the template agents' MCP env and header values, which their answers must not show.
+  const secrets = [...(options.secrets ?? [])]
+  const templateAgents = new Map<string, AgentTemplateRuntime>()
   const inbox =
     options.workspace === undefined
       ? undefined
@@ -140,12 +165,32 @@ export function wireScheduler(options: WireSchedulerOptions): RunningScheduler {
   const deliver = createDeliverPort(options.loop, secrets, inbox)
   const scheduler = createScheduler({
     store: options.store,
-    run: createRunPort(options.buildRunAgent, options.tools),
+    run: createRunPort(options.buildRunAgent, options.tools, templateAgents),
     deliver,
     write: options.write,
   })
   const { heartbeat } = options
   let stopped = false
+  /**
+   * Each template automation, scheduled as its agent, or named with why it is not: declared
+   * disabled, a requirement missing (OpenClaw's Add creates such jobs disabled too), or no inbox to
+   * answer into. They are kept out of the store: the agent's workspace is their source, re-read at each start.
+   */
+  const addAgentAutomations = async (): Promise<void> => {
+    for (const runtime of (await options.agentAutomations?.()) ?? []) {
+      templateAgents.set(runtime.agentId, runtime)
+      secrets.push(...mcpSecretValues(runtime.mcpServers))
+      for (const { job, disabled } of runtime.jobs) {
+        const reason = disabled ?? (inbox === undefined ? 'there is no local inbox to answer into (no workspace)' : undefined)
+        if (reason !== undefined) {
+          options.write(`scheduler: automation ${job.id} of agent ${runtime.agentId} is disabled: ${reason}`)
+          continue
+        }
+        await scheduler.add(job, { durable: false, prompt: () => Promise.resolve(job.prompt) })
+        options.write(`scheduler: automation ${job.id} of agent ${runtime.agentId} scheduled (${job.cron})`)
+      }
+    }
+  }
   return {
     scheduler,
     deliver,
@@ -169,6 +214,8 @@ export function wireScheduler(options: WireSchedulerOptions): RunningScheduler {
         }
         await scheduler.add(job, { durable: false, prompt: transient.prompt })
       }
+      await addAgentAutomations()
+      if (stopped) return
       await scheduler.start()
       options.write(
         `scheduler: ${String(options.store.list().length)} jobs, heartbeat ${heartbeat === undefined ? 'off' : 'on'}`,

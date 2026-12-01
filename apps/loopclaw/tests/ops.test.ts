@@ -158,7 +158,7 @@ describe('self-restart on a start-only change (B-716)', () => {
 
 describe('doctor, status and logs (OC-95, OC-96)', () => {
   it('doctor exits 0 on a sound configuration', async () => {
-    const { h } = configured(`LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\n`)
+    const { h } = configured(`LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\nLOOPCLAW_PORT="0"\n`)
     expect(await runCli(['doctor'], h.io)).toBe(0)
   })
 
@@ -181,7 +181,7 @@ describe('doctor, status and logs (OC-95, OC-96)', () => {
   })
 
   it('doctor --fix narrows the file mode and creates the state directory, leaving the secret as it was', async () => {
-    const text = `LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\n`
+    const text = `LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\nLOOPCLAW_PORT="0"\n`
     const { h, path } = configured(text)
     const state = join(h.io.homeDir, 'state', 'loopclaw')
     h.io.env.LOOPCLAW_STATE_DIR = state
@@ -214,18 +214,54 @@ describe('doctor, status and logs (OC-95, OC-96)', () => {
     expect(await runCli(['doctor'], h.io)).toBe(3)
     expect(h.stdout()).toContain('policy no-open-dm: LOOPCLAW_DM_POLICY')
     const ok = configured(
-      `LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\nLOOPCLAW_DM_POLICY="pairing"\n`,
+      `LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\nLOOPCLAW_DM_POLICY="pairing"\nLOOPCLAW_PORT="0"\n`,
     )
     writeFileSync(join(dirname(ok.path), 'policy.json'), readFileSync(policy))
     expect(await runCli(['doctor'], ok.h.io)).toBe(0)
   })
 
   it('doctor reports warnings without failing and prints no credential', async () => {
-    const { h, path } = configured(`LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\n`)
+    const { h, path } = configured(`LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\nLOOPCLAW_PORT="0"\n`)
     chmodSync(path, 0o644)
     expect(await runCli(['doctor'], h.io)).toBe(0)
     expect(h.stdout()).toContain('SA-001')
     expect(h.stdout()).not.toContain(KEY)
+  })
+
+  it('doctor fails naming each setting the start refuses, never its value', async () => {
+    const refused: ReadonlyArray<readonly [string, string]> = [
+      ['LOOPCLAW_THINKING="loud"\nLOOPCLAW_PORT="0"', 'LOOPCLAW_THINKING'],
+      ['LOOPCLAW_PORT="99999"', 'LOOPCLAW_PORT'],
+      ['LOOPCLAW_CONTROL_TOKEN="short-control-token"\nLOOPCLAW_PORT="0"', 'LOOPCLAW_CONTROL_TOKEN'],
+    ]
+    for (const [lines, variable] of refused) {
+      const { h } = configured(`LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\n${lines}\n`)
+      expect(await runCli(['doctor'], h.io), variable).toBe(3)
+      expect(h.stdout(), variable).toContain(`✗ settings: ${variable}`)
+      expect(h.stdout()).not.toContain('short-control-token')
+    }
+  })
+
+  it('status counts an instance answering /health on the configured port as running, with no service installed', async () => {
+    const server = createServer((request, response) => {
+      response.writeHead(request.url === '/health' ? 200 : 404).end('{"status":"ok"}')
+    })
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+    const port = (server.address() as AddressInfo).port
+    const notInstalled = (): Promise<{ code: number; stdout: string; stderr: string }> =>
+      Promise.resolve({ code: 3, stdout: '', stderr: '' })
+    try {
+      const up = configured(`LOOPCLAW_MODEL="m1"\nLOOPZERO_API_KEY="${KEY}"\nLOOPCLAW_PORT="${port}"\n`)
+      up.h.useRunner(notInstalled)
+      expect(await runCli(['status'], up.h.io)).toBe(0)
+      expect(up.h.stdout()).toContain(`running: http://127.0.0.1:${port}/health answers\n`)
+    } finally {
+      await new Promise((resolve) => server.close(resolve))
+    }
+    const down = configured(`LOOPCLAW_MODEL="m1"\nLOOPZERO_API_KEY="${KEY}"\nLOOPCLAW_PORT="${port}"\n`)
+    down.h.useRunner(notInstalled)
+    expect(await runCli(['status'], down.h.io)).not.toBe(0)
+    expect(down.h.stdout()).toContain(`running: nothing answers http://127.0.0.1:${port}/health`)
   })
 
   it('doctor refuses an unknown flag', async () => {

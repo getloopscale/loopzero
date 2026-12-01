@@ -28,6 +28,11 @@ export interface ScheduledJob {
   target: ScheduleTarget
   /** The last run's answer, carried into the next run's prompt. */
   previousOutput?: string
+  /**
+   * The agent the job runs as, an id the host resolves to that agent's workspace and tools (an agent
+   * made from a template). Absent: the host's own agent.
+   */
+  agent?: string
   createdAt: number
 }
 
@@ -161,7 +166,7 @@ export function readJob(source: string, raw: unknown, label: string): ScheduledJ
   if (!isRecord(target)) return fail('has no target')
   if (!isNonEmptyString(target.platform)) fail('has no target.platform')
   if (!isNonEmptyString(target.channelId)) fail('has no target.channelId')
-  for (const key of ['name', 'timezone', 'previousOutput'] as const) {
+  for (const key of ['name', 'timezone', 'previousOutput', 'agent'] as const) {
     if (raw[key] !== undefined && typeof raw[key] !== 'string')
       fail(`has a ${key} that is not a string`)
   }

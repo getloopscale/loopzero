@@ -120,7 +120,7 @@ const USAGE = `usage: loopclaw <command>
   loopclaw audit [--run <id>]
                             the exec decision ledger: each command, whether it ran, who approved it and when; exit 1 when empty
   loopclaw doctor [--fix]   check the configuration offline (--fix: file modes, missing state directory); exit 3 on a failed check, never printing a value
-  loopclaw status           the instance, its model and channels, and whether the service runs; exit 3 when it does not
+  loopclaw status           the instance, its model and channels, whether an instance answers on LOOPCLAW_PORT, and whether the service runs; exit 3 when neither does
   loopclaw channels         each chat platform: configured, or the variables it still needs; exit 3 when none is configured
   loopclaw triage [--out <dir>]
                             write a sanitized diagnostics archive (.tar.gz) and a prompt for a coding agent; no secret value is written
@@ -157,6 +157,9 @@ const USAGE = `usage: loopclaw <command>
   loopclaw state port --to <postgres url> [--force]
                             copy the stores that have a schema (scheduled jobs) to PostgreSQL; refuses a target holding rows unless --force; keeps the source
   loopclaw whatsapp login   link WhatsApp Web by QR (LOOPCLAW_WHATSAPP_BACKEND=baileys; needs the baileys package installed); exit 1 if not linked
+  loopclaw login [openai] [--force] | login status | logout
+                            sign in to a ChatGPT Plus/Pro plan by device code for LOOPCLAW_MODEL=openai-chatgpt/<model>;
+                            status prints the stored login without a token (exit 3 when none); logout removes it
   loopclaw tui [--session <id>]
                             the terminal UI on the running instance, with the token and port from the configuration file
   loopclaw mcp              serve LoopClaw's tools as an MCP server on stdin/stdout (claude mcp add loopclaw -- loopclaw mcp)
@@ -197,8 +200,9 @@ const USAGE = `usage: loopclaw <command>
   loopclaw infer list | model run --prompt <text> [--model <id>] | model list | embedding create --text <t>...
                | image generate --prompt <text> --output <file> | web search --query <text> [--limit <n>]
                             headless inference; prints one JSON envelope ({"version":1,"ok":...}); exit 0, 1 on failure, 2 on usage
-  loopclaw worker pair <control url> <setup code> [--name <n>] [--inference worker|gateway] | run <message> | status
-                            pair this device as a worker; with inference worker its model calls run here and log in worker.log
+  loopclaw worker pair <control url> <setup code> [--name <n>] [--inference worker|gateway] | run <message> | serve | status
+                            pair this device as a worker; with inference worker its model calls run here and log in worker.log;
+                            serve runs whole chat turns the gateway sends (LOOPCLAW_AGENT_WORKERS) on this device's model
   loopclaw call <number> --message <text>
                             place an outbound phone call through Twilio that says the message; <number> must be E.164 and listed in LOOPCLAW_VOICE_CALL_ALLOWED_NUMBERS
   loopclaw --help           this text
@@ -590,6 +594,8 @@ const COMMANDS: Readonly<Record<string, Command>> = {
   path: (args, io) => pathCommand(args, io),
   qa: async (args, io) => (await import('./qa/qa-command.js')).qaCommand(args, io),
   whatsapp: whatsappCommand,
+  login: async (args, io) => (await import('./agent/login-command.js')).loginCommand(args, io),
+  logout: async (args, io) => (await import('./agent/login-command.js')).logoutCommand(args, io),
   tui: tuiCommand,
   'mcp-relay': (args, io) => mcpRelayCommand(args, io),
   mcp: async (args, io) => {

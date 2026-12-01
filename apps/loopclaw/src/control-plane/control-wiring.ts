@@ -1,4 +1,4 @@
-import { createDevicePairing, type DevicePairing } from 'loopzero-agents/control'
+import { createDevicePairing, type DevicePairing, type WorkerHub } from 'loopzero-agents/control'
 
 import type { TurnAgent } from '../agent-port.js'
 import { createControlSessions } from './control-sessions.js'
@@ -20,8 +20,10 @@ export function controlOptions(
   secrets: readonly string[] = [],
   devices?: DevicePairing,
   model?: string,
+  workers?: WorkerHub,
 ): ControlSocketOptions {
   return {
+    ...(workers === undefined ? {} : { workers }),
     token,
     runTurn: createTurnRunner(withAgent, secrets, model),
     sessions: createControlSessions({ build, report, secrets, ...(model === undefined ? {} : { model }) }),

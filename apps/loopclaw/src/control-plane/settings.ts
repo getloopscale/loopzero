@@ -1,15 +1,21 @@
 import {
   CredentialNotFoundError,
   isSubscriptionRoute,
+  ProviderKeyMismatchError,
   resolveAgentCredential,
   type CredentialProviderDescriptor as ProviderDescriptor,
 } from 'loopzero-agents/auth'
+import { parseModelId } from 'loopzero-sdk/models'
+import { getProviderProfile, listProviders } from 'loopzero-sdk/providers'
 
 import { parseThinkingLevel } from '../agent/create-agent.js'
 import { customProviderOf, parseCustomProviders } from '../agent/custom-providers.js'
 import { readSurfaceToken } from './bearer.js'
 import { type BindEnvironment, parseListenerPort, resolveControlHost } from './bind.js'
 import { LoopClawConfigError } from './errors.js'
+
+/** The SDK's provider profile, as `loopzero-sdk/providers` returns it. */
+type ProviderProfile = NonNullable<ReturnType<typeof getProviderProfile>>
 
 /** Everything the control plane reads from its environment, read once at start. */
 export interface ControlPlaneSettings {
@@ -25,13 +31,62 @@ export interface ControlPlaneSettings {
 
 const KEYLESS_MODEL_KEY = 'local'
 
-/** The providers the SDK reaches on this machine: Ollama (`OLLAMA_HOST`) and LM Studio (`LMSTUDIO_HOST`). */
-const LOCAL_PROVIDERS: ReadonlySet<string> = new Set(['ollama', 'lmstudio'])
+/**
+ * The SDK's profile of the provider a model id names (`anthropic/claude-…` names `anthropic`, the
+ * `muse/` alias names `meta`), or `undefined` when the first segment is no provider the SDK knows.
+ */
+function routeProfileOf(model: string): ProviderProfile | undefined {
+  const { provider } = parseModelId(model)
+  return provider === undefined ? undefined : getProviderProfile(provider)
+}
 
-/** Whether `model` names a provider served on this machine, as in `ollama/<model>`. */
-function isLocalRoute(model: string): boolean {
-  const separator = model.indexOf('/')
-  return separator > 0 && LOCAL_PROVIDERS.has(model.slice(0, separator))
+/**
+ * Whether the route takes no credential at all: a model served on this machine (Ollama, LM Studio,
+ * llama.cpp) or Muse (`meta/`, OC-120), which signs in through the local `muse` CLI. The SDK's
+ * profile says so with `authType: 'none'`.
+ */
+function isKeylessRoute(profile: ProviderProfile | undefined): boolean {
+  return profile?.authType === 'none'
+}
+
+/** Variable names that hold a secret, as opposed to an endpoint or an account id the profile also lists. */
+const SECRET_VARIABLE = /^AWS_BEARER_TOKEN_|(_API_KEY|_KEY|_TOKEN|_SECRET)$/
+
+/**
+ * The variables that may hold the key of an API-key provider, in the profile's order. The same two
+ * rules as the SDK's `resolveProviderCredential`, which is async and so cannot serve this sync
+ * start: only secret-shaped names, and never another provider's primary key (openrouter lists
+ * `OPENAI_API_KEY` as a compatibility fallback, and that key is OpenAI's).
+ */
+function routeKeyVariables(profile: ProviderProfile): string[] {
+  if (profile.authType !== 'api_key') return []
+  const foreign = new Set(listProviders().filter((other) => other.name !== profile.name).map((other) => other.envVars[0]))
+  foreign.delete(profile.envVars[0])
+  return profile.envVars.filter((name) => SECRET_VARIABLE.test(name) && !foreign.has(name))
+}
+
+/**
+ * The key of the route's own provider (OC-44): `ANTHROPIC_API_KEY` for `anthropic/…`, `HF_TOKEN`
+ * for `huggingface/…`. Resolved by the framework, which refuses a key whose shape belongs to
+ * another vendor; that refusal names the variable and never the value.
+ */
+function routeKey(env: BindEnvironment, profile: ProviderProfile, variables: readonly string[]): string | undefined {
+  const routeEnv = Object.fromEntries(variables.map((name) => [name, nonBlank(env[name])]))
+  try {
+    return resolveAgentCredential({
+      env: routeEnv,
+      providers: variables.map((name, priority) => ({ name: profile.name, envKey: name, priority })),
+      declaredProviderEnvVar: 'LOOPCLAW_NO_PROVIDER_PIN',
+    }).apiKey
+  } catch (error) {
+    if (error instanceof CredentialNotFoundError) return undefined
+    if (error instanceof ProviderKeyMismatchError) {
+      throw new LoopClawConfigError(`${error.where} does not hold a ${profile.name} key: ${error.message}`, {
+        variable: error.where,
+      })
+    }
+    throw error
+  }
 }
 
 /** The default route's keys, in order; any key shape, as before (no `keyPrefix`). */
@@ -39,6 +94,9 @@ const DEFAULT_KEY_PROVIDERS: readonly ProviderDescriptor[] = [
   { name: 'loopzero', envKey: 'LOOPZERO_API_KEY', priority: 0, custom: true },
   { name: 'openrouter', envKey: 'OPENROUTER_API_KEY', priority: 1, custom: true },
 ]
+
+/** The variables the shared key comes from, already read before a route's own key is looked for. */
+const SHARED_KEY_VARIABLES: ReadonlySet<string> = new Set(DEFAULT_KEY_PROVIDERS.map((provider) => provider.envKey))
 
 function nonBlank(value: string | undefined): string | undefined {
   const trimmed = value?.trim()
@@ -101,16 +159,27 @@ function requireModelKey(env: BindEnvironment): {
   // is the SDK's keyless sentinel: it builds the agent and never reaches a provider as a credential.
   if (isSubscriptionRoute(model))
     return { model, modelKey: resolveModelKey(env) ?? KEYLESS_MODEL_KEY }
-  // A model served on this machine takes no key, and a cloud key is never sent to it.
-  if (isLocalRoute(model)) return { model, modelKey: KEYLESS_MODEL_KEY }
-  const modelKey = resolveModelKey(env)
-  if (modelKey === undefined) {
+  const profile = routeProfileOf(model)
+  // A model served on this machine, or Muse, takes no key, and a cloud key is never sent to it.
+  if (isKeylessRoute(profile)) return { model, modelKey: KEYLESS_MODEL_KEY }
+  // LOOPZERO_API_KEY and OPENROUTER_API_KEY stay first, as documented: an OpenRouter key serves an
+  // `anthropic/…` id on OpenRouter, and a key also present for the vendor must not reroute it.
+  const sharedKey = resolveModelKey(env)
+  if (sharedKey !== undefined) return { model, modelKey: sharedKey }
+  const variables = profile === undefined ? [] : routeKeyVariables(profile).filter((name) => !SHARED_KEY_VARIABLES.has(name))
+  const ownKey = profile === undefined ? undefined : routeKey(env, profile, variables)
+  if (ownKey !== undefined) return { model, modelKey: ownKey }
+  const [ownVariable] = variables
+  if (ownVariable === undefined) {
     // `variable` names the preferred of the two; the message names both.
     throw new LoopClawConfigError('set LOOPZERO_API_KEY or OPENROUTER_API_KEY to the model key', {
       variable: 'LOOPZERO_API_KEY',
     })
   }
-  return { model, modelKey }
+  throw new LoopClawConfigError(
+    `set ${variables.join(' or ')} to the ${profile?.name ?? ''} key the "${model}" route needs, or LOOPZERO_API_KEY or OPENROUTER_API_KEY to a shared model key`,
+    { variable: ownVariable },
+  )
 }
 
 /** Several keys of one provider, which the SDK rotates between when one is throttled, out of credit or refused. */

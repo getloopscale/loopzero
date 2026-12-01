@@ -17,7 +17,7 @@ import { parseFallbackModels, parseThinkingLevel } from '../agent/create-agent.j
 import { parseApprovedHooks } from '../agent/hook-approval.js'
 import { readAgentGuidance, withAgentGuidance } from '../agent/agent-guidance.js'
 import { runAdvisorFor } from '../agent/run-advisor.js'
-import { MAIN_AGENT } from '../routing/routing-env.js'
+import { MAIN_AGENT, type AgentProfile } from '../routing/routing-env.js'
 import { creativeSkillDirs } from '../skills/creative.js'
 import { agentTelemetry, readTelemetrySettings } from '../telemetry/otel.js'
 import type { AgentToolOptions } from '../tools/tool-registry.js'
@@ -224,12 +224,14 @@ export function createAgentFactory(
   imported?: AgentImport,
   /** `custodian`: the owner's `/control` agent also gets the custodian skills; workers and other agents never do. */
   { custodian = false }: { readonly custodian?: boolean } = {},
-): (toolOptions?: AgentToolOptions) => Promise<TurnAgent> {
+): (toolOptions?: AgentToolOptions, identity?: AgentProfile) => Promise<TurnAgent> {
   // Read once, when the factory is made at start (OC-124): every turn gets the same snapshot.
   const guidance = readAgentGuidance(env)
   // Read once at start too: LOOPCLAW_ADVISOR=on gives every agent built here its own advisor (OC-123).
   const withRunAdvisor = runAdvisorFor(env)
-  return async (toolOptions) => {
+  // `identity`: the agent a scheduled automation of a template agent runs as (OC-130): its workspace's
+  // persona, skills and accepted plugins in place of the instance's. Never a chat agent's.
+  return async (toolOptions, identity) => {
     const { model, modelKey, keyPool } = requireModel(env)
     // A `/control` turn's transcript goes to a temp directory removed on dispose, unless LOOPCLAW_TRANSCRIPTS=on.
     const transient = isIncognito(env) || !keepsTranscripts(env)
@@ -240,19 +242,21 @@ export function createAgentFactory(
       ...(keyPool === undefined ? {} : { keyPool }),
       approvedHooks: parseApprovedHooks(env),
       providers: customProviderPlugins(parseCustomProviders(env)),
-      ...skillsDirOf(env),
-      ...(custodian ? { custodian: true } : {}),
+      ...skillsDirOf(env, [], identity?.workspace ?? env.LOOPCLAW_WORKSPACE?.trim()),
+      ...(custodian && identity === undefined ? { custodian: true } : {}),
       ...thinkingOf(env),
       ...agentTelemetry(readTelemetrySettings(env)),
       ...(toolOptions === undefined ? {} : { toolOptions }),
       // Installed plugins reach only the owner's `/control` agent, never a chat agent (OC-75).
-      ...(env.LOOPCLAW_PLUGIN_WORKSPACE === undefined || env.LOOPCLAW_PLUGIN_WORKSPACE === ''
-        ? {}
-        : { pluginWorkspace: env.LOOPCLAW_PLUGIN_WORKSPACE }),
+      ...(identity !== undefined
+        ? { pluginWorkspace: identity.workspace }
+        : env.LOOPCLAW_PLUGIN_WORKSPACE === undefined || env.LOOPCLAW_PLUGIN_WORKSPACE === ''
+          ? {}
+          : { pluginWorkspace: env.LOOPCLAW_PLUGIN_WORKSPACE }),
       ...(imported === undefined ? {} : { imported }),
     }))
     // The owner's `/control` agent is the same assistant as the chat one, so it opens with the same persona files (OC-55).
-    const workspace = env.LOOPCLAW_WORKSPACE?.trim() ?? ''
+    const workspace = identity?.workspace ?? env.LOOPCLAW_WORKSPACE?.trim() ?? ''
     const persona = workspace === '' ? '' : readPersonaPrompt(workspace)
     const withOwnPersona =
       persona === ''
@@ -267,7 +271,7 @@ export function createAgentFactory(
     const withPersona =
       guidance === undefined
         ? withOwnPersona
-        : { ...withOwnPersona, systemPrompt: withAgentGuidance(guidance, withOwnPersona.systemPrompt, MAIN_AGENT) }
+        : { ...withOwnPersona, systemPrompt: withAgentGuidance(guidance, withOwnPersona.systemPrompt, identity?.id ?? MAIN_AGENT) }
     const agent = await create(
       withModelFallback(
         env,

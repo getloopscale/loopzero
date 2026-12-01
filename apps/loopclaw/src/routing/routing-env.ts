@@ -83,16 +83,11 @@ function bad(variable: string, detail: string): LoopClawConfigError {
 }
 
 /**
- * `LOOPCLAW_AGENTS=work=/abs/workspace,family=/abs/other` names the extra agents (each with its own
- * workspace, so its own persona files); `LOOPCLAW_ROUTES=matrix:@peer=work,slack=family` binds a
- * platform, or one peer (sender) of it, to an agent. Returns undefined when no route is set.
+ * The extra agents `LOOPCLAW_AGENTS` names (`<id>=<absolute workspace>`, comma-separated), whether
+ * or not a route reaches them: a template agent's automations run without one (OC-130).
  */
-export function readAgentRouter(env: Env, mainWorkspace: string): AgentRouter | undefined {
-  const routeEntries = entries(env.LOOPCLAW_ROUTES)
-  const claws = clawRouting(env)
-  if (routeEntries.length === 0 && claws.routes.length === 0) return undefined
-  const agents: AgentProfile[] = [{ id: MAIN_AGENT, workspace: mainWorkspace }]
-  for (const entry of entries(env.LOOPCLAW_AGENTS)) {
+export function readNamedAgents(env: Env): AgentProfile[] {
+  return entries(env.LOOPCLAW_AGENTS).map((entry) => {
     const at = entry.indexOf('=')
     const id = entry.slice(0, at).trim()
     const workspace = entry.slice(at + 1).trim()
@@ -102,8 +97,20 @@ export function readAgentRouter(env: Env, mainWorkspace: string): AgentRouter | 
         'must be <id>=<absolute workspace> pairs separated by commas; the id is not "main"',
       )
     }
-    agents.push({ id, workspace })
-  }
+    return { id, workspace }
+  })
+}
+
+/**
+ * `LOOPCLAW_AGENTS=work=/abs/workspace,family=/abs/other` names the extra agents (each with its own
+ * workspace, so its own persona files); `LOOPCLAW_ROUTES=matrix:@peer=work,slack=family` binds a
+ * platform, or one peer (sender) of it, to an agent. Returns undefined when no route is set.
+ */
+export function readAgentRouter(env: Env, mainWorkspace: string): AgentRouter | undefined {
+  const routeEntries = entries(env.LOOPCLAW_ROUTES)
+  const claws = clawRouting(env)
+  if (routeEntries.length === 0 && claws.routes.length === 0) return undefined
+  const agents: AgentProfile[] = [{ id: MAIN_AGENT, workspace: mainWorkspace }, ...readNamedAgents(env)]
   for (const claw of claws.agents) {
     if (agents.some((agent) => agent.id === claw.id))
       throw bad('LOOPCLAW_AGENTS', `names ${claw.id}, which an installed claw already uses`)

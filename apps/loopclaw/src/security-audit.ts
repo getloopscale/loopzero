@@ -17,17 +17,20 @@ export interface Finding {
   readonly id: string
   readonly message: string
   readonly fixable: boolean
+  /** The file or directory a mode finding (SA-001, SA-002) is about: the configuration file, a file it includes, or a directory of either. */
+  readonly path?: string
 }
 
 const MIN_TOKEN_LENGTH = 32
 
 type Env = Readonly<Record<string, string | undefined>>
 
+/** The modes of the configuration file, of every file it includes, and of LoopClaw's own directories among theirs. */
 function fileFindings(path: string): Finding[] {
   return loopclawConfig.audit(path).map((found) =>
     found.id === 'file-mode'
-      ? { id: 'SA-001', fixable: true, message: `${path} is readable beyond its owner (mode ${found.mode.toString(8)}); it holds the model key and tokens, and should be 600` }
-      : { id: 'SA-002', fixable: true, message: `${found.path} is open beyond its owner (mode ${found.mode.toString(8)}); it should be 700` },
+      ? { id: 'SA-001', fixable: true, path: found.path, message: `${found.path} is readable beyond its owner (mode ${found.mode.toString(8)}); it holds the model key and tokens, and should be 600` }
+      : { id: 'SA-002', fixable: true, path: found.path, message: `${found.path} is open beyond its owner (mode ${found.mode.toString(8)}); it should be 700` },
   )
 }
 
@@ -64,15 +67,20 @@ export function auditConfiguration(env: Env, homeDir: string): Finding[] {
   return [...fileFindings(path), ...settingFindings(merged), ...tokenFindings(merged)]
 }
 
-/** Applies each fixable finding and returns the ids it fixed; the path is the file the findings were read from. */
+/**
+ * Applies each fixable finding and returns the id of each one fixed; a finding without its own `path`
+ * is about the configuration file at `path` or its directory.
+ */
 export function fixFindings(findings: readonly Finding[], path: string): string[] {
-  const byId = { 'SA-001': { id: 'file-mode', path }, 'SA-002': { id: 'directory-mode', path: dirname(path) } } as const
-  const wanted = findings.flatMap((finding) => {
-    const target = finding.fixable ? byId[finding.id as keyof typeof byId] : undefined
-    return target === undefined ? [] : [{ ...target, mode: 0, fixable: true as const }]
+  const modeIds = { 'SA-001': 'file-mode', 'SA-002': 'directory-mode' } as const
+  const defaults = { 'SA-001': path, 'SA-002': dirname(path) } as const
+  const targets = findings.flatMap((finding) => {
+    if (!finding.fixable || !Object.hasOwn(modeIds, finding.id)) return []
+    const id = finding.id as keyof typeof modeIds
+    return [{ finding, target: { id: modeIds[id], path: finding.path ?? defaults[id], mode: 0, fixable: true as const } }]
   })
-  const fixed = loopclawConfig.fix(wanted)
-  return findings.filter((finding) => fixed.some((done) => done.id === byId[finding.id as keyof typeof byId]?.id)).map((finding) => finding.id)
+  const fixed = loopclawConfig.fix(targets.map(({ target }) => target))
+  return targets.filter(({ target }) => fixed.includes(target)).map(({ finding }) => finding.id)
 }
 
 /** The `security` subcommand: exit 0 when nothing is left to report, 3 when findings remain. */
@@ -88,7 +96,8 @@ export function securityCommand(
   const path = configurationPath({ ...io.env }, io.homeDir)
   const fixed = flags.includes('--fix') ? fixFindings(findings, path) : []
   for (const id of fixed) io.stdout.write(`fixed ${id}\n`)
-  const remaining = findings.filter((finding) => !fixed.includes(finding.id))
+  // One id can stand for several files (the configuration and the files it includes), so what is left is read again.
+  const remaining = fixed.length === 0 ? findings : auditConfiguration(io.env, io.homeDir)
   for (const finding of remaining) io.stdout.write(`${finding.id}${finding.fixable ? ' (fixable with --fix)' : ''}: ${finding.message}\n`)
   return Promise.resolve(remaining.length === 0 ? 0 : 3)
 }
