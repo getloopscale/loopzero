@@ -141,6 +141,18 @@
       "types": "./dist/foreign-setup.d.ts",
       "import": "./dist/foreign-setup.js"
     },
+    "./advisor": {
+      "types": "./dist/advisor.d.ts",
+      "import": "./dist/advisor.js"
+    },
+    "./templates": {
+      "types": "./dist/templates.d.ts",
+      "import": "./dist/templates.js"
+    },
+    "./custodian": {
+      "types": "./dist/custodian.d.ts",
+      "import": "./dist/custodian.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [

@@ -14,6 +14,7 @@ import { createProgressGate } from './progress.js'
 import { AgentTurnError, createAgentHandler } from 'loopzero-gateway-agent'
 import type { AgentLease, BroadcastGroups, RunningTurn } from 'loopzero-gateway-agent'
 import { type GoalSettings, GOAL_USAGE_REPLY, runGoal } from './goal-command.js'
+import { sessionShareCommand, type ShareCommandAccess } from '../sessions/session-share.js'
 import type { SessionLease } from '../sessions/session-agents.js'
 import type { TurnProgress } from '../sessions/session-features.js'
 import { formatUsageFooter, formatUsageLine, usageOf } from '../usage/turn-usage.js'
@@ -126,6 +127,8 @@ export interface ReplyHandlerOptions {
   readonly conversationCommands?: Omit<ConversationCommandOptions, 'secrets' | 'conversation'> & {
     readonly conversation?: Omit<ConversationAccess, 'busy'>
   }
+  /** `/share` (OC-149) with `LOOPCLAW_SESSION_SHARE=on`; without it, `/share` is an ordinary message. */
+  readonly sessionShare?: ShareCommandAccess
 }
 
 export interface ReplyUsageOptions {
@@ -556,6 +559,13 @@ function channelCommands(options: ReplyHandlerOptions, broadcast: BroadcastGroup
         secrets: options.secrets ?? [],
       }),
     )
+  }
+  if (options.sessionShare !== undefined) {
+    const failShare = async (c: ChannelCommandContext, text: string, error: unknown): Promise<never> => {
+      await send(c.ctx, { text, format: 'plain' }, { failed: true, error })
+      throw error
+    }
+    definitions.push(sessionShareCommand<ChannelCommandContext>(say, failShare, options.sessionShare))
   }
   return createCommandRegistry<ChannelCommandContext>(definitions, CHANNEL_ROUTING)
 }

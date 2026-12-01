@@ -166,8 +166,14 @@ import {
 import { createWebchatRoutes, type WebchatOverview } from './webchat/routes.js'
 import { webchatTurnFor } from './webchat/session-commands.js'
 import { isGranted, visitorAccessOn, visitorsPath } from './webchat/visitors.js'
+import {
+  cloudflareVisitorsConfigured,
+  openCloudflareVisitorAccess,
+  startCloudflareVisitorSweeper,
+} from './webchat/cloudflare-visitors.js'
 import { configuredVoiceReplies, withVoiceReplies } from './voice/voice-replies.js'
 import { readFastModel } from './agent/fast-model.js'
+import { type LoopClawSessionShare, openLoopClawSessionShare, readSessionShareSettings, sessionShareFirst } from './sessions/session-share.js'
 
 export {
   createContainer,
@@ -263,6 +269,8 @@ export interface LoopClawOptions {
   readonly ownerChatAgent?: ChatSessionsOptions['ownerChatAgent']
   /** The in-process synthetic platform (`LOOPCLAW_SYNTHETIC_CHANNEL=on`, OC-161), started with the others. */
   readonly syntheticChannel?: SyntheticChannel
+  /** `LOOPCLAW_SESSION_SHARE=on` (OC-149): the share store `/share` publishes to. */
+  readonly sessionShare?: LoopClawSessionShare
 }
 
 export interface ComposedLoopClaw {
@@ -545,6 +553,9 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
           },
           isOwner: chat.isOwner,
         },
+        ...(options.sessionShare === undefined
+          ? {}
+          : { sessionShare: { share: options.sessionShare, read: chat.conversation, keyOf: chat.keyOf, isOwner: chat.isOwner } }),
         inspect: {
           isOwner: chat.isOwner,
           skills: chat.skills,
@@ -1023,7 +1034,10 @@ async function startComposed(
   // A bad platform setting throws here, before the pairing file is read or anything is installed.
   resolvePlatforms(options.env)
   const pairing = pairingStoreFor(policy)
-  const browserAccess = openBrowserAccess(options.env, policy, settings.webchatToken !== undefined)
+  // One lookup for paired devices and pairing browsers; a bad database stops the start here (OC-129, OC-152).
+  const geoDb = options.env?.LOOPCLAW_GEOIP_DB?.trim() || undefined
+  const cityOf = geoDb === undefined ? undefined : loadCityLookup(geoDb)
+  const browserAccess = openBrowserAccess(options.env, policy, settings.webchatToken !== undefined, cityOf)
   const portals = openPortals(options.env, { host: settings.host, port: settings.port, token: settings.controlToken }, stderr)
   // First, once every setting is checked: the line holds a label and a directory, never a secret.
   const instance = announceInstance(options.instance, stderr, options.importedLine)
@@ -1096,7 +1110,22 @@ async function startComposed(
       heartbeat === undefined
         ? {}
         : { heartbeat: heartbeatJob(sessionSettings.workspace, heartbeat) }
-    const reportJob = teamReportJob(options.env, platforms)
+    // OC-149: `/share` links and the receiving endpoint, kept in the state directory.
+    const shareSettings = readSessionShareSettings(options.env)
+    const sessionShare =
+      shareSettings === undefined
+        ? undefined
+        : openLoopClawSessionShare(shareSettings, {
+            stateDir: policy.stateDir ?? join(sessionSettings.workspace, '.loopclaw'),
+            secrets: secretValues,
+            write: stderr,
+          })
+    // OC-150: a fresh tool-less model writes the summary; the scheduler's delivery (read per report) sends it.
+    const reportJob = teamReportJob(options.env, platforms, {
+      summarize: freshModelAnswer(options.env),
+      deliver: (target, text) => scheduler().deliver(target, text),
+      write: stderr,
+    })
     const teamReport = reportJob === undefined ? {} : { teamReport: reportJob }
     const relayDir = join(sessionSettings.workspace, '.loopclaw')
     const relayState =
@@ -1134,6 +1163,7 @@ async function startComposed(
         composeLoopClaw({
           ...options,
           chatLoops: () => chatLoops,
+          ...(sessionShare === undefined ? {} : { sessionShare }),
           ...(userWorkflows === undefined ? {} : { workflowResume: userWorkflows.resume }),
           acp,
           policy,
@@ -1264,6 +1294,17 @@ async function startComposed(
         (running) => running.stop(),
       )
     }
+    // OC-151: an expired Cloudflare visitor grant leaves the Access policy within a minute.
+    if (cloudflareVisitorsConfigured(options.env)) {
+      host.service(
+        'visitor expiry',
+        async () => {
+          const visitors = await openCloudflareVisitorAccess(options.env)
+          return visitors === undefined ? undefined : startCloudflareVisitorSweeper(visitors, stderr)
+        },
+        (running) => running?.stop(),
+      )
+    }
     await host.start()
     composed = app()
     scheduled = scheduler()
@@ -1314,7 +1355,6 @@ async function startComposed(
     if (syntheticChannel !== undefined) stderr(`loopclaw: synthetic channel on (/synthetic, /qa-lab${qa?.scenariosFile === undefined ? '' : `, scenarios ${qa.scenariosFile}`})`)
     if (adminRpc) stderr('loopclaw: admin RPC on (POST /api/v1/admin/rpc)')
     const listen = options.listen ?? listenControlPlane
-    const geoDb = options.env?.LOOPCLAW_GEOIP_DB?.trim() || undefined
     serving = listen({
       handler: serveHandler(
         composed.router,
@@ -1340,7 +1380,7 @@ async function startComposed(
           browserAccess,
         ), portals, browserAccess?.access, settings.controlToken),
         devices,
-        browsersFirst(settings.controlToken, browserAccess?.access, portalsFirst(settings.controlToken, portals, rpcFirst(settings.controlToken, devices, qaAndAdmin))),
+        browsersFirst(settings.controlToken, browserAccess?.access, portalsFirst(settings.controlToken, portals, rpcFirst(settings.controlToken, devices, sessionShareFirst(sessionShare, qaAndAdmin)))),
         a2a.token === undefined
           ? undefined
           : a2aRoute({
@@ -1351,7 +1391,7 @@ async function startComposed(
               write: stderr,
             }),
         relayHandler,
-        geoDb === undefined ? undefined : loadCityLookup(geoDb),
+        cityOf,
       ),
       port: settings.port,
       host: settings.host,

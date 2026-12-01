@@ -5,7 +5,11 @@ import type { Writable } from 'node:stream'
 
 import { atomicWriteJson, withFileLock } from 'loopzero-sdk/persistence'
 
+import type { VisitorAccess } from 'loopzero-host/visitor-access'
+
 import { UsageError } from '../cli-args.js'
+import { loadConfiguration } from '../config-file.js'
+import { withCloudflareVisitors } from './cloudflare-visitors.js'
 
 /**
  * Expiring visitor grants for WebChat (OC-143). A reverse proxy such as Cloudflare Access
@@ -75,10 +79,35 @@ export interface VisitorsIo {
   readonly env: NodeJS.ProcessEnv
   readonly homeDir: string
   readonly stdout: Writable
+  /** For the Cloudflare API calls. Default: the global `fetch`. */
+  readonly fetch?: typeof fetch
 }
 
-const USAGE = 'loopclaw visitors: expected grant <email> --for <30m|12h|7d> | revoke <email> | list'
+const USAGE =
+  'loopclaw visitors: expected grant <email> --for <30m|12h|7d> [--note <text>] | revoke <email> | list'
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+/** `--for <duration>` (required) and `--note <text>` (optional), in either order. */
+function grantFlags(rest: readonly string[]): { for: string; note?: string } {
+  const found: Record<string, string> = {}
+  for (let i = 0; i < rest.length; i += 2) {
+    const flag = rest[i]
+    const text = rest[i + 1]
+    if ((flag !== '--for' && flag !== '--note') || text === undefined || flag in found)
+      throw new UsageError(USAGE)
+    found[flag] = text
+  }
+  const duration = found['--for']
+  if (duration === undefined) throw new UsageError(USAGE)
+  return { for: duration, ...(found['--note'] === undefined ? {} : { note: found['--note'] }) }
+}
+
+/** Run `work` on the Cloudflare visitor access when it is configured (OC-151); `undefined` otherwise. */
+function withCloudflare<R>(io: VisitorsIo, work: (access: VisitorAccess) => Promise<R>): Promise<R | undefined> {
+  const env: NodeJS.ProcessEnv = { ...io.env }
+  loadConfiguration(env, io.homeDir)
+  return withCloudflareVisitors(env, io.homeDir, io.fetch, work)
+}
 
 export async function visitorsCommand(
   args: readonly string[],
@@ -101,6 +130,7 @@ export async function visitorsCommand(
   const who = normalize(email)
   if (verb === 'revoke') {
     if (rest.length > 0) throw new UsageError(USAGE)
+    await withCloudflare(io, (access) => access.revoke(who))
     // Read, change and write as one step per file, so two commands never start from the same old grants.
     mkdirSync(dirname(file), { recursive: true })
     await withFileLock(resolve(file), async () => {
@@ -112,8 +142,13 @@ export async function visitorsCommand(
     return 0
   }
   if (verb === 'grant') {
-    if (rest.length !== 2 || rest[0] !== '--for') throw new UsageError(USAGE)
-    const until = now + parseDuration(rest[1] ?? '')
+    const flags = grantFlags(rest)
+    const ttlMs = parseDuration(flags.for)
+    const until = now + ttlMs
+    // OC-151: with Cloudflare configured, the email enters the Access policy first; a refusal stops here.
+    const granted = await withCloudflare(io, (access) =>
+      access.grant({ email: who, ttlMs, ...(flags.note === undefined ? {} : { note: flags.note }) }),
+    )
     mkdirSync(dirname(file), { recursive: true })
     await withFileLock(resolve(file), async () => {
       const grants = { ...readGrants(file) }
@@ -122,6 +157,7 @@ export async function visitorsCommand(
       await writeGrants(file, grants)
     })
     io.stdout.write(`granted ${who} until ${new Date(until).toISOString()}\n`)
+    if (granted !== undefined) io.stdout.write(`\nInvitation to send:\n${granted.invitation}\n`)
     return 0
   }
   throw new UsageError(USAGE)

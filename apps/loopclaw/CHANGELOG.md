@@ -131,6 +131,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The scheduled team report (`LOOPCLAW_TEAM_REPORT`) is built from GitHub activity and, optionally, a Discord channel, with the model writing only its summary instead of running an agent turn. It takes several repositories and `LOOPCLAW_TEAM_REPORT_PERIOD` (`daily`, `weekly` or `monthly`).
 - `sessions list|show|export|share|resume` read transcripts through `readThreadHistoryFile` and `threadToUIMessages` from `loopzero-agents/session` instead of staging a copy in a temporary directory. Output is unchanged: `export` still prints text only, and the message count still counts each assistant record (#2753).
 - The `computer` tool is `createComputerTool` and the framebuffer reader is `readXwdHeader` from `loopzero-sdk-tools` 0.34.0; the app's own `xwd.ts` is gone and only the screenshot describer stays. Behaviour that changes: `left_click` needs both `x` and `y` (a click at the pointer is no longer offered), failures are plain `Error`s reading `computer <action>: ...`, and a pointer action answers `<action> done; pointer at ...` (#2697).
 
@@ -251,6 +252,12 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `/share` and `/share revoke` give an owner a read-only public link to a conversation, and `/api/v1/shared-sessions` receives session snapshots, with `LOOPCLAW_SESSION_SHARE=on`.
+- `loopclaw visitors grant <email> --for <time> --note <text>` also lets the email through Cloudflare Access when `CLOUDFLARE_API_TOKEN` and the Access settings are present; expired visitors are removed automatically.
+- `LOOPCLAW_GEOIP_DB` takes an MMDB city database, and a pairing browser is labelled with the city it connected from.
+- `LOOPCLAW_ADVISOR=on` also reviews the tool loops of the `/control` agent and its workers.
+- `loopclaw templates validate|create|list` creates an agent workspace for `LOOPCLAW_AGENTS` from an `AGENT.md` template.
+- The custodian playbooks of the `/control` agent come from `loopzero-agents/custodian`, with seven new ones: rotate-credential, upgrade-loopclaw, manage-plugin, create-agent, configure-search, restore-backup and incident-response.
 - A scheduled job can target the local `inbox` platform, so an instance with no chat platform can schedule: the answer is stored under the workspace (latest 100, secrets masked) and a `/control` agent reads it with the new `read_schedule_inbox` tool. (#1153)
 - An HTTP MCP server in `LOOPCLAW_EXTERNAL_TOOLS` may carry `auth` with an `oauth` block: a test against a local MCP server that requires a bearer shows `loopzero-sdk` 5.17.0 sends the stored OAuth token on `tools/list`, so the refusal that named 5.11.0 (B-680) is lifted. An `auth` without `oauth` is still refused, as the SDK refuses it. `auth.CLIENT_SECRET` is refused: 5.17.0 never sends it to the token endpoint. Not run against a real OAuth server. (#1783)
 - An MCP server's event can start an automation: with `LOOPCLAW_MCP_EVENTS_REPLY_TO=<platform>:<channel>`, LoopClaw subscribes (`events/subscribe`, Streamable HTTP, per-subscription HMAC callbacks) to the HTTP servers of `LOOPCLAW_EXTERNAL_TOOLS`, posts "event received" to that chat and then the outcome of one tool-less run that treats the event as untrusted input. Optional `LOOPCLAW_MCP_EVENTS_SERVERS`, `_CALLBACK_ORIGIN` (a public HTTPS origin), `_HOST`, `_PORT`, `_TYPES`, `_INSTRUCTIONS`. Needs `loopzero-sdk` 5.17.0 (raised, with the root override). Run against a local fake MCP server only, not a real events-profile server. (OC-115, #1545)

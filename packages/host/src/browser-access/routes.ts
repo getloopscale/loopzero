@@ -36,6 +36,13 @@ export interface BrowserAccessOptions {
   readonly secureCookie?: boolean | 'auto'
   /** Epoch milliseconds, for a cookie's `Max-Age`; pass the clock the session store uses. */
   readonly now?: () => number
+  /**
+   * A coarse place for the client that sent `request` (`Lisbon, Portugal`), appended to a pairing
+   * request's label as `from <place>`, so the owner approving a code and the session list show where
+   * the browser connected from. `undefined` leaves the label as it is. Build it from
+   * `loopzero-host/geolocation` and the request's peer address.
+   */
+  readonly placeOf?: (request: Request) => string | undefined
 }
 
 /** The paths `createBrowserAccess` answers, spelled once for the page and the tests. */
@@ -205,7 +212,9 @@ export function createBrowserAccess(options: BrowserAccessOptions): BrowserAcces
     const held = cookieValue(request, pairingCookie)
     if (held !== undefined) active.cancel(held)
     try {
-      const started = active.request(describeBrowser(request.headers.get('user-agent')))
+      const place = options.placeOf?.(request)
+      const browser = describeBrowser(request.headers.get('user-agent'))
+      const started = active.request(place === undefined ? browser : `${browser} from ${place}`)
       return json(
         201,
         { code: started.code, expiresAt: started.expiresAt },

@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-host/session-share`: sanitized read-only session snapshots, expiring and revocable public links with a script-free transcript page, and a bearer-guarded endpoint that receives snapshots into a catalog filtered by person.
+- `loopzero-host/team-reports`: daily, weekly, monthly or rolling activity reports from GitHub and Discord, with a summary from an injected model call, rendered as Markdown.
+- `loopzero-host/geolocation`: a coarse city for a client IP from a local MMDB city database, with an LRU cache and typed errors; `createBrowserAccess` takes `placeOf` to label a pairing browser with it.
+- `loopzero-host/visitor-access`: time-boxed visitor access through a Cloudflare Access email policy, with an invitation text and an expiry sweeper.
+- `loopzero-agents/advisor`: `createAdvisor()` reviews a run on the session's own model when a tool call fails twice or every 15 tool calls, at most twice per run, and appends a short correction to the next tool result; each review reports tokens and cost.
+- `loopzero-agents/templates`: `loadAgentTemplate()` checks an `AGENT.md` template folder, with an `AgentTemplateError` naming the file and field, and `materializeAgentTemplate()` writes an agent workspace from it.
+- `loopzero-agents/custodian`: versioned operational playbooks offered only to a designated system agent.
 - `loopzero-host/portals` shows an owner's local dev server in their browser through an authenticated reverse proxy: HTTP with streamed bodies and WebSocket upgrades, loopback ports from an allowlist or named targets only, a one-time sign-in link exchanged for an HttpOnly cookie, the app credential never forwarded, and no CONNECT. It ships an admin route, a browser launch route and the `portal` tool.
 - `loopzero-host/models` exports the recommended models: an ordered list with provider, id, OpenRouter id, purposes and the date it was curated.
 - `loopzero-host/infer` is the generic half of a headless `infer` command: dispatch by family and action, a versioned JSON envelope, typed error codes and exit codes, with `model.run`, `model.list`, `embedding.create`, `image.generate` and `web.search`.

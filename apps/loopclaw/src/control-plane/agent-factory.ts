@@ -16,6 +16,7 @@ import type {
 import { parseFallbackModels, parseThinkingLevel } from '../agent/create-agent.js'
 import { parseApprovedHooks } from '../agent/hook-approval.js'
 import { readAgentGuidance, withAgentGuidance } from '../agent/agent-guidance.js'
+import { runAdvisorFor } from '../agent/run-advisor.js'
 import { MAIN_AGENT } from '../routing/routing-env.js'
 import { creativeSkillDirs } from '../skills/creative.js'
 import { agentTelemetry, readTelemetrySettings } from '../telemetry/otel.js'
@@ -226,15 +227,16 @@ export function createAgentFactory(
 ): (toolOptions?: AgentToolOptions) => Promise<TurnAgent> {
   // Read once, when the factory is made at start (OC-124): every turn gets the same snapshot.
   const guidance = readAgentGuidance(env)
+  // Read once at start too: LOOPCLAW_ADVISOR=on gives every agent built here its own advisor (OC-123).
+  const withRunAdvisor = runAdvisorFor(env)
   return async (toolOptions) => {
     const { model, modelKey, keyPool } = requireModel(env)
     // A `/control` turn's transcript goes to a temp directory removed on dispose, unless LOOPCLAW_TRANSCRIPTS=on.
     const transient = isIncognito(env) || !keepsTranscripts(env)
     const dir = transient ? join(tmpdir(), `loopclaw-incognito-${randomUUID()}`) : undefined
-    const options = loopClawAgentOptions({
+    const options = withRunAdvisor(loopClawAgentOptions({
       model,
       apiKey: modelKey,
-    ...(keyPool === undefined ? {} : { keyPool }),
       ...(keyPool === undefined ? {} : { keyPool }),
       approvedHooks: parseApprovedHooks(env),
       providers: customProviderPlugins(parseCustomProviders(env)),
@@ -248,7 +250,7 @@ export function createAgentFactory(
         ? {}
         : { pluginWorkspace: env.LOOPCLAW_PLUGIN_WORKSPACE }),
       ...(imported === undefined ? {} : { imported }),
-    })
+    }))
     // The owner's `/control` agent is the same assistant as the chat one, so it opens with the same persona files (OC-55).
     const workspace = env.LOOPCLAW_WORKSPACE?.trim() ?? ''
     const persona = workspace === '' ? '' : readPersonaPrompt(workspace)

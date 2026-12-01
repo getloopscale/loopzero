@@ -11,7 +11,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-1874 export(s) across 31 entry point(s).
+1921 export(s) across 34 entry point(s).
 
 Measured against `loopzero-sdk@0.1.2`.
 
@@ -2043,3 +2043,65 @@ Measured against `loopzero-sdk@0.1.2`.
 | `ReadForeignSetupOptions` | type |
 | `StoredForeignImport` | type |
 | `UntranslatedEntry` | type |
+
+## `loopzero-agents/advisor`
+
+| Symbol | Kind |
+|---|---|
+| `AdvisorConfigError` | value |
+| `buildReviewPrompt` | value |
+| `CORRECTION_MAX_WORDS` | value |
+| `createAdvisor` | value |
+| `readVerdict` | value |
+| `Advisor` | type |
+| `AdvisorModel` | type |
+| `AdvisorModelAnswer` | type |
+| `AdvisorOptions` | type |
+| `AdvisorOutcome` | type |
+| `AdvisorReview` | type |
+| `AdvisorReviewRequest` | type |
+| `AdvisorToolStep` | type |
+| `AdvisorTotals` | type |
+| `AdvisorTrigger` | type |
+| `AdvisorVerdict` | type |
+| `CostBreakdown` | type |
+| `TokenUsage` | type |
+
+## `loopzero-agents/templates`
+
+| Symbol | Kind |
+|---|---|
+| `AGENT_TEMPLATE_LIMITS` | value |
+| `AGENT_TEMPLATE_MANIFEST` | value |
+| `AGENT_TEMPLATE_RECORD` | value |
+| `AGENT_TEMPLATE_SCHEMA_VERSION` | value |
+| `AgentTemplateError` | value |
+| `loadAgentTemplate` | value |
+| `materializeAgentTemplate` | value |
+| `parseAgentManifest` | value |
+| `readAgentTemplateRecord` | value |
+| `AgentTemplate` | type |
+| `AgentTemplateAutomation` | type |
+| `AgentTemplateCopy` | type |
+| `AgentTemplateErrorReason` | type |
+| `AgentTemplateFolder` | type |
+| `AgentTemplateManifest` | type |
+| `AgentTemplateMcpServer` | type |
+| `AgentTemplateRecord` | type |
+| `MaterializeAgentTemplateOptions` | type |
+| `MaterializedAgent` | type |
+| `ParsedAgentManifest` | type |
+
+## `loopzero-agents/custodian`
+
+| Symbol | Kind |
+|---|---|
+| `createCustodianSkillSet` | value |
+| `CUSTODIAN_SECTIONS` | value |
+| `CustodianPlaybookError` | value |
+| `defineCustodianPlaybook` | value |
+| `loadCustodianPlaybooks` | value |
+| `CustodianPlaybook` | type |
+| `CustodianPlaybookErrorCode` | type |
+| `CustodianSkillSet` | type |
+| `CustodianSkillSetOptions` | type |

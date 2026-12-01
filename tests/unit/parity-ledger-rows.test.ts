@@ -41,6 +41,23 @@ describe('parity ledger rows', () => {
     expect(declaresActiveTest('const s = "it(\'x\', () => {})"', 'x')).toBe(false)
   })
 
+  it('a test that follows a regex literal holding a quote is still found', () => {
+    // A backtick or quote inside /.../ was read as an opening string that ran to the file's end.
+    const source = [
+      "it('names commands', () => expect([...body.matchAll(/`loopclaw ([a-z-]+)/g)]).toEqual([]))",
+      "it('splits on quotes', () => text.split(/[\"']/))",
+      "it('comes after', () => {})",
+    ].join('\n')
+    expect(declaresActiveTest(source, 'splits on quotes')).toBe(true)
+    expect(declaresActiveTest(source, 'comes after')).toBe(true)
+  })
+
+  it('a division is not read as a regex literal', () => {
+    const source =
+      "const half = total / 2; const rest = count / 3\nit('after a division', () => {})"
+    expect(declaresActiveTest(source, 'after a division')).toBe(true)
+  })
+
   it('a test that follows an emoji in the file is still found', () => {
     // An emoji is two UTF-16 units and one code point: a scan that mixes the two loses every later test.
     const source =

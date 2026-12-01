@@ -143,6 +143,7 @@ describe('every registered command has a help line', () => {
       '/elevated',
       '/acp',
       '/pair',
+      '/share',
       '/skills',
       '/plugins',
       '/mcp',

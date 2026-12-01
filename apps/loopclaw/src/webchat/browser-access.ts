@@ -11,9 +11,11 @@ import {
   openBrowserSessionStore,
   setTelegramMenuButton,
 } from 'loopzero-host/browser-access'
+import { peerAddress } from 'loopzero-http/runtime/node'
 
 import { type AuthorizationPolicy, isPolicyOwner } from '../authorization/policy.js'
 import { describeError, LoopClawConfigError } from '../control-plane/errors.js'
+import type { CityLookup } from '../control-plane/geo-city.js'
 import { WEBCHAT_ROUTE } from './paths.js'
 
 type Env = Readonly<Record<string, string | undefined>>
@@ -74,7 +76,13 @@ function miniAppUrl(env: Env): string | undefined {
  * state directory for the session file; the Mini App also needs `LOOPCLAW_TELEGRAM_TOKEN` and at
  * least one `telegram:` owner, the only users it lets in. Read at start, so a bad value refuses it.
  */
-export function openBrowserAccess(env: Env, policy: AuthorizationPolicy, webchatOn: boolean): LoopClawBrowserAccess | undefined {
+export function openBrowserAccess(
+  env: Env,
+  policy: AuthorizationPolicy,
+  webchatOn: boolean,
+  /** The city of a client address (`LOOPCLAW_GEOIP_DB`), shown in a pairing browser's label (OC-152). */
+  cityOf?: CityLookup,
+): LoopClawBrowserAccess | undefined {
   const pairingOn = pairingSwitch(env)
   const url = miniAppUrl(env)
   if (!pairingOn && url === undefined) return undefined
@@ -119,6 +127,7 @@ export function openBrowserAccess(env: Env, policy: AuthorizationPolicy, webchat
     basePath: WEBCHAT_ROUTE,
     cookieName: 'loopclaw_session',
     sessions,
+    ...(cityOf === undefined ? {} : { placeOf: (request: Request) => cityOf(peerAddress(request)) }),
     ...(pairing === undefined ? {} : { pairing }),
     ...(telegram === undefined
       ? {}

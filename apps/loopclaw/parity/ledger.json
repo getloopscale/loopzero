@@ -902,12 +902,12 @@
   {
     "id": "OC-102",
     "status": "open",
-    "note": "B-401: Telegram voice-note transcription and spoken replies implemented with deterministic offline coverage in tests/voice-replies.test.ts. Real-account recorded run with a named LOOPCLAW_MODEL, gpt-4o-mini-transcribe and gpt-4o-mini-tts remains unverified: this sandbox has no real chat account or model credentials. See parity/voice-verification.md. Not shipped on offline evidence."
+    "note": "Built in loopzero-sdk 64aee69c: `loopzero-sdk-tools/voice` speech synthesis over OpenAI-compatible `/audio/speech`, run live on 2026-12-01 through OpenRouter (hexgrad/kokoro-82m). LoopClaw's voice replies still use loopzero-plugin-voice and has no `/tts` command. Open until the release reaches LoopClaw and a real Telegram voice reply is recorded."
   },
   {
     "id": "OC-103",
     "status": "open",
-    "note": "not shipped, no live check run: Telegram voice notes via src/voice/voice-replies.ts; audio transcription is not built (the pinned gateway-telegram adapter does not produce event.audio), nor are whisper-cli, Deepgram or realtime WS; the real-model check (recorded audio with known text transcribed word for word, image of a known object described naming it) has not been run"
+    "note": "Built: loopzero-gateway-telegram carries voice notes and audio files as `event.audio` (loopzero-gateways b5dead6), and `loopzero-sdk-tools/voice` transcribes through OpenAI-compatible `/audio/transcriptions` or a chat model taking `input_audio`; live on 2026-12-01 a synthesized sentence came back word for word as MP3 and Ogg/Opus. Open until both releases reach LoopClaw and a real voice note is transcribed. whisper-cli, Deepgram and realtime WebSocket are not built."
   },
   {
     "id": "OC-104",
@@ -1009,7 +1009,8 @@
   },
   {
     "id": "OC-118",
-    "status": "open"
+    "status": "open",
+    "note": "Built in loopzero-sdk 64aee69c: `evaluateDecisions` (bounded-concurrency batches, one result or typed error per question) and `confidence` from provider log probabilities, absent with a reason when the provider returns none; live on 2026-12-01 with OpenRouter (gemini-2.5-flash-lite returned no logprobs, gpt-4o-mini did). Not built: the native decision providers (Celeris, Fastino, Levanto, Liquid AI, Nace, SubQ), which need accounts, and a Rerank backend, which needs a rerank server."
   },
   {
     "id": "OC-119",
@@ -1035,7 +1036,13 @@
   },
   {
     "id": "OC-123",
-    "status": "open"
+    "status": "shipped",
+    "note": "`loopzero-agents/advisor`: a plugin over the SDK's hooks that reviews the tool loop on the session's own model when the same call fails twice or every 15 tool calls, at most twice per run, and appends a short correction to the next tool result; tokens and cost are reported per review. `packages/agents/tests/integration/advisor-real-sdk.test.ts` runs the real SDK loop against a local model server and sees the correction reach the model. LoopClaw: `LOOPCLAW_ADVISOR=on` covers the `/control` agent and workers (tool loops) and, as before, chat turns through `apps/loopclaw/src/channels/advisor.ts`, which still lives in the app. Routed chat agents have no tools, so only the chat-turn advisor applies to them.",
+    "check": {
+      "path": "apps/loopclaw/tests/run-advisor.test.ts",
+      "test": "in a real run on LoopClaw options, a call failing twice is corrected and the review is logged"
+    },
+    "verified_on": "2026-12-01"
   },
   {
     "id": "OC-124",
@@ -1081,7 +1088,8 @@
   },
   {
     "id": "OC-130",
-    "status": "open"
+    "status": "open",
+    "note": "Built: `loopzero-agents/templates` (an `AGENT.md` template folder validated with typed errors naming file and field, then materialized into an agent workspace) and `loopclaw templates validate|create|list`; `apps/loopclaw/tests/templates-command.test.ts` shows a routed agent opening with the template's persona and skills. Open because a `LOOPCLAW_AGENTS` agent does not load the template's MCP servers, plugins and automations, which are written but not used."
   },
   {
     "id": "OC-131",
@@ -1097,7 +1105,8 @@
   },
   {
     "id": "OC-134",
-    "status": "open"
+    "status": "open",
+    "note": "Not built: LoopZero has no way to send a whole turn to another host. LoopClaw's cloud worker clones a repository locally and the SSH sandbox runs only tool commands, so a worker-local model needs worker turn dispatch first (OC-83's real form)."
   },
   {
     "id": "OC-135",
@@ -1155,7 +1164,8 @@
   },
   {
     "id": "OC-141",
-    "status": "open"
+    "status": "open",
+    "note": "Built in loopzero-sdk 64aee69c: `github_commits`, `github_actions` (runs, jobs, the tail of a job log) and `github_checks` join `github_read` and `github_search` in `loopzero-sdk-tools/github`; the live test ran 7 of 7 on 2026-12-01 against the GitHub API. Open until loopzero-sdk-tools is published with them and LoopClaw offers the toolset under a test of its own."
   },
   {
     "id": "OC-142",
@@ -1213,23 +1223,48 @@
   },
   {
     "id": "OC-148",
-    "status": "open"
+    "status": "shipped",
+    "note": "`loopzero-host/session-share`: `POST /api/v1/shared-sessions` with a bearer token receives a sanitized session snapshot (secrets masked again on receipt, strict validation) into a catalog listed with `GET` and a per-person filter. OpenClaw's Beam v2 extras (ETag, release, continue) are not built.",
+    "check": {
+      "path": "apps/loopclaw/tests/session-share.test.ts",
+      "test": "takes a snapshot with the token and leaves other paths to the next handler"
+    },
+    "verified_on": "2026-12-01"
   },
   {
     "id": "OC-149",
-    "status": "open"
+    "status": "shipped",
+    "note": "`loopzero-host/session-share`: sanitized snapshots (no reasoning, no tool input, tool output dropped unless kept, secrets masked), a 0600 share store with unguessable ids, expiry and revocation, and a script-free read-only transcript page with a hash-pinned CSP. LoopClaw: `/share` and `/share revoke` for owners with `LOOPCLAW_SESSION_SHARE=on`. Sharing to another gateway goes through the receiving endpoint (OC-148), not through a paired node.",
+    "check": {
+      "path": "apps/loopclaw/tests/session-share.test.ts",
+      "test": "answers an owner with a public read-only link whose page masks the configured secret"
+    },
+    "verified_on": "2026-12-01"
   },
   {
     "id": "OC-150",
-    "status": "open"
+    "status": "shipped",
+    "note": "`loopzero-host/team-reports`: closed daily, ISO-weekly and monthly periods or a rolling window, GitHub (merged and opened PRs, issues, default-branch commits, bots left out) and Discord sources, and an injected summarizer, rendered as Markdown. Run live on 2026-12-01 against getloopscale/loopzero and getloopscale/loopzero-sdk with the GitHub API and openrouter/google/gemini-2.5-flash-lite: 16 commits over 3 days, summary written by the model, no source warning. LoopClaw posts it on `LOOPCLAW_TEAM_REPORT`. Not built: report history and a UI tab.",
+    "check": {
+      "path": "apps/loopclaw/tests/team-report.test.ts",
+      "test": "delivers the Markdown report with the model summary and starts no agent turn of its own"
+    },
+    "verified_on": "2026-12-01"
   },
   {
     "id": "OC-151",
-    "status": "open"
+    "status": "open",
+    "note": "Built: `loopzero-host/visitor-access` (Cloudflare Access API client with typed errors, a reusable email policy, grant, revoke, invitation text and an expiry sweeper) and `loopclaw visitors grant --for --note`. Tested only against a fake of the documented API; open until it runs against a real Cloudflare account and Access application."
   },
   {
     "id": "OC-152",
-    "status": "open"
+    "status": "shipped",
+    "note": "`loopzero-host/geolocation`: a city lookup over a local MMDB database (DB-IP City Lite or MaxMind GeoLite2 City, read with `mmdb-lib`), LRU cache, local addresses answered without a lookup, typed errors for a missing, compressed or malformed file; `packages/host/tests/geolocation` runs the real reader on a generated database. LoopClaw: `LOOPCLAW_GEOIP_DB` takes a `.mmdb` file (or the earlier JSON ranges) and labels pairing devices and browsers with their city.",
+    "check": {
+      "path": "apps/loopclaw/tests/browser-access-place.test.ts",
+      "test": "labels the pairing with the city of the address it came from"
+    },
+    "verified_on": "2026-12-01"
   },
   {
     "id": "OC-153",
@@ -1247,15 +1282,23 @@
   },
   {
     "id": "OC-155",
-    "status": "open"
+    "status": "shipped",
+    "note": "`loopzero-agents/custodian`: versioned playbooks (semver, Gather/Mutate/Repair/Prove/Report sections, validated) offered only to a designated system agent, loadable from a folder. LoopClaw ships 11 playbooks for its own operations to the `/control` agent, inline so the single executable carries them. OpenClaw's fleet-rollout, release-validation and migrate-gateway have no LoopClaw command to act on.",
+    "check": {
+      "path": "apps/loopclaw/tests/custodian-playbooks.test.ts",
+      "test": "are offered to the control agent only, each carrying its version"
+    },
+    "verified_on": "2026-12-01"
   },
   {
     "id": "OC-156",
-    "status": "open"
+    "status": "open",
+    "note": "Built in loopzero-sdk 64aee69c: `loopzero-sdk-tools/huggingface` covers models, datasets, Spaces, papers and, now, reading one repository file; the live test ran 7 of 7 on 2026-12-01 against the public Hub API. OpenClaw itself only declares Hugging Face's hosted MCP server with OAuth. Open until the release reaches LoopClaw and it offers the tools under a test of its own."
   },
   {
     "id": "OC-157",
-    "status": "open"
+    "status": "open",
+    "note": "Built: `loopzero-sdk-tools/xai-code-execution` (loopzero-sdk e9d40a27), the `code_execution` tool over xAI's Responses API with typed errors; error fixtures recorded from api.x.ai. Open until the live test runs with an xAI key, which also confirms the `code_interpreter_call` item shape, and until LoopClaw offers the tool."
   },
   {
     "id": "OC-158",

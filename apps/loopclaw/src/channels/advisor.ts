@@ -40,7 +40,7 @@ export function approvedAdvice(text: string): string | undefined {
 }
 
 /** Reviews on one fork and verifies the draft on a second; only an approved draft is advice. */
-export function createAdvisor(ask: AdvisorAsk, write: (line: string) => void): AdvisorSettings {
+export function createChatTurnAdvisor(ask: AdvisorAsk, write: (line: string) => void): AdvisorSettings {
   return {
     write,
     async review(history, prompt) {
@@ -66,7 +66,7 @@ export function readAdvisorSettings(
       const result = await Agent.prompt(input, { model: id, apiKey: modelKey, systemPrompt: `${instruction} Do not use tools.` })
       return result.result ?? ''
     })
-  return createAdvisor(model, write)
+  return createChatTurnAdvisor(model, write)
 }
 
 /** The recent exchanges of each session, for the reviewer. */

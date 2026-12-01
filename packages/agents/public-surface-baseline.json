@@ -11479,6 +11479,207 @@
         }
       }
     },
+    "./advisor": {
+      "names": {
+        "Advisor": {
+          "tier": "stable",
+          "declaration": "interface Advisor {\n    readonly plugin: GeneralPlugin;\n    totals(): AdvisorTotals;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/advisor.d.ts#AdvisorTotals", "dist/advisor.d.ts#GeneralPlugin"],
+          "internals": {
+            "dist/advisor.d.ts#AdvisorTotals": "interface AdvisorTotals {\n    readonly reviews: number;\n    readonly corrections: number;\n    readonly failures: number;\n    readonly inputTokens: number;\n    readonly outputTokens: number;\n    readonly cacheReadTokens: number;\n    readonly cacheWriteTokens: number;\n    readonly costUsd: number;\n    readonly reviewsWithoutCost: number;\n}",
+            "dist/advisor.d.ts#GeneralPlugin": "type GeneralPlugin = Extract<Plugin, {\n    kind: 'general';\n}>;"
+          }
+        },
+        "AdvisorConfigError": {
+          "tier": "stable",
+          "declaration": "declare class AdvisorConfigError extends LoopZeroAgentError {\n    readonly name = \"AdvisorConfigError\";\n    readonly option: string;\n    constructor(option: string, detail: string);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "AdvisorModel": {
+          "tier": "stable",
+          "declaration": "type AdvisorModel = (prompt: string, signal: AbortSignal) => Promise<AdvisorModelAnswer>;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/advisor.d.ts#AdvisorModelAnswer"],
+          "internals": {
+            "dist/advisor.d.ts#AdvisorModelAnswer": "interface AdvisorModelAnswer {\n    readonly text: string;\n    readonly usage?: TokenUsage;\n    readonly cost?: CostBreakdown;\n}"
+          }
+        },
+        "AdvisorModelAnswer": {
+          "tier": "stable",
+          "declaration": "interface AdvisorModelAnswer {\n    readonly text: string;\n    readonly usage?: TokenUsage;\n    readonly cost?: CostBreakdown;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "AdvisorOptions": {
+          "tier": "stable",
+          "declaration": "interface AdvisorOptions {\n    readonly review: AdvisorModel;\n    readonly maxReviewsPerRun?: number;\n    readonly repeatedFailures?: number;\n    readonly checkEveryToolCalls?: number;\n    readonly instructions?: string;\n    readonly timeoutMs?: number;\n    readonly onReview?: (review: AdvisorReview) => void;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/advisor.d.ts#AdvisorModel",
+            "dist/advisor.d.ts#AdvisorModelAnswer",
+            "dist/advisor.d.ts#AdvisorOutcome",
+            "dist/advisor.d.ts#AdvisorReview",
+            "dist/advisor.d.ts#AdvisorTrigger"
+          ],
+          "internals": {
+            "dist/advisor.d.ts#AdvisorModel": "type AdvisorModel = (prompt: string, signal: AbortSignal) => Promise<AdvisorModelAnswer>;",
+            "dist/advisor.d.ts#AdvisorModelAnswer": "interface AdvisorModelAnswer {\n    readonly text: string;\n    readonly usage?: TokenUsage;\n    readonly cost?: CostBreakdown;\n}",
+            "dist/advisor.d.ts#AdvisorOutcome": "type AdvisorOutcome = 'no_change' | 'correction' | 'repeated_correction' | 'unrecognised' | 'failed' | 'budget_exhausted';",
+            "dist/advisor.d.ts#AdvisorReview": "interface AdvisorReview {\n    readonly agentId: string;\n    readonly runId: string;\n    readonly trigger: AdvisorTrigger;\n    readonly outcome: AdvisorOutcome;\n    readonly correction?: string;\n    readonly delivered: boolean;\n    readonly reviewsInRun: number;\n    readonly durationMs: number;\n    readonly usage?: TokenUsage;\n    readonly cost?: CostBreakdown;\n    readonly error?: string;\n}",
+            "dist/advisor.d.ts#AdvisorTrigger": "type AdvisorTrigger = 'repeated_failure' | 'periodic_check';"
+          }
+        },
+        "AdvisorOutcome": {
+          "tier": "stable",
+          "declaration": "type AdvisorOutcome = 'no_change' | 'correction' | 'repeated_correction' | 'unrecognised' | 'failed' | 'budget_exhausted';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "AdvisorReview": {
+          "tier": "stable",
+          "declaration": "interface AdvisorReview {\n    readonly agentId: string;\n    readonly runId: string;\n    readonly trigger: AdvisorTrigger;\n    readonly outcome: AdvisorOutcome;\n    readonly correction?: string;\n    readonly delivered: boolean;\n    readonly reviewsInRun: number;\n    readonly durationMs: number;\n    readonly usage?: TokenUsage;\n    readonly cost?: CostBreakdown;\n    readonly error?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/advisor.d.ts#AdvisorOutcome", "dist/advisor.d.ts#AdvisorTrigger"],
+          "internals": {
+            "dist/advisor.d.ts#AdvisorOutcome": "type AdvisorOutcome = 'no_change' | 'correction' | 'repeated_correction' | 'unrecognised' | 'failed' | 'budget_exhausted';",
+            "dist/advisor.d.ts#AdvisorTrigger": "type AdvisorTrigger = 'repeated_failure' | 'periodic_check';"
+          }
+        },
+        "AdvisorReviewRequest": {
+          "tier": "stable",
+          "declaration": "interface AdvisorReviewRequest {\n    readonly request: string;\n    readonly steps: readonly AdvisorToolStep[];\n    readonly trigger: AdvisorTrigger;\n    readonly repeated?: {\n        readonly name: string;\n        readonly times: number;\n    };\n    readonly previousCorrection?: string;\n    readonly instructions?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/advisor.d.ts#AdvisorToolStep", "dist/advisor.d.ts#AdvisorTrigger"],
+          "internals": {
+            "dist/advisor.d.ts#AdvisorToolStep": "interface AdvisorToolStep {\n    readonly name: string;\n    readonly args: string;\n    readonly failed: boolean;\n    readonly output: string;\n}",
+            "dist/advisor.d.ts#AdvisorTrigger": "type AdvisorTrigger = 'repeated_failure' | 'periodic_check';"
+          }
+        },
+        "AdvisorToolStep": {
+          "tier": "stable",
+          "declaration": "interface AdvisorToolStep {\n    readonly name: string;\n    readonly args: string;\n    readonly failed: boolean;\n    readonly output: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "AdvisorTotals": {
+          "tier": "stable",
+          "declaration": "interface AdvisorTotals {\n    readonly reviews: number;\n    readonly corrections: number;\n    readonly failures: number;\n    readonly inputTokens: number;\n    readonly outputTokens: number;\n    readonly cacheReadTokens: number;\n    readonly cacheWriteTokens: number;\n    readonly costUsd: number;\n    readonly reviewsWithoutCost: number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "AdvisorTrigger": {
+          "tier": "stable",
+          "declaration": "type AdvisorTrigger = 'repeated_failure' | 'periodic_check';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "AdvisorVerdict": {
+          "tier": "stable",
+          "declaration": "type AdvisorVerdict = {\n    readonly kind: 'no_change';\n} | {\n    readonly kind: 'correction';\n    readonly text: string;\n} | {\n    readonly kind: 'unrecognised';\n};",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "CORRECTION_MAX_WORDS": {
+          "tier": "stable",
+          "declaration": "CORRECTION_MAX_WORDS = 60",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "CostBreakdown": {
+          "tier": "stable",
+          "declaration": "interface CostBreakdown {\n    readonly amountUsd: number | undefined;\n    readonly status: CostStatus;\n    readonly currency: \"USD\";\n    readonly source: CostSource;\n    readonly pricingVersion: string | undefined;\n    readonly notes?: ReadonlyArray<string>;\n    readonly detail?: {\n        readonly input?: number;\n        readonly output?: number;\n        readonly cacheRead?: number;\n        readonly cacheWrite?: number;\n        readonly reasoning?: number;\n    };\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "TokenUsage": {
+          "tier": "stable",
+          "declaration": "interface TokenUsage {\n    readonly inputTokens: number;\n    readonly outputTokens: number;\n    readonly cacheReadTokens?: number;\n    readonly cacheWriteTokens?: number;\n    readonly reasoningTokens?: number;\n    readonly totalTokens: number;\n    readonly requests?: ReadonlyArray<Omit<TokenUsage, \"requests\">>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "buildReviewPrompt": {
+          "tier": "stable",
+          "declaration": "declare function buildReviewPrompt(request: AdvisorReviewRequest): string;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/advisor.d.ts#AdvisorReviewRequest",
+            "dist/advisor.d.ts#AdvisorToolStep",
+            "dist/advisor.d.ts#AdvisorTrigger"
+          ],
+          "internals": {
+            "dist/advisor.d.ts#AdvisorReviewRequest": "interface AdvisorReviewRequest {\n    readonly request: string;\n    readonly steps: readonly AdvisorToolStep[];\n    readonly trigger: AdvisorTrigger;\n    readonly repeated?: {\n        readonly name: string;\n        readonly times: number;\n    };\n    readonly previousCorrection?: string;\n    readonly instructions?: string;\n}",
+            "dist/advisor.d.ts#AdvisorToolStep": "interface AdvisorToolStep {\n    readonly name: string;\n    readonly args: string;\n    readonly failed: boolean;\n    readonly output: string;\n}",
+            "dist/advisor.d.ts#AdvisorTrigger": "type AdvisorTrigger = 'repeated_failure' | 'periodic_check';"
+          }
+        },
+        "createAdvisor": {
+          "tier": "stable",
+          "declaration": "declare function createAdvisor(options: AdvisorOptions): Advisor;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/advisor.d.ts#Advisor",
+            "dist/advisor.d.ts#AdvisorModel",
+            "dist/advisor.d.ts#AdvisorModelAnswer",
+            "dist/advisor.d.ts#AdvisorOptions",
+            "dist/advisor.d.ts#AdvisorOutcome",
+            "dist/advisor.d.ts#AdvisorReview",
+            "dist/advisor.d.ts#AdvisorTotals",
+            "dist/advisor.d.ts#AdvisorTrigger",
+            "dist/advisor.d.ts#GeneralPlugin"
+          ],
+          "internals": {
+            "dist/advisor.d.ts#Advisor": "interface Advisor {\n    readonly plugin: GeneralPlugin;\n    totals(): AdvisorTotals;\n}",
+            "dist/advisor.d.ts#AdvisorModel": "type AdvisorModel = (prompt: string, signal: AbortSignal) => Promise<AdvisorModelAnswer>;",
+            "dist/advisor.d.ts#AdvisorModelAnswer": "interface AdvisorModelAnswer {\n    readonly text: string;\n    readonly usage?: TokenUsage;\n    readonly cost?: CostBreakdown;\n}",
+            "dist/advisor.d.ts#AdvisorOptions": "interface AdvisorOptions {\n    readonly review: AdvisorModel;\n    readonly maxReviewsPerRun?: number;\n    readonly repeatedFailures?: number;\n    readonly checkEveryToolCalls?: number;\n    readonly instructions?: string;\n    readonly timeoutMs?: number;\n    readonly onReview?: (review: AdvisorReview) => void;\n}",
+            "dist/advisor.d.ts#AdvisorOutcome": "type AdvisorOutcome = 'no_change' | 'correction' | 'repeated_correction' | 'unrecognised' | 'failed' | 'budget_exhausted';",
+            "dist/advisor.d.ts#AdvisorReview": "interface AdvisorReview {\n    readonly agentId: string;\n    readonly runId: string;\n    readonly trigger: AdvisorTrigger;\n    readonly outcome: AdvisorOutcome;\n    readonly correction?: string;\n    readonly delivered: boolean;\n    readonly reviewsInRun: number;\n    readonly durationMs: number;\n    readonly usage?: TokenUsage;\n    readonly cost?: CostBreakdown;\n    readonly error?: string;\n}",
+            "dist/advisor.d.ts#AdvisorTotals": "interface AdvisorTotals {\n    readonly reviews: number;\n    readonly corrections: number;\n    readonly failures: number;\n    readonly inputTokens: number;\n    readonly outputTokens: number;\n    readonly cacheReadTokens: number;\n    readonly cacheWriteTokens: number;\n    readonly costUsd: number;\n    readonly reviewsWithoutCost: number;\n}",
+            "dist/advisor.d.ts#AdvisorTrigger": "type AdvisorTrigger = 'repeated_failure' | 'periodic_check';",
+            "dist/advisor.d.ts#GeneralPlugin": "type GeneralPlugin = Extract<Plugin, {\n    kind: 'general';\n}>;"
+          }
+        },
+        "readVerdict": {
+          "tier": "stable",
+          "declaration": "declare function readVerdict(answer: string): AdvisorVerdict;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/advisor.d.ts#AdvisorVerdict"],
+          "internals": {
+            "dist/advisor.d.ts#AdvisorVerdict": "type AdvisorVerdict = {\n    readonly kind: 'no_change';\n} | {\n    readonly kind: 'correction';\n    readonly text: string;\n} | {\n    readonly kind: 'unrecognised';\n};"
+          }
+        }
+      }
+    },
     "./ask": {
       "names": {
         "AskBridge": {
@@ -22012,6 +22213,100 @@
         }
       }
     },
+    "./custodian": {
+      "names": {
+        "CUSTODIAN_SECTIONS": {
+          "tier": "stable",
+          "declaration": "CUSTODIAN_SECTIONS: readonly [\n    \"Gather\",\n    \"Mutate\",\n    \"Repair\",\n    \"Prove\",\n    \"Report\"\n]",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "CustodianPlaybook": {
+          "tier": "stable",
+          "declaration": "interface CustodianPlaybook {\n    readonly name: string;\n    readonly description: string;\n    readonly version: string;\n    readonly body: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "CustodianPlaybookError": {
+          "tier": "stable",
+          "declaration": "declare class CustodianPlaybookError extends LoopZeroAgentError {\n    readonly name = \"CustodianPlaybookError\";\n    readonly code: CustodianPlaybookErrorCode;\n    constructor(code: CustodianPlaybookErrorCode, message: string, options?: {\n        cause?: unknown;\n    });\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/custodian.d.ts#CustodianPlaybookErrorCode"],
+          "internals": {
+            "dist/custodian.d.ts#CustodianPlaybookErrorCode": "type CustodianPlaybookErrorCode = 'CUSTODIAN_PLAYBOOK_INVALID' | 'CUSTODIAN_PLAYBOOK_DUPLICATE' | 'CUSTODIAN_PLAYBOOKS_UNREADABLE';"
+          }
+        },
+        "CustodianPlaybookErrorCode": {
+          "tier": "stable",
+          "declaration": "type CustodianPlaybookErrorCode = 'CUSTODIAN_PLAYBOOK_INVALID' | 'CUSTODIAN_PLAYBOOK_DUPLICATE' | 'CUSTODIAN_PLAYBOOKS_UNREADABLE';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "CustodianSkillSet": {
+          "tier": "stable",
+          "declaration": "interface CustodianSkillSet {\n    readonly systemAgentId: string;\n    readonly playbooks: readonly CustodianPlaybook[];\n    skillsFor(agentId: string): InlineSkill[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/custodian.d.ts#CustodianPlaybook"],
+          "internals": {
+            "dist/custodian.d.ts#CustodianPlaybook": "interface CustodianPlaybook {\n    readonly name: string;\n    readonly description: string;\n    readonly version: string;\n    readonly body: string;\n}"
+          }
+        },
+        "CustodianSkillSetOptions": {
+          "tier": "stable",
+          "declaration": "interface CustodianSkillSetOptions {\n    readonly systemAgentId: string;\n    readonly playbooks: readonly CustodianPlaybook[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/custodian.d.ts#CustodianPlaybook"],
+          "internals": {
+            "dist/custodian.d.ts#CustodianPlaybook": "interface CustodianPlaybook {\n    readonly name: string;\n    readonly description: string;\n    readonly version: string;\n    readonly body: string;\n}"
+          }
+        },
+        "createCustodianSkillSet": {
+          "tier": "stable",
+          "declaration": "declare function createCustodianSkillSet(options: CustodianSkillSetOptions): CustodianSkillSet;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/custodian.d.ts#CustodianPlaybook",
+            "dist/custodian.d.ts#CustodianSkillSet",
+            "dist/custodian.d.ts#CustodianSkillSetOptions"
+          ],
+          "internals": {
+            "dist/custodian.d.ts#CustodianPlaybook": "interface CustodianPlaybook {\n    readonly name: string;\n    readonly description: string;\n    readonly version: string;\n    readonly body: string;\n}",
+            "dist/custodian.d.ts#CustodianSkillSet": "interface CustodianSkillSet {\n    readonly systemAgentId: string;\n    readonly playbooks: readonly CustodianPlaybook[];\n    skillsFor(agentId: string): InlineSkill[];\n}",
+            "dist/custodian.d.ts#CustodianSkillSetOptions": "interface CustodianSkillSetOptions {\n    readonly systemAgentId: string;\n    readonly playbooks: readonly CustodianPlaybook[];\n}"
+          }
+        },
+        "defineCustodianPlaybook": {
+          "tier": "stable",
+          "declaration": "declare function defineCustodianPlaybook(spec: CustodianPlaybook): CustodianPlaybook;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/custodian.d.ts#CustodianPlaybook"],
+          "internals": {
+            "dist/custodian.d.ts#CustodianPlaybook": "interface CustodianPlaybook {\n    readonly name: string;\n    readonly description: string;\n    readonly version: string;\n    readonly body: string;\n}"
+          }
+        },
+        "loadCustodianPlaybooks": {
+          "tier": "stable",
+          "declaration": "declare function loadCustodianPlaybooks(dir: string): CustodianPlaybook[];",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/custodian.d.ts#CustodianPlaybook"],
+          "internals": {
+            "dist/custodian.d.ts#CustodianPlaybook": "interface CustodianPlaybook {\n    readonly name: string;\n    readonly description: string;\n    readonly version: string;\n    readonly body: string;\n}"
+          }
+        }
+      }
+    },
     "./doctor": {
       "names": {
         "Check": {
@@ -26559,6 +26854,270 @@
           "internals": {
             "dist/session.d.ts#TranscriptFormat": "type TranscriptFormat = 'text' | 'jsonl' | 'markdown';",
             "dist/session.d.ts#TranscriptToTextOptions": "interface TranscriptToTextOptions {\n    readonly format?: TranscriptFormat;\n}"
+          }
+        }
+      }
+    },
+    "./templates": {
+      "names": {
+        "AGENT_TEMPLATE_LIMITS": {
+          "tier": "stable",
+          "declaration": "AGENT_TEMPLATE_LIMITS: {\n    readonly manifestBytes: number;\n    readonly fileBytes: number;\n    readonly totalBytes: number;\n    readonly files: 4096;\n    readonly depth: 16;\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "AGENT_TEMPLATE_MANIFEST": {
+          "tier": "stable",
+          "declaration": "AGENT_TEMPLATE_MANIFEST = \"AGENT.md\"",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "AGENT_TEMPLATE_RECORD": {
+          "tier": "stable",
+          "declaration": "AGENT_TEMPLATE_RECORD: string",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "AGENT_TEMPLATE_SCHEMA_VERSION": {
+          "tier": "stable",
+          "declaration": "AGENT_TEMPLATE_SCHEMA_VERSION = 1",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "AgentTemplate": {
+          "tier": "stable",
+          "declaration": "interface AgentTemplate {\n    readonly root: string;\n    readonly manifest: AgentTemplateManifest;\n    readonly instructions: string;\n    readonly files: readonly AgentTemplateCopy[];\n    readonly skills: readonly AgentTemplateFolder[];\n    readonly plugins: readonly AgentTemplateFolder[];\n    readonly totalBytes: number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/templates.d.ts#AgentTemplateCopy",
+            "dist/templates.d.ts#AgentTemplateFolder",
+            "dist/templates.d.ts#AgentTemplateManifest",
+            "dist/templates.d.ts#manifestSchema"
+          ],
+          "internals": {
+            "dist/templates.d.ts#AgentTemplateCopy": "interface AgentTemplateCopy {\n    readonly source: string;\n    readonly path: string;\n}",
+            "dist/templates.d.ts#AgentTemplateFolder": "interface AgentTemplateFolder {\n    readonly source: string;\n    readonly name: string;\n}",
+            "dist/templates.d.ts#AgentTemplateManifest": "type AgentTemplateManifest = z.infer<typeof manifestSchema>;",
+            "dist/templates.d.ts#manifestSchema": "manifestSchema: z.ZodObject<{\n    schemaVersion: z.ZodLiteral<1>;\n    name: z.ZodString;\n    version: z.ZodOptional<z.ZodString>;\n    description: z.ZodOptional<z.ZodString>;\n    agent: z.ZodOptional<z.ZodObject<{\n        id: z.ZodOptional<z.ZodString>;\n        name: z.ZodOptional<z.ZodString>;\n        description: z.ZodOptional<z.ZodString>;\n        model: z.ZodOptional<z.ZodString>;\n    }, z.core.$strict>>;\n    files: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        source: z.ZodString;\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    skills: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    plugins: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    mcpServers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodLiteral<\"stdio\">>;\n            command: z.ZodString;\n            args: z.ZodOptional<z.ZodArray<z.ZodString>>;\n            env: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>,\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodEnum<{\n                http: \"http\";\n                sse: \"sse\";\n            }>>;\n            url: z.ZodURL;\n            headers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>\n    ]>>>;\n    automations: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        id: z.ZodString;\n        name: z.ZodString;\n        schedule: z.ZodObject<{\n            cron: z.ZodString;\n            timezone: z.ZodOptional<z.ZodString>;\n        }, z.core.$strict>;\n        message: z.ZodString;\n        enabled: z.ZodOptional<z.ZodBoolean>;\n    }, z.core.$strict>>>;\n}, z.core.$strict>"
+          }
+        },
+        "AgentTemplateAutomation": {
+          "tier": "stable",
+          "declaration": "type AgentTemplateAutomation = NonNullable<AgentTemplateManifest['automations']>[number];",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/templates.d.ts#AgentTemplateManifest",
+            "dist/templates.d.ts#manifestSchema"
+          ],
+          "internals": {
+            "dist/templates.d.ts#AgentTemplateManifest": "type AgentTemplateManifest = z.infer<typeof manifestSchema>;",
+            "dist/templates.d.ts#manifestSchema": "manifestSchema: z.ZodObject<{\n    schemaVersion: z.ZodLiteral<1>;\n    name: z.ZodString;\n    version: z.ZodOptional<z.ZodString>;\n    description: z.ZodOptional<z.ZodString>;\n    agent: z.ZodOptional<z.ZodObject<{\n        id: z.ZodOptional<z.ZodString>;\n        name: z.ZodOptional<z.ZodString>;\n        description: z.ZodOptional<z.ZodString>;\n        model: z.ZodOptional<z.ZodString>;\n    }, z.core.$strict>>;\n    files: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        source: z.ZodString;\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    skills: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    plugins: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    mcpServers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodLiteral<\"stdio\">>;\n            command: z.ZodString;\n            args: z.ZodOptional<z.ZodArray<z.ZodString>>;\n            env: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>,\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodEnum<{\n                http: \"http\";\n                sse: \"sse\";\n            }>>;\n            url: z.ZodURL;\n            headers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>\n    ]>>>;\n    automations: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        id: z.ZodString;\n        name: z.ZodString;\n        schedule: z.ZodObject<{\n            cron: z.ZodString;\n            timezone: z.ZodOptional<z.ZodString>;\n        }, z.core.$strict>;\n        message: z.ZodString;\n        enabled: z.ZodOptional<z.ZodBoolean>;\n    }, z.core.$strict>>>;\n}, z.core.$strict>"
+          }
+        },
+        "AgentTemplateCopy": {
+          "tier": "stable",
+          "declaration": "interface AgentTemplateCopy {\n    readonly source: string;\n    readonly path: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "AgentTemplateError": {
+          "tier": "stable",
+          "declaration": "declare class AgentTemplateError extends LoopZeroAgentError {\n    readonly name = \"AgentTemplateError\";\n    readonly reason: AgentTemplateErrorReason;\n    readonly file: string;\n    readonly field: string | undefined;\n    constructor(reason: AgentTemplateErrorReason, file: string, detail: string, field?: string, options?: {\n        cause?: unknown;\n    });\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/templates.d.ts#AgentTemplateErrorReason"],
+          "internals": {
+            "dist/templates.d.ts#AgentTemplateErrorReason": "type AgentTemplateErrorReason = 'invalid' | 'target_not_empty' | 'consent_required';"
+          }
+        },
+        "AgentTemplateErrorReason": {
+          "tier": "stable",
+          "declaration": "type AgentTemplateErrorReason = 'invalid' | 'target_not_empty' | 'consent_required';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "AgentTemplateFolder": {
+          "tier": "stable",
+          "declaration": "interface AgentTemplateFolder {\n    readonly source: string;\n    readonly name: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "AgentTemplateManifest": {
+          "tier": "stable",
+          "declaration": "type AgentTemplateManifest = z.infer<typeof manifestSchema>;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/templates.d.ts#manifestSchema"],
+          "internals": {
+            "dist/templates.d.ts#manifestSchema": "manifestSchema: z.ZodObject<{\n    schemaVersion: z.ZodLiteral<1>;\n    name: z.ZodString;\n    version: z.ZodOptional<z.ZodString>;\n    description: z.ZodOptional<z.ZodString>;\n    agent: z.ZodOptional<z.ZodObject<{\n        id: z.ZodOptional<z.ZodString>;\n        name: z.ZodOptional<z.ZodString>;\n        description: z.ZodOptional<z.ZodString>;\n        model: z.ZodOptional<z.ZodString>;\n    }, z.core.$strict>>;\n    files: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        source: z.ZodString;\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    skills: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    plugins: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    mcpServers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodLiteral<\"stdio\">>;\n            command: z.ZodString;\n            args: z.ZodOptional<z.ZodArray<z.ZodString>>;\n            env: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>,\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodEnum<{\n                http: \"http\";\n                sse: \"sse\";\n            }>>;\n            url: z.ZodURL;\n            headers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>\n    ]>>>;\n    automations: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        id: z.ZodString;\n        name: z.ZodString;\n        schedule: z.ZodObject<{\n            cron: z.ZodString;\n            timezone: z.ZodOptional<z.ZodString>;\n        }, z.core.$strict>;\n        message: z.ZodString;\n        enabled: z.ZodOptional<z.ZodBoolean>;\n    }, z.core.$strict>>>;\n}, z.core.$strict>"
+          }
+        },
+        "AgentTemplateMcpServer": {
+          "tier": "stable",
+          "declaration": "type AgentTemplateMcpServer = NonNullable<AgentTemplateManifest['mcpServers']>[string];",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/templates.d.ts#AgentTemplateManifest",
+            "dist/templates.d.ts#manifestSchema"
+          ],
+          "internals": {
+            "dist/templates.d.ts#AgentTemplateManifest": "type AgentTemplateManifest = z.infer<typeof manifestSchema>;",
+            "dist/templates.d.ts#manifestSchema": "manifestSchema: z.ZodObject<{\n    schemaVersion: z.ZodLiteral<1>;\n    name: z.ZodString;\n    version: z.ZodOptional<z.ZodString>;\n    description: z.ZodOptional<z.ZodString>;\n    agent: z.ZodOptional<z.ZodObject<{\n        id: z.ZodOptional<z.ZodString>;\n        name: z.ZodOptional<z.ZodString>;\n        description: z.ZodOptional<z.ZodString>;\n        model: z.ZodOptional<z.ZodString>;\n    }, z.core.$strict>>;\n    files: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        source: z.ZodString;\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    skills: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    plugins: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    mcpServers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodLiteral<\"stdio\">>;\n            command: z.ZodString;\n            args: z.ZodOptional<z.ZodArray<z.ZodString>>;\n            env: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>,\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodEnum<{\n                http: \"http\";\n                sse: \"sse\";\n            }>>;\n            url: z.ZodURL;\n            headers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>\n    ]>>>;\n    automations: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        id: z.ZodString;\n        name: z.ZodString;\n        schedule: z.ZodObject<{\n            cron: z.ZodString;\n            timezone: z.ZodOptional<z.ZodString>;\n        }, z.core.$strict>;\n        message: z.ZodString;\n        enabled: z.ZodOptional<z.ZodBoolean>;\n    }, z.core.$strict>>>;\n}, z.core.$strict>"
+          }
+        },
+        "AgentTemplateRecord": {
+          "tier": "stable",
+          "declaration": "interface AgentTemplateRecord {\n    readonly schemaVersion: 1;\n    readonly template: {\n        readonly name: string;\n        readonly version?: string;\n    };\n    readonly agent: {\n        readonly id: string;\n        readonly name?: string;\n        readonly description?: string;\n        readonly model?: string;\n    };\n    readonly createdAt: string;\n    readonly automations: readonly AgentTemplateAutomation[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/templates.d.ts#AgentTemplateAutomation",
+            "dist/templates.d.ts#AgentTemplateManifest",
+            "dist/templates.d.ts#manifestSchema"
+          ],
+          "internals": {
+            "dist/templates.d.ts#AgentTemplateAutomation": "type AgentTemplateAutomation = NonNullable<AgentTemplateManifest['automations']>[number];",
+            "dist/templates.d.ts#AgentTemplateManifest": "type AgentTemplateManifest = z.infer<typeof manifestSchema>;",
+            "dist/templates.d.ts#manifestSchema": "manifestSchema: z.ZodObject<{\n    schemaVersion: z.ZodLiteral<1>;\n    name: z.ZodString;\n    version: z.ZodOptional<z.ZodString>;\n    description: z.ZodOptional<z.ZodString>;\n    agent: z.ZodOptional<z.ZodObject<{\n        id: z.ZodOptional<z.ZodString>;\n        name: z.ZodOptional<z.ZodString>;\n        description: z.ZodOptional<z.ZodString>;\n        model: z.ZodOptional<z.ZodString>;\n    }, z.core.$strict>>;\n    files: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        source: z.ZodString;\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    skills: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    plugins: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    mcpServers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodLiteral<\"stdio\">>;\n            command: z.ZodString;\n            args: z.ZodOptional<z.ZodArray<z.ZodString>>;\n            env: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>,\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodEnum<{\n                http: \"http\";\n                sse: \"sse\";\n            }>>;\n            url: z.ZodURL;\n            headers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>\n    ]>>>;\n    automations: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        id: z.ZodString;\n        name: z.ZodString;\n        schedule: z.ZodObject<{\n            cron: z.ZodString;\n            timezone: z.ZodOptional<z.ZodString>;\n        }, z.core.$strict>;\n        message: z.ZodString;\n        enabled: z.ZodOptional<z.ZodBoolean>;\n    }, z.core.$strict>>>;\n}, z.core.$strict>"
+          }
+        },
+        "MaterializeAgentTemplateOptions": {
+          "tier": "stable",
+          "declaration": "interface MaterializeAgentTemplateOptions {\n    readonly workspace: string;\n    readonly agentId?: string;\n    readonly acceptPlugins?: boolean;\n    readonly now?: () => Date;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "MaterializedAgent": {
+          "tier": "stable",
+          "declaration": "interface MaterializedAgent {\n    readonly agentId: string;\n    readonly workspace: string;\n    readonly record: AgentTemplateRecord;\n    readonly files: readonly string[];\n    readonly skills: readonly string[];\n    readonly plugins: readonly string[];\n    readonly mcpServers: readonly string[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/templates.d.ts#AgentTemplateAutomation",
+            "dist/templates.d.ts#AgentTemplateManifest",
+            "dist/templates.d.ts#AgentTemplateRecord",
+            "dist/templates.d.ts#manifestSchema"
+          ],
+          "internals": {
+            "dist/templates.d.ts#AgentTemplateAutomation": "type AgentTemplateAutomation = NonNullable<AgentTemplateManifest['automations']>[number];",
+            "dist/templates.d.ts#AgentTemplateManifest": "type AgentTemplateManifest = z.infer<typeof manifestSchema>;",
+            "dist/templates.d.ts#AgentTemplateRecord": "interface AgentTemplateRecord {\n    readonly schemaVersion: 1;\n    readonly template: {\n        readonly name: string;\n        readonly version?: string;\n    };\n    readonly agent: {\n        readonly id: string;\n        readonly name?: string;\n        readonly description?: string;\n        readonly model?: string;\n    };\n    readonly createdAt: string;\n    readonly automations: readonly AgentTemplateAutomation[];\n}",
+            "dist/templates.d.ts#manifestSchema": "manifestSchema: z.ZodObject<{\n    schemaVersion: z.ZodLiteral<1>;\n    name: z.ZodString;\n    version: z.ZodOptional<z.ZodString>;\n    description: z.ZodOptional<z.ZodString>;\n    agent: z.ZodOptional<z.ZodObject<{\n        id: z.ZodOptional<z.ZodString>;\n        name: z.ZodOptional<z.ZodString>;\n        description: z.ZodOptional<z.ZodString>;\n        model: z.ZodOptional<z.ZodString>;\n    }, z.core.$strict>>;\n    files: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        source: z.ZodString;\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    skills: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    plugins: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    mcpServers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodLiteral<\"stdio\">>;\n            command: z.ZodString;\n            args: z.ZodOptional<z.ZodArray<z.ZodString>>;\n            env: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>,\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodEnum<{\n                http: \"http\";\n                sse: \"sse\";\n            }>>;\n            url: z.ZodURL;\n            headers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>\n    ]>>>;\n    automations: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        id: z.ZodString;\n        name: z.ZodString;\n        schedule: z.ZodObject<{\n            cron: z.ZodString;\n            timezone: z.ZodOptional<z.ZodString>;\n        }, z.core.$strict>;\n        message: z.ZodString;\n        enabled: z.ZodOptional<z.ZodBoolean>;\n    }, z.core.$strict>>>;\n}, z.core.$strict>"
+          }
+        },
+        "ParsedAgentManifest": {
+          "tier": "stable",
+          "declaration": "interface ParsedAgentManifest {\n    readonly manifest: AgentTemplateManifest;\n    readonly instructions: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/templates.d.ts#AgentTemplateManifest",
+            "dist/templates.d.ts#manifestSchema"
+          ],
+          "internals": {
+            "dist/templates.d.ts#AgentTemplateManifest": "type AgentTemplateManifest = z.infer<typeof manifestSchema>;",
+            "dist/templates.d.ts#manifestSchema": "manifestSchema: z.ZodObject<{\n    schemaVersion: z.ZodLiteral<1>;\n    name: z.ZodString;\n    version: z.ZodOptional<z.ZodString>;\n    description: z.ZodOptional<z.ZodString>;\n    agent: z.ZodOptional<z.ZodObject<{\n        id: z.ZodOptional<z.ZodString>;\n        name: z.ZodOptional<z.ZodString>;\n        description: z.ZodOptional<z.ZodString>;\n        model: z.ZodOptional<z.ZodString>;\n    }, z.core.$strict>>;\n    files: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        source: z.ZodString;\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    skills: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    plugins: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    mcpServers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodLiteral<\"stdio\">>;\n            command: z.ZodString;\n            args: z.ZodOptional<z.ZodArray<z.ZodString>>;\n            env: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>,\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodEnum<{\n                http: \"http\";\n                sse: \"sse\";\n            }>>;\n            url: z.ZodURL;\n            headers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>\n    ]>>>;\n    automations: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        id: z.ZodString;\n        name: z.ZodString;\n        schedule: z.ZodObject<{\n            cron: z.ZodString;\n            timezone: z.ZodOptional<z.ZodString>;\n        }, z.core.$strict>;\n        message: z.ZodString;\n        enabled: z.ZodOptional<z.ZodBoolean>;\n    }, z.core.$strict>>>;\n}, z.core.$strict>"
+          }
+        },
+        "loadAgentTemplate": {
+          "tier": "stable",
+          "declaration": "declare function loadAgentTemplate(dir: string): AgentTemplate;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/templates.d.ts#AgentTemplate",
+            "dist/templates.d.ts#AgentTemplateCopy",
+            "dist/templates.d.ts#AgentTemplateFolder",
+            "dist/templates.d.ts#AgentTemplateManifest",
+            "dist/templates.d.ts#manifestSchema"
+          ],
+          "internals": {
+            "dist/templates.d.ts#AgentTemplate": "interface AgentTemplate {\n    readonly root: string;\n    readonly manifest: AgentTemplateManifest;\n    readonly instructions: string;\n    readonly files: readonly AgentTemplateCopy[];\n    readonly skills: readonly AgentTemplateFolder[];\n    readonly plugins: readonly AgentTemplateFolder[];\n    readonly totalBytes: number;\n}",
+            "dist/templates.d.ts#AgentTemplateCopy": "interface AgentTemplateCopy {\n    readonly source: string;\n    readonly path: string;\n}",
+            "dist/templates.d.ts#AgentTemplateFolder": "interface AgentTemplateFolder {\n    readonly source: string;\n    readonly name: string;\n}",
+            "dist/templates.d.ts#AgentTemplateManifest": "type AgentTemplateManifest = z.infer<typeof manifestSchema>;",
+            "dist/templates.d.ts#manifestSchema": "manifestSchema: z.ZodObject<{\n    schemaVersion: z.ZodLiteral<1>;\n    name: z.ZodString;\n    version: z.ZodOptional<z.ZodString>;\n    description: z.ZodOptional<z.ZodString>;\n    agent: z.ZodOptional<z.ZodObject<{\n        id: z.ZodOptional<z.ZodString>;\n        name: z.ZodOptional<z.ZodString>;\n        description: z.ZodOptional<z.ZodString>;\n        model: z.ZodOptional<z.ZodString>;\n    }, z.core.$strict>>;\n    files: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        source: z.ZodString;\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    skills: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    plugins: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    mcpServers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodLiteral<\"stdio\">>;\n            command: z.ZodString;\n            args: z.ZodOptional<z.ZodArray<z.ZodString>>;\n            env: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>,\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodEnum<{\n                http: \"http\";\n                sse: \"sse\";\n            }>>;\n            url: z.ZodURL;\n            headers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>\n    ]>>>;\n    automations: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        id: z.ZodString;\n        name: z.ZodString;\n        schedule: z.ZodObject<{\n            cron: z.ZodString;\n            timezone: z.ZodOptional<z.ZodString>;\n        }, z.core.$strict>;\n        message: z.ZodString;\n        enabled: z.ZodOptional<z.ZodBoolean>;\n    }, z.core.$strict>>>;\n}, z.core.$strict>"
+          }
+        },
+        "materializeAgentTemplate": {
+          "tier": "stable",
+          "declaration": "declare function materializeAgentTemplate(template: AgentTemplate, options: MaterializeAgentTemplateOptions): Promise<MaterializedAgent>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/templates.d.ts#AgentTemplate",
+            "dist/templates.d.ts#AgentTemplateAutomation",
+            "dist/templates.d.ts#AgentTemplateCopy",
+            "dist/templates.d.ts#AgentTemplateFolder",
+            "dist/templates.d.ts#AgentTemplateManifest",
+            "dist/templates.d.ts#AgentTemplateRecord",
+            "dist/templates.d.ts#MaterializeAgentTemplateOptions",
+            "dist/templates.d.ts#MaterializedAgent",
+            "dist/templates.d.ts#manifestSchema"
+          ],
+          "internals": {
+            "dist/templates.d.ts#AgentTemplate": "interface AgentTemplate {\n    readonly root: string;\n    readonly manifest: AgentTemplateManifest;\n    readonly instructions: string;\n    readonly files: readonly AgentTemplateCopy[];\n    readonly skills: readonly AgentTemplateFolder[];\n    readonly plugins: readonly AgentTemplateFolder[];\n    readonly totalBytes: number;\n}",
+            "dist/templates.d.ts#AgentTemplateAutomation": "type AgentTemplateAutomation = NonNullable<AgentTemplateManifest['automations']>[number];",
+            "dist/templates.d.ts#AgentTemplateCopy": "interface AgentTemplateCopy {\n    readonly source: string;\n    readonly path: string;\n}",
+            "dist/templates.d.ts#AgentTemplateFolder": "interface AgentTemplateFolder {\n    readonly source: string;\n    readonly name: string;\n}",
+            "dist/templates.d.ts#AgentTemplateManifest": "type AgentTemplateManifest = z.infer<typeof manifestSchema>;",
+            "dist/templates.d.ts#AgentTemplateRecord": "interface AgentTemplateRecord {\n    readonly schemaVersion: 1;\n    readonly template: {\n        readonly name: string;\n        readonly version?: string;\n    };\n    readonly agent: {\n        readonly id: string;\n        readonly name?: string;\n        readonly description?: string;\n        readonly model?: string;\n    };\n    readonly createdAt: string;\n    readonly automations: readonly AgentTemplateAutomation[];\n}",
+            "dist/templates.d.ts#MaterializeAgentTemplateOptions": "interface MaterializeAgentTemplateOptions {\n    readonly workspace: string;\n    readonly agentId?: string;\n    readonly acceptPlugins?: boolean;\n    readonly now?: () => Date;\n}",
+            "dist/templates.d.ts#MaterializedAgent": "interface MaterializedAgent {\n    readonly agentId: string;\n    readonly workspace: string;\n    readonly record: AgentTemplateRecord;\n    readonly files: readonly string[];\n    readonly skills: readonly string[];\n    readonly plugins: readonly string[];\n    readonly mcpServers: readonly string[];\n}",
+            "dist/templates.d.ts#manifestSchema": "manifestSchema: z.ZodObject<{\n    schemaVersion: z.ZodLiteral<1>;\n    name: z.ZodString;\n    version: z.ZodOptional<z.ZodString>;\n    description: z.ZodOptional<z.ZodString>;\n    agent: z.ZodOptional<z.ZodObject<{\n        id: z.ZodOptional<z.ZodString>;\n        name: z.ZodOptional<z.ZodString>;\n        description: z.ZodOptional<z.ZodString>;\n        model: z.ZodOptional<z.ZodString>;\n    }, z.core.$strict>>;\n    files: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        source: z.ZodString;\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    skills: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    plugins: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    mcpServers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodLiteral<\"stdio\">>;\n            command: z.ZodString;\n            args: z.ZodOptional<z.ZodArray<z.ZodString>>;\n            env: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>,\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodEnum<{\n                http: \"http\";\n                sse: \"sse\";\n            }>>;\n            url: z.ZodURL;\n            headers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>\n    ]>>>;\n    automations: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        id: z.ZodString;\n        name: z.ZodString;\n        schedule: z.ZodObject<{\n            cron: z.ZodString;\n            timezone: z.ZodOptional<z.ZodString>;\n        }, z.core.$strict>;\n        message: z.ZodString;\n        enabled: z.ZodOptional<z.ZodBoolean>;\n    }, z.core.$strict>>>;\n}, z.core.$strict>"
+          }
+        },
+        "parseAgentManifest": {
+          "tier": "stable",
+          "declaration": "declare function parseAgentManifest(text: string): ParsedAgentManifest;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/templates.d.ts#AgentTemplateManifest",
+            "dist/templates.d.ts#ParsedAgentManifest",
+            "dist/templates.d.ts#manifestSchema"
+          ],
+          "internals": {
+            "dist/templates.d.ts#AgentTemplateManifest": "type AgentTemplateManifest = z.infer<typeof manifestSchema>;",
+            "dist/templates.d.ts#ParsedAgentManifest": "interface ParsedAgentManifest {\n    readonly manifest: AgentTemplateManifest;\n    readonly instructions: string;\n}",
+            "dist/templates.d.ts#manifestSchema": "manifestSchema: z.ZodObject<{\n    schemaVersion: z.ZodLiteral<1>;\n    name: z.ZodString;\n    version: z.ZodOptional<z.ZodString>;\n    description: z.ZodOptional<z.ZodString>;\n    agent: z.ZodOptional<z.ZodObject<{\n        id: z.ZodOptional<z.ZodString>;\n        name: z.ZodOptional<z.ZodString>;\n        description: z.ZodOptional<z.ZodString>;\n        model: z.ZodOptional<z.ZodString>;\n    }, z.core.$strict>>;\n    files: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        source: z.ZodString;\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    skills: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    plugins: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    mcpServers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodLiteral<\"stdio\">>;\n            command: z.ZodString;\n            args: z.ZodOptional<z.ZodArray<z.ZodString>>;\n            env: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>,\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodEnum<{\n                http: \"http\";\n                sse: \"sse\";\n            }>>;\n            url: z.ZodURL;\n            headers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>\n    ]>>>;\n    automations: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        id: z.ZodString;\n        name: z.ZodString;\n        schedule: z.ZodObject<{\n            cron: z.ZodString;\n            timezone: z.ZodOptional<z.ZodString>;\n        }, z.core.$strict>;\n        message: z.ZodString;\n        enabled: z.ZodOptional<z.ZodBoolean>;\n    }, z.core.$strict>>>;\n}, z.core.$strict>"
+          }
+        },
+        "readAgentTemplateRecord": {
+          "tier": "stable",
+          "declaration": "declare function readAgentTemplateRecord(workspace: string): AgentTemplateRecord | undefined;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/templates.d.ts#AgentTemplateAutomation",
+            "dist/templates.d.ts#AgentTemplateManifest",
+            "dist/templates.d.ts#AgentTemplateRecord",
+            "dist/templates.d.ts#manifestSchema"
+          ],
+          "internals": {
+            "dist/templates.d.ts#AgentTemplateAutomation": "type AgentTemplateAutomation = NonNullable<AgentTemplateManifest['automations']>[number];",
+            "dist/templates.d.ts#AgentTemplateManifest": "type AgentTemplateManifest = z.infer<typeof manifestSchema>;",
+            "dist/templates.d.ts#AgentTemplateRecord": "interface AgentTemplateRecord {\n    readonly schemaVersion: 1;\n    readonly template: {\n        readonly name: string;\n        readonly version?: string;\n    };\n    readonly agent: {\n        readonly id: string;\n        readonly name?: string;\n        readonly description?: string;\n        readonly model?: string;\n    };\n    readonly createdAt: string;\n    readonly automations: readonly AgentTemplateAutomation[];\n}",
+            "dist/templates.d.ts#manifestSchema": "manifestSchema: z.ZodObject<{\n    schemaVersion: z.ZodLiteral<1>;\n    name: z.ZodString;\n    version: z.ZodOptional<z.ZodString>;\n    description: z.ZodOptional<z.ZodString>;\n    agent: z.ZodOptional<z.ZodObject<{\n        id: z.ZodOptional<z.ZodString>;\n        name: z.ZodOptional<z.ZodString>;\n        description: z.ZodOptional<z.ZodString>;\n        model: z.ZodOptional<z.ZodString>;\n    }, z.core.$strict>>;\n    files: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        source: z.ZodString;\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    skills: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    plugins: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    mcpServers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodLiteral<\"stdio\">>;\n            command: z.ZodString;\n            args: z.ZodOptional<z.ZodArray<z.ZodString>>;\n            env: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>,\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodEnum<{\n                http: \"http\";\n                sse: \"sse\";\n            }>>;\n            url: z.ZodURL;\n            headers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>\n    ]>>>;\n    automations: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        id: z.ZodString;\n        name: z.ZodString;\n        schedule: z.ZodObject<{\n            cron: z.ZodString;\n            timezone: z.ZodOptional<z.ZodString>;\n        }, z.core.$strict>;\n        message: z.ZodString;\n        enabled: z.ZodOptional<z.ZodBoolean>;\n    }, z.core.$strict>>>;\n}, z.core.$strict>"
           }
         }
       }

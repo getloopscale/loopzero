@@ -55,6 +55,12 @@ export default defineConfig({
     hooks: 'src/hooks/index.ts',
     // Another agent's setup read as data; filesystem and YAML code kept off the root bundle.
     'foreign-setup': 'src/foreign-setup-entry.ts',
+    // OC-123 — a reviewer on the session's own model; opt-in, every review is an extra model call.
+    advisor: 'src/advisor-entry.ts',
+    // OC-130 — agent templates: AGENT.md checked and written into a new workspace; filesystem and YAML.
+    templates: 'src/templates-entry.ts',
+    // Versioned operational playbooks only the designated system agent sees.
+    custodian: 'src/custodian/index.ts',
   },
   format: ['esm'],
   dts: true,

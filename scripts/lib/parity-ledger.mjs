@@ -30,14 +30,100 @@ function stringEnd(text, i) {
   return j + 1
 }
 
+/** Index just past the regex literal whose opening slash is at `i`, flags included. */
+function regexEnd(text, i) {
+  let j = i + 1
+  let inClass = false
+  while (j < text.length && text[j] !== '\n') {
+    const char = text[j]
+    if (char === '\\') j += 2
+    else {
+      if (char === '[') inClass = true
+      else if (char === ']') inClass = false
+      else if (char === '/' && !inClass) break
+      j++
+    }
+  }
+  j++
+  while (j < text.length && /[a-z]/.test(text[j])) j++
+  return j
+}
+
+/** Characters after which a slash starts an expression, so it opens a regex literal, not a division. */
+const BEFORE_REGEX = new Set([
+  '',
+  '(',
+  ',',
+  '=',
+  ':',
+  '[',
+  '!',
+  '&',
+  '|',
+  '?',
+  '{',
+  '}',
+  ';',
+  '+',
+  '-',
+  '*',
+  '%',
+  '<',
+  '>',
+  '~',
+  '^',
+])
+const KEYWORD_BEFORE_REGEX =
+  /(?:^|[^\w$])(?:return|typeof|case|do|else|in|of|new|delete|void|throw|yield|await)$/
+
+/**
+ * True when the slash at `i`, which opens no comment, opens a regex literal. `scanned` is the code
+ * read so far, comments already blanked, one entry per UTF-16 unit.
+ */
+function opensRegex(scanned, i) {
+  let j = i - 1
+  while (j >= 0 && /\s/.test(scanned[j])) j--
+  const previous = j < 0 ? '' : scanned[j]
+  if (BEFORE_REGEX.has(previous)) return true
+  return (
+    /[\w$]/.test(previous) &&
+    KEYWORD_BEFORE_REGEX.test(scanned.slice(Math.max(0, j - 7), j + 1).join(''))
+  )
+}
+
 /** True when the `(` at `i` opens a `.skip(...)` or `.todo(...)` call. */
 const opensNotRunCall = (text, i) =>
   /\.\s*(?:skip|todo)\s*$/.test(text.slice(Math.max(0, i - 12), i))
 
 /**
+ * When a comment, string or regex literal starts at `i`: blank it in `out` (comments always, the
+ * inside of strings and regexes when `blankStrings`) and return the index just past it. Otherwise -1.
+ */
+function skipLiteral(text, out, i, blank, blankStrings) {
+  const char = text[i]
+  if (char === '/' && (text[i + 1] === '/' || text[i + 1] === '*')) {
+    const end = commentEnd(text, i)
+    blank(i, end)
+    return end
+  }
+  if (char === "'" || char === '"' || char === '`') {
+    const end = stringEnd(text, i)
+    if (blankStrings) blank(i + 1, end - 1)
+    return end
+  }
+  if (char === '/' && opensRegex(out, i)) {
+    const end = regexEnd(text, i)
+    if (blankStrings) blank(i + 1, end)
+    return end
+  }
+  return -1
+}
+
+/**
  * `text` with every comment, and every argument list of a `.skip(...)` or `.todo(...)` call, turned
- * into spaces; newlines are kept. Strings are skipped whole. A regex literal holding a quote can
- * desynchronise the scan: this is a tokenizer, not a parser.
+ * into spaces; newlines are kept. Strings and regex literals are skipped whole; a slash opens a regex
+ * literal when the code before it ends in an operator, an opening bracket or a keyword such as
+ * `return`. This is a tokenizer, not a parser.
  */
 function runnableCode(text, blankStrings = false) {
   // One entry per UTF-16 unit, the unit every index below counts in: a spread would split by code point.
@@ -51,14 +137,13 @@ function runnableCode(text, blankStrings = false) {
   let i = 0
   while (i < text.length) {
     const char = text[i]
-    let next = i + 1
-    if (char === '/' && (text[i + 1] === '/' || text[i + 1] === '*')) {
-      next = commentEnd(text, i)
-      blank(i, next)
-    } else if (char === "'" || char === '"' || char === '`') {
-      next = stringEnd(text, i)
-      if (blankStrings) blank(i + 1, next - 1)
-    } else if (char === '(') {
+    const skipped = skipLiteral(text, out, i, blank, blankStrings)
+    if (skipped >= 0) {
+      i = skipped
+      continue
+    }
+    const next = i + 1
+    if (char === '(') {
       if (notRunAt < 0 && opensNotRunCall(text, i)) [notRunAt, notRunDepth] = [i, depth]
       depth++
     } else if (char === ')' && --depth === notRunDepth) {

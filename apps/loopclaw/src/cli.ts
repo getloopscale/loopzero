@@ -44,6 +44,7 @@ import { logsCommand } from './ops/logs.js'
 import { pathCommand } from './ops/workspace-path.js'
 import { meetingsCommand } from './meetings/meetings.js'
 import { clawsCommand } from './routing/claws.js'
+import { templatesCommand } from './agent/templates-command.js'
 import { proxyCommand } from './ops/proxy.js'
 import { resolveInstance } from './instance.js'
 import { ordersCommand } from './agent/standing-orders.js'
@@ -125,6 +126,8 @@ const USAGE = `usage: loopclaw <command>
                             write a sanitized diagnostics archive (.tar.gz) and a prompt for a coding agent; no secret value is written
   loopclaw claws add|update <dir> | remove <id> | list
                             install, replace, remove or list packaged agents (claw.json, persona files, skills)
+  loopclaw templates validate <dir> | create <dir> --agent <id> [--workspace <dir>] [--accept-plugins] | list
+                            check an agent template (AGENT.md) or create an agent workspace for LOOPCLAW_AGENTS from it
   loopclaw path resolve|find|validate <lzero://root/path[#fragment]> [--json] | read <lzero://...>
                 | list <lzero://root[/dir]> [--json] | set <lzero://...#fragment> <value> [--dry-run]
                             read, list or edit workspace files; a Markdown section (#Rules) or JSON leaf (#a.b.0)
@@ -134,8 +137,10 @@ const USAGE = `usage: loopclaw <command>
                             check the operator's HTTPS proxy is reachable; run a local capture proxy (LOOPCLAW_DEBUG_PROXY_URL routes a turn through it) and list what it saw
   loopclaw orders add <text> | list | remove <number>
                             standing orders every new chat session of the agent keeps until removed
-  loopclaw visitors grant <email> --for <30m|12h|7d> | revoke <email> | list
-                            expiring WebChat visitor grants; enforced for trusted-proxy identities when LOOPCLAW_VISITOR_ACCESS=on
+  loopclaw visitors grant <email> --for <30m|12h|7d> [--note <text>] | revoke <email> | list
+                            expiring WebChat visitor grants; enforced for trusted-proxy identities when LOOPCLAW_VISITOR_ACCESS=on;
+                            with CLOUDFLARE_API_TOKEN, LOOPCLAW_CLOUDFLARE_ACCOUNT_ID, LOOPCLAW_CLOUDFLARE_ACCESS_APP_ID and
+                            LOOPCLAW_VISITOR_URL also added to and removed from a Cloudflare Access email policy, with an invitation
   loopclaw logs [--lines <n>] [--file <path>] [--follow]
   loopclaw health
                             the last log lines (file, launchd log or user journal), secrets masked
@@ -497,6 +502,7 @@ const COMMANDS: Readonly<Record<string, Command>> = {
   health: (args, io) => healthCommand(args, io),
   triage: (args, io) => triageCommand(args, io),
   claws: (args, io) => clawsCommand(args, io),
+  templates: (args, io) => templatesCommand(args, io),
   meetings: (args, io) => meetingsCommand(args, io),
   plugins: (args, io) => pluginsCommand(args, io),
   skills: async (args, io) => {

@@ -98,6 +98,22 @@
       "types": "./dist/admin-rpc/index.d.ts",
       "import": "./dist/admin-rpc/index.js"
     },
+    "./geolocation": {
+      "types": "./dist/geolocation/index.d.ts",
+      "import": "./dist/geolocation/index.js"
+    },
+    "./visitor-access": {
+      "types": "./dist/visitor-access/index.d.ts",
+      "import": "./dist/visitor-access/index.js"
+    },
+    "./session-share": {
+      "types": "./dist/session-share/index.d.ts",
+      "import": "./dist/session-share/index.js"
+    },
+    "./team-reports": {
+      "types": "./dist/team-reports/index.d.ts",
+      "import": "./dist/team-reports/index.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -119,6 +135,7 @@
   },
   "dependencies": {
     "@playwright/mcp": "0.0.83",
+    "mmdb-lib": "3.0.3",
     "undici": "7.30.1"
   },
   "peerDependencies": {

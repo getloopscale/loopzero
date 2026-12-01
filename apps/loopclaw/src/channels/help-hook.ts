@@ -9,6 +9,7 @@ import { OWNER_COMMAND_DESCRIPTIONS } from './owner-commands.js'
 import { CONVERSATION_COMMAND_DESCRIPTIONS } from './conversation-commands.js'
 import { SESSION_COMMAND_DESCRIPTIONS } from '../sessions/session-features.js'
 import { USAGE_DESCRIPTION } from './usage-hook.js'
+import { SHARE_COMMAND_DESCRIPTION } from '../sessions/session-share.js'
 import type { ChatCommand, GatewayHook, HookDecision } from 'loopzero-gateway'
 
 type Description = Pick<ChatCommand, 'name' | 'usage' | 'description'>
@@ -65,6 +66,7 @@ const LISTED: readonly ChatCommand[] = [
     ...EXEC_DESCRIPTIONS,
     ACP_DESCRIPTION,
     PAIR_DESCRIPTION,
+    SHARE_COMMAND_DESCRIPTION,
     ...OWNER_COMMAND_DESCRIPTIONS,
     ...CONVERSATION_COMMAND_DESCRIPTIONS,
     ...SESSION_COMMAND_DESCRIPTIONS,

@@ -390,8 +390,11 @@ describe('the chat path names no per-message factory', () => {
     const files = sources(SRC).map((path) => ({ path: relative(SRC, path), text: readFileSync(path, 'utf8') }))
     expect(files.filter(({ text }) => /channelAgentFactory/.test(text)).map(({ path }) => path)).toEqual([])
     // `main.ts` and `main-acp.ts` each build the `create` they hand `createAgentFactory` alone; only the `/control` one takes the import (FR-009).
+    // `agent/run-advisor.ts` builds the run advisor's reviewer: a one-turn agent with no tool, memory or hook,
+    // made at most twice per run and reached only through `createAgentFactory` (the `/control` factory), never
+    // by a chat reply. It needs `Agent.create` rather than `Agent.prompt` to pass the run's abort signal on.
     expect(files.filter(({ text }) => /Agent\.create\(/.test(text)).map(({ path }) => path).sort()).toEqual(
-      [join('agent', 'create-agent.ts'), 'main-acp.ts', 'main.ts'].sort(),
+      [join('agent', 'create-agent.ts'), join('agent', 'run-advisor.ts'), 'main-acp.ts', 'main.ts'].sort(),
     )
     expect(files.filter(({ text }) => /createLoopClawAgent\b/.test(text)).map(({ path }) => path).sort()).toEqual(
       [join('agent', 'create-agent.ts'), join('control-plane', 'agent-factory.ts')].sort(),

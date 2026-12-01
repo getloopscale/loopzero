@@ -440,6 +440,11 @@ correction, and only approved advice (at most 120 words) steers the running turn
 `steer` queue mode. The log gets `advisor: steered session <id>: <advice>` or
 `advisor: no correction for session <id>`. A review that fails is logged and never fails the turn.
 
+The same switch reviews the tool loop of the `/control` agent and its workers: when one tool call
+fails twice with the same arguments, or every 15 tool calls, the session's model checks the run
+against the request, at most twice per run, and a correction is added to the next tool result. Each
+review is logged with its tokens and cost.
+
 ### LAN discovery
 
 A LoopClaw bound to a LAN address (`LOOPCLAW_HOST` with `LOOPCLAW_PUBLIC_BIND=yes`) announces itself
@@ -1187,6 +1192,22 @@ without asking and `deny` refuses it; any other answer, or a model that fails, s
 to the owner as before. Each decision is written to the approval ledger in the state directory
 with who made it. The reviewer is off by default, since a model that says `allow` runs a command
 nobody looked at.
+
+### Sharing, team reports, visitors and templates
+
+| Variable | Meaning |
+| --- | --- |
+| `LOOPCLAW_SESSION_SHARE` | `on` lets an owner answer `/share` in a chat with a read-only public link to that conversation, and `/share revoke` to end its links. Needs `LOOPCLAW_PUBLIC_URL`. Secrets are masked and tool output is left out unless `LOOPCLAW_SESSION_SHARE_TOOL_OUTPUT=keep`. A link lasts `LOOPCLAW_SESSION_SHARE_DAYS` days. `LOOPCLAW_SESSION_SHARE_TOKEN` also opens `/api/v1/shared-sessions`, where another instance posts session snapshots into a catalog. |
+| `LOOPCLAW_TEAM_REPORT` | `<cron> <platform>:<channelId>`: posts a Markdown report of the activity in `LOOPCLAW_TEAM_REPORT_GITHUB_REPO` (one or more `owner/repo`, comma separated; `LOOPCLAW_TEAM_REPORT_GITHUB_TOKEN` or `GITHUB_TOKEN`) and, optionally, the Discord channel `LOOPCLAW_TEAM_REPORT_DISCORD_CHANNEL`, with a summary written by the model. `LOOPCLAW_TEAM_REPORT_PERIOD` is `daily`, `weekly` or `monthly`; without it the report covers the last `LOOPCLAW_TEAM_REPORT_DAYS` days. |
+| `CLOUDFLARE_API_TOKEN` | With `LOOPCLAW_CLOUDFLARE_ACCOUNT_ID`, `LOOPCLAW_CLOUDFLARE_ACCESS_APP_ID` and `LOOPCLAW_VISITOR_URL`, `loopclaw visitors grant <email> --for 12h --note "..."` also lets that email through a Cloudflare Access policy until the time runs out, and prints the invitation. `LOOPCLAW_VISITOR_INSTRUCTIONS` adds text to it. Expired visitors are removed every minute. |
+| `LOOPCLAW_GEOIP_DB` | A city database kept on this host: an MMDB file (`.mmdb`, DB-IP City Lite or MaxMind GeoLite2 City, both of which ask for attribution where the city is shown) or a JSON list of `{ "cidr", "city" }`. Pairing devices and browsers are shown with the city they connected from. No lookup leaves the process. |
+
+`loopclaw templates validate <dir>` checks an agent template, a folder with an `AGENT.md` whose
+front matter lists its skills, files, MCP servers, plugins and automations.
+`loopclaw templates create <dir> --agent <id>` writes a new agent workspace from it and prints the
+`LOOPCLAW_AGENTS` entry to add; plugins are written only with `--accept-plugins`. A routed chat
+agent reads the template's persona and skills; its MCP servers, plugins and automations are written
+to the workspace but not loaded yet.
 
 ## Pair a device
 

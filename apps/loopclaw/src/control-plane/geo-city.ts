@@ -1,11 +1,15 @@
 import { readFileSync } from 'node:fs'
 
+import { describeLocation, GeolocationError, openGeoLocator } from 'loopzero-host/geolocation'
+
 import { describeError, LoopClawConfigError } from './errors.js'
 
 /**
- * A coarse city for a connecting device's IP (OC-129), from a database kept on this host: a JSON
- * file at `LOOPCLAW_GEOIP_DB`, `[{ "cidr": "203.0.113.0/24", "city": "Paris" }, ...]`. A lookup never
- * leaves the process. Private, loopback and unlisted addresses have no city.
+ * A coarse city for a connecting device's IP (OC-129), from a database kept on this host at
+ * `LOOPCLAW_GEOIP_DB`: an MMDB city database (`.mmdb`: DB-IP City Lite or MaxMind GeoLite2 City,
+ * read by `loopzero-host/geolocation`, OC-152), or a JSON file of ranges,
+ * `[{ "cidr": "203.0.113.0/24", "city": "Paris" }, ...]`. A lookup never leaves the process. Private,
+ * loopback and unplaced addresses have no city.
  */
 export type CityLookup = (ip: string | undefined) => string | undefined
 
@@ -58,8 +62,24 @@ function parseRange(entry: unknown): Range | undefined {
   return { version: parsed.version, network: parsed.value & mask, mask, city: city.trim() }
 }
 
-/** The lookup over the ranges in `path`. An unreadable or malformed file stops the start. */
+/** The lookup over an MMDB city database. A missing, unreadable or malformed file stops the start. */
+function loadMmdbLookup(path: string): CityLookup {
+  let locator
+  try {
+    locator = openGeoLocator({ databaseFile: path })
+  } catch (error) {
+    if (!(error instanceof GeolocationError)) throw error
+    throw new LoopClawConfigError(`LOOPCLAW_GEOIP_DB: ${error.message}`, { variable: 'LOOPCLAW_GEOIP_DB' })
+  }
+  return (ip) => {
+    const location = locator.locate(ip)
+    return location.status === 'found' ? describeLocation(location) : undefined
+  }
+}
+
+/** The lookup over the database at `path`. An unreadable or malformed file stops the start. */
 export function loadCityLookup(path: string): CityLookup {
+  if (path.toLowerCase().endsWith('.mmdb')) return loadMmdbLookup(path)
   const fail = (why: string): never => {
     throw new LoopClawConfigError(`${path} ${why}`, { variable: 'LOOPCLAW_GEOIP_DB' })
   }
