@@ -332,6 +332,26 @@ export function toolSettingsForSession(settings: ToolSettings, env: Env, session
   return { ...rest, sandbox, mode: sandboxMode, sandboxMode, sandboxEnforced: isEnforced(sandbox) }
 }
 
+/**
+ * The settings of a session bound to a project (`LOOPCLAW_PROJECTS`): the same backend and mode,
+ * rooted at the session's project directory, so its file tools, its shell and the path veto act
+ * there. The interactive shell was proven for the tool root, so a project session gets none. Over
+ * ssh the tools see the remote directory, not this one: that is refused when the settings are read.
+ */
+export function toolSettingsForProject(settings: ToolSettings, env: Env, directory: string, deps: ToolDeps = {}): ToolSettings {
+  const sandbox = buildBackend(settings.backend ?? 'bwrap', settings.mode, directory, deps, env)
+  const { interactive: _toolRootOnly, filesystem: _remoteOnly, ...rest } = settings
+  const sandboxEnforced = isEnforced(sandbox)
+  return {
+    ...rest,
+    toolRoot: directory,
+    sandbox,
+    sandboxEnforced,
+    // A worktree's `.git` is a file; git_diff runs inside the sandbox, so only an enforced one gets it.
+    gitRepository: sandboxEnforced && lstatOrUndefined(join(directory, '.git')) !== undefined,
+  }
+}
+
 /** The one backend of a mode: the chosen `LOOPCLAW_SANDBOX_BACKEND` over the tool root. */
 function buildBackend(backend: SandboxBackendName, mode: SandboxMode, toolRoot: string, deps: ToolDeps, env: Env, session?: string): SandboxBackend {
   if (backend === 'docker') return createDockerBackend(mode, toolRoot, deps, session)

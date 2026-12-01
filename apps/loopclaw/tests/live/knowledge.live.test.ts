@@ -8,7 +8,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { createLoopClawAgent } from '../../src/agent/create-agent.js'
 import { createAgentFactory } from '../../src/control-plane/agent-factory.js'
-import { knowledgeFile, knowledgeTools, readKnowledgeSettings } from '../../src/tools/knowledge-settings.js'
+import { knowledgeFile, knowledgeTools, knowledgeTurns, readKnowledgeSettings } from '../../src/tools/knowledge-settings.js'
+import { createObjectGenerator } from '../../src/workflows/object-generator.js'
 import { agentToolOptions } from '../../src/tools/tool-registry.js'
 import { resolveToolSettings } from '../../src/tools/tool-settings.js'
 
@@ -95,4 +96,79 @@ describe.skipIf(!LIVE)('the knowledge tools against a real model', () => {
     const afterKept = createKnowledgeStore(knowledgeFile(workspace))
     expect(afterKept.openCommitments()).toEqual([])
   })
+
+  it(
+    'learns facts and a promise from real chat turns without a tool call, replaces a contradicted fact, and keeps a timeline and checkpoints that restore',
+    { timeout: 300_000, retry: 1 },
+    async () => {
+      const env = liveEnv()
+      const code = `desk-${randomBytes(3).toString('hex')}`
+      const workspace = mkdtempSync(join(tmpdir(), 'loopclaw-knowledge-extract-live-'))
+      cleanups.push(() => rmSync(workspace, { recursive: true, force: true }))
+      const settings = readKnowledgeSettings({ LOOPCLAW_KNOWLEDGE: 'on' }, workspace)!
+      const lines: string[] = []
+      // The wrapper composition puts on an owner's direct chat, with the start's JSON-only model call.
+      const learn = knowledgeTurns(settings, createObjectGenerator(env, workspace), (line) => lines.push(line))!
+      const conversation = 'telegram:live-owner'
+      /** One chat turn on a fresh tool-less agent (as a chat agent is), then the wait for its extraction. */
+      const chatTurn = async (prompt: string): Promise<string> => {
+        const before = lines.length
+        const agent = learn(await createAgentFactory(env, createLoopClawAgent)(agentToolOptions(resolveToolSettings({}, workspace, { warn: () => undefined }), [])), conversation)
+        try {
+          const run = await agent.send(prompt)
+          for await (const _event of run.stream()) {
+            // Drained: the reply is not under test, the extraction after it is.
+          }
+          const outcome = await run.wait()
+          if (outcome.status !== 'finished') throw new Error(`the run ended ${outcome.status}`)
+        } finally {
+          await (agent as unknown as AsyncDisposable)[Symbol.asyncDispose]()
+        }
+        const deadline = Date.now() + 120_000
+        while (lines.length === before && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 200))
+        return lines.slice(before).join('\n')
+      }
+
+      const first = await chatTurn(
+        `Quick update, no need to look anything up: my colleague Teodora Quillan works at Initech, and her desk code is ${code}. ` +
+          'Also, I promised Teodora Quillan to send her the Q4 budget slides by 2026-12-04.',
+      )
+      const store = settings.store
+      const teodora = store.findEntities('Teodora Quillan')[0]
+      const learned = teodora === undefined ? undefined : store.profile(teodora.id)
+
+      expect(first, first).toMatch(/^loopclaw-knowledge: telegram:live-owner: [1-9]\d* facts, [1-9]\d* commitments/)
+      expect(learned?.facts.some((fact) => fact.statement.includes(code)), JSON.stringify(learned)).toBe(true)
+      expect(learned?.openCommitments.map((c) => [c.direction, c.dueDate])).toEqual([['owed-by-owner', '2026-12-04']])
+      for (const record of [...(learned?.facts ?? []), ...(learned?.openCommitments ?? [])]) {
+        expect(record.source).toMatchObject({ kind: 'conversation', conversationId: conversation })
+      }
+      const initech = learned?.facts.find((fact) => fact.statement.includes('Initech'))
+      expect(initech, JSON.stringify(learned?.facts)).toBeDefined()
+
+      const second = await chatTurn('Correction about Teodora Quillan: she left Initech last month and now works at Acme Robotics.')
+
+      expect(second, second).toMatch(/[1-9]\d* replaced/)
+      const timeline = store.timeline(teodora!.id).entries
+      const replaced = timeline.find((entry) => entry.type === 'fact_superseded')
+      expect(replaced?.type === 'fact_superseded' && replaced.fact.id === initech!.id && replaced.supersededBy.statement.includes('Acme')).toBe(true)
+      expect(timeline.map((entry) => entry.at)).toEqual([...timeline.map((entry) => entry.at)].sort((a, b) => a - b))
+      // The timeline tool answers the same history by name, replaced fact included.
+      const tool = knowledgeTools(settings).find((t) => t.name === 'knowledge_timeline')!
+      const answered = JSON.parse(String(await tool.handler({ entity: 'Teodora Quillan' }, undefined))) as { entries: { type: string }[] }
+      expect(answered.entries.map((entry) => entry.type)).toContain('fact_superseded')
+
+      // Every change is a checkpoint; restoring the first puts Initech back as current.
+      const checkpoints = await settings.checkpoints.list()
+      expect(checkpoints.length).toBeGreaterThanOrEqual(3)
+      const oldest = checkpoints.at(-1)!
+      const kept = await store.restore(oldest.commit)
+      const reopened = createKnowledgeStore(knowledgeFile(workspace))
+      const restored = reopened.profile(reopened.findEntities('Teodora Quillan')[0]!.id)
+
+      expect(kept?.message).toBe(`restore ${oldest.commit}`)
+      expect(restored.facts.every((fact) => !fact.statement.includes('Acme'))).toBe(true)
+    },
+  )
 })
+

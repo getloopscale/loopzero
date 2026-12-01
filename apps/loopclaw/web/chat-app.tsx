@@ -26,6 +26,7 @@ import { type Overview, useOverview } from './overview.js'
 import { Dot, PageHeader, Quiet, Row, Rows, Stats, Surface } from './surface.js'
 import { useTheme } from './theme.js'
 import { readToken, writeToken } from './token-store.js'
+import { cancelPairing, holdsSession, usePairing } from './browser-access.js'
 import { WidgetView } from './widget-view.js'
 
 type ThreadMessage = UseAgentReturn['thread'][number]
@@ -89,15 +90,52 @@ function titleOf(thread: readonly ThreadMessage[]): string | undefined {
   return text === '' ? undefined : text
 }
 
-/** The token form: shown until the owner gives the WebChat token. */
-function TokenForm({ onToken }: { readonly onToken: (token: string) => void }) {
+/**
+ * The pairing code, while pairing is on (OC-129): an owner approves it with `/pair <code>` in a
+ * chat or `loopclaw browsers approve <code>`, and the page opens with a session of its own.
+ */
+function PairingPanel({ onPaired }: { readonly onPaired: () => void }) {
+  const { t } = useI18n()
+  const [attempt, setAttempt] = useState(0)
+  const state = usePairing(onPaired, attempt)
+  if (state.kind === 'off') return null
+  return (
+    <section className="claw-gate-pair" aria-live="polite">
+      <p className="claw-gate-lede">{t('pair.lede')}</p>
+      {state.kind === 'waiting' ? (
+        <>
+          <p className="claw-gate-code">{state.code}</p>
+          <p className="claw-gate-note">{t('pair.how', { code: state.code })}</p>
+        </>
+      ) : (
+        <>
+          <p className="claw-gate-note">{state.message ?? t(`pair.${state.reason}`)}</p>
+          <button type="button" onClick={() => setAttempt((n) => n + 1)}>
+            {t('pair.again')}
+          </button>
+        </>
+      )}
+    </section>
+  )
+}
+
+/** The token form: shown until the owner gives the WebChat token or the browser is paired. */
+function TokenForm({
+  onToken,
+  onPaired,
+}: {
+  readonly onToken: (token: string) => void
+  readonly onPaired: () => void
+}) {
   const { t } = useI18n()
   const [value, setValue] = useState('')
   const submit = (event: { preventDefault(): void }): void => {
     event.preventDefault()
     // A pasted token often carries a trailing newline; the server compares the exact value.
     const token = value.trim()
-    if (token !== '') onToken(token)
+    if (token === '') return
+    cancelPairing()
+    onToken(token)
   }
   return (
     <main className="claw-gate">
@@ -106,6 +144,7 @@ function TokenForm({ onToken }: { readonly onToken: (token: string) => void }) {
           <BrandMark size={28} />
           <h1>LoopClaw</h1>
         </header>
+        <PairingPanel onPaired={onPaired} />
         <p className="claw-gate-lede">{t('gate.lede')}</p>
         <label>
           {t('gate.token')}
@@ -484,7 +523,8 @@ function Chat({
   initialThread,
   onThread,
 }: {
-  readonly token: string
+  /** The WebChat token, or `undefined` when the browser holds a session cookie instead. */
+  readonly token: string | undefined
   readonly model: string | undefined
   /** The id every post of this conversation carries, so its turns share one session agent. */
   readonly chatId: string
@@ -669,7 +709,7 @@ function isWide(): boolean {
  * does: with transcripts off the server keeps no message in a file, and the page keeps none in the
  * browser's storage either.
  */
-function Shell({ token }: { readonly token: string }) {
+function Shell({ token }: { readonly token: string | undefined }) {
   const overview = useOverview(token)
   const [view, setView] = useState<View>('chat')
   const [menu, setMenu] = useState(isWide)
@@ -759,16 +799,37 @@ function Shell({ token }: { readonly token: string }) {
   )
 }
 
-/** The WebChat page: the token form first, then the chat, with the token kept for the tab (FR-008, FR-009). */
+/** Who the page talks to the server as: the WebChat token, or the session cookie this browser holds. */
+type Access = { readonly kind: 'token'; readonly token: string } | { readonly kind: 'session' }
+
+/**
+ * The WebChat page: the token form first, then the chat, with the token kept for the tab (FR-008,
+ * FR-009). A browser that holds a session cookie (paired by code, or opened as a Telegram Mini App)
+ * skips the form; while pairing is on the form also shows a code an owner can approve (OC-129).
+ */
 export function ChatApp() {
-  const [token, setToken] = useState(readToken)
+  const [access, setAccess] = useState<Access | 'checking' | 'gate'>(() => {
+    const token = readToken()
+    return token === undefined ? 'checking' : { kind: 'token', token }
+  })
+  useEffect(() => {
+    if (access !== 'checking') return
+    holdsSession()
+      .then((held) => setAccess(held ? { kind: 'session' } : 'gate'))
+      .catch(() => setAccess('gate'))
+  }, [access])
   const keep = (value: string): void => {
     writeToken(value)
-    setToken(value)
+    setAccess({ kind: 'token', token: value })
   }
+  const paired = useCallback(() => setAccess({ kind: 'session' }), [])
   return (
     <I18nProvider locale={readLocale()} catalogues={WEBCHAT_MESSAGES}>
-      {token === undefined ? <TokenForm onToken={keep} /> : <Shell token={token} />}
+      {access === 'checking' ? null : access === 'gate' ? (
+        <TokenForm onToken={keep} onPaired={paired} />
+      ) : (
+        <Shell token={access.kind === 'token' ? access.token : undefined} />
+      )}
     </I18nProvider>
   )
 }

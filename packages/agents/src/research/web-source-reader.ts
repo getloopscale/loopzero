@@ -1,9 +1,18 @@
 /**
  * The page reader a host passes to deep research when it has no reader of its own: an SSRF-screened
- * fetch (the same `screenedFetch` behind `web_fetch`) and a plain-text rendering of HTML.
+ * fetch (the same `screenedFetch` behind `web_fetch`), a plain-text rendering of HTML, and the text
+ * of a PDF through the extraction of `read_pdf` (`loopzero-sdk-tools`), so no second PDF parser is
+ * carried here.
  */
+/* eslint-disable security/detect-non-literal-fs-filename --
+   the only paths are a private temporary directory made here and the one file written in it */
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
 import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 import { screenedFetch, type ScreenedFetchOptions } from 'loopzero-sdk-tools'
+import { createReadPdfTool } from 'loopzero-sdk-tools/read-pdf'
 
 import type { ResearchPage, ResearchReadSource } from './research-types.js'
 
@@ -14,7 +23,17 @@ export interface CreateWebSourceReaderOptions {
   readonly lookup?: ScreenedFetchOptions['lookup']
   /** The largest body read from one page; the rest is cut. Default 2 000 000 bytes. */
   readonly maxBytes?: number
+  /** The largest PDF read; a larger one is refused, since a cut PDF cannot be parsed. Default 10 MiB. */
+  readonly maxPdfBytes?: number
+  /**
+   * The engine that turns PDF bytes into text. Default: `read_pdf`'s own, the optional peer
+   * `unpdf`; without it a PDF source is refused with `pdf_engine_missing` and the install command.
+   */
+  readonly extractPdfText?: PdfTextExtractor
 }
+
+/** PDF bytes in, page count and text out: the engine contract of `read_pdf`. */
+export type PdfTextExtractor = (bytes: Uint8Array) => Promise<{ pages: number; text: string }>
 
 /** A page that could not be read: a refused host, an error status or a body that is not text. */
 export class ResearchSourceError extends LoopZeroAgentError {
@@ -36,6 +55,9 @@ export class ResearchSourceError extends LoopZeroAgentError {
 }
 
 const DEFAULT_MAX_BYTES = 2_000_000
+const DEFAULT_MAX_PDF_BYTES = 10 * 1024 * 1024
+const PDF_TYPE = 'application/pdf'
+const PDF_MAGIC = '%PDF-'
 const HTML_TYPES = new Set(['text/html', 'application/xhtml+xml'])
 const TEXT_TYPES = new Set([
   'text/plain',
@@ -47,13 +69,16 @@ const TEXT_TYPES = new Set([
 
 /**
  * A {@link ResearchReadSource} over `screenedFetch`: private and loopback hosts are refused, every
- * redirect is screened again, and an HTML page is reduced to its text and `<title>`. Rejects with
- * {@link ResearchSourceError} for a status other than 2xx or a content type that is not text.
+ * redirect is screened again, an HTML page is reduced to its text and `<title>`, and a PDF
+ * (`application/pdf`, or a body that starts with `%PDF-`) to its text. Rejects with
+ * {@link ResearchSourceError} for a status other than 2xx, a content type that is neither text nor
+ * PDF, a PDF over `maxPdfBytes`, or one whose text cannot be extracted.
  */
 export function createWebSourceReader(
   options: CreateWebSourceReaderOptions = {},
 ): ResearchReadSource {
   const maxBytes = options.maxBytes ?? DEFAULT_MAX_BYTES
+  const maxPdfBytes = options.maxPdfBytes ?? DEFAULT_MAX_PDF_BYTES
   return async (url, signal) => {
     let response: Response
     try {
@@ -78,12 +103,69 @@ export function createWebSourceReader(
     }
     const type = mediaType(response.headers.get('content-type'))
     const isHtml = HTML_TYPES.has(type)
+    if (type === PDF_TYPE || type === 'application/octet-stream' || type === '') {
+      const { bytes, cut } = await readBytes(response, maxPdfBytes)
+      if (startsWithPdfMagic(bytes)) {
+        if (cut) {
+          throw new ResearchSourceError(url, `the PDF is larger than ${String(maxPdfBytes)} bytes`)
+        }
+        return pdfToPage(url, bytes, maxPdfBytes, options.extractPdfText)
+      }
+      if (type === PDF_TYPE) throw new ResearchSourceError(url, 'the body is not a PDF')
+      throw new ResearchSourceError(url, `content type ${JSON.stringify(type)} is not text`)
+    }
     if (!isHtml && !TEXT_TYPES.has(type)) {
       await response.body?.cancel()
       throw new ResearchSourceError(url, `content type ${JSON.stringify(type)} is not text`)
     }
-    const body = await readCapped(response, maxBytes)
+    const body = new TextDecoder().decode((await readBytes(response, maxBytes)).bytes)
     return isHtml ? htmlToPage(body) : { text: body }
+  }
+}
+
+function startsWithPdfMagic(bytes: Uint8Array): boolean {
+  return String.fromCharCode(...bytes.subarray(0, PDF_MAGIC.length)) === PDF_MAGIC
+}
+
+/**
+ * The text of a PDF, extracted by `read_pdf` itself: the bytes go to a private temporary directory
+ * that the tool reads as its project root, and the directory is removed afterwards.
+ */
+async function pdfToPage(
+  url: string,
+  bytes: Uint8Array,
+  maxBytes: number,
+  extractText: PdfTextExtractor | undefined,
+): Promise<ResearchPage> {
+  const directory = await mkdtemp(join(tmpdir(), 'loopzero-research-pdf-'))
+  try {
+    await writeFile(join(directory, 'source.pdf'), bytes, { mode: 0o600 })
+    const tool = createReadPdfTool({
+      projectRoot: directory,
+      maxBytes,
+      ...(extractText === undefined ? {} : { extractText }),
+    })
+    const raw = await tool.handler({ path: 'source.pdf' }, undefined)
+    const result = JSON.parse(typeof raw === 'string' ? raw : JSON.stringify(raw)) as {
+      ok: boolean
+      text?: string
+      error?: string
+      message?: string
+      install?: string
+    }
+    if (!result.ok || typeof result.text !== 'string') {
+      const detail = [
+        result.error ?? 'pdf_unreadable',
+        result.message,
+        result.install && `install it with: ${result.install}`,
+      ]
+        .filter((part) => typeof part === 'string' && part.length > 0)
+        .join(': ')
+      throw new ResearchSourceError(url, `the PDF text cannot be read (${detail})`)
+    }
+    return { text: result.text }
+  } finally {
+    await rm(directory, { recursive: true, force: true })
   }
 }
 
@@ -93,18 +175,24 @@ function mediaType(header: string | null): string {
   return (end === -1 ? value : value.slice(0, end)).trim().toLowerCase()
 }
 
-async function readCapped(response: Response, maxBytes: number): Promise<string> {
-  if (response.body === null) return ''
+/** The body up to `maxBytes`; `cut` says whether more was left unread. */
+async function readBytes(
+  response: Response,
+  maxBytes: number,
+): Promise<{ bytes: Uint8Array; cut: boolean }> {
+  if (response.body === null) return { bytes: new Uint8Array(0), cut: false }
   const reader = response.body.getReader()
   const chunks: Uint8Array[] = []
   let size = 0
+  let cut = false
   for (;;) {
     const { done, value } = await reader.read()
     if (done) break
     const room = maxBytes - size
     chunks.push(value.byteLength > room ? value.subarray(0, room) : value)
     size += Math.min(value.byteLength, room)
-    if (size >= maxBytes) {
+    if (value.byteLength > room || size >= maxBytes) {
+      cut = value.byteLength > room || !(await reader.read()).done
       await reader.cancel()
       break
     }
@@ -115,7 +203,7 @@ async function readCapped(response: Response, maxBytes: number): Promise<string>
     joined.set(chunk, offset)
     offset += chunk.byteLength
   }
-  return new TextDecoder().decode(joined)
+  return { bytes: joined, cut }
 }
 
 const DROPPED_ELEMENTS = ['script', 'style', 'noscript', 'svg', 'template', 'head', 'title']

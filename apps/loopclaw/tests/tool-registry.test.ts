@@ -19,7 +19,8 @@ import { createInboxTool, ScheduleInbox } from '../src/scheduler/schedule-inbox.
 import { createWorkflowTools } from '../src/workflows/workflow-tools.js'
 import { resolveToolSettings } from '../src/tools/tool-settings.js'
 import { knowledgeTools, readKnowledgeSettings } from '../src/tools/knowledge-settings.js'
-import { deepResearchTools } from '../src/tools/research-settings.js'
+import { deepResearchTools, openResearchJobs, researchJobTools } from '../src/tools/research-settings.js'
+import { openSessionFeatures, readSessionFeatureSettings } from '../src/sessions/session-features.js'
 import { makeHostToolsWorkspace } from './host-tools-workspace.js'
 import { sandboxRequirement } from './sandbox-requirement.js'
 import { advertisedTools, startModelStub } from './model-stub.js'
@@ -66,10 +67,24 @@ describe('CONTROL_TOOL_NAMES', () => {
       run: () => Promise.reject(new Error('not used')),
       deliver: () => Promise.reject(new Error('not used')),
     })
-    // `deep_research` and the five knowledge tools, through the same list, with their settings on.
+    // `deep_research` and the six knowledge tools, through the same list, with their settings on.
     const research = deepResearchTools({ search: () => Promise.resolve([]), readSource: () => Promise.reject(new Error('not used')) }, () => Promise.reject(new Error('not used')), () => undefined)
     const knowledge = knowledgeTools(readKnowledgeSettings({ LOOPCLAW_KNOWLEDGE: 'on' }, tempWorkspace()))
-    const extra = [...workflows, ...createScheduleTools({ scheduler, platforms: ['telegram'] }), createInboxTool(new ScheduleInbox(join(tempWorkspace(), 'inbox.json'))), ...research, ...knowledge]
+    // The four research job tools, as a `/control` agent gets them.
+    const jobs = openResearchJobs({ search: () => Promise.resolve([]), readSource: () => Promise.reject(new Error('not used')) }, () => Promise.reject(new Error('not used')), tempWorkspace(), () => Promise.reject(new Error('not used')), () => undefined)
+    const researchJobs = researchJobTools(jobs, { platforms: ['telegram', 'inbox'] })
+    // The three session tools, through the same list, with `LOOPCLAW_SESSION_TOOLS=on` and a project.
+    const sessionTools = openSessionFeatures({
+      settings: readSessionFeatureSettings({ LOOPCLAW_SESSION_TOOLS: 'on', LOOPCLAW_PROJECTS: `notes=${tempWorkspace()}` }),
+      workspace: tempWorkspace(),
+      sessions: { keyOf: () => 'k', reset: () => Promise.resolve(), sessionIdOf: () => 'k-g0', rebuildKey: () => undefined, isOwner: () => true },
+      adapterFor: () => undefined,
+      handler: () => () => Promise.resolve(),
+      secrets: [],
+      incognito: false,
+      write: () => undefined,
+    }).controlTools()
+    const extra = [...workflows, ...createScheduleTools({ scheduler, platforms: ['telegram'] }), createInboxTool(new ScheduleInbox(join(tempWorkspace(), 'inbox.json'))), ...research, ...knowledge, ...researchJobs, ...sessionTools]
     const options = controlAgentToolOptions(settings, () => ({ send: () => Promise.reject(new Error('not used')) }), extra)
     const built = new Set(buildTools(settings).map((tool) => tool.name))
     const added = options.tools.map((tool) => tool.name).filter((name) => !built.has(name))

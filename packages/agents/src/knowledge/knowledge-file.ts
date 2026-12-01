@@ -50,8 +50,16 @@ export function loadKnowledge(filePath: string): KnowledgeState {
     }
     throw error
   }
+  return parseKnowledge(text, filePath)
+}
+
+/**
+ * The state `text` holds, checked as {@link loadKnowledge} checks a file; `label` names the text in
+ * the {@link KnowledgeStoreError} it raises (the file, or a checkpoint of it).
+ */
+export function parseKnowledge(text: string, label: string): KnowledgeState {
   const fail: Fail = (detail) => {
-    throw new KnowledgeStoreError(filePath, detail)
+    throw new KnowledgeStoreError(label, detail)
   }
   let parsed: unknown
   try {

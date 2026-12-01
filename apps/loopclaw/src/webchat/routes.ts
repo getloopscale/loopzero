@@ -1,6 +1,7 @@
 import { createHostedChat, hashedSessionScope } from 'loopzero/server/http'
 
 import { bearerCheck, MIN_BEARER_TOKEN_LENGTH } from 'loopzero-http/guards'
+import type { BrowserAccess } from 'loopzero-host/browser-access'
 import { LoopClawConfigError } from '../control-plane/errors.js'
 import { MAX_MESSAGE_BYTES } from '../control-plane/limits.js'
 import { TRUSTED_IDENTITY_HEADER } from '../control-plane/trusted-proxy.js'
@@ -39,6 +40,11 @@ export interface WebchatRoutesOptions {
   readonly overview?: () => WebchatOverview
   /** Where a finished turn's usage line goes (B-400 FR-004). Default: nowhere. */
   readonly write?: (line: string) => void
+  /**
+   * Browser access (OC-129, OC-153): its routes are served first, and a chat post or the overview is
+   * also let in by a live session cookie a paired browser or a Telegram Mini App holds.
+   */
+  readonly access?: BrowserAccess
 }
 
 const NO_STORE = { 'cache-control': 'no-store' }
@@ -67,6 +73,7 @@ export function createWebchatRoutes(
       options.trustedProxy === true ? (request.headers.get(TRUSTED_IDENTITY_HEADER) ?? '') : ''
     if (identity === '') {
       if (accepts(request.headers.get('authorization') ?? undefined)) return {}
+      if (options.access?.sessionOf(request) !== undefined) return {}
       return new Response(null, {
         status: 401,
         headers: { 'www-authenticate': 'Bearer', ...NO_STORE },
@@ -89,9 +96,18 @@ export function createWebchatRoutes(
     title: 'LoopClaw',
     missingBundleMessage: 'run the build:web script of the loopclaw package\n',
   })
-  const { overview } = options
-  if (overview === undefined) return chat
-  // The overview sits behind the gate of a chat post: it names the model and the owner's jobs.
+  const { overview, access } = options
+  const routes = overview === undefined ? chat : withOverview(chat, auth, overview)
+  if (access === undefined) return routes
+  return async (request) => (await access.handle(request)) ?? routes(request)
+}
+
+/** The overview sits behind the gate of a chat post: it names the model and the owner's jobs. */
+function withOverview(
+  chat: (request: Request) => Promise<Response>,
+  auth: (request: Request) => { identity?: string } | Response,
+  overview: () => WebchatOverview,
+): (request: Request) => Promise<Response> {
   return (request) => {
     if (new URL(request.url).pathname !== WEBCHAT_OVERVIEW_PATH) return chat(request)
     const allowed = auth(request)

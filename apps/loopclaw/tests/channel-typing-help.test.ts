@@ -8,6 +8,7 @@ import type { GatewayContext, MessageEvent, PlatformName, SendResult } from 'loo
 import { createGroupActivationHook } from '../src/channels/group-activation-hook.js'
 import { createUsageHook } from '../src/channels/usage-hook.js'
 import { createAcpCommandHook, createAcpSessions } from '../src/channels/acp-command.js'
+import { createPairCommandHook } from '../src/channels/pair-command.js'
 import { CHAT_COMMANDS } from '../src/channels/info-commands.js'
 import { createHelpHook, HELP_COMMANDS, HELP_TEXT } from '../src/channels/help-hook.js'
 import { createReplyHandler } from '../src/channels/reply-handler.js'
@@ -141,6 +142,7 @@ describe('every registered command has a help line', () => {
       '/deny',
       '/elevated',
       '/acp',
+      '/pair',
       '/skills',
       '/plugins',
       '/mcp',
@@ -153,6 +155,8 @@ describe('every registered command has a help line', () => {
       '/loop',
       '/allowlist',
       '/fast',
+      '/snooze',
+      '/project',
     ]
     expect([...HELP_COMMANDS].sort()).toEqual([...new Set(answered)].sort())
   })
@@ -176,6 +180,7 @@ describe('the commands /help lists', () => {
       mode: 'mention',
       write: () => undefined,
     })
+    const pair = createPairCommandHook({ pairing: undefined, isOwner: () => true })
     const acp = createAcpCommandHook({
       sessions: createAcpSessions({ agents: [], cwd: '/tmp' }),
       isOwner: () => true,
@@ -196,7 +201,7 @@ describe('the commands /help lists', () => {
       // /activation is a group command: in a DM it is an ordinary message.
       const base = messageEvent('telegram', command)
       const event = { ...base, channel: { ...base.channel, type: 'group' } } as MessageEvent
-      const hooked = [usage, activation, acp].map((hook) => hook.pre_inbound?.({ event } as never))
+      const hooked = [usage, activation, acp, pair].map((hook) => hook.pre_inbound?.({ event } as never))
       const log: string[] = []
       if ((await Promise.all(hooked)).some((d) => d?.block === true)) continue
       await handler(event, ctxFor(event, log)).catch(() => undefined)

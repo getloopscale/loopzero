@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-host/browser-access` pairs a browser by a short code an owner approves, with its own revocable HttpOnly session cookie, and signs a Telegram Mini App user in by verifying `initData` against the bot token. `createWebChat` takes both through a new `access` option.
+- `loopzero-host/sessions` exports `createSessionLauncher`, `openSessionSnoozes`, `openSessionProjects`, `openProgressCards`, `createProgressDraft` and the agent tools `sessions_create`, `session_snooze`, `session_project` and `progress_card`.
+- `loopzero-agents/tools` exports `createKnowledgeExtractor`, which records the facts and commitments stated in a conversation with their source, `createKnowledgeCheckpoints`, which commits the knowledge file to a Git repository of its own, and a `knowledge_timeline` tool. The knowledge store gains `timeline` and `restore`.
+- `loopzero-agents/tools` exports `createResearchJobs` and `createResearchJobTools`: deep research as background jobs, persisted, resumable after a restart and delivered to a chat when done. `createWebSourceReader` reads PDF sources.
 - `loopzero-host/chat-commands` exports `forkConversation`, `readConversation`, `conversationText`, `askSideQuestion`, `createChatLoops`, `openRuntimeAllowlist` and `createSessionModelSwitch`: the pieces behind an assistant's `/fork`, `/btw`, `/export`, `/loop`, `/allowlist` and `/fast` commands.
 - `loopzero-agents/tools` exports `runDeepResearch` and `createDeepResearchTool`: a research run that plans sub-questions, searches, reads pages and writes a report in which every sentence cites a passage found word for word in its source. It is bounded by `maxSearches`, `maxSources` and `maxDurationMs` and cancels on an `AbortSignal`. `createWebSourceReader` reads the pages through the SSRF-screened fetch.
 - `loopzero-agents/tools` exports `createKnowledgeStore` and `createKnowledgeTools`: people, organizations, projects and places, the facts about them and the commitments with them. Each record carries the conversation or page it came from, in a 0600 JSON file written atomically.

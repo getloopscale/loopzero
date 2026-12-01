@@ -7,7 +7,7 @@ import { resolveExternalTools } from './tools/external-tools.js'
 
 import { redactSecrets } from 'loopzero-gateway'
 import { createFilePairingStore } from 'loopzero-gateway'
-import type { ChannelDescriptor, PairingStore, PlatformName } from 'loopzero-gateway'
+import type { ChannelDescriptor, GatewayHandler, PairingStore, PlatformName } from 'loopzero-gateway'
 import { Agent } from 'loopzero-sdk'
 import type { AgentOptions, CustomTool, Plugin, SDKAgent } from 'loopzero-sdk'
 
@@ -56,6 +56,8 @@ import type { CreateAgent } from './control-plane/agent-factory.js'
 import { controlOptions, devicePairingFor } from './control-plane/control-wiring.js'
 import { loadCityLookup } from './control-plane/geo-city.js'
 import { rpcFirst } from './control-plane/rpc-route.js'
+import { browsersFirst } from './control-plane/browsers-route.js'
+import { type LoopClawBrowserAccess, openBrowserAccess, setMiniAppMenuButtons } from './webchat/browser-access.js'
 import { readTrustedProxy } from './control-plane/trusted-proxy.js'
 import { type HttpHandler, serveHandler } from './control-plane/http-dispatch.js'
 import { type ControlPlaneHandle, listenControlPlane } from './control-plane/listener.js'
@@ -107,6 +109,7 @@ import type { MemoryWiring } from './memory/wiring.js'
 import {
   type ChatBoundary,
   type ChatSessionPool,
+  type ChatSessionsOptions,
   chatSessions,
   sessionsFile,
 } from './sessions/chat-sessions.js'
@@ -139,8 +142,12 @@ import {
   resolveToolSettings,
 } from './tools/tool-settings.js'
 import type { ToolDeps, ToolSettings } from './tools/tool-settings.js'
-import { knowledgeTools, readKnowledgeSettings } from './tools/knowledge-settings.js'
-import { deepResearchTools, readDeepResearchSettings } from './tools/research-settings.js'
+import { toolSettingsForProject } from './tools/tool-settings.js'
+import { openSessionFeatures, readSessionFeatureSettings, type SessionFeatures } from './sessions/session-features.js'
+import { knowledgeTools, knowledgeTurns, readKnowledgeSettings } from './tools/knowledge-settings.js'
+import { deepResearchTools, openResearchJobs, readDeepResearchSettings, researchJobTools } from './tools/research-settings.js'
+import { INBOX_PLATFORM } from './scheduler/schedule-inbox.js'
+import type { ResearchJobs } from 'loopzero-agents/tools'
 import type { GenerateObject } from './workflows/triage-workflow.js'
 import { loadUserWorkflows } from './workflows/user-workflows.js'
 import { createWorkflowTools } from './workflows/workflow-tools.js'
@@ -243,6 +250,12 @@ export interface LoopClawOptions {
   readonly toolSettings?: ToolSettings
   /** The chat loops `/loop` runs, read per message: `undefined` until the scheduler has started. Absent: no `/loop`. */
   readonly chatLoops?: () => ChatLoops | undefined
+  /** Browser pairing and the Telegram Mini App (OC-129, OC-153); `/pair` approves through it. */
+  readonly browserAccess?: LoopClawBrowserAccess
+  /** More tools an owner's direct chat holds: the research jobs that report back to it (OC-122). */
+  readonly ownerChatTools?: ChatSessionsOptions['ownerChatTools']
+  /** Wraps an owner's direct-chat agent: the knowledge extractor after each turn (OC-121). */
+  readonly ownerChatAgent?: ChatSessionsOptions['ownerChatAgent']
 }
 
 export interface ComposedLoopClaw {
@@ -260,6 +273,8 @@ export interface ComposedLoopClaw {
   readonly think: (event: MessageEvent, level: ThinkingLevel) => void
   /** The memory every surface shares; absent under incognito or `LOOPCLAW_MEMORY=off`. */
   readonly memory?: MemoryWiring | undefined
+  /** The session tools, snoozes, projects and progress card; absent with all of them off. */
+  readonly sessionFeatures?: SessionFeatures | undefined
 }
 
 type EventWithAgent = AgentComposition<TurnAgent>['withAgent']
@@ -339,8 +354,12 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
   const policy = options.policy ?? parseAuthorizationPolicy(options.env)
   // The chat's exec gate (B-572), built on first use so the chat asker exists by the time a session agent opens.
   let chatGate: Plugin[] | undefined
+  // Opened once the chat sessions exist; the sessions read it when an agent opens.
+  let sessionFeatures: SessionFeatures | undefined
   const chat = chatSessions({
     ...options,
+    sessionTools: (key, event) => sessionFeatures?.chatTools(key, event) ?? [],
+    contextFor: (key) => sessionFeatures?.contextFor(key),
     toolsFor: (event) => {
       const profile = readToolProfile(options.env)
       if (profile === undefined || options.toolSettings === undefined) return undefined
@@ -348,9 +367,11 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
       if (event.channel.type !== 'dm' || !isPolicyOwner(policy, event.platform, event.sender.id))
         return undefined
       const key = chat.keyOf(event)
+      // A session moved into a project (`LOOPCLAW_PROJECTS`) has its tools rooted in its checkout.
+      const project = sessionFeatures?.projectDirectory(key)
       return profileToolOptions(
         profile,
-        options.toolSettings,
+        project === undefined ? options.toolSettings : toolSettingsForProject(options.toolSettings, options.env, project),
         () => execChat.elevated(key),
         policy.stateDir !== undefined,
       )
@@ -399,6 +420,24 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
       await adapter.sendMessage({ channel: event.channel, text })
     },
   })
+  // The session tools, snoozes, projects and progress card (`LOOPCLAW_SESSION_TOOLS`, `LOOPCLAW_PROGRESS_CARD`).
+  const featureSettings = readSessionFeatureSettings(options.env)
+  let replyHandler: GatewayHandler | undefined
+  sessionFeatures =
+    featureSettings.tools || featureSettings.progressCard
+      ? openSessionFeatures({
+          settings: featureSettings,
+          workspace: chat.workspace,
+          sessions: { keyOf: chat.keyOf, reset: (event) => chat.sessions.reset(event), sessionIdOf: chat.sessionIdOf, rebuildKey: chat.rebuildKey, isOwner: chat.isOwner },
+          adapterFor: (platform) => loop.started.get(platform as PlatformName)?.adapter,
+          handler: () => replyHandler!,
+          secrets,
+          incognito: isIncognito(options.env),
+          write: maskedWrite,
+        })
+      : undefined
+  // The chat handler, with `/snooze`, `/project` and snooze cancelling ahead of it; kept so a created session's first message is answered by it.
+  const sessionAware = (inner: GatewayHandler): GatewayHandler => (replyHandler = sessionFeatures?.wrap(inner) ?? inner)
   const withEventAgent = eventAgentBoundary(options)
   const events =
     options.events ??
@@ -438,6 +477,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
     write: maskedWrite,
     execApproval: execChat,
     ...(runtimeAllowed === undefined ? {} : { runtimeAllowed }),
+    ...(options.browserAccess?.pairing === undefined ? {} : { browserPairing: options.browserAccess.pairing }),
     ...(options.workflowResume === undefined ? {} : { workflowResume: options.workflowResume }),
     ...(options.acp === undefined ? {} : { acp: options.acp }),
     ...(model === undefined ? {} : { usage: usage.hook, model }),
@@ -465,10 +505,15 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
     })),
     // The sessions are the app's own (memory recording, incognito cleanup): the assistant disposes them last.
     sessions: { pool: chat.sessions },
-    handler: withVoiceReplies(
+    handler: sessionAware(withVoiceReplies(
       createReplyHandler({
         withAgent: chat.withAgent,
-        reset: (event) => chat.sessions.reset(event),
+        // A full reset also clears the session's progress card, as OpenClaw's `/reset` does.
+        reset: async (event) => {
+          await chat.sessions.reset(event)
+          await sessionFeatures?.cards.clear(chat.keyOf(event))
+        },
+        ...(sessionFeatures === undefined ? {} : { progressCard: sessionFeatures.turnProgress }),
         think: chat.think,
         learn: chat.teaches,
         images: chat.images,
@@ -518,7 +563,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
         },
       }),
       configuredVoiceReplies(options.env),
-    ),
+    )),
     preHooks: hookParts.pre,
     accessHook: hookParts.access,
     hooks: hookParts.app,
@@ -550,6 +595,9 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
   void assistant
     .start()
     .catch((error: unknown) => maskedWrite(`start failed: ${describeError(error)}`))
+  // Snoozes are armed once the platforms have started, so a reminder due at start finds its chat.
+  const armSnoozes = (): void => sessionFeatures?.start()
+  void loop.ready.then(armSnoozes, armSnoozes)
   const voiceCall = readVoiceCallSettings(options.env)
   const router = createWebhookRouter({
     channels: assistant.router,
@@ -577,12 +625,16 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
   return {
     loop,
     router,
-    stopApp: () => assistant.close(),
+    stopApp: () => {
+      sessionFeatures?.stop()
+      return assistant.close()
+    },
     withEventAgent,
     sessions: chat.sessions,
     withChatAgent: chat.withAgent,
     think: chat.think,
     memory: chat.memory,
+    sessionFeatures,
   }
 }
 
@@ -601,6 +653,8 @@ export interface StartOptions extends Omit<LoopClawOptions, 'write'> {
   readonly stderr?: (line: string) => void
   /** How the listener starts. Default `listenControlPlane`; tests wrap it to count or hold calls. */
   readonly listen?: typeof listenControlPlane
+  /** The fetch the Telegram Mini App menu button is set with. Default: the global one; tests pass a fake. */
+  readonly telegramFetch?: typeof fetch
   /** Builds the LAN publisher. Default `createBonjourPublisher`; tests pass a fake (plan D2). */
   readonly createPublisher?: PublisherFactory
   /**
@@ -800,6 +854,7 @@ function startWebchat(
   reset: (event: MessageEvent) => Promise<void>,
   trustedProxy = false,
   overview?: () => WebchatOverview,
+  browserAccess?: LoopClawBrowserAccess,
 ): HttpHandler | undefined {
   const token = settings.webchatToken
   if (token === undefined) return undefined
@@ -837,6 +892,7 @@ function startWebchat(
     ...(grants === undefined
       ? {}
       : { visitorAllowed: (identity: string) => isGranted(grants, identity) }),
+    ...(browserAccess === undefined ? {} : { access: browserAccess.access }),
   })
 }
 
@@ -901,11 +957,12 @@ async function startComposed(
     database.engine === 'files' ? loadScheduleStore(sessionSettings.workspace) : undefined
   const heartbeat = readHeartbeatSettings(options.env, platforms)
   // Both refuse a bad value, and the knowledge file a malformed store, before anything is installed.
-  const knowledge = readKnowledgeSettings(options.env, sessionSettings.workspace)
+  const knowledge = readKnowledgeSettings(options.env, sessionSettings.workspace, (line) => stderr(line))
   const research = readDeepResearchSettings(options.env, tools)
   const a2a = readA2ASettings(options.env)
   // Read here as well so a half-set pair refuses the start before anything is installed.
   readVoiceCallSettings(options.env)
+  readSessionFeatureSettings(options.env)
   const relay = readRelaySettings(options.env)
   const mcpRelay = readMcpRelaySettings(options.env)
   // The chat session pool alone decides when a session's agent is disposed: the SDK's cache and its idle
@@ -935,6 +992,7 @@ async function startComposed(
   // A bad platform setting throws here, before the pairing file is read or anything is installed.
   resolvePlatforms(options.env)
   const pairing = pairingStoreFor(policy)
+  const browserAccess = openBrowserAccess(options.env, policy, settings.webchatToken !== undefined)
   // First, once every setting is checked: the line holds a label and a directory, never a secret.
   const instance = announceInstance(options.instance, stderr, options.importedLine)
   const mask = installOutputMask(secretValues, streams)
@@ -978,6 +1036,7 @@ async function startComposed(
   let handle!: ControlPlaneHandle
   let composed!: ComposedLoopClaw
   let scheduled!: RunningScheduler
+  let researchJobsStarted: ResearchJobs | undefined
   // `/loop`'s view of the scheduler, set once it has started and cleared when it stops.
   let chatLoops: ChatLoops | undefined
   try {
@@ -1027,6 +1086,9 @@ async function startComposed(
         ? undefined
         : relayRoute(relay.serveToken, { persistPath: join(relayDir, 'relay-mailbox-v2.json') })
 
+    // Research jobs report through the scheduler's delivery, read per report; knowledge learns from the owner's turns.
+    const researchJobs = openResearchJobs(research, options.generateObject, sessionSettings.workspace, (target, text) => scheduler().deliver(target, text), stderr)
+    const learnFromTurns = knowledgeTurns(knowledge, options.generateObject, stderr)
     // Registered in the order they start; stopped in the reverse, once. A getter works from its own start on.
     host.service(
       'browser',
@@ -1047,6 +1109,11 @@ async function startComposed(
           generations,
           events,
           ...(pairing === undefined ? {} : { pairing }),
+          ...(browserAccess === undefined ? {} : { browserAccess }),
+          ...(researchJobs === undefined
+            ? {}
+            : { ownerChatTools: (event) => researchJobTools(researchJobs, { chat: { platform: event.platform, channelId: event.channel.id } }) }),
+          ...(learnFromTurns === undefined ? {} : { ownerChatAgent: (agent, key) => learnFromTurns(agent, key) }),
           write: stderr,
           secrets: secretValues,
         }),
@@ -1089,11 +1156,22 @@ async function startComposed(
         return running.stop()
       },
     )
-    const extraTools = (): CustomTool[] => [...workflowToolList, ...scheduler().scheduleTools]
+    // After the scheduler, so a running job is stopped (and kept for the next start) before its delivery goes.
+    host.service(
+      'research jobs',
+      () => researchJobs,
+      (jobs) => jobs?.stop(),
+    )
+    const extraTools = (): CustomTool[] => [
+      ...workflowToolList,
+      ...scheduler().scheduleTools,
+      ...(app().sessionFeatures?.controlTools() ?? []),
+    ]
     const workflowToolList = [
       ...workflowTools(options.draftAgentFactory, options.generateObject, stderr),
       ...deepResearchTools(research, options.generateObject, stderr),
       ...knowledgeTools(knowledge),
+      ...researchJobTools(researchJobs, { platforms: [...platforms, INBOX_PLATFORM] }),
       ...(userWorkflows?.tools ?? []),
       ...peerTools(a2a.peers),
     ]
@@ -1119,7 +1197,8 @@ async function startComposed(
           ? control
           : { ...control, memory: memory.settings(), plugins: [...control.plugins, ...hosted] }
       const agent = relayGate.wrap(await options.agentFactory(memoryOptions))
-      return memory === undefined ? agent : memory.record(agent, 'control', 'control')
+      const recorded = memory === undefined ? agent : memory.record(agent, 'control', 'control')
+      return learnFromTurns === undefined ? recorded : learnFromTurns(recorded, 'control')
     }
     if (mcpEventsSettings !== undefined) {
       host.service(
@@ -1153,6 +1232,7 @@ async function startComposed(
     await host.start()
     composed = app()
     scheduled = scheduler()
+    researchJobsStarted = researchJobs
     startSettled()
 
     const { withAgent } = createContainer<TurnAgent>({ factory: buildControlAgent })
@@ -1194,9 +1274,10 @@ async function startComposed(
               ...(timezone === undefined ? {} : { timezone }),
             })),
           }),
+          browserAccess,
         ),
         devices,
-        rpcFirst(settings.controlToken, devices, api),
+        browsersFirst(settings.controlToken, browserAccess?.access, rpcFirst(settings.controlToken, devices, api)),
         a2a.token === undefined
           ? undefined
           : a2aRoute({
@@ -1246,9 +1327,12 @@ async function startComposed(
     createPublisher: options.createPublisher ?? createLanPublisher,
   })
   reportSurfacesOff(settings, stdout)
+  if (browserAccess?.miniApp !== undefined)
+    void setMiniAppMenuButtons(browserAccess.miniApp, stderr, options.telegramFetch).catch((error: unknown) => stderr(`loopclaw: telegram mini app: ${describeError(error)}`))
   // Last: a shutdown that began during the start has already stopped it, and then this registers nothing.
   await scheduled.start()
   chatLoops = createChatLoops({ scheduler: scheduled.scheduler })
+  if (researchJobsStarted !== undefined) stderr(`loopclaw-research: ${String(await researchJobsStarted.resume())} jobs resumed`)
   // `close` withdraws the announcement first, as the shutdown does: a caller that closes the
   // running instance directly must not leave the service advertised.
   const close = async (): Promise<void> => {

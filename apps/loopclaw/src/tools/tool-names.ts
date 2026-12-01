@@ -53,6 +53,15 @@ export const CONTROL_TOOL_NAMES: readonly string[] = [
   'knowledge_lookup',
   'knowledge_open_commitments',
   'knowledge_complete_commitment',
+  'knowledge_timeline',
+  'deep_research_start',
+  'deep_research_status',
+  'deep_research_result',
+  'deep_research_cancel',
+  // `LOOPCLAW_SESSION_TOOLS=on`; `session_project` with `LOOPCLAW_PROJECTS` set as well.
+  'sessions_create',
+  'session_snooze',
+  'session_project',
 ]
 
 /**

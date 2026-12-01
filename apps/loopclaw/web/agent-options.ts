@@ -7,8 +7,12 @@ import type { UseAgentOptions } from 'loopzero-agents/client/react'
  */
 export const WEBCHAT_API = '/webchat/chat'
 
-/** The token travels in the `Authorization` header only, never in a URL (FR-009). */
-export function webchatAgentOptions(token: string): { readonly headers: Record<string, string> } {
-  const options = { headers: { Authorization: `Bearer ${token}` } } satisfies UseAgentOptions
+/**
+ * The token travels in the `Authorization` header only, never in a URL (FR-009). Without one the
+ * browser holds a session cookie (OC-129, OC-153), which it sends by itself on a same-origin post.
+ */
+export function webchatAgentOptions(token: string | undefined): { readonly headers: Record<string, string> } {
+  const headers: Record<string, string> = token === undefined ? {} : { Authorization: `Bearer ${token}` }
+  const options = { headers } satisfies UseAgentOptions
   return options
 }

@@ -1,0 +1,239 @@
+/**
+ * OC-129 and OC-153 on a started LoopClaw, over HTTP on loopback: a browser with no token is paired
+ * by code, approved from a chat command or from `loopclaw browsers`; the panel opens as a Telegram
+ * Mini App for an owner. No model is called; the chat agents are fakes.
+ */
+import { createHmac } from 'node:crypto'
+import { EventEmitter } from 'node:events'
+import { mkdtempSync, statSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { runCli } from '../src/cli.js'
+import { type RunningLoopClaw, startLoopClaw } from '../src/composition.js'
+import { LoopClawConfigError } from '../src/control-plane/errors.js'
+import { capturingStream, fakeBuilders, TELEGRAM_AND_LINE } from './composition-fixtures.js'
+import { assistant, type FakeAdapter, FakeAgent, finished, messageEvent, waitFor } from './fakes.js'
+import { harness } from './support/cli-harness.js'
+
+const WEBCHAT_TOKEN = 'webchat-token-value-0123456789abcdef'
+const CONTROL_TOKEN = 'control-token-value-0123456789abcdef'
+const BOT_TOKEN = '123456789:AAE-test-bot-token-value-0123456789'
+const OWNER_TELEGRAM_ID = '4242'
+const MINI_APP_URL = 'https://claw.example.test/webchat/telegram'
+
+const running: RunningLoopClaw[] = []
+afterEach(async () => {
+  for (const app of running.splice(0)) {
+    await app.loop.stopAll()
+    await app.close()
+  }
+})
+
+function builtAssets(): string {
+  const dir = mkdtempSync(join(tmpdir(), 'loopclaw-browser-access-assets-'))
+  writeFileSync(join(dir, 'app.js'), 'console.log("the page")\n')
+  writeFileSync(join(dir, 'app.css'), 'body { margin: 0 }\n')
+  return dir
+}
+
+async function start(extra: Record<string, string>) {
+  const stateDir = mkdtempSync(join(tmpdir(), 'loopclaw-browser-access-state-'))
+  const { builders, adapters } = fakeBuilders()
+  const menuCalls: unknown[] = []
+  const app = await startLoopClaw({
+    env: {
+      ...TELEGRAM_AND_LINE,
+      LOOPCLAW_OWNERS: `line:U-1,telegram:${OWNER_TELEGRAM_ID}`,
+      LOOPCLAW_WEBCHAT_TOKEN: WEBCHAT_TOKEN,
+      LOOPCLAW_CONTROL_TOKEN: CONTROL_TOKEN,
+      LOOPCLAW_STATE_DIR: stateDir,
+      ...extra,
+    },
+    agentFactory: () => new FakeAgent({ frames: [assistant('a /control agent answered')] }),
+    getOrCreate: async () =>
+      Object.assign(new FakeAgent({ frames: [assistant('hello from the agent'), finished()] }), { dispose: async () => undefined }) as never,
+    builders,
+    signals: new EventEmitter(),
+    exit: vi.fn(),
+    streams: [capturingStream()],
+    webchatAssetsDir: builtAssets(),
+    telegramFetch: (async (_url: string, init: RequestInit) => {
+      menuCalls.push(JSON.parse(String(init.body)))
+      return Response.json({ ok: true, result: true })
+    }) as typeof fetch,
+  })
+  running.push(app)
+  await app.loop.ready
+  return { app, base: `http://127.0.0.1:${app.address().port}`, adapters, stateDir, menuCalls }
+}
+
+/** A browser on the panel: one cookie jar, and what a same-origin page sends. */
+function browser(base: string) {
+  const jar = new Map<string, string>()
+  return async (path: string, init: RequestInit = {}): Promise<Response> => {
+    const response = await fetch(`${base}${path}`, {
+      ...init,
+      headers: {
+        ...(init.headers as Record<string, string> | undefined),
+        'sec-fetch-site': 'same-origin',
+        ...(jar.size === 0 ? {} : { cookie: [...jar].map(([k, v]) => `${k}=${v}`).join('; ') }),
+      },
+    })
+    for (const line of response.headers.getSetCookie()) {
+      const [pair] = line.split(';')
+      const at = pair!.indexOf('=')
+      jar.set(pair!.slice(0, at), pair!.slice(at + 1))
+    }
+    return response
+  }
+}
+
+/** Deliver `text` from `sender` and return the one reply it gets. */
+async function say(telegram: FakeAdapter, text: string, sender: string): Promise<string> {
+  const before = telegram.sent.length
+  await telegram.deliver(messageEvent('telegram', text, sender))
+  await waitFor(() => telegram.sent.length === before + 1, 5_000, `the reply to ${text.split(' ')[0]}`)
+  return telegram.sent.at(-1)!.text
+}
+
+/** The text a served turn streamed, its `text-delta` parts joined. */
+function servedText(body: string): string {
+  return body
+    .split('\n')
+    .filter((line) => line.startsWith('data: {'))
+    .map((line) => JSON.parse(line.slice('data: '.length)) as { type?: string; delta?: string })
+    .flatMap((part) => (part.type === 'text-delta' && typeof part.delta === 'string' ? [part.delta] : []))
+    .join('')
+}
+
+const chatPost = {
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ message: 'hi', id: 'chat-1' }),
+}
+
+/** One `loopclaw browsers ...` run against the started instance. */
+async function browsersCli(port: number, ...args: string[]) {
+  const h = harness()
+  const env = { ...h.io.env, LOOPCLAW_CONTROL_TOKEN: CONTROL_TOKEN, LOOPCLAW_PORT: String(port) }
+  const code = await runCli(['browsers', ...args], { ...h.io, env })
+  return { code, out: h.stdout(), err: h.stderr() }
+}
+
+async function askForCode(page: ReturnType<typeof browser>): Promise<string> {
+  const started = await page('/webchat/access/pair', { method: 'POST' })
+  expect(started.status).toBe(201)
+  return ((await started.json()) as { code: string }).code
+}
+
+describe('browser pairing on a started LoopClaw', () => {
+  it('pairs a browser approved with loopclaw browsers approve, lets it chat, and revokes it', async () => {
+    const { app, base, stateDir } = await start({ LOOPCLAW_BROWSER_PAIRING: 'on' })
+    const page = browser(base)
+    expect((await page('/webchat/chat', chatPost)).status).toBe(401)
+    const code = await askForCode(page)
+    expect((await page('/webchat/access/pair/claim', { method: 'POST' })).status).toBe(202)
+
+    const approved = await browsersCli(app.address().port, 'approve', code)
+    expect(approved).toMatchObject({ code: 0, out: 'Paired a browser on an unknown system\n' })
+
+    expect((await page('/webchat/access/pair/claim', { method: 'POST' })).status).toBe(200)
+    const answered = await page('/webchat/chat', chatPost)
+    expect(answered.status).toBe(200)
+    expect(servedText(await answered.text())).toBe('hello from the agent')
+    expect((await page('/webchat/overview')).status).toBe(200)
+    expect(statSync(join(stateDir, 'browser-sessions.json')).mode & 0o777).toBe(0o600)
+
+    const listed = await browsersCli(app.address().port, 'list')
+    const id = listed.out.split(/\s+/)[0]!
+    expect(id).toMatch(/^[0-9a-f]{12}$/)
+    expect(await browsersCli(app.address().port, 'revoke', id)).toMatchObject({ code: 0, out: `Revoked ${id}\n` })
+    expect((await page('/webchat/chat', chatPost)).status).toBe(401)
+  })
+
+  it('pairs a browser an owner approves with /pair in a direct message, and never echoes the code', async () => {
+    const { base, adapters } = await start({ LOOPCLAW_BROWSER_PAIRING: 'on' })
+    const page = browser(base)
+    const code = await askForCode(page)
+    const telegram = adapters.get('telegram')!
+
+    const reply = await say(telegram, `/pair ${code}`, OWNER_TELEGRAM_ID)
+
+    expect(reply).toContain('Paired')
+    expect(reply).not.toContain(code)
+    expect((await page('/webchat/access/pair/claim', { method: 'POST' })).status).toBe(200)
+    expect((await page('/webchat/chat', chatPost)).status).toBe(200)
+  })
+
+  it('refuses /pair from a sender who is not an owner', async () => {
+    const { base, adapters } = await start({ LOOPCLAW_BROWSER_PAIRING: 'on', LOOPCLAW_DM_POLICY: 'open' })
+    const page = browser(base)
+    const code = await askForCode(page)
+    const telegram = adapters.get('telegram')!
+
+    expect(await say(telegram, `/pair ${code}`, '999')).toBe('Only an owner can pair a browser, in a direct message.')
+    expect((await page('/webchat/access/pair/claim', { method: 'POST' })).status).toBe(202)
+  })
+
+  it('answers 404 on the pairing routes while pairing is off', async () => {
+    const { base } = await start({})
+    expect((await fetch(`${base}/webchat/access/pair`, { method: 'POST' })).status).toBe(404)
+  })
+
+  it('refuses to start with pairing on and WebChat off, naming LOOPCLAW_WEBCHAT_TOKEN', async () => {
+    const refused = await start({ LOOPCLAW_BROWSER_PAIRING: 'on', LOOPCLAW_WEBCHAT_TOKEN: '' }).catch((error: unknown) => error)
+    expect(refused).toBeInstanceOf(LoopClawConfigError)
+    expect((refused as LoopClawConfigError).variable).toBe('LOOPCLAW_WEBCHAT_TOKEN')
+  })
+})
+
+/** `initData` as Telegram signs it for this bot ("Validating data received via the Mini App"). */
+function telegramInitData(userId: number): string {
+  const fields = { auth_date: String(Math.floor(Date.now() / 1000)), query_id: 'q-1', user: JSON.stringify({ id: userId, first_name: 'Ada' }) }
+  const secretKey = createHmac('sha256', 'WebAppData').update(BOT_TOKEN).digest()
+  const check = Object.entries(fields).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => `${k}=${v}`).join('\n')
+  return new URLSearchParams({ ...fields, hash: createHmac('sha256', secretKey).update(check).digest('hex') }).toString()
+}
+
+describe('the panel as a Telegram Mini App on a started LoopClaw', () => {
+  const miniApp = { LOOPCLAW_TELEGRAM_TOKEN: BOT_TOKEN, LOOPCLAW_TELEGRAM_MINI_APP_URL: MINI_APP_URL }
+
+  it('sets the menu button in the owner\'s chat to open the Mini App URL', async () => {
+    const { menuCalls } = await start(miniApp)
+    await vi.waitFor(() => expect(menuCalls).toHaveLength(1))
+    expect(menuCalls[0]).toEqual({
+      chat_id: Number(OWNER_TELEGRAM_ID),
+      menu_button: { type: 'web_app', text: 'Open LoopClaw', web_app: { url: MINI_APP_URL } },
+    })
+  })
+
+  it('serves the shell with Telegram\'s script allowed there only, signs the owner in, and lets the panel chat', async () => {
+    const { base } = await start(miniApp)
+    const page = browser(base)
+    const shell = await page('/webchat/telegram')
+    expect(shell.status).toBe(200)
+    expect(shell.headers.get('content-security-policy')).toContain("script-src 'self' https://telegram.org/js/telegram-web-app.js")
+    expect(await shell.text()).toContain('/webchat/assets/app.js')
+    expect((await page('/webchat')).headers.get('content-security-policy')).not.toContain('telegram.org')
+
+    const signed = await page('/webchat/access/telegram', { method: 'POST', body: JSON.stringify({ initData: telegramInitData(Number(OWNER_TELEGRAM_ID)) }) })
+    expect(signed.status).toBe(200)
+    expect((await page('/webchat/chat', chatPost)).status).toBe(200)
+  })
+
+  it('refuses a Telegram user who is not an owner', async () => {
+    const { base } = await start(miniApp)
+    const page = browser(base)
+    const refused = await page('/webchat/access/telegram', { method: 'POST', body: JSON.stringify({ initData: telegramInitData(777) }) })
+    expect(refused.status).toBe(403)
+    expect((await page('/webchat/chat', chatPost)).status).toBe(401)
+  })
+
+  it('refuses to start with a Mini App URL that is not HTTPS', async () => {
+    const refused = await start({ ...miniApp, LOOPCLAW_TELEGRAM_MINI_APP_URL: 'http://claw.example.test/webchat/telegram' }).catch((error: unknown) => error)
+    expect((refused as LoopClawConfigError).variable).toBe('LOOPCLAW_TELEGRAM_MINI_APP_URL')
+  })
+})

@@ -61,6 +61,8 @@ import { update } from './update.js'
 import { mintAttachGrant, writeAttachConfig } from './mcp/attach.js'
 import { hooksCommand } from './agent/hooks-list.js'
 import { resumeCommand, sessionsCommand } from './sessions/sessions-command.js'
+import { knowledgeCommand } from './tools/knowledge-command.js'
+import { researchCommand } from './tools/research-command.js'
 import { serveMcpStdio } from './mcp/serve-tools.js'
 import { mcpRelayCommand } from './mcp-relay/command.js'
 
@@ -158,6 +160,10 @@ const USAGE = `usage: loopclaw <command>
   loopclaw import <claude-code|hermes> [--dry-run] [--source <dir>] [--project <dir>] [--home <dir>]
                             copy a Claude Code or Hermes setup into the state directory; --dry-run lists the files and writes none
   loopclaw hooks list       the project hooks in .loopzero/settings.json: event, fingerprint, approved or not approved; exit 1 when none
+  loopclaw knowledge timeline <entity> | checkpoints [--limit <n>] | restore <commit>
+                            an entity's facts and commitments in time order, replaced ones included; the knowledge file's Git checkpoints; put the file back as it was at one
+  loopclaw research list | show <id>
+                            the deep research jobs, newest first; print one's report, or its progress while it runs
   loopclaw sessions list|show <id>|export <id> [--json]
                             list the chat sessions, show one's summary, or print its messages (an id prefix is enough)
   loopclaw sessions gc [--dry-run] [--days <n>]
@@ -176,6 +182,8 @@ const USAGE = `usage: loopclaw <command>
                             upload a skill folder (SKILL.md with name, description, version) to LOOPCLAW_SKILLS_REGISTRY with LOOPCLAW_SKILLS_TOKEN
   loopclaw devices code | pending | approve <id> | revoke <id>
                             issue a one-time setup code for worker pair, list the devices waiting, approve or revoke one
+  loopclaw browsers list | approve <code> | revoke <id>
+                            list the paired browsers and Telegram Mini App sessions, approve the code a browser shows, or revoke one
   loopclaw worker pair <control url> <setup code> [--name <n>] [--inference worker|gateway] | run <message> | status
                             pair this device as a worker; with inference worker its model calls run here and log in worker.log
   loopclaw call <number> --message <text>
@@ -460,6 +468,8 @@ const COMMANDS: Readonly<Record<string, Command>> = {
   status: (_args, io) => statusCommand(io, io.runner),
   hooks: (args, io) => Promise.resolve(hooksCommand(args, io)),
   sessions: (args, io) => Promise.resolve(sessionsCommand(args, io)),
+  knowledge: (args, io) => knowledgeCommand(args, io),
+  research: (args, io) => Promise.resolve(researchCommand(args, io)),
   transcripts: (args, io) => {
     const [verb, ...rest] = args
     if (verb !== 'list' && verb !== 'show' && verb !== 'export')
@@ -560,6 +570,7 @@ const COMMANDS: Readonly<Record<string, Command>> = {
   },
   worker: async (args, io) => (await import('./worker/worker.js')).workerCommand(args, io),
   devices: async (args, io) => (await import('./control-client/devices-command.js')).devicesCommand(args, io),
+  browsers: async (args, io) => (await import('./control-client/browsers-command.js')).browsersCommand(args, io),
   path: (args, io) => pathCommand(args, io),
   whatsapp: whatsappCommand,
   tui: tuiCommand,

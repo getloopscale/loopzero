@@ -7,18 +7,10 @@ const escapeHtml = (text: string): string =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
 
-export function pageHtml(title: string): string {
+/** The page's markup inside `<body>`, before its script: shared by the page and the Mini App shell. */
+export function pageBody(title: string): string {
   const safe = escapeHtml(title)
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${safe}</title>
-<link rel="stylesheet" href="app.css">
-</head>
-<body>
-<header><h1>${safe}</h1><button id="new" type="button">New chat</button></header>
+  return `<header><h1>${safe}</h1><button id="new" type="button">New chat</button></header>
 <main id="log" aria-live="polite"></main>
 <form id="ask">
 <label class="hidden" for="message">Message</label>
@@ -26,13 +18,32 @@ export function pageHtml(title: string): string {
 <button id="send" type="submit">Send</button>
 </form>
 <dialog id="gate">
+<section id="pair" hidden>
+<p>Approve this browser from a chat you own, or from the command line, with this code:</p>
+<p id="pair-code" aria-live="polite"></p>
+<p id="pair-note"></p>
+<button id="pair-again" type="button" hidden>New code</button>
+</section>
 <form method="dialog" id="gate-form">
 <label for="token">Access token</label>
 <input id="token" type="password" autocomplete="off" required>
 <p id="gate-note"></p>
 <button type="submit">Open</button>
 </form>
-</dialog>
+</dialog>`
+}
+
+export function pageHtml(title: string): string {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(title)}</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+${pageBody(title)}
 <script type="module" src="app.js"></script>
 </body>
 </html>
@@ -59,8 +70,10 @@ export const PAGE_CSS = `:root {
   }
 }
 * { box-sizing: border-box; }
-html, body { height: 100%; }
+html { height: 100%; }
 body {
+  /* Inside a Telegram Mini App the boot script sets the stable viewport height. */
+  height: var(--loopzero-viewport-height, 100%);
   margin: 0;
   display: flex;
   flex-direction: column;
@@ -135,7 +148,12 @@ button:disabled { opacity: 0.5; cursor: default; }
 dialog { border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--text); width: min(360px, 90vw); }
 dialog::backdrop { background: rgb(0 0 0 / 0.5); }
 #gate-form { display: flex; flex-direction: column; gap: 10px; }
-#gate-note { margin: 0; min-height: 1.5em; color: var(--muted); font-size: 0.875rem; }
+#gate-note, #pair-note { margin: 0; min-height: 1.5em; color: var(--muted); font-size: 0.875rem; }
+#pair { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+#pair[hidden], #pair-again[hidden] { display: none; }
+#pair p { margin: 0; }
+#pair-code { font: 600 1.5rem/1.2 ui-monospace, monospace; letter-spacing: 0.08em; }
+#loopzero-mini-app-status { margin: 0; padding: 0 16px; color: var(--muted); }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 `
 
@@ -146,6 +164,10 @@ const send = document.getElementById('send')
 const gate = document.getElementById('gate')
 const gateNote = document.getElementById('gate-note')
 const tokenInput = document.getElementById('token')
+const pair = document.getElementById('pair')
+const pairCode = document.getElementById('pair-code')
+const pairNote = document.getElementById('pair-note')
+const pairAgain = document.getElementById('pair-again')
 
 const stored = (key) => {
   try { return sessionStorage.getItem(key) } catch { return null }
@@ -158,6 +180,9 @@ const store = (key, value) => {
 let token = new URLSearchParams(location.hash.slice(1)).get('token') ?? stored('token')
 if (location.hash !== '') history.replaceState(null, '', location.pathname)
 if (token !== null) store('token', token)
+// Set once the server says this browser holds a session cookie (paired, or a Telegram Mini App).
+let sessionHeld = false
+let polling = null
 
 const newChatId = () => crypto.randomUUID()
 let chatId = stored('chat') ?? newChatId()
@@ -172,15 +197,68 @@ function turn(kind, text) {
   return node
 }
 
-function askForToken(note) {
+const hasAccess = () => (token !== null && token !== '') || sessionHeld
+
+function stopPairing() {
+  if (polling !== null) clearInterval(polling)
+  polling = null
+}
+
+function admitted() {
+  stopPairing()
+  pair.hidden = true
+  if (gate.open) gate.close()
+  message.focus()
+}
+
+async function claim() {
+  const response = await fetch('access/pair/claim', { method: 'POST' })
+  if (response.status === 200) {
+    sessionHeld = true
+    admitted()
+  } else if (response.status !== 202) {
+    stopPairing()
+    pairCode.textContent = ''
+    pairNote.textContent = 'The code expired. Ask for a new one.'
+    pairAgain.hidden = false
+  }
+}
+
+async function startPairing() {
+  stopPairing()
+  pairAgain.hidden = true
+  const response = await fetch('access/pair', { method: 'POST' })
+  if (response.status === 404) return
+  pair.hidden = false
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}))
+    pairCode.textContent = ''
+    pairNote.textContent = body.message || 'No code could be issued (' + response.status + ').'
+    pairAgain.hidden = false
+    return
+  }
+  const { code } = await response.json()
+  pairCode.textContent = code
+  pairNote.textContent = 'Waiting for approval. Approve only a code you asked for yourself.'
+  polling = setInterval(() => { claim().catch(() => undefined) }, 2000)
+}
+
+function askForAccess(note) {
   gateNote.textContent = note
   tokenInput.value = ''
   if (!gate.open) gate.showModal()
+  if (polling === null) startPairing().catch(() => { pairNote.textContent = 'The server could not be reached.' })
 }
+
+pairAgain.addEventListener('click', () => {
+  startPairing().catch(() => { pairNote.textContent = 'The server could not be reached.' })
+})
 
 document.getElementById('gate-form').addEventListener('submit', () => {
   token = tokenInput.value.trim()
   store('token', token)
+  stopPairing()
+  fetch('access/pair', { method: 'DELETE' }).catch(() => undefined)
   message.focus()
 })
 
@@ -202,23 +280,27 @@ ask.addEventListener('submit', async (event) => {
   event.preventDefault()
   const text = message.value.trim()
   if (text === '') return
-  if (token === null || token === '') return askForToken('')
+  if (!hasAccess()) return askForAccess('')
   message.value = ''
   send.disabled = true
   turn('person', text)
   const answer = turn('assistant', '')
   try {
+    const headers = { 'content-type': 'application/json' }
+    if (token !== null && token !== '') headers.authorization = 'Bearer ' + token
     const response = await fetch('chat', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token },
+      headers,
       body: JSON.stringify({ message: text, chatId }),
     })
     if (response.status === 401) {
+      const revoked = token === null || token === ''
       token = null
+      sessionHeld = false
       store('token', null)
       answer.remove()
       message.value = text
-      askForToken('That token was refused.')
+      askForAccess(revoked ? 'This browser has no access any more.' : 'That token was refused.')
       return
     }
     if (!response.ok || response.body === null) {
@@ -247,6 +329,15 @@ ask.addEventListener('submit', async (event) => {
   }
 })
 
-if (token === null || token === '') askForToken('')
-else message.focus()
+async function boot() {
+  if (hasAccess()) return message.focus()
+  const held = await fetch('access/session').catch(() => null)
+  if (held !== null && held.ok) {
+    sessionHeld = true
+    return message.focus()
+  }
+  askForAccess('')
+}
+
+boot()
 `

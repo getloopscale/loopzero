@@ -1,5 +1,5 @@
 /**
- * The agent-facing side of the knowledge store: five `knowledge_*` tools through which the agent
+ * The agent-facing side of the knowledge store: six `knowledge_*` tools through which the agent
  * records what it learns about people and commitments, and reads it back with where it came from.
  *
  * Provenance is not left to the model: a record made in a conversation carries that conversation's
@@ -9,7 +9,7 @@
 import { Tool, type CustomTool } from 'loopzero-sdk'
 import { z } from 'zod'
 
-import type { EntityRef, KnowledgeStore } from './knowledge-store.js'
+import type { EntityRef, KnowledgeStore, KnowledgeTimelineEntry } from './knowledge-store.js'
 import {
   COMMITMENT_DIRECTIONS,
   KNOWLEDGE_ENTITY_KINDS,
@@ -43,6 +43,7 @@ export const KNOWLEDGE_TOOL_NAMES = [
   'knowledge_lookup',
   'knowledge_open_commitments',
   'knowledge_complete_commitment',
+  'knowledge_timeline',
 ] as const
 
 const DEFAULT_MAX_LOOKUP_RESULTS = 5
@@ -125,6 +126,19 @@ const CompleteInput = z.object({
   note: z.string().min(1).optional().describe('How it was fulfilled, in one sentence.'),
 })
 
+const TimelineInput = z.object({
+  entity: z.string().min(1).describe('The entity: a name, an alias or its id.'),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(200)
+    .optional()
+    .describe('The latest entries to return, at most 200. Default 50.'),
+})
+
+const DEFAULT_TIMELINE_LIMIT = 50
+
 type Answer = Record<string, unknown>
 type Attribute = (
   input: z.infer<typeof SourceInput>,
@@ -132,7 +146,7 @@ type Attribute = (
 ) => { source: KnowledgeSource } | { refusal: Answer }
 
 /**
- * Build the five knowledge tools over `options.store`. A request the store refuses (an ambiguous
+ * Build the six knowledge tools over `options.store`. A request the store refuses (an ambiguous
  * name, an unknown id, a record without an origin) is answered as `{ ok: false, error, message }`
  * for the model to read, and stores nothing; a failure to write the file is thrown, so the run
  * reports a tool error instead of a success that was never saved.
@@ -163,7 +177,74 @@ export function createKnowledgeTools(options: CreateKnowledgeToolsOptions): Cust
     lookupTool(store, options.maxLookupResults ?? DEFAULT_MAX_LOOKUP_RESULTS),
     openCommitmentsTool(store),
     completeCommitmentTool(store),
+    timelineTool(store),
   ]
+}
+
+function timelineTool(store: KnowledgeStore): CustomTool {
+  return Tool.create({
+    name: 'knowledge_timeline',
+    description:
+      'Show the history of a person, organization, project or place, oldest first: when each fact was recorded and when a newer fact replaced it, and each commitment made and kept. ' +
+      'Use it for "what changed", "since when" or "what did I know before". ' +
+      'Returns JSON: { ok: true, entity, entries: [{ at, type, ... }], omitted } or { ok: false, error, message }.',
+    inputSchema: TimelineInput,
+    handler: (raw: unknown): Promise<string> =>
+      answer(() => {
+        const input = TimelineInput.parse(raw)
+        const named = entityNamed(store, input.entity)
+        if ('refusal' in named) return Promise.resolve(named.refusal)
+        const { entity, entries } = store.timeline(named.entity.id)
+        const limit = input.limit ?? DEFAULT_TIMELINE_LIMIT
+        const shown = entries.slice(-limit)
+        return Promise.resolve({
+          ok: true,
+          entity: entityView(entity),
+          entries: shown.map(timelineEntryView),
+          omitted: entries.length - shown.length,
+        })
+      }),
+  })
+}
+
+/** One timeline entry as the model reads it. */
+function timelineEntryView(entry: KnowledgeTimelineEntry): Answer {
+  const at = iso(entry.at)
+  switch (entry.type) {
+    case 'entity_created':
+      return { at, type: entry.type }
+    case 'fact_recorded':
+      return {
+        at,
+        type: entry.type,
+        factId: entry.fact.id,
+        statement: entry.fact.statement,
+        source: entry.fact.source,
+        current: entry.fact.supersededBy === undefined,
+      }
+    case 'fact_superseded':
+      return {
+        at,
+        type: entry.type,
+        factId: entry.fact.id,
+        statement: entry.fact.statement,
+        replacedBy: { factId: entry.supersededBy.id, statement: entry.supersededBy.statement },
+      }
+    case 'commitment_recorded':
+    case 'commitment_completed':
+      return {
+        at,
+        type: entry.type,
+        commitmentId: entry.commitment.id,
+        direction: entry.commitment.direction,
+        description: entry.commitment.description,
+        ...(entry.commitment.dueDate === undefined ? {} : { dueDate: entry.commitment.dueDate }),
+        ...(entry.type === 'commitment_recorded' ? { source: entry.commitment.source } : {}),
+        ...(entry.type === 'commitment_completed' && entry.commitment.completionNote !== undefined
+          ? { completionNote: entry.commitment.completionNote }
+          : {}),
+      }
+  }
 }
 
 function recordFactTool(store: KnowledgeStore, attribute: Attribute): CustomTool {

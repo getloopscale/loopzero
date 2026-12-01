@@ -1,5 +1,18 @@
+import { join } from 'node:path'
+
 import type { CustomTool } from 'loopzero-sdk'
-import { createDeepResearchTool, createWebSourceReader, type DeepResearchRunOutcome, type ResearchReadSource } from 'loopzero-agents/tools'
+import {
+  createDeepResearchTool,
+  createResearchJobs,
+  createResearchJobTools,
+  createWebSourceReader,
+  type DeepResearchRunOutcome,
+  type DeliverPort,
+  type ResearchJobEvent,
+  type ResearchJobs,
+  type ResearchReadSource,
+  type ScheduleTarget,
+} from 'loopzero-agents/tools'
 import type { WebSearchCallback } from 'loopzero-sdk-tools'
 
 import { LoopClawConfigError } from '../control-plane/errors.js'
@@ -57,4 +70,84 @@ export function deepResearchTools(settings: DeepResearchSettings | undefined, ge
       },
     }),
   ]
+}
+
+/** `<workspace>/.loopclaw/research/`: one file per research job, beside the schedule's file. */
+export function researchJobsDirectory(workspace: string): string {
+  return join(workspace, '.loopclaw', 'research')
+}
+
+/**
+ * One log line per job event that matters to an operator: queued, started, each progress step,
+ * how it ended and whether its report was delivered. Counts and ids only, never the question or
+ * the report.
+ */
+export function researchJobLine(event: ResearchJobEvent): string {
+  const id = event.job.id
+  switch (event.type) {
+    case 'progress': {
+      const step = event.progress
+      switch (step.type) {
+        case 'planned':
+          return `loopclaw-research: ${id} planned ${String(step.subQuestions.length)} sub-questions`
+        case 'searched':
+          return `loopclaw-research: ${id} searched, ${String(step.results)} results`
+        case 'search_failed':
+          return `loopclaw-research: ${id} a search failed`
+        case 'read':
+          return `loopclaw-research: ${id} read a source, ${String(step.passages)} passages kept`
+        case 'read_failed':
+          return `loopclaw-research: ${id} could not read a source`
+        case 'writing':
+          return `loopclaw-research: ${id} writing the report from ${String(step.passages)} passages`
+      }
+      break
+    }
+    case 'failed':
+      return `loopclaw-research: ${id} failed ${event.job.error?.code ?? ''}`
+    case 'undelivered':
+      return `loopclaw-research: ${id} report not delivered: ${event.code}`
+    case 'completed':
+      return `loopclaw-research: ${id} completed, ${String(event.job.report?.sources.length ?? 0)} sources cited`
+    default:
+      return `loopclaw-research: ${id} ${event.type}`
+  }
+  return `loopclaw-research: ${id} ${event.type}`
+}
+
+/**
+ * The background research jobs of `LOOPCLAW_DEEP_RESEARCH=on`, kept under the workspace, or none
+ * when research is off or the start has no JSON-only model call. Opening reads every job file, so
+ * a malformed one refuses the start. `deliver` is read per report, so it may reach a channel that
+ * connects after the start.
+ */
+export function openResearchJobs(
+  settings: DeepResearchSettings | undefined,
+  generate: GenerateObject | undefined,
+  workspace: string,
+  deliver: DeliverPort,
+  write: (line: string) => void,
+): ResearchJobs | undefined {
+  if (settings === undefined || generate === undefined) return undefined
+  return createResearchJobs({
+    directory: researchJobsDirectory(workspace),
+    search: settings.search,
+    readSource: settings.readSource,
+    generate,
+    deliver,
+    onEvent: (event) => {
+      write(researchJobLine(event))
+    },
+    write,
+  })
+}
+
+/**
+ * The `deep_research_*` job tools. In an owner's direct chat (`chat` given) every report goes back
+ * to that chat; on a `/control` agent the model may name one of `platforms` (the configured chat
+ * platforms and the local inbox) or leave the report to be read later.
+ */
+export function researchJobTools(jobs: ResearchJobs | undefined, where: { readonly chat: ScheduleTarget } | { readonly platforms: readonly string[] }): CustomTool[] {
+  if (jobs === undefined) return []
+  return 'chat' in where ? createResearchJobTools({ jobs, target: where.chat }) : createResearchJobTools({ jobs, platforms: where.platforms })
 }

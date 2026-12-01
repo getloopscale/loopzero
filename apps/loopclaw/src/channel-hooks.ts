@@ -1,10 +1,12 @@
 import type { GatewayHook, MessageEvent, PairingStore } from 'loopzero-gateway'
+import type { BrowserPairing } from 'loopzero-host/browser-access'
 
 import { createOwnerPolicyHook } from './authorization/owner-policy-hook.js'
 import { type AuthorizationPolicy, isPolicyOwner } from './authorization/policy.js'
 import { createAcpCommandHook, type AcpSessions } from './channels/acp-command.js'
 import { createInfoHook } from './channels/info-commands.js'
 import { createHelpHook } from './channels/help-hook.js'
+import { createPairCommandHook } from './channels/pair-command.js'
 import { createWorkflowApproveHook } from './channels/workflow-approve-hook.js'
 import { createGroupActivationHook } from './channels/group-activation-hook.js'
 
@@ -28,6 +30,8 @@ export interface ChannelHookOptions {
   readonly execApproval?: { readonly hook: GatewayHook; hasPending(event: MessageEvent): boolean }
   /** Senders an owner allowed with `/allowlist add`; absent: only `LOOPCLAW_ALLOWLIST` and pairing admit others. */
   readonly runtimeAllowed?: { list(): readonly string[]; readonly revision: number }
+  /** Browser pairing (OC-129): what `/pair <code>` approves; absent: `/pair` says pairing is off. */
+  readonly browserPairing?: Pick<BrowserPairing, 'approve'>
 }
 
 /** The hooks of one assistant in the places `createChannelAssistant` gives them: before the policy, the policy, after it, and help. */
@@ -57,7 +61,7 @@ export function channelHookParts(options: ChannelHookOptions): ChannelHookParts 
   return {
     pre: options.emailTrigger === undefined ? [] : [options.emailTrigger],
     access,
-    app: [...workflows, ...exec, ...acp, groupActivation, ...(options.usage === undefined ? [] : [options.usage]), ...(options.model === undefined ? [] : [createInfoHook(options.model)])],
+    app: [...workflows, ...exec, ...acp, createPairCommandHook({ pairing: options.browserPairing, isOwner: (event) => isPolicyOwner(policy, event.platform, event.sender.id) }), groupActivation, ...(options.usage === undefined ? [] : [options.usage]), ...(options.model === undefined ? [] : [createInfoHook(options.model)])],
     help: createHelpHook(),
   }
 }

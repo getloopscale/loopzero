@@ -11,7 +11,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-1790 export(s) across 31 entry point(s).
+1826 export(s) across 31 entry point(s).
 
 Measured against `loopzero-sdk@0.1.2`.
 
@@ -1306,6 +1306,8 @@ Measured against `loopzero-sdk@0.1.2`.
 | `createImageGenerateTool` | value |
 | `createInteractiveShellTool` | value |
 | `createJobStore` | value |
+| `createKnowledgeCheckpoints` | value |
+| `createKnowledgeExtractor` | value |
 | `createKnowledgeStore` | value |
 | `createKnowledgeTools` | value |
 | `createListDirTool` | value |
@@ -1314,6 +1316,8 @@ Measured against `loopzero-sdk@0.1.2`.
 | `createPostgresJobStore` | value |
 | `createQuestionTool` | value |
 | `createReadFileTool` | value |
+| `createResearchJobs` | value |
+| `createResearchJobTools` | value |
 | `createRunVitestTool` | value |
 | `createScheduler` | value |
 | `createScheduleTools` | value |
@@ -1343,6 +1347,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `DEFAULT_RESEARCH_BUDGET` | value |
 | `DEFAULT_TOOL_GUIDANCE` | value |
 | `DelegateToolConfigError` | value |
+| `deliveryText` | value |
 | `denyCatastrophicCommands` | value |
 | `fileTransientJob` | value |
 | `formatCode` | value |
@@ -1357,12 +1362,15 @@ Measured against `loopzero-sdk@0.1.2`.
 | `JobCopyUnsupportedError` | value |
 | `KNOWLEDGE_ENTITY_KINDS` | value |
 | `KNOWLEDGE_TOOL_NAMES` | value |
+| `KnowledgeCheckpointError` | value |
 | `KnowledgeConflictError` | value |
 | `KnowledgeError` | value |
+| `KnowledgeExtractionError` | value |
 | `KnowledgeInputError` | value |
 | `KnowledgeNotFoundError` | value |
 | `KnowledgeStoreError` | value |
 | `learnPrompt` | value |
+| `listResearchJobs` | value |
 | `modelExampleRunner` | value |
 | `readImageFile` | value |
 | `ReadTracker` | value |
@@ -1372,6 +1380,10 @@ Measured against `loopzero-sdk@0.1.2`.
 | `renderResearchMarkdown` | value |
 | `renderToolList` | value |
 | `replaceUnique` | value |
+| `RESEARCH_JOB_TOOL_NAMES` | value |
+| `ResearchJobNotFoundError` | value |
+| `ResearchJobStateError` | value |
+| `ResearchJobStoreError` | value |
 | `ResearchSourceError` | value |
 | `resolveAndScreen` | value |
 | `resolveResearchBudget` | value |
@@ -1413,11 +1425,15 @@ Measured against `loopzero-sdk@0.1.2`.
 | `CreateGlobToolOptions` | type |
 | `CreateImageGenerateToolOptions` | type |
 | `CreateInteractiveShellToolOptions` | type |
+| `CreateKnowledgeCheckpointsOptions` | type |
+| `CreateKnowledgeExtractorOptions` | type |
 | `CreateKnowledgeStoreOptions` | type |
 | `CreateKnowledgeToolsOptions` | type |
 | `CreateListDirToolOptions` | type |
 | `CreateLlmTaskToolOptions` | type |
 | `CreateReadFileToolOptions` | type |
+| `CreateResearchJobsOptions` | type |
+| `CreateResearchJobToolsOptions` | type |
 | `CreateRunVitestToolOptions` | type |
 | `CreateSchedulerOptions` | type |
 | `CreateScheduleToolsOptions` | type |
@@ -1440,20 +1456,32 @@ Measured against `loopzero-sdk@0.1.2`.
 | `EnvContextOptions` | type |
 | `ExampleResult` | type |
 | `ExampleRunner` | type |
+| `ExtractionMessage` | type |
+| `ExtractionSkip` | type |
+| `ExtractionSkipReason` | type |
 | `FireOutcome` | type |
 | `GeneratedImageData` | type |
 | `ImageGenerateCallback` | type |
 | `ImageGenerateResult` | type |
 | `JobStore` | type |
+| `KnowledgeCheckpoint` | type |
+| `KnowledgeCheckpoints` | type |
 | `KnowledgeCommitment` | type |
 | `KnowledgeEntity` | type |
 | `KnowledgeEntityKind` | type |
+| `KnowledgeExtractionInput` | type |
+| `KnowledgeExtractionResult` | type |
+| `KnowledgeExtractor` | type |
 | `KnowledgeFact` | type |
+| `KnowledgeGenerate` | type |
 | `KnowledgeSource` | type |
 | `KnowledgeStore` | type |
+| `KnowledgeTimeline` | type |
+| `KnowledgeTimelineEntry` | type |
 | `KnowledgeToolContext` | type |
 | `LlmTaskGenerate` | type |
 | `OpenCommitmentFilter` | type |
+| `PdfTextExtractor` | type |
 | `PlanModeTool` | type |
 | `PlanModeToolOptions` | type |
 | `PlanModeToolWithStore` | type |
@@ -1469,6 +1497,14 @@ Measured against `loopzero-sdk@0.1.2`.
 | `ResearchBudget` | type |
 | `ResearchClaim` | type |
 | `ResearchGenerate` | type |
+| `ResearchJob` | type |
+| `ResearchJobDelivery` | type |
+| `ResearchJobEvent` | type |
+| `ResearchJobProgress` | type |
+| `ResearchJobRequest` | type |
+| `ResearchJobs` | type |
+| `ResearchJobStatus` | type |
+| `ResearchJobToolContext` | type |
 | `ResearchPage` | type |
 | `ResearchPassage` | type |
 | `ResearchProgress` | type |

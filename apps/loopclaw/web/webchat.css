@@ -1102,6 +1102,28 @@ textarea {
   color: var(--muted-foreground);
 }
 
+/* The pairing code a browser shows until an owner approves it. */
+.claw-gate-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.claw-gate-code {
+  margin: 0;
+  font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+/* Inside a Telegram Mini App the boot script sets the stable height of the visible area. */
+html {
+  height: var(--loopzero-viewport-height, 100%);
+}
+
 /* A narrow window: the menu lies over the page, and the bar keeps only what fits. */
 @media (max-width: 899px) {
   .claw-side {

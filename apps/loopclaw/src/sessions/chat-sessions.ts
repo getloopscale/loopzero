@@ -53,6 +53,14 @@ export interface ChatSessionsOptions {
   readonly plugins?: () => readonly Plugin[]
   /** The tools and plugins a session opened for `event` holds (a tool profile); absent or undefined: none. */
   readonly toolsFor?: (event: MessageEvent) => AgentToolOptions | undefined
+  /** The session tools of an owner's direct-chat session (`LOOPCLAW_SESSION_TOOLS`), read when its agent opens. */
+  readonly sessionTools?: (key: string, event: MessageEvent) => readonly CustomTool[]
+  /** More tools an owner's direct-chat session holds (the research jobs that report back to that chat), read when its agent opens. */
+  readonly ownerChatTools?: (event: MessageEvent) => readonly CustomTool[]
+  /** Wraps the agent of an owner's direct-chat session after memory (the knowledge extractor), with the session key. */
+  readonly ownerChatAgent?: <A extends SessionAgent>(agent: A, key: string) => A
+  /** What a session's prompt adds about it (the project it works on), read when its agent opens. */
+  readonly contextFor?: (key: string) => string | undefined
   readonly write: (line: string) => void
 }
 
@@ -121,6 +129,12 @@ export function chatSessions(options: ChatSessionsOptions): {
    * private transcript removed afterwards, so nothing joins the session and a running turn goes on.
    */
   readonly askAside: (event: MessageEvent, prompt: string) => Promise<string>
+  /** The directory the sessions, transcripts and session state live in (`LOOPCLAW_WORKSPACE`). */
+  readonly workspace: string
+  /** The agent id of this message's session at its current generation. */
+  readonly sessionIdOf: (event: MessageEvent) => string
+  /** Close session `key`'s agent once no turn holds it; its next message reopens it with fresh options. */
+  readonly rebuildKey: (key: string) => void
 } {
   const settings = options.sessionSettings ?? readSessionSettings(options.env, statSync)
   const agentRouter = readAgentRouter(options.env, settings.workspace)
@@ -192,6 +206,12 @@ export function chatSessions(options: ChatSessionsOptions): {
       ? [imageGenerateTool(imageSettings, workspace, (image) => outbox.add(router.resolveAgentId(event), image))]
       : []),
   ]
+  /** The session tools only an owner's direct message holds, bound to that session. */
+  const sessionToolsOf = (event: MessageEvent): readonly CustomTool[] =>
+    options.sessionTools === undefined || event.channel.type !== 'dm' || scopeOf(event, owners) !== OWNER_SCOPE
+      ? []
+      : options.sessionTools(router.resolveAgentId(event), event)
+  const ownsDirectChat = (event: MessageEvent): boolean => event.channel.type === 'dm' && scopeOf(event, owners) === OWNER_SCOPE
   const imported = new Map<string, Promise<void>>()
   // Facts earlier versions kept under the workspace move into the sender's SDK partition, once per scope.
   // A session of the same scope that opens meanwhile waits for the copy rather than starting without it.
@@ -215,7 +235,12 @@ export function chatSessions(options: ChatSessionsOptions): {
     const workspace =
       agentRouter?.route({ platform: event.platform, peer: event.sender.id }).workspace ??
       settings.workspace
-    const base = sessionAgentOptions(options.env, workspace)
+    const persona = sessionAgentOptions(options.env, workspace)
+    const context = options.contextFor?.(router.resolveAgentId(event))
+    const base =
+      context === undefined
+        ? persona
+        : { ...persona, systemPrompt: [persona.systemPrompt, context].filter((part) => part !== undefined && part !== '').join('\n\n') }
     const profiled = options.toolsFor?.(event)
     const plugins = [...(options.plugins?.() ?? []), ...(profiled?.plugins ?? [])]
     const withPlugins =
@@ -265,6 +290,11 @@ export function chatSessions(options: ChatSessionsOptions): {
       }
       locations.set(id, here)
     }
+    const added = [
+      ...((teaches(event) || draws(event)) && typeof cwd === 'string' ? ownerTools(event, cwd) : []),
+      ...sessionToolsOf(event),
+      ...(ownsDirectChat(event) ? (options.ownerChatTools?.(event) ?? []) : []),
+    ]
     const backendOptions = (await memory?.agentOptions()) ?? {}
     const build = (agentId: string, extra: AgentOptions): Promise<SessionAgent> =>
       createChannelAgentFactory<SessionAgent>(options.env, (channel) =>
@@ -285,16 +315,18 @@ export function chatSessions(options: ChatSessionsOptions): {
               }),
           // The session's prompt carries the persona; `...channel` would replace it with the bare notice.
           systemPrompt: extra.systemPrompt ?? sessionOptions.systemPrompt ?? channel.systemPrompt,
-          ...((teaches(event) || draws(event)) && typeof sessionOptions.local?.cwd === 'string'
-            ? { tools: [...(extra.tools ?? channel.tools ?? sessionOptions.tools ?? []), ...ownerTools(event, sessionOptions.local.cwd)] }
-            : {}),
+          // Every source's tools together: the channel's carry `skill_read` and would otherwise replace
+          // the profile's. A name already taken keeps its first tool.
+          tools: uniqueByName([...(extra.tools ?? []), ...(channel.tools ?? []), ...(sessionOptions.tools ?? []), ...added]),
           local: { ...sessionOptions.local, ...channel.local },
         }),
       )()
     try {
       const opened = await build(id, thinkingExtra(keyOf(id)))
-      const agent =
+      const recorded =
         memory === undefined ? opened : memory.record(opened, surfaceOf(id), keyOf(id), scope)
+      const agent =
+        options.ownerChatAgent !== undefined && ownsDirectChat(event) ? options.ownerChatAgent(recorded, keyOf(id)) : recorded
       return reportDisposeFailure(transient ? withIncognitoCleanup(agent, dir) : agent, keyOf(id), options.write)
     } catch (error) {
       if (transient) removeIncognitoDir(dir)
@@ -345,6 +377,9 @@ export function chatSessions(options: ChatSessionsOptions): {
   return {
     sessions,
     memory,
+    workspace: settings.workspace,
+    sessionIdOf: currentId,
+    rebuildKey: (key) => pool.rebuild(key),
     keyOf: (event) => router.resolveAgentId(event),
     think: (event: MessageEvent, level: ThinkingLevel) => {
       thinking.set(router.resolveAgentId(event), level)
@@ -428,6 +463,12 @@ export function chatSessions(options: ChatSessionsOptions): {
 /** The session key inside an agent id (`agentIdFor`), and the surface (platform) its first segment names. */
 const keyOf = (id: string): string => id.replace(/^loopclaw-/, '').replace(/-g\d+$/, '')
 const surfaceOf = (id: string): string => keyOf(id).split('-')[0] ?? 'chat'
+
+/** `tools` with each name once, the first tool of a name kept: the SDK refuses a name given twice. */
+function uniqueByName(tools: readonly CustomTool[]): CustomTool[] {
+  const seen = new Set<string>()
+  return tools.filter((tool) => !seen.has(tool.name) && Boolean(seen.add(tool.name)))
+}
 
 /** The plugins of an options object that lists them (the SDK also takes a settings object). */
 function pluginList(plugins: AgentOptions['plugins']): readonly Plugin[] {

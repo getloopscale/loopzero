@@ -15,6 +15,7 @@ import { AgentTurnError, createAgentHandler } from 'loopzero-gateway-agent'
 import type { AgentLease, BroadcastGroups, RunningTurn } from 'loopzero-gateway-agent'
 import { type GoalSettings, GOAL_USAGE_REPLY, runGoal } from './goal-command.js'
 import type { SessionLease } from '../sessions/session-agents.js'
+import type { TurnProgress } from '../sessions/session-features.js'
 import { formatUsageFooter, formatUsageLine, usageOf } from '../usage/turn-usage.js'
 import type { UsageMode } from './usage-hook.js'
 import { THINKING_LEVELS, type ThinkingLevel } from '../agent/create-agent.js'
@@ -117,6 +118,11 @@ export interface ReplyHandlerOptions {
    * `/fork`, `/btw`, `/export`, `/loop`, `/allowlist` and `/fast`; each without its member is an
    * ordinary message. With `fast`, a session that turned it on runs its turns on the fast model.
    */
+  /**
+   * `LOOPCLAW_PROGRESS_CARD=on`: the turn's progress card, one message edited as tools and plan
+   * steps move, which replaces the tool progress lines; `undefined` where the chat cannot edit.
+   */
+  readonly progressCard?: (event: MessageEvent) => TurnProgress | undefined
   readonly conversationCommands?: Omit<ConversationCommandOptions, 'secrets' | 'conversation'> & {
     readonly conversation?: Omit<ConversationAccess, 'busy'>
   }
@@ -232,6 +238,7 @@ async function answerTurn(options: ReplyHandlerOptions, broadcast: BroadcastGrou
   const display = resolveDisplay(event.platform, options.display)
   const reasoningShown = options.reasoning?.shown(event)
   const gate = createProgressGate(reasoningShown === undefined ? display : { ...display, show_reasoning: reasoningShown }, options.incognito === true)
+  const card = options.progressCard?.(event)
   let boundary: Promise<void> = Promise.resolve()
   let agentId: string | undefined
   let sessionAgent: TurnAgent | undefined
@@ -290,6 +297,7 @@ async function answerTurn(options: ReplyHandlerOptions, broadcast: BroadcastGrou
     secrets,
     progress: (output) => {
       if (output.type === 'error') streamFailed = true
+      if (card?.onOutput(output) === true) return undefined
       const lines = gate.lines(output)
       return lines.length === 0 ? undefined : lines.join('\n')
     },
@@ -335,6 +343,8 @@ async function answerTurn(options: ReplyHandlerOptions, broadcast: BroadcastGrou
       if (active.stopped === true) return { ok: true, messageId: '' }
       // Reasoning is held until the next progress event shares its message. The SDK's stream ends
       // on the answer with no event after it, so what is still held goes out ahead of this reply.
+      // The card becomes the turn's summary above the answer.
+      await card?.finish({ failed: streamFailed })
       const held = gate.flush()
       if (held.length > 0) await ctx.reply(held.join('\n'), { format: 'plain' })
       return replyWithImages(ctx, options.images?.(event) ?? [], args)
@@ -346,6 +356,8 @@ async function answerTurn(options: ReplyHandlerOptions, broadcast: BroadcastGrou
     if (!(active.stopped === true && error instanceof AgentTurnError)) failure = { error }
   }
   // The boundary's own failure (a disposal that threw) surfaces when the turn itself did not fail.
+  // A turn stopped or failed before its reply still ends its card (a second finish does nothing).
+  await card?.finish({ failed: failure !== undefined || streamFailed })
   const disposal = await boundary.then(() => undefined, (error: unknown) => ({ error }))
   const thrown = failure ?? disposal
   if (thrown !== undefined) throw thrown.error

@@ -1,11 +1,13 @@
 import { commandHook, helpText } from 'loopzero-gateway'
 import { THINKING_LEVELS } from '../agent/create-agent.js'
 import { ACP_DESCRIPTION } from './acp-command.js'
+import { PAIR_DESCRIPTION } from './pair-command.js'
 import { CHAT_COMMANDS } from './info-commands.js'
 import { EXEC_DESCRIPTIONS } from './exec-approval-chat.js'
 import { ACTIVATION_DESCRIPTION } from './group-activation-hook.js'
 import { OWNER_COMMAND_DESCRIPTIONS } from './owner-commands.js'
 import { CONVERSATION_COMMAND_DESCRIPTIONS } from './conversation-commands.js'
+import { SESSION_COMMAND_DESCRIPTIONS } from '../sessions/session-features.js'
 import { USAGE_DESCRIPTION } from './usage-hook.js'
 import type { ChatCommand, GatewayHook, HookDecision } from 'loopzero-gateway'
 
@@ -62,8 +64,10 @@ const LISTED: readonly ChatCommand[] = [
     ACTIVATION_DESCRIPTION,
     ...EXEC_DESCRIPTIONS,
     ACP_DESCRIPTION,
+    PAIR_DESCRIPTION,
     ...OWNER_COMMAND_DESCRIPTIONS,
     ...CONVERSATION_COMMAND_DESCRIPTIONS,
+    ...SESSION_COMMAND_DESCRIPTIONS,
   ].map((entry): ChatCommand => ({ ...entry, run: passThrough })),
 ]
 

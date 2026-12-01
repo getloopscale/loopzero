@@ -114,6 +114,8 @@ export interface WireSchedulerOptions {
 
 export interface RunningScheduler {
   readonly scheduler: Scheduler
+  /** The delivery the scheduled answers use (chat platforms and the local inbox), for other background work. */
+  readonly deliver: DeliverPort
   /** `schedule_job`, `list_scheduled_jobs` and `cancel_scheduled_job`, for `/control` agents only. */
   readonly scheduleTools: CustomTool[]
   /**
@@ -135,16 +137,18 @@ export function wireScheduler(options: WireSchedulerOptions): RunningScheduler {
     options.workspace === undefined
       ? undefined
       : new ScheduleInbox(inboxFile(options.workspace), (text) => maskSecrets(text, secrets))
+  const deliver = createDeliverPort(options.loop, secrets, inbox)
   const scheduler = createScheduler({
     store: options.store,
     run: createRunPort(options.buildRunAgent, options.tools),
-    deliver: createDeliverPort(options.loop, secrets, inbox),
+    deliver,
     write: options.write,
   })
   const { heartbeat } = options
   let stopped = false
   return {
     scheduler,
+    deliver,
     scheduleTools: [
       ...createScheduleTools({
         scheduler,

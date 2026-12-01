@@ -280,12 +280,37 @@ export {
   htmlToPage,
   ResearchSourceError,
   type CreateWebSourceReaderOptions,
+  type PdfTextExtractor,
 } from './research/web-source-reader.js'
 export {
   createDeepResearchTool,
   type CreateDeepResearchToolOptions,
   type DeepResearchRunOutcome,
 } from './research/deep-research-tool.js'
+// Deep research as a background job: persisted with the receipts of every call it made, resumed
+// after a restart, observed through events, and delivered through the scheduler's deliver port.
+export {
+  createResearchJobs,
+  deliveryText,
+  listResearchJobs,
+  ResearchJobNotFoundError,
+  ResearchJobStateError,
+  ResearchJobStoreError,
+  type CreateResearchJobsOptions,
+  type ResearchJob,
+  type ResearchJobDelivery,
+  type ResearchJobEvent,
+  type ResearchJobProgress,
+  type ResearchJobRequest,
+  type ResearchJobs,
+  type ResearchJobStatus,
+} from './research/research-jobs.js'
+export {
+  createResearchJobTools,
+  RESEARCH_JOB_TOOL_NAMES,
+  type CreateResearchJobToolsOptions,
+  type ResearchJobToolContext,
+} from './research/research-job-tools.js'
 
 // Knowledge: people, organizations and projects, the facts about them and the commitments with
 // them, each record carrying its origin, in a file store kept like the schedule's.
@@ -310,6 +335,8 @@ export {
   type EntityProfile,
   type EntityRef,
   type KnowledgeStore,
+  type KnowledgeTimeline,
+  type KnowledgeTimelineEntry,
   type OpenCommitmentFilter,
   type RecordCommitmentInput,
   type RecordedCommitment,
@@ -322,3 +349,22 @@ export {
   type CreateKnowledgeToolsOptions,
   type KnowledgeToolContext,
 } from './knowledge/knowledge-tools.js'
+export {
+  createKnowledgeCheckpoints,
+  KnowledgeCheckpointError,
+  type CreateKnowledgeCheckpointsOptions,
+  type KnowledgeCheckpoint,
+  type KnowledgeCheckpoints,
+} from './knowledge/knowledge-checkpoints.js'
+export {
+  createKnowledgeExtractor,
+  KnowledgeExtractionError,
+  type CreateKnowledgeExtractorOptions,
+  type ExtractionMessage,
+  type ExtractionSkip,
+  type ExtractionSkipReason,
+  type KnowledgeExtractionInput,
+  type KnowledgeExtractionResult,
+  type KnowledgeExtractor,
+  type KnowledgeGenerate,
+} from './knowledge/knowledge-extractor.js'

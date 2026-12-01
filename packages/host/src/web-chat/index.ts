@@ -3,7 +3,13 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import type { AddressInfo } from 'node:net'
 import { Readable } from 'node:stream'
 
-import { PAGE_CSS, PAGE_JS, pageHtml } from './page.js'
+import {
+  type BrowserAccess,
+  type BrowserAccessOptions,
+  createBrowserAccess,
+} from '../browser-access/routes.js'
+
+import { PAGE_CSS, PAGE_JS, pageBody, pageHtml } from './page.js'
 
 /** What a reply may be: the whole answer, or its pieces as they come. */
 export type WebChatReply = string | AsyncIterable<string>
@@ -26,6 +32,16 @@ export interface WebChatOptions {
   readonly maxBodyBytes?: number
   /** Told of every error `reply` throws. The browser is never shown the error itself. */
   readonly onError?: (error: unknown) => void
+  /**
+   * Let browsers in without the token (`loopzero-host/browser-access`): a session store, and
+   * pairing by code and a Telegram Mini App sign-in when given. A chat post is then accepted with
+   * the token or with a live session cookie. With `telegram`, `GET /telegram` serves this page as a
+   * Mini App, Telegram's script allowed on that route only.
+   */
+  readonly access?: Pick<
+    BrowserAccessOptions,
+    'sessions' | 'pairing' | 'telegram' | 'secureCookie' | 'cookieName' | 'now'
+  >
 }
 
 export interface WebChatListener {
@@ -35,8 +51,10 @@ export interface WebChatListener {
 }
 
 export interface WebChat {
-  /** Answers one request: the page (`/`, `/app.js`, `/app.css`) or a chat post (`POST /chat`). */
+  /** Answers one request: the page (`/`, `/app.js`, `/app.css`), a chat post (`POST /chat`) or an access route. */
   handle(request: Request): Promise<Response>
+  /** The browser access built from `options.access`, when given: its sessions, pairing and paths. */
+  readonly access: BrowserAccess | undefined
   /** Serves `handle` over HTTP. `host` defaults to `127.0.0.1`; port 0 picks a free one. */
   listen(port: number, host?: string): Promise<WebChatListener>
 }
@@ -45,6 +63,16 @@ const MIN_TOKEN_LENGTH = 16
 const DEFAULT_MAX_BODY_BYTES = 65_536
 const CHAT_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/
 const NO_STORE = { 'cache-control': 'no-store' }
+/** What a Mini App's theme colours replace: the page's own custom properties. */
+const MINI_APP_THEME = {
+  '--background': 'bg_color',
+  '--card': 'secondary_bg_color',
+  '--text': 'text_color',
+  '--muted': 'hint_color',
+  '--border': 'section_separator_color',
+  '--accent': 'button_color',
+  '--accent-text': 'button_text_color',
+} as const
 /** The page loads its own script and style and nothing else, and no other page may frame it. */
 const PAGE_HEADERS = {
   ...NO_STORE,
@@ -137,7 +165,9 @@ function streamOf(
  *
  * The page is plain HTML, CSS and JavaScript. It posts each message to `POST /chat` with the token
  * as a bearer and shows the answer as it streams. The token never appears in the page: a person
- * types it, or opens a link that carries it after the `#`.
+ * types it, or opens a link that carries it after the `#`. With `access`, a browser without the
+ * token shows a pairing code instead and, once an owner approves it (`access.pairing.approve`),
+ * chats with a session cookie of its own.
  *
  * @example
  * ```ts
@@ -159,11 +189,30 @@ export function createWebChat(options: WebChatOptions): WebChat {
   const maxBodyBytes = options.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES
   const html = pageHtml(options.title ?? 'Assistant')
   const report = (error: unknown): void => options.onError?.(error)
+  const title = options.title ?? 'Assistant'
+  const access =
+    options.access === undefined
+      ? undefined
+      : createBrowserAccess({
+          ...options.access,
+          ...(options.access.telegram === undefined
+            ? {}
+            : {
+                miniAppPage: {
+                  title,
+                  appScript: 'app.js',
+                  stylesheets: ['app.css'],
+                  bodyHtml: pageBody(title),
+                  theme: MINI_APP_THEME,
+                },
+              }),
+        })
 
   const authorized = (request: Request): boolean => {
     const header = request.headers.get('authorization') ?? ''
-    if (!header.startsWith('Bearer ')) return false
-    return timingSafeEqual(digest(header.slice('Bearer '.length)), expected)
+    if (header.startsWith('Bearer '))
+      return timingSafeEqual(digest(header.slice('Bearer '.length)), expected)
+    return access?.sessionOf(request) !== undefined
   }
 
   async function chat(request: Request): Promise<Response> {
@@ -190,6 +239,8 @@ export function createWebChat(options: WebChatOptions): WebChat {
   }
 
   async function handle(request: Request): Promise<Response> {
+    const own = await access?.handle(request)
+    if (own !== undefined) return own
     const { pathname } = new URL(request.url)
     if (pathname === '/chat') return chat(request)
     if (request.method !== 'GET' && request.method !== 'HEAD') return text(404, 'Not found.')
@@ -273,5 +324,5 @@ export function createWebChat(options: WebChatOptions): WebChat {
     })
   }
 
-  return { handle, listen }
+  return { handle, listen, access }
 }

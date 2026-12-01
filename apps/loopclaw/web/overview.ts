@@ -24,13 +24,13 @@ function isOverview(value: unknown): value is Overview {
  * The overview of the instance, or `undefined` while it loads and when the server has none to give.
  * The chat works without it, so a failed read leaves the rail without its blocks and says nothing.
  */
-export function useOverview(token: string): Overview | undefined {
+export function useOverview(token: string | undefined): Overview | undefined {
   const [overview, setOverview] = useState<Overview>()
   useEffect(() => {
     let current = true
     const read = async (): Promise<void> => {
       const response = await fetch(WEBCHAT_OVERVIEW, {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: token === undefined ? {} : { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) return
       const body: unknown = await response.json()

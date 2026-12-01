@@ -27305,13 +27305,77 @@
           "references": [],
           "internals": {}
         },
-        "CreateKnowledgeStoreOptions": {
+        "CreateKnowledgeCheckpointsOptions": {
           "tier": "stable",
-          "declaration": "interface CreateKnowledgeStoreOptions {\n    readonly now?: () => number;\n}",
+          "declaration": "interface CreateKnowledgeCheckpointsOptions {\n    readonly gitBinary?: string;\n    readonly timeoutMs?: number;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "CreateKnowledgeExtractorOptions": {
+          "tier": "stable",
+          "declaration": "interface CreateKnowledgeExtractorOptions {\n    readonly store: KnowledgeStore;\n    readonly generate: KnowledgeGenerate;\n    readonly maxRecords?: number;\n    readonly maxTranscriptChars?: number;\n    readonly maxKnownEntities?: number;\n    readonly now?: () => number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS",
+            "dist/tools.d.ts#CommitmentDirection",
+            "dist/tools.d.ts#EntityProfile",
+            "dist/tools.d.ts#EntityRef",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeCheckpoint",
+            "dist/tools.d.ts#KnowledgeCommitment",
+            "dist/tools.d.ts#KnowledgeEntity",
+            "dist/tools.d.ts#KnowledgeEntityKind",
+            "dist/tools.d.ts#KnowledgeFact",
+            "dist/tools.d.ts#KnowledgeGenerate",
+            "dist/tools.d.ts#KnowledgeSource",
+            "dist/tools.d.ts#KnowledgeStore",
+            "dist/tools.d.ts#KnowledgeTimeline",
+            "dist/tools.d.ts#KnowledgeTimelineEntry",
+            "dist/tools.d.ts#OpenCommitmentFilter",
+            "dist/tools.d.ts#RecordCommitmentInput",
+            "dist/tools.d.ts#RecordFactInput",
+            "dist/tools.d.ts#RecordedCommitment",
+            "dist/tools.d.ts#RecordedFact"
+          ],
+          "internals": {
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
+            "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
+            "dist/tools.d.ts#EntityProfile": "interface EntityProfile {\n    readonly entity: KnowledgeEntity;\n    readonly facts: readonly KnowledgeFact[];\n    readonly openCommitments: readonly KnowledgeCommitment[];\n}",
+            "dist/tools.d.ts#EntityRef": "type EntityRef = {\n    readonly id: string;\n} | {\n    readonly name: string;\n    readonly kind?: KnowledgeEntityKind;\n    readonly aliases?: readonly string[];\n};",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeCheckpoint": "interface KnowledgeCheckpoint {\n    readonly commit: string;\n    readonly at: number;\n    readonly message: string;\n}",
+            "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
+            "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
+            "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeGenerate": "type KnowledgeGenerate = (prompt: string, schema: z.ZodType, signal?: AbortSignal) => Promise<unknown>;",
+            "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};",
+            "dist/tools.d.ts#KnowledgeStore": "interface KnowledgeStore {\n    entities(): KnowledgeEntity[];\n    entity(id: string): KnowledgeEntity | undefined;\n    findEntities(query: string, kind?: KnowledgeEntityKind): KnowledgeEntity[];\n    profile(entityId: string): EntityProfile;\n    openCommitments(filter?: OpenCommitmentFilter): KnowledgeCommitment[];\n    recordFact(input: RecordFactInput): Promise<RecordedFact>;\n    recordCommitment(input: RecordCommitmentInput): Promise<RecordedCommitment>;\n    completeCommitment(id: string, options?: {\n        readonly note?: string;\n    }): Promise<KnowledgeCommitment>;\n    timeline(entityId: string): KnowledgeTimeline;\n    restore(commit: string): Promise<KnowledgeCheckpoint | undefined>;\n}",
+            "dist/tools.d.ts#KnowledgeTimeline": "interface KnowledgeTimeline {\n    readonly entity: KnowledgeEntity;\n    readonly entries: readonly KnowledgeTimelineEntry[];\n}",
+            "dist/tools.d.ts#KnowledgeTimelineEntry": "type KnowledgeTimelineEntry = {\n    readonly type: 'entity_created';\n    readonly at: number;\n    readonly entity: KnowledgeEntity;\n} | {\n    readonly type: 'fact_recorded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n} | {\n    readonly type: 'fact_superseded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n    readonly supersededBy: KnowledgeFact;\n} | {\n    readonly type: 'commitment_recorded';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n} | {\n    readonly type: 'commitment_completed';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n};",
+            "dist/tools.d.ts#OpenCommitmentFilter": "interface OpenCommitmentFilter {\n    readonly entityId?: string;\n    readonly direction?: CommitmentDirection;\n}",
+            "dist/tools.d.ts#RecordCommitmentInput": "interface RecordCommitmentInput {\n    readonly entity: EntityRef;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly source: KnowledgeSource;\n}",
+            "dist/tools.d.ts#RecordFactInput": "interface RecordFactInput {\n    readonly entity: EntityRef;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly supersedes?: string;\n}",
+            "dist/tools.d.ts#RecordedCommitment": "interface RecordedCommitment {\n    readonly entity: KnowledgeEntity;\n    readonly commitment: KnowledgeCommitment;\n    readonly entityCreated: boolean;\n}",
+            "dist/tools.d.ts#RecordedFact": "interface RecordedFact {\n    readonly entity: KnowledgeEntity;\n    readonly fact: KnowledgeFact;\n    readonly entityCreated: boolean;\n}"
+          }
+        },
+        "CreateKnowledgeStoreOptions": {
+          "tier": "stable",
+          "declaration": "interface CreateKnowledgeStoreOptions {\n    readonly now?: () => number;\n    readonly checkpoints?: {\n        readonly history: KnowledgeCheckpoints;\n        readonly onError: (error: unknown) => void;\n    };\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#KnowledgeCheckpoint",
+            "dist/tools.d.ts#KnowledgeCheckpoints"
+          ],
+          "internals": {
+            "dist/tools.d.ts#KnowledgeCheckpoint": "interface KnowledgeCheckpoint {\n    readonly commit: string;\n    readonly at: number;\n    readonly message: string;\n}",
+            "dist/tools.d.ts#KnowledgeCheckpoints": "interface KnowledgeCheckpoints {\n    readonly file: string;\n    commit(message: string): Promise<KnowledgeCheckpoint | undefined>;\n    list(limit?: number): Promise<KnowledgeCheckpoint[]>;\n    read(commit: string): Promise<string>;\n}"
+          }
         },
         "CreateKnowledgeToolsOptions": {
           "tier": "stable",
@@ -27324,12 +27388,15 @@
             "dist/tools.d.ts#EntityProfile",
             "dist/tools.d.ts#EntityRef",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeCheckpoint",
             "dist/tools.d.ts#KnowledgeCommitment",
             "dist/tools.d.ts#KnowledgeEntity",
             "dist/tools.d.ts#KnowledgeEntityKind",
             "dist/tools.d.ts#KnowledgeFact",
             "dist/tools.d.ts#KnowledgeSource",
             "dist/tools.d.ts#KnowledgeStore",
+            "dist/tools.d.ts#KnowledgeTimeline",
+            "dist/tools.d.ts#KnowledgeTimelineEntry",
             "dist/tools.d.ts#KnowledgeToolContext",
             "dist/tools.d.ts#OpenCommitmentFilter",
             "dist/tools.d.ts#RecordCommitmentInput",
@@ -27343,12 +27410,15 @@
             "dist/tools.d.ts#EntityProfile": "interface EntityProfile {\n    readonly entity: KnowledgeEntity;\n    readonly facts: readonly KnowledgeFact[];\n    readonly openCommitments: readonly KnowledgeCommitment[];\n}",
             "dist/tools.d.ts#EntityRef": "type EntityRef = {\n    readonly id: string;\n} | {\n    readonly name: string;\n    readonly kind?: KnowledgeEntityKind;\n    readonly aliases?: readonly string[];\n};",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeCheckpoint": "interface KnowledgeCheckpoint {\n    readonly commit: string;\n    readonly at: number;\n    readonly message: string;\n}",
             "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
             "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
             "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
             "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
             "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};",
-            "dist/tools.d.ts#KnowledgeStore": "interface KnowledgeStore {\n    entities(): KnowledgeEntity[];\n    entity(id: string): KnowledgeEntity | undefined;\n    findEntities(query: string, kind?: KnowledgeEntityKind): KnowledgeEntity[];\n    profile(entityId: string): EntityProfile;\n    openCommitments(filter?: OpenCommitmentFilter): KnowledgeCommitment[];\n    recordFact(input: RecordFactInput): Promise<RecordedFact>;\n    recordCommitment(input: RecordCommitmentInput): Promise<RecordedCommitment>;\n    completeCommitment(id: string, options?: {\n        readonly note?: string;\n    }): Promise<KnowledgeCommitment>;\n}",
+            "dist/tools.d.ts#KnowledgeStore": "interface KnowledgeStore {\n    entities(): KnowledgeEntity[];\n    entity(id: string): KnowledgeEntity | undefined;\n    findEntities(query: string, kind?: KnowledgeEntityKind): KnowledgeEntity[];\n    profile(entityId: string): EntityProfile;\n    openCommitments(filter?: OpenCommitmentFilter): KnowledgeCommitment[];\n    recordFact(input: RecordFactInput): Promise<RecordedFact>;\n    recordCommitment(input: RecordCommitmentInput): Promise<RecordedCommitment>;\n    completeCommitment(id: string, options?: {\n        readonly note?: string;\n    }): Promise<KnowledgeCommitment>;\n    timeline(entityId: string): KnowledgeTimeline;\n    restore(commit: string): Promise<KnowledgeCheckpoint | undefined>;\n}",
+            "dist/tools.d.ts#KnowledgeTimeline": "interface KnowledgeTimeline {\n    readonly entity: KnowledgeEntity;\n    readonly entries: readonly KnowledgeTimelineEntry[];\n}",
+            "dist/tools.d.ts#KnowledgeTimelineEntry": "type KnowledgeTimelineEntry = {\n    readonly type: 'entity_created';\n    readonly at: number;\n    readonly entity: KnowledgeEntity;\n} | {\n    readonly type: 'fact_recorded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n} | {\n    readonly type: 'fact_superseded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n    readonly supersededBy: KnowledgeFact;\n} | {\n    readonly type: 'commitment_recorded';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n} | {\n    readonly type: 'commitment_completed';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n};",
             "dist/tools.d.ts#KnowledgeToolContext": "interface KnowledgeToolContext {\n    readonly threadId?: string;\n}",
             "dist/tools.d.ts#OpenCommitmentFilter": "interface OpenCommitmentFilter {\n    readonly entityId?: string;\n    readonly direction?: CommitmentDirection;\n}",
             "dist/tools.d.ts#RecordCommitmentInput": "interface RecordCommitmentInput {\n    readonly entity: EntityRef;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly source: KnowledgeSource;\n}",
@@ -27382,6 +27452,100 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "CreateResearchJobToolsOptions": {
+          "tier": "stable",
+          "declaration": "interface CreateResearchJobToolsOptions {\n    readonly jobs: ResearchJobs;\n    readonly target?: ScheduleTarget;\n    readonly platforms?: readonly string[];\n    readonly requestedBy?: (ctx: ResearchJobToolContext | undefined) => string | undefined;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#DeepResearchReport",
+            "dist/tools.d.ts#ResearchBudget",
+            "dist/tools.d.ts#ResearchClaim",
+            "dist/tools.d.ts#ResearchJob",
+            "dist/tools.d.ts#ResearchJobDelivery",
+            "dist/tools.d.ts#ResearchJobProgress",
+            "dist/tools.d.ts#ResearchJobRequest",
+            "dist/tools.d.ts#ResearchJobStatus",
+            "dist/tools.d.ts#ResearchJobToolContext",
+            "dist/tools.d.ts#ResearchJobs",
+            "dist/tools.d.ts#ResearchProgress",
+            "dist/tools.d.ts#ResearchSection",
+            "dist/tools.d.ts#ResearchSource",
+            "dist/tools.d.ts#ResearchStopReason",
+            "dist/tools.d.ts#ResearchUsage",
+            "dist/tools.d.ts#ResolvedResearchBudget",
+            "dist/tools.d.ts#ScheduleTarget"
+          ],
+          "internals": {
+            "dist/tools.d.ts#DeepResearchReport": "interface DeepResearchReport {\n    readonly question: string;\n    readonly subQuestions: readonly string[];\n    readonly summary: readonly ResearchClaim[];\n    readonly sections: readonly ResearchSection[];\n    readonly gaps: readonly string[];\n    readonly sources: readonly ResearchSource[];\n    readonly markdown: string;\n    readonly usage: ResearchUsage;\n}",
+            "dist/tools.d.ts#ResearchBudget": "interface ResearchBudget {\n    readonly maxSubQuestions?: number;\n    readonly maxSearches?: number;\n    readonly maxSources?: number;\n    readonly maxDurationMs?: number;\n    readonly resultsPerSearch?: number;\n    readonly maxCharsPerSource?: number;\n}",
+            "dist/tools.d.ts#ResearchClaim": "interface ResearchClaim {\n    readonly text: string;\n    readonly sourceIds: readonly number[];\n    readonly evidence: readonly {\n        readonly sourceId: number;\n        readonly quote: string;\n    }[];\n}",
+            "dist/tools.d.ts#ResearchJob": "interface ResearchJob {\n    readonly id: string;\n    readonly question: string;\n    readonly budget: ResolvedResearchBudget;\n    readonly status: ResearchJobStatus;\n    readonly target?: ScheduleTarget;\n    readonly requestedBy?: string;\n    readonly idempotencyKey?: string;\n    readonly createdAt: number;\n    readonly startedAt?: number;\n    readonly endedAt?: number;\n    readonly attempts: number;\n    readonly progress: readonly ResearchJobProgress[];\n    readonly report?: DeepResearchReport;\n    readonly error?: {\n        readonly code: string;\n        readonly message: string;\n    };\n    readonly delivery?: ResearchJobDelivery;\n}",
+            "dist/tools.d.ts#ResearchJobDelivery": "interface ResearchJobDelivery {\n    readonly status: 'pending' | 'delivered' | 'failed';\n    readonly at?: number;\n    readonly code?: string;\n}",
+            "dist/tools.d.ts#ResearchJobProgress": "interface ResearchJobProgress {\n    readonly at: number;\n    readonly event: ResearchProgress;\n}",
+            "dist/tools.d.ts#ResearchJobRequest": "interface ResearchJobRequest {\n    readonly question: string;\n    readonly budget?: ResearchBudget;\n    readonly target?: ScheduleTarget;\n    readonly requestedBy?: string;\n    readonly idempotencyKey?: string;\n}",
+            "dist/tools.d.ts#ResearchJobStatus": "type ResearchJobStatus = 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';",
+            "dist/tools.d.ts#ResearchJobToolContext": "interface ResearchJobToolContext {\n    readonly threadId?: string;\n}",
+            "dist/tools.d.ts#ResearchJobs": "interface ResearchJobs {\n    readonly budget: ResolvedResearchBudget;\n    start(request: ResearchJobRequest): Promise<ResearchJob>;\n    get(id: string): ResearchJob | undefined;\n    list(): ResearchJob[];\n    wait(id: string): Promise<ResearchJob>;\n    cancel(id: string): Promise<ResearchJob>;\n    resume(): Promise<number>;\n    stop(): Promise<void>;\n}",
+            "dist/tools.d.ts#ResearchProgress": "type ResearchProgress = {\n    readonly type: 'planned';\n    readonly subQuestions: readonly string[];\n} | {\n    readonly type: 'searched';\n    readonly query: string;\n    readonly results: number;\n} | {\n    readonly type: 'search_failed';\n    readonly query: string;\n    readonly reason: string;\n} | {\n    readonly type: 'read';\n    readonly url: string;\n    readonly passages: number;\n} | {\n    readonly type: 'read_failed';\n    readonly url: string;\n    readonly reason: string;\n} | {\n    readonly type: 'writing';\n    readonly passages: number;\n};",
+            "dist/tools.d.ts#ResearchSection": "interface ResearchSection {\n    readonly heading: string;\n    readonly claims: readonly ResearchClaim[];\n}",
+            "dist/tools.d.ts#ResearchSource": "interface ResearchSource {\n    readonly id: number;\n    readonly url: string;\n    readonly title: string;\n}",
+            "dist/tools.d.ts#ResearchStopReason": "type ResearchStopReason = 'searches' | 'sources' | 'time';",
+            "dist/tools.d.ts#ResearchUsage": "interface ResearchUsage {\n    readonly searches: number;\n    readonly sourcesRead: number;\n    readonly sourcesFailed: number;\n    readonly passagesRejected: number;\n    readonly claimsDropped: number;\n    readonly elapsedMs: number;\n    readonly stoppedBy: readonly ResearchStopReason[];\n}",
+            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;",
+            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}"
+          }
+        },
+        "CreateResearchJobsOptions": {
+          "tier": "stable",
+          "declaration": "interface CreateResearchJobsOptions {\n    readonly directory: string;\n    readonly search: WebSearchCallback;\n    readonly readSource: ResearchReadSource;\n    readonly generate: ResearchGenerate;\n    readonly budget?: ResearchBudget;\n    readonly deliver?: DeliverPort;\n    readonly maxConcurrentRuns?: number;\n    readonly maxJobs?: number;\n    readonly maxAttempts?: number;\n    readonly onEvent?: (event: ResearchJobEvent) => void;\n    readonly write?: (line: string) => void;\n    readonly now?: () => number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#DeepResearchReport",
+            "dist/tools.d.ts#DeliverPort",
+            "dist/tools.d.ts#DeliveryResult",
+            "dist/tools.d.ts#ResearchBudget",
+            "dist/tools.d.ts#ResearchClaim",
+            "dist/tools.d.ts#ResearchGenerate",
+            "dist/tools.d.ts#ResearchJob",
+            "dist/tools.d.ts#ResearchJobDelivery",
+            "dist/tools.d.ts#ResearchJobEvent",
+            "dist/tools.d.ts#ResearchJobProgress",
+            "dist/tools.d.ts#ResearchJobStatus",
+            "dist/tools.d.ts#ResearchPage",
+            "dist/tools.d.ts#ResearchProgress",
+            "dist/tools.d.ts#ResearchReadSource",
+            "dist/tools.d.ts#ResearchSection",
+            "dist/tools.d.ts#ResearchSource",
+            "dist/tools.d.ts#ResearchStopReason",
+            "dist/tools.d.ts#ResearchUsage",
+            "dist/tools.d.ts#ResolvedResearchBudget",
+            "dist/tools.d.ts#ScheduleTarget"
+          ],
+          "internals": {
+            "dist/tools.d.ts#DeepResearchReport": "interface DeepResearchReport {\n    readonly question: string;\n    readonly subQuestions: readonly string[];\n    readonly summary: readonly ResearchClaim[];\n    readonly sections: readonly ResearchSection[];\n    readonly gaps: readonly string[];\n    readonly sources: readonly ResearchSource[];\n    readonly markdown: string;\n    readonly usage: ResearchUsage;\n}",
+            "dist/tools.d.ts#DeliverPort": "type DeliverPort = (target: ScheduleTarget, text: string) => Promise<DeliveryResult>;",
+            "dist/tools.d.ts#DeliveryResult": "interface DeliveryResult {\n    ok: boolean;\n    error?: {\n        code: string;\n    };\n}",
+            "dist/tools.d.ts#ResearchBudget": "interface ResearchBudget {\n    readonly maxSubQuestions?: number;\n    readonly maxSearches?: number;\n    readonly maxSources?: number;\n    readonly maxDurationMs?: number;\n    readonly resultsPerSearch?: number;\n    readonly maxCharsPerSource?: number;\n}",
+            "dist/tools.d.ts#ResearchClaim": "interface ResearchClaim {\n    readonly text: string;\n    readonly sourceIds: readonly number[];\n    readonly evidence: readonly {\n        readonly sourceId: number;\n        readonly quote: string;\n    }[];\n}",
+            "dist/tools.d.ts#ResearchGenerate": "type ResearchGenerate = (prompt: string, schema: z.ZodType, signal?: AbortSignal) => Promise<unknown>;",
+            "dist/tools.d.ts#ResearchJob": "interface ResearchJob {\n    readonly id: string;\n    readonly question: string;\n    readonly budget: ResolvedResearchBudget;\n    readonly status: ResearchJobStatus;\n    readonly target?: ScheduleTarget;\n    readonly requestedBy?: string;\n    readonly idempotencyKey?: string;\n    readonly createdAt: number;\n    readonly startedAt?: number;\n    readonly endedAt?: number;\n    readonly attempts: number;\n    readonly progress: readonly ResearchJobProgress[];\n    readonly report?: DeepResearchReport;\n    readonly error?: {\n        readonly code: string;\n        readonly message: string;\n    };\n    readonly delivery?: ResearchJobDelivery;\n}",
+            "dist/tools.d.ts#ResearchJobDelivery": "interface ResearchJobDelivery {\n    readonly status: 'pending' | 'delivered' | 'failed';\n    readonly at?: number;\n    readonly code?: string;\n}",
+            "dist/tools.d.ts#ResearchJobEvent": "type ResearchJobEvent = {\n    readonly type: 'queued' | 'started' | 'completed' | 'failed' | 'cancelled';\n    readonly job: ResearchJob;\n} | {\n    readonly type: 'progress';\n    readonly job: ResearchJob;\n    readonly progress: ResearchProgress;\n} | {\n    readonly type: 'delivered';\n    readonly job: ResearchJob;\n} | {\n    readonly type: 'undelivered';\n    readonly job: ResearchJob;\n    readonly code: string;\n};",
+            "dist/tools.d.ts#ResearchJobProgress": "interface ResearchJobProgress {\n    readonly at: number;\n    readonly event: ResearchProgress;\n}",
+            "dist/tools.d.ts#ResearchJobStatus": "type ResearchJobStatus = 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';",
+            "dist/tools.d.ts#ResearchPage": "interface ResearchPage {\n    readonly text: string;\n    readonly title?: string;\n}",
+            "dist/tools.d.ts#ResearchProgress": "type ResearchProgress = {\n    readonly type: 'planned';\n    readonly subQuestions: readonly string[];\n} | {\n    readonly type: 'searched';\n    readonly query: string;\n    readonly results: number;\n} | {\n    readonly type: 'search_failed';\n    readonly query: string;\n    readonly reason: string;\n} | {\n    readonly type: 'read';\n    readonly url: string;\n    readonly passages: number;\n} | {\n    readonly type: 'read_failed';\n    readonly url: string;\n    readonly reason: string;\n} | {\n    readonly type: 'writing';\n    readonly passages: number;\n};",
+            "dist/tools.d.ts#ResearchReadSource": "type ResearchReadSource = (url: string, signal: AbortSignal) => Promise<ResearchPage>;",
+            "dist/tools.d.ts#ResearchSection": "interface ResearchSection {\n    readonly heading: string;\n    readonly claims: readonly ResearchClaim[];\n}",
+            "dist/tools.d.ts#ResearchSource": "interface ResearchSource {\n    readonly id: number;\n    readonly url: string;\n    readonly title: string;\n}",
+            "dist/tools.d.ts#ResearchStopReason": "type ResearchStopReason = 'searches' | 'sources' | 'time';",
+            "dist/tools.d.ts#ResearchUsage": "interface ResearchUsage {\n    readonly searches: number;\n    readonly sourcesRead: number;\n    readonly sourcesFailed: number;\n    readonly passagesRejected: number;\n    readonly claimsDropped: number;\n    readonly elapsedMs: number;\n    readonly stoppedBy: readonly ResearchStopReason[];\n}",
+            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;",
+            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}"
+          }
         },
         "CreateRunVitestToolOptions": {
           "tier": "stable",
@@ -27485,11 +27649,13 @@
         },
         "CreateWebSourceReaderOptions": {
           "tier": "stable",
-          "declaration": "interface CreateWebSourceReaderOptions {\n    readonly fetchImpl?: typeof fetch;\n    readonly lookup?: ScreenedFetchOptions['lookup'];\n    readonly maxBytes?: number;\n}",
+          "declaration": "interface CreateWebSourceReaderOptions {\n    readonly fetchImpl?: typeof fetch;\n    readonly lookup?: ScreenedFetchOptions['lookup'];\n    readonly maxBytes?: number;\n    readonly maxPdfBytes?: number;\n    readonly extractPdfText?: PdfTextExtractor;\n}",
           "runtime": false,
           "deprecatedSince": null,
-          "references": [],
-          "internals": {}
+          "references": ["dist/tools.d.ts#PdfTextExtractor"],
+          "internals": {
+            "dist/tools.d.ts#PdfTextExtractor": "type PdfTextExtractor = (bytes: Uint8Array) => Promise<{\n    pages: number;\n    text: string;\n}>;"
+          }
         },
         "CreateWriteFileToolOptions": {
           "tier": "stable",
@@ -27827,6 +27993,32 @@
             "dist/tools.d.ts#SkillDraft": "interface SkillDraft {\n    readonly name: string;\n    readonly description: string;\n    readonly instructions: string;\n    readonly example: string;\n    readonly expect: string;\n}"
           }
         },
+        "ExtractionMessage": {
+          "tier": "stable",
+          "declaration": "interface ExtractionMessage {\n    readonly role: 'user' | 'assistant';\n    readonly text: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ExtractionSkip": {
+          "tier": "stable",
+          "declaration": "interface ExtractionSkip {\n    readonly kind: 'fact' | 'commitment';\n    readonly entity: string;\n    readonly text: string;\n    readonly reason: ExtractionSkipReason;\n    readonly detail?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#ExtractionSkipReason"],
+          "internals": {
+            "dist/tools.d.ts#ExtractionSkipReason": "type ExtractionSkipReason = 'unsupported' | 'duplicate' | 'unknown_replacement' | 'ambiguous_entity' | 'invalid';"
+          }
+        },
+        "ExtractionSkipReason": {
+          "tier": "stable",
+          "declaration": "type ExtractionSkipReason = 'unsupported' | 'duplicate' | 'unknown_replacement' | 'ambiguous_entity' | 'invalid';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "FireOutcome": {
           "tier": "stable",
           "declaration": "type FireOutcome = 'delivered' | 'suppressed' | 'failed' | 'skipped' | 'empty' | 'undelivered' | 'cancelled';",
@@ -27896,11 +28088,39 @@
         },
         "KNOWLEDGE_TOOL_NAMES": {
           "tier": "stable",
-          "declaration": "KNOWLEDGE_TOOL_NAMES: readonly [\n    \"knowledge_record_fact\",\n    \"knowledge_record_commitment\",\n    \"knowledge_lookup\",\n    \"knowledge_open_commitments\",\n    \"knowledge_complete_commitment\"\n]",
+          "declaration": "KNOWLEDGE_TOOL_NAMES: readonly [\n    \"knowledge_record_fact\",\n    \"knowledge_record_commitment\",\n    \"knowledge_lookup\",\n    \"knowledge_open_commitments\",\n    \"knowledge_complete_commitment\",\n    \"knowledge_timeline\"\n]",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "KnowledgeCheckpoint": {
+          "tier": "stable",
+          "declaration": "interface KnowledgeCheckpoint {\n    readonly commit: string;\n    readonly at: number;\n    readonly message: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "KnowledgeCheckpointError": {
+          "tier": "stable",
+          "declaration": "declare class KnowledgeCheckpointError extends KnowledgeError {\n    readonly name = \"KnowledgeCheckpointError\";\n    readonly directory: string;\n    constructor(directory: string, detail: string, code: 'KNOWLEDGE_GIT_MISSING' | 'KNOWLEDGE_CHECKPOINT_FAILED' | 'KNOWLEDGE_CHECKPOINT_NOT_FOUND', options?: {\n        cause?: unknown;\n    });\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#KnowledgeError"],
+          "internals": {
+            "dist/tools.d.ts#KnowledgeError": "declare class KnowledgeError extends LoopZeroAgentError {\n    readonly name: string;\n}"
+          }
+        },
+        "KnowledgeCheckpoints": {
+          "tier": "stable",
+          "declaration": "interface KnowledgeCheckpoints {\n    readonly file: string;\n    commit(message: string): Promise<KnowledgeCheckpoint | undefined>;\n    list(limit?: number): Promise<KnowledgeCheckpoint[]>;\n    read(commit: string): Promise<string>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#KnowledgeCheckpoint"],
+          "internals": {
+            "dist/tools.d.ts#KnowledgeCheckpoint": "interface KnowledgeCheckpoint {\n    readonly commit: string;\n    readonly at: number;\n    readonly message: string;\n}"
+          }
         },
         "KnowledgeCommitment": {
           "tier": "stable",
@@ -27960,6 +28180,78 @@
           "references": [],
           "internals": {}
         },
+        "KnowledgeExtractionError": {
+          "tier": "stable",
+          "declaration": "declare class KnowledgeExtractionError extends LoopZeroAgentError {\n    readonly name = \"KnowledgeExtractionError\";\n    readonly conversationId: string;\n    constructor(conversationId: string, detail: string, options?: {\n        cause?: unknown;\n    });\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "KnowledgeExtractionInput": {
+          "tier": "stable",
+          "declaration": "interface KnowledgeExtractionInput {\n    readonly conversationId: string;\n    readonly messages: readonly ExtractionMessage[];\n    readonly signal?: AbortSignal;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#ExtractionMessage"],
+          "internals": {
+            "dist/tools.d.ts#ExtractionMessage": "interface ExtractionMessage {\n    readonly role: 'user' | 'assistant';\n    readonly text: string;\n}"
+          }
+        },
+        "KnowledgeExtractionResult": {
+          "tier": "stable",
+          "declaration": "interface KnowledgeExtractionResult {\n    readonly conversationId: string;\n    readonly facts: readonly KnowledgeFact[];\n    readonly commitments: readonly KnowledgeCommitment[];\n    readonly superseded: readonly {\n        readonly factId: string;\n        readonly by: string;\n    }[];\n    readonly skipped: readonly ExtractionSkip[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS",
+            "dist/tools.d.ts#CommitmentDirection",
+            "dist/tools.d.ts#ExtractionSkip",
+            "dist/tools.d.ts#ExtractionSkipReason",
+            "dist/tools.d.ts#KnowledgeCommitment",
+            "dist/tools.d.ts#KnowledgeFact",
+            "dist/tools.d.ts#KnowledgeSource"
+          ],
+          "internals": {
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
+            "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
+            "dist/tools.d.ts#ExtractionSkip": "interface ExtractionSkip {\n    readonly kind: 'fact' | 'commitment';\n    readonly entity: string;\n    readonly text: string;\n    readonly reason: ExtractionSkipReason;\n    readonly detail?: string;\n}",
+            "dist/tools.d.ts#ExtractionSkipReason": "type ExtractionSkipReason = 'unsupported' | 'duplicate' | 'unknown_replacement' | 'ambiguous_entity' | 'invalid';",
+            "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};"
+          }
+        },
+        "KnowledgeExtractor": {
+          "tier": "stable",
+          "declaration": "interface KnowledgeExtractor {\n    extract(input: KnowledgeExtractionInput): Promise<KnowledgeExtractionResult>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS",
+            "dist/tools.d.ts#CommitmentDirection",
+            "dist/tools.d.ts#ExtractionMessage",
+            "dist/tools.d.ts#ExtractionSkip",
+            "dist/tools.d.ts#ExtractionSkipReason",
+            "dist/tools.d.ts#KnowledgeCommitment",
+            "dist/tools.d.ts#KnowledgeExtractionInput",
+            "dist/tools.d.ts#KnowledgeExtractionResult",
+            "dist/tools.d.ts#KnowledgeFact",
+            "dist/tools.d.ts#KnowledgeSource"
+          ],
+          "internals": {
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
+            "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
+            "dist/tools.d.ts#ExtractionMessage": "interface ExtractionMessage {\n    readonly role: 'user' | 'assistant';\n    readonly text: string;\n}",
+            "dist/tools.d.ts#ExtractionSkip": "interface ExtractionSkip {\n    readonly kind: 'fact' | 'commitment';\n    readonly entity: string;\n    readonly text: string;\n    readonly reason: ExtractionSkipReason;\n    readonly detail?: string;\n}",
+            "dist/tools.d.ts#ExtractionSkipReason": "type ExtractionSkipReason = 'unsupported' | 'duplicate' | 'unknown_replacement' | 'ambiguous_entity' | 'invalid';",
+            "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
+            "dist/tools.d.ts#KnowledgeExtractionInput": "interface KnowledgeExtractionInput {\n    readonly conversationId: string;\n    readonly messages: readonly ExtractionMessage[];\n    readonly signal?: AbortSignal;\n}",
+            "dist/tools.d.ts#KnowledgeExtractionResult": "interface KnowledgeExtractionResult {\n    readonly conversationId: string;\n    readonly facts: readonly KnowledgeFact[];\n    readonly commitments: readonly KnowledgeCommitment[];\n    readonly superseded: readonly {\n        readonly factId: string;\n        readonly by: string;\n    }[];\n    readonly skipped: readonly ExtractionSkip[];\n}",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};"
+          }
+        },
         "KnowledgeFact": {
           "tier": "stable",
           "declaration": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
@@ -27969,6 +28261,14 @@
           "internals": {
             "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};"
           }
+        },
+        "KnowledgeGenerate": {
+          "tier": "stable",
+          "declaration": "type KnowledgeGenerate = (prompt: string, schema: z.ZodType, signal?: AbortSignal) => Promise<unknown>;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
         },
         "KnowledgeInputError": {
           "tier": "stable",
@@ -28000,7 +28300,7 @@
         },
         "KnowledgeStore": {
           "tier": "stable",
-          "declaration": "interface KnowledgeStore {\n    entities(): KnowledgeEntity[];\n    entity(id: string): KnowledgeEntity | undefined;\n    findEntities(query: string, kind?: KnowledgeEntityKind): KnowledgeEntity[];\n    profile(entityId: string): EntityProfile;\n    openCommitments(filter?: OpenCommitmentFilter): KnowledgeCommitment[];\n    recordFact(input: RecordFactInput): Promise<RecordedFact>;\n    recordCommitment(input: RecordCommitmentInput): Promise<RecordedCommitment>;\n    completeCommitment(id: string, options?: {\n        readonly note?: string;\n    }): Promise<KnowledgeCommitment>;\n}",
+          "declaration": "interface KnowledgeStore {\n    entities(): KnowledgeEntity[];\n    entity(id: string): KnowledgeEntity | undefined;\n    findEntities(query: string, kind?: KnowledgeEntityKind): KnowledgeEntity[];\n    profile(entityId: string): EntityProfile;\n    openCommitments(filter?: OpenCommitmentFilter): KnowledgeCommitment[];\n    recordFact(input: RecordFactInput): Promise<RecordedFact>;\n    recordCommitment(input: RecordCommitmentInput): Promise<RecordedCommitment>;\n    completeCommitment(id: string, options?: {\n        readonly note?: string;\n    }): Promise<KnowledgeCommitment>;\n    timeline(entityId: string): KnowledgeTimeline;\n    restore(commit: string): Promise<KnowledgeCheckpoint | undefined>;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
@@ -28009,11 +28309,14 @@
             "dist/tools.d.ts#EntityProfile",
             "dist/tools.d.ts#EntityRef",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeCheckpoint",
             "dist/tools.d.ts#KnowledgeCommitment",
             "dist/tools.d.ts#KnowledgeEntity",
             "dist/tools.d.ts#KnowledgeEntityKind",
             "dist/tools.d.ts#KnowledgeFact",
             "dist/tools.d.ts#KnowledgeSource",
+            "dist/tools.d.ts#KnowledgeTimeline",
+            "dist/tools.d.ts#KnowledgeTimelineEntry",
             "dist/tools.d.ts#OpenCommitmentFilter",
             "dist/tools.d.ts#RecordCommitmentInput",
             "dist/tools.d.ts#RecordFactInput",
@@ -28026,11 +28329,14 @@
             "dist/tools.d.ts#EntityProfile": "interface EntityProfile {\n    readonly entity: KnowledgeEntity;\n    readonly facts: readonly KnowledgeFact[];\n    readonly openCommitments: readonly KnowledgeCommitment[];\n}",
             "dist/tools.d.ts#EntityRef": "type EntityRef = {\n    readonly id: string;\n} | {\n    readonly name: string;\n    readonly kind?: KnowledgeEntityKind;\n    readonly aliases?: readonly string[];\n};",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeCheckpoint": "interface KnowledgeCheckpoint {\n    readonly commit: string;\n    readonly at: number;\n    readonly message: string;\n}",
             "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
             "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
             "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
             "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
             "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};",
+            "dist/tools.d.ts#KnowledgeTimeline": "interface KnowledgeTimeline {\n    readonly entity: KnowledgeEntity;\n    readonly entries: readonly KnowledgeTimelineEntry[];\n}",
+            "dist/tools.d.ts#KnowledgeTimelineEntry": "type KnowledgeTimelineEntry = {\n    readonly type: 'entity_created';\n    readonly at: number;\n    readonly entity: KnowledgeEntity;\n} | {\n    readonly type: 'fact_recorded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n} | {\n    readonly type: 'fact_superseded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n    readonly supersededBy: KnowledgeFact;\n} | {\n    readonly type: 'commitment_recorded';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n} | {\n    readonly type: 'commitment_completed';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n};",
             "dist/tools.d.ts#OpenCommitmentFilter": "interface OpenCommitmentFilter {\n    readonly entityId?: string;\n    readonly direction?: CommitmentDirection;\n}",
             "dist/tools.d.ts#RecordCommitmentInput": "interface RecordCommitmentInput {\n    readonly entity: EntityRef;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly source: KnowledgeSource;\n}",
             "dist/tools.d.ts#RecordFactInput": "interface RecordFactInput {\n    readonly entity: EntityRef;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly supersedes?: string;\n}",
@@ -28046,6 +28352,60 @@
           "references": ["dist/tools.d.ts#KnowledgeError"],
           "internals": {
             "dist/tools.d.ts#KnowledgeError": "declare class KnowledgeError extends LoopZeroAgentError {\n    readonly name: string;\n}"
+          }
+        },
+        "KnowledgeTimeline": {
+          "tier": "stable",
+          "declaration": "interface KnowledgeTimeline {\n    readonly entity: KnowledgeEntity;\n    readonly entries: readonly KnowledgeTimelineEntry[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS",
+            "dist/tools.d.ts#CommitmentDirection",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeCommitment",
+            "dist/tools.d.ts#KnowledgeEntity",
+            "dist/tools.d.ts#KnowledgeEntityKind",
+            "dist/tools.d.ts#KnowledgeFact",
+            "dist/tools.d.ts#KnowledgeSource",
+            "dist/tools.d.ts#KnowledgeTimelineEntry"
+          ],
+          "internals": {
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
+            "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
+            "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
+            "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};",
+            "dist/tools.d.ts#KnowledgeTimelineEntry": "type KnowledgeTimelineEntry = {\n    readonly type: 'entity_created';\n    readonly at: number;\n    readonly entity: KnowledgeEntity;\n} | {\n    readonly type: 'fact_recorded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n} | {\n    readonly type: 'fact_superseded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n    readonly supersededBy: KnowledgeFact;\n} | {\n    readonly type: 'commitment_recorded';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n} | {\n    readonly type: 'commitment_completed';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n};"
+          }
+        },
+        "KnowledgeTimelineEntry": {
+          "tier": "stable",
+          "declaration": "type KnowledgeTimelineEntry = {\n    readonly type: 'entity_created';\n    readonly at: number;\n    readonly entity: KnowledgeEntity;\n} | {\n    readonly type: 'fact_recorded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n} | {\n    readonly type: 'fact_superseded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n    readonly supersededBy: KnowledgeFact;\n} | {\n    readonly type: 'commitment_recorded';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n} | {\n    readonly type: 'commitment_completed';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n};",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS",
+            "dist/tools.d.ts#CommitmentDirection",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeCommitment",
+            "dist/tools.d.ts#KnowledgeEntity",
+            "dist/tools.d.ts#KnowledgeEntityKind",
+            "dist/tools.d.ts#KnowledgeFact",
+            "dist/tools.d.ts#KnowledgeSource"
+          ],
+          "internals": {
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
+            "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
+            "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
+            "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};"
           }
         },
         "KnowledgeToolContext": {
@@ -28077,6 +28437,14 @@
             "dist/tools.d.ts#COMMITMENT_DIRECTIONS": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
             "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];"
           }
+        },
+        "PdfTextExtractor": {
+          "tier": "stable",
+          "declaration": "type PdfTextExtractor = (bytes: Uint8Array) => Promise<{\n    pages: number;\n    text: string;\n}>;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
         },
         "PlanModeTool": {
           "tier": "stable",
@@ -28122,6 +28490,14 @@
           "tier": "stable",
           "declaration": "interface QuestionToolOptions {\n    askUser?: (question: string, threadId?: string) => Promise<string>;\n    onAbandon?: (threadId?: string) => void;\n    timeoutMs?: number;\n    name?: string;\n    description?: string;\n}",
           "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "RESEARCH_JOB_TOOL_NAMES": {
+          "tier": "stable",
+          "declaration": "RESEARCH_JOB_TOOL_NAMES: readonly [\n    \"deep_research_start\",\n    \"deep_research_status\",\n    \"deep_research_result\",\n    \"deep_research_cancel\"\n]",
+          "runtime": true,
           "deprecatedSince": null,
           "references": [],
           "internals": {}
@@ -28273,6 +28649,189 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "ResearchJob": {
+          "tier": "stable",
+          "declaration": "interface ResearchJob {\n    readonly id: string;\n    readonly question: string;\n    readonly budget: ResolvedResearchBudget;\n    readonly status: ResearchJobStatus;\n    readonly target?: ScheduleTarget;\n    readonly requestedBy?: string;\n    readonly idempotencyKey?: string;\n    readonly createdAt: number;\n    readonly startedAt?: number;\n    readonly endedAt?: number;\n    readonly attempts: number;\n    readonly progress: readonly ResearchJobProgress[];\n    readonly report?: DeepResearchReport;\n    readonly error?: {\n        readonly code: string;\n        readonly message: string;\n    };\n    readonly delivery?: ResearchJobDelivery;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#DeepResearchReport",
+            "dist/tools.d.ts#ResearchBudget",
+            "dist/tools.d.ts#ResearchClaim",
+            "dist/tools.d.ts#ResearchJobDelivery",
+            "dist/tools.d.ts#ResearchJobProgress",
+            "dist/tools.d.ts#ResearchJobStatus",
+            "dist/tools.d.ts#ResearchProgress",
+            "dist/tools.d.ts#ResearchSection",
+            "dist/tools.d.ts#ResearchSource",
+            "dist/tools.d.ts#ResearchStopReason",
+            "dist/tools.d.ts#ResearchUsage",
+            "dist/tools.d.ts#ResolvedResearchBudget",
+            "dist/tools.d.ts#ScheduleTarget"
+          ],
+          "internals": {
+            "dist/tools.d.ts#DeepResearchReport": "interface DeepResearchReport {\n    readonly question: string;\n    readonly subQuestions: readonly string[];\n    readonly summary: readonly ResearchClaim[];\n    readonly sections: readonly ResearchSection[];\n    readonly gaps: readonly string[];\n    readonly sources: readonly ResearchSource[];\n    readonly markdown: string;\n    readonly usage: ResearchUsage;\n}",
+            "dist/tools.d.ts#ResearchBudget": "interface ResearchBudget {\n    readonly maxSubQuestions?: number;\n    readonly maxSearches?: number;\n    readonly maxSources?: number;\n    readonly maxDurationMs?: number;\n    readonly resultsPerSearch?: number;\n    readonly maxCharsPerSource?: number;\n}",
+            "dist/tools.d.ts#ResearchClaim": "interface ResearchClaim {\n    readonly text: string;\n    readonly sourceIds: readonly number[];\n    readonly evidence: readonly {\n        readonly sourceId: number;\n        readonly quote: string;\n    }[];\n}",
+            "dist/tools.d.ts#ResearchJobDelivery": "interface ResearchJobDelivery {\n    readonly status: 'pending' | 'delivered' | 'failed';\n    readonly at?: number;\n    readonly code?: string;\n}",
+            "dist/tools.d.ts#ResearchJobProgress": "interface ResearchJobProgress {\n    readonly at: number;\n    readonly event: ResearchProgress;\n}",
+            "dist/tools.d.ts#ResearchJobStatus": "type ResearchJobStatus = 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';",
+            "dist/tools.d.ts#ResearchProgress": "type ResearchProgress = {\n    readonly type: 'planned';\n    readonly subQuestions: readonly string[];\n} | {\n    readonly type: 'searched';\n    readonly query: string;\n    readonly results: number;\n} | {\n    readonly type: 'search_failed';\n    readonly query: string;\n    readonly reason: string;\n} | {\n    readonly type: 'read';\n    readonly url: string;\n    readonly passages: number;\n} | {\n    readonly type: 'read_failed';\n    readonly url: string;\n    readonly reason: string;\n} | {\n    readonly type: 'writing';\n    readonly passages: number;\n};",
+            "dist/tools.d.ts#ResearchSection": "interface ResearchSection {\n    readonly heading: string;\n    readonly claims: readonly ResearchClaim[];\n}",
+            "dist/tools.d.ts#ResearchSource": "interface ResearchSource {\n    readonly id: number;\n    readonly url: string;\n    readonly title: string;\n}",
+            "dist/tools.d.ts#ResearchStopReason": "type ResearchStopReason = 'searches' | 'sources' | 'time';",
+            "dist/tools.d.ts#ResearchUsage": "interface ResearchUsage {\n    readonly searches: number;\n    readonly sourcesRead: number;\n    readonly sourcesFailed: number;\n    readonly passagesRejected: number;\n    readonly claimsDropped: number;\n    readonly elapsedMs: number;\n    readonly stoppedBy: readonly ResearchStopReason[];\n}",
+            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;",
+            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}"
+          }
+        },
+        "ResearchJobDelivery": {
+          "tier": "stable",
+          "declaration": "interface ResearchJobDelivery {\n    readonly status: 'pending' | 'delivered' | 'failed';\n    readonly at?: number;\n    readonly code?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ResearchJobEvent": {
+          "tier": "stable",
+          "declaration": "type ResearchJobEvent = {\n    readonly type: 'queued' | 'started' | 'completed' | 'failed' | 'cancelled';\n    readonly job: ResearchJob;\n} | {\n    readonly type: 'progress';\n    readonly job: ResearchJob;\n    readonly progress: ResearchProgress;\n} | {\n    readonly type: 'delivered';\n    readonly job: ResearchJob;\n} | {\n    readonly type: 'undelivered';\n    readonly job: ResearchJob;\n    readonly code: string;\n};",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#DeepResearchReport",
+            "dist/tools.d.ts#ResearchBudget",
+            "dist/tools.d.ts#ResearchClaim",
+            "dist/tools.d.ts#ResearchJob",
+            "dist/tools.d.ts#ResearchJobDelivery",
+            "dist/tools.d.ts#ResearchJobProgress",
+            "dist/tools.d.ts#ResearchJobStatus",
+            "dist/tools.d.ts#ResearchProgress",
+            "dist/tools.d.ts#ResearchSection",
+            "dist/tools.d.ts#ResearchSource",
+            "dist/tools.d.ts#ResearchStopReason",
+            "dist/tools.d.ts#ResearchUsage",
+            "dist/tools.d.ts#ResolvedResearchBudget",
+            "dist/tools.d.ts#ScheduleTarget"
+          ],
+          "internals": {
+            "dist/tools.d.ts#DeepResearchReport": "interface DeepResearchReport {\n    readonly question: string;\n    readonly subQuestions: readonly string[];\n    readonly summary: readonly ResearchClaim[];\n    readonly sections: readonly ResearchSection[];\n    readonly gaps: readonly string[];\n    readonly sources: readonly ResearchSource[];\n    readonly markdown: string;\n    readonly usage: ResearchUsage;\n}",
+            "dist/tools.d.ts#ResearchBudget": "interface ResearchBudget {\n    readonly maxSubQuestions?: number;\n    readonly maxSearches?: number;\n    readonly maxSources?: number;\n    readonly maxDurationMs?: number;\n    readonly resultsPerSearch?: number;\n    readonly maxCharsPerSource?: number;\n}",
+            "dist/tools.d.ts#ResearchClaim": "interface ResearchClaim {\n    readonly text: string;\n    readonly sourceIds: readonly number[];\n    readonly evidence: readonly {\n        readonly sourceId: number;\n        readonly quote: string;\n    }[];\n}",
+            "dist/tools.d.ts#ResearchJob": "interface ResearchJob {\n    readonly id: string;\n    readonly question: string;\n    readonly budget: ResolvedResearchBudget;\n    readonly status: ResearchJobStatus;\n    readonly target?: ScheduleTarget;\n    readonly requestedBy?: string;\n    readonly idempotencyKey?: string;\n    readonly createdAt: number;\n    readonly startedAt?: number;\n    readonly endedAt?: number;\n    readonly attempts: number;\n    readonly progress: readonly ResearchJobProgress[];\n    readonly report?: DeepResearchReport;\n    readonly error?: {\n        readonly code: string;\n        readonly message: string;\n    };\n    readonly delivery?: ResearchJobDelivery;\n}",
+            "dist/tools.d.ts#ResearchJobDelivery": "interface ResearchJobDelivery {\n    readonly status: 'pending' | 'delivered' | 'failed';\n    readonly at?: number;\n    readonly code?: string;\n}",
+            "dist/tools.d.ts#ResearchJobProgress": "interface ResearchJobProgress {\n    readonly at: number;\n    readonly event: ResearchProgress;\n}",
+            "dist/tools.d.ts#ResearchJobStatus": "type ResearchJobStatus = 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';",
+            "dist/tools.d.ts#ResearchProgress": "type ResearchProgress = {\n    readonly type: 'planned';\n    readonly subQuestions: readonly string[];\n} | {\n    readonly type: 'searched';\n    readonly query: string;\n    readonly results: number;\n} | {\n    readonly type: 'search_failed';\n    readonly query: string;\n    readonly reason: string;\n} | {\n    readonly type: 'read';\n    readonly url: string;\n    readonly passages: number;\n} | {\n    readonly type: 'read_failed';\n    readonly url: string;\n    readonly reason: string;\n} | {\n    readonly type: 'writing';\n    readonly passages: number;\n};",
+            "dist/tools.d.ts#ResearchSection": "interface ResearchSection {\n    readonly heading: string;\n    readonly claims: readonly ResearchClaim[];\n}",
+            "dist/tools.d.ts#ResearchSource": "interface ResearchSource {\n    readonly id: number;\n    readonly url: string;\n    readonly title: string;\n}",
+            "dist/tools.d.ts#ResearchStopReason": "type ResearchStopReason = 'searches' | 'sources' | 'time';",
+            "dist/tools.d.ts#ResearchUsage": "interface ResearchUsage {\n    readonly searches: number;\n    readonly sourcesRead: number;\n    readonly sourcesFailed: number;\n    readonly passagesRejected: number;\n    readonly claimsDropped: number;\n    readonly elapsedMs: number;\n    readonly stoppedBy: readonly ResearchStopReason[];\n}",
+            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;",
+            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}"
+          }
+        },
+        "ResearchJobNotFoundError": {
+          "tier": "stable",
+          "declaration": "declare class ResearchJobNotFoundError extends LoopZeroAgentError {\n    readonly name = \"ResearchJobNotFoundError\";\n    constructor(id: string);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ResearchJobProgress": {
+          "tier": "stable",
+          "declaration": "interface ResearchJobProgress {\n    readonly at: number;\n    readonly event: ResearchProgress;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#ResearchProgress"],
+          "internals": {
+            "dist/tools.d.ts#ResearchProgress": "type ResearchProgress = {\n    readonly type: 'planned';\n    readonly subQuestions: readonly string[];\n} | {\n    readonly type: 'searched';\n    readonly query: string;\n    readonly results: number;\n} | {\n    readonly type: 'search_failed';\n    readonly query: string;\n    readonly reason: string;\n} | {\n    readonly type: 'read';\n    readonly url: string;\n    readonly passages: number;\n} | {\n    readonly type: 'read_failed';\n    readonly url: string;\n    readonly reason: string;\n} | {\n    readonly type: 'writing';\n    readonly passages: number;\n};"
+          }
+        },
+        "ResearchJobRequest": {
+          "tier": "stable",
+          "declaration": "interface ResearchJobRequest {\n    readonly question: string;\n    readonly budget?: ResearchBudget;\n    readonly target?: ScheduleTarget;\n    readonly requestedBy?: string;\n    readonly idempotencyKey?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#ResearchBudget", "dist/tools.d.ts#ScheduleTarget"],
+          "internals": {
+            "dist/tools.d.ts#ResearchBudget": "interface ResearchBudget {\n    readonly maxSubQuestions?: number;\n    readonly maxSearches?: number;\n    readonly maxSources?: number;\n    readonly maxDurationMs?: number;\n    readonly resultsPerSearch?: number;\n    readonly maxCharsPerSource?: number;\n}",
+            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}"
+          }
+        },
+        "ResearchJobStateError": {
+          "tier": "stable",
+          "declaration": "declare class ResearchJobStateError extends LoopZeroAgentError {\n    readonly name = \"ResearchJobStateError\";\n    constructor(detail: string);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ResearchJobStatus": {
+          "tier": "stable",
+          "declaration": "type ResearchJobStatus = 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ResearchJobStoreError": {
+          "tier": "stable",
+          "declaration": "declare class ResearchJobStoreError extends LoopZeroAgentError {\n    readonly name = \"ResearchJobStoreError\";\n    readonly file: string;\n    constructor(file: string, detail: string, options?: {\n        cause?: unknown;\n    });\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ResearchJobToolContext": {
+          "tier": "stable",
+          "declaration": "interface ResearchJobToolContext {\n    readonly threadId?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ResearchJobs": {
+          "tier": "stable",
+          "declaration": "interface ResearchJobs {\n    readonly budget: ResolvedResearchBudget;\n    start(request: ResearchJobRequest): Promise<ResearchJob>;\n    get(id: string): ResearchJob | undefined;\n    list(): ResearchJob[];\n    wait(id: string): Promise<ResearchJob>;\n    cancel(id: string): Promise<ResearchJob>;\n    resume(): Promise<number>;\n    stop(): Promise<void>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#DeepResearchReport",
+            "dist/tools.d.ts#ResearchBudget",
+            "dist/tools.d.ts#ResearchClaim",
+            "dist/tools.d.ts#ResearchJob",
+            "dist/tools.d.ts#ResearchJobDelivery",
+            "dist/tools.d.ts#ResearchJobProgress",
+            "dist/tools.d.ts#ResearchJobRequest",
+            "dist/tools.d.ts#ResearchJobStatus",
+            "dist/tools.d.ts#ResearchProgress",
+            "dist/tools.d.ts#ResearchSection",
+            "dist/tools.d.ts#ResearchSource",
+            "dist/tools.d.ts#ResearchStopReason",
+            "dist/tools.d.ts#ResearchUsage",
+            "dist/tools.d.ts#ResolvedResearchBudget",
+            "dist/tools.d.ts#ScheduleTarget"
+          ],
+          "internals": {
+            "dist/tools.d.ts#DeepResearchReport": "interface DeepResearchReport {\n    readonly question: string;\n    readonly subQuestions: readonly string[];\n    readonly summary: readonly ResearchClaim[];\n    readonly sections: readonly ResearchSection[];\n    readonly gaps: readonly string[];\n    readonly sources: readonly ResearchSource[];\n    readonly markdown: string;\n    readonly usage: ResearchUsage;\n}",
+            "dist/tools.d.ts#ResearchBudget": "interface ResearchBudget {\n    readonly maxSubQuestions?: number;\n    readonly maxSearches?: number;\n    readonly maxSources?: number;\n    readonly maxDurationMs?: number;\n    readonly resultsPerSearch?: number;\n    readonly maxCharsPerSource?: number;\n}",
+            "dist/tools.d.ts#ResearchClaim": "interface ResearchClaim {\n    readonly text: string;\n    readonly sourceIds: readonly number[];\n    readonly evidence: readonly {\n        readonly sourceId: number;\n        readonly quote: string;\n    }[];\n}",
+            "dist/tools.d.ts#ResearchJob": "interface ResearchJob {\n    readonly id: string;\n    readonly question: string;\n    readonly budget: ResolvedResearchBudget;\n    readonly status: ResearchJobStatus;\n    readonly target?: ScheduleTarget;\n    readonly requestedBy?: string;\n    readonly idempotencyKey?: string;\n    readonly createdAt: number;\n    readonly startedAt?: number;\n    readonly endedAt?: number;\n    readonly attempts: number;\n    readonly progress: readonly ResearchJobProgress[];\n    readonly report?: DeepResearchReport;\n    readonly error?: {\n        readonly code: string;\n        readonly message: string;\n    };\n    readonly delivery?: ResearchJobDelivery;\n}",
+            "dist/tools.d.ts#ResearchJobDelivery": "interface ResearchJobDelivery {\n    readonly status: 'pending' | 'delivered' | 'failed';\n    readonly at?: number;\n    readonly code?: string;\n}",
+            "dist/tools.d.ts#ResearchJobProgress": "interface ResearchJobProgress {\n    readonly at: number;\n    readonly event: ResearchProgress;\n}",
+            "dist/tools.d.ts#ResearchJobRequest": "interface ResearchJobRequest {\n    readonly question: string;\n    readonly budget?: ResearchBudget;\n    readonly target?: ScheduleTarget;\n    readonly requestedBy?: string;\n    readonly idempotencyKey?: string;\n}",
+            "dist/tools.d.ts#ResearchJobStatus": "type ResearchJobStatus = 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';",
+            "dist/tools.d.ts#ResearchProgress": "type ResearchProgress = {\n    readonly type: 'planned';\n    readonly subQuestions: readonly string[];\n} | {\n    readonly type: 'searched';\n    readonly query: string;\n    readonly results: number;\n} | {\n    readonly type: 'search_failed';\n    readonly query: string;\n    readonly reason: string;\n} | {\n    readonly type: 'read';\n    readonly url: string;\n    readonly passages: number;\n} | {\n    readonly type: 'read_failed';\n    readonly url: string;\n    readonly reason: string;\n} | {\n    readonly type: 'writing';\n    readonly passages: number;\n};",
+            "dist/tools.d.ts#ResearchSection": "interface ResearchSection {\n    readonly heading: string;\n    readonly claims: readonly ResearchClaim[];\n}",
+            "dist/tools.d.ts#ResearchSource": "interface ResearchSource {\n    readonly id: number;\n    readonly url: string;\n    readonly title: string;\n}",
+            "dist/tools.d.ts#ResearchStopReason": "type ResearchStopReason = 'searches' | 'sources' | 'time';",
+            "dist/tools.d.ts#ResearchUsage": "interface ResearchUsage {\n    readonly searches: number;\n    readonly sourcesRead: number;\n    readonly sourcesFailed: number;\n    readonly passagesRejected: number;\n    readonly claimsDropped: number;\n    readonly elapsedMs: number;\n    readonly stoppedBy: readonly ResearchStopReason[];\n}",
+            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;",
+            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}"
+          }
         },
         "ResearchPage": {
           "tier": "stable",
@@ -29110,6 +29669,86 @@
             "dist/tools.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    createdAt: number;\n}"
           }
         },
+        "createKnowledgeCheckpoints": {
+          "tier": "stable",
+          "declaration": "declare function createKnowledgeCheckpoints(file: string, options?: CreateKnowledgeCheckpointsOptions): KnowledgeCheckpoints;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#CreateKnowledgeCheckpointsOptions",
+            "dist/tools.d.ts#KnowledgeCheckpoint",
+            "dist/tools.d.ts#KnowledgeCheckpoints"
+          ],
+          "internals": {
+            "dist/tools.d.ts#CreateKnowledgeCheckpointsOptions": "interface CreateKnowledgeCheckpointsOptions {\n    readonly gitBinary?: string;\n    readonly timeoutMs?: number;\n}",
+            "dist/tools.d.ts#KnowledgeCheckpoint": "interface KnowledgeCheckpoint {\n    readonly commit: string;\n    readonly at: number;\n    readonly message: string;\n}",
+            "dist/tools.d.ts#KnowledgeCheckpoints": "interface KnowledgeCheckpoints {\n    readonly file: string;\n    commit(message: string): Promise<KnowledgeCheckpoint | undefined>;\n    list(limit?: number): Promise<KnowledgeCheckpoint[]>;\n    read(commit: string): Promise<string>;\n}"
+          }
+        },
+        "createKnowledgeExtractor": {
+          "tier": "stable",
+          "declaration": "declare function createKnowledgeExtractor(options: CreateKnowledgeExtractorOptions): KnowledgeExtractor;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS",
+            "dist/tools.d.ts#CommitmentDirection",
+            "dist/tools.d.ts#CreateKnowledgeExtractorOptions",
+            "dist/tools.d.ts#EntityProfile",
+            "dist/tools.d.ts#EntityRef",
+            "dist/tools.d.ts#ExtractionMessage",
+            "dist/tools.d.ts#ExtractionSkip",
+            "dist/tools.d.ts#ExtractionSkipReason",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeCheckpoint",
+            "dist/tools.d.ts#KnowledgeCommitment",
+            "dist/tools.d.ts#KnowledgeEntity",
+            "dist/tools.d.ts#KnowledgeEntityKind",
+            "dist/tools.d.ts#KnowledgeExtractionInput",
+            "dist/tools.d.ts#KnowledgeExtractionResult",
+            "dist/tools.d.ts#KnowledgeExtractor",
+            "dist/tools.d.ts#KnowledgeFact",
+            "dist/tools.d.ts#KnowledgeGenerate",
+            "dist/tools.d.ts#KnowledgeSource",
+            "dist/tools.d.ts#KnowledgeStore",
+            "dist/tools.d.ts#KnowledgeTimeline",
+            "dist/tools.d.ts#KnowledgeTimelineEntry",
+            "dist/tools.d.ts#OpenCommitmentFilter",
+            "dist/tools.d.ts#RecordCommitmentInput",
+            "dist/tools.d.ts#RecordFactInput",
+            "dist/tools.d.ts#RecordedCommitment",
+            "dist/tools.d.ts#RecordedFact"
+          ],
+          "internals": {
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
+            "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
+            "dist/tools.d.ts#CreateKnowledgeExtractorOptions": "interface CreateKnowledgeExtractorOptions {\n    readonly store: KnowledgeStore;\n    readonly generate: KnowledgeGenerate;\n    readonly maxRecords?: number;\n    readonly maxTranscriptChars?: number;\n    readonly maxKnownEntities?: number;\n    readonly now?: () => number;\n}",
+            "dist/tools.d.ts#EntityProfile": "interface EntityProfile {\n    readonly entity: KnowledgeEntity;\n    readonly facts: readonly KnowledgeFact[];\n    readonly openCommitments: readonly KnowledgeCommitment[];\n}",
+            "dist/tools.d.ts#EntityRef": "type EntityRef = {\n    readonly id: string;\n} | {\n    readonly name: string;\n    readonly kind?: KnowledgeEntityKind;\n    readonly aliases?: readonly string[];\n};",
+            "dist/tools.d.ts#ExtractionMessage": "interface ExtractionMessage {\n    readonly role: 'user' | 'assistant';\n    readonly text: string;\n}",
+            "dist/tools.d.ts#ExtractionSkip": "interface ExtractionSkip {\n    readonly kind: 'fact' | 'commitment';\n    readonly entity: string;\n    readonly text: string;\n    readonly reason: ExtractionSkipReason;\n    readonly detail?: string;\n}",
+            "dist/tools.d.ts#ExtractionSkipReason": "type ExtractionSkipReason = 'unsupported' | 'duplicate' | 'unknown_replacement' | 'ambiguous_entity' | 'invalid';",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeCheckpoint": "interface KnowledgeCheckpoint {\n    readonly commit: string;\n    readonly at: number;\n    readonly message: string;\n}",
+            "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
+            "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
+            "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
+            "dist/tools.d.ts#KnowledgeExtractionInput": "interface KnowledgeExtractionInput {\n    readonly conversationId: string;\n    readonly messages: readonly ExtractionMessage[];\n    readonly signal?: AbortSignal;\n}",
+            "dist/tools.d.ts#KnowledgeExtractionResult": "interface KnowledgeExtractionResult {\n    readonly conversationId: string;\n    readonly facts: readonly KnowledgeFact[];\n    readonly commitments: readonly KnowledgeCommitment[];\n    readonly superseded: readonly {\n        readonly factId: string;\n        readonly by: string;\n    }[];\n    readonly skipped: readonly ExtractionSkip[];\n}",
+            "dist/tools.d.ts#KnowledgeExtractor": "interface KnowledgeExtractor {\n    extract(input: KnowledgeExtractionInput): Promise<KnowledgeExtractionResult>;\n}",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeGenerate": "type KnowledgeGenerate = (prompt: string, schema: z.ZodType, signal?: AbortSignal) => Promise<unknown>;",
+            "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};",
+            "dist/tools.d.ts#KnowledgeStore": "interface KnowledgeStore {\n    entities(): KnowledgeEntity[];\n    entity(id: string): KnowledgeEntity | undefined;\n    findEntities(query: string, kind?: KnowledgeEntityKind): KnowledgeEntity[];\n    profile(entityId: string): EntityProfile;\n    openCommitments(filter?: OpenCommitmentFilter): KnowledgeCommitment[];\n    recordFact(input: RecordFactInput): Promise<RecordedFact>;\n    recordCommitment(input: RecordCommitmentInput): Promise<RecordedCommitment>;\n    completeCommitment(id: string, options?: {\n        readonly note?: string;\n    }): Promise<KnowledgeCommitment>;\n    timeline(entityId: string): KnowledgeTimeline;\n    restore(commit: string): Promise<KnowledgeCheckpoint | undefined>;\n}",
+            "dist/tools.d.ts#KnowledgeTimeline": "interface KnowledgeTimeline {\n    readonly entity: KnowledgeEntity;\n    readonly entries: readonly KnowledgeTimelineEntry[];\n}",
+            "dist/tools.d.ts#KnowledgeTimelineEntry": "type KnowledgeTimelineEntry = {\n    readonly type: 'entity_created';\n    readonly at: number;\n    readonly entity: KnowledgeEntity;\n} | {\n    readonly type: 'fact_recorded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n} | {\n    readonly type: 'fact_superseded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n    readonly supersededBy: KnowledgeFact;\n} | {\n    readonly type: 'commitment_recorded';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n} | {\n    readonly type: 'commitment_completed';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n};",
+            "dist/tools.d.ts#OpenCommitmentFilter": "interface OpenCommitmentFilter {\n    readonly entityId?: string;\n    readonly direction?: CommitmentDirection;\n}",
+            "dist/tools.d.ts#RecordCommitmentInput": "interface RecordCommitmentInput {\n    readonly entity: EntityRef;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly source: KnowledgeSource;\n}",
+            "dist/tools.d.ts#RecordFactInput": "interface RecordFactInput {\n    readonly entity: EntityRef;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly supersedes?: string;\n}",
+            "dist/tools.d.ts#RecordedCommitment": "interface RecordedCommitment {\n    readonly entity: KnowledgeEntity;\n    readonly commitment: KnowledgeCommitment;\n    readonly entityCreated: boolean;\n}",
+            "dist/tools.d.ts#RecordedFact": "interface RecordedFact {\n    readonly entity: KnowledgeEntity;\n    readonly fact: KnowledgeFact;\n    readonly entityCreated: boolean;\n}"
+          }
+        },
         "createKnowledgeStore": {
           "tier": "stable",
           "declaration": "declare function createKnowledgeStore(filePath: string, options?: CreateKnowledgeStoreOptions): KnowledgeStore;",
@@ -29122,12 +29761,16 @@
             "dist/tools.d.ts#EntityProfile",
             "dist/tools.d.ts#EntityRef",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeCheckpoint",
+            "dist/tools.d.ts#KnowledgeCheckpoints",
             "dist/tools.d.ts#KnowledgeCommitment",
             "dist/tools.d.ts#KnowledgeEntity",
             "dist/tools.d.ts#KnowledgeEntityKind",
             "dist/tools.d.ts#KnowledgeFact",
             "dist/tools.d.ts#KnowledgeSource",
             "dist/tools.d.ts#KnowledgeStore",
+            "dist/tools.d.ts#KnowledgeTimeline",
+            "dist/tools.d.ts#KnowledgeTimelineEntry",
             "dist/tools.d.ts#OpenCommitmentFilter",
             "dist/tools.d.ts#RecordCommitmentInput",
             "dist/tools.d.ts#RecordFactInput",
@@ -29137,16 +29780,20 @@
           "internals": {
             "dist/tools.d.ts#COMMITMENT_DIRECTIONS": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
             "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
-            "dist/tools.d.ts#CreateKnowledgeStoreOptions": "interface CreateKnowledgeStoreOptions {\n    readonly now?: () => number;\n}",
+            "dist/tools.d.ts#CreateKnowledgeStoreOptions": "interface CreateKnowledgeStoreOptions {\n    readonly now?: () => number;\n    readonly checkpoints?: {\n        readonly history: KnowledgeCheckpoints;\n        readonly onError: (error: unknown) => void;\n    };\n}",
             "dist/tools.d.ts#EntityProfile": "interface EntityProfile {\n    readonly entity: KnowledgeEntity;\n    readonly facts: readonly KnowledgeFact[];\n    readonly openCommitments: readonly KnowledgeCommitment[];\n}",
             "dist/tools.d.ts#EntityRef": "type EntityRef = {\n    readonly id: string;\n} | {\n    readonly name: string;\n    readonly kind?: KnowledgeEntityKind;\n    readonly aliases?: readonly string[];\n};",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeCheckpoint": "interface KnowledgeCheckpoint {\n    readonly commit: string;\n    readonly at: number;\n    readonly message: string;\n}",
+            "dist/tools.d.ts#KnowledgeCheckpoints": "interface KnowledgeCheckpoints {\n    readonly file: string;\n    commit(message: string): Promise<KnowledgeCheckpoint | undefined>;\n    list(limit?: number): Promise<KnowledgeCheckpoint[]>;\n    read(commit: string): Promise<string>;\n}",
             "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
             "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
             "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
             "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
             "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};",
-            "dist/tools.d.ts#KnowledgeStore": "interface KnowledgeStore {\n    entities(): KnowledgeEntity[];\n    entity(id: string): KnowledgeEntity | undefined;\n    findEntities(query: string, kind?: KnowledgeEntityKind): KnowledgeEntity[];\n    profile(entityId: string): EntityProfile;\n    openCommitments(filter?: OpenCommitmentFilter): KnowledgeCommitment[];\n    recordFact(input: RecordFactInput): Promise<RecordedFact>;\n    recordCommitment(input: RecordCommitmentInput): Promise<RecordedCommitment>;\n    completeCommitment(id: string, options?: {\n        readonly note?: string;\n    }): Promise<KnowledgeCommitment>;\n}",
+            "dist/tools.d.ts#KnowledgeStore": "interface KnowledgeStore {\n    entities(): KnowledgeEntity[];\n    entity(id: string): KnowledgeEntity | undefined;\n    findEntities(query: string, kind?: KnowledgeEntityKind): KnowledgeEntity[];\n    profile(entityId: string): EntityProfile;\n    openCommitments(filter?: OpenCommitmentFilter): KnowledgeCommitment[];\n    recordFact(input: RecordFactInput): Promise<RecordedFact>;\n    recordCommitment(input: RecordCommitmentInput): Promise<RecordedCommitment>;\n    completeCommitment(id: string, options?: {\n        readonly note?: string;\n    }): Promise<KnowledgeCommitment>;\n    timeline(entityId: string): KnowledgeTimeline;\n    restore(commit: string): Promise<KnowledgeCheckpoint | undefined>;\n}",
+            "dist/tools.d.ts#KnowledgeTimeline": "interface KnowledgeTimeline {\n    readonly entity: KnowledgeEntity;\n    readonly entries: readonly KnowledgeTimelineEntry[];\n}",
+            "dist/tools.d.ts#KnowledgeTimelineEntry": "type KnowledgeTimelineEntry = {\n    readonly type: 'entity_created';\n    readonly at: number;\n    readonly entity: KnowledgeEntity;\n} | {\n    readonly type: 'fact_recorded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n} | {\n    readonly type: 'fact_superseded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n    readonly supersededBy: KnowledgeFact;\n} | {\n    readonly type: 'commitment_recorded';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n} | {\n    readonly type: 'commitment_completed';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n};",
             "dist/tools.d.ts#OpenCommitmentFilter": "interface OpenCommitmentFilter {\n    readonly entityId?: string;\n    readonly direction?: CommitmentDirection;\n}",
             "dist/tools.d.ts#RecordCommitmentInput": "interface RecordCommitmentInput {\n    readonly entity: EntityRef;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly source: KnowledgeSource;\n}",
             "dist/tools.d.ts#RecordFactInput": "interface RecordFactInput {\n    readonly entity: EntityRef;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly supersedes?: string;\n}",
@@ -29166,12 +29813,15 @@
             "dist/tools.d.ts#EntityProfile",
             "dist/tools.d.ts#EntityRef",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeCheckpoint",
             "dist/tools.d.ts#KnowledgeCommitment",
             "dist/tools.d.ts#KnowledgeEntity",
             "dist/tools.d.ts#KnowledgeEntityKind",
             "dist/tools.d.ts#KnowledgeFact",
             "dist/tools.d.ts#KnowledgeSource",
             "dist/tools.d.ts#KnowledgeStore",
+            "dist/tools.d.ts#KnowledgeTimeline",
+            "dist/tools.d.ts#KnowledgeTimelineEntry",
             "dist/tools.d.ts#KnowledgeToolContext",
             "dist/tools.d.ts#OpenCommitmentFilter",
             "dist/tools.d.ts#RecordCommitmentInput",
@@ -29186,12 +29836,15 @@
             "dist/tools.d.ts#EntityProfile": "interface EntityProfile {\n    readonly entity: KnowledgeEntity;\n    readonly facts: readonly KnowledgeFact[];\n    readonly openCommitments: readonly KnowledgeCommitment[];\n}",
             "dist/tools.d.ts#EntityRef": "type EntityRef = {\n    readonly id: string;\n} | {\n    readonly name: string;\n    readonly kind?: KnowledgeEntityKind;\n    readonly aliases?: readonly string[];\n};",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeCheckpoint": "interface KnowledgeCheckpoint {\n    readonly commit: string;\n    readonly at: number;\n    readonly message: string;\n}",
             "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
             "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
             "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
             "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
             "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};",
-            "dist/tools.d.ts#KnowledgeStore": "interface KnowledgeStore {\n    entities(): KnowledgeEntity[];\n    entity(id: string): KnowledgeEntity | undefined;\n    findEntities(query: string, kind?: KnowledgeEntityKind): KnowledgeEntity[];\n    profile(entityId: string): EntityProfile;\n    openCommitments(filter?: OpenCommitmentFilter): KnowledgeCommitment[];\n    recordFact(input: RecordFactInput): Promise<RecordedFact>;\n    recordCommitment(input: RecordCommitmentInput): Promise<RecordedCommitment>;\n    completeCommitment(id: string, options?: {\n        readonly note?: string;\n    }): Promise<KnowledgeCommitment>;\n}",
+            "dist/tools.d.ts#KnowledgeStore": "interface KnowledgeStore {\n    entities(): KnowledgeEntity[];\n    entity(id: string): KnowledgeEntity | undefined;\n    findEntities(query: string, kind?: KnowledgeEntityKind): KnowledgeEntity[];\n    profile(entityId: string): EntityProfile;\n    openCommitments(filter?: OpenCommitmentFilter): KnowledgeCommitment[];\n    recordFact(input: RecordFactInput): Promise<RecordedFact>;\n    recordCommitment(input: RecordCommitmentInput): Promise<RecordedCommitment>;\n    completeCommitment(id: string, options?: {\n        readonly note?: string;\n    }): Promise<KnowledgeCommitment>;\n    timeline(entityId: string): KnowledgeTimeline;\n    restore(commit: string): Promise<KnowledgeCheckpoint | undefined>;\n}",
+            "dist/tools.d.ts#KnowledgeTimeline": "interface KnowledgeTimeline {\n    readonly entity: KnowledgeEntity;\n    readonly entries: readonly KnowledgeTimelineEntry[];\n}",
+            "dist/tools.d.ts#KnowledgeTimelineEntry": "type KnowledgeTimelineEntry = {\n    readonly type: 'entity_created';\n    readonly at: number;\n    readonly entity: KnowledgeEntity;\n} | {\n    readonly type: 'fact_recorded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n} | {\n    readonly type: 'fact_superseded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n    readonly supersededBy: KnowledgeFact;\n} | {\n    readonly type: 'commitment_recorded';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n} | {\n    readonly type: 'commitment_completed';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n};",
             "dist/tools.d.ts#KnowledgeToolContext": "interface KnowledgeToolContext {\n    readonly threadId?: string;\n}",
             "dist/tools.d.ts#OpenCommitmentFilter": "interface OpenCommitmentFilter {\n    readonly entityId?: string;\n    readonly direction?: CommitmentDirection;\n}",
             "dist/tools.d.ts#RecordCommitmentInput": "interface RecordCommitmentInput {\n    readonly entity: EntityRef;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly source: KnowledgeSource;\n}",
@@ -29263,6 +29916,108 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "createResearchJobTools": {
+          "tier": "stable",
+          "declaration": "declare function createResearchJobTools(options: CreateResearchJobToolsOptions): CustomTool[];",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#CreateResearchJobToolsOptions",
+            "dist/tools.d.ts#DeepResearchReport",
+            "dist/tools.d.ts#ResearchBudget",
+            "dist/tools.d.ts#ResearchClaim",
+            "dist/tools.d.ts#ResearchJob",
+            "dist/tools.d.ts#ResearchJobDelivery",
+            "dist/tools.d.ts#ResearchJobProgress",
+            "dist/tools.d.ts#ResearchJobRequest",
+            "dist/tools.d.ts#ResearchJobStatus",
+            "dist/tools.d.ts#ResearchJobToolContext",
+            "dist/tools.d.ts#ResearchJobs",
+            "dist/tools.d.ts#ResearchProgress",
+            "dist/tools.d.ts#ResearchSection",
+            "dist/tools.d.ts#ResearchSource",
+            "dist/tools.d.ts#ResearchStopReason",
+            "dist/tools.d.ts#ResearchUsage",
+            "dist/tools.d.ts#ResolvedResearchBudget",
+            "dist/tools.d.ts#ScheduleTarget"
+          ],
+          "internals": {
+            "dist/tools.d.ts#CreateResearchJobToolsOptions": "interface CreateResearchJobToolsOptions {\n    readonly jobs: ResearchJobs;\n    readonly target?: ScheduleTarget;\n    readonly platforms?: readonly string[];\n    readonly requestedBy?: (ctx: ResearchJobToolContext | undefined) => string | undefined;\n}",
+            "dist/tools.d.ts#DeepResearchReport": "interface DeepResearchReport {\n    readonly question: string;\n    readonly subQuestions: readonly string[];\n    readonly summary: readonly ResearchClaim[];\n    readonly sections: readonly ResearchSection[];\n    readonly gaps: readonly string[];\n    readonly sources: readonly ResearchSource[];\n    readonly markdown: string;\n    readonly usage: ResearchUsage;\n}",
+            "dist/tools.d.ts#ResearchBudget": "interface ResearchBudget {\n    readonly maxSubQuestions?: number;\n    readonly maxSearches?: number;\n    readonly maxSources?: number;\n    readonly maxDurationMs?: number;\n    readonly resultsPerSearch?: number;\n    readonly maxCharsPerSource?: number;\n}",
+            "dist/tools.d.ts#ResearchClaim": "interface ResearchClaim {\n    readonly text: string;\n    readonly sourceIds: readonly number[];\n    readonly evidence: readonly {\n        readonly sourceId: number;\n        readonly quote: string;\n    }[];\n}",
+            "dist/tools.d.ts#ResearchJob": "interface ResearchJob {\n    readonly id: string;\n    readonly question: string;\n    readonly budget: ResolvedResearchBudget;\n    readonly status: ResearchJobStatus;\n    readonly target?: ScheduleTarget;\n    readonly requestedBy?: string;\n    readonly idempotencyKey?: string;\n    readonly createdAt: number;\n    readonly startedAt?: number;\n    readonly endedAt?: number;\n    readonly attempts: number;\n    readonly progress: readonly ResearchJobProgress[];\n    readonly report?: DeepResearchReport;\n    readonly error?: {\n        readonly code: string;\n        readonly message: string;\n    };\n    readonly delivery?: ResearchJobDelivery;\n}",
+            "dist/tools.d.ts#ResearchJobDelivery": "interface ResearchJobDelivery {\n    readonly status: 'pending' | 'delivered' | 'failed';\n    readonly at?: number;\n    readonly code?: string;\n}",
+            "dist/tools.d.ts#ResearchJobProgress": "interface ResearchJobProgress {\n    readonly at: number;\n    readonly event: ResearchProgress;\n}",
+            "dist/tools.d.ts#ResearchJobRequest": "interface ResearchJobRequest {\n    readonly question: string;\n    readonly budget?: ResearchBudget;\n    readonly target?: ScheduleTarget;\n    readonly requestedBy?: string;\n    readonly idempotencyKey?: string;\n}",
+            "dist/tools.d.ts#ResearchJobStatus": "type ResearchJobStatus = 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';",
+            "dist/tools.d.ts#ResearchJobToolContext": "interface ResearchJobToolContext {\n    readonly threadId?: string;\n}",
+            "dist/tools.d.ts#ResearchJobs": "interface ResearchJobs {\n    readonly budget: ResolvedResearchBudget;\n    start(request: ResearchJobRequest): Promise<ResearchJob>;\n    get(id: string): ResearchJob | undefined;\n    list(): ResearchJob[];\n    wait(id: string): Promise<ResearchJob>;\n    cancel(id: string): Promise<ResearchJob>;\n    resume(): Promise<number>;\n    stop(): Promise<void>;\n}",
+            "dist/tools.d.ts#ResearchProgress": "type ResearchProgress = {\n    readonly type: 'planned';\n    readonly subQuestions: readonly string[];\n} | {\n    readonly type: 'searched';\n    readonly query: string;\n    readonly results: number;\n} | {\n    readonly type: 'search_failed';\n    readonly query: string;\n    readonly reason: string;\n} | {\n    readonly type: 'read';\n    readonly url: string;\n    readonly passages: number;\n} | {\n    readonly type: 'read_failed';\n    readonly url: string;\n    readonly reason: string;\n} | {\n    readonly type: 'writing';\n    readonly passages: number;\n};",
+            "dist/tools.d.ts#ResearchSection": "interface ResearchSection {\n    readonly heading: string;\n    readonly claims: readonly ResearchClaim[];\n}",
+            "dist/tools.d.ts#ResearchSource": "interface ResearchSource {\n    readonly id: number;\n    readonly url: string;\n    readonly title: string;\n}",
+            "dist/tools.d.ts#ResearchStopReason": "type ResearchStopReason = 'searches' | 'sources' | 'time';",
+            "dist/tools.d.ts#ResearchUsage": "interface ResearchUsage {\n    readonly searches: number;\n    readonly sourcesRead: number;\n    readonly sourcesFailed: number;\n    readonly passagesRejected: number;\n    readonly claimsDropped: number;\n    readonly elapsedMs: number;\n    readonly stoppedBy: readonly ResearchStopReason[];\n}",
+            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;",
+            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}"
+          }
+        },
+        "createResearchJobs": {
+          "tier": "stable",
+          "declaration": "declare function createResearchJobs(options: CreateResearchJobsOptions): ResearchJobs;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#CreateResearchJobsOptions",
+            "dist/tools.d.ts#DeepResearchReport",
+            "dist/tools.d.ts#DeliverPort",
+            "dist/tools.d.ts#DeliveryResult",
+            "dist/tools.d.ts#ResearchBudget",
+            "dist/tools.d.ts#ResearchClaim",
+            "dist/tools.d.ts#ResearchGenerate",
+            "dist/tools.d.ts#ResearchJob",
+            "dist/tools.d.ts#ResearchJobDelivery",
+            "dist/tools.d.ts#ResearchJobEvent",
+            "dist/tools.d.ts#ResearchJobProgress",
+            "dist/tools.d.ts#ResearchJobRequest",
+            "dist/tools.d.ts#ResearchJobStatus",
+            "dist/tools.d.ts#ResearchJobs",
+            "dist/tools.d.ts#ResearchPage",
+            "dist/tools.d.ts#ResearchProgress",
+            "dist/tools.d.ts#ResearchReadSource",
+            "dist/tools.d.ts#ResearchSection",
+            "dist/tools.d.ts#ResearchSource",
+            "dist/tools.d.ts#ResearchStopReason",
+            "dist/tools.d.ts#ResearchUsage",
+            "dist/tools.d.ts#ResolvedResearchBudget",
+            "dist/tools.d.ts#ScheduleTarget"
+          ],
+          "internals": {
+            "dist/tools.d.ts#CreateResearchJobsOptions": "interface CreateResearchJobsOptions {\n    readonly directory: string;\n    readonly search: WebSearchCallback;\n    readonly readSource: ResearchReadSource;\n    readonly generate: ResearchGenerate;\n    readonly budget?: ResearchBudget;\n    readonly deliver?: DeliverPort;\n    readonly maxConcurrentRuns?: number;\n    readonly maxJobs?: number;\n    readonly maxAttempts?: number;\n    readonly onEvent?: (event: ResearchJobEvent) => void;\n    readonly write?: (line: string) => void;\n    readonly now?: () => number;\n}",
+            "dist/tools.d.ts#DeepResearchReport": "interface DeepResearchReport {\n    readonly question: string;\n    readonly subQuestions: readonly string[];\n    readonly summary: readonly ResearchClaim[];\n    readonly sections: readonly ResearchSection[];\n    readonly gaps: readonly string[];\n    readonly sources: readonly ResearchSource[];\n    readonly markdown: string;\n    readonly usage: ResearchUsage;\n}",
+            "dist/tools.d.ts#DeliverPort": "type DeliverPort = (target: ScheduleTarget, text: string) => Promise<DeliveryResult>;",
+            "dist/tools.d.ts#DeliveryResult": "interface DeliveryResult {\n    ok: boolean;\n    error?: {\n        code: string;\n    };\n}",
+            "dist/tools.d.ts#ResearchBudget": "interface ResearchBudget {\n    readonly maxSubQuestions?: number;\n    readonly maxSearches?: number;\n    readonly maxSources?: number;\n    readonly maxDurationMs?: number;\n    readonly resultsPerSearch?: number;\n    readonly maxCharsPerSource?: number;\n}",
+            "dist/tools.d.ts#ResearchClaim": "interface ResearchClaim {\n    readonly text: string;\n    readonly sourceIds: readonly number[];\n    readonly evidence: readonly {\n        readonly sourceId: number;\n        readonly quote: string;\n    }[];\n}",
+            "dist/tools.d.ts#ResearchGenerate": "type ResearchGenerate = (prompt: string, schema: z.ZodType, signal?: AbortSignal) => Promise<unknown>;",
+            "dist/tools.d.ts#ResearchJob": "interface ResearchJob {\n    readonly id: string;\n    readonly question: string;\n    readonly budget: ResolvedResearchBudget;\n    readonly status: ResearchJobStatus;\n    readonly target?: ScheduleTarget;\n    readonly requestedBy?: string;\n    readonly idempotencyKey?: string;\n    readonly createdAt: number;\n    readonly startedAt?: number;\n    readonly endedAt?: number;\n    readonly attempts: number;\n    readonly progress: readonly ResearchJobProgress[];\n    readonly report?: DeepResearchReport;\n    readonly error?: {\n        readonly code: string;\n        readonly message: string;\n    };\n    readonly delivery?: ResearchJobDelivery;\n}",
+            "dist/tools.d.ts#ResearchJobDelivery": "interface ResearchJobDelivery {\n    readonly status: 'pending' | 'delivered' | 'failed';\n    readonly at?: number;\n    readonly code?: string;\n}",
+            "dist/tools.d.ts#ResearchJobEvent": "type ResearchJobEvent = {\n    readonly type: 'queued' | 'started' | 'completed' | 'failed' | 'cancelled';\n    readonly job: ResearchJob;\n} | {\n    readonly type: 'progress';\n    readonly job: ResearchJob;\n    readonly progress: ResearchProgress;\n} | {\n    readonly type: 'delivered';\n    readonly job: ResearchJob;\n} | {\n    readonly type: 'undelivered';\n    readonly job: ResearchJob;\n    readonly code: string;\n};",
+            "dist/tools.d.ts#ResearchJobProgress": "interface ResearchJobProgress {\n    readonly at: number;\n    readonly event: ResearchProgress;\n}",
+            "dist/tools.d.ts#ResearchJobRequest": "interface ResearchJobRequest {\n    readonly question: string;\n    readonly budget?: ResearchBudget;\n    readonly target?: ScheduleTarget;\n    readonly requestedBy?: string;\n    readonly idempotencyKey?: string;\n}",
+            "dist/tools.d.ts#ResearchJobStatus": "type ResearchJobStatus = 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';",
+            "dist/tools.d.ts#ResearchJobs": "interface ResearchJobs {\n    readonly budget: ResolvedResearchBudget;\n    start(request: ResearchJobRequest): Promise<ResearchJob>;\n    get(id: string): ResearchJob | undefined;\n    list(): ResearchJob[];\n    wait(id: string): Promise<ResearchJob>;\n    cancel(id: string): Promise<ResearchJob>;\n    resume(): Promise<number>;\n    stop(): Promise<void>;\n}",
+            "dist/tools.d.ts#ResearchPage": "interface ResearchPage {\n    readonly text: string;\n    readonly title?: string;\n}",
+            "dist/tools.d.ts#ResearchProgress": "type ResearchProgress = {\n    readonly type: 'planned';\n    readonly subQuestions: readonly string[];\n} | {\n    readonly type: 'searched';\n    readonly query: string;\n    readonly results: number;\n} | {\n    readonly type: 'search_failed';\n    readonly query: string;\n    readonly reason: string;\n} | {\n    readonly type: 'read';\n    readonly url: string;\n    readonly passages: number;\n} | {\n    readonly type: 'read_failed';\n    readonly url: string;\n    readonly reason: string;\n} | {\n    readonly type: 'writing';\n    readonly passages: number;\n};",
+            "dist/tools.d.ts#ResearchReadSource": "type ResearchReadSource = (url: string, signal: AbortSignal) => Promise<ResearchPage>;",
+            "dist/tools.d.ts#ResearchSection": "interface ResearchSection {\n    readonly heading: string;\n    readonly claims: readonly ResearchClaim[];\n}",
+            "dist/tools.d.ts#ResearchSource": "interface ResearchSource {\n    readonly id: number;\n    readonly url: string;\n    readonly title: string;\n}",
+            "dist/tools.d.ts#ResearchStopReason": "type ResearchStopReason = 'searches' | 'sources' | 'time';",
+            "dist/tools.d.ts#ResearchUsage": "interface ResearchUsage {\n    readonly searches: number;\n    readonly sourcesRead: number;\n    readonly sourcesFailed: number;\n    readonly passagesRejected: number;\n    readonly claimsDropped: number;\n    readonly elapsedMs: number;\n    readonly stoppedBy: readonly ResearchStopReason[];\n}",
+            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;",
+            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}"
+          }
         },
         "createRunVitestTool": {
           "tier": "stable",
@@ -29427,11 +30182,13 @@
           "deprecatedSince": null,
           "references": [
             "dist/tools.d.ts#CreateWebSourceReaderOptions",
+            "dist/tools.d.ts#PdfTextExtractor",
             "dist/tools.d.ts#ResearchPage",
             "dist/tools.d.ts#ResearchReadSource"
           ],
           "internals": {
-            "dist/tools.d.ts#CreateWebSourceReaderOptions": "interface CreateWebSourceReaderOptions {\n    readonly fetchImpl?: typeof fetch;\n    readonly lookup?: ScreenedFetchOptions['lookup'];\n    readonly maxBytes?: number;\n}",
+            "dist/tools.d.ts#CreateWebSourceReaderOptions": "interface CreateWebSourceReaderOptions {\n    readonly fetchImpl?: typeof fetch;\n    readonly lookup?: ScreenedFetchOptions['lookup'];\n    readonly maxBytes?: number;\n    readonly maxPdfBytes?: number;\n    readonly extractPdfText?: PdfTextExtractor;\n}",
+            "dist/tools.d.ts#PdfTextExtractor": "type PdfTextExtractor = (bytes: Uint8Array) => Promise<{\n    pages: number;\n    text: string;\n}>;",
             "dist/tools.d.ts#ResearchPage": "interface ResearchPage {\n    readonly text: string;\n    readonly title?: string;\n}",
             "dist/tools.d.ts#ResearchReadSource": "type ResearchReadSource = (url: string, signal: AbortSignal) => Promise<ResearchPage>;"
           }
@@ -29451,6 +30208,44 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "deliveryText": {
+          "tier": "stable",
+          "declaration": "declare function deliveryText(job: ResearchJob): string;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#DeepResearchReport",
+            "dist/tools.d.ts#ResearchBudget",
+            "dist/tools.d.ts#ResearchClaim",
+            "dist/tools.d.ts#ResearchJob",
+            "dist/tools.d.ts#ResearchJobDelivery",
+            "dist/tools.d.ts#ResearchJobProgress",
+            "dist/tools.d.ts#ResearchJobStatus",
+            "dist/tools.d.ts#ResearchProgress",
+            "dist/tools.d.ts#ResearchSection",
+            "dist/tools.d.ts#ResearchSource",
+            "dist/tools.d.ts#ResearchStopReason",
+            "dist/tools.d.ts#ResearchUsage",
+            "dist/tools.d.ts#ResolvedResearchBudget",
+            "dist/tools.d.ts#ScheduleTarget"
+          ],
+          "internals": {
+            "dist/tools.d.ts#DeepResearchReport": "interface DeepResearchReport {\n    readonly question: string;\n    readonly subQuestions: readonly string[];\n    readonly summary: readonly ResearchClaim[];\n    readonly sections: readonly ResearchSection[];\n    readonly gaps: readonly string[];\n    readonly sources: readonly ResearchSource[];\n    readonly markdown: string;\n    readonly usage: ResearchUsage;\n}",
+            "dist/tools.d.ts#ResearchBudget": "interface ResearchBudget {\n    readonly maxSubQuestions?: number;\n    readonly maxSearches?: number;\n    readonly maxSources?: number;\n    readonly maxDurationMs?: number;\n    readonly resultsPerSearch?: number;\n    readonly maxCharsPerSource?: number;\n}",
+            "dist/tools.d.ts#ResearchClaim": "interface ResearchClaim {\n    readonly text: string;\n    readonly sourceIds: readonly number[];\n    readonly evidence: readonly {\n        readonly sourceId: number;\n        readonly quote: string;\n    }[];\n}",
+            "dist/tools.d.ts#ResearchJob": "interface ResearchJob {\n    readonly id: string;\n    readonly question: string;\n    readonly budget: ResolvedResearchBudget;\n    readonly status: ResearchJobStatus;\n    readonly target?: ScheduleTarget;\n    readonly requestedBy?: string;\n    readonly idempotencyKey?: string;\n    readonly createdAt: number;\n    readonly startedAt?: number;\n    readonly endedAt?: number;\n    readonly attempts: number;\n    readonly progress: readonly ResearchJobProgress[];\n    readonly report?: DeepResearchReport;\n    readonly error?: {\n        readonly code: string;\n        readonly message: string;\n    };\n    readonly delivery?: ResearchJobDelivery;\n}",
+            "dist/tools.d.ts#ResearchJobDelivery": "interface ResearchJobDelivery {\n    readonly status: 'pending' | 'delivered' | 'failed';\n    readonly at?: number;\n    readonly code?: string;\n}",
+            "dist/tools.d.ts#ResearchJobProgress": "interface ResearchJobProgress {\n    readonly at: number;\n    readonly event: ResearchProgress;\n}",
+            "dist/tools.d.ts#ResearchJobStatus": "type ResearchJobStatus = 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';",
+            "dist/tools.d.ts#ResearchProgress": "type ResearchProgress = {\n    readonly type: 'planned';\n    readonly subQuestions: readonly string[];\n} | {\n    readonly type: 'searched';\n    readonly query: string;\n    readonly results: number;\n} | {\n    readonly type: 'search_failed';\n    readonly query: string;\n    readonly reason: string;\n} | {\n    readonly type: 'read';\n    readonly url: string;\n    readonly passages: number;\n} | {\n    readonly type: 'read_failed';\n    readonly url: string;\n    readonly reason: string;\n} | {\n    readonly type: 'writing';\n    readonly passages: number;\n};",
+            "dist/tools.d.ts#ResearchSection": "interface ResearchSection {\n    readonly heading: string;\n    readonly claims: readonly ResearchClaim[];\n}",
+            "dist/tools.d.ts#ResearchSource": "interface ResearchSource {\n    readonly id: number;\n    readonly url: string;\n    readonly title: string;\n}",
+            "dist/tools.d.ts#ResearchStopReason": "type ResearchStopReason = 'searches' | 'sources' | 'time';",
+            "dist/tools.d.ts#ResearchUsage": "interface ResearchUsage {\n    readonly searches: number;\n    readonly sourcesRead: number;\n    readonly sourcesFailed: number;\n    readonly passagesRejected: number;\n    readonly claimsDropped: number;\n    readonly elapsedMs: number;\n    readonly stoppedBy: readonly ResearchStopReason[];\n}",
+            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;",
+            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}"
+          }
         },
         "denyCatastrophicCommands": {
           "tier": "stable",
@@ -29549,6 +30344,44 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "listResearchJobs": {
+          "tier": "stable",
+          "declaration": "declare function listResearchJobs(directory: string): ResearchJob[];",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#DeepResearchReport",
+            "dist/tools.d.ts#ResearchBudget",
+            "dist/tools.d.ts#ResearchClaim",
+            "dist/tools.d.ts#ResearchJob",
+            "dist/tools.d.ts#ResearchJobDelivery",
+            "dist/tools.d.ts#ResearchJobProgress",
+            "dist/tools.d.ts#ResearchJobStatus",
+            "dist/tools.d.ts#ResearchProgress",
+            "dist/tools.d.ts#ResearchSection",
+            "dist/tools.d.ts#ResearchSource",
+            "dist/tools.d.ts#ResearchStopReason",
+            "dist/tools.d.ts#ResearchUsage",
+            "dist/tools.d.ts#ResolvedResearchBudget",
+            "dist/tools.d.ts#ScheduleTarget"
+          ],
+          "internals": {
+            "dist/tools.d.ts#DeepResearchReport": "interface DeepResearchReport {\n    readonly question: string;\n    readonly subQuestions: readonly string[];\n    readonly summary: readonly ResearchClaim[];\n    readonly sections: readonly ResearchSection[];\n    readonly gaps: readonly string[];\n    readonly sources: readonly ResearchSource[];\n    readonly markdown: string;\n    readonly usage: ResearchUsage;\n}",
+            "dist/tools.d.ts#ResearchBudget": "interface ResearchBudget {\n    readonly maxSubQuestions?: number;\n    readonly maxSearches?: number;\n    readonly maxSources?: number;\n    readonly maxDurationMs?: number;\n    readonly resultsPerSearch?: number;\n    readonly maxCharsPerSource?: number;\n}",
+            "dist/tools.d.ts#ResearchClaim": "interface ResearchClaim {\n    readonly text: string;\n    readonly sourceIds: readonly number[];\n    readonly evidence: readonly {\n        readonly sourceId: number;\n        readonly quote: string;\n    }[];\n}",
+            "dist/tools.d.ts#ResearchJob": "interface ResearchJob {\n    readonly id: string;\n    readonly question: string;\n    readonly budget: ResolvedResearchBudget;\n    readonly status: ResearchJobStatus;\n    readonly target?: ScheduleTarget;\n    readonly requestedBy?: string;\n    readonly idempotencyKey?: string;\n    readonly createdAt: number;\n    readonly startedAt?: number;\n    readonly endedAt?: number;\n    readonly attempts: number;\n    readonly progress: readonly ResearchJobProgress[];\n    readonly report?: DeepResearchReport;\n    readonly error?: {\n        readonly code: string;\n        readonly message: string;\n    };\n    readonly delivery?: ResearchJobDelivery;\n}",
+            "dist/tools.d.ts#ResearchJobDelivery": "interface ResearchJobDelivery {\n    readonly status: 'pending' | 'delivered' | 'failed';\n    readonly at?: number;\n    readonly code?: string;\n}",
+            "dist/tools.d.ts#ResearchJobProgress": "interface ResearchJobProgress {\n    readonly at: number;\n    readonly event: ResearchProgress;\n}",
+            "dist/tools.d.ts#ResearchJobStatus": "type ResearchJobStatus = 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';",
+            "dist/tools.d.ts#ResearchProgress": "type ResearchProgress = {\n    readonly type: 'planned';\n    readonly subQuestions: readonly string[];\n} | {\n    readonly type: 'searched';\n    readonly query: string;\n    readonly results: number;\n} | {\n    readonly type: 'search_failed';\n    readonly query: string;\n    readonly reason: string;\n} | {\n    readonly type: 'read';\n    readonly url: string;\n    readonly passages: number;\n} | {\n    readonly type: 'read_failed';\n    readonly url: string;\n    readonly reason: string;\n} | {\n    readonly type: 'writing';\n    readonly passages: number;\n};",
+            "dist/tools.d.ts#ResearchSection": "interface ResearchSection {\n    readonly heading: string;\n    readonly claims: readonly ResearchClaim[];\n}",
+            "dist/tools.d.ts#ResearchSource": "interface ResearchSource {\n    readonly id: number;\n    readonly url: string;\n    readonly title: string;\n}",
+            "dist/tools.d.ts#ResearchStopReason": "type ResearchStopReason = 'searches' | 'sources' | 'time';",
+            "dist/tools.d.ts#ResearchUsage": "interface ResearchUsage {\n    readonly searches: number;\n    readonly sourcesRead: number;\n    readonly sourcesFailed: number;\n    readonly passagesRejected: number;\n    readonly claimsDropped: number;\n    readonly elapsedMs: number;\n    readonly stoppedBy: readonly ResearchStopReason[];\n}",
+            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;",
+            "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}"
+          }
         },
         "modelExampleRunner": {
           "tier": "stable",

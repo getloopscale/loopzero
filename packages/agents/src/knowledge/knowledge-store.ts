@@ -4,9 +4,15 @@
  * types are in `knowledge-types.ts`; the file format in `knowledge-file.ts`.
  */
 
+/* eslint-disable security/detect-non-literal-fs-filename --
+   the one path stat'ed here is the store file the caller chose */
+import { statSync } from 'node:fs'
+
+import type { KnowledgeCheckpoint, KnowledgeCheckpoints } from './knowledge-checkpoints.js'
 import {
   DUE_DATE_PATTERN,
   loadKnowledge,
+  parseKnowledge,
   saveKnowledge,
   type KnowledgeState,
 } from './knowledge-file.js'
@@ -58,6 +64,34 @@ export interface EntityProfile {
   readonly openCommitments: readonly KnowledgeCommitment[]
 }
 
+/** One dated event in the history of an entity. */
+export type KnowledgeTimelineEntry =
+  | { readonly type: 'entity_created'; readonly at: number; readonly entity: KnowledgeEntity }
+  | { readonly type: 'fact_recorded'; readonly at: number; readonly fact: KnowledgeFact }
+  | {
+      readonly type: 'fact_superseded'
+      readonly at: number
+      readonly fact: KnowledgeFact
+      /** The fact that replaced it. */
+      readonly supersededBy: KnowledgeFact
+    }
+  | {
+      readonly type: 'commitment_recorded'
+      readonly at: number
+      readonly commitment: KnowledgeCommitment
+    }
+  | {
+      readonly type: 'commitment_completed'
+      readonly at: number
+      readonly commitment: KnowledgeCommitment
+    }
+
+/** Everything that happened to one entity, oldest first: facts later replaced are included. */
+export interface KnowledgeTimeline {
+  readonly entity: KnowledgeEntity
+  readonly entries: readonly KnowledgeTimelineEntry[]
+}
+
 export interface OpenCommitmentFilter {
   readonly entityId?: string
   readonly direction?: CommitmentDirection
@@ -94,11 +128,31 @@ export interface KnowledgeStore {
   recordCommitment(input: RecordCommitmentInput): Promise<RecordedCommitment>
   /** Mark an open commitment done. Rejects with {@link KnowledgeNotFoundError} or, when it is already done, {@link KnowledgeConflictError}. */
   completeCommitment(id: string, options?: { readonly note?: string }): Promise<KnowledgeCommitment>
+  /**
+   * The entity's facts (current and replaced) and commitments (open and done) as dated events,
+   * oldest first. Throws {@link KnowledgeNotFoundError} for an unknown id.
+   */
+  timeline(entityId: string): KnowledgeTimeline
+  /**
+   * Put the file back as it was at `commit` of the store's checkpoints, and commit that as a new
+   * checkpoint, so the restore itself can be undone. Rejects with {@link KnowledgeInputError} when
+   * the store was opened without checkpoints, `KnowledgeCheckpointError` for an unknown commit and
+   * `KnowledgeStoreError` when that version cannot be read as knowledge (nothing is changed then).
+   */
+  restore(commit: string): Promise<KnowledgeCheckpoint | undefined>
 }
 
 export interface CreateKnowledgeStoreOptions {
   /** The clock. Default `Date.now`. */
   readonly now?: () => number
+  /**
+   * Commit the file to its checkpoint history after every change. A commit that fails never
+   * undoes the change it follows: the error goes to `onError`, and the next change commits both.
+   */
+  readonly checkpoints?: {
+    readonly history: KnowledgeCheckpoints
+    readonly onError: (error: unknown) => void
+  }
 }
 
 interface MutableState {
@@ -120,21 +174,50 @@ export function createKnowledgeStore(
   options: CreateKnowledgeStoreOptions = {},
 ): KnowledgeStore {
   const now = options.now ?? Date.now
+  const checkpoints = options.checkpoints
   let state: KnowledgeState = loadKnowledge(filePath)
+  let seen = identityOf(filePath)
+
+  // Another process (a CLI restore, a hand edit) may have replaced the file: every read and every
+  // change first reloads it when its identity moved, so nothing is built on a stale copy.
+  const current = (): KnowledgeState => {
+    const identity = identityOf(filePath)
+    if (identity !== seen) {
+      state = loadKnowledge(filePath)
+      seen = identity
+    }
+    return state
+  }
+
+  const checkpoint = async (message: string): Promise<KnowledgeCheckpoint | undefined> => {
+    if (checkpoints === undefined) return undefined
+    try {
+      return await checkpoints.history.commit(message)
+    } catch (error) {
+      checkpoints.onError(error)
+      return undefined
+    }
+  }
 
   // A mutation works on a copy, and the copy replaces the held state only once it is saved, so a
   // refused write (EACCES, ENOSPC) leaves memory as it is on disk.
   let chain: Promise<unknown> = Promise.resolve()
-  const serialized = <T>(mutation: (next: MutableState) => T): Promise<T> => {
+  const serialized = <T>(
+    mutation: (next: MutableState) => T,
+    describe: (result: T) => string,
+  ): Promise<T> => {
     const done = chain.then(async () => {
+      const held = current()
       const next: MutableState = {
-        entities: new Map(state.entities),
-        facts: new Map(state.facts),
-        commitments: new Map(state.commitments),
+        entities: new Map(held.entities),
+        facts: new Map(held.facts),
+        commitments: new Map(held.commitments),
       }
       const result = mutation(next)
       await saveKnowledge(filePath, next)
       state = next
+      seen = identityOf(filePath)
+      await checkpoint(describe(result))
       return result
     })
     chain = done.catch(() => undefined)
@@ -142,72 +225,150 @@ export function createKnowledgeStore(
   }
 
   return {
-    entities: () => [...state.entities.values()],
-    entity: (id) => state.entities.get(id),
-    findEntities: (query, kind) => findEntities(state, query, kind),
-    profile: (entityId) => profileOf(state, entityId),
-    openCommitments: (filter = {}) => openCommitments(state, filter),
+    entities: () => [...current().entities.values()],
+    entity: (id) => current().entities.get(id),
+    findEntities: (query, kind) => findEntities(current(), query, kind),
+    profile: (entityId) => profileOf(current(), entityId),
+    openCommitments: (filter = {}) => openCommitments(current(), filter),
+    timeline: (entityId) => timelineOf(current(), entityId),
+    restore: async (commit) => {
+      if (checkpoints === undefined) {
+        throw new KnowledgeInputError('this knowledge store keeps no checkpoints to restore from')
+      }
+      const text = await checkpoints.history.read(commit)
+      const restored = parseKnowledge(text, `${filePath} at ${commit}`)
+      const done = chain.then(async () => {
+        await saveKnowledge(filePath, restored)
+        state = restored
+        seen = identityOf(filePath)
+        return checkpoint(`restore ${commit}`)
+      })
+      chain = done.catch(() => undefined)
+      return done
+    },
     recordFact: async (input) => {
       const statement = requireText('statement', input.statement)
       const source = checkSource(input.source)
-      return serialized((next) => {
-        const at = now()
-        const { entity, created } = resolveEntity(next, input.entity, at)
-        const fact: KnowledgeFact = {
-          id: newId('fact', next.facts),
-          entityId: entity.id,
-          statement,
-          source,
-          recordedAt: at,
-        }
-        if (input.supersedes !== undefined) {
-          const old = replaceableFact(next, input.supersedes, entity)
-          next.facts.set(old.id, { ...old, supersededBy: fact.id, supersededAt: at })
-        }
-        next.facts.set(fact.id, fact)
-        return { entity, fact, entityCreated: created }
-      })
+      return serialized(
+        (next) => {
+          const at = now()
+          const { entity, created } = resolveEntity(next, input.entity, at)
+          const fact: KnowledgeFact = {
+            id: newId('fact', next.facts),
+            entityId: entity.id,
+            statement,
+            source,
+            recordedAt: at,
+          }
+          if (input.supersedes !== undefined) {
+            const old = replaceableFact(next, input.supersedes, entity)
+            next.facts.set(old.id, { ...old, supersededBy: fact.id, supersededAt: at })
+          }
+          next.facts.set(fact.id, fact)
+          return { entity, fact, entityCreated: created }
+        },
+        (r) =>
+          `record ${r.fact.id} about ${r.entity.name}` +
+          (input.supersedes === undefined ? '' : `, replacing ${input.supersedes}`),
+      )
     },
     recordCommitment: async (input) => {
       const description = requireText('description', input.description)
       const source = checkSource(input.source)
       checkDirection(input.direction)
       if (input.dueDate !== undefined) checkDueDate(input.dueDate)
-      return serialized((next) => {
-        const at = now()
-        const { entity, created } = resolveEntity(next, input.entity, at)
-        const commitment: KnowledgeCommitment = {
-          id: newId('commitment', next.commitments),
-          entityId: entity.id,
-          direction: input.direction,
-          description,
-          ...(input.dueDate === undefined ? {} : { dueDate: input.dueDate }),
-          status: 'open',
-          source,
-          recordedAt: at,
-        }
-        next.commitments.set(commitment.id, commitment)
-        return { entity, commitment, entityCreated: created }
-      })
+      return serialized(
+        (next) => {
+          const at = now()
+          const { entity, created } = resolveEntity(next, input.entity, at)
+          const commitment: KnowledgeCommitment = {
+            id: newId('commitment', next.commitments),
+            entityId: entity.id,
+            direction: input.direction,
+            description,
+            ...(input.dueDate === undefined ? {} : { dueDate: input.dueDate }),
+            status: 'open',
+            source,
+            recordedAt: at,
+          }
+          next.commitments.set(commitment.id, commitment)
+          return { entity, commitment, entityCreated: created }
+        },
+        (r) => `record ${r.commitment.id} with ${r.entity.name}`,
+      )
     },
     completeCommitment: async (id, completion = {}) => {
       const note = completion.note === undefined ? undefined : requireText('note', completion.note)
-      return serialized((next) => {
-        const held = next.commitments.get(id)
-        if (held === undefined) throw new KnowledgeNotFoundError('commitment', id)
-        if (held.status === 'done')
-          throw new KnowledgeConflictError(`commitment ${id} is already done`)
-        const done: KnowledgeCommitment = {
-          ...held,
-          status: 'done',
-          completedAt: now(),
-          ...(note === undefined ? {} : { completionNote: note }),
-        }
-        next.commitments.set(id, done)
-        return done
-      })
+      return serialized(
+        (next) => {
+          const held = next.commitments.get(id)
+          if (held === undefined) throw new KnowledgeNotFoundError('commitment', id)
+          if (held.status === 'done')
+            throw new KnowledgeConflictError(`commitment ${id} is already done`)
+          const done: KnowledgeCommitment = {
+            ...held,
+            status: 'done',
+            completedAt: now(),
+            ...(note === undefined ? {} : { completionNote: note }),
+          }
+          next.commitments.set(id, done)
+          return done
+        },
+        (done) => `complete ${done.id}`,
+      )
     },
   }
+}
+
+/** The file's inode, size and modification time, or `absent`: what tells that the file was replaced. */
+function identityOf(filePath: string): string {
+  try {
+    const stat = statSync(filePath)
+    return `${String(stat.ino)}:${String(stat.size)}:${String(stat.mtimeMs)}`
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return 'absent'
+    throw error
+  }
+}
+
+const TIMELINE_ORDER: Readonly<Record<KnowledgeTimelineEntry['type'], number>> = {
+  entity_created: 0,
+  fact_recorded: 1,
+  commitment_recorded: 1,
+  fact_superseded: 2,
+  commitment_completed: 3,
+}
+
+function timelineOf(state: KnowledgeState, entityId: string): KnowledgeTimeline {
+  const entity = state.entities.get(entityId)
+  if (entity === undefined) throw new KnowledgeNotFoundError('entity', entityId)
+  const entries: KnowledgeTimelineEntry[] = [
+    { type: 'entity_created', at: entity.createdAt, entity },
+  ]
+  for (const fact of state.facts.values()) {
+    if (fact.entityId !== entityId) continue
+    entries.push({ type: 'fact_recorded', at: fact.recordedAt, fact })
+    const replacement =
+      fact.supersededBy === undefined ? undefined : state.facts.get(fact.supersededBy)
+    if (replacement !== undefined) {
+      entries.push({
+        type: 'fact_superseded',
+        at: fact.supersededAt ?? replacement.recordedAt,
+        fact,
+        supersededBy: replacement,
+      })
+    }
+  }
+  for (const commitment of state.commitments.values()) {
+    if (commitment.entityId !== entityId) continue
+    entries.push({ type: 'commitment_recorded', at: commitment.recordedAt, commitment })
+    if (commitment.completedAt !== undefined) {
+      entries.push({ type: 'commitment_completed', at: commitment.completedAt, commitment })
+    }
+  }
+  // Stable: records made at the same moment keep the order they were stored in.
+  entries.sort((a, b) => a.at - b.at || TIMELINE_ORDER[a.type] - TIMELINE_ORDER[b.type])
+  return { entity, entries }
 }
 
 /** Lowercase, accents removed, one space between words: how names are compared. */
