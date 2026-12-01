@@ -6,11 +6,13 @@ import type { OffTool } from 'loopzero-agents'
 import { createSandboxBackend, DockerSandbox, LinuxSandbox, resolveSandboxPosture, writableRootsFor } from 'loopzero-agents/sandbox'
 import type { BwrapDetection, SandboxBackend, SandboxMode } from 'loopzero-agents/sandbox'
 import { SshFilesystem, SshSandbox } from 'loopzero-agents/sandbox-backends'
+import type { SshTarget } from 'loopzero-agents/sandbox-backends'
 import type { InteractiveBackend } from 'loopzero-agents/interactive'
 
 import { isSubscriptionRoute } from 'loopzero-agents/auth'
 
 import { LoopClawConfigError } from '../control-plane/errors.js'
+import { readCloudSshTarget } from '../routing/cloud-ssh.js'
 import {
   checkPodmanAvailable,
   checkSshAvailable,
@@ -56,6 +58,8 @@ export interface ToolSettings {
   readonly sandbox: SandboxBackend
   /** With `LOOPCLAW_SANDBOX_BACKEND=ssh`: the remote directory the shell runs in, as the file tools' filesystem. Absent: the local tool root. */
   readonly filesystem?: SshFilesystem
+  /** `LOOPCLAW_CLOUD_SSH_*`: the host a delegated `cloud` task's checkout is made on (OC-83). Absent: a local clone. */
+  readonly cloudSsh?: SshTarget
   /** The backend's mode, which the tools are bound with: `sandboxMode` with host tools on, else `read-only`. */
   readonly mode: SandboxMode
   /** The mode the operator chose with `LOOPCLAW_SANDBOX` (default `workspace-write`). */
@@ -272,6 +276,7 @@ export function resolveToolSettings(env: Env, cwd: string, deps: ToolDeps = {}):
   // one the tools see, and a coding worker's local worktree would be a second workspace.
   const gitRepository = backend !== 'ssh' && isRepository(toolRoot)
   const filesystem = backend === 'ssh' ? new SshFilesystem({ target: readSshTarget(env, deps), ...(deps.sshSpawn === undefined ? {} : { spawn: deps.sshSpawn }) }) : undefined
+  const cloudSsh = readCloudSshTarget(env, deps)
   const offTools: OffTool[] = []
   // The start lines keep their order: a tool's line sits where the tool's check is.
   const offLines = [...lines]
@@ -299,6 +304,7 @@ export function resolveToolSettings(env: Env, cwd: string, deps: ToolDeps = {}):
     backend,
     sandbox,
     ...(filesystem === undefined ? {} : { filesystem }),
+    ...(cloudSsh === undefined ? {} : { cloudSsh }),
     mode,
     sandboxMode,
     fetchImpl: deps.fetchImpl ?? globalThis.fetch,

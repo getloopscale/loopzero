@@ -17,7 +17,11 @@ import { execApprovalPlugin, type ExecApprovalOptions } from './exec-approval.js
 import { questionTool, taskTools } from './control-tools.js'
 import { pathVetoPlugin, toolScopeOf } from './path-veto.js'
 import { provenanceGuardPlugin } from './provenance-guard.js'
+import { toolLoopGuardPlugin } from './tool-loop-guard.js'
 import type { ToolSettings } from './tool-settings.js'
+import { resolveToolSettings } from './tool-settings.js'
+import { SSH_VARIABLES } from '../sandbox/sandbox-mode.js'
+import type { SshTarget } from 'loopzero-agents/sandbox-backends'
 
 /**
  * The tools and plugins of one agent. Which builtins every agent is denied (the `shell`) is not
@@ -169,7 +173,13 @@ export function agentToolOptions(
         : undefined
     const cloud =
       createCoder !== undefined && codingWorkersAvailable(settings)
-        ? cloudWorkerPort(settings, readOnlyTools, (workerTools, task, signal) => runWorker(() => createCoder(workerTools), task, signal))
+        ? cloudWorkerPort(
+            settings,
+            readOnlyTools,
+            (workerTools, task, signal) => runWorker(() => createCoder(workerTools), task, signal),
+            undefined,
+            (target) => remoteCoderTools(settings, target),
+          )
         : undefined
     tools.push(
       codeModeTool(readOnlyTools(settings), settings),
@@ -181,7 +191,7 @@ export function agentToolOptions(
   }
   // The exec gate is installed only with host tools on and exec options given (the composition gives them with a state
   // directory). Without an asker it refuses what no saved approval or reviewer allowed.
-  const plugins = [pathVetoPlugin(settings, scope), provenanceGuardPlugin(), ...(execApproval !== undefined && settings.hostTools ? [execApprovalPlugin(execApproval)] : [])]
+  const plugins = [pathVetoPlugin(settings, scope), provenanceGuardPlugin(), toolLoopGuardPlugin(), ...(execApproval !== undefined && settings.hostTools ? [execApprovalPlugin(execApproval)] : [])]
   const base = { tools, plugins }
   const servers = mcpServersOf(settings)
   return Object.keys(servers).length === 0 ? base : { ...base, mcpServers: servers }
@@ -198,12 +208,31 @@ function mcpServersOf(settings: ToolSettings): Record<string, McpServerConfig> {
   }
 }
 
+/** The tools a `cloud` worker holds on a remote checkout (OC-83): read, write, edit and the shell, all acting there over ssh. */
+const REMOTE_CODER_TOOLS: readonly string[] = ['read_file', 'list_dir', 'write_file', 'edit_file', 'shell_exec']
+
+/** `REMOTE_CODER_TOOLS` built on the ssh backend, its working directory the checkout `target` names. */
+export function remoteCoderTools(settings: ToolSettings, target: SshTarget): CustomTool[] {
+  const env: Record<string, string> = {
+    LOOPCLAW_HOST_TOOLS: 'on',
+    LOOPCLAW_SANDBOX_BACKEND: 'ssh',
+    [SSH_VARIABLES.host]: target.host,
+    [SSH_VARIABLES.user]: target.user,
+    [SSH_VARIABLES.identityFile]: target.identityFile,
+    [SSH_VARIABLES.remoteWorkDir]: target.remoteWorkDir,
+    ...(target.port === undefined ? {} : { [SSH_VARIABLES.port]: String(target.port) }),
+    ...(target.knownHostsFile === undefined ? {} : { [SSH_VARIABLES.knownHostsFile]: target.knownHostsFile }),
+  }
+  const remote = resolveToolSettings(env, settings.workspace)
+  return buildTools(remote).filter((tool) => REMOTE_CODER_TOOLS.includes(tool.name))
+}
+
 /**
  * A worker's options: the read-only tools and the veto, never `run_code` or `delegate_all` (FR-010).
  * A scheduled run's agent gets the same (B-396), so it holds no schedule tool either.
  */
 export function workerToolOptions(settings: ToolSettings): AgentToolOptions {
-  return { tools: readOnlyTools(settings), plugins: [pathVetoPlugin(settings), provenanceGuardPlugin()] }
+  return { tools: readOnlyTools(settings), plugins: [pathVetoPlugin(settings), provenanceGuardPlugin(), toolLoopGuardPlugin()] }
 }
 
 /**

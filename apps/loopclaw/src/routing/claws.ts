@@ -13,6 +13,8 @@ import type { AgentProfile, AgentRoute } from './routing-env.js'
  * workspace files (persona files such as SOUL.md, `skills/`). `add` copies it to
  * `<LOOPCLAW_STATE_DIR>/claws/<id>/workspace`; the router reads the installed claws at start, so
  * the agent answers the platforms and peers its manifest binds, with the package's persona.
+ * `tools`, when present, lists the only tools an owner's direct chat with the agent may hold, within
+ * the profile that applies (`readAgentSettings`); a name LoopClaw does not build refuses the start.
  */
 
 export interface ClawsIo {

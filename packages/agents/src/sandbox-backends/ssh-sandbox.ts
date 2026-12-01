@@ -55,6 +55,9 @@ const DEFAULT_PROBE_TIMEOUT_MS = 20_000
 /** The only variables the local `ssh` client is started with; `SendEnv` can therefore send no secret. */
 const CLIENT_ENV_KEYS = ['HOME', 'PATH', 'USER', 'LOGNAME', 'SSH_AUTH_SOCK'] as const
 
+/** Enters `$1`, or exits with `REMOTE_WORKDIR_EXIT_CODE` and a message on stderr. */
+const REMOTE_ENTER_SCRIPT = `cd -- "$1" || { echo "loopzero-ssh: cannot enter the remote working directory $1" >&2; exit ${String(REMOTE_WORKDIR_EXIT_CODE)}; }`
+
 /**
  * Runs `$2` in `$1` with stdin closed, while a watcher reads the channel's stdin (fd 3): when the
  * channel closes (the local client was killed) the watcher signals the whole process group. The
@@ -62,7 +65,7 @@ const CLIENT_ENV_KEYS = ['HOME', 'PATH', 'USER', 'LOGNAME', 'SSH_AUTH_SOCK'] as 
  * exit the wrapper kills the watcher and exits with the command's status.
  */
 export const REMOTE_EXEC_SCRIPT = [
-  `cd -- "$1" || { echo "loopzero-ssh: cannot enter the remote working directory $1" >&2; exit ${REMOTE_WORKDIR_EXIT_CODE}; }`,
+  REMOTE_ENTER_SCRIPT,
   'exec 3<&0',
   'sh -c "$2" </dev/null &',
   'cmd=$!',
@@ -76,7 +79,7 @@ export const REMOTE_EXEC_SCRIPT = [
 
 /** Writes stdin to `$2` (absolute), creating its directory; `$1` is the working directory. */
 const REMOTE_UPLOAD_SCRIPT = [
-  `cd -- "$1" || { echo "loopzero-ssh: cannot enter the remote working directory $1" >&2; exit ${REMOTE_WORKDIR_EXIT_CODE}; }`,
+  REMOTE_ENTER_SCRIPT,
   'mkdir -p -- "$(dirname -- "$2")" && cat > "$2"',
 ].join('\n')
 
@@ -237,6 +240,11 @@ export function remoteExecCommand(remoteWorkDir: string, command: string): strin
   return `sh -c ${shellEscapePosix(REMOTE_EXEC_SCRIPT)} loopzero-ssh ${shellEscapePosix(remoteWorkDir)} ${shellEscapePosix(command)}`
 }
 
+/** The remote command line that only enters `remoteWorkDir`, failing with `REMOTE_WORKDIR_EXIT_CODE`. */
+function remoteEnterCommand(remoteWorkDir: string): string {
+  return `sh -c ${shellEscapePosix(REMOTE_ENTER_SCRIPT)} loopzero-ssh ${shellEscapePosix(remoteWorkDir)}`
+}
+
 function remoteUploadCommand(remoteWorkDir: string, target: string): string {
   return `sh -c ${shellEscapePosix(REMOTE_UPLOAD_SCRIPT)} loopzero-ssh ${shellEscapePosix(remoteWorkDir)} ${shellEscapePosix(target)}`
 }
@@ -301,7 +309,9 @@ export function probeSshTarget(
   const bin = target.sshBin ?? 'ssh'
   const result = spawnSync(
     bin,
-    buildSshArgs(target, remoteExecCommand(target.remoteWorkDir, 'true')),
+    // Not `remoteExecCommand`: its kill-on-disconnect watcher reads the channel's stdin, which is
+    // closed here, and would kill the probe as if the client had gone.
+    buildSshArgs(target, remoteEnterCommand(target.remoteWorkDir)),
     {
       encoding: 'utf8',
       timeout: options.timeoutMs ?? DEFAULT_PROBE_TIMEOUT_MS,

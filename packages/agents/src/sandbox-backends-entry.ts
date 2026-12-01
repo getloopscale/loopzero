@@ -6,6 +6,7 @@
 //   PodmanSandbox   the SDK's DockerSandbox run through rootless Podman (same mounts, network and limits)
 //   SshSandbox      commands run on a remote host over OpenSSH, in a working directory there
 //   SshFilesystem   the file tools' FilesystemBackend over the same SSH target and directory
+//   SshCheckout     a disposable git checkout on that host, made from a bundle and bundled back
 
 export {
   assertRootlessPodman,
@@ -41,6 +42,9 @@ export type {
   SshSpawn,
   SshTarget,
 } from './sandbox-backends/ssh-sandbox.js'
+
+export { openSshCheckout, SshCheckoutError } from './sandbox-backends/ssh-checkout.js'
+export type { OpenSshCheckoutOptions, SshCheckout } from './sandbox-backends/ssh-checkout.js'
 
 export { REMOTE_FILESYSTEM_SCRIPT, SshFilesystem } from './sandbox-backends/ssh-filesystem.js'
 export type { SshFilesystemConfig } from './sandbox-backends/ssh-filesystem.js'

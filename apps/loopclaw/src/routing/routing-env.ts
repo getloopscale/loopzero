@@ -20,13 +20,27 @@ export interface AgentProfile {
   readonly workspace: string
 }
 
+/** Where a message came from, as the router reads it. */
+export interface RouteInput {
+  readonly platform: string
+  readonly account?: string
+  /** The sender. */
+  readonly peer?: string
+  /** The group or channel a message was posted in; absent or `dm` for a direct message. */
+  readonly channel?: { readonly id: string; readonly type: string }
+}
+
 export interface AgentRouter {
-  /** The profile of the agent that must answer a message from `peer` on `platform`. */
-  route(message: {
-    readonly platform: string
-    readonly account?: string
-    readonly peer?: string
-  }): AgentProfile
+  /**
+   * The profile of the agent that must answer: a channel route of the message's group or channel
+   * first (OC-81), then the sender and platform routes, most specific first.
+   */
+  route(message: RouteInput): AgentProfile
+}
+
+/** The router's input for a gateway message: its platform, its sender and its channel. */
+export function routeInputOf(event: MessageEvent): RouteInput {
+  return { platform: event.platform, peer: event.sender.id, channel: { id: event.channel.id, type: event.channel.type } }
 }
 
 /**
@@ -37,24 +51,48 @@ export function createAgentRouter(config: {
   readonly defaultAgent: string
   readonly agents: readonly AgentProfile[]
   readonly routes: readonly AgentRoute[]
+  /** Routes that bind one group or channel (its id in `peer`) to an agent, whoever writes in it. */
+  readonly channelRoutes?: readonly AgentRoute[]
 }): AgentRouter {
   const profiles = new Map(config.agents.map((profile) => [profile.id, profile]))
-  let bindings: ReturnType<typeof createAgentBindings>
-  try {
-    bindings = createAgentBindings({
-      defaultAgent: config.defaultAgent,
-      agents: config.agents.map((agent) => agent.id),
-      rules: config.routes as readonly AgentBindingRule[],
-      accountOf: (event) => (event as MessageEvent & { account?: string }).account,
-    })
-  } catch (error) {
-    const { code, detail } = error as { code?: unknown; detail?: unknown }
-    // Any other refusal (an empty rule) keeps the gateway's own message.
-    if (code !== 'unknown_agent') throw error
-    throw new Error(`routing names an unconfigured agent: ${String(detail)}`)
+  const bind = (rules: readonly AgentRoute[], defaultAgent: string) => {
+    try {
+      return createAgentBindings({
+        defaultAgent,
+        agents: config.agents.map((agent) => agent.id),
+        rules: rules as readonly AgentBindingRule[],
+        accountOf: (event) => (event as MessageEvent & { account?: string }).account,
+      })
+    } catch (error) {
+      const { code, detail } = error as { code?: unknown; detail?: unknown }
+      // Any other refusal (an empty rule) keeps the gateway's own message.
+      if (code !== 'unknown_agent') throw error
+      throw new Error(`routing names an unconfigured agent: ${String(detail)}`)
+    }
   }
+  const bindings = bind(config.routes, config.defaultAgent)
+  // A sentinel default tells "no channel route matched" from a channel route to the default agent.
+  const NO_CHANNEL_ROUTE = '\u0000none'
+  const channelRoutes = config.channelRoutes ?? []
+  const unknown = channelRoutes.find((route) => !profiles.has(route.agent))
+  if (unknown !== undefined) throw new Error(`routing names an unconfigured agent: ${unknown.agent}`)
+  const channelBindings =
+    channelRoutes.length === 0
+      ? undefined
+      : createAgentBindings({
+          defaultAgent: NO_CHANNEL_ROUTE,
+          agents: [NO_CHANNEL_ROUTE, ...config.agents.map((agent) => agent.id)],
+          rules: channelRoutes as readonly AgentBindingRule[],
+          accountOf: (event) => (event as MessageEvent & { account?: string }).account,
+        })
   return {
-    route({ platform, account, peer }) {
+    route({ platform, account, peer, channel }) {
+      // The gateway matches a rule's peer against the channel id of a group message.
+      if (channelBindings !== undefined && channel !== undefined && channel.type !== 'dm') {
+        const inChannel = channelBindings.agentFor({ platform, account, sender: { id: peer ?? '' }, channel } as unknown as MessageEvent)
+        if (inChannel !== NO_CHANNEL_ROUTE) return profiles.get(inChannel)!
+      }
+      // A sender route names the sender wherever they write, so it is asked of a direct message from them.
       const event = {
         platform,
         account,
@@ -104,7 +142,9 @@ export function readNamedAgents(env: Env): AgentProfile[] {
 /**
  * `LOOPCLAW_AGENTS=work=/abs/workspace,family=/abs/other` names the extra agents (each with its own
  * workspace, so its own persona files); `LOOPCLAW_ROUTES=matrix:@peer=work,slack=family` binds a
- * platform, or one peer (sender) of it, to an agent. Returns undefined when no route is set.
+ * platform, or one peer (sender) of it, to an agent, and `discord#<channel id>=work` one group or
+ * channel, which wins over a sender route for the messages posted there. Returns undefined when no
+ * route is set.
  */
 export function readAgentRouter(env: Env, mainWorkspace: string): AgentRouter | undefined {
   const routeEntries = entries(env.LOOPCLAW_ROUTES)
@@ -116,22 +156,36 @@ export function readAgentRouter(env: Env, mainWorkspace: string): AgentRouter | 
       throw bad('LOOPCLAW_AGENTS', `names ${claw.id}, which an installed claw already uses`)
     agents.push(claw)
   }
-  const routes: AgentRoute[] = routeEntries.map((entry) => {
+  const channelRoutes: AgentRoute[] = []
+  const routes: AgentRoute[] = []
+  for (const entry of routeEntries) {
     const equals = entry.lastIndexOf('=')
     const target = entry.slice(0, equals).trim()
+    const hash = target.indexOf('#')
+    // `<platform>#<channel>=<agent>`: one group or channel, whoever writes in it (OC-81).
+    if (hash >= 0) {
+      const platform = target.slice(0, hash).trim()
+      const channel = target.slice(hash + 1).trim()
+      if (equals < 1 || platform === '' || channel === '') {
+        throw bad('LOOPCLAW_ROUTES', 'must be <platform>[:<peer>]=<agent> or <platform>#<channel>=<agent> pairs separated by commas')
+      }
+      channelRoutes.push({ agent: entry.slice(equals + 1).trim(), platform, peer: channel })
+      continue
+    }
     const colon = target.indexOf(':')
     const platform = colon < 0 ? target : target.slice(0, colon)
     const peer = colon < 0 ? '' : target.slice(colon + 1)
     if (equals < 1 || platform === '' || (colon >= 0 && peer === '')) {
-      throw bad('LOOPCLAW_ROUTES', 'must be <platform>[:<peer>]=<agent> pairs separated by commas')
+      throw bad('LOOPCLAW_ROUTES', 'must be <platform>[:<peer>]=<agent> or <platform>#<channel>=<agent> pairs separated by commas')
     }
-    return { agent: entry.slice(equals + 1).trim(), platform, ...(peer === '' ? {} : { peer }) }
-  })
+    routes.push({ agent: entry.slice(equals + 1).trim(), platform, ...(peer === '' ? {} : { peer }) })
+  }
   try {
     return createAgentRouter({
       defaultAgent: MAIN_AGENT,
       agents,
       routes: [...routes, ...claws.routes],
+      channelRoutes,
     })
   } catch (error) {
     throw bad('LOOPCLAW_ROUTES', (error as Error).message)

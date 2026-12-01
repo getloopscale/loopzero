@@ -128,4 +128,16 @@ describe('Toolset profiles', () => {
   it('a profile naming an unregistered tool fails at construction', () => {
     expect(() => Toolset.from([t('a')], { p: ['zzz'] })).toThrow(/zzz/)
   })
+
+  it('without removes the denied tools and keeps the order of the rest', () => {
+    const ts = Toolset.from([t('a'), t('b'), t('c')], { all: ['a', 'b', 'c'], read: ['a'] })
+    const left = ts.without(['b'])
+    expect(left.names()).toEqual(['a', 'c'])
+    expect(left.profileNames()).toEqual(['read'])
+  })
+
+  it('without fails loud on a name the toolset does not hold', () => {
+    const ts = Toolset.from([t('a')])
+    expect(() => ts.without(['shell'])).toThrow(ToolsetError)
+  })
 })

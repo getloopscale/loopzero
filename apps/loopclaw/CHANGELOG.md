@@ -256,6 +256,10 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `LOOPCLAW_TOOL_DENY`, `LOOPCLAW_AGENT_TOOL_PROFILES` and `LOOPCLAW_SENDER_TOOL_PROFILES` choose and narrow the tool profile of an owner's direct chat per agent and per owner, and a claw manifest's `tools` list narrows its chats; an unknown tool name refuses the start.
+- `LOOPCLAW_AGENT_MODELS` runs a `LOOPCLAW_AGENTS` agent on its own model, and a `<platform>#<channel>=<agent>` rule in `LOOPCLAW_ROUTES` binds one group or channel to an agent.
+- A chat agent stops a tool after two failed guesses with different arguments, and every tool once five calls in a row bring back nothing new, including calls made in one parallel step.
+- `LOOPCLAW_CLOUD_SSH_*` runs the `/control` agent's delegated `cloud` tasks in a throwaway clone on an ssh host, with the environment recipe run there, and brings the commit back to a local `task/cloud-*` branch.
 - The configuration file reads other files through `include "<path>"` lines; `loopclaw doctor` and `loopclaw status` list them, `loopclaw security audit` checks their modes, and an edit to an included file is hot-reloaded.
 - The automations of a `LOOPCLAW_AGENTS` agent made from a template run on the scheduler as that agent, with its persona, its MCP servers and its accepted plugins, and answer into the local inbox; one with a missing requirement is logged as disabled.
 - `LOOPCLAW_AGENT_WORKERS` runs an agent's chat turns on a paired worker with the worker's own model, and `loopclaw worker serve` keeps the worker connected.

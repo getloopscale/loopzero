@@ -197,7 +197,7 @@ describe('the tool options each agent receives', () => {
       'view_image',
       'web_fetch',
     ])
-    expect(options.plugins.map((plugin) => plugin.name)).toEqual(['loopclaw-path-veto', 'loopclaw-provenance-guard'])
+    expect(options.plugins.map((plugin) => plugin.name)).toEqual(['loopclaw-path-veto', 'loopclaw-provenance-guard', 'loopclaw-tool-loop-guard'])
   })
 
   it('composeLoopClaw opens an owner chat session with shell withheld and only the skill tools', async () => {

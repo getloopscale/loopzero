@@ -265,6 +265,35 @@ message and reply is kept in
 `<LOOPCLAW_WORKSPACE>/.loopclaw/`. Chat agents still run without the `shell` tool and with memory
 off. To forget every conversation, stop LoopClaw and delete that directory.
 
+### Several agents
+
+`LOOPCLAW_AGENTS=work=/abs/workspace,family=/abs/other` adds agents beside the instance's own one,
+`main`. Each has its own workspace, so its own persona and skill files. `LOOPCLAW_ROUTES` says
+which messages reach which agent, as comma-separated rules: `slack=family` binds a platform,
+`matrix:@ana:example.org=work` one sender on it, and `discord#<channel id>=work` one group or
+channel, which wins over a sender rule for the messages posted there. A message no rule matches
+goes to `main`.
+
+`LOOPCLAW_AGENT_MODELS=work=openrouter/anthropic/claude-sonnet-4.5` runs that agent's chat sessions
+on its own model; the start checks its key as it checks `LOOPCLAW_MODEL`'s. A malformed entry, an
+unknown agent or a model without a key refuses the start, naming the variable.
+
+### Tool profiles
+
+The tools an owner's direct chat holds come from a profile: `minimal`, `messaging`, `coding` or
+`full`. `LOOPCLAW_TOOL_PROFILE` sets the instance's, `LOOPCLAW_AGENT_TOOL_PROFILES=work=messaging`
+one agent's, and `LOOPCLAW_SENDER_TOOL_PROFILES=telegram:12345=coding` one owner's, in that order of
+precedence from last to first. `LOOPCLAW_TOOL_DENY=shell_exec,web_fetch` then takes tools out of
+every profile, and a claw manifest's `tools` list narrows its own chats further; neither can add a
+tool. A tool name LoopClaw does not build, or a sender profile for someone who is not an owner,
+refuses the start. Other senders' chats hold no tools, whatever the profile.
+
+Two guards stop a chat agent that loops. The SDK blocks the fourth identical call to a tool. LoopClaw
+adds one that blocks a tool after two failed calls with different arguments, and every tool once
+five calls in a row bring back only results the turn already had; the blocked call tells the model
+why, and the turn still answers. Calls made in one parallel step count the same as calls made one
+step at a time.
+
 ### Platforms
 
 Every platform is optional. A platform runs when all of its variables are set and non-blank;
@@ -562,6 +591,8 @@ when `git_diff` is off because the sandbox is not enforced.
 stops the start before any runner, with host tools off too.
 
 `LOOPCLAW_SANDBOX_BACKEND=podman` runs `shell_exec` in a rootless Podman container with the confinement of the docker backend, and refuses the start when Podman is missing or runs as root. `LOOPCLAW_SANDBOX_BACKEND=ssh` runs `shell_exec`, `read_file`, `write_file`, `edit_file`, `list_dir` and `git_diff` in `LOOPCLAW_SANDBOX_SSH_REMOTE_DIR` on the host set by `LOOPCLAW_SANDBOX_SSH_HOST`, `_USER` and `_KEY` (optional `_PORT` and `_KNOWN_HOSTS`), with `LOOPCLAW_SANDBOX=workspace-write` only and host key checking always on. `apply_patch`, `view_image`, `read_pdf` and `extract_document` are off under `ssh`.
+
+`LOOPCLAW_CLOUD_SSH_HOST`, `_USER` and `_KEY` (optional `_PORT`, `_KNOWN_HOSTS` and `_REMOTE_DIR`) put the `/control` agent's delegated `cloud` tasks on that host: each task gets a throwaway clone there, the repository's environment recipe runs on the host, the worker's tools run in the clone, its commit comes back to a local `task/cloud-*` branch, and the clone is removed. The same four tools are off on that host.
 
 With `LOOPCLAW_SANDBOX_BACKEND=docker` or `podman`, `loopclaw sandbox list` prints one line per sandbox container
 loopclaw made (name, status, image, session) and a total; containers it did not make are not listed.

@@ -7,6 +7,7 @@ import { buildTools, shellToolFor } from './tool-registry.js'
 import type { AgentToolOptions } from './tool-registry.js'
 import { pathVetoPlugin } from './path-veto.js'
 import { provenanceGuardPlugin } from './provenance-guard.js'
+import { toolLoopGuardPlugin } from './tool-loop-guard.js'
 import type { ToolSettings } from './tool-settings.js'
 
 /** The variable that gives an owner's direct chat a tool profile; unset, a chat agent holds no tool. */
@@ -33,10 +34,18 @@ export function readToolProfile(env: Readonly<Record<string, string | undefined>
  * The tools of a chat session under `profile`. With `elevated()` true at call time, `shell_exec`
  * runs outside the sandbox (`danger-full-access`); the setting is read per call, so `/elevated`
  * takes effect in a session whose agent is already open. `shell` is false when no exec gate exists
- * (no state directory), which leaves the shell out rather than run it unasked.
+ * (no state directory), which leaves the shell out rather than run it unasked. `deny` removes tools
+ * after the profile chose them, through the framework's `Toolset.without`.
  */
-export function profileToolOptions(profile: ToolProfile, settings: ToolSettings, elevated: () => boolean, shell: boolean): AgentToolOptions {
-  const plugins = [pathVetoPlugin(settings), provenanceGuardPlugin()]
+export function profileToolOptions(
+  profile: ToolProfile,
+  settings: ToolSettings,
+  elevated: () => boolean,
+  shell: boolean,
+  /** Tools taken out whatever the profile lists (`LOOPCLAW_TOOL_DENY`); one the profile lacks is ignored. */
+  deny: readonly string[] = [],
+): AgentToolOptions {
+  const plugins = [pathVetoPlugin(settings), provenanceGuardPlugin(), toolLoopGuardPlugin()]
   const { interactive, ...withoutInteractive } = settings
   const hostShell = settings.hostTools && shell
   // Built once, after the runtime facts (host tools, shell gate, search, PTY) are known, so each profile lists only tools that exist.
@@ -53,7 +62,9 @@ export function profileToolOptions(profile: ToolProfile, settings: ToolSettings,
     coding: everything.filter((name) => !INTERACTIVE_TOOLS.includes(name)),
     full: everything,
   }
-  return { tools: [...Toolset.from(all, profiles).narrow(profile).all()], plugins }
+  const narrowed = Toolset.from(all, profiles).narrow(profile)
+  const held = new Set(narrowed.names())
+  return { tools: [...narrowed.without(deny.filter((name) => held.has(name))).all()], plugins }
 }
 
 const INTERACTIVE_TOOLS: readonly string[] = ['interactive_shell', 'write_stdin']

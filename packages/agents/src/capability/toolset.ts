@@ -138,6 +138,22 @@ export class Toolset<T extends NamedTool> {
     return Toolset.from(narrowed, profiles)
   }
 
+  /**
+   * Removes the named tools: the deny list applied after a profile. Fails loud on an unknown name
+   * and on a duplicate in the list, as {@link resolve} does, so a deny list that names a tool this
+   * toolset never had (a typo, a renamed tool) is not taken as a denial that worked. A profile
+   * survives only when every tool it lists is still present.
+   */
+  without(names: readonly string[]): Toolset<T> {
+    const denied = new Set(this.resolve(names).map((tool) => tool.name))
+    const kept = this.all().filter((tool) => !denied.has(tool.name))
+    const profiles: Record<string, readonly string[]> = {}
+    for (const [name, listed] of this.#profiles) {
+      if (listed.every((tool) => !denied.has(tool))) profiles[name] = listed
+    }
+    return Toolset.from(kept, profiles)
+  }
+
   /** One tool by name. Throws with the name in the error — never returns `undefined` silently. */
   get(name: string): T {
     const tool = this.#byName.get(name)

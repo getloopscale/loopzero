@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-agents/bridge`: `createToolLoopGuard()` blocks a tool after repeated failed calls with different arguments, and every tool once consecutive calls bring back only results the turn already had; calls in one parallel batch are counted as if made one step at a time (`batchWaitMs`).
+- `loopzero-agents`: `Toolset.without()` removes denied tools from a toolset after a profile is applied.
+- `loopzero-agents/sandbox-backends`: `openSshCheckout()` makes a throwaway git clone on an ssh host from a bundle, runs git there, returns the result as a bundle and removes the clone; `SshCheckout.prepareEnvironment()` runs the repository's environment recipe on the host, and `prepareWorkspace()` accepts a `files` reader for that.
 - `loopzero-host/instance-config`: `include "<path>"` lines read other files, relative to the including file and nested up to `MAX_INCLUDE_DEPTH` (10) levels, later lines winning. A missing file, a cycle, a nest too deep or a malformed line throws `InstanceConfigIncludeError` naming the file and line; `files(path)` lists them, `audit` checks their modes and `watch` reloads on their changes.
 - `loopzero-agents/templates`: `agentTemplateJobs()` turns a template workspace's automations into scheduler jobs for that agent, with its MCP servers and accepted plugins; a job whose requirement is missing comes back disabled with the reason. `ScheduledJob` has an optional `agent` field, and a `RunPort` receives the job that fired.
 - `loopzero-agents/control` dispatches a whole agent turn to a paired worker device (`createWorkerHub`, `connectWorkerHost`, `createWorkerTurnAgent`), which runs it on its own model; failures are typed `WorkerTurnError` values (offline, busy, disconnected, revoked, model unavailable, timeout, cancelled).
@@ -65,6 +68,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `loopzero-agents/sandbox-backends`: `probeSshTarget()` no longer reports a reachable host as failed; the disconnect wrapper read the probe's closed stdin as a lost client and killed it.
 - LoopClaw: `npm install loopclaw` resolves. The OpenTelemetry packages are on the 2.x line that `loopzero-sdk` accepts as peers (`@opentelemetry/api` 1.9.1), where a mix of 2.x and 3.x made npm stop with `ERESOLVE`. The manifest also names the repository, so the npm page links to it (#13).
 - `backup` in `loopzero-host` leaves out a file that was listed and is gone when its turn to be copied comes, and goes on. A backup of a running instance used to fail with `ENOENT` on a writer's temporary file (#19)
 - `create-loopzero` run without a terminal and without `--yes` creates the project with the recommended defaults; it used to print the first question, create nothing and exit 0 (#4)

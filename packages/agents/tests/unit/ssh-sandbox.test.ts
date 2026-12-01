@@ -214,6 +214,24 @@ describe('detectSsh and probeSshTarget', () => {
     expect(probe.ok ? '' : probe.reason).toMatch(/port must be/)
   })
 
+  it('accepts a reachable target whose channel stdin is closed, as the probe leaves it', () => {
+    // A stand-in ssh: runs the remote command here, in a session of its own, with stdin at EOF, as
+    // sshd does for the probe's channel. The kill-on-disconnect wrapper reads that EOF as the client
+    // having gone and kills the command, which made every probe of a reachable host fail (found
+    // against an alpine sshd on 2026-12-01).
+    const dir = mkdtempSync(join(tmpdir(), 'ssh-probe-'))
+    dirs.push(dir)
+    const fakeSsh = join(dir, 'ssh')
+    writeFileSync(
+      fakeSsh,
+      '#!/bin/sh\nfor last; do :; done\nexec setsid sh -c "$last" </dev/null\n',
+      { mode: 0o755 },
+    )
+    expect(probeSshTarget(target({ sshBin: fakeSsh, remoteWorkDir: dir }))).toEqual({ ok: true })
+    const missing = probeSshTarget(target({ sshBin: fakeSsh, remoteWorkDir: join(dir, 'missing') }))
+    expect(missing.ok ? '' : missing.reason).toMatch(/cannot enter the remote working directory/)
+  })
+
   it('reports a client that cannot run as a reason naming the target', () => {
     const probe = probeSshTarget(target({ sshBin: '/nonexistent/ssh-binary' }))
     expect(probe.ok ? '' : probe.reason).toMatch(

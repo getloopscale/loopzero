@@ -11,7 +11,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-1964 export(s) across 34 entry point(s).
+1976 export(s) across 34 entry point(s).
 
 Measured against `loopzero-sdk@0.1.2`.
 
@@ -87,6 +87,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `createThinkTagExtractor` | value |
 | `createToolHooksPlugin` | value |
 | `createToolInvokeRoute` | value |
+| `createToolLoopGuard` | value |
 | `createToolSeen` | value |
 | `CredentialPoolExhaustedError` | value |
 | `declareAgentShape` | value |
@@ -519,6 +520,8 @@ Measured against `loopzero-sdk@0.1.2`.
 | `ToolHooks` | type |
 | `ToolHooksPlugin` | type |
 | `ToolInvokeRouteOptions` | type |
+| `ToolLoopDetection` | type |
+| `ToolLoopGuardOptions` | type |
 | `ToolOptions` | type |
 | `ToolResultContentBlock` | type |
 | `ToolResultEvent` | type |
@@ -534,6 +537,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `WireChunk` | type |
 | `WireDataPart` | type |
 | `WiredEntity` | type |
+| `WorkspaceFiles` | type |
 | `WorkspaceProvider` | type |
 | `WorkspaceRecipe` | type |
 
@@ -571,6 +575,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `createThinkTagExtractor` | value |
 | `createToolHooksPlugin` | value |
 | `createToolInvokeRoute` | value |
+| `createToolLoopGuard` | value |
 | `createToolSeen` | value |
 | `delegate` | value |
 | `delegateBackground` | value |
@@ -761,8 +766,11 @@ Measured against `loopzero-sdk@0.1.2`.
 | `ToolHooks` | type |
 | `ToolHooksPlugin` | type |
 | `ToolInvokeRouteOptions` | type |
+| `ToolLoopDetection` | type |
+| `ToolLoopGuardOptions` | type |
 | `ToolResultEvent` | type |
 | `ToolWalkResult` | type |
+| `WorkspaceFiles` | type |
 | `WorkspaceProvider` | type |
 | `WorkspaceRecipe` | type |
 
@@ -965,6 +973,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `detectSsh` | value |
 | `FilesystemBackend` | value |
 | `listPodmanSandboxContainers` | value |
+| `openSshCheckout` | value |
 | `PodmanCommandError` | value |
 | `PodmanSandbox` | value |
 | `probeSshTarget` | value |
@@ -974,16 +983,19 @@ Measured against `loopzero-sdk@0.1.2`.
 | `remoteExecCommand` | value |
 | `removePodmanSandboxContainers` | value |
 | `SSH_FAILURE_EXIT_CODE` | value |
+| `SshCheckoutError` | value |
 | `SshFilesystem` | value |
 | `SshSandbox` | value |
 | `validateSshTarget` | value |
 | `withKeepIdUserNamespace` | value |
 | `FileStat` | type |
 | `FilesystemProvider` | type |
+| `OpenSshCheckoutOptions` | type |
 | `PodmanDetection` | type |
 | `PodmanProbeSpawn` | type |
 | `PodmanSandboxConfig` | type |
 | `SpawnOptions` | type |
+| `SshCheckout` | type |
 | `SshDetection` | type |
 | `SshFilesystemConfig` | type |
 | `SshProbe` | type |

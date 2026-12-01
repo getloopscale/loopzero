@@ -690,18 +690,28 @@
   },
   {
     "id": "OC-79",
-    "status": "open",
-    "note": "Reopened on 2026-12-01: marked out on 2026-11-07 only because no model credentials were available for a live check, which is not a product decision; credentials are available now. State recorded then: Elevated mode and the minimal, coding, messaging and full tool profiles are not built, and no real-model end-to-end check was run because model credentials are unavailable in this sandbox."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/tool-policy.test.ts",
+      "test": "narrows a claw's direct chat to the tools its manifest allows"
+    },
+    "verified_on": "2026-12-01",
+    "note": "Profiles `minimal`, `messaging`, `coding` and `full` per instance (`LOOPCLAW_TOOL_PROFILE`), per agent (`LOOPCLAW_AGENT_TOOL_PROFILES`) and per owner (`LOOPCLAW_SENDER_TOOL_PROFILES`), less `LOOPCLAW_TOOL_DENY`, narrowed by a claw manifest's `tools` allow list (OpenClaw's `tools.allow` only restricts too); `/elevated on` waives the approval question. `tests/live/tool-profiles.live.test.ts` passed 3 of 3 on openrouter/anthropic/claude-sonnet-4.5 on 2026-12-01; on gemini-2.5-flash-lite the minimal and messaging cases got `server_error` from the provider in two runs while the elevated case passed."
   },
   {
     "id": "OC-80",
-    "status": "open",
-    "note": "Reopened on 2026-12-01: marked out on 2026-11-07 only because no model credentials were available for a live check, which is not a product decision; credentials are available now. State recorded then: Narrowed scope: only repeat detection is built (the SDK window guard in sendDefaults.doomLoop, a fourth identical tool call within the last 20 is blocked with a stated reason; the SDK also counts blocked calls, and its consecutive guard stops a run after 5 identical calls, tests/loop-detection.test.ts, offline). Argument-churn and no-progress detection are the SDK's own consecutive guards, not tuned here, and no real-model end-to-end check was run because model credentials are unavailable in this sandbox."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/loop-detection.test.ts",
+      "test": "a chat agent that guesses four missing paths in one step has the last two blocked and still answers"
+    },
+    "verified_on": "2026-12-01",
+    "note": "`loopzero-agents/bridge` `createToolLoopGuard()` adds argument-churn (two failed calls of one tool with different arguments) and no-progress (five calls in a row returning only results already seen) detection to the SDK's repeat guard, and counts a parallel batch as sequential calls. Run live on 2026-12-01 with openrouter/google/gemini-2.5-flash-lite: `tests/live/loop-detection.live.test.ts` passed 2 of 2, including \"a real model guessing five file names in one parallel step gets two read and the rest blocked\"."
   },
   {
     "id": "OC-81",
     "status": "open",
-    "note": "Reopened on 2026-12-01: marked out on 2026-11-07 only because no model credentials were available for a live check, which is not a product decision; credentials are available now. State recorded then: Routing rules and per-agent profiles are implemented and tested offline, but they are not yet wired into the channel reply handler, and no real-model end-to-end check was run because model credentials are unavailable in this sandbox."
+    "note": "Built on 2026-12-01: `LOOPCLAW_ROUTES` binds a platform, a sender or a `<platform>#<channel>` group to a `LOOPCLAW_AGENTS` agent, which answers with its own workspace, persona, skills, tool profile and model (`LOOPCLAW_AGENT_MODELS`); `apps/loopclaw/tests/agent-settings.test.ts` (\"opens a routed agent on its own model and the main agent on LOOPCLAW_MODEL\") and the live `tests/live/agent-routing.live.test.ts` passed. Open because OpenClaw also binds by account, and LoopClaw runs one account per platform: no adapter reports which bot account received a message, so account rules need multi-account channels first."
   },
   {
     "id": "OC-82",
@@ -716,7 +726,7 @@
   {
     "id": "OC-83",
     "status": "open",
-    "note": "Reopened on 2026-12-01: marked out on 2026-11-07 only because no model credentials were available for a live check, which is not a product decision; credentials are available now. State recorded then: Managed git worktrees for delegated tasks are implemented and tested offline, but dispatching a turn to a disposable remote machine is not built and no real-model end-to-end check was run because model credentials are unavailable in this sandbox."
+    "note": "Built on 2026-12-01: a delegated coding task runs in its own git worktree, and with `LOOPCLAW_CLOUD_SSH_*` the `cloud` worker runs in a throwaway clone on an ssh host (`loopzero-agents/sandbox-backends` `openSshCheckout`), with the environment recipe run there and the commit brought back to `task/cloud-*`; `apps/loopclaw/tests/cloud-ssh-worker.test.ts` and the live `tests/live/cloud-worker-ssh.live.test.ts` (\"a real model delegates a coding task to the cloud worker, whose commit comes back from the remote checkout\") passed on gemini-2.5-flash-lite and claude-sonnet-4.5. Open because `apply_patch`, `view_image`, `read_pdf` and `extract_document` are off on the remote host: their filesystem option is in loopzero-sdk 09726aa6 and LoopClaw installs loopzero-sdk-tools 0.1.0, which lacks it."
   },
   {
     "id": "OC-84",
@@ -1086,7 +1096,8 @@
   },
   {
     "id": "OC-131",
-    "status": "open"
+    "status": "open",
+    "note": "Built in loopzero-sdk 721299eb: `loopzero-storage-postgres` keeps sessions, memory (text, pgvector and hybrid search), usage records and tasks in PostgreSQL, one migration track per family, with `backupPostgresStore`/`restorePostgresStore` and imports from the SQLite session store and the Markdown memory; 106 tests passed against pgvector/pgvector:pg17 on 2026-12-01. Open because LoopClaw does not consume it until the package is published, and because the SDK's memory index, the scheduler jobs (`loopzero-agents` job store), the framework's usage storage and the audit log still run on SQLite only. Vector search is an exact scan, with no ANN index."
   },
   {
     "id": "OC-132",

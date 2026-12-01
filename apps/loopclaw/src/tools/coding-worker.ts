@@ -11,8 +11,10 @@ import {
 } from 'loopzero-agents/tools'
 import type { DelegationPort, DelegationResult } from 'loopzero-agents'
 import type { CustomTool } from 'loopzero-sdk'
+import type { SshTarget } from 'loopzero-agents/sandbox-backends'
 
-import { cloneMachineProvider, createCloudRunner, type CloudMachineProvider } from '../routing/cloud-worker.js'
+import { LoopClawConfigError } from '../control-plane/errors.js'
+import { cloneMachineProvider, createCloudRunner, sshMachineProvider, type CloudMachineProvider } from '../routing/cloud-worker.js'
 import { createWorktreeRunner } from '../routing/task-worktree.js'
 import type { TurnMessage } from '../agent-port.js'
 import type { ToolSettings } from './tool-settings.js'
@@ -108,7 +110,11 @@ export function cloudWorkerPort(
     task: TurnMessage,
     signal: AbortSignal | undefined,
   ) => Promise<DelegationResult>,
-  provider: CloudMachineProvider = cloneMachineProvider(join(settings.workspace, '.loopclaw', 'cloud-workers')),
+  provider: CloudMachineProvider = settings.cloudSsh === undefined
+    ? cloneMachineProvider(join(settings.workspace, '.loopclaw', 'cloud-workers'))
+    : sshMachineProvider(settings.cloudSsh),
+  /** The worker's tools on a remote machine, acting in its checkout over ssh; required when a machine has a `toolTarget`. */
+  remoteTools?: (target: SshTarget) => CustomTool[],
 ): DelegationPort {
   const runner = createCloudRunner({ repo: settings.toolRoot, provider })
   return {
@@ -116,13 +122,17 @@ export function cloudWorkerPort(
       const id = `cloud-${randomBytes(4).toString('hex')}`
       let result: DelegationResult | undefined
       const outcome = await runner.run(id, async (machine) => {
-        result = await runWorker(
-          coderTools(settings, machine.path, readOnlyTools),
-          task as TurnMessage,
-          options?.signal,
-        )
+        let tools: CustomTool[]
+        if (machine.toolTarget === undefined) tools = coderTools(settings, machine.path, readOnlyTools)
+        else if (remoteTools !== undefined) tools = remoteTools(machine.toolTarget)
+        else {
+          throw new LoopClawConfigError(`cloud worker ${id}: the checkout is on ${machine.toolTarget.host}, and this port was built without the tools that act there`, {
+            variable: 'LOOPCLAW_CLOUD_SSH_HOST',
+          })
+        }
+        result = await runWorker(tools, task as TurnMessage, options?.signal)
       })
-      const note = `\n\n[cloud worker ${id}: ${outcome.committed ? `commit on branch ${outcome.branch}` : 'no changes to commit'}; ${outcome.recipe ? `environment ${outcome.recipe}; ` : ''}machine torn down]`
+      const note = `\n\n[cloud worker ${id}${settings.cloudSsh === undefined ? '' : ` on ${settings.cloudSsh.host}`}: ${outcome.committed ? `commit on branch ${outcome.branch}` : 'no changes to commit'}; ${outcome.recipe ? `environment ${outcome.recipe}; ` : ''}machine torn down]`
       return { ...(result as DelegationResult), response: (result as DelegationResult).response + note }
     },
   }

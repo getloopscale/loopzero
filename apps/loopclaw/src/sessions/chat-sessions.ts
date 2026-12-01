@@ -40,7 +40,8 @@ import type { AgentToolOptions } from '../tools/tool-registry.js'
 import { discoverWinners } from '../skills/legacy-compat.js'
 import { bundledSkills } from '../skills/registry.js'
 import { SessionRouter } from 'loopzero-gateway'
-import { MAIN_AGENT, readAgentRouter } from '../routing/routing-env.js'
+import { envForAgent, readAgentSettings } from '../routing/agent-settings.js'
+import { MAIN_AGENT, readAgentRouter, routeInputOf } from '../routing/routing-env.js'
 import { workerPlacements, workerSessionAgent, type WorkerDispatch } from './worker-sessions.js'
 import { Generations } from './generations.js'
 import type { ThinkingLevel } from '../agent/create-agent.js'
@@ -57,7 +58,7 @@ export interface ChatSessionsOptions {
   /** Plugins every session agent is opened with (B-572: the exec approval gate), read when an agent opens. */
   readonly plugins?: () => readonly Plugin[]
   /** The tools and plugins a session opened for `event` holds (a tool profile); absent or undefined: none. */
-  readonly toolsFor?: (event: MessageEvent) => AgentToolOptions | undefined
+  readonly toolsFor?: (event: MessageEvent, agent: string) => AgentToolOptions | undefined
   /** The session tools of an owner's direct-chat session (`LOOPCLAW_SESSION_TOOLS`), read when its agent opens. */
   readonly sessionTools?: (key: string, event: MessageEvent) => readonly CustomTool[]
   /** More tools an owner's direct-chat session holds (the research jobs that report back to that chat), read when its agent opens. */
@@ -145,6 +146,8 @@ export function chatSessions(options: ChatSessionsOptions): {
 } {
   const settings = options.sessionSettings ?? readSessionSettings(options.env, statSync)
   const agentRouter = readAgentRouter(options.env, settings.workspace)
+  // OC-81: each agent's own model and tool profile; a bad setting refuses the start.
+  const agentSettings = readAgentSettings(options.env)
   // OC-134: the agents whose turns run whole on a paired worker; a bad setting refuses the start.
   const placements = workerPlacements(options.env, options.workerHub)
   // Read once at start (OC-124); a refused file refuses the start.
@@ -157,7 +160,7 @@ export function chatSessions(options: ChatSessionsOptions): {
     agentRouter === undefined
       ? baseRouter
       : new SessionRouter((event) => {
-          const agent = agentRouter.route({ platform: event.platform, peer: event.sender.id }).id
+          const agent = agentRouter.route(routeInputOf(event)).id
           return `${baseRouter.resolveAgentId(event)}${agent === MAIN_AGENT ? '' : `-as-${agent}`}`
         })
   const incognito = isIncognito(options.env)
@@ -256,20 +259,23 @@ export function chatSessions(options: ChatSessionsOptions): {
     return done
   }
   const container = new Container()
+  /** The environment the answering agent's sessions read: its own model when `LOOPCLAW_AGENT_MODELS` names one. */
+  const envOf = (event: MessageEvent) => envForAgent(options.env, agentSettings.get(agentRouter?.route(routeInputOf(event)).id ?? MAIN_AGENT))
   const optionsFor = (event: MessageEvent): AgentOptions => {
     // A bound peer or platform is answered by its own agent: that agent's workspace and persona.
-    const routed = agentRouter?.route({ platform: event.platform, peer: event.sender.id })
+    const routed = agentRouter?.route(routeInputOf(event))
     const workspace = routed?.workspace ?? settings.workspace
     const personal = personalLibraryOf?.(event)
-    const own = sessionAgentOptions(options.env, workspace, personal === undefined ? [] : [personal.skillsDir])
+    const agent = routed?.id ?? MAIN_AGENT
+    const own = sessionAgentOptions(envForAgent(options.env, agentSettings.get(agent)), workspace, personal === undefined ? [] : [personal.skillsDir])
     // The shared guidance of the agent that answers (OC-124), around its own persona.
-    const persona = { ...own, systemPrompt: withAgentGuidance(guidance, own.systemPrompt, routed?.id ?? MAIN_AGENT) }
+    const persona = { ...own, systemPrompt: withAgentGuidance(guidance, own.systemPrompt, agent) }
     const context = options.contextFor?.(router.resolveAgentId(event))
     const base =
       context === undefined
         ? persona
         : { ...persona, systemPrompt: [persona.systemPrompt, context].filter((part) => part !== undefined && part !== '').join('\n\n') }
-    const profiled = options.toolsFor?.(event)
+    const profiled = options.toolsFor?.(event, agent)
     const plugins = [...(options.plugins?.() ?? []), ...(profiled?.plugins ?? [])]
     const withPlugins =
       plugins.length === 0 ? base : { ...base, plugins: [...(base.plugins ?? []), ...plugins] }
@@ -302,7 +308,7 @@ export function chatSessions(options: ChatSessionsOptions): {
   // `shell` withholding and memory off hold whatever `optionsFor` returns (B-377 option A). Only
   // those keys are re-pinned, `local` merged so the session's cwd and the hook gate both hold (B-397).
   const openSession = async (id: string, event: MessageEvent): Promise<SessionAgent> => {
-    const placed = placements.get(agentRouter?.route({ platform: event.platform, peer: event.sender.id }).id ?? MAIN_AGENT)
+    const placed = placements.get(agentRouter?.route(routeInputOf(event)).id ?? MAIN_AGENT)
     // The worker keeps this session's conversation and persona; nothing of the local agent opens here.
     if (placed !== undefined && options.workerHub !== undefined) return workerSessionAgent(options.workerHub, placed, id)
     const sessionOptions = optionsFor(event)
@@ -329,7 +335,8 @@ export function chatSessions(options: ChatSessionsOptions): {
     ]
     const backendOptions = (await memory?.agentOptions()) ?? {}
     const build = (agentId: string, extra: AgentOptions): Promise<SessionAgent> =>
-      createChannelAgentFactory<SessionAgent>(options.env, (channel) =>
+      // The channel's protected options carry the model, so they are read with the agent's own (OC-81).
+      createChannelAgentFactory<SessionAgent>(envOf(event), (channel) =>
         open(agentId, {
           ...sessionOptions,
           ...backendOptions,

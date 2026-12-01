@@ -229,6 +229,7 @@ export {
   prepareWorkspace,
   WorkspaceRecipeError,
   type RecipeExec,
+  type WorkspaceFiles,
   type WorkspaceRecipe,
 } from './prepare-workspace.js'
 
@@ -243,6 +244,11 @@ export {
   type ToolCallVeto,
 } from './tool-hooks-plugin.js'
 export { createProvenanceGuard, type ProvenanceGuardOptions } from './provenance-guard.js'
+export {
+  createToolLoopGuard,
+  type ToolLoopDetection,
+  type ToolLoopGuardOptions,
+} from './tool-loop-guard.js'
 export { createPermissionsPlugin } from './permissions-plugin.js'
 export type { PermissionsPluginOptions } from './permissions-plugin.js'
 

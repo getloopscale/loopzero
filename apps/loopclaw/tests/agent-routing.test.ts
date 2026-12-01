@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { createAgentRouter } from '../src/routing/routing-env.js'
+import { createAgentRouter, readAgentRouter } from '../src/routing/routing-env.js'
 import { createWorktreeRunner } from '../src/routing/task-worktree.js'
 
 const config = {
@@ -30,6 +30,29 @@ describe('agent routing', () => {
 
   it('rejects a rule that names an unconfigured agent', () => {
     expect(() => createAgentRouter({ ...config, routes: [{ agent: 'ghost', platform: 'x' }] })).toThrow(/ghost/)
+  })
+
+  it('answers a group message with the agent its channel route names, whoever writes in it (OC-81)', () => {
+    const router = createAgentRouter({ ...config, channelRoutes: [{ agent: 'family', platform: 'slack', peer: 'C-home' }] })
+    expect(router.route({ platform: 'slack', peer: 'bob', channel: { id: 'C-home', type: 'group' } }).id).toBe('family')
+    expect(router.route({ platform: 'slack', peer: 'bob', channel: { id: 'C-other', type: 'group' } }).id).toBe('work')
+  })
+
+  it('leaves a direct message to the sender routes even when its channel id matches a channel route', () => {
+    const router = createAgentRouter({ ...config, channelRoutes: [{ agent: 'family', platform: 'slack', peer: 'D-1' }] })
+    expect(router.route({ platform: 'slack', peer: 'bob', channel: { id: 'D-1', type: 'dm' } }).id).toBe('work')
+  })
+
+  it('rejects a channel route that names an unconfigured agent', () => {
+    expect(() => createAgentRouter({ ...config, channelRoutes: [{ agent: 'ghost', platform: 'slack', peer: 'C' }] })).toThrow(/unconfigured agent: ghost/)
+  })
+
+  it('reads <platform>#<channel>=<agent> from LOOPCLAW_ROUTES and refuses one without a channel', () => {
+    const env = { LOOPCLAW_AGENTS: 'family=/w/family', LOOPCLAW_ROUTES: 'discord#123=family' }
+    const router = readAgentRouter(env, '/w/main')!
+    expect(router.route({ platform: 'discord', peer: 'u', channel: { id: '123', type: 'group' } }).id).toBe('family')
+    expect(router.route({ platform: 'discord', peer: 'u', channel: { id: '123', type: 'dm' } }).id).toBe('main')
+    expect(() => readAgentRouter({ ...env, LOOPCLAW_ROUTES: 'discord#=family' }, '/w/main')).toThrow(/<platform>#<channel>=<agent>/)
   })
 })
 

@@ -6558,6 +6558,24 @@
             "dist/bridge-entry-<hash>.d.ts#ToolCallVetoPort": "type ToolCallVetoPort = (name: string, args: Record<string, unknown>) => string | undefined;"
           }
         },
+        "ToolLoopDetection": {
+          "tier": "stable",
+          "declaration": "type ToolLoopDetection = {\n    readonly kind: 'argument_churn';\n    readonly tool: string;\n    readonly calls: number;\n    readonly distinctArguments: number;\n    readonly runId: string;\n} | {\n    readonly kind: 'no_progress';\n    readonly tool: string;\n    readonly calls: number;\n    readonly runId: string;\n};",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ToolLoopGuardOptions": {
+          "tier": "stable",
+          "declaration": "interface ToolLoopGuardOptions {\n    readonly argumentChurnLimit?: number | false;\n    readonly noProgressLimit?: number | false;\n    readonly message?: (detection: ToolLoopDetection) => string;\n    readonly onDetect?: (detection: ToolLoopDetection) => void;\n    readonly runs?: number;\n    readonly batchWaitMs?: number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/bridge-entry-<hash>.d.ts#ToolLoopDetection"],
+          "internals": {
+            "dist/bridge-entry-<hash>.d.ts#ToolLoopDetection": "type ToolLoopDetection = {\n    readonly kind: 'argument_churn';\n    readonly tool: string;\n    readonly calls: number;\n    readonly distinctArguments: number;\n    readonly runId: string;\n} | {\n    readonly kind: 'no_progress';\n    readonly tool: string;\n    readonly calls: number;\n    readonly runId: string;\n};"
+          }
+        },
         "ToolOptions": {
           "tier": "stable",
           "declaration": "interface ToolOptions {\n    name: string;\n    description: string;\n    input: z.ZodType;\n    risk?: 'low' | 'medium' | 'high';\n}",
@@ -6806,7 +6824,7 @@
         },
         "Toolset": {
           "tier": "stable",
-          "declaration": "declare class Toolset<T extends NamedTool> {\n    #private;\n    private constructor();\n    static from<T extends NamedTool>(tools: readonly T[], profiles?: Readonly<Record<string, readonly string[]>>): Toolset<T>;\n    profileNames(): readonly string[];\n    narrow(profile: string): Toolset<T>;\n    get(name: string): T;\n    resolve(names: readonly string[]): readonly T[];\n    names(): readonly string[];\n    all(): readonly T[];\n}",
+          "declaration": "declare class Toolset<T extends NamedTool> {\n    #private;\n    private constructor();\n    static from<T extends NamedTool>(tools: readonly T[], profiles?: Readonly<Record<string, readonly string[]>>): Toolset<T>;\n    profileNames(): readonly string[];\n    narrow(profile: string): Toolset<T>;\n    without(names: readonly string[]): Toolset<T>;\n    get(name: string): T;\n    resolve(names: readonly string[]): readonly T[];\n    names(): readonly string[];\n    all(): readonly T[];\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": ["dist/toolset-<hash>.d.ts#NamedTool"],
@@ -7079,6 +7097,14 @@
             "dist/types-<hash>.d.ts#RelevanceStrategy": "type RelevanceStrategy = 'git-history' | 'import-graph' | 'semantic' | 'manual';",
             "dist/types-<hash>.d.ts#TimeoutAction": "type TimeoutAction = 'abort' | 'proceed' | 'retry';"
           }
+        },
+        "WorkspaceFiles": {
+          "tier": "stable",
+          "declaration": "interface WorkspaceFiles {\n    exists(path: string): Promise<boolean>;\n    readText(path: string): Promise<string>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
         },
         "WorkspaceProvider": {
           "tier": "stable",
@@ -7976,15 +8002,15 @@
         },
         "createProvenanceGuard": {
           "tier": "stable",
-          "declaration": "declare function createProvenanceGuard(options?: ProvenanceGuardOptions): GeneralPlugin;",
+          "declaration": "declare function createProvenanceGuard(options?: ProvenanceGuardOptions): GeneralPlugin$1;",
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/bridge-entry-<hash>.d.ts#GeneralPlugin",
+            "dist/bridge-entry-<hash>.d.ts#GeneralPlugin$1",
             "dist/bridge-entry-<hash>.d.ts#ProvenanceGuardOptions"
           ],
           "internals": {
-            "dist/bridge-entry-<hash>.d.ts#GeneralPlugin": "type GeneralPlugin = Extract<Plugin, {\n    kind: 'general';\n}>;",
+            "dist/bridge-entry-<hash>.d.ts#GeneralPlugin$1": "type GeneralPlugin$1 = Extract<Plugin, {\n    kind: 'general';\n}>;",
             "dist/bridge-entry-<hash>.d.ts#ProvenanceGuardOptions": "interface ProvenanceGuardOptions {\n    readonly untrustedSources?: readonly string[] | ((toolName: string) => boolean);\n    readonly minRun?: number;\n    readonly keep?: number;\n    readonly message?: (toolName: string, run: string) => string;\n}"
           }
         },
@@ -8156,6 +8182,22 @@
             "dist/bridge-entry-<hash>.d.ts#ToolArgsValidator": "type ToolArgsValidator = (tool: CustomTool, args: Record<string, unknown>) => string | undefined;",
             "dist/bridge-entry-<hash>.d.ts#ToolCallVetoPort": "type ToolCallVetoPort = (name: string, args: Record<string, unknown>) => string | undefined;",
             "dist/bridge-entry-<hash>.d.ts#ToolInvokeRouteOptions": "interface ToolInvokeRouteOptions {\n    readonly tools: readonly CustomTool[];\n    readonly veto?: ToolCallVetoPort;\n    readonly validate?: ToolArgsValidator | false;\n}"
+          }
+        },
+        "createToolLoopGuard": {
+          "tier": "stable",
+          "declaration": "declare function createToolLoopGuard(options?: ToolLoopGuardOptions): GeneralPlugin;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/bridge-entry-<hash>.d.ts#GeneralPlugin",
+            "dist/bridge-entry-<hash>.d.ts#ToolLoopDetection",
+            "dist/bridge-entry-<hash>.d.ts#ToolLoopGuardOptions"
+          ],
+          "internals": {
+            "dist/bridge-entry-<hash>.d.ts#GeneralPlugin": "type GeneralPlugin = Extract<Plugin, {\n    kind: 'general';\n}>;",
+            "dist/bridge-entry-<hash>.d.ts#ToolLoopDetection": "type ToolLoopDetection = {\n    readonly kind: 'argument_churn';\n    readonly tool: string;\n    readonly calls: number;\n    readonly distinctArguments: number;\n    readonly runId: string;\n} | {\n    readonly kind: 'no_progress';\n    readonly tool: string;\n    readonly calls: number;\n    readonly runId: string;\n};",
+            "dist/bridge-entry-<hash>.d.ts#ToolLoopGuardOptions": "interface ToolLoopGuardOptions {\n    readonly argumentChurnLimit?: number | false;\n    readonly noProgressLimit?: number | false;\n    readonly message?: (detection: ToolLoopDetection) => string;\n    readonly onDetect?: (detection: ToolLoopDetection) => void;\n    readonly runs?: number;\n    readonly batchWaitMs?: number;\n}"
           }
         },
         "createToolSeen": {
@@ -8612,12 +8654,16 @@
         },
         "detectWorkspaceRecipe": {
           "tier": "stable",
-          "declaration": "declare function detectWorkspaceRecipe(root: string, options?: {\n    setupScripts?: readonly string[];\n}): Promise<WorkspaceRecipe | undefined>;",
+          "declaration": "declare function detectWorkspaceRecipe(root: string, options?: {\n    setupScripts?: readonly string[];\n    files?: WorkspaceFiles;\n}): Promise<WorkspaceRecipe | undefined>;",
           "runtime": true,
           "deprecatedSince": null,
-          "references": ["dist/bridge-entry-<hash>.d.ts#WorkspaceRecipe"],
+          "references": [
+            "dist/prepare-workspace-<hash>.d.ts#WorkspaceFiles",
+            "dist/prepare-workspace-<hash>.d.ts#WorkspaceRecipe"
+          ],
           "internals": {
-            "dist/bridge-entry-<hash>.d.ts#WorkspaceRecipe": "interface WorkspaceRecipe {\n    readonly kind: 'devcontainer' | 'setup-script' | 'lockfile';\n    readonly source: string;\n    readonly steps: readonly {\n        readonly stage: string;\n        readonly commands: readonly (string | string[])[];\n    }[];\n}"
+            "dist/prepare-workspace-<hash>.d.ts#WorkspaceFiles": "interface WorkspaceFiles {\n    exists(path: string): Promise<boolean>;\n    readText(path: string): Promise<string>;\n}",
+            "dist/prepare-workspace-<hash>.d.ts#WorkspaceRecipe": "interface WorkspaceRecipe {\n    readonly kind: 'devcontainer' | 'setup-script' | 'lockfile';\n    readonly source: string;\n    readonly steps: readonly {\n        readonly stage: string;\n        readonly commands: readonly (string | string[])[];\n    }[];\n}"
           }
         },
         "discoverSubagents": {
@@ -9788,16 +9834,18 @@
         },
         "prepareWorkspace": {
           "tier": "stable",
-          "declaration": "declare function prepareWorkspace(path: string, options?: {\n    exec?: RecipeExec;\n    setupScripts?: readonly string[];\n    timeoutMs?: number;\n}): Promise<WorkspaceRecipe | undefined>;",
+          "declaration": "declare function prepareWorkspace(path: string, options?: {\n    exec?: RecipeExec;\n    setupScripts?: readonly string[];\n    timeoutMs?: number;\n    files?: WorkspaceFiles;\n}): Promise<WorkspaceRecipe | undefined>;",
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/bridge-entry-<hash>.d.ts#RecipeExec",
-            "dist/bridge-entry-<hash>.d.ts#WorkspaceRecipe"
+            "dist/prepare-workspace-<hash>.d.ts#RecipeExec",
+            "dist/prepare-workspace-<hash>.d.ts#WorkspaceFiles",
+            "dist/prepare-workspace-<hash>.d.ts#WorkspaceRecipe"
           ],
           "internals": {
-            "dist/bridge-entry-<hash>.d.ts#RecipeExec": "type RecipeExec = (command: string | string[], cwd: string, signal?: AbortSignal) => Promise<void>;",
-            "dist/bridge-entry-<hash>.d.ts#WorkspaceRecipe": "interface WorkspaceRecipe {\n    readonly kind: 'devcontainer' | 'setup-script' | 'lockfile';\n    readonly source: string;\n    readonly steps: readonly {\n        readonly stage: string;\n        readonly commands: readonly (string | string[])[];\n    }[];\n}"
+            "dist/prepare-workspace-<hash>.d.ts#RecipeExec": "type RecipeExec = (command: string | string[], cwd: string, signal?: AbortSignal) => Promise<void>;",
+            "dist/prepare-workspace-<hash>.d.ts#WorkspaceFiles": "interface WorkspaceFiles {\n    exists(path: string): Promise<boolean>;\n    readText(path: string): Promise<string>;\n}",
+            "dist/prepare-workspace-<hash>.d.ts#WorkspaceRecipe": "interface WorkspaceRecipe {\n    readonly kind: 'devcontainer' | 'setup-script' | 'lockfile';\n    readonly source: string;\n    readonly steps: readonly {\n        readonly stage: string;\n        readonly commands: readonly (string | string[])[];\n    }[];\n}"
           }
         },
         "presentUIMessageStream": {
@@ -15340,6 +15388,24 @@
             "dist/bridge-entry-<hash>.d.ts#ToolCallVetoPort": "type ToolCallVetoPort = (name: string, args: Record<string, unknown>) => string | undefined;"
           }
         },
+        "ToolLoopDetection": {
+          "tier": "stable",
+          "declaration": "type ToolLoopDetection = {\n    readonly kind: 'argument_churn';\n    readonly tool: string;\n    readonly calls: number;\n    readonly distinctArguments: number;\n    readonly runId: string;\n} | {\n    readonly kind: 'no_progress';\n    readonly tool: string;\n    readonly calls: number;\n    readonly runId: string;\n};",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ToolLoopGuardOptions": {
+          "tier": "stable",
+          "declaration": "interface ToolLoopGuardOptions {\n    readonly argumentChurnLimit?: number | false;\n    readonly noProgressLimit?: number | false;\n    readonly message?: (detection: ToolLoopDetection) => string;\n    readonly onDetect?: (detection: ToolLoopDetection) => void;\n    readonly runs?: number;\n    readonly batchWaitMs?: number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/bridge-entry-<hash>.d.ts#ToolLoopDetection"],
+          "internals": {
+            "dist/bridge-entry-<hash>.d.ts#ToolLoopDetection": "type ToolLoopDetection = {\n    readonly kind: 'argument_churn';\n    readonly tool: string;\n    readonly calls: number;\n    readonly distinctArguments: number;\n    readonly runId: string;\n} | {\n    readonly kind: 'no_progress';\n    readonly tool: string;\n    readonly calls: number;\n    readonly runId: string;\n};"
+          }
+        },
         "ToolResultEvent": {
           "tier": "stable",
           "declaration": "type ToolResultEvent = {\n    type: 'tool_result';\n    callId: string;\n    toolName: string;\n    output: string;\n    durationMs: number;\n    isError: boolean;\n    refusal?: ToolRefusal;\n};",
@@ -15408,6 +15474,14 @@
           "tier": "stable",
           "declaration": "WRITE_SCOPED_TOOLS: ReadonlySet<string>",
           "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "WorkspaceFiles": {
+          "tier": "stable",
+          "declaration": "interface WorkspaceFiles {\n    exists(path: string): Promise<boolean>;\n    readText(path: string): Promise<string>;\n}",
+          "runtime": false,
           "deprecatedSince": null,
           "references": [],
           "internals": {}
@@ -16026,15 +16100,15 @@
         },
         "createProvenanceGuard": {
           "tier": "stable",
-          "declaration": "declare function createProvenanceGuard(options?: ProvenanceGuardOptions): GeneralPlugin;",
+          "declaration": "declare function createProvenanceGuard(options?: ProvenanceGuardOptions): GeneralPlugin$1;",
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/bridge-entry-<hash>.d.ts#GeneralPlugin",
+            "dist/bridge-entry-<hash>.d.ts#GeneralPlugin$1",
             "dist/bridge-entry-<hash>.d.ts#ProvenanceGuardOptions"
           ],
           "internals": {
-            "dist/bridge-entry-<hash>.d.ts#GeneralPlugin": "type GeneralPlugin = Extract<Plugin, {\n    kind: 'general';\n}>;",
+            "dist/bridge-entry-<hash>.d.ts#GeneralPlugin$1": "type GeneralPlugin$1 = Extract<Plugin, {\n    kind: 'general';\n}>;",
             "dist/bridge-entry-<hash>.d.ts#ProvenanceGuardOptions": "interface ProvenanceGuardOptions {\n    readonly untrustedSources?: readonly string[] | ((toolName: string) => boolean);\n    readonly minRun?: number;\n    readonly keep?: number;\n    readonly message?: (toolName: string, run: string) => string;\n}"
           }
         },
@@ -16206,6 +16280,22 @@
             "dist/bridge-entry-<hash>.d.ts#ToolArgsValidator": "type ToolArgsValidator = (tool: CustomTool, args: Record<string, unknown>) => string | undefined;",
             "dist/bridge-entry-<hash>.d.ts#ToolCallVetoPort": "type ToolCallVetoPort = (name: string, args: Record<string, unknown>) => string | undefined;",
             "dist/bridge-entry-<hash>.d.ts#ToolInvokeRouteOptions": "interface ToolInvokeRouteOptions {\n    readonly tools: readonly CustomTool[];\n    readonly veto?: ToolCallVetoPort;\n    readonly validate?: ToolArgsValidator | false;\n}"
+          }
+        },
+        "createToolLoopGuard": {
+          "tier": "stable",
+          "declaration": "declare function createToolLoopGuard(options?: ToolLoopGuardOptions): GeneralPlugin;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/bridge-entry-<hash>.d.ts#GeneralPlugin",
+            "dist/bridge-entry-<hash>.d.ts#ToolLoopDetection",
+            "dist/bridge-entry-<hash>.d.ts#ToolLoopGuardOptions"
+          ],
+          "internals": {
+            "dist/bridge-entry-<hash>.d.ts#GeneralPlugin": "type GeneralPlugin = Extract<Plugin, {\n    kind: 'general';\n}>;",
+            "dist/bridge-entry-<hash>.d.ts#ToolLoopDetection": "type ToolLoopDetection = {\n    readonly kind: 'argument_churn';\n    readonly tool: string;\n    readonly calls: number;\n    readonly distinctArguments: number;\n    readonly runId: string;\n} | {\n    readonly kind: 'no_progress';\n    readonly tool: string;\n    readonly calls: number;\n    readonly runId: string;\n};",
+            "dist/bridge-entry-<hash>.d.ts#ToolLoopGuardOptions": "interface ToolLoopGuardOptions {\n    readonly argumentChurnLimit?: number | false;\n    readonly noProgressLimit?: number | false;\n    readonly message?: (detection: ToolLoopDetection) => string;\n    readonly onDetect?: (detection: ToolLoopDetection) => void;\n    readonly runs?: number;\n    readonly batchWaitMs?: number;\n}"
           }
         },
         "createToolSeen": {
@@ -16582,12 +16672,16 @@
         },
         "detectWorkspaceRecipe": {
           "tier": "stable",
-          "declaration": "declare function detectWorkspaceRecipe(root: string, options?: {\n    setupScripts?: readonly string[];\n}): Promise<WorkspaceRecipe | undefined>;",
+          "declaration": "declare function detectWorkspaceRecipe(root: string, options?: {\n    setupScripts?: readonly string[];\n    files?: WorkspaceFiles;\n}): Promise<WorkspaceRecipe | undefined>;",
           "runtime": true,
           "deprecatedSince": null,
-          "references": ["dist/bridge-entry-<hash>.d.ts#WorkspaceRecipe"],
+          "references": [
+            "dist/prepare-workspace-<hash>.d.ts#WorkspaceFiles",
+            "dist/prepare-workspace-<hash>.d.ts#WorkspaceRecipe"
+          ],
           "internals": {
-            "dist/bridge-entry-<hash>.d.ts#WorkspaceRecipe": "interface WorkspaceRecipe {\n    readonly kind: 'devcontainer' | 'setup-script' | 'lockfile';\n    readonly source: string;\n    readonly steps: readonly {\n        readonly stage: string;\n        readonly commands: readonly (string | string[])[];\n    }[];\n}"
+            "dist/prepare-workspace-<hash>.d.ts#WorkspaceFiles": "interface WorkspaceFiles {\n    exists(path: string): Promise<boolean>;\n    readText(path: string): Promise<string>;\n}",
+            "dist/prepare-workspace-<hash>.d.ts#WorkspaceRecipe": "interface WorkspaceRecipe {\n    readonly kind: 'devcontainer' | 'setup-script' | 'lockfile';\n    readonly source: string;\n    readonly steps: readonly {\n        readonly stage: string;\n        readonly commands: readonly (string | string[])[];\n    }[];\n}"
           }
         },
         "extractThinkTagStream": {
@@ -17514,16 +17608,18 @@
         },
         "prepareWorkspace": {
           "tier": "stable",
-          "declaration": "declare function prepareWorkspace(path: string, options?: {\n    exec?: RecipeExec;\n    setupScripts?: readonly string[];\n    timeoutMs?: number;\n}): Promise<WorkspaceRecipe | undefined>;",
+          "declaration": "declare function prepareWorkspace(path: string, options?: {\n    exec?: RecipeExec;\n    setupScripts?: readonly string[];\n    timeoutMs?: number;\n    files?: WorkspaceFiles;\n}): Promise<WorkspaceRecipe | undefined>;",
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/bridge-entry-<hash>.d.ts#RecipeExec",
-            "dist/bridge-entry-<hash>.d.ts#WorkspaceRecipe"
+            "dist/prepare-workspace-<hash>.d.ts#RecipeExec",
+            "dist/prepare-workspace-<hash>.d.ts#WorkspaceFiles",
+            "dist/prepare-workspace-<hash>.d.ts#WorkspaceRecipe"
           ],
           "internals": {
-            "dist/bridge-entry-<hash>.d.ts#RecipeExec": "type RecipeExec = (command: string | string[], cwd: string, signal?: AbortSignal) => Promise<void>;",
-            "dist/bridge-entry-<hash>.d.ts#WorkspaceRecipe": "interface WorkspaceRecipe {\n    readonly kind: 'devcontainer' | 'setup-script' | 'lockfile';\n    readonly source: string;\n    readonly steps: readonly {\n        readonly stage: string;\n        readonly commands: readonly (string | string[])[];\n    }[];\n}"
+            "dist/prepare-workspace-<hash>.d.ts#RecipeExec": "type RecipeExec = (command: string | string[], cwd: string, signal?: AbortSignal) => Promise<void>;",
+            "dist/prepare-workspace-<hash>.d.ts#WorkspaceFiles": "interface WorkspaceFiles {\n    exists(path: string): Promise<boolean>;\n    readText(path: string): Promise<string>;\n}",
+            "dist/prepare-workspace-<hash>.d.ts#WorkspaceRecipe": "interface WorkspaceRecipe {\n    readonly kind: 'devcontainer' | 'setup-script' | 'lockfile';\n    readonly source: string;\n    readonly steps: readonly {\n        readonly stage: string;\n        readonly commands: readonly (string | string[])[];\n    }[];\n}"
           }
         },
         "presentUIMessageStream": {
@@ -25370,7 +25466,7 @@
           "internals": {
             "dist/agent-compiler-<hash>.d.ts#OffTool": "interface OffTool {\n    readonly name: string;\n    readonly reason: string;\n}",
             "dist/toolset-<hash>.d.ts#NamedTool": "interface NamedTool {\n    readonly name: string;\n}",
-            "dist/toolset-<hash>.d.ts#Toolset": "declare class Toolset<T extends NamedTool> {\n    #private;\n    private constructor();\n    static from<T extends NamedTool>(tools: readonly T[], profiles?: Readonly<Record<string, readonly string[]>>): Toolset<T>;\n    profileNames(): readonly string[];\n    narrow(profile: string): Toolset<T>;\n    get(name: string): T;\n    resolve(names: readonly string[]): readonly T[];\n    names(): readonly string[];\n    all(): readonly T[];\n}"
+            "dist/toolset-<hash>.d.ts#Toolset": "declare class Toolset<T extends NamedTool> {\n    #private;\n    private constructor();\n    static from<T extends NamedTool>(tools: readonly T[], profiles?: Readonly<Record<string, readonly string[]>>): Toolset<T>;\n    profileNames(): readonly string[];\n    narrow(profile: string): Toolset<T>;\n    without(names: readonly string[]): Toolset<T>;\n    get(name: string): T;\n    resolve(names: readonly string[]): readonly T[];\n    names(): readonly string[];\n    all(): readonly T[];\n}"
           }
         },
         "ChangedPathsOptions": {
@@ -25614,7 +25710,7 @@
             "dist/tool-scope-<hash>.d.ts#ToolFactory": "type ToolFactory<TOptions, TTool> = (options: TOptions) => TTool;",
             "dist/tool-scope-<hash>.d.ts#ToolScope": "interface ToolScope extends ScopeFields {\n    readonly policy: SandboxWritePolicy;\n    readonly protectedPaths: readonly string[];\n    bind<TOptions extends ScopedOptions, TTool>(factory: ToolFactory<TOptions, TTool>): (overrides?: Overrides<TOptions>) => TTool;\n}",
             "dist/toolset-<hash>.d.ts#NamedTool": "interface NamedTool {\n    readonly name: string;\n}",
-            "dist/toolset-<hash>.d.ts#Toolset": "declare class Toolset<T extends NamedTool> {\n    #private;\n    private constructor();\n    static from<T extends NamedTool>(tools: readonly T[], profiles?: Readonly<Record<string, readonly string[]>>): Toolset<T>;\n    profileNames(): readonly string[];\n    narrow(profile: string): Toolset<T>;\n    get(name: string): T;\n    resolve(names: readonly string[]): readonly T[];\n    names(): readonly string[];\n    all(): readonly T[];\n}"
+            "dist/toolset-<hash>.d.ts#Toolset": "declare class Toolset<T extends NamedTool> {\n    #private;\n    private constructor();\n    static from<T extends NamedTool>(tools: readonly T[], profiles?: Readonly<Record<string, readonly string[]>>): Toolset<T>;\n    profileNames(): readonly string[];\n    narrow(profile: string): Toolset<T>;\n    without(names: readonly string[]): Toolset<T>;\n    get(name: string): T;\n    resolve(names: readonly string[]): readonly T[];\n    names(): readonly string[];\n    all(): readonly T[];\n}"
           }
         },
         "assistantWorkerTools": {
@@ -26406,6 +26502,16 @@
           "references": [],
           "internals": {}
         },
+        "OpenSshCheckoutOptions": {
+          "tier": "stable",
+          "declaration": "interface OpenSshCheckoutOptions {\n    readonly id: string;\n    readonly bundle: Buffer;\n    readonly author?: {\n        readonly name: string;\n        readonly email: string;\n    };\n    readonly spawn?: SshSpawn;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/sandbox-backends.d.ts#SshSpawn"],
+          "internals": {
+            "dist/sandbox-backends.d.ts#SshSpawn": "type SshSpawn = (command: string, args: readonly string[], options: SpawnOptions) => ChildProcess;"
+          }
+        },
         "PodmanCommandError": {
           "tier": "stable",
           "declaration": "declare class PodmanCommandError extends LoopZeroAgentError {\n    readonly name = \"PodmanCommandError\";\n    readonly code: \"sandbox_podman_error\";\n    readonly subcommand: string;\n    readonly exitCode: number | null;\n    readonly stderr: string;\n    constructor(subcommand: string, exitCode: number | null, stderr: string, timedOut?: boolean);\n}",
@@ -26483,6 +26589,28 @@
         "SpawnOptions": {
           "tier": "stable",
           "declaration": "",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SshCheckout": {
+          "tier": "stable",
+          "declaration": "interface SshCheckout {\n    readonly path: string;\n    readonly target: SshTarget;\n    git(args: readonly string[]): Promise<string>;\n    exportBundle(): Promise<Buffer>;\n    prepareEnvironment(options?: {\n        readonly setupScripts?: readonly string[];\n        readonly timeoutMs?: number;\n    }): Promise<WorkspaceRecipe | undefined>;\n    dispose(): Promise<void>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/prepare-workspace-<hash>.d.ts#WorkspaceRecipe",
+            "dist/sandbox-backends.d.ts#SshTarget"
+          ],
+          "internals": {
+            "dist/prepare-workspace-<hash>.d.ts#WorkspaceRecipe": "interface WorkspaceRecipe {\n    readonly kind: 'devcontainer' | 'setup-script' | 'lockfile';\n    readonly source: string;\n    readonly steps: readonly {\n        readonly stage: string;\n        readonly commands: readonly (string | string[])[];\n    }[];\n}",
+            "dist/sandbox-backends.d.ts#SshTarget": "interface SshTarget {\n    readonly host: string;\n    readonly user: string;\n    readonly port?: number;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile?: string;\n    readonly connectTimeoutSeconds?: number;\n    readonly sshBin?: string;\n}"
+          }
+        },
+        "SshCheckoutError": {
+          "tier": "stable",
+          "declaration": "declare class SshCheckoutError extends LoopZeroAgentError {\n    readonly step: 'provision' | 'git' | 'export' | 'dispose';\n    readonly exitCode: number | null;\n    readonly name = \"SshCheckoutError\";\n    constructor(message: string, step: 'provision' | 'git' | 'export' | 'dispose', exitCode: number | null);\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -26643,6 +26771,26 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "openSshCheckout": {
+          "tier": "stable",
+          "declaration": "declare function openSshCheckout(target: SshTarget, options: OpenSshCheckoutOptions): Promise<SshCheckout>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/prepare-workspace-<hash>.d.ts#WorkspaceRecipe",
+            "dist/sandbox-backends.d.ts#OpenSshCheckoutOptions",
+            "dist/sandbox-backends.d.ts#SshCheckout",
+            "dist/sandbox-backends.d.ts#SshSpawn",
+            "dist/sandbox-backends.d.ts#SshTarget"
+          ],
+          "internals": {
+            "dist/prepare-workspace-<hash>.d.ts#WorkspaceRecipe": "interface WorkspaceRecipe {\n    readonly kind: 'devcontainer' | 'setup-script' | 'lockfile';\n    readonly source: string;\n    readonly steps: readonly {\n        readonly stage: string;\n        readonly commands: readonly (string | string[])[];\n    }[];\n}",
+            "dist/sandbox-backends.d.ts#OpenSshCheckoutOptions": "interface OpenSshCheckoutOptions {\n    readonly id: string;\n    readonly bundle: Buffer;\n    readonly author?: {\n        readonly name: string;\n        readonly email: string;\n    };\n    readonly spawn?: SshSpawn;\n}",
+            "dist/sandbox-backends.d.ts#SshCheckout": "interface SshCheckout {\n    readonly path: string;\n    readonly target: SshTarget;\n    git(args: readonly string[]): Promise<string>;\n    exportBundle(): Promise<Buffer>;\n    prepareEnvironment(options?: {\n        readonly setupScripts?: readonly string[];\n        readonly timeoutMs?: number;\n    }): Promise<WorkspaceRecipe | undefined>;\n    dispose(): Promise<void>;\n}",
+            "dist/sandbox-backends.d.ts#SshSpawn": "type SshSpawn = (command: string, args: readonly string[], options: SpawnOptions) => ChildProcess;",
+            "dist/sandbox-backends.d.ts#SshTarget": "interface SshTarget {\n    readonly host: string;\n    readonly user: string;\n    readonly port?: number;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile?: string;\n    readonly connectTimeoutSeconds?: number;\n    readonly sshBin?: string;\n}"
+          }
         },
         "probeSshTarget": {
           "tier": "stable",

@@ -8,7 +8,7 @@ import { prepareWorkspace, type RecipeExec, type WorkspaceRecipe } from 'loopzer
 
 export type { RecipeExec, WorkspaceRecipe }
 
-const SETUP_SCRIPTS = ['.openclaw/worktree-setup.sh', '.loopclaw/worktree-setup.sh']
+export const SETUP_SCRIPTS: readonly string[] = ['.openclaw/worktree-setup.sh', '.loopclaw/worktree-setup.sh']
 
 /** Detect and run the single recipe for a checkout; resolves to it, or `undefined` when it has none. */
 export function prepareEnvironment(root: string, exec?: RecipeExec): Promise<WorkspaceRecipe | undefined> {

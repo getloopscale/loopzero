@@ -142,6 +142,8 @@ import { type EventSettings, readEventSettings } from './triggers/trigger-settin
 import type { AgentToolOptions } from './tools/tool-registry.js'
 import { withInteractiveShell } from './tools/interactive-shell.js'
 import { profileToolOptions, readToolProfile } from './tools/tool-profiles.js'
+import { readChatToolPolicy } from './tools/tool-policy.js'
+import { readAgentSettings } from './routing/agent-settings.js'
 import {
   checkHostToolsPosture,
   hostToolsProtectedPaths,
@@ -373,6 +375,8 @@ const PAIRING_WAIT_MS = 120_000
 export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
   // First: a bad authorization value stops the start before any adapter is built.
   const policy = options.policy ?? parseAuthorizationPolicy(options.env)
+  // Read before the sessions open, so a bad LOOPCLAW_TOOL_DENY or sender profile refuses the start (OC-79).
+  const toolPolicy = readChatToolPolicy(options.env, (platform, sender) => isPolicyOwner(policy, platform, sender), readAgentSettings(options.env))
   // The chat's exec gate (B-572), built on first use so the chat asker exists by the time a session agent opens.
   let chatGate: Plugin[] | undefined
   // Opened once the chat sessions exist; the sessions read it when an agent opens.
@@ -381,12 +385,14 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
     ...options,
     sessionTools: (key, event) => sessionFeatures?.chatTools(key, event) ?? [],
     contextFor: (key) => sessionFeatures?.contextFor(key),
-    toolsFor: (event) => {
-      const profile = readToolProfile(options.env)
-      if (profile === undefined || options.toolSettings === undefined) return undefined
+    toolsFor: (event, agent) => {
+      if (options.toolSettings === undefined) return undefined
       // Only an owner's direct chat: a group session is shared with senders who may not steer a shell.
       if (event.channel.type !== 'dm' || !isPolicyOwner(policy, event.platform, event.sender.id))
         return undefined
+      // OC-79: the sender's profile, else the answering agent's, else the instance's; less the denied tools and what a claw's manifest leaves out.
+      const profile = toolPolicy.profileFor(event.platform, event.sender.id, agent)
+      if (profile === undefined) return undefined
       const key = chat.keyOf(event)
       // A session moved into a project (`LOOPCLAW_PROJECTS`) has its tools rooted in its checkout.
       const project = sessionFeatures?.projectDirectory(key)
@@ -395,6 +401,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
         project === undefined ? options.toolSettings : toolSettingsForProject(options.toolSettings, options.env, project),
         () => execChat.elevated(key),
         policy.stateDir !== undefined,
+        toolPolicy.denyFor(agent),
       )
     },
     plugins: () => {

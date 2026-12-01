@@ -23,6 +23,15 @@ export type RecipeExec = (
   signal?: AbortSignal,
 ) => Promise<void>
 
+/**
+ * How recipe detection reads the checkout: whether a path exists and a file's text. Default: this
+ * machine's file system. A checkout on another host passes its own, so detection reads it there.
+ */
+export interface WorkspaceFiles {
+  exists(path: string): Promise<boolean>
+  readText(path: string): Promise<string>
+}
+
 /** A recipe command failed (or its devcontainer file was unreadable). The original is the `cause`. */
 export class WorkspaceRecipeError extends LoopZeroAgentError {
   override readonly name = 'WorkspaceRecipeError'
@@ -61,6 +70,8 @@ async function exists(path: string): Promise<boolean> {
     () => false,
   )
 }
+
+const LOCAL_FILES: WorkspaceFiles = { exists, readText: (path) => readFile(path, 'utf8') }
 
 /** Strips comments and trailing commas from JSONC, leaving string contents alone. */
 function stripJsonc(text: string): string {
@@ -118,10 +129,14 @@ function commandsOf(value: unknown, stage: string): (string | string[])[] {
   )
 }
 
-async function devcontainerRecipe(root: string, source: string): Promise<WorkspaceRecipe> {
+async function devcontainerRecipe(
+  root: string,
+  source: string,
+  files: WorkspaceFiles,
+): Promise<WorkspaceRecipe> {
   let config: Record<string, unknown>
   try {
-    config = JSON.parse(stripJsonc(await readFile(join(root, source), 'utf8'))) as Record<
+    config = JSON.parse(stripJsonc(await files.readText(join(root, source)))) as Record<
       string,
       unknown
     >
@@ -152,13 +167,14 @@ async function devcontainerRecipe(root: string, source: string): Promise<Workspa
  */
 export async function detectWorkspaceRecipe(
   root: string,
-  options: { setupScripts?: readonly string[] } = {},
+  options: { setupScripts?: readonly string[]; files?: WorkspaceFiles } = {},
 ): Promise<WorkspaceRecipe | undefined> {
+  const files = options.files ?? LOCAL_FILES
   for (const source of DEVCONTAINER_FILES) {
-    if (await exists(join(root, source))) return devcontainerRecipe(root, source)
+    if (await files.exists(join(root, source))) return devcontainerRecipe(root, source, files)
   }
   for (const source of options.setupScripts ?? []) {
-    if (await exists(join(root, source))) {
+    if (await files.exists(join(root, source))) {
       return {
         kind: 'setup-script',
         source,
@@ -166,9 +182,9 @@ export async function detectWorkspaceRecipe(
       }
     }
   }
-  if (await exists(join(root, 'node_modules'))) return undefined
+  if (await files.exists(join(root, 'node_modules'))) return undefined
   for (const [file, command] of LOCKFILES) {
-    if (await exists(join(root, file))) {
+    if (await files.exists(join(root, file))) {
       return { kind: 'lockfile', source: file, steps: [{ stage: 'install', commands: [command] }] }
     }
   }
@@ -226,17 +242,23 @@ function withTimeout(
 }
 
 /**
- * Detects the recipe for `path` and runs it: steps in order, each step's commands in parallel, each
+ * Detects the recipe for `path` (through `files`, default this machine's) and runs it with `exec`: steps in order, each step's commands in parallel, each
  * command bounded by `timeoutMs` (default 10 minutes). Returns the recipe it ran, or `undefined`.
  * A failing command throws `WorkspaceRecipeError` naming the source and stage, with the original
  * error as `cause`.
  */
 export async function prepareWorkspace(
   path: string,
-  options: { exec?: RecipeExec; setupScripts?: readonly string[]; timeoutMs?: number } = {},
+  options: {
+    exec?: RecipeExec
+    setupScripts?: readonly string[]
+    timeoutMs?: number
+    files?: WorkspaceFiles
+  } = {},
 ): Promise<WorkspaceRecipe | undefined> {
   const recipe = await detectWorkspaceRecipe(path, {
     ...(options.setupScripts ? { setupScripts: options.setupScripts } : {}),
+    ...(options.files ? { files: options.files } : {}),
   })
   if (!recipe) return undefined
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS
