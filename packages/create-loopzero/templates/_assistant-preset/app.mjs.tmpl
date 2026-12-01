@@ -1,0 +1,51 @@
+import { randomBytes } from 'node:crypto'
+
+import { defineInstanceConfig } from 'loopzero-host/instance-config'
+
+/** The app name: lowercase letters, digits and hyphens, as `loopzero-host` requires. */
+export const APP = '{{name}}'.replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '') || 'assistant'
+
+const PREFIX = APP.toUpperCase().replaceAll('-', '_')
+
+/** Environment variable that names the config file (set it to move the file). */
+export const CONFIG_VARIABLE = `${PREFIX}_CONFIG`
+
+/** Environment variable that holds the state directory (default: ~/.local/state/<app>). */
+export const STATE_DIR_VARIABLE = `${PREFIX}_STATE_DIR`
+
+/** The settings the assistant reads. Each is a line of the config file and a variable of the process. */
+export const KEYS = {
+  model: `${PREFIX}_MODEL`,
+  modelKey: `${PREFIX}_MODEL_KEY`,
+  webchatToken: `${PREFIX}_WEBCHAT_TOKEN`,
+  webchatPort: `${PREFIX}_WEBCHAT_PORT`,
+  telegramToken: `${PREFIX}_TELEGRAM_BOT_TOKEN`,
+  telegramOwner: `${PREFIX}_TELEGRAM_OWNER`,
+  telegramApiBase: `${PREFIX}_TELEGRAM_API_BASE`,
+  shell: `${PREFIX}_SHELL`,
+  loopmemUrl: `${PREFIX}_LOOPMEM_URL`,
+  loopmemKey: `${PREFIX}_LOOPMEM_API_KEY`,
+}
+
+export const DEFAULT_MODEL = 'openrouter/anthropic/claude-sonnet-5-5'
+export const DEFAULT_WEBCHAT_PORT = '8787'
+
+/**
+ * The config file: `$<APP>_CONFIG`, else `~/.config/<app>/<app>.env`. `onboard` writes it and
+ * `load` copies it into the environment.
+ */
+export const config = defineInstanceConfig({
+  app: APP,
+  keys: {
+    [KEYS.model]: {},
+    [KEYS.modelKey]: { secret: true },
+    [KEYS.webchatToken]: { secret: true, generate: () => randomBytes(24).toString('base64url') },
+    [KEYS.webchatPort]: {},
+    [KEYS.telegramToken]: { secret: true },
+    [KEYS.telegramOwner]: {},
+    [KEYS.telegramApiBase]: {},
+    [KEYS.shell]: {},
+    [KEYS.loopmemUrl]: {},
+    [KEYS.loopmemKey]: { secret: true },
+  },
+})

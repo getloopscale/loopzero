@@ -13,6 +13,11 @@ import { FakeAgent } from './fakes.js'
 import { makeHostToolsWorkspace } from './host-tools-workspace.js'
 import { CONTROL_TOKEN, enforced, notEnforced, startForTools, stop, tempCwd } from './tool-start-fixtures.js'
 import type { ToolStart } from './tool-start-fixtures.js'
+import { bundledSkills } from '../src/skills/registry.js'
+/** The names of the skills LoopClaw bundles, sorted. */
+const BUNDLED = bundledSkills()
+  .map((skill) => skill.name)
+  .sort()
 
 const ENV = { LOOPCLAW_MODEL: 'openrouter/m', OPENROUTER_API_KEY: 'router-key' }
 const VARIABLE = 'LOOPCLAW_IMPORTED_MCP'
@@ -186,7 +191,7 @@ describe('the workers of a /control agent that carries an import', () => {
     const worker = built[1]!
     expect(worker.systemPrompt).toBe('')
     // Only the built-in skills every agent carries (#1692); never the custodian ones, which are the /control agent's alone (#1577).
-    expect(worker.skills?.inline.map((skill) => skill.name).sort()).toEqual(['git-helper', 'summarize-text'])
+    expect(worker.skills?.inline.map((skill) => skill.name).sort()).toEqual(BUNDLED)
     expect(worker).not.toHaveProperty('mcpServers')
     expect(worker.tools?.map((tool) => tool.name)).not.toContain('delegate_all')
   })

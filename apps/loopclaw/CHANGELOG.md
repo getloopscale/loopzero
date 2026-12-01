@@ -10,6 +10,8 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 `loopzero-sdk` or the framework packages rather than here. Those carry the repository name.
 
 ## [Unreleased]
+- Sixteen skills are bundled, up from two: `github`, `git-helper`, `tmux`, `weather`, `json-data`, `pdf-text`, `media-convert`, `code-search`, `one-password`, `transcribe-audio`, `sqlite-data`, `summarize-text`, `obsidian-notes`, `notion`, `docker-containers` and `image-edit` (parity row OC-74, from `loopzero-agents`). A skill is offered only while its program is installed.
+- `LOOPCLAW_INCOGNITO=on` is documented and checked against a real model: the words of a turn are in no file of the workspace or the state directory once the session is disposed (parity row OC-92).
 - `npm install loopclaw` resolves. The OpenTelemetry packages are on the 2.x line that `loopzero-sdk` accepts as peers (`@opentelemetry/api` 1.9.1), where a mix of 2.x and 3.x made npm stop with `ERESOLVE`. The manifest also names the repository, so the npm page links to it (#13).
 - `LOOPCLAW_MEMORY_BACKEND=loopmem` keeps memory on a LoopMem server, named by `LOOPMEM_URL` and `LOOPMEM_API_KEY` (parity row OC-57, on `loopzero-memory-loopmem` 0.1.0). A saved fact is mirrored to the server and recalled by an instance that starts on empty directories.
 - `LOOPCLAW_MODEL=ollama/<model>` and `lmstudio/<model>` start with no model key and answer from the local server (parity row OC-45). A cloud key in the environment is not sent to it.

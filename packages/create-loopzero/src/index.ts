@@ -37,6 +37,8 @@ interface ScaffoldOptions {
   botPreset?: boolean
   /** `--preset=daemon`: scaffold the standalone `loopzero-host` daemon template instead of a web app. */
   daemonPreset?: boolean
+  /** `--preset=assistant`: scaffold the standalone personal-assistant template instead of a web app. */
+  assistantPreset?: boolean
   /** Test-only — force the bare transform to throw to validate EC-4 rollback. */
   _testForceTransformError?: string
 }
@@ -47,13 +49,21 @@ export function scaffold(
   templateName = 'default',
   options: ScaffoldOptions = {},
 ): void {
-  if (options.daemonPreset) {
-    if (templateName !== 'default' || options.bare || options.botPreset) {
+  let standalone: 'daemon' | 'assistant' | undefined
+  if (options.daemonPreset) standalone = 'daemon'
+  else if (options.assistantPreset) standalone = 'assistant'
+  if (standalone !== undefined) {
+    if (
+      templateName !== 'default' ||
+      options.bare ||
+      options.botPreset ||
+      (options.daemonPreset && options.assistantPreset)
+    ) {
       throw new Error(
-        '--preset=daemon is a standalone template; it cannot be combined with --template, --bare or --preset=bot.',
+        `--preset=${standalone} is a standalone template; it cannot be combined with --template, --bare or another preset.`,
       )
     }
-    templateName = '_daemon-preset'
+    templateName = `_${standalone}-preset`
   }
   // EC-4 + ADR D5: --bare only applies to default template
   if (options.bare && templateName !== 'default') {

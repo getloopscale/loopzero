@@ -1,0 +1,26 @@
+{
+  "name": "{{name}}",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "{{name}}": "./main.mjs"
+  },
+  "scripts": {
+    "start": "node main.mjs",
+    "onboard": "node main.mjs onboard"
+  },
+  "dependencies": {
+    "grammy": "^1.30.0",
+    "loopzero-agents": "^0.1.2",
+    "loopzero-gateway": "^0.1.1",
+    "loopzero-gateway-agent": "^0.1.2",
+    "loopzero-gateway-telegram": "^0.1.0",
+    "loopzero-host": "^0.1.2",
+    "loopzero-presenter": "^0.1.0",
+    "loopzero-sdk": "^0.1.2"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

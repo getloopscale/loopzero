@@ -42,6 +42,7 @@ function showHelp(): void {
     --bare                        Minimal app (no loopzero-* deps)
     --preset=bot                  Layer the unattended-agent shape over the template
     --preset=daemon               Long-running agent app on loopzero-host (config, service, Dockerfile)
+    --preset=assistant            Personal assistant: web chat, Telegram, memory, scheduler and skills
     --skip-install                Scaffold files only, skip package install
     --disable-git                 Skip git init
     --use-npm                     Use npm as package manager
@@ -61,6 +62,7 @@ function showHelp(): void {
     npx create-loopzero my-app --surface=cli
     npx create-loopzero my-app --preset=bot
     npx create-loopzero my-daemon --preset=daemon
+    npx create-loopzero ada --preset=assistant
     npx create-loopzero my-app --surface=desktop
     npx create-loopzero my-app --use-bun --biome
     npx create-loopzero my-app --example=https://github.com/user/repo
@@ -76,12 +78,14 @@ export /**
  * went. Ignoring an unrecognised flag is the failure this whole session kept finding — a
  * declaration that reports something the code did not do.
  */
-function parsePresetFlag(args: string[]): 'bot' | 'daemon' | undefined {
+function parsePresetFlag(args: string[]): 'bot' | 'daemon' | 'assistant' | undefined {
   const preset = getFlag(args, 'preset')
   if (preset === undefined) return undefined
-  if (preset !== 'bot' && preset !== 'daemon') {
+  if (preset !== 'bot' && preset !== 'daemon' && preset !== 'assistant') {
     console.error('')
-    console.error(`Unknown preset "${preset}". The presets are \`bot\` and \`daemon\`.`)
+    console.error(
+      `Unknown preset "${preset}". The presets are \`bot\`, \`daemon\` and \`assistant\`.`,
+    )
     process.exit(1)
   }
   return preset
@@ -124,6 +128,9 @@ async function main(): Promise<void> {
   const preset = parsePresetFlag(args)
   const botPreset = preset === 'bot'
   const daemonPreset = preset === 'daemon'
+  const assistantPreset = preset === 'assistant'
+  /** A preset that is a template of its own, with no web app under it. */
+  const standalonePreset = daemonPreset || assistantPreset
   const skipInstall = hasFlag(args, 'skip-install')
   const useDefaults = hasFlag(args, 'yes')
   const disableGit = hasFlag(args, 'disable-git')
@@ -168,7 +175,7 @@ async function main(): Promise<void> {
   }
 
   // The daemon preset is its own template: refuse what would only apply to the web app, before writing.
-  if (daemonPreset) {
+  if (standalonePreset) {
     const conflicts = [
       ['--template', getFlag(args, 'template') !== undefined],
       ['--bare', bare],
@@ -179,17 +186,19 @@ async function main(): Promise<void> {
       .filter(([, used]) => used)
       .map(([name]) => name as string)
     if (conflicts.length > 0) {
-      console.error(`\n--preset=daemon cannot be combined with ${conflicts.join(', ')}.\n`)
+      console.error(`\n--preset=${preset} cannot be combined with ${conflicts.join(', ')}.\n`)
       process.exit(1)
     }
   }
 
   const targetDir = resolve(process.cwd(), projectName)
 
-  if (daemonPreset) {
+  if (standalonePreset) {
     try {
-      console.log(`\nCreating LoopZero daemon "${projectName}"...\n`)
-      scaffold(targetDir, projectName, 'default', { daemonPreset: true })
+      console.log(
+        `\nCreating LoopZero ${assistantPreset ? 'assistant' : 'daemon'} "${projectName}"...\n`,
+      )
+      scaffold(targetDir, projectName, 'default', { daemonPreset, assistantPreset })
       const pkgManager = pkgManagerOverride ?? detectPkgManager()
       if (skipInstall) {
         console.log(`Skipping install (--skip-install). Run \`${pkgManager} install\` manually.\n`)
@@ -202,8 +211,11 @@ async function main(): Promise<void> {
       console.log('  Next steps:\n')
       console.log(`    cd ${projectName}`)
       if (skipInstall) console.log(`    ${pkgManager} install`)
-      console.log('    node main.mjs onboard --yes')
-      console.log('    node main.mjs\n')
+      console.log(`    node main.mjs onboard${assistantPreset ? '' : ' --yes'}`)
+      console.log('    node main.mjs')
+      if (assistantPreset)
+        console.log('    node main.mjs token   # the link that opens the web chat')
+      console.log('')
       process.exit(0)
     } catch (err) {
       console.error(`\n  ✗ ${(err as Error).message}\n`)

@@ -221,6 +221,37 @@ await host.start() // a failure stops the started services in reverse, then reje
 
 Use `createAppHost` for a supervised service (systemd, a container), where a clean stop exits 0. For a terminal session (Ctrl-C, exit code 130) keep using `createShutdown` from `loopzero-agents/commands`. `loopzero-host` does not import `loopzero-agents`.
 
+## `createWebChat` (`loopzero-host/web-chat`)
+
+A chat page the process serves by itself. There is no bundle to build and no package to add: the page is plain HTML, CSS and JavaScript held inside this one.
+
+```ts
+import { createWebChat } from 'loopzero-host/web-chat'
+
+const chat = createWebChat({
+  token: process.env.WEBCHAT_TOKEN, // at least 16 characters
+  title: 'Ada',
+  reply: async (message, chatId, signal) => {
+    const run = await (await agentFor(chatId)).send(message)
+    return (await run.wait()).result ?? ''
+  },
+  onError: (error) => console.error(error),
+})
+const { port, close } = await chat.listen(8787) // 127.0.0.1 unless you pass a host
+```
+
+`reply` returns the whole answer or an async iterable of its pieces, which the page shows as they arrive. `chatId` names the conversation of one browser tab, and `signal` aborts when the browser goes away. `handle(request)` answers a web `Request` when you already run a server.
+
+| Request | Answer |
+|---|---|
+| `GET /`, `/app.js`, `/app.css` | the page, with a policy that loads nothing from elsewhere and refuses framing |
+| `POST /chat` with `{ "message", "chatId" }` and `Authorization: Bearer <token>` | the answer as `text/plain`, streamed |
+| a missing or wrong token | 401, before `reply` runs |
+| a body over `maxBodyBytes` (default 65536) | 413 |
+| a body that is not that JSON, or a chat id outside `[A-Za-z0-9._:-]` and 128 characters | 400 |
+
+The token is never in the page. A person types it, or opens `http://host:port/#token=<token>`: a browser keeps what follows the `#` to itself, and the page stores it for the tab and clears the address bar. An error `reply` throws goes to `onError`; the browser gets a fixed sentence and never the error's text.
+
 ## `createChannelAssistant` (`loopzero-host/channel-assistant`)
 
 Turns channels, an agent factory and an access policy into a running chat assistant. Needs the optional peer `loopzero-gateway`. The host does not import `loopzero-gateway-agent`: with owned sessions, pass `replyHandler` (or `handler`) yourself.

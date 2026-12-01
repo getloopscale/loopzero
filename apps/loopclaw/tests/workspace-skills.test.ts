@@ -7,6 +7,11 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { agentOptionsFor, createAgentFactory, type CreateAgent } from '../src/control-plane/agent-factory.js'
 import { loopClawAgentOptions } from '../src/agent/create-agent.js'
 import type { StoredForeignImport } from 'loopzero-agents/foreign-setup'
+import { bundledSkills } from '../src/skills/registry.js'
+/** The names of the skills LoopClaw bundles, sorted. */
+const BUNDLED = bundledSkills()
+  .map((skill) => skill.name)
+  .sort()
 
 const dirs: string[] = []
 afterEach(() => {
@@ -74,7 +79,7 @@ describe('workspace skills (OC-70)', () => {
       ],
     } as unknown as StoredForeignImport
     const options = loopClawAgentOptions({ model: 'm', apiKey: 'k', skillsDir: workspace, imported: { setup, mcp: false } })
-    expect((await options.skillsRefresh?.())?.inline.map((s) => s.name).sort()).toEqual(['git-helper', 'only-imported', 'summarize-text'])
+    expect((await options.skillsRefresh?.())?.inline.map((s) => s.name).sort()).toEqual([...BUNDLED, 'only-imported'].sort())
     expect(await readBody(options as never, 'dup')).toContain('workspace body')
     expect(await readBody(options as never, 'only-imported')).toContain('imported only')
   })
@@ -93,19 +98,19 @@ describe('custodian skills (OC-137)', () => {
       expect.arrayContaining(['diagnose-gateway', 'add-model-provider', 'configure-channel', 'cloud-image-bake']),
     )
     expect(await readBody(seen as never, 'diagnose-gateway')).toContain('loopclaw doctor')
-    expect(agentOptionsFor(env).skills?.inline.map((s) => s.name).sort()).toEqual(['git-helper', 'summarize-text'])
+    expect(agentOptionsFor(env).skills?.inline.map((s) => s.name).sort()).toEqual(BUNDLED)
     seen = {}
     await createAgentFactory(env, create)()
-    expect(seen.skills?.inline.map((s) => s.name).sort()).toEqual(['git-helper', 'summarize-text'])
+    expect(seen.skills?.inline.map((s) => s.name).sort()).toEqual(BUNDLED)
   })
 })
 
 describe('bundled skills (OC-74)', () => {
-  it('offers git-helper and summarize-text to a chat agent, and skill_read returns the body', async () => {
+  it('offers the bundled skills to a chat agent, and skill_read returns the body', async () => {
     const env = { LOOPCLAW_MODEL: 'm', OPENROUTER_API_KEY: 'k', HOME: tmp() }
     const options = agentOptionsFor(env)
-    expect(options.skills?.inline.map((s) => s.name).sort()).toEqual(['git-helper', 'summarize-text'])
+    expect(options.skills?.inline.map((s) => s.name).sort()).toEqual(BUNDLED)
     expect(await readBody(options as never, 'git-helper')).toContain('git status')
-    expect(await readBody(options as never, 'summarize-text')).toContain('five bullet points')
+    expect(await readBody(options as never, 'summarize-text')).toContain('at most five points')
   })
 })

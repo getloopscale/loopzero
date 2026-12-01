@@ -11,9 +11,9 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-1695 export(s) across 30 entry point(s).
+1700 export(s) across 30 entry point(s).
 
-Measured against `loopzero-sdk@0.1.0`.
+Measured against `loopzero-sdk@0.1.2`.
 
 ## `loopzero-agents`
 
@@ -1242,6 +1242,7 @@ Measured against `loopzero-sdk@0.1.0`.
 | Symbol | Kind |
 |---|---|
 | `agentRunPort` | value |
+| `assistantSkills` | value |
 | `BaseDirOutsideProjectRootError` | value |
 | `buildEnvContext` | value |
 | `buildRepoMap` | value |
@@ -1265,6 +1266,7 @@ Measured against `loopzero-sdk@0.1.0`.
 | `createInteractiveShellTool` | value |
 | `createJobStore` | value |
 | `createListDirTool` | value |
+| `createLlmTaskTool` | value |
 | `createPlanModeTool` | value |
 | `createPostgresJobStore` | value |
 | `createQuestionTool` | value |
@@ -1349,6 +1351,7 @@ Measured against `loopzero-sdk@0.1.0`.
 | `CreateImageGenerateToolOptions` | type |
 | `CreateInteractiveShellToolOptions` | type |
 | `CreateListDirToolOptions` | type |
+| `CreateLlmTaskToolOptions` | type |
 | `CreateReadFileToolOptions` | type |
 | `CreateRunVitestToolOptions` | type |
 | `CreateSchedulerOptions` | type |
@@ -1371,6 +1374,7 @@ Measured against `loopzero-sdk@0.1.0`.
 | `ImageGenerateCallback` | type |
 | `ImageGenerateResult` | type |
 | `JobStore` | type |
+| `LlmTaskGenerate` | type |
 | `PlanModeTool` | type |
 | `PlanModeToolOptions` | type |
 | `PlanModeToolWithStore` | type |
@@ -1846,6 +1850,7 @@ Measured against `loopzero-sdk@0.1.0`.
 | `plannedForeignImportFiles` | value |
 | `readForeignImport` | value |
 | `readForeignSetup` | value |
+| `skillRequiredBins` | value |
 | `writeForeignImport` | value |
 | `ForeignHook` | type |
 | `ForeignImportCounts` | type |

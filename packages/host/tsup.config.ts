@@ -11,6 +11,7 @@ export default defineConfig({
     'discovery/index': 'src/discovery/index.ts',
     'discovery-bonjour/index': 'src/discovery-bonjour/index.ts',
     'instance-config/index': 'src/instance-config/index.ts',
+    'web-chat/index': 'src/web-chat/index.ts',
     service: 'src/service-entry.ts',
   },
   format: ['esm'],

@@ -134,6 +134,18 @@ loopclaw onboard   # asks for the model, the key and who may talk to it
 loopclaw start
 ```
 
+To build your own in place of installing ours, start from the assistant template. It is three plain `.mjs` files with no build step, on the same `loopzero-*` packages LoopClaw uses:
+
+```bash
+npx create-loopzero ada --preset=assistant
+cd ada
+node main.mjs onboard   # asks for the model, its key and the web chat port
+node main.mjs           # the assistant is running
+node main.mjs token     # prints the link that opens the web chat
+```
+
+Open the link and write to it. It remembers what you tell it across conversations and restarts, reads the skills under `skills/`, and stops cleanly on Ctrl-C. To talk to it on Telegram and have it send you things on a schedule, run `node main.mjs onboard --telegram --force` with a bot token from @BotFather and your user id; only you are answered. `assistant.mjs` holds all of the wiring, in about 200 lines, and is the file to change.
+
 ### Build a web product with an agent inside
 
 The video at the top of this page is a support desk for a small store. The agent looks up the order. Asked for a refund, it stops and waits, because a refund is money and a person approves it. Then it refunds and emails the customer, and every step shows on the side as it happens.

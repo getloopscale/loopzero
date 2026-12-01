@@ -164,6 +164,9 @@ export {
   type DelegateRosterEntry,
 } from './tools/delegate-tool.js'
 
+// Ready-made skills for a personal assistant, each gated on the program it drives.
+export { assistantSkills } from './tools/assistant-skills.js'
+
 // The tool an agent writes a skill for itself with, and the workshop that keeps a skill only once
 // its example has passed. It needs `Skill` and a skills folder, which a product owns, so it sits on
 // this side of the seam with the other framework-owned tools.

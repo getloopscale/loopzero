@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `npx create-loopzero <name> --preset=assistant` creates a personal assistant with no build step: a web chat, Telegram, memory, skills and scheduled jobs, each from a `loopzero-*` package.
+- `loopzero-host/web-chat` exports `createWebChat`: a chat page a process serves by itself, with no bundle to build. It takes a bearer token and a `reply` function and streams the answer as text.
+- `loopzero-agents/tools` exports `assistantSkills()`: sixteen inline skills for a personal assistant, each offered only while the program it runs is on `PATH`. LoopClaw bundles them (parity row OC-74).
 - `loopzero-agents/tools` exports `createLlmTaskTool`: an `llm_task` tool that runs one JSON-only model call through a function the embedder supplies and holds the answer to a JSON Schema the caller names.
 - A `loopzero-host/service` backend has `follow`, which hands over what the service logs from now on: the user journal on systemd, the log file on launchd and Task Scheduler. `followFile` does the same for any file.
 - `loopzero-agents/foreign-setup` exports `skillRequiredBins`, which reads the binaries a `SKILL.md` names under `metadata.requires.bins` or under one vendor key such as `metadata.openclaw.requires.bins`.

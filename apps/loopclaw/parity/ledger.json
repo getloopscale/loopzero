@@ -634,8 +634,13 @@
   },
   {
     "id": "OC-74",
-    "status": "open",
-    "note": "registry and two bundled skills built (src/skills/registry.ts); not yet wired into the /control agent ; open because no end-to-end check against a real model exists yet, and none was run"
+    "status": "shipped",
+    "note": "Run on openrouter/google/gemini-2.5-flash-lite. Sixteen skills are bundled, from assistantSkills() of loopzero-agents/tools; OpenClaw bundles 50. Not covered: the skills for macOS apps (Apple Notes, Reminders, Things, iMessage, Bear), Spotify and the other services of the OpenClaw set, which are not written; the live run reads one skill's body and does not run each skill's commands.",
+    "check": {
+      "path": "apps/loopclaw/tests/live/bundled-skills.live.test.ts",
+      "test": "a chat agent names the bundled skills whose programs are installed, leaves the others out, and reads one"
+    },
+    "verified_on": "2026-11-30"
   },
   {
     "id": "OC-75",
@@ -805,8 +810,13 @@
   },
   {
     "id": "OC-92",
-    "status": "open",
-    "note": "LOOPCLAW_INCOGNITO=on implemented in B-710 (chat transcripts go to a private temp directory removed on dispose; no telemetry; tests/incognito.test.ts, offline). It covers the chat-session transcript directory, telemetry, and channel progress lines (no tool input, status detail or reasoning); it does not change the process's own start and error lines, which carry no turn content, nor the SDK's agent registry under the cwd. No passing check against a real model has been run, so the row stays open until tests/live gains one."
+    "status": "shipped",
+    "note": "Run with a real model: the same turn without incognito left its text in the workspace, and with LOOPCLAW_INCOGNITO=on no file under the workspace or the state directory held it and the private temp directory was gone after dispose. Telemetry off and the bare progress lines are covered offline in tests/incognito.test.ts. Not covered: the SDK's agent registry under the working directory, which incognito does not change.",
+    "check": {
+      "path": "apps/loopclaw/tests/live/incognito.live.test.ts",
+      "test": "leaves the words of the turn in no file of the workspace or the state directory"
+    },
+    "verified_on": "2026-11-30"
   },
   {
     "id": "OC-93",

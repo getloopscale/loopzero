@@ -13,6 +13,11 @@ import { createAgentFactory, createChannelAgentFactory } from '../src/control-pl
 import type { TurnAgent } from '../src/control-plane/turn.js'
 import { readImportAtStart } from '../src/migration/import-start.js'
 import { copyFixture, readClaudeCodeSetup, readHermesSetup } from './migration-fixtures.js'
+import { bundledSkills } from '../src/skills/registry.js'
+/** The names of the skills LoopClaw bundles, sorted. */
+const BUNDLED = bundledSkills()
+  .map((skill) => skill.name)
+  .sort()
 
 const ENV = { LOOPCLAW_MODEL: 'openrouter/m', OPENROUTER_API_KEY: 'router-key' }
 const now = new Date('2026-10-31T12:00:00Z')
@@ -42,7 +47,7 @@ function recording(): { create: (options: LoopClawAgentOptions) => Promise<TurnA
 }
 
 /** FR-008, FR-009, FR-012 (AC-012, AC-013): what an import gives the `/control` agent, and the channel agent. */
-const CUSTODIAN = new Set(['git-helper', 'summarize-text', 'diagnose-gateway', 'add-model-provider', 'configure-channel', 'cloud-image-bake'])
+const CUSTODIAN = new Set([...BUNDLED, 'diagnose-gateway', 'add-model-provider', 'configure-channel', 'cloud-image-bake'])
 
 describe('an import reaching the agents', () => {
   let dir = ''
@@ -142,7 +147,7 @@ describe('an import reaching the agents', () => {
     expect({ ...withImport.options[0], tools: undefined, skillsRefresh: undefined }).toEqual({ ...without.options[0], tools: undefined, skillsRefresh: undefined })
     expect({ ...withImport.options[0], tools: undefined, skills: undefined, skillsRefresh: undefined }).toEqual({ ...loopClawAgentOptions({ model: 'openrouter/m', apiKey: 'router-key' }), tools: undefined, skills: undefined, skillsRefresh: undefined })
     expect(withImport.options[0]?.systemPrompt).toBe('')
-    expect(withImport.options[0]?.skills?.inline.map((skill) => skill.name).sort()).toEqual(['git-helper', 'summarize-text'])
+    expect(withImport.options[0]?.skills?.inline.map((skill) => skill.name).sort()).toEqual(BUNDLED)
     expect(withImport.options[0]).not.toHaveProperty('mcpServers')
   })
 
