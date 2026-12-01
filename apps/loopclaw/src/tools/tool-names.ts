@@ -62,6 +62,10 @@ export const CONTROL_TOOL_NAMES: readonly string[] = [
   'sessions_create',
   'session_snooze',
   'session_project',
+  // `LOOPCLAW_PORTALS` set (OC-147).
+  'portal',
+  // `LOOPCLAW_AUTOREVIEW=on` (OC-125).
+  'autoreview',
 ]
 
 /**

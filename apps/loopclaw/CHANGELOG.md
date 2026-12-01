@@ -10,6 +10,19 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 `loopzero-sdk` or the framework packages rather than here. Those carry the repository name.
 
 ## [Unreleased]
+- `loopclaw portals list|open <port>|open --target <name>|close <id>` and the `portal` tool open a dev server through an authenticated portal: a loopback port from `LOOPCLAW_PORTALS` (`5173,3000-3010`) or a target from `LOOPCLAW_PORTAL_TARGETS` (`name=url`). Needs `LOOPCLAW_CONTROL_TOKEN` (parity row OC-147).
+- `loopclaw infer <family> <action>` prints one JSON object with a `version` field, for `model run`, `model list`, `embedding create`, `image generate` and `web search`, and exits 0, 1 or 2 (parity row OC-154).
+- Interactive onboarding and `/model list` show the recommended models (parity row OC-142).
+- `LOOPCLAW_SYNTHETIC_CHANNEL=on` adds an in-process chat platform for tests, driven at `/synthetic` and shown in the QA Lab at `/qa-lab`, both behind the control token. `loopclaw qa validate <file>` and `loopclaw qa run <file> [--scenario <id>] [--fail-fast] [--json]` run scenario files against it (parity row OC-161).
+- `LOOPCLAW_ADMIN_RPC=on` serves `POST /api/v1/admin/rpc` behind the control token, with OpenClaw's method names for health, status, channels, agents, cron and device pairing (parity row OC-160).
+- `loopclaw path read` and `loopclaw path list`, and `--json` on `resolve` and `list` (parity row OC-158).
+- `LOOPCLAW_AGENT_GUIDANCE_DIR`, with `LOOPCLAW_AGENT_GUIDANCE_AGENTS`, `_PREPEND` and `_APPEND`, adds shared guidance files to the agents listed (parity row OC-124).
+- `LOOPCLAW_AUTOREVIEW=on` gives the `/control` agent `autoreview`. It needs a Git repository in `<workspace>/files` and an enforced sandbox (parity row OC-125).
+- `LOOPCLAW_SKILL_LIBRARY=on` gives each person who sends a direct message on a platform that authenticates senders a skill library of their own and the `skill_library` tool. It is refused under `LOOPCLAW_DM_SCOPE=main` (parity row OC-140).
+- `LOOPCLAW_CREATIVE_SKILLS=on` offers every agent `create-blobster`, `create-template` and `creative-project`; their scripts need `LOOPCLAW_HOST_TOOLS=on` (parity row OC-143).
+- Changed: `loopclaw path` addresses use `lzero://` instead of `oc://`, and the old scheme is refused.
+- Fixed: a skill a person created in a chat was not found on the next turn, because the channel's options replaced the session's skills.
+- Fixed: a chat agent routed by `LOOPCLAW_AGENTS` and `LOOPCLAW_ROUTES` read the skills of the main workspace instead of its own workspace's `skills` folder.
 - Browser pairing (`LOOPCLAW_BROWSER_PAIRING=on`, parity row OC-129): a browser without the WebChat token shows a code an owner approves with `/pair <code>` in a direct message or `loopclaw browsers approve <code>`; `loopclaw browsers list` and `revoke <id>` manage paired browsers.
 - The panel opens as a Telegram Mini App (`LOOPCLAW_TELEGRAM_MINI_APP_URL`, an HTTPS URL ending in `/webchat/telegram`, parity row OC-153): the bot's menu button opens it, and only Telegram users in the owner list are signed in.
 - Session tools (`LOOPCLAW_SESSION_TOOLS=on`, parity rows OC-136, OC-137 and OC-138): `sessions_create` opens a session in the owner's chat or one listed in `LOOPCLAW_SESSION_CHATS`; `session_snooze` and `/snooze` set a conversation aside until a time and bring it back with a reminder, across restarts; `session_project` and `/project` move a conversation into a project of `LOOPCLAW_PROJECTS`, on its own Git worktree.

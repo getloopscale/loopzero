@@ -1039,11 +1039,23 @@
   },
   {
     "id": "OC-124",
-    "status": "open"
+    "status": "shipped",
+    "note": "Shared guidance from `loadAgentGuidance` in `loopzero-agents/config`, on with `LOOPCLAW_AGENT_GUIDANCE_DIR` and `LOOPCLAW_AGENT_GUIDANCE_AGENTS`. Passed twice with gemini-2.5-flash-lite. A change to the files needs a restart; OpenClaw reloads them.",
+    "check": {
+      "path": "apps/loopclaw/tests/live/agent-guidance.live.test.ts",
+      "test": "a listed agent answers from the shared guidance file and an unlisted one does not"
+    },
+    "verified_on": "2026-12-01"
   },
   {
     "id": "OC-125",
-    "status": "open"
+    "status": "shipped",
+    "note": "`autoreview` from `createAutoReviewTool` in `loopzero-agents/tools`, on with `LOOPCLAW_AUTOREVIEW=on`: captures local changes, a branch or a commit through the session sandbox and has a reviewer model with no tools report findings. Passed with claude-sonnet-4.5 and gemini-2.5-flash; with gemini-2.5-flash-lite it passed one run of five, the other four ending in HTTP 502 empty responses from the provider. OpenClaw runs an external helper with its own sandbox instead.",
+    "check": {
+      "path": "apps/loopclaw/tests/live/autoreview.live.test.ts",
+      "test": "a /control agent runs autoreview on a broken change and the reviewer reports it as a finding"
+    },
+    "verified_on": "2026-12-01"
   },
   {
     "id": "OC-126",
@@ -1133,7 +1145,13 @@
   },
   {
     "id": "OC-140",
-    "status": "open"
+    "status": "shipped",
+    "note": "Personal skill libraries from `createSkillLibrary` in `loopzero-agents/tools`, on with `LOOPCLAW_SKILL_LIBRARY=on`: list, read, create, update, remove and rollback, with revisions. Passed three times with gemini-2.5-flash-lite. Share, unshare, transfer and activate are not there.",
+    "check": {
+      "path": "apps/loopclaw/tests/live/skill-library.live.test.ts",
+      "test": "a person creates a skill in their own library in one turn and the next turn uses it"
+    },
+    "verified_on": "2026-12-01"
   },
   {
     "id": "OC-141",
@@ -1141,11 +1159,23 @@
   },
   {
     "id": "OC-142",
-    "status": "open"
+    "status": "shipped",
+    "note": "Recommended models from `loopzero-host/models`: an ordered, hand-curated list dated 2026-12-01, each id checked against the SDK catalog, shown by interactive onboarding, `/model list` and `loopclaw infer model list`. Models newer than the SDK catalog are left out until the catalog has them.",
+    "check": {
+      "path": "apps/loopclaw/tests/onboard.test.ts",
+      "test": "interactive onboarding shows the recommended models, the default among them, before asking for the model"
+    },
+    "verified_on": "2026-12-01"
   },
   {
     "id": "OC-143",
-    "status": "open"
+    "status": "shipped",
+    "note": "`create-blobster`, `create-template` and `creative-project` ship in `loopzero-agents/skills`, on with `LOOPCLAW_CREATIVE_SKILLS=on`. The SVG is byte-identical for the same design. The live test passed with claude-sonnet-4.5 only: gemini-2.5-flash-lite failed six runs (provider 502s, one run that stopped after writing the design) and gemini-2.5-flash invented a command. PNG needs `rsvg-convert` or `magick` and was not exercised.",
+    "check": {
+      "path": "apps/loopclaw/tests/live/creative-skills.live.test.ts",
+      "test": "a /control agent follows create-blobster and renders the avatar with its script"
+    },
+    "verified_on": "2026-12-01"
   },
   {
     "id": "OC-144",
@@ -1173,7 +1203,13 @@
   },
   {
     "id": "OC-147",
-    "status": "open"
+    "status": "shipped",
+    "note": "Portals from `loopzero-host/portals`, on with `LOOPCLAW_PORTALS`: an authenticated reverse proxy for a dev server on an allowed loopback port or a named target, over HTTP with streamed bodies and WebSocket, opened by the owner with `loopclaw portals open` or the `portal` tool. Seventeen tests in `packages/host/tests/portals/portal-proxy.test.ts` run over real HTTP and WebSocket on loopback (no credential, one-time ticket, no forwarded credential, no CONNECT, no absolute-form request to another host). A dev server on a paired worker is not reachable: the worker has no persistent channel to carry it.",
+    "check": {
+      "path": "apps/loopclaw/tests/portals-command.test.ts",
+      "test": "never lets a portal reach the control plane port, even when the allowlist names it"
+    },
+    "verified_on": "2026-12-01"
   },
   {
     "id": "OC-148",
@@ -1201,7 +1237,13 @@
   },
   {
     "id": "OC-154",
-    "status": "open"
+    "status": "shipped",
+    "note": "`loopclaw infer <family> <action>` on `loopzero-host/infer`: one versioned JSON envelope, typed error codes and exit codes 0, 1 and 2. Model run and embedding create ran against OpenRouter. Image generate and web search are there and were checked only against stubs, for lack of keys. Audio, TTS and video are not there: the SDK has no such capability.",
+    "check": {
+      "path": "apps/loopclaw/tests/live/infer.live.test.ts",
+      "test": "model run answers with the text of a real model turn"
+    },
+    "verified_on": "2026-12-01"
   },
   {
     "id": "OC-155",
@@ -1217,7 +1259,13 @@
   },
   {
     "id": "OC-158",
-    "status": "open"
+    "status": "shipped",
+    "note": "Workspace addresses are `lzero://<root>/<path>[#fragment]` from `loopzero-host/workspace-uri`, resolved inside their root with traversal, encoded separators and symbolic links out of the root refused. `loopclaw path resolve|read|list|set` uses them. The scheme is LoopZero's own, not `oc://`; YAML and JSONC fragments and a `set` over HTTP are not there.",
+    "check": {
+      "path": "apps/loopclaw/tests/workspace-path.test.ts",
+      "test": "refuses traversal, a symbolic link out of the workspace and the old oc:// scheme as usage errors"
+    },
+    "verified_on": "2026-12-01"
   },
   {
     "id": "OC-159",
@@ -1225,10 +1273,22 @@
   },
   {
     "id": "OC-160",
-    "status": "open"
+    "status": "shipped",
+    "note": "Admin RPC from `loopzero-host/admin-rpc`, on with `LOOPCLAW_ADMIN_RPC=on`, behind the control token: `POST /api/v1/admin/rpc` with OpenClaw's envelope and status mapping, for health, status, channels, agents, cron and device pairing. The methods with no matching LoopClaw function (logs, usage, config, restart, node and others) are not there.",
+    "check": {
+      "path": "apps/loopclaw/tests/qa-lab.test.ts",
+      "test": "reports the synthetic platform through the admin RPC when it is on"
+    },
+    "verified_on": "2026-12-01"
   },
   {
     "id": "OC-161",
-    "status": "open"
+    "status": "shipped",
+    "note": "Synthetic channel and QA Lab from `loopzero-host/synthetic-channel` and `/qa-lab`, on with `LOOPCLAW_SYNTHETIC_CHANNEL=on`. `loopclaw qa run` ran two scenarios against a real model, one of them across two turns. The QA Lab page has not been opened in a browser. Scenarios are JSON; OpenClaw's YAML scenarios, parallel runs and the model matrix are not there. Until a release of `loopzero-gateway-agent` with `renderings`, LoopClaw hands a synthetic event to the agent handler as `discord`.",
+    "check": {
+      "path": "apps/loopclaw/tests/live/qa-lab.live.test.ts",
+      "test": "runs a scenario file through loopclaw qa run on a real model and reports every scenario passed"
+    },
+    "verified_on": "2026-12-01"
   }
 ]

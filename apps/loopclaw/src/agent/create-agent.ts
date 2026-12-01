@@ -130,6 +130,11 @@ export interface LoopClawAgentInput<Model extends string | ModelSelection> {
   readonly skillsDir?: string
   /** The user's skills directory; a workspace skill of the same name wins over it. */
   readonly userSkillsDir?: string
+  /**
+   * More skill directories after the user's, in order: the person's own skill library (OC-140) and
+   * the framework's creative skills (OC-143). A workspace or user skill of the same name wins.
+   */
+  readonly extraSkillDirs?: readonly string[]
   /** The system agent (the owner's `/control` agent) also gets the custodian skills (OC-137). */
   readonly custodian?: boolean
 }
@@ -195,7 +200,7 @@ function projectSourceOn(input: LoopClawAgentInput<string | ModelSelection>): bo
  * the first skill of a name, so workspace wins.
  */
 function explicitSkillRoots(input: LoopClawAgentInput<string | ModelSelection>): string[] {
-  return [input.skillsDir, input.userSkillsDir].filter((dir): dir is string => dir !== undefined)
+  return [input.skillsDir, input.userSkillsDir, ...(input.extraSkillDirs ?? [])].filter((dir): dir is string => dir !== undefined)
 }
 
 /**

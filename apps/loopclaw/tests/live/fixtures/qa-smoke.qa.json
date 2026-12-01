@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "scenarios": [
+    {
+      "id": "answers-in-a-direct-chat",
+      "title": "A real model answers a direct message on the synthetic channel",
+      "steps": [
+        { "send": "Reply with exactly the word: pong" },
+        { "expect": { "kind": "message", "matches": "pong", "flags": "i", "timeoutMs": 90000 } }
+      ]
+    },
+    {
+      "id": "keeps-the-conversation",
+      "title": "The second message of a chat sees the first",
+      "steps": [
+        { "send": "Remember this code word: heron. Reply with only OK." },
+        { "expect": { "kind": "message", "matches": "ok", "flags": "i", "timeoutMs": 90000 } },
+        { "send": "What is the code word I gave you? Reply with that one word only." },
+        { "expect": { "kind": "message", "contains": "heron", "ignoreCase": true, "timeoutMs": 90000 } }
+      ]
+    }
+  ]
+}

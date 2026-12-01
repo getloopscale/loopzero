@@ -145,7 +145,7 @@ describe('WebChat slash commands', () => {
     expect(full.text().split('\n')).toEqual([
       'Commands answered without the model:',
       '/status - the model and surface of this chat',
-      '/model - the model this chat runs',
+      '/model - the model this chat runs; /model list: the recommended models',
       '/think - the thinking level of this session',
       '/compact - summarize the conversation so far',
       '/stop - stop the turn that is running',

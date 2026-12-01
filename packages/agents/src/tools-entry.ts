@@ -368,3 +368,58 @@ export {
   type KnowledgeExtractor,
   type KnowledgeGenerate,
 } from './knowledge/knowledge-extractor.js'
+
+// `autoreview`: repository changes captured through the session's sandbox and read by a reviewer
+// model with no tool and no history. The sandbox and the reviewer are ports the host passes.
+export {
+  AUTOREVIEW_TOOL,
+  AutoReviewError,
+  captureReviewChanges,
+  createAutoReviewTool,
+  parseAutoReviewRequest,
+  runAutoReview,
+  type AutoReviewCategory,
+  type AutoReviewFailure,
+  type AutoReviewFinding,
+  type AutoReviewMode,
+  type AutoReviewModel,
+  type AutoReviewPriority,
+  type AutoReviewReport,
+  type AutoReviewRequest,
+  type AutoReviewResult,
+  type AutoReviewSandbox,
+  type AutoReviewStatus,
+  type AutoReviewTarget,
+  type CreateAutoReviewToolOptions,
+} from './tools/auto-review.js'
+
+// A personal skill library per person, with revisions, and `skill_library` over one person's library.
+export {
+  createSkillLibrary,
+  createSkillLibraryTool,
+  mergeSkillLibraryFiles,
+  SKILL_LIBRARY_TOOL,
+  SkillLibraryError,
+  type PersonalSkillLibrary,
+  type SkillLibrary,
+  type SkillLibraryEntry,
+  type SkillLibraryErrorCode,
+  type SkillLibraryFile,
+  type SkillLibraryReadResult,
+  type SkillLibraryReceipt,
+} from './tools/skill-library.js'
+
+// Creative skills shipped as skill folders, and the Blobster avatar renderer their scripts call.
+export {
+  BlobsterDesignError,
+  MAX_BLOBSTER_DESIGN_CHARS,
+  parseBlobsterDesign,
+  renderBlobsterSvg,
+  type BlobsterDesign,
+  type RenderedBlobster,
+} from './creative/blobster.js'
+export {
+  CREATIVE_SKILL_NAMES,
+  CreativeSkillsMissingError,
+  creativeSkillsDir,
+} from './creative/creative-skills.js'

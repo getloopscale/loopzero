@@ -1,5 +1,6 @@
 import { parseAuthorizationPolicy } from '../src/authorization/policy.js'
 import { describe, expect, it } from 'vitest'
+import { describeRecommendedModels } from 'loopzero-host/models'
 
 import { channelHooks } from '../src/channel-hooks.js'
 import { createInfoHook, infoReply } from '../src/channels/info-commands.js'
@@ -15,6 +16,12 @@ describe('infoReply', () => {
   it('reads a bot suffix on /status and keeps the argument', () => {
     expect(infoReply('/status@loopclaw', 'm-1', 'telegram')).toContain('Surface: telegram')
     expect(infoReply('/model@loopclaw other', 'm-1', 'telegram')).toContain('not supported')
+  })
+  it('lists the recommended models on /model list, on the route the current model takes', () => {
+    const viaOpenRouter = infoReply('/model list', 'openrouter/google/gemini-2.5-flash-lite', 'telegram')!.split('\n')
+    expect(viaOpenRouter[0]).toMatch(/^Recommended models \(curated \d{4}-\d{2}-\d{2}\):$/)
+    expect(viaOpenRouter.slice(1)).toEqual(describeRecommendedModels('openrouter'))
+    expect(infoReply('/model list', 'anthropic/claude-sonnet-4-6', 'webchat')!.split('\n').slice(1)).toEqual(describeRecommendedModels('direct'))
   })
   it('leaves other text, including a longer command name, alone', () => {
     expect(infoReply('/modelx', 'm', 's')).toBeUndefined()

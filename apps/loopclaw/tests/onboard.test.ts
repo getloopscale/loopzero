@@ -2,6 +2,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, 
 import { dirname, join } from 'node:path'
 import { PassThrough } from 'node:stream'
 
+import { describeRecommendedModels } from 'loopzero-host/models'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { parseAuthorizationPolicy } from '../src/authorization/policy.js'
@@ -197,5 +198,42 @@ describe('loopclaw onboard', () => {
     expect(written.OPENROUTER_API_KEY).toBe('sk-test-key')
     expect(h.stdoutText()).not.toContain('sk-test-key')
     expect(rawModeCalls.at(-1)).toBe(false)
+  })
+
+  it('interactive onboarding shows the recommended models, the default among them, before asking for the model', async () => {
+    const h = harness({}, true)
+    const stdin = Object.assign(new PassThrough(), { isTTY: true, setRawMode: () => stdin })
+    const stdout = h.io.stdout as PassThrough & { isTTY?: boolean; columns?: number }
+    stdout.isTTY = true
+    stdout.columns = 80
+    const done = onboard({ yes: false, force: false }, { ...h.io, stdin })
+    const answers: Array<[RegExp, string]> = [
+      [/^Model \[/m, '\n'],
+      [/key/i, 'sk-test-key\r'],
+      [/port/i, '\n'],
+      [/owners/i, 'telegram:1\n'],
+      [/workspace/i, '\n'],
+    ]
+    // The model prompt is matched at the start of a line, so a model name in the list is never taken for it.
+    let seen = 0
+    for (const [prompt, answer] of answers) {
+      const deadline = Date.now() + 5_000
+      for (;;) {
+        const match = prompt.exec(h.stdoutText().slice(seen))
+        if (match !== null) {
+          seen += match.index + match[0].length
+          break
+        }
+        if (Date.now() > deadline) throw new Error(`no prompt matching ${prompt} within 5 s: ${h.stdoutText()}`)
+        await new Promise((resolve) => setTimeout(resolve, 10))
+      }
+      stdin.write(answer)
+    }
+    await done
+    const shown = h.stdoutText()
+    const listed = describeRecommendedModels('openrouter')
+    for (const line of listed) expect(shown).toContain(line)
+    expect(shown.indexOf(listed.at(-1)!)).toBeLessThan(shown.indexOf('Model ['))
+    expect(listed.some((line) => line.startsWith('openrouter/google/gemini-2.5-flash-lite '))).toBe(true)
   })
 })

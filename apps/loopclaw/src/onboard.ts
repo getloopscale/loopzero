@@ -2,6 +2,8 @@ import { existsSync, mkdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Readable, Writable } from 'node:stream'
 
+import { describeRecommendedModels, RECOMMENDED_MODELS_CURATED_ON } from 'loopzero-host/models'
+
 import { parseAuthorizationPolicy } from './authorization/policy.js'
 import { asConfigError, assertWritable, configurationPath, loopclawConfig } from './config-file.js'
 import { LoopClawConfigError } from './control-plane/errors.js'
@@ -107,6 +109,9 @@ export async function onboard(opts: OnboardOptions, io: OnboardIo): Promise<stri
   // A profile sets what it owns itself and refuses an explicit value beside it (src/instance.ts).
   const only = ONBOARD_KEYS.filter((key) => !Object.hasOwn(instance.overrides, key))
   // A profile owns its workspace, so there is nothing to ask.
+  // The recommended models (OC-142) are shown before the model is asked for, on the OpenRouter route onboarding sets up.
+  if (!opts.yes && only.includes('LOOPCLAW_MODEL'))
+    io.stdout.write(`Recommended models (curated ${RECOMMENDED_MODELS_CURATED_ON}), best first:\n${describeRecommendedModels('openrouter').map((line) => `  ${line}\n`).join('')}`)
   let refusal: unknown
   try {
     await loopclawConfig.onboard(

@@ -943,6 +943,36 @@ public HTTPS URL for a Mini App, so the panel must be reachable on one; LoopClaw
 tunnel for you. Set `LOOPCLAW_TELEGRAM_MINI_APP_URL=https://<your host>/webchat/telegram`, and put
 your own `telegram:<id>` in `LOOPCLAW_OWNERS`: only owners are signed in.
 
+### Portals
+
+Set `LOOPCLAW_PORTALS` to the loopback ports a portal may reach, then run `loopclaw portals open
+5173` and open the printed link once in your browser. `LOOPCLAW_PORTAL_TARGETS=name=url` names other
+targets, and `LOOPCLAW_PORTAL_HOST` sets the host name in links. A dev server on a worker cannot be
+reached yet.
+
+### Headless inference
+
+`loopclaw infer list` prints what is available. `loopclaw infer model run --prompt "..."` and
+`loopclaw infer embedding create --text "..."` print one JSON object and exit 0 on success, 2 on bad
+input and 1 on any other failure.
+
+### QA with the synthetic channel
+
+Set `LOOPCLAW_SYNTHETIC_CHANNEL=on` (it needs `LOOPCLAW_CONTROL_TOKEN`) and, optionally,
+`LOOPCLAW_QA_SCENARIOS=qa.json`. Run `loopclaw qa run qa.json --json` against the running instance,
+or open `/qa-lab` with the control token or a paired browser. A synthetic sender cannot be an owner,
+so a QA instance needs `LOOPCLAW_DM_POLICY=open`. `LOOPCLAW_ADMIN_RPC=on` adds `POST
+/api/v1/admin/rpc` behind the same token.
+
+### Guidance, review and skills
+
+| Variable | Meaning |
+| --- | --- |
+| `LOOPCLAW_AGENT_GUIDANCE_DIR` | A directory of shared guidance files, added to the prompt of the agents in `LOOPCLAW_AGENT_GUIDANCE_AGENTS` (`main` is the `/control` agent). `LOOPCLAW_AGENT_GUIDANCE_PREPEND` and `_APPEND` choose the files and their place. A change needs a restart. |
+| `LOOPCLAW_AUTOREVIEW` | `on` gives the `/control` agent `autoreview`, a review of local changes, a branch or a commit by a reviewer model. Needs a Git repository in `<workspace>/files` and an enforced sandbox. |
+| `LOOPCLAW_SKILL_LIBRARY` | `on` gives each person in a direct message a skill library of their own and the `skill_library` tool. Refused under `LOOPCLAW_DM_SCOPE=main`. |
+| `LOOPCLAW_CREATIVE_SKILLS` | `on` offers `create-blobster`, `create-template` and `creative-project`. Their scripts need `LOOPCLAW_HOST_TOOLS=on`; a Blobster PNG needs `rsvg-convert` or `magick` installed. |
+
 ## Place a phone call
 
 `loopclaw call <number> --message "text"` places one outbound call through Twilio's REST API; Twilio reads the message aloud and the command prints the call SID. Set `LOOPCLAW_VOICE_CALL_TWILIO_ACCOUNT_SID`, `LOOPCLAW_VOICE_CALL_TWILIO_AUTH_TOKEN` and `LOOPCLAW_VOICE_CALL_FROM_NUMBER` (E.164) in the environment or the configuration file. The number must be E.164 and listed in `LOOPCLAW_VOICE_CALL_ALLOWED_NUMBERS` (comma-separated E.164); with the list unset the command refuses. The auth token is never printed.

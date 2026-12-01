@@ -20,11 +20,15 @@ import { memoryBackend } from '../memory/backend.js'
 import { importLegacyFacts, legacyFactsFile } from '../memory/legacy-facts.js'
 import { createMemory, type MemoryWiring, memoryEnabled } from '../memory/wiring.js'
 import { toSdkAgentOptions } from '../agent/create-agent.js'
-import { modelExampleRunner, skillShelf, SkillWorkshop, skillWriteTool } from 'loopzero-agents/tools'
+import { readAgentGuidance, withAgentGuidance } from '../agent/agent-guidance.js'
+import { readPersonalLibraries } from '../skills/personal-library.js'
+import { creativeSkillDirs } from '../skills/creative.js'
+import { createSkillLibraryTool, modelExampleRunner, skillShelf, SkillWorkshop, skillWriteTool } from 'loopzero-agents/tools'
 import { Container } from 'loopzero-di'
 import { createAgentBoundary } from 'loopzero-di-agent'
 import { describeError, LoopClawConfigError } from '../control-plane/errors.js'
 import {
+  agentOptionsFor,
   createChannelAgentFactory,
   createSdkChannelAgentFactory,
   isIncognito,
@@ -138,6 +142,10 @@ export function chatSessions(options: ChatSessionsOptions): {
 } {
   const settings = options.sessionSettings ?? readSessionSettings(options.env, statSync)
   const agentRouter = readAgentRouter(options.env, settings.workspace)
+  // Read once at start (OC-124); a refused file refuses the start.
+  const guidance = readAgentGuidance(options.env)
+  // OC-140: a person's own skill library, for a direct-message session that serves only them.
+  const personalLibraryOf = readPersonalLibraries(options.env, settings.workspace, settings.dmScope)
   const baseRouter = createSessionRouter(settings)
   // A routed agent keeps its own sessions even where the DM scope would share one with the main agent.
   const router =
@@ -212,6 +220,19 @@ export function chatSessions(options: ChatSessionsOptions): {
       ? []
       : options.sessionTools(router.resolveAgentId(event), event)
   const ownsDirectChat = (event: MessageEvent): boolean => event.channel.type === 'dm' && scopeOf(event, owners) === OWNER_SCOPE
+  /**
+   * `skill_read` over the sender's skill roots, their library included (OC-140). It goes before the
+   * channel's, whose roots leave the library out and whose tool would otherwise win by name.
+   */
+  const personalSkillRead = (event: MessageEvent): CustomTool[] => {
+    const personal = personalLibraryOf?.(event)
+    return personal === undefined ? [] : [...(agentOptionsFor(options.env, [personal.skillsDir]).tools ?? [])] as CustomTool[]
+  }
+  /** `skill_library` over the sender's own library, in a session that serves only them (OC-140). */
+  const libraryTools = (event: MessageEvent): CustomTool[] => {
+    const personal = personalLibraryOf?.(event)
+    return personal === undefined ? [] : [createSkillLibraryTool(personal)]
+  }
   const imported = new Map<string, Promise<void>>()
   // Facts earlier versions kept under the workspace move into the sender's SDK partition, once per scope.
   // A session of the same scope that opens meanwhile waits for the copy rather than starting without it.
@@ -232,10 +253,12 @@ export function chatSessions(options: ChatSessionsOptions): {
   const container = new Container()
   const optionsFor = (event: MessageEvent): AgentOptions => {
     // A bound peer or platform is answered by its own agent: that agent's workspace and persona.
-    const workspace =
-      agentRouter?.route({ platform: event.platform, peer: event.sender.id }).workspace ??
-      settings.workspace
-    const persona = sessionAgentOptions(options.env, workspace)
+    const routed = agentRouter?.route({ platform: event.platform, peer: event.sender.id })
+    const workspace = routed?.workspace ?? settings.workspace
+    const personal = personalLibraryOf?.(event)
+    const own = sessionAgentOptions(options.env, workspace, personal === undefined ? [] : [personal.skillsDir])
+    // The shared guidance of the agent that answers (OC-124), around its own persona.
+    const persona = { ...own, systemPrompt: withAgentGuidance(guidance, own.systemPrompt, routed?.id ?? MAIN_AGENT) }
     const context = options.contextFor?.(router.resolveAgentId(event))
     const base =
       context === undefined
@@ -294,6 +317,7 @@ export function chatSessions(options: ChatSessionsOptions): {
       ...((teaches(event) || draws(event)) && typeof cwd === 'string' ? ownerTools(event, cwd) : []),
       ...sessionToolsOf(event),
       ...(ownsDirectChat(event) ? (options.ownerChatTools?.(event) ?? []) : []),
+      ...libraryTools(event),
     ]
     const backendOptions = (await memory?.agentOptions()) ?? {}
     const build = (agentId: string, extra: AgentOptions): Promise<SessionAgent> =>
@@ -303,6 +327,9 @@ export function chatSessions(options: ChatSessionsOptions): {
           ...backendOptions,
           ...channel,
           ...extra,
+          // The channel's skill roots are the main workspace's: a routed agent's own workspace and the
+          // sender's library (OC-140) are only in the session's, so the session's win.
+          ...skillSettingsOf(sessionOptions),
           // The SDK's memory: this sender's own partition, outside the cwd, reviewed after each turn.
           ...(memory === undefined ? {} : { memory: memory.settings(scope) }),
           ...(backendOptions.plugins === undefined
@@ -317,7 +344,7 @@ export function chatSessions(options: ChatSessionsOptions): {
           systemPrompt: extra.systemPrompt ?? sessionOptions.systemPrompt ?? channel.systemPrompt,
           // Every source's tools together: the channel's carry `skill_read` and would otherwise replace
           // the profile's. A name already taken keeps its first tool.
-          tools: uniqueByName([...(extra.tools ?? []), ...(channel.tools ?? []), ...(sessionOptions.tools ?? []), ...added]),
+          tools: uniqueByName([...(extra.tools ?? []), ...personalSkillRead(event), ...(channel.tools ?? []), ...(sessionOptions.tools ?? []), ...added]),
           local: { ...sessionOptions.local, ...channel.local },
         }),
       )()
@@ -393,6 +420,9 @@ export function chatSessions(options: ChatSessionsOptions): {
       const dirs = [
         ...(typeof workspace === 'string' ? [join(workspace, 'skills')] : []),
         join(options.env.HOME?.trim() || homedir(), '.loopclaw', 'skills'),
+        // The sender's own library (OC-140) and the creative skills (OC-143), as the session offers them.
+        ...[personalLibraryOf?.(event)?.skillsDir].filter((dir): dir is string => dir !== undefined),
+        ...creativeSkillDirs(options.env),
       ]
       const found = await discoverWinners(dirs)
       const names = new Set(found.map((skill) => skill.name))
@@ -505,6 +535,12 @@ function scopeOf(event: MessageEvent | undefined, owners: ReadonlySet<string>): 
   if (event.channel.type === 'dm')
     return platformAuthenticatesSender(event.platform) && owners.has(sender) ? OWNER_SCOPE : sender
   return `${event.platform}:channel:${event.channel.id}`
+}
+
+/** The skill roots and their per-turn refresh an agent's options carry, as they are. */
+function skillSettingsOf(agentOptions: AgentOptions): AgentOptions {
+  const { skills, skillsRefresh } = agentOptions as AgentOptions & { skillsRefresh?: unknown }
+  return { ...(skills === undefined ? {} : { skills }), ...(skillsRefresh === undefined ? {} : { skillsRefresh }) } as AgentOptions
 }
 
 /** An incognito agent whose private transcript directory is removed once it is disposed. */

@@ -57,6 +57,10 @@ import { controlOptions, devicePairingFor } from './control-plane/control-wiring
 import { loadCityLookup } from './control-plane/geo-city.js'
 import { rpcFirst } from './control-plane/rpc-route.js'
 import { browsersFirst } from './control-plane/browsers-route.js'
+import { adminRpcFirst, readAdminRpcSetting } from './control-plane/admin-rpc-route.js'
+import { openSyntheticChannel, qaRoutesFirst, readQaSettings } from './qa/qa-wiring.js'
+import type { SyntheticChannel } from 'loopzero-host/synthetic-channel'
+import { openPortals, portalsFirst, portalTools, withPortalLaunch } from './portals/portal-wiring.js'
 import { type LoopClawBrowserAccess, openBrowserAccess, setMiniAppMenuButtons } from './webchat/browser-access.js'
 import { readTrustedProxy } from './control-plane/trusted-proxy.js'
 import { type HttpHandler, serveHandler } from './control-plane/http-dispatch.js'
@@ -145,6 +149,7 @@ import type { ToolDeps, ToolSettings } from './tools/tool-settings.js'
 import { toolSettingsForProject } from './tools/tool-settings.js'
 import { openSessionFeatures, readSessionFeatureSettings, type SessionFeatures } from './sessions/session-features.js'
 import { knowledgeTools, knowledgeTurns, readKnowledgeSettings } from './tools/knowledge-settings.js'
+import { autoReviewTools } from './tools/auto-review-tool.js'
 import { deepResearchTools, openResearchJobs, readDeepResearchSettings, researchJobTools } from './tools/research-settings.js'
 import { INBOX_PLATFORM } from './scheduler/schedule-inbox.js'
 import type { ResearchJobs } from 'loopzero-agents/tools'
@@ -256,6 +261,8 @@ export interface LoopClawOptions {
   readonly ownerChatTools?: ChatSessionsOptions['ownerChatTools']
   /** Wraps an owner's direct-chat agent: the knowledge extractor after each turn (OC-121). */
   readonly ownerChatAgent?: ChatSessionsOptions['ownerChatAgent']
+  /** The in-process synthetic platform (`LOOPCLAW_SYNTHETIC_CHANNEL=on`, OC-161), started with the others. */
+  readonly syntheticChannel?: SyntheticChannel
 }
 
 export interface ComposedLoopClaw {
@@ -500,9 +507,13 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
       connectTimeoutMs: PAIRING_WAIT_MS,
     }).map(({ platform, build }) => ({
       platform,
-      build: typingOff.has(platform) ? () => withoutTyping(build()) : build,
+      build: (typingOff as ReadonlySet<string>).has(platform) ? () => withoutTyping(build()) : build,
       ...(descriptors.get(platform) === undefined ? {} : { descriptor: descriptors.get(platform) }),
-    })),
+    })).concat(
+      options.syntheticChannel === undefined
+        ? []
+        : [{ platform: 'synthetic', build: () => options.syntheticChannel!.adapter, descriptor: options.syntheticChannel.descriptor }],
+    ),
     // The sessions are the app's own (memory recording, incognito cleanup): the assistant disposes them last.
     sessions: { pool: chat.sessions },
     handler: sessionAware(withVoiceReplies(
@@ -762,6 +773,21 @@ export function execReviewerFor(env: Readonly<Record<string, string | undefined>
   })
 }
 
+/** Sends `prompt` to a fresh agent with no tool and no history, and returns its final answer. */
+function freshModelAnswer(env: Readonly<Record<string, string | undefined>>): (prompt: string, signal?: AbortSignal) => Promise<string> {
+  return async (prompt, signal) => {
+    const agent = await createSdkChannelAgentFactory(env)()
+    try {
+      // The signal stops the model work itself, not only the local run (see `TurnAgent.send`).
+      const outcome = await (await agent.send(prompt, signal === undefined ? {} : { signal })).wait()
+      if (outcome.status !== 'finished') throw new Error(`the review ended ${outcome.status}`)
+      return String(outcome.result ?? '')
+    } finally {
+      await (agent as Partial<AsyncDisposable>)[Symbol.asyncDispose]?.()
+    }
+  }
+}
+
 /** The store of `policy.stateDir`, or none without one. Throws on a state file it cannot read. */
 export function pairingStoreFor(policy: AuthorizationPolicy): PairingStore | undefined {
   if (policy.stateDir === undefined) return undefined
@@ -963,6 +989,11 @@ async function startComposed(
   // Read here as well so a half-set pair refuses the start before anything is installed.
   readVoiceCallSettings(options.env)
   readSessionFeatureSettings(options.env)
+  // OC-161 and OC-160: both refuse a bad value, or a missing control token, before anything is installed.
+  const qa = readQaSettings(options.env, options.cwd ?? options.instance?.workspace ?? process.cwd())
+  const syntheticChannel = options.syntheticChannel ?? (qa === undefined ? undefined : openSyntheticChannel())
+  const adminRpc = readAdminRpcSetting(options.env)
+  const startedAt = Date.now()
   const relay = readRelaySettings(options.env)
   const mcpRelay = readMcpRelaySettings(options.env)
   // The chat session pool alone decides when a session's agent is disposed: the SDK's cache and its idle
@@ -993,6 +1024,7 @@ async function startComposed(
   resolvePlatforms(options.env)
   const pairing = pairingStoreFor(policy)
   const browserAccess = openBrowserAccess(options.env, policy, settings.webchatToken !== undefined)
+  const portals = openPortals(options.env, { host: settings.host, port: settings.port, token: settings.controlToken }, stderr)
   // First, once every setting is checked: the line holds a label and a directory, never a secret.
   const instance = announceInstance(options.instance, stderr, options.importedLine)
   const mask = installOutputMask(secretValues, streams)
@@ -1095,6 +1127,7 @@ async function startComposed(
       () => undefined,
       () => shared.browser?.close(),
     )
+    host.service('portals', () => undefined, () => portals?.service.closeAll())
     const app = host.service(
       'app',
       () =>
@@ -1114,6 +1147,7 @@ async function startComposed(
             ? {}
             : { ownerChatTools: (event) => researchJobTools(researchJobs, { chat: { platform: event.platform, channelId: event.channel.id } }) }),
           ...(learnFromTurns === undefined ? {} : { ownerChatAgent: (agent, key) => learnFromTurns(agent, key) }),
+          ...(syntheticChannel === undefined ? {} : { syntheticChannel }),
           write: stderr,
           secrets: secretValues,
         }),
@@ -1171,6 +1205,7 @@ async function startComposed(
       ...workflowTools(options.draftAgentFactory, options.generateObject, stderr),
       ...deepResearchTools(research, options.generateObject, stderr),
       ...knowledgeTools(knowledge),
+      ...autoReviewTools(options.env, tools, freshModelAnswer(options.env)),
       ...researchJobTools(researchJobs, { platforms: [...platforms, INBOX_PLATFORM] }),
       ...(userWorkflows?.tools ?? []),
       ...peerTools(a2a.peers),
@@ -1187,7 +1222,7 @@ async function startComposed(
       const control = controlAgentToolOptions(
         await withBrowserStarted(tools, shared.browser),
         buildWorker,
-        [...extraTools(), ...relayToolsFor(relayGate), ...(memory?.tools ?? [])],
+        [...extraTools(), ...relayToolsFor(relayGate), ...(memory?.tools ?? []), ...portalTools(portals)],
         execApproval,
       )
       // TUI, desktop and `/control` turns share the owner's SDK memory partition with the chat surfaces' owners.
@@ -1250,12 +1285,40 @@ async function startComposed(
         controlAgentToolOptions(tools, buildWorker, controlExtras(), execApproval).tools,
       stderr,
     })
+    // `/synthetic` and `/qa-lab` (OC-161) and `/api/v1/admin/rpc` (OC-160), each behind the control token, ahead of the API.
+    const token = settings.controlToken
+    const withAdminRpc =
+      !adminRpc || token === undefined
+        ? api
+        : adminRpcFirst(
+            token,
+            {
+              env: options.env,
+              model: settings.model,
+              platforms,
+              channels: () => composed.loop,
+              scheduler: () => scheduled.scheduler,
+              devices,
+              startedAt,
+            },
+            stderr,
+            api,
+          )
+    const qaAndAdmin =
+      qa === undefined || syntheticChannel === undefined || token === undefined
+        ? withAdminRpc
+        : qaRoutesFirst(
+            { token, channel: syntheticChannel, settings: qa, write: stderr, ...(browserAccess === undefined ? {} : { browserAccess: browserAccess.access }) },
+            withAdminRpc,
+          )
+    if (syntheticChannel !== undefined) stderr(`loopclaw: synthetic channel on (/synthetic, /qa-lab${qa?.scenariosFile === undefined ? '' : `, scenarios ${qa.scenariosFile}`})`)
+    if (adminRpc) stderr('loopclaw: admin RPC on (POST /api/v1/admin/rpc)')
     const listen = options.listen ?? listenControlPlane
     const geoDb = options.env?.LOOPCLAW_GEOIP_DB?.trim() || undefined
     serving = listen({
       handler: serveHandler(
         composed.router,
-        startWebchat(
+        withPortalLaunch(startWebchat(
           options,
           settings,
           secretValues,
@@ -1275,9 +1338,9 @@ async function startComposed(
             })),
           }),
           browserAccess,
-        ),
+        ), portals, browserAccess?.access, settings.controlToken),
         devices,
-        browsersFirst(settings.controlToken, browserAccess?.access, rpcFirst(settings.controlToken, devices, api)),
+        browsersFirst(settings.controlToken, browserAccess?.access, portalsFirst(settings.controlToken, portals, rpcFirst(settings.controlToken, devices, qaAndAdmin))),
         a2a.token === undefined
           ? undefined
           : a2aRoute({

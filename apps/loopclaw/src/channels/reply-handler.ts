@@ -252,9 +252,11 @@ async function answerTurn(options: ReplyHandlerOptions, broadcast: BroadcastGrou
   // `/fast`: the session's second model, or its own one back, chosen once the lease names the agent.
   const fast = options.conversationCommands?.fast
   const fastOn = fast?.models?.isOn(fast.keyOf(event)) === true
+  const presented = presentable(event)
+  const original = (forEvent: MessageEvent): MessageEvent => (forEvent === presented ? event : forEvent)
   const agentFor = (forEvent: MessageEvent): Promise<AgentLease> =>
     new Promise<AgentLease>((resolve, reject) => {
-      boundary = options.withAgent(forEvent, (lease) =>
+      boundary = options.withAgent(original(forEvent), (lease) =>
         new Promise<void>((released) => {
           agentId = lease.agentId
           sessionAgent = lease.agent
@@ -329,9 +331,10 @@ async function answerTurn(options: ReplyHandlerOptions, broadcast: BroadcastGrou
         advisor?.record(answer)
       }
       // The thread and the other members get the answer without the usage footer.
-      await broadcast?.onTurnEnd(forEvent, { ...outcome, text: answer === '' ? outcome.text : answer })
+      await broadcast?.onTurnEnd(original(forEvent), { ...outcome, text: answer === '' ? outcome.text : answer })
     },
-    ...(ackEmoji === undefined || options.ack === undefined ? {} : { ackEmoji, adapters: [...options.ack.adapters()] }),
+    // The ack reaction finds its adapter by the event's platform, which a presented event does not carry.
+    ...(ackEmoji === undefined || options.ack === undefined || presented !== event ? {} : { ackEmoji, adapters: [...options.ack.adapters()] }),
   })
   let failure: { readonly error: unknown } | undefined
   // `createAgentHandler` reports a cancelled run as a failed turn: it sends `errorText` and throws.
@@ -351,7 +354,7 @@ async function answerTurn(options: ReplyHandlerOptions, broadcast: BroadcastGrou
     },
   }
   try {
-    await (broadcast === undefined ? handler : broadcast.wrap(handler))(event, quietWhenStopped)
+    await (broadcast === undefined ? handler : broadcast.wrap(handler))(presented, quietWhenStopped)
   } catch (error) {
     if (!(active.stopped === true && error instanceof AgentTurnError)) failure = { error }
   }
@@ -361,6 +364,21 @@ async function answerTurn(options: ReplyHandlerOptions, broadcast: BroadcastGrou
   const disposal = await boundary.then(() => undefined, (error: unknown) => ({ error }))
   const thrown = failure ?? disposal
   if (thrown !== undefined) throw thrown.error
+}
+
+/**
+ * The synthetic platform (OC-161) as `loopzero-gateway-agent` can answer it: that package renders a
+ * reply with `channelRendering(event.platform)`, which knows only the built-in platforms and throws
+ * for any other. A synthetic event is handed to it as `discord`, whose rendering leaves Markdown
+ * as written; the reply still goes to the synthetic adapter, since the runner's `ctx.reply` is bound
+ * to the original event, and the session lease and broadcast hooks get the original event back.
+ *
+ * Temporary: `loopzero-gateway-agent` gained a `renderings` option for platforms it does not know
+ * (loopzero-gateways b5eb6d0), unreleased while this was written. Once LoopClaw depends on a
+ * release with it, pass `renderings: { synthetic: ... }` to `createAgentHandler` and delete this.
+ */
+function presentable(event: MessageEvent): MessageEvent {
+  return (event.platform as string) === 'synthetic' ? ({ ...event, platform: 'discord' } as MessageEvent) : event
 }
 
 /** What a reply says under its text when the platform's adapter cannot send the images made for it. */

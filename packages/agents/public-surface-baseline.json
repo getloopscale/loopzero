@@ -19628,6 +19628,64 @@
     },
     "./config": {
       "names": {
+        "AGENT_GUIDANCE_MAX_FILES": {
+          "tier": "stable",
+          "declaration": "AGENT_GUIDANCE_MAX_FILES = 8",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "AGENT_GUIDANCE_MAX_FILE_BYTES": {
+          "tier": "stable",
+          "declaration": "AGENT_GUIDANCE_MAX_FILE_BYTES: number",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "AGENT_GUIDANCE_MAX_TOTAL_BYTES": {
+          "tier": "stable",
+          "declaration": "AGENT_GUIDANCE_MAX_TOTAL_BYTES: number",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "AgentGuidance": {
+          "tier": "stable",
+          "declaration": "interface AgentGuidance {\n    readonly agents: readonly string[];\n    contributionFor(agentId: string | undefined): AgentGuidanceContribution | undefined;\n    apply(systemPrompt: string, agentId: string | undefined): string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/config.d.ts#AgentGuidanceContribution"],
+          "internals": {
+            "dist/config.d.ts#AgentGuidanceContribution": "interface AgentGuidanceContribution {\n    readonly prepend?: string;\n    readonly append?: string;\n}"
+          }
+        },
+        "AgentGuidanceConfig": {
+          "tier": "stable",
+          "declaration": "interface AgentGuidanceConfig {\n    readonly directory: string;\n    readonly agents: readonly string[];\n    readonly prepend?: readonly string[];\n    readonly append?: readonly string[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "AgentGuidanceContribution": {
+          "tier": "stable",
+          "declaration": "interface AgentGuidanceContribution {\n    readonly prepend?: string;\n    readonly append?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "AgentGuidanceError": {
+          "tier": "stable",
+          "declaration": "declare class AgentGuidanceError extends LoopZeroAgentError {\n    readonly name = \"AgentGuidanceError\";\n    constructor(detail: string);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "AgentMemory": {
           "tier": "stable",
           "declaration": "interface AgentMemory {\n    readonly root: string;\n    readonly memory?: string;\n    readonly truncated: boolean;\n}",
@@ -20757,6 +20815,22 @@
           "references": ["dist/config.d.ts#SettingsLayer"],
           "internals": {
             "dist/config.d.ts#SettingsLayer": "type SettingsLayer = 'code' | 'user' | 'project-shared' | 'project-local' | 'command-line' | 'managed';"
+          }
+        },
+        "loadAgentGuidance": {
+          "tier": "stable",
+          "declaration": "declare function loadAgentGuidance(config: AgentGuidanceConfig): AgentGuidance;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/config.d.ts#AgentGuidance",
+            "dist/config.d.ts#AgentGuidanceConfig",
+            "dist/config.d.ts#AgentGuidanceContribution"
+          ],
+          "internals": {
+            "dist/config.d.ts#AgentGuidance": "interface AgentGuidance {\n    readonly agents: readonly string[];\n    contributionFor(agentId: string | undefined): AgentGuidanceContribution | undefined;\n    apply(systemPrompt: string, agentId: string | undefined): string;\n}",
+            "dist/config.d.ts#AgentGuidanceConfig": "interface AgentGuidanceConfig {\n    readonly directory: string;\n    readonly agents: readonly string[];\n    readonly prepend?: readonly string[];\n    readonly append?: readonly string[];\n}",
+            "dist/config.d.ts#AgentGuidanceContribution": "interface AgentGuidanceContribution {\n    readonly prepend?: string;\n    readonly append?: string;\n}"
           }
         },
         "loadCustomCommands": {
@@ -26921,6 +26995,14 @@
     },
     "./tools": {
       "names": {
+        "AUTOREVIEW_TOOL": {
+          "tier": "stable",
+          "declaration": "AUTOREVIEW_TOOL = \"autoreview\"",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "AuthoredSkill": {
           "tier": "stable",
           "declaration": "interface AuthoredSkill {\n    readonly name: string;\n    readonly state: SkillState;\n    readonly reason?: string;\n}",
@@ -26931,6 +27013,147 @@
             "dist/tools.d.ts#SkillState": "type SkillState = 'inactive' | 'active';"
           }
         },
+        "AutoReviewCategory": {
+          "tier": "stable",
+          "declaration": "type AutoReviewCategory = 'bug' | 'security' | 'regression' | 'test_gap' | 'maintainability';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "AutoReviewError": {
+          "tier": "stable",
+          "declaration": "declare class AutoReviewError extends LoopZeroAgentError {\n    readonly name = \"AutoReviewError\";\n    readonly reason: AutoReviewFailure;\n    constructor(reason: AutoReviewFailure, detail: string, options?: {\n        cause?: unknown;\n    });\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#AutoReviewFailure"],
+          "internals": {
+            "dist/tools.d.ts#AutoReviewFailure": "type AutoReviewFailure = 'invalid_request' | 'capture_failed' | 'nothing_to_review' | 'too_large' | 'reviewer_unavailable' | 'timed_out';"
+          }
+        },
+        "AutoReviewFailure": {
+          "tier": "stable",
+          "declaration": "type AutoReviewFailure = 'invalid_request' | 'capture_failed' | 'nothing_to_review' | 'too_large' | 'reviewer_unavailable' | 'timed_out';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "AutoReviewFinding": {
+          "tier": "stable",
+          "declaration": "interface AutoReviewFinding {\n    readonly title: string;\n    readonly body: string;\n    readonly priority: AutoReviewPriority;\n    readonly confidence: number;\n    readonly category: AutoReviewCategory;\n    readonly code_location: {\n        readonly file_path: string;\n        readonly line: number;\n    };\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#AutoReviewCategory",
+            "dist/tools.d.ts#AutoReviewPriority"
+          ],
+          "internals": {
+            "dist/tools.d.ts#AutoReviewCategory": "type AutoReviewCategory = 'bug' | 'security' | 'regression' | 'test_gap' | 'maintainability';",
+            "dist/tools.d.ts#AutoReviewPriority": "type AutoReviewPriority = 'P0' | 'P1' | 'P2' | 'P3';"
+          }
+        },
+        "AutoReviewMode": {
+          "tier": "stable",
+          "declaration": "type AutoReviewMode = 'auto' | 'local' | 'uncommitted' | 'branch' | 'commit';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "AutoReviewModel": {
+          "tier": "stable",
+          "declaration": "type AutoReviewModel = (prompt: string, signal: AbortSignal) => Promise<string>;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "AutoReviewPriority": {
+          "tier": "stable",
+          "declaration": "type AutoReviewPriority = 'P0' | 'P1' | 'P2' | 'P3';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "AutoReviewReport": {
+          "tier": "stable",
+          "declaration": "interface AutoReviewReport {\n    readonly findings: readonly AutoReviewFinding[];\n    readonly overall_correctness: 'patch is correct' | 'patch is incorrect';\n    readonly overall_explanation: string;\n    readonly overall_confidence: number;\n    readonly priority_filtered_findings?: readonly AutoReviewFinding[];\n    readonly scope_rejected_findings?: readonly AutoReviewFinding[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#AutoReviewCategory",
+            "dist/tools.d.ts#AutoReviewFinding",
+            "dist/tools.d.ts#AutoReviewPriority"
+          ],
+          "internals": {
+            "dist/tools.d.ts#AutoReviewCategory": "type AutoReviewCategory = 'bug' | 'security' | 'regression' | 'test_gap' | 'maintainability';",
+            "dist/tools.d.ts#AutoReviewFinding": "interface AutoReviewFinding {\n    readonly title: string;\n    readonly body: string;\n    readonly priority: AutoReviewPriority;\n    readonly confidence: number;\n    readonly category: AutoReviewCategory;\n    readonly code_location: {\n        readonly file_path: string;\n        readonly line: number;\n    };\n}",
+            "dist/tools.d.ts#AutoReviewPriority": "type AutoReviewPriority = 'P0' | 'P1' | 'P2' | 'P3';"
+          }
+        },
+        "AutoReviewRequest": {
+          "tier": "stable",
+          "declaration": "interface AutoReviewRequest {\n    readonly mode?: AutoReviewMode;\n    readonly base?: string;\n    readonly commit?: string;\n    readonly maxPriority?: AutoReviewPriority;\n    readonly passes?: number;\n    readonly timeoutSeconds?: number;\n    readonly prompt?: string;\n    readonly promptFiles?: readonly string[];\n    readonly sourceContext?: readonly string[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#AutoReviewMode", "dist/tools.d.ts#AutoReviewPriority"],
+          "internals": {
+            "dist/tools.d.ts#AutoReviewMode": "type AutoReviewMode = 'auto' | 'local' | 'uncommitted' | 'branch' | 'commit';",
+            "dist/tools.d.ts#AutoReviewPriority": "type AutoReviewPriority = 'P0' | 'P1' | 'P2' | 'P3';"
+          }
+        },
+        "AutoReviewResult": {
+          "tier": "stable",
+          "declaration": "interface AutoReviewResult {\n    readonly status: AutoReviewStatus;\n    readonly report: AutoReviewReport;\n    readonly target: AutoReviewTarget;\n    readonly passes: number;\n    readonly maxPriority: AutoReviewPriority;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#AutoReviewCategory",
+            "dist/tools.d.ts#AutoReviewFinding",
+            "dist/tools.d.ts#AutoReviewMode",
+            "dist/tools.d.ts#AutoReviewPriority",
+            "dist/tools.d.ts#AutoReviewReport",
+            "dist/tools.d.ts#AutoReviewStatus",
+            "dist/tools.d.ts#AutoReviewTarget"
+          ],
+          "internals": {
+            "dist/tools.d.ts#AutoReviewCategory": "type AutoReviewCategory = 'bug' | 'security' | 'regression' | 'test_gap' | 'maintainability';",
+            "dist/tools.d.ts#AutoReviewFinding": "interface AutoReviewFinding {\n    readonly title: string;\n    readonly body: string;\n    readonly priority: AutoReviewPriority;\n    readonly confidence: number;\n    readonly category: AutoReviewCategory;\n    readonly code_location: {\n        readonly file_path: string;\n        readonly line: number;\n    };\n}",
+            "dist/tools.d.ts#AutoReviewMode": "type AutoReviewMode = 'auto' | 'local' | 'uncommitted' | 'branch' | 'commit';",
+            "dist/tools.d.ts#AutoReviewPriority": "type AutoReviewPriority = 'P0' | 'P1' | 'P2' | 'P3';",
+            "dist/tools.d.ts#AutoReviewReport": "interface AutoReviewReport {\n    readonly findings: readonly AutoReviewFinding[];\n    readonly overall_correctness: 'patch is correct' | 'patch is incorrect';\n    readonly overall_explanation: string;\n    readonly overall_confidence: number;\n    readonly priority_filtered_findings?: readonly AutoReviewFinding[];\n    readonly scope_rejected_findings?: readonly AutoReviewFinding[];\n}",
+            "dist/tools.d.ts#AutoReviewStatus": "type AutoReviewStatus = 'scoped-clean' | 'findings' | 'filtered' | 'incorrect' | 'incomplete';",
+            "dist/tools.d.ts#AutoReviewTarget": "interface AutoReviewTarget {\n    readonly mode: Exclude<AutoReviewMode, 'auto' | 'uncommitted'>;\n    readonly base?: string;\n    readonly commit?: string;\n    readonly files: readonly string[];\n}"
+          }
+        },
+        "AutoReviewSandbox": {
+          "tier": "stable",
+          "declaration": "interface AutoReviewSandbox {\n    execute(command: string, opts?: {\n        timeoutMs?: number;\n    }): Promise<ExecuteResult>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "AutoReviewStatus": {
+          "tier": "stable",
+          "declaration": "type AutoReviewStatus = 'scoped-clean' | 'findings' | 'filtered' | 'incorrect' | 'incomplete';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "AutoReviewTarget": {
+          "tier": "stable",
+          "declaration": "interface AutoReviewTarget {\n    readonly mode: Exclude<AutoReviewMode, 'auto' | 'uncommitted'>;\n    readonly base?: string;\n    readonly commit?: string;\n    readonly files: readonly string[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#AutoReviewMode"],
+          "internals": {
+            "dist/tools.d.ts#AutoReviewMode": "type AutoReviewMode = 'auto' | 'local' | 'uncommitted' | 'branch' | 'commit';"
+          }
+        },
         "BaseDirOutsideProjectRootError": {
           "tier": "stable",
           "declaration": "declare class BaseDirOutsideProjectRootError extends Error {\n    readonly baseDir: string;\n    readonly projectRoot: string;\n    constructor(tool: string, baseDir: string, projectRoot: string);\n}",
@@ -26939,9 +27162,33 @@
           "references": [],
           "internals": {}
         },
+        "BlobsterDesign": {
+          "tier": "stable",
+          "declaration": "interface BlobsterDesign {\n    readonly version: 1;\n    readonly id: string;\n    readonly name: string;\n    readonly description: string;\n    readonly palette: {\n        readonly shell: string;\n        readonly claw: string;\n        readonly glint: string;\n    };\n    readonly layers: {\n        readonly back: string;\n        readonly left_prop: string;\n        readonly right_prop: string;\n        readonly shell_overlay: string;\n        readonly accessory: string;\n    };\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "BlobsterDesignError": {
+          "tier": "stable",
+          "declaration": "declare class BlobsterDesignError extends LoopZeroAgentError {\n    readonly name = \"BlobsterDesignError\";\n    constructor(detail: string);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "COMMITMENT_DIRECTIONS": {
           "tier": "stable",
           "declaration": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "CREATIVE_SKILL_NAMES": {
+          "tier": "stable",
+          "declaration": "CREATIVE_SKILL_NAMES: readonly [\n    \"create-blobster\",\n    \"create-template\",\n    \"creative-project\"\n]",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -26996,6 +27243,22 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "CreateAutoReviewToolOptions": {
+          "tier": "stable",
+          "declaration": "interface CreateAutoReviewToolOptions {\n    readonly sandbox: AutoReviewSandbox;\n    readonly review: AutoReviewModel;\n    readonly repository?: string;\n    readonly maxPromptBytes?: number;\n    readonly defaultMaxPriority?: AutoReviewPriority;\n    readonly commandTimeoutMs?: number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#AutoReviewModel",
+            "dist/tools.d.ts#AutoReviewPriority",
+            "dist/tools.d.ts#AutoReviewSandbox"
+          ],
+          "internals": {
+            "dist/tools.d.ts#AutoReviewModel": "type AutoReviewModel = (prompt: string, signal: AbortSignal) => Promise<string>;",
+            "dist/tools.d.ts#AutoReviewPriority": "type AutoReviewPriority = 'P0' | 'P1' | 'P2' | 'P3';",
+            "dist/tools.d.ts#AutoReviewSandbox": "interface AutoReviewSandbox {\n    execute(command: string, opts?: {\n        timeoutMs?: number;\n    }): Promise<ExecuteResult>;\n}"
+          }
         },
         "CreateBraveWebSearchAdapterOptions": {
           "tier": "stable",
@@ -27661,6 +27924,14 @@
           "tier": "stable",
           "declaration": "interface CreateWriteFileToolOptions {\n    name?: string;\n    description?: string;\n    projectRoot: string;\n    baseDir?: string;\n    filesystem?: FilesystemProvider<WriteToolContext>;\n    requireReadBeforeWrite?: boolean;\n    readTracker?: ReadTracker;\n}",
           "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "CreativeSkillsMissingError": {
+          "tier": "stable",
+          "declaration": "declare class CreativeSkillsMissingError extends LoopZeroAgentError {\n    readonly name = \"CreativeSkillsMissingError\";\n    constructor(from: string);\n}",
+          "runtime": true,
           "deprecatedSince": null,
           "references": [],
           "internals": {}
@@ -28424,6 +28695,14 @@
           "references": [],
           "internals": {}
         },
+        "MAX_BLOBSTER_DESIGN_CHARS": {
+          "tier": "stable",
+          "declaration": "MAX_BLOBSTER_DESIGN_CHARS = 64000",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "OpenCommitmentFilter": {
           "tier": "stable",
           "declaration": "interface OpenCommitmentFilter {\n    readonly entityId?: string;\n    readonly direction?: CommitmentDirection;\n}",
@@ -28445,6 +28724,24 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "PersonalSkillLibrary": {
+          "tier": "stable",
+          "declaration": "interface PersonalSkillLibrary {\n    readonly skillsDir: string;\n    list(): Promise<SkillLibraryEntry[]>;\n    read(skillId: string): Promise<SkillLibraryReadResult>;\n    create(input: {\n        slug: string;\n        content: string;\n        files?: readonly SkillLibraryFile[];\n    }): Promise<SkillLibraryReceipt>;\n    update(input: {\n        skillId: string;\n        expectedRevision: string;\n        slug?: string;\n        content?: string;\n        files?: readonly SkillLibraryFile[];\n        deleteFiles?: readonly string[];\n    }): Promise<SkillLibraryReceipt>;\n    remove(input: {\n        skillId: string;\n        expectedRevision?: string;\n    }): Promise<SkillLibraryReceipt>;\n    rollback(input: {\n        skillId: string;\n        revision: string;\n    }): Promise<SkillLibraryReceipt>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#SkillLibraryEntry",
+            "dist/tools.d.ts#SkillLibraryFile",
+            "dist/tools.d.ts#SkillLibraryReadResult",
+            "dist/tools.d.ts#SkillLibraryReceipt"
+          ],
+          "internals": {
+            "dist/tools.d.ts#SkillLibraryEntry": "interface SkillLibraryEntry {\n    readonly skillId: string;\n    readonly slug: string;\n    readonly description: string;\n    readonly revision: string;\n    readonly createdAt: number;\n    readonly updatedAt: number;\n    readonly revisions: readonly string[];\n}",
+            "dist/tools.d.ts#SkillLibraryFile": "interface SkillLibraryFile {\n    readonly path: string;\n    readonly content: string;\n    readonly encoding?: 'utf8' | 'base64';\n    readonly executable?: boolean;\n}",
+            "dist/tools.d.ts#SkillLibraryReadResult": "interface SkillLibraryReadResult {\n    readonly entry: SkillLibraryEntry;\n    readonly content: string;\n    readonly files: readonly SkillLibraryFile[];\n}",
+            "dist/tools.d.ts#SkillLibraryReceipt": "interface SkillLibraryReceipt {\n    readonly action: 'create' | 'update' | 'remove' | 'rollback';\n    readonly skillId: string;\n    readonly slug: string;\n    readonly revision?: string;\n}"
+          }
         },
         "PlanModeTool": {
           "tier": "stable",
@@ -28614,6 +28911,14 @@
           "tier": "stable",
           "declaration": "declare class RedirectBlockedError extends ConfigurationError {\n    readonly name = \"RedirectBlockedError\";\n    constructor(url: string, detail?: string);\n}",
           "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "RenderedBlobster": {
+          "tier": "stable",
+          "declaration": "interface RenderedBlobster {\n    readonly id: string;\n    readonly name: string;\n    readonly description: string;\n    readonly svg: string;\n}",
+          "runtime": false,
           "deprecatedSince": null,
           "references": [],
           "internals": {}
@@ -28955,6 +29260,14 @@
           "references": [],
           "internals": {}
         },
+        "SKILL_LIBRARY_TOOL": {
+          "tier": "stable",
+          "declaration": "SKILL_LIBRARY_TOOL = \"skill_library\"",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "SKILL_WRITE_TOOL": {
           "tier": "stable",
           "declaration": "SKILL_WRITE_TOOL = \"skill_write\"",
@@ -29034,6 +29347,79 @@
         "SkillDraft": {
           "tier": "stable",
           "declaration": "interface SkillDraft {\n    readonly name: string;\n    readonly description: string;\n    readonly instructions: string;\n    readonly example: string;\n    readonly expect: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SkillLibrary": {
+          "tier": "stable",
+          "declaration": "interface SkillLibrary {\n    forPerson(personId: string): PersonalSkillLibrary;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#PersonalSkillLibrary",
+            "dist/tools.d.ts#SkillLibraryEntry",
+            "dist/tools.d.ts#SkillLibraryFile",
+            "dist/tools.d.ts#SkillLibraryReadResult",
+            "dist/tools.d.ts#SkillLibraryReceipt"
+          ],
+          "internals": {
+            "dist/tools.d.ts#PersonalSkillLibrary": "interface PersonalSkillLibrary {\n    readonly skillsDir: string;\n    list(): Promise<SkillLibraryEntry[]>;\n    read(skillId: string): Promise<SkillLibraryReadResult>;\n    create(input: {\n        slug: string;\n        content: string;\n        files?: readonly SkillLibraryFile[];\n    }): Promise<SkillLibraryReceipt>;\n    update(input: {\n        skillId: string;\n        expectedRevision: string;\n        slug?: string;\n        content?: string;\n        files?: readonly SkillLibraryFile[];\n        deleteFiles?: readonly string[];\n    }): Promise<SkillLibraryReceipt>;\n    remove(input: {\n        skillId: string;\n        expectedRevision?: string;\n    }): Promise<SkillLibraryReceipt>;\n    rollback(input: {\n        skillId: string;\n        revision: string;\n    }): Promise<SkillLibraryReceipt>;\n}",
+            "dist/tools.d.ts#SkillLibraryEntry": "interface SkillLibraryEntry {\n    readonly skillId: string;\n    readonly slug: string;\n    readonly description: string;\n    readonly revision: string;\n    readonly createdAt: number;\n    readonly updatedAt: number;\n    readonly revisions: readonly string[];\n}",
+            "dist/tools.d.ts#SkillLibraryFile": "interface SkillLibraryFile {\n    readonly path: string;\n    readonly content: string;\n    readonly encoding?: 'utf8' | 'base64';\n    readonly executable?: boolean;\n}",
+            "dist/tools.d.ts#SkillLibraryReadResult": "interface SkillLibraryReadResult {\n    readonly entry: SkillLibraryEntry;\n    readonly content: string;\n    readonly files: readonly SkillLibraryFile[];\n}",
+            "dist/tools.d.ts#SkillLibraryReceipt": "interface SkillLibraryReceipt {\n    readonly action: 'create' | 'update' | 'remove' | 'rollback';\n    readonly skillId: string;\n    readonly slug: string;\n    readonly revision?: string;\n}"
+          }
+        },
+        "SkillLibraryEntry": {
+          "tier": "stable",
+          "declaration": "interface SkillLibraryEntry {\n    readonly skillId: string;\n    readonly slug: string;\n    readonly description: string;\n    readonly revision: string;\n    readonly createdAt: number;\n    readonly updatedAt: number;\n    readonly revisions: readonly string[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SkillLibraryError": {
+          "tier": "stable",
+          "declaration": "declare class SkillLibraryError extends LoopZeroAgentError {\n    readonly name = \"SkillLibraryError\";\n    readonly reason: SkillLibraryErrorCode;\n    constructor(reason: SkillLibraryErrorCode, detail: string, options?: {\n        cause?: unknown;\n    });\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#SkillLibraryErrorCode"],
+          "internals": {
+            "dist/tools.d.ts#SkillLibraryErrorCode": "type SkillLibraryErrorCode = 'INVALID_INPUT' | 'INVALID_BUNDLE' | 'NOT_FOUND' | 'CONFLICT' | 'STORE';"
+          }
+        },
+        "SkillLibraryErrorCode": {
+          "tier": "stable",
+          "declaration": "type SkillLibraryErrorCode = 'INVALID_INPUT' | 'INVALID_BUNDLE' | 'NOT_FOUND' | 'CONFLICT' | 'STORE';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SkillLibraryFile": {
+          "tier": "stable",
+          "declaration": "interface SkillLibraryFile {\n    readonly path: string;\n    readonly content: string;\n    readonly encoding?: 'utf8' | 'base64';\n    readonly executable?: boolean;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SkillLibraryReadResult": {
+          "tier": "stable",
+          "declaration": "interface SkillLibraryReadResult {\n    readonly entry: SkillLibraryEntry;\n    readonly content: string;\n    readonly files: readonly SkillLibraryFile[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#SkillLibraryEntry", "dist/tools.d.ts#SkillLibraryFile"],
+          "internals": {
+            "dist/tools.d.ts#SkillLibraryEntry": "interface SkillLibraryEntry {\n    readonly skillId: string;\n    readonly slug: string;\n    readonly description: string;\n    readonly revision: string;\n    readonly createdAt: number;\n    readonly updatedAt: number;\n    readonly revisions: readonly string[];\n}",
+            "dist/tools.d.ts#SkillLibraryFile": "interface SkillLibraryFile {\n    readonly path: string;\n    readonly content: string;\n    readonly encoding?: 'utf8' | 'base64';\n    readonly executable?: boolean;\n}"
+          }
+        },
+        "SkillLibraryReceipt": {
+          "tier": "stable",
+          "declaration": "interface SkillLibraryReceipt {\n    readonly action: 'create' | 'update' | 'remove' | 'rollback';\n    readonly skillId: string;\n    readonly slug: string;\n    readonly revision?: string;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -29299,6 +29685,30 @@
           "references": [],
           "internals": {}
         },
+        "captureReviewChanges": {
+          "tier": "stable",
+          "declaration": "declare function captureReviewChanges(sandbox: AutoReviewSandbox, request: Pick<AutoReviewRequest, 'mode' | 'base' | 'commit'>, options?: {\n    readonly repository?: string;\n    readonly commandTimeoutMs?: number;\n}): Promise<Capture>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#AutoReviewMode",
+            "dist/tools.d.ts#AutoReviewPriority",
+            "dist/tools.d.ts#AutoReviewRequest",
+            "dist/tools.d.ts#AutoReviewSandbox",
+            "dist/tools.d.ts#AutoReviewTarget",
+            "dist/tools.d.ts#Capture",
+            "dist/tools.d.ts#ChangedFile"
+          ],
+          "internals": {
+            "dist/tools.d.ts#AutoReviewMode": "type AutoReviewMode = 'auto' | 'local' | 'uncommitted' | 'branch' | 'commit';",
+            "dist/tools.d.ts#AutoReviewPriority": "type AutoReviewPriority = 'P0' | 'P1' | 'P2' | 'P3';",
+            "dist/tools.d.ts#AutoReviewRequest": "interface AutoReviewRequest {\n    readonly mode?: AutoReviewMode;\n    readonly base?: string;\n    readonly commit?: string;\n    readonly maxPriority?: AutoReviewPriority;\n    readonly passes?: number;\n    readonly timeoutSeconds?: number;\n    readonly prompt?: string;\n    readonly promptFiles?: readonly string[];\n    readonly sourceContext?: readonly string[];\n}",
+            "dist/tools.d.ts#AutoReviewSandbox": "interface AutoReviewSandbox {\n    execute(command: string, opts?: {\n        timeoutMs?: number;\n    }): Promise<ExecuteResult>;\n}",
+            "dist/tools.d.ts#AutoReviewTarget": "interface AutoReviewTarget {\n    readonly mode: Exclude<AutoReviewMode, 'auto' | 'uncommitted'>;\n    readonly base?: string;\n    readonly commit?: string;\n    readonly files: readonly string[];\n}",
+            "dist/tools.d.ts#Capture": "interface Capture {\n    readonly target: AutoReviewTarget;\n    readonly changes: readonly ChangedFile[];\n}",
+            "dist/tools.d.ts#ChangedFile": "interface ChangedFile {\n    readonly path: string;\n    readonly diff: string;\n}"
+          }
+        },
         "catastrophicShellReason": {
           "tier": "stable",
           "declaration": "declare function catastrophicShellReason(command: string): string | null;",
@@ -29338,6 +29748,24 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "createAutoReviewTool": {
+          "tier": "stable",
+          "declaration": "declare function createAutoReviewTool(options: CreateAutoReviewToolOptions): CustomTool;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#AutoReviewModel",
+            "dist/tools.d.ts#AutoReviewPriority",
+            "dist/tools.d.ts#AutoReviewSandbox",
+            "dist/tools.d.ts#CreateAutoReviewToolOptions"
+          ],
+          "internals": {
+            "dist/tools.d.ts#AutoReviewModel": "type AutoReviewModel = (prompt: string, signal: AbortSignal) => Promise<string>;",
+            "dist/tools.d.ts#AutoReviewPriority": "type AutoReviewPriority = 'P0' | 'P1' | 'P2' | 'P3';",
+            "dist/tools.d.ts#AutoReviewSandbox": "interface AutoReviewSandbox {\n    execute(command: string, opts?: {\n        timeoutMs?: number;\n    }): Promise<ExecuteResult>;\n}",
+            "dist/tools.d.ts#CreateAutoReviewToolOptions": "interface CreateAutoReviewToolOptions {\n    readonly sandbox: AutoReviewSandbox;\n    readonly review: AutoReviewModel;\n    readonly repository?: string;\n    readonly maxPromptBytes?: number;\n    readonly defaultMaxPriority?: AutoReviewPriority;\n    readonly commandTimeoutMs?: number;\n}"
+          }
         },
         "createBraveWebSearchAdapter": {
           "tier": "stable",
@@ -30105,6 +30533,48 @@
           "references": [],
           "internals": {}
         },
+        "createSkillLibrary": {
+          "tier": "stable",
+          "declaration": "declare function createSkillLibrary(options: {\n    readonly root: string;\n}): SkillLibrary;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#PersonalSkillLibrary",
+            "dist/tools.d.ts#SkillLibrary",
+            "dist/tools.d.ts#SkillLibraryEntry",
+            "dist/tools.d.ts#SkillLibraryFile",
+            "dist/tools.d.ts#SkillLibraryReadResult",
+            "dist/tools.d.ts#SkillLibraryReceipt"
+          ],
+          "internals": {
+            "dist/tools.d.ts#PersonalSkillLibrary": "interface PersonalSkillLibrary {\n    readonly skillsDir: string;\n    list(): Promise<SkillLibraryEntry[]>;\n    read(skillId: string): Promise<SkillLibraryReadResult>;\n    create(input: {\n        slug: string;\n        content: string;\n        files?: readonly SkillLibraryFile[];\n    }): Promise<SkillLibraryReceipt>;\n    update(input: {\n        skillId: string;\n        expectedRevision: string;\n        slug?: string;\n        content?: string;\n        files?: readonly SkillLibraryFile[];\n        deleteFiles?: readonly string[];\n    }): Promise<SkillLibraryReceipt>;\n    remove(input: {\n        skillId: string;\n        expectedRevision?: string;\n    }): Promise<SkillLibraryReceipt>;\n    rollback(input: {\n        skillId: string;\n        revision: string;\n    }): Promise<SkillLibraryReceipt>;\n}",
+            "dist/tools.d.ts#SkillLibrary": "interface SkillLibrary {\n    forPerson(personId: string): PersonalSkillLibrary;\n}",
+            "dist/tools.d.ts#SkillLibraryEntry": "interface SkillLibraryEntry {\n    readonly skillId: string;\n    readonly slug: string;\n    readonly description: string;\n    readonly revision: string;\n    readonly createdAt: number;\n    readonly updatedAt: number;\n    readonly revisions: readonly string[];\n}",
+            "dist/tools.d.ts#SkillLibraryFile": "interface SkillLibraryFile {\n    readonly path: string;\n    readonly content: string;\n    readonly encoding?: 'utf8' | 'base64';\n    readonly executable?: boolean;\n}",
+            "dist/tools.d.ts#SkillLibraryReadResult": "interface SkillLibraryReadResult {\n    readonly entry: SkillLibraryEntry;\n    readonly content: string;\n    readonly files: readonly SkillLibraryFile[];\n}",
+            "dist/tools.d.ts#SkillLibraryReceipt": "interface SkillLibraryReceipt {\n    readonly action: 'create' | 'update' | 'remove' | 'rollback';\n    readonly skillId: string;\n    readonly slug: string;\n    readonly revision?: string;\n}"
+          }
+        },
+        "createSkillLibraryTool": {
+          "tier": "stable",
+          "declaration": "declare function createSkillLibraryTool(library: PersonalSkillLibrary): CustomTool;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#PersonalSkillLibrary",
+            "dist/tools.d.ts#SkillLibraryEntry",
+            "dist/tools.d.ts#SkillLibraryFile",
+            "dist/tools.d.ts#SkillLibraryReadResult",
+            "dist/tools.d.ts#SkillLibraryReceipt"
+          ],
+          "internals": {
+            "dist/tools.d.ts#PersonalSkillLibrary": "interface PersonalSkillLibrary {\n    readonly skillsDir: string;\n    list(): Promise<SkillLibraryEntry[]>;\n    read(skillId: string): Promise<SkillLibraryReadResult>;\n    create(input: {\n        slug: string;\n        content: string;\n        files?: readonly SkillLibraryFile[];\n    }): Promise<SkillLibraryReceipt>;\n    update(input: {\n        skillId: string;\n        expectedRevision: string;\n        slug?: string;\n        content?: string;\n        files?: readonly SkillLibraryFile[];\n        deleteFiles?: readonly string[];\n    }): Promise<SkillLibraryReceipt>;\n    remove(input: {\n        skillId: string;\n        expectedRevision?: string;\n    }): Promise<SkillLibraryReceipt>;\n    rollback(input: {\n        skillId: string;\n        revision: string;\n    }): Promise<SkillLibraryReceipt>;\n}",
+            "dist/tools.d.ts#SkillLibraryEntry": "interface SkillLibraryEntry {\n    readonly skillId: string;\n    readonly slug: string;\n    readonly description: string;\n    readonly revision: string;\n    readonly createdAt: number;\n    readonly updatedAt: number;\n    readonly revisions: readonly string[];\n}",
+            "dist/tools.d.ts#SkillLibraryFile": "interface SkillLibraryFile {\n    readonly path: string;\n    readonly content: string;\n    readonly encoding?: 'utf8' | 'base64';\n    readonly executable?: boolean;\n}",
+            "dist/tools.d.ts#SkillLibraryReadResult": "interface SkillLibraryReadResult {\n    readonly entry: SkillLibraryEntry;\n    readonly content: string;\n    readonly files: readonly SkillLibraryFile[];\n}",
+            "dist/tools.d.ts#SkillLibraryReceipt": "interface SkillLibraryReceipt {\n    readonly action: 'create' | 'update' | 'remove' | 'rollback';\n    readonly skillId: string;\n    readonly slug: string;\n    readonly revision?: string;\n}"
+          }
+        },
         "createTaskCompleteTool": {
           "tier": "stable",
           "declaration": "declare function createTaskCompleteTool(options: TaskToolOptions): {\n    name: string;\n    description: string;\n    inputSchema: z.ZodObject<{\n        id: z.ZodString;\n    }, z.core.$strip>;\n    handler: (raw: unknown) => Promise<string>;\n};",
@@ -30204,6 +30674,14 @@
         "createWriteStdinTool": {
           "tier": "stable",
           "declaration": "declare function createWriteStdinTool(opts: CreateInteractiveShellToolOptions): CustomTool;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "creativeSkillsDir": {
+          "tier": "stable",
+          "declaration": "declare function creativeSkillsDir(): string;",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -30383,6 +30861,16 @@
             "dist/tools.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}"
           }
         },
+        "mergeSkillLibraryFiles": {
+          "tier": "stable",
+          "declaration": "declare function mergeSkillLibraryFiles(current: readonly SkillLibraryFile[], upserts?: readonly SkillLibraryFile[], deletes?: readonly string[]): SkillLibraryFile[];",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#SkillLibraryFile"],
+          "internals": {
+            "dist/tools.d.ts#SkillLibraryFile": "interface SkillLibraryFile {\n    readonly path: string;\n    readonly content: string;\n    readonly encoding?: 'utf8' | 'base64';\n    readonly executable?: boolean;\n}"
+          }
+        },
         "modelExampleRunner": {
           "tier": "stable",
           "declaration": "declare function modelExampleRunner(ask: (prompt: string) => Promise<string>): ExampleRunner;",
@@ -30397,6 +30885,32 @@
             "dist/tools.d.ts#ExampleResult": "interface ExampleResult {\n    readonly passed: boolean;\n    readonly output?: string;\n}",
             "dist/tools.d.ts#ExampleRunner": "type ExampleRunner = (draft: SkillDraft) => Promise<ExampleResult>;",
             "dist/tools.d.ts#SkillDraft": "interface SkillDraft {\n    readonly name: string;\n    readonly description: string;\n    readonly instructions: string;\n    readonly example: string;\n    readonly expect: string;\n}"
+          }
+        },
+        "parseAutoReviewRequest": {
+          "tier": "stable",
+          "declaration": "declare function parseAutoReviewRequest(input: Record<string, unknown>): AutoReviewRequest;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#AutoReviewMode",
+            "dist/tools.d.ts#AutoReviewPriority",
+            "dist/tools.d.ts#AutoReviewRequest"
+          ],
+          "internals": {
+            "dist/tools.d.ts#AutoReviewMode": "type AutoReviewMode = 'auto' | 'local' | 'uncommitted' | 'branch' | 'commit';",
+            "dist/tools.d.ts#AutoReviewPriority": "type AutoReviewPriority = 'P0' | 'P1' | 'P2' | 'P3';",
+            "dist/tools.d.ts#AutoReviewRequest": "interface AutoReviewRequest {\n    readonly mode?: AutoReviewMode;\n    readonly base?: string;\n    readonly commit?: string;\n    readonly maxPriority?: AutoReviewPriority;\n    readonly passes?: number;\n    readonly timeoutSeconds?: number;\n    readonly prompt?: string;\n    readonly promptFiles?: readonly string[];\n    readonly sourceContext?: readonly string[];\n}"
+          }
+        },
+        "parseBlobsterDesign": {
+          "tier": "stable",
+          "declaration": "declare function parseBlobsterDesign(value: unknown): BlobsterDesign;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#BlobsterDesign"],
+          "internals": {
+            "dist/tools.d.ts#BlobsterDesign": "interface BlobsterDesign {\n    readonly version: 1;\n    readonly id: string;\n    readonly name: string;\n    readonly description: string;\n    readonly palette: {\n        readonly shell: string;\n        readonly claw: string;\n        readonly glint: string;\n    };\n    readonly layers: {\n        readonly back: string;\n        readonly left_prop: string;\n        readonly right_prop: string;\n        readonly shell_overlay: string;\n        readonly accessory: string;\n    };\n}"
           }
         },
         "readImageFile": {
@@ -30414,6 +30928,17 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "renderBlobsterSvg": {
+          "tier": "stable",
+          "declaration": "declare function renderBlobsterSvg(source: string | BlobsterDesign): RenderedBlobster;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#BlobsterDesign", "dist/tools.d.ts#RenderedBlobster"],
+          "internals": {
+            "dist/tools.d.ts#BlobsterDesign": "interface BlobsterDesign {\n    readonly version: 1;\n    readonly id: string;\n    readonly name: string;\n    readonly description: string;\n    readonly palette: {\n        readonly shell: string;\n        readonly claw: string;\n        readonly glint: string;\n    };\n    readonly layers: {\n        readonly back: string;\n        readonly left_prop: string;\n        readonly right_prop: string;\n        readonly shell_overlay: string;\n        readonly accessory: string;\n    };\n}",
+            "dist/tools.d.ts#RenderedBlobster": "interface RenderedBlobster {\n    readonly id: string;\n    readonly name: string;\n    readonly description: string;\n    readonly svg: string;\n}"
+          }
         },
         "renderResearchMarkdown": {
           "tier": "stable",
@@ -30482,6 +31007,40 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "runAutoReview": {
+          "tier": "stable",
+          "declaration": "declare function runAutoReview(options: CreateAutoReviewToolOptions, request: AutoReviewRequest, signal: AbortSignal): Promise<AutoReviewResult>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#AutoReviewCategory",
+            "dist/tools.d.ts#AutoReviewFinding",
+            "dist/tools.d.ts#AutoReviewMode",
+            "dist/tools.d.ts#AutoReviewModel",
+            "dist/tools.d.ts#AutoReviewPriority",
+            "dist/tools.d.ts#AutoReviewReport",
+            "dist/tools.d.ts#AutoReviewRequest",
+            "dist/tools.d.ts#AutoReviewResult",
+            "dist/tools.d.ts#AutoReviewSandbox",
+            "dist/tools.d.ts#AutoReviewStatus",
+            "dist/tools.d.ts#AutoReviewTarget",
+            "dist/tools.d.ts#CreateAutoReviewToolOptions"
+          ],
+          "internals": {
+            "dist/tools.d.ts#AutoReviewCategory": "type AutoReviewCategory = 'bug' | 'security' | 'regression' | 'test_gap' | 'maintainability';",
+            "dist/tools.d.ts#AutoReviewFinding": "interface AutoReviewFinding {\n    readonly title: string;\n    readonly body: string;\n    readonly priority: AutoReviewPriority;\n    readonly confidence: number;\n    readonly category: AutoReviewCategory;\n    readonly code_location: {\n        readonly file_path: string;\n        readonly line: number;\n    };\n}",
+            "dist/tools.d.ts#AutoReviewMode": "type AutoReviewMode = 'auto' | 'local' | 'uncommitted' | 'branch' | 'commit';",
+            "dist/tools.d.ts#AutoReviewModel": "type AutoReviewModel = (prompt: string, signal: AbortSignal) => Promise<string>;",
+            "dist/tools.d.ts#AutoReviewPriority": "type AutoReviewPriority = 'P0' | 'P1' | 'P2' | 'P3';",
+            "dist/tools.d.ts#AutoReviewReport": "interface AutoReviewReport {\n    readonly findings: readonly AutoReviewFinding[];\n    readonly overall_correctness: 'patch is correct' | 'patch is incorrect';\n    readonly overall_explanation: string;\n    readonly overall_confidence: number;\n    readonly priority_filtered_findings?: readonly AutoReviewFinding[];\n    readonly scope_rejected_findings?: readonly AutoReviewFinding[];\n}",
+            "dist/tools.d.ts#AutoReviewRequest": "interface AutoReviewRequest {\n    readonly mode?: AutoReviewMode;\n    readonly base?: string;\n    readonly commit?: string;\n    readonly maxPriority?: AutoReviewPriority;\n    readonly passes?: number;\n    readonly timeoutSeconds?: number;\n    readonly prompt?: string;\n    readonly promptFiles?: readonly string[];\n    readonly sourceContext?: readonly string[];\n}",
+            "dist/tools.d.ts#AutoReviewResult": "interface AutoReviewResult {\n    readonly status: AutoReviewStatus;\n    readonly report: AutoReviewReport;\n    readonly target: AutoReviewTarget;\n    readonly passes: number;\n    readonly maxPriority: AutoReviewPriority;\n}",
+            "dist/tools.d.ts#AutoReviewSandbox": "interface AutoReviewSandbox {\n    execute(command: string, opts?: {\n        timeoutMs?: number;\n    }): Promise<ExecuteResult>;\n}",
+            "dist/tools.d.ts#AutoReviewStatus": "type AutoReviewStatus = 'scoped-clean' | 'findings' | 'filtered' | 'incorrect' | 'incomplete';",
+            "dist/tools.d.ts#AutoReviewTarget": "interface AutoReviewTarget {\n    readonly mode: Exclude<AutoReviewMode, 'auto' | 'uncommitted'>;\n    readonly base?: string;\n    readonly commit?: string;\n    readonly files: readonly string[];\n}",
+            "dist/tools.d.ts#CreateAutoReviewToolOptions": "interface CreateAutoReviewToolOptions {\n    readonly sandbox: AutoReviewSandbox;\n    readonly review: AutoReviewModel;\n    readonly repository?: string;\n    readonly maxPromptBytes?: number;\n    readonly defaultMaxPriority?: AutoReviewPriority;\n    readonly commandTimeoutMs?: number;\n}"
+          }
         },
         "runDeepResearch": {
           "tier": "stable",

@@ -24,6 +24,8 @@ import { openSessionFeatures, readSessionFeatureSettings } from '../src/sessions
 import { makeHostToolsWorkspace } from './host-tools-workspace.js'
 import { sandboxRequirement } from './sandbox-requirement.js'
 import { advertisedTools, startModelStub } from './model-stub.js'
+import { openPortals, portalTools } from '../src/portals/portal-wiring.js'
+import { autoReviewTools } from '../src/tools/auto-review-tool.js'
 
 const sandboxCalls = vi.hoisted(() => ({ create: 0, boundSandboxes: [] as unknown[] }))
 
@@ -84,7 +86,7 @@ describe('CONTROL_TOOL_NAMES', () => {
       incognito: false,
       write: () => undefined,
     }).controlTools()
-    const extra = [...workflows, ...createScheduleTools({ scheduler, platforms: ['telegram'] }), createInboxTool(new ScheduleInbox(join(tempWorkspace(), 'inbox.json'))), ...research, ...knowledge, ...researchJobs, ...sessionTools]
+    const extra = [...workflows, ...createScheduleTools({ scheduler, platforms: ['telegram'] }), createInboxTool(new ScheduleInbox(join(tempWorkspace(), 'inbox.json'))), ...research, ...knowledge, ...researchJobs, ...sessionTools, ...portalTools(openPortals({ LOOPCLAW_PORTALS: '5173' }, { host: '127.0.0.1', port: 8787, token: 'a'.repeat(32) }, () => undefined)), ...autoReviewTools({ LOOPCLAW_AUTOREVIEW: 'on' }, { ...settings, gitRepository: true, sandboxEnforced: true }, () => Promise.reject(new Error('not used')))]
     const options = controlAgentToolOptions(settings, () => ({ send: () => Promise.reject(new Error('not used')) }), extra)
     const built = new Set(buildTools(settings).map((tool) => tool.name))
     const added = options.tools.map((tool) => tool.name).filter((name) => !built.has(name))

@@ -8,6 +8,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-host/portals` shows an owner's local dev server in their browser through an authenticated reverse proxy: HTTP with streamed bodies and WebSocket upgrades, loopback ports from an allowlist or named targets only, a one-time sign-in link exchanged for an HttpOnly cookie, the app credential never forwarded, and no CONNECT. It ships an admin route, a browser launch route and the `portal` tool.
+- `loopzero-host/models` exports the recommended models: an ordered list with provider, id, OpenRouter id, purposes and the date it was curated.
+- `loopzero-host/infer` is the generic half of a headless `infer` command: dispatch by family and action, a versioned JSON envelope, typed error codes and exit codes, with `model.run`, `model.list`, `embedding.create`, `image.generate` and `web.search`.
+- `loopzero-host/synthetic-channel` is an in-process chat platform on the gateway adapter contract. A test injects a message as any sender and reads what the bot sent, edited, reacted and typed, in process or over HTTP.
+- `loopzero-host/qa-lab` runs JSON scenario files (`send`, `expect`, `expectSilence`) against the synthetic channel with a per-step JSON report, and serves a debugging page behind a bearer token or a browser session.
+- `loopzero-host/workspace-uri` resolves `lzero://<root>/<path>[#fragment]` addresses inside their root, refusing `..`, encoded separators and symbolic links out of the root.
+- `loopzero-host/admin-rpc` is a bearer-authenticated JSON RPC endpoint with OpenClaw's admin RPC envelope, a body limit and typed errors.
+- `loadAgentGuidance` in `loopzero-agents/config` adds shared instruction files to the system prompt of the agents listed by id.
+- `createAutoReviewTool` in `loopzero-agents/tools` adds `autoreview`, which captures local changes, a branch or one commit through the session sandbox and has a reviewer model with no tools report findings by priority.
+- `createSkillLibrary` and `createSkillLibraryTool` give each person a skill library with revisions, and the `skill_library` tool to list, read, create, update, remove and roll back skills.
+- `loopzero-agents` ships `skills/` with `create-blobster`, `create-template` and `creative-project`. `creativeSkillsDir()` returns its path, and `renderBlobsterSvg` renders a Blobster design to the same SVG bytes every time.
 - `loopzero-host/browser-access` pairs a browser by a short code an owner approves, with its own revocable HttpOnly session cookie, and signs a Telegram Mini App user in by verifying `initData` against the bot token. `createWebChat` takes both through a new `access` option.
 - `loopzero-host/sessions` exports `createSessionLauncher`, `openSessionSnoozes`, `openSessionProjects`, `openProgressCards`, `createProgressDraft` and the agent tools `sessions_create`, `session_snooze`, `session_project` and `progress_card`.
 - `loopzero-agents/tools` exports `createKnowledgeExtractor`, which records the facts and commitments stated in a conversation with their source, `createKnowledgeCheckpoints`, which commits the knowledge file to a Git repository of its own, and a `knowledge_timeline` tool. The knowledge store gains `timeline` and `restore`.

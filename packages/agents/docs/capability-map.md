@@ -11,7 +11,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-1826 export(s) across 31 entry point(s).
+1874 export(s) across 31 entry point(s).
 
 Measured against `loopzero-sdk@0.1.2`.
 
@@ -1135,6 +1135,10 @@ Measured against `loopzero-sdk@0.1.2`.
 
 | Symbol | Kind |
 |---|---|
+| `AGENT_GUIDANCE_MAX_FILE_BYTES` | value |
+| `AGENT_GUIDANCE_MAX_FILES` | value |
+| `AGENT_GUIDANCE_MAX_TOTAL_BYTES` | value |
+| `AgentGuidanceError` | value |
 | `AgentMemoryError` | value |
 | `applyOutputStyle` | value |
 | `applySubagentMemory` | value |
@@ -1168,6 +1172,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `LayerOutOfOrderError` | value |
 | `layerPrecedence` | value |
 | `LAYERS_ARE_POSITIONED` | value |
+| `loadAgentGuidance` | value |
 | `loadCustomCommands` | value |
 | `loadInstructionTree` | value |
 | `loadInstructionWalk` | value |
@@ -1202,6 +1207,9 @@ Measured against `loopzero-sdk@0.1.2`.
 | `translateSettingsDocument` | value |
 | `TrustStore` | value |
 | `TrustStorePermissionsError` | value |
+| `AgentGuidance` | type |
+| `AgentGuidanceConfig` | type |
+| `AgentGuidanceContribution` | type |
 | `AgentMemory` | type |
 | `AgentMemoryScope` | type |
 | `AppBootstrap` | type |
@@ -1282,9 +1290,13 @@ Measured against `loopzero-sdk@0.1.2`.
 |---|---|
 | `agentRunPort` | value |
 | `assistantSkills` | value |
+| `AUTOREVIEW_TOOL` | value |
+| `AutoReviewError` | value |
 | `BaseDirOutsideProjectRootError` | value |
+| `BlobsterDesignError` | value |
 | `buildEnvContext` | value |
 | `buildRepoMap` | value |
+| `captureReviewChanges` | value |
 | `CatastrophicCommandError` | value |
 | `catastrophicShellReason` | value |
 | `commandDenialReason` | value |
@@ -1292,6 +1304,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `ContextMatchError` | value |
 | `copyJobs` | value |
 | `createApplyPatchTool` | value |
+| `createAutoReviewTool` | value |
 | `createBraveWebSearchAdapter` | value |
 | `createComputerTool` | value |
 | `createCurrentTimeTool` | value |
@@ -1324,6 +1337,8 @@ Measured against `loopzero-sdk@0.1.2`.
 | `createSearchTextTool` | value |
 | `createSessionArtifactStore` | value |
 | `createShellTool` | value |
+| `createSkillLibrary` | value |
+| `createSkillLibraryTool` | value |
 | `createTaskCompleteTool` | value |
 | `createTaskDeclareTool` | value |
 | `createTextToSpeechTool` | value |
@@ -1335,6 +1350,9 @@ Measured against `loopzero-sdk@0.1.2`.
 | `createWebSourceReader` | value |
 | `createWriteFileTool` | value |
 | `createWriteStdinTool` | value |
+| `CREATIVE_SKILL_NAMES` | value |
+| `creativeSkillsDir` | value |
+| `CreativeSkillsMissingError` | value |
 | `DeepResearchCancelledError` | value |
 | `DeepResearchConfigError` | value |
 | `DeepResearchStageError` | value |
@@ -1371,12 +1389,17 @@ Measured against `loopzero-sdk@0.1.2`.
 | `KnowledgeStoreError` | value |
 | `learnPrompt` | value |
 | `listResearchJobs` | value |
+| `MAX_BLOBSTER_DESIGN_CHARS` | value |
+| `mergeSkillLibraryFiles` | value |
 | `modelExampleRunner` | value |
+| `parseAutoReviewRequest` | value |
+| `parseBlobsterDesign` | value |
 | `readImageFile` | value |
 | `ReadTracker` | value |
 | `readXwdHeader` | value |
 | `ReasoningTools` | value |
 | `RedirectBlockedError` | value |
+| `renderBlobsterSvg` | value |
 | `renderResearchMarkdown` | value |
 | `renderToolList` | value |
 | `replaceUnique` | value |
@@ -1388,10 +1411,13 @@ Measured against `loopzero-sdk@0.1.2`.
 | `resolveAndScreen` | value |
 | `resolveResearchBudget` | value |
 | `resolveWebSearchAdapter` | value |
+| `runAutoReview` | value |
 | `runDeepResearch` | value |
 | `ScheduleStoreError` | value |
 | `screenedFetch` | value |
+| `SKILL_LIBRARY_TOOL` | value |
 | `SKILL_WRITE_TOOL` | value |
+| `SkillLibraryError` | value |
 | `skillShelf` | value |
 | `SkillWorkshop` | value |
 | `skillWriteTool` | value |
@@ -1408,10 +1434,24 @@ Measured against `loopzero-sdk@0.1.2`.
 | `XwdNotWrittenError` | value |
 | `xwdToPng` | value |
 | `AuthoredSkill` | type |
+| `AutoReviewCategory` | type |
+| `AutoReviewFailure` | type |
+| `AutoReviewFinding` | type |
+| `AutoReviewMode` | type |
+| `AutoReviewModel` | type |
+| `AutoReviewPriority` | type |
+| `AutoReviewReport` | type |
+| `AutoReviewRequest` | type |
+| `AutoReviewResult` | type |
+| `AutoReviewSandbox` | type |
+| `AutoReviewStatus` | type |
+| `AutoReviewTarget` | type |
+| `BlobsterDesign` | type |
 | `CommandPolicy` | type |
 | `CommitmentDirection` | type |
 | `ContextMatchReason` | type |
 | `CreateApplyPatchToolOptions` | type |
+| `CreateAutoReviewToolOptions` | type |
 | `CreateBraveWebSearchAdapterOptions` | type |
 | `CreateComputerToolOptions` | type |
 | `CreateCurrentTimeToolOptions` | type |
@@ -1482,6 +1522,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `LlmTaskGenerate` | type |
 | `OpenCommitmentFilter` | type |
 | `PdfTextExtractor` | type |
+| `PersonalSkillLibrary` | type |
 | `PlanModeTool` | type |
 | `PlanModeToolOptions` | type |
 | `PlanModeToolWithStore` | type |
@@ -1493,6 +1534,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `RecordedCommitment` | type |
 | `RecordedFact` | type |
 | `RecordFactInput` | type |
+| `RenderedBlobster` | type |
 | `RepoMapOptions` | type |
 | `ResearchBudget` | type |
 | `ResearchClaim` | type |
@@ -1525,6 +1567,12 @@ Measured against `loopzero-sdk@0.1.2`.
 | `SessionArtifactStore` | type |
 | `SessionArtifactStoreOptions` | type |
 | `SkillDraft` | type |
+| `SkillLibrary` | type |
+| `SkillLibraryEntry` | type |
+| `SkillLibraryErrorCode` | type |
+| `SkillLibraryFile` | type |
+| `SkillLibraryReadResult` | type |
+| `SkillLibraryReceipt` | type |
 | `SkillShelf` | type |
 | `SkillState` | type |
 | `SqlPool` | type |

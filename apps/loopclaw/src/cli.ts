@@ -41,7 +41,7 @@ import { placeOutboundCall } from './voice/outbound-call.js'
 import { doctor } from './ops/doctor.js'
 import { healthCommand } from './ops/health.js'
 import { logsCommand } from './ops/logs.js'
-import { pathCommand } from './ops/oc-path.js'
+import { pathCommand } from './ops/workspace-path.js'
 import { meetingsCommand } from './meetings/meetings.js'
 import { clawsCommand } from './routing/claws.js'
 import { proxyCommand } from './ops/proxy.js'
@@ -125,8 +125,11 @@ const USAGE = `usage: loopclaw <command>
                             write a sanitized diagnostics archive (.tar.gz) and a prompt for a coding agent; no secret value is written
   loopclaw claws add|update <dir> | remove <id> | list
                             install, replace, remove or list packaged agents (claw.json, persona files, skills)
-  loopclaw path resolve|find|validate <oc://agent/file[#fragment]> | set <oc://...> <value> [--dry-run]
-                            read or edit a workspace Markdown section (#Rules) or JSON leaf (#a.b.0)
+  loopclaw path resolve|find|validate <lzero://root/path[#fragment]> [--json] | read <lzero://...>
+                | list <lzero://root[/dir]> [--json] | set <lzero://...#fragment> <value> [--dry-run]
+                            read, list or edit workspace files; a Markdown section (#Rules) or JSON leaf (#a.b.0)
+  loopclaw qa validate <file> | run <file> [--scenario <id>]... [--fail-fast] [--json]
+                            check a scenario file, or run it on the instance's synthetic channel
   loopclaw proxy validate [--proxy-url <url>] [--target <host:port>] | start [--port <n>] | sessions
                             check the operator's HTTPS proxy is reachable; run a local capture proxy (LOOPCLAW_DEBUG_PROXY_URL routes a turn through it) and list what it saw
   loopclaw orders add <text> | list | remove <number>
@@ -184,6 +187,11 @@ const USAGE = `usage: loopclaw <command>
                             issue a one-time setup code for worker pair, list the devices waiting, approve or revoke one
   loopclaw browsers list | approve <code> | revoke <id>
                             list the paired browsers and Telegram Mini App sessions, approve the code a browser shows, or revoke one
+  loopclaw portals list | open <port> [--title <t>] [--path </p>] | open --target <name> | close <id>
+                            with LOOPCLAW_PORTALS: show a local dev server in your browser; open prints a one-time sign-in link
+  loopclaw infer list | model run --prompt <text> [--model <id>] | model list | embedding create --text <t>...
+               | image generate --prompt <text> --output <file> | web search --query <text> [--limit <n>]
+                            headless inference; prints one JSON envelope ({"version":1,"ok":...}); exit 0, 1 on failure, 2 on usage
   loopclaw worker pair <control url> <setup code> [--name <n>] [--inference worker|gateway] | run <message> | status
                             pair this device as a worker; with inference worker its model calls run here and log in worker.log
   loopclaw call <number> --message <text>
@@ -571,7 +579,10 @@ const COMMANDS: Readonly<Record<string, Command>> = {
   worker: async (args, io) => (await import('./worker/worker.js')).workerCommand(args, io),
   devices: async (args, io) => (await import('./control-client/devices-command.js')).devicesCommand(args, io),
   browsers: async (args, io) => (await import('./control-client/browsers-command.js')).browsersCommand(args, io),
+  portals: async (args, io) => (await import('./control-client/portals-command.js')).portalsCommand(args, io),
+  infer: async (args, io) => (await import('./infer/infer-command.js')).inferCommand(args, io),
   path: (args, io) => pathCommand(args, io),
+  qa: async (args, io) => (await import('./qa/qa-command.js')).qaCommand(args, io),
   whatsapp: whatsappCommand,
   tui: tuiCommand,
   'mcp-relay': (args, io) => mcpRelayCommand(args, io),

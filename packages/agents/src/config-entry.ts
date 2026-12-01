@@ -328,3 +328,18 @@ export {
   type EnvKnobKind,
 } from './config/env-knobs.js'
 export type { EnvOptOut, EnvReachabilityAudit } from 'loopzero-sdk'
+
+/**
+ * Shared instruction files for chosen agents, read once and added before or after each listed
+ * agent's own system prompt, without editing any of its files.
+ */
+export {
+  AGENT_GUIDANCE_MAX_FILE_BYTES,
+  AGENT_GUIDANCE_MAX_FILES,
+  AGENT_GUIDANCE_MAX_TOTAL_BYTES,
+  AgentGuidanceError,
+  loadAgentGuidance,
+  type AgentGuidance,
+  type AgentGuidanceConfig,
+  type AgentGuidanceContribution,
+} from './config/agent-guidance.js'

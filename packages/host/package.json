@@ -70,6 +70,34 @@
       "types": "./dist/web-chat/index.d.ts",
       "import": "./dist/web-chat/index.js"
     },
+    "./portals": {
+      "types": "./dist/portals/index.d.ts",
+      "import": "./dist/portals/index.js"
+    },
+    "./models": {
+      "types": "./dist/models/index.d.ts",
+      "import": "./dist/models/index.js"
+    },
+    "./infer": {
+      "types": "./dist/infer/index.d.ts",
+      "import": "./dist/infer/index.js"
+    },
+    "./synthetic-channel": {
+      "types": "./dist/synthetic-channel/index.d.ts",
+      "import": "./dist/synthetic-channel/index.js"
+    },
+    "./qa-lab": {
+      "types": "./dist/qa-lab/index.d.ts",
+      "import": "./dist/qa-lab/index.js"
+    },
+    "./workspace-uri": {
+      "types": "./dist/workspace-uri/index.d.ts",
+      "import": "./dist/workspace-uri/index.js"
+    },
+    "./admin-rpc": {
+      "types": "./dist/admin-rpc/index.d.ts",
+      "import": "./dist/admin-rpc/index.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -107,12 +135,13 @@
     }
   },
   "devDependencies": {
+    "bonjour-service": "1.4.4",
     "loopzero-gateway": "0.1.1",
     "loopzero-sdk": ">=0.1.0 <1.0.0",
-    "bonjour-service": "1.4.4",
     "tsup": "^8.5.1",
     "typescript": "^5.9.3",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "ws": "^8.21.0"
   },
   "keywords": [
     "loopzero",

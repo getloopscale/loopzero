@@ -15,6 +15,9 @@ import type {
 } from '../agent/create-agent.js'
 import { parseFallbackModels, parseThinkingLevel } from '../agent/create-agent.js'
 import { parseApprovedHooks } from '../agent/hook-approval.js'
+import { readAgentGuidance, withAgentGuidance } from '../agent/agent-guidance.js'
+import { MAIN_AGENT } from '../routing/routing-env.js'
+import { creativeSkillDirs } from '../skills/creative.js'
 import { agentTelemetry, readTelemetrySettings } from '../telemetry/otel.js'
 import type { AgentToolOptions } from '../tools/tool-registry.js'
 import type { BindEnvironment } from './bind.js'
@@ -90,12 +93,17 @@ export function keepsTranscripts(env: BindEnvironment): boolean {
 }
 
 /** `<workspace>/skills` and the user's `~/.loopclaw/skills` for every agent (OC-70). */
-function skillsDirOf(env: BindEnvironment): { skillsDir?: string; userSkillsDir: string } {
-  const workspace = env.LOOPCLAW_WORKSPACE?.trim()
+function skillsDirOf(
+  env: BindEnvironment,
+  personal: readonly string[] = [],
+  workspace: string | undefined = env.LOOPCLAW_WORKSPACE?.trim(),
+): { skillsDir?: string; userSkillsDir: string; extraSkillDirs: string[] } {
   const userSkillsDir = join(env.HOME?.trim() || homedir(), '.loopclaw', 'skills')
+  // A person's own library (OC-140), then the creative skills (OC-143), after workspace and user.
+  const extraSkillDirs = [...personal, ...creativeSkillDirs(env)]
   return workspace === undefined || workspace === ''
-    ? { userSkillsDir }
-    : { skillsDir: join(workspace, 'skills'), userSkillsDir }
+    ? { userSkillsDir, extraSkillDirs }
+    : { skillsDir: join(workspace, 'skills'), userSkillsDir, extraSkillDirs }
 }
 
 /**
@@ -111,13 +119,19 @@ function skillsDirOf(env: BindEnvironment): { skillsDir?: string; userSkillsDir:
  * through `createAgentFactory`. The SDK still records each agent in
  * `<cwd>/.loopzero/agents/registry.json`; no option turns that off.
  */
-export function agentOptionsFor(env: BindEnvironment): LoopClawAgentOptions {
+export function agentOptionsFor(
+  env: BindEnvironment,
+  /** The skill library folder of the person a chat session serves (OC-140); none for every other agent. */
+  personalSkillDirs: readonly string[] = [],
+  /** The workspace whose `skills` folder the agent reads: a routed agent's own. Default: `LOOPCLAW_WORKSPACE`. */
+  skillsWorkspace?: string,
+): LoopClawAgentOptions {
   const { model, modelKey, keyPool } = requireModel(env)
   return loopClawAgentOptions({
     model,
     apiKey: modelKey,
     ...(keyPool === undefined ? {} : { keyPool }),
-    ...skillsDirOf(env),
+    ...skillsDirOf(env, personalSkillDirs, skillsWorkspace ?? env.LOOPCLAW_WORKSPACE?.trim()),
     approvedHooks: parseApprovedHooks(env),
     providers: customProviderPlugins(parseCustomProviders(env)),
     ...thinkingOf(env),
@@ -169,11 +183,15 @@ function withModelFallback(
  * `<workspace>/.loopclaw` (plan D6), which is what lets a conversation survive a restart. Under a
  * profile, `workspace` is the profile's own, the directory its `/control` agents work in too.
  */
-export function sessionAgentOptions(env: BindEnvironment, workspace: string): SessionAgentOptions {
+export function sessionAgentOptions(
+  env: BindEnvironment,
+  workspace: string,
+  personalSkillDirs: readonly string[] = [],
+): SessionAgentOptions {
   const incognito = isIncognito(env)
   const transient = incognito || !keepsTranscripts(env)
   // The fallback model rides on a chat session as it does on a `/control` turn (OC-47).
-  const { telemetry, ...withoutTelemetry } = withModelFallback(env, agentOptionsFor(env))
+  const { telemetry, ...withoutTelemetry } = withModelFallback(env, agentOptionsFor(env, personalSkillDirs, workspace))
   const options: LoopClawAgentOptions =
     incognito || telemetry === undefined ? withoutTelemetry : { ...withoutTelemetry, telemetry }
   const persona = readPersonaPrompt(workspace)
@@ -206,6 +224,8 @@ export function createAgentFactory(
   /** `custodian`: the owner's `/control` agent also gets the custodian skills; workers and other agents never do. */
   { custodian = false }: { readonly custodian?: boolean } = {},
 ): (toolOptions?: AgentToolOptions) => Promise<TurnAgent> {
+  // Read once, when the factory is made at start (OC-124): every turn gets the same snapshot.
+  const guidance = readAgentGuidance(env)
   return async (toolOptions) => {
     const { model, modelKey, keyPool } = requireModel(env)
     // A `/control` turn's transcript goes to a temp directory removed on dispose, unless LOOPCLAW_TRANSCRIPTS=on.
@@ -232,7 +252,7 @@ export function createAgentFactory(
     // The owner's `/control` agent is the same assistant as the chat one, so it opens with the same persona files (OC-55).
     const workspace = env.LOOPCLAW_WORKSPACE?.trim() ?? ''
     const persona = workspace === '' ? '' : readPersonaPrompt(workspace)
-    const withPersona =
+    const withOwnPersona =
       persona === ''
         ? options
         : {
@@ -241,6 +261,11 @@ export function createAgentFactory(
               .filter((part) => part !== undefined && part !== '')
               .join('\n\n'),
           }
+    // The `/control` agent is the instance's own agent, `main`, for the shared guidance (OC-124).
+    const withPersona =
+      guidance === undefined
+        ? withOwnPersona
+        : { ...withOwnPersona, systemPrompt: withAgentGuidance(guidance, withOwnPersona.systemPrompt, MAIN_AGENT) }
     const agent = await create(
       withModelFallback(
         env,

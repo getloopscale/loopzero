@@ -79,6 +79,8 @@ const app = await startLoopClaw({
     LOOPCLAW_MODEL_FALLBACK: process.env.LOOPCLAW_MODEL_FALLBACK,
     LOOPCLAW_MODEL_KEYS: process.env.LOOPCLAW_MODEL_KEYS,
     LOOPCLAW_FAST_MODEL: process.env.LOOPCLAW_FAST_MODEL,
+    // Shared agent guidance (OC-124) and the personal skill library (OC-140), passed on as named.
+    ...Object.fromEntries(Object.entries(process.env).filter(([name]) => /^LOOPCLAW_(AGENT_GUIDANCE_|SKILL_LIBRARY$)/.test(name))),
   },
   agentFactory: () => {
     throw new Error('the /control factory must not build a chat agent')

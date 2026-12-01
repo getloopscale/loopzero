@@ -1,10 +1,11 @@
 import { type CommandDefinition, defineCommand, routeCommand } from 'loopzero-agents/commands'
 import type { GatewayHook } from 'loopzero-gateway'
+import { describeRecommendedModels, RECOMMENDED_MODELS_CURATED_ON } from 'loopzero-host/models'
 
 /** The commands answered from what the process knows, never by the model (OC-105), routed by the agents command router. */
 export const INFO_COMMANDS = [
   defineCommand({ name: 'status', description: 'the model and surface of this chat' }),
-  defineCommand({ name: 'model', description: 'the model this chat runs' }),
+  defineCommand({ name: 'model', description: 'the model this chat runs; /model list: the recommended models' }),
 ]
 
 /** Every chat command WebChat answers itself; the first two are also answered on channels. */
@@ -31,6 +32,11 @@ export function infoReply(text: string, model: string | undefined, surface: stri
   if (command === undefined) return undefined
   const current = model ?? 'not configured'
   if (command.name === 'model') {
+    // `/model list`: the recommended models (OC-142), on the route the current model takes.
+    if (command.arg === 'list') {
+      const route = current.startsWith('openrouter/') ? 'openrouter' : 'direct'
+      return [`Recommended models (curated ${RECOMMENDED_MODELS_CURATED_ON}):`, ...describeRecommendedModels(route)].join('\n')
+    }
     return command.arg === '' ? `Model: ${current}` : `Model: ${current} (switching the model from a chat is not supported)`
   }
   return ['LoopClaw status:', `Model: ${current}`, `Surface: ${surface}`, ...details].join('\n')
