@@ -33,16 +33,22 @@ function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-const WEBHOOK_PATH = /^\/webhooks\/([a-z_]+)$/
+// `/webhooks/<platform>` or `/webhooks/<platform>/<account>`: each labelled account of a webhook platform has its own path (OC-81).
+const WEBHOOK_PATH = /^\/webhooks\/([a-z_]+)(?:\/([a-z0-9_]+))?$/
 const TRIGGER_PATH = /^\/hooks\/([a-z][a-z0-9-]{0,31})$/
 
 function pathOf(url: URL): string {
   return url.pathname.replace(/(.)\/$/, '$1')
 }
 
-/** The platform `/webhooks/<platform>` names (a single trailing slash ignored), for the gateway's webhook handler. */
+/** The platform `/webhooks/<platform>[/<account>]` names (a single trailing slash ignored), for the gateway's webhook handler. */
 export function webhookPlatformOf(url: URL): PlatformName | undefined {
   return WEBHOOK_PATH.exec(pathOf(url))?.[1] as PlatformName | undefined
+}
+
+/** The labelled account `/webhooks/<platform>/<account>` names; `undefined` for the default account's `/webhooks/<platform>`. */
+export function webhookAccountOf(url: URL): string | undefined {
+  return WEBHOOK_PATH.exec(pathOf(url))?.[2]
 }
 
 function answer(status: number): Response {
@@ -87,10 +93,12 @@ function resolveRoute(
   const path = pathOf(new URL(request.url))
   const trigger = resolveTrigger(path, request, options)
   if (trigger !== undefined) return trigger
-  const name = WEBHOOK_PATH.exec(path)?.[1]
+  const [, name, account] = WEBHOOK_PATH.exec(path) ?? []
   const named = name === undefined ? undefined : options.named?.get(name)
   if (name === undefined) return answer(404)
   if (named === undefined) return undefined
+  // A named route (the voice call) has no accounts.
+  if (account !== undefined) return answer(404)
   return named.methods.includes(request.method) ? { label: name, route: named } : answer(405)
 }
 

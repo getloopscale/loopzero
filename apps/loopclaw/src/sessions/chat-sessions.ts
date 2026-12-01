@@ -507,7 +507,8 @@ export function chatSessions(options: ChatSessionsOptions): {
 
 /** The session key inside an agent id (`agentIdFor`), and the surface (platform) its first segment names. */
 const keyOf = (id: string): string => id.replace(/^loopclaw-/, '').replace(/-g\d+$/, '')
-const surfaceOf = (id: string): string => keyOf(id).split('-')[0] ?? 'chat'
+// A labelled account's key names its platform `telegram@alerts` (OC-81); the surface is the platform.
+const surfaceOf = (id: string): string => (keyOf(id).split('-')[0] ?? 'chat').split('@')[0]!
 
 /** `tools` with each name once, the first tool of a name kept: the SDK refuses a name given twice. */
 function uniqueByName(tools: readonly CustomTool[]): CustomTool[] {

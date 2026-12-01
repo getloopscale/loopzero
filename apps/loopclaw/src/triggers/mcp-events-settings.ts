@@ -5,7 +5,7 @@ import { LoopClawConfigError } from '../control-plane/errors.js'
 
 type Env = Readonly<Record<string, string | undefined>>
 
-/** `<platform>:<channel id>`: where each MCP event's outcome is posted. Unset: MCP events are off. */
+/** `<platform>[@<account>]:<channel id>`: where each MCP event's outcome is posted. Unset: MCP events are off. */
 export const MCP_EVENTS_REPLY_TO = 'LOOPCLAW_MCP_EVENTS_REPLY_TO'
 
 /** One MCP server whose events start a run. */
@@ -15,7 +15,8 @@ export interface McpEventServer {
 }
 
 export interface McpEventsSettings {
-  readonly replyTo: { readonly platform: PlatformName; readonly channelId: string }
+  /** `account`: the labelled account that owns the chat (OC-81); absent, the default account. */
+  readonly replyTo: { readonly platform: PlatformName; readonly account?: string; readonly channelId: string }
   readonly servers: readonly McpEventServer[]
   /** Public origin the MCP server reaches the callback receiver at (HTTPS in production). */
   readonly callbackOrigin?: string
@@ -47,11 +48,14 @@ export function readMcpEventsSettings(
   const target = value(env, MCP_EVENTS_REPLY_TO)
   if (target === undefined) return undefined
   const separator = target.indexOf(':')
-  const platform = separator < 0 ? target : target.slice(0, separator)
+  // `<platform>[@<account>]`; `configured` holds `channelKey`s, so an account must be configured too (OC-81).
+  const key = separator < 0 ? target : target.slice(0, separator)
   const channelId = separator < 0 ? '' : target.slice(separator + 1).trim()
-  if (!(configured as readonly string[]).includes(platform)) {
-    throw new LoopClawConfigError(`${MCP_EVENTS_REPLY_TO} names ${platform}, which is not configured`, { variable: MCP_EVENTS_REPLY_TO })
+  if (!(configured as readonly string[]).includes(key)) {
+    throw new LoopClawConfigError(`${MCP_EVENTS_REPLY_TO} names ${key}, which is not configured`, { variable: MCP_EVENTS_REPLY_TO })
   }
+  const at = key.indexOf('@')
+  const platform = at < 0 ? key : key.slice(0, at)
   if (channelId === '') throw new LoopClawConfigError(`${MCP_EVENTS_REPLY_TO} names no channel id after the platform`, { variable: MCP_EVENTS_REPLY_TO })
 
   const serversVariable = 'LOOPCLAW_MCP_EVENTS_SERVERS'
@@ -84,7 +88,7 @@ export function readMcpEventsSettings(
   const events = list(value(env, 'LOOPCLAW_MCP_EVENTS_TYPES'))
   const instructions = value(env, 'LOOPCLAW_MCP_EVENTS_INSTRUCTIONS')
   return {
-    replyTo: { platform: platform as PlatformName, channelId },
+    replyTo: { platform: platform as PlatformName, ...(at < 0 ? {} : { account: key.slice(at + 1) }), channelId },
     servers,
     ...(callbackOrigin === undefined ? {} : { callbackOrigin }),
     ...(host === undefined ? {} : { host }),

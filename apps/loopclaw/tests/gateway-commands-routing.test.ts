@@ -100,7 +100,7 @@ describe('agent routing through the gateway bindings', () => {
   })
 })
 
-describe('gateway bindings refuse what the old router ignored', () => {
+describe('the account router refuses what the old router ignored', () => {
   it('rejects a rule that names no platform, account or peer', () => {
     expect(() =>
       createAgentRouter({
@@ -108,7 +108,7 @@ describe('gateway bindings refuse what the old router ignored', () => {
         agents: [{ id: 'main', workspace: '/m' }],
         routes: [{ agent: 'main' }],
       }),
-    ).toThrow(/empty_binding_rule/)
+    ).toThrow(expect.objectContaining({ code: 'invalid_route', message: 'a route to main names no platform' }))
   })
 })
 

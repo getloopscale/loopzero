@@ -1,5 +1,7 @@
 import type { CustomTool } from 'loopzero-sdk'
 
+import { DEFAULT_ACCOUNT, isAccountId } from '../channel-accounts/accounts.js'
+
 import { isRecord } from './json-records.js'
 import { readProgressCardInput, type ProgressCards } from './progress-card.js'
 import { describeChat, isChannelType, type SessionChat } from './session-chat.js'
@@ -111,6 +113,11 @@ export function sessionsCreateTool(options: SessionsCreateToolOptions): CustomTo
           description: 'The kind of chat. Default: dm.',
         },
         channelId: { type: 'string', description: 'The chat id on that platform.' },
+        account: {
+          type: 'string',
+          description:
+            'The account (bot or number) of the platform that owns the chat, when there are several. Default: the default account.',
+        },
       },
       additionalProperties: false,
     },
@@ -119,6 +126,7 @@ export function sessionsCreateTool(options: SessionsCreateToolOptions): CustomTo
         const platform = optionalString(input, 'platform')
         const channelId = optionalString(input, 'channelId')
         const channelType = input.channelType ?? 'dm'
+        const account = optionalString(input, 'account')
         if ((platform === undefined) !== (channelId === undefined)) {
           throw new SessionError(
             'invalid_input',
@@ -127,13 +135,25 @@ export function sessionsCreateTool(options: SessionsCreateToolOptions): CustomTo
         }
         if (!isChannelType(channelType))
           throw new SessionError('invalid_input', 'channelType must be dm, group or thread')
+        if (account !== undefined && (platform === undefined || !isAccountId(account)))
+          throw new SessionError(
+            'invalid_input',
+            'account must be an account id, given with platform and channelId',
+          )
         const message = optionalString(input, 'message')
         const created = await options.launcher.create(
           {
             ...(message === undefined ? {} : { message }),
             ...(platform === undefined || channelId === undefined
               ? {}
-              : { chat: { platform, channelId, channelType } }),
+              : {
+                  chat: {
+                    platform,
+                    channelId,
+                    channelType,
+                    ...(account === undefined || account === DEFAULT_ACCOUNT ? {} : { account }),
+                  },
+                }),
           },
           options.originOf(ctx?.threadId),
         )

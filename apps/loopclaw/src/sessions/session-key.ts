@@ -1,5 +1,6 @@
 import { SessionRouter, scopedStrategy } from 'loopzero-gateway'
 import type { MessageEvent } from 'loopzero-gateway'
+import { DEFAULT_ACCOUNT, accountOf } from 'loopzero-host/channel-accounts'
 
 /** How a direct message is keyed (`LOOPCLAW_DM_SCOPE`); groups and threads ignore it. */
 export const DM_SCOPES = ['main', 'per-peer', 'per-channel-peer', 'per-account-channel-peer'] as const
@@ -10,7 +11,10 @@ export interface SessionKeySettings {
   readonly dmScope: DmScope
   /** `<platform>:<senderId>` to a peer name, read from `LOOPCLAW_PEER_LINKS`. */
   readonly peerLinks: ReadonlyMap<string, string>
-  /** Required by `per-account-channel-peer`, read from `LOOPCLAW_ACCOUNT_LABEL`. */
+  /**
+   * Required by `per-account-channel-peer`, read from `LOOPCLAW_ACCOUNT_LABEL`: the account label of
+   * each platform's default account. A labelled account (OC-81) is labelled by its own id.
+   */
   readonly accountLabel?: string
 }
 
@@ -50,6 +54,8 @@ function strategyFor(settings: SessionKeySettings): ReturnType<typeof scopedStra
  * it reads no environment, clock or file.
  */
 export function sessionKeyFor(event: MessageEvent, settings: SessionKeySettings): string {
+  const account = accountOf(event)
+  if (account !== DEFAULT_ACCOUNT) return labelledKeyFor(event, settings, account)
   const key = strategyFor(settings)(event)
   if (key === MAIN_KEY || key.startsWith(PEER_PREFIX)) return key
   // The gateway escapes the platform segment like any other; it is written raw here.
@@ -62,6 +68,23 @@ export function sessionKeyFor(event: MessageEvent, settings: SessionKeySettings)
     rest = `dm--${rest.slice(labelled.length)}`
   }
   return `${event.platform}-${rest}`
+}
+
+/**
+ * The key of a message a labelled account received (OC-81). The DM scope still decides whether DMs
+ * share one conversation (`main`, a linked peer), but every other key names the account after the
+ * platform (`telegram@alerts-grp-<chat>`), so two bots in one group, or one person writing to both,
+ * keep two conversations. Under `per-account-channel-peer` the account is the DM key's account
+ * label; `LOOPCLAW_ACCOUNT_LABEL` labels the default account alone. No platform name holds `@`, so no
+ * such key equals a default account's key.
+ */
+function labelledKeyFor(event: MessageEvent, settings: SessionKeySettings, account: string): string {
+  const scoped = settings.dmScope === 'per-account-channel-peer' ? { ...settings, accountLabel: account } : settings
+  const key = strategyFor(scoped)(event)
+  if (key === MAIN_KEY || key.startsWith(PEER_PREFIX)) return key
+  const lead = `${segment(event.platform)}-`
+  if (!key.startsWith(lead)) throw new Error(`unexpected session key layout from the gateway: ${key}`)
+  return `${event.platform}@${segment(account)}-${key.slice(lead.length)}`
 }
 
 /** The gateway's router over `sessionKeyFor`; the app reads keys only through it. */

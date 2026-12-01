@@ -278,6 +278,25 @@ goes to `main`.
 on its own model; the start checks its key as it checks `LOOPCLAW_MODEL`'s. A malformed entry, an
 unknown agent or a model without a key refuses the start, naming the variable.
 
+### Several accounts of one platform
+
+A platform's variables with a `__<ACCOUNT>` suffix add another account of it, run beside the
+default one: `TELEGRAM_TOKEN__ALERTS` adds the Telegram bot `alerts`. The label is upper-case
+letters and digits with single `_`, `__DEFAULT` is refused, and a labelled set missing a variable
+refuses the start, naming it. Each account has its own adapter and its own sessions, and a reply
+leaves through the account that received the message. A webhook platform serves each labelled
+account at `/webhooks/<platform>/<account>`, verified with that account's own secret. A labelled
+WhatsApp Web account keeps its pairing in `<state>/whatsapp-session-<account>`. E-mail takes no
+labelled account.
+
+In `LOOPCLAW_ROUTES`, `telegram@alerts=ops` binds one account, `telegram@*=x` every account, and
+`slack@work:U1=vip` or `discord@bot2#123=team` a sender or a channel of one account. A rule with no
+`@<account>` binds the default account only. The most specific rule wins: a channel, then a
+sender, then an account, then every account, then `main`. Chats that outlive a turn name their
+account the same way (`LOOPCLAW_SESSION_CHATS`, trigger and MCP event `REPLY_TO`, broadcast group
+members): `telegram@alerts:<chat id>`. Heartbeat messages, team reports and research results still
+go through the default account.
+
 ### Tool profiles
 
 The tools an owner's direct chat holds come from a profile: `minimal`, `messaging`, `coding` or
@@ -306,7 +325,7 @@ otherwise startup skips it and prints `<platform>: not configured (missing ...)`
 | Slack                              | `SLACK_BOT_TOKEN`, `SLACK_APP_TOKEN`                                                                                                                                                                                                                                                                                                                   | Socket Mode; the app token needs `connections:write`                                             |
 | Matrix                             | `MATRIX_HOMESERVER_URL`, `MATRIX_ACCESS_TOKEN`, `MATRIX_USER_ID`                                                                                                                                                                                                                                                                                       | client-server API                                                                                |
 | Mattermost                         | `MATTERMOST_BASE_URL`, `MATTERMOST_ACCESS_TOKEN`                                                                                                                                                                                                                                                                                                       | REST and WebSocket, bot account                                                                  |
-| E-mail                             | `EMAIL_ADDRESS`, `EMAIL_PASSWORD`, `EMAIL_IMAP_HOST`, `EMAIL_SMTP_HOST`                                                                                                                                                                                                                                                                                | IMAP in, SMTP out                                                                                |
+| E-mail                             | `EMAIL_ADDRESS`, `EMAIL_PASSWORD`, `EMAIL_IMAP_HOST`, `EMAIL_SMTP_HOST`                                                                                                                                                                                                                                                                                | IMAP in, SMTP out; optional `EMAIL_IMAP_PORT` and `EMAIL_SMTP_PORT`                                                                                |
 | LINE                               | `LINE_CHANNEL_SECRET`, `LINE_CHANNEL_ACCESS_TOKEN`                                                                                                                                                                                                                                                                                                     | webhook `/webhooks/line`; replies use the push API                                               |
 | WhatsApp Cloud                     | `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`                                                                                                                                                                                                                                                    | webhook `/webhooks/whatsapp`                                                                     |
 | WhatsApp Web (Baileys, unofficial) | `LOOPCLAW_WHATSAPP_BACKEND=baileys`, optional `LOOPCLAW_WHATSAPP_SESSION_DIR` (default: `whatsapp-session` under `LOOPCLAW_STATE_DIR`); install the `baileys` package. Run `loopclaw whatsapp login` and scan the QR (Linked devices); `loopclaw start` prints the QR too while unlinked. Use a number made for this: Meta's terms do not sanction it. | none (a socket, no public URL)                                                                   |
@@ -414,6 +433,20 @@ Each trigger remembers its last 1000 delivery ids in memory, so a retry after a 
 and a run in flight when the process stops sends no reply. A failed run writes
 `trigger <name>: run failed (<code>)`, and a reply the platform refused writes
 `trigger <name>: the reply was not delivered (<code>)`. Trigger secrets are hidden from the output.
+
+### E-mail trigger
+
+`LOOPCLAW_EMAIL_TRIGGER_REPLY_TO=<platform>:<channel id>` turns every inbound e-mail into one run on a
+fresh agent whose only tool reads skills: no shell, no memory and no way to send anything. It is
+given the sender's address and display name, the subject and the body, all framed as untrusted
+data, and its summary goes to that channel. The e-mail channel must be configured and the reply
+must go to another platform, so a summary is never mailed back to whoever wrote.
+`LOOPCLAW_EMAIL_TRIGGER_INSTRUCTIONS` adds text before the mail.
+
+With a state directory set, the position read in each mailbox is kept there, so a mail that
+arrived while LoopClaw was stopped is summarized once after the restart and none is summarized
+twice. A lost IMAP connection is reopened with delays from 1 to 60 seconds once a
+`loopzero-gateway-email` later than 0.1.0 is installed; 0.1.0 stops receiving until a restart.
 
 ### MCP server events
 

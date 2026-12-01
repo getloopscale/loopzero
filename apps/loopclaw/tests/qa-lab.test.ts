@@ -128,10 +128,18 @@ describe('readQaSettings', () => {
     expect(readQaSettings({}, '/w')).toBeUndefined()
     expect(readQaSettings({ LOOPCLAW_SYNTHETIC_CHANNEL: 'on', LOOPCLAW_CONTROL_TOKEN: CONTROL_TOKEN, LOOPCLAW_QA_SCENARIOS: 'qa.json' }, '/w')).toEqual({
       scenariosFile: '/w/qa.json',
+      accounts: [],
     })
     expect(() => readQaSettings({ LOOPCLAW_SYNTHETIC_CHANNEL: 'yes' }, '/w')).toThrow(LoopClawConfigError)
     expect(() => readQaSettings({ LOOPCLAW_SYNTHETIC_CHANNEL: 'on' }, '/w')).toThrow(/needs LOOPCLAW_CONTROL_TOKEN/)
     expect(() => readQaSettings({ LOOPCLAW_QA_SCENARIOS: 'qa.json' }, '/w')).toThrow(/needs LOOPCLAW_SYNTHETIC_CHANNEL=on/)
+  })
+
+  it('reads a labelled synthetic account per LOOPCLAW_SYNTHETIC_CHANNEL__<ACCOUNT>=on, and refuses one without the default channel (OC-81)', () => {
+    const on = { LOOPCLAW_SYNTHETIC_CHANNEL: 'on', LOOPCLAW_CONTROL_TOKEN: CONTROL_TOKEN }
+    expect(readQaSettings({ ...on, LOOPCLAW_SYNTHETIC_CHANNEL__ALERTS: 'on', LOOPCLAW_SYNTHETIC_CHANNEL__IDLE: 'off' }, '/w')?.accounts).toEqual(['alerts'])
+    expect(() => readQaSettings({ ...on, LOOPCLAW_SYNTHETIC_CHANNEL__ALERTS: 'yes' }, '/w')).toThrow(/LOOPCLAW_SYNTHETIC_CHANNEL__ALERTS must be "on" or "off"/)
+    expect(() => readQaSettings({ LOOPCLAW_SYNTHETIC_CHANNEL__ALERTS: 'on' }, '/w')).toThrow(/needs LOOPCLAW_SYNTHETIC_CHANNEL=on/)
   })
 
   it('checks a scenario file offline with loopclaw qa validate', async () => {

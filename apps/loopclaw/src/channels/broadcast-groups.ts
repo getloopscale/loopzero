@@ -11,14 +11,15 @@ import { maskSecrets } from 'loopzero-gateway'
  */
 export interface BroadcastGroupConfig {
   readonly name: string
-  readonly members: ReadonlyArray<{ readonly platform: string; readonly channelId: string }>
+  /** `account`: the labelled account the chat is reached through (OC-81); absent, the default account. */
+  readonly members: ReadonlyArray<{ readonly platform: string; readonly account?: string; readonly channelId: string }>
 }
 
 /** Broadcast groups and how their other members are reached (OC-21). */
 export interface BroadcastOptions {
   readonly groups: readonly BroadcastGroupConfig[]
-  /** The started adapter of a platform, or undefined while it is not started. */
-  readonly adapterFor: (platform: string) => BasePlatformAdapter | undefined
+  /** The started adapter of a platform's account (absent: the default one), or undefined while it is not started. */
+  readonly adapterFor: (platform: string, account?: string) => BasePlatformAdapter | undefined
   /** Where a member that could not be reached is reported; never with a token or a sender id. */
   readonly write: (line: string) => void
   /** Values no recorded or forwarded text may carry. Default: none. */
@@ -44,13 +45,13 @@ export function createMaskedBroadcast(options: BroadcastOptions): BroadcastGroup
       id: config.name,
       maxTurns: MAX_EXCHANGES,
       maxChars: MAX_CHARACTERS,
-      members: config.members.map(({ platform, channelId }) => {
+      members: config.members.map(({ platform, account, channelId }) => {
         // Resolved at send time. A refusal or a throw is written here, because the package's
         // delivery keeps only a code it does not return.
         const forwarding = {
           platform: platform as PlatformName,
           sendMessage: async (message: Parameters<BasePlatformAdapter['sendMessage']>[0]): Promise<SendResult> => {
-            const adapter = options.adapterFor(platform)
+            const adapter = options.adapterFor(platform, account)
             if (adapter === undefined) {
               report(config.name, platform, 'not started')
               return { ok: false } as SendResult

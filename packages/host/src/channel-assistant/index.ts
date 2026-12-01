@@ -18,9 +18,15 @@ import type { GenerationStore, SDKAgent, SessionPool } from 'loopzero-sdk'
 
 import { createAppHost } from '../app-host/app-host.js'
 import type { AppHost, AppHostCloseResult, SignalSource } from '../app-host/app-host.js'
+import { DEFAULT_ACCOUNT, channelKey } from '../channel-accounts/accounts.js'
 
 import { startChannels } from './channels.js'
-import type { ChannelAssistantChannel, ChannelRetryPolicy, ChannelSet } from './channels.js'
+import type {
+  ChannelAssistantChannel,
+  ChannelRetryPolicy,
+  ChannelSet,
+  StartedAccount,
+} from './channels.js'
 
 export { startChannels } from './channels.js'
 export type {
@@ -28,6 +34,7 @@ export type {
   ChannelRetryPolicy,
   ChannelSet,
   ChannelSetOptions,
+  StartedAccount,
 } from './channels.js'
 
 /** The part of an agent the assistant uses for an event run; an SDK agent or a fake fits. */
@@ -121,6 +128,12 @@ export interface ChannelAssistantOptions {
   readonly services?: readonly AssistantService[]
   /** Which platform a webhook URL names. Default: the last path segment after `/webhooks/`. */
   readonly platformFor?: (url: URL) => PlatformName | undefined
+  /**
+   * Which account a webhook URL names, so each account of a webhook platform has a route of its own
+   * (`loopzero-host/channel-accounts`). `undefined`: the default account. Default: every request
+   * goes to the default account.
+   */
+  readonly accountFor?: (url: URL) => string | undefined
   /** Per-adapter connect bound. Default 30 000 ms. */
   readonly startTimeoutMs?: number
   readonly retry?: ChannelRetryPolicy
@@ -135,9 +148,14 @@ export interface ChannelAssistant {
   /** Webhook routes of the built channels; a platform not started answers 503. */
   readonly router: (request: Request) => Promise<Response>
   readonly sessions: SessionHost
-  /** Platforms that have connected. */
+  /** Platforms whose default account has connected. */
   readonly started: ReadonlyMap<PlatformName, { readonly adapter: BasePlatformAdapter }>
+  /** Every account that has connected, by `channelKey(platform, account)` (`loopzero-host/channel-accounts`). */
+  readonly startedAccounts: ReadonlyMap<string, StartedAccount>
+  /** Platforms whose default account failed. */
   readonly failed: readonly PlatformName[]
+  /** Every account that failed, by `channelKey(platform, account)`. */
+  readonly failedAccounts: readonly string[]
   /** Settles once every platform has connected, failed or been abandoned (or at `close()` if never started). */
   readonly ready: Promise<void>
   /** Masks the configured values, then writes. */
@@ -155,6 +173,7 @@ export interface ChannelAssistant {
 
 const DEFAULT_START_TIMEOUT_MS = 30_000
 const NO_CHANNELS: ReadonlyMap<PlatformName, { readonly adapter: BasePlatformAdapter }> = new Map()
+const NO_ACCOUNTS: ReadonlyMap<string, StartedAccount> = new Map()
 
 const defaultSessionKey = (event: MessageEvent): string =>
   `${event.platform}:${event.channel.type}:${event.channel.id}`
@@ -269,6 +288,36 @@ function registerServices(host: AppHost, services: readonly AssistantService[]):
 }
 
 /**
+ * The webhook router: one gateway webhook handler per account, picked by `options.accountFor`, over
+ * the channels that account built, each platform started once that account of it has connected. A
+ * handler reads the built channels once, so it is kept only after the channels are built.
+ */
+function accountWebhookRouter(
+  options: ChannelAssistantOptions,
+  built: ReadonlyMap<string, readonly BuiltChannel[]>,
+  channelSet: () => ChannelSet | undefined,
+  write: (line: string) => void,
+): (request: Request) => Promise<Response> {
+  const handlers = new Map<string, (request: Request) => Promise<Response>>()
+  return (request) => {
+    const account = options.accountFor?.(new URL(request.url)) ?? DEFAULT_ACCOUNT
+    const handle =
+      handlers.get(account) ??
+      createWebhookHandler({
+        channels: built.get(account) ?? [],
+        isStarted: (platform) =>
+          channelSet()?.startedAccounts.has(channelKey(platform, account)) ?? false,
+        ...(options.platformFor === undefined ? {} : { platformFor: options.platformFor }),
+        onError: (platform, error) => {
+          write(`${channelKey(platform, account)}: webhook failed: ${describe(error)}`)
+        },
+      })
+    if (channelSet() !== undefined) handlers.set(account, handle)
+    return handle(request)
+  }
+}
+
+/**
  * Assemble a channel assistant: a session pool (or the app's own), the gateway hooks in a fixed
  * order (pre-hooks, access policy, app hooks, help), the reply handler, secret masking of replies,
  * lines and optionally output streams, the webhook router, a transcript sweeper and an ordered
@@ -295,7 +344,7 @@ export function createChannelAssistant(options: ChannelAssistantOptions): Channe
     },
   })
 
-  const built: BuiltChannel[] = []
+  const built = new Map<string, BuiltChannel[]>()
   let channelSet: ChannelSet | undefined
   let resolveReady: () => void = () => undefined
   const ready = new Promise<void>((resolve) => {
@@ -322,7 +371,7 @@ export function createChannelAssistant(options: ChannelAssistantOptions): Channe
         write,
         startTimeoutMs: options.startTimeoutMs ?? DEFAULT_START_TIMEOUT_MS,
         ...(options.retry === undefined ? {} : { retry: options.retry }),
-        onBuilt: (channel) => built.push(channel),
+        onBuilt: (channel, account) => built.set(account, [...(built.get(account) ?? []), channel]),
       })
       void channelSet.ready.then(resolveReady)
       return channelSet
@@ -333,31 +382,20 @@ export function createChannelAssistant(options: ChannelAssistantOptions): Channe
   )
   registerServices(host, options.services ?? [])
 
-  // The webhook handler reads the built channels once, so it is made after the channels are built.
-  let webhooks: ((request: Request) => Promise<Response>) | undefined
-  const router = (request: Request): Promise<Response> => {
-    const handle =
-      webhooks ??
-      createWebhookHandler({
-        channels: built,
-        isStarted: (platform) => channelSet?.started.has(platform) ?? false,
-        ...(options.platformFor === undefined ? {} : { platformFor: options.platformFor }),
-        onError: (platform, error) => {
-          write(`${platform}: webhook failed: ${describe(error)}`)
-        },
-      })
-    if (channelSet !== undefined) webhooks = handle
-    return handle(request)
-  }
-
   return {
-    router,
+    router: accountWebhookRouter(options, built, () => channelSet, write),
     sessions: sessions.host,
     get started() {
       return channelSet?.started ?? NO_CHANNELS
     },
+    get startedAccounts() {
+      return channelSet?.startedAccounts ?? NO_ACCOUNTS
+    },
     get failed() {
       return channelSet?.failed ?? []
+    },
+    get failedAccounts() {
+      return channelSet?.failedAccounts ?? []
     },
     ready,
     write,

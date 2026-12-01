@@ -3,6 +3,7 @@ import { isAbsolute, join } from 'node:path'
 import { createCommandRegistry, defineCommand } from 'loopzero-agents/commands'
 import { maskSecrets } from 'loopzero-gateway'
 import type { BasePlatformAdapter, GatewayContext, GatewayHandler, MessageEvent } from 'loopzero-gateway'
+import { DEFAULT_ACCOUNT, accountOf, parseChannelKey, withAccount } from 'loopzero-host/channel-accounts'
 import {
   createProgressDraft,
   createSessionLauncher,
@@ -13,6 +14,7 @@ import {
   progressCardTool,
   readSnoozeTime,
   SessionError,
+  sameChat,
   sessionProjectTool,
   sessionsCreateTool,
   sessionSnoozeTool,
@@ -80,15 +82,23 @@ function ownersOf(env: Env): Map<string, string[]> {
 function readChats(env: Env, owners: ReadonlyMap<string, readonly string[]>): SessionChat[] {
   const variable = 'LOOPCLAW_SESSION_CHATS'
   return entries(env, variable).map((entry) => {
-    const [platform = '', channelType = '', ...rest] = entry.split(':')
+    const [target = '', channelType = '', ...rest] = entry.split(':')
     const channelId = rest.join(':')
-    if (platform === '' || channelId === '' || !['dm', 'group', 'thread'].includes(channelType)) {
-      throw new LoopClawConfigError(`${variable} entries must be <platform>:<dm|group|thread>:<channelId>`, { variable })
+    const shape = `${variable} entries must be <platform>[@<account>]:<dm|group|thread>:<channelId>`
+    let platform: string
+    let account: string | undefined
+    try {
+      ;({ platform, account } = parseChannelKey(target))
+    } catch {
+      throw new LoopClawConfigError(shape, { variable })
+    }
+    if (channelId === '' || !['dm', 'group', 'thread'].includes(channelType)) {
+      throw new LoopClawConfigError(shape, { variable })
     }
     if ((owners.get(platform) ?? []).length === 0) {
       throw new LoopClawConfigError(`${variable} names a ${platform} chat, but LOOPCLAW_OWNERS names no owner on ${platform}`, { variable })
     }
-    return { platform, channelId, channelType: channelType as SessionChat['channelType'] }
+    return { platform, channelId, channelType: channelType as SessionChat['channelType'], ...(account === undefined ? {} : { account }) }
   })
 }
 
@@ -144,7 +154,8 @@ export interface SessionFeaturesOptions {
   readonly settings: SessionFeatureSettings
   readonly workspace: string
   readonly sessions: FeatureChatSessions
-  readonly adapterFor: (platform: string) => BasePlatformAdapter | undefined
+  /** The started adapter of a platform's account; absent account: the default one (OC-81). */
+  readonly adapterFor: (platform: string, account?: string) => BasePlatformAdapter | undefined
   /** The handler a created session's first message is answered by: the chat's own. */
   readonly handler: () => GatewayHandler
   readonly secrets: readonly string[]
@@ -189,6 +200,17 @@ function previewOf(input: unknown): string {
   return text.replace(/\s+/g, ' ').trim()
 }
 
+/** The chat an event was written in, with the account that received it when that is a labelled one (OC-81). */
+function chatOf(event: MessageEvent): SessionChat {
+  const account = accountOf(event)
+  return {
+    platform: event.platform,
+    channelId: event.channel.id,
+    channelType: event.channel.type,
+    ...(account === DEFAULT_ACCOUNT ? {} : { account }),
+  }
+}
+
 /**
  * Open the session features over `options.workspace`'s `.loopclaw` directory: `snoozes.json`,
  * `progress-cards.json` and `projects.json`, with the project checkouts in `<workspace>/project-worktrees`.
@@ -198,7 +220,8 @@ export function openSessionFeatures(options: SessionFeaturesOptions): SessionFea
   const state = join(options.workspace, '.loopclaw')
   const mask = (text: string): string => maskSecrets(text, options.secrets)
   const deliver = async (chat: SessionChat, text: string) => {
-    const adapter = options.adapterFor(chat.platform)
+    // A chat stored with no account (before accounts existed) is the default account's (OC-81).
+    const adapter = options.adapterFor(chat.platform, chat.account)
     if (adapter === undefined) return { ok: false, error: { code: 'not_connected' } }
     return adapter.sendMessage({ channel: { id: chat.channelId, type: chat.channelType }, text: mask(text), format: 'plain' })
   }
@@ -212,12 +235,12 @@ export function openSessionFeatures(options: SessionFeaturesOptions): SessionFea
   // The chat each session key was last spoken in, and by whom: a tool names a session by key.
   const known = new Map<string, { chat: SessionChat; senderId: string }>()
   const note = (key: string, event: MessageEvent): void => {
-    known.set(key, { chat: { platform: event.platform, channelId: event.channel.id, channelType: event.channel.type }, senderId: event.sender.id })
+    known.set(key, { chat: chatOf(event), senderId: event.sender.id })
   }
 
   /** A message as `senderId` would send it in `chat`, so the session key and options come out as for a real one. */
   const eventIn = (chat: SessionChat, senderId: string, text: string): MessageEvent =>
-    ({
+    withAccount({
       id: `loopclaw-session-${String(Date.now())}`,
       platform: chat.platform,
       sender: { id: senderId },
@@ -226,9 +249,9 @@ export function openSessionFeatures(options: SessionFeaturesOptions): SessionFea
       receivedAt: Date.now(),
       // The platform's own block: nothing on this path reads it, and no platform sent this message.
       [chat.platform]: { raw: null },
-    }) as unknown as MessageEvent
+    } as unknown as MessageEvent, chat.account ?? DEFAULT_ACCOUNT)
   const senderFor = (chat: SessionChat): string => {
-    const remembered = [...known.values()].find((entry) => entry.chat.platform === chat.platform && entry.chat.channelId === chat.channelId)
+    const remembered = [...known.values()].find((entry) => sameChat(entry.chat, chat))
     if (remembered !== undefined) return remembered.senderId
     const owners = settings.ownersByPlatform.get(chat.platform) ?? []
     const own = chat.channelType === 'dm' ? owners.find((owner) => owner === chat.channelId) : undefined
@@ -247,8 +270,8 @@ export function openSessionFeatures(options: SessionFeaturesOptions): SessionFea
     start: async (chat, _opened, message) => {
       // The message speaks as the owner: a chat command in it would run with the owner's authority.
       if (/^[/!]/.test(message)) throw new Error('a first message may not be a chat command')
-      const adapter = options.adapterFor(chat.platform)
-      if (adapter === undefined) throw new Error(`${chat.platform} is not connected`)
+      const adapter = options.adapterFor(chat.platform, chat.account)
+      if (adapter === undefined) throw new Error(`${describeChat(chat)} is not connected`)
       const event = eventIn(chat, senderFor(chat), message)
       const ctx: GatewayContext = {
         event,
@@ -311,7 +334,7 @@ export function openSessionFeatures(options: SessionFeaturesOptions): SessionFea
     try {
       const until = readSnoozeTime(/^\d{4}-/.test(when) ? { until: when } : { duration: when }, Date.now())
       const noteText = rest.join(' ').trim()
-      const chat = { platform: event.platform, channelId: event.channel.id, channelType: event.channel.type }
+      const chat = chatOf(event)
       const snooze = await snoozes.snooze({ sessionKey: key, chat, until, ...(noteText === '' ? {} : { note: noteText }) })
       return `Snoozed until ${new Date(snooze.until).toISOString()}. A reminder will bring this conversation back; a message from you cancels it.`
     } catch (error) {
@@ -392,7 +415,8 @@ export function openSessionFeatures(options: SessionFeaturesOptions): SessionFea
     },
     turnProgress(event) {
       if (!settings.progressCard) return undefined
-      const adapter = options.adapterFor(event.platform)
+      // The card is sent and edited by the account that received the message (OC-81).
+      const adapter = options.adapterFor(event.platform, accountOf(event))
       if (adapter === undefined || !adapter.capabilities.edit) return undefined
       const key = sessions.keyOf(event)
       const channel = event.channel

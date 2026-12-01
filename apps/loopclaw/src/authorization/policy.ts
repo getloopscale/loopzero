@@ -1,5 +1,6 @@
 import { senderKey } from 'loopzero-gateway'
 import type { PlatformName } from 'loopzero-gateway'
+import { DEFAULT_ACCOUNT, isAccountId } from 'loopzero-host/channel-accounts'
 
 /** The key an owner or a sender is compared by; the gateway's, which folds e-mail addresses to lower case (EC-4). */
 export { senderKey }
@@ -15,6 +16,8 @@ export type GroupActivation = 'mention' | 'always'
 
 export interface BroadcastMember {
   readonly platform: PlatformName
+  /** The labelled account the chat is reached through (OC-81); absent, the default account. */
+  readonly account?: string
   readonly channelId: string
 }
 
@@ -175,11 +178,19 @@ function parseGroup(spec: string, variable: string): BroadcastGroup {
   const equals = spec.indexOf('=')
   const name = equals < 0 ? '' : spec.slice(0, equals).trim()
   if (name === '') throw new LoopClawConfigError(`${variable} has a group with no name=`, { variable })
-  const members = list(spec.slice(equals + 1), ',').map((entry) => {
-    const { platform, id } = splitAddress(entry, variable)
+  const members = list(spec.slice(equals + 1), ',').map((entry): BroadcastMember => {
+    // `<platform>@<account>:<chat>` names the account the chat is reached through (OC-81).
+    const colon = entry.indexOf(':')
+    const at = entry.indexOf('@')
+    const labelled = at >= 0 && (colon < 0 || at < colon)
+    const account = labelled ? entry.slice(at + 1, colon < 0 ? undefined : colon).trim() : undefined
+    if (account !== undefined && !isAccountId(account)) {
+      throw new LoopClawConfigError(`${variable} has a member whose account is no lowercase account id`, { variable })
+    }
+    const { platform, id } = splitAddress(labelled ? entry.slice(0, at) + entry.slice(colon < 0 ? entry.length : colon) : entry, variable)
     // Every member's messages enter the shared thread, so a forgeable sender could write into it.
     requireAuthenticated(platform, variable, `cannot list an ${platform} channel`, 'anyone could write into the group')
-    return { platform, channelId: id }
+    return { platform, ...(account === undefined || account === DEFAULT_ACCOUNT ? {} : { account }), channelId: id }
   })
   if (members.length < 2) {
     throw new LoopClawConfigError(`${variable} group "${name}" needs at least two channels`, { variable })

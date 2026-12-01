@@ -103,7 +103,8 @@
   },
   {
     "id": "OC-17",
-    "status": "open"
+    "status": "open",
+    "note": "Run live on 2026-12-01 against greenmail/standalone 2.1.15 (IMAP and SMTP on 127.0.0.1) with openrouter/google/gemini-2.5-flash-lite: `apps/loopclaw/tests/live/email-trigger.live.test.ts` passed 4 of 4 twice: a new mail is summarized once by an isolated reader holding only `skill_read`, naming its subject, into the owner chat; a mail that arrived while stopped is summarized once after the restart; a prompt-injection mail cannot make the reader call a tool; a lost IMAP connection reconnects. The run found and fixed three bugs (no IMAP reconnect, no kept cursor, ignored port settings). Open because the reconnect fix is in loopzero-gateways f0e2ac2 and LoopClaw installs loopzero-gateway-email 0.1.0, on which the reconnect case fails; ships once that package is published and LoopClaw moves to it."
   },
   {
     "id": "OC-18",
@@ -710,8 +711,13 @@
   },
   {
     "id": "OC-81",
-    "status": "open",
-    "note": "Built on 2026-12-01: `LOOPCLAW_ROUTES` binds a platform, a sender or a `<platform>#<channel>` group to a `LOOPCLAW_AGENTS` agent, which answers with its own workspace, persona, skills, tool profile and model (`LOOPCLAW_AGENT_MODELS`); `apps/loopclaw/tests/agent-settings.test.ts` (\"opens a routed agent on its own model and the main agent on LOOPCLAW_MODEL\") and the live `tests/live/agent-routing.live.test.ts` passed. Open because OpenClaw also binds by account, and LoopClaw runs one account per platform: no adapter reports which bot account received a message, so account rules need multi-account channels first."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/account-deliveries.test.ts",
+      "test": "sends a stored reminder through its account, and one stored before accounts existed through the default account"
+    },
+    "verified_on": "2026-12-01",
+    "note": "`LOOPCLAW_ROUTES` binds a platform, an account (`telegram@alerts`), every account (`@*`), a sender or a channel to a `LOOPCLAW_AGENTS` agent with OpenClaw's precedence, and the agent answers with its own workspace, persona, skills, tool profile and model (`LOOPCLAW_AGENT_MODELS`). Several accounts per platform come from `loopzero-host/channel-accounts`, each with its own adapter, sessions and webhook route. Live on 2026-12-01 with openrouter/google/gemini-2.5-flash-lite: `tests/live/agent-routing.live.test.ts` and `tests/live/channel-accounts.live.test.ts` passed; the second account was the QA synthetic channel, not a second real platform account. Of the webhook platforms only LINE was exercised with per-account secrets. Heartbeat, team reports and research results still deliver through the default account."
   },
   {
     "id": "OC-82",

@@ -4,6 +4,8 @@ import type { BasePlatformAdapter, GatewayHandler, GatewayHook, PlatformName } f
 /** One platform the loop may start: building the adapter can throw, and only fails that platform. */
 export interface PlatformBuild {
   readonly platform: PlatformName
+  /** The labelled account this adapter signs in as (OC-81); absent for the platform's default account. */
+  readonly account?: string
   build(): BasePlatformAdapter
 }
 
@@ -36,6 +38,8 @@ export interface StartedPlatform {
 export interface ChannelLoop {
   /** Grows as each platform connects, while slower ones are still connecting (EC-2). */
   readonly started: ReadonlyMap<PlatformName, StartedPlatform>
+  /** Every account that connected, by `channelKey(platform, account)`: `telegram`, `telegram@alerts` (OC-81). */
+  readonly startedAccounts: ReadonlyMap<string, StartedPlatform>
   readonly failed: readonly PlatformName[]
   /** Settles once every platform has started, failed or been abandoned. */
   readonly ready: Promise<void>
@@ -63,5 +67,5 @@ export function startChannelLoop(options: ChannelLoopOptions): ChannelLoop {
     ...(options.retry === undefined ? {} : { retry: options.retry }),
     onBuilt: () => undefined,
   })
-  return { started: set.started, failed: set.failed, ready: set.ready, stopAll: () => set.stop() }
+  return { started: set.started, startedAccounts: set.startedAccounts, failed: set.failed, ready: set.ready, stopAll: () => set.stop() }
 }

@@ -8,6 +8,7 @@ export default defineConfig({
     'browser/index': 'src/browser/index.ts',
     'browser-access/index': 'src/browser-access/index.ts',
     'channel-assistant/index': 'src/channel-assistant/index.ts',
+    'channel-accounts/index': 'src/channel-accounts/index.ts',
     'chat-commands/index': 'src/chat-commands/index.ts',
     'sessions/index': 'src/sessions/index.ts',
     'browser/proxy-entry': 'src/browser/proxy-entry.ts',

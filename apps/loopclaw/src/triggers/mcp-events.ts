@@ -20,7 +20,8 @@ const MAX_EVENT_CHARS = 8000
 
 export interface McpEventsOptions {
   readonly settings: McpEventsSettings
-  readonly adapterFor: (platform: PlatformName) => BasePlatformAdapter | undefined
+  /** The started adapter of a platform's account (absent: the default one). */
+  readonly adapterFor: (platform: PlatformName, account?: string) => BasePlatformAdapter | undefined
   /** One request boundary per event, on a tool-less agent disposed when the run ends. */
   readonly withAgent: EventWithAgent
   readonly write: (line: string) => void
@@ -42,7 +43,7 @@ export interface McpEvents {
  */
 export async function startMcpEvents(options: McpEventsOptions): Promise<McpEvents> {
   const { settings, adapterFor, write } = options
-  const { platform, channelId } = settings.replyTo
+  const { platform, account, channelId } = settings.replyTo
   const subscribers: McpEventSubscriber[] = []
   const create = options.createSubscriber ?? createMcpEventSubscriber
 
@@ -57,7 +58,7 @@ export async function startMcpEvents(options: McpEventsOptions): Promise<McpEven
       frameTag: 'mcp-event',
       instructions,
       agent,
-      deliverTo: () => ({ adapter: adapterFor(platform), channelId }),
+      deliverTo: () => ({ adapter: adapterFor(platform, account), channelId }),
       announce: (attributes) => `event received from ${attributes?.server}`,
       formatReply: (answer, attributes) => `${attributes?.server}:\n${answer}`,
       secrets: options.secrets ?? [],

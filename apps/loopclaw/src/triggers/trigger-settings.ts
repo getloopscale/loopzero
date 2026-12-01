@@ -17,7 +17,8 @@ const MIN_SECRET_LENGTH = 16
 export interface TriggerSettings {
   readonly name: string
   readonly secret: string
-  readonly replyTo: { readonly platform: PlatformName; readonly channelId: string }
+  /** `account`: the labelled account that owns the chat (OC-81); absent, the default account. */
+  readonly replyTo: { readonly platform: PlatformName; readonly account?: string; readonly channelId: string }
   readonly instructions?: string
   /** `{{path.to.field}}` text built from the JSON body, which the run is given in place of the raw body (OC-86). */
   readonly template?: string
@@ -70,19 +71,35 @@ function triggerNames(env: Env): readonly string[] {
   return names
 }
 
-/** `<platform>:<channel id>`, split at the first `:`; the platform must be a configured one. */
-function replyTarget(env: Env, name: string, configured: readonly PlatformName[], given?: string): TriggerSettings['replyTo'] {
+/**
+ * `<platform>[@<account>]:<channel id>`, split at the first `:`; the platform, or that account of it
+ * (OC-81), must be configured: `configured` holds `channelKey`s (`telegram`, `telegram@alerts`).
+ * Without `accounts`, a target that names an account is refused.
+ */
+function replyTarget(
+  env: Env,
+  name: string,
+  configured: readonly PlatformName[],
+  given?: string,
+  accounts = false,
+): TriggerSettings['replyTo'] {
   const variable = given ?? variableOf(name, 'REPLY_TO')
   const value = required(env, variable)
   const separator = value.indexOf(':')
-  const platform = separator < 0 ? value : value.slice(0, separator)
+  const target = separator < 0 ? value : value.slice(0, separator)
   const channelId = separator < 0 ? '' : value.slice(separator + 1).trim()
-  if (!(configured as readonly string[]).includes(platform)) {
+  if (!accounts && target.includes('@')) {
+    throw new LoopClawConfigError(`${variable} takes no account: name the platform alone`, { variable })
+  }
+  if (!(configured as readonly string[]).includes(target)) {
     // The platform is a name the owner chose from a fixed list, never a secret; the channel id is not printed.
-    throw new LoopClawConfigError(`${variable} names ${platform}, which is not configured`, { variable })
+    throw new LoopClawConfigError(`${variable} names ${target}, which is not configured`, { variable })
   }
   if (channelId === '') throw new LoopClawConfigError(`${variable} names no channel id after the platform`, { variable })
-  return { platform: platform as PlatformName, channelId }
+  const at = target.indexOf('@')
+  return at < 0
+    ? { platform: target as PlatformName, channelId }
+    : { platform: target.slice(0, at) as PlatformName, account: target.slice(at + 1), channelId }
 }
 
 /** The trigger's payload template, checked now so a bad one refuses the start; the value is not printed. */
@@ -111,7 +128,7 @@ function triggerSettings(env: Env, name: string, configured: readonly PlatformNa
   return {
     name,
     secret,
-    replyTo: replyTarget(env, name, configured),
+    replyTo: replyTarget(env, name, configured, undefined, true),
     ...(instructions === '' ? {} : { instructions }),
     ...(template === undefined ? {} : { template }),
   }

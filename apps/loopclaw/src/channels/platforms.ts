@@ -33,6 +33,14 @@ import { yuanbaoChannel } from 'loopzero-gateway-yuanbao'
 import { zaloChannel } from 'loopzero-gateway-zalo'
 import { zaloPersonalChannel } from 'loopzero-gateway-zalo-personal'
 
+import {
+  ACCOUNT_SEPARATOR,
+  ChannelAccountsError,
+  DEFAULT_ACCOUNT,
+  accountEnv,
+  labelledAccounts,
+} from 'loopzero-host/channel-accounts'
+
 import { LoopClawConfigError } from '../control-plane/errors.js'
 
 /** Every channel descriptor's `env` names are read behind this prefix: `TELEGRAM_TOKEN` is `LOOPCLAW_TELEGRAM_TOKEN`. */
@@ -69,7 +77,8 @@ const CHANNELS: Readonly<Record<SupportedPlatform, ChannelSpec>> = {
   slack: { descriptor: slackChannel, keys: ['botToken', 'appToken'] },
   matrix: { descriptor: matrixChannel, keys: ['homeserverUrl', 'accessToken', 'userId'] },
   mattermost: { descriptor: mattermostChannel, keys: ['baseUrl', 'accessToken'] },
-  email: { descriptor: emailChannel, keys: ['address', 'password', 'imapHost', 'smtpHost'] },
+  // The ports are optional (993 and 587 by default) and, being optional, not masked (OC-17).
+  email: { descriptor: emailChannel, keys: ['address', 'password', 'imapHost', 'smtpHost', 'imapPort', 'smtpPort'] },
   line: { descriptor: lineChannel, keys: ['channelSecret', 'channelAccessToken'] },
   whatsapp: {
     descriptor: whatsappChannel,
@@ -187,6 +196,8 @@ function whatsappUsesBaileys(env: Readonly<Record<string, string | undefined>>):
 /** A platform whose every variable is set, with the settings read from them. */
 export interface ConfiguredPlatform {
   readonly platform: SupportedPlatform
+  /** The labelled account these settings sign in as (OC-81); absent for the platform's unlabelled variables, its default account. */
+  readonly account?: string
   readonly settings: PlatformSettings
 }
 
@@ -249,10 +260,113 @@ export const PLATFORMS: readonly PlatformSpec[] = SUPPORTED.map((platform) => {
   return { platform, variables: spec.enabledBy === undefined ? variables : [spec.enabledBy] }
 })
 
+/** One platform read for one account: configured with its masked values, or skipped with what it lacks. */
+type PlatformReading =
+  | { readonly configured: ConfiguredPlatform; readonly secrets: readonly string[] }
+  | { readonly skipped: SkippedPlatform }
+
+/** Read one platform for one account from `env` (the account's own view of it for a labelled account). */
+function readPlatform(
+  platform: SupportedPlatform,
+  env: Readonly<Record<string, string | undefined>>,
+  os: string,
+  account: string,
+): PlatformReading {
+  const labelled = account === DEFAULT_ACCOUNT ? {} : { account }
+  if (platform === 'whatsapp' && whatsappUsesBaileys(env)) {
+    const explicit = (env[WHATSAPP_SESSION_DIR_VARIABLE] ?? '').trim()
+    const state = (env.LOOPCLAW_STATE_DIR ?? '').trim()
+    // A labelled account keeps its own pairing beside the default one, never in it.
+    const sessionDir =
+      account === DEFAULT_ACCOUNT || explicit !== ''
+        ? whatsappSessionDir(env)
+        : state === ''
+          ? undefined
+          : join(state, `whatsapp-session-${account}`)
+    if (sessionDir === undefined) return { skipped: { platform, missing: [WHATSAPP_SESSION_DIR_VARIABLE, 'LOOPCLAW_STATE_DIR'] } }
+    return { configured: { platform, ...labelled, settings: { sessionDir } }, secrets: [] }
+  }
+  const spec = CHANNELS[platform]
+  if (spec.enabledBy !== undefined && (env[spec.enabledBy] ?? '').trim() === '') {
+    return { skipped: { platform, missing: [spec.enabledBy] } }
+  }
+  const read = readSpec(spec, env)
+  if (read.missing.length > 0) return { skipped: { platform, missing: read.missing } }
+  if (platform === 'imessage' && os !== 'darwin') {
+    // iMessage needs Messages signed in on a Mac; refuse it elsewhere rather than loop on a missing `imsg`.
+    throw new LoopClawConfigError(
+      `iMessage runs only on macOS with Messages signed in (this is ${os}); unset LOOPCLAW_IMESSAGE_ENABLED`,
+      { variable: 'LOOPCLAW_IMESSAGE_ENABLED' },
+    )
+  }
+  if (platform === 'x') {
+    // The adapter would answer nobody without an allowlist entry.
+    if ((read.config.allowFrom ?? '').split(',').every((entry) => entry.trim() === '')) {
+      return { skipped: { platform, missing: [`${PREFIX}X_ALLOW_FROM`] } }
+    }
+    const limit = read.config.guestDailyLimit
+    if (limit !== undefined && !/^[1-9]\d*$/.test(limit)) {
+      throw new LoopClawConfigError(`${X_GUEST_DAILY_LIMIT_VARIABLE} must be a positive integer`, {
+        variable: X_GUEST_DAILY_LIMIT_VARIABLE,
+      })
+    }
+  }
+  const secrets: string[] = []
+  if (spec.mask === 'secret') secrets.push(...read.secrets)
+  else if (spec.mask !== 'none') {
+    // Every required value is masked, secret or not; an optional one (a binary path) is not.
+    secrets.push(...requiredKeys(spec).flatMap((key) => read.config[key] ?? []))
+  }
+  return { configured: { platform, ...labelled, settings: read.config }, secrets }
+}
+
+/** Every variable one platform reads, for finding its labelled accounts (`<VARIABLE>__<ACCOUNT>`). */
+function accountVariables(platform: SupportedPlatform): string[] {
+  const spec = CHANNELS[platform]
+  const variables = spec.keys.flatMap((key) => variableOf(spec, key) ?? [])
+  if (spec.enabledBy !== undefined) variables.push(spec.enabledBy)
+  if (platform === 'whatsapp') variables.push(WHATSAPP_BACKEND_VARIABLE, WHATSAPP_SESSION_DIR_VARIABLE)
+  if (platform === 'x') variables.push(X_GUEST_DAILY_LIMIT_VARIABLE)
+  return variables
+}
+
+/**
+ * The labelled accounts of one platform (OC-81): every set of its variables written
+ * `<VARIABLE>__<ACCOUNT>` is one more account, read from those variables alone; a webhook platform's
+ * labelled account is served at `/webhooks/<platform>/<account>`. A labelled set that lacks a
+ * variable, an invalid label and e-mail (one IMAP account) refuse the start with a
+ * `LoopClawConfigError` naming the variable.
+ */
+function labelledPlatforms(platform: SupportedPlatform, env: Readonly<Record<string, string | undefined>>, os: string): PlatformReading[] {
+  const variables = accountVariables(platform)
+  let accounts: string[]
+  try {
+    accounts = labelledAccounts(env, variables)
+  } catch (error) {
+    if (error instanceof ChannelAccountsError) throw new LoopClawConfigError(error.message, { variable: error.subject ?? variables[0]! })
+    throw error
+  }
+  return accounts.map((account) => {
+    const suffix = `${ACCOUNT_SEPARATOR}${account.toUpperCase()}`
+    const first = variables.find((variable) => (env[variable + suffix] ?? '').trim() !== '')!
+    if (platform === 'email') {
+      throw new LoopClawConfigError(`${first + suffix}: e-mail runs one account; a labelled e-mail account is not supported`, { variable: first + suffix })
+    }
+    const reading = readPlatform(platform, accountEnv(env, variables, account), os, account)
+    if ('skipped' in reading) {
+      const missing = reading.skipped.missing.map((name) => (name === 'LOOPCLAW_STATE_DIR' ? name : name + suffix))
+      throw new LoopClawConfigError(`${platform}@${account} is missing ${missing.join(', ')}`, { variable: missing[0]! })
+    }
+    return reading
+  })
+}
+
 /**
  * Split the environment into the platforms that can run and the ones skipped. A variable that is
  * unset, empty or only whitespace counts as missing (`export X=` in a shell yields `""`); a value
  * is passed on trimmed, so a trailing newline from an environment file never reaches an adapter.
+ * A platform's unlabelled variables are its default account; each labelled set
+ * (`LOOPCLAW_TELEGRAM_TOKEN__ALERTS`) adds one more account of it, after the default one (OC-81).
  */
 export function resolvePlatforms(
   env: Readonly<Record<string, string | undefined>>,
@@ -262,48 +376,13 @@ export function resolvePlatforms(
   const skipped: SkippedPlatform[] = []
   const secrets: string[] = []
   for (const platform of SUPPORTED) {
-    if (platform === 'whatsapp' && whatsappUsesBaileys(env)) {
-      const sessionDir = whatsappSessionDir(env)
-      if (sessionDir === undefined) skipped.push({ platform, missing: [WHATSAPP_SESSION_DIR_VARIABLE, 'LOOPCLAW_STATE_DIR'] })
-      else configured.push({ platform, settings: { sessionDir } })
-      continue
-    }
-    const spec = CHANNELS[platform]
-    if (spec.enabledBy !== undefined && (env[spec.enabledBy] ?? '').trim() === '') {
-      skipped.push({ platform, missing: [spec.enabledBy] })
-      continue
-    }
-    const read = readSpec(spec, env)
-    if (read.missing.length > 0) {
-      skipped.push({ platform, missing: read.missing })
-      continue
-    }
-    if (platform === 'imessage' && os !== 'darwin') {
-      // iMessage needs Messages signed in on a Mac; refuse it elsewhere rather than loop on a missing `imsg`.
-      throw new LoopClawConfigError(
-        `iMessage runs only on macOS with Messages signed in (this is ${os}); unset LOOPCLAW_IMESSAGE_ENABLED`,
-        { variable: 'LOOPCLAW_IMESSAGE_ENABLED' },
-      )
-    }
-    if (platform === 'x') {
-      // The adapter would answer nobody without an allowlist entry.
-      if ((read.config.allowFrom ?? '').split(',').every((entry) => entry.trim() === '')) {
-        skipped.push({ platform, missing: [`${PREFIX}X_ALLOW_FROM`] })
+    for (const reading of [readPlatform(platform, env, os, DEFAULT_ACCOUNT), ...labelledPlatforms(platform, env, os)]) {
+      if ('skipped' in reading) {
+        skipped.push(reading.skipped)
         continue
       }
-      const limit = read.config.guestDailyLimit
-      if (limit !== undefined && !/^[1-9]\d*$/.test(limit)) {
-        throw new LoopClawConfigError(`${X_GUEST_DAILY_LIMIT_VARIABLE} must be a positive integer`, {
-          variable: X_GUEST_DAILY_LIMIT_VARIABLE,
-        })
-      }
-    }
-    configured.push({ platform, settings: read.config })
-    if (spec.mask === 'secret') secrets.push(...read.secrets)
-    else if (spec.mask !== 'none') {
-      // Every required value is masked, secret or not; an optional one (a binary path) is not.
-      const required = requiredKeys(spec)
-      secrets.push(...required.flatMap((key) => read.config[key] ?? []))
+      configured.push(reading.configured)
+      secrets.push(...reading.secrets)
     }
   }
   return { configured, skipped, secrets }

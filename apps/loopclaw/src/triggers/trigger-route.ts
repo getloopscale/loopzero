@@ -18,8 +18,8 @@ export interface TriggerRouteOptions {
   readonly trigger: TriggerSettings
   /** Defaults to GitHub's `x-hub-signature-256` HMAC over the raw body, keyed by the trigger's secret. */
   readonly verify?: VerifyFn
-  /** The started adapter of a platform, or undefined while it has not started. */
-  readonly adapterFor: (platform: PlatformName) => BasePlatformAdapter | undefined
+  /** The started adapter of a platform's account (absent: the default one), or undefined while it has not started. */
+  readonly adapterFor: (platform: PlatformName, account?: string) => BasePlatformAdapter | undefined
   /** One request boundary per run: the agent is fresh and disposed when the run ends (D2). */
   readonly withAgent: <R>(work: (agent: TurnAgent) => R | Promise<R>) => Promise<R>
   /** Where a failed run or an undelivered reply is written; the process output mask covers it. */
@@ -38,12 +38,12 @@ export interface TriggerRouteOptions {
  */
 export function createTriggerRoute(options: TriggerRouteOptions): WebhookRoute {
   const { trigger, adapterFor, withAgent } = options
-  const { platform, channelId } = trigger.replyTo
+  const { platform, account, channelId } = trigger.replyTo
   const verify = options.verify ?? github({ secret: trigger.secret })
   const delivery = createTrigger({
     name: trigger.name,
     verify: async (request) => verify(request),
-    deliverTo: () => ({ adapter: adapterFor(platform), channelId }),
+    deliverTo: () => ({ adapter: adapterFor(platform, account), channelId }),
     // The agent is fresh per run and the request boundary stays open until the run releases it.
     agent: () =>
       new Promise<AgentLease>((resolve, reject) => {

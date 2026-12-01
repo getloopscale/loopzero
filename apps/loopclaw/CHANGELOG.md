@@ -131,6 +131,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- A `LOOPCLAW_ROUTES` rule with no `@<account>` binds the platform's default account only, as in OpenClaw.
 - The scheduled team report (`LOOPCLAW_TEAM_REPORT`) is built from GitHub activity and, optionally, a Discord channel, with the model writing only its summary instead of running an agent turn. It takes several repositories and `LOOPCLAW_TEAM_REPORT_PERIOD` (`daily`, `weekly` or `monthly`).
 - `sessions list|show|export|share|resume` read transcripts through `readThreadHistoryFile` and `threadToUIMessages` from `loopzero-agents/session` instead of staging a copy in a temporary directory. Output is unchanged: `export` still prints text only, and the message count still counts each assistant record (#2753).
 - The `computer` tool is `createComputerTool` and the framebuffer reader is `readXwdHeader` from `loopzero-sdk-tools` 0.34.0; the app's own `xwd.ts` is gone and only the screenshot describer stays. Behaviour that changes: `left_click` needs both `x` and `y` (a click at the pointer is no longer offered), failures are plain `Error`s reading `computer <action>: ...`, and a pointer action answers `<action> done; pointer at ...` (#2697).
@@ -219,6 +220,8 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Mail that arrives while LoopClaw is stopped is summarized once after the restart: the read position of each mailbox is kept under `LOOPCLAW_STATE_DIR`.
+- The e-mail trigger shows the reader the mail's subject and sender name, framed and escaped as untrusted data like the body.
 - `loopclaw doctor` fails, naming the variable, on a configuration the start refuses (an invalid `LOOPCLAW_THINKING` or `LOOPCLAW_PORT`, a short `LOOPCLAW_CONTROL_TOKEN`) instead of reporting it healthy.
 - `loopclaw status` reports an instance started in the foreground that answers `/health` on `LOOPCLAW_PORT` as running (exit 0), instead of only the login service.
 - A `LOOPCLAW_MODEL` on a provider's own route (such as `anthropic/...` or `huggingface/...`) starts with only that provider's key set, and the refusal names the variable it expects.
@@ -256,6 +259,8 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Several accounts per platform (`<VARIABLE>__<ACCOUNT>`), each with its own adapter, sessions and webhook route `/webhooks/<platform>/<account>`, and `LOOPCLAW_ROUTES` rules `<platform>@<account>=<agent>` and `<platform>@*=<agent>`. Snoozes, `sessions_create`, trigger and MCP event reply targets and broadcast group members name `<platform>@<account>` and send through it.
+- The e-mail channel reads the optional `EMAIL_IMAP_PORT` and `EMAIL_SMTP_PORT`.
 - `LOOPCLAW_TOOL_DENY`, `LOOPCLAW_AGENT_TOOL_PROFILES` and `LOOPCLAW_SENDER_TOOL_PROFILES` choose and narrow the tool profile of an owner's direct chat per agent and per owner, and a claw manifest's `tools` list narrows its chats; an unknown tool name refuses the start.
 - `LOOPCLAW_AGENT_MODELS` runs a `LOOPCLAW_AGENTS` agent on its own model, and a `<platform>#<channel>=<agent>` rule in `LOOPCLAW_ROUTES` binds one group or channel to an agent.
 - A chat agent stops a tool after two failed guesses with different arguments, and every tool once five calls in a row bring back nothing new, including calls made in one parallel step.

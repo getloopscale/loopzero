@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-host/channel-accounts`: several accounts of one chat platform from `<VARIABLE>__<ACCOUNT>` settings, the receiving account on each inbound event, and an account router with OpenClaw's precedence (channel, sender, account, every account, default agent). `channel-assistant` runs one runner per account, serves each webhook account at its own route (`accountFor`), and answers through the account that received the message.
+- `loopzero-host/sessions`: a session chat keeps the account that owns it (`SessionChat.account`, `sessions_create` `account`, `parseChannelKey`); a record stored without one loads as the default account.
 - `loopzero-agents/bridge`: `createToolLoopGuard()` blocks a tool after repeated failed calls with different arguments, and every tool once consecutive calls bring back only results the turn already had; calls in one parallel batch are counted as if made one step at a time (`batchWaitMs`).
 - `loopzero-agents`: `Toolset.without()` removes denied tools from a toolset after a profile is applied.
 - `loopzero-agents/sandbox-backends`: `openSshCheckout()` makes a throwaway git clone on an ssh host from a bundle, runs git there, returns the result as a bundle and removes the clone; `SshCheckout.prepareEnvironment()` runs the repository's environment recipe on the host, and `prepareWorkspace()` accepts a `files` reader for that.

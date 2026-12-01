@@ -2,6 +2,7 @@ import { createChannels, createFileCredentialStore } from 'loopzero-gateway'
 import type { BasePlatformAdapter, CredentialStore } from 'loopzero-gateway'
 
 import type { PlatformBuild } from './channel-loop.js'
+import { emailCursorConfig } from './email-cursor-store.js'
 import { descriptorFor, isBaileys } from './platforms.js'
 import type { ConfiguredPlatform } from './platforms.js'
 
@@ -11,6 +12,8 @@ export interface AdapterBuildOptions {
   readonly onQr?: (qr: string) => void
   /** How long the Baileys backend waits for the session to open (the QR scan); the package default is 60 s. */
   readonly connectTimeoutMs?: number
+  /** `LOOPCLAW_STATE_DIR`, where the e-mail cursor is kept (OC-17); absent: read from the process environment. */
+  readonly stateDir?: string
 }
 
 /**
@@ -56,7 +59,9 @@ export function depsFor(
 ): Readonly<Record<string, unknown>> | undefined {
   if (entry.platform === 'x') {
     const dir = (stateDir ?? '').trim()
-    return dir === '' ? undefined : { credentialStore: singleKey(createFileCredentialStore(dir), X_TOKEN_KEY) }
+    // A labelled account keeps its own rotated token (OC-81).
+    const key = entry.account === undefined ? X_TOKEN_KEY : `${X_TOKEN_KEY}-${entry.account}`
+    return dir === '' ? undefined : { credentialStore: singleKey(createFileCredentialStore(dir), key) }
   }
   if (entry.platform === 'whatsapp' && isBaileys(entry.settings)) {
     return {
@@ -75,7 +80,7 @@ function buildAdapter(entry: ConfiguredPlatform, options: AdapterBuildOptions): 
   const deps = depsFor(entry, options)
   const { adapters, rejected } = createChannels([
     { descriptor: descriptorFor(entry.platform, entry.settings),
-      config: configFor(entry),
+      config: entry.platform === 'email' ? { ...configFor(entry), ...emailCursorConfig(entry.settings, options.stateDir ?? process.env.LOOPCLAW_STATE_DIR) } : configFor(entry),
       envPrefix: 'LOOPCLAW_',
       ...(deps === undefined ? {} : { deps }),
     },
@@ -87,13 +92,14 @@ function buildAdapter(entry: ConfiguredPlatform, options: AdapterBuildOptions): 
   return adapter
 }
 
-/** One builder per configured platform; the adapter is constructed only when the loop calls it. */
+/** One builder per configured account of each platform; the adapter is constructed only when the loop calls it. */
 export function adapterBuilders(
   configured: readonly ConfiguredPlatform[],
   options: AdapterBuildOptions = {},
 ): PlatformBuild[] {
   return configured.map((entry) => ({
     platform: entry.platform,
+    ...(entry.account === undefined ? {} : { account: entry.account }),
     build: () => buildAdapter(entry, options),
   }))
 }

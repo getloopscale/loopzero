@@ -7,7 +7,7 @@ import { resolveExternalTools } from './tools/external-tools.js'
 
 import { redactSecrets } from 'loopzero-gateway'
 import { createFilePairingStore } from 'loopzero-gateway'
-import type { ChannelDescriptor, GatewayHandler, PairingStore, PlatformName } from 'loopzero-gateway'
+import type { BasePlatformAdapter, ChannelDescriptor, GatewayHandler, PairingStore, PlatformName } from 'loopzero-gateway'
 import { Agent } from 'loopzero-sdk'
 import type { AgentOptions, CustomTool, Plugin, SDKAgent } from 'loopzero-sdk'
 
@@ -24,6 +24,7 @@ import { type AdapterBuildOptions, adapterBuilders } from './channels/adapter-fa
 import { maskSecrets } from 'loopzero-gateway'
 import { AppHostStartError, createAppHost, type AppHostCloseResult } from 'loopzero-host/app-host'
 import { createChannelAssistant } from 'loopzero-host/channel-assistant'
+import { DEFAULT_ACCOUNT, accountOf, channelKey } from 'loopzero-host/channel-accounts'
 import { type ChatLoops, createChatLoops, createSessionModelSwitch, openRuntimeAllowlist } from 'loopzero-host/chat-commands'
 import type { RetryPolicy } from './channels/channel-loop.js'
 import { channelHookParts } from './channel-hooks.js'
@@ -59,7 +60,7 @@ import { loadCityLookup } from './control-plane/geo-city.js'
 import { rpcFirst } from './control-plane/rpc-route.js'
 import { browsersFirst } from './control-plane/browsers-route.js'
 import { adminRpcFirst, readAdminRpcSetting } from './control-plane/admin-rpc-route.js'
-import { openSyntheticChannel, qaRoutesFirst, readQaSettings } from './qa/qa-wiring.js'
+import { openSyntheticChannel, qaRoutesFirst, readQaSettings, syntheticAccountPath } from './qa/qa-wiring.js'
 import type { SyntheticChannel } from 'loopzero-host/synthetic-channel'
 import { openPortals, portalsFirst, portalTools, withPortalLaunch } from './portals/portal-wiring.js'
 import { type LoopClawBrowserAccess, openBrowserAccess, setMiniAppMenuButtons } from './webchat/browser-access.js'
@@ -126,7 +127,7 @@ import { startTranscriptSweeper } from './sessions/transcript-gc.js'
 import { readSessionSettings, type SessionSettings } from './sessions/session-settings.js'
 import { withFailedStatusLog } from './channels/whatsapp-status-log.js'
 import { describeError } from './control-plane/errors.js'
-import { createWebhookRouter, type WebhookRoute, webhookPlatformOf } from './webhooks/router.js'
+import { createWebhookRouter, type WebhookRoute, webhookAccountOf, webhookPlatformOf } from './webhooks/router.js'
 import { loopClawApiFor } from './http-api/api-routes.js'
 import {
   createExecApprovalStore,
@@ -275,6 +276,8 @@ export interface LoopClawOptions {
   readonly ownerChatAgent?: ChatSessionsOptions['ownerChatAgent']
   /** The in-process synthetic platform (`LOOPCLAW_SYNTHETIC_CHANNEL=on`, OC-161), started with the others. */
   readonly syntheticChannel?: SyntheticChannel
+  /** More synthetic platforms, one per labelled account (`LOOPCLAW_SYNTHETIC_CHANNEL__<ACCOUNT>=on`, OC-81), by account. */
+  readonly syntheticAccounts?: ReadonlyMap<string, SyntheticChannel>
   /** The paired workers placed agents run on (`LOOPCLAW_AGENT_WORKERS`, OC-134). */
   readonly workerHub?: ChatSessionsOptions['workerHub']
   /** `LOOPCLAW_SESSION_SHARE=on` (OC-149): the share store `/share` publishes to. */
@@ -319,23 +322,37 @@ function composedTriggers(
   secrets: readonly string[],
 ): ReadonlyMap<string, WebhookRoute> {
   return triggerRoutes(events.triggers, {
-    adapterFor: (platform) => loop.started.get(platform)?.adapter,
+    adapterFor: (platform, account) => accountAdapterOf(loop, platform, account),
     withAgent,
     write,
     secrets,
   })
 }
 
-/** Refuse a broadcast group that names a platform with no configuration: its messages could never arrive. */
+/** `{ descriptor }` when there is one, for a channel entry. */
+function descriptorEntry(descriptor: ChannelDescriptor | undefined): { descriptor?: ChannelDescriptor } {
+  return descriptor === undefined ? {} : { descriptor }
+}
+
+/** The started adapter of one account of a platform; absent account: the default one (OC-81). */
+function accountAdapterOf(loop: ChannelLoop, platform: string, account: string | undefined): BasePlatformAdapter | undefined {
+  return loop.startedAccounts.get(channelKey(platform, account ?? DEFAULT_ACCOUNT))?.adapter
+}
+
+/**
+ * Refuse a broadcast group that names a platform, or an account of one, with no configuration: its
+ * messages could never arrive. `configured` holds `channelKey`s (`telegram`, `telegram@alerts`).
+ */
 export function requireGroupPlatformsConfigured(
   policy: AuthorizationPolicy,
   configured: readonly string[],
 ): void {
   for (const group of policy.broadcastGroups) {
-    for (const { platform } of group.members) {
-      if (!configured.includes(platform)) {
+    for (const { platform, account } of group.members) {
+      const key = channelKey(platform, account ?? DEFAULT_ACCOUNT)
+      if (!configured.includes(key)) {
         throw new LoopClawConfigError(
-          `LOOPCLAW_BROADCAST_GROUPS group "${group.name}" names ${platform}, which is not configured`,
+          `LOOPCLAW_BROADCAST_GROUPS group "${group.name}" names ${key}, which is not configured`,
           { variable: 'LOOPCLAW_BROADCAST_GROUPS' },
         )
       }
@@ -443,7 +460,8 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
     keyOf: chat.keyOf,
     isOwner: (event) => isPolicyOwner(policy, event.platform, event.sender.id),
     send: async (event, text) => {
-      const adapter = loop.started.get(event.platform as PlatformName)?.adapter
+      // The account that received the message answers it (OC-81).
+      const adapter = loop.startedAccounts.get(channelKey(event.platform, accountOf(event)))?.adapter
       if (adapter === undefined) throw new Error('the platform is not started')
       await adapter.sendMessage({ channel: event.channel, text })
     },
@@ -457,7 +475,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
           settings: featureSettings,
           workspace: chat.workspace,
           sessions: { keyOf: chat.keyOf, reset: (event) => chat.sessions.reset(event), sessionIdOf: chat.sessionIdOf, rebuildKey: chat.rebuildKey, isOwner: chat.isOwner },
-          adapterFor: (platform) => loop.started.get(platform as PlatformName)?.adapter,
+          adapterFor: (platform, account) => accountAdapterOf(loop, platform, account),
           handler: () => replyHandler!,
           secrets,
           incognito: isIncognito(options.env),
@@ -471,7 +489,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
     options.events ??
     readEventSettings(
       options.env,
-      configured.map((entry) => entry.platform),
+      configured.map((entry) => channelKey(entry.platform, entry.account) as PlatformName),
     )
   reportUnservedPlatforms(
     skipped,
@@ -489,10 +507,10 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
           write: maskedWrite,
           secrets,
         })
-  // Each adapter is paired with its gateway descriptor: the webhook handler routes by it.
-  const descriptors = new Map<PlatformName, ChannelDescriptor>(
+  // Each adapter is paired with its gateway descriptor, by account: the webhook handler routes by it.
+  const descriptors = new Map<string, ChannelDescriptor>(
     configured.map((entry) => [
-      entry.platform,
+      channelKey(entry.platform, entry.account ?? DEFAULT_ACCOUNT),
       entry.platform === 'whatsapp'
         ? withFailedStatusLog(descriptorFor(entry.platform, entry.settings), maskedWrite)
         : descriptorFor(entry.platform, entry.settings),
@@ -526,14 +544,22 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
     channels: (options.builders ?? adapterBuilders)(configured, {
       onQr: qrWriter(options.write),
       connectTimeoutMs: PAIRING_WAIT_MS,
-    }).map(({ platform, build }) => ({
+      ...(policy.stateDir === undefined ? {} : { stateDir: policy.stateDir }),
+    }).map(({ platform, account, build }) => ({
       platform,
+      ...(account === undefined ? {} : { account }),
       build: (typingOff as ReadonlySet<string>).has(platform) ? () => withoutTyping(build()) : build,
-      ...(descriptors.get(platform) === undefined ? {} : { descriptor: descriptors.get(platform) }),
+      // A labelled account of a webhook platform is served at `/webhooks/<platform>/<account>` (OC-81).
+      ...descriptorEntry(descriptors.get(channelKey(platform, account ?? DEFAULT_ACCOUNT))),
     })).concat(
       options.syntheticChannel === undefined
         ? []
         : [{ platform: 'synthetic', build: () => options.syntheticChannel!.adapter, descriptor: options.syntheticChannel.descriptor }],
+      [...(options.syntheticAccounts ?? new Map<string, SyntheticChannel>())].map(([account, channel]) => ({
+        platform: 'synthetic',
+        account,
+        build: () => channel.adapter,
+      })),
     ),
     // The sessions are the app's own (memory recording, incognito cleanup): the assistant disposes them last.
     sessions: { pool: chat.sessions },
@@ -586,7 +612,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
         // reported as not delivered.
         broadcast: {
           groups: policy.broadcastGroups,
-          adapterFor: (platform) => loop.started.get(platform as PlatformName)?.adapter,
+          adapterFor: (platform, account) => accountAdapterOf(loop, platform, account),
           write: maskedWrite,
         },
         goal: events.goal,
@@ -594,7 +620,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
         ...(advisor === undefined ? {} : { advisor }),
         ack: {
           emoji: (platform) => readAckReaction(options.env, platform),
-          adapters: () => [...loop.started.values()].map((entry) => entry.adapter),
+          adapters: () => [...loop.startedAccounts.values()].map((entry) => entry.adapter),
         },
       }),
       configuredVoiceReplies(options.env),
@@ -613,6 +639,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
         ? { startTimeoutMs: PAIRING_WAIT_MS }
         : {}),
     platformFor: webhookPlatformOf,
+    accountFor: webhookAccountOf,
     // Returns at once: the platforms keep connecting while the router already serves (EC-2).
     background: true,
     ...(sweeper === undefined ? {} : { transcripts: { start: sweeper } }),
@@ -620,6 +647,9 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
   const loop: ChannelLoop = {
     get started() {
       return assistant.started
+    },
+    get startedAccounts() {
+      return assistant.startedAccounts
     },
     get failed() {
       return assistant.failed
@@ -996,10 +1026,13 @@ async function startComposed(
   const workerHub = workerHubFor(options.env, settings.controlToken, policy.stateDir, (line) => stderr(line))
   let tools = startToolSettings(options, policy)
   readToolProfile(options.env)
-  const platforms = resolvePlatforms(options.env).configured.map((entry) => entry.platform)
-  requireGroupPlatformsConfigured(policy, platforms)
-  const events = readEventSettings(options.env, platforms)
-  const mcpEventsSettings = readMcpEventsSettings(options.env, platforms, tools.external.mcpServers)
+  const resolvedPlatforms = resolvePlatforms(options.env).configured
+  const platforms = resolvedPlatforms.map((entry) => entry.platform)
+  // Every configured account by `channelKey` (`telegram`, `telegram@alerts`): a reply target may name one (OC-81).
+  const accountKeys = resolvedPlatforms.map((entry) => channelKey(entry.platform, entry.account) as PlatformName)
+  requireGroupPlatformsConfigured(policy, accountKeys)
+  const events = readEventSettings(options.env, accountKeys)
+  const mcpEventsSettings = readMcpEventsSettings(options.env, accountKeys, tools.external.mcpServers)
   const sessionSettings = readSessionSettings(options.env, statSync)
   const generations = Generations.load(sessionsFile(sessionSettings.workspace))
   const database = readDatabaseSetting(options.env)
@@ -1017,6 +1050,8 @@ async function startComposed(
   // OC-161 and OC-160: both refuse a bad value, or a missing control token, before anything is installed.
   const qa = readQaSettings(options.env, options.cwd ?? options.instance?.workspace ?? process.cwd())
   const syntheticChannel = options.syntheticChannel ?? (qa === undefined ? undefined : openSyntheticChannel())
+  // OC-81: one more synthetic platform per labelled account, a QA stand-in for a second bot.
+  const syntheticAccounts = new Map((qa?.accounts ?? []).map((account) => [account, openSyntheticChannel()] as const))
   const adminRpc = readAdminRpcSetting(options.env)
   const startedAt = Date.now()
   const relay = readRelaySettings(options.env)
@@ -1192,6 +1227,7 @@ async function startComposed(
             : { ownerChatTools: (event) => researchJobTools(researchJobs, { chat: { platform: event.platform, channelId: event.channel.id } }) }),
           ...(learnFromTurns === undefined ? {} : { ownerChatAgent: (agent, key) => learnFromTurns(agent, key) }),
           ...(syntheticChannel === undefined ? {} : { syntheticChannel }),
+          ...(syntheticAccounts.size === 0 ? {} : { syntheticAccounts }),
           ...(workerHub === undefined ? {} : { workerHub }),
           write: stderr,
           secrets: secretValues,
@@ -1287,7 +1323,7 @@ async function startComposed(
         () =>
           startMcpEvents({
             settings: mcpEventsSettings,
-            adapterFor: (platform) => app().loop.started.get(platform)?.adapter,
+            adapterFor: (platform, account) => accountAdapterOf(app().loop, platform, account),
             withAgent: app().withEventAgent,
             write: stderr,
             secrets: secretValues,
@@ -1365,10 +1401,10 @@ async function startComposed(
       qa === undefined || syntheticChannel === undefined || token === undefined
         ? withAdminRpc
         : qaRoutesFirst(
-            { token, channel: syntheticChannel, settings: qa, write: stderr, ...(browserAccess === undefined ? {} : { browserAccess: browserAccess.access }) },
+            { token, channel: syntheticChannel, accounts: syntheticAccounts, settings: qa, write: stderr, ...(browserAccess === undefined ? {} : { browserAccess: browserAccess.access }) },
             withAdminRpc,
           )
-    if (syntheticChannel !== undefined) stderr(`loopclaw: synthetic channel on (/synthetic, /qa-lab${qa?.scenariosFile === undefined ? '' : `, scenarios ${qa.scenariosFile}`})`)
+    if (syntheticChannel !== undefined) stderr(`loopclaw: synthetic channel on (/synthetic, ${[...syntheticAccounts.keys()].map((account) => `${syntheticAccountPath(account)}, `).join('')}/qa-lab${qa?.scenariosFile === undefined ? '' : `, scenarios ${qa.scenariosFile}`})`)
     if (adminRpc) stderr('loopclaw: admin RPC on (POST /api/v1/admin/rpc)')
     const listen = options.listen ?? listenControlPlane
     serving = listen({
