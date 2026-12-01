@@ -176,6 +176,7 @@ describe('the tool options each agent receives', () => {
     // B-611: and `delegate`, `question` and the two task tools; B-384: and `show_widget`.
     expect(options.tools.map((tool) => tool.name).sort()).toEqual([
       'cancel_scheduled_job',
+      'canvas',
       'delegate',
       'delegate_all',
       'extract_document',

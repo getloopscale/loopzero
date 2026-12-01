@@ -29,14 +29,16 @@ function mountOf(call: string[]): string | undefined {
 }
 
 describe('readSandboxBackend', () => {
-  it('defaults to the host sandbox and accepts docker', () => {
+  it('defaults to the host sandbox and accepts docker, podman and ssh', () => {
     expect(readSandboxBackend({})).toBe('bwrap')
     expect(readSandboxBackend({ LOOPCLAW_SANDBOX_BACKEND: ' docker ' })).toBe('docker')
+    expect(readSandboxBackend({ LOOPCLAW_SANDBOX_BACKEND: 'podman' })).toBe('podman')
+    expect(readSandboxBackend({ LOOPCLAW_SANDBOX_BACKEND: 'ssh' })).toBe('ssh')
   })
 
   it('refuses an unknown value, listing the accepted ones', () => {
-    expect(() => readSandboxBackend({ LOOPCLAW_SANDBOX_BACKEND: 'podman' })).toThrow(/one of bwrap, docker; got "podman"/)
-    expect(() => resolveToolSettings({ LOOPCLAW_SANDBOX_BACKEND: 'ssh' }, '/nonexistent')).toThrow(LoopClawConfigError)
+    expect(() => readSandboxBackend({ LOOPCLAW_SANDBOX_BACKEND: 'firecracker' })).toThrow(/one of bwrap, docker, podman, ssh; got "firecracker"/)
+    expect(() => resolveToolSettings({ LOOPCLAW_SANDBOX_BACKEND: 'lxc' }, '/nonexistent')).toThrow(LoopClawConfigError)
   })
 })
 

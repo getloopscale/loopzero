@@ -143,7 +143,7 @@ const USAGE = `usage: loopclaw <command>
   loopclaw storage init <name> [--path <absolute dir>] [--no-encrypt]
   loopclaw storage list|test [<name>]  named storage locations (encrypted by default); test writes and reads back a probe
   loopclaw sandbox list | recreate (--all | --session <id>) [--force]
-                            with LOOPCLAW_SANDBOX_BACKEND=docker: list the sandbox containers loopclaw made; remove them so the next command starts fresh (asks before a running one without --force)
+                            with LOOPCLAW_SANDBOX_BACKEND=docker or podman: list the sandbox containers loopclaw made; remove them so the next command starts fresh (asks before a running one without --force)
   loopclaw state port --to <postgres url> [--force]
                             copy the stores that have a schema (scheduled jobs) to PostgreSQL; refuses a target holding rows unless --force; keeps the source
   loopclaw whatsapp login   link WhatsApp Web by QR (LOOPCLAW_WHATSAPP_BACKEND=baileys; needs the baileys package installed); exit 1 if not linked

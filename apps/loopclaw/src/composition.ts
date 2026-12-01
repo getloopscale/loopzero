@@ -14,6 +14,7 @@ import type { AgentOptions, CustomTool, Plugin, SDKAgent } from 'loopzero-sdk'
 import { type AgentComposition, createContainer } from './agent-container.js'
 import { LoopClawConfigError } from './control-plane/errors.js'
 import {
+  allowlistEntryOf,
   type AuthorizationPolicy,
   platformAuthenticatesSender,
   isPolicyOwner,
@@ -23,6 +24,7 @@ import { type AdapterBuildOptions, adapterBuilders } from './channels/adapter-fa
 import { maskSecrets } from 'loopzero-gateway'
 import { AppHostStartError, createAppHost, type AppHostCloseResult } from 'loopzero-host/app-host'
 import { createChannelAssistant } from 'loopzero-host/channel-assistant'
+import { type ChatLoops, createChatLoops, createSessionModelSwitch, openRuntimeAllowlist } from 'loopzero-host/chat-commands'
 import type { RetryPolicy } from './channels/channel-loop.js'
 import { channelHookParts } from './channel-hooks.js'
 import { createChatExecApproval } from './channels/exec-approval-chat.js'
@@ -137,6 +139,8 @@ import {
   resolveToolSettings,
 } from './tools/tool-settings.js'
 import type { ToolDeps, ToolSettings } from './tools/tool-settings.js'
+import { knowledgeTools, readKnowledgeSettings } from './tools/knowledge-settings.js'
+import { deepResearchTools, readDeepResearchSettings } from './tools/research-settings.js'
 import type { GenerateObject } from './workflows/triage-workflow.js'
 import { loadUserWorkflows } from './workflows/user-workflows.js'
 import { createWorkflowTools } from './workflows/workflow-tools.js'
@@ -151,6 +155,7 @@ import { createWebchatRoutes, type WebchatOverview } from './webchat/routes.js'
 import { webchatTurnFor } from './webchat/session-commands.js'
 import { isGranted, visitorAccessOn, visitorsPath } from './webchat/visitors.js'
 import { configuredVoiceReplies, withVoiceReplies } from './voice/voice-replies.js'
+import { readFastModel } from './agent/fast-model.js'
 
 export {
   createContainer,
@@ -236,6 +241,8 @@ export interface LoopClawOptions {
   readonly triggerAgentFactory?: () => Promise<TurnAgent>
   /** The tool settings `startLoopClaw` resolved; with `LOOPCLAW_TOOL_PROFILE` they give an owner's direct chat its tools. */
   readonly toolSettings?: ToolSettings
+  /** The chat loops `/loop` runs, read per message: `undefined` until the scheduler has started. Absent: no `/loop`. */
+  readonly chatLoops?: () => ChatLoops | undefined
 }
 
 export interface ComposedLoopClaw {
@@ -375,6 +382,10 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
   const pairing = options.pairing ?? pairingStoreFor(policy)
   const usage = createUsageHook({ keyOf: chat.keyOf })
   const model = options.env.LOOPCLAW_MODEL
+  const fastModel = readFastModel(options.env)
+  // `/allowlist add`: kept beside the pairings, so it needs the state directory pairing needs.
+  const runtimeAllowed =
+    policy.stateDir === undefined ? undefined : openRuntimeAllowlist(join(policy.stateDir, 'allowlist.json'))
   // Read for every configured platform now, so a mistyped LOOPCLAW_TYPING_<PLATFORM> stops the start.
   const typingOff = new Set(configured.map(({ platform }) => platform).filter((platform) => !typingEnabled(options.env, platform)))
   const advisor = readAdvisorSettings(options.env, maskedWrite)
@@ -426,6 +437,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
     ...(pairing === undefined ? {} : { pairing }),
     write: maskedWrite,
     execApproval: execChat,
+    ...(runtimeAllowed === undefined ? {} : { runtimeAllowed }),
     ...(options.workflowResume === undefined ? {} : { workflowResume: options.workflowResume }),
     ...(options.acp === undefined ? {} : { acp: options.acp }),
     ...(model === undefined ? {} : { usage: usage.hook, model }),
@@ -461,6 +473,22 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
         learn: chat.teaches,
         images: chat.images,
         reasoning: createReasoningSwitch(),
+        conversationCommands: {
+          conversation: {
+            read: chat.conversation,
+            fork: chat.fork,
+            askAside: chat.askAside,
+            maxMessageChars: (platform) => loop.started.get(platform as PlatformName)?.adapter.capabilities.maxMessageChars,
+          },
+          ...(options.chatLoops === undefined ? {} : { loops: options.chatLoops }),
+          allowlist: { fixed: [...policy.allowed], runtime: runtimeAllowed, entryKey: allowlistEntryOf },
+          fast: {
+            models: fastModel === undefined ? undefined : createSessionModelSwitch(fastModel),
+            primary: model ?? '',
+            keyOf: chat.keyOf,
+          },
+          isOwner: chat.isOwner,
+        },
         inspect: {
           isOwner: chat.isOwner,
           skills: chat.skills,
@@ -872,6 +900,9 @@ async function startComposed(
   const fileStore =
     database.engine === 'files' ? loadScheduleStore(sessionSettings.workspace) : undefined
   const heartbeat = readHeartbeatSettings(options.env, platforms)
+  // Both refuse a bad value, and the knowledge file a malformed store, before anything is installed.
+  const knowledge = readKnowledgeSettings(options.env, sessionSettings.workspace)
+  const research = readDeepResearchSettings(options.env, tools)
   const a2a = readA2ASettings(options.env)
   // Read here as well so a half-set pair refuses the start before anything is installed.
   readVoiceCallSettings(options.env)
@@ -947,6 +978,8 @@ async function startComposed(
   let handle!: ControlPlaneHandle
   let composed!: ComposedLoopClaw
   let scheduled!: RunningScheduler
+  // `/loop`'s view of the scheduler, set once it has started and cleared when it stops.
+  let chatLoops: ChatLoops | undefined
   try {
     // After the shutdown hook is in place, so a signal during the probe still closes cleanly. Nothing reads `tools` before this.
     tools = await withInteractiveShell(tools, options.toolDeps)
@@ -1005,6 +1038,7 @@ async function startComposed(
       () =>
         composeLoopClaw({
           ...options,
+          chatLoops: () => chatLoops,
           ...(userWorkflows === undefined ? {} : { workflowResume: userWorkflows.resume }),
           acp,
           policy,
@@ -1050,11 +1084,16 @@ async function startComposed(
           write: stderr,
           secrets: secretValues,
         }),
-      (running) => running.stop(),
+      (running) => {
+        chatLoops = undefined
+        return running.stop()
+      },
     )
     const extraTools = (): CustomTool[] => [...workflowToolList, ...scheduler().scheduleTools]
     const workflowToolList = [
       ...workflowTools(options.draftAgentFactory, options.generateObject, stderr),
+      ...deepResearchTools(research, options.generateObject, stderr),
+      ...knowledgeTools(knowledge),
       ...(userWorkflows?.tools ?? []),
       ...peerTools(a2a.peers),
     ]
@@ -1209,6 +1248,7 @@ async function startComposed(
   reportSurfacesOff(settings, stdout)
   // Last: a shutdown that began during the start has already stopped it, and then this registers nothing.
   await scheduled.start()
+  chatLoops = createChatLoops({ scheduler: scheduled.scheduler })
   // `close` withdraws the announcement first, as the shutdown does: a caller that closes the
   // running instance directly must not leave the service advertised.
   const close = async (): Promise<void> => {

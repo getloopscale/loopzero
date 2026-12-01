@@ -1,4 +1,5 @@
 import type { CustomTool } from 'loopzero-sdk'
+import type { FilesystemProvider } from 'loopzero-sdk/filesystem'
 import type { InteractiveBackend } from 'loopzero-sdk/interactive'
 import { createSandboxBackend, type SandboxMode, type SandboxProvider } from 'loopzero-sdk/sandbox'
 import {
@@ -59,6 +60,14 @@ export interface AssistantAgentPresetOptions {
   readonly imageResults?: boolean
   /** Tools appended after the preset's own. */
   readonly extra?: readonly CustomTool[]
+  /**
+   * Where the files live when they are not on this machine, such as the remote directory of an SSH
+   * sandbox. `read_file`, `list_dir`, `write_file` and `edit_file` then read and write through it, so
+   * they see what the shell sees. The tools that can only read the local `toolRoot` (`view_image`,
+   * `read_pdf`, `extract_document`) and `apply_patch`, which takes no filesystem, are left off with
+   * that reason rather than acting on a second, local copy.
+   */
+  readonly filesystem?: FilesystemProvider
   /** Narrows the registered tools to this tier; absent registers them all. */
   readonly profile?: AssistantAgentProfile
 }
@@ -83,6 +92,65 @@ function scopeOf(
   )
 }
 
+/** The overrides that route a file tool through `filesystem`, when one is given. */
+function filesystemOf(o: Pick<AssistantAgentPresetOptions, 'filesystem'>): {
+  filesystem?: FilesystemProvider
+} {
+  const given = o.filesystem
+  if (given === undefined) return {}
+  // As a provider function: the tools tell a backend from a provider by `instanceof`, and a backend
+  // built against another installed copy of `loopzero-sdk` would be called as a function and throw.
+  // A function is never mistaken for a backend (the same reason `tool-scope.ts` wraps the sandbox).
+  return { filesystem: typeof given === 'function' ? given : () => given }
+}
+
+/** Why a tool bound to the local tool root is off when the files live in a filesystem backend. */
+const LOCAL_ONLY_REASON =
+  'it reads only the local tool root, and the files live in the configured filesystem'
+
+/**
+ * `view_image` (unless the wire rejects images), `read_pdf` and `extract_document`. All three read the
+ * local tool root only, so with a filesystem backend they are left off instead.
+ */
+function documentTools(
+  scope: ToolScope,
+  o: Pick<AssistantAgentPresetOptions, 'filesystem' | 'imageResults' | 'toolRoot'>,
+  off: OffTool[],
+): CustomTool[] {
+  if (o.filesystem !== undefined) {
+    for (const name of ['view_image', 'read_pdf', 'extract_document'])
+      off.push({ name, reason: LOCAL_ONLY_REASON })
+    return []
+  }
+  const image: CustomTool[] = []
+  if (o.imageResults === false) {
+    off.push({ name: 'view_image', reason: 'the model wire rejects an image in a tool result' })
+  } else {
+    image.push(scope.bind(createViewImageTool)())
+  }
+  return [
+    ...image,
+    createReadPdfTool({ projectRoot: o.toolRoot }),
+    createExtractDocumentTool({ projectRoot: o.toolRoot }),
+  ]
+}
+
+/** `write_file` and `edit_file` through the scope (and the filesystem, when given); `apply_patch` only on the local root. */
+function writerTools(
+  scope: ToolScope,
+  o: Pick<AssistantAgentPresetOptions, 'filesystem'>,
+  off: OffTool[],
+): CustomTool[] {
+  const fs = filesystemOf(o)
+  const writers = [scope.bind(createWriteFileTool)(fs), scope.bind(createEditFileTool)(fs)]
+  if (o.filesystem === undefined) return [...writers, scope.bind(createApplyPatchTool)()]
+  off.push({
+    name: 'apply_patch',
+    reason: 'apply_patch takes no filesystem backend and would write the local tool root',
+  })
+  return writers
+}
+
 function webFetchOf(o: Pick<AssistantAgentPresetOptions, 'fetchImpl' | 'lookup'>): CustomTool {
   return createWebFetchTool({
     ...(o.fetchImpl === undefined ? {} : { fetchImpl: o.fetchImpl }),
@@ -93,10 +161,17 @@ function webFetchOf(o: Pick<AssistantAgentPresetOptions, 'fetchImpl' | 'lookup'>
 /** The read-only tools a script or a delegated worker may hold: read and list the root, fetch and search the web. */
 export function assistantWorkerTools(
   o: Pick<AssistantAgentPresetOptions, 'toolRoot' | 'sandboxMode' | 'webSearch'> &
-    Partial<Pick<AssistantAgentPresetOptions, 'sandbox' | 'scope' | 'fetchImpl' | 'lookup'>>,
+    Partial<
+      Pick<AssistantAgentPresetOptions, 'sandbox' | 'scope' | 'fetchImpl' | 'lookup' | 'filesystem'>
+    >,
 ): CustomTool[] {
   const scope = scopeOf(o)
-  const tools = [scope.bind(createReadFileTool)(), scope.bind(createListDirTool)(), webFetchOf(o)]
+  const fs = filesystemOf(o)
+  const tools = [
+    scope.bind(createReadFileTool)(fs),
+    scope.bind(createListDirTool)(fs),
+    webFetchOf(o),
+  ]
   if (o.webSearch !== undefined) tools.push(o.webSearch)
   return tools
 }
@@ -104,12 +179,12 @@ export function assistantWorkerTools(
 /** The tool half of {@link assistantAgentPreset}, for a consumer that composes its own agent around the tools. */
 export function assistantAgentTools(o: AssistantAgentPresetOptions): AssistantAgentTools {
   const scope = scopeOf(o)
+  const fs = filesystemOf(o)
   const off: OffTool[] = []
   const tools: CustomTool[] = [
-    scope.bind(createReadFileTool)(),
-    scope.bind(createListDirTool)(),
-    createReadPdfTool({ projectRoot: o.toolRoot }),
-    createExtractDocumentTool({ projectRoot: o.toolRoot }),
+    scope.bind(createReadFileTool)(fs),
+    scope.bind(createListDirTool)(fs),
+    ...documentTools(scope, o, off),
     createGithubLinkPreviewTool({
       ...(o.fetchImpl === undefined ? {} : { fetchImpl: o.fetchImpl }),
     }),
@@ -118,11 +193,6 @@ export function assistantAgentTools(o: AssistantAgentPresetOptions): AssistantAg
     // arguments against the tool's own `inputSchema` first, so the wider type is safe.
     createTodolistTool(),
   ]
-  if (o.imageResults === false) {
-    off.push({ name: 'view_image', reason: 'the model wire rejects an image in a tool result' })
-  } else {
-    tools.splice(2, 0, scope.bind(createViewImageTool)())
-  }
   if (o.webSearch === undefined) {
     off.push({ name: 'web_search', reason: 'no search provider is configured' })
   } else {
@@ -147,11 +217,7 @@ export function assistantAgentTools(o: AssistantAgentPresetOptions): AssistantAg
     for (const name of ['shell_exec', ...writers, ...interactiveNames]) off.push({ name, reason })
   } else {
     if (writes) {
-      tools.push(
-        scope.bind(createWriteFileTool)(),
-        scope.bind(createEditFileTool)(),
-        scope.bind(createApplyPatchTool)(),
-      )
+      tools.push(...writerTools(scope, o, off))
     } else {
       for (const name of writers)
         off.push({ name, reason: `the ${o.sandboxMode} sandbox grants no writes` })

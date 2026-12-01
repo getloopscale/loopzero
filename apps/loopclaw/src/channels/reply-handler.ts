@@ -4,8 +4,9 @@ import { createCommandRegistry, defineCommand, sessionCommands } from 'loopzero-
 import { learnPrompt } from 'loopzero-agents/tools'
 import type { ChatMessage } from 'loopzero-presenter'
 
-import type { TurnAgent, TurnRun } from '../agent-port.js'
+import type { TurnAgent, TurnModel, TurnRun } from '../agent-port.js'
 import { ownerCommands, type OwnerInspection, type ReasoningSwitch } from './owner-commands.js'
+import { type ConversationAccess, conversationCommands, type ConversationCommandOptions } from './conversation-commands.js'
 import { maskSecrets } from 'loopzero-gateway'
 import { type BroadcastOptions, createMaskedBroadcast } from './broadcast-groups.js'
 import { type DisplayConfig, resolveDisplay } from './display-config.js'
@@ -112,6 +113,13 @@ export interface ReplyHandlerOptions {
   readonly inspect?: OwnerInspection
   /** `/reasoning on|off` (OC-105); without it, `/reasoning` is an ordinary message. */
   readonly reasoning?: ReasoningSwitch
+  /**
+   * `/fork`, `/btw`, `/export`, `/loop`, `/allowlist` and `/fast`; each without its member is an
+   * ordinary message. With `fast`, a session that turned it on runs its turns on the fast model.
+   */
+  readonly conversationCommands?: Omit<ConversationCommandOptions, 'secrets' | 'conversation'> & {
+    readonly conversation?: Omit<ConversationAccess, 'busy'>
+  }
 }
 
 export interface ReplyUsageOptions {
@@ -234,6 +242,9 @@ async function answerTurn(options: ReplyHandlerOptions, broadcast: BroadcastGrou
   let streamFailed = false
   const active: ActiveTurn = {}
   const stopSignal = new AbortController()
+  // `/fast`: the session's second model, or its own one back, chosen once the lease names the agent.
+  const fast = options.conversationCommands?.fast
+  const fastOn = fast?.models?.isOn(fast.keyOf(event)) === true
   const agentFor = (forEvent: MessageEvent): Promise<AgentLease> =>
     new Promise<AgentLease>((resolve, reject) => {
       boundary = options.withAgent(forEvent, (lease) =>
@@ -245,7 +256,7 @@ async function answerTurn(options: ReplyHandlerOptions, broadcast: BroadcastGrou
           resolve({
             // The turn's own signal rides on its send: `run.cancel()` alone moves the run's status
             // and leaves the model request open, so `/stop` aborts the signal as well.
-            agent: withTurnSignal(lease.agent, stopSignal.signal),
+            agent: withTurnSignal(lease.agent, stopSignal.signal, fast?.models?.modelFor(fast.keyOf(event), lease.agent)),
             // The package releases before `onTurnEnd`, so compaction runs here, while the lease is held.
             release: async () => {
               try {
@@ -300,7 +311,7 @@ async function answerTurn(options: ReplyHandlerOptions, broadcast: BroadcastGrou
       const usage = options.usage
       const run = await result
       if (usage === undefined || run === undefined || run.status === 'error') return reply
-      const turn = usageOf(run, usage.model)
+      const turn = usageOf(run, fastOn ? fast!.models!.model : usage.model)
       usage.write(formatUsageLine('channel', turn))
       const mode = usage.modeFor(event)
       return mode === 'off' ? reply : `${reply}\n\n${formatUsageFooter(mode, turn)}`
@@ -358,13 +369,13 @@ async function replyWithImages(
   return ctx.reply(`${text}\n\n${IMAGES_NOT_SENT_NOTE}`, opts)
 }
 
-/** `agent` with every `send` carrying `signal`; everything else is the agent's own. */
-function withTurnSignal<A extends TurnAgent>(agent: A, signal: AbortSignal): A {
+/** `agent` with every `send` carrying `signal`, and `model` when one is given; everything else is the agent's own. */
+function withTurnSignal<A extends TurnAgent>(agent: A, signal: AbortSignal, model?: TurnModel): A {
   return new Proxy(agent, {
     get(target, key) {
       if (key === 'send') {
         return (message: Parameters<TurnAgent['send']>[0], sendOptions?: Parameters<TurnAgent['send']>[1]) =>
-          target.send(message, { ...sendOptions, signal })
+          target.send(message, { ...sendOptions, signal, ...(model === undefined ? {} : { model }) })
       }
       const value: unknown = Reflect.get(target, key, target)
       return typeof value === 'function' ? (value.bind(target) as unknown) : value
@@ -383,6 +394,17 @@ async function answerStop(options: ReplyHandlerOptions, event: MessageEvent): Pr
       if (stoppable.length === 0) return STOP_IDLE_REPLY
       await Promise.all(stoppable.map((stop) => stop()))
       return STOPPED_REPLY
+    } finally {
+      lease.release()
+    }
+  })
+}
+
+/** Whether the session of `event` is running a turn now; takes and releases a lease, and starts none. */
+async function turnRunning(options: ReplyHandlerOptions, event: MessageEvent): Promise<boolean> {
+  return options.withAgent(event, (lease) => {
+    try {
+      return (activeTurns.get(lease.agent)?.size ?? 0) > 0
     } finally {
       lease.release()
     }
@@ -490,6 +512,21 @@ function channelCommands(options: ReplyHandlerOptions, broadcast: BroadcastGroup
     )
   }
   definitions.push(...ownerCommands<ChannelCommandContext>(say, options.inspect, options.reasoning))
+  const extra = options.conversationCommands
+  if (extra !== undefined) {
+    const fail = async (c: ChannelCommandContext, text: string, error: unknown): Promise<never> => {
+      await send(c.ctx, { text, format: 'plain' }, { failed: true, error })
+      throw error
+    }
+    const { conversation, ...rest } = extra
+    definitions.push(
+      ...conversationCommands<ChannelCommandContext>(say, fail, {
+        ...rest,
+        ...(conversation === undefined ? {} : { conversation: { ...conversation, busy: (event) => turnRunning(options, event) } }),
+        secrets: options.secrets ?? [],
+      }),
+    )
+  }
   return createCommandRegistry<ChannelCommandContext>(definitions, CHANNEL_ROUTING)
 }
 

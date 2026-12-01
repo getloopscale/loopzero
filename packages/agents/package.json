@@ -41,6 +41,10 @@
       "types": "./dist/sandbox.d.ts",
       "import": "./dist/sandbox.js"
     },
+    "./sandbox-backends": {
+      "types": "./dist/sandbox-backends.d.ts",
+      "import": "./dist/sandbox-backends.js"
+    },
     "./persistence": {
       "types": "./dist/persistence.d.ts",
       "import": "./dist/persistence.js"

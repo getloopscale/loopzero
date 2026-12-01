@@ -120,3 +120,50 @@ describe('sandbox recreate', () => {
     expect(calls).toHaveLength(0)
   })
 })
+
+describe('sandbox under podman and ssh', () => {
+  const PODMAN_PS = JSON.stringify([
+    { Id: 'ppp', Names: ['sbx-pod'], State: 'running', Image: 'docker.io/library/alpine:3', Labels: { 'loopclaw.sandbox': '1', 'loopclaw.session': 'main' } },
+  ])
+
+  function podmanStub(): { runner: DockerRunner; calls: string[][] } {
+    const calls: string[][] = []
+    const runner: DockerRunner = (args) => {
+      calls.push([...args])
+      return Promise.resolve({ stdout: args[0] === 'ps' ? PODMAN_PS : '', stderr: '', code: 0, timedOut: false })
+    }
+    return { runner, calls }
+  }
+
+  async function runWith(args: string[], env: NodeJS.ProcessEnv, podman: DockerRunner, docker: DockerRunner) {
+    let out = ''
+    const stdout = new PassThrough().on('data', (c: Buffer) => (out += c.toString()))
+    const code = await sandboxCommand(args, { env, stdin: new PassThrough(), stdout, stderr: new PassThrough(), isTTY: false, docker, podman })
+    return { code, out }
+  }
+
+  it('lists podman containers from podman ps json, with their session, and never calls docker', async () => {
+    const podman = podmanStub()
+    const docker = stub()
+    const { code, out } = await runWith(['list'], { LOOPCLAW_SANDBOX_BACKEND: 'podman' }, podman.runner, docker.runner)
+    expect(code).toBe(0)
+    expect(podman.calls[0]).toEqual(['ps', '-a', '--filter', 'label=loopclaw.sandbox=1', '--format', 'json'])
+    expect(out).toContain('sbx-pod  Status: running  Image: docker.io/library/alpine:3  Backend: podman  Session: main')
+    expect(docker.calls).toHaveLength(0)
+  })
+
+  it('recreate --force removes the podman containers of the session', async () => {
+    const podman = podmanStub()
+    const { code } = await runWith(['recreate', '--session', 'main', '--force'], { LOOPCLAW_SANDBOX_BACKEND: 'podman' }, podman.runner, stub().runner)
+    expect(code).toBe(0)
+    expect(podman.calls.filter((c) => c[0] === 'rm')).toEqual([['rm', '-f', 'ppp']])
+  })
+
+  it('says there is nothing to manage under ssh', async () => {
+    const podman = podmanStub()
+    const { code, out } = await runWith(['list'], { LOOPCLAW_SANDBOX_BACKEND: 'ssh' }, podman.runner, stub().runner)
+    expect(code).toBe(0)
+    expect(out).toMatch(/LOOPCLAW_SANDBOX_BACKEND is ssh; there are no containers to manage/)
+    expect(podman.calls).toHaveLength(0)
+  })
+})

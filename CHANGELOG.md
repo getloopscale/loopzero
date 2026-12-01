@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-host/chat-commands` exports `forkConversation`, `readConversation`, `conversationText`, `askSideQuestion`, `createChatLoops`, `openRuntimeAllowlist` and `createSessionModelSwitch`: the pieces behind an assistant's `/fork`, `/btw`, `/export`, `/loop`, `/allowlist` and `/fast` commands.
+- `loopzero-agents/tools` exports `runDeepResearch` and `createDeepResearchTool`: a research run that plans sub-questions, searches, reads pages and writes a report in which every sentence cites a passage found word for word in its source. It is bounded by `maxSearches`, `maxSources` and `maxDurationMs` and cancels on an `AbortSignal`. `createWebSourceReader` reads the pages through the SSRF-screened fetch.
+- `loopzero-agents/tools` exports `createKnowledgeStore` and `createKnowledgeTools`: people, organizations, projects and places, the facts about them and the commitments with them. Each record carries the conversation or page it came from, in a 0600 JSON file written atomically.
+- `loopzero-agents/sandbox-backends` exports `PodmanSandbox`, `SshSandbox` and `SshFilesystem`. Podman runs commands in a rootless container with the confinement of `DockerSandbox`. SSH runs them in a directory on a remote host with host key checking always on, passes the remote exit status through and kills the remote process on timeout or abort; `SshFilesystem` gives the file tools the same remote directory.
+- `assistantAgentTools` and `assistantWorkerTools` accept `filesystem`, so read, list, write and edit act on a filesystem other than the local one.
 - `npx create-loopzero <name> --preset=assistant` creates a personal assistant with no build step: a web chat, Telegram, memory, skills and scheduled jobs, each from a `loopzero-*` package.
 - `loopzero-host/web-chat` exports `createWebChat`: a chat page a process serves by itself, with no bundle to build. It takes a bearer token and a `reply` function and streams the answer as text.
 - `loopzero-agents/tools` exports `assistantSkills()`: sixteen inline skills for a personal assistant, each offered only while the program it runs is on `PATH`. LoopClaw bundles them (parity row OC-74).

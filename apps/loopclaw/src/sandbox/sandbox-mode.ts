@@ -1,5 +1,7 @@
 import { DockerSandbox } from 'loopzero-agents/sandbox'
 import type { DockerRunner, SandboxBackend, SandboxMode } from 'loopzero-agents/sandbox'
+import { assertRootlessPodman, detectSsh, PodmanSandbox, probeSshTarget, SshSandbox, validateSshTarget } from 'loopzero-agents/sandbox-backends'
+import type { PodmanProbeSpawn, SshProbe, SshSpawn, SshTarget } from 'loopzero-agents/sandbox-backends'
 
 import { LoopClawConfigError } from '../control-plane/errors.js'
 
@@ -57,10 +59,10 @@ export const SANDBOX_LABEL = 'loopclaw.sandbox'
 export const SESSION_LABEL = 'loopclaw.session'
 
 /** The values `LOOPCLAW_SANDBOX_BACKEND` accepts, in the order the refusal names them. */
-export const SANDBOX_BACKENDS = ['bwrap', 'docker'] as const
+export const SANDBOX_BACKENDS = ['bwrap', 'docker', 'podman', 'ssh'] as const
 export type SandboxBackendName = (typeof SANDBOX_BACKENDS)[number]
 
-/** `LOOPCLAW_SANDBOX_BACKEND`: unset or blank is `bwrap`; anything but `bwrap` or `docker` is refused. */
+/** `LOOPCLAW_SANDBOX_BACKEND`: unset or blank is `bwrap`; anything but one of `SANDBOX_BACKENDS` is refused. */
 export function readSandboxBackend(env: Readonly<Record<string, string | undefined>>): SandboxBackendName {
   const value = env.LOOPCLAW_SANDBOX_BACKEND?.trim() ?? ''
   if (value === '') return 'bwrap'
@@ -95,4 +97,133 @@ export function createDockerBackend(mode: SandboxMode, workDir: string, deps: Do
     labels: { [SANDBOX_LABEL]: '1', [SESSION_LABEL]: session },
     keepLast: { key: session },
   })
+}
+
+/** What a test injects: the `podman` process and the probe that detects it. */
+export interface PodmanBackendDeps {
+  readonly podmanRunner?: DockerRunner
+  readonly podmanProbe?: PodmanProbeSpawn
+}
+
+/**
+ * Refuses to start unless Podman is installed and runs rootless. The framework's typed
+ * `SandboxNotAvailableError` is carried as the cause of a `LoopClawConfigError` naming the variable.
+ */
+export function checkPodmanAvailable(deps: PodmanBackendDeps = {}): void {
+  try {
+    assertRootlessPodman('podman', ...(deps.podmanProbe === undefined ? [] : [deps.podmanProbe]))
+  } catch (error) {
+    throw withCause(new LoopClawConfigError(`LOOPCLAW_SANDBOX_BACKEND=podman: ${(error as Error).message}`, { variable: 'LOOPCLAW_SANDBOX_BACKEND' }), error)
+  }
+}
+
+/**
+ * A `PodmanSandbox` over `workDir` honoring `mode`, with the same mounts, network, limits, labels and
+ * `keepLast` as the docker backend. `danger-full-access` is refused for the same reason.
+ */
+export function createPodmanBackend(mode: SandboxMode, workDir: string, deps: PodmanBackendDeps = {}, session: string = MAIN_SESSION_KEY): SandboxBackend {
+  if (mode === 'danger-full-access') {
+    throw new LoopClawConfigError(
+      'LOOPCLAW_SANDBOX_BACKEND=podman cannot honor LOOPCLAW_SANDBOX=danger-full-access: a container is always confined; choose workspace-write or read-only, or LOOPCLAW_SANDBOX_BACKEND=bwrap',
+      { variable: 'LOOPCLAW_SANDBOX_BACKEND' },
+    )
+  }
+  return new PodmanSandbox({
+    workDir,
+    ...(deps.podmanRunner === undefined ? {} : { runner: deps.podmanRunner }),
+    readOnlyWorkspace: mode === 'read-only',
+    labels: { [SANDBOX_LABEL]: '1', [SESSION_LABEL]: session },
+    keepLast: { key: session },
+  })
+}
+
+/** The variables the ssh backend reads; the key is a path, never key material. */
+export const SSH_VARIABLES = {
+  host: 'LOOPCLAW_SANDBOX_SSH_HOST',
+  user: 'LOOPCLAW_SANDBOX_SSH_USER',
+  port: 'LOOPCLAW_SANDBOX_SSH_PORT',
+  identityFile: 'LOOPCLAW_SANDBOX_SSH_KEY',
+  remoteWorkDir: 'LOOPCLAW_SANDBOX_SSH_REMOTE_DIR',
+  knownHostsFile: 'LOOPCLAW_SANDBOX_SSH_KNOWN_HOSTS',
+} as const
+
+/** What a test injects: the probe of the target and the spawn of `ssh`. */
+export interface SshBackendDeps {
+  readonly sshProbe?: (target: SshTarget) => SshProbe
+  readonly sshSpawn?: SshSpawn
+  readonly sshBin?: string
+}
+
+function requiredVariable(env: Readonly<Record<string, string | undefined>>, variable: string): string {
+  const value = env[variable]?.trim() ?? ''
+  if (value === '') throw new LoopClawConfigError(`LOOPCLAW_SANDBOX_BACKEND=ssh needs ${variable}`, { variable })
+  return value
+}
+
+/**
+ * The ssh target from `LOOPCLAW_SANDBOX_SSH_*`: host, user, key path and remote directory are
+ * required, the port defaults to 22, and `LOOPCLAW_SANDBOX_SSH_KNOWN_HOSTS` names a known_hosts file
+ * in place of the user's own. Validated by the framework; a refusal names the variable to fix.
+ */
+export function readSshTarget(env: Readonly<Record<string, string | undefined>>, deps: SshBackendDeps = {}): SshTarget {
+  const portText = env[SSH_VARIABLES.port]?.trim() ?? ''
+  if (portText !== '' && !/^\d+$/.test(portText)) {
+    throw new LoopClawConfigError(`${SSH_VARIABLES.port} must be a port number; got "${portText}"`, { variable: SSH_VARIABLES.port })
+  }
+  const knownHostsFile = env[SSH_VARIABLES.knownHostsFile]?.trim() ?? ''
+  const target: SshTarget = {
+    host: requiredVariable(env, SSH_VARIABLES.host),
+    user: requiredVariable(env, SSH_VARIABLES.user),
+    identityFile: requiredVariable(env, SSH_VARIABLES.identityFile),
+    remoteWorkDir: requiredVariable(env, SSH_VARIABLES.remoteWorkDir),
+    ...(portText === '' ? {} : { port: Number(portText) }),
+    ...(knownHostsFile === '' ? {} : { knownHostsFile }),
+    ...(deps.sshBin === undefined ? {} : { sshBin: deps.sshBin }),
+  }
+  try {
+    validateSshTarget(target)
+  } catch (error) {
+    throw withCause(new LoopClawConfigError(`LOOPCLAW_SANDBOX_BACKEND=ssh: ${(error as Error).message}`, { variable: variableOf(error as Error) }), error)
+  }
+  return target
+}
+
+/** The variable a framework validation message is about, from the field it names. */
+function variableOf(error: Error): string {
+  const field = (Object.keys(SSH_VARIABLES) as (keyof typeof SSH_VARIABLES)[]).find((key) => error.message.includes(` ${key} `) || error.message.includes(` ${key}=`))
+  return field === undefined ? 'LOOPCLAW_SANDBOX_BACKEND' : SSH_VARIABLES[field]
+}
+
+/**
+ * Refuses to start unless the `ssh` client runs and the target accepts the key, passes host key
+ * checking and has the remote directory. Blocks for at most the probe's deadline, once, at start.
+ */
+export function checkSshAvailable(target: SshTarget, deps: SshBackendDeps = {}): void {
+  if (deps.sshProbe === undefined) {
+    const client = detectSsh(target.sshBin)
+    if (!client.ok) throw new LoopClawConfigError(`LOOPCLAW_SANDBOX_BACKEND=ssh: ${client.reason}`, { variable: 'LOOPCLAW_SANDBOX_BACKEND' })
+  }
+  const probe = (deps.sshProbe ?? probeSshTarget)(target)
+  if (!probe.ok) throw new LoopClawConfigError(`LOOPCLAW_SANDBOX_BACKEND=ssh cannot use its target: ${probe.reason}`, { variable: SSH_VARIABLES.host })
+}
+
+/**
+ * An `SshSandbox` on the target, which runs every command in the remote directory. Only
+ * `workspace-write` is accepted: a remote host cannot be held read-only from here, and the backend
+ * never runs a command on this machine, so neither `read-only` nor `danger-full-access` means what it
+ * says.
+ */
+export function createSshBackend(mode: SandboxMode, target: SshTarget, deps: SshBackendDeps = {}): SshSandbox {
+  if (mode !== 'workspace-write') {
+    throw new LoopClawConfigError(
+      `LOOPCLAW_SANDBOX_BACKEND=ssh runs the shell on a remote host and cannot honor ${mode}; it needs LOOPCLAW_HOST_TOOLS=on and LOOPCLAW_SANDBOX=workspace-write`,
+      { variable: 'LOOPCLAW_SANDBOX_BACKEND' },
+    )
+  }
+  return new SshSandbox({ ...target, ...(deps.sshSpawn === undefined ? {} : { spawn: deps.sshSpawn }) })
+}
+
+function withCause<T extends Error>(error: T, cause: unknown): T {
+  Object.defineProperty(error, 'cause', { value: cause, enumerable: false, writable: true, configurable: true })
+  return error
 }

@@ -5,7 +5,7 @@ import type { ToolScope } from 'loopzero-agents/tool-scope'
 import { createScreenshotLogbookTool } from 'loopzero-sdk-tools/screenshot-logbook'
 import { createShellTool, createWebSearchTool } from 'loopzero-agents/tools'
 
-import { widgetTool } from '../canvas/widget.js'
+import { CANVAS_TOOL_NAME, widgetTool } from '../canvas/widget.js'
 import type { TurnAgent } from '../agent-port.js'
 import { acpAgentEnv, agentTransport } from './acp-transport.js'
 import { acpPermissionHandler, type AcpPermissionOptions } from './acp-permission.js'
@@ -73,6 +73,8 @@ function presetOptions(settings: ToolSettings, scope: ToolScope = toolScopeOf(se
     fetchImpl: settings.fetchImpl,
     ...(settings.lookup === undefined ? {} : { lookup: settings.lookup }),
     ...(search === undefined ? {} : { webSearch: search }),
+    // Over ssh the file tools read and write the remote directory the shell runs in.
+    ...(settings.filesystem === undefined ? {} : { filesystem: settings.filesystem }),
   }
 }
 
@@ -119,14 +121,16 @@ export function buildTools(settings: ToolSettings, permission: AcpPermissionOpti
   const { tools } = assistantAgentTools({
     ...presetOptions(settings, scope),
     gitDiff: 'when-enforced',
-    gitRepository: settings.gitRepository,
+    // Over ssh `git diff` runs in the remote directory through the backend, and git itself says when it is not a repository.
+    gitRepository: settings.gitRepository || settings.filesystem !== undefined,
     sandboxEnforced: settings.sandboxEnforced,
     ...(settings.imageResults === undefined ? {} : { imageResults: settings.imageResults }),
     // The file writers take a project root and no sandbox, so `read-only` leaves them out (plan D3); the shell stays.
     ...(settings.interactive === undefined ? {} : { interactive: settings.interactive }),
-    extra: [widgetTool()],
+    extra: [widgetTool(), widgetTool(CANVAS_TOOL_NAME)],
   })
-  if (settings.hostTools && settings.sandboxMode !== 'read-only') {
+  // The logbook writes the local tool root, which over ssh is not the workspace the agent sees.
+  if (settings.hostTools && settings.sandboxMode !== 'read-only' && settings.filesystem === undefined) {
     tools.push(createScreenshotLogbookTool({ projectRoot: settings.toolRoot }))
   }
   tools.push(...acpTools(settings, permission))

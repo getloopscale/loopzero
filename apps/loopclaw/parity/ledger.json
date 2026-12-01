@@ -510,7 +510,13 @@
   },
   {
     "id": "OC-61",
-    "status": "open"
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/canvas.live.test.ts",
+      "test": "a real model asked for canvas calls it and the output is a widget the page draws"
+    },
+    "verified_on": "2026-11-30",
+    "note": "The widget tool answers under two names, `show_widget` and `canvas`, the name OpenClaw uses. A real model asked for `canvas` called it and the result parsed as the metric widget with a value made at test time, three runs of three. The macOS panels stay out with OC-37."
   },
   {
     "id": "OC-62",
@@ -1019,7 +1025,13 @@
   },
   {
     "id": "OC-122",
-    "status": "open"
+    "status": "shipped",
+    "note": "`deep_research` from `loopzero-agents/tools`, on with `LOOPCLAW_DEEP_RESEARCH=on`. A real model planned, searched, read and wrote a report whose sentences cite passages found word for word in the pages. The search provider in the test is a local server speaking the generic search API, because no provider key was available; the pages are read through the real screened fetch. PDF sources are not read, and the managed research mode of one provider that OpenClaw also offers is not there.",
+    "check": {
+      "path": "apps/loopclaw/tests/live/deep-research.live.test.ts",
+      "test": "a real model researches a question and answers with claims cited to the pages it read"
+    },
+    "verified_on": "2026-11-30"
   },
   {
     "id": "OC-123",
@@ -1071,7 +1083,13 @@
   },
   {
     "id": "OC-135",
-    "status": "open"
+    "status": "shipped",
+    "note": "`/fork` copies the conversation into the next session generation through `forkConversation` of `loopzero-host/chat-commands`. Run on openrouter/google/gemini-2.5-flash-lite through a started instance.",
+    "check": {
+      "path": "apps/loopclaw/tests/live/conversation-commands.live.test.ts",
+      "test": "/fork continues with the history in a new session and leaves the original transcript without the later turn"
+    },
+    "verified_on": "2026-11-30"
   },
   {
     "id": "OC-136",
@@ -1107,7 +1125,13 @@
   },
   {
     "id": "OC-144",
-    "status": "open"
+    "status": "shipped",
+    "note": "`/btw` (`/side`) answers with a separate agent that has the conversation as context and no tools, through `askSideQuestion` of `loopzero-host/chat-commands`. Run on openrouter/google/gemini-2.5-flash-lite.",
+    "check": {
+      "path": "apps/loopclaw/tests/live/conversation-commands.live.test.ts",
+      "test": "/btw answers from the conversation and the question stays out of the transcript"
+    },
+    "verified_on": "2026-11-30"
   },
   {
     "id": "OC-145",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { parseWidget, widgetTool } from '../src/canvas/widget.js'
+import { CANVAS_TOOL_NAME, parseWidget, widgetTool } from '../src/canvas/widget.js'
 
 const run = async (input: Record<string, unknown>): Promise<unknown> => widgetTool().handler(input)
 
@@ -18,6 +18,12 @@ describe('show_widget', () => {
   })
   it('refuses a widget missing its kind\'s field', async () => {
     await expect(run({ kind: 'list' })).rejects.toThrow()
+  })
+  it('answers under the name canvas with the same widget and names itself in a refusal', async () => {
+    const canvas = widgetTool(CANVAS_TOOL_NAME)
+    expect(canvas.name).toBe('canvas')
+    expect(parseWidget(await canvas.handler({ kind: 'metric', label: 'Open', value: '3' }))).toEqual({ kind: 'metric', label: 'Open', value: '3' })
+    await expect(canvas.handler({ kind: 'list' })).rejects.toThrow(/^canvas: invalid list widget/)
   })
   it('does not parse prose, other JSON or an unknown kind as a widget', () => {
     expect(parseWidget('hello')).toBeUndefined()

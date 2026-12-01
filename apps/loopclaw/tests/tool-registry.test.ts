@@ -18,6 +18,8 @@ import { BUILT_TOOL_NAMES, CONTROL_TOOL_NAMES } from '../src/tools/tool-names.js
 import { createInboxTool, ScheduleInbox } from '../src/scheduler/schedule-inbox.js'
 import { createWorkflowTools } from '../src/workflows/workflow-tools.js'
 import { resolveToolSettings } from '../src/tools/tool-settings.js'
+import { knowledgeTools, readKnowledgeSettings } from '../src/tools/knowledge-settings.js'
+import { deepResearchTools } from '../src/tools/research-settings.js'
 import { makeHostToolsWorkspace } from './host-tools-workspace.js'
 import { sandboxRequirement } from './sandbox-requirement.js'
 import { advertisedTools, startModelStub } from './model-stub.js'
@@ -46,7 +48,7 @@ vi.mock('loopzero-agents/tool-scope', async (importOriginal) => {
   }
 })
 
-const READ_ONLY = ['extract_document', 'github_link_preview', 'list_dir', 'read_file', 'read_pdf', 'show_widget', 'todolist', 'view_image', 'web_fetch']
+const READ_ONLY = ['canvas', 'extract_document', 'github_link_preview', 'list_dir', 'read_file', 'read_pdf', 'show_widget', 'todolist', 'view_image', 'web_fetch']
 const HOST = ['apply_patch', 'edit_file', 'screenshot_logbook', 'shell_exec', 'write_file']
 
 describe('BUILT_TOOL_NAMES', () => {
@@ -64,7 +66,10 @@ describe('CONTROL_TOOL_NAMES', () => {
       run: () => Promise.reject(new Error('not used')),
       deliver: () => Promise.reject(new Error('not used')),
     })
-    const extra = [...workflows, ...createScheduleTools({ scheduler, platforms: ['telegram'] }), createInboxTool(new ScheduleInbox(join(tempWorkspace(), 'inbox.json')))]
+    // `deep_research` and the five knowledge tools, through the same list, with their settings on.
+    const research = deepResearchTools({ search: () => Promise.resolve([]), readSource: () => Promise.reject(new Error('not used')) }, () => Promise.reject(new Error('not used')), () => undefined)
+    const knowledge = knowledgeTools(readKnowledgeSettings({ LOOPCLAW_KNOWLEDGE: 'on' }, tempWorkspace()))
+    const extra = [...workflows, ...createScheduleTools({ scheduler, platforms: ['telegram'] }), createInboxTool(new ScheduleInbox(join(tempWorkspace(), 'inbox.json'))), ...research, ...knowledge]
     const options = controlAgentToolOptions(settings, () => ({ send: () => Promise.reject(new Error('not used')) }), extra)
     const built = new Set(buildTools(settings).map((tool) => tool.name))
     const added = options.tools.map((tool) => tool.name).filter((name) => !built.has(name))

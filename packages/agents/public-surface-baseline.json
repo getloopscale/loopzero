@@ -3706,6 +3706,14 @@
             "dist/agent-orchestrator-<hash>.d.ts#loopStrategyConfigSchema": "loopStrategyConfigSchema: z.ZodObject<{\n    name: z.ZodEnum<{\n        \"simple-chat\": \"simple-chat\";\n        \"plan-act-reflect\": \"plan-act-reflect\";\n        react: \"react\";\n    }>;\n    maxIterations: z.ZodNumber;\n}, z.core.$strip>"
           }
         },
+        "LoopZeroAgentError": {
+          "tier": "stable",
+          "declaration": "declare class LoopZeroAgentError extends Error {\n    readonly name: string;\n    readonly isRetryable: boolean;\n    readonly code?: string;\n    readonly protoErrorCode?: string;\n    readonly metadata?: ErrorMetadata;\n    constructor(message: string, options?: {\n        isRetryable?: boolean;\n        code?: string;\n        protoErrorCode?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "MAX_REQUEST_BODY_BYTES": {
           "tier": "stable",
           "declaration": "MAX_REQUEST_BODY_BYTES = 1048576",
@@ -6398,14 +6406,6 @@
           "tier": "stable",
           "declaration": "type TextDeltaEvent = {\n    type: 'text_delta';\n    content: string;\n};",
           "runtime": false,
-          "deprecatedSince": null,
-          "references": [],
-          "internals": {}
-        },
-        "LoopZeroAgentError": {
-          "tier": "stable",
-          "declaration": "declare class LoopZeroAgentError extends Error {\n    readonly name: string;\n    readonly isRetryable: boolean;\n    readonly code?: string;\n    readonly protoErrorCode?: string;\n    readonly metadata?: ErrorMetadata;\n    constructor(message: string, options?: {\n        isRetryable?: boolean;\n        code?: string;\n        protoErrorCode?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}",
-          "runtime": true,
           "deprecatedSince": null,
           "references": [],
           "internals": {}
@@ -11529,6 +11529,14 @@
           "references": [],
           "internals": {}
         },
+        "LoopZeroAgentError": {
+          "tier": "stable",
+          "declaration": "declare class LoopZeroAgentError extends Error {\n    readonly name: string;\n    readonly isRetryable: boolean;\n    readonly code?: string;\n    readonly protoErrorCode?: string;\n    readonly metadata?: ErrorMetadata;\n    constructor(message: string, options?: {\n        isRetryable?: boolean;\n        code?: string;\n        protoErrorCode?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "PendingItem": {
           "tier": "stable",
           "declaration": "interface PendingItem<TPayload = undefined> {\n    readonly id: string;\n    readonly messageIndex: number;\n    readonly payload?: TPayload;\n}",
@@ -11558,14 +11566,6 @@
         "QuestionAbandonedError": {
           "tier": "stable",
           "declaration": "declare class QuestionAbandonedError extends LoopZeroAgentError {\n    readonly name = \"QuestionAbandonedError\";\n    constructor(threadId: string, why: string);\n}",
-          "runtime": true,
-          "deprecatedSince": null,
-          "references": [],
-          "internals": {}
-        },
-        "LoopZeroAgentError": {
-          "tier": "stable",
-          "declaration": "declare class LoopZeroAgentError extends Error {\n    readonly name: string;\n    readonly isRetryable: boolean;\n    readonly code?: string;\n    readonly protoErrorCode?: string;\n    readonly metadata?: ErrorMetadata;\n    constructor(message: string, options?: {\n        isRetryable?: boolean;\n        code?: string;\n        protoErrorCode?: string;\n        cause?: unknown;\n        metadata?: ErrorMetadata;\n    });\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -11778,6 +11778,14 @@
             "dist/auth.d.ts#NotGoverned": "interface NotGoverned {\n    readonly governed: false;\n}",
             "dist/auth.d.ts#PermissionQuery": "interface PermissionQuery {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n}"
           }
+        },
+        "CommandVerdict": {
+          "tier": "stable",
+          "declaration": "type CommandVerdict = 'allow' | 'deny' | 'ask';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
         },
         "CredentialError": {
           "tier": "stable",
@@ -12239,6 +12247,16 @@
             "dist/auth.d.ts#ApprovalLedger": "interface ApprovalLedger {\n    append(record: ApprovalRecord): Promise<void>;\n}",
             "dist/auth.d.ts#ApprovalRecord": "interface ApprovalRecord {\n    readonly at: string;\n    readonly runId: string;\n    readonly agentId: string;\n    readonly tool: string;\n    readonly query?: PermissionQuery;\n    readonly allowed: boolean;\n    readonly decidedBy: string;\n    readonly reason: string;\n}",
             "dist/auth.d.ts#PermissionQuery": "interface PermissionQuery {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n}"
+          }
+        },
+        "createModelCommandReviewer": {
+          "tier": "stable",
+          "declaration": "declare function createModelCommandReviewer(ask: (prompt: string) => Promise<string>): (command: string) => Promise<CommandVerdict>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/auth.d.ts#CommandVerdict"],
+          "internals": {
+            "dist/auth.d.ts#CommandVerdict": "type CommandVerdict = 'allow' | 'deny' | 'ask';"
           }
         },
         "createPlanOnlyGate": {
@@ -18368,7 +18386,7 @@
             "dist/agent-handle-<hash>.d.ts#UseAgentStatus"
           ],
           "internals": {
-            "dist/agent-handle-<hash>.d.ts#AgentClientOptions": "interface AgentClientOptions {\n    readonly emitIntervalMs?: number;\n    readonly chatId?: string;\n    readonly initialThread?: readonly WireMessage[];\n    chatId?: string;\n}",
+            "dist/agent-handle-<hash>.d.ts#AgentClientOptions": "interface AgentClientOptions {\n    readonly emitIntervalMs?: number;\n    readonly chatId?: string;\n    readonly initialThread?: readonly WireMessage[];\n}",
             "dist/agent-handle-<hash>.d.ts#AgentClientState": "interface AgentClientState {\n    messages: WireMessage[];\n    thread: WireMessage[];\n    status: UseAgentStatus;\n    error: Error | undefined;\n    pendingApprovals: PendingApproval[];\n}",
             "dist/agent-handle-<hash>.d.ts#AgentTransport": "type AgentTransport = WireTransport & {\n    approve?(approvalId: string, decision: ApprovalDecision): Promise<void>;\n};",
             "dist/agent-handle-<hash>.d.ts#ApprovalDecision": "interface ApprovalDecision {\n    approved: boolean;\n    reason?: string;\n    payload?: unknown;\n}",
@@ -18379,7 +18397,7 @@
         },
         "AgentClientOptions": {
           "tier": "stable",
-          "declaration": "interface AgentClientOptions {\n    readonly emitIntervalMs?: number;\n    readonly chatId?: string;\n    readonly initialThread?: readonly WireMessage[];\n    chatId?: string;\n}",
+          "declaration": "interface AgentClientOptions {\n    readonly emitIntervalMs?: number;\n    readonly chatId?: string;\n    readonly initialThread?: readonly WireMessage[];\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -18777,7 +18795,7 @@
           ],
           "internals": {
             "dist/agent-handle-<hash>.d.ts#AgentClient": "declare class AgentClient<TInput = unknown> {\n    #private;\n    constructor(transport: AgentTransport, contextResolver?: () => RequestContext | undefined, options?: AgentClientOptions);\n    get chatId(): string;\n    subscribe: (listener: () => void) => (() => void);\n    getSnapshot: () => AgentClientState;\n    send: (input: TInput) => void;\n    sendAndWait: (input: TInput) => Promise<TurnSettled>;\n    reconnect: () => void;\n    abort: () => void;\n    reset: () => void;\n    approve: (approvalId: string, decision: ApprovalDecision) => Promise<void>;\n}",
-            "dist/agent-handle-<hash>.d.ts#AgentClientOptions": "interface AgentClientOptions {\n    readonly emitIntervalMs?: number;\n    readonly chatId?: string;\n    readonly initialThread?: readonly WireMessage[];\n    chatId?: string;\n}",
+            "dist/agent-handle-<hash>.d.ts#AgentClientOptions": "interface AgentClientOptions {\n    readonly emitIntervalMs?: number;\n    readonly chatId?: string;\n    readonly initialThread?: readonly WireMessage[];\n}",
             "dist/agent-handle-<hash>.d.ts#AgentClientState": "interface AgentClientState {\n    messages: WireMessage[];\n    thread: WireMessage[];\n    status: UseAgentStatus;\n    error: Error | undefined;\n    pendingApprovals: PendingApproval[];\n}",
             "dist/agent-handle-<hash>.d.ts#AgentTransport": "type AgentTransport = WireTransport & {\n    approve?(approvalId: string, decision: ApprovalDecision): Promise<void>;\n};",
             "dist/agent-handle-<hash>.d.ts#ApprovalDecision": "interface ApprovalDecision {\n    approved: boolean;\n    reason?: string;\n    payload?: unknown;\n}",
@@ -22735,6 +22753,14 @@
             "dist/foreign-setup.d.ts#UntranslatedEntry": "interface UntranslatedEntry {\n    readonly path: string;\n    readonly reason: string;\n}"
           }
         },
+        "skillRequiredBins": {
+          "tier": "stable",
+          "declaration": "declare function skillRequiredBins(text: string): string[];",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "writeForeignImport": {
           "tier": "stable",
           "declaration": "declare function writeForeignImport(stateDir: string, setup: ForeignSetup, opts?: {\n    readonly now?: Date;\n}): {\n    readonly notes: string[];\n};",
@@ -23796,6 +23822,14 @@
           "references": [],
           "internals": {}
         },
+        "InsecureDirectoryError": {
+          "tier": "stable",
+          "declaration": "declare class InsecureDirectoryError extends LoopZeroAgentError {\n    readonly name = \"InsecureDirectoryError\";\n    readonly directory: string;\n    constructor(directory: string, detail: string, options?: {\n        cause?: unknown;\n    });\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "InstanceLock": {
           "tier": "stable",
           "declaration": "interface InstanceLock {\n    readonly path: string;\n    release(): Promise<void>;\n}",
@@ -23816,6 +23850,14 @@
           "tier": "stable",
           "declaration": "declare class JsonlParseError extends LoopZeroAgentError {\n    readonly line: number;\n    readonly name = \"JsonlParseError\";\n    constructor(message: string, line: number);\n}",
           "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ListProjectsOptions": {
+          "tier": "stable",
+          "declaration": "interface ListProjectsOptions {\n    readonly baseDir?: string;\n    readonly idScanBytes?: number;\n}",
+          "runtime": false,
           "deprecatedSince": null,
           "references": [],
           "internals": {}
@@ -23864,6 +23906,14 @@
           "tier": "stable",
           "declaration": "declare class ProfileConflictError extends ConfigurationError {\n    readonly name: string;\n    readonly variables: readonly string[];\n    constructor(variables: readonly string[]);\n}",
           "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ProjectListing": {
+          "tier": "stable",
+          "declaration": "interface ProjectListing {\n    readonly encoded: string;\n    readonly cwd?: string;\n    readonly cwdSource: \"transcript\" | \"unavailable\";\n    readonly cwdConflict?: boolean;\n    readonly sessionCount: number;\n    readonly modifiedAt: Date;\n}",
+          "runtime": false,
           "deprecatedSince": null,
           "references": [],
           "internals": {}
@@ -24028,6 +24078,14 @@
           "references": [],
           "internals": {}
         },
+        "atomicWriteJsonSync": {
+          "tier": "stable",
+          "declaration": "declare function atomicWriteJsonSync<T>(filePath: string, data: T, options?: AtomicWriteJsonOptions): void;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "atomicWriteTempTarget": {
           "tier": "stable",
           "declaration": "declare function atomicWriteTempTarget(name: string): string | undefined;",
@@ -24060,6 +24118,14 @@
           "references": [],
           "internals": {}
         },
+        "ensureSecureDir": {
+          "tier": "stable",
+          "declaration": "declare function ensureSecureDir(filePath: string): void;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "forkTranscript": {
           "tier": "stable",
           "declaration": "declare function forkTranscript(src: string, dst: string, options?: ForkTranscriptOptions): void;",
@@ -24087,6 +24153,14 @@
         "legacyTranscriptPath": {
           "tier": "stable",
           "declaration": "declare function legacyTranscriptPath(baseDir: string, cwd: string, sessionId: string): string;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "listProjects": {
+          "tier": "stable",
+          "declaration": "declare function listProjects(options?: ListProjectsOptions): Promise<readonly ProjectListing[]>;",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -24210,7 +24284,7 @@
       "names": {
         "AssistantAgentPresetOptions": {
           "tier": "stable",
-          "declaration": "interface AssistantAgentPresetOptions {\n    readonly toolRoot: string;\n    readonly sandboxMode: SandboxMode;\n    readonly sandbox?: SandboxProvider;\n    readonly scope?: ToolScope;\n    readonly hostTools: boolean;\n    readonly webSearch?: CustomTool;\n    readonly interactive?: InteractiveBackend;\n    readonly gitDiff?: 'when-enforced' | 'off';\n    readonly gitRepository?: boolean;\n    readonly sandboxEnforced?: boolean;\n    readonly fetchImpl?: typeof fetch;\n    readonly lookup?: NonNullable<Parameters<typeof createWebFetchTool>[0]>['lookup'];\n    readonly imageResults?: boolean;\n    readonly extra?: readonly CustomTool[];\n    readonly profile?: AssistantAgentProfile;\n}",
+          "declaration": "interface AssistantAgentPresetOptions {\n    readonly toolRoot: string;\n    readonly sandboxMode: SandboxMode;\n    readonly sandbox?: SandboxProvider;\n    readonly scope?: ToolScope;\n    readonly hostTools: boolean;\n    readonly webSearch?: CustomTool;\n    readonly interactive?: InteractiveBackend;\n    readonly gitDiff?: 'when-enforced' | 'off';\n    readonly gitRepository?: boolean;\n    readonly sandboxEnforced?: boolean;\n    readonly fetchImpl?: typeof fetch;\n    readonly lookup?: NonNullable<Parameters<typeof createWebFetchTool>[0]>['lookup'];\n    readonly imageResults?: boolean;\n    readonly extra?: readonly CustomTool[];\n    readonly filesystem?: FilesystemProvider;\n    readonly profile?: AssistantAgentProfile;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
@@ -24439,7 +24513,7 @@
             "dist/agent-compiler-<hash>.d.ts#SkillsRequestContext": "type SkillsRequestContext = Record<string, unknown>;",
             "dist/agent-compiler-<hash>.d.ts#SkillsSelection": "type SkillsSelection = readonly (string | InlineSkill)[] | SkillsSettings | ((ctx: SkillsRequestContext) => readonly string[] | SkillsSettings | Promise<readonly string[] | SkillsSettings>);",
             "dist/agent-compiler-<hash>.d.ts#SubagentAgentDefinition": "interface SubagentAgentDefinition {\n    readonly description: string;\n    readonly prompt: string;\n    readonly tools?: readonly string[];\n    readonly model?: ModelSelection | 'inherit';\n    readonly mcpServers?: readonly (string | Record<string, McpServerConfig>)[];\n}",
-            "dist/presets.d.ts#AssistantAgentPresetOptions": "interface AssistantAgentPresetOptions {\n    readonly toolRoot: string;\n    readonly sandboxMode: SandboxMode;\n    readonly sandbox?: SandboxProvider;\n    readonly scope?: ToolScope;\n    readonly hostTools: boolean;\n    readonly webSearch?: CustomTool;\n    readonly interactive?: InteractiveBackend;\n    readonly gitDiff?: 'when-enforced' | 'off';\n    readonly gitRepository?: boolean;\n    readonly sandboxEnforced?: boolean;\n    readonly fetchImpl?: typeof fetch;\n    readonly lookup?: NonNullable<Parameters<typeof createWebFetchTool>[0]>['lookup'];\n    readonly imageResults?: boolean;\n    readonly extra?: readonly CustomTool[];\n    readonly profile?: AssistantAgentProfile;\n}",
+            "dist/presets.d.ts#AssistantAgentPresetOptions": "interface AssistantAgentPresetOptions {\n    readonly toolRoot: string;\n    readonly sandboxMode: SandboxMode;\n    readonly sandbox?: SandboxProvider;\n    readonly scope?: ToolScope;\n    readonly hostTools: boolean;\n    readonly webSearch?: CustomTool;\n    readonly interactive?: InteractiveBackend;\n    readonly gitDiff?: 'when-enforced' | 'off';\n    readonly gitRepository?: boolean;\n    readonly sandboxEnforced?: boolean;\n    readonly fetchImpl?: typeof fetch;\n    readonly lookup?: NonNullable<Parameters<typeof createWebFetchTool>[0]>['lookup'];\n    readonly imageResults?: boolean;\n    readonly extra?: readonly CustomTool[];\n    readonly filesystem?: FilesystemProvider;\n    readonly profile?: AssistantAgentProfile;\n}",
             "dist/presets.d.ts#AssistantAgentProfile": "type AssistantAgentProfile = 'minimal' | 'messaging' | 'coding' | 'full';",
             "dist/setting-sources-gate-<hash>.d.ts#CompatSurface": "type CompatSurface = 'commands' | 'context' | 'hooks' | 'plugins' | 'skills' | 'subagents';",
             "dist/setting-sources-gate-<hash>.d.ts#GATED": "GATED: unique symbol",
@@ -24487,7 +24561,7 @@
           ],
           "internals": {
             "dist/agent-compiler-<hash>.d.ts#OffTool": "interface OffTool {\n    readonly name: string;\n    readonly reason: string;\n}",
-            "dist/presets.d.ts#AssistantAgentPresetOptions": "interface AssistantAgentPresetOptions {\n    readonly toolRoot: string;\n    readonly sandboxMode: SandboxMode;\n    readonly sandbox?: SandboxProvider;\n    readonly scope?: ToolScope;\n    readonly hostTools: boolean;\n    readonly webSearch?: CustomTool;\n    readonly interactive?: InteractiveBackend;\n    readonly gitDiff?: 'when-enforced' | 'off';\n    readonly gitRepository?: boolean;\n    readonly sandboxEnforced?: boolean;\n    readonly fetchImpl?: typeof fetch;\n    readonly lookup?: NonNullable<Parameters<typeof createWebFetchTool>[0]>['lookup'];\n    readonly imageResults?: boolean;\n    readonly extra?: readonly CustomTool[];\n    readonly profile?: AssistantAgentProfile;\n}",
+            "dist/presets.d.ts#AssistantAgentPresetOptions": "interface AssistantAgentPresetOptions {\n    readonly toolRoot: string;\n    readonly sandboxMode: SandboxMode;\n    readonly sandbox?: SandboxProvider;\n    readonly scope?: ToolScope;\n    readonly hostTools: boolean;\n    readonly webSearch?: CustomTool;\n    readonly interactive?: InteractiveBackend;\n    readonly gitDiff?: 'when-enforced' | 'off';\n    readonly gitRepository?: boolean;\n    readonly sandboxEnforced?: boolean;\n    readonly fetchImpl?: typeof fetch;\n    readonly lookup?: NonNullable<Parameters<typeof createWebFetchTool>[0]>['lookup'];\n    readonly imageResults?: boolean;\n    readonly extra?: readonly CustomTool[];\n    readonly filesystem?: FilesystemProvider;\n    readonly profile?: AssistantAgentProfile;\n}",
             "dist/presets.d.ts#AssistantAgentProfile": "type AssistantAgentProfile = 'minimal' | 'messaging' | 'coding' | 'full';",
             "dist/presets.d.ts#AssistantAgentTools": "interface AssistantAgentTools {\n    readonly tools: CustomTool[];\n    readonly off: OffTool[];\n    readonly toolset: Toolset<CustomTool>;\n}",
             "dist/tool-scope-<hash>.d.ts#Overrides": "type Overrides<TOptions extends ScopedOptions> = Omit<TOptions, keyof ScopeFields> & {\n    readonly projectRoot?: string;\n    readonly writeRoot?: string;\n    readonly sandbox?: TOptions['sandbox'];\n};",
@@ -24502,7 +24576,7 @@
         },
         "assistantWorkerTools": {
           "tier": "stable",
-          "declaration": "declare function assistantWorkerTools(o: Pick<AssistantAgentPresetOptions, 'toolRoot' | 'sandboxMode' | 'webSearch'> & Partial<Pick<AssistantAgentPresetOptions, 'sandbox' | 'scope' | 'fetchImpl' | 'lookup'>>): CustomTool[];",
+          "declaration": "declare function assistantWorkerTools(o: Pick<AssistantAgentPresetOptions, 'toolRoot' | 'sandboxMode' | 'webSearch'> & Partial<Pick<AssistantAgentPresetOptions, 'sandbox' | 'scope' | 'fetchImpl' | 'lookup' | 'filesystem'>>): CustomTool[];",
           "runtime": true,
           "deprecatedSince": null,
           "references": [
@@ -24516,7 +24590,7 @@
             "dist/tool-scope-<hash>.d.ts#ToolScope"
           ],
           "internals": {
-            "dist/presets.d.ts#AssistantAgentPresetOptions": "interface AssistantAgentPresetOptions {\n    readonly toolRoot: string;\n    readonly sandboxMode: SandboxMode;\n    readonly sandbox?: SandboxProvider;\n    readonly scope?: ToolScope;\n    readonly hostTools: boolean;\n    readonly webSearch?: CustomTool;\n    readonly interactive?: InteractiveBackend;\n    readonly gitDiff?: 'when-enforced' | 'off';\n    readonly gitRepository?: boolean;\n    readonly sandboxEnforced?: boolean;\n    readonly fetchImpl?: typeof fetch;\n    readonly lookup?: NonNullable<Parameters<typeof createWebFetchTool>[0]>['lookup'];\n    readonly imageResults?: boolean;\n    readonly extra?: readonly CustomTool[];\n    readonly profile?: AssistantAgentProfile;\n}",
+            "dist/presets.d.ts#AssistantAgentPresetOptions": "interface AssistantAgentPresetOptions {\n    readonly toolRoot: string;\n    readonly sandboxMode: SandboxMode;\n    readonly sandbox?: SandboxProvider;\n    readonly scope?: ToolScope;\n    readonly hostTools: boolean;\n    readonly webSearch?: CustomTool;\n    readonly interactive?: InteractiveBackend;\n    readonly gitDiff?: 'when-enforced' | 'off';\n    readonly gitRepository?: boolean;\n    readonly sandboxEnforced?: boolean;\n    readonly fetchImpl?: typeof fetch;\n    readonly lookup?: NonNullable<Parameters<typeof createWebFetchTool>[0]>['lookup'];\n    readonly imageResults?: boolean;\n    readonly extra?: readonly CustomTool[];\n    readonly filesystem?: FilesystemProvider;\n    readonly profile?: AssistantAgentProfile;\n}",
             "dist/presets.d.ts#AssistantAgentProfile": "type AssistantAgentProfile = 'minimal' | 'messaging' | 'coding' | 'full';",
             "dist/tool-scope-<hash>.d.ts#Overrides": "type Overrides<TOptions extends ScopedOptions> = Omit<TOptions, keyof ScopeFields> & {\n    readonly projectRoot?: string;\n    readonly writeRoot?: string;\n    readonly sandbox?: TOptions['sandbox'];\n};",
             "dist/tool-scope-<hash>.d.ts#SandboxWritePolicy": "interface SandboxWritePolicy {\n    readonly writes: boolean;\n    readonly allowAbsolute: boolean;\n}",
@@ -24789,6 +24863,14 @@
           "references": [],
           "internals": {}
         },
+        "CredentialRule": {
+          "tier": "stable",
+          "declaration": "export interface CredentialRule {\n    readonly host: string;\n    readonly header: string;\n    readonly value: () => string | Promise<string>;\n    readonly placeholder: string;\n    readonly envVar?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "DockerRunResult": {
           "tier": "stable",
           "declaration": "export interface DockerRunResult {\n    stdout: string;\n    stderr: string;\n    code: number | null;\n    timedOut: boolean;\n}",
@@ -24807,7 +24889,7 @@
         },
         "DockerSandbox": {
           "tier": "stable",
-          "declaration": "export declare class DockerSandbox extends SandboxBackend {\n    readonly networkPolicy: SandboxNetworkPolicy;\n    private readonly image;\n    private readonly network;\n    private readonly runner;\n    private readonly hostDir;\n    private readonly user;\n    private readonly readOnlyWorkspace;\n    private readonly labels;\n    private readonly keepKey;\n    constructor(config?: DockerSandboxConfig);\n    private runArgs;\n    private run;\n    execute(command: string, opts?: {\n        timeoutMs?: number;\n    }): Promise<ExecuteResult>;\n    uploadFile(path: string, content: string | Buffer): Promise<void>;\n}",
+          "declaration": "export declare class DockerSandbox extends SandboxBackend {\n    readonly networkPolicy: SandboxNetworkPolicy;\n    private readonly image;\n    private readonly network;\n    private readonly runner;\n    private readonly hostDir;\n    private readonly user;\n    private readonly readOnlyWorkspace;\n    private readonly labels;\n    private readonly keepKey;\n    openTerminal?: (command: string, opts: SandboxTerminalOptions) => Promise<SandboxTerminal>;\n    constructor(config?: DockerSandboxConfig);\n    private runArgs;\n    private run;\n    execute(command: string, opts?: {\n        timeoutMs?: number;\n    }): Promise<ExecuteResult>;\n    uploadFile(path: string, content: string | Buffer): Promise<void>;\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -24821,9 +24903,17 @@
           "references": [],
           "internals": {}
         },
+        "E2BPty": {
+          "tier": "stable",
+          "declaration": "export interface E2BPty {\n    create(opts: {\n        cols: number;\n        rows: number;\n        onData: (data: Uint8Array) => void | Promise<void>;\n        cwd?: string;\n        envs?: Record<string, string>;\n        timeoutMs?: number;\n    }): Promise<{\n        pid: number;\n        wait(): Promise<{\n            exitCode: number;\n        }>;\n    }>;\n    sendInput(pid: number, data: Uint8Array): Promise<unknown>;\n    resize(pid: number, size: {\n        cols: number;\n        rows: number;\n    }): Promise<unknown>;\n    kill(pid: number): Promise<unknown>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "E2BSandbox": {
           "tier": "stable",
-          "declaration": "export declare class E2BSandbox extends SandboxBackend {\n    readonly networkPolicy?: SandboxNetworkPolicy;\n    private readonly sandbox;\n    private readonly envs;\n    constructor(config: E2BSandboxConfig);\n    execute(command: string, opts?: {\n        timeoutMs?: number;\n    }): Promise<ExecuteResult>;\n    private fromError;\n    uploadFile(path: string, content: string | Buffer): Promise<void>;\n    dispose(): Promise<void>;\n    private result;\n}",
+          "declaration": "export declare class E2BSandbox extends SandboxBackend {\n    readonly networkPolicy?: SandboxNetworkPolicy;\n    private readonly sandbox;\n    private readonly envs;\n    constructor(config: E2BSandboxConfig);\n    execute(command: string, opts?: {\n        timeoutMs?: number;\n    }): Promise<ExecuteResult>;\n    openTerminal?: (command: string, opts: SandboxTerminalOptions) => Promise<SandboxTerminal>;\n    private fromError;\n    uploadFile(path: string, content: string | Buffer): Promise<void>;\n    dispose(): Promise<void>;\n    private result;\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -24839,7 +24929,7 @@
         },
         "E2BSandboxHandle": {
           "tier": "stable",
-          "declaration": "export interface E2BSandboxHandle {\n    commands: {\n        run(cmd: string, opts?: {\n            cwd?: string;\n            envs?: Record<string, string>;\n            timeoutMs?: number;\n        }): Promise<{\n            stdout: string;\n            stderr: string;\n            exitCode: number;\n        }>;\n    };\n    files: {\n        write(path: string, data: string | ArrayBuffer | Blob): Promise<unknown>;\n    };\n    kill(): Promise<unknown>;\n}",
+          "declaration": "export interface E2BSandboxHandle {\n    commands: {\n        run(cmd: string, opts?: {\n            cwd?: string;\n            envs?: Record<string, string>;\n            timeoutMs?: number;\n        }): Promise<{\n            stdout: string;\n            stderr: string;\n            exitCode: number;\n        }>;\n    };\n    pty?: E2BPty;\n    files: {\n        write(path: string, data: string | ArrayBuffer | Blob): Promise<unknown>;\n    };\n    kill(): Promise<unknown>;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -24849,6 +24939,22 @@
           "tier": "stable",
           "declaration": "E2B_CA_BUNDLE = \"/etc/ssl/certs/ca-certificates.crt\"",
           "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "EgressProxy": {
+          "tier": "stable",
+          "declaration": "export interface EgressProxy {\n    readonly socketPath: string;\n    readonly denied: readonly {\n        host: string;\n        port: number;\n        at: number;\n        reason?: string;\n    }[];\n    readonly caCertPem?: string;\n    close(): Promise<void>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "EgressRule": {
+          "tier": "stable",
+          "declaration": "export interface EgressRule {\n    readonly host: string;\n    readonly ports?: readonly number[];\n}",
+          "runtime": false,
           "deprecatedSince": null,
           "references": [],
           "internals": {}
@@ -24901,9 +25007,17 @@
           "references": [],
           "internals": {}
         },
+        "SANDBOX_MODES": {
+          "tier": "stable",
+          "declaration": "SANDBOX_MODES: readonly [\n    \"read-only\",\n    \"workspace-write\",\n    \"danger-full-access\"\n]",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "SandboxBackend": {
           "tier": "stable",
-          "declaration": "export declare abstract class SandboxBackend {\n    protected config: SandboxConfig;\n    readonly networkPolicy?: SandboxNetworkPolicy;\n    constructor(config?: SandboxConfig);\n    abstract execute(command: string, opts?: {\n        timeoutMs?: number;\n    }): Promise<ExecuteResult>;\n    abstract uploadFile(path: string, content: string | Buffer): Promise<void>;\n    executeStreaming?(command: string, opts?: {\n        timeoutMs?: number;\n        onStdoutLine?: (line: string) => void;\n        signal?: AbortSignal;\n    }): Promise<ExecuteResult>;\n    uploadFiles(files: {\n        path: string;\n        content: string | Buffer;\n    }[]): Promise<void>;\n    dispose(): Promise<void>;\n    readFile(path: string): Promise<string>;\n    writeFile(path: string, content: string): Promise<void>;\n    glob(pattern: string, cwd?: string): Promise<string[]>;\n    grep(pattern: string, path?: string): Promise<string[]>;\n    listDir(path: string): Promise<string[]>;\n    private assertCommandRan;\n    protected truncateOutput(output: string): string;\n    private shellEscape;\n}",
+          "declaration": "export declare abstract class SandboxBackend {\n    protected config: SandboxConfig;\n    readonly networkPolicy?: SandboxNetworkPolicy;\n    constructor(config?: SandboxConfig);\n    abstract execute(command: string, opts?: {\n        timeoutMs?: number;\n    }): Promise<ExecuteResult>;\n    abstract uploadFile(path: string, content: string | Buffer): Promise<void>;\n    executeStreaming?(command: string, opts?: {\n        timeoutMs?: number;\n        onStdoutLine?: (line: string) => void;\n        signal?: AbortSignal;\n    }): Promise<ExecuteResult>;\n    openTerminal?: (command: string, opts: SandboxTerminalOptions) => Promise<SandboxTerminal>;\n    uploadFiles(files: {\n        path: string;\n        content: string | Buffer;\n    }[]): Promise<void>;\n    dispose(): Promise<void>;\n    readFile(path: string): Promise<string>;\n    writeFile(path: string, content: string): Promise<void>;\n    glob(pattern: string, cwd?: string): Promise<string[]>;\n    grep(pattern: string, path?: string): Promise<string[]>;\n    listDir(path: string): Promise<string[]>;\n    private assertCommandRan;\n    protected truncateOutput(output: string): string;\n    private shellEscape;\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -24977,6 +25091,22 @@
           "tier": "stable",
           "declaration": "export declare class SandboxSecurityError extends LoopZeroAgentError {\n    readonly name = \"SandboxSecurityError\";\n    readonly code: \"sandbox_security\";\n    constructor(message: string);\n}",
           "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SandboxTerminal": {
+          "tier": "stable",
+          "declaration": "export interface SandboxTerminal {\n    write(data: Uint8Array | string): Promise<void>;\n    resize(cols: number, rows: number): Promise<void>;\n    onData(listener: (data: Uint8Array) => void): () => void;\n    wait(): Promise<{\n        exitCode: number;\n    }>;\n    kill(): Promise<void>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SandboxTerminalOptions": {
+          "tier": "stable",
+          "declaration": "export interface SandboxTerminalOptions {\n    cols: number;\n    rows: number;\n    cwd?: string;\n}",
+          "runtime": false,
           "deprecatedSince": null,
           "references": [],
           "internals": {}
@@ -25056,6 +25186,14 @@
         "listSandboxContainers": {
           "tier": "stable",
           "declaration": "export declare function listSandboxContainers(labels: Record<string, string>, options?: {\n    runner?: DockerRunner;\n}): Promise<SandboxContainer[]>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "parseSandboxMode": {
+          "tier": "stable",
+          "declaration": "export declare function parseSandboxMode(value: unknown): SandboxMode;",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -25157,6 +25295,14 @@
           "references": [],
           "internals": {}
         },
+        "startEgressProxy": {
+          "tier": "stable",
+          "declaration": "export declare function startEgressProxy(options: {\n    allow: readonly EgressRule[];\n    credentials?: readonly CredentialRule[];\n    socketPath?: string;\n    log?: (line: string) => void;\n}): Promise<EgressProxy>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "wrapCommandForSandbox": {
           "tier": "stable",
           "declaration": "export declare function wrapCommandForSandbox(mode: SandboxMode, opts: {\n    cwd: string;\n    network?: boolean;\n    env?: Record<string, string>;\n    bin?: string;\n    seccompPath?: string;\n    seccompProgram?: Uint8Array;\n    denyReadPaths?: readonly string[];\n    egress?: {\n        socketPath: string;\n    };\n}, command: string): string | null;",
@@ -25168,6 +25314,336 @@
         "writableRootsFor": {
           "tier": "stable",
           "declaration": "export declare function writableRootsFor(mode: SandboxMode, cwd: string): readonly string[] | null;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        }
+      }
+    },
+    "./sandbox-backends": {
+      "names": {
+        "ChildProcess": {
+          "tier": "stable",
+          "declaration": "",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DEFAULT_PODMAN_IMAGE": {
+          "tier": "stable",
+          "declaration": "DEFAULT_PODMAN_IMAGE = \"docker.io/library/alpine:3\"",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "FileStat": {
+          "tier": "stable",
+          "declaration": "export interface FileStat {\n    readonly size: number;\n    readonly mtimeMs: number;\n    readonly isFile: boolean;\n    readonly isDirectory: boolean;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "FilesystemBackend": {
+          "tier": "stable",
+          "declaration": "export declare abstract class FilesystemBackend {\n    protected readonly _basePath: string;\n    protected readonly _readOnly: boolean;\n    constructor(config?: FilesystemConfig);\n    abstract readFile(path: string): Promise<string>;\n    abstract writeFile(path: string, content: string, opts?: WriteFileOptions): Promise<FileStat>;\n    abstract stat(path: string): Promise<FileStat>;\n    abstract list(path: string): Promise<string[]>;\n    exists(path: string): Promise<boolean>;\n    protected assertWritable(): void;\n    get readOnly(): boolean;\n    get basePath(): string;\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "FilesystemProvider": {
+          "tier": "stable",
+          "declaration": "export type FilesystemProvider<Ctx = unknown> = FilesystemBackend | ((ctx: Ctx) => FilesystemBackend | Promise<FilesystemBackend>);",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "PodmanCommandError": {
+          "tier": "stable",
+          "declaration": "declare class PodmanCommandError extends LoopZeroAgentError {\n    readonly name = \"PodmanCommandError\";\n    readonly code: \"sandbox_podman_error\";\n    readonly subcommand: string;\n    readonly exitCode: number | null;\n    readonly stderr: string;\n    constructor(subcommand: string, exitCode: number | null, stderr: string, timedOut?: boolean);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "PodmanDetection": {
+          "tier": "stable",
+          "declaration": "type PodmanDetection = {\n    readonly ok: true;\n    readonly bin: string;\n    readonly version: string;\n    readonly rootless: boolean;\n} | {\n    readonly ok: false;\n    readonly reason: string;\n};",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "PodmanProbeSpawn": {
+          "tier": "stable",
+          "declaration": "type PodmanProbeSpawn = (bin: string, args: readonly string[]) => {\n    readonly status: number | null;\n    readonly stdout: string;\n    readonly stderr: string;\n    readonly error?: Error;\n};",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "PodmanSandbox": {
+          "tier": "stable",
+          "declaration": "declare class PodmanSandbox extends DockerSandbox {\n    constructor(config?: PodmanSandboxConfig);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/sandbox-backends.d.ts#PodmanSandboxConfig"],
+          "internals": {
+            "dist/sandbox-backends.d.ts#PodmanSandboxConfig": "interface PodmanSandboxConfig extends Omit<DockerSandboxConfig, 'dockerBin'> {\n    readonly podmanBin?: string;\n}"
+          }
+        },
+        "PodmanSandboxConfig": {
+          "tier": "stable",
+          "declaration": "interface PodmanSandboxConfig extends Omit<DockerSandboxConfig, 'dockerBin'> {\n    readonly podmanBin?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "REMOTE_EXEC_SCRIPT": {
+          "tier": "stable",
+          "declaration": "REMOTE_EXEC_SCRIPT: string",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "REMOTE_FILESYSTEM_SCRIPT": {
+          "tier": "stable",
+          "declaration": "REMOTE_FILESYSTEM_SCRIPT: string",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "REMOTE_WORKDIR_EXIT_CODE": {
+          "tier": "stable",
+          "declaration": "REMOTE_WORKDIR_EXIT_CODE = 125",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SSH_FAILURE_EXIT_CODE": {
+          "tier": "stable",
+          "declaration": "SSH_FAILURE_EXIT_CODE = 255",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SpawnOptions": {
+          "tier": "stable",
+          "declaration": "",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SshDetection": {
+          "tier": "stable",
+          "declaration": "type SshDetection = {\n    readonly ok: true;\n    readonly bin: string;\n    readonly version: string;\n} | {\n    readonly ok: false;\n    readonly reason: string;\n};",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SshFilesystem": {
+          "tier": "stable",
+          "declaration": "declare class SshFilesystem extends FilesystemBackend {\n    private readonly target;\n    private readonly maxFileBytes;\n    private readonly timeoutMs;\n    private readonly spawnSsh;\n    private readonly listed;\n    constructor(config: SshFilesystemConfig);\n    describe(): string;\n    readFile(path: string): Promise<string>;\n    writeFile(path: string, content: string, opts?: WriteFileOptions): Promise<FileStat>;\n    stat(path: string): Promise<FileStat>;\n    list(path: string): Promise<string[]>;\n    private statFresh;\n    private relative;\n    private run;\n    private errorOf;\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#SshFilesystemConfig",
+            "dist/sandbox-backends.d.ts#SshSpawn",
+            "dist/sandbox-backends.d.ts#SshTarget"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#SshFilesystemConfig": "interface SshFilesystemConfig {\n    readonly target: SshTarget;\n    readonly readOnly?: boolean;\n    readonly maxFileBytes?: number;\n    readonly timeoutMs?: number;\n    readonly spawn?: SshSpawn;\n}",
+            "dist/sandbox-backends.d.ts#SshSpawn": "type SshSpawn = (command: string, args: readonly string[], options: SpawnOptions) => ChildProcess;",
+            "dist/sandbox-backends.d.ts#SshTarget": "interface SshTarget {\n    readonly host: string;\n    readonly user: string;\n    readonly port?: number;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile?: string;\n    readonly connectTimeoutSeconds?: number;\n    readonly sshBin?: string;\n}"
+          }
+        },
+        "SshFilesystemConfig": {
+          "tier": "stable",
+          "declaration": "interface SshFilesystemConfig {\n    readonly target: SshTarget;\n    readonly readOnly?: boolean;\n    readonly maxFileBytes?: number;\n    readonly timeoutMs?: number;\n    readonly spawn?: SshSpawn;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#SshSpawn",
+            "dist/sandbox-backends.d.ts#SshTarget"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#SshSpawn": "type SshSpawn = (command: string, args: readonly string[], options: SpawnOptions) => ChildProcess;",
+            "dist/sandbox-backends.d.ts#SshTarget": "interface SshTarget {\n    readonly host: string;\n    readonly user: string;\n    readonly port?: number;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile?: string;\n    readonly connectTimeoutSeconds?: number;\n    readonly sshBin?: string;\n}"
+          }
+        },
+        "SshProbe": {
+          "tier": "stable",
+          "declaration": "type SshProbe = {\n    readonly ok: true;\n} | {\n    readonly ok: false;\n    readonly reason: string;\n};",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SshSandbox": {
+          "tier": "stable",
+          "declaration": "declare class SshSandbox extends SandboxBackend {\n    readonly networkPolicy: SandboxNetworkPolicy;\n    private readonly target;\n    private readonly spawnSsh;\n    constructor(config: SshSandboxConfig);\n    describe(): string;\n    execute(command: string, opts?: {\n        timeoutMs?: number;\n    }): Promise<ExecuteResult>;\n    executeStreaming(command: string, opts?: {\n        timeoutMs?: number;\n        onStdoutLine?: (line: string) => void;\n        signal?: AbortSignal;\n    }): Promise<ExecuteResult>;\n    uploadFile(path: string, content: string | Buffer): Promise<void>;\n    private timeoutOf;\n    private run;\n    private toResult;\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#SshSandboxConfig",
+            "dist/sandbox-backends.d.ts#SshSpawn",
+            "dist/sandbox-backends.d.ts#SshTarget"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#SshSandboxConfig": "interface SshSandboxConfig extends SshTarget, Omit<SandboxConfig, 'workDir' | 'env'> {\n    readonly spawn?: SshSpawn;\n}",
+            "dist/sandbox-backends.d.ts#SshSpawn": "type SshSpawn = (command: string, args: readonly string[], options: SpawnOptions) => ChildProcess;",
+            "dist/sandbox-backends.d.ts#SshTarget": "interface SshTarget {\n    readonly host: string;\n    readonly user: string;\n    readonly port?: number;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile?: string;\n    readonly connectTimeoutSeconds?: number;\n    readonly sshBin?: string;\n}"
+          }
+        },
+        "SshSandboxConfig": {
+          "tier": "stable",
+          "declaration": "interface SshSandboxConfig extends SshTarget, Omit<SandboxConfig, 'workDir' | 'env'> {\n    readonly spawn?: SshSpawn;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#SshSpawn",
+            "dist/sandbox-backends.d.ts#SshTarget"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#SshSpawn": "type SshSpawn = (command: string, args: readonly string[], options: SpawnOptions) => ChildProcess;",
+            "dist/sandbox-backends.d.ts#SshTarget": "interface SshTarget {\n    readonly host: string;\n    readonly user: string;\n    readonly port?: number;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile?: string;\n    readonly connectTimeoutSeconds?: number;\n    readonly sshBin?: string;\n}"
+          }
+        },
+        "SshSpawn": {
+          "tier": "stable",
+          "declaration": "type SshSpawn = (command: string, args: readonly string[], options: SpawnOptions) => ChildProcess;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SshTarget": {
+          "tier": "stable",
+          "declaration": "interface SshTarget {\n    readonly host: string;\n    readonly user: string;\n    readonly port?: number;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile?: string;\n    readonly connectTimeoutSeconds?: number;\n    readonly sshBin?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "WriteFileOptions": {
+          "tier": "stable",
+          "declaration": "export interface WriteFileOptions {\n    readonly expectedMtime?: number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "assertRootlessPodman": {
+          "tier": "stable",
+          "declaration": "declare function assertRootlessPodman(podmanBin?: string, probe?: PodmanProbeSpawn): PodmanDetection & {\n    readonly ok: true;\n};",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#PodmanDetection",
+            "dist/sandbox-backends.d.ts#PodmanProbeSpawn"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#PodmanDetection": "type PodmanDetection = {\n    readonly ok: true;\n    readonly bin: string;\n    readonly version: string;\n    readonly rootless: boolean;\n} | {\n    readonly ok: false;\n    readonly reason: string;\n};",
+            "dist/sandbox-backends.d.ts#PodmanProbeSpawn": "type PodmanProbeSpawn = (bin: string, args: readonly string[]) => {\n    readonly status: number | null;\n    readonly stdout: string;\n    readonly stderr: string;\n    readonly error?: Error;\n};"
+          }
+        },
+        "buildSshArgs": {
+          "tier": "stable",
+          "declaration": "declare function buildSshArgs(target: SshTarget, remoteCommand: string): string[];",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/sandbox-backends.d.ts#SshTarget"],
+          "internals": {
+            "dist/sandbox-backends.d.ts#SshTarget": "interface SshTarget {\n    readonly host: string;\n    readonly user: string;\n    readonly port?: number;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile?: string;\n    readonly connectTimeoutSeconds?: number;\n    readonly sshBin?: string;\n}"
+          }
+        },
+        "detectPodman": {
+          "tier": "stable",
+          "declaration": "declare function detectPodman(podmanBin?: string, probe?: PodmanProbeSpawn): PodmanDetection;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#PodmanDetection",
+            "dist/sandbox-backends.d.ts#PodmanProbeSpawn"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#PodmanDetection": "type PodmanDetection = {\n    readonly ok: true;\n    readonly bin: string;\n    readonly version: string;\n    readonly rootless: boolean;\n} | {\n    readonly ok: false;\n    readonly reason: string;\n};",
+            "dist/sandbox-backends.d.ts#PodmanProbeSpawn": "type PodmanProbeSpawn = (bin: string, args: readonly string[]) => {\n    readonly status: number | null;\n    readonly stdout: string;\n    readonly stderr: string;\n    readonly error?: Error;\n};"
+          }
+        },
+        "detectSsh": {
+          "tier": "stable",
+          "declaration": "declare function detectSsh(sshBin?: string): SshDetection;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/sandbox-backends.d.ts#SshDetection"],
+          "internals": {
+            "dist/sandbox-backends.d.ts#SshDetection": "type SshDetection = {\n    readonly ok: true;\n    readonly bin: string;\n    readonly version: string;\n} | {\n    readonly ok: false;\n    readonly reason: string;\n};"
+          }
+        },
+        "listPodmanSandboxContainers": {
+          "tier": "stable",
+          "declaration": "declare function listPodmanSandboxContainers(labels: Readonly<Record<string, string>>, options?: {\n    readonly runner?: DockerRunner;\n    readonly podmanBin?: string;\n}): Promise<SandboxContainer[]>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "probeSshTarget": {
+          "tier": "stable",
+          "declaration": "declare function probeSshTarget(target: SshTarget, options?: {\n    readonly timeoutMs?: number;\n}): SshProbe;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#SshProbe",
+            "dist/sandbox-backends.d.ts#SshTarget"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#SshProbe": "type SshProbe = {\n    readonly ok: true;\n} | {\n    readonly ok: false;\n    readonly reason: string;\n};",
+            "dist/sandbox-backends.d.ts#SshTarget": "interface SshTarget {\n    readonly host: string;\n    readonly user: string;\n    readonly port?: number;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile?: string;\n    readonly connectTimeoutSeconds?: number;\n    readonly sshBin?: string;\n}"
+          }
+        },
+        "remoteExecCommand": {
+          "tier": "stable",
+          "declaration": "declare function remoteExecCommand(remoteWorkDir: string, command: string): string;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "removePodmanSandboxContainers": {
+          "tier": "stable",
+          "declaration": "declare function removePodmanSandboxContainers(labels: Readonly<Record<string, string>>, options?: {\n    readonly runner?: DockerRunner;\n    readonly podmanBin?: string;\n    readonly includeRunning?: boolean;\n}): Promise<{\n    removed: SandboxContainer[];\n    skippedRunning: SandboxContainer[];\n}>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "validateSshTarget": {
+          "tier": "stable",
+          "declaration": "declare function validateSshTarget(target: SshTarget): void;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/sandbox-backends.d.ts#SshTarget"],
+          "internals": {
+            "dist/sandbox-backends.d.ts#SshTarget": "interface SshTarget {\n    readonly host: string;\n    readonly user: string;\n    readonly port?: number;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile?: string;\n    readonly connectTimeoutSeconds?: number;\n    readonly sshBin?: string;\n}"
+          }
+        },
+        "withKeepIdUserNamespace": {
+          "tier": "stable",
+          "declaration": "declare function withKeepIdUserNamespace(runner: DockerRunner): DockerRunner;",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -26445,9 +26921,27 @@
     },
     "./tools": {
       "names": {
+        "AuthoredSkill": {
+          "tier": "stable",
+          "declaration": "interface AuthoredSkill {\n    readonly name: string;\n    readonly state: SkillState;\n    readonly reason?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#SkillState"],
+          "internals": {
+            "dist/tools.d.ts#SkillState": "type SkillState = 'inactive' | 'active';"
+          }
+        },
         "BaseDirOutsideProjectRootError": {
           "tier": "stable",
           "declaration": "declare class BaseDirOutsideProjectRootError extends Error {\n    readonly baseDir: string;\n    readonly projectRoot: string;\n    constructor(tool: string, baseDir: string, projectRoot: string);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "COMMITMENT_DIRECTIONS": {
+          "tier": "stable",
+          "declaration": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -26468,6 +26962,16 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "CommitmentDirection": {
+          "tier": "stable",
+          "declaration": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#COMMITMENT_DIRECTIONS"],
+          "internals": {
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]"
+          }
         },
         "ContextMatchError": {
           "tier": "stable",
@@ -26516,6 +27020,40 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "CreateDeepResearchToolOptions": {
+          "tier": "stable",
+          "declaration": "interface CreateDeepResearchToolOptions {\n    readonly search: WebSearchCallback;\n    readonly readSource: ResearchReadSource;\n    readonly generate: ResearchGenerate;\n    readonly budget?: ResearchBudget;\n    readonly maxConcurrentRuns?: number;\n    readonly onRunEnd?: (outcome: DeepResearchRunOutcome) => void;\n    readonly onProgress?: (event: ResearchProgress) => void;\n    readonly name?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#DeepResearchReport",
+            "dist/tools.d.ts#DeepResearchRunOutcome",
+            "dist/tools.d.ts#ResearchBudget",
+            "dist/tools.d.ts#ResearchClaim",
+            "dist/tools.d.ts#ResearchGenerate",
+            "dist/tools.d.ts#ResearchPage",
+            "dist/tools.d.ts#ResearchProgress",
+            "dist/tools.d.ts#ResearchReadSource",
+            "dist/tools.d.ts#ResearchSection",
+            "dist/tools.d.ts#ResearchSource",
+            "dist/tools.d.ts#ResearchStopReason",
+            "dist/tools.d.ts#ResearchUsage"
+          ],
+          "internals": {
+            "dist/tools.d.ts#DeepResearchReport": "interface DeepResearchReport {\n    readonly question: string;\n    readonly subQuestions: readonly string[];\n    readonly summary: readonly ResearchClaim[];\n    readonly sections: readonly ResearchSection[];\n    readonly gaps: readonly string[];\n    readonly sources: readonly ResearchSource[];\n    readonly markdown: string;\n    readonly usage: ResearchUsage;\n}",
+            "dist/tools.d.ts#DeepResearchRunOutcome": "type DeepResearchRunOutcome = {\n    readonly status: 'completed';\n    readonly usage: DeepResearchReport['usage'];\n    readonly sources: number;\n} | {\n    readonly status: 'failed';\n    readonly code: string;\n    readonly error: string;\n};",
+            "dist/tools.d.ts#ResearchBudget": "interface ResearchBudget {\n    readonly maxSubQuestions?: number;\n    readonly maxSearches?: number;\n    readonly maxSources?: number;\n    readonly maxDurationMs?: number;\n    readonly resultsPerSearch?: number;\n    readonly maxCharsPerSource?: number;\n}",
+            "dist/tools.d.ts#ResearchClaim": "interface ResearchClaim {\n    readonly text: string;\n    readonly sourceIds: readonly number[];\n    readonly evidence: readonly {\n        readonly sourceId: number;\n        readonly quote: string;\n    }[];\n}",
+            "dist/tools.d.ts#ResearchGenerate": "type ResearchGenerate = (prompt: string, schema: z.ZodType, signal?: AbortSignal) => Promise<unknown>;",
+            "dist/tools.d.ts#ResearchPage": "interface ResearchPage {\n    readonly text: string;\n    readonly title?: string;\n}",
+            "dist/tools.d.ts#ResearchProgress": "type ResearchProgress = {\n    readonly type: 'planned';\n    readonly subQuestions: readonly string[];\n} | {\n    readonly type: 'searched';\n    readonly query: string;\n    readonly results: number;\n} | {\n    readonly type: 'search_failed';\n    readonly query: string;\n    readonly reason: string;\n} | {\n    readonly type: 'read';\n    readonly url: string;\n    readonly passages: number;\n} | {\n    readonly type: 'read_failed';\n    readonly url: string;\n    readonly reason: string;\n} | {\n    readonly type: 'writing';\n    readonly passages: number;\n};",
+            "dist/tools.d.ts#ResearchReadSource": "type ResearchReadSource = (url: string, signal: AbortSignal) => Promise<ResearchPage>;",
+            "dist/tools.d.ts#ResearchSection": "interface ResearchSection {\n    readonly heading: string;\n    readonly claims: readonly ResearchClaim[];\n}",
+            "dist/tools.d.ts#ResearchSource": "interface ResearchSource {\n    readonly id: number;\n    readonly url: string;\n    readonly title: string;\n}",
+            "dist/tools.d.ts#ResearchStopReason": "type ResearchStopReason = 'searches' | 'sources' | 'time';",
+            "dist/tools.d.ts#ResearchUsage": "interface ResearchUsage {\n    readonly searches: number;\n    readonly sourcesRead: number;\n    readonly sourcesFailed: number;\n    readonly passagesRejected: number;\n    readonly claimsDropped: number;\n    readonly elapsedMs: number;\n    readonly stoppedBy: readonly ResearchStopReason[];\n}"
+          }
         },
         "CreateDelegateAllToolOptions": {
           "tier": "stable",
@@ -26767,6 +27305,58 @@
           "references": [],
           "internals": {}
         },
+        "CreateKnowledgeStoreOptions": {
+          "tier": "stable",
+          "declaration": "interface CreateKnowledgeStoreOptions {\n    readonly now?: () => number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "CreateKnowledgeToolsOptions": {
+          "tier": "stable",
+          "declaration": "interface CreateKnowledgeToolsOptions {\n    readonly store: KnowledgeStore;\n    readonly conversationId?: (ctx: KnowledgeToolContext | undefined) => string | undefined;\n    readonly maxLookupResults?: number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS",
+            "dist/tools.d.ts#CommitmentDirection",
+            "dist/tools.d.ts#EntityProfile",
+            "dist/tools.d.ts#EntityRef",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeCommitment",
+            "dist/tools.d.ts#KnowledgeEntity",
+            "dist/tools.d.ts#KnowledgeEntityKind",
+            "dist/tools.d.ts#KnowledgeFact",
+            "dist/tools.d.ts#KnowledgeSource",
+            "dist/tools.d.ts#KnowledgeStore",
+            "dist/tools.d.ts#KnowledgeToolContext",
+            "dist/tools.d.ts#OpenCommitmentFilter",
+            "dist/tools.d.ts#RecordCommitmentInput",
+            "dist/tools.d.ts#RecordFactInput",
+            "dist/tools.d.ts#RecordedCommitment",
+            "dist/tools.d.ts#RecordedFact"
+          ],
+          "internals": {
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
+            "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
+            "dist/tools.d.ts#EntityProfile": "interface EntityProfile {\n    readonly entity: KnowledgeEntity;\n    readonly facts: readonly KnowledgeFact[];\n    readonly openCommitments: readonly KnowledgeCommitment[];\n}",
+            "dist/tools.d.ts#EntityRef": "type EntityRef = {\n    readonly id: string;\n} | {\n    readonly name: string;\n    readonly kind?: KnowledgeEntityKind;\n    readonly aliases?: readonly string[];\n};",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
+            "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
+            "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};",
+            "dist/tools.d.ts#KnowledgeStore": "interface KnowledgeStore {\n    entities(): KnowledgeEntity[];\n    entity(id: string): KnowledgeEntity | undefined;\n    findEntities(query: string, kind?: KnowledgeEntityKind): KnowledgeEntity[];\n    profile(entityId: string): EntityProfile;\n    openCommitments(filter?: OpenCommitmentFilter): KnowledgeCommitment[];\n    recordFact(input: RecordFactInput): Promise<RecordedFact>;\n    recordCommitment(input: RecordCommitmentInput): Promise<RecordedCommitment>;\n    completeCommitment(id: string, options?: {\n        readonly note?: string;\n    }): Promise<KnowledgeCommitment>;\n}",
+            "dist/tools.d.ts#KnowledgeToolContext": "interface KnowledgeToolContext {\n    readonly threadId?: string;\n}",
+            "dist/tools.d.ts#OpenCommitmentFilter": "interface OpenCommitmentFilter {\n    readonly entityId?: string;\n    readonly direction?: CommitmentDirection;\n}",
+            "dist/tools.d.ts#RecordCommitmentInput": "interface RecordCommitmentInput {\n    readonly entity: EntityRef;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly source: KnowledgeSource;\n}",
+            "dist/tools.d.ts#RecordFactInput": "interface RecordFactInput {\n    readonly entity: EntityRef;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly supersedes?: string;\n}",
+            "dist/tools.d.ts#RecordedCommitment": "interface RecordedCommitment {\n    readonly entity: KnowledgeEntity;\n    readonly commitment: KnowledgeCommitment;\n    readonly entityCreated: boolean;\n}",
+            "dist/tools.d.ts#RecordedFact": "interface RecordedFact {\n    readonly entity: KnowledgeEntity;\n    readonly fact: KnowledgeFact;\n    readonly entityCreated: boolean;\n}"
+          }
+        },
         "CreateListDirToolOptions": {
           "tier": "stable",
           "declaration": "interface CreateListDirToolOptions {\n    name?: string;\n    description?: string;\n    allowAbsolute?: boolean;\n    projectRoot: string;\n    max?: number;\n    filesystem?: FilesystemProvider;\n}",
@@ -26774,6 +27364,16 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "CreateLlmTaskToolOptions": {
+          "tier": "stable",
+          "declaration": "interface CreateLlmTaskToolOptions {\n    readonly generate: LlmTaskGenerate;\n    readonly maxPromptChars?: number;\n    readonly name?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#LlmTaskGenerate"],
+          "internals": {
+            "dist/tools.d.ts#LlmTaskGenerate": "type LlmTaskGenerate = (prompt: string, schema: z.ZodType) => Promise<unknown>;"
+          }
         },
         "CreateReadFileToolOptions": {
           "tier": "stable",
@@ -26883,6 +27483,14 @@
           "references": [],
           "internals": {}
         },
+        "CreateWebSourceReaderOptions": {
+          "tier": "stable",
+          "declaration": "interface CreateWebSourceReaderOptions {\n    readonly fetchImpl?: typeof fetch;\n    readonly lookup?: ScreenedFetchOptions['lookup'];\n    readonly maxBytes?: number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "CreateWriteFileToolOptions": {
           "tier": "stable",
           "declaration": "interface CreateWriteFileToolOptions {\n    name?: string;\n    description?: string;\n    projectRoot: string;\n    baseDir?: string;\n    filesystem?: FilesystemProvider<WriteToolContext>;\n    requireReadBeforeWrite?: boolean;\n    readTracker?: ReadTracker;\n}",
@@ -26931,9 +27539,117 @@
           "references": [],
           "internals": {}
         },
+        "DEFAULT_RESEARCH_BUDGET": {
+          "tier": "stable",
+          "declaration": "DEFAULT_RESEARCH_BUDGET: ResolvedResearchBudget",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#ResearchBudget",
+            "dist/tools.d.ts#ResolvedResearchBudget"
+          ],
+          "internals": {
+            "dist/tools.d.ts#ResearchBudget": "interface ResearchBudget {\n    readonly maxSubQuestions?: number;\n    readonly maxSearches?: number;\n    readonly maxSources?: number;\n    readonly maxDurationMs?: number;\n    readonly resultsPerSearch?: number;\n    readonly maxCharsPerSource?: number;\n}",
+            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;"
+          }
+        },
         "DEFAULT_TOOL_GUIDANCE": {
           "tier": "stable",
           "declaration": "DEFAULT_TOOL_GUIDANCE: ToolGuidanceMap",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DeepResearchCancelledError": {
+          "tier": "stable",
+          "declaration": "declare class DeepResearchCancelledError extends LoopZeroAgentError {\n    readonly name = \"DeepResearchCancelledError\";\n    constructor(question: string, options?: {\n        cause?: unknown;\n    });\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DeepResearchConfigError": {
+          "tier": "stable",
+          "declaration": "declare class DeepResearchConfigError extends LoopZeroAgentError {\n    readonly name = \"DeepResearchConfigError\";\n    constructor(detail: string);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DeepResearchOptions": {
+          "tier": "stable",
+          "declaration": "interface DeepResearchOptions {\n    readonly question: string;\n    readonly search: WebSearchCallback;\n    readonly readSource: ResearchReadSource;\n    readonly generate: ResearchGenerate;\n    readonly budget?: ResearchBudget;\n    readonly signal?: AbortSignal;\n    readonly onProgress?: (event: ResearchProgress) => void;\n    readonly now?: () => number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#ResearchBudget",
+            "dist/tools.d.ts#ResearchGenerate",
+            "dist/tools.d.ts#ResearchPage",
+            "dist/tools.d.ts#ResearchProgress",
+            "dist/tools.d.ts#ResearchReadSource"
+          ],
+          "internals": {
+            "dist/tools.d.ts#ResearchBudget": "interface ResearchBudget {\n    readonly maxSubQuestions?: number;\n    readonly maxSearches?: number;\n    readonly maxSources?: number;\n    readonly maxDurationMs?: number;\n    readonly resultsPerSearch?: number;\n    readonly maxCharsPerSource?: number;\n}",
+            "dist/tools.d.ts#ResearchGenerate": "type ResearchGenerate = (prompt: string, schema: z.ZodType, signal?: AbortSignal) => Promise<unknown>;",
+            "dist/tools.d.ts#ResearchPage": "interface ResearchPage {\n    readonly text: string;\n    readonly title?: string;\n}",
+            "dist/tools.d.ts#ResearchProgress": "type ResearchProgress = {\n    readonly type: 'planned';\n    readonly subQuestions: readonly string[];\n} | {\n    readonly type: 'searched';\n    readonly query: string;\n    readonly results: number;\n} | {\n    readonly type: 'search_failed';\n    readonly query: string;\n    readonly reason: string;\n} | {\n    readonly type: 'read';\n    readonly url: string;\n    readonly passages: number;\n} | {\n    readonly type: 'read_failed';\n    readonly url: string;\n    readonly reason: string;\n} | {\n    readonly type: 'writing';\n    readonly passages: number;\n};",
+            "dist/tools.d.ts#ResearchReadSource": "type ResearchReadSource = (url: string, signal: AbortSignal) => Promise<ResearchPage>;"
+          }
+        },
+        "DeepResearchReport": {
+          "tier": "stable",
+          "declaration": "interface DeepResearchReport {\n    readonly question: string;\n    readonly subQuestions: readonly string[];\n    readonly summary: readonly ResearchClaim[];\n    readonly sections: readonly ResearchSection[];\n    readonly gaps: readonly string[];\n    readonly sources: readonly ResearchSource[];\n    readonly markdown: string;\n    readonly usage: ResearchUsage;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#ResearchClaim",
+            "dist/tools.d.ts#ResearchSection",
+            "dist/tools.d.ts#ResearchSource",
+            "dist/tools.d.ts#ResearchStopReason",
+            "dist/tools.d.ts#ResearchUsage"
+          ],
+          "internals": {
+            "dist/tools.d.ts#ResearchClaim": "interface ResearchClaim {\n    readonly text: string;\n    readonly sourceIds: readonly number[];\n    readonly evidence: readonly {\n        readonly sourceId: number;\n        readonly quote: string;\n    }[];\n}",
+            "dist/tools.d.ts#ResearchSection": "interface ResearchSection {\n    readonly heading: string;\n    readonly claims: readonly ResearchClaim[];\n}",
+            "dist/tools.d.ts#ResearchSource": "interface ResearchSource {\n    readonly id: number;\n    readonly url: string;\n    readonly title: string;\n}",
+            "dist/tools.d.ts#ResearchStopReason": "type ResearchStopReason = 'searches' | 'sources' | 'time';",
+            "dist/tools.d.ts#ResearchUsage": "interface ResearchUsage {\n    readonly searches: number;\n    readonly sourcesRead: number;\n    readonly sourcesFailed: number;\n    readonly passagesRejected: number;\n    readonly claimsDropped: number;\n    readonly elapsedMs: number;\n    readonly stoppedBy: readonly ResearchStopReason[];\n}"
+          }
+        },
+        "DeepResearchRunOutcome": {
+          "tier": "stable",
+          "declaration": "type DeepResearchRunOutcome = {\n    readonly status: 'completed';\n    readonly usage: DeepResearchReport['usage'];\n    readonly sources: number;\n} | {\n    readonly status: 'failed';\n    readonly code: string;\n    readonly error: string;\n};",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#DeepResearchReport",
+            "dist/tools.d.ts#ResearchClaim",
+            "dist/tools.d.ts#ResearchSection",
+            "dist/tools.d.ts#ResearchSource",
+            "dist/tools.d.ts#ResearchStopReason",
+            "dist/tools.d.ts#ResearchUsage"
+          ],
+          "internals": {
+            "dist/tools.d.ts#DeepResearchReport": "interface DeepResearchReport {\n    readonly question: string;\n    readonly subQuestions: readonly string[];\n    readonly summary: readonly ResearchClaim[];\n    readonly sections: readonly ResearchSection[];\n    readonly gaps: readonly string[];\n    readonly sources: readonly ResearchSource[];\n    readonly markdown: string;\n    readonly usage: ResearchUsage;\n}",
+            "dist/tools.d.ts#ResearchClaim": "interface ResearchClaim {\n    readonly text: string;\n    readonly sourceIds: readonly number[];\n    readonly evidence: readonly {\n        readonly sourceId: number;\n        readonly quote: string;\n    }[];\n}",
+            "dist/tools.d.ts#ResearchSection": "interface ResearchSection {\n    readonly heading: string;\n    readonly claims: readonly ResearchClaim[];\n}",
+            "dist/tools.d.ts#ResearchSource": "interface ResearchSource {\n    readonly id: number;\n    readonly url: string;\n    readonly title: string;\n}",
+            "dist/tools.d.ts#ResearchStopReason": "type ResearchStopReason = 'searches' | 'sources' | 'time';",
+            "dist/tools.d.ts#ResearchUsage": "interface ResearchUsage {\n    readonly searches: number;\n    readonly sourcesRead: number;\n    readonly sourcesFailed: number;\n    readonly passagesRejected: number;\n    readonly claimsDropped: number;\n    readonly elapsedMs: number;\n    readonly stoppedBy: readonly ResearchStopReason[];\n}"
+          }
+        },
+        "DeepResearchStageError": {
+          "tier": "stable",
+          "declaration": "declare class DeepResearchStageError extends LoopZeroAgentError {\n    readonly name = \"DeepResearchStageError\";\n    readonly stage: 'plan' | 'write';\n    constructor(stage: 'plan' | 'write', question: string, cause: unknown);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DeepResearchTimeoutError": {
+          "tier": "stable",
+          "declaration": "declare class DeepResearchTimeoutError extends LoopZeroAgentError {\n    readonly name = \"DeepResearchTimeoutError\";\n    readonly maxDurationMs: number;\n    constructor(question: string, maxDurationMs: number, stage: string);\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -27044,6 +27760,46 @@
           "references": [],
           "internals": {}
         },
+        "EntityProfile": {
+          "tier": "stable",
+          "declaration": "interface EntityProfile {\n    readonly entity: KnowledgeEntity;\n    readonly facts: readonly KnowledgeFact[];\n    readonly openCommitments: readonly KnowledgeCommitment[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS",
+            "dist/tools.d.ts#CommitmentDirection",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeCommitment",
+            "dist/tools.d.ts#KnowledgeEntity",
+            "dist/tools.d.ts#KnowledgeEntityKind",
+            "dist/tools.d.ts#KnowledgeFact",
+            "dist/tools.d.ts#KnowledgeSource"
+          ],
+          "internals": {
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
+            "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
+            "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
+            "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};"
+          }
+        },
+        "EntityRef": {
+          "tier": "stable",
+          "declaration": "type EntityRef = {\n    readonly id: string;\n} | {\n    readonly name: string;\n    readonly kind?: KnowledgeEntityKind;\n    readonly aliases?: readonly string[];\n};",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeEntityKind"
+          ],
+          "internals": {
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];"
+          }
+        },
         "EnvContextOptions": {
           "tier": "stable",
           "declaration": "interface EnvContextOptions {\n    now?: Date;\n    gitHeadPath?: string;\n}",
@@ -27051,6 +27807,25 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "ExampleResult": {
+          "tier": "stable",
+          "declaration": "interface ExampleResult {\n    readonly passed: boolean;\n    readonly output?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ExampleRunner": {
+          "tier": "stable",
+          "declaration": "type ExampleRunner = (draft: SkillDraft) => Promise<ExampleResult>;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#ExampleResult", "dist/tools.d.ts#SkillDraft"],
+          "internals": {
+            "dist/tools.d.ts#ExampleResult": "interface ExampleResult {\n    readonly passed: boolean;\n    readonly output?: string;\n}",
+            "dist/tools.d.ts#SkillDraft": "interface SkillDraft {\n    readonly name: string;\n    readonly description: string;\n    readonly instructions: string;\n    readonly example: string;\n    readonly expect: string;\n}"
+          }
         },
         "FireOutcome": {
           "tier": "stable",
@@ -27111,6 +27886,198 @@
             "dist/tools.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    createdAt: number;\n}"
           }
         },
+        "KNOWLEDGE_ENTITY_KINDS": {
+          "tier": "stable",
+          "declaration": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "KNOWLEDGE_TOOL_NAMES": {
+          "tier": "stable",
+          "declaration": "KNOWLEDGE_TOOL_NAMES: readonly [\n    \"knowledge_record_fact\",\n    \"knowledge_record_commitment\",\n    \"knowledge_lookup\",\n    \"knowledge_open_commitments\",\n    \"knowledge_complete_commitment\"\n]",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "KnowledgeCommitment": {
+          "tier": "stable",
+          "declaration": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS",
+            "dist/tools.d.ts#CommitmentDirection",
+            "dist/tools.d.ts#KnowledgeSource"
+          ],
+          "internals": {
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
+            "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
+            "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};"
+          }
+        },
+        "KnowledgeConflictError": {
+          "tier": "stable",
+          "declaration": "declare class KnowledgeConflictError extends KnowledgeError {\n    readonly name = \"KnowledgeConflictError\";\n    constructor(detail: string);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#KnowledgeError"],
+          "internals": {
+            "dist/tools.d.ts#KnowledgeError": "declare class KnowledgeError extends LoopZeroAgentError {\n    readonly name: string;\n}"
+          }
+        },
+        "KnowledgeEntity": {
+          "tier": "stable",
+          "declaration": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeEntityKind"
+          ],
+          "internals": {
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];"
+          }
+        },
+        "KnowledgeEntityKind": {
+          "tier": "stable",
+          "declaration": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS"],
+          "internals": {
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]"
+          }
+        },
+        "KnowledgeError": {
+          "tier": "stable",
+          "declaration": "declare class KnowledgeError extends LoopZeroAgentError {\n    readonly name: string;\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "KnowledgeFact": {
+          "tier": "stable",
+          "declaration": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#KnowledgeSource"],
+          "internals": {
+            "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};"
+          }
+        },
+        "KnowledgeInputError": {
+          "tier": "stable",
+          "declaration": "declare class KnowledgeInputError extends KnowledgeError {\n    readonly name = \"KnowledgeInputError\";\n    constructor(detail: string);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#KnowledgeError"],
+          "internals": {
+            "dist/tools.d.ts#KnowledgeError": "declare class KnowledgeError extends LoopZeroAgentError {\n    readonly name: string;\n}"
+          }
+        },
+        "KnowledgeNotFoundError": {
+          "tier": "stable",
+          "declaration": "declare class KnowledgeNotFoundError extends KnowledgeError {\n    readonly name = \"KnowledgeNotFoundError\";\n    constructor(kind: 'entity' | 'fact' | 'commitment', id: string);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#KnowledgeError"],
+          "internals": {
+            "dist/tools.d.ts#KnowledgeError": "declare class KnowledgeError extends LoopZeroAgentError {\n    readonly name: string;\n}"
+          }
+        },
+        "KnowledgeSource": {
+          "tier": "stable",
+          "declaration": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "KnowledgeStore": {
+          "tier": "stable",
+          "declaration": "interface KnowledgeStore {\n    entities(): KnowledgeEntity[];\n    entity(id: string): KnowledgeEntity | undefined;\n    findEntities(query: string, kind?: KnowledgeEntityKind): KnowledgeEntity[];\n    profile(entityId: string): EntityProfile;\n    openCommitments(filter?: OpenCommitmentFilter): KnowledgeCommitment[];\n    recordFact(input: RecordFactInput): Promise<RecordedFact>;\n    recordCommitment(input: RecordCommitmentInput): Promise<RecordedCommitment>;\n    completeCommitment(id: string, options?: {\n        readonly note?: string;\n    }): Promise<KnowledgeCommitment>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS",
+            "dist/tools.d.ts#CommitmentDirection",
+            "dist/tools.d.ts#EntityProfile",
+            "dist/tools.d.ts#EntityRef",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeCommitment",
+            "dist/tools.d.ts#KnowledgeEntity",
+            "dist/tools.d.ts#KnowledgeEntityKind",
+            "dist/tools.d.ts#KnowledgeFact",
+            "dist/tools.d.ts#KnowledgeSource",
+            "dist/tools.d.ts#OpenCommitmentFilter",
+            "dist/tools.d.ts#RecordCommitmentInput",
+            "dist/tools.d.ts#RecordFactInput",
+            "dist/tools.d.ts#RecordedCommitment",
+            "dist/tools.d.ts#RecordedFact"
+          ],
+          "internals": {
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
+            "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
+            "dist/tools.d.ts#EntityProfile": "interface EntityProfile {\n    readonly entity: KnowledgeEntity;\n    readonly facts: readonly KnowledgeFact[];\n    readonly openCommitments: readonly KnowledgeCommitment[];\n}",
+            "dist/tools.d.ts#EntityRef": "type EntityRef = {\n    readonly id: string;\n} | {\n    readonly name: string;\n    readonly kind?: KnowledgeEntityKind;\n    readonly aliases?: readonly string[];\n};",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
+            "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
+            "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};",
+            "dist/tools.d.ts#OpenCommitmentFilter": "interface OpenCommitmentFilter {\n    readonly entityId?: string;\n    readonly direction?: CommitmentDirection;\n}",
+            "dist/tools.d.ts#RecordCommitmentInput": "interface RecordCommitmentInput {\n    readonly entity: EntityRef;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly source: KnowledgeSource;\n}",
+            "dist/tools.d.ts#RecordFactInput": "interface RecordFactInput {\n    readonly entity: EntityRef;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly supersedes?: string;\n}",
+            "dist/tools.d.ts#RecordedCommitment": "interface RecordedCommitment {\n    readonly entity: KnowledgeEntity;\n    readonly commitment: KnowledgeCommitment;\n    readonly entityCreated: boolean;\n}",
+            "dist/tools.d.ts#RecordedFact": "interface RecordedFact {\n    readonly entity: KnowledgeEntity;\n    readonly fact: KnowledgeFact;\n    readonly entityCreated: boolean;\n}"
+          }
+        },
+        "KnowledgeStoreError": {
+          "tier": "stable",
+          "declaration": "declare class KnowledgeStoreError extends KnowledgeError {\n    readonly name = \"KnowledgeStoreError\";\n    readonly file: string;\n    constructor(file: string, detail: string, options?: {\n        cause?: unknown;\n    });\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#KnowledgeError"],
+          "internals": {
+            "dist/tools.d.ts#KnowledgeError": "declare class KnowledgeError extends LoopZeroAgentError {\n    readonly name: string;\n}"
+          }
+        },
+        "KnowledgeToolContext": {
+          "tier": "stable",
+          "declaration": "interface KnowledgeToolContext {\n    readonly threadId?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "LlmTaskGenerate": {
+          "tier": "stable",
+          "declaration": "type LlmTaskGenerate = (prompt: string, schema: z.ZodType) => Promise<unknown>;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "OpenCommitmentFilter": {
+          "tier": "stable",
+          "declaration": "interface OpenCommitmentFilter {\n    readonly entityId?: string;\n    readonly direction?: CommitmentDirection;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS",
+            "dist/tools.d.ts#CommitmentDirection"
+          ],
+          "internals": {
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
+            "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];"
+          }
+        },
         "PlanModeTool": {
           "tier": "stable",
           "declaration": "interface PlanModeTool extends CustomTool {\n    handler: (input: Record<string, unknown>) => string;\n    currentMode: () => Mode;\n}",
@@ -27159,6 +28126,14 @@
           "references": [],
           "internals": {}
         },
+        "ReadImageResult": {
+          "tier": "stable",
+          "declaration": "type ReadImageResult = {\n    ok: true;\n    data: string;\n    mediaType: string;\n    bytes: number;\n} | {\n    ok: false;\n    error: \"unsupported_type\";\n    path: string;\n    supported: string[];\n} | {\n    ok: false;\n    error: \"not_found\" | \"unreadable\";\n    path: string;\n    cause?: string;\n} | {\n    ok: false;\n    error: \"image_too_large\";\n    path: string;\n    bytes: number;\n    limit_bytes: number;\n};",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "ReadTracker": {
           "tier": "stable",
           "declaration": "declare class ReadTracker {\n    private readonly seen;\n    record(path: string, mtimeMs: number): void;\n    expected(path: string): number | undefined;\n}",
@@ -27174,6 +28149,90 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "RecordCommitmentInput": {
+          "tier": "stable",
+          "declaration": "interface RecordCommitmentInput {\n    readonly entity: EntityRef;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly source: KnowledgeSource;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS",
+            "dist/tools.d.ts#CommitmentDirection",
+            "dist/tools.d.ts#EntityRef",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeEntityKind",
+            "dist/tools.d.ts#KnowledgeSource"
+          ],
+          "internals": {
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
+            "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
+            "dist/tools.d.ts#EntityRef": "type EntityRef = {\n    readonly id: string;\n} | {\n    readonly name: string;\n    readonly kind?: KnowledgeEntityKind;\n    readonly aliases?: readonly string[];\n};",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
+            "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};"
+          }
+        },
+        "RecordFactInput": {
+          "tier": "stable",
+          "declaration": "interface RecordFactInput {\n    readonly entity: EntityRef;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly supersedes?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#EntityRef",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeEntityKind",
+            "dist/tools.d.ts#KnowledgeSource"
+          ],
+          "internals": {
+            "dist/tools.d.ts#EntityRef": "type EntityRef = {\n    readonly id: string;\n} | {\n    readonly name: string;\n    readonly kind?: KnowledgeEntityKind;\n    readonly aliases?: readonly string[];\n};",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
+            "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};"
+          }
+        },
+        "RecordedCommitment": {
+          "tier": "stable",
+          "declaration": "interface RecordedCommitment {\n    readonly entity: KnowledgeEntity;\n    readonly commitment: KnowledgeCommitment;\n    readonly entityCreated: boolean;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS",
+            "dist/tools.d.ts#CommitmentDirection",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeCommitment",
+            "dist/tools.d.ts#KnowledgeEntity",
+            "dist/tools.d.ts#KnowledgeEntityKind",
+            "dist/tools.d.ts#KnowledgeSource"
+          ],
+          "internals": {
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
+            "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
+            "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
+            "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
+            "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};"
+          }
+        },
+        "RecordedFact": {
+          "tier": "stable",
+          "declaration": "interface RecordedFact {\n    readonly entity: KnowledgeEntity;\n    readonly fact: KnowledgeFact;\n    readonly entityCreated: boolean;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeEntity",
+            "dist/tools.d.ts#KnowledgeEntityKind",
+            "dist/tools.d.ts#KnowledgeFact",
+            "dist/tools.d.ts#KnowledgeSource"
+          ],
+          "internals": {
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
+            "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};"
+          }
         },
         "RedirectBlockedError": {
           "tier": "stable",
@@ -27191,6 +28250,108 @@
           "references": [],
           "internals": {}
         },
+        "ResearchBudget": {
+          "tier": "stable",
+          "declaration": "interface ResearchBudget {\n    readonly maxSubQuestions?: number;\n    readonly maxSearches?: number;\n    readonly maxSources?: number;\n    readonly maxDurationMs?: number;\n    readonly resultsPerSearch?: number;\n    readonly maxCharsPerSource?: number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ResearchClaim": {
+          "tier": "stable",
+          "declaration": "interface ResearchClaim {\n    readonly text: string;\n    readonly sourceIds: readonly number[];\n    readonly evidence: readonly {\n        readonly sourceId: number;\n        readonly quote: string;\n    }[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ResearchGenerate": {
+          "tier": "stable",
+          "declaration": "type ResearchGenerate = (prompt: string, schema: z.ZodType, signal?: AbortSignal) => Promise<unknown>;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ResearchPage": {
+          "tier": "stable",
+          "declaration": "interface ResearchPage {\n    readonly text: string;\n    readonly title?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ResearchPassage": {
+          "tier": "stable",
+          "declaration": "interface ResearchPassage {\n    readonly number: number;\n    readonly url: string;\n    readonly title: string;\n    readonly quote: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ResearchProgress": {
+          "tier": "stable",
+          "declaration": "type ResearchProgress = {\n    readonly type: 'planned';\n    readonly subQuestions: readonly string[];\n} | {\n    readonly type: 'searched';\n    readonly query: string;\n    readonly results: number;\n} | {\n    readonly type: 'search_failed';\n    readonly query: string;\n    readonly reason: string;\n} | {\n    readonly type: 'read';\n    readonly url: string;\n    readonly passages: number;\n} | {\n    readonly type: 'read_failed';\n    readonly url: string;\n    readonly reason: string;\n} | {\n    readonly type: 'writing';\n    readonly passages: number;\n};",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ResearchReadSource": {
+          "tier": "stable",
+          "declaration": "type ResearchReadSource = (url: string, signal: AbortSignal) => Promise<ResearchPage>;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#ResearchPage"],
+          "internals": {
+            "dist/tools.d.ts#ResearchPage": "interface ResearchPage {\n    readonly text: string;\n    readonly title?: string;\n}"
+          }
+        },
+        "ResearchSection": {
+          "tier": "stable",
+          "declaration": "interface ResearchSection {\n    readonly heading: string;\n    readonly claims: readonly ResearchClaim[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#ResearchClaim"],
+          "internals": {
+            "dist/tools.d.ts#ResearchClaim": "interface ResearchClaim {\n    readonly text: string;\n    readonly sourceIds: readonly number[];\n    readonly evidence: readonly {\n        readonly sourceId: number;\n        readonly quote: string;\n    }[];\n}"
+          }
+        },
+        "ResearchSource": {
+          "tier": "stable",
+          "declaration": "interface ResearchSource {\n    readonly id: number;\n    readonly url: string;\n    readonly title: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ResearchSourceError": {
+          "tier": "stable",
+          "declaration": "declare class ResearchSourceError extends LoopZeroAgentError {\n    readonly name = \"ResearchSourceError\";\n    readonly url: string;\n    constructor(url: string, detail: string, options?: {\n        cause?: unknown;\n        isRetryable?: boolean;\n    });\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ResearchStopReason": {
+          "tier": "stable",
+          "declaration": "type ResearchStopReason = 'searches' | 'sources' | 'time';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ResearchUsage": {
+          "tier": "stable",
+          "declaration": "interface ResearchUsage {\n    readonly searches: number;\n    readonly sourcesRead: number;\n    readonly sourcesFailed: number;\n    readonly passagesRejected: number;\n    readonly claimsDropped: number;\n    readonly elapsedMs: number;\n    readonly stoppedBy: readonly ResearchStopReason[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#ResearchStopReason"],
+          "internals": {
+            "dist/tools.d.ts#ResearchStopReason": "type ResearchStopReason = 'searches' | 'sources' | 'time';"
+          }
+        },
         "ResolveAndScreenOptions": {
           "tier": "stable",
           "declaration": "interface ResolveAndScreenOptions {\n    lookup?: LookupFn;\n}",
@@ -27198,6 +28359,16 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "ResolvedResearchBudget": {
+          "tier": "stable",
+          "declaration": "type ResolvedResearchBudget = Required<ResearchBudget>;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#ResearchBudget"],
+          "internals": {
+            "dist/tools.d.ts#ResearchBudget": "interface ResearchBudget {\n    readonly maxSubQuestions?: number;\n    readonly maxSearches?: number;\n    readonly maxSources?: number;\n    readonly maxDurationMs?: number;\n    readonly resultsPerSearch?: number;\n    readonly maxCharsPerSource?: number;\n}"
+          }
         },
         "ResolvedWebSearch": {
           "tier": "stable",
@@ -27221,6 +28392,14 @@
           "tier": "stable",
           "declaration": "type RunResult = {\n    ok: true;\n    text: string;\n} | {\n    ok: false;\n    error: string;\n};",
           "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SKILL_WRITE_TOOL": {
+          "tier": "stable",
+          "declaration": "SKILL_WRITE_TOOL = \"skill_write\"",
+          "runtime": true,
           "deprecatedSince": null,
           "references": [],
           "internals": {}
@@ -27292,6 +28471,54 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "SkillDraft": {
+          "tier": "stable",
+          "declaration": "interface SkillDraft {\n    readonly name: string;\n    readonly description: string;\n    readonly instructions: string;\n    readonly example: string;\n    readonly expect: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SkillShelf": {
+          "tier": "stable",
+          "declaration": "interface SkillShelf {\n    readonly exists: (name: string) => boolean;\n    readonly owns: (name: string) => boolean;\n    readonly put: (draft: SkillDraft) => void;\n    readonly remove: (name: string) => void;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#SkillDraft"],
+          "internals": {
+            "dist/tools.d.ts#SkillDraft": "interface SkillDraft {\n    readonly name: string;\n    readonly description: string;\n    readonly instructions: string;\n    readonly example: string;\n    readonly expect: string;\n}"
+          }
+        },
+        "SkillState": {
+          "tier": "stable",
+          "declaration": "type SkillState = 'inactive' | 'active';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SkillWorkshop": {
+          "tier": "stable",
+          "declaration": "declare class SkillWorkshop {\n    private readonly runExample;\n    private readonly shelf;\n    private readonly states;\n    constructor(runExample: ExampleRunner, shelf: SkillShelf);\n    author(draft: SkillDraft): Promise<AuthoredSkill>;\n    status(name: string): AuthoredSkill | undefined;\n    private refusal;\n    private record;\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#AuthoredSkill",
+            "dist/tools.d.ts#ExampleResult",
+            "dist/tools.d.ts#ExampleRunner",
+            "dist/tools.d.ts#SkillDraft",
+            "dist/tools.d.ts#SkillShelf",
+            "dist/tools.d.ts#SkillState"
+          ],
+          "internals": {
+            "dist/tools.d.ts#AuthoredSkill": "interface AuthoredSkill {\n    readonly name: string;\n    readonly state: SkillState;\n    readonly reason?: string;\n}",
+            "dist/tools.d.ts#ExampleResult": "interface ExampleResult {\n    readonly passed: boolean;\n    readonly output?: string;\n}",
+            "dist/tools.d.ts#ExampleRunner": "type ExampleRunner = (draft: SkillDraft) => Promise<ExampleResult>;",
+            "dist/tools.d.ts#SkillDraft": "interface SkillDraft {\n    readonly name: string;\n    readonly description: string;\n    readonly instructions: string;\n    readonly example: string;\n    readonly expect: string;\n}",
+            "dist/tools.d.ts#SkillShelf": "interface SkillShelf {\n    readonly exists: (name: string) => boolean;\n    readonly owns: (name: string) => boolean;\n    readonly put: (draft: SkillDraft) => void;\n    readonly remove: (name: string) => void;\n}",
+            "dist/tools.d.ts#SkillState": "type SkillState = 'inactive' | 'active';"
+          }
         },
         "SqlPool": {
           "tier": "stable",
@@ -27489,6 +28716,14 @@
             "dist/tools.d.ts#ScheduledRunAgent": "interface ScheduledRunAgent {\n    send(message: string, options?: SdkSendOptions): Promise<{\n        stream?: () => AsyncIterable<unknown>;\n        wait: () => Promise<{\n            status?: string;\n            result?: string;\n            error?: {\n                message?: string;\n                code?: string;\n            };\n        }>;\n    }>;\n}"
           }
         },
+        "assistantSkills": {
+          "tier": "stable",
+          "declaration": "declare function assistantSkills(): InlineSkill[];",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "buildEnvContext": {
           "tier": "stable",
           "declaration": "declare function buildEnvContext(cwd: string, opts?: EnvContextOptions): string;",
@@ -27569,9 +28804,45 @@
           "references": [],
           "internals": {}
         },
+        "createDeepResearchTool": {
+          "tier": "stable",
+          "declaration": "declare function createDeepResearchTool(options: CreateDeepResearchToolOptions): CustomTool;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#CreateDeepResearchToolOptions",
+            "dist/tools.d.ts#DeepResearchReport",
+            "dist/tools.d.ts#DeepResearchRunOutcome",
+            "dist/tools.d.ts#ResearchBudget",
+            "dist/tools.d.ts#ResearchClaim",
+            "dist/tools.d.ts#ResearchGenerate",
+            "dist/tools.d.ts#ResearchPage",
+            "dist/tools.d.ts#ResearchProgress",
+            "dist/tools.d.ts#ResearchReadSource",
+            "dist/tools.d.ts#ResearchSection",
+            "dist/tools.d.ts#ResearchSource",
+            "dist/tools.d.ts#ResearchStopReason",
+            "dist/tools.d.ts#ResearchUsage"
+          ],
+          "internals": {
+            "dist/tools.d.ts#CreateDeepResearchToolOptions": "interface CreateDeepResearchToolOptions {\n    readonly search: WebSearchCallback;\n    readonly readSource: ResearchReadSource;\n    readonly generate: ResearchGenerate;\n    readonly budget?: ResearchBudget;\n    readonly maxConcurrentRuns?: number;\n    readonly onRunEnd?: (outcome: DeepResearchRunOutcome) => void;\n    readonly onProgress?: (event: ResearchProgress) => void;\n    readonly name?: string;\n}",
+            "dist/tools.d.ts#DeepResearchReport": "interface DeepResearchReport {\n    readonly question: string;\n    readonly subQuestions: readonly string[];\n    readonly summary: readonly ResearchClaim[];\n    readonly sections: readonly ResearchSection[];\n    readonly gaps: readonly string[];\n    readonly sources: readonly ResearchSource[];\n    readonly markdown: string;\n    readonly usage: ResearchUsage;\n}",
+            "dist/tools.d.ts#DeepResearchRunOutcome": "type DeepResearchRunOutcome = {\n    readonly status: 'completed';\n    readonly usage: DeepResearchReport['usage'];\n    readonly sources: number;\n} | {\n    readonly status: 'failed';\n    readonly code: string;\n    readonly error: string;\n};",
+            "dist/tools.d.ts#ResearchBudget": "interface ResearchBudget {\n    readonly maxSubQuestions?: number;\n    readonly maxSearches?: number;\n    readonly maxSources?: number;\n    readonly maxDurationMs?: number;\n    readonly resultsPerSearch?: number;\n    readonly maxCharsPerSource?: number;\n}",
+            "dist/tools.d.ts#ResearchClaim": "interface ResearchClaim {\n    readonly text: string;\n    readonly sourceIds: readonly number[];\n    readonly evidence: readonly {\n        readonly sourceId: number;\n        readonly quote: string;\n    }[];\n}",
+            "dist/tools.d.ts#ResearchGenerate": "type ResearchGenerate = (prompt: string, schema: z.ZodType, signal?: AbortSignal) => Promise<unknown>;",
+            "dist/tools.d.ts#ResearchPage": "interface ResearchPage {\n    readonly text: string;\n    readonly title?: string;\n}",
+            "dist/tools.d.ts#ResearchProgress": "type ResearchProgress = {\n    readonly type: 'planned';\n    readonly subQuestions: readonly string[];\n} | {\n    readonly type: 'searched';\n    readonly query: string;\n    readonly results: number;\n} | {\n    readonly type: 'search_failed';\n    readonly query: string;\n    readonly reason: string;\n} | {\n    readonly type: 'read';\n    readonly url: string;\n    readonly passages: number;\n} | {\n    readonly type: 'read_failed';\n    readonly url: string;\n    readonly reason: string;\n} | {\n    readonly type: 'writing';\n    readonly passages: number;\n};",
+            "dist/tools.d.ts#ResearchReadSource": "type ResearchReadSource = (url: string, signal: AbortSignal) => Promise<ResearchPage>;",
+            "dist/tools.d.ts#ResearchSection": "interface ResearchSection {\n    readonly heading: string;\n    readonly claims: readonly ResearchClaim[];\n}",
+            "dist/tools.d.ts#ResearchSource": "interface ResearchSource {\n    readonly id: number;\n    readonly url: string;\n    readonly title: string;\n}",
+            "dist/tools.d.ts#ResearchStopReason": "type ResearchStopReason = 'searches' | 'sources' | 'time';",
+            "dist/tools.d.ts#ResearchUsage": "interface ResearchUsage {\n    readonly searches: number;\n    readonly sourcesRead: number;\n    readonly sourcesFailed: number;\n    readonly passagesRejected: number;\n    readonly claimsDropped: number;\n    readonly elapsedMs: number;\n    readonly stoppedBy: readonly ResearchStopReason[];\n}"
+          }
+        },
         "createDelegateAllTool": {
           "tier": "stable",
-          "declaration": "declare function createDelegateAllTool(options: CreateDelegateAllToolOptions): _loopzero_sdk.CustomTool;",
+          "declaration": "declare function createDelegateAllTool(options: CreateDelegateAllToolOptions): loopzero_sdk.CustomTool;",
           "runtime": true,
           "deprecatedSince": null,
           "references": [
@@ -27671,7 +28942,7 @@
         },
         "createDelegateTool": {
           "tier": "stable",
-          "declaration": "declare function createDelegateTool(options: CreateDelegateToolOptions): _loopzero_sdk.CustomTool;",
+          "declaration": "declare function createDelegateTool(options: CreateDelegateToolOptions): loopzero_sdk.CustomTool;",
           "runtime": true,
           "deprecatedSince": null,
           "references": [
@@ -27839,6 +29110,96 @@
             "dist/tools.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    createdAt: number;\n}"
           }
         },
+        "createKnowledgeStore": {
+          "tier": "stable",
+          "declaration": "declare function createKnowledgeStore(filePath: string, options?: CreateKnowledgeStoreOptions): KnowledgeStore;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS",
+            "dist/tools.d.ts#CommitmentDirection",
+            "dist/tools.d.ts#CreateKnowledgeStoreOptions",
+            "dist/tools.d.ts#EntityProfile",
+            "dist/tools.d.ts#EntityRef",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeCommitment",
+            "dist/tools.d.ts#KnowledgeEntity",
+            "dist/tools.d.ts#KnowledgeEntityKind",
+            "dist/tools.d.ts#KnowledgeFact",
+            "dist/tools.d.ts#KnowledgeSource",
+            "dist/tools.d.ts#KnowledgeStore",
+            "dist/tools.d.ts#OpenCommitmentFilter",
+            "dist/tools.d.ts#RecordCommitmentInput",
+            "dist/tools.d.ts#RecordFactInput",
+            "dist/tools.d.ts#RecordedCommitment",
+            "dist/tools.d.ts#RecordedFact"
+          ],
+          "internals": {
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
+            "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
+            "dist/tools.d.ts#CreateKnowledgeStoreOptions": "interface CreateKnowledgeStoreOptions {\n    readonly now?: () => number;\n}",
+            "dist/tools.d.ts#EntityProfile": "interface EntityProfile {\n    readonly entity: KnowledgeEntity;\n    readonly facts: readonly KnowledgeFact[];\n    readonly openCommitments: readonly KnowledgeCommitment[];\n}",
+            "dist/tools.d.ts#EntityRef": "type EntityRef = {\n    readonly id: string;\n} | {\n    readonly name: string;\n    readonly kind?: KnowledgeEntityKind;\n    readonly aliases?: readonly string[];\n};",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
+            "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
+            "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};",
+            "dist/tools.d.ts#KnowledgeStore": "interface KnowledgeStore {\n    entities(): KnowledgeEntity[];\n    entity(id: string): KnowledgeEntity | undefined;\n    findEntities(query: string, kind?: KnowledgeEntityKind): KnowledgeEntity[];\n    profile(entityId: string): EntityProfile;\n    openCommitments(filter?: OpenCommitmentFilter): KnowledgeCommitment[];\n    recordFact(input: RecordFactInput): Promise<RecordedFact>;\n    recordCommitment(input: RecordCommitmentInput): Promise<RecordedCommitment>;\n    completeCommitment(id: string, options?: {\n        readonly note?: string;\n    }): Promise<KnowledgeCommitment>;\n}",
+            "dist/tools.d.ts#OpenCommitmentFilter": "interface OpenCommitmentFilter {\n    readonly entityId?: string;\n    readonly direction?: CommitmentDirection;\n}",
+            "dist/tools.d.ts#RecordCommitmentInput": "interface RecordCommitmentInput {\n    readonly entity: EntityRef;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly source: KnowledgeSource;\n}",
+            "dist/tools.d.ts#RecordFactInput": "interface RecordFactInput {\n    readonly entity: EntityRef;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly supersedes?: string;\n}",
+            "dist/tools.d.ts#RecordedCommitment": "interface RecordedCommitment {\n    readonly entity: KnowledgeEntity;\n    readonly commitment: KnowledgeCommitment;\n    readonly entityCreated: boolean;\n}",
+            "dist/tools.d.ts#RecordedFact": "interface RecordedFact {\n    readonly entity: KnowledgeEntity;\n    readonly fact: KnowledgeFact;\n    readonly entityCreated: boolean;\n}"
+          }
+        },
+        "createKnowledgeTools": {
+          "tier": "stable",
+          "declaration": "declare function createKnowledgeTools(options: CreateKnowledgeToolsOptions): CustomTool[];",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS",
+            "dist/tools.d.ts#CommitmentDirection",
+            "dist/tools.d.ts#CreateKnowledgeToolsOptions",
+            "dist/tools.d.ts#EntityProfile",
+            "dist/tools.d.ts#EntityRef",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeCommitment",
+            "dist/tools.d.ts#KnowledgeEntity",
+            "dist/tools.d.ts#KnowledgeEntityKind",
+            "dist/tools.d.ts#KnowledgeFact",
+            "dist/tools.d.ts#KnowledgeSource",
+            "dist/tools.d.ts#KnowledgeStore",
+            "dist/tools.d.ts#KnowledgeToolContext",
+            "dist/tools.d.ts#OpenCommitmentFilter",
+            "dist/tools.d.ts#RecordCommitmentInput",
+            "dist/tools.d.ts#RecordFactInput",
+            "dist/tools.d.ts#RecordedCommitment",
+            "dist/tools.d.ts#RecordedFact"
+          ],
+          "internals": {
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
+            "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
+            "dist/tools.d.ts#CreateKnowledgeToolsOptions": "interface CreateKnowledgeToolsOptions {\n    readonly store: KnowledgeStore;\n    readonly conversationId?: (ctx: KnowledgeToolContext | undefined) => string | undefined;\n    readonly maxLookupResults?: number;\n}",
+            "dist/tools.d.ts#EntityProfile": "interface EntityProfile {\n    readonly entity: KnowledgeEntity;\n    readonly facts: readonly KnowledgeFact[];\n    readonly openCommitments: readonly KnowledgeCommitment[];\n}",
+            "dist/tools.d.ts#EntityRef": "type EntityRef = {\n    readonly id: string;\n} | {\n    readonly name: string;\n    readonly kind?: KnowledgeEntityKind;\n    readonly aliases?: readonly string[];\n};",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
+            "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
+            "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};",
+            "dist/tools.d.ts#KnowledgeStore": "interface KnowledgeStore {\n    entities(): KnowledgeEntity[];\n    entity(id: string): KnowledgeEntity | undefined;\n    findEntities(query: string, kind?: KnowledgeEntityKind): KnowledgeEntity[];\n    profile(entityId: string): EntityProfile;\n    openCommitments(filter?: OpenCommitmentFilter): KnowledgeCommitment[];\n    recordFact(input: RecordFactInput): Promise<RecordedFact>;\n    recordCommitment(input: RecordCommitmentInput): Promise<RecordedCommitment>;\n    completeCommitment(id: string, options?: {\n        readonly note?: string;\n    }): Promise<KnowledgeCommitment>;\n}",
+            "dist/tools.d.ts#KnowledgeToolContext": "interface KnowledgeToolContext {\n    readonly threadId?: string;\n}",
+            "dist/tools.d.ts#OpenCommitmentFilter": "interface OpenCommitmentFilter {\n    readonly entityId?: string;\n    readonly direction?: CommitmentDirection;\n}",
+            "dist/tools.d.ts#RecordCommitmentInput": "interface RecordCommitmentInput {\n    readonly entity: EntityRef;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly source: KnowledgeSource;\n}",
+            "dist/tools.d.ts#RecordFactInput": "interface RecordFactInput {\n    readonly entity: EntityRef;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly supersedes?: string;\n}",
+            "dist/tools.d.ts#RecordedCommitment": "interface RecordedCommitment {\n    readonly entity: KnowledgeEntity;\n    readonly commitment: KnowledgeCommitment;\n    readonly entityCreated: boolean;\n}",
+            "dist/tools.d.ts#RecordedFact": "interface RecordedFact {\n    readonly entity: KnowledgeEntity;\n    readonly fact: KnowledgeFact;\n    readonly entityCreated: boolean;\n}"
+          }
+        },
         "createListDirTool": {
           "tier": "stable",
           "declaration": "declare function createListDirTool(opts: CreateListDirToolOptions): CustomTool;",
@@ -27846,6 +29207,20 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "createLlmTaskTool": {
+          "tier": "stable",
+          "declaration": "declare function createLlmTaskTool(options: CreateLlmTaskToolOptions): {\n    name: string;\n    description: string;\n    inputSchema: z.ZodObject<{\n        prompt: z.ZodString;\n        input: z.ZodOptional<z.ZodUnknown>;\n        schema: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>;\n    }, z.core.$strip>;\n    handler: (raw: unknown) => Promise<string>;\n};",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#CreateLlmTaskToolOptions",
+            "dist/tools.d.ts#LlmTaskGenerate"
+          ],
+          "internals": {
+            "dist/tools.d.ts#CreateLlmTaskToolOptions": "interface CreateLlmTaskToolOptions {\n    readonly generate: LlmTaskGenerate;\n    readonly maxPromptChars?: number;\n    readonly name?: string;\n}",
+            "dist/tools.d.ts#LlmTaskGenerate": "type LlmTaskGenerate = (prompt: string, schema: z.ZodType) => Promise<unknown>;"
+          }
         },
         "createPlanModeTool": {
           "tier": "stable",
@@ -28045,6 +29420,22 @@
           "references": [],
           "internals": {}
         },
+        "createWebSourceReader": {
+          "tier": "stable",
+          "declaration": "declare function createWebSourceReader(options?: CreateWebSourceReaderOptions): ResearchReadSource;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#CreateWebSourceReaderOptions",
+            "dist/tools.d.ts#ResearchPage",
+            "dist/tools.d.ts#ResearchReadSource"
+          ],
+          "internals": {
+            "dist/tools.d.ts#CreateWebSourceReaderOptions": "interface CreateWebSourceReaderOptions {\n    readonly fetchImpl?: typeof fetch;\n    readonly lookup?: ScreenedFetchOptions['lookup'];\n    readonly maxBytes?: number;\n}",
+            "dist/tools.d.ts#ResearchPage": "interface ResearchPage {\n    readonly text: string;\n    readonly title?: string;\n}",
+            "dist/tools.d.ts#ResearchReadSource": "type ResearchReadSource = (url: string, signal: AbortSignal) => Promise<ResearchPage>;"
+          }
+        },
         "createWriteFileTool": {
           "tier": "stable",
           "declaration": "declare function createWriteFileTool(opts: CreateWriteFileToolOptions): CustomTool;",
@@ -28117,6 +29508,16 @@
           "references": [],
           "internals": {}
         },
+        "htmlToPage": {
+          "tier": "stable",
+          "declaration": "declare function htmlToPage(html: string): ResearchPage;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#ResearchPage"],
+          "internals": {
+            "dist/tools.d.ts#ResearchPage": "interface ResearchPage {\n    readonly text: string;\n    readonly title?: string;\n}"
+          }
+        },
         "injectGuidance": {
           "tier": "stable",
           "declaration": "declare function injectGuidance(handlerOutput: string, guidance: ToolGuidanceMap): string;",
@@ -28141,6 +29542,38 @@
           "references": [],
           "internals": {}
         },
+        "learnPrompt": {
+          "tier": "stable",
+          "declaration": "declare function learnPrompt(what: string): string;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "modelExampleRunner": {
+          "tier": "stable",
+          "declaration": "declare function modelExampleRunner(ask: (prompt: string) => Promise<string>): ExampleRunner;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#ExampleResult",
+            "dist/tools.d.ts#ExampleRunner",
+            "dist/tools.d.ts#SkillDraft"
+          ],
+          "internals": {
+            "dist/tools.d.ts#ExampleResult": "interface ExampleResult {\n    readonly passed: boolean;\n    readonly output?: string;\n}",
+            "dist/tools.d.ts#ExampleRunner": "type ExampleRunner = (draft: SkillDraft) => Promise<ExampleResult>;",
+            "dist/tools.d.ts#SkillDraft": "interface SkillDraft {\n    readonly name: string;\n    readonly description: string;\n    readonly instructions: string;\n    readonly example: string;\n    readonly expect: string;\n}"
+          }
+        },
+        "readImageFile": {
+          "tier": "stable",
+          "declaration": "declare function readImageFile(path: string, options?: {\n    maxBytes?: number;\n}): ReadImageResult;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "readXwdHeader": {
           "tier": "stable",
           "declaration": "declare function readXwdHeader(bytes: Uint8Array, path: string): XwdHeader;",
@@ -28148,6 +29581,28 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "renderResearchMarkdown": {
+          "tier": "stable",
+          "declaration": "declare function renderResearchMarkdown(report: Omit<DeepResearchReport, 'markdown'>): string;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#DeepResearchReport",
+            "dist/tools.d.ts#ResearchClaim",
+            "dist/tools.d.ts#ResearchSection",
+            "dist/tools.d.ts#ResearchSource",
+            "dist/tools.d.ts#ResearchStopReason",
+            "dist/tools.d.ts#ResearchUsage"
+          ],
+          "internals": {
+            "dist/tools.d.ts#DeepResearchReport": "interface DeepResearchReport {\n    readonly question: string;\n    readonly subQuestions: readonly string[];\n    readonly summary: readonly ResearchClaim[];\n    readonly sections: readonly ResearchSection[];\n    readonly gaps: readonly string[];\n    readonly sources: readonly ResearchSource[];\n    readonly markdown: string;\n    readonly usage: ResearchUsage;\n}",
+            "dist/tools.d.ts#ResearchClaim": "interface ResearchClaim {\n    readonly text: string;\n    readonly sourceIds: readonly number[];\n    readonly evidence: readonly {\n        readonly sourceId: number;\n        readonly quote: string;\n    }[];\n}",
+            "dist/tools.d.ts#ResearchSection": "interface ResearchSection {\n    readonly heading: string;\n    readonly claims: readonly ResearchClaim[];\n}",
+            "dist/tools.d.ts#ResearchSource": "interface ResearchSource {\n    readonly id: number;\n    readonly url: string;\n    readonly title: string;\n}",
+            "dist/tools.d.ts#ResearchStopReason": "type ResearchStopReason = 'searches' | 'sources' | 'time';",
+            "dist/tools.d.ts#ResearchUsage": "interface ResearchUsage {\n    readonly searches: number;\n    readonly sourcesRead: number;\n    readonly sourcesFailed: number;\n    readonly passagesRejected: number;\n    readonly claimsDropped: number;\n    readonly elapsedMs: number;\n    readonly stoppedBy: readonly ResearchStopReason[];\n}"
+          }
         },
         "renderToolList": {
           "tier": "stable",
@@ -28173,6 +29628,20 @@
           "references": [],
           "internals": {}
         },
+        "resolveResearchBudget": {
+          "tier": "stable",
+          "declaration": "declare function resolveResearchBudget(budget?: ResearchBudget): ResolvedResearchBudget;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#ResearchBudget",
+            "dist/tools.d.ts#ResolvedResearchBudget"
+          ],
+          "internals": {
+            "dist/tools.d.ts#ResearchBudget": "interface ResearchBudget {\n    readonly maxSubQuestions?: number;\n    readonly maxSearches?: number;\n    readonly maxSources?: number;\n    readonly maxDurationMs?: number;\n    readonly resultsPerSearch?: number;\n    readonly maxCharsPerSource?: number;\n}",
+            "dist/tools.d.ts#ResolvedResearchBudget": "type ResolvedResearchBudget = Required<ResearchBudget>;"
+          }
+        },
         "resolveWebSearchAdapter": {
           "tier": "stable",
           "declaration": "declare function resolveWebSearchAdapter(env: Env, options?: {\n    fetchImpl?: typeof fetch;\n}): ResolvedWebSearch;",
@@ -28181,6 +29650,40 @@
           "references": [],
           "internals": {}
         },
+        "runDeepResearch": {
+          "tier": "stable",
+          "declaration": "declare function runDeepResearch(options: DeepResearchOptions): Promise<DeepResearchReport>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#DeepResearchOptions",
+            "dist/tools.d.ts#DeepResearchReport",
+            "dist/tools.d.ts#ResearchBudget",
+            "dist/tools.d.ts#ResearchClaim",
+            "dist/tools.d.ts#ResearchGenerate",
+            "dist/tools.d.ts#ResearchPage",
+            "dist/tools.d.ts#ResearchProgress",
+            "dist/tools.d.ts#ResearchReadSource",
+            "dist/tools.d.ts#ResearchSection",
+            "dist/tools.d.ts#ResearchSource",
+            "dist/tools.d.ts#ResearchStopReason",
+            "dist/tools.d.ts#ResearchUsage"
+          ],
+          "internals": {
+            "dist/tools.d.ts#DeepResearchOptions": "interface DeepResearchOptions {\n    readonly question: string;\n    readonly search: WebSearchCallback;\n    readonly readSource: ResearchReadSource;\n    readonly generate: ResearchGenerate;\n    readonly budget?: ResearchBudget;\n    readonly signal?: AbortSignal;\n    readonly onProgress?: (event: ResearchProgress) => void;\n    readonly now?: () => number;\n}",
+            "dist/tools.d.ts#DeepResearchReport": "interface DeepResearchReport {\n    readonly question: string;\n    readonly subQuestions: readonly string[];\n    readonly summary: readonly ResearchClaim[];\n    readonly sections: readonly ResearchSection[];\n    readonly gaps: readonly string[];\n    readonly sources: readonly ResearchSource[];\n    readonly markdown: string;\n    readonly usage: ResearchUsage;\n}",
+            "dist/tools.d.ts#ResearchBudget": "interface ResearchBudget {\n    readonly maxSubQuestions?: number;\n    readonly maxSearches?: number;\n    readonly maxSources?: number;\n    readonly maxDurationMs?: number;\n    readonly resultsPerSearch?: number;\n    readonly maxCharsPerSource?: number;\n}",
+            "dist/tools.d.ts#ResearchClaim": "interface ResearchClaim {\n    readonly text: string;\n    readonly sourceIds: readonly number[];\n    readonly evidence: readonly {\n        readonly sourceId: number;\n        readonly quote: string;\n    }[];\n}",
+            "dist/tools.d.ts#ResearchGenerate": "type ResearchGenerate = (prompt: string, schema: z.ZodType, signal?: AbortSignal) => Promise<unknown>;",
+            "dist/tools.d.ts#ResearchPage": "interface ResearchPage {\n    readonly text: string;\n    readonly title?: string;\n}",
+            "dist/tools.d.ts#ResearchProgress": "type ResearchProgress = {\n    readonly type: 'planned';\n    readonly subQuestions: readonly string[];\n} | {\n    readonly type: 'searched';\n    readonly query: string;\n    readonly results: number;\n} | {\n    readonly type: 'search_failed';\n    readonly query: string;\n    readonly reason: string;\n} | {\n    readonly type: 'read';\n    readonly url: string;\n    readonly passages: number;\n} | {\n    readonly type: 'read_failed';\n    readonly url: string;\n    readonly reason: string;\n} | {\n    readonly type: 'writing';\n    readonly passages: number;\n};",
+            "dist/tools.d.ts#ResearchReadSource": "type ResearchReadSource = (url: string, signal: AbortSignal) => Promise<ResearchPage>;",
+            "dist/tools.d.ts#ResearchSection": "interface ResearchSection {\n    readonly heading: string;\n    readonly claims: readonly ResearchClaim[];\n}",
+            "dist/tools.d.ts#ResearchSource": "interface ResearchSource {\n    readonly id: number;\n    readonly url: string;\n    readonly title: string;\n}",
+            "dist/tools.d.ts#ResearchStopReason": "type ResearchStopReason = 'searches' | 'sources' | 'time';",
+            "dist/tools.d.ts#ResearchUsage": "interface ResearchUsage {\n    readonly searches: number;\n    readonly sourcesRead: number;\n    readonly sourcesFailed: number;\n    readonly passagesRejected: number;\n    readonly claimsDropped: number;\n    readonly elapsedMs: number;\n    readonly stoppedBy: readonly ResearchStopReason[];\n}"
+          }
+        },
         "screenedFetch": {
           "tier": "stable",
           "declaration": "declare function screenedFetch(url: string, options?: ScreenedFetchOptions): Promise<Response>;",
@@ -28188,6 +29691,41 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "skillShelf": {
+          "tier": "stable",
+          "declaration": "declare function skillShelf(skillsDir: string): SkillShelf;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#SkillDraft", "dist/tools.d.ts#SkillShelf"],
+          "internals": {
+            "dist/tools.d.ts#SkillDraft": "interface SkillDraft {\n    readonly name: string;\n    readonly description: string;\n    readonly instructions: string;\n    readonly example: string;\n    readonly expect: string;\n}",
+            "dist/tools.d.ts#SkillShelf": "interface SkillShelf {\n    readonly exists: (name: string) => boolean;\n    readonly owns: (name: string) => boolean;\n    readonly put: (draft: SkillDraft) => void;\n    readonly remove: (name: string) => void;\n}"
+          }
+        },
+        "skillWriteTool": {
+          "tier": "stable",
+          "declaration": "declare function skillWriteTool(workshop: SkillWorkshop, onKept?: (name: string) => void): CustomTool;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#AuthoredSkill",
+            "dist/tools.d.ts#ExampleResult",
+            "dist/tools.d.ts#ExampleRunner",
+            "dist/tools.d.ts#SkillDraft",
+            "dist/tools.d.ts#SkillShelf",
+            "dist/tools.d.ts#SkillState",
+            "dist/tools.d.ts#SkillWorkshop"
+          ],
+          "internals": {
+            "dist/tools.d.ts#AuthoredSkill": "interface AuthoredSkill {\n    readonly name: string;\n    readonly state: SkillState;\n    readonly reason?: string;\n}",
+            "dist/tools.d.ts#ExampleResult": "interface ExampleResult {\n    readonly passed: boolean;\n    readonly output?: string;\n}",
+            "dist/tools.d.ts#ExampleRunner": "type ExampleRunner = (draft: SkillDraft) => Promise<ExampleResult>;",
+            "dist/tools.d.ts#SkillDraft": "interface SkillDraft {\n    readonly name: string;\n    readonly description: string;\n    readonly instructions: string;\n    readonly example: string;\n    readonly expect: string;\n}",
+            "dist/tools.d.ts#SkillShelf": "interface SkillShelf {\n    readonly exists: (name: string) => boolean;\n    readonly owns: (name: string) => boolean;\n    readonly put: (draft: SkillDraft) => void;\n    readonly remove: (name: string) => void;\n}",
+            "dist/tools.d.ts#SkillState": "type SkillState = 'inactive' | 'active';",
+            "dist/tools.d.ts#SkillWorkshop": "declare class SkillWorkshop {\n    private readonly runExample;\n    private readonly shelf;\n    private readonly states;\n    constructor(runExample: ExampleRunner, shelf: SkillShelf);\n    author(draft: SkillDraft): Promise<AuthoredSkill>;\n    status(name: string): AuthoredSkill | undefined;\n    private refusal;\n    private record;\n}"
+          }
         },
         "todoItemsToPlanNodes": {
           "tier": "stable",

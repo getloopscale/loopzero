@@ -26,6 +26,8 @@ export interface ChannelHookOptions {
   /** Resumes a suspended user workflow run: `/approve <token>`, `/deny <token>`; absent: no such command. */
   readonly workflowResume?: (token: string, approved: boolean) => Promise<string | undefined>
   readonly execApproval?: { readonly hook: GatewayHook; hasPending(event: MessageEvent): boolean }
+  /** Senders an owner allowed with `/allowlist add`; absent: only `LOOPCLAW_ALLOWLIST` and pairing admit others. */
+  readonly runtimeAllowed?: { list(): readonly string[]; readonly revision: number }
 }
 
 /** The hooks of one assistant in the places `createChannelAssistant` gives them: before the policy, the policy, after it, and help. */
@@ -43,7 +45,7 @@ export interface ChannelHookParts {
  */
 export function channelHookParts(options: ChannelHookOptions): ChannelHookParts {
   const { policy, pairing, write } = options
-  const access = createOwnerPolicyHook({ policy, ...(options.execApproval === undefined ? {} : { execPending: options.execApproval.hasPending }), ...(pairing === undefined ? {} : { pairing }), write })
+  const access = createOwnerPolicyHook({ policy, ...(options.execApproval === undefined ? {} : { execPending: options.execApproval.hasPending }), ...(pairing === undefined ? {} : { pairing }), ...(options.runtimeAllowed === undefined ? {} : { runtimeAllowed: options.runtimeAllowed }), write })
   const groupActivation = createGroupActivationHook({
     isOwner: (platform, senderId) => isPolicyOwner(policy, platform, senderId),
     mode: policy.groupActivation,

@@ -146,6 +146,13 @@ describe('every registered command has a help line', () => {
       '/mcp',
       '/config',
       '/reasoning',
+      '/fork',
+      '/btw',
+      '/side',
+      '/export',
+      '/loop',
+      '/allowlist',
+      '/fast',
     ]
     expect([...HELP_COMMANDS].sort()).toEqual([...new Set(answered)].sort())
   })

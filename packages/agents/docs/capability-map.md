@@ -11,7 +11,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-1700 export(s) across 30 entry point(s).
+1790 export(s) across 31 entry point(s).
 
 Measured against `loopzero-sdk@0.1.2`.
 
@@ -915,6 +915,45 @@ Measured against `loopzero-sdk@0.1.2`.
 | `SandboxTerminalOptions` | type |
 | `SeccompOptions` | type |
 
+## `loopzero-agents/sandbox-backends`
+
+| Symbol | Kind |
+|---|---|
+| `assertRootlessPodman` | value |
+| `buildSshArgs` | value |
+| `ChildProcess` | value |
+| `DEFAULT_PODMAN_IMAGE` | value |
+| `detectPodman` | value |
+| `detectSsh` | value |
+| `FilesystemBackend` | value |
+| `listPodmanSandboxContainers` | value |
+| `PodmanCommandError` | value |
+| `PodmanSandbox` | value |
+| `probeSshTarget` | value |
+| `REMOTE_EXEC_SCRIPT` | value |
+| `REMOTE_FILESYSTEM_SCRIPT` | value |
+| `REMOTE_WORKDIR_EXIT_CODE` | value |
+| `remoteExecCommand` | value |
+| `removePodmanSandboxContainers` | value |
+| `SSH_FAILURE_EXIT_CODE` | value |
+| `SshFilesystem` | value |
+| `SshSandbox` | value |
+| `validateSshTarget` | value |
+| `withKeepIdUserNamespace` | value |
+| `FileStat` | type |
+| `FilesystemProvider` | type |
+| `PodmanDetection` | type |
+| `PodmanProbeSpawn` | type |
+| `PodmanSandboxConfig` | type |
+| `SpawnOptions` | type |
+| `SshDetection` | type |
+| `SshFilesystemConfig` | type |
+| `SshProbe` | type |
+| `SshSandboxConfig` | type |
+| `SshSpawn` | type |
+| `SshTarget` | type |
+| `WriteFileOptions` | type |
+
 ## `loopzero-agents/persistence`
 
 | Symbol | Kind |
@@ -1249,12 +1288,14 @@ Measured against `loopzero-sdk@0.1.2`.
 | `CatastrophicCommandError` | value |
 | `catastrophicShellReason` | value |
 | `commandDenialReason` | value |
+| `COMMITMENT_DIRECTIONS` | value |
 | `ContextMatchError` | value |
 | `copyJobs` | value |
 | `createApplyPatchTool` | value |
 | `createBraveWebSearchAdapter` | value |
 | `createComputerTool` | value |
 | `createCurrentTimeTool` | value |
+| `createDeepResearchTool` | value |
 | `createDelegateAllTool` | value |
 | `createDelegateTool` | value |
 | `createEditFileTool` | value |
@@ -1265,6 +1306,8 @@ Measured against `loopzero-sdk@0.1.2`.
 | `createImageGenerateTool` | value |
 | `createInteractiveShellTool` | value |
 | `createJobStore` | value |
+| `createKnowledgeStore` | value |
+| `createKnowledgeTools` | value |
 | `createListDirTool` | value |
 | `createLlmTaskTool` | value |
 | `createPlanModeTool` | value |
@@ -1285,13 +1328,19 @@ Measured against `loopzero-sdk@0.1.2`.
 | `createViewImageTool` | value |
 | `createWebFetchTool` | value |
 | `createWebSearchTool` | value |
+| `createWebSourceReader` | value |
 | `createWriteFileTool` | value |
 | `createWriteStdinTool` | value |
+| `DeepResearchCancelledError` | value |
+| `DeepResearchConfigError` | value |
+| `DeepResearchStageError` | value |
+| `DeepResearchTimeoutError` | value |
 | `DEFAULT_MAX_AUDIO_BYTES` | value |
 | `DEFAULT_MAX_GENERATED_IMAGE_BYTES` | value |
 | `DEFAULT_MAX_IMAGE_BYTES` | value |
 | `DEFAULT_MAX_PROMPT_CHARS` | value |
 | `DEFAULT_MAX_TEXT_CHARS` | value |
+| `DEFAULT_RESEARCH_BUDGET` | value |
 | `DEFAULT_TOOL_GUIDANCE` | value |
 | `DelegateToolConfigError` | value |
 | `denyCatastrophicCommands` | value |
@@ -1300,11 +1349,19 @@ Measured against `loopzero-sdk@0.1.2`.
 | `formatDiff` | value |
 | `formatError` | value |
 | `formatFileList` | value |
+| `htmlToPage` | value |
 | `injectGuidance` | value |
 | `isBlockedIp` | value |
 | `isCommandAllowed` | value |
 | `JobCopyError` | value |
 | `JobCopyUnsupportedError` | value |
+| `KNOWLEDGE_ENTITY_KINDS` | value |
+| `KNOWLEDGE_TOOL_NAMES` | value |
+| `KnowledgeConflictError` | value |
+| `KnowledgeError` | value |
+| `KnowledgeInputError` | value |
+| `KnowledgeNotFoundError` | value |
+| `KnowledgeStoreError` | value |
 | `learnPrompt` | value |
 | `modelExampleRunner` | value |
 | `readImageFile` | value |
@@ -1312,10 +1369,14 @@ Measured against `loopzero-sdk@0.1.2`.
 | `readXwdHeader` | value |
 | `ReasoningTools` | value |
 | `RedirectBlockedError` | value |
+| `renderResearchMarkdown` | value |
 | `renderToolList` | value |
 | `replaceUnique` | value |
+| `ResearchSourceError` | value |
 | `resolveAndScreen` | value |
+| `resolveResearchBudget` | value |
 | `resolveWebSearchAdapter` | value |
+| `runDeepResearch` | value |
 | `ScheduleStoreError` | value |
 | `screenedFetch` | value |
 | `SKILL_WRITE_TOOL` | value |
@@ -1336,11 +1397,13 @@ Measured against `loopzero-sdk@0.1.2`.
 | `xwdToPng` | value |
 | `AuthoredSkill` | type |
 | `CommandPolicy` | type |
+| `CommitmentDirection` | type |
 | `ContextMatchReason` | type |
 | `CreateApplyPatchToolOptions` | type |
 | `CreateBraveWebSearchAdapterOptions` | type |
 | `CreateComputerToolOptions` | type |
 | `CreateCurrentTimeToolOptions` | type |
+| `CreateDeepResearchToolOptions` | type |
 | `CreateDelegateAllToolOptions` | type |
 | `CreateDelegateToolOptions` | type |
 | `CreateEditFileToolOptions` | type |
@@ -1350,6 +1413,8 @@ Measured against `loopzero-sdk@0.1.2`.
 | `CreateGlobToolOptions` | type |
 | `CreateImageGenerateToolOptions` | type |
 | `CreateInteractiveShellToolOptions` | type |
+| `CreateKnowledgeStoreOptions` | type |
+| `CreateKnowledgeToolsOptions` | type |
 | `CreateListDirToolOptions` | type |
 | `CreateLlmTaskToolOptions` | type |
 | `CreateReadFileToolOptions` | type |
@@ -1362,10 +1427,16 @@ Measured against `loopzero-sdk@0.1.2`.
 | `CreateViewImageToolOptions` | type |
 | `CreateWebFetchToolOptions` | type |
 | `CreateWebSearchToolOptions` | type |
+| `CreateWebSourceReaderOptions` | type |
 | `CreateWriteFileToolOptions` | type |
+| `DeepResearchOptions` | type |
+| `DeepResearchReport` | type |
+| `DeepResearchRunOutcome` | type |
 | `DelegateRosterEntry` | type |
 | `DeliverPort` | type |
 | `DeliveryResult` | type |
+| `EntityProfile` | type |
+| `EntityRef` | type |
 | `EnvContextOptions` | type |
 | `ExampleResult` | type |
 | `ExampleRunner` | type |
@@ -1374,7 +1445,15 @@ Measured against `loopzero-sdk@0.1.2`.
 | `ImageGenerateCallback` | type |
 | `ImageGenerateResult` | type |
 | `JobStore` | type |
+| `KnowledgeCommitment` | type |
+| `KnowledgeEntity` | type |
+| `KnowledgeEntityKind` | type |
+| `KnowledgeFact` | type |
+| `KnowledgeSource` | type |
+| `KnowledgeStore` | type |
+| `KnowledgeToolContext` | type |
 | `LlmTaskGenerate` | type |
+| `OpenCommitmentFilter` | type |
 | `PlanModeTool` | type |
 | `PlanModeToolOptions` | type |
 | `PlanModeToolWithStore` | type |
@@ -1382,8 +1461,24 @@ Measured against `loopzero-sdk@0.1.2`.
 | `QuestionTool` | type |
 | `QuestionToolOptions` | type |
 | `ReadImageResult` | type |
+| `RecordCommitmentInput` | type |
+| `RecordedCommitment` | type |
+| `RecordedFact` | type |
+| `RecordFactInput` | type |
 | `RepoMapOptions` | type |
+| `ResearchBudget` | type |
+| `ResearchClaim` | type |
+| `ResearchGenerate` | type |
+| `ResearchPage` | type |
+| `ResearchPassage` | type |
+| `ResearchProgress` | type |
+| `ResearchReadSource` | type |
+| `ResearchSection` | type |
+| `ResearchSource` | type |
+| `ResearchStopReason` | type |
+| `ResearchUsage` | type |
 | `ResolveAndScreenOptions` | type |
+| `ResolvedResearchBudget` | type |
 | `ResolvedWebSearch` | type |
 | `RunPort` | type |
 | `RunResult` | type |

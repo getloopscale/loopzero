@@ -7,7 +7,8 @@ import type { DockerRunner } from 'loopzero-agents/sandbox'
 import { UsageError } from '../cli-args.js'
 import { describeError } from '../control-plane/errors.js'
 import { readSandboxBackend } from './sandbox-mode.js'
-import { listInstanceSandboxContainers, recreateSandboxContainers } from './sandbox-containers.js'
+import { dockerEngine, listInstanceSandboxContainers, podmanEngine, recreateSandboxContainers } from './sandbox-containers.js'
+import type { ContainerEngine } from './sandbox-containers.js'
 
 const USAGE = 'loopclaw sandbox: expected list | recreate (--all | --session <id>) [--force]'
 
@@ -42,27 +43,37 @@ export interface SandboxIo {
   readonly isTTY: boolean
   /** Test seam: the `docker` process. */
   readonly docker?: DockerRunner
+  /** Test seam: the `podman` process. */
+  readonly podman?: DockerRunner
+}
+
+/** The engine of a container backend, or undefined for a backend that makes no containers. */
+function engineFor(io: SandboxIo): ContainerEngine | undefined {
+  const backend = readSandboxBackend(io.env)
+  if (backend === 'docker') return dockerEngine(io.docker ?? defaultDockerRunner())
+  if (backend === 'podman') return podmanEngine(io.podman ?? defaultDockerRunner('podman'))
+  return undefined
 }
 
 /** `sandbox list` and `sandbox recreate`: exit 0, or 1 with the reason on stderr. */
 export async function sandboxCommand(args: readonly string[], io: SandboxIo): Promise<number> {
   const action = parseSandbox(args)
-  if (readSandboxBackend(io.env) !== 'docker') {
-    io.stdout.write('loopclaw sandbox: LOOPCLAW_SANDBOX_BACKEND is bwrap; there are no containers to manage\n')
+  const engine = engineFor(io)
+  if (engine === undefined) {
+    io.stdout.write(`loopclaw sandbox: LOOPCLAW_SANDBOX_BACKEND is ${readSandboxBackend(io.env)}; there are no containers to manage\n`)
     return 0
   }
-  const runner = io.docker ?? defaultDockerRunner()
   try {
     if (action.verb === 'list') {
-      const containers = await listInstanceSandboxContainers(runner)
+      const containers = await listInstanceSandboxContainers(engine)
       for (const c of containers) {
-        io.stdout.write(`${c.name}  Status: ${c.status}  Image: ${c.image}  Backend: docker  Session: ${c.session}\n`)
+        io.stdout.write(`${c.name}  Status: ${c.status}  Image: ${c.image}  Backend: ${engine.name}  Session: ${c.session}\n`)
       }
       const running = containers.filter((c) => c.status === 'running').length
       io.stdout.write(`Total: ${containers.length} (${running} running)\n`)
       return 0
     }
-    const result = await recreateSandboxContainers(runner, {
+    const result = await recreateSandboxContainers(engine, {
       ...(action.session === undefined ? {} : { session: action.session }),
       force: action.force,
       confirm: async (running) => {

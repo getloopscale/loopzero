@@ -1,10 +1,18 @@
-import { rmSync, statSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
+import { mkdtempSync, rmSync, statSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join, resolve, sep } from 'node:path'
 
 import type { MessageEvent, OutboundAttachment } from 'loopzero-gateway'
-import { Agent } from 'loopzero-sdk'
-import type { AgentOptions, CustomTool, Plugin, SDKAgent, SessionPool } from 'loopzero-sdk'
+import { Agent, withCwdMutex } from 'loopzero-sdk'
+import type { AgentOptions, CustomTool, Plugin, SDKAgent, SessionMessage, SessionPool } from 'loopzero-sdk'
+import {
+  ConversationError,
+  forkConversation,
+  readConversation,
+  type ForkedConversation,
+  type TranscriptLocation,
+} from 'loopzero-host/chat-commands'
 
 import { platformAuthenticatesSender, senderKey } from '../authorization/policy.js'
 import { OWNER_SCOPE } from '../memory/memory-store.js'
@@ -96,6 +104,23 @@ export function chatSessions(options: ChatSessionsOptions): {
   /** The images `image_generate` made in this message's session since they were last taken (OC-64). */
   readonly images: (event: MessageEvent) => OutboundAttachment[]
   readonly memory: MemoryWiring | undefined
+  /**
+   * The messages of this message's conversation so far, oldest first (`/export`, `/btw`). With
+   * `waitForWrites`, after the session's finished turns have written their records; never pass it
+   * while a turn runs, since it would wait for that turn.
+   */
+  readonly conversation: (event: MessageEvent, options: { readonly waitForWrites: boolean }) => Promise<readonly SessionMessage[]>
+  /**
+   * `/fork`: the session moves to its next generation, which opens with a copy of the conversation
+   * so far; the conversation it leaves is only read. `ConversationError` (`no_history`) when there
+   * is nothing to fork yet.
+   */
+  readonly fork: (event: MessageEvent) => Promise<ForkedConversation>
+  /**
+   * `/btw`: answer `prompt` on a fresh agent with the session's persona and model, no tool and a
+   * private transcript removed afterwards, so nothing joins the session and a running turn goes on.
+   */
+  readonly askAside: (event: MessageEvent, prompt: string) => Promise<string>
 } {
   const settings = options.sessionSettings ?? readSessionSettings(options.env, statSync)
   const agentRouter = readAgentRouter(options.env, settings.workspace)
@@ -197,6 +222,23 @@ export function chatSessions(options: ChatSessionsOptions): {
       plugins.length === 0 ? base : { ...base, plugins: [...(base.plugins ?? []), ...plugins] }
     return profiled === undefined ? withPlugins : { ...withPlugins, tools: [...profiled.tools] }
   }
+  // Where each opened agent keeps its transcript. A transient session's directory is a fresh temp one
+  // per opening, so it is known only once the agent opened; a disposed one reads as no message.
+  const locations = new Map<string, TranscriptLocation>()
+  // Forks of transient sessions, held in a temp directory until the fork's agent opens.
+  const staged = new Map<string, TranscriptLocation>()
+  const locationOf = (event: MessageEvent, agentId: string): TranscriptLocation | undefined => {
+    const known = locations.get(agentId)
+    if (known !== undefined || transient) return known
+    const local = optionsFor(event).local
+    return local?.sessionDir === undefined || typeof local.cwd !== 'string'
+      ? undefined
+      : { sessionDir: local.sessionDir, cwd: local.cwd, agentId }
+  }
+  const currentId = (event: MessageEvent): string => {
+    const key = router.resolveAgentId(event)
+    return agentIdFor(key, generations.current(key))
+  }
   const thinking = new Map<string, ThinkingLevel>()
   // Spread after the channel's options, which carry the instance-wide LOOPCLAW_THINKING, so the session's level wins.
   const thinkingExtra = (key: string): AgentOptions & { thinking?: ThinkingLevel } => {
@@ -209,8 +251,20 @@ export function chatSessions(options: ChatSessionsOptions): {
   const openSession = async (id: string, event: MessageEvent): Promise<SessionAgent> => {
     const sessionOptions = optionsFor(event)
     const dir = sessionOptions.local?.sessionDir
+    const cwd = sessionOptions.local?.cwd
     const scope = scopeOf(event, owners)
     await importLegacy(scope)
+    if (dir !== undefined && typeof cwd === 'string') {
+      const here = { sessionDir: dir, cwd, agentId: id }
+      // A fork of a transient session was staged until this agent had a directory of its own.
+      const seed = staged.get(id)
+      if (seed !== undefined) {
+        await forkConversation(seed, here, { sendLock: withCwdMutex })
+        staged.delete(id)
+        rmSync(seed.sessionDir, { recursive: true, force: true })
+      }
+      locations.set(id, here)
+    }
     const backendOptions = (await memory?.agentOptions()) ?? {}
     const build = (agentId: string, extra: AgentOptions): Promise<SessionAgent> =>
       createChannelAgentFactory<SessionAgent>(options.env, (channel) =>
@@ -278,6 +332,8 @@ export function chatSessions(options: ChatSessionsOptions): {
     heldIds: () => pool.heldIds(),
     async disposeAll() {
       stopping = true
+      for (const seed of staged.values()) rmSync(seed.sessionDir, { recursive: true, force: true })
+      staged.clear()
       const { stillRunning } = await pool.disposeAll({ drainMs: STOP_WAIT_MS })
       for (const key of stillRunning) options.write(`loopclaw: stopping with a turn still running in session ${key}`)
     },
@@ -311,6 +367,61 @@ export function chatSessions(options: ChatSessionsOptions): {
       }))
     },
     withAgent: (event, work) => boundary.withAgent(event, work),
+    conversation: async (event, { waitForWrites }) => {
+      const at = locationOf(event, currentId(event))
+      // The app's own `withCwdMutex`: the session agents run on this copy of the SDK.
+      return at === undefined ? [] : readConversation(at, { waitForWrites, sendLock: withCwdMutex })
+    },
+    fork: async (event) => {
+      const key = router.resolveAgentId(event)
+      const generation = generations.current(key)
+      const from = locationOf(event, agentIdFor(key, generation))
+      if (from === undefined) throw new ConversationError('no_history', `session ${key} has no message to fork yet`)
+      const next = agentIdFor(key, generation + 1)
+      const local = optionsFor(event).local
+      // A transient session's next agent gets its directory when it opens, so the copy waits in a temp one.
+      const sessionDir = transient ? mkdtempSync(join(tmpdir(), 'loopclaw-fork-')) : local?.sessionDir
+      if (sessionDir === undefined || typeof local?.cwd !== 'string') {
+        throw new ConversationError('no_history', `session ${key} keeps no transcript to fork`)
+      }
+      const target = { sessionDir, cwd: local.cwd, agentId: next }
+      let forked: ForkedConversation
+      try {
+        forked = await forkConversation(from, target, { sendLock: withCwdMutex })
+      } catch (error) {
+        if (transient) rmSync(sessionDir, { recursive: true, force: true })
+        throw error
+      }
+      if (transient) staged.set(next, target)
+      await sessions.reset(event)
+      return forked
+    },
+    askAside: async (event, prompt) => {
+      const base = optionsFor(event)
+      const dir = mkdtempSync(join(tmpdir(), 'loopclaw-aside-'))
+      try {
+        const agent = await createChannelAgentFactory<SessionAgent>(options.env, (channel) =>
+          open(`loopclaw-aside-${randomUUID()}`, {
+            ...base,
+            ...channel,
+            ...thinkingExtra(router.resolveAgentId(event)),
+            systemPrompt: base.systemPrompt ?? channel.systemPrompt,
+            tools: [],
+            local: { ...base.local, ...channel.local, sessionDir: dir },
+          }),
+        )()
+        try {
+          const outcome = await (await agent.send(prompt)).wait()
+          if (outcome.status !== 'finished') throw new Error(`the side question's run ended ${outcome.status}`)
+          return String(outcome.result ?? '')
+        } finally {
+          await agent.dispose()
+        }
+      } finally {
+        if (transient) removeIncognitoDir(base.local?.sessionDir)
+        rmSync(dir, { recursive: true, force: true })
+      }
+    },
   }
 }
 

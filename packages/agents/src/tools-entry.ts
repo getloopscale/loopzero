@@ -245,3 +245,80 @@ export {
 } from './schedule/scheduler.js'
 export { createScheduleTools, type CreateScheduleToolsOptions } from './schedule/schedule-tools.js'
 export { agentRunPort, fileTransientJob } from './schedule/run-ports.js'
+
+// Deep research: plan sub-questions, search, read pages and write a report whose every sentence
+// cites a passage that really occurs in its source. Search, page reading and the model call are
+// ports the host passes, as `llm_task`'s call is.
+export {
+  DEFAULT_RESEARCH_BUDGET,
+  DeepResearchCancelledError,
+  DeepResearchConfigError,
+  DeepResearchStageError,
+  DeepResearchTimeoutError,
+  resolveResearchBudget,
+  runDeepResearch,
+} from './research/deep-research.js'
+export { renderResearchMarkdown } from './research/research-report.js'
+export type {
+  DeepResearchOptions,
+  DeepResearchReport,
+  ResearchBudget,
+  ResearchClaim,
+  ResearchGenerate,
+  ResearchPage,
+  ResearchPassage,
+  ResearchProgress,
+  ResearchReadSource,
+  ResearchSection,
+  ResearchSource,
+  ResearchStopReason,
+  ResearchUsage,
+  ResolvedResearchBudget,
+} from './research/research-types.js'
+export {
+  createWebSourceReader,
+  htmlToPage,
+  ResearchSourceError,
+  type CreateWebSourceReaderOptions,
+} from './research/web-source-reader.js'
+export {
+  createDeepResearchTool,
+  type CreateDeepResearchToolOptions,
+  type DeepResearchRunOutcome,
+} from './research/deep-research-tool.js'
+
+// Knowledge: people, organizations and projects, the facts about them and the commitments with
+// them, each record carrying its origin, in a file store kept like the schedule's.
+export {
+  COMMITMENT_DIRECTIONS,
+  KNOWLEDGE_ENTITY_KINDS,
+  KnowledgeConflictError,
+  KnowledgeError,
+  KnowledgeInputError,
+  KnowledgeNotFoundError,
+  KnowledgeStoreError,
+  type CommitmentDirection,
+  type KnowledgeCommitment,
+  type KnowledgeEntity,
+  type KnowledgeEntityKind,
+  type KnowledgeFact,
+  type KnowledgeSource,
+} from './knowledge/knowledge-types.js'
+export {
+  createKnowledgeStore,
+  type CreateKnowledgeStoreOptions,
+  type EntityProfile,
+  type EntityRef,
+  type KnowledgeStore,
+  type OpenCommitmentFilter,
+  type RecordCommitmentInput,
+  type RecordedCommitment,
+  type RecordedFact,
+  type RecordFactInput,
+} from './knowledge/knowledge-store.js'
+export {
+  createKnowledgeTools,
+  KNOWLEDGE_TOOL_NAMES,
+  type CreateKnowledgeToolsOptions,
+  type KnowledgeToolContext,
+} from './knowledge/knowledge-tools.js'

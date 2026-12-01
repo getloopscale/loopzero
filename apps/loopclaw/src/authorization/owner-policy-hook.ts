@@ -32,6 +32,11 @@ export interface OwnerPolicyHookOptions {
   readonly execPending?: (event: MessageEvent) => boolean
   /** Where a failure of the hook is reported. Default: standard error. */
   readonly write?: (line: string) => void
+  /**
+   * Senders an owner allowed at runtime (`/allowlist add`), admitted like `LOOPCLAW_ALLOWLIST`'s.
+   * Read again whenever its `revision` moves, so an addition or a removal holds from the next message.
+   */
+  readonly runtimeAllowed?: { list(): readonly string[]; readonly revision: number }
 }
 
 /**
@@ -80,7 +85,7 @@ export function createOwnerPolicyHook(options: OwnerPolicyHookOptions): GatewayH
 
   const build = (): GatewayHook => createAccessPolicyHook({
     owners: authenticated(policy.owners),
-    allowed: authenticated(policy.allowed),
+    allowed: authenticated(new Set([...policy.allowed, ...(options.runtimeAllowed?.list() ?? [])])),
     // Without a store `pairing` cannot issue codes: the refusal text answers instead.
     dm: policy.dmPolicy === 'pairing' && pairing === undefined ? 'allowlist' : policy.dmPolicy,
     groups: 'silent',
@@ -103,7 +108,12 @@ export function createOwnerPolicyHook(options: OwnerPolicyHookOptions): GatewayH
     },
   })
   let gateway = build()
+  let allowedRevision = options.runtimeAllowed?.revision
   const decideByGateway = async (context: PreInboundContext): Promise<HookDecision | void> => {
+    if (options.runtimeAllowed !== undefined && options.runtimeAllowed.revision !== allowedRevision) {
+      allowedRevision = options.runtimeAllowed.revision
+      gateway = build()
+    }
     const failures = issueFailures
     const decision = await gateway.pre_inbound?.(context)
     if (issueFailures !== failures) gateway = build()

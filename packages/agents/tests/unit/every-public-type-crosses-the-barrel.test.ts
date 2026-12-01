@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
@@ -122,13 +122,33 @@ function readBarrel(file: ts.SourceFile): BarrelSurface {
 }
 
 /**
- * A barrel a consumer can write in an import specifier, as opposed to an internal chunk.
+ * The declaration files a consumer can import from: the `types` targets of the package's `exports`
+ * map. Everything else in `dist` is an internal chunk, which nothing can import by path, so what a
+ * chunk exports is not reachable and what it imports IS a finding.
  *
- * The rollup names its internal chunks with a content hash (`agent-compiler-BztdbNPn.d.ts`); nothing
- * can import those by path, so what they export is not reachable and what they import IS a finding.
+ * Read from `package.json` and not from the file name. The rollup names its chunks with a content
+ * hash (`agent-compiler-BztdbNPn.d.ts`), and telling them apart by "a dash and eight characters"
+ * also matched two real entry points, `code-mode-quickjs.d.ts` and `sandbox-backends.d.ts`, whose
+ * exports were then counted as unreachable.
  */
+const PUBLIC_BARRELS: ReadonlySet<string> = (() => {
+  const manifest = JSON.parse(
+    readFileSync(join(import.meta.dirname, '..', '..', 'package.json'), 'utf8'),
+  ) as { exports: unknown }
+  const found = new Set<string>()
+  const walk = (value: unknown): void => {
+    if (typeof value === 'string') {
+      if (value.endsWith('.d.ts')) found.add(basename(value))
+    } else if (value !== null && typeof value === 'object') {
+      for (const inner of Object.values(value)) walk(inner)
+    }
+  }
+  walk(manifest.exports)
+  return found
+})()
+
 function isPublicBarrel(file: string): boolean {
-  return file.endsWith('.d.ts') && !/-[A-Za-z0-9_-]{8,}\.d\.ts$/.test(file)
+  return PUBLIC_BARRELS.has(file)
 }
 
 function parse(file: string): ts.SourceFile {

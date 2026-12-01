@@ -54,6 +54,10 @@
       "types": "./dist/channel-assistant/index.d.ts",
       "import": "./dist/channel-assistant/index.js"
     },
+    "./chat-commands": {
+      "types": "./dist/chat-commands/index.d.ts",
+      "import": "./dist/chat-commands/index.js"
+    },
     "./web-chat": {
       "types": "./dist/web-chat/index.d.ts",
       "import": "./dist/web-chat/index.js"

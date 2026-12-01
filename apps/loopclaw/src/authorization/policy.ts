@@ -250,6 +250,33 @@ function parseAllowlist(env: Env): ReadonlySet<string> {
   return allowed
 }
 
+/** An `/allowlist add|remove` entry that cannot name an allowed sender. The message never quotes the id. */
+export class AllowlistEntryError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'AllowlistEntryError'
+  }
+}
+
+/**
+ * The key an `/allowlist` entry (`platform:senderId`) is kept and compared by, under the rules of
+ * `LOOPCLAW_ALLOWLIST`: a known platform, an id, and a platform that authenticates its sender.
+ * An access group stays a setting (`LOOPCLAW_ACCESS_GROUPS`), so a group entry is refused here.
+ */
+export function allowlistEntryKey(entry: string): string {
+  const text = entry.trim()
+  const colon = text.indexOf(':')
+  if (colon < 0) throw new AllowlistEntryError('An entry is platform:senderId, as in telegram:123456.')
+  const platform = text.slice(0, colon)
+  const id = text.slice(colon + 1).trim()
+  if (!isPlatform(platform)) throw new AllowlistEntryError(`"${platform}" is not a platform LoopClaw knows; use one of ${PLATFORMS.join(', ')}.`)
+  if (id === '') throw new AllowlistEntryError(`The ${platform} entry has no sender id.`)
+  if (id.startsWith(ACCESS_GROUP_PREFIX)) throw new AllowlistEntryError('Access groups are set with LOOPCLAW_ACCESS_GROUPS and LOOPCLAW_ALLOWLIST, not here.')
+  const doubt = UNAUTHENTICATED_BECAUSE[platform]
+  if (doubt !== null) throw new AllowlistEntryError(`An ${platform} sender cannot be allowed: ${doubt} is not authenticated, so anyone could write as them.`)
+  return senderKey(platform, id)
+}
+
 /**
  * Read the authorization policy from the environment. The first bad value throws
  * `LoopClawConfigError` naming its variable, before anything is built.
@@ -273,4 +300,14 @@ export function parseAuthorizationPolicy(env: Env): AuthorizationPolicy {
     broadcastGroups: parseBroadcastGroups(env),
     allowed: parseAllowlist(env),
   })
+}
+
+/** `allowlistEntryKey` as `/allowlist` takes it: the key, or the refusal to give the owner. */
+export function allowlistEntryOf(entry: string): { readonly key: string } | { readonly refusal: string } {
+  try {
+    return { key: allowlistEntryKey(entry) }
+  } catch (error) {
+    if (error instanceof AllowlistEntryError) return { refusal: error.message }
+    throw error
+  }
 }

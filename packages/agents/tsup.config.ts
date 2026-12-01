@@ -30,6 +30,8 @@ export default defineConfig({
     testing: 'src/testing/index.ts',
     // M58 — pass-through subpaths mirroring the SDK's own split.
     sandbox: 'src/sandbox-entry.ts',
+    // Backends this layer adds to the SDK's sandbox contract: rootless Podman and remote SSH.
+    'sandbox-backends': 'src/sandbox-backends-entry.ts',
     persistence: 'src/persistence-entry.ts',
     interactive: 'src/interactive-entry.ts',
     // M60 — enriched auth domain.

@@ -5,13 +5,25 @@ import { dirname, join } from 'node:path'
 import type { OffTool } from 'loopzero-agents'
 import { createSandboxBackend, DockerSandbox, LinuxSandbox, resolveSandboxPosture, writableRootsFor } from 'loopzero-agents/sandbox'
 import type { BwrapDetection, SandboxBackend, SandboxMode } from 'loopzero-agents/sandbox'
+import { SshFilesystem, SshSandbox } from 'loopzero-agents/sandbox-backends'
 import type { InteractiveBackend } from 'loopzero-agents/interactive'
 
 import { isSubscriptionRoute } from 'loopzero-agents/auth'
 
 import { LoopClawConfigError } from '../control-plane/errors.js'
-import { createDockerBackend, readSandboxBackend, readSandboxMode, readSandboxSessions, sandboxModeForSession } from '../sandbox/sandbox-mode.js'
-import type { DockerBackendDeps, SandboxBackendName } from '../sandbox/sandbox-mode.js'
+import {
+  checkPodmanAvailable,
+  checkSshAvailable,
+  createDockerBackend,
+  createPodmanBackend,
+  createSshBackend,
+  readSandboxBackend,
+  readSandboxMode,
+  readSandboxSessions,
+  readSshTarget,
+  sandboxModeForSession,
+} from '../sandbox/sandbox-mode.js'
+import type { DockerBackendDeps, PodmanBackendDeps, SandboxBackendName, SshBackendDeps } from '../sandbox/sandbox-mode.js'
 import { browserLine, readBrowser } from './browser-server.js'
 import type { BrowserDeps, BrowserSettings } from './browser-server.js'
 import { computerLine, readComputer } from './computer-settings.js'
@@ -42,6 +54,8 @@ export interface ToolSettings {
   readonly backend?: SandboxBackendName
   /** Built once at start; every agent's tools share it (plan D3, revision 1.2). */
   readonly sandbox: SandboxBackend
+  /** With `LOOPCLAW_SANDBOX_BACKEND=ssh`: the remote directory the shell runs in, as the file tools' filesystem. Absent: the local tool root. */
+  readonly filesystem?: SshFilesystem
   /** The backend's mode, which the tools are bound with: `sandboxMode` with host tools on, else `read-only`. */
   readonly mode: SandboxMode
   /** The mode the operator chose with `LOOPCLAW_SANDBOX` (default `workspace-write`). */
@@ -77,7 +91,7 @@ export function offToolLine(tool: OffTool): string {
 type WebFetchLookup = (host: string, options: { readonly all: true }) => Promise<{ readonly address: string; readonly family: number }[]>
 
 /** What the tests inject; the process passes nothing. */
-export interface ToolDeps extends DockerBackendDeps {
+export interface ToolDeps extends DockerBackendDeps, PodmanBackendDeps, SshBackendDeps {
   readonly detect?: () => BwrapDetection
   readonly fetchImpl?: typeof fetch
   /** Lets a test serve a page to `web_fetch` offline: its SSRF screen resolves the host through it. */
@@ -251,9 +265,13 @@ export function resolveToolSettings(env: Env, cwd: string, deps: ToolDeps = {}):
   const workspace = realpathSync(cwd)
   const { toolRoot, lines } = prepareToolRoot(workspace)
   const mode: SandboxMode = hostTools ? sandboxMode : 'read-only'
-  const sandbox = buildBackend(backend, mode, toolRoot, deps)
+  const sandbox = buildBackend(backend, mode, toolRoot, deps, env)
+  checkBackendAvailable(backend, env, deps)
   const sandboxEnforced = isEnforced(sandbox)
-  const gitRepository = isRepository(toolRoot)
+  // Over ssh the files live in the remote directory: the local tool root's repository is not the
+  // one the tools see, and a coding worker's local worktree would be a second workspace.
+  const gitRepository = backend !== 'ssh' && isRepository(toolRoot)
+  const filesystem = backend === 'ssh' ? new SshFilesystem({ target: readSshTarget(env, deps), ...(deps.sshSpawn === undefined ? {} : { spawn: deps.sshSpawn }) }) : undefined
   const offTools: OffTool[] = []
   // The start lines keep their order: a tool's line sits where the tool's check is.
   const offLines = [...lines]
@@ -270,6 +288,7 @@ export function resolveToolSettings(env: Env, cwd: string, deps: ToolDeps = {}):
     off({ name: 'view_image', reason: 'the openai-chatgpt/ route carries tool results as text only' })
   }
   if (mode === 'danger-full-access') offLines.push(SANDBOX_OFF_LINE)
+  if (sandbox instanceof SshSandbox) offLines.push(sshSandboxLine(sandbox))
   offLines.push(browserLine(browser), computerLine(computer))
   return {
     workspace,
@@ -279,6 +298,7 @@ export function resolveToolSettings(env: Env, cwd: string, deps: ToolDeps = {}):
     sandboxEnforced,
     backend,
     sandbox,
+    ...(filesystem === undefined ? {} : { filesystem }),
     mode,
     sandboxMode,
     fetchImpl: deps.fetchImpl ?? globalThis.fetch,
@@ -306,15 +326,17 @@ export function resolveToolSettings(env: Env, cwd: string, deps: ToolDeps = {}):
 export function toolSettingsForSession(settings: ToolSettings, env: Env, sessionKey: string, deps: ToolDeps = {}): ToolSettings {
   const sandboxMode = sandboxModeForSession(settings.sandboxMode, readSandboxSessions(env), sessionKey)
   if (sandboxMode === settings.sandboxMode || !settings.hostTools) return settings
-  const sandbox = buildBackend(settings.backend ?? 'bwrap', sandboxMode, settings.toolRoot, deps, sessionKey)
+  const sandbox = buildBackend(settings.backend ?? 'bwrap', sandboxMode, settings.toolRoot, deps, env, sessionKey)
   // The proven interactive shell belongs to the chosen mode; a session of another mode gets none.
   const { interactive: _chosenMode, ...rest } = settings
   return { ...rest, sandbox, mode: sandboxMode, sandboxMode, sandboxEnforced: isEnforced(sandbox) }
 }
 
 /** The one backend of a mode: the chosen `LOOPCLAW_SANDBOX_BACKEND` over the tool root. */
-function buildBackend(backend: SandboxBackendName, mode: SandboxMode, toolRoot: string, deps: ToolDeps, session?: string): SandboxBackend {
+function buildBackend(backend: SandboxBackendName, mode: SandboxMode, toolRoot: string, deps: ToolDeps, env: Env, session?: string): SandboxBackend {
   if (backend === 'docker') return createDockerBackend(mode, toolRoot, deps, session)
+  if (backend === 'podman') return createPodmanBackend(mode, toolRoot, deps, session)
+  if (backend === 'ssh') return createSshBackend(mode, readSshTarget(env, deps), deps)
   return createSandboxBackend({
     mode,
     workDir: toolRoot,
@@ -323,8 +345,27 @@ function buildBackend(backend: SandboxBackendName, mode: SandboxMode, toolRoot: 
   })
 }
 
+/**
+ * The start's fail-early check of a backend whose runtime lives outside this process: Podman must be
+ * installed and rootless, and the ssh target must accept the key, pass host key checking and have
+ * the remote directory. Docker keeps its lazy check (the first command reports a missing daemon).
+ */
+function checkBackendAvailable(backend: SandboxBackendName, env: Env, deps: ToolDeps): void {
+  if (backend === 'podman') checkPodmanAvailable(deps)
+  if (backend === 'ssh') checkSshAvailable(readSshTarget(env, deps), deps)
+}
+
+/**
+ * The start line of the ssh backend: the shell and the file tools share the remote directory, and
+ * the tools that can only read the local tool root are off.
+ */
+function sshSandboxLine(sandbox: SshSandbox): string {
+  return `sandbox: ssh backend, shell_exec and the file tools act on ${sandbox.describe()}; apply_patch, view_image, read_pdf and extract_document are off (they act only on the local tool root)`
+}
+
+/** A backend that keeps the shell off this machine's files: bwrap's kernel confinement, a container, or another host. */
 function isEnforced(sandbox: SandboxBackend): boolean {
-  return sandbox instanceof LinuxSandbox || sandbox instanceof DockerSandbox
+  return sandbox instanceof LinuxSandbox || sandbox instanceof DockerSandbox || sandbox instanceof SshSandbox
 }
 
 function realPathOrSelf(path: string): string {
@@ -388,7 +429,10 @@ export function checkHostToolsPosture(
   }
   // The `workspace-write` roots under `read-only` too: `read-only`'s are none, which would make the
   // refusals below vacuous; `danger-full-access` returned above, its roots being every path.
-  const roots = settings.backend === 'docker' ? [settings.toolRoot] : (writableRootsFor('workspace-write', settings.toolRoot) ?? [])
+  // A container's or a remote host's shell writes no local path but the mounted tool root (none at
+  // all over ssh); the tool root stays, since the file tools write it whatever the backend.
+  const roots =
+    settings.backend !== undefined && settings.backend !== 'bwrap' ? [settings.toolRoot] : (writableRootsFor('workspace-write', settings.toolRoot) ?? [])
   refuseWorkspaceUnderWritableRoot(settings, roots)
   for (const target of protectedPaths) refuseWritableProtectedPath(target, roots)
 }

@@ -2,7 +2,11 @@ import { backupInstance, uploadBackup } from '../../../src/backup/backup.js'
 import { EventEmitter } from 'node:events'
 import { writeFileSync } from 'node:fs'
 
+import { Agent } from 'loopzero-sdk'
+
+import { toSdkAgentOptions } from '../../../src/agent/create-agent.js'
 import { startLoopClaw } from '../../../src/composition.js'
+import { createAgentFactory } from '../../../src/control-plane/agent-factory.js'
 import { FakeAdapter, messageEvent, waitFor } from '../../fakes.js'
 
 /**
@@ -13,6 +17,10 @@ import { FakeAdapter, messageEvent, waitFor } from '../../fakes.js'
  * all, which is the thing a backup check must not lean on.
  *
  *   node --import tsx chat-instance.ts <workspace> <stateDir> <sender=text>...
+ *
+ * Two texts are not sent as they are. `@as:<guest>:<text>` is sent by `<guest>`, who is no owner;
+ * `@await:<words>` sends nothing and waits for a message holding `<words>` (one the instance sends
+ * on its own, such as a scheduled answer), which then stands as that turn's reply.
  */
 const TURN_TIMEOUT_MS = 110_000
 /** The presenter's fixed sentence for a failed turn (`loopzero-presenter`). */
@@ -21,9 +29,16 @@ const ERROR_SENTENCE = 'Something went wrong on my side and I could not finish t
 const ATTEMPTS = 3
 const RETRY_AFTER_MS = 5_000
 const [workspace, stateDir, ...pairs] = process.argv.slice(2)
+const GUEST = /^@as:([^:]+):([\s\S]*)$/
+const AWAIT_PREFIX = '@await:'
+/** How long an `@await:` turn waits: a scheduled run fires on the next minute, then answers. */
+const AWAIT_TIMEOUT_MS = 180_000
 const turns = pairs.map((pair) => {
   const at = pair.indexOf('=')
-  return { sender: pair.slice(0, at), text: pair.slice(at + 1) }
+  const sender = pair.slice(0, at)
+  const text = pair.slice(at + 1)
+  const guest = GUEST.exec(text)
+  return guest === null ? { sender, text, owner: true } : { sender: guest[1]!, text: guest[2]!, owner: false }
 })
 const signals = new EventEmitter()
 let exited = false
@@ -37,6 +52,12 @@ const shown: string[] = []
 telegram.startTyping = async () => void shown.push('typing')
 telegram.react = async (_channel, _message, emoji) => (shown.push(`react:${emoji}`), { ok: true, messageId: 'reaction' })
 // Every per-platform and display setting of the check is passed on as it is named.
+// A check of scheduled runs (`/loop`) needs the workers' factory `main.ts` passes; every other
+// check keeps the throwing one, so an agent built where none should be still fails it.
+const workers =
+  process.env.LOOPCLAW_LIVE_WORKERS === 'on'
+    ? { importFreeAgentFactory: createAgentFactory(process.env, (options) => Agent.create(toSdkAgentOptions({ ...options, local: { ...options.local, cwd: workspace } }))) }
+    : {}
 const perPlatform = Object.fromEntries(Object.entries(process.env).filter(([name]) => /^LOOPCLAW_(TYPING|ACK_REACTION|THINKING|DISPLAY)(_|$)/.test(name)))
 const app = await startLoopClaw({
   env: {
@@ -47,7 +68,7 @@ const app = await startLoopClaw({
     LOOPCLAW_WORKSPACE: workspace,
     LOOPCLAW_STATE_DIR: stateDir,
     LOOPCLAW_TELEGRAM_TOKEN: 'live-stand-in-telegram-token',
-    LOOPCLAW_OWNERS: [...new Set(turns.map((turn) => `telegram:${turn.sender}`))].join(','),
+    LOOPCLAW_OWNERS: [...new Set(turns.filter((turn) => turn.owner).map((turn) => `telegram:${turn.sender}`))].join(','),
     LOOPCLAW_DM_POLICY: 'allowlist',
     // Settings a check turns on for its instance; unset leaves each at the product's default.
     LOOPCLAW_TRANSCRIPTS: process.env.LOOPCLAW_TRANSCRIPTS,
@@ -57,10 +78,12 @@ const app = await startLoopClaw({
     ...perPlatform,
     LOOPCLAW_MODEL_FALLBACK: process.env.LOOPCLAW_MODEL_FALLBACK,
     LOOPCLAW_MODEL_KEYS: process.env.LOOPCLAW_MODEL_KEYS,
+    LOOPCLAW_FAST_MODEL: process.env.LOOPCLAW_FAST_MODEL,
   },
   agentFactory: () => {
     throw new Error('the /control factory must not build a chat agent')
   },
+  ...workers,
   builders: (configured) => configured.map(({ platform }) => ({ platform, build: () => telegram })),
   signals,
   exit: () => {
@@ -78,6 +101,15 @@ async function ask(sender: string, text: string): Promise<string> {
 }
 
 for (const turn of turns) {
+  if (turn.text.startsWith(AWAIT_PREFIX)) {
+    const words = turn.text.slice(AWAIT_PREFIX.length)
+    // Only a message sent from here on counts: the reply that set it up may quote the words.
+    const from = telegram.sent.length
+    const holding = () => telegram.sent.slice(from).find((message) => message.text.includes(words))
+    await waitFor(() => holding() !== undefined, AWAIT_TIMEOUT_MS, `a message holding "${words}"`)
+    replies.push(holding()!.text)
+    continue
+  }
   let reply = await ask(turn.sender, turn.text)
   for (let attempt = 1; attempt < ATTEMPTS && reply === ERROR_SENTENCE; attempt += 1) {
     // Timed on purpose: a rate limit clears with time, and no condition here says when.

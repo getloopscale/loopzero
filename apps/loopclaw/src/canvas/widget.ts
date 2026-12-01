@@ -9,6 +9,8 @@ export { parseWidget, widgetSchema } from './widget-schema.js'
 export type { Widget } from './widget-schema.js'
 
 export const WIDGET_TOOL_NAME = 'show_widget'
+/** The name OpenClaw gives the same capability. An agent or a prompt written for it finds the tool it asks for. */
+export const CANVAS_TOOL_NAME = 'canvas'
 
 /** The tool's input: one flat object (the model API wants an object schema), checked against `widgetSchema` by the handler. */
 const inputSchema = z.object({
@@ -23,25 +25,25 @@ const inputSchema = z.object({
   value: text.optional(),
 })
 
-/** `show_widget`: validates the spec and returns it as JSON for the page to draw. */
-export function widgetTool(): CustomTool {
+/** `show_widget`, or the same tool under `name`: validates the spec and returns it as JSON for the page to draw. */
+export function widgetTool(name: string = WIDGET_TOOL_NAME): CustomTool {
   const handler = (input: z.infer<typeof inputSchema>): string => {
     const parsed = widgetSchema.safeParse(input)
     if (!parsed.success)
       throw new ToolError(
-        `show_widget: invalid ${input.kind} widget: ${parsed.error.issues[0]?.message ?? 'bad input'}`,
+        `${name}: invalid ${input.kind} widget: ${parsed.error.issues[0]?.message ?? 'bad input'}`,
       )
     const widget = parsed.data
     if (
       widget.kind === 'table' &&
       widget.rows.some((row) => row.length !== widget.columns.length)
     ) {
-      throw new ToolError('show_widget: every table row needs one cell per column')
+      throw new ToolError(`${name}: every table row needs one cell per column`)
     }
     return JSON.stringify({ widget })
   }
   return Tool.create({
-    name: WIDGET_TOOL_NAME,
+    name,
     description:
       'Show the owner a widget on the WebChat page. kind "text" (body), "list" (items), "table" (columns, rows of strings) "metric" (label, value) or "html" (html: a self-contained interactive page with inline script, shown in a sandboxed frame with no network or page access, e.g. a counter with a button); each takes an optional title.',
     inputSchema,

@@ -1,5 +1,5 @@
 import { type AgentStreamEvent, type AgentTurnMessage, isAgentStreamEvent, type SdkMessage, type SdkTimelineEvent } from 'loopzero-agents/bridge'
-import type { InteractionUpdate } from 'loopzero-sdk'
+import type { InteractionUpdate, ModelSelection } from 'loopzero-sdk'
 
 /**
  * What LoopClaw needs of an agent, for both the chat replies and the `/control` turns: one
@@ -36,14 +36,21 @@ export interface TurnAgent {
       readonly queueMode?: 'followup' | 'steer' | 'collect'
       /** Called with each `InteractionUpdate` as the model writes; `text-delta` carries the reply's text. */
       readonly onDelta?: (args: { readonly update: InteractionUpdate }) => void
+      /** The model of this send; the SDK keeps it for the agent's later sends too (`/fast`). */
+      readonly model?: TurnModel
     },
   ): Promise<TurnRun>
+  /** The model the agent's sends run on now; an SDK agent has it (`/fast` reads it to switch back). */
+  readonly model?: TurnModel | undefined
   /**
    * The SDK's goal loop (B-397 FR-008): it yields events and returns the final status and text. A
    * local SDK agent has it; an agent without it cannot run `/goal`, which then answers `failed`.
    */
   runUntil?(goal: string, options: GoalRunOptions): AsyncGenerator<unknown, GoalRunResult, void>
 }
+
+/** A model as an SDK send takes it: an id, or a selection with its `url` and `params`. */
+export type TurnModel = string | ModelSelection
 
 /** What `/goal` passes the goal loop: the budget, and the chat's own model for the judge (plan D4). */
 export interface GoalRunOptions {

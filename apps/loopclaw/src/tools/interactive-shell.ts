@@ -39,7 +39,7 @@ export async function withInteractiveShell(settings: ToolSettings, deps: Interac
     return { ...settings, offLines: [...settings.offLines, offToolLine(tool)], offTools: [...settings.offTools, tool] }
   }
   if (!settings.sandboxEnforced) return off('sandbox not enforced')
-  if (settings.backend === 'docker') return off('LOOPCLAW_SANDBOX_BACKEND=docker has no interactive shell')
+  if (settings.backend !== undefined && settings.backend !== 'bwrap') return off(`LOOPCLAW_SANDBOX_BACKEND=${settings.backend} has no interactive shell`)
   const interactive = createConfinedInteractive(settings, deps)
   mkdirSync(settings.toolRoot, { recursive: true })
   const id = randomBytes(6).toString('hex')

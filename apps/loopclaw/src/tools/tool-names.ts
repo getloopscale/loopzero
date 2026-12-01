@@ -12,6 +12,7 @@ export const BUILT_TOOL_NAMES: readonly string[] = [
   'web_fetch',
   'todolist',
   'show_widget',
+  'canvas',
   'web_search',
   'git_diff',
   'write_file',
@@ -45,6 +46,13 @@ export const CONTROL_TOOL_NAMES: readonly string[] = [
   'question',
   'task_declare',
   'task_complete',
+  // `LOOPCLAW_DEEP_RESEARCH=on` and `LOOPCLAW_KNOWLEDGE=on`.
+  'deep_research',
+  'knowledge_record_fact',
+  'knowledge_record_commitment',
+  'knowledge_lookup',
+  'knowledge_open_commitments',
+  'knowledge_complete_commitment',
 ]
 
 /**
