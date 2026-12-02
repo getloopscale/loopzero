@@ -17,7 +17,7 @@ import { type ConversationAccess, conversationCommands, type ConversationCommand
 import { maskSecrets } from 'loopzero-gateway'
 import { type BroadcastOptions, createMaskedBroadcast } from './broadcast-groups.js'
 import { createProgressGate, deliverReply, type DisplayConfig, replyWithAttachments, resolveDisplay, withSendOptions } from 'loopzero-host/reply-output'
-import { formatUsageFooter } from 'loopzero-agents/usage'
+import { formatUsageFooter, pricedTurnUsage } from 'loopzero-agents/usage'
 import { AgentTurnError, createAgentHandler } from 'loopzero-gateway-agent'
 import type { AgentLease, BroadcastGroups, RunningTurn } from 'loopzero-gateway-agent'
 import { type GoalSettings, GOAL_USAGE_REPLY, runGoal } from './goal-command.js'
@@ -25,7 +25,7 @@ import { sessionShareCommand, type ShareCommandAccess } from '../sessions/sessio
 import type { SessionLease } from '../sessions/session-agents.js'
 import type { ChatTurns } from '../sessions/chat-sessions.js'
 import type { TurnProgress } from '../sessions/session-features.js'
-import { formatUsageLine, usageOf } from '../usage/turn-usage.js'
+import { formatUsageLine } from '../usage/turn-usage.js'
 import type { UsageMode } from './usage-hook.js'
 import { type CompactSettings, compactIfNeeded, runCompact } from './compact-command.js'
 import { AdvisorHistory, reviewQuietly, steerNote, type AdvisorSettings } from './advisor.js'
@@ -290,7 +290,7 @@ async function answerTurn(options: ReplyHandlerOptions, turns: ChatTurns, broadc
       const usage = options.usage
       const run = await result
       if (usage === undefined || run === undefined || run.status === 'error') return reply
-      const turn = usageOf(run, fastOn ? fast!.models!.model : usage.model)
+      const turn = pricedTurnUsage(run, fastOn ? fast!.models!.model : usage.model)
       usage.write(formatUsageLine('channel', turn))
       const mode = usage.modeFor(event)
       return mode === 'off' ? reply : `${reply}\n\n${formatUsageFooter(mode, turn)}`

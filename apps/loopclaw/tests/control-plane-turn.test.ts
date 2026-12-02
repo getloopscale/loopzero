@@ -9,11 +9,10 @@ import type {
   TurnAgent as ReplyTurnAgent,
   TurnRun as ReplyTurnRun,
 } from '../src/channels/reply-handler.js'
-import { runSessionTurn } from '../src/control-plane/session-turn.js'
+import { runOutcome as outcomeOf, runTimelineTurn as runSessionTurn } from 'loopzero-agents/bridge'
 import { createContainer } from '../src/composition.js'
 import {
   createTurnRunner,
-  outcomeOf,
   runLoopClawTurn,
   type TurnAgent,
   type TurnEvent,

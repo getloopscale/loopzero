@@ -1,31 +1,10 @@
-import { formatUsd, usageFromRun } from 'loopzero-agents/usage'
+import { formatUsd, type PricedTurnUsage } from 'loopzero-agents/usage'
 
-import type { TurnRun } from '../agent-port.js'
-
-/** What one finished turn cost: exactly one of `costUsd` and `costUnpriced` is present (FR-002). */
-export interface TurnUsage {
-  readonly inputTokens: number
-  readonly outputTokens: number
-  readonly model: string
-  readonly costUsd?: number
-  readonly costUnpriced?: true
-}
+/** What one finished turn cost: the framework's `PricedTurnUsage`, priced or explicitly unpriced (FR-002). */
+export type TurnUsage = PricedTurnUsage
 
 /** Where the turn came from, as the usage line names it. */
 export type UsageSurface = 'channel' | 'control' | 'webchat'
-
-type RunResult = Pick<Awaited<ReturnType<TurnRun['wait']>>, 'usage' | 'cost'>
-
-/**
- * The usage record of one finished run (plan D1), from the framework's `usageFromRun`: a finite
- * amount, 0 included, is a price; an absent, `null`, `NaN` or infinite one is unpriced, which must
- * never read as a free run.
- */
-export function usageOf(result: RunResult, model: string): TurnUsage {
-  const { tokens, costUsd, priced } = usageFromRun(result, { model })
-  const base = { inputTokens: tokens.input, outputTokens: tokens.output, model }
-  return priced ? { ...base, costUsd } : { ...base, costUnpriced: true }
-}
 
 function costText(usage: TurnUsage, unpriced: string): string {
   return usage.costUsd === undefined ? unpriced : `$${formatUsd(usage.costUsd)}`

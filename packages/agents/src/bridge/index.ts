@@ -322,6 +322,10 @@ export type { CompiledWiring } from './compiled-wiring.js'
 export {
   runAgentTurn,
   completeFromTurn,
+  completeFromTurnRunner,
+  TurnCompletionError,
+  type CompletionTurnRunner,
+  type TurnCompletionErrorCode,
   type CompleteFromTurnOptions,
   type AgentTurnAgent,
   type AgentTurnMessage,
@@ -330,6 +334,25 @@ export {
   type RunAgentTurnOptions,
 } from './run-agent-turn.js'
 export { createAgentEventMask, type AgentEventMask } from './event-mask.js'
+// One chat turn on a per-turn agent, a kept session agent's timeline turn, and a turn as an SSE source.
+export {
+  createBoundaryTurnRunner,
+  runBoundaryTurn,
+  type AgentTurnBoundary,
+  type BoundaryTurnOptions,
+  type BoundaryTurnOutcome,
+  type BoundaryTurnRunner,
+  type BoundaryTurnRunnerOptions,
+} from './boundary-turn.js'
+export {
+  runOutcome,
+  runTimelineTurn,
+  type TimelineRunResult,
+  type TimelineTurnAgent,
+  type TimelineTurnOptions,
+  type TimelineTurnRun,
+} from './timeline-turn.js'
+export { turnEventStream, type TurnEventStreamOptions } from './turn-event-stream.js'
 export { streamFromEmitter, type StreamFromEmitterOptions } from './stream-from-emitter.js'
 export {
   createResultCapture,

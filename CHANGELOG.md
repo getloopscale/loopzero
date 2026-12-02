@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-agents/bridge` runs a whole chat turn: `runBoundaryTurn` and `createBoundaryTurnRunner` (an agent per turn, masked reason and model, priced usage), `runTimelineTurn` and `runOutcome` (a kept session agent, live deltas from `run.events()`), `turnEventStream` (a turn as an SSE source with usage on `done`) and `completeFromTurnRunner`; `timelineSessionTurn` in `loopzero-agents/control` and `pricedTurnUsage` in `loopzero-agents/usage`.
 - `loopzero-host/browser-access`: Mini App launch tickets. `createMiniAppLaunchTickets` and `miniAppLaunchUrl` bind a launch to one Telegram user for five minutes, single use, and the sign-in route refuses a spent, expired or foreign ticket.
 - `loopzero-host/reply-output`: per-platform display tiers with environment overrides, a progress line gate, a per-conversation mode chat command, typed reply delivery (`ReplyDeliveryError`, code `reply_not_delivered`, the platform's code in `sendErrorCode`), attachments with a text fallback and per-turn send options.
 - `loopzero-agents/usage`: `formatUsageFooter`, the token, cost and model line under a chat reply.
@@ -68,6 +69,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- `loopzero-agents/bridge`: a session-less turn whose run the SDK itself ended as cancelled returns `{ ok: true, cancelled: true }`, where it returned `{ ok: true }`; `completeFromTurn` throws `TurnCompletionError` (`turn_failed` or `run_cancelled`) in place of a plain `Error`, with the same message.
 - `loopzero-host/chat-commands`: `RuntimeAllowlist` takes an `AllowlistScope` (`dm` or `group`) on `list`, `has`, `add` and `remove`, and stores version 2 of its file; a version 1 file loads with each sender in both scopes.
 - `loopzero-host/instance-config`: the error for a value the configuration file cannot hold names the key in `variable`.
 - The framework is named LoopZero, and its packages are published without an npm scope: the main package is `loopzero`, the others are `loopzero-<name>`, and the scaffolder is `create-loopzero` (`npm create loopzero`).

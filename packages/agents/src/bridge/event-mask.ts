@@ -5,7 +5,7 @@ import type { AgentStreamEvent } from './agent-stream-events.js'
 const MASK = '[redacted]'
 
 /** Replace every occurrence of every value with `[redacted]`, longest first, so a value containing another is masked whole. */
-function maskSecrets(text: string, secrets: readonly string[]): string {
+export function maskSecrets(text: string, secrets: readonly string[]): string {
   return [...secrets]
     .filter((secret) => secret.length > 0)
     .sort((a, b) => b.length - a.length)

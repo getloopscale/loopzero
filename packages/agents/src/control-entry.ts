@@ -6,6 +6,10 @@ export {
   type SessionStoreOptions,
 } from './control/session-store.js'
 export {
+  timelineSessionTurn,
+  type TimelineSessionTurnOptions,
+} from './control/timeline-session-turn.js'
+export {
   createDevicePairing,
   type DevicePairing,
   type DevicePairingOptions,

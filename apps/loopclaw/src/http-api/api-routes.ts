@@ -1,17 +1,13 @@
-import { randomUUID } from 'node:crypto'
-
 import type { CustomTool } from 'loopzero-sdk'
 import {
+  completeFromTurnRunner,
   createOpenAICompatibleRoutes,
   createToolInvokeRoute,
-  type OpenAIChatRequest,
-  type OpenAICompletion,
-  renderTranscript,
 } from 'loopzero-agents/bridge'
 
 import { bearerCheck } from 'loopzero-http/guards'
 import type { PartialHandler } from '../control-plane/http-dispatch.js'
-import { runLoopClawTurn, type TurnEvent, type WithAgent } from '../control-plane/turn.js'
+import { createTurnRunner, type WithAgent } from '../control-plane/turn.js'
 import { handleMcpRequest } from '../mcp/serve-tools.js'
 import { vetoToolCall } from '../tools/path-veto.js'
 import type { ToolSettings } from '../tools/tool-settings.js'
@@ -44,35 +40,15 @@ function unauthorized(): Response {
 }
 
 /**
- * The `complete` port over one LoopClaw turn: the transcript as the message, the text of every
- * `text_delta` joined. It stays beside the bridge's `completeFromTurn`: `runLoopClawTurn` masks the
- * model id and records usage. A failed turn's reason goes to stderr only; the client gets 502.
+ * The `complete` port over one LoopClaw turn (`createTurnRunner`, which records usage under the
+ * model): a run the SDK cancelled answers with the text streamed so far, and a failed turn's reason
+ * goes to stderr only, while the client gets 502.
  */
-function completeWith(options: LoopClawApiOptions): (
-  request: OpenAIChatRequest,
-  onDelta?: (text: string) => void,
-  signal?: AbortSignal,
-) => Promise<OpenAICompletion> {
-  return async (request, onDelta, signal) => {
-    const text: string[] = []
-    const emit = (event: TurnEvent): void => {
-      if (event.type === 'text_delta' && typeof event.content === 'string') {
-        text.push(event.content)
-        onDelta?.(event.content)
-      }
-    }
-    const message = renderTranscript(request.messages)
-    const outcome = await runLoopClawTurn({ withAgent: options.withAgent, message, runId: randomUUID(), emit, model: options.model, ...(signal === undefined ? {} : { signal }) })
-    if (!outcome.ok) {
-      options.stderr(`loopclaw: http api turn failed: ${outcome.reason}`)
-      throw new Error(outcome.reason)
-    }
-    const usage = outcome.usage
-    return {
-      text: text.join(''),
-      ...(usage === undefined ? {} : { usage: { promptTokens: usage.inputTokens, completionTokens: usage.outputTokens } }),
-    }
-  }
+function completeWith(options: LoopClawApiOptions): ReturnType<typeof completeFromTurnRunner> {
+  return completeFromTurnRunner(createTurnRunner(options.withAgent, [], options.model), {
+    onCancelled: 'complete',
+    onFailure: (reason) => options.stderr(`loopclaw: http api turn failed: ${reason}`),
+  })
 }
 
 /**

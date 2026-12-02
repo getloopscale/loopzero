@@ -131,6 +131,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The control socket, WebChat and OpenAI-compatible API run their turns through `loopzero-agents/bridge` and `loopzero-agents/control`; behaviour is unchanged.
 - Reply display, progress lines, `/usage`, reply delivery, webhook routing, the e-mail trigger and MCP events now come from `loopzero-host/reply-output`, `loopzero-host/event-bridge` and `loopzero-agents/usage`; behaviour is unchanged.
 - `/allowlist` takes a `dm|group|all` scope and `--channel`, an entry without a platform belongs to the current channel, and an entry on a platform that does not authenticate its sender is refused; `/export` includes the system prompt and the tool list.
 - `/export` is owner-only and writes the conversation as an HTML file in the workspace, never over an existing file; `/loop` accepts `status`, `help` and a bare `stop`, which ends every loop of the chat.

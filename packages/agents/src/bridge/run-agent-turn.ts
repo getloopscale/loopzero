@@ -5,6 +5,7 @@
  * caller hook (`sendOptions`, `mapEvent`). Secret masking is `secrets`.
  */
 import type { SDKUserMessage } from 'loopzero-sdk'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 import type { AgentStreamEvent } from './agent-stream-events.js'
 import { createAgentEventMask, type AgentEventMask } from './event-mask.js'
@@ -330,13 +331,44 @@ export interface CompleteFromTurnOptions {
   onFailure?: (reason: string) => void
 }
 
+/** Why a `complete` port refused to return a completion. Stable, machine-readable. */
+export type TurnCompletionErrorCode = 'turn_failed' | 'run_cancelled'
+
 /**
- * The `complete` port of `createOpenAICompatibleRoutes` over one turn per request: the transcript
- * is the message, the `text_delta` text joined is the reply. A failed turn throws, which the route
- * answers with 502; so does a cancelled one unless `onCancelled` is `'complete'`.
+ * The turn behind a `complete` port did not produce a completion: it failed (`turn_failed`, or a
+ * turn cancelled through its signal), or the SDK ended its run as cancelled (`run_cancelled`, with
+ * `onCancelled: 'throw'`). `createOpenAICompatibleRoutes` answers it with 502; the message is the
+ * turn's reason, for logs only.
  */
-export function completeFromTurn(
-  withAgent: <R>(work: (agent: AgentTurnAgent) => Promise<R>) => Promise<R>,
+export class TurnCompletionError extends LoopZeroAgentError {
+  override readonly name = 'TurnCompletionError'
+  declare readonly code: TurnCompletionErrorCode
+  /** The turn's own reason, the same text as the message. */
+  readonly reason: string
+
+  constructor(code: TurnCompletionErrorCode, reason: string) {
+    // A failed turn is reported once; the client decides whether to send the request again.
+    super(reason, { code, isRetryable: false })
+    this.reason = reason
+  }
+}
+
+/** One chat turn as the `complete` port runs it: the message, where each event goes, what cancels it. */
+export type CompletionTurnRunner = (
+  message: string,
+  emit: (event: AgentStreamEvent) => void,
+  signal?: AbortSignal,
+) => Promise<AgentTurnOutcome>
+
+/**
+ * The `complete` port of `createOpenAICompatibleRoutes` over a turn runner (`createBoundaryTurnRunner`,
+ * for example): the transcript is the message, the `text_delta` text joined is the reply, and the
+ * outcome's token counts are the usage. A failed turn throws {@link TurnCompletionError}, which the
+ * route answers with 502; so does a run the SDK cancelled, unless `onCancelled` is `'complete'`.
+ * A runner that rejects rejects the port with that error, untouched.
+ */
+export function completeFromTurnRunner(
+  runTurn: CompletionTurnRunner,
   options: CompleteFromTurnOptions = {},
 ): OpenAICompatibleRoutesOptions['complete'] {
   return async (
@@ -345,28 +377,21 @@ export function completeFromTurn(
     signal?: AbortSignal,
   ): Promise<OpenAICompletion> => {
     const text: string[] = []
-    const outcome = await withAgent((agent) =>
-      runAgentTurn({
-        agent,
-        message: renderTranscript(request.messages),
-        runId: globalThis.crypto.randomUUID(),
-        emit: (event) => {
-          if (event.type === 'text_delta' && typeof event.content === 'string') {
-            text.push(event.content)
-            onDelta?.(event.content)
-          }
-        },
-        ...(signal === undefined ? {} : { signal }),
-      }),
-    )
+    const emit = (event: AgentStreamEvent): void => {
+      if (event.type === 'text_delta' && typeof event.content === 'string') {
+        text.push(event.content)
+        onDelta?.(event.content)
+      }
+    }
+    const outcome = await runTurn(renderTranscript(request.messages), emit, signal)
     if (!outcome.ok) {
       options.onFailure?.(outcome.reason)
-      throw new Error(outcome.reason)
+      throw new TurnCompletionError('turn_failed', outcome.reason)
     }
     if (outcome.cancelled === true && options.onCancelled !== 'complete') {
       const reason = 'the run ended with status cancelled'
       options.onFailure?.(reason)
-      throw new Error(reason)
+      throw new TurnCompletionError('run_cancelled', reason)
     }
     const usage = outcome.usage
     return {
@@ -376,4 +401,28 @@ export function completeFromTurn(
         : { usage: { promptTokens: usage.inputTokens, completionTokens: usage.outputTokens } }),
     }
   }
+}
+
+/**
+ * The `complete` port of `createOpenAICompatibleRoutes` over one turn per request on an agent from
+ * `withAgent`: {@link completeFromTurnRunner} over {@link runAgentTurn}. A `withAgent` that rejects
+ * rejects the port with its own error.
+ */
+export function completeFromTurn(
+  withAgent: <R>(work: (agent: AgentTurnAgent) => Promise<R>) => Promise<R>,
+  options: CompleteFromTurnOptions = {},
+): OpenAICompatibleRoutesOptions['complete'] {
+  return completeFromTurnRunner(
+    (message, emit, signal) =>
+      withAgent((agent) =>
+        runAgentTurn({
+          agent,
+          message,
+          runId: globalThis.crypto.randomUUID(),
+          emit,
+          ...(signal === undefined ? {} : { signal }),
+        }),
+      ),
+    options,
+  )
 }

@@ -1,7 +1,6 @@
-import { createSessionStore, type SessionStore } from 'loopzero-agents/control'
+import { createSessionStore, type SessionStore, timelineSessionTurn } from 'loopzero-agents/control'
 
 import type { TurnAgent } from '../agent-port.js'
-import { runSessionTurn } from './session-turn.js'
 
 /** The most `/control` sessions kept open at once (FR-006). */
 export const MAX_CONTROL_SESSIONS = 16
@@ -41,8 +40,8 @@ async function dispose(agent: TurnAgent): Promise<void> {
 /**
  * The `/control` sessions (plan D3): the framework's `createSessionStore` (one kept agent per
  * client-chosen session id, one turn at a time, a bounded number kept, interrupt, steer, a clean
- * close) with the app's turn: the run's timeline through the bridge's translator, secrets masked in
- * every event and in a failure's reason, and the model's usage priced. A refused session id answers
+ * close) with the framework's timeline turn (`timelineSessionTurn`): the run's timeline through the
+ * bridge's translator, secrets masked in every event and in a failure's reason, and the model's usage priced. A refused session id answers
  * `bad_frame`, as the socket always has.
  */
 export function createControlSessions(options: ControlSessionsOptions): ControlSessions {
@@ -58,16 +57,6 @@ export function createControlSessions(options: ControlSessionsOptions): ControlS
     closedReason: 'the control plane is closing',
     dispose,
     steerAgent: (agent, message) => agent.send(message, { queueMode: 'steer' }),
-    runTurn: (context) =>
-      runSessionTurn(context.agent, {
-        message: context.message,
-        runId: context.runId,
-        signal: context.signal,
-        emit: context.emit,
-        secrets,
-        ...(options.model === undefined ? {} : { model: options.model }),
-        onRun: (run) => context.onRun(() => run.cancel()),
-        onEventsEnded: context.onEventsEnded,
-      }),
+    runTurn: timelineSessionTurn({ secrets, ...(options.model === undefined ? {} : { model: options.model }) }),
   })
 }

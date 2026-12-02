@@ -11,7 +11,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-2020 export(s) across 34 entry point(s).
+2062 export(s) across 34 entry point(s).
 
 Measured against `loopzero-sdk@0.1.2`.
 
@@ -64,6 +64,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `compileSkills` | value |
 | `compileTools` | value |
 | `completeFromTurn` | value |
+| `completeFromTurnRunner` | value |
 | `CompressionFailedError` | value |
 | `ConfigurationError` | value |
 | `CONTEXT_WINDOW_FLOOR` | value |
@@ -77,6 +78,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `createAgentEventMask` | value |
 | `createAgentExecutionContext` | value |
 | `createApiErrorHandler` | value |
+| `createBoundaryTurnRunner` | value |
 | `createDraft` | value |
 | `createGoalSignal` | value |
 | `createOpenAICompatibleRoutes` | value |
@@ -218,9 +220,12 @@ Measured against `loopzero-sdk@0.1.2`.
 | `resolveTrustPosture` | value |
 | `Retry` | value |
 | `runAgentTurn` | value |
+| `runBoundaryTurn` | value |
 | `RunContextCapability` | value |
 | `runInputGuards` | value |
+| `runOutcome` | value |
 | `runOutputGuards` | value |
+| `runTimelineTurn` | value |
 | `runWithApiErrorHandling` | value |
 | `safePathJoin` | value |
 | `Semaphore` | value |
@@ -265,6 +270,8 @@ Measured against `loopzero-sdk@0.1.2`.
 | `translateSdkEvent` | value |
 | `translateTimelineEvent` | value |
 | `TrustRecordError` | value |
+| `TurnCompletionError` | value |
+| `turnEventStream` | value |
 | `UngatedCapabilityError` | value |
 | `unicodeNormalizer` | value |
 | `UnknownAgentError` | value |
@@ -312,6 +319,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `AgentStopReason` | type |
 | `AgentStreamEvent` | type |
 | `AgentTurnAgent` | type |
+| `AgentTurnBoundary` | type |
 | `AgentTurnMessage` | type |
 | `AgentTurnMetadata` | type |
 | `AgentTurnOutcome` | type |
@@ -331,6 +339,10 @@ Measured against `loopzero-sdk@0.1.2`.
 | `AsyncSemaphore` | type |
 | `BackgroundDelegation` | type |
 | `BeforeToolCallContext` | type |
+| `BoundaryTurnOptions` | type |
+| `BoundaryTurnOutcome` | type |
+| `BoundaryTurnRunner` | type |
+| `BoundaryTurnRunnerOptions` | type |
 | `BudgetOptions` | type |
 | `BudgetTracker` | type |
 | `BuildAgentCardOptions` | type |
@@ -348,6 +360,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `CompiledTool` | type |
 | `CompiledWiring` | type |
 | `CompleteFromTurnOptions` | type |
+| `CompletionTurnRunner` | type |
 | `CompressibleMessage` | type |
 | `ContentChunk` | type |
 | `ContextWindowOptions` | type |
@@ -507,6 +520,10 @@ Measured against `loopzero-sdk@0.1.2`.
 | `Summarize` | type |
 | `TextDeltaEvent` | type |
 | `ThinkingEvent` | type |
+| `TimelineRunResult` | type |
+| `TimelineTurnAgent` | type |
+| `TimelineTurnOptions` | type |
+| `TimelineTurnRun` | type |
 | `TimeoutAction` | type |
 | `ToolArgsValidator` | type |
 | `ToolboxOptions` | type |
@@ -531,6 +548,8 @@ Measured against `loopzero-sdk@0.1.2`.
 | `TrustPosture` | type |
 | `TrustPostureInput` | type |
 | `TrustSource` | type |
+| `TurnCompletionErrorCode` | type |
+| `TurnEventStreamOptions` | type |
 | `TurnLifecycle` | type |
 | `TurnOutcome` | type |
 | `Verdict` | type |
@@ -563,10 +582,12 @@ Measured against `loopzero-sdk@0.1.2`.
 | `compileSkills` | value |
 | `compileTools` | value |
 | `completeFromTurn` | value |
+| `completeFromTurnRunner` | value |
 | `ContextualTool` | value |
 | `createAgentEventMask` | value |
 | `createAgentExecutionContext` | value |
 | `createApiErrorHandler` | value |
+| `createBoundaryTurnRunner` | value |
 | `createOpenAICompatibleRoutes` | value |
 | `createPermissionsPlugin` | value |
 | `createProvenanceGuard` | value |
@@ -629,6 +650,9 @@ Measured against `loopzero-sdk@0.1.2`.
 | `resolveMcpServers` | value |
 | `resolveSettingSources` | value |
 | `runAgentTurn` | value |
+| `runBoundaryTurn` | value |
+| `runOutcome` | value |
+| `runTimelineTurn` | value |
 | `runWithApiErrorHandling` | value |
 | `shouldAutoApprove` | value |
 | `streamAgentResponse` | value |
@@ -642,6 +666,8 @@ Measured against `loopzero-sdk@0.1.2`.
 | `translateInteractionUpdate` | value |
 | `translateSdkEvent` | value |
 | `translateTimelineEvent` | value |
+| `TurnCompletionError` | value |
+| `turnEventStream` | value |
 | `UntrustedSettingSourceError` | value |
 | `validateAgainstInputSchema` | value |
 | `withClockCap` | value |
@@ -667,6 +693,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `AgentStopReason` | type |
 | `AgentStreamEvent` | type |
 | `AgentTurnAgent` | type |
+| `AgentTurnBoundary` | type |
 | `AgentTurnMessage` | type |
 | `AgentTurnMetadata` | type |
 | `AgentTurnOutcome` | type |
@@ -682,6 +709,10 @@ Measured against `loopzero-sdk@0.1.2`.
 | `ArtifactStartEvent` | type |
 | `BackgroundDelegation` | type |
 | `BeforeToolCallContext` | type |
+| `BoundaryTurnOptions` | type |
+| `BoundaryTurnOutcome` | type |
+| `BoundaryTurnRunner` | type |
+| `BoundaryTurnRunnerOptions` | type |
 | `CheckpointSavedEvent` | type |
 | `CompatSurface` | type |
 | `CompiledAgentOptions` | type |
@@ -689,6 +720,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `CompiledTool` | type |
 | `CompiledWiring` | type |
 | `CompleteFromTurnOptions` | type |
+| `CompletionTurnRunner` | type |
 | `DefineAgentConfig` | type |
 | `DefinitionOrThunk` | type |
 | `DelegateFn` | type |
@@ -758,6 +790,10 @@ Measured against `loopzero-sdk@0.1.2`.
 | `SubAgentSpec` | type |
 | `TextDeltaEvent` | type |
 | `ThinkingEvent` | type |
+| `TimelineRunResult` | type |
+| `TimelineTurnAgent` | type |
+| `TimelineTurnOptions` | type |
+| `TimelineTurnRun` | type |
 | `ToolArgsValidator` | type |
 | `ToolboxWalkResult` | type |
 | `ToolCallEvent` | type |
@@ -770,6 +806,8 @@ Measured against `loopzero-sdk@0.1.2`.
 | `ToolLoopGuardOptions` | type |
 | `ToolResultEvent` | type |
 | `ToolWalkResult` | type |
+| `TurnCompletionErrorCode` | type |
+| `TurnEventStreamOptions` | type |
 | `WorkspaceFiles` | type |
 | `WorkspaceProvider` | type |
 | `WorkspaceRecipe` | type |
@@ -815,6 +853,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `parseWorkerUpFrame` | value |
 | `redeemPairing` | value |
 | `Server` | value |
+| `timelineSessionTurn` | value |
 | `WORKER_PROTOCOL_VERSION` | value |
 | `WorkerHostError` | value |
 | `WorkerTurnError` | value |
@@ -846,6 +885,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `SocketOutcome` | type |
 | `SocketSessions` | type |
 | `SocketVerdict` | type |
+| `TimelineSessionTurnOptions` | type |
 | `WorkerDevice` | type |
 | `WorkerDispatchOptions` | type |
 | `WorkerDownFrame` | type |
@@ -2091,8 +2131,10 @@ Measured against `loopzero-sdk@0.1.2`.
 | `formatUsageFooter` | value |
 | `formatUsd` | value |
 | `InMemoryUsageStorage` | value |
+| `pricedTurnUsage` | value |
 | `readRunUsage` | value |
 | `usageFromRun` | value |
+| `PricedTurnUsage` | type |
 | `RunUsageSnapshot` | type |
 | `RunUsageSource` | type |
 | `ToolUsageRecord` | type |

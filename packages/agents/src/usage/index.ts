@@ -16,6 +16,9 @@ export { formatUsd, usageFromRun } from './usage-from-run.js'
 // The footer a chat reply carries for its turn; it prints amounts through `formatUsd`.
 export { formatUsageFooter } from './usage-footer.js'
 export type { UsageFooterInput, UsageFooterMode } from './usage-footer.js'
+// One chat turn's usage under its model, priced or explicitly unpriced; what a turn outcome carries.
+export { pricedTurnUsage } from './turn-usage.js'
+export type { PricedTurnUsage } from './turn-usage.js'
 export type { RunUsageSource, UsageFromRunContext } from './usage-from-run.js'
 export type { RunUsageSnapshot } from './run-usage.js'
 export type {
