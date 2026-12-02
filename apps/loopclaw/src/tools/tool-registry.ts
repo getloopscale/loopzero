@@ -1,6 +1,6 @@
 import type { CustomTool, McpServerConfig, MemorySettings, Plugin } from 'loopzero-sdk'
 import { createACPTool } from 'loopzero/server/agent'
-import { assistantAgentTools, assistantWorkerTools } from 'loopzero-agents/presets'
+import { assistantAgentTools, assistantWorkerTools, type AssistantAgentTools } from 'loopzero-agents/presets'
 import type { ToolScope } from 'loopzero-agents/tool-scope'
 import { createScreenshotLogbookTool } from 'loopzero-sdk-tools/screenshot-logbook'
 import { createShellTool, createWebSearchTool } from 'loopzero-agents/tools'
@@ -121,8 +121,25 @@ function bindDuplicated<O>(scope: ToolScope, factory: (options: O) => CustomTool
  * proven to write in the tool root and nowhere else on this host.
  */
 export function buildTools(settings: ToolSettings, permission: AcpPermissionOptions = {}, scope: ToolScope = toolScopeOf(settings)): CustomTool[] {
+  return [...buildToolset(settings, permission, scope).tools]
+}
+
+/**
+ * {@link buildTools} with the preset's `toolset` over the same list, so a tool profile narrows it
+ * (`minimal`, `messaging`, `coding`, `full`) through the framework's own profile table.
+ */
+export function buildToolset(
+  settings: ToolSettings,
+  permission: AcpPermissionOptions = {},
+  scope: ToolScope = toolScopeOf(settings),
+): Pick<AssistantAgentTools, 'tools' | 'toolset'> {
+  // The logbook writes the local tool root, which over ssh is not the workspace the agent sees.
+  const logbook =
+    settings.hostTools && settings.sandboxMode !== 'read-only' && settings.filesystem === undefined
+      ? [createScreenshotLogbookTool({ projectRoot: settings.toolRoot })]
+      : []
   // The ChatGPT subscription wire rejects an image in a tool result, so `view_image` is not offered there (`imageResults`).
-  const { tools } = assistantAgentTools({
+  return assistantAgentTools({
     ...presetOptions(settings, scope),
     gitDiff: 'when-enforced',
     // Over ssh `git diff` runs in the remote directory through the backend, and git itself says when it is not a repository.
@@ -131,14 +148,8 @@ export function buildTools(settings: ToolSettings, permission: AcpPermissionOpti
     ...(settings.imageResults === undefined ? {} : { imageResults: settings.imageResults }),
     // The file writers take a project root and no sandbox, so `read-only` leaves them out (plan D3); the shell stays.
     ...(settings.interactive === undefined ? {} : { interactive: settings.interactive }),
-    extra: [widgetTool(), widgetTool(CANVAS_TOOL_NAME)],
+    extra: [widgetTool(), widgetTool(CANVAS_TOOL_NAME), ...logbook, ...acpTools(settings, permission)],
   })
-  // The logbook writes the local tool root, which over ssh is not the workspace the agent sees.
-  if (settings.hostTools && settings.sandboxMode !== 'read-only' && settings.filesystem === undefined) {
-    tools.push(createScreenshotLogbookTool({ projectRoot: settings.toolRoot }))
-  }
-  tools.push(...acpTools(settings, permission))
-  return tools
 }
 
 /**

@@ -44,7 +44,8 @@ import { envForAgent, readAgentSettings } from '../routing/agent-settings.js'
 import { MAIN_AGENT, readAgentRouter, routeInputOf } from '../routing/routing-env.js'
 import { workerPlacements, workerSessionAgent, type WorkerDispatch } from './worker-sessions.js'
 import { Generations } from './generations.js'
-import type { ThinkingLevel } from '../agent/create-agent.js'
+import { THINKING_LEVELS, type ThinkingLevel } from '../agent/create-agent.js'
+import { createTurnControl, type TurnControl } from 'loopzero-agents/commands'
 import { agentIdFor, type SessionAgent, type SessionLease } from './session-agents.js'
 import { createSessionRouter } from './session-key.js'
 import { readSessionSettings, type SessionSettings } from './session-settings.js'
@@ -93,6 +94,16 @@ export interface ChatSessionPool {
 /** How long stopping waits for turns in flight before disposing their agents anyway. */
 const STOP_WAIT_MS = 30_000
 
+/**
+ * The turn control of the chat sessions, one for every chat surface (channels and WebChat), keyed
+ * by session: `/stop`, `/steer`, `/think` and `/new` reach the turns of a session whichever surface
+ * runs them, and the session's thinking level is the control's effort.
+ */
+export interface ChatTurns {
+  readonly control: TurnControl<ThinkingLevel>
+  readonly keyOf: (event: MessageEvent) => string
+}
+
 /** The chat path's request boundary: it holds the request's event and leases that session's agent. */
 export type ChatBoundary = <R>(
   event: MessageEvent,
@@ -109,8 +120,8 @@ export function chatSessions(options: ChatSessionsOptions): {
   readonly sessions: ChatSessionPool
   readonly withAgent: ChatBoundary
   readonly keyOf: (event: MessageEvent) => string
-  /** Set the session's thinking level; its agent is rebuilt for the next turn. */
-  readonly think: (event: MessageEvent, level: ThinkingLevel) => void
+  /** The sessions' running turns and thinking levels; a level set there rebuilds the session's agent for its next turn. */
+  readonly turns: ChatTurns
   /** Whether the session of this message has the skill workshop: an owner's direct message, unless it is turned off. */
   readonly teaches: (event: MessageEvent) => boolean
   /** Whether the message comes from an owner in a direct message: who the owner-only chat commands answer. */
@@ -298,10 +309,16 @@ export function chatSessions(options: ChatSessionsOptions): {
     const key = router.resolveAgentId(event)
     return agentIdFor(key, generations.current(key))
   }
-  const thinking = new Map<string, ThinkingLevel>()
+  // A level set by `/think` rebuilds the session's agent, which reopens at that level for its next turn.
+  const control = createTurnControl<ThinkingLevel>({
+    effortLevels: THINKING_LEVELS,
+    onEffort: (key, level) => {
+      if (level !== undefined) pool.rebuild(key)
+    },
+  })
   // Spread after the channel's options, which carry the instance-wide LOOPCLAW_THINKING, so the session's level wins.
   const thinkingExtra = (key: string): AgentOptions & { thinking?: ThinkingLevel } => {
-    const level = thinking.get(key)
+    const level = control.effort(key)
     return level === undefined ? {} : { thinking: level }
   }
   // Opened by the chat path's own factory, whose protected options are applied last, so the
@@ -423,10 +440,7 @@ export function chatSessions(options: ChatSessionsOptions): {
     sessionIdOf: currentId,
     rebuildKey: (key) => pool.rebuild(key),
     keyOf: (event) => router.resolveAgentId(event),
-    think: (event: MessageEvent, level: ThinkingLevel) => {
-      thinking.set(router.resolveAgentId(event), level)
-      sessions.rebuild(event)
-    },
+    turns: { control, keyOf: (event) => router.resolveAgentId(event) },
     teaches,
     images: (event) => outbox.take(router.resolveAgentId(event)),
     isOwner: (event) => event.channel.type === 'dm' && scopeOf(event, owners) === OWNER_SCOPE,

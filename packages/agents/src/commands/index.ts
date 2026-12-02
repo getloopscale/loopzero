@@ -18,6 +18,23 @@
 export { defineCommand, routeCommand } from './command-router.js'
 export { sessionCommands } from './session-commands.js'
 export type { SessionCommandHandlers } from './session-commands.js'
+export {
+  createTurnControl,
+  DEFAULT_TURN_COMMAND_REPLIES,
+  turnCommandHandlers,
+  TurnControlError,
+} from './turn-control.js'
+export type {
+  TrackedTurn,
+  TurnCommandHandlers,
+  TurnCommandOptions,
+  TurnCommandReplies,
+  TurnControl,
+  TurnControlErrorCode,
+  TurnControlOptions,
+  TurnHooks,
+  TurnSettlement,
+} from './turn-control.js'
 export { createCommandRegistry, CommandRegistryError } from './command-registry.js'
 export type { CommandRegistry } from './command-registry.js'
 export type {

@@ -31,7 +31,6 @@ import { channelHookParts } from './channel-hooks.js'
 import { createChatExecApproval } from './channels/exec-approval-chat.js'
 import { readAdvisorSettings } from './channels/advisor.js'
 import type { MessageEvent } from 'loopzero-gateway'
-import type { ThinkingLevel } from './agent/create-agent.js'
 import { readCompactSettings, type CompactSettings } from './channels/compact-command.js'
 import { createAcpSessions, type AcpSessions } from './channels/acp-command.js'
 import { createUsageHook } from './channels/usage-hook.js'
@@ -116,6 +115,7 @@ import {
 import type { MemoryWiring } from './memory/wiring.js'
 import {
   type ChatBoundary,
+  type ChatTurns,
   type ChatSessionPool,
   type ChatSessionsOptions,
   chatSessions,
@@ -296,8 +296,8 @@ export interface ComposedLoopClaw {
   readonly sessions: ChatSessionPool
   /** The chat path's request boundary over the sessions; WebChat leases one chat's agent through it. */
   readonly withChatAgent: ChatBoundary
-  /** `/think` of the chat path: sets a session's thinking level. */
-  readonly think: (event: MessageEvent, level: ThinkingLevel) => void
+  /** The sessions' turn control (`/stop`, `/steer`, `/think`, `/new`), shared by the channels and WebChat. */
+  readonly turns: ChatTurns
   /** The memory every surface shares; absent under incognito or `LOOPCLAW_MEMORY=off`. */
   readonly memory?: MemoryWiring | undefined
   /** The session tools, snoozes, projects and progress card; absent with all of them off. */
@@ -573,7 +573,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
           await sessionFeatures?.cards.clear(chat.keyOf(event))
         },
         ...(sessionFeatures === undefined ? {} : { progressCard: sessionFeatures.turnProgress }),
-        think: chat.think,
+        turns: chat.turns,
         learn: chat.teaches,
         images: chat.images,
         reasoning: createReasoningSwitch(),
@@ -698,7 +698,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
     withEventAgent,
     sessions: chat.sessions,
     withChatAgent: chat.withAgent,
-    think: chat.think,
+    turns: chat.turns,
     memory: chat.memory,
     sessionFeatures,
   }
@@ -931,7 +931,7 @@ function startWebchat(
   secrets: readonly string[],
   write: (line: string) => void,
   withChatAgent: ChatBoundary,
-  think: (event: MessageEvent, level: ThinkingLevel) => void,
+  turns: ChatTurns,
   reset: (event: MessageEvent) => Promise<void>,
   trustedProxy = false,
   overview?: () => WebchatOverview,
@@ -966,7 +966,7 @@ function startWebchat(
     model: settings.model,
     runnerFor,
     withChatAgent,
-    think,
+    turns,
     reset,
     compact: readCompactSettings(options.env, write, options.compact),
   })
@@ -1429,7 +1429,7 @@ async function startComposed(
           secretValues,
           stderr,
           composed.withChatAgent,
-          composed.think,
+          composed.turns,
           (event) => composed.sessions.reset(event),
           trustedProxy !== undefined,
           () => ({

@@ -14,7 +14,24 @@ function assertWritable(key: string, value: string): void {
     throw new InstanceConfigError(
       'instance_config_unwritable_value',
       `the value of ${key} contains a double quote, backslash or line break, which the file cannot hold`,
+      { variable: key },
     )
+  }
+}
+
+/**
+ * Refuse any entry whose value the configuration file cannot hold (a double quote, a backslash or a
+ * line break), the check `write` makes, for a caller that wants it before doing anything else. Throws
+ * `InstanceConfigError` (`instance_config_unwritable_value`) whose `variable` is the key; the message
+ * names the key, never the value. An `undefined` value is skipped, as `write` skips it.
+ *
+ * @public
+ */
+export function assertInstanceConfigWritable(
+  entries: Readonly<Record<string, string | undefined>>,
+): void {
+  for (const [key, value] of Object.entries(entries)) {
+    if (value !== undefined) assertWritable(key, value)
   }
 }
 

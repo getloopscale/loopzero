@@ -52,7 +52,15 @@ const ISOLATED_PLAYWRIGHT_CONFIG = JSON.stringify({
   },
 })
 
-function defaultResolveCli(): string {
+/**
+ * The absolute path of the `playwright-mcp` CLI of the `@playwright/mcp` this package depends on,
+ * read from that package's own `package.json` (it exports no `cli.js` subpath). The CLI
+ * {@link browserMcpServer} runs when no `resolveCli` is given. Throws a `HostError`
+ * (`browser_no_cli`) when the manifest declares no such bin.
+ *
+ * @public
+ */
+export function resolvePlaywrightMcpCli(): string {
   const manifestPath = createRequire(import.meta.url).resolve('@playwright/mcp/package.json')
   const { bin } = JSON.parse(readFileSync(manifestPath, 'utf8')) as { readonly bin?: unknown }
   const entry =
@@ -89,7 +97,7 @@ export function browserMcpServer(
       'shared mode needs the cdpEndpoint of a started shared browser',
     )
   }
-  const cliPath = (deps.resolveCli ?? defaultResolveCli)()
+  const cliPath = (deps.resolveCli ?? resolvePlaywrightMcpCli)()
   const proxyPath = deps.proxyPath ?? fileURLToPath(new URL('./proxy-entry.js', import.meta.url))
   const proxyArgs: string[] = []
   if (options.outputDir !== undefined) proxyArgs.push('--output-dir', options.outputDir)

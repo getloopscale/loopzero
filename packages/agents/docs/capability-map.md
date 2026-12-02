@@ -11,7 +11,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-1976 export(s) across 34 entry point(s).
+1989 export(s) across 34 entry point(s).
 
 Measured against `loopzero-sdk@0.1.2`.
 
@@ -1982,6 +1982,8 @@ Measured against `loopzero-sdk@0.1.2`.
 | `CommandRegistryError` | value |
 | `createCommandRegistry` | value |
 | `createShutdown` | value |
+| `createTurnControl` | value |
+| `DEFAULT_TURN_COMMAND_REPLIES` | value |
 | `DEFAULT_WATCHDOG_MS` | value |
 | `defineCommand` | value |
 | `EmptyPromptError` | value |
@@ -1996,6 +1998,8 @@ Measured against `loopzero-sdk@0.1.2`.
 | `sessionCommands` | value |
 | `sessionsGcCommand` | value |
 | `SHUTDOWN_EXIT_CODES` | value |
+| `turnCommandHandlers` | value |
+| `TurnControlError` | value |
 | `CleanupTask` | type |
 | `CommandArgument` | type |
 | `CommandDefinition` | type |
@@ -2016,6 +2020,15 @@ Measured against `loopzero-sdk@0.1.2`.
 | `Shutdown` | type |
 | `ShutdownDeps` | type |
 | `ShutdownOutcome` | type |
+| `TrackedTurn` | type |
+| `TurnCommandHandlers` | type |
+| `TurnCommandOptions` | type |
+| `TurnCommandReplies` | type |
+| `TurnControl` | type |
+| `TurnControlErrorCode` | type |
+| `TurnControlOptions` | type |
+| `TurnHooks` | type |
+| `TurnSettlement` | type |
 | `WireTurnMetadata` | type |
 
 ## `loopzero-agents/doctor`

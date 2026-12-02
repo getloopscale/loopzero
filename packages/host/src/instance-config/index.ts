@@ -8,9 +8,14 @@ import { onboardInstanceConfig, type OnboardIo, type OnboardOptions } from './on
 import { assertAppName, defaultVariable, resolveConfigPath } from './path.js'
 import { reloadInstanceConfig, type ReloadEvent } from './reload.js'
 import { watchInstanceConfig, type WatchOptions } from './watch.js'
-import { writeInstanceConfig } from './write.js'
+import { assertInstanceConfigWritable, writeInstanceConfig } from './write.js'
 
-export { InstanceConfigError, InstanceConfigIncludeError, MAX_INCLUDE_DEPTH }
+export {
+  assertInstanceConfigWritable,
+  InstanceConfigError,
+  InstanceConfigIncludeError,
+  MAX_INCLUDE_DEPTH,
+}
 export type { OnboardIo, OnboardOptions } from './onboard.js'
 export type { ReloadEvent } from './reload.js'
 export type { WatchOptions } from './watch.js'

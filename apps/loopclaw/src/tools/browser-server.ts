@@ -1,9 +1,8 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { createRequire } from 'node:module'
+import { readdirSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 
-import { browserMcpServer, type BrowserLauncher } from 'loopzero-host/browser'
+import { browserMcpServer, resolvePlaywrightMcpCli, type BrowserLauncher } from 'loopzero-host/browser'
 import type { McpServerConfig } from 'loopzero-sdk'
 
 import { LoopClawConfigError } from '../control-plane/errors.js'
@@ -31,17 +30,6 @@ const INSTALL_HINT = 'run `pnpm --filter loopclaw run browser:install`'
 /** The directory names Playwright gives a Chromium build: the full browser or the headless shell. */
 const CHROMIUM_BUILD = /^chromium(_headless_shell)?-\d+$/
 
-/** The CLI path from `@playwright/mcp`'s own `package.json`: the package exports no `cli.js` subpath. */
-function defaultResolveCli(): string {
-  const manifestPath = createRequire(import.meta.url).resolve('@playwright/mcp/package.json')
-  const { bin } = JSON.parse(readFileSync(manifestPath, 'utf8')) as { readonly bin?: unknown }
-  const entry = typeof bin === 'string' ? bin : (bin as Readonly<Record<string, unknown>> | undefined)?.['playwright-mcp']
-  if (typeof entry !== 'string') {
-    throw new LoopClawConfigError(`${manifestPath} declares no playwright-mcp bin`, { variable: 'LOOPCLAW_BROWSER' })
-  }
-  return join(dirname(manifestPath), entry)
-}
-
 /** The codes a module that is not installed (or not exposed) raises on resolution. */
 const NOT_RESOLVED = new Set(['MODULE_NOT_FOUND', 'ERR_PACKAGE_PATH_NOT_EXPORTED'])
 
@@ -49,7 +37,10 @@ function resolveCliOrRefuse(resolveCli: () => string): string {
   try {
     return resolveCli()
   } catch (error) {
-    if (!NOT_RESOLVED.has((error as NodeJS.ErrnoException).code ?? '')) throw error
+    const code = (error as NodeJS.ErrnoException).code ?? ''
+    // `loopzero-host/browser` reports an `@playwright/mcp` whose manifest declares no CLI with this code.
+    if (code === 'browser_no_cli') throw new LoopClawConfigError((error as Error).message, { variable: 'LOOPCLAW_BROWSER' })
+    if (!NOT_RESOLVED.has(code)) throw error
     throw new LoopClawConfigError(`LOOPCLAW_BROWSER=on needs @playwright/mcp, which does not resolve; run \`pnpm install\``, {
       variable: 'LOOPCLAW_BROWSER',
     })
@@ -94,7 +85,7 @@ export function readBrowser(env: Env, deps: BrowserDeps = {}): BrowserSettings |
   if (value !== 'on') {
     throw new LoopClawConfigError(`LOOPCLAW_BROWSER must be "on" or unset, not "${value}"`, { variable: 'LOOPCLAW_BROWSER' })
   }
-  const cliPath = resolveCliOrRefuse(deps.resolveCli ?? defaultResolveCli)
+  const cliPath = resolveCliOrRefuse(deps.resolveCli ?? resolvePlaywrightMcpCli)
   const dir = browsersDirOf(env, deps)
   if (!hasChromium(dir)) {
     throw new LoopClawConfigError(`LOOPCLAW_BROWSER=on found no Chromium build in ${dir}; ${INSTALL_HINT}`, {

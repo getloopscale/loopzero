@@ -131,6 +131,8 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Channels and the WebChat share one turn control. On a channel, `/new` now stops the running turn and resets the conversation's thinking level; on the WebChat, `/new` answers "Started a new conversation." and `/stop` "Stopped the running turn.", as channels do.
+- `loopclaw backup` refuses a target that is a symbolic link to a directory, and an I/O error other than a missing target while checking it stops the backup instead of being read as an absent target.
 - A `LOOPCLAW_ROUTES` rule with no `@<account>` binds the platform's default account only, as in OpenClaw.
 - The scheduled team report (`LOOPCLAW_TEAM_REPORT`) is built from GitHub activity and, optionally, a Discord channel, with the model writing only its summary instead of running an agent turn. It takes several repositories and `LOOPCLAW_TEAM_REPORT_PERIOD` (`daily`, `weekly` or `monthly`).
 - `sessions list|show|export|share|resume` read transcripts through `readThreadHistoryFile` and `threadToUIMessages` from `loopzero-agents/session` instead of staging a copy in a temporary directory. Output is unchanged: `export` still prints text only, and the message count still counts each assistant record (#2753).
@@ -220,6 +222,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- `/stop` on a channel stops a turn whose session agent is still opening or whose model request is still being sent; it used to answer that nothing was running.
 - Mail that arrives while LoopClaw is stopped is summarized once after the restart: the read position of each mailbox is kept under `LOOPCLAW_STATE_DIR`.
 - The e-mail trigger shows the reader the mail's subject and sender name, framed and escaped as untrusted data like the body.
 - `loopclaw doctor` fails, naming the variable, on a configuration the start refuses (an invalid `LOOPCLAW_THINKING` or `LOOPCLAW_PORT`, a short `LOOPCLAW_CONTROL_TOKEN`) instead of reporting it healthy.

@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 
+import { createTurnControl } from 'loopzero-agents/commands'
+
+import { THINKING_LEVELS, type ThinkingLevel } from '../src/agent/create-agent.js'
 import type { TurnEvent, TurnRunner } from '../src/control-plane/turn.js'
 import { NEW_CONVERSATION_REPLY } from '../src/webchat/local-commands.js'
 import { webchatTurnFor } from '../src/webchat/session-commands.js'
@@ -15,13 +18,20 @@ function build(runner: TurnRunner, withReset = true) {
   const reset = vi.fn(async () => undefined)
   const sent: { note: string; queueMode: unknown }[] = []
   const think = vi.fn()
+  // The sessions' control, as `chatSessions` builds it: a level set reaches the session (`think`).
+  const control = createTurnControl<ThinkingLevel>({
+    effortLevels: THINKING_LEVELS,
+    onEffort: (key, level) => {
+      if (level !== undefined) think(key, level)
+    },
+  })
   const compactRun = vi.fn(async () => ({ preTokens: 9, postTokens: 3 }))
   const turnFor = webchatTurnFor({
     model: 'm-1',
     runnerFor: () => runner,
     withChatAgent: async (_event, work) =>
       work({ agent: { send: async (note: string, o: { queueMode?: unknown }) => (sent.push({ note, queueMode: o.queueMode }), {}) }, agentId: 'a-1', release: () => undefined } as never),
-    think,
+    turns: { control, keyOf: (event) => event.channel.id },
     compact: { run: compactRun, write: () => undefined },
     ...(withReset ? { reset } : {}),
   })
@@ -87,7 +97,7 @@ describe('WebChat slash commands', () => {
     expect(sent).toEqual([{ note: 'go left', queueMode: 'steer' }])
     const stop = collect()
     await run('/stop', stop.emit)
-    expect(stop.text()).toBe('Stopped 1 running turn.')
+    expect(stop.text()).toBe('Stopped the running turn.')
     expect(await turn).toMatchObject({ ok: false, code: 'turn_cancelled' })
   })
 

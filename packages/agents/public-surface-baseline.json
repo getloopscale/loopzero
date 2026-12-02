@@ -19514,6 +19514,16 @@
           "references": [],
           "internals": {}
         },
+        "DEFAULT_TURN_COMMAND_REPLIES": {
+          "tier": "stable",
+          "declaration": "DEFAULT_TURN_COMMAND_REPLIES: TurnCommandReplies",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/commands.d.ts#TurnCommandReplies"],
+          "internals": {
+            "dist/commands.d.ts#TurnCommandReplies": "interface TurnCommandReplies {\n    readonly stopped: (count: number) => string;\n    readonly stopIdle: string;\n    readonly steered: string;\n    readonly steerIdle: string;\n    readonly steerUsage: string;\n    readonly effortSet: (level: string) => string;\n    readonly effortUsage: (levels: readonly string[]) => string;\n    readonly newConversation: string;\n    readonly resetFailed: string;\n}"
+          }
+        },
         "DEFAULT_WATCHDOG_MS": {
           "tier": "stable",
           "declaration": "DEFAULT_WATCHDOG_MS = 3000",
@@ -19699,6 +19709,109 @@
           "references": [],
           "internals": {}
         },
+        "TrackedTurn": {
+          "tier": "stable",
+          "declaration": "interface TrackedTurn {\n    readonly key: string;\n    readonly cancelled: boolean;\n    attach(hooks: TurnHooks): Promise<void>;\n    end(): void;\n    settle(failure?: {\n        readonly error: unknown;\n    }): TurnSettlement;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/commands.d.ts#TurnHooks", "dist/commands.d.ts#TurnSettlement"],
+          "internals": {
+            "dist/commands.d.ts#TurnHooks": "interface TurnHooks {\n    readonly cancel?: () => void | Promise<void>;\n    readonly steer?: (note: string) => Promise<unknown>;\n}",
+            "dist/commands.d.ts#TurnSettlement": "type TurnSettlement = {\n    readonly kind: 'answered';\n} | {\n    readonly kind: 'cancelled';\n} | {\n    readonly kind: 'failed';\n    readonly error: unknown;\n};"
+          }
+        },
+        "TurnCommandHandlers": {
+          "tier": "stable",
+          "declaration": "type TurnCommandHandlers<Ctx> = Pick<SessionCommandHandlers<Ctx>, 'reset' | 'stop' | 'steer' | 'setEffort'>;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/commands.d.ts#ArgHandler",
+            "dist/commands.d.ts#Handler",
+            "dist/commands.d.ts#SessionCommandHandlers"
+          ],
+          "internals": {
+            "dist/commands.d.ts#ArgHandler": "type ArgHandler<Ctx> = (arg: string, ctx: Ctx) => void | Promise<void>;",
+            "dist/commands.d.ts#Handler": "type Handler<Ctx> = (ctx: Ctx) => void | Promise<void>;",
+            "dist/commands.d.ts#SessionCommandHandlers": "interface SessionCommandHandlers<Ctx = void> {\n    reset?: Handler<Ctx>;\n    stop?: Handler<Ctx>;\n    steer?: ArgHandler<Ctx>;\n    compact?: Handler<Ctx>;\n    setModel?: ArgHandler<Ctx>;\n    setEffort?: ArgHandler<Ctx>;\n    status?: Handler<Ctx>;\n    clear?: Handler<Ctx>;\n    retry?: Handler<Ctx>;\n    usage?: ArgHandler<Ctx>;\n    help?: Handler<Ctx>;\n    quit?: Handler<Ctx>;\n    sessions?: Handler<Ctx>;\n    resume?: ArgHandler<Ctx>;\n    fork?: Handler<Ctx>;\n    rename?: ArgHandler<Ctx>;\n    archive?: ArgHandler<Ctx>;\n    delete?: ArgHandler<Ctx>;\n    goal?: ArgHandler<Ctx>;\n    login?: ArgHandler<Ctx>;\n    logout?: Handler<Ctx>;\n}"
+          }
+        },
+        "TurnCommandOptions": {
+          "tier": "stable",
+          "declaration": "interface TurnCommandOptions<Ctx> {\n    readonly keyOf: (ctx: Ctx) => string;\n    readonly say: (ctx: Ctx, text: string, failure?: {\n        readonly error: unknown;\n    }) => void | Promise<void>;\n    readonly resetSession?: (ctx: Ctx) => Promise<void>;\n    readonly replies?: Partial<TurnCommandReplies>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/commands.d.ts#TurnCommandReplies"],
+          "internals": {
+            "dist/commands.d.ts#TurnCommandReplies": "interface TurnCommandReplies {\n    readonly stopped: (count: number) => string;\n    readonly stopIdle: string;\n    readonly steered: string;\n    readonly steerIdle: string;\n    readonly steerUsage: string;\n    readonly effortSet: (level: string) => string;\n    readonly effortUsage: (levels: readonly string[]) => string;\n    readonly newConversation: string;\n    readonly resetFailed: string;\n}"
+          }
+        },
+        "TurnCommandReplies": {
+          "tier": "stable",
+          "declaration": "interface TurnCommandReplies {\n    readonly stopped: (count: number) => string;\n    readonly stopIdle: string;\n    readonly steered: string;\n    readonly steerIdle: string;\n    readonly steerUsage: string;\n    readonly effortSet: (level: string) => string;\n    readonly effortUsage: (levels: readonly string[]) => string;\n    readonly newConversation: string;\n    readonly resetFailed: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "TurnControl": {
+          "tier": "stable",
+          "declaration": "interface TurnControl<Level extends string = string> {\n    readonly effortLevels: readonly Level[];\n    begin(key: string, hooks?: TurnHooks): TrackedTurn;\n    running(key: string): number;\n    stop(key: string): Promise<number>;\n    steer(key: string, note: string): Promise<boolean>;\n    setEffort(key: string, level: string): Level;\n    effort(key: string): Level | undefined;\n    reset(key: string, resetSession: () => Promise<void>): Promise<{\n        readonly stopped: number;\n    }>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/commands.d.ts#TrackedTurn",
+            "dist/commands.d.ts#TurnHooks",
+            "dist/commands.d.ts#TurnSettlement"
+          ],
+          "internals": {
+            "dist/commands.d.ts#TrackedTurn": "interface TrackedTurn {\n    readonly key: string;\n    readonly cancelled: boolean;\n    attach(hooks: TurnHooks): Promise<void>;\n    end(): void;\n    settle(failure?: {\n        readonly error: unknown;\n    }): TurnSettlement;\n}",
+            "dist/commands.d.ts#TurnHooks": "interface TurnHooks {\n    readonly cancel?: () => void | Promise<void>;\n    readonly steer?: (note: string) => Promise<unknown>;\n}",
+            "dist/commands.d.ts#TurnSettlement": "type TurnSettlement = {\n    readonly kind: 'answered';\n} | {\n    readonly kind: 'cancelled';\n} | {\n    readonly kind: 'failed';\n    readonly error: unknown;\n};"
+          }
+        },
+        "TurnControlError": {
+          "tier": "stable",
+          "declaration": "declare class TurnControlError extends LoopZeroAgentError {\n    readonly name = \"TurnControlError\";\n    readonly code: TurnControlErrorCode;\n    readonly key: string;\n    constructor(code: TurnControlErrorCode, key: string, message: string, options?: {\n        cause?: unknown;\n    });\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/commands.d.ts#TurnControlErrorCode"],
+          "internals": {
+            "dist/commands.d.ts#TurnControlErrorCode": "type TurnControlErrorCode = 'invalid_effort' | 'cancel_failed';"
+          }
+        },
+        "TurnControlErrorCode": {
+          "tier": "stable",
+          "declaration": "type TurnControlErrorCode = 'invalid_effort' | 'cancel_failed';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "TurnControlOptions": {
+          "tier": "stable",
+          "declaration": "interface TurnControlOptions<Level extends string> {\n    readonly effortLevels?: readonly Level[];\n    readonly onEffort?: (key: string, level: Level | undefined) => void;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "TurnHooks": {
+          "tier": "stable",
+          "declaration": "interface TurnHooks {\n    readonly cancel?: () => void | Promise<void>;\n    readonly steer?: (note: string) => Promise<unknown>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "TurnSettlement": {
+          "tier": "stable",
+          "declaration": "type TurnSettlement = {\n    readonly kind: 'answered';\n} | {\n    readonly kind: 'cancelled';\n} | {\n    readonly kind: 'failed';\n    readonly error: unknown;\n};",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "WireTurnMetadata": {
           "tier": "stable",
           "declaration": "interface WireTurnMetadata {\n    readonly usage?: {\n        readonly inputTokens?: number;\n        readonly outputTokens?: number;\n        readonly totalTokens?: number;\n        readonly cacheReadTokens?: number;\n        readonly cacheWriteTokens?: number;\n        readonly reasoningTokens?: number;\n    };\n    readonly cost?: number;\n    readonly durationMs?: number;\n    readonly stopReason?: WireStopReason;\n    readonly model?: string;\n}",
@@ -19745,6 +19858,26 @@
             "dist/commands.d.ts#Shutdown": "interface Shutdown {\n    register(task: CleanupTask): () => void;\n    run(): Promise<ShutdownOutcome>;\n}",
             "dist/commands.d.ts#ShutdownDeps": "interface ShutdownDeps {\n    readonly onSignal?: (signal: 'SIGINT' | 'SIGTERM', handler: () => void) => void;\n    readonly exit?: (code: number) => void;\n    readonly onWarn?: (message: string) => void;\n    readonly watchdogMs?: number;\n    readonly drain?: boolean;\n}",
             "dist/commands.d.ts#ShutdownOutcome": "type ShutdownOutcome = 'clean' | 'cleanup-failed' | 'watchdog-timeout';"
+          }
+        },
+        "createTurnControl": {
+          "tier": "stable",
+          "declaration": "declare function createTurnControl<Level extends string = string>(options?: TurnControlOptions<Level>): TurnControl<Level>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/commands.d.ts#TrackedTurn",
+            "dist/commands.d.ts#TurnControl",
+            "dist/commands.d.ts#TurnControlOptions",
+            "dist/commands.d.ts#TurnHooks",
+            "dist/commands.d.ts#TurnSettlement"
+          ],
+          "internals": {
+            "dist/commands.d.ts#TrackedTurn": "interface TrackedTurn {\n    readonly key: string;\n    readonly cancelled: boolean;\n    attach(hooks: TurnHooks): Promise<void>;\n    end(): void;\n    settle(failure?: {\n        readonly error: unknown;\n    }): TurnSettlement;\n}",
+            "dist/commands.d.ts#TurnControl": "interface TurnControl<Level extends string = string> {\n    readonly effortLevels: readonly Level[];\n    begin(key: string, hooks?: TurnHooks): TrackedTurn;\n    running(key: string): number;\n    stop(key: string): Promise<number>;\n    steer(key: string, note: string): Promise<boolean>;\n    setEffort(key: string, level: string): Level;\n    effort(key: string): Level | undefined;\n    reset(key: string, resetSession: () => Promise<void>): Promise<{\n        readonly stopped: number;\n    }>;\n}",
+            "dist/commands.d.ts#TurnControlOptions": "interface TurnControlOptions<Level extends string> {\n    readonly effortLevels?: readonly Level[];\n    readonly onEffort?: (key: string, level: Level | undefined) => void;\n}",
+            "dist/commands.d.ts#TurnHooks": "interface TurnHooks {\n    readonly cancel?: () => void | Promise<void>;\n    readonly steer?: (note: string) => Promise<unknown>;\n}",
+            "dist/commands.d.ts#TurnSettlement": "type TurnSettlement = {\n    readonly kind: 'answered';\n} | {\n    readonly kind: 'cancelled';\n} | {\n    readonly kind: 'failed';\n    readonly error: unknown;\n};"
           }
         },
         "defineCommand": {
@@ -19919,6 +20052,36 @@
             "dist/transcript-gc-<hash>.d.ts#GCKept": "interface GCKept {\n    readonly id: string | undefined;\n    readonly reason: string;\n}",
             "dist/transcript-gc-<hash>.d.ts#RunTranscriptGCResult": "interface RunTranscriptGCResult {\n    readonly dryRun: boolean;\n    readonly removed: readonly string[];\n    readonly orphaned: readonly string[];\n    readonly errors: readonly GCError[];\n}",
             "dist/transcript-gc-<hash>.d.ts#TranscriptGCPlan": "interface TranscriptGCPlan {\n    readonly cwd: string;\n    readonly root: string;\n    readonly candidates: readonly GCCandidate[];\n    readonly kept: readonly GCKept[];\n}"
+          }
+        },
+        "turnCommandHandlers": {
+          "tier": "stable",
+          "declaration": "declare function turnCommandHandlers<Ctx>(control: TurnControl, options: TurnCommandOptions<Ctx>): TurnCommandHandlers<Ctx>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/commands.d.ts#ArgHandler",
+            "dist/commands.d.ts#Handler",
+            "dist/commands.d.ts#SessionCommandHandlers",
+            "dist/commands.d.ts#TrackedTurn",
+            "dist/commands.d.ts#TurnCommandHandlers",
+            "dist/commands.d.ts#TurnCommandOptions",
+            "dist/commands.d.ts#TurnCommandReplies",
+            "dist/commands.d.ts#TurnControl",
+            "dist/commands.d.ts#TurnHooks",
+            "dist/commands.d.ts#TurnSettlement"
+          ],
+          "internals": {
+            "dist/commands.d.ts#ArgHandler": "type ArgHandler<Ctx> = (arg: string, ctx: Ctx) => void | Promise<void>;",
+            "dist/commands.d.ts#Handler": "type Handler<Ctx> = (ctx: Ctx) => void | Promise<void>;",
+            "dist/commands.d.ts#SessionCommandHandlers": "interface SessionCommandHandlers<Ctx = void> {\n    reset?: Handler<Ctx>;\n    stop?: Handler<Ctx>;\n    steer?: ArgHandler<Ctx>;\n    compact?: Handler<Ctx>;\n    setModel?: ArgHandler<Ctx>;\n    setEffort?: ArgHandler<Ctx>;\n    status?: Handler<Ctx>;\n    clear?: Handler<Ctx>;\n    retry?: Handler<Ctx>;\n    usage?: ArgHandler<Ctx>;\n    help?: Handler<Ctx>;\n    quit?: Handler<Ctx>;\n    sessions?: Handler<Ctx>;\n    resume?: ArgHandler<Ctx>;\n    fork?: Handler<Ctx>;\n    rename?: ArgHandler<Ctx>;\n    archive?: ArgHandler<Ctx>;\n    delete?: ArgHandler<Ctx>;\n    goal?: ArgHandler<Ctx>;\n    login?: ArgHandler<Ctx>;\n    logout?: Handler<Ctx>;\n}",
+            "dist/commands.d.ts#TrackedTurn": "interface TrackedTurn {\n    readonly key: string;\n    readonly cancelled: boolean;\n    attach(hooks: TurnHooks): Promise<void>;\n    end(): void;\n    settle(failure?: {\n        readonly error: unknown;\n    }): TurnSettlement;\n}",
+            "dist/commands.d.ts#TurnCommandHandlers": "type TurnCommandHandlers<Ctx> = Pick<SessionCommandHandlers<Ctx>, 'reset' | 'stop' | 'steer' | 'setEffort'>;",
+            "dist/commands.d.ts#TurnCommandOptions": "interface TurnCommandOptions<Ctx> {\n    readonly keyOf: (ctx: Ctx) => string;\n    readonly say: (ctx: Ctx, text: string, failure?: {\n        readonly error: unknown;\n    }) => void | Promise<void>;\n    readonly resetSession?: (ctx: Ctx) => Promise<void>;\n    readonly replies?: Partial<TurnCommandReplies>;\n}",
+            "dist/commands.d.ts#TurnCommandReplies": "interface TurnCommandReplies {\n    readonly stopped: (count: number) => string;\n    readonly stopIdle: string;\n    readonly steered: string;\n    readonly steerIdle: string;\n    readonly steerUsage: string;\n    readonly effortSet: (level: string) => string;\n    readonly effortUsage: (levels: readonly string[]) => string;\n    readonly newConversation: string;\n    readonly resetFailed: string;\n}",
+            "dist/commands.d.ts#TurnControl": "interface TurnControl<Level extends string = string> {\n    readonly effortLevels: readonly Level[];\n    begin(key: string, hooks?: TurnHooks): TrackedTurn;\n    running(key: string): number;\n    stop(key: string): Promise<number>;\n    steer(key: string, note: string): Promise<boolean>;\n    setEffort(key: string, level: string): Level;\n    effort(key: string): Level | undefined;\n    reset(key: string, resetSession: () => Promise<void>): Promise<{\n        readonly stopped: number;\n    }>;\n}",
+            "dist/commands.d.ts#TurnHooks": "interface TurnHooks {\n    readonly cancel?: () => void | Promise<void>;\n    readonly steer?: (note: string) => Promise<unknown>;\n}",
+            "dist/commands.d.ts#TurnSettlement": "type TurnSettlement = {\n    readonly kind: 'answered';\n} | {\n    readonly kind: 'cancelled';\n} | {\n    readonly kind: 'failed';\n    readonly error: unknown;\n};"
           }
         }
       }

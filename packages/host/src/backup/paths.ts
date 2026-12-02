@@ -14,7 +14,12 @@ function within(child: string, parent: string): boolean {
   return child === parent || child.startsWith(parent.endsWith(sep) ? parent : `${parent}${sep}`)
 }
 
-/** The real path of `path`, through its nearest existing ancestor when it does not exist yet. */
+/**
+ * The real path of `path`, through its nearest existing ancestor when it does not exist yet, so a
+ * target that will be created is compared where it will really land.
+ *
+ * @public
+ */
 export function realOrResolved(path: string): string {
   const absolute = resolve(path)
   if (existsSync(absolute)) return realpathSync(absolute)
@@ -33,7 +38,13 @@ export function validateRoots(roots: BackupRoots): void {
   }
 }
 
-/** Refuse equal or nested paths among the given directories (compared by real path). */
+/**
+ * Refuse equal or nested paths among the given directories, compared by real path
+ * ({@link realOrResolved}). Throws a `BackupError` `"<label> <path> and <label> <path> overlap"`
+ * naming the first pair found; a sibling that shares a name prefix is not nested.
+ *
+ * @public
+ */
 export function assertDisjoint(entries: readonly (readonly [label: string, path: string])[]): void {
   const real = entries.map(([label, path]) => [label, path, realOrResolved(path)] as const)
   for (const [i, a] of real.entries()) {
@@ -49,6 +60,12 @@ export async function mkdirPrivate(dir: string): Promise<void> {
   await mkdir(dir, { recursive: true, mode: 0o700 })
 }
 
+/**
+ * True when nothing exists at `path` or it is an empty directory. A file, a non-empty directory and a
+ * symbolic link (even to an empty directory) are false; an error other than `ENOENT` is thrown.
+ *
+ * @public
+ */
 export async function isEmptyOrAbsent(path: string): Promise<boolean> {
   try {
     const entry = await lstat(path)

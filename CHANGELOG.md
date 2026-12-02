@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-agents/commands`: `createTurnControl` and `turnCommandHandlers`, per-conversation turn tracking with `/stop`, `/steer`, `/think` and `/new`, which report a stopped turn as `cancelled` rather than failed.
+- `loopzero-host/backup` exports `realOrResolved`, `assertDisjoint` and `isEmptyOrAbsent`; `loopzero-host/browser` exports `resolvePlaywrightMcpCli`; `loopzero-host/instance-config` exports `assertInstanceConfigWritable`.
 - `loopzero-host/talk` and `loopzero-host/talk-capture`: continuous talk mode with server-side voice-activity detection, a wake-word gate, barge-in, and HTTP routes a browser streams its microphone to.
 - `loopzero-host/channel-accounts`: several accounts of one chat platform from `<VARIABLE>__<ACCOUNT>` settings, the receiving account on each inbound event, and an account router with OpenClaw's precedence (channel, sender, account, every account, default agent). `channel-assistant` runs one runner per account, serves each webhook account at its own route (`accountFor`), and answers through the account that received the message.
 - `loopzero-host/sessions`: a session chat keeps the account that owns it (`SessionChat.account`, `sessions_create` `account`, `parseChannelKey`); a record stored without one loads as the default account.
@@ -57,6 +59,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- `loopzero-host/instance-config`: the error for a value the configuration file cannot hold names the key in `variable`.
 - The framework is named LoopZero, and its packages are published without an npm scope: the main package is `loopzero`, the others are `loopzero-<name>`, and the scaffolder is `create-loopzero` (`npm create loopzero`).
 - The command is `loopzero`, with `lzero` as a short form.
 - LoopCode also installs `lzcode`, a shorter name for the `loopcode` command.

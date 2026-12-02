@@ -7,6 +7,7 @@
 // well under 2 GiB. Nothing is dropped: every tracked lintable file lands in exactly one shard
 // and ESLint still applies the root config's ignores (`--no-warn-ignored`).
 import { execFileSync, spawnSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -53,12 +54,24 @@ function trackedFiles() {
       maxBuffer: 64 * 1024 * 1024,
     },
   )
-  return out.split('\0').filter((f) => f && LINTABLE.test(f))
+  return lintableFiles(out, existsSync)
 }
 
-/** Node's out-of-memory abort ends the process with SIGABRT (or exit 134 through a shell). */
+/**
+ * The lintable paths of NUL-separated `git ls-files` output that exist on disk. A deleted file stays
+ * in the index until the deletion is staged, and ESLint aborts the whole shard on a missing path.
+ */
+export function lintableFiles(listed, exists) {
+  return listed.split('\0').filter((f) => f && LINTABLE.test(f) && exists(f))
+}
+
+/**
+ * Node's own out-of-memory abort ends the process with SIGABRT (or exit 134 through a shell);
+ * a memory killer such as earlyoom or the kernel's ends it with SIGTERM or SIGKILL.
+ */
+const MEMORY_SIGNALS = new Set(['SIGABRT', 'SIGKILL', 'SIGTERM'])
 export function isOomAbort(r) {
-  return r.signal === 'SIGABRT' || r.status === 134
+  return MEMORY_SIGNALS.has(r.signal) || r.status === 134
 }
 
 /**
@@ -68,10 +81,16 @@ export function isOomAbort(r) {
 export function lintShard(shard, run) {
   const r = run(shard)
   if (r.status === 0) return true
-  if (!isOomAbort(r) || shard.length < 2) return false
+  if (!isOomAbort(r) || shard.length < 2) {
+    console.error(
+      `lint shard of ${shard.length} file(s) from ${shard[0]} failed: status ${r.status}, signal ${r.signal}`,
+    )
+    return false
+  }
   const mid = Math.ceil(shard.length / 2)
+  const cause = r.signal ?? 'status ' + String(r.status)
   console.error(
-    `lint shard aborted out of memory; retrying as ${mid} + ${shard.length - mid} files`,
+    `lint shard ended by ${cause}, out of memory; retrying as ${mid} + ${shard.length - mid} files`,
   )
   const first = lintShard(shard.slice(0, mid), run)
   const second = lintShard(shard.slice(mid), run)

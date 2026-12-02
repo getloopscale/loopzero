@@ -2,8 +2,9 @@
  * The full-repository lint runs in bounded shards (B-431): one `eslint .` reached ~4.5 GiB
  * resident and was killed by earlyoom. Splitting must never drop a file.
  */
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
+  lintableFiles,
   planShards,
   lintShard,
   MAX_FILES_PER_SHARD,
@@ -68,5 +69,39 @@ describe('lint-sharded lintShard', () => {
 
   it('fails when a single file still aborts', () => {
     expect(lintShard(['a'], () => oom)).toBe(false)
+  })
+
+  it.each(['SIGKILL', 'SIGTERM'])(
+    'splits a shard a memory killer ended with %s and lints every file',
+    (signal) => {
+      const linted: string[] = []
+      const files = ['a', 'b', 'c', 'd']
+      const result = lintShard(files, (s: string[]) => {
+        if (s.length > 2) return { status: null, signal }
+        linted.push(...s)
+        return ok
+      })
+      expect(result).toBe(true)
+      expect(linted).toEqual(files)
+    },
+  )
+
+  it('names the exit status and signal of a shard that failed', () => {
+    const errors: string[] = []
+    const spy = vi.spyOn(console, 'error').mockImplementation((line: string) => errors.push(line))
+    try {
+      lintShard(['a'], () => ({ status: 2, signal: null }))
+    } finally {
+      spy.mockRestore()
+    }
+    expect(errors.join('\n')).toContain('status 2')
+  })
+})
+
+describe('lint-sharded lintableFiles', () => {
+  it('drops a path git still lists that is gone from the working tree', () => {
+    const listed = 'src/kept.ts\0src/deleted.ts\0README.md\0'
+    const exists = (path: string) => path !== 'src/deleted.ts'
+    expect(lintableFiles(listed, exists)).toEqual(['src/kept.ts'])
   })
 })

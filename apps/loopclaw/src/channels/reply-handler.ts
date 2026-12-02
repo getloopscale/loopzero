@@ -1,5 +1,13 @@
 import type { BasePlatformAdapter, GatewayContext, GatewayHandler, MessageEvent, OutboundAttachment, SendResult } from 'loopzero-gateway'
-import { createCommandRegistry, defineCommand, sessionCommands } from 'loopzero-agents/commands'
+import {
+  createCommandRegistry,
+  createTurnControl,
+  DEFAULT_TURN_COMMAND_REPLIES,
+  defineCommand,
+  sessionCommands,
+  turnCommandHandlers,
+  type TrackedTurn,
+} from 'loopzero-agents/commands'
 
 import { learnPrompt } from 'loopzero-agents/tools'
 import type { ChatMessage } from 'loopzero-presenter'
@@ -16,51 +24,37 @@ import type { AgentLease, BroadcastGroups, RunningTurn } from 'loopzero-gateway-
 import { type GoalSettings, GOAL_USAGE_REPLY, runGoal } from './goal-command.js'
 import { sessionShareCommand, type ShareCommandAccess } from '../sessions/session-share.js'
 import type { SessionLease } from '../sessions/session-agents.js'
+import type { ChatTurns } from '../sessions/chat-sessions.js'
 import type { TurnProgress } from '../sessions/session-features.js'
 import { formatUsageFooter, formatUsageLine, usageOf } from '../usage/turn-usage.js'
 import type { UsageMode } from './usage-hook.js'
-import { THINKING_LEVELS, type ThinkingLevel } from '../agent/create-agent.js'
 import { type CompactSettings, compactIfNeeded, runCompact } from './compact-command.js'
 import { AdvisorHistory, reviewQuietly, steerNote, type AdvisorSettings } from './advisor.js'
 
 /** The reply to a turn that produced no visible answer (D8): reasoning only, tools only, nothing. */
 export const NO_ANSWER_REPLY = 'I could not come up with an answer to that.'
 
-/** The one line `/new` and `/reset` answer with. */
-export const NEW_CONVERSATION_REPLY = 'Started a new conversation.'
+/** The one line `/new` and `/reset` answer with (`loopzero-agents/commands`). */
+export const NEW_CONVERSATION_REPLY = DEFAULT_TURN_COMMAND_REPLIES.newConversation
 
 /** The one line a `/new` or `/reset` that could not be saved answers with. */
-export const RESET_FAILED_REPLY = 'I could not start a new conversation; this one goes on.'
+export const RESET_FAILED_REPLY = DEFAULT_TURN_COMMAND_REPLIES.resetFailed
 
-export const STEER_USAGE_REPLY = 'Usage: /steer <text> (redirects the turn that is running)'
-export const STEER_IDLE_REPLY = 'Nothing is running to steer; send your message as usual.'
-export const STEERED_REPLY = 'Steering the running turn.'
-export const STOPPED_REPLY = 'Stopped the running turn.'
-export const STOP_IDLE_REPLY = 'Nothing is running to stop.'
+export const STEER_USAGE_REPLY = DEFAULT_TURN_COMMAND_REPLIES.steerUsage
+export const STEER_IDLE_REPLY = DEFAULT_TURN_COMMAND_REPLIES.steerIdle
+export const STEERED_REPLY = DEFAULT_TURN_COMMAND_REPLIES.steered
+export const STOPPED_REPLY = DEFAULT_TURN_COMMAND_REPLIES.stopped(1)
+export const STOP_IDLE_REPLY = DEFAULT_TURN_COMMAND_REPLIES.stopIdle
 
-/** One running turn: `stop` exists once the run has started and ends it. */
-interface ActiveTurn {
-  stop?: () => Promise<void>
-  /** Set by `/stop`: the turn ended because the person asked, which is not a failure. */
-  stopped?: boolean
-}
-
-/** The turns each session agent is running now, so `/steer` and `/stop` find the one to act on. */
-const activeTurns = new WeakMap<object, Set<ActiveTurn>>()
-
-/** Note a running turn of `agent`; the returned function removes exactly that entry. */
-function trackTurn(agent: object, turn: ActiveTurn): () => void {
-  const turns = activeTurns.get(agent) ?? new Set<ActiveTurn>()
-  turns.add(turn)
-  activeTurns.set(agent, turns)
-  return () => void turns.delete(turn)
-}
-
-function answerThink(think: (event: MessageEvent, level: ThinkingLevel) => void, event: MessageEvent, arg: string): string {
-  const level = arg.toLowerCase()
-  if ( !(THINKING_LEVELS as readonly string[]).includes(level)) return `Usage: /think ${THINKING_LEVELS.join('|')} (only these levels)`
-  think(event, level as ThinkingLevel)
-  return `Thinking level set to ${level}.`
+/**
+ * The turns of a handler given no `turns`: a control of its own, keyed by chat, with no thinking
+ * levels, so `/stop` and `/steer` work and `/think` is an ordinary message.
+ */
+function ownTurns(): ChatTurns {
+  return {
+    control: createTurnControl(),
+    keyOf: (event) => `${event.platform}:${event.channel.type}:${event.channel.id}`,
+  }
 }
 
 export type { TurnAgent, TurnRun } from '../agent-port.js'
@@ -74,8 +68,12 @@ export interface ReplyHandlerOptions {
   readonly withAgent: <R>(event: MessageEvent, work: (lease: SessionLease) => R | Promise<R>) => Promise<R>
   /** Start the event's session afresh; `ChatSessionPool.reset`. */
   readonly reset: (event: MessageEvent) => Promise<void>
-  /** `/think <level>`: set the session's thinking level; without it, `/think` is an ordinary message. */
-  readonly think?: (event: MessageEvent, level: ThinkingLevel) => void
+  /**
+   * The sessions' turn control (`ChatSessions.turns`), shared with every other chat surface, so
+   * `/stop`, `/steer` and `/think` reach a session's turns wherever they run. Without it, the
+   * handler keeps its own control and `/think` is an ordinary message.
+   */
+  readonly turns?: ChatTurns
   /** `/learn` (OC-73): whether this message's session can write a skill. Absent, `/learn` is an ordinary message. */
   readonly learn?: (event: MessageEvent) => boolean
   /** Without it, every channel is its own conversation. */
@@ -236,7 +234,7 @@ function advisorHistoryOf(settings: AdvisorSettings): AdvisorHistory {
  * hooks carry the rest: `onTurnStart` (steering, advisor), `decorateReply` (the `/usage` footer)
  * and `onTurnEnd` (advisor history, compaction, a broadcast group's thread and fan-out).
  */
-async function answerTurn(options: ReplyHandlerOptions, broadcast: BroadcastGroups | undefined, event: MessageEvent, ctx: GatewayContext): Promise<void> {
+async function answerTurn(options: ReplyHandlerOptions, turns: ChatTurns, broadcast: BroadcastGroups | undefined, event: MessageEvent, ctx: GatewayContext): Promise<void> {
   const secrets = options.secrets ?? []
   const display = resolveDisplay(event.platform, options.display)
   const reasoningShown = options.reasoning?.shown(event)
@@ -250,8 +248,13 @@ async function answerTurn(options: ReplyHandlerOptions, broadcast: BroadcastGrou
   let result: Promise<Awaited<ReturnType<TurnRun['wait']>> | undefined> | undefined
   let answer = ''
   let streamFailed = false
-  const active: ActiveTurn = {}
+  // A `/stop` that came before the run started cancels it as soon as `cancel` is attached.
+  let lateCancel: Promise<void> = Promise.resolve()
   const stopSignal = new AbortController()
+  // Tracked from the message on, so a `/stop` that comes while the session's agent opens or the model
+  // request is sent finds it: the signal rides on the send. Tracked until the lease is released, so
+  // `/steer` finds the turn while its reply is sent; the run's own cancel is attached once it starts.
+  const tracked: TrackedTurn = turns.control.begin(turns.keyOf(event), { cancel: () => stopSignal.abort() })
   // `/fast`: the session's second model, or its own one back, chosen once the lease names the agent.
   const fast = options.conversationCommands?.fast
   const fastOn = fast?.models?.isOn(fast.keyOf(event)) === true
@@ -263,8 +266,8 @@ async function answerTurn(options: ReplyHandlerOptions, broadcast: BroadcastGrou
         new Promise<void>((released) => {
           agentId = lease.agentId
           sessionAgent = lease.agent
-          // Counted from the lease, as before, so a `/steer` finds the turn until it is released.
-          const untrack = trackTurn(lease.agent, active)
+          // No cancel is given here, so this attach cannot reject.
+          void tracked.attach({ steer: (note) => lease.agent.send(note, { queueMode: 'steer' }) })
           resolve({
             // The turn's own signal rides on its send: `run.cancel()` alone moves the run's status
             // and leaves the model request open, so `/stop` aborts the signal as well.
@@ -277,7 +280,7 @@ async function answerTurn(options: ReplyHandlerOptions, broadcast: BroadcastGrou
                   await compactIfNeeded(options.compact, lease.agentId, run)
                 }
               } finally {
-                untrack()
+                tracked.end()
                 try {
                   lease.release()
                 } finally {
@@ -308,11 +311,13 @@ async function answerTurn(options: ReplyHandlerOptions, broadcast: BroadcastGrou
     },
     onTurnStart: (_forEvent, turn: RunningTurn) => {
       result = turn.run.wait().catch(() => undefined)
-      active.stop = async () => {
-        active.stopped = true
-        stopSignal.abort()
-        await turn.run.cancel?.()
-      }
+      // The turn's own signal is aborted as well: `run.cancel()` alone leaves the model request open.
+      lateCancel = tracked.attach({
+        cancel: async () => {
+          stopSignal.abort()
+          await turn.run.cancel?.()
+        },
+      })
       if (options.advisor !== undefined) {
         advisor = watchTurn(options.advisor, advisorHistoryOf(options.advisor), agentId ?? event.channel.id)
         if (sessionAgent !== undefined) advisor.start(sessionAgent, prompt)
@@ -341,12 +346,13 @@ async function answerTurn(options: ReplyHandlerOptions, broadcast: BroadcastGrou
   })
   let failure: { readonly error: unknown } | undefined
   // `createAgentHandler` reports a cancelled run as a failed turn: it sends `errorText` and throws.
-  // A turn the person stopped is neither, so its error reply is dropped and its throw is not passed
-  // on. This goes away once the handler can tell a cancelled run apart (getloopscale/loopzero-gateways#2).
+  // A turn the person stopped settles as `cancelled`, its own outcome, so its error reply is dropped
+  // and its throw is not passed on. The handler side goes away once `createAgentHandler` tells a
+  // cancelled run apart (getloopscale/loopzero-gateways#3).
   const quietWhenStopped: GatewayContext = {
     ...ctx,
     reply: async (...args: Parameters<GatewayContext['reply']>) => {
-      if (active.stopped === true) return { ok: true, messageId: '' }
+      if (tracked.cancelled) return { ok: true, messageId: '' }
       // Reasoning is held until the next progress event shares its message. The SDK's stream ends
       // on the answer with no event after it, so what is still held goes out ahead of this reply.
       // The card becomes the turn's summary above the answer.
@@ -359,8 +365,13 @@ async function answerTurn(options: ReplyHandlerOptions, broadcast: BroadcastGrou
   try {
     await (broadcast === undefined ? handler : broadcast.wrap(handler))(presented, quietWhenStopped)
   } catch (error) {
-    if (!(active.stopped === true && error instanceof AgentTurnError)) failure = { error }
+    if (!(tracked.settle({ error }).kind === 'cancelled' && error instanceof AgentTurnError)) failure = { error }
+  } finally {
+    // A turn whose lease never came is not left tracked.
+    tracked.end()
   }
+  // A cancel that threw after a `/stop` is the turn's failure, unless the turn already failed.
+  failure ??= await lateCancel.then(() => undefined, (error: unknown) => ({ error }))
   // The boundary's own failure (a disposal that threw) surfaces when the turn itself did not fail.
   // A turn stopped or failed before its reply still ends its card (a second finish does nothing).
   await card?.finish({ failed: failure !== undefined || streamFailed })
@@ -419,61 +430,24 @@ function withTurnSignal<A extends TurnAgent>(agent: A, signal: AbortSignal, mode
 /** What `/learn` answers a sender whose session has no skill workshop. */
 export const LEARN_OWNER_ONLY_REPLY = 'Only an owner can teach me a skill, in a direct message.'
 
-/** End every turn the session is running; with none running, the person is told and no model turn starts. */
-async function answerStop(options: ReplyHandlerOptions, event: MessageEvent): Promise<string> {
-  return options.withAgent(event, async (lease) => {
-    try {
-      const stoppable = [...(activeTurns.get(lease.agent) ?? [])].flatMap((turn) => (turn.stop === undefined ? [] : [turn.stop]))
-      if (stoppable.length === 0) return STOP_IDLE_REPLY
-      await Promise.all(stoppable.map((stop) => stop()))
-      return STOPPED_REPLY
-    } finally {
-      lease.release()
-    }
-  })
-}
-
-/** Whether the session of `event` is running a turn now; takes and releases a lease, and starts none. */
-async function turnRunning(options: ReplyHandlerOptions, event: MessageEvent): Promise<boolean> {
-  return options.withAgent(event, (lease) => {
-    try {
-      return (activeTurns.get(lease.agent)?.size ?? 0) > 0
-    } finally {
-      lease.release()
-    }
-  })
-}
-
-/** Inject `note` into the session's running turn; with none running, nothing is sent and the person is told. */
-async function answerSteer(options: ReplyHandlerOptions, event: MessageEvent, note: string): Promise<string> {
-  return options.withAgent(event, async (lease) => {
-    try {
-      if ((activeTurns.get(lease.agent)?.size ?? 0) === 0) return STEER_IDLE_REPLY
-      await lease.agent.send(note, { queueMode: 'steer' })
-      return STEERED_REPLY
-    } finally {
-      lease.release()
-    }
-  })
-}
-
 /**
  * One `/goal`: a bare one gets the usage line and takes no lease; otherwise the session's agent runs
  * the goal loop and the person gets one reply, `<status>: <final text>`. A loop that threw is
  * rethrown after that reply, so the runner fires `on_error`. In a broadcast group it is the
  * session's own goal, with no fan-out.
  */
-async function answerGoal(settings: GoalSettings, options: ReplyHandlerOptions, event: MessageEvent, ctx: GatewayContext, goal: string): Promise<void> {
+async function answerGoal(settings: GoalSettings, options: ReplyHandlerOptions, turns: ChatTurns, event: MessageEvent, ctx: GatewayContext, goal: string): Promise<void> {
   if (goal === '') {
     await send(ctx, { text: GOAL_USAGE_REPLY, format: 'plain' }, { failed: false, answer: GOAL_USAGE_REPLY })
     return
   }
   const outcome = await options.withAgent(event, async (lease) => {
-    const untrack = trackTurn(lease.agent, {})
+    // A goal can be steered and makes the session busy; it has no run `/stop` could cancel.
+    const turn = turns.control.begin(turns.keyOf(event), { steer: (note) => lease.agent.send(note, { queueMode: 'steer' }) })
     try {
       return await runGoal(lease.agent, goal, settings)
     } finally {
-      untrack()
+      turn.end()
       lease.release()
     }
   })
@@ -495,26 +469,20 @@ interface ChannelCommandContext {
  * `/new chat` is no command and goes to the model (FR-008); `/think`, `/compact` and `/goal` exist
  * only when their option does, and without it they are ordinary messages.
  */
-function channelCommands(options: ReplyHandlerOptions, broadcast: BroadcastGroups | undefined) {
+function channelCommands(options: ReplyHandlerOptions, turns: ChatTurns, broadcast: BroadcastGroups | undefined) {
   const say = async ({ ctx }: ChannelCommandContext, text: string): Promise<void> =>
     send(ctx, { text, format: 'plain' }, { failed: false, answer: text })
-  const { think, compact, goal } = options
+  const { compact, goal } = options
   const shared = sessionCommands<ChannelCommandContext>({
-    // No lease and no model turn: a session whose agent cannot be resolved can still be reset.
-    // A reset that could not be saved moved nothing; the person is told, and the runner too.
-    reset: async (c) => {
-      try {
-        await options.reset(c.event)
-      } catch (error) {
-        await send(c.ctx, { text: RESET_FAILED_REPLY, format: 'plain' }, { failed: true, error })
-        throw error
-      }
-      await say(c, NEW_CONVERSATION_REPLY)
-    },
-    steer: async (arg, c) =>
-      say(c, arg === '' ? STEER_USAGE_REPLY : await answerSteer(options, c.event, arg)),
-    stop: async (c) => say(c, await answerStop(options, c.event)),
-    ...(think === undefined ? {} : { setEffort: (arg: string, c: ChannelCommandContext) => say(c, answerThink(think, c.event, arg)) }),
+    // `/stop`, `/steer`, `/think` and `/new` act on the session's turns by key: no lease and no model
+    // turn, so a session whose agent cannot be resolved can still be reset. A reset that could not be
+    // saved moved nothing; the person is told, and the runner too.
+    ...turnCommandHandlers<ChannelCommandContext>(turns.control, {
+      keyOf: (c) => turns.keyOf(c.event),
+      say: (c, text, failure) =>
+        send(c.ctx, { text, format: 'plain' }, failure === undefined ? { failed: false, answer: text } : { failed: true, error: failure.error }),
+      resetSession: (c) => options.reset(c.event),
+    }),
     ...(compact === undefined
       ? {}
       : {
@@ -526,7 +494,7 @@ function channelCommands(options: ReplyHandlerOptions, broadcast: BroadcastGroup
               ),
             ),
         }),
-    ...(goal === undefined ? {} : { goal: (arg: string, c: ChannelCommandContext) => answerGoal(goal, options, c.event, c.ctx, arg) }),
+    ...(goal === undefined ? {} : { goal: (arg: string, c: ChannelCommandContext) => answerGoal(goal, options, turns, c.event, c.ctx, arg) }),
   })
   // `/new` and `/reset` stay `exact`; every other verb takes its argument (or none) as typed and
   // answers an empty one with its own usage reply, so the shared "required"/"exact" shapes are relaxed.
@@ -540,7 +508,7 @@ function channelCommands(options: ReplyHandlerOptions, broadcast: BroadcastGroup
         arg: 'optional',
         // An ordinary turn on the session's agent, with the command replaced by the request to write the skill.
         run: (arg, c) =>
-          learn(c.event) ? answerTurn(options, broadcast, { ...c.event, text: learnPrompt(arg.trim()) }, c.ctx) : say(c, LEARN_OWNER_ONLY_REPLY),
+          learn(c.event) ? answerTurn(options, turns, broadcast, { ...c.event, text: learnPrompt(arg.trim()) }, c.ctx) : say(c, LEARN_OWNER_ONLY_REPLY),
       }),
     )
   }
@@ -555,7 +523,9 @@ function channelCommands(options: ReplyHandlerOptions, broadcast: BroadcastGroup
     definitions.push(
       ...conversationCommands<ChannelCommandContext>(say, fail, {
         ...rest,
-        ...(conversation === undefined ? {} : { conversation: { ...conversation, busy: (event) => turnRunning(options, event) } }),
+        ...(conversation === undefined
+          ? {}
+          : { conversation: { ...conversation, busy: async (event) => turns.control.running(turns.keyOf(event)) > 0 } }),
         secrets: options.secrets ?? [],
       }),
     )
@@ -582,12 +552,13 @@ const CHANNEL_ROUTING = { caseInsensitive: true, stripBotSuffix: true, anyWhites
  */
 export function createReplyHandler(options: ReplyHandlerOptions): GatewayHandler {
   const broadcast = options.broadcast === undefined ? undefined : createMaskedBroadcast({ secrets: options.secrets ?? [], ...options.broadcast })
-  const registry = channelCommands(options, broadcast)
+  const turns = options.turns ?? ownTurns()
+  const registry = channelCommands(options, turns, broadcast)
   return async (event, ctx) => {
     const text = event.text.trim()
     if (text === '') return
     const routed = await registry.dispatch(text, { event, ctx })
     if (routed.kind === 'command') return
-    await answerTurn(options, broadcast, event, ctx)
+    await answerTurn(options, turns, broadcast, event, ctx)
   }
 }

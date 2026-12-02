@@ -51,7 +51,7 @@ describe("/think", () => {
     const dir = mkdtempSync(join(tmpdir(), "loopclaw-think-"));
     const opened: { id: string; thinking: unknown }[] = [];
     let disposed = 0;
-    const { withAgent, think } = chatSessions({
+    const { withAgent, turns } = chatSessions({
       env: { LOOPCLAW_MODEL: "m", OPENROUTER_API_KEY: "k", LOOPCLAW_WORKSPACE: dir, LOOPCLAW_THINKING: "low" },
       write: () => undefined,
       getOrCreate: async (id, options) => {
@@ -61,7 +61,7 @@ describe("/think", () => {
     });
     const event = { platform: "telegram", sender: { id: "u" }, channel: { type: "dm", id: "u" } } as unknown as MessageEvent;
     await withAgent(event, (lease) => lease.release());
-    think(event, "high");
+    turns.control.setEffort(turns.keyOf(event), "high");
     await withAgent(event, (lease) => lease.release());
     expect(opened.map((o) => o.thinking)).toEqual(["low", "high"]);
     expect(opened[1]?.id).toBe(opened[0]?.id);

@@ -5,7 +5,6 @@ import {
   existsSync,
   lstatSync,
   mkdtempSync,
-  readdirSync,
   readFileSync,
   realpathSync,
   rmSync,
@@ -13,12 +12,15 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { basename, dirname, isAbsolute, join, resolve, sep } from 'node:path'
+import { isAbsolute, join, resolve, sep } from 'node:path'
 
 import {
+  assertDisjoint,
   backup as hostBackup,
   BackupError,
   downloadDirectory,
+  isEmptyOrAbsent,
+  realOrResolved,
   rehomeTranscripts,
   restore as hostRestore,
   uploadDirectory,
@@ -96,9 +98,14 @@ function resolveTargets(source: NodeJS.ProcessEnv, homeDir: string): Targets {
   if (state === undefined) throw new BackupRefusal('LOOPCLAW_STATE_DIR is unset: there is no state directory to back up or restore into')
   if (workspace === undefined) throw new BackupRefusal('LOOPCLAW_WORKSPACE is unset: there is no workspace to back up or restore into')
   const targets = { state: resolve(state), workspace: resolve(workspace) }
-  const [realState, realWorkspace] = [realOrResolved(targets.state), realOrResolved(targets.workspace)]
-  if (within(realState, realWorkspace) || within(realWorkspace, realState)) {
-    throw new BackupRefusal(`LOOPCLAW_STATE_DIR ${targets.state} and LOOPCLAW_WORKSPACE ${targets.workspace} overlap; each must be outside the other`)
+  try {
+    assertDisjoint([
+      ['LOOPCLAW_STATE_DIR', targets.state],
+      ['LOOPCLAW_WORKSPACE', targets.workspace],
+    ])
+  } catch (error) {
+    if (error instanceof BackupError) throw new BackupRefusal(`${error.message}; each must be outside the other`, error.path)
+    throw error
   }
   return targets
 }
@@ -107,20 +114,8 @@ function sha256Of(path: string): string {
   return createHash('sha256').update(readFileSync(path)).digest('hex')
 }
 
-/** The real path of `path`, through its nearest existing ancestor when it does not exist yet. */
-function realOrResolved(path: string): string {
-  const absolute = resolve(path)
-  if (existsSync(absolute)) return realpathSync(absolute)
-  const parent = dirname(absolute)
-  return parent === absolute ? absolute : join(realOrResolved(parent), basename(absolute))
-}
-
 function within(child: string, parent: string): boolean {
   return child === parent || child.startsWith(parent.endsWith(sep) ? parent : `${parent}${sep}`)
-}
-
-function isEmptyOrAbsent(path: string): boolean {
-  return !existsSync(path) || (statSync(path).isDirectory() && readdirSync(path).length === 0)
 }
 
 function requireSource(path: string, variable: string): void {
@@ -147,7 +142,7 @@ export async function backupInstance(env: NodeJS.ProcessEnv, dir: string, option
     const source = realpathSync(targets[root])
     if (within(real, source)) throw new BackupRefusal(`the backup directory ${target} is inside ${targets[root]}, which it copies`, target)
   }
-  if (!isEmptyOrAbsent(target)) throw new BackupRefusal(`the backup directory ${target} is not empty`, target)
+  if (!(await isEmptyOrAbsent(target))) throw new BackupRefusal(`the backup directory ${target} is not empty`, target)
   const lock = options.live ? undefined : await takeInstanceLock(targets.state)
   try {
     const written = await refusing(() =>
@@ -244,8 +239,8 @@ function mismatch(entry: ManifestEntry): BackupRefusal {
   return new BackupRefusal(`${entry.path} does not match its sha256 in the manifest; nothing was restored`, entry.path)
 }
 
-function assertEmptyOrAbsent(path: string): void {
-  if (!isEmptyOrAbsent(path)) throw new BackupRefusal(`${path} is not empty; a restore writes only into an empty or absent target`, path)
+async function assertEmptyOrAbsent(path: string): Promise<void> {
+  if (!(await isEmptyOrAbsent(path))) throw new BackupRefusal(`${path} is not empty; a restore writes only into an empty or absent target`, path)
 }
 
 /**
@@ -291,8 +286,8 @@ export async function restoreInstance(env: NodeJS.ProcessEnv, dir: string, optio
   const lock = await takeInstanceLock(targets.state)
   let adapted: ReturnType<typeof packageSource> | undefined
   try {
-    assertEmptyOrAbsent(targets.state)
-    assertEmptyOrAbsent(targets.workspace)
+    await assertEmptyOrAbsent(targets.state)
+    await assertEmptyOrAbsent(targets.workspace)
     adapted = packageSource(source, manifest)
     const from = adapted.from
     await refusing(() =>

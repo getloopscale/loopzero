@@ -1,9 +1,8 @@
 import type { CustomTool } from 'loopzero-sdk'
-import { Toolset } from 'loopzero-agents'
 import { createSandboxBackend } from 'loopzero-agents/sandbox'
 
 import { LoopClawConfigError } from '../control-plane/errors.js'
-import { buildTools, shellToolFor } from './tool-registry.js'
+import { buildToolset, shellToolFor } from './tool-registry.js'
 import type { AgentToolOptions } from './tool-registry.js'
 import { pathVetoPlugin } from './path-veto.js'
 import { provenanceGuardPlugin } from './provenance-guard.js'
@@ -48,26 +47,15 @@ export function profileToolOptions(
   const plugins = [pathVetoPlugin(settings), provenanceGuardPlugin(), toolLoopGuardPlugin()]
   const { interactive, ...withoutInteractive } = settings
   const hostShell = settings.hostTools && shell
-  // Built once, after the runtime facts (host tools, shell gate, search, PTY) are known, so each profile lists only tools that exist.
-  const built = buildTools({ ...(interactive !== undefined && hostShell ? settings : withoutInteractive), hostTools: hostShell })
-  const all = hostShell ? built.map((tool) => (tool.name === SHELL_TOOL ? elevatable(tool, settings, elevated) : tool)) : built
-  const present = new Set(all.map((tool) => tool.name))
-  const named = (names: readonly string[]) => names.filter((name) => present.has(name))
-  const read = ['read_file', 'list_dir']
-  const messaging = named([...read, 'web_fetch', 'web_search'])
-  const everything = all.map((tool) => tool.name)
-  const profiles: Record<ToolProfile, readonly string[]> = {
-    minimal: read,
-    messaging,
-    coding: everything.filter((name) => !INTERACTIVE_TOOLS.includes(name)),
-    full: everything,
-  }
-  const narrowed = Toolset.from(all, profiles).narrow(profile)
+  // Built once, after the runtime facts (host tools, shell gate, search, PTY) are known, so each profile
+  // lists only tools that exist. The profile table is the preset's: `coding` is every tool but the
+  // interactive shell and its stdin, `full` every tool.
+  const { toolset } = buildToolset({ ...(interactive !== undefined && hostShell ? settings : withoutInteractive), hostTools: hostShell })
+  const narrowed = toolset.narrow(profile)
   const held = new Set(narrowed.names())
-  return { tools: [...narrowed.without(deny.filter((name) => held.has(name))).all()], plugins }
+  const chosen = narrowed.without(deny.filter((name) => held.has(name))).all()
+  return { tools: hostShell ? chosen.map((tool) => (tool.name === SHELL_TOOL ? elevatable(tool, settings, elevated) : tool)) : [...chosen], plugins }
 }
-
-const INTERACTIVE_TOOLS: readonly string[] = ['interactive_shell', 'write_stdin']
 
 /** `normal`, except that while `elevated()` holds the call goes to a shell on an unconfined backend. */
 function elevatable(normal: CustomTool, settings: ToolSettings, elevated: () => boolean): CustomTool {

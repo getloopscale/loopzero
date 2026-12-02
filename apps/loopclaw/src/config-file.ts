@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 
-import { InstanceConfigError, defineInstanceConfig } from 'loopzero-host/instance-config'
+import { InstanceConfigError, assertInstanceConfigWritable, defineInstanceConfig } from 'loopzero-host/instance-config'
 import { withFileLock } from 'loopzero-sdk/persistence'
 
 import { LoopClawConfigError } from './control-plane/errors.js'
@@ -102,23 +102,15 @@ export function loadConfiguration(env: NodeJS.ProcessEnv, homeDir: string): stri
   }
 }
 
-/** What `util.parseEnv` cannot read back inside double quotes, since it unescapes nothing. */
-const UNWRITABLE: ReadonlyArray<readonly [RegExp, string]> = [
-  [/"/, 'a double quote'],
-  [/\\/, 'a backslash'],
-  [/[\r\n]/, 'a line break'],
-]
-
 /**
- * Refuse any entry whose value the file cannot hold, naming the setting and the character class,
- * never the value, which may be the model key.
+ * Refuse any entry whose value the file cannot hold (a double quote, a backslash or a line break),
+ * naming the setting, never the value, which may be the model key.
  */
 export function assertWritable(entries: Readonly<Record<string, string>>): void {
-  for (const [key, value] of Object.entries(entries)) {
-    const found = UNWRITABLE.find(([pattern]) => pattern.test(value))
-    if (found !== undefined) {
-      throw new LoopClawConfigError(`${key} cannot hold ${found[1]} in the configuration file`, { variable: key })
-    }
+  try {
+    assertInstanceConfigWritable(entries)
+  } catch (error) {
+    throw asConfigError(error)
   }
 }
 

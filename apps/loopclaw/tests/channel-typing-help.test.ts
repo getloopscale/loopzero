@@ -2,6 +2,7 @@ import 'reflect-metadata'
 
 import { describe, expect, it } from 'vitest'
 
+import { createTurnControl } from 'loopzero-agents/commands'
 import { GatewayRunner } from 'loopzero-gateway'
 import type { GatewayContext, MessageEvent, PlatformName, SendResult } from 'loopzero-gateway'
 
@@ -16,6 +17,7 @@ import { readAckReaction, typingEnabled, withoutTyping } from '../src/channels/t
 import { LoopClawConfigError } from '../src/control-plane/errors.js'
 import { readGoalSettings } from '../src/channels/goal-command.js'
 import type { TurnAgent } from '../src/agent-port.js'
+import { THINKING_LEVELS, type ThinkingLevel } from '../src/agent/create-agent.js'
 import { FakeAdapter, FakeAgent, assistant, finished, messageEvent, waitFor } from './fakes.js'
 
 class TypingAdapter extends FakeAdapter {
@@ -220,7 +222,13 @@ describe('/think', () => {
     const handler = createReplyHandler({
       withAgent: async (_e, work) => work({ agent, release: () => undefined }),
       reset: async () => undefined,
-      think: (_e, level) => void set.push(level),
+      turns: {
+        control: createTurnControl<ThinkingLevel>({
+          effortLevels: THINKING_LEVELS,
+          onEffort: (_key, level) => void (level === undefined || set.push(level)),
+        }),
+        keyOf: (event) => event.channel.id,
+      },
     })
     for (const text of ['/think high', '/think ultra', '/think']) {
       const event = messageEvent('telegram', text)

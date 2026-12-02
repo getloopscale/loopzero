@@ -136,7 +136,7 @@ describe.skipIf(!LIVE)("WebChat against a real model", () => {
     await ask(client, `The codeword is ${word}. Reply with the single word: noted`);
     expect(await ask(client, "What is the codeword? Reply with it alone.")).toContain(word);
 
-    expect(await ask(client, "/new")).toBe("Started a new conversation. Nothing said before is remembered here.");
+    expect(await ask(client, "/new")).toBe("Started a new conversation.");
     expect(await ask(client, "What is the codeword I gave you? If you were given none, reply with the single word: none")).not.toContain(word);
 
     const help = await ask(client, "/help");
