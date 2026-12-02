@@ -24,7 +24,7 @@ const request = (over: Partial<HookApprovalRequest> = {}): HookApprovalRequest =
   ...over,
 })
 
-describe('#130 — hooks the framework loaded itself', () => {
+describe('hooks the framework loaded itself', () => {
   it('test_a_hook_this_product_did_not_translate_is_refused', () => {
     expect(refuseForeignHook(request())).toBe(false)
   })

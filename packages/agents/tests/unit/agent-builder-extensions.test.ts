@@ -21,7 +21,7 @@ function namedTool<const N extends string>(name: N): CustomTool & { name: N } {
   return { name, description: name, inputSchema: {}, handler: async () => '' }
 }
 
-describe('AgentBuilder.create() builder — M31 extensions', () => {
+describe('AgentBuilder.create() builder — extensions', () => {
   it('.guardrail() appends and .guardrails() replaces', () => {
     const compiled = compileAgentDefinition(
       AgentBuilder.create().model('m').guardrail(passGuard).build(),

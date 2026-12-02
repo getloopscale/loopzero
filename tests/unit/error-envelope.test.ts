@@ -110,7 +110,7 @@ describe('isRetryable', () => {
 })
 
 describe('Extension types', () => {
-  it('ValidationFieldsExt mirrors G3 ActionInputError.fields shape', () => {
+  it('ValidationFieldsExt mirrors the ActionInputError.fields shape', () => {
     // Given: a fields map keyed by dot-notation path
     const ext: ValidationFieldsExt = {
       fields: {

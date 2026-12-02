@@ -8,7 +8,7 @@ import {
  * T7.4 — OAuth state parameter (RFC 6749 §10.12 — anti-CSRF token).
  */
 
-describe('T7.4 — generateOAuthState / verifyOAuthState', () => {
+describe('generateOAuthState / verifyOAuthState', () => {
   it('100 calls produce 100 unique values', () => {
     const s = new Set<string>()
     for (let i = 0; i < 100; i++) s.add(generateOAuthState())
@@ -44,7 +44,7 @@ describe('T7.4 — generateOAuthState / verifyOAuthState', () => {
    * The state primitive is the anti-CSRF defense; this test simulates
    * an attacker swapping the state value in the callback URL.
    */
-  it('EC-1: anti-CSRF defense — attacker-substituted state in callback fails verify', () => {
+  it('anti-CSRF defense — attacker-substituted state in callback fails verify', () => {
     // Server generated state at /start and stored it in session
     const sessionState = generateOAuthState()
     // Attacker substitutes their own state value in the redirect URL

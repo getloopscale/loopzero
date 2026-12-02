@@ -54,7 +54,7 @@ describe('deriveKeyFromRequest (T5a.2 Phase D slice 1/3 — Web shape)', () => {
     expect(key).toBe('ip:5.6.7.8')
   })
 
-  it("keyBy='session' uses configured cookieName (EC-6)", async () => {
+  it("keyBy='session' uses configured cookieName", async () => {
     const request = new Request('http://example.com/api', {
       method: 'GET',
       headers: { cookie: 'app_session=token123' },
@@ -131,7 +131,7 @@ describe('createRouteRateLimiterWeb (T5a.2 Phase D slice 1/3 — Web shape)', ()
     }
   })
 
-  it('EC-5: trailing slash normalized — /api/login matches /api/login/', async () => {
+  it('trailing slash normalized — /api/login matches /api/login/', async () => {
     const limiter = createRouteRateLimiterWeb({
       routes: { '/api/login': { windowMs: 60_000, max: 2 } },
     })

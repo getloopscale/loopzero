@@ -13,7 +13,7 @@ import { THIS_BUILD } from '../../src/components/composer-capabilities.js'
 
 const keysOf = (list: readonly { keys: string }[]): string[] => list.map((s) => s.keys)
 
-describe('B-028 — the help lists what this build wires', () => {
+describe('the help lists what this build wires', () => {
   it('test_the_shell_shortcut_is_hidden_when_it_is_not_wired', () => {
     expect(
       keysOf(composerShortcutsFor(THIS_BUILD)),

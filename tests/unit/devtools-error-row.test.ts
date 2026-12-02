@@ -12,7 +12,7 @@ import {
   truncateStackForDisplay,
 } from '../../packages/loopzero/src/devtools/components/ErrorRow.js'
 
-describe('EC-27 — truncateStackForDisplay', () => {
+describe('truncateStackForDisplay', () => {
   it('returns null for undefined input', () => {
     expect(truncateStackForDisplay(undefined)).toBeNull()
   })

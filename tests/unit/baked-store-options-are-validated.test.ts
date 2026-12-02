@@ -23,7 +23,7 @@ import { renderCloudflareWorkerEntry } from '../../packages/loopzero/src/adapter
  * nothing anywhere saying so. A limit configured and not applied is what this whole item exists to
  * prevent, arriving one field further in.
  */
-describe('baked store options are validated (B-257)', () => {
+describe('baked store options are validated', () => {
   const render = (options: unknown): string =>
     renderCloudflareWorkerEntry({
       ssrStreaming: false,

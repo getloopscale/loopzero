@@ -40,7 +40,7 @@ function makeProject(declared: boolean): string {
   return root
 }
 
-describe('detectLoopZeroUI (T2.1)', () => {
+describe('detectLoopZeroUI', () => {
   it('returns enabled true when declared in package.json + styles.css resolves', () => {
     const root = makeProject(true)
     try {

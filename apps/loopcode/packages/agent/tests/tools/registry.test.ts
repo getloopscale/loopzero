@@ -23,7 +23,7 @@ import { resolveToolScope } from '../../src/tools/tool-scope.js'
 
 const scope = { sandbox_mode: 'workspace-write' } as never
 
-describe('B-018 — a tool is registered under the name it reports', () => {
+describe('a tool is registered under the name it reports', () => {
   it('test_the_registry_builds_and_every_tool_answers_to_its_key', () => {
     const registry = new ToolRegistry(resolveToolScope(scope, process.cwd()))
 
@@ -54,7 +54,7 @@ describe('B-018 — a tool is registered under the name it reports', () => {
   })
 })
 
-describe('B-018 — the tool scope follows the directory it is given', () => {
+describe('the tool scope follows the directory it is given', () => {
   it('test_the_write_root_is_derived_from_the_supplied_directory', () => {
     // The property B-032 depends on: resolveToolScope derives BOTH the write root and the sandbox
     // working directory from its argument, which is why a caller passing process.cwd() instead of

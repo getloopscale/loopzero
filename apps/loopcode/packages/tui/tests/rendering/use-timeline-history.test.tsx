@@ -60,7 +60,7 @@ const message = (id: string, text: string) => ({
   parts: [{ type: 'text', text }],
 })
 
-describe('#70 — the resumed history in the timeline', () => {
+describe('the resumed history in the timeline', () => {
   it('test_the_restored_turns_are_drawn', async () => {
     const texts = JSON.stringify(await eventsOf([], [message('h0', 'earlier turn')]))
 

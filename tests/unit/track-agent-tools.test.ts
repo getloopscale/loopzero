@@ -19,7 +19,7 @@ function makeStorage() {
   return new InMemoryUsageStorage()
 }
 
-describe('trackAgentTools factory (T5.1)', () => {
+describe('trackAgentTools factory', () => {
   it('test_on_tool_start_records_nothing — start does NOT call storage.record', () => {
     const storage = makeStorage()
     const spy = vi.spyOn(storage, 'record')
@@ -109,7 +109,7 @@ describe('trackAgentTools factory (T5.1)', () => {
   })
 
   // EC-9 (SHOULD TEST)
-  it('test_backward_compat_old_usage_record (EC-9) — input without kind treated as llm', async () => {
+  it('test_backward_compat_old_usage_record — input without kind treated as llm', async () => {
     const storage = makeStorage()
     await storage.record({
       userId: 'u',

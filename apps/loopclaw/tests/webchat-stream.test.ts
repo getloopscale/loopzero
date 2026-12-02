@@ -412,7 +412,7 @@ describe("POST /webchat/chat", () => {
   });
 });
 
-describe("the WebChat finish event (OC-97)", () => {
+describe("the WebChat finish event", () => {
   it("carries the run's token counts and model", async () => {
     const stub = stubRunner(
       { messages: () => [text("hi"), finished], result: { usage: { inputTokens: 81, outputTokens: 11 } } },
@@ -478,7 +478,7 @@ describe("cancelling a WebChat turn", () => {
     expect(stub.calls.cancels).toBe(0);
   });
 
-  it("cancelling the response body on a silent turn cancels the run within 1000 ms (EC-2)", async () => {
+  it("cancelling the response body on a silent turn cancels the run within 1000 ms", async () => {
     const stub = stubRunner({ messages: () => [text("first"), text("never sent")], afterFirst: "silent" });
     const handle = createWebchatRoutes({ token: TOKEN, turnFor: () => stub.runTurn, assetsDir: ASSETS });
     const response = await handle(chatRequest({ message: "hi", id: "chat-1" }));
@@ -490,7 +490,7 @@ describe("cancelling a WebChat turn", () => {
     await waitFor(() => stub.calls.cancels === 1, "the run's cancel");
   });
 
-  it("return() on the source resolves at once on a silent turn (EC-2)", async () => {
+  it("return() on the source resolves at once on a silent turn", async () => {
     const stub = stubRunner({ messages: () => [text("first"), text("never sent")], afterFirst: "silent" });
     const source = createWebchatRun(() => stub.runTurn, new AbortController().signal)("hi", "session-1");
     const iterator = source[Symbol.asyncIterator]();
@@ -508,7 +508,7 @@ describe("cancelling a WebChat turn", () => {
     await waitFor(() => stub.calls.cancels === 1, "the run's cancel");
   });
 
-  it("two concurrent posts each stream only their own reply, and aborting one leaves the other complete (EC-6)", async () => {
+  it("two concurrent posts each stream only their own reply, and aborting one leaves the other complete", async () => {
     const stub = stubRunner({ messages: (sent) => [text(`reply to ${sent}`)] });
     const slowStub = stubRunner({ messages: () => [text("slow reply"), text("never sent")], afterFirst: "silent" });
     const handle = createWebchatRoutes({

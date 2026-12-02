@@ -62,7 +62,7 @@ const makeRedis = (
   return r
 }
 
-describe('T1.2 — StorageManager (ADR-0007)', () => {
+describe('StorageManager', () => {
   describe('singleton (D1)', () => {
     it('getStorageManager() returns the same instance across calls', () => {
       const a = getStorageManager()
@@ -106,7 +106,7 @@ describe('T1.2 — StorageManager (ADR-0007)', () => {
       )
     })
 
-    it('throws for db whose server is not configured (EC-2: deferred validation surfaces here)', () => {
+    it('throws for db whose server is not configured (deferred validation surfaces here)', () => {
       const m = getStorageManager()
       m.configure({
         servers: {}, // none
@@ -237,7 +237,7 @@ describe('T1.2 — StorageManager (ADR-0007)', () => {
       expect(warn).toHaveBeenCalledWith(expect.stringContaining('Redis quit failed'))
     })
 
-    it('[EC-4] register() throws after dispose()', async () => {
+    it('register() throws after dispose()', async () => {
       const m = getStorageManager()
       m.configure(validConfig())
       await m.dispose()
@@ -246,7 +246,7 @@ describe('T1.2 — StorageManager (ADR-0007)', () => {
       )
     })
 
-    it('[EC-5] dispose() gracefully skips pools without .end() method', async () => {
+    it('dispose() gracefully skips pools without .end() method', async () => {
       const m = getStorageManager()
       m.configure(validConfig())
       // Bypass type-safety to simulate user passing pool without `end`
@@ -259,7 +259,7 @@ describe('T1.2 — StorageManager (ADR-0007)', () => {
   })
 
   describe('__resetForTests test seam', () => {
-    it('clears state and allows re-configure (EC-3 enabler)', async () => {
+    it('clears state and allows re-configure', async () => {
       const m = getStorageManager()
       m.configure(validConfig())
       m.usePostgres('conv', () => makePool())

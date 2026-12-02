@@ -16,7 +16,7 @@ import { buildDevServerOptions } from '../../packages/loopzero/src/cli/commands/
 import { config } from '../../packages/loopzero/src/index.js'
 import { loopZeroConfigSchema } from '../../packages/loopzero/src/config/schema.js'
 
-describe('allowedHosts reaches the Vite dev server (#555)', () => {
+describe('allowedHosts reaches the Vite dev server', () => {
   it('the schema accepts a host list', () => {
     const parsed = loopZeroConfigSchema.parse({ allowedHosts: ['.trycloudflare.com', 'app.local'] })
     expect(parsed.allowedHosts).toEqual(['.trycloudflare.com', 'app.local'])

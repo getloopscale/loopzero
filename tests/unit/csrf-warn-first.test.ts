@@ -155,7 +155,7 @@ describe('enforceCsrf — type contract', () => {
  * Constants are exported so the migration guide and analyzer (T2.3) can
  * reference the same source-of-truth string.
  */
-describe('T2.2 — warn payload includes code + docsUrl', () => {
+describe('warn payload includes code + docsUrl', () => {
   it('Given warn-mode CSRF failure, When emit, Then payload.code === CSRF_STRICT_CUTOVER', () => {
     const warn = vi.fn()
     enforceCsrf(makeReq({ method: 'POST', headers: {} }) as never, 'warn', {

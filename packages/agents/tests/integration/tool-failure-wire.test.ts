@@ -191,7 +191,7 @@ function toolChunks(chunks: WireChunk[]): WireChunk[] {
   return chunks.filter((c) => c.type.startsWith('tool-'))
 }
 
-describe('loopzero#388 a failed tool reaches the wire as a failed tool', () => {
+describe('a failed tool reaches the wire as a failed tool', () => {
   beforeEach(() => {
     h.timeline = []
   })

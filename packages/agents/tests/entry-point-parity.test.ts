@@ -66,7 +66,7 @@ const INTENTIONALLY_ONE_SIDED: Readonly<Record<string, string>> = {
   source: 'identifies the caller within the process',
 }
 
-describe('B-102 — the in-process and HTTP entry points carry the same fields', () => {
+describe('the in-process and HTTP entry points carry the same fields', () => {
   const inProcess = fieldsOf('in-process-turn.ts', 'StreamAgentTurnInProcessInput')
   const http = fieldsOf('bridge/agent-endpoint.ts', 'StreamAgentOptions')
 

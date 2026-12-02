@@ -59,7 +59,7 @@ describe('loopzero db runs the drizzle-kit command its verb names', () => {
     expect(ran).toEqual([['tsx', 'src/server/db/seed.ts']])
   })
 
-  it('seed applies loopzero.config.ts storage in the child process through a preload (#1439)', async () => {
+  it('seed applies loopzero.config.ts storage in the child process through a preload', async () => {
     writeFileSync(join(dir, 'package.json'), '{ "type": "module" }\n')
     writeFileSync(
       join(dir, 'loopzero.config.ts'),

@@ -25,7 +25,7 @@ const trusted = {
   },
 } as unknown as NonNullable<SettingSourcesSelection['claudeCode']>
 
-describe('a foreign root can be imported in part (loopzero#686)', () => {
+describe('a foreign root can be imported in part', () => {
   it('test_no_import_list_still_means_the_whole_root', () => {
     // Back-compat floor: every existing caller declares no surfaces and must keep meaning "all of
     // it". A change that silently narrowed them would remove skills nobody asked to remove.

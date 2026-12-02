@@ -38,7 +38,7 @@ function freshRoot(withAgents = false): string {
   return dir
 }
 
-describe('scanAgents reports a configured agentsDir that resolves to nothing (B-249)', () => {
+describe('scanAgents reports a configured agentsDir that resolves to nothing', () => {
   afterEach(() => {
     vi.restoreAllMocks()
   })

@@ -16,7 +16,7 @@ import {
   serveReservedRoute,
 } from '../../packages/loopzero/src/server/define/health-route.js'
 
-describe('M7-2 health/ready reserved routes', () => {
+describe('health/ready reserved routes', () => {
   it('serves /__loopzero/health as 200 {status:"ok"} by default', async () => {
     const res = await serveReservedRoute(HEALTH_PATH, {})
     expect(res).not.toBeNull()

@@ -21,7 +21,7 @@ function fakeVendorClient() {
   }
 }
 
-describe('M28 — createVendorAgentTool', () => {
+describe('createVendorAgentTool', () => {
   it('produces a CustomTool that delegates the prompt to the vendor client', async () => {
     const client = fakeVendorClient()
     const tool = createVendorAgentTool({ vendor: 'claude', client })

@@ -30,7 +30,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('a job enqueued through the queue client gets its definition’s maxAttempts (#1013)', () => {
+describe('a job enqueued through the queue client gets its definition’s maxAttempts', () => {
   it('test_a_flaky_job_with_max_attempts_three_runs_three_times', async () => {
     let calls = 0
     const flaky = defineJob('flaky', {
@@ -55,7 +55,7 @@ describe('a job enqueued through the queue client gets its definition’s maxAtt
   })
 })
 
-describe('the memory backend names a job it drops after its last failure (#1014)', () => {
+describe('the memory backend names a job it drops after its last failure', () => {
   it('test_a_dropped_job_is_reported_with_its_last_error', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const { jobId } = await backend.enqueue({ name: 'once', input: {} })

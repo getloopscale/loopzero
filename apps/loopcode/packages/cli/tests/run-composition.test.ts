@@ -39,7 +39,7 @@ afterEach(() => {
   rmSync(dir, { recursive: true, force: true })
 })
 
-describe('B-024 — the composition seam is real', () => {
+describe('the composition seam is real', () => {
   it('test_the_cwd_seam_decides_which_directory_is_composed_against', async () => {
     // The directory is trusted in the injected store, so composition must see a trusted posture.
     // Reading the real ~/.loopzero store instead would make this assertion depend on the machine.

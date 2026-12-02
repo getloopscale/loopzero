@@ -20,7 +20,7 @@ afterAll(() => processes.cleanup())
 const word = (): string =>
   `${Array.from({ length: 6 }, () => String.fromCharCode(65 + randomInt(26))).join('')}-${String(randomInt(1000, 10000))}`
 
-describe.skipIf(!LIVE)('the personal skill library against a real model (OC-140)', () => {
+describe.skipIf(!LIVE)('the personal skill library against a real model', () => {
   it('a person creates a skill in their own library in one turn and the next turn uses it', { timeout: 300_000 }, async () => {
     requireLiveModel()
     const codeword = word()

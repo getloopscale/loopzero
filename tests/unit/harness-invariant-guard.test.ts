@@ -45,7 +45,7 @@ function read(rel: string): string {
   return readFileSync(join(ROOT, rel), 'utf8')
 }
 
-describe('harness invariant guard — no parallel runtime (M4 / ADR 0017)', () => {
+describe('harness invariant guard — no parallel runtime', () => {
   it('test_every_harness_file_still_exists', () => {
     // Without this assertion a renamed file takes the guard down with `ENOENT` — which reads as "the
     // test broke", not as "the list is stale". That is how M49 left the remaining five files

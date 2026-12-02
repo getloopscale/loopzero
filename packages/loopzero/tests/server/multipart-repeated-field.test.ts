@@ -21,7 +21,7 @@ function multipart(entries: [string, string][]): Request {
   return new Request('https://test.local/a', { method: 'POST', body: form })
 }
 
-describe('#430 — multipart repeated fields', () => {
+describe('multipart repeated fields', () => {
   it('keeps every value of a field that repeats', async () => {
     const parsed = await parseWebRequestBody(
       multipart([

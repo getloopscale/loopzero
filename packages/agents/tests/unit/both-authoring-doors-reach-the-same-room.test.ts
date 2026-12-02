@@ -30,7 +30,7 @@ import type { HookApprovalGate } from '../../src/bridge/sdk-adapter-create-optio
 
 const approve: HookApprovalGate['approve'] = (r) => r.sourcePath?.includes('/.claude/') !== true
 
-describe('both authoring doors reach the same room (loopzero#686)', () => {
+describe('both authoring doors reach the same room', () => {
   it('test_the_fluent_builder_expresses_the_hook_gate_like_defineAgent_does', () => {
     const throughDefine = compileAgentDefinition(
       defineAgent({ model: 'm', hookApproval: { approve } }),

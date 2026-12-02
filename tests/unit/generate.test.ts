@@ -308,7 +308,7 @@ describe('loopzero generate', () => {
     }
   })
 
-  it('should reject when not in LoopZero project (EC-1)', async () => {
+  it('should reject when not in LoopZero project', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'not-loopzero-'))
     mkdirSync(dir, { recursive: true })
     const orig = process.cwd()

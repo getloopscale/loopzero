@@ -5,7 +5,7 @@ import {
   type BatchRequest,
 } from '../../packages/loopzero/src/client/batch.js'
 
-describe('createBatcher — microtask collapsing (T5.1)', () => {
+describe('createBatcher — microtask collapsing', () => {
   it('collapses 3 calls in same microtask into 1 transport request', async () => {
     let transportCalls = 0
     const transport: BatchTransport = async (requests) => {

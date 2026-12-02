@@ -59,7 +59,7 @@ function mockRes() {
   } as unknown as ServerResponse & { headers: Record<string, string>; ended: boolean }
 }
 
-describe('T1.2 — CORS preflight handling', () => {
+describe('CORS preflight handling', () => {
   it('Given OPTIONS request with allowed origin + method, Then 204 + Access-Control-Allow-* headers set', () => {
     const cors = createCorsHandler({ origins: ['https://app.example.com'] })
     const req = mockReq({
@@ -107,7 +107,7 @@ describe('T1.2 — CORS preflight handling', () => {
   })
 })
 
-describe('T1.2 — applyHeaders for non-preflight requests', () => {
+describe('applyHeaders for non-preflight requests', () => {
   it('Given GET request from allowed origin, Then response has Access-Control-Allow-Origin echoed', () => {
     const cors = createCorsHandler({ origins: ['https://app.example.com'] })
     const req = mockReq({ method: 'GET', origin: 'https://app.example.com' })
@@ -148,7 +148,7 @@ describe('T1.2 — applyHeaders for non-preflight requests', () => {
   })
 })
 
-describe('T1.2 — origin matching variants', () => {
+describe('origin matching variants', () => {
   it('exact-string match', () => {
     expect(matchesOrigin('https://app.example.com', ['https://app.example.com'])).toBe(true)
     expect(matchesOrigin('https://other.example.com', ['https://app.example.com'])).toBe(false)
@@ -165,7 +165,7 @@ describe('T1.2 — origin matching variants', () => {
     expect(matchesOrigin('https://evil.com', cb)).toBe(false)
   })
 
-  it('EC-8: callback that throws is fail-closed (denies origin)', () => {
+  it('callback that throws is fail-closed (denies origin)', () => {
     const cb = () => {
       throw new Error('userDB offline')
     }
@@ -177,7 +177,7 @@ describe('T1.2 — origin matching variants', () => {
   })
 })
 
-describe('T1.2 — corsSchema validation', () => {
+describe('corsSchema validation', () => {
   it('origin: "*" combined with credentials: true → rejected at parse', () => {
     expect(() => corsSchema.parse({ origins: '*', credentials: true })).toThrow()
   })
@@ -187,7 +187,7 @@ describe('T1.2 — corsSchema validation', () => {
     expect(() => corsSchema.parse({ origins: '*', credentials: false })).not.toThrow()
   })
 
-  it('EC-3: allowedHeaders entries containing CR/LF rejected (CWE-113)', () => {
+  it('allowedHeaders entries containing CR/LF rejected (CWE-113)', () => {
     expect(() =>
       corsSchema.parse({
         origins: ['https://app.example.com'],
@@ -196,7 +196,7 @@ describe('T1.2 — corsSchema validation', () => {
     ).toThrow()
   })
 
-  it('EC-3: exposedHeaders entries containing CR/LF rejected (CWE-113)', () => {
+  it('exposedHeaders entries containing CR/LF rejected (CWE-113)', () => {
     expect(() =>
       corsSchema.parse({
         origins: ['https://app.example.com'],
@@ -206,7 +206,7 @@ describe('T1.2 — corsSchema validation', () => {
   })
 })
 
-describe('T1.2 — array Origin header (edge case)', () => {
+describe('array Origin header (edge case)', () => {
   it('multiple Origin headers → first value used', () => {
     const cors = createCorsHandler({ origins: ['https://a.example.com'] })
     const req = mockReq({

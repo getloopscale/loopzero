@@ -30,7 +30,7 @@ function jsonRequest(body: unknown): Request {
   })
 }
 
-describe('parseAgentRequestBody (M2)', () => {
+describe('parseAgentRequestBody', () => {
   it('test_extracts_last_user_text_from_ai_sdk_messages', () => {
     const parsed = parseAgentRequestBody({
       id: 'chat-1',
@@ -63,7 +63,7 @@ describe('parseAgentRequestBody (M2)', () => {
   })
 })
 
-describe('mountAgent (M2)', () => {
+describe('mountAgent', () => {
   it('test_returns_400_on_empty_body', async () => {
     const res = await mountAgent({ default: defineAgent({ model: 'm' }) }, jsonRequest({}), 'k', {
       source: 'agents/echo.ts',

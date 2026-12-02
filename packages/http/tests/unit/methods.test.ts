@@ -8,7 +8,7 @@ import type { RouteMethodEntry } from '../../src/decorators/methods.js'
 // decorator syntax require SWC compilation provided by vitest. Skip on Bun.
 const isVitest = typeof process !== 'undefined' && !!process.env.VITEST
 
-describe.skipIf(!isVitest)('T1.5 — HTTP-verb method decorators', () => {
+describe.skipIf(!isVitest)('HTTP-verb method decorators', () => {
   it('test_each_verb_stores_entry', () => {
     const verbs = [
       ['GET', Get],
@@ -63,7 +63,7 @@ describe.skipIf(!isVitest)('T1.5 — HTTP-verb method decorators', () => {
     expect(entries![0].propertyKey).toBe('findBreeds')
   })
 
-  it('test_method_with_multiple_verb_decorators (EC-6)', () => {
+  it('test_method_with_multiple_verb_decorators', () => {
     class CatsCtrl {
       @Get()
       @Post()

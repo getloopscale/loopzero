@@ -47,7 +47,7 @@ function fakeSpan(): SpanHandle & { ended: number; attrs: Record<string, unknown
   } as never
 }
 
-describe('the HITL pause span closes when the human answers (B-028)', () => {
+describe('the HITL pause span closes when the human answers', () => {
   it('test_closing_on_resume_ends_the_span_once', () => {
     _resetPauseSpansForTests()
     const span = fakeSpan()

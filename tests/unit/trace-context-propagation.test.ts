@@ -11,7 +11,7 @@ const HEX_32 = /^[0-9a-f]{32}$/
 const HEX_16 = /^[0-9a-f]{16}$/
 const TRACEPARENT_CANONICAL = /^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$/
 
-describe('trace-context-propagation (T0.3)', () => {
+describe('trace-context-propagation', () => {
   it('extracts a valid W3C traceparent from Headers', () => {
     const h = new Headers({
       traceparent: '00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01',

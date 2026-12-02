@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 
 const BUILD_TS = resolve(__dirname, '../../packages/loopzero/src/cli/commands/build.ts')
 
-describe('T1.2 — build.ts wires services manifest', () => {
+describe('build.ts wires services manifest', () => {
   it('imports buildManifest + writeManifest from services barrel', () => {
     // T2.1 + T4.1 (architecture-cleanup) — barrel-only deep-imports.
     const src = readFileSync(BUILD_TS, 'utf-8')
@@ -39,7 +39,7 @@ describe('T1.2 — build.ts wires services manifest', () => {
   })
 })
 
-describe('T1.2 — buildManifest + writeManifest (live)', () => {
+describe('buildManifest + writeManifest (live)', () => {
   it('produces a valid manifest for empty services (Wave 1 BC)', async () => {
     const { buildManifest, writeManifest, readManifest } =
       await import('../../packages/loopzero/src/services/index.js')

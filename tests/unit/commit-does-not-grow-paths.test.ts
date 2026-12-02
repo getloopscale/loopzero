@@ -30,7 +30,7 @@ interface GateResult {
   stderr: string
 }
 
-describe('the pre-commit gate against a widened commit (#378)', () => {
+describe('the pre-commit gate against a widened commit', () => {
   let dir: string
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'sneaked-in-'))

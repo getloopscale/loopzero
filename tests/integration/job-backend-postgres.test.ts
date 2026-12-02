@@ -40,7 +40,7 @@ afterEach(() => {
   backup.restore()
 })
 
-describe('PostgresJobBackend (T3.1)', () => {
+describe('PostgresJobBackend', () => {
   it('enqueue inserts a row', async () => {
     const { jobId } = await backend.enqueue({ name: 'test', input: { a: 1 } })
     expect(typeof jobId).toBe('string')
@@ -92,7 +92,7 @@ describe('PostgresJobBackend (T3.1)', () => {
     expect(r.rows.length).toBe(0)
   })
 
-  it('nack with nonRetryable keeps the row as failed with its error (#1014)', async () => {
+  it('nack with nonRetryable keeps the row as failed with its error', async () => {
     const { jobId } = await backend.enqueue({ name: 'test', input: {} })
     await backend.dequeue({ batchSize: 1, lockSeconds: 30 })
     await backend.nack(jobId, { error: 'fatal', nonRetryable: true })
@@ -389,7 +389,7 @@ describe('PostgresJobBackend migrate on an older table', () => {
   })
 })
 
-describe('PostgresJobBackend missing pg (T3.1)', () => {
+describe('PostgresJobBackend missing pg', () => {
   it('throws actionable error when pool is undefined', () => {
     expect(() => new PostgresJobBackend({ pool: undefined as never })).toThrow(/pg/i)
   })

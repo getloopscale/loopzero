@@ -14,7 +14,7 @@ import { resolveSsrEntry } from '../../packages/loopzero/src/cli/commands/start/
  * `.js`, returning null if neither exists.
  */
 
-describe('resolveSsrEntry — T0.1', () => {
+describe('resolveSsrEntry', () => {
   let tmp: string
   beforeEach(() => {
     tmp = mkdtempSync(join(tmpdir(), 'loopzero-ssr-resolve-'))

@@ -108,7 +108,7 @@ const MULTI_TARGET_STUBS = [
   'deployed-plugins-reach-the-entry.test.ts',
 ] as const
 
-describe('the worker stubs cover what the generator imports (B-190)', () => {
+describe('the worker stubs cover what the generator imports', () => {
   it('test_the_symbol_list_is_derivable_from_the_generator', () => {
     // The list is CONDITIONAL — both `ssrStreaming` and `agents` change which modules are
     // imported — so the union over every shape is what a stub has to satisfy, not any one alone.

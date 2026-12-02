@@ -13,7 +13,7 @@ describe('Error Pages', () => {
       expect(extname('/favicon.ico')).toBe('.ico')
     })
 
-    it('should NOT detect extensions for SPA routes (EC-2)', () => {
+    it('should NOT detect extensions for SPA routes', () => {
       expect(extname('/dashboard')).toBe('')
       expect(extname('/about')).toBe('')
       expect(extname('/users/123')).toBe('')

@@ -64,7 +64,7 @@ function resolveId(
   return id
 }
 
-describe('T1.2 — Vite plugin emits all subpath aliases in correct order', () => {
+describe('Vite plugin emits all subpath aliases in correct order', () => {
   it('emits at least 7 aliases', async () => {
     const aliases = await getAliasArray()
     expect(aliases.length).toBeGreaterThanOrEqual(EXPECTED_SUBPATHS.length + 1)
@@ -79,7 +79,7 @@ describe('T1.2 — Vite plugin emits all subpath aliases in correct order', () =
     }
   })
 
-  it('resolves a subpath BELOW a barrel instead of concatenating onto it (#377)', async () => {
+  it('resolves a subpath BELOW a barrel instead of concatenating onto it', async () => {
     const aliases = await getAliasArray()
     // The whole point: this used to become `…/client/index.ts/core`.
     expect(resolveId(aliases, 'loopzero/client/core')).not.toContain('index.ts/')

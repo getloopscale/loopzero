@@ -10,7 +10,7 @@ const PLUGIN_TS = resolve(
 )
 const INDEX_TS = resolve(__dirname, '../../packages/loopzero/src/vite-plugin/index.ts')
 
-describe('T3.1 — services-typed-client plugin', () => {
+describe('services-typed-client plugin', () => {
   it('returns a Vite Plugin with the expected name and apply', () => {
     const plugin = servicesTypedClientPlugin({ cwd: '/tmp', services: {} })
     expect(plugin.name).toBe('loopzero:services-typed-client')

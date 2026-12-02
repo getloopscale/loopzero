@@ -74,7 +74,7 @@ const text = (events: StreamEvent[]) =>
     .map((e) => e.content)
     .join('')
 
-describe('loopcode#32 stripToolDialect wiring', () => {
+describe('stripToolDialect wiring', () => {
   beforeEach(() => {
     h.deltaText = `${LEAK}answer`
   })

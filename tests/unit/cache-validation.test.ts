@@ -68,13 +68,13 @@ describe('validateTags', () => {
     expect(result.dropped[0]?.reason).toContain('overflow')
   })
 
-  it('EC-1: non-array input returns dropped (does not throw)', () => {
+  it('non-array input returns dropped (does not throw)', () => {
     const result = validateTags(undefined, 'test')
     expect(result.valid).toEqual([])
     expect(result.dropped).toEqual([{ value: undefined, reason: 'expected array, got undefined' }])
   })
 
-  it('EC-1: string input does not throw', () => {
+  it('string input does not throw', () => {
     const result = validateTags('not-an-array', 'test')
     expect(result.valid).toEqual([])
     expect(result.dropped[0]?.reason).toContain('expected array')

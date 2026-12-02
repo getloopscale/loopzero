@@ -9,7 +9,7 @@ import {
 const REPO = resolve(__dirname, '../..')
 const DIST = resolve(REPO, 'packages/loopzero/dist')
 
-describe('loopzero package build (T5.1)', { timeout: 300_000 }, () => {
+describe('loopzero package build', { timeout: 300_000 }, () => {
   beforeAll(() => {
     buildLoopZeroPackageOnce()
   }, BUILD_HOOK_TIMEOUT_MS)

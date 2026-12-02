@@ -11,7 +11,7 @@ import { z } from 'zod'
 
 import { defineAgentTool } from '../../packages/loopzero/src/server/define/define-agent-tool.js'
 
-describe('defineAgentTool run-context forwarding (M7)', () => {
+describe('defineAgentTool run-context forwarding', () => {
   it('forwards ctx.context to the handler', async () => {
     let seen: unknown
     const tool = defineAgentTool({

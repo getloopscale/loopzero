@@ -80,7 +80,7 @@ async function mountWithBrokenIdentity(
   }
 }
 
-describe('a throwing context factory is not an anonymous caller (B-237)', () => {
+describe('a throwing context factory is not an anonymous caller', () => {
   it('test_a_broken_identity_is_not_served_as_a_clean_refusal_or_a_run', async () => {
     const { status, calls } = await mountWithBrokenIdentity(GATED)
 

@@ -95,7 +95,7 @@ describe('hmr-bridge', () => {
     restore()
   })
 
-  it('EC-25: a throwing dispatcher does NOT propagate to HMR (callback wrapped)', () => {
+  it('a throwing dispatcher does NOT propagate to HMR (callback wrapped)', () => {
     const { handlers, restore } = installFakeHot()
     const consoleErrSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
 

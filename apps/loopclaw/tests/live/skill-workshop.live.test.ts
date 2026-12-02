@@ -75,7 +75,7 @@ function kept(workspace: string): Map<string, string> {
   )
 }
 
-describe.skipIf(!LIVE)('the skill workshop against a real model (OC-73)', () => {
+describe.skipIf(!LIVE)('the skill workshop against a real model', () => {
   it(
     'a skill written by /learn is kept once its example passes and used by a later session; one whose example fails is not kept',
     { timeout: 600_000 },

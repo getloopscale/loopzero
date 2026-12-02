@@ -44,7 +44,7 @@ function wireValue(key: string, value: string | number | boolean): Record<string
   return attr!.value as Record<string, unknown>
 }
 
-describe('an OTLP attribute reaches the collector in the field its type belongs to (#380)', () => {
+describe('an OTLP attribute reaches the collector in the field its type belongs to', () => {
   it('test_a_fractional_number_is_a_double_and_not_a_string_in_the_integer_field', () => {
     // The reported case, verbatim: a cost of 0.0031 dollars.
     expect(wireValue('cost.usd', 0.0031)).toEqual({ doubleValue: 0.0031 })

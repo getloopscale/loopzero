@@ -169,7 +169,7 @@ async function runOneTurn(workspace: HookWorkspace, approvedHooks: ReadonlySet<s
   expect((await run.wait()).status).toBe('finished')
 }
 
-describe('a real SDK agent with the gate (NFR-004)', () => {
+describe('a real SDK agent with the gate', () => {
   it('spawns 0 hook commands from .loopzero/settings.json with an empty approved list', async () => {
     const workspace = hookWorkspace()
     await runOneTurn(workspace, new Set())
@@ -223,7 +223,7 @@ async function listDirTurn(workspace: { cwd: string }, approved: readonly string
   expect((await run.wait()).status).toBe('finished')
 }
 
-describe('a preToolUse hook through the /control entry point (OC-87)', () => {
+describe('a preToolUse hook through the /control entry point', () => {
   it('logs the list_dir tool once its fingerprint is approved', { timeout: 30_000 }, async () => {
     const workspace = toolLogWorkspace()
     await listDirTurn(workspace, [workspace.fingerprint])

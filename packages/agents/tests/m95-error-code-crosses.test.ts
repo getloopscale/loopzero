@@ -48,7 +48,7 @@ async function chunksOf(events: unknown[]): Promise<Chunk[]> {
   return out
 }
 
-describe('M95 — the error code reaches the consumer', () => {
+describe('the error code reaches the consumer', () => {
   it('an error WITH a code delivers errorCode alongside the text', async () => {
     const chunks = await chunksOf([
       {
@@ -88,7 +88,7 @@ describe('M95 — the error code reaches the consumer', () => {
   })
 })
 
-describe('M95 — the PRODUCER preserves the code (the stage where it used to die)', () => {
+describe('the PRODUCER preserves the code (the stage where it used to die)', () => {
   it('an SDK error with a code reaches the sdkEvent as that code, not as SDK_ERROR', () => {
     // The tests above assert the SECOND stage of the pipeline, feeding the sdkEvent by hand. The
     // adversarial review measured that this proves nothing about the first: `sdk-adapter.ts` dropped

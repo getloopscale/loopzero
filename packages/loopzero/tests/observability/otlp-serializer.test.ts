@@ -7,7 +7,7 @@ interface OtlpAttribute {
   value: { stringValue?: string; intValue?: string; doubleValue?: number; boolValue?: boolean }
 }
 
-describe('T30.3 — OTLP serializer', () => {
+describe('OTLP serializer', () => {
   it('produces valid ExportTraceServiceRequest JSON', () => {
     const spans: SpanData[] = [
       {
@@ -79,7 +79,7 @@ describe('T30.3 — OTLP serializer', () => {
     expect(parsed.resourceSpans[0].scopeSpans[0].spans[0].status.code).toBe(2)
   })
 
-  it('EC-3: empty spans array produces valid OTLP JSON', () => {
+  it('empty spans array produces valid OTLP JSON', () => {
     const bytes = serializeSpansToOtlp([])
     const parsed = JSON.parse(new TextDecoder().decode(bytes))
 

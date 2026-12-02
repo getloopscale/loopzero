@@ -112,7 +112,7 @@ function markers(fileList: readonly string[]): Finding[] {
   return findings
 }
 
-describe('agent-builder#120 — a task marker in a comment', () => {
+describe('a task marker in a comment', () => {
   it('test_no_forgotten_task_marker_in_the_layers_source', () => {
     const fileList = trackedFiles()
     expect(

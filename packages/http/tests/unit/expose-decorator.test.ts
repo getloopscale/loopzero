@@ -10,7 +10,7 @@ import { getMeta, EXPOSE_AGENT } from '../../src/metadata/index.js'
  * storing metadata the walker turns into an agent-serving route. It mirrors the #122 verb decorators
  * (`@Post`) but stores the agent module + options instead of an HTTP verb.
  */
-describe('M47 — @Expose decorator', () => {
+describe('@Expose decorator', () => {
   const fakeAgent = { __agent: true } as const
 
   it('test_expose_stores_agent_and_opts_in_metadata', () => {

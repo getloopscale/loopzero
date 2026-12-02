@@ -48,7 +48,7 @@ afterAll(() => {
   rmSync(projectDir, { recursive: true, force: true })
 })
 
-describe('T7.4 Sub-phase D — scaffold → build → start E2E', () => {
+describe('Sub-phase D — scaffold → build → start E2E', () => {
   it('scaffold creates the canonical project structure', () => {
     expect(existsSync(join(projectDir, 'src/app/page.tsx'))).toBe(true)
     expect(existsSync(join(projectDir, 'loopzero.config.ts'))).toBe(true)

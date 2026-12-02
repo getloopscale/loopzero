@@ -9,7 +9,7 @@ beforeEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('T1.1 — useStorage<T> generic (ADR-0007 D4)', () => {
+describe('useStorage<T> generic', () => {
   describe('basic caching (happy path)', () => {
     it('caches per name — factory invoked exactly once', () => {
       const m = getStorageManager()
@@ -80,7 +80,7 @@ describe('T1.1 — useStorage<T> generic (ADR-0007 D4)', () => {
     })
   })
 
-  describe('EC-1 — Map.has() cache-hit check (MUST FIX)', () => {
+  describe('Map.has() cache-hit check (MUST FIX)', () => {
     it('caches undefined return from factory — factory invoked exactly once', () => {
       const m = getStorageManager()
       const factory = vi.fn(() => undefined as unknown as { x: number })
@@ -102,7 +102,7 @@ describe('T1.1 — useStorage<T> generic (ADR-0007 D4)', () => {
     })
   })
 
-  describe('EC-2 — type hole when re-typed name (documented)', () => {
+  describe('type hole when re-typed name (documented)', () => {
     it('second call with different T returns cached first-type value', () => {
       const m = getStorageManager()
       const first = m.useStorage<{ a: number }>('x', () => ({ a: 1 }))
@@ -115,7 +115,7 @@ describe('T1.1 — useStorage<T> generic (ADR-0007 D4)', () => {
     })
   })
 
-  describe('EC-3 — usePostgres / useRedis error messages verbatim (BC)', () => {
+  describe('usePostgres / useRedis error messages verbatim (BC)', () => {
     it('usePostgres throws EXACT message when database not configured', () => {
       const m = getStorageManager()
       m.configure({ databases: {}, servers: {} })

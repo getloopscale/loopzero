@@ -20,7 +20,7 @@ import { describe, expect, it } from 'vitest'
 
 import { composeRecord } from '../../scripts/record-root-changelog.mjs'
 
-describe('the root record names every version that was cut (#656)', () => {
+describe('the root record names every version that was cut', () => {
   it('writes a dated heading when versions were cut and nobody wrote prose', () => {
     const record = composeRecord({
       unreleasedBody: '\n\n',
@@ -67,7 +67,7 @@ describe('the root record names every version that was cut (#656)', () => {
   })
 })
 
-describe('the 2026-11-18 release is on the root record (#2194)', () => {
+describe('the 2026-11-18 release is on the root record', () => {
   it('names all five versions that were cut', async () => {
     const { readFileSync } = await import('node:fs')
     const text = readFileSync(new URL('../../CHANGELOG.md', import.meta.url), 'utf8')
@@ -86,7 +86,7 @@ describe('the 2026-11-18 release is on the root record (#2194)', () => {
   })
 })
 
-describe('the 2026-11-19 release is on the root record (#2273)', () => {
+describe('the 2026-11-19 release is on the root record', () => {
   it('names both versions that were cut', async () => {
     const { readFileSync } = await import('node:fs')
     const text = readFileSync(new URL('../../CHANGELOG.md', import.meta.url), 'utf8')
@@ -98,7 +98,7 @@ describe('the 2026-11-19 release is on the root record (#2273)', () => {
   })
 })
 
-describe('the 16.12.0 release is on the root record (#2367)', () => {
+describe('the 16.12.0 release is on the root record', () => {
   it('names both versions that were cut', async () => {
     const { readFileSync } = await import('node:fs')
     const text = readFileSync(new URL('../../CHANGELOG.md', import.meta.url), 'utf8')

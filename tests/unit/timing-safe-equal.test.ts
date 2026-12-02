@@ -4,7 +4,7 @@ import { timingSafeEqual } from '../../packages/loopzero/src/server/webhook/timi
 
 const utf8 = (s: string): Uint8Array => new TextEncoder().encode(s)
 
-describe('timingSafeEqual (T0.1)', () => {
+describe('timingSafeEqual', () => {
   it('returns true for two identical 32-byte arrays', () => {
     const a = new Uint8Array(32).fill(7)
     const b = new Uint8Array(32).fill(7)

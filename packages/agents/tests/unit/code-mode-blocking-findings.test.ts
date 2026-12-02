@@ -15,7 +15,7 @@ async function outcomeOf(run: Promise<unknown>): Promise<{ value: unknown; code?
 
 /** B-697 — the loop-code-review findings on packages/agents/src/code-mode (#81, #83, #84, #85). */
 describe('code mode keeps the contracts loop-code-review found broken', () => {
-  describe('sandbox options (#81)', () => {
+  describe('sandbox options', () => {
     // #81 (quickjs-sandbox.ts:368): an option present with the value undefined replaced the default.
     it('a sandbox given timeoutMs undefined runs a trivial script with the default deadline', async () => {
       // Control (EC-4): the same script on a sandbox with no options, so a timeout below is the option.
@@ -75,7 +75,7 @@ describe('code mode keeps the contracts loop-code-review found broken', () => {
     })
   })
 
-  describe('host-call lifetime (#83)', () => {
+  describe('host-call lifetime', () => {
     // #83 (quickjs-sandbox.ts:344): a host call started and not awaited outlived the run.
     it('does not resolve a run while a host call it started is still pending', async () => {
       let release: () => void = () => undefined
@@ -134,7 +134,7 @@ describe('code mode keeps the contracts loop-code-review found broken', () => {
     })
   })
 
-  describe('the handler result (#84)', () => {
+  describe('the handler result', () => {
     /** A code-mode tool over a sandbox that returns `value`, whatever the script. */
     function returning(value: unknown): ReturnType<typeof createCodeMode>['tool'] {
       const sandbox: Sandbox = { run: async () => value }
@@ -174,7 +174,7 @@ describe('code mode keeps the contracts loop-code-review found broken', () => {
     })
   })
 
-  describe('script arguments (#85)', () => {
+  describe('script arguments', () => {
     /** A plain `CustomTool` (no `Tool.create` validation) whose handler records its calls. */
     function plainRead(): CustomTool & { handler: ReturnType<typeof vi.fn> } {
       return {

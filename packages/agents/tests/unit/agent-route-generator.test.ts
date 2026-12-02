@@ -216,7 +216,7 @@ describe('agent-route session id field', () => {
   })
 })
 
-describe('agent-route-generator abort propagation (B-510)', () => {
+describe('agent-route-generator abort propagation', () => {
   it('hands the request signal to createRun so a departing client can cancel the run', async () => {
     let received: AbortSignal | undefined
     const routes = generateAgentRoutes({

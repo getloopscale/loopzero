@@ -64,7 +64,7 @@ async function drain(gen: AsyncIterable<unknown>): Promise<void> {
   }
 }
 
-describe('loopzero#132 — the RunEvent sink reaches the SDK', () => {
+describe('the RunEvent sink reaches the SDK', () => {
   it('test_on_run_event_is_threaded_into_send_options', async () => {
     h.sendOptions.length = 0
     h.messages = [{ type: 'status', agent_id: 'a', run_id: 'r', status: 'FINISHED' }]

@@ -64,7 +64,7 @@ class ItemsCtrl {
   }
 }
 
-describe.skipIf(!isVitest)('T3.1 — Exception filter HTTP roundtrip', () => {
+describe.skipIf(!isVitest)('Exception filter HTTP roundtrip', () => {
   let server: ServerHandle
   let port: number
 

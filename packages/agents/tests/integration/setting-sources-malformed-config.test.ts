@@ -47,7 +47,7 @@ const PROJECT_GRANTED = {
   },
 }
 
-describe('EC-4 — malformed .loopzero/ config surfaces a typed error, never swallowed', () => {
+describe('malformed .loopzero/ config surfaces a typed error, never swallowed', () => {
   it('test_malformed_loopzero_file_surfaces_configuration_error', async () => {
     const compiled = compileAgentDefinition(
       AgentBuilder.create().model('m').settingSources(PROJECT_GRANTED).build(),

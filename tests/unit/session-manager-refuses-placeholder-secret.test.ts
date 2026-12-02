@@ -32,7 +32,7 @@ const constructors = [
   ['createSessionManagerWeb', createSessionManagerWeb],
 ] as const
 
-describe('session managers refuse a placeholder secret in production (#429)', () => {
+describe('session managers refuse a placeholder secret in production', () => {
   let warnSpy: ReturnType<typeof vi.spyOn>
 
   beforeEach(() => {
@@ -95,7 +95,7 @@ describe('session managers refuse a placeholder secret in production (#429)', ()
  * The forged-cookie transcript on the issue needs only one of these to be accepted: the signing key
  * is then readable in the app's own source, and an attacker mints a session for any identity.
  */
-describe('session managers refuse the placeholders 0.64.0 accepted (#610)', () => {
+describe('session managers refuse the placeholders 0.64.0 accepted', () => {
   let warnSpy: ReturnType<typeof vi.spyOn>
 
   beforeEach(() => {

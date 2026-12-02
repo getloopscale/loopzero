@@ -10,7 +10,7 @@ import { route } from '../../packages/loopzero/src/server/define/index.js'
 import { callProcedure } from '../../packages/loopzero/src/server/http/in-process-caller.js'
 import { executeWebRequest } from '../../packages/loopzero/src/server/web-handler.js'
 
-describe('in-process caller ↔ HTTP path parity (M33)', () => {
+describe('in-process caller ↔ HTTP path parity', () => {
   const config = route()
     .body(z.object({ title: z.string(), n: z.number() }))
     .handler(({ body }) => ({ echoed: body.title, doubled: body.n * 2 }))

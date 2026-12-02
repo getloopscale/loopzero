@@ -385,7 +385,7 @@ describe('a real response from every Web deploy target carries the security base
       }
     })
 
-    it(`${target} carries the four headers B-026 measured as absent`, async () => {
+    it(`${target} carries the four security headers once measured as absent`, async () => {
       const headers = await drive()
 
       expect(headers.get('Content-Security-Policy')).toContain("default-src 'self'")
@@ -414,7 +414,7 @@ describe('a real response from every Web deploy target carries the security base
   }
 })
 
-describe('a real response from every Web deploy target carries a correlation id (#410)', () => {
+describe('a real response from every Web deploy target carries a correlation id', () => {
   // Every entry minted a fresh `randomUUID()` and set NO correlation header on a success path,
   // while both Node paths resolve the incoming `traceparent` / `x-request-id` and echo the result
   // under both names. A trace crossing into a deployed function started over, and the response
@@ -433,7 +433,7 @@ describe('a real response from every Web deploy target carries a correlation id 
   }
 })
 
-describe("a caller's own trace id survives the trip (#410)", () => {
+describe("a caller's own trace id survives the trip", () => {
   it('echoes the id the client sent, instead of a fresh one', async () => {
     const sent = '3f2504e0-4f89-11d3-9a0c-0305e82c3301'
 
@@ -457,7 +457,7 @@ describe("a caller's own trace id survives the trip (#410)", () => {
   })
 })
 
-describe('a real response from every Web deploy target serves the configured CORS (#409)', () => {
+describe('a real response from every Web deploy target serves the configured CORS', () => {
   // `security.cors` reached exactly one consumer — Vite's `configureServer` hook — so an app that
   // worked cross-origin under `loopzero dev` stopped working on every deploy target, with no error
   // and no warning. Driven per target rather than once, because the entries are six independent

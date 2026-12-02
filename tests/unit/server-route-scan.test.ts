@@ -74,7 +74,7 @@ describe('scanServerRoutes', () => {
     expect(routes[0].routePath).toBe('/api/users')
   })
 
-  it('should handle hyphenated param names (EC-4)', () => {
+  it('should handle hyphenated param names', () => {
     touch('[user-id].ts')
     const routes = scanServerRoutes(serverDir)
     expect(routes[0].paramNames).toEqual(['user-id'])

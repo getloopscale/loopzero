@@ -41,7 +41,7 @@ function reachableFrom(entry: string): string[] {
   return [...seen]
 }
 
-describe('the deploy adapter reaches the approvals handler (B-185)', () => {
+describe('the deploy adapter reaches the approvals handler', () => {
   it('test_the_entry_every_adapter_calls_reaches_handle_list_approvals', () => {
     // A missing dist is a failure, not a skip: this test exists to gate a BUILD, and a gate that
     // passes when there is nothing to inspect is the vacuous-guard defect B-185 met twice in its

@@ -25,7 +25,7 @@ const SIDECAR = resolve(
   '../../packages/create-loopzero/templates/surfaces/desktop/sidecar/sidecar.ts',
 )
 
-describe('the scaffolded desktop sidecar (#403)', () => {
+describe('the scaffolded desktop sidecar', () => {
   it('does not write a tool-approval-request of its own', () => {
     const source = readFileSync(SIDECAR, 'utf8')
 

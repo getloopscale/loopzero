@@ -82,7 +82,7 @@ async function postForm(
   return { received, status: res.status }
 }
 
-describe('#430 — a repeated multipart field reaches the action handler', () => {
+describe('a repeated multipart field reaches the action handler', () => {
   it('delivers every value of a repeated field', async () => {
     const { received, status } = await postForm(z.object({ tags: z.array(z.string()) }), [
       ['tags', 'first'],

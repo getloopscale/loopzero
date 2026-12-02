@@ -11,7 +11,7 @@ beforeEach(() => {
   __resetSingletonForTests()
 })
 
-describe('T2.3 — InMemoryUsageStorage implements StorageAdapter (D6)', () => {
+describe('InMemoryUsageStorage implements StorageAdapter', () => {
   it('class instance assigns to StorageAdapter (happy path)', () => {
     const s = new InMemoryUsageStorage()
     const asAdapter: StorageAdapter = s
@@ -19,7 +19,7 @@ describe('T2.3 — InMemoryUsageStorage implements StorageAdapter (D6)', () => {
     expect(typeof asAdapter.dispose).toBe('function')
   })
 
-  it('[EC-6] type satisfies the intersection of both interfaces', () => {
+  it('type satisfies the intersection of both interfaces', () => {
     expectTypeOf<InMemoryUsageStorage>().toExtend<UsageStorageAdapter>()
     expectTypeOf<InMemoryUsageStorage>().toExtend<StorageAdapter>()
     expectTypeOf<InMemoryUsageStorage>().toExtend<UsageStorageAdapter & StorageAdapter>()

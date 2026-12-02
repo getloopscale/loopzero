@@ -1,0 +1,21 @@
+{
+  "recorded": "2026-12-01",
+  "endpoint": "https://openrouter.ai/api/v1/audio/speech",
+  "model": "hexgrad/kokoro-82m",
+  "voice": "af_heart",
+  "response_format": "pcm",
+  "provider_format": "audio/pcm;rate=24000;channels=1",
+  "padding": "0.8 s of digital silence before the speech and 1.2 s after it, added locally",
+  "files": {
+    "wake-question.wav": {
+      "text": "Hey LoopZero, what is the capital of France? Answer in one word.",
+      "generation_id": "gen-tts-1796163542-NH1XpRBgVOwb3TyhxoHX",
+      "speech_seconds": 4.45
+    },
+    "no-wake-question.wav": {
+      "text": "What is the capital of Germany? Answer in one word.",
+      "generation_id": "gen-tts-1796163543-qYKYLcirgl7iIO3kbQdH",
+      "speech_seconds": 3.67
+    }
+  }
+}

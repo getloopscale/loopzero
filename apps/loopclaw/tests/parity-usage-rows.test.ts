@@ -20,10 +20,10 @@ const row = (id: string): Row | undefined => rows.find((entry) => entry.id === i
 
 describe('the usage, telemetry and backup rows of the parity ledger', () => {
   it.each([
-    ['OC-97', 'usage.live.test.ts'],
-    ['OC-98', 'telemetry.live.test.ts'],
-    ['OC-99', 'backup.live.test.ts'],
-  ])('%s is shipped with a live check in %s', (id, file) => {
+    ['usage.live.test.ts', 'OC-97'],
+    ['telemetry.live.test.ts', 'OC-98'],
+    ['backup.live.test.ts', 'OC-99'],
+  ])('the row proved by %s is shipped with that live check', (file, id) => {
     const entry = row(id)
     expect(entry?.status).toBe('shipped')
     expect(entry?.check?.path).toBe(`apps/loopclaw/tests/live/${file}`)

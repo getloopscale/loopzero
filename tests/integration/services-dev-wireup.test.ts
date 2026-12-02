@@ -14,7 +14,7 @@ import { join, resolve } from 'node:path'
 
 const DEV_TS = resolve(__dirname, '../../packages/loopzero/src/cli/commands/dev.ts')
 
-describe('T1.1 — services dev wire-up (structural)', () => {
+describe('services dev wire-up (structural)', () => {
   it('dev.ts imports orchestrateDev from services barrel', () => {
     // T2.1 + T4.1 (architecture-cleanup) — cross-module imports MUST flow through
     // the services/index.js barrel (ADR-0001 v3 invariant #3). The barrel re-exports
@@ -46,14 +46,14 @@ describe('T1.1 — services dev wire-up (structural)', () => {
     expect(src).toMatch(/!orchestration\.allHealthy[\s\S]+orchestration\.stop\(\)/)
   })
 
-  it('EC-1: dev.ts attaches close handler via server.httpServer.on, NOT server.close mutation', () => {
+  it('dev.ts attaches close handler via server.httpServer.on, NOT server.close mutation', () => {
     const src = readFileSync(DEV_TS, 'utf-8')
     expect(src).toMatch(/server\.httpServer\?.on\(['"]close['"]/)
     // server.close should NOT be reassigned
     expect(src).not.toMatch(/server\.close\s*=/)
   })
 
-  it('EC-1: close handler calls orchestration.stop()', () => {
+  it('close handler calls orchestration.stop()', () => {
     const src = readFileSync(DEV_TS, 'utf-8')
     // The on('close', ...) block must invoke orchestration.stop()
     const closeBlock = /server\.httpServer\?.on\(['"]close['"][\s\S]+?orchestration\.stop\(\)/
@@ -79,7 +79,7 @@ describe('T1.1 — services dev wire-up (structural)', () => {
   })
 })
 
-describe('T1.1 — orchestration behavior (live, no Vite)', () => {
+describe('orchestration behavior (live, no Vite)', () => {
   // These tests invoke orchestrateDev directly via a stubbed fetch + spawn
   // to verify the contract dev.ts relies on. They duplicate orchestrator
   // unit tests intentionally — proving the integration assumption.

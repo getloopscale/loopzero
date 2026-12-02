@@ -47,7 +47,7 @@ function buildTempTree(): {
   }
 }
 
-describe('T1.3 — resolveLoopZeroRootDir branch detection', () => {
+describe('resolveLoopZeroRootDir branch detection', () => {
   it('dist shape: currentDir already has client/ → returns currentDir', () => {
     const t = buildTempTree()
     try {

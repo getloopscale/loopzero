@@ -13,7 +13,7 @@ const baseConfig: LoopZeroConfig = {
   serialization: 'json',
 } as LoopZeroConfig
 
-describe('buildStatic — default Vite SSR wiring (T1.5 closure)', () => {
+describe('buildStatic — default Vite SSR wiring', () => {
   it('emits HTML using the client index template when no SSR build is present', async () => {
     const cwd = mkdtempSync(join(tmpdir(), 'loopzero-static-default-'))
     try {

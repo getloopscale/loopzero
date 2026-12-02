@@ -11,7 +11,7 @@ import { ChannelTransport } from '../../packages/agents/src/client/channel-trans
  * `handle.channel(source)` (ChannelTransport). The binders are methods on the handle; they're dropped by
  * `JSON.stringify` so the handle's serializable `{ path }` core is preserved.
  */
-describe('M47 — handle surface binders (one handle, three transports)', () => {
+describe('handle surface binders (one handle, three transports)', () => {
   const chat = agentHandle<{ message: string }>('/api/agents/chat')
 
   async function* emptyRun(): AsyncGenerator<UIMessageChunk> {

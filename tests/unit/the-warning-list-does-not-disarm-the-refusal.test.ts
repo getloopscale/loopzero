@@ -28,7 +28,7 @@ import type { LoopZeroConfig } from '../../packages/loopzero/src/config/schema.j
 
 const withRateLimit = { rateLimit: { windowMs: 60_000, max: 10 } } as unknown as LoopZeroConfig
 
-describe('the warning list does not disarm the refusal (B-257 T1.4)', () => {
+describe('the warning list does not disarm the refusal', () => {
   it('test_silencing_the_warning_does_not_switch_off_the_refusal', () => {
     // An adapter that WARNS about nothing — `rateLimit` is in its applied list — and still cannot
     // enforce, because it emits a per-invocation runtime. Before T1.4 this combination was

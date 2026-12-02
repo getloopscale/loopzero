@@ -30,7 +30,7 @@ function everyTemplateFile(dir: string): string[] {
   })
 }
 
-describe('B-124 — scaffolded products do not load a project .env unguarded', () => {
+describe('scaffolded products do not load a project .env unguarded', () => {
   const files = everyTemplateFile(TEMPLATES)
 
   it('test_no_template_calls_process_loadEnvFile_directly', () => {

@@ -67,7 +67,7 @@ const { AuthProvider } = await import('../../src/auth/auth-provider.js')
 const CONFIG = { tokenUrl: 'https://auth.example/token', clientId: 'cid' } as never
 const STORE = { home: '/home/u', relDir: '.agent-builder', relFile: 'auth.json' } as never
 
-describe('M60 — AuthProvider delegates the OAuth lifecycle to the SDK (Rung 9) and never leaks tokens', () => {
+describe('AuthProvider delegates the OAuth lifecycle to the SDK (Rung 9) and never leaks tokens', () => {
   it('deviceLogin forwards (deviceConfig, deps, hooks) verbatim and returns the SDK tokens', async () => {
     h.device.length = 0
     const deviceConfig = { deviceCodeUrl: 'https://auth.example/dc' } as never

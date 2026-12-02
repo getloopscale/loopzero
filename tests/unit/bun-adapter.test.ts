@@ -28,7 +28,7 @@ describe('renderBunEntry — template output', () => {
     expect(out).toContain('5555')
   })
 
-  it('embeds the dev-mode guard (EC-1)', () => {
+  it('embeds the dev-mode guard', () => {
     const out = renderBunEntry(3000)
     expect(out).toMatch(/NODE_ENV.+production/)
     expect(out).toMatch(/LoopZeroBunAdapter is production-only/)

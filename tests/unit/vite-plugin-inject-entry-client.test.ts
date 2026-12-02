@@ -11,7 +11,7 @@ import { injectEntryClient } from '../../packages/loopzero/src/vite-plugin/injec
 
 const SCRIPT = '<script type="module" src="/@loopzero/entry-client"></script>'
 
-describe('T2.1 — injectEntryClient', () => {
+describe('injectEntryClient', () => {
   it('injects script before </body> when missing', () => {
     const input = '<!doctype html><html><body><div id="root"></div></body></html>'
     const result = injectEntryClient(input)

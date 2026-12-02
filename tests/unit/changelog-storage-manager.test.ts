@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 const CHANGELOG_PATH = resolve(__dirname, '../../CHANGELOG.md')
 
-describe('T4.2 — CHANGELOG entry for StorageManager', () => {
+describe('CHANGELOG entry for StorageManager', () => {
   // 2026-06-05 update — originally bound to [Unreleased] only (PR-time gate
   // during T4.2 dev). Post-release the entries migrate to a versioned heading
   // (KAC convention); the doc gate evolved into "entry exists anywhere in
@@ -15,7 +15,7 @@ describe('T4.2 — CHANGELOG entry for StorageManager', () => {
     expect(content).toMatch(/StorageManager/)
   })
 
-  it('entry links ADR-0007 and concept doc (validation error: missing crosslink fails)', () => {
+  it('entry links the storage manager ADR and concept doc (validation error: missing crosslink fails)', () => {
     const content = readFileSync(CHANGELOG_PATH, 'utf8')
     // Cross-link survives versioned-migration — check the whole file.
     expect(content).toMatch(/ADR-0007/)

@@ -68,7 +68,7 @@ async function createOptsFor(
   return getOrCreateMock.mock.calls[0]?.[1]
 }
 
-describe('loopzero#58 recoverLeakedToolCalls wiring', () => {
+describe('recoverLeakedToolCalls wiring', () => {
   it('test_agent_config_recoverLeakedToolCalls_compiles', () => {
     expect(recoverAgent.recoverLeakedToolCalls).toBe(true)
     expect(plainAgent.recoverLeakedToolCalls).toBeUndefined()

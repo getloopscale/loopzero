@@ -79,7 +79,7 @@ async function collect(gen: AsyncIterable<unknown>): Promise<Chunk[]> {
   return out
 }
 
-describe('streamAgentTurnInProcess (M35)', () => {
+describe('streamAgentTurnInProcess', () => {
   it('passes the compiled agent + message + apiKey through to streamAgentUIMessages', async () => {
     hoisted.chunks = [{ type: 'text-delta', delta: 'hi' }, { type: 'finish' }]
     const chunks = await collect(

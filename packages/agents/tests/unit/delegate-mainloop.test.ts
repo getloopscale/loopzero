@@ -63,7 +63,7 @@ function script(rounds: StreamEvent[][]): void {
   h.calls = 0
 }
 
-describe('delegate() @MainLoop routing (T2.2)', () => {
+describe('delegate() @MainLoop routing', () => {
   it('test_delegate_plan_act_reflect_multi_rounds — 2 rounds + feedback injected', async () => {
     script([[{ type: 'tool_result', toolName: 'x', input: {}, output: 'r' }], [{ type: 'done' }]])
     await delegate(reflectAgent, 'task', { apiKey: 'test' })
@@ -71,13 +71,13 @@ describe('delegate() @MainLoop routing (T2.2)', () => {
     expect(h.prompts[1]).toContain('reflection')
   })
 
-  it('test_delegate_simple_chat_single_round — single-shot preserved (EC-2)', async () => {
+  it('test_delegate_simple_chat_single_round — single-shot preserved', async () => {
     script([[{ type: 'tool_result', toolName: 'x', input: {}, output: 'r' }]])
     await delegate(chatAgent, 'task', { apiKey: 'test' })
     expect(h.calls).toBe(1)
   })
 
-  it('test_delegate_budget_clamp_across_rounds — cumulative cost throws (EC-4)', async () => {
+  it('test_delegate_budget_clamp_across_rounds — cumulative cost throws', async () => {
     script([[{ type: 'done', cost: 0.5, finishReason: 'tool-calls' }]])
     const threw = await delegateAndCatch(1.2)
 
@@ -124,7 +124,7 @@ async function delegateAndCatch(budget: number): Promise<unknown> {
   return undefined
 }
 
-describe('the delegate tool over a budgeted delegate() (B-409)', () => {
+describe('the delegate tool over a budgeted delegate()', () => {
   const tool = () =>
     createDelegateTool({
       roster: [{ name: 'worker', target: reflectAgent }],

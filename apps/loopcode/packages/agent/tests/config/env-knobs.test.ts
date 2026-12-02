@@ -44,7 +44,7 @@ const SCHEMA_KEYS = [...CONFIG_SCHEMA_KEYS, 'profile', 'profiles']
 /** The keys ENV_KNOBS says are reachable from the environment. */
 const WITH_ENV_PATH = new Set(ENV_KNOBS.map((k) => k.name.replace(/^LOOPCODE_/, '').toLowerCase()))
 
-describe('B-041 — the config invariants are enforced, not merely written', () => {
+describe('the config invariants are enforced, not merely written', () => {
   it('test_the_key_list_is_derived_from_the_schema_rather_than_retyped', () => {
     // B-135 — the anti-drift assertion. Without it the two lists can diverge again and the detector
     // goes on reporting green about a key it never read.

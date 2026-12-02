@@ -44,7 +44,7 @@ async function lint(files: string[]): Promise<ESLint.LintResult[]> {
   return eslint.lintFiles(files)
 }
 
-describe('the default template passes its own lint (#93)', () => {
+describe('the default template passes its own lint', () => {
   it('no `.d.ts` in the template produces a lint error', async () => {
     const files = declarationFiles()
     // If the template stops having declaration files, this test becomes a silent vacuum.

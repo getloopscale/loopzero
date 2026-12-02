@@ -9,7 +9,7 @@ beforeEach(() => {
   __resetSingletonForTests()
 })
 
-describe('T3.1 — useUnstorage(name, driver?) (ADR-0009)', () => {
+describe('useUnstorage(name, driver?)', () => {
   it('returns Storage instance with getItem/setItem/removeItem (happy path)', async () => {
     const storage = await useUnstorage<string>('cache-test')
     expect(typeof storage.getItem).toBe('function')
@@ -80,7 +80,7 @@ describe('T3.1 — useUnstorage(name, driver?) (ADR-0009)', () => {
   })
 
   // EC-4 — verified by smoke test that useUnstorage isn't tree-shaken inappropriately
-  it('[EC-4] useUnstorage marked server-only — only reachable via loopzero/server barrel', async () => {
+  it('useUnstorage marked server-only — only reachable via loopzero/server barrel', async () => {
     const loopzero = await import('../../packages/loopzero/src/server/index.js')
     expect(typeof loopzero.useUnstorage).toBe('function')
     // The barrel package.json marks this entry "node" only; client bundles

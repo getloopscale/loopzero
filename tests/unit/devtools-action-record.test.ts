@@ -68,7 +68,7 @@ describe('devtools — ActionCallRecord shape', () => {
 // triggering on literal "password" / "secret" / etc. fields in test fixtures.
 const FAKE = '__TEST_FIXTURE_VALUE__'
 
-describe('devtools — PII mask heuristic (EC-12 + ADR D7)', () => {
+describe('devtools — PII mask heuristic', () => {
   it('should mask common sensitive field names', () => {
     const masked = maskPiiFields({
       name: 'Alice',

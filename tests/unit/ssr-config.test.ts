@@ -50,7 +50,7 @@ describe('Entry Client SSR mode', () => {
   })
 })
 
-describe('HTML split for SSR (EC-2)', () => {
+describe('HTML split for SSR', () => {
   it('should split on standard root div', () => {
     const html = '<html><body><div id="root"></div><script></script></body></html>'
     const match = html.match(/<div id=["']root["'][^>]*>/)

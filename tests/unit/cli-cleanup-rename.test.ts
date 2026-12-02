@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 
 const SRC = resolve(__dirname, '../../packages/loopzero/src')
 
-describe('cli-cleanup-rename (T0.2)', () => {
+describe('cli-cleanup-rename', () => {
   it('test_cli_cleanup_folder_exists — packages/loopzero/src/cli/cleanup exists', async () => {
     const s = await stat(resolve(SRC, 'cli/cleanup'))
     expect(s.isDirectory()).toBe(true)
@@ -62,7 +62,7 @@ describe('cli-cleanup-rename (T0.2)', () => {
   })
 
   // EC-7 — inventory drift guard
-  it('test_cli_cleanup_files_all_present (EC-7) — same N files as the audit reported (2 source files)', async () => {
+  it('test_cli_cleanup_files_all_present — same N files as the audit reported (2 source files)', async () => {
     const entries = await readdir(resolve(SRC, 'cli/cleanup'))
     const sourceFiles = entries.filter((e) => e.endsWith('.ts') && e !== 'index.ts')
     expect(sourceFiles.length).toBe(2) // cleanup.ts + cleanup-types.ts

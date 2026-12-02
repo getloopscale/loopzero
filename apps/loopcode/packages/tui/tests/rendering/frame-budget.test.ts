@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest'
 
 import { TUI_MAX_FPS, coalesceWindowMs } from '../../src/rendering/frame-budget.js'
 
-describe('B-010 — the window follows the frame rate', () => {
+describe('the window follows the frame rate', () => {
   it('test_the_coalescing_window_is_derived_from_the_frame_rate', () => {
     expect(coalesceWindowMs(TUI_MAX_FPS)).toBe(Math.max(1, Math.ceil(1000 / TUI_MAX_FPS)))
   })

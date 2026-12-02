@@ -43,7 +43,7 @@ const SHIM_CONSUMERS: Record<string, () => string> = {
   'aws-lambda': () => renderAwsLambdaEntry(),
 }
 
-describe('#382 — no emitted handler awaits the run before taking the Response', () => {
+describe('no emitted handler awaits the run before taking the Response', () => {
   for (const [target, render] of Object.entries(SHIM_CONSUMERS)) {
     it(`${target} passes the run into toResponse()`, () => {
       const source = render()
@@ -55,7 +55,7 @@ describe('#382 — no emitted handler awaits the run before taking the Response'
   }
 })
 
-describe('#382 — the second buffering point in the two adapters that had one', () => {
+describe('the second buffering point in the two adapters that had one', () => {
   it('vercel drains the body into the Node response instead of materializing a string', () => {
     const source = renderVercelFunctionEntry()
     expect(source).not.toContain('webResponse.text()')
@@ -76,7 +76,7 @@ describe('#382 — the second buffering point in the two adapters that had one',
   })
 })
 
-describe('#382 — every target declares whether it streams', () => {
+describe('every target declares whether it streams', () => {
   const EXPECTED: Record<BuildTarget, boolean> = {
     node: true,
     vercel: true,
@@ -97,7 +97,7 @@ describe('#382 — every target declares whether it streams', () => {
   }
 })
 
-describe('#382 — asking a delisted target for streaming fails by name', () => {
+describe('asking a delisted target for streaming fails by name', () => {
   const config = {
     appDir: 'app',
     serverDir: 'server',

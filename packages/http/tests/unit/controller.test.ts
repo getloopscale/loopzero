@@ -4,7 +4,7 @@ import { Controller } from '../../src/decorators/controller.js'
 import { getMeta, CONTROLLER_PREFIX } from '../../src/metadata/index.js'
 import type { ControllerMeta } from '../../src/decorators/controller.js'
 
-describe('T1.4 — @Controller decorator', () => {
+describe('@Controller decorator', () => {
   it('test_controller_no_args — infers prefix from class name (convention naming)', () => {
     @Controller()
     class UsersController {

@@ -45,7 +45,7 @@ afterEach(() => {
   rmSync(cwd, { recursive: true, force: true })
 })
 
-describe('static export renders the SSR result (#362)', () => {
+describe('static export renders the SSR result', () => {
   it('test_a_page_is_not_a_meta_refresh', async () => {
     // `renderHtml` is deliberately NOT injected: it is the code under test, and
     // injecting it is precisely what made this defect invisible for so long.

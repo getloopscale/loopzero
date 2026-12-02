@@ -32,7 +32,7 @@ import {
  * encodes, the reader must decode back to the same absolute path. A test that only checked the
  * reader would let the two drift apart again.
  */
-describe('an agent path survives a nested serverDir (#871)', () => {
+describe('an agent path survives a nested serverDir', () => {
   /** The layout `create-loopzero` scaffolds: serverDir is `src/server`, NOT `server`. */
   function scaffoldNested(): { root: string; serverDir: string; agentFile: string } {
     const root = mkdtempSync(join(tmpdir(), 'loopzero-nested-server-'))

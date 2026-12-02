@@ -15,7 +15,7 @@ const EVENTS: AgentOutputEvent[] = [
   { type: 'finish', reason: 'stop', usage: { totalTokens: 42 } },
 ]
 
-describe('TerminalPresenter (M50 — terminal surface)', () => {
+describe('TerminalPresenter (terminal surface)', () => {
   it('maps each canonical variant to a semantic row (data, not a painted blob)', () => {
     const rows = EVENTS.flatMap((e) => new TerminalPresenter().present(e))
     expect(rows).toEqual([
@@ -73,7 +73,7 @@ describe('TerminalPresenter (M50 — terminal surface)', () => {
   })
 })
 
-describe('JsonPresenter (M51 — API surface)', () => {
+describe('JsonPresenter (API surface)', () => {
   it('namespaces the discriminant and passes the payload through verbatim', () => {
     expect(
       new JsonPresenter().present({
@@ -92,7 +92,7 @@ describe('JsonPresenter (M51 — API surface)', () => {
   })
 })
 
-describe('PresenterRegistry — one canonical stream drives every surface (M51 DoD)', () => {
+describe('PresenterRegistry — one canonical stream drives every surface', () => {
   it('resolves all three surfaces and renders the SAME events through each', () => {
     const registry = new PresenterRegistry()
       .register(new TerminalPresenter())

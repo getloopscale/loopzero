@@ -33,7 +33,7 @@ vi.mock('../../src/auth/index.js', async (importOriginal) => ({
   resolveFreshCredential,
 }))
 
-describe('B-001 — the ACP entry declares the headless profile', () => {
+describe('the ACP entry declares the headless profile', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.resetModules()
@@ -69,7 +69,7 @@ describe('B-001 — the ACP entry declares the headless profile', () => {
  * That is Unbreakable Rule 8 in its plainest form: never degrade a typed error into a magic value.
  * On a headless surface it is worse than on the TUI, because there is no operator watching stderr.
  */
-describe('B-007 — credential failure is not degraded to an empty key', () => {
+describe('credential failure is not degraded to an empty key', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.resetModules()
@@ -101,7 +101,7 @@ describe('B-007 — credential failure is not degraded to an empty key', () => {
   })
 })
 
-describe('#1893 — the ACP entry runs the shared bootstrap', () => {
+describe('the ACP entry runs the shared bootstrap', () => {
   it('test_acp_entry_installs_sdk_homes_from_LOOPCODE_HOME_before_the_factory_is_exported', async () => {
     const { mkdtempSync, rmSync } = await import('node:fs')
     const { tmpdir } = await import('node:os')

@@ -43,7 +43,7 @@ afterEach(() => {
   rmSync(home, { recursive: true, force: true })
 })
 
-describe('#57 — the session-start seam degrades instead of crashing', () => {
+describe('the session-start seam degrades instead of crashing', () => {
   it('test_a_malformed_settings_json_is_reported_and_does_not_reject', async () => {
     writeFileSync(join(cwd, '.loopcode', 'settings.json'), '{ "hooks": ')
     const reports: string[] = []

@@ -130,7 +130,7 @@ describe('Session Manager', () => {
     expect(session).toEqual(sessionData)
   })
 
-  it('should reject secret shorter than 32 characters (EC-1)', () => {
+  it('should reject secret shorter than 32 characters', () => {
     expect(() => createSessionManager<TestSession>({ secret: 'short' })).toThrow(
       'Session secret must be at least 32 characters',
     )
@@ -147,7 +147,7 @@ describe('Session Manager', () => {
  * EC-1: array length capped at 5 — enforced via throw at construction.
  * No silent truncation (which would give false sense of rotation).
  */
-describe('T3.1 — Session secret as string | string[]', () => {
+describe('Session secret as string | string[]', () => {
   const NEW_SECRET = '790d2288294f631ad2bad5179aabff1e9dc72fb7544f0164b93b1b934ea71f59'
   const OLD_SECRET = 'c95bb04e8e31f62897b16dbc8ea8d4a5de2d9f06872b3b8fc93916a604558a1a'
 
@@ -208,7 +208,7 @@ describe('T3.1 — Session secret as string | string[]', () => {
     )
   })
 
-  it('EC-1: Array with more than 5 secrets throws at construction (fail-loud, no silent truncation)', () => {
+  it('Array with more than 5 secrets throws at construction (fail-loud, no silent truncation)', () => {
     const s = (i: number) => 'secret-' + String(i).padEnd(32, '0')
     expect(() =>
       createSessionManager<TestSession>({ secret: [s(1), s(2), s(3), s(4), s(5), s(6)] }),

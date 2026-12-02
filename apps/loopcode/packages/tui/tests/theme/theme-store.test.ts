@@ -33,7 +33,7 @@ afterEach(() => {
   rmSync(home, { recursive: true, force: true })
 })
 
-describe('#72 — the stored theme', () => {
+describe('the stored theme', () => {
   it('test_what_was_stored_is_what_comes_back', () => {
     storeThemeBase('light', home, {})
 
@@ -72,7 +72,7 @@ describe('#72 — the stored theme', () => {
   })
 })
 
-describe('#72 — where the stored theme sits in the precedence', () => {
+describe('where the stored theme sits in the precedence', () => {
   it('test_it_decides_when_the_environment_is_silent', () => {
     expect(resolveThemeBase({}, 'light')).toEqual({ base: 'light', source: 'stored' })
   })

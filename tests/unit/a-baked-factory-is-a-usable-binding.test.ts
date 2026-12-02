@@ -19,7 +19,7 @@ import { renderCloudflareWorkerEntry } from '../../packages/loopzero/src/adapter
  * `default` is singled out in its own case because it is the one a real config reaches by accident:
  * `export default createStore` is the ordinary shape of the module being named.
  */
-describe('a baked factory is a usable binding (B-257)', () => {
+describe('a baked factory is a usable binding', () => {
   const render = (factory: string): string =>
     renderCloudflareWorkerEntry({
       ssrStreaming: false,

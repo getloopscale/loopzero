@@ -19,7 +19,7 @@ describe('defineLoopZeroIntegration', () => {
   })
 })
 
-describe('IntegrationRegistry — virtual modules (EC-6)', () => {
+describe('IntegrationRegistry — virtual modules', () => {
   it('accepts a virtual module ID with the correct prefix', async () => {
     const reg = createIntegrationRegistry({ existingRoutes: [] })
     // `callHook` fabricates the id as `virtual:integration:<name>/test`
@@ -35,14 +35,14 @@ describe('IntegrationRegistry — virtual modules (EC-6)', () => {
     expect(reg.getVirtualModule('virtual:integration:foo/x')).toContain('export const x = 1')
   })
 
-  it('rejects a virtual module ID without the integration prefix (EC-6)', () => {
+  it('rejects a virtual module ID without the integration prefix', () => {
     const reg = createIntegrationRegistry({ existingRoutes: [] })
     expect(() => reg.addVirtualModule('foo', '/@loopzero/manifest', 'whatever')).toThrow(
       IntegrationVirtualModulePrefixError,
     )
   })
 
-  it('rejects a virtual module ID with the wrong integration name (EC-6)', () => {
+  it('rejects a virtual module ID with the wrong integration name', () => {
     const reg = createIntegrationRegistry({ existingRoutes: [] })
     expect(() => reg.addVirtualModule('foo', 'virtual:integration:bar/x', 'wat')).toThrow(
       IntegrationVirtualModulePrefixError,
@@ -60,14 +60,14 @@ describe('IntegrationRegistry — virtual modules (EC-6)', () => {
   })
 })
 
-describe('IntegrationRegistry — route collisions (EC-5)', () => {
+describe('IntegrationRegistry — route collisions', () => {
   it('accepts a route that does not conflict with user routes', () => {
     const reg = createIntegrationRegistry({ existingRoutes: ['/api/users'] })
     reg.addRoute('observability', '/metrics', async () => new Response('ok'))
     expect(reg.listRoutes()).toEqual([{ path: '/metrics', owner: 'observability' }])
   })
 
-  it('rejects a route that conflicts with a user route (EC-5)', () => {
+  it('rejects a route that conflicts with a user route', () => {
     const reg = createIntegrationRegistry({
       existingRoutes: ['/api/users', '/metrics'],
     })

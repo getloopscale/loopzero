@@ -15,7 +15,7 @@ import type {
   QueueClientLike,
 } from '../packages/loopzero/src/server/http/ctx-reconciliation.js'
 
-test('the 5-arity RouteConfig generic is preserved — TCtx is the single typed ctx slot (GAP-4)', () => {
+test('the 5-arity RouteConfig generic is preserved — TCtx is the single typed ctx slot', () => {
   // The LOCKED 5-arity shape stays; reconciliation only defines WHICH writer TCtx corresponds to.
   // A handler ctx exposes exactly the 5 fields, with `ctx` = the typed run-context slot.
   type Handler = RouteConfig<z.ZodType, z.ZodType, z.ZodType, { userId: string }>['handler']

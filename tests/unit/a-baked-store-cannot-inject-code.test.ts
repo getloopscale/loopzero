@@ -24,7 +24,7 @@ type RateLimitConfig = NonNullable<LoopZeroConfig['rateLimit']>
 const withStore = (store: unknown): RateLimitConfig =>
   ({ windowMs: 60_000, max: 10, store }) as unknown as RateLimitConfig
 
-describe('a baked store cannot inject code into a generated entry (B-257 EC-1)', () => {
+describe('a baked store cannot inject code into a generated entry', () => {
   it('test_a_factory_that_is_not_an_identifier_is_refused_by_name', () => {
     expect(() =>
       deployedRateLimitFragment(

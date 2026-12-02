@@ -20,7 +20,7 @@ function dangerousTriggersRationale(source: string): string {
   return block.join(' ').replace(/\s+/g, ' ')
 }
 
-describe('claude.yml dangerous-triggers suppression (B-634)', () => {
+describe('claude.yml dangerous-triggers suppression', () => {
   // anthropics/claude-code-action, at the SHA claude.yml pins, fetches the pull request head
   // (refs/pull/N/head for a fork) and checks it out whenever it runs on an open pull request
   // (src/github/operations/branch.ts, setupBranch). A rationale that denies this misstates where
@@ -64,7 +64,7 @@ function secretsOutsideEnvRationale(source: string): string {
   return block.join(' ').replace(/\s+/g, ' ')
 }
 
-describe('claude.yml secrets-outside-env suppression (B-701)', () => {
+describe('claude.yml secrets-outside-env suppression', () => {
   // GitHub runs a pull_request_review or pull_request_review_comment workflow from the pull
   // request's merge ref, so the workflow file is the one on the pull request. Only issue_comment
   // and issues take it from the default branch.

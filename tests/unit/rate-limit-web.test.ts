@@ -63,7 +63,7 @@ describe('createRateLimiterWeb (T5a.2 Phase D slice 2/3 — Web shape)', () => {
     expect(check('1.2.3.4').limited).toBe(true)
   })
 
-  it('rejects external async stores at request time (CR-005 parity)', () => {
+  it('rejects external async stores at request time', () => {
     // Build an async-shaped store (not an InMemoryStore instance) — only
     // the `incr` method is exercised by the rejection path, so the other
     // RateLimitStore methods can be no-op stubs.

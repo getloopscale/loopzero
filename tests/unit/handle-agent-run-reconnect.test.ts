@@ -30,7 +30,7 @@ async function readAll(res: Response): Promise<string> {
   return out
 }
 
-describe('M37 — isAgentRunStreamPath', () => {
+describe('isAgentRunStreamPath', () => {
   it('matches /api/agents/<name>/runs/<runId>/stream and extracts name + runId', () => {
     expect(isAgentRunStreamPath('/api/agents/chat/runs/run-123/stream')).toEqual({
       name: 'chat',
@@ -41,7 +41,7 @@ describe('M37 — isAgentRunStreamPath', () => {
   })
 })
 
-describe('M37 — handleAgentRunReconnect', () => {
+describe('handleAgentRunReconnect', () => {
   it('returns 404 for an unknown run', async () => {
     const cache = createInMemoryRunEventCache()
     const res = handleAgentRunReconnect('ghost', req(), cache)

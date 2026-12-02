@@ -14,7 +14,7 @@ const REJECTING_ADAPTERS = [
   'static',
 ] as const
 
-describe('T2.2 — 7 adapters reject services (structural)', () => {
+describe('7 adapters reject services (structural)', () => {
   for (const name of REJECTING_ADAPTERS) {
     describe(`adapter: ${name}`, () => {
       const src = readFileSync(resolve(ADAPTERS_DIR, `${name}.ts`), 'utf-8')
@@ -38,7 +38,7 @@ describe('T2.2 — 7 adapters reject services (structural)', () => {
   }
 })
 
-describe('T2.2 — 7 adapters reject services (live)', () => {
+describe('7 adapters reject services (live)', () => {
   it('vercel adapter throws on non-empty manifest', async () => {
     const { vercelAdapter } = await import('../../packages/loopzero/src/adapters/vercel.js')
     await assertRejects(vercelAdapter.build.bind(vercelAdapter) as AnyBuildFn, 'vercel')

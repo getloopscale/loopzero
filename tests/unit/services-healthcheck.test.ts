@@ -11,7 +11,7 @@ function fetchSeq(responses: Array<number | 'throw'>): typeof fetch {
   }) as unknown as typeof fetch
 }
 
-describe('T1.5 — pollHealthcheck', () => {
+describe('pollHealthcheck', () => {
   it('returns healthy on first 200', async () => {
     const result = await pollHealthcheck({
       url: 'http://localhost:8001/health',
@@ -71,7 +71,7 @@ describe('T1.5 — pollHealthcheck', () => {
     expect(Date.now() - start).toBeLessThan(500)
   })
 
-  it('returns immediately if signal already aborted (EC-18)', async () => {
+  it('returns immediately if signal already aborted', async () => {
     const ctrl = new AbortController()
     ctrl.abort()
     const start = Date.now()

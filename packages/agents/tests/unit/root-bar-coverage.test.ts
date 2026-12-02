@@ -327,7 +327,7 @@ const rootBarValues = (): string[] =>
 const barrelValue = (name: string): unknown => (barrel as unknown as Record<string, unknown>)[name]
 const sdkValue = (name: string): unknown => (sdk as unknown as Record<string, unknown>)[name]
 
-describe('M67 T5 — root-bar coverage policy', () => {
+describe('T5 — root-bar coverage policy', () => {
   it('test_every_root_bar_VALUE_has_a_verdict', () => {
     const undecided = rootBarValues().filter((name) => ROOT_BAR_VERDICTS[name] === undefined)
     expect(

@@ -10,7 +10,7 @@ import {
 
 const fakeReq = new Request('http://localhost/tasks')
 
-describe('T2.1 — MiddlewareConsumer builder', () => {
+describe('MiddlewareConsumer builder', () => {
   it('test_consumer_apply_class_middleware', () => {
     class LoggerMiddleware implements NestMiddleware {
       use(_request: Request, next: () => Promise<Response | null>) {

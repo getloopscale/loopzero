@@ -199,7 +199,7 @@ describe('the marker identifies the RUN, not a moment in time', () => {
   })
 })
 
-describe('the run id is the one the run exported (B-700)', () => {
+describe('the run id is the one the run exported', () => {
   it('test_an_exported_run_id_is_the_one_the_marker_records', () => {
     // The dist gate and every vitest worker inherit `LOOPZERO_TEST_RUN_ID` from one shell; the
     // parent pid differs between them. So the exported id, not the pid, is what the marker records.

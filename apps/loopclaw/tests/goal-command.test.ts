@@ -72,7 +72,7 @@ describe('/goal in a chat', () => {
     expect(agent.calls.map((call) => call.goal)).toEqual(['tidy the notes'])
   })
 
-  it('masks a configured value in the goal reply (B-398 FR-006)', async () => {
+  it('masks a configured value in the goal reply', async () => {
     const h = harness(goalAgent({ status: 'completed', finalResponse: 'the token is router-key' }), ENV, ['router-key'])
     await h.send('/goal leak it')
     expect(h.replies).toHaveLength(1)
@@ -89,14 +89,14 @@ describe('/goal in a chat', () => {
     expect(agent.calls).toHaveLength(0)
   })
 
-  it('answers `/goal   ` with the usage line too (EC-5)', async () => {
+  it('answers `/goal   ` with the usage line too', async () => {
     const h = harness(goalAgent({ status: 'completed' }))
     await h.send('/goal   ')
     expect(h.replies).toEqual([GOAL_USAGE_REPLY])
     expect(h.leases()).toBe(0)
   })
 
-  it('runs `/goals x` as an ordinary turn, not a goal (EC-5)', async () => {
+  it('runs `/goals x` as an ordinary turn, not a goal', async () => {
     const agent = goalAgent({ status: 'completed' })
     const h = harness(agent)
     await h.send('/goals x')

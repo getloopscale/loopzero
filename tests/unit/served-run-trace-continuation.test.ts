@@ -163,7 +163,7 @@ beforeEach(() => {
   _resetObservabilityAdapter()
 })
 
-describe('the http.request span joins the caller trace (getloopscale/loopzero#385)', () => {
+describe('the http.request span joins the caller trace', () => {
   it('test_the_exported_http_span_carries_the_trace_id_the_client_sent', async () => {
     const probe = createExportProbe()
     const plugin = createObservabilityPlugin(probe.adapter)
@@ -278,7 +278,7 @@ describe('the http.request span joins the caller trace (getloopscale/loopzero#38
  * These read the exported payload for a request with NO header, which is the only difference from
  * the sibling assertions above and was the entire difference between working and broken.
  */
-describe('a request nobody traced upstream is still ONE trace (getloopscale/loopzero#404)', () => {
+describe('a request nobody traced upstream is still ONE trace', () => {
   it('test_an_untraced_request_that_runs_an_agent_reaches_the_collector_as_ONE_trace', async () => {
     const probe = createExportProbe()
     const plugin = createObservabilityPluginFromConfig({ provider: probe.adapter }, {})
@@ -335,7 +335,7 @@ describe('a request nobody traced upstream is still ONE trace (getloopscale/loop
   })
 })
 
-describe('a run trace does not depend on which endpoint started it (getloopscale/loopzero#381)', () => {
+describe('a run trace does not depend on which endpoint started it', () => {
   it('test_the_thread_route_run_continues_the_trace_the_client_sent', async () => {
     const probe = createExportProbe()
     createObservabilityPluginFromConfig({ provider: probe.adapter }, {})

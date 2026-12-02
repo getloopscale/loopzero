@@ -13,7 +13,7 @@ beforeEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('T4.1 — useDatabase(name, connector) (ADR-0010)', () => {
+describe('useDatabase(name, connector)', () => {
   it('returns a Database instance with sql tag (happy path)', async () => {
     const db = await useDatabase('test1', sqlite({ name: ':memory:' }))
     expect(typeof db.sql).toBe('function')
@@ -49,7 +49,7 @@ describe('T4.1 — useDatabase(name, connector) (ADR-0010)', () => {
     expect(db).not.toBe(pg as unknown as typeof db)
   })
 
-  it('[EC-5] actionable error when connector is an un-invoked factory', async () => {
+  it('actionable error when connector is an un-invoked factory', async () => {
     // sqlite is a factory; passing it WITHOUT calling sqlite({...}) triggers EC-5
     await expect(useDatabase('bad', sqlite)).rejects.toThrow(/Did you forget to call the factory/)
     // The error includes the function's own name (`sqliteConnector` in db0) + the
@@ -58,7 +58,7 @@ describe('T4.1 — useDatabase(name, connector) (ADR-0010)', () => {
     await expect(useDatabase('bad', sqlite)).rejects.toThrow(/useDatabase\('main', sqlite/)
   })
 
-  it('[EC-5] does NOT false-positive on already-invoked connector', async () => {
+  it('does NOT false-positive on already-invoked connector', async () => {
     // sqlite({...}) is the INVOKED connector — should work, not throw
     await expect(useDatabase('good', sqlite({ name: ':memory:' }))).resolves.toBeDefined()
   })
@@ -71,7 +71,7 @@ describe('T4.1 — useDatabase(name, connector) (ADR-0010)', () => {
     await expect(useDatabase('smoke', sqlite({ name: ':memory:' }))).resolves.toBeDefined()
   })
 
-  it('[EC-4] useDatabase marked server-only — present in loopzero/server barrel', async () => {
+  it('useDatabase marked server-only — present in loopzero/server barrel', async () => {
     const loopzero = await import('../../packages/loopzero/src/server/index.js')
     expect(typeof loopzero.useDatabase).toBe('function')
   })
@@ -99,7 +99,7 @@ function fakeConnector(dialect: string, client: EventEmitter) {
   }
 }
 
-describe('useDatabase keeps a Postgres client error from exiting the process (#1051)', () => {
+describe('useDatabase keeps a Postgres client error from exiting the process', () => {
   it('a postgresql client error is logged as a structured warning instead of thrown', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {})
     const client = new EventEmitter()

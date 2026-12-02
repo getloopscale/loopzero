@@ -25,7 +25,7 @@ import { describe, expect, it } from 'vitest'
 import { classifyRefreshFailure, waitWithJitter } from '../../src/auth/auth-provider.js'
 import { AgentRunner, type AgentRunnerRunOptions } from '../../src/loop/agent-runner.js'
 
-describe('M74 — the credential seam accepts a resolver', () => {
+describe('the credential seam accepts a resolver', () => {
   it('test_a_string_is_still_valid', () => {
     // Backward compatibility: anyone passing an API key changes nothing. A key does not expire;
     // demanding a resolver there would be ceremony with no gain.
@@ -91,7 +91,7 @@ describe('M74 — the credential seam accepts a resolver', () => {
  * The defence is single-flight BEFORE the lock: the second call receives the first one's in-flight
  * promise, and reentrancy resolves by composition instead of contending for the file.
  */
-describe('M74 T1.2 — reentrancy resolves via the promise, not via the lock', () => {
+describe('reentrancy resolves via the promise, not via the lock', () => {
   it('test_single_flight_returns_the_same_in_flight_promise', async () => {
     // Models the invariant: two concurrent calls for the SAME store path share one execution. If each
     // fired its own, the second would wait on the first one's lock — the deadlock.
@@ -139,7 +139,7 @@ describe('M74 T1.2 — reentrancy resolves via the promise, not via the lock', (
   })
 })
 
-describe('M74 T1.3 — retry distinguishes transient from terminal', () => {
+describe('retry distinguishes transient from terminal', () => {
   it('test_invalid_grant_e_terminal', () => {
     const f = classifyRefreshFailure(new Error('server responded 400: {"error":"invalid_grant"}'))
     expect(f.transient, 'invalid_grant is not transient — the token was revoked').toBe(false)
@@ -177,7 +177,7 @@ describe('M74 T1.3 — retry distinguishes transient from terminal', () => {
  *
  * Testing the classifier in isolation proves that it classifies. It does not prove that it is WIRED IN.
  */
-describe('M74 review — the retry is wired into the production path', () => {
+describe('review — the retry is wired into the production path', () => {
   it('test_a_transient_failure_retries_up_to_the_limit', async () => {
     let attempts = 0
     const callIt = async (): Promise<string> => {

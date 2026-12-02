@@ -26,7 +26,7 @@ afterAll(async () => {
   for (const close of closers.splice(0).reverse()) await close()
 })
 
-describe.skipIf(!LIVE)('usage and cost against a real model (OC-97)', () => {
+describe.skipIf(!LIVE)('usage and cost against a real model', () => {
   it("the done frame's tokens equal the provider's usage response and are above 0", { timeout: TURN_TIMEOUT_MS }, async () => {
     const model = process.env.LOOPCLAW_MODEL
     const key = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY

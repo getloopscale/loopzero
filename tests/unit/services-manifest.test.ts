@@ -42,7 +42,7 @@ afterEach(() => {
   rmSync(tmp, { recursive: true, force: true })
 })
 
-describe('T1.4 — services manifest', () => {
+describe('services manifest', () => {
   it('buildManifest empty returns version:1 and empty services array', () => {
     const m = buildManifest({})
     expect(m.version).toBe(1)
@@ -117,7 +117,7 @@ describe('T1.4 — services manifest', () => {
   })
 
   // EC-6
-  it('writeManifest creates .loopzero/ directory if absent (EC-6)', () => {
+  it('writeManifest creates .loopzero/ directory if absent', () => {
     expect(existsSync(join(tmp, '.loopzero'))).toBe(false)
     const m = buildManifest({})
     writeManifest(tmp, m)

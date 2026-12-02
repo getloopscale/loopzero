@@ -235,7 +235,7 @@ describe("the chat path's agent options", () => {
   });
 });
 
-describe("telemetry on the agent options (B-400 EC-8)", () => {
+describe("telemetry on the agent options", () => {
   it("keeps hook approval on control and session agents when telemetry is enabled", async () => {
     const env = {
       ...MODEL_ENV,
@@ -288,7 +288,7 @@ describe("sessionAgentOptions", () => {
     });
   });
 
-  it("keeps the env's hook gate beside cwd and sessionDir, and loads the project setting only for approved hooks (OC-87)", () => {
+  it("keeps the env's hook gate beside cwd and sessionDir, and loads the project setting only for approved hooks", () => {
     const local = sessionAgentOptions({ ...MODEL_ENV, LOOPCLAW_APPROVED_HOOKS: APPROVED }, "/ws").local;
     expect(local.cwd).toBe("/ws");
     expect(local.hooks.approve?.(LISTED_HOOK)).toBe(true);
@@ -324,7 +324,7 @@ describe("the system prompt LoopClaw composes", () => {
     expect(options.sendDefaults.toolResultGuard).toEqual({ delimit: true });
   });
 
-  it("untrusted content notice leaves no blank lines before the memory heading when an import has memory only (EC-7)", () => {
+  it("untrusted content notice leaves no blank lines before the memory heading when an import has memory only", () => {
     const options = loopClawAgentOptions({ model: "m", apiKey: "k", imported: importOf("", "likes tea") });
 
     expect(options.systemPrompt).toBe("## Imported memory (read-only)\n\nlikes tea");

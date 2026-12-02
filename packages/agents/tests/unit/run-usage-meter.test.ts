@@ -17,7 +17,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { createRunUsageMeter, readRunUsage } from '../../src/usage/run-usage.js'
 
-describe('loopzero#475 — the run usage meter', () => {
+describe('the run usage meter', () => {
   it('test_reports_unknown_rather_than_zero_before_any_provider_report', () => {
     // Arrange
     const meter = createRunUsageMeter({ contextWindowTokens: 200_000 })
@@ -145,7 +145,7 @@ describe('loopzero#475 — the run usage meter', () => {
   })
 })
 
-describe('loopzero#475 — readRunUsage', () => {
+describe('readRunUsage', () => {
   it('test_reads_the_snapshot_the_adapter_injected', () => {
     const snapshot = { inputTokens: 1, outputTokens: 2, totalTokens: 3 }
     expect(readRunUsage({ signal: undefined, usage: snapshot })).toBe(snapshot)

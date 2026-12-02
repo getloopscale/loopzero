@@ -26,7 +26,7 @@ function deps(over: Partial<Parameters<typeof computePendingHooks>[0]> = {}) {
   } as Parameters<typeof computePendingHooks>[0]
 }
 
-describe('B-039 — a broken hooks config is reported, not swallowed', () => {
+describe('a broken hooks config is reported, not swallowed', () => {
   it('test_a_well_formed_config_reports_nothing', () => {
     // Anti-vacuity floor: reporting always would satisfy the assertion below.
     const onError = vi.fn()

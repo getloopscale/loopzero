@@ -121,7 +121,7 @@ async function populateThenStale(
   vi.spyOn(Date, 'now').mockReturnValue(now + 5_000)
 }
 
-describe('defineCachedRoute single-flight (B-667)', () => {
+describe('defineCachedRoute single-flight', () => {
   afterEach(() => {
     vi.restoreAllMocks()
   })

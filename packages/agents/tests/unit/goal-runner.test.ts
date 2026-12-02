@@ -37,7 +37,7 @@ async function drain<T, R>(gen: AsyncGenerator<T, R, void>): Promise<{ events: T
   return { events, result: step.value }
 }
 
-describe('M59 — GoalRunner delegates to the SDK runGoalLoop (Rung 9, no reimplementation)', () => {
+describe('GoalRunner delegates to the SDK runGoalLoop (Rung 9, no reimplementation)', () => {
   it('forwards the exact (agent, goal, options, deps) tuple to runGoalLoop', async () => {
     h.calls.length = 0
     const options = { judgeModel: 'x' } as never

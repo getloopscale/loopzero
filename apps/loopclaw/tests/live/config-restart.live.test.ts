@@ -53,7 +53,7 @@ afterAll(() => {
   if (root !== undefined) rmSync(root, { recursive: true, force: true })
 })
 
-describe.skipIf(!LIVE)('a changed start-only setting restarts the instance (OC-94)', () => {
+describe.skipIf(!LIVE)('a changed start-only setting restarts the instance', () => {
   it('answers a turn on the new port and token after the file changed', { timeout: TURN_MS * 3 }, async () => {
     if (!process.env.LOOPCLAW_MODEL || !(process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY)) {
       throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY')

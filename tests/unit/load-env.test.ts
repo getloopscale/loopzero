@@ -165,7 +165,7 @@ describe('loadEnv() — env auto-load', () => {
   })
 
   // EC-1 — file-size cap (MUST FIX)
-  it('EC-1: skips .env > 1MB, logs warn', () => {
+  it('skips .env > 1MB, logs warn', () => {
     const big = 'K=' + 'x'.repeat(2_000_000) + '\n' // > 1MB
     writeFileSync(join(tmpDir, '.env'), big)
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
@@ -177,7 +177,7 @@ describe('loadEnv() — env auto-load', () => {
   })
 
   // EC-2 — cache reset isolates tests
-  it('EC-2: _resetEnvCache() causes re-read on next call', () => {
+  it('_resetEnvCache() causes re-read on next call', () => {
     writeFileSync(join(tmpDir, '.env'), 'K=first\n')
     const first = loadEnv({ cwd: tmpDir })
     expect(first.loadedFromFiles).toHaveLength(1)
@@ -192,7 +192,7 @@ describe('loadEnv() — env auto-load', () => {
   })
 
   // EC-8 — circular ref doesn't loop
-  it('EC-8: circular ${A}/${B} returns without infinite loop', () => {
+  it('circular ${A}/${B} returns without infinite loop', () => {
     writeFileSync(join(tmpDir, '.env'), 'A=${B}\nB=${A}\n')
     const t0 = Date.now()
     loadEnv({ cwd: tmpDir })
@@ -204,7 +204,7 @@ describe('loadEnv() — env auto-load', () => {
   })
 
   // EC-13 — symlink transparency
-  it('EC-13: symlink .env logs info', () => {
+  it('symlink .env logs info', () => {
     // Create real .env in a different dir, then symlink
     const externalDir = makeTmp()
     const externalEnv = join(externalDir, 'external.env')

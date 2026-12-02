@@ -116,7 +116,7 @@ async function drain(stream: AsyncIterable<unknown>): Promise<void> {
   }
 }
 
-describe('loopzero#475 — the run usage reaches a tool handler', () => {
+describe('the run usage reaches a tool handler', () => {
   beforeEach(() => {
     h.before = []
     h.after = []

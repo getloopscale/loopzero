@@ -189,7 +189,7 @@ describe('PluginRunner — onResponse hook', () => {
     expect(calls).toEqual(['a', 'b'])
   })
 
-  it('does not loop when onResponse throws inside error path (EC-9)', async () => {
+  it('does not loop when onResponse throws inside error path', async () => {
     const runner = new PluginRunner()
     let onErrorCalls = 0
     await runner.register(
@@ -299,7 +299,7 @@ describe('PluginRunner — decorateRequest', () => {
   // is @deprecated and no longer thrown. This test replaces the prior
   // "expects throw" assertion with the new invariant: same key, different
   // values, both visible via per-plugin scoped introspection.
-  it('permits two plugins to decorate the same key with scope isolation (T3.1 migration of EC-7)', async () => {
+  it('permits two plugins to decorate the same key with scope isolation', async () => {
     const runner = new PluginRunner()
     await runner.register(
       defineLoopZeroPlugin({

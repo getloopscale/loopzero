@@ -3,7 +3,7 @@ import { z } from 'zod'
 
 import { defineJob } from '../../packages/loopzero/src/server/jobs/define-job.js'
 
-describe('defineJob (T2.3)', () => {
+describe('defineJob', () => {
   it('returns a JobDefinition with name + handler + defaults', () => {
     const handler = async (): Promise<void> => {}
     const def = defineJob('process-document', { handler })

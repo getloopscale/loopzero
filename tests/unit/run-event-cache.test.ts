@@ -11,7 +11,7 @@ import {
  * registers a live listener in one synchronous tick (no gap, no dup).
  */
 
-describe('M37 — createInMemoryRunEventCache', () => {
+describe('createInMemoryRunEventCache', () => {
   afterEach(() => {
     vi.useRealTimers()
   })

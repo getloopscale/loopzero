@@ -18,7 +18,7 @@ const owners = new Set(['telegram:alice', 'telegram:bob'])
 const isOwner = (platform: string, sender: string) => owners.has(`${platform}:${sender}`)
 const noAgents = new Map()
 
-describe('chat tool policy (OC-79)', () => {
+describe('chat tool policy', () => {
   it('gives a named owner their own profile over the agent and instance ones', () => {
     const policy = readChatToolPolicy(
       { LOOPCLAW_TOOL_PROFILE: 'full', LOOPCLAW_SENDER_TOOL_PROFILES: 'telegram:alice=minimal' },
@@ -56,7 +56,7 @@ describe('chat tool policy (OC-79)', () => {
   })
 })
 
-describe('chat tool policy in the composed app (OC-79)', () => {
+describe('chat tool policy in the composed app', () => {
   /** The tool names the chat session of `sender` opens with, under `env`. */
   async function toolsOpenedFor(sender: string, env: Record<string, string>, prepare?: (stateDir: string) => void): Promise<string[]> {
     const workspace = realpathSync(mkdtempSync(join(tmpdir(), 'loopclaw-policy-ws-')))

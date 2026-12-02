@@ -189,7 +189,7 @@ describe('the tool catalogue', () => {
     expect(offLine[0]).toContain('bwrap not found on PATH')
   })
 
-  it('does not advertise git_diff when .git is a file (EC-6)', () => {
+  it('does not advertise git_diff when .git is a file', () => {
     const workspace = tempWorkspace()
     mkdirSync(join(workspace, 'files'), { mode: 0o700 })
     writeFileSync(join(workspace, 'files', '.git'), 'gitdir: /elsewhere\n')
@@ -224,7 +224,7 @@ describe('the tool settings', () => {
     )
   })
 
-  it('refuses a tool root that exists as a regular file, naming the path (EC-2)', () => {
+  it('refuses a tool root that exists as a regular file, naming the path', () => {
     const workspace = tempWorkspace()
     writeFileSync(join(workspace, 'files'), 'not a directory')
     expect(() => resolveToolSettings({}, workspace, { detect: notEnforced, ...quiet })).toThrow(
@@ -232,7 +232,7 @@ describe('the tool settings', () => {
     )
   })
 
-  it('narrows an existing tool root with mode 0755 to 0700 and prints one line (EC-2)', () => {
+  it('narrows an existing tool root with mode 0755 to 0700 and prints one line', () => {
     const workspace = tempWorkspace()
     mkdirSync(join(workspace, 'files'))
     chmodSync(join(workspace, 'files'), 0o755)

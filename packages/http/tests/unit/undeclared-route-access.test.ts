@@ -40,7 +40,7 @@ class AlwaysAllows {
   }
 }
 
-describe('absence is representable (#576)', () => {
+describe('absence is representable', () => {
   it('tells "nobody said" from "open on purpose"', () => {
     // The whole issue in two lines. Before this, both were `guards: []`.
     expect(classifyAccess({ guards: [] })).toBe('undeclared')
@@ -67,7 +67,7 @@ describe('absence is representable (#576)', () => {
   })
 })
 
-describe('the warning is actionable (#576)', () => {
+describe('the warning is actionable', () => {
   it('names the route, the remedy, and why the request was served at all', () => {
     const said = undeclaredRouteWarning('agent', '/api/agents/assistant/chat')
 
@@ -97,7 +97,7 @@ describe('the warning is actionable (#576)', () => {
  * drive the mounted app: an agent entry that declares nothing must warn at boot, and must be
  * refused at dispatch when the app asked for that.
  */
-describe('the app applies the decision it classified (#576)', () => {
+describe('the app applies the decision it classified', () => {
   const compiled = { model: 'anthropic/claude-sonnet-5', tools: [], agents: {}, stream: true }
 
   /** The smallest agent runtime that produces one route, so the mount path is real. */
@@ -260,7 +260,7 @@ describe('the app applies the decision it classified (#576)', () => {
  * the monorepo suite emitted ZERO undeclared warnings, which is what showed the gap. A caller
  * nothing exercises is a caller nobody has checked.
  */
-describe('the app applies the decision to controller routes too (#576)', () => {
+describe('the app applies the decision to controller routes too', () => {
   @Controller('open')
   class DeclaredOpen {
     @Get()

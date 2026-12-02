@@ -121,7 +121,7 @@ describe('every deploy target declares which configuration its handler applies',
   }
 })
 
-describe('jobs.backend is reported where ctx.queue is not wired (#1009)', () => {
+describe('jobs.backend is reported where ctx.queue is not wired', () => {
   const backend = {
     enqueue: () => Promise.resolve({ jobId: 'x' }),
     dequeue: () => Promise.resolve([]),
@@ -329,7 +329,7 @@ describe('the build emits the warning, and stays quiet when there is nothing to 
   })
 })
 
-describe('every deploy target says whether it serves an agent (getloopscale/loopzero#367)', () => {
+describe('every deploy target says whether it serves an agent', () => {
   // The measurement that opened #367 was `grep -rc "agent"` over the 14 adapter files returning
   // nothing: the notion did not exist in this layer, so an agent reached no deployed target and no
   // file anywhere said so. `servesAgents` is what makes the remaining gap a declaration.

@@ -71,7 +71,7 @@ describe('validateProjectStructure', () => {
     }
   })
 
-  it('should fail when rootDir does not exist (EC-3)', () => {
+  it('should fail when rootDir does not exist', () => {
     expect(() => validateProjectStructure('/nonexistent/path/that/does/not/exist')).toThrow(
       'Project directory does not exist',
     )

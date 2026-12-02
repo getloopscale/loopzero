@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { parseWebRequestBody } from '../../packages/loopzero/src/server/body-parser-web.js'
 
-describe('parseWebRequestBody (T5.1)', () => {
+describe('parseWebRequestBody', () => {
   it('extracts JSON body when content-type is application/json', async () => {
     const req = new Request('http://x', {
       method: 'POST',
@@ -26,7 +26,7 @@ describe('parseWebRequestBody (T5.1)', () => {
     expect(result.files[0].filename).toBe('note.txt')
   })
 
-  it('rejects body exceeding max via Content-Length pre-check (EC-4)', async () => {
+  it('rejects body exceeding max via Content-Length pre-check', async () => {
     // Spoof very large Content-Length header (don't actually allocate)
     const req = new Request('http://x', {
       method: 'POST',
@@ -49,7 +49,7 @@ describe('parseWebRequestBody (T5.1)', () => {
     expect(result.files).toEqual([])
   })
 
-  it('returns idempotent result for same request (EC-12 cache)', async () => {
+  it('returns idempotent result for same request (cache)', async () => {
     const req = new Request('http://x', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'content-length': '7' },

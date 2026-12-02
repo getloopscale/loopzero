@@ -17,7 +17,7 @@ beforeEach(() => {
   __resetSingletonForTests()
 })
 
-describe('T3.2 — storage-modules-unstorage-redis fixture', () => {
+describe('storage-modules-unstorage-redis fixture', () => {
   it('boots with useUnstorage + mock driver (happy path)', async () => {
     const cache = await getCache()
     expect(cache).toBeDefined()
@@ -57,7 +57,7 @@ describe('T3.2 — storage-modules-unstorage-redis fixture', () => {
     expect([1, 2, 3, 4, 5]).toContain(value)
   })
 
-  it('[EC-7] mock driver shape matches unstorage Driver interface (type pin)', () => {
+  it('mock driver shape matches unstorage Driver interface (type pin)', () => {
     const driver = mockRedisDriver()
     expectTypeOf(driver).toExtend<Driver>()
     expect(driver.name).toBe('mock-redis')

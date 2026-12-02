@@ -37,7 +37,7 @@ function render(props: MetadataProps): string {
   return renderToStaticMarkup(createElement(Metadata, props))
 }
 
-describe('Metadata refuses a relative og:image where it can be fixed (B-031)', () => {
+describe('Metadata refuses a relative og:image where it can be fixed', () => {
   it('test_a_relative_og_image_is_refused_by_name_in_development', () => {
     process.env.NODE_ENV = 'development'
 

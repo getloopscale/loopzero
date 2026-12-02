@@ -223,7 +223,7 @@ describe('executeWebRequest + csrfMode: strict (T5a.2 Phase B slice 1/6 integrat
   })
 })
 
-describe('executeWebRequest — per-route `csrf: false` opt-out (B-011 step 1)', () => {
+describe('executeWebRequest — per-route `csrf: false` opt-out', () => {
   const strictOpts: ExecuteWebRequestOptions = { csrfMode: 'strict' }
 
   // A webhook route: third-party POSTs can never carry X-LoopZero-Action.

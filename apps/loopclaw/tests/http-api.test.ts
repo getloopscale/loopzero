@@ -286,7 +286,7 @@ describe('the API in the started process', () => {
     }
   })
 
-  it('serves chat completions from an agent that holds no tool (B-382)', async () => {
+  it('serves chat completions from an agent that holds no tool', async () => {
     const built: LoopClawAgentOptions[] = []
     const start = await startApi({
       hostTools: true,

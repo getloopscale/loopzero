@@ -189,7 +189,7 @@ async function listedFor(handler: Handler, subject: string): Promise<string[]> {
   return (body.approvals ?? []).map((a) => a.approvalId).sort((x, y) => x.localeCompare(y))
 }
 
-describe('a deployed approvals listing is scoped to its caller (B-185)', () => {
+describe('a deployed approvals listing is scoped to its caller', () => {
   it('test_the_three_callers_see_three_different_listings', async () => {
     const handler = await bootDeployedEntry()
 

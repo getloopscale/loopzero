@@ -59,7 +59,7 @@ afterAll(() => {
   rmSync(TEST_ROOT, { recursive: true, force: true })
 })
 
-describe('M47 — @Expose route dispatches to serveAgent end-to-end (scan → swc → dispatch)', () => {
+describe('@Expose route dispatches to serveAgent end-to-end (scan → swc → dispatch)', () => {
   it('test_exposed_agent_route_delegates_to_serveAgent', async () => {
     const serveAgent = vi.fn(async () => new Response('AGENT-STREAM', { status: 200 }))
     const dispatcher = await createControllerDispatcher({

@@ -69,7 +69,7 @@ async function expectProcessGone(pidFile: string): Promise<void> {
   }
 }
 
-describe('the owner is asked for an ACP agent permission request (B-684)', () => {
+describe('the owner is asked for an ACP agent permission request', () => {
   async function answerOf(permission: AcpPermissionOptions): Promise<string> {
     const { tool, record } = acpTool({}, permission)
     await expect(call(tool)).resolves.toBe('done')
@@ -132,7 +132,7 @@ describe('the ACP tools of the external tools file', () => {
     await expectProcessGone(pidFile)
   })
 
-  it('starts the agent without the host secrets in its environment (B-681)', async () => {
+  it('starts the agent without the host secrets in its environment', async () => {
     vi.stubEnv('LOOPCLAW_CONTROL_TOKEN', 'control-token-0123456789')
     vi.stubEnv('OPENROUTER_API_KEY', 'sk-or-0123456789')
     vi.stubEnv('LOOPCLAW_TELEGRAM_TOKEN', 'telegram-0123456789')

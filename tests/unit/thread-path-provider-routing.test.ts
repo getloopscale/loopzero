@@ -22,7 +22,7 @@ function agentModule(model: string): unknown {
   return { default: AgentBuilder.create().model(model).system('probe').build() }
 }
 
-describe('the thread path resolves the key from the agent it is about to run (loopzero#328)', () => {
+describe('the thread path resolves the key from the agent it is about to run', () => {
   it('passes the declared model to the resolver', async () => {
     const seen: (string | undefined)[] = []
 

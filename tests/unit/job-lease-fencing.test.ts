@@ -30,7 +30,7 @@ const expireLease = (): void => {
   vi.setSystemTime(Date.now() + 2_000)
 }
 
-describe('InMemoryJobBackend fences ack and nack by lease token (#1012)', () => {
+describe('InMemoryJobBackend fences ack and nack by lease token', () => {
   it('test_every_lease_carries_a_token_and_a_re_lease_gets_a_new_one', async () => {
     await backend.enqueue({ name: 'slow', input: {}, maxAttempts: 5 })
     const [a] = await backend.dequeue({ lockSeconds: 1 })
@@ -78,7 +78,7 @@ describe('InMemoryJobBackend fences ack and nack by lease token (#1012)', () => 
   })
 })
 
-describe('the runner reports a lost lease instead of finishing the new holder’s job (#1012)', () => {
+describe('the runner reports a lost lease instead of finishing the new holder’s job', () => {
   it('test_a_handler_that_outlives_its_lease_does_not_ack_the_re_leased_job', async () => {
     const warn = vi.spyOn(console, 'log').mockImplementation(() => {})
     let secondLease: string | undefined

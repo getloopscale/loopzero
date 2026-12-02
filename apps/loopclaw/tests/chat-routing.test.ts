@@ -46,7 +46,7 @@ describe('agent routing in the chat path', () => {
   })
 })
 
-describe("/think (OC-48)", () => {
+describe("/think", () => {
   it("rebuilds the session agent with the new level, over the instance-wide one", async () => {
     const dir = mkdtempSync(join(tmpdir(), "loopclaw-think-"));
     const opened: { id: string; thinking: unknown }[] = [];

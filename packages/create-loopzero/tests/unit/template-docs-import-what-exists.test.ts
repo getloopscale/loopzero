@@ -47,7 +47,7 @@ function teachingFiles(): { path: string; text: string }[] {
     .map((path) => ({ path: relative(TEMPLATES, path), text: readFileSync(path, 'utf8') }))
 }
 
-describe('the scaffold teaches imports that exist (#542, #79)', () => {
+describe('the scaffold teaches imports that exist', () => {
   it('nothing imports from the deprecated `loopzero/server` umbrella', () => {
     // It resolves, so nothing fails — it prints a deprecation naming a removal release, which is
     // the kind of debt a scaffold should not hand out on day zero. Every symbol has a domain

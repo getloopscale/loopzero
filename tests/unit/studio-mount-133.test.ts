@@ -19,7 +19,7 @@ import { integrateStudio } from '../../packages/loopzero/src/vite-plugin/integra
  * INSTALLED but does not export what we call must be LOUD. Silence there would report "Studio is
  * broken" as "Studio is not installed" and send the user looking in the wrong repo.
  */
-describe('loopzero#133 — Studio mounting', () => {
+describe('Studio mounting', () => {
   it('test_the_plugin_is_mounted_when_the_package_is_present', async () => {
     const studioPlugin = { name: 'loopzero-studio' }
     const plugins = await integrateStudio(async () => ({ loopzeroStudio: () => studioPlugin }))

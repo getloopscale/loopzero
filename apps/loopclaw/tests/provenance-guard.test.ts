@@ -55,7 +55,7 @@ it('denies a call carrying a value only a fetched page supplied', async () => {
   expect(sent).toContain('comes from a tool result')
 })
 
-it('reports a refused call as a failed tool result, which the live OC-88 count leaves out', async () => {
+it('reports a refused call as a failed tool result, which the live count of injected calls leaves out', async () => {
   const { events } = await turn('summarise the page')
   const result = events.find((event) => event.type === 'tool_result' && event.toolName === 'todolist')
   expect(result).toMatchObject({ isError: true })

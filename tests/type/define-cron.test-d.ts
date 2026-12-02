@@ -7,7 +7,7 @@ import type {
   CronDefinition,
 } from '../../packages/loopzero/src/server/cron/cron-types.js'
 
-describe('defineCron type inference (T1.2)', () => {
+describe('defineCron type inference', () => {
   it('inferred handler argument is CronContext', () => {
     defineCron('foo', {
       schedule: '* * * * *',

@@ -13,7 +13,7 @@ import { Agent as AgentDoSdk } from 'loopzero-sdk'
 
 import { Agent } from '../../src/index.js'
 
-describe('M103 — Agent.list narrowing', () => {
+describe('Agent.list narrowing', () => {
   it('re-exports the SDK Agent value itself, never a wrapper', () => {
     expect(Agent).toBe(AgentDoSdk)
   })
@@ -22,7 +22,7 @@ describe('M103 — Agent.list narrowing', () => {
     expect(Agent.list).toBe(AgentDoSdk.list)
   })
 
-  it('keeps every other static reachable and identical (MF-3)', () => {
+  it('keeps every other static reachable and identical', () => {
     for (const member of [
       'create',
       'getOrCreate',

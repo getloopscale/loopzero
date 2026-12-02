@@ -25,7 +25,7 @@ describe('generateEntryServer', () => {
     expect(code).toContain('export async function render')
   })
 
-  it('should include onShellError handler (EC-1)', () => {
+  it('should include onShellError handler', () => {
     expect(code).toContain('onShellError')
     expect(code).toContain('reject')
   })
@@ -51,17 +51,17 @@ describe('generateEntryServer', () => {
    * EC-12: both the single-shot and the streaming variants must
    * thread the nonce.
    */
-  it('T4.1 — single-shot entry forwards options.nonce to renderToPipeableStream', () => {
+  it('single-shot entry forwards options.nonce to renderToPipeableStream', () => {
     const single = generateEntryServer({ streaming: false })
     expect(single).toMatch(/renderToPipeableStream\s*\([\s\S]*?nonce:\s*options\.nonce/)
   })
 
-  it('T4.1 — streaming entry forwards options.nonce to renderToPipeableStream', () => {
+  it('streaming entry forwards options.nonce to renderToPipeableStream', () => {
     const streaming = generateEntryServer({ streaming: true })
     expect(streaming).toMatch(/renderToPipeableStream\s*\([\s\S]*?nonce:\s*options\.nonce/)
   })
 
-  it('T4.1 — streaming entry forwards options.nonce to renderToReadableStream (Web Streams path)', () => {
+  it('streaming entry forwards options.nonce to renderToReadableStream (Web Streams path)', () => {
     const streaming = generateEntryServer({ streaming: true })
     expect(streaming).toMatch(/renderToReadableStream\s*\([\s\S]*?nonce:\s*options\.nonce/)
   })

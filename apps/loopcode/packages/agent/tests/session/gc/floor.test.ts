@@ -39,7 +39,7 @@ function options(
   } as Parameters<typeof planSessionGCAllProjects>[0]
 }
 
-describe('B-003 — the age window is a floor, not a suggestion', () => {
+describe('the age window is a floor, not a suggestion', () => {
   it('test_a_transcript_inside_the_window_is_never_planned', async () => {
     const plan = await planSessionGCAllProjects(options([{ name: 'fresh.jsonl', ageDays: 1 }]))
 
@@ -54,7 +54,7 @@ describe('B-003 — the age window is a floor, not a suggestion', () => {
   })
 })
 
-describe('B-003 — the live pointer is never collected', () => {
+describe('the live pointer is never collected', () => {
   it('test_the_pointed_session_is_kept_however_stale', async () => {
     const plan = await planSessionGCAllProjects(
       options([{ name: 'pointed.jsonl', ageDays: 900 }], {
@@ -71,7 +71,7 @@ describe('B-003 — the live pointer is never collected', () => {
   })
 })
 
-describe('B-003 — keepLast retains the newest transcripts', () => {
+describe('keepLast retains the newest transcripts', () => {
   it('test_the_newest_transcripts_survive_regardless_of_age', async () => {
     const plan = await planSessionGCAllProjects(
       options(
@@ -89,7 +89,7 @@ describe('B-003 — keepLast retains the newest transcripts', () => {
   })
 })
 
-describe('B-003 — a lock whose transcript still exists is not an orphan', () => {
+describe('a lock whose transcript still exists is not an orphan', () => {
   it('test_a_lock_with_a_live_sibling_transcript_is_kept', async () => {
     const plan = await planSessionGCAllProjects(
       options([

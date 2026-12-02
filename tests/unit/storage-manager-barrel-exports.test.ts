@@ -6,7 +6,7 @@ import type {
   StorageAdapter,
 } from '../../packages/loopzero/src/server/index.js'
 
-describe('T1.3 — StorageManager re-exported from loopzero/server barrel', () => {
+describe('StorageManager re-exported from loopzero/server barrel', () => {
   it('exports getStorageManager as a value', () => {
     expect(typeof loopzero.getStorageManager).toBe('function')
   })

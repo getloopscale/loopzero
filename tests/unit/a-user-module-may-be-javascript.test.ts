@@ -15,7 +15,7 @@ import { resolveUserModule } from '../../packages/loopzero/src/server/http/middl
  * indistinguishable from a caller who sent no credential. Measured 2026-09-22 by writing
  * `server/context.js` into a fixture and watching `createContext` never be invoked at all.
  */
-describe('a user module may be JavaScript (B-250)', () => {
+describe('a user module may be JavaScript', () => {
   const project = (files: Record<string, string>): string => {
     const root = mkdtempSync(join(tmpdir(), 'loopzero-user-module-'))
     mkdirSync(join(root, 'server'), { recursive: true })

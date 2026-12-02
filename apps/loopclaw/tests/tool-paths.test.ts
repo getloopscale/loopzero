@@ -110,7 +110,7 @@ describe('the state-directory veto', () => {
     expect(results).toContain('inside-the-root-token')
   })
 
-  it('allows ../files/notes.txt (EC-4)', async () => {
+  it('allows ../files/notes.txt', async () => {
     const { settings } = workspaceWithCanaries()
     expect(await (await vetoOf(settings))('read_file', { path: '../files/notes.txt' })).toBeUndefined()
   })
@@ -123,7 +123,7 @@ describe('the state-directory veto', () => {
     expect(existsSync(join(workspace, '.loopclaw', 'planted.json'))).toBe(false)
   })
 
-  it('refuses an apply_patch whose second destination enters .loopclaw (EC-3)', async () => {
+  it('refuses an apply_patch whose second destination enters .loopclaw', async () => {
     const { settings } = workspaceWithCanaries()
     const patch = [
       '*** Begin Patch',

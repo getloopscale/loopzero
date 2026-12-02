@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 const REPO = resolve(__dirname, '../..')
 const TEMPLATE = resolve(REPO, 'packages/create-loopzero/templates/default')
 
-describe('default template — JobRegistry augmentation example (T2.2)', () => {
+describe('default template — JobRegistry augmentation example', () => {
   it('types/jobs.d.ts exists in scaffold template', () => {
     expect(existsSync(resolve(TEMPLATE, 'types/jobs.d.ts'))).toBe(true)
   })
@@ -17,7 +17,7 @@ describe('default template — JobRegistry augmentation example (T2.2)', () => {
     expect(content).toMatch(/interface JobRegistry/)
   })
 
-  it('jobs.d.ts has documentation comment explaining EC-110 + usage', () => {
+  it('jobs.d.ts has a documentation comment explaining the empty interface and its usage', () => {
     const content = readFileSync(resolve(TEMPLATE, 'types/jobs.d.ts'), 'utf8')
     expect(content).toMatch(/REQUIRED|never|EC-110/)
     // The three onboarding steps ARE the documentation: the template used to point at a concepts

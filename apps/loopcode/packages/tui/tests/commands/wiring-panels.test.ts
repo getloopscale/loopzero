@@ -22,7 +22,7 @@ const wired = (skills: Entity) =>
     projectSources: true,
   }) as never
 
-describe('B-070 — skillsPanelBody', () => {
+describe('skillsPanelBody', () => {
   it('test_lists_the_skills_the_agent_actually_loaded', () => {
     const body = skillsPanelBody(
       wired({
@@ -72,7 +72,7 @@ describe('B-070 — skillsPanelBody', () => {
  * B-069 — the same three states for MCP, and the suppressed message carries the reason trust gates
  * it at all: these are external processes SPAWNED before any per-tool approval.
  */
-describe('B-069 — mcpPanelBody', () => {
+describe('mcpPanelBody', () => {
   it('test_lists_the_servers_the_agent_started', () => {
     expect(
       mcpPanelBody(
@@ -109,7 +109,7 @@ describe('B-069 — mcpPanelBody', () => {
  * `mcp_server_failed` and the panel reports it, so repeating the old wording would understate what
  * this listing can say. What must NOT change is the floor below it: silence is still not health.
  */
-describe('B-069/B-088 — /mcp states what it cannot know', () => {
+describe('/mcp states what it cannot know', () => {
   it('test_a_listed_server_says_a_failure_would_be_reported_after_the_turn', () => {
     const body = mcpPanelBody(
       wiredMcp({ active: ['probe'], requested: ['probe'], suppressedByTrust: false }),
@@ -129,7 +129,7 @@ describe('B-069/B-088 — /mcp states what it cannot know', () => {
  * B-071 — reopened because the first version re-read config. The panel now reports the record, and
  * the untrusted case must not read as protection: those hooks are declared and are NOT running.
  */
-describe('B-071 — hooksPanelBody', () => {
+describe('hooksPanelBody', () => {
   const wiredHooks = (hooks: Entity) =>
     ({ hooks, mcp: EMPTY, skills: EMPTY, projectSources: true }) as never
 
@@ -166,7 +166,7 @@ describe('B-071 — hooksPanelBody', () => {
  * That was honest while nothing downstream knew; now the SDK emits `mcp_server_failed` and the
  * answer exists, so the caveat would understate what the panel can say.
  */
-describe('B-088 — mcpPanelBody reports servers that did not answer', () => {
+describe('mcpPanelBody reports servers that did not answer', () => {
   const LISTED = wiredMcp({
     active: ['fixtures'],
     requested: ['fixtures'],

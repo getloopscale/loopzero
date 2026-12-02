@@ -42,7 +42,7 @@ const codexPlugin = {
   },
 }
 
-describe('a declared model-provider plugin makes its prefix resolvable (#579)', () => {
+describe('a declared model-provider plugin makes its prefix resolvable', () => {
   it('resolves a model whose provider only the agent declared', () => {
     const resolved = resolveProvider('openai-chatgpt/gpt-5.4', { plugins: [codexPlugin] })
 
@@ -59,7 +59,7 @@ describe('a declared model-provider plugin makes its prefix resolvable (#579)', 
     )
   })
 
-  it('STILL refuses the same prefix when the agent declared nothing (#503 intact)', () => {
+  it('STILL refuses the same prefix when the agent declared nothing', () => {
     // The load-bearing negative, and the one the suite caught me on. Without it, "ask elsewhere"
     // degrades into "accept anything" and a turn goes to a provider nobody named.
     expect(() => resolveProvider('openai-chatgpt/gpt-5.4')).toThrow(/not registered/u)
@@ -113,7 +113,7 @@ describe('a declared model-provider plugin makes its prefix resolvable (#579)', 
   })
 })
 
-describe('a provider whose catalog says it needs no credential resolves keyless (#585)', () => {
+describe('a provider whose catalog says it needs no credential resolves keyless', () => {
   /**
    * The defect #579 shipped, found by a consumer within an hour of the release.
    *

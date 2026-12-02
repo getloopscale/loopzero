@@ -4,7 +4,7 @@ import {
   __resetMismatchWarningForTests,
 } from '../../packages/loopzero/src/client/loopzero-fetch.js'
 
-describe('deserializeFetchResponse (T1.3)', () => {
+describe('deserializeFetchResponse', () => {
   beforeEach(() => {
     __resetMismatchWarningForTests()
   })

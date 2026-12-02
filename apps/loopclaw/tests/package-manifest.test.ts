@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 
 const read = (path: string): Record<string, unknown> => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8')) as Record<string, unknown>
 
-describe('npm registry install (B-691)', () => {
+describe('npm registry install', () => {
   const pkg = read('../package.json')
 
   it('is publishable with a bin and a built-only file list', () => {
@@ -17,13 +17,13 @@ describe('npm registry install (B-691)', () => {
     expect(pkg.scripts).toHaveProperty('prepublishOnly')
   })
 
-  it('leaves no OC-30 gap naming B-691', () => {
+  it('leaves no parity ledger gap that points at the npm install work item', () => {
     const ledger = JSON.stringify(read('../parity/ledger.json'))
     expect(ledger).not.toContain('"B-691"')
   })
 })
 
-describe('published tarball contents (B-691)', () => {
+describe('published tarball contents', () => {
   const root = fileURLToPath(new URL('..', import.meta.url))
 
   it('packs every file the runtime resolves outside dist/', () => {

@@ -114,7 +114,7 @@ async function loadWorker(): Promise<{
   return mod.default as { fetch: (r: Request, e: unknown, c: unknown) => Promise<Response> }
 }
 
-describe('an agent is reachable on a deployed target (getloopscale/loopzero#367)', () => {
+describe('an agent is reachable on a deployed target', () => {
   it('test_a_request_to_the_agent_path_mounts_the_agent_it_names', async () => {
     const worker = await loadWorker()
     const before = mounted.length

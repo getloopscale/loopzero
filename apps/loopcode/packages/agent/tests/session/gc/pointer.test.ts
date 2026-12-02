@@ -39,7 +39,7 @@ afterEach(() => rmSync(root, { recursive: true, force: true }))
 
 const reasons = async () => [...(await protectedTranscriptPaths(cwd, root)).values()]
 
-describe('B-003 — reading the live-session pointer', () => {
+describe('reading the live-session pointer', () => {
   it('test_a_missing_pointer_means_no_live_session', async () => {
     expect(await reasons()).toEqual(['most recent session'])
   })

@@ -32,7 +32,7 @@ beforeEach(() => {
   __resetAgentRegistryConfigForTests()
 })
 
-describe('configureAgentRegistryOnce (T6.1)', () => {
+describe('configureAgentRegistryOnce', () => {
   it('test_configure_called_once_per_process — 3 requests, 1 call', () => {
     const registry = makeFakeRegistry()
     const cfg = { maxAgents: 50, idleTimeoutMs: 1000 }
@@ -51,7 +51,7 @@ describe('configureAgentRegistryOnce (T6.1)', () => {
     expect(__isAgentRegistryConfigured()).toBe(true)
   })
 
-  it('test_lazy_configure_no_race_under_concurrency (EC-3 MUST FIX)', async () => {
+  it('test_lazy_configure_no_race_under_concurrency', async () => {
     const registry = makeFakeRegistry()
     const cfg = { maxAgents: 50 }
     // Simulate concurrent first-requests

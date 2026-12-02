@@ -235,7 +235,7 @@ describe('executeRoute — error-path plugin hooks', () => {
     expect(calls).toEqual(['onResponse'])
   })
 
-  it('honors EC-9 when an onError hook ends the response itself', async () => {
+  it('leaves the response alone when an onError hook ends it itself', async () => {
     const calls: string[] = []
     const runner = new PluginRunner()
     await runner.register(

@@ -16,7 +16,7 @@ const customGuard: Guardrail = {
   checkInput: () => ({ action: 'allow' }),
 }
 
-describe('guardrails capability (M9)', () => {
+describe('guardrails capability', () => {
   it('flows the declared guards into compiled.guardrails, in order', () => {
     const guards = [promptInjectionDetector(), customGuard]
     const compiled = applyCapabilities([new GuardrailsCapability(guards)])

@@ -13,7 +13,7 @@ import {
  * message vocabulary.
  */
 
-describe('M30 — createGuestMessageHandler (pure bridge, no DOM)', () => {
+describe('createGuestMessageHandler (pure bridge, no DOM)', () => {
   it('calls a server tool and posts the result back by id', async () => {
     const onCallServerTool = vi.fn(async (tool: string, args: unknown) => ({
       tool,
@@ -60,7 +60,7 @@ describe('M30 — createGuestMessageHandler (pure bridge, no DOM)', () => {
   })
 })
 
-describe('M30 — mountMcpApp (sandboxed iframe)', () => {
+describe('mountMcpApp (sandboxed iframe)', () => {
   it('mounts a sandboxed iframe with the resource HTML', () => {
     const container = document.createElement('div')
     document.body.appendChild(container)

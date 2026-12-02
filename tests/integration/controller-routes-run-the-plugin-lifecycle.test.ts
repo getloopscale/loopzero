@@ -175,7 +175,7 @@ afterAll(() => {
   rmSync(TEST_ROOT, { recursive: true, force: true })
 })
 
-describe('a @Controller route runs the plugin lifecycle (#607)', () => {
+describe('a @Controller route runs the plugin lifecycle', () => {
   it('runs onRequest, preHandler and onResponse once each when the dispatcher is given a runner', async () => {
     const { runner, counts } = await countingRunner()
     const { res, status, body } = makeRes()
@@ -211,7 +211,7 @@ describe('a @Controller route runs the plugin lifecycle (#607)', () => {
   })
 })
 
-describe('the dev middleware fires each hook exactly once, for both route kinds (#607 + #609)', () => {
+describe('the dev middleware fires each hook exactly once, for both route kinds', () => {
   it('fires onRequest once for a matched FILE route — not twice', async () => {
     const { runner, counts } = await countingRunner()
     const middleware = createApiMiddleware(

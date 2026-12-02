@@ -29,7 +29,7 @@ const MANAGED = [
   'OLLAMA_HOST',
 ] as const
 
-describe('provider resolver — a local model needs no cloud credential (#407)', () => {
+describe('provider resolver — a local model needs no cloud credential', () => {
   beforeEach(() => {
     // stubEnv removes the variable and restores it on unstub — no manual bookkeeping, and no
     // dynamic delete over process.env.

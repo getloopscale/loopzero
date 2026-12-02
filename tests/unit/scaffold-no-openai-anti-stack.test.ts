@@ -39,7 +39,7 @@ const FILES_TO_SCAN = [
   'packages/create-loopzero/templates/default/src/server/agents/chat.ts',
 ] as const
 
-describe('scaffold anti-stack lint — no raw OpenAI in default agents/chat.ts (M3)', () => {
+describe('scaffold anti-stack lint — no raw OpenAI in default agents/chat.ts', () => {
   it('declares exactly 1 file to scan (defends against missing file in array)', () => {
     expect(FILES_TO_SCAN.length).toBe(1)
   })

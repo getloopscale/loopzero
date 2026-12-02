@@ -62,7 +62,7 @@ async function drain(stream: AsyncIterable<unknown>): Promise<void> {
   }
 }
 
-describe('M8 AgentBuilder.create() builder', () => {
+describe('AgentBuilder.create() builder', () => {
   beforeEach(() => {
     h.handlerContext = undefined
   })
@@ -92,7 +92,7 @@ describe('M8 AgentBuilder.create() builder', () => {
     expect(cBuilt.tools.map((t) => t.name)).toEqual(cDeclared.tools.map((t) => t.name))
   })
 
-  it('carries .context() to the built definition and on to the tool handler at runtime (M7 seam)', async () => {
+  it('carries .context() to the built definition and on to the tool handler at runtime', async () => {
     const def = AgentBuilder.create()
       .model('m')
       .context({ projectRoot: '/repo' })

@@ -2,6 +2,7 @@ import { createHostedChat, hashedSessionScope } from 'loopzero/server/http'
 
 import { bearerCheck, MIN_BEARER_TOKEN_LENGTH } from 'loopzero-http/guards'
 import type { BrowserAccess } from 'loopzero-host/browser-access'
+import type { TalkRoutes } from 'loopzero-host/talk'
 import { LoopClawConfigError } from '../control-plane/errors.js'
 import { MAX_MESSAGE_BYTES } from '../control-plane/limits.js'
 import { TRUSTED_IDENTITY_HEADER } from '../control-plane/trusted-proxy.js'
@@ -45,6 +46,11 @@ export interface WebchatRoutesOptions {
    * also let in by a live session cookie a paired browser or a Telegram Mini App holds.
    */
   readonly access?: BrowserAccess
+  /**
+   * Talk mode (OC-100, OC-101): the routes under `/webchat/talk`, behind the same gate as a chat
+   * post. Only the capture worklet, static script the browser loads without headers, is let through.
+   */
+  readonly talk?: { readonly routes: TalkRoutes; readonly path: string }
 }
 
 const NO_STORE = { 'cache-control': 'no-store' }
@@ -96,8 +102,9 @@ export function createWebchatRoutes(
     title: 'LoopClaw',
     missingBundleMessage: 'run the build:web script of the loopclaw package\n',
   })
-  const { overview, access } = options
-  const routes = overview === undefined ? chat : withOverview(chat, auth, overview)
+  const { overview, access, talk } = options
+  const served = overview === undefined ? chat : withOverview(chat, auth, overview)
+  const routes = talk === undefined ? served : withTalk(served, auth, talk)
   if (access === undefined) return routes
   return async (request) => (await access.handle(request)) ?? routes(request)
 }
@@ -117,5 +124,22 @@ function withOverview(
         new Response(null, { status: 405, headers: { allow: 'GET', ...NO_STORE } }),
       )
     return Promise.resolve(Response.json(overview(), { headers: NO_STORE }))
+  }
+}
+
+/** The talk routes behind the chat's gate; the worklet script alone is public, as the page's own assets are. */
+function withTalk(
+  next: (request: Request) => Promise<Response>,
+  auth: (request: Request) => { identity?: string } | Response,
+  talk: { readonly routes: TalkRoutes; readonly path: string },
+): (request: Request) => Promise<Response> {
+  return async (request) => {
+    const { pathname } = new URL(request.url)
+    if (pathname !== talk.path && !pathname.startsWith(`${talk.path}/`)) return next(request)
+    if (pathname !== `${talk.path}/capture-worklet.js`) {
+      const allowed = auth(request)
+      if (allowed instanceof Response) return allowed
+    }
+    return (await talk.routes.handle(request)) ?? next(request)
   }
 }

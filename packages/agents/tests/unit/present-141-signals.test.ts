@@ -40,7 +40,7 @@ async function collect(events: AgentStreamEvent[]): Promise<UIMessageChunk[]> {
   return out
 }
 
-describe('loopzero#141 — the three signals survive the presenter', () => {
+describe('the three signals survive the presenter', () => {
   it('test_input_requested_reaches_the_web_consumer', async () => {
     const chunks = await collect([{ type: 'input_requested', requestId: 'req-7' }])
     expect(

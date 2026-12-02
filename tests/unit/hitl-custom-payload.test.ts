@@ -21,7 +21,7 @@ function csrfHeaders(): Record<string, string> {
   }
 }
 
-describe('M20 — parseApprovalBody', () => {
+describe('parseApprovalBody', () => {
   it('accepts the legacy { approved } shape (backward-compatible)', () => {
     expect(parseApprovalBody({ approved: true })).toEqual({ approved: true })
     expect(parseApprovalBody({ approved: false })).toEqual({ approved: false })
@@ -56,7 +56,7 @@ describe('M20 — parseApprovalBody', () => {
   })
 })
 
-describe('M20 — registry carries the decision (approved + reason + payload)', () => {
+describe('registry carries the decision (approved + reason + payload)', () => {
   it('resolves the pending Promise with the full decision object', async () => {
     const reg = createInProcessApprovalRegistry()
     const pending = reg.register('id-1', { timeoutMs: 10_000, onTimeout: 'abort' })
@@ -98,7 +98,7 @@ describe('M20 — registry carries the decision (approved + reason + payload)', 
   })
 })
 
-describe('M20 — approve route threads the decision to the registry', () => {
+describe('approve route threads the decision to the registry', () => {
   it('resolves with reason + payload from the POST body', async () => {
     const reg = createInProcessApprovalRegistry()
     const pending = reg.register('id-5', { timeoutMs: 10_000, onTimeout: 'abort' })

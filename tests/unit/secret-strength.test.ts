@@ -24,7 +24,7 @@ const ACCEPTED_BY_0_64_0 = [
   ['the oauth-tx fallback', 'dev-only-oauth-tx-secret-32-chars-min-yy'],
 ] as const
 
-describe('inspectSecret — the strings 0.64.0 accepted (#610)', () => {
+describe('inspectSecret — the strings 0.64.0 accepted', () => {
   for (const [label, secret] of ACCEPTED_BY_0_64_0) {
     it(`Given ${label}, When inspected, Then it is reported weak with a reason`, () => {
       const weakness = inspectSecret(secret)

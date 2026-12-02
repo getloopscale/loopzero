@@ -15,7 +15,7 @@ import { scaffold } from '../../src/index.js'
 import { parseBackendFlags, scaffoldServices } from '../../src/scaffold-services.js'
 import { applySurface, parseSurfaceFlags } from '../../src/scaffold-surface.js'
 
-describe('M45 surface matrix — parseSurfaceFlags (all forms)', () => {
+describe('surface matrix — parseSurfaceFlags (all forms)', () => {
   it('covers default, both syntaxes, explicit web, invalid, and value-less', () => {
     expect(parseSurfaceFlags([])).toBe('web')
     expect(parseSurfaceFlags(['--surface', 'tui'])).toBe('tui')
@@ -33,7 +33,7 @@ describe('M45 surface matrix — parseSurfaceFlags (all forms)', () => {
   })
 })
 
-describe('M45 surface matrix — full scaffold per surface', () => {
+describe('surface matrix — full scaffold per surface', () => {
   let dir: string
   beforeEach(() => {
     dir = join(tmpdir(), `m45-matrix-${randomUUID()}`)
@@ -219,7 +219,7 @@ describe('M45 surface matrix — full scaffold per surface', () => {
     expect(pkg().dependencies.ink).toBeDefined()
   })
 
-  it("forced transform error throws (EC-4 rollback is the caller's job)", () => {
+  it("forced transform error throws (rollback is the caller's job)", () => {
     scaffold(dir, 'x')
     expect(() =>
       applySurface({
@@ -232,7 +232,7 @@ describe('M45 surface matrix — full scaffold per surface', () => {
   })
 })
 
-describe('M45 surface matrix — persist apps for out-of-band npm install + tsc', () => {
+describe('surface matrix — persist apps for out-of-band npm install + tsc', () => {
   it('writes a tui + desktop app to LOOPZERO_SCRATCH when set', () => {
     const scratch = process.env.LOOPZERO_SCRATCH
     if (!scratch) {

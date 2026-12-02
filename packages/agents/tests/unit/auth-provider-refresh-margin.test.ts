@@ -82,7 +82,7 @@ const resolved = (access: string, expiresAt: number): ResolvedCredential => ({
   expiresAt,
 })
 
-describe('#1286 — AuthProvider refreshes early when asked to, deciding on the value it re-read', () => {
+describe('AuthProvider refreshes early when asked to, deciding on the value it re-read', () => {
   it('without the option, a token with an hour left is used as it is', async () => {
     const config = store()
     stored(config, 3_600_000)

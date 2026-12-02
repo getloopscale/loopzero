@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest'
 
 import { rulesRow } from '../../src/commands/command-content.js'
 
-describe('#91 — the rules row', () => {
+describe('the rules row', () => {
   it('test_a_complete_load_says_so_without_arithmetic', () => {
     // Positive control, and a deliberate shape choice: the common case must not read like a warning.
     // A row that always printed "12 of 12 · 4,000 chars" would train people to skip it.
@@ -62,7 +62,7 @@ describe('#91 — the rules row', () => {
   })
 })
 
-describe('B-173 — the row reflects BOTH ceilings, or says which one it saw', () => {
+describe('the row reflects BOTH ceilings, or says which one it saw', () => {
   it('test_a_second_ceiling_cut_is_named_even_when_the_first_passed_everything', () => {
     // The defect this item is about. The loader's ceiling passed the whole block, so `truncated`
     // is false and the row said "12 loaded" — over a corpus the aggregate ceiling had cut by

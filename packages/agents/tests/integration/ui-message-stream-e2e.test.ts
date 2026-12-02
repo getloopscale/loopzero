@@ -105,7 +105,7 @@ async function readLastMessageParts(response: Response): Promise<ParsedPart[]> {
   return parts
 }
 
-describe('UIMessageStream end-to-end (M0)', () => {
+describe('UIMessageStream end-to-end', () => {
   it('test_usechat_transport_parses_loopzero_text_without_custom_adapter', async () => {
     const response = uiMessageStreamResponse(
       presentUIMessageStream(mockRunStream(FIXTURE_EVENTS), { textId: TEXT_ID }),
@@ -143,7 +143,7 @@ const TOOL_FIXTURE_EVENTS: AgentStreamEvent[] = [
   },
 ]
 
-describe('UIMessageStream end-to-end — tool + reasoning (M1)', () => {
+describe('UIMessageStream end-to-end — tool + reasoning', () => {
   it('test_usechat_renders_loopzero_tool_call_part', async () => {
     const response = uiMessageStreamResponse(
       presentUIMessageStream(mockRunStream(TOOL_FIXTURE_EVENTS), { textId: TEXT_ID }),

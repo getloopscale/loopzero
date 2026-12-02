@@ -42,7 +42,7 @@ describe('loopZeroConfigSchema', () => {
     expect(result.port).toBe(8080)
   })
 
-  it('should strip unknown keys (EC-4)', () => {
+  it('should strip unknown keys', () => {
     const result = loopZeroConfigSchema.parse({ port: 3000, database: 'postgres' } as any)
     expect(result).not.toHaveProperty('database')
   })

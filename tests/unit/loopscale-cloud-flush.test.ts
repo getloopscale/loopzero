@@ -41,7 +41,7 @@ function endOneSpan(adapter: LoopScaleCloudObservabilityAdapter, name = 'span'):
   adapter.startSpan(name).end()
 }
 
-describe('loopscale-cloud exporter drains on its own (#353)', () => {
+describe('loopscale-cloud exporter drains on its own', () => {
   it('test_the_flush_interval_actually_flushes', async () => {
     vi.useFakeTimers()
     const { adapter, posted } = createAdapter({ flushIntervalMs: 1000 })

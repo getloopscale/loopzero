@@ -105,7 +105,7 @@ afterEach(() => {
 
 // Slow tests — each invokes `npx tsx build`. Bump per-test timeout to 30s
 // (default 5s is insufficient under parallel-suite contention).
-describe('CLI build emits cron manifest (T1.1)', { timeout: 30_000 }, () => {
+describe('CLI build emits cron manifest', { timeout: 30_000 }, () => {
   it('build emits .loopzero/crons.json when crons are declared', () => {
     writeConfig()
     writeCron('morning', '0 9 * * *')
@@ -195,7 +195,7 @@ describe('CLI build emits cron manifest (T1.1)', { timeout: 30_000 }, () => {
   })
 
   // EC-201: --target authoritative even if config.adapters[] differs
-  it('EC-201: --target flag is authoritative over config.adapters[]', () => {
+  it('--target flag is authoritative over config.adapters[]', () => {
     writeConfig(`adapters: ['cloudflare']`)
     writeCron('foo', '0 0 * * *')
     const { stdout } = runBuild(['--target=vercel'])

@@ -58,7 +58,7 @@ afterAll(async () => {
   rmSync(tmpRoot, { recursive: true, force: true })
 }, 15000)
 
-describe('T2.1 — auto-inject integration (Vite dev server)', () => {
+describe('auto-inject integration (Vite dev server)', () => {
   it('served HTML contains the entry-client script even though index.html omits it', async () => {
     const res = await fetch(localUrl(port, '/'))
     expect(res.status).toBe(200)

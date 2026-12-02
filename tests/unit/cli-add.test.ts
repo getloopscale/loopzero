@@ -8,7 +8,7 @@ import {
   UnknownPackageError,
 } from '../../packages/loopzero/src/cli/commands/add.js'
 
-describe('validatePackageInput (EC-4)', () => {
+describe('validatePackageInput', () => {
   it('accepts simple lowercase names', () => {
     expect(validatePackageInput('bun')).toBe(true)
   })
@@ -18,13 +18,13 @@ describe('validatePackageInput (EC-4)', () => {
     expect(validatePackageInput('deno-deploy-2')).toBe(true)
   })
 
-  it('rejects shell metacharacters (EC-4)', () => {
+  it('rejects shell metacharacters', () => {
     expect(() => validatePackageInput('bun; rm -rf /')).toThrow(InvalidPackageNameError)
     expect(() => validatePackageInput('bun && evil')).toThrow(InvalidPackageNameError)
     expect(() => validatePackageInput('bun | wat')).toThrow(InvalidPackageNameError)
   })
 
-  it('rejects path traversal (EC-4)', () => {
+  it('rejects path traversal', () => {
     expect(() => validatePackageInput('../../etc/passwd')).toThrow(InvalidPackageNameError)
     expect(() => validatePackageInput('/etc/passwd')).toThrow(InvalidPackageNameError)
     expect(() => validatePackageInput('foo/bar')).toThrow(InvalidPackageNameError)
@@ -98,7 +98,7 @@ describe('runAdd', () => {
     ).rejects.toThrow(/Unknown package/)
   })
 
-  it('invokes the detected PM with array args + shell:false (EC-4)', async () => {
+  it('invokes the detected PM with array args + shell:false', async () => {
     let spawnCall: { cmd: string; args: string[]; useShell: boolean } | null = null
     await runAdd({
       input: 'bun',
@@ -151,7 +151,7 @@ describe('runAdd', () => {
     expect(usedCmd).toBe('npm')
   })
 
-  it('rejects malicious input BEFORE spawn (EC-4)', async () => {
+  it('rejects malicious input BEFORE spawn', async () => {
     let spawned = false
     await expect(
       runAdd({

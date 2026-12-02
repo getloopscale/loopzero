@@ -56,7 +56,7 @@ async function waitSettled<T>(client: AgentClient<T>): Promise<void> {
   })
 }
 
-describe('AgentClient (M41)', () => {
+describe('AgentClient', () => {
   it('test_send_accumulates_assistant_message_and_transitions_to_done', async () => {
     const client = new AgentClient(fakeTransport())
     const seen: string[] = []
@@ -272,7 +272,7 @@ function roleTexts(msgs: UIMessage[]): Array<[string, string]> {
   ])
 }
 
-describe('AgentClient — conversation thread (M46)', () => {
+describe('AgentClient — conversation thread', () => {
   it('test_thread_accumulates_user_and_assistant_across_two_sends', async () => {
     const client = new AgentClient<{ message: string }>(fakeTransport())
     client.send({ message: 'one' })

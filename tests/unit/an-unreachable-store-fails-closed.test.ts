@@ -26,7 +26,7 @@ const unreachable: RateLimitStore = {
   reset: () => Promise.reject(new Error('ECONNREFUSED')),
 }
 
-describe('an unreachable store fails closed (B-257 T3.1, ADR 0019)', () => {
+describe('an unreachable store fails closed (ADR 0019)', () => {
   it('test_a_rejected_store_refuses_the_request_rather_than_serving_it', async () => {
     const check = createDurableRateLimiterWeb({ windowMs: 60_000, max: 10 }, { store: unreachable })
 

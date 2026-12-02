@@ -40,7 +40,7 @@ function factoryRecording() {
   return { factory, seen }
 }
 
-describe('M12 — delegation hooks on delegate()', () => {
+describe('delegation hooks on delegate()', () => {
   it('onDelegationStart can REWRITE the sub-agent input before the run', async () => {
     const { factory, seen } = factoryRecording()
     const onDelegationStart = vi.fn(

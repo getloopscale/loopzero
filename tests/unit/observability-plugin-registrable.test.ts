@@ -97,7 +97,7 @@ function requestContext(requestId: string, url = 'http://localhost/api/test', me
   }
 }
 
-describe('observability plugin is registrable (B-010)', () => {
+describe('observability plugin is registrable', () => {
   it('test_the_plugin_loader_accepts_it_instead_of_throwing_invalid_shape', async () => {
     const { adapter } = createMockAdapter()
 

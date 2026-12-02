@@ -38,7 +38,7 @@ import {
 
 const ROOT = '/srv/app'
 
-describe('the memory root does not depend on the process working directory (#557)', () => {
+describe('the memory root does not depend on the process working directory', () => {
   it('names the resolved app root when the agent enabled memory', () => {
     // The whole fix. Without a cwd the SDK falls back to `process.cwd()`, so the same app started
     // from `/` and from `/srv/app` writes its memory to two different places.

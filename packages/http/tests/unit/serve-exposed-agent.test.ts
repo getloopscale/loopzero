@@ -12,7 +12,7 @@ import { Public } from '../../src/decorators/public.js'
  * supplies a `mountAgent`-backed impl), NOT invoked as a JSON controller method. http stays agent-runtime
  * agnostic (G1/G2): it only calls the provided callback. Guards still run (G5 — shared guards).
  */
-describe('M47 — createDecoratorHandler delegates @Expose routes to serveAgent', () => {
+describe('createDecoratorHandler delegates @Expose routes to serveAgent', () => {
   const fakeAgent = { __agent: 'chat' } as const
 
   it('test_agent_route_delegates_to_serveAgent', async () => {

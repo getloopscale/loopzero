@@ -55,7 +55,7 @@ function ollamaStub(): Server {
   })
 }
 
-describe('durable memory declared on the builder reaches the store (#557)', () => {
+describe('durable memory declared on the builder reaches the store', () => {
   let server: Server
   let previousHost: string | undefined
   const workspaces: string[] = []
@@ -123,7 +123,7 @@ describe('durable memory declared on the builder reaches the store (#557)', () =
    *
    * It prints where it found it, because that is the fact a reader of a failure needs.
    */
-  it('memory is written somewhere findable when the mount roots the transcript (#557)', async () => {
+  it('memory is written somewhere findable when the mount roots the transcript', async () => {
     const baseDir = mkdtempSync(join(tmpdir(), 'loopzero-transcript-'))
     workspaces.push(baseDir)
 

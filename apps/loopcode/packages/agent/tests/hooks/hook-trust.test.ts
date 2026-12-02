@@ -53,7 +53,7 @@ afterEach(() => {
   rmSync(home, { recursive: true, force: true })
 })
 
-describe('B-019 — hook approvals are read through the permission gate', () => {
+describe('hook approvals are read through the permission gate', () => {
   it('test_a_private_store_still_yields_its_approvals', async () => {
     await writeStore(0o600)
 

@@ -23,7 +23,7 @@ import { describe, expect, it } from 'vitest'
 const TEMPLATE = join(import.meta.dirname, '../../templates/default')
 const read = (rel: string): string => readFileSync(join(TEMPLATE, rel), 'utf-8')
 
-describe('the LOOPZERO.md location decision (#642)', () => {
+describe('the LOOPZERO.md location decision', () => {
   it('stays under .loopzero/, the path that wins on the pinned SDK', () => {
     expect(read('dot-loopzero/LOOPZERO.md')).toContain('# Product context')
     // Still no root copy, and the reason changed with the pin. On 4.x a root copy was inert, so

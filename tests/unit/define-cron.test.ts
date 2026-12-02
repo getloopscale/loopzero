@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 
 import { defineCron } from '../../packages/loopzero/src/server/cron/define-cron.js'
 
-describe('defineCron (T1.2)', () => {
+describe('defineCron', () => {
   it('returns a CronDefinition with name + schedule + handler + concurrency default', () => {
     const handler = (): void => {}
     const result = defineCron('morning-summary', {
@@ -52,7 +52,7 @@ describe('defineCron (T1.2)', () => {
     ).toThrow(/invalid name/i)
   })
 
-  it('propagates schedule validation errors from T1.1', () => {
+  it('propagates schedule validation errors from validateCronSchedule', () => {
     expect(() =>
       defineCron('foo', {
         schedule: '@daily',

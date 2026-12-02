@@ -9,7 +9,7 @@ const echoText: Presenter<string> = {
   present: (e: AgentOutputEvent) => (e.type === 'text' ? [e.text] : []),
 }
 
-describe('Presenter contract + registry (M49)', () => {
+describe('Presenter contract + registry', () => {
   it('a presenter maps a canonical event to zero-or-more surface chunks', () => {
     expect(echoText.present({ type: 'text', text: 'hello' })).toEqual(['hello'])
     expect(echoText.present({ type: 'finish' })).toEqual([])

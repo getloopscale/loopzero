@@ -142,7 +142,7 @@ async function listAs(bearer: string | null): Promise<Response> {
   )
 }
 
-describe('a deployed target scopes the approvals listing (B-185)', () => {
+describe('a deployed target scopes the approvals listing', () => {
   it('test_an_owner_is_served_their_own_approvals', async () => {
     const response = await listAs(OWNER)
 

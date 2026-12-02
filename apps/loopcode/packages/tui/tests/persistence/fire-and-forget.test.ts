@@ -22,7 +22,7 @@ import { sessionPointerPath } from 'loopzero-agents/session'
 import { fireAndForget } from '../../src/persistence/fire-and-forget.js'
 import { persistSessionId } from '../../src/persistence/session-store.js'
 
-describe('B-013 — background writes degrade instead of crashing', () => {
+describe('background writes degrade instead of crashing', () => {
   it('test_a_failing_write_is_reported_and_does_not_reject', async () => {
     const report = vi.fn()
     const boom = new Error('ENOSPC: no space left on device')
@@ -56,7 +56,7 @@ describe('B-013 — background writes degrade instead of crashing', () => {
   })
 })
 
-describe('B-031 — no exported persist function can reject', () => {
+describe('no exported persist function can reject', () => {
   it('test_persistSessionId_does_not_reject_when_the_write_fails', async () => {
     // B-013 wrapped TWO call sites and its own docstring said "the two persistence calls". There
     // were FIVE. The three it missed — /new, /clear, /fork, the Esc interrupt and the backtrack

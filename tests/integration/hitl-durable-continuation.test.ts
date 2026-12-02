@@ -116,7 +116,7 @@ function sse(...chunks: UIMessageChunk[]): string {
   )
 }
 
-describe('M38 — HITL pause + M37 durable stream + reconnect + resume-continuation (one runId)', () => {
+describe('HITL pause + durable stream + reconnect + resume-continuation (one runId)', () => {
   it('caches the approval frame during the pause; the run is NOT ended while paused', async () => {
     const cache = createInMemoryRunEventCache()
     const registry = createInProcessApprovalRegistry()

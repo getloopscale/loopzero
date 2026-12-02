@@ -12,7 +12,7 @@ describe('resolveSessionBaseDir — native session transcript root', () => {
     expect(resolveSessionBaseDir('/app')).toBe('/app/.data/agent-sessions')
   })
 
-  it('keeps the transcript OUT of .loopzero/ (EC-2 — no settingSources discovery collision)', () => {
+  it('keeps the transcript OUT of .loopzero/ (no settingSources discovery collision)', () => {
     const p = resolveSessionBaseDir('/app')
     expect(p).toContain('/.data/agent-sessions')
     expect(p).not.toContain('/.loopzero')

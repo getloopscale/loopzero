@@ -53,7 +53,7 @@ function fakeTransport(overrides: Partial<AgentTransport> = {}): AgentTransport 
   }
 }
 
-describe('createAgentClient (M44)', () => {
+describe('createAgentClient', () => {
   it('test_stream_yields_progressive_assistant_snapshots_and_final_text', async () => {
     const client = createAgentClient(fakeTransport())
     // Count streaming-status emits independently — the yields come ONLY from streaming emits that

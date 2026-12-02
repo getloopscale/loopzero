@@ -21,7 +21,7 @@ function srcFiles(pkgGlob: string): string[] {
   )
 }
 
-describe('M47 — agent exposure reconciliation (one runtime, not a third path)', () => {
+describe('agent exposure reconciliation (one runtime, not a third path)', () => {
   it('test_http_package_where_expose_lives_introduces_no_agent_streamer', () => {
     // @Expose lives in loopzero-http. http MUST stay agent-runtime agnostic (G1/G2): it delegates to the
     // injected serveAgent, never building an agent UIMessageStream itself. So NO http source calls the

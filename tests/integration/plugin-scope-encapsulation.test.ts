@@ -57,7 +57,7 @@ function getPluginScope(runner: PluginRunner, name: string): LoopZeroApp {
   return r.getPluginScope(name)
 }
 
-describe('Plugin scope encapsulation (T1.1 RED → T3.1 GREEN)', () => {
+describe('Plugin scope encapsulation', () => {
   // RED-1
   it('plugin A decoration is isolated from plugin B (sibling scope)', async () => {
     const runner = new PluginRunner()
@@ -147,7 +147,7 @@ describe('Plugin scope encapsulation (T1.1 RED → T3.1 GREEN)', () => {
   })
 })
 
-describe('Plugin scope encapsulation — BDD scenarios (T1.1)', () => {
+describe('Plugin scope encapsulation — BDD scenarios', () => {
   // Happy path
   it('happy path: plugin A registers + decorates + consumer sees value in A scope', async () => {
     const runner = new PluginRunner()
@@ -183,7 +183,7 @@ describe('Plugin scope encapsulation — BDD scenarios (T1.1)', () => {
   // value mutations propagate through the proto chain. Plugin authors MUST
   // pass primitives OR Object.freeze'd values to decorateRequest. This
   // test is the executable spec of that invariant.
-  it('edge case (EC-4): mutable object decoration mutations are visible across scopes via proto chain', async () => {
+  it('edge case: mutable object decoration mutations are visible across scopes via proto chain', async () => {
     const sharedCounter = { count: 0 }
     const runner = new PluginRunner()
     await runner.register({
@@ -233,7 +233,7 @@ describe('Plugin scope encapsulation — BDD scenarios (T1.1)', () => {
   // Lint-clean: silence the unused-import warning for DuplicateDecorationError
   // (kept in the import block to make the breaking-change connection visible
   // to humans reading this file).
-  it('contract note: DuplicateDecorationError will be removed in T3.1', () => {
+  it('contract note: DuplicateDecorationError will be removed once plugin scopes are encapsulated', () => {
     // Intentional reference to the deprecated class — this test exists to
     // assert that consumers who `instanceof DuplicateDecorationError` keep
     // compiling for one minor cycle after T3.1 deprecation. Removal is

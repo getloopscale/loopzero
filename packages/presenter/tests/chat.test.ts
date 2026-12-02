@@ -137,7 +137,7 @@ describe('ChatPresenter', () => {
   })
 })
 
-describe('B-525 — preview on an edit-capable channel', () => {
+describe('preview on an edit-capable channel', () => {
   const channel = { id: 'c', type: 'dm' as const }
   const text = (t: string): AgentOutputEvent => ({ type: 'text', text: t }) as AgentOutputEvent
   const fin = { type: 'finish' } as AgentOutputEvent

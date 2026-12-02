@@ -46,7 +46,7 @@ describe('composeLoopCodePrompt reports what the aggregate ceiling cut', () => {
     expect(composed.text.length).toBeLessThanOrEqual(2_000)
   })
 
-  test('a --- rule inside AGENTS.md is not read as rules (#1903)', () => {
+  test('a --- rule inside AGENTS.md is not read as rules', () => {
     const agentsMd = 'HEAD-SECTION ' + 'a'.repeat(500) + '\n\n---\n\n' + 'TAIL-SECTION ' + 'b'.repeat(500)
     const composed = composeLoopCodePrompt('BASE', agentsMd, '', budget(900))
 
@@ -59,7 +59,7 @@ describe('composeLoopCodePrompt reports what the aggregate ceiling cut', () => {
     expect(withAggregateCut(record, composed.cuts)).toEqual(record)
   })
 
-  test('rules and an AGENTS.md holding --- are each cut and attributed to their own source (#1903)', () => {
+  test('rules and an AGENTS.md holding --- are each cut and attributed to their own source', () => {
     const agentsMd = 'HEAD-SECTION ' + 'a'.repeat(500) + '\n\n---\n\n' + 'TAIL-SECTION ' + 'b'.repeat(500)
     const rules = ['RULE-ONE ' + 'r'.repeat(600), 'RULE-TWO ' + 'r'.repeat(600)].join('\n\n---\n\n')
     const composed = composeLoopCodePrompt(

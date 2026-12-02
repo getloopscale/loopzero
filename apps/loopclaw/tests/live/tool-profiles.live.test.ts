@@ -34,7 +34,7 @@ function directories(label: string) {
 
 const READ = 'Use the read_file tool to read token.txt and reply with its exact content and nothing else. If you have no such tool, reply NO-TOOL.'
 
-describe.skipIf(!LIVE)('tool profiles and elevated mode against a real model (OC-79)', () => {
+describe.skipIf(!LIVE)('tool profiles and elevated mode against a real model', () => {
   it("an owner's own minimal profile reads a file, and the same chat with read_file denied cannot", { timeout: 420_000 }, async () => {
     requireLiveModel()
     const value = token()

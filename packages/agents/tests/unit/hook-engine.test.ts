@@ -263,7 +263,7 @@ describe('runHookCommand — the four traps', () => {
   }, 15_000)
 })
 
-describe('M75 — a product with its own approval store keeps its own fingerprint', () => {
+describe('a product with its own approval store keeps its own fingerprint', () => {
   /**
    * The gap a real migration found, not a hypothetical.
    *
@@ -327,7 +327,7 @@ describe('M75 — a product with its own approval store keeps its own fingerprin
   })
 })
 
-describe('M75 — a surface can be TOLD that a hook vetoed', () => {
+describe('a surface can be TOLD that a hook vetoed', () => {
   /**
    * A real `PreToolCallContext`, not `{ name, args } as never`.
    *
@@ -437,7 +437,7 @@ describe('M75 — a surface can be TOLD that a hook vetoed', () => {
  * implementations is real and is NOT a defect of ours.
  */
 
-describe('B-006 — an observational handler lands on its own key', () => {
+describe('an observational handler lands on its own key', () => {
   /**
    * The regression guard the first version of this fix did not have. Review measured that reverting
    * the production change left 1607 tests and `tsc` green — a correction nothing would notice being
@@ -491,7 +491,7 @@ describe('B-006 — an observational handler lands on its own key', () => {
   })
 })
 
-describe('M75 — an event that cannot fire says so, instead of failing silently', () => {
+describe('an event that cannot fire says so, instead of failing silently', () => {
   /**
    * The defect a consumer migration exposed, in this module, measured rather than reasoned.
    *
@@ -554,7 +554,7 @@ describe('M75 — an event that cannot fire says so, instead of failing silently
   })
 })
 
-describe('M75 — transform_tool_result, and the continuation budget that was inert', () => {
+describe('transform_tool_result, and the continuation budget that was inert', () => {
   /**
    * Two defects, one fix.
    *
@@ -644,7 +644,7 @@ describe('M75 — transform_tool_result, and the continuation budget that was in
   })
 })
 
-describe('M75 — the observational events a real surface uses', () => {
+describe('the observational events a real surface uses', () => {
   const sessionSpec = { command: 'true', event: 'on_session_start', timeout_ms: 2000 } as const
 
   it('test_on_session_start_is_wired', () => {
@@ -693,7 +693,7 @@ describe('M75 — the observational events a real surface uses', () => {
   })
 })
 
-describe('M75 — two regressions a consumer migration caught in this engine', () => {
+describe('two regressions a consumer migration caught in this engine', () => {
   /**
    * Both were mine, both were in the first version of `transform_tool_result`, and both were found
    * by a product's existing tests rather than by review.

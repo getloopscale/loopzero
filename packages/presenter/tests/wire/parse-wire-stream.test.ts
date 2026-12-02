@@ -105,7 +105,7 @@ describe('parseWireStream — framing SSE', () => {
   })
 })
 
-describe('parseWireStream — the error channel is exempt from the leniency (EC-8)', () => {
+describe('parseWireStream — the error channel is exempt from the leniency', () => {
   it('test_a_malformed_error_is_emitted_and_not_discarded', async () => {
     // EC-8: `{type:'error'}` with no errorText fails the strict shape. If leniency applied, a real
     // 401/429 would be DISCARDED and the turn would settle as `done` — loopzero#136 reintroduced

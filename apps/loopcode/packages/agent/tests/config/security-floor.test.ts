@@ -27,7 +27,7 @@ const sandbox = (layers: Parameters<typeof resolveConfig>[0]) => resolveConfig(l
 const approval = (layers: Parameters<typeof resolveConfig>[0]) =>
   resolveConfig(layers).approval_policy
 
-describe('B-006 — project and env cannot loosen what the user set', () => {
+describe('project and env cannot loosen what the user set', () => {
   it('test_a_project_cannot_widen_the_sandbox', () => {
     expect(
       sandbox({
@@ -55,7 +55,7 @@ describe('B-006 — project and env cannot loosen what the user set', () => {
   })
 })
 
-describe('B-006 — hardening is always allowed', () => {
+describe('hardening is always allowed', () => {
   it('test_a_project_may_tighten_the_sandbox', () => {
     expect(
       sandbox({
@@ -72,7 +72,7 @@ describe('B-006 — hardening is always allowed', () => {
   })
 })
 
-describe('B-006 — the operator keeps control', () => {
+describe('the operator keeps control', () => {
   it('test_the_cli_may_still_loosen_for_one_session', () => {
     expect(
       sandbox({ user: { sandbox_mode: 'read-only' }, cli: { sandbox_mode: 'danger-full-access' } }),
@@ -98,7 +98,7 @@ describe('B-006 — the operator keeps control', () => {
   })
 })
 
-describe('B-006 — the ceiling descends and only ever descends', () => {
+describe('the ceiling descends and only ever descends', () => {
   it('test_a_hardened_ceiling_binds_the_next_restricted_layer', () => {
     // `project` tightens to read-only, and `projectLocal` must then be measured against read-only
     // rather than against the user's danger-full-access.
@@ -126,7 +126,7 @@ describe('B-006 — the ceiling descends and only ever descends', () => {
   })
 })
 
-describe('B-006 — the permissiveness order is explicit', () => {
+describe('the permissiveness order is explicit', () => {
   it('test_the_orders_run_from_most_to_least_confined', () => {
     expect(MORE_PERMISSIVE.sandbox_mode).toEqual([
       'read-only',

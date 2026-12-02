@@ -51,7 +51,7 @@ function scriptedSource(
 
 const chunk = (o: Record<string, unknown>): string => JSON.stringify(o)
 
-describe('ChannelTransport (M42)', () => {
+describe('ChannelTransport', () => {
   it('test_sendMessages_bridges_pushed_jsonl_to_uimessagechunks', async () => {
     const source = scriptedSource([
       chunk({ type: 'start' }),

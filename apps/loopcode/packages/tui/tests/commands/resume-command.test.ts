@@ -10,7 +10,7 @@ import { planResume } from '../../src/commands/resume-command.js'
 
 const base = { arg: 'tui-b', current: 'tui-a', streaming: false, known: ['tui-a', 'tui-b'] }
 
-describe('B-087 — planResume', () => {
+describe('planResume', () => {
   it('test_resumes_a_known_session', () => {
     expect(planResume(base)).toEqual({ kind: 'resume', id: 'tui-b' })
   })

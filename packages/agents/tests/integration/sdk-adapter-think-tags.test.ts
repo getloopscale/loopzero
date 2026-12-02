@@ -61,7 +61,7 @@ async function streamEvents(compiled: CompiledAgentOptions, opts = {}) {
   return events
 }
 
-describe('M2 parseThinkTags wiring', () => {
+describe('parseThinkTags wiring', () => {
   beforeEach(() => {
     h.deltaText = '<think>reasoning</think>answer'
   })

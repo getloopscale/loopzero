@@ -39,7 +39,7 @@ const pendingThread = (id: string): Parameters<typeof ingest>[1] => [
   },
 ]
 
-describe('B-011 — the ledger is load-bearing while the thread lags', () => {
+describe('the ledger is load-bearing while the thread lags', () => {
   it('test_a_pending_approval_is_offered', () => {
     // Anti-vacuity floor: if nothing were ever offered, everything below passes for free.
     const ledger = ingest(createApprovalLedger(), pendingThread('call-1'))

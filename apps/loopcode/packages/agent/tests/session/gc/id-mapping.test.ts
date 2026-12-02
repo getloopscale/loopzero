@@ -66,7 +66,7 @@ const planSessionGC = (o: {
     removeFromRegistry: (id) => void o.removed?.push(id),
   })
 
-describe('#102 — deletion speaks the registry vocabulary', () => {
+describe('deletion speaks the registry vocabulary', () => {
   it('test_a_registered_session_is_deleted_by_its_session_id_not_its_filename', async () => {
     // P2. Before: `del` received the transcript stem, `Agent.delete` found nothing, and the run
     // reported the session as removed. The registry entry outlived its transcript.

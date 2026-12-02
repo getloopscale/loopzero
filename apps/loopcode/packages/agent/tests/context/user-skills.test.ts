@@ -31,7 +31,7 @@ beforeAll(() => {
   skill(HOME, '.claude', 'foreign-kit-skill', 'Belongs to another kit.')
 })
 
-describe('#65 — user-level skills', () => {
+describe('user-level skills', () => {
   it('test_a_skill_in_the_operators_native_root_is_loaded', async () => {
     const loaded = await userSkills(HOME)
     expect(loaded.map((s) => s.name)).toContain('answer-in-portuguese')

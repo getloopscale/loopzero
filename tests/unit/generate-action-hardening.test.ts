@@ -27,7 +27,7 @@ afterEach(() => {
   }
 })
 
-describe('generate action — EC-4 path traversal', () => {
+describe('generate action — path traversal', () => {
   it('should reject name containing ../', async () => {
     const result = await generate({ cwd, type: 'action', name: '../escape' })
     expect(result.status).toBe('invalid_name')

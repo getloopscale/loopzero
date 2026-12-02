@@ -65,7 +65,7 @@ function deps(over: {
   }
 }
 
-describe('#58 — showingUsage means the panel is on screen', () => {
+describe('showingUsage means the panel is on screen', () => {
   it('test_the_flag_alone_does_not_claim_a_visible_panel', () => {
     // `/usage` before any turn: the toggle is on, there is no usage to draw, nothing is rendered.
     expect(keyboardState(deps({ showUsage: true, hasLastUsage: false })).showingUsage).toBe(false)

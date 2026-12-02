@@ -12,7 +12,7 @@ import {
  * `resources/read`. The client renders it in a SANDBOXED iframe (see mcp-app-host.test.ts).
  */
 
-describe('M30 — defineAppResource', () => {
+describe('defineAppResource', () => {
   it('builds a ui:// HTML resource', () => {
     const r = defineAppResource({
       uri: 'ui://weather/card',
@@ -38,7 +38,7 @@ describe('M30 — defineAppResource', () => {
   })
 })
 
-describe('M30 — buildResourceDescriptors (resources/list)', () => {
+describe('buildResourceDescriptors (resources/list)', () => {
   it('maps app resources to MCP descriptors (no HTML body in the list)', () => {
     const resources = [
       defineAppResource({ uri: 'ui://a', name: 'A', html: '<i>a</i>' }),
@@ -51,7 +51,7 @@ describe('M30 — buildResourceDescriptors (resources/list)', () => {
   })
 })
 
-describe('M30 — readAppResource (resources/read)', () => {
+describe('readAppResource (resources/read)', () => {
   it('returns the HTML contents for a known uri', () => {
     const resources = [defineAppResource({ uri: 'ui://a', name: 'A', html: '<i>a</i>' })]
     expect(readAppResource(resources, 'ui://a')).toEqual({
@@ -86,7 +86,7 @@ async function rpc(
   return (await res.json()) as { result?: unknown; error?: { code: number } }
 }
 
-describe('M30 — handleMcpJsonRpc resources methods', () => {
+describe('handleMcpJsonRpc resources methods', () => {
   const resources = [defineAppResource({ uri: 'ui://card', name: 'Card', html: '<b>hi</b>' })]
 
   it('advertises capabilities.resources in initialize when app resources exist', async () => {

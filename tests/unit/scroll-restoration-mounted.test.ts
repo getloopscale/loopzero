@@ -38,7 +38,7 @@ function tree(over: Partial<RouteNode> = {}): RouteNode {
   } as RouteNode
 }
 
-describe('the generated manifest mounts scroll restoration (B-029)', () => {
+describe('the generated manifest mounts scroll restoration', () => {
   it('test_scroll_restoration_is_imported_from_react_router', () => {
     // An element referencing an unimported name is a ReferenceError at boot,
     // which is the failure mode #344 shipped on a different line.

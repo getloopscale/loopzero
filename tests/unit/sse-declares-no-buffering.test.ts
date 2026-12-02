@@ -32,7 +32,7 @@ import { SSE_BASE_HEADERS } from '../../packages/loopzero/src/server/agent/durab
  * that carry the meaning are the ones that ship.
  */
 
-describe('the agent SSE response tells the path not to buffer it (#383)', () => {
+describe('the agent SSE response tells the path not to buffer it', () => {
   const headers = SSE_BASE_HEADERS as Record<string, string>
 
   it('test_it_declares_the_content_type_that_makes_it_a_stream', () => {

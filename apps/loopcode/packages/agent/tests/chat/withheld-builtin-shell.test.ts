@@ -97,7 +97,7 @@ async function chatAgentToolNames(surface: 'interactive' | 'headless', unwithhol
   )
 }
 
-describe('#1913 — the builtin shell is not declared to the chat agent', () => {
+describe('the builtin shell is not declared to the chat agent', () => {
   it('control_an_agent_that_withholds_nothing_declares_shell', async () => {
     // The SDK declares `shell` only on opt-in (`builtinTools`), so the control opts in directly.
     const { Agent } = await import('loopzero-sdk')

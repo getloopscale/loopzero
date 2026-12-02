@@ -56,7 +56,7 @@ async function generated(kind: string, name: string, files: string[]): Promise<s
   }
 }
 
-describe('generated routes fail closed (#416)', () => {
+describe('generated routes fail closed', () => {
   it('a generated CRUD resource declares no public method', async () => {
     const sources = await generated('resource', 'posts', [
       'server/routes/posts/index.ts',

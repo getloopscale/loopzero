@@ -88,7 +88,7 @@ function chat(target: Profile, texts: readonly string[], backupDir?: string): Pr
   )
 }
 
-describe.skipIf(!LIVE || SKIP_REASON !== undefined)('backup and restore against a real model (OC-99)', () => {
+describe.skipIf(!LIVE || SKIP_REASON !== undefined)('backup and restore against a real model', () => {
   it('a restored profile recalls each of 3 code words and an unrestored one recalls none', { timeout: TURN_TIMEOUT_MS * 6 }, async () => {
     if (!process.env.LOOPCLAW_MODEL || !(process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY)) {
       throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY')

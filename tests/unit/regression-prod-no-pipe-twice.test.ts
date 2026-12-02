@@ -14,7 +14,7 @@ import { generateEntryServer } from '../../packages/loopzero/src/router/entry-se
  * guard. Pin the shape.
  */
 
-describe('T3.1 — entry-server pipes on onShellReady (not onAllReady)', () => {
+describe('entry-server pipes on onShellReady (not onAllReady)', () => {
   it('generated entry uses onShellReady to call pipe', () => {
     const out = generateEntryServer({})
     expect(out).toMatch(/onShellReady\(\)\s*\{[^}]*pipe\(passthrough\)/)

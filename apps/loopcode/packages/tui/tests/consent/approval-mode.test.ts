@@ -19,7 +19,7 @@ import { shouldAutoApprove } from '../../src/consent/approval-mode.js'
 const ENFORCED = { enforced: true, detail: 'bwrap' }
 const NOT_ENFORCED = { enforced: false, detail: 'no kernel sandbox available' }
 
-describe('B-006 — full-auto requires an enforced sandbox', () => {
+describe('full-auto requires an enforced sandbox', () => {
   it('test_full_auto_auto_approves_when_the_sandbox_is_enforced', () => {
     // Anti-vacuity floor: refusing everything would satisfy the assertion below.
     expect(shouldAutoApprove('full-auto', 'shell', ENFORCED)).toBe(true)
@@ -40,7 +40,7 @@ describe('B-006 — full-auto requires an enforced sandbox', () => {
   })
 })
 
-describe('#939: an explicit danger-full-access agrees with the headless surface', () => {
+describe('an explicit danger-full-access agrees with the headless surface', () => {
   it('test_full_auto_under_danger_full_access_auto_approves', () => {
     // The operator chose no confinement. Headless now runs this combination, and B-006 is the rule
     // that the two surfaces answer the same way.
@@ -56,7 +56,7 @@ describe('#939: an explicit danger-full-access agrees with the headless surface'
   })
 })
 
-describe('B-006 — the other modes are unchanged', () => {
+describe('the other modes are unchanged', () => {
   it('test_suggest_never_auto_approves', () => {
     expect(shouldAutoApprove('suggest', 'ApplyPatch', ENFORCED)).toBe(false)
   })

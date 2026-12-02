@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { LoopScaleCloudObservabilityAdapter } from '../../src/server/observability/adapters/loopscale-cloud.js'
 
-describe('T30.3 — loopscale-cloud adapter', () => {
+describe('loopscale-cloud adapter', () => {
   it('batches spans and flushes via fetch', async () => {
     const fetched: { url: string; body: unknown }[] = []
     const adapter = new LoopScaleCloudObservabilityAdapter({
@@ -60,7 +60,7 @@ describe('T30.3 — loopscale-cloud adapter', () => {
     expect(fetchCalled).toBe(false)
   })
 
-  it('EC-1: flush failure logs warning and does not throw', async () => {
+  it('flush failure logs warning and does not throw', async () => {
     const warnSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     const adapter = new LoopScaleCloudObservabilityAdapter({
       ingestUrl: 'https://ingest.test/v1/traces',
@@ -81,7 +81,7 @@ describe('T30.3 — loopscale-cloud adapter', () => {
     warnSpy.mockRestore()
   })
 
-  it('EC-2: startSpan after shutdown returns noop span', async () => {
+  it('startSpan after shutdown returns noop span', async () => {
     const adapter = new LoopScaleCloudObservabilityAdapter({
       ingestUrl: 'https://ingest.test/v1/traces',
       token: 'test-key-fixture',

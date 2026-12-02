@@ -33,7 +33,7 @@ import type {
   LoopZeroPlugin,
 } from '../../packages/loopzero/src/server/define/index.js'
 
-describe('the plugin authoring surface is importable (#575)', () => {
+describe('the plugin authoring surface is importable', () => {
   it('a plugin can be typed by the framework rather than by a copy', () => {
     // The exact shape the reporting app hand-rolled. Written against the real types, it now fails to
     // compile if the framework's shape moves — which is what the copy could never do.

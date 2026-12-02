@@ -34,7 +34,7 @@ function liveEnv(): Readonly<Record<string, string | undefined>> {
 }
 
 describe.skipIf(!LIVE)('the digest workflow against a real model', () => {
-  it('a real model runs the two-step digest workflow for OC-66', { timeout: 120_000 }, async () => {
+  it('a real model runs the two-step digest workflow', { timeout: 120_000 }, async () => {
     const env = liveEnv()
     const workspace = mkdtempSync(join(tmpdir(), 'loopclaw-workflows-live-'))
     cleanups.push(() => rmSync(workspace, { recursive: true, force: true }))
@@ -73,7 +73,7 @@ describe.skipIf(!LIVE)('the digest workflow against a real model', () => {
 })
 
 describe.skipIf(!LIVE)('the triage workflow against a real model', () => {
-  it('a real model runs triage, then resumes the suspended run with its run id for OC-66', { timeout: 180_000 }, async () => {
+  it('a real model runs triage, then resumes the suspended run with its run id', { timeout: 180_000 }, async () => {
     const env = liveEnv()
     const workspace = mkdtempSync(join(tmpdir(), 'loopclaw-triage-live-'))
     cleanups.push(() => rmSync(workspace, { recursive: true, force: true }))
@@ -104,7 +104,7 @@ describe.skipIf(!LIVE)('the triage workflow against a real model', () => {
 })
 
 describe.skipIf(!LIVE)('the llm_task tool against a real model', () => {
-  it('a real model calls llm_task and gets a JSON object held to its schema, for OC-66', { timeout: 180_000, retry: 1 }, async () => {
+  it('a real model calls llm_task and gets a JSON object held to its schema', { timeout: 180_000, retry: 1 }, async () => {
     const env = liveEnv()
     const workspace = mkdtempSync(join(tmpdir(), 'loopclaw-llm-task-live-'))
     cleanups.push(() => rmSync(workspace, { recursive: true, force: true }))

@@ -181,7 +181,7 @@ describe.skipIf(!isVitest)(
       expect(data.error.code).toBe('NOT_FOUND')
     })
 
-    it('EC-10: guard that THROWS returns 500 (not 401)', async () => {
+    it('guard that THROWS returns 500 (not 401)', async () => {
       const res = await fetch(`http://localhost:${port}/cats/admin/crash`)
       expect(res.status).toBe(500)
       const data = await res.json()
@@ -189,7 +189,7 @@ describe.skipIf(!isVitest)(
       expect(data.error.message).toContain('guard internal crash')
     })
 
-    it('EC-14: @HttpCode + @Header apply when handler returns object (not Response)', async () => {
+    it('@HttpCode + @Header apply when handler returns object (not Response)', async () => {
       const res = await fetch(`http://localhost:${port}/cats/raw-response`)
       // @HttpCode(201) applies because handler returns an object (not a Response instance)
       expect(res.status).toBe(201)

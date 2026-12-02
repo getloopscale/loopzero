@@ -111,7 +111,7 @@ function textOf(client: AgentClient<{ message: string }>): string {
     .join('')
 }
 
-describe('loopzero#384 — a dropped connection is not a finished run', () => {
+describe('a dropped connection is not a finished run', () => {
   it('test_a_connection_cut_mid_answer_settles_in_error_instead_of_done', async () => {
     const client = await runTurn(await serve(UNFINISHED_FRAMES))
     const snapshot = client.getSnapshot()

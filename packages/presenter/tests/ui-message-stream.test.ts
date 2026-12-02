@@ -20,7 +20,7 @@ function run(events: AgentOutputEvent[], meta?: Parameters<UIMessageStreamPresen
 
 // M49 T0.4 — the web presenter reproduces the original translator's chunk sequences byte-for-byte
 // (pure-output events). This is the zero-behavior oracle at the presenter level.
-describe('UIMessageStreamPresenter (M49 — web surface, zero-behavior port)', () => {
+describe('UIMessageStreamPresenter (web surface, zero-behavior port)', () => {
   it("start emits exactly one { type: 'start' }", () => {
     expect(make().start()).toEqual([{ type: 'start' }])
   })
@@ -55,7 +55,7 @@ describe('UIMessageStreamPresenter (M49 — web surface, zero-behavior port)', (
     expect(out[5]).toEqual({ type: 'finish' })
   })
 
-  it('switching from text to a tool closes the open text block first (EC-2)', () => {
+  it('switching from text to a tool closes the open text block first', () => {
     expect(
       run([
         { type: 'text', text: 'run:' },
@@ -77,7 +77,7 @@ describe('UIMessageStreamPresenter (M49 — web surface, zero-behavior port)', (
     ])
   })
 
-  it('tool-result for a callId never introduced synthesizes tool-input-available first (EC-1)', () => {
+  it('tool-result for a callId never introduced synthesizes tool-input-available first', () => {
     expect(run([{ type: 'tool-result', callId: 'c9', name: 'grep', result: 'ok' }])).toEqual([
       { type: 'start' },
       {

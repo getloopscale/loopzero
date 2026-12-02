@@ -32,7 +32,7 @@ class MethodGuard {
   }
 }
 
-describe.skipIf(!isVitest)('T3.2 — walkControllerMetadata', () => {
+describe.skipIf(!isVitest)('walkControllerMetadata', () => {
   it('test_walk_simple_get', () => {
     @Controller('cats')
     class CatsCtrl {
@@ -127,7 +127,7 @@ describe.skipIf(!isVitest)('T3.2 — walkControllerMetadata', () => {
     warnSpy.mockRestore()
   })
 
-  it('test_walk_throws_when_missing_controller_decorator (EC-2)', () => {
+  it('test_walk_throws_when_missing_controller_decorator', () => {
     class NoDecoratorCtrl {
       @Get()
       handler() {}
@@ -138,7 +138,7 @@ describe.skipIf(!isVitest)('T3.2 — walkControllerMetadata', () => {
     )
   })
 
-  it('test_walk_inherited_controller (EC-8)', () => {
+  it('test_walk_inherited_controller', () => {
     @Controller('animals')
     class BaseCtrl {
       @Get()
@@ -163,7 +163,7 @@ describe.skipIf(!isVitest)('T3.2 — walkControllerMetadata', () => {
     // If parent methods don't appear, this documents the v0.1.0 limitation
   })
 
-  it('test_walk_guards_compose_class_then_method (EC-9 composition)', () => {
+  it('test_walk_guards_compose_class_then_method', () => {
     @Controller('secure')
     @UseGuards(AuthGuard)
     class SecureCtrl {
@@ -177,7 +177,7 @@ describe.skipIf(!isVitest)('T3.2 — walkControllerMetadata', () => {
   })
 })
 
-describe.skipIf(!isVitest)('T3.2 — joinPath normalization (EC-3)', () => {
+describe.skipIf(!isVitest)('joinPath normalization', () => {
   it('test_join_path_normalizes', () => {
     expect(joinPath('cats', '/breed')).toBe('/cats/breed')
     expect(joinPath('/cats', 'breed')).toBe('/cats/breed')

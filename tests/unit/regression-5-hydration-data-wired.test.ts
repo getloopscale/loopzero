@@ -13,7 +13,7 @@ import { generateEntryClient } from '../../packages/loopzero/src/router/entry.js
  * when ssr=true. These tests pin both branches.
  */
 
-describe('T1.5 — Entry-client passes hydrationData to createBrowserRouter (ssr=true only)', () => {
+describe('Entry-client passes hydrationData to createBrowserRouter (ssr=true only)', () => {
   it('ssr=true emits the hydrationData option', () => {
     const out = generateEntryClient(true)
     expect(out).toContain(

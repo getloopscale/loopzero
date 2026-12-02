@@ -162,7 +162,7 @@ describe('scanUpgradeReadiness — project with violations', () => {
  * EC-7 (SHOULD TEST): skip occurrences inside comments and string literals.
  * Written as tiny one-off sources so the dirty project above stays free of noise.
  */
-describe('scanUpgradeReadiness — EC-7 (skip comments + string literals)', () => {
+describe('scanUpgradeReadiness — skips comments and string literals', () => {
   function makeTmpProject(contents: Record<string, string>): string {
     const dir = mkdtempSync(resolve(tmpdir(), 'loopzero-ec7-'))
     mkdirSync(dir, { recursive: true })
@@ -207,7 +207,7 @@ describe('scanUpgradeReadiness — EC-7 (skip comments + string literals)', () =
 /**
  * EC-8 (SHOULD TEST): empty project (no app/, no server/) should not crash.
  */
-describe('scanUpgradeReadiness — EC-8 (empty project exits gracefully)', () => {
+describe('scanUpgradeReadiness — an empty project exits gracefully', () => {
   it('Given directory with only package.json, Then exitCode===0 and status==="no-project-detected"', async () => {
     const dir = mkdtempSync(resolve(tmpdir(), 'loopzero-empty-'))
     mkdirSync(dir, { recursive: true })
@@ -229,7 +229,7 @@ describe('scanUpgradeReadiness — EC-8 (empty project exits gracefully)', () =>
  * `status==="not-a-loopzero-project"`, exit 1. This prevents the scanner from
  * generating dozens of false positives against Next.js / Remix / Astro apps.
  */
-describe('scanUpgradeReadiness — EC-3 (non-LoopZero project detection)', () => {
+describe('scanUpgradeReadiness — detects a non-LoopZero project', () => {
   it('Given app/ exists but package.json lacks loopzero, Then status==="not-a-loopzero-project" and exitCode===1', async () => {
     const dir = mkdtempSync(resolve(tmpdir(), 'not-loopzero-'))
     mkdirSync(resolve(dir, 'app'), { recursive: true })

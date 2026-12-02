@@ -114,7 +114,7 @@ describe('readClaudeCodeSetup', () => {
     expect(readClaudeCodeSetup({ home, project }).memories).toHaveLength(MEMORY_FILES.length)
   })
 
-  it('a relative project path keys the same memory directory as its absolute form (EC-3)', () => {
+  it('a relative project path keys the same memory directory as its absolute form', () => {
     gitInit(project)
     const sub = join(project, 'sub')
     mkdirSync(sub)
@@ -219,7 +219,7 @@ describe('readClaudeCodeSetup', () => {
     expect(readClaudeCodeSetup({ home, project }).memories).toHaveLength(MEMORY_FILES.length)
   })
 
-  it('lists a 300 KB .claude.json as dropped over 262144 bytes and still reads the project .mcp.json (EC-2, D4)', () => {
+  it('lists a 300 KB .claude.json as dropped over 262144 bytes and still reads the project .mcp.json', () => {
     writeFileSync(join(home, '.claude.json'), JSON.stringify({ mcpServers: {}, padding: 'x'.repeat(300_000) }))
 
     const setup = readClaudeCodeSetup({ home, project })

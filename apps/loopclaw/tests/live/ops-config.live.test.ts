@@ -71,7 +71,7 @@ async function until(condition: () => boolean, what: string, deadlineMs: number)
   }
 }
 
-describe.skipIf(!LIVE)('the configuration of a running instance through the loopclaw command (OC-93)', () => {
+describe.skipIf(!LIVE)('the configuration of a running instance through the loopclaw command', () => {
   it(
     'doctor, status, a real-model turn, a hot-reloaded model and the logs, all on one configuration file',
     { timeout: TURN_MS * 4 },

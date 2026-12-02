@@ -53,7 +53,7 @@ const signedIn = async (): Promise<Headers> => {
   return new Headers({ cookie: setCookie.split(';')[0] })
 }
 
-describe('Authenticated wired through the dispatcher the framework reuses (#574)', () => {
+describe('Authenticated wired through the dispatcher the framework reuses', () => {
   it('serves a caller carrying a session', async () => {
     const res = await handle(new Request('http://x/api/tasks', { headers: await signedIn() }))
 

@@ -42,7 +42,7 @@ afterEach(() => {
   rmSync(tmpDir, { recursive: true, force: true })
 })
 
-describe('T3.2 — spec compliance (OpenAPI 3.0.3 via swagger-parser)', () => {
+describe('spec compliance (OpenAPI 3.0.3 via swagger-parser)', () => {
   it('full-app fixture validates without errors', async () => {
     const { document, path } = emitOpenApi({
       manifest: FULL_APP_MANIFEST,

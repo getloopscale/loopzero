@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { generateEntryServer } from '../../packages/loopzero/src/router/entry-server.js'
 
-describe('generateEntryServer — renderStreamingWeb (T2.3)', () => {
+describe('generateEntryServer — renderStreamingWeb', () => {
   it('exports renderStreamingWeb when streaming is enabled', () => {
     const out = generateEntryServer({ streaming: true })
     expect(out).toContain('export async function renderStreamingWeb')
@@ -18,7 +18,7 @@ describe('generateEntryServer — renderStreamingWeb (T2.3)', () => {
     expect(out).toMatch(/text\/html/)
   })
 
-  it('renderStreamingWeb honors request.signal abort (EC-8 — EC-11 in old plan)', () => {
+  it('renderStreamingWeb honors request.signal abort', () => {
     const out = generateEntryServer({ streaming: true })
     expect(out).toMatch(/signal/)
   })

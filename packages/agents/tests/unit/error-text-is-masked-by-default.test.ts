@@ -53,7 +53,7 @@ async function collect(
   return out
 }
 
-describe('a run failure does not publish the server text (#390)', () => {
+describe('a run failure does not publish the server text', () => {
   it('masks the message by default', async () => {
     const chunks = await collect(
       events({ type: 'error', message: SERVER_TEXT } as AgentStreamEvent),

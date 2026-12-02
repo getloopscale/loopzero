@@ -49,7 +49,7 @@ async function drain(gen: AsyncGenerator): Promise<void> {
   }
 }
 
-describe('loopzero#189 — the in-process turn forwards the RunEvent sink', () => {
+describe('the in-process turn forwards the RunEvent sink', () => {
   it('hands the caller-supplied onRunEvent to the stream', async () => {
     const { deps, seen } = spyStream()
     const sink = (): void => {}

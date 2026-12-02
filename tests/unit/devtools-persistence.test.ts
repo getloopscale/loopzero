@@ -87,7 +87,7 @@ describe('writeToStorage + loadFromStorage round-trip', () => {
   })
 })
 
-describe('EC-21 — version key gating', () => {
+describe('version key gating', () => {
   it('returns {} when version key is absent', () => {
     localStorage.setItem(STORAGE_KEYS.position, '"top-left"')
     expect(loadFromStorage()).toEqual({})
@@ -106,7 +106,7 @@ describe('EC-21 — version key gating', () => {
   })
 })
 
-describe('EC-29 — per-key isolation', () => {
+describe('per-key isolation', () => {
   it('corrupt position key does NOT prevent theme from loading', () => {
     localStorage.setItem(STORAGE_KEYS.version, String(STORAGE_VERSION))
     localStorage.setItem(STORAGE_KEYS.position, '{not valid json')

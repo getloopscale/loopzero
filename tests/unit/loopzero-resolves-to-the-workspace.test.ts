@@ -42,7 +42,7 @@ function rootManifest(): { pnpm?: { overrides?: Record<string, string> } } {
   }
 }
 
-describe('loopzero resolves to the workspace, never to the registry (#561)', () => {
+describe('loopzero resolves to the workspace, never to the registry', () => {
   it('the root manifest overrides `loopzero` to the workspace copy', () => {
     const overrides = rootManifest().pnpm?.overrides
 

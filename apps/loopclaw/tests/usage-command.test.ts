@@ -63,7 +63,7 @@ async function app(answer = 'Hi!') {
   }
 }
 
-describe('/usage (FR-005)', () => {
+describe('/usage', () => {
   it('/usage full appends tokens, cost and model to the next reply', async () => {
     const chat = await app()
     await chat.send('/usage full')
@@ -114,7 +114,7 @@ describe('/usage (FR-005)', () => {
     expect(adapterReplies).toEqual(['Hi!', 'Hi!\n\n— cost unpriced'])
   })
 
-  it('the footer follows the mode read when the reply is sent (EC-7)', async () => {
+  it('the footer follows the mode read when the reply is sent', async () => {
     const usage = createUsageHook()
     const event = messageEvent('telegram', 'hello', 'owner-1')
     let release: () => void = () => undefined
@@ -133,7 +133,7 @@ describe('/usage (FR-005)', () => {
     expect(replies).toEqual(['Hi!\n\n— 120 in · 30 out'])
   })
 
-  it("usage footer on a reply at the platform's maximum length is still delivered (EC-5)", async () => {
+  it("usage footer on a reply at the platform's maximum length is still delivered", async () => {
     const answer = 'x'.repeat(TELEGRAM_MAX_MESSAGE)
     const chat = await app(answer)
     await chat.send('/usage full')

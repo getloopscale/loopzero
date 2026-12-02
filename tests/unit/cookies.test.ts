@@ -46,7 +46,7 @@ describe('getCookie', () => {
     expect(getCookie(mockReq('a=1; b=2; c=3'), 'b')).toBe('2')
   })
 
-  it('should handle values with equals (EC-2: base64)', () => {
+  it('should handle values with equals (base64)', () => {
     expect(getCookie(mockReq('token=abc=='), 'token')).toBe('abc==')
   })
 
@@ -75,7 +75,7 @@ describe('setCookie', () => {
     expect(cookies[0]).toContain('Domain=example.com')
   })
 
-  it('should append multiple cookies (EC-1)', () => {
+  it('should append multiple cookies', () => {
     const res = mockRes()
     setCookie(res, 'a', '1')
     setCookie(res, 'b', '2')

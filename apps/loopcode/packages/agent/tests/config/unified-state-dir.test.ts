@@ -50,7 +50,7 @@ function writeSettings(dir: string, rel: string, values: Record<string, unknown>
   writeFileSync(join(dir, rel, 'settings.json'), JSON.stringify(values))
 }
 
-describe('#72 — homeStateDir is the one answer', () => {
+describe('homeStateDir is the one answer', () => {
   it('test_it_follows_the_configured_root', () => {
     expect(homeStateDir({ LOOPZERO_HOME: join(home, '.claude') }, home)).toBe(join(home, '.claude'))
   })
@@ -60,7 +60,7 @@ describe('#72 — homeStateDir is the one answer', () => {
   })
 })
 
-describe('#72 — settings.json is read from the unified directory', () => {
+describe('settings.json is read from the unified directory', () => {
   it('test_the_unified_home_location_is_read', () => {
     writeSettings(home, '.loopzero', { model: 'unified/one' })
 

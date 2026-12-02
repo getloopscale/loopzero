@@ -129,7 +129,7 @@ describe('scaffold', () => {
     expect(page).toContain('Hello LoopZero')
   })
 
-  it('should rollback on bare transform failure (EC-4)', () => {
+  it('should rollback on bare transform failure', () => {
     expect(() =>
       scaffold(targetDir, 'test-app', 'default', {
         bare: true,

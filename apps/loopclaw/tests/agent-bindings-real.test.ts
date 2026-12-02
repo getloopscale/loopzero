@@ -9,7 +9,7 @@ const agents = [
   { id: 'vip', workspace: '/w/vip' },
 ]
 
-describe('routing through the framework account router (OC-81)', () => {
+describe('routing through the framework account router', () => {
   const router = createAgentRouter({
     defaultAgent: 'main',
     agents,

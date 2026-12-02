@@ -143,7 +143,7 @@ async function materialize(posturePolicy: ApprovalPosture): Promise<void> {
   await toAgentFactory(gatedDefinition() as never, { apiKey: 'k', approvals: posturePolicy })('s1')
 }
 
-describe('M96 U1 — toAgentFactory requires the approval posture', () => {
+describe('U1 — toAgentFactory requires the approval posture', () => {
   it('test_NEGATIVE_under_auto_reject_a_gated_tool_DOES_NOT_RUN', async () => {
     await materialize({ kind: 'auto-reject', reason: 'an unattended surface' })
 
@@ -308,7 +308,7 @@ describe('M96 U1 — toAgentFactory requires the approval posture', () => {
   })
 })
 
-describe('M96 D2 — streamAgentTurnInProcess receives the posture ADDITIVELY', () => {
+describe('streamAgentTurnInProcess receives the posture ADDITIVELY', () => {
   it('test_streamAgentTurnInProcess_without_approvals_STILL_refuses', () => {
     // D2's counterproof: the in-process bridge was ALREADY fail-closed — it is the correct side of
     // the divergence M96 exists to close. An additive change that loosened the one correct bridge
@@ -343,7 +343,7 @@ describe('M96 D2 — streamAgentTurnInProcess receives the posture ADDITIVELY', 
   })
 })
 
-describe('M96 D1 — omission stops having a valid shape (a COMPILE-time gate)', () => {
+describe('omission stops having a valid shape (a COMPILE-time gate)', () => {
   // These cases are executed by `pnpm typecheck` (the root tsconfig includes
   // `packages/*/tests/**/*.ts`): a `@ts-expect-error` that finds NO error is itself a compile error.
   // That is what converts the discipline into a gate rather than a convention.

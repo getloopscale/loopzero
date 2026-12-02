@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { generateEntryClient } from '../../packages/loopzero/src/router/entry.js'
 
-describe('generateEntryClient — LoopZeroUIProvider wrap (T2.3)', () => {
+describe('generateEntryClient — LoopZeroUIProvider wrap', () => {
   it('imports LoopZeroUIProvider from loopzero-ui when enabled', () => {
     const out = generateEntryClient(false, {
       loopZeroUI: { fonts: 'bundled', theme: 'loopscale' },

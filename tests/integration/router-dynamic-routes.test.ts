@@ -17,7 +17,7 @@ import { generateRouteManifest } from '../../packages/loopzero/src/router/genera
  */
 const FIXTURE_APP = join(import.meta.dirname, '..', 'fixtures', 'dynamic-routes', 'app')
 
-describe('dynamic page routing — scan → generate pipeline (T2.3)', () => {
+describe('dynamic page routing — scan → generate pipeline', () => {
   it('test_dynamic_route_pipeline_emits_colon_param_for_blog_slug', () => {
     const manifest = generateRouteManifest(scanRoutes(FIXTURE_APP))
     // react-router single dynamic segment

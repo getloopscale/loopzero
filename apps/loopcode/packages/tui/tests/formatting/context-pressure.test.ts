@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 import { CRITICAL_AT, WARN_AT, contextPressure, contextWarning } from '../../src/formatting/context-pressure.js'
 
-describe('B-080 — contextPressure', () => {
+describe('contextPressure', () => {
   it('test_an_empty_conversation_is_ok', () => {
     expect(contextPressure(0, 200_000)).toBe('ok')
     expect(contextPressure(1_000, 200_000)).toBe('ok')
@@ -31,7 +31,7 @@ describe('B-080 — contextPressure', () => {
   })
 })
 
-describe('B-080 — contextWarning', () => {
+describe('contextWarning', () => {
   it('test_ok_says_nothing', () => {
     // Anti-noise floor: a message at every level is a message at no level.
     expect(contextWarning('ok')).toBeUndefined()

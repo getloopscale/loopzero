@@ -106,7 +106,7 @@ if (!UPSTREAM_HAS_IT) {
   )
 }
 
-describe('T1.2 — the image tool crosses the layer seam', () => {
+describe('the image tool crosses the layer seam', () => {
   it.skipIf(!UPSTREAM_HAS_IT)('test_view_image_symbols_cross_into_the_layer', () => {
     // The parity claim at tools-entry.ts:18 is only true when these three are reachable from the
     // layer. Before this task they were absent, and nothing said why.

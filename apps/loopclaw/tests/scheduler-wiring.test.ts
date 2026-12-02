@@ -308,7 +308,7 @@ describe('wireScheduler', () => {
     expect(lines[0]).toBe('scheduler: 0 jobs, heartbeat off')
   })
 
-  it('sends the run with its abort signal and no per-send untrusted content options, which the agent sendDefaults carries (OC-88)', async () => {
+  it('sends the run with its abort signal and no per-send untrusted content options, which the agent sendDefaults carries', async () => {
     connect(new FakeAdapter('telegram'))
     const agent = new AnsweringAgent('ok')
     const { scheduler } = await start(agent)
@@ -318,7 +318,7 @@ describe('wireScheduler', () => {
     expect(agent.signals[0]).toBeInstanceOf(AbortSignal)
   })
 
-  it('masks a configured value in the delivered answer (OC-90)', async () => {
+  it('masks a configured value in the delivered answer', async () => {
     const telegram = new FakeAdapter('telegram')
     connect(telegram)
     const { scheduler } = await start(
@@ -410,7 +410,7 @@ describe('wireScheduler', () => {
     expect(store.get('job-1')?.previousOutput).toBe('kept')
   })
 
-  it('aborts an in-flight run on stop and sends nothing after it (EC-2)', async () => {
+  it('aborts an in-flight run on stop and sends nothing after it', async () => {
     const telegram = new FakeAdapter('telegram')
     connect(telegram)
     const agent = new AnsweringAgent(undefined)

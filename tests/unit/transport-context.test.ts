@@ -42,7 +42,7 @@ async function waitSettled(client: AgentClient): Promise<void> {
   })
 }
 
-describe('request-context parity (M43)', () => {
+describe('request-context parity', () => {
   it('test_context_headers_reach_http_transport_fetch', async () => {
     const fetchImpl = vi.fn(async () => sseResponse(DONE)) as unknown as typeof fetch
     const transport = new HttpTransport({ api: '/api/agents/chat', fetch: fetchImpl })

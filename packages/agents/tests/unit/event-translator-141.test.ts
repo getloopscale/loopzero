@@ -30,7 +30,7 @@ import { translateInteractionUpdate, translateSdkEvent } from '../../src/bridge/
 
 const RUN = 'run-1'
 
-describe('loopzero#141 — `request` reaches the consumer as a pause signal', () => {
+describe('`request` reaches the consumer as a pause signal', () => {
   it('test_request_message_surfaces_input_requested_with_the_request_id', () => {
     const events = translateSdkEvent(
       { type: 'request', agent_id: 'a', run_id: RUN, request_id: 'req-7' },
@@ -54,7 +54,7 @@ describe('loopzero#141 — `request` reaches the consumer as a pause signal', ()
   })
 })
 
-describe('loopzero#141 — `task` reaches the consumer as progress', () => {
+describe('`task` reaches the consumer as progress', () => {
   it('test_task_message_surfaces_status_and_text', () => {
     const events = translateSdkEvent(
       { type: 'task', agent_id: 'a', run_id: RUN, status: 'RUNNING', text: 'indexing repo' },
@@ -70,7 +70,7 @@ describe('loopzero#141 — `task` reaches the consumer as progress', () => {
   })
 })
 
-describe('loopzero#141 — `shell-output-delta` reaches the consumer', () => {
+describe('`shell-output-delta` reaches the consumer', () => {
   it('test_shell_output_delta_surfaces_the_event_payload', () => {
     const events = translateInteractionUpdate({
       type: 'shell-output-delta',

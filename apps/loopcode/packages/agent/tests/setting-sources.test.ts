@@ -47,7 +47,7 @@ const UNTRUSTED = posture({
   agentsMd: false,
 })
 
-describe('#65 — the foreign dialect is declared, and gated', () => {
+describe('the foreign dialect is declared, and gated', () => {
   it('test_a_trusted_directory_carries_the_evidence_that_authorised_it', () => {
     // Not a boolean. The grant carries the posture, so a refusal further down can say WHERE the
     // decision came from rather than only that it was refused.

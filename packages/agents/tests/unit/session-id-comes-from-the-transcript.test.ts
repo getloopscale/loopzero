@@ -59,7 +59,7 @@ function writeRealisticTranscript(sessionId: string): void {
   writeFileSync(path, `${JSON.stringify(record)}\n`, 'utf8')
 }
 
-describe('listSessions reports the id the caller knows (#654)', () => {
+describe('listSessions reports the id the caller knows', () => {
   it('test_the_id_comes_from_the_record_not_the_filename', async () => {
     writeRealisticTranscript('older')
 

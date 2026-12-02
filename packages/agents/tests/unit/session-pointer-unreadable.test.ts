@@ -65,7 +65,7 @@ afterEach(() => {
   rmSync(root, { recursive: true, force: true })
 })
 
-describe('an EACCES on the last-session pointer refuses (#2896)', () => {
+describe('an EACCES on the last-session pointer refuses', () => {
   async function setup() {
     const older = write('older', 50)
     write('newer', 1)

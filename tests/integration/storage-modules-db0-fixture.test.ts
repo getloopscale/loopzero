@@ -15,7 +15,7 @@ beforeEach(() => {
   __resetSingletonForTests()
 })
 
-describe('T4.2 — storage-modules-db0-libsql fixture', () => {
+describe('storage-modules-db0-libsql fixture', () => {
   it('boots with useDatabase + sqlite connector (happy path)', async () => {
     const db = await getDb()
     expect(db).toBeDefined()

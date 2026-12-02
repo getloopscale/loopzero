@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 const CHANGELOG_PATH = resolve(__dirname, '../../CHANGELOG.md')
 
-describe('T5.2 — CHANGELOG entries for storage-modules-sdk-delegation', () => {
+describe('CHANGELOG entries for storage-modules-sdk-delegation', () => {
   // 2026-06-05 update — originally gated against [Unreleased] only (to enforce
   // PR-time doc updates during T5.2 active dev). Post-release the entries
   // migrate into a versioned heading; the gate evolved into "entry exists in
@@ -27,7 +27,7 @@ describe('T5.2 — CHANGELOG entries for storage-modules-sdk-delegation', () => 
     expect(content).toContain('db0')
   })
 
-  it('entries cite ADR-0008, ADR-0009, ADR-0010 (validation error: cross-links)', () => {
+  it('entries cite the plugin, storage and cache ADRs (validation error: cross-links)', () => {
     const content = readFileSync(CHANGELOG_PATH, 'utf8')
     expect(content).toContain('ADR-0008')
     expect(content).toContain('ADR-0009')
@@ -41,7 +41,7 @@ describe('T5.2 — CHANGELOG entries for storage-modules-sdk-delegation', () => 
     expect(sectionIdx).toBeGreaterThan(unreleasedIdx)
   })
 
-  it('[EC-6] each entry under 700 chars', () => {
+  it('each entry under 700 chars', () => {
     const content = readFileSync(CHANGELOG_PATH, 'utf8')
     const sectionStart = content.indexOf('### Added (storage-modules-sdk-delegation')
     const sectionEnd = content.indexOf('### Added (pluggable-storage-storage-manager', sectionStart)

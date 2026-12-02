@@ -93,7 +93,7 @@ async function finishMetadata(): Promise<Record<string, unknown> | undefined> {
   return finish?.messageMetadata as Record<string, unknown> | undefined
 }
 
-describe('loopzero#379 a truncated run says so on the terminal frame', () => {
+describe('a truncated run says so on the terminal frame', () => {
   beforeEach(() => {
     h.waitResult = {}
   })
@@ -143,7 +143,7 @@ describe('loopzero#379 a truncated run says so on the terminal frame', () => {
   })
 })
 
-describe('loopzero#379 a run that finishes on its own is untouched', () => {
+describe('a run that finishes on its own is untouched', () => {
   beforeEach(() => {
     h.waitResult = {}
   })

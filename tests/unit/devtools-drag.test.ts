@@ -44,14 +44,14 @@ describe('computeCorners', () => {
     expect(corners['bottom-right']).toEqual({ x: 1024 - 60 - 20, y: 768 - 30 - 20 })
   })
 
-  it('accounts for scrollbar width on right corners (EC-14)', () => {
+  it('accounts for scrollbar width on right corners', () => {
     installViewport(1024, 768, 15) // 15px scrollbar
     const corners = computeCorners(60, 30, 20)
     expect(corners['top-right'].x).toBe(1024 - 60 - 20 - 15)
     expect(corners['bottom-right'].x).toBe(1024 - 60 - 20 - 15)
   })
 
-  it('EC-28: corner positions reflect CURRENT viewport (not cached)', () => {
+  it('corner positions reflect CURRENT viewport (not cached)', () => {
     installViewport(1024, 768)
     const before = computeCorners(60, 30, 20)
     installViewport(800, 600)
@@ -93,7 +93,7 @@ describe('nearestCorner', () => {
 })
 
 describe('drag state machine — invariants', () => {
-  it('right-click does not start drag (EC-9 simulation via direct option call)', () => {
+  it('right-click does not start drag (simulated via direct option call)', () => {
     // Hook is React-bound; assertion through pure logic. e.button !== 0 short-circuits.
     const onChange = vi.fn()
     // We cannot easily instantiate the hook outside a renderer; the EC-9 guard

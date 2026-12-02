@@ -21,7 +21,7 @@ function read(path: string): string {
   return readFileSync(path, 'utf-8')
 }
 
-describe('T1.2 — CLI commands wire loadEnv before loadConfig', () => {
+describe('CLI commands wire loadEnv before loadConfig', () => {
   it('dev.ts imports loadEnv', () => {
     expect(read(DEV)).toMatch(
       /import\s+\{\s*loadEnv\s*\}\s+from\s+['"]\.\.\/\.\.\/config\/load-env/,
@@ -71,7 +71,7 @@ describe('T1.2 — CLI commands wire loadEnv before loadConfig', () => {
   })
 })
 
-describe('T1.2 — fixture zero-config-env is well-formed', () => {
+describe('fixture zero-config-env is well-formed', () => {
   const FIXTURE = resolve(process.cwd(), 'tests/fixtures/zero-config-env')
 
   it('has a committed .env.example with OPENROUTER_API_KEY', () => {

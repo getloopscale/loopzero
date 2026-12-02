@@ -8,7 +8,7 @@ function makeTargetDir(): string {
   return mkdtempSync(join(tmpdir(), 'loopzero-bare-test-'))
 }
 
-describe('create-loopzero --bare flag (T4.1)', () => {
+describe('create-loopzero --bare flag', () => {
   it('without --bare: scaffold includes loopzero-ui in deps', () => {
     const target = makeTargetDir()
     rmSync(target, { recursive: true, force: true })
@@ -154,7 +154,7 @@ describe('create-loopzero --bare flag (T4.1)', () => {
     }
   })
 
-  it('--bare transform failure rolls back targetDir (EC-4)', () => {
+  it('--bare transform failure rolls back targetDir', () => {
     const target = makeTargetDir()
     rmSync(target, { recursive: true, force: true })
     // Simulate failure via injected fs that throws on write

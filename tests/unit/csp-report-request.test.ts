@@ -50,7 +50,7 @@ describe('handleCspReportRequest (T5a.2 Phase B slice 4/6 — Web shape)', () =>
     expect(violations[0].violatedDirective).toBe('script-src')
   })
 
-  it('EC-2: legacy payload with {"csp-report": null} → 204 no-op (no dispatch)', async () => {
+  it('legacy payload with {"csp-report": null} → 204 no-op (no dispatch)', async () => {
     const { violations, fn } = recordingHook()
     const request = new Request('http://example.com/__loopzero/csp-report', {
       method: 'POST',
@@ -62,7 +62,7 @@ describe('handleCspReportRequest (T5a.2 Phase B slice 4/6 — Web shape)', () =>
     expect(violations).toHaveLength(0)
   })
 
-  it('EC-2: legacy payload with empty {} → 204 no-op (no dispatch)', async () => {
+  it('legacy payload with empty {} → 204 no-op (no dispatch)', async () => {
     const { violations, fn } = recordingHook()
     const request = new Request('http://example.com/__loopzero/csp-report', {
       method: 'POST',
@@ -107,7 +107,7 @@ describe('handleCspReportRequest (T5a.2 Phase B slice 4/6 — Web shape)', () =>
     expect(violations[1].violatedDirective).toBe('connect-src')
   })
 
-  it('EC-2: reports+json entries lacking body are filtered out (no dispatch)', async () => {
+  it('reports+json entries lacking body are filtered out (no dispatch)', async () => {
     const { violations, fn } = recordingHook()
     const request = new Request('http://example.com/__loopzero/csp-report', {
       method: 'POST',

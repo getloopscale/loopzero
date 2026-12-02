@@ -43,7 +43,7 @@ describe('the CHANGELOG', () => {
     }
   })
 
-  it('announces the core tools (B-382)', () => {
+  it('announces the core tools', () => {
     const section = unreleased()
 
     expect(section).toContain('B-382')
@@ -52,7 +52,7 @@ describe('the CHANGELOG', () => {
     expect(section).toContain('read every file')
   })
 
-  it('announces the digest workflow tool (B-387)', () => {
+  it('announces the digest workflow tool', () => {
     const section = unreleased()
 
     expect(section).toContain('B-387')
@@ -60,7 +60,7 @@ describe('the CHANGELOG', () => {
     expect(section).toContain('/control')
   })
 
-  it('announces the install, onboarding, daemon, container and update surface (B-374)', () => {
+  it('announces the install, onboarding, daemon, container and update surface', () => {
     const section = unreleased()
 
     expect(section).toContain('B-374')
@@ -72,7 +72,7 @@ describe('the CHANGELOG', () => {
     expect(section).toContain('B-692')
   })
 
-  it('announces the signed triggers, the hook approval gate and /goal (B-397)', () => {
+  it('announces the signed triggers, the hook approval gate and /goal', () => {
     const section = unreleased()
 
     expect(section).toContain('B-397')

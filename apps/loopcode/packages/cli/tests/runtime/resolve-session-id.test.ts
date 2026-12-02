@@ -115,7 +115,7 @@ describe('resolveSessionId', () => {
   })
 })
 
-describe('#132 — whether the resolution STARTED a session', () => {
+describe('whether the resolution STARTED a session', () => {
   it('test_a_plain_run_starts_one', async () => {
     expect((await resolveSession({ mode: 'run' } as never)).started).toBe(true)
   })

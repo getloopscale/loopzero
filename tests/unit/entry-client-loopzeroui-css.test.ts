@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { generateEntryClient } from '../../packages/loopzero/src/router/entry.js'
 import { generateEntryServer } from '../../packages/loopzero/src/router/entry-server.js'
 
-describe('generateEntryClient — LoopZeroUI CSS injection (T2.2)', () => {
+describe('generateEntryClient — LoopZeroUI CSS injection', () => {
   it('imports styles.css when loopZeroUI enabled (default fonts: bundled)', () => {
     const out = generateEntryClient(false, { loopZeroUI: { fonts: 'bundled' } })
     expect(out).toContain("import 'loopzero-ui/styles.css'")
@@ -31,7 +31,7 @@ describe('generateEntryClient — LoopZeroUI CSS injection (T2.2)', () => {
   })
 })
 
-describe('generateEntryServer — never emits CSS even with loopZeroUI enabled (EC-2)', () => {
+describe('generateEntryServer — never emits CSS even with loopZeroUI enabled', () => {
   it('does NOT import styles.css even when streaming + ssr', () => {
     const out = generateEntryServer({ streaming: true })
     expect(out).not.toContain('loopzero-ui/styles.css')

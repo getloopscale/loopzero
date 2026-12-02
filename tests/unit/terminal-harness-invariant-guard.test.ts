@@ -31,7 +31,7 @@ function read(rel: string): string {
   return readFileSync(join(ROOT, rel), 'utf8')
 }
 
-describe('terminal-harness invariant guard — no parallel runtime (M5 / ADR 0039)', () => {
+describe('terminal-harness invariant guard — no parallel runtime', () => {
   it('test_terminal_calls_no_llm_provider_api', () => {
     for (const file of TERMINAL_FILES) {
       expect(LLM_API_HOSTS.test(read(file)), `${file} must not reference an LLM provider API`).toBe(
@@ -46,7 +46,7 @@ describe('terminal-harness invariant guard — no parallel runtime (M5 / ADR 003
     }
   })
 
-  it('test_terminal_reuses_the_m4_harness', () => {
+  it('test_terminal_reuses_the_shared_harness', () => {
     // The terminal runner streams via the M4 harness, never a bespoke loop.
     const runner = read('packages/loopzero/src/server/agent/run-terminal-agent.ts')
     expect(runner).toContain('streamAgentUIMessages')

@@ -94,7 +94,7 @@ function storeOpenAiLogin(env: Record<string, string | undefined>): void {
   )
 }
 
-describe('B-034 — the forced-file-store route keeps the store location', () => {
+describe('the forced-file-store route keeps the store location', () => {
   it('test_an_overridden_home_is_honoured_on_the_ordinary_route', () => {
     // Anti-vacuity floor: if LOOPCODE_HOME never worked, the assertion below would prove nothing.
     const env = { LOOPCODE_HOME: join(home, 'custom') }

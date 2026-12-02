@@ -20,7 +20,7 @@ import { formatTurnError } from '../../src/formatting/turn-error.js'
  */
 const offersRetry = (err: Error): boolean => /\/retry/.test(formatTurnError(err))
 
-describe('B-018 — a transient failure offers the retry, a fatal one does not', () => {
+describe('a transient failure offers the retry, a fatal one does not', () => {
   it('test_a_network_reset_is_transient_and_offers_retry', () => {
     expect(
       offersRetry(new Error('socket hang up')),
@@ -54,7 +54,7 @@ describe('B-018 — a transient failure offers the retry, a fatal one does not',
   })
 })
 
-describe('#1902 — a bare status-like number is not a transient signal', () => {
+describe('a bare status-like number is not a transient signal', () => {
   it('test_a_bare_number_in_the_message_is_fatal', () => {
     const out = formatTurnError(new Error('prompt has 500 lines'))
     expect(out).not.toMatch(/\/retry/)

@@ -66,7 +66,7 @@ afterAll(async () => {
   delete (globalThis as { __LOOPZERO_ORIGIN__?: string }).__LOOPZERO_ORIGIN__
 })
 
-describe('envelope roundtrip — server -> wire -> client (G5 T3.1)', () => {
+describe('envelope roundtrip — server -> wire -> client', () => {
   it('should round-trip a canonical LoopZeroErrorEnvelope (code + message)', async () => {
     // Given: server returns envelope shape at root
     routes.set('/api/test1', {
@@ -115,7 +115,7 @@ describe('envelope roundtrip — server -> wire -> client (G5 T3.1)', () => {
     expect((captured?.envelope.ext as { hint: string }).hint).toMatch(/OPENAI_API_KEY/)
   })
 
-  it('should map legacy { error: {...} } body (G3 SerializedActionResult shape) to envelope', async () => {
+  it('should map legacy { error: {...} } body (SerializedActionResult shape) to envelope', async () => {
     // Given: legacy G3 wire format
     routes.set('/api/test3', {
       status: 422,

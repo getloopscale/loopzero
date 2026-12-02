@@ -118,7 +118,7 @@ async function collect(
   return out
 }
 
-describe('loopzero#474 — a turn that failed before producing anything is retried', () => {
+describe('a turn that failed before producing anything is retried', () => {
   beforeEach(() => {
     h.turns = []
     h.attempts = 0

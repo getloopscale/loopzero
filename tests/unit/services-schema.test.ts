@@ -18,7 +18,7 @@ const VALID_NODE_SERVICE = {
   start: 'node dist/index.js',
 } satisfies Omit<ServiceDefinition, 'healthcheck' | 'cors' | 'passSetCookie'>
 
-describe('T1.1 — services schema', () => {
+describe('services schema', () => {
   // Happy path
   it('accepts empty services (Wave 1 BC)', () => {
     const result = loopZeroConfigSchema.safeParse({ services: {} })
@@ -122,7 +122,7 @@ describe('T1.1 — services schema', () => {
   })
 
   // EC hardening from plan v1.1
-  it('rejects duplicate port across services (EC-1)', () => {
+  it('rejects duplicate port across services', () => {
     const result = loopZeroConfigSchema.safeParse({
       services: {
         a: { ...VALID_PYTHON_SERVICE, port: 8001, proxy: '/api/a' },
@@ -135,7 +135,7 @@ describe('T1.1 — services schema', () => {
     }
   })
 
-  it('rejects service.port == config.port (EC-2)', () => {
+  it('rejects service.port == config.port', () => {
     const result = loopZeroConfigSchema.safeParse({
       port: 3000,
       services: { agent: { ...VALID_PYTHON_SERVICE, port: 3000 } },
@@ -146,35 +146,35 @@ describe('T1.1 — services schema', () => {
     }
   })
 
-  it('rejects reserved service name "web" (EC-3)', () => {
+  it('rejects reserved service name "web"', () => {
     const result = loopZeroConfigSchema.safeParse({
       services: { web: VALID_PYTHON_SERVICE },
     })
     expect(result.success).toBe(false)
   })
 
-  it('rejects reserved service name "caddy" (EC-3)', () => {
+  it('rejects reserved service name "caddy"', () => {
     const result = loopZeroConfigSchema.safeParse({
       services: { caddy: VALID_PYTHON_SERVICE },
     })
     expect(result.success).toBe(false)
   })
 
-  it('rejects reserved service name "postgres" (EC-3)', () => {
+  it('rejects reserved service name "postgres"', () => {
     const result = loopZeroConfigSchema.safeParse({
       services: { postgres: VALID_PYTHON_SERVICE },
     })
     expect(result.success).toBe(false)
   })
 
-  it('rejects reserved service name "redis" (EC-3)', () => {
+  it('rejects reserved service name "redis"', () => {
     const result = loopZeroConfigSchema.safeParse({
       services: { redis: VALID_PYTHON_SERVICE },
     })
     expect(result.success).toBe(false)
   })
 
-  it('rejects root proxy "/" (EC-4)', () => {
+  it('rejects root proxy "/"', () => {
     const result = loopZeroConfigSchema.safeParse({
       services: { agent: { ...VALID_PYTHON_SERVICE, proxy: '/' } },
     })
@@ -191,28 +191,28 @@ describe('T1.1 — services schema', () => {
     expect(result.success).toBe(false)
   })
 
-  it('accepts dependsOn: [] (EC-13)', () => {
+  it('accepts dependsOn: []', () => {
     const result = loopZeroConfigSchema.safeParse({
       services: { agent: { ...VALID_PYTHON_SERVICE, dependsOn: [] } },
     })
     expect(result.success).toBe(true)
   })
 
-  it('rejects service name with period (EC-12)', () => {
+  it('rejects service name with period', () => {
     const result = loopZeroConfigSchema.safeParse({
       services: { 'agent.v2': VALID_PYTHON_SERVICE },
     })
     expect(result.success).toBe(false)
   })
 
-  it('rejects service name starting with digit (EC-12)', () => {
+  it('rejects service name starting with digit', () => {
     const result = loopZeroConfigSchema.safeParse({
       services: { '1agent': VALID_PYTHON_SERVICE },
     })
     expect(result.success).toBe(false)
   })
 
-  it('accepts valid kebab-case name (EC-12)', () => {
+  it('accepts valid kebab-case name', () => {
     const result = loopZeroConfigSchema.safeParse({
       services: { 'agent-prod': VALID_PYTHON_SERVICE },
     })

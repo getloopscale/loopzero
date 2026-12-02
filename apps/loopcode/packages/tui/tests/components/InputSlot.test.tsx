@@ -38,7 +38,7 @@ const chatting = (over: Partial<ConversationSlotProps> = {}): ConversationSlotPr
 const claimant = <S,>(layers: Parameters<typeof selectSurface<S>>[0], state: S): string | null =>
   selectSurface(layers, state).layer
 
-describe('B-008 — which surface owns the input row', () => {
+describe('which surface owns the input row', () => {
   // The pairs below were chosen by MEASURING which conditions can hold at once, not from the
   // item's phrasing. The pair its DoD suggests — hooks gate vs trust gate — is the one pair that
   // CANNOT overlap: the first requires `trusted`, the second `!trusted`. A test written from that
@@ -77,7 +77,7 @@ describe('B-008 — which surface owns the input row', () => {
   })
 })
 
-describe('B-008 — which surface the conversation slot draws', () => {
+describe('which surface the conversation slot draws', () => {
   it('test_the_credential_field_wins_over_a_question_and_a_demo', () => {
     expect(
       claimant(

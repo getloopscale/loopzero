@@ -35,7 +35,7 @@ function passthrough(): WebMiddleware {
   return async (_request, _context, next) => next()
 }
 
-describe('a frame counts only its own invocations (B-242)', () => {
+describe('a frame counts only its own invocations', () => {
   const pristineWarn = console.warn
 
   beforeEach(() => {

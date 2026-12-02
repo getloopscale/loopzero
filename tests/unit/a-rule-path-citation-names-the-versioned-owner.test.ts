@@ -80,7 +80,7 @@ const BASELINE: ReadonlyMap<string, string> = new Map([
   ['northstar-app.md', 'docs/program/northstar-app.md — 14 citations, deferred to its own change'],
 ])
 
-describe('a rule path citation names the versioned owner (B-285)', () => {
+describe('a rule path citation names the versioned owner', () => {
   const owners = versionedOwners()
 
   it('test_the_versioned_owner_set_was_found', () => {

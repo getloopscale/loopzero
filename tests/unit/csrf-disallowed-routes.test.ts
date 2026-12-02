@@ -72,7 +72,7 @@ describe('matchDisallowed — pattern matching', () => {
    * (because lastIndex was moved past the match position by call #1).
    * The matcher MUST reset lastIndex before each test.
    */
-  it('EC-5: Given RegExp with /g flag, When matched against same path 3 times, Then all 3 match', () => {
+  it('Given RegExp with /g flag, When matched against same path 3 times, Then all 3 match', () => {
     const stickyPattern = /^\/api\/admin\/.*/g
     expect(matchDisallowed('/api/admin/x', [stickyPattern])).toBe(true)
     expect(matchDisallowed('/api/admin/x', [stickyPattern])).toBe(true)

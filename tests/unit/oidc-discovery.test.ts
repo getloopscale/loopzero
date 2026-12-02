@@ -19,7 +19,7 @@ const mockMetadata = {
   jwks_uri: 'https://provider.example/jwks.json',
 }
 
-describe('T7.4 — discoverOidcProvider', () => {
+describe('discoverOidcProvider', () => {
   let fetchSpy: any
 
   beforeEach(() => {
@@ -66,7 +66,7 @@ describe('T7.4 — discoverOidcProvider', () => {
     expect(fetchSpy).toHaveBeenCalledTimes(2)
   })
 
-  it('EC-7: rejects HTTP issuer (RFC 8414 §3 requires HTTPS in production)', async () => {
+  it('rejects HTTP issuer (RFC 8414 §3 requires HTTPS in production)', async () => {
     await expect(discoverOidcProvider('http://insecure.example')).rejects.toThrow(/HTTPS/i)
   })
 

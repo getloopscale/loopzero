@@ -34,7 +34,7 @@ afterEach(() => {
   rmSync(home, { recursive: true, force: true })
 })
 
-describe('B-005 — the consent store is created with private permissions', () => {
+describe('the consent store is created with private permissions', () => {
   it('test_writing_creates_a_0700_directory_and_a_0600_file', async () => {
     // The write path is the framework's `TrustStore` since the facade landed, so the file to inspect
     // is the one it owns. The PROPERTY is unchanged and still asserted here rather than delegated:
@@ -61,7 +61,7 @@ describe('B-005 — the consent store is created with private permissions', () =
   })
 })
 
-describe('B-005 — reading refuses an unsafe store', () => {
+describe('reading refuses an unsafe store', () => {
   it('test_a_group_or_world_writable_store_is_refused', () => {
     mkdirSync(join(home, '.loopzero'), { recursive: true })
     writeFileSync(store, JSON.stringify({ trusted: [home] }), { mode: 0o600 })

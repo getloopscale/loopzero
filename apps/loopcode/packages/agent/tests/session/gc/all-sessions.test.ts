@@ -43,7 +43,7 @@ function options(overrides: Partial<Parameters<typeof planSessionGCAllProjects>[
   } as Parameters<typeof planSessionGCAllProjects>[0]
 }
 
-describe('B-003 — the plan phase consults the writer lease', () => {
+describe('the plan phase consults the writer lease', () => {
   it('test_a_stale_transcript_with_no_live_writer_is_collectable', async () => {
     // Anti-vacuity floor: if nothing were ever planned, the test below would pass for free.
     const plan = await planSessionGCAllProjects(options())
@@ -72,7 +72,7 @@ describe('B-003 — the plan phase consults the writer lease', () => {
   })
 })
 
-describe('#1911 — only the SDK’s own temp files are collectable', () => {
+describe('only the SDK’s own temp files are collectable', () => {
   it('test_a_foreign_old_tmp_file_is_not_a_candidate_but_an_sdk_temp_file_is', async () => {
     const old = NOW - 60 * DAY
     const sdkTmp = 'abc.jsonl.1234.0123456789abcdef.tmp'

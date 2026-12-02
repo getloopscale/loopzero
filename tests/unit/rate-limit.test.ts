@@ -103,7 +103,7 @@ describe('Rate Limiter', () => {
     expect(check(noIpReq).limited).toBe(true)
   })
 
-  it('should clean up expired entries periodically (EC-1)', () => {
+  it('should clean up expired entries periodically', () => {
     const check = createRateLimiter({ windowMs: 1, max: 1000 })
 
     // Create 1000+ unique IP entries

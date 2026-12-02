@@ -977,6 +977,23 @@ pnpm --filter loopclaw run build:web
 LOOPCLAW_BUNDLE=1 pnpm --filter loopclaw exec vitest run tests/webchat
 ```
 
+### Talk mode
+
+`LOOPCLAW_TALK=on` adds a microphone button to the WebChat (it needs `LOOPCLAW_WEBCHAT_TOKEN`). The
+browser streams the microphone to the server, which ends an utterance after a pause of
+`LOOPCLAW_TALK_SILENCE_MS` (700 ms by default), transcribes it, runs the turn on the same chat as
+typed messages, and plays the spoken answer. Speaking while an answer is being prepared or played
+abandons it. `LOOPCLAW_TALK_WAKE_WORDS="hey loopzero"` makes a sleeping session answer only speech
+that starts with one of the phrases; after an answer it stays awake for 30 seconds.
+
+Speech goes through an OpenAI-compatible API, OpenRouter by default (`LOOPCLAW_TALK_BASE_URL`,
+`LOOPCLAW_TALK_API_KEY`, else `OPENROUTER_API_KEY`), with `openai/gpt-4o-mini-transcribe` for
+transcription and `hexgrad/kokoro-82m` (voice `af_heart`) for speech
+(`LOOPCLAW_TALK_TRANSCRIPTION_MODEL`, `LOOPCLAW_TALK_SPEECH_MODEL`, `LOOPCLAW_TALK_VOICE`). A chat
+model used as the transcriber may answer a spoken question instead of writing it down, so pick a
+speech-to-text model. The wake phrase is matched on the transcript: every utterance is sent to the
+speech API before it is checked. Only the WebChat captures audio; the desktop app and phones do not.
+
 ### Agent to agent (A2A)
 
 With `LOOPCLAW_A2A_TOKEN` set, LoopClaw answers A2A JSON-RPC `message/send` at `POST /a2a` with

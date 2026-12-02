@@ -44,7 +44,7 @@ const sendOpts = (abortSignal?: AbortSignal) => ({
   abortSignal,
 })
 
-describe('HttpTransport (M41)', () => {
+describe('HttpTransport', () => {
   it('test_sendMessages_yields_uimessagechunks_from_sse', async () => {
     const fetchImpl = vi.fn(async () =>
       sseResponse([

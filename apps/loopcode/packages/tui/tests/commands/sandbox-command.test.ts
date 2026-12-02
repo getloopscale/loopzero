@@ -18,7 +18,7 @@ beforeEach(() => {
   clearArmed()
 })
 
-describe('B-076 — parseSandboxMode', () => {
+describe('parseSandboxMode', () => {
   it('test_accepts_the_three_modes', () => {
     expect(parseSandboxMode('read-only')).toBe('read-only')
     expect(parseSandboxMode(' WORKSPACE-WRITE ')).toBe('workspace-write')
@@ -31,7 +31,7 @@ describe('B-076 — parseSandboxMode', () => {
   })
 })
 
-describe('B-076 — isLoosening', () => {
+describe('isLoosening', () => {
   it('test_moving_up_the_scale_loosens', () => {
     expect(isLoosening('read-only', 'workspace-write')).toBe(true)
     expect(isLoosening('workspace-write', 'danger-full-access')).toBe(true)
@@ -44,7 +44,7 @@ describe('B-076 — isLoosening', () => {
   })
 })
 
-describe('B-076 — the arming latch', () => {
+describe('the arming latch', () => {
   it('test_taking_the_armed_mode_consumes_it', () => {
     // Single-use: a confirmation must not be replayable.
     armLoosening('danger-full-access')

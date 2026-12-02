@@ -57,7 +57,7 @@ const route: ServerRouteNode = {
   paramNames: [],
 }
 
-describe('executeRoute hands the handler a Web Request (ADR-0028 R3a)', () => {
+describe('executeRoute hands the handler a Web Request', () => {
   it('ctx.request is a Web Request — .headers.get / .url / .method work in the Node path', async () => {
     let captured: Request | undefined
     const loader = async () => ({
@@ -91,7 +91,7 @@ describe('executeRoute hands the handler a Web Request (ADR-0028 R3a)', () => {
 
   // #119 — plugin hooks must ALSO see a Web Request in the Node path, so a plugin's
   // `ctx.request.headers.get(...)` is portable across `loopzero dev`/`start` (Node) and edge adapters.
-  it('plugin onRequest hooks receive a Web Request as ctx.request (#119)', async () => {
+  it('plugin onRequest hooks receive a Web Request as ctx.request', async () => {
     let captured: PluginContext['request'] | undefined
     const runner = new PluginRunner()
     await runner.register({

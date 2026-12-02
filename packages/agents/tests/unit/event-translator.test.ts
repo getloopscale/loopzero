@@ -27,7 +27,7 @@ function legacyShape(msg: SdkMessage, extra: Record<string, unknown>): SdkMessag
   return Object.assign({}, msg, extra)
 }
 
-describe('translateSdkEvent — real SDKMessage shapes (NF-1)', () => {
+describe('translateSdkEvent — real SDKMessage shapes', () => {
   it('test_assistant_text_from_message_content — reads msg.message.content, not msg.content', () => {
     // Real SDKAssistantMessage (messages.ts:58): content is at msg.message.content
     const events = translateSdkEvent(
@@ -150,7 +150,7 @@ describe('translateSdkEvent — real SDKMessage shapes (NF-1)', () => {
     ).toEqual([{ type: 'tool_call', callId: 'c1', toolName: 'glob', input: { p: '*' } }])
   })
 
-  it('test_running_tool_call_surfaces_args_as_input — real SDK field is msg.args (loopzero#58)', () => {
+  it('test_running_tool_call_surfaces_args_as_input — real SDK field is msg.args', () => {
     // loopzero#58: the real SDKToolUseMessage carries the tool args in `args`
     // (run-D22b53SU.d.ts:486; live TC-DIAG confirmed `args={"command":...}`),
     // NOT `input`/`arguments`. Reading the wrong field surfaced an empty card.
@@ -172,7 +172,7 @@ describe('translateSdkEvent — real SDKMessage shapes (NF-1)', () => {
     ])
   })
 
-  it('test_running_tool_call_args_takes_precedence_over_legacy_fields — args wins (loopzero#58)', () => {
+  it('test_running_tool_call_args_takes_precedence_over_legacy_fields — args wins', () => {
     expect(
       translateSdkEvent(
         legacyShape(
@@ -192,7 +192,7 @@ describe('translateSdkEvent — real SDKMessage shapes (NF-1)', () => {
     ).toEqual([{ type: 'tool_call', callId: 'c1', toolName: 'shell_exec', input: { a: 1 } }])
   })
 
-  it('test_running_tool_call_absent_args_is_empty_object — defensive default, no throw (loopzero#58)', () => {
+  it('test_running_tool_call_absent_args_is_empty_object — defensive default, no throw', () => {
     expect(
       translateSdkEvent(
         {
@@ -208,7 +208,7 @@ describe('translateSdkEvent — real SDKMessage shapes (NF-1)', () => {
     ).toEqual([{ type: 'tool_call', callId: 'c1', toolName: 'shell_exec', input: {} }])
   })
 
-  it('test_running_tool_call_nonobject_args_passthrough — primitive args pass through, no throw (loopzero#58 failure-scenario)', () => {
+  it('test_running_tool_call_nonobject_args_passthrough — primitive args pass through, no throw', () => {
     // Failure scenario (plan): a non-object `args` (e.g. a raw string) must pass through
     // as-is (?? only short-circuits on nullish) — no throw; downstream coerces.
     expect(
@@ -274,7 +274,7 @@ describe('translateSdkEvent — real SDKMessage shapes (NF-1)', () => {
 // #44 — real-time onDelta InteractionUpdate → StreamEvent mapping (chronological ordering fix).
 // Shapes verified against loopzero-sdk/packages/sdk/src/types/updates.ts:
 //   text-delta {text}, thinking-delta {text}, tool-call-started/completed {callId, toolCall:{callId,name,args?,result?}, modelCallId}.
-describe('translateInteractionUpdate — real-time InteractionUpdate shapes (#44)', () => {
+describe('translateInteractionUpdate — real-time InteractionUpdate shapes', () => {
   it('test_translate_text_delta_emits_text_delta', () => {
     expect(translateInteractionUpdate({ type: 'text-delta', text: 'hi' })).toEqual([
       { type: 'text_delta', content: 'hi' },
@@ -431,7 +431,7 @@ describe('translateInteractionUpdate — real-time InteractionUpdate shapes (#44
 // (`request` = a pending approval, `task` = a milestone, `ShellOutputDelta` = live shell output).
 // The second case is what the fail-loud rule forbids: an approval signal vanishing without a trace
 // is indistinguishable from "there was no signal".
-describe('unknown events warn instead of vanishing (#141)', () => {
+describe('unknown events warn instead of vanishing', () => {
   let warnings: string[]
   let spy: ReturnType<typeof vi.spyOn>
 

@@ -85,7 +85,7 @@ async function serve(guardrails: readonly Guardrail[]) {
   return factory('session-1')
 }
 
-describe('loopzero#139 — the served handle applies input guardrails', () => {
+describe('the served handle applies input guardrails', () => {
   it('test_a_blocking_input_guard_stops_the_send_from_reaching_the_sdk', async () => {
     h.prompts.length = 0
     const guard: Guardrail = {
@@ -125,7 +125,7 @@ describe('loopzero#139 — the served handle applies input guardrails', () => {
   })
 })
 
-describe('loopzero#139 — the served handle applies output guardrails', () => {
+describe('the served handle applies output guardrails', () => {
   it('test_a_blocking_output_guard_rejects_the_reply', async () => {
     h.reply = 'here is the secret'
     const guard: Guardrail = {

@@ -160,7 +160,7 @@ describe('generateClientDts', () => {
     expect(out).toContain("import('../server/routes/posts')")
   })
 
-  it('EC-2: keeps a kebab-case segment literal, as a bracket key', () => {
+  it('keeps a kebab-case segment literal, as a bracket key', () => {
     const out = generateClientDts({
       manifest: mkManifest([
         {
@@ -181,7 +181,7 @@ describe('generateClientDts', () => {
     expect(out).not.toContain('userProfiles:')
   })
 
-  it('EC-2: unsafe segments (digit-leading) emit as bracket-access key', () => {
+  it('unsafe segments (digit-leading) emit as bracket-access key', () => {
     const out = generateClientDts({
       manifest: mkManifest([
         { filePath: 'routes/2fa.ts', routePath: '/api/2fa', paramNames: [], methods: ['POST'] },
@@ -192,7 +192,7 @@ describe('generateClientDts', () => {
     expect(out).toMatch(/'2fa':/)
   })
 
-  it('EC-3: collision method vs sub-namespace renames sub-namespace with `_` suffix', () => {
+  it('collision method vs sub-namespace renames sub-namespace with `_` suffix', () => {
     const out = generateClientDts({
       manifest: mkManifest([
         // GET /api/posts — declares method `get`
@@ -213,7 +213,7 @@ describe('generateClientDts', () => {
     expect(out).toMatch(/posts:[\s\S]*get:/)
   })
 
-  it('EC-8: Windows path separators are normalized in import paths', () => {
+  it('Windows path separators are normalized in import paths', () => {
     const out = generateClientDts({
       manifest: mkManifest([
         {

@@ -78,7 +78,7 @@ describe('TrustStore — a decision that survives the process', () => {
   })
 })
 
-describe('postureFor — the M68 TrustDecision, now persisted', () => {
+describe('postureFor — the TrustDecision, now persisted', () => {
   it('test_a_trusted_directory_grants_the_capability', async () => {
     const store = new TrustStore(file)
     await store.trust(DECISION)

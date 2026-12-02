@@ -43,7 +43,7 @@ function expiredStore(): RateLimitStore {
   }
 }
 
-describe('the two limiters answer alike (B-260)', () => {
+describe('the two limiters answer alike', () => {
   const config = { windowMs: 60_000, max: 2 }
 
   it('test_the_sync_path_emits_reset_when_it_refuses', () => {

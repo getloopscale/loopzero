@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { DEFAULT_PRUNE_TOOL_RESULT_ROUNDS, pruneToolResultRounds, untrustedContentSendOptions } from '../src/agent/untrusted-content.js'
 
-describe('pruneToolResults send option (OC-54)', () => {
+describe('pruneToolResults send option', () => {
   it('defaults the round count and honours the environment', () => {
     expect(pruneToolResultRounds({})).toBe(DEFAULT_PRUNE_TOOL_RESULT_ROUNDS)
     expect(pruneToolResultRounds({ LOOPCLAW_PRUNE_TOOL_RESULT_ROUNDS: '2' })).toBe(2)

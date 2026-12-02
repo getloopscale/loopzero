@@ -267,7 +267,7 @@ describe('the stored foreign import', () => {
     expect(refusal(() => readImport(stateDir)).message).toContain(skill)
   })
 
-  it('restores a lone import.previous-* when import is absent, in writeImport and readImport (EC-4)', () => {
+  it('restores a lone import.previous-* when import is absent, in writeImport and readImport', () => {
     writeImport(stateDir, setupWith({}), { now })
     renameSync(join(stateDir, 'import'), join(stateDir, 'import.previous-999'))
 
@@ -350,7 +350,7 @@ describe('the stored foreign import', () => {
     ])
   })
 
-  it('writes an import into a state directory it creates at 0700 (EC-5)', () => {
+  it('writes an import into a state directory it creates at 0700', () => {
     const nested = join(dir, 'a', 'b', 'state')
 
     writeImport(nested, setupWith({}), { now })
@@ -367,7 +367,7 @@ describe('the stored foreign import', () => {
     expect(error.message).toContain('ENOTDIR')
   })
 
-  it('stages an empty mcpServers map so a setup with no server reads back (EC-6)', () => {
+  it('stages an empty mcpServers map so a setup with no server reads back', () => {
     writeImport(stateDir, setupWith({ mcpServers: {}, skills: [] }), { now })
 
     expect(JSON.parse(readFileSync(join(stateDir, 'import', '.mcp.json'), 'utf8'))).toEqual({
@@ -376,7 +376,7 @@ describe('the stored foreign import', () => {
     expect(readImport(stateDir)?.mcpServers).toEqual({})
   })
 
-  it('removes a stale import.previous-* beside a present import before staging (EC-4)', () => {
+  it('removes a stale import.previous-* beside a present import before staging', () => {
     writeImport(stateDir, setupWith({}), { now })
     mkdirSync(join(stateDir, 'import.previous-999'))
 

@@ -21,8 +21,8 @@ const TEMPLATE_CHAT = resolve(
 )
 const TEMPLATE_PKG = resolve(ROOT, 'packages/create-loopzero/templates/default/package.json.tmpl')
 
-describe('create-loopzero default template — agents/chat.ts shape (M3)', () => {
-  it('template agents/chat.ts default-exports the agent() builder (M31 builder-only API)', () => {
+describe('create-loopzero default template — agents/chat.ts shape', () => {
+  it('template agents/chat.ts default-exports the agent() builder', () => {
     const src = readFileSync(TEMPLATE_CHAT, 'utf-8')
     expect(src).toMatch(/export\s+default\s+AgentBuilder\.create\(\)/)
     expect(src).toMatch(/\.build\(\)/)
@@ -68,8 +68,8 @@ describe('create-loopzero default template — agents/chat.ts shape (M3)', () =>
   })
 })
 
-describe('create-loopzero default template — package.json.tmpl SDK dep (EC-7)', () => {
-  it('package.json.tmpl pins loopzero-sdk at or above the floor the framework declares (M6 EC-7)', () => {
+describe('create-loopzero default template — package.json.tmpl SDK dep', () => {
+  it('package.json.tmpl pins loopzero-sdk at or above the floor the framework declares', () => {
     // Defensive grep — JSON.parse would fail on the {{name}} placeholder.
     //
     // The guard was born in M6 freezing `^2.13`: `loopzero-agents@0.30.x` required the
@@ -159,7 +159,7 @@ const TEMPLATE_FRONTEND_SKILL = resolve(
  * `params` is real, but only on the GENERATED client, which knows the route tree. That is exactly
  * why the wrong example was plausible, and why the guard is per-API rather than a ban on the word.
  */
-describe('create-loopzero loopzero-frontend SKILL — the two clients are not the same API (#472)', () => {
+describe('create-loopzero loopzero-frontend SKILL — the two clients are not the same API', () => {
   function skill(): string {
     return readFileSync(TEMPLATE_FRONTEND_SKILL, 'utf-8')
   }
@@ -219,7 +219,7 @@ const TEMPLATE_CHAT_PAGE = resolve(
  * are asserted, because either alone re-creates a bug: a scrolling `<main>` without the chat's
  * container unpins the composer; the container without the scrolling `<main>` is the old defect.
  */
-describe('create-loopzero shell — an ordinary page scrolls without ceremony (#484)', () => {
+describe('create-loopzero shell — an ordinary page scrolls without ceremony', () => {
   it('<main> is a scroll container, with the min-h-0 that makes overflow work at all', () => {
     // `\s+[^>]` requires at least one attribute, so this matches the ELEMENT and not the bare
     // `<main>` the comment above it mentions in prose. The first draft matched the comment and
@@ -253,7 +253,7 @@ const TEMPLATE_README = resolve(ROOT, 'packages/create-loopzero/templates/defaul
  * hand-wrote ~600 lines of navigation, rows, filters, badges and empty states that already existed
  * in the packages already present (#471) — the components were there and nothing said so.
  */
-describe('create-loopzero — the installed components are findable (#471)', () => {
+describe('create-loopzero — the installed components are findable', () => {
   it('the UI skill points at the catalogue written for an agent to read', () => {
     expect(readFileSync(TEMPLATE_UI_SKILL, 'utf-8')).toMatch(/llms\.txt/)
   })

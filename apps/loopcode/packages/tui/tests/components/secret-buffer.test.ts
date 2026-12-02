@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 import { submittableSecret } from '../../src/components/secret-buffer.js'
 
-describe('B-047 — the submitted secret carries no pasted whitespace', () => {
+describe('the submitted secret carries no pasted whitespace', () => {
   it('test_an_ordinary_key_is_submitted_unchanged', () => {
     // Anti-vacuity floor: mangling every input would satisfy the assertions below.
     expect(submittableSecret('sk-ant-secret')).toBe('sk-ant-secret')

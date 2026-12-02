@@ -80,7 +80,7 @@ async function loadCompiled(absPath: string): Promise<Record<string, unknown>> {
   return (await import(pathToFileURL(absPath).href)) as Record<string, unknown>
 }
 
-describe('loopzero#123 — controllers survive build and serve in production', () => {
+describe('controllers survive build and serve in production', () => {
   beforeAll(() => {
     mkdirSync(join(SERVER_DIR, 'controllers'), { recursive: true })
     mkdirSync(DIST_DIR, { recursive: true })

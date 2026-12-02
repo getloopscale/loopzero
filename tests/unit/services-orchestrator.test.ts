@@ -22,7 +22,7 @@ function makeFakeChild(): ChildProcess {
   return ee
 }
 
-describe('T2.4 — orchestrateDev', () => {
+describe('orchestrateDev', () => {
   it('returns allHealthy=true and no spawns for empty services (Wave 1 BC)', async () => {
     const result = await orchestrateDev({
       cwd: '/tmp',

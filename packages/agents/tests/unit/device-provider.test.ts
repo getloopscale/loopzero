@@ -44,7 +44,7 @@ import {
  * that cannot authorize, detected only at runtime, in the middle of the user's login. It is exactly
  * the alternative M110's blueprint had already rejected in writing. The union bars it at the compiler.
  */
-describe('M111 — a provider with labelled methods', () => {
+describe('a provider with labelled methods', () => {
   let home: string
 
   const store = (): CredentialStoreConfig => ({

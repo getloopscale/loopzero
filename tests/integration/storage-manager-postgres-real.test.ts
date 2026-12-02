@@ -30,7 +30,7 @@ const pgModule = (await import(/* @vite-ignore */ 'pg' as string).catch(() => un
   | undefined
 
 describe.skipIf(!POSTGRES_URL || !pgModule)(
-  'usePostgres survives Postgres dropping an idle pooled connection (#1019)',
+  'usePostgres survives Postgres dropping an idle pooled connection',
   () => {
     let pool: RealPool
     let admin: RealPool

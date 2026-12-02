@@ -83,7 +83,7 @@ const insertKeyed = (id: string): Promise<unknown> =>
     [id],
   )
 
-describe('B-668 — the migrate idempotency oracle rejects a migrate() that is not idempotent', () => {
+describe('the migrate idempotency oracle rejects a migrate() that is not idempotent', () => {
   it('test_the_oracle_passes_on_the_current_backend', async () => {
     const backend = await migrated(new PostgresJobBackend({ pool, tableName: TABLE }))
     await assertMigrateIsIdempotent({ backend, pool, table: TABLE })

@@ -30,7 +30,7 @@ const ROUTES = [
   { filePath: 'server/routes/health.ts', routePath: '/api/health', methods: ['GET'] },
 ]
 
-describe('the generated Cloudflare Worker touches no filesystem (#369)', () => {
+describe('the generated Cloudflare Worker touches no filesystem', () => {
   it('test_it_does_not_scan_a_directory_at_runtime', () => {
     const entry = renderCloudflareWorkerEntry({ ssrStreaming: false, routes: ROUTES })
 

@@ -104,7 +104,7 @@ async function emit(): Promise<string> {
   })
 }
 
-describe('loopzero#124 — controller request types', () => {
+describe('controller request types', () => {
   beforeAll(() => {
     mkdirSync(CONTROLLERS_DIR, { recursive: true })
     mkdirSync(join(TEST_ROOT, '.loopzero'), { recursive: true })

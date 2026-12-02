@@ -52,7 +52,7 @@ function writeMemory(root: string, name: string, note: string): void {
   writeFileSync(join(root, '.claude', 'agent-memory', name, 'MEMORY.md'), note)
 }
 
-describe('#65 — roles are discovered in the operator root as well as the project', () => {
+describe('roles are discovered in the operator root as well as the project', () => {
   it('test_a_role_in_the_operator_root_is_found', async () => {
     writeRole(home, 'mine')
 

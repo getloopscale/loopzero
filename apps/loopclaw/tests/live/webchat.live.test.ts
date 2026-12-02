@@ -130,7 +130,7 @@ describe.skipIf(!LIVE)("WebChat against a real model", () => {
       .join("");
   }
 
-  it("/new starts the conversation afresh and /help lists the commands, neither through the model (OC-105)", { timeout: 240_000 }, async () => {
+  it("/new starts the conversation afresh and /help lists the commands, neither through the model", { timeout: 240_000 }, async () => {
     const client = new AgentClient(new HttpTransport({ api: `${base}${WEBCHAT_API}`, headers: webchatAgentOptions(TOKEN).headers }));
     const word = "QUOKKA-7731";
     await ask(client, `The codeword is ${word}. Reply with the single word: noted`);

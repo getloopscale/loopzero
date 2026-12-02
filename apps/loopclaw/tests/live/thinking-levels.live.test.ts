@@ -30,7 +30,7 @@ async function afterQuestion(sender: string, commands: readonly string[], env: R
   return sent.slice(commands.length)
 }
 
-describe.skipIf(!LIVE)('thinking levels against a real model (OC-48)', () => {
+describe.skipIf(!LIVE)('thinking levels against a real model', () => {
   it('a chat set to xhigh with reasoning on is sent the reasoning, then the answer', { timeout: 300_000 }, async () => {
     requireLiveModel()
     const messages = await afterQuestion('live-thinking-on', ['/think xhigh', '/reasoning on'])

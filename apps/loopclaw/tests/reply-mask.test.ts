@@ -211,7 +211,7 @@ describe('the /control and session event mask', () => {
     expect(occurrences(JSON.stringify(events), VALUES)).toBe(0)
   })
 
-  it('held text is released before a tool_call event, in order (EC-2)', () => {
+  it('held text is released before a tool_call event, in order', () => {
     const events: TurnEvent[] = []
     const mask = createAgentEventMask(VALUES, (event) => void events.push(event))
 
@@ -223,7 +223,7 @@ describe('the /control and session event mask', () => {
     expect(deltaText(events)).toBe(`reading ${SECRET.slice(0, HALF)}`)
   })
 
-  it('a value split across a delta, a tool_call and a delta is released as two fragments in order, and a value whole inside either text block holds 0 occurrences (EC-3)', () => {
+  it('a value split across a delta, a tool_call and a delta is released as two fragments in order, and a value whole inside either text block holds 0 occurrences', () => {
     const events: TurnEvent[] = []
     const mask = createAgentEventMask(VALUES, (event) => void events.push(event))
 
@@ -239,7 +239,7 @@ describe('the /control and session event mask', () => {
     expect(after).toBe(`${SECRET.slice(HALF)} and [redacted]`)
   })
 
-  it('a value nested two levels deep in a tool_call input is masked and the shape kept (EC-5)', () => {
+  it('a value nested two levels deep in a tool_call input is masked and the shape kept', () => {
     const events: TurnEvent[] = []
     const mask = createAgentEventMask(VALUES, (event) => void events.push(event))
 

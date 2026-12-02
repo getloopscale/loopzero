@@ -39,7 +39,7 @@ const BARE_PACKAGE_JSON = JSON.stringify(
   2,
 )
 
-describe('T4.1/T4.2 — scaffoldServices', () => {
+describe('scaffoldServices', () => {
   it('no-op when backends array is empty', () => {
     writeFileSync(join(tmp, 'loopzero.config.ts'), BARE_LOOPZERO_CONFIG)
     writeFileSync(join(tmp, 'package.json'), BARE_PACKAGE_JSON)
@@ -76,7 +76,7 @@ describe('T4.1/T4.2 — scaffoldServices', () => {
   })
 
   // EC-10: inject @hey-api/client-fetch
-  it('EC-10: --backend node injects @hey-api/client-fetch', () => {
+  it('--backend node injects @hey-api/client-fetch', () => {
     writeFileSync(join(tmp, 'loopzero.config.ts'), BARE_LOOPZERO_CONFIG)
     writeFileSync(join(tmp, 'package.json'), BARE_PACKAGE_JSON)
     scaffoldServices({ targetDir: tmp, projectName: 'app', backends: ['node'] })

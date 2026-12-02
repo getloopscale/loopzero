@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest'
 
 const VP = resolve(process.cwd(), 'packages/loopzero/src/vite-plugin/index.ts')
 
-describe('T3.3 — vite-plugin wires integrateUseLoopZeroUI', () => {
+describe('vite-plugin wires integrateUseLoopZeroUI', () => {
   it('imports integrateUseLoopZeroUI', () => {
     const src = readFileSync(VP, 'utf-8')
     expect(src).toMatch(/import\s+\{\s*integrateUseLoopZeroUI\s*\}\s+from\s+['"]\.\/integrate-ui/)

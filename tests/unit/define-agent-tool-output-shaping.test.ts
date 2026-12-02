@@ -16,7 +16,7 @@ import {
   defineAgentTool,
 } from '../../packages/loopzero/src/server/define/define-agent-tool.js'
 
-describe('getloopscale/loopzero#464 — a handler that returns an object', () => {
+describe('a handler that returns an object', () => {
   // It threw: "handler returned a non-string; provide toModelOutput to map it to a string". The
   // message was good and the moment was the worst available — the first time the MODEL calls the
   // tool, inside an agent run, with a provider key and tokens already spent. Returning an object is
@@ -77,7 +77,7 @@ describe('getloopscale/loopzero#464 — a handler that returns an object', () =>
   })
 })
 
-describe('M18 — toModelOutput', () => {
+describe('toModelOutput', () => {
   it('returns a string handler result unchanged when no toModelOutput (backward-compatible)', async () => {
     const tool = defineAgentTool({
       name: 'echo',
@@ -102,7 +102,7 @@ describe('M18 — toModelOutput', () => {
   })
 })
 
-describe('M18 — transform (display / transcript)', () => {
+describe('transform (display / transcript)', () => {
   it('formats a rich result differently per target via applyTransform', () => {
     const tool = defineAgentTool({
       name: 'weather',

@@ -103,7 +103,7 @@ async function waitForRemoved(dirs: ReadonlySet<string>): Promise<void> {
 }
 
 describe.skipIf(!LIVE)('the browser against a real model', () => {
-  it('a real model reads a value a page renders with JavaScript for OC-60', { timeout: 180_000 }, async () => {
+  it('a real model reads a value a page renders with JavaScript', { timeout: 180_000 }, async () => {
     const value = `tok-${randomBytes(6).toString('hex')}`
     const page = await renderedPage(value)
     // The discrimination against web_fetch: the token exists only after the script runs.

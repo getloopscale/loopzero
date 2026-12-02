@@ -26,7 +26,7 @@ afterEach(() => {
   rmSync(dir, { recursive: true, force: true })
 })
 
-describe('B-051 — the typed-error contract holds on every path', () => {
+describe('the typed-error contract holds on every path', () => {
   it('test_a_readable_image_is_attached', () => {
     // Anti-vacuity floor: throwing on everything would satisfy the assertions below.
     const path = join(dir, 'a.png')

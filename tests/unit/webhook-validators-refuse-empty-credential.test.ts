@@ -184,7 +184,7 @@ const UNUSABLE: ReadonlyArray<{
   },
 ]
 
-describe('a validator with no usable secret refuses (#594)', () => {
+describe('a validator with no usable secret refuses', () => {
   for (const { name, build, request, reason } of UNUSABLE) {
     it(`${name} refuses with a reason naming the option`, async () => {
       // `await` on the call rather than `.resolves` on it: `VerifyFn` is sync-or-async by
@@ -208,7 +208,7 @@ describe('a validator with no usable secret refuses (#594)', () => {
   })
 })
 
-describe('whatsappSubscribe refuses an empty verifyToken (#594)', () => {
+describe('whatsappSubscribe refuses an empty verifyToken', () => {
   const handshake = (token: string): Request =>
     new Request(
       `https://app.test/api/agents/a/channels/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=${token}&hub.challenge=1234`,
@@ -234,7 +234,7 @@ describe('whatsappSubscribe refuses an empty verifyToken (#594)', () => {
   })
 })
 
-describe('a configured validator is unaffected (#594)', () => {
+describe('a configured validator is unaffected', () => {
   const CONFIGURED = 'fixture-only-not-a-real-credential'
 
   it('line still accepts a correctly signed delivery', async () => {

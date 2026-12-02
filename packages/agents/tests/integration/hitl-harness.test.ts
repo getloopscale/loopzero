@@ -189,7 +189,7 @@ async function runWithDecision(approved: boolean) {
   return chunks
 }
 
-describe('HITL harness E2E (M4 / DoD-3)', () => {
+describe('HITL harness E2E', () => {
   it('test_e2e_hitl_pause_approve_runs_tool_then_done', async () => {
     const chunks = await runWithDecision(true)
 

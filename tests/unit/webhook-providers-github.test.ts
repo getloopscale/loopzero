@@ -18,7 +18,7 @@ function makeReq(opts: { body?: string; headers?: HeadersInit } = {}): Request {
 // Test-only fixture; no network call, no real key.
 const SECRET = 'fixture-only-not-a-github-key'
 
-describe('github webhook verifier (T4.3)', () => {
+describe('github webhook verifier', () => {
   it('returns ok:true for valid signature', async () => {
     const body = '{"action":"opened"}'
     const verify = github({ secret: SECRET })

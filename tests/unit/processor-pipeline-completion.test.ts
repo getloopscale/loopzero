@@ -36,7 +36,7 @@ function fakePluginCtx() {
   }
 }
 
-describe('M19 — processInput (pre_user_send)', () => {
+describe('processInput (pre_user_send)', () => {
   it('registers a pre_user_send handler only when processInput is provided', () => {
     const withOut = fakePluginCtx()
     createToolHooksPlugin({}).register(withOut)
@@ -79,7 +79,7 @@ describe('M19 — processInput (pre_user_send)', () => {
     expect(result).toBeUndefined()
   })
 
-  it('composes with the M10 tool hooks (both registered)', () => {
+  it('composes with the tool hooks (both registered)', () => {
     const ctx = fakePluginCtx()
     createToolHooksPlugin({
       processInput: () => 'c',
@@ -90,7 +90,7 @@ describe('M19 — processInput (pre_user_send)', () => {
   })
 })
 
-describe('M19 — processApiError (sibling factory)', () => {
+describe('processApiError (sibling factory)', () => {
   it('retries when the handler returns { retry: true }, up to the attempt the handler stops', async () => {
     let attempts = 0
     const run = vi.fn(async () => {

@@ -4,7 +4,7 @@
 import { describe, it, expect } from 'vitest'
 import { loopZeroConfigSchema } from '../../packages/loopzero/src/config/schema.js'
 
-describe('agents.registry config schema (T6.1)', () => {
+describe('agents.registry config schema', () => {
   it('test_config_accepts_valid_agents_registry', () => {
     const result = loopZeroConfigSchema.safeParse({
       agents: { registry: { maxAgents: 50, idleTimeoutMs: 600_000 } },

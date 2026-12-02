@@ -24,7 +24,7 @@ function drive(steps: readonly (number | undefined)[], window = 100): string[] {
   return seen
 }
 
-describe('B-080 — useContextWarning', () => {
+describe('useContextWarning', () => {
   it('test_it_says_nothing_while_there_is_room', () => {
     expect(drive([0, 10, 40])).toEqual([])
   })

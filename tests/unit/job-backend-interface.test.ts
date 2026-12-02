@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 
 import { NonRetryableError } from '../../packages/loopzero/src/server/jobs/job-backend.js'
 
-describe('NonRetryableError (T2.1)', () => {
+describe('NonRetryableError', () => {
   it('is constructible with a message', () => {
     const err = new NonRetryableError('do not retry')
     expect(err.message).toBe('do not retry')

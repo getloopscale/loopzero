@@ -47,7 +47,7 @@ function recordingStore(initial = 0): RateLimitStore & { calls: string[] } {
   }
 }
 
-describe('a durable limiter awaits the store it was given (B-257, ADR 0018)', () => {
+describe('a durable limiter awaits the store it was given (ADR 0018)', () => {
   it('test_it_awaits_incr_rather_than_refusing_a_non_in_memory_store', async () => {
     const store = recordingStore()
     const check = createDurableRateLimiterWeb({ windowMs: 60_000, max: 3 }, { store })

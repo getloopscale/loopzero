@@ -30,7 +30,7 @@ function split(mainText: string, parts: Readonly<Record<string, string>>) {
   return { h, dir, path }
 }
 
-describe('a configuration split over included files (OC-93)', () => {
+describe('a configuration split over included files', () => {
   it('loads the model from an included file and lists the included files', () => {
     const { dir, path } = split('include "conf.d/model.env"\nLOOPCLAW_PORT="0"\n', {
       'model.env': `LOOPCLAW_MODEL="m-included"\nLOOPZERO_API_KEY="${KEY}"\ninclude "thinking.env"\n`,

@@ -66,7 +66,7 @@ describe('an app that declares plugins reaches the deployed entry', () => {
   })
 })
 
-describe('serialization is a literal, not an import (getloopscale/loopzero#425)', () => {
+describe('serialization is a literal, not an import', () => {
   it('test_superjson_is_resolved_from_the_selector_the_config_declares', () => {
     const fragment = deployedRuntimeConfigFragment({ serialization: 'superjson' })
 

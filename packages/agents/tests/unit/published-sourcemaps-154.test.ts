@@ -36,7 +36,7 @@ function sourcemaps(): { name: string; map: { sources?: string[]; sourcesContent
     }))
 }
 
-describe('loopzero#154 — published sourcemaps', () => {
+describe('published sourcemaps', () => {
   it('test_the_build_exists — without dist this file measures nothing', () => {
     // Anti-vacuity floor. Every assertion below iterates over the maps found in `dist`; with no
     // build there are zero maps, every loop passes trivially, and the gate reports green while

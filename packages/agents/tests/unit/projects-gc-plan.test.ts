@@ -509,7 +509,7 @@ function defaultFs(): ProjectsGCFs {
   }
 }
 
-describe('planProjectsGC — an unreadable last-session pointer (#2896)', () => {
+describe('planProjectsGC — an unreadable last-session pointer', () => {
   it('keeps the project whole and says why, though the collector seam read the pointer', async () => {
     const older = transcript('older', 100)
     transcript('newer', 1)

@@ -103,7 +103,7 @@ describe('the composed voice call route', () => {
     expect(body).toContain('<Gather')
   })
 
-  it('a caller who asks what time it is gets a spoken answer for OC-15', async () => {
+  it('a caller who asks what time it is gets a spoken answer', async () => {
     const { router, sent } = app('It is twelve noon.')
     const body = await (await router(post({ ...CALL, SpeechResult: 'what time is it' }))).text()
     expect(sent).toEqual(['what time is it'])

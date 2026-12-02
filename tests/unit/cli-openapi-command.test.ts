@@ -16,7 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const CLI_INDEX = resolve(__dirname, '../../packages/loopzero/src/cli/index.ts')
 
-describe('T2.3 — cli/index.ts registers `openapi` command', () => {
+describe('cli/index.ts registers `openapi` command', () => {
   it('registers the `openapi` command with cac', () => {
     const src = readFileSync(CLI_INDEX, 'utf-8')
     // Allow whitespace/newlines after `.command(` (long descriptions wrap).
@@ -29,7 +29,7 @@ describe('T2.3 — cli/index.ts registers `openapi` command', () => {
     expect(src).toMatch(/openapiCommand/)
   })
 
-  it('supports --dry-run flag per EC-3 (validate without writing)', () => {
+  it('supports --dry-run flag (validate without writing)', () => {
     const src = readFileSync(CLI_INDEX, 'utf-8')
     expect(src).toMatch(/--dry-run/)
   })
@@ -46,7 +46,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('T2.3 — openapiCommand (live)', () => {
+describe('openapiCommand (live)', () => {
   it('exits non-zero with informative error when loopzero.config.ts is absent (default openapi=undefined)', async () => {
     const { openapiCommand } = await import('../../packages/loopzero/src/cli/commands/openapi.js')
     // No loopzero.config.ts → defaults to openapi undefined → command must
@@ -86,7 +86,7 @@ describe('T2.3 — openapiCommand (live)', () => {
     expect(doc.info.title).toBe('Fixture')
   })
 
-  it('--dry-run prints to stdout without writing (EC-3)', async () => {
+  it('--dry-run prints to stdout without writing', async () => {
     mkdirSync(join(tmpDir, 'server', 'routes'), { recursive: true })
     writeFileSync(
       join(tmpDir, 'loopzero.config.ts'),

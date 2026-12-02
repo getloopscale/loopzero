@@ -163,7 +163,7 @@ function attributeOf(span: ExportedSpan, key: string): Record<string, unknown> |
   return span.attributes.find((a) => a.key === key)?.value
 }
 
-describe('the exported run span answers what the run cost (B-019)', () => {
+describe('the exported run span answers what the run cost', () => {
   it('test_the_model_reaches_the_collector_under_the_otel_genai_attribute', async () => {
     const run = await runSpanFor(MODEL)
 

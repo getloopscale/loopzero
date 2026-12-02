@@ -69,7 +69,7 @@ function emptyToolCallsContinueFactory(): RoundStreamFactory {
   })
 }
 
-describe('loopzero#53 — no_progress keys on tool-calls only (ignores narration drift)', () => {
+describe('no_progress keys on tool-calls only (ignores narration drift)', () => {
   it('fires no_progress on identical tool-calls despite drifting assistant text', async () => {
     const loop = resolveLoopStrategy('plan-act-reflect', 5)
     const result = await runReflectiveLoop(sameToolDriftingTextFactory(), 'task', 's', {

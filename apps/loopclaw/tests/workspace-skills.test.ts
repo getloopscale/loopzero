@@ -35,7 +35,7 @@ async function readBody(options: { tools?: Array<{ name: string; handler: (...a:
   return JSON.stringify(await (tool?.handler as (input: unknown, ctx: unknown) => unknown)({ name }, {}))
 }
 
-describe('workspace skills (OC-70)', () => {
+describe('workspace skills', () => {
   it('offers workspace and user skills with a skill_read that returns the body, no import', async () => {
     const workspace = tmp()
     const home = tmp()
@@ -85,7 +85,7 @@ describe('workspace skills (OC-70)', () => {
   })
 })
 
-describe('custodian skills (OC-137)', () => {
+describe('custodian skills', () => {
   it('are offered to the /control agent only, not to a chat agent', async () => {
     const env = { LOOPCLAW_MODEL: 'm', OPENROUTER_API_KEY: 'k', HOME: tmp() }
     let seen: { skills?: { inline: Array<{ name: string }> } } = {}
@@ -105,7 +105,7 @@ describe('custodian skills (OC-137)', () => {
   })
 })
 
-describe('bundled skills (OC-74)', () => {
+describe('bundled skills', () => {
   it('offers the bundled skills to a chat agent, and skill_read returns the body', async () => {
     const env = { LOOPCLAW_MODEL: 'm', OPENROUTER_API_KEY: 'k', HOME: tmp() }
     const options = agentOptionsFor(env)

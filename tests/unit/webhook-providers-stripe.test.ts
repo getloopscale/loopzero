@@ -18,7 +18,7 @@ function makeReq(opts: { body?: string; headers?: HeadersInit } = {}): Request {
 // Test-only fixture; no network call, no real key.
 const SECRET = 'fixture-only-not-a-stripe-key'
 
-describe('stripe webhook verifier (T4.2)', () => {
+describe('stripe webhook verifier', () => {
   it('returns ok:true for valid signature within tolerance', async () => {
     const body = '{"id":"evt_1"}'
     const ts = Math.floor(Date.now() / 1000)

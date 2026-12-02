@@ -25,7 +25,7 @@ async function collect(stream: ReadableStream<UIMessageChunk>): Promise<UIMessag
   return out
 }
 
-describe('HttpTransport ↔ M37 reconnect (integration, M41)', () => {
+describe('HttpTransport ↔ durable run-stream reconnect (integration)', () => {
   it('captures the run id from the POST and reconnect replays the real cached frames', async () => {
     const cache = createInMemoryRunEventCache()
     const RUN_ID = 'run-int-1'

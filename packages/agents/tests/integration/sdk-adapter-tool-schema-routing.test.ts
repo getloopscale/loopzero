@@ -38,7 +38,7 @@ async function drain(compiled: CompiledAgentOptions): Promise<void> {
   }
 }
 
-describe('buildSdkTools routes by inputSchema shape (M6 dogfood fix)', () => {
+describe('buildSdkTools routes by inputSchema shape', () => {
   beforeEach(() => {
     h.captured = null
   })

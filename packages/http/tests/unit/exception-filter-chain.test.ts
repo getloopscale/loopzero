@@ -18,7 +18,7 @@ const isVitest = typeof process !== 'undefined' && !!process.env.VITEST
 
 const fakeReq = new Request('http://localhost/test')
 
-describe.skipIf(!isVitest)('T2.2 — Exception filter chain', () => {
+describe.skipIf(!isVitest)('Exception filter chain', () => {
   it('test_filter_catches_matching_exception', async () => {
     const log: string[] = []
 

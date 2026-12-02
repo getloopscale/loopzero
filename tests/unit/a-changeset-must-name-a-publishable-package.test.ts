@@ -430,7 +430,7 @@ describe('this repository passes its own check', () => {
   })
 })
 
-describe('a major on a 0.x package is refused (#2471)', () => {
+describe('a major on a 0.x package is refused', () => {
   it('test_a_major_on_a_zero_x_package_is_refused_with_the_remedy', () => {
     const out = run(fixture({ changesets: { 'z.md': changeset("'zero-pkg': major") } }))
 

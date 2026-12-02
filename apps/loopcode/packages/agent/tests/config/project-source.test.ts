@@ -25,7 +25,7 @@ const allows = (over: Partial<{ subagents: boolean; hooks: boolean }> = {}) => (
   ...over,
 })
 
-describe('B-008 — the project source requires every capability it enables', () => {
+describe('the project source requires every capability it enables', () => {
   it('test_allowed_when_both_subagents_and_hooks_are_trusted', () => {
     // Anti-vacuity floor: refusing always would satisfy the assertions below.
     expect(projectSourceAllowed(allows())).toBe(true)

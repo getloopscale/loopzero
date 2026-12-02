@@ -56,7 +56,7 @@ function group(steps: readonly string[]): Promise<string[]> {
 
 const say = (word: string): string => `Reply with the single word: ${word}`
 
-describe.skipIf(!LIVE)('group activation outside Telegram against a real model (OC-20)', () => {
+describe.skipIf(!LIVE)('group activation outside Telegram against a real model', () => {
   it('a slack group is answered on a mention, on every message after /activation always, and on a mention again after /activation mention', { timeout: 400_000 }, async () => {
     requireLiveModel()
     // A message that gets no answer is followed by one that does: the group's turns run in order,

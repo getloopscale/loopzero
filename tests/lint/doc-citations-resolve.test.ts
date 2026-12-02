@@ -44,7 +44,7 @@ function makeRepo(): string {
   return mkdtempSync(join(tmpdir(), 'loopzero-doc-citations-'))
 }
 
-describe('doc citation extraction (loopzero#193)', () => {
+describe('doc citation extraction', () => {
   it('finds a path citation and records the line it was written on', () => {
     const found = extractCitations(
       'prose\nsee `packages/loopzero/src/a.ts:42` for detail\n',
@@ -84,7 +84,7 @@ describe('doc citation extraction (loopzero#193)', () => {
   })
 })
 
-describe('doc citation classification (loopzero#193)', () => {
+describe('doc citation classification', () => {
   it('accepts a citation whose file exists and whose line is inside it', () => {
     const root = makeRepo()
     try {
@@ -118,7 +118,7 @@ describe('doc citation classification (loopzero#193)', () => {
   })
 })
 
-describe('doc collection (loopzero#193)', () => {
+describe('doc collection', () => {
   it('collects living documents and skips the changelog and vendored trees', () => {
     const root = makeRepo()
     try {

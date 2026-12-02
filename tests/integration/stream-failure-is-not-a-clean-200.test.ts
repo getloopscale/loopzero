@@ -71,7 +71,7 @@ function nodeResponseSpy() {
 
 const REQ = { method: 'GET', url: '/api/test', headers: {} } as unknown as IncomingMessage
 
-describe('a stream that fails mid-body ends abnormally (#391)', () => {
+describe('a stream that fails mid-body ends abnormally', () => {
   it('destroys the Node response instead of ending it cleanly', async () => {
     const { res, state } = nodeResponseSpy()
 

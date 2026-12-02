@@ -42,7 +42,7 @@ const CTX = (name: string): PreToolCallContext => ({
   runId: 'r1',
 })
 
-describe('createHitlPlugin (M4)', () => {
+describe('createHitlPlugin', () => {
   it('test_passes_through_non_gated_tool_untouched', async () => {
     const emit = vi.fn()
     const handler = captureHandler({

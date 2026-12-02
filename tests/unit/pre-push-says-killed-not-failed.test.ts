@@ -220,7 +220,7 @@ describe('pre-push reports a killed stage as killed', () => {
  * Nothing at commit time can close that, because the bypass is the commit-time mechanism itself.
  * So the gate lives in `pre-push`, and these pin it there.
  */
-describe('the pre-push hook checks formatting, and checks it first (B-241)', () => {
+describe('the pre-push hook checks formatting, and checks it first', () => {
   const source = (): string => readFileSync(HOOK, 'utf8')
 
   it('test_format_check_is_one_of_the_stages', () => {

@@ -101,7 +101,7 @@ describe('createSessionManagerWeb (T5a.2 Phase D slice 3/3 — Web shape)', () =
     expect(meta.needsReencrypt).toBe(false)
   })
 
-  it('CR-002 dual-key rotation: cookie encrypted with legacy secret decrypts with needsReencrypt=true', async () => {
+  it('dual-key rotation: cookie encrypted with legacy secret decrypts with needsReencrypt=true', async () => {
     // Step 1: encrypt with legacy secret (was newest at one point)
     const smLegacy = createSessionManagerWeb<UserSession>({ secret: SECRET_B })
     const headers = new Headers()

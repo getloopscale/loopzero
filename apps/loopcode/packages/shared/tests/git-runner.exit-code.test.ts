@@ -44,7 +44,7 @@ function tempRoot(prefix: string): string {
   return dir
 }
 
-describe('#105 — git output survives a non-zero exit', () => {
+describe('git output survives a non-zero exit', () => {
   it('test_a_no_index_diff_returns_its_body_even_though_it_exits_one', () => {
     const dir = tempRoot('git-exit-')
     const file = join(dir, 'a.txt')

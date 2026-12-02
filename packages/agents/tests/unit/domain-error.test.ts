@@ -28,7 +28,7 @@ import * as barrel from '../../src/index.js'
  * Inherited from `auth-parity.test.ts` (M73): if the build inlines the source, the alias becomes a
  * **copy** of the class, `instanceof` starts failing silently and a `toBeDefined` sees nothing.
  */
-describe('M91 — the delegation error no longer shadows the one from the SDK', () => {
+describe('the delegation error no longer shadows the one from the SDK', () => {
   it('the deprecated alias is the SAME class, not a copy', () => {
     expect(DeprecatedAlias).toBe(DelegationBudgetExceededError)
   })

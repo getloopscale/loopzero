@@ -82,7 +82,7 @@ describe('moderateOutputStream', () => {
   })
 })
 
-describe('B-012 — a computed redaction reaches the client', () => {
+describe('a computed redaction reaches the client', () => {
   interface Ev {
     type: string
     content?: string
@@ -147,7 +147,7 @@ describe('B-012 — a computed redaction reaches the client', () => {
   })
 })
 
-describe('B-012 — what a redaction costs, pinned', () => {
+describe('what a redaction costs, pinned', () => {
   interface Ev {
     type: string
     content?: string

@@ -54,7 +54,7 @@ beforeAll(() => {
   role(HOME, '.claude', 'foreign-home')
 })
 
-describe('#83 — the foreign dialect is read on the project root', () => {
+describe('the foreign dialect is read on the project root', () => {
   it('test_arm1_positive_control_the_native_project_root_resolves', async () => {
     const found = await discoverRoles({ cwd: PROJ, home: HOME, projectAllowed: true })
     expect(Object.keys(found)).toContain('native-proj')

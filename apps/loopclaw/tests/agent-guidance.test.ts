@@ -31,7 +31,7 @@ function event(sender: string): MessageEvent {
   } as unknown as MessageEvent
 }
 
-describe('readAgentGuidance (OC-124)', () => {
+describe('readAgentGuidance', () => {
   it('is off when LOOPCLAW_AGENT_GUIDANCE_DIR is unset', () => {
     expect(readAgentGuidance({ LOOPCLAW_AGENT_GUIDANCE_AGENTS: 'main' })).toBeUndefined()
   })
@@ -49,7 +49,7 @@ describe('readAgentGuidance (OC-124)', () => {
   })
 })
 
-describe('shared guidance on the agents LoopClaw builds (OC-124)', () => {
+describe('shared guidance on the agents LoopClaw builds', () => {
   it('appends the shared file to the /control agent prompt after its persona', async () => {
     const guidanceDir = directory({ 'shared.md': 'SHARED-GUIDANCE' })
     const workspace = directory({ 'SOUL.md': 'OWN-PERSONA' })

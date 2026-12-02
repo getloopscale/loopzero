@@ -21,7 +21,7 @@ import {
 } from '../../src/agent-session/mcp-failure-record.js'
 import { mcpFailureSink } from '../../src/agent-session/mcp-failure-sink.js'
 
-describe('B-088 — the MCP failure record', () => {
+describe('the MCP failure record', () => {
   beforeEach(() => {
     // `resetMcpFailures`, not `startMcpFailureTurn`. The turn boundary deliberately KEEPS config
     // warnings — which is the behaviour under test three cases down — so it is not isolation. A

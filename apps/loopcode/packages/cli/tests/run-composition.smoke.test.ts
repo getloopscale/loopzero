@@ -62,7 +62,7 @@ function tempRoot(prefix: string): string {
  */
 const OPERATOR_HOME = tempRoot('b167-cli-home-')
 
-describe('#96 — the composed module loads', () => {
+describe('the composed module loads', () => {
   it('test_the_agent_module_compiles_the_way_the_runtime_compiles_it', async () => {
     // The injected trust store, same seam the sibling test uses: reading the real `~/.loopzero`
     // one would make this depend on whichever machine runs it.

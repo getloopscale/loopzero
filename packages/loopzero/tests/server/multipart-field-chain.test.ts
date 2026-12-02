@@ -18,7 +18,7 @@ import { appendField } from '../../src/server/multipart-fields.js'
  * `getAll`. That is worth asserting rather than assuming, because it is the
  * reason the fix is three small edits and not a redesign.
  */
-describe('#430 — the shared representation', () => {
+describe('the shared representation', () => {
   it('promotes to an array only on the second occurrence', () => {
     const fields: Record<string, string | string[]> = {}
 
@@ -42,7 +42,7 @@ describe('#430 — the shared representation', () => {
   })
 })
 
-describe('#430 — the consumer end recovers what the parser preserved', () => {
+describe('the consumer end recovers what the parser preserved', () => {
   /** What `synthesizeFormData` does, on the shape the fixed parser now emits. */
   function synthesize(fields: Record<string, string | string[]>): FormData {
     const fd = new FormData()
@@ -75,7 +75,7 @@ describe('#430 — the consumer end recovers what the parser preserved', () => {
   })
 })
 
-describe('#430 — a field name off the wire is not a property lookup', () => {
+describe('a field name off the wire is not a property lookup', () => {
   /**
    * `fields[name]` walks the prototype chain. A form posting a field named
    * `constructor` would have found `Object.prototype.constructor` where the

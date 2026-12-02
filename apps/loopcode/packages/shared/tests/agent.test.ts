@@ -52,7 +52,7 @@ describe('the version the product shows is the version it IS', () => {
   })
 })
 
-describe('B-002 — the agent identifies itself as LoopCode', () => {
+describe('the agent identifies itself as LoopCode', () => {
   it('test_the_agent_name_is_LoopCode', () => {
     expect(AGENT.name).toBe('LoopCode')
   })

@@ -22,8 +22,8 @@ type LocalCtx = Parameters<LocalCustomTool['handler']>[1]
 type SdkReturn = ReturnType<SdkCustomTool['handler']>
 type LocalReturn = ReturnType<LocalCustomTool['handler']>
 
-describe('CustomTool local mirror stays structurally equal to loopzero-sdk (M48 T1.1 / D2)', () => {
-  it('mirror handler ctx equals the SDK handler ctx (catches #119 ctx.threadId + SE12 ctx.messages drift)', () => {
+describe('CustomTool local mirror stays structurally equal to loopzero-sdk', () => {
+  it('mirror handler ctx equals the SDK handler ctx (catches ctx.threadId and ctx.messages drift)', () => {
     expectTypeOf<LocalCtx>().toEqualTypeOf<SdkCtx>()
   })
 

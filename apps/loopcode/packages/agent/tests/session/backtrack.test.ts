@@ -52,7 +52,7 @@ afterEach(() => {
 const userTurn = (text: string): string =>
   JSON.stringify({ type: 'user', message: { role: 'user', content: [{ type: 'text', text }] } })
 
-describe('B-012 — transcript reading uses the SDK reader', () => {
+describe('transcript reading uses the SDK reader', () => {
   it('test_a_truncated_last_line_is_tolerated', async () => {
     // The crash artifact the SDK's flag exists for: the process died mid-write.
     writeTranscript('s1', [userTurn('first'), userTurn('second'), '{"type":"user","mess'])

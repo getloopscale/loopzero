@@ -25,7 +25,7 @@ import { createInProcessApprovalRegistry } from '../../packages/loopzero/src/ser
 
 const OPTS = { timeoutMs: 50_000, onTimeout: 'abort' as const }
 
-describe('the approval ledger records an owner (B-016)', () => {
+describe('the approval ledger records an owner', () => {
   it('test_the_owner_can_be_read_back', () => {
     const registry = createInProcessApprovalRegistry()
     void registry.register('a1', { ...OPTS, owner: 'user-7' })
@@ -75,7 +75,7 @@ describe('the approval ledger records an owner (B-016)', () => {
  * The endpoint half. Recording an owner changes nothing observable on its own —
  * this is where the ledger becomes a refusal.
  */
-describe('the approve endpoint refuses a caller who does not own the approval (B-016)', () => {
+describe('the approve endpoint refuses a caller who does not own the approval', () => {
   const OWNER = { id: 'user-7' }
   const OTHER = { id: 'user-9' }
 

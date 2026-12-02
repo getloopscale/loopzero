@@ -145,7 +145,7 @@ describe('the import entry', () => {
     expect(existsSync(join(stateDir, 'import', 'instructions.md'))).toBe(true)
   })
 
-  it('an empty source imports with every count at 0 (EC-8)', () => {
+  it('an empty source imports with every count at 0', () => {
     const empty = join(dir, 'empty-hermes')
     mkdirSync(empty)
 
@@ -157,7 +157,7 @@ describe('the import entry', () => {
     )
   })
 
-  it('--project . and --source given relative resolve against the working directory (EC-3)', () => {
+  it('--project . and --source given relative resolve against the working directory', () => {
     const claude = copyFixture('claude-code', join(dir, 'claude'))
     const project = join(claude, 'project')
 

@@ -99,7 +99,7 @@ const ECHO: AgentNode = {
   name: 'echo',
 }
 
-describe('tryServeAgent runs the plugin lifecycle (loopzero#324)', () => {
+describe('tryServeAgent runs the plugin lifecycle', () => {
   it('runs onRequest and onResponse around an agent turn', async () => {
     // An app embedding LoopZero had NO supported place to observe an agent turn: plugin hooks fired
     // for every other route and not for this one, because this branch never consulted the runner.
@@ -149,7 +149,7 @@ describe('tryServeAgent runs the plugin lifecycle (loopzero#324)', () => {
   })
 })
 
-describe('tryServeAgent (M2 prod handler)', () => {
+describe('tryServeAgent (prod handler)', () => {
   it('test_returns_false_for_non_agent_path', async () => {
     const c = ctx('/api/users', 'POST', [ECHO])
 
@@ -171,7 +171,7 @@ describe('tryServeAgent (M2 prod handler)', () => {
   })
 })
 
-describe('createAgentMiddleware (M2 dev factory)', () => {
+describe('createAgentMiddleware (dev factory)', () => {
   it('test_factory_wires_without_throwing', () => {
     const fakeVite = { config: { server: {} } } as never
     expect(() => createAgentMiddleware(fakeVite, '/tmp/project')).not.toThrow()
@@ -198,7 +198,7 @@ describe('createAgentMiddleware (M2 dev factory)', () => {
  * The run-stream route is the one exercised here because it answers immediately for an unknown
  * runId; the thread stream would hold an SSE connection open for its idle window.
  */
-describe('loopzero dev serves the aux routes loopzero start serves (getloopscale/loopzero#405)', () => {
+describe('loopzero dev serves the aux routes loopzero start serves', () => {
   /** A real `agents/` directory, so the dev scanner finds an agent the way it does in a project. */
   const devRoot = mkdtempSync(join(tmpdir(), 'loopzero-dev-aux-'))
   mkdirSync(join(devRoot, 'agents'))

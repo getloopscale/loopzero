@@ -47,7 +47,7 @@ async function until(condition: () => boolean, what: string, deadlineMs: number)
   }
 }
 
-describe.skipIf(!LIVE)('operating a running instance (OC-95, OC-96)', () => {
+describe.skipIf(!LIVE)('operating a running instance', () => {
   it(
     'health, doctor and a followed log track an instance through a real-model turn and its stop',
     { timeout: 300_000 },

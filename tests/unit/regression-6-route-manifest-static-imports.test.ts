@@ -38,7 +38,7 @@ function makeTree(): RouteNode {
   }
 }
 
-describe('T1.6 (post-Phase-4) — layouts/errors/loading stay static; pages are lazy', () => {
+describe('(post-Phase-4) — layouts/errors/loading stay static; pages are lazy', () => {
   it('layout is imported with `import X from` — NOT lazy', () => {
     const out = generateRouteManifest(makeTree())
     expect(out).toMatch(/import\s+Layout_root\s+from\s+['"]\/app\/layout\.tsx['"]/)

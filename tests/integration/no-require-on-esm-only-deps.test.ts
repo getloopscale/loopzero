@@ -56,7 +56,7 @@ const UI_TOUCHING_FILES = [
   'vite-plugin/inject-stylesheets.ts',
 ]
 
-describe('D13: zero require.resolve / require on ESM-only deps in production code', () => {
+describe('zero require.resolve / require on ESM-only deps in production code', () => {
   const files = walkTsFiles(SRC)
 
   it.each(FORBIDDEN_DEPS)(

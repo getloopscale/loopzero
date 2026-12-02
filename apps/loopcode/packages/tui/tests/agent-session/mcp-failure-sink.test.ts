@@ -22,7 +22,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { currentMcpFailures, startMcpFailureTurn } from '../../src/agent-session/mcp-failure-record.js'
 import { mcpFailureSink } from '../../src/agent-session/mcp-failure-sink.js'
 
-describe('B-088 — mcpFailureSink', () => {
+describe('mcpFailureSink', () => {
   beforeEach(() => {
     // `startTurn` is the reset now: the framework clears run failures per turn and KEEPS config
     // warnings, which is a distinction the old module-level map could not express.

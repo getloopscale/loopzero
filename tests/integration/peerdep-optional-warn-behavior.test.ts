@@ -29,7 +29,7 @@ function hasPnpm(): boolean {
   }
 }
 
-describe('EC-4: optional peerDep emits warn on version mismatch (pnpm 9.x)', () => {
+describe('optional peerDep emits warn on version mismatch (pnpm 9.x)', () => {
   let sandbox: string
 
   beforeAll(() => {
@@ -71,15 +71,18 @@ describe('EC-4: optional peerDep emits warn on version mismatch (pnpm 9.x)', () 
     expect(typeof hasPnpm).toBe('function')
   })
 
-  it.skipIf(!hasPnpm())('pnpm CLI is available — required for empirical EC-4 confirmation', () => {
-    // Given pnpm is the resolver in scope (packageManager: pnpm@9.15.0),
-    // When CI runs this test,
-    // Then pnpm CLI must be on PATH; otherwise empirical validation is impossible.
-    const r = spawnSync(PNPM, ['--version'], { encoding: 'utf-8' })
-    expect(r.status).toBe(0)
-    // pnpm 9.x prints semver
-    expect(r.stdout.trim()).toMatch(/^\d+\.\d+\.\d+/)
-  })
+  it.skipIf(!hasPnpm())(
+    'pnpm CLI is available — required to confirm the optional peer warning empirically',
+    () => {
+      // Given pnpm is the resolver in scope (packageManager: pnpm@9.15.0),
+      // When CI runs this test,
+      // Then pnpm CLI must be on PATH; otherwise empirical validation is impossible.
+      const r = spawnSync(PNPM, ['--version'], { encoding: 'utf-8' })
+      expect(r.status).toBe(0)
+      // pnpm 9.x prints semver
+      expect(r.stdout.trim()).toMatch(/^\d+\.\d+\.\d+/)
+    },
+  )
 
   // The "real" EC-4 empirical test (spawn `pnpm install` in sandbox + assert
   // warn shape in stderr) is left as a follow-up because (a) it depends on

@@ -82,7 +82,7 @@ async function fetchWithRetry(url: string, attempts = 30, delayMs = 1000): Promi
   throw new Error(`fetch ${url} failed after ${attempts} attempts: ${String(lastError)}`)
 }
 
-describe('T5a.1 AC#3 — wrangler dev CF Workers smoke', () => {
+describe('wrangler dev CF Workers smoke', () => {
   if (!E2E_WRANGLER_OPT_IN) {
     it.skip('SKIPPED — opt-in only: set LOOPZERO_E2E_WRANGLER=1 to run the CF Workers smoke (needs a working `wrangler dev`/workerd toolchain; CF Workers is a future/opt-in target — LoopScaleCloud is the validated one)', () => {
       expect(true).toBe(true)

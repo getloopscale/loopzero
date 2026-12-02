@@ -41,7 +41,7 @@ const dm = dmEvent
 
 afterEach(() => vi.unstubAllEnvs())
 
-describe('memory wired into the chat sessions (OC-56, Hermes row 3)', () => {
+describe('memory wired into the chat sessions', () => {
   it('stores a turn per surface and gives each session SDK memory with post-turn review, outside the cwd', async () => {
     const workspace = mkdtempSync(join(tmpdir(), 'loopclaw-mem-'))
     const state = stateOf()
@@ -131,7 +131,7 @@ describe('memory wired into the chat sessions (OC-56, Hermes row 3)', () => {
     },
   )
 
-  it('recalls a fact only to the sender who said it; an owner shares one scope across platforms (#1508)', async () => {
+  it('recalls a fact only to the sender who said it; an owner shares one scope across platforms', async () => {
     const memories = new Map<string, string>()
     const { sessions, withAgent } = chatSessions({
       env: {
@@ -163,7 +163,7 @@ describe('memory wired into the chat sessions (OC-56, Hermes row 3)', () => {
   })
 
   it(
-    'never recalls a fact saved for one DM sender to another, through the real SDK memory (#1834)',
+    'never recalls a fact saved for one DM sender to another, through the real SDK memory',
     { timeout: 60_000 },
     async () => {
       const state = stateOf()
@@ -183,7 +183,7 @@ describe('memory wired into the chat sessions (OC-56, Hermes row 3)', () => {
   )
 
   it(
-    'carries facts an earlier version kept under the workspace into the SDK partition of their scope (#1834)',
+    'carries facts an earlier version kept under the workspace into the SDK partition of their scope',
     { timeout: 60_000 },
     async () => {
       const state = stateOf()
@@ -222,7 +222,7 @@ describe('memory wired into the chat sessions (OC-56, Hermes row 3)', () => {
     },
   )
 
-  it('lets two sessions of one scope that open together both start with the carried facts (#1834)', async () => {
+  it('lets two sessions of one scope that open together both start with the carried facts', async () => {
     const state = stateOf()
     const workspace = mkdtempSync(join(tmpdir(), 'loopclaw-legacy-'))
     mkdirSync(join(workspace, '.loopclaw', 'memory'), { recursive: true })
@@ -308,7 +308,7 @@ describe('memory with transcripts off', () => {
   })
 })
 
-describe('persona in the chat session prompt (#1511)', () => {
+describe('persona in the chat session prompt', () => {
   it.each(['on', 'off'])(
     'keeps SOUL.md and the untrusted-content notice with memory %s',
     async (memoryMode) => {
@@ -338,7 +338,7 @@ describe('persona in the chat session prompt (#1511)', () => {
   )
 })
 
-describe('memory block with the persona files in a new session prompt (#1731)', () => {
+describe('memory block with the persona files in a new session prompt', () => {
   it(
     'carries the saved fact, the standing order and SOUL.md together',
     { timeout: 60_000 },

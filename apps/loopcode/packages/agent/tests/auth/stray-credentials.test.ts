@@ -36,7 +36,7 @@ function writeAuth(dir: string): string {
   return path
 }
 
-describe('#72 — credential files outside the one the product uses', () => {
+describe('credential files outside the one the product uses', () => {
   it('test_a_copy_left_in_another_state_directory_is_reported', () => {
     writeAuth('.loopcode')
     const stray = writeAuth('.loopzero')

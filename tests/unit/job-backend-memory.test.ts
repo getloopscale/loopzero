@@ -10,7 +10,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('InMemoryJobBackend (T2.2)', () => {
+describe('InMemoryJobBackend', () => {
   it('enqueue returns a UUID jobId', async () => {
     const backend = new InMemoryJobBackend()
     const { jobId } = await backend.enqueue({ name: 'test', input: { a: 1 } })

@@ -19,7 +19,7 @@ afterAll(() => processes.cleanup())
 const word = (): string =>
   `${Array.from({ length: 6 }, () => String.fromCharCode(65 + randomInt(26))).join('')}-${String(randomInt(1000, 10000))}`
 
-describe.skipIf(!LIVE)('shared agent guidance against a real model (OC-124)', () => {
+describe.skipIf(!LIVE)('shared agent guidance against a real model', () => {
   it('a listed agent answers from the shared guidance file and an unlisted one does not', { timeout: 300_000 }, async () => {
     requireLiveModel()
     const codeword = word()

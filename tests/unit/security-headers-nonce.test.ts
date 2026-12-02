@@ -54,7 +54,7 @@ describe('buildSecurityHeaders — nonce path', () => {
     expect(headers['Content-Security-Policy']).toBeUndefined()
   })
 
-  it('EC-3: Given nonce supplied, Then Cache-Control is forced to "private, no-store"', () => {
+  it('Given nonce supplied, Then Cache-Control is forced to "private, no-store"', () => {
     const headers = buildSecurityHeaders(baseConfig, env, { nonce: 'abc' })
     expect(headers['Cache-Control']).toBe('private, no-store')
   })
@@ -82,7 +82,7 @@ describe('buildSecurityHeaders — no-nonce fallback path', () => {
   })
 })
 
-describe('buildSecurityHeaders — EC-4 prerender skip', () => {
+describe('buildSecurityHeaders — prerender skip', () => {
   it('Given prerender=true AND nonce supplied, Then nonce is IGNORED + unsafe-inline retained', () => {
     const headers = buildSecurityHeaders(baseConfig, env, {
       nonce: 'should-not-appear',

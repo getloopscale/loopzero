@@ -15,7 +15,7 @@ const WORD = 'QUOKKA-7731'
 const processes = chatProcesses('commands')
 afterAll(() => processes.cleanup())
 
-describe.skipIf(!LIVE)('chat commands against a real model (OC-105)', () => {
+describe.skipIf(!LIVE)('chat commands against a real model', () => {
   it('an owner lists skills, plugins, MCP servers and settings between turns, then starts afresh', { timeout: 400_000 }, async () => {
     requireLiveModel()
     const [noted, help, skills, config, plugins, mcp, reasoning, recalled, fresh, forgotten] = await processes.chat({

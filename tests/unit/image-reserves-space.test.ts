@@ -28,7 +28,7 @@ function render(props: Record<string, unknown>): string {
   return renderToStaticMarkup(createElement(Image, props as unknown as ImageProps))
 }
 
-describe('Image reserves its space (B-032)', () => {
+describe('Image reserves its space', () => {
   it('test_dimensions_reach_the_element', () => {
     const html = render({ src: '/a.jpg', alt: 'a', width: 800, height: 600 })
 

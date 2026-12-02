@@ -60,7 +60,7 @@ const FINISH_DONE = {
   messageMetadata: { usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 }, durationMs: 1 },
 } as const
 
-describe('compileAgentModule (M2)', () => {
+describe('compileAgentModule', () => {
   it('test_compiles_defineAgent_default_export', () => {
     const compiled = compileAgentModule({ default: defineAgent({ model: 'm', system: 's' }) })
     expect(compiled.model).toBe('m')
@@ -117,7 +117,7 @@ describe('compileAgentModule (M2)', () => {
   })
 })
 
-describe('streamAgentUIMessages (M2)', () => {
+describe('streamAgentUIMessages', () => {
   it('test_streams_uimessagestream_from_sdk_events', async () => {
     h.events = [
       { type: 'text_delta', content: 'hi' },
@@ -172,7 +172,7 @@ async function collectStream(gen: AsyncIterable<WireChunk>) {
   return chunks
 }
 
-describe('streamAgentUIMessages — @Checkpoint emit + resume (M4)', () => {
+describe('streamAgentUIMessages — @Checkpoint emit + resume', () => {
   it('test_checkpoint_saved_emitted_when_checkpoint_declared', async () => {
     h.events = [{ type: 'text_delta', content: 'hi' }, DONE]
     h.calls = []

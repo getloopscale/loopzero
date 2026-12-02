@@ -29,7 +29,7 @@ import { runConfigHook } from '../../packages/loopzero/src/vite-plugin/config-ho
  */
 const DEDUPED = ['react-router', 'react-router/dom', 'react', 'react-dom'] as const
 
-describe('one module instance per package reaches the client (B-228)', () => {
+describe('one module instance per package reaches the client', () => {
   const config = (): Record<string, unknown> =>
     runConfigHook({
       projectRoot: resolve(__dirname, '../..'),

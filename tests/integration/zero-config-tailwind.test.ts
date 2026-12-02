@@ -22,7 +22,7 @@ import { detectPackage } from '../../packages/loopzero/src/vite-plugin/auto-dete
 
 const FIXTURE = resolve(process.cwd(), 'tests/fixtures/zero-config-tailwind')
 
-describe('T3.4 — zero-config-tailwind fixture', () => {
+describe('zero-config-tailwind fixture', () => {
   it('fixture has loopzero-ui as a dep', () => {
     const pkg = JSON.parse(readFileSync(resolve(FIXTURE, 'package.json'), 'utf-8')) as {
       dependencies?: Record<string, string>

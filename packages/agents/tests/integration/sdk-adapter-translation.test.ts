@@ -75,8 +75,8 @@ afterEach(() => {
   h.gate = undefined
 })
 
-describe('createSdkAgentStream × real SDKMessage shapes (NF-1 end-to-end)', () => {
-  it('test_assistant_answer_text_surfaces — msg.message.content reaches text_delta (was empty pre-NF-1)', async () => {
+describe('createSdkAgentStream × real SDKMessage shapes, end to end', () => {
+  it('test_assistant_answer_text_surfaces — msg.message.content reaches text_delta instead of an empty delta', async () => {
     const out = await drain([
       {
         type: 'assistant',

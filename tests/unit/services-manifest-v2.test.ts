@@ -22,7 +22,7 @@ const PYTHON_SERVICE = {
   passSetCookie: false,
 }
 
-describe('Plan v1.2 T2.3 — services.json v2 emit', () => {
+describe('services.json v2 emit', () => {
   it('buildManifest with project emits version 2 + project field', () => {
     const cfg: ServicesConfig = { agent: PYTHON_SERVICE }
     const m = buildManifest(cfg, 'myapp')
@@ -63,7 +63,7 @@ describe('Plan v1.2 T2.3 — services.json v2 emit', () => {
 // loopzero ships an emit version that LoopScaleCloud's JSON Schema 7 contract
 // doesn't accept (e.g., loopzero 0.6.0 bumps to v3 while LoopScaleCloud API only
 // accepts {1, 2}).
-describe('Plan v1.2 EC-7 — cross-product schema-version drift', () => {
+describe('cross-product schema-version drift', () => {
   it('loopzero emit version ∈ LoopScaleCloud accepted versions', () => {
     const here = process.cwd()
     // Walk up to repo root from loopzero/ workspace

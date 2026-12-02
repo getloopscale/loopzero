@@ -32,7 +32,7 @@ async function* chunks(...items: UIMessageChunk[]): AsyncIterable<UIMessageChunk
 const START: UIMessageChunk = { type: 'start' } as UIMessageChunk
 const DELTA: UIMessageChunk = { type: 'text-delta', id: 't1', delta: 'hi' } as UIMessageChunk
 
-describe('M37 — durableUiMessageStreamResponse', () => {
+describe('durableUiMessageStreamResponse', () => {
   it('surfaces the runId in the x-loopzero-run-id header + keeps the UIMessageStream content-type', () => {
     const cache = createInMemoryRunEventCache()
     const res = durableUiMessageStreamResponse(chunks(START), { runId: 'run-abc', cache })

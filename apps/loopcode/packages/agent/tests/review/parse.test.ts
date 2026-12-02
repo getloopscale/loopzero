@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest'
 
 import { ReviewOutputUnparseableError, parseReviewOutput } from '../../src/review/parse.js'
 
-describe('B-043 — a clean review and an unreadable one are different facts', () => {
+describe('a clean review and an unreadable one are different facts', () => {
   it('test_a_review_with_no_findings_parses_to_an_empty_list', () => {
     // Anti-vacuity floor, and the case that must NOT throw: a genuine clean verdict.
     const out = parseReviewOutput(
@@ -53,7 +53,7 @@ describe('B-043 — a clean review and an unreadable one are different facts', (
   })
 })
 
-describe('#1906 — a finding without a usable body does not break formatting', () => {
+describe('a finding without a usable body does not break formatting', () => {
   const wrap = (f: string): string =>
     `{"findings":[${f}],"overall_correctness":"patch is correct","overall_explanation":"e"}`
 

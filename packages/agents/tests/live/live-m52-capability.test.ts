@@ -67,7 +67,7 @@ const HAS_KEY = [
  * loudly otherwise. It used to be a standalone script that NOTHING executed — so the
  * "confirmed end-to-end" claim rested on a manual run that could rot silently.
  */
-describe.skipIf(!HAS_KEY)('M52 LIVE — capability-authored agent reaches a real provider', () => {
+describe.skipIf(!HAS_KEY)('LIVE — capability-authored agent reaches a real provider', () => {
   it('file/registry authoring → same waist → real answer', { timeout: 120_000 }, async () => {
     await main()
     expect(process.exitCode ?? 0).toBe(0)

@@ -85,7 +85,7 @@ function expectRefused(error: unknown): void {
   expect((error as Error).message).toContain(`"${AGENT}" could not be found or run`)
 }
 
-describe('an ACP agent named by a bare command (B-706)', () => {
+describe('an ACP agent named by a bare command', () => {
   it('never runs a file planted in the tool root through an empty PATH entry', async () => {
     const ran = await callWith((_root, legit) => `:${legit}`, (root) => root)
     expect(ran.planted).toBe(false)

@@ -57,7 +57,7 @@ describe('hook decisions through the framework consent adapter', () => {
     expect(m.approveHook).toHaveBeenCalledWith('/proj', spec)
   })
 
-  it('keeps the hook pending and rejects when the persist fails (B-040)', async () => {
+  it('keeps the hook pending and rejects when the persist fails', async () => {
     m.approveHook.mockRejectedValue(new Error('disk full'))
     const c = mount()
     await act(async () => {

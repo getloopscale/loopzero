@@ -77,7 +77,7 @@ const FINISH_ZERO_USAGE = {
   messageMetadata: { usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 }, durationMs: 1 },
 } as const
 
-describe('presentUIMessageStream — text (M0)', () => {
+describe('presentUIMessageStream — text', () => {
   it('test_translates_text_run_to_ordered_chunks', async () => {
     const events: AgentStreamEvent[] = [
       { type: 'run_started', runId: 'r1', agentName: 'echo' },
@@ -290,7 +290,7 @@ function reasoningIdOf(chunks: UIMessageChunk[]): string {
   return start.id
 }
 
-describe('presentUIMessageStream — reasoning + open-block state machine (M1 / T1.1)', () => {
+describe('presentUIMessageStream — reasoning + open-block state machine', () => {
   it('test_reasoning_run_emits_one_block', async () => {
     const events: AgentStreamEvent[] = [
       { type: 'thinking', content: 'let me ' },
@@ -484,7 +484,7 @@ describe('presentUIMessageStream — reasoning + open-block state machine (M1 / 
   })
 })
 
-describe('presentUIMessageStream — tool chunks (M1 / T1.2)', () => {
+describe('presentUIMessageStream — tool chunks', () => {
   it('test_tool_call_then_result_maps_to_input_and_output_available', async () => {
     const events: AgentStreamEvent[] = [
       { type: 'tool_call', callId: 'c1', toolName: 'search', input: { q: 'x' } },
@@ -641,7 +641,7 @@ describe('presentUIMessageStream — tool chunks (M1 / T1.2)', () => {
   })
 })
 
-describe('presentUIMessageStream — HITL approval (M4)', () => {
+describe('presentUIMessageStream — HITL approval', () => {
   it('test_maps_approval_required_to_tool_input_then_detail_then_approval_request', async () => {
     // A HITL-gated tool pauses BEFORE running: the translator first synthesizes the
     // tool-input part (so the client has a tool to gate), then the transient detail part carrying
@@ -718,7 +718,7 @@ describe('presentUIMessageStream — HITL approval (M4)', () => {
   })
 })
 
-describe('presentUIMessageStream — @Checkpoint (M4)', () => {
+describe('presentUIMessageStream — @Checkpoint', () => {
   it('test_maps_checkpoint_saved_to_transient_data_checkpoint_part', async () => {
     // A `@Checkpoint` agent emits `checkpoint_saved`; the translator maps it to an ai-sdk-native
     // `data-checkpoint` part carrying the resume handle, `transient` (kept out of message history).

@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { trackAgentRun } from '../../packages/loopzero/src/server/cost/track-agent-run.js'
 import { InMemoryUsageStorage } from '../../packages/loopzero/src/server/cost/usage-storage-memory.js'
 
-describe('trackAgentRun (T5.2)', () => {
+describe('trackAgentRun', () => {
   it('calls adapter.record with provided input', async () => {
     const store = new InMemoryUsageStorage()
     const spy = vi.spyOn(store, 'record')
@@ -35,7 +35,7 @@ describe('trackAgentRun (T5.2)', () => {
     ).resolves.toBeUndefined()
   })
 
-  it('EC-14: adapter throw is logged via console.warn and does NOT bubble', async () => {
+  it('adapter throw is logged via console.warn and does NOT bubble', async () => {
     const failingStore = {
       name: 'fail',
       record: async () => {

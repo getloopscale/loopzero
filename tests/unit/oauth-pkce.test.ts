@@ -15,14 +15,14 @@ import {
  *   (SHA-256 of verifier, base64url-encoded, no padding)
  */
 
-describe('T7.3 — RFC 7636 Appendix B vector', () => {
+describe('RFC 7636 Appendix B vector', () => {
   it('verifier "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk" → challenge "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"', async () => {
     const challenge = await pkceChallengeFromVerifier('dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk')
     expect(challenge).toBe('E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM')
   })
 })
 
-describe('T7.3 — generatePkceChallenge', () => {
+describe('generatePkceChallenge', () => {
   it('default verifier length is 43 (32 random bytes → 43 base64url chars)', async () => {
     const c = await generatePkceChallenge()
     expect(c.codeVerifier.length).toBe(43)
@@ -61,7 +61,7 @@ describe('T7.3 — generatePkceChallenge', () => {
    * modern providers reject it; LoopZero ships S256 ONLY — no exposed
    * option to downgrade.
    */
-  it('EC-2: PKCE downgrade attack defense — only S256 supported (no plain)', async () => {
+  it('PKCE downgrade attack defense — only S256 supported (no plain)', async () => {
     const c = await generatePkceChallenge()
     expect(c.codeChallengeMethod).toBe('S256')
     // The TypeScript type for codeChallengeMethod is the literal 'S256'

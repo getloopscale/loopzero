@@ -30,7 +30,7 @@ import { buildSecurityHeaders } from '../../packages/loopzero/src/server/securit
 
 const BASELINE = buildSecurityHeaders({}, { production: true })
 
-describe('vercel tells its static host the baseline (#412)', () => {
+describe('vercel tells its static host the baseline', () => {
   it('emits a header rule for every path', () => {
     const rules = renderVercelConfigJson({}).routes
 
@@ -70,7 +70,7 @@ describe('vercel tells its static host the baseline (#412)', () => {
   })
 })
 
-describe('netlify tells its static host the baseline (#412)', () => {
+describe('netlify tells its static host the baseline', () => {
   it('emits a headers block for every path', () => {
     const toml = mergeNetlifyToml(null, {})
 

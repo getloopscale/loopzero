@@ -16,7 +16,7 @@ import {
   ProcedureInputError,
 } from '../../packages/loopzero/src/server/http/in-process-caller.js'
 
-describe('callProcedure — in-process typed caller (M33)', () => {
+describe('callProcedure — in-process typed caller', () => {
   it('runs a route handler with structured input, no HTTP Request synthesized by the author', async () => {
     const config = route()
       .body(z.object({ title: z.string(), n: z.number() }))

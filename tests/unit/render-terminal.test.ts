@@ -32,7 +32,7 @@ async function* fromChunks(chunks: UIMessageChunk[]): AsyncIterable<UIMessageChu
   for (const c of chunks) yield c
 }
 
-describe('renderAgentStreamToTerminal (M5)', () => {
+describe('renderAgentStreamToTerminal', () => {
   it('test_renders_text_tool_and_checkpoint_chunks_to_stdout', async () => {
     const out = captureStdout()
     const chunks = [
@@ -159,7 +159,7 @@ function ttyIO() {
   return { input, output, get: () => text }
 }
 
-describe('promptTerminalApproval (M5)', () => {
+describe('promptTerminalApproval', () => {
   it('test_prompt_returns_true_on_y', async () => {
     const io = ttyIO()
     const p = promptTerminalApproval(

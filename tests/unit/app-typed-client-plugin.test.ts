@@ -84,7 +84,7 @@ describe('appTypedClientPlugin (Vite plugin)', () => {
     expect(dts).toContain('b:')
   })
 
-  it('EC-6: write is atomic via tmp + rename (no half-written file under rapid succession)', async () => {
+  it('write is atomic via tmp + rename (no half-written file under rapid succession)', async () => {
     writeRoute('a.ts', "export const GET = { policy: 'public' }\n")
     const opts = { cwd: sandbox, serverDir, distDir }
     // Trigger 5 rapid emits — each must leave a parseable file behind.

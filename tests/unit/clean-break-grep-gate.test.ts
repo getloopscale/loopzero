@@ -44,7 +44,7 @@ function scanSrc(pattern: RegExp): string[] {
   return hits
 }
 
-describe('M3 clean break — proprietary agent surface removed from src', () => {
+describe('clean break — proprietary agent surface removed from src', () => {
   it('"AgentEvent" and "useAgentStream" are absent from packages src (DoD gate)', () => {
     // Delimited by `\b`: without it, `messagesToAgentEvents` — a DIFFERENT symbol, from the TUI's
     // ai-free path — matched by containing the substring, and the gate accused a re-introduction

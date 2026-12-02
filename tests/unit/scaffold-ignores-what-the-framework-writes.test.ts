@@ -60,7 +60,7 @@ function isIgnored(appRelativePath: string): boolean {
   return result.status === 0
 }
 
-describe('the scaffold ignores what the framework writes into the app (#395)', () => {
+describe('the scaffold ignores what the framework writes into the app', () => {
   it('test_the_session_transcript_directory_is_ignored', () => {
     const base = resolveSessionBaseDir('/app')
     expect(base, 'the framework must tell us where it writes').toBeDefined()

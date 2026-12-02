@@ -306,7 +306,7 @@ function toolPart(client: ChatClient): Record<string, unknown> | undefined {
     .find((p) => p.type === 'dynamic-tool') as Record<string, unknown> | undefined
 }
 
-describe('loopzero#392 — an application can see, name and settle a pending approval', () => {
+describe('an application can see, name and settle a pending approval', () => {
   it('test_the_store_publishes_the_decision_while_the_run_is_paused', async () => {
     const api = await serveAgent({ gate: true })
 
@@ -392,7 +392,7 @@ describe('loopzero#392 — an application can see, name and settle a pending app
   })
 })
 
-describe('loopzero#392 — a tool with no gate is unchanged', () => {
+describe('a tool with no gate is unchanged', () => {
   it('test_an_ungated_run_produces_the_same_snapshot_it_always_did', async () => {
     // The regression this could plausibly have caused, pinned exactly rather than approximately: a
     // reader that folds a new frame into a tool part, and a store that grew a key, must leave a run

@@ -172,7 +172,7 @@ describe('Phase 4 — entry-client awaits preloads with matchRoutes safeguard', 
     expect(hydrateCallIdx).toBeGreaterThan(promiseAllIdx)
   })
 
-  it('entry-client wires a 1500ms timeout on the preload step (EC-3 safeguard)', () => {
+  it('entry-client wires a 1500ms timeout on the preload step', () => {
     const out = generateEntryClient(true)
     expect(out).toMatch(/1500/)
     // The fallback path should mention rendering / hydrating anyway.

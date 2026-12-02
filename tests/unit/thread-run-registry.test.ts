@@ -8,7 +8,7 @@ import { createInProcessThreadRunRegistry } from '../../packages/loopzero/src/se
  * and next-run waiters (for subscribe-then-post). No transport, no LLM — unit.
  */
 
-describe('M39 — thread-run-registry', () => {
+describe('thread-run-registry', () => {
   it('a fresh thread is idle (no active run)', () => {
     const r = createInProcessThreadRunRegistry()
     expect(r.getActive('s1')).toBeNull()

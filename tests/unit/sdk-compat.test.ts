@@ -13,7 +13,7 @@ import {
   satisfiesSdkRange,
 } from '../../packages/loopzero/src/server/agent/sdk-compat.js'
 
-describe('satisfiesSdkRange (M48 T2.2)', () => {
+describe('satisfiesSdkRange', () => {
   it('test_accepts_patch_and_minor_within_caret', () => {
     expect(satisfiesSdkRange('4.0.1', '^4.0.1')).toBe(true)
     expect(satisfiesSdkRange('4.0.2', '^4.0.1')).toBe(true)

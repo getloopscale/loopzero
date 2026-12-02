@@ -51,7 +51,7 @@ function keyPair(dir: string, name: string): string {
   return readFileSync(join(dir, `${name}.pub`), 'utf8').trim().split(' ').slice(0, 2).join(' ')
 }
 
-describe.skipIf(!LIVE || !dockerUp)('cloud worker on a remote host over ssh against a real model (OC-83)', () => {
+describe.skipIf(!LIVE || !dockerUp)('cloud worker on a remote host over ssh against a real model', () => {
   let container = ''
   let fixture = ''
   let env: Record<string, string> = {}

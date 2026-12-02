@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { createInProcessApprovalRegistry } from '../../packages/loopzero/src/server/agent/approval-registry.js'
 
-describe('createInProcessApprovalRegistry (M4)', () => {
+describe('createInProcessApprovalRegistry', () => {
   it('test_register_resolves_true_on_approve', async () => {
     const reg = createInProcessApprovalRegistry()
     const pending = reg.register('a1', { timeoutMs: 10_000, onTimeout: 'abort' })

@@ -30,7 +30,7 @@ function handlerFor(decision: unknown): PreToolHandler {
 
 const CALL = { name: 'send_email', args: { to: 'ops@example.com' } }
 
-describe('the veto message distinguishes an expiry from a denial (#393)', () => {
+describe('the veto message distinguishes an expiry from a denial', () => {
   it('does not claim a human approver when the window expired', async () => {
     const veto = await handlerFor({
       approved: false,

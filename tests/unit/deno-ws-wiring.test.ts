@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { renderDenoEntry } from '../../packages/loopzero/src/adapters/deno-deploy.js'
 
-describe('Deno adapter — WS wiring (T3.3)', () => {
+describe('Deno adapter — WS wiring', () => {
   it('template imports createDenoWsBridge from loopzero/adapters/ws-shim', () => {
     const out = renderDenoEntry(8000)
     expect(out).toContain("from 'npm:loopzero/adapters/ws-shim'")

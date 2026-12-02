@@ -30,7 +30,7 @@ const DOCUMENTED = [
   ['migrate-config'],
 ]
 
-describe('B-022 — every documented invocation routes to its command', () => {
+describe('every documented invocation routes to its command', () => {
   it.each(DOCUMENTED)('test_documented_invocation_routes: %s %s', (...argv) => {
     const parsed = parseExecArgs(
       argv.filter((a): a is string => a !== undefined),
@@ -71,7 +71,7 @@ describe('B-022 — every documented invocation routes to its command', () => {
   })
 })
 
-describe('B-023 — a flag either changes behaviour or is rejected', () => {
+describe('a flag either changes behaviour or is rejected', () => {
   it('test_uncommitted_reaches_the_review_target', () => {
     // `--uncommitted` was validated for mutual exclusivity with --base/--commit and then never
     // read: the target fell through to the positional join, which is empty. So the flag passed
@@ -159,7 +159,7 @@ describe('B-023 — a flag either changes behaviour or is rejected', () => {
   })
 })
 
-describe('B-025 — every declared flag is exercised, and every subcommand routes', () => {
+describe('every declared flag is exercised, and every subcommand routes', () => {
   /** Every flag the parser declares, with a value where it needs one. */
   const FLAGS: [string, string[]][] = [
     ['help', ['--help']],
@@ -234,7 +234,7 @@ describe('B-025 — every declared flag is exercised, and every subcommand route
  * these parse into dispatch over tested code — a second implementation is what would let the two
  * surfaces drift again.
  */
-describe('B-074 — sessions actions', () => {
+describe('sessions actions', () => {
   it('test_list_parses_without_a_target', () => {
     const parsed = parseExecArgs(['sessions', 'list'], false)
     expect(parsed.mode).toBe('sessions')
@@ -292,7 +292,7 @@ describe('B-074 — sessions actions', () => {
  * B-081 — `doctor` routes, and its coverage here is required by B-025's own guard: a subcommand
  * that routes without a test in this file is how `--uncommitted` shipped validated-and-unread.
  */
-describe('B-081 — doctor', () => {
+describe('doctor', () => {
   it('test_doctor_carries_config_overrides', () => {
     expect(parseExecArgs(['doctor', '-c', 'sandbox_mode=read-only'], false)).toMatchObject({
       mode: 'doctor',

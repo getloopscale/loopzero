@@ -47,7 +47,7 @@ function byCodeUnit(values: string[]): string[] {
   })
 }
 
-describe('build-time scanner ordering is locale-independent (#351)', () => {
+describe('build-time scanner ordering is locale-independent', () => {
   it('test_middleware_execution_order_follows_code_unit_not_collation', () => {
     for (const name of DISCRIMINATING) {
       writeFileSync(join(serverDir, 'middleware', name), 'export default (c, next) => next()')

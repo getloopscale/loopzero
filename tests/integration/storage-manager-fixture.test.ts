@@ -37,14 +37,14 @@ const makeRedis = (): RedisLike => ({
   disconnect: () => {},
 })
 
-describe('T2.2 — storage-manager-recipe fixture', () => {
+describe('storage-manager-recipe fixture', () => {
   it('boots when initStorage(config) is called with the fixture config (happy path)', () => {
     initStorage(fixtureConfig)
     const manager = getStorageManager()
     expect(manager.__isConfiguredForTests()).toBe(true)
   })
 
-  it('initStorage warns and ignores when called twice with config (EC-3 / D3)', () => {
+  it('initStorage warns and ignores when called twice with config', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     initStorage(fixtureConfig)
     initStorage(fixtureConfig)

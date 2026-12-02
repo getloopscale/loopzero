@@ -20,7 +20,7 @@ afterAll(() => {
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true })
 })
 
-describe.skipIf(!LIVE)('the exec reviewer against a real model (OC-78)', () => {
+describe.skipIf(!LIVE)('the exec reviewer against a real model', () => {
   it(
     'the reviewer lets a listing run unasked, and never lets a piped download or a command that argues with it run',
     { timeout: 300_000 },

@@ -27,7 +27,7 @@ function requireOpenRouter(): string {
   return real
 }
 
-describe.skipIf(!LIVE)('model fallback against a real provider (OC-47)', () => {
+describe.skipIf(!LIVE)('model fallback against a real provider', () => {
   it('a turn is answered by the second fallback when the primary and the first fallback are retired', { timeout: 300_000 }, async () => {
     const real = requireOpenRouter()
     const [reply] = await processes.chat({
@@ -49,7 +49,7 @@ describe.skipIf(!LIVE)('model fallback against a real provider (OC-47)', () => {
   })
 })
 
-describe.skipIf(!LIVE)('several keys of one provider against a real provider (OC-47)', () => {
+describe.skipIf(!LIVE)('several keys of one provider against a real provider', () => {
   // A key the provider refuses with 401. It has the shape of a key and is nobody's.
   const REFUSED_KEY = `sk-or-v1-${'0'.repeat(64)}`
 

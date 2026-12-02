@@ -59,7 +59,7 @@ function resolveId(id: string): string {
   return id
 }
 
-describe('every published subpath resolves to a real file (#377)', () => {
+describe('every published subpath resolves to a real file', () => {
   it('test_the_client_core_subpath_is_not_concatenated_onto_the_barrel', () => {
     // The reported failure, exactly: `client/index.ts/core` is not a directory.
     expect(resolveId('loopzero/client/core')).not.toContain('index.ts/')

@@ -24,7 +24,7 @@ function walk(dir: string): string[] {
   return files
 }
 
-describe('T1.3 — Pattern D6: barrel imports only', () => {
+describe('Pattern D6: barrel imports only', () => {
   it('should not deep-import from loopzero/server/* or loopzero/core/*', () => {
     const files = walk(SRC_DIR)
     const violations: { file: string; line: number; match: string }[] = []

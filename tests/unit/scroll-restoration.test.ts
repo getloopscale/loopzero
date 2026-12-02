@@ -166,7 +166,7 @@ describe('a storage that refuses to write does not break navigation', () => {
  * gets persisted" is a decision. A shell that reads the DOM at the right moment would put a branch
  * that matters back into the file whose whole design is to have none.
  */
-describe('what gets persisted is where the user was (B-037)', () => {
+describe('what gets persisted is where the user was', () => {
   function memoryStore(): ScrollStore & { readonly written: Record<string, string> } {
     const written: Record<string, string> = {}
     return {

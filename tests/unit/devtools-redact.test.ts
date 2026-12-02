@@ -62,7 +62,7 @@ describe('redactHeaders', () => {
   })
 })
 
-describe('truncateBody (EC-19)', () => {
+describe('truncateBody', () => {
   it('returns short string unchanged', () => {
     expect(truncateBody('small', 4096)).toEqual({
       preview: 'small',
@@ -84,7 +84,7 @@ describe('truncateBody (EC-19)', () => {
     expect(truncateBody(null)).toEqual({ preview: '', length: 0, truncated: false })
   })
 
-  it('EC-19: Buffer body → [binary body] placeholder (no crash on slice)', () => {
+  it('Buffer body → [binary body] placeholder (no crash on slice)', () => {
     const buf = Buffer.from([1, 2, 3, 4])
     const out = truncateBody(buf)
     expect(out.preview).toBe('[binary body]')
@@ -92,19 +92,19 @@ describe('truncateBody (EC-19)', () => {
     expect(out.truncated).toBe(true)
   })
 
-  it('EC-19: FormData body → [binary body] placeholder', () => {
+  it('FormData body → [binary body] placeholder', () => {
     const fd = new FormData()
     const out = truncateBody(fd)
     expect(out.preview).toBe('[binary body]')
   })
 
-  it('EC-19: object body (any non-string) → [binary body] placeholder', () => {
+  it('object body (any non-string) → [binary body] placeholder', () => {
     const out = truncateBody({ x: 1 })
     expect(out.preview).toBe('[binary body]')
   })
 })
 
-describe('redactQueryString (EC-18)', () => {
+describe('redactQueryString', () => {
   it('redacts ?token= in path', () => {
     expect(redactQueryString('/api/file?token=eyJhbGc')).toBe('/api/file?token=%5BREDACTED%5D')
   })
@@ -142,7 +142,7 @@ describe('redactQueryString (EC-18)', () => {
   })
 })
 
-describe('serializeSafely (EC-26)', () => {
+describe('serializeSafely', () => {
   it('converts BigInt → "<n>n" string', () => {
     expect(serializeSafely(123n)).toBe('123n')
   })

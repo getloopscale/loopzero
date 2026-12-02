@@ -127,7 +127,7 @@ function stateDir(): string {
 }
 
 describe.skipIf(!LIVE)('the owner policy against a real model', () => {
-  it('an owner message gets a real-model reply for OC-18', { timeout: TURN_TIMEOUT_MS }, async () => {
+  it('an owner message gets a real-model reply', { timeout: TURN_TIMEOUT_MS }, async () => {
     const app = await liveApp({
       env: { LOOPCLAW_OWNERS: `telegram:${OWNER}`, LOOPCLAW_DM_POLICY: 'allowlist' },
       platforms: ['telegram'],
@@ -144,7 +144,7 @@ describe.skipIf(!LIVE)('the owner policy against a real model', () => {
     expect(app.handled.filter((sender) => sender === 'stranger')).toHaveLength(0)
   })
 
-  it('an unlisted DM gets a pairing code the owner approves for OC-19', { timeout: TURN_TIMEOUT_MS }, async () => {
+  it('an unlisted DM gets a pairing code the owner approves', { timeout: TURN_TIMEOUT_MS }, async () => {
     const app = await liveApp({
       env: { LOOPCLAW_OWNERS: `telegram:${OWNER}`, LOOPCLAW_STATE_DIR: stateDir() },
       platforms: ['telegram'],
@@ -162,7 +162,7 @@ describe.skipIf(!LIVE)('the owner policy against a real model', () => {
     expect(app.onErrorCalls()).toBe(0)
   })
 
-  it('a broadcast answer reaches both member channels for OC-21', { timeout: TURN_TIMEOUT_MS }, async () => {
+  it('a broadcast answer reaches both member channels', { timeout: TURN_TIMEOUT_MS }, async () => {
     const app = await liveApp({
       env: {
         LOOPCLAW_OWNERS: `telegram:${OWNER},discord:${OWNER}`,
@@ -190,7 +190,7 @@ describe.skipIf(!LIVE)('the owner policy against a real model', () => {
     expect(secondPrompt).toContain(discordSend)
   })
 
-  it('an unmentioned group message gets no turn and a mentioned one a real-model reply for OC-20', { timeout: TURN_TIMEOUT_MS }, async () => {
+  it('an unmentioned group message gets no turn and a mentioned one a real-model reply', { timeout: TURN_TIMEOUT_MS }, async () => {
     const bot = { username: 'loopzero_bot', id: 99 }
     const group = (text: string): MessageEvent =>
       ({

@@ -79,7 +79,7 @@ function point(id: string): void {
   writeFileSync(sessionPointerPath(cwd, base), `${id}\n`)
 }
 
-describe('#2869 — the pointer is protected once, under the name on disk', () => {
+describe('the pointer is protected once, under the name on disk', () => {
   it('test_a_legacy_only_transcript_gives_exactly_the_legacy_path', async () => {
     const legacy = writeLegacyTranscript('legacy-id')
     point('legacy-id')
@@ -138,7 +138,7 @@ describe('#2869 — the pointer is protected once, under the name on disk', () =
   })
 })
 
-describe('B-003 — protectedSessions covers what the caller can see', () => {
+describe('protectedSessions covers what the caller can see', () => {
   it('test_the_live_pointer_is_protected', async () => {
     const pointed = writeTranscript('tui-pointed', 10)
     mkdirSync(dirname(sessionPointerPath(cwd, base)), { recursive: true })
@@ -221,7 +221,7 @@ describe('B-003 — protectedSessions covers what the caller can see', () => {
  * overwrite (B-003) — deleting the transcript a running TUI is appending to is worse than forking
  * onto it.
  */
-describe('B-078 — deleteSession', () => {
+describe('deleteSession', () => {
   it('test_removes_the_transcript_from_disk', async () => {
     // A NEWER transcript must exist, or the target is the most recent one and the live guard
     // correctly refuses it. The first draft of this test omitted it and read as a product failure.
@@ -259,7 +259,7 @@ describe('B-078 — deleteSession', () => {
 })
 
 /** The guard half — separated so each block stays readable, not to dodge the length rule. */
-describe('B-078 — deleteSession refuses a live session', () => {
+describe('deleteSession refuses a live session', () => {
   it('test_refuses_to_delete_a_live_session', async () => {
     // The newest transcript is the one a running TUI is most likely still appending to.
     writeTranscript('tui-old', 5000)
@@ -363,7 +363,7 @@ describe("deleteSession — the transcript mechanics are the framework's", () =>
   })
 })
 
-describe('#1905 — the TUI pointer protects an idle, older session', () => {
+describe('the TUI pointer protects an idle, older session', () => {
   function point(id: string): void {
     mkdirSync(dirname(sessionPointerPath(cwd, base)), { recursive: true })
     writeFileSync(sessionPointerPath(cwd, base), `${id}\n`)

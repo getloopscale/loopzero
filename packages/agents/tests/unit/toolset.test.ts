@@ -11,7 +11,7 @@ const t = (name: string) => ({ name })
  * (failing loud on an unknown name **and** on a duplicate) outside the framework. The next consumer
  * would have to rediscover it — and the odds of rediscovering "fail loud in both cases" are low.
  */
-describe('M91 — Toolset', () => {
+describe('Toolset', () => {
   it('get on an UNKNOWN name throws with the name in the error', () => {
     const ts = Toolset.from([t('read_file')])
     const callIt = () => ts.get('does_not_exist')
@@ -76,7 +76,7 @@ describe('M91 — Toolset', () => {
  *
  * Reported from a consumer that had to write a translateError() workaround for it (finding TIP-15).
  */
-describe('U-3 — ToolsetError is a LoopZeroAgentError', () => {
+describe('ToolsetError is a LoopZeroAgentError', () => {
   it('test_it_is_recognised_by_the_sdk_error_hierarchy', async () => {
     const { LoopZeroAgentError } = await import('loopzero-sdk/errors')
 

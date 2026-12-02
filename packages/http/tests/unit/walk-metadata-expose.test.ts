@@ -12,7 +12,7 @@ import { walkControllerMetadata } from '../../src/bridge/walk-metadata.js'
  * `WalkResult`s (verb POST, path derived from the controller prefix + member name, `agent` populated), so
  * the dispatcher delegates them to `mountAgent`. Normal verb routes keep `agent` undefined (back-compat).
  */
-describe('M47 — walkControllerMetadata surfaces @Expose bindings', () => {
+describe('walkControllerMetadata surfaces @Expose bindings', () => {
   const fakeAgent = { __agent: true } as const
 
   it('test_walk_marks_agent_bound_member', () => {

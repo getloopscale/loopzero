@@ -44,7 +44,7 @@ describe('WebPluginRunner.register (T5a.2 Phase G slice 2/N — C1 invariants mi
     await expect(runner.register(plugin)).rejects.toThrow(DuplicatePluginError)
   })
 
-  it('rolls back partial registration when plugin.register throws (T1.1 BDD)', async () => {
+  it('rolls back partial registration when plugin.register throws', async () => {
     const runner = new WebPluginRunner()
     const plugin = defineWebPlugin({
       name: 'misbehaves',
@@ -155,7 +155,7 @@ describe('WebPluginRunner.register (T5a.2 Phase G slice 2/N — C1 invariants mi
     expect(ctx['only-second']).toBe('second-only')
   })
 
-  it('decorateRequest throws TypeError for non-string keys (T3.1 validation)', async () => {
+  it('decorateRequest throws TypeError for non-string keys', async () => {
     const runner = new WebPluginRunner()
     await expect(
       runner.register(

@@ -34,7 +34,7 @@ function writeCommand(dir: string, root: string, name: string, body: string): vo
   writeFileSync(join(target, `${name}.md`), body, 'utf8')
 }
 
-describe('a declared foreign root reaches commands too (loopcode B-152)', () => {
+describe('a declared foreign root reaches commands too', () => {
   it('test_a_claude_command_loads_when_the_source_is_declared_and_trusted', () => {
     const dir = project()
     writeCommand(dir, '.claude', 'review', 'Review this.\n')
@@ -119,7 +119,7 @@ describe('a declared foreign root reaches commands too (loopcode B-152)', () => 
  * These feed the loader the REAL output of `resolveCompatSources` rather than hand-built objects,
  * so they fail if the two ever disagree about the shape again.
  */
-describe('a NARROWED foreign root can still name commands (#704)', () => {
+describe('a NARROWED foreign root can still name commands', () => {
   const POSTURE = { level: 'trusted', source: 'env', allows: { projectSettings: true } } as const
 
   function narrowedTo(surfaces: readonly CompatSurface[]): readonly ResolvedCompatSource[] {

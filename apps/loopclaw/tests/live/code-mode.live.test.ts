@@ -98,7 +98,7 @@ function tasksOf(call: ToolCall): unknown[] {
 }
 
 describe.skipIf(!LIVE)('code mode and fan-out against a real model', () => {
-  it("a real model's script calls two tools in one run_code for OC-65", { timeout: LIVE_TIMEOUT_MS }, async () => {
+  it("a real model's script calls two tools in one run_code", { timeout: LIVE_TIMEOUT_MS }, async () => {
     const settings = liveSettings()
     const sentinel = token()
     writeFileSync(join(settings.toolRoot, 'a.txt'), `${sentinel} 17\n`)
@@ -128,7 +128,7 @@ describe.skipIf(!LIVE)('code mode and fan-out against a real model', () => {
     expect(result.answer).toContain('42')
   })
 
-  it('a real model fans out to two sub-agents and waits for both for H-5', { timeout: LIVE_TIMEOUT_MS }, async () => {
+  it('a real model fans out to two sub-agents and waits for both', { timeout: LIVE_TIMEOUT_MS }, async () => {
     const settings = liveSettings()
     const first = token()
     const second = token()

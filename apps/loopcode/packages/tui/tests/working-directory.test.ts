@@ -14,7 +14,7 @@ afterEach(() => {
   resetWorkingDirectoryForTest()
 })
 
-describe('B-057 — the working directory has one source', () => {
+describe('the working directory has one source', () => {
   it('test_it_falls_back_to_the_process_directory', () => {
     // Every current caller relies on this: the TUI has no directory flag yet.
     expect(workingDirectory()).toBe(process.cwd())

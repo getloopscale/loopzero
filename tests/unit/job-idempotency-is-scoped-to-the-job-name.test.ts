@@ -15,7 +15,7 @@ afterEach(() => {
   backend?.destroy()
 })
 
-describe('InMemoryJobBackend scopes an idempotency key to the job name (#1015)', () => {
+describe('InMemoryJobBackend scopes an idempotency key to the job name', () => {
   it('test_two_job_types_with_the_same_key_are_two_jobs', async () => {
     backend = new InMemoryJobBackend()
     const charge = await backend.enqueue({ name: 'charge', input: {}, idempotencyKey: 'k-1' })

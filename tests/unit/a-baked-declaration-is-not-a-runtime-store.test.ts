@@ -23,7 +23,7 @@ import { createRouteRateLimiter } from 'loopzero/server/rate-limit'
  * A declaration is not a store, so this runner IGNORES it. Its in-process counter already survives
  * between requests, which is exactly why `node` and `bun` enforce without one.
  */
-describe('a baked store declaration is not a runtime store (B-257)', () => {
+describe('a baked store declaration is not a runtime store', () => {
   const declaration = { module: '@upstash/ratelimit', factory: 'createStore' }
 
   it('test_a_declaration_does_not_stop_the_limiter_from_being_built', () => {

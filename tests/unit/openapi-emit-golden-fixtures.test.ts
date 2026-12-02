@@ -42,7 +42,7 @@ afterEach(() => {
   rmSync(tmpDir, { recursive: true, force: true })
 })
 
-describe('T3.1 — golden fixtures', () => {
+describe('golden fixtures', () => {
   it('full-app emits matches expected_full_openapi.json', () => {
     const { document } = emitOpenApi({
       manifest: FULL_APP_MANIFEST,

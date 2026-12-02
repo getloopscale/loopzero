@@ -15,7 +15,7 @@ const SERVICE: ManifestServiceEntry = {
   passSetCookie: false,
 }
 
-describe('T5.1 — generateTypedClient', () => {
+describe('generateTypedClient', () => {
   it('skips when service has no openapi URL', async () => {
     const result = await generateTypedClient({
       service: SERVICE,

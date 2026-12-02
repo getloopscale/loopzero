@@ -4,7 +4,7 @@ import {
   __resetGlobalBatcherForTests,
 } from '../../packages/loopzero/src/client/batch-transport.js'
 
-describe('createBatchTransport — default HTTP transport (T1.5)', () => {
+describe('createBatchTransport — default HTTP transport', () => {
   it('posts to /api/__loopzero_batch__ with payload', async () => {
     const fetchSpy = vi.fn(
       async () =>
@@ -63,7 +63,7 @@ describe('createBatchTransport — default HTTP transport (T1.5)', () => {
   })
 })
 
-describe('global batcher isolation (EC-7)', () => {
+describe('global batcher isolation', () => {
   beforeEach(() => {
     __resetGlobalBatcherForTests()
     delete (globalThis as { __LOOPZERO_BATCHING__?: boolean }).__LOOPZERO_BATCHING__

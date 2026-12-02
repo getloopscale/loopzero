@@ -35,7 +35,7 @@ function everToolCalling() {
   }
 }
 
-describe('M54 — runner-enforced hard ceiling', () => {
+describe('runner-enforced hard ceiling', () => {
   it('stops a `shouldContinue: () => true` custom at exactly maxIterations', async () => {
     const result = await runReflectiveLoop(everToolCalling(), 'msg', 's', {
       loop: alwaysContinue(3),

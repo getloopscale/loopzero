@@ -18,7 +18,7 @@ import { describe, expect, it } from 'vitest'
 
 import { HitlCallCorrelation } from '../../src/bridge/hitl-call-correlation.js'
 
-describe('HitlCallCorrelation — an approval that settles without dispatching (#414)', () => {
+describe('HitlCallCorrelation — an approval that settles without dispatching', () => {
   it('does not let a denied approval capture the next call of the same tool', () => {
     const c = new HitlCallCorrelation()
 

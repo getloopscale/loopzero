@@ -38,7 +38,7 @@ async function body(response: Response): Promise<{ approvals: unknown[]; scope?:
   return (await response.json()) as { approvals: unknown[]; scope?: string }
 }
 
-describe('an approvals listing declares its scope (B-236)', () => {
+describe('an approvals listing declares its scope', () => {
   it('test_an_empty_listing_says_it_speaks_for_one_instance', async () => {
     const parsed = await body(handleListApprovals(createInProcessApprovalRegistry(), 'alice'))
 

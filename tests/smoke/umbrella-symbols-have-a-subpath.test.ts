@@ -97,7 +97,7 @@ function entryFileOf(target: ExportsMap[string]): string | undefined {
   return target.default
 }
 
-describe('every umbrella symbol has a subpath to migrate to (#372)', () => {
+describe('every umbrella symbol has a subpath to migrate to', () => {
   let umbrellaNames: string[] = []
   let reachable = new Set<string>()
 

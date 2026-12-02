@@ -33,7 +33,7 @@ afterEach(() => {
   rmSync(join(root, '..'), { recursive: true, force: true })
 })
 
-describe('B-042 — an import cannot escape the project root', async () => {
+describe('an import cannot escape the project root', async () => {
   it('test_an_import_inside_the_project_is_expanded', async () => {
     // Anti-vacuity floor: refusing every import would satisfy the assertions below.
     writeFileSync(join(root, 'shared.md'), 'SHARED GUIDANCE')

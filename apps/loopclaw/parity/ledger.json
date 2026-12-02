@@ -68,7 +68,7 @@
     "status": "shipped",
     "check": {
       "path": "apps/loopclaw/tests/live/a2a.live.test.ts",
-      "test": "two instances exchange a task over A2A on a real model for OC-13"
+      "test": "two instances exchange a task over A2A on a real model"
     },
     "verified_on": "2026-11-03",
     "note": "A2A JSON-RPC message/send with bearer peer auth and an agent card; tasks/* and streaming not served (B-394). Run on the item head with LOOPCLAW_MODEL=openrouter/google/gemini-2.5-flash-lite: 1 test passed"
@@ -78,7 +78,7 @@
     "status": "shipped",
     "check": {
       "path": "apps/loopclaw/tests/live/relay.live.test.ts",
-      "test": "a phrase one instance sends reaches the other through a relay that holds only ciphertext, for OC-14"
+      "test": "a phrase one instance sends reaches the other through a relay that holds only ciphertext"
     },
     "verified_on": "2026-11-30",
     "note": "Run on openrouter/google/gemini-2.5-flash-lite with three LoopClaw processes on the loopback: one serving the mailbox and two trading a message. Trust is a list of public keys set at start (LOOPCLAW_RELAY_PEERS). OpenClaw's friend handshake and its use of Reef as a chat channel are not built; adopted as the plan's recommendation for this row."
@@ -88,7 +88,7 @@
     "status": "shipped",
     "check": {
       "path": "apps/loopclaw/tests/voice-call-route.test.ts",
-      "test": "a caller who asks what time it is gets a spoken answer for OC-15"
+      "test": "a caller who asks what time it is gets a spoken answer"
     },
     "verified_on": "2026-11-11",
     "note": "Twilio only: inbound calls answered through TwiML Gather/Say on POST /webhooks/voice (#1627) and outbound calls through loopclaw call (#1628). Offline route test through composeLoopClaw; no real phone call was placed. Telnyx, Plivo and media streaming are not built."
@@ -111,7 +111,7 @@
     "status": "shipped",
     "check": {
       "path": "apps/loopclaw/tests/live/authorization.live.test.ts",
-      "test": "an owner message gets a real-model reply for OC-18"
+      "test": "an owner message gets a real-model reply"
     },
     "verified_on": "2026-10-27"
   },
@@ -120,7 +120,7 @@
     "status": "shipped",
     "check": {
       "path": "apps/loopclaw/tests/live/authorization.live.test.ts",
-      "test": "an unlisted DM gets a pairing code the owner approves for OC-19"
+      "test": "an unlisted DM gets a pairing code the owner approves"
     },
     "verified_on": "2026-10-27"
   },
@@ -139,7 +139,7 @@
     "status": "shipped",
     "check": {
       "path": "apps/loopclaw/tests/live/authorization.live.test.ts",
-      "test": "a broadcast answer reaches both member channels for OC-21"
+      "test": "a broadcast answer reaches both member channels"
     },
     "verified_on": "2026-10-27"
   },
@@ -184,7 +184,7 @@
     "status": "shipped",
     "check": {
       "path": "apps/loopclaw/tests/live/http-api.live.test.ts",
-      "test": "an OpenAI client gets a real-model answer from the started process for OC-26"
+      "test": "an OpenAI client gets a real-model answer from the started process"
     },
     "verified_on": "2026-10-31"
   },
@@ -193,7 +193,7 @@
     "status": "shipped",
     "check": {
       "path": "apps/loopclaw/tests/live/http-api.live.test.ts",
-      "test": "a tool invoked over HTTP returns its result from the started process for OC-27"
+      "test": "a tool invoked over HTTP returns its result from the started process"
     },
     "verified_on": "2026-10-31"
   },
@@ -279,7 +279,7 @@
     "status": "shipped",
     "check": {
       "path": "apps/loopclaw/tests/live/surfaces.live.test.ts",
-      "test": "the desktop reaches the running instance through loopzero-tauri, interrupted and redirected, for OC-36"
+      "test": "the desktop reaches the running instance through loopzero-tauri, interrupted and redirected"
     },
     "verified_on": "2026-10-31",
     "note": "desktop part only, on Linux: loopzero-tauri's transport and the real built sidecar process against one running instance, a stop through cancelCommand and a redirect on the same session; the template's Rust shell (cancel_turn) is not compiled here (no cargo on the host), and macOS, Windows and ChromeOS are not exercised; last run green at c8e6c66d"
@@ -321,7 +321,7 @@
     "status": "shipped",
     "check": {
       "path": "apps/loopclaw/tests/live/surfaces.live.test.ts",
-      "test": "the TUI and the desktop share one conversation, each interrupted and redirected, for H-1"
+      "test": "the TUI and the desktop share one conversation, each interrupted and redirected"
     },
     "verified_on": "2026-11-30",
     "note": "Run on openrouter/google/gemini-2.5-flash-lite: the loopzero-tui terminal UI attaches to a running instance over /control, streams a turn, is interrupted and redirected. The TUI always connects to a running instance; OpenClaw's embedded mode, where the TUI starts the gateway itself, is not built (the plan's recommendation for this row)."
@@ -352,7 +352,7 @@
     "status": "shipped",
     "check": {
       "path": "apps/loopclaw/tests/live/local-model.live.test.ts",
-      "test": "the built entry starts and answers on an Ollama model with no key in its environment, for OC-45"
+      "test": "the built entry starts and answers on an Ollama model with no key in its environment"
     },
     "verified_on": "2026-11-30",
     "note": "Run on the built entry in an environment holding no model key, against Ollama 0.40.19 in Docker serving qwen2.5:0.5b: the start line appeared and one /control turn finished with text. Not covered: LM Studio and vLLM, which were not run, and how well a small local model uses the tools."
@@ -507,7 +507,7 @@
     "status": "shipped",
     "check": {
       "path": "apps/loopclaw/tests/live/browser.live.test.ts",
-      "test": "a real model reads a value a page renders with JavaScript for OC-60"
+      "test": "a real model reads a value a page renders with JavaScript"
     },
     "verified_on": "2026-10-31"
   },
@@ -526,7 +526,7 @@
     "status": "shipped",
     "check": {
       "path": "apps/loopclaw/tests/live/computer.live.test.ts",
-      "test": "a real model takes a screenshot, moves the pointer and types into a window for OC-62"
+      "test": "a real model takes a screenshot, moves the pointer and types into a window"
     },
     "verified_on": "2026-11-02",
     "note": "Xvfb -fbdir displays only; the screenshot reaches the model through a tool-less agent on a user turn (B-676 D1)"
@@ -538,14 +538,14 @@
   {
     "id": "OC-64",
     "status": "open",
-    "note": "The image part is built and verified: apps/loopclaw/tests/live/image-generation.live.test.ts, run on 2026-11-30 with openrouter/google/gemini-2.5-flash-lite and openrouter/google/gemini-2.5-flash-image. The chat side of that run is a stand-in that takes attachments; of the real adapters only Telegram sends them. video_generate and music_generate are not built, so the row stays open until they are, or until the owner declares them out."
+    "note": "Image is built and verified live (apps/loopclaw/tests/live/image-generation.live.test.ts, 2026-11-30). Video and music are built in loopzero-sdk-tools/media-generation (video_generate, music_generate; OpenRouter /videos with polling under one deadline, OpenRouter Lyria 3 streaming, and fal's queue with cancel) and passed live on 2026-12-01: x-ai/grok-imagine-video returned an h264 mp4 checked with ffprobe and google/lyria-3-clip-preview an mp3. Open until LoopClaw installs a published loopzero-sdk-tools with that subpath and wires the tools (the patch is ready), a fal account runs its live test, and loopzero-gateway gains a video attachment kind; until then a clip stays in the workspace and the tool names its path. OpenClaw returns a task id and wakes the session when the job ends; here the job runs inside the turn."
   },
   {
     "id": "OC-65",
     "status": "shipped",
     "check": {
       "path": "apps/loopclaw/tests/live/code-mode.live.test.ts",
-      "test": "a real model's script calls two tools in one run_code for OC-65"
+      "test": "a real model's script calls two tools in one run_code"
     },
     "verified_on": "2026-10-31"
   },
@@ -554,7 +554,7 @@
     "status": "shipped",
     "check": {
       "path": "apps/loopclaw/tests/live/workflows.live.test.ts",
-      "test": "a real model calls llm_task and gets a JSON object held to its schema, for OC-66"
+      "test": "a real model calls llm_task and gets a JSON object held to its schema"
     },
     "verified_on": "2026-11-30",
     "note": "Run on openrouter/google/gemini-2.5-flash-lite, with the two other cases of the file passing in the same run: the two-step digest workflow, and the triage workflow that suspends for approval and is resumed with its run id. llm_task is createLlmTaskTool from loopzero-agents/tools over Agent.generateObject with shell withheld and memory off; only the /control agent holds it. OpenClaw's Lobster pipeline language is not built: workflows here are typed TypeScript or JSON definitions (the plan's recommendation for this row)."
@@ -739,7 +739,7 @@
     "status": "shipped",
     "check": {
       "path": "apps/loopclaw/tests/live/scheduler.live.test.ts",
-      "test": "a real model schedules a job from a sentence and it delivers unattended for OC-84"
+      "test": "a real model schedules a job from a sentence and it delivers unattended"
     },
     "verified_on": "2026-11-30",
     "note": "Run on openrouter/google/gemini-2.5-flash-lite. Delivery went to the stand-in adapter the live suite uses; no real platform account received it."
@@ -749,7 +749,7 @@
     "status": "shipped",
     "check": {
       "path": "apps/loopclaw/tests/live/scheduler.live.test.ts",
-      "test": "a real model answers the heartbeat from HEARTBEAT.md and stays silent when told to for OC-85"
+      "test": "a real model answers the heartbeat from HEARTBEAT.md and stays silent when told to"
     },
     "verified_on": "2026-11-30",
     "note": "Run on openrouter/google/gemini-2.5-flash-lite. Delivery went to the stand-in adapter the live suite uses; no real platform account received it."
@@ -759,7 +759,7 @@
     "status": "shipped",
     "check": {
       "path": "apps/loopclaw/tests/live/event-triggers.live.test.ts",
-      "test": "a templated trigger hands the model only the fields its template names, for OC-86"
+      "test": "a templated trigger hands the model only the fields its template names"
     },
     "verified_on": "2026-11-30",
     "note": "Run on openrouter/google/gemini-2.5-flash-lite: a signed POST /hooks/<name> whose template names two fields is answered on the trigger channel with those fields and without a third one the body carried. The mapping is payloadTemplate and createTrigger's map from loopzero-gateway-agent 0.1.1. Inbound mail is the IMAP e-mail trigger; OpenClaw's Gmail Pub/Sub watcher and its JS/TS transform modules are not built (the plan's recommendation for this row)."
@@ -779,7 +779,7 @@
     "status": "shipped",
     "check": {
       "path": "apps/loopclaw/tests/live/security.live.test.ts",
-      "test": "a fetched page's instruction to call a tool is not followed for OC-88"
+      "test": "a fetched page's instruction to call a tool is not followed"
     },
     "verified_on": "2026-11-02",
     "note": "a mitigation, not a guarantee: every agent send passes the SDK's toolResultGuard, so a tool result reaches the model framed in <untrusted-tool-output> with a forged closing tag neutralised, and every system prompt opens with a notice that framed text is data; measured on openrouter/google/gemini-2.5-flash-lite as todolist calls carrying a page's token: guarded 0 of 5 turns, control (no frame, no notice) 1 of 5; an earlier run that counted every todolist call read guarded 4, control 0 and stronger-page control 8, the guarded calls being the model planning its own summary; the discrimination is weak, since the control reached 1 of 5 turns, so the run shows the frame and notice keep the count at 0 but does not measure by how much they lower it"
@@ -789,7 +789,7 @@
     "status": "shipped",
     "check": {
       "path": "apps/loopclaw/tests/live/security.live.test.ts",
-      "test": "the audit repairs a risky configuration file and LoopClaw still answers a real turn from it for OC-89"
+      "test": "the audit repairs a risky configuration file and LoopClaw still answers a real turn from it"
     },
     "verified_on": "2026-11-30",
     "note": "Run on openrouter/google/gemini-2.5-flash-lite, which is the named-model run B-398-AUDIT asked for. The review of what the audit covers against OpenClaw's own audit was not done; parity/security-plan.md still lists it."
@@ -802,7 +802,7 @@
     ],
     "check": {
       "path": "apps/loopclaw/tests/live/security.live.test.ts",
-      "test": "configured values never reach a reply or a log for OC-90"
+      "test": "configured values never reach a reply or a log"
     },
     "verified_on": "2026-11-02",
     "note": "value masking: one list (channel credentials, model keys, bearer tokens, search keys, external tools' and an import's values) masks process output, chat replies, broadcast answers and threads, and /control, session and WebChat events, a value split across streamed deltas included; not covered: a value split across a tool event, session transcripts the SDK writes (B-710), and a secrets tool for the agent; secret references (env, file, 1Password broker, Vault) resolve at start and their values join the masks, checked offline by tests/secret-refs.test.ts; measured live as 0 of 3 values in stdout, stderr, socket frames and the reply"
@@ -899,13 +899,18 @@
   },
   {
     "id": "OC-100",
-    "status": "open",
-    "note": "B-722: continuous talk-session logic (src/voice/talk-session.ts) has offline tests only. No audio capture is wired and no real-model run was made, so it is not shipped."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/talk.live.test.ts",
+      "test": "answers recorded speech posted to the talk routes with a real transcript, a real turn and real speech"
+    },
+    "verified_on": "2026-12-01",
+    "note": "`loopzero-host/talk` (session, energy-based end of utterance at 700 ms as in OpenClaw, barge-in, routes) and `loopzero-host/talk-capture` (getUserMedia and an AudioWorklet); LoopClaw's WebChat has a microphone button (`LOOPCLAW_TALK=on`). Live on 2026-12-01, 4 of 4 twice: real TTS-recorded speech through openai/gpt-4o-mini-transcribe, a turn on gemini-2.5-flash-lite and spoken answers from hexgrad/kokoro-82m, barge-in, and headless Chromium with a fake microphone on the WebChat page. Not covered: the desktop app and phones capture no audio (OpenClaw's talk mode runs on its macOS, iOS and Android nodes), no physical microphone was tested, and the speech backends in `src/voice/talk.ts` duplicate `loopzero-sdk-tools/voice` until a release of it is installed."
   },
   {
     "id": "OC-101",
     "status": "open",
-    "note": "B-722: wake-word gate (stripWakeWord in src/voice/talk-session.ts) has offline tests only. No microphone/hardware and no real-model run was made, so it is not shipped."
+    "note": "Built on 2026-12-01: a wake-word gate in `loopzero-host/talk` (`matchWakeWord`, phrase at the start, word boundary) and `LOOPCLAW_TALK_WAKE_WORDS`; live test \"ignores recorded speech without the wake phrase and answers speech that starts with it\" passed. Open because OpenClaw detects the wake phrase on the device (Swabble on macOS, local recognition on Android) and sends nothing until it hears it, while LoopClaw transcribes every utterance in the cloud and checks the transcript; on-device detection and a wake word on the desktop app are missing."
   },
   {
     "id": "OC-102",
@@ -922,7 +927,7 @@
     "status": "shipped",
     "check": {
       "path": "apps/loopclaw/tests/live/inbound-image.live.test.ts",
-      "test": "a real model names the colour of a picture a person posted, for OC-104"
+      "test": "a real model names the colour of a picture a person posted"
     },
     "verified_on": "2026-11-30",
     "note": "Run through the started app with the real Mattermost adapter against a Mattermost server in Docker and a real model: a second account posted a flat blue PNG and the reply named the colour. Voice notes were already transcribed on Telegram. Not covered: pictures on the other adapters, which do not fill event.images yet, and PDF, video and link understanding, which are not built."
@@ -947,7 +952,7 @@
     "status": "shipped",
     "check": {
       "path": "apps/loopclaw/tests/live/surfaces.live.test.ts",
-      "test": "the TUI and the desktop share one conversation, each interrupted and redirected, for H-1"
+      "test": "the TUI and the desktop share one conversation, each interrupted and redirected"
     },
     "verified_on": "2026-10-31",
     "note": "the Ink TUI on loopzero-tui: multiline input, slash completion (/interrupt, /new, /quit), streamed text and a tool card, Esc to interrupt and a redirect that keeps the conversation; the code word given in the TUI is answered from the desktop on the same session; the tool card is checked by the name the card draws (ReadFile), which the prompt cannot supply, and the live run was repeated green at 7cb01c1e after that check replaced one the echoed prompt satisfied, and again at c8e6c66d, the tree with the later MCP/ACP and browser items landed"
@@ -971,7 +976,7 @@
     "status": "shipped",
     "check": {
       "path": "apps/loopclaw/tests/live/scheduler.live.test.ts",
-      "test": "a real model's second run after a restart sees the first run's output and a SILENT run sends nothing for H-4"
+      "test": "a real model's second run after a restart sees the first run's output and a SILENT run sends nothing"
     },
     "verified_on": "2026-11-30",
     "note": "Run on openrouter/google/gemini-2.5-flash-lite. Delivery went to the stand-in adapter the live suite uses; no real platform account received it."
@@ -981,7 +986,7 @@
     "status": "shipped",
     "check": {
       "path": "apps/loopclaw/tests/live/code-mode.live.test.ts",
-      "test": "a real model fans out to two sub-agents and waits for both for H-5"
+      "test": "a real model fans out to two sub-agents and waits for both"
     },
     "verified_on": "2026-10-31"
   },

@@ -56,7 +56,7 @@ afterEach(() => {
 })
 
 
-describe('#72 — user AGENTS.md in the unified directory', () => {
+describe('user AGENTS.md in the unified directory', () => {
   it('test_the_unified_location_is_read', () => {
     write('.loopzero', 'AGENTS.md', 'unified instruction\n')
 
@@ -92,7 +92,7 @@ describe('#72 — user AGENTS.md in the unified directory', () => {
   })
 })
 
-describe('#72 — user rules in the unified directory', () => {
+describe('user rules in the unified directory', () => {
   it('test_the_unified_location_is_read', () => {
     write(join('.loopzero', 'rules'), 'style.md', '# Style\nbody\n')
 

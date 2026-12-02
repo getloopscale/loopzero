@@ -85,7 +85,7 @@ function script(rounds: StreamEvent[][]): void {
 
 afterEach(() => vi.restoreAllMocks())
 
-describe('reflective loop wiring — end-to-end (T4.1)', () => {
+describe('reflective loop wiring — end-to-end', () => {
   it('test_plan_act_reflect_loops_twice_via_delegate — 2 rounds', async () => {
     script([[toolResult], [done]])
     await delegate(planActReflectAgent, 'task', { apiKey: 'test' })

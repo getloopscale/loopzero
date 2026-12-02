@@ -15,7 +15,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('createCronScheduler (T1.4)', () => {
+describe('createCronScheduler', () => {
   it('fires a cron at the scheduled time', async () => {
     const handler = vi.fn(() => {})
     const def = defineCron('every-minute', { schedule: '* * * * *', handler })

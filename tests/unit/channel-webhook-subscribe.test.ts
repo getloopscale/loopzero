@@ -34,7 +34,7 @@ const CONFIG = {
   onMessage: () => {},
 }
 
-describe('handleChannelWebhook — subscribe handshake (#556)', () => {
+describe('handleChannelWebhook — subscribe handshake', () => {
   it('echoes the challenge as text/plain, which is what Meta requires', async () => {
     const res = await handleChannelWebhook(
       get({

@@ -19,7 +19,7 @@ import { historyToThread } from '../../src/rendering/history-to-thread.js'
 const events = (messages: Parameters<typeof historyToThread>[0]) =>
   messagesToAgentEvents(historyToThread(messages) as never, { formatToolHeader, formatToolResult })
 
-describe('#70 — a stored session becomes a drawable thread', () => {
+describe('a stored session becomes a drawable thread', () => {
   it('test_prose_survives_the_round_trip', () => {
     const out = events([
       { role: 'assistant', text: 'hello', parts: [{ type: 'text', text: 'hello' }] },

@@ -7,7 +7,7 @@ import {
 import { createOutbox } from '../../packages/loopzero/src/server/jobs/outbox.js'
 import { InMemoryJobBackend } from '../../packages/loopzero/src/server/jobs/job-backend-memory.js'
 
-describe('QueueClient (T2.4)', () => {
+describe('QueueClient', () => {
   it('enqueue returns void synchronously', () => {
     const ob = createOutbox()
     const backend = new InMemoryJobBackend()

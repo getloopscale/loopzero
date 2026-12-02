@@ -26,7 +26,7 @@ beforeEach(() => {
   _resetCacheEngine()
 })
 
-describe('cache engine bootstrap (B-009)', () => {
+describe('cache engine bootstrap', () => {
   it('test_absent_cache_config_leaves_the_engine_uninitialised', async () => {
     await initCacheEngineFromConfig(undefined)
 

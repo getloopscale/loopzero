@@ -25,7 +25,7 @@ async function drain(factory: ReturnType<typeof createSdkAgentStream>): Promise<
   }
 }
 
-describe('M35 — adapter sends structured message when images are present', () => {
+describe('adapter sends structured message when images are present', () => {
   it('sends { text, images } when images are supplied', async () => {
     sendArgs.length = 0
     const img = { data: 'aGVsbG8=', mimeType: 'image/png' }

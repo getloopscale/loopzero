@@ -32,7 +32,7 @@ describe('LOOPCLAW_PROVIDERS', () => {
   })
 })
 
-describe('a model on this machine (OC-45)', () => {
+describe('a model on this machine', () => {
   it('starts with no key on ollama/ and lmstudio/, and never hands a cloud key to the local server', () => {
     expect(requireModel({ LOOPCLAW_MODEL: 'ollama/qwen2.5:0.5b' })).toEqual({ model: 'ollama/qwen2.5:0.5b', modelKey: 'local' })
     expect(requireModel({ LOOPCLAW_MODEL: 'lmstudio/any' }).modelKey).toBe('local')

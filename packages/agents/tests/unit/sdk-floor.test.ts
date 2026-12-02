@@ -187,7 +187,7 @@ function declaredRanges(): DeclaredRange[] {
   return found
 }
 
-describe('M67 T1 — the range parser refuses what it does not understand', () => {
+describe('T1 — the range parser refuses what it does not understand', () => {
   // Negative lens. `lowerBoundOf` is deliberately narrow, and the
   // refusal is the whole point: a parser that silently accepted a shape it cannot read would return a
   // WRONG lower bound, and every assertion built on it would be green and meaningless. Without these
@@ -213,7 +213,7 @@ describe('M67 T1 — the range parser refuses what it does not understand', () =
   })
 })
 
-describe('M67 T1 — the loopzero-sdk floor', () => {
+describe('T1 — the loopzero-sdk floor', () => {
   it('test_the_gate_discovers_every_workspace_member_not_a_hardcoded_list', () => {
     // The scope of this gate must be the WORKSPACE, not a list someone remembered to update.
     // The anchor left is the one that matters and that the first version missed: the ROOT manifest,

@@ -12,7 +12,7 @@ import { buildModelSelection, reasoningEffortOf } from '../../src/bridge/model-s
 import { reasoningEffortOf as reasoningEffortOfFromBarrel } from '../../src/index.js'
 import type { ReasoningEffort } from '../../src/types.js'
 
-describe('buildModelSelection (M1 reasoning-effort mapping)', () => {
+describe('buildModelSelection (reasoning-effort mapping)', () => {
   it('test_buildModelSelection_no_effort_returns_bare_id', () => {
     expect(buildModelSelection('m')).toEqual({ id: 'm' })
   })
@@ -57,7 +57,7 @@ describe('buildModelSelection (M1 reasoning-effort mapping)', () => {
  * (`.find((p) => p.id === 'thinking')?.value`). Writing through the layer while reading by hand is a
  * second oracle over one fact, and second oracles diverge.
  */
-describe('reasoningEffortOf (M107 — the inverse of buildModelSelection)', () => {
+describe('reasoningEffortOf (the inverse of buildModelSelection)', () => {
   it('test_a_round_trip_preserves_the_effort', () => {
     // The task's strongest assertion: it is what proves the two sides did not diverge.
     const levels: ReasoningEffort[] = ['minimal', 'low', 'medium', 'high', 'xhigh', 'ultra']

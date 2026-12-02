@@ -163,7 +163,7 @@ describe('the document is served, and carries the baseline', () => {
   })
 })
 
-describe('the build output states who protects the document (getloopscale/loopzero#412)', () => {
+describe('the build output states who protects the document', () => {
   it('test_a_target_whose_handler_serves_the_page_reports_no_caveat', async () => {
     const { describeDeployedSecurityHeaders } =
       await import('../../packages/loopzero/src/adapters/security-headers.js')

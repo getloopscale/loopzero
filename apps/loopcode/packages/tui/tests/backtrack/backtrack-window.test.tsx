@@ -41,7 +41,7 @@ describe('the overlay rows', () => {
   })
 })
 
-describe('B-004 — the backtrack overlay windows through the library, and still reads the same', () => {
+describe('the backtrack overlay windows through the library, and still reads the same', () => {
   it('test_the_selection_sits_mid_window_not_at_the_bottom', () => {
     const frame = frameOf(
       <BacktrackOverlay previews={previews(20)} selected={10} count={20} maxRows={5} />,

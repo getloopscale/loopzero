@@ -97,7 +97,7 @@ const OAUTH_ENGINE = [
 
 const PASS_THROUGH = [...MECANICA_DE_STORE, ...STANDARD_DEVICE_FLOW, ...OAUTH_ENGINE] as const
 
-describe("M79 — `resolveCredential` crosses, and it is OURS, not the SDK's", () => {
+describe("`resolveCredential` crosses, and it is OURS, not the SDK's", () => {
   it('test_the_exported_resolveCredential_is_the_FRAMEWORK_one', () => {
     // ## What changed, and what did not
     //
@@ -144,7 +144,7 @@ describe("M79 — `resolveCredential` crosses, and it is OURS, not the SDK's", (
   })
 })
 
-describe('M110 — the layerDir does NOT hide the standard device flow behind the OpenAI variant', () => {
+describe('the layerDir does NOT hide the standard device flow behind the OpenAI variant', () => {
   it('test_the_OPENAI_variant_still_crosses', () => {
     // ANTI-VACUITY FLOOR: if neither crossed, "the standard crosses" would be satisfied by an empty
     // subpath. And Codex is the provider this work exists to make easier — losing it while opening the
@@ -167,7 +167,7 @@ describe('M110 — the layerDir does NOT hide the standard device flow behind th
   })
 })
 
-describe('M73 — loopzero-agents/auth lets the store mechanics cross', () => {
+describe('loopzero-agents/auth lets the store mechanics cross', () => {
   it.each(PASS_THROUGH)('test_the_layer_re_exports_%s_from_the_sdk', (name) => {
     expect(
       (layerDir as Record<string, unknown>)[name],

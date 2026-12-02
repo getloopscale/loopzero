@@ -146,7 +146,7 @@ async function bootDeployedEntry(): Promise<Handler> {
   return captured
 }
 
-describe('a throwing createContext answers 500, not anonymously (B-237, B-254)', () => {
+describe('a throwing createContext answers 500, not anonymously', () => {
   it('test_the_caller_gets_a_shaped_500_rather_than_an_anonymous_refusal', async () => {
     const handler = await bootDeployedEntry()
 

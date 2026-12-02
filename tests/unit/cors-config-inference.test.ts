@@ -4,7 +4,7 @@ import type { z } from 'zod'
 import { corsSchema } from '../../packages/loopzero/src/config/schema.js'
 import type { CorsConfig } from '../../packages/loopzero/src/server/http/cors.js'
 
-describe('CorsConfig inference post-Zod-fix (T0.2)', () => {
+describe('CorsConfig inference post-Zod-fix', () => {
   it('z.infer<typeof corsSchema>["origins"] is required (not optional)', () => {
     type Inferred = z.infer<typeof corsSchema>
     // The KEY assertion: origins MUST be a required field. If it's

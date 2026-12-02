@@ -2,7 +2,7 @@ import { describe, expect, expectTypeOf, it } from 'vitest'
 import type { PoolLike as PoolLikeFromStorage } from '../../packages/loopzero/src/server/storage/storage-types.js'
 import type { PoolLike as PoolLikeFromJobs } from '../../packages/loopzero/src/server/jobs/job-backend-postgres.js'
 
-describe('T0.2 — PoolLike extracted to storage-types.ts (D7)', () => {
+describe('PoolLike extracted to storage-types.ts', () => {
   it('PoolLike resolves from server/storage/storage-types', () => {
     // Structural identity check — if the type lookup compiled, the import resolves
     const sentinel: PoolLikeFromStorage = {

@@ -34,7 +34,7 @@ async function readSse(res: Response): Promise<string> {
   return out
 }
 
-describe('M39 — thread route matchers', () => {
+describe('thread route matchers', () => {
   it('matches the message + stream paths and decodes name/sessionId', () => {
     expect(isThreadMessagePath('/api/agents/bot/threads/s%201/message')).toEqual({
       name: 'bot',
@@ -49,7 +49,7 @@ describe('M39 — thread route matchers', () => {
   })
 })
 
-describe('M39 — POST thread message', () => {
+describe('POST thread message', () => {
   const post = (body: unknown) =>
     new Request('http://x/api/agents/bot/threads/s/message', {
       method: 'POST',
@@ -107,8 +107,8 @@ describe('M39 — POST thread message', () => {
   })
 })
 
-describe('M39 — GET thread stream', () => {
-  it('attaches to the ACTIVE run and replays its frames (reuses the M37 reconnect)', async () => {
+describe('GET thread stream', () => {
+  it('attaches to the ACTIVE run and replays its frames (reuses the run-stream reconnect)', async () => {
     const registry = createInProcessThreadRunRegistry()
     const cache = createInMemoryRunEventCache()
     cache.begin('run-a')
@@ -147,7 +147,7 @@ describe('M39 — GET thread stream', () => {
     expect(body).toContain('[DONE]') // idle wait expired → stream closed
   })
 
-  it('the idle-wait timeout unsubscribes the next-run waiter (HIGH-1 — no leak)', async () => {
+  it('the idle-wait timeout unsubscribes the next-run waiter, so nothing leaks', async () => {
     let unsubscribed = false
     const fakeRegistry = {
       getActive: () => null,
@@ -170,7 +170,7 @@ describe('M39 — GET thread stream', () => {
   })
 })
 
-describe('M39 — serveThreadRoute dispatch (LOW-1)', () => {
+describe('serveThreadRoute dispatch', () => {
   const agents = [{ name: 'bot', filePath: '/x/bot.ts', agentPath: '/bot' }]
   const baseDeps = {
     agents,

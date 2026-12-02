@@ -4,7 +4,7 @@ import {
   buildUseLoopZeroQueryConfig,
 } from '../../packages/loopzero/src/client/react-query-adapter.js'
 
-describe('stableQueryKey (EC-10)', () => {
+describe('stableQueryKey', () => {
   it('returns identical key when called twice with same inline object', () => {
     const a = stableQueryKey('/api/users', { query: { search: 'alice' } })
     const b = stableQueryKey('/api/users', { query: { search: 'alice' } })

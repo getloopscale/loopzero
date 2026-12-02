@@ -148,14 +148,14 @@ describe('createTriggerRoute', () => {
     expect((await h.handle(delivery('{}', { 'x-loopclaw-delivery': 'd-2' }))).status).toBe(202)
   })
 
-  it('treats an empty x-loopclaw-delivery as absent: two such deliveries both answer 202 (EC-3)', async () => {
+  it('treats an empty x-loopclaw-delivery as absent: two such deliveries both answer 202', async () => {
     const h = harness()
     expect((await h.handle(delivery('{}', { 'x-loopclaw-delivery': ' ' }))).status).toBe(202)
     expect((await h.handle(delivery('{}', { 'x-loopclaw-delivery': '' }))).status).toBe(202)
     await waitFor(() => h.agents.length === 2, 5000, 'two runs')
   })
 
-  it('answers 400 and starts no run for an x-loopclaw-delivery longer than 256 characters (EC-3)', async () => {
+  it('answers 400 and starts no run for an x-loopclaw-delivery longer than 256 characters', async () => {
     const h = harness()
     expect((await h.handle(delivery('{}', { 'x-loopclaw-delivery': 'x'.repeat(257) }))).status).toBe(400)
     expect((await h.handle(delivery('{}', { 'x-loopclaw-delivery': 'x'.repeat(256) }))).status).toBe(202)
@@ -278,7 +278,7 @@ describe('through the webhook router', () => {
     expect(response.headers.get('connection')).toBe('close')
   })
 
-  it('accepts a body of exactly 1048576 bytes with 202 (EC-4)', async () => {
+  it('accepts a body of exactly 1048576 bytes with 202', async () => {
     const { router } = routed()
     const body = 'x'.repeat(MAX_BODY_BYTES)
     expect((await router(delivery(body))).status).toBe(202)

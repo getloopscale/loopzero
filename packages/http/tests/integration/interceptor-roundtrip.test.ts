@@ -72,7 +72,7 @@ class ItemsController {
 
 // ─── Tests ───
 
-describe.skipIf(!isVitest)('T1.2 — Interceptor HTTP roundtrip', () => {
+describe.skipIf(!isVitest)('Interceptor HTTP roundtrip', () => {
   let server: ServerHandle
   let port: number
 

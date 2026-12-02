@@ -86,14 +86,14 @@ describe('deriveKey', () => {
     expect(key).toBe('async-key')
   })
 
-  it('EC-7: getKey returning non-string throws clear error', async () => {
+  it('getKey returning non-string throws clear error', async () => {
     const req = new Request('https://example.com/api')
     await expect(deriveKey(req, { getKey: () => 42 as unknown as string })).rejects.toThrow(
       /getKey must return a string, got number/,
     )
   })
 
-  it('EC-6: getKey returning string is trusted (no URL validation on override path)', async () => {
+  it('getKey returning string is trusted (no URL validation on override path)', async () => {
     const req = new Request('https://example.com/api')
     const key = await deriveKey(req, { getKey: () => '::not-a-url::' })
     expect(key).toBe('::not-a-url::')

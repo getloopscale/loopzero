@@ -20,7 +20,7 @@ function manifestDir(crons: unknown[]): string {
   return dir
 }
 
-describe('loadCronDefinitions (loopzero#324)', () => {
+describe('loadCronDefinitions', () => {
   it('returns no definitions when the build wrote no manifest', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'loopzero-cron-'))
 

@@ -68,7 +68,7 @@ function fakeViteDevServer() {
   }
 }
 
-describe('G6 T1.2 — serverRoutesHmrPlugin', () => {
+describe('serverRoutesHmrPlugin', () => {
   it('test_change_under_server_routes_triggers_invalidation_after_debounce', () => {
     const plugin = serverRoutesHmrPlugin({ serverDir })
     expect(typeof plugin.configureServer).toBe('function')
@@ -99,7 +99,7 @@ describe('G6 T1.2 — serverRoutesHmrPlugin', () => {
     expect(wsSend).not.toHaveBeenCalled()
   })
 
-  it('test_watcher_50ms_debounce_collapses_burst (EC-6)', () => {
+  it('test_watcher_50ms_debounce_collapses_burst', () => {
     const plugin = serverRoutesHmrPlugin({ serverDir })
     ;(plugin.configureServer as (server: never) => void)(fakeViteDevServer() as never)
 

@@ -33,7 +33,7 @@ function trusted(): TrustPosture<SettingSourceCapability> {
 }
 const PROJECT_GRANTED = { project: { trustedBy: trusted() } }
 
-describe('T1.1 — AgentBuilder.create().settingSources()', () => {
+describe('AgentBuilder.create().settingSources()', () => {
   it('test_builder_settingSources_carries_the_SELECTION_to_config', () => {
     // The definition carries the declaration, grant included — it is not resolved yet. Resolving on
     // the builder would put the gate in three places (builder, defineAgent, capability); compile is
@@ -48,7 +48,7 @@ describe('T1.1 — AgentBuilder.create().settingSources()', () => {
   })
 })
 
-describe('T1.2 — compile carries settingSources', () => {
+describe('compile carries settingSources', () => {
   it('test_compile_RESOLVES_the_selection_into_sdk_roots', () => {
     // Order is the gate's, not the author's: `user` then `project`, always. It used to mirror
     // whatever array the caller wrote, which made the compiled value carry an authoring accident as
@@ -80,7 +80,7 @@ describe('T1.2 — compile carries settingSources', () => {
  * These assertions run the same two-step the other paths are held to, so a refactor that resolved
  * one and forgot this one fails here instead of shipping an opt-in that silently does nothing.
  */
-describe('#648 — the fluent path carries compatSources through compile', () => {
+describe('the fluent path carries compatSources through compile', () => {
   const WITH_DIALECT = { ...PROJECT_GRANTED, claudeCode: { trustedBy: trusted() } }
 
   it('the definition holds the declaration, unresolved — same as settingSources', () => {

@@ -53,7 +53,7 @@ function entryWithStubbedImports(): string {
   return src.replace(/from '\.\/[^']+'/g, "from './stubs.js'")
 }
 
-describe('the compiler sees an unimported limiter (B-262, T2.1)', () => {
+describe('the compiler sees an unimported limiter', () => {
   beforeAll(() => {
     workspace = mkdtempSync(join(tmpdir(), 'loopzero-tsc-'))
   })

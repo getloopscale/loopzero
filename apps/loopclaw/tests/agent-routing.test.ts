@@ -32,7 +32,7 @@ describe('agent routing', () => {
     expect(() => createAgentRouter({ ...config, routes: [{ agent: 'ghost', platform: 'x' }] })).toThrow(/ghost/)
   })
 
-  it('answers a group message with the agent its channel route names, whoever writes in it (OC-81)', () => {
+  it('answers a group message with the agent its channel route names, whoever writes in it', () => {
     const router = createAgentRouter({ ...config, channelRoutes: [{ agent: 'family', platform: 'slack', peer: 'C-home' }] })
     expect(router.route({ platform: 'slack', peer: 'bob', channel: { id: 'C-home', type: 'group' } }).id).toBe('family')
     expect(router.route({ platform: 'slack', peer: 'bob', channel: { id: 'C-other', type: 'group' } }).id).toBe('work')

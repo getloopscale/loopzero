@@ -15,7 +15,7 @@ import {
  * see zero change. Multi-instance apps install adapter explicitly.
  */
 
-describe('T2.1 — InMemoryStore contract', () => {
+describe('InMemoryStore contract', () => {
   it('incr() creates entry when empty', async () => {
     const s: RateLimitStore = new InMemoryStore()
     const r = await s.incr('user:a', 60_000)

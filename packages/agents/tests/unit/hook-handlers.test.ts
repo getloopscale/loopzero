@@ -19,7 +19,7 @@ import { describe, expect, it } from 'vitest'
 import { AgentBuilder } from '../../src/index.js'
 import type { HookHandlers } from '../../src/bridge/hook-handlers.js'
 
-describe('M82 — public HookHandlers', () => {
+describe('public HookHandlers', () => {
   it('test_HookHandlers_types_the_ctx_of_every_handler', async () => {
     const names: string[] = []
     const handlers: HookHandlers = {

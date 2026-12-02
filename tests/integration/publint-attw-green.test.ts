@@ -10,7 +10,7 @@ import {
 const REPO = resolve(__dirname, '../..')
 const LOOPZERO_PKG = resolve(REPO, 'packages/loopzero')
 
-describe('publint + attw gate (T5.2)', { timeout: 300_000 }, () => {
+describe('publint + attw gate', { timeout: 300_000 }, () => {
   beforeAll(() => {
     buildLoopZeroPackageOnce()
   }, BUILD_HOOK_TIMEOUT_MS)

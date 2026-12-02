@@ -209,7 +209,7 @@ afterAll(() => {
   else process.env.ANTHROPIC_API_KEY = savedKey
 })
 
-describe('the aux routes are visible at the HTTP layer (getloopscale/loopzero#405)', () => {
+describe('the aux routes are visible at the HTTP layer', () => {
   it('test_the_thread_message_route_emits_an_http_request_span', async () => {
     const probe = createExportProbe()
     const runner = await bootTelemetry(probe)
@@ -272,7 +272,7 @@ describe('the aux routes are visible at the HTTP layer (getloopscale/loopzero#40
   })
 })
 
-describe('one agent is one series (getloopscale/loopzero#406)', () => {
+describe('one agent is one series', () => {
   it('test_both_routes_report_the_same_agent_for_the_same_agent', async () => {
     const probe = createExportProbe()
     const runner = await bootTelemetry(probe)

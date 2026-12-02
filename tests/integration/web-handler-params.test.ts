@@ -17,7 +17,7 @@ function userRoute() {
   }
 }
 
-describe('executeWebRequest route params (T3.1)', () => {
+describe('executeWebRequest route params', () => {
   it('test_web_handler_receives_resolved_params', async () => {
     const res = await executeWebRequest(new Request('http://x/users/42'), userRoute(), {
       params: { id: '42' },
@@ -69,7 +69,7 @@ import { CSRF_PROTECTED_METHODS } from '../../packages/loopzero/src/server/web-h
  * none). Order: CSRF gate fires BEFORE user middleware (EC-3). Short-circuit
  * returns the middleware Response verbatim (Set-Cookie preserved, EC-11).
  */
-describe('executeWebRequest middleware chain (T3.2)', () => {
+describe('executeWebRequest middleware chain', () => {
   it('test_web_middleware_runs_before_handler', async () => {
     const route = {
       GET: {
@@ -156,7 +156,7 @@ import { runWebMiddleware } from '../../packages/loopzero/src/server/http/web-mi
  * ordered short-circuit). Full cross-runner parity with the Node defineMiddleware
  * contract is part of the deferred Node->Web convergence (D4), not this slice.
  */
-describe('runWebMiddleware contract (EC-12)', () => {
+describe('runWebMiddleware contract', () => {
   it('test_runner_runs_in_order_and_mutates_context', async () => {
     const order: number[] = []
     const ctx: Record<string, unknown> = {}

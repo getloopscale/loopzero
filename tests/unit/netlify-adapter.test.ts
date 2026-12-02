@@ -35,7 +35,7 @@ describe('renderNetlifyFunction — template', () => {
   })
 })
 
-describe('mergeNetlifyToml (EC-2)', () => {
+describe('mergeNetlifyToml', () => {
   it('emits a default toml when none exists', () => {
     const merged = mergeNetlifyToml(null)
     expect(merged).toContain('[[redirects]]')
@@ -69,7 +69,7 @@ describe('mergeNetlifyToml (EC-2)', () => {
     expect(merged).toContain('from = "/api/*"')
   })
 
-  it('aborts with NetlifyConflictError when /api/* points elsewhere (EC-2)', () => {
+  it('aborts with NetlifyConflictError when /api/* points elsewhere', () => {
     const existing = [
       '[[redirects]]',
       '  from = "/api/*"',
@@ -118,7 +118,7 @@ describe('buildNetlify — orchestration', () => {
     expect(Object.keys(written).some((k) => k.endsWith('netlify.toml'))).toBe(true)
   })
 
-  it('preserves existing toml content (EC-2)', async () => {
+  it('preserves existing toml content', async () => {
     let tomlWritten = ''
     await buildNetlify(baseConfig, '/cwd', {
       runNodeBuild: async () => {},

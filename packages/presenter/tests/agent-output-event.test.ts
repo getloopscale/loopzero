@@ -14,7 +14,7 @@ import {
 } from '../src/agent-output-event.js'
 
 // M49 T0.2 — the canonical event is the narrow waist. Each variant must construct + discriminate cleanly.
-describe('AgentOutputEvent (M49 — canonical narrow-waist event)', () => {
+describe('AgentOutputEvent (canonical narrow-waist event)', () => {
   it('exposes exactly the 8 variant discriminants', () => {
     expect([...AGENT_OUTPUT_EVENT_TYPES]).toEqual([
       'text',

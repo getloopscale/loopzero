@@ -30,7 +30,7 @@ afterEach(async () => {
   for (const close of closers.splice(0).reverse()) await close()
 })
 
-describe.skipIf(!LIVE)('the MCP relay on the started process (OC-116)', () => {
+describe.skipIf(!LIVE)('the MCP relay on the started process', () => {
   it('a granted remote client reads a file through the relay, and a revoked one is refused', { timeout: 60_000 }, async () => {
     const root = mkdtempSync(join(tmpdir(), 'loopclaw-live-relay-'))
     closers.push(() => rmSync(root, { recursive: true, force: true }))

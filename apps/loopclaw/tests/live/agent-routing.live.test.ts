@@ -24,7 +24,7 @@ afterAll(() => {
 
 const codeword = (): string => `${Array.from({ length: 6 }, () => String.fromCharCode(65 + randomInt(26))).join('')}-${String(randomInt(1000, 10000))}`
 
-describe.skipIf(!LIVE)('agent routing and per-agent profiles against a real model (OC-81)', () => {
+describe.skipIf(!LIVE)('agent routing and per-agent profiles against a real model', () => {
   it('a group bound to an agent is answered by that agent on its own model and persona, the direct chat by main', { timeout: 420_000 }, async () => {
     requireLiveModel()
     const paths = instanceDirectories(tmpdir(), 'routing')

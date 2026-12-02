@@ -90,7 +90,7 @@ class BrokenController {
 
 const ALL = [LimitedController, DeniedController, BrokenController]
 
-describe.skipIf(!isVitest)('createDecoratorHandler — guard refusal (#612)', () => {
+describe.skipIf(!isVitest)('createDecoratorHandler — guard refusal', () => {
   const handle = createDecoratorHandler(ALL)
 
   it('answers 429 with the headers the guard supplied', async () => {
@@ -118,7 +118,7 @@ describe.skipIf(!isVitest)('createDecoratorHandler — guard refusal (#612)', ()
   })
 })
 
-describe.skipIf(!isVitest)('httpDecoratorsPlugin — guard refusal (#612)', () => {
+describe.skipIf(!isVitest)('httpDecoratorsPlugin — guard refusal', () => {
   let server: Server
   let port: number
 
@@ -161,7 +161,7 @@ describe.skipIf(!isVitest)('httpDecoratorsPlugin — guard refusal (#612)', () =
   })
 })
 
-describe.skipIf(!isVitest)('LoopZeroApp — guard refusal (#612)', () => {
+describe.skipIf(!isVitest)('LoopZeroApp — guard refusal', () => {
   let app: LoopZeroApp
   let port: number
 

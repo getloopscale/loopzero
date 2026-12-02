@@ -63,7 +63,7 @@ function frame(p: FooterProps): string {
   return out
 }
 
-describe('B-067 — the footer advertises only what this build wires', () => {
+describe('the footer advertises only what this build wires', () => {
   it('test_footer_never_names_an_unwired_affordance', () => {
     // Both states matter: the defect was invisible with shortcuts available and appeared the
     // moment they were not, which is why a single-state test would have passed on it.

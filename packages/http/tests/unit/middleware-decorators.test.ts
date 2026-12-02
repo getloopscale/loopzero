@@ -23,7 +23,7 @@ class LogInterceptor {
   intercept() {}
 }
 
-describe.skipIf(!isVitest)('T4.1 — @UseGuards + @UseInterceptors decorators', () => {
+describe.skipIf(!isVitest)('@UseGuards + @UseInterceptors decorators', () => {
   it('test_use_guards_class_level', () => {
     @UseGuards(AuthGuard)
     class Ctrl {
@@ -72,7 +72,7 @@ describe.skipIf(!isVitest)('T4.1 — @UseGuards + @UseInterceptors decorators', 
     expect(ints).toEqual([LogInterceptor, AuthGuard])
   })
 
-  it('test_class_and_method_use_guards_compose (EC-9)', () => {
+  it('test_class_and_method_use_guards_compose', () => {
     @UseGuards(AuthGuard)
     class Ctrl {
       @UseGuards(RoleGuard)

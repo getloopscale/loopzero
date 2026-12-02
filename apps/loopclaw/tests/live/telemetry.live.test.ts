@@ -60,7 +60,7 @@ afterAll(async () => {
   for (const close of closers.splice(0).reverse()) await close()
 })
 
-describe.skipIf(!LIVE)('OpenTelemetry export against a real model (OC-98)', () => {
+describe.skipIf(!LIVE)('OpenTelemetry export against a real model', () => {
   it("LoopClaw's OTLP registration delivers an agent.send span to the local receiver", { timeout: TURN_TIMEOUT_MS * 2 }, async () => {
     if (!process.env.LOOPCLAW_MODEL || !(process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY)) {
       throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY')

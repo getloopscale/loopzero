@@ -60,7 +60,7 @@ const IMPLEMENTATION = [
  */
 const REPLACEABLE = ['zod', 'loopzero-http'] as const
 
-describe('M79 T1.1 — dependency direction', () => {
+describe('dependency direction', () => {
   it.each(IMPLEMENTATION)('test_%s_is_a_dependency_and_not_a_peer', (name) => {
     expect(
       deps[name],

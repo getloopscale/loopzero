@@ -17,7 +17,7 @@ import { Metadata } from '../../packages/loopzero/src/client/metadata.js'
  * These cases pin the DECISION, not an implementation detail: a future refusal added to
  * `canonical` fails here and has to argue with this file rather than land quietly.
  */
-describe('a relative canonical is passed through (B-243)', () => {
+describe('a relative canonical is passed through', () => {
   it('test_a_relative_canonical_renders_unchanged_in_development', () => {
     const before = process.env.NODE_ENV
     process.env.NODE_ENV = 'development'

@@ -7,7 +7,7 @@ import { loopZeroConfigSchema } from '../../packages/loopzero/src/config/schema.
  * Plus default `.loopzero`.
  */
 
-describe('T2.2 — distDir Zod refine (EC-4)', () => {
+describe('distDir Zod refine', () => {
   it('defaults to .loopzero when omitted', () => {
     const result = loopZeroConfigSchema.parse({})
     expect(result.distDir).toBe('.loopzero')
@@ -18,7 +18,7 @@ describe('T2.2 — distDir Zod refine (EC-4)', () => {
     expect(() => loopZeroConfigSchema.parse({ distDir: 'build/output' })).not.toThrow()
   })
 
-  it('EC-4: rejects absolute POSIX path', () => {
+  it('rejects absolute POSIX path', () => {
     const r = loopZeroConfigSchema.safeParse({ distDir: '/etc' })
     expect(r.success).toBe(false)
     if (!r.success) {
@@ -26,12 +26,12 @@ describe('T2.2 — distDir Zod refine (EC-4)', () => {
     }
   })
 
-  it('EC-4: rejects absolute Windows path', () => {
+  it('rejects absolute Windows path', () => {
     const r = loopZeroConfigSchema.safeParse({ distDir: 'C:\\Windows' })
     expect(r.success).toBe(false)
   })
 
-  it('EC-4: rejects parent-relative path', () => {
+  it('rejects parent-relative path', () => {
     const r = loopZeroConfigSchema.safeParse({ distDir: '../outside' })
     expect(r.success).toBe(false)
     if (!r.success) {
@@ -40,7 +40,7 @@ describe('T2.2 — distDir Zod refine (EC-4)', () => {
   })
 })
 
-describe('T2.3 — agents.maxRegistries schema', () => {
+describe('agents.maxRegistries schema', () => {
   it('omitted: agents is undefined', () => {
     const result = loopZeroConfigSchema.parse({})
     expect(result.agents).toBeUndefined()

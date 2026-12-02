@@ -72,7 +72,7 @@ describe('web search', () => {
     expect(() => settingsFor({ LOOPZERO_SEARCH_API_KEY: SEARCH_KEY })).toThrow('LOOPZERO_SEARCH_API_URL')
   })
 
-  it('treats a whitespace-only BRAVE_API_KEY as unset (EC-5)', () => {
+  it('treats a whitespace-only BRAVE_API_KEY as unset', () => {
     const settings = settingsFor({ BRAVE_API_KEY: '   ' })
     expect(settings.search.kind).toBe('off')
     expect(settings.offLines).toContain(OFF_LINE)

@@ -40,7 +40,7 @@ const REPO = resolve(__dirname, '../..')
  */
 let typecheckOutput = ''
 
-describe('pnpm typecheck clean gate (T0.3)', () => {
+describe('pnpm typecheck clean gate', () => {
   beforeAll(() => {
     // eslint-disable-next-line sonarjs/no-os-command-from-path -- developer-local gate invoking pnpm CLI
     typecheckOutput = execSync('pnpm typecheck 2>&1 || true', {
@@ -56,7 +56,7 @@ describe('pnpm typecheck clean gate (T0.3)', () => {
 
   // EC-203: pre-flight isolation of SDK-rooted errors (kept as audit
   // even though count is currently 0 — the gate is "no NEW SDK errors").
-  it('EC-203: pre-flight audit doc records SDK-rooted error count', () => {
+  it('pre-flight audit doc records SDK-rooted error count', () => {
     // Generated artifact, not authored knowledge: this file is rewritten on every
     // run, so it lives under `.audit/` (gitignored) rather than in the tracked tree.
     const auditDir = resolve(REPO, '.audit/typecheck')
@@ -79,7 +79,7 @@ describe('pnpm typecheck clean gate (T0.3)', () => {
     expect(existsSync(auditPath)).toBe(true)
   })
 
-  it('no actual @ts-ignore directives introduced (EC-205 sibling check)', () => {
+  it('no actual @ts-ignore directives introduced', () => {
     // Match ONLY actual directive uses (`// @ts-ignore` comment), NOT
     // string mentions in audit code or test assertions.
     const result = execSync(

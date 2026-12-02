@@ -178,6 +178,7 @@ import {
   startCloudflareVisitorSweeper,
 } from './webchat/cloudflare-visitors.js'
 import { configuredVoiceReplies, withVoiceReplies } from './voice/voice-replies.js'
+import { createWebchatTalk, readTalkSettings, WEBCHAT_TALK_PATH } from './voice/talk.js'
 import { readFastModel } from './agent/fast-model.js'
 import { type LoopClawSessionShare, openLoopClawSessionShare, readSessionShareSettings, sessionShareFirst } from './sessions/session-share.js'
 
@@ -937,7 +938,15 @@ function startWebchat(
   browserAccess?: LoopClawBrowserAccess,
 ): HttpHandler | undefined {
   const token = settings.webchatToken
-  if (token === undefined) return undefined
+  const talkSettings = readTalkSettings(options.env)
+  if (token === undefined) {
+    if (talkSettings !== undefined) {
+      throw new LoopClawConfigError('LOOPCLAW_TALK=on needs the WebChat: set LOOPCLAW_WEBCHAT_TOKEN', {
+        variable: 'LOOPCLAW_TALK',
+      })
+    }
+    return undefined
+  }
   const assetsDir = options.webchatAssetsDir ?? WEBCHAT_ASSETS_DIR
   // One session agent per chat id: the chat's turns lease the same agent, so a follow-up sees the earlier messages.
   const runnerFor = (chatId: string): TurnRunner => {
@@ -973,6 +982,10 @@ function startWebchat(
       ? {}
       : { visitorAllowed: (identity: string) => isGranted(grants, identity) }),
     ...(browserAccess === undefined ? {} : { access: browserAccess.access }),
+    // Talk mode (OC-100, OC-101): voice turns go through the same per-chat turn runner as typed ones.
+    ...(talkSettings === undefined
+      ? {}
+      : { talk: { routes: createWebchatTalk(talkSettings, turnFor, write), path: WEBCHAT_TALK_PATH } }),
   })
 }
 

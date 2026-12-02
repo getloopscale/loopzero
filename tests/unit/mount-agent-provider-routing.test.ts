@@ -27,7 +27,7 @@ function post(body: unknown): Request {
   })
 }
 
-describe('mountAgent resolves the key from the agent it is about to run (loopzero#326)', () => {
+describe('mountAgent resolves the key from the agent it is about to run', () => {
   it('passes the declared model to the resolver', async () => {
     const seen: (string | undefined)[] = []
 
@@ -39,7 +39,7 @@ describe('mountAgent resolves the key from the agent it is about to run (loopzer
     expect(seen).toEqual(['anthropic/claude-sonnet-4-6'])
   })
 
-  it('mounts a local model with no cloud credential anywhere (#407)', async () => {
+  it('mounts a local model with no cloud credential anywhere', async () => {
     // The real resolver, not a stub — the unit test proves `resolveProvider` returns an empty key
     // for a keyless provider, and this proves the mount path accepts one. Between the two sat the
     // actual question: whether some guard downstream rejects '' and turns the fix into a different

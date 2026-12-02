@@ -78,7 +78,7 @@ describe('dispatcher — queue (Pattern F)', () => {
     expect(dispatcher._queueLength()).toBe(1)
   })
 
-  it('EC-23: queue capped at MAX_QUEUE_SIZE (FIFO eviction)', () => {
+  it('queue capped at MAX_QUEUE_SIZE (FIFO eviction)', () => {
     // 200 events, MAX_QUEUE_SIZE = 100 → only newest 100 kept
     for (let i = 0; i < MAX_QUEUE_SIZE * 2; i++) {
       dispatcher.onRequest({
@@ -94,7 +94,7 @@ describe('dispatcher — queue (Pattern F)', () => {
     expect(dispatcher._queueLength()).toBe(MAX_QUEUE_SIZE)
   })
 
-  it('EC-24: setDispatch idempotent — flush only on NULL → non-null transition', () => {
+  it('setDispatch idempotent — flush only on NULL → non-null transition', () => {
     const d1 = vi.fn()
     const d2 = vi.fn()
     dispatcher.onRequest({
@@ -137,7 +137,7 @@ describe('dispatcher — queue (Pattern F)', () => {
     )
   })
 
-  it('dispatcher swallows reducer errors and logs (EC-25 alignment)', () => {
+  it('dispatcher swallows reducer errors and logs', () => {
     const consoleErrSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     const d = vi.fn(() => {
       throw new Error('reducer blew up')

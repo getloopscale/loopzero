@@ -74,7 +74,7 @@ afterAll(() => {
   rmSync(FIXTURE_ROOT, { recursive: true, force: true })
 })
 
-describe('a middleware the runner cannot invoke says so (B-266)', () => {
+describe('a middleware the runner cannot invoke says so', () => {
   it('test_an_unbuilt_builder_names_itself_and_the_missing_build', async () => {
     // AC-001. The message has to carry BOTH the path and what to do, because the author's mistake is
     // invisible from the symptom: the request succeeds and the middleware simply did not happen.

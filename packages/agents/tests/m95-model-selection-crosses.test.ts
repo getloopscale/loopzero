@@ -12,7 +12,7 @@
 import { describe, expect, it } from 'vitest'
 import { buildModelSelection } from '../src/bridge/model-selection.js'
 
-describe('M95 — ModelSelection crosses buildModelSelection', () => {
+describe('ModelSelection crosses buildModelSelection', () => {
   it('a raw id stays byte-identical to the previous behaviour', () => {
     expect(buildModelSelection('openrouter/x')).toEqual({ id: 'openrouter/x' })
   })

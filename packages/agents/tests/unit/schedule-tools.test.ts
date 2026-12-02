@@ -137,7 +137,7 @@ describe('createScheduleTools', () => {
     expect(store.list()).toHaveLength(3)
   })
 
-  it('refuses a timezone the SDK rejects (EC-5)', async () => {
+  it('refuses a timezone the SDK rejects', async () => {
     const answer = await call('schedule_job', { ...valid, timezone: 'Mars/Olympus' })
     expect(answer.ok).toBe(false)
     expect(String(answer.error)).toMatch(/timezone/i)

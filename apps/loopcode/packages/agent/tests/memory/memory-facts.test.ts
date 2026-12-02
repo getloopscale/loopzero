@@ -38,7 +38,7 @@ beforeEach(() => {
 })
 afterEach(() => rmSync(dir, { recursive: true, force: true }))
 
-describe('B-077 — memoryFacts', () => {
+describe('memoryFacts', () => {
   it('test_reads_the_bullets_under_facts', async () => {
     seed(STORE)
     expect(await texts()).toEqual(['prefers tabs', 'deploys on Fridays', 'uses pnpm'])
@@ -62,7 +62,7 @@ describe('B-077 — memoryFacts', () => {
   })
 })
 
-describe('B-077 — withFactRemoved', () => {
+describe('withFactRemoved', () => {
   it('test_removes_the_named_fact_and_keeps_the_rest', async () => {
     seed(STORE)
     const facts = await listMemoryFacts(dir)

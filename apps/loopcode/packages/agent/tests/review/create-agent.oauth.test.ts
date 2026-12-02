@@ -44,7 +44,7 @@ const capture = async (
   return typeof m === 'string' ? m : (m as { id?: string } | undefined)?.id
 }
 
-describe('#101 — review honours the credential kind', () => {
+describe('review honours the credential kind', () => {
   it('test_a_chatgpt_credential_routes_the_model', async () => {
     // The defect. Without routing this stayed `openai/…` and the provider refused the OAuth token.
     expect(await capture({ kind: 'oauth', provider: 'openai' })).toContain('chatgpt')

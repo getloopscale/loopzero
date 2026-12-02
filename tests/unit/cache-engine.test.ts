@@ -166,7 +166,7 @@ describe('createCacheEngine', () => {
     expect(r2.value).toEqual({ v: 'ok' })
   })
 
-  it('EC-8: clock skew (negative age) treated as fresh hit', async () => {
+  it('clock skew (negative age) treated as fresh hit', async () => {
     const engine = createCacheEngine({ storage })
     // Seed cache, then simulate clock skew by manually writing entry with future storedAt
     await engine.set('k', {
@@ -189,7 +189,7 @@ describe('createCacheEngine', () => {
     expect(calls).toBe(0)
   })
 
-  it('EC-9: validate throws → treated as miss + onError called', async () => {
+  it('validate throws → treated as miss + onError called', async () => {
     const onError = vi.fn()
     const engine = createCacheEngine({ storage, onError })
     let calls = 0
@@ -209,7 +209,7 @@ describe('createCacheEngine', () => {
     )
   })
 
-  it('EC-10: loader returning undefined warns once + does not cache', async () => {
+  it('loader returning undefined warns once + does not cache', async () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const engine = createCacheEngine({ storage })
     const fn = async () => undefined

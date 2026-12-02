@@ -243,7 +243,7 @@ describe('a turn cancelled through its signal', () => {
     expect(stub.calls.built).toBe(0)
   })
 
-  it('a signal aborted while send is pending cancels the run once send resolves and reads nothing (EC-1)', async () => {
+  it('a signal aborted while send is pending cancels the run once send resolves and reads nothing', async () => {
     const sendGate = deferred()
     const stub = cancellableAgent({ sendGate: sendGate.promise })
     const controller = new AbortController()
@@ -260,7 +260,7 @@ describe('a turn cancelled through its signal', () => {
     expect(turn.events).toEqual([])
   })
 
-  it('a cancel that rejects still resolves turn_cancelled with the rejection in reason (EC-9)', async () => {
+  it('a cancel that rejects still resolves turn_cancelled with the rejection in reason', async () => {
     const stub = cancellableAgent({ afterFirst: 'silent', cancel: 'reject' })
     const controller = new AbortController()
     const turn = startTurn(stub, controller.signal)
@@ -480,7 +480,7 @@ describe('the events of one streamed message', () => {
   })
 })
 
-describe('outcomeOf carries the usage record (B-400 EC-8)', () => {
+describe('outcomeOf carries the usage record', () => {
   const result = {
     status: 'finished',
     usage: { inputTokens: 4, outputTokens: 2 },
@@ -542,7 +542,7 @@ describe('the turn streams the reply as the model writes it', () => {
   })
 })
 
-describe('typed SDK usage (#2317)', () => {
+describe('typed SDK usage', () => {
   it('takes the SDK agent and its run as the port, with no cast', () => {
     expectTypeOf<SDKAgent>().toExtend<TurnAgent>()
     expectTypeOf<Awaited<ReturnType<SDKAgent['send']>>>().toExtend<TurnRun>()
@@ -614,7 +614,7 @@ function timelineRun(): TurnRun {
   }
 }
 
-describe('typed messages through the sessionless turn (#2317)', () => {
+describe('typed messages through the sessionless turn', () => {
   it('translates the typed stream messages in order', async () => {
     const run: TurnRun = {
       async *stream() {
@@ -637,7 +637,7 @@ describe('typed messages through the sessionless turn (#2317)', () => {
   })
 })
 
-describe('the typed events of the port (#2317)', () => {
+describe('the typed events of the port', () => {
   it('accepts only events whose required fields have their kinds', () => {
     const wire = <T extends { readonly type: string }>(event: T): { readonly type: string } => event
     const textDelta = { type: 'text_delta', content: 'a' }

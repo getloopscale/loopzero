@@ -88,7 +88,7 @@ async function drainInProcess(): Promise<string[]> {
   return log
 }
 
-describe('agent turn parity — in-process vs HTTP (M35)', () => {
+describe('agent turn parity — in-process vs HTTP', () => {
   it('yields an IDENTICAL handler-dispatch sequence through both paths', async () => {
     hoisted.chunks = [
       { type: 'text-delta', delta: 'Hel' },

@@ -126,7 +126,7 @@ describe('loopZeroFetch', () => {
     expect(init.body).toBeUndefined()
   })
 
-  it('should handle 204 No Content without JSON parse (EC-1)', async () => {
+  it('should handle 204 No Content without JSON parse', async () => {
     mockFetch.mockResolvedValue(new Response(null, { status: 204 }))
     const result = await loopZeroFetch('/api/users/1')
     expect(result).toBeNull()

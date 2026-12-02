@@ -16,7 +16,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { createInProcessApprovalRegistry } from '../../packages/loopzero/src/server/agent/approval-registry.js'
 
-describe('a timed-out approval says so (#393)', () => {
+describe('a timed-out approval says so', () => {
   it('marks the settle as a timeout, not as a decision', async () => {
     vi.useFakeTimers()
     try {

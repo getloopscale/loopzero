@@ -49,7 +49,7 @@ function writeAgent(relativePath: string, content: string): string {
   return full
 }
 
-describe('the scanner refuses an agent that declares no access policy (#365)', () => {
+describe('the scanner refuses an agent that declares no access policy', () => {
   it('test_an_agent_file_with_no_policy_export_fails_the_scan_naming_the_file_and_the_url', () => {
     const file = writeAgent('support.ts', `export default { model: 'm' }\n`)
 

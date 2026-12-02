@@ -65,7 +65,7 @@ function frame(columns = WIDE_COLS): string {
   }
 }
 
-describe('B-011 — the banner still shows everything it showed before', () => {
+describe('the banner still shows everything it showed before', () => {
   it('test_the_ascii_logo_is_rendered', () => {
     const firstArtLine = LOGO.split('\n').find((l) => l.trim().length > 0) ?? ''
 
@@ -112,7 +112,7 @@ describe('B-011 — the banner still shows everything it showed before', () => {
   })
 })
 
-describe('B-048 — the narrow branch is exercised, and the width probe leaves no trace', () => {
+describe('the narrow branch is exercised, and the width probe leaves no trace', () => {
   it('test_the_threshold_is_the_narrowest_width_that_actually_fits', () => {
     // The gate and the box are sized from ONE source now, so the boundary is assertable rather
     // than eyeballed: at exactly `WIDE_COLS` the panel is drawn and nothing overflows; one column

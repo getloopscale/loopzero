@@ -23,7 +23,7 @@ import { processSingleton } from '../../packages/loopzero/src/core/process-singl
  * two chunks holding the same source look from the inside.
  */
 
-describe('a process-wide singleton is one object however the bundle is split (#401)', () => {
+describe('a process-wide singleton is one object however the bundle is split', () => {
   it('test_two_calls_with_the_same_key_return_the_same_object', () => {
     const a = processSingleton('loopzero.test.registry', () => ({ items: [] as string[] }))
     const b = processSingleton('loopzero.test.registry', () => ({ items: [] as string[] }))

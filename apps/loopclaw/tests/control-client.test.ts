@@ -64,7 +64,7 @@ async function frames(iterable: AsyncIterable<Record<string, unknown>>): Promise
   return out;
 }
 
-describe("connectControlClient (T3.1)", () => {
+describe("connectControlClient", () => {
   it("chat yields the frames of one turn and ends after the final frame", async () => {
     const { url } = await startInstance({ frames: [assistant("hello"), finished()], deltas: ["hel", "lo"] });
     const client = await connected(url);
@@ -130,7 +130,7 @@ describe("connectControlClient (T3.1)", () => {
   });
 });
 
-describe("readControlClientSettings (T3.1)", () => {
+describe("readControlClientSettings", () => {
   const base = { LOOPCLAW_CONTROL_TOKEN: TOKEN, LOOPCLAW_PORT: "8123" };
 
   it("refuses a token shorter than 32 characters and names the variable", () => {
@@ -161,7 +161,7 @@ describe("readControlClientSettings (T3.1)", () => {
   });
 });
 
-describe("runWithOutputMask (T3.1)", () => {
+describe("runWithOutputMask", () => {
   it("runWithOutputMask masks the token and the model key on stdout and stderr, including a console.error line", async () => {
     const key = "sk-or-model-key-for-the-mask-test-55";
     const script = `

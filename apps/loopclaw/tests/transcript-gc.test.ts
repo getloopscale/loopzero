@@ -167,7 +167,7 @@ describe('loopclaw sessions gc', () => {
   })
 })
 
-describe('collectTranscripts protection by the real file (#2746)', () => {
+describe('collectTranscripts protection by the real file', () => {
   it('keeps a legacy-named, a forked and a held transcript, and collects the retired one', async () => {
     const { workspace, paths } = setup({ ...FILES, 'newest-g0': 1 })
     const dir = join(paths['loopclaw-c-g0']!, '..')

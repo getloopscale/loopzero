@@ -34,7 +34,7 @@ async function filter(chunks: readonly string[], key: string): Promise<string> {
 }
 
 describe('redactStream', () => {
-  it('redacts the truncated key the M54 response line prints', async () => {
+  it('redacts the truncated key a response line prints', async () => {
     const line = `[live] response: ${ANSWER.slice(0, 200)}\n`
     expect(line).toMatch(SHAPE)
     expect(await filter([line], KEY)).not.toMatch(SHAPE)
@@ -48,7 +48,7 @@ describe('redactStream', () => {
     expect(await filter([line], KEY)).not.toMatch(SHAPE)
   })
 
-  it('redacts a key the M52 stream splits across two writes', async () => {
+  it('redacts a key a stream splits across two writes', async () => {
     // Cut where neither chunk alone carries the shape (11 hex digits, then no prefix), so a
     // per-chunk filter would leak it and only a line-based one redacts it.
     const output = await filter(['x'.repeat(150) + KEY.slice(0, 20), KEY.slice(20) + '\n'], KEY)
@@ -65,7 +65,7 @@ describe('redactStream', () => {
     expect(await filter([`echo ${tail} end\n`], KEY)).toBe('echo *** end\n')
   })
 
-  it('redacts the configured key echoed and cut by the M55 300-character slice', async () => {
+  it('redacts the configured key echoed and cut by a 300-character slice', async () => {
     // The cut leaves the prefix and 10 hex digits, below the 16 the key shape needs.
     const echo = 'x'.repeat(300 - 'sk-or-v1-'.length - 10) + KEY
     const line = `[live] answer: ${echo.slice(0, 300)}\n`

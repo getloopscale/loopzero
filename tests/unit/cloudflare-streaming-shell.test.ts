@@ -22,7 +22,7 @@ import { renderCloudflareWorkerEntry } from '../../packages/loopzero/src/adapter
 const HEAD = '<!doctype html><html><head><title>t</title></head><body><div id="root">'
 const TAIL = '</div><script type="module" src="/entry-client.js"></script></body></html>'
 
-describe('the Cloudflare worker hands the renderer its document shell (#343)', () => {
+describe('the Cloudflare worker hands the renderer its document shell', () => {
   it('test_the_streaming_call_passes_the_template', () => {
     const entry = renderCloudflareWorkerEntry({
       ssrStreaming: true,

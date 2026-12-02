@@ -74,7 +74,7 @@ export class GreetController {
 
 afterAll(() => rmSync(TEST_PARENT, { recursive: true, force: true }))
 
-describe('a controller may import the app it belongs to (#516)', () => {
+describe('a controller may import the app it belongs to', () => {
   it('builds without refusing the relative specifier', async () => {
     await expect(
       emitControllerArtifacts({ serverDir: SERVER_DIR, distDir: DIST_DIR }),

@@ -194,7 +194,7 @@ async function race(
   await Promise.all(racers.map((racer) => racer.end()))
 }
 
-describe('the instance lock (FR-010)', () => {
+describe('the instance lock', () => {
   it('the exit-time removal deletes a lock this process holds and leaves one taken over by another pid', async () => {
     const stateDir = join(tempDir(), 'state')
     const lock = await takeInstanceLock(stateDir)
@@ -364,7 +364,7 @@ function filesUnder(dir: string): string[] {
     .map((entry) => join(entry.parentPath, entry.name))
 }
 
-describe('loopclaw backup (FR-008)', () => {
+describe('loopclaw backup', () => {
   it('backup files are written 0600 and directories 0700', async () => {
     const source = populated()
     const dir = join(tempDir(), 'backup')
@@ -410,7 +410,7 @@ describe('loopclaw backup (FR-008)', () => {
     )
   })
 
-  it('backup refuses a directory inside the workspace it copies (EC-2)', async () => {
+  it('backup refuses a directory inside the workspace it copies', async () => {
     const source = populated()
     const dir = join(source.workspace, 'backups', 'today')
     await expect(backupInstance(source.env, dir, HOME(source))).rejects.toThrow(
@@ -441,7 +441,7 @@ describe('loopclaw backup (FR-008)', () => {
   })
 })
 
-describe('loopclaw restore (FR-009)', () => {
+describe('loopclaw restore', () => {
   async function backedUp(source: Instance = populated()): Promise<{ source: Instance; dir: string; manifest: Manifest }> {
     const dir = join(tempDir(), 'backup')
     return { source, dir, manifest: await backupInstance(source.env, dir, HOME(source)) }
@@ -492,7 +492,7 @@ describe('loopclaw restore (FR-009)', () => {
     expect(existsSync(target.workspace)).toBe(false)
   })
 
-  it('restore refuses a manifest entry that leaves its root, and writes nothing (EC-3)', async () => {
+  it('restore refuses a manifest entry that leaves its root, and writes nothing', async () => {
     const { dir } = await backedUp()
     const target = instance()
     for (const path of ['../../.bashrc', 'state/../../outside', '/etc/passwd', 'other/file']) {
@@ -514,7 +514,7 @@ describe('loopclaw restore (FR-009)', () => {
     expect(existsSync(join(target.root, 'outside'))).toBe(false)
   })
 
-  it('a restore that fails midway leaves the target unchanged and a retry succeeds (EC-1)', async () => {
+  it('a restore that fails midway leaves the target unchanged and a retry succeeds', async () => {
     const { dir, manifest } = await backedUp()
     const target = instance()
     let copied = 0

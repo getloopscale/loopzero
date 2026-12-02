@@ -23,7 +23,7 @@ const fakeSubAgent: SubAgentSpec = {
   compiled: applyCapabilities([new ModelCapability('fake-model')]),
 }
 
-describe('M25 — delegateBackground', () => {
+describe('delegateBackground', () => {
   it('does not block: the supervisor continues before the sub-agent finishes', async () => {
     let release: (r: DelegationResult) => void = () => {}
     const pending = new Promise<DelegationResult>((r) => {
@@ -54,7 +54,7 @@ describe('M25 — delegateBackground', () => {
   })
 })
 
-describe('M25 — delegateWithScoring', () => {
+describe('delegateWithScoring', () => {
   it('re-delegates with feedback when the scorer fails, then returns the passing result', async () => {
     const responses = ['first attempt (weak)', 'second attempt (good)']
     const delegateFn = vi.fn((_a: unknown, message: string) => {

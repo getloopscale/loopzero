@@ -30,7 +30,7 @@ const OK = [
   'loopzero-http@2.1.0',
 ].join('\n')
 
-describe('the publish log separates a failed write from a lagging read (#652)', () => {
+describe('the publish log separates a failed write from a lagging read', () => {
   it('reports a package the publish errored on as errored', () => {
     expect(classifyFromPublishLog(E404, 'create-loopzero')).toBe('errored')
   })

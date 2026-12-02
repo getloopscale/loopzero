@@ -22,7 +22,7 @@ import { describe, expect, it } from 'vitest'
 
 import { DEFAULT_THEME_BASE, resolveThemeBase } from '../../src/theme/theme-base.js'
 
-describe('B-073 — theme base resolution', () => {
+describe('theme base resolution', () => {
   it('test_defaults_to_dark_when_nothing_is_set', () => {
     // The floor: the change must not repaint anybody's terminal on upgrade.
     const r = resolveThemeBase({})
@@ -83,7 +83,7 @@ describe('B-073 — theme base resolution', () => {
  * the swallowed error wearing a struct — so the status panel is asserted here, at the seam where a
  * user actually asks "why is it this colour?".
  */
-describe('B-073 — the resolution reaches the user', () => {
+describe('the resolution reaches the user', () => {
   it('test_status_panel_reports_the_theme_and_its_source', async () => {
     const { statusPanel } = await import('../../src/commands/command-content.js')
     const { THEME_RESOLUTION } = await import('../../src/theme/theme.js')

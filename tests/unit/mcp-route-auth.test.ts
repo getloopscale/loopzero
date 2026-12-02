@@ -43,7 +43,7 @@ function mcpRequest(headers: Record<string, string> = {}): Request {
   })
 }
 
-describe('MCP surface default-DENY (M34 — explicit opt-in)', () => {
+describe('MCP surface default-DENY (explicit opt-in)', () => {
   const exposedMod = { ...agentMod, mcp: true }
   const optInDeps = {
     ...deps,
@@ -69,7 +69,7 @@ describe('MCP surface default-DENY (M34 — explicit opt-in)', () => {
   })
 })
 
-describe('MCP route auth gate (M34 — closes #97)', () => {
+describe('MCP route auth gate', () => {
   it('rejects a cross-origin POST with no CSRF header → 403 (parity with the agent-run route)', async () => {
     const res = await dispatchAuxRoute(sourceOf(mcpRequest()), '/api/agents/ops/mcp', deps)
     expect(res).not.toBeNull()

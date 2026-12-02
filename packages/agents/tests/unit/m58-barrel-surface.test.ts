@@ -48,7 +48,7 @@ type _TypeSurface = [
  */
 const barrel = await import('../../src/index.js')
 
-describe('M58 — loopzero-agents pass-through barrels for the 5 already-OO/pure SDK domains', () => {
+describe('loopzero-agents pass-through barrels for the 5 already-OO/pure SDK domains', () => {
   it('core: Agent / Squad / Tool / Provider reach the main barrel', () => {
     const m = barrel
     for (const name of ['Agent', 'Squad', 'Tool', 'Provider'] as const) {
@@ -59,7 +59,7 @@ describe('M58 — loopzero-agents pass-through barrels for the 5 already-OO/pure
     expect(m.Agent.create).toBeTypeOf('function')
   })
 
-  it('loopzero#173 — setDiagnosticsSink reaches the main barrel', () => {
+  it('setDiagnosticsSink reaches the main barrel', () => {
     // The SDK owns the channel; the consumer must be able to INSTALL a sink without importing
     // `loopzero-sdk` directly, because a layered consumer forbids exactly that import.
     //
@@ -81,7 +81,7 @@ describe('M58 — loopzero-agents pass-through barrels for the 5 already-OO/pure
     }
   })
 
-  it('pty: the backend moved to loopzero-agents-pty; the subpath stays as a signpost (#460)', async () => {
+  it('pty: the backend moved to loopzero-agents-pty; the subpath stays as a signpost', async () => {
     // Asserted as an absence rather than deleted, because the absence is the point: this entry made
     // every web application compile a terminal, and a barrel test that simply stopped mentioning it
     // would let it drift back in without anything objecting.
@@ -112,7 +112,7 @@ describe('M58 — loopzero-agents pass-through barrels for the 5 already-OO/pure
   })
 })
 
-describe('M63 — the last pass-through re-exports that close the zero-`loopzero-sdk*` boundary', () => {
+describe('the last pass-through re-exports that close the zero-`loopzero-sdk*` boundary', () => {
   it('a2a: SubAgent reaches the main barrel with its `.create()` shape intact', async () => {
     const m = await import('../../src/index.js')
     expect(m.SubAgent, 'SubAgent').toBeTypeOf('function')

@@ -29,9 +29,7 @@ function entryPoints(): string[] {
  * Modules no entry point reaches yet. Every entry needs a reason, and the list is meant to shrink:
  * wiring a module in (or deleting it) means removing its line, and a stale line fails below.
  */
-const UNREACHABLE_ALLOWLIST: Readonly<Record<string, string>> = {
-  'voice/talk-session.ts': 'No caller yet (#1516): no entry point starts a talk session.',
-}
+const UNREACHABLE_ALLOWLIST: Readonly<Record<string, string>> = {}
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

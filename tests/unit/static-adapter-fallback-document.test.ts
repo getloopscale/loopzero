@@ -50,7 +50,7 @@ async function buildAndRead(): Promise<string> {
   return readFileSync(join(cwd, '.loopzero/static/index.html'), 'utf-8')
 }
 
-describe('the static fallback document meets the floor the framework asks of applications (B-033)', () => {
+describe('the static fallback document meets the floor the framework asks of applications', () => {
   it('test_fallback_document_declares_a_language', async () => {
     // WCAG 3.1.1: a screen reader picks its voice from this attribute. An
     // `<html>` with no `lang` leaves that choice to the user agent's guess.

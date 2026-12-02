@@ -45,7 +45,7 @@ function captureRealStderr(): { seen: string[]; restore: () => void } {
   return { seen, restore: () => (process.stderr.write = original) }
 }
 
-describe('B-039 — a dead diagnostic channel says so', () => {
+describe('a dead diagnostic channel says so', () => {
   it('test_a_writable_log_keeps_the_frame_clean', () => {
     // Anti-vacuity floor: reporting on every teardown would satisfy the assertion below, and it
     // would also mean the guard writes to stderr in the normal case — the thing it exists to stop.

@@ -102,7 +102,7 @@ function tracked(symbol: string): string[] {
 
 const isTest = (path: string): boolean => /(^|\/)tests?\//.test(path) || /\.test\.tsx?$/.test(path)
 
-describe('every surface the README claims is read names a reader that resolves (B-181)', () => {
+describe('every surface the README claims is read names a reader that resolves', () => {
   const rows = surfaceRows()
 
   it('test_the_table_was_found_and_is_not_empty', () => {

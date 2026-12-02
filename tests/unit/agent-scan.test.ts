@@ -32,7 +32,7 @@ function setupFixture(structure: Record<string, string>): void {
  */
 const AGENT = "export const policy = 'public'\nexport default {}"
 
-describe('scanAgents (M2)', () => {
+describe('scanAgents', () => {
   beforeEach(() => {
     rmSync(TMP_DIR, { recursive: true, force: true })
     mkdirSync(TMP_DIR, { recursive: true })

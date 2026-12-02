@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 
 const PKG_ROOT = resolve(import.meta.dirname, '../../')
 
-describe('T1.1 — Package scaffold', () => {
+describe('Package scaffold', () => {
   it('test_scaffold_package_json_has_correct_fields', () => {
     const pkg = JSON.parse(readFileSync(resolve(PKG_ROOT, 'package.json'), 'utf8'))
     expect(pkg.name).toBe('loopzero-http')

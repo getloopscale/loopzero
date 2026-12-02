@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { resolveAdapter } from '../../src/server/observability/adapter-registry.js'
 
-describe('T30.4 — Adapter registry', () => {
+describe('Adapter registry', () => {
   it('resolves loopscale-cloud when LOOPSCALE_CLOUD_INGEST_URL is set', () => {
     const adapter = resolveAdapter({
       env: { LOOPSCALE_CLOUD_INGEST_URL: 'https://ingest.test', LOOPSCALE_CLOUD_API_KEY: 'tck_x' },
@@ -36,7 +36,7 @@ describe('T30.4 — Adapter registry', () => {
     expect(adapter.name).toBe('custom')
   })
 
-  it('EC-4: config provider overrides LOOPSCALE_CLOUD env var', () => {
+  it('config provider overrides LOOPSCALE_CLOUD env var', () => {
     const custom = {
       name: 'custom-override',
       startSpan: () => ({ setAttribute() {}, setStatus() {}, end() {} }),

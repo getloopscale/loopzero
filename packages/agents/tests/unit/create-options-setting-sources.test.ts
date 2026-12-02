@@ -50,7 +50,7 @@ const gatedRoots = (...want: readonly ('user' | 'project')[]) =>
       : {}),
   })
 
-describe('T2.1 — assembleM8CreateOptions projects settingSources into local', () => {
+describe('assembleM8CreateOptions projects settingSources into local', () => {
   it('test_setting_sources_flows_to_agent_create_with_cwd — settingSources, no inline skills', () => {
     const { options } = assembleM8CreateOptions({ ...base, settingSources: gatedRoots('project') })
     expect(options.local).toEqual({ settingSources: gatedRoots('project') })
@@ -72,12 +72,12 @@ describe('T2.1 — assembleM8CreateOptions projects settingSources into local', 
     expect(options.local).toBeUndefined()
   })
 
-  it('test_empty_settingSources_is_treated_as_unset (EC-3)', () => {
+  it('test_empty_settingSources_is_treated_as_unset', () => {
     const { options } = assembleM8CreateOptions({ ...base, settingSources: [] })
     expect(options.local).toBeUndefined()
   })
 
-  it('test_settingSources_wins_over_skills_default_no_double_inject (EC-5)', () => {
+  it('test_settingSources_wins_over_skills_default_no_double_inject', () => {
     const { options } = assembleM8CreateOptions({
       ...base,
       skills: { enabled: ['x'] },

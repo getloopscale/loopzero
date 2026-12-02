@@ -14,7 +14,7 @@ import { Skill } from 'loopzero-sdk'
 import { compileAgentDefinition, defineAgent } from '../../src/bridge/define-agent.js'
 import { resolveEnabledSkills } from '../../src/skills-resolver.js'
 
-describe('M13 — defineAgent({ skills })', () => {
+describe('defineAgent({ skills })', () => {
   it('compiles a static skill list to SDK skills.enabled', () => {
     const compiled = compileAgentDefinition(defineAgent({ model: 'm', skills: ['a', 'b'] }))
     expect(compiled.skills).toEqual({ enabled: ['a', 'b'], autoInject: true })

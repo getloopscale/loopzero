@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest'
 import { defineReadyRoute } from '../../packages/loopzero/src/server/define/health-route.js'
 import { createConventionFetchHandler } from '../../packages/loopzero/src/server/boot.js'
 
-describe('M7-3 loopzero/boot — createConventionFetchHandler', () => {
+describe('loopzero/boot — createConventionFetchHandler', () => {
   it('answers an in-process fetch for /__loopzero/health with 200 {status:"ok"}', async () => {
     const app = createConventionFetchHandler()
     const res = await app.fetch(new Request('http://localhost/__loopzero/health'))

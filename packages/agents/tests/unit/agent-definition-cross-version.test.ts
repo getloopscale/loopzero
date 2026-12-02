@@ -25,7 +25,7 @@ import { describe, expect, it } from 'vitest'
 
 import { AGENT_BRAND, defineAgent, isAgentDefinition } from '../../src/bridge/define-agent.js'
 
-describe('M79 — AgentDefinition crosses copies of the package', () => {
+describe('AgentDefinition crosses copies of the package', () => {
   it('test_the_brand_comes_from_the_GLOBAL_symbol_REGISTRY', () => {
     // `Symbol.for` resolves in the runtime's global registry — the SAME symbol identity across two
     // copies of the package loaded in the same process. A local `Symbol()` (or a `unique symbol`

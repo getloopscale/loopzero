@@ -7,7 +7,7 @@ import { assertProductionSecret } from '../../packages/loopzero/src/server/auth/
 // the same defect as a guard too narrow to fire, seen from the other side.
 const REAL_SECRET = '9f2c1b7ae4d05836af41c9b2e7d3105fa8b6c4e29d17035bce8a4f6027d1b93c'
 
-describe('assertProductionSecret (EC-2)', () => {
+describe('assertProductionSecret', () => {
   let envBefore: string | undefined
   let warnSpy: ReturnType<typeof vi.spyOn>
 

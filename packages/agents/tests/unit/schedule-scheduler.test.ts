@@ -277,7 +277,7 @@ describe('createScheduler', () => {
     expect(s.list()).toEqual([])
   })
 
-  it('does not bring back a job cancelled during its fire (EC-1)', async () => {
+  it('does not bring back a job cancelled during its fire', async () => {
     await store.put(job('a'))
     const gate = held()
     const s = make(gate.run)
@@ -290,7 +290,7 @@ describe('createScheduler', () => {
     expect(sends).toEqual([])
   })
 
-  it('stop aborts an in-flight run and delivers nothing (EC-2)', async () => {
+  it('stop aborts an in-flight run and delivers nothing', async () => {
     await store.put(job('a'))
     const gate = held()
     const s = make(gate.run)
@@ -302,7 +302,7 @@ describe('createScheduler', () => {
     expect(sends).toEqual([])
   })
 
-  it('sends nothing for a blank answer (EC-4)', async () => {
+  it('sends nothing for a blank answer', async () => {
     await store.put(job('a'))
     const s = make(answering('  \n ').run)
     expect(await s.fire('a')).toBe('suppressed')
@@ -361,7 +361,7 @@ describe('createScheduler', () => {
     await first
   })
 
-  it('keeps a job whose Cron.delete fails on cancel, and cancels it on the next try (#83)', async () => {
+  it('keeps a job whose Cron.delete fails on cancel, and cancels it on the next try', async () => {
     await store.put(job('a'))
     const s = make(answering().run)
     await s.start()

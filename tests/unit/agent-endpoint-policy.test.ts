@@ -49,7 +49,7 @@ function chatRequest(sessionId: string): Request {
 const ownerPolicy = ({ subject, body }: RoutePolicyInput) =>
   requireOwner(subject, ownerOfConversation((body as { sessionId: string }).sessionId))
 
-describe('the agent endpoint evaluates the policy its module declares (#365)', () => {
+describe('the agent endpoint evaluates the policy its module declares', () => {
   it('test_a_caller_who_does_not_own_the_conversation_is_refused', async () => {
     const response = await mountAgent(
       agentModule(ownerPolicy),

@@ -37,7 +37,7 @@ const decoratedAgent = {
   compaction: { name: 'token-budget', keepTokens: 8000 },
 }
 
-describe('V4-F AgentRunner.compaction — callable strategy on the runner (T3.1)', () => {
+describe('V4-F AgentRunner.compaction — callable strategy on the runner', () => {
   it('test_builder_compaction_resolves_token_budget', () => {
     const runner = AgentRunner.fromSpec({
       compiled: bareAgent,

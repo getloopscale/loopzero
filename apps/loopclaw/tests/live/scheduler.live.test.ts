@@ -111,7 +111,7 @@ async function until(condition: () => boolean, deadlineMs: number, what: string)
 }
 
 describe.skipIf(!LIVE)('scheduled runs against a real model', () => {
-  it('a real model schedules a job from a sentence and it delivers unattended for OC-84', { timeout: LIVE_TIMEOUT_MS }, async () => {
+  it('a real model schedules a job from a sentence and it delivers unattended', { timeout: LIVE_TIMEOUT_MS }, async () => {
     const r = rig()
     const store = createJobStore(scheduleFile(r.workspace))
     const running = await scheduler(r, store)
@@ -137,7 +137,7 @@ describe.skipIf(!LIVE)('scheduled runs against a real model', () => {
     expect(r.telegram.sent[0]?.channel.id).toBe('42')
   })
 
-  it("a real model's second run after a restart sees the first run's output and a SILENT run sends nothing for H-4", { timeout: LIVE_TIMEOUT_MS }, async () => {
+  it("a real model's second run after a restart sees the first run's output and a SILENT run sends nothing", { timeout: LIVE_TIMEOUT_MS }, async () => {
     const r = rig()
     const file = scheduleFile(r.workspace)
     const first = nonce()
@@ -171,7 +171,7 @@ describe.skipIf(!LIVE)('scheduled runs against a real model', () => {
     expect(createJobStore(file).get('job-silent')?.previousOutput?.trim()).toBe('[SILENT]')
   })
 
-  it('a real model answers the heartbeat from HEARTBEAT.md and stays silent when told to for OC-85', { timeout: LIVE_TIMEOUT_MS }, async () => {
+  it('a real model answers the heartbeat from HEARTBEAT.md and stays silent when told to', { timeout: LIVE_TIMEOUT_MS }, async () => {
     const r = rig()
     const { workspace } = r
     const beat = nonce()

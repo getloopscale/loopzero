@@ -52,7 +52,7 @@ function relativize(plan: RouterMigrationPlanItem[]): { from: string; to: string
   }))
 }
 
-describe('G6 T2.1 — planRouterMigration (pure codemod core)', () => {
+describe('planRouterMigration (pure codemod core)', () => {
   it('test_already_nested_is_noop: directory-nested form produces empty plan', () => {
     touch('auth/[provider]/login.ts')
     touch('posts/[id].ts')
@@ -131,7 +131,7 @@ describe('G6 T2.1 — planRouterMigration (pure codemod core)', () => {
   })
 })
 
-describe('G6 T2.1 — computeDepthDelta', () => {
+describe('computeDepthDelta', () => {
   it('returns 1 when single dot becomes one nesting level', () => {
     const delta = computeDepthDelta(
       `${routesDir}/admin.sdk-config.ts`,
@@ -160,7 +160,7 @@ describe('G6 T2.1 — computeDepthDelta', () => {
   })
 })
 
-describe('G6 T2.1 — rewriteRelativeImports', () => {
+describe('rewriteRelativeImports', () => {
   it('prepends one extra ../ to ./X imports when delta=1', () => {
     const source = `import { foo } from './chat';\nimport { z } from 'zod';`
     const out = rewriteRelativeImports(source, 1)

@@ -16,7 +16,7 @@ function req(): Request {
   return new Request('http://localhost/api/test', { method: 'GET' })
 }
 
-describe('Web runner — config.status symmetry for plain-object returns (T1.4)', () => {
+describe('Web runner — config.status symmetry for plain-object returns', () => {
   it('honors config.status:201 for a plain-object return', async () => {
     const route = { GET: defineRoute({ status: 201, handler: () => ({ created: true }) }) }
     const response = await executeWebRequest(req(), route)

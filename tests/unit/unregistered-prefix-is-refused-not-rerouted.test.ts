@@ -73,14 +73,14 @@ describe('an unregistered provider prefix', () => {
     )
   })
 
-  it('still lets a BARE model id fall back to env priority (#326 unchanged)', () => {
+  it('still lets a BARE model id fall back to env priority', () => {
     process.env.OPENROUTER_API_KEY = 'sk-or-v1-placeholder'
 
     // No prefix declared → nothing was chosen → priority is the right answer.
     expect(resolveProvider('gpt-5.4').name).toBe('openrouter')
   })
 
-  it('still honours a REGISTERED prefix over env priority (#326 unchanged)', () => {
+  it('still honours a REGISTERED prefix over env priority', () => {
     process.env.OPENROUTER_API_KEY = 'sk-or-v1-placeholder'
     process.env.ANTHROPIC_API_KEY = 'sk-ant-placeholder'
     registerProvider({

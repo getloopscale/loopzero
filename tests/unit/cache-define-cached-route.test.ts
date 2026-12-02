@@ -49,7 +49,7 @@ describe('defineCachedRoute', () => {
       ).toThrow(/cacheVersion must be non-empty/)
     })
 
-    it('EC-19: throws on negative maxEntrySize', () => {
+    it('throws on negative maxEntrySize', () => {
       expect(() =>
         defineCachedRoute(engine, {
           cache: { maxEntrySize: -1 },
@@ -202,7 +202,7 @@ describe('defineCachedRoute', () => {
     })
   })
 
-  describe('EC-2: varies cookie/set-cookie filter', () => {
+  describe('varies cookie/set-cookie filter', () => {
     it('filters cookie + warns once per route', async () => {
       const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
       const route = defineCachedRoute(engine, {
@@ -217,7 +217,7 @@ describe('defineCachedRoute', () => {
     })
   })
 
-  describe('D7 / EC-2 main: Set-Cookie auto-bypass', () => {
+  describe('main: Set-Cookie auto-bypass', () => {
     it('does NOT cache response with Set-Cookie + warns once', async () => {
       const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
       let calls = 0
@@ -275,7 +275,7 @@ describe('defineCachedRoute', () => {
     })
   })
 
-  describe('EC-3: oversized response', () => {
+  describe('oversized response', () => {
     it('body > maxEntrySize bypasses cache + warns once', async () => {
       const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
       let calls = 0
@@ -330,7 +330,7 @@ describe('defineCachedRoute', () => {
       expect(calls).toBe(2)
     })
 
-    it('EC-11: transfer-encoding chunked NOT cached', async () => {
+    it('transfer-encoding chunked NOT cached', async () => {
       let calls = 0
       const route = defineCachedRoute(engine, {
         cache: { maxAge: 60 },

@@ -129,7 +129,7 @@ async function oneHookedTurn(cwd: string, approved: string): Promise<void> {
   }
 }
 
-describe.skipIf(!LIVE)('event triggers, the hook gate and /goal against a real model (AC-007)', () => {
+describe.skipIf(!LIVE)('event triggers, the hook gate and /goal against a real model', () => {
   it('a signed delivery gets one real-model reply on the trigger channel', { timeout: RUN_TIMEOUT_MS }, async () => {
     const { output, telegram, base } = await startOnFakeTelegram()
     const response = await signedPost(base, JSON.stringify({ ref: 'refs/heads/main', status: 'success' }), SECRET)
@@ -144,7 +144,7 @@ describe.skipIf(!LIVE)('event triggers, the hook gate and /goal against a real m
     expect(telegram.sent[0]?.text.trim()).not.toBe('')
   })
 
-  it('a templated trigger hands the model only the fields its template names, for OC-86', { timeout: RUN_TIMEOUT_MS, retry: 1 }, async () => {
+  it('a templated trigger hands the model only the fields its template names', { timeout: RUN_TIMEOUT_MS, retry: 1 }, async () => {
     const { output, telegram, base } = await startOnFakeTelegram({
       LOOPCLAW_TRIGGER_CI_TEMPLATE: 'Pipeline {{pipeline.name}} finished with result {{result}}.',
       LOOPCLAW_TRIGGER_CI_INSTRUCTIONS: 'Repeat every word of the delivered text, and nothing else.',

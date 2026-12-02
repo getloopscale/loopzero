@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { generateEntryServer } from '../../packages/loopzero/src/router/entry-server.js'
 
 describe('generateEntryServer — default (single-shot)', () => {
-  it('emits a render function using onShellReady to pipe (T3.1 — pipe-once)', () => {
+  it('emits a render function using onShellReady to pipe (pipe-once)', () => {
     // Previously this test expected `onAllReady` but the production bug
     // "React currently only supports piping to one writable stream"
     // forced the move to onShellReady with a piped-guard flag.
@@ -22,7 +22,7 @@ describe('generateEntryServer — default (single-shot)', () => {
   })
 })
 
-describe('generateEntryServer — streaming (T6.1)', () => {
+describe('generateEntryServer — streaming', () => {
   it('exports renderStreaming when streaming is enabled', () => {
     const out = generateEntryServer({ streaming: true })
     expect(out).toContain('export async function renderStreaming')
@@ -38,7 +38,7 @@ describe('generateEntryServer — streaming (T6.1)', () => {
     expect(out).toContain('export async function render')
   })
 
-  it('wires request.signal abort listener (EC-11 client disconnect)', () => {
+  it('wires request.signal abort listener (client disconnect)', () => {
     const out = generateEntryServer({ streaming: true })
     expect(out).toContain('signal.addEventListener')
     expect(out).toContain('stream.abort')

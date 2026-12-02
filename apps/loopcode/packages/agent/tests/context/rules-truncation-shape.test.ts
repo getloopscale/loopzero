@@ -40,7 +40,7 @@ const oversized = (): [string, string][] =>
     `# rule ${String(i)}\n\n${'sentence. '.repeat(800)}END-OF-RULE-${String(i)}\n`,
   ])
 
-describe('B-157 — truncation cuts between rules', () => {
+describe('truncation cuts between rules', () => {
   it('test_no_rule_is_cut_in_the_middle', () => {
     // The defect. Every block that made it in must be whole: a rule ending mid-word is one the
     // model completes for itself, and it has no signal that it is doing so.

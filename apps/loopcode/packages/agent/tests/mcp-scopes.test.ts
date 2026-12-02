@@ -50,7 +50,7 @@ function declare(dir: string, name: string, command: string): void {
 
 const noWarn = (): void => {}
 
-describe('#2895 — a malformed project .mcp.json', () => {
+describe('a malformed project .mcp.json', () => {
   it.each([TRUSTED, UNTRUSTED])('keeps the personal servers without false collision warnings', (posture) => {
     declare(join(home, '.loopzero'), 'mine', 'my-server')
     writeFileSync(join(project, '.mcp.json'), '{')
@@ -66,7 +66,7 @@ describe('#2895 — a malformed project .mcp.json', () => {
   })
 })
 
-describe('#72 — the personal MCP scope', () => {
+describe('the personal MCP scope', () => {
   it('test_a_personal_server_is_started_in_a_project_that_declares_none', () => {
     declare(join(home, '.loopzero'), 'mine', 'my-server')
 
@@ -168,7 +168,7 @@ describe('#72 — the personal MCP scope', () => {
   })
 })
 
-describe('#72 — what trust withheld is named, never started', () => {
+describe('what trust withheld is named, never started', () => {
   it('test_a_withheld_project_server_is_reported_but_not_in_the_map', () => {
     // Measured before this existed: `suppressedByTrust` was ALWAYS false for MCP, because the flag
     // means "requested and refused" and the project's file was never read when refused. An operator

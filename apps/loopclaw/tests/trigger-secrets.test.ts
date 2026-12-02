@@ -32,7 +32,7 @@ function post(base: string, body: string, secret: string): Promise<Response> {
   })
 }
 
-describe('the trigger values in the process output (NFR-003)', () => {
+describe('the trigger values in the process output', () => {
   it('writes 0 occurrences of the secret, the approved fingerprint and the refused body', async () => {
     const capture = capturingStream()
     const { adapters, builders } = fakeBuilders()

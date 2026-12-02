@@ -8,7 +8,7 @@ import {
 const makeReq = (body: BodyInit | null = '{"a":1}'): Request =>
   new Request('http://example.test/webhook', { method: 'POST', body })
 
-describe('defineWebhook (T4.1)', () => {
+describe('defineWebhook', () => {
   it('is a pure identity helper — preserves verify + handler references', () => {
     const verify = () => ({ ok: true as const })
     const handler = () => 'ok'
@@ -28,7 +28,7 @@ describe('defineWebhook (T4.1)', () => {
   })
 })
 
-describe('dispatchWebhook (T4.1)', () => {
+describe('dispatchWebhook', () => {
   it('invokes handler on verify success with rawBody + traceId', async () => {
     // Declare the handler signature so vi tracks the WebhookContext arg.
     const handler = vi.fn(
@@ -68,7 +68,7 @@ describe('dispatchWebhook (T4.1)', () => {
     expect(res.status).toBe(200)
   })
 
-  it('EC-103: verify that throws SYNC is treated as ok:false', async () => {
+  it('verify that throws SYNC is treated as ok:false', async () => {
     const handler = vi.fn(() => new Response('should-not-run'))
     const def = defineWebhook({
       verify: () => {
@@ -84,7 +84,7 @@ describe('dispatchWebhook (T4.1)', () => {
     expect(body).toContain('oops')
   })
 
-  it('EC-103: verify that rejects ASYNC is treated as ok:false', async () => {
+  it('verify that rejects ASYNC is treated as ok:false', async () => {
     const handler = vi.fn(() => new Response('should-not-run'))
     const def = defineWebhook({
       verify: async () => {
@@ -99,7 +99,7 @@ describe('dispatchWebhook (T4.1)', () => {
     expect(await res.text()).toContain('async oops')
   })
 
-  it('EC-101: body over default 1MB returns 413 BEFORE verify is called', async () => {
+  it('body over default 1MB returns 413 BEFORE verify is called', async () => {
     const verify = vi.fn(() => ({ ok: true as const }))
     const handler = vi.fn(() => new Response('ok'))
     const def = defineWebhook({ verify, handler })

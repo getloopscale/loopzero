@@ -154,7 +154,7 @@ async function waitUntil(condition: () => boolean, what: string, timeoutMs: numb
 
 describe.skipIf(!LIVE)('the computer tool against a real model', () => {
   it(
-    'a real model takes a screenshot, moves the pointer and types into a window for OC-62',
+    'a real model takes a screenshot, moves the pointer and types into a window',
     { timeout: 240_000 },
     async () => {
       const token = randomText(6)

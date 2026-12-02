@@ -300,7 +300,7 @@ const ERROR_CASES: readonly ErrorCase[] = [
   },
 ]
 
-describe('envelope wire-format roundtrip — coverage of all 29 Error classes (T4.1)', () => {
+describe('envelope wire-format roundtrip — coverage of all 29 Error classes', () => {
   it('catalog covers exactly 29 error classes (matches grep count of `^export class \\w*Error`)', () => {
     // Given: the source-tree grep returns 29 exported Error subclasses
     // When: we count the cases declared above
@@ -349,7 +349,7 @@ describe('envelope wire-format roundtrip — coverage of all 29 Error classes (T
 
   // ===== EC-3 cause chain preservation tests =====
 
-  describe('EC-3 — cause chain preservation through envelope', () => {
+  describe('cause chain preservation through envelope', () => {
     it('preserves depth-1 cause chain (envelope.cause identity check)', () => {
       // Given: a wire-bound error with a JS-native `.cause` field
       const inner = new Error('inner DB connection refused')

@@ -228,7 +228,7 @@ describe('executeWebRequest + hooks lifecycle (T5a.2 Phase G slice 1/N)', () => 
     expect(errors[0].message).toBe('handler boom')
   })
 
-  it('EC-9: onError hook throw is swallowed (no recursion)', async () => {
+  it('onError hook throw is swallowed (no recursion)', async () => {
     const hooks = {
       onError: [
         ((_ctx) => {
@@ -243,7 +243,7 @@ describe('executeWebRequest + hooks lifecycle (T5a.2 Phase G slice 1/N)', () => 
     expect(response.status).toBe(500)
   })
 
-  it('EC-9: a throwing onError hook is reported, not only swallowed', async () => {
+  it('a throwing onError hook is reported, not only swallowed', async () => {
     // B-213. Not re-raising is correct and EC-9's recursion argument holds. Swallowing WITHOUT a
     // report is a separate act that the argument does not cover.
     //

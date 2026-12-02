@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { ConsoleObservabilityAdapter } from '../../src/server/observability/adapters/console.js'
 
-describe('T30.2 — Console adapter', () => {
+describe('Console adapter', () => {
   it('console adapter logs span to writer as JSON', () => {
     const chunks: string[] = []
     const adapter = new ConsoleObservabilityAdapter({ write: (s) => chunks.push(s) })
@@ -55,7 +55,7 @@ describe('T30.2 — Console adapter', () => {
     expect(new ConsoleObservabilityAdapter().name).toBe('console')
   })
 
-  it('EC-2: console adapter ignores after shutdown', async () => {
+  it('console adapter ignores after shutdown', async () => {
     const chunks: string[] = []
     const adapter = new ConsoleObservabilityAdapter({ write: (s) => chunks.push(s) })
     await adapter.shutdown()

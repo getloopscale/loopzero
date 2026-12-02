@@ -33,7 +33,7 @@ const TEMPLATE = resolve(import.meta.dirname, '../../packages/create-loopzero/te
 /** Packages the default scaffold's tree genuinely needs build scripts for (#397's run). */
 const NEEDS_A_BUILD = ['esbuild', 'node-pty']
 
-describe('the scaffold declares build approvals where pnpm reads them (#397)', () => {
+describe('the scaffold declares build approvals where pnpm reads them', () => {
   it('test_the_workspace_file_exists', () => {
     expect(
       existsSync(resolve(TEMPLATE, 'pnpm-workspace.yaml')),

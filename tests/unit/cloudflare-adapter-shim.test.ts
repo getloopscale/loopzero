@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { renderCloudflareWorkerEntry } from '../../packages/loopzero/src/adapters/cloudflare.js'
 
-describe('renderCloudflareWorkerEntry — template (T2.1)', () => {
+describe('renderCloudflareWorkerEntry — template', () => {
   it('imports from loopzero/adapters/web-shim', () => {
     const out = renderCloudflareWorkerEntry()
     expect(out).toContain("from 'loopzero/adapters/web-shim'")
@@ -41,7 +41,7 @@ describe('renderCloudflareWorkerEntry — template (T2.1)', () => {
     expect(out).not.toMatch(/_headers: \{\}/)
   })
 
-  it('resolves routes without scanning, at cold start or ever (#369)', () => {
+  it('resolves routes without scanning, at cold start or ever', () => {
     // This asserted a cold-start CACHE, which was the best available answer while
     // the worker scanned a directory: cache the scan so it happens once instead of
     // per request. The scan cannot happen at all on Workers — there is no
@@ -55,7 +55,7 @@ describe('renderCloudflareWorkerEntry — template (T2.1)', () => {
     expect(out).toMatch(/^const routes = \[$/mu)
   })
 
-  it('emits requirements header block (EC-3)', () => {
+  it('emits requirements header block', () => {
     const out = renderCloudflareWorkerEntry()
     expect(out).toMatch(/nodejs_compat/)
     expect(out).toMatch(/dependencies/)
@@ -70,7 +70,7 @@ describe('renderCloudflareWorkerEntry — template (T2.1)', () => {
 })
 
 describe('cloudflare wrangler.toml emission', () => {
-  it('includes nodejs_compat flag (EC-3)', async () => {
+  it('includes nodejs_compat flag', async () => {
     const { renderWranglerToml } =
       await import('../../packages/loopzero/src/adapters/cloudflare.js')
     const toml = renderWranglerToml()

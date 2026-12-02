@@ -82,7 +82,7 @@ function withBin(bin: string): () => void {
   }
 }
 
-describe('skills through the SDK (OC-70..72, OC-74)', () => {
+describe('skills through the SDK', () => {
   it('offers the bundled skills', async () => {
     const text = await firstRequest(dirWith({}))
     expect(text).toContain('summarize-text')

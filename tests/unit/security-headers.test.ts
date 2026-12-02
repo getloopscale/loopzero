@@ -178,7 +178,7 @@ describe('applySecurityHeaders — integration with ServerResponse', () => {
  * EC-3 — CWE-113 HTTP Response Splitting mitigation: the Zod schema
  * refuses CR/LF in the header value.
  */
-describe('T1.1 — Permissions-Policy header', () => {
+describe('Permissions-Policy header', () => {
   function mockRes() {
     const headers: Record<string, string> = {}
     return {
@@ -213,7 +213,7 @@ describe('T1.1 — Permissions-Policy header', () => {
     expect(() => securityHeadersSchema.parse({ permissionsPolicy: false })).not.toThrow()
   })
 
-  it('EC-3: Given config.permissionsPolicy with CR or LF, Then schema.parse throws (CWE-113 HTTP Response Splitting mitigation)', () => {
+  it('Given config.permissionsPolicy with CR or LF, Then schema.parse throws (CWE-113 HTTP Response Splitting mitigation)', () => {
     expect(() =>
       securityHeadersSchema.parse({ permissionsPolicy: 'x=(); \r\nX-Injected: yes' }),
     ).toThrow()
@@ -227,7 +227,7 @@ describe('T1.1 — Permissions-Policy header', () => {
     expect(res.headers['Permissions-Policy']).toBe(DEFAULT_PERMISSIONS_POLICY)
   })
 
-  it('T5.1: default CSP contains report-uri /__loopzero/csp-report', () => {
+  it('default CSP contains report-uri /__loopzero/csp-report', () => {
     expect(DEFAULT_CSP).toContain('report-uri /__loopzero/csp-report')
   })
 })

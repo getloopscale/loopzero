@@ -18,7 +18,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('Job trace context propagation (T2.6 + R0.5.9)', () => {
+describe('Job trace context propagation', () => {
   it('request traceparent → job ctx.traceId continuity', async () => {
     const traceparent = '00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01'
     const backend = new InMemoryJobBackend()

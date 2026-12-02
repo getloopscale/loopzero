@@ -85,7 +85,7 @@ describe('deepMerge', () => {
     expect(result).toEqual({ items: [4, 5] })
   })
 
-  it('should skip __proto__ key to prevent prototype pollution (EC-4)', () => {
+  it('should skip __proto__ key to prevent prototype pollution', () => {
     const base = { a: 1 }
     const override = JSON.parse('{"__proto__": {"polluted": true}, "b": 2}')
     const result = deepMerge(base, override)
@@ -93,14 +93,14 @@ describe('deepMerge', () => {
     expect(({} as Record<string, unknown>).polluted).toBeUndefined()
   })
 
-  it('should skip constructor key to prevent prototype pollution (EC-4)', () => {
+  it('should skip constructor key to prevent prototype pollution', () => {
     const base = { a: 1 }
     const override = { constructor: { polluted: true }, b: 2 } as Record<string, unknown>
     const result = deepMerge(base, override)
     expect(result).toEqual({ a: 1, b: 2 })
   })
 
-  it('should skip prototype key to prevent prototype pollution (EC-4)', () => {
+  it('should skip prototype key to prevent prototype pollution', () => {
     const base = { a: 1 }
     const override = { prototype: { polluted: true }, b: 2 } as Record<string, unknown>
     const result = deepMerge(base, override)

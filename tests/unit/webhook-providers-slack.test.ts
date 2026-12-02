@@ -20,7 +20,7 @@ function makeReq(opts: { body?: string; headers?: HeadersInit } = {}): Request {
 // Test-only fixture; no network call, no real key.
 const SECRET = 'fixture-only-not-a-slack-key'
 
-describe('slack webhook verifier (T4.4)', () => {
+describe('slack webhook verifier', () => {
   it('returns ok:true for valid signature within window', async () => {
     const body = 'token=xxx&team_id=T123'
     const ts = Math.floor(Date.now() / 1000)

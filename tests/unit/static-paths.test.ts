@@ -97,7 +97,7 @@ describe('collectStaticPaths', () => {
     ])
   })
 
-  it('resolves a [...slug] catch-all route via static-paths (EC-3)', async () => {
+  it('resolves a [...slug] catch-all route via static-paths', async () => {
     const tree: RouteNode = {
       segment: '',
       path: '/',
@@ -149,7 +149,7 @@ describe('collectStaticPaths', () => {
     ).rejects.toThrow(StaticPathsRequiredError)
   })
 
-  it('throws when [...slug] route has no static-paths.ts (EC-3)', async () => {
+  it('throws when [...slug] route has no static-paths.ts', async () => {
     const tree: RouteNode = {
       segment: '',
       path: '/',

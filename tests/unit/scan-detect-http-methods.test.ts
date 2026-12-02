@@ -28,7 +28,7 @@ beforeEach(() => {
   mkdirSync(join(serverDir, 'routes'), { recursive: true })
 })
 
-describe('detectExportedHttpMethods (AST-based, EC-4)', () => {
+describe('detectExportedHttpMethods (AST-based)', () => {
   it('detects a single GET export', () => {
     const fp = write(
       'a.ts',
@@ -69,7 +69,7 @@ export async function POST() { return {} }\n`,
     expect(detectExportedHttpMethods(fp)).toEqual([])
   })
 
-  it('detects re-export with rename (EC-5: export { handler as GET })', () => {
+  it('detects re-export with rename (export { handler as GET })', () => {
     const fp = write(
       'f.ts',
       `export { handler as GET } from './shared.js'\nexport { other as POST } from './x.js'\n`,
@@ -82,7 +82,7 @@ export async function POST() { return {} }\n`,
     expect(detectExportedHttpMethods(fp)).toEqual(['GET'])
   })
 
-  it('EC-4: ignores comment containing "export const GET ="', () => {
+  it('ignores comment containing "export const GET ="', () => {
     const fp = write(
       'h.ts',
       `// Don't forget: export const GET = ...
@@ -92,7 +92,7 @@ export const POST = () => ({})
     expect(detectExportedHttpMethods(fp)).toEqual(['POST'])
   })
 
-  it('EC-4: ignores template literal containing "export const GET ="', () => {
+  it('ignores template literal containing "export const GET ="', () => {
     const fp = write(
       'i.ts',
       'const docSnippet = `export const GET = defineRoute({})`\nexport const POST = () => ({})\n',

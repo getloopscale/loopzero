@@ -13,7 +13,7 @@ describe('vercel adapter — shape', () => {
   })
 })
 
-describe('renderVercelFunctionEntry — template (T2.2)', () => {
+describe('renderVercelFunctionEntry — template', () => {
   it('imports from loopzero/adapters/web-shim', () => {
     const out = renderVercelFunctionEntry()
     expect(out).toContain("from 'loopzero/adapters/web-shim'")

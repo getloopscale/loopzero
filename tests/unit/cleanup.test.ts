@@ -67,16 +67,16 @@ describe('cleanOutDir — Astro-pattern wipe with skip list', () => {
   })
 
   // EC-3 — CRITICAL path safety
-  it('EC-3: refuses absolute path outside cwd', async () => {
+  it('refuses absolute path outside cwd', async () => {
     await expect(cleanOutDir({ dir: '/etc' })).rejects.toThrow(/must be inside cwd/)
   })
 
-  it('EC-3: refuses dir equals cwd', async () => {
+  it('refuses dir equals cwd', async () => {
     await expect(cleanOutDir({ dir: process.cwd() })).rejects.toThrow(/must be a child of cwd/)
   })
 
   // EC-11 — skip list normalization
-  it('EC-11: normalizes trailing-slash in skip basenames', async () => {
+  it('normalizes trailing-slash in skip basenames', async () => {
     const dir = makeSubdir()
     mkdirSync(join(dir, 'foo'), { recursive: true })
     mkdirSync(join(dir, '.git'), { recursive: true })
@@ -87,7 +87,7 @@ describe('cleanOutDir — Astro-pattern wipe with skip list', () => {
   })
 
   // EC-12 — EROFS / permission warn-and-continue
-  it('EC-12: catches fs.rm failures and logs warn', async () => {
+  it('catches fs.rm failures and logs warn', async () => {
     const dir = makeSubdir()
     writeFileSync(join(dir, 'a.txt'), 'x')
     writeFileSync(join(dir, 'b.txt'), 'x')

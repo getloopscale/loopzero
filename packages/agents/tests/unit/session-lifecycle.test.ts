@@ -598,7 +598,7 @@ describe('deleteSession with a verifier', () => {
   })
 })
 
-describe('protectedTranscriptPaths — legacy name of the pointer (#2746)', () => {
+describe('protectedTranscriptPaths — legacy name of the pointer', () => {
   it('protects the legacy-named file of the pointed session', async () => {
     const { legacyTranscriptPath } = await import('loopzero-sdk/persistence')
     writeTranscriptFile('other', 0)
@@ -649,7 +649,7 @@ describe('protectedTranscriptPaths — legacy name of the pointer (#2746)', () =
   })
 })
 
-describe('an unreadable last-session pointer fails closed (#2896)', () => {
+describe('an unreadable last-session pointer fails closed', () => {
   /** A directory where the pointer file belongs: reading it fails with EISDIR, not ENOENT. */
   function breakPointer(): void {
     mkdirSync(sessionPointerPath(CWD, root), { recursive: true })

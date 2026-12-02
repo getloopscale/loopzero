@@ -17,7 +17,7 @@ class CreateCatDto {
   name = 'CreateCatDto'
 }
 
-describe.skipIf(!isVitest)('T3.3 — registerControllers', () => {
+describe.skipIf(!isVitest)('registerControllers', () => {
   it('test_register_single_method', () => {
     @Controller('cats')
     class CatsCtrl {
@@ -99,7 +99,7 @@ describe.skipIf(!isVitest)('T3.3 — registerControllers', () => {
     ])
   })
 
-  it('test_register_duplicate_controllers_dedupes_with_warn (EC-5)', () => {
+  it('test_register_duplicate_controllers_dedupes_with_warn', () => {
     @Controller('cats')
     class CatsCtrl {
       @Get()

@@ -173,7 +173,7 @@ describe('parseRequestBody — multipart', () => {
     expect(result.files[0].filename).toBe('photo.png')
   })
 
-  it('should reject multipart without boundary (EC-3)', async () => {
+  it('should reject multipart without boundary', async () => {
     const req = createMockRequest({
       contentType: 'multipart/form-data',
       body: 'some data',
@@ -192,7 +192,7 @@ describe('parseRequestBody — multipart', () => {
     await expect(parseRequestBody(req)).rejects.toThrow()
   })
 
-  it('should sanitize filenames with path traversal (EC-6)', async () => {
+  it('should sanitize filenames with path traversal', async () => {
     const boundary = 'sanitizeboundary'
     const body = createMultipartBody(boundary, [
       {

@@ -174,7 +174,7 @@ describe('an inline RouteConfig is untouched by the gate', () => {
   })
 })
 
-describe('the per-file cache does not weaken the gate (#417)', () => {
+describe('the per-file cache does not weaken the gate', () => {
   it('refuses again on a second scan, not only on the first', () => {
     // `scanServerRoutes` now memoises what the AST said about each file, because `loopzero dev`
     // calls it once per request. What is cached is the FACTS, never the refusal: a route with no

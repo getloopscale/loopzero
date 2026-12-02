@@ -34,7 +34,7 @@ async function dataPayloads(response: Response): Promise<string[]> {
     .map((l) => l.slice('data: '.length))
 }
 
-describe('the generated agent route speaks the shipped wire (#386)', () => {
+describe('the generated agent route speaks the shipped wire', () => {
   it('emits wire chunks, not framework stream events', async () => {
     const payloads = await dataPayloads(
       streamAgentResponse(events({ type: 'text_delta', content: 'Hello' })),

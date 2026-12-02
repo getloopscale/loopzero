@@ -74,6 +74,14 @@
       "types": "./dist/web-chat/index.d.ts",
       "import": "./dist/web-chat/index.js"
     },
+    "./talk": {
+      "types": "./dist/talk/index.d.ts",
+      "import": "./dist/talk/index.js"
+    },
+    "./talk-capture": {
+      "types": "./dist/talk-capture/index.d.ts",
+      "import": "./dist/talk-capture/index.js"
+    },
     "./portals": {
       "types": "./dist/portals/index.d.ts",
       "import": "./dist/portals/index.js"

@@ -51,7 +51,7 @@ beforeAll(() => {
   put('.claude', 'agents', 'foreign-role', '---\nname: foreign-role\ndescription: another kit\ntools: [read_file]\n---\n\nBody.\n')
 })
 
-describe('B-156 — text that constrains is read; surface that invokes is not', () => {
+describe('text that constrains is read; surface that invokes is not', () => {
   it('test_rules_are_read_because_they_only_constrain', () => {
     // The one surface on the permissive side, and the reason: a rule can make the agent answer
     // differently. It cannot make it able to do something new.

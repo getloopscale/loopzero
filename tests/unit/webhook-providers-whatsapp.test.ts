@@ -43,7 +43,7 @@ function handshake(params: Record<string, string>): Request {
   return new Request(url, { method: 'GET' })
 }
 
-describe('whatsapp signature verification (#556)', () => {
+describe('whatsapp signature verification', () => {
   const BODY = JSON.stringify({ entry: [{ changes: [{ field: 'messages' }] }] })
 
   it('accepts a delivery signed with the app secret', async () => {
@@ -90,7 +90,7 @@ describe('whatsapp signature verification (#556)', () => {
   })
 })
 
-describe('whatsapp subscribe handshake (#556)', () => {
+describe('whatsapp subscribe handshake', () => {
   it('echoes the challenge when the token matches', async () => {
     const subscribe = whatsappSubscribe({ verifyToken: VERIFY_TOKEN })
 

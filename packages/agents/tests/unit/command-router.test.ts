@@ -108,7 +108,7 @@ describe('what is NOT a command', () => {
   })
 })
 
-describe('custom commands from `.loopzero/commands/` route the same way (M76)', () => {
+describe('custom commands from `.loopzero/commands/` route the same way', () => {
   it('test_a_custom_name_is_routable_alongside_the_builtins', () => {
     // The dependency the milestone declares: M76 loads them, this routes them. Two routers would
     // disagree about precedence, and the disagreement shows up as a command that runs the wrong body.

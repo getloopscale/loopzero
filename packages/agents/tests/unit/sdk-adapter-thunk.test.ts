@@ -22,7 +22,7 @@ import { project, resolveProjection } from '../../src/bridge/definition-or-thunk
  * behaviour preserved) versus once per session (the thunk shape, what it buys). `resolveProjection`
  * is the seam that decides it, and it is where the test bites.
  */
-describe('M91 — resolveProjection decides between the object shape and the thunk', () => {
+describe('resolveProjection decides between the object shape and the thunk', () => {
   const agentDef = (): ReturnType<typeof AgentBuilder.create>['build'] extends () => infer D
     ? D
     : never => AgentBuilder.create().model('openai/gpt-4o-mini').system('oi').build() as never

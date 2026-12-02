@@ -19,7 +19,7 @@ import { FileTooLargeError } from '../../packages/loopzero/src/server/body-parse
 import { BodyTooLargeError } from '../../packages/loopzero/src/server/webhook/raw-body.js'
 import { RouterConventionError } from '../../packages/loopzero/src/server/scan/errors.js'
 
-describe('serverErrorToEnvelope (G5 T2.5)', () => {
+describe('serverErrorToEnvelope', () => {
   it('should map AuthRequiredError to UNAUTHORIZED envelope', () => {
     // Given: a session-required failure thrown by requireAuth()
     const err = new AuthRequiredError('Token expired')

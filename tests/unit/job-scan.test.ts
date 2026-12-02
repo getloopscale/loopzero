@@ -30,7 +30,7 @@ export default defineJob('${name}', {
 `
 }
 
-describe('scanJobs (T2.3)', () => {
+describe('scanJobs', () => {
   it('returns empty array for empty directory', async () => {
     const result = await scanJobs(jobs())
     expect(result).toEqual([])

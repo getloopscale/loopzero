@@ -61,7 +61,7 @@ function existingAdrs(): Set<string> {
   return found
 }
 
-describe('an ADR path citation names the real file (B-258)', () => {
+describe('an ADR path citation names the real file', () => {
   const real = existingAdrs()
 
   it('test_the_adr_directories_were_found', () => {

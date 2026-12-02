@@ -51,7 +51,7 @@ describe.skipIf(!LIVE)('A2A between two LoopClaw instances', () => {
     for (const dir of scratch.splice(0)) rmSync(dir, { recursive: true, force: true })
   })
 
-  it('two instances exchange a task over A2A on a real model for OC-13', { timeout: LIVE_TIMEOUT_MS }, async () => {
+  it('two instances exchange a task over A2A on a real model', { timeout: LIVE_TIMEOUT_MS }, async () => {
     const env = fixtureEnv()
     const cwd = temp('cwd')
     const homeB = temp('home-b')

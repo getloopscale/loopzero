@@ -51,7 +51,7 @@ class CounterTools {
   }
 }
 
-describe.skipIf(!HAS_KEY)('M54 LIVE — custom loopStrategy against a real provider', () => {
+describe.skipIf(!HAS_KEY)('LIVE — custom loopStrategy against a real provider', () => {
   it('a custom stop criterion drives a real run and the runner ceiling bounds it', async () => {
     const rounds: number[] = []
     // Custom: keep going while the model is still calling tools — but the runner caps it at 2.

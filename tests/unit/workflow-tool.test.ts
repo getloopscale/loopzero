@@ -17,7 +17,7 @@ function fakeWorkflow(
   return { run: vi.fn(async (input: unknown) => impl(input)) }
 }
 
-describe('M26 — createWorkflowTool', () => {
+describe('createWorkflowTool', () => {
   it('produces a CustomTool that delegates to workflow.run(input)', async () => {
     const wf = fakeWorkflow((input) => ({
       status: 'completed',

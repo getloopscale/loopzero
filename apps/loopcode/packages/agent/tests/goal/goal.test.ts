@@ -25,7 +25,7 @@ function loopOf(events: readonly unknown[], result: unknown) {
 
 const agentWithSend = { send: () => undefined } as never
 
-describe('T4.2 — an agent that cannot drive a goal is refused, not attempted', () => {
+describe('an agent that cannot drive a goal is refused, not attempted', () => {
   it('test_an_agent_without_send_is_refused_with_a_typed_error', async () => {
     // NEGATIVE CASE. This is the fail-fast boundary (rules/error-handling.md § 2): starting a goal
     // against an agent with no send() would burn a billable turn before failing somewhere deeper.
@@ -54,7 +54,7 @@ describe('T4.2 — an agent that cannot drive a goal is refused, not attempted',
   })
 })
 
-describe('T4.2 — every event the loop yields reaches the surface', () => {
+describe('every event the loop yields reaches the surface', () => {
   it('test_each_event_is_forwarded_to_the_event_sink', async () => {
     const seen: unknown[] = []
 
@@ -100,7 +100,7 @@ describe('T4.2 — every event the loop yields reaches the surface', () => {
   })
 })
 
-describe('T4.2 — an event type the driver does not recognise must not crash the run', () => {
+describe('an event type the driver does not recognise must not crash the run', () => {
   it('test_an_unknown_event_type_does_not_throw', async () => {
     // Found by these tests, not by review. `formatGoalEvent` is a switch with no default, exhaustive
     // over the DECLARED GoalEvent union — so `tsc` is satisfied. But events arrive at RUNTIME from
@@ -136,7 +136,7 @@ describe('T4.2 — an event type the driver does not recognise must not crash th
   })
 })
 
-describe('T4.2 — the declared budget is a real budget', () => {
+describe('the declared budget is a real budget', () => {
   it('test_the_goal_defaults_are_bounded', () => {
     // These are what a `goal` run costs when the user passes no flags. A zero or absent bound here
     // is an unbounded billable loop.
@@ -146,7 +146,7 @@ describe('T4.2 — the declared budget is a real budget', () => {
   })
 })
 
-describe('#2605 — the framework goal signal drives the judge (the per-run wiring in cli goalCommand is not unit-tested)', () => {
+describe('the framework goal signal drives the judge (the per-run wiring in cli goalCommand is not unit-tested)', () => {
   it('test_signal_judge_follows_update_goal_call', async () => {
     const { createGoalSignal } = await import('loopzero-agents')
     const a = createGoalSignal()

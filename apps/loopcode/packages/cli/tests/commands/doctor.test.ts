@@ -146,7 +146,7 @@ describe('runtimeCredentialState', () => {
   })
 })
 
-describe('#1895 — doctor honours -c/--sandbox and applies -C once', () => {
+describe('doctor honours -c/--sandbox and applies -C once', () => {
   it('test_sandbox_override_beats_the_user_file', async () => {
     const home = mkdtempSync(join(tmpdir(), 'loopcode-doctor-home-'))
     roots.push(home)
@@ -180,7 +180,7 @@ describe('#1895 — doctor honours -c/--sandbox and applies -C once', () => {
   })
 })
 
-describe('#1894 — doctor reports the wiring buildChatAgent publishes', () => {
+describe('doctor reports the wiring buildChatAgent publishes', () => {
   afterEach(() => {
     vi.restoreAllMocks()
     vi.doUnmock('@loopcode/agent')

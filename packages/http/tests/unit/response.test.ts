@@ -8,7 +8,7 @@ import type { RedirectMeta } from '../../src/decorators/response.js'
 // decorator syntax require SWC compilation provided by vitest. Skip on Bun.
 const isVitest = typeof process !== 'undefined' && !!process.env.VITEST
 
-describe.skipIf(!isVitest)('T2.2 — Response-shape decorators', () => {
+describe.skipIf(!isVitest)('Response-shape decorators', () => {
   it('test_http_code_stores_override', () => {
     class Ctrl {
       @HttpCode(204)

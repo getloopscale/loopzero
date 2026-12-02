@@ -154,7 +154,7 @@ describe('capability path ≡ defineAgent path (zero-behavior)', () => {
     expect(waistOf(viaCapabilities as unknown as Record<string, unknown>)).toEqual(reference)
   })
 
-  it('carries compatSources down BOTH paths, not just defineAgent (#634)', () => {
+  it('carries compatSources down BOTH paths, not just defineAgent', () => {
     // The zero-behavior contract is what makes this worth its own case: `compatSources` is derived
     // from the same `settingSources` selection, so a capability that resolves one and forgets the
     // other produces a waist that differs from `defineAgent` in a field nobody reads until the

@@ -54,7 +54,7 @@ const transportWithDeltas = (n: number): unknown => ({
     ),
 })
 
-describe('M92 — coalescing opt-in do AgentClient', () => {
+describe('coalescing opt-in do AgentClient', () => {
   const countEmits = (c: AgentClient): { n: () => number } => {
     let n = 0
     c.subscribe(() => {
@@ -73,7 +73,7 @@ describe('M92 — coalescing opt-in do AgentClient', () => {
     )
   }
 
-  it('WITHOUT coalescing, every delta emits — the pre-M92 behaviour', async () => {
+  it('WITHOUT coalescing, every delta emits', async () => {
     const c = new AgentClient(transportWithDeltas(30) as never)
     const counter = countEmits(c)
     c.send('oi' as never)
@@ -163,7 +163,7 @@ describe('M92 — coalescing opt-in do AgentClient', () => {
  * would be wrong in `reset()`, where equal length with different content is possible and the bug
  * would be invisible.
  */
-describe('M92 — the committed prefix is materialized once per write', () => {
+describe('the committed prefix is materialized once per write', () => {
   /**
    * Builds a client with REAL committed history.
    *

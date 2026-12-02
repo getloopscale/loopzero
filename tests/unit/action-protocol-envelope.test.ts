@@ -15,7 +15,7 @@ import {
 } from '../../packages/loopzero/src/core/contracts/action-protocol.js'
 import type { LoopZeroErrorEnvelope } from '../../packages/loopzero/src/core/contracts/error-envelope.js'
 
-describe('ActionError.envelope (G5 T2.4)', () => {
+describe('ActionError.envelope', () => {
   it('should expose envelope getter with code + message', () => {
     // Given: a server-side ActionError
     const err = new ActionError({ code: 'UNAUTHORIZED', message: 'Token expired' })
@@ -46,7 +46,7 @@ describe('ActionError.envelope (G5 T2.4)', () => {
   })
 })
 
-describe('ActionInputError.envelope (G5 T2.4)', () => {
+describe('ActionInputError.envelope', () => {
   it('should expose ValidationFieldsExt in envelope.ext', () => {
     // Given: a validation failure with field-level issues
     const issues = [

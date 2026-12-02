@@ -33,7 +33,7 @@ function ctxFor(event: MessageEvent, log: string[]): GatewayContext {
 }
 
 /** Typing is the runner's: the app's own loop is gone, so a turn and a `/goal` are checked through it. */
-describe('typing indicator through GatewayRunner (OC-106)', () => {
+describe('typing indicator through GatewayRunner', () => {
   async function runThrough(text: string, agent: TurnAgent, adapter: TypingAdapter = new TypingAdapter('telegram')) {
     const event = messageEvent('telegram', text)
     const replies: string[] = []
@@ -109,7 +109,7 @@ describe('typing indicator through GatewayRunner (OC-106)', () => {
   })
 })
 
-describe('/help (OC-105)', () => {
+describe('/help', () => {
   it('answers with the command list and blocks the message from the model', async () => {
     const hook = createHelpHook()
     const decide = (text: string) =>
@@ -263,7 +263,7 @@ async function runTurn(adapter: FakeAdapter, ackReaction: string | undefined) {
   return { event, log }
 }
 
-describe('ack reaction (OC-106)', () => {
+describe('ack reaction', () => {
   it('reaches the adapter react() with the inbound message id', async () => {
     const adapter = new ReactingAdapter('discord', { ok: true })
     const { event } = await runTurn(adapter, '👀')
@@ -301,7 +301,7 @@ describe('ack reaction (OC-106)', () => {
   })
 })
 
-describe('typingEnabled (OC-106)', () => {
+describe('typingEnabled', () => {
   it('is on unless the instance or the platform says off, the platform winning', () => {
     expect(typingEnabled({}, 'telegram')).toBe(true)
     expect(typingEnabled({ LOOPCLAW_TYPING: 'off' }, 'telegram')).toBe(false)
@@ -321,7 +321,7 @@ describe('typingEnabled (OC-106)', () => {
   })
 })
 
-describe('a reaction chosen per platform (OC-106)', () => {
+describe('a reaction chosen per platform', () => {
   const env = { LOOPCLAW_ACK_REACTION: '👀', LOOPCLAW_ACK_REACTION_DISCORD: '🫡', LOOPCLAW_ACK_REACTION_SLACK: 'off' }
 
   it('reads the platform variable first, off included', () => {

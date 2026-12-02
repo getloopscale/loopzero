@@ -246,7 +246,7 @@ describe('resolveProvider(modelId) routes by the provider the model declares', (
     expect(resolveProvider().name).toBe('openai')
   })
 
-  it('REFUSES a prefix that names no registered provider, instead of falling back (#503)', () => {
+  it('REFUSES a prefix that names no registered provider, instead of falling back', () => {
     process.env.OPENAI_API_KEY = 'sk-openai'
 
     // This assertion was inverted. loopzero#326 listed `acme/whatever → previous priority order`

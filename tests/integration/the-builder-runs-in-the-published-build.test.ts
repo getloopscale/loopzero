@@ -128,7 +128,7 @@ function nodePair(): { req: IncomingMessage; res: ServerResponse; written: strin
   return { req, res, written }
 }
 
-describe('the published builder is invoked by the published runner (B-003)', () => {
+describe('the published builder is invoked by the published runner', () => {
   beforeAll(async () => {
     buildLoopZeroPackageOnce()
     publishedDefine = resolvePublished('./server/define')

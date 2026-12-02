@@ -44,7 +44,7 @@ function recordingDeps(): { calls: string[]; deps: Parameters<typeof primeBacktr
   }
 }
 
-describe('B-029 — priming sets the data before it announces it is armed', () => {
+describe('priming sets the data before it announces it is armed', () => {
   it('test_the_armed_flag_is_raised_after_the_window_is_set', async () => {
     const { calls, deps } = recordingDeps()
 

@@ -162,7 +162,7 @@ describe('transcript GC — injected protection', () => {
   })
 })
 
-describe('protection by the real file (loopzero#2746)', () => {
+describe('protection by the real file', () => {
   const legacyOf = (id: string): string => legacyTranscriptPath(root, cwd, id)
 
   function writeAt(path: string, sessionId: string, ageDays: number): string {

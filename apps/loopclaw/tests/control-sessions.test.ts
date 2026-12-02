@@ -9,7 +9,7 @@ async function drain<T>(iterable: AsyncIterable<T>): Promise<T[]> {
   return out
 }
 
-describe('the fake run honours the turn signal (T2.1)', () => {
+describe('the fake run honours the turn signal', () => {
   it('an aborted signal ends a held fake stream within 2000 ms and wait resolves cancelled', async () => {
     const held = deferred<void>()
     const agent = new FakeAgent({ frames: [assistant('never')], before: held.promise })
@@ -114,7 +114,7 @@ const collect = (): { events: TurnEvent[]; emit: (e: TurnEvent) => void } => {
 }
 const live = (agents: DisposableFake[]): number => agents.filter((a) => a.disposed === 0).length
 
-describe('the control session store (T2.2)', () => {
+describe('the control session store', () => {
   it('two turns on one session run on one agent', async () => {
     const f = storeOf(() => quick)
     const me = owner()

@@ -53,7 +53,7 @@ import { McpFileError, loadMcpJson } from '../../src/bridge/mcp-file.js'
  * (broken JSON, an `mcpServers` that is not an object) still throws, because there are no entries to
  * separate there.
  */
-describe('M112 — .mcp.json degrades per entry', () => {
+describe('.mcp.json degrades per entry', () => {
   let dir: string
   let warnings: string[]
 

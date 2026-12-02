@@ -47,7 +47,7 @@ async function waitEnded(cache: ReturnType<typeof createInMemoryRunEventCache>, 
   throw new Error(`run ${runId} did not end`)
 }
 
-describe('M39 — thread-dispatcher', () => {
+describe('thread-dispatcher', () => {
   it('posting to an IDLE thread starts a run and pumps chunks into the cache', async () => {
     const registry = createInProcessThreadRunRegistry()
     const cache = createInMemoryRunEventCache()

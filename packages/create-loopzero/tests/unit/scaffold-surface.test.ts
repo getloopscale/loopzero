@@ -14,7 +14,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { scaffold } from '../../src/index.js'
 import { applySurface, parseSurfaceFlags } from '../../src/scaffold-surface.js'
 
-describe('parseSurfaceFlags (M45)', () => {
+describe('parseSurfaceFlags', () => {
   it('defaults to web', () => {
     expect(parseSurfaceFlags([])).toBe('web')
   })
@@ -29,7 +29,7 @@ describe('parseSurfaceFlags (M45)', () => {
   })
 })
 
-describe('applySurface (M45)', () => {
+describe('applySurface', () => {
   let targetDir: string
   beforeEach(() => {
     targetDir = join(tmpdir(), `cts-surface-${randomUUID()}`)
@@ -376,7 +376,7 @@ describe('applySurface (M45)', () => {
     expect(conf.app.security.csp).toBeNull()
   })
 
-  it('throws on a forced transform error (EC-4 rollback parity with --bare)', () => {
+  it('throws on a forced transform error, as --bare does before its rollback', () => {
     scaffold(targetDir, 'app')
     expect(() =>
       applySurface({ targetDir, projectName: 'app', surface: 'tui', _testForceError: 'boom' }),
@@ -400,7 +400,7 @@ describe('applySurface (M45)', () => {
  * build or a run"). These assert the weaker but checkable property — that no
  * declared script names a directory the same scaffold removed.
  */
-describe('a scaffolded surface declares no script it cannot run (#374)', () => {
+describe('a scaffolded surface declares no script it cannot run', () => {
   let targetDir: string
   beforeEach(() => {
     targetDir = join(tmpdir(), `cts-surface-scripts-${randomUUID()}`)
@@ -444,7 +444,7 @@ describe('a scaffolded surface declares no script it cannot run (#374)', () => {
   })
 })
 
-describe('build:bin (#1890)', () => {
+describe('build:bin', () => {
   let targetDir: string
   beforeEach(() => {
     targetDir = join(tmpdir(), `cts-buildbin-${randomUUID()}`)

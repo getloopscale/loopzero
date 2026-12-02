@@ -64,12 +64,12 @@ describe('scaffold', () => {
     expect(() => scaffold(targetDir, 'nonempty')).toThrow(/not empty/)
   })
 
-  it('should throw on invalid project name (EC-1)', () => {
+  it('should throw on invalid project name', () => {
     const targetDir = join(tempBase, 'Bad Name')
     expect(() => scaffold(targetDir, 'Bad Name')).toThrow(/Invalid project name/)
   })
 
-  it('should throw when template directory is missing (EC-5)', () => {
+  it('should throw when template directory is missing', () => {
     // This tests the internal guard - hard to trigger without mocking,
     // so we just verify the function exists and would throw given bad state
     expect(typeof scaffold).toBe('function')

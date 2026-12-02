@@ -65,7 +65,7 @@ describe('warnOnce — payload serialization', () => {
     expect(parsed.warnOnce).toBe(true)
   })
 
-  it('EC-2: Given payload with circular reference, When emit, Then console.warn still called with fallback string (no throw)', () => {
+  it('Given payload with circular reference, When emit, Then console.warn still called with fallback string (no throw)', () => {
     interface Circ {
       name: string
       self?: Circ
@@ -81,7 +81,7 @@ describe('warnOnce — payload serialization', () => {
   })
 })
 
-describe('warnOnce — sanity bound (EC-9)', () => {
+describe('warnOnce — sanity bound', () => {
   it('Given 1000 unique keys, When all called, Then console.warn invoked 1000 times AND no memory error', () => {
     for (let i = 0; i < 1000; i++) {
       warnOnce(`unique-${i}`, { i })

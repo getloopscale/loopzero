@@ -87,7 +87,7 @@ describe('Smoke: Package Build Outputs', () => {
 })
 
 describe('Smoke: Import Validation from dist/', () => {
-  it('exposes the config() builder from loopzero dist (M31 builder-only)', async () => {
+  it('exposes the config() builder from loopzero dist', async () => {
     const mod = await import('../../packages/loopzero/dist/index.js')
     expect(typeof mod.config).toBe('function')
     // The legacy defineConfig is removed from the public API (ADR-0043 D1).
@@ -109,20 +109,20 @@ describe('Smoke: Import Validation from dist/', () => {
     expect(typeof mod.validateProjectStructure).toBe('function')
   })
 
-  it('exposes the route() builder from loopzero/server dist (M31 builder-only)', async () => {
+  it('exposes the route() builder from loopzero/server dist', async () => {
     const mod = await import('../../packages/loopzero/dist/server/index.js')
     expect(typeof mod.route).toBe('function')
     // The legacy define* functions are removed from the public API (ADR-0043 D1).
     expect((mod as Record<string, unknown>).defineRoute).toBeUndefined()
   })
 
-  it('exposes the action() builder from loopzero/server dist (M31 builder-only)', async () => {
+  it('exposes the action() builder from loopzero/server dist', async () => {
     const mod = await import('../../packages/loopzero/dist/server/index.js')
     expect(typeof mod.action).toBe('function')
     expect((mod as Record<string, unknown>).defineAction).toBeUndefined()
   })
 
-  it('exposes the middleware() builder from loopzero/server dist (M31 builder-only)', async () => {
+  it('exposes the middleware() builder from loopzero/server dist', async () => {
     const mod = await import('../../packages/loopzero/dist/server/index.js')
     expect(typeof mod.middleware).toBe('function')
     expect((mod as Record<string, unknown>).defineMiddleware).toBeUndefined()

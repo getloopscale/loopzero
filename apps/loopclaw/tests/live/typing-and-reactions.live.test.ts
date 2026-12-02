@@ -26,7 +26,7 @@ async function shownWith(sender: string, env: Readonly<Record<string, string>>):
   return { reply: reply ?? '', shown: [...new Set(JSON.parse(readFileSync(file, 'utf8')) as string[])] }
 }
 
-describe.skipIf(!LIVE)('typing and reactions per platform against a real model (OC-106)', () => {
+describe.skipIf(!LIVE)('typing and reactions per platform against a real model', () => {
   it('a platform shows typing and the instance-wide reaction by default', { timeout: 200_000 }, async () => {
     requireLiveModel()
     const { reply, shown } = await shownWith('live-typing-default', { LOOPCLAW_ACK_REACTION: '👀' })

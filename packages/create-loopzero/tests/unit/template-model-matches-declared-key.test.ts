@@ -68,7 +68,7 @@ function declaredModels(): { file: string; id: string }[] {
 /** Prefixes that need no credential — a model on the developer's own machine. */
 const KEYLESS_PREFIXES = ['ollama/']
 
-describe('a scaffolded model runs on the key the scaffold asks for (#554)', () => {
+describe('a scaffolded model runs on the key the scaffold asks for', () => {
   it('every declared model id is prefixed with the gateway whose key .env.example asks for', () => {
     const key = declaredProviderKey()
     // OPENROUTER_API_KEY → `openrouter/`. Derived rather than hardcoded so swapping the default

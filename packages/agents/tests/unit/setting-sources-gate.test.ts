@@ -32,7 +32,7 @@ function postureFrom(opts: {
   })
 }
 
-describe('M68 T3 — the safe path stays trivial', () => {
+describe('T3 — the safe path stays trivial', () => {
   it('test_user_source_needs_no_posture', () => {
     // If refusing demanded ceremony from the safe path, the friction would push the consumer to turn
     // the gate off — the opposite of the intent.
@@ -51,7 +51,7 @@ describe('M68 T3 — the safe path stays trivial', () => {
   })
 })
 
-describe('M68 T3 — the refusal', () => {
+describe('T3 — the refusal', () => {
   it('test_project_source_is_refused_when_the_posture_is_untrusted', () => {
     const untrusted = postureFrom({ isTrusted: false })
     expect(() => resolveSettingSources({ project: { trustedBy: untrusted } })).toThrow(
@@ -96,7 +96,7 @@ describe('M68 T3 — the refusal', () => {
   })
 })
 
-describe('M68 T3 — the grant', () => {
+describe('T3 — the grant', () => {
   it('test_project_source_is_wired_when_the_posture_is_trusted_by_the_store', () => {
     const trusted = postureFrom({ isTrusted: true })
     expect(trusted.source).toBe('store')

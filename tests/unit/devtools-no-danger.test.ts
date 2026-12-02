@@ -30,7 +30,7 @@ function walk(dir: string): string[] {
   return out
 }
 
-describe('EC-20 — devtools has zero dangerouslySetInnerHTML', () => {
+describe('devtools has zero dangerouslySetInnerHTML', () => {
   it('grep over packages/loopzero/src/devtools finds NO dangerouslySetInnerHTML', () => {
     const offenders: string[] = []
     for (const file of walk(DEVTOOLS_DIR)) {
@@ -55,7 +55,7 @@ describe('EC-20 — devtools has zero dangerouslySetInnerHTML', () => {
     ).toEqual([])
   })
 
-  it('every devtools file carries the EC-20 guard comment', () => {
+  it('every devtools file carries the no-dangerouslySetInnerHTML guard comment', () => {
     const missing: string[] = []
     for (const file of walk(DEVTOOLS_DIR)) {
       const content = readFileSync(file, 'utf-8')

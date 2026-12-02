@@ -19,7 +19,7 @@ import { analystSpec, createAnalystSubagent } from '../../src/delegation/analyst
 const registry = (): ToolRegistry =>
   new ToolRegistry(resolveToolScope({ sandbox_mode: 'read-only' }, '/p'))
 
-describe('#80 — the analyst does not carry a builtin it was never granted', () => {
+describe('the analyst does not carry a builtin it was never granted', () => {
   it('test_the_effective_catalog_holds_no_shell', () => {
     // #583 — the assertion this file wanted from the start, and could not make until
     // `loopzero-sdk@5.2.0` published `effectiveToolNames`. The two arms below assert the INPUTS

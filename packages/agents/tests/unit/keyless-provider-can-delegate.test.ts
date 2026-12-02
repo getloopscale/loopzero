@@ -17,7 +17,7 @@ import { createDelegateTool } from '../../src/tools/delegate-tool.js'
 
 const ROSTER = [{ name: 'researcher', target: { model: 'ollama/llama3.2', system: 'research' } }]
 
-describe('a keyless provider can delegate (#423)', () => {
+describe('a keyless provider can delegate', () => {
   it('constructs when the caller declares the provider takes no credential', () => {
     expect(() =>
       createDelegateTool({ roster: ROSTER, defaults: { apiKey: null } } as never),

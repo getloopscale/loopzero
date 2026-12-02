@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 
 import { InMemoryUsageStorage } from '../../packages/loopzero/src/server/cost/usage-storage-memory.js'
 
-describe('InMemoryUsageStorage (T5.1)', () => {
+describe('InMemoryUsageStorage', () => {
   it('record stores entry; getUsage aggregates totals', async () => {
     const store = new InMemoryUsageStorage()
     await store.record({

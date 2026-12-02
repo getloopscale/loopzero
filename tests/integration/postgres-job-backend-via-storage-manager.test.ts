@@ -24,7 +24,7 @@ const minimalConfig = () => ({
   },
 })
 
-describe('T2.1 — PostgresJobBackend.fromStorageManager (ADR-0007)', () => {
+describe('PostgresJobBackend.fromStorageManager', () => {
   it('creates a backend with a manager-cached pool (happy path)', () => {
     const m = getStorageManager()
     m.configure(minimalConfig())

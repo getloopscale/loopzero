@@ -55,7 +55,7 @@ function createRoute(): ServerRouteNode {
   }
 }
 
-describe('executeRoute — plugin pipeline (T4.2 + T4.3 + T4.4)', () => {
+describe('executeRoute — plugin pipeline', () => {
   it('invokes onRequest before preHandler before handler before onResponse on the happy path', async () => {
     const calls: string[] = []
     const runner = new PluginRunner()
@@ -142,7 +142,7 @@ describe('executeRoute — plugin pipeline (T4.2 + T4.3 + T4.4)', () => {
     expect(res._getStatus()).toBe(401)
   })
 
-  it('runs onError when handler throws (T4.4)', async () => {
+  it('runs onError when handler throws', async () => {
     const capturedErrors: unknown[] = []
     const runner = new PluginRunner()
     await runner.register(

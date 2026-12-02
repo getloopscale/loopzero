@@ -21,7 +21,7 @@ import { conversationToMarkdown, lastAssistantText } from '../src/transcript-exp
  */
 const msg = (role: string, text: string) => ({ kind: 'message' as const, role, text })
 
-describe('B-075 — conversationToMarkdown', () => {
+describe('conversationToMarkdown', () => {
   it('test_labels_each_turn_by_role', () => {
     const md = conversationToMarkdown([
       msg('user', 'how do I build?'),
@@ -58,7 +58,7 @@ describe('B-075 — conversationToMarkdown', () => {
   })
 })
 
-describe('B-075 — lastAssistantText', () => {
+describe('lastAssistantText', () => {
   it('test_returns_the_most_recent_assistant_turn', () => {
     expect(
       lastAssistantText([msg('assistant', 'older'), msg('user', 'q'), msg('assistant', 'newest')]),

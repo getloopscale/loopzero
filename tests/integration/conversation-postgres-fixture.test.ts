@@ -26,7 +26,7 @@ function buildPool(): PoolLike {
   return pool
 }
 
-describe('PostgresConversationStorage (T9.1)', () => {
+describe('PostgresConversationStorage', () => {
   let storage: PostgresConversationStorage
   let supportsJsonbConcat: boolean
 
@@ -95,7 +95,7 @@ describe('PostgresConversationStorage (T9.1)', () => {
     await expect(storage.deleteConversation('never-existed')).resolves.toBeUndefined()
   })
 
-  it('test_pg_mem_supports_jsonb_concat (EC-11 preflight)', () => {
+  it('test_pg_mem_supports_jsonb_concat (preflight)', () => {
     // Documents pg-mem's capability. We don't gate on result — we just record.
     expect(typeof supportsJsonbConcat).toBe('boolean')
     console.log(`[pg-mem] supports JSONB || : ${supportsJsonbConcat ? 'yes' : 'no'}`)

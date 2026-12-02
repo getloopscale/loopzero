@@ -38,7 +38,7 @@ async function modelServer() {
   return { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, requests: () => requests, close: () => server.close() }
 }
 
-describe('an SMS channel turn through the process entry (#1457)', () => {
+describe('an SMS channel turn through the process entry', () => {
   it('leaves no file holding the inbound text under HOME, the working directory, the workspace or the app dir', { timeout: 60_000 }, async () => {
     const home = mkdtempSync(join(tmpdir(), 'sms-home-'))
     const workspace = mkdtempSync(join(tmpdir(), 'sms-ws-'))

@@ -68,7 +68,7 @@ describe('handleMcpJsonRpc', () => {
     expect(result.tools.map((t) => t.name)).toEqual(['search'])
   })
 
-  it('M34 — tools/list retains the real Zod-derived inputSchema (not the dropped empty one)', async () => {
+  it('tools/list retains the real Zod-derived inputSchema (not the dropped empty one)', async () => {
     const { json } = await rpc(mod, 'ops', { jsonrpc: '2.0', id: 20, method: 'tools/list' })
     const result = json.result as {
       tools: { name: string; inputSchema: { properties?: Record<string, unknown> } }[]
@@ -78,7 +78,7 @@ describe('handleMcpJsonRpc', () => {
     expect(search.inputSchema.properties).toHaveProperty('q')
   })
 
-  it('M34 — tools/call EXECUTES the tool and returns a CallToolResult', async () => {
+  it('tools/call EXECUTES the tool and returns a CallToolResult', async () => {
     const { json } = await rpc(mod, 'ops', {
       jsonrpc: '2.0',
       id: 21,
@@ -91,7 +91,7 @@ describe('handleMcpJsonRpc', () => {
     expect(result.content[0]).toMatchObject({ type: 'text', text: 'found:loopzero' })
   })
 
-  it('M34/#99 — tools/call REFUSES a HITL-gated tool (no human approval available over MCP)', async () => {
+  it('tools/call REFUSES a HITL-gated tool (no human approval available over MCP)', async () => {
     // An agent whose `danger` tool is gated by an approval — the HITL gate lives in the run-loop, not
     // in the raw tool handler, so tools/call must REFUSE it rather than execute the handler unguarded.
     let ran = false
@@ -124,7 +124,7 @@ describe('handleMcpJsonRpc', () => {
     expect(ran).toBe(false) // the handler must NOT have executed
   })
 
-  it('M34 — tools/call on an unknown tool returns an error result (not -32601 crash)', async () => {
+  it('tools/call on an unknown tool returns an error result (not -32601 crash)', async () => {
     const { json } = await rpc(mod, 'ops', {
       jsonrpc: '2.0',
       id: 22,
@@ -138,7 +138,7 @@ describe('handleMcpJsonRpc', () => {
     expect(hasError).toBe(true)
   })
 
-  it('M34 — initialize advertises a current protocol version (not the stale 2024-11-05)', async () => {
+  it('initialize advertises a current protocol version (not the stale 2024-11-05)', async () => {
     const { json } = await rpc(mod, 'ops', { jsonrpc: '2.0', id: 23, method: 'initialize' })
     const result = json.result as { protocolVersion: string }
     expect(result.protocolVersion).not.toBe('2024-11-05')

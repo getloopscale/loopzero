@@ -43,7 +43,7 @@ const writeFileTool = defineAgentTool({
   handler: ({ path }) => `wrote ${path}`,
 })
 
-describe('M29 — createCodeMode', () => {
+describe('createCodeMode', () => {
   it('fails fast without onPermissionRequest (security by default — no default-allow)', () => {
     expect(() => createCodeMode({ tools: [addTool], sandbox: fakeSandbox() } as never)).toThrow(
       /onPermissionRequest/,
@@ -101,7 +101,7 @@ describe('M29 — createCodeMode', () => {
   })
 })
 
-describe('M40 — createCodeMode generated instructions (ADR-0049)', () => {
+describe('createCodeMode generated instructions', () => {
   const getTopProducts = defineAgentTool({
     name: 'getTopProducts',
     description: 'Get top selling products',
@@ -121,7 +121,7 @@ describe('M40 — createCodeMode generated instructions (ADR-0049)', () => {
       onPermissionRequest: () => ({ granted: true }),
     })
 
-  it('returns { tool, instructions } — the tool is the M29 CustomTool (behavior unchanged)', async () => {
+  it('returns { tool, instructions } — the tool is a CustomTool (behavior unchanged)', async () => {
     const { tool, instructions } = make()
     expect(typeof instructions).toBe('string')
     expect(tool.name).toBe('run_code')

@@ -17,8 +17,8 @@ const SERVICE: ServiceDefinition = {
   passSetCookie: false,
 }
 
-describe('T2.2 — process-spawn helpers', () => {
-  describe('buildSpawnEnv (EC-8 auto-inject)', () => {
+describe('process-spawn helpers', () => {
+  describe('buildSpawnEnv (auto-inject)', () => {
     it('injects LOOPZERO_SERVICE_NAME', () => {
       const env = buildSpawnEnv('agent', SERVICE, { OTHER: 'x' })
       expect(env.LOOPZERO_SERVICE_NAME).toBe('agent')
@@ -62,7 +62,7 @@ describe('T2.2 — process-spawn helpers', () => {
     })
   })
 
-  describe('lifecycle handler registration (EC-7)', () => {
+  describe('lifecycle handler registration', () => {
     it('exposes installLifecycleHandlers function', async () => {
       const mod = await import('../../packages/loopzero/src/services/index.js')
       expect(typeof mod.installLifecycleHandlers).toBe('function')

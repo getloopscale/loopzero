@@ -40,7 +40,7 @@ function filesUnder(dir: string): string[] {
   })
 }
 
-describe.skipIf(!LIVE)('the creative skills against a real model (OC-143)', () => {
+describe.skipIf(!LIVE)('the creative skills against a real model', () => {
   it('a /control agent follows create-blobster and renders the avatar with its script', { timeout: 300_000 }, async () => {
     const workspace = makeHostToolsWorkspace()
     cleanups.push(() => workspace.remove())

@@ -53,7 +53,7 @@ function ctx(cap: CapturedResponse) {
   }
 }
 
-describe('M7-1 handleRequestError (legacy Node path) — typed envelopes', () => {
+describe('handleRequestError (legacy Node path) — typed envelopes', () => {
   it('emits the typed envelope code + mapped status for a LoopZeroError', async () => {
     const cap = mockRes()
     await handleRequestError(new LoopZeroError({ code: 'FORBIDDEN', message: 'nope' }), ctx(cap))

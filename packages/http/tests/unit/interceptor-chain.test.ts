@@ -5,7 +5,7 @@ import { runInterceptors, type Interceptor } from '../../src/bridge/interceptor-
 // Minimal request stub
 const fakeReq = new Request('http://localhost/test')
 
-describe('T1.1 — Interceptor chain runner', () => {
+describe('Interceptor chain runner', () => {
   it('test_single_interceptor_wraps_handler', async () => {
     const log: string[] = []
     class LogInterceptor implements Interceptor {

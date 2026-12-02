@@ -76,7 +76,7 @@ class DeclaredWithNoGuards {
 
 const ALL = [DeclaredNothing, DeclaredOpen, DeclaredGuarded, DeclaredWithNoGuards]
 
-describe.skipIf(!isVitest)('the walk decides access once, for every dispatcher (#576)', () => {
+describe.skipIf(!isVitest)('the walk decides access once, for every dispatcher', () => {
   const accessOf = (Ctor: Function): string => walkControllerMetadata(Ctor)[0].access
 
   it('classifies each declaration from the class alone', () => {
@@ -93,7 +93,7 @@ describe.skipIf(!isVitest)('the walk decides access once, for every dispatcher (
   })
 })
 
-describe.skipIf(!isVitest)('createDecoratorHandler refuses what nobody declared (#576)', () => {
+describe.skipIf(!isVitest)('createDecoratorHandler refuses what nobody declared', () => {
   it('denies by default — this is the dispatcher the framework reuses', async () => {
     const handle = createDecoratorHandler(ALL)
 
@@ -143,7 +143,7 @@ describe.skipIf(!isVitest)('createDecoratorHandler refuses what nobody declared 
   })
 })
 
-describe.skipIf(!isVitest)('httpDecoratorsPlugin refuses what nobody declared (#576)', () => {
+describe.skipIf(!isVitest)('httpDecoratorsPlugin refuses what nobody declared', () => {
   /** Drive the plugin the way LoopZero's plugin runner does: one `onRequest` hook over node http. */
   const serverFor = (undeclaredRoutes?: 'warn' | 'deny'): Server => {
     const plugin = httpDecoratorsPlugin({

@@ -22,7 +22,7 @@ import { loopZeroConfigSchema } from '../../packages/loopzero/src/config/schema.
  * fall back to a `[audit]` placeholder line.
  */
 
-describe('T4.1 — JsonStdoutSink', () => {
+describe('JsonStdoutSink', () => {
   let logSpy: ReturnType<typeof vi.spyOn>
   beforeEach(() => {
     logSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined)
@@ -78,7 +78,7 @@ describe('T4.1 — JsonStdoutSink', () => {
   })
 })
 
-describe('T4.1 — AuditLogger interface (contract)', () => {
+describe('AuditLogger interface (contract)', () => {
   it('async logger return type compatible', async () => {
     const seen: AuditEvent[] = []
     const logger: AuditLogger = {

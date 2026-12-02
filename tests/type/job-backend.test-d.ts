@@ -19,7 +19,7 @@ declare module '../../packages/loopzero/src/server/jobs/job-types.js' {
   }
 }
 
-describe('JobBackend types (T2.1)', () => {
+describe('JobBackend types', () => {
   it('JobBackend interface has expected method shape', () => {
     expectTypeOf<JobBackend>().toExtend<{
       readonly name: string

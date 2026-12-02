@@ -50,7 +50,7 @@ function codeLines(text: string): { n: number; line: string }[] {
     })
 }
 
-describe('B-046 — user-facing strings cite only what exists', () => {
+describe('user-facing strings cite only what exists', () => {
   it('test_no_user_facing_string_cites_a_milestone', () => {
     // There is no ROADMAP.md in this repository, so no milestone id can resolve. If one is added,
     // this becomes "the milestone exists" rather than "no milestone is cited".
@@ -94,7 +94,7 @@ describe('B-046 — user-facing strings cite only what exists', () => {
  * that limit; it pins the one line that proved it, so the string cannot come back while the
  * general detector question is still open.
  */
-describe('B-083 — the toast the guard could not read', () => {
+describe('the toast the guard could not read', () => {
   it('test_no_user_facing_string_says_para_trocar', () => {
     const offenders = sources().flatMap(({ path, text }) =>
       codeLines(text)
@@ -116,7 +116,7 @@ describe('B-083 — the toast the guard could not read', () => {
  * is asserted rather than assumed. The bare form is asserted too: archiving defaults to the current
  * session because it is reversible, and deletion must not inherit that gesture.
  */
-describe('B-078 — /delete routing', () => {
+describe('/delete routing', () => {
   it('test_delete_routes_with_its_argument', async () => {
     const { routeCommand } = await import('../../src/commands/registry.js')
     expect(routeCommand('/delete tui-abc')).toEqual({ kind: 'delete', arg: 'tui-abc' })
@@ -141,7 +141,7 @@ describe('B-078 — /delete routing', () => {
  * A command that parses and reaches no handler is the B-028 defect in another costume, so the route
  * is asserted rather than assumed.
  */
-describe('B-075 — transcript command routing', () => {
+describe('transcript command routing', () => {
   it('test_copy_and_export_route', async () => {
     const { routeCommand } = await import('../../src/commands/registry.js')
     expect(routeCommand('/copy')).toEqual({ kind: 'copy' })

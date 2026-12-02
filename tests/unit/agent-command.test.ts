@@ -29,7 +29,7 @@ afterEach(() => {
   rmSync(root, { recursive: true, force: true })
 })
 
-describe('agentCommand (M5)', () => {
+describe('agentCommand', () => {
   it('test_missing_message_fails_fast_when_no_interactive_surface_is_wired', async () => {
     // M83 re-pointed this, and the BEHAVIOUR it protects is unchanged: no message and no surface
     // still refuses, fail-fast, for both `undefined` and blank.

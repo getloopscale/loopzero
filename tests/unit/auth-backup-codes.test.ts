@@ -16,7 +16,7 @@ import {
  * Replay protection comes from the caller deleting the matchedHash.
  */
 
-describe('T6.3 — generateBackupCodes', () => {
+describe('generateBackupCodes', () => {
   it('default 10 codes', async () => {
     const codes = await generateBackupCodes()
     expect(codes.length).toBe(10)
@@ -40,7 +40,7 @@ describe('T6.3 — generateBackupCodes', () => {
   })
 })
 
-describe('T6.3 — verifyBackupCode', () => {
+describe('verifyBackupCode', () => {
   it('happy path: generated code verifies, matchedHash returned', async () => {
     const codes = await generateBackupCodes({ count: 3 })
     const hashes = codes.map((c) => c.hash)
@@ -88,7 +88,7 @@ describe('T6.3 — verifyBackupCode', () => {
    * This test demonstrates the replay-protection pattern: simulate caller
    * deleting the matched hash, then re-verify the same code → invalid.
    */
-  it('EC-9: replay protection pattern — caller deletes matchedHash; second verify of same code is invalid', async () => {
+  it('replay protection pattern — caller deletes matchedHash; second verify of same code is invalid', async () => {
     const codes = await generateBackupCodes({ count: 5 })
     let hashes = codes.map((c) => c.hash)
 
@@ -114,7 +114,7 @@ describe('T6.3 — verifyBackupCode', () => {
    * walks ALL hashes (no short-circuit on first non-match) — a
    * pre-condition for constant-time behavior.
    */
-  it('EC-10: constant-time iteration — walks ALL hashes even when no match', async () => {
+  it('constant-time iteration — walks ALL hashes even when no match', async () => {
     const codes = await generateBackupCodes({ count: 10 })
     const hashes = codes.map((c) => c.hash)
 

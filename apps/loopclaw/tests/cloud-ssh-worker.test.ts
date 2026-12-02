@@ -37,7 +37,7 @@ function fixture() {
   return { repo, remote, target, settings, g }
 }
 
-describe('cloud worker on a remote checkout over ssh (OC-83)', () => {
+describe('cloud worker on a remote checkout over ssh', () => {
   it("runs the worker's tools on the remote checkout, lands its commit on a task branch, and removes the checkout", async () => {
     const { remote, settings, g } = fixture()
     const seen: string[] = []

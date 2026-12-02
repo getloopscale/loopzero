@@ -179,7 +179,7 @@ afterAll(() => {
   delete (globalThis as Record<string, unknown>).__LOOPZERO_PLUGIN_HARNESS__
 })
 
-describe('a deployed Worker runs the app plugins (getloopscale/loopzero#425)', () => {
+describe('a deployed Worker runs the app plugins', () => {
   it('test_an_onRequest_hook_declared_in_the_app_config_fires_on_a_deployed_request', async () => {
     const mod = await loadEntry(TARGETS.cloudflare(CARRIES_BOTH))
     const worker = mod.default as {

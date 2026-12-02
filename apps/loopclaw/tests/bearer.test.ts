@@ -51,11 +51,11 @@ describe("bearerCheck", () => {
     }
   });
 
-  it("refuses a token followed by a trailing space (EC-7)", () => {
+  it("refuses a token followed by a trailing space", () => {
     expect(accepts(`Bearer ${TOKEN} `)).toBe(false);
   });
 
-  it("refuses a double space after the scheme (EC-7)", () => {
+  it("refuses a double space after the scheme", () => {
     expect(accepts(`Bearer  ${TOKEN}`)).toBe(false);
   });
 });

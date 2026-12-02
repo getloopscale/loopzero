@@ -25,7 +25,7 @@ const routes = {
   }),
 }
 
-describe('the hook pipeline runs user middleware (B-003)', () => {
+describe('the hook pipeline runs user middleware', () => {
   it('test_a_middleware_wraps_the_route_when_hooks_are_also_installed', async () => {
     const order: string[] = []
     const onRequest: WebOnRequestHook = () => {

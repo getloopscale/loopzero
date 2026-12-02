@@ -43,7 +43,7 @@ async function ask(env: Record<string, string | undefined>): Promise<string> {
   }
 }
 
-describe.skipIf(!LIVE)('plugins against a real model (OC-75)', () => {
+describe.skipIf(!LIVE)('plugins against a real model', () => {
   it(
     'the tool of an installed plugin answers a turn, and an agent without the plugin cannot',
     { timeout: 300_000 },

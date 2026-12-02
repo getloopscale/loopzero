@@ -37,7 +37,7 @@ async function runTool(interactive: never): Promise<Record<string, unknown>> {
   return JSON.parse(await handler({ command: 'bash -i' }, {})) as Record<string, unknown>
 }
 
-describe('B-009 — a session cap stays actionable through the SDK tool', () => {
+describe('a session cap stays actionable through the SDK tool', () => {
   it('test_the_cap_reports_its_limit_and_the_live_sessions', async () => {
     const out = await runTool(cappedProvider())
 

@@ -30,7 +30,7 @@ function stdio(entry: McpServerConfig | undefined, name: string): McpStdioServer
   return entry
 }
 
-describe('M24 — resolveMcpServers (per-request resolver)', () => {
+describe('resolveMcpServers (per-request resolver)', () => {
   it('returns a static map unchanged', async () => {
     const map = { github: { command: 'npx', args: ['-y', 'server-github'] } }
     expect(await resolveMcpServers(map, {})).toEqual(map)
@@ -55,7 +55,7 @@ describe('M24 — resolveMcpServers (per-request resolver)', () => {
   })
 })
 
-describe('M24 — mcpRegistry (known registry helper)', () => {
+describe('mcpRegistry (known registry helper)', () => {
   it('builds a Composio MCP server config from an app list + api key', () => {
     const servers = mcpRegistry({
       registry: 'composio',
@@ -81,8 +81,8 @@ describe('M24 — mcpRegistry (known registry helper)', () => {
   })
 })
 
-describe('M24 — mcpToolApprovals (requireToolApproval → M14 HITL)', () => {
-  it('produces approval entries the M14 `approvals` config accepts', () => {
+describe('mcpToolApprovals (requireToolApproval → HITL approvals)', () => {
+  it('produces approval entries the HITL `approvals` config accepts', () => {
     const approvals = mcpToolApprovals({
       github_create_issue: { question: 'Create a GitHub issue?' },
       github_delete_repo: { question: 'DELETE a repository?', timeout: 60_000 },

@@ -185,7 +185,7 @@ describe.skipIf(!LIVE)("the TUI and the desktop on one running instance, against
     await endRunningTurn({ url: `ws://127.0.0.1:${port}/control`, token: TOKEN, session: SESSION, context: () => output.slice(-3000) });
   }, 30_000);
 
-  it("the TUI and the desktop share one conversation, each interrupted and redirected, for H-1", { timeout: 240_000 }, async () => {
+  it("the TUI and the desktop share one conversation, each interrupted and redirected", { timeout: 240_000 }, async () => {
     const tui = await renderTui();
     await tui.type(
       `Use the read_file tool to read notes.txt. Then, with no other tool and without writing any file, ${LONG_ANSWER.replace("Without using any tool, w", "w")} Write the story in your reply.`,
@@ -204,7 +204,7 @@ describe.skipIf(!LIVE)("the TUI and the desktop on one running instance, against
     tui.view.unmount();
   });
 
-  it("the desktop reaches the running instance through loopzero-tauri, interrupted and redirected, for OC-36", { timeout: 240_000 }, async () => {
+  it("the desktop reaches the running instance through loopzero-tauri, interrupted and redirected", { timeout: 240_000 }, async () => {
     const client = createAgentClient<{ message: string }>(
       new ChannelTransport({ source: createTauriChannelSource(desktopCore(), { cancelCommand: "cancel_turn" }) }),
     );

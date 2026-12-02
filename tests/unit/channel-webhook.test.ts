@@ -30,7 +30,7 @@ async function signDiscord(timestamp: string, body: string) {
   return { publicKey: toHex(new Uint8Array(raw)), signature: toHex(new Uint8Array(sig)) }
 }
 
-describe('M27 — parseChannelPath', () => {
+describe('parseChannelPath', () => {
   it('extracts agent + platform', () => {
     expect(parseChannelPath('/api/agents/support/channels/slack/webhook')).toEqual({
       agent: 'support',
@@ -45,7 +45,7 @@ describe('M27 — parseChannelPath', () => {
   })
 })
 
-describe('M27 — telegram validator', () => {
+describe('telegram validator', () => {
   it('accepts a matching secret token', async () => {
     const verify = telegram({ secretToken: 's3cr3t' })
     const req = new Request('http://x', {
@@ -63,7 +63,7 @@ describe('M27 — telegram validator', () => {
   })
 })
 
-describe('M27 — discord validator (Ed25519)', () => {
+describe('discord validator (Ed25519)', () => {
   it('accepts a valid Ed25519 signature', async () => {
     const body = JSON.stringify({ type: 1 })
     const ts = '1700000000'
@@ -90,7 +90,7 @@ describe('M27 — discord validator (Ed25519)', () => {
   })
 })
 
-describe('M27 — handleChannelWebhook', () => {
+describe('handleChannelWebhook', () => {
   const path = '/api/agents/support/channels/telegram/webhook'
 
   it('validates the signature and hands off to onMessage (200)', async () => {

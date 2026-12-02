@@ -24,7 +24,7 @@ describe('provider settings', () => {
   })
 })
 
-describe('model fallback wiring (OC-47)', () => {
+describe('model fallback wiring', () => {
   const primary: TurnAgent = { send: async () => ({ stream: async function* () {}, wait: async () => ({ status: 'finished' }), cancel: async () => {} }) }
 
   it('hands the fallback model to the SDK as modelFallback, with the thinking level, on one agent', async () => {
@@ -62,7 +62,7 @@ describe('model fallback wiring (OC-47)', () => {
   })
 })
 
-describe('several keys of one provider (OC-47)', () => {
+describe('several keys of one provider', () => {
   const ENV = { LOOPCLAW_MODEL: 'openrouter/vendor/model', OPENROUTER_API_KEY: 'key-one' }
 
   it('reads no pool without LOOPCLAW_MODEL_KEYS', () => {

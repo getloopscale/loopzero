@@ -13,8 +13,8 @@ function baseCompiled(over: Partial<CompiledAgentOptions> = {}): CompiledAgentOp
   return { tools: [], agents: {}, stream: false, ...over } as CompiledAgentOptions
 }
 
-describe('#89 — mcpServers reach Agent.create', () => {
-  it('forwards compiled.mcpServers into the M8 create options', () => {
+describe('mcpServers reach Agent.create', () => {
+  it('forwards compiled.mcpServers into the Agent.create options', () => {
     const mcpServers = {
       github: { command: 'npx', args: ['-y', '@modelcontextprotocol/server-github'] },
     }

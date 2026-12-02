@@ -73,7 +73,7 @@ describe('createAppClient — Proxy facade over loopZeroFetch', () => {
     expect((calls[0].init as { method: string }).method).toBe('GET')
   })
 
-  it('EC-7: opts.signal propagates to fetchImpl unchanged', async () => {
+  it('opts.signal propagates to fetchImpl unchanged', async () => {
     const { impl, calls } = makeMockFetch()
     const client = createAppClient<AppClient>({ fetchImpl: impl as any })
     const ctrl = new AbortController()
@@ -116,13 +116,13 @@ describe('createAppClient — Proxy facade over loopZeroFetch', () => {
     await expect((client as any)()).rejects.toBeInstanceOf(LoopZeroFetchError)
   })
 
-  it('EC-1: client.posts.then returns undefined (not thenable)', () => {
+  it('client.posts.then returns undefined (not thenable)', () => {
     const client = createAppClient<AppClient>({ fetchImpl: vi.fn() as any })
     const post = client.posts as unknown as { then?: unknown }
     expect(post.then).toBeUndefined()
   })
 
-  it('EC-1: await on a Proxy resolves with the Proxy itself (no infinite loop)', async () => {
+  it('await on a Proxy resolves with the Proxy itself (no infinite loop)', async () => {
     const client = createAppClient<AppClient>({ fetchImpl: vi.fn() as any })
     // If `then` were intercepted, this would loop indefinitely. We assert
     // resolution within a normal microtask.
@@ -133,13 +133,13 @@ describe('createAppClient — Proxy facade over loopZeroFetch', () => {
     expect(typeof resolved).toBe('function')
   })
 
-  it('EC-1: Symbol keys (Symbol.iterator etc.) return undefined', () => {
+  it('Symbol keys (Symbol.iterator etc.) return undefined', () => {
     const client = createAppClient<AppClient>({ fetchImpl: vi.fn() as any })
     expect((client as any)[Symbol.iterator]).toBeUndefined()
     expect((client as any)[Symbol.asyncIterator]).toBeUndefined()
   })
 
-  it('EC-1: toJSON returns undefined → JSON.stringify produces "undefined"', () => {
+  it('toJSON returns undefined → JSON.stringify produces "undefined"', () => {
     const client = createAppClient<AppClient>({ fetchImpl: vi.fn() as any })
     expect(JSON.stringify({ a: (client as any).toJSON })).toBe('{}')
   })

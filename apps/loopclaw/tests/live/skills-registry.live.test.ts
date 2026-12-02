@@ -33,7 +33,7 @@ async function cli(args: string[], env: Record<string, string>): Promise<{ code:
   return { code, out: h.stdout(), err: h.stderr() }
 }
 
-describe.skipIf(!LIVE)('the skills registry against a real model (OC-72)', () => {
+describe.skipIf(!LIVE)('the skills registry against a real model', () => {
   it('a skill installed from a running registry is read and used by a real model on the next turn', { timeout: 180_000 }, async () => {
     const model = process.env.LOOPCLAW_MODEL
     const apiKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY

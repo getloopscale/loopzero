@@ -259,6 +259,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- WebChat talk mode (`LOOPCLAW_TALK=on`), with barge-in and an optional wake word (`LOOPCLAW_TALK_WAKE_WORDS`); speech goes through an OpenAI-compatible API, OpenRouter by default.
 - Several accounts per platform (`<VARIABLE>__<ACCOUNT>`), each with its own adapter, sessions and webhook route `/webhooks/<platform>/<account>`, and `LOOPCLAW_ROUTES` rules `<platform>@<account>=<agent>` and `<platform>@*=<agent>`. Snoozes, `sessions_create`, trigger and MCP event reply targets and broadcast group members name `<platform>@<account>` and send through it.
 - The e-mail channel reads the optional `EMAIL_IMAP_PORT` and `EMAIL_SMTP_PORT`.
 - `LOOPCLAW_TOOL_DENY`, `LOOPCLAW_AGENT_TOOL_PROFILES` and `LOOPCLAW_SENDER_TOOL_PROFILES` choose and narrow the tool profile of an owner's direct chat per agent and per owner, and a claw manifest's `tools` list narrows its chats; an unknown tool name refuses the start.

@@ -33,7 +33,7 @@ function nodeService(name: string, port = 8002, proxy = `/api/${name}`) {
   }
 }
 
-describe('T3.1 — Vercel config builder', () => {
+describe('Vercel config builder', () => {
   it('returns null for empty manifest (no change to vercel.json)', () => {
     const m: ServicesManifest = { version: 1, services: [] }
     expect(buildVercelServicesBlock(m)).toBeNull()
@@ -87,7 +87,7 @@ describe('T3.1 — Vercel config builder', () => {
   })
 
   // EC-9 deep-merge
-  it('mergeVercelJson preserves user fields (env, headers, crons) — EC-9', () => {
+  it('mergeVercelJson preserves user fields (env, headers, crons)', () => {
     const existing = {
       env: { FOO: 'bar' },
       headers: [{ source: '/(.*)', headers: [] }],
@@ -108,7 +108,7 @@ describe('T3.1 — Vercel config builder', () => {
     expect(merged).toEqual({ env: { FOO: 'bar' } })
   })
 
-  it('mergeVercelJson services key REPLACES (LoopZero owns this key) — EC-9', () => {
+  it('mergeVercelJson services key REPLACES (LoopZero owns this key)', () => {
     const existing = { services: [{ name: 'OLD', runtime: 'go' }] }
     const m: ServicesManifest = { version: 1, services: [pythonService('agent')] }
     const block = buildVercelServicesBlock(m)

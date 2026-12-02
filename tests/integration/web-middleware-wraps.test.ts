@@ -76,7 +76,7 @@ function countingDownstream(trace: string[] = []) {
   }
 }
 
-describe('the public builder runs in the Web runner (B-003)', () => {
+describe('the public builder runs in the Web runner', () => {
   // B-220. Six tests in this file replace global `console.warn` and three install a process-level
   // `unhandledRejection` listener, and every restore sat in the test body — some after the
   // assertions. A failing assertion skipped the restore, leaving `console.warn` pointing at a dead

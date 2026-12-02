@@ -73,7 +73,7 @@ describe('generateManifest', () => {
     expect(manifest.websockets[0].wsPath).toBe('/ws/chat')
   })
 
-  it('should scan top-level agents/ and include in manifest (M2)', () => {
+  it('should scan top-level agents/ and include in manifest', () => {
     const serverDir = join(TMP_DIR, 'server')
     setupFixture({
       'server/routes/health.ts': "export const GET = { policy: 'public', handler: () => ({}) }",
@@ -192,7 +192,7 @@ describe('loadManifest', () => {
     expect(loaded.actions[0].filePath).toBe(resolve(serverDir, 'actions/create-user.ts'))
   })
 
-  it('should resolve filePaths correctly with different serverDir (EC-2)', () => {
+  it('should resolve filePaths correctly with different serverDir', () => {
     const distDir = join(TMP_DIR, '.loopzero')
     const deployServerDir = join(TMP_DIR, 'deploy', 'server')
     mkdirSync(distDir, { recursive: true })

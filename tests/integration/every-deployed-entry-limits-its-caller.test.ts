@@ -164,7 +164,7 @@ async function load(
     (await drive({ path: '/api/thing', headers: headersFor(address, extra), address })).status
 }
 
-describe('every deployed entry limits its caller (B-027, T0.1)', () => {
+describe('every deployed entry limits its caller', () => {
   beforeAll(() => {
     buildLoopZeroPackageOnce()
     workspace = mkdtempSync(join(tmpdir(), 'loopzero-rl-'))
@@ -285,7 +285,7 @@ describe('every deployed entry limits its caller (B-027, T0.1)', () => {
   }
 })
 
-describe('the emitted entry calls one limiter builder (B-262)', () => {
+describe('the emitted entry calls one limiter builder', () => {
   // The emitter had two branches — `createRateLimiterWeb` for no store, `createDurableRateLimiterWeb`
   // for a store — and the second returns a Promise where the first does not. That is what forced
   // `rateLimitCheckFragment` to decide, per config, whether to emit `await`, and a call site that

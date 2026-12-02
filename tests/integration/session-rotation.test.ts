@@ -68,7 +68,7 @@ function extractCookieValue(res: ServerResponse, name: string): string | undefin
   return undefined
 }
 
-describe('T3.2 — session rotation integration (rotateIfNeeded)', () => {
+describe('session rotation integration (rotateIfNeeded)', () => {
   it('legacy-encrypted cookie is re-issued after first request', async () => {
     // Step 1: legacy server creates session with OLD secret
     const legacy = createSessionManager<TS>({ secret: OLD_SECRET })
@@ -110,7 +110,7 @@ describe('T3.2 — session rotation integration (rotateIfNeeded)', () => {
     expect(res.getHeader('set-cookie')).toBeUndefined()
   })
 
-  it('EC-4: Set-Cookie is emitted BEFORE res.writeHead is called (so streaming SSR sees it)', async () => {
+  it('Set-Cookie is emitted BEFORE res.writeHead is called (so streaming SSR sees it)', async () => {
     // Build a legacy cookie first
     const legacy = createSessionManager<TS>({ secret: OLD_SECRET })
     const legacyRes = createMockRes()

@@ -10,7 +10,7 @@ import { walkSourceFiles } from '../../packages/loopzero/src/server/_internal/sc
  * T3.1 — walkSourceFiles unit tests.
  * Covers PV-3 (DRY) consolidation of 3 scanner walkers + EC-11 symlink loop guard.
  */
-describe('walkSourceFiles (T3.1)', () => {
+describe('walkSourceFiles', () => {
   let root: string
 
   beforeEach(() => {
@@ -93,7 +93,7 @@ describe('walkSourceFiles (T3.1)', () => {
   })
 
   // EC-11 — symlink loop guard (best-effort: skip the loop)
-  it('EC-11: symlink loop does not hang within 1s', () => {
+  it('symlink loop does not hang within 1s', () => {
     mkdirSync(join(root, 'a'))
     mkdirSync(join(root, 'b'))
     writeFileSync(join(root, 'a', 'real.ts'), '')

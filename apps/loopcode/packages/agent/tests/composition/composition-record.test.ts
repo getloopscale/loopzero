@@ -27,7 +27,7 @@ const SURFACE: InstructionCut = { source: 'surface', from: 200_000, to: 86_346 }
 const AGENTS_MD: InstructionCut = { source: 'agentsMd', from: 40_000, to: 12_000 }
 const RULES: InstructionCut = { source: 'rules', from: 900, to: 300 }
 
-describe('B-173 — only a rules cut reaches the rules row', () => {
+describe('only a rules cut reaches the rules row', () => {
   test('a surface cut leaves the record untouched', () => {
     // The exact shape review reproduced against the running product.
     expect(withAggregateCut(RECORD, [SURFACE])).toEqual(RECORD)

@@ -64,7 +64,7 @@ writeFileSync(
   '---\nname: analyst\ndescription: analyses the repo\n---\n\nYou analyse.\n',
 )
 
-describe('M96 U2 — SubagentDefinition alongside the loader', () => {
+describe('U2 — SubagentDefinition alongside the loader', () => {
   it('test_SubagentDefinition_is_exported_from_the_public_index', async () => {
     // The oracle is the typed ASSIGNMENT: the repo's `tsc` covers `packages/*/tests/**/*.ts`, so an
     // annotation that does not match is a compile error, not a comment. The runtime assertion exists

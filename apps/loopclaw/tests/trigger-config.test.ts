@@ -34,7 +34,7 @@ describe('readTriggerSettings', () => {
     expect(readTriggerSettings({}, TELEGRAM)).toEqual([])
   })
 
-  it('gives no triggers when LOOPCLAW_TRIGGERS is only whitespace (EC-6)', () => {
+  it('gives no triggers when LOOPCLAW_TRIGGERS is only whitespace', () => {
     expect(readTriggerSettings({ LOOPCLAW_TRIGGERS: '  ' }, TELEGRAM)).toEqual([])
   })
 
@@ -96,7 +96,7 @@ describe('readTriggerSettings', () => {
     expect(refusal({ ...CI, LOOPCLAW_TRIGGER_CI_REPLY_TO: 'telegram' }).variable).toBe('LOOPCLAW_TRIGGER_CI_REPLY_TO')
   })
 
-  it('refuses a secret of 15 characters and accepts one of 16 (EC-2)', () => {
+  it('refuses a secret of 15 characters and accepts one of 16', () => {
     const error = refusal({ ...CI, LOOPCLAW_TRIGGER_CI_SECRET: 'x'.repeat(15) })
     expect(error.variable).toBe('LOOPCLAW_TRIGGER_CI_SECRET')
     expect(error.message).not.toContain('x'.repeat(15))
@@ -116,7 +116,7 @@ describe('readTriggerSettings', () => {
     expect(error.message).toContain('ci')
   })
 
-  it('refuses `ci,` naming LOOPCLAW_TRIGGERS and the empty entry position (EC-6)', () => {
+  it('refuses `ci,` naming LOOPCLAW_TRIGGERS and the empty entry position', () => {
     const error = refusal({ ...CI, LOOPCLAW_TRIGGERS: 'ci,' })
     expect(error.variable).toBe('LOOPCLAW_TRIGGERS')
     expect(error.message).toContain('2')
@@ -137,7 +137,7 @@ describe('readEventSettings', () => {
 })
 
 describe('eventSecrets', () => {
-  it('lists every trigger secret and every approved fingerprint, for the output mask (NFR-003)', () => {
+  it('lists every trigger secret and every approved fingerprint, for the output mask', () => {
     const fingerprint = 'b'.repeat(64)
     const settings = readEventSettings({ ...CI, LOOPCLAW_APPROVED_HOOKS: fingerprint }, TELEGRAM)
     expect([...eventSecrets(settings)].sort()).toEqual([SECRET, fingerprint].sort())
@@ -186,7 +186,7 @@ describe('the composed trigger routes', () => {
     await loop.stopAll()
   })
 
-  it('answers 404 for POST /hooks/CI, and routes /hooks/ci/ like /hooks/ci (EC-7)', async () => {
+  it('answers 404 for POST /hooks/CI, and routes /hooks/ci/ like /hooks/ci', async () => {
     const { router, loop } = await composed()
     expect((await router(signedPost('/hooks/CI'))).status).toBe(404)
     expect((await router(signedPost('/hooks/ci/'))).status).toBe(202)

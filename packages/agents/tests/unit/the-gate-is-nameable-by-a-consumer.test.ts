@@ -34,7 +34,7 @@ const THE_GATE_NEEDS = [
   'ResolvedCompatSource',
 ] as const
 
-describe('the hook gate is nameable by a consumer (loopzero#686)', () => {
+describe('the hook gate is nameable by a consumer', () => {
   it('test_every_name_the_gate_needs_is_in_the_built_barrel', () => {
     // Skipped rather than failed when there is no build: a unit run before `pnpm build` would
     // otherwise report a packaging defect that does not exist.

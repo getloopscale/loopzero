@@ -48,7 +48,7 @@ function script(rounds: StreamEvent[][]): void {
   h.calls = 0
 }
 
-describe('AgentRunner (T3.1)', () => {
+describe('AgentRunner', () => {
   it('test_agentrunner_builder_fluent_chain_returns_runner', () => {
     const runner = AgentRunner.fromSpec({
       compiled: reflectAgent,

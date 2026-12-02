@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { renderBunEntry } from '../../packages/loopzero/src/adapters/bun.js'
 
-describe('Bun adapter — WS wiring (T3.2)', () => {
+describe('Bun adapter — WS wiring', () => {
   it('template imports createBunWsBridge from loopzero/adapters/ws-shim', () => {
     const out = renderBunEntry(3000)
     expect(out).toContain("from 'loopzero/adapters/ws-shim'")

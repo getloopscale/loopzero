@@ -45,7 +45,7 @@ async function evaluated(literal: string): Promise<Record<string, unknown>> {
   return mod.default
 }
 
-describe('the deployed entry carries the configured CSRF mode (#410)', () => {
+describe('the deployed entry carries the configured CSRF mode', () => {
   it("emits the declared mode, so 'off' does not deploy as 'strict'", async () => {
     const value = await evaluated(renderDeployedCsrfLiteral({ csrf: 'off' }))
 

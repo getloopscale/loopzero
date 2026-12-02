@@ -44,7 +44,7 @@ function sign(secret: string, body: string): string {
 const post = (body: string, headers: Record<string, string> = {}): Request =>
   new Request('https://app.test/api/channels/line', { method: 'POST', body, headers })
 
-describe('line() validates the LINE signature (#590)', () => {
+describe('line() validates the LINE signature', () => {
   it('accepts a correctly signed delivery', async () => {
     const verify = line({ channelSecret: CHANNEL_SECRET })
 

@@ -87,7 +87,7 @@ afterEach(() => {
   rmSync(projectDir, { recursive: true, force: true })
 })
 
-describe('CLI build emits job manifest (T1.2)', { timeout: 30_000 }, () => {
+describe('CLI build emits job manifest', { timeout: 30_000 }, () => {
   it('build emits .loopzero/jobs.json when jobs are declared', () => {
     writeConfig()
     writeJob('process-doc')

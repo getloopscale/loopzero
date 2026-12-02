@@ -50,7 +50,7 @@ function setup(owner = true): { say: (text: string) => Promise<string | undefine
   return { say, pidFile, sessions }
 }
 
-describe('/acp (B-685)', () => {
+describe('/acp', () => {
   it('starts a session, lists it and stops it, leaving no agent process', async () => {
     const { say, pidFile } = setup()
     expect(await say('/acp list')).toBe('No ACP session is running.')

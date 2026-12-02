@@ -11,7 +11,7 @@ import { chatSessions, withIncognitoCleanup } from "../src/sessions/chat-session
 
 const ENV = { LOOPCLAW_MODEL: "m", OPENROUTER_API_KEY: "k", LOOPCLAW_TRANSCRIPTS: "on" };
 
-describe("incognito sessions (OC-92)", () => {
+describe("incognito sessions", () => {
   it("reads LOOPCLAW_INCOGNITO as on or off", () => {
     expect(isIncognito(ENV)).toBe(false);
     expect(isIncognito({ ...ENV, LOOPCLAW_INCOGNITO: "off" })).toBe(false);

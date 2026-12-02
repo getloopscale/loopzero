@@ -107,21 +107,21 @@ describe('integrateUseLoopZeroUI', () => {
 // helper (exported as `_isValidPluginForTest`). Trying to vi.doMock the
 // dynamic import on a per-test basis fights with vi's hoisted mocks; the
 // guards themselves are pure functions and can be tested directly.
-describe('integrateUseLoopZeroUI — shape guards (EC-5, EC-6)', () => {
-  it('EC-6: isValidPlugin rejects null', async () => {
+describe('integrateUseLoopZeroUI — shape guards', () => {
+  it('isValidPlugin rejects null', async () => {
     const { _isValidPluginForTest } =
       await import('../../packages/loopzero/src/vite-plugin/integrate-ui.js')
     expect(_isValidPluginForTest(null)).toBe(false)
   })
 
-  it('EC-6: isValidPlugin rejects array (no name property on the array itself)', async () => {
+  it('isValidPlugin rejects array (no name property on the array itself)', async () => {
     const { _isValidPluginForTest } =
       await import('../../packages/loopzero/src/vite-plugin/integrate-ui.js')
     expect(_isValidPluginForTest([{ name: 'a' }, { name: 'b' }])).toBe(false)
     expect(_isValidPluginForTest([])).toBe(false)
   })
 
-  it('EC-6: isValidPlugin rejects non-object', async () => {
+  it('isValidPlugin rejects non-object', async () => {
     const { _isValidPluginForTest } =
       await import('../../packages/loopzero/src/vite-plugin/integrate-ui.js')
     expect(_isValidPluginForTest('string')).toBe(false)
@@ -129,7 +129,7 @@ describe('integrateUseLoopZeroUI — shape guards (EC-5, EC-6)', () => {
     expect(_isValidPluginForTest(undefined)).toBe(false)
   })
 
-  it('EC-6: isValidPlugin accepts object with .name string', async () => {
+  it('isValidPlugin accepts object with .name string', async () => {
     const { _isValidPluginForTest } =
       await import('../../packages/loopzero/src/vite-plugin/integrate-ui.js')
     expect(_isValidPluginForTest({ name: 'my-plugin' })).toBe(true)

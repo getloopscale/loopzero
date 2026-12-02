@@ -11,7 +11,7 @@ import {
   USE_INTERCEPTORS,
 } from '../../src/metadata/keys.js'
 
-describe('T1.2 — Metadata storage', () => {
+describe('Metadata storage', () => {
   it('test_set_get_roundtrip', () => {
     const key = Symbol('test-roundtrip')
     class Target {
@@ -40,7 +40,7 @@ describe('T1.2 — Metadata storage', () => {
     expect(getMeta<string>(key, Target, 'myMethod')).toBe('method-level')
   })
 
-  it('test_consumer_inherits_reflect_metadata_via_package_import (EC-11)', () => {
+  it('test_consumer_inherits_reflect_metadata_via_package_import', () => {
     // Verify that importing from our metadata module automatically loads
     // reflect-metadata polyfill — consumer doesn't need explicit import
     expect(typeof Reflect.defineMetadata).toBe('function')

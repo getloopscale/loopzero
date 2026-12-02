@@ -261,7 +261,7 @@ function resultIds(chunks: WireChunk[]): string[] {
   return [...idsOf(chunks, 'tool-output-available'), ...idsOf(chunks, 'tool-output-error')]
 }
 
-describe('loopzero#361 a gated tool call is one call on the wire', () => {
+describe('a gated tool call is one call on the wire', () => {
   beforeEach(() => {
     h.beforeDispatchMs = 0
     h.runtimeCallFirst = false
@@ -414,7 +414,7 @@ function createTimedRecorder() {
   return { adapter, spans, duration, byName: (n: string) => spans.filter((s) => s.name === n) }
 }
 
-describe('loopzero#361 the HITL pause span measures the human, not the run', () => {
+describe('the HITL pause span measures the human, not the run', () => {
   beforeEach(() => {
     h.beforeDispatchMs = 0
     h.runtimeCallFirst = false

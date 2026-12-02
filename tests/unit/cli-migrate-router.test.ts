@@ -46,7 +46,7 @@ function touch(
   writeFileSync(full, content)
 }
 
-describe('G6 T2.1 — routerMigrateCommand (CLI wrapper)', () => {
+describe('routerMigrateCommand (CLI wrapper)', () => {
   it('test_already_clean_tree_reports_no_work: empty plan returns alreadyClean=true', async () => {
     touch('auth/[provider]/login.ts')
     touch('posts/[id].ts')
@@ -122,7 +122,7 @@ describe('G6 T2.1 — routerMigrateCommand (CLI wrapper)', () => {
     expect(moved).toContain(`from "zod"`) // package specifier untouched
   })
 
-  it('test_isPortInUse_returns_true_when_a_server_holds_the_port (EC-2 plumbing)', async () => {
+  it('test_isPortInUse_returns_true_when_a_server_holds_the_port', async () => {
     // Take both ports from the OS so no other test can be holding them.
     const listenOnFreePort = async (server: Server): Promise<number> => {
       await new Promise<void>((resolveListen) =>
@@ -141,7 +141,7 @@ describe('G6 T2.1 — routerMigrateCommand (CLI wrapper)', () => {
     expect(await isPortInUse(freePort)).toBe(false)
   })
 
-  it('test_pre_flight_refuses_without_force_when_dev_port_in_use (EC-2 contract)', async () => {
+  it('test_pre_flight_refuses_without_force_when_dev_port_in_use', async () => {
     // EC-2 contract: when `findRunningDevServerPort()` reports a port in use,
     // `routerMigrateCommand({ force: false })` MUST reject with a message
     // that includes "Detected loopzero dev server running on port".

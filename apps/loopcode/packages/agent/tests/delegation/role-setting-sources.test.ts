@@ -72,7 +72,7 @@ async function localOf(allows: Record<string, boolean>): Promise<Record<string, 
   return seen
 }
 
-describe('#74 — what a delegated role is allowed to read', () => {
+describe('what a delegated role is allowed to read', () => {
   it('test_a_trusted_role_declares_both_roots', async () => {
     const local = await localOf({ subagents: true, hooks: true })
 

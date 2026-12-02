@@ -68,7 +68,7 @@ const isTerminal = (body: string): boolean =>
 const reasonFields = (body: string): string[] =>
   REASON_FIELDS.filter((f) => new RegExp(`\\b${f}\\??:`).test(body))
 
-describe('every terminal event can say why it ended (B-021, ADR 0002)', () => {
+describe('every terminal event can say why it ended (ADR 0002)', () => {
   const all = declaredEvents()
 
   it('test_the_declarations_were_found', () => {

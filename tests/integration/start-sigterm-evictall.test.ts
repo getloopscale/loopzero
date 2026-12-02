@@ -30,7 +30,7 @@ const START_SOURCE = [
   ),
 ].join('\n\n')
 
-describe('loopzero start — SIGTERM/SIGINT handlers (T6.2)', () => {
+describe('loopzero start — SIGTERM/SIGINT handlers', () => {
   it('test_sigterm_handler_registered', () => {
     expect(START_SOURCE).toMatch(/process\.on\(\s*['"]SIGTERM['"]/)
   })

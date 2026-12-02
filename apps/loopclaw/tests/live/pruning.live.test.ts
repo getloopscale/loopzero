@@ -26,7 +26,7 @@ afterEach(async () => {
   for (const close of closers.splice(0)) await close()
 })
 
-describe.skipIf(!LIVE)('pruning aged tool results against a real model (OC-54)', () => {
+describe.skipIf(!LIVE)('pruning aged tool results against a real model', () => {
   it('a later request carries the stub in place of the first tool result, and the newest result whole', { timeout: 240_000 }, async () => {
     const model = process.env.LOOPCLAW_MODEL
     const apiKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY

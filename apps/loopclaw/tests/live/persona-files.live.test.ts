@@ -41,7 +41,7 @@ function writePersona(
   )
 }
 
-describe.skipIf(!LIVE)('persona files against a real model (OC-55)', () => {
+describe.skipIf(!LIVE)('persona files against a real model', () => {
   it(
     'a chat channel and the /control agent both answer from the persona files',
     { timeout: 300_000 },

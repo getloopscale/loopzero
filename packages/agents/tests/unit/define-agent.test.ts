@@ -27,7 +27,7 @@ import {
   type InferAgentInput,
 } from '../../src/bridge/define-agent.js'
 
-describe('defineAgent (M2)', () => {
+describe('defineAgent', () => {
   it('test_defineAgent_returns_branded_definition_preserving_config', () => {
     const def = defineAgent({
       input: z.object({ message: z.string() }),
@@ -40,7 +40,7 @@ describe('defineAgent (M2)', () => {
     expect(def.input).toBeDefined()
   })
 
-  it('test_defineAgent_tools_accepts_sdk_CustomTool (issue #81)', () => {
+  it('test_defineAgent_tools_accepts_sdk_CustomTool', () => {
     // `defineAgentTool` (loopzero/server) and every `loopzero-sdk-tools` factory return the
     // SDK `CustomTool`. The `tools` field MUST accept it — the runtime already routes it
     // (buildSdkTools), so the type contract has to agree or the documented pattern

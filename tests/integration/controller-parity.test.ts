@@ -150,7 +150,7 @@ afterAll(() => {
   rmSync(TEST_ROOT, { recursive: true, force: true })
 })
 
-describe('#122 controller ↔ file-based parity — end-to-end', () => {
+describe('controller ↔ file-based parity — end-to-end', () => {
   it('serves a decorator controller through the real api-middleware (POST → 201, @Param bind)', async () => {
     const middleware = createApiMiddleware(makeVite() as never, SERVER_DIR, { csrfMode: 'off' })
 

@@ -38,7 +38,7 @@ function makeProject(opts: { devtoolsConfig?: string }): string {
   return root
 }
 
-describe('T1.2 — devtools injection (default — devtools enabled)', () => {
+describe('devtools injection (default — devtools enabled)', () => {
   let root: string
   let server: Awaited<ReturnType<typeof startDevServer>>
   let port: number
@@ -101,7 +101,7 @@ describe('T1.2 — devtools injection (default — devtools enabled)', () => {
   })
 })
 
-describe('T1.2 — devtools opt-out (devtools: false)', () => {
+describe('devtools opt-out (devtools: false)', () => {
   let root: string
   let server: Awaited<ReturnType<typeof startDevServer>>
   let port: number

@@ -35,7 +35,7 @@ function nodeRequest(headers: Record<string, string | string[]>): IncomingMessag
 
 const GENERATED = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
-describe('the trace id never trusts an unvalidated header (#353)', () => {
+describe('the trace id never trusts an unvalidated header', () => {
   it('test_a_well_formed_request_id_is_still_honoured', () => {
     const id = extractTraceId(nodeRequest({ 'x-request-id': '01JD9Z2K7Q-abc.def:1' }))
 

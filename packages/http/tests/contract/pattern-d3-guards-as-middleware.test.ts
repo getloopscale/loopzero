@@ -20,7 +20,7 @@ class LogInterceptor {
 }
 
 describe.skipIf(!isVitest)('Pattern D3 — Guards/Interceptors as defineMiddleware wraps', () => {
-  it('test_pattern_d3_use_guards_metadata_captured', () => {
+  it('test_guards_as_middleware_use_guards_metadata_captured', () => {
     @Controller('secure')
     class SecureCtrl {
       @UseGuards(AuthGuard)
@@ -34,7 +34,7 @@ describe.skipIf(!isVitest)('Pattern D3 — Guards/Interceptors as defineMiddlewa
     expect(results[0].guards).toContain(AuthGuard)
   })
 
-  it('test_pattern_d3_use_interceptors_metadata_captured', () => {
+  it('test_guards_as_middleware_use_interceptors_metadata_captured', () => {
     @Controller('logged')
     class LoggedCtrl {
       @UseInterceptors(LogInterceptor)

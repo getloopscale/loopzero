@@ -53,7 +53,7 @@ function messageOf(fn: () => unknown): string {
   throw new Error('expected resolveProvider to throw')
 }
 
-describe('an uncredentialed prefix names the gateway that would serve it (#554)', () => {
+describe('an uncredentialed prefix names the gateway that would serve it', () => {
   let original: Record<string, string | undefined>
 
   beforeEach(() => {

@@ -6,7 +6,7 @@ import { dirname, resolve } from 'node:path'
 
 const REPO = resolve(__dirname, '../..')
 
-describe('architecture-guards CI (T1.1)', () => {
+describe('architecture-guards CI', () => {
   it('test_dependency_cruiser_config_present — .dependency-cruiser.cjs exists', async () => {
     const s = await stat(resolve(REPO, '.dependency-cruiser.cjs'))
     expect(s.isFile()).toBe(true)
@@ -93,7 +93,7 @@ describe('architecture-guards CI (T1.1)', () => {
   // test_check_deps_passes_today above; kept as a tagged duplicate for the
   // EC traceability matrix).
   it(
-    'test_dep_cruiser_baseline_passes (EC-2) — config matches reality',
+    'test_dep_cruiser_baseline_passes — config matches reality',
     () => {
       const stdout = execSync(
         // eslint-disable-next-line sonarjs/no-os-command-from-path
@@ -166,7 +166,7 @@ describe('architecture-guards CI (T1.1)', () => {
   }, 30_000)
 
   // EC-8 — ls-lint regex syntax handles React hook pattern
-  it('test_ls_lint_accepts_react_hook_naming (EC-8) — useFoo.ts is allowed', async () => {
+  it('test_ls_lint_accepts_react_hook_naming — useFoo.ts is allowed', async () => {
     // The config under packages/loopzero/src already has hooks like
     // `client/use-agent-stream.ts` — kebab-case (allowed). Verify camelCase
     // hooks (`useDrag.ts` pattern) would also be allowed via the regex.

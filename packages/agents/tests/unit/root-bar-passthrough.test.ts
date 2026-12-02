@@ -43,7 +43,7 @@ const VALUES = [
   'recordWiring',
 ] as const
 
-describe('M67 T3 — the config/trust/wiring family crosses the barrel', () => {
+describe('T3 — the config/trust/wiring family crosses the barrel', () => {
   it.each(VALUES)('test_%s_crosses_with_referential_identity', (name) => {
     expect(
       (barrel as Record<string, unknown>)[name],

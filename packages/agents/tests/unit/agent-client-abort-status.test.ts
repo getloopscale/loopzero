@@ -56,7 +56,7 @@ const tick = async (): Promise<void> => {
   await new Promise((resolve) => setTimeout(resolve, 0))
 }
 
-describe('loopzero-sdk#145 — abort() finalizes the turn status', () => {
+describe('abort() finalizes the turn status', () => {
   it('test_first_turn_abort_leaves_idle_not_streaming', async () => {
     const client = new AgentClient(neverEndingTransport() as never)
     client.send('hello' as never)

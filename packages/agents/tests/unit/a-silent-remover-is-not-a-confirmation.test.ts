@@ -41,7 +41,7 @@ function writeTranscript(sessionId: string): void {
   )
 }
 
-describe('a remover that says nothing has not confirmed anything (loopzero#675)', () => {
+describe('a remover that says nothing has not confirmed anything', () => {
   it('test_a_void_returning_remover_is_unconfirmed_not_removed', async () => {
     writeTranscript('exec-a')
     writeTranscript('exec-keeper') // so the target is not the most-recent, which is protected

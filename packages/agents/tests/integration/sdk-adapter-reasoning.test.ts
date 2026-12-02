@@ -52,7 +52,7 @@ const thinkerAgent = applyCapabilities([new ModelCapability('compiled-model', 'h
 
 const plainAgent = applyCapabilities([new ModelCapability('compiled-model')])
 
-describe('M1 reasoningEffort → Agent.getOrCreate model params', () => {
+describe('reasoningEffort → Agent.getOrCreate model params', () => {
   beforeEach(() => {
     h.captured = null
     h.round = 0

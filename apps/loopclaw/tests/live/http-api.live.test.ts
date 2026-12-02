@@ -84,7 +84,7 @@ describe.skipIf(!LIVE)('the HTTP API against a real model', () => {
     if (home !== '') rmSync(home, { recursive: true, force: true })
   }, 15_000)
 
-  it('an OpenAI client gets a real-model answer from the started process for OC-26', { timeout: 60_000 }, async () => {
+  it('an OpenAI client gets a real-model answer from the started process', { timeout: 60_000 }, async () => {
     const model = String(process.env.LOOPCLAW_MODEL)
     const client = new OpenAI({ baseURL: `http://127.0.0.1:${port}/v1`, apiKey: TOKEN, maxRetries: 0 })
 
@@ -99,7 +99,7 @@ describe.skipIf(!LIVE)('the HTTP API against a real model', () => {
     expect(completion.choices[0]?.message.content?.trim() ?? '').not.toBe('')
   })
 
-  it('a tool invoked over HTTP returns its result from the started process for OC-27', { timeout: 30_000 }, async () => {
+  it('a tool invoked over HTTP returns its result from the started process', { timeout: 30_000 }, async () => {
     writeFileSync(join(home, 'files', MARKER_FILE), 'written by the live test')
 
     const response = await fetch(`http://127.0.0.1:${port}/tools/invoke`, {

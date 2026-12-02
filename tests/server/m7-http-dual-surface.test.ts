@@ -14,7 +14,7 @@ import {
   defineReadyRoute,
 } from '../../packages/loopzero/src/server/define/health-route.js'
 
-describe('M7 dual-surface — full chain via loopzero/boot', () => {
+describe('dual-surface — full chain via loopzero/boot', () => {
   it('serves health, readiness and a typed 404 from one booted handle', async () => {
     let dependencyReady = false
     const app = createConventionFetchHandler({

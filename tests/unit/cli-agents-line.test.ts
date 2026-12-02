@@ -37,7 +37,7 @@ function tsFiles(dir: string, acc: string[] = []): string[] {
   return acc
 }
 
-describe('M79 T2.1 — the CLI on the 4.x line', () => {
+describe('the CLI on the 4.x line', () => {
   it('test_the_CLI_declares_agents_via_the_workspace_and_not_via_an_old_pin', () => {
     const pkg = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf-8')) as {
       dependencies: Record<string, string>

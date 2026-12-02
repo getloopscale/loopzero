@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { backupSkipReason } from './live/support/backup-target.js'
 
-describe('the live backup test without a target (#1416)', () => {
+describe('the live backup test without a target', () => {
   it('skips with LOOPCLAW_BACKUP_TARGET named in the reason when it is unset', () => {
     expect(backupSkipReason({})).toContain('LOOPCLAW_BACKUP_TARGET is unset')
   })

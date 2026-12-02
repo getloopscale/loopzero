@@ -16,7 +16,7 @@ afterAll(() => processes.cleanup())
 
 const onPath = (bin: string): boolean => spawnSync('sh', ['-c', `command -v ${bin}`]).status === 0
 
-describe.skipIf(!LIVE)('bundled skills against a real model (OC-74)', () => {
+describe.skipIf(!LIVE)('bundled skills against a real model', () => {
   it(
     'a chat agent names the bundled skills whose programs are installed, leaves the others out, and reads one',
     { timeout: 300_000 },

@@ -90,7 +90,7 @@ describe.skipIf(!HAS_SQLITE)('SqliteUsageStorage', () => {
     await store.dispose()
   })
 
-  it('SURVIVES A RESTART — the whole point (#459)', async () => {
+  it('SURVIVES A RESTART — the whole point', async () => {
     const first = new SqliteUsageStorage(file)
     await first.record(llm('u1', '2026-03-01T10:00:00Z', 100, 50, 0.001))
     await first.dispose()
@@ -153,7 +153,7 @@ describe.skipIf(!HAS_SQLITE)('SqliteUsageStorage', () => {
     await store.dispose()
   })
 
-  it('normalizes a legacy record with no `kind` to an LLM call (EC-9)', async () => {
+  it('normalizes a legacy record with no `kind` to an LLM call', async () => {
     const store = new SqliteUsageStorage(file)
     const { kind: _drop, ...legacy } = llm('u1', '2026-03-01T10:00:00Z', 100, 0, 0.001)
     await store.record(legacy)

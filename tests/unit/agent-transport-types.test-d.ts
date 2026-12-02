@@ -26,7 +26,7 @@ describe('AgentTransport seam (types)', () => {
     expectTypeOf<InProcessTransport>().toExtend<ChatTransport>()
   })
 
-  it('M42 — ChannelTransport implements the same seam', () => {
+  it('ChannelTransport implements the same seam', () => {
     expectTypeOf<ChannelTransport>().toExtend<ChatTransport>()
   })
 
@@ -44,7 +44,7 @@ describe('AgentTransport seam (types)', () => {
  * client types `useAgent` as `UseAgentReturn<...>`, so `thread` propagates to every typed agent binding
  * with ZERO codegen change (the generator emits the interface name, not a hand-written shape).
  */
-describe('UseAgentReturn conversation thread (types) — M46', () => {
+describe('UseAgentReturn conversation thread (types)', () => {
   it('exposes both the per-turn `messages` and the full conversation `thread` as UIMessage[]', () => {
     expectTypeOf<UseAgentReturn>().toHaveProperty('messages').toEqualTypeOf<UIMessage[]>()
     expectTypeOf<UseAgentReturn>().toHaveProperty('thread').toEqualTypeOf<UIMessage[]>()
@@ -56,7 +56,7 @@ describe('UseAgentReturn conversation thread (types) — M46', () => {
  * with NO duplicated `<{ message }>` at the call site. This is the parity that kills the anti-pattern: the
  * input type flows from the agent's `.input()` through the generated handle to `useAgent(handle).send`.
  */
-describe('useAgent(handle) input inference (types) — M47', () => {
+describe('useAgent(handle) input inference (types)', () => {
   it('the generated handle carries the agent input type as its phantom generic', () => {
     // `agentHandle<{ message }>()` yields `AgentHandle<{ message }>` — the type the codegen emits per agent.
     const chat = agentHandle<{ message: string }>('/api/agents/chat')

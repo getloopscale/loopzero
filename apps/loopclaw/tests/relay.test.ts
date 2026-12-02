@@ -31,7 +31,7 @@ function wire(): A2ATransport & { readonly sent: A2AMessage[]; queue: A2AMessage
   return w
 }
 
-describe('sealed messages on the SDK transport (OC-14)', () => {
+describe('sealed messages on the SDK transport', () => {
   it('round-trips between two instances and hides the plaintext on the wire', async () => {
     const fileB = join(dir(), 'b.json')
     const b0 = await RelayState.load(fileB, new Map())
@@ -119,7 +119,7 @@ async function post(route: (r: Request) => Promise<Response>, path: string, body
   )
 }
 
-describe('two instances through an HTTP relay (OC-14)', () => {
+describe('two instances through an HTTP relay', () => {
   async function setup(mailboxFile?: string) {
     const fileA = join(dir(), 'a.json')
     const fileB = join(dir(), 'b.json')

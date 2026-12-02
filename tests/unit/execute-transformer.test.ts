@@ -60,7 +60,7 @@ function createRoute(): ServerRouteNode {
   }
 }
 
-describe('sendJson with transformer (T1.2)', () => {
+describe('sendJson with transformer', () => {
   it('uses JSON.stringify by default (no transformer)', () => {
     const res = createMockRes()
     sendJson(res, { a: 1 }, 200)
@@ -84,7 +84,7 @@ describe('sendJson with transformer (T1.2)', () => {
   })
 })
 
-describe('executeRoute with transformer (T1.2)', () => {
+describe('executeRoute with transformer', () => {
   it('emits x-loopzero-transformer header when non-default', async () => {
     const res = createMockRes()
     const loader = async () => ({

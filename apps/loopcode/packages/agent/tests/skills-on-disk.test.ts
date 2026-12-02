@@ -51,7 +51,7 @@ function writeUser(name: string): void {
   )
 }
 
-describe('#67 — declared against what is on disk', () => {
+describe('declared against what is on disk', () => {
   it('test_a_declared_skill_with_no_file_is_named', () => {
     write('.loopzero', 'exists')
 

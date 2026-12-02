@@ -20,7 +20,7 @@ import { ApprovalAbortedError, InProcessTransport } from '../../src/client/in-pr
  * interruption. The SDK needs both to unwind the call correctly, and a consumer that records decisions
  * would record a denial that never happened.
  */
-describe('M92 — the in-process transport evicts approvals from an aborted turn', () => {
+describe('the in-process transport evicts approvals from an aborted turn', () => {
   const build = (): {
     transport: InProcessTransport
     approveIt: () => Promise<unknown>
@@ -98,7 +98,7 @@ describe('M92 — the in-process transport evicts approvals from an aborted turn
  *
  * None is hypothetical: the reviewer ran all three and reported the observed state.
  */
-describe('M92 — holes in the first version of the eviction', () => {
+describe('holes in the first version of the eviction', () => {
   const buildWith = (opts: { alreadyAborted?: boolean } = {}) => {
     let park: ((id?: string) => Promise<unknown>) | undefined
     const controller = new AbortController()

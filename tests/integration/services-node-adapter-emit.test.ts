@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 
 const NODE_ADAPTER_TS = resolve(__dirname, '../../packages/loopzero/src/adapters/node.ts')
 
-describe('T2.1 — node adapter wires services emission (structural)', () => {
+describe('node adapter wires services emission (structural)', () => {
   it('imports generateComposeYaml + generateCaddyfile + readManifest', () => {
     const src = readFileSync(NODE_ADAPTER_TS, 'utf-8')
     expect(src).toMatch(/import\s*\{[^}]*generateCaddyfile[^}]*\}\s*from/)
@@ -30,7 +30,7 @@ describe('T2.1 — node adapter wires services emission (structural)', () => {
   })
 })
 
-describe('T2.1 — node adapter emission (live, with stubbed Vite)', () => {
+describe('node adapter emission (live, with stubbed Vite)', () => {
   let tmp: string
 
   beforeEach(() => {

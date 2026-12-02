@@ -36,7 +36,7 @@ function isClosed(range: string): boolean {
 const MANIFESTS = ['packages/loopzero/package.json', 'packages/agents/package.json'] as const
 const BUCKETS = ['dependencies', 'peerDependencies'] as const
 
-describe('SDK-family peer/version ranges are closed + aligned (M48 T3.1)', () => {
+describe('SDK-family peer/version ranges are closed + aligned', () => {
   it('test_no_open_sdk_family_range_remains', () => {
     // A ceiling-less `>=0.11.0` lets the consumer inherit a new major without review — the original
     // M48 defect, and it applies to `dependencies` just as much as to `peerDependencies`.

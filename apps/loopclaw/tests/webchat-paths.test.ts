@@ -26,7 +26,7 @@ describe('the WebChat URL space, spelled once', () => {
       expect(html).toContain(`"${WEBCHAT_ASSETS_PREFIX}${name}"`)
   })
 
-  it('matches the route itself and paths under it, and not a longer name (EC-4)', () => {
+  it('matches the route itself and paths under it, and not a longer name', () => {
     expect(isWebchatPath(WEBCHAT_ROUTE)).toBe(true)
     expect(isWebchatPath(WEBCHAT_CHAT_PATH)).toBe(true)
     expect(isWebchatPath(`${WEBCHAT_ASSETS_PREFIX}app.js`)).toBe(true)

@@ -375,7 +375,7 @@ describe('interpretCommand — an unclaimed action falls through without effect'
   })
 })
 
-describe('B-168 — a published record does not decide what the next test sees', () => {
+describe('a published record does not decide what the next test sees', () => {
   // The pair is anti-vacuous and order-independent, and the first version was neither: removing the
   // publish left it green with nothing to guard, and its correctness depended on sitting below
   // another test — under `--sequence.shuffle` the mutant survived on 5 of 12 seeds. Publishing HERE

@@ -6,7 +6,7 @@ import { parseCookieHeader } from '../../packages/loopzero/src/server/http/cooki
  * T3.2 — parseCookieHeader canonical helper.
  * Covers PV-4 DRY consolidation + EC-12 broader inline-parser detection.
  */
-describe('parseCookieHeader (T3.2)', () => {
+describe('parseCookieHeader', () => {
   it('happy path: returns Map', () => {
     const map = parseCookieHeader('a=1; b=2')
     expect(map.get('a')).toBe('1')
@@ -42,7 +42,7 @@ describe('parseCookieHeader (T3.2)', () => {
     expect(map.get('a')).toBe('%GG')
   })
 
-  it('EC-12: no inline cookie parsing remains in server/', async () => {
+  it('no inline cookie parsing remains in server/', async () => {
     const { execSync } = await import('node:child_process')
     const { resolve } = await import('node:path')
     let stdout = ''

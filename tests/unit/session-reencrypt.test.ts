@@ -48,7 +48,7 @@ function extractCookieValue(res: ServerResponse, name: string): string | undefin
   return undefined
 }
 
-describe('T3.2 — getSessionWithMeta', () => {
+describe('getSessionWithMeta', () => {
   it('returns needsReencrypt=true for session encrypted with secrets[1] (legacy)', async () => {
     // Step 1: create session with OLD only
     const legacy = createSessionManager<TS>({ secret: OLD_SECRET })

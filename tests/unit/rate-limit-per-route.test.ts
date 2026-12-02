@@ -38,7 +38,7 @@ function mockReq(input: {
   } as unknown as IncomingMessage
 }
 
-describe('T2.2 — per-route rate limit', () => {
+describe('per-route rate limit', () => {
   it('per-route config applied when path matches', async () => {
     const limiter = createRouteRateLimiter({
       default: { windowMs: 60_000, max: 100 },
@@ -76,7 +76,7 @@ describe('T2.2 — per-route rate limit', () => {
     }
   })
 
-  it('EC-5: trailing slash normalized — /api/login matches /api/login/', async () => {
+  it('trailing slash normalized — /api/login matches /api/login/', async () => {
     const limiter = createRouteRateLimiter({
       routes: { '/api/login': { windowMs: 60_000, max: 2 } },
     })
@@ -87,7 +87,7 @@ describe('T2.2 — per-route rate limit', () => {
   })
 })
 
-describe('T2.2 — keyBy variants', () => {
+describe('keyBy variants', () => {
   it("keyBy='ip' uses remote address (default)", async () => {
     expect(await deriveKey(mockReq({ ip: '1.2.3.4' }), 'ip', 'loopzero_session')).toBe('ip:1.2.3.4')
   })
@@ -102,7 +102,7 @@ describe('T2.2 — keyBy variants', () => {
     expect(key).not.toContain('secret-token') // raw token NEVER leaks
   })
 
-  it("EC-6: keyBy='session' reads configured cookie name (not hardcoded)", async () => {
+  it("keyBy='session' reads configured cookie name (not hardcoded)", async () => {
     const key = await deriveKey(
       mockReq({ cookie: 'app_session=token123' }),
       'session',
@@ -137,7 +137,7 @@ describe('T2.2 — keyBy variants', () => {
   })
 })
 
-describe('T2.2 — backwards compat', () => {
+describe('backwards compat', () => {
   it('legacy flat config { windowMs, max } works as default', async () => {
     const limiter = createRouteRateLimiter({ windowMs: 60_000, max: 2 })
     expect((await limiter(mockReq({ url: '/api/anywhere' }))).limited).toBe(false)
@@ -146,7 +146,7 @@ describe('T2.2 — backwards compat', () => {
   })
 })
 
-describe('T2.2 — matchRoutePattern', () => {
+describe('matchRoutePattern', () => {
   it('exact string', () => {
     expect(matchRoutePattern('/api/login', '/api/login')).toBe(true)
     expect(matchRoutePattern('/api/login', '/api/users')).toBe(false)

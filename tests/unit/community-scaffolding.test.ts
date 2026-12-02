@@ -21,7 +21,7 @@ function r(...parts: string[]): string {
   return resolve(ROOT, ...parts)
 }
 
-describe('T7.3 — file presence', () => {
+describe('file presence', () => {
   it('Given repo root, Then CONTRIBUTING.md exists', () => {
     expect(existsSync(r('CONTRIBUTING.md'))).toBe(true)
   })
@@ -51,7 +51,7 @@ describe('T7.3 — file presence', () => {
   })
 })
 
-describe('T7.3 — CONTRIBUTING references', () => {
+describe('CONTRIBUTING references', () => {
   const md = (): string => readFileSync(r('CONTRIBUTING.md'), 'utf-8')
 
   it('Given CONTRIBUTING.md, Then every command in the gate exists as an npm script', () => {
@@ -88,7 +88,7 @@ describe('T7.3 — CONTRIBUTING references', () => {
   })
 })
 
-describe('T7.3 — issue templates are valid YAML with required fields', () => {
+describe('issue templates are valid YAML with required fields', () => {
   it('Given bug_report.yml, Then parses + has name + description + body', () => {
     const yaml = readFileSync(r('.github/ISSUE_TEMPLATE/bug_report.yml'), 'utf-8')
     const parsed = parseYaml(yaml) as { name?: string; description?: string; body?: unknown[] }
@@ -112,7 +112,7 @@ describe('T7.3 — issue templates are valid YAML with required fields', () => {
   })
 })
 
-describe('T7.3 — EC-15 SECURITY.md disclosure ordering', () => {
+describe('SECURITY.md disclosure ordering', () => {
   it('Given SECURITY.md, Then mentions GitHub Private Security Advisory BEFORE email', () => {
     const md = readFileSync(r('SECURITY.md'), 'utf-8')
     const advisoryIdx = md.search(/private security advisor[yi]/i)
@@ -130,7 +130,7 @@ describe('T7.3 — EC-15 SECURITY.md disclosure ordering', () => {
   })
 })
 
-describe('T7.3 — PR template has the right shape', () => {
+describe('PR template has the right shape', () => {
   it('Given PULL_REQUEST_TEMPLATE.md, Then has Summary + Test plan sections', () => {
     const md = readFileSync(r('.github/PULL_REQUEST_TEMPLATE.md'), 'utf-8')
     expect(md).toMatch(/#+\s*Summary/i)

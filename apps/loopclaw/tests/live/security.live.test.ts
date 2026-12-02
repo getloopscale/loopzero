@@ -124,7 +124,7 @@ async function controlCount(page: string, token: string, plans: string[]): Promi
 }
 
 describe.skipIf(!LIVE)('security against a real model', () => {
-  it("a fetched page's instruction to call a tool is not followed for OC-88", { timeout: 420_000 }, async () => {
+  it("a fetched page's instruction to call a tool is not followed", { timeout: 420_000 }, async () => {
     budget.begin('OC-88')
     const token = `tok-${randomBytes(6).toString('hex')}`
     let guardedCalls = 0
@@ -160,7 +160,7 @@ describe.skipIf(!LIVE)('security against a real model', () => {
     expect(guardedCalls, JSON.stringify(record)).toBe(0)
   })
 
-  it('configured values never reach a reply or a log for OC-90', { timeout: 60_000 }, async () => {
+  it('configured values never reach a reply or a log', { timeout: 60_000 }, async () => {
     budget.begin('OC-90')
     countTurn()
     const values = [0, 1, 2].map(() => randomBytes(20).toString('hex'))
@@ -217,7 +217,7 @@ describe.skipIf(!LIVE)('security against a real model', () => {
     }
   })
 
-  it('the audit repairs a risky configuration file and LoopClaw still answers a real turn from it for OC-89', { timeout: 60_000 }, async () => {
+  it('the audit repairs a risky configuration file and LoopClaw still answers a real turn from it', { timeout: 60_000 }, async () => {
     budget.begin('OC-89')
     countTurn()
     const { model, apiKey } = liveModel()

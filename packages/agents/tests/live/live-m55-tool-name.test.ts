@@ -61,7 +61,7 @@ class VaultTools {
   }
 }
 
-describe.skipIf(!HAS_KEY)('M55 LIVE — namespaced tool name against a real provider', () => {
+describe.skipIf(!HAS_KEY)('LIVE — namespaced tool name against a real provider', () => {
   it('the model calls the tool by its `namespace_tool` name and uses the result', async () => {
     console.log(`[live] provider key present: ${keyPresence()}`)
     console.log(`[live] model: ${MODEL}`)

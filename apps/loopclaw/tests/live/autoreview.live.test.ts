@@ -50,7 +50,7 @@ async function freshAnswer(prompt: string, signal: AbortSignal): Promise<string>
   }
 }
 
-describe.skipIf(!LIVE)('autoreview against a real model (OC-125)', () => {
+describe.skipIf(!LIVE)('autoreview against a real model', () => {
   it('a /control agent runs autoreview on a broken change and the reviewer reports it as a finding', { timeout: 300_000 }, async () => {
     const workspace = makeHostToolsWorkspace()
     cleanups.push(() => workspace.remove())

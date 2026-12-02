@@ -44,7 +44,7 @@ async function collect(
 const errorTextOf = (chunks: Record<string, unknown>[]): unknown =>
   chunks.find((c) => c.type === 'error')?.errorText
 
-describe('a configuration error is not masked (#507)', () => {
+describe('a configuration error is not masked', () => {
   it('lets missing_api_key through with its own message', async () => {
     const chunks = await collect(
       events({ type: 'error', message: CONFIG_TEXT, code: 'missing_api_key' } as AgentStreamEvent),
@@ -69,7 +69,7 @@ describe('a configuration error is not masked (#507)', () => {
     expect(errorTextOf(chunks)).toBe('The API key provided is malformed.')
   })
 
-  it('does NOT widen: an uncoded failure stays masked (#390 unchanged)', async () => {
+  it('does NOT widen: an uncoded failure stays masked', async () => {
     const chunks = await collect(
       events({ type: 'error', message: SERVER_TEXT } as AgentStreamEvent),
       {
@@ -81,7 +81,7 @@ describe('a configuration error is not masked (#507)', () => {
     expect(JSON.stringify(chunks)).not.toContain('INTERNAL-DETAIL-THAT-MUST-NOT-SHIP')
   })
 
-  it('does NOT widen: a coded failure outside the list stays masked (#390 unchanged)', async () => {
+  it('does NOT widen: a coded failure outside the list stays masked', async () => {
     // `UPSTREAM_DOWN` carries a code and is still a server internal. Having a code is not the
     // criterion; being the operator's own input is.
     const chunks = await collect(

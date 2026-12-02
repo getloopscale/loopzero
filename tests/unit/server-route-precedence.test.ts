@@ -39,7 +39,7 @@ function touch(
   writeFileSync(full, content)
 }
 
-describe('server route precedence (B-006)', () => {
+describe('server route precedence', () => {
   it('test_specific_static_segment_wins_over_earlier_dynamic_segment', () => {
     touch('[resource]/settings.ts')
     touch('users/[id].ts')

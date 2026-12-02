@@ -28,7 +28,7 @@ afterEach(() => {
   rmSync(cwd, { recursive: true, force: true })
 })
 
-describe('#70 — reading a session thread', () => {
+describe('reading a session thread', () => {
   it('test_a_session_that_was_never_written_is_empty_not_an_error', async () => {
     await expect(readThreadMessages('never-written', cwd)).resolves.toEqual([])
   })

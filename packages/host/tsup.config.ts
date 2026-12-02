@@ -16,6 +16,8 @@ export default defineConfig({
     'discovery-bonjour/index': 'src/discovery-bonjour/index.ts',
     'instance-config/index': 'src/instance-config/index.ts',
     'web-chat/index': 'src/web-chat/index.ts',
+    'talk/index': 'src/talk/index.ts',
+    'talk-capture/index': 'src/talk-capture/index.ts',
     'portals/index': 'src/portals/index.ts',
     'models/index': 'src/models/index.ts',
     'infer/index': 'src/infer/index.ts',

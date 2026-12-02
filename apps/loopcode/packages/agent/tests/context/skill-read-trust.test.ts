@@ -33,7 +33,7 @@ function write(root: string, name: string, canary: string): void {
 const build = buildThroughRuntime
 const skillRead = readSkill
 
-describe('skill_read through buildChatAgent (#1904)', () => {
+describe('skill_read through buildChatAgent', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
@@ -88,7 +88,7 @@ describe('skill_read through buildChatAgent (#1904)', () => {
   })
 })
 
-describe('skill_read serves exactly the skills the <skills> block lists (#1925)', () => {
+describe('skill_read serves exactly the skills the <skills> block lists', () => {
   it('does not serve a skill on disk that the configuration did not enable', async () => {
     const cwd = tempRoot('skill-adv-cwd-')
     const home = tempRoot('skill-adv-home-')

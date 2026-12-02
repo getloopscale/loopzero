@@ -15,7 +15,7 @@ import { HttpTransport } from '../../packages/agents/src/client/http-transport.j
  * `export const <name>` per agent. Binding by handle kills the magic string (the path lives on the handle,
  * generated from the exposure) and the duplicated input type (types flow via the phantom generics).
  */
-describe('M47 — agentHandle (typed, client-safe)', () => {
+describe('agentHandle (typed, client-safe)', () => {
   it('test_agentHandle_carries_the_path', () => {
     const chat = agentHandle('/api/agents/chat')
     expect(chat.path).toBe('/api/agents/chat')

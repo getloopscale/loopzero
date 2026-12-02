@@ -30,7 +30,7 @@ function resolvedZodVersions(lockContent: string): Set<string> {
   return out
 }
 
-describe('Zod single-version invariant (T0.1)', () => {
+describe('Zod single-version invariant', () => {
   // Repo migrated to Zod v4 (commit 264449e "monorepo infra upgrades — Zod v4").
   // The single-version invariant stands; only the pinned major flipped 3 → 4.
   // The floor is 4.6.6, the first release past GHSA-mrhx-c7xc-m3w5 (B-589).

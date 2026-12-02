@@ -37,7 +37,7 @@ afterEach(() => {
   rmSync(tmpDir, { recursive: true, force: true })
 })
 
-describe('T4.1 — zero-config hints', () => {
+describe('zero-config hints', () => {
   it('hint fires when loopzero-ui + tailwind.config.ts without preset import', async () => {
     writeFileSync(join(tmpDir, 'tailwind.config.ts'), `export default { content: ['./app/**'] }`)
     const report = await scanUpgradeReadiness({ cwd: tmpDir, allowWarnings: true })

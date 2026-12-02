@@ -71,7 +71,7 @@ afterAll(() => {
   rmSync(TEST_ROOT, { recursive: true, force: true })
 })
 
-describe('controller client emit — typed parity (ADR-2 fallback: body unknown)', () => {
+describe('controller client emit — typed parity (fallback: body unknown)', () => {
   it('collects controller route data (path/verb/method/class/file)', async () => {
     const data = await collectControllerRouteData({
       controllersDir: CONTROLLERS_DIR,
@@ -112,7 +112,7 @@ describe('controller client emit — typed parity (ADR-2 fallback: body unknown)
     expect(dts).toContain('params: { id: string }')
   })
 
-  it('is byte-identical to routes-only when there are no controllers (ADR-5)', () => {
+  it('is byte-identical to routes-only when there are no controllers', () => {
     const withEmpty = generateClientDts({
       manifest: EMPTY_MANIFEST,
       dtsOutPath: DTS_OUT,
@@ -127,7 +127,7 @@ describe('controller client emit — typed parity (ADR-2 fallback: body unknown)
     expect(withEmpty).toBe(without)
   })
 
-  it('emitClientDts on a routes-only app is byte-identical before/after #122 (ADR-5 end-to-end)', async () => {
+  it('emitClientDts on a routes-only app is byte-identical with and without controller support, end to end', async () => {
     // A real emit on a serverDir with routes but NO controllers/ dir must produce
     // the exact same client.d.ts the pre-controller codegen did.
     const root = join(TEST_ROOT, 'routes-only-app')

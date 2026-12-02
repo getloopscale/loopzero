@@ -36,7 +36,7 @@ function touch(
   writeFileSync(full, content)
 }
 
-describe('G6 T0.1 — dotted-path regression (post-T1.1 rejection contract)', () => {
+describe('dotted-path regression (rejection contract)', () => {
   it('test_dotted_middle_param_now_rejected: auth.[provider].login.ts throws RouterConventionError', () => {
     touch('auth.[provider].login.ts')
     // BEFORE T1.1: silently produced paramNames=['provider.login'] (bug).

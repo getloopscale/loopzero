@@ -85,7 +85,7 @@ async function drain(iterable: AsyncIterable<unknown>): Promise<unknown[]> {
   return out
 }
 
-describe('agent run observability (M8)', () => {
+describe('agent run observability', () => {
   it('test_every_chunk_is_forwarded_unchanged', async () => {
     const { adapter } = createRecorder()
     const input = [
@@ -364,7 +364,7 @@ describe('agent run observability (M8)', () => {
   })
 })
 
-describe('a run is one trace (getloopscale/loopzero#368)', () => {
+describe('a run is one trace', () => {
   const HEX32 = /^[0-9a-f]{32}$/
   const HEX16 = /^[0-9a-f]{16}$/
 

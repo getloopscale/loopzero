@@ -33,7 +33,7 @@ const ok = { status: 0 }
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- widening is this helper's whole job, and keeping it here is what stops `any` reaching each fixture
 const runner = (fn: (bin: string, args: readonly string[], input: string) => unknown): any => fn
 
-describe('B-075 — copyToClipboard', () => {
+describe('copyToClipboard', () => {
   it('test_uses_the_first_binary_that_exists', () => {
     const calls: string[] = []
     const result = copyToClipboard('hello', {

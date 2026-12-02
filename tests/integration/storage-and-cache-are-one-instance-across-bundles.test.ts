@@ -73,7 +73,7 @@ function runInNode(body: string): unknown {
   return JSON.parse(lastLine)
 }
 
-describe('storage manager and cache engine are one instance across the built bundles (#1018)', () => {
+describe('storage manager and cache engine are one instance across the built bundles', () => {
   beforeAll(() => {
     buildLoopZeroPackageOnce()
   }, BUILD_HOOK_TIMEOUT_MS)

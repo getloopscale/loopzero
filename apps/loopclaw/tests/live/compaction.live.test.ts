@@ -58,7 +58,7 @@ function chat(texts: readonly string[]): Promise<string[]> {
   )
 }
 
-describe.skipIf(!LIVE)('compaction against a real model (OC-53)', () => {
+describe.skipIf(!LIVE)('compaction against a real model', () => {
   it(
     '/compact shrinks the conversation and the next turn still knows a fact from before it',
     async () => {

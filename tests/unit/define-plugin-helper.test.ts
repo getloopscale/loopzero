@@ -3,7 +3,7 @@ import { definePlugin } from '../../packages/loopzero/src/server/plugin-types.js
 import * as loopzero from '../../packages/loopzero/src/server/index.js'
 import type { LoopZeroPlugin } from '../../packages/loopzero/src/server/plugin-types.js'
 
-describe('T2.1 — definePlugin() identity helper (ADR-0008 D6)', () => {
+describe('definePlugin() identity helper', () => {
   it('returns input unchanged — pure identity function (happy path)', () => {
     const input: LoopZeroPlugin = {
       name: 'pure-identity',
@@ -36,7 +36,7 @@ describe('T2.1 — definePlugin() identity helper (ADR-0008 D6)', () => {
     expect(registered).toBe(true)
   })
 
-  it('M31 builder-only: definePlugin is removed from the loopzero/server barrel (use plugin())', () => {
+  it('builder-only: definePlugin is removed from the loopzero/server barrel (use plugin())', () => {
     expect((loopzero as Record<string, unknown>).definePlugin).toBeUndefined()
     expect(typeof (loopzero as Record<string, unknown>).plugin).toBe('function')
   })

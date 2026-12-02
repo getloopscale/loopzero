@@ -27,11 +27,11 @@ describe('devtools — shared invariants', () => {
     expect(RING_BUFFER_CAP).toBe(50)
   })
 
-  it('MAX_QUEUE_SIZE = 100 (EC-23)', () => {
+  it('MAX_QUEUE_SIZE = 100', () => {
     expect(MAX_QUEUE_SIZE).toBe(100)
   })
 
-  it('STORAGE_VERSION >= 2 (bumped to invalidate pre-dark-default persisted state, EC-21)', () => {
+  it('STORAGE_VERSION >= 2 (bumped to invalidate pre-dark-default persisted state)', () => {
     // v1 was the cohort that defaulted theme to 'system'. v2 forces
     // loadFromStorage() to return {} so the new 'dark' default surfaces
     // for upgrading consumers (see devtools-default-theme.test.ts).
@@ -164,7 +164,7 @@ describe('devtools reducer — Phase 1 minimum', () => {
   })
 })
 
-describe('devtools index — EC-17 (NODE_ENV positive-prod check)', () => {
+describe('devtools index — NODE_ENV positive-prod check', () => {
   beforeEach(() => {
     vi.resetModules()
   })
@@ -182,7 +182,7 @@ describe('devtools index — EC-17 (NODE_ENV positive-prod check)', () => {
     expect(res).toBeNull()
   })
 
-  it('NODE_ENV=test (vitest default) → Devtools is the REAL Overlay (EC-17)', async () => {
+  it('NODE_ENV=test (vitest default) → Devtools is the REAL Overlay', async () => {
     vi.stubEnv('NODE_ENV', 'test')
     const mod = await import('../../packages/loopzero/src/devtools/index.js')
     const { Devtools, Overlay } = mod

@@ -111,7 +111,7 @@ async function whatTheHandlerSees(opts: {
 }
 
 describe('ctx key precedence', () => {
-  it('an onRequest hook write survives the middleware stage (#486)', async () => {
+  it('an onRequest hook write survives the middleware stage', async () => {
     expect(await whatTheHandlerSees({ key: 'k', hook: 'FROM-HOOK' })).toBe('FROM-HOOK')
   })
 

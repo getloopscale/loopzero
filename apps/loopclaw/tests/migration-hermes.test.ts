@@ -194,7 +194,7 @@ describe('readSkillsDir', () => {
     expect(dropped).toEqual([])
   })
 
-  it('drops a skill named ../../evil as not a safe directory name (EC-1)', () => {
+  it('drops a skill named ../../evil as not a safe directory name', () => {
     skill('evil', 'name: ../../evil\ndescription: escapes')
     skill('safe-skill', 'name: safe-skill\ndescription: stays')
     const dropped: UntranslatedEntry[] = []
@@ -205,7 +205,7 @@ describe('readSkillsDir', () => {
     ])
   })
 
-  it('keeps the first skill of a duplicated name and drops the other as duplicated (EC-7)', () => {
+  it('keeps the first skill of a duplicated name and drops the other as duplicated', () => {
     skill('a', 'name: twin\ndescription: first')
     skill('b', 'name: twin\ndescription: second')
     const dropped: UntranslatedEntry[] = []
@@ -214,7 +214,7 @@ describe('readSkillsDir', () => {
     expect(dropped).toEqual([{ path: 'skills/b/SKILL.md', reason: 'duplicated name' }])
   })
 
-  it('lists a skill directory without SKILL.md as dropped (EC-9)', () => {
+  it('lists a skill directory without SKILL.md as dropped', () => {
     mkdirSync(join(skillsDir, 'empty'))
     skill('safe-skill', 'name: safe-skill\ndescription: stays')
     const dropped: UntranslatedEntry[] = []

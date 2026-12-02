@@ -46,7 +46,7 @@ function parsedFile(path: string): Record<string, string> {
   return parsed
 }
 
-describe('hot reload (OC-94)', () => {
+describe('hot reload', () => {
   it('applies a model change to the running environment without a restart', () => {
     const { path } = configured(`LOOPCLAW_MODEL="a"\nLOOPZERO_API_KEY="${KEY}"\n`)
     const previous = parsedFile(path)
@@ -99,7 +99,7 @@ describe('hot reload (OC-94)', () => {
   })
 })
 
-describe('self-restart on a start-only change (B-716)', () => {
+describe('self-restart on a start-only change', () => {
   const file = (port: string): string =>
     `LOOPCLAW_MODEL="a"\nLOOPZERO_API_KEY="${KEY}"\nLOOPCLAW_PORT="${port}"\n`
   async function watched(
@@ -156,7 +156,7 @@ describe('self-restart on a start-only change (B-716)', () => {
   })
 })
 
-describe('doctor, status and logs (OC-95, OC-96)', () => {
+describe('doctor, status and logs', () => {
   it('doctor exits 0 on a sound configuration', async () => {
     const { h } = configured(`LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\nLOOPCLAW_PORT="0"\n`)
     expect(await runCli(['doctor'], h.io)).toBe(0)

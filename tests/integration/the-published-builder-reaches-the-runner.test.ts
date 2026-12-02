@@ -100,7 +100,7 @@ beforeEach(() => {
   serverDir = mkdtempSync(join(FIXTURE_ROOT, 'server-'))
 })
 
-describe('the published middleware() builder is invoked by the file-scan runner (B-003)', () => {
+describe('the published middleware() builder is invoked by the file-scan runner', () => {
   it('test_the_builder_that_ships_is_a_function', async () => {
     // Guards the premise of every assertion below. If `dist` does not export the builder at all,
     // the failures further down would name the runner while the cause was the build — and this

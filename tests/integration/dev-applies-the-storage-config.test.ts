@@ -23,7 +23,7 @@ const APP = resolve(__dirname, '..', '.tmp-dev-applies-storage')
 
 let server: Awaited<ReturnType<typeof startDevServer>> | undefined
 
-describe('loopzero dev applies the storage block of loopzero.config.ts (#1020)', () => {
+describe('loopzero dev applies the storage block of loopzero.config.ts', () => {
   beforeAll(() => {
     __resetSingletonForTests()
     rmSync(APP, { recursive: true, force: true })

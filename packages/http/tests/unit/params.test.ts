@@ -23,7 +23,7 @@ function getParams(target: Function, method: string): ParamEntry[] {
   return map?.get(method) ?? []
 }
 
-describe.skipIf(!isVitest)('T2.1 — Parameter decorators', () => {
+describe.skipIf(!isVitest)('Parameter decorators', () => {
   it('test_each_param_decorator stores correct source', () => {
     const cases: Array<[Function, string]> = [
       [Req, 'req'],
@@ -70,7 +70,7 @@ describe.skipIf(!isVitest)('T2.1 — Parameter decorators', () => {
     expect(entries[0].passthrough).toBe(true)
   })
 
-  it('test_walk_handles_param_index_gap (EC-7)', () => {
+  it('test_walk_handles_param_index_gap', () => {
     class Ctrl {
       // index 0 = decorated, index 1 = undecorated, index 2 = decorated
       handler(@Param('id') _id: string, _ctx: unknown, @Headers('x') _hdr: string) {}

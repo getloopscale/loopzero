@@ -12,7 +12,7 @@ import { runConfigHook } from '../../packages/loopzero/src/vite-plugin/config-ho
  * screen "blinks" and any in-flight agent stream is torn down. The dev config
  * must ignore the DB artifacts + loopzero's own `.loopzero/` output.
  */
-describe('runConfigHook — server.watch.ignored (#121)', () => {
+describe('runConfigHook — server.watch.ignored', () => {
   const cfg = runConfigHook({
     projectRoot: '/tmp/x',
     loopZeroSrcDir: '/tmp/loopzero',
@@ -50,7 +50,7 @@ describe('runConfigHook — server.watch.ignored (#121)', () => {
  * resolvable from the root test directory in this pnpm workspace, and hardcoding the deep path
  * (`packages/loopzero/node_modules/vite`) would be trading one fragility for another.
  */
-describe('dev.ts must not overwrite the watch of the plugin (#121)', () => {
+describe('dev.ts must not overwrite the watch of the plugin', () => {
   it('the inline config of createServer does not declare server.watch', () => {
     const source = readFileSync(
       resolve(__dirname, '../../packages/loopzero/src/cli/commands/dev.ts'),

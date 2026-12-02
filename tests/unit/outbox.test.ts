@@ -5,7 +5,7 @@ import type { JobEnqueueInput } from '../../packages/loopzero/src/server/jobs/jo
 
 const entry = (name: string): JobEnqueueInput => ({ name, input: {} })
 
-describe('Outbox (T2.5)', () => {
+describe('Outbox', () => {
   it('push then drain returns entries in insertion order', () => {
     const ob = createOutbox()
     ob.push(entry('a'))

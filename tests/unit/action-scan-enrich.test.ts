@@ -92,14 +92,14 @@ describe('scanServerActionsEnriched — basic discovery', () => {
     expect(scanServerActionsEnriched(serverDir)).toEqual([])
   })
 
-  it('should emit urlPath as /api/__actions/<file>/<exportName> (T7.1 wire fix)', () => {
+  it('should emit urlPath as /api/__actions/<file>/<exportName>', () => {
     write('foo.ts', `export default defineAction({input:z.object({}),handler:()=>null})`)
     const entries = scanServerActionsEnriched(serverDir)
     expect(entries[0].urlPath).toBe('/api/__actions/foo/default')
   })
 })
 
-describe('scanServerActionsEnriched — EC-2 collision detection', () => {
+describe('scanServerActionsEnriched — collision detection', () => {
   it('should throw ActionScanError on file vs dir name collision', () => {
     write('foo.ts', `export default defineAction({input:z.object({}),handler:()=>null})`)
     write('foo/bar.ts', `export default defineAction({input:z.object({}),handler:()=>null})`)
@@ -127,7 +127,7 @@ describe('scanServerActionsEnriched — EC-2 collision detection', () => {
   })
 })
 
-describe('scanServerActionsEnriched — P#4 plugin-forms shared-schema convention (T1.1)', () => {
+describe('scanServerActionsEnriched — plugin-forms shared-schema convention', () => {
   it('exposes schemaFilePath when actions/schemas/<basename>.ts exists', () => {
     write(
       'create-user.ts',
@@ -197,7 +197,7 @@ describe('scanServerActionsEnriched — P#4 plugin-forms shared-schema conventio
   })
 })
 
-describe('scanServerActionsEnriched — EC-9 comment stripping', () => {
+describe('scanServerActionsEnriched — comment stripping', () => {
   it("should ignore accept:'form' inside line comment", () => {
     write(
       'jcomment.ts',

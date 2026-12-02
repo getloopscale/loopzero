@@ -62,7 +62,7 @@ class HealthyController {
   }
 }
 
-describe('a throwing controller constructor is contained (#577)', () => {
+describe('a throwing controller constructor is contained', () => {
   it('does not throw while building the handler', () => {
     // The first containment. Before this, the loop in createDecoratorHandler propagated, so the
     // handler never came into existence and the caller — the framework dispatcher — got the throw.

@@ -30,7 +30,7 @@ function owner(mode: 'read-only' | 'workspace-write' | 'danger-full-access') {
   return { o, created }
 }
 
-describe('B-014 — tightening the sandbox ends live sessions', () => {
+describe('tightening the sandbox ends live sessions', () => {
   it('test_tightening_kills_the_running_backend', () => {
     const { o, created } = owner('danger-full-access')
     o.setMode('read-only')
@@ -45,7 +45,7 @@ describe('B-014 — tightening the sandbox ends live sessions', () => {
   })
 })
 
-describe('B-014 — loosening and no-ops leave sessions alone', () => {
+describe('loosening and no-ops leave sessions alone', () => {
   it('test_loosening_does_not_kill_a_running_session', () => {
     const { o, created } = owner('read-only')
     o.setMode('danger-full-access')

@@ -94,7 +94,7 @@ describe('createJobStore', () => {
     ).toEqual(['a', 'b'])
   })
 
-  it('round-trips an output with quotes, newlines and emoji (EC-3)', async () => {
+  it('round-trips an output with quotes, newlines and emoji', async () => {
     const store = createJobStore(file)
     await store.put(job('a'))
     const text = 'He said "hi"\nthen left \u{1F44B} \\ done'
@@ -103,7 +103,7 @@ describe('createJobStore', () => {
     expect(reopened.get('a')?.previousOutput).toBe(text)
   })
 
-  it('refuses an unknown store version naming the file (EC-6)', async () => {
+  it('refuses an unknown store version naming the file', async () => {
     await writeRaw(JSON.stringify({ version: 2, jobs: [] }))
     const refusal = () => createJobStore(file)
     expect(refusal).toThrow(ScheduleStoreError)
@@ -111,7 +111,7 @@ describe('createJobStore', () => {
     expect(refusal).toThrow('version')
   })
 
-  it('ignores a previous output for a job no longer stored (EC-1)', async () => {
+  it('ignores a previous output for a job no longer stored', async () => {
     const store = createJobStore(file)
     await store.put(job('a'))
     expect(await store.remove('a')).toBe(true)
@@ -162,7 +162,7 @@ describe('createJobStore', () => {
     }
   }
 
-  it('leaves the jobs unchanged when a put fails to save (#82)', async () => {
+  it('leaves the jobs unchanged when a put fails to save', async () => {
     const store = createJobStore(file)
     await store.put(job('a'))
     await withSavesRefused(async () => {
@@ -173,7 +173,7 @@ describe('createJobStore', () => {
     expect(createJobStore(file).get('refused')).toBeUndefined()
   })
 
-  it('keeps a job whose remove fails to save (#82)', async () => {
+  it('keeps a job whose remove fails to save', async () => {
     const store = createJobStore(file)
     await store.put(job('a'))
     await withSavesRefused(async () => {
@@ -182,7 +182,7 @@ describe('createJobStore', () => {
     expect(store.get('a')).toBeDefined()
   })
 
-  it('keeps the previous output whose save fails (#82)', async () => {
+  it('keeps the previous output whose save fails', async () => {
     const store = createJobStore(file)
     await store.put(job('a', { previousOutput: 'before' }))
     await withSavesRefused(async () => {

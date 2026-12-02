@@ -15,7 +15,7 @@ describe('createWebShim — request side', () => {
     expect(req.socket.remoteAddress).toBe('1.2.3.4')
   })
 
-  it('CR-018 — default policy IGNORES x-forwarded-for (client-spoofable)', () => {
+  it('default policy IGNORES x-forwarded-for (client-spoofable)', () => {
     // Client can set x-forwarded-for to anything; the default policy
     // (`platform`) must not honor it, so an attacker cannot bypass
     // IP-based rate limits.
@@ -27,7 +27,7 @@ describe('createWebShim — request side', () => {
     expect(req.socket.remoteAddress).toBe('0.0.0.0')
   })
 
-  it('CR-018 — trusted-proxy policy reads the RIGHTMOST x-forwarded-for entry', () => {
+  it('trusted-proxy policy reads the RIGHTMOST x-forwarded-for entry', () => {
     // Rightmost entry is what a trusted proxy appended; entries to the
     // left may have been forged by the client.
     const request = new Request('https://example.com/api', {
@@ -38,7 +38,7 @@ describe('createWebShim — request side', () => {
     expect(req.socket.remoteAddress).toBe('192.0.2.7')
   })
 
-  it('CR-018 — trusted-proxy policy still prefers cf-connecting-ip when present', () => {
+  it('trusted-proxy policy still prefers cf-connecting-ip when present', () => {
     const request = new Request('https://example.com/api', {
       method: 'GET',
       headers: {
@@ -50,7 +50,7 @@ describe('createWebShim — request side', () => {
     expect(req.socket.remoteAddress).toBe('8.8.8.8')
   })
 
-  it('CR-018 — "none" policy always reports 0.0.0.0', () => {
+  it('"none" policy always reports 0.0.0.0', () => {
     const request = new Request('https://example.com/api', {
       method: 'GET',
       headers: {

@@ -20,7 +20,7 @@ const echoTool: CustomTool = {
   handler: () => 'done',
 }
 
-describe('M14 — defineAgent({ approvals })', () => {
+describe('defineAgent({ approvals })', () => {
   it('populates compiled.hitl from the approvals map (same shape as the decorator path)', () => {
     const def = defineAgent({
       model: 'test',

@@ -111,7 +111,7 @@ describe('serializeActionResult — invalid data (Astro pattern guard)', () => {
   })
 })
 
-describe('serializeActionResult — EC-3 response body size limit', () => {
+describe('serializeActionResult — response body size limit', () => {
   it('should throw PAYLOAD_TOO_LARGE when serialized body exceeds responseBodySizeLimit', () => {
     // ~12 MB of repeated 'x' — exceeds default 5 MB limit
     const huge = 'x'.repeat(12 * 1024 * 1024)

@@ -57,7 +57,7 @@ function withUserinfo(password: string, host: string): string {
   return ["http:", "", ["user", password].join(":") + "@" + host].join("/");
 }
 
-describe("telemetry settings (FR-006, FR-007)", () => {
+describe("telemetry settings", () => {
   it("LOOPCLAW_OTEL=on creates agents with telemetry enabled", async () => {
     const { create, options } = recording();
     await createAgentFactory(ON, create)();
@@ -100,7 +100,7 @@ describe("telemetry settings (FR-006, FR-007)", () => {
   });
 });
 
-describe("registered telemetry (FR-006, NFR-004)", () => {
+describe("registered telemetry", () => {
   it("LOOPCLAW_OTEL=on exports the SDK's agent.send span and its call duration histogram", async () => {
     const model = await stub();
     const spans = new InMemorySpanExporter();
@@ -165,7 +165,7 @@ describe("registered telemetry (FR-006, NFR-004)", () => {
 });
 
 
-describe("B-712 log and scrape exports", () => {
+describe("log and scrape exports", () => {
   it("exports masked run log lines and exposes SDK turn metrics to a loopback scrape", async () => {
     const model = await stub();
     const logs = new InMemoryLogRecordExporter();

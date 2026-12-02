@@ -9,7 +9,7 @@ const PKG = JSON.parse(
   peerDependenciesMeta: Record<string, { optional?: boolean }>
 }
 
-describe('T0.4 — unstorage + db0 as optional peer-deps', () => {
+describe('unstorage + db0 as optional peer-deps', () => {
   it('unstorage listed in peerDependencies (happy path)', () => {
     expect(PKG.peerDependencies.unstorage).toBeDefined()
     expect(PKG.peerDependencies.unstorage).toMatch(/^\^1\./)

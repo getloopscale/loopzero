@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { LoopZeroFetchError } from '../../packages/loopzero/src/client/loopzero-fetch.js'
 import type { LoopZeroErrorEnvelope } from '../../packages/loopzero/src/core/contracts/error-envelope.js'
 
-describe('LoopZeroFetchError envelope adoption (G5 T2.1)', () => {
+describe('LoopZeroFetchError envelope adoption', () => {
   it('should expose envelope when body matches LoopZeroErrorEnvelope shape', () => {
     // Given: a wire body with the canonical envelope shape
     const body = {
@@ -74,7 +74,7 @@ describe('LoopZeroFetchError envelope adoption (G5 T2.1)', () => {
     expect(err.code).toBe('FORBIDDEN')
   })
 
-  it('should preserve legacy .issues getter for backward compat with G3 ActionInputError', () => {
+  it('should preserve legacy .issues getter for backward compat with ActionInputError', () => {
     // Given: a 422 response carrying G3-shape issues
     const body = {
       error: {

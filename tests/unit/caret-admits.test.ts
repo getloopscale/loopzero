@@ -40,7 +40,7 @@ describe('caretAdmits — the 0.x line, where a caret pins the minor', () => {
     expect(caretAdmits('^0.64.0', '0.64.3')).toBe(true)
   })
 
-  it('refuses a newer minor — this is the shape of #424 itself', () => {
+  it('refuses a newer minor, the shape of the original caret bug', () => {
     expect(caretAdmits('^0.48.3', '0.49.0')).toBe(false)
   })
 })

@@ -24,7 +24,7 @@ import type { CompiledAgentOptions } from '../../src/bridge/agent-compiler.js'
 
 const base = (): CompiledAgentOptions => ({ tools: [], agents: {}, stream: true })
 
-describe('the hook approval gate crosses, or refuses to pretend (loopzero#686)', () => {
+describe('the hook approval gate crosses, or refuses to pretend', () => {
   it('test_a_declared_gate_reaches_the_sdk_local_options', () => {
     const approve = (): boolean => true
     const { options, applied } = assembleM8CreateOptions({ ...base(), hookApproval: { approve } })

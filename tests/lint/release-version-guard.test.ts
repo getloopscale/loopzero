@@ -28,7 +28,7 @@ import { releaseSet } from '../../scripts/verify-version-not-published.mjs'
 const AGENTS = { dir: 'packages/agents', name: 'loopzero-agents', version: '10.1.0' }
 const LOOPZERO = { dir: 'packages/loopzero', name: 'loopzero', version: '0.48.14' }
 
-describe('release guard scope (loopzero#330)', () => {
+describe('release guard scope', () => {
   it('skips a package whose version is unchanged from the released baseline', () => {
     const baseline = () => '10.1.0'
     expect(releaseSet([AGENTS], baseline)).toEqual([])
@@ -44,7 +44,7 @@ describe('release guard scope (loopzero#330)', () => {
     expect(releaseSet([LOOPZERO], baseline)).toEqual([LOOPZERO])
   })
 
-  it('keeps the M67 case in scope: a recomputed bump differs from the baseline', () => {
+  it('keeps the recomputed-bump case in scope: a recomputed bump differs from the baseline', () => {
     const recomputed = { ...AGENTS, version: '7.5.0' }
     const baseline = () => '7.4.0'
     expect(releaseSet([recomputed], baseline)).toEqual([recomputed])

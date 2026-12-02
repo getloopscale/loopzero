@@ -30,7 +30,7 @@ function everToolCalling(): RoundStreamFactory {
   }
 }
 
-describe('M54 — AgentRunnerBuilder.loopStrategy() seam', () => {
+describe('AgentRunnerBuilder.loopStrategy() seam', () => {
   it('a custom loopStrategy WINS over the strategy the spec name would resolve to', () => {
     const custom = neverStop(5)
     const runner = AgentRunner.fromSpec({

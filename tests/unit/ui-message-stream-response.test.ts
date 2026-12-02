@@ -48,7 +48,7 @@ const SAMPLE: UIMessageChunk[] = [
   { type: 'finish' },
 ]
 
-describe('uiMessageStreamResponse — SSE transport (M0)', () => {
+describe('uiMessageStreamResponse — SSE transport', () => {
   it('test_sets_ui_message_stream_headers', () => {
     const res = uiMessageStreamResponse(fromChunks(SAMPLE))
     expect(res.headers.get('x-vercel-ai-ui-message-stream')).toBe('v1')

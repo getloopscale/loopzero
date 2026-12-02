@@ -57,7 +57,7 @@ function compiledWith(extra: Partial<CompiledAgentOptions>): CompiledAgentOption
   } as CompiledAgentOptions
 }
 
-describe('M68 — the project setting source requires evidence on the BUILD path', () => {
+describe('the project setting source requires evidence on the BUILD path', () => {
   it('test_declaring_skills_does_NOT_silently_enable_the_project_source', () => {
     // The escalation nobody asked for. Declaring inline skills is a statement about prompts; it is
     // not consent to execute shell from the working directory. The two got welded together as

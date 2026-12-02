@@ -59,7 +59,7 @@ function ask(root: string, workspace: string, sender: string): Promise<string> {
   )
 }
 
-describe.skipIf(!LIVE)('standing orders against a real model (OC-87)', () => {
+describe.skipIf(!LIVE)('standing orders against a real model', () => {
   it('a new session follows an added order, and stops once the order is removed', { timeout: 300_000 }, async () => {
     if (!process.env.LOOPCLAW_MODEL || !(process.env.LOOPZERO_API_KEY || process.env.OPENROUTER_API_KEY)) {
       throw new Error('LOOPCLAW_LIVE=1 needs LOOPCLAW_MODEL and LOOPZERO_API_KEY or OPENROUTER_API_KEY')

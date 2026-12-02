@@ -11,7 +11,7 @@ import {
   SdkIncompatibleError,
 } from '../../packages/loopzero/src/cli/commands/start/assert-sdk-compatible.js'
 
-describe('assertSdkCompatible (M48 T3.2)', () => {
+describe('assertSdkCompatible', () => {
   it('test_no_throw_when_version_satisfies_floor', () => {
     expect(() => assertSdkCompatible({ resolveVersion: () => '0.1.0' })).not.toThrow()
   })

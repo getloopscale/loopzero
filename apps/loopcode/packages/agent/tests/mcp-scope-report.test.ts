@@ -27,7 +27,7 @@ const allows = (mcp: boolean): { allows: { mcp: boolean; skills: boolean; hooks:
   allows: { mcp, skills: mcp, hooks: mcp, agentsMd: mcp },
 })
 
-describe('#72 — personal MCP servers in the wiring record', () => {
+describe('personal MCP servers in the wiring record', () => {
   it('test_a_personal_server_is_reported_active_in_an_untrusted_directory', () => {
     const w = wiredCapabilities({
       ...base,
@@ -79,7 +79,7 @@ describe('#72 — personal MCP servers in the wiring record', () => {
   })
 })
 
-describe('#72 — a withheld project server reaches the record', () => {
+describe('a withheld project server reaches the record', () => {
   it('test_the_gate_is_reported_as_having_refused_something', () => {
     const w = wiredCapabilities({
       ...base,

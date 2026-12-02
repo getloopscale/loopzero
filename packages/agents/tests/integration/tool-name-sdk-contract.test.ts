@@ -29,7 +29,7 @@ class OpsTools {
   }
 }
 
-describe('tool name ↔ SDK contract (#145)', () => {
+describe('tool name ↔ SDK contract', () => {
   it('a namespaced tool name is ACCEPTED by the real SDK validation', async () => {
     const { Agent } = await import('loopzero-sdk')
     const compiled = applyCapabilities([
@@ -96,7 +96,7 @@ describe('tool name ↔ SDK contract (#145)', () => {
  * one. The previous fix for #145 replicated only the charset, so `namespace: 'mcp'` still produced
  * an agent that `Agent.create` rejects. That defect is what `reserved` covers here.
  */
-describe('tool name minting validates at the mint point (M55)', () => {
+describe('tool name minting validates at the mint point', () => {
   describe('rules mirrored from the SDK', () => {
     it('rejects an empty composed name', () => {
       expect(() => toolRuntimeName('', '')).toThrow(ConfigurationError)
@@ -116,7 +116,7 @@ describe('tool name minting validates at the mint point (M55)', () => {
       }
     })
 
-    it('rejects the `mcp_` prefix — the defect the #145 fix left behind', () => {
+    it('rejects the `mcp_` prefix, which the earlier tool-name fix left accepted', () => {
       expect(() => toolRuntimeName('mcp', 'deploy')).toThrow(ConfigurationError)
       expect(() => toolRuntimeName('mcp', 'deploy')).toThrow(/mcp_/)
     })

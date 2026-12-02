@@ -43,7 +43,7 @@ const TEXT_AND_TOOL: SdkMessage = {
   },
 }
 
-describe('a text block and a tool_use block in one message (#631)', () => {
+describe('a text block and a tool_use block in one message', () => {
   it('translates to two events, and the tool is a tool', () => {
     expect(translateSdkEvent(TEXT_AND_TOOL, RUN)).toEqual([
       { type: 'text_delta', content: "I'll run that exact command and report its output." },
@@ -63,7 +63,7 @@ describe('a text block and a tool_use block in one message (#631)', () => {
   })
 })
 
-describe('the same shape, all the way to the wire (#631)', () => {
+describe('the same shape, all the way to the wire', () => {
   async function chunksFor(events: AgentStreamEvent[]): Promise<Record<string, unknown>[]> {
     async function* source(): AsyncGenerator<AgentStreamEvent> {
       for (const event of events) yield event
@@ -104,7 +104,7 @@ describe('the same shape, all the way to the wire (#631)', () => {
   })
 })
 
-describe('and the message a consumer finally reads (#631)', () => {
+describe('and the message a consumer finally reads', () => {
   it('arrives as two parts — a text part and a tool part — not one prose part', async () => {
     const events = translateSdkEvent(TEXT_AND_TOOL, RUN) as AgentStreamEvent[]
     async function* source(): AsyncGenerator<AgentStreamEvent> {

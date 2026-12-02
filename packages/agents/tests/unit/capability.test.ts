@@ -25,7 +25,7 @@ import {
 
 const fakeTool = (name: string) => ({ name }) as never
 
-describe('Capability contract (M52 T0.1)', () => {
+describe('Capability contract', () => {
   it('applies a capability and records provenance (wiring is inspectable DATA)', () => {
     const draft = applyCapabilities([new ModelCapability('openai/gpt-5.4')])
     expect(draft.model).toBe('openai/gpt-5.4')
@@ -58,7 +58,7 @@ describe('Capability contract (M52 T0.1)', () => {
  * Regressions from the M52 adversarial review. Each `it` below reproduces a defect the review
  * found in the first cut; they fail against that cut and pass against the fix.
  */
-describe('Adversarial-review regressions (M52)', () => {
+describe('Adversarial-review regressions', () => {
   it('V3 — re-declaring the SAME logical value is idempotent, not a spurious conflict', () => {
     // `compileSkillsSelection` returns a FRESH object per call, so a reference-identity check
     // reported two identical declarations as a conflict.
@@ -113,7 +113,7 @@ describe('Adversarial-review regressions (M52)', () => {
   })
 })
 
-describe('Concrete capabilities (M52 T0.2)', () => {
+describe('Concrete capabilities', () => {
   it('ModelCapability validates a non-empty id (fail-fast at authoring time)', () => {
     expect(() => new ModelCapability('   ')).toThrow(ConfigurationError)
   })
@@ -132,7 +132,7 @@ describe('Concrete capabilities (M52 T0.2)', () => {
   })
 })
 
-describe('Registry + Preset (M52 T0.3)', () => {
+describe('Registry + Preset', () => {
   it('resolves by name — the seam that unlocks FILE-BASED authoring', () => {
     const reg = new CapabilityRegistry()
       .register('model', (id) => new ModelCapability(id as string))
@@ -174,7 +174,7 @@ describe('Registry + Preset (M52 T0.3)', () => {
  * Regressions from the SECOND adversarial review (it attacked the fixes above and broke four of
  * six vectors). Each `it` reproduces a defect the FIXES introduced.
  */
-describe('Second-review regressions (M52)', () => {
+describe('Second-review regressions', () => {
   it('the capability list IS the authoring list — concat, matching the reference exactly', () => {
     // A dedupe was tried here (a review asked for it) and REVERTED: it made the merge path the only
     // place in this layer that diverges from the reference compiler. The faithful rule is that

@@ -19,7 +19,7 @@ afterEach(() => {
   for (const cleanup of cleanups.splice(0)) cleanup()
 })
 
-describe.skipIf(!LIVE)('tool loop detection against a real model (OC-80)', () => {
+describe.skipIf(!LIVE)('tool loop detection against a real model', () => {
   it('a real model guessing missing file names is blocked on the third guess and answers the person', { timeout: 180_000 }, async () => {
     const model = process.env.LOOPCLAW_MODEL
     const apiKey = process.env.LOOPZERO_API_KEY ?? process.env.OPENROUTER_API_KEY

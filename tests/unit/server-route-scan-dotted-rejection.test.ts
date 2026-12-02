@@ -37,7 +37,7 @@ function touch(
   writeFileSync(full, content)
 }
 
-describe('G6 T1.1 — RouterConventionError on dotted basenames', () => {
+describe('RouterConventionError on dotted basenames', () => {
   it('test_dotted_middle_param_throws: auth.[provider].login.ts triggers RouterConventionError', () => {
     touch('auth.[provider].login.ts')
     expect(() => scanServerRoutes(serverDir)).toThrow(RouterConventionError)

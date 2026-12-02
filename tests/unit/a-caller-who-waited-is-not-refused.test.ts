@@ -29,7 +29,7 @@ import {
  * happened to open it.
  */
 
-describe('a caller who waited out the window is not refused (B-261 follow-up)', () => {
+describe('a caller who waited out the window is not refused', () => {
   it('test_a_window_that_closed_long_ago_contributes_nothing', () => {
     const store = new InMemoryStore()
     const windowMs = 50

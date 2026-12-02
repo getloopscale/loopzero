@@ -57,7 +57,7 @@ const TARGETS = [
   ['aws-lambda', () => renderAwsLambdaEntry({ agents: AGENTS })],
 ] as const
 
-describe('every deploy target carries the agents fragment (B-235)', () => {
+describe('every deploy target carries the agents fragment', () => {
   for (const [name, render] of TARGETS) {
     it(`test_${name.replace(/-/g, '_')}_asks_the_aux_dispatcher`, () => {
       expect(

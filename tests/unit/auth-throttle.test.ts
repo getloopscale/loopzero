@@ -22,7 +22,7 @@ import { InMemoryStore } from '../../packages/loopzero/src/server/rate-limit/rat
 const HASH_OF_ALICE = 'h-alice-' + 'a'.repeat(32)
 const HASH_OF_BOB = 'h-bob-' + 'b'.repeat(32)
 
-describe('T6.1 — checkThrottle / recordAttempt', () => {
+describe('checkThrottle / recordAttempt', () => {
   it('first attempt is allowed with full remainingAttempts', async () => {
     const store = new InMemoryStore()
     const state = await checkThrottle({ store, identifier: HASH_OF_ALICE })

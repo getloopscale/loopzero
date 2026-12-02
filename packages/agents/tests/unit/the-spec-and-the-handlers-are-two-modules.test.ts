@@ -58,7 +58,7 @@ describe('the spec and the handlers are two modules', () => {
     }
   })
 
-  it('keeps hook-spec.ts inside its declared budget (AC-007)', () => {
+  it('keeps hook-spec.ts inside its declared budget', () => {
     const lines = readFileSync(join(HOOKS, 'hook-spec.ts'), 'utf8').split('\n').length
     expect(
       lines,
@@ -66,7 +66,7 @@ describe('the spec and the handlers are two modules', () => {
     ).toBeLessThanOrEqual(600)
   })
 
-  it('states the compaction path it cannot cover, where the events are declared (AC-005)', () => {
+  it('states the compaction path it cannot cover, where the events are declared', () => {
     // FR-004. The SDK's auto-compaction is bundle-internal, absent from every `.d.ts` and all 33
     // export subpaths, and builds its own summarizer at the call site — so no seam added here reaches
     // it. A consumer learns that from the file they are already reading, not from a handler that

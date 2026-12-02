@@ -7,7 +7,7 @@ import type { ServerResponse } from 'node:http'
  * T6.3 — sendError options-bag overload.
  * Covers PV-17 backward-compat: both call shapes (positional + bag) work.
  */
-describe('sendError overload (T6.3)', () => {
+describe('sendError overload', () => {
   function mockRes(): ServerResponse {
     const res = {
       writeHead: vi.fn().mockReturnThis(),

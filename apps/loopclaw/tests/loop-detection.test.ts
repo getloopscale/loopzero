@@ -80,7 +80,7 @@ describe('loop detection (SDK window guard)', () => {
   })
 })
 
-describe('loop detection beyond repeats (OC-80, the framework loop guard)', () => {
+describe('loop detection beyond repeats, through the framework loop guard', () => {
   /** A real SDK agent with a chat session's `minimal` profile: its tools and its plugins, as LoopClaw builds them. */
   async function chatAgentRun(steps: readonly ScriptedStep[], files: Readonly<Record<string, string>> = {}) {
     const workspace = realpathSync(mkdtempSync(join(tmpdir(), 'loopclaw-loop-')))

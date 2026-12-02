@@ -90,7 +90,7 @@ describe('generateRouteManifest', () => {
     expect(code).not.toContain('\\')
   })
 
-  it('should create safe variable names for hyphenated segments (EC-3)', () => {
+  it('should create safe variable names for hyphenated segments', () => {
     const code = generateRouteManifest(
       makeNode({
         children: [
@@ -111,7 +111,7 @@ describe('generateRouteManifest', () => {
     expect(code).toContain('export const routes')
   })
 
-  it('should generate Outlet import when layout exists (EC-1)', () => {
+  it('should generate Outlet import when layout exists', () => {
     const code = generateRouteManifest(
       makeNode({ layout: '/app/layout.tsx', page: '/app/page.tsx' }),
     )

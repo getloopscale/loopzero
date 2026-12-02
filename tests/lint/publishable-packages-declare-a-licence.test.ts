@@ -86,7 +86,7 @@ function shippedLicence(dir: string): string | null {
   return `unrecognised (${head.split('\n')[0].trim().slice(0, 40)})`
 }
 
-describe('every publishable package grants a licence to whoever installs it (#213)', () => {
+describe('every publishable package grants a licence to whoever installs it', () => {
   const expected = repositoryLicence()
   const packages = publishablePackages()
 

@@ -15,7 +15,7 @@ class MyFilter {
   catch() {}
 }
 
-describe.skipIf(!isVitest)('T2.1 — @Catch + @UseFilters decorators', () => {
+describe.skipIf(!isVitest)('@Catch + @UseFilters decorators', () => {
   it('test_catch_stores_exception_types', () => {
     @Catch(HttpException)
     class F {

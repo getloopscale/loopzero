@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { prepareLoopScaleCloudArtifacts } from '../../packages/loopzero/src/services/index.js'
 import type { ServicesManifest } from '../../packages/loopzero/src/services/index.js'
 
-describe('T3.5 — LoopScaleCloud adapter scaffolding (Wave 2 stub)', () => {
+describe('LoopScaleCloud adapter scaffolding (Wave 2 stub)', () => {
   it('null manifest returns empty services', () => {
     const out = prepareLoopScaleCloudArtifacts(null)
     expect(out.manifestVersion).toBe(1)
@@ -41,7 +41,7 @@ describe('T3.5 — LoopScaleCloud adapter scaffolding (Wave 2 stub)', () => {
     expect(out.services).toEqual(['agent', 'worker'])
   })
 
-  it('accepts a v2 manifest (project field) and reports manifestVersion 2 — issue #9', () => {
+  it('accepts a v2 manifest (project field) and reports manifestVersion 2', () => {
     // Regression for getloopscale/loopzero#9: buildManifest() emits v2 when a
     // project name is supplied, but the adapter rejected anything !== 1,
     // breaking `loopzero build --target loopscale-cloud` before any artifact.

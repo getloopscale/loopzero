@@ -27,6 +27,7 @@ import { Dot, PageHeader, Quiet, Row, Rows, Stats, Surface } from './surface.js'
 import { useTheme } from './theme.js'
 import { readToken, writeToken } from './token-store.js'
 import { cancelPairing, holdsSession, usePairing } from './browser-access.js'
+import { TalkControl } from './talk.js'
 import { WidgetView } from './widget-view.js'
 
 type ThreadMessage = UseAgentReturn['thread'][number]
@@ -454,6 +455,7 @@ function Composer({
   running,
   onStop,
   model,
+  talk,
 }: {
   readonly value: string
   readonly onValueChange: (next: string) => void
@@ -461,6 +463,8 @@ function Composer({
   readonly running: boolean
   readonly onStop: () => void
   readonly model: string | undefined
+  /** The talk control (OC-100), shown beside the send button when the server has talk mode on. */
+  readonly talk?: ReactNode
 }) {
   const { t } = useI18n()
   return (
@@ -490,6 +494,7 @@ function Composer({
         {model === undefined ? null : (
           <span className="claw-composer-model">{modelName(model)}</span>
         )}
+        {talk}
         {running ? (
           <button
             type="button"
@@ -560,6 +565,7 @@ function Chat({
       running={streaming}
       onStop={abort}
       model={model}
+      talk={<TalkControl token={token} chatId={chatId} />}
     />
   )
   if (thread.length === 0) {

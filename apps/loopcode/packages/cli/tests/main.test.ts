@@ -51,7 +51,7 @@ function topLevelStatementLines(src: string): number[] {
     .filter((n) => n > 0)
 }
 
-describe('B-026 — the bootstrap does not hide inside the import block', () => {
+describe('the bootstrap does not hide inside the import block', () => {
   it('test_no_statement_runs_between_import_declarations', () => {
     const imports = importLines(SOURCE)
     const lastImport = Math.max(...imports)
@@ -86,7 +86,7 @@ describe('B-026 — the bootstrap does not hide inside the import block', () => 
   })
 })
 
-describe('#1893 — the CLI runs the shared bootstrap', () => {
+describe('the CLI runs the shared bootstrap', () => {
   it('test_main_imports_and_calls_bootstrapSurface', () => {
     expect(SOURCE).toMatch(/import \{ bootstrapSurface \} from '@loopcode\/agent\/bootstrap'/)
     expect(SOURCE).toMatch(/bootstrapSurface\(\{/)

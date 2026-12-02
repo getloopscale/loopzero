@@ -138,7 +138,7 @@ afterEach(() => {
   h.disposed = 0
 })
 
-describe('createSdkAgentStream × onDelta token streaming (#40)', () => {
+describe('createSdkAgentStream × onDelta token streaming', () => {
   it('test_streams_incremental_deltas — onDelta deltas stream, complete-assistant text deduped', async () => {
     const out = await drain(
       ['Hel', 'lo'],
@@ -231,7 +231,7 @@ const tcCompleted = (callId: string, name: string, result: unknown) => ({
 })
 const td = (text: string) => ({ type: 'text-delta', text })
 
-describe('createSdkAgentStream × chronological ordering (#44)', () => {
+describe('createSdkAgentStream × chronological ordering', () => {
   it('test_stream_emits_events_in_chronological_arrival_order', async () => {
     const out = await drainUpdates(
       [
@@ -320,7 +320,7 @@ describe('createSdkAgentStream × chronological ordering (#44)', () => {
   // It stays because it is the POST-CONDITION that was missing in writing. The fix stopped depending
   // on "the error happens to be last" and started guaranteeing it; the test pins the guarantee so a
   // future path that emits after the error cannot break it silently.
-  it('test_stream_always_ends_on_a_terminal_frame (#142)', async () => {
+  it('test_stream_always_ends_on_a_terminal_frame', async () => {
     const withError = await drainUpdates(
       [],
       [{ type: 'status', agent_id: 'a', run_id: 'r', status: 'ERROR', message: 'run failed' }],
@@ -410,7 +410,7 @@ describe('createSdkAgentStream × chronological ordering (#44)', () => {
   // namespaces — `onDelta` brings the SDK's `callId`, `run.stream()` brings the `ToolUseBlock.id`,
   // which is the provider's `modelCallId`. The dedup registered one and looked up the other, so the
   // same call rendered TWICE (the duplicate card #47 was chasing).
-  it('test_tool_events_deduped_across_MISMATCHED_id_namespaces (#138)', async () => {
+  it('test_tool_events_deduped_across_MISMATCHED_id_namespaces', async () => {
     const out = await drainUpdates(
       // onDelta: callId do SDK = 'c1', modelCallId = 'm-c1'
       [tcStarted('c1', 'glob', { p: '*' }), tcCompleted('c1', 'glob', { files: ['a'] })],
@@ -445,7 +445,7 @@ describe('createSdkAgentStream × chronological ordering (#44)', () => {
   // it defeated dedup by construction. Worse: it looked like a real id to a reader. Two calls with no
   // id must keep appearing (fail-loud > silent suppression), but the id must not fake an identity
   // that does not exist.
-  it('test_missing_call_id_does_not_fabricate_a_timestamp_id (#138)', async () => {
+  it('test_missing_call_id_does_not_fabricate_a_timestamp_id', async () => {
     const out = await drainUpdates(
       [],
       [
@@ -557,7 +557,7 @@ describe('createSdkAgentStream × chronological ordering (#44)', () => {
     expect(h.disposed, 'the agent was not disposed after a rejected send').toBeGreaterThanOrEqual(1)
   })
 
-  it('test_adapter_emits_tool_call_with_populated_input — run.stream tool_call surfaces msg.args (loopzero#58)', async () => {
+  it('test_adapter_emits_tool_call_with_populated_input — run.stream tool_call surfaces msg.args', async () => {
     // loopzero#58 end-to-end: a running tool_call SDKMessage carrying real `args` must reach the
     // consumer with `input` populated (was `{}` because the bridge read msg.input/arguments).
     const out = await drain(
@@ -593,7 +593,7 @@ describe('createSdkAgentStream × chronological ordering (#44)', () => {
     expect(out.some((e) => e.type === 'tool_result' && e.callId === 'c1')).toBe(true)
   })
 
-  it('test_adapter_running_tool_call_without_args_is_empty_no_throw (loopzero#58 negative)', async () => {
+  it('test_adapter_running_tool_call_without_args_is_empty_no_throw', async () => {
     const out = await drain(
       [],
       [

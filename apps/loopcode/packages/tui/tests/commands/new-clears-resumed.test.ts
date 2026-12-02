@@ -36,7 +36,7 @@ function run(kind: 'new' | 'clear' | 'toggleHelp'): boolean[] {
   return seen
 }
 
-describe('#70 — a fresh conversation stops claiming to be a continuation', () => {
+describe('a fresh conversation stops claiming to be a continuation', () => {
   it('test_new_clears_the_resumed_flag', () => {
     expect(run('new'), 'the greeting still says the session was resumed').toEqual([false])
   })

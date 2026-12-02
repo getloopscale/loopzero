@@ -24,7 +24,7 @@ import type { RateLimitStore } from '../../packages/loopzero/src/server/rate-lim
  * The first test is the one that matters, and it asserts a property of the BUILD rather than of the
  * code: this file sits under a `tsconfig` include pattern. Everything else here rests on it.
  */
-describe('the rate-limit entry is a real file (B-262, T1.2)', () => {
+describe('the rate-limit entry is a real file', () => {
   it('test_the_entry_file_is_covered_by_the_typecheck', () => {
     // Read the include patterns rather than trusting that they cover this path. A file moved out
     // from under them would keep every other test in this file green while silently undoing the

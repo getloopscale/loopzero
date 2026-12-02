@@ -58,7 +58,7 @@ describe('the lexicon these tests measure against is actually loaded', () => {
   })
 })
 
-describe('T0.1 — a Portuguese filename is a violation', () => {
+describe('a Portuguese filename is a violation', () => {
   it('test_a_portuguese_filename_is_flagged', () => {
     // The gap this closes: `hooks-para-membro.ts` shipped for months and was found by a human
     // reading the tree, not by any detector. Every detector reads file CONTENTS; a path is
@@ -87,7 +87,7 @@ describe('T0.1 — a Portuguese filename is a violation', () => {
   })
 })
 
-describe('T0.1 / M4 — KNOWN_PORTUGUESE matches whole words only', () => {
+describe('KNOWN_PORTUGUESE matches whole words only', () => {
   it('test_the_portuguese_singular_is_flagged', () => {
     // `índice` — present in no installed lexicon and matching no suffix rule, which is why it
     // survived in hooks.ts after the package was declared clean.
@@ -146,7 +146,7 @@ describe('T0.1 / M4 — KNOWN_PORTUGUESE matches whole words only', () => {
   })
 })
 
-describe('T0.1 — the lexicon test decides by dictionary, not by a word list', () => {
+describe('the lexicon test decides by dictionary, not by a word list', () => {
   it('test_a_portuguese_word_absent_from_english_is_flagged', () => {
     expect(isPortuguese('padrao')).toBe(true)
     expect(isPortuguese('endurecendo')).toBe(true)
@@ -165,7 +165,7 @@ describe('T0.1 — the lexicon test decides by dictionary, not by a word list', 
   })
 })
 
-describe('T0.1 — identifiers are split before they are judged', () => {
+describe('identifiers are split before they are judged', () => {
   it('test_camel_case_is_split_into_words', () => {
     expect([...wordParts('varrerMarkdownComGuardas')]).toEqual([
       'varrer',
@@ -217,7 +217,7 @@ describe('Detector 6 — Portuguese PROSE in a comment, but not a Portuguese QUO
   })
 })
 
-describe('B-065 — the detector looks at every module extension the repos use', () => {
+describe('the detector looks at every module extension the repos use', () => {
   it('test_mts_and_cts_are_scanned', () => {
     // The hole this closes was not hypothetical: two Portuguese EXPORTS lived in a `.mts` file in
     // the framework and this detector reported clean on every run until a manual grep found them.
@@ -247,7 +247,7 @@ describe('B-065 — the detector looks at every module extension the repos use',
  * B-083's blind spot in another hat. Renaming the sixteen without this leaves the seventeenth to
  * be found by eye, which is how they lasted this long.
  */
-describe('B-084 — the Portuguese possessive construction', () => {
+describe('the Portuguese possessive construction', () => {
   it('test_flags_the_construction_in_both_casings', () => {
     for (const name of [
       'pluginDeHooks',

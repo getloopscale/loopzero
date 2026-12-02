@@ -25,7 +25,7 @@ const NODE_SERVICE = {
   passSetCookie: false,
 }
 
-describe('T2.1 — services Vite proxy builder', () => {
+describe('services Vite proxy builder', () => {
   it('empty services produces empty proxy map', () => {
     const result = buildServicesProxyConfig({})
     expect(result).toEqual({})

@@ -43,7 +43,7 @@ function walk(tree: Record<string, Dirent[]>): string[] {
   return seen
 }
 
-describe('walkSourceFiles imposes its own order (B-004)', () => {
+describe('walkSourceFiles imposes its own order', () => {
   it('test_files_are_emitted_in_code_unit_order_whatever_the_reader_returns', () => {
     const names = walk({
       '/root': [

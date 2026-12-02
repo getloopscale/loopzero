@@ -124,7 +124,7 @@ describe('handleCsrfReadiness — POST /reset', () => {
     expect(store.summary().totalEvents).toBe(1)
   })
 
-  it('Given cross-origin (EC-15), When POST /reset, Then 403 + store unchanged', async () => {
+  it('Given cross-origin, When POST /reset, Then 403 + store unchanged', async () => {
     const store = new CsrfReadinessStore()
     store.record({ method: 'POST', path: '/api/x', reason: 'r' })
     const req = makeReq({

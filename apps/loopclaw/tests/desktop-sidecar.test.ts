@@ -84,7 +84,7 @@ async function closedPort(): Promise<number> {
   });
 }
 
-describe("loopclaw-desktop-sidecar (T4.1)", { timeout: 30_000 }, () => {
+describe("loopclaw-desktop-sidecar", { timeout: 30_000 }, () => {
   it("the sidecar writes the turn as UI message chunk lines and exits 0", async () => {
     const { port, agents } = await startInstance({ frames: [assistant("Hello"), finished()], deltas: ["Hel", "lo"] });
     const run = sidecar("hi there", { LOOPCLAW_PORT: String(port) });

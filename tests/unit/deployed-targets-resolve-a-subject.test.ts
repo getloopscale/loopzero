@@ -18,7 +18,7 @@ import { deployedAgentsFragment } from '../../packages/loopzero/src/adapters/dep
 
 const AGENTS = [{ filePath: 'agents/chat.js', agentPath: '/api/agents/chat', name: 'chat' }]
 
-describe('a deploy target resolves a subject (B-185 T1.3)', () => {
+describe('a deploy target resolves a subject', () => {
   it('test_a_filesystem_target_resolves_a_subject_without_baking', () => {
     const fragment = deployedAgentsFragment(
       { kind: 'scan', projectRoot: 'cwd', loadModule: 'loadModule', serverDir: 'serverDir' },

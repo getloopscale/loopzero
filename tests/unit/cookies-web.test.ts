@@ -95,7 +95,7 @@ describe('getCookieFromRequest (T5a.2 Phase B slice 6/6 — Web shape)', () => {
     expect(getCookieFromRequest(request, 'b')).toBe('2')
   })
 
-  it('returns undefined for cookies with malformed percent-encoding (CR-009 safety)', () => {
+  it('returns undefined for cookies with malformed percent-encoding', () => {
     // CR-009 regex catches `%[non-hex]` (e.g. `%G1`) AND `%[hex]$` (single
     // hex char at end). A bare `%` at end is NOT caught — that mirrors the
     // legacy IncomingMessage getCookie behavior; the regex is documented

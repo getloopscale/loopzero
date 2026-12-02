@@ -29,7 +29,7 @@ test('test fixes select tests alone; mixed and unknown paths retain their owners
   assert.deepEqual(names([]), [])
 })
 
-test('real B-429 test-only fix selects only test auditor, reserves before invocation and skips unchanged head', () => {
+test('a real test-only fix selects only test auditor, reserves before invocation and skips unchanged head', () => {
   const dir = mkdtempSync(join(tmpdir(), 'review-auditors-'))
   const statePath = join(dir, 'item.json')
   try {
@@ -90,7 +90,7 @@ test('failed invocations keep their reservation and do not advance the successfu
   }
 })
 
-test('a completed prior pass is followed by only the B-429 fix domain, not the original auditor set', () => {
+test('a completed prior pass is followed by only the fix domain, not the original auditor set', () => {
   const dir = mkdtempSync(join(tmpdir(), 'review-auditors-'))
   const statePath = join(dir, 'item.json')
   try {

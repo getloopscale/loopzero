@@ -47,7 +47,7 @@ async function drain(gen: AsyncGenerator<StreamEvent, unknown>): Promise<void> {
   while (!r.done) r = await gen.next()
 }
 
-describe('M9 — guardrails wired into AgentRunner.stream (input boundary)', () => {
+describe('guardrails wired into AgentRunner.stream (input boundary)', () => {
   it('BLOCKS an injection before the SDK stream factory is ever called', async () => {
     const { factory, seen } = recordingFactory()
     const runner = makeRunner([promptInjectionDetector()])

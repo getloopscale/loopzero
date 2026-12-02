@@ -29,7 +29,7 @@ import type { RateLimitStore } from '../../packages/loopzero/src/server/rate-lim
  * `docs/api/rate-limit-subpath-surface.md` excludes types from its verdicts by design, so the field
  * is additive with no surface decision to make.
  */
-describe('a window boundary does not double the limit (B-261)', () => {
+describe('a window boundary does not double the limit', () => {
   it('test_the_total_admitted_across_a_boundary_stays_within_the_budget', async () => {
     // The measurement that defines the item. Before the fix this admitted 10 of a nominal 5.
     const store = new InMemoryStore()

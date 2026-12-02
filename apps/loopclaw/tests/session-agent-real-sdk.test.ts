@@ -93,7 +93,7 @@ async function realSessions(): Promise<{ server: HeldServer; sessions: ControlSe
   return { server, sessions };
 }
 
-describe("the real SDK agent on a control session (T2.4)", () => {
+describe("the real SDK agent on a control session", () => {
   it("an interrupt aborts the held model request within 2000 ms", async () => {
     const { server, sessions } = await realSessions();
     const me = {};

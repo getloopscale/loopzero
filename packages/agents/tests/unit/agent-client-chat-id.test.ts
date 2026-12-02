@@ -21,7 +21,7 @@ const inertTransport = (): unknown => ({
   sendMessages: () => Promise.resolve(new ReadableStream({ start: (c) => c.close() })),
 })
 
-describe('a conversation can be resumed across a reload (B-015)', () => {
+describe('a conversation can be resumed across a reload', () => {
   it('test_the_drawn_id_is_readable', () => {
     const client = new AgentClient(inertTransport() as never)
 

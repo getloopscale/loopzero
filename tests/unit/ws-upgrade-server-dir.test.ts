@@ -36,7 +36,7 @@ function fakeViteServer(): { httpServer: { on: ReturnType<typeof vi.fn> } } {
   return { httpServer: { on: vi.fn() } }
 }
 
-describe('setupWsUpgrade honours the configured serverDir (#95)', () => {
+describe('setupWsUpgrade honours the configured serverDir', () => {
   it('attaches the upgrade handler when the ws routes live in the configured serverDir', async () => {
     const { serverDir } = projectWithBackendIn('core')
     const server = fakeViteServer()

@@ -36,7 +36,7 @@ function sse(text: string): string {
   return chunk({ role: 'assistant', content: text }, null) + chunk({}, 'stop') + 'data: [DONE]\n\n'
 }
 
-describe('standing orders (#1614)', () => {
+describe('standing orders', () => {
   it('adds, lists and removes orders', () => {
     const ws = mkdtempSync(join(tmpdir(), 'orders-'))
     cleanups.push(() => rmSync(ws, { recursive: true, force: true }))

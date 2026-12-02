@@ -7,7 +7,7 @@ import {
   type StorageConfig,
 } from '../../packages/loopzero/src/config/schema.js'
 
-describe('T1.1 — storageSchema (ADR-0007 D4)', () => {
+describe('storageSchema', () => {
   it('accepts a fully populated valid config (happy path)', () => {
     const result = storageSchema.safeParse({
       servers: {
@@ -66,7 +66,7 @@ describe('T1.1 — storageSchema (ADR-0007 D4)', () => {
     expect(sample.servers).toBeDefined()
   })
 
-  it('[EC-1] rejects unknown keys, so a typo or a foreign format fails at startup', () => {
+  it('rejects unknown keys, so a typo or a foreign format fails at startup', () => {
     // It used to strip them: `databasees` (typo) and the `postgres: [{ url }]` shape the scaffolded
     // skill taught both parsed as `{}`, and `loopzero start` booted with no storage (#1023).
     const result = storageSchema.safeParse({
@@ -79,7 +79,7 @@ describe('T1.1 — storageSchema (ADR-0007 D4)', () => {
     }
   })
 
-  it('[EC-2] schema accepts dangling server reference — validation deferred to usePostgres()', () => {
+  it('schema accepts dangling server reference — validation deferred to usePostgres()', () => {
     // Documents intentional deferral — `databases.X.server='ghost'` is fine
     // at parse time. StorageManager.usePostgres('X') throws actionable error
     // on first call.

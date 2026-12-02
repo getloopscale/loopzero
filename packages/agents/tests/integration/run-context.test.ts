@@ -76,7 +76,7 @@ async function drain(stream: AsyncIterable<unknown>): Promise<void> {
   }
 }
 
-describe('M7 run-context reaches tool handlers (injected by loopzero adapter)', () => {
+describe('run-context reaches tool handlers (injected by loopzero adapter)', () => {
   beforeEach(() => {
     h.handlerContext = undefined
     h.handlerCalled = false

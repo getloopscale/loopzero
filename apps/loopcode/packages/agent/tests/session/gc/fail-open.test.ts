@@ -41,7 +41,7 @@ function options(overrides: Partial<Parameters<typeof planSessionGCAllProjects>[
   } as Parameters<typeof planSessionGCAllProjects>[0]
 }
 
-describe('B-020 — retention and age apply to the projects the collector deletes from', () => {
+describe('retention and age apply to the projects the collector deletes from', () => {
   it('test_a_transcript_with_an_unknown_mtime_is_not_collectable', async () => {
     // mtime 0 made a real transcript ~20 000 days old, clearing every window, AND sorted it last so
     // the keepLast slice could not reach it. An entry whose age cannot be computed has no age to
@@ -97,7 +97,7 @@ describe('B-020 — retention and age apply to the projects the collector delete
   })
 })
 
-describe('B-020 — a run that could not look does not report an empty result', () => {
+describe('a run that could not look does not report an empty result', () => {
   it('test_a_failed_projects_listing_is_reported_as_an_error', async () => {
     // `listProjects()` throwing returned an EMPTY plan with an EMPTY error list, and the renderer
     // prints "nothing to collect" for exactly that shape. "I found nothing" and "I could not look"
@@ -119,7 +119,7 @@ describe('B-020 — a run that could not look does not report an empty result', 
   })
 })
 
-describe('B-020 — the cursor guard refuses a truncated protection set', () => {
+describe('the cursor guard refuses a truncated protection set', () => {
   it('test_a_listing_that_returns_a_cursor_is_refused_not_truncated', async () => {
     // The default listing cannot reach this: `loopzero-agents` narrows `Agent.list` to a
     // non-paginated overload returning `Omit<ListResult, 'nextCursor'>`, so there is no cursor to
@@ -138,7 +138,7 @@ describe('B-020 — the cursor guard refuses a truncated protection set', () => 
   })
 })
 
-describe('B-020 — a DEAD project does not consult state that belongs to a live cwd', () => {
+describe('a DEAD project does not consult state that belongs to a live cwd', () => {
   it('test_a_DEAD_project_reads_neither_the_registry_nor_the_pointer', async () => {
     const listRegistry = vi.fn(async () => [])
     const readPointer = vi.fn(() => 'sess-old')

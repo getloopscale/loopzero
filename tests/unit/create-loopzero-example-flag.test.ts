@@ -42,7 +42,7 @@ describe('create-loopzero --example passes the URL as an argument, never through
   })
 })
 
-describe('create-loopzero --example (loopzero#315)', () => {
+describe('create-loopzero --example', () => {
   it('rejects a bare example name instead of cloning from a registry that does not exist', () => {
     expect(() => cloneExample('blog', '/tmp/loopzero-315-should-not-be-created')).toThrow(
       /full GitHub URL/i,

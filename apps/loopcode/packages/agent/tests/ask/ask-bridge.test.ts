@@ -60,7 +60,7 @@ function withSurface(): ReturnType<typeof vi.fn> {
   return notify
 }
 
-describe('B-004 — abandoning a question settles its promise', () => {
+describe('abandoning a question settles its promise', () => {
   it('test_abandon_rejects_the_pending_question', async () => {
     withSurface()
     const answer = ask('which file?', 'abandon-1')
@@ -156,7 +156,7 @@ describe('the thread → id translation is what this module is now', () => {
   })
 })
 
-describe('B-004 — the concurrent-question error is reachable and readable', () => {
+describe('the concurrent-question error is reachable and readable', () => {
   it('test_the_error_message_is_in_english', () => {
     // The SDK's built-in question tool only catches `err.message === "timeout"` and rethrows the
     // rest, so this error escapes the handler either way — that half is an upstream gap. What is

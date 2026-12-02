@@ -30,7 +30,7 @@ function extractWrapSequence(generatedJs: string): string[] {
   return calls.map((m) => m[1]!)
 }
 
-describe('T1.4 — SSR and CSR React trees mirror each other', () => {
+describe('SSR and CSR React trees mirror each other', () => {
   it('with loopZeroUI enabled: server tree wraps StaticRouterProvider in LoopZeroUIProvider + Suspense', () => {
     const server = generateEntryServer({ loopZeroUI: { theme: 'loopscale' } })
     const seq = extractWrapSequence(server)

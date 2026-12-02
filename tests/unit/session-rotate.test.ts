@@ -47,7 +47,7 @@ function extractCookieValue(res: ServerResponse, name: string): string | undefin
   return undefined
 }
 
-describe('T3.3 — rotateSession', () => {
+describe('rotateSession', () => {
   it('preserves session data', async () => {
     const sm = createSessionManager<TS>({ secret: SECRET })
     const r1 = createMockRes()

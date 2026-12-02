@@ -21,7 +21,7 @@ function event(sender: string, channel: { id: string; type: string } = { id: 'dm
   return { id: 'm', platform: 'matrix', sender: { id: sender }, channel, text: 'hi', receivedAt: 0, matrix: { raw: null } } as unknown as MessageEvent
 }
 
-describe('per-agent settings (OC-81)', () => {
+describe('per-agent settings', () => {
   const base = { LOOPCLAW_MODEL: 'openrouter/google/gemini-2.5-flash-lite', OPENROUTER_API_KEY: 'k', LOOPCLAW_AGENTS: 'work=/w/work' }
 
   it('reads each agent its own model and tool profile', () => {

@@ -37,7 +37,7 @@ const cron = (name: string, schedule: string): CronManifestEntry => ({
 
 // ──────────────────────── Vercel ────────────────────────
 
-describe('Vercel cron translator (T1.5 + EC-105)', () => {
+describe('Vercel cron translator', () => {
   it('emits crons[] in vercel.json when file does not exist', () => {
     const vercelJson = join(root, 'vercel.json')
     translateCronToVercel(vercelJson, [cron('foo', '0 9 * * *')])
@@ -96,7 +96,7 @@ describe('Vercel cron translator (T1.5 + EC-105)', () => {
 
 // ──────────────────────── Cloudflare ────────────────────────
 
-describe('Cloudflare cron translator (T1.5 + EC-105)', () => {
+describe('Cloudflare cron translator', () => {
   it('emits [triggers] crons array when file does not exist', () => {
     const wrangler = join(root, 'wrangler.toml')
     translateCronToCloudflare(wrangler, [cron('foo', '0 9 * * *'), cron('bar', '*/15 * * * *')])
@@ -147,7 +147,7 @@ crons = ["* * * * *"]
 
 // ──────────────────────── AWS Lambda ────────────────────────
 
-describe('AWS Lambda cron translator (T1.5 + EC-105)', () => {
+describe('AWS Lambda cron translator', () => {
   it('inserts ? in DOW when DOM is *', () => {
     const yml = join(root, 'serverless.yml')
     translateCronToAws(yml, [cron('foo', '0 9 * * *')])
@@ -187,7 +187,7 @@ functions:
 
 // ──────────────────────── Deno Deploy ────────────────────────
 
-describe('Deno Deploy cron translator (T1.5)', () => {
+describe('Deno Deploy cron translator', () => {
   it('emits Deno.cron registrations', () => {
     const entry = join(root, 'crons-entry.ts')
     translateCronToDeno(entry, [cron('morning', '0 9 * * *'), cron('hourly', '0 * * * *')])

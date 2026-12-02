@@ -60,7 +60,7 @@ function flatPng(side: number, [red, green, blue]: readonly [number, number, num
 }
 
 describe.skipIf(!LIVE || !MATTERMOST)('a picture sent on Mattermost', () => {
-  it('a real model names the colour of a picture a person posted, for OC-104', { timeout: 240_000 }, async () => {
+  it('a real model names the colour of a picture a person posted', { timeout: 240_000 }, async () => {
     const env = process.env as Record<string, string>
     const base = env[`${P}BASE_URL`]!.replace(/\/$/, '')
     const api = async <T>(token: string, path: string, init: RequestInit = {}): Promise<T> => {

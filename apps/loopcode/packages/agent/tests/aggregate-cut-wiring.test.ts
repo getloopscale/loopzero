@@ -84,7 +84,7 @@ async function wiredFor(cwd: string, appendInstructions = ''): Promise<WiredCapa
   return seen
 }
 
-describe('B-173 — the aggregate cut travels from the composer to the record', () => {
+describe('the aggregate cut travels from the composer to the record', () => {
   test('a rule corpus over the aggregate ceiling is reported as cut', async () => {
     // The loader's own ceiling caps the rules near 60,000 SOURCE chars, so rules alone never
     // reach the 96,000 aggregate. A surface document pushes the composed persona past it, and

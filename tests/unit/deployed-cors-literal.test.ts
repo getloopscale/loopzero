@@ -47,7 +47,7 @@ async function evaluated(literal: string): Promise<Record<string, unknown> | und
 
 const BASE = { credentials: false, maxAge: 600 } as const
 
-describe('the deployed entry carries the configured CORS (#409)', () => {
+describe('the deployed entry carries the configured CORS', () => {
   it('emits nothing to configure when the app declared no cors block', async () => {
     expect(await evaluated(renderDeployedCorsLiteral(undefined, 'vercel'))).toBeUndefined()
   })

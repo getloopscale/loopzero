@@ -89,7 +89,7 @@ async function mount(client: ControlClient, session = "owner") {
 
 const quick: FakeTurn = { frames: [assistant("ok"), finished()] };
 
-describe("loopclaw-tui (T4.2)", () => {
+describe("loopclaw-tui", () => {
   it("a multiline draft is sent as one message", async () => {
     const instance = await startInstance(() => quick);
     const tui = await renderTui(instance);
@@ -366,7 +366,7 @@ function tuiProcess(port: number): { child: ChildProcess; output: () => string; 
   return { child, output: () => out, exited };
 }
 
-describe("loopclaw-tui entry (T4.2)", { timeout: 40_000 }, () => {
+describe("loopclaw-tui entry", { timeout: 40_000 }, () => {
   it("the TUI's stdout and stderr hold neither the token nor the model key", async () => {
     const leak = `refused ${TOKEN} with ${MODEL_KEY}`;
     const instance = await startInstance(() => ({ frames: [{ type: "status", status: "ERROR", message: leak }], result: { status: "error" } }));

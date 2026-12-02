@@ -24,7 +24,7 @@ import { ConfigurationError } from '../../src/errors.js'
  * they place the value the decorator pipeline places; the two that carry behavior are checked
  * against the DECORATOR path itself, because behavior is where a migration actually breaks.
  */
-describe('waist-bound capabilities (M53 § A)', () => {
+describe('waist-bound capabilities', () => {
   it('each pure-data capability places its field, and only its field', () => {
     const cases = [
       [new MemoryCapability({ provider: 'mem0' } as never), 'memory'],

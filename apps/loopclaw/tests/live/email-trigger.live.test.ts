@@ -211,7 +211,7 @@ const runsWith = (runs: readonly ReaderRun[], token: string): ReaderRun[] => run
 
 const token = (label: string): string => `${label}-${randomBytes(4).toString('hex')}`
 
-describe.skipIf(!LIVE || IMAP_HOST === '')('the e-mail trigger against a real IMAP server and a real model (OC-17)', () => {
+describe.skipIf(!LIVE || IMAP_HOST === '')('the e-mail trigger against a real IMAP server and a real model', () => {
   let proxy: SeverableTcpProxy
 
   beforeAll(async () => {

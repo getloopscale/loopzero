@@ -34,7 +34,7 @@ afterEach(() => {
   rmSync(dir, { recursive: true, force: true })
 })
 
-describe('B-033 — the trust posture comes from the environment it was given', () => {
+describe('the trust posture comes from the environment it was given', () => {
   it('test_an_untrusted_directory_is_untrusted_with_an_empty_environment', () => {
     // Anti-vacuity floor: answering "trusted" always would satisfy the assertion below.
     expect(resolveTrustPosture(dir, store, {}).level).toBe('untrusted')

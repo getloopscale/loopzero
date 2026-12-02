@@ -50,7 +50,7 @@ function req(url: string, method = 'GET', body?: unknown): CountingRequestSource
 }
 
 describe('the agent aux dispatcher — production parity for card/mcp/list-approvals', () => {
-  it('M15 — serves the agent card at /.well-known/<name>/agent-card.json', async () => {
+  it('serves the agent card at /.well-known/<name>/agent-card.json', async () => {
     const path = '/.well-known/support/agent-card.json'
     const res = await dispatchAuxRoute(req(path), path, deps)
     expect(res).not.toBeNull()
@@ -60,7 +60,7 @@ describe('the agent aux dispatcher — production parity for card/mcp/list-appro
     expect(card.url).toContain('https://app.example')
   })
 
-  it('M16 — serves the MCP JSON-RPC endpoint at /api/agents/<name>/mcp', async () => {
+  it('serves the MCP JSON-RPC endpoint at /api/agents/<name>/mcp', async () => {
     const path = '/api/agents/support/mcp'
     const res = await dispatchAuxRoute(
       req(path, 'POST', { jsonrpc: '2.0', id: 1, method: 'initialize' }),
@@ -91,7 +91,7 @@ describe('the agent aux dispatcher — production parity for card/mcp/list-appro
     expect(((await batch!.json()) as { error: { code: number } }).error.code).toBe(-32600)
   })
 
-  it('M14 — serves the pending-approvals listing at /api/agents/<name>/approvals', async () => {
+  it('serves the pending-approvals listing at /api/agents/<name>/approvals', async () => {
     const path = '/api/agents/support/approvals'
     const res = await dispatchAuxRoute(req(path), path, deps)
     expect(res).not.toBeNull()
@@ -127,7 +127,7 @@ describe('the agent aux dispatcher — production parity for card/mcp/list-appro
  */
 import { defineAppResource } from '../../packages/loopzero/src/server/agent/mcp-app-resources.js'
 
-describe('the agent aux dispatcher — M30 per-agent appResources wiring', () => {
+describe('the agent aux dispatcher — per-agent appResources wiring', () => {
   const withResources = {
     agents: [{ name: 'ui', filePath: '/agents/ui.ts', agentPath: '/api/agents/ui' } as AgentNode],
     loadModule: async () => ({

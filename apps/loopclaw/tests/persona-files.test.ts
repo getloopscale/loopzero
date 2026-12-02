@@ -72,7 +72,7 @@ describe('the /control agent', () => {
     return prompt
   }
 
-  it('opens with the persona files of the workspace, after its own prompt (OC-55)', async () => {
+  it('opens with the persona files of the workspace, after its own prompt', async () => {
     const dir = workspace()
     writeFileSync(join(dir, 'SOUL.md'), 'Be terse.')
     writeFileSync(join(dir, 'USER.md'), 'The user is Ada.')

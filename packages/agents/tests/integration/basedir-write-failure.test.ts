@@ -23,7 +23,7 @@ import { createSdkAgentStream } from '../../src/bridge/sdk-adapter.js'
 import { AgentBuilder } from '../../src/bridge/agent-builder.js'
 import { compileAgentDefinition } from '../../src/bridge/define-agent.js'
 
-describe('EC-3 — an unwritable transcript baseDir surfaces a typed error, never swallowed', () => {
+describe('an unwritable transcript baseDir surfaces a typed error, never swallowed', () => {
   it('test_transcript_write_surfaces_typed_error_when_baseDir_unwritable', async () => {
     const compiled = compileAgentDefinition(AgentBuilder.create().model('m').build())
     const events: Array<{ type: string; code?: string; message?: string }> = []

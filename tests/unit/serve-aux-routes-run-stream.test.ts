@@ -51,7 +51,7 @@ async function readAll(res: Response): Promise<string> {
   return out
 }
 
-describe('the agent aux dispatcher — M37 durable run-stream reconnect', () => {
+describe('the agent aux dispatcher — durable run-stream reconnect', () => {
   it('reconnects a completed run through the dispatcher + shared singleton cache', async () => {
     const cache = getRunEventCache() // the SAME singleton mountAgent uses
     const runId = 'run-e2e-1'

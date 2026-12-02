@@ -43,7 +43,7 @@ function loadWorkflows(): WorkflowFile[] {
   return out
 }
 
-describe('CI workflows — native bindings rebuild step (T4.2, EC-5)', () => {
+describe('CI workflows — native bindings rebuild step', () => {
   it('discovers at least 2 workflow files', () => {
     expect(loadWorkflows().length).toBeGreaterThanOrEqual(2)
   })

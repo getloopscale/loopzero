@@ -41,7 +41,7 @@ describe('defineRoute type inference', () => {
     expectTypeOf(route.handler).toBeFunction()
   })
 
-  it('should accept handler returning void (EC-5)', () => {
+  it('should accept handler returning void', () => {
     defineRoute({
       handler: () => {
         // void return

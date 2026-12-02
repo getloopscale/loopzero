@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 
 import { validateCronSchedule } from '../../packages/loopzero/src/server/cron/cron-validate.js'
 
-describe('validateCronSchedule (T1.1) — 5-field UTC strict (ADR-0004)', () => {
+describe('validateCronSchedule — 5-field UTC strict', () => {
   it('accepts a standard 5-field schedule', () => {
     expect(() => validateCronSchedule('0 9 * * *')).not.toThrow()
   })

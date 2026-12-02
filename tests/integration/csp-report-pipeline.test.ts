@@ -42,7 +42,7 @@ function makeRes(): ServerResponse {
   } as unknown as ServerResponse
 }
 
-describe('T5.1 — CSP report pipeline (end-to-end)', () => {
+describe('CSP report pipeline (end-to-end)', () => {
   it('legacy report reaches audit + devtools + user hook', async () => {
     const audit = vi.fn()
     const onCspViolation = vi.fn()

@@ -48,7 +48,7 @@ function shape(node: { path: string; children: { path: string }[] }): string[] {
   return [node.path, ...node.children.flatMap((c) => shape(c as never))]
 }
 
-describe('scanRoutes is deterministic (getloopscale/loopzero#346)', () => {
+describe('scanRoutes is deterministic', () => {
   it('produces the same child order regardless of the order readdirSync returns entries', () => {
     const appDir = buildTree()
 

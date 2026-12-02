@@ -25,7 +25,7 @@ const input = (over: Partial<Parameters<typeof wiredCapabilities>[0]> = {}) => (
   ...over,
 })
 
-describe('B-069/B-070/B-071 — wiredCapabilities', () => {
+describe('wiredCapabilities', () => {
   it('test_reports_what_was_handed_to_the_builder', () => {
     const w = wiredCapabilities(input())
     expect(w.mcp.active).toEqual(['api', 'fixtures'])
@@ -88,7 +88,7 @@ describe('B-069/B-070/B-071 — wiredCapabilities', () => {
  * The wiring half (pillar a). A record nothing publishes is dead code, and the whole point is that
  * a SURFACE can read what the build decided — so the listener is asserted against a real build.
  */
-describe('B-069/B-070/B-071 — buildChatAgent publishes the record', () => {
+describe('buildChatAgent publishes the record', () => {
   it('test_the_listener_receives_what_the_build_wired', async () => {
     const { buildChatAgent } = await import('../src/chat/chat.js')
     let seen: unknown
@@ -135,7 +135,7 @@ describe('B-069/B-070/B-071 — buildChatAgent publishes the record', () => {
 /**
  * B-076 — the sandbox mode travels in the record so the footer stops resolving config itself.
  */
-describe('B-076 — the record carries the sandbox mode', () => {
+describe('the record carries the sandbox mode', () => {
   it('test_it_reports_the_mode_the_build_was_given', () => {
     expect(wiredCapabilities(input()).sandboxMode).toBe('workspace-write')
   })

@@ -44,7 +44,7 @@ describe('compileRouteRules + resolveRouteRule', () => {
     })
   })
 
-  it('EC-5: complex glob patterns work (proves picomatch loaded at runtime)', () => {
+  it('complex glob patterns work (proves picomatch loaded at runtime)', () => {
     // If picomatch was missing, compileRouteRules would throw on import.
     // This nontrivial pattern exercises picomatch's brace + wildcard handling.
     const compiled = compileRouteRules({

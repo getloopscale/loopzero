@@ -11,7 +11,7 @@ import { ConfigurationError as SdkConfigurationError } from 'loopzero-sdk/errors
  */
 import { ConfigurationError, ModelCapability } from '../../src/index.js'
 
-describe('M61 — a single ConfigurationError across the SDK ↔ LoopZero boundary', () => {
+describe('a single ConfigurationError across the SDK ↔ LoopZero boundary', () => {
   it('the class loopzero-agents exports is identically the SDK class (not a parallel copy)', () => {
     expect(ConfigurationError).toBe(SdkConfigurationError)
   })

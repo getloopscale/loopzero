@@ -33,7 +33,7 @@ export function shapesTheModuleParameterMustRefuse(pending: Promise<AgentDefinit
   streamAgentTurnInProcess({ default: pending }, 'k', { message: 'hi' })
 }
 
-describe('agent module shape (loopzero#663)', () => {
+describe('agent module shape', () => {
   it('test_every_shape_the_runtime_accepts_still_compiles', () => {
     const definition = defineAgent({ model: 'm' })
     const compiled = { tools: [], agents: {}, stream: true }

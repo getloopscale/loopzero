@@ -15,7 +15,7 @@ beforeEach(() => {
   __resetGcDeprecationWarnedForTests()
 })
 
-describe('gcAgentRegistry tombstone (T7.1)', () => {
+describe('gcAgentRegistry tombstone', () => {
   it('test_gc_agent_registry_returns_no_op — result is {deleted:0, kept:0}', async () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const result = await gcAgentRegistry({ dir: '/does-not-exist', maxAgents: 5 })

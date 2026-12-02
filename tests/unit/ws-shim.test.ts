@@ -8,7 +8,7 @@ import {
   type WsHandler,
 } from '../../packages/loopzero/src/adapters/ws-shim.js'
 
-describe('ws-shim — Node bridge (T3.1)', () => {
+describe('ws-shim — Node bridge', () => {
   it('wraps a native Node ws into WebSocketLike and dispatches events to handler', () => {
     const calls: string[] = []
     const handler: WsHandler = {
@@ -55,7 +55,7 @@ describe('ws-shim — Node bridge (T3.1)', () => {
   })
 })
 
-describe('ws-shim — Bun bridge (T3.1)', () => {
+describe('ws-shim — Bun bridge', () => {
   it('returns a Bun.serve websocket config with open/message/close handlers', () => {
     const handler: WsHandler = {
       onOpen: vi.fn(),
@@ -68,7 +68,7 @@ describe('ws-shim — Bun bridge (T3.1)', () => {
     expect(typeof bunConfig.close).toBe('function')
   })
 
-  it('dispatches Bun ws events to handler (EC-10 ordering)', () => {
+  it('dispatches Bun ws events to handler in order', () => {
     const calls: string[] = []
     const handler: WsHandler = {
       onOpen: () => calls.push('open'),
@@ -85,7 +85,7 @@ describe('ws-shim — Bun bridge (T3.1)', () => {
   })
 })
 
-describe('ws-shim — Deno bridge (T3.1)', () => {
+describe('ws-shim — Deno bridge', () => {
   it('returns an upgrade Response with 101 status conceptually', () => {
     const handler: WsHandler = {}
     // Mock Deno.upgradeWebSocket — Node Response refuses status 101, so use plain object
@@ -105,7 +105,7 @@ describe('ws-shim — Deno bridge (T3.1)', () => {
   })
 })
 
-describe('ws-shim — Cloudflare bridge (T3.1)', () => {
+describe('ws-shim — Cloudflare bridge', () => {
   it('returns a Response with WebSocketPair (status 101)', () => {
     const handler: WsHandler = {}
     // Stub WebSocketPair as a constructor returning [client, server]

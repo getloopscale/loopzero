@@ -33,7 +33,7 @@ afterEach(() => {
   rmSync(project, { recursive: true, force: true })
 })
 
-describe('#72 — the trust store lives under the configured home', () => {
+describe('the trust store lives under the configured home', () => {
   it('test_the_store_follows_the_configured_root', () => {
     expect(trustStorePath({ LOOPZERO_HOME: join(home, '.claude') }, home)).toBe(
       join(home, '.claude', 'trusted-dirs.json'),

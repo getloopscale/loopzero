@@ -77,7 +77,7 @@ describe('the SDK pin', () => {
  * not forward it. That is a real declaration carrying a version, so it is a third number that can
  * drift from the other two — the exact defect #69 was about, one file over.
  */
-describe('#70 — the workspace package that now declares the SDK', () => {
+describe('the workspace package that now declares the SDK', () => {
   const ws = "overrides:\n  'loopzero-sdk': '5.0.0-next.4'\n"
   const root = '{"devDependencies":{"loopzero-sdk":"5.0.0-next.4"}}'
 
@@ -134,7 +134,7 @@ describe('#70 — the workspace package that now declares the SDK', () => {
  * wrong artifact while the files and the operator all believe otherwise. It was caught by a habit —
  * `readlink -f` right after a bump — and a habit is not a gate.
  */
-describe('#120 — the declared pin and the resolved tree', () => {
+describe('the declared pin and the resolved tree', () => {
   it('test_an_exact_pin_that_does_not_match_the_resolved_copy_is_reported', () => {
     const found = resolvedDisagreement(
       [{ path: 'package.json', name: 'loopzero-agents', version: '13.0.0-next.3' }],

@@ -28,7 +28,7 @@ import {
 
 const ABSENT_REF = ['rev-parse', '--verify', 'refs/heads/branch-that-does-not-exist-4f2a']
 
-describe('#29 — the diff runner reports why git refused', () => {
+describe('the diff runner reports why git refused', () => {
   it('test_the_reason_a_diff_git_call_failed_reaches_the_operator', () => {
     const lines: string[] = []
     const git = createDiffGit(10_000, (line) => lines.push(line))
@@ -50,7 +50,7 @@ describe('#29 — the diff runner reports why git refused', () => {
   })
 })
 
-describe('#30 — a retry count belongs to the turn that spent it', () => {
+describe('a retry count belongs to the turn that spent it', () => {
   const empty = (): AsyncIterable<unknown> =>
     (async function* () {
       // Nothing to yield: this test is about what happens at OPEN, not about the stream.
@@ -126,7 +126,7 @@ describe('the framework fork-if-busy path the run command uses', () => {
   })
 })
 
-describe('#2918 — driveTurn reports why a turn failed', () => {
+describe('driveTurn reports why a turn failed', () => {
   const text = [
     { type: 'text-start', id: 'a' },
     { type: 'text-delta', id: 'a', delta: 'hi' },

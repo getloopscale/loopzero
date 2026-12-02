@@ -39,7 +39,7 @@ function readJson(path: string): Record<string, unknown> {
   return JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>
 }
 
-describe('try:scaffold resolves this working tree, not npm (#420)', () => {
+describe('try:scaffold resolves this working tree, not npm', () => {
   it('rewrites every workspace package to the workspace: protocol', () => {
     const names = workspacePackageNames(ROOT)
     const manifest = readJson(TEMPLATE) as {

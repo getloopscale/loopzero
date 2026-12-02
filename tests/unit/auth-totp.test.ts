@@ -24,7 +24,7 @@ function rfcSecret(): Uint8Array {
   return new TextEncoder().encode(RFC_SECRET_ASCII)
 }
 
-describe('T6.2 — RFC 6238 Appendix B test vectors', () => {
+describe('RFC 6238 Appendix B test vectors', () => {
   it('T=59 → 94287082', async () => {
     const code = await generateTotp({ secret: rfcSecret(), digits: 8, time: 59 * 1000 })
     expect(code).toBe('94287082')
@@ -61,7 +61,7 @@ describe('T6.2 — RFC 6238 Appendix B test vectors', () => {
  * MUST throw at generation time — the function is a safety gate, not a silent
  * pass-through.
  */
-describe('T6.2 — secret entropy enforcement', () => {
+describe('secret entropy enforcement', () => {
   it('generateTotpSecret(bytes < 16) throws (RFC 6238 §3 minimum)', () => {
     expect(() => generateTotpSecret(8)).toThrow(/16/)
     expect(() => generateTotpSecret(15)).toThrow(/16/)
@@ -73,7 +73,7 @@ describe('T6.2 — secret entropy enforcement', () => {
   })
 })
 
-describe('T6.2 — generateTotp', () => {
+describe('generateTotp', () => {
   it('default digits = 6, length = 6', async () => {
     const code = await generateTotp({ secret: rfcSecret() })
     expect(code.length).toBe(6)
@@ -81,7 +81,7 @@ describe('T6.2 — generateTotp', () => {
   })
 })
 
-describe('T6.2 — verifyTotp', () => {
+describe('verifyTotp', () => {
   it('accepts current-window code', async () => {
     const secret = rfcSecret()
     const t = Date.now()
@@ -112,7 +112,7 @@ describe('T6.2 — verifyTotp', () => {
   })
 })
 
-describe('T6.2 — generateTotpSecret + totpUri', () => {
+describe('generateTotpSecret + totpUri', () => {
   it('generateTotpSecret default 20 bytes', () => {
     const s = generateTotpSecret()
     expect(s.length).toBe(20)

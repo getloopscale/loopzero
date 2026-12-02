@@ -56,7 +56,7 @@ function loggedEntries(log: { mock: { calls: unknown[][] } }): Record<string, un
 }
 
 describe.skipIf(!POSTGRES_URL || !pgModule)(
-  'pools handed to the job backend and the cron lock survive a dropped idle connection (#1037)',
+  'pools handed to the job backend and the cron lock survive a dropped idle connection',
   () => {
     const Pool = () => (pgModule!.Pool ?? pgModule!.default!.Pool)!
     let admin: RealPool

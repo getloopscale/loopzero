@@ -18,7 +18,7 @@ const MANIFESTS = [
 ]
 const EXPECTED = '>=22.12.0'
 
-describe('engines.node floor (T1.3)', () => {
+describe('engines.node floor', () => {
   for (const rel of MANIFESTS) {
     it(`test_engines_node_floor_declared_in_${rel.replace(/[/.]/g, '_')}`, () => {
       const pkg = JSON.parse(readFileSync(join(ROOT, rel), 'utf8'))

@@ -27,7 +27,7 @@ import type { LoopZeroConfig } from '../../packages/loopzero/src/config/schema.j
 const withLimit = (rateLimit: unknown): LoopZeroConfig =>
   ({ appDir: 'app', serverDir: 'server', port: 3000, rateLimit }) as unknown as LoopZeroConfig
 
-describe('bun enforces a declared rate limit (#508)', () => {
+describe('bun enforces a declared rate limit', () => {
   it('no longer refuses the build — the target declares it applies rateLimit', () => {
     expect(bunAdapter.appliesConfig).toContain('rateLimit')
     expect(() =>

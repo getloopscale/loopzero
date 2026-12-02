@@ -52,7 +52,7 @@ function walk(dir: string, out: string[] = []): string[] {
   return out
 }
 
-describe('G1 dependency DAG — loopzero-http ↛ loopzero-agents (ADR-0044 D4)', () => {
+describe('dependency DAG — loopzero-http ↛ loopzero-agents', () => {
   it('packages/http/src has ZERO static imports from loopzero-agents', () => {
     const offenders: string[] = []
     for (const file of walk(HTTP_SRC)) {

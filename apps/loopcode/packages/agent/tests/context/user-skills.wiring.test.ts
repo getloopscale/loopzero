@@ -23,7 +23,7 @@ afterEach(() => {
   else process.env.HOME = realHome
 })
 
-describe('#65 — an operator skill is wired into the agent', () => {
+describe('an operator skill is wired into the agent', () => {
   it('test_the_record_lists_a_skill_that_exists_only_in_the_operators_root', async () => {
     const home = tempRoot('user-skills-wiring-')
     const dir = join(home, '.loopzero', 'skills', 'reply-in-portuguese')

@@ -32,7 +32,7 @@ const sendOpts = (abortSignal?: AbortSignal) => ({
   abortSignal,
 })
 
-describe('InProcessTransport (M41)', () => {
+describe('InProcessTransport', () => {
   it('test_sendMessages_bridges_generator_to_readable_stream', async () => {
     const run = (_input: InProcessRunInput): AsyncGenerator<UIMessageChunk> =>
       (async function* () {

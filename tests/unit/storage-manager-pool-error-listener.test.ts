@@ -34,7 +34,7 @@ beforeEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('usePostgres keeps the process alive when the pool reports an idle-client error (#1019)', () => {
+describe('usePostgres keeps the process alive when the pool reports an idle-client error', () => {
   it('test_an_error_emitted_by_the_pool_does_not_throw', () => {
     const manager = getStorageManager()
     manager.configure(config())

@@ -55,7 +55,7 @@ function writeUnreadable(sessionId: string, ageDays = 0): string {
   return path
 }
 
-describe('an unreadable transcript is listed but never identified (loopzero#668)', () => {
+describe('an unreadable transcript is listed but never identified', () => {
   it('test_the_listing_reports_no_id_rather_than_inventing_one', async () => {
     writeUnreadable('exec-truncated')
     const [entry] = await listSessions(CWD, root)

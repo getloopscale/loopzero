@@ -54,7 +54,7 @@ function drainedRequest(headers: Record<string, string>): IncomingMessage {
 
 const RES = { setHeader: () => undefined, getHeader: () => undefined } as unknown as ServerResponse
 
-describe('agent identity reads what survives the conversion (#415)', () => {
+describe('agent identity reads what survives the conversion', () => {
   it('reaches a subject resolved from a header', async () => {
     const serverDir = projectWithContext(
       `export function createContext({ request }) {

@@ -55,7 +55,7 @@ describe('the settings precedence stack is named, ordered, and exhaustive', () =
     }
   })
 
-  it('reconciles B-026 three-level order with the full stack rather than sitting beside it', () => {
+  it('reconciles the three-level settings order with the full stack rather than sitting beside it', () => {
     // B-026 said: managed-settings.json → .claude/settings.json → defineAgent(). Those are three
     // points on THIS line, not a second line: the project file is `project-shared`, and code is
     // below every file a human can edit.

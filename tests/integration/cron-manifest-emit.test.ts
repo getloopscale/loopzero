@@ -18,7 +18,7 @@ afterEach(() => {
   rmSync(root, { recursive: true, force: true })
 })
 
-describe('cron-manifest (T1.3 + EC-106)', () => {
+describe('cron-manifest', () => {
   it('emits schemaVersion=1 + correct shape', () => {
     const path = join(root, 'crons.json')
     writeCronManifest(path, [

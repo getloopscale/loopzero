@@ -22,7 +22,7 @@ const base = {
   },
 }
 
-describe('B-081 — collectChecks', () => {
+describe('collectChecks', () => {
   it('test_a_healthy_install_has_no_failure', () => {
     // `failed` is a COUNT since the quartet moved to `loopzero-agents/doctor` — `toBe(false)`
     // would now pass on `+0` for the wrong reason, and fail on any real count.
@@ -103,7 +103,7 @@ describe('B-081 — collectChecks', () => {
   })
 })
 
-describe('B-081 — renderDiagnosis', () => {
+describe('renderDiagnosis', () => {
   it('test_a_failure_is_findable_by_eye', () => {
     // The renderer is the framework's now, so the assertion is on the PROPERTY the test is named
     // for — a failure is visible and counted — not on the glyph the local version happened to use.

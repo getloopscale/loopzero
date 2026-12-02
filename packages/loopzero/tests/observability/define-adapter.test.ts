@@ -33,7 +33,7 @@ function hookContext(requestId: string, method: string, path: string, statusCode
   }
 }
 
-describe('T30.6 — defineObservabilityAdapter() + E2E', () => {
+describe('defineObservabilityAdapter() + E2E', () => {
   it('defineObservabilityAdapter creates a valid adapter', () => {
     const adapter = defineObservabilityAdapter({
       name: 'my-backend',

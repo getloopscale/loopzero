@@ -68,7 +68,7 @@ describe('defineAgentTool', () => {
     ).toThrow(/name must match/)
   })
 
-  it('EC-6 — rejects empty-string name', () => {
+  it('rejects empty-string name', () => {
     expect(() =>
       defineAgentTool({
         name: '',
@@ -112,7 +112,7 @@ describe('defineAgentTool', () => {
     expect(tool.inputSchema).toMatchObject({ type: 'object' })
   })
 
-  it('EC-7 — handles recursive (z.lazy) schema within 1s', async () => {
+  it('handles recursive (z.lazy) schema within 1s', async () => {
     interface Self {
       children: Self[]
     }

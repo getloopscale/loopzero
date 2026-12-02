@@ -71,7 +71,7 @@ function createRoute(): ServerRouteNode {
 
 const responseSchema = z.object({ id: z.string() })
 
-describe('Node runner — config.response validation (T1.2)', () => {
+describe('Node runner — config.response validation', () => {
   it('passes a valid plain object through with 200 + body', async () => {
     const res = createMockRes()
     await executeRoute({
@@ -136,7 +136,7 @@ describe('Node runner — config.response validation (T1.2)', () => {
   })
 })
 
-describe('Web runner — config.response validation parity (T1.3)', () => {
+describe('Web runner — config.response validation parity', () => {
   function req(): Request {
     return new Request('http://localhost/api/test', { method: 'GET' })
   }

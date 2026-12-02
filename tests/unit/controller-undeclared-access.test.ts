@@ -59,7 +59,7 @@ afterAll(() => rmSync(TEST_ROOT, { recursive: true, force: true }))
 
 const emit = () => emitControllerArtifacts({ serverDir: SERVER_DIR, distDir: DIST_DIR })
 
-describe('a controller route that declares no access decision fails the build (#514)', () => {
+describe('a controller route that declares no access decision fails the build', () => {
   it('refuses a method with neither a guard nor an explicit opt-out', async () => {
     write(
       'bare',

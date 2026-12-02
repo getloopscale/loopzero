@@ -43,7 +43,7 @@ async function drain(stream: AsyncIterable<unknown>): Promise<void> {
   }
 }
 
-describe('#1960 deferral plumbing reaches the SDK', () => {
+describe('deferral plumbing reaches the SDK', () => {
   beforeEach(() => {
     h.send = undefined
     h.create = undefined

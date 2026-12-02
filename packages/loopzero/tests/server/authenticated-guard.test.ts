@@ -47,7 +47,7 @@ const withCookie = async (
   })
 }
 
-describe('Authenticated(sessions) (#574)', () => {
+describe('Authenticated(sessions)', () => {
   const sessions = createSessionManagerWeb<{ userId: string }>({ secret: SECRET })
 
   it('admits a caller carrying a valid session', async () => {
@@ -96,7 +96,7 @@ describe('Authenticated(sessions) (#574)', () => {
   })
 })
 
-describe('a broken session layer is a fault, not a denial (#574)', () => {
+describe('a broken session layer is a fault, not a denial', () => {
   it('propagates an error from getSession instead of answering false', async () => {
     // Denying is the safe direction, which is exactly why swallowing here would go unnoticed: an
     // unreachable session store or a broken secret would be reported as "not signed in" forever.

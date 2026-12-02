@@ -75,7 +75,7 @@ const INJECTED = '/injected/project'
  */
 const INJECTED_HOME = '/injected/home'
 
-describe('B-015 — an injected working directory reaches every resolution', () => {
+describe('an injected working directory reaches every resolution', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
@@ -136,7 +136,7 @@ describe('B-015 — an injected working directory reaches every resolution', () 
   })
 })
 
-describe('B-032 — the injected directory reaches the delegated team', () => {
+describe('the injected directory reaches the delegated team', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     resolveEffectiveConfig.mockReturnValue({

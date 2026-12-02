@@ -11,7 +11,7 @@ function captureWrites(): { writes: string[]; write: (s: string) => void } {
   }
 }
 
-describe('T2.3 — log merger', () => {
+describe('log merger', () => {
   it('prefixes service name in output', () => {
     const out = captureWrites()
     const merger = createLogMerger({ write: out.write })

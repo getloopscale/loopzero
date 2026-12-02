@@ -35,7 +35,7 @@ beforeEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('T3.1 — start.ts SIGTERM wiring (structural)', () => {
+describe('start.ts SIGTERM wiring (structural)', () => {
   it('boot calls configureStorageManagerFromConfig after configureAgentRegistryFromConfig', () => {
     const src = readFileSync(START_TS, 'utf8')
     expect(src).toContain('configureAgentRegistryFromConfig(config.agents?.registry)')
@@ -66,7 +66,7 @@ describe('T3.1 — start.ts SIGTERM wiring (structural)', () => {
   })
 })
 
-describe('T3.1 — shutdown sequence (functional)', () => {
+describe('shutdown sequence (functional)', () => {
   it('agent.evictAll runs BEFORE manager.dispose (happy path order)', async () => {
     const calls: string[] = []
     const fakeAgentEviction = async () => {

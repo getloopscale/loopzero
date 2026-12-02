@@ -12,7 +12,7 @@ import type {
  * T4.4 — CacheStorageAdapter ISP split.
  * Covers PV-8 + EC-14 (InMemoryCacheAdapter satisfies full union).
  */
-describe('CacheStorageAdapter ISP split (T4.4)', () => {
+describe('CacheStorageAdapter ISP split', () => {
   it('CacheStore has 5 members (4 hot methods + name)', () => {
     expectTypeOf<keyof CacheStore>().toEqualTypeOf<
       'name' | 'get' | 'set' | 'delete' | 'deleteByTag'
@@ -23,7 +23,7 @@ describe('CacheStorageAdapter ISP split (T4.4)', () => {
     expectTypeOf<keyof CacheStoreAdmin>().toEqualTypeOf<'size' | 'clear' | 'keys'>()
   })
 
-  it('EC-14 — InMemoryCacheAdapter satisfies CacheStore & CacheStoreAdmin', () => {
+  it('InMemoryCacheAdapter satisfies CacheStore & CacheStoreAdmin', () => {
     expectTypeOf<InMemoryCacheAdapter>().toExtend<CacheStore>()
     expectTypeOf<InMemoryCacheAdapter>().toExtend<CacheStoreAdmin>()
   })

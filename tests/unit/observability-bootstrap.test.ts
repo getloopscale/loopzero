@@ -27,7 +27,7 @@ beforeEach(() => {
   _resetObservabilityAdapter()
 })
 
-describe('observability wiring decision (B-010)', () => {
+describe('observability wiring decision', () => {
   it('test_the_resolved_adapter_is_reachable_to_callers_that_are_not_the_plugin', () => {
     expect(getObservabilityAdapter()).toBeUndefined()
 

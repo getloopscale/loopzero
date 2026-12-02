@@ -14,7 +14,7 @@ import {
  * Two functions with two names is the fix: the choice becomes visible at the call site instead of
  * living in whoever read the docblock.
  */
-describe('escapeHtml — HTML text content (#611)', () => {
+describe('escapeHtml — HTML text content', () => {
   it('escapes the five characters that terminate a text node or an attribute', () => {
     expect(escapeHtml(`&<>"'`)).toBe('&amp;&lt;&gt;&quot;&#39;')
   })
@@ -41,7 +41,7 @@ describe('escapeHtml — HTML text content (#611)', () => {
   })
 })
 
-describe('escapeHtmlAttribute — HTML attribute values (#611)', () => {
+describe('escapeHtmlAttribute — HTML attribute values', () => {
   it('escapes the single quote, which is what breaks out of a single-quoted attribute', () => {
     // The exact case the issue names: `href='...'` with an apostrophe in the value.
     expect(escapeHtmlAttribute(`' onerror='alert(1)`)).toBe('&#39; onerror=&#39;alert(1)')

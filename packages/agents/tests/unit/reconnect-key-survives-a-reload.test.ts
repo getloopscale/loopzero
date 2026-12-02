@@ -49,7 +49,7 @@ async function send(transport: HttpTransport): Promise<void> {
   await transport.sendMessages({ messages: [], chatId: 'c1' } as never)
 }
 
-describe('the reconnect key survives a reload when the consumer says where it lives (#387)', () => {
+describe('the reconnect key survives a reload when the consumer says where it lives', () => {
   it('a FRESH transport can reconnect to a run an earlier one started', async () => {
     // The reload, modelled honestly: a new transport instance, nothing carried over in memory —
     // only what the consumer chose to persist.

@@ -25,7 +25,7 @@ import {
 } from '../../packages/http/src/index.js'
 import { subjectFromContext } from '../../packages/loopzero/src/core/contracts/route-policy.js'
 
-describe('@Public() says the decision as intent (#574)', () => {
+describe('@Public() says the decision as intent', () => {
   it('marks a method exactly as the hand-written SetMetadata did', () => {
     // Equivalence is the contract: the build gate and the dispatcher read one key, and a decorator
     // that wrote a different one would be a second way to be public that only half the framework
@@ -71,7 +71,7 @@ describe('@Public() says the decision as intent (#574)', () => {
   })
 })
 
-describe('subjectFromContext refuses the object a controller author reaches with (#574)', () => {
+describe('subjectFromContext refuses the object a controller author reaches with', () => {
   /**
    * The measured near-miss, from the adopter's own docblock:
    *

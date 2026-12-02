@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { NoopObservabilityAdapter } from '../../src/server/observability/adapters/noop.js'
 import { SpanImpl } from '../../src/server/observability/span.js'
 
-describe('T30.1 — ObservabilityAdapter interface + SpanHandle + noop', () => {
+describe('ObservabilityAdapter interface + SpanHandle + noop', () => {
   it('noop adapter startSpan returns a SpanHandle', () => {
     const adapter = new NoopObservabilityAdapter()
     const span = adapter.startSpan('test.span')
@@ -36,7 +36,7 @@ describe('T30.1 — ObservabilityAdapter interface + SpanHandle + noop', () => {
     await expect(adapter.shutdown()).resolves.not.toThrow()
   })
 
-  it('EC-2: startSpan after shutdown returns noop span', async () => {
+  it('startSpan after shutdown returns noop span', async () => {
     const adapter = new NoopObservabilityAdapter()
     await adapter.shutdown()
     const span = adapter.startSpan('post-shutdown')
@@ -44,7 +44,7 @@ describe('T30.1 — ObservabilityAdapter interface + SpanHandle + noop', () => {
     expect(() => span.end()).not.toThrow()
   })
 
-  it('EC-2: flush after shutdown is a no-op', async () => {
+  it('flush after shutdown is a no-op', async () => {
     const adapter = new NoopObservabilityAdapter()
     await adapter.shutdown()
     await expect(adapter.flush()).resolves.not.toThrow()

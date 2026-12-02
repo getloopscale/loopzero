@@ -44,7 +44,7 @@ describe('envelopeCodeToStatus', () => {
     expect(envelopeCodeToStatus('')).toBe(500)
   })
 
-  it('should cover every LoopZeroErrorCode value (EC-4 sync test)', () => {
+  it('should cover every LoopZeroErrorCode value', () => {
     // This test guards against future drift: if a new LoopZeroErrorCode is added
     // to error-envelope.ts but not mapped here, the allMappings array above
     // will be incomplete and this test documents the contract.

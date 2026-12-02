@@ -66,7 +66,7 @@ describe('broadcastToDevtools', () => {
     restore()
   })
 
-  it('EC-26: serializes BigInt before sending', () => {
+  it('serializes BigInt before sending', () => {
     const { sends, restore } = installFakeServer()
     broadcastToDevtools('loopzero:devtools:request', { id: 999n, nested: { count: 7n } })
     const data = sends[0]!.data as Record<string, unknown>

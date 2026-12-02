@@ -22,7 +22,7 @@ function manifestWith(agents: LoopZeroManifest['agents']): LoopZeroManifest {
   return { version: 1, generatedAt: 'x', routes: [], actions: [], websockets: [], agents }
 }
 
-describe('generateAgentsDts (M2)', () => {
+describe('generateAgentsDts', () => {
   it('test_maps_each_agent_to_typed_input_binding', () => {
     const dts = generateAgentsDts({
       manifest: manifestWith([
@@ -114,7 +114,7 @@ describe('generateAgentsDts (M2)', () => {
   })
 })
 
-describe('generateAgentsRuntimeModule (M47 — the runtime `@loopzero/agents` body)', () => {
+describe('generateAgentsRuntimeModule (the runtime `@loopzero/agents` body)', () => {
   it('test_agentHandle_is_imported_not_reexported (regression: browser ReferenceError)', () => {
     // The runtime module USES `agentHandle(...)` to build each handle, so it must be `import`ed (a local
     // binding), NOT `export {...} from` (a re-export with no local binding). `export { agentHandle } from`

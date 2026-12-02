@@ -38,7 +38,7 @@ const openclawSkill = (name: string, bin: string, password: string): string =>
     '',
   ].join('\n')
 
-describe.skipIf(!LIVE)('skill files against a real model (OC-70, OC-71)', () => {
+describe.skipIf(!LIVE)('skill files against a real model', () => {
   it(
     'a skill in the OpenClaw format is followed when its binary is installed and absent when it is not',
     { timeout: 300_000 },

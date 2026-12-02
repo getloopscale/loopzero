@@ -116,7 +116,7 @@ describe('ToolboxCapability', () => {
    * They were built twice before, and that is exactly how they drifted apart in #145: the tool
    * became `ns_tool` while its gate stayed `ns.tool`, silently ungating the tool.
    */
-  describe('one derivation, two consumers (M55)', () => {
+  describe('one derivation, two consumers', () => {
     class MixedTools {
       static readonly tools: ToolDeclaration[] = [
         { name: 'read', description: 'Read', input: z.object({}), method: 'read' },
@@ -168,7 +168,7 @@ describe('ToolboxCapability', () => {
       expect(tools[1]?.handler({})).toBe('d')
     })
 
-    it('a missing instance and a non-method handler fail as TYPED errors (M56)', async () => {
+    it('a missing instance and a non-method handler fail as TYPED errors', async () => {
       // These two throw sites were bare `Error` until M56, inconsistent with the ConfigurationError
       // the same module throws for name validation (`rules/error-handling.md` § 2).
       const { compileTools } = await import('../../src/bridge/agent-compiler.js')

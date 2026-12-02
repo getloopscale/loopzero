@@ -97,7 +97,7 @@ const closeSocket = (socket: WebSocket): Promise<void> =>
     socket.close();
   });
 
-describe("the control socket speaks sessions and interrupt (T2.3)", () => {
+describe("the control socket speaks sessions and interrupt", () => {
   it("every frame of a session turn names its session", async () => {
     const plane = await startSessionPlane(() => ({ frames: [assistant("hi"), finished()], deltas: ["h"] }));
     const client = await peer(plane);

@@ -63,7 +63,7 @@ class UsersCtrl {
 
 // ─── Tests ───
 
-describe.skipIf(!isVitest)('T2.2 — Middleware HTTP roundtrip', () => {
+describe.skipIf(!isVitest)('Middleware HTTP roundtrip', () => {
   function createServer(configureFn: (c: MiddlewareConsumerImpl) => void) {
     return createDecoratorServer({
       controllers: [TasksCtrl, UsersCtrl],

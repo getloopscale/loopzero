@@ -54,7 +54,7 @@ export function omittingAGateMustNotCompile(): void {
   resolveHeadlessApproval('never')
 }
 
-describe('B-021 — a gate cannot be disabled by omitting its argument', () => {
+describe('a gate cannot be disabled by omitting its argument', () => {
   it('test_an_unapproved_hook_is_not_installed', () => {
     // The approval set is what B-008 checks the sha256 fingerprint against. An empty set means
     // nothing is approved, which must install nothing.
@@ -120,7 +120,7 @@ describe('B-021 — a gate cannot be disabled by omitting its argument', () => {
   })
 })
 
-describe('B-021 — a matcher scopes a hook to tool names, so a result with no tool is out of scope', () => {
+describe('a matcher scopes a hook to tool names, so a result with no tool is out of scope', () => {
   /**
    * Runs a PostToolUse hook against a STRING tool result — the shape that carries no tool name, so
    * `appliesTo(spec, '')` decides whether the hook applies. The hook writes a marker file, which is
@@ -162,7 +162,7 @@ describe('B-021 — a matcher scopes a hook to tool names, so a result with no t
   })
 })
 
-describe('B-044 — a PostToolUse hook receives what the tool was actually called with', () => {
+describe('a PostToolUse hook receives what the tool was actually called with', () => {
   it('test_the_tool_arguments_reach_the_hook_payload', async () => {
     // `args` was a hardcoded `{}` on the reachable path, while the code that WOULD have supplied it
     // sat in a branch of `eventPayload` that PostToolUse never reaches. So a hook could see which
@@ -191,7 +191,7 @@ describe('B-044 — a PostToolUse hook receives what the tool was actually calle
   })
 })
 
-describe('B-055 — a hook veto reaches the surface', () => {
+describe('a hook veto reaches the surface', () => {
   it('test_a_vetoed_tool_call_announces_its_reason', async () => {
     // Measured against the SDK's own declaration: a veto makes the loop "surface a tool_result with
     // isError: false, content: message so the LLM can self-correct". On the wire a blocked call is

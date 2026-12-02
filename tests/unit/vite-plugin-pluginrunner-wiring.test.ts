@@ -3,7 +3,7 @@ import { loopZeroPlugin } from '../../packages/loopzero/src/vite-plugin/index.js
 import { createActionMiddleware } from '../../packages/loopzero/src/vite-plugin/action-middleware.js'
 import { defineLoopZeroPlugin } from '../../packages/loopzero/src/server/define/define-plugin.js'
 
-describe('vite-plugin — plugin runner wiring in dev (T1.1, EC-1)', () => {
+describe('vite-plugin — plugin runner wiring in dev', () => {
   it('exposes a configResolved hook', () => {
     const plugin = loopZeroPlugin()
     expect(plugin.configResolved).toBeDefined()
@@ -20,7 +20,7 @@ describe('vite-plugin — plugin runner wiring in dev (T1.1, EC-1)', () => {
   })
 })
 
-describe('createActionMiddleware — accepts pluginRunner (T1.1)', () => {
+describe('createActionMiddleware — accepts pluginRunner', () => {
   it('accepts legacy positional signature (backward compat)', () => {
     const fakeVite = { config: { server: {} } } as never
     expect(() => createActionMiddleware(fakeVite, '/tmp/server')).not.toThrow()

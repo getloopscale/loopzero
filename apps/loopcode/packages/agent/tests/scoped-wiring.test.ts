@@ -4,7 +4,7 @@ import { recordScopedWiring } from '../src/scoped-wiring.js'
 
 const posture = (mcp: boolean) => ({ allows: { mcp, skills: true } })
 
-describe('#2742 — recordScopedWiring', () => {
+describe('recordScopedWiring', () => {
   it('test_gates_only_the_gated_group_and_keeps_each_scope', () => {
     const w = recordScopedWiring({
       posture: posture(false),

@@ -83,7 +83,7 @@ describe('loadConfig', () => {
     }
   })
 
-  it('should throw LoopZeroConfigError for config with syntax error (EC-2)', async () => {
+  it('should throw LoopZeroConfigError for config with syntax error', async () => {
     try {
       await loadConfig(path.join(TEMP_DIR, 'syntax-error-config'))
       expect.unreachable('should have thrown')
@@ -93,7 +93,7 @@ describe('loadConfig', () => {
     }
   })
 
-  it('should throw clear message when config exports null (EC-6)', async () => {
+  it('should throw clear message when config exports null', async () => {
     await expect(loadConfig(path.join(TEMP_DIR, 'null-config'))).rejects.toThrow(
       /must use export default defineConfig/,
     )

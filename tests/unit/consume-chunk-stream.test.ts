@@ -25,7 +25,7 @@ function chunkStream(chunks: Array<Record<string, unknown>>): ReadableStream<UIM
   })
 }
 
-describe('consumeChunkStream (#136 — error surfacing)', () => {
+describe('consumeChunkStream (error surfacing)', () => {
   it('test_consumeChunkStream_rethrows_on_error_chunk', async () => {
     const stream = chunkStream([
       { type: 'start' },
@@ -90,7 +90,7 @@ function sseResponse(chunks: Array<Record<string, unknown>>): Response {
   return new Response(stream, { headers: { 'content-type': 'text/event-stream' } })
 }
 
-describe('consumeUIMessageStream (#136 — SSE/HTTP path surfaces errors)', () => {
+describe('consumeUIMessageStream (SSE/HTTP path surfaces errors)', () => {
   it('test_consumeUIMessageStream_rethrows_on_sse_error_frame', async () => {
     // The web surface consumes an SSE `Response` — a provider failure arrives as an `error` frame, exactly
     // like the in-process path's error chunk. This path shares `consumeChunkStream`, so it must rethrow too.

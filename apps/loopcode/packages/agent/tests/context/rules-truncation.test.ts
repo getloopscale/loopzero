@@ -31,7 +31,7 @@ const project = (blocks: readonly string[]): string => {
 
 const silent = (): void => {}
 
-describe('#91 — the loader reports what it dropped', () => {
+describe('the loader reports what it dropped', () => {
   it('test_a_small_project_reports_everything_it_read', () => {
     // Positive control. Without it, a `read === count` assertion below could be satisfied by a
     // loader that reads nothing at all and reports 0 === 0.

@@ -78,7 +78,7 @@ async function peer(handle: ControlPlaneHandle): Promise<Peer> {
 const doneFrame = (frames: Array<Record<string, unknown>>) => frames.find((frame) => frame.type === "done");
 const usageLines = (stderr: readonly string[]) => stderr.filter((line) => line.startsWith("loopclaw: usage "));
 
-describe("the usage line (FR-004)", () => {
+describe("the usage line", () => {
   it("a finished turn writes one usage line naming the surface and the model", async () => {
     const plane = await startPlane(() => priced(12, 3, 0.001));
     const client = await peer(plane.handle);
@@ -167,7 +167,7 @@ describe("the usage line (FR-004)", () => {
   });
 });
 
-describe("the WebChat done event (FR-003)", () => {
+describe("the WebChat done event", () => {
   it("carries the usage, the cost and the model, and writes one usage line", async () => {
     const lines: string[] = [];
     const withAgent = createContainer<TurnAgent>({ factory: () => new DisposableFake(priced(9, 4, 0.002)) }).withAgent;

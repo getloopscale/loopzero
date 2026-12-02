@@ -28,7 +28,7 @@ describe.skipIf(!LIVE || LOCAL_MODEL === '')('a model served on this machine', (
     for (const dir of scratch.splice(0)) rmSync(dir, { recursive: true, force: true })
   })
 
-  it('the built entry starts and answers on an Ollama model with no key in its environment, for OC-45', { timeout: 300_000 }, async () => {
+  it('the built entry starts and answers on an Ollama model with no key in its environment', { timeout: 300_000 }, async () => {
     if (!existsSync(ENTRY)) throw new Error(`${ENTRY} is missing: run pnpm --filter loopclaw run build`)
     const temp = (name: string): string => {
       const dir = mkdtempSync(join(tmpdir(), `loopclaw-local-${name}-`))

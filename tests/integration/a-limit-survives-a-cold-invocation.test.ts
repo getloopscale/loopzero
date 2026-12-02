@@ -61,7 +61,7 @@ async function coldInvocation(
   return async (ip: string) => (await check(ip)).limited
 }
 
-describe('a declared limit survives a cold invocation (B-257 T4.1)', () => {
+describe('a declared limit survives a cold invocation', () => {
   it('test_the_budget_spent_in_one_invocation_is_gone_in_the_next', async () => {
     const store = durableStore()
     const config = { windowMs: 60_000, max: 2 }

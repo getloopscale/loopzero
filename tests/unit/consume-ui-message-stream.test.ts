@@ -23,7 +23,7 @@ function sseResponse(chunks: Array<Record<string, unknown>>): Response {
   })
 }
 
-describe('consumeUIMessageStream (M2)', () => {
+describe('consumeUIMessageStream', () => {
   it('test_reconstructs_assistant_text_message_from_uimessagestream', async () => {
     const response = sseResponse([
       { type: 'start' },

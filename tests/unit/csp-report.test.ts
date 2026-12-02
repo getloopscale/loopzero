@@ -55,7 +55,7 @@ function makeRes() {
   } as unknown as ServerResponse & { ended: boolean; headers: Record<string, string> }
 }
 
-describe('T5.1 — CSP report endpoint', () => {
+describe('CSP report endpoint', () => {
   it('legacy format: violation normalized + audit logger called', async () => {
     const audit = vi.fn()
     const body = JSON.stringify({
@@ -171,7 +171,7 @@ describe('T5.1 — CSP report endpoint', () => {
    *
    * Handler MUST short-circuit to 204 (valid format, no violation).
    */
-  it('EC-2: legacy {"csp-report": null} returns 204 (no null deref)', async () => {
+  it('legacy {"csp-report": null} returns 204 (no null deref)', async () => {
     const audit = vi.fn()
     const req = makeReq({ contentType: 'application/csp-report', body: '{"csp-report": null}' })
     const res = makeRes() as any
@@ -180,7 +180,7 @@ describe('T5.1 — CSP report endpoint', () => {
     expect(audit).not.toHaveBeenCalled()
   })
 
-  it('EC-2: legacy {} (no csp-report key) returns 204 with NO audit emission', async () => {
+  it('legacy {} (no csp-report key) returns 204 with NO audit emission', async () => {
     const audit = vi.fn()
     const req = makeReq({ contentType: 'application/csp-report', body: '{}' })
     const res = makeRes() as any
@@ -189,7 +189,7 @@ describe('T5.1 — CSP report endpoint', () => {
     expect(audit).not.toHaveBeenCalled()
   })
 
-  it('EC-2: reports+json entry without body field is skipped (no crash)', async () => {
+  it('reports+json entry without body field is skipped (no crash)', async () => {
     const audit = vi.fn()
     const body = JSON.stringify([{ type: 'csp-violation', url: 'https://app.example' }]) // no body
     const req = makeReq({ contentType: 'application/reports+json', body })
@@ -200,7 +200,7 @@ describe('T5.1 — CSP report endpoint', () => {
   })
 })
 
-describe('T5.1 — normalizers', () => {
+describe('normalizers', () => {
   it('normalizeLegacy maps legacy field names', () => {
     const v = normalizeLegacy({
       'blocked-uri': 'b',

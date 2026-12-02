@@ -162,7 +162,7 @@ describe('the /webchat routes on the started listener', () => {
     expect(await page.text()).toContain('run the build:web script of the loopclaw package')
   })
 
-  it('sends /webchatx to the webhook router, not to the WebChat routes (EC-4)', async () => {
+  it('sends /webchatx to the webhook router, not to the WebChat routes', async () => {
     const { base } = await start({ token: TOKEN })
 
     const response = await fetch(`${base}/webchatx`)
@@ -171,7 +171,7 @@ describe('the /webchat routes on the started listener', () => {
     expect(response.headers.get('cache-control')).not.toBe('no-store')
   })
 
-  it('answers 404 to GET /webchat/chat, POST /webchat and a dot-dot asset path, building no agent (EC-8)', async () => {
+  it('answers 404 to GET /webchat/chat, POST /webchat and a dot-dot asset path, building no agent', async () => {
     const { base, calls } = await start({ token: TOKEN })
 
     expect((await fetch(`${base}/webchat/chat`, { headers: { authorization: `Bearer ${TOKEN}` } })).status).toBe(404)
@@ -181,7 +181,7 @@ describe('the /webchat routes on the started listener', () => {
     expect(calls.built).toBe(0)
   })
 
-  it('resolves the default assets directory to apps/loopclaw/dist/web/assets (EC-5)', () => {
+  it('resolves the default assets directory to apps/loopclaw/dist/web/assets', () => {
     expect(resolve(fileURLToPath(WEBCHAT_ASSETS_DIR))).toBe(join(APP_DIR, 'dist', 'web', 'assets'))
   })
 
@@ -197,7 +197,7 @@ describe('the /webchat routes on the started listener', () => {
     expect(capture.text()).not.toContain(TOKEN)
   })
 
-  it('builds the agent of a served turn with no tool, as every chat agent (B-382)', async () => {
+  it('builds the agent of a served turn with no tool, as every chat agent', async () => {
     const { base, calls } = await start({ token: TOKEN })
 
     const served = await post(base, '/webchat/chat', `Bearer ${TOKEN}`)
@@ -208,7 +208,7 @@ describe('the /webchat routes on the started listener', () => {
     ])
   })
 
-  it('builds the agent of a served turn through the chat-agent factory, never the /control one (B-377)', async () => {
+  it('builds the agent of a served turn through the chat-agent factory, never the /control one', async () => {
     const { base, calls } = await start({ token: TOKEN })
 
     await (await post(base, '/webchat/chat', `Bearer ${TOKEN}`)).text()
@@ -217,7 +217,7 @@ describe('the /webchat routes on the started listener', () => {
     expect(calls.controlBuilt).toBe(0)
   })
 
-  it('builds a served turn\'s agent through the chat-agent factory even beside an importFreeAgentFactory, so no import reaches it (B-375, FR-009)', async () => {
+  it('builds a served turn\'s agent through the chat-agent factory even beside an importFreeAgentFactory, so no import reaches it', async () => {
     const { base, calls } = await start({ token: TOKEN, webchat: true })
 
     const served = await post(base, '/webchat/chat', `Bearer ${TOKEN}`)

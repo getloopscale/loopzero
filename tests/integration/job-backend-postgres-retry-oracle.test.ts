@@ -58,7 +58,7 @@ async function migrated<T extends PostgresJobBackend>(backend: T): Promise<T> {
   return backend
 }
 
-describe('B-666 — the #1013 retry oracle rejects a backend whose first failure is final', () => {
+describe('the retry oracle rejects a backend whose first failure is final', () => {
   it('test_the_oracle_passes_on_the_current_backend', async () => {
     const backend = await migrated(
       new PostgresJobBackend({ pool, tableName: TABLE, ...RETRY_IMMEDIATELY }),

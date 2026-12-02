@@ -5,7 +5,7 @@ import {
   BatchPathConflictError,
 } from '../../packages/loopzero/src/server/http/batch-handler.js'
 
-describe('handleBatchRequest — core (T1.4)', () => {
+describe('handleBatchRequest — core', () => {
   it('processes 3 items and returns ordered results', async () => {
     const result = await handleBatchRequest(
       {
@@ -71,7 +71,7 @@ describe('handleBatchRequest — core (T1.4)', () => {
   })
 })
 
-describe('handleBatchRequest — EC-2 header stripping', () => {
+describe('handleBatchRequest — header stripping', () => {
   it('strips authorization header from per-item headers', async () => {
     let receivedHeaders: Record<string, string> = {}
     await handleBatchRequest(

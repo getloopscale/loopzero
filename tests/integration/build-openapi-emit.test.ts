@@ -19,7 +19,7 @@ import { z } from 'zod'
 
 const BUILD_TS = resolve(__dirname, '../../packages/loopzero/src/cli/commands/build.ts')
 
-describe('T2.2 — build.ts wires OpenAPI emit (source assertions)', () => {
+describe('build.ts wires OpenAPI emit (source assertions)', () => {
   it('imports emitOpenApi + loadRoutesForOpenApi from openapi-emit module', () => {
     const src = readFileSync(BUILD_TS, 'utf-8')
     expect(src).toMatch(/emitOpenApi/)
@@ -42,7 +42,7 @@ describe('T2.2 — build.ts wires OpenAPI emit (source assertions)', () => {
     expect(idxDevEmit).toBeLessThan(idxAdapter)
   })
 
-  it('emits to dist AFTER runAdapterBuild (build artifact, EC-2 gated on success)', () => {
+  it('emits to dist AFTER runAdapterBuild (build artifact, gated on success)', () => {
     const src = readFileSync(BUILD_TS, 'utf-8')
     // Two emitOpenApi calls: one pre-Vite, one post-Vite. Verify by counting.
     const matches = src.match(/emitOpenApi\(/g) ?? []
@@ -65,7 +65,7 @@ afterEach(() => {
   rmSync(tmpDir, { recursive: true, force: true })
 })
 
-describe('T2.2 — loadRoutesForOpenApi (live helper test)', () => {
+describe('loadRoutesForOpenApi (live helper test)', () => {
   it('extracts body/query/params from default-export defineRoute config', async () => {
     const { loadRoutesForOpenApi } =
       await import('../../packages/loopzero/src/vite-plugin/openapi-emit/load-routes.js')
@@ -161,7 +161,7 @@ describe('T2.2 — loadRoutesForOpenApi (live helper test)', () => {
   })
 })
 
-describe('T2.2 — emitOpenApi integration with build.ts skip-on-undefined-config (live)', () => {
+describe('emitOpenApi integration with build.ts skip-on-undefined-config (live)', () => {
   it('skips emit entirely when openapi config is absent', async () => {
     // Direct test of emitOpenApi gate — when caller passes no input, no file appears.
     const { existsSync } = await import('node:fs')
@@ -175,7 +175,7 @@ describe('T2.2 — emitOpenApi integration with build.ts skip-on-undefined-confi
   })
 })
 
-describe('T2.2 — EC-2: dist emit skipped when Vite build fails', () => {
+describe('dist emit skipped when Vite build fails', () => {
   it('source code gates dist emit on adapter build success', () => {
     const src = readFileSync(BUILD_TS, 'utf-8')
     // The dist emit must come AFTER runAdapterBuild's await — if it throws,
@@ -188,7 +188,7 @@ describe('T2.2 — EC-2: dist emit skipped when Vite build fails', () => {
   })
 })
 
-describe('T2.2 — path templating wired correctly (smoke through emit)', () => {
+describe('path templating wired correctly (smoke through emit)', () => {
   it('emit produces template { } not : in paths key', async () => {
     const { emitOpenApi } =
       await import('../../packages/loopzero/src/vite-plugin/openapi-emit/emit.js')

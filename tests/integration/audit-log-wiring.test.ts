@@ -50,7 +50,7 @@ function mockReq(input: {
   } as unknown as IncomingMessage
 }
 
-describe('T4.2 — csrf.warn emits audit event via safeAudit', () => {
+describe('csrf.warn emits audit event via safeAudit', () => {
   it('CSRF strict failure produces a csrf.warn payload that gets forwarded to audit', () => {
     const { logger, events } = recordingLogger()
     const req = mockReq({ hasActionHeader: false, host: 'localhost' })
@@ -76,7 +76,7 @@ describe('T4.2 — csrf.warn emits audit event via safeAudit', () => {
   })
 })
 
-describe('T4.2 — rate-limit.exceeded emits audit event', () => {
+describe('rate-limit.exceeded emits audit event', () => {
   // T5a.1d — limiter became async (Web Crypto cascade in rate-limit-per-route).
   it('limited request forwards to audit', async () => {
     const { logger, events } = recordingLogger()
@@ -98,7 +98,7 @@ describe('T4.2 — rate-limit.exceeded emits audit event', () => {
   })
 })
 
-describe('T4.2 — session.rotated emits audit event', () => {
+describe('session.rotated emits audit event', () => {
   it('rotateSession produces a session.rotated payload', async () => {
     const { logger, events } = recordingLogger()
     const sm = createSessionManager<{ userId: string }>({
@@ -143,7 +143,7 @@ describe('T4.2 — session.rotated emits audit event', () => {
   })
 })
 
-describe('T4.2 — EC: audit logger throw does NOT crash the request lifecycle', () => {
+describe('EC: audit logger throw does NOT crash the request lifecycle', () => {
   it('safeAudit swallows sync throws', () => {
     const logger: AuditLogger = {
       log() {

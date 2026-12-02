@@ -16,7 +16,7 @@ afterEach(() => {
   server = undefined
 })
 
-describe('waitForServer closes the race without masking a failure (loopzero#699)', () => {
+describe('waitForServer closes the race without masking a failure', () => {
   it('test_it_returns_once_a_server_that_starts_LATE_accepts', async () => {
     const s = createServer((_req, res) => res.end('ok'))
     server = s

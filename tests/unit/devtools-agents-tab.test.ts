@@ -41,7 +41,7 @@ function makeRun(overrides: Partial<AgentRunRecord> = {}): AgentRunRecord {
   }
 }
 
-describe('dispatcher.onAgentRun (T3.1 wire)', () => {
+describe('dispatcher.onAgentRun', () => {
   it('queues agent run before setDispatch + flushes on registration', () => {
     const run = makeRun()
     dispatcher.onAgentRun(run)
@@ -75,7 +75,7 @@ describe('reducer AGENT_RUN_ADD / RESET_AGENT_RUNS', () => {
     expect(state.agentRuns.map((r) => r.id)).toEqual(['r2', 'r1'])
   })
 
-  it('caps agentRuns at RING_BUFFER_CAP (v1.1 EC-10 perf invariant)', () => {
+  it('caps agentRuns at RING_BUFFER_CAP (perf invariant)', () => {
     let state = initialState
     for (let i = 0; i < RING_BUFFER_CAP + 10; i++) {
       state = devtoolsReducer(state, { type: 'AGENT_RUN_ADD', run: makeRun({ id: `r${i}` }) })

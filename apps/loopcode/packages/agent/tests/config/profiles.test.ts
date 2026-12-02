@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest'
 
 import { resolveConfig } from '../../src/config/config.js'
 
-describe('B-041 — profiles accumulate across layers, per name', () => {
+describe('profiles accumulate across layers, per name', () => {
   it('test_a_user_profile_survives_a_project_that_defines_another', () => {
     const cfg = resolveConfig({
       user: { profile: 'fast', profiles: { fast: { reasoning_effort: 'low' } } },

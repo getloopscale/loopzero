@@ -20,7 +20,7 @@ import { loopScaleCloudAdapter } from '../../packages/loopzero/src/adapters/loop
 import { buildLoopScaleCloud } from '../../packages/loopzero/src/adapters/loopscale-cloud.js'
 import { VALID_TARGETS } from '../../packages/loopzero/src/adapters/types.js'
 
-describe('T2.3 — loopscale-cloud adapter (Wave 3 v2.0 thin)', () => {
+describe('loopscale-cloud adapter (Wave 3 v2.0 thin)', () => {
   it('VALID_TARGETS includes "loopscale-cloud"', () => {
     expect(VALID_TARGETS).toContain('loopscale-cloud')
   })
@@ -82,7 +82,7 @@ describe('T2.3 — loopscale-cloud adapter (Wave 3 v2.0 thin)', () => {
     }
   })
 
-  it('build() succeeds against a v2 manifest (project name) — regression getloopscale/loopzero#9', async () => {
+  it('build() succeeds against a v2 manifest (project name)', async () => {
     // The bug: buildManifest emits v2 when a project name is supplied, but the
     // adapter rejected anything !== 1, so `loopzero build --target loopscale-cloud`
     // exited 1 before any artifact. The prior happy-path test built a v1

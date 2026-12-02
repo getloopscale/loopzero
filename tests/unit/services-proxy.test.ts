@@ -17,7 +17,7 @@ function captureFetch(): { fn: typeof fetch; capturedRequest?: Request } {
   return captured
 }
 
-describe('T1.3 — proxyFetch', () => {
+describe('proxyFetch', () => {
   it('proxies happy path GET', async () => {
     const res = await proxyFetch(new Request('http://localhost/api/agent/foo'), {
       target: 'http://example.com/foo',
@@ -180,7 +180,7 @@ describe('T1.3 — proxyFetch', () => {
   })
 
   // EC-5
-  it('sets Host header to target host (EC-5)', async () => {
+  it('sets Host header to target host', async () => {
     const cap = captureFetch()
     await proxyFetch(
       new Request('http://loopzero.example.com/api/x', {
@@ -192,7 +192,7 @@ describe('T1.3 — proxyFetch', () => {
   })
 
   // EC-16
-  it('does not forward body for HEAD requests (EC-16)', async () => {
+  it('does not forward body for HEAD requests', async () => {
     const cap = captureFetch()
     await proxyFetch(new Request('http://localhost/x', { method: 'HEAD' }), {
       target: 'http://example.com/x',
@@ -201,7 +201,7 @@ describe('T1.3 — proxyFetch', () => {
     expect(cap.capturedRequest!.body).toBeNull()
   })
 
-  it('does not forward body for OPTIONS requests (EC-16)', async () => {
+  it('does not forward body for OPTIONS requests', async () => {
     const cap = captureFetch()
     await proxyFetch(new Request('http://localhost/x', { method: 'OPTIONS' }), {
       target: 'http://example.com/x',
@@ -211,7 +211,7 @@ describe('T1.3 — proxyFetch', () => {
   })
 
   // EC-17
-  it('relays 304 Not Modified with empty body (EC-17)', async () => {
+  it('relays 304 Not Modified with empty body', async () => {
     const upstream = new Response(null, { status: 304 })
     const res = await proxyFetch(new Request('http://localhost/x'), {
       target: 'http://example.com/x',
@@ -221,7 +221,7 @@ describe('T1.3 — proxyFetch', () => {
   })
 
   // EC-26
-  it('relays 3xx redirect as-is (does not follow upstream redirects, EC-26)', async () => {
+  it('relays 3xx redirect as-is (does not follow upstream redirects)', async () => {
     const upstream = new Response(null, {
       status: 302,
       headers: { location: '/elsewhere' },

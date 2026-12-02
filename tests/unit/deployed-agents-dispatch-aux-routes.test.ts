@@ -125,7 +125,7 @@ async function loadWorker(): Promise<{
   return mod.default as { fetch: (r: Request, e: unknown, c: unknown) => Promise<Response> }
 }
 
-describe('a deployed worker serves the approvals listing (B-185)', () => {
+describe('a deployed worker serves the approvals listing', () => {
   it('test_the_worker_serves_the_approvals_listing', async () => {
     const worker = await loadWorker()
     const before = mounted.length

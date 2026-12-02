@@ -89,7 +89,7 @@ function importedSpecifiers(path: string): string[] {
   return info.importedFiles.map((ref) => ref.fileName)
 }
 
-describe('G1 — this package does not depend on loopzero-agents', () => {
+describe('this package does not depend on loopzero-agents', () => {
   it.each(['dependencies', 'peerDependencies', 'devDependencies', 'optionalDependencies'] as const)(
     'test_%s_does_not_declare_the_agents_package',
     (section) => {

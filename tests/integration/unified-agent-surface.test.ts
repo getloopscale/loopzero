@@ -94,7 +94,7 @@ afterAll(() => {
   rmSync(projectDir, { recursive: true, force: true })
 })
 
-describe('agents/*.ts convention — end to end (M2)', () => {
+describe('agents/*.ts convention — end to end', () => {
   it('test_agent_file_is_discovered_in_manifest', () => {
     const manifest = generateManifest(join(projectDir, 'server'), projectDir)
     expect(manifest.agents).toBeDefined()

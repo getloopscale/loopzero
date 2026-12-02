@@ -73,7 +73,7 @@ describe('matchRoute', () => {
     expect(result).not.toBeNull()
   })
 
-  it('should strip trailing slash before matching (EC-3)', () => {
+  it('should strip trailing slash before matching', () => {
     const result = matchRoute('/api/health/', routes)
     expect(result).not.toBeNull()
   })

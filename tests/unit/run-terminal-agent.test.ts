@@ -64,7 +64,7 @@ const GATED = {
 }
 const PLAIN = { __compiled: { tools: [], stream: true } }
 
-describe('runAgentInTerminal (M5)', () => {
+describe('runAgentInTerminal', () => {
   it('test_e2e_terminal_pause_approve_runs_tool_then_done', async () => {
     hoisted.chunks = [
       {

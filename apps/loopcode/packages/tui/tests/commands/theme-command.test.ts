@@ -281,7 +281,7 @@ describe('a theme this build can switch to is applied rather than explained away
  * `sessionThemeLabel()` is the fact both reports actually want, and its own docblock said so; it
  * had no production caller.
  */
-describe('#14 — the custom theme in force is what the reports name', () => {
+describe('the custom theme in force is what the reports name', () => {
   let home: string
 
   beforeEach(() => {

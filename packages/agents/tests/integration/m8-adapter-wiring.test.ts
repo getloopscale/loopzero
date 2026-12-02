@@ -69,7 +69,7 @@ const PROJECT_GRANTED = {
   },
 }
 
-describe('M8 adapter wiring — compiled decorators reach Agent.create() (T4.1)', () => {
+describe('adapter wiring — compiled decorators reach Agent.create()', () => {
   beforeEach(() => createSpy.mockClear())
   afterEach(() => vi.restoreAllMocks())
 
@@ -118,7 +118,7 @@ describe('M8 adapter wiring — compiled decorators reach Agent.create() (T4.1)'
     }
   })
 
-  it('test_adapter_no_m8_fields_when_absent', async () => {
+  it('test_adapter_no_decorator_fields_when_absent', async () => {
     const plainAgent = applyCapabilities([
       new AgentConfigCapability({ systemPrompt: 'PLAIN_PROMPT' }),
     ])
@@ -139,7 +139,7 @@ describe('M8 adapter wiring — compiled decorators reach Agent.create() (T4.1)'
     expect('systemPrompt' in opts).toBe(false)
   })
 
-  it('test_settingSources_cwd_is_config_root_not_process_cwd (EC-1/T2.2)', async () => {
+  it('test_settingSources_cwd_is_config_root_not_process_cwd', async () => {
     // The framework threads its resolved projectRoot (≠ process.cwd()) as local.cwd so `.loopzero/`
     // discovery points at the app root — proven by a fakeRoot that is NOT the process cwd.
     const fakeRoot = '/fake/app/root'

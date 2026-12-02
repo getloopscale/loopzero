@@ -94,7 +94,7 @@ afterAll(async () => {
   })
 })
 
-describe('loopzero start honours security.cors (#409)', () => {
+describe('loopzero start honours security.cors', () => {
   it('answers a preflight from a configured origin', async () => {
     const response = await fetch(`${origin}/api/probe`, {
       method: 'OPTIONS',

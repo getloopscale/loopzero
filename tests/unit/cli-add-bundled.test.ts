@@ -5,7 +5,7 @@ import {
   UnknownPackageError,
 } from '../../packages/loopzero/src/cli/commands/add.js'
 
-describe('loopzero add — bundled adapters (T6.1)', () => {
+describe('loopzero add — bundled adapters', () => {
   it('bundled adapter does NOT spawn pnpm/npm', async () => {
     let spawned = false
     const result = await runAdd({
@@ -33,7 +33,7 @@ describe('loopzero add — bundled adapters (T6.1)', () => {
     expect(result.packageInstalled).toMatch(/bundled|loopzero/)
   })
 
-  it('the deploy adapters are bundled; only first-party plugins install from npm (#1076)', () => {
+  it('the deploy adapters are bundled; only first-party plugins install from npm', () => {
     for (const name of ['bun', 'deno', 'netlify', 'aws-lambda', 'static']) {
       expect(KNOWN_PACKAGES[name].kind).toBe('bundled')
     }

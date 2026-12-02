@@ -95,7 +95,7 @@ describe('resolveLoopStrategy', () => {
     expect(() => resolveLoopStrategy('react', -1)).toThrow()
   })
 
-  it('test_resolve_maxiterations_boundaries — EC-3: omitted→finite default, 1→one round', () => {
+  it('test_resolve_maxiterations_boundaries — omitted→finite default, 1→one round', () => {
     // maxIterations omitted ⇒ a FINITE default (not Infinity): a multi-round strategy must still terminate
     const def = resolveLoopStrategy('react')
     expect(Number.isFinite(def.maxIterations)).toBe(true)
@@ -144,7 +144,7 @@ describe('noopReflectionStrategy (L4 — react path)', () => {
   })
 })
 
-describe('loop barrel (T1.3)', () => {
+describe('loop barrel', () => {
   it('test_loop_barrel_exports_contracts — public surface re-exported from loop/index', () => {
     // The barrel re-exports the SAME references (proves the barrel chain, INVARIANT #3)
     expect(loopBarrel.resolveLoopStrategy).toBe(resolveLoopStrategy)
@@ -153,7 +153,7 @@ describe('loop barrel (T1.3)', () => {
   })
 })
 
-describe('runReflectiveLoop (T2.1)', () => {
+describe('runReflectiveLoop', () => {
   const toolResult: StreamEvent = { type: 'tool_result', toolName: 'read', input: {}, output: 'ok' }
   const doneStop: StreamEvent = { type: 'done', cost: 0.01, usage: { totalTokens: 10 } }
 
@@ -179,7 +179,7 @@ describe('runReflectiveLoop (T2.1)', () => {
     expect(prompts).toHaveLength(2) // pre-B1-fix this was 1 (done short-circuited to 'stop')
   })
 
-  it('test_mainloop_simple_chat_runs_one_round — single-shot even on tool_result (EC-2)', async () => {
+  it('test_mainloop_simple_chat_runs_one_round — single-shot even on tool_result', async () => {
     const { factory, prompts } = mockFactory([[toolResult]])
     const loop = resolveLoopStrategy('simple-chat', 8)
     await runReflectiveLoop(factory, 'msg', 's', { loop, reflection: ladderReflectionStrategy })
@@ -218,14 +218,14 @@ describe('runReflectiveLoop (T2.1)', () => {
     expect(prompts[1]).not.toContain('original-task')
   })
 
-  it('test_mainloop_empty_round_terminates_as_stop — EC-1: degenerate round ⇒ stop, 1 round', async () => {
+  it('test_mainloop_empty_round_terminates_as_stop — degenerate round ⇒ stop, 1 round', async () => {
     const { factory, prompts } = mockFactory([[]]) // ZERO events
     const loop = resolveLoopStrategy('react', 3)
     await runReflectiveLoop(factory, 'msg', 's', { loop, reflection: ladderReflectionStrategy })
     expect(prompts).toHaveLength(1) // did NOT default to tool-calls + spin
   })
 
-  it('test_loop_budget_enforced_across_rounds — EC-4: cumulative cost crosses budget mid-loop', async () => {
+  it('test_loop_budget_enforced_across_rounds — cumulative cost crosses budget mid-loop', async () => {
     // each round continues (done.finishReason: tool-calls) and costs 0.5; budget 1.2 ⇒ throws on round 3
     const costlyContinue: StreamEvent = { type: 'done', cost: 0.5, finishReason: 'tool-calls' }
     const { factory } = mockFactory([[costlyContinue]])
@@ -342,7 +342,7 @@ describe('runReflectiveLoop (T2.1)', () => {
 
   // ── V4-D terminals: step_limit + no_progress ──────────────────────────────
 
-  it('test_loop_step_limit_finish_reason — ceiling-bound stop ⇒ finishReason step_limit (T1.2)', async () => {
+  it('test_loop_step_limit_finish_reason — ceiling-bound stop ⇒ finishReason step_limit', async () => {
     const { factory, prompts } = mockFactory([[toolResult]]) // never stops; maxIterations=2 → ceiling
     const loop = resolveLoopStrategy('react', 2)
     const result = await runReflectiveLoop(factory, 'msg', 's', {
@@ -353,7 +353,7 @@ describe('runReflectiveLoop (T2.1)', () => {
     expect(prompts).toHaveLength(2)
   })
 
-  it('test_loop_natural_stop_is_not_step_limit — round-1 pure done ⇒ finishReason stop (T1.2)', async () => {
+  it('test_loop_natural_stop_is_not_step_limit — round-1 pure done ⇒ finishReason stop', async () => {
     const { factory } = mockFactory([[doneStop]])
     const loop = resolveLoopStrategy('react', 8)
     const result = await runReflectiveLoop(factory, 'msg', 's', {
@@ -363,7 +363,7 @@ describe('runReflectiveLoop (T2.1)', () => {
     expect(result.finishReason).toBe('stop')
   })
 
-  it('test_loop_final_round_prompt_carries_summary_hint — graceful degradation on the final round (T1.2)', async () => {
+  it('test_loop_final_round_prompt_carries_summary_hint — graceful degradation on the final round', async () => {
     const { factory, prompts } = mockFactory([[toolResult]])
     const loop = resolveLoopStrategy('react', 2)
     await runReflectiveLoop(factory, 'task', 's', { loop, reflection: ladderReflectionStrategy })
@@ -372,7 +372,7 @@ describe('runReflectiveLoop (T2.1)', () => {
     expect(prompts[0].toLowerCase()).not.toMatch(/final round/)
   })
 
-  it('test_loop_terminates_on_no_progress — identical tool-calls rounds ⇒ no_progress at round 3, K=2 (T2.1)', async () => {
+  it('test_loop_terminates_on_no_progress — identical tool-calls rounds ⇒ no_progress at round 3, K=2', async () => {
     const { factory } = mockFactory([[toolResult]]) // SAME signature every round, finishReason tool-calls
     const loop = resolveLoopStrategy('react', 8) // ceiling high so no_progress (round 3) wins
     const result = await runReflectiveLoop(factory, 'msg', 's', {
@@ -383,7 +383,7 @@ describe('runReflectiveLoop (T2.1)', () => {
     expect(result.rounds).toBe(3) // round1 (stuck0) → round2 (stuck1) → round3 (stuck2 ⇒ terminate)
   })
 
-  it('test_loop_empty_round_terminates_as_stop_not_no_progress — empty is stop, not no_progress (T2.1/EC-1)', async () => {
+  it('test_loop_empty_round_terminates_as_stop_not_no_progress — empty is stop, not no_progress', async () => {
     const { factory, prompts } = mockFactory([[]]) // empty round
     const loop = resolveLoopStrategy('react', 8)
     const result = await runReflectiveLoop(factory, 'msg', 's', {
@@ -394,7 +394,7 @@ describe('runReflectiveLoop (T2.1)', () => {
     expect(prompts).toHaveLength(1)
   })
 
-  it('test_loop_different_tool_input_is_progress — distinct inputs reset the stuck counter (T2.1)', async () => {
+  it('test_loop_different_tool_input_is_progress — distinct inputs reset the stuck counter', async () => {
     const readA: StreamEvent = {
       type: 'tool_result',
       toolName: 'read',
@@ -417,7 +417,7 @@ describe('runReflectiveLoop (T2.1)', () => {
     expect(result.rounds).toBe(3)
   })
 
-  it('test_loop_no_progress_counter_resets_then_reaccumulates — A,A,B,A,A ⇒ no_progress at round 5 (T2.1)', async () => {
+  it('test_loop_no_progress_counter_resets_then_reaccumulates — A,A,B,A,A ⇒ no_progress at round 5', async () => {
     // A progress step (B) in the middle MUST reset the stuck counter to 0, so no_progress
     // only fires after 2 fresh consecutive repeats — guards against a "reset to 1" mutation.
     const a: StreamEvent = {
@@ -445,7 +445,7 @@ describe('runReflectiveLoop (T2.1)', () => {
     expect(result.rounds).toBe(6)
   })
 
-  it('test_loop_signature_key_order_independent — same input, different key order = no progress (T2.1 robustness)', async () => {
+  it('test_loop_signature_key_order_independent — same input, different key order = no progress', async () => {
     // stableStringify canonicalizes input keys: {a,b} and {b,a} are the same call → no progress.
     const k1: StreamEvent = {
       type: 'tool_result',
@@ -469,7 +469,7 @@ describe('runReflectiveLoop (T2.1)', () => {
     expect(result.rounds).toBe(3)
   })
 
-  it('test_loop_signature_is_tool_order_independent — re-ordered same calls = no progress (T2.1/EC-3)', async () => {
+  it('test_loop_signature_is_tool_order_independent — re-ordered same calls = no progress', async () => {
     const readA: StreamEvent = {
       type: 'tool_result',
       toolName: 'read',

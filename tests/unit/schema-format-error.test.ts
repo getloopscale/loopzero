@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { loopZeroConfigSchema } from '../../packages/loopzero/src/config/schema.js'
 import type { LoopZeroErrorEnvelope } from '../../packages/loopzero/src/core/contracts/error-envelope.js'
 
-describe('loopZeroConfigSchema.formatError (G5 T1.3)', () => {
+describe('loopZeroConfigSchema.formatError', () => {
   it('should accept a function transforming the envelope', () => {
     // Given: a config with a formatError function that adds a hint extension
     const config = loopZeroConfigSchema.parse({

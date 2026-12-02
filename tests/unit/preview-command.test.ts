@@ -14,7 +14,7 @@ import { previewCommand } from '../../packages/loopzero/src/cli/commands/preview
  * different jobs.
  */
 
-describe('loopzero preview is one command (B-030)', () => {
+describe('loopzero preview is one command', () => {
   it('test_it_builds_before_it_serves', async () => {
     const order: string[] = []
 

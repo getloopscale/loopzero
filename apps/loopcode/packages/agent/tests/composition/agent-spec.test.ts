@@ -28,7 +28,7 @@ function ctx(): SpecContext {
 const names = (s: { tools: readonly { name: string }[] }): string[] =>
   s.tools.map((t) => t.name).sort()
 
-describe('B-059 — an agent shape is declared, not written', () => {
+describe('an agent shape is declared, not written', () => {
   it('test_the_reviewer_shape_holds_exactly_the_tools_its_job_needs', async () => {
     // Same expectation `composition.test.ts` makes of the built reviewer. Stated here against the
     // DECLARATION, so the two would disagree if the declaration and the construction drifted apart.

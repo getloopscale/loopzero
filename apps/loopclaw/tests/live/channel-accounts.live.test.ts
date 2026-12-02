@@ -33,7 +33,7 @@ interface Entry {
   readonly text?: string
 }
 
-describe.skipIf(!LIVE)('two accounts of one platform routed to two agents, live (OC-81)', () => {
+describe.skipIf(!LIVE)('two accounts of one platform routed to two agents, live', () => {
   const children: StartedInstance[] = []
   const scratch: string[] = []
 

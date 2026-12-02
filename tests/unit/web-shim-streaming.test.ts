@@ -92,7 +92,7 @@ function runThroughShim(chunks: AsyncIterable<WireChunk>): {
 
 const decoder = new TextDecoder()
 
-describe('#382 — createWebShim delivers bytes before the producer finishes', () => {
+describe('createWebShim delivers bytes before the producer finishes', () => {
   it('hands the caller a chunk while the producer is still blocked', async () => {
     const gate = createGate()
     async function* gated(): AsyncGenerator<WireChunk> {
@@ -176,7 +176,7 @@ describe('#382 — createWebShim delivers bytes before the producer finishes', (
   })
 })
 
-describe('#382 — headers freeze when the first byte leaves', () => {
+describe('headers freeze when the first byte leaves', () => {
   it('refuses setHeader after the first write, naming the header', async () => {
     const { res, toResponse } = createWebShim(new Request('https://example.com/api'))
     res.setHeader('x-early', 'kept')
@@ -207,7 +207,7 @@ describe('#382 — headers freeze when the first byte leaves', () => {
   })
 })
 
-describe('#382 — backpressure is reported honestly', () => {
+describe('backpressure is reported honestly', () => {
   it('write() turns false at the high-water mark and true again after a read', async () => {
     const { res, toResponse } = createWebShim(new Request('https://example.com/api'))
     res.writeHead(200, { 'content-type': 'application/octet-stream' })
@@ -245,7 +245,7 @@ describe('#382 — backpressure is reported honestly', () => {
   })
 })
 
-describe('#382 — a failure after the first byte is not reported as a clean ending', () => {
+describe('a failure after the first byte is not reported as a clean ending', () => {
   it('rejects toResponse() when the handler fails before the headers are out', async () => {
     const { toResponse } = createWebShim(new Request('https://example.com/api'))
     const pending = Promise.reject(new Error('handler blew up'))

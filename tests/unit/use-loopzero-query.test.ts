@@ -5,7 +5,7 @@ import {
   type FetcherFn,
 } from '../../packages/loopzero/src/client/react-query.js'
 
-describe('useLoopZeroQuery internals (T4.1)', () => {
+describe('useLoopZeroQuery internals', () => {
   it('exposes the queryKey via stableQueryKey', () => {
     const fetcher: FetcherFn = async () => ({ ok: true })
     const internals = buildUseLoopZeroQueryInternals(
@@ -31,7 +31,7 @@ describe('useLoopZeroQuery internals (T4.1)', () => {
     expect(result).toEqual({ ok: true })
   })
 
-  it('produces stable keys for re-renders with same logical query (EC-10)', () => {
+  it('produces stable keys for re-renders with same logical query', () => {
     const fetcher: FetcherFn = async () => null
     const a = buildUseLoopZeroQueryInternals('/api/x', { query: { a: 1, b: 2 } }, fetcher)
     const b = buildUseLoopZeroQueryInternals('/api/x', { query: { b: 2, a: 1 } }, fetcher)

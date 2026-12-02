@@ -15,7 +15,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { RedisConversationStorage } from '../fixtures/conversation-redis/storage.js'
 import { InMemoryRedis } from '../fixtures/conversation-redis/in-memory-redis.js'
 
-describe('RedisConversationStorage (T9.2)', () => {
+describe('RedisConversationStorage', () => {
   let redis: InMemoryRedis
   let storage: RedisConversationStorage
 
@@ -63,31 +63,31 @@ describe('RedisConversationStorage (T9.2)', () => {
   })
 
   // EC-2 (MUST FIX) — conversationId validation
-  it('test_redis_storage_rejects_id_with_colon (EC-2)', async () => {
+  it('test_redis_storage_rejects_id_with_colon', async () => {
     await expect(storage.appendMessage('a:b', { content: 'x' })).rejects.toMatchObject({
       message: expect.stringContaining('invalid conversationId'),
     })
   })
 
-  it('test_redis_storage_rejects_id_with_wildcard (EC-2)', async () => {
+  it('test_redis_storage_rejects_id_with_wildcard', async () => {
     await expect(storage.appendMessage('a*', { content: 'x' })).rejects.toMatchObject({
       message: expect.stringContaining('invalid conversationId'),
     })
   })
 
-  it('test_redis_storage_rejects_id_with_whitespace (EC-2)', async () => {
+  it('test_redis_storage_rejects_id_with_whitespace', async () => {
     await expect(storage.appendMessage('a b', { content: 'x' })).rejects.toMatchObject({
       message: expect.stringContaining('invalid conversationId'),
     })
   })
 
-  it('test_redis_storage_rejects_empty_id (EC-2)', async () => {
+  it('test_redis_storage_rejects_empty_id', async () => {
     await expect(storage.appendMessage('', { content: 'x' })).rejects.toMatchObject({
       message: expect.stringContaining('invalid conversationId'),
     })
   })
 
-  it('test_redis_storage_rejects_overlong_id (EC-2 — > 128 chars)', async () => {
+  it('test_redis_storage_rejects_overlong_id (> 128 chars)', async () => {
     const id = 'a'.repeat(129)
     await expect(storage.appendMessage(id, { content: 'x' })).rejects.toMatchObject({
       message: expect.stringContaining('invalid conversationId'),
@@ -95,7 +95,7 @@ describe('RedisConversationStorage (T9.2)', () => {
   })
 
   // EC-12 — TTL semantics via deterministic clock
-  it('test_redis_ttl_expires (EC-12) — key disappears after 30 days', async () => {
+  it('test_redis_ttl_expires — key disappears after 30 days', async () => {
     await storage.appendMessage('c4', { content: 'temp' })
     expect(await storage.getMessages('c4')).toHaveLength(1)
     // Advance past TTL (30 days + 1ms)
@@ -110,7 +110,7 @@ describe('RedisConversationStorage (T9.2)', () => {
     expect(new Set(ids)).toEqual(new Set(['alpha', 'beta']))
   })
 
-  it('test_redis_mock_supports_fake_timer_ttl (EC-12 preflight)', async () => {
+  it('test_redis_mock_supports_fake_timer_ttl (preflight)', async () => {
     await redis.rpush('preflight', 'v1')
     await redis.expire('preflight', 1) // 1s TTL
     redis.advanceTime(2000)

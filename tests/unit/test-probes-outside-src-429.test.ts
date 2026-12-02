@@ -26,7 +26,7 @@ function offenders(): string[] {
     .map((f) => relative(TESTS_DIR, f))
 }
 
-describe('B-429 — test probes stay outside the source tree', () => {
+describe('test probes stay outside the source tree', () => {
   it('test_no_unit_test_names_a_probe_path_under_packages', () => {
     expect(
       offenders(),

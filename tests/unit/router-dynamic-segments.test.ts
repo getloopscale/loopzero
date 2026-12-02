@@ -30,7 +30,7 @@ beforeEach(() => {
 })
 afterEach(() => rmSync(app, { recursive: true, force: true }))
 
-describe('scanRoutes dynamic segments (T2.1)', () => {
+describe('scanRoutes dynamic segments', () => {
   it('test_scan_marks_single_dynamic_segment_with_paramName', () => {
     mkpage('blog/[slug]')
     const node = findNode(scanRoutes(app), '[slug]')
@@ -83,7 +83,7 @@ function leaf(segment: string, page: string, dynamic?: RouteNode['dynamic']): Ro
   return { segment, path: '/' + segment, page, children: [], ...(dynamic ? { dynamic } : {}) }
 }
 
-describe('generateRouteManifest dynamic emission (T2.2)', () => {
+describe('generateRouteManifest dynamic emission', () => {
   it('test_generate_emits_colon_param_for_dynamic', () => {
     const tree: RouteNode = {
       segment: '',
@@ -114,7 +114,7 @@ describe('generateRouteManifest dynamic emission (T2.2)', () => {
   // `<ElementScrollRestoration>` beside react-router's `<ScrollRestoration>`, so the emitted module
   // gained one import and one sibling element. The diff was read before the snapshot moved — the
   // point of this guard is that a change to static emission is noticed, not that it never happens.
-  it('test_generate_static_output_unchanged (golden guard, EC-13)', () => {
+  it('test_generate_static_output_unchanged (golden guard)', () => {
     const staticTree: RouteNode = {
       segment: '',
       path: '/',
@@ -133,7 +133,7 @@ describe('generateRouteManifest dynamic emission (T2.2)', () => {
   })
 })
 
-describe('generate catch-all is terminal (EC-9)', () => {
+describe('generate catch-all is terminal', () => {
   it('test_generate_catchall_is_terminal', () => {
     // A catch-all leaf emits react-router splat '*' (terminal match), never a
     // nested literal segment. react-router requires the splat to be the last

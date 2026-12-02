@@ -65,7 +65,7 @@ const planSessionGC = () =>
     removeFromRegistry: () => undefined,
   })
 
-describe('#106 — unreadable is not orphaned', () => {
+describe('unreadable is not orphaned', () => {
   it('test_a_transcript_whose_id_cannot_be_read_is_kept', async () => {
     seed('decoy-newer', 999 * DAY)
     const bad = seed('unreadable-one', 0, 'not json {')

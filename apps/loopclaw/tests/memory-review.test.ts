@@ -24,7 +24,7 @@ const turn = (surface: string, user: string) => ({
   at: '2026-11-09T10:00:00Z',
 })
 
-describe('memory across surfaces (OC-56, Hermes row 3)', () => {
+describe('memory across surfaces', () => {
   it('finds a turn stored by another surface, through a second store on the same directory', () => {
     const d = dir()
     new MemoryStore(d).appendTurn(turn('telegram', 'my cat is called Pelmeni'))
@@ -43,7 +43,7 @@ describe('memory across surfaces (OC-56, Hermes row 3)', () => {
   })
 })
 
-describe('memory across surfaces, the reviewer (#1834)', () => {
+describe('memory across surfaces, the reviewer', () => {
   it('has a reviewer save a fact the next session recalls, and a failing reviewer does not reject', { timeout: 60_000 }, async () => {
     const state = dir()
     // The reviewer saves the same fact twice in one review: it is kept once.
@@ -63,7 +63,7 @@ describe('memory across surfaces, the reviewer (#1834)', () => {
   })
 })
 
-describe('a failed turn append (#1462)', () => {
+describe('a failed turn append', () => {
   it('reaches onError and the next turn is still recorded and reviewed', { timeout: 60_000 }, async () => {
     const state = dir()
     // The turn log's file is a directory, so every append fails.

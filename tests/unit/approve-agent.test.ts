@@ -29,7 +29,7 @@ function approveRequest(approved: boolean): Request {
   })
 }
 
-describe('parseApprovalId (M4)', () => {
+describe('parseApprovalId', () => {
   it('test_extracts_id_from_approve_path', () => {
     expect(parseApprovalId('/api/agents/ops/approve/abc-123')).toBe('abc-123')
   })
@@ -46,7 +46,7 @@ describe('parseApprovalId (M4)', () => {
   })
 })
 
-describe('handleAgentApproval (M4)', () => {
+describe('handleAgentApproval', () => {
   it('test_resolves_a_pending_approval_and_returns_200', async () => {
     const reg = createInProcessApprovalRegistry()
     const pending = reg.register('abc-123', { timeoutMs: 10_000, onTimeout: 'abort' })

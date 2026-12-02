@@ -66,7 +66,7 @@ async function executeWebRequest(
   return fn(request, routeModule)
 }
 
-describe('Web-standards handler boundary (T1.2 RED → Phase 5a GREEN)', () => {
+describe('Web-standards handler boundary', () => {
   // RED-1
   it('handler accepts a native Web Request and returns a native Response', async () => {
     const request = new Request('http://localhost/api/test', { method: 'GET' })
@@ -121,7 +121,7 @@ describe('Web-standards handler boundary (T1.2 RED → Phase 5a GREEN)', () => {
   })
 })
 
-describe('Web-standards handler — BDD scenarios (T1.2)', () => {
+describe('Web-standards handler — BDD scenarios', () => {
   // Happy path
   it('happy path: GET empty query → 200 with JSON body', async () => {
     const request = new Request('http://localhost/api/test', { method: 'GET' })
@@ -157,7 +157,7 @@ describe('Web-standards handler — BDD scenarios (T1.2)', () => {
   })
 
   // Error scenario: handler throws → 500 with LoopZeroError envelope
-  it('error scenario: handler throws → 500 with LoopZeroError envelope (post-T4.1 shape)', async () => {
+  it('error scenario: handler throws → 500 with LoopZeroError envelope', async () => {
     // Build a route module whose handler throws.
     const throwingRoute = {
       GET: {

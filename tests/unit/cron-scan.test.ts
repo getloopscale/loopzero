@@ -53,7 +53,7 @@ export default defineCron('${name}', { schedule: '${schedule}', handler: () => {
 // looking for what is already owned. What the five
 // cover is named above and the two ways out are named above; that is what a reader
 // needs, and it travels with the file instead of pointing outside it.
-describe('scanCrons (T1.3)', () => {
+describe('scanCrons', () => {
   it('returns empty array for empty directory', async () => {
     const result = await scanCrons(crons())
     expect(result).toEqual([])

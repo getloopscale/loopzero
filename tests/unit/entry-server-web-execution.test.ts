@@ -104,7 +104,7 @@ function materialize(code: string): string {
 const HEAD = '<!doctype html><html><head><title>t</title></head><body><div id="root">'
 const TAIL = '</div><script type="module" src="/entry-client.js"></script></body></html>'
 
-describe('the generated streaming web entry actually runs (getloopscale/loopzero#344)', () => {
+describe('the generated streaming web entry actually runs', () => {
   it('returns a Response instead of throwing on a real Request', async () => {
     const file = materialize(generateEntryServer({ streaming: true }))
     const mod = await import(pathToFileURL(file).href)
@@ -129,7 +129,7 @@ describe('the generated streaming web entry actually runs (getloopscale/loopzero
  * text. `toContain` on the generator's output is what let #344 ship a module
  * that threw on its first statement.
  */
-describe('the streamed document is a document (getloopscale/loopzero#343)', () => {
+describe('the streamed document is a document', () => {
   it('test_the_streamed_body_carries_the_head_and_the_hydration_data_script', async () => {
     const file = materialize(generateEntryServer({ streaming: true }))
     const mod = await import(pathToFileURL(file).href)
@@ -199,7 +199,7 @@ describe('the streamed document is a document (getloopscale/loopzero#343)', () =
  * the same treatment: the generated module runs, and the assertion is over the
  * bytes written to the response.
  */
-describe('the streamed Node document is a document (getloopscale/loopzero#343)', () => {
+describe('the streamed Node document is a document', () => {
   it('test_the_node_renderer_writes_head_then_app_then_hydration_then_tail', async () => {
     const file = materialize(generateEntryServer({ streaming: true }))
     const mod = await import(pathToFileURL(file).href)

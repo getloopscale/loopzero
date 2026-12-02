@@ -79,7 +79,7 @@ describe('resolveHeadlessApproval — the decision the posture is built from', (
   })
 })
 
-describe('#939: an explicit danger-full-access runs headless without confinement', () => {
+describe('an explicit danger-full-access runs headless without confinement', () => {
   // The SDK's own posture for the mode, not a hand-written one: it is what production passes.
   const waived = resolveSandboxPosture({ mode: 'danger-full-access' })
 

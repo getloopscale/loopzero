@@ -88,7 +88,7 @@ const startServer = (handler: (ctx: Record<string, unknown>) => unknown): Promis
   })
 }
 
-describe('outbox + ctx.queue integration via executeRoute (T2.1)', () => {
+describe('outbox + ctx.queue integration via executeRoute', () => {
   it('ctx.queue.enqueue from handler dispatches after res.finish (happy path)', async () => {
     await startServer((ctx) => {
       const queue = ctx.queue as { enqueue: (n: string, i: unknown) => void } | undefined
@@ -138,7 +138,7 @@ describe('outbox + ctx.queue integration via executeRoute (T2.1)', () => {
   })
 
   // EC-202: plugin/framework ctx.queue collision throws
-  it('EC-202: plugin decoration of ctx.queue throws DuplicateContextKeyError', async () => {
+  it('plugin decoration of ctx.queue throws DuplicateContextKeyError', async () => {
     // Pre-decorate ctx.queue via custom executeRoute invocation that
     // simulates a plugin having decorated it. The framework should throw.
     // For this test, we set ctx.queue inside the handler-equivalent

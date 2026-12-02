@@ -32,7 +32,7 @@ function versionPackagesScript(): string {
   return manifest.scripts['version-packages'] ?? ''
 }
 
-describe('the release records the root CHANGELOG (#561 follow-up)', () => {
+describe('the release records the root CHANGELOG', () => {
   it('`version-packages` runs the recorder', () => {
     expect(
       versionPackagesScript(),

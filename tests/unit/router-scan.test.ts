@@ -101,14 +101,14 @@ describe('scanRoutes', () => {
     expect(() => scanRoutes('/nonexistent/path')).toThrow('does not exist')
   })
 
-  it('should prioritize .tsx over .ts (EC-2)', () => {
+  it('should prioritize .tsx over .ts', () => {
     touch('page.tsx', 'export default function A() {}')
     touch('page.ts', 'export default function B() {}')
     const tree = scanRoutes(appDir)
     expect(tree.page).toContain('page.tsx')
   })
 
-  it('should include layout-only directory (EC-5)', () => {
+  it('should include layout-only directory', () => {
     touch('admin/layout.tsx')
     const tree = scanRoutes(appDir)
     expect(tree.children).toHaveLength(1)

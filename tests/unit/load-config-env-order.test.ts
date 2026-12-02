@@ -25,7 +25,7 @@ function makeTmp(): string {
   return makeFixtureProject('__loadconfig_')
 }
 
-describe('T1.3 — loadConfig loads env first', () => {
+describe('loadConfig loads env first', () => {
   let tmpDir: string
   let originalNodeEnv: string | undefined
 

@@ -29,7 +29,7 @@ function writeAgent(name: string): void {
   writeFileSync(join(ours(), `${name}.md`), '# agent\n')
 }
 
-describe('B-072 — listSubagents', () => {
+describe('listSubagents', () => {
   it('test_lists_the_agents_on_disk_sorted', () => {
     writeAgent('reviewer')
     writeAgent('analyst')

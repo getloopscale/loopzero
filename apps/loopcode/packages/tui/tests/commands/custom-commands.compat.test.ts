@@ -61,7 +61,7 @@ beforeAll(() => {
 const load = (projectTrusted: boolean): Map<string, unknown> =>
   loadCustomCommands({ projectDir: PROJ, homeDir: HOME, projectTrusted, warn: () => {} })
 
-describe('B-152 — the foreign command dialect', () => {
+describe('the foreign command dialect', () => {
   it('test_positive_control_a_native_command_is_loaded', () => {
     expect([...load(true).keys()]).toContain('lz-probe')
   })

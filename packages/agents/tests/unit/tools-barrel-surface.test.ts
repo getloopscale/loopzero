@@ -31,8 +31,8 @@ const REQUIRED = [
   'withName',
 ] as const
 
-describe('M62 — loopzero-agents/tools passes the sdk-tools factory surface through', () => {
-  it('exports the schedule module (B-396)', () => {
+describe('loopzero-agents/tools passes the sdk-tools factory surface through', () => {
+  it('exports the schedule module', () => {
     for (const name of [
       'createJobStore',
       'createPostgresJobStore',

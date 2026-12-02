@@ -82,7 +82,7 @@ const NO_GATE: ApprovalPosture = {
   reason: 'loopzero#363 step-ceiling tests exercise send options, never tool approval',
 }
 
-describe('loopzero#363 declared step ceiling reaches the SDK send', () => {
+describe('declared step ceiling reaches the SDK send', () => {
   beforeEach(() => {
     h.send = undefined
     h.create = undefined
@@ -180,7 +180,7 @@ describe('loopzero#363 declared step ceiling reaches the SDK send', () => {
   })
 })
 
-describe('loopzero#363 an agent that declares no ceiling is untouched', () => {
+describe('an agent that declares no ceiling is untouched', () => {
   beforeEach(() => {
     h.send = undefined
     h.create = undefined
@@ -220,7 +220,7 @@ describe('loopzero#363 an agent that declares no ceiling is untouched', () => {
   })
 })
 
-describe('loopzero#363 an invalid ceiling fails at the authoring boundary', () => {
+describe('an invalid ceiling fails at the authoring boundary', () => {
   it('test_zero_is_rejected', () => {
     expect(() => defineAgent({ model: 'm', maxIterations: 0 })).toThrow(/positive integer/)
   })

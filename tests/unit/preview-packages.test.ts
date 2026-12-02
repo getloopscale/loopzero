@@ -18,7 +18,7 @@ import { selectPreviewPackages } from '../../scripts/preview-packages.mjs'
  */
 const ALL = ['./packages/alpha', './packages/beta', './packages/gamma'] as const
 
-describe('a commit that touches packages (#632)', () => {
+describe('a commit that touches packages', () => {
   it('publishes only the touched one, so its siblings stay on registry ranges', () => {
     const { packages, reason } = selectPreviewPackages(ALL, [
       'packages/alpha/src/index.ts',
@@ -49,7 +49,7 @@ describe('a commit that touches packages (#632)', () => {
   })
 })
 
-describe('failing wide rather than narrow (#632)', () => {
+describe('failing wide rather than narrow', () => {
   it('publishes everything when the commit touched no package', () => {
     const { packages, reason } = selectPreviewPackages(ALL, ['README.md', 'docs/guide.md'])
 

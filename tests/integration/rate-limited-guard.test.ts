@@ -40,7 +40,7 @@ const routeFor = (guard: ReturnType<typeof RateLimited>, path: string) => {
 const sessionRequest = (path: string, session: string): Request =>
   new Request(`http://x/${path}`, { headers: { cookie: `loopzero_session=${session}` } })
 
-describe('RateLimited — refusal shape (#612)', () => {
+describe('RateLimited — refusal shape', () => {
   it('serves under the budget and refuses over it with 429', async () => {
     const handle = createDecoratorHandler([
       routeFor(RateLimited({ max: 2, windowMs: 60_000, keyBy: 'session' }), 'api/stt'),
@@ -79,7 +79,7 @@ describe('RateLimited — refusal shape (#612)', () => {
   })
 })
 
-describe('RateLimited — scope (#612)', () => {
+describe('RateLimited — scope', () => {
   it('gives each route its own budget by default', async () => {
     const guard = RateLimited({ max: 1, windowMs: 60_000, keyBy: 'session' })
     const handle = createDecoratorHandler([
@@ -106,7 +106,7 @@ describe('RateLimited — scope (#612)', () => {
   })
 })
 
-describe('RateLimited — refuses a configuration that cannot bucket (#612)', () => {
+describe('RateLimited — refuses a configuration that cannot bucket', () => {
   it("refuses keyBy: 'ip' with no way to learn the address", async () => {
     // A Web `Request` carries no socket address. Accepting this would put every visitor on earth in
     // one `ip:unknown` bucket — the limiter reading as protection while protecting nothing, which

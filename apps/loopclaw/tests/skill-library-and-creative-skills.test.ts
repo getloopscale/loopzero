@@ -31,7 +31,7 @@ function event(platform: string, sender: string, type: 'dm' | 'group' = 'dm'): M
 
 const toolNames = (options: AgentOptions | undefined): string[] => (options?.tools ?? []).map((tool) => (tool as { name: string }).name)
 
-describe('readPersonalLibraries (OC-140)', () => {
+describe('readPersonalLibraries', () => {
   it('is off when LOOPCLAW_SKILL_LIBRARY is unset', () => {
     expect(readPersonalLibraries({}, workspace(), 'per-channel-peer')).toBeUndefined()
   })
@@ -49,7 +49,7 @@ describe('readPersonalLibraries (OC-140)', () => {
   })
 })
 
-describe('a chat session with LOOPCLAW_SKILL_LIBRARY=on (OC-140)', () => {
+describe('a chat session with LOOPCLAW_SKILL_LIBRARY=on', () => {
   it('holds skill_library and its library folder as a skill root in a direct message, neither in a group', async () => {
     const seen: AgentOptions[] = []
     const chat = chatSessions({
@@ -72,7 +72,7 @@ describe('a chat session with LOOPCLAW_SKILL_LIBRARY=on (OC-140)', () => {
   })
 })
 
-describe('creativeSkillDirs (OC-143)', () => {
+describe('creativeSkillDirs', () => {
   it('offers the framework creative skills folder only when on', () => {
     expect(creativeSkillDirs({})).toEqual([])
     const [dir] = creativeSkillDirs({ LOOPCLAW_CREATIVE_SKILLS: 'on' })
@@ -84,7 +84,7 @@ describe('creativeSkillDirs (OC-143)', () => {
   })
 })
 
-describe('autoReviewTools (OC-125)', () => {
+describe('autoReviewTools', () => {
   const review = (): Promise<string> => Promise.reject(new Error('not used'))
   const sandbox = new LocalSandbox()
 

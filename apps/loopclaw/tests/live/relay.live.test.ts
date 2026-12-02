@@ -64,7 +64,7 @@ describe.skipIf(!LIVE)('the relay mailbox between two LoopClaw instances', () =>
     return instance
   }
 
-  it('a phrase one instance sends reaches the other through a relay that holds only ciphertext, for OC-14', { timeout: LIVE_TIMEOUT_MS }, async () => {
+  it('a phrase one instance sends reaches the other through a relay that holds only ciphertext', { timeout: LIVE_TIMEOUT_MS }, async () => {
     const env = fixtureEnv()
     const cwd = temp('cwd')
     const homes = { relay: temp('home-relay'), ada: temp('home-ada'), bob: temp('home-bob') }

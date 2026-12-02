@@ -44,7 +44,7 @@ describe('tool() builder — identity-shape delegation', () => {
       .build()
   })
 
-  it('forwards ctx.context to the handler (M7 run-context)', async () => {
+  it('forwards ctx.context to the handler (run context)', async () => {
     const built = tool('ctxread')
       .input(z.object({}))
       .execute(

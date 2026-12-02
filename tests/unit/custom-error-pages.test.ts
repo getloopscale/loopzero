@@ -48,7 +48,7 @@ function createMockRes(): ServerResponse & {
   return res
 }
 
-describe('sendError with custom HTML (T2.4)', () => {
+describe('sendError with custom HTML', () => {
   it('uses custom 404 HTML when status is 404 and html provided', () => {
     const res = createMockRes()
     sendError(res, 'NOT_FOUND', 'gone', 404, undefined, 'req-1', {
@@ -109,7 +109,7 @@ describe('loadCustomErrorPages — file loader', () => {
     }
   })
 
-  it('skips files larger than MAX_ERROR_HTML_BYTES with warning (EC-9)', () => {
+  it('skips files larger than MAX_ERROR_HTML_BYTES with warning', () => {
     const dir = mkdtempSync(join(tmpdir(), 'loopzero-errs-'))
     try {
       const huge = 'x'.repeat(MAX_ERROR_HTML_BYTES + 1)

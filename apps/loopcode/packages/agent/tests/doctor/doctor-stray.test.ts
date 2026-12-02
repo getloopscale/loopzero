@@ -27,7 +27,7 @@ const base = {
   },
 }
 
-describe('#72 — the stray-credential row', () => {
+describe('the stray-credential row', () => {
   it('test_a_stray_is_named_so_the_operator_can_remove_it', () => {
     const check = collectChecks({ ...base, strayCredentials: ['/home/x/.loopzero/auth.json'] }).find(
       (c) => c.name === 'credential-strays',
@@ -67,7 +67,7 @@ describe('#72 — the stray-credential row', () => {
  * the suppression says "not wired" about a server that is running; reporting only the active list
  * hides that the repository's share was withheld. An operator debugging either half needs the other.
  */
-describe('#72 — the mcp row under partial suppression', () => {
+describe('the mcp row under partial suppression', () => {
   const withMcp = (active: readonly string[], suppressed: boolean): string | undefined =>
     collectChecks({
       ...base,
@@ -96,7 +96,7 @@ describe('#72 — the mcp row under partial suppression', () => {
  * A green tick for a declared skill with no `SKILL.md`, and silence about a `SKILL.md` nothing
  * declares. Both measured on the built binary; both invisible because the row was the declared list.
  */
-describe('#67 — declared skills against the disk', () => {
+describe('declared skills against the disk', () => {
   const rows = (skills: {
     declaredButAbsent: string[]
     presentButUndeclared: string[]

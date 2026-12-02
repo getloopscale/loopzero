@@ -14,7 +14,7 @@ const makeReq = (body: BodyInit | null, headers?: HeadersInit): Request =>
     headers,
   })
 
-describe('readRawBody (T0.2)', () => {
+describe('readRawBody', () => {
   it('preserves bytes verbatim for a JSON body', async () => {
     const req = makeReq('{"a":1}')
     const { rawBody } = await readRawBody(req)

@@ -31,7 +31,7 @@ const CONFIGURE_SERVER_HOOK_TS = resolve(
   '../../packages/loopzero/src/vite-plugin/configure-server-hook.ts',
 )
 
-describe('T1.1 — vite-plugin wires openapi dev emit (source assertions)', () => {
+describe('vite-plugin wires openapi dev emit (source assertions)', () => {
   it('wires reEmitOpenApi gated on resolvedOpenApi !== undefined', () => {
     const src = readFileSync(CONFIGURE_SERVER_HOOK_TS, 'utf-8')
     // Gate uses the resolved closure variable (post-configResolved) rather than
@@ -74,7 +74,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('T1.1 — reEmitOpenApi helper (live)', () => {
+describe('reEmitOpenApi helper (live)', () => {
   it('writes openapi.json to outDir with valid JSON', async () => {
     const { reEmitOpenApi } =
       await import('../../packages/loopzero/src/vite-plugin/openapi-emit/dev-emit.js')
@@ -152,7 +152,7 @@ describe('T1.1 — reEmitOpenApi helper (live)', () => {
     expect(warnSpy.mock.calls.length).toBeGreaterThanOrEqual(0)
   })
 
-  it('skips when previous emit still in-flight (EC-8 single-flight guard)', async () => {
+  it('skips when previous emit still in-flight (single-flight guard)', async () => {
     const { reEmitOpenApi, _resetInFlightForTests } =
       await import('../../packages/loopzero/src/vite-plugin/openapi-emit/dev-emit.js')
     _resetInFlightForTests()

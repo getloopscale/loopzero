@@ -19,7 +19,7 @@ const assistant = (text: string): UIMessage => ({
   parts: [{ type: 'text', text }],
 })
 
-describe('extractLastUserText (M41/M42)', () => {
+describe('extractLastUserText', () => {
   it('returns empty string for an empty message list', () => {
     expect(extractLastUserText([])).toBe('')
   })

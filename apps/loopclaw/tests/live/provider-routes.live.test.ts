@@ -42,7 +42,7 @@ async function answerOf(env: Record<string, string>, secrets: readonly string[])
 }
 
 describe.skipIf(!LIVE || HF_TOKEN === '')('a Hugging Face model on HF_TOKEN alone', () => {
-  it('answers a turn on huggingface/<model> with HF_TOKEN as the only key, for OC-44', { timeout: 120_000 }, async () => {
+  it('answers a turn on huggingface/<model> with HF_TOKEN as the only key', { timeout: 120_000 }, async () => {
     const env = { LOOPCLAW_MODEL: HF_MODEL, HF_TOKEN }
     const answer = await answerOf(env, [HF_TOKEN])
     expect(answer.toLowerCase()).toContain('pong')
@@ -50,7 +50,7 @@ describe.skipIf(!LIVE || HF_TOKEN === '')('a Hugging Face model on HF_TOKEN alon
 })
 
 describe.skipIf(!LIVE || !MUSE)('a Muse model through the local muse CLI', () => {
-  it('answers a turn on meta/<model> with no key in the settings, for OC-120', { timeout: 180_000 }, async () => {
+  it('answers a turn on meta/<model> with no key in the settings', { timeout: 180_000 }, async () => {
     const authFile = join(process.env.XDG_CONFIG_HOME ?? join(homedir(), '.config'), 'muse', 'auth.json')
     if (!existsSync(authFile) && process.env.META_API_KEY === undefined) {
       throw new Error(`muse is not signed in: ${authFile} is missing; run \`muse login\``)

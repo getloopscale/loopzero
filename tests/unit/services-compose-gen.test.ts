@@ -17,7 +17,7 @@ function pythonService(name: string, port = 8001, proxy = `/api/${name}`) {
   }
 }
 
-describe('T3.3 — compose-generator', () => {
+describe('compose-generator', () => {
   it('empty services: emits web + caddy only', () => {
     const m: ServicesManifest = { version: 1, services: [] }
     const yaml = generateComposeYaml(m, { webPort: 3000 })
@@ -39,7 +39,7 @@ describe('T3.3 — compose-generator', () => {
     expect(yaml).toMatch(/depends_on:[\s\S]+agent:[\s\S]+condition: service_healthy/)
   })
 
-  it('injects LOOPZERO_SERVICE_NAME and PORT env (EC-8)', () => {
+  it('injects LOOPZERO_SERVICE_NAME and PORT env', () => {
     const m: ServicesManifest = { version: 1, services: [pythonService('agent', 8001)] }
     const yaml = generateComposeYaml(m, { webPort: 3000 })
     expect(yaml).toContain('LOOPZERO_SERVICE_NAME')
@@ -49,7 +49,7 @@ describe('T3.3 — compose-generator', () => {
   })
 })
 
-describe('T3.3 — caddy-generator', () => {
+describe('caddy-generator', () => {
   it('Caddyfile includes tracing directive (W3C traceparent)', () => {
     const m: ServicesManifest = { version: 1, services: [] }
     const cf = generateCaddyfile(m, { port: 3000, webHost: 'web' })
@@ -74,7 +74,7 @@ describe('T3.3 — caddy-generator', () => {
     expect(cf).toContain('Access-Control-Allow-Origin')
   })
 
-  it('orders services by prefix length DESC (EC-23)', () => {
+  it('orders services by prefix length DESC', () => {
     const m: ServicesManifest = {
       version: 1,
       services: [

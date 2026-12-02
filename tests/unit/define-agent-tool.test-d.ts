@@ -40,7 +40,7 @@ describe('defineAgentTool (types)', () => {
     })
   })
 
-  it('accepts a rich (non-string) handler return when toModelOutput maps it (M18)', () => {
+  it('accepts a rich (non-string) handler return when toModelOutput maps it', () => {
     // M18: the handler may return rich data `R`; `toModelOutput` maps it to the model-visible
     // string. Without `toModelOutput`, a non-string return fails fast at RUNTIME (not compile).
     defineAgentTool({

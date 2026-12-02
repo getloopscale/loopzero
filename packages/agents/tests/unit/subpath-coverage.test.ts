@@ -426,7 +426,7 @@ const LOADED = new Map<string, Record<string, unknown>>()
   )
 }
 
-describe('M78 T2.1 — subpath coverage policy', () => {
+describe('subpath coverage policy', () => {
   it('test_every_sdk_subpath_has_a_verdict', () => {
     const withoutDecision = SUBPATHS_DO_SDK.filter((s) => DECISIONS[s] === undefined)
 

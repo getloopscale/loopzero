@@ -59,7 +59,7 @@ describe('the listen address follows the configuration', () => {
  * `docs/adr/0002-an-abnormal-ending-is-never-reported-as-normal.md` in the
  * startup path: two opposite states, one observable.
  */
-describe('the environment gets a say, and the log stops lying (#402)', () => {
+describe('the environment gets a say, and the log stops lying', () => {
   it('test_HOST_is_honoured_when_config_says_nothing', () => {
     // The variable every container platform already sets. Honouring it is what
     // makes the documented Docker path work without the operator guessing.

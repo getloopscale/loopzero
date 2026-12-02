@@ -8,7 +8,7 @@ beforeEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('T1.2 — useStorage + GenericFactory barrel exports', () => {
+describe('useStorage + GenericFactory barrel exports', () => {
   it('useStorage callable via getStorageManager() (happy path)', () => {
     const m = loopzero.getStorageManager()
     const result = m.useStorage('x', () => 42)

@@ -25,7 +25,7 @@ function writeRoute(rel: string, content: string): void {
   writeFileSync(full, content)
 }
 
-describe('Decorator → Client Bridge (G1 integration)', () => {
+describe('Decorator → Client Bridge (integration)', () => {
   it('generates .d.ts with BOTH file-routes AND extraRoutes in same AppClient', async () => {
     // File-based route
     writeRoute('users.ts', "export const GET = { policy: 'public' }\n")

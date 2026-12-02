@@ -57,7 +57,7 @@ async function drive(
 
 const oneTurn = [{ role: 'assistant' as const, text: 'earlier turn' }]
 
-describe('#70 — useResumedHistory', () => {
+describe('useResumedHistory', () => {
   it('test_a_resumed_session_gets_its_turns', async () => {
     const { seen } = await drive([{ sessionId: 's1', resumed: true }], async () => oneTurn)
 

@@ -69,7 +69,7 @@ const MAJOR_SCOPED_GAPS = new Set([
   'sandbox: parseSandboxMode',
 ])
 
-describe('M90 — the infra subpath surface is locked', () => {
+describe('the infra subpath surface is locked', () => {
   it('test_the_snapshot_covers_all_four_subpaths', () => {
     // `pty` left this package (#460): it carried `loopzero-sdk-pty`, whose native install step every
     // web application was paying for, and it now lives in `loopzero-agents-pty`. Its six symbols did

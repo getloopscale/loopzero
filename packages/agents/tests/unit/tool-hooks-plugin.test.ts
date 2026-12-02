@@ -66,7 +66,7 @@ describe('createToolHooksPlugin', () => {
     expect(Object.keys(h)).toHaveLength(0)
   })
 
-  it('fires beforeLLMCall / afterLLMCall with the LLM turn context (M10)', async () => {
+  it('fires beforeLLMCall / afterLLMCall with the LLM turn context', async () => {
     const beforeLLMCall = vi.fn()
     const afterLLMCall = vi.fn()
     const h = capture(createToolHooksPlugin({ beforeLLMCall, afterLLMCall }))

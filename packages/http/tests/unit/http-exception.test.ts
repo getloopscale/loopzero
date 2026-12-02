@@ -23,7 +23,7 @@ import {
   HttpVersionNotSupportedException,
 } from '../../src/exceptions/index.js'
 
-describe('T1.1 — HttpException hierarchy', () => {
+describe('HttpException hierarchy', () => {
   it('test_http_exception_has_status_and_message', () => {
     const ex = new HttpException('fail', 400)
     expect(ex.statusCode).toBe(400)

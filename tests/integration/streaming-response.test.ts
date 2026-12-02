@@ -218,7 +218,7 @@ describe('Streaming Response via ReadableStream', () => {
     expect(res.end).toHaveBeenCalledTimes(1)
   })
 
-  it('should gracefully handle stream error mid-way (EC-1)', async () => {
+  it('should gracefully handle stream error mid-way', async () => {
     const res = createMockRes()
     const route = createRoute('/test')
     const loader = async () => ({
