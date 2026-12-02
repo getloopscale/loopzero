@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
   createTalkSession,
@@ -140,5 +140,67 @@ describe('createTalkSession', () => {
     })
     expect(errors).toHaveLength(1)
     expect((errors[0] as Error).message).toContain('provider said 503')
+  })
+
+  describe('the asleep event, which tells an on-device wake gate to stop streaming', () => {
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    it('is sent once when the awake window after a reply runs out', async () => {
+      vi.useFakeTimers()
+      const { session, events } = setup({ wakeWords: ['hey loopzero'], now: () => Date.now() }, [
+        'hey loopzero what time is it',
+      ])
+      await session.hear(utterance(0))
+      await vi.advanceTimersByTimeAsync(999)
+      expect(events.filter((event) => event.type === 'asleep')).toHaveLength(0)
+      await vi.advanceTimersByTimeAsync(5000)
+      expect(events.filter((event) => event.type === 'asleep')).toHaveLength(1)
+    })
+
+    it('is never sent without wake words, since such a session never sleeps', async () => {
+      vi.useFakeTimers()
+      const { session, events } = setup({ now: () => Date.now() }, ['what time is it'])
+      await session.hear(utterance(0))
+      await vi.advanceTimersByTimeAsync(10_000)
+      expect(events.some((event) => event.type === 'asleep')).toBe(false)
+    })
+
+    it('waits for the utterance being answered, then counts the window from its reply', async () => {
+      vi.useFakeTimers()
+      let release: () => void = () => undefined
+      const { session, events } = setup(
+        {
+          wakeWords: ['hey loopzero'],
+          now: () => Date.now(),
+          respond: (text) =>
+            new Promise((resolve) => {
+              release = () => resolve(`answer to ${text}`)
+            }),
+        },
+        ['hey loopzero what time is it'],
+      )
+      const outcome = session.hear(utterance(0))
+      await vi.advanceTimersByTimeAsync(5000)
+      expect(events.some((event) => event.type === 'asleep')).toBe(false)
+      release()
+      expect(await outcome).toBe('replied')
+      await vi.advanceTimersByTimeAsync(999)
+      expect(events.some((event) => event.type === 'asleep')).toBe(false)
+      await vi.advanceTimersByTimeAsync(2)
+      expect(events.filter((event) => event.type === 'asleep')).toHaveLength(1)
+    })
+
+    it('is not sent after close', async () => {
+      vi.useFakeTimers()
+      const { session, events } = setup({ wakeWords: ['hey loopzero'], now: () => Date.now() }, [
+        'hey loopzero what time is it',
+      ])
+      await session.hear(utterance(0))
+      session.close()
+      await vi.advanceTimersByTimeAsync(5000)
+      expect(events.some((event) => event.type === 'asleep')).toBe(false)
+    })
   })
 })

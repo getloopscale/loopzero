@@ -6,12 +6,44 @@
  * Browser-only: it touches `navigator.mediaDevices`, Web Audio and `fetch`, and nothing of Node.
  * Voice-activity detection and the end of an utterance are decided on the server, so every capture
  * path segments speech the same way.
+ *
+ * With `wake`, a {@link WakeDetector} (`loopzero-host/talk-wake`) listens on the device and a
+ * {@link createWakeGate} keeps every sample here until it hears the wake phrase: nothing is sent
+ * without a local detection, and at most `preRollMs` of audio from before it. The gate closes
+ * again when the server reports `asleep` or drops a transcript without the wake phrase.
  */
 
 import { CAPTURE_PROCESSOR_NAME, CAPTURE_WORKLET_FILE } from '../talk/capture-worklet.js'
 import type { TalkWireEvent } from '../talk/routes.js'
+import { createWakeGate, type WakeGateState } from './wake-gate.js'
 
 export type { TalkWireEvent } from '../talk/routes.js'
+export {
+  createWakeGate,
+  MAX_PRE_ROLL_MS,
+  type WakeGate,
+  type WakeGateOptions,
+  type WakeGateState,
+} from './wake-gate.js'
+
+/** Hears a wake phrase on the device, such as `loopzero-host/talk-wake`'s keyword spotter. */
+export interface WakeDetector {
+  /** Microphone samples, at `sampleRate`. */
+  push(samples: Int16Array, sampleRate: number): void
+  /** Who is told when a wake phrase is heard, with the wake word. */
+  listen(onDetected: (wakeWord: string) => void): void
+  /** Forgets the audio heard so far. */
+  reset(): void
+  close(): void
+}
+
+export interface TalkWakeOptions {
+  readonly detector: WakeDetector
+  /** Audio from before the detection sent with it, so the server can check the phrase. Default 2000 ms. */
+  readonly preRollMs?: number
+  /** `listening` while audio stays on the device, `streaming` while it is sent. */
+  readonly onStateChange?: (state: WakeGateState, wakeWord?: string) => void
+}
 
 export interface TalkCaptureOptions {
   /** Where the talk routes live, such as `/webchat/talk`. */
@@ -28,6 +60,8 @@ export interface TalkCaptureOptions {
   readonly onEvent?: (event: TalkWireEvent) => void
   /** A failure that stopped the capture: the microphone, a refused post, a broken event stream. */
   readonly onError?: (error: TalkCaptureError) => void
+  /** On-device wake detection: nothing is streamed until the detector hears the wake phrase. */
+  readonly wake?: TalkWakeOptions
 }
 
 export interface TalkCapture {
@@ -42,6 +76,7 @@ export class TalkCaptureError extends Error {
     | 'audio_post_failed'
     | 'event_stream_failed'
     | 'playback_failed'
+    | 'wake_failed'
 
   constructor(code: TalkCaptureError['code'], message: string, options?: { cause?: unknown }) {
     super(message, options)
@@ -237,7 +272,48 @@ export async function startTalkCapture(options: TalkCaptureOptions): Promise<Tal
     fail,
   )
 
+  let wakeWord: string | undefined
+  const gate =
+    options.wake === undefined
+      ? undefined
+      : createWakeGate({
+          sampleRate: targetRate,
+          preRollMs: options.wake.preRollMs ?? 2000,
+          send: (samples) => {
+            uploader.send(samples)
+          },
+          onStateChange: (state) => options.wake?.onStateChange?.(state, wakeWord),
+        })
+  options.wake?.detector.listen((heard) => {
+    if (stopped || gate?.state === 'streaming') return
+    wakeWord = heard
+    gate?.open()
+  })
+  /** Back to listening; the utterance in progress on the server is ended so none spans the gap. */
+  const closeGate = (): void => {
+    if (gate === undefined || gate.state === 'listening') return
+    gate.close()
+    options.wake?.detector.reset()
+    uploader
+      .drained()
+      .then(() => fetch(`${options.basePath}/end?${query}`, { method: 'POST', headers }))
+      .then((response) => {
+        if (!response.ok) {
+          throw new TalkCaptureError(
+            'audio_post_failed',
+            `the server refused the end of the utterance: HTTP ${response.status}`,
+          )
+        }
+      })
+      .catch((error: unknown) => {
+        fail(
+          asCaptureError(error, 'audio_post_failed', 'the end of the utterance could not be sent'),
+        )
+      })
+  }
+
   const handleEvent = (event: TalkWireEvent): void => {
+    if (event.type === 'asleep' || (event.type === 'transcript' && !event.accepted)) closeGate()
     if (event.type === 'speech_start') player.stop()
     if (event.type === 'speech') {
       player.play(event.audio).catch((cause: unknown) => {
@@ -257,7 +333,13 @@ export async function startTalkCapture(options: TalkCaptureOptions): Promise<Tal
     merged.set(chunk, pending.length)
     let offset = 0
     for (; offset + chunkSamples <= merged.length; offset += chunkSamples) {
-      uploader.send(merged.slice(offset, offset + chunkSamples))
+      const piece = merged.slice(offset, offset + chunkSamples)
+      if (gate === undefined) uploader.send(piece)
+      else {
+        const listening = gate.state === 'listening'
+        gate.push(piece)
+        if (listening) options.wake?.detector.push(piece, targetRate)
+      }
     }
     pending = merged.slice(offset)
   }
@@ -286,6 +368,7 @@ export async function startTalkCapture(options: TalkCaptureOptions): Promise<Tal
     source.disconnect()
     capture.disconnect()
     for (const track of stream.getTracks()) track.stop()
+    options.wake?.detector.close()
     await uploader.drained()
     uploader.stop()
     try {

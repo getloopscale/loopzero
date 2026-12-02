@@ -1,11 +1,19 @@
 import { type ChildProcess, spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { createServer, request as httpRequest, type Server } from 'node:http'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { decodeWav, type PcmAudio, type TalkWireEvent } from 'loopzero-host/talk'
+import {
+  decodeWav,
+  defaultWakeEngineDir,
+  defaultWakeModelDir,
+  loadWakeAssets,
+  type PcmAudio,
+  type TalkWireEvent,
+} from 'loopzero-host/talk'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { WEBCHAT_TALK_PATH } from '../../src/voice/talk.js'
@@ -25,6 +33,11 @@ import { stopProcessGroup } from '../stop-process-group.js'
  * fallback a provider 5xx moves to. Build first: `pnpm --filter loopclaw run build` and, for the
  * browser case, `pnpm --filter loopclaw run build:web` (it also needs Chromium under
  * ~/.cache/ms-playwright, which the browser:install script puts there).
+ *
+ * The on-device wake cases (OC-101) also need the wake engine and model, checked against their
+ * pins: `npx loopzero-talk-wake build-engine` (Docker) and `loopclaw talk fetch-wake-model`, or
+ * LOOPCLAW_TALK_WAKE_ENGINE_DIR and LOOPCLAW_TALK_WAKE_MODEL_DIR pointing at them. A proxy in front
+ * of the instance counts every byte the page posts as audio.
  */
 const LIVE = process.env.LOOPCLAW_LIVE === '1'
 const APP_DIR = fileURLToPath(new URL('../..', import.meta.url))
@@ -33,6 +46,21 @@ const TOKEN = `live-talk-token-${randomBytes(16).toString('hex')}`
 const MODEL = process.env.LOOPCLAW_MODEL ?? 'openrouter/google/gemini-2.5-flash-lite'
 const FALLBACK_MODEL = 'openrouter/anthropic/claude-sonnet-4.5'
 const CHUNK_MS = 250
+const WAKE_ENGINE_DIR = process.env.LOOPCLAW_TALK_WAKE_ENGINE_DIR ?? defaultWakeEngineDir()
+const WAKE_MODEL_DIR = process.env.LOOPCLAW_TALK_WAKE_MODEL_DIR ?? defaultWakeModelDir()
+
+/** Whether the wake engine and model are in place and as pinned; a mismatch fails the run. */
+function wakeInstalled(): boolean {
+  try {
+    loadWakeAssets({ engineDir: WAKE_ENGINE_DIR, modelDir: WAKE_MODEL_DIR, wakeWords: ['hey loopzero'] })
+    return true
+  } catch (error) {
+    const code = (error as { code?: string }).code
+    if (code === 'wake_engine_missing' || code === 'wake_model_missing') return false
+    throw error
+  }
+}
+const WAKE_INSTALLED = LIVE && wakeInstalled()
 
 interface Instance {
   readonly base: string
@@ -235,10 +263,13 @@ describe.skipIf(!LIVE)('talk mode against real models', () => {
     )
   })
 
-  describe('with the wake word "hey loopzero"', () => {
+  describe('with the wake word "hey loopzero" checked on the server', () => {
     let instance: Instance | undefined
     beforeAll(async () => {
-      instance = await startTalkInstance({ LOOPCLAW_TALK_WAKE_WORDS: 'hey loopzero' })
+      instance = await startTalkInstance({
+        LOOPCLAW_TALK_WAKE_WORDS: 'hey loopzero',
+        LOOPCLAW_TALK_WAKE_DETECTION: 'server',
+      })
     }, 90_000)
     afterAll(async () => instance?.stop(), 15_000)
 
@@ -308,7 +339,7 @@ describe.skipIf(!LIVE)('talk mode against real models', () => {
     )
 
     it(
-      'headless Chromium with a fake microphone playing the wake phrase gets the answer on the WebChat page',
+      'headless Chromium with a fake microphone playing the wake phrase gets the answer on the WebChat page, the server checking the phrase',
       { timeout: 240_000 },
       async () => {
         const page = await fetch(`${instance!.base}/webchat`)
@@ -355,7 +386,158 @@ describe.skipIf(!LIVE)('talk mode against real models', () => {
       },
     )
   })
+
+  // The spotter hears word boundaries as written, and the recorded voice says "loop zero" as two
+  // words, so the phrase is written that way here; the server's check ignores the spaces.
+  describe.skipIf(!WAKE_INSTALLED)('with the wake word "hey loop zero" heard on the device', () => {
+    let instance: Instance | undefined
+    let proxy: AudioCountingProxy | undefined
+    beforeAll(async () => {
+      instance = await startTalkInstance({
+        LOOPCLAW_TALK_WAKE_WORDS: 'hey loop zero',
+        LOOPCLAW_TALK_WAKE_DETECTION: 'device',
+        LOOPCLAW_TALK_WAKE_ENGINE_DIR: WAKE_ENGINE_DIR,
+        LOOPCLAW_TALK_WAKE_MODEL_DIR: WAKE_MODEL_DIR,
+      })
+      proxy = await startAudioCountingProxy(instance.base)
+    }, 90_000)
+    afterAll(async () => {
+      await proxy?.close()
+      await instance?.stop()
+    }, 15_000)
+
+    it(
+      'the server receives zero audio bytes from a page whose microphone never says the wake phrase',
+      { timeout: 120_000 },
+      async () => {
+        const page = await fetch(`${instance!.base}/webchat`)
+        expect(page.status, 'GET /webchat: run build:web if this is 503').toBe(200)
+        proxy!.reset()
+        const browser = await launchChromium(join(FIXTURES, 'no-wake-question.wav'))
+        try {
+          const tab = await openTalkPage(browser, proxy!.base)
+          // The detector is running and the clip (5.7 s) has played out, with margin.
+          await tab.waitFor(
+            `document.querySelector('.claw-talk')?.dataset.wakeState === 'listening'`,
+            'the page to listen for the wake phrase on the device',
+            30_000,
+          )
+          await new Promise((resolve) => setTimeout(resolve, 10_000))
+          expect(await tab.evaluate(`document.querySelector('.claw-talk-failed') === null`)).toBe(
+            true,
+          )
+          expect(proxy!.audioPosts, instance!.output()).toEqual([])
+        } finally {
+          await browser.close()
+        }
+      },
+    )
+
+    it(
+      'the page streams only after it hears the wake phrase, starting with at most the pre-roll, and gets the answer',
+      { timeout: 240_000 },
+      async () => {
+        proxy!.reset()
+        const browser = await launchChromium(join(FIXTURES, 'wake-question.wav'))
+        try {
+          const tab = await openTalkPage(browser, proxy!.base)
+          const answer = await tab.waitFor(
+            `document.querySelector('.claw-talk-answer')?.textContent ?? ''`,
+            'the spoken answer on the page',
+            150_000,
+          )
+          expect(String(answer).toLowerCase(), instance!.output()).toContain('paris')
+          const heard = await tab.evaluate(
+            `document.querySelector('.claw-talk-heard')?.textContent ?? ''`,
+          )
+          expect(String(heard).toLowerCase()).toContain('capital of france')
+          expect(proxy!.audioPosts.length).toBeGreaterThan(0)
+          // The first post is the pre-roll: 2000 ms of 16-bit audio at 16 kHz at most.
+          expect(proxy!.audioPosts[0]!).toBeLessThanOrEqual(2 * 16_000 * 2)
+        } finally {
+          await browser.close()
+        }
+      },
+    )
+  })
 })
+
+/** Opens the WebChat through `base` with the token and switches talk mode on. */
+async function openTalkPage(
+  browser: Awaited<ReturnType<typeof launchChromium>>,
+  base: string,
+): Promise<Tab> {
+  const tab = await browser.open(`${base}/webchat`)
+  await tab.waitFor(
+    `location.href.startsWith(${JSON.stringify(base)}) && document.readyState === 'complete'`,
+    'the WebChat page to load',
+    20_000,
+  )
+  await tab.evaluate(`sessionStorage.setItem('loopclaw.webchat.token', ${JSON.stringify(TOKEN)})`)
+  await tab.evaluate('location.reload()')
+  await tab.waitFor(`document.querySelector('.claw-talk-button') !== null`, 'the talk button', 20_000)
+  await tab.evaluate(`document.querySelector('.claw-talk-button').click()`)
+  await tab.waitFor(
+    `document.querySelector('.claw-talk-button')?.getAttribute('aria-pressed') === 'true'`,
+    'talk mode to start',
+    30_000,
+  )
+  return tab
+}
+
+interface AudioCountingProxy {
+  /** The proxy's own origin, which the browser opens. */
+  readonly base: string
+  /** The body size, in bytes, of each audio post that passed through, in order. */
+  readonly audioPosts: number[]
+  reset(): void
+  close(): Promise<void>
+}
+
+/**
+ * Forwards every request to the instance unchanged and records the size of each body posted to
+ * the talk audio route: what the server received, measured outside both the page and the server.
+ */
+async function startAudioCountingProxy(target: string): Promise<AudioCountingProxy> {
+  const upstream = new URL(target)
+  const audioPosts: number[] = []
+  const server: Server = createServer((incoming, outgoing) => {
+    const isAudio = incoming.method === 'POST' && (incoming.url ?? '').startsWith(`${WEBCHAT_TALK_PATH}/audio`)
+    let size = 0
+    if (isAudio) incoming.on('data', (chunk: Buffer) => (size += chunk.byteLength))
+    const forwarded = httpRequest(
+      {
+        host: upstream.hostname,
+        port: upstream.port,
+        method: incoming.method,
+        path: incoming.url,
+        headers: { ...incoming.headers, host: upstream.host },
+      },
+      (answer) => {
+        if (isAudio) audioPosts.push(size)
+        outgoing.writeHead(answer.statusCode ?? 502, answer.headers)
+        answer.pipe(outgoing)
+      },
+    )
+    forwarded.on('error', (error) => outgoing.destroy(error))
+    incoming.pipe(forwarded)
+  })
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const address = server.address()
+  if (address === null || typeof address === 'string') throw new Error('the proxy has no port')
+  return {
+    base: `http://127.0.0.1:${address.port}`,
+    audioPosts,
+    reset: () => {
+      audioPosts.length = 0
+    },
+    close: () =>
+      new Promise<void>((resolve) => {
+        server.closeAllConnections()
+        server.close(() => resolve())
+      }),
+  }
+}
 
 function chromiumBinary(): string {
   const base = process.env.PLAYWRIGHT_BROWSERS_PATH ?? join(homedir(), '.cache', 'ms-playwright')

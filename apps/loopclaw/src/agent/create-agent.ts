@@ -1,11 +1,10 @@
-import { Agent, SkillReadTool } from 'loopzero-sdk'
-import type { CustomTool, HookApprovalGate, MemorySettings, InlineSkill, McpServerConfig, ModelSelection, Plugin, SDKAgent } from 'loopzero-sdk'
-import { binaryOnPath, resolveSkillRoots, type Skill } from 'loopzero-sdk/skills'
+import { Agent } from 'loopzero-sdk'
+import type { CustomTool, HookApprovalGate, MemorySettings, McpServerConfig, ModelSelection, Plugin, SDKAgent } from 'loopzero-sdk'
 import { sdkCredentialOptions, type ModelKeyPool } from 'loopzero-agents/auth'
 import { readThinkingLevel, withThinkingParam, type ThinkingLevel } from 'loopzero-agents/presets'
+import { createLegacySkillBinaries, createSkillLayers, type SkillLayerSettings } from 'loopzero-agents/skills'
 
 import { custodianSkills } from '../skills/custodian.js'
-import { discoverWinners, legacyRequiresSkills } from '../skills/legacy-compat.js'
 import { bundledSkills } from '../skills/registry.js'
 import type { StoredForeignImport } from 'loopzero-agents/foreign-setup'
 import type { AgentTelemetry } from '../telemetry/otel.js'
@@ -30,13 +29,18 @@ export interface LoopClawLocalOptions {
   readonly settingSources?: Array<'plugins' | 'project'>
 }
 
-/** The `SkillsSettings` fields LoopClaw sets. */
-export interface LoopClawSkills {
-  readonly bundledDirs: string[]
-  /** The first directory again: with the `project` source on the SDK reads `skillsDir` instead of its own project and plugin skill roots. */
-  readonly skillsDir?: string
-  readonly inline: InlineSkill[]
-}
+/** The `SkillsSettings` fields LoopClaw sets: the framework's skill layers. */
+export type LoopClawSkills = SkillLayerSettings
+
+/**
+ * One adapter for the process, so the old `requires:` key is warned once per file however many agents
+ * read it. An unreadable skill file is withheld from the agent and reported here with its error.
+ */
+const legacySkills = createLegacySkillBinaries({
+  onWarning: (warning) => {
+    process.stderr.write(`[loopclaw] ${warning.message}\n`)
+  },
+})
 
 /** The thinking levels `LOOPCLAW_THINKING` accepts (OC-48): the framework's. */
 export { THINKING_LEVELS, type ThinkingLevel } from 'loopzero-agents/presets'
@@ -163,19 +167,29 @@ export function loopClawAgentOptions<Model extends string | ModelSelection>(
   const withTools: LoopClawAgentOptions<Model> = input.toolOptions === undefined ? base : withToolOptions(base, input.toolOptions)
   // `bundledDirs` rather than `skillsDir`: the SDK reads `skillsDir` only with the `project` setting
   // source, which would also load project hooks. It takes the first skill of a name, so workspace first.
-  const dirs = explicitSkillRoots(input)
   const custodian = input.custodian === true ? custodianSkills() : []
   const imported = input.imported?.setup.skills ?? []
+  const layers = createSkillLayers({
+    roots: explicitSkillRoots(input),
+    // With the `project` source on, the project roots and plugin skill folders follow ours.
+    ...(projectSourceOn(input) ? { project: input.pluginWorkspace === undefined ? {} : { cwd: input.pluginWorkspace } } : {}),
+    // A later list wins a name; a skill folder's skill beats all of them.
+    inline: [imported, custodian, bundledSkills()],
+    legacy: legacySkills,
+  })
   const withSkills: LoopClawAgentOptions<Model> = {
     ...withTools,
-    skills: { ...dirSettings(dirs), inline: mergeByName(imported, custodian, bundledSkills()) },
-    // Roots are listed again each turn: a plugin skill folder added mid-session is found.
-    skillsRefresh: async () => resolveSkills(await skillRoots(input), imported, custodian),
+    skills: layers.settings,
+    // Roots are listed again each turn: a plugin skill folder added mid-session is found (OC-72).
+    skillsRefresh: () => layers.resolve(),
   }
   const importedOptions = input.imported === undefined ? withSkills : withImport(withSkills, input.imported)
-  const skilled = withSkillRead(withProviders(importedOptions, input.providers))
+  // Every agent gets `skill_read`, so the model can read a body the prompt block lists by name only;
+  // it serves only what the model is offered, from the same layers, re-read on every call.
+  const skilled = withProviders(importedOptions, input.providers)
+  const withRead = { ...skilled, tools: [...(skilled.tools ?? []), layers.skillRead()] }
   const suffix = input.toolOptions?.systemPromptSuffix
-  return suffix === undefined || suffix === '' ? skilled : { ...skilled, systemPrompt: `${skilled.systemPrompt}\n\n${suffix}` }
+  return suffix === undefined || suffix === '' ? withRead : { ...withRead, systemPrompt: `${withRead.systemPrompt}\n\n${suffix}` }
 }
 
 /**
@@ -199,19 +213,6 @@ function projectSourceOn(input: LoopClawAgentInput<string | ModelSelection>): bo
  */
 function explicitSkillRoots(input: LoopClawAgentInput<string | ModelSelection>): string[] {
   return [input.skillsDir, input.userSkillsDir, ...(input.extraSkillDirs ?? [])].filter((dir): dir is string => dir !== undefined)
-}
-
-/**
- * Every directory skills are discovered from, in precedence order: workspace, user, then, with the `project`
- * source on, the project roots (`.loopzero`, and the compat adapters `.loopzero/config.json` lists) and each
- * plugin's `skills` folder, as the SDK's `resolveSkillRoots` reports them. The SDK, the `requires:` adapter
- * and `skill_read` all use this one list.
- */
-async function skillRoots(input: LoopClawAgentInput<string | ModelSelection>): Promise<string[]> {
-  const roots = explicitSkillRoots(input)
-  if (!projectSourceOn(input)) return roots
-  const found = await resolveSkillRoots({ cwd: input.pluginWorkspace ?? process.cwd(), settingSources: ['project', 'plugins'] })
-  return [...roots, ...found.filter((root) => root.kind === 'project' || root.kind === 'plugin').map((root) => root.dir)]
 }
 
 /** `options` with the custom provider plugins after its own. */
@@ -258,50 +259,6 @@ function withImport<Model extends string | ModelSelection>(
     // server with one of them does not replace it.
     ...(hasServers ? { mcpServers: { ...setup.mcpServers, ...options.mcpServers } } : {}),
   }
-}
-
-/**
- * The directory settings. `skillsDir` names the first root again, so that when the `project` source
- * is on the SDK does not search its own project and plugin roots ahead of ours: `skillRoots` already
- * lists them, in order, and the adapter and `skill_read` read the same list. Without `project` the SDK ignores it.
- */
-function dirSettings(dirs: string[]): Pick<LoopClawSkills, 'bundledDirs' | 'skillsDir'> {
-  return { bundledDirs: dirs, ...(dirs[0] === undefined ? {} : { skillsDir: dirs[0] }) }
-}
-
-/** Later lists win a name; the SDK also lets an inline skill beat a discovered one, which `resolveSkills` guards against. */
-function mergeByName(...lists: ReadonlyArray<readonly InlineSkill[]>): InlineSkill[] {
-  const byName = new Map<string, InlineSkill>()
-  for (const skill of lists.flat()) byName.set(skill.name, skill)
-  return [...byName.values()]
-}
-
-/**
- * The skills settings for one turn. A skill folder's skill, as the SDK discovers it (so a skill the SDK
- * rejects does not count), beats an imported, custodian or bundled skill of the same name; a folder
- * skill that still says `requires:` goes inline with its binaries. Rebuilt on every turn (OC-72).
- */
-async function resolveSkills(dirs: string[], imported: readonly InlineSkill[], custodian: readonly InlineSkill[]): Promise<LoopClawSkills> {
-  const winners = await discoverWinners(dirs)
-  const names = new Set(winners.map((skill) => skill.name))
-  const ours = mergeByName(imported, custodian, bundledSkills()).filter((skill) => !names.has(skill.name))
-  return { ...dirSettings(dirs), inline: [...ours, ...(await legacyRequiresSkills(winners))] }
-}
-
-/** Every agent gets `skill_read`, so the model can read a body the prompt block lists by name only. */
-function withSkillRead<Model extends string | ModelSelection>(options: LoopClawAgentOptions<Model>): LoopClawAgentOptions<Model> {
-  const refresh = options.skillsRefresh
-  if (refresh === undefined) return options
-  // A function source is re-evaluated on every call, so skill_read stays in step with the refreshed list.
-  // It reads only what the model is offered: no skill hidden from it, none whose binary is missing.
-  const readable = async (): Promise<Array<InlineSkill | Skill>> => {
-    const settings = await refresh()
-    const byName = new Map<string, InlineSkill | Skill>()
-    for (const skill of await discoverWinners(settings.bundledDirs)) byName.set(skill.name, skill)
-    for (const skill of settings.inline) byName.set(skill.name, skill)
-    return [...byName.values()].filter((skill) => skill.disableModelInvocation !== true && (skill.requiresBins ?? []).every((bin) => binaryOnPath(bin)))
-  }
-  return { ...options, tools: [...(options.tools ?? []), SkillReadTool.create(readable)] }
 }
 
 /**

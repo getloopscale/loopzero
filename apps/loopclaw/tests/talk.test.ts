@@ -1,3 +1,4 @@
+import { createTalkRoutes, type WakeAssets } from 'loopzero-host/talk'
 import { describe, expect, it } from 'vitest'
 
 import type { TurnEvent, TurnOutcome, TurnRunner } from '../src/control-plane/turn.js'
@@ -20,6 +21,7 @@ const SETTINGS: TalkSettings = {
   speechModel: 'hexgrad/kokoro-82m',
   voice: 'af_heart',
   wakeWords: ['hey loopzero'],
+  wakeDetection: 'server',
 }
 
 /** A runner that streams `deltas` and finishes with `result`, as `createTurnRunner` does. */
@@ -52,8 +54,25 @@ describe('readTalkSettings', () => {
       speechModel: 'hexgrad/kokoro-82m',
       voice: 'af_heart',
       wakeWords: ['hey loopzero', 'computer'],
+      wakeDetection: 'device',
       silenceMs: 900,
     })
+  })
+
+  it('detects the wake word on the device unless LOOPCLAW_TALK_WAKE_DETECTION=server', () => {
+    const base = { LOOPCLAW_TALK: 'on', OPENROUTER_API_KEY: 'k', LOOPCLAW_TALK_WAKE_WORDS: 'hey loopzero' }
+    expect(readTalkSettings(base)?.wakeDetection).toBe('device')
+    expect(readTalkSettings({ ...base, LOOPCLAW_TALK_WAKE_DETECTION: 'server' })?.wakeDetection).toBe('server')
+    expect(
+      readTalkSettings({
+        ...base,
+        LOOPCLAW_TALK_WAKE_ENGINE_DIR: '/opt/wake/engine',
+        LOOPCLAW_TALK_WAKE_MODEL_DIR: '/opt/wake/model',
+      }),
+    ).toMatchObject({ wakeEngineDir: '/opt/wake/engine', wakeModelDir: '/opt/wake/model' })
+    expect(() => readTalkSettings({ ...base, LOOPCLAW_TALK_WAKE_DETECTION: 'cloud' })).toThrow(
+      expect.objectContaining({ variable: 'LOOPCLAW_TALK_WAKE_DETECTION' }),
+    )
   })
 
   it('refuses a missing key, a bad switch and a bad silence window by variable', () => {
@@ -121,6 +140,26 @@ describe('respondWithTurn', () => {
   })
 })
 
+describe('createWebchatTalk with on-device wake detection', () => {
+  it('fails at start when the wake engine is missing, naming the build command and the opt-out', () => {
+    const settings: TalkSettings = {
+      ...SETTINGS,
+      wakeDetection: 'device',
+      wakeEngineDir: '/nonexistent/loopclaw-wake-engine',
+      wakeModelDir: '/nonexistent/loopclaw-wake-model',
+    }
+    let error: unknown
+    try {
+      createWebchatTalk(settings, () => runner([]), () => undefined)
+    } catch (caught) {
+      error = caught
+    }
+    expect(error).toMatchObject({ variable: 'LOOPCLAW_TALK_WAKE_DETECTION' })
+    expect(String((error as Error).message)).toContain('loopzero-talk-wake build-engine')
+    expect(String((error as Error).message)).toContain('LOOPCLAW_TALK_WAKE_DETECTION=server')
+  })
+})
+
 describe('the WebChat talk routes', () => {
   const routes = () =>
     createWebchatRoutes({
@@ -145,5 +184,47 @@ describe('the WebChat talk routes', () => {
     const response = await routes()(new Request(`http://127.0.0.1${WEBCHAT_TALK_PATH}/capture-worklet.js`))
     expect(response.status).toBe(200)
     expect(response.headers.get('content-type')).toBe('text/javascript; charset=utf-8')
+  })
+
+  it('serves the wake worker and its pinned files without the token, as a worker fetches them without headers', async () => {
+    const wake: WakeAssets = {
+      files: new Map([['tokens.txt', { bytes: new TextEncoder().encode('<blk> 0'), contentType: 'text/plain' }]]),
+      description: {
+        worker: 'wake/worker.js',
+        engine: { script: 'wake/e.js', api: 'wake/a.js', wasm: { path: 'wake/e.wasm', integrity: 'sha256-A' } },
+        model: {
+          encoder: { path: 'wake/enc.onnx', integrity: 'sha256-B' },
+          decoder: { path: 'wake/dec.onnx', integrity: 'sha256-C' },
+          joiner: { path: 'wake/join.onnx', integrity: 'sha256-D' },
+          tokens: { path: 'wake/tokens.txt', integrity: 'sha256-E' },
+        },
+        keywords: '▁HE Y @wake0',
+        labels: ['hey'],
+        sampleRate: 16_000,
+      },
+    }
+    const handler = createWebchatRoutes({
+      token: TOKEN,
+      turnFor: () => runner([]),
+      assetsDir: new URL('./no-such-dir/', import.meta.url),
+      talk: {
+        routes: createTalkRoutes({
+          basePath: WEBCHAT_TALK_PATH,
+          wake,
+          sessionFor: () => {
+            throw new Error('unused')
+          },
+        }),
+        path: WEBCHAT_TALK_PATH,
+      },
+    })
+    expect((await handler(new Request(`http://127.0.0.1${WEBCHAT_TALK_PATH}/wake/worker.js`))).status).toBe(200)
+    expect((await handler(new Request(`http://127.0.0.1${WEBCHAT_TALK_PATH}/wake/tokens.txt`))).status).toBe(200)
+    // The description, which names the wake words, still needs the token.
+    expect((await handler(new Request(`http://127.0.0.1${WEBCHAT_TALK_PATH}`))).status).toBe(401)
+    const posted = await handler(
+      new Request(`http://127.0.0.1${WEBCHAT_TALK_PATH}/wake/tokens.txt`, { method: 'POST', body: 'x' }),
+    )
+    expect(posted.status).toBe(401)
   })
 })

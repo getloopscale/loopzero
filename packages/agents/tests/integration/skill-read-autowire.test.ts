@@ -481,3 +481,46 @@ describe('read advertised — skill_read serves what the <skills> block lists', 
     expect(h.toolNames).not.toContain('skill_read')
   })
 })
+
+// getloopscale/loopzero#22: the default inline mode applies the same disclosure rule as the prompt.
+describe('inline skill_read serves only the inline skills the model is offered', () => {
+  beforeEach(() => {
+    h.toolNames = []
+    h.provideReadTool = true
+  })
+
+  /** What the model gets back from `skill_read`, through the SDK's real tool over the wired source. */
+  async function readInline(skills: unknown[], name: string): Promise<string> {
+    const compiled = compileAgentDefinition(defineAgent({ model: 'm', skills: skills as never }))
+    await drain(createSdkAgentStream(compiled, compiled.tools, 'test-key')('go', `inline-${name}`))
+    const real = await vi.importActual<typeof SdkModule>('loopzero-sdk')
+    const tool = real.SkillReadTool.create(h.readSource as never) as unknown as {
+      handler: (args: { name: string }, ctx?: unknown) => unknown
+    }
+    return String(await tool.handler({ name }, {}))
+  }
+
+  it('does not serve an inline skill marked disableModelInvocation', async () => {
+    const hidden = {
+      ...briefing,
+      name: 'hidden',
+      instructions: 'SECRET',
+      disableModelInvocation: true,
+    }
+    expect(await readInline([briefing, hidden], 'hidden')).not.toContain('SECRET')
+  })
+
+  it('does not serve an inline skill whose required binary is not on PATH', async () => {
+    const unrunnable = {
+      ...briefing,
+      name: 'nobin',
+      instructions: 'NOBIN',
+      requiresBins: ['loopzero-test-binary-that-does-not-exist'],
+    }
+    expect(await readInline([briefing, unrunnable], 'nobin')).not.toContain('NOBIN')
+  })
+
+  it('still serves a disclosed inline skill', async () => {
+    expect(await readInline([briefing], 'daily-briefing')).toContain('steps...')
+  })
+})

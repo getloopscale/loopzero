@@ -618,8 +618,8 @@
       "path": "apps/loopclaw/tests/live/skill-files.live.test.ts",
       "test": "a skill in the OpenClaw format is followed when its binary is installed and absent when it is not"
     },
-    "verified_on": "2026-11-30",
-    "note": "Run on openrouter/google/gemini-2.5-flash-lite. A skill is gated on requires-bins, on metadata.requires.bins and on metadata.openclaw.requires.bins, so a skill written for OpenClaw is gated with no edit. anyBins, env and config requirements of the OpenClaw format are not read."
+    "verified_on": "2026-12-02",
+    "note": "Run on openrouter/google/gemini-2.5-flash-lite. A skill is gated on requires-bins, on metadata.requires.bins and on metadata.openclaw.requires.bins, so a skill written for OpenClaw is gated with no edit. anyBins, env and config requirements of the OpenClaw format are not read. Re-run on 2026-12-02 after the binary gate moved into `loopzero-agents/skills` (`createLegacySkillBinaries`)."
   },
   {
     "id": "OC-72",
@@ -909,8 +909,13 @@
   },
   {
     "id": "OC-101",
-    "status": "open",
-    "note": "Built on 2026-12-01: a wake-word gate in `loopzero-host/talk` (`matchWakeWord`, phrase at the start, word boundary) and `LOOPCLAW_TALK_WAKE_WORDS`; live test \"ignores recorded speech without the wake phrase and answers speech that starts with it\" passed. Open because OpenClaw detects the wake phrase on the device (Swabble on macOS, local recognition on Android) and sends nothing until it hears it, while LoopClaw transcribes every utterance in the cloud and checks the transcript; on-device detection and a wake word on the desktop app are missing."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/talk.live.test.ts",
+      "test": "the server receives zero audio bytes from a page whose microphone never says the wake phrase"
+    },
+    "verified_on": "2026-12-02",
+    "note": "Built on 2026-12-02: on-device wake detection in `loopzero-host/talk-wake` (sherpa-onnx keyword spotting in a worker, from a pinned Docker build that came out bit-identical across two builds) gates `talk-capture`; nothing is sent without a local detection, and at most preRollMs before it. Live in Chromium with a fake microphone: 0 audio bytes without the phrase, counted by a proxy; with it, streaming starts with at most the pre-roll and the answer arrives (\"the page streams only after it hears the wake phrase, starting with at most the pre-roll, and gets the answer\"). The server keeps `matchWakeWord` as a second check. OpenClaw detects on device in its macOS and Android apps and not in its web UI. Accuracy was checked only on TTS clips; no false-accept or false-reject rate is claimed. The spotter keeps word boundaries, so the phrase is written as spoken. The engine is built locally; hosting a prebuilt one is a publication decision still open."
   },
   {
     "id": "OC-102",

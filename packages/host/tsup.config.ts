@@ -19,6 +19,8 @@ export default defineConfig({
     'web-chat/index': 'src/web-chat/index.ts',
     'talk/index': 'src/talk/index.ts',
     'talk-capture/index': 'src/talk-capture/index.ts',
+    'talk-wake/index': 'src/talk-wake/index.ts',
+    'talk/wake-cli': 'src/talk/wake-cli-entry.ts',
     'portals/index': 'src/portals/index.ts',
     'models/index': 'src/models/index.ts',
     'infer/index': 'src/infer/index.ts',

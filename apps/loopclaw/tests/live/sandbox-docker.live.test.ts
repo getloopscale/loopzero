@@ -43,5 +43,7 @@ describe.skipIf(!dockerUp)('loopclaw sandbox against a real Docker daemon', () =
     expect((await sandbox(['recreate', '--all', '--force'])).code).toBe(0)
     const ps = spawnSync('docker', ['ps', '-a', '--format', '{{.Names}}'], { encoding: 'utf8' })
     expect(ps.stdout.split('\n')).not.toContain(name)
-  })
+    // Starting the first container is the Docker daemon's own latency: on 2026-12-02 this step took
+    // 0.8 to 9.8 s, and a bare `docker run --rm alpine true` took 2.5 to 6 s on the same machine.
+  }, 60_000)
 })

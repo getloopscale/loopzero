@@ -127,7 +127,12 @@ function withOverview(
   }
 }
 
-/** The talk routes behind the chat's gate; the worklet script alone is public, as the page's own assets are. */
+/**
+ * The talk routes behind the chat's gate. Public, as the page's own assets are, because a worklet
+ * or worker loads them without headers: the capture worklet, and a GET of the on-device wake
+ * detector's worker and pinned engine and model files (OC-101), none of which holds anything of
+ * this instance. The description that names the wake words stays behind the gate.
+ */
 function withTalk(
   next: (request: Request) => Promise<Response>,
   auth: (request: Request) => { identity?: string } | Response,
@@ -136,7 +141,10 @@ function withTalk(
   return async (request) => {
     const { pathname } = new URL(request.url)
     if (pathname !== talk.path && !pathname.startsWith(`${talk.path}/`)) return next(request)
-    if (pathname !== `${talk.path}/capture-worklet.js`) {
+    const isPublic =
+      pathname === `${talk.path}/capture-worklet.js` ||
+      (request.method === 'GET' && pathname.startsWith(`${talk.path}/wake/`))
+    if (!isPublic) {
       const allowed = auth(request)
       if (allowed instanceof Response) return allowed
     }

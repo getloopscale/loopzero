@@ -24,6 +24,11 @@ export type TalkEvent =
   | { readonly type: 'speech'; readonly audio: Uint8Array; readonly mediaType: string }
   /** The reply in flight was abandoned because the speaker started talking again. */
   | { readonly type: 'interrupted' }
+  /**
+   * The awake window ran out with no utterance being handled: the next one needs the wake word.
+   * Sent only by a session with wake words; an on-device wake gate stops streaming on it.
+   */
+  | { readonly type: 'asleep' }
   /** A step failed; the full error went to `onError`, this event names only its code. */
   | { readonly type: 'error'; readonly code: TalkErrorCode; readonly message: string }
 
@@ -71,6 +76,11 @@ const FAILURE_MESSAGES: Readonly<Record<TalkErrorCode, string>> = {
   transcription_failed: 'The speech could not be transcribed.',
   reply_failed: 'The assistant could not answer.',
   speech_failed: 'The answer could not be spoken.',
+  wake_engine_missing: 'The wake detector is not installed.',
+  wake_model_missing: 'The wake detector is not installed.',
+  wake_file_mismatch: 'The wake detector is not installed.',
+  wake_fetch_failed: 'The wake detector is not installed.',
+  wake_build_failed: 'The wake detector is not installed.',
 }
 
 /**
@@ -89,6 +99,29 @@ export function createTalkSession(options: TalkSessionOptions): TalkSession {
   let replying: AbortController | undefined
   let closed = false
   let queue: Promise<unknown> = Promise.resolve()
+  let handling = 0
+  let sleepTimer: ReturnType<typeof setTimeout> | undefined
+  let asleepSent = true
+
+  /** Sends `asleep` once the awake window is over and nothing is being handled. */
+  const watchSleep = (): void => {
+    if (wakeWords.length === 0 || closed) return
+    clearTimeout(sleepTimer)
+    sleepTimer = undefined
+    if (handling > 0 || asleepSent) return
+    const left = awakeUntil - now()
+    if (left > 0) {
+      sleepTimer = setTimeout(watchSleep, left)
+      sleepTimer.unref()
+      return
+    }
+    asleepSent = true
+    emit({ type: 'asleep' })
+  }
+  const wake = (): void => {
+    awakeUntil = now() + awakeMs
+    asleepSent = false
+  }
 
   const fail = (code: TalkErrorCode, step: string, cause: unknown): TalkOutcome => {
     const error = new TalkError(code, `talk: ${step} failed: ${describe(cause)}`, { cause })
@@ -122,7 +155,7 @@ export function createTalkSession(options: TalkSessionOptions): TalkSession {
       accepted: true,
       ...(wakeWord === undefined ? {} : { wakeWord }),
     })
-    awakeUntil = now() + awakeMs
+    wake()
     if (request === '') return 'empty'
 
     const controller = new AbortController()
@@ -155,7 +188,7 @@ export function createTalkSession(options: TalkSessionOptions): TalkSession {
     }
     if (interrupted()) return 'interrupted'
     emit({ type: 'speech', audio: speech.audio, mediaType: speech.mediaType })
-    awakeUntil = now() + awakeMs
+    wake()
     return 'replied'
   }
 
@@ -167,7 +200,13 @@ export function createTalkSession(options: TalkSessionOptions): TalkSession {
 
   return {
     hear(utterance) {
-      const next = queue.then(() => handle(utterance))
+      handling++
+      const next = queue
+        .then(() => handle(utterance))
+        .finally(() => {
+          handling--
+          watchSleep()
+        })
       // The queue only orders utterances; each caller still receives its own outcome or rejection.
       queue = next.catch(() => undefined)
       return next
@@ -179,6 +218,7 @@ export function createTalkSession(options: TalkSessionOptions): TalkSession {
     },
     close() {
       closed = true
+      clearTimeout(sleepTimer)
       replying?.abort(new Error('talk: session closed'))
     },
   }

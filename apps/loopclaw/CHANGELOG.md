@@ -131,6 +131,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Skill layers come from `loopzero-agents/skills`. Skill bodies gated through the legacy `requires:` key use LF line endings.
 - The sandbox posture, the model credential of each route, the key pool and the thinking level now come from `loopzero-agents`; behaviour and messages are unchanged.
 - The inbound access hook, the unserved-platform report, the schedule inbox, fixed job specs, per-job agents and team report delivery now come from `loopzero-host` and `loopzero-agents`; behaviour is unchanged.
 - Channels read from the environment and the access policy (owners, DM policy, group activation, allowlists, broadcast groups) now come from `loopzero-host/channel-accounts` and `loopzero-host/channel-access`; the platforms refused as owners or allowlist entries are the same seven.
@@ -229,6 +230,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- A skill file that cannot be read is no longer offered without its binary gate; it is withheld and logged.
 - A scheduled job whose delivery to the schedule inbox fails now writes the cause to the log; the failure used to be dropped.
 - An MCP event subscriber that fails to close is now written to the log instead of ignored.
 - `/stop` on a channel stops a turn whose session agent is still opening or whose model request is still being sent; it used to answer that nothing was running.
@@ -271,6 +273,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Talk mode detects the wake phrase in the browser (`LOOPCLAW_TALK_WAKE_DETECTION=device`, the default when wake words are set) and sends no audio until it hears it; `loopclaw talk fetch-wake-model` fetches the model. Write the phrase as it is spoken (`hey loop zero`).
 - `/controlui` answers an owner on Telegram in a direct message with the way to open the panel as a Mini App, and a refusal names the requester's numeric id.
 - A knowledge explorer and timeline at `/control/knowledge` and `/webchat/knowledge`, Markdown pages per entity under `.loopclaw/knowledge/vault/`, and `LOOPCLAW_KNOWLEDGE_SCRIBE`, `LOOPCLAW_KNOWLEDGE_SCRIBE_RUNS_PER_DAY` and `LOOPCLAW_KNOWLEDGE_SCRIBE_CHARS_PER_DAY` to switch off and bound the scribe.
 - `/export-trajectory` (alias `/trajectory`) writes the conversation as JSONL trajectory events with the system prompt, the tools and every tool call and result, secrets masked.

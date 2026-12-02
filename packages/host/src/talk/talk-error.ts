@@ -8,6 +8,14 @@ export type TalkErrorCode =
   | 'transcription_failed'
   | 'reply_failed'
   | 'speech_failed'
+  /** On-device wake detection: the engine `loopzero-talk-wake build-engine` builds is not there. */
+  | 'wake_engine_missing'
+  /** On-device wake detection: the model `loopzero-talk-wake fetch-model` fetches is not there. */
+  | 'wake_model_missing'
+  /** A wake engine or model file, or the downloaded archive, is not the pinned one. */
+  | 'wake_file_mismatch'
+  | 'wake_fetch_failed'
+  | 'wake_build_failed'
 
 /** Every failure of `loopzero-host/talk`: a {@link HostError} with a {@link TalkErrorCode}. */
 export class TalkError extends HostError {

@@ -985,7 +985,7 @@ LOOPCLAW_BUNDLE=1 pnpm --filter loopclaw exec vitest run tests/webchat
 browser streams the microphone to the server, which ends an utterance after a pause of
 `LOOPCLAW_TALK_SILENCE_MS` (700 ms by default), transcribes it, runs the turn on the same chat as
 typed messages, and plays the spoken answer. Speaking while an answer is being prepared or played
-abandons it. `LOOPCLAW_TALK_WAKE_WORDS="hey loopzero"` makes a sleeping session answer only speech
+abandons it. `LOOPCLAW_TALK_WAKE_WORDS="hey loop zero"` makes a sleeping session answer only speech
 that starts with one of the phrases; after an answer it stays awake for 30 seconds.
 
 Speech goes through an OpenAI-compatible API, OpenRouter by default (`LOOPCLAW_TALK_BASE_URL`,
@@ -993,8 +993,18 @@ Speech goes through an OpenAI-compatible API, OpenRouter by default (`LOOPCLAW_T
 transcription and `hexgrad/kokoro-82m` (voice `af_heart`) for speech
 (`LOOPCLAW_TALK_TRANSCRIPTION_MODEL`, `LOOPCLAW_TALK_SPEECH_MODEL`, `LOOPCLAW_TALK_VOICE`). A chat
 model used as the transcriber may answer a spoken question instead of writing it down, so pick a
-speech-to-text model. The wake phrase is matched on the transcript: every utterance is sent to the
-speech API before it is checked. Only the WebChat captures audio; the desktop app and phones do not.
+speech-to-text model.
+
+With wake words set, the browser listens for the phrase itself (`LOOPCLAW_TALK_WAKE_DETECTION=device`,
+the default) and sends no audio until it hears it, plus at most the two seconds before it so
+the phrase reaches the server whole. The server still checks the transcript. The keyword spotter runs
+in the page from a local build: `npx loopzero-talk-wake build-engine` builds it with Docker and
+`loopclaw talk fetch-wake-model` downloads its model, both checked against pinned SHA-256 hashes;
+without them the server refuses to start in this mode and names the command. Write the phrase as it
+is spoken: the spotter keeps the boundaries between words, so `hey loop zero` matches someone saying
+"loop zero" and `hey loopzero` does not. `LOOPCLAW_TALK_WAKE_DETECTION=server` sends every utterance
+to the speech API and matches the phrase on the transcript. Only the WebChat captures audio; the
+desktop app and phones do not.
 
 ### Agent to agent (A2A)
 

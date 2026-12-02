@@ -29933,6 +29933,166 @@
         }
       }
     },
+    "./skills": {
+      "names": {
+        "LegacySkillAdaptation": {
+          "tier": "stable",
+          "declaration": "interface LegacySkillAdaptation {\n    readonly inline: InlineSkill[];\n    readonly withheld: ReadonlySet<string>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "LegacySkillBinaries": {
+          "tier": "stable",
+          "declaration": "type LegacySkillBinaries = (winners: readonly Skill[]) => Promise<LegacySkillAdaptation>;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/skills.d.ts#LegacySkillAdaptation"],
+          "internals": {
+            "dist/skills.d.ts#LegacySkillAdaptation": "interface LegacySkillAdaptation {\n    readonly inline: InlineSkill[];\n    readonly withheld: ReadonlySet<string>;\n}"
+          }
+        },
+        "LegacySkillBinariesOptions": {
+          "tier": "stable",
+          "declaration": "interface LegacySkillBinariesOptions {\n    readonly onWarning: (warning: LegacySkillWarning) => void;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/skills.d.ts#LegacySkillWarning",
+            "dist/skills.d.ts#SkillFileReadError"
+          ],
+          "internals": {
+            "dist/skills.d.ts#LegacySkillWarning": "interface LegacySkillWarning {\n    readonly reason: 'deprecated-requires-key' | 'unreadable-skill-file';\n    readonly source: string;\n    readonly message: string;\n    readonly error?: SkillFileReadError;\n}",
+            "dist/skills.d.ts#SkillFileReadError": "declare class SkillFileReadError extends LoopZeroAgentError {\n    readonly source: string;\n    readonly name = \"SkillFileReadError\";\n    constructor(source: string, options: {\n        cause: unknown;\n    });\n}"
+          }
+        },
+        "LegacySkillWarning": {
+          "tier": "stable",
+          "declaration": "interface LegacySkillWarning {\n    readonly reason: 'deprecated-requires-key' | 'unreadable-skill-file';\n    readonly source: string;\n    readonly message: string;\n    readonly error?: SkillFileReadError;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/skills.d.ts#SkillFileReadError"],
+          "internals": {
+            "dist/skills.d.ts#SkillFileReadError": "declare class SkillFileReadError extends LoopZeroAgentError {\n    readonly source: string;\n    readonly name = \"SkillFileReadError\";\n    constructor(source: string, options: {\n        cause: unknown;\n    });\n}"
+          }
+        },
+        "Skill": {
+          "tier": "stable",
+          "declaration": "export interface Skill {\n    name: string;\n    description: string;\n    source: string;\n    category?: string;\n    dependencies?: string[];\n    requiresBins?: string[];\n    disableModelInvocation?: boolean;\n    userInvocable?: boolean;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SkillDisclosureFlags": {
+          "tier": "stable",
+          "declaration": "interface SkillDisclosureFlags {\n    readonly disableModelInvocation?: boolean;\n    readonly requiresBins?: readonly string[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SkillFileReadError": {
+          "tier": "stable",
+          "declaration": "declare class SkillFileReadError extends LoopZeroAgentError {\n    readonly source: string;\n    readonly name = \"SkillFileReadError\";\n    constructor(source: string, options: {\n        cause: unknown;\n    });\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SkillLayerSettings": {
+          "tier": "stable",
+          "declaration": "interface SkillLayerSettings {\n    readonly bundledDirs: string[];\n    readonly skillsDir?: string;\n    readonly inline: InlineSkill[];\n    readonly enabled?: string[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SkillLayers": {
+          "tier": "stable",
+          "declaration": "interface SkillLayers {\n    readonly settings: SkillLayerSettings;\n    resolve(): Promise<SkillLayerSettings>;\n    readable(): Promise<(Skill | InlineSkill)[]>;\n    skillRead(): CustomTool;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/skills.d.ts#SkillLayerSettings"],
+          "internals": {
+            "dist/skills.d.ts#SkillLayerSettings": "interface SkillLayerSettings {\n    readonly bundledDirs: string[];\n    readonly skillsDir?: string;\n    readonly inline: InlineSkill[];\n    readonly enabled?: string[];\n}"
+          }
+        },
+        "SkillLayersOptions": {
+          "tier": "stable",
+          "declaration": "interface SkillLayersOptions {\n    readonly roots: readonly string[];\n    readonly project?: {\n        readonly cwd?: string;\n    };\n    readonly inline?: readonly (readonly InlineSkill[])[];\n    readonly legacy: LegacySkillBinaries;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/skills.d.ts#LegacySkillAdaptation",
+            "dist/skills.d.ts#LegacySkillBinaries"
+          ],
+          "internals": {
+            "dist/skills.d.ts#LegacySkillAdaptation": "interface LegacySkillAdaptation {\n    readonly inline: InlineSkill[];\n    readonly withheld: ReadonlySet<string>;\n}",
+            "dist/skills.d.ts#LegacySkillBinaries": "type LegacySkillBinaries = (winners: readonly Skill[]) => Promise<LegacySkillAdaptation>;"
+          }
+        },
+        "createLegacySkillBinaries": {
+          "tier": "stable",
+          "declaration": "declare function createLegacySkillBinaries(options: LegacySkillBinariesOptions): LegacySkillBinaries;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/skills.d.ts#LegacySkillAdaptation",
+            "dist/skills.d.ts#LegacySkillBinaries",
+            "dist/skills.d.ts#LegacySkillBinariesOptions",
+            "dist/skills.d.ts#LegacySkillWarning",
+            "dist/skills.d.ts#SkillFileReadError"
+          ],
+          "internals": {
+            "dist/skills.d.ts#LegacySkillAdaptation": "interface LegacySkillAdaptation {\n    readonly inline: InlineSkill[];\n    readonly withheld: ReadonlySet<string>;\n}",
+            "dist/skills.d.ts#LegacySkillBinaries": "type LegacySkillBinaries = (winners: readonly Skill[]) => Promise<LegacySkillAdaptation>;",
+            "dist/skills.d.ts#LegacySkillBinariesOptions": "interface LegacySkillBinariesOptions {\n    readonly onWarning: (warning: LegacySkillWarning) => void;\n}",
+            "dist/skills.d.ts#LegacySkillWarning": "interface LegacySkillWarning {\n    readonly reason: 'deprecated-requires-key' | 'unreadable-skill-file';\n    readonly source: string;\n    readonly message: string;\n    readonly error?: SkillFileReadError;\n}",
+            "dist/skills.d.ts#SkillFileReadError": "declare class SkillFileReadError extends LoopZeroAgentError {\n    readonly source: string;\n    readonly name = \"SkillFileReadError\";\n    constructor(source: string, options: {\n        cause: unknown;\n    });\n}"
+          }
+        },
+        "createSkillLayers": {
+          "tier": "stable",
+          "declaration": "declare function createSkillLayers(options: SkillLayersOptions): SkillLayers;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/skills.d.ts#LegacySkillAdaptation",
+            "dist/skills.d.ts#LegacySkillBinaries",
+            "dist/skills.d.ts#SkillLayerSettings",
+            "dist/skills.d.ts#SkillLayers",
+            "dist/skills.d.ts#SkillLayersOptions"
+          ],
+          "internals": {
+            "dist/skills.d.ts#LegacySkillAdaptation": "interface LegacySkillAdaptation {\n    readonly inline: InlineSkill[];\n    readonly withheld: ReadonlySet<string>;\n}",
+            "dist/skills.d.ts#LegacySkillBinaries": "type LegacySkillBinaries = (winners: readonly Skill[]) => Promise<LegacySkillAdaptation>;",
+            "dist/skills.d.ts#SkillLayerSettings": "interface SkillLayerSettings {\n    readonly bundledDirs: string[];\n    readonly skillsDir?: string;\n    readonly inline: InlineSkill[];\n    readonly enabled?: string[];\n}",
+            "dist/skills.d.ts#SkillLayers": "interface SkillLayers {\n    readonly settings: SkillLayerSettings;\n    resolve(): Promise<SkillLayerSettings>;\n    readable(): Promise<(Skill | InlineSkill)[]>;\n    skillRead(): CustomTool;\n}",
+            "dist/skills.d.ts#SkillLayersOptions": "interface SkillLayersOptions {\n    readonly roots: readonly string[];\n    readonly project?: {\n        readonly cwd?: string;\n    };\n    readonly inline?: readonly (readonly InlineSkill[])[];\n    readonly legacy: LegacySkillBinaries;\n}"
+          }
+        },
+        "discoverSkillsInOrder": {
+          "tier": "stable",
+          "declaration": "declare function discoverSkillsInOrder(dirs: readonly string[]): Promise<Skill[]>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "isSkillDisclosed": {
+          "tier": "stable",
+          "declaration": "declare function isSkillDisclosed(skill: SkillDisclosureFlags, onPath?: (bin: string) => boolean): boolean;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/skills.d.ts#SkillDisclosureFlags"],
+          "internals": {
+            "dist/skills.d.ts#SkillDisclosureFlags": "interface SkillDisclosureFlags {\n    readonly disableModelInvocation?: boolean;\n    readonly requiresBins?: readonly string[];\n}"
+          }
+        }
+      }
+    },
     "./templates": {
       "names": {
         "AGENT_TEMPLATE_LIMITS": {

@@ -11,6 +11,8 @@ import {
   type TalkSessionOptions,
 } from './session.js'
 import { requirePositive, TalkError } from './talk-error.js'
+import type { WakeAssets } from './wake-assets.js'
+import { WAKE_WORKER_FILE, WAKE_WORKER_JS, WAKE_WORKER_POLICY } from './wake-worker.js'
 
 /** The tuning of the server-side voice-activity detector, shared by every conversation. */
 export type TalkSegmenterTuning = Omit<
@@ -32,6 +34,12 @@ export interface TalkRoutesOptions {
   readonly idleMs?: number
   /** Told of a failure that happened outside a request: a session or a listener that threw. */
   readonly onError?: (error: unknown) => void
+  /**
+   * On-device wake detection ({@link loadWakeAssets}): the worker, engine and model are served under
+   * `<basePath>/wake/`, and `GET <basePath>` adds their description as `wake`, which
+   * `loopzero-host/talk-wake` starts the detector from.
+   */
+  readonly wake?: WakeAssets
 }
 
 export interface TalkRoutes {
@@ -48,6 +56,7 @@ const MIN_RATE = 8_000
 const MAX_RATE = 48_000
 const HEARTBEAT_MS = 15_000
 const METHOD_NOT_ALLOWED = 'Method not allowed.'
+const WAKE_PREFIX = 'wake/'
 
 /** An event as the wire carries it: speech audio as base64. */
 export type TalkWireEvent =
@@ -125,6 +134,7 @@ function eventStream(conversation: Conversation, gone: AbortSignal): ReadableStr
  * - `POST <base>/audio?chat=<id>&rate=<hz>`: raw PCM; 204. Voice activity is detected here.
  * - `GET  <base>/events?chat=<id>`: `text/event-stream` of {@link TalkWireEvent} as JSON.
  * - `POST <base>/end?chat=<id>`: ends the utterance in progress and the conversation; 204.
+ * - `GET  <base>/wake/<file>`: with `wake`, the on-device wake detector's worker, engine and model.
  *
  * Posts rather than a WebSocket: the handler stays a `Request → Response` function any host can
  * mount behind its own auth, and a streamed request body needs HTTP/2, which a loopback listener
@@ -235,6 +245,32 @@ export function createTalkRoutes(options: TalkRoutesOptions): TalkRoutes {
     })
   }
 
+  /** The wake worker, under its own policy, or one of the pinned files by exact name. */
+  function wakeFile(request: Request, name: string): Response {
+    const assets = options.wake
+    const file = assets?.files.get(name)
+    if (assets === undefined || (name !== WAKE_WORKER_FILE && file === undefined)) {
+      return plain(404, 'Not found.')
+    }
+    if (request.method !== 'GET') return plain(405, METHOD_NOT_ALLOWED, { allow: 'GET' })
+    if (file === undefined) {
+      return new Response(WAKE_WORKER_JS, {
+        headers: {
+          'content-type': 'text/javascript; charset=utf-8',
+          'content-security-policy': WAKE_WORKER_POLICY,
+          ...NO_STORE,
+        },
+      })
+    }
+    return new Response(file.bytes as Uint8Array<ArrayBuffer>, {
+      headers: {
+        'content-type': file.contentType,
+        // The bytes are pinned: a new engine or model is a new release with new pins.
+        'cache-control': 'public, max-age=31536000, immutable',
+      },
+    })
+  }
+
   function end(request: Request, chatId: string): Response {
     if (request.method !== 'POST') return plain(405, METHOD_NOT_ALLOWED, { allow: 'POST' })
     const conversation = conversations.get(chatId)
@@ -257,10 +293,14 @@ export function createTalkRoutes(options: TalkRoutesOptions): TalkRoutes {
       }
       if (pathname === options.basePath) {
         if (request.method !== 'GET') return plain(405, METHOD_NOT_ALLOWED, { allow: 'GET' })
-        return Response.json(options.describe?.() ?? {}, { headers: NO_STORE })
+        const described = options.describe?.() ?? {}
+        const body =
+          options.wake === undefined ? described : { ...described, wake: options.wake.description }
+        return Response.json(body, { headers: NO_STORE })
       }
       if (!pathname.startsWith(`${options.basePath}/`)) return undefined
       const action = pathname.slice(options.basePath.length + 1)
+      if (action.startsWith(WAKE_PREFIX)) return wakeFile(request, action.slice(WAKE_PREFIX.length))
       if (action !== 'audio' && action !== 'events' && action !== 'end')
         return plain(404, 'Not found.')
       const chatId = url.searchParams.get('chat') ?? ''

@@ -90,5 +90,6 @@ describe.each(['main.ts', 'main-acp.ts'])('the process entry %s', (entry) => {
     const run = spawnSync(process.execPath, ['--import', 'tsx', path, ...argv], { encoding: 'utf8', timeout: 60_000, env: { ...process.env, LOOPCLAW_CONFIG: '', LOOPCLAW_PROFILE: '' } })
     expect(run.status).toBe(2)
     expect(run.stderr).toContain(`loopclaw: ${message}`)
-  })
+    // The child gets 60 s; the test must not give up first while a loaded machine is still starting tsx.
+  }, 60_000)
 })

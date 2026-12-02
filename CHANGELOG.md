@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-host/talk-wake`: on-device wake-phrase detection; talk capture sends no audio until the phrase is heard locally, and at most the pre-roll before it.
+- `loopzero-talk-wake build-engine` and `fetch-model`: build the keyword spotter with Docker and fetch its model, both checked against pinned SHA-256 hashes.
+- `loopzero-agents/skills`: `createSkillLayers` resolves skill roots in precedence order, refreshes them each turn and gives a `skill_read` that serves only disclosed skills; also `createLegacySkillBinaries`, `SkillFileReadError`, `discoverSkillsInOrder` and `isSkillDisclosed`.
 - `loopzero-agents/sandbox-backends`: the sandbox posture of an agent product (`parseSandboxModeSetting`, `parseSessionSandboxScope`, `narrowSandboxModeForSession`, `parseSandboxBackendKind`, `readSshTargetSettings`, `buildSandboxBackendFor`, `assertSandboxBackendReachable`, `isSandboxEnforced`, `assertHostToolsPosture`, `sandboxPostureReportLines` and the labelled container helpers), each refusal a `SandboxPostureError` naming the product's own setting.
 - `loopzero-agents/auth`: `resolveRouteCredential` picks the key a `<provider>/<model>` route runs on (custom endpoint, subscription, keyless local route, shared key, then the provider's own key variables) and refuses with `RouteCredentialMissingError` or `RouteKeyMismatchError`, which never carry a key; `splitKeyList`, `modelKeyPool` and `sdkCredentialOptions` build a key pool. `loopzero-agents/presets`: `THINKING_LEVELS`, `readThinkingLevel` and `withThinkingParam`.
 - `loopzero-agents/bridge`: `resolveReasoningEffort` and `ThinkingEffortConflictError` (#21).
@@ -77,6 +80,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- `loopzero-agents`: the body of a skill gated through the legacy `requires:` key or foreign `metadata` comes from the SDK's `loadSkillInstructions`, so a CRLF file yields LF line endings.
 - `loopzero-host/channel-access`: `isChannelOwner` takes any object with an `authenticates` method as its trust.
 - `loopzero-agents/bridge`: a session-less turn whose run the SDK itself ended as cancelled returns `{ ok: true, cancelled: true }`, where it returned `{ ok: true }`; `completeFromTurn` throws `TurnCompletionError` (`turn_failed` or `run_cancelled`) in place of a plain `Error`, with the same message.
 - `loopzero-host/chat-commands`: `RuntimeAllowlist` takes an `AllowlistScope` (`dm` or `group`) on `list`, `has`, `add` and `remove`, and stores version 2 of its file; a version 1 file loads with each sender in both scopes.
@@ -93,8 +97,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Nothing answers to the previous names. Update imports, scripts, the config file name, environment variables and the state directory when upgrading; an existing login and session history are not migrated.
 - The chat that `create-loopzero` scaffolds was redrawn. A new chat opens on a welcome screen with the message box in the middle and four suggestions. A sidebar lists past conversations and reopens them, and on a phone it is a drawer. The message box grows with the text and has a Stop button, a tool call is one folded line, and a reply has a copy button.
 
+### Removed
+
+- `loopzero-agents`: the local PATH lookup that `skillsRead: 'advertised'` fell back to; it uses the SDK's `binaryOnPath`, which every supported `loopzero-sdk` exports.
 ### Fixed
 
+- `loopzero-agents`: in the default inline mode, `skill_read` no longer serves an inline skill the prompt hides, one marked `disableModelInvocation` or one whose required binary is missing from PATH (#22).
+- `loopzero-agents`: a skill whose `SKILL.md` cannot be read when its binary gate is checked is withheld and reported with `SkillFileReadError`, instead of offered without the gate.
 - `loopzero-agents`: a thinking level set with `.thinking()` or `defineAgent({ thinking })` reaches the provider as the reasoning effort, on the streaming and the per-session paths. It used to go to the SDK under a `thinking` option the SDK does not read, so the provider never received it. `'off'` sends no effort, and a `thinking` level that disagrees with `reasoningEffort` throws `ThinkingEffortConflictError` when the agent is defined (#21)
 - `loopzero-agents/sandbox-backends`: `probeSshTarget()` no longer reports a reachable host as failed; the disconnect wrapper read the probe's closed stdin as a lost client and killed it.
 - LoopClaw: `npm install loopclaw` resolves. The OpenTelemetry packages are on the 2.x line that `loopzero-sdk` accepts as peers (`@opentelemetry/api` 1.9.1), where a mix of 2.x and 3.x made npm stop with `ERESOLVE`. The manifest also names the repository, so the npm page links to it (#13).

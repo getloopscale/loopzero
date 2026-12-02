@@ -9,9 +9,12 @@
 import {
   createTalkRoutes,
   encodeWav,
+  loadWakeAssets,
   type PcmAudio,
+  TalkError,
   type TalkRoutes,
   type TalkSpeech,
+  type WakeAssets,
 } from 'loopzero-host/talk'
 
 import type { TurnRunner } from '../control-plane/turn.js'
@@ -38,6 +41,16 @@ export interface TalkSettings {
   readonly speechModel: string
   readonly voice: string
   readonly wakeWords: readonly string[]
+  /**
+   * Where the wake word is heard (OC-101). `device`: in the browser, which sends no audio until it
+   * hears it (`loopzero-host/talk-wake`); the server still checks the transcript. `server`: every
+   * utterance is transcribed and the transcript is checked.
+   */
+  readonly wakeDetection: 'device' | 'server'
+  /** Where the built wake engine is; default the framework's (`~/.loopzero/talk-wake/engine/...`). */
+  readonly wakeEngineDir?: string
+  /** Where the fetched wake model is; default the framework's (`~/.loopzero/talk-wake/models/...`). */
+  readonly wakeModelDir?: string
   readonly silenceMs?: number
 }
 
@@ -78,6 +91,14 @@ export function readTalkSettings(env: Env): TalkSettings | undefined {
     .split(',')
     .map((word) => word.trim())
     .filter((word) => word !== '')
+  const detection = (env.LOOPCLAW_TALK_WAKE_DETECTION ?? '').trim() || 'device'
+  if (detection !== 'device' && detection !== 'server') {
+    throw new LoopClawConfigError('LOOPCLAW_TALK_WAKE_DETECTION must be "device" or "server"', {
+      variable: 'LOOPCLAW_TALK_WAKE_DETECTION',
+    })
+  }
+  const engineDir = (env.LOOPCLAW_TALK_WAKE_ENGINE_DIR ?? '').trim()
+  const modelDir = (env.LOOPCLAW_TALK_WAKE_MODEL_DIR ?? '').trim()
   return {
     apiKey,
     baseUrl,
@@ -85,7 +106,31 @@ export function readTalkSettings(env: Env): TalkSettings | undefined {
     speechModel: env.LOOPCLAW_TALK_SPEECH_MODEL?.trim() || DEFAULT_SPEECH_MODEL,
     voice: env.LOOPCLAW_TALK_VOICE?.trim() || DEFAULT_SPEECH_VOICE,
     wakeWords,
+    wakeDetection: detection,
+    ...(engineDir === '' ? {} : { wakeEngineDir: engineDir }),
+    ...(modelDir === '' ? {} : { wakeModelDir: modelDir }),
     ...(silence === '' ? {} : { silenceMs: Number(silence) }),
+  }
+}
+
+/**
+ * The on-device wake detector's files, when the wake word is heard on the device. A missing or
+ * altered engine or model stops the start with the command that provides it.
+ */
+function wakeAssetsFor(settings: TalkSettings): WakeAssets | undefined {
+  if (settings.wakeWords.length === 0 || settings.wakeDetection !== 'device') return undefined
+  try {
+    return loadWakeAssets({
+      wakeWords: settings.wakeWords,
+      ...(settings.wakeEngineDir === undefined ? {} : { engineDir: settings.wakeEngineDir }),
+      ...(settings.wakeModelDir === undefined ? {} : { modelDir: settings.wakeModelDir }),
+    })
+  } catch (error) {
+    if (!(error instanceof TalkError)) throw error
+    throw new LoopClawConfigError(
+      `on-device wake detection is not ready: ${error.message}. The model is fetched by \`loopclaw talk fetch-wake-model\`; to transcribe every utterance on the server instead, set LOOPCLAW_TALK_WAKE_DETECTION=server`,
+      { variable: 'LOOPCLAW_TALK_WAKE_DETECTION' },
+    )
   }
 }
 
@@ -195,6 +240,7 @@ export function createWebchatTalk(
   request?: Fetch,
 ): TalkRoutes {
   const backends = createTalkBackends(settings, request)
+  const wake = wakeAssetsFor(settings)
   const report = (error: unknown): void => {
     write(`talk: ${error instanceof Error ? error.message : String(error)}`)
   }
@@ -203,6 +249,7 @@ export function createWebchatTalk(
     describe: () => ({ wakeWords: settings.wakeWords }),
     ...(settings.silenceMs === undefined ? {} : { segmenter: { silenceMs: settings.silenceMs } }),
     onError: report,
+    ...(wake === undefined ? {} : { wake }),
     sessionFor: (chatId) => {
       const runner = turnFor(chatId)
       return {

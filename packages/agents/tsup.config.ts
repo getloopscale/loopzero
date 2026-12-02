@@ -61,6 +61,8 @@ export default defineConfig({
     templates: 'src/templates-entry.ts',
     // Versioned operational playbooks only the designated system agent sees.
     custodian: 'src/custodian/index.ts',
+    // OC-71/OC-72 — skill roots with precedence, per-turn refresh and a filtered skill_read; filesystem and YAML.
+    skills: 'src/skills-entry.ts',
   },
   format: ['esm'],
   dts: true,

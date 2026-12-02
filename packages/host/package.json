@@ -86,6 +86,10 @@
       "types": "./dist/talk-capture/index.d.ts",
       "import": "./dist/talk-capture/index.js"
     },
+    "./talk-wake": {
+      "types": "./dist/talk-wake/index.d.ts",
+      "import": "./dist/talk-wake/index.js"
+    },
     "./portals": {
       "types": "./dist/portals/index.d.ts",
       "import": "./dist/portals/index.js"
@@ -140,8 +144,12 @@
     },
     "./package.json": "./package.json"
   },
+  "bin": {
+    "loopzero-talk-wake": "./dist/talk/wake-cli.js"
+  },
   "files": [
     "dist",
+    "wake-engine",
     "README.md",
     "LICENSE"
   ],

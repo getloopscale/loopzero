@@ -1,10 +1,9 @@
 // #1855 — kept out of sdk-adapter.ts on purpose: that file is already ~990 lines (lint max-lines is 500), and the
 // advertised-mode reader plus its PATH check are self-contained.
-import { accessSync, constants } from 'node:fs'
-import { delimiter, join } from 'node:path'
-
 import type { InlineSkill } from 'loopzero-sdk'
 import type { Skill } from 'loopzero-sdk/skills'
+
+import { isSkillDisclosed } from '../skill-layers/skill-disclosure.js'
 
 import type { CompiledAgentOptions } from './agent-compiler.js'
 import { BUILD_WIRED_SKILL_READERS } from './compiled-wiring.js'
@@ -25,43 +24,6 @@ type ReadSource = () => Promise<readonly (InlineSkill | Skill)[]>
 interface WireRuntime {
   Agent: { getOrCreate: (id: string, opts: Record<string, unknown>) => Promise<unknown> }
   defineSkillReadTool?: (source: readonly InlineSkill[] | ReadSource) => unknown
-}
-
-/**
- * The SDK's own binary gate, `binaryOnPath` from `loopzero-sdk/skills` (exported since 10.0.0). An older SDK
- * does not export it: a local PATH lookup then stands in, so a skill whose binary is present is still served.
- */
-function localBinaryOnPath(bin: string): boolean {
-  const exts = process.platform === 'win32' ? ['', '.exe', '.cmd', '.bat'] : ['']
-  for (const dir of (process.env.PATH ?? '').split(delimiter)) {
-    if (dir === '') continue
-    for (const ext of exts) {
-      try {
-        accessSync(join(dir, bin + ext), constants.X_OK)
-        return true
-      } catch {
-        // not here; keep looking
-      }
-    }
-  }
-  return false
-}
-
-async function binaryGate(): Promise<(bin: string) => boolean> {
-  const skills = (await import('loopzero-sdk/skills')) as {
-    binaryOnPath?: (bin: string) => boolean
-  }
-  return skills.binaryOnPath ?? localBinaryOnPath
-}
-
-/**
- * The SDK's own disclosure rule for the `<skills>` block (hidden and unrunnable skills are not offered). The SDK
- * exposes no API for the flags, so the rule is mirrored here over the SDK's binary gate; the real-SDK cases in
- * skill-read-autowire.test.ts pin the manager it reads.
- */
-function isDisclosed(skill: Skill | InlineSkill, onPath: (bin: string) => boolean): boolean {
-  const s = skill as { disableModelInvocation?: boolean; requiresBins?: string[] }
-  return s.disableModelInvocation !== true && (s.requiresBins ?? []).every(onPath)
 }
 
 interface Holder {
@@ -87,7 +49,10 @@ function skillKey(s: Skill | InlineSkill): string {
  * listing lacks the disclosure flags, so it cannot tell a hidden skill from a listed one.
  *
  * A function-valued `skills` never reaches the SDK from this bridge: the request path resolves it to a
- * static `enabled` list first, so the agent's manager is the one every listing is built from.
+ * static `enabled` list first, so the agent's manager is the one every listing is built from. That is
+ * why this reader serves a snapshot while `createSkillLayers` (`loopzero-agents/skills`) re-reads disk:
+ * an agent given a function-valued `skills` gets a fresh manager per send that the SDK does not expose.
+ * Both apply the one disclosure rule, `isSkillDisclosed`, over the SDK's `binaryOnPath`.
  */
 async function advertisedSkills(holder: Holder): Promise<(InlineSkill | Skill)[]> {
   const manager = holder.agent?.skillsManager
@@ -96,9 +61,8 @@ async function advertisedSkills(holder: Holder): Promise<(InlineSkill | Skill)[]
     // Project roots granted: the manager's current snapshot IS the listing, new skills included.
     // Withheld: a refresh would still discover them, so only the creation-time set is served.
     const granted = manager.settingSourcesIncludeProject === true
-    const onPath = await binaryGate()
     return (await manager.list()).filter(
-      (s) => (granted || roots.has(skillKey(s))) && isDisclosed(s, onPath),
+      (s) => (granted || roots.has(skillKey(s))) && isSkillDisclosed(s),
     )
   }
   // Fail closed: the public listing carries no disclosure flags, so without the manager nothing is served.
@@ -107,7 +71,8 @@ async function advertisedSkills(holder: Holder): Promise<(InlineSkill | Skill)[]
 
 /**
  * Auto-wire `skill_read`. Inline mode (default): an inline skill lists by name + description only,
- * so registering one implies wanting it readable. `'advertised'` (#1855): everything the `<skills>`
+ * so registering one implies wanting it readable, unless the prompt hides it (`isSkillDisclosed`:
+ * `disableModelInvocation`, or a required binary missing from PATH). `'advertised'` (#1855): everything the `<skills>`
  * block lists, resolved lazily from the agent the SDK builds. Skipped when the effective tool list
  * (compiled tools and per-run `sdkTools`) already carries a `skill_read`, or when the loaded SDK
  * predates `defineSkillReadTool`. Returns the runtime to create the agent with.
@@ -127,7 +92,9 @@ export function wireInlineSkillRead<R extends WireRuntime>(
   if (compiled.skillsRead !== 'advertised') {
     const inline = compiled.skills?.inline
     if (inline !== undefined && inline.length > 0) {
-      const reader = define(inline)
+      // The prompt leaves out a skill the model may not invoke or cannot run, so the reader does too
+      // (#22). A function source re-checks PATH on each read, like the advertised reader.
+      const reader = define(() => Promise.resolve(inline.filter((s) => isSkillDisclosed(s))))
       if (typeof reader === 'object' && reader !== null)
         BUILD_WIRED_SKILL_READERS.set(reader, 'inline')
       sdkTools.push(reader)

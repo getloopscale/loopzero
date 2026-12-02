@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { createTalkRoutes, type TalkRoutes, type TalkWireEvent } from '../../src/talk/index.js'
+import {
+  createTalkRoutes,
+  type TalkRoutes,
+  type TalkWireEvent,
+  type WakeAssets,
+} from '../../src/talk/index.js'
 
 const RATE = 16_000
 const BASE = 'http://chat.test/talk'
@@ -142,5 +147,80 @@ describe('createTalkRoutes', () => {
     const worklet = await routes.handle(new Request(`${BASE}/capture-worklet.js`))
     expect(worklet?.headers.get('content-type')).toBe('text/javascript; charset=utf-8')
     expect(await worklet?.text()).toContain("registerProcessor('loopzero-talk-capture'")
+  })
+
+  describe('on-device wake detection', () => {
+    /** Assets shaped as `loadWakeAssets` returns them, with tiny stand-in bytes. */
+    const WAKE: WakeAssets = {
+      files: new Map([
+        ['engine.wasm', { bytes: Uint8Array.of(0, 97, 115, 109), contentType: 'application/wasm' }],
+        ['tokens.txt', { bytes: new TextEncoder().encode('<blk> 0'), contentType: 'text/plain' }],
+      ]),
+      description: {
+        worker: 'wake/worker.js',
+        engine: {
+          script: 'wake/engine.js',
+          api: 'wake/api.js',
+          wasm: { path: 'wake/engine.wasm', integrity: 'sha256-AAAA' },
+        },
+        model: {
+          encoder: { path: 'wake/encoder.onnx', integrity: 'sha256-BBBB' },
+          decoder: { path: 'wake/decoder.onnx', integrity: 'sha256-CCCC' },
+          joiner: { path: 'wake/joiner.onnx', integrity: 'sha256-DDDD' },
+          tokens: { path: 'wake/tokens.txt', integrity: 'sha256-EEEE' },
+        },
+        keywords: '▁HE Y @wake0',
+        labels: ['hey'],
+        sampleRate: 16_000,
+      },
+    }
+    const wakeRoutes = (): TalkRoutes =>
+      createTalkRoutes({
+        basePath: '/talk',
+        wake: WAKE,
+        describe: () => ({ wakeWords: ['hey'] }),
+        sessionFor: () => {
+          throw new Error('no session is built for a wake asset')
+        },
+      })
+
+    it('publishes the wake description beside the describe JSON', async () => {
+      routes = wakeRoutes()
+      const described = await routes.handle(new Request(BASE))
+      expect(await described?.json()).toEqual({ wakeWords: ['hey'], wake: WAKE.description })
+    })
+
+    it('serves the worker under a policy of its own that allows WebAssembly and nothing remote', async () => {
+      routes = wakeRoutes()
+      const worker = await routes.handle(new Request(`${BASE}/wake/worker.js`))
+      expect(worker?.status).toBe(200)
+      expect(worker?.headers.get('content-type')).toBe('text/javascript; charset=utf-8')
+      expect(worker?.headers.get('content-security-policy')).toBe(
+        "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'",
+      )
+      expect(await worker?.text()).toContain('createKws(')
+    })
+
+    it('serves each pinned file by name as immutable, and nothing else', async () => {
+      routes = wakeRoutes()
+      const wasm = await routes.handle(new Request(`${BASE}/wake/engine.wasm`))
+      expect(wasm?.headers.get('content-type')).toBe('application/wasm')
+      expect(wasm?.headers.get('cache-control')).toBe('public, max-age=31536000, immutable')
+      expect(new Uint8Array(await wasm!.arrayBuffer())).toEqual(Uint8Array.of(0, 97, 115, 109))
+      expect((await routes.handle(new Request(`${BASE}/wake/../package.json`)))?.status).toBe(404)
+      expect((await routes.handle(new Request(`${BASE}/wake/bpe.model`)))?.status).toBe(404)
+      const post = await routes.handle(new Request(`${BASE}/wake/engine.wasm`, { method: 'POST' }))
+      expect(post?.status).toBe(405)
+    })
+
+    it('answers 404 under wake/ when on-device detection is off', async () => {
+      routes = createTalkRoutes({
+        basePath: '/talk',
+        sessionFor: () => {
+          throw new Error('unused')
+        },
+      })
+      expect((await routes.handle(new Request(`${BASE}/wake/worker.js`)))?.status).toBe(404)
+    })
   })
 })

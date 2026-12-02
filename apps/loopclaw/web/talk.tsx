@@ -1,5 +1,12 @@
 import { useI18n } from 'loopzero-ui'
-import { startTalkCapture, type TalkCapture, type TalkWireEvent } from 'loopzero-host/talk-capture'
+import {
+  startTalkCapture,
+  type TalkCapture,
+  type TalkCaptureOptions,
+  type TalkWireEvent,
+  type WakeGateState,
+} from 'loopzero-host/talk-capture'
+import { startKeywordWakeDetector, type TalkWakeDescription } from 'loopzero-host/talk-wake'
 import { useEffect, useRef, useState } from 'react'
 
 import { webchatAgentOptions } from './agent-options.js'
@@ -16,30 +23,62 @@ interface TalkLine {
   readonly failed?: boolean
 }
 
-/** Whether the server has talk mode on: `GET /webchat/talk` answers 200 only then. */
-function useTalkAvailable(token: string | undefined): boolean {
-  const [available, setAvailable] = useState(false)
+/** What `GET /webchat/talk` describes; `wake` is there when the wake phrase is heard on the device. */
+interface TalkDescription {
+  readonly wake?: TalkWakeDescription
+}
+
+/** The server's talk description, or `undefined` while talk mode is off: `GET /webchat/talk` answers 200 only then. */
+function useTalkDescription(token: string | undefined): TalkDescription | undefined {
+  const [description, setDescription] = useState<TalkDescription | undefined>(undefined)
   useEffect(() => {
     let live = true
     fetch(WEBCHAT_TALK, webchatAgentOptions(token))
-      .then((response) => {
-        if (live) setAvailable(response.ok)
+      .then(async (response) => {
+        const body = response.ok ? ((await response.json()) as TalkDescription) : undefined
+        if (live) setDescription(body)
       })
       .catch(() => {
         // An unreachable server shows no talk button; the chat itself reports the outage.
-        if (live) setAvailable(false)
+        if (live) setDescription(undefined)
       })
     return () => {
       live = false
     }
   }, [token])
-  return available
+  return description
+}
+
+/**
+ * Starts the capture, behind the on-device wake detector when the server publishes one (OC-101):
+ * then nothing leaves the page until the detector hears the wake phrase.
+ */
+async function startCapture(
+  options: TalkCaptureOptions,
+  wake: TalkWakeDescription | undefined,
+  onWakeState: (state: WakeGateState) => void,
+): Promise<TalkCapture> {
+  if (wake === undefined) return startTalkCapture(options)
+  const detector = await startKeywordWakeDetector({
+    basePath: options.basePath,
+    wake,
+    ...(options.onError === undefined ? {} : { onError: options.onError }),
+  })
+  try {
+    const capture = await startTalkCapture({ ...options, wake: { detector, onStateChange: onWakeState } })
+    onWakeState('listening')
+    return capture
+  } catch (error) {
+    detector.close()
+    throw error
+  }
 }
 
 /**
  * Talk mode (OC-100): a button that streams the microphone to the server and plays the spoken
  * answers, with the last utterance and answer shown under it. Voice turns use the chat's own
- * session, so they are in its history like typed ones.
+ * session, so they are in its history like typed ones. With on-device wake detection (OC-101) the
+ * line says so while the page is only listening for the wake phrase.
  */
 export function TalkControl({
   token,
@@ -49,17 +88,18 @@ export function TalkControl({
   readonly chatId: string
 }) {
   const { t } = useI18n()
-  const available = useTalkAvailable(token)
+  const description = useTalkDescription(token)
   const capture = useRef<TalkCapture | undefined>(undefined)
   const [state, setState] = useState<'off' | 'starting' | 'on'>('off')
   const [line, setLine] = useState<TalkLine>({})
+  const [wakeState, setWakeState] = useState<WakeGateState | undefined>(undefined)
   useEffect(
     () => () => {
       void capture.current?.stop()
     },
     [],
   )
-  if (!available) return null
+  if (description === undefined) return null
 
   const onEvent = (event: TalkWireEvent): void => {
     if (event.type === 'transcript') setLine({ heard: event.text, ignored: !event.accepted })
@@ -71,21 +111,27 @@ export function TalkControl({
       const running = capture.current
       capture.current = undefined
       setState('off')
+      setWakeState(undefined)
       void running?.stop()
       return
     }
     setState('starting')
-    startTalkCapture({
-      basePath: WEBCHAT_TALK,
-      chatId,
-      headers: webchatAgentOptions(token).headers,
-      onEvent,
-      onError: () => {
-        capture.current = undefined
-        setState('off')
-        setLine((prior) => ({ ...prior, failed: true }))
+    startCapture(
+      {
+        basePath: WEBCHAT_TALK,
+        chatId,
+        headers: webchatAgentOptions(token).headers,
+        onEvent,
+        onError: () => {
+          capture.current = undefined
+          setState('off')
+          setWakeState(undefined)
+          setLine((prior) => ({ ...prior, failed: true }))
+        },
       },
-    }).then(
+      description.wake,
+      setWakeState,
+    ).then(
       (started) => {
         capture.current = started
         setState('on')
@@ -97,7 +143,7 @@ export function TalkControl({
     )
   }
   return (
-    <div className="claw-talk" data-talk-state={state}>
+    <div className="claw-talk" data-talk-state={state} data-wake-state={wakeState}>
       <button
         type="button"
         className="claw-talk-button"
@@ -109,6 +155,9 @@ export function TalkControl({
         <Radio size={16} />
       </button>
       <p className="claw-talk-line" role="status">
+        {state === 'on' && wakeState === 'listening' ? (
+          <span className="claw-talk-listening">{t('talk.listening')}</span>
+        ) : null}
         {line.heard === undefined ? null : (
           <span className="claw-talk-heard" data-ignored={line.ignored === true}>
             {line.ignored === true ? t('talk.ignored') : null}

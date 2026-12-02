@@ -48,6 +48,7 @@ import { templatesCommand } from './agent/templates-command.js'
 import { proxyCommand } from './ops/proxy.js'
 import { resolveInstance } from './instance.js'
 import { ordersCommand } from './agent/standing-orders.js'
+import { talkCommand } from './voice/talk-cli.js'
 import { visitorsCommand } from './webchat/visitors.js'
 import { triageCommand } from './ops/triage.js'
 import { statusCommand } from './ops/status.js'
@@ -160,6 +161,8 @@ const USAGE = `usage: loopclaw <command>
   loopclaw login [openai] [--force] | login status | logout
                             sign in to a ChatGPT Plus/Pro plan by device code for LOOPCLAW_MODEL=openai-chatgpt/<model>;
                             status prints the stored login without a token (exit 3 when none); logout removes it
+  loopclaw talk fetch-wake-model
+                            download the on-device wake model (pinned SHA-256) to LOOPCLAW_TALK_WAKE_MODEL_DIR or ~/.loopzero/talk-wake/models
   loopclaw tui [--session <id>]
                             the terminal UI on the running instance, with the token and port from the configuration file
   loopclaw mcp              serve LoopClaw's tools as an MCP server on stdin/stdout (claude mcp add loopclaw -- loopclaw mcp)
@@ -502,6 +505,11 @@ const COMMANDS: Readonly<Record<string, Command>> = {
     return Promise.resolve(ordersCommand(args, { ...io, env }))
   },
   visitors: (args, io) => visitorsCommand(args, io),
+  talk: (args, io) => {
+    const env: NodeJS.ProcessEnv = { ...io.env }
+    loadConfiguration(env, io.homeDir)
+    return talkCommand(args, { env, stdout: io.stdout })
+  },
   logs: (args, io) => logsCommand(args, io, io.runner),
   health: (args, io) => healthCommand(args, io),
   triage: (args, io) => triageCommand(args, io),

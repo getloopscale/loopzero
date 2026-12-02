@@ -153,6 +153,10 @@
       "types": "./dist/custodian.d.ts",
       "import": "./dist/custodian.js"
     },
+    "./skills": {
+      "types": "./dist/skills.d.ts",
+      "import": "./dist/skills.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [

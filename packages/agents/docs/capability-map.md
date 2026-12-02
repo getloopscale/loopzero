@@ -11,7 +11,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-2132 export(s) across 34 entry point(s).
+2146 export(s) across 35 entry point(s).
 
 Measured against `loopzero-sdk@0.1.2`.
 
@@ -2316,3 +2316,22 @@ Measured against `loopzero-sdk@0.1.2`.
 | `CustodianPlaybookErrorCode` | type |
 | `CustodianSkillSet` | type |
 | `CustodianSkillSetOptions` | type |
+
+## `loopzero-agents/skills`
+
+| Symbol | Kind |
+|---|---|
+| `createLegacySkillBinaries` | value |
+| `createSkillLayers` | value |
+| `discoverSkillsInOrder` | value |
+| `isSkillDisclosed` | value |
+| `SkillFileReadError` | value |
+| `LegacySkillAdaptation` | type |
+| `LegacySkillBinaries` | type |
+| `LegacySkillBinariesOptions` | type |
+| `LegacySkillWarning` | type |
+| `Skill` | type |
+| `SkillDisclosureFlags` | type |
+| `SkillLayers` | type |
+| `SkillLayerSettings` | type |
+| `SkillLayersOptions` | type |

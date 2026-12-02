@@ -39,7 +39,7 @@ import {
 } from '../control-plane/agent-factory.js'
 import { ImageOutbox, imageGenerateTool, readImageSettings } from '../tools/image-generation.js'
 import type { AgentToolOptions } from '../tools/tool-registry.js'
-import { discoverWinners } from '../skills/legacy-compat.js'
+import { discoverSkillsInOrder } from 'loopzero-agents/skills'
 import { bundledSkills } from '../skills/registry.js'
 import { SessionRouter } from 'loopzero-gateway'
 import { envForAgent, readAgentSettings } from '../routing/agent-settings.js'
@@ -465,7 +465,7 @@ export function chatSessions(options: ChatSessionsOptions): {
         ...[personalLibraryOf?.(event)?.skillsDir].filter((dir): dir is string => dir !== undefined),
         ...creativeSkillDirs(options.env),
       ]
-      const found = await discoverWinners(dirs)
+      const found = await discoverSkillsInOrder(dirs)
       const names = new Set(found.map((skill) => skill.name))
       return [...found, ...bundledSkills().filter((skill) => !names.has(skill.name))].map((skill) => ({
         name: skill.name,
