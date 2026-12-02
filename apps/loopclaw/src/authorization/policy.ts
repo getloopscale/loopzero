@@ -6,7 +6,7 @@ import {
   readChannelAccessPolicy,
   runtimeAllowlistKey,
 } from 'loopzero-host/channel-access'
-import type { BroadcastGroup, BroadcastMember, ChannelAccessPolicy } from 'loopzero-host/channel-access'
+import type { BroadcastGroup, BroadcastMember, ChannelAccessPolicy, SenderTrust } from 'loopzero-host/channel-access'
 
 /** The key an owner or a sender is compared by; the gateway's, which folds e-mail addresses to lower case (EC-4). */
 export { senderKey }
@@ -54,6 +54,9 @@ const UNAUTHENTICATED_BECAUSE: Readonly<Partial<Record<SupportedPlatform, string
 
 /** Which of LoopClaw's platforms authenticate their sender, as their gateway descriptors declare it. */
 const TRUST = createSenderTrust(channelDescriptors(), { reasons: UNAUTHENTICATED_BECAUSE })
+
+/** LoopClaw's sender trust, for the framework pieces that take one (`createChannelAccessHook`, `describeUnservedChannels`). */
+export const loopClawSenderTrust: SenderTrust = TRUST
 
 /**
  * Whether the platform's sender id can identify an owner or a paired sender. A platform this

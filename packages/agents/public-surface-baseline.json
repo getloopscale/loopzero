@@ -31539,6 +31539,26 @@
           "references": [],
           "internals": {}
         },
+        "JobAgentRunPortOptions": {
+          "tier": "stable",
+          "declaration": "interface JobAgentRunPortOptions {\n    readonly own: RunPort;\n    readonly forAgent: (agentId: string, job: ScheduledJob) => RunPort | undefined;\n    readonly unknownAgent?: (agentId: string) => string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-store-<hash>.d.ts#SchedulePacing",
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
+            "dist/job-store-<hash>.d.ts#ScheduledJob",
+            "dist/tools.d.ts#RunPort",
+            "dist/tools.d.ts#RunResult"
+          ],
+          "internals": {
+            "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
+            "dist/tools.d.ts#RunPort": "type RunPort = (prompt: string, signal: AbortSignal, job?: ScheduledJob) => Promise<RunResult>;",
+            "dist/tools.d.ts#RunResult": "type RunResult = {\n    ok: true;\n    text: string;\n} | {\n    ok: false;\n    error: string;\n};"
+          }
+        },
         "JobCopyError": {
           "tier": "stable",
           "declaration": "declare class JobCopyError extends LoopZeroAgentError {\n    readonly name = \"JobCopyError\";\n    readonly existing: number;\n    constructor(existing: number);\n}",
@@ -32153,6 +32173,14 @@
           "references": [],
           "internals": {}
         },
+        "ParseScheduleSpecOptions": {
+          "tier": "stable",
+          "declaration": "interface ParseScheduleSpecOptions {\n    readonly platforms: readonly string[];\n    readonly knownPlatforms?: readonly string[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "PdfTextExtractor": {
           "tier": "stable",
           "declaration": "type PdfTextExtractor = (bytes: Uint8Array) => Promise<{\n    pages: number;\n    text: string;\n}>;",
@@ -32715,6 +32743,30 @@
           "references": [],
           "internals": {}
         },
+        "SCHEDULE_INBOX_LIMIT": {
+          "tier": "stable",
+          "declaration": "SCHEDULE_INBOX_LIMIT = 100",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SCHEDULE_INBOX_PLATFORM": {
+          "tier": "stable",
+          "declaration": "SCHEDULE_INBOX_PLATFORM = \"inbox\"",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SCHEDULE_INBOX_TARGET": {
+          "tier": "stable",
+          "declaration": "SCHEDULE_INBOX_TARGET: {\n    readonly name: \"inbox\";\n    readonly description: \"local, not a chat: the answer is stored in the instance and read back with read_schedule_inbox, so a user with no chat platform (web only) can use it\";\n    readonly channelIdHint: \"a free label you choose, such as \\\"main\\\"; do not ask the user for an id\";\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "SKILL_LIBRARY_TOOL": {
           "tier": "stable",
           "declaration": "SKILL_LIBRARY_TOOL = \"skill_library\"",
@@ -32731,10 +32783,76 @@
           "references": [],
           "internals": {}
         },
+        "ScheduleInbox": {
+          "tier": "stable",
+          "declaration": "declare class ScheduleInbox {\n    readonly file: string;\n    private tail;\n    private readonly mask;\n    private readonly limit;\n    constructor(file: string, options?: ScheduleInboxOptions);\n    list(): ScheduleInboxMessage[];\n    add(channelId: string, text: string): Promise<void>;\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#ScheduleInboxMessage",
+            "dist/tools.d.ts#ScheduleInboxOptions"
+          ],
+          "internals": {
+            "dist/tools.d.ts#ScheduleInboxMessage": "interface ScheduleInboxMessage {\n    readonly at: number;\n    readonly channelId: string;\n    readonly text: string;\n}",
+            "dist/tools.d.ts#ScheduleInboxOptions": "interface ScheduleInboxOptions {\n    readonly mask?: (text: string) => string;\n    readonly limit?: number;\n}"
+          }
+        },
+        "ScheduleInboxError": {
+          "tier": "stable",
+          "declaration": "declare class ScheduleInboxError extends LoopZeroAgentError {\n    readonly file: string;\n    readonly name = \"ScheduleInboxError\";\n    readonly code: ScheduleInboxErrorCode;\n    constructor(code: ScheduleInboxErrorCode, file: string, detail: string, options?: {\n        cause?: unknown;\n    });\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#ScheduleInboxErrorCode"],
+          "internals": {
+            "dist/tools.d.ts#ScheduleInboxErrorCode": "type ScheduleInboxErrorCode = 'SCHEDULE_INBOX_UNREADABLE' | 'SCHEDULE_INBOX_WRITE_FAILED';"
+          }
+        },
+        "ScheduleInboxErrorCode": {
+          "tier": "stable",
+          "declaration": "type ScheduleInboxErrorCode = 'SCHEDULE_INBOX_UNREADABLE' | 'SCHEDULE_INBOX_WRITE_FAILED';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ScheduleInboxMessage": {
+          "tier": "stable",
+          "declaration": "interface ScheduleInboxMessage {\n    readonly at: number;\n    readonly channelId: string;\n    readonly text: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ScheduleInboxOptions": {
+          "tier": "stable",
+          "declaration": "interface ScheduleInboxOptions {\n    readonly mask?: (text: string) => string;\n    readonly limit?: number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "SchedulePacing": {
           "tier": "stable",
           "declaration": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
           "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ScheduleSpec": {
+          "tier": "stable",
+          "declaration": "interface ScheduleSpec {\n    readonly cron: string;\n    readonly target: ScheduleTarget;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/job-store-<hash>.d.ts#ScheduleTarget"],
+          "internals": {
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}"
+          }
+        },
+        "ScheduleSpecError": {
+          "tier": "stable",
+          "declaration": "declare class ScheduleSpecError extends LoopZeroAgentError {\n    readonly spec: string;\n    readonly detail: string;\n    readonly name = \"ScheduleSpecError\";\n    constructor(spec: string, detail: string, options?: {\n        cause?: unknown;\n    });\n}",
+          "runtime": true,
           "deprecatedSince": null,
           "references": [],
           "internals": {}
@@ -34018,6 +34136,22 @@
           "references": [],
           "internals": {}
         },
+        "createScheduleInboxTool": {
+          "tier": "stable",
+          "declaration": "declare function createScheduleInboxTool(inbox: ScheduleInbox, options?: {\n    limit?: number;\n}): CustomTool;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#ScheduleInbox",
+            "dist/tools.d.ts#ScheduleInboxMessage",
+            "dist/tools.d.ts#ScheduleInboxOptions"
+          ],
+          "internals": {
+            "dist/tools.d.ts#ScheduleInbox": "declare class ScheduleInbox {\n    readonly file: string;\n    private tail;\n    private readonly mask;\n    private readonly limit;\n    constructor(file: string, options?: ScheduleInboxOptions);\n    list(): ScheduleInboxMessage[];\n    add(channelId: string, text: string): Promise<void>;\n}",
+            "dist/tools.d.ts#ScheduleInboxMessage": "interface ScheduleInboxMessage {\n    readonly at: number;\n    readonly channelId: string;\n    readonly text: string;\n}",
+            "dist/tools.d.ts#ScheduleInboxOptions": "interface ScheduleInboxOptions {\n    readonly mask?: (text: string) => string;\n    readonly limit?: number;\n}"
+          }
+        },
         "createScheduleTools": {
           "tier": "stable",
           "declaration": "declare function createScheduleTools(options: CreateScheduleToolsOptions): CustomTool[];",
@@ -34400,6 +34534,28 @@
           "references": [],
           "internals": {}
         },
+        "jobAgentRunPort": {
+          "tier": "stable",
+          "declaration": "declare function jobAgentRunPort(options: JobAgentRunPortOptions): RunPort;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-store-<hash>.d.ts#SchedulePacing",
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
+            "dist/job-store-<hash>.d.ts#ScheduledJob",
+            "dist/tools.d.ts#JobAgentRunPortOptions",
+            "dist/tools.d.ts#RunPort",
+            "dist/tools.d.ts#RunResult"
+          ],
+          "internals": {
+            "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
+            "dist/tools.d.ts#JobAgentRunPortOptions": "interface JobAgentRunPortOptions {\n    readonly own: RunPort;\n    readonly forAgent: (agentId: string, job: ScheduledJob) => RunPort | undefined;\n    readonly unknownAgent?: (agentId: string) => string;\n}",
+            "dist/tools.d.ts#RunPort": "type RunPort = (prompt: string, signal: AbortSignal, job?: ScheduledJob) => Promise<RunResult>;",
+            "dist/tools.d.ts#RunResult": "type RunResult = {\n    ok: true;\n    text: string;\n} | {\n    ok: false;\n    error: string;\n};"
+          }
+        },
         "knowledgeRoutes": {
           "tier": "stable",
           "declaration": "declare function knowledgeRoutes(options: KnowledgeRoutesOptions): KnowledgeRouteHandler;",
@@ -34589,6 +34745,22 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "parseScheduleSpec": {
+          "tier": "stable",
+          "declaration": "declare function parseScheduleSpec(spec: string, options: ParseScheduleSpecOptions): ScheduleSpec;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
+            "dist/tools.d.ts#ParseScheduleSpecOptions",
+            "dist/tools.d.ts#ScheduleSpec"
+          ],
+          "internals": {
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
+            "dist/tools.d.ts#ParseScheduleSpecOptions": "interface ParseScheduleSpecOptions {\n    readonly platforms: readonly string[];\n    readonly knownPlatforms?: readonly string[];\n}",
+            "dist/tools.d.ts#ScheduleSpec": "interface ScheduleSpec {\n    readonly cron: string;\n    readonly target: ScheduleTarget;\n}"
+          }
         },
         "readImageFile": {
           "tier": "stable",
@@ -34861,6 +35033,32 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "withScheduleInbox": {
+          "tier": "stable",
+          "declaration": "declare function withScheduleInbox(deliver: DeliverPort, inbox: ScheduleInbox, options?: {\n    onError?: (error: ScheduleInboxError) => void;\n}): DeliverPort;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
+            "dist/tools.d.ts#DeliverPort",
+            "dist/tools.d.ts#DeliveryResult",
+            "dist/tools.d.ts#ScheduleInbox",
+            "dist/tools.d.ts#ScheduleInboxError",
+            "dist/tools.d.ts#ScheduleInboxErrorCode",
+            "dist/tools.d.ts#ScheduleInboxMessage",
+            "dist/tools.d.ts#ScheduleInboxOptions"
+          ],
+          "internals": {
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
+            "dist/tools.d.ts#DeliverPort": "type DeliverPort = (target: ScheduleTarget, text: string) => Promise<DeliveryResult>;",
+            "dist/tools.d.ts#DeliveryResult": "interface DeliveryResult {\n    ok: boolean;\n    error?: {\n        code: string;\n    };\n}",
+            "dist/tools.d.ts#ScheduleInbox": "declare class ScheduleInbox {\n    readonly file: string;\n    private tail;\n    private readonly mask;\n    private readonly limit;\n    constructor(file: string, options?: ScheduleInboxOptions);\n    list(): ScheduleInboxMessage[];\n    add(channelId: string, text: string): Promise<void>;\n}",
+            "dist/tools.d.ts#ScheduleInboxError": "declare class ScheduleInboxError extends LoopZeroAgentError {\n    readonly file: string;\n    readonly name = \"ScheduleInboxError\";\n    readonly code: ScheduleInboxErrorCode;\n    constructor(code: ScheduleInboxErrorCode, file: string, detail: string, options?: {\n        cause?: unknown;\n    });\n}",
+            "dist/tools.d.ts#ScheduleInboxErrorCode": "type ScheduleInboxErrorCode = 'SCHEDULE_INBOX_UNREADABLE' | 'SCHEDULE_INBOX_WRITE_FAILED';",
+            "dist/tools.d.ts#ScheduleInboxMessage": "interface ScheduleInboxMessage {\n    readonly at: number;\n    readonly channelId: string;\n    readonly text: string;\n}",
+            "dist/tools.d.ts#ScheduleInboxOptions": "interface ScheduleInboxOptions {\n    readonly mask?: (text: string) => string;\n    readonly limit?: number;\n}"
+          }
         },
         "withShellExitGuidance": {
           "tier": "stable",

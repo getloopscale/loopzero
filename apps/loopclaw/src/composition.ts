@@ -17,8 +17,8 @@ import {
   allowlistEntryOf,
   allowlistPlatforms,
   type AuthorizationPolicy,
-  platformAuthenticatesSender,
   isPolicyOwner,
+  loopClawSenderTrust,
   parseAuthorizationPolicy,
 } from './authorization/policy.js'
 import { type AdapterBuildOptions, adapterBuilders } from './channels/adapter-factory.js'
@@ -26,7 +26,7 @@ import { maskSecrets } from 'loopzero-gateway'
 import { AppHostStartError, createAppHost, type AppHostCloseResult } from 'loopzero-host/app-host'
 import { createChannelAssistant } from 'loopzero-host/channel-assistant'
 import { DEFAULT_ACCOUNT, accountOf, channelKey } from 'loopzero-host/channel-accounts'
-import { ChannelAccessError, requireBroadcastChannelsConfigured } from 'loopzero-host/channel-access'
+import { ChannelAccessError, describeUnservedChannels, requireBroadcastChannelsConfigured } from 'loopzero-host/channel-access'
 import { type ChatLoops, createChatLoops, createSessionModelSwitch, openRuntimeAllowlist, openSpokenReplies } from 'loopzero-host/chat-commands'
 import type { RetryPolicy } from './channels/channel-loop.js'
 import { channelHookParts } from './channel-hooks.js'
@@ -160,8 +160,7 @@ import { knowledgeFirst, withKnowledgeExplorer } from './tools/knowledge-explore
 import { knowledgeScribe, knowledgeTools, readKnowledgeSettings, scribeTurns } from './tools/knowledge-settings.js'
 import { autoReviewTools } from './tools/auto-review-tool.js'
 import { deepResearchTools, openResearchJobs, readDeepResearchSettings, researchJobTools } from './tools/research-settings.js'
-import { INBOX_PLATFORM } from './scheduler/schedule-inbox.js'
-import type { ResearchJobs } from 'loopzero-agents/tools'
+import { type ResearchJobs, SCHEDULE_INBOX_PLATFORM } from 'loopzero-agents/tools'
 import type { GenerateObject } from './workflows/triage-workflow.js'
 import { loadUserWorkflows } from './workflows/user-workflows.js'
 import { createWorkflowTools } from './workflows/workflow-tools.js'
@@ -360,28 +359,6 @@ export function requireGroupPlatformsConfigured(
   }
 }
 
-/** One line per platform left unconfigured, and per configured one no sender can reach under the DM policy. */
-function reportUnservedPlatforms(
-  skipped: ReturnType<typeof resolvePlatforms>['skipped'],
-  configured: ReturnType<typeof resolvePlatforms>['configured'],
-  policy: AuthorizationPolicy,
-  write: (line: string) => void,
-): void {
-  for (const { platform, missing } of skipped) {
-    write(`${platform}: not configured (missing ${missing.join(', ')})`)
-  }
-  // Only `open` admits a sender no platform authenticates; under the rest such a channel serves nobody.
-  if (policy.dmPolicy !== 'open') {
-    for (const { platform } of configured.filter(
-      (entry) => !platformAuthenticatesSender(entry.platform),
-    )) {
-      write(
-        `${platform}: no sender can be admitted under LOOPCLAW_DM_POLICY=${policy.dmPolicy}: its sender id is not authenticated, so its messages are dropped without a reply`,
-      )
-    }
-  }
-}
-
 /** How long a WhatsApp pairing may wait for the QR scan. */
 const PAIRING_WAIT_MS = 120_000
 
@@ -494,12 +471,14 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
       options.env,
       configured.map((entry) => channelKey(entry.platform, entry.account) as PlatformName),
     )
-  reportUnservedPlatforms(
+  for (const line of describeUnservedChannels({
     skipped,
-    configured.filter((entry) => entry.platform !== 'email' || events.emailTrigger === undefined),
-    policy,
-    options.write,
-  )
+    configured: configured.filter((entry) => entry.platform !== 'email' || events.emailTrigger === undefined),
+    dmPolicy: policy.dmPolicy,
+    trust: loopClawSenderTrust,
+    prefix: 'LOOPCLAW_',
+  }))
+    options.write(line)
   const emailTrigger =
     events.emailTrigger === undefined
       ? undefined
@@ -1326,7 +1305,7 @@ async function startComposed(
       ...deepResearchTools(research, options.generateObject, stderr),
       ...knowledgeTools(knowledge),
       ...autoReviewTools(options.env, tools, freshModelAnswer(options.env)),
-      ...researchJobTools(researchJobs, { platforms: [...platforms, INBOX_PLATFORM] }),
+      ...researchJobTools(researchJobs, { platforms: [...platforms, SCHEDULE_INBOX_PLATFORM] }),
       ...(userWorkflows?.tools ?? []),
       ...peerTools(a2a.peers),
     ]

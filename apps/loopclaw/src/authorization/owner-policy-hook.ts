@@ -1,28 +1,9 @@
-import { AsyncLocalStorage } from 'node:async_hooks'
+import type { GatewayHook, MessageEvent, PairingStore } from 'loopzero-gateway'
+import { createChannelAccessHook } from 'loopzero-host/channel-access'
+import type { RuntimeAllowedSenders } from 'loopzero-host/channel-access'
 
-import { createAccessPolicyHook, redactSecrets } from 'loopzero-gateway'
-import type { GatewayHook, HookDecision, MessageEvent, PairingStore, PreInboundContext } from 'loopzero-gateway'
-import type { AllowlistScope } from 'loopzero-host/chat-commands'
-
-import { platformAuthenticatesSender, isPolicyOwner } from './policy.js'
+import { loopClawSenderTrust } from './policy.js'
 import type { AuthorizationPolicy } from './policy.js'
-
-const HOOK_NAME = 'loopclaw-owner-policy'
-/** The command word alone or followed by whitespace; `/approver` is not it. */
-const APPROVE_COMMAND = /^\/approve(\s|$)/
-/** What answers an exec question rather than a pairing code. */
-const EXEC_ANSWER = /^\/approve(?:\s+always)?$/
-const APPROVE_WITH_CODE = /^\/approve\s+\d{6}$/
-
-const PAIRED = 'Paired.'
-const INVALID_CODE = 'That code is not valid or has expired.'
-const NOT_SAVED = 'The pairing could not be saved.'
-const PAIRING_OFF = 'Pairing is off: set LOOPCLAW_STATE_DIR to keep pairings.'
-
-/** What the gateway hook puts before the reason of a failure it caught. */
-const GATEWAY_FAILURE_PREFIX = 'access-policy: hook failed: '
-
-const SILENT: HookDecision = { block: true }
 
 export interface OwnerPolicyHookOptions {
   readonly policy: AuthorizationPolicy
@@ -38,112 +19,31 @@ export interface OwnerPolicyHookOptions {
    * messages only and a `group` entry in groups only, where `LOOPCLAW_ALLOWLIST`'s are admitted in
    * both. Read again whenever its `revision` moves, so a change holds from the next message.
    */
-  readonly runtimeAllowed?: { list(scope: AllowlistScope): readonly string[]; readonly revision: number }
+  readonly runtimeAllowed?: RuntimeAllowedSenders
 }
 
 /**
- * The `pre_inbound` hook that lets owners and paired senders through and refuses everyone else as
- * the DM policy says: the gateway's access policy with LoopClaw's reply texts, plus three things
- * the gateway does not do. An owner's `/approve` in a group goes on to the agent untouched (only a
- * DM approves a pairing); a bare `/approve` in a DM answers "not valid" unless it answers a waiting
- * exec; and a DM from an unauthenticated platform is let through under the `open` policy.
+ * LoopClaw's `pre_inbound` access hook: the framework's channel access hook over LoopClaw's sender
+ * trust, with LoopClaw's reply texts and hook name. An exec waiting in the chat takes the owner's
+ * bare `/approve` (B-572).
  */
 export function createOwnerPolicyHook(options: OwnerPolicyHookOptions): GatewayHook {
-  const { policy, pairing } = options
-  const owns = (event: MessageEvent): boolean => isPolicyOwner(policy, event.platform, event.sender.id)
-  const isDm = (event: MessageEvent): boolean => event.channel.type === 'dm'
-  const authenticated = (keys: ReadonlySet<string>): Set<string> =>
-    new Set([...keys].filter((key) => platformAuthenticatesSender(key.slice(0, Math.max(key.indexOf(':'), 0)))))
-
-  // The gateway records a refusal before it asks the store for a code, so a failed issue() would
-  // silence the sender for the hour. Counting failures lets the hook start over without that memory.
-  let issueFailures = 0
-  const issuing: PairingStore | undefined =
-    pairing === undefined
-      ? undefined
-      : {
-          issue: (platform, senderId) => {
-            try {
-              return pairing.issue(platform, senderId)
-            } catch (error) {
-              issueFailures += 1
-              throw error
-            }
-          },
-          approve: (code) => pairing.approve(code),
-          isPaired: (platform, senderId) => pairing.isPaired(platform, senderId),
-        }
-  // The platform of the event being decided, so a log line names it as the app's own hook did.
-  const platformOfEvent = new AsyncLocalStorage<string>()
-  // A log sink that throws must not turn the silent block into the runner's chat reply.
-  const log = (line: string): void => {
-    const platform = platformOfEvent.getStore() ?? 'unknown'
-    try {
-      ;(options.write ?? ((text: string) => void process.stderr.write(`${text}\n`)))(`${HOOK_NAME}: ${platform}: ${line.replace(GATEWAY_FAILURE_PREFIX, '')}`)
-    } catch {
-      process.stderr.write(`${HOOK_NAME}: ${platform}: the hook failed and its log line could not be written\n`)
-    }
-  }
-
-  const buildFor = (scope: AllowlistScope): GatewayHook => createAccessPolicyHook({
-    owners: authenticated(policy.owners),
-    allowed: authenticated(new Set([...policy.allowed, ...(options.runtimeAllowed?.list(scope) ?? [])])),
-    // Without a store `pairing` cannot issue codes: the refusal text answers instead.
-    dm: policy.dmPolicy === 'pairing' && pairing === undefined ? 'allowlist' : policy.dmPolicy,
-    groups: 'silent',
-    isAuthenticated: platformAuthenticatesSender,
-    ...(issuing === undefined ? {} : { pairing: issuing }),
-    refusalText: policy.refusalText,
+  return createChannelAccessHook({
+    policy: options.policy,
+    trust: loopClawSenderTrust,
+    name: 'loopclaw-owner-policy',
     messages: {
-      pairingCode: (code) => `Pairing code: ${code}. Ask the owner to send /approve ${code} in a direct message.`,
-      invalidCode: INVALID_CODE,
-      failedSave: NOT_SAVED,
-      paired: PAIRED,
-      pairingOff: PAIRING_OFF,
+      pairingCode: (code) =>
+        `Pairing code: ${code}. Ask the owner to send /approve ${code} in a direct message.`,
+      invalidCode: 'That code is not valid or has expired.',
+      failedSave: 'The pairing could not be saved.',
+      paired: 'Paired.',
+      pairingOff: 'Pairing is off: set LOOPCLAW_STATE_DIR to keep pairings.',
     },
+    ...(options.pairing === undefined ? {} : { pairing: options.pairing }),
     ...(options.clock === undefined ? {} : { clock: options.clock }),
-    write: log,
-    passThrough: (event) => {
-      // The owner's group `/approve` is not a pairing: it goes on, as every other owner message does.
-      if (owns(event)) return !isDm(event)
-      return policy.dmPolicy === 'open' && isDm(event)
-    },
+    ...(options.execPending === undefined ? {} : { approvalPending: options.execPending }),
+    ...(options.write === undefined ? {} : { write: options.write }),
+    ...(options.runtimeAllowed === undefined ? {} : { runtimeAllowed: options.runtimeAllowed }),
   })
-  // One gateway policy per scope: a direct message is decided against the `dm` entries and a group
-  // message against the `group` ones. Only the `dm` one ever issues a pairing code.
-  const build = (): Record<AllowlistScope, GatewayHook> => ({ dm: buildFor('dm'), group: buildFor('group') })
-  let gateways = build()
-  let allowedRevision = options.runtimeAllowed?.revision
-  const decideByGateway = async (context: PreInboundContext): Promise<HookDecision | void> => {
-    if (options.runtimeAllowed !== undefined && options.runtimeAllowed.revision !== allowedRevision) {
-      allowedRevision = options.runtimeAllowed.revision
-      gateways = build()
-    }
-    const failures = issueFailures
-    const decision = await gateways[isDm(context.event) ? 'dm' : 'group'].pre_inbound?.(context)
-    if (issueFailures !== failures) gateways = build()
-    return decision
-  }
-
-  const decide = async (context: PreInboundContext): Promise<HookDecision | void> => {
-    const { event } = context
-    try {
-      const text = event.text.trim()
-      if (owns(event) && isDm(event) && APPROVE_COMMAND.test(text) && !(options.execPending?.(event) === true && EXEC_ANSWER.test(text))) {
-        if (pairing === undefined) return { block: true, message: PAIRING_OFF }
-        // The gateway lets a bare `/approve` through to the agent; here it is a pairing command without its code.
-        if (!APPROVE_WITH_CODE.test(text)) return { block: true, message: INVALID_CODE }
-      }
-      return await decideByGateway(context)
-    } catch (error) {
-      // Never thrown on: the runner would answer "hook failed" into the chat, a group included (EC-1).
-      log(redactSecrets(error instanceof Error ? `${error.name}: ${error.message}` : String(error)))
-      return SILENT
-    }
-  }
-
-  return {
-    name: HOOK_NAME,
-    pre_inbound: (context) => platformOfEvent.run(context.event.platform, () => decide(context)),
-  }
 }

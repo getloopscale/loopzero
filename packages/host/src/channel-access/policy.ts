@@ -373,7 +373,7 @@ export function readChannelAccessPolicy(
 /** Whether the sender is an owner: a listed key on a platform that authenticates its sender. */
 export function isChannelOwner(
   policy: Pick<ChannelAccessPolicy, 'owners'>,
-  trust: SenderTrust,
+  trust: Pick<SenderTrust, 'authenticates'>,
   platform: string,
   senderId: string,
 ): boolean {

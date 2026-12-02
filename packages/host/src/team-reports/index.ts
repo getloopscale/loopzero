@@ -46,6 +46,14 @@ export {
   teamReportPrompt,
   templateSummary,
 } from './report.js'
+export { deliverTeamReport, teamActivitySources } from './report-delivery.js'
+export type {
+  DeliverTeamReportOptions,
+  TeamActivitySourcesOptions,
+  TeamReportDeliveryOutcome,
+  TeamReportDeliveryResult,
+  TeamReportTarget,
+} from './report-delivery.js'
 export type {
   BuildTeamReportOptions,
   TeamMemberActivity,

@@ -3,19 +3,15 @@
 // repositories and, if configured, the messages of a Discord channel), a fresh tool-less model writes
 // its summary, and the Markdown report is delivered to the target chat.
 import {
-  buildTeamReport,
   closedReportPeriod,
-  defaultTeamReportFetch,
-  discordActivitySource,
-  githubActivitySource,
+  deliverTeamReport,
   parseReportPeriodKind,
   type ReportPeriod,
   type ReportPeriodKind,
   rollingReportPeriod,
-  type TeamActivitySource,
+  teamActivitySources,
   type TeamReportFetch,
 } from 'loopzero-host/team-reports'
-import { redactSecrets } from 'loopzero-gateway'
 
 import { readScheduleVariable } from './heartbeat.js'
 import { LoopClawConfigError } from '../control-plane/errors.js'
@@ -112,49 +108,31 @@ function periodOf(settings: TeamReportSettings, now: Date): ReportPeriod {
   return settings.period === undefined ? rollingReportPeriod(settings.days, now) : closedReportPeriod(settings.period, now)
 }
 
-function sourcesOf(settings: TeamReportSettings, fetcher: TeamReportFetch): TeamActivitySource[] {
-  return [
-    githubActivitySource({
-      repositories: settings.repositories,
-      fetch: fetcher,
-      userAgent: 'loopclaw',
-      ...(settings.githubToken === undefined ? {} : { token: settings.githubToken }),
-    }),
-    ...(settings.discordChannel === undefined || settings.discordToken === undefined
-      ? []
-      : [discordActivitySource({ channels: [{ id: settings.discordChannel }], token: settings.discordToken, fetch: fetcher })]),
-  ]
-}
-
 /**
- * One report: build it, deliver its Markdown. A report that cannot be built (every source failed)
- * is delivered as a one-line failure and written to the log; a delivery that fails is written too.
+ * One report through the framework's `deliverTeamReport`: built from the configured repositories
+ * and Discord channel, summarized by `ports.summarize`, delivered to `target`, failures written.
  */
 export async function runTeamReport(
   settings: TeamReportSettings,
   target: { readonly platform: string; readonly channelId: string },
   ports: TeamReportPorts,
 ): Promise<void> {
-  const period = periodOf(settings, (ports.now ?? (() => new Date()))())
-  let text: string
-  try {
-    const report = await buildTeamReport({
-      sources: sourcesOf(settings, ports.fetch ?? defaultTeamReportFetch),
-      period,
-      title: settings.repositories.join(', '),
-      summarize: ({ prompt, signal }) => ports.summarize(prompt, signal),
-    })
-    for (const warning of report.warnings) ports.write(`team report ${period.key}: ${warning}`)
-    text = report.markdown
-  } catch (error) {
-    const reason = redactSecrets(error instanceof Error ? error.message : String(error))
-    ports.write(`team report ${period.key} failed: ${reason}`)
-    text = `The team report for ${period.key} could not be built: ${reason}`
-  }
-  const delivered = await ports.deliver(target, text)
-  if (!delivered.ok) {
-    ports.write(`team report ${period.key} was not delivered to ${target.platform}:${target.channelId}: ${delivered.error?.code ?? 'unknown'}`)
-  }
+  await deliverTeamReport({
+    sources: teamActivitySources({
+      repositories: settings.repositories,
+      userAgent: 'loopclaw',
+      ...(ports.fetch === undefined ? {} : { fetch: ports.fetch }),
+      ...(settings.githubToken === undefined ? {} : { githubToken: settings.githubToken }),
+      ...(settings.discordChannel === undefined ? {} : { discordChannel: settings.discordChannel }),
+      ...(settings.discordToken === undefined ? {} : { discordToken: settings.discordToken }),
+    }),
+    period: periodOf(settings, (ports.now ?? (() => new Date()))()),
+    title: settings.repositories.join(', '),
+    summarize: ({ prompt, signal }) => ports.summarize(prompt, signal),
+    target,
+    deliver: ports.deliver,
+    write: ports.write,
+  })
 }
 
 /**

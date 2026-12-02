@@ -59,6 +59,33 @@ export function agentRunPort(
     })
 }
 
+/** How {@link jobAgentRunPort} picks the port of each run. */
+export interface JobAgentRunPortOptions {
+  /** Runs a job that names no `agent`: the host's own agent. */
+  readonly own: RunPort
+  /** The port of the agent a job names, or `undefined` when the host has no such agent. */
+  readonly forAgent: (agentId: string, job: ScheduledJob) => RunPort | undefined
+  /** The failure text of a run whose agent has no port. Default: `agent <id> has no run port`. */
+  readonly unknownAgent?: (agentId: string) => string
+}
+
+/**
+ * A `RunPort` that runs each job as the agent its `job.agent` names, through the port `forAgent`
+ * returns, and every other job through `own`. A job naming an agent the host does not have fails
+ * as `{ ok: false }` with the `unknownAgent` text; it never falls back to the host's own agent,
+ * whose tools and persona the job did not ask for.
+ */
+export function jobAgentRunPort(options: JobAgentRunPortOptions): RunPort {
+  const { own, forAgent } = options
+  const unknownAgent = options.unknownAgent ?? ((agentId) => `agent ${agentId} has no run port`)
+  return (prompt, signal, job) => {
+    if (job?.agent === undefined) return own(prompt, signal, job)
+    const port = forAgent(job.agent, job)
+    if (port === undefined) return Promise.resolve({ ok: false, error: unknownAgent(job.agent) })
+    return port(prompt, signal, job)
+  }
+}
+
 /**
  * A transient job whose prompt is `file`, re-read on each fire. An absent file (ENOENT) or blank
  * text means no run; any other read error rejects.

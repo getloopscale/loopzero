@@ -1,8 +1,8 @@
 import { AgentTemplateError, agentTemplateJobs, type AgentTemplateRuntime } from 'loopzero-agents/templates'
+import { SCHEDULE_INBOX_PLATFORM } from 'loopzero-agents/tools'
 
 import { LoopClawConfigError } from '../control-plane/errors.js'
 import { readNamedAgents } from '../routing/routing-env.js'
-import { INBOX_PLATFORM } from './schedule-inbox.js'
 
 /**
  * OC-130: the automations of every `LOOPCLAW_AGENTS` agent made from a template
@@ -20,7 +20,7 @@ export async function readAgentAutomations(
     try {
       runtime = await agentTemplateJobs(profile.workspace, {
         agentId: profile.id,
-        target: { platform: INBOX_PLATFORM, channelId: profile.id },
+        target: { platform: SCHEDULE_INBOX_PLATFORM, channelId: profile.id },
         env,
       })
     } catch (error) {

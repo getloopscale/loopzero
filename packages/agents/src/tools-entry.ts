@@ -260,7 +260,32 @@ export {
   type SchedulePacing,
 } from './schedule/interval-schedule.js'
 export { createScheduleTools, type CreateScheduleToolsOptions } from './schedule/schedule-tools.js'
-export { agentRunPort, fileTransientJob } from './schedule/run-ports.js'
+export {
+  agentRunPort,
+  fileTransientJob,
+  jobAgentRunPort,
+  type JobAgentRunPortOptions,
+} from './schedule/run-ports.js'
+// A local delivery target (a bounded file read back with `read_schedule_inbox`), and a fixed job's
+// schedule written as one configuration line.
+export {
+  createScheduleInboxTool,
+  SCHEDULE_INBOX_LIMIT,
+  SCHEDULE_INBOX_PLATFORM,
+  SCHEDULE_INBOX_TARGET,
+  ScheduleInbox,
+  ScheduleInboxError,
+  withScheduleInbox,
+  type ScheduleInboxErrorCode,
+  type ScheduleInboxMessage,
+  type ScheduleInboxOptions,
+} from './schedule/schedule-inbox.js'
+export {
+  parseScheduleSpec,
+  ScheduleSpecError,
+  type ParseScheduleSpecOptions,
+  type ScheduleSpec,
+} from './schedule/schedule-spec.js'
 
 // Deep research: plan sub-questions, search, read pages and write a report whose every sentence
 // cites a passage that really occurs in its source. Search, page reading and the model call are

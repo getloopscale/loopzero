@@ -2,8 +2,7 @@
 // is `<workspace>/HEARTBEAT.md` read on each fire. An absent or blank file calls no model.
 import { join } from 'node:path'
 
-import { fileTransientJob } from 'loopzero-agents/tools'
-import { validateCron } from 'loopzero-sdk/cron'
+import { fileTransientJob, parseScheduleSpec, ScheduleSpecError } from 'loopzero-agents/tools'
 
 import { LoopClawConfigError } from '../control-plane/errors.js'
 import { PLATFORMS } from '../channels/platforms.js'
@@ -33,42 +32,26 @@ export function readHeartbeatSettings(
   return readScheduleVariable(VARIABLE, env, configured)
 }
 
-/** `<cron> <platform>:<channelId>` read from the variable `variable`; shared with the team report. */
+/**
+ * `<cron> <platform>:<channelId>` read from the variable `variable` with the framework's
+ * `parseScheduleSpec`; shared with the team report. Unset or blank: `undefined`.
+ */
 export function readScheduleVariable(
   variable: string,
   env: Readonly<Record<string, string | undefined>>,
   configured: readonly string[],
 ): HeartbeatSettings | undefined {
-  const refuse = (detail: string): LoopClawConfigError => refuseFor(variable, detail)
   const value = env[variable]?.trim()
   if (value === undefined || value === '') return undefined
-  const tokens = value.split(/\s+/)
-  const targetToken = tokens.pop() ?? ''
-  const separator = targetToken.indexOf(':')
-  if (tokens.length === 0 || separator <= 0 || separator === targetToken.length - 1) {
-    throw refuse(
-      'must be "<cron> <platform>:<channelId>", for example "0 9 * * * telegram:-100123"',
-    )
-  }
-  const platform = targetToken.slice(0, separator)
-  if (!PLATFORMS.some((spec) => spec.platform === platform)) {
-    throw refuse(
-      `names platform ${JSON.stringify(platform)}, which is none of ${PLATFORMS.map((spec) => spec.platform).join(', ')}`,
-    )
-  }
-  if (!configured.includes(platform)) {
-    throw refuse(
-      `names platform ${JSON.stringify(platform)}, which is not configured (configured: ${configured.join(', ') || 'none'})`,
-    )
-  }
-  const cron = tokens.join(' ')
-  // The SDK's own validator, synchronous: the start may not await before its listener.
   try {
-    validateCron(cron)
+    return parseScheduleSpec(value, {
+      platforms: configured,
+      knownPlatforms: PLATFORMS.map((spec) => spec.platform),
+    })
   } catch (error) {
-    throw refuse(`has a cron the scheduler rejects: ${error instanceof Error ? error.message : String(error)}`)
+    if (!(error instanceof ScheduleSpecError)) throw error
+    throw new LoopClawConfigError(`${variable} ${error.detail}`, { variable })
   }
-  return { cron, target: { platform, channelId: targetToken.slice(separator + 1) } }
 }
 
 /** The heartbeat as a transient schedule: its prompt is the workspace's `HEARTBEAT.md`, read on each fire. */
@@ -80,8 +63,4 @@ export function heartbeatJob(workspace: string, settings: HeartbeatSettings): Tr
     file: join(workspace, HEARTBEAT_FILE),
   })
   return { id: job.id, cron: job.cron, target: job.target, prompt: transient.prompt }
-}
-
-function refuseFor(variable: string, detail: string): LoopClawConfigError {
-  return new LoopClawConfigError(`${variable} ${detail}`, { variable })
 }

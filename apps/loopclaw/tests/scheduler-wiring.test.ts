@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import type { PlatformName, SendResult } from 'loopzero-gateway'
-import { createJobStore, type JobStore, ScheduleStoreError } from 'loopzero-agents/tools'
+import { createJobStore, type JobStore, SCHEDULE_INBOX_LIMIT as INBOX_LIMIT, ScheduleStoreError } from 'loopzero-agents/tools'
 import type { AgentOptions } from 'loopzero-sdk'
 import { Cron } from 'loopzero-sdk'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -14,7 +14,7 @@ import type { StartedPlatform } from '../src/channels/channel-loop.js'
 import { agentOptionsFor } from '../src/control-plane/agent-factory.js'
 import type { AgentToolOptions } from '../src/tools/tool-registry.js'
 import { resolveToolSettings } from '../src/tools/tool-settings.js'
-import { inboxFile, INBOX_LIMIT } from '../src/scheduler/schedule-inbox.js'
+import { inboxFile } from '../src/scheduler/schedule-inbox.js'
 import {
   type RunningScheduler,
   scheduleFile,

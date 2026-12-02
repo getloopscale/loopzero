@@ -11,7 +11,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-2062 export(s) across 34 entry point(s).
+2078 export(s) across 34 entry point(s).
 
 Measured against `loopzero-sdk@0.1.2`.
 
@@ -1424,6 +1424,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `createResearchJobs` | value |
 | `createResearchJobTools` | value |
 | `createRunVitestTool` | value |
+| `createScheduleInboxTool` | value |
 | `createScheduler` | value |
 | `createScheduleTools` | value |
 | `createSearchTextTool` | value |
@@ -1472,6 +1473,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `IntervalScheduleError` | value |
 | `isBlockedIp` | value |
 | `isCommandAllowed` | value |
+| `jobAgentRunPort` | value |
 | `JobCopyError` | value |
 | `JobCopyUnsupportedError` | value |
 | `KNOWLEDGE_CLAIM_KINDS` | value |
@@ -1500,6 +1502,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `parseAutoReviewRequest` | value |
 | `parseBlobsterDesign` | value |
 | `parseScheduleDuration` | value |
+| `parseScheduleSpec` | value |
 | `readImageFile` | value |
 | `readNextRunChoice` | value |
 | `ReadTracker` | value |
@@ -1521,6 +1524,12 @@ Measured against `loopzero-sdk@0.1.2`.
 | `resolveWebSearchAdapter` | value |
 | `runAutoReview` | value |
 | `runDeepResearch` | value |
+| `SCHEDULE_INBOX_LIMIT` | value |
+| `SCHEDULE_INBOX_PLATFORM` | value |
+| `SCHEDULE_INBOX_TARGET` | value |
+| `ScheduleInbox` | value |
+| `ScheduleInboxError` | value |
+| `ScheduleSpecError` | value |
 | `ScheduleStoreError` | value |
 | `screenedFetch` | value |
 | `SKILL_LIBRARY_TOOL` | value |
@@ -1535,6 +1544,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `withDefaultGuidance` | value |
 | `withDescription` | value |
 | `withName` | value |
+| `withScheduleInbox` | value |
 | `withShellExitGuidance` | value |
 | `withToolResultGuidance` | value |
 | `XWD_LIMITS` | value |
@@ -1612,6 +1622,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `GeneratedImageData` | type |
 | `ImageGenerateCallback` | type |
 | `ImageGenerateResult` | type |
+| `JobAgentRunPortOptions` | type |
 | `JobStore` | type |
 | `KnowledgeCheckpoint` | type |
 | `KnowledgeCheckpoints` | type |
@@ -1637,6 +1648,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `NextRunChoice` | type |
 | `OpenCommitmentFilter` | type |
 | `PacedDelay` | type |
+| `ParseScheduleSpecOptions` | type |
 | `PdfTextExtractor` | type |
 | `PersonalSkillLibrary` | type |
 | `PlanModeTool` | type |
@@ -1677,8 +1689,12 @@ Measured against `loopzero-sdk@0.1.2`.
 | `RunPort` | type |
 | `RunResult` | type |
 | `ScheduledJob` | type |
+| `ScheduleInboxErrorCode` | type |
+| `ScheduleInboxMessage` | type |
+| `ScheduleInboxOptions` | type |
 | `SchedulePacing` | type |
 | `Scheduler` | type |
+| `ScheduleSpec` | type |
 | `ScheduleTarget` | type |
 | `ScreenedFetchOptions` | type |
 | `ScribeAdmission` | type |

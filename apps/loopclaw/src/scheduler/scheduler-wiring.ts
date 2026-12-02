@@ -6,12 +6,17 @@ import { join } from 'node:path'
 import {
   agentRunPort,
   createJobStore,
+  createScheduleInboxTool,
   createScheduler,
   createScheduleTools,
   type DeliverPort,
+  jobAgentRunPort,
   type JobStore,
   type RunPort,
+  SCHEDULE_INBOX_TARGET,
+  ScheduleInbox,
   type Scheduler,
+  withScheduleInbox,
 } from 'loopzero-agents/tools'
 import { gatewayDeliverPort } from 'loopzero-gateway-agent'
 import type { CustomTool } from 'loopzero-sdk'
@@ -25,7 +30,7 @@ import type { ChannelLoop } from '../channels/channel-loop.js'
 import type { AgentProfile } from '../routing/routing-env.js'
 import { type AgentToolOptions, workerToolOptions } from '../tools/tool-registry.js'
 import type { ToolSettings } from '../tools/tool-settings.js'
-import { createInboxTool, INBOX_PLATFORM, inboxFile, ScheduleInbox } from './schedule-inbox.js'
+import { inboxFile } from './schedule-inbox.js'
 
 /** Where the durable jobs are kept: beside `sessions.json`, in the directory the start makes with 0700. */
 export function scheduleFile(workspace: string): string {
@@ -62,50 +67,43 @@ function createRunPort(buildRunAgent: BuildRunAgent, tools: ToolSettings, agents
   const { withAgent } = createContainer<TurnAgent>({
     factory: () => buildRunAgent(runAgentToolOptions(tools)),
   })
-  const own = agentRunPort((work) => withAgent((agent) => work(agent)))
-  return (prompt, signal, job) => {
-    if (job?.agent === undefined) return own(prompt, signal)
-    const runtime = agents.get(job.agent)
-    if (runtime === undefined) return Promise.resolve({ ok: false, error: `agent ${job.agent} is not a template agent of LOOPCLAW_AGENTS` })
-    // A template automation (OC-130): the worker's read-only tools, plus the agent's own MCP servers,
-    // and its persona, skills and accepted plugins through `identity`. A chat agent never gets these.
-    const { withAgent: withTemplateAgent } = createContainer<TurnAgent>({
-      factory: () =>
-        buildRunAgent(
-          { ...runAgentToolOptions(tools), mcpServers: { ...runtime.mcpServers } },
-          { id: runtime.agentId, workspace: runtime.workspace },
-        ),
-    })
-    return agentRunPort((work) => withTemplateAgent((agent) => work(agent)))(prompt, signal)
-  }
+  return jobAgentRunPort({
+    own: agentRunPort((work) => withAgent((agent) => work(agent))),
+    forAgent: (agentId) => {
+      const runtime = agents.get(agentId)
+      if (runtime === undefined) return undefined
+      // A template automation (OC-130): the worker's read-only tools, plus the agent's own MCP servers,
+      // and its persona, skills and accepted plugins through `identity`. A chat agent never gets these.
+      const { withAgent: withTemplateAgent } = createContainer<TurnAgent>({
+        factory: () =>
+          buildRunAgent(
+            { ...runAgentToolOptions(tools), mcpServers: { ...runtime.mcpServers } },
+            { id: runtime.agentId, workspace: runtime.workspace },
+          ),
+      })
+      return agentRunPort((work) => withTemplateAgent((agent) => work(agent)))
+    },
+    unknownAgent: (agentId) => `agent ${agentId} is not a template agent of LOOPCLAW_AGENTS`,
+  })
 }
 
 /**
  * Deliver through the framework's `gatewayDeliverPort`, which reads the adapters connected by the
  * time of each send, so a platform that connects after the start is reached. The text is masked
- * first, as a chat reply and a broadcast answer are (OC-90). The local inbox is LoopClaw's own.
+ * first, as a chat reply and a broadcast answer are (OC-90). With an inbox, the `inbox` platform
+ * stores the answer locally instead.
  */
 function createDeliverPort(
   loop: Pick<ChannelLoop, 'started'>,
-  secrets: readonly string[] = [],
+  secrets: readonly string[],
+  write: (line: string) => void,
   inbox?: ScheduleInbox,
 ): DeliverPort {
   const gateway = gatewayDeliverPort(() => [...loop.started.values()].map(({ adapter }) => adapter), { secrets })
-  return async (target, text) => {
-    if (target.platform === INBOX_PLATFORM && inbox !== undefined) {
-      return (await inbox.add(target.channelId, text))
-        ? { ok: true }
-        : { ok: false, error: { code: 'inbox_write_failed' } }
-    }
-    return gateway(target, text)
-  }
-}
-
-const INBOX_TARGET = {
-  name: INBOX_PLATFORM,
-  description:
-    'local, not a chat: the answer is stored in the instance and read back with read_schedule_inbox, so a user with no chat platform (web only) can use it',
-  channelIdHint: 'a free label you choose, such as "main"; do not ask the user for an id',
+  if (inbox === undefined) return gateway
+  return withScheduleInbox(gateway, inbox, {
+    onError: (error) => write(`scheduler: ${error.message}`),
+  })
 }
 
 /** A transient job the scheduler runs beside the stored ones (the heartbeat, T2.2). */
@@ -161,8 +159,8 @@ export function wireScheduler(options: WireSchedulerOptions): RunningScheduler {
   const inbox =
     options.workspace === undefined
       ? undefined
-      : new ScheduleInbox(inboxFile(options.workspace), (text) => maskSecrets(text, secrets))
-  const deliver = createDeliverPort(options.loop, secrets, inbox)
+      : new ScheduleInbox(inboxFile(options.workspace), { mask: (text) => maskSecrets(text, secrets) })
+  const deliver = createDeliverPort(options.loop, secrets, options.write, inbox)
   const scheduler = createScheduler({
     store: options.store,
     run: createRunPort(options.buildRunAgent, options.tools, templateAgents),
@@ -197,9 +195,9 @@ export function wireScheduler(options: WireSchedulerOptions): RunningScheduler {
     scheduleTools: [
       ...createScheduleTools({
         scheduler,
-        platforms: inbox === undefined ? options.platforms : [...options.platforms, INBOX_TARGET],
+        platforms: inbox === undefined ? options.platforms : [...options.platforms, SCHEDULE_INBOX_TARGET],
       }),
-      ...(inbox === undefined ? [] : [createInboxTool(inbox)]),
+      ...(inbox === undefined ? [] : [createScheduleInboxTool(inbox)]),
     ],
     async start() {
       if (stopped) return

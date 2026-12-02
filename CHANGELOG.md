@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-host/channel-access`: `createChannelAccessHook`, the inbound access hook (DM policy, sender pairing through `/approve`, a runtime allowlist per scope, one refusal per hour, redacted logs), and `describeUnservedChannels`, which lists unconfigured platforms and platforms no sender can reach under the DM policy.
+- `loopzero-agents/tools`: `ScheduleInbox`, `createScheduleInboxTool` (`read_schedule_inbox`), `SCHEDULE_INBOX_TARGET` and `withScheduleInbox`, a local, bounded delivery target for scheduled jobs whose read and write failures are a typed `ScheduleInboxError`; `parseScheduleSpec` with `ScheduleSpecError` for `<cron> <platform>:<channelId>`; and `jobAgentRunPort`, which runs each job as the agent its `agent` field names.
+- `loopzero-host/team-reports`: `deliverTeamReport` and `teamActivitySources` build, deliver and log one scheduled team report.
 - `loopzero-host/channel-access`: `createSenderTrust`, which trusts a platform only when its gateway descriptor declares an authenticated sender, `readChannelAccessPolicy`, `isChannelOwner`, `runtimeAllowlistKey`, `requireBroadcastChannelsConfigured` and the typed `ChannelAccessError`.
 - `loopzero-host/channel-accounts`: `resolveEnvChannels`, `envChannelVariables` and `requiredEnvChannelVariables` read gateway descriptors from the environment for the default and labelled accounts; `ChannelAccountsError` gains the codes `incomplete_account` and `single_account`.
 - `loopzero-agents/bridge` runs a whole chat turn: `runBoundaryTurn` and `createBoundaryTurnRunner` (an agent per turn, masked reason and model, priced usage), `runTimelineTurn` and `runOutcome` (a kept session agent, live deltas from `run.events()`), `turnEventStream` (a turn as an SSE source with usage on `done`) and `completeFromTurnRunner`; `timelineSessionTurn` in `loopzero-agents/control` and `pricedTurnUsage` in `loopzero-agents/usage`.
@@ -71,6 +74,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- `loopzero-host/channel-access`: `isChannelOwner` takes any object with an `authenticates` method as its trust.
 - `loopzero-agents/bridge`: a session-less turn whose run the SDK itself ended as cancelled returns `{ ok: true, cancelled: true }`, where it returned `{ ok: true }`; `completeFromTurn` throws `TurnCompletionError` (`turn_failed` or `run_cancelled`) in place of a plain `Error`, with the same message.
 - `loopzero-host/chat-commands`: `RuntimeAllowlist` takes an `AllowlistScope` (`dm` or `group`) on `list`, `has`, `add` and `remove`, and stores version 2 of its file; a version 1 file loads with each sender in both scopes.
 - `loopzero-host/instance-config`: the error for a value the configuration file cannot hold names the key in `variable`.

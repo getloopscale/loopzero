@@ -131,6 +131,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The inbound access hook, the unserved-platform report, the schedule inbox, fixed job specs, per-job agents and team report delivery now come from `loopzero-host` and `loopzero-agents`; behaviour is unchanged.
 - Channels read from the environment and the access policy (owners, DM policy, group activation, allowlists, broadcast groups) now come from `loopzero-host/channel-accounts` and `loopzero-host/channel-access`; the platforms refused as owners or allowlist entries are the same seven.
 - The control socket, WebChat and OpenAI-compatible API run their turns through `loopzero-agents/bridge` and `loopzero-agents/control`; behaviour is unchanged.
 - Reply display, progress lines, `/usage`, reply delivery, webhook routing, the e-mail trigger and MCP events now come from `loopzero-host/reply-output`, `loopzero-host/event-bridge` and `loopzero-agents/usage`; behaviour is unchanged.
@@ -227,6 +228,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- A scheduled job whose delivery to the schedule inbox fails now writes the cause to the log; the failure used to be dropped.
 - An MCP event subscriber that fails to close is now written to the log instead of ignored.
 - `/stop` on a channel stops a turn whose session agent is still opening or whose model request is still being sent; it used to answer that nothing was running.
 - Mail that arrives while LoopClaw is stopped is summarized once after the restart: the read position of each mailbox is kept under `LOOPCLAW_STATE_DIR`.
