@@ -11,7 +11,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-2078 export(s) across 34 entry point(s).
+2132 export(s) across 34 entry point(s).
 
 Measured against `loopzero-sdk@0.1.2`.
 
@@ -215,6 +215,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `resolveLoopStrategy` | value |
 | `resolveMcpServers` | value |
 | `resolveModelCapabilities` | value |
+| `resolveReasoningEffort` | value |
 | `resolveSettingSources` | value |
 | `resolveSkillsSettings` | value |
 | `resolveTrustPosture` | value |
@@ -254,6 +255,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `TaskNotFoundError` | value |
 | `TelemetryCapability` | value |
 | `textPayloadExtractor` | value |
+| `ThinkingEffortConflictError` | value |
 | `toAgentFactory` | value |
 | `toAgentStreamEvent` | value |
 | `tokenBudgetCompactionStrategy` | value |
@@ -648,6 +650,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `renderTranscript` | value |
 | `resolveCompatSources` | value |
 | `resolveMcpServers` | value |
+| `resolveReasoningEffort` | value |
 | `resolveSettingSources` | value |
 | `runAgentTurn` | value |
 | `runBoundaryTurn` | value |
@@ -660,6 +663,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `streamFromEmitter` | value |
 | `SURFACE_FOLDERS` | value |
 | `surfaceOfFolder` | value |
+| `ThinkingEffortConflictError` | value |
 | `toAgentFactory` | value |
 | `toAgentStreamEvent` | value |
 | `toTypedAgentFactory` | value |
@@ -1005,23 +1009,39 @@ Measured against `loopzero-sdk@0.1.2`.
 
 | Symbol | Kind |
 |---|---|
+| `assertHostToolsPosture` | value |
 | `assertRootlessPodman` | value |
+| `assertSandboxBackendReachable` | value |
+| `buildSandboxBackendFor` | value |
 | `buildSshArgs` | value |
 | `ChildProcess` | value |
 | `DEFAULT_PODMAN_IMAGE` | value |
 | `detectPodman` | value |
 | `detectSsh` | value |
+| `dockerLabelledEngine` | value |
 | `FilesystemBackend` | value |
+| `isSandboxEnforced` | value |
+| `listLabelledSandboxContainers` | value |
 | `listPodmanSandboxContainers` | value |
+| `narrowSandboxModeForSession` | value |
 | `openSshCheckout` | value |
+| `parseSandboxBackendKind` | value |
+| `parseSandboxModeSetting` | value |
+| `parseSessionSandboxScope` | value |
 | `PodmanCommandError` | value |
+| `podmanLabelledEngine` | value |
 | `PodmanSandbox` | value |
 | `probeSshTarget` | value |
+| `readSshTargetSettings` | value |
+| `recreateLabelledSandboxContainers` | value |
 | `REMOTE_EXEC_SCRIPT` | value |
 | `REMOTE_FILESYSTEM_SCRIPT` | value |
 | `REMOTE_WORKDIR_EXIT_CODE` | value |
 | `remoteExecCommand` | value |
 | `removePodmanSandboxContainers` | value |
+| `SANDBOX_BACKEND_KINDS` | value |
+| `SandboxPostureError` | value |
+| `sandboxPostureReportLines` | value |
 | `SSH_FAILURE_EXIT_CODE` | value |
 | `SshCheckoutError` | value |
 | `SshFilesystem` | value |
@@ -1030,10 +1050,22 @@ Measured against `loopzero-sdk@0.1.2`.
 | `withKeepIdUserNamespace` | value |
 | `FileStat` | type |
 | `FilesystemProvider` | type |
+| `HostToolsPostureInput` | type |
+| `LabelledContainerEngine` | type |
+| `LabelledSandboxContainer` | type |
 | `OpenSshCheckoutOptions` | type |
 | `PodmanDetection` | type |
 | `PodmanProbeSpawn` | type |
 | `PodmanSandboxConfig` | type |
+| `ProtectedSandboxPath` | type |
+| `RecreateLabelledOptions` | type |
+| `RecreateLabelledResult` | type |
+| `SandboxBackendBuildOptions` | type |
+| `SandboxBackendKind` | type |
+| `SandboxContainerLabelKeys` | type |
+| `SandboxReachabilityOptions` | type |
+| `SandboxSettingNames` | type |
+| `SessionSandboxScope` | type |
 | `SpawnOptions` | type |
 | `SshCheckout` | type |
 | `SshDetection` | type |
@@ -1042,6 +1074,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `SshSandboxConfig` | type |
 | `SshSpawn` | type |
 | `SshTarget` | type |
+| `SshTargetSettingNames` | type |
 | `WriteFileOptions` | type |
 
 ## `loopzero-agents/persistence`
@@ -1151,10 +1184,13 @@ Measured against `loopzero-sdk@0.1.2`.
 | `extractAccountId` | value |
 | `grantGate` | value |
 | `isSubscriptionRoute` | value |
+| `KEYLESS_MODEL_KEY` | value |
+| `KeyPoolProviderError` | value |
 | `loginWithApiKey` | value |
 | `loginWithDevice` | value |
 | `logout` | value |
 | `modelForCredential` | value |
+| `modelKeyPool` | value |
 | `openaiDeviceLogin` | value |
 | `parseModelRef` | value |
 | `PermissionStore` | value |
@@ -1173,8 +1209,14 @@ Measured against `loopzero-sdk@0.1.2`.
 | `resolveAgentCredential` | value |
 | `resolveCredential` | value |
 | `resolveOperatorApiKey` | value |
+| `resolveRouteCredential` | value |
 | `resolveSecretRefs` | value |
+| `resolveSharedModelKey` | value |
+| `RouteCredentialMissingError` | value |
+| `RouteKeyMismatchError` | value |
+| `sdkCredentialOptions` | value |
 | `SecretReferenceError` | value |
+| `splitKeyList` | value |
 | `SUBSCRIPTION_PREFIX` | value |
 | `writeCredential` | value |
 | `AgentCredentialInput` | type |
@@ -1200,6 +1242,8 @@ Measured against `loopzero-sdk@0.1.2`.
 | `Grant` | type |
 | `GrantGateContext` | type |
 | `GrantOptions` | type |
+| `ModelKeyPool` | type |
+| `ModelKeyPoolInput` | type |
 | `ModelRef` | type |
 | `NotGoverned` | type |
 | `OAuthProviderConfig` | type |
@@ -1214,7 +1258,11 @@ Measured against `loopzero-sdk@0.1.2`.
 | `ResolveCredentialInput` | type |
 | `ResolveCredentialOptions` | type |
 | `ResolvedCredential` | type |
+| `RouteCredential` | type |
+| `RouteCredentialInput` | type |
+| `RouteCredentialOrigin` | type |
 | `RunCredentialHelperOptions` | type |
+| `SdkCredentialOptions` | type |
 | `SecretStore` | type |
 | `SourceOrigin` | type |
 | `StoredCredential` | type |
@@ -2005,7 +2053,11 @@ Measured against `loopzero-sdk@0.1.2`.
 | `changedPathsOf` | value |
 | `codingAgentPreset` | value |
 | `codingAgentTools` | value |
+| `readThinkingLevel` | value |
+| `THINKING_LEVELS` | value |
+| `ThinkingLevelError` | value |
 | `turnDiff` | value |
+| `withThinkingParam` | value |
 | `AssistantAgentPresetOptions` | type |
 | `AssistantAgentProfile` | type |
 | `AssistantAgentTools` | type |
@@ -2014,6 +2066,8 @@ Measured against `loopzero-sdk@0.1.2`.
 | `CodingAgentPresetOptions` | type |
 | `CodingAgentTools` | type |
 | `GitRun` | type |
+| `ModelSelection` | type |
+| `ThinkingLevel` | type |
 | `TurnDiffOptions` | type |
 
 ## `loopzero-agents/evals`

@@ -282,3 +282,30 @@ export {
   SUBSCRIPTION_PREFIX,
   type ModelRef,
 } from './auth/model-route.js'
+
+/**
+ * The key a `<provider>/<model>` route runs on: custom endpoint, subscription login, keyless local
+ * route, shared key, then the route provider's own key variables. Which variables hold the shared
+ * key is the app's parameter.
+ */
+export {
+  KEYLESS_MODEL_KEY,
+  resolveRouteCredential,
+  resolveSharedModelKey,
+  RouteCredentialMissingError,
+  RouteKeyMismatchError,
+  type RouteCredential,
+  type RouteCredentialInput,
+  type RouteCredentialOrigin,
+} from './auth/route-credential.js'
+
+/** Several keys of one provider for the SDK to rotate through, and the credential in the SDK's option shape. */
+export {
+  KeyPoolProviderError,
+  modelKeyPool,
+  sdkCredentialOptions,
+  splitKeyList,
+  type ModelKeyPool,
+  type ModelKeyPoolInput,
+  type SdkCredentialOptions,
+} from './auth/key-pool.js'

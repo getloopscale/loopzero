@@ -4,6 +4,7 @@ import {
   compileAgentDefinition,
   type AgentDefinition as LoopZeroAgentDefinition,
 } from './define-agent.js'
+import { resolveReasoningEffort } from './model-selection.js'
 
 /**
  * Only what the projection reads from `RuntimeOverrides`, declared structurally.
@@ -47,9 +48,11 @@ export function project(
   return {
     compiled,
     model: overrides.model ?? compiled.model ?? 'openai/gpt-4o-mini',
+    // #21: the same resolution the streaming path makes, so a declared `thinking` level reaches the
+    // provider on the per-session path too.
     reasoningEffort:
       (overrides.reasoningEffort as CompiledProjection['reasoningEffort']) ??
-      compiled.reasoningEffort,
+      resolveReasoningEffort(compiled),
     runContext: (overrides.runContext as CompiledProjection['runContext']) ?? compiled.runContext,
   }
 }

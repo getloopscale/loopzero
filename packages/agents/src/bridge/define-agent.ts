@@ -42,6 +42,7 @@ import type { CompiledAgentOptions } from './agent-compiler.js'
 import type { CodePlugin } from './code-plugins.js'
 import { type CompiledWiring, WIRED_HOOKS, WIRED_LISTENER } from './compiled-wiring.js'
 import type { HookHandlers } from './hook-handlers.js'
+import { resolveReasoningEffort } from './model-selection.js'
 import type { HookApprovalGate } from './sdk-adapter-create-options.js'
 import {
   resolveCompatSources,
@@ -85,7 +86,7 @@ export interface DefineAgentConfig<TInput extends z.ZodType = z.ZodType> {
   model?: string
   /** Static system prompt. */
   system?: string
-  /** Extended-thinking effort. */
+  /** Extended-thinking effort, sent as the `thinking` entry of `model.params`; must agree with {@link thinking}. */
   reasoningEffort?: ReasoningEffort
   /**
    * loopzero#363 — hard ceiling on the agent's tool-calling turns within ONE run. Reaching it ends
@@ -146,7 +147,11 @@ export interface DefineAgentConfig<TInput extends z.ZodType = z.ZodType> {
   modelFallback?: ModelFallbackOptions
   /** `Agent.create({ local: { sessionDir } })`: where session transcripts live (wins over `baseDir`). */
   sessionDir?: string
-  /** `Agent.create({ thinking })`, e.g. `'off'`. Distinct from `reasoningEffort`; both are forwarded. */
+  /**
+   * Thinking level: `'off'` sends no reasoning effort, any other level is sent as the effort through
+   * the same `model.params` entry as {@link reasoningEffort}. Both set must agree, or
+   * {@link defineAgent} throws `ThinkingEffortConflictError`.
+   */
   thinking?: string
   /**
    * Subagents this agent carries, registered by name — `AgentOptions.agents` in the SDK.
@@ -288,6 +293,8 @@ export function defineAgent<TInput extends z.ZodType = z.ZodType>(
   config: DefineAgentConfig<TInput>,
 ): AgentDefinition<TInput> {
   assertValidMaxIterations(config.maxIterations)
+  // #21 — fail at authoring, before the value travels, when `thinking` and `reasoningEffort` disagree.
+  resolveReasoningEffort(config)
   return { ...config, [AGENT_BRAND]: true }
 }
 

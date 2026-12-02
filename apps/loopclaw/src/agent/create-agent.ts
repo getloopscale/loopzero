@@ -1,6 +1,8 @@
 import { Agent, SkillReadTool } from 'loopzero-sdk'
 import type { CustomTool, HookApprovalGate, MemorySettings, InlineSkill, McpServerConfig, ModelSelection, Plugin, SDKAgent } from 'loopzero-sdk'
 import { binaryOnPath, resolveSkillRoots, type Skill } from 'loopzero-sdk/skills'
+import { sdkCredentialOptions, type ModelKeyPool } from 'loopzero-agents/auth'
+import { readThinkingLevel, withThinkingParam, type ThinkingLevel } from 'loopzero-agents/presets'
 
 import { custodianSkills } from '../skills/custodian.js'
 import { discoverWinners, legacyRequiresSkills } from '../skills/legacy-compat.js'
@@ -36,16 +38,12 @@ export interface LoopClawSkills {
   readonly inline: InlineSkill[]
 }
 
-/** The thinking levels `LOOPCLAW_THINKING` accepts (OC-48). */
-export const THINKING_LEVELS = ['off', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'] as const
-export type ThinkingLevel = (typeof THINKING_LEVELS)[number]
+/** The thinking levels `LOOPCLAW_THINKING` accepts (OC-48): the framework's. */
+export { THINKING_LEVELS, type ThinkingLevel } from 'loopzero-agents/presets'
 
-/** The level `LOOPCLAW_THINKING` names; unset or blank is `undefined`, anything else is refused. */
+/** The level `LOOPCLAW_THINKING` names; unset or blank is `undefined`, anything else is refused (`ThinkingLevelError`). */
 export function parseThinkingLevel(value: string | undefined): ThinkingLevel | undefined {
-  const trimmed = value?.trim().toLowerCase()
-  if (trimmed === undefined || trimmed === '') return undefined
-  if ((THINKING_LEVELS as readonly string[]).includes(trimmed)) return trimmed as ThinkingLevel
-  throw new Error(`LOOPCLAW_THINKING must be one of ${THINKING_LEVELS.join(', ')}`)
+  return readThinkingLevel(value, 'LOOPCLAW_THINKING')
 }
 
 /**
@@ -100,7 +98,7 @@ export interface LoopClawAgentOptions<Model extends string | ModelSelection = st
   /** `LOOPCLAW_THINKING` (OC-48), handed to the SDK inside `model.params`; absent leaves the model's default. */
   readonly thinking?: ThinkingLevel
   /** `LOOPCLAW_MODEL_KEYS` (OC-47): the SDK is given this pool in place of `apiKey` and rotates through it. */
-  readonly keyPool?: { readonly provider: string; readonly keys: readonly string[] }
+  readonly keyPool?: ModelKeyPool
 }
 
 /** An import handed to a `/control` agent, and whether its MCP servers are on (`LOOPCLAW_IMPORTED_MCP`). */
@@ -121,7 +119,7 @@ export interface LoopClawAgentInput<Model extends string | ModelSelection> {
   /** SDK telemetry for every agent while `LOOPCLAW_OTEL=on` (B-400 FR-006). */
   readonly telemetry?: AgentTelemetry
   readonly thinking?: ThinkingLevel
-  readonly keyPool?: { readonly provider: string; readonly keys: readonly string[] }
+  readonly keyPool?: ModelKeyPool
   /** The `LOOPCLAW_PROVIDERS` plugins (OC-119); added to every agent so `<provider>/<model>` resolves. */
   readonly providers?: readonly Plugin[]
   /** A workspace whose `.loopzero/plugins/` holds installed, trusted plugins (OC-75); absent loads none. */
@@ -319,20 +317,9 @@ export function withSdkSkills<T extends { skills?: unknown }>(options: T): Omit<
 }
 
 /**
- * The model selection with the thinking level on it. The SDK reads a reasoning effort only from
- * `model.params`, so the level rides there; `off` and an unset level leave the model as it was,
- * which is how the SDK is asked for no reasoning.
- */
-export function modelWithThinking(model: string | ModelSelection, thinking: ThinkingLevel | undefined): string | ModelSelection {
-  if (thinking === undefined || thinking === 'off') return model
-  const selection: ModelSelection = typeof model === 'string' ? { id: model } : model
-  const others = (selection.params ?? []).filter((param) => param.id !== 'thinking')
-  return { ...selection, params: [...others, { id: 'thinking', value: thinking }] }
-}
-
-/**
- * The options as the SDK takes them: the skill resolver under `skills`, and the thinking level
- * inside the model selection instead of under a key of its own, which the SDK does not read.
+ * The options as the SDK takes them: the skill resolver under `skills`, the credential in the SDK's
+ * shape (`sdkCredentialOptions`), and the thinking level inside the model selection
+ * (`withThinkingParam`) instead of under a key of its own, which the SDK does not read.
  * Every place that hands LoopClaw's options to `Agent.create` or `Agent.getOrCreate` goes through
  * this, so a level set by `LOOPCLAW_THINKING` or `/think` reaches the provider on every surface.
  */
@@ -345,24 +332,12 @@ export function toSdkAgentOptions<T extends { model?: unknown; skills?: unknown;
     apiKey?: string
   }
   const { apiKey, ...withoutKey } = withKey
-  const rest = { ...withoutKey, ...credentialFor(apiKey, keyPool) }
+  const rest = { ...withoutKey, ...sdkCredentialOptions(apiKey, keyPool) }
   const model = (rest as { model?: string | ModelSelection }).model
-  return (model === undefined ? rest : { ...rest, model: modelWithThinking(model, thinking) }) as unknown as Omit<
+  return (model === undefined ? rest : { ...rest, model: withThinkingParam(model, thinking) }) as unknown as Omit<
     T,
     'skillsRefresh' | 'thinking' | 'keyPool'
   >
-}
-
-/**
- * The credential as the SDK takes it: the pool under `providers.apiKeys` when there is one, and the
- * single key otherwise. Never both, which the SDK refuses.
- */
-function credentialFor(
-  apiKey: string | undefined,
-  keyPool: LoopClawAgentOptions['keyPool'],
-): { apiKey?: string; providers?: { routes: never[]; apiKeys: Record<string, string[]> } } {
-  if (keyPool !== undefined) return { providers: { routes: [], apiKeys: { [keyPool.provider]: [...keyPool.keys] } } }
-  return apiKey === undefined ? {} : { apiKey }
 }
 
 /** Create the agent those options describe, through the SDK. */
@@ -371,8 +346,8 @@ export async function createLoopClawAgent<Model extends string | ModelSelection>
 ): Promise<SDKAgent> {
   const skills = options.skillsRefresh === undefined ? options.skills : await options.skillsRefresh()
   return Agent.create({
-    model: modelWithThinking(options.model, options.thinking),
-    ...credentialFor(options.apiKey, options.keyPool),
+    model: withThinkingParam(options.model, options.thinking),
+    ...sdkCredentialOptions(options.apiKey, options.keyPool),
     withheldBuiltinTools: [...options.withheldBuiltinTools],
     memory: options.memory,
     local: options.local,

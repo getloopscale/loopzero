@@ -49,6 +49,48 @@ export type { OpenSshCheckoutOptions, SshCheckout } from './sandbox-backends/ssh
 export { REMOTE_FILESYSTEM_SCRIPT, SshFilesystem } from './sandbox-backends/ssh-filesystem.js'
 export type { SshFilesystemConfig } from './sandbox-backends/ssh-filesystem.js'
 
+// How a product chooses and checks its sandbox: backend kind, mode per session, the ssh target from
+// its own settings, the host-tools posture refusals and the start report lines. Every refusal is a
+// `SandboxPostureError` naming the product's setting.
+export {
+  assertHostToolsPosture,
+  assertSandboxBackendReachable,
+  buildSandboxBackendFor,
+  isSandboxEnforced,
+  narrowSandboxModeForSession,
+  parseSandboxBackendKind,
+  parseSandboxModeSetting,
+  parseSessionSandboxScope,
+  readSshTargetSettings,
+  SANDBOX_BACKEND_KINDS,
+  SandboxPostureError,
+  sandboxPostureReportLines,
+} from './sandbox-backends/sandbox-posture.js'
+export type {
+  HostToolsPostureInput,
+  ProtectedSandboxPath,
+  SandboxBackendBuildOptions,
+  SandboxBackendKind,
+  SandboxReachabilityOptions,
+  SandboxSettingNames,
+  SessionSandboxScope,
+  SshTargetSettingNames,
+} from './sandbox-backends/sandbox-posture.js'
+
+export {
+  dockerLabelledEngine,
+  listLabelledSandboxContainers,
+  podmanLabelledEngine,
+  recreateLabelledSandboxContainers,
+} from './sandbox-backends/labelled-containers.js'
+export type {
+  LabelledContainerEngine,
+  LabelledSandboxContainer,
+  RecreateLabelledOptions,
+  RecreateLabelledResult,
+  SandboxContainerLabelKeys,
+} from './sandbox-backends/labelled-containers.js'
+
 // The types the signatures above name, so a consumer of this subpath can write them without a
 // second import: the SDK's filesystem contract and the `child_process` pair in `SshSpawn`.
 export { FilesystemBackend } from 'loopzero-sdk/filesystem'

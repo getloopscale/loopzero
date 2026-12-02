@@ -145,7 +145,9 @@ describe('AgentBuilder.create() builder', () => {
     const opts = calls[calls.length - 1]?.[1] as Record<string, unknown>
     expect(opts.sendDefaults).toEqual(sendDefaults)
     expect(opts.modelFallback).toEqual(modelFallback)
-    expect(opts.thinking).toBe('off')
+    // #21: `thinking` reaches the SDK through `model.params`; 'off' sends no effort and no create option.
+    expect(opts).not.toHaveProperty('thinking')
+    expect(opts.model).toEqual({ id: 'm' })
     expect(opts.skills).toEqual(skills)
     expect((opts.local as { sessionDir?: string }).sessionDir).toBe('/sessions')
   })

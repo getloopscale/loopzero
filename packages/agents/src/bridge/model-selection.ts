@@ -5,6 +5,7 @@
  * a focused home (per the plan's T1.1 "or a small sibling").
  */
 import type { ModelSelection } from 'loopzero-sdk'
+import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 import type { ReasoningEffort } from '../types.js'
 
@@ -43,6 +44,61 @@ export function buildModelSelection(
   const base: ModelSelection = typeof model === 'string' ? { id: model } : { ...model }
   if (!effort) return base
   return { ...base, params: [...(base.params ?? []), { id: PARAM_THINKING, value: effort }] }
+}
+
+/** `selection` without its reasoning param, every other param kept in order. Pure. */
+export function withoutReasoningEffort(selection: ModelSelection): ModelSelection {
+  return {
+    ...selection,
+    params: (selection.params ?? []).filter((param) => param.id !== PARAM_THINKING),
+  }
+}
+
+/** The thinking level that asks the provider for no reasoning at all. */
+const THINKING_OFF = 'off'
+
+/**
+ * An agent declares both a `thinking` level and a `reasoningEffort` that ask for different things:
+ * `thinking: 'off'` with an effort, or two different levels. Both values are configuration, not
+ * secrets, so the message names them.
+ */
+export class ThinkingEffortConflictError extends LoopZeroAgentError {
+  override readonly name = 'ThinkingEffortConflictError'
+
+  constructor(
+    readonly thinking: string,
+    readonly reasoningEffort: string,
+  ) {
+    super(
+      `[loopzero-agents] thinking "${thinking}" and reasoningEffort "${reasoningEffort}" disagree; ` +
+        'declare one of them, or the same level in both.',
+      { code: 'THINKING_EFFORT_CONFLICT', isRetryable: false },
+    )
+  }
+}
+
+/**
+ * The one reasoning effort an agent asks for, from its two declarations (getloopscale/loopzero#21).
+ *
+ * `thinking` and `reasoningEffort` both end up as the same `model.params` entry. Absent `thinking`
+ * leaves `reasoningEffort` as declared; `thinking: 'off'` asks for no effort; any other `thinking`
+ * level is the effort. When both are declared they must agree, and agreeing yields one param.
+ *
+ * @throws ThinkingEffortConflictError when both are declared and disagree.
+ */
+export function resolveReasoningEffort(declared: {
+  readonly reasoningEffort?: ReasoningEffort
+  readonly thinking?: string
+}): string | undefined {
+  const { reasoningEffort, thinking } = declared
+  const fromThinking = thinking === THINKING_OFF ? undefined : thinking
+  const effort = thinking === undefined ? reasoningEffort : fromThinking
+  // Without `thinking` the effort IS `reasoningEffort`, so only a declared level can disagree. An
+  // empty effort declares nothing, as in `buildModelSelection`.
+  if (reasoningEffort && reasoningEffort !== effort) {
+    throw new ThinkingEffortConflictError(String(thinking), reasoningEffort)
+  }
+  return effort
 }
 
 /**

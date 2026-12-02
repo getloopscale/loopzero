@@ -42,7 +42,6 @@ interface M8CreateOptions {
   skills?: SkillsSettings
   sendDefaults?: AgentOptions['sendDefaults']
   modelFallback?: ModelFallbackOptions
-  thinking?: string
   context?: ContextSettings
   systemPrompt?: string | SystemPromptResolver
   /** SDK local options: settings source for SKILL.md discovery (EC-1) + per-run cwd (V4-L.2). */
@@ -438,7 +437,6 @@ export function assembleM8CreateOptions(compiled: CompiledAgentOptions): {
   }
   if (compiled.sendDefaults !== undefined) options.sendDefaults = compiled.sendDefaults
   if (compiled.modelFallback !== undefined) options.modelFallback = compiled.modelFallback
-  if (compiled.thinking !== undefined) options.thinking = compiled.thinking
   if (compiled.sessionDir !== undefined) {
     options.local = { ...options.local, sessionDir: compiled.sessionDir }
   }

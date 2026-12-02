@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-agents/sandbox-backends`: the sandbox posture of an agent product (`parseSandboxModeSetting`, `parseSessionSandboxScope`, `narrowSandboxModeForSession`, `parseSandboxBackendKind`, `readSshTargetSettings`, `buildSandboxBackendFor`, `assertSandboxBackendReachable`, `isSandboxEnforced`, `assertHostToolsPosture`, `sandboxPostureReportLines` and the labelled container helpers), each refusal a `SandboxPostureError` naming the product's own setting.
+- `loopzero-agents/auth`: `resolveRouteCredential` picks the key a `<provider>/<model>` route runs on (custom endpoint, subscription, keyless local route, shared key, then the provider's own key variables) and refuses with `RouteCredentialMissingError` or `RouteKeyMismatchError`, which never carry a key; `splitKeyList`, `modelKeyPool` and `sdkCredentialOptions` build a key pool. `loopzero-agents/presets`: `THINKING_LEVELS`, `readThinkingLevel` and `withThinkingParam`.
+- `loopzero-agents/bridge`: `resolveReasoningEffort` and `ThinkingEffortConflictError` (#21).
 - `loopzero-host/channel-access`: `createChannelAccessHook`, the inbound access hook (DM policy, sender pairing through `/approve`, a runtime allowlist per scope, one refusal per hour, redacted logs), and `describeUnservedChannels`, which lists unconfigured platforms and platforms no sender can reach under the DM policy.
 - `loopzero-agents/tools`: `ScheduleInbox`, `createScheduleInboxTool` (`read_schedule_inbox`), `SCHEDULE_INBOX_TARGET` and `withScheduleInbox`, a local, bounded delivery target for scheduled jobs whose read and write failures are a typed `ScheduleInboxError`; `parseScheduleSpec` with `ScheduleSpecError` for `<cron> <platform>:<channelId>`; and `jobAgentRunPort`, which runs each job as the agent its `agent` field names.
 - `loopzero-host/team-reports`: `deliverTeamReport` and `teamActivitySources` build, deliver and log one scheduled team report.
@@ -92,6 +95,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `loopzero-agents`: a thinking level set with `.thinking()` or `defineAgent({ thinking })` reaches the provider as the reasoning effort, on the streaming and the per-session paths. It used to go to the SDK under a `thinking` option the SDK does not read, so the provider never received it. `'off'` sends no effort, and a `thinking` level that disagrees with `reasoningEffort` throws `ThinkingEffortConflictError` when the agent is defined (#21)
 - `loopzero-agents/sandbox-backends`: `probeSshTarget()` no longer reports a reachable host as failed; the disconnect wrapper read the probe's closed stdin as a lost client and killed it.
 - LoopClaw: `npm install loopclaw` resolves. The OpenTelemetry packages are on the 2.x line that `loopzero-sdk` accepts as peers (`@opentelemetry/api` 1.9.1), where a mix of 2.x and 3.x made npm stop with `ERESOLVE`. The manifest also names the repository, so the npm page links to it (#13).
 - `backup` in `loopzero-host` leaves out a file that was listed and is gone when its turn to be copied comes, and goes on. A backup of a running instance used to fail with `ENOENT` on a writer's temporary file (#19)

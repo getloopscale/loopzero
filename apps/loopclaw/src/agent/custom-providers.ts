@@ -52,8 +52,3 @@ export function parseCustomProviders(env: Readonly<Record<string, string | undef
 export function customProviderPlugins(providers: readonly CustomProvider[]): Plugin[] {
   return providers.map((provider) => customProviderPlugin(provider))
 }
-
-/** The provider `model` (`<name>/<id>`) is routed to, or `undefined` when it is not a custom one. */
-export function customProviderOf(env: Readonly<Record<string, string | undefined>>, model: string): CustomProvider | undefined {
-  return parseCustomProviders(env).find((provider) => model.startsWith(`${provider.name}/`))
-}

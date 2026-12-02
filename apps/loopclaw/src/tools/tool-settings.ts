@@ -3,9 +3,9 @@ import type { Stats } from 'node:fs'
 import { dirname, join } from 'node:path'
 
 import type { OffTool } from 'loopzero-agents'
-import { createSandboxBackend, DockerSandbox, LinuxSandbox, resolveSandboxPosture, writableRootsFor } from 'loopzero-agents/sandbox'
+import { createSandboxBackend, resolveSandboxPosture } from 'loopzero-agents/sandbox'
 import type { BwrapDetection, SandboxBackend, SandboxMode } from 'loopzero-agents/sandbox'
-import { SshFilesystem, SshSandbox } from 'loopzero-agents/sandbox-backends'
+import { assertHostToolsPosture, isSandboxEnforced, sandboxPostureReportLines, SshFilesystem } from 'loopzero-agents/sandbox-backends'
 import type { SshTarget } from 'loopzero-agents/sandbox-backends'
 import type { InteractiveBackend } from 'loopzero-agents/interactive'
 
@@ -23,7 +23,9 @@ import {
   readSandboxMode,
   readSandboxSessions,
   readSshTarget,
+  SANDBOX_SETTING_NAMES,
   sandboxModeForSession,
+  withLoopClawSandboxRefusals,
 } from '../sandbox/sandbox-mode.js'
 import type { DockerBackendDeps, PodmanBackendDeps, SandboxBackendName, SshBackendDeps } from '../sandbox/sandbox-mode.js'
 import { browserLine, readBrowser } from './browser-server.js'
@@ -32,7 +34,6 @@ import { computerLine, readComputer } from './computer-settings.js'
 import type { ComputerDeps, ComputerSettings } from './computer-settings.js'
 import { externalToolPaths, resolveExternalTools } from './external-tools.js'
 import type { ExternalTools } from './external-tools.js'
-import { isWithin, resolveRealPath, SymlinkLoopError } from 'loopzero-agents/tool-scope'
 import { resolveWebSearchAdapter } from 'loopzero-sdk-tools'
 import type { WebSearchCallback, WebSearchProvider } from 'loopzero-sdk-tools'
 
@@ -182,7 +183,6 @@ function nonBlank(value: string | undefined): string | undefined {
 }
 
 const SEARCH_OFF_REASON = 'no LOOPCLAW_SEARCH, BRAVE_API_KEY or LOOPZERO_SEARCH_API_URL'
-const SANDBOX_OFF_LINE = 'sandbox: off (danger-full-access), shell_exec runs unconfined'
 
 /**
  * Web search over the SDK's `resolveWebSearchAdapter`, fed only the variables LoopClaw honours.
@@ -271,7 +271,7 @@ export function resolveToolSettings(env: Env, cwd: string, deps: ToolDeps = {}):
   const mode: SandboxMode = hostTools ? sandboxMode : 'read-only'
   const sandbox = buildBackend(backend, mode, toolRoot, deps, env)
   checkBackendAvailable(backend, env, deps)
-  const sandboxEnforced = isEnforced(sandbox)
+  const sandboxEnforced = isSandboxEnforced(sandbox)
   // Over ssh the files live in the remote directory: the local tool root's repository is not the
   // one the tools see, and a coding worker's local worktree would be a second workspace.
   const gitRepository = backend !== 'ssh' && isRepository(toolRoot)
@@ -292,8 +292,7 @@ export function resolveToolSettings(env: Env, cwd: string, deps: ToolDeps = {}):
   if (isSubscriptionRoute(nonBlank(env.LOOPCLAW_MODEL) ?? '')) {
     off({ name: 'view_image', reason: 'the openai-chatgpt/ route carries tool results as text only' })
   }
-  if (mode === 'danger-full-access') offLines.push(SANDBOX_OFF_LINE)
-  if (sandbox instanceof SshSandbox) offLines.push(sshSandboxLine(sandbox))
+  offLines.push(...sandboxPostureReportLines(mode, sandbox))
   offLines.push(browserLine(browser), computerLine(computer))
   return {
     workspace,
@@ -335,7 +334,7 @@ export function toolSettingsForSession(settings: ToolSettings, env: Env, session
   const sandbox = buildBackend(settings.backend ?? 'bwrap', sandboxMode, settings.toolRoot, deps, env, sessionKey)
   // The proven interactive shell belongs to the chosen mode; a session of another mode gets none.
   const { interactive: _chosenMode, ...rest } = settings
-  return { ...rest, sandbox, mode: sandboxMode, sandboxMode, sandboxEnforced: isEnforced(sandbox) }
+  return { ...rest, sandbox, mode: sandboxMode, sandboxMode, sandboxEnforced: isSandboxEnforced(sandbox) }
 }
 
 /**
@@ -347,7 +346,7 @@ export function toolSettingsForSession(settings: ToolSettings, env: Env, session
 export function toolSettingsForProject(settings: ToolSettings, env: Env, directory: string, deps: ToolDeps = {}): ToolSettings {
   const sandbox = buildBackend(settings.backend ?? 'bwrap', settings.mode, directory, deps, env)
   const { interactive: _toolRootOnly, filesystem: _remoteOnly, ...rest } = settings
-  const sandboxEnforced = isEnforced(sandbox)
+  const sandboxEnforced = isSandboxEnforced(sandbox)
   return {
     ...rest,
     toolRoot: directory,
@@ -379,28 +378,6 @@ function buildBackend(backend: SandboxBackendName, mode: SandboxMode, toolRoot: 
 function checkBackendAvailable(backend: SandboxBackendName, env: Env, deps: ToolDeps): void {
   if (backend === 'podman') checkPodmanAvailable(deps)
   if (backend === 'ssh') checkSshAvailable(readSshTarget(env, deps), deps)
-}
-
-/**
- * The start line of the ssh backend: the shell and the file tools share the remote directory, and
- * the tools that can only read the local tool root are off.
- */
-function sshSandboxLine(sandbox: SshSandbox): string {
-  return `sandbox: ssh backend, shell_exec and the file tools act on ${sandbox.describe()}; apply_patch, view_image, read_pdf and extract_document are off (they act only on the local tool root)`
-}
-
-/** A backend that keeps the shell off this machine's files: bwrap's kernel confinement, a container, or another host. */
-function isEnforced(sandbox: SandboxBackend): boolean {
-  return sandbox instanceof LinuxSandbox || sandbox instanceof DockerSandbox || sandbox instanceof SshSandbox
-}
-
-function realPathOrSelf(path: string): string {
-  try {
-    return realpathSync(path)
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return path
-    throw error
-  }
 }
 
 /** A directory whose contents the shell must not rewrite, named by the variable that set it. */
@@ -440,55 +417,17 @@ export function checkHostToolsPosture(
   protectedPaths: readonly ProtectedPath[],
   deps: ToolDeps = {},
 ): void {
-  if (!settings.hostTools) return
-  if (settings.sandboxMode === 'danger-full-access') {
-    for (const target of protectedPaths) refuseWritableProtectedPath(target, [settings.toolRoot])
-    return
-  }
-  if (!settings.sandboxEnforced) {
-    const { sandboxMode } = settings
-    const { detail } = resolveSandboxPosture({ mode: sandboxMode, ...(deps.detect === undefined ? {} : { detect: deps.detect }) })
-    throw new LoopClawConfigError(
-      `LOOPCLAW_HOST_TOOLS=on needs an enforced sandbox (LOOPCLAW_SANDBOX=${sandboxMode}): ${detail}; install bubblewrap and allow unprivileged user namespaces, or set LOOPCLAW_SANDBOX=danger-full-access to run the shell unconfined on purpose`,
-      { variable: 'LOOPCLAW_SANDBOX' },
-    )
-  }
-  // The `workspace-write` roots under `read-only` too: `read-only`'s are none, which would make the
-  // refusals below vacuous; `danger-full-access` returned above, its roots being every path.
-  // A container's or a remote host's shell writes no local path but the mounted tool root (none at
-  // all over ssh); the tool root stays, since the file tools write it whatever the backend.
-  const roots =
-    settings.backend !== undefined && settings.backend !== 'bwrap' ? [settings.toolRoot] : (writableRootsFor('workspace-write', settings.toolRoot) ?? [])
-  refuseWorkspaceUnderWritableRoot(settings, roots)
-  for (const target of protectedPaths) refuseWritableProtectedPath(target, roots)
-}
-
-/** Refuse a workspace inside a writable root other than the tool root (`/tmp`). */
-function refuseWorkspaceUnderWritableRoot(settings: ToolSettings, roots: readonly string[]): void {
-  for (const root of roots) {
-    // The workspace is a real path, so the root is compared as one too: bwrap binds what a
-    // symlinked `/tmp` points at.
-    if (root === settings.toolRoot || !isWithin(settings.workspace, realPathOrSelf(root))) continue
-    throw new LoopClawConfigError(
-      `LOOPCLAW_HOST_TOOLS=on refuses the workspace ${settings.workspace}: it lies under ${root}, which the sandboxed shell can write`,
-      { variable: 'LOOPCLAW_HOST_TOOLS' },
-    )
-  }
-}
-
-/** Refuse a protected path whose real path (symlinks followed) lies inside any of `roots`. */
-function refuseWritableProtectedPath({ path, variable }: ProtectedPath, roots: readonly string[]): void {
-  let real: string
-  try {
-    real = resolveRealPath(path)
-  } catch (error) {
-    if (!(error instanceof SymlinkLoopError)) throw error
-    throw new LoopClawConfigError(`LOOPCLAW_HOST_TOOLS=on refuses ${variable} ${path}: ${error.message}`, { variable })
-  }
-  const root = roots.find((candidate) => isWithin(real, realPathOrSelf(candidate)))
-  if (root === undefined) return
-  throw new LoopClawConfigError(
-    `LOOPCLAW_HOST_TOOLS=on refuses ${variable} ${path}: it lies under ${root}, which the host tools can write`,
-    { variable },
+  withLoopClawSandboxRefusals(() =>
+    assertHostToolsPosture({
+      hostTools: settings.hostTools,
+      chosenMode: settings.sandboxMode,
+      enforced: settings.sandboxEnforced,
+      ...(settings.backend === undefined ? {} : { backendKind: settings.backend }),
+      toolRoot: settings.toolRoot,
+      workspace: settings.workspace,
+      protectedPaths: protectedPaths.map(({ path, variable }) => ({ path, setting: variable })),
+      names: SANDBOX_SETTING_NAMES,
+      ...(deps.detect === undefined ? {} : { detect: deps.detect }),
+    }),
   )
 }

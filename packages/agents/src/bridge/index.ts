@@ -121,7 +121,12 @@ export {
 export type { DefinitionOrThunk } from './definition-or-thunk.js'
 // M107 — the read crosses alongside the write. While only the write was public, the consumer
 // reassembled the param key by hand to read it, which is a second oracle over the same fact.
-export { buildModelSelection, reasoningEffortOf } from './model-selection.js'
+export {
+  buildModelSelection,
+  reasoningEffortOf,
+  resolveReasoningEffort,
+  ThinkingEffortConflictError,
+} from './model-selection.js'
 export {
   createThinkTagExtractor,
   extractThinkTagStream,

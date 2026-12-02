@@ -26,3 +26,13 @@ export {
   type ChangedPathsTool,
 } from './capability/changed-paths.js'
 export { turnDiff, type GitRun, type TurnDiffOptions } from './capability/turn-diff.js'
+/** Reasoning levels: parse a configured level and put it on a model selection the way the SDK reads it. */
+export {
+  readThinkingLevel,
+  THINKING_LEVELS,
+  ThinkingLevelError,
+  withThinkingParam,
+  type ThinkingLevel,
+} from './capability/thinking-level.js'
+/** The type `withThinkingParam` takes and returns, so a consumer names it from here. */
+export type { ModelSelection } from 'loopzero-sdk'

@@ -361,7 +361,7 @@ export interface CompiledAgentOptions {
   modelFallback?: ModelFallbackOptions
   /** See {@link DefineAgentConfig.sessionDir}. */
   sessionDir?: string
-  /** See {@link DefineAgentConfig.thinking}. */
+  /** See {@link DefineAgentConfig.thinking}; folded into the effort by `resolveReasoningEffort`. */
   thinking?: string
   context?: ContextSettings
   /**

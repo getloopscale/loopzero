@@ -159,7 +159,12 @@ export interface AgentBuilder<
   ): AgentBuilder<TInput, string, TContext, TTools>
   /** Set the static system prompt. */
   system(prompt: string): AgentBuilder<TInput, TModel, TContext, TTools>
-  /** Set the extended-thinking effort. */
+  /**
+   * Set the extended-thinking effort, sent to the provider as the `thinking` entry of
+   * `model.params`. With {@link thinking} also set, the two must agree (the same level, or no
+   * effort with `'off'`): agreeing sends one param, and disagreeing makes `.build()` throw
+   * `ThinkingEffortConflictError`.
+   */
   reasoningEffort(effort: ReasoningEffort): AgentBuilder<TInput, TModel, TContext, TTools>
   /**
    * loopzero#363 — cap the agent's tool-calling turns within ONE run. A positive integer; throws at
@@ -277,7 +282,13 @@ export interface AgentBuilder<
   modelFallback(options: ModelFallbackOptions): AgentBuilder<TInput, TModel, TContext, TTools>
   /** `Agent.create({ local: { sessionDir } })`: where session transcripts are stored. */
   sessionDir(dir: string): AgentBuilder<TInput, TModel, TContext, TTools>
-  /** `Agent.create({ thinking })`, e.g. `'off'`. Independent of {@link reasoningEffort}; both are forwarded. */
+  /**
+   * Set the thinking level: `'off'` sends no reasoning effort, and any other level is sent as the
+   * effort, through the same `model.params` entry as {@link reasoningEffort}. With
+   * {@link reasoningEffort} also set, the two must agree: agreeing sends one param, and disagreeing
+   * (`'off'` with an effort, or two different levels) makes `.build()` throw
+   * `ThinkingEffortConflictError`.
+   */
   thinking(level: string): AgentBuilder<TInput, TModel, TContext, TTools>
   /**
    * loopzero-file-based-config — opt into `.loopzero/` file-based config (skills, subagents, hooks,

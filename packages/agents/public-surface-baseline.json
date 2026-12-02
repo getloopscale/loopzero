@@ -6614,6 +6614,14 @@
           "references": [],
           "internals": {}
         },
+        "ThinkingEffortConflictError": {
+          "tier": "stable",
+          "declaration": "declare class ThinkingEffortConflictError extends LoopZeroAgentError {\n    readonly thinking: string;\n    readonly reasoningEffort: string;\n    readonly name = \"ThinkingEffortConflictError\";\n    constructor(thinking: string, reasoningEffort: string);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "ThinkingEvent": {
           "tier": "stable",
           "declaration": "type ThinkingEvent = {\n    type: 'thinking';\n    content: string;\n};",
@@ -10582,6 +10590,16 @@
           "references": [],
           "internals": {}
         },
+        "resolveReasoningEffort": {
+          "tier": "stable",
+          "declaration": "declare function resolveReasoningEffort(declared: {\n    readonly reasoningEffort?: ReasoningEffort;\n    readonly thinking?: string;\n}): string | undefined;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/types-<hash>.d.ts#ReasoningEffort"],
+          "internals": {
+            "dist/types-<hash>.d.ts#ReasoningEffort": "type ReasoningEffort = 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | (string & {});"
+          }
+        },
         "resolveSettingSources": {
           "tier": "stable",
           "declaration": "declare function resolveSettingSources(selection: SettingSourcesSelection | undefined): readonly GatedSettingSource[];",
@@ -12893,6 +12911,38 @@
           "references": [],
           "internals": {}
         },
+        "KEYLESS_MODEL_KEY": {
+          "tier": "stable",
+          "declaration": "KEYLESS_MODEL_KEY = \"local\"",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "KeyPoolProviderError": {
+          "tier": "stable",
+          "declaration": "declare class KeyPoolProviderError extends LoopZeroAgentError {\n    readonly variable: string;\n    readonly name = \"KeyPoolProviderError\";\n    constructor(variable: string, modelVariable: string);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ModelKeyPool": {
+          "tier": "stable",
+          "declaration": "interface ModelKeyPool {\n    readonly provider: string;\n    readonly keys: readonly string[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ModelKeyPoolInput": {
+          "tier": "stable",
+          "declaration": "interface ModelKeyPoolInput {\n    readonly model: string;\n    readonly apiKey: string;\n    readonly extraKeys: readonly string[];\n    readonly keysVariable: string;\n    readonly modelVariable: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "ModelRef": {
           "tier": "stable",
           "declaration": "interface ModelRef {\n    readonly provider: string | undefined;\n    readonly model: string;\n}",
@@ -13057,6 +13107,50 @@
           "references": [],
           "internals": {}
         },
+        "RouteCredential": {
+          "tier": "stable",
+          "declaration": "interface RouteCredential {\n    readonly apiKey: string;\n    readonly origin: RouteCredentialOrigin;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/auth.d.ts#RouteCredentialOrigin"],
+          "internals": {
+            "dist/auth.d.ts#RouteCredentialOrigin": "type RouteCredentialOrigin = 'custom' | 'subscription' | 'keyless' | 'shared' | 'route';"
+          }
+        },
+        "RouteCredentialInput": {
+          "tier": "stable",
+          "declaration": "interface RouteCredentialInput {\n    readonly env: Readonly<Record<string, string | undefined>>;\n    readonly model: string;\n    readonly sharedKeyVariables: readonly [\n        string,\n        ...string[]\n    ];\n    readonly customProviders?: readonly CustomProviderConfig[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/auth.d.ts#CustomProviderConfig"],
+          "internals": {
+            "dist/auth.d.ts#CustomProviderConfig": "interface CustomProviderConfig {\n    readonly name: string;\n    readonly baseUrl: string;\n    readonly keyEnv: string;\n}"
+          }
+        },
+        "RouteCredentialMissingError": {
+          "tier": "stable",
+          "declaration": "declare class RouteCredentialMissingError extends LoopZeroAgentError {\n    readonly variable: string;\n    readonly variables: readonly string[];\n    readonly name = \"RouteCredentialMissingError\";\n    constructor(message: string, variable: string, variables: readonly string[]);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "RouteCredentialOrigin": {
+          "tier": "stable",
+          "declaration": "type RouteCredentialOrigin = 'custom' | 'subscription' | 'keyless' | 'shared' | 'route';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "RouteKeyMismatchError": {
+          "tier": "stable",
+          "declaration": "declare class RouteKeyMismatchError extends LoopZeroAgentError {\n    readonly variable: string;\n    readonly provider: string;\n    readonly name = \"RouteKeyMismatchError\";\n    constructor(variable: string, provider: string, detail: string);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "RunCredentialHelperOptions": {
           "tier": "stable",
           "declaration": "interface RunCredentialHelperOptions {\n    readonly timeoutMs?: number;\n    readonly cwd?: string;\n}",
@@ -13069,6 +13163,14 @@
           "tier": "stable",
           "declaration": "SUBSCRIPTION_PREFIX = \"openai-chatgpt/\"",
           "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SdkCredentialOptions": {
+          "tier": "stable",
+          "declaration": "interface SdkCredentialOptions {\n    readonly apiKey?: string;\n    readonly providers?: {\n        routes: never[];\n        apiKeys: Record<string, string[]>;\n    };\n}",
+          "runtime": false,
           "deprecatedSince": null,
           "references": [],
           "internals": {}
@@ -13357,6 +13459,17 @@
           "references": [],
           "internals": {}
         },
+        "modelKeyPool": {
+          "tier": "stable",
+          "declaration": "declare function modelKeyPool(input: ModelKeyPoolInput): ModelKeyPool | undefined;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/auth.d.ts#ModelKeyPool", "dist/auth.d.ts#ModelKeyPoolInput"],
+          "internals": {
+            "dist/auth.d.ts#ModelKeyPool": "interface ModelKeyPool {\n    readonly provider: string;\n    readonly keys: readonly string[];\n}",
+            "dist/auth.d.ts#ModelKeyPoolInput": "interface ModelKeyPoolInput {\n    readonly model: string;\n    readonly apiKey: string;\n    readonly extraKeys: readonly string[];\n    readonly keysVariable: string;\n    readonly modelVariable: string;\n}"
+          }
+        },
         "openaiDeviceLogin": {
           "tier": "stable",
           "declaration": "export declare function openaiDeviceLogin(config: OpenAIDeviceConfig, deps: DeviceDeps, hooks: {\n    onPrompt: (p: {\n        userCode: string;\n        verificationUri: string;\n    }) => void;\n}): Promise<OAuthTokens>;",
@@ -13497,6 +13610,24 @@
             "dist/auth.d.ts#RunCredentialHelperOptions": "interface RunCredentialHelperOptions {\n    readonly timeoutMs?: number;\n    readonly cwd?: string;\n}"
           }
         },
+        "resolveRouteCredential": {
+          "tier": "stable",
+          "declaration": "declare function resolveRouteCredential(input: RouteCredentialInput): RouteCredential;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/auth.d.ts#CustomProviderConfig",
+            "dist/auth.d.ts#RouteCredential",
+            "dist/auth.d.ts#RouteCredentialInput",
+            "dist/auth.d.ts#RouteCredentialOrigin"
+          ],
+          "internals": {
+            "dist/auth.d.ts#CustomProviderConfig": "interface CustomProviderConfig {\n    readonly name: string;\n    readonly baseUrl: string;\n    readonly keyEnv: string;\n}",
+            "dist/auth.d.ts#RouteCredential": "interface RouteCredential {\n    readonly apiKey: string;\n    readonly origin: RouteCredentialOrigin;\n}",
+            "dist/auth.d.ts#RouteCredentialInput": "interface RouteCredentialInput {\n    readonly env: Readonly<Record<string, string | undefined>>;\n    readonly model: string;\n    readonly sharedKeyVariables: readonly [\n        string,\n        ...string[]\n    ];\n    readonly customProviders?: readonly CustomProviderConfig[];\n}",
+            "dist/auth.d.ts#RouteCredentialOrigin": "type RouteCredentialOrigin = 'custom' | 'subscription' | 'keyless' | 'shared' | 'route';"
+          }
+        },
         "resolveSecretRefs": {
           "tier": "stable",
           "declaration": "declare function resolveSecretRefs(env: Env, stores?: readonly SecretStore[]): Promise<{\n    env: Record<string, string | undefined>;\n    values: string[];\n    refs: Record<string, string>;\n}>;",
@@ -13507,6 +13638,33 @@
             "dist/auth.d.ts#Env": "type Env = Readonly<Record<string, string | undefined>>;",
             "dist/auth.d.ts#SecretStore": "interface SecretStore {\n    readonly kind: string;\n    matches(reference: string): boolean;\n    read(reference: string, env: Env): Promise<string>;\n}"
           }
+        },
+        "resolveSharedModelKey": {
+          "tier": "stable",
+          "declaration": "declare function resolveSharedModelKey(input: {\n    readonly env: Readonly<Record<string, string | undefined>>;\n    readonly sharedKeyVariables: readonly string[];\n}): string | undefined;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "sdkCredentialOptions": {
+          "tier": "stable",
+          "declaration": "declare function sdkCredentialOptions(apiKey: string | undefined, keyPool: ModelKeyPool | undefined): SdkCredentialOptions;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/auth.d.ts#ModelKeyPool", "dist/auth.d.ts#SdkCredentialOptions"],
+          "internals": {
+            "dist/auth.d.ts#ModelKeyPool": "interface ModelKeyPool {\n    readonly provider: string;\n    readonly keys: readonly string[];\n}",
+            "dist/auth.d.ts#SdkCredentialOptions": "interface SdkCredentialOptions {\n    readonly apiKey?: string;\n    readonly providers?: {\n        routes: never[];\n        apiKeys: Record<string, string[]>;\n    };\n}"
+          }
+        },
+        "splitKeyList": {
+          "tier": "stable",
+          "declaration": "declare function splitKeyList(value: string | undefined): string[];",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
         },
         "writeCredential": {
           "tier": "stable",
@@ -16202,6 +16360,14 @@
           "tier": "stable",
           "declaration": "type TextDeltaEvent = {\n    type: 'text_delta';\n    content: string;\n};",
           "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ThinkingEffortConflictError": {
+          "tier": "stable",
+          "declaration": "declare class ThinkingEffortConflictError extends LoopZeroAgentError {\n    readonly thinking: string;\n    readonly reasoningEffort: string;\n    readonly name = \"ThinkingEffortConflictError\";\n    constructor(thinking: string, reasoningEffort: string);\n}",
+          "runtime": true,
           "deprecatedSince": null,
           "references": [],
           "internals": {}
@@ -18944,6 +19110,16 @@
             "dist/bridge-entry-<hash>.d.ts#McpRequestContext": "type McpRequestContext = Record<string, unknown>;",
             "dist/bridge-entry-<hash>.d.ts#McpSelection": "type McpSelection = McpServersMap | ((ctx: McpRequestContext) => McpServersMap | Promise<McpServersMap>);",
             "dist/types-<hash>.d.ts#McpServersMap": "type McpServersMap = Record<string, McpServerConfig>;"
+          }
+        },
+        "resolveReasoningEffort": {
+          "tier": "stable",
+          "declaration": "declare function resolveReasoningEffort(declared: {\n    readonly reasoningEffort?: ReasoningEffort;\n    readonly thinking?: string;\n}): string | undefined;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/types-<hash>.d.ts#ReasoningEffort"],
+          "internals": {
+            "dist/types-<hash>.d.ts#ReasoningEffort": "type ReasoningEffort = 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | (string & {});"
           }
         },
         "resolveSettingSources": {
@@ -27238,6 +27414,40 @@
           "references": [],
           "internals": {}
         },
+        "ModelSelection": {
+          "tier": "stable",
+          "declaration": "interface ModelSelection {\n    id: string;\n    params?: ModelParameterValue[];\n    contextWindow?: number;\n    url?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "THINKING_LEVELS": {
+          "tier": "stable",
+          "declaration": "THINKING_LEVELS: readonly [\n    \"off\",\n    \"minimal\",\n    \"low\",\n    \"medium\",\n    \"high\",\n    \"xhigh\",\n    \"max\"\n]",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ThinkingLevel": {
+          "tier": "stable",
+          "declaration": "type ThinkingLevel = (typeof THINKING_LEVELS)[number];",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/presets.d.ts#THINKING_LEVELS"],
+          "internals": {
+            "dist/presets.d.ts#THINKING_LEVELS": "THINKING_LEVELS: readonly [\n    \"off\",\n    \"minimal\",\n    \"low\",\n    \"medium\",\n    \"high\",\n    \"xhigh\",\n    \"max\"\n]"
+          }
+        },
+        "ThinkingLevelError": {
+          "tier": "stable",
+          "declaration": "declare class ThinkingLevelError extends LoopZeroAgentError {\n    readonly variable: string;\n    readonly name = \"ThinkingLevelError\";\n    constructor(variable: string);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "TurnDiffOptions": {
           "tier": "stable",
           "declaration": "interface TurnDiffOptions {\n    readonly cwd: string;\n    readonly run?: GitRun;\n}",
@@ -27560,6 +27770,17 @@
             "dist/types-<hash>.d.ts#TimeoutAction": "type TimeoutAction = 'abort' | 'proceed' | 'retry';"
           }
         },
+        "readThinkingLevel": {
+          "tier": "stable",
+          "declaration": "declare function readThinkingLevel(value: string | undefined, variable: string): ThinkingLevel | undefined;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/presets.d.ts#THINKING_LEVELS", "dist/presets.d.ts#ThinkingLevel"],
+          "internals": {
+            "dist/presets.d.ts#THINKING_LEVELS": "THINKING_LEVELS: readonly [\n    \"off\",\n    \"minimal\",\n    \"low\",\n    \"medium\",\n    \"high\",\n    \"xhigh\",\n    \"max\"\n]",
+            "dist/presets.d.ts#ThinkingLevel": "type ThinkingLevel = (typeof THINKING_LEVELS)[number];"
+          }
+        },
         "turnDiff": {
           "tier": "stable",
           "declaration": "declare function turnDiff(paths: readonly string[], options: TurnDiffOptions): string | undefined;",
@@ -27569,6 +27790,17 @@
           "internals": {
             "dist/presets.d.ts#GitRun": "type GitRun = (args: string[]) => {\n    ok: boolean;\n    stdout: string;\n};",
             "dist/presets.d.ts#TurnDiffOptions": "interface TurnDiffOptions {\n    readonly cwd: string;\n    readonly run?: GitRun;\n}"
+          }
+        },
+        "withThinkingParam": {
+          "tier": "stable",
+          "declaration": "declare function withThinkingParam(model: string | ModelSelection, thinking: ThinkingLevel | undefined): string | ModelSelection;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/presets.d.ts#THINKING_LEVELS", "dist/presets.d.ts#ThinkingLevel"],
+          "internals": {
+            "dist/presets.d.ts#THINKING_LEVELS": "THINKING_LEVELS: readonly [\n    \"off\",\n    \"minimal\",\n    \"low\",\n    \"medium\",\n    \"high\",\n    \"xhigh\",\n    \"max\"\n]",
+            "dist/presets.d.ts#ThinkingLevel": "type ThinkingLevel = (typeof THINKING_LEVELS)[number];"
           }
         }
       }
@@ -28159,6 +28391,42 @@
           "references": [],
           "internals": {}
         },
+        "HostToolsPostureInput": {
+          "tier": "stable",
+          "declaration": "interface HostToolsPostureInput {\n    readonly hostTools: boolean;\n    readonly chosenMode: SandboxMode;\n    readonly enforced: boolean;\n    readonly backendKind?: SandboxBackendKind;\n    readonly toolRoot: string;\n    readonly workspace: string;\n    readonly protectedPaths: readonly ProtectedSandboxPath[];\n    readonly names: Pick<SandboxSettingNames, 'mode' | 'hostTools'>;\n    readonly detect?: () => BwrapDetection;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#ProtectedSandboxPath",
+            "dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS",
+            "dist/sandbox-backends.d.ts#SandboxBackendKind",
+            "dist/sandbox-backends.d.ts#SandboxSettingNames",
+            "dist/sandbox-backends.d.ts#SshTargetSettingNames"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#ProtectedSandboxPath": "interface ProtectedSandboxPath {\n    readonly path: string;\n    readonly setting: string;\n}",
+            "dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS": "SANDBOX_BACKEND_KINDS: readonly [\n    \"bwrap\",\n    \"docker\",\n    \"podman\",\n    \"ssh\"\n]",
+            "dist/sandbox-backends.d.ts#SandboxBackendKind": "type SandboxBackendKind = (typeof SANDBOX_BACKEND_KINDS)[number];",
+            "dist/sandbox-backends.d.ts#SandboxSettingNames": "interface SandboxSettingNames {\n    readonly mode: string;\n    readonly sessions: string;\n    readonly backend: string;\n    readonly hostTools: string;\n    readonly ssh: SshTargetSettingNames;\n}",
+            "dist/sandbox-backends.d.ts#SshTargetSettingNames": "interface SshTargetSettingNames {\n    readonly host: string;\n    readonly user: string;\n    readonly port: string;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile: string;\n}"
+          }
+        },
+        "LabelledContainerEngine": {
+          "tier": "stable",
+          "declaration": "interface LabelledContainerEngine {\n    readonly name: 'docker' | 'podman';\n    list(labels: Record<string, string>): Promise<SandboxContainer[]>;\n    remove(labels: Record<string, string>): Promise<unknown>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "LabelledSandboxContainer": {
+          "tier": "stable",
+          "declaration": "interface LabelledSandboxContainer {\n    readonly id: string;\n    readonly name: string;\n    readonly status: string;\n    readonly image: string;\n    readonly session: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "OpenSshCheckoutOptions": {
           "tier": "stable",
           "declaration": "interface OpenSshCheckoutOptions {\n    readonly id: string;\n    readonly bundle: Buffer;\n    readonly author?: {\n        readonly name: string;\n        readonly email: string;\n    };\n    readonly spawn?: SshSpawn;\n}",
@@ -28211,6 +28479,14 @@
           "references": [],
           "internals": {}
         },
+        "ProtectedSandboxPath": {
+          "tier": "stable",
+          "declaration": "interface ProtectedSandboxPath {\n    readonly path: string;\n    readonly setting: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "REMOTE_EXEC_SCRIPT": {
           "tier": "stable",
           "declaration": "REMOTE_EXEC_SCRIPT: string",
@@ -28235,10 +28511,120 @@
           "references": [],
           "internals": {}
         },
+        "RecreateLabelledOptions": {
+          "tier": "stable",
+          "declaration": "interface RecreateLabelledOptions {\n    readonly session?: string;\n    readonly force: boolean;\n    readonly confirm: (running: readonly LabelledSandboxContainer[]) => Promise<boolean>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/sandbox-backends.d.ts#LabelledSandboxContainer"],
+          "internals": {
+            "dist/sandbox-backends.d.ts#LabelledSandboxContainer": "interface LabelledSandboxContainer {\n    readonly id: string;\n    readonly name: string;\n    readonly status: string;\n    readonly image: string;\n    readonly session: string;\n}"
+          }
+        },
+        "RecreateLabelledResult": {
+          "tier": "stable",
+          "declaration": "interface RecreateLabelledResult {\n    readonly removed: readonly LabelledSandboxContainer[];\n    readonly declined: boolean;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/sandbox-backends.d.ts#LabelledSandboxContainer"],
+          "internals": {
+            "dist/sandbox-backends.d.ts#LabelledSandboxContainer": "interface LabelledSandboxContainer {\n    readonly id: string;\n    readonly name: string;\n    readonly status: string;\n    readonly image: string;\n    readonly session: string;\n}"
+          }
+        },
+        "SANDBOX_BACKEND_KINDS": {
+          "tier": "stable",
+          "declaration": "SANDBOX_BACKEND_KINDS: readonly [\n    \"bwrap\",\n    \"docker\",\n    \"podman\",\n    \"ssh\"\n]",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "SSH_FAILURE_EXIT_CODE": {
           "tier": "stable",
           "declaration": "SSH_FAILURE_EXIT_CODE = 255",
           "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SandboxBackendBuildOptions": {
+          "tier": "stable",
+          "declaration": "interface SandboxBackendBuildOptions {\n    readonly names: Pick<SandboxSettingNames, 'mode' | 'backend' | 'hostTools'>;\n    readonly containerLabels?: Readonly<Record<string, string>>;\n    readonly keepLastKey?: string;\n    readonly sshTarget?: SshTarget;\n    readonly dockerRunner?: DockerRunner;\n    readonly podmanRunner?: DockerRunner;\n    readonly sshSpawn?: SshSpawn;\n    readonly detect?: () => BwrapDetection;\n    readonly warn?: (message: string) => void;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#SandboxSettingNames",
+            "dist/sandbox-backends.d.ts#SshSpawn",
+            "dist/sandbox-backends.d.ts#SshTarget",
+            "dist/sandbox-backends.d.ts#SshTargetSettingNames"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#SandboxSettingNames": "interface SandboxSettingNames {\n    readonly mode: string;\n    readonly sessions: string;\n    readonly backend: string;\n    readonly hostTools: string;\n    readonly ssh: SshTargetSettingNames;\n}",
+            "dist/sandbox-backends.d.ts#SshSpawn": "type SshSpawn = (command: string, args: readonly string[], options: SpawnOptions) => ChildProcess;",
+            "dist/sandbox-backends.d.ts#SshTarget": "interface SshTarget {\n    readonly host: string;\n    readonly user: string;\n    readonly port?: number;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile?: string;\n    readonly connectTimeoutSeconds?: number;\n    readonly sshBin?: string;\n}",
+            "dist/sandbox-backends.d.ts#SshTargetSettingNames": "interface SshTargetSettingNames {\n    readonly host: string;\n    readonly user: string;\n    readonly port: string;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile: string;\n}"
+          }
+        },
+        "SandboxBackendKind": {
+          "tier": "stable",
+          "declaration": "type SandboxBackendKind = (typeof SANDBOX_BACKEND_KINDS)[number];",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS"],
+          "internals": {
+            "dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS": "SANDBOX_BACKEND_KINDS: readonly [\n    \"bwrap\",\n    \"docker\",\n    \"podman\",\n    \"ssh\"\n]"
+          }
+        },
+        "SandboxContainerLabelKeys": {
+          "tier": "stable",
+          "declaration": "interface SandboxContainerLabelKeys {\n    readonly sandbox: string;\n    readonly session: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SandboxPostureError": {
+          "tier": "stable",
+          "declaration": "declare class SandboxPostureError extends LoopZeroAgentError {\n    readonly name = \"SandboxPostureError\";\n    readonly code: \"sandbox_posture_refused\";\n    readonly setting: string;\n    constructor(message: string, setting: string, options?: {\n        readonly cause?: unknown;\n    });\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SandboxReachabilityOptions": {
+          "tier": "stable",
+          "declaration": "interface SandboxReachabilityOptions {\n    readonly names: Pick<SandboxSettingNames, 'backend' | 'ssh'>;\n    readonly sshTarget?: SshTarget;\n    readonly podmanProbe?: PodmanProbeSpawn;\n    readonly sshProbe?: (target: SshTarget) => SshProbe;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#PodmanProbeSpawn",
+            "dist/sandbox-backends.d.ts#SandboxSettingNames",
+            "dist/sandbox-backends.d.ts#SshProbe",
+            "dist/sandbox-backends.d.ts#SshTarget",
+            "dist/sandbox-backends.d.ts#SshTargetSettingNames"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#PodmanProbeSpawn": "type PodmanProbeSpawn = (bin: string, args: readonly string[]) => {\n    readonly status: number | null;\n    readonly stdout: string;\n    readonly stderr: string;\n    readonly error?: Error;\n};",
+            "dist/sandbox-backends.d.ts#SandboxSettingNames": "interface SandboxSettingNames {\n    readonly mode: string;\n    readonly sessions: string;\n    readonly backend: string;\n    readonly hostTools: string;\n    readonly ssh: SshTargetSettingNames;\n}",
+            "dist/sandbox-backends.d.ts#SshProbe": "type SshProbe = {\n    readonly ok: true;\n} | {\n    readonly ok: false;\n    readonly reason: string;\n};",
+            "dist/sandbox-backends.d.ts#SshTarget": "interface SshTarget {\n    readonly host: string;\n    readonly user: string;\n    readonly port?: number;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile?: string;\n    readonly connectTimeoutSeconds?: number;\n    readonly sshBin?: string;\n}",
+            "dist/sandbox-backends.d.ts#SshTargetSettingNames": "interface SshTargetSettingNames {\n    readonly host: string;\n    readonly user: string;\n    readonly port: string;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile: string;\n}"
+          }
+        },
+        "SandboxSettingNames": {
+          "tier": "stable",
+          "declaration": "interface SandboxSettingNames {\n    readonly mode: string;\n    readonly sessions: string;\n    readonly backend: string;\n    readonly hostTools: string;\n    readonly ssh: SshTargetSettingNames;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/sandbox-backends.d.ts#SshTargetSettingNames"],
+          "internals": {
+            "dist/sandbox-backends.d.ts#SshTargetSettingNames": "interface SshTargetSettingNames {\n    readonly host: string;\n    readonly user: string;\n    readonly port: string;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile: string;\n}"
+          }
+        },
+        "SessionSandboxScope": {
+          "tier": "stable",
+          "declaration": "type SessionSandboxScope = 'all' | 'non-main';",
+          "runtime": false,
           "deprecatedSince": null,
           "references": [],
           "internals": {}
@@ -28365,6 +28751,14 @@
           "references": [],
           "internals": {}
         },
+        "SshTargetSettingNames": {
+          "tier": "stable",
+          "declaration": "interface SshTargetSettingNames {\n    readonly host: string;\n    readonly user: string;\n    readonly port: string;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "WriteFileOptions": {
           "tier": "stable",
           "declaration": "export interface WriteFileOptions {\n    readonly expectedMtime?: number;\n}",
@@ -28372,6 +28766,28 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "assertHostToolsPosture": {
+          "tier": "stable",
+          "declaration": "declare function assertHostToolsPosture(input: HostToolsPostureInput): void;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#HostToolsPostureInput",
+            "dist/sandbox-backends.d.ts#ProtectedSandboxPath",
+            "dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS",
+            "dist/sandbox-backends.d.ts#SandboxBackendKind",
+            "dist/sandbox-backends.d.ts#SandboxSettingNames",
+            "dist/sandbox-backends.d.ts#SshTargetSettingNames"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#HostToolsPostureInput": "interface HostToolsPostureInput {\n    readonly hostTools: boolean;\n    readonly chosenMode: SandboxMode;\n    readonly enforced: boolean;\n    readonly backendKind?: SandboxBackendKind;\n    readonly toolRoot: string;\n    readonly workspace: string;\n    readonly protectedPaths: readonly ProtectedSandboxPath[];\n    readonly names: Pick<SandboxSettingNames, 'mode' | 'hostTools'>;\n    readonly detect?: () => BwrapDetection;\n}",
+            "dist/sandbox-backends.d.ts#ProtectedSandboxPath": "interface ProtectedSandboxPath {\n    readonly path: string;\n    readonly setting: string;\n}",
+            "dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS": "SANDBOX_BACKEND_KINDS: readonly [\n    \"bwrap\",\n    \"docker\",\n    \"podman\",\n    \"ssh\"\n]",
+            "dist/sandbox-backends.d.ts#SandboxBackendKind": "type SandboxBackendKind = (typeof SANDBOX_BACKEND_KINDS)[number];",
+            "dist/sandbox-backends.d.ts#SandboxSettingNames": "interface SandboxSettingNames {\n    readonly mode: string;\n    readonly sessions: string;\n    readonly backend: string;\n    readonly hostTools: string;\n    readonly ssh: SshTargetSettingNames;\n}",
+            "dist/sandbox-backends.d.ts#SshTargetSettingNames": "interface SshTargetSettingNames {\n    readonly host: string;\n    readonly user: string;\n    readonly port: string;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile: string;\n}"
+          }
         },
         "assertRootlessPodman": {
           "tier": "stable",
@@ -28385,6 +28801,56 @@
           "internals": {
             "dist/sandbox-backends.d.ts#PodmanDetection": "type PodmanDetection = {\n    readonly ok: true;\n    readonly bin: string;\n    readonly version: string;\n    readonly rootless: boolean;\n} | {\n    readonly ok: false;\n    readonly reason: string;\n};",
             "dist/sandbox-backends.d.ts#PodmanProbeSpawn": "type PodmanProbeSpawn = (bin: string, args: readonly string[]) => {\n    readonly status: number | null;\n    readonly stdout: string;\n    readonly stderr: string;\n    readonly error?: Error;\n};"
+          }
+        },
+        "assertSandboxBackendReachable": {
+          "tier": "stable",
+          "declaration": "declare function assertSandboxBackendReachable(kind: SandboxBackendKind, options: SandboxReachabilityOptions): void;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#PodmanProbeSpawn",
+            "dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS",
+            "dist/sandbox-backends.d.ts#SandboxBackendKind",
+            "dist/sandbox-backends.d.ts#SandboxReachabilityOptions",
+            "dist/sandbox-backends.d.ts#SandboxSettingNames",
+            "dist/sandbox-backends.d.ts#SshProbe",
+            "dist/sandbox-backends.d.ts#SshTarget",
+            "dist/sandbox-backends.d.ts#SshTargetSettingNames"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#PodmanProbeSpawn": "type PodmanProbeSpawn = (bin: string, args: readonly string[]) => {\n    readonly status: number | null;\n    readonly stdout: string;\n    readonly stderr: string;\n    readonly error?: Error;\n};",
+            "dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS": "SANDBOX_BACKEND_KINDS: readonly [\n    \"bwrap\",\n    \"docker\",\n    \"podman\",\n    \"ssh\"\n]",
+            "dist/sandbox-backends.d.ts#SandboxBackendKind": "type SandboxBackendKind = (typeof SANDBOX_BACKEND_KINDS)[number];",
+            "dist/sandbox-backends.d.ts#SandboxReachabilityOptions": "interface SandboxReachabilityOptions {\n    readonly names: Pick<SandboxSettingNames, 'backend' | 'ssh'>;\n    readonly sshTarget?: SshTarget;\n    readonly podmanProbe?: PodmanProbeSpawn;\n    readonly sshProbe?: (target: SshTarget) => SshProbe;\n}",
+            "dist/sandbox-backends.d.ts#SandboxSettingNames": "interface SandboxSettingNames {\n    readonly mode: string;\n    readonly sessions: string;\n    readonly backend: string;\n    readonly hostTools: string;\n    readonly ssh: SshTargetSettingNames;\n}",
+            "dist/sandbox-backends.d.ts#SshProbe": "type SshProbe = {\n    readonly ok: true;\n} | {\n    readonly ok: false;\n    readonly reason: string;\n};",
+            "dist/sandbox-backends.d.ts#SshTarget": "interface SshTarget {\n    readonly host: string;\n    readonly user: string;\n    readonly port?: number;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile?: string;\n    readonly connectTimeoutSeconds?: number;\n    readonly sshBin?: string;\n}",
+            "dist/sandbox-backends.d.ts#SshTargetSettingNames": "interface SshTargetSettingNames {\n    readonly host: string;\n    readonly user: string;\n    readonly port: string;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile: string;\n}"
+          }
+        },
+        "buildSandboxBackendFor": {
+          "tier": "stable",
+          "declaration": "declare function buildSandboxBackendFor(kind: SandboxBackendKind, mode: SandboxMode, workDir: string, options: SandboxBackendBuildOptions): SandboxBackend;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS",
+            "dist/sandbox-backends.d.ts#SandboxBackendBuildOptions",
+            "dist/sandbox-backends.d.ts#SandboxBackendKind",
+            "dist/sandbox-backends.d.ts#SandboxSettingNames",
+            "dist/sandbox-backends.d.ts#SshSpawn",
+            "dist/sandbox-backends.d.ts#SshTarget",
+            "dist/sandbox-backends.d.ts#SshTargetSettingNames"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS": "SANDBOX_BACKEND_KINDS: readonly [\n    \"bwrap\",\n    \"docker\",\n    \"podman\",\n    \"ssh\"\n]",
+            "dist/sandbox-backends.d.ts#SandboxBackendBuildOptions": "interface SandboxBackendBuildOptions {\n    readonly names: Pick<SandboxSettingNames, 'mode' | 'backend' | 'hostTools'>;\n    readonly containerLabels?: Readonly<Record<string, string>>;\n    readonly keepLastKey?: string;\n    readonly sshTarget?: SshTarget;\n    readonly dockerRunner?: DockerRunner;\n    readonly podmanRunner?: DockerRunner;\n    readonly sshSpawn?: SshSpawn;\n    readonly detect?: () => BwrapDetection;\n    readonly warn?: (message: string) => void;\n}",
+            "dist/sandbox-backends.d.ts#SandboxBackendKind": "type SandboxBackendKind = (typeof SANDBOX_BACKEND_KINDS)[number];",
+            "dist/sandbox-backends.d.ts#SandboxSettingNames": "interface SandboxSettingNames {\n    readonly mode: string;\n    readonly sessions: string;\n    readonly backend: string;\n    readonly hostTools: string;\n    readonly ssh: SshTargetSettingNames;\n}",
+            "dist/sandbox-backends.d.ts#SshSpawn": "type SshSpawn = (command: string, args: readonly string[], options: SpawnOptions) => ChildProcess;",
+            "dist/sandbox-backends.d.ts#SshTarget": "interface SshTarget {\n    readonly host: string;\n    readonly user: string;\n    readonly port?: number;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile?: string;\n    readonly connectTimeoutSeconds?: number;\n    readonly sshBin?: string;\n}",
+            "dist/sandbox-backends.d.ts#SshTargetSettingNames": "interface SshTargetSettingNames {\n    readonly host: string;\n    readonly user: string;\n    readonly port: string;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile: string;\n}"
           }
         },
         "buildSshArgs": {
@@ -28421,6 +28887,40 @@
             "dist/sandbox-backends.d.ts#SshDetection": "type SshDetection = {\n    readonly ok: true;\n    readonly bin: string;\n    readonly version: string;\n} | {\n    readonly ok: false;\n    readonly reason: string;\n};"
           }
         },
+        "dockerLabelledEngine": {
+          "tier": "stable",
+          "declaration": "declare function dockerLabelledEngine(runner: DockerRunner): LabelledContainerEngine;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/sandbox-backends.d.ts#LabelledContainerEngine"],
+          "internals": {
+            "dist/sandbox-backends.d.ts#LabelledContainerEngine": "interface LabelledContainerEngine {\n    readonly name: 'docker' | 'podman';\n    list(labels: Record<string, string>): Promise<SandboxContainer[]>;\n    remove(labels: Record<string, string>): Promise<unknown>;\n}"
+          }
+        },
+        "isSandboxEnforced": {
+          "tier": "stable",
+          "declaration": "declare function isSandboxEnforced(sandbox: SandboxBackend): boolean;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "listLabelledSandboxContainers": {
+          "tier": "stable",
+          "declaration": "declare function listLabelledSandboxContainers(engine: LabelledContainerEngine, keys: SandboxContainerLabelKeys): Promise<LabelledSandboxContainer[]>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#LabelledContainerEngine",
+            "dist/sandbox-backends.d.ts#LabelledSandboxContainer",
+            "dist/sandbox-backends.d.ts#SandboxContainerLabelKeys"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#LabelledContainerEngine": "interface LabelledContainerEngine {\n    readonly name: 'docker' | 'podman';\n    list(labels: Record<string, string>): Promise<SandboxContainer[]>;\n    remove(labels: Record<string, string>): Promise<unknown>;\n}",
+            "dist/sandbox-backends.d.ts#LabelledSandboxContainer": "interface LabelledSandboxContainer {\n    readonly id: string;\n    readonly name: string;\n    readonly status: string;\n    readonly image: string;\n    readonly session: string;\n}",
+            "dist/sandbox-backends.d.ts#SandboxContainerLabelKeys": "interface SandboxContainerLabelKeys {\n    readonly sandbox: string;\n    readonly session: string;\n}"
+          }
+        },
         "listPodmanSandboxContainers": {
           "tier": "stable",
           "declaration": "declare function listPodmanSandboxContainers(labels: Readonly<Record<string, string>>, options?: {\n    readonly runner?: DockerRunner;\n    readonly podmanBin?: string;\n}): Promise<SandboxContainer[]>;",
@@ -28428,6 +28928,16 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "narrowSandboxModeForSession": {
+          "tier": "stable",
+          "declaration": "declare function narrowSandboxModeForSession(chosen: SandboxMode, scope: SessionSandboxScope, sessionKey: string, mainSessionKey: string): SandboxMode;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/sandbox-backends.d.ts#SessionSandboxScope"],
+          "internals": {
+            "dist/sandbox-backends.d.ts#SessionSandboxScope": "type SessionSandboxScope = 'all' | 'non-main';"
+          }
         },
         "openSshCheckout": {
           "tier": "stable",
@@ -28449,6 +28959,48 @@
             "dist/sandbox-backends.d.ts#SshTarget": "interface SshTarget {\n    readonly host: string;\n    readonly user: string;\n    readonly port?: number;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile?: string;\n    readonly connectTimeoutSeconds?: number;\n    readonly sshBin?: string;\n}"
           }
         },
+        "parseSandboxBackendKind": {
+          "tier": "stable",
+          "declaration": "declare function parseSandboxBackendKind(raw: string | undefined, setting: string): SandboxBackendKind;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS",
+            "dist/sandbox-backends.d.ts#SandboxBackendKind"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS": "SANDBOX_BACKEND_KINDS: readonly [\n    \"bwrap\",\n    \"docker\",\n    \"podman\",\n    \"ssh\"\n]",
+            "dist/sandbox-backends.d.ts#SandboxBackendKind": "type SandboxBackendKind = (typeof SANDBOX_BACKEND_KINDS)[number];"
+          }
+        },
+        "parseSandboxModeSetting": {
+          "tier": "stable",
+          "declaration": "declare function parseSandboxModeSetting(raw: string | undefined, options: {\n    readonly setting: string;\n    readonly fallback: SandboxMode;\n}): SandboxMode;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "parseSessionSandboxScope": {
+          "tier": "stable",
+          "declaration": "declare function parseSessionSandboxScope(raw: string | undefined, setting: string): SessionSandboxScope;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/sandbox-backends.d.ts#SessionSandboxScope"],
+          "internals": {
+            "dist/sandbox-backends.d.ts#SessionSandboxScope": "type SessionSandboxScope = 'all' | 'non-main';"
+          }
+        },
+        "podmanLabelledEngine": {
+          "tier": "stable",
+          "declaration": "declare function podmanLabelledEngine(runner: DockerRunner): LabelledContainerEngine;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/sandbox-backends.d.ts#LabelledContainerEngine"],
+          "internals": {
+            "dist/sandbox-backends.d.ts#LabelledContainerEngine": "interface LabelledContainerEngine {\n    readonly name: 'docker' | 'podman';\n    list(labels: Record<string, string>): Promise<SandboxContainer[]>;\n    remove(labels: Record<string, string>): Promise<unknown>;\n}"
+          }
+        },
         "probeSshTarget": {
           "tier": "stable",
           "declaration": "declare function probeSshTarget(target: SshTarget, options?: {\n    readonly timeoutMs?: number;\n}): SshProbe;",
@@ -28463,6 +29015,42 @@
             "dist/sandbox-backends.d.ts#SshTarget": "interface SshTarget {\n    readonly host: string;\n    readonly user: string;\n    readonly port?: number;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile?: string;\n    readonly connectTimeoutSeconds?: number;\n    readonly sshBin?: string;\n}"
           }
         },
+        "readSshTargetSettings": {
+          "tier": "stable",
+          "declaration": "declare function readSshTargetSettings(values: Readonly<Record<string, string | undefined>>, names: Pick<SandboxSettingNames, 'backend' | 'ssh'>, options?: {\n    readonly sshBin?: string;\n}): SshTarget;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#SandboxSettingNames",
+            "dist/sandbox-backends.d.ts#SshTarget",
+            "dist/sandbox-backends.d.ts#SshTargetSettingNames"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#SandboxSettingNames": "interface SandboxSettingNames {\n    readonly mode: string;\n    readonly sessions: string;\n    readonly backend: string;\n    readonly hostTools: string;\n    readonly ssh: SshTargetSettingNames;\n}",
+            "dist/sandbox-backends.d.ts#SshTarget": "interface SshTarget {\n    readonly host: string;\n    readonly user: string;\n    readonly port?: number;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile?: string;\n    readonly connectTimeoutSeconds?: number;\n    readonly sshBin?: string;\n}",
+            "dist/sandbox-backends.d.ts#SshTargetSettingNames": "interface SshTargetSettingNames {\n    readonly host: string;\n    readonly user: string;\n    readonly port: string;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile: string;\n}"
+          }
+        },
+        "recreateLabelledSandboxContainers": {
+          "tier": "stable",
+          "declaration": "declare function recreateLabelledSandboxContainers(engine: LabelledContainerEngine, keys: SandboxContainerLabelKeys, options: RecreateLabelledOptions): Promise<RecreateLabelledResult>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#LabelledContainerEngine",
+            "dist/sandbox-backends.d.ts#LabelledSandboxContainer",
+            "dist/sandbox-backends.d.ts#RecreateLabelledOptions",
+            "dist/sandbox-backends.d.ts#RecreateLabelledResult",
+            "dist/sandbox-backends.d.ts#SandboxContainerLabelKeys"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#LabelledContainerEngine": "interface LabelledContainerEngine {\n    readonly name: 'docker' | 'podman';\n    list(labels: Record<string, string>): Promise<SandboxContainer[]>;\n    remove(labels: Record<string, string>): Promise<unknown>;\n}",
+            "dist/sandbox-backends.d.ts#LabelledSandboxContainer": "interface LabelledSandboxContainer {\n    readonly id: string;\n    readonly name: string;\n    readonly status: string;\n    readonly image: string;\n    readonly session: string;\n}",
+            "dist/sandbox-backends.d.ts#RecreateLabelledOptions": "interface RecreateLabelledOptions {\n    readonly session?: string;\n    readonly force: boolean;\n    readonly confirm: (running: readonly LabelledSandboxContainer[]) => Promise<boolean>;\n}",
+            "dist/sandbox-backends.d.ts#RecreateLabelledResult": "interface RecreateLabelledResult {\n    readonly removed: readonly LabelledSandboxContainer[];\n    readonly declined: boolean;\n}",
+            "dist/sandbox-backends.d.ts#SandboxContainerLabelKeys": "interface SandboxContainerLabelKeys {\n    readonly sandbox: string;\n    readonly session: string;\n}"
+          }
+        },
         "remoteExecCommand": {
           "tier": "stable",
           "declaration": "declare function remoteExecCommand(remoteWorkDir: string, command: string): string;",
@@ -28474,6 +29062,14 @@
         "removePodmanSandboxContainers": {
           "tier": "stable",
           "declaration": "declare function removePodmanSandboxContainers(labels: Readonly<Record<string, string>>, options?: {\n    readonly runner?: DockerRunner;\n    readonly podmanBin?: string;\n    readonly includeRunning?: boolean;\n}): Promise<{\n    removed: SandboxContainer[];\n    skippedRunning: SandboxContainer[];\n}>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "sandboxPostureReportLines": {
+          "tier": "stable",
+          "declaration": "declare function sandboxPostureReportLines(mode: SandboxMode, sandbox: SandboxBackend): string[];",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],

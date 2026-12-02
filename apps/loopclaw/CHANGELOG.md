@@ -131,6 +131,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The sandbox posture, the model credential of each route, the key pool and the thinking level now come from `loopzero-agents`; behaviour and messages are unchanged.
 - The inbound access hook, the unserved-platform report, the schedule inbox, fixed job specs, per-job agents and team report delivery now come from `loopzero-host` and `loopzero-agents`; behaviour is unchanged.
 - Channels read from the environment and the access policy (owners, DM policy, group activation, allowlists, broadcast groups) now come from `loopzero-host/channel-accounts` and `loopzero-host/channel-access`; the platforms refused as owners or allowlist entries are the same seven.
 - The control socket, WebChat and OpenAI-compatible API run their turns through `loopzero-agents/bridge` and `loopzero-agents/control`; behaviour is unchanged.

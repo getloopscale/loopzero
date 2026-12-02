@@ -31,7 +31,12 @@ import { type AgentDefinition as LoopZeroAgentDefinition } from './define-agent.
 import { type DefinitionOrThunk, resolveProjection } from './definition-or-thunk.js'
 import type { SdkMessage } from './event-translator.js'
 import { withGuardrails, withTypedStream } from './handle-wrappers.js'
-import { buildModelSelection, contextWindowOf, modelIdOf } from './model-selection.js'
+import {
+  buildModelSelection,
+  contextWindowOf,
+  modelIdOf,
+  resolveReasoningEffort,
+} from './model-selection.js'
 import { dropRunRefusals, retainRun, takeRefusal } from './refusal-ledger.js'
 import { assembleM8CreateOptions, realUsageDone, withShell } from './sdk-adapter-create-options.js'
 import type { SdkRunUsage } from './sdk-adapter-create-options.js'
@@ -487,7 +492,9 @@ export function createSdkAgentStream(
 ) {
   const model = overrides.model ?? compiled.model ?? 'openai/gpt-4o-mini'
   // M1 reasoning-visibility: per-run effort overrides the compiled @Agent effort (mirrors `model`).
-  const reasoningEffort = overrides.reasoningEffort ?? compiled.reasoningEffort
+  // #21: the compiled effort folds in a declared `thinking` level, which reaches the provider only
+  // through this same `model.params` entry.
+  const reasoningEffort = overrides.reasoningEffort ?? resolveReasoningEffort(compiled)
   // Per-run opt-in text-stream transforms (each overrides the compiled @Agent flag, mirrors `model`):
   // parseThinkTags (M2, <think> extraction), stripToolDialect (loopcode#32, leaked-dialect strip).
   const { parseThinkTags, stripToolDialect } = resolveTextTransformFlags(compiled, overrides)
