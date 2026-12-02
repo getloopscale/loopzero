@@ -2,8 +2,8 @@ import { createWebhookHandler } from 'loopzero-gateway'
 import type { BasePlatformAdapter, BuiltChannel, OutboundMessage, PlatformName } from 'loopzero-gateway'
 import { LineAdapter } from 'loopzero-gateway-line'
 
-import { createWebhookRouter, webhookPlatformOf } from '../src/webhooks/router.js'
-import type { WebhookRoute } from '../src/webhooks/router.js'
+import { createWebhookRouter, webhookPlatformOf } from 'loopzero-host/event-bridge'
+import type { WebhookRoute } from 'loopzero-host/event-bridge'
 import { FakeAdapter } from './fakes.js'
 
 /**

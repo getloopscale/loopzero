@@ -29,6 +29,8 @@ export default defineConfig({
     'visitor-access/index': 'src/visitor-access/index.ts',
     'session-share/index': 'src/session-share/index.ts',
     'team-reports/index': 'src/team-reports/index.ts',
+    'reply-output/index': 'src/reply-output/index.ts',
+    'event-bridge/index': 'src/event-bridge/index.ts',
     service: 'src/service-entry.ts',
   },
   format: ['esm'],

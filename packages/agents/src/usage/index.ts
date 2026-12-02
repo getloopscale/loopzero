@@ -13,6 +13,9 @@ export { InMemoryUsageStorage } from './in-memory-usage.js'
 // provider-reported usage — and because the barrel is a measured 36.5 KB against a 37.5 KB ceiling.
 export { readRunUsage } from './run-usage.js'
 export { formatUsd, usageFromRun } from './usage-from-run.js'
+// The footer a chat reply carries for its turn; it prints amounts through `formatUsd`.
+export { formatUsageFooter } from './usage-footer.js'
+export type { UsageFooterInput, UsageFooterMode } from './usage-footer.js'
 export type { RunUsageSource, UsageFromRunContext } from './usage-from-run.js'
 export type { RunUsageSnapshot } from './run-usage.js'
 export type {

@@ -1,4 +1,4 @@
-import type { BasePlatformAdapter, GatewayContext, GatewayHandler, MessageEvent, OutboundAttachment, SendResult } from 'loopzero-gateway'
+import type { BasePlatformAdapter, GatewayContext, GatewayHandler, MessageEvent, OutboundAttachment } from 'loopzero-gateway'
 import {
   createCommandRegistry,
   createTurnControl,
@@ -10,15 +10,14 @@ import {
 } from 'loopzero-agents/commands'
 
 import { learnPrompt } from 'loopzero-agents/tools'
-import type { ChatMessage } from 'loopzero-presenter'
 
-import type { TurnAgent, TurnModel, TurnRun } from '../agent-port.js'
+import type { TurnAgent, TurnRun } from '../agent-port.js'
 import { ownerCommands, type OwnerInspection, type ReasoningSwitch } from './owner-commands.js'
 import { type ConversationAccess, conversationCommands, type ConversationCommandOptions } from './conversation-commands.js'
 import { maskSecrets } from 'loopzero-gateway'
 import { type BroadcastOptions, createMaskedBroadcast } from './broadcast-groups.js'
-import { type DisplayConfig, resolveDisplay } from './display-config.js'
-import { createProgressGate } from './progress.js'
+import { createProgressGate, deliverReply, type DisplayConfig, replyWithAttachments, resolveDisplay, withSendOptions } from 'loopzero-host/reply-output'
+import { formatUsageFooter } from 'loopzero-agents/usage'
 import { AgentTurnError, createAgentHandler } from 'loopzero-gateway-agent'
 import type { AgentLease, BroadcastGroups, RunningTurn } from 'loopzero-gateway-agent'
 import { type GoalSettings, GOAL_USAGE_REPLY, runGoal } from './goal-command.js'
@@ -26,7 +25,7 @@ import { sessionShareCommand, type ShareCommandAccess } from '../sessions/sessio
 import type { SessionLease } from '../sessions/session-agents.js'
 import type { ChatTurns } from '../sessions/chat-sessions.js'
 import type { TurnProgress } from '../sessions/session-features.js'
-import { formatUsageFooter, formatUsageLine, usageOf } from '../usage/turn-usage.js'
+import { formatUsageLine, usageOf } from '../usage/turn-usage.js'
 import type { UsageMode } from './usage-hook.js'
 import { type CompactSettings, compactIfNeeded, runCompact } from './compact-command.js'
 import { AdvisorHistory, reviewQuietly, steerNote, type AdvisorSettings } from './advisor.js'
@@ -140,47 +139,8 @@ export interface ReplyUsageOptions {
 
 export { AgentTurnError }
 
-/** A reply the platform refused. Carries the code, never the message text. */
-export class ReplyDeliveryError extends Error {
-  constructor(
-    readonly platform: string,
-    readonly code: string,
-    options?: { readonly cause?: unknown },
-  ) {
-    super(`${platform}: reply was not delivered (${code})`, options)
-    this.name = 'ReplyDeliveryError'
-  }
-}
-
 /** The one line a turn that failed answers with. */
 const ERROR_REPLY = 'Something went wrong on my side and I could not finish that.'
-
-/**
- * Send the turn's one reply. When the turn already failed, a reply that also fails keeps the turn's
- * error as its cause, so the runner's `on_error` sees why the person was answered at all.
- */
-async function send(
-  ctx: GatewayContext,
-  reply: Pick<ChatMessage, 'text' | 'format'>,
-  turnFailure: TurnOutcome,
-): Promise<void> {
-  const cause = turnFailure.failed ? { cause: turnFailure.error } : undefined
-  let result: SendResult
-  try {
-    result = await ctx.reply(reply.text, { ...(reply.format ? { format: reply.format } : {}) })
-  } catch (error) {
-    if (cause === undefined) throw error
-    throw new AggregateError(
-      [cause.cause, error],
-      `${ctx.event.platform}: the turn failed and its reply could not be sent`,
-    )
-  }
-  if (!result.ok) throw new ReplyDeliveryError(ctx.event.platform, result.error?.code ?? 'unknown', cause)
-}
-
-type TurnOutcome =
-  | { readonly failed: false; readonly answer: string }
-  | { readonly failed: true; readonly error: unknown }
 
 /** The advisor's review of one running turn: its advice steers the turn while it runs, never after. */
 interface AdvisorWatch {
@@ -268,10 +228,11 @@ async function answerTurn(options: ReplyHandlerOptions, turns: ChatTurns, broadc
           sessionAgent = lease.agent
           // No cancel is given here, so this attach cannot reject.
           void tracked.attach({ steer: (note) => lease.agent.send(note, { queueMode: 'steer' }) })
+          const fastModel = fast?.models?.modelFor(fast.keyOf(event), lease.agent)
           resolve({
             // The turn's own signal rides on its send: `run.cancel()` alone moves the run's status
             // and leaves the model request open, so `/stop` aborts the signal as well.
-            agent: withTurnSignal(lease.agent, stopSignal.signal, fast?.models?.modelFor(fast.keyOf(event), lease.agent)),
+            agent: withSendOptions(lease.agent, { signal: stopSignal.signal, ...(fastModel === undefined ? {} : { model: fastModel }) }),
             // The package releases before `onTurnEnd`, so compaction runs here, while the lease is held.
             release: async () => {
               try {
@@ -359,7 +320,13 @@ async function answerTurn(options: ReplyHandlerOptions, turns: ChatTurns, broadc
       await card?.finish({ failed: streamFailed })
       const held = gate.flush()
       if (held.length > 0) await ctx.reply(held.join('\n'), { format: 'plain' })
-      return replyWithImages(ctx, options.images?.(event) ?? [], args)
+      const [text, replyOptions] = args
+      return replyWithAttachments(ctx, {
+        text,
+        ...(replyOptions === undefined ? {} : { options: replyOptions }),
+        attachments: options.images?.(event) ?? [],
+        unsupportedNote: IMAGES_NOT_SENT_NOTE,
+      })
     },
   }
   try {
@@ -398,35 +365,6 @@ function presentable(event: MessageEvent): MessageEvent {
 /** What a reply says under its text when the platform's adapter cannot send the images made for it. */
 export const IMAGES_NOT_SENT_NOTE = '(This chat cannot receive images. The picture is saved in the workspace, under images/.)'
 
-/**
- * One reply, carrying `images` when there are any. An adapter that cannot send attachments refuses
- * the whole message, so the text goes again alone with a line saying where the picture is.
- */
-async function replyWithImages(
-  ctx: GatewayContext,
-  images: readonly OutboundAttachment[],
-  [text, opts]: Parameters<GatewayContext['reply']>,
-): Promise<SendResult> {
-  if (images.length === 0) return ctx.reply(text, opts)
-  const sent = await ctx.reply(text, { ...opts, attachments: images })
-  if (sent.ok || sent.error?.code !== 'attachments_unsupported') return sent
-  return ctx.reply(`${text}\n\n${IMAGES_NOT_SENT_NOTE}`, opts)
-}
-
-/** `agent` with every `send` carrying `signal`, and `model` when one is given; everything else is the agent's own. */
-function withTurnSignal<A extends TurnAgent>(agent: A, signal: AbortSignal, model?: TurnModel): A {
-  return new Proxy(agent, {
-    get(target, key) {
-      if (key === 'send') {
-        return (message: Parameters<TurnAgent['send']>[0], sendOptions?: Parameters<TurnAgent['send']>[1]) =>
-          target.send(message, { ...sendOptions, signal, ...(model === undefined ? {} : { model }) })
-      }
-      const value: unknown = Reflect.get(target, key, target)
-      return typeof value === 'function' ? (value.bind(target) as unknown) : value
-    },
-  })
-}
-
 /** What `/learn` answers a sender whose session has no skill workshop. */
 export const LEARN_OWNER_ONLY_REPLY = 'Only an owner can teach me a skill, in a direct message.'
 
@@ -438,7 +376,7 @@ export const LEARN_OWNER_ONLY_REPLY = 'Only an owner can teach me a skill, in a 
  */
 async function answerGoal(settings: GoalSettings, options: ReplyHandlerOptions, turns: ChatTurns, event: MessageEvent, ctx: GatewayContext, goal: string): Promise<void> {
   if (goal === '') {
-    await send(ctx, { text: GOAL_USAGE_REPLY, format: 'plain' }, { failed: false, answer: GOAL_USAGE_REPLY })
+    await deliverReply(ctx, { text: GOAL_USAGE_REPLY, format: 'plain' })
     return
   }
   const outcome = await options.withAgent(event, async (lease) => {
@@ -453,8 +391,7 @@ async function answerGoal(settings: GoalSettings, options: ReplyHandlerOptions, 
   })
   // B-398 FR-006 holds for a goal's reply too: no configured value reaches the chat.
   const reply = maskSecrets(outcome.reply, options.secrets ?? [])
-  const failure: TurnOutcome = outcome.error === undefined ? { failed: false, answer: reply } : { failed: true, error: outcome.error }
-  await send(ctx, { text: reply, format: 'plain' }, failure)
+  await deliverReply(ctx, { text: reply, format: 'plain' }, outcome.error === undefined ? undefined : { error: outcome.error })
   if (outcome.error !== undefined) throw outcome.error
 }
 
@@ -471,7 +408,7 @@ interface ChannelCommandContext {
  */
 function channelCommands(options: ReplyHandlerOptions, turns: ChatTurns, broadcast: BroadcastGroups | undefined) {
   const say = async ({ ctx }: ChannelCommandContext, text: string): Promise<void> =>
-    send(ctx, { text, format: 'plain' }, { failed: false, answer: text })
+    deliverReply(ctx, { text, format: 'plain' })
   const { compact, goal } = options
   const shared = sessionCommands<ChannelCommandContext>({
     // `/stop`, `/steer`, `/think` and `/new` act on the session's turns by key: no lease and no model
@@ -480,7 +417,7 @@ function channelCommands(options: ReplyHandlerOptions, turns: ChatTurns, broadca
     ...turnCommandHandlers<ChannelCommandContext>(turns.control, {
       keyOf: (c) => turns.keyOf(c.event),
       say: (c, text, failure) =>
-        send(c.ctx, { text, format: 'plain' }, failure === undefined ? { failed: false, answer: text } : { failed: true, error: failure.error }),
+        deliverReply(c.ctx, { text, format: 'plain' }, failure),
       resetSession: (c) => options.reset(c.event),
     }),
     ...(compact === undefined
@@ -516,7 +453,7 @@ function channelCommands(options: ReplyHandlerOptions, turns: ChatTurns, broadca
   const extra = options.conversationCommands
   if (extra !== undefined) {
     const fail = async (c: ChannelCommandContext, text: string, error: unknown): Promise<never> => {
-      await send(c.ctx, { text, format: 'plain' }, { failed: true, error })
+      await deliverReply(c.ctx, { text, format: 'plain' }, { error })
       throw error
     }
     const { conversation, ...rest } = extra
@@ -532,7 +469,7 @@ function channelCommands(options: ReplyHandlerOptions, turns: ChatTurns, broadca
   }
   if (options.sessionShare !== undefined) {
     const failShare = async (c: ChannelCommandContext, text: string, error: unknown): Promise<never> => {
-      await send(c.ctx, { text, format: 'plain' }, { failed: true, error })
+      await deliverReply(c.ctx, { text, format: 'plain' }, { error })
       throw error
     }
     definitions.push(sessionShareCommand<ChannelCommandContext>(say, failShare, options.sessionShare))

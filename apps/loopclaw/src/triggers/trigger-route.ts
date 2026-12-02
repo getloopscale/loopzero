@@ -1,11 +1,11 @@
 import type { BasePlatformAdapter, PlatformName } from 'loopzero-gateway'
 import { createTrigger, payloadTemplate } from 'loopzero-gateway-agent'
-import type { AgentLease } from 'loopzero-gateway-agent'
+import type { WebhookRoute } from 'loopzero-host/event-bridge'
 import { github } from 'loopzero/server/webhook'
 import type { VerifyFn } from 'loopzero/server/webhook'
 
-import type { TurnAgent } from '../agent-port.js'
-import type { WebhookRoute } from '../webhooks/router.js'
+import { leaseFrom } from './event-agent.js'
+import type { EventWithAgent } from './event-agent.js'
 import type { TriggerSettings } from './trigger-settings.js'
 
 /** The header a sender sets to have a retried delivery answered 200 instead of run twice (FR-004). */
@@ -21,7 +21,7 @@ export interface TriggerRouteOptions {
   /** The started adapter of a platform's account (absent: the default one), or undefined while it has not started. */
   readonly adapterFor: (platform: PlatformName, account?: string) => BasePlatformAdapter | undefined
   /** One request boundary per run: the agent is fresh and disposed when the run ends (D2). */
-  readonly withAgent: <R>(work: (agent: TurnAgent) => R | Promise<R>) => Promise<R>
+  readonly withAgent: EventWithAgent
   /** Where a failed run or an undelivered reply is written; the process output mask covers it. */
   readonly write: (line: string) => void
   /** Values no reply may carry (`processSecrets`, B-398 FR-006): masked before the reply is sent. Default: none. */
@@ -45,15 +45,7 @@ export function createTriggerRoute(options: TriggerRouteOptions): WebhookRoute {
     verify: async (request) => verify(request),
     deliverTo: () => ({ adapter: adapterFor(platform, account), channelId }),
     // The agent is fresh per run and the request boundary stays open until the run releases it.
-    agent: () =>
-      new Promise<AgentLease>((resolve, reject) => {
-        withAgent(
-          (agent) =>
-            new Promise<void>((released) => {
-              resolve({ agent, release: released })
-            }),
-        ).catch(reject)
-      }),
+    agent: leaseFrom(withAgent),
     instructions: [trigger.instructions, `The following was delivered by trigger ${trigger.name}:`].filter((part): part is string => part !== undefined).join('\n\n'),
     ...(trigger.template === undefined ? {} : { map: payloadTemplate(trigger.template) }),
     dedupeHeader: DELIVERY_HEADER,

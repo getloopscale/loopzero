@@ -19,7 +19,7 @@ import { readAgentRouter } from '../src/routing/routing-env.js'
 import { sessionKeyFor } from '../src/sessions/session-key.js'
 import { FakeAdapter, FakeAgent, assistant, finished, messageEvent, waitFor } from './fakes.js'
 import { offline } from './webhook-fixtures.js'
-import { createWebhookRouter, webhookAccountOf, webhookPlatformOf, type WebhookRoute } from '../src/webhooks/router.js'
+import { createWebhookRouter, webhookAccountOf, webhookPlatformOf, type WebhookRoute } from 'loopzero-host/event-bridge'
 
 /**
  * OC-81: several accounts of one platform. A labelled set of a platform's variables

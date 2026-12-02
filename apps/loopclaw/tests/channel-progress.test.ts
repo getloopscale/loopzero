@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { GatewayContext, MessageEvent, PlatformName } from 'loopzero-gateway'
 
 import { createReplyHandler } from '../src/channels/reply-handler.js'
-import type { DisplayConfig } from '../src/channels/display-config.js'
+import type { DisplayConfig } from 'loopzero-host/reply-output'
 import type { SessionLease } from '../src/sessions/session-agents.js'
 import { FakeAgent, assistant, finished, messageEvent, thinking } from './fakes.js'
 

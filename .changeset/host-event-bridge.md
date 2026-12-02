@@ -1,0 +1,5 @@
+---
+'loopzero-host': minor
+---
+
+New subpath `loopzero-host/event-bridge` for apps that turn a signed webhook, an inbound e-mail or an MCP server event into one isolated agent run whose answer goes to a chat. `createWebhookRouter` serves `/hooks/<name>` triggers, named `/webhooks/<name>` routes and every other `/webhooks/<platform>[/<account>]` through the gateway handler, refusing a body past `WEBHOOK_MAX_BODY_BYTES` (1 MiB) with 413; `webhookPlatformOf` and `webhookAccountOf` read the same paths for `createChannelAssistant`. `leaseFromBoundary` turns a request boundary (`withAgent`) into the agent lease that `createEventRun` and `createTrigger` from `loopzero-gateway-agent` ask for. `parseReplyTarget` reads `<platform>[@<account>]:<channel id>` against the configured channels and throws `EventBridgeError` with a stable code. `createEmailTrigger` blocks each inbound e-mail before the access policy and summarizes it in a run that treats the mail as untrusted data, and `startMcpEventRuns` subscribes to MCP servers and runs each authenticated event the same way; both take `createEventRun` as `createRun`.

@@ -1,5 +1,6 @@
 import type { PlatformName } from 'loopzero-gateway'
 import { payloadTemplate } from 'loopzero-gateway-agent'
+import { EventBridgeError, parseReplyTarget } from 'loopzero-host/event-bridge'
 
 import { parseApprovedHooks } from '../agent/hook-approval.js'
 import { type GoalSettings, readGoalSettings } from '../channels/goal-command.js'
@@ -72,9 +73,9 @@ function triggerNames(env: Env): readonly string[] {
 }
 
 /**
- * `<platform>[@<account>]:<channel id>`, split at the first `:`; the platform, or that account of it
- * (OC-81), must be configured: `configured` holds `channelKey`s (`telegram`, `telegram@alerts`).
- * Without `accounts`, a target that names an account is refused.
+ * `<platform>[@<account>]:<channel id>`, read by `parseReplyTarget` (`loopzero-host/event-bridge`);
+ * the platform, or that account of it (OC-81), must be configured: `configured` holds `channelKey`s
+ * (`telegram`, `telegram@alerts`). Without `accounts`, a target that names an account is refused.
  */
 function replyTarget(
   env: Env,
@@ -84,22 +85,35 @@ function replyTarget(
   accounts = false,
 ): TriggerSettings['replyTo'] {
   const variable = given ?? variableOf(name, 'REPLY_TO')
-  const value = required(env, variable)
-  const separator = value.indexOf(':')
-  const target = separator < 0 ? value : value.slice(0, separator)
-  const channelId = separator < 0 ? '' : value.slice(separator + 1).trim()
-  if (!accounts && target.includes('@')) {
-    throw new LoopClawConfigError(`${variable} takes no account: name the platform alone`, { variable })
+  return replyTargetOf(required(env, variable), variable, configured, accounts)
+}
+
+/** A reply target read from `variable`; a refusal is a `LoopClawConfigError` naming the variable, never the channel id. */
+export function replyTargetOf(
+  value: string,
+  variable: string,
+  configured: readonly PlatformName[],
+  accounts: boolean,
+): TriggerSettings['replyTo'] {
+  try {
+    const target = parseReplyTarget(value, { configured, accounts })
+    return { ...target, platform: target.platform as PlatformName }
+  } catch (error) {
+    if (!(error instanceof EventBridgeError)) throw error
+    throw new LoopClawConfigError(replyTargetRefusal(error, variable), { variable })
   }
-  if (!(configured as readonly string[]).includes(target)) {
-    // The platform is a name the owner chose from a fixed list, never a secret; the channel id is not printed.
-    throw new LoopClawConfigError(`${variable} names ${target}, which is not configured`, { variable })
+}
+
+function replyTargetRefusal(error: EventBridgeError, variable: string): string {
+  switch (error.code) {
+    case 'reply_target_takes_no_account':
+      return `${variable} takes no account: name the platform alone`
+    case 'reply_target_not_configured':
+      // The platform is a name the owner chose from a fixed list, never a secret; the channel id is not printed.
+      return `${variable} names ${error.target}, which is not configured`
+    case 'reply_target_without_channel':
+      return `${variable} names no channel id after the platform`
   }
-  if (channelId === '') throw new LoopClawConfigError(`${variable} names no channel id after the platform`, { variable })
-  const at = target.indexOf('@')
-  return at < 0
-    ? { platform: target as PlatformName, channelId }
-    : { platform: target.slice(0, at) as PlatformName, account: target.slice(at + 1), channelId }
 }
 
 /** The trigger's payload template, checked now so a bad one refuses the start; the value is not printed. */

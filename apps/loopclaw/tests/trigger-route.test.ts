@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { TurnAgent } from '../src/agent-port.js'
 import { createTriggerRoute } from '../src/triggers/trigger-route.js'
-import { createWebhookRouter, MAX_BODY_BYTES } from '../src/webhooks/router.js'
+import { createWebhookRouter, WEBHOOK_MAX_BODY_BYTES as MAX_BODY_BYTES } from 'loopzero-host/event-bridge'
 import type { TriggerSettings } from '../src/triggers/trigger-settings.js'
 import { FakeAdapter, FakeAgent, assistant, deferred, finished, waitFor } from './fakes.js'
 

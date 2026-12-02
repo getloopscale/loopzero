@@ -2,6 +2,7 @@ import type { PlatformName } from 'loopzero-gateway'
 import type { McpHttpServerConfig, McpServerConfig } from 'loopzero-sdk'
 
 import { LoopClawConfigError } from '../control-plane/errors.js'
+import { replyTargetOf } from './trigger-settings.js'
 
 type Env = Readonly<Record<string, string | undefined>>
 
@@ -47,16 +48,8 @@ export function readMcpEventsSettings(
 ): McpEventsSettings | undefined {
   const target = value(env, MCP_EVENTS_REPLY_TO)
   if (target === undefined) return undefined
-  const separator = target.indexOf(':')
   // `<platform>[@<account>]`; `configured` holds `channelKey`s, so an account must be configured too (OC-81).
-  const key = separator < 0 ? target : target.slice(0, separator)
-  const channelId = separator < 0 ? '' : target.slice(separator + 1).trim()
-  if (!(configured as readonly string[]).includes(key)) {
-    throw new LoopClawConfigError(`${MCP_EVENTS_REPLY_TO} names ${key}, which is not configured`, { variable: MCP_EVENTS_REPLY_TO })
-  }
-  const at = key.indexOf('@')
-  const platform = at < 0 ? key : key.slice(0, at)
-  if (channelId === '') throw new LoopClawConfigError(`${MCP_EVENTS_REPLY_TO} names no channel id after the platform`, { variable: MCP_EVENTS_REPLY_TO })
+  const replyTo = replyTargetOf(target, MCP_EVENTS_REPLY_TO, configured, true)
 
   const serversVariable = 'LOOPCLAW_MCP_EVENTS_SERVERS'
   const names = list(value(env, serversVariable)) ?? Object.keys(mcpServers).filter((name) => 'url' in (mcpServers[name] as McpServerConfig))
@@ -88,7 +81,7 @@ export function readMcpEventsSettings(
   const events = list(value(env, 'LOOPCLAW_MCP_EVENTS_TYPES'))
   const instructions = value(env, 'LOOPCLAW_MCP_EVENTS_INSTRUCTIONS')
   return {
-    replyTo: { platform: platform as PlatformName, ...(at < 0 ? {} : { account: key.slice(at + 1) }), channelId },
+    replyTo,
     servers,
     ...(callbackOrigin === undefined ? {} : { callbackOrigin }),
     ...(host === undefined ? {} : { host }),

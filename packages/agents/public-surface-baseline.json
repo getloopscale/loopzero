@@ -33440,6 +33440,22 @@
           "references": [],
           "internals": {}
         },
+        "UsageFooterInput": {
+          "tier": "stable",
+          "declaration": "interface UsageFooterInput {\n    readonly inputTokens: number;\n    readonly outputTokens: number;\n    readonly model: string;\n    readonly costUsd?: number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "UsageFooterMode": {
+          "tier": "stable",
+          "declaration": "type UsageFooterMode = 'tokens' | 'cost' | 'full';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "UsageFromRunContext": {
           "tier": "stable",
           "declaration": "interface UsageFromRunContext {\n    model: string;\n    userId?: string;\n    now?: () => Date;\n}",
@@ -33488,6 +33504,17 @@
             "dist/usage.d.ts#UsageQuery": "interface UsageQuery {\n    userId?: string;\n    period?: {\n        from: Date;\n        to: Date;\n    };\n    model?: string;\n}",
             "dist/usage.d.ts#UsageRecord": "interface UsageRecord {\n    kind?: 'llm';\n    userId?: string;\n    model: string;\n    tokens: {\n        input: number;\n        output: number;\n        cacheRead?: number;\n        cacheWrite?: number;\n    };\n    costUsd: number;\n    priced?: boolean;\n    timestamp: Date;\n}",
             "dist/usage.d.ts#UsageResult": "interface UsageResult {\n    totalTokens: number;\n    totalCostUsd: number;\n    runs: number;\n    unpricedRuns?: number;\n}"
+          }
+        },
+        "formatUsageFooter": {
+          "tier": "stable",
+          "declaration": "declare function formatUsageFooter(mode: UsageFooterMode, usage: UsageFooterInput): string;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/usage.d.ts#UsageFooterInput", "dist/usage.d.ts#UsageFooterMode"],
+          "internals": {
+            "dist/usage.d.ts#UsageFooterInput": "interface UsageFooterInput {\n    readonly inputTokens: number;\n    readonly outputTokens: number;\n    readonly model: string;\n    readonly costUsd?: number;\n}",
+            "dist/usage.d.ts#UsageFooterMode": "type UsageFooterMode = 'tokens' | 'cost' | 'full';"
           }
         },
         "formatUsd": {

@@ -11,7 +11,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-2017 export(s) across 34 entry point(s).
+2020 export(s) across 34 entry point(s).
 
 Measured against `loopzero-sdk@0.1.2`.
 
@@ -2088,6 +2088,7 @@ Measured against `loopzero-sdk@0.1.2`.
 
 | Symbol | Kind |
 |---|---|
+| `formatUsageFooter` | value |
 | `formatUsd` | value |
 | `InMemoryUsageStorage` | value |
 | `readRunUsage` | value |
@@ -2095,6 +2096,8 @@ Measured against `loopzero-sdk@0.1.2`.
 | `RunUsageSnapshot` | type |
 | `RunUsageSource` | type |
 | `ToolUsageRecord` | type |
+| `UsageFooterInput` | type |
+| `UsageFooterMode` | type |
 | `UsageFromRunContext` | type |
 | `UsageQuery` | type |
 | `UsageRecord` | type |

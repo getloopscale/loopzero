@@ -14,9 +14,6 @@ export interface TurnUsage {
 /** Where the turn came from, as the usage line names it. */
 export type UsageSurface = 'channel' | 'control' | 'webchat'
 
-/** A conversation's footer, as `/usage` sets it; `off` adds none. */
-export type UsageFooterMode = 'tokens' | 'cost' | 'full'
-
 type RunResult = Pick<Awaited<ReturnType<TurnRun['wait']>>, 'usage' | 'cost'>
 
 /**
@@ -44,13 +41,4 @@ export function formatUsageLine(surface: UsageSurface, usage: TurnUsage): string
 export function usageFrameFields(usage: TurnUsage): Record<string, unknown> {
   const cost = usage.costUsd === undefined ? { costUnpriced: true } : { costUsd: usage.costUsd }
   return { usage: { inputTokens: usage.inputTokens, outputTokens: usage.outputTokens }, model: usage.model, ...cost }
-}
-
-/** The footer `/usage` appends under a chat reply (FR-005). */
-export function formatUsageFooter(mode: UsageFooterMode, usage: TurnUsage): string {
-  const tokens = `${usage.inputTokens} in · ${usage.outputTokens} out`
-  const cost = costText(usage, 'cost unpriced')
-  if (mode === 'tokens') return `— ${tokens}`
-  if (mode === 'cost') return `— ${cost}`
-  return `— ${tokens} · ${cost} · ${usage.model}`
 }

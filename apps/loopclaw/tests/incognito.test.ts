@@ -6,7 +6,7 @@ import type { MessageEvent } from "loopzero-gateway";
 import { describe, expect, it } from "vitest";
 
 import { isIncognito, sessionAgentOptions } from "../src/control-plane/agent-factory.js";
-import { createProgressGate } from "../src/channels/progress.js";
+import { createProgressGate } from "loopzero-host/reply-output";
 import { chatSessions, withIncognitoCleanup } from "../src/sessions/chat-sessions.js";
 
 const ENV = { LOOPCLAW_MODEL: "m", OPENROUTER_API_KEY: "k", LOOPCLAW_TRANSCRIPTS: "on" };

@@ -126,6 +126,14 @@
       "types": "./dist/team-reports/index.d.ts",
       "import": "./dist/team-reports/index.js"
     },
+    "./reply-output": {
+      "types": "./dist/reply-output/index.d.ts",
+      "import": "./dist/reply-output/index.js"
+    },
+    "./event-bridge": {
+      "types": "./dist/event-bridge/index.d.ts",
+      "import": "./dist/event-bridge/index.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [

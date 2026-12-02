@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 import type { PlatformBuild } from '../src/channels/channel-loop.js'
 import type { TurnAgent } from '../src/agent-port.js'
 import { composeLoopClaw } from '../src/composition.js'
-import { createEmailTrigger } from '../src/triggers/email-trigger.js'
+import { createLoopClawEmailTrigger } from '../src/triggers/email-trigger.js'
 import { readEmailTriggerSettings } from '../src/triggers/trigger-settings.js'
 import { FakeAdapter, FakeAgent, assistant, finished, messageEvent, waitFor } from './fakes.js'
 
@@ -76,7 +76,7 @@ describe('the e-mail trigger in the composed app', () => {
   })
 })
 
-describe('createEmailTrigger', () => {
+describe('createLoopClawEmailTrigger', () => {
   const SECRET = 'sk-live-secret-value-123'
 
   function build(options: { adapter?: FakeAdapter | undefined; frames?: () => FakeAgent; secrets?: string[] } = {}) {
@@ -84,7 +84,7 @@ describe('createEmailTrigger', () => {
     const prompts: string[] = []
     let open = 0
     let maxOpen = 0
-    const trigger = createEmailTrigger({
+    const trigger = createLoopClawEmailTrigger({
       settings: { replyTo: { platform: 'telegram' as never, channelId: '42' }, instructions: 'Be brief.' },
       adapterFor: () => options.adapter,
       withAgent: async (work) => {
@@ -179,7 +179,7 @@ describe('what the reader is shown of a mail', () => {
 
   async function promptFor(event: EmailMessageEvent): Promise<string> {
     const prompts: string[] = []
-    const trigger = createEmailTrigger({
+    const trigger = createLoopClawEmailTrigger({
       settings: { replyTo: { platform: 'telegram' as never, channelId: '42' } },
       adapterFor: () => new FakeAdapter('telegram'),
       withAgent: async (work) => {

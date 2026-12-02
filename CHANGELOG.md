@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-host/reply-output`: per-platform display tiers with environment overrides, a progress line gate, a per-conversation mode chat command, typed reply delivery (`ReplyDeliveryError`, code `reply_not_delivered`, the platform's code in `sendErrorCode`), attachments with a text fallback and per-turn send options.
+- `loopzero-agents/usage`: `formatUsageFooter`, the token, cost and model line under a chat reply.
+- `loopzero-host/event-bridge`: `createWebhookRouter` with a body cap, `leaseFromBoundary`, `parseReplyTarget` with `EventBridgeError`, `createEmailTrigger` and `startMcpEventRuns`, which turn a webhook, an inbound e-mail or an MCP event into one isolated run answered in a chat.
 - `loopzero-agents/tools`: the knowledge store writes a typed Markdown page per entity, with each claim's kind, excerpt and source, into `vault/` and commits it with the store file; `createKnowledgeScribe` extracts knowledge in the background within daily bounds on runs and characters and can be switched off; `knowledgeRoutes` serves a read-only explorer and timeline.
 - `loopzero-host/chat-commands`: `parseAllowlistCommand` and `allowlistSenderOf` (OpenClaw's `/allowlist` grammar with `dm|group|all` and `--channel`), `conversationContextOf`, and `conversationTrajectory`, `trajectoryJsonl` and `exportConversationTrajectory` for a JSONL trajectory; `exportConversationHtml` takes the system prompt and tools as `context`.
 - `loopzero-agents/tools`: the scheduler runs `@every <duration>` jobs from one second up, on a fixed grid or self-paced: a self-paced run picks its next delay with `[NEXT <duration>]`, clamped to the job's `pacing`, with a fallback delay when it picks none, and the next run time survives a restart.

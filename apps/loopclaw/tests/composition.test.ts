@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url'
 import type { AgentOptions, SDKAgent } from 'loopzero-sdk'
 
 import { composeLoopClaw } from '../src/composition.js'
-import { MAX_BODY_BYTES } from '../src/webhooks/router.js'
+import { WEBHOOK_MAX_BODY_BYTES as MAX_BODY_BYTES } from 'loopzero-host/event-bridge'
 import { chunkedPost, fakeBuilders, noAgent, offlineAdapter, signedLinePost, TELEGRAM_AND_LINE, WORKSPACE } from './composition-fixtures.js'
 import { FakeAdapter, FakeAgent, assistant, deferred, finished, messageEvent, waitFor } from './fakes.js'
 import { notEnforced, runControlTurn, startForTools, stop, tempCwd } from './tool-start-fixtures.js'

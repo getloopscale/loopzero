@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { readDisplayConfig, resolveDisplay, tierOf } from '../src/channels/display-config.js'
+import { resolveDisplay, tierOf } from 'loopzero-host/reply-output'
+
+import { readLoopClawDisplayConfig } from '../src/channels/display-config.js'
 
 describe('display resolver', () => {
   it('ships tool progress off on Telegram and Slack', () => {
@@ -43,14 +45,14 @@ describe('display resolver', () => {
   })
 
   it('reads overrides from the environment and refuses a bad value', () => {
-    const config = readDisplayConfig({
+    const config = readLoopClawDisplayConfig({
       LOOPCLAW_DISPLAY_LIVE_STATUS: 'verb',
       LOOPCLAW_DISPLAY_TELEGRAM_TOOL_PROGRESS: 'all',
       LOOPCLAW_DISPLAY_SLACK_SHOW_REASONING: 'true',
     })
     expect(resolveDisplay('telegram', config)).toMatchObject({ tool_progress: 'all', live_status: 'verb' })
     expect(resolveDisplay('slack', config)).toMatchObject({ tool_progress: 'off', show_reasoning: true })
-    expect(() => readDisplayConfig({ LOOPCLAW_DISPLAY_TOOL_PROGRESS: 'loud' })).toThrow(/LOOPCLAW_DISPLAY_TOOL_PROGRESS/)
-    expect(readDisplayConfig({ LOOPCLAW_DISPLAY_CLEANUP_PROGRESS: 'maybe' })).toEqual({ global: {}, platforms: {} })
+    expect(() => readLoopClawDisplayConfig({ LOOPCLAW_DISPLAY_TOOL_PROGRESS: 'loud' })).toThrow(/LOOPCLAW_DISPLAY_TOOL_PROGRESS/)
+    expect(readLoopClawDisplayConfig({ LOOPCLAW_DISPLAY_CLEANUP_PROGRESS: 'maybe' })).toEqual({ global: {}, platforms: {} })
   })
 })

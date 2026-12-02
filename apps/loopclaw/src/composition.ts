@@ -45,7 +45,7 @@ import {
 } from './channels/platforms.js'
 import { qrWriter } from './channels/whatsapp-qr.js'
 
-import { readDisplayConfig } from './channels/display-config.js'
+import { readLoopClawDisplayConfig } from './channels/display-config.js'
 import { createReplyHandler, type TurnAgent } from './channels/reply-handler.js'
 import { readAckReaction, typingEnabled, withoutTyping } from './channels/typing.js'
 import {
@@ -128,7 +128,7 @@ import { startTranscriptSweeper } from './sessions/transcript-gc.js'
 import { readSessionSettings, type SessionSettings } from './sessions/session-settings.js'
 import { withFailedStatusLog } from './channels/whatsapp-status-log.js'
 import { describeError } from './control-plane/errors.js'
-import { createWebhookRouter, type WebhookRoute, webhookAccountOf, webhookPlatformOf } from './webhooks/router.js'
+import { createWebhookRouter, type WebhookRoute, webhookAccountOf, webhookPlatformOf } from 'loopzero-host/event-bridge'
 import { loopClawApiFor } from './http-api/api-routes.js'
 import {
   createExecApprovalStore,
@@ -136,7 +136,7 @@ import {
   type ExecApprovalOptions,
 } from './tools/exec-approval.js'
 import { controlAgentToolOptions } from './tools/tool-registry.js'
-import { createEmailTrigger } from './triggers/email-trigger.js'
+import { createLoopClawEmailTrigger } from './triggers/email-trigger.js'
 import { startMcpEvents } from './triggers/mcp-events.js'
 import { readMcpEventsSettings } from './triggers/mcp-events-settings.js'
 import { triggerRoutes } from './triggers/trigger-route.js'
@@ -507,7 +507,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
   const emailTrigger =
     events.emailTrigger === undefined
       ? undefined
-      : createEmailTrigger({
+      : createLoopClawEmailTrigger({
           settings: events.emailTrigger,
           adapterFor: (platform) => loop.started.get(platform)?.adapter,
           withAgent: withEventAgent,
@@ -622,7 +622,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
           settings: () => settingNames(options.env),
         },
         secrets,
-        display: readDisplayConfig(options.env),
+        display: readLoopClawDisplayConfig(options.env),
         incognito: isIncognito(options.env),
         ...(model === undefined
           ? {}

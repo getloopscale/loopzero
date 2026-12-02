@@ -1,8 +1,8 @@
-import { formatUsd } from 'loopzero-agents/usage'
+import { formatUsageFooter, formatUsd } from 'loopzero-agents/usage'
 import { describe, expect, it } from 'vitest'
 
 import type { TurnRun } from '../src/agent-port.js'
-import { formatUsageFooter, formatUsageLine, usageOf } from '../src/usage/turn-usage.js'
+import { formatUsageLine, usageOf } from '../src/usage/turn-usage.js'
 
 type RunResult = Awaited<ReturnType<TurnRun['wait']>>
 

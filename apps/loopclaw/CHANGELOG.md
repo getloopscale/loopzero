@@ -131,6 +131,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Reply display, progress lines, `/usage`, reply delivery, webhook routing, the e-mail trigger and MCP events now come from `loopzero-host/reply-output`, `loopzero-host/event-bridge` and `loopzero-agents/usage`; behaviour is unchanged.
 - `/allowlist` takes a `dm|group|all` scope and `--channel`, an entry without a platform belongs to the current channel, and an entry on a platform that does not authenticate its sender is refused; `/export` includes the system prompt and the tool list.
 - `/export` is owner-only and writes the conversation as an HTML file in the workspace, never over an existing file; `/loop` accepts `status`, `help` and a bare `stop`, which ends every loop of the chat.
 - Channels and the WebChat share one turn control. On a channel, `/new` now stops the running turn and resets the conversation's thinking level; on the WebChat, `/new` answers "Started a new conversation." and `/stop` "Stopped the running turn.", as channels do.
@@ -224,6 +225,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- An MCP event subscriber that fails to close is now written to the log instead of ignored.
 - `/stop` on a channel stops a turn whose session agent is still opening or whose model request is still being sent; it used to answer that nothing was running.
 - Mail that arrives while LoopClaw is stopped is summarized once after the restart: the read position of each mailbox is kept under `LOOPCLAW_STATE_DIR`.
 - The e-mail trigger shows the reader the mail's subject and sender name, framed and escaped as untrusted data like the body.
