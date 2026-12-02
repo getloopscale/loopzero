@@ -127,7 +127,8 @@ export function renderMiniAppShell(options: MiniAppShellOptions): string {
 /**
  * The boot script, served from the page's own origin. It reads the shell's JSON, tells Telegram the
  * page is ready and expanded, copies the theme colours onto the page's custom properties and the
- * stable viewport height onto `--loopzero-viewport-height`, posts `initData` to the sign-in unless a
+ * stable viewport height onto `--loopzero-viewport-height`, posts `initData` (and the fragment's
+ * `launchTicket`, when a launch button put one there) to the sign-in unless a
  * session is already held, and imports the app once the session cookie is set. Outside Telegram it says so and loads nothing.
  */
 export const MINI_APP_BOOT_JS = `const config = JSON.parse(document.getElementById('loopzero-mini-app').textContent)
@@ -169,10 +170,12 @@ async function start() {
     await import(appUrl)
     return
   }
+  // A launch button puts a one-use ticket in the fragment; the menu button opens the page without one.
+  const launchTicket = new URLSearchParams(location.hash.slice(1)).get('launchTicket')
   const response = await fetch(config.signIn, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ initData: webApp.initData }),
+    body: JSON.stringify(launchTicket ? { initData: webApp.initData, launchTicket } : { initData: webApp.initData }),
   })
   if (!response.ok) {
     let reason = ''

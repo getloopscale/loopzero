@@ -531,6 +531,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
     execApproval: execChat,
     ...(runtimeAllowed === undefined ? {} : { runtimeAllowed }),
     ...(options.browserAccess?.pairing === undefined ? {} : { browserPairing: options.browserAccess.pairing }),
+    ...(options.browserAccess?.miniApp === undefined ? {} : { controlUi: options.browserAccess.miniApp }),
     ...(options.workflowResume === undefined ? {} : { workflowResume: options.workflowResume }),
     ...(options.acp === undefined ? {} : { acp: options.acp }),
     ...(model === undefined ? {} : { usage: usage.hook, model }),

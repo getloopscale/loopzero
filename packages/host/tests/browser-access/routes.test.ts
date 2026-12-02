@@ -269,6 +269,51 @@ describe('createBrowserAccess routes', () => {
     expect(await boot.text()).toContain('webApp.initData')
   })
 
+  it('refuses initData signed more than five minutes ago 401 stale, with no cookie', async () => {
+    const { access } = setup()
+    const expired = signLikeTelegram({
+      auth_date: String(Math.floor(Date.now() / 1000) - 301),
+      user: JSON.stringify({ id: 42, first_name: 'A' }),
+    })
+    const response = await send(access.handle, '/app/access/telegram', {
+      method: 'POST',
+      body: JSON.stringify({ initData: expired }),
+    })
+    expect(response.status).toBe(401)
+    expect(response.headers.get('set-cookie')).toBeNull()
+    expect(((await response.json()) as { error: string }).error).toBe('stale')
+  })
+
+  it('refuses the same signed initData a second time 401 replayed, with no cookie', async () => {
+    const { access } = setup()
+    const initData = initDataFor(42)
+    const first = await send(access.handle, '/app/access/telegram', {
+      method: 'POST',
+      body: JSON.stringify({ initData }),
+    })
+    expect(first.status).toBe(200)
+    const second = await send(access.handle, '/app/access/telegram', {
+      method: 'POST',
+      body: JSON.stringify({ initData }),
+    })
+    expect(second.status).toBe(401)
+    expect(second.headers.get('set-cookie')).toBeNull()
+    expect(((await second.json()) as { error: string }).error).toBe('replayed')
+  })
+
+  it('refuses the owner route to a Mini App session, as to a paired one', async () => {
+    const { access, admin } = setup()
+    const signed = await send(access.handle, '/app/access/telegram', {
+      method: 'POST',
+      body: JSON.stringify({ initData: initDataFor(42) }),
+    })
+    expect(signed.status).toBe(200)
+    const refused = await send(admin, '/admin/browsers', {
+      headers: { cookie: cookieOf(signed), 'sec-fetch-site': 'same-origin' },
+    })
+    expect(refused.status).toBe(401)
+  })
+
   it('answers 404 on the pairing and Telegram routes while each is off', async () => {
     const sessions = openBrowserSessionStore({
       file: join(mkdtempSync(join(tmpdir(), 'access-')), 's.json'),

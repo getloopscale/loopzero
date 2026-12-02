@@ -2,6 +2,7 @@ import { commandHook, helpText } from 'loopzero-gateway'
 import { THINKING_LEVELS } from '../agent/create-agent.js'
 import { ACP_DESCRIPTION } from './acp-command.js'
 import { PAIR_DESCRIPTION } from './pair-command.js'
+import { CONTROL_UI_DESCRIPTION } from './control-ui-command.js'
 import { CHAT_COMMANDS } from './info-commands.js'
 import { EXEC_DESCRIPTIONS } from './exec-approval-chat.js'
 import { ACTIVATION_DESCRIPTION } from './group-activation-hook.js'
@@ -67,6 +68,7 @@ const LISTED: readonly ChatCommand[] = [
     ...EXEC_DESCRIPTIONS,
     ACP_DESCRIPTION,
     PAIR_DESCRIPTION,
+    CONTROL_UI_DESCRIPTION,
     SHARE_COMMAND_DESCRIPTION,
     ...OWNER_COMMAND_DESCRIPTIONS,
     ...CONVERSATION_COMMAND_DESCRIPTIONS,

@@ -266,6 +266,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `/controlui` answers an owner on Telegram in a direct message with the way to open the panel as a Mini App, and a refusal names the requester's numeric id.
 - A knowledge explorer and timeline at `/control/knowledge` and `/webchat/knowledge`, Markdown pages per entity under `.loopclaw/knowledge/vault/`, and `LOOPCLAW_KNOWLEDGE_SCRIBE`, `LOOPCLAW_KNOWLEDGE_SCRIBE_RUNS_PER_DAY` and `LOOPCLAW_KNOWLEDGE_SCRIBE_CHARS_PER_DAY` to switch off and bound the scribe.
 - `/export-trajectory` (alias `/trajectory`) writes the conversation as JSONL trajectory events with the system prompt, the tools and every tool call and result, secrets masked.
 - `/loop` runs every 30 seconds or more, or self-paced with no interval, each run picking the next delay; `LOOPCLAW_LOOP_PACING_MIN` lowers the self-paced minimum.

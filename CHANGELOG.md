@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-host/browser-access`: Mini App launch tickets. `createMiniAppLaunchTickets` and `miniAppLaunchUrl` bind a launch to one Telegram user for five minutes, single use, and the sign-in route refuses a spent, expired or foreign ticket.
 - `loopzero-host/reply-output`: per-platform display tiers with environment overrides, a progress line gate, a per-conversation mode chat command, typed reply delivery (`ReplyDeliveryError`, code `reply_not_delivered`, the platform's code in `sendErrorCode`), attachments with a text fallback and per-turn send options.
 - `loopzero-agents/usage`: `formatUsageFooter`, the token, cost and model line under a chat reply.
 - `loopzero-host/event-bridge`: `createWebhookRouter` with a body cap, `leaseFromBoundary`, `parseReplyTarget` with `EventBridgeError`, `createEmailTrigger` and `startMcpEventRuns`, which turn a webhook, an inbound e-mail or an MCP event into one isolated run answered in a chat.

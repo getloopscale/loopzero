@@ -1295,7 +1295,8 @@
   },
   {
     "id": "OC-153",
-    "status": "open"
+    "status": "open",
+    "note": "Built on 2026-12-02: Telegram initData validation, replay block and Mini App sessions scoped like a paired browser (route tests for stale, replayed and admin-route cases); single-use launch tickets bound to the numeric user id; /controlui with OpenClaw's policy (Telegram DM, owner by numeric id, refusal names the id, HTTPS URL). Open because: the inline web_app button needs loopzero-gateway with OutboundMessage.buttons (getloopscale/loopzero-gateways#4, on workspace dc169eaf4, unpublished); until LoopClaw installs it /controlui points at the menu button. No per-IP rate limit on the sign-in route, and the panel is LoopClaw's WebChat, not a full operator Control UI."
   },
   {
     "id": "OC-154",

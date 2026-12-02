@@ -8,6 +8,7 @@ import { createAcpCommandHook, type AcpSessions } from './channels/acp-command.j
 import { createInfoHook } from './channels/info-commands.js'
 import { createHelpHook } from './channels/help-hook.js'
 import { createPairCommandHook } from './channels/pair-command.js'
+import { type ControlUiMiniApp, createControlUiCommandHook } from './channels/control-ui-command.js'
 import { createWorkflowApproveHook } from './channels/workflow-approve-hook.js'
 import { createGroupActivationHook } from './channels/group-activation-hook.js'
 
@@ -33,6 +34,8 @@ export interface ChannelHookOptions {
   readonly runtimeAllowed?: { list(scope: AllowlistScope): readonly string[]; readonly revision: number }
   /** Browser pairing (OC-129): what `/pair <code>` approves; absent: `/pair` says pairing is off. */
   readonly browserPairing?: Pick<BrowserPairing, 'approve'>
+  /** The Telegram Mini App `/controlui` opens (OC-153); absent: `/controlui` says how to turn it on. */
+  readonly controlUi?: ControlUiMiniApp
 }
 
 /** The hooks of one assistant in the places `createChannelAssistant` gives them: before the policy, the policy, after it, and help. */
@@ -62,7 +65,7 @@ export function channelHookParts(options: ChannelHookOptions): ChannelHookParts 
   return {
     pre: options.emailTrigger === undefined ? [] : [options.emailTrigger],
     access,
-    app: [...workflows, ...exec, ...acp, createPairCommandHook({ pairing: options.browserPairing, isOwner: (event) => isPolicyOwner(policy, event.platform, event.sender.id) }), groupActivation, ...(options.usage === undefined ? [] : [options.usage]), ...(options.model === undefined ? [] : [createInfoHook(options.model)])],
+    app: [...workflows, ...exec, ...acp, createPairCommandHook({ pairing: options.browserPairing, isOwner: (event) => isPolicyOwner(policy, event.platform, event.sender.id) }), createControlUiCommandHook({ miniApp: options.controlUi, isOwner: (userId) => isPolicyOwner(policy, 'telegram', userId) }), groupActivation, ...(options.usage === undefined ? [] : [options.usage]), ...(options.model === undefined ? [] : [createInfoHook(options.model)])],
     help: createHelpHook(),
   }
 }

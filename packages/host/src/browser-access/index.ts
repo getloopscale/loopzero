@@ -36,6 +36,13 @@ export type {
   VerifiedTelegramInitData,
   VerifyTelegramInitDataOptions,
 } from './telegram-init-data.js'
+export { createMiniAppLaunchTickets, miniAppLaunchUrl } from './launch-tickets.js'
+export type {
+  IssuedLaunchTicket,
+  LaunchTicketCheck,
+  MiniAppLaunchTickets,
+  MiniAppLaunchTicketsOptions,
+} from './launch-tickets.js'
 export {
   assertMiniAppUrl,
   createTelegramMiniAppSignIn,

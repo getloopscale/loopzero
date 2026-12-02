@@ -13,6 +13,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { runCli } from '../src/cli.js'
 import { type RunningLoopClaw, startLoopClaw } from '../src/composition.js'
+import { CONTROL_UI_REPLIES } from '../src/channels/control-ui-command.js'
 import { LoopClawConfigError } from '../src/control-plane/errors.js'
 import { capturingStream, fakeBuilders, TELEGRAM_AND_LINE } from './composition-fixtures.js'
 import { assistant, type FakeAdapter, FakeAgent, finished, messageEvent, waitFor } from './fakes.js'
@@ -230,6 +231,20 @@ describe('the panel as a Telegram Mini App on a started LoopClaw', () => {
     const refused = await page('/webchat/access/telegram', { method: 'POST', body: JSON.stringify({ initData: telegramInitData(777) }) })
     expect(refused.status).toBe(403)
     expect((await page('/webchat/chat', chatPost)).status).toBe(401)
+  })
+
+  it('answers /controlui from the owner in a direct message, without the model', async () => {
+    const { adapters } = await start(miniApp)
+    const telegram = adapters.get('telegram')!
+    expect(await say(telegram, '/controlui', OWNER_TELEGRAM_ID)).toBe(CONTROL_UI_REPLIES.open)
+  })
+
+  it('never lets a Mini App session use the owner route /control/browsers', async () => {
+    const { base } = await start(miniApp)
+    const page = browser(base)
+    const signed = await page('/webchat/access/telegram', { method: 'POST', body: JSON.stringify({ initData: telegramInitData(Number(OWNER_TELEGRAM_ID)) }) })
+    expect(signed.status).toBe(200)
+    expect((await page('/control/browsers')).status).toBe(401)
   })
 
   it('refuses to start with a Mini App URL that is not HTTPS', async () => {

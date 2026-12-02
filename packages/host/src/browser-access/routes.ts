@@ -53,7 +53,10 @@ export interface BrowserAccessPaths {
   readonly pair: string
   /** `POST`: the session, once the code is approved (200), still pending (202) or gone (410). */
   readonly claim: string
-  /** `POST {"initData": "..."}`: sign in as a Telegram Mini App. */
+  /**
+   * `POST {"initData": "...", "launchTicket"?: "..."}`: sign in as a Telegram Mini App. A
+   * `launchTicket` (from a launch button's URL fragment) must be spent for the signed user.
+   */
   readonly telegram: string
   /** `GET`: the Mini App's boot script. */
   readonly bootScript: string
@@ -272,15 +275,19 @@ export function createBrowserAccess(options: BrowserAccessOptions): BrowserAcces
     const text = await request.text()
     if (text.length > MAX_SIGN_IN_BYTES)
       return refusal(413, 'too_large', 'The sign-in body is too large.')
-    let initData: unknown
+    let body: { initData?: unknown; launchTicket?: unknown } | null
     try {
-      initData = (JSON.parse(text) as { initData?: unknown } | null)?.initData
+      body = JSON.parse(text) as typeof body
     } catch {
       return refusal(400, 'malformed', 'Expected a JSON body with "initData".')
     }
+    const initData = body?.initData
+    const launchTicket = body?.launchTicket
     if (typeof initData !== 'string')
       return refusal(400, 'malformed', 'Expected a JSON body with "initData".')
-    const result = await active.signIn(initData)
+    if (launchTicket !== undefined && typeof launchTicket !== 'string')
+      return refusal(400, 'malformed', '"launchTicket" must be a string when present.')
+    const result = await active.signIn(initData, launchTicket)
     if (result.ok) {
       return json(
         200,
@@ -293,6 +300,12 @@ export function createBrowserAccess(options: BrowserAccessOptions): BrowserAcces
         403,
         'not_owner',
         `Restricted to the owner. Add telegram:${result.userId ?? '?'} to the owner list to open the panel.`,
+      )
+    if (result.reason.startsWith('launch_ticket_'))
+      return refusal(
+        401,
+        result.reason,
+        'This launch link is used up or expired; ask the bot for a new one.',
       )
     return refusal(
       401,

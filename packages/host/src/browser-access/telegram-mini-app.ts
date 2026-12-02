@@ -1,4 +1,5 @@
 import { BrowserAccessError } from './errors.js'
+import type { MiniAppLaunchTickets } from './launch-tickets.js'
 import { positiveInteger } from './secrets.js'
 import type { BrowserSession, BrowserSessionStore } from './session-store.js'
 import {
@@ -20,6 +21,12 @@ export interface TelegramMiniAppSignInOptions {
   readonly maxAgeSeconds?: number
   /** How long a Mini App session lasts. Default: 12 hours. */
   readonly sessionTtlMs?: number
+  /**
+   * The tickets a bot command puts in a launch button's URL. A sign-in that carries a ticket is
+   * accepted only when this store spends it for the same user; one without a ticket (the menu
+   * button) is unaffected. Without a store, any ticket is refused as `launch_ticket_unknown`.
+   */
+  readonly launchTickets?: MiniAppLaunchTickets
   readonly now?: () => number
 }
 
@@ -32,20 +39,31 @@ export type MiniAppSignInResult =
     }
   | {
       readonly ok: false
-      readonly reason: TelegramInitDataRefusal | 'replayed' | 'not_owner'
+      readonly reason:
+        | TelegramInitDataRefusal
+        | 'replayed'
+        | 'not_owner'
+        | 'launch_ticket_unknown'
+        | 'launch_ticket_expired'
+        | 'launch_ticket_wrong_user'
       /** For `not_owner`: the numeric id to add to the owner list. Only ever from signed data. */
       readonly userId?: string
     }
 
 export interface TelegramMiniAppSignIn {
-  /** Exchange the Mini App's `initData` for a browser session, once per signed payload. */
-  signIn(initData: string): Promise<MiniAppSignInResult>
+  /**
+   * Exchange the Mini App's `initData` for a browser session, once per signed payload. With
+   * `launchTicket`, the ticket must also be spent for the signed user; it is checked only after the
+   * `initData` verifies, so a forged request never spends someone's ticket.
+   */
+  signIn(initData: string, launchTicket?: string): Promise<MiniAppSignInResult>
 }
 
 /**
  * Telegram Mini App sign-in: `initData` checked with `verifyTelegramInitData`, each signed payload
- * accepted once (a second use within its lifetime is `replayed`), the user mapped to an owner by
- * `isOwner`, and a `telegram` session issued in the same store paired browsers use.
+ * accepted once (a second use within its lifetime is `replayed`), a launch ticket spent when one is
+ * presented, the user mapped to an owner by `isOwner`, and a `telegram` session issued in the same
+ * store paired browsers use, with the same reach.
  */
 export function createTelegramMiniAppSignIn(
   options: TelegramMiniAppSignInOptions,
@@ -57,13 +75,17 @@ export function createTelegramMiniAppSignIn(
   // hash -> when it can no longer verify anyway; past that the entry is useless and dropped.
   const used = new Map<string, number>()
   return {
-    async signIn(initData) {
+    async signIn(initData, launchTicket) {
       const check = verifyTelegramInitData(initData, options.botToken, { maxAgeSeconds, now })
       if (!check.ok) return { ok: false, reason: check.reason }
       const { data } = check
       for (const [hash, until] of used) if (until <= now()) used.delete(hash)
       if (used.has(data.hash)) return { ok: false, reason: 'replayed' }
       used.set(data.hash, (data.authDate + maxAgeSeconds) * 1000 + 60_000)
+      if (launchTicket !== undefined) {
+        const spent = options.launchTickets?.consume(launchTicket, data.user.id) ?? 'unknown'
+        if (spent !== 'ok') return { ok: false, reason: `launch_ticket_${spent}` }
+      }
       if (!options.isOwner(data.user.id))
         return { ok: false, reason: 'not_owner', userId: data.user.id }
       const name = [data.user.firstName, data.user.lastName].filter(Boolean).join(' ')

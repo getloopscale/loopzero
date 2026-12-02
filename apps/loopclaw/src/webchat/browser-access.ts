@@ -7,7 +7,9 @@ import {
   type BrowserPairing,
   createBrowserAccess,
   createBrowserPairing,
+  createMiniAppLaunchTickets,
   createTelegramMiniAppSignIn,
+  type MiniAppLaunchTickets,
   openBrowserSessionStore,
   setTelegramMenuButton,
 } from 'loopzero-host/browser-access'
@@ -42,8 +44,18 @@ export interface LoopClawBrowserAccess {
   readonly access: BrowserAccess
   /** Present with `LOOPCLAW_BROWSER_PAIRING=on`: what `/pair <code>` and `loopclaw browsers approve` approve. */
   readonly pairing: BrowserPairing | undefined
-  /** Present with `LOOPCLAW_TELEGRAM_MINI_APP_URL`: where the menu button points and whose chats get it. */
-  readonly miniApp: { readonly url: string; readonly botToken: string; readonly ownerIds: readonly string[] } | undefined
+  /**
+   * Present with `LOOPCLAW_TELEGRAM_MINI_APP_URL`: where the menu button points, whose chats get it,
+   * and the one-use tickets `/controlui` binds a launch link to its sender with (OC-153).
+   */
+  readonly miniApp:
+    | {
+        readonly url: string
+        readonly botToken: string
+        readonly ownerIds: readonly string[]
+        readonly launchTickets: MiniAppLaunchTickets
+      }
+    | undefined
 }
 
 function pairingSwitch(env: Env): boolean {
@@ -107,7 +119,7 @@ export function openBrowserAccess(
     if (ownerIds.length === 0) {
       throw new LoopClawConfigError('LOOPCLAW_TELEGRAM_MINI_APP_URL needs a telegram:<user id> entry in LOOPCLAW_OWNERS', { variable: 'LOOPCLAW_OWNERS' })
     }
-    miniApp = { url, botToken, ownerIds }
+    miniApp = { url, botToken, ownerIds, launchTickets: createMiniAppLaunchTickets() }
   }
   let telegram
   try {
@@ -117,6 +129,7 @@ export function openBrowserAccess(
         : createTelegramMiniAppSignIn({
             botToken: miniApp.botToken,
             sessions,
+            launchTickets: miniApp.launchTickets,
             isOwner: (userId) => isPolicyOwner(policy, 'telegram', userId),
           })
   } catch (error) {
