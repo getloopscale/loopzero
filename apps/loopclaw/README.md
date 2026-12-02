@@ -15,12 +15,18 @@ From the npm registry (Node 22.16.0+ or 23.8.0+):
 npm i -g loopclaw
 ```
 
-From a checkout, it needs `git` and Node 22.16.0+ (on Node 22) or Node 23.8.0+, and network access to the npm registry. The script installs
+From a checkout, it needs `git` and network access to the npm registry. With no `node`, or one
+older than 22.16.0 (on Node 22) or 23.8.0, on Linux x86_64 or arm64 it downloads the Node release
+pinned in `node-release.sha256` from nodejs.org, refuses it unless its SHA-256 matches the pin, and
+installs it in `~/.local/share/loopclaw/node`; `LOOPCLAW_INSTALL_NODE=no` makes it stop instead. The script installs
 and builds LoopClaw and its workspace packages in the clone, then writes the launcher
 `~/.local/bin/loopclaw` (`LOOPCLAW_BIN_DIR` picks another directory). It says so when that
 directory is not on your `PATH`. With no `pnpm` installed, it puts corepack's `pnpm` in
 `~/.local/share/loopclaw/bin` for the build. It never writes into Node's global directory. Running
 it again rebuilds and rewrites the same launcher.
+
+Guides for particular hosts: [NVIDIA Jetson](docs/install/jetson.md) and
+[a Boat VM](docs/install/boat.md), as the host or as a worker.
 
 Then write the configuration and start:
 
@@ -37,7 +43,8 @@ never goes on the command line. The file is `~/.config/loopclaw/loopclaw.env` (m
 0700 directory), or `loopclaw-<profile>.env` with `LOOPCLAW_PROFILE`, or the path in
 `LOOPCLAW_CONFIG`. A variable set in the environment wins over the file. Onboarding checks every
 value the way the start does and writes nothing when one is refused. It keeps an existing file
-unless you pass `--force`.
+unless you pass `--force`. `--install-daemon` then runs `loopclaw daemon install` (below), so a
+headless machine is set up in one command.
 
 The configuration file can read other files with `include "<path>"` lines, for example to keep the
 model key in a file of its own. A relative path resolves against the directory of the file holding

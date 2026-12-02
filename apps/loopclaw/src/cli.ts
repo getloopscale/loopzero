@@ -108,7 +108,8 @@ const USAGE = `usage: loopclaw <command>
                             serve the /control agent over the Agent Client Protocol on stdio, for an editor such as Zed
   loopclaw onboard          write the configuration file, asking for each setting
       --yes --model <id> --api-key-env <NAME> --port <n> --owners <platform:id,...>
-      [--workspace <absolute dir>] [--force]
+      [--workspace <absolute dir>] [--force] [--install-daemon]
+                            --install-daemon: then install and start the login service, as daemon install does
   loopclaw daemon install   run LoopClaw as a login service, started now and at login:
                             a systemd user unit, a launchd agent or a Task Scheduler task
   loopclaw daemon uninstall stop and remove that service
@@ -473,8 +474,10 @@ const COMMANDS: Readonly<Record<string, Command>> = {
   // The ACP server is its own leaf entry beside `main.js`: stdin and stdout are the protocol, so the child inherits them.
   acp: (args, io) => startChild(args, io, join(dirname(io.entry), 'main-acp.js')),
   onboard: async (args, io) => {
-    await onboard(parseOnboard(args), io)
-    return 0
+    const options = parseOnboard(args)
+    await onboard(options, io)
+    // A refused onboarding has thrown above, so no service is installed for a file never written.
+    return options.installDaemon === true ? daemonInstall(io, io.runner) : 0
   },
   daemon,
   update: (args, io) => update(parseUpdate(args), io, io.runner),

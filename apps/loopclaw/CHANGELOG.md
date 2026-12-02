@@ -273,6 +273,9 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `loopclaw onboard --install-daemon` installs and starts the login service once the configuration is written, so a headless machine is set up in one command.
+- `install.sh` installs the Node release pinned in `node-release.sha256` (22.23.5, Linux x64 and arm64) when `node` is missing or too old, after checking the tarball against its pinned SHA-256; `LOOPCLAW_INSTALL_NODE=no` keeps the old refusal.
+- Install guides for an NVIDIA Jetson and for a Boat VM, as host or as worker.
 - Talk mode detects the wake phrase in the browser (`LOOPCLAW_TALK_WAKE_DETECTION=device`, the default when wake words are set) and sends no audio until it hears it; `loopclaw talk fetch-wake-model` fetches the model. Write the phrase as it is spoken (`hey loop zero`).
 - `/controlui` answers an owner on Telegram in a direct message with the way to open the panel as a Mini App, and a refusal names the requester's numeric id.
 - A knowledge explorer and timeline at `/control/knowledge` and `/webchat/knowledge`, Markdown pages per entity under `.loopclaw/knowledge/vault/`, and `LOOPCLAW_KNOWLEDGE_SCRIBE`, `LOOPCLAW_KNOWLEDGE_SCRIBE_RUNS_PER_DAY` and `LOOPCLAW_KNOWLEDGE_SCRIBE_CHARS_PER_DAY` to switch off and bound the scribe.

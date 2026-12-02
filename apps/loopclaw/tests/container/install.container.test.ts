@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 import { afterEach, describe, expect, it } from 'vitest'
 
+import { containerTarget } from './support/container-target.js'
 import { Docker, type DockerResult, parseTurn, TURN_CLIENT, waitUntil } from './support/docker.js'
 
 /**
@@ -13,8 +14,16 @@ import { Docker, type DockerResult, parseTurn, TURN_CLIENT, waitUntil } from './
  * runs the README's documented install command against a clone of this checkout, onboards, starts,
  * gets a real-model reply within 60 s, then updates on the dev channel and gets a second reply.
  * Runs only with LOOPCLAW_CONTAINER=1, where Docker and the model key are required, never skipped.
+ *
+ * OC-133: LOOPCLAW_CONTAINER_PLATFORM=linux/arm64 runs the same check in `ubuntu:22.04` on arm64
+ * (the JetPack 6 base), where `install.sh` installs its pinned Node. On an x86_64 host that needs
+ * an aarch64 binfmt handler; without one the check is skipped and the reason is printed.
  */
 const CONTAINER = process.env.LOOPCLAW_CONTAINER === '1'
+const TARGET = containerTarget(process.env.LOOPCLAW_CONTAINER_PLATFORM)
+// An emulated architecture runs the package install and build several times slower; the factor is a margin, not a measurement.
+const SLOWDOWN = TARGET.platform === undefined ? 1 : 4
+if (CONTAINER && TARGET.skipReason !== undefined) process.stdout.write(`[container] skipped: ${TARGET.skipReason}\n`)
 const APP_DIR = fileURLToPath(new URL('../..', import.meta.url))
 const REPO = join(APP_DIR, '..', '..')
 const USER = 'claw'
@@ -42,8 +51,10 @@ function documentedInstall(origin: string): string {
 }
 
 async function turn(startedAt: number): Promise<{ status: string; text: string; elapsedMs: number; error: string }> {
+  // The node install.sh installed, when the image had none, is not on PATH; the launcher names it.
+  const node = `"$(sed -n 's/^exec "\\([^"]*\\)" .*/\\1/p' "$HOME/.local/bin/loopclaw" | grep . || echo node)"`
   const result = await docker!.run(
-    ['exec', '-u', USER, '-w', `/home/${USER}/loopzero/apps/loopclaw`, name!, 'node', '--input-type=module', '-e', TURN_CLIENT, '8787', CONFIG, String(startedAt + 60_000)],
+    ['exec', '-u', USER, '-w', `/home/${USER}/loopzero/apps/loopclaw`, name!, 'bash', '-c', `exec ${node} --input-type=module -e "$0" "$@"`, TURN_CLIENT, '8787', CONFIG, String(startedAt + 60_000)],
     90_000,
   )
   const parsed = parseTurn(result)
@@ -82,14 +93,24 @@ afterEach(async () => {
   }
 }, 120_000)
 
-describe.skipIf(!CONTAINER)('a clean container installs LoopClaw from source', () => {
-  it('a clean container installs, onboards, replies within 60 s and updates', { timeout: 900_000 }, async () => {
+describe.skipIf(!CONTAINER || TARGET.skipReason !== undefined)(`a clean ${TARGET.platform ?? 'host-architecture'} container installs LoopClaw from source`, () => {
+  it('a clean container installs, onboards, replies within 60 s and updates', { timeout: 900_000 * SLOWDOWN }, async () => {
     if (!process.env.OPENROUTER_API_KEY) throw new Error('LOOPCLAW_CONTAINER=1 needs OPENROUTER_API_KEY')
     if (!process.env.LOOPCLAW_MODEL) throw new Error('LOOPCLAW_CONTAINER=1 needs LOOPCLAW_MODEL')
     docker = Docker.require()
     name = `loopclaw-check-${randomBytes(4).toString('hex')}`
-    const run = await docker.run(['run', '-d', '--name', name, '-v', `${REPO}:/src:ro`, '-e', 'OPENROUTER_API_KEY', '-e', 'LOOPCLAW_MODEL', 'node:22-bookworm', 'sleep', 'infinity'], 300_000)
+    const platform = TARGET.platform === undefined ? [] : ['--platform', TARGET.platform]
+    const run = await docker.run(['run', '-d', ...platform, '--name', name, '-v', `${REPO}:/src:ro`, '-e', 'OPENROUTER_API_KEY', '-e', 'LOOPCLAW_MODEL', TARGET.image, 'sleep', 'infinity'], 300_000)
     expect(run.code, run.stderr).toBe(0)
+    if (TARGET.machine !== undefined) {
+      const machine = await docker.run(['exec', name, 'uname', '-m'], 30_000)
+      expect(machine.stdout.trim()).toBe(TARGET.machine)
+    }
+    if (TARGET.prepareAsRoot !== undefined) {
+      const prepared = await docker.run(['exec', name, 'bash', '-c', TARGET.prepareAsRoot], 900_000)
+      report('prerequisites', prepared)
+      expect(prepared.code, prepared.stderr.slice(-2000)).toBe(0)
+    }
     expect((await docker.run(['exec', name, 'useradd', '-m', '-s', '/bin/bash', USER], 30_000)).code).toBe(0)
 
     // /src belongs to the runner's uid, and git refuses a repository another user owns.
@@ -108,7 +129,7 @@ describe.skipIf(!CONTAINER)('a clean container installs LoopClaw from source', (
     report('prepare origin', prepare)
     expect(prepare.code, prepare.stderr).toBe(0)
 
-    const install = await asUser(documentedInstall(origin), 600_000)
+    const install = await asUser(documentedInstall(origin), 600_000 * SLOWDOWN)
     report('install', install)
     expect(install.code, install.stderr.slice(-2000)).toBe(0)
 
@@ -130,7 +151,7 @@ describe.skipIf(!CONTAINER)('a clean container installs LoopClaw from source', (
     )
     report('push to develop', push)
     expect(push.code, push.stderr).toBe(0)
-    const update = await asUser('loopclaw update --channel dev', 600_000)
+    const update = await asUser('loopclaw update --channel dev', 600_000 * SLOWDOWN)
     report('update', update)
     expect(update.code, update.stderr.slice(-2000)).toBe(0)
     expect(update.stdout).toMatch(/^updated /m)

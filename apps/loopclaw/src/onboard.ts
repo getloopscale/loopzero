@@ -26,6 +26,8 @@ export interface OnboardOptions {
   readonly port?: string
   readonly owners?: string
   readonly workspace?: string
+  /** `--install-daemon` (OC-133): once the file is written, install and start the login service. */
+  readonly installDaemon?: boolean
 }
 
 /** A terminal's input: readline needs a stream, the key prompt needs raw mode. */

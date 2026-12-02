@@ -23,6 +23,7 @@ export function parseOnboard(args: readonly string[]): OnboardOptions {
         port: { type: 'string' },
         owners: { type: 'string' },
         workspace: { type: 'string' },
+        'install-daemon': { type: 'boolean' },
       },
     }))
   } catch (error) {
@@ -31,6 +32,7 @@ export function parseOnboard(args: readonly string[]): OnboardOptions {
   return {
     yes: values.yes === true,
     force: values.force === true,
+    installDaemon: values['install-daemon'] === true,
     model: values.model,
     apiKeyEnv: values['api-key-env'],
     port: values.port,

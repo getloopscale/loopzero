@@ -1,7 +1,7 @@
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ESLint } from 'eslint'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 
 // The app's own ESLint config, resolved the way `pnpm --filter loopclaw exec eslint` resolves it.
 // Until B-664 it ignored `src/**` and `tests/**`, and the root config ignores `apps/**`, so no
@@ -10,6 +10,12 @@ const appRoot = join(dirname(fileURLToPath(import.meta.url)), '..')
 const eslint = new ESLint({ cwd: appRoot })
 
 describe('the loopclaw ESLint config', () => {
+  // The first query loads the config and its plugins: 3.3 to 5.1 s alone on 2026-12-02, past the 5 s
+  // test limit on a loaded machine. Loading it here keeps that cost out of the cases below.
+  beforeAll(async () => {
+    await eslint.calculateConfigForFile(join(appRoot, 'src/composition.ts'))
+  }, 60_000)
+
   it('does not ignore a test file', async () => {
     expect(await eslint.isPathIgnored(join(appRoot, 'tests/owner-policy-hook.test.ts'))).toBe(false)
   })

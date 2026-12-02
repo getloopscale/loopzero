@@ -1043,7 +1043,7 @@
   {
     "id": "OC-121",
     "status": "open",
-    "note": "Shipped on 2026-12-02: typed Markdown pages per entity with each claim's kind (fact, preference, decision, event), excerpt and source, committed with the store in the vault's own Git repository; a background scribe bounded by runs and characters per day with an off switch, framing conversation text as untrusted; a read-only explorer and timeline at /control/knowledge and /webchat/knowledge. Proven live by apps/loopclaw/tests/live/knowledge-vault.live.test.ts with gemini-2.5-flash-lite and claude-sonnet-4.5. Open because: the Markdown is a projection of the JSON store, so a hand edit to a page does not flow back; no extensible ontology, typed relations, merge or withdraw, full-text search or automatic recall; 6 knowledge tools against OpenClaw's 82; one scribe (learning from chats), none for mail, Slack or meeting notes; belief claims are missing."
+    "note": "Shipped on 2026-12-02: typed Markdown pages per entity with each claim's kind (fact, preference, decision, event), excerpt and source, committed with the store in the vault's own Git repository; a background scribe bounded by runs and characters per day with an off switch, framing conversation text as untrusted; a read-only explorer and timeline at /control/knowledge and /webchat/knowledge. Proven live by apps/loopclaw/tests/live/knowledge-vault.live.test.ts with gemini-2.5-flash-lite and claude-sonnet-4.5. Open because: the Markdown is a projection of the JSON store, so a hand edit to a page does not flow back; no extensible ontology, typed relations, merge or withdraw, full-text search or automatic recall; 6 knowledge tools against OpenClaw's 41 (its manifest lists each name twice, in contracts.tools and toolMetadata; counted on main f7694c3d17, 2026-12-02); one scribe (learning from chats), none for mail, Slack or meeting notes; belief claims are missing."
   },
   {
     "id": "OC-122",
@@ -1129,7 +1129,8 @@
   },
   {
     "id": "OC-133",
-    "status": "open"
+    "status": "open",
+    "note": "Built on 2026-12-02: the linux-arm64 install path. install.sh installs a pinned, SHA-256-verified Node; `loopclaw onboard --install-daemon` sets up the systemd user unit; guides at `apps/loopclaw/docs/install/jetson.md` and `boat.md`; the aarch64 seccomp program is in loopzero-sdk c9426900b, not yet in a published release. Open because no command in either guide has run on arm64. Missing: the container check with `LOOPCLAW_CONTAINER_PLATFORM=linux/arm64` (`apps/loopclaw/tests/container/install.container.test.ts`, \"a clean container installs, onboards, replies within 60 s and updates\" under the describe for linux/arm64), which needs an aarch64 binfmt handler or an arm64 host; a run on Jetson hardware; a run on a Boat VM, which needs an account and a paid plan for `--no-auto-stop`; a loopzero-sdk release with the aarch64 filter; a framework provider that creates and releases worker machines (designed, not built)."
   },
   {
     "id": "OC-134",
