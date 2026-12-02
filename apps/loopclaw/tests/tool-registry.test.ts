@@ -68,9 +68,9 @@ describe('CONTROL_TOOL_NAMES', () => {
       run: () => Promise.reject(new Error('not used')),
       deliver: () => Promise.reject(new Error('not used')),
     })
-    // `deep_research` and the six knowledge tools, through the same list, with their settings on.
+    // `deep_research` and the knowledge tools, through the same list, with their settings (and recall) on.
     const research = deepResearchTools({ search: () => Promise.resolve([]), readSource: () => Promise.reject(new Error('not used')) }, () => Promise.reject(new Error('not used')), () => undefined)
-    const knowledge = knowledgeTools(readKnowledgeSettings({ LOOPCLAW_KNOWLEDGE: 'on' }, tempWorkspace()))
+    const knowledge = knowledgeTools(readKnowledgeSettings({ LOOPCLAW_KNOWLEDGE: 'on', LOOPCLAW_KNOWLEDGE_RECALL: 'on' }, tempWorkspace()))
     // The four research job tools, as a `/control` agent gets them.
     const jobs = openResearchJobs({ search: () => Promise.resolve([]), readSource: () => Promise.reject(new Error('not used')) }, () => Promise.reject(new Error('not used')), tempWorkspace(), () => Promise.reject(new Error('not used')), () => undefined)
     const researchJobs = researchJobTools(jobs, { platforms: ['telegram', 'inbox'] })

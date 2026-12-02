@@ -1,0 +1,82 @@
+{
+  "name": "loopzero-remote",
+  "version": "0.1.0",
+  "description": "Identity-based remote access for LoopZero apps: signed invites, members, headless node enrollment and a private tunnel over iroh that reaches an instance by its key, without an open port or a hosted service.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/getloopscale/loopzero.git",
+    "directory": "packages/remote"
+  },
+  "homepage": "https://github.com/getloopscale/loopzero/tree/main/packages/remote#readme",
+  "bugs": {
+    "url": "https://github.com/getloopscale/loopzero/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "loopzero-remote": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./iroh": {
+      "types": "./dist/iroh/index.d.ts",
+      "import": "./dist/iroh/index.js"
+    },
+    "./join": {
+      "types": "./dist/join/index.d.ts",
+      "import": "./dist/join/index.js"
+    },
+    "./relay": {
+      "types": "./dist/relay/index.d.ts",
+      "import": "./dist/relay/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "node ../../scripts/check-pack-no-workspace.mjs ."
+  },
+  "peerDependencies": {
+    "@number0/iroh": "1.2.0"
+  },
+  "peerDependenciesMeta": {
+    "@number0/iroh": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@number0/iroh": "1.2.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  },
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "keywords": [
+    "loopzero",
+    "remote-access",
+    "iroh",
+    "invites",
+    "pairing",
+    "tunnel"
+  ]
+}

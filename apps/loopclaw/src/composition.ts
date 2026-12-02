@@ -157,7 +157,7 @@ import type { ToolDeps, ToolSettings } from './tools/tool-settings.js'
 import { toolSettingsForProject } from './tools/tool-settings.js'
 import { openSessionFeatures, readSessionFeatureSettings, type SessionFeatures } from './sessions/session-features.js'
 import { knowledgeFirst, withKnowledgeExplorer } from './tools/knowledge-explorer.js'
-import { knowledgeScribe, knowledgeTools, readKnowledgeSettings, scribeTurns } from './tools/knowledge-settings.js'
+import { knowledgeRecallPlugins, knowledgeScribe, knowledgeTools, readKnowledgeSettings, scribeTurns } from './tools/knowledge-settings.js'
 import { autoReviewTools } from './tools/auto-review-tool.js'
 import { deepResearchTools, openResearchJobs, readDeepResearchSettings, researchJobTools } from './tools/research-settings.js'
 import { type ResearchJobs, SCHEDULE_INBOX_PLATFORM } from 'loopzero-agents/tools'
@@ -184,6 +184,7 @@ import { createWebchatTalk, readTalkSettings, WEBCHAT_TALK_PATH } from './voice/
 import { readFastModel } from './agent/fast-model.js'
 import { readLoopPacing } from './scheduler/loop-pacing.js'
 import { type LoopClawSessionShare, openLoopClawSessionShare, readSessionShareSettings, sessionShareFirst } from './sessions/session-share.js'
+import { remoteAccessFor, remoteFirst, startRemoteAccess } from './remote/remote-access.js'
 
 export {
   createContainer,
@@ -278,6 +279,8 @@ export interface LoopClawOptions {
   readonly ownerChatTools?: ChatSessionsOptions['ownerChatTools']
   /** Wraps an owner's direct-chat agent: the knowledge extractor after each turn (OC-121). */
   readonly ownerChatAgent?: ChatSessionsOptions['ownerChatAgent']
+  /** Plugins only an owner's direct chat runs: recall from the knowledge store (OC-121). */
+  readonly ownerChatPlugins?: ChatSessionsOptions['ownerChatPlugins']
   /** The in-process synthetic platform (`LOOPCLAW_SYNTHETIC_CHANNEL=on`, OC-161), started with the others. */
   readonly syntheticChannel?: SyntheticChannel
   /** More synthetic platforms, one per labelled account (`LOOPCLAW_SYNTHETIC_CHANNEL__<ACCOUNT>=on`, OC-81), by account. */
@@ -1223,6 +1226,8 @@ async function startComposed(
       () => shared.browser?.close(),
     )
     host.service('portals', () => undefined, () => portals?.service.closeAll())
+    // Recall from the knowledge store reaches only the owner's direct chats (LOOPCLAW_KNOWLEDGE_RECALL=on).
+    const recallPlugins = knowledgeRecallPlugins(knowledge, stderr)
     const app = host.service(
       'app',
       () =>
@@ -1243,6 +1248,7 @@ async function startComposed(
             ? {}
             : { ownerChatTools: (event) => researchJobTools(researchJobs, { chat: { platform: event.platform, channelId: event.channel.id } }) }),
           ...(learnFromTurns === undefined ? {} : { ownerChatAgent: (agent, key) => learnFromTurns(agent, key) }),
+          ...(recallPlugins.length === 0 ? {} : { ownerChatPlugins: () => recallPlugins }),
           ...(syntheticChannel === undefined ? {} : { syntheticChannel }),
           ...(syntheticAccounts.size === 0 ? {} : { syntheticAccounts }),
           ...(workerHub === undefined ? {} : { workerHub }),
@@ -1382,6 +1388,8 @@ async function startComposed(
 
     const { withAgent } = createContainer<TurnAgent>({ factory: buildControlAgent })
     const devices = devicePairingFor(policy.stateDir, settings.controlToken, stderr)
+    // OC-127/OC-128: the tunnel in front of this listener, when LOOPCLAW_REMOTE=on.
+    const remoteAccess = remoteAccessFor({ env: options.env, stateDir: policy.stateDir, token: settings.controlToken, devices, tools, agentFactory: options.agentFactory, secrets: secretValues, model: settings.model, behindProxy: trustedProxy !== undefined, write: stderr })
     // A chat completion is a chat surface: its agent is a chat agent, holding no tool (B-382), so
     // `/tools/invoke` is the only way to the `/control` set, built by the same call as that agent's.
     const chatAgents = createContainer<TurnAgent>({
@@ -1449,7 +1457,7 @@ async function startComposed(
           browserAccess,
         ), portals, browserAccess?.access, settings.controlToken), knowledge, scribe, browserAccess?.access, settings.controlToken),
         devices,
-        knowledgeFirst(settings.controlToken, knowledge, scribe, browsersFirst(settings.controlToken, browserAccess?.access, portalsFirst(settings.controlToken, portals, rpcFirst(settings.controlToken, devices, sessionShareFirst(sessionShare, qaAndAdmin))))),
+        remoteFirst(remoteAccess, knowledgeFirst(settings.controlToken, knowledge, scribe, browsersFirst(settings.controlToken, browserAccess?.access, portalsFirst(settings.controlToken, portals, rpcFirst(settings.controlToken, devices, sessionShareFirst(sessionShare, qaAndAdmin)))))),
         a2a.token === undefined
           ? undefined
           : a2aRoute({
@@ -1469,19 +1477,13 @@ async function startComposed(
       ...(settings.controlToken === undefined
         ? {}
         : {
-            control: controlOptions(
-              settings.controlToken,
-              withAgent,
-              buildControlAgent,
-              stderr,
-              secretValues,
-              devices,
-              settings.model,
-              workerHub,
-            ),
+            control: {
+              ...controlOptions(settings.controlToken, withAgent, buildControlAgent, stderr, secretValues, devices, settings.model, workerHub),
+              ...(remoteAccess === undefined ? {} : { deviceTurns: remoteAccess.turnsForDevice }),
+            },
           }),
     })
-    handle = await serving
+    handle = await startRemoteAccess(remoteAccess, await serving)
   } catch (error) {
     // A service that did not start (a database that is down) or a listener that never bound (a busy
     // port, an address the host lacks): the host stops what started and the entry exits 1.

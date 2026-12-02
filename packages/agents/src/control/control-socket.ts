@@ -46,7 +46,18 @@ export interface SocketVerdict {
    * (`workers`); a revoked device's socket closes, and the worker turns it ran fail as revoked.
    */
   device?: WorkerDevice
+  /**
+   * The turns this socket runs, in place of the attachment's `runTurn` and `sessions`. A runner of
+   * its own takes every chat on the socket, and a frame naming a shared session is `forbidden`
+   * (a guest whose tools run elsewhere). `'none'` refuses every chat (a node that only works).
+   */
+  turns?: SocketTurns
 }
+
+/** A socket's own turns: a runner, or `'none'` for a socket that may not chat. */
+export type SocketTurns =
+  | 'none'
+  | ((message: string, emit: (e: AgentStreamEvent) => void) => Promise<SocketOutcome>)
 
 export interface ControlSocketOptions {
   /** The upgrade path. Default '/control'. */
@@ -181,6 +192,7 @@ export function attachControlSocket(
     isOwner: boolean,
     device: WorkerDevice | undefined,
     revocation: { revoked: boolean },
+    ownTurns: SocketTurns | undefined,
   ): void {
     const owner = {}
     /** This socket's worker link, made on its first worker frame. */
@@ -212,12 +224,13 @@ export function attachControlSocket(
       const emit = (event: AgentStreamEvent): void => {
         send({ type: 'event', event, ...(session === undefined ? {} : { session }) })
       }
-      if (session !== undefined || runTurn === undefined) {
+      const runner = typeof ownTurns === 'function' ? ownTurns : runTurn
+      if (typeof ownTurns !== 'function' && (session !== undefined || runner === undefined)) {
         return sessions!.run(session ?? privateSession, message, emit, owner)
       }
       // `runTurn` is a port: one that throws still ends the turn and frees the socket.
       try {
-        return await runTurn(message, emit)
+        return await runner!(message, emit)
       } catch (error) {
         return { ok: false, code: 'turn_failed', reason: describeError(error) }
       }
@@ -239,12 +252,26 @@ export function attachControlSocket(
     }
 
     function control(frame: ReturnType<typeof parseControlFrame>): void {
+      // A socket with turns of its own never reaches the shared sessions, and one with none never chats.
+      if (
+        frame !== undefined &&
+        ownTurns !== undefined &&
+        (ownTurns === 'none' || frame.session !== undefined || frame.type !== 'chat')
+      ) {
+        send({ type: 'error', code: 'forbidden' })
+        return
+      }
       if (frame === undefined || (frame.session !== undefined && sessions === undefined)) {
         send({ type: 'error', code: 'bad_frame' })
         return
       }
       if (frame.type === 'chat') {
-        if (frame.session === undefined && sessions === undefined && runTurn === undefined) {
+        if (
+          frame.session === undefined &&
+          sessions === undefined &&
+          runTurn === undefined &&
+          ownTurns === undefined
+        ) {
           send({ type: 'error', code: 'bad_frame' })
           return
         }
@@ -333,7 +360,8 @@ export function attachControlSocket(
         if (typeof stop === 'function') ws.on('close', stop)
       }
       const device = typeof verdict === 'object' ? verdict.device : undefined
-      serve(ws, typeof verdict !== 'object' || verdict.owner !== false, device, revocation)
+      const turns = typeof verdict === 'object' ? verdict.turns : undefined
+      serve(ws, typeof verdict !== 'object' || verdict.owner !== false, device, revocation, turns)
     })
   }
 

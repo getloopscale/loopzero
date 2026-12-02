@@ -11,7 +11,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-2146 export(s) across 35 entry point(s).
+2197 export(s) across 35 entry point(s).
 
 Measured against `loopzero-sdk@0.1.2`.
 
@@ -888,6 +888,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `SessionTurnRunnerOptions` | type |
 | `SocketOutcome` | type |
 | `SocketSessions` | type |
+| `SocketTurns` | type |
 | `SocketVerdict` | type |
 | `TimelineSessionTurnOptions` | type |
 | `WorkerDevice` | type |
@@ -1427,6 +1428,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | Symbol | Kind |
 |---|---|
 | `agentRunPort` | value |
+| `assertionOriginOf` | value |
 | `assistantSkills` | value |
 | `AUTOREVIEW_TOOL` | value |
 | `AutoReviewError` | value |
@@ -1460,6 +1462,8 @@ Measured against `loopzero-sdk@0.1.2`.
 | `createJobStore` | value |
 | `createKnowledgeCheckpoints` | value |
 | `createKnowledgeExtractor` | value |
+| `createKnowledgeIndex` | value |
+| `createKnowledgeRecallPlugin` | value |
 | `createKnowledgeScribe` | value |
 | `createKnowledgeStore` | value |
 | `createKnowledgeTools` | value |
@@ -1505,6 +1509,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `DEFAULT_MAX_TEXT_CHARS` | value |
 | `DEFAULT_RESEARCH_BUDGET` | value |
 | `DEFAULT_TOOL_GUIDANCE` | value |
+| `defaultKnowledgeOntology` | value |
 | `DelegateToolConfigError` | value |
 | `deliveryText` | value |
 | `denyCatastrophicCommands` | value |
@@ -1524,9 +1529,16 @@ Measured against `loopzero-sdk@0.1.2`.
 | `jobAgentRunPort` | value |
 | `JobCopyError` | value |
 | `JobCopyUnsupportedError` | value |
+| `KNOWLEDGE_ASSERTION_ORIGINS` | value |
 | `KNOWLEDGE_CLAIM_KINDS` | value |
+| `KNOWLEDGE_CONFLICTS_DIRECTORY` | value |
 | `KNOWLEDGE_ENTITY_KINDS` | value |
+| `KNOWLEDGE_INDEX_FILE` | value |
+| `KNOWLEDGE_ONTOLOGY_FILE` | value |
+| `KNOWLEDGE_ONTOLOGY_FORMAT` | value |
 | `KNOWLEDGE_PAGE_FORMAT` | value |
+| `KNOWLEDGE_RECALL_HEADER` | value |
+| `KNOWLEDGE_RECORD_KINDS` | value |
 | `KNOWLEDGE_TOOL_NAMES` | value |
 | `KNOWLEDGE_VAULT_DIRECTORY` | value |
 | `KNOWLEDGE_VAULT_KIND_DIRECTORIES` | value |
@@ -1536,12 +1548,18 @@ Measured against `loopzero-sdk@0.1.2`.
 | `KnowledgeExtractionError` | value |
 | `KnowledgeInputError` | value |
 | `KnowledgeNotFoundError` | value |
+| `KnowledgeOntologyError` | value |
+| `knowledgeRecallContext` | value |
 | `knowledgeRoutes` | value |
 | `KnowledgeScribeConfigError` | value |
+| `KnowledgeSearchUnavailableError` | value |
+| `knowledgeStandingIndex` | value |
 | `KnowledgeStoreError` | value |
+| `KnowledgeVaultConflictError` | value |
 | `knowledgeVaultPath` | value |
 | `learnPrompt` | value |
 | `listResearchJobs` | value |
+| `loadKnowledgeOntology` | value |
 | `MAX_BLOBSTER_DESIGN_CHARS` | value |
 | `mergeSkillLibraryFiles` | value |
 | `MIN_SCHEDULE_INTERVAL_MS` | value |
@@ -1549,6 +1567,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `NEXT_RUN_TOKEN` | value |
 | `parseAutoReviewRequest` | value |
 | `parseBlobsterDesign` | value |
+| `parseKnowledgeOntology` | value |
 | `parseScheduleDuration` | value |
 | `parseScheduleSpec` | value |
 | `readImageFile` | value |
@@ -1633,6 +1652,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `CreateInteractiveShellToolOptions` | type |
 | `CreateKnowledgeCheckpointsOptions` | type |
 | `CreateKnowledgeExtractorOptions` | type |
+| `CreateKnowledgeIndexOptions` | type |
 | `CreateKnowledgeScribeOptions` | type |
 | `CreateKnowledgeStoreOptions` | type |
 | `CreateKnowledgeToolsOptions` | type |
@@ -1672,33 +1692,58 @@ Measured against `loopzero-sdk@0.1.2`.
 | `ImageGenerateResult` | type |
 | `JobAgentRunPortOptions` | type |
 | `JobStore` | type |
+| `KnowledgeAssertionOrigin` | type |
 | `KnowledgeCheckpoint` | type |
 | `KnowledgeCheckpoints` | type |
 | `KnowledgeClaimKind` | type |
 | `KnowledgeCommitment` | type |
+| `KnowledgeConnection` | type |
 | `KnowledgeEntity` | type |
 | `KnowledgeEntityKind` | type |
+| `KnowledgeEntityTypeDefinition` | type |
 | `KnowledgeExtractionInput` | type |
 | `KnowledgeExtractionResult` | type |
 | `KnowledgeExtractor` | type |
 | `KnowledgeFact` | type |
+| `KnowledgeFieldDefinition` | type |
+| `KnowledgeFieldValue` | type |
 | `KnowledgeGenerate` | type |
+| `KnowledgeIndex` | type |
+| `KnowledgeOntology` | type |
+| `KnowledgePin` | type |
+| `KnowledgeRecall` | type |
+| `KnowledgeRecallAudience` | type |
+| `KnowledgeRecallDiagnostic` | type |
+| `KnowledgeRecallGate` | type |
+| `KnowledgeRecallOptions` | type |
+| `KnowledgeRecordKind` | type |
+| `KnowledgeRecordVersion` | type |
+| `KnowledgeRelationship` | type |
+| `KnowledgeRelationshipDefinition` | type |
 | `KnowledgeRouteHandler` | type |
 | `KnowledgeRoutesOptions` | type |
 | `KnowledgeScribe` | type |
 | `KnowledgeScribeStatus` | type |
+| `KnowledgeSearchHit` | type |
+| `KnowledgeSearchOptions` | type |
+| `KnowledgeSearchResult` | type |
 | `KnowledgeSource` | type |
 | `KnowledgeStore` | type |
 | `KnowledgeTimeline` | type |
 | `KnowledgeTimelineEntry` | type |
 | `KnowledgeToolContext` | type |
+| `KnowledgeVaultConflict` | type |
+| `KnowledgeVaultConflictItem` | type |
 | `LlmTaskGenerate` | type |
+| `MergeInput` | type |
+| `MergeResult` | type |
 | `NextRunChoice` | type |
 | `OpenCommitmentFilter` | type |
 | `PacedDelay` | type |
 | `ParseScheduleSpecOptions` | type |
 | `PdfTextExtractor` | type |
 | `PersonalSkillLibrary` | type |
+| `PinInput` | type |
 | `PlanModeTool` | type |
 | `PlanModeToolOptions` | type |
 | `PlanModeToolWithStore` | type |
@@ -1709,7 +1754,9 @@ Measured against `loopzero-sdk@0.1.2`.
 | `RecordCommitmentInput` | type |
 | `RecordedCommitment` | type |
 | `RecordedFact` | type |
+| `RecordedRelationship` | type |
 | `RecordFactInput` | type |
+| `RecordRelationshipInput` | type |
 | `RenderedBlobster` | type |
 | `RepoMapOptions` | type |
 | `ResearchBudget` | type |
@@ -1757,6 +1804,9 @@ Measured against `loopzero-sdk@0.1.2`.
 | `SkillLibraryReceipt` | type |
 | `SkillShelf` | type |
 | `SkillState` | type |
+| `SqliteDatabase` | type |
+| `SqliteDriver` | type |
+| `SqliteStatement` | type |
 | `SqlPool` | type |
 | `SynthesizedAudio` | type |
 | `TaskRegistry` | type |
@@ -1770,6 +1820,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `TruncationMode` | type |
 | `TruncationOptions` | type |
 | `TruncationResult` | type |
+| `VaultReconcileReport` | type |
 | `VitestSummary` | type |
 | `WebSearchCallback` | type |
 | `WebSearchProvider` | type |

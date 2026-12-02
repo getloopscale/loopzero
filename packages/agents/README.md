@@ -867,9 +867,10 @@ which is a worse failure than never having documented it.
   Those are the SDK's, and a PR that adds one here is rejected on sight.
 - It does **not** depend on the `loopzero` web framework. The dependency runs the other way.
 - Web Standards over Node APIs inside `src/` — `Request`/`Response`, `fetch`, `crypto.randomUUID`.
-  Three `node:crypto` imports remain and each is measured rather than overlooked: `createHash` in
-  `packages/agents/src/hooks/hook-fingerprint.ts`, because the Web equivalent is async and this
-  function is not, `randomBytes` in `packages/agents/src/hooks/hook-spec.ts`, where
+  Five `node:crypto` imports remain and each is measured rather than overlooked: `createHash` in
+  `packages/agents/src/hooks/hook-fingerprint.ts`, `packages/agents/src/knowledge/knowledge-ontology.ts`
+  and `packages/agents/src/knowledge/knowledge-vault.ts`, because the Web equivalent is async and
+  these functions are not, `randomBytes` in `packages/agents/src/hooks/hook-spec.ts`, where
   `getRandomValues` would buy conformance at the cost of a hand-written hex conversion, and
   `timingSafeEqual` in `packages/agents/src/control/device-pairing.ts`, which compares a pairing
   credential in constant time and has no Web equivalent. Another

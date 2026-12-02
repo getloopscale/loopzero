@@ -34,6 +34,7 @@ export default defineConfig({
     'team-reports/index': 'src/team-reports/index.ts',
     'reply-output/index': 'src/reply-output/index.ts',
     'event-bridge/index': 'src/event-bridge/index.ts',
+    'remote-access/index': 'src/remote-access/index.ts',
     service: 'src/service-entry.ts',
   },
   format: ['esm'],

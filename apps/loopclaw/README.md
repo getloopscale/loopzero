@@ -170,7 +170,8 @@ so a file kept outside the repository and sourced from your shell profile is als
 | `LOOPCLAW_FAST_MODEL`                      | The model `/fast` switches a chat to. Same provider as `LOOPCLAW_MODEL`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `LOOPCLAW_LOOP_PACING_MIN`                 | The shortest delay a self-paced `/loop` may pick, from `1s` to `1h`; `1m` when unset.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `LOOPCLAW_DEEP_RESEARCH`                   | `on` gives `/control` agents `deep_research`, a report where each sentence cites a passage of a page it read, and gives them and an owner's direct chat `deep_research_start`, `deep_research_status`, `deep_research_result` and `deep_research_cancel`. A job runs in the background, reads web pages and PDFs, is kept under `<workspace>/.loopclaw/research/`, resumes after a restart and sends its report to the chat that asked. `loopclaw research list \| show <id>` reads the jobs. Needs web search configured.                                                                                                                                                                                                                                             |
-| `LOOPCLAW_KNOWLEDGE`                       | `on` gives `/control` agents the six `knowledge_*` tools over `<workspace>/.loopclaw/knowledge/knowledge.json`: facts and commitments about people, each with its source. It also learns the facts and commitments an owner states in a direct chat, and commits every change to a Git repository in that directory (needs `git` on `PATH`; a failed commit keeps the change). `loopclaw knowledge timeline <entity> \| checkpoints \| restore <commit>` reads and restores it. Each entity is also a Markdown page under `vault/`, with every claim's kind, excerpt and source. `/control/knowledge` (control token) and `/webchat/knowledge` (a paired browser) show a read-only explorer and timeline.                                                                                                                                                                                                                                                                                        |
+| `LOOPCLAW_KNOWLEDGE` | `on` gives `/control` agents the `knowledge_*` tools over `<workspace>/.loopclaw/knowledge/knowledge.json`: facts, beliefs, commitments and typed relations about people and other entities, each with its source; withdraw, merge and unmerge; history and the ontology (`vault/ontology.yaml`, or the default one). It also learns the facts and commitments an owner states in a direct chat, and commits every change to a Git repository in that directory (needs `git` on `PATH`; a failed commit keeps the change). `loopclaw knowledge timeline <entity> \| checkpoints \| restore <commit>` reads and restores it. Each entity is also a Markdown page under `vault/`; a hand edit of a page is read back into the store before the next change, and a page that conflicts with the store is left alone and copied to `vault/.conflicts/`. `/control/knowledge` (control token) and `/webchat/knowledge` (a paired browser) show a read-only explorer and timeline. |
+| `LOOPCLAW_KNOWLEDGE_RECALL` | `on` (with `LOOPCLAW_KNOWLEDGE=on`) opens a full-text index beside the store (`knowledge.index.sqlite`, rebuilt from it; needs the optional dependency `better-sqlite3`, or the start is refused), adds `knowledge_search`, and recalls matching records into the owner's direct chats: only what the owner stated or a conversation sourced, never the agent's own inferences, framed as reference and never kept in the session's history. Nothing is recalled in group chats. `LOOPCLAW_KNOWLEDGE_RECALL_ITEMS` (6), `LOOPCLAW_KNOWLEDGE_RECALL_CHARS` (1500) and `LOOPCLAW_KNOWLEDGE_RECALL_TIMEOUT_MS` (200) bound one turn's recall; past the timeout the turn goes on without it. |
 | `LOOPCLAW_KNOWLEDGE_SCRIBE` | `off` stops the background scribe that learns from chats; `on` by default when `LOOPCLAW_KNOWLEDGE` is on. `LOOPCLAW_KNOWLEDGE_SCRIBE_RUNS_PER_DAY` (default 200) and `LOOPCLAW_KNOWLEDGE_SCRIBE_CHARS_PER_DAY` (default 2000000) bound what it spends. |
 | `LOOPCLAW_DATABASE`                        | `sqlite` (default, same as `files`) or a `postgres://user:password@host:port/db` URL (a secret ref works). With a URL the scheduled jobs (the store with a schema) are rows in the `loopclaw_schedules` table instead of `.loopclaw/schedules.json`, and survive a restart; sessions, memory and the rest stay in files and SQLite. The start fails if the database cannot be reached, with no fallback to the files. Needs the `pg` package installed beside loopclaw. `loopclaw state port --to <postgres url> [--force]` copies the existing jobs across (it refuses a target that already holds rows unless `--force`, prints the rows copied per store, and never deletes the source). Stop the instance first: a job written while the port runs can be missed). |
 | `LOOPCLAW_MEMORY_BACKEND`                  | `builtin` (default), `loopmem`, `mem0`, `honcho`, `supermemory` or `sdk-memory`. `loopmem` keeps memory on a [LoopMem](https://github.com/getloopscale/loop-mem) server you run: `LOOPMEM_URL` is its address and `LOOPMEM_API_KEY` its key, when it has one. Each saved fact is mirrored to the server and recalled from it when a session opens, so an instance on empty directories still remembers. The hosted three do the same against their service (key in `MEM0_API_KEY`, `HONCHO_API_KEY` or `SUPERMEMORY_API_KEY`; install `loopzero-memory-<name>` and its peer SDK). `sdk-memory` gives agents `loopzero-sdk-memory`'s provider. The built-in store stays the fallback.                                                                                   |
@@ -1130,6 +1131,50 @@ The live check runs a real `sshd` of its own from a temp directory, never the ho
 set -a; . ~/.config/loopclaw/dev.env; set +a
 LOOPCLAW_LIVE=1 pnpm --filter loopclaw exec vitest run tests/live/remote-access.live.test.ts
 ```
+
+## Remote access by invite
+
+`LOOPCLAW_REMOTE=on` lets a device reach the instance by its key instead of its address: no open
+port, no shared LAN, no VPN and no SSH. The connection is an [iroh](https://iroh.computer) tunnel,
+encrypted end to end, that crosses NAT directly or through a relay. It needs `LOOPCLAW_STATE_DIR`
+(the instance's identity lives there) and `LOOPCLAW_CONTROL_TOKEN` (the owner approves devices with
+it), and a relay in `LOOPCLAW_REMOTE_RELAY`:
+
+- your own relay's URL, the production choice: `npx loopzero-remote relay fetch` downloads
+  `iroh-relay` 1.5.0 and checks its SHA-256, and `npx loopzero-remote relay run` starts it. A plain
+  `http://` URL also needs `LOOPCLAW_REMOTE_RELAY_ALLOW_HTTP=on`;
+- `n0-public`, the public relays of n0, the company behind iroh: a third party, rate-limited and with
+  no SLA, so LoopClaw prints a warning at start. Use it to try the feature.
+
+With no relay set, the instance refuses to start and names both choices. The relay sees addresses
+and timing, never the content.
+
+On the instance, the owner runs `loopclaw id init` once, which prints a recovery kit (keep it
+offline; it is shown once and never stored), then issues an invite:
+
+```bash
+loopclaw id invite --role operator   # or --role guest, or --node for a worker
+```
+
+An invite is a single-use link, valid for a limited time. On the device, `loopclaw id join <link>`
+prints six digits; the owner checks them with `loopclaw id pending` and admits the device with
+`loopclaw id approve <request id> <digits>` (or `deny`). The digits are drawn after the device's
+key is fixed, and a second use of the same link burns it, so someone who copied the link cannot
+try keys until the digits match. `loopclaw id connect` on the device then opens a local port to the
+instance and prints `LOOPCLAW_CONNECT_HOST` and `LOOPCLAW_PORT` for the other commands.
+
+An operator shares the instance's turns. A guest gets turns of its own whose tools run only in a
+`docker` or `podman` sandbox; when the instance has no container backend, a guest is refused, never
+run on the host. A headless worker joins with `loopclaw worker join <link>` from a `--node` invite
+and then serves turns through the tunnel (see [Run an agent's turns on a paired
+worker](#run-an-agents-turns-on-a-paired-worker)). `loopclaw id members` lists who is in and
+`loopclaw id revoke <member id>` removes one, which ends its connection.
+
+`loopclaw id rebind --kit-file <path>` moves the instance to new keys with the recovery kit, and
+`loopclaw id unlink --yes` removes every member and deletes the identity; both work only from the
+instance's own machine. After a rebind, send each device the notice it prints; the device follows
+with `loopclaw id retarget <notice>`. Not yet: a read-only viewer role, and reaching the instance
+from a browser on another machine.
 
 ## OpenAI-compatible API and tool invocation
 

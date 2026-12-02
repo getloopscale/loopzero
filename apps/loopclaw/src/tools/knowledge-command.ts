@@ -50,7 +50,7 @@ export function timelineLine(entry: KnowledgeTimelineEntry): string {
     case 'entity_created':
       return `${at}  created     ${entry.entity.kind} ${entry.entity.name}`
     case 'fact_recorded':
-      return `${at}  fact        ${entry.fact.id}  ${entry.fact.statement}${entry.fact.supersededBy === undefined ? '' : ' (replaced)'}`
+      return `${at}  fact        ${entry.fact.id}  ${entry.fact.statement}${entry.fact.supersededBy === undefined ? '' : ' (replaced)'}${entry.fact.withdrawnAt === undefined ? '' : ' (withdrawn)'}`
     case 'fact_superseded':
       return `${at}  replaced    ${entry.fact.id}  by ${entry.supersededBy.id}: ${entry.supersededBy.statement}`
     case 'commitment_recorded': {
@@ -61,6 +61,14 @@ export function timelineLine(entry: KnowledgeTimelineEntry): string {
       const note = entry.commitment.completionNote === undefined ? '' : `: ${entry.commitment.completionNote}`
       return `${at}  completed   ${entry.commitment.id}${note}`
     }
+    case 'fact_withdrawn':
+      return `${at}  withdrawn   ${entry.fact.id}${entry.fact.withdrawReason === undefined ? '' : `: ${entry.fact.withdrawReason}`}`
+    case 'relationship_recorded':
+      return `${at}  connection  ${entry.relationship.id}  ${entry.relationship.fromId} ${entry.relationship.label} ${entry.relationship.toId}`
+    case 'relationship_withdrawn':
+      return `${at}  withdrawn   ${entry.relationship.id}${entry.relationship.withdrawReason === undefined ? '' : `: ${entry.relationship.withdrawReason}`}`
+    case 'entity_merged':
+      return `${at}  merged      ${entry.absorbed.id} ${entry.absorbed.name}${entry.absorbed.mergeReason === undefined ? '' : `: ${entry.absorbed.mergeReason}`}`
   }
 }
 

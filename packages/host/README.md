@@ -324,6 +324,22 @@ await announcement.stop()
 - `name` is trimmed to 63 UTF-8 bytes (RFC 6763) on a character boundary; the result's `name` is what was published.
 - `stop()` calls `unpublishAll` then `destroy`, each waited for at most one second, so it resolves within about two seconds even if the publisher never answers. It is idempotent and never rejects.
 
+## `loopzero-host/remote-access`
+
+Puts a [`loopzero-remote`](../remote/README.md) tunnel in front of an app's own `http.Server`, so a
+device admitted by invite reaches the app by key, with no open port. It needs the optional peer
+`loopzero-remote`.
+
+- `remoteIngress` turns each tunnel stream into a connection on your server, labelled
+  `remote:<member id>`; `isRemotePeer`, `isLocalPeer` and `remoteMemberIdOf` read that label, so a
+  route can tell tunnel traffic from local traffic.
+- `remoteRoleGrant(role)` says what a role may do (`DEFAULT_REMOTE_ROLES`: `operator`, `guest`,
+  `node`). `assertGuestSandbox` throws `RemoteGuestSandboxUnavailableError` when a guest would run
+  without a `docker` or `podman` backend (`CONTAINER_SANDBOX_BACKENDS`); a guest is never run on the
+  host instead.
+- `remoteAccessAdminRoute` is the owner's route to invite, approve, deny, remove, rebind and unlink.
+  Rebind and unlink are refused unless the request comes from the machine itself.
+
 ## License
 
 Apache-2.0

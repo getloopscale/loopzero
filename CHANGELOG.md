@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-agents` knowledge store: beliefs with `heldBy`, `assertionOrigin`, withdrawals, typed relations, entity merge and unmerge, and an ontology file (`vault/ontology.yaml`); nine more `knowledge_*` tools (15 in all).
+- `loopzero-agents` knowledge vault: hand edits of the Markdown pages are read back into the store; a page that conflicts with the store is copied to `vault/.conflicts/` and reported.
+- `loopzero-agents`: `createKnowledgeIndex`, SQLite FTS5 search over the knowledge store through the optional peer `better-sqlite3`, and `createKnowledgeRecallPlugin`, which recalls trusted records into the owner's turn through `pre_user_send`, framed and budgeted, never persisted.
+- `loopzero-remote`: identity-based remote access over an iroh tunnel, with single-use invites approved by a six-digit code, member roles, a recovery kit for `rebind` and `unlink`, and `relay fetch|run` for a pinned self-hosted `iroh-relay` 1.5.0.
+- `loopzero-host/remote-access`: tunnel ingress labelled `remote:<member id>`, role grants, a guest sandbox check with no host fallback, and the owner's admin route.
+- `loopzero-agents/control`: `SocketVerdict.turns`, so a socket can run its own turns or none.
 - `loopzero-host/talk-wake`: on-device wake-phrase detection; talk capture sends no audio until the phrase is heard locally, and at most the pre-roll before it.
 - `loopzero-talk-wake build-engine` and `fetch-model`: build the keyword spotter with Docker and fetch its model, both checked against pinned SHA-256 hashes.
 - `loopzero-agents/skills`: `createSkillLayers` resolves skill roots in precedence order, refreshes them each turn and gives a `skill_read` that serves only disclosed skills; also `createLegacySkillBinaries`, `SkillFileReadError`, `discoverSkillsInOrder` and `isSkillDisclosed`.

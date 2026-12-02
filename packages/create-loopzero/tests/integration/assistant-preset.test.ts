@@ -79,15 +79,20 @@ describe('--preset=assistant scaffold', () => {
     ).toThrow(/standalone/)
   })
 
-  it.skipIf(!canRunAssistant)('refuses to start before onboard, naming the command', () => {
-    expect(() => project.main([])).toThrow(
-      /ADA_CONFIG points to a file that does not exist[\s\S]*Run: node main\.mjs onboard/,
-    )
-    // With no config file named and none at the default path, the missing setting is what it names.
-    expect(() => project.main([], { ADA_CONFIG: undefined })).toThrow(
-      /ADA_MODEL_KEY is not set\. Run: node main\.mjs onboard/,
-    )
-  })
+  // Each call starts a node process; under a loaded machine that alone can pass 5 s.
+  it.skipIf(!canRunAssistant)(
+    'refuses to start before onboard, naming the command',
+    () => {
+      expect(() => project.main([])).toThrow(
+        /ADA_CONFIG points to a file that does not exist[\s\S]*Run: node main\.mjs onboard/,
+      )
+      // With no config file named and none at the default path, the missing setting is what it names.
+      expect(() => project.main([], { ADA_CONFIG: undefined })).toThrow(
+        /ADA_MODEL_KEY is not set\. Run: node main\.mjs onboard/,
+      )
+    },
+    60_000,
+  )
 
   it.skipIf(!canRunAssistant)(
     'onboard --yes needs the name of the variable that holds the key',

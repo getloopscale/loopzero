@@ -204,7 +204,12 @@ const USAGE = `usage: loopclaw <command>
   loopclaw infer list | model run --prompt <text> [--model <id>] | model list | embedding create --text <t>...
                | image generate --prompt <text> --output <file> | web search --query <text> [--limit <n>]
                             headless inference; prints one JSON envelope ({"version":1,"ok":...}); exit 0, 1 on failure, 2 on usage
-  loopclaw worker pair <control url> <setup code> [--name <n>] [--inference worker|gateway] | run <message> | serve | status
+  loopclaw id init | status | pending | members | invite --role <r> | invite --node | approve <request id> <code>
+             | deny <request id> | revoke <member id> | rebind --kit-file <path> | unlink --yes
+                            remote access (LOOPCLAW_REMOTE=on): create the identity, invite devices, approve the six digits they show
+  loopclaw id join <link> [--label <l>] | connect | retarget <notice>
+                            on a device: join an instance with an invite, open a local port to it through the tunnel, follow a rebind
+  loopclaw worker pair <control url> <setup code> [--name <n>] [--inference worker|gateway] | join <invite link> [--name <n>] | run <message> | serve | status
                             pair this device as a worker; with inference worker its model calls run here and log in worker.log;
                             serve runs whole chat turns the gateway sends (LOOPCLAW_AGENT_WORKERS) on this device's model
   loopclaw call <number> --message <text>
@@ -600,6 +605,7 @@ const COMMANDS: Readonly<Record<string, Command>> = {
   worker: async (args, io) => (await import('./worker/worker.js')).workerCommand(args, io),
   devices: async (args, io) => (await import('./control-client/devices-command.js')).devicesCommand(args, io),
   browsers: async (args, io) => (await import('./control-client/browsers-command.js')).browsersCommand(args, io),
+  id: async (args, io) => (await import('./remote/id-command.js')).idCommand(args, io),
   portals: async (args, io) => (await import('./control-client/portals-command.js')).portalsCommand(args, io),
   infer: async (args, io) => (await import('./infer/infer-command.js')).inferCommand(args, io),
   path: (args, io) => pathCommand(args, io),

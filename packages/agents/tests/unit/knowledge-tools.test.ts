@@ -34,8 +34,10 @@ async function call(
 }
 
 describe('createKnowledgeTools', () => {
-  it('builds the five tools KNOWLEDGE_TOOL_NAMES lists', () => {
-    expect(tools.map((tool) => tool.name)).toEqual([...KNOWLEDGE_TOOL_NAMES])
+  it('builds every tool KNOWLEDGE_TOOL_NAMES lists but knowledge_search, which needs an index', () => {
+    expect(tools.map((tool) => tool.name)).toEqual(
+      KNOWLEDGE_TOOL_NAMES.filter((name) => name !== 'knowledge_search'),
+    )
   })
 
   it('attributes a fact to the conversation it was recorded in', async () => {

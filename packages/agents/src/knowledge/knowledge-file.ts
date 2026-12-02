@@ -1,6 +1,10 @@
 /**
  * The knowledge store's file: read and checked whole on open, written whole on every change through
  * a temporary sibling renamed over it, with mode 0600, as the schedule's job store is.
+ *
+ * Version 2 adds relationships, pins and the projection of the vault (for each page, the hashes of
+ * what the store last wrote there, which is what tells a hand edit apart). A version 1 file is read
+ * as it is and written back as version 2 on the next change.
  */
 /* eslint-disable security/detect-non-literal-fs-filename --
    every path here is the one store file the caller chose or the temporary sibling the SDK writes;
@@ -13,23 +17,61 @@ import { atomicWriteJson } from 'loopzero-sdk/persistence'
 
 import {
   COMMITMENT_DIRECTIONS,
+  KNOWLEDGE_ASSERTION_ORIGINS,
   KNOWLEDGE_CLAIM_KINDS,
-  KNOWLEDGE_ENTITY_KINDS,
   KnowledgeStoreError,
   type CommitmentDirection,
   type KnowledgeCommitment,
   type KnowledgeEntity,
-  type KnowledgeEntityKind,
   type KnowledgeFact,
+  type KnowledgePin,
+  type KnowledgeRelationship,
 } from './knowledge-types.js'
+
+/** What the store last wrote to one vault page, and a conflict a hand edit of it raised. */
+export interface ProjectedPage {
+  readonly entityId: string
+  /** SHA-256 of the whole page as written. */
+  readonly pageHash: string
+  /** SHA-256 of the entity's name, aliases, type and fields as written in the frontmatter. */
+  readonly entityHash: string
+  /** SHA-256 of each item as written, by record id. */
+  readonly items: Readonly<Record<string, string>>
+  /** Set while a hand edit of the page conflicts with the store; the page is not rewritten then. */
+  readonly conflict?: {
+    readonly detectedAt: number
+    /** SHA-256 of the page the conflict was found on, so the same page is not reported twice. */
+    readonly pageHash: string
+    /** The copy of that page, relative to the vault directory. */
+    readonly copy: string
+  }
+}
 
 export interface KnowledgeState {
   readonly entities: ReadonlyMap<string, KnowledgeEntity>
   readonly facts: ReadonlyMap<string, KnowledgeFact>
   readonly commitments: ReadonlyMap<string, KnowledgeCommitment>
+  readonly relationships: ReadonlyMap<string, KnowledgeRelationship>
+  readonly pins: ReadonlyMap<string, KnowledgePin>
+  /** By page path, relative to the vault directory. */
+  readonly projection: ReadonlyMap<string, ProjectedPage>
 }
 
-const STORE_VERSION = 1
+/** A store with no record. */
+function emptyKnowledgeState(): KnowledgeState {
+  return {
+    entities: new Map(),
+    facts: new Map(),
+    commitments: new Map(),
+    relationships: new Map(),
+    pins: new Map(),
+    projection: new Map(),
+  }
+}
+
+const STORE_VERSION = 2
+const READABLE_VERSIONS: readonly unknown[] = [1, 2]
+const ENTITY_TYPE = /^[a-z][a-z0-9_-]{0,47}$/
 const FILE_MODE = 0o600
 const DIRECTORY_MODE = 0o700
 export const DUE_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
@@ -46,9 +88,7 @@ export function loadKnowledge(filePath: string): KnowledgeState {
   try {
     text = readFileSync(filePath, 'utf8')
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-      return { entities: new Map(), facts: new Map(), commitments: new Map() }
-    }
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return emptyKnowledgeState()
     throw error
   }
   return parseKnowledge(text, filePath)
@@ -69,18 +109,30 @@ export function parseKnowledge(text: string, label: string): KnowledgeState {
     return fail(`not JSON (${(error as Error).message})`)
   }
   if (!isRecord(parsed)) return fail('not a JSON object')
-  if (parsed.version !== STORE_VERSION) {
+  if (!READABLE_VERSIONS.includes(parsed.version)) {
     fail(
-      `unknown store version ${JSON.stringify(parsed.version)} (expected ${String(STORE_VERSION)})`,
+      `unknown store version ${JSON.stringify(parsed.version)} (expected 1 or ${String(STORE_VERSION)})`,
     )
   }
   const listed = (key: string): unknown[] => {
     const value = parsed[key]
     return Array.isArray(value) ? value : fail(`has no ${key} array`)
   }
+  // Version 1 has none of these: absent is empty there, and required from version 2 on.
+  const later = (key: string): unknown[] => (parsed.version === 1 ? [] : listed(key))
   const entities = indexById(listed('entities').map(readEntity(fail)), 'entity', fail)
   const facts = indexById(listed('facts').map(readFact(fail)), 'fact', fail)
   const commitments = indexById(listed('commitments').map(readCommitment(fail)), 'commitment', fail)
+  const relationships = indexById(
+    later('relationships').map(readRelationship(fail)),
+    'relationship',
+    fail,
+  )
+  const pins = indexById(later('pins').map(readPin(fail)), 'pin', fail)
+  const projection =
+    parsed.version === 1
+      ? new Map<string, ProjectedPage>()
+      : readProjection(parsed.projection, fail)
   for (const record of [...facts.values(), ...commitments.values()]) {
     if (!entities.has(record.entityId)) {
       fail(`${record.id} points at missing entity ${record.entityId}`)
@@ -91,7 +143,22 @@ export function parseKnowledge(text: string, label: string): KnowledgeState {
       fail(`${fact.id} is replaced by missing fact ${fact.supersededBy}`)
     }
   }
-  return { entities, facts, commitments }
+  for (const entity of entities.values()) {
+    if (entity.mergedInto !== undefined && !entities.has(entity.mergedInto)) {
+      fail(`${entity.id} is merged into missing entity ${entity.mergedInto}`)
+    }
+  }
+  for (const edge of relationships.values()) {
+    for (const end of [edge.fromId, edge.toId]) {
+      if (!entities.has(end)) fail(`${edge.id} points at missing entity ${end}`)
+    }
+  }
+  for (const pin of pins.values()) {
+    if (pin.entityId !== undefined && !entities.has(pin.entityId)) {
+      fail(`${pin.id} points at missing entity ${pin.entityId}`)
+    }
+  }
+  return { entities, facts, commitments, relationships, pins, projection }
 }
 
 /** Write `state` to `filePath` atomically, creating its directory with mode 0700. */
@@ -104,6 +171,9 @@ export async function saveKnowledge(filePath: string, state: KnowledgeState): Pr
       entities: [...state.entities.values()],
       facts: [...state.facts.values()],
       commitments: [...state.commitments.values()],
+      relationships: [...state.relationships.values()],
+      pins: [...state.pins.values()],
+      projection: Object.fromEntries(state.projection),
     },
     { mode: FILE_MODE },
   )
@@ -128,13 +198,20 @@ const readEntity =
     const label = `entity ${String(index)}`
     if (!isRecord(raw)) return fail(`${label} is not an object`)
     requireStrings(raw, ['id', 'name'], label, fail)
-    if (!KNOWLEDGE_ENTITY_KINDS.includes(raw.kind as KnowledgeEntityKind)) {
-      fail(`${label} has an unknown kind`)
+    // Any type name: the ontology may have changed since, and a type it no longer declares is a
+    // diagnostic of the store, not a reason to refuse the file.
+    if (typeof raw.kind !== 'string' || !ENTITY_TYPE.test(raw.kind)) {
+      fail(`${label} has no kind`)
     }
     if (!Array.isArray(raw.aliases) || !raw.aliases.every(isNonEmptyString)) {
       fail(`${label} has no aliases array of strings`)
     }
     requireNumbers(raw, ['createdAt', 'updatedAt'], label, fail)
+    optional(raw, 'fields', isRecord, label, fail)
+    optional(raw, 'mergedInto', isNonEmptyString, label, fail)
+    optional(raw, 'mergedAt', isNumber, label, fail)
+    optional(raw, 'mergeReason', isNonEmptyString, label, fail)
+    optional(raw, 'mergeAdded', isMergeAdded, label, fail)
     return raw as unknown as KnowledgeEntity
   }
 
@@ -145,12 +222,69 @@ const readFact =
     if (!isRecord(raw)) return fail(`${label} is not an object`)
     requireStrings(raw, ['id', 'entityId', 'statement'], label, fail)
     optional(raw, 'claimKind', isClaimKind, label, fail)
+    optional(raw, 'assertionOrigin', isAssertionOrigin, label, fail)
+    optional(raw, 'heldBy', isNonEmptyString, label, fail)
     readStoredSource(raw.source, label, fail)
     requireNumbers(raw, ['recordedAt'], label, fail)
     optional(raw, 'supersededBy', isNonEmptyString, label, fail)
     optional(raw, 'supersededAt', isNumber, label, fail)
+    optional(raw, 'withdrawnAt', isNumber, label, fail)
+    optional(raw, 'withdrawReason', isNonEmptyString, label, fail)
     return raw as unknown as KnowledgeFact
   }
+
+const readRelationship =
+  (fail: Fail) =>
+  (raw: unknown, index: number): KnowledgeRelationship => {
+    const label = `relationship ${String(index)}`
+    if (!isRecord(raw)) return fail(`${label} is not an object`)
+    requireStrings(raw, ['id', 'fromId', 'toId', 'label'], label, fail)
+    readStoredSource(raw.source, label, fail)
+    requireNumbers(raw, ['recordedAt'], label, fail)
+    optional(raw, 'withdrawnAt', isNumber, label, fail)
+    optional(raw, 'withdrawReason', isNonEmptyString, label, fail)
+    return raw as unknown as KnowledgeRelationship
+  }
+
+const readPin =
+  (fail: Fail) =>
+  (raw: unknown, index: number): KnowledgePin => {
+    const label = `pin ${String(index)}`
+    if (!isRecord(raw)) return fail(`${label} is not an object`)
+    requireStrings(raw, ['id', 'summary'], label, fail)
+    if (!Array.isArray(raw.triggers) || !raw.triggers.every(isNonEmptyString)) {
+      fail(`${label} has no triggers array of strings`)
+    }
+    optional(raw, 'entityId', isNonEmptyString, label, fail)
+    requireNumbers(raw, ['createdAt'], label, fail)
+    return raw as unknown as KnowledgePin
+  }
+
+function readProjection(raw: unknown, fail: Fail): Map<string, ProjectedPage> {
+  if (!isRecord(raw)) return fail('has no projection object')
+  const pages = new Map<string, ProjectedPage>()
+  for (const [path, page] of Object.entries(raw)) {
+    const label = `projection of ${path}`
+    if (!isRecord(page)) return fail(`${label} is not an object`)
+    requireStrings(page, ['entityId', 'pageHash', 'entityHash'], label, fail)
+    if (!isRecord(page.items) || !Object.values(page.items).every(isNonEmptyString)) {
+      fail(`${label} has no items of hashes`)
+    }
+    if (page.conflict !== undefined) {
+      const conflict = page.conflict
+      if (
+        !isRecord(conflict) ||
+        !isNumber(conflict.detectedAt) ||
+        !isNonEmptyString(conflict.pageHash) ||
+        !isNonEmptyString(conflict.copy)
+      ) {
+        fail(`${label} has a malformed conflict`)
+      }
+    }
+    pages.set(path, page as unknown as ProjectedPage)
+  }
+  return pages
+}
 
 const readCommitment =
   (fail: Fail) =>
@@ -178,6 +312,10 @@ function readStoredSource(raw: unknown, label: string, fail: Fail): void {
     }
   } else if (raw.kind === 'url') {
     if (!isNonEmptyString(raw.url)) fail(`${label} has a url source without url`)
+  } else if (raw.kind === 'vault-edit') {
+    if (!isNonEmptyString(raw.path) || !isNumber(raw.observedAt)) {
+      fail(`${label} has a vault-edit source without path or observedAt`)
+    }
   } else {
     fail(`${label} has a source of unknown kind`)
   }
@@ -226,6 +364,20 @@ function isNumber(value: unknown): value is number {
 
 function isClaimKind(value: unknown): boolean {
   return (KNOWLEDGE_CLAIM_KINDS as readonly unknown[]).includes(value)
+}
+
+function isAssertionOrigin(value: unknown): boolean {
+  return (KNOWLEDGE_ASSERTION_ORIGINS as readonly unknown[]).includes(value)
+}
+
+function isMergeAdded(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.aliases) &&
+    value.aliases.every(isNonEmptyString) &&
+    Array.isArray(value.fields) &&
+    value.fields.every(isNonEmptyString)
+  )
 }
 
 function isDueDate(value: unknown): boolean {

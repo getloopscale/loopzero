@@ -35,6 +35,7 @@
     "@larksuiteoapi/node-sdk": "1.77.0",
     "@line/bot-sdk": "11.3.0",
     "@mattermost/client": "11.9.0",
+    "@number0/iroh": "1.2.0",
     "@microsoft/teams.apps": "2.1.1",
     "@opentelemetry/api": "1.9.1",
     "@opentelemetry/exporter-logs-otlp-http": "0.223.2",
@@ -97,6 +98,7 @@
     "loopzero-memory-loopmem": "0.1.0",
     "loopzero-plugin-voice": "0.1.0",
     "loopzero-presenter": "workspace:*",
+    "loopzero-remote": "workspace:*",
     "loopzero-sdk": "0.1.2",
     "loopzero-sdk-pty": "0.1.0",
     "loopzero-sdk-tools": "0.1.0",
@@ -120,6 +122,9 @@
     "ws": "8.22.0",
     "yaml": "2.9.0",
     "zod": "4.6.7"
+  },
+  "optionalDependencies": {
+    "better-sqlite3": "12.11.1"
   },
   "devDependencies": {
     "@eslint/js": "9.39.4",

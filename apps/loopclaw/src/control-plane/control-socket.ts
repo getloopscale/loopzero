@@ -31,6 +31,11 @@ export interface ControlSocketOptions {
   readonly devices?: DevicePairing
   /** Worker turn dispatch (OC-134): an approved device's socket may connect as a worker of this hub. */
   readonly workers?: WorkerHub
+  /**
+   * Remote access (OC-127): the turns a paired device's socket runs, by device id. `undefined` keeps
+   * the shared runner; `'none'` refuses its chats (a node); a runner of its own runs a guest's turns.
+   */
+  readonly deviceTurns?: (deviceId: string) => SocketVerdict['turns'] | undefined
 }
 
 /** What the listener holds of the socket server: the clients it must end before closing. */
@@ -65,9 +70,11 @@ export function bindControlSocket(server: Server, options: ControlSocketOptions,
     if (devices?.accepts(authorization) !== true) return false
     const device = devices.deviceFor(authorization)
     const id = device?.id
+    const turns = id === undefined ? undefined : options.deviceTurns?.(id)
     return {
       owner: false,
       ...(device === undefined ? {} : { device }),
+      ...(turns === undefined ? {} : { turns }),
       revoked: (close) => devices.onRevoke((revoked) => revoked === id && close()),
     }
   }

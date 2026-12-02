@@ -105,6 +105,21 @@ describe('the knowledge explorer routes in LoopClaw', () => {
     expect(passed).toEqual(['/v1/models'])
   })
 
+  it('answers /control/knowledge/api/search with recall on, and 404 with it off', async () => {
+    const on = readKnowledgeSettings({ LOOPCLAW_KNOWLEDGE: 'on', LOOPCLAW_KNOWLEDGE_RECALL: 'on' }, workspace())!
+    const off = readKnowledgeSettings({ LOOPCLAW_KNOWLEDGE: 'on' }, workspace())!
+    await on.store.recordFact({ entity: { name: 'Initech', kind: 'organization' }, statement: 'Initech sells printers.', source: said })
+    const search = (settings: typeof on) =>
+      knowledgeFirst(TOKEN, settings, undefined, undefined)!(new Request(`http://127.0.0.1${KNOWLEDGE_CONTROL_PATH}/api/search?q=printers`, { headers: { authorization: `Bearer ${TOKEN}` } }))
+
+    const found = await search(on)
+    const missing = await search(off)
+
+    expect(found?.status).toBe(200)
+    expect(await found!.json()).toMatchObject({ hits: [{ recordKind: 'fact', body: 'Initech sells printers.' }] })
+    expect(missing?.status).toBe(404)
+  })
+
   it('mounts nothing without a control token or with knowledge off', () => {
     const next = (): Promise<Response> => Promise.resolve(new Response('next'))
     const settings = readKnowledgeSettings({ LOOPCLAW_KNOWLEDGE: 'on' }, workspace())

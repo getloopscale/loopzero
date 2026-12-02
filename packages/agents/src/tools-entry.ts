@@ -435,6 +435,68 @@ export {
   type KnowledgeRouteHandler,
   type KnowledgeRoutesOptions,
 } from './knowledge/knowledge-routes.js'
+// Beliefs and origins, typed connections, merges, pins, the ontology, hand edits of the vault read
+// back, full-text search and automatic recall (OC-121).
+export {
+  assertionOriginOf,
+  KNOWLEDGE_ASSERTION_ORIGINS,
+  KnowledgeOntologyError,
+  KnowledgeVaultConflictError,
+  type KnowledgeAssertionOrigin,
+  type KnowledgeFieldValue,
+  type KnowledgePin,
+  type KnowledgeRelationship,
+  type KnowledgeVaultConflictItem,
+} from './knowledge/knowledge-types.js'
+export type {
+  KnowledgeConnection,
+  KnowledgeRecordVersion,
+  KnowledgeVaultConflict,
+  MergeInput,
+  MergeResult,
+  PinInput,
+  RecordedRelationship,
+  RecordRelationshipInput,
+  VaultReconcileReport,
+} from './knowledge/knowledge-store.js'
+export {
+  defaultKnowledgeOntology,
+  KNOWLEDGE_ONTOLOGY_FILE,
+  KNOWLEDGE_ONTOLOGY_FORMAT,
+  loadKnowledgeOntology,
+  parseKnowledgeOntology,
+  type KnowledgeEntityTypeDefinition,
+  type KnowledgeFieldDefinition,
+  type KnowledgeOntology,
+  type KnowledgeRelationshipDefinition,
+} from './knowledge/knowledge-ontology.js'
+export { KNOWLEDGE_CONFLICTS_DIRECTORY } from './knowledge/knowledge-vault.js'
+export {
+  createKnowledgeIndex,
+  KNOWLEDGE_INDEX_FILE,
+  KNOWLEDGE_RECORD_KINDS,
+  KnowledgeSearchUnavailableError,
+  type CreateKnowledgeIndexOptions,
+  type KnowledgeIndex,
+  type KnowledgeRecordKind,
+  type KnowledgeSearchHit,
+  type KnowledgeSearchOptions,
+  type KnowledgeSearchResult,
+  type SqliteDatabase,
+  type SqliteDriver,
+  type SqliteStatement,
+} from './knowledge/knowledge-index.js'
+export {
+  createKnowledgeRecallPlugin,
+  KNOWLEDGE_RECALL_HEADER,
+  knowledgeRecallContext,
+  knowledgeStandingIndex,
+  type KnowledgeRecall,
+  type KnowledgeRecallAudience,
+  type KnowledgeRecallDiagnostic,
+  type KnowledgeRecallGate,
+  type KnowledgeRecallOptions,
+} from './knowledge/knowledge-recall.js'
 
 // `autoreview`: repository changes captured through the session's sandbox and read by a reviewer
 // model with no tool and no history. The sandbox and the reviewer are ports the host passes.

@@ -272,6 +272,12 @@ describe('the knowledge vault', () => {
     const { frontmatter } = splitPage(
       await readFile(join(directory, 'vault', 'people', 'ana-00000001.md'), 'utf8'),
     )
-    expect(frontmatter.claim_counts).toEqual({ fact: 1, preference: 1, decision: 0, event: 0 })
+    expect(frontmatter.claim_counts).toEqual({
+      fact: 1,
+      preference: 1,
+      decision: 0,
+      event: 0,
+      belief: 0,
+    })
   })
 })

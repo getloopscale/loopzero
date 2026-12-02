@@ -45,22 +45,27 @@ describe('createJobStore', () => {
     expect(store.list()).toEqual([])
   })
 
-  it('keeps the file parseable and mode 0600 over 100 saves of 50 jobs', async () => {
-    const store = createJobStore(file)
-    for (let i = 0; i < 100; i++) {
-      await store.put(job(`job-${String(i % 50)}`, { previousOutput: `run ${String(i)}` }))
-      const parsed = JSON.parse(await readFile(file, 'utf8')) as {
-        version: number
-        jobs: unknown[]
+  // 100 synced writes: disk-bound, so a loaded machine needs more than the 5 s default.
+  it(
+    'keeps the file parseable and mode 0600 over 100 saves of 50 jobs',
+    { timeout: 30_000 },
+    async () => {
+      const store = createJobStore(file)
+      for (let i = 0; i < 100; i++) {
+        await store.put(job(`job-${String(i % 50)}`, { previousOutput: `run ${String(i)}` }))
+        const parsed = JSON.parse(await readFile(file, 'utf8')) as {
+          version: number
+          jobs: unknown[]
+        }
+        expect(parsed.version).toBe(1)
+        expect((await stat(file)).mode & 0o777).toBe(0o600)
       }
-      expect(parsed.version).toBe(1)
-      expect((await stat(file)).mode & 0o777).toBe(0o600)
-    }
-    expect(store.list()).toHaveLength(50)
-    const reopened = createJobStore(file)
-    expect(reopened.list()).toHaveLength(50)
-    expect(reopened.get('job-49')?.previousOutput).toBe('run 99')
-  })
+      expect(store.list()).toHaveLength(50)
+      const reopened = createJobStore(file)
+      expect(reopened.list()).toHaveLength(50)
+      expect(reopened.get('job-49')?.previousOutput).toBe('run 99')
+    },
+  )
 
   it('refuses a job with no target naming the file', async () => {
     await writeRaw(

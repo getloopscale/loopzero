@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import WebSocket from 'ws'
 
 import { openDevicePairing as createDevicePairing } from '../src/control-plane/control-wiring.js'
+import type { ControlSocketOptions } from '../src/control-plane/control-socket.js'
 import { serveHandler } from '../src/control-plane/http-dispatch.js'
 import { type ControlPlaneHandle, listenControlPlane } from '../src/control-plane/listener.js'
 
@@ -23,7 +24,7 @@ afterEach(async () => {
   if (dir !== '') rmSync(dir, { recursive: true, force: true })
 })
 
-async function start(): Promise<void> {
+async function start(control: Partial<Pick<ControlSocketOptions, 'deviceTurns' | 'runTurn'>> = {}): Promise<void> {
   dir = mkdtempSync(join(tmpdir(), 'loopclaw-pair-socket-'))
   const devices = createDevicePairing({ dir })
   const notFound = (): Promise<Response> => Promise.resolve(new Response(null, { status: 404 }))
@@ -31,7 +32,7 @@ async function start(): Promise<void> {
     handler: serveHandler(notFound, undefined, devices),
     port: 0,
     host: '127.0.0.1',
-    control: { token: OWNER_TOKEN, runTurn: () => Promise.resolve({ ok: true }), devices },
+    control: { token: OWNER_TOKEN, devices, runTurn: control.runTurn ?? (() => Promise.resolve({ ok: true })), ...(control.deviceTurns === undefined ? {} : { deviceTurns: control.deviceTurns }) },
     stderr: () => undefined,
   })
 }
@@ -162,5 +163,73 @@ describe('device pairing over /control', () => {
     expect(big.status).toBe(413)
     // The code was not spent by the refused body.
     expect((await pair({ code, name: 'laptop', token: DEVICE_TOKEN })).status).toBe(202)
+  })
+
+  describe('turns chosen per device (remote access)', () => {
+    /** Pairs and approves a device; resolves with its id and its open socket. */
+    async function approvedDevice(): Promise<{ id: string; socket: WebSocket }> {
+      const owner = (await upgrade(OWNER_TOKEN)).socket!
+      const { code } = await ask(owner, { type: 'pair_code' })
+      const { id } = (await (await pair({ code, name: 'remote box', token: DEVICE_TOKEN })).json()) as { id: string }
+      await ask(owner, { type: 'approve_device', id })
+      return { id, socket: (await upgrade(DEVICE_TOKEN)).socket! }
+    }
+
+    it("refuses every chat from a device whose turns are 'none', without running the shared turn", async () => {
+      const shared: string[] = []
+      const asked: string[] = []
+      await start({
+        runTurn: (message) => {
+          shared.push(message)
+          return Promise.resolve({ ok: true })
+        },
+        deviceTurns: (deviceId) => {
+          asked.push(deviceId)
+          return 'none'
+        },
+      })
+      const { id, socket } = await approvedDevice()
+      expect(await ask(socket, { type: 'chat', message: 'hi' })).toEqual({ type: 'error', code: 'forbidden' })
+      expect(asked).toEqual([id])
+      expect(shared).toEqual([])
+    })
+
+    it("runs a device's chat on the runner chosen for it", async () => {
+      const shared: string[] = []
+      const own: string[] = []
+      await start({
+        runTurn: (message) => {
+          shared.push(message)
+          return Promise.resolve({ ok: true })
+        },
+        deviceTurns: () => async (message) => {
+          own.push(message)
+          return { ok: true }
+        },
+      })
+      const { socket } = await approvedDevice()
+      expect(await ask(socket, { type: 'chat', message: 'hi' })).toEqual({ type: 'done' })
+      expect(own).toEqual(['hi'])
+      expect(shared).toEqual([])
+    })
+
+    it('keeps the shared turn for a device with no choice, and never asks for the owner', async () => {
+      const shared: string[] = []
+      const asked: string[] = []
+      await start({
+        runTurn: (message) => {
+          shared.push(message)
+          return Promise.resolve({ ok: true })
+        },
+        deviceTurns: (deviceId) => {
+          asked.push(deviceId)
+          return undefined
+        },
+      })
+      const { id, socket } = await approvedDevice()
+      expect(await ask(socket, { type: 'chat', message: 'hi' })).toEqual({ type: 'done' })
+      expect(shared).toEqual(['hi'])
+      expect(asked).toEqual([id])
+    })
   })
 })

@@ -66,6 +66,8 @@ export interface ChatSessionsOptions {
   readonly sessionTools?: (key: string, event: MessageEvent) => readonly CustomTool[]
   /** More tools an owner's direct-chat session holds (the research jobs that report back to that chat), read when its agent opens. */
   readonly ownerChatTools?: (event: MessageEvent) => readonly CustomTool[]
+  /** Plugins only an owner's direct-chat session holds (recall from the knowledge store), read when its agent opens. */
+  readonly ownerChatPlugins?: () => readonly Plugin[]
   /** Wraps the agent of an owner's direct-chat session after memory (the knowledge extractor), with the session key. */
   readonly ownerChatAgent?: <A extends SessionAgent>(agent: A, key: string) => A
   /** What a session's prompt adds about it (the project it works on), read when its agent opens. */
@@ -294,7 +296,11 @@ export function chatSessions(options: ChatSessionsOptions): {
         ? persona
         : { ...persona, systemPrompt: [persona.systemPrompt, context].filter((part) => part !== undefined && part !== '').join('\n\n') }
     const profiled = options.toolsFor?.(event, agent)
-    const plugins = [...(options.plugins?.() ?? []), ...(profiled?.plugins ?? [])]
+    const plugins = [
+      ...(options.plugins?.() ?? []),
+      ...(profiled?.plugins ?? []),
+      ...(ownsDirectChat(event) ? (options.ownerChatPlugins?.() ?? []) : []),
+    ]
     const withPlugins =
       plugins.length === 0 ? base : { ...base, plugins: [...(base.plugins ?? []), ...plugins] }
     return profiled === undefined ? withPlugins : { ...withPlugins, tools: [...profiled.tools] }

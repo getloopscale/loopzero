@@ -116,6 +116,7 @@ export default defineConfig({
       './packages/host/vitest.config.ts',
       './packages/http/vitest.config.ts',
       './packages/presenter/vitest.config.ts',
+      './packages/remote/vitest.config.ts',
       './packages/loopzero/vitest.config.ts',
       './packages/create-loopzero/vitest.config.ts',
       './packages/tauri/vitest.config.ts',

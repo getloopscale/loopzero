@@ -147,7 +147,13 @@ const FACT_FIELDS = {
 const CLAIM_KIND_FIELD = z
   .enum(KNOWLEDGE_CLAIM_KINDS)
   .describe(
-    'fact: a role, employer, place or relationship; preference: what someone likes or wants; decision: a choice that was made; event: something that happened.',
+    'fact: a role, employer, place or relationship; preference: what someone likes or wants; decision: a choice that was made; event: something that happened; belief: what someone thinks is true, which may be wrong (give held_by).',
+  )
+
+const HELD_BY_FIELD = z
+  .string()
+  .describe(
+    'For a belief: who holds it, by name, or owner for the owner; an empty string for any other claim.',
   )
 
 const COMMITMENTS_FIELD = z
@@ -171,20 +177,39 @@ const COMMITMENTS_FIELD = z
 /** What the model is asked for: every field required, so a strict structured output accepts it. */
 const ProposalSchema = z.object({
   facts: z
-    .array(z.object({ ...FACT_FIELDS, claim_kind: CLAIM_KIND_FIELD }))
+    .array(z.object({ ...FACT_FIELDS, claim_kind: CLAIM_KIND_FIELD, held_by: HELD_BY_FIELD }))
     .describe('Claims the owner stated; empty when there are none.'),
   commitments: COMMITMENTS_FIELD,
 })
 
 /** What is accepted back: an answer that gives no `claim_kind` (an older model call) gives a fact. */
 const AnswerSchema = z.object({
-  facts: z.array(z.object({ ...FACT_FIELDS, claim_kind: CLAIM_KIND_FIELD.optional() })),
+  facts: z.array(
+    z.object({
+      ...FACT_FIELDS,
+      claim_kind: CLAIM_KIND_FIELD.optional(),
+      held_by: HELD_BY_FIELD.optional(),
+    }),
+  ),
   commitments: COMMITMENTS_FIELD,
 })
 
 type Proposal = z.infer<typeof AnswerSchema>
 type FactProposal = Proposal['facts'][number]
 type CommitmentProposal = Proposal['commitments'][number]
+
+/**
+ * Who holds a proposed belief: the owner's own view is a `user_belief`, anyone else's is what a
+ * source said. A held_by on a claim that is not a belief is dropped, and a belief without one is
+ * refused by the store and skipped.
+ */
+function beliefOf(proposal: FactProposal): { heldBy?: string; assertionOrigin?: 'user_belief' } {
+  const heldBy = proposal.held_by?.trim() ?? ''
+  if (proposal.claim_kind !== 'belief' || heldBy === '') return {}
+  return heldBy.toLowerCase() === 'owner'
+    ? { heldBy: 'owner', assertionOrigin: 'user_belief' }
+    : { heldBy }
+}
 
 /** Build an extractor over `options.store`. */
 export function createKnowledgeExtractor(
@@ -367,6 +392,7 @@ class ExtractionRun {
         entity: entity === undefined ? { name, kind: proposal.entity_kind } : { id: entity.id },
         statement,
         claimKind: proposal.claim_kind ?? 'fact',
+        ...beliefOf(proposal),
         source: { kind: 'conversation', conversationId: this.conversationId, excerpt },
         ...(replaced === undefined ? {} : { supersedes: replaced.id }),
       })
@@ -527,7 +553,7 @@ function extractionPrompt(
   return [
     'You keep the long-term knowledge of a personal assistant about the people, organizations, projects and places its owner deals with.',
     `From the conversation below, propose at most ${String(maxRecords)} records worth remembering for months:`,
-    '- facts: durable claims about one entity, each with a claim_kind: fact (role, employer, location, relationship), preference (what someone likes or wants), decision (a choice that was made, such as a tool, a vendor or a plan; attach it to the project or organization it is about), event (something that happened). Not small talk, not passing moods, not things about the assistant itself.',
+    "- facts: durable claims about one entity, each with a claim_kind: fact (role, employer, location, relationship), preference (what someone likes or wants), decision (a choice that was made, such as a tool, a vendor or a plan; attach it to the project or organization it is about), event (something that happened), belief (what someone thinks is true, which may be wrong: set held_by to who holds it, or owner when it is the owner's own view). Not small talk, not passing moods, not things about the assistant itself.",
     '- commitments: promises between the owner and one entity. owed-by-owner: the owner promised it; owed-to-owner: the entity promised it to the owner. Give due_date only when a date was stated; resolve relative dates from today.',
     "Every record needs an excerpt: the owner's own words copied exactly, character for character, from a message with role user. Never take an excerpt from the assistant.",
     'Use the known records below: when a statement repeats a known fact, set duplicate_of to its id; when it contradicts or updates one (a new employer, a new city), set replaces to its id. When a promise repeats a known open commitment, set duplicate_of.',

@@ -1,31 +1,38 @@
 /**
  * The knowledge vault: the store rendered as typed Markdown pages, one file per entity, in a
  * directory beside the store file (OC-121). A page opens with YAML frontmatter that types it (its
- * id, kind, name and aliases) and lists every claim about the entity under its kind (decisions,
- * facts, preferences, events), then the commitments and the claims later replaced, each with the
- * excerpt it was taken from and its source.
+ * id, type, name, aliases and fields) and lists every current claim about the entity under its kind
+ * (decisions, facts, preferences, beliefs, events), then its commitments, its typed connections,
+ * the claims later replaced and the claims withdrawn, each with the excerpt it was taken from and
+ * its source.
  *
- * The JSON file stays the record the store reads; the vault is written from it after every change,
- * so a person can read, grep or open the knowledge in a Markdown editor, and the checkpoints commit
- * both together. A page is never read back: a hand edit is overwritten by the next change.
+ * The JSON file stays the record the store reads. The vault is written from it after every change,
+ * and the store keeps, per page, the hash of every item it wrote (the projection), so a hand edit of
+ * a page is read back as operations on the store (`knowledge-vault-reconcile.ts`) instead of being
+ * overwritten. A page whose hand edit conflicts with the store is not rewritten until the conflict
+ * is resolved.
  */
 /* eslint-disable security/detect-non-literal-fs-filename --
    every path is under the vault directory the store chose; a file name is built from an entity's
-   kind directory, a slug of letters, digits and hyphens, and the entity id, never from a raw name */
+   type directory, a slug of letters, digits and hyphens, and the entity id, never from a raw name */
+import { createHash } from 'node:crypto'
+import type { Dirent } from 'node:fs'
 import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 
 import { stringify } from 'yaml'
 
-import type { KnowledgeState } from './knowledge-file.js'
+import type { KnowledgeState, ProjectedPage } from './knowledge-file.js'
+import { defaultKnowledgeOntology, type KnowledgeOntology } from './knowledge-ontology.js'
 import {
+  assertionOriginOf,
   KNOWLEDGE_CLAIM_KINDS,
   claimKindOf,
   type KnowledgeClaimKind,
   type KnowledgeCommitment,
   type KnowledgeEntity,
-  type KnowledgeEntityKind,
   type KnowledgeFact,
+  type KnowledgeRelationship,
   type KnowledgeSource,
 } from './knowledge-types.js'
 
@@ -35,90 +42,216 @@ export const KNOWLEDGE_VAULT_DIRECTORY = 'vault'
 /** The `format` of a vault page's frontmatter. */
 export const KNOWLEDGE_PAGE_FORMAT = 'loopzero-knowledge-page-v1'
 
-/** The directory of the vault each kind of entity is filed under. */
-export const KNOWLEDGE_VAULT_KIND_DIRECTORIES: Readonly<Record<KnowledgeEntityKind, string>> = {
-  person: 'people',
-  organization: 'organizations',
-  project: 'projects',
-  place: 'places',
-  other: 'other',
-}
+/** Where pages whose hand edit conflicts with the store are copied, relative to the vault. */
+export const KNOWLEDGE_CONFLICTS_DIRECTORY = '.conflicts'
 
-const CLAIM_SECTION_TITLES: Readonly<Record<KnowledgeClaimKind, string>> = {
+/** The directory each entity type of the default ontology is filed under. */
+export const KNOWLEDGE_VAULT_KIND_DIRECTORIES: Readonly<Record<string, string>> =
+  Object.fromEntries(
+    [...defaultKnowledgeOntology().entityTypes.values()].map((d) => [d.name, d.directory]),
+  )
+
+/** The pseudo-item of a page that holds its title lines, which are written from the frontmatter. */
+export const PAGE_HEADER_ITEM = '#header'
+
+/** The section titles of a page, by what they hold. */
+export const CLAIM_SECTION_TITLES: Readonly<Record<KnowledgeClaimKind, string>> = {
   decision: 'Decisions',
   fact: 'Facts',
   preference: 'Preferences',
+  belief: 'Beliefs',
   event: 'Events',
 }
+export const COMMITMENTS_SECTION = 'Commitments'
+export const CONNECTIONS_SECTION = 'Connections'
+export const REPLACED_SECTION = 'Replaced claims'
+export const WITHDRAWN_SECTION = 'Withdrawn claims'
+
 /** The order the claim sections appear in on a page: decisions first, as the owner asks for them most. */
 const CLAIM_SECTION_ORDER: readonly KnowledgeClaimKind[] = [
   'decision',
   'fact',
   'preference',
+  'belief',
   'event',
 ]
 
 const FILE_MODE = 0o600
 const DIRECTORY_MODE = 0o700
 const MAX_SLUG_CHARS = 60
+const MAX_MERGE_HOPS = 8
+
+/** One rendered page: its text, and the hashes the projection keeps of it. */
+export interface RenderedPage {
+  readonly entityId: string
+  readonly text: string
+  /** The canonical frontmatter values a hand edit may change: type, name, aliases, fields. */
+  readonly entityHash: string
+  /** Each item's text, by record id (and {@link PAGE_HEADER_ITEM}). */
+  readonly items: ReadonlyMap<string, string>
+}
 
 /**
- * The page of `entity`, relative to the vault directory: `<kind directory>/<slug of the name>-<id>.md`,
- * for example `people/teodora-quillan-1a2b3c4d.md`. The id keeps two entities of the same name apart,
- * and the path never changes because neither the name nor the id does.
+ * The page of `entity`, relative to the vault directory: `<type directory>/<slug of the name>-<id>.md`,
+ * for example `people/teodora-quillan-1a2b3c4d.md`. The id keeps two entities of the same name apart.
+ * `directory` is the type's directory in the store's ontology; by default the default ontology's, or
+ * `other` for a type it does not declare.
  */
-export function knowledgeVaultPath(entity: Pick<KnowledgeEntity, 'id' | 'kind' | 'name'>): string {
+export function knowledgeVaultPath(
+  entity: Pick<KnowledgeEntity, 'id' | 'kind' | 'name'>,
+  directory: string = KNOWLEDGE_VAULT_KIND_DIRECTORIES[entity.kind] ?? 'other',
+): string {
   const suffix = entity.id.replace(/^ent-/, '').replace(/[^a-z0-9-]/gi, '')
-  return `${KNOWLEDGE_VAULT_KIND_DIRECTORIES[entity.kind]}/${slug(entity.name)}-${suffix}.md`
+  return `${directory}/${slug(entity.name)}-${suffix}.md`
+}
+
+/** The page of `entity` under `ontology`: its type's directory, `other` for a type it does not declare. */
+export function vaultPathIn(ontology: KnowledgeOntology, entity: KnowledgeEntity): string {
+  return knowledgeVaultPath(entity, ontology.entityTypes.get(entity.kind)?.directory ?? 'other')
+}
+
+/** SHA-256 of `text`, hex. */
+export function hashText(text: string): string {
+  return createHash('sha256').update(text).digest('hex')
+}
+
+/** The canonical form of what a hand edit may change in the frontmatter, hashed. */
+export function entityHashOf(values: {
+  readonly kind: string
+  readonly name: string
+  readonly aliases: readonly string[]
+  readonly fields?: Readonly<Record<string, unknown>>
+}): string {
+  const fields = values.fields ?? {}
+  const sorted = Object.fromEntries(
+    Object.keys(fields)
+      .sort((a, b) => a.localeCompare(b))
+      .map((key) => [key, fields[key]]),
+  )
+  return hashText(
+    JSON.stringify({
+      kind: values.kind,
+      name: values.name,
+      aliases: [...values.aliases],
+      fields: sorted,
+    }),
+  )
+}
+
+/** The entity `entityId` stands for: itself, or the entity it was merged into, followed to the end. */
+export function survivorOf(state: KnowledgeState, entityId: string): KnowledgeEntity | undefined {
+  let entity = state.entities.get(entityId)
+  for (let hop = 0; entity?.mergedInto !== undefined && hop < MAX_MERGE_HOPS; hop++) {
+    entity = state.entities.get(entity.mergedInto)
+  }
+  return entity?.mergedInto === undefined ? entity : undefined
+}
+
+/** A fact neither replaced nor withdrawn. */
+export function isCurrentFact(fact: KnowledgeFact): boolean {
+  return fact.supersededBy === undefined && fact.withdrawnAt === undefined
 }
 
 /** Every page of the vault for `state`, by path relative to the vault directory. */
-function renderKnowledgeVault(state: KnowledgeState): Map<string, string> {
-  const pages = new Map<string, string>()
+export function renderKnowledgeVault(
+  state: KnowledgeState,
+  ontology: KnowledgeOntology,
+): Map<string, RenderedPage> {
+  const pages = new Map<string, RenderedPage>()
   for (const entity of state.entities.values()) {
-    pages.set(knowledgeVaultPath(entity), renderEntityPage(state, entity))
+    if (entity.mergedInto !== undefined) continue
+    pages.set(vaultPathIn(ontology, entity), renderEntityPage(state, entity))
   }
   return pages
 }
 
 /**
- * Write the vault of `state` under `<directory>/vault`: a page whose text changed is written to a
- * temporary sibling and renamed over the old one, mode 0600; a page of an entity `state` no longer
- * holds (after a restore) is removed. Only `.md` files in the kind directories are ever removed.
+ * The projection of `pages`: their hashes, keeping the conflict of a page `skip` leaves unwritten,
+ * whose projection stays as it was so the hand edit is still compared against what the store wrote.
  */
-export async function writeKnowledgeVault(directory: string, state: KnowledgeState): Promise<void> {
+export function projectionOf(
+  pages: ReadonlyMap<string, RenderedPage>,
+  previous: ReadonlyMap<string, ProjectedPage>,
+  skip: ReadonlySet<string>,
+): Map<string, ProjectedPage> {
+  const projection = new Map<string, ProjectedPage>()
+  for (const [path, page] of pages) {
+    const held = previous.get(path)
+    if (skip.has(path) && held !== undefined) {
+      projection.set(path, held)
+      continue
+    }
+    projection.set(path, {
+      entityId: page.entityId,
+      pageHash: hashText(page.text),
+      entityHash: page.entityHash,
+      items: Object.fromEntries([...page.items].map(([id, text]) => [id, hashText(text)])),
+    })
+  }
+  return projection
+}
+
+/**
+ * Write `pages` under `<directory>/vault`: a page whose text changed is written to a temporary
+ * sibling and renamed over the old one, mode 0600; a page in `skip` (a conflict the owner has to
+ * resolve) is left as it is; a `.md` file in a type directory that is no page any more (after a
+ * restore or a merge) is removed. Directories that start with a dot are never touched.
+ */
+export async function writeKnowledgeVault(
+  directory: string,
+  pages: ReadonlyMap<string, RenderedPage>,
+  skip: ReadonlySet<string> = new Set(),
+): Promise<void> {
   const root = join(directory, KNOWLEDGE_VAULT_DIRECTORY)
-  const pages = renderKnowledgeVault(state)
   await mkdir(root, { recursive: true, mode: DIRECTORY_MODE })
-  for (const [relative, text] of pages) {
+  for (const [relative, page] of pages) {
+    if (skip.has(relative)) continue
     const file = join(root, relative)
-    if ((await readIfPresent(file)) === text) continue
+    if ((await readIfPresent(file)) === page.text) continue
     await mkdir(dirname(file), { recursive: true, mode: DIRECTORY_MODE })
     const temporary = `${file}.${String(process.pid)}.tmp`
-    await writeFile(temporary, text, { encoding: 'utf8', mode: FILE_MODE })
+    await writeFile(temporary, page.text, { encoding: 'utf8', mode: FILE_MODE })
     await rename(temporary, file)
   }
-  for (const kindDirectory of Object.values(KNOWLEDGE_VAULT_KIND_DIRECTORIES)) {
-    const held = await listIfPresent(join(root, kindDirectory))
-    for (const name of held) {
-      if (name.endsWith('.md') && !pages.has(`${kindDirectory}/${name}`)) {
-        await rm(join(root, kindDirectory, name))
-      }
-    }
+  for (const relative of await listVaultPages(root)) {
+    if (!pages.has(relative) && !skip.has(relative)) await rm(join(root, relative))
   }
 }
 
-function renderEntityPage(state: KnowledgeState, entity: KnowledgeEntity): string {
-  const facts = [...state.facts.values()].filter((fact) => fact.entityId === entity.id)
-  const current = facts.filter((fact) => fact.supersededBy === undefined)
-  const replaced = facts.filter((fact) => fact.supersededBy !== undefined)
-  const commitments = [...state.commitments.values()].filter((c) => c.entityId === entity.id)
+/** The `.md` files one level down in the vault's type directories, relative to the vault; none when it is absent. */
+export async function listVaultPages(root: string): Promise<string[]> {
+  const found: string[] = []
+  for (const entry of await listIfPresent(root)) {
+    if (entry.name.startsWith('.') || !entry.isDirectory()) continue
+    for (const page of await listIfPresent(join(root, entry.name))) {
+      if (page.isFile() && page.name.endsWith('.md')) found.push(`${entry.name}/${page.name}`)
+    }
+  }
+  return found.sort((a, b) => a.localeCompare(b))
+}
+
+function renderEntityPage(state: KnowledgeState, entity: KnowledgeEntity): RenderedPage {
+  const owned = (entityId: string): boolean => survivorOf(state, entityId)?.id === entity.id
+  const facts = [...state.facts.values()].filter((fact) => owned(fact.entityId))
+  const current = facts.filter(isCurrentFact)
+  const replaced = facts.filter((f) => f.supersededBy !== undefined && f.withdrawnAt === undefined)
+  const withdrawn = facts.filter((f) => f.withdrawnAt !== undefined)
+  const commitments = [...state.commitments.values()].filter((c) => owned(c.entityId))
+  const edges = [...state.relationships.values()].filter(
+    (edge) => edge.withdrawnAt === undefined && (owned(edge.fromId) || owned(edge.toId)),
+  )
+  const mergedFrom = [...state.entities.values()]
+    .filter((other) => other.mergedInto === entity.id)
+    .map((other) => other.id)
   const frontmatter = stringify({
     format: KNOWLEDGE_PAGE_FORMAT,
     id: entity.id,
     kind: entity.kind,
     name: entity.name,
     aliases: [...entity.aliases],
+    ...(entity.fields === undefined || Object.keys(entity.fields).length === 0
+      ? {}
+      : { fields: entity.fields }),
     created_at: iso(entity.createdAt),
     updated_at: iso(entity.updatedAt),
     claim_counts: Object.fromEntries(
@@ -128,43 +261,73 @@ function renderEntityPage(state: KnowledgeState, entity: KnowledgeEntity): strin
       ]),
     ),
     open_commitments: commitments.filter((c) => c.status === 'open').length,
+    ...(mergedFrom.length === 0 ? {} : { merged_from: mergedFrom }),
   })
-  const lines = ['---', frontmatter.trimEnd(), '---', '', `# ${inline(entity.name)}`, '']
-  if (entity.aliases.length > 0) {
-    lines.push(`Also known as: ${entity.aliases.map(inline).join(', ')}`, '')
+  const items = new Map<string, string>()
+  const header = [`# ${inline(entity.name)}`]
+  if (entity.aliases.length > 0)
+    header.push('', `Also known as: ${entity.aliases.map(inline).join(', ')}`)
+  items.set(PAGE_HEADER_ITEM, header.join('\n'))
+  const lines = ['---', frontmatter.trimEnd(), '---', '', ...header, '']
+  const section = (title: string, blocks: readonly [string, string][]): void => {
+    if (blocks.length === 0) return
+    lines.push(`## ${title}`, '')
+    for (const [id, block] of blocks) {
+      items.set(id, block)
+      lines.push(block)
+    }
+    lines.push('')
   }
   for (const kind of CLAIM_SECTION_ORDER) {
-    const claims = current.filter((fact) => claimKindOf(fact) === kind)
-    if (claims.length === 0) continue
-    lines.push(`## ${CLAIM_SECTION_TITLES[kind]}`, '')
-    for (const fact of claims) lines.push(...factItem(fact))
-    lines.push('')
+    section(
+      CLAIM_SECTION_TITLES[kind],
+      current.filter((fact) => claimKindOf(fact) === kind).map((fact) => [fact.id, factItem(fact)]),
+    )
   }
-  if (commitments.length > 0) {
-    lines.push('## Commitments', '')
-    for (const commitment of commitments) lines.push(...commitmentItem(commitment))
-    lines.push('')
+  section(
+    COMMITMENTS_SECTION,
+    commitments.map((c) => [c.id, commitmentItem(c)]),
+  )
+  section(
+    CONNECTIONS_SECTION,
+    edges.map((edge) => [edge.id, relationshipItem(state, edge)]),
+  )
+  section(
+    REPLACED_SECTION,
+    replaced.map((fact) => [fact.id, factItem(fact)]),
+  )
+  section(
+    WITHDRAWN_SECTION,
+    withdrawn.map((fact) => [fact.id, factItem(fact)]),
+  )
+  return {
+    entityId: entity.id,
+    text: `${lines.join('\n').trimEnd()}\n`,
+    entityHash: entityHashOf(entity),
+    items,
   }
-  if (replaced.length > 0) {
-    lines.push('## Replaced claims', '')
-    for (const fact of replaced) lines.push(...factItem(fact))
-    lines.push('')
-  }
-  return `${lines.join('\n').trimEnd()}\n`
 }
 
-function factItem(fact: KnowledgeFact): string[] {
+/** The headline of a claim: its statement, then its id and dates in parentheses. */
+function factItem(fact: KnowledgeFact): string {
+  const origin = assertionOriginOf(fact)
+  const heldBy = fact.heldBy === undefined ? '' : `, held by ${inline(fact.heldBy)}`
+  const originNote = origin === 'source' ? '' : `, origin ${origin}`
   const replaced =
     fact.supersededBy === undefined
       ? ''
       : `, replaced by \`${fact.supersededBy}\` on ${iso(fact.supersededAt ?? fact.recordedAt)}`
+  const withdrawn =
+    fact.withdrawnAt === undefined
+      ? ''
+      : `, withdrawn ${iso(fact.withdrawnAt)}: ${inline(fact.withdrawReason ?? '')}`
   return [
-    `- ${inline(fact.statement)} (\`${fact.id}\`, ${claimKindOf(fact)}, recorded ${iso(fact.recordedAt)}${replaced})`,
+    `- ${inline(fact.statement)} (\`${fact.id}\`, ${claimKindOf(fact)}${heldBy}${originNote}, recorded ${iso(fact.recordedAt)}${replaced}${withdrawn})`,
     ...evidence(fact.source),
-  ]
+  ].join('\n')
 }
 
-function commitmentItem(commitment: KnowledgeCommitment): string[] {
+function commitmentItem(commitment: KnowledgeCommitment): string {
   const who = commitment.direction === 'owed-by-owner' ? 'owed by the owner' : 'owed to the owner'
   const due = commitment.dueDate === undefined ? '' : `, due ${commitment.dueDate}`
   const done = commitment.completedAt === undefined ? '' : `, done ${iso(commitment.completedAt)}`
@@ -174,7 +337,15 @@ function commitmentItem(commitment: KnowledgeCommitment): string[] {
     `- ${inline(commitment.description)} (\`${commitment.id}\`, ${commitment.status}, ${who}${due}, recorded ${iso(commitment.recordedAt)}${done})`,
     ...evidence(commitment.source),
     ...note,
-  ]
+  ].join('\n')
+}
+
+function relationshipItem(state: KnowledgeState, edge: KnowledgeRelationship): string {
+  const name = (id: string): string => inline(survivorOf(state, id)?.name ?? id)
+  return [
+    `- ${name(edge.fromId)} ${edge.label} ${name(edge.toId)} (\`${edge.id}\`, ${edge.label}, recorded ${iso(edge.recordedAt)})`,
+    ...evidence(edge.source),
+  ].join('\n')
 }
 
 /** The excerpt as a quote under the item, then where it came from. */
@@ -186,18 +357,29 @@ function evidence(source: KnowledgeSource): string[] {
   if (source.kind === 'conversation') {
     return [...quote, `  Source: conversation \`${inlineCode(source.conversationId)}\``]
   }
+  if (source.kind === 'vault-edit') {
+    return [
+      ...quote,
+      `  Source: hand edit of \`${inlineCode(source.path)}\` read ${iso(source.observedAt)}`,
+    ]
+  }
   const url = source.url.replace(/[<>\s]/g, (c) => encodeURIComponent(c))
   const title = source.title === undefined ? '' : ' (' + inline(source.title) + ')'
   return [...quote, `  Source: <${url}>${title}`]
 }
 
 /** One line of text: line breaks folded, and `&`, `<`, `>` escaped so a Markdown viewer renders no HTML from a record. */
-function inline(text: string): string {
+export function inline(text: string): string {
   return escapeText(text.replace(/\s+/g, ' ').trim())
 }
 
 function escapeText(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}
+
+/** The text {@link inline} escaped, as it was. */
+export function unescapeInline(text: string): string {
+  return text.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
 }
 
 function inlineCode(text: string): string {
@@ -225,7 +407,7 @@ function slug(name: string): string {
 
 const iso = (ms: number): string => new Date(ms).toISOString()
 
-async function readIfPresent(file: string): Promise<string | undefined> {
+export async function readIfPresent(file: string): Promise<string | undefined> {
   try {
     return await readFile(file, 'utf8')
   } catch (error) {
@@ -234,9 +416,9 @@ async function readIfPresent(file: string): Promise<string | undefined> {
   }
 }
 
-async function listIfPresent(directory: string): Promise<string[]> {
+async function listIfPresent(directory: string): Promise<Dirent[]> {
   try {
-    return await readdir(directory)
+    return await readdir(directory, { withFileTypes: true })
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return []
     throw error

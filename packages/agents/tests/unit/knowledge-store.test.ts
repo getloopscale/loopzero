@@ -313,8 +313,8 @@ describe('createKnowledgeStore', () => {
     const flat = join(dir, 'knowledge.json')
     await writeFile(flat, '{nope')
     expect(() => createKnowledgeStore(flat)).toThrow(KnowledgeStoreError)
-    await writeFile(flat, JSON.stringify({ version: 2, entities: [], facts: [], commitments: [] }))
-    expect(() => createKnowledgeStore(flat)).toThrow(/unknown store version 2/)
+    await writeFile(flat, JSON.stringify({ version: 99, entities: [], facts: [], commitments: [] }))
+    expect(() => createKnowledgeStore(flat)).toThrow(/unknown store version 99/)
     const orphan = {
       id: 'fact-1',
       entityId: 'ent-gone',

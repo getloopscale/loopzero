@@ -39,6 +39,7 @@ import { describeError } from '../control-plane/errors.js'
 export type Inference = 'worker' | 'gateway'
 
 export interface WorkerProfile {
+  /** The gateway's `/control` URL, or `remote:<instance id>` for a device joined over the tunnel (OC-128). */
   readonly url: string
   readonly token: string
   readonly name: string
@@ -57,7 +58,9 @@ export interface WorkerIo {
 }
 
 const USAGE_TEXT =
-  'loopclaw worker: expected pair <control url> <setup code> [--name <n>] [--inference worker|gateway] | run <message> | serve | status'
+  'loopclaw worker: expected pair <control url> <setup code> [--name <n>] [--inference worker|gateway] | join <invite link> [--name <n>] | run <message> | serve | status'
+
+const REMOTE_URL_PREFIX = 'remote:'
 
 function stateDir(env: NodeJS.ProcessEnv): string {
   const dir = env.LOOPCLAW_STATE_DIR?.trim()
@@ -123,6 +126,76 @@ async function pair(args: readonly string[], io: WorkerIo): Promise<number> {
     `loopclaw worker: ${name} is waiting for the owner's approval (inference: ${inference})\n`,
   )
   return 0
+}
+
+/**
+ * `loopclaw worker join <invite link> [--name <n>]` (OC-128): enroll this headless device with a
+ * node invite, over the tunnel, with no LAN, Tailscale or token to copy. It prints six digits for the
+ * owner to approve; the approval carries this device's credential, and `serve` then reaches the
+ * gateway through the tunnel. Its model calls run here (`inference: worker`).
+ */
+async function joinByInvite(args: readonly string[], io: WorkerIo): Promise<number> {
+  const named = takeOption('--name', args)
+  const [link, ...extra] = named.rest
+  if (link === undefined || extra.length > 0) throw new UsageError(USAGE_TEXT)
+  const name = named.value ?? `worker-${randomBytes(3).toString('hex')}`
+  const [{ parseInviteLink, RemoteAccessError, RemoteProtocolError }, { joinRemote }, { createIrohTransportFactory }, { deviceRelay, remoteDeviceDir }] = await Promise.all([
+    import('loopzero-remote'),
+    import('loopzero-remote/join'),
+    import('loopzero-remote/iroh'),
+    import('../remote/remote-settings.js'),
+  ])
+  let invite
+  try {
+    invite = parseInviteLink(link)
+  } catch (error) {
+    if (error instanceof RemoteProtocolError) throw new UsageError(`loopclaw worker join: ${error.message}`)
+    throw error
+  }
+  if (invite.kind !== 'node') throw new UsageError('loopclaw worker join: the link is a member invite; ask for a node invite (loopclaw id invite --node)')
+  let target
+  try {
+    target = await joinRemote({
+      link,
+      dir: remoteDeviceDir(stateDir(io.env)),
+      label: name,
+      description: { platform: process.platform, capabilities: ['worker'] },
+      transport: createIrohTransportFactory({ relay: deviceRelay(io.env, invite.relay_url), role: 'client' }),
+      onPending: (pending) =>
+        void io.stdout.write(`loopclaw worker: read these digits to the owner: ${pending.code}\n(request ${pending.request_id}, instance ${pending.root_fingerprint})\n`),
+    })
+  } catch (error) {
+    // A refused or failed enrollment (a burned invite, a code the owner denied, no route to the relay).
+    if (!(error instanceof RemoteAccessError)) throw error
+    io.stderr.write(`loopclaw worker: ${error.message} (${error.code})\n`)
+    return 1
+  }
+  if (target.credential === undefined) throw new UsageError('loopclaw worker: the instance admitted this device without a credential; it is not a LoopClaw gateway')
+  const profile: WorkerProfile = { url: `${REMOTE_URL_PREFIX}${target.instance_id}`, token: target.credential, name, inference: 'worker' }
+  mkdirSync(stateDir(io.env), { recursive: true, mode: 0o700 })
+  writeFileSync(profilePath(io.env), JSON.stringify(profile, null, 2), { mode: 0o600 })
+  chmodSync(profilePath(io.env), 0o600)
+  io.stdout.write(`loopclaw worker: ${name} joined as ${target.member_id}; run loopclaw worker serve\n`)
+  return 0
+}
+
+/** A local forward through the tunnel for a joined device, or `undefined` for a LAN-paired one. */
+async function remoteForward(profile: WorkerProfile, io: WorkerIo): Promise<{ url: string; refused: Promise<unknown>; close(): Promise<void> } | undefined> {
+  if (!profile.url.startsWith(REMOTE_URL_PREFIX)) return undefined
+  const [{ openRemoteForward, readRemoteTarget }, { createIrohTransportFactory }, { deviceRelay, remoteDeviceDir }] = await Promise.all([
+    import('loopzero-remote/join'),
+    import('loopzero-remote/iroh'),
+    import('../remote/remote-settings.js'),
+  ])
+  const dir = remoteDeviceDir(stateDir(io.env))
+  const target = readRemoteTarget(dir)
+  if (target === undefined) throw new UsageError('loopclaw worker: the joined instance is missing; join again')
+  const forward = await openRemoteForward({
+    dir,
+    transport: createIrohTransportFactory({ relay: deviceRelay(io.env, target.relay_url), role: 'client' }),
+    log: (line) => void io.stderr.write(`loopclaw ${line}\n`),
+  })
+  return { url: `ws://${forward.host}:${String(forward.port)}/control`, refused: forward.refused, close: () => forward.close() }
 }
 
 const SDK_STATUSES: readonly RunResult['status'][] = ['finished', 'error', 'cancelled']
@@ -241,6 +314,11 @@ async function serve(profile: WorkerProfile, io: WorkerIo): Promise<number> {
   if (model === undefined || model === '')
     throw new UsageError('loopclaw worker: serve needs LOOPCLAW_MODEL, the model this worker runs')
   const signal = io.signal ?? processStopSignal()
+  const forward = await remoteForward(profile, io)
+  // The instance closing the tunnel as `revoked` or `not a member` ends `serve` like a revoked device.
+  let tunnelRefused = false
+  void forward?.refused.then(() => (tunnelRefused = true))
+  const url = forward?.url ?? profile.url
   const runner = createSessionTurnRunner({
     open: () => openSessionAgent(io),
     report: (line) => io.stderr.write(`loopclaw ${line}\n`),
@@ -251,7 +329,7 @@ async function serve(profile: WorkerProfile, io: WorkerIo): Promise<number> {
       let host: WorkerHost
       try {
         host = await connectWorkerHost({
-          url: profile.url,
+          url,
           authorization: `Bearer ${profile.token}`,
           models: [model],
           runTurn: async (request, context) => {
@@ -264,6 +342,10 @@ async function serve(profile: WorkerProfile, io: WorkerIo): Promise<number> {
         })
       } catch (error) {
         if (!(error instanceof WorkerHostError) || error.failureCode !== 'unreachable') throw error
+        if (tunnelRefused) {
+          io.stderr.write(`loopclaw worker: the instance removed ${profile.name}; join again with a new invite\n`)
+          return 1
+        }
         io.stderr.write(`loopclaw worker: ${error.message}; retrying in ${String(wait / 1000)} s\n`)
         await pause(wait, signal)
         wait = Math.min(wait * 2, RECONNECT_CEILING_MS)
@@ -284,12 +366,14 @@ async function serve(profile: WorkerProfile, io: WorkerIo): Promise<number> {
     return 0
   } finally {
     await runner.dispose()
+    await forward?.close()
   }
 }
 
 export async function workerCommand(args: readonly string[], io: WorkerIo): Promise<number> {
   const [verb, ...rest] = args
   if (verb === 'pair') return pair(rest, io)
+  if (verb === 'join') return joinByInvite(rest, io)
   if (verb === 'status' && rest.length === 0) {
     const p = readWorkerProfile(io.env)
     io.stdout.write(`${p.name}\t${p.url}\tinference: ${p.inference}\n`)

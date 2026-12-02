@@ -16,8 +16,13 @@ const hostSdkCeiling = upper(host.peerDependencies?.['loopzero-sdk'] ?? '')
 const sdkCeilingOf = (name: string) =>
   upper(read(require_.resolve(`${name}/package.json`)).peerDependencies?.['loopzero-sdk'] ?? '')
 
+// Peers from other repositories arrive from npm at a pinned version and carry their own SDK range.
+// A sibling linked with `workspace:` is released from this repository alongside the host.
 const hostPeers = Object.keys(host.peerDependencies ?? {}).filter(
-  (name) => name.startsWith('loopzero-') && name !== 'loopzero-sdk',
+  (name) =>
+    name.startsWith('loopzero-') &&
+    name !== 'loopzero-sdk' &&
+    !(host.devDependencies?.[name] ?? '').startsWith('workspace:'),
 )
 
 describe('the host peer ranges can resolve together under npm', () => {

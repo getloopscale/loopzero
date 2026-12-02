@@ -23,6 +23,7 @@ export {
   type SocketOutcome,
   type SocketSessions,
   type SocketVerdict,
+  type SocketTurns,
 } from './control/control-socket.js'
 export {
   type AgentTurnUsage,

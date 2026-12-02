@@ -29,6 +29,7 @@ export function knowledgeFirst(
     path: KNOWLEDGE_CONTROL_PATH,
     checkpoints: settings.checkpoints,
     ...(scribe === undefined ? {} : { scribe }),
+    ...(settings.index === undefined ? {} : { index: settings.index }),
     authorize: (request) => accepts(request.headers.get('authorization') ?? undefined),
   })
   return async (request) => (await routes(request)) ?? next?.(request)
@@ -53,6 +54,7 @@ export function withKnowledgeExplorer(
     path: KNOWLEDGE_WEBCHAT_PATH,
     checkpoints: settings.checkpoints,
     ...(scribe === undefined ? {} : { scribe }),
+    ...(settings.index === undefined ? {} : { index: settings.index }),
     authorize: (request) =>
       accepts(request.headers.get('authorization') ?? undefined) || access?.sessionOf(request) !== undefined,
   })
