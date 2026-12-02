@@ -62,6 +62,10 @@
       "types": "./dist/channel-accounts/index.d.ts",
       "import": "./dist/channel-accounts/index.js"
     },
+    "./channel-access": {
+      "types": "./dist/channel-access/index.d.ts",
+      "import": "./dist/channel-access/index.js"
+    },
     "./chat-commands": {
       "types": "./dist/chat-commands/index.d.ts",
       "import": "./dist/chat-commands/index.js"

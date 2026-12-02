@@ -1027,7 +1027,8 @@
   },
   {
     "id": "OC-119",
-    "status": "open"
+    "status": "open",
+    "note": "loopzero-sdk has Abliteration, Particle, Requesty, Bifrost and oMLX chat as builtins, and on 2026-12-02 gained neon/, poolside/, llama-app/, omlx embeddings and the Vertex quota project (workspace bc945575c, unpublished), with request shapes tested against each provider's documented contract; no key for them exists here, so nothing is recorded live. Open because: Google AI Ultra needs a LoopScale OAuth client approved by Google (OpenClaw uses its own client id and DPoP-bound tokens); Liquid's d1 is a decision API, not chat; oMLX runs only on Apple Silicon and was not run; Poolside's reasoning_content is not sent back in the history; Requesty lists /v1/models, not /v1/models/managed."
   },
   {
     "id": "OC-120",

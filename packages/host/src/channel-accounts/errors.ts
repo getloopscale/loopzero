@@ -7,6 +7,8 @@ export type ChannelAccountsErrorCode =
   | 'invalid_route'
   | 'unknown_agent'
   | 'duplicate_account'
+  | 'incomplete_account'
+  | 'single_account'
 
 /** A refused account label, account route or account channel. The message names what was refused, never a value read. */
 export class ChannelAccountsError extends HostError {

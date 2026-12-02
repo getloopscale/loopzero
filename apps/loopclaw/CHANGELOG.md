@@ -131,6 +131,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Channels read from the environment and the access policy (owners, DM policy, group activation, allowlists, broadcast groups) now come from `loopzero-host/channel-accounts` and `loopzero-host/channel-access`; the platforms refused as owners or allowlist entries are the same seven.
 - The control socket, WebChat and OpenAI-compatible API run their turns through `loopzero-agents/bridge` and `loopzero-agents/control`; behaviour is unchanged.
 - Reply display, progress lines, `/usage`, reply delivery, webhook routing, the e-mail trigger and MCP events now come from `loopzero-host/reply-output`, `loopzero-host/event-bridge` and `loopzero-agents/usage`; behaviour is unchanged.
 - `/allowlist` takes a `dm|group|all` scope and `--channel`, an entry without a platform belongs to the current channel, and an entry on a platform that does not authenticate its sender is refused; `/export` includes the system prompt and the tool list.

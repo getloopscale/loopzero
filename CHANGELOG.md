@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-host/channel-access`: `createSenderTrust`, which trusts a platform only when its gateway descriptor declares an authenticated sender, `readChannelAccessPolicy`, `isChannelOwner`, `runtimeAllowlistKey`, `requireBroadcastChannelsConfigured` and the typed `ChannelAccessError`.
+- `loopzero-host/channel-accounts`: `resolveEnvChannels`, `envChannelVariables` and `requiredEnvChannelVariables` read gateway descriptors from the environment for the default and labelled accounts; `ChannelAccountsError` gains the codes `incomplete_account` and `single_account`.
 - `loopzero-agents/bridge` runs a whole chat turn: `runBoundaryTurn` and `createBoundaryTurnRunner` (an agent per turn, masked reason and model, priced usage), `runTimelineTurn` and `runOutcome` (a kept session agent, live deltas from `run.events()`), `turnEventStream` (a turn as an SSE source with usage on `done`) and `completeFromTurnRunner`; `timelineSessionTurn` in `loopzero-agents/control` and `pricedTurnUsage` in `loopzero-agents/usage`.
 - `loopzero-host/browser-access`: Mini App launch tickets. `createMiniAppLaunchTickets` and `miniAppLaunchUrl` bind a launch to one Telegram user for five minutes, single use, and the sign-in route refuses a spent, expired or foreign ticket.
 - `loopzero-host/reply-output`: per-platform display tiers with environment overrides, a progress line gate, a per-conversation mode chat command, typed reply delivery (`ReplyDeliveryError`, code `reply_not_delivered`, the platform's code in `sendErrorCode`), attachments with a text fallback and per-turn send options.

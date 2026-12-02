@@ -26,6 +26,7 @@ import { maskSecrets } from 'loopzero-gateway'
 import { AppHostStartError, createAppHost, type AppHostCloseResult } from 'loopzero-host/app-host'
 import { createChannelAssistant } from 'loopzero-host/channel-assistant'
 import { DEFAULT_ACCOUNT, accountOf, channelKey } from 'loopzero-host/channel-accounts'
+import { ChannelAccessError, requireBroadcastChannelsConfigured } from 'loopzero-host/channel-access'
 import { type ChatLoops, createChatLoops, createSessionModelSwitch, openRuntimeAllowlist, openSpokenReplies } from 'loopzero-host/chat-commands'
 import type { RetryPolicy } from './channels/channel-loop.js'
 import { channelHookParts } from './channel-hooks.js'
@@ -351,16 +352,11 @@ export function requireGroupPlatformsConfigured(
   policy: AuthorizationPolicy,
   configured: readonly string[],
 ): void {
-  for (const group of policy.broadcastGroups) {
-    for (const { platform, account } of group.members) {
-      const key = channelKey(platform, account ?? DEFAULT_ACCOUNT)
-      if (!configured.includes(key)) {
-        throw new LoopClawConfigError(
-          `LOOPCLAW_BROADCAST_GROUPS group "${group.name}" names ${key}, which is not configured`,
-          { variable: 'LOOPCLAW_BROADCAST_GROUPS' },
-        )
-      }
-    }
+  try {
+    requireBroadcastChannelsConfigured(policy, configured, 'LOOPCLAW_')
+  } catch (error) {
+    if (error instanceof ChannelAccessError) throw new LoopClawConfigError(error.message, { variable: error.variable })
+    throw error
   }
 }
 

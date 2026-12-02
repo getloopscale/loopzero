@@ -1,7 +1,6 @@
 import { join } from 'node:path'
 
-import { configFromEnv } from 'loopzero-gateway'
-import type { ChannelDescriptor, EnvOptions, EnvConfig, PlatformName } from 'loopzero-gateway'
+import type { ChannelDescriptor, PlatformName } from 'loopzero-gateway'
 import { buzzChannel } from 'loopzero-gateway-buzz'
 import { clickclackChannel } from 'loopzero-gateway-clickclack'
 import { discordChannel } from 'loopzero-gateway-discord'
@@ -33,13 +32,8 @@ import { yuanbaoChannel } from 'loopzero-gateway-yuanbao'
 import { zaloChannel } from 'loopzero-gateway-zalo'
 import { zaloPersonalChannel } from 'loopzero-gateway-zalo-personal'
 
-import {
-  ACCOUNT_SEPARATOR,
-  ChannelAccountsError,
-  DEFAULT_ACCOUNT,
-  accountEnv,
-  labelledAccounts,
-} from 'loopzero-host/channel-accounts'
+import { ChannelAccountsError, DEFAULT_ACCOUNT, requiredEnvChannelVariables, resolveEnvChannels } from 'loopzero-host/channel-accounts'
+import type { EnvChannelReading, EnvChannelSettings, EnvChannelSpec } from 'loopzero-host/channel-accounts'
 
 import { LoopClawConfigError } from '../control-plane/errors.js'
 
@@ -47,43 +41,41 @@ import { LoopClawConfigError } from '../control-plane/errors.js'
 const PREFIX = 'LOOPCLAW_'
 
 /**
- * How LoopClaw reads one platform's gateway descriptor from its environment. The descriptor names
- * the fields, which are secret and which are required; this says which of them LoopClaw reads, and
- * where LoopClaw's own variable names differ from the descriptor's.
+ * Tlon/Urbit: the ship name is proven by the Eyre session the adapter holds, and messages carry the
+ * author's @p. The published `loopzero-gateway-tlon-urbit@0.1.0` descriptor does not declare it yet
+ * (its source does), so LoopClaw states it here until that release is installed. Only the sender
+ * trust reads this copy; the adapter is built from the published descriptor itself.
  */
-interface ChannelSpec {
-  readonly descriptor: ChannelDescriptor
-  /** The descriptor's config keys LoopClaw reads, in the order its variables are reported missing. */
-  readonly keys: readonly string[]
-  /** Keys the descriptor leaves optional that LoopClaw requires: a platform runs only when all of them are set (FR-003). */
-  readonly required?: readonly string[]
-  /** The descriptor's `env` names LoopClaw spells differently, by key and without the prefix. */
-  readonly env?: Readonly<Record<string, string>>
-  /** A flag that switches the platform on; it is no secret, and masking it would blank every "1" in the output. */
-  readonly enabledBy?: string
-  /** Which values the output mask hides: every value read (default), the descriptor's secret fields, or none. */
-  readonly mask?: 'all' | 'secret' | 'none'
-}
+const tlonUrbitAuthenticated: ChannelDescriptor = { ...tlonUrbitChannel, senderIdentity: 'authenticated' }
 
 /**
- * The platforms LoopClaw runs, in the order the loop starts them. WhatsApp's `verifyToken` is not an
- * adapter option; the webhook route answers Meta's subscription check with it, so it is required
- * here and collected as a secret like the rest. SMS goes through Twilio only (D6). Google Chat reads
- * its service-account JSON key file, and WhatsApp's Baileys backend is chosen in `resolvePlatforms`.
+ * The platforms LoopClaw runs, in the order the loop starts them, and how each reads its gateway
+ * descriptor from the environment: the keys LoopClaw reads (in the order they are reported
+ * missing), keys it requires beyond the descriptor's, its own variable names and which values the
+ * output mask hides. WhatsApp's `verifyToken` is not an adapter option; the webhook route answers
+ * Meta's subscription check with it, so it is required here and collected as a secret like the
+ * rest. SMS goes through Twilio only (D6). Google Chat reads its service-account JSON key file, and
+ * WhatsApp's Baileys backend is chosen in `specsFor`.
  */
-const CHANNELS: Readonly<Record<SupportedPlatform, ChannelSpec>> = {
+const CHANNELS: Readonly<Record<SupportedPlatform, EnvChannelSpec>> = {
   telegram: { descriptor: telegramChannel, keys: ['token'] },
   discord: { descriptor: discordChannel, keys: ['token'] },
   slack: { descriptor: slackChannel, keys: ['botToken', 'appToken'] },
   matrix: { descriptor: matrixChannel, keys: ['homeserverUrl', 'accessToken', 'userId'] },
   mattermost: { descriptor: mattermostChannel, keys: ['baseUrl', 'accessToken'] },
   // The ports are optional (993 and 587 by default) and, being optional, not masked (OC-17).
-  email: { descriptor: emailChannel, keys: ['address', 'password', 'imapHost', 'smtpHost', 'imapPort', 'smtpPort'] },
+  // One IMAP account: a labelled e-mail account is refused.
+  email: {
+    descriptor: emailChannel,
+    keys: ['address', 'password', 'imapHost', 'smtpHost', 'imapPort', 'smtpPort'],
+    singleAccount: true,
+    label: 'e-mail',
+  },
   line: { descriptor: lineChannel, keys: ['channelSecret', 'channelAccessToken'] },
   whatsapp: {
     descriptor: whatsappChannel,
     keys: ['accessToken', 'phoneNumberId', 'appSecret', 'verifyToken'],
-    required: ['verifyToken'],
+    require: ['verifyToken'],
   },
   teams: { descriptor: teamsChannel, keys: ['clientId', 'clientSecret', 'tenantId'] },
   google_chat: {
@@ -95,7 +87,7 @@ const CHANNELS: Readonly<Record<SupportedPlatform, ChannelSpec>> = {
   raft: {
     descriptor: raftChannel,
     keys: ['command'],
-    env: { command: 'RAFT_CLI_PATH' },
+    rename: { command: 'RAFT_CLI_PATH' },
     enabledBy: 'LOOPCLAW_RAFT_ENABLED',
     mask: 'none',
   },
@@ -113,7 +105,7 @@ const CHANNELS: Readonly<Record<SupportedPlatform, ChannelSpec>> = {
   sms: {
     descriptor: smsChannel,
     keys: ['accountSid', 'authToken', 'fromNumber', 'publicUrl'],
-    env: {
+    rename: {
       accountSid: 'SMS_TWILIO_ACCOUNT_SID',
       authToken: 'SMS_TWILIO_AUTH_TOKEN',
       fromNumber: 'SMS_TWILIO_FROM_NUMBER',
@@ -157,6 +149,14 @@ export function descriptorFor(platform: SupportedPlatform, settings: PlatformSet
   return CHANNELS[platform].descriptor
 }
 
+/**
+ * Every platform's descriptor, in the order the loop starts them, as the sender trust reads them:
+ * Tlon/Urbit with the sender identity its published descriptor does not declare yet.
+ */
+export function channelDescriptors(): readonly ChannelDescriptor[] {
+  return SUPPORTED.map((platform) => (platform === 'tlon_urbit' ? tlonUrbitAuthenticated : CHANNELS[platform].descriptor))
+}
+
 /** The environment variable that picks WhatsApp's backend: `cloud` (the default) or `baileys` (QR-linked WhatsApp Web). */
 const WHATSAPP_BACKEND_VARIABLE = 'LOOPCLAW_WHATSAPP_BACKEND'
 /** Where the Baileys pairing is kept; defaults to `whatsapp-session` under `LOOPCLAW_STATE_DIR`. */
@@ -168,7 +168,7 @@ const X_GUEST_DAILY_LIMIT_VARIABLE = 'LOOPCLAW_X_GUEST_DAILY_LIMIT'
  * The settings one platform's descriptor is built from, keyed by the descriptor's config keys: the
  * trimmed text of each variable that is set. WhatsApp's Baileys backend has only `sessionDir`.
  */
-export type PlatformSettings = Readonly<Record<string, string>>
+export type PlatformSettings = EnvChannelSettings
 
 /** The Baileys settings when WhatsApp is set up that way. */
 export function isBaileys(settings: PlatformSettings): boolean {
@@ -191,6 +191,58 @@ function whatsappUsesBaileys(env: Readonly<Record<string, string | undefined>>):
   throw new LoopClawConfigError(`${WHATSAPP_BACKEND_VARIABLE} must be cloud or baileys, not "${backend}"`, {
     variable: WHATSAPP_BACKEND_VARIABLE,
   })
+}
+
+/** WhatsApp through Baileys: a session directory in place of the cloud credentials; `undefined` reads the cloud descriptor. */
+function readWhatsappBaileys(env: Readonly<Record<string, string | undefined>>, account: string): EnvChannelReading | undefined {
+  if (!whatsappUsesBaileys(env)) return undefined
+  const explicit = (env[WHATSAPP_SESSION_DIR_VARIABLE] ?? '').trim()
+  const state = (env.LOOPCLAW_STATE_DIR ?? '').trim()
+  // A labelled account keeps its own pairing beside the default one, never in it.
+  const sessionDir =
+    account === DEFAULT_ACCOUNT || explicit !== ''
+      ? whatsappSessionDir(env)
+      : state === ''
+        ? undefined
+        : join(state, `whatsapp-session-${account}`)
+  if (sessionDir === undefined) return { missing: [WHATSAPP_SESSION_DIR_VARIABLE, 'LOOPCLAW_STATE_DIR'] }
+  return { settings: { sessionDir }, secrets: [] }
+}
+
+/** X: skipped without an allowlist entry, since the adapter would answer nobody; a bad guest limit refuses the start. */
+function checkXSettings(settings: PlatformSettings): readonly string[] | undefined {
+  if ((settings.allowFrom ?? '').split(',').every((entry) => entry.trim() === '')) return [`${PREFIX}X_ALLOW_FROM`]
+  const limit = settings.guestDailyLimit
+  if (limit !== undefined && !/^[1-9]\d*$/.test(limit)) {
+    throw new LoopClawConfigError(`${X_GUEST_DAILY_LIMIT_VARIABLE} must be a positive integer`, {
+      variable: X_GUEST_DAILY_LIMIT_VARIABLE,
+    })
+  }
+  return undefined
+}
+
+/** The table with LoopClaw's platform-specific reading: WhatsApp's backend, iMessage's host and X's allowlist. */
+function specsFor(os: string): Readonly<Record<SupportedPlatform, EnvChannelSpec>> {
+  return {
+    ...CHANNELS,
+    whatsapp: {
+      ...CHANNELS.whatsapp,
+      extraVariables: [WHATSAPP_BACKEND_VARIABLE, WHATSAPP_SESSION_DIR_VARIABLE],
+      readAccount: readWhatsappBaileys,
+    },
+    imessage: {
+      ...CHANNELS.imessage,
+      checkSettings: () => {
+        if (os === 'darwin') return undefined
+        // iMessage needs Messages signed in on a Mac; refuse it elsewhere rather than loop on a missing `imsg`.
+        throw new LoopClawConfigError(
+          `iMessage runs only on macOS with Messages signed in (this is ${os}); unset LOOPCLAW_IMESSAGE_ENABLED`,
+          { variable: 'LOOPCLAW_IMESSAGE_ENABLED' },
+        )
+      },
+    },
+    x: { ...CHANNELS.x, extraVariables: [X_GUEST_DAILY_LIMIT_VARIABLE], checkSettings: checkXSettings },
+  }
 }
 
 /** A platform whose every variable is set, with the settings read from them. */
@@ -221,169 +273,32 @@ export interface PlatformSpec {
 
 const SUPPORTED = Object.keys(CHANNELS) as SupportedPlatform[]
 
-/** The descriptor narrowed to the keys LoopClaw reads: the gateway reads every field, and LoopClaw sets only these. */
-function narrowed(spec: ChannelSpec): ChannelDescriptor {
-  return { ...spec.descriptor, config: spec.descriptor.config.filter((field) => spec.keys.includes(field.key)) }
-}
-
-/** The gateway's reading options for one platform: the prefix, LoopClaw's own variable names and its extra required keys. */
-function readingOptions(spec: ChannelSpec): EnvOptions {
-  const rename = Object.fromEntries(Object.entries(spec.env ?? {}).map(([key, name]) => [key, PREFIX + name]))
-  return { prefix: PREFIX, rename, ...(spec.required === undefined ? {} : { require: spec.required }) }
-}
-
-/** The platform's settings read from the environment, the variables it lacks (in `keys` order) and its secrets. */
-function readSpec(spec: ChannelSpec, env: Readonly<Record<string, string | undefined>>): EnvConfig {
-  const descriptor = narrowed(spec)
-  const read = configFromEnv(descriptor, env, readingOptions(spec))
-  const order = (name: string): number => spec.keys.findIndex((key) => variableOf(spec, key) === name)
-  return { ...read, missing: [...read.missing].sort((a, b) => order(a) - order(b)) }
-}
-
-/** The environment variable of one key, prefix included; undefined for a key the descriptor has no variable for. */
-function variableOf(spec: ChannelSpec, key: string): string | undefined {
-  const renamed = spec.env?.[key]
-  if (renamed !== undefined) return PREFIX + renamed
-  const env = spec.descriptor.config.find((field) => field.key === key)?.env
-  return env === undefined ? undefined : PREFIX + env
-}
-
-/** The keys that must be set for the platform to run: the descriptor's required ones and the spec's own. */
-function requiredKeys(spec: ChannelSpec): string[] {
-  return narrowed(spec).config.filter((field) => field.required || (spec.required?.includes(field.key) ?? false)).map((field) => field.key)
-}
-
 /** The ten platforms of FR-001, in the order the loop starts them. */
-export const PLATFORMS: readonly PlatformSpec[] = SUPPORTED.map((platform) => {
-  const spec = CHANNELS[platform]
-  const variables = requiredKeys(spec).flatMap((key) => variableOf(spec, key) ?? [])
-  return { platform, variables: spec.enabledBy === undefined ? variables : [spec.enabledBy] }
-})
-
-/** One platform read for one account: configured with its masked values, or skipped with what it lacks. */
-type PlatformReading =
-  | { readonly configured: ConfiguredPlatform; readonly secrets: readonly string[] }
-  | { readonly skipped: SkippedPlatform }
-
-/** Read one platform for one account from `env` (the account's own view of it for a labelled account). */
-function readPlatform(
-  platform: SupportedPlatform,
-  env: Readonly<Record<string, string | undefined>>,
-  os: string,
-  account: string,
-): PlatformReading {
-  const labelled = account === DEFAULT_ACCOUNT ? {} : { account }
-  if (platform === 'whatsapp' && whatsappUsesBaileys(env)) {
-    const explicit = (env[WHATSAPP_SESSION_DIR_VARIABLE] ?? '').trim()
-    const state = (env.LOOPCLAW_STATE_DIR ?? '').trim()
-    // A labelled account keeps its own pairing beside the default one, never in it.
-    const sessionDir =
-      account === DEFAULT_ACCOUNT || explicit !== ''
-        ? whatsappSessionDir(env)
-        : state === ''
-          ? undefined
-          : join(state, `whatsapp-session-${account}`)
-    if (sessionDir === undefined) return { skipped: { platform, missing: [WHATSAPP_SESSION_DIR_VARIABLE, 'LOOPCLAW_STATE_DIR'] } }
-    return { configured: { platform, ...labelled, settings: { sessionDir } }, secrets: [] }
-  }
-  const spec = CHANNELS[platform]
-  if (spec.enabledBy !== undefined && (env[spec.enabledBy] ?? '').trim() === '') {
-    return { skipped: { platform, missing: [spec.enabledBy] } }
-  }
-  const read = readSpec(spec, env)
-  if (read.missing.length > 0) return { skipped: { platform, missing: read.missing } }
-  if (platform === 'imessage' && os !== 'darwin') {
-    // iMessage needs Messages signed in on a Mac; refuse it elsewhere rather than loop on a missing `imsg`.
-    throw new LoopClawConfigError(
-      `iMessage runs only on macOS with Messages signed in (this is ${os}); unset LOOPCLAW_IMESSAGE_ENABLED`,
-      { variable: 'LOOPCLAW_IMESSAGE_ENABLED' },
-    )
-  }
-  if (platform === 'x') {
-    // The adapter would answer nobody without an allowlist entry.
-    if ((read.config.allowFrom ?? '').split(',').every((entry) => entry.trim() === '')) {
-      return { skipped: { platform, missing: [`${PREFIX}X_ALLOW_FROM`] } }
-    }
-    const limit = read.config.guestDailyLimit
-    if (limit !== undefined && !/^[1-9]\d*$/.test(limit)) {
-      throw new LoopClawConfigError(`${X_GUEST_DAILY_LIMIT_VARIABLE} must be a positive integer`, {
-        variable: X_GUEST_DAILY_LIMIT_VARIABLE,
-      })
-    }
-  }
-  const secrets: string[] = []
-  if (spec.mask === 'secret') secrets.push(...read.secrets)
-  else if (spec.mask !== 'none') {
-    // Every required value is masked, secret or not; an optional one (a binary path) is not.
-    secrets.push(...requiredKeys(spec).flatMap((key) => read.config[key] ?? []))
-  }
-  return { configured: { platform, ...labelled, settings: read.config }, secrets }
-}
-
-/** Every variable one platform reads, for finding its labelled accounts (`<VARIABLE>__<ACCOUNT>`). */
-function accountVariables(platform: SupportedPlatform): string[] {
-  const spec = CHANNELS[platform]
-  const variables = spec.keys.flatMap((key) => variableOf(spec, key) ?? [])
-  if (spec.enabledBy !== undefined) variables.push(spec.enabledBy)
-  if (platform === 'whatsapp') variables.push(WHATSAPP_BACKEND_VARIABLE, WHATSAPP_SESSION_DIR_VARIABLE)
-  if (platform === 'x') variables.push(X_GUEST_DAILY_LIMIT_VARIABLE)
-  return variables
-}
-
-/**
- * The labelled accounts of one platform (OC-81): every set of its variables written
- * `<VARIABLE>__<ACCOUNT>` is one more account, read from those variables alone; a webhook platform's
- * labelled account is served at `/webhooks/<platform>/<account>`. A labelled set that lacks a
- * variable, an invalid label and e-mail (one IMAP account) refuse the start with a
- * `LoopClawConfigError` naming the variable.
- */
-function labelledPlatforms(platform: SupportedPlatform, env: Readonly<Record<string, string | undefined>>, os: string): PlatformReading[] {
-  const variables = accountVariables(platform)
-  let accounts: string[]
-  try {
-    accounts = labelledAccounts(env, variables)
-  } catch (error) {
-    if (error instanceof ChannelAccountsError) throw new LoopClawConfigError(error.message, { variable: error.subject ?? variables[0]! })
-    throw error
-  }
-  return accounts.map((account) => {
-    const suffix = `${ACCOUNT_SEPARATOR}${account.toUpperCase()}`
-    const first = variables.find((variable) => (env[variable + suffix] ?? '').trim() !== '')!
-    if (platform === 'email') {
-      throw new LoopClawConfigError(`${first + suffix}: e-mail runs one account; a labelled e-mail account is not supported`, { variable: first + suffix })
-    }
-    const reading = readPlatform(platform, accountEnv(env, variables, account), os, account)
-    if ('skipped' in reading) {
-      const missing = reading.skipped.missing.map((name) => (name === 'LOOPCLAW_STATE_DIR' ? name : name + suffix))
-      throw new LoopClawConfigError(`${platform}@${account} is missing ${missing.join(', ')}`, { variable: missing[0]! })
-    }
-    return reading
-  })
-}
+export const PLATFORMS: readonly PlatformSpec[] = SUPPORTED.map((platform) => ({
+  platform,
+  variables: requiredEnvChannelVariables(CHANNELS[platform], PREFIX),
+}))
 
 /**
  * Split the environment into the platforms that can run and the ones skipped. A variable that is
  * unset, empty or only whitespace counts as missing (`export X=` in a shell yields `""`); a value
  * is passed on trimmed, so a trailing newline from an environment file never reaches an adapter.
  * A platform's unlabelled variables are its default account; each labelled set
- * (`LOOPCLAW_TELEGRAM_TOKEN__ALERTS`) adds one more account of it, after the default one (OC-81).
+ * (`LOOPCLAW_TELEGRAM_TOKEN__ALERTS`) adds one more account of it, after the default one (OC-81),
+ * and a webhook platform's labelled account is served at `/webhooks/<platform>/<account>`. A labelled
+ * set that lacks a variable, an invalid label and e-mail (one IMAP account) refuse the start with a
+ * `LoopClawConfigError` naming the variable.
  */
 export function resolvePlatforms(
   env: Readonly<Record<string, string | undefined>>,
   os: string = process.platform,
 ): ResolvedPlatforms {
-  const configured: ConfiguredPlatform[] = []
-  const skipped: SkippedPlatform[] = []
-  const secrets: string[] = []
-  for (const platform of SUPPORTED) {
-    for (const reading of [readPlatform(platform, env, os, DEFAULT_ACCOUNT), ...labelledPlatforms(platform, env, os)]) {
-      if ('skipped' in reading) {
-        skipped.push(reading.skipped)
-        continue
-      }
-      configured.push(reading.configured)
-      secrets.push(...reading.secrets)
+  try {
+    return resolveEnvChannels(specsFor(os), env, { prefix: PREFIX })
+  } catch (error) {
+    if (error instanceof ChannelAccountsError) {
+      throw new LoopClawConfigError(error.message, { ...(error.subject === undefined ? {} : { variable: error.subject }) })
     }
+    throw error
   }
-  return { configured, skipped, secrets }
 }
