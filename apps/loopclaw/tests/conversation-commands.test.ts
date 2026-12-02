@@ -12,15 +12,19 @@ import {
   LOOP_USAGE,
   openRuntimeAllowlist,
   type ChatLoops,
+  type ConversationContext,
   type ForkedConversation,
+  type RuntimeAllowlist,
 } from 'loopzero-host/chat-commands'
 import type { ModelSelection, SessionMessage } from 'loopzero-sdk'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import {
   ALLOWLIST_FIXED_REPLY,
+  ALLOWLIST_USAGE_REPLY,
   BTW_FAILED_REPLY,
   BTW_USAGE_REPLY,
+  EXPORT_CONTEXT_UNKNOWN_LINE,
   EXPORT_EMPTY_REPLY,
   FAST_UNSET_REPLY,
   FAST_USAGE_REPLY,
@@ -28,7 +32,7 @@ import {
   FORK_EMPTY_REPLY,
   LOOPS_OFF_REPLY,
 } from '../src/channels/conversation-commands.js'
-import { allowlistEntryOf } from '../src/authorization/policy.js'
+import { allowlistEntryOf, allowlistPlatforms } from '../src/authorization/policy.js'
 import { OWNER_ONLY_REPLY } from '../src/channels/owner-commands.js'
 import { createReplyHandler, type ReplyHandlerOptions } from '../src/channels/reply-handler.js'
 import type { SessionLease } from '../src/sessions/session-agents.js'
@@ -49,6 +53,14 @@ const HISTORY: SessionMessage[] = [
   { role: 'assistant', text: 'Noted.' },
 ]
 
+/** What the session was opened with, as `conversationContextOf` reads it. */
+const CONTEXT: ConversationContext = {
+  systemPrompt: 'You are LoopClaw.',
+  tools: [{ name: 'web_search', description: 'Search the web.', parameters: { type: 'object' } }],
+}
+/** The second line of an `/export` reply for {@link CONTEXT}. */
+const CONTEXT_LINE = 'System prompt: 17 chars. Tools: 1.'
+
 interface Setup {
   readonly messages?: readonly SessionMessage[]
   readonly fork?: (event: MessageEvent) => Promise<ForkedConversation>
@@ -62,6 +74,8 @@ interface Setup {
   readonly secrets?: readonly string[]
   /** The turn's stream holds until this settles: a turn that is still running. */
   readonly before?: Promise<void>
+  /** What the session was opened with; `null`: not known (default {@link CONTEXT}). */
+  readonly context?: ConversationContext | null
 }
 
 function setup(options: Setup = {}) {
@@ -93,6 +107,8 @@ function setup(options: Setup = {}) {
         fork: options.fork ?? (async (event) => (forks.push(event), { file: '/fork.jsonl', messages: 2 })),
         askAside: options.askAside ?? (async (_event, prompt) => (asides.push(prompt), 'Lisbon.')),
         workspace: options.workspace ?? tempDir(),
+        context: () => (options.context === null ? undefined : (options.context ?? CONTEXT)),
+        sessionOf: (event) => ({ sessionId: `loopclaw-${event.channel.id}-g0`, sessionKey: `${event.platform}:${event.channel.id}`, model: 'openrouter/main-model' }),
       },
       ...(options.loops === undefined ? {} : { loops: options.loops }),
       ...(options.allowlist === undefined ? {} : { allowlist: options.allowlist }),
@@ -192,7 +208,7 @@ describe('/export on a channel', () => {
 
     await t.call('/export')
 
-    const path = /^Exported this conversation \(2 messages\) to (loopclaw-conversation-[0-9T-]+\.html) in the workspace\.$/.exec(t.replies[0]!)?.[1]
+    const path = /^Exported this conversation \(2 messages\) to (loopclaw-conversation-[0-9T-]+\.html) in the workspace\.\n/.exec(t.replies[0]!)?.[1]
     expect(path, t.replies[0]).toBeDefined()
     const html = readFileSync(join(workspace, path!), 'utf8')
     expect(html).toContain('The codeword is QUOKKA.')
@@ -206,7 +222,7 @@ describe('/export on a channel', () => {
 
     await t.call('/export exports/today.html')
 
-    expect(t.replies).toEqual([`Exported this conversation (2 messages) to ${join('exports', 'today.html')} in the workspace.`])
+    expect(t.replies).toEqual([`Exported this conversation (2 messages) to ${join('exports', 'today.html')} in the workspace.\n${CONTEXT_LINE}`])
     expect(readFileSync(join(workspace, 'exports', 'today.html'), 'utf8')).toContain('QUOKKA')
   })
 
@@ -240,11 +256,126 @@ describe('/export on a channel', () => {
     expect(t.replies).toEqual([EXPORT_EMPTY_REPLY])
   })
 
+  it('writes the system prompt and the tool list into the file, and counts them in the reply', async () => {
+    const workspace = tempDir()
+    const t = setup({ workspace })
+
+    await t.call('/export chat.html')
+
+    expect(t.replies[0]!.split('\n')[1]).toBe(CONTEXT_LINE)
+    const html = readFileSync(join(workspace, 'chat.html'), 'utf8')
+    expect(html).toContain('You are LoopClaw.')
+    expect(html).toContain('web_search')
+    expect(html).toContain('Search the web.')
+  })
+
+  it('says the system prompt and tools are not known for a session that has not opened', async () => {
+    const t = setup({ context: null })
+
+    await t.call('/export chat.html')
+
+    expect(t.replies[0]!.split('\n')[1]).toBe(EXPORT_CONTEXT_UNKNOWN_LINE)
+  })
+
+  it('masks a configured value held by the system prompt or a tool result', async () => {
+    const workspace = tempDir()
+    const secret = 'sk-or-v1-0123456789abcdef'
+    const t = setup({
+      workspace,
+      secrets: [secret],
+      context: { systemPrompt: `Call the API with ${secret}.`, tools: [] },
+      messages: [
+        { role: 'user', text: 'read the key' },
+        { role: 'user', text: '[tool result]', parts: [{ type: 'tool_result', toolUseId: 't1', content: `KEY=${secret}` }] },
+      ],
+    })
+
+    await t.call('/export chat.html')
+
+    const html = readFileSync(join(workspace, 'chat.html'), 'utf8')
+    expect(html).not.toContain(secret)
+    expect(html).toContain('Call the API with')
+  })
+
   it('answers anyone but an owner with the owner-only line', async () => {
     const workspace = tempDir()
     const t = setup({ workspace })
 
     await t.call('/export', 'stranger')
+
+    expect(t.replies).toEqual([OWNER_ONLY_REPLY])
+    expect(readdirSync(workspace)).toEqual([])
+  })
+})
+
+/** A turn with one tool call, as the session's transcript holds it. */
+const TOOL_TURN: SessionMessage[] = [
+  { role: 'user', text: 'What is the tide?' },
+  { role: 'assistant', text: '[tool call] tide_table', parts: [{ type: 'tool_use', id: 'call-1', name: 'tide_table', input: { port: 'Santos' } }] },
+  { role: 'user', text: '[tool result]', parts: [{ type: 'tool_result', toolUseId: 'call-1', content: 'high tide 06:10' }] },
+  { role: 'assistant', text: 'High tide is at 06:10.' },
+]
+
+describe('/export-trajectory on a channel', () => {
+  it('writes the conversation as JSONL trajectory events in the workspace and says where, with no model turn', async () => {
+    const workspace = tempDir()
+    const t = setup({ workspace, messages: TOOL_TURN })
+
+    await t.call('/export-trajectory')
+
+    const path = /^Exported the trajectory of this conversation \(6 events from 4 messages\) to (loopclaw-trajectory-[0-9T-]+\.jsonl) in the workspace\.\n/.exec(t.replies[0]!)?.[1]
+    expect(path, t.replies[0]).toBeDefined()
+    const events = readFileSync(join(workspace, path!), 'utf8').trim().split('\n').map((line) => JSON.parse(line) as { type: string; sessionKey: string; modelId: string })
+    expect(events.map((event) => event.type)).toEqual(['context.compiled', 'user.message', 'assistant.message', 'tool.call', 'tool.result', 'assistant.message'])
+    expect(events[0]).toMatchObject({ sessionKey: 'telegram:telegram-channel-owner', modelId: 'openrouter/main-model' })
+    expect(t.agent.sent).toEqual([])
+  })
+
+  it('answers to /trajectory as well, writing to the path the owner names', async () => {
+    const workspace = tempDir()
+    const t = setup({ workspace, messages: TOOL_TURN })
+
+    await t.call('/trajectory traces/today.jsonl')
+
+    expect(t.replies[0]).toMatch(/^Exported the trajectory of this conversation \(6 events from 4 messages\) to traces\/today\.jsonl in the workspace\./)
+    expect(readFileSync(join(workspace, 'traces', 'today.jsonl'), 'utf8')).toContain('"tool.call"')
+  })
+
+  it('masks a configured value held by the system prompt or a tool result', async () => {
+    const workspace = tempDir()
+    const secret = 'sk-or-v1-0123456789abcdef'
+    const t = setup({
+      workspace,
+      secrets: [secret],
+      context: { systemPrompt: `Call the API with ${secret}.`, tools: [] },
+      messages: [
+        { role: 'assistant', text: '', parts: [{ type: 'tool_use', id: 'c', name: 'read_env', input: {} }] },
+        { role: 'user', text: '', parts: [{ type: 'tool_result', toolUseId: 'c', content: `KEY=${secret}` }] },
+      ],
+    })
+
+    await t.call('/export-trajectory trace.jsonl')
+
+    const jsonl = readFileSync(join(workspace, 'trace.jsonl'), 'utf8')
+    expect(jsonl).not.toContain(secret)
+    expect(jsonl).toContain('Call the API with')
+  })
+
+  it('refuses a path that is not a .jsonl file, writing nothing', async () => {
+    const workspace = tempDir()
+    const t = setup({ workspace })
+
+    await t.call('/export-trajectory trace.html')
+
+    expect(t.replies).toEqual(['trace.html does not end in .jsonl.'])
+    expect(readdirSync(workspace)).toEqual([])
+  })
+
+  it('answers anyone but an owner with the owner-only line', async () => {
+    const workspace = tempDir()
+    const t = setup({ workspace })
+
+    await t.call('/export-trajectory', 'stranger')
 
     expect(t.replies).toEqual([OWNER_ONLY_REPLY])
     expect(readdirSync(workspace)).toEqual([])
@@ -297,13 +428,44 @@ describe('/loop on a channel', () => {
     expect(t.replies[3]).toBe(LOOP_USAGE)
   })
 
-  it('refuses an interval it cannot keep, naming the ones it can', async () => {
+  it('refuses an interval under 30 seconds, naming the range it keeps', async () => {
     const t = setup({ loops: () => realLoops().loops })
 
-    await t.call('/loop 7m hi')
+    await t.call('/loop 10s hi')
 
-    expect(t.replies[0]).toContain('"7m" is not an interval')
-    expect(t.replies[0]).toContain('15m')
+    expect(t.replies[0]).toBe('"10s" is not an interval a recurring prompt can keep; use a number and a unit from 30s to 7d, such as 30s, 5m, 2h or 1d.')
+  })
+
+  it('starts a 30-second loop, kept in the job store as an @every job', async () => {
+    const { loops, file } = realLoops()
+    const t = setup({ loops: () => loops })
+
+    await t.call('/loop 30s check the deploy')
+    const id = /Started loop (loop-[0-9a-f]+)/.exec(t.replies[0]!)?.[1]
+    await t.call('/loop status')
+
+    expect(t.replies[0]).toBe(`Started loop ${id!}: every 30s I will answer "check the deploy" here. Stop it with /loop stop ${id!}.`)
+    expect(JSON.stringify(JSON.parse(readFileSync(file, 'utf8')))).toContain('"cron":"@every 30s"')
+    expect(t.replies[1]).toBe(`Loops in this chat (1):\n- ${id!}: every 30s: check the deploy`)
+  })
+
+  it('starts a self-paced loop when no interval is given, and says how it paces itself', async () => {
+    const { loops, file } = realLoops()
+    const t = setup({ loops: () => loops })
+
+    await t.call('/loop watch the deploy')
+    const id = /Started loop (loop-[0-9a-f]+)/.exec(t.replies[0]!)?.[1]
+    const stored = JSON.parse(readFileSync(file, 'utf8')) as { jobs: { cron: string; pacing?: unknown }[] }
+    await t.call('/loop status')
+    await t.call('/loop stop')
+
+    expect(t.replies[0]).toBe(
+      `Started loop ${id!}: I will answer "watch the deploy" here, first in 1m, then after a delay I pick each time between 1m and 1h (15m when I pick none). Stop it with /loop stop ${id!}.`,
+    )
+    expect(stored.jobs[0]).toMatchObject({ cron: '@every 15m', pacing: { minMs: 60_000, maxMs: 3_600_000 } })
+    expect(t.replies[1]).toBe(`Loops in this chat (1):\n- ${id!}: self-paced between 1m and 1h: watch the deploy`)
+    expect(t.replies[2]).toBe('Stopped 1 loop.')
+    expect(t.agent.sent).toEqual([])
   })
 
   it('answers anyone but an owner with the owner-only line', async () => {
@@ -323,49 +485,125 @@ describe('/loop on a channel', () => {
   })
 })
 
+/** `/allowlist` as composition wires it: the policy's platforms and its entry rule. */
+const allowlistAccess = (fixed: readonly string[], runtime: RuntimeAllowlist | undefined) => ({
+  fixed,
+  runtime,
+  channels: allowlistPlatforms(),
+  entryKey: (platform: string, senderId: string) => allowlistEntryOf(`${platform}:${senderId}`),
+  settings: { dmPolicy: 'allowlist', groupActivation: 'mention' },
+})
+
 describe('/allowlist on a channel', () => {
-  it('adds and removes a sender, kept in the file, and lists the setting apart', async () => {
+  it('adds a sender of the current channel to the direct-message scope when the entry names neither', async () => {
     const file = join(tempDir(), 'allowlist.json')
     const runtime = openRuntimeAllowlist(file)
-    const t = setup({ allowlist: { fixed: ['telegram:7'], runtime, entryKey: allowlistEntryOf } })
+    const t = setup({ allowlist: allowlistAccess([], runtime) })
+
+    await t.call('/allowlist add 42')
+
+    expect(t.replies).toEqual(['Allowed telegram:42 in direct messages.'])
+    expect(openRuntimeAllowlist(file).list('dm')).toEqual(['telegram:42'])
+    expect(openRuntimeAllowlist(file).list('group')).toEqual([])
+  })
+
+  it('adds a sender to the group scope only, on the channel --channel names', async () => {
+    const file = join(tempDir(), 'allowlist.json')
+    const t = setup({ allowlist: allowlistAccess([], openRuntimeAllowlist(file)) })
+
+    await t.call('/allowlist add group U123 --channel slack')
+
+    expect(t.replies).toEqual(['Allowed slack:U123 in groups.'])
+    expect(openRuntimeAllowlist(file).list('group')).toEqual(['slack:U123'])
+    expect(openRuntimeAllowlist(file).list('dm')).toEqual([])
+  })
+
+  it('still takes a platform:senderId entry, and removes it from the scope it names', async () => {
+    const file = join(tempDir(), 'allowlist.json')
+    const t = setup({ allowlist: allowlistAccess([], openRuntimeAllowlist(file)) })
 
     await t.call('/allowlist add telegram:42')
-    await t.call('/allowlist')
-    await t.call('/allowlist remove telegram:7')
+    await t.call('/allowlist add telegram:42')
+    await t.call('/allowlist remove group telegram:42')
     await t.call('/allowlist remove telegram:42')
 
     expect(t.replies).toEqual([
-      'Allowed telegram:42.',
-      'Allowed senders (2):\n- telegram:7 (LOOPCLAW_ALLOWLIST)\n- telegram:42',
-      'telegram:7 is allowed by LOOPCLAW_ALLOWLIST; change that setting to remove it.',
-      'Removed telegram:42.',
+      'Allowed telegram:42 in direct messages.',
+      'telegram:42 was already allowed in direct messages.',
+      'telegram:42 was not allowed in groups.',
+      'Removed telegram:42 from direct messages.',
     ])
-    expect(openRuntimeAllowlist(file).list()).toEqual([])
+    expect(openRuntimeAllowlist(file).list('dm')).toEqual([])
   })
 
-  it('refuses an entry that cannot name an authenticated sender, without quoting the id', async () => {
-    const t = setup({ allowlist: { fixed: [], runtime: openRuntimeAllowlist(join(tempDir(), 'allowlist.json')), entryKey: allowlistEntryOf } })
+  it("lists the current channel's entries of a scope, the setting's marked, with the DM policy and group activation", async () => {
+    const runtime = openRuntimeAllowlist(join(tempDir(), 'allowlist.json'))
+    await runtime.add('telegram:42', 'dm')
+    await runtime.add('telegram:43', 'group')
+    await runtime.add('slack:U1', 'dm')
+    const t = setup({ allowlist: allowlistAccess(['telegram:7'], runtime) })
+
+    await t.call('/allowlist')
+    await t.call('/allowlist all')
+    await t.call('/allowlist group --channel slack')
+
+    expect(t.replies).toEqual([
+      'Allowlist for telegram\nDM policy: allowlist\nGroup activation: mention\nDirect messages: telegram:7 (LOOPCLAW_ALLOWLIST), telegram:42',
+      'Allowlist for telegram\nDM policy: allowlist\nGroup activation: mention\nDirect messages: telegram:7 (LOOPCLAW_ALLOWLIST), telegram:42\nGroups: telegram:7 (LOOPCLAW_ALLOWLIST), telegram:43',
+      'Allowlist for slack\nDM policy: allowlist\nGroup activation: mention\nGroups: (none)',
+    ])
+  })
+
+  it("leaves an entry of LOOPCLAW_ALLOWLIST to that setting", async () => {
+    const t = setup({ allowlist: allowlistAccess(['telegram:7'], openRuntimeAllowlist(join(tempDir(), 'allowlist.json'))) })
+
+    await t.call('/allowlist add 7')
+    await t.call('/allowlist remove group 7')
+
+    expect(t.replies).toEqual([
+      'telegram:7 is already allowed by LOOPCLAW_ALLOWLIST.',
+      'telegram:7 is allowed by LOOPCLAW_ALLOWLIST; change that setting to remove it.',
+    ])
+  })
+
+  it('refuses a sender on a platform that does not authenticate it, as LOOPCLAW_OWNERS does, without quoting the id', async () => {
+    const file = join(tempDir(), 'allowlist.json')
+    const t = setup({ allowlist: allowlistAccess([], openRuntimeAllowlist(file)) })
 
     await t.call('/allowlist add sms:+15550001111')
-    await t.call('/allowlist add nowhere:1')
-    await t.call('/allowlist add telegram')
+    await t.call('/allowlist add group --channel irc somenick')
 
-    expect(t.replies[0]).toContain('cannot be allowed')
+    for (const reply of t.replies) expect(reply).toContain('cannot be allowed')
     expect(t.replies[0]).not.toContain('+15550001111')
-    expect(t.replies[1]).toContain('"nowhere" is not a platform')
-    expect(t.replies[2]).toBe('An entry is platform:senderId, as in telegram:123456.')
+    expect(t.replies[1]).not.toContain('somenick')
+    expect(openRuntimeAllowlist(file).list('dm')).toEqual([])
+    expect(openRuntimeAllowlist(file).list('group')).toEqual([])
+  })
+
+  it('refuses an unknown channel, an unsupported option and a change in both scopes', async () => {
+    const t = setup({ allowlist: allowlistAccess([], openRuntimeAllowlist(join(tempDir(), 'allowlist.json'))) })
+
+    await t.call('/allowlist add 42 --channel nowhere')
+    await t.call('/allowlist add 42 --account work')
+    await t.call('/allowlist add all 42')
+    await t.call('/allowlist add')
+
+    expect(t.replies[0]).toContain('"nowhere" is not a channel')
+    expect(t.replies[1]).toContain('--account')
+    expect(t.replies[2]).toBe('/allowlist add and remove take the scope dm or group.')
+    expect(t.replies[3]).toBe(ALLOWLIST_USAGE_REPLY)
   })
 
   it('shows the setting but changes nothing without a state directory', async () => {
-    const t = setup({ allowlist: { fixed: [], runtime: undefined, entryKey: allowlistEntryOf } })
+    const t = setup({ allowlist: allowlistAccess([], undefined) })
 
-    await t.call('/allowlist add telegram:42')
+    await t.call('/allowlist add 42')
 
     expect(t.replies).toEqual([ALLOWLIST_FIXED_REPLY])
   })
 
   it('answers anyone but an owner with the owner-only line', async () => {
-    const t = setup({ allowlist: { fixed: ['telegram:7'], runtime: undefined, entryKey: allowlistEntryOf } })
+    const t = setup({ allowlist: allowlistAccess(['telegram:7'], undefined) })
 
     await t.call('/allowlist', 'stranger')
 

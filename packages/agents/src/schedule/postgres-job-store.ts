@@ -111,6 +111,15 @@ export async function createPostgresJobStore(
         jobs.set(id, next)
         return true
       }),
+    setNextRunAt: (id, at) =>
+      serialized(async () => {
+        const held = jobs.get(id)
+        if (held === undefined) return false
+        const next = { ...held, nextRunAt: at }
+        await pool.query(upsert, [id, JSON.stringify(next)])
+        jobs.set(id, next)
+        return true
+      }),
   }
 
   store.putMany = (batch, guard) =>

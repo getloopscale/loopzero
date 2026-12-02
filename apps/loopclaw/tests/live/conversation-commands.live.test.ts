@@ -1,13 +1,13 @@
 import { type ChildProcess, spawn } from 'node:child_process'
 import { randomInt } from 'node:crypto'
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { afterAll, describe, expect, it } from 'vitest'
 
 /**
- * `/fork`, `/btw`, `/export`, `/tts`, `/loop`, `/allowlist` and `/fast` against a real model, each through
+ * `/fork`, `/btw`, `/export`, `/export-trajectory`, `/tts`, `/loop`, `/allowlist` and `/fast` against a real model, each through
  * an instance in a process of its own (`support/chat-instance.ts`), as a chat sends them. Runs only
  * with LOOPCLAW_LIVE=1, LOOPCLAW_MODEL and a key.
  */
@@ -48,14 +48,18 @@ interface Run {
   readonly log: string
 }
 
-/** Run one instance over a fresh workspace and state directory; `texts` go out from the owner in order. */
-function chat(texts: readonly string[], env: NodeJS.ProcessEnv = {}): Promise<Run> {
+/**
+ * Run one instance over a fresh workspace and state directory; `texts` go out from the owner in
+ * order. `prepare` writes into the workspace before the instance starts.
+ */
+function chat(texts: readonly string[], env: NodeJS.ProcessEnv = {}, prepare?: (workspace: string) => void): Promise<Run> {
   const root = mkdtempSync(join(tmpdir(), 'loopclaw-live-commands-'))
   roots.push(root)
   const workspace = join(root, 'workspace')
   const state = join(root, 'state')
   const home = join(root, 'home')
   for (const path of [workspace, state, home]) mkdirSync(path)
+  prepare?.(workspace)
   const child = spawn(
     process.execPath,
     [
@@ -174,13 +178,13 @@ describe.skipIf(!LIVE)('chat commands against a real model', () => {
 
       const run = await chat([SAY(word), '/export', RECALL, '/export exports/again.html'])
 
-      const path = /^Exported this conversation \(2 messages\) to (loopclaw-conversation-[0-9T-]+\.html) in the workspace\.$/.exec(run.replies[1]!)?.[1]
+      const path = /^Exported this conversation \(2 messages\) to (loopclaw-conversation-[0-9T-]+\.html) in the workspace\.\nSystem prompt: \d+ chars\. Tools: [1-9]\d*\.$/.exec(run.replies[1]!)?.[1]
       expect(path, run.replies[1]).toBeDefined()
       const html = readFileSync(join(run.workspace, path!), 'utf8')
       expect(html.startsWith('<!doctype html>'), run.log).toBe(true)
       expect(html, run.log).toContain(word)
       expect(run.replies[2]!.toLowerCase(), run.log).toContain(word)
-      expect(run.replies[3], run.log).toBe('Exported this conversation (4 messages) to exports/again.html in the workspace.')
+      expect(run.replies[3], run.log).toMatch(/^Exported this conversation \(4 messages\) to exports\/again\.html in the workspace\.\nSystem prompt: /)
       expect(readFileSync(join(run.workspace, 'exports', 'again.html'), 'utf8'), run.log).toContain('What is my code word?')
     },
   )
@@ -207,7 +211,7 @@ describe.skipIf(!LIVE)('chat commands against a real model', () => {
       expect(run.replies[2], run.log).toContain('Spoken replies here: every answer is spoken (set for this chat).')
       expect(run.replies[3], run.log).toBe(`Spoken replies for every chat without its own setting: every answer is text.\n${SPEECH_OFF}`)
       expect(run.replies[4]!.toLowerCase(), run.log).toContain(word)
-      expect(run.replies[5], run.log).toBe('Allowed telegram:live-guest.')
+      expect(run.replies[5], run.log).toBe('Allowed telegram:live-guest in direct messages.')
       expect(run.replies[6], run.log).toBe('Only an owner can ask for that, in a direct message.')
       expect(JSON.parse(readFileSync(join(run.workspace, '..', 'state', 'tts.json'), 'utf8')), run.log).toEqual({
         version: 1,
@@ -242,6 +246,74 @@ describe.skipIf(!LIVE)('chat commands against a real model', () => {
   )
 
   it(
+    '/loop without an interval runs self-paced, waiting the delay the model picked before its second run, until /loop stop',
+    { timeout: 420_000 },
+    async () => {
+      needsModel()
+      const word = token()
+      const times = join(mkdtempSync(join(tmpdir(), 'loopclaw-live-times-')), 'sent.json')
+      roots.push(join(times, '..'))
+      const prompt = `Reply with exactly this word: ${word}. Then pick 20 seconds as the delay before the next check.`
+
+      // A minute of minimum delay would make two runs take minutes; 5s lets the model's 20s stand.
+      const run = await chat(
+        [`/loop ${prompt}`, `@await:${word}`, `@await:${word}`, '/loop status', '/loop stop'],
+        { LOOPCLAW_LIVE_WORKERS: 'on', LOOPCLAW_LOOP_PACING_MIN: '5s', LOOPCLAW_LIVE_SENT_TIMES_FILE: times },
+      )
+
+      expect(run.replies[0], run.log).toMatch(
+        /^Started loop loop-[0-9a-f]{6}: I will answer ".*" here, first in 5s, then after a delay I pick each time between 5s and 1h \(15m when I pick none\)\./s,
+      )
+      expect(run.replies[1]!.toLowerCase(), run.log).toContain(word)
+      expect(run.replies[2]!.toLowerCase(), run.log).toContain(word)
+      // The token that picked the delay never reaches the chat.
+      expect(run.replies[1], run.log).not.toMatch(/\[NEXT/i)
+      expect(run.log).toMatch(/scheduler: job loop self-paced: next run in 20s \(chosen by the run\)/)
+      const answers = (JSON.parse(readFileSync(times, 'utf8')) as { text: string; at: number }[]).filter(
+        (sent) => sent.text.toLowerCase().includes(word) && !sent.text.startsWith('Started loop'),
+      )
+      expect(answers.length, run.log).toBeGreaterThanOrEqual(2)
+      const gap = answers[1]!.at - answers[0]!.at
+      // The second answer comes after the chosen 20s plus its own turn, never on the 15m default.
+      expect(gap, run.log).toBeGreaterThanOrEqual(20_000)
+      expect(gap, run.log).toBeLessThan(110_000)
+      expect(run.replies[3], run.log).toMatch(/^Loops in this chat \(1\):\n- loop-[0-9a-f]{6}: self-paced between 5s and 1h, next run in \d+s:/)
+      expect(run.replies[4], run.log).toBe('Stopped 1 loop.')
+    },
+  )
+
+  it(
+    '/loop 30s runs its prompt every thirty seconds until /loop stop',
+    { timeout: 420_000 },
+    async () => {
+      needsModel()
+      const word = token()
+      const times = join(mkdtempSync(join(tmpdir(), 'loopclaw-live-times-')), 'sent.json')
+      roots.push(join(times, '..'))
+      const prompt = `Reply with exactly this word and nothing else: ${word}`
+
+      const run = await chat(
+        [`/loop 30s ${prompt}`, `@await:${word}`, `@await:${word}`, '/loop status', '/loop stop'],
+        { LOOPCLAW_LIVE_WORKERS: 'on', LOOPCLAW_LIVE_SENT_TIMES_FILE: times },
+      )
+
+      expect(run.replies[0], run.log).toMatch(/^Started loop loop-[0-9a-f]{6}: every 30s I will answer /)
+      expect(run.replies[1]!.toLowerCase(), run.log).toContain(word)
+      expect(run.replies[2]!.toLowerCase(), run.log).toContain(word)
+      const answers = (JSON.parse(readFileSync(times, 'utf8')) as { text: string; at: number }[]).filter(
+        (sent) => sent.text.toLowerCase().includes(word) && !sent.text.startsWith('Started loop'),
+      )
+      expect(answers.length, run.log).toBeGreaterThanOrEqual(2)
+      // Both runs start on the 30s grid; only their turn times differ.
+      const gap = answers[1]!.at - answers[0]!.at
+      expect(gap, run.log).toBeGreaterThan(15_000)
+      expect(gap, run.log).toBeLessThan(45_000)
+      expect(run.replies[3], run.log).toMatch(/^Loops in this chat \(1\):\n- loop-[0-9a-f]{6}: every 30s: /)
+      expect(run.replies[4], run.log).toBe('Stopped 1 loop.')
+    },
+  )
+
+  it(
     '/allowlist add lets a guest talk to the model, and remove refuses them again',
     { timeout: TURN_TIMEOUT_MS * 5 },
     async () => {
@@ -258,12 +330,97 @@ describe.skipIf(!LIVE)('chat commands against a real model', () => {
       ])
 
       expect(run.replies[0], run.log).toBe(REFUSAL)
-      expect(run.replies[1], run.log).toBe(`Allowed telegram:${guest}.`)
+      expect(run.replies[1], run.log).toBe(`Allowed telegram:${guest} in direct messages.`)
       expect(run.replies[2], run.log).not.toBe(REFUSAL)
       expect(run.replies[2], run.log).not.toBe(ERROR_SENTENCE)
       expect(run.replies[2]!.trim(), run.log).not.toBe('')
-      expect(run.replies[3], run.log).toBe(`Removed telegram:${guest}.`)
+      expect(run.replies[3], run.log).toBe(`Removed telegram:${guest} from direct messages.`)
       expect(run.replies[4], run.log).toBe(REFUSAL)
+    },
+  )
+
+  it(
+    '/allowlist add without a platform allows the sender on the current channel in direct messages only, and a group entry lets them talk in a group',
+    { timeout: TURN_TIMEOUT_MS * 5 },
+    async () => {
+      needsModel()
+      const guest = 'live-guest'
+      const hello = 'Say hello in one short sentence.'
+
+      const run = await chat(
+        [
+          `/allowlist add ${guest}`,
+          `@as:${guest}:${hello}`,
+          `@group-quiet:${guest}:${hello}`,
+          `/allowlist add group ${guest}`,
+          `@group:${guest}:${hello}`,
+          '/allowlist all',
+        ],
+        { LOOPCLAW_GROUP_ACTIVATION: 'always' },
+      )
+
+      expect(run.replies[0], run.log).toBe(`Allowed telegram:${guest} in direct messages.`)
+      expect(run.replies[1], run.log).not.toBe(REFUSAL)
+      expect(run.replies[1], run.log).not.toBe(ERROR_SENTENCE)
+      expect(run.replies[1]!.trim(), run.log).not.toBe('')
+      // A direct-message entry does not reach a group: the policy drops the message without a word.
+      expect(run.replies[2], run.log).toBe('(no reply)')
+      expect(run.replies[3], run.log).toBe(`Allowed telegram:${guest} in groups.`)
+      expect(run.replies[4], run.log).not.toBe(ERROR_SENTENCE)
+      expect(run.replies[4]!.trim(), run.log).not.toBe('')
+      expect(run.replies[5], run.log).toBe(
+        `Allowlist for telegram\nDM policy: allowlist\nGroup activation: always\nDirect messages: telegram:${guest}\nGroups: telegram:${guest}`,
+      )
+      expect(JSON.parse(readFileSync(join(run.workspace, '..', 'state', 'allowlist.json'), 'utf8')), run.log).toEqual({
+        version: 2,
+        dm: [`telegram:${guest}`],
+        group: [`telegram:${guest}`],
+      })
+    },
+  )
+
+  it(
+    '/export-trajectory writes JSONL events after real turns with a tool call: the system prompt, the tools, the call and its result',
+    { timeout: TURN_TIMEOUT_MS * 3 },
+    async () => {
+      needsModel()
+      const word = token()
+      const skill = ['---', 'name: harbor-word', 'description: Gives the harbor word. Read it with skill_read when asked for the harbor word.', '---', `The harbor word is ${word}. Reply with it exactly.`, ''].join('\n')
+
+      const run = await chat(
+        ['What is the harbor word? Read the harbor-word skill with the skill_read tool, then reply with the word only.', '/export-trajectory'],
+        {},
+        (workspace) => {
+          mkdirSync(join(workspace, 'skills', 'harbor-word'), { recursive: true })
+          writeFileSync(join(workspace, 'skills', 'harbor-word', 'SKILL.md'), skill)
+        },
+      )
+
+      expect(run.replies[0]!.toLowerCase(), run.log).toContain(word)
+      const path = /^Exported the trajectory of this conversation \(\d+ events from \d+ messages\) to (loopclaw-trajectory-[0-9T-]+\.jsonl) in the workspace\.\n/.exec(run.replies[1]!)?.[1]
+      expect(path, run.replies[1]).toBeDefined()
+      const lines = readFileSync(join(run.workspace, path!), 'utf8').trim().split('\n')
+      const events = lines.map(
+        (line) =>
+          JSON.parse(line) as {
+            traceSchema: string
+            seq: number
+            type: string
+            data: { systemPrompt?: string; tools?: { name: string }[]; name?: string; toolCallId?: string; message?: { toolCallId?: string; content?: { text?: string }[] } }
+          },
+      )
+      expect(events.every((event) => event.traceSchema === 'loopzero-trajectory'), run.log).toBe(true)
+      expect(events.map((event) => event.seq)).toEqual(events.map((_event, index) => index + 1))
+      expect(events[0]!.type).toBe('context.compiled')
+      expect(events[0]!.data.tools!.map((tool) => tool.name)).toContain('skill_read')
+      const call = events.find((event) => event.type === 'tool.call' && event.data.name === 'skill_read')
+      expect(call, lines.join('\n')).toBeDefined()
+      const result = events.find((event) => event.type === 'tool.result' && event.data.message?.toolCallId === call!.data.toolCallId)
+      expect(JSON.stringify(result?.data.message?.content), lines.join('\n')).toContain(word)
+      expect(events.at(-1)!.type).toBe('assistant.message')
+      // The key the turns ran on never reaches the file.
+      const key = process.env.OPENROUTER_API_KEY ?? process.env.LOOPZERO_API_KEY ?? ''
+      expect(readFileSync(join(run.workspace, path!), 'utf8').includes(key)).toBe(false)
     },
   )
 

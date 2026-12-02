@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-host/chat-commands`: `parseAllowlistCommand` and `allowlistSenderOf` (OpenClaw's `/allowlist` grammar with `dm|group|all` and `--channel`), `conversationContextOf`, and `conversationTrajectory`, `trajectoryJsonl` and `exportConversationTrajectory` for a JSONL trajectory; `exportConversationHtml` takes the system prompt and tools as `context`.
+- `loopzero-agents/tools`: the scheduler runs `@every <duration>` jobs from one second up, on a fixed grid or self-paced: a self-paced run picks its next delay with `[NEXT <duration>]`, clamped to the job's `pacing`, with a fallback delay when it picks none, and the next run time survives a restart.
+- `loopzero-host/chat-commands`: `/loop` takes intervals from 30 seconds to 7 days, and a prompt with no interval starts a self-paced loop (`ChatLoops.startSelfPaced`, 1 minute to 1 hour, 15 minutes by default).
 - `loopzero-host/chat-commands`: `exportConversationHtml` and `conversationHtml` write a conversation as an HTML file, `openSpokenReplies` and `parseTtsCommand` keep spoken-reply settings per chat, and `parseLoopCommand` accepts `status`, `help` and a bare `stop`.
 - `loopzero-agents/commands`: `createTurnControl` and `turnCommandHandlers`, per-conversation turn tracking with `/stop`, `/steer`, `/think` and `/new`, which report a stopped turn as `cancelled` rather than failed.
 - `loopzero-host/backup` exports `realOrResolved`, `assertDisjoint` and `isEmptyOrAbsent`; `loopzero-host/browser` exports `resolvePlaywrightMcpCli`; `loopzero-host/instance-config` exports `assertInstanceConfigWritable`.
@@ -60,6 +63,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- `loopzero-host/chat-commands`: `RuntimeAllowlist` takes an `AllowlistScope` (`dm` or `group`) on `list`, `has`, `add` and `remove`, and stores version 2 of its file; a version 1 file loads with each sender in both scopes.
 - `loopzero-host/instance-config`: the error for a value the configuration file cannot hold names the key in `variable`.
 - The framework is named LoopZero, and its packages are published without an npm scope: the main package is `loopzero`, the others are `loopzero-<name>`, and the scaffolder is `create-loopzero` (`npm create loopzero`).
 - The command is `loopzero`, with `lzero` as a short form.

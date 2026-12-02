@@ -1,24 +1,10 @@
-import { constants } from 'node:fs'
-import { lstat, mkdir, open, realpath } from 'node:fs/promises'
-import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
-
 import type { SessionMessage, SessionMessagePart } from 'loopzero-sdk'
 
-import { HostError } from '../host-error.js'
-
+import type { ConversationContext } from './conversation-context.js'
 import type { ConversationLabels } from './conversation-text.js'
+import { writeWorkspaceExport } from './workspace-export.js'
 
-/** Why a conversation export refused the path it was given, or could not find a free name. */
-export class ConversationExportError extends HostError {
-  constructor(
-    code: 'outside_workspace' | 'protected_path' | 'not_html' | 'not_a_file' | 'no_free_name',
-    message: string,
-    options?: { cause?: unknown },
-  ) {
-    super(code, message, options)
-    this.name = 'ConversationExportError'
-  }
-}
+export { ConversationExportError } from './workspace-export.js'
 
 export interface ConversationHtmlOptions {
   /** The page's title and heading. */
@@ -31,6 +17,11 @@ export interface ConversationHtmlOptions {
    * escaped, such as masking the values no export may carry. Default: none.
    */
   readonly redact?: (text: string) => string
+  /**
+   * The system prompt and the tools the session's agent was opened with, shown before the
+   * messages (`conversationContextOf`). Absent: the page says they are not known.
+   */
+  readonly context?: ConversationContext
 }
 
 const DEFAULT_LABELS: ConversationLabels = { user: 'You', assistant: 'Assistant' }
@@ -55,6 +46,11 @@ header p { color: var(--muted); margin: 4px 0 24px; }
 .text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
 .tool { border-top: 1px dashed var(--line); margin-top: 8px; padding-top: 8px; }
 .tool h3 { font-size: 13px; color: var(--muted); margin: 0 0 4px; }
+.context { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 0 0 16px; }
+.context h2 { font-size: 15px; margin: 0 0 8px; }
+.context p { margin: 4px 0; }
+details { border-top: 1px dashed var(--line); padding: 6px 0; }
+summary { cursor: pointer; font-family: ui-monospace, monospace; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.45 ui-monospace, monospace; margin: 0; }
 `
 
@@ -86,11 +82,47 @@ function messageBody(message: SessionMessage, redact: (text: string) => string):
     .join('')
 }
 
+/** Said where the session's system prompt and tools are not known. */
+const CONTEXT_UNKNOWN = 'System prompt and tools: not known for this session.'
+
+/** The system prompt and the tools, each tool folded under its name with no script needed. */
+function contextSections(
+  context: ConversationContext | undefined,
+  redact: (text: string) => string,
+): string[] {
+  if (context === undefined) {
+    return [`<section class="context"><p>${escapeHtml(CONTEXT_UNKNOWN)}</p></section>`]
+  }
+  const prompt =
+    context.systemPrompt === undefined
+      ? '<p>No system prompt.</p>'
+      : `<pre>${escapeHtml(redact(context.systemPrompt))}</pre>`
+  const tools = context.tools.map((tool) => {
+    const description =
+      tool.description === undefined ? '' : `<p>${escapeHtml(redact(tool.description))}</p>`
+    const parameters =
+      tool.parameters === undefined
+        ? ''
+        : `<pre>${escapeHtml(redact(JSON.stringify(tool.parameters, null, 2)))}</pre>`
+    return `<details><summary>${escapeHtml(tool.name)}</summary>${description}${parameters}</details>`
+  })
+  const unlisted =
+    context.unlistedToolSources === undefined || context.unlistedToolSources.length === 0
+      ? ''
+      : `<p>Also offered, not listed here: ${escapeHtml(context.unlistedToolSources.join(', '))}</p>`
+  return [
+    `<section class="context"><h2>System prompt</h2>${prompt}</section>`,
+    `<section class="context"><h2>Tools (${String(context.tools.length)})</h2>${tools.join('')}${unlisted}</section>`,
+  ]
+}
+
 /**
  * A conversation as one self-contained HTML page: one card per message with its speaker, tool
  * calls with their input, tool results with what they returned. Every text is escaped, and the
  * page carries no script, so it shows the same wherever it is opened. A message whose parts are
- * known is drawn from them; otherwise from its text.
+ * known is drawn from them; otherwise from its text. Before the messages it shows the system
+ * prompt and the tools of `context` (each tool folded under its name, with its description and
+ * input schema), as OpenClaw's export does; `redact` runs over those too.
  */
 export function conversationHtml(
   messages: readonly SessionMessage[],
@@ -125,6 +157,7 @@ export function conversationHtml(
     '</head>',
     '<body><main>',
     `<header><h1>${title}</h1><p>Exported ${escapeHtml(options.exportedAt.toISOString())}, ${count}</p></header>`,
+    ...contextSections(options.context, redact),
     ...cards,
     '</main></body>',
     '</html>',
@@ -156,91 +189,8 @@ export interface ExportedConversation {
   /** The path of the file relative to the workspace. */
   readonly relativePath: string
   readonly messages: number
-}
-
-/** How many numbered names a generated export tries before it gives up. */
-const MAX_NAME_ATTEMPTS = 100
-
-const isInside = (root: string, path: string): boolean => {
-  const rel = relative(root, path)
-  return rel !== '' && !rel.startsWith(`..${sep}`) && rel !== '..' && !isAbsolute(rel)
-}
-
-const errnoOf = (error: unknown): string | undefined => (error as NodeJS.ErrnoException).code
-
-/** The deepest folder of `path` that exists, `path` itself when it does. */
-async function deepestExisting(path: string): Promise<string> {
-  let current = path
-  for (;;) {
-    try {
-      await lstat(current)
-      return current
-    } catch (error) {
-      if (errnoOf(error) !== 'ENOENT') throw error
-      const parent = dirname(current)
-      if (parent === current) return current
-      current = parent
-    }
-  }
-}
-
-/** Make the folders of `target` inside `root`, refusing any that resolves outside it. */
-async function ensureFolder(root: string, target: string, shown: string): Promise<void> {
-  const folder = dirname(target)
-  const existing = await deepestExisting(folder)
-  const real = await realpath(existing)
-  if (real !== root && !isInside(root, real)) {
-    throw new ConversationExportError(
-      'outside_workspace',
-      `${shown} leads outside the workspace through a symbolic link`,
-    )
-  }
-  try {
-    await mkdir(folder, { recursive: true, mode: 0o700 })
-  } catch (error) {
-    if (errnoOf(error) === 'ENOTDIR' || errnoOf(error) === 'EEXIST') {
-      throw new ConversationExportError('not_a_file', `${shown}: a part of its folder is a file`, {
-        cause: error,
-      })
-    }
-    throw error
-  }
-}
-
-/** Write `html` to `file`, never through a symbolic link; `exclusive` refuses a file already there. */
-async function writeFile(
-  file: string,
-  html: string,
-  exclusive: boolean,
-  shown: string,
-): Promise<boolean> {
-  const flags =
-    constants.O_WRONLY |
-    constants.O_CREAT |
-    constants.O_NOFOLLOW |
-    (exclusive ? constants.O_EXCL : constants.O_TRUNC)
-  let handle
-  try {
-    handle = await open(file, flags, 0o600)
-  } catch (error) {
-    const code = errnoOf(error)
-    if (exclusive && code === 'EEXIST') return false
-    if (code === 'ELOOP' || code === 'EISDIR' || code === 'ENOTDIR') {
-      throw new ConversationExportError(
-        'not_a_file',
-        `${shown} is not a regular file the export can replace (${code})`,
-        { cause: error },
-      )
-    }
-    throw error
-  }
-  try {
-    await handle.chmod(0o600)
-    await handle.writeFile(html, 'utf8')
-  } finally {
-    await handle.close()
-  }
-  return true
+  /** How long the exported system prompt is and how many tools the page lists; absent without a context. */
+  readonly context?: { readonly systemPromptChars: number; readonly tools: number }
 }
 
 /**
@@ -255,49 +205,26 @@ export async function exportConversationHtml(
   options: ExportConversationOptions,
 ): Promise<ExportedConversation> {
   const exportedAt = options.exportedAt ?? new Date()
-  const root = await realpath(options.workspace)
-  const html = conversationHtml(options.messages, { ...options, exportedAt })
-  const done = (file: string): ExportedConversation => ({
-    file,
-    relativePath: relative(root, file),
-    messages: options.messages.length,
+  const written = await writeWorkspaceExport({
+    workspace: options.workspace,
+    content: conversationHtml(options.messages, { ...options, exportedAt }),
+    format: 'html',
+    filePrefix: options.filePrefix ?? 'conversation',
+    exportedAt,
+    ...(options.path === undefined ? {} : { path: options.path }),
+    ...(options.protectedDirs === undefined ? {} : { protectedDirs: options.protectedDirs }),
   })
-
-  if (options.path === undefined) {
-    const stamp = exportedAt.toISOString().replace(/[:.]/g, '-').slice(0, 19)
-    const base = `${options.filePrefix ?? 'conversation'}-${stamp}`
-    for (let attempt = 1; attempt <= MAX_NAME_ATTEMPTS; attempt += 1) {
-      const file = join(root, attempt === 1 ? `${base}.html` : `${base}-${String(attempt)}.html`)
-      if (await writeFile(file, html, true, file)) return done(file)
-    }
-    throw new ConversationExportError(
-      'no_free_name',
-      `no free export name near ${base}.html after ${String(MAX_NAME_ATTEMPTS)} tries`,
-    )
+  const { context } = options
+  return {
+    ...written,
+    messages: options.messages.length,
+    ...(context === undefined
+      ? {}
+      : {
+          context: {
+            systemPromptChars: context.systemPrompt?.length ?? 0,
+            tools: context.tools.length,
+          },
+        }),
   }
-
-  const shown = options.path
-  const given = resolve(options.workspace, options.path)
-  // An absolute path written under the workspace as configured is read under its real location.
-  const lexicalRoot = resolve(options.workspace)
-  const target = isInside(lexicalRoot, given) ? join(root, relative(lexicalRoot, given)) : given
-  if (!isInside(root, target)) {
-    throw new ConversationExportError('outside_workspace', `${shown} is not inside the workspace`)
-  }
-  if (!target.toLowerCase().endsWith('.html')) {
-    throw new ConversationExportError('not_html', `${shown} does not end in .html`)
-  }
-  const rel = relative(root, target)
-  const guarded = (options.protectedDirs ?? []).find(
-    (dir) => rel === dir || rel.startsWith(`${dir}${sep}`),
-  )
-  if (guarded !== undefined) {
-    throw new ConversationExportError(
-      'protected_path',
-      `${shown} is inside ${guarded}, which holds the app's own state`,
-    )
-  }
-  await ensureFolder(root, target, shown)
-  await writeFile(target, html, false, shown)
-  return done(target)
 }

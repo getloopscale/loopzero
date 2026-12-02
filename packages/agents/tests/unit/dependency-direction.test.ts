@@ -41,7 +41,7 @@ const IMPLEMENTATION = [
   // `loopzero-agents-pty`, which owns both the subpath and the dependency (getloopscale/loopzero#460).
   //
   // The rule travelled with it: that package asserts the same direction over the same specifier, so
-  // dropping the line here does not drop the guarantee. `m58-barrel-surface.test.ts` additionally
+  // dropping the line here does not drop the guarantee. `sdk-pass-through-barrels.test.ts` additionally
   // asserts the dependency has not come BACK to this manifest, which is the failure this list would
   // otherwise have been the only thing watching for.
   //

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { z } from 'zod'
 import { resolveDtoSchema } from '../../src/bridge/dto-zod.js'
 
-describe('DTO Zod resolution (Pattern D2)', () => {
+describe('DTO Zod resolution', () => {
   it('test_resolve_with_schema_returns_zod', () => {
     const schema = z.object({ name: z.string() })
     class CreateCatDto {

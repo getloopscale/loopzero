@@ -1,5 +1,6 @@
 import type { GatewayHook, MessageEvent, PairingStore } from 'loopzero-gateway'
 import type { BrowserPairing } from 'loopzero-host/browser-access'
+import type { AllowlistScope } from 'loopzero-host/chat-commands'
 
 import { createOwnerPolicyHook } from './authorization/owner-policy-hook.js'
 import { type AuthorizationPolicy, isPolicyOwner } from './authorization/policy.js'
@@ -29,7 +30,7 @@ export interface ChannelHookOptions {
   readonly workflowResume?: (token: string, approved: boolean) => Promise<string | undefined>
   readonly execApproval?: { readonly hook: GatewayHook; hasPending(event: MessageEvent): boolean }
   /** Senders an owner allowed with `/allowlist add`; absent: only `LOOPCLAW_ALLOWLIST` and pairing admit others. */
-  readonly runtimeAllowed?: { list(): readonly string[]; readonly revision: number }
+  readonly runtimeAllowed?: { list(scope: AllowlistScope): readonly string[]; readonly revision: number }
   /** Browser pairing (OC-129): what `/pair <code>` approves; absent: `/pair` says pairing is off. */
   readonly browserPairing?: Pick<BrowserPairing, 'approve'>
 }

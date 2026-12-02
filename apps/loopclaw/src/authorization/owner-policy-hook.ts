@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 
 import { createAccessPolicyHook, redactSecrets } from 'loopzero-gateway'
 import type { GatewayHook, HookDecision, MessageEvent, PairingStore, PreInboundContext } from 'loopzero-gateway'
+import type { AllowlistScope } from 'loopzero-host/chat-commands'
 
 import { platformAuthenticatesSender, isPolicyOwner } from './policy.js'
 import type { AuthorizationPolicy } from './policy.js'
@@ -33,10 +34,11 @@ export interface OwnerPolicyHookOptions {
   /** Where a failure of the hook is reported. Default: standard error. */
   readonly write?: (line: string) => void
   /**
-   * Senders an owner allowed at runtime (`/allowlist add`), admitted like `LOOPCLAW_ALLOWLIST`'s.
-   * Read again whenever its `revision` moves, so an addition or a removal holds from the next message.
+   * Senders an owner allowed at runtime (`/allowlist add`): a `dm` entry is admitted in direct
+   * messages only and a `group` entry in groups only, where `LOOPCLAW_ALLOWLIST`'s are admitted in
+   * both. Read again whenever its `revision` moves, so a change holds from the next message.
    */
-  readonly runtimeAllowed?: { list(): readonly string[]; readonly revision: number }
+  readonly runtimeAllowed?: { list(scope: AllowlistScope): readonly string[]; readonly revision: number }
 }
 
 /**
@@ -83,9 +85,9 @@ export function createOwnerPolicyHook(options: OwnerPolicyHookOptions): GatewayH
     }
   }
 
-  const build = (): GatewayHook => createAccessPolicyHook({
+  const buildFor = (scope: AllowlistScope): GatewayHook => createAccessPolicyHook({
     owners: authenticated(policy.owners),
-    allowed: authenticated(new Set([...policy.allowed, ...(options.runtimeAllowed?.list() ?? [])])),
+    allowed: authenticated(new Set([...policy.allowed, ...(options.runtimeAllowed?.list(scope) ?? [])])),
     // Without a store `pairing` cannot issue codes: the refusal text answers instead.
     dm: policy.dmPolicy === 'pairing' && pairing === undefined ? 'allowlist' : policy.dmPolicy,
     groups: 'silent',
@@ -107,16 +109,19 @@ export function createOwnerPolicyHook(options: OwnerPolicyHookOptions): GatewayH
       return policy.dmPolicy === 'open' && isDm(event)
     },
   })
-  let gateway = build()
+  // One gateway policy per scope: a direct message is decided against the `dm` entries and a group
+  // message against the `group` ones. Only the `dm` one ever issues a pairing code.
+  const build = (): Record<AllowlistScope, GatewayHook> => ({ dm: buildFor('dm'), group: buildFor('group') })
+  let gateways = build()
   let allowedRevision = options.runtimeAllowed?.revision
   const decideByGateway = async (context: PreInboundContext): Promise<HookDecision | void> => {
     if (options.runtimeAllowed !== undefined && options.runtimeAllowed.revision !== allowedRevision) {
       allowedRevision = options.runtimeAllowed.revision
-      gateway = build()
+      gateways = build()
     }
     const failures = issueFailures
-    const decision = await gateway.pre_inbound?.(context)
-    if (issueFailures !== failures) gateway = build()
+    const decision = await gateways[isDm(context.event) ? 'dm' : 'group'].pre_inbound?.(context)
+    if (issueFailures !== failures) gateways = build()
     return decision
   }
 

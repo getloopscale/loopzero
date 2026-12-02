@@ -7,7 +7,7 @@ import { resolveDtoSchema } from '../../src/bridge/dto-zod.js'
 // decorator syntax require SWC compilation provided by vitest. Skip on Bun.
 const isVitest = typeof process !== 'undefined' && !!process.env.VITEST
 
-describe.skipIf(!isVitest)('Pattern D2 — Zod static-schema contract', () => {
+describe.skipIf(!isVitest)('Zod static-schema contract', () => {
   it('test_zod_static_schema_class_without_schema_returns_undefined', () => {
     class PlainDto {
       name = 'PlainDto'

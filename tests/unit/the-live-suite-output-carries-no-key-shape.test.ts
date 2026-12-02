@@ -7,8 +7,8 @@ import { describe, expect, it } from 'vitest'
 import { redactStream } from '../../scripts/redact-key-shapes.mjs'
 
 /**
- * The live suite prints provider text cut at a fixed length (`live-m54-loop-strategy.test.ts:89`
- * slices at 200, `live-m52-capability.test.ts:141` at 600, `live-m55-tool-name.test.ts:100` at
+ * The live suite prints provider text cut at a fixed length (`live-loop-strategy.test.ts:89`
+ * slices at 200, `live-capability-authoring.test.ts:141` at 600, `live-namespaced-tool-name.test.ts:100` at
  * 300), so a key-shaped string in a model answer can reach the CI log cut in half, where GitHub's
  * exact-value masking does not see it. Replayed with 150 filler characters and a 64-hex key, the
  * M54 line exposed 41 hex characters (B-415, panel finding CX-6). The live-model job pipes the

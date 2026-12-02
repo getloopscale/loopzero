@@ -314,6 +314,11 @@ export function parseAuthorizationPolicy(env: Env): AuthorizationPolicy {
   })
 }
 
+/** Every platform name an `/allowlist` entry or its `--channel` may name, authenticated or not. */
+export function allowlistPlatforms(): readonly string[] {
+  return PLATFORMS
+}
+
 /** `allowlistEntryKey` as `/allowlist` takes it: the key, or the refusal to give the owner. */
 export function allowlistEntryOf(entry: string): { readonly key: string } | { readonly refusal: string } {
   try {

@@ -19,7 +19,7 @@ class LogInterceptor {
   intercept() {}
 }
 
-describe.skipIf(!isVitest)('Pattern D3 — Guards/Interceptors as defineMiddleware wraps', () => {
+describe.skipIf(!isVitest)('Guards/Interceptors as defineMiddleware wraps', () => {
   it('test_guards_as_middleware_use_guards_metadata_captured', () => {
     @Controller('secure')
     class SecureCtrl {

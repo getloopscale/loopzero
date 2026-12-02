@@ -27949,6 +27949,7 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
+            "dist/job-store-<hash>.d.ts#SchedulePacing",
             "dist/job-store-<hash>.d.ts#ScheduleTarget",
             "dist/job-store-<hash>.d.ts#ScheduledJob",
             "dist/templates.d.ts#AgentTemplateAutomation",
@@ -27956,8 +27957,9 @@
             "dist/templates.d.ts#manifestSchema"
           ],
           "internals": {
+            "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
             "dist/templates.d.ts#AgentTemplateAutomation": "type AgentTemplateAutomation = NonNullable<AgentTemplateManifest['automations']>[number];",
             "dist/templates.d.ts#AgentTemplateManifest": "type AgentTemplateManifest = z.infer<typeof manifestSchema>;",
             "dist/templates.d.ts#manifestSchema": "manifestSchema: z.ZodObject<{\n    schemaVersion: z.ZodLiteral<1>;\n    name: z.ZodString;\n    version: z.ZodOptional<z.ZodString>;\n    description: z.ZodOptional<z.ZodString>;\n    agent: z.ZodOptional<z.ZodObject<{\n        id: z.ZodOptional<z.ZodString>;\n        name: z.ZodOptional<z.ZodString>;\n        description: z.ZodOptional<z.ZodString>;\n        model: z.ZodOptional<z.ZodString>;\n    }, z.core.$strict>>;\n    files: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        source: z.ZodString;\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    skills: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    plugins: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    mcpServers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodLiteral<\"stdio\">>;\n            command: z.ZodString;\n            args: z.ZodOptional<z.ZodArray<z.ZodString>>;\n            env: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>,\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodEnum<{\n                http: \"http\";\n                sse: \"sse\";\n            }>>;\n            url: z.ZodURL;\n            headers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>\n    ]>>>;\n    automations: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        id: z.ZodString;\n        name: z.ZodString;\n        schedule: z.ZodObject<{\n            cron: z.ZodString;\n            timezone: z.ZodOptional<z.ZodString>;\n        }, z.core.$strict>;\n        message: z.ZodString;\n        enabled: z.ZodOptional<z.ZodBoolean>;\n    }, z.core.$strict>>>;\n}, z.core.$strict>"
@@ -28023,6 +28025,7 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
+            "dist/job-store-<hash>.d.ts#SchedulePacing",
             "dist/job-store-<hash>.d.ts#ScheduleTarget",
             "dist/job-store-<hash>.d.ts#ScheduledJob",
             "dist/templates.d.ts#AgentTemplateAutomation",
@@ -28033,8 +28036,9 @@
             "dist/types-<hash>.d.ts#McpServersMap"
           ],
           "internals": {
+            "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
             "dist/templates.d.ts#AgentTemplateAutomation": "type AgentTemplateAutomation = NonNullable<AgentTemplateManifest['automations']>[number];",
             "dist/templates.d.ts#AgentTemplateJob": "interface AgentTemplateJob {\n    readonly automation: AgentTemplateAutomation;\n    readonly job: ScheduledJob;\n    readonly disabled?: string;\n}",
             "dist/templates.d.ts#AgentTemplateManifest": "type AgentTemplateManifest = z.infer<typeof manifestSchema>;",
@@ -28097,6 +28101,7 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
+            "dist/job-store-<hash>.d.ts#SchedulePacing",
             "dist/job-store-<hash>.d.ts#ScheduleTarget",
             "dist/job-store-<hash>.d.ts#ScheduledJob",
             "dist/mcp-file-<hash>.d.ts#McpServersPolicy",
@@ -28110,8 +28115,9 @@
             "dist/types-<hash>.d.ts#McpServersMap"
           ],
           "internals": {
+            "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
             "dist/mcp-file-<hash>.d.ts#McpServersPolicy": "interface McpServersPolicy {\n    requireAbsoluteCommandPaths?: boolean;\n    requireAbsoluteCwd?: boolean;\n    allowedEnvPolicies?: readonly ('inherit-scrubbed' | 'core' | 'all')[];\n    maxTimeoutMs?: number;\n    serverName?: RegExp;\n    refuseUnknownKeys?: boolean;\n}",
             "dist/templates.d.ts#AgentTemplateAutomation": "type AgentTemplateAutomation = NonNullable<AgentTemplateManifest['automations']>[number];",
             "dist/templates.d.ts#AgentTemplateJob": "interface AgentTemplateJob {\n    readonly automation: AgentTemplateAutomation;\n    readonly job: ScheduledJob;\n    readonly disabled?: string;\n}",
@@ -29468,6 +29474,7 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
+            "dist/job-store-<hash>.d.ts#SchedulePacing",
             "dist/job-store-<hash>.d.ts#ScheduleTarget",
             "dist/job-store-<hash>.d.ts#ScheduledJob",
             "dist/tools.d.ts#FireOutcome",
@@ -29475,8 +29482,9 @@
             "dist/tools.d.ts#TransientJobOptions"
           ],
           "internals": {
+            "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
             "dist/tools.d.ts#FireOutcome": "type FireOutcome = 'delivered' | 'suppressed' | 'failed' | 'skipped' | 'empty' | 'undelivered' | 'cancelled';",
             "dist/tools.d.ts#Scheduler": "interface Scheduler {\n    start(): Promise<void>;\n    stop(): Promise<void>;\n    add(job: ScheduledJob, transient?: TransientJobOptions): Promise<{\n        nextRunAt?: number;\n    }>;\n    cancel(id: string): Promise<boolean>;\n    list(): ScheduledJob[];\n    fire(id: string): Promise<FireOutcome>;\n    skipped(id: string): number;\n}",
             "dist/tools.d.ts#TransientJobOptions": "interface TransientJobOptions {\n    durable: false;\n    prompt: () => Promise<string | undefined>;\n}"
@@ -29489,6 +29497,7 @@
           "deprecatedSince": null,
           "references": [
             "dist/job-store-<hash>.d.ts#JobStore",
+            "dist/job-store-<hash>.d.ts#SchedulePacing",
             "dist/job-store-<hash>.d.ts#ScheduleTarget",
             "dist/job-store-<hash>.d.ts#ScheduledJob",
             "dist/tools.d.ts#DeliverPort",
@@ -29497,9 +29506,10 @@
             "dist/tools.d.ts#RunResult"
           ],
           "internals": {
-            "dist/job-store-<hash>.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
+            "dist/job-store-<hash>.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    setNextRunAt?(id: string, at: number): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
+            "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
             "dist/tools.d.ts#DeliverPort": "type DeliverPort = (target: ScheduleTarget, text: string) => Promise<DeliveryResult>;",
             "dist/tools.d.ts#DeliveryResult": "interface DeliveryResult {\n    ok: boolean;\n    error?: {\n        code: string;\n    };\n}",
             "dist/tools.d.ts#RunPort": "type RunPort = (prompt: string, signal: AbortSignal, job?: ScheduledJob) => Promise<RunResult>;",
@@ -29844,6 +29854,14 @@
           "references": [],
           "internals": {}
         },
+        "EVERY_PREFIX": {
+          "tier": "stable",
+          "declaration": "EVERY_PREFIX = \"@every \"",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "EntityProfile": {
           "tier": "stable",
           "declaration": "interface EntityProfile {\n    readonly entity: KnowledgeEntity;\n    readonly facts: readonly KnowledgeFact[];\n    readonly openCommitments: readonly KnowledgeCommitment[];\n}",
@@ -29969,6 +29987,14 @@
           "references": [],
           "internals": {}
         },
+        "IntervalScheduleError": {
+          "tier": "stable",
+          "declaration": "declare class IntervalScheduleError extends LoopZeroAgentError {\n    readonly name = \"IntervalScheduleError\";\n    constructor(detail: string);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "JobCopyError": {
           "tier": "stable",
           "declaration": "declare class JobCopyError extends LoopZeroAgentError {\n    readonly name = \"JobCopyError\";\n    readonly existing: number;\n    constructor(existing: number);\n}",
@@ -29987,16 +30013,18 @@
         },
         "JobStore": {
           "tier": "stable",
-          "declaration": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
+          "declaration": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    setNextRunAt?(id: string, at: number): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
+            "dist/job-store-<hash>.d.ts#SchedulePacing",
             "dist/job-store-<hash>.d.ts#ScheduleTarget",
             "dist/job-store-<hash>.d.ts#ScheduledJob"
           ],
           "internals": {
+            "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}"
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}"
           }
         },
         "KNOWLEDGE_ENTITY_KINDS": {
@@ -30353,6 +30381,30 @@
           "references": [],
           "internals": {}
         },
+        "MIN_SCHEDULE_INTERVAL_MS": {
+          "tier": "stable",
+          "declaration": "MIN_SCHEDULE_INTERVAL_MS = 1000",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "NEXT_RUN_TOKEN": {
+          "tier": "stable",
+          "declaration": "NEXT_RUN_TOKEN = \"NEXT\"",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "NextRunChoice": {
+          "tier": "stable",
+          "declaration": "type NextRunChoice = {\n    kind: 'none';\n} | {\n    kind: 'delay';\n    ms: number;\n} | {\n    kind: 'invalid';\n    text: string;\n};",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "OpenCommitmentFilter": {
           "tier": "stable",
           "declaration": "interface OpenCommitmentFilter {\n    readonly entityId?: string;\n    readonly direction?: CommitmentDirection;\n}",
@@ -30366,6 +30418,14 @@
             "dist/tools.d.ts#COMMITMENT_DIRECTIONS": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
             "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];"
           }
+        },
+        "PacedDelay": {
+          "tier": "stable",
+          "declaration": "interface PacedDelay {\n    ms: number;\n    reason: 'chosen' | 'raised-to-min' | 'lowered-to-max' | 'default-none' | 'default-invalid';\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
         },
         "PdfTextExtractor": {
           "tier": "stable",
@@ -30901,13 +30961,15 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
+            "dist/job-store-<hash>.d.ts#SchedulePacing",
             "dist/job-store-<hash>.d.ts#ScheduleTarget",
             "dist/job-store-<hash>.d.ts#ScheduledJob",
             "dist/tools.d.ts#RunResult"
           ],
           "internals": {
+            "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
             "dist/tools.d.ts#RunResult": "type RunResult = {\n    ok: true;\n    text: string;\n} | {\n    ok: false;\n    error: string;\n};"
           }
         },
@@ -30935,6 +30997,14 @@
           "references": [],
           "internals": {}
         },
+        "SchedulePacing": {
+          "tier": "stable",
+          "declaration": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "ScheduleStoreError": {
           "tier": "stable",
           "declaration": "declare class ScheduleStoreError extends LoopZeroAgentError {\n    readonly name = \"ScheduleStoreError\";\n    readonly file: string;\n    constructor(file: string, detail: string, options?: {\n        cause?: unknown;\n    });\n}",
@@ -30953,11 +31023,15 @@
         },
         "ScheduledJob": {
           "tier": "stable",
-          "declaration": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}",
+          "declaration": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
           "runtime": false,
           "deprecatedSince": null,
-          "references": ["dist/job-store-<hash>.d.ts#ScheduleTarget"],
+          "references": [
+            "dist/job-store-<hash>.d.ts#SchedulePacing",
+            "dist/job-store-<hash>.d.ts#ScheduleTarget"
+          ],
           "internals": {
+            "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}"
           }
         },
@@ -30967,14 +31041,16 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
+            "dist/job-store-<hash>.d.ts#SchedulePacing",
             "dist/job-store-<hash>.d.ts#ScheduleTarget",
             "dist/job-store-<hash>.d.ts#ScheduledJob",
             "dist/tools.d.ts#FireOutcome",
             "dist/tools.d.ts#TransientJobOptions"
           ],
           "internals": {
+            "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
             "dist/tools.d.ts#FireOutcome": "type FireOutcome = 'delivered' | 'suppressed' | 'failed' | 'skipped' | 'empty' | 'undelivered' | 'cancelled';",
             "dist/tools.d.ts#TransientJobOptions": "interface TransientJobOptions {\n    durable: false;\n    prompt: () => Promise<string | undefined>;\n}"
           }
@@ -31308,6 +31384,7 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
+            "dist/job-store-<hash>.d.ts#SchedulePacing",
             "dist/job-store-<hash>.d.ts#ScheduleTarget",
             "dist/job-store-<hash>.d.ts#ScheduledJob",
             "dist/sdk-adapter-<hash>.d.ts#SdkSendOptions",
@@ -31316,8 +31393,9 @@
             "dist/tools.d.ts#ScheduledRunAgent"
           ],
           "internals": {
+            "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
             "dist/sdk-adapter-<hash>.d.ts#SdkSendOptions": "type SdkSendOptions = SendOptions;",
             "dist/tools.d.ts#RunPort": "type RunPort = (prompt: string, signal: AbortSignal, job?: ScheduledJob) => Promise<RunResult>;",
             "dist/tools.d.ts#RunResult": "type RunResult = {\n    ok: true;\n    text: string;\n} | {\n    ok: false;\n    error: string;\n};",
@@ -31395,13 +31473,15 @@
           "deprecatedSince": null,
           "references": [
             "dist/job-store-<hash>.d.ts#JobStore",
+            "dist/job-store-<hash>.d.ts#SchedulePacing",
             "dist/job-store-<hash>.d.ts#ScheduleTarget",
             "dist/job-store-<hash>.d.ts#ScheduledJob"
           ],
           "internals": {
-            "dist/job-store-<hash>.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
+            "dist/job-store-<hash>.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    setNextRunAt?(id: string, at: number): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
+            "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}"
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}"
           }
         },
         "createApplyPatchTool": {
@@ -31751,13 +31831,15 @@
           "deprecatedSince": null,
           "references": [
             "dist/job-store-<hash>.d.ts#JobStore",
+            "dist/job-store-<hash>.d.ts#SchedulePacing",
             "dist/job-store-<hash>.d.ts#ScheduleTarget",
             "dist/job-store-<hash>.d.ts#ScheduledJob"
           ],
           "internals": {
-            "dist/job-store-<hash>.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
+            "dist/job-store-<hash>.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    setNextRunAt?(id: string, at: number): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
+            "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}"
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}"
           }
         },
         "createKnowledgeCheckpoints": {
@@ -31981,14 +32063,16 @@
           "deprecatedSince": null,
           "references": [
             "dist/job-store-<hash>.d.ts#JobStore",
+            "dist/job-store-<hash>.d.ts#SchedulePacing",
             "dist/job-store-<hash>.d.ts#ScheduleTarget",
             "dist/job-store-<hash>.d.ts#ScheduledJob",
             "dist/tools.d.ts#SqlPool"
           ],
           "internals": {
-            "dist/job-store-<hash>.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
+            "dist/job-store-<hash>.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    setNextRunAt?(id: string, at: number): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
+            "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
             "dist/tools.d.ts#SqlPool": "interface SqlPool {\n    query<R = unknown>(sql: string, params?: readonly unknown[]): Promise<{\n        rows: R[];\n    }>;\n}"
           }
         },
@@ -32124,6 +32208,7 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
+            "dist/job-store-<hash>.d.ts#SchedulePacing",
             "dist/job-store-<hash>.d.ts#ScheduleTarget",
             "dist/job-store-<hash>.d.ts#ScheduledJob",
             "dist/tools.d.ts#CreateScheduleToolsOptions",
@@ -32132,8 +32217,9 @@
             "dist/tools.d.ts#TransientJobOptions"
           ],
           "internals": {
+            "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
             "dist/tools.d.ts#CreateScheduleToolsOptions": "interface CreateScheduleToolsOptions {\n    scheduler: Scheduler;\n    platforms: readonly (string | {\n        name: string;\n        description: string;\n        channelIdHint?: string;\n    })[];\n    maxJobs?: number;\n}",
             "dist/tools.d.ts#FireOutcome": "type FireOutcome = 'delivered' | 'suppressed' | 'failed' | 'skipped' | 'empty' | 'undelivered' | 'cancelled';",
             "dist/tools.d.ts#Scheduler": "interface Scheduler {\n    start(): Promise<void>;\n    stop(): Promise<void>;\n    add(job: ScheduledJob, transient?: TransientJobOptions): Promise<{\n        nextRunAt?: number;\n    }>;\n    cancel(id: string): Promise<boolean>;\n    list(): ScheduledJob[];\n    fire(id: string): Promise<FireOutcome>;\n    skipped(id: string): number;\n}",
@@ -32147,6 +32233,7 @@
           "deprecatedSince": null,
           "references": [
             "dist/job-store-<hash>.d.ts#JobStore",
+            "dist/job-store-<hash>.d.ts#SchedulePacing",
             "dist/job-store-<hash>.d.ts#ScheduleTarget",
             "dist/job-store-<hash>.d.ts#ScheduledJob",
             "dist/tools.d.ts#CreateSchedulerOptions",
@@ -32159,9 +32246,10 @@
             "dist/tools.d.ts#TransientJobOptions"
           ],
           "internals": {
-            "dist/job-store-<hash>.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
+            "dist/job-store-<hash>.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    setNextRunAt?(id: string, at: number): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
+            "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
             "dist/tools.d.ts#CreateSchedulerOptions": "interface CreateSchedulerOptions {\n    store: JobStore;\n    run: RunPort;\n    deliver: DeliverPort;\n    write?: (line: string) => void;\n}",
             "dist/tools.d.ts#DeliverPort": "type DeliverPort = (target: ScheduleTarget, text: string) => Promise<DeliveryResult>;",
             "dist/tools.d.ts#DeliveryResult": "interface DeliveryResult {\n    ok: boolean;\n    error?: {\n        code: string;\n    };\n}",
@@ -32396,19 +32484,29 @@
           "references": [],
           "internals": {}
         },
+        "everyShorthand": {
+          "tier": "stable",
+          "declaration": "declare function everyShorthand(ms: number): string;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "fileTransientJob": {
           "tier": "stable",
           "declaration": "declare function fileTransientJob(options: {\n    id: string;\n    cron: string;\n    target: ScheduleTarget;\n    file: string;\n}): {\n    job: ScheduledJob;\n    transient: TransientJobOptions;\n};",
           "runtime": true,
           "deprecatedSince": null,
           "references": [
+            "dist/job-store-<hash>.d.ts#SchedulePacing",
             "dist/job-store-<hash>.d.ts#ScheduleTarget",
             "dist/job-store-<hash>.d.ts#ScheduledJob",
             "dist/tools.d.ts#TransientJobOptions"
           ],
           "internals": {
+            "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
             "dist/tools.d.ts#TransientJobOptions": "interface TransientJobOptions {\n    durable: false;\n    prompt: () => Promise<string | undefined>;\n}"
           }
         },
@@ -32439,6 +32537,14 @@
         "formatFileList": {
           "tier": "stable",
           "declaration": "declare function formatFileList(files: string[]): string;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "formatScheduleDuration": {
+          "tier": "stable",
+          "declaration": "declare function formatScheduleDuration(ms: number): string;",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -32576,6 +32682,14 @@
             "dist/tools.d.ts#BlobsterDesign": "interface BlobsterDesign {\n    readonly version: 1;\n    readonly id: string;\n    readonly name: string;\n    readonly description: string;\n    readonly palette: {\n        readonly shell: string;\n        readonly claw: string;\n        readonly glint: string;\n    };\n    readonly layers: {\n        readonly back: string;\n        readonly left_prop: string;\n        readonly right_prop: string;\n        readonly shell_overlay: string;\n        readonly accessory: string;\n    };\n}"
           }
         },
+        "parseScheduleDuration": {
+          "tier": "stable",
+          "declaration": "declare function parseScheduleDuration(text: string): number;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "readImageFile": {
           "tier": "stable",
           "declaration": "declare function readImageFile(path: string, options?: {\n    maxBytes?: number;\n}): ReadImageResult;",
@@ -32583,6 +32697,16 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "readNextRunChoice": {
+          "tier": "stable",
+          "declaration": "declare function readNextRunChoice(answer: string): {\n    text: string;\n    choice: NextRunChoice;\n};",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/job-store-<hash>.d.ts#NextRunChoice"],
+          "internals": {
+            "dist/job-store-<hash>.d.ts#NextRunChoice": "type NextRunChoice = {\n    kind: 'none';\n} | {\n    kind: 'delay';\n    ms: number;\n} | {\n    kind: 'invalid';\n    text: string;\n};"
+          }
         },
         "readXwdHeader": {
           "tier": "stable",
@@ -32648,6 +32772,22 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "resolvePacedDelay": {
+          "tier": "stable",
+          "declaration": "declare function resolvePacedDelay(choice: NextRunChoice, pacing: SchedulePacing, defaultMs: number): PacedDelay;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-store-<hash>.d.ts#NextRunChoice",
+            "dist/job-store-<hash>.d.ts#PacedDelay",
+            "dist/job-store-<hash>.d.ts#SchedulePacing"
+          ],
+          "internals": {
+            "dist/job-store-<hash>.d.ts#NextRunChoice": "type NextRunChoice = {\n    kind: 'none';\n} | {\n    kind: 'delay';\n    ms: number;\n} | {\n    kind: 'invalid';\n    text: string;\n};",
+            "dist/job-store-<hash>.d.ts#PacedDelay": "interface PacedDelay {\n    ms: number;\n    reason: 'chosen' | 'raised-to-min' | 'lowered-to-max' | 'default-none' | 'default-invalid';\n}",
+            "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}"
+          }
         },
         "resolveResearchBudget": {
           "tier": "stable",

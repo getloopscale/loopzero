@@ -131,6 +131,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- `/allowlist` takes a `dm|group|all` scope and `--channel`, an entry without a platform belongs to the current channel, and an entry on a platform that does not authenticate its sender is refused; `/export` includes the system prompt and the tool list.
 - `/export` is owner-only and writes the conversation as an HTML file in the workspace, never over an existing file; `/loop` accepts `status`, `help` and a bare `stop`, which ends every loop of the chat.
 - Channels and the WebChat share one turn control. On a channel, `/new` now stops the running turn and resets the conversation's thinking level; on the WebChat, `/new` answers "Started a new conversation." and `/stop` "Stopped the running turn.", as channels do.
 - `loopclaw backup` refuses a target that is a symbolic link to a directory, and an I/O error other than a missing target while checking it stops the backup instead of being read as an absent target.
@@ -263,6 +264,8 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `/export-trajectory` (alias `/trajectory`) writes the conversation as JSONL trajectory events with the system prompt, the tools and every tool call and result, secrets masked.
+- `/loop` runs every 30 seconds or more, or self-paced with no interval, each run picking the next delay; `LOOPCLAW_LOOP_PACING_MIN` lowers the self-paced minimum.
 - `/tts` turns spoken replies on or off for one chat or for every chat (`on|off|inbound`, `chat on|off|default`, `audio <text>`, `latest`, `status`), kept in the state directory.
 - WebChat talk mode (`LOOPCLAW_TALK=on`), with barge-in and an optional wake word (`LOOPCLAW_TALK_WAKE_WORDS`); speech goes through an OpenAI-compatible API, OpenRouter by default.
 - Several accounts per platform (`<VARIABLE>__<ACCOUNT>`), each with its own adapter, sessions and webhook route `/webhooks/<platform>/<account>`, and `LOOPCLAW_ROUTES` rules `<platform>@<account>=<agent>` and `<platform>@*=<agent>`. Snoozes, `sessions_create`, trigger and MCP event reply targets and broadcast group members name `<platform>@<account>` and send through it.

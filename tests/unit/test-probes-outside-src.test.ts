@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
  * offenders had; the fix is a temp directory.
  */
 const TESTS_DIR = resolve(__dirname, '..')
-const SELF = 'test-probes-outside-src-429.test.ts'
+const SELF = 'test-probes-outside-src.test.ts'
 const PROBE_PATH = /['"`][^'"`\n]*packages\/[\w./-]*(?:probe|__\w+__)[\w./-]*['"`]/i
 
 function testFiles(dir: string): string[] {

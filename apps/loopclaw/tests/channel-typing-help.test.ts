@@ -157,6 +157,8 @@ describe('every registered command has a help line', () => {
       '/btw',
       '/side',
       '/export',
+      '/export-trajectory',
+      '/trajectory',
       '/loop',
       '/allowlist',
       '/fast',

@@ -10,6 +10,9 @@ import { dirname } from 'node:path'
 import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 import { atomicWriteJson } from 'loopzero-sdk/persistence'
 
+import { assertPacing, IntervalScheduleError, readEveryInterval } from './interval-schedule.js'
+import type { SchedulePacing } from './interval-schedule.js'
+
 /** Where a scheduled job's answer is sent: one platform and one channel on it. */
 export interface ScheduleTarget {
   platform: string
@@ -20,7 +23,11 @@ export interface ScheduleTarget {
 export interface ScheduledJob {
   id: string
   name?: string
-  /** A 5-field cron expression or a shorthand (`@hourly`, `@daily`, ...). */
+  /**
+   * A 5-field cron expression, a shorthand (`@hourly`, `@daily`, ...), or `@every <duration>`
+   * (`@every 30s`, `@every 7m`): a fixed interval the scheduler keeps on its own timer, measured
+   * from `createdAt`. With `pacing`, `@every` is the delay used when a run picks none.
+   */
   cron: string
   /** An IANA timezone; the SDK's default (`UTC`) when absent. */
   timezone?: string
@@ -33,6 +40,14 @@ export interface ScheduledJob {
    * made from a template). Absent: the host's own agent.
    */
   agent?: string
+  /**
+   * Makes an `@every` job self-paced: each run picks the delay before the next one with a
+   * `[NEXT <duration>]` token, clamped to these bounds. The first run comes `minMs` after the job
+   * starts.
+   */
+  pacing?: SchedulePacing
+  /** A self-paced job's next run (Unix ms), kept so the run's choice survives a restart. */
+  nextRunAt?: number
   createdAt: number
 }
 
@@ -45,6 +60,12 @@ export interface JobStore {
   remove(id: string): Promise<boolean>
   /** Resolves `false`, and changes nothing, when the job is no longer held (a cancel won the race). */
   setPreviousOutput(id: string, text: string): Promise<boolean>
+  /**
+   * Optional: keep a self-paced job's next run. Resolves `false`, and changes nothing, when the job
+   * is no longer held. A store without it loses the run's choice on a restart, and the job's next
+   * run then comes its pacing minimum after the scheduler starts.
+   */
+  setNextRunAt?(id: string, at: number): Promise<boolean>
   /**
    * Optional: save all of `jobs` as one atomic write (all land or none do), replacing a held job
    * with the same id. `copyJobs` needs it, and refuses a target without it. `guard` runs inside the
@@ -122,6 +143,13 @@ export function createJobStore(filePath: string): JobStore {
         next.set(id, { ...held, previousOutput: text })
         return true
       }),
+    setNextRunAt: (id, at) =>
+      serialized((next) => {
+        const held = next.get(id)
+        if (held === undefined) return false
+        next.set(id, { ...held, nextRunAt: at })
+        return true
+      }),
   }
 }
 
@@ -171,7 +199,26 @@ export function readJob(source: string, raw: unknown, label: string): ScheduledJ
       fail(`has a ${key} that is not a string`)
   }
   if (typeof raw.createdAt !== 'number') fail('has no createdAt')
+  if (raw.nextRunAt !== undefined && typeof raw.nextRunAt !== 'number')
+    fail('has a nextRunAt that is not a number')
+  readIntervalFields(raw.cron as string, raw.pacing, fail)
   return raw as unknown as ScheduledJob
+}
+
+/** Check an `@every` cron and a pacing as read from a file or a row; `fail` raises the store's error. */
+function readIntervalFields(cron: string, pacing: unknown, fail: (detail: string) => never): void {
+  let interval: number | undefined
+  try {
+    interval = readEveryInterval(cron)
+    if (pacing === undefined) return
+    if (!isRecord(pacing)) fail('has a pacing that is not an object')
+    // `assertPacing` refuses anything that is not a whole number, so the casts only name the shape.
+    assertPacing({ minMs: pacing.minMs as number, maxMs: pacing.maxMs as number })
+  } catch (error) {
+    if (error instanceof IntervalScheduleError) fail(`has an unusable schedule: ${error.message}`)
+    throw error
+  }
+  if (interval === undefined) fail('has a pacing without an @every cron')
 }
 
 async function saveJobs(filePath: string, jobs: ScheduledJob[]): Promise<void> {

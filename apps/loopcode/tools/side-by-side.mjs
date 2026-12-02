@@ -32,7 +32,7 @@
  * `verify/`. The verification command must print the node test runner's TAP totals
  * (`# pass N`, `# fail N`).
  *
- *   node tools/side-by-side.mjs --task tests/parity/tasks/t1-duration-parser \
+ *   node tools/side-by-side.mjs --task tests/parity/tasks/duration-parser \
  *     --competitor claude --loopcode-model anthropic/claude-sonnet-4-5 \
  *     --competitor-model claude-sonnet-4-5 --competitor-provider anthropic [--effort medium] \
  *     [--competitor-effort medium] [--not-like-for-like "<reason>"] [--out docs/parity/runs] \

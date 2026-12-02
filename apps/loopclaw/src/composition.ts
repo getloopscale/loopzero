@@ -15,6 +15,7 @@ import { type AgentComposition, createContainer } from './agent-container.js'
 import { LoopClawConfigError } from './control-plane/errors.js'
 import {
   allowlistEntryOf,
+  allowlistPlatforms,
   type AuthorizationPolicy,
   platformAuthenticatesSender,
   isPolicyOwner,
@@ -180,6 +181,7 @@ import {
 import { configuredVoiceReplies, withVoiceReplies } from './voice/voice-replies.js'
 import { createWebchatTalk, readTalkSettings, WEBCHAT_TALK_PATH } from './voice/talk.js'
 import { readFastModel } from './agent/fast-model.js'
+import { readLoopPacing } from './scheduler/loop-pacing.js'
 import { type LoopClawSessionShare, openLoopClawSessionShare, readSessionShareSettings, sessionShareFirst } from './sessions/session-share.js'
 
 export {
@@ -450,6 +452,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
   const usage = createUsageHook({ keyOf: chat.keyOf })
   const model = options.env.LOOPCLAW_MODEL
   const fastModel = readFastModel(options.env)
+  const fastModels = fastModel === undefined ? undefined : createSessionModelSwitch(fastModel)
   // `/allowlist add`: kept beside the pairings, so it needs the state directory pairing needs.
   const runtimeAllowed =
     policy.stateDir === undefined ? undefined : openRuntimeAllowlist(join(policy.stateDir, 'allowlist.json'))
@@ -585,11 +588,23 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
             fork: chat.fork,
             askAside: chat.askAside,
             workspace: chat.workspace,
+            context: chat.contextOf,
+            sessionOf: (event) => {
+              const sessionKey = chat.keyOf(event)
+              const running = fastModels?.isOn(sessionKey) === true ? fastModels.model : model
+              return { sessionId: chat.sessionIdOf(event), sessionKey, ...(running === undefined ? {} : { model: running }) }
+            },
           },
           ...(options.chatLoops === undefined ? {} : { loops: options.chatLoops }),
-          allowlist: { fixed: [...policy.allowed], runtime: runtimeAllowed, entryKey: allowlistEntryOf },
+          allowlist: {
+            fixed: [...policy.allowed],
+            runtime: runtimeAllowed,
+            channels: allowlistPlatforms(),
+            entryKey: (platform, senderId) => allowlistEntryOf(`${platform}:${senderId}`),
+            settings: { dmPolicy: policy.dmPolicy, groupActivation: policy.groupActivation },
+          },
           fast: {
-            models: fastModel === undefined ? undefined : createSessionModelSwitch(fastModel),
+            models: fastModels,
             primary: model ?? '',
             keyOf: chat.keyOf,
           },
@@ -1047,6 +1062,8 @@ async function startComposed(
   const workerHub = workerHubFor(options.env, settings.controlToken, policy.stateDir, (line) => stderr(line))
   let tools = startToolSettings(options, policy)
   readToolProfile(options.env)
+  // Read before anything is installed, so a bad value refuses the start cleanly.
+  const loopPacing = readLoopPacing(options.env)
   const resolvedPlatforms = resolvePlatforms(options.env).configured
   const platforms = resolvedPlatforms.map((entry) => entry.platform)
   // Every configured account by `channelKey` (`telegram`, `telegram@alerts`): a reply target may name one (OC-81).
@@ -1508,7 +1525,7 @@ async function startComposed(
     void setMiniAppMenuButtons(browserAccess.miniApp, stderr, options.telegramFetch).catch((error: unknown) => stderr(`loopclaw: telegram mini app: ${describeError(error)}`))
   // Last: a shutdown that began during the start has already stopped it, and then this registers nothing.
   await scheduled.start()
-  chatLoops = createChatLoops({ scheduler: scheduled.scheduler })
+  chatLoops = createChatLoops({ scheduler: scheduled.scheduler, ...(loopPacing === undefined ? {} : { pacing: loopPacing }) })
   if (researchJobsStarted !== undefined) stderr(`loopclaw-research: ${String(await researchJobsStarted.resume())} jobs resumed`)
   // `close` withdraws the announcement first, as the shutdown does: a caller that closes the
   // running instance directly must not leave the service advertised.

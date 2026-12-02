@@ -56,7 +56,7 @@ packages/agents/src/loop/agent-runner.ts|0031
 packages/agents/src/loop/run-reflective-loop.ts|0031
 packages/agents/src/skills-resolver.ts|0040
 packages/agents/src/tools/tool-scope.ts|0040
-packages/agents/tests/integration/m8-adapter-wiring.test.ts|0065
+packages/agents/tests/integration/adapter-decorator-wiring.test.ts|0065
 packages/agents/tests/unit/a2a-agent-card.test.ts|0040
 packages/agents/tests/unit/compat-sources-gate.test.ts|0064
 packages/agents/tests/unit/conversation-scope.test.ts|0040
@@ -64,7 +64,7 @@ packages/agents/tests/unit/delegate-mainloop.test.ts|0031
 packages/agents/tests/unit/delegate-tool.test.ts|0040
 packages/agents/tests/unit/delegation-hooks.test.ts|0040
 packages/agents/tests/unit/delegation-scoring.test.ts|0038
-packages/agents/tests/unit/factory-guardrails-139.test.ts|0040
+packages/agents/tests/unit/factory-guardrails.test.ts|0040
 packages/agents/tests/unit/guardrails-runner-wiring.test.ts|0040
 packages/agents/tests/unit/guardrails.test.ts|0040
 packages/agents/tests/unit/hitl-plugin.test.ts|0038
@@ -183,7 +183,7 @@ tests/unit/create-agent-client.test.ts|0053
 tests/unit/create-loopzero-default-template.test.ts|0060
 tests/unit/durable-ui-message-stream-response.test.ts|0046
 tests/unit/execute-handler-request-shape.test.ts|0028
-tests/unit/g1-dependency-dag-boundary.test.ts|0044
+tests/unit/dependency-dag-boundary.test.ts|0044
 tests/unit/handle-agent-run-reconnect.test.ts|0046
 tests/unit/handle-thread-routes.test.ts|0048
 tests/unit/http-transport.test.ts|0050

@@ -81,7 +81,8 @@ const usageOf = (entry: ChatCommand): string => entry.usage ?? `/${entry.name}`
 export const HELP_COMMANDS: readonly string[] = LISTED.flatMap((entry) =>
   usageOf(entry)
     .split(/[\s,]+/)
-    .filter((word) => /^\/\w+$/.test(word)),
+    // A name may hold a hyphen, as `/export-trajectory` does.
+    .filter((word) => /^\/[\w-]+$/.test(word)),
 )
 
 /** One line per command, in the order the hooks are registered: `<usage> - <description>`. */

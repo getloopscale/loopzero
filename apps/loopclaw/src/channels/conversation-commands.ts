@@ -2,13 +2,21 @@ import { type CommandDefinition, defineCommand } from 'loopzero-agents/commands'
 import { maskSecrets } from 'loopzero-gateway'
 import type { MessageEvent } from 'loopzero-gateway'
 import {
+  ALLOWLIST_USAGE,
+  AllowlistCommandError,
+  type AllowlistScope,
+  allowlistSenderOf,
   askSideQuestion,
+  type ChatLoop,
   type ChatLoops,
+  type ConversationContext,
   ConversationError,
   ConversationExportError,
   exportConversationHtml,
+  exportConversationTrajectory,
   type ForkedConversation,
   LOOP_USAGE,
+  parseAllowlistCommand,
   parseLoopCommand,
   RecurringPromptError,
   type RuntimeAllowlist,
@@ -18,7 +26,7 @@ import type { SessionMessage } from 'loopzero-sdk'
 
 import { OWNER_ONLY_REPLY } from './owner-commands.js'
 
-/** The conversation of a message: what `/fork`, `/btw` and `/export` act on (`chatSessions`). */
+/** The conversation of a message: what `/fork`, `/btw`, `/export` and `/export-trajectory` act on (`chatSessions`). */
 export interface ConversationAccess {
   /** The messages so far, oldest first; with `waitForWrites`, once the finished turns are written. */
   readonly read: (event: MessageEvent, options: { readonly waitForWrites: boolean }) => Promise<readonly SessionMessage[]>
@@ -30,20 +38,28 @@ export interface ConversationAccess {
   readonly busy: (event: MessageEvent) => Promise<boolean>
   /** The instance's workspace: `/export` writes its file there, never in `.loopclaw` or `.loopzero`. */
   readonly workspace: string
+  /** The system prompt and tools the session's agent opened with; `undefined` while it has not opened. */
+  readonly context: (event: MessageEvent) => ConversationContext | undefined
+  /** The session a trajectory is named for, and the model its turns run on. */
+  readonly sessionOf: (event: MessageEvent) => { readonly sessionId: string; readonly sessionKey: string; readonly model?: string }
 }
 
 /** `/allowlist`: the setting's fixed senders and the store an owner changes at runtime. */
 export interface AllowlistAccess {
-  /** The keys `LOOPCLAW_ALLOWLIST` admits, access groups resolved. */
+  /** The keys `LOOPCLAW_ALLOWLIST` admits in direct messages and in groups, access groups resolved. */
   readonly fixed: readonly string[]
   /** Absent without `LOOPCLAW_STATE_DIR`: the list can be shown but not changed. */
   readonly runtime: RuntimeAllowlist | undefined
+  /** Every platform an entry's prefix or `--channel` may name (`allowlistPlatforms`). */
+  readonly channels: readonly string[]
   /**
-   * The sender key an owner's `platform:senderId` stands for, or why it cannot be allowed (an
-   * unknown platform, an unauthenticated one). The access policy's own rule, passed in so this
+   * The sender key of `senderId` on `platform`, or why it cannot be allowed (an unknown platform,
+   * one that does not authenticate its sender). The access policy's own rule, passed in so this
    * module words replies and decides nothing about access.
    */
-  readonly entryKey: (entry: string) => { readonly key: string } | { readonly refusal: string }
+  readonly entryKey: (platform: string, senderId: string) => { readonly key: string } | { readonly refusal: string }
+  /** What a listing shows of the policy around the list. */
+  readonly settings: { readonly dmPolicy: string; readonly groupActivation: string }
 }
 
 /** `/fast`: the second model and the model it switches back from. */
@@ -72,8 +88,13 @@ export const FORK_EMPTY_REPLY = 'There is nothing to fork yet: this conversation
 export const BTW_USAGE_REPLY = 'Usage: /btw <question> (asked aside: it does not join this conversation)'
 export const BTW_FAILED_REPLY = 'I could not answer that side question.'
 export const EXPORT_EMPTY_REPLY = 'This conversation has no message yet.'
+/** The second line of an export reply for a session whose agent has not opened since the start. */
+export const EXPORT_CONTEXT_UNKNOWN_LINE = 'System prompt and tools: not known, since this session has not opened since the start.'
+/** The second line of a trajectory export reply. */
+export const TRAJECTORY_NOTICE_LINE =
+  'It holds the system prompt, the tools, and every tool call and result, with configured secrets masked; review it before you share it.'
 export const LOOPS_OFF_REPLY = 'The scheduler is not running, so no loop can start here.'
-export const ALLOWLIST_USAGE_REPLY = 'Usage: /allowlist | /allowlist add <platform:senderId> | /allowlist remove <platform:senderId>'
+export const ALLOWLIST_USAGE_REPLY = ALLOWLIST_USAGE
 export const ALLOWLIST_FIXED_REPLY = 'The allowlist cannot be changed here: set LOOPCLAW_STATE_DIR so it can be kept.'
 export const FAST_UNSET_REPLY = 'No fast model is set; name one in LOOPCLAW_FAST_MODEL.'
 export const FAST_USAGE_REPLY = 'Usage: /fast [on|off] (switch this chat to the fast model and back)'
@@ -82,6 +103,8 @@ export const FAST_USAGE_REPLY = 'Usage: /fast [on|off] (switch this chat to the 
 const EXPORT_TITLE = 'Conversation with LoopClaw'
 /** The start of an exported file's generated name. */
 const EXPORT_FILE_PREFIX = 'loopclaw-conversation'
+/** The start of an exported trajectory's generated name. */
+const TRAJECTORY_FILE_PREFIX = 'loopclaw-trajectory'
 /** The workspace folders that hold the instance's own state, where no export may be written. */
 const EXPORT_PROTECTED_DIRS = ['.loopclaw', '.loopzero'] as const
 
@@ -89,9 +112,18 @@ const EXPORT_PROTECTED_DIRS = ['.loopclaw', '.loopzero'] as const
 export const CONVERSATION_COMMAND_DESCRIPTIONS = [
   { name: 'fork', usage: '/fork', description: 'continue in a copy of this conversation, leaving the original as it was' },
   { name: 'btw', usage: '/btw <question>, /side', description: 'ask a side question that does not join this conversation' },
-  { name: 'export', usage: '/export [file.html]', description: 'save this conversation as an HTML file in the workspace (owner only)' },
-  { name: 'loop', usage: '/loop <interval> <prompt> | status | stop [<id>|all]', description: 'run a prompt in this chat on an interval (owner only)' },
-  { name: 'allowlist', usage: '/allowlist [add|remove <platform:senderId>]', description: 'the senders allowed to talk to me (owner only)' },
+  { name: 'export', usage: '/export [file.html]', description: 'save this conversation, its system prompt and tools as an HTML file in the workspace (owner only)' },
+  {
+    name: 'export-trajectory',
+    usage: '/export-trajectory [file.jsonl], /trajectory',
+    description: 'save this conversation as JSONL trajectory events (prompt, tools, calls, results) in the workspace (owner only)',
+  },
+  { name: 'loop', usage: '/loop [interval] <prompt> | status | stop [<id>|all]', description: 'run a prompt in this chat every 30s to 7d, or self-paced without an interval (owner only)' },
+  {
+    name: 'allowlist',
+    usage: '/allowlist [list|add|remove] [dm|group|all] [--channel <platform>] [<senderId>]',
+    description: 'the senders allowed to talk to me in direct messages or in groups, on this chat platform unless --channel names another (owner only)',
+  },
   { name: 'fast', usage: '/fast [on|off]', description: 'switch this chat to the fast model and back' },
 ] as const
 
@@ -133,6 +165,7 @@ async function answerExport(
   if (messages.length === 0) return EXPORT_EMPTY_REPLY
   const path = arg.trim()
   try {
+    const context = conversation.context(event)
     const exported = await exportConversationHtml({
       workspace: conversation.workspace,
       messages,
@@ -140,9 +173,50 @@ async function answerExport(
       filePrefix: EXPORT_FILE_PREFIX,
       protectedDirs: EXPORT_PROTECTED_DIRS,
       redact: mask,
+      ...(context === undefined ? {} : { context }),
       ...(path === '' ? {} : { path }),
     })
-    return `Exported this conversation (${plural(exported.messages, 'message')}) to ${exported.relativePath} in the workspace.`
+    const contextLine =
+      exported.context === undefined
+        ? EXPORT_CONTEXT_UNKNOWN_LINE
+        : `System prompt: ${String(exported.context.systemPromptChars)} chars. Tools: ${String(exported.context.tools)}.`
+    return `Exported this conversation (${plural(exported.messages, 'message')}) to ${exported.relativePath} in the workspace.\n${contextLine}`
+  } catch (error) {
+    if (error instanceof ConversationExportError) return `${error.message}.`
+    throw error
+  }
+}
+
+/**
+ * `/export-trajectory [path]` (`/trajectory`, OC-105), as OpenClaw's: the conversation as JSONL
+ * trajectory events in the workspace (the system prompt and tools, then each message, tool call
+ * and tool result), configured secrets masked in every string, and a reply naming the file.
+ */
+async function answerTrajectory(
+  conversation: ConversationAccess,
+  event: MessageEvent,
+  arg: string,
+  mask: (text: string) => string,
+): Promise<string> {
+  const messages = await readSettled(conversation, event)
+  if (messages.length === 0) return EXPORT_EMPTY_REPLY
+  const path = arg.trim()
+  const context = conversation.context(event)
+  const { sessionId, sessionKey, model } = conversation.sessionOf(event)
+  try {
+    const exported = await exportConversationTrajectory({
+      workspace: conversation.workspace,
+      messages,
+      sessionId,
+      sessionKey,
+      ...(model === undefined ? {} : { model }),
+      filePrefix: TRAJECTORY_FILE_PREFIX,
+      protectedDirs: EXPORT_PROTECTED_DIRS,
+      redact: mask,
+      ...(context === undefined ? {} : { context }),
+      ...(path === '' ? {} : { path }),
+    })
+    return `Exported the trajectory of this conversation (${plural(exported.events, 'event')} from ${plural(exported.messages, 'message')}) to ${exported.relativePath} in the workspace.\n${TRAJECTORY_NOTICE_LINE}`
   } catch (error) {
     if (error instanceof ConversationExportError) return `${error.message}.`
     throw error
@@ -166,7 +240,7 @@ async function answerLoop(loops: ChatLoops | undefined, event: MessageEvent, arg
       const running = loops.list(chat)
       return running.length === 0
         ? 'No loop runs in this chat.'
-        : [`Loops in this chat (${String(running.length)}):`, ...running.map((loop) => `- ${loop.id}: every ${loop.interval}: ${loop.prompt}`)].join('\n')
+        : [`Loops in this chat (${String(running.length)}):`, ...running.map((loop) => `- ${loop.id}: ${describeCadence(loops, loop)}: ${loop.prompt}`)].join('\n')
     }
     case 'stop':
       return (await loops.stop(chat, command.id)) ? `Stopped loop ${command.id}.` : `No loop ${command.id} runs in this chat.`
@@ -180,30 +254,82 @@ async function answerLoop(loops: ChatLoops | undefined, event: MessageEvent, arg
         if (error instanceof RecurringPromptError) return `${error.message}.`
         throw error
       }
+    case 'start-self-paced':
+      try {
+        const { id } = await loops.startSelfPaced(chat, command.prompt)
+        const { minMs, maxMs, defaultMs } = loops.pacing
+        return `Started loop ${id}: I will answer "${command.prompt}" here, first in ${duration(minMs)}, then after a delay I pick each time between ${duration(minMs)} and ${duration(maxMs)} (${duration(defaultMs)} when I pick none). Stop it with /loop stop ${id}.`
+      } catch (error) {
+        if (error instanceof RecurringPromptError) return `${error.message}.`
+        throw error
+      }
   }
 }
 
-async function answerAllowlist(allowlist: AllowlistAccess, arg: string): Promise<string> {
-  const [verb = '', ...rest] = arg.trim().split(/\s+/)
-  const action = verb.toLowerCase()
-  if (action === '' || action === 'list') {
-    const lines = [
-      ...allowlist.fixed.map((key) => `${key} (LOOPCLAW_ALLOWLIST)`),
-      ...(allowlist.runtime?.list() ?? []).filter((key) => !allowlist.fixed.includes(key)),
-    ]
-    return lines.length === 0 ? 'No sender is allowed besides the owners and paired senders.' : [`Allowed senders (${String(lines.length)}):`, ...lines.map((line) => `- ${line}`)].join('\n')
+/** How often a loop runs, as `/loop status` shows it. */
+function describeCadence(loops: ChatLoops, loop: ChatLoop): string {
+  if (loop.interval !== 'self-paced') return `every ${loop.interval}`
+  const bounds = `self-paced between ${duration(loops.pacing.minMs)} and ${duration(loops.pacing.maxMs)}`
+  if (loop.nextRunAt === undefined) return bounds
+  return `${bounds}, next run in ${duration(Math.max(0, loop.nextRunAt - Date.now()))}`
+}
+
+/** A delay in words a chat reads: `45s`, `15m`, `1h`, rounded to the second or the minute. */
+function duration(ms: number): string {
+  const seconds = Math.round(ms / 1000)
+  if (seconds < 60) return `${String(seconds)}s`
+  if (seconds % 3600 === 0) return `${String(seconds / 3600)}h`
+  return `${String(Math.round(seconds / 60))}m`
+}
+
+const SCOPE_WORDS: Record<AllowlistScope, string> = { dm: 'direct messages', group: 'groups' }
+
+/** The entries of one platform in one scope: the setting's first, marked, then the runtime ones. */
+function entriesOf(allowlist: AllowlistAccess, platform: string, scope: AllowlistScope): string {
+  const ofPlatform = (key: string): boolean => key.startsWith(`${platform}:`)
+  const fixed = allowlist.fixed.filter(ofPlatform)
+  const runtime = (allowlist.runtime?.list(scope) ?? []).filter((key) => ofPlatform(key) && !fixed.includes(key))
+  const entries = [...fixed.map((key) => `${key} (LOOPCLAW_ALLOWLIST)`), ...runtime]
+  return entries.length === 0 ? '(none)' : entries.join(', ')
+}
+
+/**
+ * `/allowlist` (OC-105) under OpenClaw's grammar (`parseAllowlistCommand`): a listing of one
+ * platform's entries per scope, or an add or a remove in the `dm` or `group` scope. The platform is
+ * `--channel`'s, an entry's `platform:` prefix, or the one the command came in on. Whether a sender
+ * may be allowed at all is the policy's rule (`entryKey`), which refuses every platform that does
+ * not authenticate its sender.
+ */
+async function answerAllowlist(allowlist: AllowlistAccess, event: MessageEvent, arg: string): Promise<string> {
+  try {
+    const command = parseAllowlistCommand(arg)
+    if (command.action === 'list') {
+      const platform = command.channel ?? event.platform
+      if (!allowlist.channels.includes(platform)) return `"${platform}" is not a channel here; use one of ${allowlist.channels.join(', ')}.`
+      const scopes: AllowlistScope[] = command.scope === 'all' ? ['dm', 'group'] : [command.scope]
+      return [
+        `Allowlist for ${platform}`,
+        `DM policy: ${allowlist.settings.dmPolicy}`,
+        `Group activation: ${allowlist.settings.groupActivation}`,
+        ...scopes.map((scope) => `${scope === 'dm' ? 'Direct messages' : 'Groups'}: ${entriesOf(allowlist, platform, scope)}`),
+      ].join('\n')
+    }
+    const sender = allowlistSenderOf(command, { currentChannel: event.platform, channels: allowlist.channels })
+    if (allowlist.runtime === undefined) return ALLOWLIST_FIXED_REPLY
+    const entry = allowlist.entryKey(sender.channel, sender.senderId)
+    if ('refusal' in entry) return entry.refusal
+    const { key } = entry
+    const where = SCOPE_WORDS[command.scope]
+    if (command.action === 'add') {
+      if (allowlist.fixed.includes(key)) return `${key} is already allowed by LOOPCLAW_ALLOWLIST.`
+      return (await allowlist.runtime.add(key, command.scope)) ? `Allowed ${key} in ${where}.` : `${key} was already allowed in ${where}.`
+    }
+    if (allowlist.fixed.includes(key)) return `${key} is allowed by LOOPCLAW_ALLOWLIST; change that setting to remove it.`
+    return (await allowlist.runtime.remove(key, command.scope)) ? `Removed ${key} from ${where}.` : `${key} was not allowed in ${where}.`
+  } catch (error) {
+    if (error instanceof AllowlistCommandError) return error.message
+    throw error
   }
-  if ((action !== 'add' && action !== 'remove') || rest.length !== 1) return ALLOWLIST_USAGE_REPLY
-  if (allowlist.runtime === undefined) return ALLOWLIST_FIXED_REPLY
-  const entry = allowlist.entryKey(rest[0]!)
-  if ('refusal' in entry) return entry.refusal
-  const { key } = entry
-  if (action === 'add') {
-    if (allowlist.fixed.includes(key)) return `${key} is already allowed by LOOPCLAW_ALLOWLIST.`
-    return (await allowlist.runtime.add(key)) ? `Allowed ${key}.` : `${key} was already allowed.`
-  }
-  if (allowlist.fixed.includes(key)) return `${key} is allowed by LOOPCLAW_ALLOWLIST; change that setting to remove it.`
-  return (await allowlist.runtime.remove(key)) ? `Removed ${key}.` : `${key} was not on the allowlist.`
 }
 
 function answerFast(fast: FastModelAccess, event: MessageEvent, arg: string): string {
@@ -219,9 +345,10 @@ function answerFast(fast: FastModelAccess, event: MessageEvent, arg: string): st
 }
 
 /**
- * `/fork`, `/btw` (`/side`), `/export`, `/loop`, `/allowlist` and `/fast`: answered by the
- * instance with no turn of the session's agent. Each exists only when its option does; without
- * it the text is an ordinary message. `/export`, `/loop` and `/allowlist` answer an owner in a
+ * `/fork`, `/btw` (`/side`), `/export`, `/export-trajectory` (`/trajectory`), `/loop`, `/allowlist`
+ * and `/fast`: answered by the instance with no turn of the session's agent. Each exists only when
+ * its option does; without it the text is an ordinary message. `/export`, `/export-trajectory`,
+ * `/loop` and `/allowlist` answer an owner in a
  * direct message and no one else. The capabilities are `loopzero-host/chat-commands`; this module only words the
  * replies.
  */
@@ -261,6 +388,13 @@ export function conversationCommands<Ctx extends { readonly event: MessageEvent 
         arg: 'optional',
         run: async (arg, ctx) => say(ctx, owner(ctx.event) ? mask(await answerExport(conversation, ctx.event, arg, mask)) : OWNER_ONLY_REPLY),
       }),
+      defineCommand<Ctx>({
+        name: 'export-trajectory',
+        aliases: ['trajectory'],
+        description: describe('export-trajectory'),
+        arg: 'optional',
+        run: async (arg, ctx) => say(ctx, owner(ctx.event) ? mask(await answerTrajectory(conversation, ctx.event, arg, mask)) : OWNER_ONLY_REPLY),
+      }),
     )
   }
   if (loops !== undefined) {
@@ -279,7 +413,7 @@ export function conversationCommands<Ctx extends { readonly event: MessageEvent 
         name: 'allowlist',
         description: describe('allowlist'),
         arg: 'optional',
-        run: async (arg, ctx) => say(ctx, owner(ctx.event) ? await answerAllowlist(allowlist, arg) : OWNER_ONLY_REPLY),
+        run: async (arg, ctx) => say(ctx, owner(ctx.event) ? await answerAllowlist(allowlist, ctx.event, arg) : OWNER_ONLY_REPLY),
       }),
     )
   }

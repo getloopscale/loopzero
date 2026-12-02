@@ -7,6 +7,8 @@ import type { MessageEvent, OutboundAttachment } from 'loopzero-gateway'
 import { Agent, withCwdMutex } from 'loopzero-sdk'
 import type { AgentOptions, CustomTool, Plugin, SDKAgent, SessionMessage, SessionPool } from 'loopzero-sdk'
 import {
+  type ConversationContext,
+  conversationContextOf,
   ConversationError,
   forkConversation,
   readConversation,
@@ -152,6 +154,11 @@ export function chatSessions(options: ChatSessionsOptions): {
   readonly workspace: string
   /** The agent id of this message's session at its current generation. */
   readonly sessionIdOf: (event: MessageEvent) => string
+  /**
+   * The system prompt and tools this message's session agent was opened with (`/export`,
+   * `/export-trajectory`); `undefined` until it opens, and for a session whose turns run on a worker.
+   */
+  readonly contextOf: (event: MessageEvent) => ConversationContext | undefined
   /** Close session `key`'s agent once no turn holds it; its next message reopens it with fresh options. */
   readonly rebuildKey: (key: string) => void
 } {
@@ -295,6 +302,8 @@ export function chatSessions(options: ChatSessionsOptions): {
   // Where each opened agent keeps its transcript. A transient session's directory is a fresh temp one
   // per opening, so it is known only once the agent opened; a disposed one reads as no message.
   const locations = new Map<string, TranscriptLocation>()
+  // What each opened agent was given (OC-105 `/export`): read from the options it was opened with.
+  const contexts = new Map<string, ConversationContext>()
   // Forks of transient sessions, held in a temp directory until the fork's agent opens.
   const staged = new Map<string, TranscriptLocation>()
   const locationOf = (event: MessageEvent, agentId: string): TranscriptLocation | undefined => {
@@ -353,8 +362,8 @@ export function chatSessions(options: ChatSessionsOptions): {
     const backendOptions = (await memory?.agentOptions()) ?? {}
     const build = (agentId: string, extra: AgentOptions): Promise<SessionAgent> =>
       // The channel's protected options carry the model, so they are read with the agent's own (OC-81).
-      createChannelAgentFactory<SessionAgent>(envOf(event), (channel) =>
-        open(agentId, {
+      createChannelAgentFactory<SessionAgent>(envOf(event), (channel) => {
+        const opened: AgentOptions = {
           ...sessionOptions,
           ...backendOptions,
           ...channel,
@@ -378,8 +387,10 @@ export function chatSessions(options: ChatSessionsOptions): {
           // the profile's. A name already taken keeps its first tool.
           tools: uniqueByName([...(extra.tools ?? []), ...personalSkillRead(event), ...(channel.tools ?? []), ...(sessionOptions.tools ?? []), ...added]),
           local: { ...sessionOptions.local, ...channel.local },
-        }),
-      )()
+        }
+        contexts.set(agentId, conversationContextOf(opened))
+        return open(agentId, opened)
+      })()
     try {
       const opened = await build(id, thinkingExtra(keyOf(id)))
       const recorded =
@@ -438,6 +449,7 @@ export function chatSessions(options: ChatSessionsOptions): {
     memory,
     workspace: settings.workspace,
     sessionIdOf: currentId,
+    contextOf: (event) => contexts.get(currentId(event)),
     rebuildKey: (key) => pool.rebuild(key),
     keyOf: (event) => router.resolveAgentId(event),
     turns: { control, keyOf: (event) => router.resolveAgentId(event) },

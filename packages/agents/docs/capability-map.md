@@ -11,7 +11,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-1989 export(s) across 34 entry point(s).
+2001 export(s) across 34 entry point(s).
 
 Measured against `loopzero-sdk@0.1.2`.
 
@@ -1417,13 +1417,17 @@ Measured against `loopzero-sdk@0.1.2`.
 | `DelegateToolConfigError` | value |
 | `deliveryText` | value |
 | `denyCatastrophicCommands` | value |
+| `EVERY_PREFIX` | value |
+| `everyShorthand` | value |
 | `fileTransientJob` | value |
 | `formatCode` | value |
 | `formatDiff` | value |
 | `formatError` | value |
 | `formatFileList` | value |
+| `formatScheduleDuration` | value |
 | `htmlToPage` | value |
 | `injectGuidance` | value |
+| `IntervalScheduleError` | value |
 | `isBlockedIp` | value |
 | `isCommandAllowed` | value |
 | `JobCopyError` | value |
@@ -1441,10 +1445,14 @@ Measured against `loopzero-sdk@0.1.2`.
 | `listResearchJobs` | value |
 | `MAX_BLOBSTER_DESIGN_CHARS` | value |
 | `mergeSkillLibraryFiles` | value |
+| `MIN_SCHEDULE_INTERVAL_MS` | value |
 | `modelExampleRunner` | value |
+| `NEXT_RUN_TOKEN` | value |
 | `parseAutoReviewRequest` | value |
 | `parseBlobsterDesign` | value |
+| `parseScheduleDuration` | value |
 | `readImageFile` | value |
+| `readNextRunChoice` | value |
 | `ReadTracker` | value |
 | `readXwdHeader` | value |
 | `ReasoningTools` | value |
@@ -1459,6 +1467,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `ResearchJobStoreError` | value |
 | `ResearchSourceError` | value |
 | `resolveAndScreen` | value |
+| `resolvePacedDelay` | value |
 | `resolveResearchBudget` | value |
 | `resolveWebSearchAdapter` | value |
 | `runAutoReview` | value |
@@ -1570,7 +1579,9 @@ Measured against `loopzero-sdk@0.1.2`.
 | `KnowledgeTimelineEntry` | type |
 | `KnowledgeToolContext` | type |
 | `LlmTaskGenerate` | type |
+| `NextRunChoice` | type |
 | `OpenCommitmentFilter` | type |
+| `PacedDelay` | type |
 | `PdfTextExtractor` | type |
 | `PersonalSkillLibrary` | type |
 | `PlanModeTool` | type |
@@ -1611,6 +1622,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `RunPort` | type |
 | `RunResult` | type |
 | `ScheduledJob` | type |
+| `SchedulePacing` | type |
 | `Scheduler` | type |
 | `ScheduleTarget` | type |
 | `ScreenedFetchOptions` | type |

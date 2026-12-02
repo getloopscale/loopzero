@@ -4,7 +4,7 @@
  * own pool, and the access policy the app's own hook.
  */
 import { EventEmitter } from 'node:events'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -153,16 +153,39 @@ describe('/btw and /export over the real SDK', () => {
 
   it("writes the SDK's transcript of the conversation as an HTML file in the workspace", { timeout: 30_000 }, async () => {
     const { workspace } = freshRoot()
+    writeFileSync(join(workspace, 'SOUL.md'), 'PERSONA-FOR-EXPORT')
     const { telegram } = await startOverStub({ LOOPCLAW_TRANSCRIPTS: 'on', LOOPCLAW_WORKSPACE: workspace, LOOPCLAW_OWNERS: 'telegram:exporter' })
 
     await say(telegram, 'first message', 'exporter')
     const exported = await say(telegram, '/export', 'exporter')
 
-    const path = /^Exported this conversation \(2 messages\) to (loopclaw-conversation-[0-9T-]+\.html) in the workspace\.$/.exec(exported)?.[1]
+    const path = /^Exported this conversation \(2 messages\) to (loopclaw-conversation-[0-9T-]+\.html) in the workspace\.\nSystem prompt: [1-9]\d* chars\. Tools: [1-9]\d*\.$/.exec(exported)?.[1]
     expect(path, exported).toBeDefined()
     const html = readFileSync(join(workspace, path!), 'utf8')
     expect(html).toMatch(/class="message user"><p class="speaker">You<\/p><p class="text">first message<\/p>/)
     expect(html).toMatch(/class="message assistant"><p class="speaker">Assistant<\/p><p class="text">reply 1<\/p>/)
+    expect(html).toMatch(/<h2>System prompt<\/h2><pre>[^<]*PERSONA-FOR-EXPORT/)
+    expect(html).toMatch(/<h2>Tools \([1-9]\d*\)<\/h2><details><summary>/)
+  })
+
+  it("writes the SDK's transcript as JSONL trajectory events, opening with the session's system prompt and tools", { timeout: 30_000 }, async () => {
+    const { workspace } = freshRoot()
+    writeFileSync(join(workspace, 'SOUL.md'), 'PERSONA-FOR-TRAJECTORY')
+    const { telegram } = await startOverStub({ LOOPCLAW_TRANSCRIPTS: 'on', LOOPCLAW_WORKSPACE: workspace, LOOPCLAW_OWNERS: 'telegram:tracer' })
+
+    await say(telegram, 'first message', 'tracer')
+    const exported = await say(telegram, '/export-trajectory', 'tracer')
+
+    const path = /^Exported the trajectory of this conversation \(3 events from 2 messages\) to (loopclaw-trajectory-[0-9T-]+\.jsonl) in the workspace\.\n/.exec(exported)?.[1]
+    expect(path, exported).toBeDefined()
+    const events = readFileSync(join(workspace, path!), 'utf8')
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line) as { type: string; sessionId: string; data: { systemPrompt?: string; tools?: unknown[] } })
+    expect(events.map((event) => event.type)).toEqual(['context.compiled', 'user.message', 'assistant.message'])
+    expect(events[0]!.sessionId).toBe(agentIdOf('tracer', 0))
+    expect(events[0]!.data.systemPrompt).toContain('PERSONA-FOR-TRAJECTORY')
+    expect(events[0]!.data.tools!.length).toBeGreaterThan(0)
   })
 })
 
@@ -179,13 +202,13 @@ describe('/allowlist over the real access policy', () => {
     const { telegram } = await startOverStub(env)
 
     const refused = await say(telegram, 'hello', 'guest')
-    const added = await say(telegram, '/allowlist add telegram:guest', 'boss')
+    const added = await say(telegram, '/allowlist add guest', 'boss')
     const answered = await say(telegram, 'hello again', 'guest')
 
     expect(refused).toBe('This assistant answers its owner only.')
-    expect(added).toBe('Allowed telegram:guest.')
+    expect(added).toBe('Allowed telegram:guest in direct messages.')
     expect(answered).toBe('reply 1')
-    expect(JSON.parse(readFileSync(join(state, 'allowlist.json'), 'utf8'))).toEqual({ version: 1, senders: ['telegram:guest'] })
+    expect(JSON.parse(readFileSync(join(state, 'allowlist.json'), 'utf8'))).toEqual({ version: 2, dm: ['telegram:guest'], group: [] })
   })
 })
 

@@ -243,6 +243,22 @@ export {
   type Scheduler,
   type TransientJobOptions,
 } from './schedule/scheduler.js'
+// OC-105 — `@every` jobs: fixed steps from one second up and self-paced runs that pick their next
+// delay, on the scheduler's own timer.
+export {
+  everyShorthand,
+  EVERY_PREFIX,
+  formatScheduleDuration,
+  IntervalScheduleError,
+  MIN_SCHEDULE_INTERVAL_MS,
+  NEXT_RUN_TOKEN,
+  parseScheduleDuration,
+  readNextRunChoice,
+  resolvePacedDelay,
+  type NextRunChoice,
+  type PacedDelay,
+  type SchedulePacing,
+} from './schedule/interval-schedule.js'
 export { createScheduleTools, type CreateScheduleToolsOptions } from './schedule/schedule-tools.js'
 export { agentRunPort, fileTransientJob } from './schedule/run-ports.js'
 

@@ -38,7 +38,7 @@ verified offline.
 The deterministic test replays the existing B-429 fix `e3d90dc3` (“write test probe files
 to a temp directory, not packages/”). It first records a prior pass at `e3d90dc3^`, then
 advances to the fix. Git supplies the actual changed paths: 14 test files, including
-`tests/unit/test-probes-outside-src-429.test.ts`. The fix invokes only `loop-test-audit`
+`tests/unit/test-probes-outside-src.test.ts`. The fix invokes only `loop-test-audit`
 with `--max-budget-usd 2`; another pass at the same head invokes nothing. The invocation
 is a recording double, so this proves domain selection and budgeting on a real change,
 not a live independent audit or its findings. No parity ledger status is changed.

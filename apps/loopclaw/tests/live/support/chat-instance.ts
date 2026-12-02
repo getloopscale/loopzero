@@ -18,9 +18,11 @@ import { FakeAdapter, messageEvent, waitFor } from '../../fakes.js'
  *
  *   node --import tsx chat-instance.ts <workspace> <stateDir> <sender=text>...
  *
- * Two texts are not sent as they are. `@as:<guest>:<text>` is sent by `<guest>`, who is no owner;
- * `@await:<words>` sends nothing and waits for a message holding `<words>` (one the instance sends
- * on its own, such as a scheduled answer), which then stands as that turn's reply.
+ * Some texts are not sent as they are. `@as:<guest>:<text>` is sent by `<guest>`, who is no owner;
+ * `@group:<guest>:<text>` is sent by `<guest>` in a group chat (`live-group`), and
+ * `@group-quiet:<guest>:<text>` too, but waits only `QUIET_MS` and stands as `(no reply)` when none
+ * came; `@await:<words>` sends nothing and waits for a message holding `<words>` (one the instance
+ * sends on its own, such as a scheduled answer), which then stands as that turn's reply.
  */
 const TURN_TIMEOUT_MS = 110_000
 /** The presenter's fixed sentence for a failed turn (`loopzero-presenter`). */
@@ -30,6 +32,12 @@ const ATTEMPTS = 3
 const RETRY_AFTER_MS = 5_000
 const [workspace, stateDir, ...pairs] = process.argv.slice(2)
 const GUEST = /^@as:([^:]+):([\s\S]*)$/
+const GROUP_GUEST = /^@group(-quiet)?:([^:]+):([\s\S]*)$/
+/** The chat a `@group:` turn is sent in. */
+const LIVE_GROUP = 'live-group'
+/** How long a `@group-quiet:` turn waits before it counts the message as unanswered. */
+const QUIET_MS = 15_000
+const NO_REPLY = '(no reply)'
 const AWAIT_PREFIX = '@await:'
 /** How long an `@await:` turn waits: a scheduled run fires on the next minute, then answers. */
 const AWAIT_TIMEOUT_MS = 180_000
@@ -37,6 +45,8 @@ const turns = pairs.map((pair) => {
   const at = pair.indexOf('=')
   const sender = pair.slice(0, at)
   const text = pair.slice(at + 1)
+  const group = GROUP_GUEST.exec(text)
+  if (group !== null) return { sender: group[2]!, text: group[3]!, owner: false, group: true, quiet: group[1] !== undefined }
   const guest = GUEST.exec(text)
   return guest === null ? { sender, text, owner: true } : { sender: guest[1]!, text: guest[2]!, owner: false }
 })
@@ -44,7 +54,12 @@ const signals = new EventEmitter()
 let exited = false
 // The one platform is a stand-in (decision B-369); `composition-fixtures.ts` is not used here
 // because it registers a vitest hook, and this file runs outside vitest.
-const telegram = new FakeAdapter('telegram')
+// When each message went out (Unix ms), in the order of `telegram.sent`: a check of how far apart
+// scheduled answers came reads it (LOOPCLAW_LIVE_SENT_TIMES_FILE).
+const sentAt: number[] = []
+const telegram = new FakeAdapter('telegram', {
+  send: async () => (sentAt.push(Date.now()), { ok: true, messageId: `sent-${String(sentAt.length)}` }),
+})
 // A check of outbound attachments needs a stand-in that takes them, as the real Telegram adapter does.
 if (process.env.LOOPCLAW_LIVE_ATTACHMENTS_FILE) Object.defineProperty(telegram, 'supportsAttachments', { value: true })
 // What the platform was shown besides messages: the typing indicator and the reactions, in order.
@@ -79,6 +94,8 @@ const app = await startLoopClaw({
     LOOPCLAW_MODEL_FALLBACK: process.env.LOOPCLAW_MODEL_FALLBACK,
     LOOPCLAW_MODEL_KEYS: process.env.LOOPCLAW_MODEL_KEYS,
     LOOPCLAW_FAST_MODEL: process.env.LOOPCLAW_FAST_MODEL,
+    LOOPCLAW_LOOP_PACING_MIN: process.env.LOOPCLAW_LOOP_PACING_MIN,
+    LOOPCLAW_GROUP_ACTIVATION: process.env.LOOPCLAW_GROUP_ACTIVATION,
     // Shared agent guidance (OC-124) and the personal skill library (OC-140), passed on as named.
     ...Object.fromEntries(Object.entries(process.env).filter(([name]) => /^LOOPCLAW_(AGENT_GUIDANCE_|SKILL_LIBRARY$)/.test(name))),
   },
@@ -102,7 +119,25 @@ async function ask(sender: string, text: string): Promise<string> {
   return telegram.sent[before]!.text
 }
 
+/** Send `text` from `sender` in the live group; a quiet turn waits `QUIET_MS` and may stand unanswered. */
+async function askInGroup(sender: string, text: string, quiet: boolean): Promise<string> {
+  const before = telegram.sent.length
+  const event = messageEvent('telegram', text, sender)
+  await telegram.deliver({ ...event, channel: { id: LIVE_GROUP, type: 'group' } } as typeof event)
+  if (!quiet) {
+    await waitFor(() => telegram.sent.length > before, TURN_TIMEOUT_MS, `the group reply to "${text}"`)
+    return telegram.sent[before]!.text
+  }
+  // Timed on purpose: a message the policy drops leaves no trace to wait for.
+  await new Promise((resolve) => setTimeout(resolve, QUIET_MS))
+  return telegram.sent[before]?.text ?? NO_REPLY
+}
+
 for (const turn of turns) {
+  if ('group' in turn) {
+    replies.push(await askInGroup(turn.sender, turn.text, turn.quiet === true))
+    continue
+  }
   if (turn.text.startsWith(AWAIT_PREFIX)) {
     const words = turn.text.slice(AWAIT_PREFIX.length)
     // Only a message sent from here on counts: the reply that set it up may quote the words.
@@ -137,6 +172,8 @@ if (process.env.LOOPCLAW_LIVE_ATTACHMENTS_FILE) {
   writeFileSync(process.env.LOOPCLAW_LIVE_ATTACHMENTS_FILE, JSON.stringify(carried))
 }
 // Every message the platform was sent, progress lines included, in order.
+if (process.env.LOOPCLAW_LIVE_SENT_TIMES_FILE)
+  writeFileSync(process.env.LOOPCLAW_LIVE_SENT_TIMES_FILE, JSON.stringify(telegram.sent.map((message, index) => ({ text: message.text, at: sentAt[index] }))))
 if (process.env.LOOPCLAW_LIVE_SENT_FILE) writeFileSync(process.env.LOOPCLAW_LIVE_SENT_FILE, JSON.stringify(telegram.sent.map((message) => message.text)))
 if (process.env.LOOPCLAW_LIVE_SHOWN_FILE) writeFileSync(process.env.LOOPCLAW_LIVE_SHOWN_FILE, JSON.stringify(shown))
 signals.emit('SIGTERM')

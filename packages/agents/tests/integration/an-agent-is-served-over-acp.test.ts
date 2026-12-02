@@ -22,7 +22,7 @@
  * with `error.code: 'safety_blocked'` to `refusal` (`mapStopReason` in `loopzero-acp` 4.0.1). The
  * redact case above is their control: it shows the fixture does reply BANANA. They run in `auto`
  * mode only, and the input case does not show the prompt never reached the model; the unit test
- * `factory-guardrails-139.test.ts` does.
+ * `factory-guardrails.test.ts` does.
  */
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'

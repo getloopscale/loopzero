@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 
 const PKG_ROOT = resolve(import.meta.dirname, '../../')
 
-describe('Pattern D1 — Legacy decorators contract', () => {
+describe('Legacy decorators contract', () => {
   it('test_legacy_decorators_tsconfig_has_decorator_flags', () => {
     const tsconfig = JSON.parse(readFileSync(resolve(PKG_ROOT, 'tsconfig.json'), 'utf8'))
     expect(tsconfig.compilerOptions.experimentalDecorators).toBe(true)

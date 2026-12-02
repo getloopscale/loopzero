@@ -4,6 +4,7 @@
 import { Tool, type CustomTool } from 'loopzero-sdk'
 import { z } from 'zod'
 
+import { EVERY_PREFIX } from './interval-schedule.js'
 import type { Scheduler } from './scheduler.js'
 
 /** How many durable jobs one store holds, unless the caller says otherwise. */
@@ -91,6 +92,10 @@ export function createScheduleTools(options: CreateScheduleToolsOptions): Custom
           `platform ${JSON.stringify(input.platform)} is not configured; use one of: ${listed}`,
         )
       }
+      // `@every` jobs (sub-minute steps, self-paced runs) are for hosts, such as a chat's `/loop`; an
+      // agent scheduling in a sentence keeps to cron, so it cannot start a run every second.
+      if (input.cron.trim().toLowerCase().startsWith(EVERY_PREFIX.trim()))
+        return refuse('use a cron expression; @every schedules are not available here')
       if (scheduler.list().length + pending >= maxJobs)
         return refuse(`the schedule already holds ${String(maxJobs)} jobs`)
       const id = `job-${crypto.randomUUID().slice(0, 8)}`

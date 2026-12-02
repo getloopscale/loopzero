@@ -661,7 +661,7 @@ describe('the versioned task set', () => {
     expect(lines).toHaveLength(6)
     for (const line of lines)
       expect(line).toMatch(
-        /^t\d-[a-z-]+ {2}[0-9a-f]{64} {2}seed fails as it must: \d+ pass, [1-9]\d* fail$/,
+        /^[a-z][a-z-]+ {2}[0-9a-f]{64} {2}seed fails as it must: \d+ pass, [1-9]\d* fail$/,
       )
   }, 60_000)
 })

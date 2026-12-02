@@ -15,6 +15,7 @@ import type { SessionMessage } from 'loopzero-sdk'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import {
+  type ConversationContext,
   ConversationExportError,
   conversationHtml,
   exportConversationHtml,
@@ -37,6 +38,19 @@ const HISTORY: SessionMessage[] = [
   { role: 'user', text: 'Is 3 < 4 & "true"?' },
   { role: 'assistant', text: 'Yes.' },
 ]
+
+const CONTEXT: ConversationContext = {
+  systemPrompt: 'You are <LoopClaw>, a helpful assistant.',
+  tools: [
+    {
+      name: 'web_search',
+      description: 'Search the web for a query.',
+      parameters: { type: 'object', properties: { query: { type: 'string' } } },
+    },
+    { name: 'shell' },
+  ],
+  unlistedToolSources: ['mcp'],
+}
 
 describe('conversationHtml', () => {
   it('writes one card per message with its speaker, the text escaped', () => {
@@ -98,6 +112,55 @@ describe('conversationHtml', () => {
 
     expect(html).not.toMatch(/<script/i)
   })
+
+  it('shows the system prompt and every tool the session offered, with its description and parameters', () => {
+    const html = conversationHtml(HISTORY, {
+      title: 'Chat',
+      exportedAt: EXPORTED_AT,
+      context: CONTEXT,
+    })
+
+    expect(html).toMatch(/System prompt[\s\S]*You are &lt;LoopClaw&gt;, a helpful assistant\./)
+    expect(html).toContain('Tools (2)')
+    expect(html).toContain('web_search')
+    expect(html).toContain('Search the web for a query.')
+    expect(html).toContain('&quot;query&quot;')
+    expect(html).toContain('shell')
+    expect(html).toContain('Also offered, not listed here: mcp')
+  })
+
+  it('masks a secret held by the system prompt, a tool description or a tool result', () => {
+    const secret = 'sk-live-0123456789'
+    const html = conversationHtml(
+      [
+        {
+          role: 'user',
+          text: '[tool result]',
+          parts: [{ type: 'tool_result', toolUseId: 't1', content: `token=${secret}` }],
+        },
+      ],
+      {
+        title: 'Chat',
+        exportedAt: EXPORTED_AT,
+        context: {
+          systemPrompt: `Use the key ${secret} for the API.`,
+          tools: [
+            { name: 'api', description: `Calls with ${secret}`, parameters: { default: secret } },
+          ],
+        },
+        redact: (text) => text.replaceAll(secret, '[redacted]'),
+      },
+    )
+
+    expect(html).not.toContain(secret)
+    expect(html).toContain('Use the key [redacted] for the API.')
+  })
+
+  it('says the system prompt and the tools are not known when no context is given', () => {
+    const html = conversationHtml(HISTORY, { title: 'Chat', exportedAt: EXPORTED_AT })
+
+    expect(html).toContain('System prompt and tools: not known for this session.')
+  })
 })
 
 describe('exportConversationHtml', () => {
@@ -117,6 +180,18 @@ describe('exportConversationHtml', () => {
     expect(exported.messages).toBe(2)
     expect(readFileSync(exported.file, 'utf8')).toContain('Is 3 &lt; 4')
     expect(statSync(exported.file).mode & 0o777).toBe(0o600)
+  })
+
+  it('says how long the exported system prompt is and how many tools it lists', async () => {
+    const exported = await exportConversationHtml({
+      workspace: workspaceDir(),
+      messages: HISTORY,
+      title: 'Chat',
+      exportedAt: EXPORTED_AT,
+      context: CONTEXT,
+    })
+
+    expect(exported.context).toEqual({ systemPromptChars: 40, tools: 2 })
   })
 
   it('never overwrites an earlier export of the same second', async () => {

@@ -1,10 +1,11 @@
 /**
  * Capabilities behind the chat commands of an assistant app: fork a conversation, ask a side
- * question about it, hand it over as text or as an HTML file, run a prompt on an interval in a
- * chat, keep a runtime allowlist, keep the spoken replies settings per chat, and switch a session
+ * question about it, hand it over as text, as an HTML file with its system prompt and tools, or as
+ * a JSONL trajectory, run a prompt on an interval in a chat, keep a runtime allowlist per scope
+ * (direct messages, groups) and read `/allowlist`'s grammar, keep the spoken replies settings per chat, and switch a session
  * to a second model. Each takes the app's own pieces (a session's transcript location, a
  * scheduler, a file) and owns no chat platform or command parsing of its own beyond the arguments
- * of `/loop` and `/tts`.
+ * of `/loop`, `/tts` and `/allowlist`.
  */
 export {
   ConversationError,
@@ -31,9 +32,12 @@ export type { SideQuestionOptions } from './side-question.js'
 export {
   createChatLoops,
   LOOP_USAGE,
+  MAX_LOOP_INTERVAL_MS,
+  MIN_LOOP_INTERVAL_MS,
   parseLoopCommand,
   parseRecurringInterval,
   RecurringPromptError,
+  SELF_PACED_LOOP_DEFAULTS,
 } from './recurring-prompts.js'
 export type {
   ChatLoop,
@@ -44,9 +48,26 @@ export type {
   RecurringInterval,
   RecurringPromptJob,
   RecurringPromptScheduler,
+  SelfPacedLoopSettings,
 } from './recurring-prompts.js'
-export { openRuntimeAllowlist, RuntimeAllowlistError } from './runtime-allowlist.js'
-export type { RuntimeAllowlist } from './runtime-allowlist.js'
+export {
+  ALLOWLIST_SCOPES,
+  openRuntimeAllowlist,
+  RuntimeAllowlistError,
+} from './runtime-allowlist.js'
+export type { AllowlistScope, RuntimeAllowlist } from './runtime-allowlist.js'
+export {
+  ALLOWLIST_USAGE,
+  AllowlistCommandError,
+  allowlistSenderOf,
+  parseAllowlistCommand,
+} from './allowlist-command.js'
+export type {
+  AllowlistCommand,
+  AllowlistListScope,
+  AllowlistSender,
+  AllowlistSenderOptions,
+} from './allowlist-command.js'
 export { createSessionModelSwitch } from './model-switch.js'
 export type { SessionModelSwitch } from './model-switch.js'
 export {
@@ -59,6 +80,20 @@ export type {
   ExportConversationOptions,
   ExportedConversation,
 } from './conversation-export.js'
+export { conversationContextOf } from './conversation-context.js'
+export type { ConversationContext, ConversationTool } from './conversation-context.js'
+export {
+  conversationTrajectory,
+  exportConversationTrajectory,
+  TRAJECTORY_SCHEMA,
+  trajectoryJsonl,
+} from './conversation-trajectory.js'
+export type {
+  ConversationTrajectoryOptions,
+  ExportedTrajectory,
+  ExportTrajectoryOptions,
+  TrajectoryEvent,
+} from './conversation-trajectory.js'
 export {
   openSpokenReplies,
   parseTtsCommand,
