@@ -1,9 +1,10 @@
 /**
  * Capabilities behind the chat commands of an assistant app: fork a conversation, ask a side
- * question about it, hand it over as text, run a prompt on an interval in a chat, keep a runtime
- * allowlist, and switch a session to a second model. Each takes the app's own pieces (a session's
- * transcript location, a scheduler, a file) and owns no chat platform or command parsing of its own
- * beyond `/loop`'s argument.
+ * question about it, hand it over as text or as an HTML file, run a prompt on an interval in a
+ * chat, keep a runtime allowlist, keep the spoken replies settings per chat, and switch a session
+ * to a second model. Each takes the app's own pieces (a session's transcript location, a
+ * scheduler, a file) and owns no chat platform or command parsing of its own beyond the arguments
+ * of `/loop` and `/tts`.
  */
 export {
   ConversationError,
@@ -48,3 +49,27 @@ export { openRuntimeAllowlist, RuntimeAllowlistError } from './runtime-allowlist
 export type { RuntimeAllowlist } from './runtime-allowlist.js'
 export { createSessionModelSwitch } from './model-switch.js'
 export type { SessionModelSwitch } from './model-switch.js'
+export {
+  ConversationExportError,
+  conversationHtml,
+  exportConversationHtml,
+} from './conversation-export.js'
+export type {
+  ConversationHtmlOptions,
+  ExportConversationOptions,
+  ExportedConversation,
+} from './conversation-export.js'
+export {
+  openSpokenReplies,
+  parseTtsCommand,
+  SpokenRepliesError,
+  TTS_USAGE,
+} from './spoken-replies.js'
+export type {
+  ChatSpeechOverride,
+  SpokenModeSource,
+  SpokenReplies,
+  SpokenRepliesOptions,
+  SpokenReplyMode,
+  TtsCommand,
+} from './spoken-replies.js'

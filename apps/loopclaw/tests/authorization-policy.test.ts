@@ -151,6 +151,20 @@ describe('parseAuthorizationPolicy', () => {
     )
     expect(error.message).not.toContain('paulo@example.com')
   })
+
+  it('refuses a raft owner, whose every wake names the agent itself as the sender', () => {
+    const error = refusal({ ...OWNER, LOOPCLAW_OWNERS: 'raft:my-agent' })
+    expect(error.variable).toBe('LOOPCLAW_OWNERS')
+    expect(error.message).toContain('raft owner: the sender of a Raft wake is not authenticated')
+    expect(error.message).not.toContain('my-agent')
+  })
+
+  it('refuses an imessage owner, whose handle may come from a forwarded SMS', () => {
+    const error = refusal({ ...OWNER, LOOPCLAW_OWNERS: 'imessage:+15550001111' })
+    expect(error.variable).toBe('LOOPCLAW_OWNERS')
+    expect(error.message).toContain('imessage owner: the handle of a Messages chat is not authenticated')
+    expect(error.message).not.toContain('+15550001111')
+  })
 })
 
 describe('platformAuthenticatesSender', () => {

@@ -73,7 +73,25 @@ describe('parseLoopCommand', () => {
     expect(parseLoopCommand('stop all')).toEqual({ kind: 'stop-all' })
   })
 
-  it.each(['5m', 'stop', 'stop a b'])('answers %j with the usage', (arg) => {
+  it('reads status as the list, the way OpenClaw names it', () => {
+    expect(parseLoopCommand('status')).toEqual({ kind: 'list' })
+    expect(parseLoopCommand('Status')).toEqual({ kind: 'list' })
+  })
+
+  it('reads a bare stop as stopping every loop of the chat', () => {
+    expect(parseLoopCommand('stop')).toEqual({ kind: 'stop-all' })
+  })
+
+  it('reads help as a request for the usage', () => {
+    expect(parseLoopCommand('help')).toEqual({ kind: 'help' })
+  })
+
+  it('names status and a bare stop in its usage line', () => {
+    expect(LOOP_USAGE).toContain('/loop status')
+    expect(LOOP_USAGE).toContain('/loop stop [<id>|all]')
+  })
+
+  it.each(['5m', 'stop a b'])('answers %j with the usage', (arg) => {
     expect(() => parseLoopCommand(arg)).toThrow(LOOP_USAGE)
   })
 })

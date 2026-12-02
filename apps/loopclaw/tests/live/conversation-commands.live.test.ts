@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
 
 /**
- * `/fork`, `/btw`, `/export`, `/loop`, `/allowlist` and `/fast` against a real model, each through
+ * `/fork`, `/btw`, `/export`, `/tts`, `/loop`, `/allowlist` and `/fast` against a real model, each through
  * an instance in a process of its own (`support/chat-instance.ts`), as a chat sends them. Runs only
  * with LOOPCLAW_LIVE=1, LOOPCLAW_MODEL and a key.
  */
@@ -19,6 +19,9 @@ const OWNER = 'live-owner'
 /** The presenter's fixed sentence for a failed turn (`loopzero-presenter`). */
 const ERROR_SENTENCE = 'Something went wrong on my side and I could not finish that.'
 const REFUSAL = 'This assistant answers its owner only.'
+/** What `/tts` adds where no speech credential is set (`src/voice/tts-command.ts`). */
+const SPEECH_OFF =
+  'Spoken replies are not set up: they need LOOPCLAW_VOICE_OPENAI_API_KEY and a Telegram bot (LOOPCLAW_TELEGRAM_TOKEN).'
 
 const roots: string[] = []
 const children: ChildProcess[] = []
@@ -163,23 +166,59 @@ describe.skipIf(!LIVE)('chat commands against a real model', () => {
   )
 
   it(
-    '/export hands over the conversation the model took part in',
-    { timeout: TURN_TIMEOUT_MS * 3 },
+    '/export writes the conversation the model took part in as an HTML file in the workspace, between real turns',
+    { timeout: TURN_TIMEOUT_MS * 4 },
     async () => {
       needsModel()
       const word = token()
 
-      const run = await chat([SAY(word), '/export'])
+      const run = await chat([SAY(word), '/export', RECALL, '/export exports/again.html'])
 
-      const exported = run.replies[1]!
-      expect(exported.startsWith('Transcript of this conversation\n\n'), run.log).toBe(true)
-      expect(exported, run.log).toContain(`You: ${SAY(word)}`)
-      expect(exported, run.log).toContain(`Assistant: ${run.replies[0]!}`)
+      const path = /^Exported this conversation \(2 messages\) to (loopclaw-conversation-[0-9T-]+\.html) in the workspace\.$/.exec(run.replies[1]!)?.[1]
+      expect(path, run.replies[1]).toBeDefined()
+      const html = readFileSync(join(run.workspace, path!), 'utf8')
+      expect(html.startsWith('<!doctype html>'), run.log).toBe(true)
+      expect(html, run.log).toContain(word)
+      expect(run.replies[2]!.toLowerCase(), run.log).toContain(word)
+      expect(run.replies[3], run.log).toBe('Exported this conversation (4 messages) to exports/again.html in the workspace.')
+      expect(readFileSync(join(run.workspace, 'exports', 'again.html'), 'utf8'), run.log).toContain('What is my code word?')
     },
   )
 
   it(
-    '/loop runs its prompt on the scheduler and answers in the chat, then lists and stops it',
+    '/tts sets spoken replies for this chat and for every chat between real turns, kept in the state directory',
+    { timeout: TURN_TIMEOUT_MS * 4 },
+    async () => {
+      needsModel()
+      const word = token()
+
+      const run = await chat([
+        SAY(word),
+        '/tts chat on',
+        '/tts',
+        '/tts off',
+        RECALL,
+        '/allowlist add telegram:live-guest',
+        '@as:live-guest:/tts on',
+      ])
+
+      // No speech credential is set here, so every command says so and the answers stay text.
+      expect(run.replies[1], run.log).toBe(`In this chat every answer is spoken.\n${SPEECH_OFF}`)
+      expect(run.replies[2], run.log).toContain('Spoken replies here: every answer is spoken (set for this chat).')
+      expect(run.replies[3], run.log).toBe(`Spoken replies for every chat without its own setting: every answer is text.\n${SPEECH_OFF}`)
+      expect(run.replies[4]!.toLowerCase(), run.log).toContain(word)
+      expect(run.replies[5], run.log).toBe('Allowed telegram:live-guest.')
+      expect(run.replies[6], run.log).toBe('Only an owner can ask for that, in a direct message.')
+      expect(JSON.parse(readFileSync(join(run.workspace, '..', 'state', 'tts.json'), 'utf8')), run.log).toEqual({
+        version: 1,
+        mode: 'off',
+        chats: { 'telegram:telegram-channel-live-owner': 'on' },
+      })
+    },
+  )
+
+  it(
+    '/loop runs its prompt on the scheduler and answers in the chat, then shows it with status and stops it with a bare stop',
     { timeout: 300_000 },
     async () => {
       needsModel()
@@ -188,7 +227,7 @@ describe.skipIf(!LIVE)('chat commands against a real model', () => {
 
       // The scheduled run builds its agent with the workers' factory, as `main.ts` passes it.
       const run = await chat(
-        [`/loop 1m ${prompt}`, `@await:${word}`, '/loop list', '/loop stop all', '/loop list'],
+        [`/loop 1m ${prompt}`, `@await:${word}`, '/loop status', '/loop stop', '/loop list'],
         { LOOPCLAW_LIVE_WORKERS: 'on' },
       )
 

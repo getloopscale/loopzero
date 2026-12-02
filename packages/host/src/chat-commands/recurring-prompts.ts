@@ -69,22 +69,28 @@ export type LoopCommand =
   | { readonly kind: 'stop'; readonly id: string }
   | { readonly kind: 'stop-all' }
   | { readonly kind: 'list' }
+  | { readonly kind: 'help' }
 
 /** The usage line of `/loop`. */
-export const LOOP_USAGE = 'Usage: /loop <interval> <prompt> | /loop list | /loop stop <id>|all'
+export const LOOP_USAGE =
+  'Usage: /loop <interval> <prompt> | /loop status | /loop stop [<id>|all] (a bare stop ends every loop of this chat)'
 
 /**
- * Read the argument of a `/loop` command: `<interval> <prompt>`, `list` (or nothing), `stop <id>`
- * or `stop all`. Anything else is a `RecurringPromptError` (`usage`) carrying `LOOP_USAGE`; an
- * interval it cannot keep is `invalid_interval`.
+ * Read the argument of a `/loop` command: `<interval> <prompt>`, `status` or `list` (or nothing),
+ * `stop <id>`, `stop all` or a bare `stop` (every loop of the chat, as OpenClaw's `/loop stop`
+ * without a name), and `help`. Anything else is a `RecurringPromptError` (`usage`) carrying
+ * `LOOP_USAGE`; an interval it cannot keep is `invalid_interval`.
  */
 export function parseLoopCommand(arg: string): LoopCommand {
   const text = arg.trim()
-  if (text === '' || text.toLowerCase() === 'list') return { kind: 'list' }
+  const lowered = text.toLowerCase()
+  if (text === '' || lowered === 'list' || lowered === 'status') return { kind: 'list' }
+  if (lowered === 'help') return { kind: 'help' }
   const [first = '', ...rest] = text.split(/\s+/)
   if (first.toLowerCase() === 'stop') {
+    if (rest.length === 0) return { kind: 'stop-all' }
     const id = rest.join(' ')
-    if (rest.length !== 1 || id === '') throw new RecurringPromptError('usage', LOOP_USAGE)
+    if (rest.length !== 1) throw new RecurringPromptError('usage', LOOP_USAGE)
     return id.toLowerCase() === 'all' ? { kind: 'stop-all' } : { kind: 'stop', id }
   }
   const prompt = text.slice(first.length).trim()

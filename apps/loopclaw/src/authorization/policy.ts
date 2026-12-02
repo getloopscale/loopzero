@@ -60,10 +60,11 @@ const UNAUTHENTICATED_BECAUSE = {
   google_chat: null,
   // signal-cli authenticates the sender's number; messages carry it.
   signal: null,
-  // Messages is signed in on the owner's Mac; messages carry the sender's handle.
-  imessage: null,
-  // The Raft CLI holds its own login; wakes carry the sender Raft names.
-  raft: null,
+  // The Messages database also holds SMS relayed from the owner's iPhone, and imsg does not say
+  // which service a message came through, so a handle may be a caller id anyone can set.
+  imessage: 'the handle of a Messages chat',
+  // A wake carries no author: its sender is the agent's own Raft profile, for every wake.
+  raft: 'the sender of a Raft wake',
   // The adapter answers only allowlisted authors (or guests under a daily cap); messages carry the author's X id.
   x: null,
   // Each signs its webhook and names the sender by a platform id. Unverified against real accounts

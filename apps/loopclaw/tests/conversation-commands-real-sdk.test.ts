@@ -151,14 +151,18 @@ describe('/btw and /export over the real SDK', () => {
     expect(messages.map((message) => message.text)).toEqual(['we are going to Lisbon', 'reply 1', 'and when?', 'reply 3'])
   })
 
-  it('hands over the transcript of the conversation as text', { timeout: 30_000 }, async () => {
+  it("writes the SDK's transcript of the conversation as an HTML file in the workspace", { timeout: 30_000 }, async () => {
     const { workspace } = freshRoot()
-    const { telegram } = await startOverStub({ LOOPCLAW_TRANSCRIPTS: 'on', LOOPCLAW_WORKSPACE: workspace })
+    const { telegram } = await startOverStub({ LOOPCLAW_TRANSCRIPTS: 'on', LOOPCLAW_WORKSPACE: workspace, LOOPCLAW_OWNERS: 'telegram:exporter' })
 
     await say(telegram, 'first message', 'exporter')
     const exported = await say(telegram, '/export', 'exporter')
 
-    expect(exported).toBe('Transcript of this conversation\n\nYou: first message\n\nAssistant: reply 1')
+    const path = /^Exported this conversation \(2 messages\) to (loopclaw-conversation-[0-9T-]+\.html) in the workspace\.$/.exec(exported)?.[1]
+    expect(path, exported).toBeDefined()
+    const html = readFileSync(join(workspace, path!), 'utf8')
+    expect(html).toMatch(/class="message user"><p class="speaker">You<\/p><p class="text">first message<\/p>/)
+    expect(html).toMatch(/class="message assistant"><p class="speaker">Assistant<\/p><p class="text">reply 1<\/p>/)
   })
 })
 

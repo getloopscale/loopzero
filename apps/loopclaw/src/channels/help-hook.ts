@@ -10,6 +10,7 @@ import { CONVERSATION_COMMAND_DESCRIPTIONS } from './conversation-commands.js'
 import { SESSION_COMMAND_DESCRIPTIONS } from '../sessions/session-features.js'
 import { USAGE_DESCRIPTION } from './usage-hook.js'
 import { SHARE_COMMAND_DESCRIPTION } from '../sessions/session-share.js'
+import { TTS_DESCRIPTION } from '../voice/tts-command.js'
 import type { ChatCommand, GatewayHook, HookDecision } from 'loopzero-gateway'
 
 type Description = Pick<ChatCommand, 'name' | 'usage' | 'description'>
@@ -69,6 +70,7 @@ const LISTED: readonly ChatCommand[] = [
     SHARE_COMMAND_DESCRIPTION,
     ...OWNER_COMMAND_DESCRIPTIONS,
     ...CONVERSATION_COMMAND_DESCRIPTIONS,
+    TTS_DESCRIPTION,
     ...SESSION_COMMAND_DESCRIPTIONS,
   ].map((entry): ChatCommand => ({ ...entry, run: passThrough })),
 ]

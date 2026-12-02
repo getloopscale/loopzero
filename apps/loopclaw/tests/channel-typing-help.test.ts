@@ -13,6 +13,8 @@ import { createPairCommandHook } from '../src/channels/pair-command.js'
 import { CHAT_COMMANDS } from '../src/channels/info-commands.js'
 import { createHelpHook, HELP_COMMANDS, HELP_TEXT } from '../src/channels/help-hook.js'
 import { createReplyHandler } from '../src/channels/reply-handler.js'
+import { withVoiceReplies } from '../src/voice/voice-replies.js'
+import { openSpokenReplies } from 'loopzero-host/chat-commands'
 import { readAckReaction, typingEnabled, withoutTyping } from '../src/channels/typing.js'
 import { LoopClawConfigError } from '../src/control-plane/errors.js'
 import { readGoalSettings } from '../src/channels/goal-command.js'
@@ -158,6 +160,7 @@ describe('every registered command has a help line', () => {
       '/loop',
       '/allowlist',
       '/fast',
+      '/tts',
       '/snooze',
       '/project',
     ]
@@ -193,12 +196,17 @@ describe('the commands /help lists', () => {
     const never = (): never => {
       throw new Error('the model was reached')
     }
-    const handler = createReplyHandler({
-      withAgent: async (_e, work) => work({ agent, agentId: 'a-1', release: () => undefined }),
-      reset: async () => undefined,
-      goal: { tokenBudget: 1, judge: () => never() },
-      compact: { run: async () => ({ preTokens: 2, postTokens: 1 }), write: () => undefined },
-    })
+    // `/tts` is answered by the voice module around the reply handler, as the composition wires it.
+    const handler = withVoiceReplies(
+      createReplyHandler({
+        withAgent: async (_e, work) => work({ agent, agentId: 'a-1', release: () => undefined }),
+        reset: async () => undefined,
+        goal: { tokenBudget: 1, judge: () => never() },
+        compact: { run: async () => ({ preTokens: 2, postTokens: 1 }), write: () => undefined },
+      }),
+      undefined,
+      { replies: openSpokenReplies(), isOwner: () => true },
+    )
     for (const command of HELP_COMMANDS) {
       expect(HELP_TEXT).toContain(command)
       // /activation is a group command: in a DM it is an ordinary message.

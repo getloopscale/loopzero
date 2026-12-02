@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-host/chat-commands`: `exportConversationHtml` and `conversationHtml` write a conversation as an HTML file, `openSpokenReplies` and `parseTtsCommand` keep spoken-reply settings per chat, and `parseLoopCommand` accepts `status`, `help` and a bare `stop`.
 - `loopzero-agents/commands`: `createTurnControl` and `turnCommandHandlers`, per-conversation turn tracking with `/stop`, `/steer`, `/think` and `/new`, which report a stopped turn as `cancelled` rather than failed.
 - `loopzero-host/backup` exports `realOrResolved`, `assertDisjoint` and `isEmptyOrAbsent`; `loopzero-host/browser` exports `resolvePlaywrightMcpCli`; `loopzero-host/instance-config` exports `assertInstanceConfigWritable`.
 - `loopzero-host/talk` and `loopzero-host/talk-capture`: continuous talk mode with server-side voice-activity detection, a wake-word gate, barge-in, and HTTP routes a browser streams its microphone to.

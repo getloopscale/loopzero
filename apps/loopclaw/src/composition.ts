@@ -25,7 +25,7 @@ import { maskSecrets } from 'loopzero-gateway'
 import { AppHostStartError, createAppHost, type AppHostCloseResult } from 'loopzero-host/app-host'
 import { createChannelAssistant } from 'loopzero-host/channel-assistant'
 import { DEFAULT_ACCOUNT, accountOf, channelKey } from 'loopzero-host/channel-accounts'
-import { type ChatLoops, createChatLoops, createSessionModelSwitch, openRuntimeAllowlist } from 'loopzero-host/chat-commands'
+import { type ChatLoops, createChatLoops, createSessionModelSwitch, openRuntimeAllowlist, openSpokenReplies } from 'loopzero-host/chat-commands'
 import type { RetryPolicy } from './channels/channel-loop.js'
 import { channelHookParts } from './channel-hooks.js'
 import { createChatExecApproval } from './channels/exec-approval-chat.js'
@@ -453,6 +453,8 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
   // `/allowlist add`: kept beside the pairings, so it needs the state directory pairing needs.
   const runtimeAllowed =
     policy.stateDir === undefined ? undefined : openRuntimeAllowlist(join(policy.stateDir, 'allowlist.json'))
+  // `/tts` (OC-105): kept beside the allowlist with a state directory, in memory without one.
+  const spokenReplies = openSpokenReplies(policy.stateDir === undefined ? {} : { file: join(policy.stateDir, 'tts.json') })
   // Read for every configured platform now, so a mistyped LOOPCLAW_TYPING_<PLATFORM> stops the start.
   const typingOff = new Set(configured.map(({ platform }) => platform).filter((platform) => !typingEnabled(options.env, platform)))
   const advisor = readAdvisorSettings(options.env, maskedWrite)
@@ -582,7 +584,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
             read: chat.conversation,
             fork: chat.fork,
             askAside: chat.askAside,
-            maxMessageChars: (platform) => loop.started.get(platform as PlatformName)?.adapter.capabilities.maxMessageChars,
+            workspace: chat.workspace,
           },
           ...(options.chatLoops === undefined ? {} : { loops: options.chatLoops }),
           allowlist: { fixed: [...policy.allowed], runtime: runtimeAllowed, entryKey: allowlistEntryOf },
@@ -625,6 +627,12 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
         },
       }),
       configuredVoiceReplies(options.env),
+      {
+        replies: spokenReplies,
+        isOwner: chat.isOwner,
+        conversation: (event) => chat.conversation(event, { waitForWrites: true }),
+        secrets,
+      },
     )),
     preHooks: hookParts.pre,
     accessHook: hookParts.access,

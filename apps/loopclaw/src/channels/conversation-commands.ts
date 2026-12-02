@@ -5,7 +5,8 @@ import {
   askSideQuestion,
   type ChatLoops,
   ConversationError,
-  conversationText,
+  ConversationExportError,
+  exportConversationHtml,
   type ForkedConversation,
   LOOP_USAGE,
   parseLoopCommand,
@@ -27,8 +28,8 @@ export interface ConversationAccess {
   readonly askAside: (event: MessageEvent, prompt: string) => Promise<string>
   /** Whether a turn of this message's session is running now. */
   readonly busy: (event: MessageEvent) => Promise<boolean>
-  /** The longest text one message of this platform holds; `undefined` when the adapter does not say. */
-  readonly maxMessageChars: (platform: string) => number | undefined
+  /** The instance's workspace: `/export` writes its file there, never in `.loopclaw` or `.loopzero`. */
+  readonly workspace: string
 }
 
 /** `/allowlist`: the setting's fixed senders and the store an owner changes at runtime. */
@@ -60,7 +61,7 @@ export interface ConversationCommandOptions {
   readonly loops?: () => ChatLoops | undefined
   readonly allowlist?: AllowlistAccess
   readonly fast?: FastModelAccess
-  /** Who `/loop` and `/allowlist` answer: an owner in a direct message. */
+  /** Who `/export`, `/loop` and `/allowlist` answer: an owner in a direct message. */
   readonly isOwner?: (event: MessageEvent) => boolean
   /** Values no reply may carry. */
   readonly secrets?: readonly string[]
@@ -77,17 +78,19 @@ export const ALLOWLIST_FIXED_REPLY = 'The allowlist cannot be changed here: set 
 export const FAST_UNSET_REPLY = 'No fast model is set; name one in LOOPCLAW_FAST_MODEL.'
 export const FAST_USAGE_REPLY = 'Usage: /fast [on|off] (switch this chat to the fast model and back)'
 
-/** The limit a transcript is fitted to where the platform states none. */
-const DEFAULT_EXPORT_CHARS = 4000
-/** The title line of an exported transcript. */
-const EXPORT_TITLE = 'Transcript of this conversation'
+/** The title of an exported conversation's page. */
+const EXPORT_TITLE = 'Conversation with LoopClaw'
+/** The start of an exported file's generated name. */
+const EXPORT_FILE_PREFIX = 'loopclaw-conversation'
+/** The workspace folders that hold the instance's own state, where no export may be written. */
+const EXPORT_PROTECTED_DIRS = ['.loopclaw', '.loopzero'] as const
 
 /** The commands of this module as `/help` lists them. */
 export const CONVERSATION_COMMAND_DESCRIPTIONS = [
   { name: 'fork', usage: '/fork', description: 'continue in a copy of this conversation, leaving the original as it was' },
   { name: 'btw', usage: '/btw <question>, /side', description: 'ask a side question that does not join this conversation' },
-  { name: 'export', usage: '/export', description: 'the transcript of this conversation' },
-  { name: 'loop', usage: '/loop <interval> <prompt> | list | stop <id>|all', description: 'run a prompt in this chat on an interval (owner only)' },
+  { name: 'export', usage: '/export [file.html]', description: 'save this conversation as an HTML file in the workspace (owner only)' },
+  { name: 'loop', usage: '/loop <interval> <prompt> | status | stop [<id>|all]', description: 'run a prompt in this chat on an interval (owner only)' },
   { name: 'allowlist', usage: '/allowlist [add|remove <platform:senderId>]', description: 'the senders allowed to talk to me (owner only)' },
   { name: 'fast', usage: '/fast [on|off]', description: 'switch this chat to the fast model and back' },
 ] as const
@@ -116,11 +119,34 @@ async function answerFork(conversation: ConversationAccess, event: MessageEvent)
   }
 }
 
-async function answerExport(conversation: ConversationAccess, event: MessageEvent): Promise<string> {
+/**
+ * `/export [path]` (OC-105), as OpenClaw's: the conversation as an HTML file in the workspace, and
+ * a reply naming the file. A path the export refuses is answered with the reason.
+ */
+async function answerExport(
+  conversation: ConversationAccess,
+  event: MessageEvent,
+  arg: string,
+  mask: (text: string) => string,
+): Promise<string> {
   const messages = await readSettled(conversation, event)
   if (messages.length === 0) return EXPORT_EMPTY_REPLY
-  const maxChars = conversation.maxMessageChars(event.platform) ?? DEFAULT_EXPORT_CHARS
-  return conversationText(messages, { maxChars, title: EXPORT_TITLE }).text
+  const path = arg.trim()
+  try {
+    const exported = await exportConversationHtml({
+      workspace: conversation.workspace,
+      messages,
+      title: EXPORT_TITLE,
+      filePrefix: EXPORT_FILE_PREFIX,
+      protectedDirs: EXPORT_PROTECTED_DIRS,
+      redact: mask,
+      ...(path === '' ? {} : { path }),
+    })
+    return `Exported this conversation (${plural(exported.messages, 'message')}) to ${exported.relativePath} in the workspace.`
+  } catch (error) {
+    if (error instanceof ConversationExportError) return `${error.message}.`
+    throw error
+  }
 }
 
 async function answerLoop(loops: ChatLoops | undefined, event: MessageEvent, arg: string): Promise<string> {
@@ -134,6 +160,8 @@ async function answerLoop(loops: ChatLoops | undefined, event: MessageEvent, arg
     throw error
   }
   switch (command.kind) {
+    case 'help':
+      return LOOP_USAGE
     case 'list': {
       const running = loops.list(chat)
       return running.length === 0
@@ -193,8 +221,8 @@ function answerFast(fast: FastModelAccess, event: MessageEvent, arg: string): st
 /**
  * `/fork`, `/btw` (`/side`), `/export`, `/loop`, `/allowlist` and `/fast`: answered by the
  * instance with no turn of the session's agent. Each exists only when its option does; without
- * it the text is an ordinary message. `/loop` and `/allowlist` answer an owner in a direct message
- * and no one else. The capabilities are `loopzero-host/chat-commands`; this module only words the
+ * it the text is an ordinary message. `/export`, `/loop` and `/allowlist` answer an owner in a
+ * direct message and no one else. The capabilities are `loopzero-host/chat-commands`; this module only words the
  * replies.
  */
 export function conversationCommands<Ctx extends { readonly event: MessageEvent }>(
@@ -227,7 +255,12 @@ export function conversationCommands<Ctx extends { readonly event: MessageEvent 
           return say(ctx, mask(answer))
         },
       }),
-      defineCommand<Ctx>({ name: 'export', description: describe('export'), arg: 'optional', run: async (_arg, ctx) => say(ctx, mask(await answerExport(conversation, ctx.event))) }),
+      defineCommand<Ctx>({
+        name: 'export',
+        description: describe('export'),
+        arg: 'optional',
+        run: async (arg, ctx) => say(ctx, owner(ctx.event) ? mask(await answerExport(conversation, ctx.event, arg, mask)) : OWNER_ONLY_REPLY),
+      }),
     )
   }
   if (loops !== undefined) {

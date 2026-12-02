@@ -131,6 +131,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- `/export` is owner-only and writes the conversation as an HTML file in the workspace, never over an existing file; `/loop` accepts `status`, `help` and a bare `stop`, which ends every loop of the chat.
 - Channels and the WebChat share one turn control. On a channel, `/new` now stops the running turn and resets the conversation's thinking level; on the WebChat, `/new` answers "Started a new conversation." and `/stop` "Stopped the running turn.", as channels do.
 - `loopclaw backup` refuses a target that is a symbolic link to a directory, and an I/O error other than a missing target while checking it stops the backup instead of being read as an absent target.
 - A `LOOPCLAW_ROUTES` rule with no `@<account>` binds the platform's default account only, as in OpenClaw.
@@ -262,6 +263,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `/tts` turns spoken replies on or off for one chat or for every chat (`on|off|inbound`, `chat on|off|default`, `audio <text>`, `latest`, `status`), kept in the state directory.
 - WebChat talk mode (`LOOPCLAW_TALK=on`), with barge-in and an optional wake word (`LOOPCLAW_TALK_WAKE_WORDS`); speech goes through an OpenAI-compatible API, OpenRouter by default.
 - Several accounts per platform (`<VARIABLE>__<ACCOUNT>`), each with its own adapter, sessions and webhook route `/webhooks/<platform>/<account>`, and `LOOPCLAW_ROUTES` rules `<platform>@<account>=<agent>` and `<platform>@*=<agent>`. Snoozes, `sessions_create`, trigger and MCP event reply targets and broadcast group members name `<platform>@<account>` and send through it.
 - The e-mail channel reads the optional `EMAIL_IMAP_PORT` and `EMAIL_SMTP_PORT`.
@@ -795,6 +797,7 @@ run check:versions` refuses any other form (`^`, `~`, `>=`, `*`, a tag, `workspa
 
 ### Security
 
+- `LOOPCLAW_OWNERS` refuses an `imessage:` or `raft:` owner, and senders on those platforms can no longer be owners. A Raft wake names the agent itself as its sender, so any wake read as the owner; the Messages database also holds SMS relayed from an iPhone, whose caller id anyone can set.
 - A CRITICAL and a HIGH CVE shipped in this package's own declared toolchain. `vitest` was
   declared `^2.1.0` and installed 2.1.9, inside the range of `vitest <3.2.6` — "Vitest UI server
   listening, arbitrary file read and execute" — and dragged `vite <=6.4.2`'s `server.fs.deny`

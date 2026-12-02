@@ -1,5 +1,5 @@
 /** `/fork`, `/btw`, `/export`, `/loop`, `/allowlist` and `/fast` on a channel, through the reply handler. */
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -9,6 +9,7 @@ import {
   ConversationError,
   createChatLoops,
   createSessionModelSwitch,
+  LOOP_USAGE,
   openRuntimeAllowlist,
   type ChatLoops,
   type ForkedConversation,
@@ -55,7 +56,8 @@ interface Setup {
   readonly loops?: () => ChatLoops | undefined
   readonly allowlist?: NonNullable<ReplyHandlerOptions['conversationCommands']>['allowlist']
   readonly fastModel?: string
-  readonly maxMessageChars?: number
+  /** The workspace `/export` writes in. Default: a fresh temporary folder. */
+  readonly workspace?: string
   readonly frames?: ConstructorParameters<typeof FakeAgent>[0]['frames']
   readonly secrets?: readonly string[]
   /** The turn's stream holds until this settles: a turn that is still running. */
@@ -90,7 +92,7 @@ function setup(options: Setup = {}) {
         read: async () => options.messages ?? HISTORY,
         fork: options.fork ?? (async (event) => (forks.push(event), { file: '/fork.jsonl', messages: 2 })),
         askAside: options.askAside ?? (async (_event, prompt) => (asides.push(prompt), 'Lisbon.')),
-        maxMessageChars: () => options.maxMessageChars,
+        workspace: options.workspace ?? tempDir(),
       },
       ...(options.loops === undefined ? {} : { loops: options.loops }),
       ...(options.allowlist === undefined ? {} : { allowlist: options.allowlist }),
@@ -184,24 +186,50 @@ describe('/btw on a channel', () => {
 })
 
 describe('/export on a channel', () => {
-  it('hands over the transcript as text', async () => {
-    const t = setup()
+  it('writes the conversation as an HTML file in the workspace and says where, with no model turn', async () => {
+    const workspace = tempDir()
+    const t = setup({ workspace })
 
     await t.call('/export')
 
-    expect(t.replies).toEqual(['Transcript of this conversation\n\nYou: The codeword is QUOKKA.\n\nAssistant: Noted.'])
+    const path = /^Exported this conversation \(2 messages\) to (loopclaw-conversation-[0-9T-]+\.html) in the workspace\.$/.exec(t.replies[0]!)?.[1]
+    expect(path, t.replies[0]).toBeDefined()
+    const html = readFileSync(join(workspace, path!), 'utf8')
+    expect(html).toContain('The codeword is QUOKKA.')
+    expect(html).toContain('Noted.')
     expect(t.agent.sent).toEqual([])
   })
 
-  it("fits a long transcript to the platform's message limit, keeping the newest messages", async () => {
-    const long = Array.from({ length: 40 }, (_, index): SessionMessage => ({ role: index % 2 === 0 ? 'user' : 'assistant', text: `message ${String(index)} ${'z'.repeat(80)}` }))
-    const t = setup({ messages: long, maxMessageChars: 500 })
+  it('writes to the path the owner names inside the workspace', async () => {
+    const workspace = tempDir()
+    const t = setup({ workspace })
 
-    await t.call('/export')
+    await t.call('/export exports/today.html')
 
-    expect(t.replies[0]!.length).toBeLessThanOrEqual(500)
-    expect(t.replies[0]).toContain('message 39')
-    expect(t.replies[0]).toMatch(/\(\d+ earlier messages left out to fit this chat\)/)
+    expect(t.replies).toEqual([`Exported this conversation (2 messages) to ${join('exports', 'today.html')} in the workspace.`])
+    expect(readFileSync(join(workspace, 'exports', 'today.html'), 'utf8')).toContain('QUOKKA')
+  })
+
+  it("refuses a path outside the workspace or inside the instance's own state, writing nothing", async () => {
+    const workspace = tempDir()
+    const t = setup({ workspace })
+
+    await t.call('/export ../outside.html')
+    await t.call('/export .loopclaw/sessions.html')
+
+    expect(t.replies[0]).toBe('../outside.html is not inside the workspace.')
+    expect(t.replies[1]).toBe(".loopclaw/sessions.html is inside .loopclaw, which holds the app's own state.")
+  })
+
+  it('masks a configured value out of the exported file', async () => {
+    const workspace = tempDir()
+    const t = setup({ workspace, secrets: ['QUOKKA'], messages: HISTORY })
+
+    await t.call('/export chat.html')
+
+    const html = readFileSync(join(workspace, 'chat.html'), 'utf8')
+    expect(html).not.toContain('QUOKKA')
+    expect(html).toContain('The codeword is')
   })
 
   it('says so when the conversation has no message yet', async () => {
@@ -210,6 +238,16 @@ describe('/export on a channel', () => {
     await t.call('/export')
 
     expect(t.replies).toEqual([EXPORT_EMPTY_REPLY])
+  })
+
+  it('answers anyone but an owner with the owner-only line', async () => {
+    const workspace = tempDir()
+    const t = setup({ workspace })
+
+    await t.call('/export', 'stranger')
+
+    expect(t.replies).toEqual([OWNER_ONLY_REPLY])
+    expect(readdirSync(workspace)).toEqual([])
   })
 })
 
@@ -243,6 +281,20 @@ describe('/loop on a channel', () => {
     expect(t.replies[2]).toBe(`Stopped loop ${id!}.`)
     expect(t.replies[3]).toBe('No loop runs in this chat.')
     expect(t.agent.sent).toEqual([])
+  })
+
+  it('lists with status, stops every loop with a bare stop, and gives the usage to help', async () => {
+    const { loops } = realLoops()
+    const t = setup({ loops: () => loops })
+
+    await t.call('/loop 5m tell me the time')
+    await t.call('/loop status')
+    await t.call('/loop stop')
+    await t.call('/loop help')
+
+    expect(t.replies[1]).toMatch(/^Loops in this chat \(1\):/)
+    expect(t.replies[2]).toBe('Stopped 1 loop.')
+    expect(t.replies[3]).toBe(LOOP_USAGE)
   })
 
   it('refuses an interval it cannot keep, naming the ones it can', async () => {
