@@ -11,7 +11,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-2001 export(s) across 34 entry point(s).
+2017 export(s) across 34 entry point(s).
 
 Measured against `loopzero-sdk@0.1.2`.
 
@@ -1349,6 +1349,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `captureReviewChanges` | value |
 | `CatastrophicCommandError` | value |
 | `catastrophicShellReason` | value |
+| `claimKindOf` | value |
 | `commandDenialReason` | value |
 | `COMMITMENT_DIRECTIONS` | value |
 | `ContextMatchError` | value |
@@ -1371,6 +1372,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `createJobStore` | value |
 | `createKnowledgeCheckpoints` | value |
 | `createKnowledgeExtractor` | value |
+| `createKnowledgeScribe` | value |
 | `createKnowledgeStore` | value |
 | `createKnowledgeTools` | value |
 | `createListDirTool` | value |
@@ -1432,15 +1434,22 @@ Measured against `loopzero-sdk@0.1.2`.
 | `isCommandAllowed` | value |
 | `JobCopyError` | value |
 | `JobCopyUnsupportedError` | value |
+| `KNOWLEDGE_CLAIM_KINDS` | value |
 | `KNOWLEDGE_ENTITY_KINDS` | value |
+| `KNOWLEDGE_PAGE_FORMAT` | value |
 | `KNOWLEDGE_TOOL_NAMES` | value |
+| `KNOWLEDGE_VAULT_DIRECTORY` | value |
+| `KNOWLEDGE_VAULT_KIND_DIRECTORIES` | value |
 | `KnowledgeCheckpointError` | value |
 | `KnowledgeConflictError` | value |
 | `KnowledgeError` | value |
 | `KnowledgeExtractionError` | value |
 | `KnowledgeInputError` | value |
 | `KnowledgeNotFoundError` | value |
+| `knowledgeRoutes` | value |
+| `KnowledgeScribeConfigError` | value |
 | `KnowledgeStoreError` | value |
+| `knowledgeVaultPath` | value |
 | `learnPrompt` | value |
 | `listResearchJobs` | value |
 | `MAX_BLOBSTER_DESIGN_CHARS` | value |
@@ -1526,6 +1535,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `CreateInteractiveShellToolOptions` | type |
 | `CreateKnowledgeCheckpointsOptions` | type |
 | `CreateKnowledgeExtractorOptions` | type |
+| `CreateKnowledgeScribeOptions` | type |
 | `CreateKnowledgeStoreOptions` | type |
 | `CreateKnowledgeToolsOptions` | type |
 | `CreateListDirToolOptions` | type |
@@ -1565,6 +1575,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `JobStore` | type |
 | `KnowledgeCheckpoint` | type |
 | `KnowledgeCheckpoints` | type |
+| `KnowledgeClaimKind` | type |
 | `KnowledgeCommitment` | type |
 | `KnowledgeEntity` | type |
 | `KnowledgeEntityKind` | type |
@@ -1573,6 +1584,10 @@ Measured against `loopzero-sdk@0.1.2`.
 | `KnowledgeExtractor` | type |
 | `KnowledgeFact` | type |
 | `KnowledgeGenerate` | type |
+| `KnowledgeRouteHandler` | type |
+| `KnowledgeRoutesOptions` | type |
+| `KnowledgeScribe` | type |
+| `KnowledgeScribeStatus` | type |
 | `KnowledgeSource` | type |
 | `KnowledgeStore` | type |
 | `KnowledgeTimeline` | type |
@@ -1626,6 +1641,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `Scheduler` | type |
 | `ScheduleTarget` | type |
 | `ScreenedFetchOptions` | type |
+| `ScribeAdmission` | type |
 | `SessionArtifactStore` | type |
 | `SessionArtifactStoreOptions` | type |
 | `SkillDraft` | type |

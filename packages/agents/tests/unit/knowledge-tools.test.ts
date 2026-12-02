@@ -59,6 +59,30 @@ describe('createKnowledgeTools', () => {
     })
   })
 
+  it('records the claim kind it is given, a fact by default, and shows it on lookup', async () => {
+    await call('knowledge_record_fact', {
+      entity: 'Lisbon move',
+      kind: 'project',
+      statement: 'The Lisbon move uses Postgres.',
+      claim_kind: 'decision',
+      excerpt: 'we decided on Postgres for the Lisbon move',
+    })
+    await call('knowledge_record_fact', {
+      entity: 'Lisbon move',
+      statement: 'The Lisbon move starts in March.',
+      excerpt: 'the move starts in March',
+    })
+
+    const found = await call('knowledge_lookup', { query: 'Lisbon move' })
+
+    const facts = (found.entities as { facts: { statement: string; claimKind: string }[] }[])[0]
+      ?.facts
+    expect(facts?.map((f) => [f.statement, f.claimKind])).toEqual([
+      ['The Lisbon move uses Postgres.', 'decision'],
+      ['The Lisbon move starts in March.', 'fact'],
+    ])
+  })
+
   it('attributes a fact read on a page to that page', async () => {
     const result = await call('knowledge_record_fact', {
       entity: 'Acme',

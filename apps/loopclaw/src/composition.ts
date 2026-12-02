@@ -155,7 +155,8 @@ import {
 import type { ToolDeps, ToolSettings } from './tools/tool-settings.js'
 import { toolSettingsForProject } from './tools/tool-settings.js'
 import { openSessionFeatures, readSessionFeatureSettings, type SessionFeatures } from './sessions/session-features.js'
-import { knowledgeTools, knowledgeTurns, readKnowledgeSettings } from './tools/knowledge-settings.js'
+import { knowledgeFirst, withKnowledgeExplorer } from './tools/knowledge-explorer.js'
+import { knowledgeScribe, knowledgeTools, readKnowledgeSettings, scribeTurns } from './tools/knowledge-settings.js'
 import { autoReviewTools } from './tools/auto-review-tool.js'
 import { deepResearchTools, openResearchJobs, readDeepResearchSettings, researchJobTools } from './tools/research-settings.js'
 import { INBOX_PLATFORM } from './scheduler/schedule-inbox.js'
@@ -1236,7 +1237,9 @@ async function startComposed(
 
     // Research jobs report through the scheduler's delivery, read per report; knowledge learns from the owner's turns.
     const researchJobs = openResearchJobs(research, options.generateObject, sessionSettings.workspace, (target, text) => scheduler().deliver(target, text), stderr)
-    const learnFromTurns = knowledgeTurns(knowledge, options.generateObject, stderr)
+    // OC-121: the scribe is shared by the owner's turns and the explorer's switch.
+    const scribe = knowledgeScribe(knowledge, options.generateObject, stderr)
+    const learnFromTurns = scribeTurns(scribe)
     // Registered in the order they start; stopped in the reverse, once. A getter works from its own start on.
     host.service(
       'browser',
@@ -1448,7 +1451,7 @@ async function startComposed(
     serving = listen({
       handler: serveHandler(
         composed.router,
-        withPortalLaunch(startWebchat(
+        withKnowledgeExplorer(withPortalLaunch(startWebchat(
           options,
           settings,
           secretValues,
@@ -1468,9 +1471,9 @@ async function startComposed(
             })),
           }),
           browserAccess,
-        ), portals, browserAccess?.access, settings.controlToken),
+        ), portals, browserAccess?.access, settings.controlToken), knowledge, scribe, browserAccess?.access, settings.controlToken),
         devices,
-        browsersFirst(settings.controlToken, browserAccess?.access, portalsFirst(settings.controlToken, portals, rpcFirst(settings.controlToken, devices, sessionShareFirst(sessionShare, qaAndAdmin)))),
+        knowledgeFirst(settings.controlToken, knowledge, scribe, browsersFirst(settings.controlToken, browserAccess?.access, portalsFirst(settings.controlToken, portals, rpcFirst(settings.controlToken, devices, sessionShareFirst(sessionShare, qaAndAdmin))))),
         a2a.token === undefined
           ? undefined
           : a2aRoute({

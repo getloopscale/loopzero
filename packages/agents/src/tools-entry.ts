@@ -384,6 +384,32 @@ export {
   type KnowledgeExtractor,
   type KnowledgeGenerate,
 } from './knowledge/knowledge-extractor.js'
+// The vault (typed Markdown pages beside the store file), the bounded background scribe, and the
+// explorer routes a host mounts (OC-121).
+export {
+  claimKindOf,
+  KNOWLEDGE_CLAIM_KINDS,
+  type KnowledgeClaimKind,
+} from './knowledge/knowledge-types.js'
+export {
+  KNOWLEDGE_PAGE_FORMAT,
+  KNOWLEDGE_VAULT_DIRECTORY,
+  KNOWLEDGE_VAULT_KIND_DIRECTORIES,
+  knowledgeVaultPath,
+} from './knowledge/knowledge-vault.js'
+export {
+  createKnowledgeScribe,
+  KnowledgeScribeConfigError,
+  type CreateKnowledgeScribeOptions,
+  type KnowledgeScribe,
+  type KnowledgeScribeStatus,
+  type ScribeAdmission,
+} from './knowledge/knowledge-scribe.js'
+export {
+  knowledgeRoutes,
+  type KnowledgeRouteHandler,
+  type KnowledgeRoutesOptions,
+} from './knowledge/knowledge-routes.js'
 
 // `autoreview`: repository changes captured through the session's sandbox and read by a reviewer
 // model with no tool and no history. The sandbox and the reviewer are ports the host passes.

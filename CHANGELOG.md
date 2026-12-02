@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-agents/tools`: the knowledge store writes a typed Markdown page per entity, with each claim's kind, excerpt and source, into `vault/` and commits it with the store file; `createKnowledgeScribe` extracts knowledge in the background within daily bounds on runs and characters and can be switched off; `knowledgeRoutes` serves a read-only explorer and timeline.
 - `loopzero-host/chat-commands`: `parseAllowlistCommand` and `allowlistSenderOf` (OpenClaw's `/allowlist` grammar with `dm|group|all` and `--channel`), `conversationContextOf`, and `conversationTrajectory`, `trajectoryJsonl` and `exportConversationTrajectory` for a JSONL trajectory; `exportConversationHtml` takes the system prompt and tools as `context`.
 - `loopzero-agents/tools`: the scheduler runs `@every <duration>` jobs from one second up, on a fixed grid or self-paced: a self-paced run picks its next delay with `[NEXT <duration>]`, clamped to the job's `pacing`, with a fallback delay when it picks none, and the next run time survives a restart.
 - `loopzero-host/chat-commands`: `/loop` takes intervals from 30 seconds to 7 days, and a prompt with no interval starts a self-paced loop (`ChatLoops.startSelfPaced`, 1 minute to 1 hour, 15 minutes by default).

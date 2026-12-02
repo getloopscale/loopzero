@@ -11,7 +11,9 @@ import { z } from 'zod'
 
 import type { EntityRef, KnowledgeStore, KnowledgeTimelineEntry } from './knowledge-store.js'
 import {
+  claimKindOf,
   COMMITMENT_DIRECTIONS,
+  KNOWLEDGE_CLAIM_KINDS,
   KNOWLEDGE_ENTITY_KINDS,
   KnowledgeError,
   type KnowledgeCommitment,
@@ -83,6 +85,12 @@ const SourceInput = z.object(sourceShape)
 const RecordFactInput = z.object({
   ...entityShape,
   statement: z.string().min(1).describe('One fact about the entity, as a full sentence.'),
+  claim_kind: z
+    .enum(KNOWLEDGE_CLAIM_KINDS)
+    .optional()
+    .describe(
+      'fact (default): a role, employer, place or relationship; preference: what someone likes or wants; decision: a choice that was made; event: something that happened.',
+    ),
   replaces_fact_id: z
     .string()
     .min(1)
@@ -207,8 +215,8 @@ function timelineTool(store: KnowledgeStore): CustomTool {
   })
 }
 
-/** One timeline entry as the model reads it. */
-function timelineEntryView(entry: KnowledgeTimelineEntry): Answer {
+/** One timeline entry as the model (and the explorer) reads it. */
+export function timelineEntryView(entry: KnowledgeTimelineEntry): Answer {
   const at = iso(entry.at)
   switch (entry.type) {
     case 'entity_created':
@@ -218,6 +226,7 @@ function timelineEntryView(entry: KnowledgeTimelineEntry): Answer {
         at,
         type: entry.type,
         factId: entry.fact.id,
+        claimKind: claimKindOf(entry.fact),
         statement: entry.fact.statement,
         source: entry.fact.source,
         current: entry.fact.supersededBy === undefined,
@@ -251,7 +260,7 @@ function recordFactTool(store: KnowledgeStore, attribute: Attribute): CustomTool
   return Tool.create({
     name: 'knowledge_record_fact',
     description:
-      'Remember one fact about a person, organization, project or place, with where it came from. ' +
+      'Remember one fact, preference, decision or event about a person, organization, project or place, with where it came from. ' +
       'The entity is found by name or alias, or created. To correct a fact, pass its id as replaces_fact_id. ' +
       'Returns JSON: { ok: true, entity, fact, entityCreated } or { ok: false, error, message }.',
     inputSchema: RecordFactInput,
@@ -263,6 +272,7 @@ function recordFactTool(store: KnowledgeStore, attribute: Attribute): CustomTool
         const recorded = await store.recordFact({
           entity: entityRef(input),
           statement: input.statement,
+          ...(input.claim_kind === undefined ? {} : { claimKind: input.claim_kind }),
           source: attributed.source,
           ...(input.replaces_fact_id === undefined ? {} : { supersedes: input.replaces_fact_id }),
         })
@@ -426,6 +436,7 @@ function entityView(entity: KnowledgeEntity): Answer {
 function factView(fact: KnowledgeFact): Answer {
   return {
     id: fact.id,
+    claimKind: claimKindOf(fact),
     statement: fact.statement,
     source: fact.source,
     recordedAt: iso(fact.recordedAt),

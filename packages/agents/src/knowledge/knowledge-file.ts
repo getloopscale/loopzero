@@ -13,6 +13,7 @@ import { atomicWriteJson } from 'loopzero-sdk/persistence'
 
 import {
   COMMITMENT_DIRECTIONS,
+  KNOWLEDGE_CLAIM_KINDS,
   KNOWLEDGE_ENTITY_KINDS,
   KnowledgeStoreError,
   type CommitmentDirection,
@@ -143,6 +144,7 @@ const readFact =
     const label = `fact ${String(index)}`
     if (!isRecord(raw)) return fail(`${label} is not an object`)
     requireStrings(raw, ['id', 'entityId', 'statement'], label, fail)
+    optional(raw, 'claimKind', isClaimKind, label, fail)
     readStoredSource(raw.source, label, fail)
     requireNumbers(raw, ['recordedAt'], label, fail)
     optional(raw, 'supersededBy', isNonEmptyString, label, fail)
@@ -220,6 +222,10 @@ function isNonEmptyString(value: unknown): value is string {
 
 function isNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value)
+}
+
+function isClaimKind(value: unknown): boolean {
+  return (KNOWLEDGE_CLAIM_KINDS as readonly unknown[]).includes(value)
 }
 
 function isDueDate(value: unknown): boolean {

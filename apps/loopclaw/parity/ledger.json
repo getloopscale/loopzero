@@ -1036,7 +1036,8 @@
   },
   {
     "id": "OC-121",
-    "status": "open"
+    "status": "open",
+    "note": "Shipped on 2026-12-02: typed Markdown pages per entity with each claim's kind (fact, preference, decision, event), excerpt and source, committed with the store in the vault's own Git repository; a background scribe bounded by runs and characters per day with an off switch, framing conversation text as untrusted; a read-only explorer and timeline at /control/knowledge and /webchat/knowledge. Proven live by apps/loopclaw/tests/live/knowledge-vault.live.test.ts with gemini-2.5-flash-lite and claude-sonnet-4.5. Open because: the Markdown is a projection of the JSON store, so a hand edit to a page does not flow back; no extensible ontology, typed relations, merge or withdraw, full-text search or automatic recall; 6 knowledge tools against OpenClaw's 82; one scribe (learning from chats), none for mail, Slack or meeting notes; belief claims are missing."
   },
   {
     "id": "OC-122",

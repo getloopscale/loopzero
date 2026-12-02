@@ -7,6 +7,7 @@
 /* eslint-disable security/detect-non-literal-fs-filename --
    the one path stat'ed here is the store file the caller chose */
 import { statSync } from 'node:fs'
+import { dirname } from 'node:path'
 
 import type { KnowledgeCheckpoint, KnowledgeCheckpoints } from './knowledge-checkpoints.js'
 import {
@@ -18,17 +19,20 @@ import {
 } from './knowledge-file.js'
 import {
   COMMITMENT_DIRECTIONS,
+  KNOWLEDGE_CLAIM_KINDS,
   KNOWLEDGE_ENTITY_KINDS,
   KnowledgeConflictError,
   KnowledgeInputError,
   KnowledgeNotFoundError,
   type CommitmentDirection,
+  type KnowledgeClaimKind,
   type KnowledgeCommitment,
   type KnowledgeEntity,
   type KnowledgeEntityKind,
   type KnowledgeFact,
   type KnowledgeSource,
 } from './knowledge-types.js'
+import { writeKnowledgeVault } from './knowledge-vault.js'
 
 /** An entity named by id, or by name (found by name or alias, created when no entity has it). */
 export type EntityRef =
@@ -42,6 +46,8 @@ export type EntityRef =
 export interface RecordFactInput {
   readonly entity: EntityRef
   readonly statement: string
+  /** What kind of claim the statement is. Default `fact`. */
+  readonly claimKind?: KnowledgeClaimKind
   readonly source: KnowledgeSource
   /** The id of a current fact about the same entity that this one replaces. */
   readonly supersedes?: string
@@ -153,6 +159,15 @@ export interface CreateKnowledgeStoreOptions {
     readonly history: KnowledgeCheckpoints
     readonly onError: (error: unknown) => void
   }
+  /**
+   * Write the store as Markdown pages, one per entity, under `vault/` beside the file after every
+   * change and restore (see `knowledge-vault.ts`); with `checkpoints`, the pages are committed with
+   * the file. The vault is written from the file: a page write that fails never undoes the change,
+   * the error goes to `onError`, and the next change writes the whole vault again.
+   */
+  readonly vault?: {
+    readonly onError: (error: unknown) => void
+  }
 }
 
 interface MutableState {
@@ -175,6 +190,7 @@ export function createKnowledgeStore(
 ): KnowledgeStore {
   const now = options.now ?? Date.now
   const checkpoints = options.checkpoints
+  const vault = options.vault
   let state: KnowledgeState = loadKnowledge(filePath)
   let seen = identityOf(filePath)
 
@@ -217,6 +233,7 @@ export function createKnowledgeStore(
       await saveKnowledge(filePath, next)
       state = next
       seen = identityOf(filePath)
+      await writeVaultOf(filePath, vault, next)
       await checkpoint(describe(result))
       return result
     })
@@ -241,6 +258,7 @@ export function createKnowledgeStore(
         await saveKnowledge(filePath, restored)
         state = restored
         seen = identityOf(filePath)
+        await writeVaultOf(filePath, vault, restored)
         return checkpoint(`restore ${commit}`)
       })
       chain = done.catch(() => undefined)
@@ -249,6 +267,8 @@ export function createKnowledgeStore(
     recordFact: async (input) => {
       const statement = requireText('statement', input.statement)
       const source = checkSource(input.source)
+      const claimKind = input.claimKind ?? 'fact'
+      checkOneOf('claimKind', KNOWLEDGE_CLAIM_KINDS, claimKind)
       return serialized(
         (next) => {
           const at = now()
@@ -257,6 +277,7 @@ export function createKnowledgeStore(
             id: newId('fact', next.facts),
             entityId: entity.id,
             statement,
+            claimKind,
             source,
             recordedAt: at,
           }
@@ -275,7 +296,7 @@ export function createKnowledgeStore(
     recordCommitment: async (input) => {
       const description = requireText('description', input.description)
       const source = checkSource(input.source)
-      checkDirection(input.direction)
+      checkOneOf('direction', COMMITMENT_DIRECTIONS, input.direction)
       if (input.dueDate !== undefined) checkDueDate(input.dueDate)
       return serialized(
         (next) => {
@@ -317,6 +338,20 @@ export function createKnowledgeStore(
         (done) => `complete ${done.id}`,
       )
     },
+  }
+}
+
+/** Write the vault of `state` beside `filePath`; a failure goes to `vault.onError`, never undoing the change. */
+async function writeVaultOf(
+  filePath: string,
+  vault: CreateKnowledgeStoreOptions['vault'],
+  state: KnowledgeState,
+): Promise<void> {
+  if (vault === undefined) return
+  try {
+    await writeKnowledgeVault(dirname(filePath), state)
+  } catch (error) {
+    vault.onError(error)
   }
 }
 
@@ -451,7 +486,7 @@ function resolveEntity(
   }
   const name = requireText('entity name', ref.name)
   const aliases = (ref.aliases ?? []).map((alias) => requireText('alias', alias))
-  if (ref.kind !== undefined) checkKind(ref.kind)
+  if (ref.kind !== undefined) checkOneOf('kind', KNOWLEDGE_ENTITY_KINDS, ref.kind)
   const wanted = normalizeName(name)
   const matches = [...next.entities.values()].filter(
     (e) => (ref.kind === undefined || e.kind === ref.kind) && namesOf(e).includes(wanted),
@@ -521,18 +556,11 @@ function requireText(field: string, value: string): string {
   return text
 }
 
-function checkKind(kind: string): void {
-  if (!(KNOWLEDGE_ENTITY_KINDS as readonly string[]).includes(kind)) {
+/** {@link KnowledgeInputError} unless `value` is one of `allowed`. */
+function checkOneOf(field: string, allowed: readonly string[], value: string): void {
+  if (!allowed.includes(value)) {
     throw new KnowledgeInputError(
-      `kind must be one of ${KNOWLEDGE_ENTITY_KINDS.join(', ')}, got ${JSON.stringify(kind)}`,
-    )
-  }
-}
-
-function checkDirection(direction: string): void {
-  if (!(COMMITMENT_DIRECTIONS as readonly string[]).includes(direction)) {
-    throw new KnowledgeInputError(
-      `direction must be one of ${COMMITMENT_DIRECTIONS.join(', ')}, got ${JSON.stringify(direction)}`,
+      `${field} must be one of ${allowed.join(', ')}, got ${JSON.stringify(value)}`,
     )
   }
 }

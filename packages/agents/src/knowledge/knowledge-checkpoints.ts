@@ -4,7 +4,7 @@
  *
  * Every command names the repository with `--git-dir` and `--work-tree`, so Git never walks up to a
  * repository that encloses the directory (the user's project): that one is neither read nor
- * written. Only the knowledge file is ever staged. Hooks, signing and the user's identity are
+ * written. Only the knowledge file and the `vault/` directory of its Markdown pages are ever staged. Hooks, signing and the user's identity are
  * switched off per command; no configuration file is changed and no remote is used.
  */
 /* eslint-disable security/detect-non-literal-fs-filename --
@@ -14,6 +14,7 @@ import { existsSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 
 import { KnowledgeError } from './knowledge-types.js'
+import { KNOWLEDGE_VAULT_DIRECTORY } from './knowledge-vault.js'
 
 /** One commit of the knowledge file. */
 export interface KnowledgeCheckpoint {
@@ -160,8 +161,13 @@ export function createKnowledgeCheckpoints(
       serialized(async () => {
         if (!existsSync(file)) return undefined
         if (!existsSync(gitDir)) await ok(['init', '--quiet'])
-        await ok(['add', '--force', '--', name])
-        const staged = await git(['diff', '--cached', '--quiet', '--', name])
+        // The vault's pages, when the store writes them, go in the same commit as the file;
+        // `--all` stages a page a restore removed.
+        const paths = existsSync(join(directory, KNOWLEDGE_VAULT_DIRECTORY))
+          ? [name, KNOWLEDGE_VAULT_DIRECTORY]
+          : [name]
+        await ok(['add', '--all', '--force', '--', ...paths])
+        const staged = await git(['diff', '--cached', '--quiet', '--', ...paths])
         if (staged.code === 0) return undefined
         if (staged.code !== 1) {
           throw new KnowledgeCheckpointError(
@@ -170,7 +176,7 @@ export function createKnowledgeCheckpoints(
             'KNOWLEDGE_CHECKPOINT_FAILED',
           )
         }
-        await ok(['commit', '--quiet', '--no-verify', '-m', oneLine(message), '--', name])
+        await ok(['commit', '--quiet', '--no-verify', '-m', oneLine(message), '--', ...paths])
         const head = (await list(1)).at(0)
         if (head === undefined) {
           throw new KnowledgeCheckpointError(

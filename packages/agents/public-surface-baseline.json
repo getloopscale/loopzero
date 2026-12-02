@@ -29236,8 +29236,10 @@
             "dist/tools.d.ts#CommitmentDirection",
             "dist/tools.d.ts#EntityProfile",
             "dist/tools.d.ts#EntityRef",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
             "dist/tools.d.ts#KnowledgeCheckpoint",
+            "dist/tools.d.ts#KnowledgeClaimKind",
             "dist/tools.d.ts#KnowledgeCommitment",
             "dist/tools.d.ts#KnowledgeEntity",
             "dist/tools.d.ts#KnowledgeEntityKind",
@@ -29258,12 +29260,14 @@
             "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
             "dist/tools.d.ts#EntityProfile": "interface EntityProfile {\n    readonly entity: KnowledgeEntity;\n    readonly facts: readonly KnowledgeFact[];\n    readonly openCommitments: readonly KnowledgeCommitment[];\n}",
             "dist/tools.d.ts#EntityRef": "type EntityRef = {\n    readonly id: string;\n} | {\n    readonly name: string;\n    readonly kind?: KnowledgeEntityKind;\n    readonly aliases?: readonly string[];\n};",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS": "KNOWLEDGE_CLAIM_KINDS: readonly [\n    \"fact\",\n    \"preference\",\n    \"decision\",\n    \"event\"\n]",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
             "dist/tools.d.ts#KnowledgeCheckpoint": "interface KnowledgeCheckpoint {\n    readonly commit: string;\n    readonly at: number;\n    readonly message: string;\n}",
+            "dist/tools.d.ts#KnowledgeClaimKind": "type KnowledgeClaimKind = (typeof KNOWLEDGE_CLAIM_KINDS)[number];",
             "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
             "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
             "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
-            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly claimKind?: KnowledgeClaimKind;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
             "dist/tools.d.ts#KnowledgeGenerate": "type KnowledgeGenerate = (prompt: string, schema: z.ZodType, signal?: AbortSignal) => Promise<unknown>;",
             "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};",
             "dist/tools.d.ts#KnowledgeStore": "interface KnowledgeStore {\n    entities(): KnowledgeEntity[];\n    entity(id: string): KnowledgeEntity | undefined;\n    findEntities(query: string, kind?: KnowledgeEntityKind): KnowledgeEntity[];\n    profile(entityId: string): EntityProfile;\n    openCommitments(filter?: OpenCommitmentFilter): KnowledgeCommitment[];\n    recordFact(input: RecordFactInput): Promise<RecordedFact>;\n    recordCommitment(input: RecordCommitmentInput): Promise<RecordedCommitment>;\n    completeCommitment(id: string, options?: {\n        readonly note?: string;\n    }): Promise<KnowledgeCommitment>;\n    timeline(entityId: string): KnowledgeTimeline;\n    restore(commit: string): Promise<KnowledgeCheckpoint | undefined>;\n}",
@@ -29271,14 +29275,52 @@
             "dist/tools.d.ts#KnowledgeTimelineEntry": "type KnowledgeTimelineEntry = {\n    readonly type: 'entity_created';\n    readonly at: number;\n    readonly entity: KnowledgeEntity;\n} | {\n    readonly type: 'fact_recorded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n} | {\n    readonly type: 'fact_superseded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n    readonly supersededBy: KnowledgeFact;\n} | {\n    readonly type: 'commitment_recorded';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n} | {\n    readonly type: 'commitment_completed';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n};",
             "dist/tools.d.ts#OpenCommitmentFilter": "interface OpenCommitmentFilter {\n    readonly entityId?: string;\n    readonly direction?: CommitmentDirection;\n}",
             "dist/tools.d.ts#RecordCommitmentInput": "interface RecordCommitmentInput {\n    readonly entity: EntityRef;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly source: KnowledgeSource;\n}",
-            "dist/tools.d.ts#RecordFactInput": "interface RecordFactInput {\n    readonly entity: EntityRef;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly supersedes?: string;\n}",
+            "dist/tools.d.ts#RecordFactInput": "interface RecordFactInput {\n    readonly entity: EntityRef;\n    readonly statement: string;\n    readonly claimKind?: KnowledgeClaimKind;\n    readonly source: KnowledgeSource;\n    readonly supersedes?: string;\n}",
             "dist/tools.d.ts#RecordedCommitment": "interface RecordedCommitment {\n    readonly entity: KnowledgeEntity;\n    readonly commitment: KnowledgeCommitment;\n    readonly entityCreated: boolean;\n}",
             "dist/tools.d.ts#RecordedFact": "interface RecordedFact {\n    readonly entity: KnowledgeEntity;\n    readonly fact: KnowledgeFact;\n    readonly entityCreated: boolean;\n}"
           }
         },
+        "CreateKnowledgeScribeOptions": {
+          "tier": "stable",
+          "declaration": "interface CreateKnowledgeScribeOptions {\n    readonly extractor: KnowledgeExtractor;\n    readonly enabled?: boolean;\n    readonly maxRunsPerDay?: number;\n    readonly maxCharsPerDay?: number;\n    readonly maxPending?: number;\n    readonly now?: () => number;\n    readonly onResult?: (result: KnowledgeExtractionResult) => void;\n    readonly onError?: (error: unknown, conversationId: string) => void;\n    readonly onRefused?: (reason: Exclude<ScribeAdmission, 'queued'>, conversationId: string) => void;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS",
+            "dist/tools.d.ts#CommitmentDirection",
+            "dist/tools.d.ts#ExtractionMessage",
+            "dist/tools.d.ts#ExtractionSkip",
+            "dist/tools.d.ts#ExtractionSkipReason",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS",
+            "dist/tools.d.ts#KnowledgeClaimKind",
+            "dist/tools.d.ts#KnowledgeCommitment",
+            "dist/tools.d.ts#KnowledgeExtractionInput",
+            "dist/tools.d.ts#KnowledgeExtractionResult",
+            "dist/tools.d.ts#KnowledgeExtractor",
+            "dist/tools.d.ts#KnowledgeFact",
+            "dist/tools.d.ts#KnowledgeSource",
+            "dist/tools.d.ts#ScribeAdmission"
+          ],
+          "internals": {
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
+            "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
+            "dist/tools.d.ts#ExtractionMessage": "interface ExtractionMessage {\n    readonly role: 'user' | 'assistant';\n    readonly text: string;\n}",
+            "dist/tools.d.ts#ExtractionSkip": "interface ExtractionSkip {\n    readonly kind: 'fact' | 'commitment';\n    readonly entity: string;\n    readonly text: string;\n    readonly reason: ExtractionSkipReason;\n    readonly detail?: string;\n}",
+            "dist/tools.d.ts#ExtractionSkipReason": "type ExtractionSkipReason = 'unsupported' | 'duplicate' | 'unknown_replacement' | 'ambiguous_entity' | 'invalid';",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS": "KNOWLEDGE_CLAIM_KINDS: readonly [\n    \"fact\",\n    \"preference\",\n    \"decision\",\n    \"event\"\n]",
+            "dist/tools.d.ts#KnowledgeClaimKind": "type KnowledgeClaimKind = (typeof KNOWLEDGE_CLAIM_KINDS)[number];",
+            "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
+            "dist/tools.d.ts#KnowledgeExtractionInput": "interface KnowledgeExtractionInput {\n    readonly conversationId: string;\n    readonly messages: readonly ExtractionMessage[];\n    readonly signal?: AbortSignal;\n}",
+            "dist/tools.d.ts#KnowledgeExtractionResult": "interface KnowledgeExtractionResult {\n    readonly conversationId: string;\n    readonly facts: readonly KnowledgeFact[];\n    readonly commitments: readonly KnowledgeCommitment[];\n    readonly superseded: readonly {\n        readonly factId: string;\n        readonly by: string;\n    }[];\n    readonly skipped: readonly ExtractionSkip[];\n}",
+            "dist/tools.d.ts#KnowledgeExtractor": "interface KnowledgeExtractor {\n    extract(input: KnowledgeExtractionInput): Promise<KnowledgeExtractionResult>;\n}",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly claimKind?: KnowledgeClaimKind;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};",
+            "dist/tools.d.ts#ScribeAdmission": "type ScribeAdmission = 'queued' | 'disabled' | 'budget_exhausted' | 'queue_full' | 'empty';"
+          }
+        },
         "CreateKnowledgeStoreOptions": {
           "tier": "stable",
-          "declaration": "interface CreateKnowledgeStoreOptions {\n    readonly now?: () => number;\n    readonly checkpoints?: {\n        readonly history: KnowledgeCheckpoints;\n        readonly onError: (error: unknown) => void;\n    };\n}",
+          "declaration": "interface CreateKnowledgeStoreOptions {\n    readonly now?: () => number;\n    readonly checkpoints?: {\n        readonly history: KnowledgeCheckpoints;\n        readonly onError: (error: unknown) => void;\n    };\n    readonly vault?: {\n        readonly onError: (error: unknown) => void;\n    };\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
@@ -29300,8 +29342,10 @@
             "dist/tools.d.ts#CommitmentDirection",
             "dist/tools.d.ts#EntityProfile",
             "dist/tools.d.ts#EntityRef",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
             "dist/tools.d.ts#KnowledgeCheckpoint",
+            "dist/tools.d.ts#KnowledgeClaimKind",
             "dist/tools.d.ts#KnowledgeCommitment",
             "dist/tools.d.ts#KnowledgeEntity",
             "dist/tools.d.ts#KnowledgeEntityKind",
@@ -29322,12 +29366,14 @@
             "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
             "dist/tools.d.ts#EntityProfile": "interface EntityProfile {\n    readonly entity: KnowledgeEntity;\n    readonly facts: readonly KnowledgeFact[];\n    readonly openCommitments: readonly KnowledgeCommitment[];\n}",
             "dist/tools.d.ts#EntityRef": "type EntityRef = {\n    readonly id: string;\n} | {\n    readonly name: string;\n    readonly kind?: KnowledgeEntityKind;\n    readonly aliases?: readonly string[];\n};",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS": "KNOWLEDGE_CLAIM_KINDS: readonly [\n    \"fact\",\n    \"preference\",\n    \"decision\",\n    \"event\"\n]",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
             "dist/tools.d.ts#KnowledgeCheckpoint": "interface KnowledgeCheckpoint {\n    readonly commit: string;\n    readonly at: number;\n    readonly message: string;\n}",
+            "dist/tools.d.ts#KnowledgeClaimKind": "type KnowledgeClaimKind = (typeof KNOWLEDGE_CLAIM_KINDS)[number];",
             "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
             "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
             "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
-            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly claimKind?: KnowledgeClaimKind;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
             "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};",
             "dist/tools.d.ts#KnowledgeStore": "interface KnowledgeStore {\n    entities(): KnowledgeEntity[];\n    entity(id: string): KnowledgeEntity | undefined;\n    findEntities(query: string, kind?: KnowledgeEntityKind): KnowledgeEntity[];\n    profile(entityId: string): EntityProfile;\n    openCommitments(filter?: OpenCommitmentFilter): KnowledgeCommitment[];\n    recordFact(input: RecordFactInput): Promise<RecordedFact>;\n    recordCommitment(input: RecordCommitmentInput): Promise<RecordedCommitment>;\n    completeCommitment(id: string, options?: {\n        readonly note?: string;\n    }): Promise<KnowledgeCommitment>;\n    timeline(entityId: string): KnowledgeTimeline;\n    restore(commit: string): Promise<KnowledgeCheckpoint | undefined>;\n}",
             "dist/tools.d.ts#KnowledgeTimeline": "interface KnowledgeTimeline {\n    readonly entity: KnowledgeEntity;\n    readonly entries: readonly KnowledgeTimelineEntry[];\n}",
@@ -29335,7 +29381,7 @@
             "dist/tools.d.ts#KnowledgeToolContext": "interface KnowledgeToolContext {\n    readonly threadId?: string;\n}",
             "dist/tools.d.ts#OpenCommitmentFilter": "interface OpenCommitmentFilter {\n    readonly entityId?: string;\n    readonly direction?: CommitmentDirection;\n}",
             "dist/tools.d.ts#RecordCommitmentInput": "interface RecordCommitmentInput {\n    readonly entity: EntityRef;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly source: KnowledgeSource;\n}",
-            "dist/tools.d.ts#RecordFactInput": "interface RecordFactInput {\n    readonly entity: EntityRef;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly supersedes?: string;\n}",
+            "dist/tools.d.ts#RecordFactInput": "interface RecordFactInput {\n    readonly entity: EntityRef;\n    readonly statement: string;\n    readonly claimKind?: KnowledgeClaimKind;\n    readonly source: KnowledgeSource;\n    readonly supersedes?: string;\n}",
             "dist/tools.d.ts#RecordedCommitment": "interface RecordedCommitment {\n    readonly entity: KnowledgeEntity;\n    readonly commitment: KnowledgeCommitment;\n    readonly entityCreated: boolean;\n}",
             "dist/tools.d.ts#RecordedFact": "interface RecordedFact {\n    readonly entity: KnowledgeEntity;\n    readonly fact: KnowledgeFact;\n    readonly entityCreated: boolean;\n}"
           }
@@ -29870,7 +29916,9 @@
           "references": [
             "dist/tools.d.ts#COMMITMENT_DIRECTIONS",
             "dist/tools.d.ts#CommitmentDirection",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeClaimKind",
             "dist/tools.d.ts#KnowledgeCommitment",
             "dist/tools.d.ts#KnowledgeEntity",
             "dist/tools.d.ts#KnowledgeEntityKind",
@@ -29880,11 +29928,13 @@
           "internals": {
             "dist/tools.d.ts#COMMITMENT_DIRECTIONS": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
             "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS": "KNOWLEDGE_CLAIM_KINDS: readonly [\n    \"fact\",\n    \"preference\",\n    \"decision\",\n    \"event\"\n]",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeClaimKind": "type KnowledgeClaimKind = (typeof KNOWLEDGE_CLAIM_KINDS)[number];",
             "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
             "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
             "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
-            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly claimKind?: KnowledgeClaimKind;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
             "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};"
           }
         },
@@ -30027,9 +30077,25 @@
             "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}"
           }
         },
+        "KNOWLEDGE_CLAIM_KINDS": {
+          "tier": "stable",
+          "declaration": "KNOWLEDGE_CLAIM_KINDS: readonly [\n    \"fact\",\n    \"preference\",\n    \"decision\",\n    \"event\"\n]",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "KNOWLEDGE_ENTITY_KINDS": {
           "tier": "stable",
           "declaration": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "KNOWLEDGE_PAGE_FORMAT": {
+          "tier": "stable",
+          "declaration": "KNOWLEDGE_PAGE_FORMAT = \"loopzero-knowledge-page-v1\"",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -30042,6 +30108,28 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "KNOWLEDGE_VAULT_DIRECTORY": {
+          "tier": "stable",
+          "declaration": "KNOWLEDGE_VAULT_DIRECTORY = \"vault\"",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "KNOWLEDGE_VAULT_KIND_DIRECTORIES": {
+          "tier": "stable",
+          "declaration": "KNOWLEDGE_VAULT_KIND_DIRECTORIES: Readonly<Record<KnowledgeEntityKind, string>>",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeEntityKind"
+          ],
+          "internals": {
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];"
+          }
         },
         "KnowledgeCheckpoint": {
           "tier": "stable",
@@ -30069,6 +30157,16 @@
           "references": ["dist/tools.d.ts#KnowledgeCheckpoint"],
           "internals": {
             "dist/tools.d.ts#KnowledgeCheckpoint": "interface KnowledgeCheckpoint {\n    readonly commit: string;\n    readonly at: number;\n    readonly message: string;\n}"
+          }
+        },
+        "KnowledgeClaimKind": {
+          "tier": "stable",
+          "declaration": "type KnowledgeClaimKind = (typeof KNOWLEDGE_CLAIM_KINDS)[number];",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS"],
+          "internals": {
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS": "KNOWLEDGE_CLAIM_KINDS: readonly [\n    \"fact\",\n    \"preference\",\n    \"decision\",\n    \"event\"\n]"
           }
         },
         "KnowledgeCommitment": {
@@ -30157,6 +30255,8 @@
             "dist/tools.d.ts#CommitmentDirection",
             "dist/tools.d.ts#ExtractionSkip",
             "dist/tools.d.ts#ExtractionSkipReason",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS",
+            "dist/tools.d.ts#KnowledgeClaimKind",
             "dist/tools.d.ts#KnowledgeCommitment",
             "dist/tools.d.ts#KnowledgeFact",
             "dist/tools.d.ts#KnowledgeSource"
@@ -30166,8 +30266,10 @@
             "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
             "dist/tools.d.ts#ExtractionSkip": "interface ExtractionSkip {\n    readonly kind: 'fact' | 'commitment';\n    readonly entity: string;\n    readonly text: string;\n    readonly reason: ExtractionSkipReason;\n    readonly detail?: string;\n}",
             "dist/tools.d.ts#ExtractionSkipReason": "type ExtractionSkipReason = 'unsupported' | 'duplicate' | 'unknown_replacement' | 'ambiguous_entity' | 'invalid';",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS": "KNOWLEDGE_CLAIM_KINDS: readonly [\n    \"fact\",\n    \"preference\",\n    \"decision\",\n    \"event\"\n]",
+            "dist/tools.d.ts#KnowledgeClaimKind": "type KnowledgeClaimKind = (typeof KNOWLEDGE_CLAIM_KINDS)[number];",
             "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
-            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly claimKind?: KnowledgeClaimKind;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
             "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};"
           }
         },
@@ -30182,6 +30284,8 @@
             "dist/tools.d.ts#ExtractionMessage",
             "dist/tools.d.ts#ExtractionSkip",
             "dist/tools.d.ts#ExtractionSkipReason",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS",
+            "dist/tools.d.ts#KnowledgeClaimKind",
             "dist/tools.d.ts#KnowledgeCommitment",
             "dist/tools.d.ts#KnowledgeExtractionInput",
             "dist/tools.d.ts#KnowledgeExtractionResult",
@@ -30194,20 +30298,28 @@
             "dist/tools.d.ts#ExtractionMessage": "interface ExtractionMessage {\n    readonly role: 'user' | 'assistant';\n    readonly text: string;\n}",
             "dist/tools.d.ts#ExtractionSkip": "interface ExtractionSkip {\n    readonly kind: 'fact' | 'commitment';\n    readonly entity: string;\n    readonly text: string;\n    readonly reason: ExtractionSkipReason;\n    readonly detail?: string;\n}",
             "dist/tools.d.ts#ExtractionSkipReason": "type ExtractionSkipReason = 'unsupported' | 'duplicate' | 'unknown_replacement' | 'ambiguous_entity' | 'invalid';",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS": "KNOWLEDGE_CLAIM_KINDS: readonly [\n    \"fact\",\n    \"preference\",\n    \"decision\",\n    \"event\"\n]",
+            "dist/tools.d.ts#KnowledgeClaimKind": "type KnowledgeClaimKind = (typeof KNOWLEDGE_CLAIM_KINDS)[number];",
             "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
             "dist/tools.d.ts#KnowledgeExtractionInput": "interface KnowledgeExtractionInput {\n    readonly conversationId: string;\n    readonly messages: readonly ExtractionMessage[];\n    readonly signal?: AbortSignal;\n}",
             "dist/tools.d.ts#KnowledgeExtractionResult": "interface KnowledgeExtractionResult {\n    readonly conversationId: string;\n    readonly facts: readonly KnowledgeFact[];\n    readonly commitments: readonly KnowledgeCommitment[];\n    readonly superseded: readonly {\n        readonly factId: string;\n        readonly by: string;\n    }[];\n    readonly skipped: readonly ExtractionSkip[];\n}",
-            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly claimKind?: KnowledgeClaimKind;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
             "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};"
           }
         },
         "KnowledgeFact": {
           "tier": "stable",
-          "declaration": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+          "declaration": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly claimKind?: KnowledgeClaimKind;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
           "runtime": false,
           "deprecatedSince": null,
-          "references": ["dist/tools.d.ts#KnowledgeSource"],
+          "references": [
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS",
+            "dist/tools.d.ts#KnowledgeClaimKind",
+            "dist/tools.d.ts#KnowledgeSource"
+          ],
           "internals": {
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS": "KNOWLEDGE_CLAIM_KINDS: readonly [\n    \"fact\",\n    \"preference\",\n    \"decision\",\n    \"event\"\n]",
+            "dist/tools.d.ts#KnowledgeClaimKind": "type KnowledgeClaimKind = (typeof KNOWLEDGE_CLAIM_KINDS)[number];",
             "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};"
           }
         },
@@ -30239,6 +30351,114 @@
             "dist/tools.d.ts#KnowledgeError": "declare class KnowledgeError extends LoopZeroAgentError {\n    readonly name: string;\n}"
           }
         },
+        "KnowledgeRouteHandler": {
+          "tier": "stable",
+          "declaration": "type KnowledgeRouteHandler = (request: Request) => Promise<Response | undefined>;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "KnowledgeRoutesOptions": {
+          "tier": "stable",
+          "declaration": "interface KnowledgeRoutesOptions {\n    readonly store: KnowledgeStore;\n    readonly path: string;\n    readonly authorize: (request: Request) => boolean;\n    readonly authorizeChange?: (request: Request) => boolean;\n    readonly checkpoints?: KnowledgeCheckpoints;\n    readonly scribe?: KnowledgeScribe;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS",
+            "dist/tools.d.ts#CommitmentDirection",
+            "dist/tools.d.ts#EntityProfile",
+            "dist/tools.d.ts#EntityRef",
+            "dist/tools.d.ts#ExtractionMessage",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeCheckpoint",
+            "dist/tools.d.ts#KnowledgeCheckpoints",
+            "dist/tools.d.ts#KnowledgeClaimKind",
+            "dist/tools.d.ts#KnowledgeCommitment",
+            "dist/tools.d.ts#KnowledgeEntity",
+            "dist/tools.d.ts#KnowledgeEntityKind",
+            "dist/tools.d.ts#KnowledgeExtractionInput",
+            "dist/tools.d.ts#KnowledgeFact",
+            "dist/tools.d.ts#KnowledgeScribe",
+            "dist/tools.d.ts#KnowledgeScribeStatus",
+            "dist/tools.d.ts#KnowledgeSource",
+            "dist/tools.d.ts#KnowledgeStore",
+            "dist/tools.d.ts#KnowledgeTimeline",
+            "dist/tools.d.ts#KnowledgeTimelineEntry",
+            "dist/tools.d.ts#OpenCommitmentFilter",
+            "dist/tools.d.ts#RecordCommitmentInput",
+            "dist/tools.d.ts#RecordFactInput",
+            "dist/tools.d.ts#RecordedCommitment",
+            "dist/tools.d.ts#RecordedFact",
+            "dist/tools.d.ts#ScribeAdmission"
+          ],
+          "internals": {
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
+            "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
+            "dist/tools.d.ts#EntityProfile": "interface EntityProfile {\n    readonly entity: KnowledgeEntity;\n    readonly facts: readonly KnowledgeFact[];\n    readonly openCommitments: readonly KnowledgeCommitment[];\n}",
+            "dist/tools.d.ts#EntityRef": "type EntityRef = {\n    readonly id: string;\n} | {\n    readonly name: string;\n    readonly kind?: KnowledgeEntityKind;\n    readonly aliases?: readonly string[];\n};",
+            "dist/tools.d.ts#ExtractionMessage": "interface ExtractionMessage {\n    readonly role: 'user' | 'assistant';\n    readonly text: string;\n}",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS": "KNOWLEDGE_CLAIM_KINDS: readonly [\n    \"fact\",\n    \"preference\",\n    \"decision\",\n    \"event\"\n]",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeCheckpoint": "interface KnowledgeCheckpoint {\n    readonly commit: string;\n    readonly at: number;\n    readonly message: string;\n}",
+            "dist/tools.d.ts#KnowledgeCheckpoints": "interface KnowledgeCheckpoints {\n    readonly file: string;\n    commit(message: string): Promise<KnowledgeCheckpoint | undefined>;\n    list(limit?: number): Promise<KnowledgeCheckpoint[]>;\n    read(commit: string): Promise<string>;\n}",
+            "dist/tools.d.ts#KnowledgeClaimKind": "type KnowledgeClaimKind = (typeof KNOWLEDGE_CLAIM_KINDS)[number];",
+            "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
+            "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
+            "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
+            "dist/tools.d.ts#KnowledgeExtractionInput": "interface KnowledgeExtractionInput {\n    readonly conversationId: string;\n    readonly messages: readonly ExtractionMessage[];\n    readonly signal?: AbortSignal;\n}",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly claimKind?: KnowledgeClaimKind;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeScribe": "interface KnowledgeScribe {\n    observe(input: KnowledgeExtractionInput): ScribeAdmission;\n    setEnabled(enabled: boolean): void;\n    status(): KnowledgeScribeStatus;\n    idle(): Promise<void>;\n}",
+            "dist/tools.d.ts#KnowledgeScribeStatus": "interface KnowledgeScribeStatus {\n    readonly enabled: boolean;\n    readonly day: string;\n    readonly runsToday: number;\n    readonly maxRunsPerDay: number;\n    readonly charsToday: number;\n    readonly maxCharsPerDay: number;\n    readonly pending: number;\n    readonly maxPending: number;\n    readonly totals: {\n        readonly extracted: number;\n        readonly failed: number;\n        readonly facts: number;\n        readonly commitments: number;\n        readonly refused: Readonly<Record<Exclude<ScribeAdmission, 'queued'>, number>>;\n    };\n    readonly lastRunAt?: number;\n    readonly lastError?: string;\n}",
+            "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};",
+            "dist/tools.d.ts#KnowledgeStore": "interface KnowledgeStore {\n    entities(): KnowledgeEntity[];\n    entity(id: string): KnowledgeEntity | undefined;\n    findEntities(query: string, kind?: KnowledgeEntityKind): KnowledgeEntity[];\n    profile(entityId: string): EntityProfile;\n    openCommitments(filter?: OpenCommitmentFilter): KnowledgeCommitment[];\n    recordFact(input: RecordFactInput): Promise<RecordedFact>;\n    recordCommitment(input: RecordCommitmentInput): Promise<RecordedCommitment>;\n    completeCommitment(id: string, options?: {\n        readonly note?: string;\n    }): Promise<KnowledgeCommitment>;\n    timeline(entityId: string): KnowledgeTimeline;\n    restore(commit: string): Promise<KnowledgeCheckpoint | undefined>;\n}",
+            "dist/tools.d.ts#KnowledgeTimeline": "interface KnowledgeTimeline {\n    readonly entity: KnowledgeEntity;\n    readonly entries: readonly KnowledgeTimelineEntry[];\n}",
+            "dist/tools.d.ts#KnowledgeTimelineEntry": "type KnowledgeTimelineEntry = {\n    readonly type: 'entity_created';\n    readonly at: number;\n    readonly entity: KnowledgeEntity;\n} | {\n    readonly type: 'fact_recorded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n} | {\n    readonly type: 'fact_superseded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n    readonly supersededBy: KnowledgeFact;\n} | {\n    readonly type: 'commitment_recorded';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n} | {\n    readonly type: 'commitment_completed';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n};",
+            "dist/tools.d.ts#OpenCommitmentFilter": "interface OpenCommitmentFilter {\n    readonly entityId?: string;\n    readonly direction?: CommitmentDirection;\n}",
+            "dist/tools.d.ts#RecordCommitmentInput": "interface RecordCommitmentInput {\n    readonly entity: EntityRef;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly source: KnowledgeSource;\n}",
+            "dist/tools.d.ts#RecordFactInput": "interface RecordFactInput {\n    readonly entity: EntityRef;\n    readonly statement: string;\n    readonly claimKind?: KnowledgeClaimKind;\n    readonly source: KnowledgeSource;\n    readonly supersedes?: string;\n}",
+            "dist/tools.d.ts#RecordedCommitment": "interface RecordedCommitment {\n    readonly entity: KnowledgeEntity;\n    readonly commitment: KnowledgeCommitment;\n    readonly entityCreated: boolean;\n}",
+            "dist/tools.d.ts#RecordedFact": "interface RecordedFact {\n    readonly entity: KnowledgeEntity;\n    readonly fact: KnowledgeFact;\n    readonly entityCreated: boolean;\n}",
+            "dist/tools.d.ts#ScribeAdmission": "type ScribeAdmission = 'queued' | 'disabled' | 'budget_exhausted' | 'queue_full' | 'empty';"
+          }
+        },
+        "KnowledgeScribe": {
+          "tier": "stable",
+          "declaration": "interface KnowledgeScribe {\n    observe(input: KnowledgeExtractionInput): ScribeAdmission;\n    setEnabled(enabled: boolean): void;\n    status(): KnowledgeScribeStatus;\n    idle(): Promise<void>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#ExtractionMessage",
+            "dist/tools.d.ts#KnowledgeExtractionInput",
+            "dist/tools.d.ts#KnowledgeScribeStatus",
+            "dist/tools.d.ts#ScribeAdmission"
+          ],
+          "internals": {
+            "dist/tools.d.ts#ExtractionMessage": "interface ExtractionMessage {\n    readonly role: 'user' | 'assistant';\n    readonly text: string;\n}",
+            "dist/tools.d.ts#KnowledgeExtractionInput": "interface KnowledgeExtractionInput {\n    readonly conversationId: string;\n    readonly messages: readonly ExtractionMessage[];\n    readonly signal?: AbortSignal;\n}",
+            "dist/tools.d.ts#KnowledgeScribeStatus": "interface KnowledgeScribeStatus {\n    readonly enabled: boolean;\n    readonly day: string;\n    readonly runsToday: number;\n    readonly maxRunsPerDay: number;\n    readonly charsToday: number;\n    readonly maxCharsPerDay: number;\n    readonly pending: number;\n    readonly maxPending: number;\n    readonly totals: {\n        readonly extracted: number;\n        readonly failed: number;\n        readonly facts: number;\n        readonly commitments: number;\n        readonly refused: Readonly<Record<Exclude<ScribeAdmission, 'queued'>, number>>;\n    };\n    readonly lastRunAt?: number;\n    readonly lastError?: string;\n}",
+            "dist/tools.d.ts#ScribeAdmission": "type ScribeAdmission = 'queued' | 'disabled' | 'budget_exhausted' | 'queue_full' | 'empty';"
+          }
+        },
+        "KnowledgeScribeConfigError": {
+          "tier": "stable",
+          "declaration": "declare class KnowledgeScribeConfigError extends LoopZeroAgentError {\n    readonly name = \"KnowledgeScribeConfigError\";\n    constructor(field: string, value: unknown);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "KnowledgeScribeStatus": {
+          "tier": "stable",
+          "declaration": "interface KnowledgeScribeStatus {\n    readonly enabled: boolean;\n    readonly day: string;\n    readonly runsToday: number;\n    readonly maxRunsPerDay: number;\n    readonly charsToday: number;\n    readonly maxCharsPerDay: number;\n    readonly pending: number;\n    readonly maxPending: number;\n    readonly totals: {\n        readonly extracted: number;\n        readonly failed: number;\n        readonly facts: number;\n        readonly commitments: number;\n        readonly refused: Readonly<Record<Exclude<ScribeAdmission, 'queued'>, number>>;\n    };\n    readonly lastRunAt?: number;\n    readonly lastError?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#ScribeAdmission"],
+          "internals": {
+            "dist/tools.d.ts#ScribeAdmission": "type ScribeAdmission = 'queued' | 'disabled' | 'budget_exhausted' | 'queue_full' | 'empty';"
+          }
+        },
         "KnowledgeSource": {
           "tier": "stable",
           "declaration": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};",
@@ -30257,8 +30477,10 @@
             "dist/tools.d.ts#CommitmentDirection",
             "dist/tools.d.ts#EntityProfile",
             "dist/tools.d.ts#EntityRef",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
             "dist/tools.d.ts#KnowledgeCheckpoint",
+            "dist/tools.d.ts#KnowledgeClaimKind",
             "dist/tools.d.ts#KnowledgeCommitment",
             "dist/tools.d.ts#KnowledgeEntity",
             "dist/tools.d.ts#KnowledgeEntityKind",
@@ -30277,18 +30499,20 @@
             "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
             "dist/tools.d.ts#EntityProfile": "interface EntityProfile {\n    readonly entity: KnowledgeEntity;\n    readonly facts: readonly KnowledgeFact[];\n    readonly openCommitments: readonly KnowledgeCommitment[];\n}",
             "dist/tools.d.ts#EntityRef": "type EntityRef = {\n    readonly id: string;\n} | {\n    readonly name: string;\n    readonly kind?: KnowledgeEntityKind;\n    readonly aliases?: readonly string[];\n};",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS": "KNOWLEDGE_CLAIM_KINDS: readonly [\n    \"fact\",\n    \"preference\",\n    \"decision\",\n    \"event\"\n]",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
             "dist/tools.d.ts#KnowledgeCheckpoint": "interface KnowledgeCheckpoint {\n    readonly commit: string;\n    readonly at: number;\n    readonly message: string;\n}",
+            "dist/tools.d.ts#KnowledgeClaimKind": "type KnowledgeClaimKind = (typeof KNOWLEDGE_CLAIM_KINDS)[number];",
             "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
             "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
             "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
-            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly claimKind?: KnowledgeClaimKind;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
             "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};",
             "dist/tools.d.ts#KnowledgeTimeline": "interface KnowledgeTimeline {\n    readonly entity: KnowledgeEntity;\n    readonly entries: readonly KnowledgeTimelineEntry[];\n}",
             "dist/tools.d.ts#KnowledgeTimelineEntry": "type KnowledgeTimelineEntry = {\n    readonly type: 'entity_created';\n    readonly at: number;\n    readonly entity: KnowledgeEntity;\n} | {\n    readonly type: 'fact_recorded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n} | {\n    readonly type: 'fact_superseded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n    readonly supersededBy: KnowledgeFact;\n} | {\n    readonly type: 'commitment_recorded';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n} | {\n    readonly type: 'commitment_completed';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n};",
             "dist/tools.d.ts#OpenCommitmentFilter": "interface OpenCommitmentFilter {\n    readonly entityId?: string;\n    readonly direction?: CommitmentDirection;\n}",
             "dist/tools.d.ts#RecordCommitmentInput": "interface RecordCommitmentInput {\n    readonly entity: EntityRef;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly source: KnowledgeSource;\n}",
-            "dist/tools.d.ts#RecordFactInput": "interface RecordFactInput {\n    readonly entity: EntityRef;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly supersedes?: string;\n}",
+            "dist/tools.d.ts#RecordFactInput": "interface RecordFactInput {\n    readonly entity: EntityRef;\n    readonly statement: string;\n    readonly claimKind?: KnowledgeClaimKind;\n    readonly source: KnowledgeSource;\n    readonly supersedes?: string;\n}",
             "dist/tools.d.ts#RecordedCommitment": "interface RecordedCommitment {\n    readonly entity: KnowledgeEntity;\n    readonly commitment: KnowledgeCommitment;\n    readonly entityCreated: boolean;\n}",
             "dist/tools.d.ts#RecordedFact": "interface RecordedFact {\n    readonly entity: KnowledgeEntity;\n    readonly fact: KnowledgeFact;\n    readonly entityCreated: boolean;\n}"
           }
@@ -30311,7 +30535,9 @@
           "references": [
             "dist/tools.d.ts#COMMITMENT_DIRECTIONS",
             "dist/tools.d.ts#CommitmentDirection",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeClaimKind",
             "dist/tools.d.ts#KnowledgeCommitment",
             "dist/tools.d.ts#KnowledgeEntity",
             "dist/tools.d.ts#KnowledgeEntityKind",
@@ -30322,11 +30548,13 @@
           "internals": {
             "dist/tools.d.ts#COMMITMENT_DIRECTIONS": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
             "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS": "KNOWLEDGE_CLAIM_KINDS: readonly [\n    \"fact\",\n    \"preference\",\n    \"decision\",\n    \"event\"\n]",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeClaimKind": "type KnowledgeClaimKind = (typeof KNOWLEDGE_CLAIM_KINDS)[number];",
             "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
             "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
             "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
-            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly claimKind?: KnowledgeClaimKind;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
             "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};",
             "dist/tools.d.ts#KnowledgeTimelineEntry": "type KnowledgeTimelineEntry = {\n    readonly type: 'entity_created';\n    readonly at: number;\n    readonly entity: KnowledgeEntity;\n} | {\n    readonly type: 'fact_recorded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n} | {\n    readonly type: 'fact_superseded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n    readonly supersededBy: KnowledgeFact;\n} | {\n    readonly type: 'commitment_recorded';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n} | {\n    readonly type: 'commitment_completed';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n};"
           }
@@ -30339,7 +30567,9 @@
           "references": [
             "dist/tools.d.ts#COMMITMENT_DIRECTIONS",
             "dist/tools.d.ts#CommitmentDirection",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeClaimKind",
             "dist/tools.d.ts#KnowledgeCommitment",
             "dist/tools.d.ts#KnowledgeEntity",
             "dist/tools.d.ts#KnowledgeEntityKind",
@@ -30349,11 +30579,13 @@
           "internals": {
             "dist/tools.d.ts#COMMITMENT_DIRECTIONS": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
             "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS": "KNOWLEDGE_CLAIM_KINDS: readonly [\n    \"fact\",\n    \"preference\",\n    \"decision\",\n    \"event\"\n]",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeClaimKind": "type KnowledgeClaimKind = (typeof KNOWLEDGE_CLAIM_KINDS)[number];",
             "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
             "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
             "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
-            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly claimKind?: KnowledgeClaimKind;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
             "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};"
           }
         },
@@ -30557,18 +30789,22 @@
         },
         "RecordFactInput": {
           "tier": "stable",
-          "declaration": "interface RecordFactInput {\n    readonly entity: EntityRef;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly supersedes?: string;\n}",
+          "declaration": "interface RecordFactInput {\n    readonly entity: EntityRef;\n    readonly statement: string;\n    readonly claimKind?: KnowledgeClaimKind;\n    readonly source: KnowledgeSource;\n    readonly supersedes?: string;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
             "dist/tools.d.ts#EntityRef",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeClaimKind",
             "dist/tools.d.ts#KnowledgeEntityKind",
             "dist/tools.d.ts#KnowledgeSource"
           ],
           "internals": {
             "dist/tools.d.ts#EntityRef": "type EntityRef = {\n    readonly id: string;\n} | {\n    readonly name: string;\n    readonly kind?: KnowledgeEntityKind;\n    readonly aliases?: readonly string[];\n};",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS": "KNOWLEDGE_CLAIM_KINDS: readonly [\n    \"fact\",\n    \"preference\",\n    \"decision\",\n    \"event\"\n]",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeClaimKind": "type KnowledgeClaimKind = (typeof KNOWLEDGE_CLAIM_KINDS)[number];",
             "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
             "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};"
           }
@@ -30603,17 +30839,21 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeClaimKind",
             "dist/tools.d.ts#KnowledgeEntity",
             "dist/tools.d.ts#KnowledgeEntityKind",
             "dist/tools.d.ts#KnowledgeFact",
             "dist/tools.d.ts#KnowledgeSource"
           ],
           "internals": {
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS": "KNOWLEDGE_CLAIM_KINDS: readonly [\n    \"fact\",\n    \"preference\",\n    \"decision\",\n    \"event\"\n]",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeClaimKind": "type KnowledgeClaimKind = (typeof KNOWLEDGE_CLAIM_KINDS)[number];",
             "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
             "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
-            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly claimKind?: KnowledgeClaimKind;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
             "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};"
           }
         },
@@ -31063,6 +31303,14 @@
           "references": [],
           "internals": {}
         },
+        "ScribeAdmission": {
+          "tier": "stable",
+          "declaration": "type ScribeAdmission = 'queued' | 'disabled' | 'budget_exhausted' | 'queue_full' | 'empty';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "SessionArtifactStore": {
           "tier": "stable",
           "declaration": "interface SessionArtifactStore {\n    write(id: string, content: string): Promise<string>;\n    read(id: string): Promise<string | undefined>;\n    has(id: string): Promise<boolean>;\n    list(): Promise<string[]>;\n    path(id: string): string;\n}",
@@ -31457,6 +31705,24 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "claimKindOf": {
+          "tier": "stable",
+          "declaration": "declare function claimKindOf(fact: Pick<KnowledgeFact, 'claimKind'>): KnowledgeClaimKind;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS",
+            "dist/tools.d.ts#KnowledgeClaimKind",
+            "dist/tools.d.ts#KnowledgeFact",
+            "dist/tools.d.ts#KnowledgeSource"
+          ],
+          "internals": {
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS": "KNOWLEDGE_CLAIM_KINDS: readonly [\n    \"fact\",\n    \"preference\",\n    \"decision\",\n    \"event\"\n]",
+            "dist/tools.d.ts#KnowledgeClaimKind": "type KnowledgeClaimKind = (typeof KNOWLEDGE_CLAIM_KINDS)[number];",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly claimKind?: KnowledgeClaimKind;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};"
+          }
         },
         "commandDenialReason": {
           "tier": "stable",
@@ -31872,8 +32138,10 @@
             "dist/tools.d.ts#ExtractionMessage",
             "dist/tools.d.ts#ExtractionSkip",
             "dist/tools.d.ts#ExtractionSkipReason",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
             "dist/tools.d.ts#KnowledgeCheckpoint",
+            "dist/tools.d.ts#KnowledgeClaimKind",
             "dist/tools.d.ts#KnowledgeCommitment",
             "dist/tools.d.ts#KnowledgeEntity",
             "dist/tools.d.ts#KnowledgeEntityKind",
@@ -31901,15 +32169,17 @@
             "dist/tools.d.ts#ExtractionMessage": "interface ExtractionMessage {\n    readonly role: 'user' | 'assistant';\n    readonly text: string;\n}",
             "dist/tools.d.ts#ExtractionSkip": "interface ExtractionSkip {\n    readonly kind: 'fact' | 'commitment';\n    readonly entity: string;\n    readonly text: string;\n    readonly reason: ExtractionSkipReason;\n    readonly detail?: string;\n}",
             "dist/tools.d.ts#ExtractionSkipReason": "type ExtractionSkipReason = 'unsupported' | 'duplicate' | 'unknown_replacement' | 'ambiguous_entity' | 'invalid';",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS": "KNOWLEDGE_CLAIM_KINDS: readonly [\n    \"fact\",\n    \"preference\",\n    \"decision\",\n    \"event\"\n]",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
             "dist/tools.d.ts#KnowledgeCheckpoint": "interface KnowledgeCheckpoint {\n    readonly commit: string;\n    readonly at: number;\n    readonly message: string;\n}",
+            "dist/tools.d.ts#KnowledgeClaimKind": "type KnowledgeClaimKind = (typeof KNOWLEDGE_CLAIM_KINDS)[number];",
             "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
             "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
             "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
             "dist/tools.d.ts#KnowledgeExtractionInput": "interface KnowledgeExtractionInput {\n    readonly conversationId: string;\n    readonly messages: readonly ExtractionMessage[];\n    readonly signal?: AbortSignal;\n}",
             "dist/tools.d.ts#KnowledgeExtractionResult": "interface KnowledgeExtractionResult {\n    readonly conversationId: string;\n    readonly facts: readonly KnowledgeFact[];\n    readonly commitments: readonly KnowledgeCommitment[];\n    readonly superseded: readonly {\n        readonly factId: string;\n        readonly by: string;\n    }[];\n    readonly skipped: readonly ExtractionSkip[];\n}",
             "dist/tools.d.ts#KnowledgeExtractor": "interface KnowledgeExtractor {\n    extract(input: KnowledgeExtractionInput): Promise<KnowledgeExtractionResult>;\n}",
-            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly claimKind?: KnowledgeClaimKind;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
             "dist/tools.d.ts#KnowledgeGenerate": "type KnowledgeGenerate = (prompt: string, schema: z.ZodType, signal?: AbortSignal) => Promise<unknown>;",
             "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};",
             "dist/tools.d.ts#KnowledgeStore": "interface KnowledgeStore {\n    entities(): KnowledgeEntity[];\n    entity(id: string): KnowledgeEntity | undefined;\n    findEntities(query: string, kind?: KnowledgeEntityKind): KnowledgeEntity[];\n    profile(entityId: string): EntityProfile;\n    openCommitments(filter?: OpenCommitmentFilter): KnowledgeCommitment[];\n    recordFact(input: RecordFactInput): Promise<RecordedFact>;\n    recordCommitment(input: RecordCommitmentInput): Promise<RecordedCommitment>;\n    completeCommitment(id: string, options?: {\n        readonly note?: string;\n    }): Promise<KnowledgeCommitment>;\n    timeline(entityId: string): KnowledgeTimeline;\n    restore(commit: string): Promise<KnowledgeCheckpoint | undefined>;\n}",
@@ -31917,9 +32187,53 @@
             "dist/tools.d.ts#KnowledgeTimelineEntry": "type KnowledgeTimelineEntry = {\n    readonly type: 'entity_created';\n    readonly at: number;\n    readonly entity: KnowledgeEntity;\n} | {\n    readonly type: 'fact_recorded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n} | {\n    readonly type: 'fact_superseded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n    readonly supersededBy: KnowledgeFact;\n} | {\n    readonly type: 'commitment_recorded';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n} | {\n    readonly type: 'commitment_completed';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n};",
             "dist/tools.d.ts#OpenCommitmentFilter": "interface OpenCommitmentFilter {\n    readonly entityId?: string;\n    readonly direction?: CommitmentDirection;\n}",
             "dist/tools.d.ts#RecordCommitmentInput": "interface RecordCommitmentInput {\n    readonly entity: EntityRef;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly source: KnowledgeSource;\n}",
-            "dist/tools.d.ts#RecordFactInput": "interface RecordFactInput {\n    readonly entity: EntityRef;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly supersedes?: string;\n}",
+            "dist/tools.d.ts#RecordFactInput": "interface RecordFactInput {\n    readonly entity: EntityRef;\n    readonly statement: string;\n    readonly claimKind?: KnowledgeClaimKind;\n    readonly source: KnowledgeSource;\n    readonly supersedes?: string;\n}",
             "dist/tools.d.ts#RecordedCommitment": "interface RecordedCommitment {\n    readonly entity: KnowledgeEntity;\n    readonly commitment: KnowledgeCommitment;\n    readonly entityCreated: boolean;\n}",
             "dist/tools.d.ts#RecordedFact": "interface RecordedFact {\n    readonly entity: KnowledgeEntity;\n    readonly fact: KnowledgeFact;\n    readonly entityCreated: boolean;\n}"
+          }
+        },
+        "createKnowledgeScribe": {
+          "tier": "stable",
+          "declaration": "declare function createKnowledgeScribe(options: CreateKnowledgeScribeOptions): KnowledgeScribe;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS",
+            "dist/tools.d.ts#CommitmentDirection",
+            "dist/tools.d.ts#CreateKnowledgeScribeOptions",
+            "dist/tools.d.ts#ExtractionMessage",
+            "dist/tools.d.ts#ExtractionSkip",
+            "dist/tools.d.ts#ExtractionSkipReason",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS",
+            "dist/tools.d.ts#KnowledgeClaimKind",
+            "dist/tools.d.ts#KnowledgeCommitment",
+            "dist/tools.d.ts#KnowledgeExtractionInput",
+            "dist/tools.d.ts#KnowledgeExtractionResult",
+            "dist/tools.d.ts#KnowledgeExtractor",
+            "dist/tools.d.ts#KnowledgeFact",
+            "dist/tools.d.ts#KnowledgeScribe",
+            "dist/tools.d.ts#KnowledgeScribeStatus",
+            "dist/tools.d.ts#KnowledgeSource",
+            "dist/tools.d.ts#ScribeAdmission"
+          ],
+          "internals": {
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
+            "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
+            "dist/tools.d.ts#CreateKnowledgeScribeOptions": "interface CreateKnowledgeScribeOptions {\n    readonly extractor: KnowledgeExtractor;\n    readonly enabled?: boolean;\n    readonly maxRunsPerDay?: number;\n    readonly maxCharsPerDay?: number;\n    readonly maxPending?: number;\n    readonly now?: () => number;\n    readonly onResult?: (result: KnowledgeExtractionResult) => void;\n    readonly onError?: (error: unknown, conversationId: string) => void;\n    readonly onRefused?: (reason: Exclude<ScribeAdmission, 'queued'>, conversationId: string) => void;\n}",
+            "dist/tools.d.ts#ExtractionMessage": "interface ExtractionMessage {\n    readonly role: 'user' | 'assistant';\n    readonly text: string;\n}",
+            "dist/tools.d.ts#ExtractionSkip": "interface ExtractionSkip {\n    readonly kind: 'fact' | 'commitment';\n    readonly entity: string;\n    readonly text: string;\n    readonly reason: ExtractionSkipReason;\n    readonly detail?: string;\n}",
+            "dist/tools.d.ts#ExtractionSkipReason": "type ExtractionSkipReason = 'unsupported' | 'duplicate' | 'unknown_replacement' | 'ambiguous_entity' | 'invalid';",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS": "KNOWLEDGE_CLAIM_KINDS: readonly [\n    \"fact\",\n    \"preference\",\n    \"decision\",\n    \"event\"\n]",
+            "dist/tools.d.ts#KnowledgeClaimKind": "type KnowledgeClaimKind = (typeof KNOWLEDGE_CLAIM_KINDS)[number];",
+            "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
+            "dist/tools.d.ts#KnowledgeExtractionInput": "interface KnowledgeExtractionInput {\n    readonly conversationId: string;\n    readonly messages: readonly ExtractionMessage[];\n    readonly signal?: AbortSignal;\n}",
+            "dist/tools.d.ts#KnowledgeExtractionResult": "interface KnowledgeExtractionResult {\n    readonly conversationId: string;\n    readonly facts: readonly KnowledgeFact[];\n    readonly commitments: readonly KnowledgeCommitment[];\n    readonly superseded: readonly {\n        readonly factId: string;\n        readonly by: string;\n    }[];\n    readonly skipped: readonly ExtractionSkip[];\n}",
+            "dist/tools.d.ts#KnowledgeExtractor": "interface KnowledgeExtractor {\n    extract(input: KnowledgeExtractionInput): Promise<KnowledgeExtractionResult>;\n}",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly claimKind?: KnowledgeClaimKind;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeScribe": "interface KnowledgeScribe {\n    observe(input: KnowledgeExtractionInput): ScribeAdmission;\n    setEnabled(enabled: boolean): void;\n    status(): KnowledgeScribeStatus;\n    idle(): Promise<void>;\n}",
+            "dist/tools.d.ts#KnowledgeScribeStatus": "interface KnowledgeScribeStatus {\n    readonly enabled: boolean;\n    readonly day: string;\n    readonly runsToday: number;\n    readonly maxRunsPerDay: number;\n    readonly charsToday: number;\n    readonly maxCharsPerDay: number;\n    readonly pending: number;\n    readonly maxPending: number;\n    readonly totals: {\n        readonly extracted: number;\n        readonly failed: number;\n        readonly facts: number;\n        readonly commitments: number;\n        readonly refused: Readonly<Record<Exclude<ScribeAdmission, 'queued'>, number>>;\n    };\n    readonly lastRunAt?: number;\n    readonly lastError?: string;\n}",
+            "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};",
+            "dist/tools.d.ts#ScribeAdmission": "type ScribeAdmission = 'queued' | 'disabled' | 'budget_exhausted' | 'queue_full' | 'empty';"
           }
         },
         "createKnowledgeStore": {
@@ -31933,9 +32247,11 @@
             "dist/tools.d.ts#CreateKnowledgeStoreOptions",
             "dist/tools.d.ts#EntityProfile",
             "dist/tools.d.ts#EntityRef",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
             "dist/tools.d.ts#KnowledgeCheckpoint",
             "dist/tools.d.ts#KnowledgeCheckpoints",
+            "dist/tools.d.ts#KnowledgeClaimKind",
             "dist/tools.d.ts#KnowledgeCommitment",
             "dist/tools.d.ts#KnowledgeEntity",
             "dist/tools.d.ts#KnowledgeEntityKind",
@@ -31953,23 +32269,25 @@
           "internals": {
             "dist/tools.d.ts#COMMITMENT_DIRECTIONS": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
             "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
-            "dist/tools.d.ts#CreateKnowledgeStoreOptions": "interface CreateKnowledgeStoreOptions {\n    readonly now?: () => number;\n    readonly checkpoints?: {\n        readonly history: KnowledgeCheckpoints;\n        readonly onError: (error: unknown) => void;\n    };\n}",
+            "dist/tools.d.ts#CreateKnowledgeStoreOptions": "interface CreateKnowledgeStoreOptions {\n    readonly now?: () => number;\n    readonly checkpoints?: {\n        readonly history: KnowledgeCheckpoints;\n        readonly onError: (error: unknown) => void;\n    };\n    readonly vault?: {\n        readonly onError: (error: unknown) => void;\n    };\n}",
             "dist/tools.d.ts#EntityProfile": "interface EntityProfile {\n    readonly entity: KnowledgeEntity;\n    readonly facts: readonly KnowledgeFact[];\n    readonly openCommitments: readonly KnowledgeCommitment[];\n}",
             "dist/tools.d.ts#EntityRef": "type EntityRef = {\n    readonly id: string;\n} | {\n    readonly name: string;\n    readonly kind?: KnowledgeEntityKind;\n    readonly aliases?: readonly string[];\n};",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS": "KNOWLEDGE_CLAIM_KINDS: readonly [\n    \"fact\",\n    \"preference\",\n    \"decision\",\n    \"event\"\n]",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
             "dist/tools.d.ts#KnowledgeCheckpoint": "interface KnowledgeCheckpoint {\n    readonly commit: string;\n    readonly at: number;\n    readonly message: string;\n}",
             "dist/tools.d.ts#KnowledgeCheckpoints": "interface KnowledgeCheckpoints {\n    readonly file: string;\n    commit(message: string): Promise<KnowledgeCheckpoint | undefined>;\n    list(limit?: number): Promise<KnowledgeCheckpoint[]>;\n    read(commit: string): Promise<string>;\n}",
+            "dist/tools.d.ts#KnowledgeClaimKind": "type KnowledgeClaimKind = (typeof KNOWLEDGE_CLAIM_KINDS)[number];",
             "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
             "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
             "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
-            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly claimKind?: KnowledgeClaimKind;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
             "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};",
             "dist/tools.d.ts#KnowledgeStore": "interface KnowledgeStore {\n    entities(): KnowledgeEntity[];\n    entity(id: string): KnowledgeEntity | undefined;\n    findEntities(query: string, kind?: KnowledgeEntityKind): KnowledgeEntity[];\n    profile(entityId: string): EntityProfile;\n    openCommitments(filter?: OpenCommitmentFilter): KnowledgeCommitment[];\n    recordFact(input: RecordFactInput): Promise<RecordedFact>;\n    recordCommitment(input: RecordCommitmentInput): Promise<RecordedCommitment>;\n    completeCommitment(id: string, options?: {\n        readonly note?: string;\n    }): Promise<KnowledgeCommitment>;\n    timeline(entityId: string): KnowledgeTimeline;\n    restore(commit: string): Promise<KnowledgeCheckpoint | undefined>;\n}",
             "dist/tools.d.ts#KnowledgeTimeline": "interface KnowledgeTimeline {\n    readonly entity: KnowledgeEntity;\n    readonly entries: readonly KnowledgeTimelineEntry[];\n}",
             "dist/tools.d.ts#KnowledgeTimelineEntry": "type KnowledgeTimelineEntry = {\n    readonly type: 'entity_created';\n    readonly at: number;\n    readonly entity: KnowledgeEntity;\n} | {\n    readonly type: 'fact_recorded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n} | {\n    readonly type: 'fact_superseded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n    readonly supersededBy: KnowledgeFact;\n} | {\n    readonly type: 'commitment_recorded';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n} | {\n    readonly type: 'commitment_completed';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n};",
             "dist/tools.d.ts#OpenCommitmentFilter": "interface OpenCommitmentFilter {\n    readonly entityId?: string;\n    readonly direction?: CommitmentDirection;\n}",
             "dist/tools.d.ts#RecordCommitmentInput": "interface RecordCommitmentInput {\n    readonly entity: EntityRef;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly source: KnowledgeSource;\n}",
-            "dist/tools.d.ts#RecordFactInput": "interface RecordFactInput {\n    readonly entity: EntityRef;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly supersedes?: string;\n}",
+            "dist/tools.d.ts#RecordFactInput": "interface RecordFactInput {\n    readonly entity: EntityRef;\n    readonly statement: string;\n    readonly claimKind?: KnowledgeClaimKind;\n    readonly source: KnowledgeSource;\n    readonly supersedes?: string;\n}",
             "dist/tools.d.ts#RecordedCommitment": "interface RecordedCommitment {\n    readonly entity: KnowledgeEntity;\n    readonly commitment: KnowledgeCommitment;\n    readonly entityCreated: boolean;\n}",
             "dist/tools.d.ts#RecordedFact": "interface RecordedFact {\n    readonly entity: KnowledgeEntity;\n    readonly fact: KnowledgeFact;\n    readonly entityCreated: boolean;\n}"
           }
@@ -31985,8 +32303,10 @@
             "dist/tools.d.ts#CreateKnowledgeToolsOptions",
             "dist/tools.d.ts#EntityProfile",
             "dist/tools.d.ts#EntityRef",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
             "dist/tools.d.ts#KnowledgeCheckpoint",
+            "dist/tools.d.ts#KnowledgeClaimKind",
             "dist/tools.d.ts#KnowledgeCommitment",
             "dist/tools.d.ts#KnowledgeEntity",
             "dist/tools.d.ts#KnowledgeEntityKind",
@@ -32008,12 +32328,14 @@
             "dist/tools.d.ts#CreateKnowledgeToolsOptions": "interface CreateKnowledgeToolsOptions {\n    readonly store: KnowledgeStore;\n    readonly conversationId?: (ctx: KnowledgeToolContext | undefined) => string | undefined;\n    readonly maxLookupResults?: number;\n}",
             "dist/tools.d.ts#EntityProfile": "interface EntityProfile {\n    readonly entity: KnowledgeEntity;\n    readonly facts: readonly KnowledgeFact[];\n    readonly openCommitments: readonly KnowledgeCommitment[];\n}",
             "dist/tools.d.ts#EntityRef": "type EntityRef = {\n    readonly id: string;\n} | {\n    readonly name: string;\n    readonly kind?: KnowledgeEntityKind;\n    readonly aliases?: readonly string[];\n};",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS": "KNOWLEDGE_CLAIM_KINDS: readonly [\n    \"fact\",\n    \"preference\",\n    \"decision\",\n    \"event\"\n]",
             "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
             "dist/tools.d.ts#KnowledgeCheckpoint": "interface KnowledgeCheckpoint {\n    readonly commit: string;\n    readonly at: number;\n    readonly message: string;\n}",
+            "dist/tools.d.ts#KnowledgeClaimKind": "type KnowledgeClaimKind = (typeof KNOWLEDGE_CLAIM_KINDS)[number];",
             "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
             "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
             "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
-            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly claimKind?: KnowledgeClaimKind;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
             "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};",
             "dist/tools.d.ts#KnowledgeStore": "interface KnowledgeStore {\n    entities(): KnowledgeEntity[];\n    entity(id: string): KnowledgeEntity | undefined;\n    findEntities(query: string, kind?: KnowledgeEntityKind): KnowledgeEntity[];\n    profile(entityId: string): EntityProfile;\n    openCommitments(filter?: OpenCommitmentFilter): KnowledgeCommitment[];\n    recordFact(input: RecordFactInput): Promise<RecordedFact>;\n    recordCommitment(input: RecordCommitmentInput): Promise<RecordedCommitment>;\n    completeCommitment(id: string, options?: {\n        readonly note?: string;\n    }): Promise<KnowledgeCommitment>;\n    timeline(entityId: string): KnowledgeTimeline;\n    restore(commit: string): Promise<KnowledgeCheckpoint | undefined>;\n}",
             "dist/tools.d.ts#KnowledgeTimeline": "interface KnowledgeTimeline {\n    readonly entity: KnowledgeEntity;\n    readonly entries: readonly KnowledgeTimelineEntry[];\n}",
@@ -32021,7 +32343,7 @@
             "dist/tools.d.ts#KnowledgeToolContext": "interface KnowledgeToolContext {\n    readonly threadId?: string;\n}",
             "dist/tools.d.ts#OpenCommitmentFilter": "interface OpenCommitmentFilter {\n    readonly entityId?: string;\n    readonly direction?: CommitmentDirection;\n}",
             "dist/tools.d.ts#RecordCommitmentInput": "interface RecordCommitmentInput {\n    readonly entity: EntityRef;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly source: KnowledgeSource;\n}",
-            "dist/tools.d.ts#RecordFactInput": "interface RecordFactInput {\n    readonly entity: EntityRef;\n    readonly statement: string;\n    readonly source: KnowledgeSource;\n    readonly supersedes?: string;\n}",
+            "dist/tools.d.ts#RecordFactInput": "interface RecordFactInput {\n    readonly entity: EntityRef;\n    readonly statement: string;\n    readonly claimKind?: KnowledgeClaimKind;\n    readonly source: KnowledgeSource;\n    readonly supersedes?: string;\n}",
             "dist/tools.d.ts#RecordedCommitment": "interface RecordedCommitment {\n    readonly entity: KnowledgeEntity;\n    readonly commitment: KnowledgeCommitment;\n    readonly entityCreated: boolean;\n}",
             "dist/tools.d.ts#RecordedFact": "interface RecordedFact {\n    readonly entity: KnowledgeEntity;\n    readonly fact: KnowledgeFact;\n    readonly entityCreated: boolean;\n}"
           }
@@ -32583,6 +32905,90 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "knowledgeRoutes": {
+          "tier": "stable",
+          "declaration": "declare function knowledgeRoutes(options: KnowledgeRoutesOptions): KnowledgeRouteHandler;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS",
+            "dist/tools.d.ts#CommitmentDirection",
+            "dist/tools.d.ts#EntityProfile",
+            "dist/tools.d.ts#EntityRef",
+            "dist/tools.d.ts#ExtractionMessage",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeCheckpoint",
+            "dist/tools.d.ts#KnowledgeCheckpoints",
+            "dist/tools.d.ts#KnowledgeClaimKind",
+            "dist/tools.d.ts#KnowledgeCommitment",
+            "dist/tools.d.ts#KnowledgeEntity",
+            "dist/tools.d.ts#KnowledgeEntityKind",
+            "dist/tools.d.ts#KnowledgeExtractionInput",
+            "dist/tools.d.ts#KnowledgeFact",
+            "dist/tools.d.ts#KnowledgeRouteHandler",
+            "dist/tools.d.ts#KnowledgeRoutesOptions",
+            "dist/tools.d.ts#KnowledgeScribe",
+            "dist/tools.d.ts#KnowledgeScribeStatus",
+            "dist/tools.d.ts#KnowledgeSource",
+            "dist/tools.d.ts#KnowledgeStore",
+            "dist/tools.d.ts#KnowledgeTimeline",
+            "dist/tools.d.ts#KnowledgeTimelineEntry",
+            "dist/tools.d.ts#OpenCommitmentFilter",
+            "dist/tools.d.ts#RecordCommitmentInput",
+            "dist/tools.d.ts#RecordFactInput",
+            "dist/tools.d.ts#RecordedCommitment",
+            "dist/tools.d.ts#RecordedFact",
+            "dist/tools.d.ts#ScribeAdmission"
+          ],
+          "internals": {
+            "dist/tools.d.ts#COMMITMENT_DIRECTIONS": "COMMITMENT_DIRECTIONS: readonly [\n    \"owed-by-owner\",\n    \"owed-to-owner\"\n]",
+            "dist/tools.d.ts#CommitmentDirection": "type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];",
+            "dist/tools.d.ts#EntityProfile": "interface EntityProfile {\n    readonly entity: KnowledgeEntity;\n    readonly facts: readonly KnowledgeFact[];\n    readonly openCommitments: readonly KnowledgeCommitment[];\n}",
+            "dist/tools.d.ts#EntityRef": "type EntityRef = {\n    readonly id: string;\n} | {\n    readonly name: string;\n    readonly kind?: KnowledgeEntityKind;\n    readonly aliases?: readonly string[];\n};",
+            "dist/tools.d.ts#ExtractionMessage": "interface ExtractionMessage {\n    readonly role: 'user' | 'assistant';\n    readonly text: string;\n}",
+            "dist/tools.d.ts#KNOWLEDGE_CLAIM_KINDS": "KNOWLEDGE_CLAIM_KINDS: readonly [\n    \"fact\",\n    \"preference\",\n    \"decision\",\n    \"event\"\n]",
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeCheckpoint": "interface KnowledgeCheckpoint {\n    readonly commit: string;\n    readonly at: number;\n    readonly message: string;\n}",
+            "dist/tools.d.ts#KnowledgeCheckpoints": "interface KnowledgeCheckpoints {\n    readonly file: string;\n    commit(message: string): Promise<KnowledgeCheckpoint | undefined>;\n    list(limit?: number): Promise<KnowledgeCheckpoint[]>;\n    read(commit: string): Promise<string>;\n}",
+            "dist/tools.d.ts#KnowledgeClaimKind": "type KnowledgeClaimKind = (typeof KNOWLEDGE_CLAIM_KINDS)[number];",
+            "dist/tools.d.ts#KnowledgeCommitment": "interface KnowledgeCommitment {\n    readonly id: string;\n    readonly entityId: string;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly status: 'open' | 'done';\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly completedAt?: number;\n    readonly completionNote?: string;\n}",
+            "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
+            "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];",
+            "dist/tools.d.ts#KnowledgeExtractionInput": "interface KnowledgeExtractionInput {\n    readonly conversationId: string;\n    readonly messages: readonly ExtractionMessage[];\n    readonly signal?: AbortSignal;\n}",
+            "dist/tools.d.ts#KnowledgeFact": "interface KnowledgeFact {\n    readonly id: string;\n    readonly entityId: string;\n    readonly statement: string;\n    readonly claimKind?: KnowledgeClaimKind;\n    readonly source: KnowledgeSource;\n    readonly recordedAt: number;\n    readonly supersededBy?: string;\n    readonly supersededAt?: number;\n}",
+            "dist/tools.d.ts#KnowledgeRouteHandler": "type KnowledgeRouteHandler = (request: Request) => Promise<Response | undefined>;",
+            "dist/tools.d.ts#KnowledgeRoutesOptions": "interface KnowledgeRoutesOptions {\n    readonly store: KnowledgeStore;\n    readonly path: string;\n    readonly authorize: (request: Request) => boolean;\n    readonly authorizeChange?: (request: Request) => boolean;\n    readonly checkpoints?: KnowledgeCheckpoints;\n    readonly scribe?: KnowledgeScribe;\n}",
+            "dist/tools.d.ts#KnowledgeScribe": "interface KnowledgeScribe {\n    observe(input: KnowledgeExtractionInput): ScribeAdmission;\n    setEnabled(enabled: boolean): void;\n    status(): KnowledgeScribeStatus;\n    idle(): Promise<void>;\n}",
+            "dist/tools.d.ts#KnowledgeScribeStatus": "interface KnowledgeScribeStatus {\n    readonly enabled: boolean;\n    readonly day: string;\n    readonly runsToday: number;\n    readonly maxRunsPerDay: number;\n    readonly charsToday: number;\n    readonly maxCharsPerDay: number;\n    readonly pending: number;\n    readonly maxPending: number;\n    readonly totals: {\n        readonly extracted: number;\n        readonly failed: number;\n        readonly facts: number;\n        readonly commitments: number;\n        readonly refused: Readonly<Record<Exclude<ScribeAdmission, 'queued'>, number>>;\n    };\n    readonly lastRunAt?: number;\n    readonly lastError?: string;\n}",
+            "dist/tools.d.ts#KnowledgeSource": "type KnowledgeSource = {\n    readonly kind: 'conversation';\n    readonly conversationId: string;\n    readonly excerpt?: string;\n} | {\n    readonly kind: 'url';\n    readonly url: string;\n    readonly title?: string;\n    readonly excerpt?: string;\n};",
+            "dist/tools.d.ts#KnowledgeStore": "interface KnowledgeStore {\n    entities(): KnowledgeEntity[];\n    entity(id: string): KnowledgeEntity | undefined;\n    findEntities(query: string, kind?: KnowledgeEntityKind): KnowledgeEntity[];\n    profile(entityId: string): EntityProfile;\n    openCommitments(filter?: OpenCommitmentFilter): KnowledgeCommitment[];\n    recordFact(input: RecordFactInput): Promise<RecordedFact>;\n    recordCommitment(input: RecordCommitmentInput): Promise<RecordedCommitment>;\n    completeCommitment(id: string, options?: {\n        readonly note?: string;\n    }): Promise<KnowledgeCommitment>;\n    timeline(entityId: string): KnowledgeTimeline;\n    restore(commit: string): Promise<KnowledgeCheckpoint | undefined>;\n}",
+            "dist/tools.d.ts#KnowledgeTimeline": "interface KnowledgeTimeline {\n    readonly entity: KnowledgeEntity;\n    readonly entries: readonly KnowledgeTimelineEntry[];\n}",
+            "dist/tools.d.ts#KnowledgeTimelineEntry": "type KnowledgeTimelineEntry = {\n    readonly type: 'entity_created';\n    readonly at: number;\n    readonly entity: KnowledgeEntity;\n} | {\n    readonly type: 'fact_recorded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n} | {\n    readonly type: 'fact_superseded';\n    readonly at: number;\n    readonly fact: KnowledgeFact;\n    readonly supersededBy: KnowledgeFact;\n} | {\n    readonly type: 'commitment_recorded';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n} | {\n    readonly type: 'commitment_completed';\n    readonly at: number;\n    readonly commitment: KnowledgeCommitment;\n};",
+            "dist/tools.d.ts#OpenCommitmentFilter": "interface OpenCommitmentFilter {\n    readonly entityId?: string;\n    readonly direction?: CommitmentDirection;\n}",
+            "dist/tools.d.ts#RecordCommitmentInput": "interface RecordCommitmentInput {\n    readonly entity: EntityRef;\n    readonly direction: CommitmentDirection;\n    readonly description: string;\n    readonly dueDate?: string;\n    readonly source: KnowledgeSource;\n}",
+            "dist/tools.d.ts#RecordFactInput": "interface RecordFactInput {\n    readonly entity: EntityRef;\n    readonly statement: string;\n    readonly claimKind?: KnowledgeClaimKind;\n    readonly source: KnowledgeSource;\n    readonly supersedes?: string;\n}",
+            "dist/tools.d.ts#RecordedCommitment": "interface RecordedCommitment {\n    readonly entity: KnowledgeEntity;\n    readonly commitment: KnowledgeCommitment;\n    readonly entityCreated: boolean;\n}",
+            "dist/tools.d.ts#RecordedFact": "interface RecordedFact {\n    readonly entity: KnowledgeEntity;\n    readonly fact: KnowledgeFact;\n    readonly entityCreated: boolean;\n}",
+            "dist/tools.d.ts#ScribeAdmission": "type ScribeAdmission = 'queued' | 'disabled' | 'budget_exhausted' | 'queue_full' | 'empty';"
+          }
+        },
+        "knowledgeVaultPath": {
+          "tier": "stable",
+          "declaration": "declare function knowledgeVaultPath(entity: Pick<KnowledgeEntity, 'id' | 'kind' | 'name'>): string;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS",
+            "dist/tools.d.ts#KnowledgeEntity",
+            "dist/tools.d.ts#KnowledgeEntityKind"
+          ],
+          "internals": {
+            "dist/tools.d.ts#KNOWLEDGE_ENTITY_KINDS": "KNOWLEDGE_ENTITY_KINDS: readonly [\n    \"person\",\n    \"organization\",\n    \"project\",\n    \"place\",\n    \"other\"\n]",
+            "dist/tools.d.ts#KnowledgeEntity": "interface KnowledgeEntity {\n    readonly id: string;\n    readonly kind: KnowledgeEntityKind;\n    readonly name: string;\n    readonly aliases: readonly string[];\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}",
+            "dist/tools.d.ts#KnowledgeEntityKind": "type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number];"
+          }
         },
         "learnPrompt": {
           "tier": "stable",

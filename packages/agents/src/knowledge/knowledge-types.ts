@@ -23,6 +23,14 @@ export const KNOWLEDGE_ENTITY_KINDS = [
 export type KnowledgeEntityKind = (typeof KNOWLEDGE_ENTITY_KINDS)[number]
 
 /**
+ * What a claim about an entity is: `fact` (a role, an employer, a place, a relationship),
+ * `preference` (what someone likes or wants), `decision` (a choice that was made, such as a tool or
+ * a vendor) or `event` (something that happened).
+ */
+export const KNOWLEDGE_CLAIM_KINDS = ['fact', 'preference', 'decision', 'event'] as const
+export type KnowledgeClaimKind = (typeof KNOWLEDGE_CLAIM_KINDS)[number]
+
+/**
  * Where a record came from. `excerpt` is the words it was taken from, as they were said or written,
  * so a person can check the record against its origin.
  */
@@ -55,12 +63,22 @@ export interface KnowledgeFact {
   readonly id: string
   readonly entityId: string
   readonly statement: string
+  /**
+   * What kind of claim the statement is. The store writes it on every new record; a record written
+   * before claim kinds existed has none and is a `fact` (read it with {@link claimKindOf}).
+   */
+  readonly claimKind?: KnowledgeClaimKind
   readonly source: KnowledgeSource
   /** Epoch milliseconds: when the fact was recorded. */
   readonly recordedAt: number
   /** The fact that replaced this one; absent while it is current. */
   readonly supersededBy?: string
   readonly supersededAt?: number
+}
+
+/** The kind of claim `fact` is: its `claimKind`, or `fact` for a record written before claim kinds existed. */
+export function claimKindOf(fact: Pick<KnowledgeFact, 'claimKind'>): KnowledgeClaimKind {
+  return fact.claimKind ?? 'fact'
 }
 
 /** `owed-by-owner`: the owner promised the entity something. `owed-to-owner`: the entity promised the owner. */
