@@ -27,23 +27,37 @@ function job(id: string): ScheduledJob {
   }
 }
 
+/**
+ * A pool whose `query` stands in for the table. The migrations run on a checked-out connection, whose
+ * statements go to `migrationCalls`, and whose ledger reads as empty (a fresh database).
+ */
 function fakePool(rows: { id: string; job: unknown }[] = []) {
   const calls: { sql: string; params?: readonly unknown[] }[] = []
+  const migrationCalls: string[] = []
   const state = { fail: undefined as Error | undefined }
   const pool: SqlPool = {
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- mirrors SqlPool
     query: async <R>(sql: string, params?: readonly unknown[]) => {
       calls.push({ sql, params })
       if (state.fail !== undefined && /^(INSERT|DELETE)/.test(sql)) throw state.fail
-      return { rows: (sql.startsWith('SELECT') ? rows : []) as R[] }
+      return { rows: (sql.startsWith('SELECT id, job') ? rows : []) as R[] }
     },
+    connect: () =>
+      Promise.resolve({
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- mirrors SqlPool
+        query: async <R>(sql: string) => {
+          migrationCalls.push(sql)
+          return { rows: [] as R[] }
+        },
+        release: () => undefined,
+      }),
   }
-  return { pool, calls, state }
+  return { pool, calls, migrationCalls, state }
 }
 
 describe('createPostgresJobStore', () => {
   it('loads rows and writes through', async () => {
-    const { pool, calls } = fakePool([{ id: 'a', job: job('a') }])
+    const { pool, migrationCalls } = fakePool([{ id: 'a', job: job('a') }])
     const store = await createPostgresJobStore(pool)
     expect(store.get('a')).toEqual(job('a'))
     await store.put(job('b'))
@@ -52,7 +66,11 @@ describe('createPostgresJobStore', () => {
     expect(store.get('b')?.previousOutput).toBe('out')
     expect(await store.setPreviousOutput('zz', 'x')).toBe(false)
     expect(await store.remove('b')).toBe(true)
-    expect(calls.some((c) => c.sql.startsWith('CREATE TABLE IF NOT EXISTS'))).toBe(true)
+    expect(
+      migrationCalls.some((sql) =>
+        sql.startsWith('CREATE TABLE IF NOT EXISTS "loopzero_schedule_jobs"'),
+      ),
+    ).toBe(true)
   })
 
   it('a malformed row is refused with ScheduleStoreError naming the table and job id', async () => {
@@ -85,7 +103,7 @@ describe('createPostgresJobStore', () => {
 
   it('an invalid table name is refused', async () => {
     const { pool } = fakePool()
-    for (const table of ['Jobs', '1x', 'a;drop', '', 'a'.repeat(64)]) {
+    for (const table of ['Jobs', '1x', 'a;drop', '', 'a'.repeat(53)]) {
       await expect(createPostgresJobStore(pool, { table })).rejects.toBeInstanceOf(
         ScheduleStoreError,
       )
@@ -94,7 +112,10 @@ describe('createPostgresJobStore', () => {
 
   it('keeps the original error as cause when the database is unreachable', async () => {
     const cause = new Error('ECONNREFUSED')
-    const pool: SqlPool = { query: () => Promise.reject(cause) }
+    const pool: SqlPool = {
+      query: () => Promise.reject(cause),
+      connect: () => Promise.reject(cause),
+    }
     const error = await createPostgresJobStore(pool).catch((e: unknown) => e)
     expect(error).toBeInstanceOf(ScheduleStoreError)
     expect((error as Error).cause).toBe(cause)
@@ -107,6 +128,7 @@ describe('createPostgresJobStore', () => {
         if (params?.[0] === 'first') await new Promise((r) => setTimeout(r, 20))
         return pool.query(sql, params)
       },
+      connect: () => pool.connect(),
     }
     const store = await createPostgresJobStore(slow)
     await Promise.all([store.put(job('first')), store.put(job('second'))])
@@ -128,13 +150,16 @@ describe('createPostgresJobStore', () => {
 
 describe('reserved-word table names', () => {
   it('quotes the table in every statement', async () => {
-    const { pool, calls } = fakePool()
+    const { pool, calls, migrationCalls } = fakePool()
     const store = await createPostgresJobStore(pool, { table: 'user' })
     await store.put(job('a'))
     await store.setPreviousOutput('a', 'x')
     await store.remove('a')
-    expect(calls.length).toBeGreaterThanOrEqual(5)
+    expect(calls.length).toBeGreaterThanOrEqual(4)
     for (const c of calls) expect(c.sql).toContain('"user"')
+    expect(migrationCalls.some((sql) => sql.startsWith('CREATE TABLE IF NOT EXISTS "user" '))).toBe(
+      true,
+    )
     for (const c of calls) expect(c.sql).not.toMatch(/(FROM|INTO|EXISTS|UPDATE) user\b/)
   })
 })

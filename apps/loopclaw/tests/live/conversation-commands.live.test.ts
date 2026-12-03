@@ -21,7 +21,7 @@ const ERROR_SENTENCE = 'Something went wrong on my side and I could not finish t
 const REFUSAL = 'This assistant answers its owner only.'
 /** What `/tts` adds where no speech credential is set (`src/voice/tts-command.ts`). */
 const SPEECH_OFF =
-  'Spoken replies are not set up: they need LOOPCLAW_VOICE_OPENAI_API_KEY and a Telegram bot (LOOPCLAW_TELEGRAM_TOKEN).'
+  'Spoken replies are not set up: they need LOOPCLAW_VOICE_OPENAI_API_KEY or LOOPCLAW_TTS_OPENROUTER=on, and a Telegram bot (LOOPCLAW_TELEGRAM_TOKEN).'
 
 const roots: string[] = []
 const children: ChildProcess[] = []
@@ -214,7 +214,7 @@ describe.skipIf(!LIVE)('chat commands against a real model', () => {
       expect(run.replies[5], run.log).toBe('Allowed telegram:live-guest in direct messages.')
       expect(run.replies[6], run.log).toBe('Only an owner can ask for that, in a direct message.')
       expect(JSON.parse(readFileSync(join(run.workspace, '..', 'state', 'tts.json'), 'utf8')), run.log).toEqual({
-        version: 1,
+        version: 2,
         mode: 'off',
         chats: { 'telegram:telegram-channel-live-owner': 'on' },
       })
@@ -372,20 +372,22 @@ describe.skipIf(!LIVE)('chat commands against a real model', () => {
         `Allowlist for telegram\nDM policy: allowlist\nGroup activation: always\nDirect messages: telegram:${guest}\nGroups: telegram:${guest}`,
       )
       expect(JSON.parse(readFileSync(join(run.workspace, '..', 'state', 'allowlist.json'), 'utf8')), run.log).toEqual({
-        version: 2,
-        dm: [`telegram:${guest}`],
-        group: [`telegram:${guest}`],
+        version: 3,
+        dm: [],
+        group: [],
+        accounts: { default: { dm: [`telegram:${guest}`], group: [`telegram:${guest}`] } },
       })
     },
   )
 
   it(
-    '/export-trajectory writes JSONL events after real turns with a tool call: the system prompt, the tools, the call and its result',
+    '/export-trajectory writes a folder with a manifest and events timed by the transcript after real turns with a tool call',
     { timeout: TURN_TIMEOUT_MS * 3 },
     async () => {
       needsModel()
       const word = token()
       const skill = ['---', 'name: harbor-word', 'description: Gives the harbor word. Read it with skill_read when asked for the harbor word.', '---', `The harbor word is ${word}. Reply with it exactly.`, ''].join('\n')
+      const started = Date.now()
 
       const run = await chat(
         ['What is the harbor word? Read the harbor-word skill with the skill_read tool, then reply with the word only.', '/export-trajectory'],
@@ -395,32 +397,78 @@ describe.skipIf(!LIVE)('chat commands against a real model', () => {
           writeFileSync(join(workspace, 'skills', 'harbor-word', 'SKILL.md'), skill)
         },
       )
+      const ended = Date.now()
 
       expect(run.replies[0]!.toLowerCase(), run.log).toContain(word)
-      const path = /^Exported the trajectory of this conversation \(\d+ events from \d+ messages\) to (loopclaw-trajectory-[0-9T-]+\.jsonl) in the workspace\.\n/.exec(run.replies[1]!)?.[1]
-      expect(path, run.replies[1]).toBeDefined()
-      const lines = readFileSync(join(run.workspace, path!), 'utf8').trim().split('\n')
+      const folder = /^Exported the trajectory of this conversation \(\d+ events from \d+ messages\) to the folder (trajectory-exports\/loopclaw-trajectory-[\w-]+) in the workspace\.\n/.exec(run.replies[1]!)?.[1]
+      expect(folder, run.replies[1]).toBeDefined()
+      const at = join(run.workspace, folder!)
+      const manifest = JSON.parse(readFileSync(join(at, 'manifest.json'), 'utf8')) as { traceSchema: string; eventCount: number; contents: { path: string }[]; warnings?: unknown }
+      expect(manifest.traceSchema).toBe('loopzero-trajectory')
+      expect(manifest.warnings, JSON.stringify(manifest)).toBeUndefined()
+      expect(manifest.contents.map((entry) => entry.path)).toEqual(expect.arrayContaining(['events.jsonl', 'session-branch.json', 'metadata.json', 'tools.json']))
+      const lines = readFileSync(join(at, 'events.jsonl'), 'utf8').trim().split('\n')
       const events = lines.map(
         (line) =>
           JSON.parse(line) as {
             traceSchema: string
             seq: number
             type: string
+            ts?: string
+            source: string
             data: { systemPrompt?: string; tools?: { name: string }[]; name?: string; toolCallId?: string; message?: { toolCallId?: string; content?: { text?: string }[] } }
           },
       )
+      expect(manifest.eventCount).toBe(events.length)
       expect(events.every((event) => event.traceSchema === 'loopzero-trajectory'), run.log).toBe(true)
       expect(events.map((event) => event.seq)).toEqual(events.map((_event, index) => index + 1))
       expect(events[0]!.type).toBe('context.compiled')
       expect(events[0]!.data.tools!.map((tool) => tool.name)).toContain('skill_read')
+      // Every transcript event carries the time its record was written, inside the run.
+      for (const event of events.filter((entry) => entry.source === 'transcript')) {
+        const time = Date.parse(event.ts ?? '')
+        expect(time, JSON.stringify(event)).toBeGreaterThanOrEqual(started)
+        expect(time, JSON.stringify(event)).toBeLessThanOrEqual(ended)
+      }
       const call = events.find((event) => event.type === 'tool.call' && event.data.name === 'skill_read')
       expect(call, lines.join('\n')).toBeDefined()
       const result = events.find((event) => event.type === 'tool.result' && event.data.message?.toolCallId === call!.data.toolCallId)
       expect(JSON.stringify(result?.data.message?.content), lines.join('\n')).toContain(word)
       expect(events.at(-1)!.type).toBe('assistant.message')
-      // The key the turns ran on never reaches the file.
+      // The key the turns ran on never reaches the bundle.
       const key = process.env.OPENROUTER_API_KEY ?? process.env.LOOPZERO_API_KEY ?? ''
-      expect(readFileSync(join(run.workspace, path!), 'utf8').includes(key)).toBe(false)
+      for (const name of readdirSync(at)) expect(readFileSync(join(at, name), 'utf8').includes(key), name).toBe(false)
+    },
+  )
+
+  it(
+    '/tts with a persona and a limit speaks a summary made by the real model as real OpenRouter audio',
+    { timeout: TURN_TIMEOUT_MS * 3 },
+    async () => {
+      needsModel()
+      if (!process.env.OPENROUTER_API_KEY) throw new Error('this check speaks over OpenRouter: it needs OPENROUTER_API_KEY')
+      const root = mkdtempSync(join(tmpdir(), 'loopclaw-live-tts-'))
+      roots.push(root)
+      const carried = join(root, 'carried.json')
+      const long = 'The harbor opens at dawn, the boats leave at six, the market fills by seven, and the tide turns at noon. '.repeat(6).trim()
+
+      const run = await chat(
+        ['/tts provider', '/tts persona narrator', '/tts limit 120', `/tts audio ${long}`, '/tts status'],
+        {
+          LOOPCLAW_TTS_OPENROUTER: 'on',
+          LOOPCLAW_TTS_PERSONAS: JSON.stringify({ narrator: { label: 'Narrator', provider: 'openrouter', providers: { openrouter: { voice: 'af_heart' } } } }),
+          LOOPCLAW_LIVE_ATTACHMENTS_FILE: carried,
+        },
+      )
+
+      expect(run.replies[0], run.log).toContain('- openrouter: set up')
+      expect(run.replies[1], run.log).toBe('Speech persona: narrator.')
+      expect(run.replies[2], run.log).toBe('Spoken text limit: 120 characters.')
+      expect(run.replies[3], run.log).toBe('AI-generated voice')
+      expect(run.replies[4], run.log).toMatch(/Last spoken reply: sent at \S+ by openrouter, summarized\.$/)
+      const audio = (JSON.parse(readFileSync(carried, 'utf8')) as { kind: string; mediaType: string; bytes: number }[][]).flat()
+      expect(audio, run.log).toEqual([expect.objectContaining({ kind: 'audio', mediaType: 'audio/mpeg' })])
+      expect(audio[0]!.bytes, run.log).toBeGreaterThan(1000)
     },
   )
 

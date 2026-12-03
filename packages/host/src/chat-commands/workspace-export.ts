@@ -11,9 +11,10 @@ export class ConversationExportError extends HostError {
       | 'outside_workspace'
       | 'protected_path'
       | 'not_html'
-      | 'not_jsonl'
       | 'not_a_file'
-      | 'no_free_name',
+      | 'no_free_name'
+      | 'not_relative'
+      | 'folder_exists',
     message: string,
     options?: { cause?: unknown },
   ) {
@@ -25,7 +26,6 @@ export class ConversationExportError extends HostError {
 /** The kinds of file an export writes, with the refusal of a path that is not one. */
 export const EXPORT_FORMATS = {
   html: { extension: '.html', wrongExtension: 'not_html' },
-  jsonl: { extension: '.jsonl', wrongExtension: 'not_jsonl' },
 } as const
 
 export interface WorkspaceExportOptions {
@@ -188,4 +188,123 @@ export async function writeWorkspaceExport(
   await ensureFolder(root, target, shown)
   await writeFile(target, options.content, false, shown)
   return done(target)
+}
+
+/** One file of a folder export: its name inside the folder and what it holds. */
+export interface WorkspaceExportEntry {
+  readonly name: string
+  readonly content: string
+}
+
+export interface WorkspaceFolderExportOptions {
+  /** The folder the export is written in; the export's own folder is made inside it. */
+  readonly workspace: string
+  /** The files, written in this order. Names are plain file names, never paths. */
+  readonly files: readonly WorkspaceExportEntry[]
+  /**
+   * The export's folder, relative to the workspace. An absolute path, a `~` path, one that climbs
+   * out with `..`, and a folder that already exists are refused. Absent: a new folder
+   * `<parent>/<name>-<time>` is made.
+   */
+  readonly folder?: string
+  /** Where a generated folder goes, relative to the workspace. */
+  readonly parent: string
+  /** The start of a generated folder's name. */
+  readonly name: string
+  /** Folders of the workspace (relative) no export may be written in. */
+  readonly protectedDirs?: readonly string[]
+  readonly exportedAt: Date
+}
+
+/** Where a folder export was written. */
+export interface WorkspaceFolderExport {
+  /** The absolute path of the folder. */
+  readonly folder: string
+  /** The path of the folder relative to the workspace. */
+  readonly relativePath: string
+}
+
+/** Make `folder` and no other: `false` when it is already there. */
+async function makeNewFolder(folder: string, shown: string): Promise<boolean> {
+  try {
+    await mkdir(folder, { mode: 0o700 })
+    return true
+  } catch (error) {
+    const code = errnoOf(error)
+    if (code === 'EEXIST') return false
+    if (code === 'ENOTDIR') {
+      throw new ConversationExportError('not_a_file', `${shown}: a part of its folder is a file`, {
+        cause: error,
+      })
+    }
+    throw error
+  }
+}
+
+/**
+ * Write an export made of several files into a new folder inside `workspace`, the way OpenClaw
+ * hands a trajectory over. The folder is always new: with no `folder`, `<parent>/<name>-<time>` is
+ * made, numbered `-2`, `-3`, ... rather than reusing an earlier export; a given `folder` must be a
+ * relative path that stays inside the workspace (also through symbolic links), keeps out of
+ * `protectedDirs`, and does not exist yet. Each file is written mode 0600, never through a symbolic
+ * link. Every refusal is a {@link ConversationExportError}.
+ */
+export async function writeWorkspaceFolder(
+  options: WorkspaceFolderExportOptions,
+): Promise<WorkspaceFolderExport> {
+  const root = await realpath(options.workspace)
+  const given = options.folder?.trim()
+  if (given !== undefined && (isAbsolute(given) || given.startsWith('~'))) {
+    throw new ConversationExportError(
+      'not_relative',
+      `${given} is not a folder name relative to the workspace`,
+    )
+  }
+  const stamp = options.exportedAt.toISOString().replace(/[:.]/g, '-').slice(0, 19)
+  const base = given ?? join(options.parent, `${options.name}-${stamp}`)
+  const shown = base
+  const first = resolve(root, base)
+  if (!isInside(root, first)) {
+    throw new ConversationExportError('outside_workspace', `${shown} is not inside the workspace`)
+  }
+  const rel = relative(root, first)
+  const guarded = (options.protectedDirs ?? []).find(
+    (dir) => rel === dir || rel.startsWith(`${dir}${sep}`),
+  )
+  if (guarded !== undefined) {
+    throw new ConversationExportError(
+      'protected_path',
+      `${shown} is inside ${guarded}, which holds the app's own state`,
+    )
+  }
+  // The folder's parent is made (and checked against symbolic links) the way a file's folder is.
+  await ensureFolder(root, first, shown)
+  let folder: string | undefined
+  const attempts = given === undefined ? MAX_NAME_ATTEMPTS : 1
+  for (let attempt = 1; attempt <= attempts && folder === undefined; attempt += 1) {
+    const candidate = attempt === 1 ? first : `${first}-${String(attempt)}`
+    if (await makeNewFolder(candidate, shown)) folder = candidate
+  }
+  if (folder === undefined) {
+    if (given !== undefined) {
+      throw new ConversationExportError(
+        'folder_exists',
+        `${shown} already exists; name a new folder so no earlier export is overwritten`,
+      )
+    }
+    throw new ConversationExportError(
+      'no_free_name',
+      `no free export folder near ${shown} after ${String(MAX_NAME_ATTEMPTS)} tries`,
+    )
+  }
+  for (const entry of options.files) {
+    const file = join(folder, entry.name)
+    if (!(await writeFile(file, entry.content, true, join(shown, entry.name)))) {
+      throw new ConversationExportError(
+        'folder_exists',
+        `${join(shown, entry.name)} appeared while the export was being written`,
+      )
+    }
+  }
+  return { folder, relativePath: relative(root, folder) }
 }

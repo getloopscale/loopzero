@@ -157,6 +157,10 @@
       "types": "./dist/skills.d.ts",
       "import": "./dist/skills.js"
     },
+    "./postgres": {
+      "types": "./dist/postgres.d.ts",
+      "import": "./dist/postgres.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -177,6 +181,7 @@
   "peerDependencies": {
     "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
     "better-sqlite3": ">=11",
+    "pg": ">=8",
     "loopzero-http": ">=0.1.0 <1.0.0",
     "quickjs-emscripten-core": "0.32.0",
     "react": ">=18",
@@ -188,6 +193,9 @@
       "optional": true
     },
     "better-sqlite3": {
+      "optional": true
+    },
+    "pg": {
       "optional": true
     },
     "quickjs-emscripten-core": {

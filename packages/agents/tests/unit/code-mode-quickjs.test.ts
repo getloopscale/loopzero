@@ -185,7 +185,10 @@ describe('createQuickJsSandbox', () => {
   })
 
   it('aborts the host call in flight when the run ends by its deadline', async () => {
-    const sandbox = createQuickJsSandbox({ timeoutMs: 200 })
+    // The deadline also covers compiling the WASM module, which can outlast a short deadline on a
+    // loaded machine and end the run before the host call starts. A first run compiles it.
+    const sandbox = createQuickJsSandbox({ timeoutMs: 1000 })
+    await expect(sandbox.run('return 1', {})).resolves.toBeDefined()
     let hostSignal: AbortSignal | undefined
     const api: CodeModeApi = {
       web_fetch: (_args, options) => {
@@ -197,6 +200,7 @@ describe('createQuickJsSandbox', () => {
     await expect(
       codeOf(sandbox.run('return await api.web_fetch({ url: "x" })', api)),
     ).resolves.toBe('timeout')
+    expect(hostSignal).toBeDefined()
     expect(hostSignal?.aborted).toBe(true)
   })
 

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import type { GatewayContext, GatewayHandler, MessageEvent, SendResult } from 'loopzero-gateway'
-import { openSpokenReplies, type SpokenReplies, TTS_USAGE } from 'loopzero-host/chat-commands'
+import { openSpokenReplies, type SpeechAttemptPlan, type SpeechPersona, type SpokenReplies, TTS_USAGE } from 'loopzero-host/chat-commands'
 import type { SessionMessage } from 'loopzero-sdk'
 import { afterEach, describe, expect, it } from 'vitest'
 
@@ -47,7 +47,27 @@ function fakeVoice(failing = false): VoiceReplies & { readonly spoken: string[] 
   }
 }
 
+/** Speech over named providers that records each attempt; a provider in `failing` throws. */
+function providerVoice(providers: readonly string[], failing: readonly string[] = []): VoiceReplies & { readonly attempts: SpeechAttemptPlan[]; readonly spoken: string[] } {
+  const attempts: SpeechAttemptPlan[] = []
+  const spoken: string[] = []
+  return {
+    attempts,
+    spoken,
+    providers,
+    transcribe: async () => 'what is the weather',
+    speak: async (text, attempt) => {
+      attempts.push(attempt ?? { provider: providers[0]! })
+      if (attempt !== undefined && failing.includes(attempt.provider)) throw new RangeError(`${attempt.provider} down`)
+      spoken.push(text)
+      return new TextEncoder().encode(`spoken:${text}`)
+    },
+  }
+}
+
 interface Setup {
+  readonly personas?: readonly SpeechPersona[]
+  readonly summarize?: (event: MessageEvent, prompt: string) => Promise<string>
   readonly voice?: VoiceReplies | undefined
   readonly replies?: SpokenReplies
   readonly conversation?: readonly SessionMessage[]
@@ -69,6 +89,8 @@ function setup(options: Setup = {}) {
     isOwner: (event) => event.sender.id === 'owner',
     ...(options.conversation === undefined ? {} : { conversation: async () => options.conversation! }),
     ...(options.secrets === undefined ? {} : { secrets: options.secrets }),
+    ...(options.personas === undefined ? {} : { personas: options.personas }),
+    ...(options.summarize === undefined ? {} : { summarize: options.summarize }),
   })
   const sent: Sent[] = []
   const send = async (event: MessageEvent): Promise<void> => {
@@ -98,7 +120,7 @@ describe('/tts status', () => {
     await t.call('/tts')
 
     expect(t.sent[0]!.text).toBe(
-      'Spoken replies here: answers to voice notes are spoken, the rest are text (the default).\nNo reply was spoken in this chat since the start.',
+      'Spoken replies here: answers to voice notes are spoken, the rest are text (the default).\nProvider: auto. Persona: none. Limit: 1500 characters, longer answers summarized.\nNo reply was spoken in this chat since the start.',
     )
     expect(t.turns).toEqual([])
   })
@@ -261,6 +283,168 @@ describe('/tts audio and latest', () => {
     await expect(t.call('/tts audio hello')).rejects.toThrow('the spoken reply was not delivered (attachments_unsupported)')
 
     expect(t.sent).toEqual([{ text: SPEECH_FAILED_REPLY, audio: undefined }])
+  })
+})
+
+const LONG_ANSWER = 'The tide turns at noon and the harbor opens at dawn. '.repeat(10).trim()
+
+const NARRATOR: SpeechPersona = {
+  id: 'narrator',
+  label: 'Narrator',
+  description: 'a calm reading voice',
+  provider: 'openrouter',
+  fallbackPolicy: 'provider-defaults',
+  providers: { openrouter: { voice: 'af_heart' } },
+}
+
+describe('/tts limit and summary', () => {
+  it('shows the limit and lets an owner set it, refusing one outside 100 to 4096', async () => {
+    const t = setup()
+
+    await t.call('/tts limit')
+    await t.call('/tts limit 800')
+    await t.call('/tts limit 50')
+
+    expect(t.sent.map((sent) => sent.text)).toEqual([
+      'Spoken text limit: 1500 characters.',
+      'Spoken text limit: 800 characters.',
+      'Limit must be between 100 and 4096 characters.',
+    ])
+    expect(t.replies.preferences().limit).toBe(800)
+  })
+
+  it('answers anyone but an owner who changes the limit with the owner-only line, changing nothing', async () => {
+    const t = setup()
+
+    await t.call('/tts limit 800', 'guest')
+    await t.call('/tts summary off', 'guest')
+
+    expect(t.sent.map((sent) => sent.text)).toEqual([OWNER_ONLY_REPLY, OWNER_ONLY_REPLY])
+    expect(t.replies.preferences()).toEqual({ limit: 1500, summarize: true })
+  })
+
+  it('cuts a text over the limit with an ellipsis once summaries are off', async () => {
+    const voice = fakeVoice()
+    const t = setup({ voice })
+    await t.call('/tts limit 100')
+    await t.call('/tts summary off')
+
+    await t.call(`/tts audio ${LONG_ANSWER}`)
+
+    expect(voice.spoken).toHaveLength(1)
+    expect(voice.spoken[0]!.length).toBeLessThanOrEqual(100)
+    expect(voice.spoken[0]!.endsWith('...')).toBe(true)
+  })
+
+  it('speaks a summary of a text over the limit, asked aside with the limit in the prompt', async () => {
+    const voice = fakeVoice()
+    const prompts: string[] = []
+    const t = setup({
+      voice,
+      summarize: async (_event, prompt) => {
+        prompts.push(prompt)
+        return 'The harbor opens at dawn.'
+      },
+    })
+    await t.call('/tts limit 100')
+
+    await t.call(`/tts audio ${LONG_ANSWER}`)
+
+    expect(voice.spoken).toEqual(['The harbor opens at dawn.'])
+    expect(prompts).toHaveLength(1)
+    expect(prompts[0]).toContain('approximately 100 characters')
+    expect(prompts[0]).toContain(LONG_ANSWER)
+  })
+
+  it('reports in the status that the last spoken reply was summarized, and by which provider', async () => {
+    const t = setup({ voice: providerVoice(['openai']), summarize: async () => 'Short.' })
+    await t.call('/tts limit 100')
+    await t.call('/tts chat on')
+    await t.call(LONG_ANSWER)
+
+    await t.call('/tts status')
+
+    expect(t.sent.at(-1)!.text).toMatch(/Last spoken reply: sent at \S+ by openai, summarized\.$/)
+  })
+})
+
+describe('/tts provider', () => {
+  it('lists every provider and whether it is set up, with what one that is not needs', async () => {
+    const t = setup({ voice: providerVoice(['openai']) })
+
+    await t.call('/tts provider')
+
+    expect(t.sent[0]!.text).toBe(
+      [
+        'Speech providers (chosen: auto, in this order):',
+        '- openai: set up',
+        '- openrouter: not set up (needs LOOPCLAW_TTS_OPENROUTER=on and OPENROUTER_API_KEY)',
+      ].join('\n'),
+    )
+  })
+
+  it('speaks on the provider an owner chose first, and goes back to the order with auto', async () => {
+    const voice = providerVoice(['openai', 'openrouter'])
+    const t = setup({ voice })
+
+    await t.call('/tts provider openrouter')
+    await t.call('/tts audio hello')
+    await t.call('/tts provider auto')
+    await t.call('/tts audio again')
+
+    expect(t.sent[0]!.text).toBe('Speech provider: openrouter.')
+    expect(voice.attempts.map((attempt) => attempt.provider)).toEqual(['openrouter', 'openai'])
+  })
+
+  it('tries the next provider when one fails', async () => {
+    const voice = providerVoice(['openai', 'openrouter'], ['openai'])
+    const t = setup({ voice })
+
+    await t.call('/tts audio hello')
+
+    expect(voice.attempts.map((attempt) => attempt.provider)).toEqual(['openai', 'openrouter'])
+    expect(t.sent[0]).toEqual({ text: VOICE_DISCLOSURE, audio: 'spoken:hello' })
+  })
+
+  it('refuses a provider LoopClaw does not know', async () => {
+    const t = setup({ voice: providerVoice(['openai']) })
+
+    await t.call('/tts provider elevenlabs')
+
+    expect(t.sent[0]!.text).toBe('There is no speech provider "elevenlabs"; the providers are openai, openrouter.')
+    expect(t.replies.preferences().provider).toBeUndefined()
+  })
+})
+
+describe('/tts persona', () => {
+  it('lists the personas with their label and description', async () => {
+    const t = setup({ personas: [NARRATOR] })
+
+    await t.call('/tts persona')
+
+    expect(t.sent[0]!.text).toBe('Speech personas (chosen: none):\n- narrator (Narrator): a calm reading voice')
+  })
+
+  it("speaks with the persona's provider and voice once an owner chose it, and drops it with off", async () => {
+    const voice = providerVoice(['openai', 'openrouter'])
+    const t = setup({ voice, personas: [NARRATOR] })
+
+    await t.call('/tts persona narrator')
+    await t.call('/tts audio hello')
+    await t.call('/tts persona off')
+    await t.call('/tts audio again')
+
+    expect(t.sent[0]!.text).toBe('Speech persona: narrator.')
+    expect(voice.attempts).toEqual([{ provider: 'openrouter', voice: 'af_heart' }, { provider: 'openai' }])
+  })
+
+  it('refuses a persona that is not set up, naming the ones that are', async () => {
+    const t = setup({ personas: [NARRATOR] })
+
+    await t.call('/tts persona pirate')
+
+    expect(t.sent[0]!.text).toBe('There is no speech persona "pirate"; the personas are narrator.')
+    expect(t.replies.preferences().persona).toBeUndefined()
   })
 })
 

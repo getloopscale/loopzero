@@ -89,6 +89,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `useAgent` accepts `chatId`. The server keeps an agent's history under that id, so a client that stores the id can reopen a conversation the agent still remembers.
 - `loopzero/server/agent` exports `acpAgentEnv`, an environment for `createACPTool({ env })` that keeps the model key, channel tokens and other host variables away from the agent and its children.
 - `loopzero-host/backup` `restore` accepts `legacyRoots` for a backup whose manifest records no roots, so an app restores a backup it wrote before it used this package.
+- `loopzero-agents/postgres`: PostgreSQL backends for the scheduled job store, the approval ledger and usage storage, behind the interfaces the file and SQLite versions implement, each with its own migration track. `pg` is an optional peer.
+- `loopzero-host/chat-commands`: a runtime allowlist per bot account (file v3, still reading v1 and v2), a trajectory export as a folder with `manifest.json` and each event at the time its record was written, speech preferences (`limit`, `summary`, `provider`, `persona` with OpenClaw's fallback policies), and a per-address rate limit on the Telegram Mini App sign-in that answers 429 with `Retry-After`.
 
 ### Changed
 

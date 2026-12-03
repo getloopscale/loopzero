@@ -52,6 +52,8 @@ describe('the A2A tool subpath', () => {
     expect(typeof mod.createA2AJsonRpcHandler).toBe('function')
   })
 
+  // Importing the built bundle cold takes about half a second alone and passed 5s under a full
+  // parallel run.
   it('exposes buildAgentCard and agentCardPath from both the root and dist/a2a.js', async (ctx) => {
     if (!existsSync(resolve(distDir, 'index.js'))) {
       ctx.skip()
@@ -65,5 +67,5 @@ describe('the A2A tool subpath', () => {
       expect(typeof mod.buildAgentCard, file).toBe('function')
       expect(typeof mod.agentCardPath, file).toBe('function')
     }
-  })
+  }, 30_000)
 })

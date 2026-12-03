@@ -1,8 +1,11 @@
 import { type CommandDefinition, defineCommand } from 'loopzero-agents/commands'
 import { maskSecrets } from 'loopzero-gateway'
-import type { MessageEvent } from 'loopzero-gateway'
+import type { MessageEvent, PairingStore } from 'loopzero-gateway'
+import { accountOf, DEFAULT_ACCOUNT } from 'loopzero-host/channel-accounts'
 import {
   ALLOWLIST_USAGE,
+  type AllowlistCommand,
+  allowlistAccountOf,
   AllowlistCommandError,
   type AllowlistScope,
   allowlistSenderOf,
@@ -12,6 +15,7 @@ import {
   type ConversationContext,
   ConversationError,
   ConversationExportError,
+  type ConversationMessage,
   exportConversationHtml,
   exportConversationTrajectory,
   type ForkedConversation,
@@ -20,16 +24,16 @@ import {
   parseLoopCommand,
   RecurringPromptError,
   type RuntimeAllowlist,
+  type SenderNames,
   type SessionModelSwitch,
 } from 'loopzero-host/chat-commands'
-import type { SessionMessage } from 'loopzero-sdk'
 
 import { OWNER_ONLY_REPLY } from './owner-commands.js'
 
 /** The conversation of a message: what `/fork`, `/btw`, `/export` and `/export-trajectory` act on (`chatSessions`). */
 export interface ConversationAccess {
   /** The messages so far, oldest first; with `waitForWrites`, once the finished turns are written. */
-  readonly read: (event: MessageEvent, options: { readonly waitForWrites: boolean }) => Promise<readonly SessionMessage[]>
+  readonly read: (event: MessageEvent, options: { readonly waitForWrites: boolean }) => Promise<readonly ConversationMessage[]>
   /** Move the session to a fork that starts with the same history. */
   readonly fork: (event: MessageEvent) => Promise<ForkedConversation>
   /** Answer a prompt on an agent apart from the session's own. */
@@ -60,6 +64,12 @@ export interface AllowlistAccess {
   readonly entryKey: (platform: string, senderId: string) => { readonly key: string } | { readonly refusal: string }
   /** What a listing shows of the policy around the list. */
   readonly settings: { readonly dmPolicy: string; readonly groupActivation: string }
+  /** The bot accounts configured for `platform` (`default` for its unlabelled one); `--account` must name one. */
+  readonly accountsOf: (platform: string) => readonly string[]
+  /** The names senders wrote with, for `--resolve`; absent, `--resolve` says no name is known. */
+  readonly names?: Pick<SenderNames, 'nameOf'>
+  /** The pairing store `--store` pairs a sender in; absent without `LOOPCLAW_STATE_DIR`. */
+  readonly pairing?: Pick<PairingStore, 'issue' | 'approve' | 'isPaired'>
 }
 
 /** `/fast`: the second model and the model it switches back from. */
@@ -96,6 +106,12 @@ export const TRAJECTORY_NOTICE_LINE =
 export const LOOPS_OFF_REPLY = 'The scheduler is not running, so no loop can start here.'
 export const ALLOWLIST_USAGE_REPLY = ALLOWLIST_USAGE
 export const ALLOWLIST_FIXED_REPLY = 'The allowlist cannot be changed here: set LOOPCLAW_STATE_DIR so it can be kept.'
+/** `--store` on a remove: the gateway's pairing store keeps no way to undo a pairing. */
+export const ALLOWLIST_STORE_REMOVE_REPLY =
+  'A pairing cannot be removed from the pairing store with /allowlist; remove the sender from pairing.json in LOOPCLAW_STATE_DIR while LoopClaw is stopped.'
+/** `--store` with `--account`: a pairing holds for every account of its platform. */
+export const ALLOWLIST_STORE_ACCOUNT_REPLY =
+  'The pairing store keeps a pairing for every account of a platform; leave out --account with --store.'
 export const FAST_UNSET_REPLY = 'No fast model is set; name one in LOOPCLAW_FAST_MODEL.'
 export const FAST_USAGE_REPLY = 'Usage: /fast [on|off] (switch this chat to the fast model and back)'
 
@@ -103,8 +119,8 @@ export const FAST_USAGE_REPLY = 'Usage: /fast [on|off] (switch this chat to the 
 const EXPORT_TITLE = 'Conversation with LoopClaw'
 /** The start of an exported file's generated name. */
 const EXPORT_FILE_PREFIX = 'loopclaw-conversation'
-/** The start of an exported trajectory's generated name. */
-const TRAJECTORY_FILE_PREFIX = 'loopclaw-trajectory'
+/** The start of an exported trajectory folder's generated name. */
+const TRAJECTORY_FOLDER_PREFIX = 'loopclaw-trajectory'
 /** The workspace folders that hold the instance's own state, where no export may be written. */
 const EXPORT_PROTECTED_DIRS = ['.loopclaw', '.loopzero'] as const
 
@@ -115,14 +131,14 @@ export const CONVERSATION_COMMAND_DESCRIPTIONS = [
   { name: 'export', usage: '/export [file.html]', description: 'save this conversation, its system prompt and tools as an HTML file in the workspace (owner only)' },
   {
     name: 'export-trajectory',
-    usage: '/export-trajectory [file.jsonl], /trajectory',
-    description: 'save this conversation as JSONL trajectory events (prompt, tools, calls, results) in the workspace (owner only)',
+    usage: '/export-trajectory [folder], /trajectory',
+    description: 'save this conversation as a trajectory folder (manifest, timed events, prompt, tools) in the workspace (owner only)',
   },
   { name: 'loop', usage: '/loop [interval] <prompt> | status | stop [<id>|all]', description: 'run a prompt in this chat every 30s to 7d, or self-paced without an interval (owner only)' },
   {
     name: 'allowlist',
-    usage: '/allowlist [list|add|remove] [dm|group|all] [--channel <platform>] [<senderId>]',
-    description: 'the senders allowed to talk to me in direct messages or in groups, on this chat platform unless --channel names another (owner only)',
+    usage: '/allowlist [list|add|remove] [dm|group|all] [--channel <platform>] [--account <id>] [--resolve] [--config|--store] [<senderId>]',
+    description: 'the senders allowed to talk to me in direct messages or in groups, on this chat platform and account unless --channel or --account names another (owner only)',
   },
   { name: 'fast', usage: '/fast [on|off]', description: 'switch this chat to the fast model and back' },
 ] as const
@@ -136,7 +152,7 @@ const plural = (count: number, word: string): string => `${String(count)} ${word
  * with no turn running the read waits for those writes; while one runs, every earlier turn is
  * written already and the running one is not part of the conversation yet, so it reads at once.
  */
-async function readSettled(conversation: ConversationAccess, event: MessageEvent): Promise<readonly SessionMessage[]> {
+async function readSettled(conversation: ConversationAccess, event: MessageEvent): Promise<readonly ConversationMessage[]> {
   return conversation.read(event, { waitForWrites: !(await conversation.busy(event)) })
 }
 
@@ -188,9 +204,10 @@ async function answerExport(
 }
 
 /**
- * `/export-trajectory [path]` (`/trajectory`, OC-105), as OpenClaw's: the conversation as JSONL
- * trajectory events in the workspace (the system prompt and tools, then each message, tool call
- * and tool result), configured secrets masked in every string, and a reply naming the file.
+ * `/export-trajectory [folder]` (`/trajectory`, OC-105), as OpenClaw's: the conversation as a
+ * trajectory bundle in a new folder of the workspace (`manifest.json`, `events.jsonl` with each
+ * event at the time its message was written, the session branch, the system prompt and tools),
+ * configured secrets masked in every string, and a reply naming the folder.
  */
 async function answerTrajectory(
   conversation: ConversationAccess,
@@ -200,7 +217,7 @@ async function answerTrajectory(
 ): Promise<string> {
   const messages = await readSettled(conversation, event)
   if (messages.length === 0) return EXPORT_EMPTY_REPLY
-  const path = arg.trim()
+  const folder = arg.trim()
   const context = conversation.context(event)
   const { sessionId, sessionKey, model } = conversation.sessionOf(event)
   try {
@@ -210,13 +227,15 @@ async function answerTrajectory(
       sessionId,
       sessionKey,
       ...(model === undefined ? {} : { model }),
-      filePrefix: TRAJECTORY_FILE_PREFIX,
+      folderPrefix: TRAJECTORY_FOLDER_PREFIX,
       protectedDirs: EXPORT_PROTECTED_DIRS,
       redact: mask,
       ...(context === undefined ? {} : { context }),
-      ...(path === '' ? {} : { path }),
+      ...(folder === '' ? {} : { folder }),
     })
-    return `Exported the trajectory of this conversation (${plural(exported.events, 'event')} from ${plural(exported.messages, 'message')}) to ${exported.relativePath} in the workspace.\n${TRAJECTORY_NOTICE_LINE}`
+    const untimed =
+      exported.untimedMessages === 0 ? '' : `\nMessages with no recorded time: ${String(exported.untimedMessages)}; their events carry no ts.`
+    return `Exported the trajectory of this conversation (${plural(exported.events, 'event')} from ${plural(exported.messages, 'message')}) to the folder ${exported.relativePath} in the workspace.\n${TRAJECTORY_NOTICE_LINE}${untimed}`
   } catch (error) {
     if (error instanceof ConversationExportError) return `${error.message}.`
     throw error
@@ -284,48 +303,116 @@ function duration(ms: number): string {
 
 const SCOPE_WORDS: Record<AllowlistScope, string> = { dm: 'direct messages', group: 'groups' }
 
-/** The entries of one platform in one scope: the setting's first, marked, then the runtime ones. */
-function entriesOf(allowlist: AllowlistAccess, platform: string, scope: AllowlistScope): string {
-  const ofPlatform = (key: string): boolean => key.startsWith(`${platform}:`)
+/** Where a listing or a change acts: a platform and one of its bot accounts. */
+interface AllowlistPlace {
+  readonly platform: string
+  readonly account: string
+}
+
+/** `telegram` for the default account, `telegram (account alerts)` for another. */
+const placeWords = (place: AllowlistPlace): string =>
+  place.account === DEFAULT_ACCOUNT ? place.platform : `${place.platform} (account ${place.account})`
+
+/** An entry as a listing shows it: with `--resolve`, the name its sender last wrote with beside it. */
+function shown(allowlist: AllowlistAccess, key: string, resolve: boolean): string {
+  if (!resolve) return key
+  const colon = key.indexOf(':')
+  const name = allowlist.names?.nameOf(key.slice(0, colon), key.slice(colon + 1))
+  return name === undefined ? key : `${key} (${name})`
+}
+
+/**
+ * The entries of one place in one scope: the setting's first, marked, then the runtime entries of
+ * every account, marked, then the account's own.
+ */
+function entriesOf(allowlist: AllowlistAccess, place: AllowlistPlace, scope: AllowlistScope, resolve: boolean): string {
+  const ofPlatform = (key: string): boolean => key.startsWith(`${place.platform}:`)
   const fixed = allowlist.fixed.filter(ofPlatform)
-  const runtime = (allowlist.runtime?.list(scope) ?? []).filter((key) => ofPlatform(key) && !fixed.includes(key))
-  const entries = [...fixed.map((key) => `${key} (LOOPCLAW_ALLOWLIST)`), ...runtime]
+  const every = (allowlist.runtime?.list(scope) ?? []).filter((key) => ofPlatform(key) && !fixed.includes(key))
+  const own = (allowlist.runtime?.list(scope, place.account) ?? []).filter((key) => ofPlatform(key) && !fixed.includes(key) && !every.includes(key))
+  const entries = [
+    ...fixed.map((key) => `${shown(allowlist, key, resolve)} (LOOPCLAW_ALLOWLIST)`),
+    ...every.map((key) => `${shown(allowlist, key, resolve)} (every account)`),
+    ...own.map((key) => shown(allowlist, key, resolve)),
+  ]
   return entries.length === 0 ? '(none)' : entries.join(', ')
+}
+
+/** The place a command acts on, or the refusal when its platform or account is not configured here. */
+function placeOf(allowlist: AllowlistAccess, command: AllowlistCommand, platform: string, event: MessageEvent): AllowlistPlace | string {
+  if (!allowlist.channels.includes(platform)) return `"${platform}" is not a channel here; use one of ${allowlist.channels.join(', ')}.`
+  const account = allowlistAccountOf(command, { channel: platform }, { channel: event.platform, account: accountOf(event) })
+  const accounts = allowlist.accountsOf(platform)
+  // A platform not started here has no account to check against; its entries wait for one.
+  if (accounts.length > 0 && !accounts.includes(account)) {
+    return `${platform} has no account "${account}"; its accounts are ${accounts.join(', ')}.`
+  }
+  return { platform, account }
+}
+
+function listAllowlist(allowlist: AllowlistAccess, command: Extract<AllowlistCommand, { action: 'list' }>, event: MessageEvent): string {
+  const place = placeOf(allowlist, command, command.channel ?? event.platform, event)
+  if (typeof place === 'string') return place
+  const scopes: AllowlistScope[] = command.scope === 'all' ? ['dm', 'group'] : [command.scope]
+  return [
+    `Allowlist for ${placeWords(place)}`,
+    `DM policy: ${allowlist.settings.dmPolicy}`,
+    `Group activation: ${allowlist.settings.groupActivation}`,
+    ...scopes.map((scope) => `${scope === 'dm' ? 'Direct messages' : 'Groups'}: ${entriesOf(allowlist, place, scope, command.resolve)}`),
+    ...(command.resolve && allowlist.names === undefined ? ['No sender names are known here.'] : []),
+  ].join('\n')
+}
+
+/** `--store`: pair the sender in the pairing store, as an owner's `/approve` of their code would. */
+async function pairInStore(allowlist: AllowlistAccess, command: Extract<AllowlistCommand, { action: 'add' | 'remove' }>, sender: { readonly channel: string; readonly senderId: string }, key: string): Promise<string> {
+  if (command.action === 'remove') return ALLOWLIST_STORE_REMOVE_REPLY
+  if (command.account !== undefined) return ALLOWLIST_STORE_ACCOUNT_REPLY
+  if (allowlist.pairing === undefined) return ALLOWLIST_FIXED_REPLY
+  if (allowlist.pairing.isPaired(sender.channel, sender.senderId)) return `${key} is already paired.`
+  const approved = await allowlist.pairing.approve(allowlist.pairing.issue(sender.channel, sender.senderId))
+  if (!approved.ok) return `The pairing store did not pair ${key} (${approved.reason}); nothing changed.`
+  return `Paired ${key} in the pairing store: direct messages on every account of ${sender.channel}.`
+}
+
+async function changeAllowlist(allowlist: AllowlistAccess, command: Extract<AllowlistCommand, { action: 'add' | 'remove' }>, event: MessageEvent): Promise<string> {
+  const sender = allowlistSenderOf(command, { currentChannel: event.platform, channels: allowlist.channels })
+  const place = placeOf(allowlist, command, sender.channel, event)
+  if (typeof place === 'string') return place
+  const entry = allowlist.entryKey(sender.channel, sender.senderId)
+  if ('refusal' in entry) return entry.refusal
+  const { key } = entry
+  if (command.target === 'store') return pairInStore(allowlist, command, sender, key)
+  const { runtime } = allowlist
+  if (runtime === undefined) return ALLOWLIST_FIXED_REPLY
+  const where = place.account === DEFAULT_ACCOUNT ? SCOPE_WORDS[command.scope] : `${SCOPE_WORDS[command.scope]} on account ${place.account}`
+  if (command.action === 'add') {
+    if (allowlist.fixed.includes(key)) return `${key} is already allowed by LOOPCLAW_ALLOWLIST.`
+    if (runtime.has(key, command.scope)) return `${key} is already allowed in ${SCOPE_WORDS[command.scope]} on every account.`
+    return (await runtime.add(key, command.scope, place.account)) ? `Allowed ${key} in ${where}.` : `${key} was already allowed in ${where}.`
+  }
+  if (allowlist.fixed.includes(key)) return `${key} is allowed by LOOPCLAW_ALLOWLIST; change that setting to remove it.`
+  const removed = await runtime.remove(key, command.scope, place.account)
+  // An entry from before accounts holds on every account; removing it on the default account removes it, as OpenClaw does.
+  const removedEvery = place.account === DEFAULT_ACCOUNT && (await runtime.remove(key, command.scope))
+  if (removed || removedEvery) return `Removed ${key} from ${where}.`
+  if (runtime.has(key, command.scope)) return `${key} is allowed on every account of ${place.platform}; remove it on the default account.`
+  return `${key} was not allowed in ${where}.`
 }
 
 /**
  * `/allowlist` (OC-105) under OpenClaw's grammar (`parseAllowlistCommand`): a listing of one
- * platform's entries per scope, or an add or a remove in the `dm` or `group` scope. The platform is
- * `--channel`'s, an entry's `platform:` prefix, or the one the command came in on. Whether a sender
- * may be allowed at all is the policy's rule (`entryKey`), which refuses every platform that does
- * not authenticate its sender.
+ * platform account's entries per scope (`--resolve` adds the names senders wrote with), or an add
+ * or a remove in the `dm` or `group` scope. The platform is `--channel`'s, an entry's `platform:`
+ * prefix, or the one the command came in on; the account is `--account`'s, else the one the command
+ * came in on for that platform, else the default one. `--config` and the default write the
+ * allowlist file; `--store` pairs the sender in the pairing store. Whether a sender may be allowed
+ * at all is the policy's rule (`entryKey`), which refuses every platform that does not authenticate
+ * its sender.
  */
 async function answerAllowlist(allowlist: AllowlistAccess, event: MessageEvent, arg: string): Promise<string> {
   try {
     const command = parseAllowlistCommand(arg)
-    if (command.action === 'list') {
-      const platform = command.channel ?? event.platform
-      if (!allowlist.channels.includes(platform)) return `"${platform}" is not a channel here; use one of ${allowlist.channels.join(', ')}.`
-      const scopes: AllowlistScope[] = command.scope === 'all' ? ['dm', 'group'] : [command.scope]
-      return [
-        `Allowlist for ${platform}`,
-        `DM policy: ${allowlist.settings.dmPolicy}`,
-        `Group activation: ${allowlist.settings.groupActivation}`,
-        ...scopes.map((scope) => `${scope === 'dm' ? 'Direct messages' : 'Groups'}: ${entriesOf(allowlist, platform, scope)}`),
-      ].join('\n')
-    }
-    const sender = allowlistSenderOf(command, { currentChannel: event.platform, channels: allowlist.channels })
-    if (allowlist.runtime === undefined) return ALLOWLIST_FIXED_REPLY
-    const entry = allowlist.entryKey(sender.channel, sender.senderId)
-    if ('refusal' in entry) return entry.refusal
-    const { key } = entry
-    const where = SCOPE_WORDS[command.scope]
-    if (command.action === 'add') {
-      if (allowlist.fixed.includes(key)) return `${key} is already allowed by LOOPCLAW_ALLOWLIST.`
-      return (await allowlist.runtime.add(key, command.scope)) ? `Allowed ${key} in ${where}.` : `${key} was already allowed in ${where}.`
-    }
-    if (allowlist.fixed.includes(key)) return `${key} is allowed by LOOPCLAW_ALLOWLIST; change that setting to remove it.`
-    return (await allowlist.runtime.remove(key, command.scope)) ? `Removed ${key} from ${where}.` : `${key} was not allowed in ${where}.`
+    return command.action === 'list' ? listAllowlist(allowlist, command, event) : await changeAllowlist(allowlist, command, event)
   } catch (error) {
     if (error instanceof AllowlistCommandError) return error.message
     throw error

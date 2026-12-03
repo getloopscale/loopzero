@@ -10,15 +10,17 @@ import { join } from 'node:path'
 
 import { Agent, readSessionMessages, withCwdMutex } from 'loopzero-sdk'
 import { transcriptFileOf, whenTranscriptWritten } from 'loopzero-host/chat-commands'
+import type { MessageEvent } from 'loopzero-gateway'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
 import { startLoopClaw } from '../src/composition.js'
 import { agentIdFor } from '../src/sessions/session-agents.js'
 import { sessionKeyFor } from '../src/sessions/session-key.js'
 import type { RunningLoopClaw } from '../src/composition.js'
+import type { PlatformBuild } from '../src/channels/channel-loop.js'
+import type { ConfiguredPlatform } from '../src/channels/platforms.js'
 import { capturingStream, fakeBuilders, OPEN_DMS } from './composition-fixtures.js'
-import { messageEvent, waitFor } from './fakes.js'
-import type { FakeAdapter } from './fakes.js'
+import { FakeAdapter, messageEvent, waitFor } from './fakes.js'
 import { startModelStub } from './session-model-stub.js'
 import type { ModelStub } from './session-model-stub.js'
 
@@ -48,8 +50,8 @@ function freshRoot(): { readonly workspace: string; readonly state: string } {
   return { workspace, state }
 }
 
-async function startOverStub(env: Record<string, string>) {
-  const stub = await startModelStub()
+async function startOverStub(env: Record<string, string>, stubOptions?: Parameters<typeof startModelStub>[0]) {
+  const stub = await startModelStub(stubOptions)
   stubs.push(stub)
   const { adapters, builders } = fakeBuilders()
   const app = await startLoopClaw({
@@ -69,6 +71,37 @@ async function startOverStub(env: Record<string, string>) {
   running.push(app)
   await app.loop.ready
   return { stub, telegram: adapters.get('telegram')! }
+}
+
+/** The app over the stub with two Telegram bot accounts, the default one and `alerts`. */
+async function startTwoTelegramAccounts(env: Record<string, string>) {
+  const stub = await startModelStub()
+  stubs.push(stub)
+  const adapters = new Map<string, FakeAdapter>()
+  const builders = (configured: readonly ConfiguredPlatform[]): PlatformBuild[] =>
+    configured.map(({ platform, account }) => ({
+      platform,
+      ...(account === undefined ? {} : { account }),
+      build: () => {
+        const adapter = new FakeAdapter(platform)
+        adapters.set(account === undefined ? platform : `${platform}@${account}`, adapter)
+        return adapter
+      },
+    }))
+  const app = await startLoopClaw({
+    env: { ...OPEN_DMS, LOOPCLAW_MEMORY: 'off', OPENROUTER_API_KEY: STUB_KEY, LOOPCLAW_TELEGRAM_TOKEN__ALERTS: 'telegram-alerts-token-value', ...env },
+    agentFactory: () => {
+      throw new Error('the /control factory must not build a chat agent')
+    },
+    getOrCreate: (id, options) => Agent.getOrCreate(id, { ...options, model: { id: 'openai/stub', url: stub.url } }),
+    builders,
+    signals: new EventEmitter(),
+    exit: vi.fn(),
+    streams: [capturingStream()],
+  })
+  running.push(app)
+  await app.loop.ready
+  return { personal: adapters.get('telegram')!, alerts: adapters.get('telegram@alerts')! }
 }
 
 /** Deliver `text` from `sender` and wait for the reply count to grow by one. */
@@ -168,24 +201,71 @@ describe('/btw and /export over the real SDK', () => {
     expect(html).toMatch(/<h2>Tools \([1-9]\d*\)<\/h2><details><summary>/)
   })
 
-  it("writes the SDK's transcript as JSONL trajectory events, opening with the session's system prompt and tools", { timeout: 30_000 }, async () => {
+  it("writes the SDK's transcript as a trajectory folder, each event at the time its record was written", { timeout: 30_000 }, async () => {
     const { workspace } = freshRoot()
     writeFileSync(join(workspace, 'SOUL.md'), 'PERSONA-FOR-TRAJECTORY')
     const { telegram } = await startOverStub({ LOOPCLAW_TRANSCRIPTS: 'on', LOOPCLAW_WORKSPACE: workspace, LOOPCLAW_OWNERS: 'telegram:tracer' })
+    const before = Date.now()
 
     await say(telegram, 'first message', 'tracer')
     const exported = await say(telegram, '/export-trajectory', 'tracer')
+    const after = Date.now()
 
-    const path = /^Exported the trajectory of this conversation \(3 events from 2 messages\) to (loopclaw-trajectory-[0-9T-]+\.jsonl) in the workspace\.\n/.exec(exported)?.[1]
-    expect(path, exported).toBeDefined()
-    const events = readFileSync(join(workspace, path!), 'utf8')
+    const folder = /^Exported the trajectory of this conversation \(3 events from 2 messages\) to the folder (trajectory-exports\/loopclaw-trajectory-[\w-]+) in the workspace\.\n/.exec(exported)?.[1]
+    expect(folder, exported).toBeDefined()
+    const manifest = JSON.parse(readFileSync(join(workspace, folder!, 'manifest.json'), 'utf8')) as { eventCount: number; leafId: string; warnings?: unknown }
+    expect(manifest).toMatchObject({ eventCount: 3, leafId: 'message-2' })
+    expect(manifest.warnings).toBeUndefined()
+    const events = readFileSync(join(workspace, folder!, 'events.jsonl'), 'utf8')
       .trim()
       .split('\n')
-      .map((line) => JSON.parse(line) as { type: string; sessionId: string; data: { systemPrompt?: string; tools?: unknown[] } })
+      .map((line) => JSON.parse(line) as { type: string; sessionId: string; ts?: string; data: { systemPrompt?: string; tools?: unknown[] } })
     expect(events.map((event) => event.type)).toEqual(['context.compiled', 'user.message', 'assistant.message'])
     expect(events[0]!.sessionId).toBe(agentIdOf('tracer', 0))
     expect(events[0]!.data.systemPrompt).toContain('PERSONA-FOR-TRAJECTORY')
     expect(events[0]!.data.tools!.length).toBeGreaterThan(0)
+    for (const event of events.slice(1)) {
+      const time = Date.parse(event.ts ?? '')
+      expect(time).toBeGreaterThanOrEqual(before)
+      expect(time).toBeLessThanOrEqual(after)
+    }
+  })
+})
+
+describe('/tts preferences through startLoopClaw', () => {
+  it("summarizes a text over the limit aside on the real SDK and speaks it with the chosen persona's voice", { timeout: 30_000 }, async () => {
+    const { workspace } = freshRoot()
+    const realFetch = globalThis.fetch
+    const speech: { url: string; body: Record<string, unknown> }[] = []
+    vi.stubGlobal('fetch', async (url: string | URL | Request, init?: RequestInit) => {
+      const target = String(url instanceof Request ? url.url : url)
+      if (!target.includes('/audio/speech') && !target.includes('api.openai.com')) return realFetch(url, init)
+      speech.push({ url: target, body: JSON.parse(String(init?.body)) as Record<string, unknown> })
+      return new Response('mp3-bytes')
+    })
+    try {
+      const { telegram } = await startOverStub(
+        {
+          LOOPCLAW_TRANSCRIPTS: 'on',
+          LOOPCLAW_WORKSPACE: workspace,
+          LOOPCLAW_OWNERS: 'telegram:speaker',
+          LOOPCLAW_VOICE_OPENAI_API_KEY: ['audio', 'key', 'value'].join('-'),
+          LOOPCLAW_TTS_PERSONAS: JSON.stringify({ narrator: { label: 'Narrator', providers: { openai: { voice: 'onyx' } } } }),
+        },
+        { reply: () => 'Short harbor summary.' },
+      )
+      const long = 'The harbor opens at dawn and closes at dusk. '.repeat(10).trim()
+
+      const chosen = await say(telegram, '/tts persona narrator', 'speaker')
+      await say(telegram, '/tts limit 100', 'speaker')
+      await say(telegram, `/tts audio ${long}`, 'speaker')
+
+      expect(chosen).toBe('Speech persona: narrator.')
+      expect(speech).toHaveLength(1)
+      expect(speech[0]!.body).toMatchObject({ input: 'Short harbor summary.', voice: 'onyx' })
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })
 
@@ -208,7 +288,64 @@ describe('/allowlist over the real access policy', () => {
     expect(refused).toBe('This assistant answers its owner only.')
     expect(added).toBe('Allowed telegram:guest in direct messages.')
     expect(answered).toBe('reply 1')
-    expect(JSON.parse(readFileSync(join(state, 'allowlist.json'), 'utf8'))).toEqual({ version: 2, dm: ['telegram:guest'], group: [] })
+    expect(JSON.parse(readFileSync(join(state, 'allowlist.json'), 'utf8'))).toEqual({
+      version: 3,
+      dm: [],
+      group: [],
+      accounts: { default: { dm: ['telegram:guest'], group: [] } },
+    })
+  })
+
+  it('admits a sender an owner added with --account on that bot account alone', { timeout: 30_000 }, async () => {
+    const { workspace, state } = freshRoot()
+    const { personal, alerts } = await startTwoTelegramAccounts({
+      LOOPCLAW_WORKSPACE: workspace,
+      LOOPCLAW_STATE_DIR: state,
+      LOOPCLAW_OWNERS: 'telegram:account-boss',
+      LOOPCLAW_DM_POLICY: 'allowlist',
+    })
+
+    const added = await say(personal, '/allowlist add account-guest --account alerts', 'account-boss')
+    const onAlerts = await say(alerts, 'hello', 'account-guest')
+    const onPersonal = await say(personal, 'hello', 'account-guest')
+
+    expect(added).toBe('Allowed telegram:account-guest in direct messages on account alerts.')
+    expect(onAlerts).toBe('reply 1')
+    expect(onPersonal).toBe('This assistant answers its owner only.')
+  })
+
+  it('pairs a sender in the pairing store with --store, who then talks to the assistant', { timeout: 30_000 }, async () => {
+    const { workspace, state } = freshRoot()
+    const { telegram } = await startOverStub({
+      LOOPCLAW_WORKSPACE: workspace,
+      LOOPCLAW_STATE_DIR: state,
+      LOOPCLAW_OWNERS: 'telegram:store-boss',
+      LOOPCLAW_DM_POLICY: 'pairing',
+    })
+
+    const paired = await say(telegram, '/allowlist add store-guest --store', 'store-boss')
+    const answered = await say(telegram, 'hello', 'store-guest')
+
+    expect(paired).toBe('Paired telegram:store-guest in the pairing store: direct messages on every account of telegram.')
+    expect(answered).toBe('reply 1')
+  })
+
+  it('lists the name a refused sender wrote with under --resolve', { timeout: 30_000 }, async () => {
+    const { workspace, state } = freshRoot()
+    const { telegram } = await startOverStub({
+      LOOPCLAW_WORKSPACE: workspace,
+      LOOPCLAW_STATE_DIR: state,
+      LOOPCLAW_OWNERS: 'telegram:resolve-boss',
+      LOOPCLAW_DM_POLICY: 'allowlist',
+    })
+    const before = telegram.sent.length
+    await telegram.deliver({ ...messageEvent('telegram', 'hello', 'named-guest'), sender: { id: 'named-guest', displayName: 'Grace Hopper' } } as MessageEvent)
+    await waitFor(() => telegram.sent.length === before + 1, 15_000, 'the refusal')
+
+    await say(telegram, '/allowlist add named-guest', 'resolve-boss')
+    const listed = await say(telegram, '/allowlist --resolve', 'resolve-boss')
+
+    expect(listed).toContain('Direct messages: telegram:named-guest (Grace Hopper)')
   })
 })
 

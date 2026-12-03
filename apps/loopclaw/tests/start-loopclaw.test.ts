@@ -4,15 +4,16 @@ import { join } from 'node:path'
 import { EventEmitter } from 'node:events'
 
 import { createAppHost } from 'loopzero-host/app-host'
-import { StorageManager, type PoolLike } from 'loopzero/server/storage'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 
 import { startLoopClaw } from '../src/composition.js'
 import type { RunningLoopClaw } from '../src/composition.js'
 import { LoopClawBindError, LoopClawConfigError } from '../src/control-plane/errors.js'
 import { listenControlPlane } from '../src/control-plane/listener.js'
+import type { DatabasePool } from '../src/database-setting.js'
 import { capturingStream, fakeBuilders, noAgent, signedLinePost, TELEGRAM_AND_LINE } from './composition-fixtures.js'
 import { FakeAdapter, deferred, waitFor } from './fakes.js'
+import { fakeScheduleDatabase } from './support/fake-schedule-database.js'
 
 // Each start makes its tool root `files/` in its working directory (B-382): a scratch one, never the checkout.
 const TOOL_CWD = mkdtempSync(join(tmpdir(), 'loopclaw-start-'))
@@ -155,20 +156,20 @@ describe('startLoopClaw', () => {
     const order: string[] = []
     const { adapters, builders } = fakeBuilders()
     const disconnect = vi.spyOn(FakeAdapter.prototype, 'disconnect').mockImplementation(async () => void order.push('channel loop'))
-    const pool: PoolLike = { query: () => Promise.resolve({ rows: [] }), end: () => Promise.resolve().then(() => void order.push('schedule store')) }
+    const { pool } = fakeScheduleDatabase({ onEnd: () => void order.push('database') })
     const listen: typeof listenControlPlane = () => Promise.reject(new LoopClawBindError('refused to bind'))
     try {
       const env = { ...TELEGRAM_AND_LINE, LOOPCLAW_DATABASE: 'postgres://claw:pw@db.example:5432/claw' } // trufflehog:ignore -- fake DSN
       await expect(
-        startLoopClaw({ cwd: TOOL_CWD, env, agentFactory: noAgent, builders, signals: new EventEmitter(), exit: vi.fn(), listen, streams: [capturingStream()], database: { makePool: () => pool, manager: new StorageManager() } }),
+        startLoopClaw({ cwd: TOOL_CWD, env, agentFactory: noAgent, builders, signals: new EventEmitter(), exit: vi.fn(), listen, streams: [capturingStream()], database: { openPool: () => pool } }),
       ).rejects.toThrow(LoopClawBindError)
       await new Promise((resolve) => setImmediate(resolve))
       expect(adapters.size).toBe(2)
-      // Registered app, then store: the store is stopped first, and each runner once.
-      expect(order[0]).toBe('schedule store')
-      expect(order.filter((step) => step === 'schedule store')).toHaveLength(1)
+      // The database pool is registered before the app: every runner stops once, then the pool ends, once.
+      expect(order.at(-1)).toBe('database')
+      expect(order.filter((step) => step === 'database')).toHaveLength(1)
       expect(order.length).toBeGreaterThan(1)
-      expect(order.slice(1).every((step) => step === 'channel loop')).toBe(true)
+      expect(order.slice(0, -1).every((step) => step === 'channel loop')).toBe(true)
     } finally {
       disconnect.mockRestore()
     }
@@ -183,16 +184,27 @@ describe('startLoopClaw', () => {
     expect(order).toEqual(['scheduler', 'fake', 'acp sessions', 'app'])
   })
 
-  it('a signal while the schedule database opens waits for the start, then stops the runners', async () => {
+  it('a signal while the database opens waits for the start, then stops the runners', async () => {
     const release = deferred<void>()
     const { adapters, builders } = fakeBuilders()
     const signals = new EventEmitter()
     const exit = vi.fn()
-    const pool: PoolLike = { query: async () => (await release.promise, { rows: [] }) }
+    let connecting = false
+    const pool: DatabasePool = {
+      query: async () => (await release.promise, { rows: [] }),
+      connect: async () => {
+        connecting = true
+        await release.promise
+        return { query: () => Promise.resolve({ rows: [] }), release: () => undefined }
+      },
+      end: () => Promise.resolve(),
+    }
     const env = { ...TELEGRAM_AND_LINE, LOOPCLAW_DATABASE: 'postgres://claw:pw@db.example:5432/claw' } // trufflehog:ignore -- fake DSN
-    const starting = startLoopClaw({ cwd: TOOL_CWD, env, agentFactory: noAgent, builders, signals, exit, streams: [capturingStream()], database: { makePool: () => pool, manager: new StorageManager() } })
+    const starting = startLoopClaw({ cwd: TOOL_CWD, env, agentFactory: noAgent, builders, signals, exit, streams: [capturingStream()], database: { openPool: () => pool } })
     const outcome = starting.then(() => undefined, (error: unknown) => error)
-    await waitFor(() => adapters.size === 2 && [...adapters.values()].every((a) => a.connects === 1), 1000, 'both runners to connect')
+    // The database opens before the app, so a database that is down refuses the start before any runner connects.
+    await waitFor(() => connecting, 1000, 'the database to start opening')
+    expect(adapters.size).toBe(0)
 
     signals.emit('SIGTERM')
     release.resolve()

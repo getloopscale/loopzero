@@ -230,6 +230,7 @@ export {
   createPostgresJobStore,
   JobCopyError,
   JobCopyUnsupportedError,
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- kept exported so existing imports still compile
   type SqlPool,
 } from './schedule/postgres-job-store.js'
 export {

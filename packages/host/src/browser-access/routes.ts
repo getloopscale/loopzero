@@ -1,5 +1,6 @@
 import type { BrowserPairing } from './browser-pairing.js'
 import { BrowserAccessError } from './errors.js'
+import { createKeyedRateLimiter } from './keyed-rate-limit.js'
 import {
   MINI_APP_BOOT_JS,
   miniAppHeaders,
@@ -43,7 +44,35 @@ export interface BrowserAccessOptions {
    * `loopzero-host/geolocation` and the request's peer address.
    */
   readonly placeOf?: (request: Request) => string | undefined
+  /**
+   * The address of the client that sent `request`, which the Telegram sign-in route is rate limited
+   * by. Pass the peer address the app's server records (behind a proxy, the one the trusted proxy
+   * names). `undefined`, or no function at all, counts the request under one shared `unknown` key,
+   * so an app that cannot tell clients apart still caps the sign-in attempts it checks.
+   */
+  readonly clientAddressOf?: (request: Request) => string | undefined
+  /**
+   * The rate limit of the Telegram sign-in route, per client address (`clientAddressOf`): at most
+   * `limit` attempts per `windowMs`, with at most `maxTrackedKeys` addresses remembered. A request
+   * past the limit is answered 429 with `Retry-After` before its body is read. Default: 10 attempts
+   * a minute, 4,096 addresses.
+   */
+  readonly signInRateLimit?: {
+    readonly limit?: number
+    readonly windowMs?: number
+    readonly maxTrackedKeys?: number
+  }
 }
+
+/** The sign-in rate limit when none is given: OpenClaw's Mini App route allows 10 a minute per address. */
+export const DEFAULT_SIGN_IN_RATE_LIMIT = {
+  limit: 10,
+  windowMs: 60_000,
+  maxTrackedKeys: 4096,
+} as const
+
+/** The key requests whose client address is not known share. */
+const UNKNOWN_CLIENT = 'unknown'
 
 /** The paths `createBrowserAccess` answers, spelled once for the page and the tests. */
 export interface BrowserAccessPaths {
@@ -163,6 +192,13 @@ export function createBrowserAccess(options: BrowserAccessOptions): BrowserAcces
   }
   const { sessions, pairing, telegram } = options
   const now = options.now ?? Date.now
+  const signInLimiter = createKeyedRateLimiter({
+    limit: options.signInRateLimit?.limit ?? DEFAULT_SIGN_IN_RATE_LIMIT.limit,
+    windowMs: options.signInRateLimit?.windowMs ?? DEFAULT_SIGN_IN_RATE_LIMIT.windowMs,
+    maxTrackedKeys:
+      options.signInRateLimit?.maxTrackedKeys ?? DEFAULT_SIGN_IN_RATE_LIMIT.maxTrackedKeys,
+    now,
+  })
   const shell =
     options.miniAppPage === undefined
       ? undefined
@@ -269,6 +305,21 @@ export function createBrowserAccess(options: BrowserAccessOptions): BrowserAcces
     request: Request,
     active: TelegramMiniAppSignIn,
   ): Promise<Response> {
+    // Counted before the body is read, so a flood costs no parsing and no signature check.
+    const address = options.clientAddressOf?.(request) ?? UNKNOWN_CLIENT
+    const decision = signInLimiter.take(address === '' ? UNKNOWN_CLIENT : address)
+    if (!decision.allowed) {
+      const retryAfterSeconds = Math.ceil(decision.retryAfterMs / 1000)
+      return json(
+        429,
+        {
+          error: 'rate_limited',
+          message: 'Too many sign-in attempts; wait and open the panel again.',
+          retryAfterSeconds,
+        },
+        { 'retry-after': String(retryAfterSeconds) },
+      )
+    }
     const length = Number(request.headers.get('content-length') ?? 0)
     if (length > MAX_SIGN_IN_BYTES)
       return refusal(413, 'too_large', 'The sign-in body is too large.')

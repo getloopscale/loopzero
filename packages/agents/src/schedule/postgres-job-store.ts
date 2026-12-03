@@ -1,14 +1,26 @@
 // A PostgreSQL-backed `JobStore`: the same contract as the file store, over a pool the caller owns.
-// No driver is imported here; the caller passes a `pg` `Pool` or anything with `query`.
+// No driver is imported here; the caller passes a `pg` `Pool` (or opens one with `openPostgresPool`).
 import { LoopZeroAgentError } from 'loopzero-sdk/errors'
+
+import {
+  applyPostgresMigrations,
+  isValidTableName,
+  type PostgresMigrationTrack,
+  PostgresSchemaDriftError,
+  PostgresSchemaTooNewError,
+  quotedNames,
+} from '../postgres/migrations.js'
+import type { PostgresPool } from '../postgres/postgres-pool.js'
 
 import { readJob, ScheduleStoreError, type JobStore, type ScheduledJob } from './job-store.js'
 
-/** The one method the store needs; a `pg` `Pool` satisfies it. */
-export interface SqlPool {
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- the issue's specified signature; `pg` rows are typed by the caller
-  query<R = unknown>(sql: string, params?: readonly unknown[]): Promise<{ rows: R[] }>
-}
+/**
+ * The pool the store needs: single statements, plus `connect` for the migrations, which run in one
+ * transaction. A `pg` `Pool` satisfies it.
+ *
+ * @deprecated Use `PostgresPool` from `loopzero-agents/postgres`; this is the same type.
+ */
+export type SqlPool = PostgresPool
 
 /** `copyJobs` refused a target that already holds jobs. Not retryable: pass `force` or empty it. */
 export class JobCopyError extends LoopZeroAgentError {
@@ -37,34 +49,56 @@ export class JobCopyUnsupportedError extends LoopZeroAgentError {
   }
 }
 
-const TABLE_NAME = /^[a-z_][a-z0-9_]{0,62}$/
 const DEFAULT_TABLE = 'loopzero_schedule_jobs'
 
 /**
- * Open a job store over `pool`: creates the table if absent and loads every row (each validated like
- * a file-store job; a bad row raises {@link ScheduleStoreError} naming the table and job id). Reads
- * are served from memory loaded at open, so replicas do not see each other's later writes until they
- * reopen. Writes run one after another, and memory changes only after the database accepted the write.
+ * The job store's schema history (OC-131). Version 1 is `IF NOT EXISTS` on purpose: it adopts a
+ * table created before the store kept a ledger, so upgrading never asks for a manual step.
+ */
+const JOB_STORE_TRACK: PostgresMigrationTrack = {
+  family: 'schedule jobs',
+  migrations: [
+    {
+      version: 1,
+      name: 'schedule_jobs',
+      statements: (t) => [
+        `CREATE TABLE IF NOT EXISTS ${t} (id text PRIMARY KEY, job jsonb NOT NULL)`,
+      ],
+    },
+  ],
+}
+
+/**
+ * Open a job store over `pool`: brings the table up to date through its migration track (ledger
+ * `<table>_migrations`) and loads every row (each validated like a file-store job; a bad row raises
+ * {@link ScheduleStoreError} naming the table and job id). Reads are served from memory loaded at
+ * open, so replicas do not see each other's later writes until they reopen. Writes run one after
+ * another, and memory changes only after the database accepted the write. A schema newer than this
+ * release, or one whose migrations differ, raises `PostgresSchemaTooNewError` or
+ * `PostgresSchemaDriftError` before anything is read.
  */
 export async function createPostgresJobStore(
-  pool: SqlPool,
+  pool: PostgresPool,
   options: { table?: string } = {},
 ): Promise<JobStore> {
   const table = options.table ?? DEFAULT_TABLE
-  if (!TABLE_NAME.test(table)) {
-    throw new ScheduleStoreError(table, `invalid table name (must match ${String(TABLE_NAME)})`)
+  if (!isValidTableName(table)) {
+    throw new ScheduleStoreError(
+      table,
+      'invalid table name (lowercase letters, digits and underscores, at most 52 characters, not starting with a digit)',
+    )
   }
-  const ident = `"${table}"`
+  const ident = quotedNames(table).table
   const upsert = `INSERT INTO ${ident} (id, job) VALUES ($1, $2::jsonb) ON CONFLICT (id) DO UPDATE SET job = EXCLUDED.job`
 
   const jobs = new Map<string, ScheduledJob>()
   let rows: { id: string; job: unknown }[]
   try {
-    await pool.query(
-      `CREATE TABLE IF NOT EXISTS ${ident} (id text PRIMARY KEY, job jsonb NOT NULL)`,
-    )
+    await applyPostgresMigrations(pool, table, JOB_STORE_TRACK)
     rows = (await pool.query<{ id: string; job: unknown }>(`SELECT id, job FROM ${ident}`)).rows
   } catch (error) {
+    if (error instanceof PostgresSchemaTooNewError || error instanceof PostgresSchemaDriftError)
+      throw error
     throw new ScheduleStoreError(
       table,
       `database unreachable (${error instanceof Error ? error.message : String(error)})`,

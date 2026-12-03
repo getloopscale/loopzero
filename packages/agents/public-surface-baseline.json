@@ -12627,27 +12627,27 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
+            "dist/approval-ledger-<hash>.d.ts#ApprovalLedger",
+            "dist/approval-ledger-<hash>.d.ts#ApprovalRecord",
+            "dist/approval-ledger-<hash>.d.ts#Grant",
+            "dist/approval-ledger-<hash>.d.ts#GrantOptions",
+            "dist/approval-ledger-<hash>.d.ts#PermissionQuery",
+            "dist/approval-ledger-<hash>.d.ts#PermissionStore",
+            "dist/approval-ledger-<hash>.d.ts#PermissionStoreOptions",
             "dist/auth.d.ts#ApprovalAnswer",
-            "dist/auth.d.ts#ApprovalLedger",
-            "dist/auth.d.ts#ApprovalRecord",
-            "dist/auth.d.ts#Grant",
             "dist/auth.d.ts#GrantGateContext",
-            "dist/auth.d.ts#GrantOptions",
-            "dist/auth.d.ts#PermissionQuery",
-            "dist/auth.d.ts#PermissionStore",
-            "dist/auth.d.ts#PermissionStoreOptions",
             "dist/auth.d.ts#PreToolCallContext"
           ],
           "internals": {
+            "dist/approval-ledger-<hash>.d.ts#ApprovalLedger": "interface ApprovalLedger {\n    append(record: ApprovalRecord): Promise<void>;\n}",
+            "dist/approval-ledger-<hash>.d.ts#ApprovalRecord": "interface ApprovalRecord {\n    readonly at: string;\n    readonly runId: string;\n    readonly agentId: string;\n    readonly tool: string;\n    readonly query?: PermissionQuery;\n    readonly allowed: boolean;\n    readonly decidedBy: string;\n    readonly reason: string;\n}",
+            "dist/approval-ledger-<hash>.d.ts#Grant": "interface Grant {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n    readonly grantedAt: string;\n    readonly expiresAt?: number;\n}",
+            "dist/approval-ledger-<hash>.d.ts#GrantOptions": "interface GrantOptions {\n    readonly ttlMs?: number;\n}",
+            "dist/approval-ledger-<hash>.d.ts#PermissionQuery": "interface PermissionQuery {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n}",
+            "dist/approval-ledger-<hash>.d.ts#PermissionStore": "declare class PermissionStore {\n    #private;\n    readonly path: string;\n    lastReadError?: Error;\n    constructor(options: PermissionStoreOptions);\n    isGranted(query: PermissionQuery): boolean;\n    grant(query: PermissionQuery, options?: GrantOptions): void;\n    revoke(query: PermissionQuery): void;\n    list(): readonly Grant[];\n    expired(): readonly Grant[];\n}",
+            "dist/approval-ledger-<hash>.d.ts#PermissionStoreOptions": "interface PermissionStoreOptions {\n    readonly home: string;\n    readonly now?: () => number;\n}",
             "dist/auth.d.ts#ApprovalAnswer": "type ApprovalAnswer = 'once' | 'always' | 'deny';",
-            "dist/auth.d.ts#ApprovalLedger": "interface ApprovalLedger {\n    append(record: ApprovalRecord): Promise<void>;\n}",
-            "dist/auth.d.ts#ApprovalRecord": "interface ApprovalRecord {\n    readonly at: string;\n    readonly runId: string;\n    readonly agentId: string;\n    readonly tool: string;\n    readonly query?: PermissionQuery;\n    readonly allowed: boolean;\n    readonly decidedBy: string;\n    readonly reason: string;\n}",
-            "dist/auth.d.ts#Grant": "interface Grant {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n    readonly grantedAt: string;\n    readonly expiresAt?: number;\n}",
             "dist/auth.d.ts#GrantGateContext": "interface GrantGateContext {\n    readonly name: string;\n    readonly args: Record<string, unknown>;\n    readonly agentId: string;\n    readonly runId: string;\n    readonly permissionMode?: PermissionMode;\n}",
-            "dist/auth.d.ts#GrantOptions": "interface GrantOptions {\n    readonly ttlMs?: number;\n}",
-            "dist/auth.d.ts#PermissionQuery": "interface PermissionQuery {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n}",
-            "dist/auth.d.ts#PermissionStore": "declare class PermissionStore {\n    #private;\n    readonly path: string;\n    lastReadError?: Error;\n    constructor(options: PermissionStoreOptions);\n    isGranted(query: PermissionQuery): boolean;\n    grant(query: PermissionQuery, options?: GrantOptions): void;\n    revoke(query: PermissionQuery): void;\n    list(): readonly Grant[];\n    expired(): readonly Grant[];\n}",
-            "dist/auth.d.ts#PermissionStoreOptions": "interface PermissionStoreOptions {\n    readonly home: string;\n    readonly now?: () => number;\n}",
             "dist/auth.d.ts#PreToolCallContext": "type PreToolCallContext = GrantGateContext;"
           }
         },
@@ -12656,10 +12656,13 @@
           "declaration": "interface ApprovalLedger {\n    append(record: ApprovalRecord): Promise<void>;\n}",
           "runtime": false,
           "deprecatedSince": null,
-          "references": ["dist/auth.d.ts#ApprovalRecord", "dist/auth.d.ts#PermissionQuery"],
+          "references": [
+            "dist/approval-ledger-<hash>.d.ts#ApprovalRecord",
+            "dist/approval-ledger-<hash>.d.ts#PermissionQuery"
+          ],
           "internals": {
-            "dist/auth.d.ts#ApprovalRecord": "interface ApprovalRecord {\n    readonly at: string;\n    readonly runId: string;\n    readonly agentId: string;\n    readonly tool: string;\n    readonly query?: PermissionQuery;\n    readonly allowed: boolean;\n    readonly decidedBy: string;\n    readonly reason: string;\n}",
-            "dist/auth.d.ts#PermissionQuery": "interface PermissionQuery {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n}"
+            "dist/approval-ledger-<hash>.d.ts#ApprovalRecord": "interface ApprovalRecord {\n    readonly at: string;\n    readonly runId: string;\n    readonly agentId: string;\n    readonly tool: string;\n    readonly query?: PermissionQuery;\n    readonly allowed: boolean;\n    readonly decidedBy: string;\n    readonly reason: string;\n}",
+            "dist/approval-ledger-<hash>.d.ts#PermissionQuery": "interface PermissionQuery {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n}"
           }
         },
         "ApprovalRecord": {
@@ -12667,9 +12670,9 @@
           "declaration": "interface ApprovalRecord {\n    readonly at: string;\n    readonly runId: string;\n    readonly agentId: string;\n    readonly tool: string;\n    readonly query?: PermissionQuery;\n    readonly allowed: boolean;\n    readonly decidedBy: string;\n    readonly reason: string;\n}",
           "runtime": false,
           "deprecatedSince": null,
-          "references": ["dist/auth.d.ts#PermissionQuery"],
+          "references": ["dist/approval-ledger-<hash>.d.ts#PermissionQuery"],
           "internals": {
-            "dist/auth.d.ts#PermissionQuery": "interface PermissionQuery {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n}"
+            "dist/approval-ledger-<hash>.d.ts#PermissionQuery": "interface PermissionQuery {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n}"
           }
         },
         "AuthMethod": {
@@ -12738,14 +12741,14 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
+            "dist/approval-ledger-<hash>.d.ts#PermissionQuery",
             "dist/auth.d.ts#Governed",
-            "dist/auth.d.ts#NotGoverned",
-            "dist/auth.d.ts#PermissionQuery"
+            "dist/auth.d.ts#NotGoverned"
           ],
           "internals": {
+            "dist/approval-ledger-<hash>.d.ts#PermissionQuery": "interface PermissionQuery {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n}",
             "dist/auth.d.ts#Governed": "interface Governed {\n    readonly governed: true;\n    readonly query: PermissionQuery;\n}",
-            "dist/auth.d.ts#NotGoverned": "interface NotGoverned {\n    readonly governed: false;\n}",
-            "dist/auth.d.ts#PermissionQuery": "interface PermissionQuery {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n}"
+            "dist/auth.d.ts#NotGoverned": "interface NotGoverned {\n    readonly governed: false;\n}"
           }
         },
         "CommandVerdict": {
@@ -12882,9 +12885,9 @@
           "declaration": "interface Governed {\n    readonly governed: true;\n    readonly query: PermissionQuery;\n}",
           "runtime": false,
           "deprecatedSince": null,
-          "references": ["dist/auth.d.ts#PermissionQuery"],
+          "references": ["dist/approval-ledger-<hash>.d.ts#PermissionQuery"],
           "internals": {
-            "dist/auth.d.ts#PermissionQuery": "interface PermissionQuery {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n}"
+            "dist/approval-ledger-<hash>.d.ts#PermissionQuery": "interface PermissionQuery {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n}"
           }
         },
         "Grant": {
@@ -13005,16 +13008,16 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/auth.d.ts#Grant",
-            "dist/auth.d.ts#GrantOptions",
-            "dist/auth.d.ts#PermissionQuery",
-            "dist/auth.d.ts#PermissionStoreOptions"
+            "dist/approval-ledger-<hash>.d.ts#Grant",
+            "dist/approval-ledger-<hash>.d.ts#GrantOptions",
+            "dist/approval-ledger-<hash>.d.ts#PermissionQuery",
+            "dist/approval-ledger-<hash>.d.ts#PermissionStoreOptions"
           ],
           "internals": {
-            "dist/auth.d.ts#Grant": "interface Grant {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n    readonly grantedAt: string;\n    readonly expiresAt?: number;\n}",
-            "dist/auth.d.ts#GrantOptions": "interface GrantOptions {\n    readonly ttlMs?: number;\n}",
-            "dist/auth.d.ts#PermissionQuery": "interface PermissionQuery {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n}",
-            "dist/auth.d.ts#PermissionStoreOptions": "interface PermissionStoreOptions {\n    readonly home: string;\n    readonly now?: () => number;\n}"
+            "dist/approval-ledger-<hash>.d.ts#Grant": "interface Grant {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n    readonly grantedAt: string;\n    readonly expiresAt?: number;\n}",
+            "dist/approval-ledger-<hash>.d.ts#GrantOptions": "interface GrantOptions {\n    readonly ttlMs?: number;\n}",
+            "dist/approval-ledger-<hash>.d.ts#PermissionQuery": "interface PermissionQuery {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n}",
+            "dist/approval-ledger-<hash>.d.ts#PermissionStoreOptions": "interface PermissionStoreOptions {\n    readonly home: string;\n    readonly now?: () => number;\n}"
           }
         },
         "PermissionStoreOptions": {
@@ -13258,31 +13261,31 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
+            "dist/approval-ledger-<hash>.d.ts#ApprovalLedger",
+            "dist/approval-ledger-<hash>.d.ts#ApprovalRecord",
+            "dist/approval-ledger-<hash>.d.ts#Grant",
+            "dist/approval-ledger-<hash>.d.ts#GrantOptions",
+            "dist/approval-ledger-<hash>.d.ts#PermissionQuery",
+            "dist/approval-ledger-<hash>.d.ts#PermissionStore",
+            "dist/approval-ledger-<hash>.d.ts#PermissionStoreOptions",
             "dist/auth.d.ts#ApprovalAnswer",
             "dist/auth.d.ts#ApprovalDecision",
             "dist/auth.d.ts#ApprovalGateOptions",
-            "dist/auth.d.ts#ApprovalLedger",
-            "dist/auth.d.ts#ApprovalRecord",
-            "dist/auth.d.ts#Grant",
             "dist/auth.d.ts#GrantGateContext",
-            "dist/auth.d.ts#GrantOptions",
-            "dist/auth.d.ts#PermissionQuery",
-            "dist/auth.d.ts#PermissionStore",
-            "dist/auth.d.ts#PermissionStoreOptions",
             "dist/auth.d.ts#PreToolCallContext"
           ],
           "internals": {
+            "dist/approval-ledger-<hash>.d.ts#ApprovalLedger": "interface ApprovalLedger {\n    append(record: ApprovalRecord): Promise<void>;\n}",
+            "dist/approval-ledger-<hash>.d.ts#ApprovalRecord": "interface ApprovalRecord {\n    readonly at: string;\n    readonly runId: string;\n    readonly agentId: string;\n    readonly tool: string;\n    readonly query?: PermissionQuery;\n    readonly allowed: boolean;\n    readonly decidedBy: string;\n    readonly reason: string;\n}",
+            "dist/approval-ledger-<hash>.d.ts#Grant": "interface Grant {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n    readonly grantedAt: string;\n    readonly expiresAt?: number;\n}",
+            "dist/approval-ledger-<hash>.d.ts#GrantOptions": "interface GrantOptions {\n    readonly ttlMs?: number;\n}",
+            "dist/approval-ledger-<hash>.d.ts#PermissionQuery": "interface PermissionQuery {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n}",
+            "dist/approval-ledger-<hash>.d.ts#PermissionStore": "declare class PermissionStore {\n    #private;\n    readonly path: string;\n    lastReadError?: Error;\n    constructor(options: PermissionStoreOptions);\n    isGranted(query: PermissionQuery): boolean;\n    grant(query: PermissionQuery, options?: GrantOptions): void;\n    revoke(query: PermissionQuery): void;\n    list(): readonly Grant[];\n    expired(): readonly Grant[];\n}",
+            "dist/approval-ledger-<hash>.d.ts#PermissionStoreOptions": "interface PermissionStoreOptions {\n    readonly home: string;\n    readonly now?: () => number;\n}",
             "dist/auth.d.ts#ApprovalAnswer": "type ApprovalAnswer = 'once' | 'always' | 'deny';",
             "dist/auth.d.ts#ApprovalDecision": "interface ApprovalDecision {\n    allowed: boolean;\n    reason: string;\n    by: string;\n}",
             "dist/auth.d.ts#ApprovalGateOptions": "interface ApprovalGateOptions {\n    store: PermissionStore;\n    key: (ctx: PreToolCallContext) => PermissionQuery | undefined;\n    waived?: (ctx: PreToolCallContext) => boolean;\n    reviewer?: (query: PermissionQuery) => Promise<'allow' | 'deny' | 'ask'>;\n    ask?: (query: PermissionQuery, ctx: PreToolCallContext) => Promise<ApprovalAnswer | {\n        answer: ApprovalAnswer;\n        by: string;\n    }>;\n    timeoutMs?: number;\n    ledger?: ApprovalLedger;\n    recordUngoverned?: boolean;\n    persistAlways?: boolean;\n    refusal?: (name: string, reason: string) => string;\n    onError?: (error: unknown, stage: 'reviewer' | 'ask' | 'save' | 'ledger') => void;\n}",
-            "dist/auth.d.ts#ApprovalLedger": "interface ApprovalLedger {\n    append(record: ApprovalRecord): Promise<void>;\n}",
-            "dist/auth.d.ts#ApprovalRecord": "interface ApprovalRecord {\n    readonly at: string;\n    readonly runId: string;\n    readonly agentId: string;\n    readonly tool: string;\n    readonly query?: PermissionQuery;\n    readonly allowed: boolean;\n    readonly decidedBy: string;\n    readonly reason: string;\n}",
-            "dist/auth.d.ts#Grant": "interface Grant {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n    readonly grantedAt: string;\n    readonly expiresAt?: number;\n}",
             "dist/auth.d.ts#GrantGateContext": "interface GrantGateContext {\n    readonly name: string;\n    readonly args: Record<string, unknown>;\n    readonly agentId: string;\n    readonly runId: string;\n    readonly permissionMode?: PermissionMode;\n}",
-            "dist/auth.d.ts#GrantOptions": "interface GrantOptions {\n    readonly ttlMs?: number;\n}",
-            "dist/auth.d.ts#PermissionQuery": "interface PermissionQuery {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n}",
-            "dist/auth.d.ts#PermissionStore": "declare class PermissionStore {\n    #private;\n    readonly path: string;\n    lastReadError?: Error;\n    constructor(options: PermissionStoreOptions);\n    isGranted(query: PermissionQuery): boolean;\n    grant(query: PermissionQuery, options?: GrantOptions): void;\n    revoke(query: PermissionQuery): void;\n    list(): readonly Grant[];\n    expired(): readonly Grant[];\n}",
-            "dist/auth.d.ts#PermissionStoreOptions": "interface PermissionStoreOptions {\n    readonly home: string;\n    readonly now?: () => number;\n}",
             "dist/auth.d.ts#PreToolCallContext": "type PreToolCallContext = GrantGateContext;"
           }
         },
@@ -13292,14 +13295,14 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/auth.d.ts#ApprovalLedger",
-            "dist/auth.d.ts#ApprovalRecord",
-            "dist/auth.d.ts#PermissionQuery"
+            "dist/approval-ledger-<hash>.d.ts#ApprovalLedger",
+            "dist/approval-ledger-<hash>.d.ts#ApprovalRecord",
+            "dist/approval-ledger-<hash>.d.ts#PermissionQuery"
           ],
           "internals": {
-            "dist/auth.d.ts#ApprovalLedger": "interface ApprovalLedger {\n    append(record: ApprovalRecord): Promise<void>;\n}",
-            "dist/auth.d.ts#ApprovalRecord": "interface ApprovalRecord {\n    readonly at: string;\n    readonly runId: string;\n    readonly agentId: string;\n    readonly tool: string;\n    readonly query?: PermissionQuery;\n    readonly allowed: boolean;\n    readonly decidedBy: string;\n    readonly reason: string;\n}",
-            "dist/auth.d.ts#PermissionQuery": "interface PermissionQuery {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n}"
+            "dist/approval-ledger-<hash>.d.ts#ApprovalLedger": "interface ApprovalLedger {\n    append(record: ApprovalRecord): Promise<void>;\n}",
+            "dist/approval-ledger-<hash>.d.ts#ApprovalRecord": "interface ApprovalRecord {\n    readonly at: string;\n    readonly runId: string;\n    readonly agentId: string;\n    readonly tool: string;\n    readonly query?: PermissionQuery;\n    readonly allowed: boolean;\n    readonly decidedBy: string;\n    readonly reason: string;\n}",
+            "dist/approval-ledger-<hash>.d.ts#PermissionQuery": "interface PermissionQuery {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n}"
           }
         },
         "createModelCommandReviewer": {
@@ -13385,27 +13388,27 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
+            "dist/approval-ledger-<hash>.d.ts#Grant",
+            "dist/approval-ledger-<hash>.d.ts#GrantOptions",
+            "dist/approval-ledger-<hash>.d.ts#PermissionQuery",
+            "dist/approval-ledger-<hash>.d.ts#PermissionStore",
+            "dist/approval-ledger-<hash>.d.ts#PermissionStoreOptions",
             "dist/auth.d.ts#Classification",
             "dist/auth.d.ts#Governed",
-            "dist/auth.d.ts#Grant",
             "dist/auth.d.ts#GrantGateContext",
-            "dist/auth.d.ts#GrantOptions",
             "dist/auth.d.ts#NotGoverned",
-            "dist/auth.d.ts#PermissionQuery",
-            "dist/auth.d.ts#PermissionStore",
-            "dist/auth.d.ts#PermissionStoreOptions",
             "dist/auth.d.ts#Veto"
           ],
           "internals": {
+            "dist/approval-ledger-<hash>.d.ts#Grant": "interface Grant {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n    readonly grantedAt: string;\n    readonly expiresAt?: number;\n}",
+            "dist/approval-ledger-<hash>.d.ts#GrantOptions": "interface GrantOptions {\n    readonly ttlMs?: number;\n}",
+            "dist/approval-ledger-<hash>.d.ts#PermissionQuery": "interface PermissionQuery {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n}",
+            "dist/approval-ledger-<hash>.d.ts#PermissionStore": "declare class PermissionStore {\n    #private;\n    readonly path: string;\n    lastReadError?: Error;\n    constructor(options: PermissionStoreOptions);\n    isGranted(query: PermissionQuery): boolean;\n    grant(query: PermissionQuery, options?: GrantOptions): void;\n    revoke(query: PermissionQuery): void;\n    list(): readonly Grant[];\n    expired(): readonly Grant[];\n}",
+            "dist/approval-ledger-<hash>.d.ts#PermissionStoreOptions": "interface PermissionStoreOptions {\n    readonly home: string;\n    readonly now?: () => number;\n}",
             "dist/auth.d.ts#Classification": "type Classification = Governed | NotGoverned;",
             "dist/auth.d.ts#Governed": "interface Governed {\n    readonly governed: true;\n    readonly query: PermissionQuery;\n}",
-            "dist/auth.d.ts#Grant": "interface Grant {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n    readonly grantedAt: string;\n    readonly expiresAt?: number;\n}",
             "dist/auth.d.ts#GrantGateContext": "interface GrantGateContext {\n    readonly name: string;\n    readonly args: Record<string, unknown>;\n    readonly agentId: string;\n    readonly runId: string;\n    readonly permissionMode?: PermissionMode;\n}",
-            "dist/auth.d.ts#GrantOptions": "interface GrantOptions {\n    readonly ttlMs?: number;\n}",
             "dist/auth.d.ts#NotGoverned": "interface NotGoverned {\n    readonly governed: false;\n}",
-            "dist/auth.d.ts#PermissionQuery": "interface PermissionQuery {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n}",
-            "dist/auth.d.ts#PermissionStore": "declare class PermissionStore {\n    #private;\n    readonly path: string;\n    lastReadError?: Error;\n    constructor(options: PermissionStoreOptions);\n    isGranted(query: PermissionQuery): boolean;\n    grant(query: PermissionQuery, options?: GrantOptions): void;\n    revoke(query: PermissionQuery): void;\n    list(): readonly Grant[];\n    expired(): readonly Grant[];\n}",
-            "dist/auth.d.ts#PermissionStoreOptions": "interface PermissionStoreOptions {\n    readonly home: string;\n    readonly now?: () => number;\n}",
             "dist/auth.d.ts#Veto": "interface Veto {\n    readonly block: true;\n    readonly message: string;\n}"
           }
         },
@@ -27354,6 +27357,272 @@
         }
       }
     },
+    "./postgres": {
+      "names": {
+        "JobCopyError": {
+          "tier": "stable",
+          "declaration": "declare class JobCopyError extends LoopZeroAgentError {\n    readonly name = \"JobCopyError\";\n    readonly existing: number;\n    constructor(existing: number);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "JobCopyUnsupportedError": {
+          "tier": "stable",
+          "declaration": "declare class JobCopyUnsupportedError extends LoopZeroAgentError {\n    readonly name = \"JobCopyUnsupportedError\";\n    constructor();\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "PgModuleLoader": {
+          "tier": "stable",
+          "declaration": "type PgModuleLoader = () => Promise<unknown>;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "PostgresApprovalLedger": {
+          "tier": "stable",
+          "declaration": "interface PostgresApprovalLedger extends ApprovalLedger {\n    read(): Promise<ApprovalRecord[]>;\n    ready(): Promise<void>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/approval-ledger-<hash>.d.ts#ApprovalLedger",
+            "dist/approval-ledger-<hash>.d.ts#ApprovalRecord",
+            "dist/approval-ledger-<hash>.d.ts#PermissionQuery"
+          ],
+          "internals": {
+            "dist/approval-ledger-<hash>.d.ts#ApprovalLedger": "interface ApprovalLedger {\n    append(record: ApprovalRecord): Promise<void>;\n}",
+            "dist/approval-ledger-<hash>.d.ts#ApprovalRecord": "interface ApprovalRecord {\n    readonly at: string;\n    readonly runId: string;\n    readonly agentId: string;\n    readonly tool: string;\n    readonly query?: PermissionQuery;\n    readonly allowed: boolean;\n    readonly decidedBy: string;\n    readonly reason: string;\n}",
+            "dist/approval-ledger-<hash>.d.ts#PermissionQuery": "interface PermissionQuery {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n}"
+          }
+        },
+        "PostgresClient": {
+          "tier": "stable",
+          "declaration": "interface PostgresClient extends PostgresQueryable {\n    release(error?: Error | boolean): void;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/postgres-job-store-<hash>.d.ts#PostgresQueryable"],
+          "internals": {
+            "dist/postgres-job-store-<hash>.d.ts#PostgresQueryable": "interface PostgresQueryable {\n    query<R = Record<string, unknown>>(sql: string, params?: readonly unknown[]): Promise<{\n        rows: R[];\n    }>;\n}"
+          }
+        },
+        "PostgresConnectionStringError": {
+          "tier": "stable",
+          "declaration": "declare class PostgresConnectionStringError extends LoopZeroAgentError {\n    readonly name = \"PostgresConnectionStringError\";\n    constructor(detail: string);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "PostgresDriverMissingError": {
+          "tier": "stable",
+          "declaration": "declare class PostgresDriverMissingError extends LoopZeroAgentError {\n    readonly name = \"PostgresDriverMissingError\";\n    constructor(cause: unknown);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "PostgresMigrationOutcome": {
+          "tier": "stable",
+          "declaration": "interface PostgresMigrationOutcome {\n    readonly previousVersion: number;\n    readonly currentVersion: number;\n    readonly applied: readonly number[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "PostgresPool": {
+          "tier": "stable",
+          "declaration": "interface PostgresPool extends PostgresQueryable {\n    connect(): Promise<PostgresClient>;\n    end?(): Promise<void>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/postgres-job-store-<hash>.d.ts#PostgresClient",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresQueryable"
+          ],
+          "internals": {
+            "dist/postgres-job-store-<hash>.d.ts#PostgresClient": "interface PostgresClient extends PostgresQueryable {\n    release(error?: Error | boolean): void;\n}",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresQueryable": "interface PostgresQueryable {\n    query<R = Record<string, unknown>>(sql: string, params?: readonly unknown[]): Promise<{\n        rows: R[];\n    }>;\n}"
+          }
+        },
+        "PostgresQueryable": {
+          "tier": "stable",
+          "declaration": "interface PostgresQueryable {\n    query<R = Record<string, unknown>>(sql: string, params?: readonly unknown[]): Promise<{\n        rows: R[];\n    }>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "PostgresSchemaDriftError": {
+          "tier": "stable",
+          "declaration": "declare class PostgresSchemaDriftError extends LoopZeroAgentError {\n    readonly table: string;\n    readonly family: string;\n    readonly version: number;\n    readonly recordedName: string;\n    readonly expectedName: string;\n    readonly name = \"PostgresSchemaDriftError\";\n    constructor(table: string, family: string, version: number, recordedName: string, expectedName: string);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "PostgresSchemaTooNewError": {
+          "tier": "stable",
+          "declaration": "declare class PostgresSchemaTooNewError extends LoopZeroAgentError {\n    readonly table: string;\n    readonly family: string;\n    readonly found: number;\n    readonly supported: number;\n    readonly name = \"PostgresSchemaTooNewError\";\n    constructor(table: string, family: string, found: number, supported: number);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "PostgresStoreError": {
+          "tier": "stable",
+          "declaration": "declare class PostgresStoreError extends LoopZeroAgentError {\n    readonly operation: PostgresStoreOperation;\n    readonly table: string;\n    readonly name = \"PostgresStoreError\";\n    constructor(operation: PostgresStoreOperation, table: string, detail: string, cause?: unknown);\n    static invalidTable(table: string): PostgresStoreError;\n    static wrap<T>(operation: PostgresStoreOperation, table: string, body: () => Promise<T>): Promise<T>;\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/postgres.d.ts#PostgresStoreOperation"],
+          "internals": {
+            "dist/postgres.d.ts#PostgresStoreOperation": "type PostgresStoreOperation = 'migrate' | 'append' | 'read' | 'record' | 'query' | 'configure';"
+          }
+        },
+        "PostgresStoreOperation": {
+          "tier": "stable",
+          "declaration": "type PostgresStoreOperation = 'migrate' | 'append' | 'read' | 'record' | 'query' | 'configure';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "PostgresUsageStorage": {
+          "tier": "stable",
+          "declaration": "interface PostgresUsageStorage extends UsageStorageAdapter {\n    readonly name: 'postgres';\n    readonly table: string;\n    ready(): Promise<void>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/usage-types-<hash>.d.ts#ToolUsageRecord",
+            "dist/usage-types-<hash>.d.ts#UsageQuery",
+            "dist/usage-types-<hash>.d.ts#UsageRecord",
+            "dist/usage-types-<hash>.d.ts#UsageResult",
+            "dist/usage-types-<hash>.d.ts#UsageStorageAdapter"
+          ],
+          "internals": {
+            "dist/usage-types-<hash>.d.ts#ToolUsageRecord": "interface ToolUsageRecord {\n    kind: 'tool';\n    userId?: string;\n    conversationId: string;\n    toolName: string;\n    callId: string;\n    success: boolean;\n    durationMs: number;\n    errorMessage?: string;\n    timestamp: Date;\n}",
+            "dist/usage-types-<hash>.d.ts#UsageQuery": "interface UsageQuery {\n    userId?: string;\n    period?: {\n        from: Date;\n        to: Date;\n    };\n    model?: string;\n}",
+            "dist/usage-types-<hash>.d.ts#UsageRecord": "interface UsageRecord {\n    kind?: 'llm';\n    userId?: string;\n    model: string;\n    tokens: {\n        input: number;\n        output: number;\n        cacheRead?: number;\n        cacheWrite?: number;\n    };\n    costUsd: number;\n    priced?: boolean;\n    timestamp: Date;\n}",
+            "dist/usage-types-<hash>.d.ts#UsageResult": "interface UsageResult {\n    totalTokens: number;\n    totalCostUsd: number;\n    runs: number;\n    unpricedRuns?: number;\n}",
+            "dist/usage-types-<hash>.d.ts#UsageStorageAdapter": "interface UsageStorageAdapter {\n    readonly name: string;\n    record(input: UsageRecord | ToolUsageRecord): Promise<void>;\n    getUsage(query: UsageQuery): Promise<UsageResult>;\n}"
+          }
+        },
+        "copyJobs": {
+          "tier": "stable",
+          "declaration": "declare function copyJobs(from: JobStore, to: JobStore, options: {\n    force: boolean;\n}): Promise<number>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-store-<hash>.d.ts#JobStore",
+            "dist/job-store-<hash>.d.ts#SchedulePacing",
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
+            "dist/job-store-<hash>.d.ts#ScheduledJob"
+          ],
+          "internals": {
+            "dist/job-store-<hash>.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    setNextRunAt?(id: string, at: number): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
+            "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}"
+          }
+        },
+        "createPostgresApprovalLedger": {
+          "tier": "stable",
+          "declaration": "declare function createPostgresApprovalLedger(pool: PostgresPool, options?: {\n    readonly table?: string;\n}): PostgresApprovalLedger;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/approval-ledger-<hash>.d.ts#ApprovalLedger",
+            "dist/approval-ledger-<hash>.d.ts#ApprovalRecord",
+            "dist/approval-ledger-<hash>.d.ts#PermissionQuery",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresClient",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresPool",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresQueryable",
+            "dist/postgres.d.ts#PostgresApprovalLedger"
+          ],
+          "internals": {
+            "dist/approval-ledger-<hash>.d.ts#ApprovalLedger": "interface ApprovalLedger {\n    append(record: ApprovalRecord): Promise<void>;\n}",
+            "dist/approval-ledger-<hash>.d.ts#ApprovalRecord": "interface ApprovalRecord {\n    readonly at: string;\n    readonly runId: string;\n    readonly agentId: string;\n    readonly tool: string;\n    readonly query?: PermissionQuery;\n    readonly allowed: boolean;\n    readonly decidedBy: string;\n    readonly reason: string;\n}",
+            "dist/approval-ledger-<hash>.d.ts#PermissionQuery": "interface PermissionQuery {\n    readonly tool: string;\n    readonly scope: string;\n    readonly command: string;\n}",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresClient": "interface PostgresClient extends PostgresQueryable {\n    release(error?: Error | boolean): void;\n}",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresPool": "interface PostgresPool extends PostgresQueryable {\n    connect(): Promise<PostgresClient>;\n    end?(): Promise<void>;\n}",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresQueryable": "interface PostgresQueryable {\n    query<R = Record<string, unknown>>(sql: string, params?: readonly unknown[]): Promise<{\n        rows: R[];\n    }>;\n}",
+            "dist/postgres.d.ts#PostgresApprovalLedger": "interface PostgresApprovalLedger extends ApprovalLedger {\n    read(): Promise<ApprovalRecord[]>;\n    ready(): Promise<void>;\n}"
+          }
+        },
+        "createPostgresJobStore": {
+          "tier": "stable",
+          "declaration": "declare function createPostgresJobStore(pool: PostgresPool, options?: {\n    table?: string;\n}): Promise<JobStore>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-store-<hash>.d.ts#JobStore",
+            "dist/job-store-<hash>.d.ts#SchedulePacing",
+            "dist/job-store-<hash>.d.ts#ScheduleTarget",
+            "dist/job-store-<hash>.d.ts#ScheduledJob",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresClient",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresPool",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresQueryable"
+          ],
+          "internals": {
+            "dist/job-store-<hash>.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    setNextRunAt?(id: string, at: number): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
+            "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresClient": "interface PostgresClient extends PostgresQueryable {\n    release(error?: Error | boolean): void;\n}",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresPool": "interface PostgresPool extends PostgresQueryable {\n    connect(): Promise<PostgresClient>;\n    end?(): Promise<void>;\n}",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresQueryable": "interface PostgresQueryable {\n    query<R = Record<string, unknown>>(sql: string, params?: readonly unknown[]): Promise<{\n        rows: R[];\n    }>;\n}"
+          }
+        },
+        "createPostgresUsageStorage": {
+          "tier": "stable",
+          "declaration": "declare function createPostgresUsageStorage(pool: PostgresPool, options?: {\n    readonly table?: string;\n}): PostgresUsageStorage;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/postgres-job-store-<hash>.d.ts#PostgresClient",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresPool",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresQueryable",
+            "dist/postgres.d.ts#PostgresUsageStorage",
+            "dist/usage-types-<hash>.d.ts#ToolUsageRecord",
+            "dist/usage-types-<hash>.d.ts#UsageQuery",
+            "dist/usage-types-<hash>.d.ts#UsageRecord",
+            "dist/usage-types-<hash>.d.ts#UsageResult",
+            "dist/usage-types-<hash>.d.ts#UsageStorageAdapter"
+          ],
+          "internals": {
+            "dist/postgres-job-store-<hash>.d.ts#PostgresClient": "interface PostgresClient extends PostgresQueryable {\n    release(error?: Error | boolean): void;\n}",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresPool": "interface PostgresPool extends PostgresQueryable {\n    connect(): Promise<PostgresClient>;\n    end?(): Promise<void>;\n}",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresQueryable": "interface PostgresQueryable {\n    query<R = Record<string, unknown>>(sql: string, params?: readonly unknown[]): Promise<{\n        rows: R[];\n    }>;\n}",
+            "dist/postgres.d.ts#PostgresUsageStorage": "interface PostgresUsageStorage extends UsageStorageAdapter {\n    readonly name: 'postgres';\n    readonly table: string;\n    ready(): Promise<void>;\n}",
+            "dist/usage-types-<hash>.d.ts#ToolUsageRecord": "interface ToolUsageRecord {\n    kind: 'tool';\n    userId?: string;\n    conversationId: string;\n    toolName: string;\n    callId: string;\n    success: boolean;\n    durationMs: number;\n    errorMessage?: string;\n    timestamp: Date;\n}",
+            "dist/usage-types-<hash>.d.ts#UsageQuery": "interface UsageQuery {\n    userId?: string;\n    period?: {\n        from: Date;\n        to: Date;\n    };\n    model?: string;\n}",
+            "dist/usage-types-<hash>.d.ts#UsageRecord": "interface UsageRecord {\n    kind?: 'llm';\n    userId?: string;\n    model: string;\n    tokens: {\n        input: number;\n        output: number;\n        cacheRead?: number;\n        cacheWrite?: number;\n    };\n    costUsd: number;\n    priced?: boolean;\n    timestamp: Date;\n}",
+            "dist/usage-types-<hash>.d.ts#UsageResult": "interface UsageResult {\n    totalTokens: number;\n    totalCostUsd: number;\n    runs: number;\n    unpricedRuns?: number;\n}",
+            "dist/usage-types-<hash>.d.ts#UsageStorageAdapter": "interface UsageStorageAdapter {\n    readonly name: string;\n    record(input: UsageRecord | ToolUsageRecord): Promise<void>;\n    getUsage(query: UsageQuery): Promise<UsageResult>;\n}"
+          }
+        },
+        "openPostgresPool": {
+          "tier": "stable",
+          "declaration": "declare function openPostgresPool(connectionString: string, options?: {\n    readonly loadDriver?: PgModuleLoader;\n}): PostgresPool & {\n    end(): Promise<void>;\n};",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/postgres-job-store-<hash>.d.ts#PgModuleLoader",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresClient",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresPool",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresQueryable"
+          ],
+          "internals": {
+            "dist/postgres-job-store-<hash>.d.ts#PgModuleLoader": "type PgModuleLoader = () => Promise<unknown>;",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresClient": "interface PostgresClient extends PostgresQueryable {\n    release(error?: Error | boolean): void;\n}",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresPool": "interface PostgresPool extends PostgresQueryable {\n    connect(): Promise<PostgresClient>;\n    end?(): Promise<void>;\n}",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresQueryable": "interface PostgresQueryable {\n    query<R = Record<string, unknown>>(sql: string, params?: readonly unknown[]): Promise<{\n        rows: R[];\n    }>;\n}"
+          }
+        }
+      }
+    },
     "./presets": {
       "names": {
         "AssistantAgentPresetOptions": {
@@ -35040,11 +35309,19 @@
         },
         "SqlPool": {
           "tier": "stable",
-          "declaration": "interface SqlPool {\n    query<R = unknown>(sql: string, params?: readonly unknown[]): Promise<{\n        rows: R[];\n    }>;\n}",
+          "declaration": "type SqlPool = PostgresPool;",
           "runtime": false,
           "deprecatedSince": null,
-          "references": [],
-          "internals": {}
+          "references": [
+            "dist/postgres-job-store-<hash>.d.ts#PostgresClient",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresPool",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresQueryable"
+          ],
+          "internals": {
+            "dist/postgres-job-store-<hash>.d.ts#PostgresClient": "interface PostgresClient extends PostgresQueryable {\n    release(error?: Error | boolean): void;\n}",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresPool": "interface PostgresPool extends PostgresQueryable {\n    connect(): Promise<PostgresClient>;\n    end?(): Promise<void>;\n}",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresQueryable": "interface PostgresQueryable {\n    query<R = Record<string, unknown>>(sql: string, params?: readonly unknown[]): Promise<{\n        rows: R[];\n    }>;\n}"
+          }
         },
         "SqliteDatabase": {
           "tier": "stable",
@@ -36507,7 +36784,7 @@
         },
         "createPostgresJobStore": {
           "tier": "stable",
-          "declaration": "declare function createPostgresJobStore(pool: SqlPool, options?: {\n    table?: string;\n}): Promise<JobStore>;",
+          "declaration": "declare function createPostgresJobStore(pool: PostgresPool, options?: {\n    table?: string;\n}): Promise<JobStore>;",
           "runtime": true,
           "deprecatedSince": null,
           "references": [
@@ -36515,14 +36792,18 @@
             "dist/job-store-<hash>.d.ts#SchedulePacing",
             "dist/job-store-<hash>.d.ts#ScheduleTarget",
             "dist/job-store-<hash>.d.ts#ScheduledJob",
-            "dist/tools.d.ts#SqlPool"
+            "dist/postgres-job-store-<hash>.d.ts#PostgresClient",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresPool",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresQueryable"
           ],
           "internals": {
             "dist/job-store-<hash>.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    setNextRunAt?(id: string, at: number): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
             "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
             "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
-            "dist/tools.d.ts#SqlPool": "interface SqlPool {\n    query<R = unknown>(sql: string, params?: readonly unknown[]): Promise<{\n        rows: R[];\n    }>;\n}"
+            "dist/postgres-job-store-<hash>.d.ts#PostgresClient": "interface PostgresClient extends PostgresQueryable {\n    release(error?: Error | boolean): void;\n}",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresPool": "interface PostgresPool extends PostgresQueryable {\n    connect(): Promise<PostgresClient>;\n    end?(): Promise<void>;\n}",
+            "dist/postgres-job-store-<hash>.d.ts#PostgresQueryable": "interface PostgresQueryable {\n    query<R = Record<string, unknown>>(sql: string, params?: readonly unknown[]): Promise<{\n        rows: R[];\n    }>;\n}"
           }
         },
         "createQuestionTool": {
@@ -37997,18 +38278,18 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/turn-usage-<hash>.d.ts#ToolUsageRecord",
-            "dist/turn-usage-<hash>.d.ts#UsageQuery",
-            "dist/turn-usage-<hash>.d.ts#UsageRecord",
-            "dist/turn-usage-<hash>.d.ts#UsageResult",
-            "dist/turn-usage-<hash>.d.ts#UsageStorageAdapter"
+            "dist/usage-types-<hash>.d.ts#ToolUsageRecord",
+            "dist/usage-types-<hash>.d.ts#UsageQuery",
+            "dist/usage-types-<hash>.d.ts#UsageRecord",
+            "dist/usage-types-<hash>.d.ts#UsageResult",
+            "dist/usage-types-<hash>.d.ts#UsageStorageAdapter"
           ],
           "internals": {
-            "dist/turn-usage-<hash>.d.ts#ToolUsageRecord": "interface ToolUsageRecord {\n    kind: 'tool';\n    userId?: string;\n    conversationId: string;\n    toolName: string;\n    callId: string;\n    success: boolean;\n    durationMs: number;\n    errorMessage?: string;\n    timestamp: Date;\n}",
-            "dist/turn-usage-<hash>.d.ts#UsageQuery": "interface UsageQuery {\n    userId?: string;\n    period?: {\n        from: Date;\n        to: Date;\n    };\n    model?: string;\n}",
-            "dist/turn-usage-<hash>.d.ts#UsageRecord": "interface UsageRecord {\n    kind?: 'llm';\n    userId?: string;\n    model: string;\n    tokens: {\n        input: number;\n        output: number;\n        cacheRead?: number;\n        cacheWrite?: number;\n    };\n    costUsd: number;\n    priced?: boolean;\n    timestamp: Date;\n}",
-            "dist/turn-usage-<hash>.d.ts#UsageResult": "interface UsageResult {\n    totalTokens: number;\n    totalCostUsd: number;\n    runs: number;\n    unpricedRuns?: number;\n}",
-            "dist/turn-usage-<hash>.d.ts#UsageStorageAdapter": "interface UsageStorageAdapter {\n    readonly name: string;\n    record(input: UsageRecord | ToolUsageRecord): Promise<void>;\n    getUsage(query: UsageQuery): Promise<UsageResult>;\n}"
+            "dist/usage-types-<hash>.d.ts#ToolUsageRecord": "interface ToolUsageRecord {\n    kind: 'tool';\n    userId?: string;\n    conversationId: string;\n    toolName: string;\n    callId: string;\n    success: boolean;\n    durationMs: number;\n    errorMessage?: string;\n    timestamp: Date;\n}",
+            "dist/usage-types-<hash>.d.ts#UsageQuery": "interface UsageQuery {\n    userId?: string;\n    period?: {\n        from: Date;\n        to: Date;\n    };\n    model?: string;\n}",
+            "dist/usage-types-<hash>.d.ts#UsageRecord": "interface UsageRecord {\n    kind?: 'llm';\n    userId?: string;\n    model: string;\n    tokens: {\n        input: number;\n        output: number;\n        cacheRead?: number;\n        cacheWrite?: number;\n    };\n    costUsd: number;\n    priced?: boolean;\n    timestamp: Date;\n}",
+            "dist/usage-types-<hash>.d.ts#UsageResult": "interface UsageResult {\n    totalTokens: number;\n    totalCostUsd: number;\n    runs: number;\n    unpricedRuns?: number;\n}",
+            "dist/usage-types-<hash>.d.ts#UsageStorageAdapter": "interface UsageStorageAdapter {\n    readonly name: string;\n    record(input: UsageRecord | ToolUsageRecord): Promise<void>;\n    getUsage(query: UsageQuery): Promise<UsageResult>;\n}"
           }
         },
         "PricedTurnUsage": {
@@ -38097,16 +38378,16 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
-            "dist/turn-usage-<hash>.d.ts#ToolUsageRecord",
-            "dist/turn-usage-<hash>.d.ts#UsageQuery",
-            "dist/turn-usage-<hash>.d.ts#UsageRecord",
-            "dist/turn-usage-<hash>.d.ts#UsageResult"
+            "dist/usage-types-<hash>.d.ts#ToolUsageRecord",
+            "dist/usage-types-<hash>.d.ts#UsageQuery",
+            "dist/usage-types-<hash>.d.ts#UsageRecord",
+            "dist/usage-types-<hash>.d.ts#UsageResult"
           ],
           "internals": {
-            "dist/turn-usage-<hash>.d.ts#ToolUsageRecord": "interface ToolUsageRecord {\n    kind: 'tool';\n    userId?: string;\n    conversationId: string;\n    toolName: string;\n    callId: string;\n    success: boolean;\n    durationMs: number;\n    errorMessage?: string;\n    timestamp: Date;\n}",
-            "dist/turn-usage-<hash>.d.ts#UsageQuery": "interface UsageQuery {\n    userId?: string;\n    period?: {\n        from: Date;\n        to: Date;\n    };\n    model?: string;\n}",
-            "dist/turn-usage-<hash>.d.ts#UsageRecord": "interface UsageRecord {\n    kind?: 'llm';\n    userId?: string;\n    model: string;\n    tokens: {\n        input: number;\n        output: number;\n        cacheRead?: number;\n        cacheWrite?: number;\n    };\n    costUsd: number;\n    priced?: boolean;\n    timestamp: Date;\n}",
-            "dist/turn-usage-<hash>.d.ts#UsageResult": "interface UsageResult {\n    totalTokens: number;\n    totalCostUsd: number;\n    runs: number;\n    unpricedRuns?: number;\n}"
+            "dist/usage-types-<hash>.d.ts#ToolUsageRecord": "interface ToolUsageRecord {\n    kind: 'tool';\n    userId?: string;\n    conversationId: string;\n    toolName: string;\n    callId: string;\n    success: boolean;\n    durationMs: number;\n    errorMessage?: string;\n    timestamp: Date;\n}",
+            "dist/usage-types-<hash>.d.ts#UsageQuery": "interface UsageQuery {\n    userId?: string;\n    period?: {\n        from: Date;\n        to: Date;\n    };\n    model?: string;\n}",
+            "dist/usage-types-<hash>.d.ts#UsageRecord": "interface UsageRecord {\n    kind?: 'llm';\n    userId?: string;\n    model: string;\n    tokens: {\n        input: number;\n        output: number;\n        cacheRead?: number;\n        cacheWrite?: number;\n    };\n    costUsd: number;\n    priced?: boolean;\n    timestamp: Date;\n}",
+            "dist/usage-types-<hash>.d.ts#UsageResult": "interface UsageResult {\n    totalTokens: number;\n    totalCostUsd: number;\n    runs: number;\n    unpricedRuns?: number;\n}"
           }
         },
         "formatUsageFooter": {
@@ -38160,12 +38441,12 @@
           "references": [
             "dist/turn-usage-<hash>.d.ts#RunUsageSource",
             "dist/turn-usage-<hash>.d.ts#UsageFromRunContext",
-            "dist/turn-usage-<hash>.d.ts#UsageRecord"
+            "dist/usage-types-<hash>.d.ts#UsageRecord"
           ],
           "internals": {
             "dist/turn-usage-<hash>.d.ts#RunUsageSource": "interface RunUsageSource {\n    usage?: {\n        inputTokens?: number;\n        outputTokens?: number;\n        cacheReadTokens?: number;\n        cacheWriteTokens?: number;\n    };\n    cost?: {\n        amountUsd?: number | null;\n    };\n}",
             "dist/turn-usage-<hash>.d.ts#UsageFromRunContext": "interface UsageFromRunContext {\n    model: string;\n    userId?: string;\n    now?: () => Date;\n}",
-            "dist/turn-usage-<hash>.d.ts#UsageRecord": "interface UsageRecord {\n    kind?: 'llm';\n    userId?: string;\n    model: string;\n    tokens: {\n        input: number;\n        output: number;\n        cacheRead?: number;\n        cacheWrite?: number;\n    };\n    costUsd: number;\n    priced?: boolean;\n    timestamp: Date;\n}"
+            "dist/usage-types-<hash>.d.ts#UsageRecord": "interface UsageRecord {\n    kind?: 'llm';\n    userId?: string;\n    model: string;\n    tokens: {\n        input: number;\n        output: number;\n        cacheRead?: number;\n        cacheWrite?: number;\n    };\n    costUsd: number;\n    priced?: boolean;\n    timestamp: Date;\n}"
           }
         }
       }

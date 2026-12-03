@@ -382,6 +382,8 @@ describe('reading hand edits of the vault back into the store', () => {
     )
   })
 
+  // The in-process mutex queues the 16 writes one after another, each a reload, a vault read and a
+  // save: about 260ms alone, past 5s when the disk is shared with a full parallel run.
   it('keeps every change when two stores write the same file at once', async () => {
     await mkdir(directory, { recursive: true })
     const first = createKnowledgeStore(file)
@@ -403,5 +405,5 @@ describe('reading hand edits of the vault back into the store', () => {
 
     const reopened = createKnowledgeStore(file)
     expect(reopened.snapshot().facts.size).toBe(16)
-  })
+  }, 30_000)
 })

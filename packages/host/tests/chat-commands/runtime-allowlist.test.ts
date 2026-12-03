@@ -107,11 +107,94 @@ describe('openRuntimeAllowlist', () => {
     })
   })
 
+  it('keeps an entry of one account apart from the other accounts of the platform', async () => {
+    const allowlist = openRuntimeAllowlist(fileIn())
+
+    await allowlist.add('telegram:42', 'dm', 'alerts')
+
+    expect(allowlist.list('dm', 'alerts')).toEqual(['telegram:42'])
+    expect(allowlist.list('dm')).toEqual([])
+    expect(allowlist.admitted('dm', 'alerts')).toEqual(['telegram:42'])
+    expect(allowlist.admitted('dm', 'default')).toEqual([])
+    expect(allowlist.accounts()).toEqual(['alerts'])
+  })
+
+  it("admits an entry of every account on each account, before the account's own", async () => {
+    const allowlist = openRuntimeAllowlist(fileIn())
+
+    await allowlist.add('telegram:1', 'dm')
+    await allowlist.add('telegram:2', 'dm', 'alerts')
+
+    expect(allowlist.admitted('dm', 'alerts')).toEqual(['telegram:1', 'telegram:2'])
+    expect(allowlist.admitted('dm', 'default')).toEqual(['telegram:1'])
+  })
+
+  it('writes version 3 once an entry names an account, and reads it back', async () => {
+    const file = fileIn()
+    const allowlist = openRuntimeAllowlist(file)
+
+    await allowlist.add('telegram:1', 'group')
+    await allowlist.add('telegram:2', 'dm', 'alerts')
+
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({
+      version: 3,
+      dm: [],
+      group: ['telegram:1'],
+      accounts: { alerts: { dm: ['telegram:2'], group: [] } },
+    })
+    const reopened = openRuntimeAllowlist(file)
+    expect(reopened.list('dm', 'alerts')).toEqual(['telegram:2'])
+    expect(reopened.list('group')).toEqual(['telegram:1'])
+  })
+
+  it('writes version 2 again once no account holds an entry, so an older reader opens the file', async () => {
+    const file = fileIn()
+    const allowlist = openRuntimeAllowlist(file)
+
+    await allowlist.add('telegram:2', 'dm', 'alerts')
+    await allowlist.remove('telegram:2', 'dm', 'alerts')
+
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({ version: 2, dm: [], group: [] })
+  })
+
+  it('reads a version 2 file with its entries on every account, as they were admitted, and keeps them on the next account change', async () => {
+    const file = fileIn()
+    writeFileSync(file, JSON.stringify({ version: 2, dm: ['telegram:7'], group: [] }))
+    const allowlist = openRuntimeAllowlist(file)
+
+    expect(allowlist.admitted('dm', 'alerts')).toEqual(['telegram:7'])
+    expect(allowlist.admitted('dm', 'default')).toEqual(['telegram:7'])
+    await allowlist.add('telegram:8', 'dm', 'alerts')
+
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({
+      version: 3,
+      dm: ['telegram:7'],
+      group: [],
+      accounts: { alerts: { dm: ['telegram:8'], group: [] } },
+    })
+  })
+
+  it('refuses an account that is no account id, and changes nothing', async () => {
+    const file = fileIn()
+    const allowlist = openRuntimeAllowlist(file)
+
+    await expect(allowlist.add('telegram:1', 'dm', 'Bad Account')).rejects.toMatchObject({
+      code: 'invalid_account',
+    })
+    expect(allowlist.revision).toBe(0)
+  })
+
   it.each([
     ['not JSON', 'nope', 'malformed'],
     ['another shape', '{"senders":"telegram:1"}', 'malformed'],
     ['a key that is not a string', '{"version":1,"senders":[1]}', 'malformed'],
     ['a version 2 file without its group list', '{"version":2,"dm":[]}', 'malformed'],
+    [
+      'a version 3 file with an account that is no account id',
+      '{"version":3,"dm":[],"group":[],"accounts":{"Bad Id":{"dm":[],"group":[]}}}',
+      'malformed',
+    ],
+    ['a version 3 file without its accounts', '{"version":3,"dm":[],"group":[]}', 'malformed'],
   ])('refuses a file that is %s and leaves it as it is', (_case, body, code) => {
     const file = fileIn()
     writeFileSync(file, body)

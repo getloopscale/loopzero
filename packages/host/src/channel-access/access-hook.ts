@@ -10,6 +10,7 @@ import type {
   PreInboundContext,
 } from 'loopzero-gateway'
 
+import { accountOf } from '../channel-accounts/accounts.js'
 import type { SkippedEnvChannel } from '../channel-accounts/env-channels.js'
 import type { AllowlistScope } from '../chat-commands/runtime-allowlist.js'
 
@@ -31,10 +32,16 @@ export interface ChannelAccessHookMessages {
   readonly pairingOff: string
 }
 
-/** Senders an owner allowed at run time (`/allowlist add`), by scope. */
+/** Senders an owner allowed at run time (`/allowlist add`), by scope and, optionally, by account. */
 export interface RuntimeAllowedSenders {
   /** The `platform:senderId` keys admitted in direct messages (`dm`) or in groups (`group`). */
   list(scope: AllowlistScope): readonly string[]
+  /**
+   * The keys admitted in `scope` on `account`, the bot account that received the message
+   * (`accountOf`). Present, it is read in place of `list`, so an entry for one account never admits
+   * its sender on another; a `RuntimeAllowlist` provides it.
+   */
+  admitted?(scope: AllowlistScope, account: string): readonly string[]
   /** Compared on every message; a new value makes the hook read `list` again. */
   readonly revision: number
 }
@@ -175,12 +182,15 @@ export function createChannelAccessHook(options: ChannelAccessHookOptions): Gate
     }
   }
 
-  const buildFor = (scope: AllowlistScope): GatewayHook =>
+  const runtimeKeys = (scope: AllowlistScope, account: string): readonly string[] => {
+    const runtime = options.runtimeAllowed
+    if (runtime === undefined) return []
+    return runtime.admitted === undefined ? runtime.list(scope) : runtime.admitted(scope, account)
+  }
+  const buildFor = (scope: AllowlistScope, account: string): GatewayHook =>
     createAccessPolicyHook({
       owners: authenticated(policy.owners),
-      allowed: authenticated(
-        new Set([...policy.allowed, ...(options.runtimeAllowed?.list(scope) ?? [])]),
-      ),
+      allowed: authenticated(new Set([...policy.allowed, ...runtimeKeys(scope, account)])),
       // Without a store `pairing` cannot issue codes: the refusal text answers instead.
       dm: policy.dmPolicy === 'pairing' && pairing === undefined ? 'allowlist' : policy.dmPolicy,
       groups: 'silent',
@@ -196,25 +206,32 @@ export function createChannelAccessHook(options: ChannelAccessHookOptions): Gate
         return policy.dmPolicy === 'open' && isDm(event)
       },
     })
-  // One gateway policy per scope: a direct message is decided against the `dm` entries and a group
-  // message against the `group` ones. Only the `dm` one ever issues a pairing code.
-  const build = (): Record<AllowlistScope, GatewayHook> => ({
-    dm: buildFor('dm'),
-    group: buildFor('group'),
-  })
-  let gateways = build()
+  // One gateway policy per scope and receiving account: a direct message is decided against the
+  // `dm` entries of its account and a group message against the `group` ones. Only a `dm` one ever
+  // issues a pairing code. Built when an account's first message arrives, and all dropped together
+  // when the runtime list changes; the accounts are the app's own, so the map stays small.
+  let gateways = new Map<string, GatewayHook>()
   let allowedRevision = options.runtimeAllowed?.revision
+  const gatewayFor = (scope: AllowlistScope, account: string): GatewayHook => {
+    const key = `${scope}\u0000${account}`
+    const held = gateways.get(key)
+    if (held !== undefined) return held
+    const built = buildFor(scope, account)
+    gateways.set(key, built)
+    return built
+  }
   const decideByGateway = async (context: PreInboundContext): Promise<HookDecision | undefined> => {
     if (
       options.runtimeAllowed !== undefined &&
       options.runtimeAllowed.revision !== allowedRevision
     ) {
       allowedRevision = options.runtimeAllowed.revision
-      gateways = build()
+      gateways = new Map()
     }
     const failures = issueFailures
-    const decision = await gateways[isDm(context.event) ? 'dm' : 'group'].pre_inbound?.(context)
-    if (issueFailures !== failures) gateways = build()
+    const gateway = gatewayFor(isDm(context.event) ? 'dm' : 'group', accountOf(context.event))
+    const decision = await gateway.pre_inbound?.(context)
+    if (issueFailures !== failures) gateways = new Map()
     return decision ?? undefined
   }
 

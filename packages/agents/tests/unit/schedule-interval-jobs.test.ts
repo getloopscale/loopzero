@@ -458,12 +458,19 @@ describe('createScheduler with @every jobs', () => {
 describe('the job stores keep a self-paced next run', () => {
   it('writes the next run through the PostgreSQL store and answers false for a job it no longer holds', async () => {
     const writes: unknown[] = []
+    // The migration runs on a client of its own; it answers every statement with no rows.
+    const migrationClient = {
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- mirrors SqlPool
+      query: async <R>() => Promise.resolve({ rows: [] as R[] }),
+      release: () => undefined,
+    }
     const pool: SqlPool = {
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- mirrors SqlPool
       query: async <R>(sql: string, params?: readonly unknown[]) => {
         if (sql.startsWith('INSERT')) writes.push(JSON.parse(String(params?.[1])))
         return Promise.resolve({ rows: [] as R[] })
       },
+      connect: () => Promise.resolve(migrationClient),
     }
     const postgres = await createPostgresJobStore(pool)
     await postgres.put(

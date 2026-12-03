@@ -28,7 +28,7 @@ import {
 } from './backup/backup.js'
 import { BackupError, createStorageRegistry, type StorageRegistry } from 'loopzero-host/backup'
 import { portState, StatePortRefusal } from './state-port.js'
-import type { DatabaseDeps } from './scheduler/postgres-job-store.js'
+import type { DatabaseDeps } from './database-setting.js'
 import { InstanceLockedError } from 'loopzero-sdk/persistence'
 import { LoopZeroAgentError } from 'loopzero-sdk'
 import { describeError, LoopClawConfigError } from './control-plane/errors.js'

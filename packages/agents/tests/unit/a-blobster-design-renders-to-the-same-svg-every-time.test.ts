@@ -129,6 +129,7 @@ describe('the creative skill folders', () => {
     }
   })
 
+  // Two node processes in a row: about 650ms alone, past 5s under a full parallel run.
   it('renders the same SVG bytes from the create-blobster script on two runs', () => {
     const root = mkdtempSync(join(tmpdir(), 'blobster-script-'))
     roots.push(root)
@@ -148,7 +149,7 @@ describe('the creative skill folders', () => {
     })
     expect(outputs[0]!.equals(outputs[1]!)).toBe(true)
     expect(outputs[0]!.toString('utf8')).toBe(renderBlobsterSvg(design).svg)
-  })
+  }, 30_000)
 
   it('exits non-zero and names the field when the script is given an invalid design', () => {
     const root = mkdtempSync(join(tmpdir(), 'blobster-script-'))

@@ -11,7 +11,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-2216 export(s) across 35 entry point(s).
+2236 export(s) across 36 entry point(s).
 
 Measured against `loopzero-sdk@0.1.2`.
 
@@ -2405,3 +2405,28 @@ Measured against `loopzero-sdk@0.1.2`.
 | `SkillLayers` | type |
 | `SkillLayerSettings` | type |
 | `SkillLayersOptions` | type |
+
+## `loopzero-agents/postgres`
+
+| Symbol | Kind |
+|---|---|
+| `copyJobs` | value |
+| `createPostgresApprovalLedger` | value |
+| `createPostgresJobStore` | value |
+| `createPostgresUsageStorage` | value |
+| `JobCopyError` | value |
+| `JobCopyUnsupportedError` | value |
+| `openPostgresPool` | value |
+| `PostgresConnectionStringError` | value |
+| `PostgresDriverMissingError` | value |
+| `PostgresSchemaDriftError` | value |
+| `PostgresSchemaTooNewError` | value |
+| `PostgresStoreError` | value |
+| `PgModuleLoader` | type |
+| `PostgresApprovalLedger` | type |
+| `PostgresClient` | type |
+| `PostgresMigrationOutcome` | type |
+| `PostgresPool` | type |
+| `PostgresQueryable` | type |
+| `PostgresStoreOperation` | type |
+| `PostgresUsageStorage` | type |

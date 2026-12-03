@@ -1,9 +1,11 @@
 import type { Writable } from 'node:stream'
 
-import { createJsonlLedger } from 'loopzero-agents/auth'
+import { createJsonlLedger, type ApprovalRecord } from 'loopzero-agents/auth'
+import { createPostgresApprovalLedger } from 'loopzero-agents/postgres'
 
 import { UsageError } from '../cli-args.js'
 import { loadConfiguration } from '../config-file.js'
+import { type DatabaseDeps, openDatabasePool, readDatabaseSetting, RECEIPTS_TABLE } from '../database-setting.js'
 import { resolveInstance } from '../instance.js'
 import { commandOfReceipt } from '../tools/exec-approval.js'
 
@@ -16,6 +18,8 @@ export interface AuditIo {
   readonly homeDir: string
   readonly stdout: Writable
   readonly stderr: Writable
+  /** Test seam: the PostgreSQL pool the receipts are read from under `LOOPCLAW_DATABASE`. */
+  readonly database?: DatabaseDeps
 }
 
 const USAGE_TEXT = 'loopclaw audit: expected [--run <id>]'
@@ -34,7 +38,7 @@ export async function auditCommand(args: readonly string[], io: AuditIo): Promis
     )
     return 1
   }
-  const records = (await createJsonlLedger(stateDir).read()).filter(
+  const records = (await readReceipts(env, stateDir, io.database)).filter(
     (entry) => run === undefined || entry.runId.startsWith(run),
   )
   if (records.length === 0) {
@@ -48,4 +52,20 @@ export async function auditCommand(args: readonly string[], io: AuditIo): Promis
     )
   }
   return 0
+}
+
+/** The receipts from where the instance keeps them: PostgreSQL under `LOOPCLAW_DATABASE` (OC-131), else the state directory. */
+async function readReceipts(
+  env: NodeJS.ProcessEnv,
+  stateDir: string,
+  deps: DatabaseDeps | undefined,
+): Promise<ApprovalRecord[]> {
+  const database = readDatabaseSetting(env)
+  if (database.engine === 'files') return createJsonlLedger(stateDir).read()
+  const pool = openDatabasePool(database.dsn, deps)
+  try {
+    return await createPostgresApprovalLedger(pool, { table: RECEIPTS_TABLE }).read()
+  } finally {
+    await pool.end()
+  }
 }

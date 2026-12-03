@@ -6,6 +6,7 @@
 import { createHmac } from 'node:crypto'
 import { EventEmitter } from 'node:events'
 import { mkdtempSync, statSync, writeFileSync } from 'node:fs'
+import { request } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -199,6 +200,35 @@ function telegramInitData(userId: number): string {
   return new URLSearchParams({ ...fields, hash: createHmac('sha256', secretKey).update(check).digest('hex') }).toString()
 }
 
+/**
+ * A sign-in POST sent from `localAddress` on loopback, so two requests come from two client
+ * addresses (Linux answers every 127.0.0.0/8 address). `fetch` cannot pick the local address.
+ */
+function signInFrom(
+  port: number,
+  localAddress: string,
+  body: string,
+): Promise<{ readonly status: number; readonly retryAfter: string | undefined; readonly body: string }> {
+  return new Promise((resolve, reject) => {
+    const sent = request(
+      { host: '127.0.0.1', port, localAddress, method: 'POST', path: '/webchat/access/telegram', headers: { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' } },
+      (response) => {
+        let text = ''
+        response.setEncoding('utf8')
+        response.on('data', (chunk: string) => {
+          text += chunk
+        })
+        response.on('end', () => {
+          const header = response.headers['retry-after']
+          resolve({ status: response.statusCode ?? 0, retryAfter: Array.isArray(header) ? header[0] : header, body: text })
+        })
+      },
+    )
+    sent.on('error', reject)
+    sent.end(body)
+  })
+}
+
 describe('the panel as a Telegram Mini App on a started LoopClaw', () => {
   const miniApp = { LOOPCLAW_TELEGRAM_TOKEN: BOT_TOKEN, LOOPCLAW_TELEGRAM_MINI_APP_URL: MINI_APP_URL }
 
@@ -245,6 +275,25 @@ describe('the panel as a Telegram Mini App on a started LoopClaw', () => {
     const signed = await page('/webchat/access/telegram', { method: 'POST', body: JSON.stringify({ initData: telegramInitData(Number(OWNER_TELEGRAM_ID)) }) })
     expect(signed.status).toBe(200)
     expect((await page('/control/browsers')).status).toBe(401)
+  })
+
+  it('rate limits the Telegram sign-in per client address, answering 429 with Retry-After', async () => {
+    const { base } = await start(miniApp)
+    const { port } = new URL(base)
+    const body = JSON.stringify({ initData: telegramInitData(777) })
+    const from = (address: string) => signInFrom(Number(port), address, body)
+
+    const first = []
+    for (let attempt = 0; attempt < 10; attempt += 1) first.push(await from('127.0.0.2'))
+    const limited = await from('127.0.0.2')
+    const otherClient = await from('127.0.0.3')
+
+    // The first is refused as no owner's, the rest as replays: none of the ten is rate limited.
+    expect(first.map((response) => response.status)).toEqual([403, ...Array.from({ length: 9 }, () => 401)])
+    expect(limited.status).toBe(429)
+    expect(Number(limited.retryAfter)).toBeGreaterThan(0)
+    expect(JSON.parse(limited.body)).toMatchObject({ error: 'rate_limited' })
+    expect(otherClient.status).toBe(401)
   })
 
   it('refuses to start with a Mini App URL that is not HTTPS', async () => {

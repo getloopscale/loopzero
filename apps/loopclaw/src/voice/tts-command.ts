@@ -3,10 +3,12 @@ import { maskSecrets } from 'loopzero-gateway'
 import type { GatewayContext, MessageEvent } from 'loopzero-gateway'
 import {
   parseTtsCommand,
+  type SpeechPersona,
   type SpokenModeSource,
   type SpokenReplies,
   SpokenRepliesError,
   type SpokenReplyMode,
+  type TtsCommand,
   TTS_USAGE,
 } from 'loopzero-host/chat-commands'
 import type { SessionMessage } from 'loopzero-sdk'
@@ -22,18 +24,53 @@ export interface SpeechSettings {
   readonly conversation?: (event: MessageEvent) => Promise<readonly SessionMessage[]>
   /** Values no spoken text may carry. */
   readonly secrets?: readonly string[]
+  /** The personas `/tts persona` chooses from (`LOOPCLAW_TTS_PERSONAS`). Default: none. */
+  readonly personas?: readonly SpeechPersona[]
+  /**
+   * Answer a prompt with a model, apart from the conversation: what summarizes a text over the
+   * `/tts limit`. Absent: such a text is cut instead.
+   */
+  readonly summarize?: (event: MessageEvent, prompt: string) => Promise<string>
 }
 
 /** How the last spoken reply of a chat went, for `/tts status`. */
 export type SpeechAttempt =
-  | { readonly at: Date; readonly outcome: 'spoken' }
+  | {
+      readonly at: Date
+      readonly outcome: 'spoken'
+      /** The provider that spoke it. */
+      readonly provider?: string
+      /** How it was fitted to the limit, when it was not spoken as it is. */
+      readonly fitted?: string
+    }
   | { readonly at: Date; readonly outcome: 'text'; readonly reason: string }
+
+/** Speech made for one text: the audio, the provider that spoke it and how the text was fitted. */
+export interface SpokenAudio {
+  readonly audio: Uint8Array
+  readonly provider: string | undefined
+  /** How the text was fitted to the limit, when it was not spoken as it is. */
+  readonly fitted?: string
+}
 
 /** What `/tts` needs from the voice module: the speech itself and the attempts it recorded. */
 export interface SpeechPort {
   /** Absent without the voice credentials: speech is not set up. */
-  readonly speak: ((text: string) => Promise<Uint8Array>) | undefined
+  readonly speak: ((text: string, event: MessageEvent) => Promise<SpokenAudio>) | undefined
   readonly lastAttempt: (chatKey: string) => SpeechAttempt | undefined
+  /** Keep how a spoken reply of `chatKey` went, for `/tts status`. */
+  readonly record: (chatKey: string, attempt: SpeechAttempt) => void
+  /** The speech providers set up, in the order they are tried. */
+  readonly providers: readonly string[]
+}
+
+/** The speech providers LoopClaw knows, in the order they are tried when no `/tts provider` is chosen. */
+export const SPEECH_PROVIDERS = ['openai', 'openrouter'] as const
+
+/** What each speech provider needs, for `/tts provider`. */
+export const SPEECH_PROVIDER_NEEDS: Readonly<Record<(typeof SPEECH_PROVIDERS)[number], string>> = {
+  openai: 'LOOPCLAW_VOICE_OPENAI_API_KEY',
+  openrouter: 'LOOPCLAW_TTS_OPENROUTER=on and OPENROUTER_API_KEY',
 }
 
 /** A spoken text the platform refused to deliver. Carries the code, never the text. */
@@ -52,7 +89,7 @@ export const VOICE_DISCLOSURE = 'AI-generated voice'
 
 /** What a sender is told where speech is not set up. */
 export const SPEECH_OFF_REPLY =
-  'Spoken replies are not set up: they need LOOPCLAW_VOICE_OPENAI_API_KEY and a Telegram bot (LOOPCLAW_TELEGRAM_TOKEN).'
+  'Spoken replies are not set up: they need LOOPCLAW_VOICE_OPENAI_API_KEY or LOOPCLAW_TTS_OPENROUTER=on, and a Telegram bot (LOOPCLAW_TELEGRAM_TOKEN).'
 export const SPEECH_FAILED_REPLY = 'I could not turn that into speech.'
 export const SPEECH_SAVE_FAILED_REPLY = 'I could not save that speech setting; nothing changed.'
 export const NO_ANSWER_TO_SPEAK_REPLY = 'There is no answer in this conversation to speak yet.'
@@ -60,8 +97,8 @@ export const NO_ANSWER_TO_SPEAK_REPLY = 'There is no answer in this conversation
 /** The `/tts` line of `/help`. */
 export const TTS_DESCRIPTION = {
   name: 'tts',
-  usage: '/tts [status|on|off|inbound|chat on|off|default|audio <text>|latest]',
-  description: 'spoken replies: for every chat (on, off, inbound; owner only) or this chat alone',
+  usage: '/tts [status|on|off|inbound|chat on|off|default|audio <text>|latest|limit [n]|summary [on|off]|provider [id|auto]|persona [id|off]]',
+  description: 'spoken replies: for every chat (on, off, inbound, limit, summary, provider, persona; owner only) or this chat alone',
 } as const
 
 /** The key spoken replies are kept by: one chat of one platform. */
@@ -87,19 +124,95 @@ const SOURCE_WORDS: Readonly<Record<SpokenModeSource, string>> = {
   initial: 'the default',
 }
 
+/** The line that says how spoken texts are made: provider, persona, limit and summary. */
+function preferencesLine(settings: SpeechSettings): string {
+  const { limit, summarize, provider, persona } = settings.replies.preferences()
+  return [
+    `Provider: ${provider ?? 'auto'}.`,
+    `Persona: ${persona ?? 'none'}.`,
+    `Limit: ${String(limit)} characters, ${summarize ? 'longer answers summarized' : 'longer answers cut'}.`,
+  ].join(' ')
+}
+
 function statusOf(settings: SpeechSettings, port: SpeechPort, event: MessageEvent): string {
   const key = speechChatKey(event)
   const { mode, source } = settings.replies.modeFor(key)
   const attempt = port.lastAttempt(key)
+  const spokenDetail = (spoken: Extract<SpeechAttempt, { outcome: 'spoken' }>): string =>
+    [spoken.provider === undefined ? '' : ` by ${spoken.provider}`, spoken.fitted === undefined ? '' : `, ${spoken.fitted}`].join('')
   return [
     `Spoken replies here: ${MODE_WORDS[mode]} (${SOURCE_WORDS[source]}).`,
+    preferencesLine(settings),
     ...(port.speak === undefined ? [SPEECH_OFF_REPLY] : []),
     attempt === undefined
       ? 'No reply was spoken in this chat since the start.'
       : attempt.outcome === 'spoken'
-        ? `Last spoken reply: sent at ${attempt.at.toISOString()}.`
+        ? `Last spoken reply: sent at ${attempt.at.toISOString()}${spokenDetail(attempt)}.`
         : `Last spoken reply: sent as text at ${attempt.at.toISOString()} (${attempt.reason}).`,
   ].join('\n')
+}
+
+/** `/tts provider` with no id: every provider LoopClaw knows, and whether it is set up. */
+function providersList(settings: SpeechSettings, port: SpeechPort): string {
+  const chosen = settings.replies.preferences().provider
+  return [
+    `Speech providers (chosen: ${chosen ?? 'auto, in this order'}):`,
+    ...SPEECH_PROVIDERS.map((id) =>
+      port.providers.includes(id) ? `- ${id}: set up` : `- ${id}: not set up (needs ${SPEECH_PROVIDER_NEEDS[id]})`,
+    ),
+  ].join('\n')
+}
+
+/** `/tts persona` with no id: the personas of LOOPCLAW_TTS_PERSONAS. */
+function personasList(settings: SpeechSettings): string {
+  const personas = settings.personas ?? []
+  if (personas.length === 0) return 'No speech persona is set up; define them in LOOPCLAW_TTS_PERSONAS.'
+  const chosen = settings.replies.preferences().persona
+  return [
+    `Speech personas (chosen: ${chosen ?? 'none'}):`,
+    ...personas.map((persona) =>
+      [`- ${persona.id}`, persona.label === undefined ? '' : ` (${persona.label})`, persona.description === undefined ? '' : `: ${persona.description}`].join(''),
+    ),
+  ].join('\n')
+}
+
+/** What a preference command changes, or the reply that refuses it; `undefined` when it only shows. */
+function preferenceChange(
+  settings: SpeechSettings,
+  port: SpeechPort,
+  command: Extract<TtsCommand, { kind: 'limit' | 'summary' | 'provider' | 'persona' }>,
+): { readonly change: Parameters<SpokenReplies['setPreferences']>[0]; readonly done: string } | { readonly reply: string } {
+  const preferences = settings.replies.preferences()
+  switch (command.kind) {
+    case 'limit':
+      return command.limit === undefined
+        ? { reply: `Spoken text limit: ${String(preferences.limit)} characters.` }
+        : { change: { limit: command.limit }, done: `Spoken text limit: ${String(command.limit)} characters.` }
+    case 'summary':
+      return command.summarize === undefined
+        ? { reply: `Longer answers are ${preferences.summarize ? 'summarized' : 'cut'} to the limit.` }
+        : { change: { summarize: command.summarize }, done: `Longer answers are ${command.summarize ? 'summarized' : 'cut'} to the limit.` }
+    case 'provider': {
+      if (command.choice === undefined) return { reply: providersList(settings, port) }
+      const { provider } = command.choice
+      if (provider !== undefined && !(SPEECH_PROVIDERS as readonly string[]).includes(provider)) {
+        return { reply: `There is no speech provider "${provider}"; the providers are ${SPEECH_PROVIDERS.join(', ')}.` }
+      }
+      return {
+        change: { provider },
+        done: provider === undefined ? 'Speech provider: auto.' : `Speech provider: ${provider}${port.providers.includes(provider) ? '' : ' (not set up yet, so the others speak meanwhile)'}.`,
+      }
+    }
+    case 'persona': {
+      if (command.choice === undefined) return { reply: personasList(settings) }
+      const { persona } = command.choice
+      if (persona !== undefined && !(settings.personas ?? []).some((entry) => entry.id === persona)) {
+        const known = (settings.personas ?? []).map((entry) => entry.id)
+        return { reply: `There is no speech persona "${persona}"; ${known.length === 0 ? 'none is set up in LOOPCLAW_TTS_PERSONAS' : `the personas are ${known.join(', ')}`}.` }
+      }
+      return { change: { persona }, done: persona === undefined ? 'Speech persona: none.' : `Speech persona: ${persona}.` }
+    }
+  }
 }
 
 /** The newest answer of the conversation as it reads: its text parts, never a tool call's marker. */
@@ -117,8 +230,8 @@ export function latestAnswer(messages: readonly SessionMessage[]): string | unde
 
 /**
  * Answer one `/tts` command, OpenClaw's syntax. Any sender who reached the handler may read the
- * status, set this chat's override and ask for one spoken text; only an owner in a direct message
- * changes the mode of every chat. A setting that could not be saved, or speech that failed, is
+ * status and the preferences, set this chat's override and ask for one spoken text; only an owner
+ * changes the mode of every chat and the limit, summary, provider and persona every chat speaks with. A setting that could not be saved, or speech that failed, is
  * told to the sender and then thrown, so the runner reports it.
  */
 export async function answerTts(
@@ -136,6 +249,7 @@ export async function answerTts(
     command = parseTtsCommand(arg)
   } catch (error) {
     if (error instanceof SpokenRepliesError && error.code === 'usage') return say(TTS_USAGE)
+    if (error instanceof SpokenRepliesError && error.code === 'invalid_limit') return say(error.message)
     throw error
   }
   const key = speechChatKey(event)
@@ -150,18 +264,24 @@ export async function answerTts(
   }
   const speakOnce = async (text: string): Promise<void> => {
     if (port.speak === undefined) return say(SPEECH_OFF_REPLY)
-    let data: Uint8Array
+    let spoken: SpokenAudio
     try {
-      data = await port.speak(maskSecrets(text, settings.secrets ?? []))
+      spoken = await port.speak(maskSecrets(text, settings.secrets ?? []), event)
     } catch (error) {
       await say(SPEECH_FAILED_REPLY)
       throw error
     }
-    const sent = await ctx.reply(VOICE_DISCLOSURE, { attachments: [{ kind: 'audio', mediaType: 'audio/mpeg', data, filename: 'reply.mp3' }] })
+    const sent = await ctx.reply(VOICE_DISCLOSURE, { attachments: [{ kind: 'audio', mediaType: 'audio/mpeg', data: spoken.audio, filename: 'reply.mp3' }] })
     if (!sent.ok) {
       await say(SPEECH_FAILED_REPLY)
       throw new SpokenReplyDeliveryError(event.platform, sent.error?.code ?? 'unknown')
     }
+    port.record(key, {
+      at: new Date(),
+      outcome: 'spoken',
+      ...(spoken.provider === undefined ? {} : { provider: spoken.provider }),
+      ...(spoken.fitted === undefined ? {} : { fitted: spoken.fitted }),
+    })
   }
   switch (command.kind) {
     case 'help':
@@ -182,6 +302,15 @@ export async function answerTts(
             ? `This chat follows the setting for every chat again: ${MODE_WORDS[settings.replies.modeFor(key).mode]}.`
             : `In this chat ${MODE_WORDS[command.override === 'on' ? 'always' : 'off']}.`,
       )
+    case 'limit':
+    case 'summary':
+    case 'provider':
+    case 'persona': {
+      const outcome = preferenceChange(settings, port, command)
+      if ('reply' in outcome) return say(outcome.reply)
+      if (!settings.isOwner(event)) return say(OWNER_ONLY_REPLY)
+      return saved(() => settings.replies.setPreferences(outcome.change), () => outcome.done)
+    }
     case 'audio':
       return speakOnce(command.text)
     case 'latest': {

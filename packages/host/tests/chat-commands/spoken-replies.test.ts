@@ -89,10 +89,84 @@ describe('openSpokenReplies', () => {
     expect(reopened.modeFor('telegram:43')).toEqual({ mode: 'always', source: 'default' })
     expect(statSync(file).mode & 0o777).toBe(0o600)
     expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({
-      version: 1,
+      version: 2,
       mode: 'always',
       chats: { 'telegram:42': 'off' },
     })
+  })
+
+  it('starts the preferences at a 1500 character limit with summaries on, no provider and no persona', () => {
+    expect(openSpokenReplies().preferences()).toEqual({ limit: 1500, summarize: true })
+  })
+
+  it('keeps the limit, the summary switch, the provider and the persona across a reopen', async () => {
+    const file = fileIn()
+    const spoken = openSpokenReplies({ file })
+
+    await spoken.setPreferences({
+      limit: 800,
+      summarize: false,
+      provider: 'openrouter',
+      persona: 'narrator',
+    })
+    const reopened = openSpokenReplies({ file })
+
+    expect(reopened.preferences()).toEqual({
+      limit: 800,
+      summarize: false,
+      provider: 'openrouter',
+      persona: 'narrator',
+    })
+  })
+
+  it('drops a provider or persona choice when given undefined, keeping the rest', async () => {
+    const spoken = openSpokenReplies()
+    await spoken.setPreferences({ limit: 900, provider: 'openai', persona: 'narrator' })
+
+    await spoken.setPreferences({ provider: undefined })
+    await spoken.setPreferences({ persona: undefined })
+
+    expect(spoken.preferences()).toEqual({ limit: 900, summarize: true })
+  })
+
+  it("refuses a limit outside 100 to 4096 characters with OpenClaw's message, changing nothing", async () => {
+    const spoken = openSpokenReplies()
+
+    await expect(spoken.setPreferences({ limit: 99 })).rejects.toMatchObject({
+      code: 'invalid_limit',
+      message: 'Limit must be between 100 and 4096 characters.',
+    })
+    await expect(spoken.setPreferences({ limit: 4097 })).rejects.toBeInstanceOf(SpokenRepliesError)
+    expect(spoken.preferences().limit).toBe(1500)
+  })
+
+  it('reads a version 1 file with the default preferences and writes it back as version 2', async () => {
+    const file = fileIn()
+    writeFileSync(file, '{"version":1,"mode":"off","chats":{"telegram:42":"on"}}')
+    const spoken = openSpokenReplies({ file })
+
+    expect(spoken.modeFor('telegram:42')).toEqual({ mode: 'always', source: 'chat' })
+    expect(spoken.preferences()).toEqual({ limit: 1500, summarize: true })
+    await spoken.setPreferences({ limit: 300 })
+
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({
+      version: 2,
+      mode: 'off',
+      chats: { 'telegram:42': 'on' },
+      limit: 300,
+    })
+  })
+
+  it.each([
+    '{"version":2,"chats":{},"limit":50}',
+    '{"version":2,"chats":{},"summarize":"yes"}',
+    '{"version":2,"chats":{},"provider":""}',
+    '{"version":1,"chats":{},"limit":500}',
+  ])('refuses the preferences of %s as not its own file', (body) => {
+    const file = fileIn()
+    writeFileSync(file, body)
+
+    expect(() => openSpokenReplies({ file })).toThrow(/not a spoken replies file/)
   })
 
   it('refuses a file that is not its own and leaves it as it was', () => {
@@ -159,16 +233,48 @@ describe('parseTtsCommand', () => {
     expect(parseTtsCommand('help')).toEqual({ kind: 'help' })
   })
 
-  it.each(['loud', 'chat', 'chat maybe', 'audio', 'on now'])('answers %j with the usage', (arg) => {
-    let thrown: unknown
-    try {
-      parseTtsCommand(arg)
-    } catch (error) {
-      thrown = error
-    }
-
-    expect(thrown).toBeInstanceOf(SpokenRepliesError)
-    expect((thrown as SpokenRepliesError).code).toBe('usage')
-    expect((thrown as Error).message).toBe(TTS_USAGE)
+  it('reads limit, summary, provider and persona with and without a value', () => {
+    expect(parseTtsCommand('limit')).toEqual({ kind: 'limit' })
+    expect(parseTtsCommand('limit 2000')).toEqual({ kind: 'limit', limit: 2000 })
+    expect(parseTtsCommand('summary')).toEqual({ kind: 'summary' })
+    expect(parseTtsCommand('summary off')).toEqual({ kind: 'summary', summarize: false })
+    expect(parseTtsCommand('provider')).toEqual({ kind: 'provider' })
+    expect(parseTtsCommand('provider OpenAI')).toEqual({
+      kind: 'provider',
+      choice: { provider: 'openai' },
+    })
+    expect(parseTtsCommand('provider auto')).toEqual({
+      kind: 'provider',
+      choice: { provider: undefined },
+    })
+    expect(parseTtsCommand('persona')).toEqual({ kind: 'persona' })
+    expect(parseTtsCommand('persona narrator')).toEqual({
+      kind: 'persona',
+      choice: { persona: 'narrator' },
+    })
+    expect(parseTtsCommand('persona off')).toEqual({
+      kind: 'persona',
+      choice: { persona: undefined },
+    })
   })
+
+  it.each(['limit 99', 'limit 5000', 'limit many'])('refuses %j with the limit range', (arg) => {
+    expect(() => parseTtsCommand(arg)).toThrow('Limit must be between 100 and 4096 characters.')
+  })
+
+  it.each(['loud', 'chat', 'chat maybe', 'audio', 'on now', 'summary maybe', 'persona a b'])(
+    'answers %j with the usage',
+    (arg) => {
+      let thrown: unknown
+      try {
+        parseTtsCommand(arg)
+      } catch (error) {
+        thrown = error
+      }
+
+      expect(thrown).toBeInstanceOf(SpokenRepliesError)
+      expect((thrown as SpokenRepliesError).code).toBe('usage')
+      expect((thrown as Error).message).toBe(TTS_USAGE)
+    },
+  )
 })

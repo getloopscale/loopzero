@@ -925,7 +925,7 @@
   {
     "id": "OC-103",
     "status": "open",
-    "note": "Built: loopzero-gateway-telegram carries voice notes and audio files as `event.audio` (loopzero-gateways b5dead6), and `loopzero-sdk-tools/voice` transcribes through OpenAI-compatible `/audio/transcriptions` or a chat model taking `input_audio`; live on 2026-12-01 a synthesized sentence came back word for word as MP3 and Ogg/Opus. Open until both releases reach LoopClaw and a real voice note is transcribed. whisper-cli, Deepgram and realtime WebSocket are not built."
+    "note": "Built: loopzero-gateway-telegram carries voice notes and audio files as `event.audio` (loopzero-gateways b5dead6), and `loopzero-sdk-tools/voice` transcribes through OpenAI-compatible `/audio/transcriptions` or a chat model taking `input_audio`; live on 2026-12-01 a synthesized sentence came back word for word as MP3 and Ogg/Opus. Open until both releases reach LoopClaw and a real voice note is transcribed. `createWhisperCliTranscriber` in loopzero-sdk-tools/voice transcribes locally with whisper.cpp's whisper-cli; its live test passed on 2026-12-02 with whisper.cpp v1.9.5 and ggml-base, on WAV and Ogg/Opus. Deepgram (needs an account) and realtime WebSocket are not built."
   },
   {
     "id": "OC-104",
@@ -940,7 +940,7 @@
   {
     "id": "OC-105",
     "status": "open",
-    "note": "Verified on 2026-11-30 and 2026-12-02 with openrouter/google/gemini-2.5-flash-lite: tests/live/chat-commands.live.test.ts, tests/live/webchat.live.test.ts and tests/live/conversation-commands.live.test.ts (/export, /tts, /loop, /allowlist and /fast between real turns, 8 of 8; on 2026-12-02 /loop self-paced and every 30 s, 3 of 3 twice, and /allowlist scopes and /export-trajectory, 5 of 5). Channels also answer /status, /model, /think, /compact, /stop, /steer, /goal, /usage, /activation, /approve, /deny, /elevated, /acp and /learn. Open because: /fast switches to LOOPCLAW_FAST_MODEL, while OpenClaw sends the provider's service_tier (loopzero-sdk gained ModelSelection.serviceTier on 2026-12-02, unpublished); /tts lacks limit, summary, provider and persona, and its live run checked settings, not audio (no voice key); /allowlist refuses --account, --resolve, --config and --store (LoopClaw's allowlist is per platform, not per account); /export-trajectory writes one JSONL file, not OpenClaw's directory with manifest.json, and every event carries the export time because session messages keep none."
+    "note": "Verified on 2026-11-30 and 2026-12-02 with openrouter/google/gemini-2.5-flash-lite: tests/live/chat-commands.live.test.ts, tests/live/webchat.live.test.ts and tests/live/conversation-commands.live.test.ts (/export, /tts, /loop, /allowlist and /fast between real turns, 8 of 8; on 2026-12-02 /loop self-paced and every 30 s, 3 of 3 twice, and /allowlist scopes and /export-trajectory, 5 of 5). Channels also answer /status, /model, /think, /compact, /stop, /steer, /goal, /usage, /activation, /approve, /deny, /elevated, /acp and /learn. Added on 2026-12-03: `/allowlist --account/--resolve/--config/--store` with a per-account file (v3); `/export-trajectory [folder]` writes OpenClaw's folder with manifest.json, events.jsonl, session-branch.json and metadata.json, each event at the time the SDK wrote its record (`apps/loopclaw/tests/conversation-commands-real-sdk.test.ts`, \"writes the SDK's transcript as a trajectory folder, each event at the time its record was written\"); `/tts limit|summary|provider|persona` with OpenClaw's persona fallback policies, live on gemini-2.5-flash-lite with real OpenRouter audio. Open because /fast switches to LOOPCLAW_FAST_MODEL while OpenClaw sends the provider's service_tier (loopzero-sdk ModelSelection.serviceTier, unpublished). Kept on purpose: `--store` has no remove and is platform-wide, `--resolve` shows names seen since the start rather than asking the platform, and the trajectory has no artifacts.json or prompts.json; a user message carries the time the SDK wrote the turn, after the reply."
   },
   {
     "id": "OC-106",
@@ -964,7 +964,8 @@
   },
   {
     "id": "H-2",
-    "status": "open"
+    "status": "open",
+    "note": "Built: inbound voice notes reach the handler as `event.audio` on Telegram, Discord, Slack, Mattermost, WhatsApp (Cloud and Baileys), Matrix, Signal and LINE in loopzero-gateways (tests such as `packages/gateway-whatsapp/tests/cloud-inbound-audio.test.ts`), and continuity across platforms runs through memory and session_search (OC-56). Open until loopzero-gateway 0.2.0 and the adapters are published, LoopClaw moves to them, and a test through startLoopClaw transcribes a voice note from a platform other than Telegram. The WhatsApp Web backend, Feishu, Google Chat, Teams, WeChat, WeCom, Zalo, QQ, Nextcloud and Synology still skip audio."
   },
   {
     "id": "H-3",
@@ -1127,7 +1128,7 @@
   {
     "id": "OC-131",
     "status": "open",
-    "note": "Built in loopzero-sdk 721299eb: `loopzero-storage-postgres` keeps sessions, memory (text, pgvector and hybrid search), usage records and tasks in PostgreSQL, one migration track per family, with `backupPostgresStore`/`restorePostgresStore` and imports from the SQLite session store and the Markdown memory; 106 tests passed against pgvector/pgvector:pg17 on 2026-12-01. Open because LoopClaw does not consume it until the package is published, and because the SDK's memory index, the scheduler jobs (`loopzero-agents` job store), the framework's usage storage and the audit log still run on SQLite only. Vector search is an exact scan, with no ANN index."
+    "note": "Built in loopzero-sdk 721299eb: `loopzero-storage-postgres` keeps sessions, memory (text, pgvector and hybrid search), usage records and tasks in PostgreSQL, with backup, restore and imports from SQLite and Markdown. Added on 2026-12-03: an HNSW index per embedding model and dimension (vector up to 2,000, halfvec up to 4,000), measured on 20,000 clustered 384-dimension vectors at recall@10 1.000 and p50 16 ms against 60 ms for the exact scan (uniform random vectors drop recall to 0.10 to 0.35, so `vectorIndex: \"exact\"` stays). `loopzero-agents/postgres` gives the scheduled job store, the approval ledger and usage storage PostgreSQL backends; LoopClaw picks them with `LOOPCLAW_DATABASE=postgres://...` and `apps/loopclaw/tests/postgres-real-start.test.ts` checks that an exec decision of a /control turn is a receipt row that `loopclaw audit` reads back. Open because LoopClaw cannot use loopzero-storage-postgres (sessions, memory, HNSW) until it is published, and the SDK memory index (IndexManager) still runs on SQLite only."
   },
   {
     "id": "OC-132",
@@ -1315,7 +1316,7 @@
   {
     "id": "OC-153",
     "status": "open",
-    "note": "Built on 2026-12-02: Telegram initData validation, replay block and Mini App sessions scoped like a paired browser (route tests for stale, replayed and admin-route cases); single-use launch tickets bound to the numeric user id; /controlui with OpenClaw's policy (Telegram DM, owner by numeric id, refusal names the id, HTTPS URL). Open because: the inline web_app button needs loopzero-gateway with OutboundMessage.buttons (getloopscale/loopzero-gateways#4, on workspace dc169eaf4, unpublished); until LoopClaw installs it /controlui points at the menu button. No per-IP rate limit on the sign-in route, and the panel is LoopClaw's WebChat, not a full operator Control UI."
+    "note": "Built on 2026-12-02: Telegram initData validation, replay block and Mini App sessions scoped like a paired browser (route tests for stale, replayed and admin-route cases); single-use launch tickets bound to the numeric user id; /controlui with OpenClaw's policy (Telegram DM, owner by numeric id, refusal names the id, HTTPS URL). Open because: the inline web_app button needs loopzero-gateway with OutboundMessage.buttons (getloopscale/loopzero-gateways#4, on workspace dc169eaf4, unpublished); until LoopClaw installs it /controlui points at the menu button. The sign-in route answers 429 with Retry-After after 10 attempts a minute per address, with at most 4,096 addresses tracked (`apps/loopclaw/tests/browser-access.test.ts`, \"rate limits the Telegram sign-in per client address, answering 429 with Retry-After\"). The panel is LoopClaw's WebChat, not a full operator Control UI."
   },
   {
     "id": "OC-154",

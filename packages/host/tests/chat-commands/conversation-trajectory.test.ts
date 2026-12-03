@@ -1,17 +1,26 @@
-import { mkdtempSync, readFileSync, realpathSync, rmSync, statSync } from 'node:fs'
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  statSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import type { SessionMessage } from 'loopzero-sdk'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import {
   type ConversationContext,
   ConversationExportError,
+  type ConversationMessage,
   conversationTrajectory,
   exportConversationTrajectory,
   TRAJECTORY_SCHEMA,
   type TrajectoryEvent,
+  type TrajectoryManifest,
   trajectoryJsonl,
 } from '../../src/chat-commands/index.js'
 
@@ -29,7 +38,7 @@ function workspaceDir(): string {
 const EXPORTED_AT = new Date('2026-12-02T10:00:00.000Z')
 
 /** A turn with one tool call, as `readConversation` returns it. */
-const TURN: SessionMessage[] = [
+const TURN: ConversationMessage[] = [
   { role: 'user', text: 'What is the tide today?' },
   {
     role: 'assistant',
@@ -75,7 +84,7 @@ describe('conversationTrajectory', () => {
     expect(events.map((event) => event.seq)).toEqual([1, 2, 3, 4, 5, 6])
   })
 
-  it('stamps every event with the schema, the session and the export time', () => {
+  it('stamps every event with the schema and the session', () => {
     const events = conversationTrajectory(TURN, {
       sessionId: 'session-1',
       sessionKey: 'telegram:42',
@@ -91,9 +100,47 @@ describe('conversationTrajectory', () => {
         sessionId: 'session-1',
         sessionKey: 'telegram:42',
         modelId: 'openrouter/google/gemini-2.5-flash-lite',
-        ts: '2026-12-02T10:00:00.000Z',
       })
     }
+  })
+
+  it('gives each transcript event the time of its message, and the compiled context the export time', () => {
+    const timed = TURN.map((message, index) => ({
+      ...message,
+      timestamp: `2026-12-01T09:0${String(index)}:00.000Z`,
+    }))
+
+    const events = conversationTrajectory(timed, {
+      sessionId: 's',
+      exportedAt: EXPORTED_AT,
+      context: CONTEXT,
+    })
+
+    expect(events.map((event) => [event.type, event.ts])).toEqual([
+      ['context.compiled', '2026-12-02T10:00:00.000Z'],
+      ['user.message', '2026-12-01T09:00:00.000Z'],
+      ['assistant.message', '2026-12-01T09:01:00.000Z'],
+      ['tool.call', '2026-12-01T09:01:00.000Z'],
+      ['tool.result', '2026-12-01T09:02:00.000Z'],
+      ['assistant.message', '2026-12-01T09:03:00.000Z'],
+    ])
+    expect(events.some((event) => 'timestampMissing' in event)).toBe(false)
+  })
+
+  it('marks the events of a message with no known time instead of giving them the export time', () => {
+    const mixed: ConversationMessage[] = [
+      { role: 'user', text: 'old question' },
+      { role: 'assistant', text: 'old answer' },
+      { role: 'user', text: 'new question', timestamp: '2026-12-02T09:59:00.000Z' },
+    ]
+
+    const events = conversationTrajectory(mixed, { sessionId: 's', exportedAt: EXPORTED_AT })
+
+    expect(events.map((event) => [event.ts, event.timestampMissing])).toEqual([
+      [undefined, true],
+      [undefined, true],
+      ['2026-12-02T09:59:00.000Z', undefined],
+    ])
   })
 
   it('carries the system prompt and the tool list in the compiled context', () => {
@@ -200,40 +247,190 @@ describe('trajectoryJsonl', () => {
   })
 })
 
+/** The messages of TURN, each with the time its record was written. */
+const TIMED_TURN: ConversationMessage[] = TURN.map((message, index) => ({
+  ...message,
+  timestamp: `2026-12-02T09:5${String(index)}:00.000Z`,
+}))
+
+const readJson = (file: string): unknown => JSON.parse(readFileSync(file, 'utf8'))
+
 describe('exportConversationTrajectory', () => {
-  it('writes a new .jsonl file in the workspace, named for the time, mode 0600', async () => {
+  it("writes a new folder with a manifest in OpenClaw's shape, the events and the session branch, mode 0600", async () => {
     const workspace = workspaceDir()
 
     const exported = await exportConversationTrajectory({
       workspace,
-      messages: TURN,
-      sessionId: 's',
+      messages: TIMED_TURN,
+      sessionId: 'telegram:42/main',
+      sessionKey: 'telegram:42',
       context: CONTEXT,
-      filePrefix: 'loopclaw-trajectory',
+      folderPrefix: 'loopclaw-trajectory',
+      transcriptFile: '/sessions/s.jsonl',
       exportedAt: EXPORTED_AT,
     })
 
-    expect(exported.relativePath).toBe('loopclaw-trajectory-2026-12-02T10-00-00.jsonl')
-    expect(exported.messages).toBe(4)
-    expect(exported.events).toBe(6)
-    expect(readFileSync(exported.file, 'utf8').trim().split('\n')).toHaveLength(6)
-    expect(statSync(exported.file).mode & 0o777).toBe(0o600)
+    expect(exported.relativePath).toBe(
+      'trajectory-exports/loopclaw-trajectory-telegram-42-main-2026-12-02T10-00-00',
+    )
+    expect([...readdirSync(exported.folder)].sort((a, b) => a.localeCompare(b))).toEqual([
+      'events.jsonl',
+      'manifest.json',
+      'metadata.json',
+      'session-branch.json',
+      'system-prompt.txt',
+      'tools.json',
+    ])
+    const manifest = readJson(join(exported.folder, 'manifest.json')) as TrajectoryManifest
+    expect(manifest).toEqual(exported.manifest)
+    expect(manifest).toMatchObject({
+      traceSchema: TRAJECTORY_SCHEMA,
+      schemaVersion: 1,
+      generatedAt: '2026-12-02T10:00:00.000Z',
+      traceId: 'telegram:42/main',
+      sessionId: 'telegram:42/main',
+      sessionKey: 'telegram:42',
+      workspaceDir: workspace,
+      leafId: 'message-4',
+      eventCount: 6,
+      runtimeEventCount: 0,
+      transcriptEventCount: 5,
+      sourceFiles: { session: '/sessions/s.jsonl' },
+    })
+    expect(manifest.warnings).toBeUndefined()
+    for (const entry of manifest.contents) {
+      expect(statSync(join(exported.folder, entry.path)).size).toBe(entry.bytes)
+    }
+    const events = readFileSync(join(exported.folder, 'events.jsonl'), 'utf8')
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line) as TrajectoryEvent)
+    expect(events.map((event) => event.ts)).toEqual([
+      '2026-12-02T10:00:00.000Z',
+      '2026-12-02T09:50:00.000Z',
+      '2026-12-02T09:51:00.000Z',
+      '2026-12-02T09:51:00.000Z',
+      '2026-12-02T09:52:00.000Z',
+      '2026-12-02T09:53:00.000Z',
+    ])
+    expect(readJson(join(exported.folder, 'session-branch.json'))).toMatchObject([
+      {
+        entryId: 'message-1',
+        parentEntryId: null,
+        role: 'user',
+        timestamp: '2026-12-02T09:50:00.000Z',
+      },
+      { entryId: 'message-2', parentEntryId: 'message-1', role: 'assistant' },
+      { entryId: 'message-3', parentEntryId: 'message-2', role: 'user' },
+      { entryId: 'message-4', parentEntryId: 'message-3', role: 'assistant' },
+    ])
+    expect(readFileSync(join(exported.folder, 'system-prompt.txt'), 'utf8')).toBe(
+      'You are a tide assistant.',
+    )
+    for (const name of readdirSync(exported.folder)) {
+      expect(statSync(join(exported.folder, name)).mode & 0o777).toBe(0o600)
+    }
   })
 
-  it('refuses a given path that is not a .jsonl file, outside the workspace or in a protected folder', async () => {
+  it('warns in the manifest which messages had no known time', async () => {
     const workspace = workspaceDir()
+    const messages: ConversationMessage[] = [
+      TURN[0]!,
+      { ...TURN[3]!, timestamp: '2026-12-02T09:59:00.000Z' },
+    ]
+
+    const exported = await exportConversationTrajectory({
+      workspace,
+      messages,
+      sessionId: 's',
+      exportedAt: EXPORTED_AT,
+    })
+
+    expect(exported.untimedMessages).toBe(1)
+    expect(exported.manifest.warnings).toEqual([
+      expect.objectContaining({
+        source: 'transcript',
+        code: 'missing_timestamp',
+        count: 1,
+        rows: [1],
+      }),
+    ])
+    expect(readJson(join(exported.folder, 'session-branch.json'))).toMatchObject([
+      { entryId: 'message-1', timestampMissing: true },
+      { entryId: 'message-2', timestamp: '2026-12-02T09:59:00.000Z' },
+    ])
+    expect(readdirSync(exported.folder)).not.toContain('tools.json')
+  })
+
+  it('masks a secret in every file of the bundle', async () => {
+    const workspace = workspaceDir()
+    const secret = ['hunter', '2-value'].join('')
+    const messages: ConversationMessage[] = [{ role: 'user', text: `my key is ${secret}` }]
+
+    const exported = await exportConversationTrajectory({
+      workspace,
+      messages,
+      sessionId: 's',
+      context: { systemPrompt: `use ${secret}`, tools: [] },
+      redact: (text) => text.replaceAll(secret, '[masked]'),
+      exportedAt: EXPORTED_AT,
+    })
+
+    for (const name of readdirSync(exported.folder)) {
+      expect(readFileSync(join(exported.folder, name), 'utf8')).not.toContain(secret)
+    }
+  })
+
+  it('writes to the folder the caller names, relative to the workspace', async () => {
+    const workspace = workspaceDir()
+
+    const exported = await exportConversationTrajectory({
+      workspace,
+      messages: TIMED_TURN,
+      sessionId: 's',
+      folder: 'traces/today',
+      exportedAt: EXPORTED_AT,
+    })
+
+    expect(exported.relativePath).toBe('traces/today')
+    expect(readdirSync(exported.folder)).toContain('manifest.json')
+  })
+
+  it('numbers a generated folder rather than reusing an earlier export', async () => {
+    const workspace = workspaceDir()
+    const base = { workspace, messages: TIMED_TURN, sessionId: 's', exportedAt: EXPORTED_AT }
+
+    const first = await exportConversationTrajectory(base)
+    const second = await exportConversationTrajectory(base)
+
+    expect(second.relativePath).toBe(`${first.relativePath}-2`)
+  })
+
+  it('refuses an absolute or home folder, one outside the workspace, in a protected folder, or one that exists', async () => {
+    const workspace = workspaceDir()
+    mkdirSync(join(workspace, 'taken'))
     const base = { workspace, messages: TURN, sessionId: 's', protectedDirs: ['.loopclaw'] }
 
     await expect(
-      exportConversationTrajectory({ ...base, path: 'trace.html' }),
+      exportConversationTrajectory({ ...base, folder: '/tmp/trace' }),
     ).rejects.toMatchObject({
-      code: 'not_jsonl',
+      code: 'not_relative',
     })
     await expect(
-      exportConversationTrajectory({ ...base, path: '../trace.jsonl' }),
+      exportConversationTrajectory({ ...base, folder: '~/trace' }),
+    ).rejects.toMatchObject({
+      code: 'not_relative',
+    })
+    await expect(
+      exportConversationTrajectory({ ...base, folder: '../trace' }),
     ).rejects.toBeInstanceOf(ConversationExportError)
     await expect(
-      exportConversationTrajectory({ ...base, path: '.loopclaw/trace.jsonl' }),
-    ).rejects.toMatchObject({ code: 'protected_path' })
+      exportConversationTrajectory({ ...base, folder: '.loopclaw/trace' }),
+    ).rejects.toMatchObject({
+      code: 'protected_path',
+    })
+    await expect(exportConversationTrajectory({ ...base, folder: 'taken' })).rejects.toMatchObject({
+      code: 'folder_exists',
+    })
   })
 })

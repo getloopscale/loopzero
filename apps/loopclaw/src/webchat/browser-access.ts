@@ -141,6 +141,8 @@ export function openBrowserAccess(
     cookieName: 'loopclaw_session',
     sessions,
     ...(cityOf === undefined ? {} : { placeOf: (request: Request) => cityOf(peerAddress(request)) }),
+    // The Mini App sign-in is rate limited per client address (OC-153).
+    clientAddressOf: peerAddress,
     ...(pairing === undefined ? {} : { pairing }),
     ...(telegram === undefined
       ? {}

@@ -1,6 +1,6 @@
 import type { GatewayHook, MessageEvent, PairingStore } from 'loopzero-gateway'
 import type { BrowserPairing } from 'loopzero-host/browser-access'
-import type { AllowlistScope } from 'loopzero-host/chat-commands'
+import type { RuntimeAllowedSenders } from 'loopzero-host/channel-access'
 
 import { createOwnerPolicyHook } from './authorization/owner-policy-hook.js'
 import { type AuthorizationPolicy, isPolicyOwner } from './authorization/policy.js'
@@ -33,7 +33,9 @@ export interface ChannelHookOptions {
   readonly workflowResume?: (token: string, approved: boolean) => Promise<string | undefined>
   readonly execApproval?: { readonly hook: GatewayHook; hasPending(event: MessageEvent): boolean }
   /** Senders an owner allowed with `/allowlist add`; absent: only `LOOPCLAW_ALLOWLIST` and pairing admit others. */
-  readonly runtimeAllowed?: { list(scope: AllowlistScope): readonly string[]; readonly revision: number }
+  readonly runtimeAllowed?: RuntimeAllowedSenders
+  /** Records the name each inbound sender goes by, for `/allowlist --resolve` (OC-105); run before the owner policy. */
+  readonly senderNames?: GatewayHook
   /** Browser pairing (OC-129): what `/pair <code>` approves; absent: `/pair` says pairing is off. */
   readonly browserPairing?: Pick<BrowserPairing, 'approve'>
   /** The Telegram Mini App `/controlui` opens (OC-153); absent: `/controlui` says how to turn it on. */
@@ -65,7 +67,7 @@ export function channelHookParts(options: ChannelHookOptions): ChannelHookParts 
   const workflows = options.workflowResume === undefined ? [] : [createWorkflowApproveHook({ resume: options.workflowResume, isOwner: (platform, id) => isPolicyOwner(policy, platform, id) })]
   const acp = options.acp === undefined ? [] : [createAcpCommandHook({ sessions: options.acp, isOwner: (event) => isPolicyOwner(policy, event.platform, event.sender.id) })]
   return {
-    pre: [...(options.knowledgeFeed === undefined ? [] : [options.knowledgeFeed]), ...(options.emailTrigger === undefined ? [] : [options.emailTrigger])],
+    pre: [...(options.knowledgeFeed === undefined ? [] : [options.knowledgeFeed]), ...(options.emailTrigger === undefined ? [] : [options.emailTrigger]), ...(options.senderNames === undefined ? [] : [options.senderNames])],
     access,
     app: [...workflows, ...exec, ...acp, createPairCommandHook({ pairing: options.browserPairing, isOwner: (event) => isPolicyOwner(policy, event.platform, event.sender.id) }), createControlUiCommandHook({ miniApp: options.controlUi, isOwner: (userId) => isPolicyOwner(policy, 'telegram', userId) }), groupActivation, ...(options.usage === undefined ? [] : [options.usage]), ...(options.model === undefined ? [] : [createInfoHook(options.model)])],
     help: createHelpHook(),

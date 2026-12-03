@@ -1,12 +1,13 @@
 import { existsSync } from 'node:fs'
 
-import { StorageManager, type PoolLike } from 'loopzero/server/storage'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { LoopClawConfigError } from '../src/control-plane/errors.js'
+import type { DatabasePool } from '../src/database-setting.js'
 import { scheduleFile } from '../src/scheduler/scheduler-wiring.js'
 import { notEnforced, runControlTurn, startForTools, stop, tempCwd } from './tool-start-fixtures.js'
 import type { ToolStart } from './tool-start-fixtures.js'
+import { fakeScheduleDatabase } from './support/fake-schedule-database.js'
 
 const DSN = 'postgres://claw:s3cret-pw@db.example:5432/claw' // trufflehog:ignore -- fake DSN, db.example never resolves
 const cleanups: (() => void)[] = []
@@ -15,24 +16,6 @@ afterEach(async () => {
   for (const s of started.splice(0)) await stop(s)
   for (const cleanup of cleanups.splice(0)) cleanup()
 })
-
-/** A table in memory standing in for PostgreSQL; it outlives each start. */
-function fakeDatabase(): { rows: Map<string, string>; makePool: () => PoolLike } {
-  const rows = new Map<string, string>()
-  const pool: PoolLike = {
-    query: (sql: string, params: unknown[] = []) => {
-      if (sql.startsWith('SELECT')) {
-        return Promise.resolve({
-          rows: [...rows.values()].map((job) => ({ id: (JSON.parse(job) as { id: string }).id, job: JSON.parse(job) })) as never[],
-        })
-      }
-      if (sql.startsWith('INSERT')) rows.set(params[0] as string, params[1] as string)
-      if (sql.startsWith('DELETE')) rows.delete(params[0] as string)
-      return Promise.resolve({ rows: [] })
-    },
-  }
-  return { rows, makePool: () => pool }
-}
 
 async function start(
   env: Record<string, string>,
@@ -46,12 +29,12 @@ async function start(
 
 describe('startLoopClaw with LOOPCLAW_DATABASE', () => {
   it('a job a turn creates is a Postgres row and is listed again after a restart', async () => {
-    const db = fakeDatabase()
+    const db = fakeScheduleDatabase()
     const cwd = tempCwd(cleanups)
     const env = { LOOPCLAW_DATABASE: DSN }
 
     const first = await start(env, cwd, {
-      database: { makePool: db.makePool, manager: new StorageManager() },
+      database: { openPool: () => db.pool },
     })
     expect(first.error).toBeUndefined()
     const tools = (await runControlTurn(first)).tools
@@ -73,7 +56,7 @@ describe('startLoopClaw with LOOPCLAW_DATABASE', () => {
     started.splice(started.indexOf(first), 1)
 
     const second = await start(env, cwd, {
-      database: { makePool: db.makePool, manager: new StorageManager() },
+      database: { openPool: () => db.pool },
     })
     expect(second.error).toBeUndefined()
     const list = (await runControlTurn(second)).tools.find(
@@ -84,11 +67,12 @@ describe('startLoopClaw with LOOPCLAW_DATABASE', () => {
 
   it('refuses the start, without falling back to the file, when the database is down', async () => {
     const cwd = tempCwd(cleanups)
-    const down: PoolLike = { query: () => Promise.reject(new Error('ECONNREFUSED')) }
+    const refused = (): Promise<never> => Promise.reject(Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' }))
+    const down: DatabasePool = { query: refused, connect: refused, end: () => Promise.resolve() }
     const result = await start({ LOOPCLAW_DATABASE: DSN }, cwd, {
-      database: { makePool: () => down, manager: new StorageManager() },
+      database: { openPool: () => down },
     })
-    expect(result.error?.message).toMatch(/unreachable.*ECONNREFUSED/)
+    expect(result.error?.message).toMatch(/PostgreSQL migrate on "loopclaw_approval_receipts" failed: connect ECONNREFUSED/)
     expect(existsSync(scheduleFile(cwd))).toBe(false)
   })
 

@@ -10,6 +10,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 `loopzero-sdk` or the framework packages rather than here. Those carry the repository name.
 
 ## [Unreleased]
+- `/allowlist` takes `--account`, `--resolve`, `--config` and `--store`; `/export-trajectory [folder]` writes a folder with a manifest and timed events in place of one JSONL file; `/tts` gains `limit`, `summary`, `provider` and `persona`, with `LOOPCLAW_TTS_OPENROUTER` and `LOOPCLAW_TTS_PERSONAS`; the Telegram Mini App sign-in answers 429 after 10 attempts a minute from one address (parity rows OC-105 and OC-153).
 - `loopclaw portals list|open <port>|open --target <name>|close <id>` and the `portal` tool open a dev server through an authenticated portal: a loopback port from `LOOPCLAW_PORTALS` (`5173,3000-3010`) or a target from `LOOPCLAW_PORTAL_TARGETS` (`name=url`). Needs `LOOPCLAW_CONTROL_TOKEN` (parity row OC-147).
 - `loopclaw infer <family> <action>` prints one JSON object with a `version` field, for `model run`, `model list`, `embedding create`, `image generate` and `web search`, and exits 0, 1 or 2 (parity row OC-154).
 - Interactive onboarding and `/model list` show the recommended models (parity row OC-142).
@@ -131,6 +132,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- With `LOOPCLAW_DATABASE` set to a `postgres://` URL, exec approval receipts are kept in PostgreSQL and `loopclaw audit` reads them there. The scheduled jobs use the framework's PostgreSQL job store in place of LoopClaw's own copy.
 - A resumed workspace workflow reports `{ "result": ... }` without the `approved` flag, and workflow files now compile through the SDK's `Workflow.fromDefinition`. A run suspended by an earlier version may refuse to resume, with `resume failed` and the reason in the log; start that workflow again.
 - Skill layers come from `loopzero-agents/skills`. Skill bodies gated through the legacy `requires:` key use LF line endings.
 - The sandbox posture, the model credential of each route, the key pool and the thinking level now come from `loopzero-agents`; behaviour and messages are unchanged.

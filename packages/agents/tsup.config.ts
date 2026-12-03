@@ -63,6 +63,8 @@ export default defineConfig({
     custodian: 'src/custodian/index.ts',
     // OC-71/OC-72 — skill roots with precedence, per-turn refresh and a filtered skill_read; filesystem and YAML.
     skills: 'src/skills-entry.ts',
+    // OC-131: PostgreSQL backends for the job store, the approval receipts and usage; loads `pg`, an optional peer.
+    postgres: 'src/postgres-entry.ts',
   },
   format: ['esm'],
   dts: true,

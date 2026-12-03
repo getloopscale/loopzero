@@ -2,10 +2,10 @@ import { existsSync, mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 
 import { readSessionHistory, withCwdMutex } from 'loopzero-sdk'
-import type { SessionMessage } from 'loopzero-sdk'
 import { forkTranscript, legacyTranscriptPath, transcriptPath } from 'loopzero-sdk/persistence'
 
 import { HostError } from '../host-error.js'
+import { type ConversationMessage, withRecordTimes } from './transcript-times.js'
 
 /**
  * Where one session's transcript lives, in the terms an app already holds: the agent's
@@ -79,14 +79,15 @@ export interface ReadConversationOptions extends ConversationWriteOptions {
 }
 
 /**
- * The user and assistant messages of the session at `location`, oldest first. A session that was
+ * The user and assistant messages of the session at `location`, oldest first, each with the time
+ * its transcript record was written when that is known (`ConversationMessage`). A session that was
  * never written has none. A transcript that exists and cannot be read is a `ConversationError`
  * (`transcript_unreadable`), never an empty conversation.
  */
 export async function readConversation(
   location: TranscriptLocation,
   options: ReadConversationOptions = {},
-): Promise<readonly SessionMessage[]> {
+): Promise<readonly ConversationMessage[]> {
   if (options.waitForWrites === true)
     await whenTranscriptWritten(location.agentId, options.sendLock)
   const history = await readSessionHistory({
@@ -100,7 +101,7 @@ export async function readConversation(
       `the transcript of session ${location.agentId} cannot be read: ${history.reason ?? 'unknown reason'}`,
     )
   }
-  return history.messages
+  return withRecordTimes(history.messages, transcriptFileOf(location))
 }
 
 /** What `forkConversation` wrote. */

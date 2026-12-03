@@ -45,8 +45,6 @@
     "ws",
     "expect-type",
     "lint-staged",
-    "pg",
-    "@types/pg",
     "@vitejs/plugin-react"
   ],
   "rules": {

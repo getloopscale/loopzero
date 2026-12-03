@@ -1,18 +1,21 @@
 /** `/fork`, `/btw`, `/export`, `/loop`, `/allowlist` and `/fast` on a channel, through the reply handler. */
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { createJobStore, createScheduler } from 'loopzero-agents/tools'
+import { createFilePairingStore } from 'loopzero-gateway'
 import type { GatewayContext, MessageEvent } from 'loopzero-gateway'
 import {
   ConversationError,
   createChatLoops,
+  createSenderNames,
   createSessionModelSwitch,
   LOOP_USAGE,
   openRuntimeAllowlist,
   type ChatLoops,
   type ConversationContext,
+  type ConversationMessage,
   type ForkedConversation,
   type RuntimeAllowlist,
 } from 'loopzero-host/chat-commands'
@@ -21,6 +24,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import {
   ALLOWLIST_FIXED_REPLY,
+  ALLOWLIST_STORE_ACCOUNT_REPLY,
+  ALLOWLIST_STORE_REMOVE_REPLY,
   ALLOWLIST_USAGE_REPLY,
   BTW_FAILED_REPLY,
   BTW_USAGE_REPLY,
@@ -62,7 +67,7 @@ const CONTEXT: ConversationContext = {
 const CONTEXT_LINE = 'System prompt: 17 chars. Tools: 1.'
 
 interface Setup {
-  readonly messages?: readonly SessionMessage[]
+  readonly messages?: readonly ConversationMessage[]
   readonly fork?: (event: MessageEvent) => Promise<ForkedConversation>
   readonly askAside?: (event: MessageEvent, prompt: string) => Promise<string>
   readonly loops?: () => ChatLoops | undefined
@@ -317,28 +322,66 @@ const TOOL_TURN: SessionMessage[] = [
 ]
 
 describe('/export-trajectory on a channel', () => {
-  it('writes the conversation as JSONL trajectory events in the workspace and says where, with no model turn', async () => {
+  /** The folder a reply names, read back as its manifest and its events. */
+  const bundleOf = (workspace: string, reply: string) => {
+    const folder = /to the folder (\S+) in the workspace\./.exec(reply)?.[1]
+    expect(folder, reply).toBeDefined()
+    const at = join(workspace, folder!)
+    return {
+      folder: folder!,
+      manifest: JSON.parse(readFileSync(join(at, 'manifest.json'), 'utf8')) as { eventCount: number; warnings?: { code: string; rows: number[] }[] },
+      events: readFileSync(join(at, 'events.jsonl'), 'utf8')
+        .trim()
+        .split('\n')
+        .map((line) => JSON.parse(line) as { type: string; sessionKey: string; modelId: string; ts?: string; timestampMissing?: true }),
+    }
+  }
+
+  it('writes the conversation as a trajectory folder with a manifest in the workspace and says where, with no model turn', async () => {
     const workspace = tempDir()
     const t = setup({ workspace, messages: TOOL_TURN })
 
     await t.call('/export-trajectory')
 
-    const path = /^Exported the trajectory of this conversation \(6 events from 4 messages\) to (loopclaw-trajectory-[0-9T-]+\.jsonl) in the workspace\.\n/.exec(t.replies[0]!)?.[1]
-    expect(path, t.replies[0]).toBeDefined()
-    const events = readFileSync(join(workspace, path!), 'utf8').trim().split('\n').map((line) => JSON.parse(line) as { type: string; sessionKey: string; modelId: string })
+    expect(t.replies[0]).toMatch(
+      /^Exported the trajectory of this conversation \(6 events from 4 messages\) to the folder trajectory-exports\/loopclaw-trajectory-[\w-]+ in the workspace\.\n/,
+    )
+    const { manifest, events } = bundleOf(workspace, t.replies[0]!)
+    expect(manifest.eventCount).toBe(6)
     expect(events.map((event) => event.type)).toEqual(['context.compiled', 'user.message', 'assistant.message', 'tool.call', 'tool.result', 'assistant.message'])
     expect(events[0]).toMatchObject({ sessionKey: 'telegram:telegram-channel-owner', modelId: 'openrouter/main-model' })
     expect(t.agent.sent).toEqual([])
   })
 
-  it('answers to /trajectory as well, writing to the path the owner names', async () => {
+  it('gives each event the time of its message, and says how many messages had none', async () => {
+    const workspace = tempDir()
+    const t = setup({
+      workspace,
+      messages: [
+        { role: 'user', text: 'from before times were kept' },
+        { role: 'assistant', text: 'kept', timestamp: '2026-12-02T08:00:00.000Z' },
+      ],
+    })
+
+    await t.call('/export-trajectory')
+
+    expect(t.replies[0]).toMatch(/\nMessages with no recorded time: 1; their events carry no ts\.$/)
+    const { manifest, events } = bundleOf(workspace, t.replies[0]!)
+    expect(events.slice(1).map((event) => [event.ts, event.timestampMissing])).toEqual([
+      [undefined, true],
+      ['2026-12-02T08:00:00.000Z', undefined],
+    ])
+    expect(manifest.warnings).toEqual([expect.objectContaining({ code: 'missing_timestamp', rows: [1] })])
+  })
+
+  it('answers to /trajectory as well, writing to the folder the owner names', async () => {
     const workspace = tempDir()
     const t = setup({ workspace, messages: TOOL_TURN })
 
-    await t.call('/trajectory traces/today.jsonl')
+    await t.call('/trajectory traces/today')
 
-    expect(t.replies[0]).toMatch(/^Exported the trajectory of this conversation \(6 events from 4 messages\) to traces\/today\.jsonl in the workspace\./)
-    expect(readFileSync(join(workspace, 'traces', 'today.jsonl'), 'utf8')).toContain('"tool.call"')
+    expect(t.replies[0]).toMatch(/^Exported the trajectory of this conversation \(6 events from 4 messages\) to the folder traces\/today in the workspace\./)
+    expect(readFileSync(join(workspace, 'traces', 'today', 'events.jsonl'), 'utf8')).toContain('"tool.call"')
   })
 
   it('masks a configured value held by the system prompt or a tool result', async () => {
@@ -354,21 +397,33 @@ describe('/export-trajectory on a channel', () => {
       ],
     })
 
-    await t.call('/export-trajectory trace.jsonl')
+    await t.call('/export-trajectory trace')
 
-    const jsonl = readFileSync(join(workspace, 'trace.jsonl'), 'utf8')
-    expect(jsonl).not.toContain(secret)
-    expect(jsonl).toContain('Call the API with')
+    for (const name of readdirSync(join(workspace, 'trace'))) {
+      expect(readFileSync(join(workspace, 'trace', name), 'utf8')).not.toContain(secret)
+    }
+    expect(readFileSync(join(workspace, 'trace', 'system-prompt.txt'), 'utf8')).toContain('Call the API with')
   })
 
-  it('refuses a path that is not a .jsonl file, writing nothing', async () => {
+  it('refuses an absolute folder, writing nothing', async () => {
     const workspace = tempDir()
     const t = setup({ workspace })
 
-    await t.call('/export-trajectory trace.html')
+    await t.call('/export-trajectory /tmp/trace')
 
-    expect(t.replies).toEqual(['trace.html does not end in .jsonl.'])
+    expect(t.replies).toEqual(['/tmp/trace is not a folder name relative to the workspace.'])
     expect(readdirSync(workspace)).toEqual([])
+  })
+
+  it('refuses a folder that already exists rather than writing into an earlier export', async () => {
+    const workspace = tempDir()
+    mkdirSync(join(workspace, 'trace'))
+    const t = setup({ workspace })
+
+    await t.call('/export-trajectory trace')
+
+    expect(t.replies).toEqual(['trace already exists; name a new folder so no earlier export is overwritten.'])
+    expect(readdirSync(join(workspace, 'trace'))).toEqual([])
   })
 
   it('answers anyone but an owner with the owner-only line', async () => {
@@ -492,6 +547,8 @@ const allowlistAccess = (fixed: readonly string[], runtime: RuntimeAllowlist | u
   channels: allowlistPlatforms(),
   entryKey: (platform: string, senderId: string) => allowlistEntryOf(`${platform}:${senderId}`),
   settings: { dmPolicy: 'allowlist', groupActivation: 'mention' },
+  // Telegram runs a second bot account here; the other platforms are not started.
+  accountsOf: (platform: string) => (platform === 'telegram' ? ['default', 'alerts'] : []),
 })
 
 describe('/allowlist on a channel', () => {
@@ -503,8 +560,8 @@ describe('/allowlist on a channel', () => {
     await t.call('/allowlist add 42')
 
     expect(t.replies).toEqual(['Allowed telegram:42 in direct messages.'])
-    expect(openRuntimeAllowlist(file).list('dm')).toEqual(['telegram:42'])
-    expect(openRuntimeAllowlist(file).list('group')).toEqual([])
+    expect(openRuntimeAllowlist(file).list('dm', 'default')).toEqual(['telegram:42'])
+    expect(openRuntimeAllowlist(file).list('group', 'default')).toEqual([])
   })
 
   it('adds a sender to the group scope only, on the channel --channel names', async () => {
@@ -514,8 +571,8 @@ describe('/allowlist on a channel', () => {
     await t.call('/allowlist add group U123 --channel slack')
 
     expect(t.replies).toEqual(['Allowed slack:U123 in groups.'])
-    expect(openRuntimeAllowlist(file).list('group')).toEqual(['slack:U123'])
-    expect(openRuntimeAllowlist(file).list('dm')).toEqual([])
+    expect(openRuntimeAllowlist(file).list('group', 'default')).toEqual(['slack:U123'])
+    expect(openRuntimeAllowlist(file).list('dm', 'default')).toEqual([])
   })
 
   it('still takes a platform:senderId entry, and removes it from the scope it names', async () => {
@@ -533,14 +590,14 @@ describe('/allowlist on a channel', () => {
       'telegram:42 was not allowed in groups.',
       'Removed telegram:42 from direct messages.',
     ])
-    expect(openRuntimeAllowlist(file).list('dm')).toEqual([])
+    expect(openRuntimeAllowlist(file).list('dm', 'default')).toEqual([])
   })
 
   it("lists the current channel's entries of a scope, the setting's marked, with the DM policy and group activation", async () => {
     const runtime = openRuntimeAllowlist(join(tempDir(), 'allowlist.json'))
-    await runtime.add('telegram:42', 'dm')
-    await runtime.add('telegram:43', 'group')
-    await runtime.add('slack:U1', 'dm')
+    await runtime.add('telegram:42', 'dm', 'default')
+    await runtime.add('telegram:43', 'group', 'default')
+    await runtime.add('slack:U1', 'dm', 'default')
     const t = setup({ allowlist: allowlistAccess(['telegram:7'], runtime) })
 
     await t.call('/allowlist')
@@ -576,22 +633,113 @@ describe('/allowlist on a channel', () => {
     for (const reply of t.replies) expect(reply).toContain('cannot be allowed')
     expect(t.replies[0]).not.toContain('+15550001111')
     expect(t.replies[1]).not.toContain('somenick')
-    expect(openRuntimeAllowlist(file).list('dm')).toEqual([])
-    expect(openRuntimeAllowlist(file).list('group')).toEqual([])
+    expect(openRuntimeAllowlist(file).list('dm', 'default')).toEqual([])
+    expect(openRuntimeAllowlist(file).list('group', 'default')).toEqual([])
   })
 
   it('refuses an unknown channel, an unsupported option and a change in both scopes', async () => {
     const t = setup({ allowlist: allowlistAccess([], openRuntimeAllowlist(join(tempDir(), 'allowlist.json'))) })
 
     await t.call('/allowlist add 42 --channel nowhere')
-    await t.call('/allowlist add 42 --account work')
+    await t.call('/allowlist add 42 --force')
     await t.call('/allowlist add all 42')
     await t.call('/allowlist add')
 
     expect(t.replies[0]).toContain('"nowhere" is not a channel')
-    expect(t.replies[1]).toContain('--account')
+    expect(t.replies[1]).toContain('--force')
     expect(t.replies[2]).toBe('/allowlist add and remove take the scope dm or group.')
     expect(t.replies[3]).toBe(ALLOWLIST_USAGE_REPLY)
+  })
+
+  it('adds a sender to the account --account names, and lists that account alone', async () => {
+    const file = join(tempDir(), 'allowlist.json')
+    const runtime = openRuntimeAllowlist(file)
+    const t = setup({ allowlist: allowlistAccess([], runtime) })
+
+    await t.call('/allowlist add 42 --account alerts')
+    await t.call('/allowlist list --account alerts')
+    await t.call('/allowlist list')
+
+    expect(t.replies).toEqual([
+      'Allowed telegram:42 in direct messages on account alerts.',
+      'Allowlist for telegram (account alerts)\nDM policy: allowlist\nGroup activation: mention\nDirect messages: telegram:42',
+      'Allowlist for telegram\nDM policy: allowlist\nGroup activation: mention\nDirect messages: (none)',
+    ])
+    expect(runtime.admitted('dm', 'alerts')).toEqual(['telegram:42'])
+    expect(runtime.admitted('dm', 'default')).toEqual([])
+  })
+
+  it('refuses an account the platform does not run, naming the ones it does', async () => {
+    const t = setup({ allowlist: allowlistAccess([], openRuntimeAllowlist(join(tempDir(), 'allowlist.json'))) })
+
+    await t.call('/allowlist add 42 --account work')
+
+    expect(t.replies).toEqual(['telegram has no account "work"; its accounts are default, alerts.'])
+  })
+
+  it('lists an entry from before accounts as one of every account, and removes it on the default account', async () => {
+    const file = join(tempDir(), 'allowlist.json')
+    writeFileSync(file, JSON.stringify({ version: 2, dm: ['telegram:9'], group: [] }))
+    const runtime = openRuntimeAllowlist(file)
+    const t = setup({ allowlist: allowlistAccess([], runtime) })
+
+    await t.call('/allowlist list --account alerts')
+    await t.call('/allowlist add 9 --account alerts')
+    await t.call('/allowlist remove 9 --account alerts')
+    await t.call('/allowlist remove 9')
+
+    expect(t.replies).toEqual([
+      'Allowlist for telegram (account alerts)\nDM policy: allowlist\nGroup activation: mention\nDirect messages: telegram:9 (every account)',
+      'telegram:9 is already allowed in direct messages on every account.',
+      'telegram:9 is allowed on every account of telegram; remove it on the default account.',
+      'Removed telegram:9 from direct messages.',
+    ])
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({ version: 2, dm: [], group: [] })
+  })
+
+  it('shows the name each sender last wrote with under --resolve', async () => {
+    const runtime = openRuntimeAllowlist(join(tempDir(), 'allowlist.json'))
+    await runtime.add('telegram:42', 'dm', 'default')
+    await runtime.add('telegram:43', 'dm', 'default')
+    const names = createSenderNames()
+    names.record({ ...messageEvent('telegram', 'hi', '42'), sender: { id: '42', displayName: 'Ada' } } as MessageEvent)
+    const t = setup({ allowlist: { ...allowlistAccess([], runtime), names } })
+
+    await t.call('/allowlist --resolve')
+
+    expect(t.replies).toEqual(['Allowlist for telegram\nDM policy: allowlist\nGroup activation: mention\nDirect messages: telegram:42 (Ada), telegram:43'])
+  })
+
+  it('pairs a sender in the pairing store under --store, and refuses to remove one there', async () => {
+    const runtime = openRuntimeAllowlist(join(tempDir(), 'allowlist.json'))
+    const pairing = createFilePairingStore({ dir: tempDir() })
+    const t = setup({ allowlist: { ...allowlistAccess([], runtime), pairing } })
+
+    await t.call('/allowlist add 42 --store')
+    await t.call('/allowlist add 42 --store')
+    await t.call('/allowlist remove 42 --store')
+    await t.call('/allowlist add 42 --store --account alerts')
+
+    expect(t.replies).toEqual([
+      'Paired telegram:42 in the pairing store: direct messages on every account of telegram.',
+      'telegram:42 is already paired.',
+      ALLOWLIST_STORE_REMOVE_REPLY,
+      ALLOWLIST_STORE_ACCOUNT_REPLY,
+    ])
+    expect(pairing.isPaired('telegram', '42')).toBe(true)
+    expect(runtime.admitted('dm', 'default')).toEqual([])
+  })
+
+  it('writes the allowlist file alone under --config', async () => {
+    const runtime = openRuntimeAllowlist(join(tempDir(), 'allowlist.json'))
+    const pairing = createFilePairingStore({ dir: tempDir() })
+    const t = setup({ allowlist: { ...allowlistAccess([], runtime), pairing } })
+
+    await t.call('/allowlist add 42 --config')
+
+    expect(t.replies).toEqual(['Allowed telegram:42 in direct messages.'])
+    expect(runtime.admitted('dm', 'default')).toEqual(['telegram:42'])
+    expect(pairing.isPaired('telegram', '42')).toBe(false)
   })
 
   it('shows the setting but changes nothing without a state directory', async () => {

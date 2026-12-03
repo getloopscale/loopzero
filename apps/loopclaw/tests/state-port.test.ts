@@ -2,14 +2,14 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import type { ScheduledJob } from 'loopzero-agents/tools'
-import { StorageManager, type PoolLike } from 'loopzero/server/storage'
+import { createPostgresJobStore } from 'loopzero-agents/postgres'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { runCli } from '../src/cli.js'
 import { Generations } from '../src/sessions/generations.js'
 import { sessionsFile } from '../src/sessions/chat-sessions.js'
 import { notEnforced, runControlTurn, startForTools, stop, tempCwd } from './tool-start-fixtures.js'
-import { openPostgresJobStore } from '../src/scheduler/postgres-job-store.js'
+import { fakeScheduleDatabase } from './support/fake-schedule-database.js'
 import { loadScheduleStore, scheduleFile } from '../src/scheduler/scheduler-wiring.js'
 import { cleanScratch, harness } from './support/cli-harness.js'
 
@@ -29,27 +29,6 @@ const job: ScheduledJob = {
   createdAt: 1,
 }
 
-function fakeDatabase(): { rows: Map<string, string>; writes: number; deps: { makePool: () => PoolLike; manager: StorageManager } } {
-  const rows = new Map<string, string>()
-  const state = { rows, writes: 0, deps: undefined as never }
-  const pool: PoolLike = {
-    query: (sql: string, params: unknown[] = []) => {
-      if (sql.startsWith('SELECT'))
-        return Promise.resolve({
-          rows: [...rows.values()].map((j) => ({ job: JSON.parse(j), id: (JSON.parse(j) as ScheduledJob).id })) as never[],
-        })
-      if (sql.startsWith('INSERT')) {
-        state.writes++
-        // The framework copies as one statement whose only parameter is the JSON array of jobs.
-        for (const copied of JSON.parse(params[0] as string) as ScheduledJob[]) rows.set(copied.id, JSON.stringify(copied))
-      }
-      return Promise.resolve({ rows: [] })
-    },
-  }
-  state.deps = { makePool: () => pool, manager: new StorageManager() } as never
-  return state as never
-}
-
 async function instanceWithJob(): Promise<ReturnType<typeof harness>> {
   const h = harness()
   const workspace = tempCwd(cleanups)
@@ -64,8 +43,8 @@ async function instanceWithJob(): Promise<ReturnType<typeof harness>> {
 describe('loopclaw state port', () => {
   it('copies the jobs, keeps the source, and a second run without --force copies nothing', async () => {
     const h = await instanceWithJob()
-    const db = fakeDatabase()
-    const io = { ...h.io, database: db.deps }
+    const db = fakeScheduleDatabase()
+    const io = { ...h.io, database: { openPool: () => db.pool } }
     const workspace = h.io.env.LOOPCLAW_WORKSPACE!
     const before = readFileSync(scheduleFile(workspace), 'utf8')
 
@@ -75,8 +54,7 @@ describe('loopclaw state port', () => {
     expect(readFileSync(scheduleFile(workspace), 'utf8')).toBe(before)
     expect(readFileSync(join(workspace, '.loopclaw', 'sessions.json'), 'utf8')).toBe(SESSIONS)
 
-    const opened = await openPostgresJobStore(DSN, db.deps)
-    expect(opened.store.list()).toEqual([job])
+    expect((await createPostgresJobStore(db.pool, { table: 'loopclaw_schedules' })).list()).toEqual([job])
 
     expect(await runCli(['state', 'port', '--to', DSN], io)).toBe(1)
     expect(h.stderr()).toContain('--force')
@@ -92,12 +70,12 @@ describe('loopclaw state port', () => {
 
   it('an instance started on the target lists the same job and keeps the same session', async () => {
     const h = await instanceWithJob()
-    const db = fakeDatabase()
+    const db = fakeScheduleDatabase()
     const workspace = h.io.env.LOOPCLAW_WORKSPACE!
-    expect(await runCli(['state', 'port', '--to', DSN], { ...h.io, database: db.deps })).toBe(0)
+    expect(await runCli(['state', 'port', '--to', DSN], { ...h.io, database: { openPool: () => db.pool } })).toBe(0)
 
     const started = await startForTools({ LOOPCLAW_DATABASE: DSN }, workspace, { detect: notEnforced }, {
-      database: { makePool: db.deps.makePool, manager: new StorageManager() },
+      database: { openPool: () => db.pool },
     })
     try {
       expect(started.error).toBeUndefined()

@@ -13,6 +13,7 @@ import {
   transcriptFileOf,
   type TranscriptLocation,
 } from '../../src/chat-commands/index.js'
+import { withRecordTimes } from '../../src/chat-commands/transcript-times.js'
 
 const roots: string[] = []
 /** The SDK keeps created agents per id in the process, so every test names its own. */
@@ -92,6 +93,55 @@ describe('readConversation', () => {
       await agent.dispose()
       await server.close()
     }
+  })
+
+  it('gives each message the time its record was written by a real agent', async () => {
+    const at = { ...place(), agentId: id('timed-g0') }
+    const before = Date.now()
+    await talk(at, ['first', 'second'], ['one', 'two'])
+    const after = Date.now()
+
+    const messages = await readConversation(at)
+
+    expect(messages).toHaveLength(4)
+    for (const message of messages) {
+      const time = Date.parse(message.timestamp ?? '')
+      expect(time).toBeGreaterThanOrEqual(before)
+      expect(time).toBeLessThanOrEqual(after)
+    }
+    const times = messages.map((message) => message.timestamp ?? '')
+    expect([...times].sort((a, b) => a.localeCompare(b))).toEqual(times)
+  })
+
+  it('reads records that carry no time as messages without one, never inventing a time', async () => {
+    const at = { ...place(), agentId: id('untimed-g0') }
+    await talk(at, ['hello'], ['hi'])
+    const file = transcriptFileOf(at)
+    const stripped = readFileSync(file, 'utf8')
+      .split('\n')
+      .filter((line) => line.trim() !== '')
+      .map((line) => {
+        const { timestamp: _dropped, ...record } = JSON.parse(line) as Record<string, unknown>
+        return JSON.stringify(record)
+      })
+    writeFileSync(file, `${stripped.join('\n')}\n`)
+
+    const messages = await readConversation(at)
+
+    expect(messages.map((message) => message.text)).toEqual(['hello', 'hi'])
+    expect(messages.every((message) => message.timestamp === undefined)).toBe(true)
+  })
+
+  it('gives no message a time when the records do not line up with the messages read', async () => {
+    const at = { ...place(), agentId: id('unlined-g0') }
+    await talk(at, ['hello'], ['hi'])
+
+    const messages = await withRecordTimes(
+      [{ role: 'assistant', text: 'hi' }],
+      transcriptFileOf(at),
+    )
+
+    expect(messages).toEqual([{ role: 'assistant', text: 'hi' }])
   })
 
   it('reads a session that was never written as no message', async () => {

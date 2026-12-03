@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   ALLOWLIST_USAGE,
+  allowlistAccountOf,
   AllowlistCommandError,
   allowlistSenderOf,
   parseAllowlistCommand,
@@ -18,21 +19,31 @@ const refusalOf = (run: () => unknown): unknown => {
 
 describe('parseAllowlistCommand', () => {
   it('reads a bare command as a listing of the direct-message scope', () => {
-    expect(parseAllowlistCommand('')).toEqual({ action: 'list', scope: 'dm' })
-    expect(parseAllowlistCommand('  list ')).toEqual({ action: 'list', scope: 'dm' })
+    expect(parseAllowlistCommand('')).toEqual({ action: 'list', scope: 'dm', resolve: false })
+    expect(parseAllowlistCommand('  list ')).toEqual({
+      action: 'list',
+      scope: 'dm',
+      resolve: false,
+    })
   })
 
   it('reads a listing of one scope or both, for a named channel', () => {
-    expect(parseAllowlistCommand('list group')).toEqual({ action: 'list', scope: 'group' })
+    expect(parseAllowlistCommand('list group')).toEqual({
+      action: 'list',
+      scope: 'group',
+      resolve: false,
+    })
     expect(parseAllowlistCommand('all --channel Discord')).toEqual({
       action: 'list',
       scope: 'all',
       channel: 'discord',
+      resolve: false,
     })
     expect(parseAllowlistCommand('list scope=all channel=slack')).toEqual({
       action: 'list',
       scope: 'all',
       channel: 'slack',
+      resolve: false,
     })
   })
 
@@ -40,6 +51,7 @@ describe('parseAllowlistCommand', () => {
     expect(parseAllowlistCommand('add 123456')).toEqual({
       action: 'add',
       scope: 'dm',
+      target: 'both',
       entry: '123456',
     })
   })
@@ -49,12 +61,14 @@ describe('parseAllowlistCommand', () => {
       action: 'add',
       scope: 'group',
       channel: 'telegram',
+      target: 'both',
       entry: '42',
     })
     expect(parseAllowlistCommand('remove channel=matrix @me:example.org scope=group')).toEqual({
       action: 'remove',
       scope: 'group',
       channel: 'matrix',
+      target: 'both',
       entry: '@me:example.org',
     })
   })
@@ -78,16 +92,83 @@ describe('parseAllowlistCommand', () => {
     })
   })
 
-  it.each(['--account', '--resolve', '--store', '--config', 'account=work'])(
-    'refuses the option %s, which it does not support, naming it',
-    (option) => {
-      const refusal = refusalOf(() => parseAllowlistCommand(`add 42 ${option}`))
+  it('reads --account and account= on a listing and on a change, lower case', () => {
+    expect(parseAllowlistCommand('list --account Alerts --channel telegram')).toEqual({
+      action: 'list',
+      scope: 'dm',
+      channel: 'telegram',
+      account: 'alerts',
+      resolve: false,
+    })
+    expect(parseAllowlistCommand('add group 42 account=work_bot')).toEqual({
+      action: 'add',
+      scope: 'group',
+      account: 'work_bot',
+      target: 'both',
+      entry: '42',
+    })
+  })
 
-      expect(refusal).toBeInstanceOf(AllowlistCommandError)
-      expect(refusal).toMatchObject({ code: 'unknown_option' })
-      expect((refusal as Error).message).toContain(option.split('=')[0])
-    },
-  )
+  it('reads --resolve on a listing', () => {
+    expect(parseAllowlistCommand('all --resolve')).toEqual({
+      action: 'list',
+      scope: 'all',
+      resolve: true,
+    })
+  })
+
+  it('reads --config and --store as the target of a change', () => {
+    expect(parseAllowlistCommand('add 42 --config')).toMatchObject({ target: 'config' })
+    expect(parseAllowlistCommand('remove --store 42')).toMatchObject({ target: 'store' })
+  })
+
+  it('refuses --config and --store together', () => {
+    expect(refusalOf(() => parseAllowlistCommand('add 42 --config --store'))).toMatchObject({
+      code: 'target_conflict',
+    })
+  })
+
+  it('refuses --store on the group scope, since a pairing admits direct messages only', () => {
+    expect(refusalOf(() => parseAllowlistCommand('add group 42 --store'))).toMatchObject({
+      code: 'store_dm_only',
+    })
+  })
+
+  it('refuses an --account that is no account id', () => {
+    expect(refusalOf(() => parseAllowlistCommand('add 42 --account __bad'))).toMatchObject({
+      code: 'invalid_account',
+    })
+  })
+
+  it.each([
+    ['add 42 --resolve', '--resolve'],
+    ['list --config', '--config'],
+    ['list --store', '--store'],
+    ['add 42 --force', '--force'],
+    ['add 42 mode=fast', 'mode='],
+  ])('refuses %s, naming the option it does not take there', (arg, option) => {
+    const refusal = refusalOf(() => parseAllowlistCommand(arg))
+
+    expect(refusal).toBeInstanceOf(AllowlistCommandError)
+    expect(refusal).toMatchObject({ code: 'unknown_option' })
+    expect((refusal as Error).message).toContain(option)
+  })
+})
+
+describe('allowlistAccountOf', () => {
+  const origin = { channel: 'telegram', account: 'alerts' }
+
+  it('takes the account --account names', () => {
+    expect(allowlistAccountOf({ account: 'work' }, { channel: 'telegram' }, origin)).toBe('work')
+  })
+
+  it('takes the account the command came in on when it acts on the same channel', () => {
+    expect(allowlistAccountOf({}, { channel: 'telegram' }, origin)).toBe('alerts')
+  })
+
+  it('takes the default account for another channel', () => {
+    expect(allowlistAccountOf({}, { channel: 'slack' }, origin)).toBe('default')
+  })
 })
 
 describe('allowlistSenderOf', () => {

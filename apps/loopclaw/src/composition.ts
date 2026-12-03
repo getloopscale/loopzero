@@ -27,7 +27,7 @@ import { AppHostStartError, createAppHost, type AppHostCloseResult } from 'loopz
 import { createChannelAssistant } from 'loopzero-host/channel-assistant'
 import { DEFAULT_ACCOUNT, accountOf, channelKey } from 'loopzero-host/channel-accounts'
 import { ChannelAccessError, describeUnservedChannels, requireBroadcastChannelsConfigured } from 'loopzero-host/channel-access'
-import { type ChatLoops, createChatLoops, createSessionModelSwitch, openRuntimeAllowlist, openSpokenReplies } from 'loopzero-host/chat-commands'
+import { type ChatLoops, createChatLoops, createSenderNames, createSessionModelSwitch, openRuntimeAllowlist, openSpokenReplies, senderNamesHook } from 'loopzero-host/chat-commands'
 import type { RetryPolicy } from './channels/channel-loop.js'
 import { channelHookParts } from './channel-hooks.js'
 import { createChatExecApproval } from './channels/exec-approval-chat.js'
@@ -74,6 +74,7 @@ import {
   builtinSecretStores,
   createJsonlLedger,
   createModelCommandReviewer,
+  type ApprovalLedger,
   resolveSecretRefs,
   type SecretStore,
 } from 'loopzero-agents/auth'
@@ -91,12 +92,15 @@ import { formatAddress, reportSurfacesOff } from './control-plane/start-output.j
 import { createTurnRunner, type TurnRunner, type WithAgent } from './control-plane/turn.js'
 import { teamReportJob } from './scheduler/team-report.js'
 import { heartbeatJob, readHeartbeatSettings } from './scheduler/heartbeat.js'
+import { createPostgresApprovalLedger, createPostgresJobStore } from 'loopzero-agents/postgres'
 import {
   databaseSecrets,
-  openPostgresJobStore,
+  openDatabasePool,
   readDatabaseSetting,
+  RECEIPTS_TABLE,
+  SCHEDULE_TABLE,
   type DatabaseDeps,
-} from './scheduler/postgres-job-store.js'
+} from './database-setting.js'
 import {
   loadScheduleStore,
   type RunningScheduler,
@@ -180,7 +184,7 @@ import {
   openCloudflareVisitorAccess,
   startCloudflareVisitorSweeper,
 } from './webchat/cloudflare-visitors.js'
-import { configuredVoiceReplies, withVoiceReplies } from './voice/voice-replies.js'
+import { configuredVoiceReplies, readSpeechPersonas, withVoiceReplies } from './voice/voice-replies.js'
 import { createWebchatTalk, readTalkSettings, WEBCHAT_TALK_PATH } from './voice/talk.js'
 import { readFastModel } from './agent/fast-model.js'
 import { readLoopPacing } from './scheduler/loop-pacing.js'
@@ -227,6 +231,8 @@ export interface LoopClawOptions {
    * saved approval, the reviewer, then the person. Absent: the shell runs as before.
    */
   readonly execApproval?: Pick<ExecApprovalOptions, 'ask' | 'reviewer' | 'waived'>
+  /** Where exec approval receipts go (OC-131: PostgreSQL under `LOOPCLAW_DATABASE`); absent: `<stateDir>/activity.jsonl`. */
+  readonly approvalLedger?: ApprovalLedger
   /** Resumes a suspended workspace workflow run by its token (`/approve <token>`); absent: no such command. */
   readonly workflowResume?: (token: string, approved: boolean) => Promise<string | undefined>
   /**
@@ -411,6 +417,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
           { ...options.execApproval, ...execChat.options },
           policy.stateDir,
           options.env,
+          options.approvalLedger,
         )
         chatGate = gate === undefined ? [] : [execApprovalPlugin(gate)]
       }
@@ -437,8 +444,11 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
   // `/allowlist add`: kept beside the pairings, so it needs the state directory pairing needs.
   const runtimeAllowed =
     policy.stateDir === undefined ? undefined : openRuntimeAllowlist(join(policy.stateDir, 'allowlist.json'))
+  // `/allowlist --resolve` (OC-105): the names senders wrote with since the start.
+  const senderNames = createSenderNames()
   // `/tts` (OC-105): kept beside the allowlist with a state directory, in memory without one.
   const spokenReplies = openSpokenReplies(policy.stateDir === undefined ? {} : { file: join(policy.stateDir, 'tts.json') })
+  const speechPersonas = readSpeechPersonas(options.env)
   // Read for every configured platform now, so a mistyped LOOPCLAW_TYPING_<PLATFORM> stops the start.
   const typingOff = new Set(configured.map(({ platform }) => platform).filter((platform) => !typingEnabled(options.env, platform)))
   const advisor = readAdvisorSettings(options.env, maskedWrite)
@@ -513,6 +523,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
     write: maskedWrite,
     execApproval: execChat,
     ...(runtimeAllowed === undefined ? {} : { runtimeAllowed }),
+    senderNames: senderNamesHook(senderNames),
     ...(options.browserAccess?.pairing === undefined ? {} : { browserPairing: options.browserAccess.pairing }),
     ...(options.browserAccess?.miniApp === undefined ? {} : { controlUi: options.browserAccess.miniApp }),
     ...(options.workflowResume === undefined ? {} : { workflowResume: options.workflowResume }),
@@ -586,6 +597,9 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
             runtime: runtimeAllowed,
             channels: allowlistPlatforms(),
             entryKey: (platform, senderId) => allowlistEntryOf(`${platform}:${senderId}`),
+            accountsOf: (platform) => configured.filter((entry) => entry.platform === platform).map((entry) => entry.account ?? DEFAULT_ACCOUNT),
+            names: senderNames,
+            ...(pairing === undefined ? {} : { pairing }),
             settings: { dmPolicy: policy.dmPolicy, groupActivation: policy.groupActivation },
           },
           fast: {
@@ -632,6 +646,9 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
         isOwner: chat.isOwner,
         conversation: (event) => chat.conversation(event, { waitForWrites: true }),
         secrets,
+        personas: speechPersonas,
+        // A spoken answer over the `/tts limit` is summarized aside, never in the conversation.
+        summarize: chat.askAside,
       },
     )),
     preHooks: hookParts.pre,
@@ -804,6 +821,7 @@ function execApprovalFor(
   given: LoopClawOptions['execApproval'],
   stateDir: string | undefined,
   env: Readonly<Record<string, string | undefined>>,
+  ledger: ApprovalLedger | undefined,
 ): ExecApprovalOptions | undefined {
   if (stateDir === undefined) return undefined
   const reviewer = given?.reviewer ?? execReviewerFor(env)
@@ -811,7 +829,7 @@ function execApprovalFor(
     ...given,
     ...(reviewer === undefined ? {} : { reviewer }),
     store: createExecApprovalStore(stateDir),
-    ledger: createJsonlLedger(stateDir),
+    ledger: ledger ?? createJsonlLedger(stateDir),
   }
 }
 
@@ -1064,6 +1082,9 @@ async function startComposed(
   // The file store opens (and may refuse a malformed file) before anything is installed; PostgreSQL opens once the shutdown hook exists.
   const fileStore =
     database.engine === 'files' ? loadScheduleStore(sessionSettings.workspace) : undefined
+  // OC-131: one pool for the stores with a PostgreSQL schema (jobs, approval receipts); the driver loads on the first query.
+  const databasePool = database.engine === 'postgres' ? openDatabasePool(database.dsn, options.database) : undefined
+  const receipts = databasePool === undefined ? undefined : createPostgresApprovalLedger(databasePool, { table: RECEIPTS_TABLE })
   const heartbeat = readHeartbeatSettings(options.env, platforms)
   // Both refuse a bad value, and the knowledge file a malformed store, before anything is installed.
   const knowledge = readKnowledgeSettings(options.env, sessionSettings.workspace, (line) => stderr(line))
@@ -1229,6 +1250,8 @@ async function startComposed(
     const learnFromTurns = scribeTurns(scribe)
     // Mail, Slack channels and meeting notes feed the same scribe (LOOPCLAW_KNOWLEDGE_MAIL, _SLACK, _MEETING_NOTES).
     const knowledgeFeeds = openKnowledgeFeeds(knowledgeFeedSettings, scribe, stderr)
+    // Registered first, so the pool outlives every service that writes through it; a database that is down refuses the start.
+    host.service('database', () => receipts?.ready(), () => databasePool?.end())
     host.service(
       'knowledge feeds',
       () => knowledgeFeeds?.start(),
@@ -1252,6 +1275,7 @@ async function startComposed(
           ...(sessionShare === undefined ? {} : { sessionShare }),
           ...(userWorkflows === undefined ? {} : { workflowResume: userWorkflows.resume }),
           acp,
+          ...(receipts === undefined ? {} : { approvalLedger: receipts }),
           policy,
           toolSettings: tools,
           sessionSettings,
@@ -1284,11 +1308,13 @@ async function startComposed(
     // A database that is down refuses the start; there is no fallback to the file store.
     const store = host.service(
       'schedule store',
-      async () =>
-        database.engine === 'postgres'
-          ? openPostgresJobStore(database.dsn, options.database)
-          : { store: fileStore!, close: () => Promise.resolve() },
-      (opened) => opened.close(),
+      async () => ({
+        store:
+          databasePool === undefined
+            ? fileStore!
+            : await createPostgresJobStore(databasePool, { table: SCHEDULE_TABLE }),
+      }),
+      () => undefined,
     )
     const scheduler = host.service(
       'scheduler',
@@ -1331,7 +1357,7 @@ async function startComposed(
       ...(userWorkflows?.tools ?? []),
       ...peerTools(a2a.peers),
     ]
-    const execApproval = execApprovalFor(options.execApproval, policy.stateDir, options.env)
+    const execApproval = execApprovalFor(options.execApproval, policy.stateDir, options.env, receipts)
     const controlExtras = (): CustomTool[] => [
       ...extraTools(),
       ...relayToolsFor(),

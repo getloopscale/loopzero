@@ -64,7 +64,9 @@ export type {
   MiniAppShellOptions,
   TelegramThemeParam,
 } from './mini-app-page.js'
-export { createBrowserAccess, describeBrowser } from './routes.js'
+export { createKeyedRateLimiter } from './keyed-rate-limit.js'
+export type { KeyedRateLimiter, KeyedRateLimiterOptions, RateDecision } from './keyed-rate-limit.js'
+export { createBrowserAccess, DEFAULT_SIGN_IN_RATE_LIMIT, describeBrowser } from './routes.js'
 export type {
   BrowserAccess,
   BrowserAccessOptions,

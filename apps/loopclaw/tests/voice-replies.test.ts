@@ -8,7 +8,16 @@ import { processSecrets } from '../src/secrets.js'
 import { channelHooks } from '../src/channel-hooks.js'
 import { parseAuthorizationPolicy } from '../src/authorization/policy.js'
 import { createReplyHandler } from '../src/channels/reply-handler.js'
-import { configuredVoiceReplies, VOICE_DISCLOSURE, VOICE_FAILED, withVoiceReplies } from '../src/voice/voice-replies.js'
+import { LoopClawConfigError } from '../src/control-plane/errors.js'
+import {
+  configuredVoiceReplies,
+  readSpeechPersonas,
+  SpeechRequestError,
+  UnsupportedSpeechVoiceError,
+  VOICE_DISCLOSURE,
+  VOICE_FAILED,
+  withVoiceReplies,
+} from '../src/voice/voice-replies.js'
 import { FakeAdapter, FakeAgent, assistant, finished, messageEvent, waitFor } from './fakes.js'
 
 const env = { LOOPCLAW_VOICE_OPENAI_API_KEY: 'audio-secret', LOOPCLAW_TELEGRAM_TOKEN: 'telegram-secret' }
@@ -237,6 +246,62 @@ describe('voice note replies', () => {
     const calls = vi.mocked(ctx.reply).mock.calls
     expect(calls.filter(([, opts]) => opts?.attachments !== undefined)).toHaveLength(failure.startsWith('speech') ? 0 : 1)
     expect(calls.at(-1)).toEqual(['safe answer', undefined])
+  })
+
+  it('speaks over OpenRouter with LOOPCLAW_TTS_OPENROUTER=on, the voice and model of the attempt', async () => {
+    const request = vi.fn<typeof fetch>(async () => new Response('mp3-bytes'))
+    const voice = configuredVoiceReplies({ LOOPCLAW_TELEGRAM_TOKEN: 'telegram-secret', LOOPCLAW_TTS_OPENROUTER: 'on', OPENROUTER_API_KEY: 'router-secret' }, request)!
+
+    const audio = await voice.speak('hello', { provider: 'openrouter', voice: 'am_adam', model: 'hexgrad/kokoro-82m' })
+
+    expect(voice.providers).toEqual(['openrouter'])
+    expect(new TextDecoder().decode(audio)).toBe('mp3-bytes')
+    const [url, init] = request.mock.calls[0]!
+    expect(String(url)).toBe('https://openrouter.ai/api/v1/audio/speech')
+    expect(JSON.parse(String(init?.body))).toEqual({ model: 'hexgrad/kokoro-82m', input: 'hello', voice: 'am_adam', response_format: 'mp3' })
+    expect(new Headers(init?.headers).get('authorization')).toBe('Bearer router-secret')
+  })
+
+  it('sets up both providers in order, OpenAI first, when both are configured', () => {
+    const voice = configuredVoiceReplies({ ...env, LOOPCLAW_TTS_OPENROUTER: 'on', OPENROUTER_API_KEY: 'router-secret' })
+
+    expect(voice?.providers).toEqual(['openai', 'openrouter'])
+  })
+
+  it('answers a voice note with the failure line where only OpenRouter speaks, since OpenAI transcribes', async () => {
+    const request = vi.fn<typeof fetch>(async () => new Response('mp3-bytes'))
+    const voice = configuredVoiceReplies({ LOOPCLAW_TELEGRAM_TOKEN: 'telegram-secret', LOOPCLAW_TTS_OPENROUTER: 'on', OPENROUTER_API_KEY: 'router-secret' }, request)
+    const event = note()
+    const ctx = context(event)
+    const handler = vi.fn(async () => undefined)
+
+    await withVoiceReplies(handler, voice)(event, ctx)
+
+    expect(handler).not.toHaveBeenCalled()
+    expect(ctx.reply).toHaveBeenCalledWith(VOICE_FAILED)
+    expect(request).not.toHaveBeenCalled()
+  })
+
+  it('refuses LOOPCLAW_TTS_OPENROUTER=on without OPENROUTER_API_KEY, and a value other than on or off', () => {
+    expect(() => configuredVoiceReplies({ LOOPCLAW_TELEGRAM_TOKEN: 't', LOOPCLAW_TTS_OPENROUTER: 'on' })).toThrow(LoopClawConfigError)
+    expect(() => configuredVoiceReplies({ LOOPCLAW_TELEGRAM_TOKEN: 't', LOOPCLAW_TTS_OPENROUTER: 'yes' })).toThrow(/must be on or off/)
+  })
+
+  it('reports an OpenRouter failure by its status, and an OpenAI voice OpenAI does not have before any request', async () => {
+    const request = vi.fn<typeof fetch>(async () => new Response('denied', { status: 402 }))
+    const voice = configuredVoiceReplies({ ...env, LOOPCLAW_TTS_OPENROUTER: 'on', OPENROUTER_API_KEY: 'router-secret' }, request)!
+
+    await expect(voice.speak('hello', { provider: 'openrouter' })).rejects.toBeInstanceOf(SpeechRequestError)
+    await expect(voice.speak('hello', { provider: 'openai', voice: 'af_heart' })).rejects.toBeInstanceOf(UnsupportedSpeechVoiceError)
+    expect(request).toHaveBeenCalledTimes(1)
+  })
+
+  it('reads speech personas from LOOPCLAW_TTS_PERSONAS and refuses a malformed value at start', () => {
+    expect(readSpeechPersonas({})).toEqual([])
+    expect(readSpeechPersonas({ LOOPCLAW_TTS_PERSONAS: '{"narrator":{"provider":"openai","providers":{"openai":{"voice":"onyx"}}}}' })).toEqual([
+      { id: 'narrator', provider: 'openai', providers: { openai: { voice: 'onyx' } } },
+    ])
+    expect(() => readSpeechPersonas({ LOOPCLAW_TTS_PERSONAS: '{"narrator":{"fallbackPolicy":"maybe"}}' })).toThrow(LoopClawConfigError)
   })
 
   it('does not send an overlong answer to TTS', async () => {

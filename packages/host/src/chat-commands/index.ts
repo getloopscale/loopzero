@@ -1,7 +1,7 @@
 /**
  * Capabilities behind the chat commands of an assistant app: fork a conversation, ask a side
  * question about it, hand it over as text, as an HTML file with its system prompt and tools, or as
- * a JSONL trajectory, run a prompt on an interval in a chat, keep a runtime allowlist per scope
+ * a trajectory bundle (a manifest and JSONL events), run a prompt on an interval in a chat, keep a runtime allowlist per scope
  * (direct messages, groups) and read `/allowlist`'s grammar, keep the spoken replies settings per chat, and switch a session
  * to a second model. Each takes the app's own pieces (a session's transcript location, a
  * scheduler, a file) and owns no chat platform or command parsing of its own beyond the arguments
@@ -21,6 +21,7 @@ export type {
   SendLock,
   TranscriptLocation,
 } from './session-transcript.js'
+export type { ConversationMessage } from './transcript-times.js'
 export { conversationText } from './conversation-text.js'
 export type {
   ConversationLabels,
@@ -58,16 +59,21 @@ export {
 export type { AllowlistScope, RuntimeAllowlist } from './runtime-allowlist.js'
 export {
   ALLOWLIST_USAGE,
+  allowlistAccountOf,
   AllowlistCommandError,
   allowlistSenderOf,
   parseAllowlistCommand,
 } from './allowlist-command.js'
 export type {
   AllowlistCommand,
+  AllowlistCommandErrorCode,
   AllowlistListScope,
+  AllowlistTarget,
   AllowlistSender,
   AllowlistSenderOptions,
 } from './allowlist-command.js'
+export { createSenderNames, SenderNamesError, senderNamesHook } from './sender-names.js'
+export type { SenderNames, SenderNamesOptions } from './sender-names.js'
 export { createSessionModelSwitch } from './model-switch.js'
 export type { SessionModelSwitch } from './model-switch.js'
 export {
@@ -92,7 +98,10 @@ export type {
   ConversationTrajectoryOptions,
   ExportedTrajectory,
   ExportTrajectoryOptions,
+  TrajectoryBundleFile,
   TrajectoryEvent,
+  TrajectoryManifest,
+  TrajectoryWarning,
 } from './conversation-trajectory.js'
 export {
   openSpokenReplies,
@@ -103,8 +112,27 @@ export {
 export type {
   ChatSpeechOverride,
   SpokenModeSource,
+  SpeechPreferences,
   SpokenReplies,
   SpokenRepliesOptions,
   SpokenReplyMode,
   TtsCommand,
 } from './spoken-replies.js'
+export {
+  DEFAULT_SPEECH_LIMIT,
+  fitSpeechText,
+  parseSpeechPersonas,
+  planSpeech,
+  SPEECH_LIMIT_RANGE,
+  SpeechPlanError,
+  speechSummaryPrompt,
+} from './speech-plan.js'
+export type {
+  FitSpeechOptions,
+  FittedSpeech,
+  SpeechAttemptPlan,
+  SpeechPersona,
+  SpeechPersonaBinding,
+  SpeechPersonaFallback,
+  SpeechPlanOptions,
+} from './speech-plan.js'

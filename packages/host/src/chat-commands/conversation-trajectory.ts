@@ -1,7 +1,8 @@
-import type { SessionMessage, SessionMessagePart } from 'loopzero-sdk'
+import type { SessionMessagePart } from 'loopzero-sdk'
 
 import type { ConversationContext } from './conversation-context.js'
-import { writeWorkspaceExport } from './workspace-export.js'
+import type { ConversationMessage } from './transcript-times.js'
+import { type WorkspaceExportEntry, writeWorkspaceFolder } from './workspace-export.js'
 
 /** The `traceSchema` of every event this module writes. */
 export const TRAJECTORY_SCHEMA = 'loopzero-trajectory'
@@ -24,10 +25,14 @@ export interface TrajectoryEvent {
   readonly source: 'transcript' | 'export'
   readonly type: string
   /**
-   * When the export was made. A transcript message carries no time of its own, so every event of
-   * one export has the same `ts`, and `seq` is their order.
+   * When it happened: for a transcript event, the time its message's record was written
+   * (`ConversationMessage.timestamp`); for `context.compiled`, the time of the export. Absent on an
+   * event whose message has no known time, which then carries `timestampMissing: true` rather than
+   * the time of the export. `seq` is the order either way.
    */
-  readonly ts: string
+  readonly ts?: string
+  /** Present, and `true`, on a transcript event whose message has no known time. */
+  readonly timestampMissing?: true
   /** 1, 2, 3, ... in the order of the file. */
   readonly seq: number
   readonly sessionId: string
@@ -95,25 +100,28 @@ function redactDeep(value: unknown, redact: (text: string) => string): unknown {
  * message whose parts are not known is carried by its text. Every string goes through `redact`.
  */
 export function conversationTrajectory(
-  messages: readonly SessionMessage[],
+  messages: readonly ConversationMessage[],
   options: ConversationTrajectoryOptions,
 ): TrajectoryEvent[] {
   const redact = options.redact ?? ((text: string) => text)
-  const ts = options.exportedAt.toISOString()
+  const exportTime = options.exportedAt.toISOString()
   const events: TrajectoryEvent[] = []
+  // The time of the message being turned into events; `undefined` while it has none.
+  let messageTime: string | undefined
   const push = (
     source: TrajectoryEvent['source'],
     type: string,
     data: Record<string, unknown>,
     entry?: { readonly entryId: string; readonly parentEntryId: string | null },
   ): void => {
+    const ts = source === 'export' ? exportTime : messageTime
     events.push({
       traceSchema: TRAJECTORY_SCHEMA,
       schemaVersion: 1,
       traceId: options.sessionId,
       source,
       type,
-      ts,
+      ...(ts === undefined ? { timestampMissing: true as const } : { ts }),
       seq: events.length + 1,
       sessionId: options.sessionId,
       ...(options.sessionKey === undefined ? {} : { sessionKey: options.sessionKey }),
@@ -139,6 +147,7 @@ export function conversationTrajectory(
   let previous: string | null = null
   messages.forEach((message, index) => {
     const entryId = `message-${String(index + 1)}`
+    messageTime = message.timestamp
     const parts: readonly SessionMessagePart[] = message.parts ?? [
       { type: 'text', text: message.text },
     ]
@@ -218,53 +227,200 @@ export function trajectoryJsonl(events: readonly TrajectoryEvent[]): string {
 }
 
 export interface ExportTrajectoryOptions extends Omit<ConversationTrajectoryOptions, 'exportedAt'> {
-  /** The folder the export is written in; a given path must stay inside it. */
+  /** The folder the export is written in; its own folder is made inside it. */
   readonly workspace: string
-  readonly messages: readonly SessionMessage[]
+  /** What `readConversation` returned: a message's `timestamp` becomes its events' `ts`. */
+  readonly messages: readonly ConversationMessage[]
   /**
-   * Where to write, relative to the workspace or absolute inside it; must end in `.jsonl`. A file
-   * already there is replaced. Absent: a new file in the workspace named for the export's time.
+   * The export's folder, relative to the workspace; it must not exist yet. Absent: a new folder
+   * `<exportsDir>/<folderPrefix>-<session>-<time>`.
    */
-  readonly path?: string
-  /** The start of a generated file name. Default: `trajectory`. */
-  readonly filePrefix?: string
+  readonly folder?: string
+  /** Where a generated folder goes, relative to the workspace. Default: `trajectory-exports`. */
+  readonly exportsDir?: string
+  /** The start of a generated folder name. Default: `trajectory`. */
+  readonly folderPrefix?: string
+  /** The session's transcript file, named in the manifest's `sourceFiles`. */
+  readonly transcriptFile?: string
   /** Folders of the workspace (relative) no export may be written in, such as an app's state. */
   readonly protectedDirs?: readonly string[]
   /** Default: now. */
   readonly exportedAt?: Date
 }
 
-/** Where a trajectory was written, and what it holds. */
-export interface ExportedTrajectory {
-  /** The absolute path of the file. */
-  readonly file: string
-  /** The path of the file relative to the workspace. */
-  readonly relativePath: string
-  readonly messages: number
-  /** How many lines the file has. */
-  readonly events: number
+/** A file of the bundle as the manifest lists it. */
+export interface TrajectoryBundleFile {
+  readonly path: string
+  readonly mediaType: string
+  readonly bytes: number
+}
+
+/** Something the reader of a bundle should know about its events, as OpenClaw's manifest warns. */
+export interface TrajectoryWarning {
+  readonly source: 'transcript'
+  readonly code: 'missing_timestamp'
+  readonly count: number
+  /** The messages concerned, counted from 1 as their `entryId` is. */
+  readonly rows: readonly number[]
+  readonly message: string
 }
 
 /**
- * Write a conversation's trajectory ({@link conversationTrajectory}) as a JSON Lines file inside
- * `workspace`, the way an assistant's `/export-trajectory` hands it over. Paths follow the rules
- * of `exportConversationHtml` with `.jsonl` in place of `.html`: a generated name never replaces
- * an earlier export, and a given path must stay inside the workspace and out of `protectedDirs`.
- * Every refusal is a `ConversationExportError`. The file is written mode 0600.
+ * `manifest.json` of a trajectory bundle. Its fields follow OpenClaw's trajectory manifest, so a
+ * reader of those reads this one; `traceSchema` names this schema.
+ */
+export interface TrajectoryManifest {
+  readonly traceSchema: typeof TRAJECTORY_SCHEMA
+  readonly schemaVersion: 1
+  readonly generatedAt: string
+  readonly traceId: string
+  readonly sessionId: string
+  readonly sessionKey?: string
+  readonly workspaceDir: string
+  /** The last message of the conversation's branch, `null` for none. */
+  readonly leafId: string | null
+  readonly eventCount: number
+  /** Always 0: the events come from the transcript and the export, none from a runtime trace. */
+  readonly runtimeEventCount: 0
+  readonly transcriptEventCount: number
+  readonly sourceFiles: { readonly session?: string }
+  /** Every other file of the bundle, in the order it was written. */
+  readonly contents: readonly TrajectoryBundleFile[]
+  readonly warnings?: readonly TrajectoryWarning[]
+}
+
+/** Where a trajectory bundle was written, and what it holds. */
+export interface ExportedTrajectory {
+  /** The absolute path of the bundle's folder. */
+  readonly folder: string
+  /** The path of the folder relative to the workspace. */
+  readonly relativePath: string
+  readonly messages: number
+  /** How many events `events.jsonl` holds. */
+  readonly events: number
+  /** How many messages carry no known time. */
+  readonly untimedMessages: number
+  readonly manifest: TrajectoryManifest
+}
+
+/** Where a generated bundle folder goes, by default. */
+const DEFAULT_EXPORTS_DIR = 'trajectory-exports'
+
+/** The media type of a bundle file, by its extension. */
+function mediaTypeOf(name: string): string {
+  if (name.endsWith('.txt')) return 'text/plain'
+  if (name.endsWith('.jsonl')) return 'application/x-ndjson'
+  return 'application/json'
+}
+
+/** A session id as a piece of a folder name. */
+const folderSafe = (text: string): string => text.replace(/[^A-Za-z0-9_-]+/g, '-').slice(0, 64)
+
+const json = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`
+
+/**
+ * Write a conversation's trajectory as a folder in the workspace, the bundle OpenClaw's
+ * `/export-trajectory` writes: `manifest.json` ({@link TrajectoryManifest}), `events.jsonl` (the
+ * events of {@link conversationTrajectory}), `session-branch.json` (the messages the events came
+ * from, with their times), `metadata.json`, and, when the context is known, `system-prompt.txt` and
+ * `tools.json`. A message with no known time gets no `ts` in its events, and the manifest warns
+ * which ones (`missing_timestamp`). Every string passes through `redact`. The folder is new every
+ * time ({@link writeWorkspaceFolder}); every refusal is a `ConversationExportError`.
  */
 export async function exportConversationTrajectory(
   options: ExportTrajectoryOptions,
 ): Promise<ExportedTrajectory> {
   const exportedAt = options.exportedAt ?? new Date()
+  const redact = options.redact ?? ((text: string) => text)
   const events = conversationTrajectory(options.messages, { ...options, exportedAt })
-  const written = await writeWorkspaceExport({
+  const { context } = options
+  const untimed = options.messages.flatMap((message, index) =>
+    message.timestamp === undefined ? [index + 1] : [],
+  )
+  const branch = options.messages.map((message, index) => ({
+    entryId: `message-${String(index + 1)}`,
+    parentEntryId: index === 0 ? null : `message-${String(index)}`,
+    role: message.role,
+    ...(message.timestamp === undefined
+      ? { timestampMissing: true }
+      : { timestamp: message.timestamp }),
+    text: message.text,
+    ...(message.parts === undefined ? {} : { parts: message.parts }),
+  }))
+  const files: WorkspaceExportEntry[] = [
+    { name: 'events.jsonl', content: trajectoryJsonl(events) },
+    { name: 'session-branch.json', content: json(redactDeep(branch, redact)) },
+    {
+      name: 'metadata.json',
+      content: json(
+        redactDeep(
+          {
+            sessionId: options.sessionId,
+            ...(options.sessionKey === undefined ? {} : { sessionKey: options.sessionKey }),
+            ...(options.model === undefined ? {} : { modelId: options.model }),
+            exportedAt: exportedAt.toISOString(),
+            messageCount: options.messages.length,
+          },
+          redact,
+        ),
+      ),
+    },
+    ...(context?.systemPrompt === undefined
+      ? []
+      : [{ name: 'system-prompt.txt', content: redact(context.systemPrompt) }]),
+    ...(context === undefined
+      ? []
+      : [{ name: 'tools.json', content: json(redactDeep(context.tools, redact)) }]),
+  ]
+  const contents: TrajectoryBundleFile[] = files.map((file) => ({
+    path: file.name,
+    mediaType: mediaTypeOf(file.name),
+    bytes: Buffer.byteLength(file.content, 'utf8'),
+  }))
+  const transcriptEvents = events.filter((event) => event.source === 'transcript').length
+  const manifest: TrajectoryManifest = {
+    traceSchema: TRAJECTORY_SCHEMA,
+    schemaVersion: 1,
+    generatedAt: exportedAt.toISOString(),
+    traceId: options.sessionId,
+    sessionId: options.sessionId,
+    ...(options.sessionKey === undefined ? {} : { sessionKey: options.sessionKey }),
+    workspaceDir: options.workspace,
+    leafId: options.messages.length === 0 ? null : `message-${String(options.messages.length)}`,
+    eventCount: events.length,
+    runtimeEventCount: 0,
+    transcriptEventCount: transcriptEvents,
+    sourceFiles: options.transcriptFile === undefined ? {} : { session: options.transcriptFile },
+    contents,
+    ...(untimed.length === 0
+      ? {}
+      : {
+          warnings: [
+            {
+              source: 'transcript',
+              code: 'missing_timestamp',
+              count: untimed.length,
+              rows: untimed,
+              message:
+                'These messages carry no time in the transcript, so their events have no ts; the export time was not put in its place.',
+            },
+          ],
+        }),
+  }
+  const written = await writeWorkspaceFolder({
     workspace: options.workspace,
-    content: trajectoryJsonl(events),
-    format: 'jsonl',
-    filePrefix: options.filePrefix ?? 'trajectory',
+    files: [{ name: 'manifest.json', content: json(manifest) }, ...files],
+    parent: options.exportsDir ?? DEFAULT_EXPORTS_DIR,
+    name: `${options.folderPrefix ?? 'trajectory'}-${folderSafe(options.sessionId)}`,
     exportedAt,
-    ...(options.path === undefined ? {} : { path: options.path }),
+    ...(options.folder === undefined ? {} : { folder: options.folder }),
     ...(options.protectedDirs === undefined ? {} : { protectedDirs: options.protectedDirs }),
   })
-  return { ...written, messages: options.messages.length, events: events.length }
+  return {
+    ...written,
+    messages: options.messages.length,
+    events: events.length,
+    untimedMessages: untimed.length,
+    manifest,
+  }
 }
