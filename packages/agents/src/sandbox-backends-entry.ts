@@ -7,6 +7,7 @@
 //   SshSandbox      commands run on a remote host over OpenSSH, in a working directory there
 //   SshFilesystem   the file tools' FilesystemBackend over the same SSH target and directory
 //   SshCheckout     a disposable git checkout on that host, made from a bundle and bundled back
+//   startSandboxBrowserObserver  a sandboxed Chromium a person watches through noVNC, view-only by default
 
 export {
   assertRootlessPodman,
@@ -90,6 +91,31 @@ export type {
   RecreateLabelledResult,
   SandboxContainerLabelKeys,
 } from './sandbox-backends/labelled-containers.js'
+
+// A person watching a sandboxed browser live: one container with Chromium, Xvfb, x11vnc and noVNC,
+// published on loopback only, behind a gateway whose URLs open one view-only connection each.
+export { startSandboxBrowserObserver } from './sandbox-backends/browser-observer.js'
+export {
+  SANDBOX_BROWSER_BASE_IMAGE,
+  SANDBOX_BROWSER_CDP_PORT,
+  SANDBOX_BROWSER_DOCKERFILE,
+  SANDBOX_BROWSER_IMAGE,
+  SANDBOX_BROWSER_LABEL,
+  SANDBOX_BROWSER_NOVNC_PORT,
+} from './sandbox-backends/sandbox-browser-image.js'
+export type {
+  IssuedObserverUrl,
+  SandboxBrowserCdp,
+  SandboxBrowserObserver,
+  SandboxBrowserObserverOptions,
+} from './sandbox-backends/browser-observer.js'
+export { BrowserObserverError, createObserverTickets } from './sandbox-backends/observer-tickets.js'
+export type {
+  IssuedObserverTicket,
+  ObserverTicketCheck,
+  ObserverTickets,
+  ObserverTicketsOptions,
+} from './sandbox-backends/observer-tickets.js'
 
 // The types the signatures above name, so a consumer of this subpath can write them without a
 // second import: the SDK's filesystem contract and the `child_process` pair in `SshSpawn`.

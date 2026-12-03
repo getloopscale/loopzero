@@ -11,7 +11,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-2236 export(s) across 36 entry point(s).
+2253 export(s) across 36 entry point(s).
 
 Measured against `loopzero-sdk@0.1.2`.
 
@@ -1013,9 +1013,11 @@ Measured against `loopzero-sdk@0.1.2`.
 | `assertHostToolsPosture` | value |
 | `assertRootlessPodman` | value |
 | `assertSandboxBackendReachable` | value |
+| `BrowserObserverError` | value |
 | `buildSandboxBackendFor` | value |
 | `buildSshArgs` | value |
 | `ChildProcess` | value |
+| `createObserverTickets` | value |
 | `DEFAULT_PODMAN_IMAGE` | value |
 | `detectPodman` | value |
 | `detectSsh` | value |
@@ -1041,19 +1043,31 @@ Measured against `loopzero-sdk@0.1.2`.
 | `remoteExecCommand` | value |
 | `removePodmanSandboxContainers` | value |
 | `SANDBOX_BACKEND_KINDS` | value |
+| `SANDBOX_BROWSER_BASE_IMAGE` | value |
+| `SANDBOX_BROWSER_CDP_PORT` | value |
+| `SANDBOX_BROWSER_DOCKERFILE` | value |
+| `SANDBOX_BROWSER_IMAGE` | value |
+| `SANDBOX_BROWSER_LABEL` | value |
+| `SANDBOX_BROWSER_NOVNC_PORT` | value |
 | `SandboxPostureError` | value |
 | `sandboxPostureReportLines` | value |
 | `SSH_FAILURE_EXIT_CODE` | value |
 | `SshCheckoutError` | value |
 | `SshFilesystem` | value |
 | `SshSandbox` | value |
+| `startSandboxBrowserObserver` | value |
 | `validateSshTarget` | value |
 | `withKeepIdUserNamespace` | value |
 | `FileStat` | type |
 | `FilesystemProvider` | type |
 | `HostToolsPostureInput` | type |
+| `IssuedObserverTicket` | type |
+| `IssuedObserverUrl` | type |
 | `LabelledContainerEngine` | type |
 | `LabelledSandboxContainer` | type |
+| `ObserverTicketCheck` | type |
+| `ObserverTickets` | type |
+| `ObserverTicketsOptions` | type |
 | `OpenSshCheckoutOptions` | type |
 | `PodmanDetection` | type |
 | `PodmanProbeSpawn` | type |
@@ -1063,6 +1077,9 @@ Measured against `loopzero-sdk@0.1.2`.
 | `RecreateLabelledResult` | type |
 | `SandboxBackendBuildOptions` | type |
 | `SandboxBackendKind` | type |
+| `SandboxBrowserCdp` | type |
+| `SandboxBrowserObserver` | type |
+| `SandboxBrowserObserverOptions` | type |
 | `SandboxContainerLabelKeys` | type |
 | `SandboxReachabilityOptions` | type |
 | `SandboxSettingNames` | type |

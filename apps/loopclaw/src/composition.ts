@@ -60,6 +60,8 @@ import { workerHubFor } from './sessions/worker-sessions.js'
 import { loadCityLookup } from './control-plane/geo-city.js'
 import { rpcFirst } from './control-plane/rpc-route.js'
 import { browsersFirst } from './control-plane/browsers-route.js'
+import { browserObserverFirst, openBrowserObserver, readBrowserObserverMode } from './sandbox/browser-observer.js'
+import type { DockerRunner } from 'loopzero-agents/sandbox'
 import { adminRpcFirst, readAdminRpcSetting } from './control-plane/admin-rpc-route.js'
 import { openSyntheticChannel, qaRoutesFirst, readQaSettings, syntheticAccountPath } from './qa/qa-wiring.js'
 import type { SyntheticChannel } from 'loopzero-host/synthetic-channel'
@@ -750,6 +752,8 @@ export interface StartOptions extends Omit<LoopClawOptions, 'write'> {
   readonly telegramFetch?: typeof fetch
   /** Builds the LAN publisher. Default `createBonjourPublisher`; tests pass a fake (plan D2). */
   readonly createPublisher?: PublisherFactory
+  /** The `docker` the browser observer runs (`LOOPCLAW_BROWSER_OBSERVER`). Default: the real one; tests pass a fake. */
+  readonly browserObserverRunner?: DockerRunner
   /**
    * The workspace: where the tool root `files/` is made and whose `.loopzero` and `.loopclaw` the
    * path veto guards. Default the instance's workspace, else `process.cwd()`, where the agents work.
@@ -913,7 +917,8 @@ async function withBrowserStarted(
   browser: SharedBrowser | undefined,
 ): Promise<ToolSettings> {
   if (settings.browser === undefined || browser === undefined) return settings
-  return { ...settings, browser: { ...settings.browser, cdpEndpoint: await browser.start() } }
+  const { endpoint, headers } = await browser.connect()
+  return { ...settings, browser: { ...settings.browser, cdpEndpoint: endpoint, ...(headers === undefined ? {} : { cdpHeaders: headers }) } }
 }
 
 /** What the start says about the tools: what is off and why, the shell's reach, the external tools by name. */
@@ -1135,6 +1140,10 @@ async function startComposed(
   const cityOf = geoDb === undefined ? undefined : loadCityLookup(geoDb)
   const browserAccess = openBrowserAccess(options.env, policy, settings.webchatToken !== undefined, cityOf)
   const portals = openPortals(options.env, { host: settings.host, port: settings.port, token: settings.controlToken }, stderr)
+  const browserObserver = openBrowserObserver(readBrowserObserverMode(options.env), {
+    write: stderr,
+    ...(options.browserObserverRunner === undefined ? {} : { runner: options.browserObserverRunner }),
+  })
   // First, once every setting is checked: the line holds a label and a directory, never a secret.
   const instance = announceInstance(options.instance, stderr, options.importedLine)
   const mask = installOutputMask(secretValues, streams)
@@ -1184,7 +1193,8 @@ async function startComposed(
   try {
     // After the shutdown hook is in place, so a signal during the probe still closes cleanly. Nothing reads `tools` before this.
     tools = await withInteractiveShell(tools, options.toolDeps)
-    tools = withSharedBrowser(tools, options.toolDeps?.browser?.launch, (browser) => {
+    // With the observer on, the shared browser is the observer container's Chromium, behind its CDP relay.
+    tools = withSharedBrowser(tools, browserObserver?.launch ?? options.toolDeps?.browser?.launch, (browser) => {
       shared.browser = browser
     })
     writeToolLines(tools, stderr)
@@ -1264,6 +1274,7 @@ async function startComposed(
       () => shared.browser?.close(),
     )
     host.service('portals', () => undefined, () => portals?.service.closeAll())
+    host.service('browser observer', () => undefined, () => browserObserver?.close())
     // Recall from the knowledge store reaches only the owner's direct chats (LOOPCLAW_KNOWLEDGE_RECALL=on).
     const recallPlugins = knowledgeRecallPlugins(knowledge, stderr)
     const app = host.service(
@@ -1499,7 +1510,7 @@ async function startComposed(
           browserAccess,
         ), portals, browserAccess?.access, settings.controlToken), knowledge, scribe, browserAccess?.access, settings.controlToken),
         devices,
-        remoteFirst(remoteAccess, knowledgeFirst(settings.controlToken, knowledge, scribe, browsersFirst(settings.controlToken, browserAccess?.access, portalsFirst(settings.controlToken, portals, rpcFirst(settings.controlToken, devices, sessionShareFirst(sessionShare, qaAndAdmin)))))),
+        remoteFirst(remoteAccess, knowledgeFirst(settings.controlToken, knowledge, scribe, browsersFirst(settings.controlToken, browserAccess?.access, browserObserverFirst(settings.controlToken, browserObserver, portalsFirst(settings.controlToken, portals, rpcFirst(settings.controlToken, devices, sessionShareFirst(sessionShare, qaAndAdmin))))))),
         a2a.token === undefined
           ? undefined
           : a2aRoute({

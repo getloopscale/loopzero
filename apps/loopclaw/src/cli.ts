@@ -199,6 +199,7 @@ const USAGE = `usage: loopclaw <command>
                             issue a one-time setup code for worker pair, list the devices waiting, approve or revoke one
   loopclaw browsers list | approve <code> | revoke <id>
                             list the paired browsers and Telegram Mini App sessions, approve the code a browser shows, or revoke one
+  loopclaw observer          with LOOPCLAW_BROWSER_OBSERVER: print a one-connection noVNC URL that shows the sandboxed browser
   loopclaw portals list | open <port> [--title <t>] [--path </p>] | open --target <name> | close <id>
                             with LOOPCLAW_PORTALS: show a local dev server in your browser; open prints a one-time sign-in link
   loopclaw infer list | model run --prompt <text> [--model <id>] | model list | embedding create --text <t>...
@@ -605,6 +606,7 @@ const COMMANDS: Readonly<Record<string, Command>> = {
   worker: async (args, io) => (await import('./worker/worker.js')).workerCommand(args, io),
   devices: async (args, io) => (await import('./control-client/devices-command.js')).devicesCommand(args, io),
   browsers: async (args, io) => (await import('./control-client/browsers-command.js')).browsersCommand(args, io),
+  observer: async (args, io) => (await import('./control-client/observer-command.js')).observerCommand(args, io),
   id: async (args, io) => (await import('./remote/id-command.js')).idCommand(args, io),
   portals: async (args, io) => (await import('./control-client/portals-command.js')).portalsCommand(args, io),
   infer: async (args, io) => (await import('./infer/infer-command.js')).inferCommand(args, io),

@@ -13,6 +13,10 @@ export interface BrowserSettings {
   readonly cliPath: string
   /** The loopback CDP endpoint of the instance's shared browser; absent, each session starts an isolated one. */
   readonly cdpEndpoint?: string
+  /** Headers the CDP endpoint needs: the observer container's relay token. */
+  readonly cdpHeaders?: Readonly<Record<string, string>>
+  /** True with `LOOPCLAW_BROWSER_OBSERVER`: the browser is the observer container's Chromium. */
+  readonly observed?: boolean
 }
 
 /** What the tests inject; the process passes nothing. */
@@ -81,6 +85,13 @@ function hasChromium(dir: string): boolean {
  */
 export function readBrowser(env: Env, deps: BrowserDeps = {}): BrowserSettings | undefined {
   const value = env.LOOPCLAW_BROWSER
+  const observer = env.LOOPCLAW_BROWSER_OBSERVER?.trim()
+  if (observer === 'on' || observer === 'control') {
+    // The observer's container holds the Chromium the agent drives, so no local build is needed.
+    if (value !== undefined && value !== '' && value !== 'on')
+      throw new LoopClawConfigError(`LOOPCLAW_BROWSER must be "on" or unset, not "${value}"`, { variable: 'LOOPCLAW_BROWSER' })
+    return { cliPath: resolveCliOrRefuse(deps.resolveCli ?? resolvePlaywrightMcpCli), observed: true }
+  }
   if (value === undefined || value === '') return undefined
   if (value !== 'on') {
     throw new LoopClawConfigError(`LOOPCLAW_BROWSER must be "on" or unset, not "${value}"`, { variable: 'LOOPCLAW_BROWSER' })
@@ -98,6 +109,8 @@ export function readBrowser(env: Env, deps: BrowserDeps = {}): BrowserSettings |
 /** The start line that says whether the browser is on. */
 export function browserLine(settings: BrowserSettings | undefined): string {
   if (settings === undefined) return 'tools: browser is off (LOOPCLAW_BROWSER unset)'
+  if (settings.observed === true)
+    return 'tools: browser is on (chromium in the observer container, shared by sessions, started on first use; watch it with loopclaw observer)'
   return settings.cdpEndpoint === undefined
     ? 'tools: browser is on (headless chromium, isolated profile)'
     : 'tools: browser is on (headless chromium, persistent profile shared by sessions, started on first use)'
@@ -112,7 +125,9 @@ export function browserLine(settings: BrowserSettings | undefined): string {
 export function browserServer(settings: BrowserSettings): McpServerConfig {
   const deps = { resolveCli: () => settings.cliPath }
   return browserMcpServer(
-    settings.cdpEndpoint === undefined ? { mode: 'isolated' } : { mode: 'shared', cdpEndpoint: settings.cdpEndpoint },
+    settings.cdpEndpoint === undefined
+      ? { mode: 'isolated' }
+      : { mode: 'shared', cdpEndpoint: settings.cdpEndpoint, ...(settings.cdpHeaders === undefined ? {} : { cdpHeaders: settings.cdpHeaders }) },
     deps,
   )
 }

@@ -1,5 +1,5 @@
 // A stand-in MCP server: lists a safe and an unsafe tool, and writes the file `write_file` is asked for.
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { createInterface } from 'node:readline'
 
 const out = (message) => process.stdout.write(`${JSON.stringify(message)}\n`)
@@ -16,7 +16,12 @@ createInterface({ input: process.stdin }).on('line', (line) => {
         capabilities: m.params.capabilities,
         argv: process.argv.slice(2),
         cwd: process.cwd(),
-        env: Object.keys(process.env).filter((k) => k.startsWith('PLAYWRIGHT_MCP_')),
+        env: Object.keys(process.env).filter(
+          (k) => k.startsWith('PLAYWRIGHT_MCP_') || k.startsWith('LOOPZERO_'),
+        ),
+        config: process.argv.includes('--config')
+          ? JSON.parse(readFileSync(process.argv[process.argv.indexOf('--config') + 1], 'utf8'))
+          : null,
       },
     })
   else if (m.method === 'tools/list')

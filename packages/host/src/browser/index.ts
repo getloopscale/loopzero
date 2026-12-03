@@ -8,7 +8,19 @@ import type { McpServerConfig } from 'loopzero-sdk'
 import { HostError } from '../host-error.js'
 
 export { createSharedBrowser, launchChromium } from './shared-browser.js'
-export type { BrowserLauncher, LaunchedBrowser, SharedBrowser } from './shared-browser.js'
+export type {
+  BrowserConnection,
+  BrowserLauncher,
+  LaunchedBrowser,
+  SharedBrowser,
+} from './shared-browser.js'
+
+/**
+ * The variable `browserMcpServer` hands the CDP headers to the proxy in: an environment value, never
+ * an argument, so a token in them is not on any command line. The proxy removes it from the server's
+ * environment and writes the headers into the server's private config file.
+ */
+export const BROWSER_CDP_HEADERS_ENV = 'LOOPZERO_BROWSER_CDP_HEADERS'
 
 /** The tool that runs model-written JavaScript in the server process; it is denied whatever `deny` says. */
 export const UNSAFE_BROWSER_TOOL = 'browser_run_code_unsafe'
@@ -34,6 +46,8 @@ export interface SharedBrowserOptions extends BrowserMcpServerBase {
   readonly mode: 'shared'
   /** The CDP endpoint `createSharedBrowser().start()` resolves to. */
   readonly cdpEndpoint: string
+  /** Headers to send with the CDP connection, such as an authenticated relay's `Authorization` (`connect().headers`). */
+  readonly cdpHeaders?: Readonly<Record<string, string>>
 }
 
 export type BrowserMcpServerOptions = IsolatedBrowserOptions | SharedBrowserOptions
@@ -107,10 +121,15 @@ export function browserMcpServer(
       ? ['--cdp-endpoint', options.cdpEndpoint]
       : ['--headless', '--isolated']
   if (options.mode === 'isolated') proxyArgs.push('--playwright-config', ISOLATED_PLAYWRIGHT_CONFIG)
+  const cdpHeaders = options.mode === 'shared' ? options.cdpHeaders : undefined
   return {
     type: 'stdio',
     command: process.execPath,
     args: [proxyPath, ...proxyArgs, '--', cliPath, ...serverArgs],
+    // Merged after the SDK's scrub, so it reaches the proxy, which takes it out before the server starts.
+    ...(cdpHeaders === undefined
+      ? {}
+      : { env: { [BROWSER_CDP_HEADERS_ENV]: JSON.stringify(cdpHeaders) } }),
     // One step's calls run in the order listed: a wait or snapshot must not run while a navigate loads.
     sequential: true,
   }

@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { browserMcpServer } from '../../src/browser/index.js'
+import { BROWSER_CDP_HEADERS_ENV, browserMcpServer } from '../../src/browser/index.js'
 import { buildProxy, type Reply, start } from './helpers.js'
 
 const standIn = fileURLToPath(new URL('./stand-in-server.mjs', import.meta.url))
@@ -90,6 +90,45 @@ describe('browser proxy', () => {
     } finally {
       p.close()
     }
+  })
+
+  it('hands CDP headers to the server in its private config, never on a command line or in its environment', async () => {
+    const headers = { Authorization: 'Bearer cdp-token-for-the-proxy-test' }
+    const config = serverFor({
+      mode: 'shared',
+      cdpEndpoint: 'http://127.0.0.1:1',
+      cdpHeaders: headers,
+    })
+    if (config.type !== 'stdio') throw new Error('stdio expected')
+    expect(JSON.stringify(config.args)).not.toContain('cdp-token-for-the-proxy-test')
+    expect(config.env).toEqual({ [BROWSER_CDP_HEADERS_ENV]: JSON.stringify(headers) })
+    // The SDK merges `env` into the server's environment; the helper does the same here.
+    const p = start(config, config.env)
+    try {
+      const init = (await p.call('initialize', { capabilities: {} })).result
+      expect(init.config).toEqual({ browser: { cdpHeaders: headers } })
+      expect(init.env).toEqual([])
+      expect(JSON.stringify(init.argv)).not.toContain('cdp-token-for-the-proxy-test')
+    } finally {
+      p.close()
+    }
+  })
+
+  it('exits 2 without echoing a CDP headers variable that is not a JSON object of strings', async () => {
+    const config = serverFor({ mode: 'shared', cdpEndpoint: 'http://127.0.0.1:1' })
+    if (config.type !== 'stdio') throw new Error('stdio expected')
+    const child = spawn(config.command, [...(config.args ?? [])], {
+      env: {
+        ...process.env,
+        [BROWSER_CDP_HEADERS_ENV]: '{"Authorization": 7, "x": "secret-value"}',
+      },
+    })
+    let stderr = ''
+    child.stderr.on('data', (chunk: Buffer) => (stderr += chunk.toString()))
+    const code = await new Promise<number | null>((resolve) => child.once('close', resolve))
+    expect(code).toBe(2)
+    expect(stderr).toContain(BROWSER_CDP_HEADERS_ENV)
+    expect(stderr).not.toContain('secret-value')
   })
 
   it('opens a tab of its own before the first call in shared mode', async () => {

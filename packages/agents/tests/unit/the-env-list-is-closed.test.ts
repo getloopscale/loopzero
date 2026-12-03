@@ -192,6 +192,8 @@ describe('the Web-Standards boundary names every exception it keeps', () => {
     'src/control/device-pairing.ts', // timingSafeEqual — the Web has no constant-time comparison
     'src/knowledge/knowledge-ontology.ts', // createHash — the ontology loads synchronously
     'src/knowledge/knowledge-vault.ts', // createHash — the vault's page hash is synchronous
+    'src/sandbox-backends/observer-tickets.ts', // createHash — check and spend answer synchronously
+    'src/sandbox-backends/sandbox-browser-image.ts', // createHash — the image tag is a module constant
   ] as const
 
   it('test_no_node_crypto_import_outside_the_ones_the_readme_names', () => {

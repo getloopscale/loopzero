@@ -28722,6 +28722,14 @@
     },
     "./sandbox-backends": {
       "names": {
+        "BrowserObserverError": {
+          "tier": "stable",
+          "declaration": "declare class BrowserObserverError extends LoopZeroAgentError {\n    readonly name = \"BrowserObserverError\";\n    readonly code: \"browser_observer_failed\";\n    constructor(message: string, options?: {\n        readonly cause?: unknown;\n    });\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "ChildProcess": {
           "tier": "stable",
           "declaration": "",
@@ -28782,6 +28790,22 @@
             "dist/sandbox-backends.d.ts#SshTargetSettingNames": "interface SshTargetSettingNames {\n    readonly host: string;\n    readonly user: string;\n    readonly port: string;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile: string;\n}"
           }
         },
+        "IssuedObserverTicket": {
+          "tier": "stable",
+          "declaration": "interface IssuedObserverTicket {\n    readonly token: string;\n    readonly expiresAt: number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "IssuedObserverUrl": {
+          "tier": "stable",
+          "declaration": "interface IssuedObserverUrl {\n    readonly url: string;\n    readonly expiresAt: number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "LabelledContainerEngine": {
           "tier": "stable",
           "declaration": "interface LabelledContainerEngine {\n    readonly name: 'docker' | 'podman';\n    list(labels: Record<string, string>): Promise<SandboxContainer[]>;\n    remove(labels: Record<string, string>): Promise<unknown>;\n}",
@@ -28793,6 +28817,36 @@
         "LabelledSandboxContainer": {
           "tier": "stable",
           "declaration": "interface LabelledSandboxContainer {\n    readonly id: string;\n    readonly name: string;\n    readonly status: string;\n    readonly image: string;\n    readonly session: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ObserverTicketCheck": {
+          "tier": "stable",
+          "declaration": "type ObserverTicketCheck = 'ok' | 'unknown' | 'expired' | 'spent';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ObserverTickets": {
+          "tier": "stable",
+          "declaration": "interface ObserverTickets {\n    issue(): IssuedObserverTicket;\n    check(token: string): ObserverTicketCheck;\n    spend(token: string): ObserverTicketCheck;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#IssuedObserverTicket",
+            "dist/sandbox-backends.d.ts#ObserverTicketCheck"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#IssuedObserverTicket": "interface IssuedObserverTicket {\n    readonly token: string;\n    readonly expiresAt: number;\n}",
+            "dist/sandbox-backends.d.ts#ObserverTicketCheck": "type ObserverTicketCheck = 'ok' | 'unknown' | 'expired' | 'spent';"
+          }
+        },
+        "ObserverTicketsOptions": {
+          "tier": "stable",
+          "declaration": "interface ObserverTicketsOptions {\n    readonly ttlMs?: number;\n    readonly maxOutstanding?: number;\n    readonly now?: () => number;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -28910,6 +28964,54 @@
           "references": [],
           "internals": {}
         },
+        "SANDBOX_BROWSER_BASE_IMAGE": {
+          "tier": "stable",
+          "declaration": "SANDBOX_BROWSER_BASE_IMAGE = \"debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f\"",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SANDBOX_BROWSER_CDP_PORT": {
+          "tier": "stable",
+          "declaration": "SANDBOX_BROWSER_CDP_PORT = 9222",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SANDBOX_BROWSER_DOCKERFILE": {
+          "tier": "stable",
+          "declaration": "SANDBOX_BROWSER_DOCKERFILE: string",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SANDBOX_BROWSER_IMAGE": {
+          "tier": "stable",
+          "declaration": "SANDBOX_BROWSER_IMAGE: string",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SANDBOX_BROWSER_LABEL": {
+          "tier": "stable",
+          "declaration": "SANDBOX_BROWSER_LABEL = \"loopzero.browser-observer\"",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SANDBOX_BROWSER_NOVNC_PORT": {
+          "tier": "stable",
+          "declaration": "SANDBOX_BROWSER_NOVNC_PORT = 6080",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "SSH_FAILURE_EXIT_CODE": {
           "tier": "stable",
           "declaration": "SSH_FAILURE_EXIT_CODE = 255",
@@ -28945,6 +29047,36 @@
           "internals": {
             "dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS": "SANDBOX_BACKEND_KINDS: readonly [\n    \"bwrap\",\n    \"docker\",\n    \"podman\",\n    \"ssh\"\n]"
           }
+        },
+        "SandboxBrowserCdp": {
+          "tier": "stable",
+          "declaration": "interface SandboxBrowserCdp {\n    readonly endpoint: string;\n    readonly headers: Readonly<Record<string, string>>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SandboxBrowserObserver": {
+          "tier": "stable",
+          "declaration": "interface SandboxBrowserObserver {\n    readonly containerName: string;\n    readonly viewOnly: boolean;\n    readonly origin: string;\n    readonly cdp: SandboxBrowserCdp;\n    issueUrl(): IssuedObserverUrl;\n    close(): Promise<void>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#IssuedObserverUrl",
+            "dist/sandbox-backends.d.ts#SandboxBrowserCdp"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#IssuedObserverUrl": "interface IssuedObserverUrl {\n    readonly url: string;\n    readonly expiresAt: number;\n}",
+            "dist/sandbox-backends.d.ts#SandboxBrowserCdp": "interface SandboxBrowserCdp {\n    readonly endpoint: string;\n    readonly headers: Readonly<Record<string, string>>;\n}"
+          }
+        },
+        "SandboxBrowserObserverOptions": {
+          "tier": "stable",
+          "declaration": "interface SandboxBrowserObserverOptions {\n    readonly name: string;\n    readonly labels?: Readonly<Record<string, string>>;\n    readonly control?: boolean;\n    readonly startUrl?: string;\n    readonly image?: string;\n    readonly build?: boolean;\n    readonly ticketTtlMs?: number;\n    readonly readyTimeoutMs?: number;\n    readonly buildTimeoutMs?: number;\n    readonly runner?: DockerRunner;\n    readonly now?: () => number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
         },
         "SandboxContainerLabelKeys": {
           "tier": "stable",
@@ -29234,6 +29366,24 @@
             "dist/sandbox-backends.d.ts#SshTarget": "interface SshTarget {\n    readonly host: string;\n    readonly user: string;\n    readonly port?: number;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile?: string;\n    readonly connectTimeoutSeconds?: number;\n    readonly sshBin?: string;\n}"
           }
         },
+        "createObserverTickets": {
+          "tier": "stable",
+          "declaration": "declare function createObserverTickets(options?: ObserverTicketsOptions): ObserverTickets;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#IssuedObserverTicket",
+            "dist/sandbox-backends.d.ts#ObserverTicketCheck",
+            "dist/sandbox-backends.d.ts#ObserverTickets",
+            "dist/sandbox-backends.d.ts#ObserverTicketsOptions"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#IssuedObserverTicket": "interface IssuedObserverTicket {\n    readonly token: string;\n    readonly expiresAt: number;\n}",
+            "dist/sandbox-backends.d.ts#ObserverTicketCheck": "type ObserverTicketCheck = 'ok' | 'unknown' | 'expired' | 'spent';",
+            "dist/sandbox-backends.d.ts#ObserverTickets": "interface ObserverTickets {\n    issue(): IssuedObserverTicket;\n    check(token: string): ObserverTicketCheck;\n    spend(token: string): ObserverTicketCheck;\n}",
+            "dist/sandbox-backends.d.ts#ObserverTicketsOptions": "interface ObserverTicketsOptions {\n    readonly ttlMs?: number;\n    readonly maxOutstanding?: number;\n    readonly now?: () => number;\n}"
+          }
+        },
         "detectPodman": {
           "tier": "stable",
           "declaration": "declare function detectPodman(podmanBin?: string, probe?: PodmanProbeSpawn): PodmanDetection;",
@@ -29445,6 +29595,24 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "startSandboxBrowserObserver": {
+          "tier": "stable",
+          "declaration": "declare function startSandboxBrowserObserver(options: SandboxBrowserObserverOptions): Promise<SandboxBrowserObserver>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#IssuedObserverUrl",
+            "dist/sandbox-backends.d.ts#SandboxBrowserCdp",
+            "dist/sandbox-backends.d.ts#SandboxBrowserObserver",
+            "dist/sandbox-backends.d.ts#SandboxBrowserObserverOptions"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#IssuedObserverUrl": "interface IssuedObserverUrl {\n    readonly url: string;\n    readonly expiresAt: number;\n}",
+            "dist/sandbox-backends.d.ts#SandboxBrowserCdp": "interface SandboxBrowserCdp {\n    readonly endpoint: string;\n    readonly headers: Readonly<Record<string, string>>;\n}",
+            "dist/sandbox-backends.d.ts#SandboxBrowserObserver": "interface SandboxBrowserObserver {\n    readonly containerName: string;\n    readonly viewOnly: boolean;\n    readonly origin: string;\n    readonly cdp: SandboxBrowserCdp;\n    issueUrl(): IssuedObserverUrl;\n    close(): Promise<void>;\n}",
+            "dist/sandbox-backends.d.ts#SandboxBrowserObserverOptions": "interface SandboxBrowserObserverOptions {\n    readonly name: string;\n    readonly labels?: Readonly<Record<string, string>>;\n    readonly control?: boolean;\n    readonly startUrl?: string;\n    readonly image?: string;\n    readonly build?: boolean;\n    readonly ticketTtlMs?: number;\n    readonly readyTimeoutMs?: number;\n    readonly buildTimeoutMs?: number;\n    readonly runner?: DockerRunner;\n    readonly now?: () => number;\n}"
+          }
         },
         "validateSshTarget": {
           "tier": "stable",

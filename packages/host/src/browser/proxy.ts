@@ -43,6 +43,40 @@ function parseArgs(argv: readonly string[]): ProxyArgs | undefined {
   return command.length === 0 ? undefined : { outputDir, deny, playwrightConfig, command }
 }
 
+/** Kept equal to `BROWSER_CDP_HEADERS_ENV` of `./index.ts`, which this standalone entry does not import. */
+const CDP_HEADERS_ENV = 'LOOPZERO_BROWSER_CDP_HEADERS'
+
+/**
+ * The server's config file content: `playwrightConfig` with `browser.cdpHeaders` set from `headers`
+ * (the JSON object `browserMcpServer` put in the environment). Exits 2, naming the variable and not
+ * its value, when that is not a JSON object of strings.
+ */
+function configWithCdpHeaders(
+  playwrightConfig: string | undefined,
+  headers: string | undefined,
+): string | undefined {
+  if (headers === undefined || headers === '') return playwrightConfig
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(headers)
+  } catch {
+    parsed = undefined
+  }
+  if (
+    typeof parsed !== 'object' ||
+    parsed === null ||
+    Array.isArray(parsed) ||
+    Object.values(parsed).some((value) => typeof value !== 'string')
+  ) {
+    process.stderr.write(`browser-proxy: ${CDP_HEADERS_ENV} is not a JSON object of strings\n`)
+    process.exit(2)
+  }
+  const base = (playwrightConfig === undefined ? {} : JSON.parse(playwrightConfig)) as {
+    browser?: Record<string, unknown>
+  }
+  return JSON.stringify({ ...base, browser: { ...base.browser, cdpHeaders: parsed } })
+}
+
 // eslint-disable-next-line sonarjs/function-return-type
 function parse(line: string): Message | Message[] | undefined {
   try {
@@ -82,13 +116,16 @@ export function runBrowserProxy(argv: readonly string[]): void {
   const privateDir = mkdtempSync(join(tmpdir(), 'loopzero-browser-cfg-'))
   const [cliPath, ...serverArgs] = args.command
   const extra = ['--output-dir', workDir]
-  if (args.playwrightConfig !== undefined) {
+  const config = configWithCdpHeaders(args.playwrightConfig, process.env[CDP_HEADERS_ENV])
+  if (config !== undefined) {
     const configPath = join(privateDir, 'config.json')
-    writeFileSync(configPath, args.playwrightConfig)
+    writeFileSync(configPath, config, { mode: 0o600 })
     extra.push('--config', configPath)
   }
   const env = Object.fromEntries(
-    Object.entries(process.env).filter(([key]) => !key.startsWith('PLAYWRIGHT_MCP_')),
+    Object.entries(process.env).filter(
+      ([key]) => !key.startsWith('PLAYWRIGHT_MCP_') && key !== CDP_HEADERS_ENV,
+    ),
   )
   const server = spawn(process.execPath, [cliPath, ...serverArgs, ...extra], {
     cwd: workDir,

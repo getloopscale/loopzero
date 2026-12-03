@@ -680,6 +680,39 @@ set -a; . ~/.config/loopclaw/dev.env; set +a
 LOOPCLAW_LIVE=1 LOOPCLAW_HOST_TOOLS=on pnpm --filter loopclaw exec vitest run tests/live/tools.live.test.ts
 ```
 
+#### Watching the sandboxed browser (noVNC observer)
+
+`LOOPCLAW_BROWSER_OBSERVER=on` runs the agent's browser in a Docker container and lets you watch it,
+live, in noVNC. The `browser` tool is on with it (`LOOPCLAW_BROWSER` may stay unset) and drives that
+container's Chromium, so what you see is what the agent does. It needs `LOOPCLAW_CONTROL_TOKEN` and
+a reachable Docker daemon; no local Chromium build is needed. Run `loopclaw observer` on the
+machine where the instance runs; it prints a URL to open in your browser:
+
+```bash
+LOOPCLAW_BROWSER_OBSERVER=on LOOPCLAW_CONTROL_TOKEN=... loopclaw    # the instance
+loopclaw observer                                                   # prints the URL
+```
+
+| Variable                    | Meaning                                                                                                                                                                             |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LOOPCLAW_BROWSER_OBSERVER` | `on` (view-only), `control` (the watcher can type and click) or unset/`off`. Any other value, or `on`/`control` without `LOOPCLAW_CONTROL_TOKEN`, stops the start naming the variable. |
+
+- The first `/control` turn or `loopclaw observer`, whichever comes first, starts the container, and builds its image the first time
+  (`loopzero-sandbox-browser:<hash>`, on `debian:trixie-slim` pinned by digest; a few minutes on a
+  cold Docker cache). Later calls reuse it until the instance stops, which removes the container.
+- Each URL opens one connection and is accepted for one minute. Open it again and it is refused;
+  run `loopclaw observer` for a new one.
+- View-only is enforced by the VNC server in the container, not by the page.
+- The container publishes noVNC on `127.0.0.1` only, behind a VNC password that changes with every
+  container and travels in the URL's fragment. The URL points at `127.0.0.1`, so it opens on the
+  instance's machine; from another machine, forward the port with `ssh -L`. Remote access does
+  not proxy it.
+- The route is `POST /control/browser-observer` with the control token; it answers
+  `{ url, expiresAt, viewOnly }`.
+- The agent reaches the container's Chromium over CDP through a relay on `127.0.0.1` that refuses
+  any connection without a bearer token, which changes with every container. The token reaches the
+  browser server through its environment and a private config file, never a command line.
+
 ### Scheduled jobs and the heartbeat
 
 `/control` agents also hold three schedule tools, so the owner schedules in a sentence ("every

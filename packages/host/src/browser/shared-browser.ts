@@ -7,6 +7,8 @@ import { HostError } from '../host-error.js'
 /** What a launched browser gives back: the loopback CDP endpoint and how to stop it. */
 export interface LaunchedBrowser {
   readonly endpoint: string
+  /** Headers a CDP client must send to `endpoint`, such as a relay's `Authorization`; absent for an open port. */
+  readonly headers?: Readonly<Record<string, string>>
   readonly close: () => Promise<void>
   /** Resolves when the browser ends by itself (a crash, a closed window); absent for a launcher that cannot tell. */
   readonly exited?: Promise<void>
@@ -15,10 +17,18 @@ export interface LaunchedBrowser {
 /** Starts Chromium on `profileDir`; tests inject one so no browser is needed. */
 export type BrowserLauncher = (profileDir: string) => Promise<LaunchedBrowser>
 
+/** Where a CDP client attaches to a started browser, and the headers it must send. */
+export interface BrowserConnection {
+  readonly endpoint: string
+  readonly headers?: Readonly<Record<string, string>>
+}
+
 /** One persistent browser, many MCP sessions attached over CDP. */
 export interface SharedBrowser {
   /** Launches the browser once; concurrent callers share one launch. A failed launch, or a browser that has exited, is replaced by the next call. Resolves to the CDP endpoint. */
   readonly start: () => Promise<string>
+  /** As `start`, resolving to the endpoint with the headers the launcher gave, for a browser behind an authenticated relay. */
+  readonly connect: () => Promise<BrowserConnection>
   /** Stops the browser; safe before, during and after `start`. */
   readonly close: () => Promise<void>
 }
@@ -95,24 +105,27 @@ export function createSharedBrowser(
 ): SharedBrowser {
   let starting: Promise<LaunchedBrowser> | undefined
   let closed = false
-  return {
-    start: async () => {
-      if (closed) throw new HostError('browser_closed', 'the shared browser is closed')
-      if (starting === undefined) {
-        mkdirSync(profileDir, { recursive: true, mode: 0o700 })
-        const attempt = launch(profileDir)
-        starting = attempt
-        const forget = (): void => {
-          if (starting === attempt) starting = undefined
-        }
-        // A failed launch, or a browser that ended by itself, must not be handed out again.
-        attempt
-          .then((browser) => browser.exited ?? new Promise<void>(() => undefined))
-          .then(forget, forget)
-          .catch(() => undefined)
+  const connect = async (): Promise<BrowserConnection> => {
+    if (closed) throw new HostError('browser_closed', 'the shared browser is closed')
+    if (starting === undefined) {
+      mkdirSync(profileDir, { recursive: true, mode: 0o700 })
+      const attempt = launch(profileDir)
+      starting = attempt
+      const forget = (): void => {
+        if (starting === attempt) starting = undefined
       }
-      return (await starting).endpoint
-    },
+      // A failed launch, or a browser that ended by itself, must not be handed out again.
+      attempt
+        .then((browser) => browser.exited ?? new Promise<void>(() => undefined))
+        .then(forget, forget)
+        .catch(() => undefined)
+    }
+    const { endpoint, headers } = await starting
+    return headers === undefined ? { endpoint } : { endpoint, headers }
+  }
+  return {
+    start: async () => (await connect()).endpoint,
+    connect,
     close: async () => {
       closed = true
       const pending = starting

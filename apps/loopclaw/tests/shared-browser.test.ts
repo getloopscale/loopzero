@@ -29,6 +29,20 @@ describe('the shared browser', () => {
     expect(existsSync(dir)).toBe(true)
   })
 
+  it('connects with the headers the launcher gave, from the one launch start shares', async () => {
+    const headers = { Authorization: 'Bearer relay-token' }
+    const launch = vi.fn(() => Promise.resolve({ endpoint: 'http://127.0.0.1:5678', headers, close: () => Promise.resolve() }))
+    const shared = createSharedBrowser(profile(), launch)
+    expect(await shared.connect()).toEqual({ endpoint: 'http://127.0.0.1:5678', headers })
+    expect(await shared.start()).toBe('http://127.0.0.1:5678')
+    expect(launch).toHaveBeenCalledTimes(1)
+  })
+
+  it('connects with no headers for a browser on an open loopback port', async () => {
+    const shared = createSharedBrowser(profile(), () => Promise.resolve({ endpoint: 'http://127.0.0.1:1', close: () => Promise.resolve() }))
+    expect(await shared.connect()).toEqual({ endpoint: 'http://127.0.0.1:1' })
+  })
+
   it('launches a replacement on the same profile after the browser exited by itself', async () => {
     const dir = profile()
     let crash: () => void = () => undefined
