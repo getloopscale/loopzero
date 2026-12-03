@@ -11,7 +11,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-2253 export(s) across 36 entry point(s).
+2325 export(s) across 36 entry point(s).
 
 Measured against `loopzero-sdk@0.1.2`.
 
@@ -1014,33 +1014,67 @@ Measured against `loopzero-sdk@0.1.2`.
 | `assertRootlessPodman` | value |
 | `assertSandboxBackendReachable` | value |
 | `BrowserObserverError` | value |
+| `buildMxcCommandLine` | value |
+| `buildMxcContainerRequest` | value |
+| `buildMxcEnvironment` | value |
+| `buildOpenShellSshArgs` | value |
 | `buildSandboxBackendFor` | value |
 | `buildSshArgs` | value |
 | `ChildProcess` | value |
+| `CRABBOX_LEASE_ID_PATTERN` | value |
+| `CRABBOX_SANDBOX_SLUG` | value |
+| `CrabboxCommandError` | value |
+| `crabboxExecArgs` | value |
+| `CrabboxLeaseRetiredError` | value |
+| `CrabboxSandbox` | value |
+| `crabboxWarmupArgs` | value |
 | `createObserverTickets` | value |
+| `DEFAULT_CRABBOX_REMOTE_DIR` | value |
+| `DEFAULT_MAX_SEED_BYTES` | value |
+| `DEFAULT_OPENSHELL_REMOTE_DIR` | value |
 | `DEFAULT_PODMAN_IMAGE` | value |
 | `detectPodman` | value |
 | `detectSsh` | value |
 | `dockerLabelledEngine` | value |
 | `FilesystemBackend` | value |
+| `isOpenShellSandboxMissing` | value |
 | `isSandboxEnforced` | value |
 | `listLabelledSandboxContainers` | value |
 | `listPodmanSandboxContainers` | value |
+| `mintCrabboxLeaseId` | value |
+| `MXC_ISOLATION_TIERS` | value |
+| `MXC_SCHEMA_VERSION` | value |
+| `mxcBaselineReadonlyPaths` | value |
+| `mxcExecutorArgs` | value |
+| `MxcSandbox` | value |
 | `narrowSandboxModeForSession` | value |
+| `OpenShellCommandError` | value |
+| `openShellCreateArgs` | value |
+| `openShellGlobalArgs` | value |
+| `OpenShellSandbox` | value |
 | `openSshCheckout` | value |
+| `parseCrabboxCapability` | value |
+| `parseCrabboxInspection` | value |
+| `parseOpenShellPhase` | value |
 | `parseSandboxBackendKind` | value |
 | `parseSandboxModeSetting` | value |
 | `parseSessionSandboxScope` | value |
 | `PodmanCommandError` | value |
 | `podmanLabelledEngine` | value |
 | `PodmanSandbox` | value |
+| `prepareOpenShellSshConfig` | value |
+| `probeCrabbox` | value |
+| `probeMxcExecutor` | value |
+| `probeOpenShell` | value |
 | `probeSshTarget` | value |
 | `readSshTargetSettings` | value |
 | `recreateLabelledSandboxContainers` | value |
 | `REMOTE_EXEC_SCRIPT` | value |
 | `REMOTE_FILESYSTEM_SCRIPT` | value |
+| `REMOTE_SEED_MARKER` | value |
 | `REMOTE_WORKDIR_EXIT_CODE` | value |
 | `remoteExecCommand` | value |
+| `RemoteWorkspaceSeedError` | value |
 | `removePodmanSandboxContainers` | value |
 | `SANDBOX_BACKEND_KINDS` | value |
 | `SANDBOX_BROWSER_BASE_IMAGE` | value |
@@ -1051,13 +1085,24 @@ Measured against `loopzero-sdk@0.1.2`.
 | `SANDBOX_BROWSER_NOVNC_PORT` | value |
 | `SandboxPostureError` | value |
 | `sandboxPostureReportLines` | value |
+| `seedRemoteWorkspace` | value |
 | `SSH_FAILURE_EXIT_CODE` | value |
 | `SshCheckoutError` | value |
 | `SshFilesystem` | value |
 | `SshSandbox` | value |
 | `startSandboxBrowserObserver` | value |
+| `tarArchive` | value |
+| `validateCrabboxConfig` | value |
+| `validateMxcConfig` | value |
+| `validateOpenShellConfig` | value |
 | `validateSshTarget` | value |
 | `withKeepIdUserNamespace` | value |
+| `CrabboxCapability` | type |
+| `CrabboxLeaseState` | type |
+| `CrabboxProbe` | type |
+| `CrabboxProbeSpawn` | type |
+| `CrabboxSandboxConfig` | type |
+| `CrabboxTarget` | type |
 | `FileStat` | type |
 | `FilesystemProvider` | type |
 | `HostToolsPostureInput` | type |
@@ -1065,9 +1110,18 @@ Measured against `loopzero-sdk@0.1.2`.
 | `IssuedObserverUrl` | type |
 | `LabelledContainerEngine` | type |
 | `LabelledSandboxContainer` | type |
+| `MxcContainerRequest` | type |
+| `MxcProbe` | type |
+| `MxcProbeSpawn` | type |
+| `MxcRequestInput` | type |
+| `MxcSandboxConfig` | type |
 | `ObserverTicketCheck` | type |
 | `ObserverTickets` | type |
 | `ObserverTicketsOptions` | type |
+| `OpenShellProbe` | type |
+| `OpenShellProbeSpawn` | type |
+| `OpenShellSandboxConfig` | type |
+| `OpenShellTarget` | type |
 | `OpenSshCheckoutOptions` | type |
 | `PodmanDetection` | type |
 | `PodmanProbeSpawn` | type |
@@ -1075,6 +1129,8 @@ Measured against `loopzero-sdk@0.1.2`.
 | `ProtectedSandboxPath` | type |
 | `RecreateLabelledOptions` | type |
 | `RecreateLabelledResult` | type |
+| `RemoteShellChannel` | type |
+| `RemoteShellRunOptions` | type |
 | `SandboxBackendBuildOptions` | type |
 | `SandboxBackendKind` | type |
 | `SandboxBrowserCdp` | type |
@@ -1083,12 +1139,15 @@ Measured against `loopzero-sdk@0.1.2`.
 | `SandboxContainerLabelKeys` | type |
 | `SandboxReachabilityOptions` | type |
 | `SandboxSettingNames` | type |
+| `SeedRemoteWorkspaceOptions` | type |
 | `SessionSandboxScope` | type |
 | `SpawnOptions` | type |
 | `SshCheckout` | type |
 | `SshDetection` | type |
 | `SshFilesystemConfig` | type |
+| `SshFilesystemLimits` | type |
 | `SshProbe` | type |
+| `SshRunResult` | type |
 | `SshSandboxConfig` | type |
 | `SshSpawn` | type |
 | `SshTarget` | type |
@@ -1477,6 +1536,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `createImageGenerateTool` | value |
 | `createInteractiveShellTool` | value |
 | `createJobStore` | value |
+| `createKnowledgeChatHistory` | value |
 | `createKnowledgeChatScribe` | value |
 | `createKnowledgeCheckpoints` | value |
 | `createKnowledgeExtractor` | value |
@@ -1629,6 +1689,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `skillShelf` | value |
 | `SkillWorkshop` | value |
 | `skillWriteTool` | value |
+| `slackChannelHistory` | value |
 | `SsrfBlockedError` | value |
 | `todoItemsToPlanNodes` | value |
 | `truncateOutput` | value |
@@ -1656,6 +1717,11 @@ Measured against `loopzero-sdk@0.1.2`.
 | `AutoReviewStatus` | type |
 | `AutoReviewTarget` | type |
 | `BlobsterDesign` | type |
+| `ChannelBackfill` | type |
+| `ChatHandOverListener` | type |
+| `ChatHistoryMessage` | type |
+| `ChatHistoryPage` | type |
+| `ChatHistorySource` | type |
 | `CommandPolicy` | type |
 | `CommitmentDirection` | type |
 | `ContextMatchReason` | type |
@@ -1674,6 +1740,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `CreateGlobToolOptions` | type |
 | `CreateImageGenerateToolOptions` | type |
 | `CreateInteractiveShellToolOptions` | type |
+| `CreateKnowledgeChatHistoryOptions` | type |
 | `CreateKnowledgeChatScribeOptions` | type |
 | `CreateKnowledgeCheckpointsOptions` | type |
 | `CreateKnowledgeExtractorOptions` | type |
@@ -1719,6 +1786,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `JobAgentRunPortOptions` | type |
 | `JobStore` | type |
 | `KnowledgeAssertionOrigin` | type |
+| `KnowledgeChatHistory` | type |
 | `KnowledgeChatMessage` | type |
 | `KnowledgeChatScribe` | type |
 | `KnowledgeCheckpoint` | type |
@@ -1820,6 +1888,8 @@ Measured against `loopzero-sdk@0.1.2`.
 | `RunPort` | type |
 | `RunResult` | type |
 | `ScheduledJob` | type |
+| `ScheduledJobChanges` | type |
+| `ScheduledRun` | type |
 | `ScheduleInboxErrorCode` | type |
 | `ScheduleInboxMessage` | type |
 | `ScheduleInboxOptions` | type |
@@ -1840,6 +1910,8 @@ Measured against `loopzero-sdk@0.1.2`.
 | `SkillLibraryReceipt` | type |
 | `SkillShelf` | type |
 | `SkillState` | type |
+| `SlackChannelHistoryOptions` | type |
+| `SlackHistoryClient` | type |
 | `SqliteDatabase` | type |
 | `SqliteDriver` | type |
 | `SqliteStatement` | type |

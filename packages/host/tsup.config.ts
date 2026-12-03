@@ -1,5 +1,9 @@
 import { defineConfig } from 'tsup'
 
+// The declaration build bundles all entries in one worker and peaked at 4.6 GB with 37 entries on
+// 2026-12-03, past Node's default heap. package.json's build script runs tsup with a 6 GB heap so the
+// result does not depend on the machine's memory. Splitting the entries into two builds would
+// duplicate shared classes with private fields and make their types incompatible across entries.
 export default defineConfig({
   entry: {
     index: 'src/index.ts',
@@ -28,6 +32,7 @@ export default defineConfig({
     'qa-lab/index': 'src/qa-lab/index.ts',
     'workspace-uri/index': 'src/workspace-uri/index.ts',
     'admin-rpc/index': 'src/admin-rpc/index.ts',
+    'operator-console/index': 'src/operator-console/index.ts',
     'geolocation/index': 'src/geolocation/index.ts',
     'visitor-access/index': 'src/visitor-access/index.ts',
     'session-share/index': 'src/session-share/index.ts',

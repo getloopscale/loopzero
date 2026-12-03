@@ -17,6 +17,33 @@ export function qrWriter(write: (text: string) => void): (qr: string) => void {
   }
 }
 
+/** How long a drawn QR is offered: WhatsApp reissues the code about every 20 seconds until it is scanned. */
+export const LOGIN_CODE_TTL_MS = 60_000
+
+/** The latest pairing QR of a channel, drawn as text, for the operator console (OC-153). */
+export interface LoginCodes {
+  /** Take a QR as the adapter issues it; the drawing is kept once it is rendered. */
+  record(qr: string): void
+  /** The latest drawing, while it is fresher than {@link LOGIN_CODE_TTL_MS}. */
+  latest(): { readonly text: string; readonly issuedAt: number } | undefined
+}
+
+export function createLoginCodes(now: () => number = Date.now): LoginCodes {
+  let held: { readonly text: string; readonly issuedAt: number } | undefined
+  return {
+    record(qr) {
+      const issuedAt = now()
+      void renderQr(qr).then(
+        (text) => {
+          if (held === undefined || held.issuedAt <= issuedAt) held = { text, issuedAt }
+        },
+        () => undefined,
+      )
+    },
+    latest: () => (held !== undefined && now() - held.issuedAt <= LOGIN_CODE_TTL_MS ? held : undefined),
+  }
+}
+
 /**
  * Pair a number once: connect the Baileys backend over `sessionDir`, print the QR as WhatsApp reissues
  * it, and resolve true when the session opens (the pairing is then saved in `sessionDir`).

@@ -1,13 +1,13 @@
 import 'reflect-metadata'
 
 import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { createReasoningSwitch } from './channels/owner-commands.js'
 import { resolveExternalTools } from './tools/external-tools.js'
 
 import { redactSecrets } from 'loopzero-gateway'
-import { createFilePairingStore } from 'loopzero-gateway'
-import type { BasePlatformAdapter, ChannelDescriptor, GatewayHandler, GatewayHook, PairingStore, PlatformName } from 'loopzero-gateway'
+import type { BasePlatformAdapter, ChannelDescriptor, GatewayHandler, GatewayHook, PlatformName } from 'loopzero-gateway'
 import { Agent } from 'loopzero-sdk'
 import type { AgentOptions, CustomTool, Plugin, SDKAgent } from 'loopzero-sdk'
 
@@ -26,8 +26,9 @@ import { maskSecrets } from 'loopzero-gateway'
 import { AppHostStartError, createAppHost, type AppHostCloseResult } from 'loopzero-host/app-host'
 import { createChannelAssistant } from 'loopzero-host/channel-assistant'
 import { DEFAULT_ACCOUNT, accountOf, channelKey } from 'loopzero-host/channel-accounts'
-import { ChannelAccessError, describeUnservedChannels, requireBroadcastChannelsConfigured } from 'loopzero-host/channel-access'
-import { type ChatLoops, createChatLoops, createSenderNames, createSessionModelSwitch, openRuntimeAllowlist, openSpokenReplies, senderNamesHook } from 'loopzero-host/chat-commands'
+import { ChannelAccessError, describeUnservedChannels, openAccountPairingStore, requireBroadcastChannelsConfigured } from 'loopzero-host/channel-access'
+import type { AccountPairingStore } from 'loopzero-host/channel-access'
+import { type ChatLoops, createChatLoops, createSenderNames, createSessionModelSwitch, openRuntimeAllowlist, openSpokenReplies, platformUserLookupOf, senderNamesHook } from 'loopzero-host/chat-commands'
 import type { RetryPolicy } from './channels/channel-loop.js'
 import { channelHookParts } from './channel-hooks.js'
 import { createChatExecApproval } from './channels/exec-approval-chat.js'
@@ -44,7 +45,7 @@ import {
   isBaileys,
   resolvePlatforms,
 } from './channels/platforms.js'
-import { qrWriter } from './channels/whatsapp-qr.js'
+import { createLoginCodes, type LoginCodes, qrWriter } from './channels/whatsapp-qr.js'
 
 import { readLoopClawDisplayConfig } from './channels/display-config.js'
 import { createReplyHandler, type TurnAgent } from './channels/reply-handler.js'
@@ -63,6 +64,7 @@ import { browsersFirst } from './control-plane/browsers-route.js'
 import { browserObserverFirst, openBrowserObserver, readBrowserObserverMode } from './sandbox/browser-observer.js'
 import type { DockerRunner } from 'loopzero-agents/sandbox'
 import { adminRpcFirst, readAdminRpcSetting } from './control-plane/admin-rpc-route.js'
+import { createOperatorFeed, operatorConsoleSources } from './control-plane/operator-console.js'
 import { openSyntheticChannel, qaRoutesFirst, readQaSettings, syntheticAccountPath } from './qa/qa-wiring.js'
 import type { SyntheticChannel } from 'loopzero-host/synthetic-channel'
 import { openPortals, portalsFirst, portalTools, withPortalLaunch } from './portals/portal-wiring.js'
@@ -270,7 +272,7 @@ export interface LoopClawOptions {
    * The pairing store of `policy.stateDir`; built here when absent. `startLoopClaw` builds it before
    * anything is written or installed, since loading it can throw.
    */
-  readonly pairing?: PairingStore
+  readonly pairing?: AccountPairingStore
   /** Every value a reply must not carry (`processSecrets`); the channel credentials when absent. */
   readonly secrets?: readonly string[]
   /** Stand-ins for the stores a secret reference names (tests); the process uses the real ones. */
@@ -320,6 +322,8 @@ export interface ComposedLoopClaw {
   readonly memory?: MemoryWiring | undefined
   /** The session tools, snoozes, projects and progress card; absent with all of them off. */
   readonly sessionFeatures?: SessionFeatures | undefined
+  /** The latest WhatsApp pairing QR, drawn as text, for the operator console (OC-153). */
+  readonly loginCodes: LoginCodes
 }
 
 type EventWithAgent = AgentComposition<TurnAgent>['withAgent']
@@ -446,7 +450,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
   // `/allowlist add`: kept beside the pairings, so it needs the state directory pairing needs.
   const runtimeAllowed =
     policy.stateDir === undefined ? undefined : openRuntimeAllowlist(join(policy.stateDir, 'allowlist.json'))
-  // `/allowlist --resolve` (OC-105): the names senders wrote with since the start.
+  // `/allowlist --resolve` (OC-105): the names senders wrote with since the start, where the platform has no lookup.
   const senderNames = createSenderNames()
   // `/tts` (OC-105): kept beside the allowlist with a state directory, in memory without one.
   const spokenReplies = openSpokenReplies(policy.stateDir === undefined ? {} : { file: join(policy.stateDir, 'tts.json') })
@@ -544,9 +548,14 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
             retentionDays: sessionSettings.transcriptRetentionDays,
             write: options.write,
           })
+  const loginCodes = createLoginCodes()
+  const writeQr = qrWriter(options.write)
   const assistant = createChannelAssistant({
     channels: (options.builders ?? adapterBuilders)(configured, {
-      onQr: qrWriter(options.write),
+      onQr: (qr) => {
+        writeQr(qr)
+        loginCodes.record(qr)
+      },
       connectTimeoutMs: PAIRING_WAIT_MS,
       ...(policy.stateDir === undefined ? {} : { stateDir: policy.stateDir }),
     }).map(({ platform, account, build }) => ({
@@ -601,6 +610,8 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
             entryKey: (platform, senderId) => allowlistEntryOf(`${platform}:${senderId}`),
             accountsOf: (platform) => configured.filter((entry) => entry.platform === platform).map((entry) => entry.account ?? DEFAULT_ACCOUNT),
             names: senderNames,
+            // `--resolve` asks the platform where the started account's adapter has a user lookup (OC-105).
+            lookupOf: (platform, account) => platformUserLookupOf(platform, accountAdapterOf(loop, platform, account)),
             ...(pairing === undefined ? {} : { pairing }),
             settings: { dmPolicy: policy.dmPolicy, groupActivation: policy.groupActivation },
           },
@@ -728,6 +739,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
     turns: chat.turns,
     memory: chat.memory,
     sessionFeatures,
+    loginCodes,
   }
 }
 
@@ -875,14 +887,18 @@ function freshModelAnswer(env: Readonly<Record<string, string | undefined>>): (p
   }
 }
 
-/** The store of `policy.stateDir`, or none without one. Throws on a state file it cannot read. */
-export function pairingStoreFor(policy: AuthorizationPolicy): PairingStore | undefined {
+/**
+ * The store of `policy.stateDir`, kept per bot account as OpenClaw keeps its pairings (OC-105), or
+ * none without one. It reads the gateway store's `pairing.json` as pairings of every account.
+ * Throws on a state file it cannot read.
+ */
+export function pairingStoreFor(policy: AuthorizationPolicy): AccountPairingStore | undefined {
   if (policy.stateDir === undefined) return undefined
   const path = join(policy.stateDir, 'pairing.json')
   try {
     // Created at start, so a missing directory is not discovered at the first approval.
     mkdirSync(policy.stateDir, { recursive: true, mode: 0o700 })
-    return createFilePairingStore({ dir: policy.stateDir })
+    return openAccountPairingStore({ dir: policy.stateDir })
   } catch (error) {
     throw new LoopClawConfigError(
       `${path} cannot be used as the pairing file: ${describeError(error)}; fix or remove it`,
@@ -1123,12 +1139,15 @@ async function startComposed(
     ...mcpRelaySecrets(mcpRelay),
     ...databaseSecrets(database),
   ]
+  // OC-153: with the admin RPC on, the operator console reads the masked lines back.
+  const operatorFeed = adminRpc ? createOperatorFeed() : undefined
   const logged =
     (write: (line: string) => void) =>
     (line: string): void => {
       write(line)
       if (options.telemetryLog !== undefined)
         options.telemetryLog(redactSecrets(maskSecrets(line, secretValues)))
+      operatorFeed?.write(redactSecrets(maskSecrets(line, secretValues)))
     }
   const stderr = logged(options.stderr ?? lineWriter(streams[streams.length - 1]))
   // Loaded before the start line, the mask and the shutdown: an unreadable pairing file leaves nothing behind.
@@ -1310,6 +1329,16 @@ async function startComposed(
         await running.stopApp()
       },
     )
+    // OC-121: the Slack channel history, once the Slack account has started, through its own client.
+    host.service(
+      'knowledge history',
+      () => {
+        if (knowledgeFeeds === undefined) return
+        const loop = app().loop
+        void loop.ready.then(() => knowledgeFeeds.readHistory(accountAdapterOf(loop, 'slack', undefined)))
+      },
+      () => undefined,
+    )
     // After the app, so the sessions' ACP agents are stopped before the app disposes them.
     host.service(
       'acp sessions',
@@ -1471,6 +1500,22 @@ async function startComposed(
               scheduler: () => scheduled.scheduler,
               devices,
               startedAt,
+              ...(operatorFeed === undefined
+                ? {}
+                : {
+                    console: operatorConsoleSources(operatorFeed, {
+                      env: options.env as Record<string, string | undefined>,
+                      homeDir: options.env.HOME?.trim() || homedir(),
+                      secretValues,
+                      platforms,
+                      workspace: sessionSettings.workspace,
+                      stateDir: policy.stateDir,
+                      turns: () => composed?.turns,
+                      memory: () => composed?.memory,
+                      loginCodes: () => composed?.loginCodes,
+                      ...(receipts === undefined ? {} : { receipts }),
+                    }),
+                  }),
             },
             stderr,
             api,

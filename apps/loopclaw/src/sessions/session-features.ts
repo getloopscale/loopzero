@@ -30,7 +30,7 @@ import type { AgentOutputEvent } from 'loopzero-presenter'
 import type { CustomTool } from 'loopzero-sdk'
 
 import { LoopClawConfigError } from '../control-plane/errors.js'
-import { readSandboxBackend } from '../sandbox/sandbox-mode.js'
+import { readSandboxBackend, runsShellRemotely } from '../sandbox/sandbox-mode.js'
 
 /**
  * LoopClaw's wiring of the framework's session capabilities (`loopzero-host/sessions`): which
@@ -125,9 +125,16 @@ export function readSessionFeatureSettings(env: Env): SessionFeatureSettings {
     const variable = chats.length > 0 ? 'LOOPCLAW_SESSION_CHATS' : 'LOOPCLAW_PROJECTS'
     throw new LoopClawConfigError(`${variable} needs LOOPCLAW_SESSION_TOOLS=on`, { variable })
   }
-  if (projects.length > 0 && readSandboxBackend(env) === 'ssh') {
+  const backend = projects.length > 0 ? readSandboxBackend(env) : undefined
+  if (backend === 'ssh') {
     throw new LoopClawConfigError(
       'LOOPCLAW_PROJECTS needs a local sandbox backend: over ssh the tools see the remote directory, not the project',
+      { variable: 'LOOPCLAW_PROJECTS' },
+    )
+  }
+  if (backend !== undefined && runsShellRemotely(backend)) {
+    throw new LoopClawConfigError(
+      `LOOPCLAW_PROJECTS needs a local sandbox backend: over ${backend} the shell runs on another machine, which never sees the project`,
       { variable: 'LOOPCLAW_PROJECTS' },
     )
   }

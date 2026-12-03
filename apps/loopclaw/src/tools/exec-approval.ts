@@ -1,4 +1,4 @@
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, realpathSync } from 'node:fs'
 
 import { createApprovalGate, PermissionStore, type ApprovalLedger } from 'loopzero-agents/auth'
 
@@ -18,6 +18,10 @@ export interface ExecApprovalStore {
   readonly scope: string
   /** True only for a command spelled exactly as one the person saved. */
   has(command: string): boolean
+  /** The saved commands, as the operator console lists them, oldest first. */
+  list(): readonly { readonly command: string; readonly grantedAt: string; readonly expiresAt?: number }[]
+  /** Drop the saved approval of `command`; false when none was saved. */
+  revoke(command: string): boolean
 }
 
 /**
@@ -47,10 +51,28 @@ export function createExecApprovalStore(dir: string): ExecApprovalStore {
   if (permissions.lastReadError !== undefined) {
     throw new Error(`${permissions.path} cannot be read: ${describeError(permissions.lastReadError)}; fix or remove it`)
   }
+  const has = (command: string): boolean =>
+    permissions.isGranted({ tool: APPROVAL_TOOL, scope: dir, command: encodeCommand(command) })
+  // The store keys a grant on the directory's real path, so the listing compares against it too.
+  const scope = realpathSync(dir)
   return {
     permissions,
     scope: dir,
-    has: (command) => permissions.isGranted({ tool: APPROVAL_TOOL, scope: dir, command: encodeCommand(command) }),
+    has,
+    list: () =>
+      permissions
+        .list()
+        .filter((grant) => grant.tool === APPROVAL_TOOL && grant.scope === scope)
+        .map((grant) => ({
+          command: commandOfReceipt({ query: { command: grant.command } }),
+          grantedAt: grant.grantedAt,
+          ...(grant.expiresAt === undefined ? {} : { expiresAt: grant.expiresAt }),
+        })),
+    revoke: (command) => {
+      if (!has(command)) return false
+      permissions.revoke({ tool: APPROVAL_TOOL, scope: dir, command: encodeCommand(command) })
+      return true
+    },
   }
 }
 

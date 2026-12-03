@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import type { MessageEvent, PlatformName } from 'loopzero-gateway'
+import { openAccountPairingStore } from 'loopzero-host/channel-access'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { createOwnerPolicyHook } from '../../src/authorization/owner-policy-hook.js'
@@ -89,8 +90,10 @@ describe('composeLoopClaw with parseAuthorizationPolicy, createPairingStore and 
 
     // What the operator finds afterwards: the pairing on disk, under the policy that was parsed.
     const policy = parseAuthorizationPolicy(env)
-    const reloaded = createFilePairingStore({ dir: policy.stateDir ?? dir })
+    const reloaded = openAccountPairingStore({ dir: policy.stateDir ?? dir })
     expect(reloaded.isPaired('discord', 'stranger')).toBe(true)
+    // The file stays one the gateway's own store opens; a pairing made per account is not one it reads.
+    expect(() => createFilePairingStore({ dir: policy.stateDir ?? dir })).not.toThrow()
     // Paired is not owner: the owner rule the hooks share still names only the configured owner.
     expect([isPolicyOwner(policy, 'telegram', 'owner'), isPolicyOwner(policy, 'discord', 'stranger')]).toEqual([true, false])
     expect(createOwnerPolicyHook({ policy, pairing: reloaded }).name).toBe('loopclaw-owner-policy')

@@ -13,6 +13,12 @@ export type {
   RuntimeAllowedSenders,
   UnservedChannelsOptions,
 } from './access-hook.js'
+export { openAccountPairingStore, PairingStoreError } from './pairing-store.js'
+export type {
+  AccountPairings,
+  AccountPairingStore,
+  AccountPairingStoreOptions,
+} from './pairing-store.js'
 export { ChannelAccessError } from './errors.js'
 export type { ChannelAccessErrorCode } from './errors.js'
 export {

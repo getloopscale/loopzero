@@ -118,6 +118,10 @@
       "types": "./dist/admin-rpc/index.d.ts",
       "import": "./dist/admin-rpc/index.js"
     },
+    "./operator-console": {
+      "types": "./dist/operator-console/index.d.ts",
+      "import": "./dist/operator-console/index.js"
+    },
     "./geolocation": {
       "types": "./dist/geolocation/index.d.ts",
       "import": "./dist/geolocation/index.js"
@@ -165,7 +169,7 @@
     "provenance": true
   },
   "scripts": {
-    "build": "tsup",
+    "build": "node --max-old-space-size=6144 node_modules/tsup/dist/cli-default.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

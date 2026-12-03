@@ -14,6 +14,7 @@ import { accountOf } from '../channel-accounts/accounts.js'
 import type { SkippedEnvChannel } from '../channel-accounts/env-channels.js'
 import type { AllowlistScope } from '../chat-commands/runtime-allowlist.js'
 
+import type { AccountPairingStore } from './pairing-store.js'
 import { isChannelOwner } from './policy.js'
 import type { ChannelAccessPolicy } from './policy.js'
 import type { SenderTrust } from './sender-trust.js'
@@ -54,9 +55,11 @@ export interface ChannelAccessHookOptions {
   readonly trust: Pick<SenderTrust, 'authenticates'>
   /**
    * Where pairings are issued and kept. Absent, the `pairing` DM policy refuses as `allowlist`
-   * does, and an owner's `/approve` is answered with `messages.pairingOff`.
+   * does, and an owner's `/approve` is answered with `messages.pairingOff`. A store kept per
+   * account (`openAccountPairingStore`) issues a code for the account that received the stranger's
+   * message and admits a pairing on its own account only.
    */
-  readonly pairing?: PairingStore
+  readonly pairing?: PairingStore | Pick<AccountPairingStore, 'approve' | 'forAccount'>
   /** Reply texts; each one left out keeps the default wording. */
   readonly messages?: Partial<ChannelAccessHookMessages>
   /** The hook's name, which also starts every line it logs. Default `channel-access`. */
@@ -151,21 +154,23 @@ export function createChannelAccessHook(options: ChannelAccessHookOptions): Gate
   // The gateway records a refusal before it asks the store for a code, so a failed issue() would
   // silence the sender for the hour. Counting failures lets the hook start over without that memory.
   let issueFailures = 0
-  const issuing: PairingStore | undefined =
-    pairing === undefined
-      ? undefined
-      : {
-          issue: (platform, senderId) => {
-            try {
-              return pairing.issue(platform, senderId)
-            } catch (error) {
-              issueFailures += 1
-              throw error
-            }
-          },
-          approve: (code) => pairing.approve(code),
-          isPaired: (platform, senderId) => pairing.isPaired(platform, senderId),
+  // A store kept per account (`openAccountPairingStore`) is read as the receiving account sees it.
+  const issuingFor = (account: string): PairingStore | undefined => {
+    if (pairing === undefined) return undefined
+    const store = 'forAccount' in pairing ? pairing.forAccount(account) : pairing
+    return {
+      issue: (platform, senderId) => {
+        try {
+          return store.issue(platform, senderId)
+        } catch (error) {
+          issueFailures += 1
+          throw error
         }
+      },
+      approve: (code) => store.approve(code),
+      isPaired: (platform, senderId) => store.isPaired(platform, senderId),
+    }
+  }
   // The platform of the event being decided, so a line the gateway hook writes names it too.
   const platformOfEvent = new AsyncLocalStorage<string>()
   // A log sink that throws must not turn the silent block into the runner's chat reply.
@@ -187,8 +192,9 @@ export function createChannelAccessHook(options: ChannelAccessHookOptions): Gate
     if (runtime === undefined) return []
     return runtime.admitted === undefined ? runtime.list(scope) : runtime.admitted(scope, account)
   }
-  const buildFor = (scope: AllowlistScope, account: string): GatewayHook =>
-    createAccessPolicyHook({
+  const buildFor = (scope: AllowlistScope, account: string): GatewayHook => {
+    const issuing = issuingFor(account)
+    return createAccessPolicyHook({
       owners: authenticated(policy.owners),
       allowed: authenticated(new Set([...policy.allowed, ...runtimeKeys(scope, account)])),
       // Without a store `pairing` cannot issue codes: the refusal text answers instead.
@@ -206,6 +212,7 @@ export function createChannelAccessHook(options: ChannelAccessHookOptions): Gate
         return policy.dmPolicy === 'open' && isDm(event)
       },
     })
+  }
   // One gateway policy per scope and receiving account: a direct message is decided against the
   // `dm` entries of its account and a group message against the `group` ones. Only a `dm` one ever
   // issues a pairing code. Built when an account's first message arrives, and all dropped together

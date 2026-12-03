@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import type { OffTool } from 'loopzero-agents'
 import { createSandboxBackend, resolveSandboxPosture } from 'loopzero-agents/sandbox'
 import type { BwrapDetection, SandboxBackend, SandboxMode } from 'loopzero-agents/sandbox'
-import { assertHostToolsPosture, isSandboxEnforced, sandboxPostureReportLines, SshFilesystem } from 'loopzero-agents/sandbox-backends'
+import { assertHostToolsPosture, CrabboxSandbox, isSandboxEnforced, OpenShellSandbox, sandboxPostureReportLines, SshFilesystem } from 'loopzero-agents/sandbox-backends'
 import type { SshTarget } from 'loopzero-agents/sandbox-backends'
 import type { InteractiveBackend } from 'loopzero-agents/interactive'
 
@@ -14,20 +14,25 @@ import { isSubscriptionRoute } from 'loopzero-agents/auth'
 import { LoopClawConfigError } from '../control-plane/errors.js'
 import { readCloudSshTarget } from '../routing/cloud-ssh.js'
 import {
+  checkLeasedBackendAvailable,
   checkPodmanAvailable,
   checkSshAvailable,
+  createCrabboxBackend,
   createDockerBackend,
+  createMxcBackend,
+  createOpenShellBackend,
   createPodmanBackend,
   createSshBackend,
   readSandboxBackend,
   readSandboxMode,
   readSandboxSessions,
   readSshTarget,
+  runsShellRemotely,
   SANDBOX_SETTING_NAMES,
   sandboxModeForSession,
   withLoopClawSandboxRefusals,
 } from '../sandbox/sandbox-mode.js'
-import type { DockerBackendDeps, PodmanBackendDeps, SandboxBackendName, SshBackendDeps } from '../sandbox/sandbox-mode.js'
+import type { DockerBackendDeps, LeasedBackendDeps, PodmanBackendDeps, SandboxBackendName, SshBackendDeps } from '../sandbox/sandbox-mode.js'
 import { browserLine, readBrowser } from './browser-server.js'
 import type { BrowserDeps, BrowserSettings } from './browser-server.js'
 import { computerLine, readComputer } from './computer-settings.js'
@@ -57,7 +62,7 @@ export interface ToolSettings {
   readonly backend?: SandboxBackendName
   /** Built once at start; every agent's tools share it (plan D3, revision 1.2). */
   readonly sandbox: SandboxBackend
-  /** With `LOOPCLAW_SANDBOX_BACKEND=ssh`: the remote directory the shell runs in, as the file tools' filesystem. Absent: the local tool root. */
+  /** With `LOOPCLAW_SANDBOX_BACKEND=ssh`, `openshell` or `crabbox`: the remote directory the shell runs in, as the file tools' filesystem. Absent: the local tool root. */
   readonly filesystem?: SshFilesystem
   /** `LOOPCLAW_CLOUD_SSH_*`: the host a delegated `cloud` task's checkout is made on (OC-83). Absent: a local clone. */
   readonly cloudSsh?: SshTarget
@@ -96,7 +101,7 @@ export function offToolLine(tool: OffTool): string {
 type WebFetchLookup = (host: string, options: { readonly all: true }) => Promise<{ readonly address: string; readonly family: number }[]>
 
 /** What the tests inject; the process passes nothing. */
-export interface ToolDeps extends DockerBackendDeps, PodmanBackendDeps, SshBackendDeps {
+export interface ToolDeps extends DockerBackendDeps, PodmanBackendDeps, SshBackendDeps, LeasedBackendDeps {
   readonly detect?: () => BwrapDetection
   readonly fetchImpl?: typeof fetch
   /** Lets a test serve a page to `web_fetch` offline: its SSRF screen resolves the host through it. */
@@ -270,12 +275,13 @@ export function resolveToolSettings(env: Env, cwd: string, deps: ToolDeps = {}):
   const { toolRoot, lines } = prepareToolRoot(workspace)
   const mode: SandboxMode = hostTools ? sandboxMode : 'read-only'
   const sandbox = buildBackend(backend, mode, toolRoot, deps, env)
-  checkBackendAvailable(backend, env, deps)
+  checkBackendAvailable(backend, env, toolRoot, deps)
   const sandboxEnforced = isSandboxEnforced(sandbox)
-  // Over ssh the files live in the remote directory: the local tool root's repository is not the
-  // one the tools see, and a coding worker's local worktree would be a second workspace.
-  const gitRepository = backend !== 'ssh' && isRepository(toolRoot)
-  const filesystem = backend === 'ssh' ? new SshFilesystem({ target: readSshTarget(env, deps), ...(deps.sshSpawn === undefined ? {} : { spawn: deps.sshSpawn }) }) : undefined
+  // Over ssh, openshell or crabbox the files live in the remote directory (the last two seed it
+  // without `.git`): the local repository is not the one the tools see, and a coding worker's
+  // local worktree would be a second workspace.
+  const gitRepository = !runsShellRemotely(backend) && isRepository(toolRoot)
+  const filesystem = remoteFilesystem(backend, sandbox, env, deps)
   const cloudSsh = readCloudSshTarget(env, deps)
   const offTools: OffTool[] = []
   // The start lines keep their order: a tool's line sits where the tool's check is.
@@ -353,8 +359,19 @@ export function toolSettingsForProject(settings: ToolSettings, env: Env, directo
     sandbox,
     sandboxEnforced,
     // A worktree's `.git` is a file; git_diff runs inside the sandbox, so only an enforced one gets it.
-    gitRepository: sandboxEnforced && lstatOrUndefined(join(directory, '.git')) !== undefined,
+    gitRepository: sandboxEnforced && !runsShellRemotely(settings.backend ?? 'bwrap') && lstatOrUndefined(join(directory, '.git')) !== undefined,
   }
+}
+
+/**
+ * The file tools' filesystem when the shell runs on another machine: the ssh target's remote
+ * directory, or the remote directory of the OpenShell sandbox or Crabbox lease itself (seeded from
+ * the tool root), so a file a tool writes is the file the shell reads. Absent: the local tool root.
+ */
+function remoteFilesystem(backend: SandboxBackendName, sandbox: SandboxBackend, env: Env, deps: ToolDeps): SshFilesystem | undefined {
+  if (backend === 'ssh') return new SshFilesystem({ target: readSshTarget(env, deps), ...(deps.sshSpawn === undefined ? {} : { spawn: deps.sshSpawn }) })
+  if (sandbox instanceof OpenShellSandbox || sandbox instanceof CrabboxSandbox) return new SshFilesystem({ channel: sandbox })
+  return undefined
 }
 
 /** The one backend of a mode: the chosen `LOOPCLAW_SANDBOX_BACKEND` over the tool root. */
@@ -362,6 +379,9 @@ function buildBackend(backend: SandboxBackendName, mode: SandboxMode, toolRoot: 
   if (backend === 'docker') return createDockerBackend(mode, toolRoot, deps, session)
   if (backend === 'podman') return createPodmanBackend(mode, toolRoot, deps, session)
   if (backend === 'ssh') return createSshBackend(mode, readSshTarget(env, deps), deps)
+  if (backend === 'openshell') return createOpenShellBackend(mode, toolRoot, env, deps, session)
+  if (backend === 'crabbox') return createCrabboxBackend(mode, toolRoot, env, deps, session)
+  if (backend === 'mxc') return createMxcBackend(mode, toolRoot, env, deps)
   return createSandboxBackend({
     mode,
     workDir: toolRoot,
@@ -373,11 +393,14 @@ function buildBackend(backend: SandboxBackendName, mode: SandboxMode, toolRoot: 
 /**
  * The start's fail-early check of a backend whose runtime lives outside this process: Podman must be
  * installed and rootless, and the ssh target must accept the key, pass host key checking and have
- * the remote directory. Docker keeps its lazy check (the first command reports a missing daemon).
+ * the remote directory. OpenShell, Crabbox and MXC must answer their probe (the CLI and its gateway,
+ * the provider's capabilities, the Windows executor). Docker keeps its lazy check (the first command
+ * reports a missing daemon).
  */
-function checkBackendAvailable(backend: SandboxBackendName, env: Env, deps: ToolDeps): void {
+function checkBackendAvailable(backend: SandboxBackendName, env: Env, toolRoot: string, deps: ToolDeps): void {
   if (backend === 'podman') checkPodmanAvailable(deps)
   if (backend === 'ssh') checkSshAvailable(readSshTarget(env, deps), deps)
+  if (backend === 'openshell' || backend === 'crabbox' || backend === 'mxc') checkLeasedBackendAvailable(backend, env, toolRoot, deps)
 }
 
 /** A directory whose contents the shell must not rewrite, named by the variable that set it. */

@@ -61,9 +61,29 @@ describe('readKnowledgeFeedSettings', () => {
 
     expect(settings).toEqual({
       mail: true,
-      slack: { channels: ['C1', 'C2'], windowMessages: 5, idleMs: 600_000 },
+      slack: {
+        channels: ['C1', 'C2'],
+        windowMessages: 5,
+        idleMs: 600_000,
+        historyMessages: 200,
+        historyMaxAgeMs: 30 * 86_400_000,
+        historyStateFile: join(dir, '.loopclaw', 'knowledge', 'slack-history-cursors.json'),
+      },
       meetingNotes: { directory: join(dir, 'notes'), stateFile: join(dir, '.loopclaw', 'knowledge', 'meeting-notes-seen.json'), intervalMs: 60_000 },
     })
+  })
+
+  it('reads the Slack history bounds, 0 reading no history, and refuses a bound that is no count', () => {
+    const dir = workspace()
+    const env = { ...KNOWLEDGE_ON, LOOPCLAW_KNOWLEDGE_SLACK: 'on' }
+    const knowledge = readKnowledgeSettings(env, dir)
+
+    const bounded = readKnowledgeFeedSettings({ ...env, LOOPCLAW_KNOWLEDGE_SLACK_HISTORY: '50', LOOPCLAW_KNOWLEDGE_SLACK_HISTORY_DAYS: '7' }, knowledge, ['slack'], dir)
+    const off = readKnowledgeFeedSettings({ ...env, LOOPCLAW_KNOWLEDGE_SLACK_HISTORY: '0' }, knowledge, ['slack'], dir)
+
+    expect(bounded?.slack).toMatchObject({ historyMessages: 50, historyMaxAgeMs: 7 * 86_400_000 })
+    expect(off?.slack?.historyMessages).toBe(0)
+    expect(() => readKnowledgeFeedSettings({ ...env, LOOPCLAW_KNOWLEDGE_SLACK_HISTORY: 'all' }, knowledge, ['slack'], dir)).toThrow(/LOOPCLAW_KNOWLEDGE_SLACK_HISTORY must be a positive integer/)
   })
 
   it('refuses a source with knowledge off, mail or Slack without its channel, a bad switch and a bad bound', () => {
@@ -110,7 +130,7 @@ describe('the knowledge feed hook', () => {
 
   it('gathers only the listed Slack channels, never a direct message, and hands the window over on stop', async () => {
     const scribe = recordingScribe()
-    const feeds = openKnowledgeFeeds({ mail: false, slack: { channels: ['C1'], windowMessages: 20, idleMs: 60_000 } }, scribe, () => undefined)
+    const feeds = openKnowledgeFeeds({ mail: false, slack: { channels: ['C1'], windowMessages: 20, idleMs: 60_000, historyMessages: 0, historyMaxAgeMs: 86_400_000, historyStateFile: join(workspace(), 'unread.json') } }, scribe, () => undefined)
 
     await feeds?.hook?.pre_inbound?.({ event: slack('C1', 'group') })
     await feeds?.hook?.pre_inbound?.({ event: slack('C2', 'group') })

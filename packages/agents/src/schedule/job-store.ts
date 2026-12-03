@@ -48,6 +48,8 @@ export interface ScheduledJob {
   pacing?: SchedulePacing
   /** A self-paced job's next run (Unix ms), kept so the run's choice survives a restart. */
   nextRunAt?: number
+  /** True while the owner has paused the job: it stays stored, and no timer fires it until it is resumed. */
+  paused?: boolean
   createdAt: number
 }
 
@@ -201,6 +203,8 @@ export function readJob(source: string, raw: unknown, label: string): ScheduledJ
   if (typeof raw.createdAt !== 'number') fail('has no createdAt')
   if (raw.nextRunAt !== undefined && typeof raw.nextRunAt !== 'number')
     fail('has a nextRunAt that is not a number')
+  if (raw.paused !== undefined && typeof raw.paused !== 'boolean')
+    fail('has a paused that is not a boolean')
   readIntervalFields(raw.cron as string, raw.pacing, fail)
   return raw as unknown as ScheduledJob
 }

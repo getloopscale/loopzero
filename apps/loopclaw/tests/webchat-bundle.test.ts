@@ -92,13 +92,22 @@ describe.runIf(process.env.LOOPCLAW_BUNDLE === '1')('the built bundle', () => {
       ),
     )
     expect(turns).toEqual(['hello served agent'])
-    // The page reads the overview for its rail and posts the message: two requests, both with the token in a header.
-    expect(requests.map((request) => new URL(request.url).pathname).sort()).toEqual([
+    // Before the token, the page asks whether this browser holds a session and whether pairing
+    // is on (README "Pair a browser"), and drops its pairing request once the token is typed: those
+    // ride on the session cookie and never carry the token. With the token it reads the overview,
+    // asks whether talk mode is on (README "Talk mode"; the talk control mounts with each composer)
+    // and posts the message, each with the token in a header.
+    const paths = requests.map((request) => new URL(request.url).pathname)
+    expect([...new Set(paths)].sort()).toEqual([
+      '/webchat/access/pair',
+      '/webchat/access/session',
       '/webchat/chat',
       '/webchat/overview',
+      '/webchat/talk',
     ])
     for (const request of requests) {
-      expect(request.headers.get('authorization')).toBe(`Bearer ${token}`)
+      const cookieOnly = new URL(request.url).pathname.startsWith('/webchat/access/')
+      expect(request.headers.get('authorization')).toBe(cookieOnly ? null : `Bearer ${token}`)
       expect(request.url).not.toContain(token)
     }
   })

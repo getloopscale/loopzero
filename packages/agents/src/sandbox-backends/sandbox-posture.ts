@@ -34,6 +34,16 @@ import type {
 
 import { isWithin, resolveRealPath, SymlinkLoopError } from '../tools/real-path.js'
 
+import { CrabboxSandbox, probeCrabbox } from './crabbox-sandbox.js'
+import type { CrabboxProbe, CrabboxSandboxConfig, CrabboxTarget } from './crabbox-sandbox.js'
+import { MxcSandbox, probeMxcExecutor } from './mxc-sandbox.js'
+import type { MxcProbe, MxcSandboxConfig } from './mxc-sandbox.js'
+import { OpenShellSandbox, probeOpenShell } from './openshell-sandbox.js'
+import type {
+  OpenShellProbe,
+  OpenShellSandboxConfig,
+  OpenShellTarget,
+} from './openshell-sandbox.js'
 import { assertRootlessPodman, PodmanSandbox } from './podman-sandbox.js'
 import type { PodmanProbeSpawn } from './podman-sandbox.js'
 import { detectSsh, probeSshTarget, SshSandbox, validateSshTarget } from './ssh-sandbox.js'
@@ -81,7 +91,15 @@ export interface SandboxSettingNames {
 }
 
 /** The execution backends a product can choose, in the order a refusal lists them. */
-export const SANDBOX_BACKEND_KINDS = ['bwrap', 'docker', 'podman', 'ssh'] as const
+export const SANDBOX_BACKEND_KINDS = [
+  'bwrap',
+  'docker',
+  'podman',
+  'ssh',
+  'openshell',
+  'crabbox',
+  'mxc',
+] as const
 /** One of {@link SANDBOX_BACKEND_KINDS}. */
 export type SandboxBackendKind = (typeof SANDBOX_BACKEND_KINDS)[number]
 
@@ -222,6 +240,12 @@ export interface SandboxBackendBuildOptions {
   readonly dockerRunner?: DockerRunner
   readonly podmanRunner?: DockerRunner
   readonly sshSpawn?: SshSpawn
+  /** The `openshell` backend's sandbox, required for `openshell`. */
+  readonly openshell?: OpenShellSandboxConfig
+  /** The `crabbox` backend's lease, required for `crabbox`. */
+  readonly crabbox?: CrabboxSandboxConfig
+  /** The `mxc` backend's executor and grants, required for `mxc`; its workspace is `workDir` and its access follows the mode. */
+  readonly mxc?: Omit<MxcSandboxConfig, 'workDir' | 'readOnlyWorkspace'>
   /** The bubblewrap detection of the `bwrap` backend. Default: the SDK's. */
   readonly detect?: () => BwrapDetection
   /** Where the `bwrap` backend's fallback warning goes. Default: the SDK's. */
@@ -237,6 +261,9 @@ export interface SandboxBackendBuildOptions {
  *   `read-only`. A container is always confined, so `danger-full-access` is refused, never downgraded.
  * - `ssh`: commands run in the remote directory. Only `workspace-write` is accepted: a remote host
  *   cannot be held read-only from here, and nothing runs on this machine; `workDir` is not used.
+ * - `openshell` and `crabbox`: the same rule as `ssh`, for an OpenShell sandbox and a Crabbox lease.
+ * - `mxc`: a Windows ProcessContainer over `workDir`, granted read-write, or read-only under
+ *   `read-only`; `danger-full-access` is refused like a container's.
  */
 export function buildSandboxBackendFor(
   kind: SandboxBackendKind,
@@ -247,6 +274,8 @@ export function buildSandboxBackendFor(
   if (kind === 'docker' || kind === 'podman')
     return buildContainerBackend(kind, mode, workDir, options)
   if (kind === 'ssh') return buildSshBackend(mode, options)
+  if (kind === 'openshell' || kind === 'crabbox') return buildLeasedBackend(kind, mode, options)
+  if (kind === 'mxc') return buildMxcBackend(mode, workDir, options)
   return createSandboxBackend({
     mode,
     workDir,
@@ -299,6 +328,67 @@ function buildSshBackend(mode: SandboxMode, options: SandboxBackendBuildOptions)
   })
 }
 
+function buildLeasedBackend(
+  kind: 'openshell' | 'crabbox',
+  mode: SandboxMode,
+  options: SandboxBackendBuildOptions,
+): SandboxBackend {
+  const { names } = options
+  if (mode !== 'workspace-write') {
+    throw new SandboxPostureError(
+      `${names.backend}=${kind} runs the shell on another machine and cannot honor ${mode}; it needs ${names.hostTools}=on and ${names.mode}=workspace-write`,
+      names.backend,
+    )
+  }
+  const config = kind === 'openshell' ? options.openshell : options.crabbox
+  if (config === undefined) {
+    throw new SandboxPostureError(
+      `${names.backend}=${kind} needs its ${kind} settings to build the backend`,
+      names.backend,
+    )
+  }
+  try {
+    return kind === 'openshell'
+      ? new OpenShellSandbox(config as OpenShellSandboxConfig)
+      : new CrabboxSandbox(config as CrabboxSandboxConfig)
+  } catch (error) {
+    throw new SandboxPostureError(
+      `${names.backend}=${kind}: ${(error as Error).message}`,
+      names.backend,
+      { cause: error },
+    )
+  }
+}
+
+function buildMxcBackend(
+  mode: SandboxMode,
+  workDir: string,
+  options: SandboxBackendBuildOptions,
+): SandboxBackend {
+  const { names } = options
+  if (mode === 'danger-full-access') {
+    throw new SandboxPostureError(
+      `${names.backend}=mxc cannot honor ${names.mode}=danger-full-access: a ProcessContainer is always confined; choose workspace-write or read-only, or ${names.backend}=bwrap`,
+      names.backend,
+    )
+  }
+  if (options.mxc === undefined) {
+    throw new SandboxPostureError(
+      `${names.backend}=mxc needs its executor settings to build the backend`,
+      names.backend,
+    )
+  }
+  try {
+    return new MxcSandbox({ ...options.mxc, workDir, readOnlyWorkspace: mode === 'read-only' })
+  } catch (error) {
+    throw new SandboxPostureError(
+      `${names.backend}=mxc: ${(error as Error).message}`,
+      names.backend,
+      { cause: error },
+    )
+  }
+}
+
 /** What {@link assertSandboxBackendReachable} probes with; a test passes its own. */
 export interface SandboxReachabilityOptions {
   readonly names: Pick<SandboxSettingNames, 'backend' | 'ssh'>
@@ -307,14 +397,29 @@ export interface SandboxReachabilityOptions {
   readonly podmanProbe?: PodmanProbeSpawn
   /** Replaces the client detection and the target probe of the ssh backend. */
   readonly sshProbe?: (target: SshTarget) => SshProbe
+  /** The OpenShell sandbox, required for `openshell`. */
+  readonly openshell?: OpenShellTarget
+  /** Replaces the CLI and gateway probe of the openshell backend. */
+  readonly openshellProbe?: (target: OpenShellTarget) => OpenShellProbe
+  /** The Crabbox lease, required for `crabbox`. */
+  readonly crabbox?: CrabboxTarget
+  /** Replaces the capability check of the crabbox backend. */
+  readonly crabboxProbe?: (target: CrabboxTarget) => CrabboxProbe
+  /** The absolute path of `wxc-exec.exe`, required for `mxc`. */
+  readonly mxcExecutorPath?: string
+  /** Replaces the platform and host check of the mxc backend. */
+  readonly mxcProbe?: (executorPath: string) => MxcProbe
 }
 
 /**
  * The start's fail-early check of a backend whose runtime lives outside the process. Podman must be
  * installed and rootless (the SDK's `SandboxNotAvailableError` is carried as the cause); the `ssh`
  * client must run (unless `sshProbe` is given) and the target must accept the key, pass host key
- * checking and have the remote directory. `bwrap` and `docker` are not probed here: docker's first
- * command reports a missing daemon, and bwrap's posture is checked by {@link assertHostToolsPosture}.
+ * checking and have the remote directory. The `openshell` CLI must run and its gateway answer; the
+ * `crabbox` provider must advertise claim-owned exec and repository-scoped cleanup (an offline check
+ * that allocates nothing); the `mxc` executor must run on Windows and select an isolation tier.
+ * `bwrap` and `docker` are not probed here: docker's first command reports a missing daemon, and
+ * bwrap's posture is checked by {@link assertHostToolsPosture}.
  */
 export function assertSandboxBackendReachable(
   kind: SandboxBackendKind,
@@ -356,14 +461,48 @@ export function assertSandboxBackendReachable(
       )
     }
   }
+  if (kind === 'openshell' || kind === 'crabbox' || kind === 'mxc') {
+    const probe = probeRuntime(kind, options)
+    if (!probe.ok) {
+      throw new SandboxPostureError(
+        `${names.backend}=${kind} cannot be used: ${probe.reason}`,
+        names.backend,
+      )
+    }
+  }
 }
 
-/** True for a backend that keeps the shell off this machine's files: bwrap's kernel confinement, a container, or another host. */
+/** Runs the probe of a backend whose runtime is a CLI or an executor, refusing a missing setting. */
+function probeRuntime(
+  kind: 'openshell' | 'crabbox' | 'mxc',
+  options: SandboxReachabilityOptions,
+): { readonly ok: true } | { readonly ok: false; readonly reason: string } {
+  const missing = (what: string): SandboxPostureError =>
+    new SandboxPostureError(
+      `${options.names.backend}=${kind} needs ${what} to probe`,
+      options.names.backend,
+    )
+  if (kind === 'openshell') {
+    if (options.openshell === undefined) throw missing('its sandbox settings')
+    return (options.openshellProbe ?? probeOpenShell)(options.openshell)
+  }
+  if (kind === 'crabbox') {
+    if (options.crabbox === undefined) throw missing('its lease settings')
+    return (options.crabboxProbe ?? probeCrabbox)(options.crabbox)
+  }
+  if (options.mxcExecutorPath === undefined) throw missing('the executor path')
+  return (options.mxcProbe ?? probeMxcExecutor)(options.mxcExecutorPath)
+}
+
+/** True for a backend that keeps the shell off this machine's files: bwrap's kernel confinement, a container (Docker, Podman, an MXC ProcessContainer), or another machine (ssh, OpenShell, Crabbox). */
 export function isSandboxEnforced(sandbox: SandboxBackend): boolean {
   return (
     sandbox instanceof LinuxSandbox ||
     sandbox instanceof DockerSandbox ||
-    sandbox instanceof SshSandbox
+    sandbox instanceof SshSandbox ||
+    sandbox instanceof OpenShellSandbox ||
+    sandbox instanceof CrabboxSandbox ||
+    sandbox instanceof MxcSandbox
   )
 }
 
@@ -478,7 +617,9 @@ function realPathOrSelf(path: string): string {
 /**
  * The start report's lines about the sandbox itself: one when the shell runs unconfined on purpose
  * (`danger-full-access`), one for the ssh backend naming the remote directory the shell and the file
- * tools act on and the tools that can only act on the local tool root. Empty otherwise.
+ * tools act on and the tools that can only act on the local tool root, and the same for the openshell
+ * and crabbox backends, whose remote directory was seeded from the local tool root. Those lines assume
+ * the product gives the file tools an `SshFilesystem` on the same target or sandbox. Empty otherwise.
  */
 export function sandboxPostureReportLines(mode: SandboxMode, sandbox: SandboxBackend): string[] {
   const lines: string[] = []
@@ -487,6 +628,11 @@ export function sandboxPostureReportLines(mode: SandboxMode, sandbox: SandboxBac
   if (sandbox instanceof SshSandbox) {
     lines.push(
       `sandbox: ssh backend, shell_exec and the file tools act on ${sandbox.describe()}; apply_patch, view_image, read_pdf and extract_document are off (they act only on the local tool root)`,
+    )
+  }
+  if (sandbox instanceof OpenShellSandbox || sandbox instanceof CrabboxSandbox) {
+    lines.push(
+      `sandbox: shell_exec and the file tools act on ${sandbox.describe()}, seeded once from the local tool root; apply_patch, view_image, read_pdf and extract_document are off (they act only on the local tool root)`,
     )
   }
   return lines

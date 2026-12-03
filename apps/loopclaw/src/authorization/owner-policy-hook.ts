@@ -1,14 +1,14 @@
-import type { GatewayHook, MessageEvent, PairingStore } from 'loopzero-gateway'
+import type { GatewayHook, MessageEvent } from 'loopzero-gateway'
 import { createChannelAccessHook } from 'loopzero-host/channel-access'
-import type { RuntimeAllowedSenders } from 'loopzero-host/channel-access'
+import type { ChannelAccessHookOptions, RuntimeAllowedSenders } from 'loopzero-host/channel-access'
 
 import { loopClawSenderTrust } from './policy.js'
 import type { AuthorizationPolicy } from './policy.js'
 
 export interface OwnerPolicyHookOptions {
   readonly policy: AuthorizationPolicy
-  /** Present only when `LOOPCLAW_STATE_DIR` is set; always under the `pairing` policy. */
-  readonly pairing?: PairingStore
+  /** Present only when `LOOPCLAW_STATE_DIR` is set; always under the `pairing` policy. Kept per account. */
+  readonly pairing?: ChannelAccessHookOptions['pairing']
   readonly clock?: () => number
   /** True when a bare `/approve` answers an exec waiting in the event's chat, not a pairing: the hook passes it on. */
   readonly execPending?: (event: MessageEvent) => boolean

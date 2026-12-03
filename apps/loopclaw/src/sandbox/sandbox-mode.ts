@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto'
+
 import type { DockerRunner, SandboxBackend, SandboxMode } from 'loopzero-agents/sandbox'
 import {
   assertSandboxBackendReachable,
@@ -9,7 +11,10 @@ import {
   readSshTargetSettings,
   SANDBOX_BACKEND_KINDS,
   SandboxPostureError,
+  validateCrabboxConfig,
+  validateOpenShellConfig,
 } from 'loopzero-agents/sandbox-backends'
+import type { CrabboxProbe, CrabboxTarget, MxcProbe, OpenShellProbe, OpenShellTarget } from 'loopzero-agents/sandbox-backends'
 import type { PodmanProbeSpawn, SandboxBackendKind, SandboxSettingNames, SessionSandboxScope, SshProbe, SshSpawn, SshTarget } from 'loopzero-agents/sandbox-backends'
 
 import { LoopClawConfigError } from '../control-plane/errors.js'
@@ -86,6 +91,14 @@ export type SandboxBackendName = SandboxBackendKind
 /** `LOOPCLAW_SANDBOX_BACKEND`: unset or blank is `bwrap`; anything but one of `SANDBOX_BACKENDS` is refused. */
 export function readSandboxBackend(env: Env): SandboxBackendName {
   return withLoopClawSandboxRefusals(() => parseSandboxBackendKind(env.LOOPCLAW_SANDBOX_BACKEND, SANDBOX_SETTING_NAMES.backend))
+}
+
+/**
+ * Whether the backend runs the shell on another machine (`ssh`, `openshell`, `crabbox`): the local
+ * tool root's files and repository are not what that shell sees.
+ */
+export function runsShellRemotely(backend: SandboxBackendName): boolean {
+  return backend === 'ssh' || backend === 'openshell' || backend === 'crabbox'
 }
 
 /** What a test injects: the `docker` process. */
@@ -168,6 +181,202 @@ export function createSshBackend(mode: SandboxMode, target: SshTarget, deps: Ssh
       names: SANDBOX_SETTING_NAMES,
       sshTarget: target,
       ...(deps.sshSpawn === undefined ? {} : { sshSpawn: deps.sshSpawn }),
+    }),
+  )
+}
+
+/** The variables `LOOPCLAW_SANDBOX_BACKEND=openshell` reads; none is a secret. */
+export const OPENSHELL_VARIABLES = {
+  bin: 'LOOPCLAW_SANDBOX_OPENSHELL_BIN',
+  gateway: 'LOOPCLAW_SANDBOX_OPENSHELL_GATEWAY',
+  gatewayEndpoint: 'LOOPCLAW_SANDBOX_OPENSHELL_GATEWAY_ENDPOINT',
+  workspace: 'LOOPCLAW_SANDBOX_OPENSHELL_WORKSPACE',
+  from: 'LOOPCLAW_SANDBOX_OPENSHELL_FROM',
+  policy: 'LOOPCLAW_SANDBOX_OPENSHELL_POLICY',
+  providers: 'LOOPCLAW_SANDBOX_OPENSHELL_PROVIDERS',
+  remoteDir: 'LOOPCLAW_SANDBOX_OPENSHELL_REMOTE_DIR',
+  name: 'LOOPCLAW_SANDBOX_OPENSHELL_NAME',
+} as const
+
+/** The variables `LOOPCLAW_SANDBOX_BACKEND=crabbox` reads; provider credentials stay in Crabbox's own configuration. */
+export const CRABBOX_VARIABLES = {
+  bin: 'LOOPCLAW_SANDBOX_CRABBOX_BIN',
+  provider: 'LOOPCLAW_SANDBOX_CRABBOX_PROVIDER',
+  machineClass: 'LOOPCLAW_SANDBOX_CRABBOX_CLASS',
+  ttl: 'LOOPCLAW_SANDBOX_CRABBOX_TTL',
+  idleTimeout: 'LOOPCLAW_SANDBOX_CRABBOX_IDLE_TIMEOUT',
+  remoteDir: 'LOOPCLAW_SANDBOX_CRABBOX_REMOTE_DIR',
+  leaseId: 'LOOPCLAW_SANDBOX_CRABBOX_LEASE_ID',
+} as const
+
+/** The variables `LOOPCLAW_SANDBOX_BACKEND=mxc` reads. Path lists are separated by `;`, as on Windows. */
+export const MXC_VARIABLES = {
+  executor: 'LOOPCLAW_SANDBOX_MXC_EXECUTOR',
+  network: 'LOOPCLAW_SANDBOX_MXC_NETWORK',
+  readonlyPaths: 'LOOPCLAW_SANDBOX_MXC_READONLY_PATHS',
+  readwritePaths: 'LOOPCLAW_SANDBOX_MXC_READWRITE_PATHS',
+} as const
+
+function setting(env: Env, name: string): string | undefined {
+  const value = env[name]?.trim()
+  return value === undefined || value === '' ? undefined : value
+}
+
+function list(env: Env, name: string, separator: string): string[] {
+  return (setting(env, name) ?? '').split(separator).map((item) => item.trim()).filter((item) => item !== '')
+}
+
+/** A stable lowercase name piece for `session`: its letters and digits, then a hash, so two sessions never share one. */
+function sessionSlug(session: string): string {
+  const readable = session.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24)
+  const hash = createHash('sha256').update(session).digest('hex').slice(0, 8)
+  return readable === '' ? hash : `${readable}-${hash}`
+}
+
+/** What a test injects for the openshell, crabbox and mxc backends: their probes and the process spawn. */
+export interface LeasedBackendDeps {
+  readonly openshellProbe?: (target: OpenShellTarget) => OpenShellProbe
+  readonly openshellSpawn?: SshSpawn
+  readonly crabboxProbe?: (target: CrabboxTarget) => CrabboxProbe
+  readonly crabboxSpawn?: SshSpawn
+  readonly mxcProbe?: (executorPath: string) => MxcProbe
+  readonly mxcSpawn?: SshSpawn
+}
+
+/**
+ * The OpenShell sandbox of `session` from `LOOPCLAW_SANDBOX_OPENSHELL_*`: named `loopclaw-<session>`
+ * unless `LOOPCLAW_SANDBOX_OPENSHELL_NAME` names one, created without auto providers. Validated by the
+ * framework; a refusal names `LOOPCLAW_SANDBOX_BACKEND` and quotes the field.
+ */
+export function readOpenShellTarget(env: Env, session: string = MAIN_SESSION_KEY): OpenShellTarget {
+  const v = OPENSHELL_VARIABLES
+  const providers = list(env, v.providers, ',')
+  const optional: Record<string, string | undefined> = {
+    openshellBin: setting(env, v.bin),
+    gateway: setting(env, v.gateway),
+    gatewayEndpoint: setting(env, v.gatewayEndpoint),
+    workspace: setting(env, v.workspace),
+    from: setting(env, v.from),
+    policy: setting(env, v.policy),
+    remoteWorkDir: setting(env, v.remoteDir),
+  }
+  const target: OpenShellTarget = {
+    sandboxName: setting(env, v.name) ?? `loopclaw-${sessionSlug(session)}`,
+    ...Object.fromEntries(Object.entries(optional).filter(([, value]) => value !== undefined)),
+    ...(providers.length === 0 ? {} : { providers }),
+  }
+  return withLoopClawSandboxRefusals(() => {
+    try {
+      validateOpenShellConfig(target)
+    } catch (error) {
+      throw new SandboxPostureError(`${SANDBOX_SETTING_NAMES.backend}=openshell: ${(error as Error).message}`, SANDBOX_SETTING_NAMES.backend, { cause: error })
+    }
+    return target
+  })
+}
+
+/**
+ * The Crabbox lease of `session` from `LOOPCLAW_SANDBOX_CRABBOX_*`. Its id is fixed per workspace and
+ * session (a hash of both) unless `LOOPCLAW_SANDBOX_CRABBOX_LEASE_ID` names one, so a restart replays
+ * the same machine. Every Crabbox call runs from `workspace`, which owns the lease's claim.
+ */
+export function readCrabboxTarget(env: Env, workspace: string, session: string = MAIN_SESSION_KEY): CrabboxTarget {
+  const v = CRABBOX_VARIABLES
+  const optional: Record<string, string | undefined> = {
+    crabboxBin: setting(env, v.bin),
+    provider: setting(env, v.provider),
+    machineClass: setting(env, v.machineClass),
+    ttl: setting(env, v.ttl),
+    idleTimeout: setting(env, v.idleTimeout),
+    remoteWorkDir: setting(env, v.remoteDir),
+  }
+  const target: CrabboxTarget = {
+    leaseId: setting(env, v.leaseId) ?? `cbx_${createHash('sha256').update(`${workspace}\0${session}`).digest('hex').slice(0, 12)}`,
+    repoDir: workspace,
+    ...Object.fromEntries(Object.entries(optional).filter(([, value]) => value !== undefined)),
+  }
+  return withLoopClawSandboxRefusals(() => {
+    try {
+      validateCrabboxConfig(target)
+    } catch (error) {
+      throw new SandboxPostureError(`${SANDBOX_SETTING_NAMES.backend}=crabbox: ${(error as Error).message}`, SANDBOX_SETTING_NAMES.backend, { cause: error })
+    }
+    return target
+  })
+}
+
+/** The MXC executor and grants from `LOOPCLAW_SANDBOX_MXC_*`; the executor path is required. */
+export function readMxcSettings(env: Env): { readonly executorPath: string; readonly network: 'none' | 'default'; readonly additionalReadonlyPaths: string[]; readonly additionalReadwritePaths: string[] } {
+  const v = MXC_VARIABLES
+  const executorPath = setting(env, v.executor)
+  if (executorPath === undefined) {
+    throw new LoopClawConfigError(`${SANDBOX_SETTING_NAMES.backend}=mxc needs ${v.executor}, the absolute path of wxc-exec.exe`, { variable: v.executor })
+  }
+  const network = setting(env, v.network) ?? 'none'
+  if (network !== 'none' && network !== 'default') {
+    throw new LoopClawConfigError(`${v.network} must be none or default; got "${network}"`, { variable: v.network })
+  }
+  return {
+    executorPath,
+    network,
+    additionalReadonlyPaths: list(env, v.readonlyPaths, ';'),
+    additionalReadwritePaths: list(env, v.readwritePaths, ';'),
+  }
+}
+
+/**
+ * An `OpenShellSandbox` for `session` whose remote directory is seeded from `toolRoot` on first use;
+ * only `workspace-write` is accepted, as for ssh.
+ */
+export function createOpenShellBackend(mode: SandboxMode, toolRoot: string, env: Env, deps: LeasedBackendDeps = {}, session: string = MAIN_SESSION_KEY): SandboxBackend {
+  const target = readOpenShellTarget(env, session)
+  return withLoopClawSandboxRefusals(() =>
+    buildSandboxBackendFor('openshell', mode, '', {
+      names: SANDBOX_SETTING_NAMES,
+      openshell: { ...target, seedFrom: toolRoot, ...(deps.openshellSpawn === undefined ? {} : { spawn: deps.openshellSpawn }) },
+    }),
+  )
+}
+
+/**
+ * A `CrabboxSandbox` for `session`, its claim owned by `toolRoot` and its remote directory seeded
+ * from it on first use; only `workspace-write` is accepted.
+ */
+export function createCrabboxBackend(mode: SandboxMode, toolRoot: string, env: Env, deps: LeasedBackendDeps = {}, session: string = MAIN_SESSION_KEY): SandboxBackend {
+  const target = readCrabboxTarget(env, toolRoot, session)
+  return withLoopClawSandboxRefusals(() =>
+    buildSandboxBackendFor('crabbox', mode, '', {
+      names: SANDBOX_SETTING_NAMES,
+      crabbox: { ...target, seedFrom: toolRoot, ...(deps.crabboxSpawn === undefined ? {} : { spawn: deps.crabboxSpawn }) },
+    }),
+  )
+}
+
+/** An `MxcSandbox` over `workDir`, read-only under `read-only`; `danger-full-access` is refused. */
+export function createMxcBackend(mode: SandboxMode, workDir: string, env: Env, deps: LeasedBackendDeps = {}): SandboxBackend {
+  const settings = readMxcSettings(env)
+  return withLoopClawSandboxRefusals(() =>
+    buildSandboxBackendFor('mxc', mode, workDir, {
+      names: SANDBOX_SETTING_NAMES,
+      mxc: { ...settings, ...(deps.mxcSpawn === undefined ? {} : { spawn: deps.mxcSpawn }) },
+    }),
+  )
+}
+
+/**
+ * Refuses to start unless the backend's runtime answers: the `openshell` CLI and its gateway, the
+ * Crabbox provider's capabilities (an offline check), or the MXC executor on a Windows host.
+ */
+export function checkLeasedBackendAvailable(kind: 'openshell' | 'crabbox' | 'mxc', env: Env, workspace: string, deps: LeasedBackendDeps = {}): void {
+  withLoopClawSandboxRefusals(() =>
+    assertSandboxBackendReachable(kind, {
+      names: SANDBOX_SETTING_NAMES,
+      ...(kind === 'openshell' ? { openshell: readOpenShellTarget(env) } : {}),
+      ...(kind === 'crabbox' ? { crabbox: readCrabboxTarget(env, workspace) } : {}),
+      ...(kind === 'mxc' ? { mxcExecutorPath: readMxcSettings(env).executorPath } : {}),
+      ...(deps.openshellProbe === undefined ? {} : { openshellProbe: deps.openshellProbe }),
+      ...(deps.crabboxProbe === undefined ? {} : { crabboxProbe: deps.crabboxProbe }),
+      ...(deps.mxcProbe === undefined ? {} : { mxcProbe: deps.mxcProbe }),
     }),
   )
 }

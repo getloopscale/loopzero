@@ -1,6 +1,6 @@
-import type { GatewayHook, MessageEvent, PairingStore } from 'loopzero-gateway'
+import type { GatewayHook, MessageEvent } from 'loopzero-gateway'
 import type { BrowserPairing } from 'loopzero-host/browser-access'
-import type { RuntimeAllowedSenders } from 'loopzero-host/channel-access'
+import type { ChannelAccessHookOptions, RuntimeAllowedSenders } from 'loopzero-host/channel-access'
 
 import { createOwnerPolicyHook } from './authorization/owner-policy-hook.js'
 import { type AuthorizationPolicy, isPolicyOwner } from './authorization/policy.js'
@@ -15,7 +15,7 @@ import { createGroupActivationHook } from './channels/group-activation-hook.js'
 export interface ChannelHookOptions {
   readonly policy: AuthorizationPolicy
   /** The pairing store; absent without a state directory, where the hook runs without one. */
-  readonly pairing?: PairingStore
+  readonly pairing?: ChannelAccessHookOptions['pairing']
   /** The masked write the hooks report through. */
   readonly write: (line: string) => void
   /** The e-mail trigger (OC-17): run first, so an e-mail never reaches the owner policy or a chat session. */

@@ -74,6 +74,12 @@ export type {
 } from './allowlist-command.js'
 export { createSenderNames, SenderNamesError, senderNamesHook } from './sender-names.js'
 export type { SenderNames, SenderNamesOptions } from './sender-names.js'
+export { platformUserLookupOf, resolveSenderNames } from './sender-lookup.js'
+export type {
+  PlatformUserLookup,
+  ResolvedSenderNames,
+  ResolveSenderNamesOptions,
+} from './sender-lookup.js'
 export { createSessionModelSwitch } from './model-switch.js'
 export type { SessionModelSwitch } from './model-switch.js'
 export {

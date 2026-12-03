@@ -1,6 +1,7 @@
 import { type CommandDefinition, defineCommand } from 'loopzero-agents/commands'
 import { maskSecrets } from 'loopzero-gateway'
-import type { MessageEvent, PairingStore } from 'loopzero-gateway'
+import type { MessageEvent } from 'loopzero-gateway'
+import type { AccountPairingStore } from 'loopzero-host/channel-access'
 import { accountOf, DEFAULT_ACCOUNT } from 'loopzero-host/channel-accounts'
 import {
   ALLOWLIST_USAGE,
@@ -23,6 +24,8 @@ import {
   parseAllowlistCommand,
   parseLoopCommand,
   RecurringPromptError,
+  type PlatformUserLookup,
+  resolveSenderNames,
   type RuntimeAllowlist,
   type SenderNames,
   type SessionModelSwitch,
@@ -66,10 +69,15 @@ export interface AllowlistAccess {
   readonly settings: { readonly dmPolicy: string; readonly groupActivation: string }
   /** The bot accounts configured for `platform` (`default` for its unlabelled one); `--account` must name one. */
   readonly accountsOf: (platform: string) => readonly string[]
-  /** The names senders wrote with, for `--resolve`; absent, `--resolve` says no name is known. */
+  /** The names senders wrote with: what `--resolve` shows where the platform has no lookup. */
   readonly names?: Pick<SenderNames, 'nameOf'>
-  /** The pairing store `--store` pairs a sender in; absent without `LOOPCLAW_STATE_DIR`. */
-  readonly pairing?: Pick<PairingStore, 'issue' | 'approve' | 'isPaired'>
+  /**
+   * The user lookup of one started bot account (`platformUserLookupOf`), which `--resolve` asks
+   * first; `undefined` where the platform's adapter offers none.
+   */
+  readonly lookupOf?: (platform: string, account: string) => PlatformUserLookup | undefined
+  /** The pairing store `--store` pairs a sender in, per account; absent without `LOOPCLAW_STATE_DIR`. */
+  readonly pairing?: Pick<AccountPairingStore, 'pair' | 'unpair' | 'paired'>
 }
 
 /** `/fast`: the second model and the model it switches back from. */
@@ -106,12 +114,6 @@ export const TRAJECTORY_NOTICE_LINE =
 export const LOOPS_OFF_REPLY = 'The scheduler is not running, so no loop can start here.'
 export const ALLOWLIST_USAGE_REPLY = ALLOWLIST_USAGE
 export const ALLOWLIST_FIXED_REPLY = 'The allowlist cannot be changed here: set LOOPCLAW_STATE_DIR so it can be kept.'
-/** `--store` on a remove: the gateway's pairing store keeps no way to undo a pairing. */
-export const ALLOWLIST_STORE_REMOVE_REPLY =
-  'A pairing cannot be removed from the pairing store with /allowlist; remove the sender from pairing.json in LOOPCLAW_STATE_DIR while LoopClaw is stopped.'
-/** `--store` with `--account`: a pairing holds for every account of its platform. */
-export const ALLOWLIST_STORE_ACCOUNT_REPLY =
-  'The pairing store keeps a pairing for every account of a platform; leave out --account with --store.'
 export const FAST_UNSET_REPLY = 'No fast model is set; name one in LOOPCLAW_FAST_MODEL.'
 export const FAST_USAGE_REPLY = 'Usage: /fast [on|off] (switch this chat to the fast model and back)'
 
@@ -313,29 +315,54 @@ interface AllowlistPlace {
 const placeWords = (place: AllowlistPlace): string =>
   place.account === DEFAULT_ACCOUNT ? place.platform : `${place.platform} (account ${place.account})`
 
-/** An entry as a listing shows it: with `--resolve`, the name its sender last wrote with beside it. */
-function shown(allowlist: AllowlistAccess, key: string, resolve: boolean): string {
-  if (!resolve) return key
-  const colon = key.indexOf(':')
-  const name = allowlist.names?.nameOf(key.slice(0, colon), key.slice(colon + 1))
+/** An entry as a listing shows it: with `--resolve`, its sender's name beside it when one is known. */
+function shown(names: ReadonlyMap<string, string> | undefined, key: string): string {
+  const name = names?.get(key.slice(key.indexOf(':') + 1))
   return name === undefined ? key : `${key} (${name})`
+}
+
+/** The keys of one place in one scope: the setting's, the runtime ones of every account, the account's own. */
+function keysOf(allowlist: AllowlistAccess, place: AllowlistPlace, scope: AllowlistScope): { readonly fixed: string[]; readonly every: string[]; readonly own: string[] } {
+  const ofPlatform = (key: string): boolean => key.startsWith(`${place.platform}:`)
+  const fixed = allowlist.fixed.filter(ofPlatform)
+  const every = (allowlist.runtime?.list(scope) ?? []).filter((key) => ofPlatform(key) && !fixed.includes(key))
+  const own = (allowlist.runtime?.list(scope, place.account) ?? []).filter((key) => ofPlatform(key) && !fixed.includes(key) && !every.includes(key))
+  return { fixed, every, own }
 }
 
 /**
  * The entries of one place in one scope: the setting's first, marked, then the runtime entries of
  * every account, marked, then the account's own.
  */
-function entriesOf(allowlist: AllowlistAccess, place: AllowlistPlace, scope: AllowlistScope, resolve: boolean): string {
-  const ofPlatform = (key: string): boolean => key.startsWith(`${place.platform}:`)
-  const fixed = allowlist.fixed.filter(ofPlatform)
-  const every = (allowlist.runtime?.list(scope) ?? []).filter((key) => ofPlatform(key) && !fixed.includes(key))
-  const own = (allowlist.runtime?.list(scope, place.account) ?? []).filter((key) => ofPlatform(key) && !fixed.includes(key) && !every.includes(key))
+function entriesOf(allowlist: AllowlistAccess, place: AllowlistPlace, scope: AllowlistScope, names: ReadonlyMap<string, string> | undefined): string {
+  const { fixed, every, own } = keysOf(allowlist, place, scope)
   const entries = [
-    ...fixed.map((key) => `${shown(allowlist, key, resolve)} (LOOPCLAW_ALLOWLIST)`),
-    ...every.map((key) => `${shown(allowlist, key, resolve)} (every account)`),
-    ...own.map((key) => shown(allowlist, key, resolve)),
+    ...fixed.map((key) => `${shown(names, key)} (LOOPCLAW_ALLOWLIST)`),
+    ...every.map((key) => `${shown(names, key)} (every account)`),
+    ...own.map((key) => shown(names, key)),
   ]
   return entries.length === 0 ? '(none)' : entries.join(', ')
+}
+
+/**
+ * `--resolve`: the names of the listed senders, asked of the platform where the account's adapter
+ * has a lookup (as OpenClaw asks Slack and Discord), else the names seen since the start, and the
+ * line that says which.
+ */
+async function namesFor(allowlist: AllowlistAccess, place: AllowlistPlace, scopes: readonly AllowlistScope[]): Promise<{ readonly names: ReadonlyMap<string, string>; readonly line: string }> {
+  const keys = new Set(scopes.flatMap((scope) => Object.values(keysOf(allowlist, place, scope)).flat()))
+  const lookup = allowlist.lookupOf?.(place.platform, place.account)
+  const resolved = await resolveSenderNames({
+    platform: place.platform,
+    senderIds: [...keys].map((key) => key.slice(key.indexOf(':') + 1)),
+    ...(lookup === undefined ? {} : { lookup }),
+    ...(allowlist.names === undefined ? {} : { seen: allowlist.names }),
+  })
+  if (resolved.source === 'seen') {
+    return { names: resolved.names, line: allowlist.names === undefined ? 'No sender names are known here.' : `Names: the ones senders wrote with since the start; ${place.platform} offers no user lookup here.` }
+  }
+  const failed = resolved.failed === 0 ? '' : resolved.failed === 1 ? '; 1 lookup failed, its sender shows the name seen since the start' : `; ${String(resolved.failed)} lookups failed, their senders show the name seen since the start`
+  return { names: resolved.names, line: `Names: asked ${place.platform}${failed}.` }
 }
 
 /** The place a command acts on, or the refusal when its platform or account is not configured here. */
@@ -350,28 +377,42 @@ function placeOf(allowlist: AllowlistAccess, command: AllowlistCommand, platform
   return { platform, account }
 }
 
-function listAllowlist(allowlist: AllowlistAccess, command: Extract<AllowlistCommand, { action: 'list' }>, event: MessageEvent): string {
+/** The pairings of one place, as OpenClaw lists its store beside the config: `undefined` for none. */
+function pairedLine(allowlist: AllowlistAccess, place: AllowlistPlace): string | undefined {
+  const paired = allowlist.pairing?.paired(place.platform, place.account)
+  if (paired === undefined || paired.every.length + paired.own.length === 0) return undefined
+  return `Paired (pairing store): ${[...paired.every.map((key) => `${key} (every account)`), ...paired.own].join(', ')}`
+}
+
+async function listAllowlist(allowlist: AllowlistAccess, command: Extract<AllowlistCommand, { action: 'list' }>, event: MessageEvent): Promise<string> {
   const place = placeOf(allowlist, command, command.channel ?? event.platform, event)
   if (typeof place === 'string') return place
   const scopes: AllowlistScope[] = command.scope === 'all' ? ['dm', 'group'] : [command.scope]
+  const paired = command.scope === 'group' ? undefined : pairedLine(allowlist, place)
+  const resolved = command.resolve ? await namesFor(allowlist, place, scopes) : undefined
   return [
     `Allowlist for ${placeWords(place)}`,
     `DM policy: ${allowlist.settings.dmPolicy}`,
     `Group activation: ${allowlist.settings.groupActivation}`,
-    ...scopes.map((scope) => `${scope === 'dm' ? 'Direct messages' : 'Groups'}: ${entriesOf(allowlist, place, scope, command.resolve)}`),
-    ...(command.resolve && allowlist.names === undefined ? ['No sender names are known here.'] : []),
+    ...scopes.map((scope) => `${scope === 'dm' ? 'Direct messages' : 'Groups'}: ${entriesOf(allowlist, place, scope, resolved?.names)}`),
+    ...(paired === undefined ? [] : [paired]),
+    ...(resolved === undefined ? [] : [resolved.line]),
   ].join('\n')
 }
 
-/** `--store`: pair the sender in the pairing store, as an owner's `/approve` of their code would. */
-async function pairInStore(allowlist: AllowlistAccess, command: Extract<AllowlistCommand, { action: 'add' | 'remove' }>, sender: { readonly channel: string; readonly senderId: string }, key: string): Promise<string> {
-  if (command.action === 'remove') return ALLOWLIST_STORE_REMOVE_REPLY
-  if (command.account !== undefined) return ALLOWLIST_STORE_ACCOUNT_REPLY
-  if (allowlist.pairing === undefined) return ALLOWLIST_FIXED_REPLY
-  if (allowlist.pairing.isPaired(sender.channel, sender.senderId)) return `${key} is already paired.`
-  const approved = await allowlist.pairing.approve(allowlist.pairing.issue(sender.channel, sender.senderId))
-  if (!approved.ok) return `The pairing store did not pair ${key} (${approved.reason}); nothing changed.`
-  return `Paired ${key} in the pairing store: direct messages on every account of ${sender.channel}.`
+/**
+ * `--store`: pair the sender in the pairing store of the account, or remove the pairing there, as
+ * OpenClaw's `--store` does. On the default account a pairing made before accounts goes too.
+ */
+async function changeStore(allowlist: AllowlistAccess, command: Extract<AllowlistCommand, { action: 'add' | 'remove' }>, sender: { readonly channel: string; readonly senderId: string }, place: AllowlistPlace, key: string): Promise<string> {
+  const { pairing } = allowlist
+  if (pairing === undefined) return ALLOWLIST_FIXED_REPLY
+  const where = place.account === DEFAULT_ACCOUNT ? 'direct messages' : `direct messages on account ${place.account}`
+  if (command.action === 'add') {
+    return (await pairing.pair(sender.channel, sender.senderId, place.account)) ? `Paired ${key} in the pairing store: ${where}.` : `${key} is already paired in ${where}.`
+  }
+  const { removed } = await pairing.unpair(sender.channel, sender.senderId, place.account)
+  return removed ? `Removed the pairing of ${key} from ${where}.` : `${key} was not paired in ${where}.`
 }
 
 async function changeAllowlist(allowlist: AllowlistAccess, command: Extract<AllowlistCommand, { action: 'add' | 'remove' }>, event: MessageEvent): Promise<string> {
@@ -381,7 +422,7 @@ async function changeAllowlist(allowlist: AllowlistAccess, command: Extract<Allo
   const entry = allowlist.entryKey(sender.channel, sender.senderId)
   if ('refusal' in entry) return entry.refusal
   const { key } = entry
-  if (command.target === 'store') return pairInStore(allowlist, command, sender, key)
+  if (command.target === 'store') return changeStore(allowlist, command, sender, place, key)
   const { runtime } = allowlist
   if (runtime === undefined) return ALLOWLIST_FIXED_REPLY
   const where = place.account === DEFAULT_ACCOUNT ? SCOPE_WORDS[command.scope] : `${SCOPE_WORDS[command.scope]} on account ${place.account}`
@@ -394,25 +435,30 @@ async function changeAllowlist(allowlist: AllowlistAccess, command: Extract<Allo
   const removed = await runtime.remove(key, command.scope, place.account)
   // An entry from before accounts holds on every account; removing it on the default account removes it, as OpenClaw does.
   const removedEvery = place.account === DEFAULT_ACCOUNT && (await runtime.remove(key, command.scope))
-  if (removed || removedEvery) return `Removed ${key} from ${where}.`
+  // Without --config a direct-message remove reaches the pairing store too, as OpenClaw's both target does.
+  const unpaired = command.target === 'both' && command.scope === 'dm' && allowlist.pairing !== undefined && (await allowlist.pairing.unpair(sender.channel, sender.senderId, place.account)).removed
+  if (removed || removedEvery) return `Removed ${key} from ${where}${unpaired ? ' and from the pairing store' : ''}.`
+  if (unpaired) return `Removed the pairing of ${key} from ${where}.`
   if (runtime.has(key, command.scope)) return `${key} is allowed on every account of ${place.platform}; remove it on the default account.`
   return `${key} was not allowed in ${where}.`
 }
 
 /**
  * `/allowlist` (OC-105) under OpenClaw's grammar (`parseAllowlistCommand`): a listing of one
- * platform account's entries per scope (`--resolve` adds the names senders wrote with), or an add
+ * platform account's entries per scope (`--resolve` adds each sender's name, asked of the platform
+ * where its adapter has a lookup, else the one they wrote with since the start), or an add
  * or a remove in the `dm` or `group` scope. The platform is `--channel`'s, an entry's `platform:`
  * prefix, or the one the command came in on; the account is `--account`'s, else the one the command
  * came in on for that platform, else the default one. `--config` and the default write the
- * allowlist file; `--store` pairs the sender in the pairing store. Whether a sender may be allowed
+ * allowlist file; `--store` pairs the sender in the pairing store of the account, or removes the
+ * pairing there, and a direct-message remove without `--config` removes a pairing too. Whether a sender may be allowed
  * at all is the policy's rule (`entryKey`), which refuses every platform that does not authenticate
  * its sender.
  */
 async function answerAllowlist(allowlist: AllowlistAccess, event: MessageEvent, arg: string): Promise<string> {
   try {
     const command = parseAllowlistCommand(arg)
-    return command.action === 'list' ? listAllowlist(allowlist, command, event) : await changeAllowlist(allowlist, command, event)
+    return command.action === 'list' ? await listAllowlist(allowlist, command, event) : await changeAllowlist(allowlist, command, event)
   } catch (error) {
     if (error instanceof AllowlistCommandError) return error.message
     throw error

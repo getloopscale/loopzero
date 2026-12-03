@@ -1,0 +1,130 @@
+import { useCallback, useEffect, useState } from 'react'
+
+/**
+ * How the operator pages reach the instance: the admin RPC endpoint and the browser-access admin
+ * route, both behind the control token (`LOOPCLAW_CONTROL_TOKEN`). `src/control-plane/` spells the
+ * same paths for the server, tied by a test. A browser session cookie never opens either route, so
+ * a paired browser or a Telegram Mini App still needs the token here.
+ */
+export const OPERATOR_RPC = '/api/v1/admin/rpc'
+export const OPERATOR_BROWSERS = '/control/browsers'
+
+const KEY = 'loopclaw.operator.token'
+let inMemory: string | undefined
+
+/** The control token for the tab's life: `sessionStorage`, or memory where storage is refused. */
+export function readOperatorToken(): string | undefined {
+  try {
+    return sessionStorage.getItem(KEY) ?? inMemory
+  } catch {
+    // Storage refused: the in-memory copy is all there is.
+    return inMemory
+  }
+}
+
+export function writeOperatorToken(token: string | undefined): void {
+  inMemory = token
+  try {
+    if (token === undefined) sessionStorage.removeItem(KEY)
+    else sessionStorage.setItem(KEY, token)
+  } catch {
+    // Storage refused: the token lives in memory until the page closes.
+  }
+}
+
+/** What a call answered: the payload, or why there is none. */
+export type OperatorResult<T> =
+  | { readonly ok: true; readonly payload: T }
+  | {
+      readonly ok: false
+      /** `unauthorized`: the token was refused; `off`: the route is not served; `refused`: the method said no. */
+      readonly kind: 'unauthorized' | 'off' | 'refused'
+      readonly message: string
+    }
+
+type ErrorBody = { error?: { message?: unknown } | string; message?: unknown } | undefined
+
+function errorMessage(response: Response, body: ErrorBody): string {
+  const error = body?.error
+  if (typeof error === 'object' && typeof error.message === 'string') return error.message
+  if (typeof body?.message === 'string') return body.message
+  return `${response.status} ${response.statusText}`.trim()
+}
+
+/** Classify a response that is not a success the same way for both routes. */
+async function failure(response: Response): Promise<OperatorResult<never>> {
+  if (response.status === 401) return { ok: false, kind: 'unauthorized', message: 'The control token was refused.' }
+  const body = (await response.json().catch(() => undefined)) as ErrorBody
+  // A route that is on names its refusal; a 404 that names nothing is a path nobody serves.
+  if (response.status === 404 && typeof body?.error !== 'object' && typeof body?.message !== 'string')
+    return { ok: false, kind: 'off', message: 'The instance does not serve this route.' }
+  return { ok: false, kind: 'refused', message: errorMessage(response, body) }
+}
+
+/** Call one admin RPC method with the control token. */
+export async function callOperator<T>(token: string, method: string, params?: unknown): Promise<OperatorResult<T>> {
+  const response = await fetch(OPERATOR_RPC, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify(params === undefined ? { method } : { method, params }),
+  })
+  if (!response.ok) return failure(response)
+  const body = (await response.json()) as { ok: boolean; payload?: T }
+  return { ok: true, payload: body.payload as T }
+}
+
+/** Call the browser-access admin route (`GET`, `POST .../approve`, `DELETE .../<id>`) with the control token. */
+export async function callBrowsers<T>(
+  token: string,
+  request: { readonly method: 'GET' | 'POST' | 'DELETE'; readonly suffix?: string; readonly body?: unknown },
+): Promise<OperatorResult<T>> {
+  const response = await fetch(`${OPERATOR_BROWSERS}${request.suffix ?? ''}`, {
+    method: request.method,
+    headers: {
+      authorization: `Bearer ${token}`,
+      ...(request.body === undefined ? {} : { 'content-type': 'application/json' }),
+    },
+    ...(request.body === undefined ? {} : { body: JSON.stringify(request.body) }),
+  })
+  if (!response.ok) {
+    // This route is served only while browser access is on; off, the path is not this route's.
+    if (response.status === 404 && request.method === 'GET') return { ok: false, kind: 'off', message: 'Browser pairing is off.' }
+    return failure(response)
+  }
+  return { ok: true, payload: (response.status === 204 ? null : await response.json()) as T }
+}
+
+/** A read the page shows: loading, its result, and a way to read it again. */
+export interface OperatorRead<T> {
+  readonly result: OperatorResult<T> | undefined
+  readonly reload: () => void
+}
+
+/**
+ * Read `load` when the page opens, again on `reload`, and every `everyMs` while the page is open.
+ * A network failure reads as a refusal naming it, so the page says what went wrong.
+ */
+export function useOperatorRead<T>(load: () => Promise<OperatorResult<T>>, everyMs?: number): OperatorRead<T> {
+  const [result, setResult] = useState<OperatorResult<T>>()
+  const [round, setRound] = useState(0)
+  const reload = useCallback(() => setRound((n) => n + 1), [])
+  useEffect(() => {
+    let live = true
+    const read = (): void => {
+      load()
+        .then((next) => {
+          if (live) setResult(next)
+        })
+        .catch((error: unknown) => {
+          if (live) setResult({ ok: false, kind: 'refused', message: error instanceof Error ? error.message : String(error) })
+        })
+    }
+    read()
+    const timer = everyMs === undefined ? undefined : setInterval(read, everyMs)
+    return () => {
+      live = false
+      if (timer !== undefined) clearInterval(timer)
+    }
+  }, [load, everyMs, round])
+  return { result, reload }
+}

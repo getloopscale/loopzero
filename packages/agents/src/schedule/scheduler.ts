@@ -56,6 +56,25 @@ export type FireOutcome =
   | 'undelivered'
   | 'cancelled'
 
+/** One finished fire, as the run history keeps it. */
+export interface ScheduledRun {
+  readonly jobId: string
+  /** Unix ms. */
+  readonly startedAt: number
+  /** Unix ms. */
+  readonly endedAt: number
+  readonly outcome: FireOutcome
+}
+
+/** What `update` may change on a stored job. Everything else (id, target, agent, pacing) stays. */
+export interface ScheduledJobChanges {
+  readonly name?: string
+  readonly cron?: string
+  /** An IANA timezone; `null` removes it. */
+  readonly timezone?: string | null
+  readonly prompt?: string
+}
+
 /** A job kept out of the store, whose prompt is read on each fire (`undefined` or blank: no run). */
 export interface TransientJobOptions {
   durable: false
@@ -99,7 +118,28 @@ export interface Scheduler {
   fire(id: string): Promise<FireOutcome>
   /** How many fires of `id` were skipped because its previous fire was still running. */
   skipped(id: string): number
+  /**
+   * Stop the timer of the durable job `id` and store it as paused; a restart keeps it paused.
+   * Resolves `false` when no durable job has that id, and `true` when it is (now or already) paused.
+   */
+  pause(id: string): Promise<boolean>
+  /** Give a paused durable job its timer back and store it unpaused. `false` when no durable job has that id. */
+  resume(id: string): Promise<boolean>
+  /**
+   * Change a durable job's name, cron, timezone or prompt. The new schedule is registered before it
+   * is stored, so a refused cron throws and leaves the job as it was. A paused job stays paused.
+   * Resolves the stored job, or `undefined` when no durable job has that id.
+   */
+  update(id: string, changes: ScheduledJobChanges): Promise<ScheduledJob | undefined>
+  /**
+   * The fires since this scheduler was created, newest first, at most the last 200 across all jobs;
+   * with `id`, only that job's. Skipped ticks are left out, as `skipped` counts them.
+   */
+  runs(id?: string): readonly ScheduledRun[]
 }
+
+/** How many finished fires `runs` keeps. */
+const RUN_HISTORY_LIMIT = 200
 
 /** The longest wait one `setTimeout` takes; a later run is reached by waiting again. */
 const MAX_TIMER_MS = 2 ** 31 - 1
@@ -135,6 +175,7 @@ export function createScheduler(options: CreateSchedulerOptions): Scheduler {
   /** The delay the last run of a self-paced job picked, read once its timer's fire settles. */
   const choices = new Map<string, NextRunChoice>()
   const followUps = new Set<Promise<void>>()
+  const history: ScheduledRun[] = []
   let stopped = false
   let started = false
 
@@ -309,10 +350,16 @@ export function createScheduler(options: CreateSchedulerOptions): Scheduler {
       return Promise.resolve('skipped')
     }
     const controller = new AbortController()
+    const startedAt = Date.now()
     const done = runOnce(id, controller.signal)
       .catch((error: unknown) => {
         write(`scheduler: job ${id}: ${error instanceof Error ? error.message : String(error)}`)
         return 'failed' as const
+      })
+      .then((outcome) => {
+        history.unshift({ jobId: id, startedAt, endedAt: Date.now(), outcome })
+        history.length = Math.min(history.length, RUN_HISTORY_LIMIT)
+        return outcome
       })
       .finally(() => inFlight.delete(id))
     inFlight.set(id, { controller, done })
@@ -324,7 +371,7 @@ export function createScheduler(options: CreateSchedulerOptions): Scheduler {
       // A start that arrives after `stop()` (a shutdown during the host's start) registers nothing.
       if (stopped) return
       for (const job of store.list()) {
-        if (sdkIds.has(job.id) || intervals.has(job.id)) continue
+        if (job.paused === true || sdkIds.has(job.id) || intervals.has(job.id)) continue
         // One job the SDK refuses (a hand-edited cron) is reported and skipped; the others still run.
         await register(job).catch((error: unknown) => {
           reportFailure(write, job, error)
@@ -350,6 +397,10 @@ export function createScheduler(options: CreateSchedulerOptions): Scheduler {
       if ((await Cron.status()).jobCount === 0) await Cron.stop()
     },
     async add(job, transient) {
+      if (job.paused === true && transient === undefined) {
+        await store.put(job)
+        return {}
+      }
       const next = await register(job)
       if (transient !== undefined) {
         transients.set(job.id, { job, prompt: transient.prompt })
@@ -378,6 +429,68 @@ export function createScheduler(options: CreateSchedulerOptions): Scheduler {
     list: () => store.list(),
     fire,
     skipped: (id) => skips.get(id) ?? 0,
+    async pause(id) {
+      const job = store.get(id)
+      if (job === undefined) return false
+      if (job.paused === true) return true
+      await unregister(id)
+      try {
+        await store.put({ ...job, paused: true })
+      } catch (error) {
+        if (!stopped) await register(job)
+        throw error
+      }
+      return true
+    },
+    async resume(id) {
+      const job = store.get(id)
+      if (job === undefined) return false
+      if (job.paused !== true) return true
+      const running: ScheduledJob = { ...job }
+      delete running.paused
+      if (!stopped) await register(running)
+      try {
+        await store.put(running)
+      } catch (error) {
+        await unregister(id)
+        throw error
+      }
+      return true
+    },
+    async update(id, changes) {
+      const job = store.get(id)
+      if (job === undefined) return undefined
+      const { timezone, ...rest } = changes
+      const next: ScheduledJob = { ...job, ...rest }
+      if (timezone === null) delete next.timezone
+      else if (timezone !== undefined) next.timezone = timezone
+      const live = job.paused !== true && !stopped
+      if (live) await unregister(id)
+      try {
+        // A paused job's new schedule is checked the same way, then its timer is taken away again.
+        if (!stopped) await register(next)
+        if (!live) await unregister(id)
+      } catch (error) {
+        if (live)
+          await register(job).catch((again: unknown) => {
+            reportFailure(write, job, again)
+          })
+        throw error
+      }
+      try {
+        await store.put(next)
+      } catch (error) {
+        if (live) {
+          await unregister(id)
+          await register(job).catch((again: unknown) => {
+            reportFailure(write, job, again)
+          })
+        }
+        throw error
+      }
+      return next
+    },
+    runs: (id) => (id === undefined ? [...history] : history.filter((run) => run.jobId === id)),
   }
 }
 

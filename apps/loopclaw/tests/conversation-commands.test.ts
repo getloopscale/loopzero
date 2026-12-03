@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { createJobStore, createScheduler } from 'loopzero-agents/tools'
-import { createFilePairingStore } from 'loopzero-gateway'
 import type { GatewayContext, MessageEvent } from 'loopzero-gateway'
+import { openAccountPairingStore } from 'loopzero-host/channel-access'
 import {
   ConversationError,
   createChatLoops,
@@ -24,8 +24,6 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import {
   ALLOWLIST_FIXED_REPLY,
-  ALLOWLIST_STORE_ACCOUNT_REPLY,
-  ALLOWLIST_STORE_REMOVE_REPLY,
   ALLOWLIST_USAGE_REPLY,
   BTW_FAILED_REPLY,
   BTW_USAGE_REPLY,
@@ -707,32 +705,72 @@ describe('/allowlist on a channel', () => {
 
     await t.call('/allowlist --resolve')
 
-    expect(t.replies).toEqual(['Allowlist for telegram\nDM policy: allowlist\nGroup activation: mention\nDirect messages: telegram:42 (Ada), telegram:43'])
+    expect(t.replies).toEqual(['Allowlist for telegram\nDM policy: allowlist\nGroup activation: mention\nDirect messages: telegram:42 (Ada), telegram:43\nNames: the ones senders wrote with since the start; telegram offers no user lookup here.'])
   })
 
-  it('pairs a sender in the pairing store under --store, and refuses to remove one there', async () => {
+  it('asks the platform for the names under --resolve where its adapter has a lookup, and says so', async () => {
     const runtime = openRuntimeAllowlist(join(tempDir(), 'allowlist.json'))
-    const pairing = createFilePairingStore({ dir: tempDir() })
+    await runtime.add('telegram:42', 'dm', 'default')
+    await runtime.add('telegram:43', 'dm', 'default')
+    await runtime.add('telegram:44', 'dm', 'default')
+    const names = createSenderNames()
+    names.record({ ...messageEvent('telegram', 'hi', '44'), sender: { id: '44', displayName: 'Seen Only' } } as MessageEvent)
+    const asked: string[] = []
+    const lookup = (id: string): Promise<string | undefined> => {
+      asked.push(id)
+      if (id === '44') return Promise.reject(new Error('rate limited'))
+      return Promise.resolve(id === '42' ? 'Ada Lovelace' : undefined)
+    }
+    const t = setup({ allowlist: { ...allowlistAccess([], runtime), names, lookupOf: (platform, account) => (platform === 'telegram' && account === 'default' ? lookup : undefined) } })
+
+    await t.call('/allowlist --resolve')
+
+    expect(asked).toEqual(['42', '43', '44'])
+    expect(t.replies).toEqual(['Allowlist for telegram\nDM policy: allowlist\nGroup activation: mention\nDirect messages: telegram:42 (Ada Lovelace), telegram:43, telegram:44 (Seen Only)\nNames: asked telegram; 1 lookup failed, its sender shows the name seen since the start.'])
+  })
+
+  it('pairs a sender in the pairing store of the account under --store, and removes the pairing there', async () => {
+    const runtime = openRuntimeAllowlist(join(tempDir(), 'allowlist.json'))
+    const pairing = openAccountPairingStore({ dir: tempDir() })
     const t = setup({ allowlist: { ...allowlistAccess([], runtime), pairing } })
 
     await t.call('/allowlist add 42 --store')
     await t.call('/allowlist add 42 --store')
+    await t.call('/allowlist add 43 --store --account alerts')
+    await t.call('/allowlist list --account alerts')
     await t.call('/allowlist remove 42 --store')
-    await t.call('/allowlist add 42 --store --account alerts')
+    await t.call('/allowlist remove 42 --store')
 
     expect(t.replies).toEqual([
-      'Paired telegram:42 in the pairing store: direct messages on every account of telegram.',
-      'telegram:42 is already paired.',
-      ALLOWLIST_STORE_REMOVE_REPLY,
-      ALLOWLIST_STORE_ACCOUNT_REPLY,
+      'Paired telegram:42 in the pairing store: direct messages.',
+      'telegram:42 is already paired in direct messages.',
+      'Paired telegram:43 in the pairing store: direct messages on account alerts.',
+      'Allowlist for telegram (account alerts)\nDM policy: allowlist\nGroup activation: mention\nDirect messages: (none)\nPaired (pairing store): telegram:43',
+      'Removed the pairing of telegram:42 from direct messages.',
+      'telegram:42 was not paired in direct messages.',
     ])
-    expect(pairing.isPaired('telegram', '42')).toBe(true)
+    expect(pairing.isPaired('telegram', '43', 'alerts')).toBe(true)
+    expect(pairing.isPaired('telegram', '43', 'default')).toBe(false)
+    expect(pairing.isPaired('telegram', '42', 'default')).toBe(false)
     expect(runtime.admitted('dm', 'default')).toEqual([])
+  })
+
+  it('removes a pairing too when a direct-message entry is removed without --config, as OpenClaw does', async () => {
+    const runtime = openRuntimeAllowlist(join(tempDir(), 'allowlist.json'))
+    const pairing = openAccountPairingStore({ dir: tempDir() })
+    await pairing.pair('telegram', '42', 'default')
+    await runtime.add('telegram:42', 'dm', 'default')
+    const t = setup({ allowlist: { ...allowlistAccess([], runtime), pairing } })
+
+    await t.call('/allowlist remove 42')
+
+    expect(t.replies).toEqual(['Removed telegram:42 from direct messages and from the pairing store.'])
+    expect(pairing.isPaired('telegram', '42', 'default')).toBe(false)
   })
 
   it('writes the allowlist file alone under --config', async () => {
     const runtime = openRuntimeAllowlist(join(tempDir(), 'allowlist.json'))
-    const pairing = createFilePairingStore({ dir: tempDir() })
+    const pairing = openAccountPairingStore({ dir: tempDir() })
     const t = setup({ allowlist: { ...allowlistAccess([], runtime), pairing } })
 
     await t.call('/allowlist add 42 --config')

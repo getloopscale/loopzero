@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { chmodSync, existsSync, linkSync, mkdirSync, renameSync, unlinkSync } from 'node:fs'
-import { open } from 'node:fs/promises'
+import { open, readFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 
 import { InstanceConfigError } from './errors.js'
@@ -114,6 +114,81 @@ export async function writeInstanceConfig(
 ): Promise<void> {
   const content = renderEntries(keys, entries, options.keep === true)
   if (!options.force && existsSync(path)) throw existsError(path)
+  await writeContent(app, path, content, options.force)
+}
+
+/** The variable an assignment line sets, as the reader names it (`export ` dropped), or undefined. */
+function assignedName(line: string): string | undefined {
+  const equals = line.indexOf('=')
+  if (equals < 0) return undefined
+  return line
+    .slice(0, equals)
+    .trim()
+    .replace(/^export\s/, '')
+    .trim()
+}
+
+/** Whether the quoted value of an assignment line runs past its own line. */
+function opensMultiline(line: string): boolean {
+  const value = line.slice(line.indexOf('=') + 1).trimStart()
+  const quote = value.charAt(0)
+  return (quote === '"' || quote === "'" || quote === '`') && !value.includes(quote, 1)
+}
+
+/**
+ * Set one key of the main file, or remove it (`value` undefined), keeping every other line, its
+ * comments and its include lines, where they are. The key's own lines are dropped and the new line
+ * goes last, after every include, so it is the definition that wins. A key whose value spans several
+ * lines is refused (`instance_config_multiline_value`): the file is left for a person to edit.
+ * A file that does not exist is created at mode 0600. Messages name the key, never a value.
+ */
+export async function setInstanceConfigEntry(
+  app: string,
+  keys: Readonly<Record<string, InstanceKey>>,
+  path: string,
+  key: string,
+  value: string | undefined,
+  keep: boolean,
+): Promise<void> {
+  if ((!keep && !Object.hasOwn(keys, key)) || !KEY.test(key) || key === '__proto__')
+    throw new InstanceConfigError('instance_config_unknown_key', `${key} is not a declared key`, {
+      variable: key,
+    })
+  if (value !== undefined) {
+    assertWritable(key, value)
+    if (Object.hasOwn(keys, key)) runParse(key, keys[key].parse, value)
+  }
+  let text = ''
+  try {
+    text = await readFile(path, 'utf8')
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+  }
+  const lines = text === '' ? [] : text.replace(/\n$/, '').split('\n')
+  const kept: string[] = []
+  for (const line of lines) {
+    if (assignedName(line) !== key) {
+      kept.push(line)
+      continue
+    }
+    if (opensMultiline(line))
+      throw new InstanceConfigError(
+        'instance_config_multiline_value',
+        `${key} spans several lines in ${path}; edit it by hand`,
+        { variable: key },
+      )
+  }
+  if (value !== undefined) kept.push(`${key}="${value}"`)
+  await writeContent(app, path, kept.length === 0 ? '' : `${kept.join('\n')}\n`, true)
+}
+
+/** Write `content` beside `path` at mode 0600 and move it into place, so a reader never sees half a file. */
+async function writeContent(
+  app: string,
+  path: string,
+  content: string,
+  force: boolean,
+): Promise<void> {
   const dir = dirname(path)
   ensureDirectory(dir, app)
   const tmp = join(dir, `.${basename(path)}.${process.pid}.${randomUUID()}.tmp`)
@@ -125,7 +200,7 @@ export async function writeInstanceConfig(
     } finally {
       await handle.close()
     }
-    publish(tmp, path, options.force)
+    publish(tmp, path, force)
   } catch (error) {
     try {
       unlinkSync(tmp)

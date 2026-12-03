@@ -142,3 +142,87 @@ describe.skipIf(!hasSetsid)('SshSandbox remote wrapper (stand-in ssh, real shell
     expect(await sandbox.readFile('nested/dir/note.txt')).toBe('line 1\nline 2\n')
   })
 })
+
+/**
+ * A remote side where a signal to a process group fails with EPERM, as inside an OpenShell 0.1.11
+ * sandbox. `sh` resolves to bash, and an exported `kill` function (which every bash below inherits
+ * through the environment) refuses `0` and negative ids and passes any other target to the builtin.
+ */
+const REFUSING_KILL_RC = `kill() {
+  local arg
+  for arg in "\${@:2}"; do
+    case "$arg" in
+      0|-[0-9]*) echo "kill: ($arg) - Operation not permitted" >&2; return 1 ;;
+    esac
+  done
+  builtin kill "$@"
+}
+`
+
+function groupRefusingFixture(): { sandbox: SshSandbox; base: string } {
+  const { base } = fixture()
+  const bin = join(base, 'bin')
+  mkdirSync(bin)
+  writeFileSync(join(bin, 'sh'), '#!/bin/bash\nexec /bin/bash "$@"\n')
+  chmodSync(join(bin, 'sh'), 0o755)
+  writeFileSync(join(base, 'refusing-kill.bash'), REFUSING_KILL_RC)
+  const sshBin = join(base, 'fake-ssh-refusing')
+  writeFileSync(
+    sshBin,
+    FAKE_SSH.replace(
+      'exec setsid sh -c "$1"',
+      [
+        `export PATH='${bin}':"$PATH"`,
+        `exec setsid /bin/bash -c '. "$1"; export -f kill; exec sh -c "$2"' refusing '${join(base, 'refusing-kill.bash')}' "$1"`,
+      ].join('\n'),
+    ),
+  )
+  chmodSync(sshBin, 0o755)
+  const sandbox = new SshSandbox({
+    host: 'localhost',
+    user: 'agent',
+    identityFile: join(base, 'id_test'),
+    remoteWorkDir: join(base, 'remote work'),
+    sshBin,
+    timeoutMs: 10_000,
+  })
+  return { sandbox, base }
+}
+
+// eslint-disable-next-line sonarjs/no-os-command-from-path -- whether bash is installed decides if the stand-in can run
+const hasBash = spawnSync('bash', ['--version'], { stdio: 'ignore' }).status === 0
+
+describe.skipIf(!hasSetsid || !hasBash)(
+  'SshSandbox remote wrapper where a group signal is refused',
+  () => {
+    it('the stand-in refuses a signal to the process group', () => {
+      const { base } = groupRefusingFixture()
+      const result = spawnSync(
+        join(base, 'fake-ssh-refusing'),
+        ['-o', 'BatchMode=yes', '--', 'host', `sh -c 'kill -TERM 0'`],
+        { encoding: 'utf8' },
+      )
+      expect(result.status).toBe(1)
+      expect(result.stderr).toContain('Operation not permitted')
+    })
+
+    it('still kills the command and its children when the timeout fires', async () => {
+      const { sandbox, base } = groupRefusingFixture()
+      const pidFile = join(base, 'pid')
+      const result = await sandbox.execute(
+        `exec >/dev/null 2>&1; sleep 60 & echo $! > '${pidFile}'; wait`,
+        {
+          timeoutMs: 1_000,
+        },
+      )
+      expect(result).toMatchObject({ timedOut: true, exitCode: 124 })
+      const pid = Number(readFileSync(pidFile, 'utf8').trim())
+      try {
+        await vi.waitFor(() => expect(alive(pid)).toBe(false), { timeout: 5_000, interval: 100 })
+      } finally {
+        // A failing run must not leave the sleep behind.
+        if (alive(pid)) process.kill(pid, 'SIGKILL')
+      }
+    }, 15_000)
+  },
+)

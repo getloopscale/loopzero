@@ -252,6 +252,52 @@ const { port, close } = await chat.listen(8787) // 127.0.0.1 unless you pass a h
 
 The token is never in the page. A person types it, or opens `http://host:port/#token=<token>`: a browser keeps what follows the `#` to itself, and the page stores it for the tab and clears the address bar. An error `reply` throws goes to `onError`; the browser gets a fixed sentence and never the error's text.
 
+## `operatorConsoleMethods` (`loopzero-host/operator-console`)
+
+The server side of an operator console. Give the methods to `createAdminRpc` beside your own, so
+every read and write of the console sits behind the admin RPC's bearer token.
+
+```ts
+import { createAdminRpc } from 'loopzero-host/admin-rpc'
+import { createLogTail, createUsageTally, operatorConsoleMethods } from 'loopzero-host/operator-console'
+
+const logs = createLogTail({ capacity: 1000 })
+const usage = createUsageTally()
+const rpc = createAdminRpc({
+  token: process.env.CONTROL_TOKEN,
+  methods: {
+    ...myMethods,
+    ...operatorConsoleMethods({ logs, usage, sessions: listStoredSessions, approvals: standingApprovals }),
+  },
+})
+logs.write(maskedLine) // mask secrets first: the tail keeps what it is given
+usage.record({ surface: 'webchat', model: 'openrouter/x', inputTokens: 10, outputTokens: 4, costUsd: 0.001 })
+```
+
+| Method | Params | Answer |
+|---|---|---|
+| `logs.tail` | `{ cursor?, limit? }` | `{ cursor, lines, truncated }`; pass `cursor` back to read only newer lines |
+| `sessions.usage` | none | `{ since, totals, bySurface, byModel }`, unpriced turns counted apart from the cost |
+| `sessions.list` | `{ limit? }` (1 to 1000, default 100) | `{ count, sessions: [{ id, modifiedAt }] }` |
+| `exec.approvals.get` | none | `{ approvals: [{ command, grantedAt, expiresAt? }] }` |
+| `exec.approvals.revoke` | `{ command }` | `{ command, revoked: true }`, or `NOT_FOUND` |
+
+| `sessions.patch` | `{ id, title?, archived?, thinking? }` | `{ session }`; titles and archive flags need `sessionLabels`, the level `sessionThinking` |
+| `exec.approvals.history` | `{ limit? }` | `{ count, decisions: [{ at, tool, command?, allowed, decidedBy, reason }] }` |
+| `config.get` | none | `{ file?, entries: [{ key, value?, secret, set, applies, channel? }] }`; a secret never carries `value` |
+| `config.set` | `{ key, value }` (`null` unsets) | refused for a secret, an unknown key or an entry whose `applies` is `restart` |
+| `secrets.list` | none | `{ secrets: [{ name, present }] }` |
+| `models.list`, `extensions.list`, `update.status`, `memory.status` | none | what the app's source returns |
+| `channels.login.code` | `{ channel }` | `{ channel, code: { text, issuedAt } \| null }` |
+
+`sessions.list` also takes `includeArchived` and hides archived sessions without it. Keep titles
+and archive flags with `openSessionLabels(file)` from `loopzero-host/sessions`, and write one
+setting of an instance config file with `config.setEntry(path, key, value)`, which keeps the
+file's other lines, comments and includes.
+
+A source left out leaves its methods out. Bad params answer `INVALID_REQUEST`. The names follow
+OpenClaw's Gateway methods; `logs.tail` reads memory, not a file, so its answer has no `file`.
+
 ## `createChannelAssistant` (`loopzero-host/channel-assistant`)
 
 Turns channels, an agent factory and an access policy into a running chat assistant. Needs the optional peer `loopzero-gateway`. The host does not import `loopzero-gateway-agent`: with owned sessions, pass `replyHandler` (or `handler`) yourself.
@@ -278,6 +324,25 @@ await assistant.close() // channels stop, then session agents are disposed; once
 ```
 
 Hook order is `preHooks`, access policy, `hooks`, `help`. An assistant with no access policy is refused; to serve everyone, say `access: { dm: 'open', owners: new Set(), isAuthenticated: () => false }`. `close()` stops the services, the channels, the sweeper, then the sessions.
+
+### Pairing per bot account (`loopzero-host/channel-access`)
+
+`openAccountPairingStore({ dir })` reads and writes `<dir>/pairing.json`, the same file `createFilePairingStore` from `loopzero-gateway` keeps. A sender in its `paired` list is admitted on every bot account; a pairing made through this store goes under `accounts.<account>` and admits the sender on that account only. Pass the store as `pairing` to `createChannelAccessHook`: it issues each code through `forAccount(account)`, so approving the code pairs the sender on the account the code was sent from.
+
+```ts
+const pairing = openAccountPairingStore({ dir: stateDir })
+await pairing.pair('slack', 'U123', 'work') // false when already paired there
+await pairing.unpair('slack', 'U123', 'work') // { removed, removedEvery }
+pairing.paired('slack', 'work') // { every: [...], own: [...] }
+```
+
+Removing a pairing on the default account also removes the entry admitted on every account. The file is written atomically with mode 0600. A file that cannot be read or parsed, or an account id that is not lowercase letters, digits and single underscores, fails with `PairingStoreError` (`unreadable`, `malformed`, `invalid_account`).
+
+### Sender names and trajectory files (`loopzero-host/chat-commands`)
+
+`platformUserLookupOf(platform, adapter)` returns a lookup for a sender's display name through the adapter's own client: Slack `users.info`, Discord `users.fetch` and Telegram `getChat`. Other platforms return `undefined`. `resolveSenderNames({ platform, senderIds, lookup, seen })` asks that lookup for each sender (at most `maxLookups`, 50 by default) and uses the names seen in messages when there is no lookup or a lookup fails. It never rejects, and `source` says whether the names came from the platform or from the messages seen.
+
+`exportConversationTrajectory` writes, beside `events.jsonl`, `artifacts.json` (the last turn's assistant texts, final prompt, tool metas and last tool error) and `prompts.json` (the system prompt and every submitted prompt), in the shape of OpenClaw's trajectory export. Both pass through `redact`, and `manifest.json` lists them under `supplementalFiles`.
 
 ## `applyOutboundProxy` and `validateProxy`
 

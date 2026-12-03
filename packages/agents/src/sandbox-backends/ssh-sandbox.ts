@@ -43,7 +43,7 @@ export const SSH_FAILURE_EXIT_CODE = 255
 const TIMEOUT_EXIT_CODE = 124
 
 /** Exit status `executeStreaming` reports when its `signal` aborted the command. */
-const ABORTED_EXIT_CODE = 130
+export const ABORTED_EXIT_CODE = 130
 
 /** Exit status the remote wrapper uses when the working directory cannot be entered. */
 export const REMOTE_WORKDIR_EXIT_CODE = 125
@@ -63,13 +63,19 @@ const REMOTE_ENTER_SCRIPT = `cd -- "$1" || { echo "loopzero-ssh: cannot enter th
  * channel closes (the local client was killed) the watcher signals the whole process group. The
  * watcher ignores TERM so it survives its own group signal long enough to send KILL. On a normal
  * exit the wrapper kills the watcher and exits with the command's status.
+ *
+ * Some sandboxes refuse a signal to a process group (`kill 0` fails with EPERM inside an OpenShell
+ * sandbox, observed with OpenShell 0.1.11). There the watcher reads the command's process tree from
+ * `/proc/<pid>/task/<pid>/children` and signals each process by id instead: TERM, then KILL to the
+ * same ids two seconds later. A process the command starts after that walk is not reached.
  */
 export const REMOTE_EXEC_SCRIPT = [
   REMOTE_ENTER_SCRIPT,
+  'tree() { echo "$1"; for c in $(cat "/proc/$1/task/$1/children" 2>/dev/null); do tree "$c"; done; }',
   'exec 3<&0',
   'sh -c "$2" </dev/null &',
   'cmd=$!',
-  "( trap '' TERM; while IFS= read -r _ <&3; do :; done; kill -TERM 0; sleep 2; kill -KILL 0 ) &",
+  '( trap \'\' TERM; while IFS= read -r _ <&3; do :; done; if kill -TERM 0 2>/dev/null; then sleep 2; kill -KILL 0; else t=$(tree "$cmd"); kill -TERM $t 2>/dev/null; sleep 2; kill -KILL $t 2>/dev/null; fi ) &',
   'watch=$!',
   'wait "$cmd"',
   'rc=$?',
@@ -245,13 +251,15 @@ function remoteEnterCommand(remoteWorkDir: string): string {
   return `sh -c ${shellEscapePosix(REMOTE_ENTER_SCRIPT)} loopzero-ssh ${shellEscapePosix(remoteWorkDir)}`
 }
 
-function remoteUploadCommand(remoteWorkDir: string, target: string): string {
+/** The remote command line that writes its stdin to `target`, creating the directory, from `remoteWorkDir`. */
+export function remoteUploadCommand(remoteWorkDir: string, target: string): string {
   return `sh -c ${shellEscapePosix(REMOTE_UPLOAD_SCRIPT)} loopzero-ssh ${shellEscapePosix(remoteWorkDir)} ${shellEscapePosix(target)}`
 }
 
-function clientEnv(): NodeJS.ProcessEnv {
+/** The local client's environment: `CLIENT_ENV_KEYS` plus `extraKeys`, each only when set. */
+export function clientEnv(extraKeys: readonly string[] = []): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {}
-  for (const key of CLIENT_ENV_KEYS) {
+  for (const key of [...CLIENT_ENV_KEYS, ...extraKeys]) {
     const value = process.env[key]
     if (value !== undefined) env[key] = value
   }
@@ -369,7 +377,7 @@ class CappedBuffer {
 }
 
 /** The protocol's exit code: 124 on timeout, 130 on abort, else the remote status (255 when ssh died without one). */
-function exitCodeOf(r: SshRunResult): number {
+export function exitCodeOf(r: SshRunResult): number {
   if (r.timedOut) return TIMEOUT_EXIT_CODE
   if (r.aborted) return ABORTED_EXIT_CODE
   return r.code ?? SSH_FAILURE_EXIT_CODE
@@ -478,17 +486,44 @@ export function runSsh(
   opts: SshRunOptions,
   spawnSsh: SshSpawn = spawn,
 ): Promise<SshRunResult> {
+  return runRemoteChannel(
+    { bin: target.sshBin ?? 'ssh', args: buildSshArgs(target, remoteCommand), env: clientEnv() },
+    opts,
+    spawnSsh,
+  )
+}
+
+/** One local client process that carries a remote command: its binary, argv and environment. */
+export interface RemoteChannelCommand {
+  readonly bin: string
+  readonly args: readonly string[]
+  readonly env: NodeJS.ProcessEnv
+}
+
+/**
+ * Runs one local client (`ssh`, or a CLI that opens an SSH channel itself, such as `crabbox exec`)
+ * with the semantics `SshSandbox` relies on: stdin stays open until `input` is written or the run
+ * ends, a timeout or `signal` kills the client, which closes the channel, and each stream is capped.
+ * A client that cannot be spawned rejects with `SandboxNotAvailableError` naming the binary.
+ */
+export function runRemoteChannel(
+  command: RemoteChannelCommand,
+  opts: SshRunOptions,
+  spawnClient: SshSpawn = spawn,
+): Promise<SshRunResult> {
   const max = opts.maxOutputBytes
-  const bin = target.sshBin ?? 'ssh'
+  const bin = command.bin
   return new Promise<SshRunResult>((resolve, reject) => {
     let child: ChildProcess
     try {
-      child = spawnSsh(bin, buildSshArgs(target, remoteCommand), {
+      child = spawnClient(bin, command.args, {
         stdio: ['pipe', 'pipe', 'pipe'],
-        env: clientEnv(),
+        env: command.env,
       })
     } catch (error) {
-      reject(new SandboxNotAvailableError(`ssh could not be started: ${(error as Error).message}`))
+      reject(
+        new SandboxNotAvailableError(`${bin} could not be started: ${(error as Error).message}`),
+      )
       return
     }
     const stdout = new CappedBuffer(max)
@@ -534,8 +569,8 @@ export function runSsh(
       reject(
         new SandboxNotAvailableError(
           error.code === 'ENOENT'
-            ? `ssh could not be started: ${bin} was not found on PATH`
-            : `ssh could not be started: ${error.message}`,
+            ? `${bin} could not be started: ${bin} was not found on PATH`
+            : `${bin} could not be started: ${error.message}`,
         ),
       )
     })

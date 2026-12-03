@@ -8,14 +8,25 @@ import { parseWidget } from '../src/canvas/widget-schema.js'
 import { WEBCHAT_API, webchatAgentOptions } from './agent-options.js'
 import {
   ArrowUp,
+  Bot,
   BrandMark,
   CalendarClock,
+  CircleArrowUp,
+  Coins,
+  Cpu,
+  Gauge,
+  History,
   Languages,
   Menu,
   MessageSquare,
   Moon,
   PanelLeft,
+  Puzzle,
   Radio,
+  ScrollText,
+  ShieldCheck,
+  SlidersHorizontal,
+  Smartphone,
   Square,
   SquarePen,
   Sun,
@@ -23,6 +34,8 @@ import {
 import { readLocale, writeLocale } from './locale-store.js'
 import { WEBCHAT_MESSAGES } from './messages.js'
 import { type Overview, useOverview } from './overview.js'
+import { isOperatorView, OperatorGate, OperatorPage, type OperatorView } from './operator-pages.js'
+import { readOperatorToken, writeOperatorToken } from './operator-rpc.js'
 import { Dot, PageHeader, Quiet, Row, Rows, Stats, Surface } from './surface.js'
 import { useTheme } from './theme.js'
 import { readToken, writeToken } from './token-store.js'
@@ -32,8 +45,25 @@ import { WidgetView } from './widget-view.js'
 
 type ThreadMessage = UseAgentReturn['thread'][number]
 
-/** What the main area shows: the conversation, or one page about the instance. */
-type View = 'chat' | 'channels' | 'schedules'
+/** What the main area shows: the conversation, one page about the instance, or an operator page (OC-153). */
+type View = 'chat' | 'channels' | 'schedules' | OperatorView
+
+/** The operator pages in the menu, in OpenClaw's Control UI order: each one's icon and label key. */
+const OPERATOR_PLACES: readonly { readonly view: OperatorView; readonly icon: ReactNode; readonly label: string }[] = [
+  { view: 'overview', icon: <Gauge />, label: 'nav.op.overview' },
+  { view: 'live-channels', icon: <Radio />, label: 'nav.op.channels' },
+  { view: 'agents', icon: <Bot />, label: 'nav.op.agents' },
+  { view: 'automations', icon: <CalendarClock />, label: 'nav.op.automations' },
+  { view: 'sessions', icon: <History />, label: 'nav.op.sessions' },
+  { view: 'usage', icon: <Coins />, label: 'nav.op.usage' },
+  { view: 'approvals', icon: <ShieldCheck />, label: 'nav.op.approvals' },
+  { view: 'devices', icon: <Smartphone />, label: 'nav.op.devices' },
+  { view: 'logs', icon: <ScrollText />, label: 'nav.op.logs' },
+  { view: 'config', icon: <SlidersHorizontal />, label: 'nav.op.config' },
+  { view: 'models', icon: <Cpu />, label: 'nav.op.models' },
+  { view: 'extensions', icon: <Puzzle />, label: 'nav.op.extensions' },
+  { view: 'system', icon: <CircleArrowUp />, label: 'nav.op.system' },
+]
 
 /** A message's text parts joined. */
 function textOf(message: ThreadMessage): string {
@@ -259,6 +289,18 @@ function Sidebar({
             onClick={() => onView('schedules')}
           />
         </nav>
+        <nav aria-label={t('nav.operator')}>
+          <h2 className="claw-group">{t('nav.operator')}</h2>
+          {OPERATOR_PLACES.map((place) => (
+            <Place
+              key={place.view}
+              icon={place.icon}
+              label={t(place.label)}
+              active={view === place.view}
+              onClick={() => onView(place.view)}
+            />
+          ))}
+        </nav>
         <nav aria-label={t('conversation.new')}>
           <h2 className="claw-group">{t('nav.conversations')}</h2>
           <Place
@@ -368,9 +410,13 @@ function TopBar({
       </div>
       {onChat ? null : (
         <ol className="claw-crumbs">
-          <li>{t('crumb.instance')}</li>
+          <li>{isOperatorView(view) ? t('crumb.operator') : t('crumb.instance')}</li>
           <li aria-current="page">
-            {view === 'channels' ? t('channels.title') : t('schedules.title')}
+            {isOperatorView(view)
+              ? t(OPERATOR_PLACES.find((place) => place.view === view)?.label ?? 'nav.operator')
+              : view === 'channels'
+                ? t('channels.title')
+                : t('schedules.title')}
           </li>
         </ol>
       )}
@@ -718,6 +764,15 @@ function isWide(): boolean {
 function Shell({ token }: { readonly token: string | undefined }) {
   const overview = useOverview(token)
   const [view, setView] = useState<View>('chat')
+  const [operatorToken, setOperatorToken] = useState(readOperatorToken)
+  const keepOperatorToken = (value: string | undefined): void => {
+    writeOperatorToken(value)
+    setOperatorToken(value)
+  }
+  const forgetOperatorToken = useCallback(() => {
+    writeOperatorToken(undefined)
+    setOperatorToken(undefined)
+  }, [])
   const [menu, setMenu] = useState(isWide)
   const [conversations, setConversations] = useState<Conversation[]>(() => [newConversation()])
   const [active, setActive] = useState(() => conversations[0]!.id)
@@ -727,8 +782,9 @@ function Shell({ token }: { readonly token: string | undefined }) {
     if (!isWide()) setMenu(false)
   }
   const show = (next: View): void => {
-    // A page of the instance needs the overview; without one the tab leads nowhere.
-    setView(next === 'chat' || overview !== undefined ? next : 'chat')
+    // A page of the instance needs the overview; without one the tab leads nowhere. An operator
+    // page reads the instance itself, behind the control token.
+    setView(next === 'chat' || isOperatorView(next) || overview !== undefined ? next : 'chat')
     settle()
   }
   const open = (id: string): void => {
@@ -785,7 +841,13 @@ function Shell({ token }: { readonly token: string | undefined }) {
           onView={show}
           onMenu={() => setMenu(true)}
         />
-        {view === 'channels' && overview !== undefined ? (
+        {isOperatorView(view) ? (
+          operatorToken === undefined ? (
+            <OperatorGate onToken={keepOperatorToken} />
+          ) : (
+            <OperatorPage view={view} token={operatorToken} onRefused={forgetOperatorToken} />
+          )
+        ) : view === 'channels' && overview !== undefined ? (
           <ChannelsPage overview={overview} />
         ) : view === 'schedules' && overview !== undefined ? (
           <SchedulesPage overview={overview} />

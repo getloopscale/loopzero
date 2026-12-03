@@ -1,9 +1,11 @@
 /**
  * `SshFilesystem`: a `FilesystemBackend` over the same SSH target an `SshSandbox` runs commands on,
  * so an agent's file tools (`read_file`, `write_file`, `edit_file`, `list_dir`) and its shell see one
- * workspace: the remote working directory.
+ * workspace: the remote working directory. Built on a {@link RemoteShellChannel} in place of a
+ * target, it reaches the working directory of an `OpenShellSandbox` or a `CrabboxSandbox` the same way.
  *
- * Every operation is one `ssh` invocation running a POSIX `sh` script on the remote host. Paths are
+ * Every operation is one `ssh` invocation (or one call of the channel) running a POSIX `sh` script
+ * on the remote host. Paths are
  * confined to the remote working directory twice. Locally, an absolute path, a NUL byte or a `..`
  * that climbs out is refused before anything is sent. Remotely, the deepest existing ancestor of the
  * target is resolved with `realpath`, so a symlink (dangling or not) that leads outside is refused
@@ -39,6 +41,7 @@ import {
 import type { FileStat, WriteFileOptions } from 'loopzero-sdk/filesystem'
 import { shellEscapePosix } from 'loopzero-sdk/sandbox'
 
+import type { RemoteShellChannel } from './remote-workspace.js'
 import { describeSshTarget, normalizeSshTarget, runSsh } from './ssh-sandbox.js'
 import type { SshRunResult, SshSpawn, SshTarget } from './ssh-sandbox.js'
 
@@ -83,18 +86,50 @@ export const REMOTE_FILESYSTEM_SCRIPT = [
   'esac',
 ].join('\n')
 
-/** Configuration for {@link SshFilesystem}. */
-export interface SshFilesystemConfig {
-  /** The same target the `SshSandbox` uses; `remoteWorkDir` is the boundary. */
-  readonly target: SshTarget
+/** Configuration for {@link SshFilesystem}: an SSH target, or the channel of a remote sandbox. */
+export type SshFilesystemConfig = SshFilesystemLimits &
+  (
+    | {
+        /** The same target the `SshSandbox` uses; `remoteWorkDir` is the boundary. */
+        readonly target: SshTarget
+        /** Replaces `child_process.spawn` (tests). */
+        readonly spawn?: SshSpawn
+      }
+    | {
+        /** The sandbox whose shell the tools share, such as an `OpenShellSandbox`; its `remoteWorkDir` is the boundary. */
+        readonly channel: RemoteShellChannel
+      }
+  )
+
+/** The limits every {@link SshFilesystemConfig} takes. */
+export interface SshFilesystemLimits {
   /** Every write throws `FilesystemReadOnlyError`. Default false. */
   readonly readOnly?: boolean
   /** Largest file `readFile` returns. Default 5 MiB. */
   readonly maxFileBytes?: number
   /** Deadline of one operation. Default 30 s. */
   readonly timeoutMs?: number
-  /** Replaces `child_process.spawn` (tests). */
-  readonly spawn?: SshSpawn
+}
+
+/** A word of letters, digits, `_` and `-` passes as it is (the operation, the byte limit); anything else is quoted. */
+function quoteUnlessPlain(word: string): string {
+  return /^[\w-]+$/.test(word) ? word : shellEscapePosix(word)
+}
+
+/** The channel of a plain SSH target: one `ssh` invocation per script. */
+function sshChannel(target: SshTarget, spawnSsh: SshSpawn | undefined): RemoteShellChannel {
+  return {
+    remoteWorkDir: target.remoteWorkDir,
+    describe: () => describeSshTarget(target),
+    runShellScript: (script, args, opts) =>
+      runSsh(
+        target,
+        ['sh -c', shellEscapePosix(script), 'loopzero-fs', ...args.map(quoteUnlessPlain)].join(' '),
+        // Every operation closes stdin: a read or a stat has nothing to send.
+        { ...opts, input: opts.input ?? Buffer.alloc(0) },
+        ...(spawnSsh === undefined ? [] : [spawnSsh]),
+      ),
+  }
 }
 
 interface CachedStat {
@@ -104,24 +139,25 @@ interface CachedStat {
 
 /** A `FilesystemBackend` whose files live in the remote working directory of an SSH target. */
 export class SshFilesystem extends FilesystemBackend {
-  private readonly target: ReturnType<typeof normalizeSshTarget>
+  private readonly channel: RemoteShellChannel
   private readonly maxFileBytes: number
   private readonly timeoutMs: number
-  private readonly spawnSsh: SshSpawn | undefined
   private readonly listed = new Map<string, CachedStat>()
 
   constructor(config: SshFilesystemConfig) {
-    const target = normalizeSshTarget(config.target)
-    super({ basePath: target.remoteWorkDir, readOnly: config.readOnly ?? false })
-    this.target = target
+    const channel =
+      'channel' in config
+        ? config.channel
+        : sshChannel(normalizeSshTarget(config.target), config.spawn)
+    super({ basePath: channel.remoteWorkDir, readOnly: config.readOnly ?? false })
+    this.channel = channel
     this.maxFileBytes = config.maxFileBytes ?? DEFAULT_MAX_FILE_BYTES
     this.timeoutMs = config.timeoutMs ?? DEFAULT_TIMEOUT_MS
-    this.spawnSsh = config.spawn
   }
 
-  /** `user@host:port:dir`. Carries no secret. */
+  /** `user@host:port:dir`, or the channel's own description. Carries no secret. */
   describe(): string {
-    return describeSshTarget(this.target)
+    return this.channel.describe()
   }
 
   async readFile(path: string): Promise<string> {
@@ -189,14 +225,14 @@ export class SshFilesystem extends FilesystemBackend {
       throw new FilesystemSecurityError(`path contains a NUL byte: ${JSON.stringify(path)}`)
     if (path.startsWith('/')) {
       throw new FilesystemSecurityError(
-        `absolute path refused; paths are relative to ${this.target.remoteWorkDir}: ${path}`,
+        `absolute path refused; paths are relative to ${this.channel.remoteWorkDir}: ${path}`,
       )
     }
     let rel = posix.normalize(path === '' ? '.' : path)
     while (rel.length > 1 && rel.endsWith('/')) rel = rel.slice(0, -1)
     if (rel === '..' || rel.startsWith('../')) {
       throw new FilesystemSecurityError(
-        `path escapes the remote working directory ${this.target.remoteWorkDir}: ${path}`,
+        `path escapes the remote working directory ${this.channel.remoteWorkDir}: ${path}`,
       )
     }
     return rel
@@ -209,27 +245,17 @@ export class SshFilesystem extends FilesystemBackend {
     maxBytes: number,
     input?: Buffer,
   ): Promise<SshRunResult> {
-    const command = [
-      'sh -c',
-      shellEscapePosix(REMOTE_FILESYSTEM_SCRIPT),
-      'loopzero-fs',
-      op,
-      shellEscapePosix(this.target.remoteWorkDir),
-      shellEscapePosix(rel),
-      String(maxBytes),
-    ].join(' ')
     let r: SshRunResult
     try {
-      r = await runSsh(
-        this.target,
-        command,
+      r = await this.channel.runShellScript(
+        REMOTE_FILESYSTEM_SCRIPT,
+        [op, this.channel.remoteWorkDir, rel, String(maxBytes)],
         {
           timeoutMs: this.timeoutMs,
           maxOutputBytes: Math.max(maxBytes, 4 * 1024 * 1024),
           // Every operation closes stdin: a read or a stat has nothing to send.
           input: input ?? Buffer.alloc(0),
         },
-        ...(this.spawnSsh === undefined ? [] : [this.spawnSsh]),
       )
     } catch (error) {
       throw new FilesystemError(path, error)

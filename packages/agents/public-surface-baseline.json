@@ -23447,7 +23447,7 @@
             "dist/agent-stream-events-<hash>.d.ts#ToolCallEvent": "type ToolCallEvent = {\n    type: 'tool_call';\n    callId: string;\n    toolName: string;\n    input: unknown;\n};",
             "dist/agent-stream-events-<hash>.d.ts#ToolResultEvent": "type ToolResultEvent = {\n    type: 'tool_result';\n    callId: string;\n    toolName: string;\n    output: string;\n    durationMs: number;\n    isError: boolean;\n    refusal?: ToolRefusal;\n};",
             "dist/control.d.ts#ConnectedWorker": "interface ConnectedWorker {\n    readonly name: string;\n    readonly deviceId: string;\n    readonly models: readonly string[];\n    readonly capacity: number;\n    readonly running: number;\n}",
-            "dist/control.d.ts#DevicePairing": "interface DevicePairing {\n    issueCode(): string;\n    request(code: string, name: string, credential: string, city?: string): PairingRequestResult;\n    pending(): readonly {\n        id: string;\n        name: string;\n        since: number;\n        city?: string;\n    }[];\n    approve(id: string): Promise<PairingApproval>;\n    deny(id: string): boolean;\n    revoke(name: string): Promise<boolean>;\n    revokeDevice(id: string): Promise<boolean>;\n    deviceIdFor(authorization: string | undefined): string | undefined;\n    deviceFor(authorization: string | undefined): {\n        readonly id: string;\n        readonly name: string;\n    } | undefined;\n    accepts(authorization: string | undefined): boolean;\n    onRevoke(listener: (id: string) => void): () => void;\n}",
+            "dist/control.d.ts#DevicePairing": "interface DevicePairing {\n    issueCode(): string;\n    request(code: string, name: string, credential: string, city?: string): PairingRequestResult;\n    pending(): readonly {\n        id: string;\n        name: string;\n        since: number;\n        city?: string;\n    }[];\n    approve(id: string): Promise<PairingApproval>;\n    deny(id: string): boolean;\n    paired(): readonly {\n        id: string;\n        name: string;\n        city?: string;\n    }[];\n    revoke(name: string): Promise<boolean>;\n    revokeDevice(id: string): Promise<boolean>;\n    deviceIdFor(authorization: string | undefined): string | undefined;\n    deviceFor(authorization: string | undefined): {\n        readonly id: string;\n        readonly name: string;\n    } | undefined;\n    accepts(authorization: string | undefined): boolean;\n    onRevoke(listener: (id: string) => void): () => void;\n}",
             "dist/control.d.ts#PairingApproval": "type PairingApproval = {\n    readonly ok: true;\n    readonly name: string;\n} | {\n    readonly ok: false;\n    readonly reason: 'unknown_request' | 'write_failed';\n};",
             "dist/control.d.ts#PairingRequestResult": "type PairingRequestResult = {\n    readonly ok: true;\n    readonly id: string;\n} | {\n    readonly ok: false;\n    readonly reason: 'unknown_or_expired' | 'bad_credential' | 'bad_name' | 'too_many_pending';\n};",
             "dist/control.d.ts#SocketOutcome": "type SocketOutcome = {\n    readonly ok: true;\n    readonly usage?: unknown;\n} | {\n    readonly ok: false;\n    readonly code: string;\n    readonly reason?: string;\n};",
@@ -23547,7 +23547,7 @@
         },
         "DevicePairing": {
           "tier": "stable",
-          "declaration": "interface DevicePairing {\n    issueCode(): string;\n    request(code: string, name: string, credential: string, city?: string): PairingRequestResult;\n    pending(): readonly {\n        id: string;\n        name: string;\n        since: number;\n        city?: string;\n    }[];\n    approve(id: string): Promise<PairingApproval>;\n    deny(id: string): boolean;\n    revoke(name: string): Promise<boolean>;\n    revokeDevice(id: string): Promise<boolean>;\n    deviceIdFor(authorization: string | undefined): string | undefined;\n    deviceFor(authorization: string | undefined): {\n        readonly id: string;\n        readonly name: string;\n    } | undefined;\n    accepts(authorization: string | undefined): boolean;\n    onRevoke(listener: (id: string) => void): () => void;\n}",
+          "declaration": "interface DevicePairing {\n    issueCode(): string;\n    request(code: string, name: string, credential: string, city?: string): PairingRequestResult;\n    pending(): readonly {\n        id: string;\n        name: string;\n        since: number;\n        city?: string;\n    }[];\n    approve(id: string): Promise<PairingApproval>;\n    deny(id: string): boolean;\n    paired(): readonly {\n        id: string;\n        name: string;\n        city?: string;\n    }[];\n    revoke(name: string): Promise<boolean>;\n    revokeDevice(id: string): Promise<boolean>;\n    deviceIdFor(authorization: string | undefined): string | undefined;\n    deviceFor(authorization: string | undefined): {\n        readonly id: string;\n        readonly name: string;\n    } | undefined;\n    accepts(authorization: string | undefined): boolean;\n    onRevoke(listener: (id: string) => void): () => void;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
@@ -24405,7 +24405,7 @@
             "dist/agent-stream-events-<hash>.d.ts#ToolResultEvent": "type ToolResultEvent = {\n    type: 'tool_result';\n    callId: string;\n    toolName: string;\n    output: string;\n    durationMs: number;\n    isError: boolean;\n    refusal?: ToolRefusal;\n};",
             "dist/control.d.ts#ConnectedWorker": "interface ConnectedWorker {\n    readonly name: string;\n    readonly deviceId: string;\n    readonly models: readonly string[];\n    readonly capacity: number;\n    readonly running: number;\n}",
             "dist/control.d.ts#ControlSocketOptions": "interface ControlSocketOptions {\n    path?: string;\n    authorize: (authorization: string | undefined) => boolean | SocketVerdict;\n    sessions?: SocketSessions;\n    runTurn?: (message: string, emit: (e: AgentStreamEvent) => void) => Promise<SocketOutcome>;\n    doneFields?: (usage: unknown) => Record<string, unknown>;\n    onTurnEnd?: (end: {\n        session?: string;\n        outcome: SocketOutcome;\n    }) => void;\n    devices?: Pick<DevicePairing, 'issueCode' | 'pending' | 'approve' | 'revokeDevice'>;\n    maxPayloadBytes?: number;\n    log?: (line: string) => void;\n    workers?: Pick<WorkerHub, 'link'>;\n}",
-            "dist/control.d.ts#DevicePairing": "interface DevicePairing {\n    issueCode(): string;\n    request(code: string, name: string, credential: string, city?: string): PairingRequestResult;\n    pending(): readonly {\n        id: string;\n        name: string;\n        since: number;\n        city?: string;\n    }[];\n    approve(id: string): Promise<PairingApproval>;\n    deny(id: string): boolean;\n    revoke(name: string): Promise<boolean>;\n    revokeDevice(id: string): Promise<boolean>;\n    deviceIdFor(authorization: string | undefined): string | undefined;\n    deviceFor(authorization: string | undefined): {\n        readonly id: string;\n        readonly name: string;\n    } | undefined;\n    accepts(authorization: string | undefined): boolean;\n    onRevoke(listener: (id: string) => void): () => void;\n}",
+            "dist/control.d.ts#DevicePairing": "interface DevicePairing {\n    issueCode(): string;\n    request(code: string, name: string, credential: string, city?: string): PairingRequestResult;\n    pending(): readonly {\n        id: string;\n        name: string;\n        since: number;\n        city?: string;\n    }[];\n    approve(id: string): Promise<PairingApproval>;\n    deny(id: string): boolean;\n    paired(): readonly {\n        id: string;\n        name: string;\n        city?: string;\n    }[];\n    revoke(name: string): Promise<boolean>;\n    revokeDevice(id: string): Promise<boolean>;\n    deviceIdFor(authorization: string | undefined): string | undefined;\n    deviceFor(authorization: string | undefined): {\n        readonly id: string;\n        readonly name: string;\n    } | undefined;\n    accepts(authorization: string | undefined): boolean;\n    onRevoke(listener: (id: string) => void): () => void;\n}",
             "dist/control.d.ts#PairingApproval": "type PairingApproval = {\n    readonly ok: true;\n    readonly name: string;\n} | {\n    readonly ok: false;\n    readonly reason: 'unknown_request' | 'write_failed';\n};",
             "dist/control.d.ts#PairingRequestResult": "type PairingRequestResult = {\n    readonly ok: true;\n    readonly id: string;\n} | {\n    readonly ok: false;\n    readonly reason: 'unknown_or_expired' | 'bad_credential' | 'bad_name' | 'too_many_pending';\n};",
             "dist/control.d.ts#SocketOutcome": "type SocketOutcome = {\n    readonly ok: true;\n    readonly usage?: unknown;\n} | {\n    readonly ok: false;\n    readonly code: string;\n    readonly reason?: string;\n};",
@@ -24561,7 +24561,7 @@
             "dist/control.d.ts#PairingRequestResult"
           ],
           "internals": {
-            "dist/control.d.ts#DevicePairing": "interface DevicePairing {\n    issueCode(): string;\n    request(code: string, name: string, credential: string, city?: string): PairingRequestResult;\n    pending(): readonly {\n        id: string;\n        name: string;\n        since: number;\n        city?: string;\n    }[];\n    approve(id: string): Promise<PairingApproval>;\n    deny(id: string): boolean;\n    revoke(name: string): Promise<boolean>;\n    revokeDevice(id: string): Promise<boolean>;\n    deviceIdFor(authorization: string | undefined): string | undefined;\n    deviceFor(authorization: string | undefined): {\n        readonly id: string;\n        readonly name: string;\n    } | undefined;\n    accepts(authorization: string | undefined): boolean;\n    onRevoke(listener: (id: string) => void): () => void;\n}",
+            "dist/control.d.ts#DevicePairing": "interface DevicePairing {\n    issueCode(): string;\n    request(code: string, name: string, credential: string, city?: string): PairingRequestResult;\n    pending(): readonly {\n        id: string;\n        name: string;\n        since: number;\n        city?: string;\n    }[];\n    approve(id: string): Promise<PairingApproval>;\n    deny(id: string): boolean;\n    paired(): readonly {\n        id: string;\n        name: string;\n        city?: string;\n    }[];\n    revoke(name: string): Promise<boolean>;\n    revokeDevice(id: string): Promise<boolean>;\n    deviceIdFor(authorization: string | undefined): string | undefined;\n    deviceFor(authorization: string | undefined): {\n        readonly id: string;\n        readonly name: string;\n    } | undefined;\n    accepts(authorization: string | undefined): boolean;\n    onRevoke(listener: (id: string) => void): () => void;\n}",
             "dist/control.d.ts#DevicePairingOptions": "interface DevicePairingOptions {\n    dir: string;\n    codeTtlMs?: number;\n    maxPending?: number;\n    minCredentialLength?: number;\n    now?: () => number;\n    report?: (line: string) => void;\n}",
             "dist/control.d.ts#PairingApproval": "type PairingApproval = {\n    readonly ok: true;\n    readonly name: string;\n} | {\n    readonly ok: false;\n    readonly reason: 'unknown_request' | 'write_failed';\n};",
             "dist/control.d.ts#PairingRequestResult": "type PairingRequestResult = {\n    readonly ok: true;\n    readonly id: string;\n} | {\n    readonly ok: false;\n    readonly reason: 'unknown_or_expired' | 'bad_credential' | 'bad_name' | 'too_many_pending';\n};"
@@ -24781,7 +24781,7 @@
             "dist/control.d.ts#STATUS"
           ],
           "internals": {
-            "dist/control.d.ts#DevicePairing": "interface DevicePairing {\n    issueCode(): string;\n    request(code: string, name: string, credential: string, city?: string): PairingRequestResult;\n    pending(): readonly {\n        id: string;\n        name: string;\n        since: number;\n        city?: string;\n    }[];\n    approve(id: string): Promise<PairingApproval>;\n    deny(id: string): boolean;\n    revoke(name: string): Promise<boolean>;\n    revokeDevice(id: string): Promise<boolean>;\n    deviceIdFor(authorization: string | undefined): string | undefined;\n    deviceFor(authorization: string | undefined): {\n        readonly id: string;\n        readonly name: string;\n    } | undefined;\n    accepts(authorization: string | undefined): boolean;\n    onRevoke(listener: (id: string) => void): () => void;\n}",
+            "dist/control.d.ts#DevicePairing": "interface DevicePairing {\n    issueCode(): string;\n    request(code: string, name: string, credential: string, city?: string): PairingRequestResult;\n    pending(): readonly {\n        id: string;\n        name: string;\n        since: number;\n        city?: string;\n    }[];\n    approve(id: string): Promise<PairingApproval>;\n    deny(id: string): boolean;\n    paired(): readonly {\n        id: string;\n        name: string;\n        city?: string;\n    }[];\n    revoke(name: string): Promise<boolean>;\n    revokeDevice(id: string): Promise<boolean>;\n    deviceIdFor(authorization: string | undefined): string | undefined;\n    deviceFor(authorization: string | undefined): {\n        readonly id: string;\n        readonly name: string;\n    } | undefined;\n    accepts(authorization: string | undefined): boolean;\n    onRevoke(listener: (id: string) => void): () => void;\n}",
             "dist/control.d.ts#PairingApproval": "type PairingApproval = {\n    readonly ok: true;\n    readonly name: string;\n} | {\n    readonly ok: false;\n    readonly reason: 'unknown_request' | 'write_failed';\n};",
             "dist/control.d.ts#PairingRequestResult": "type PairingRequestResult = {\n    readonly ok: true;\n    readonly id: string;\n} | {\n    readonly ok: false;\n    readonly reason: 'unknown_or_expired' | 'bad_credential' | 'bad_name' | 'too_many_pending';\n};",
             "dist/control.d.ts#STATUS": "STATUS: {\n    readonly unknown_or_expired: 401;\n    readonly too_many_pending: 429;\n    readonly bad_credential: 400;\n    readonly bad_name: 400;\n}"
@@ -27524,7 +27524,7 @@
             "dist/job-store-<hash>.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    setNextRunAt?(id: string, at: number): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
             "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}"
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    paused?: boolean;\n    createdAt: number;\n}"
           }
         },
         "createPostgresApprovalLedger": {
@@ -27569,7 +27569,7 @@
             "dist/job-store-<hash>.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    setNextRunAt?(id: string, at: number): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
             "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    paused?: boolean;\n    createdAt: number;\n}",
             "dist/postgres-job-store-<hash>.d.ts#PostgresClient": "interface PostgresClient extends PostgresQueryable {\n    release(error?: Error | boolean): void;\n}",
             "dist/postgres-job-store-<hash>.d.ts#PostgresPool": "interface PostgresPool extends PostgresQueryable {\n    connect(): Promise<PostgresClient>;\n    end?(): Promise<void>;\n}",
             "dist/postgres-job-store-<hash>.d.ts#PostgresQueryable": "interface PostgresQueryable {\n    query<R = Record<string, unknown>>(sql: string, params?: readonly unknown[]): Promise<{\n        rows: R[];\n    }>;\n}"
@@ -28730,9 +28730,143 @@
           "references": [],
           "internals": {}
         },
+        "CRABBOX_LEASE_ID_PATTERN": {
+          "tier": "stable",
+          "declaration": "CRABBOX_LEASE_ID_PATTERN: RegExp",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "CRABBOX_SANDBOX_SLUG": {
+          "tier": "stable",
+          "declaration": "CRABBOX_SANDBOX_SLUG = \"loopzero-sandbox\"",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "ChildProcess": {
           "tier": "stable",
           "declaration": "",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "CrabboxCapability": {
+          "tier": "stable",
+          "declaration": "interface CrabboxCapability {\n    readonly provider?: string;\n    readonly execution: boolean;\n    readonly currentRepoStop: boolean;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "CrabboxCommandError": {
+          "tier": "stable",
+          "declaration": "declare class CrabboxCommandError extends LoopZeroAgentError {\n    readonly name = \"CrabboxCommandError\";\n    readonly code: \"sandbox_crabbox_error\";\n    readonly subcommand: string;\n    readonly exitCode: number | null;\n    readonly stderr: string;\n    constructor(subcommand: string, exitCode: number | null, stderr: string, timedOut?: boolean);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "CrabboxLeaseRetiredError": {
+          "tier": "stable",
+          "declaration": "declare class CrabboxLeaseRetiredError extends LoopZeroAgentError {\n    readonly name = \"CrabboxLeaseRetiredError\";\n    readonly code: \"sandbox_crabbox_lease_retired\";\n    readonly leaseId: string;\n    constructor(leaseId: string);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "CrabboxLeaseState": {
+          "tier": "stable",
+          "declaration": "interface CrabboxLeaseState {\n    readonly state: string;\n    readonly ready: boolean;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "CrabboxProbe": {
+          "tier": "stable",
+          "declaration": "type CrabboxProbe = {\n    readonly ok: true;\n    readonly capability: CrabboxCapability;\n} | {\n    readonly ok: false;\n    readonly reason: string;\n};",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/sandbox-backends.d.ts#CrabboxCapability"],
+          "internals": {
+            "dist/sandbox-backends.d.ts#CrabboxCapability": "interface CrabboxCapability {\n    readonly provider?: string;\n    readonly execution: boolean;\n    readonly currentRepoStop: boolean;\n}"
+          }
+        },
+        "CrabboxProbeSpawn": {
+          "tier": "stable",
+          "declaration": "type CrabboxProbeSpawn = (bin: string, args: readonly string[], cwd: string) => {\n    readonly status: number | null;\n    readonly stdout: string;\n    readonly stderr: string;\n    readonly error?: Error;\n};",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "CrabboxSandbox": {
+          "tier": "stable",
+          "declaration": "declare class CrabboxSandbox extends SandboxBackend implements RemoteShellChannel {\n    readonly networkPolicy: SandboxNetworkPolicy;\n    private readonly target;\n    private readonly spawnClient;\n    private ready;\n    readonly remoteWorkDir: string;\n    private readonly seedFrom;\n    constructor(config: CrabboxSandboxConfig);\n    runShellScript(script: string, args: readonly string[], opts: RemoteShellRunOptions): Promise<SshRunResult>;\n    describe(): string;\n    ensureReady(): Promise<void>;\n    execute(command: string, opts?: {\n        timeoutMs?: number;\n    }): Promise<ExecuteResult>;\n    executeStreaming(command: string, opts?: {\n        timeoutMs?: number;\n        onStdoutLine?: (line: string) => void;\n        signal?: AbortSignal;\n    }): Promise<ExecuteResult>;\n    uploadFile(path: string, content: string | Buffer): Promise<void>;\n    remove(): Promise<void>;\n    private provision;\n    private scriptOnBox;\n    private inspect;\n    private exec;\n    private crabbox;\n    private timeoutOf;\n    private toResult;\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#CrabboxSandboxConfig",
+            "dist/sandbox-backends.d.ts#CrabboxTarget",
+            "dist/sandbox-backends.d.ts#RemoteShellChannel",
+            "dist/sandbox-backends.d.ts#RemoteShellRunOptions",
+            "dist/sandbox-backends.d.ts#SshRunResult",
+            "dist/sandbox-backends.d.ts#SshSpawn"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#CrabboxSandboxConfig": "interface CrabboxSandboxConfig extends CrabboxTarget, Omit<SandboxConfig, 'workDir' | 'env'> {\n    readonly spawn?: SshSpawn;\n    readonly seedFrom?: string;\n}",
+            "dist/sandbox-backends.d.ts#CrabboxTarget": "interface CrabboxTarget {\n    readonly leaseId: string;\n    readonly repoDir: string;\n    readonly crabboxBin?: string;\n    readonly provider?: string;\n    readonly machineClass?: string;\n    readonly ttl?: string;\n    readonly idleTimeout?: string;\n    readonly remoteWorkDir?: string;\n}",
+            "dist/sandbox-backends.d.ts#RemoteShellChannel": "interface RemoteShellChannel {\n    readonly remoteWorkDir: string;\n    describe(): string;\n    runShellScript(script: string, args: readonly string[], opts: RemoteShellRunOptions): Promise<SshRunResult>;\n}",
+            "dist/sandbox-backends.d.ts#RemoteShellRunOptions": "interface RemoteShellRunOptions {\n    readonly timeoutMs: number;\n    readonly maxOutputBytes: number;\n    readonly input?: string | Buffer;\n}",
+            "dist/sandbox-backends.d.ts#SshRunResult": "interface SshRunResult {\n    readonly stdout: string;\n    readonly stdoutBytes: Buffer;\n    readonly stderr: string;\n    readonly code: number | null;\n    readonly timedOut: boolean;\n    readonly aborted: boolean;\n}",
+            "dist/sandbox-backends.d.ts#SshSpawn": "type SshSpawn = (command: string, args: readonly string[], options: SpawnOptions) => ChildProcess;"
+          }
+        },
+        "CrabboxSandboxConfig": {
+          "tier": "stable",
+          "declaration": "interface CrabboxSandboxConfig extends CrabboxTarget, Omit<SandboxConfig, 'workDir' | 'env'> {\n    readonly spawn?: SshSpawn;\n    readonly seedFrom?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#CrabboxTarget",
+            "dist/sandbox-backends.d.ts#SshSpawn"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#CrabboxTarget": "interface CrabboxTarget {\n    readonly leaseId: string;\n    readonly repoDir: string;\n    readonly crabboxBin?: string;\n    readonly provider?: string;\n    readonly machineClass?: string;\n    readonly ttl?: string;\n    readonly idleTimeout?: string;\n    readonly remoteWorkDir?: string;\n}",
+            "dist/sandbox-backends.d.ts#SshSpawn": "type SshSpawn = (command: string, args: readonly string[], options: SpawnOptions) => ChildProcess;"
+          }
+        },
+        "CrabboxTarget": {
+          "tier": "stable",
+          "declaration": "interface CrabboxTarget {\n    readonly leaseId: string;\n    readonly repoDir: string;\n    readonly crabboxBin?: string;\n    readonly provider?: string;\n    readonly machineClass?: string;\n    readonly ttl?: string;\n    readonly idleTimeout?: string;\n    readonly remoteWorkDir?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DEFAULT_CRABBOX_REMOTE_DIR": {
+          "tier": "stable",
+          "declaration": "DEFAULT_CRABBOX_REMOTE_DIR = \"/workspace/loopzero\"",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DEFAULT_MAX_SEED_BYTES": {
+          "tier": "stable",
+          "declaration": "DEFAULT_MAX_SEED_BYTES: number",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DEFAULT_OPENSHELL_REMOTE_DIR": {
+          "tier": "stable",
+          "declaration": "DEFAULT_OPENSHELL_REMOTE_DIR = \"/sandbox\"",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -28784,7 +28918,7 @@
           ],
           "internals": {
             "dist/sandbox-backends.d.ts#ProtectedSandboxPath": "interface ProtectedSandboxPath {\n    readonly path: string;\n    readonly setting: string;\n}",
-            "dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS": "SANDBOX_BACKEND_KINDS: readonly [\n    \"bwrap\",\n    \"docker\",\n    \"podman\",\n    \"ssh\"\n]",
+            "dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS": "SANDBOX_BACKEND_KINDS: readonly [\n    \"bwrap\",\n    \"docker\",\n    \"podman\",\n    \"ssh\",\n    \"openshell\",\n    \"crabbox\",\n    \"mxc\"\n]",
             "dist/sandbox-backends.d.ts#SandboxBackendKind": "type SandboxBackendKind = (typeof SANDBOX_BACKEND_KINDS)[number];",
             "dist/sandbox-backends.d.ts#SandboxSettingNames": "interface SandboxSettingNames {\n    readonly mode: string;\n    readonly sessions: string;\n    readonly backend: string;\n    readonly hostTools: string;\n    readonly ssh: SshTargetSettingNames;\n}",
             "dist/sandbox-backends.d.ts#SshTargetSettingNames": "interface SshTargetSettingNames {\n    readonly host: string;\n    readonly user: string;\n    readonly port: string;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile: string;\n}"
@@ -28822,6 +28956,80 @@
           "references": [],
           "internals": {}
         },
+        "MXC_ISOLATION_TIERS": {
+          "tier": "stable",
+          "declaration": "MXC_ISOLATION_TIERS: readonly [\n    \"base-container\",\n    \"appcontainer-bfs\",\n    \"appcontainer-dacl\"\n]",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "MXC_SCHEMA_VERSION": {
+          "tier": "stable",
+          "declaration": "MXC_SCHEMA_VERSION = \"0.7.0-alpha\"",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "MxcContainerRequest": {
+          "tier": "stable",
+          "declaration": "interface MxcContainerRequest {\n    readonly version: string;\n    readonly containerId: string;\n    readonly containment: 'process' | 'processcontainer';\n    readonly lifecycle: {\n        readonly destroyOnExit: true;\n        readonly preservePolicy: false;\n    };\n    readonly process: {\n        readonly commandLine: string;\n        readonly cwd: string;\n        readonly env: readonly string[];\n        readonly timeout: number;\n    };\n    readonly filesystem: {\n        readonly readonlyPaths: readonly string[];\n        readonly readwritePaths: readonly string[];\n    };\n    readonly ui: {\n        readonly disable: true;\n        readonly clipboard: 'none';\n        readonly injection: false;\n    };\n    readonly network: {\n        readonly defaultPolicy: 'allow' | 'block';\n        readonly enforcementMode: 'capabilities';\n    };\n    readonly processContainer: {\n        readonly leastPrivilege: true;\n        readonly capabilities: readonly string[];\n        readonly ui: {\n            readonly isolation: 'container';\n            readonly desktopSystemControl: false;\n            readonly systemSettings: 'none';\n            readonly ime: false;\n        };\n    };\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "MxcProbe": {
+          "tier": "stable",
+          "declaration": "type MxcProbe = {\n    readonly ok: true;\n    readonly tier: string;\n    readonly warnings: readonly string[];\n} | {\n    readonly ok: false;\n    readonly reason: string;\n};",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "MxcProbeSpawn": {
+          "tier": "stable",
+          "declaration": "type MxcProbeSpawn = (bin: string, args: readonly string[]) => {\n    readonly status: number | null;\n    readonly stdout: string;\n    readonly stderr: string;\n    readonly error?: Error;\n};",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "MxcRequestInput": {
+          "tier": "stable",
+          "declaration": "interface MxcRequestInput {\n    readonly containerId: string;\n    readonly commandLine: string;\n    readonly cwd: string;\n    readonly env: readonly string[];\n    readonly timeoutMs: number;\n    readonly readonlyPaths: readonly string[];\n    readonly readwritePaths: readonly string[];\n    readonly network: 'none' | 'default';\n    readonly containment?: 'process' | 'processcontainer';\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "MxcSandbox": {
+          "tier": "stable",
+          "declaration": "declare class MxcSandbox extends SandboxBackend {\n    readonly networkPolicy: SandboxNetworkPolicy;\n    private readonly settings;\n    constructor(config: MxcSandboxConfig);\n    describe(): string;\n    buildRequest(command: string, sandboxTempDir: string, timeoutMs: number): MxcContainerRequest;\n    execute(command: string, opts?: {\n        timeoutMs?: number;\n    }): Promise<ExecuteResult>;\n    executeStreaming(command: string, opts?: {\n        timeoutMs?: number;\n        onStdoutLine?: (line: string) => void;\n        signal?: AbortSignal;\n    }): Promise<ExecuteResult>;\n    uploadFile(path: string, content: string | Buffer): Promise<void>;\n    private writeUpload;\n    private run;\n    private timeoutOf;\n    private toResult;\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#MxcContainerRequest",
+            "dist/sandbox-backends.d.ts#MxcSandboxConfig",
+            "dist/sandbox-backends.d.ts#SshSpawn"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#MxcContainerRequest": "interface MxcContainerRequest {\n    readonly version: string;\n    readonly containerId: string;\n    readonly containment: 'process' | 'processcontainer';\n    readonly lifecycle: {\n        readonly destroyOnExit: true;\n        readonly preservePolicy: false;\n    };\n    readonly process: {\n        readonly commandLine: string;\n        readonly cwd: string;\n        readonly env: readonly string[];\n        readonly timeout: number;\n    };\n    readonly filesystem: {\n        readonly readonlyPaths: readonly string[];\n        readonly readwritePaths: readonly string[];\n    };\n    readonly ui: {\n        readonly disable: true;\n        readonly clipboard: 'none';\n        readonly injection: false;\n    };\n    readonly network: {\n        readonly defaultPolicy: 'allow' | 'block';\n        readonly enforcementMode: 'capabilities';\n    };\n    readonly processContainer: {\n        readonly leastPrivilege: true;\n        readonly capabilities: readonly string[];\n        readonly ui: {\n            readonly isolation: 'container';\n            readonly desktopSystemControl: false;\n            readonly systemSettings: 'none';\n            readonly ime: false;\n        };\n    };\n}",
+            "dist/sandbox-backends.d.ts#MxcSandboxConfig": "interface MxcSandboxConfig extends Omit<SandboxConfig, 'workDir' | 'env'> {\n    readonly executorPath: string;\n    readonly workDir: string;\n    readonly readOnlyWorkspace?: boolean;\n    readonly network?: 'none' | 'default';\n    readonly containment?: 'process' | 'processcontainer';\n    readonly additionalReadonlyPaths?: readonly string[];\n    readonly additionalReadwritePaths?: readonly string[];\n    readonly processEnv?: Readonly<Record<string, string>>;\n    readonly tempRoot?: string;\n    readonly hostEnv?: NodeJS.ProcessEnv;\n    readonly platform?: NodeJS.Platform;\n    readonly spawn?: SshSpawn;\n}",
+            "dist/sandbox-backends.d.ts#SshSpawn": "type SshSpawn = (command: string, args: readonly string[], options: SpawnOptions) => ChildProcess;"
+          }
+        },
+        "MxcSandboxConfig": {
+          "tier": "stable",
+          "declaration": "interface MxcSandboxConfig extends Omit<SandboxConfig, 'workDir' | 'env'> {\n    readonly executorPath: string;\n    readonly workDir: string;\n    readonly readOnlyWorkspace?: boolean;\n    readonly network?: 'none' | 'default';\n    readonly containment?: 'process' | 'processcontainer';\n    readonly additionalReadonlyPaths?: readonly string[];\n    readonly additionalReadwritePaths?: readonly string[];\n    readonly processEnv?: Readonly<Record<string, string>>;\n    readonly tempRoot?: string;\n    readonly hostEnv?: NodeJS.ProcessEnv;\n    readonly platform?: NodeJS.Platform;\n    readonly spawn?: SshSpawn;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/sandbox-backends.d.ts#SshSpawn"],
+          "internals": {
+            "dist/sandbox-backends.d.ts#SshSpawn": "type SshSpawn = (command: string, args: readonly string[], options: SpawnOptions) => ChildProcess;"
+          }
+        },
         "ObserverTicketCheck": {
           "tier": "stable",
           "declaration": "type ObserverTicketCheck = 'ok' | 'unknown' | 'expired' | 'spent';",
@@ -28847,6 +29055,74 @@
         "ObserverTicketsOptions": {
           "tier": "stable",
           "declaration": "interface ObserverTicketsOptions {\n    readonly ttlMs?: number;\n    readonly maxOutstanding?: number;\n    readonly now?: () => number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "OpenShellCommandError": {
+          "tier": "stable",
+          "declaration": "declare class OpenShellCommandError extends LoopZeroAgentError {\n    readonly name = \"OpenShellCommandError\";\n    readonly code: \"sandbox_openshell_error\";\n    readonly subcommand: string;\n    readonly exitCode: number | null;\n    readonly stderr: string;\n    constructor(subcommand: string, exitCode: number | null, stderr: string, timedOut?: boolean);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "OpenShellProbe": {
+          "tier": "stable",
+          "declaration": "type OpenShellProbe = {\n    readonly ok: true;\n    readonly version: string;\n} | {\n    readonly ok: false;\n    readonly reason: string;\n};",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "OpenShellProbeSpawn": {
+          "tier": "stable",
+          "declaration": "type OpenShellProbeSpawn = (bin: string, args: readonly string[]) => {\n    readonly status: number | null;\n    readonly stdout: string;\n    readonly stderr: string;\n    readonly error?: Error;\n};",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "OpenShellSandbox": {
+          "tier": "stable",
+          "declaration": "declare class OpenShellSandbox extends SandboxBackend implements RemoteShellChannel {\n    readonly networkPolicy: SandboxNetworkPolicy;\n    private readonly target;\n    private readonly spawnClient;\n    private ready;\n    readonly remoteWorkDir: string;\n    private readonly seedFrom;\n    constructor(config: OpenShellSandboxConfig);\n    runShellScript(script: string, args: readonly string[], opts: RemoteShellRunOptions): Promise<SshRunResult>;\n    describe(): string;\n    ensureReady(): Promise<void>;\n    execute(command: string, opts?: {\n        timeoutMs?: number;\n    }): Promise<ExecuteResult>;\n    executeStreaming(command: string, opts?: {\n        timeoutMs?: number;\n        onStdoutLine?: (line: string) => void;\n        signal?: AbortSignal;\n    }): Promise<ExecuteResult>;\n    uploadFile(path: string, content: string | Buffer): Promise<void>;\n    remove(): Promise<void>;\n    dispose(): Promise<void>;\n    private prepared;\n    private prepare;\n    private scriptOver;\n    private waitUntilReady;\n    private cli;\n    private runSsh;\n    private timeoutOf;\n    private toResult;\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#OpenShellSandboxConfig",
+            "dist/sandbox-backends.d.ts#OpenShellTarget",
+            "dist/sandbox-backends.d.ts#RemoteShellChannel",
+            "dist/sandbox-backends.d.ts#RemoteShellRunOptions",
+            "dist/sandbox-backends.d.ts#SshRunResult",
+            "dist/sandbox-backends.d.ts#SshSpawn"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#OpenShellSandboxConfig": "interface OpenShellSandboxConfig extends OpenShellTarget, Omit<SandboxConfig, 'workDir' | 'env'> {\n    readonly spawn?: SshSpawn;\n    readonly seedFrom?: string;\n}",
+            "dist/sandbox-backends.d.ts#OpenShellTarget": "interface OpenShellTarget {\n    readonly sandboxName: string;\n    readonly openshellBin?: string;\n    readonly gateway?: string;\n    readonly gatewayEndpoint?: string;\n    readonly workspace?: string;\n    readonly from?: string;\n    readonly policy?: string;\n    readonly providers?: readonly string[];\n    readonly gpu?: boolean;\n    readonly autoProviders?: boolean;\n    readonly remoteWorkDir?: string;\n    readonly cliTimeoutMs?: number;\n    readonly readyTimeoutMs?: number;\n    readonly sshBin?: string;\n}",
+            "dist/sandbox-backends.d.ts#RemoteShellChannel": "interface RemoteShellChannel {\n    readonly remoteWorkDir: string;\n    describe(): string;\n    runShellScript(script: string, args: readonly string[], opts: RemoteShellRunOptions): Promise<SshRunResult>;\n}",
+            "dist/sandbox-backends.d.ts#RemoteShellRunOptions": "interface RemoteShellRunOptions {\n    readonly timeoutMs: number;\n    readonly maxOutputBytes: number;\n    readonly input?: string | Buffer;\n}",
+            "dist/sandbox-backends.d.ts#SshRunResult": "interface SshRunResult {\n    readonly stdout: string;\n    readonly stdoutBytes: Buffer;\n    readonly stderr: string;\n    readonly code: number | null;\n    readonly timedOut: boolean;\n    readonly aborted: boolean;\n}",
+            "dist/sandbox-backends.d.ts#SshSpawn": "type SshSpawn = (command: string, args: readonly string[], options: SpawnOptions) => ChildProcess;"
+          }
+        },
+        "OpenShellSandboxConfig": {
+          "tier": "stable",
+          "declaration": "interface OpenShellSandboxConfig extends OpenShellTarget, Omit<SandboxConfig, 'workDir' | 'env'> {\n    readonly spawn?: SshSpawn;\n    readonly seedFrom?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#OpenShellTarget",
+            "dist/sandbox-backends.d.ts#SshSpawn"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#OpenShellTarget": "interface OpenShellTarget {\n    readonly sandboxName: string;\n    readonly openshellBin?: string;\n    readonly gateway?: string;\n    readonly gatewayEndpoint?: string;\n    readonly workspace?: string;\n    readonly from?: string;\n    readonly policy?: string;\n    readonly providers?: readonly string[];\n    readonly gpu?: boolean;\n    readonly autoProviders?: boolean;\n    readonly remoteWorkDir?: string;\n    readonly cliTimeoutMs?: number;\n    readonly readyTimeoutMs?: number;\n    readonly sshBin?: string;\n}",
+            "dist/sandbox-backends.d.ts#SshSpawn": "type SshSpawn = (command: string, args: readonly string[], options: SpawnOptions) => ChildProcess;"
+          }
+        },
+        "OpenShellTarget": {
+          "tier": "stable",
+          "declaration": "interface OpenShellTarget {\n    readonly sandboxName: string;\n    readonly openshellBin?: string;\n    readonly gateway?: string;\n    readonly gatewayEndpoint?: string;\n    readonly workspace?: string;\n    readonly from?: string;\n    readonly policy?: string;\n    readonly providers?: readonly string[];\n    readonly gpu?: boolean;\n    readonly autoProviders?: boolean;\n    readonly remoteWorkDir?: string;\n    readonly cliTimeoutMs?: number;\n    readonly readyTimeoutMs?: number;\n    readonly sshBin?: string;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -28928,6 +29204,14 @@
           "references": [],
           "internals": {}
         },
+        "REMOTE_SEED_MARKER": {
+          "tier": "stable",
+          "declaration": "REMOTE_SEED_MARKER = \".loopzero-seeding\"",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "REMOTE_WORKDIR_EXIT_CODE": {
           "tier": "stable",
           "declaration": "REMOTE_WORKDIR_EXIT_CODE = 125",
@@ -28956,9 +29240,39 @@
             "dist/sandbox-backends.d.ts#LabelledSandboxContainer": "interface LabelledSandboxContainer {\n    readonly id: string;\n    readonly name: string;\n    readonly status: string;\n    readonly image: string;\n    readonly session: string;\n}"
           }
         },
+        "RemoteShellChannel": {
+          "tier": "stable",
+          "declaration": "interface RemoteShellChannel {\n    readonly remoteWorkDir: string;\n    describe(): string;\n    runShellScript(script: string, args: readonly string[], opts: RemoteShellRunOptions): Promise<SshRunResult>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#RemoteShellRunOptions",
+            "dist/sandbox-backends.d.ts#SshRunResult"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#RemoteShellRunOptions": "interface RemoteShellRunOptions {\n    readonly timeoutMs: number;\n    readonly maxOutputBytes: number;\n    readonly input?: string | Buffer;\n}",
+            "dist/sandbox-backends.d.ts#SshRunResult": "interface SshRunResult {\n    readonly stdout: string;\n    readonly stdoutBytes: Buffer;\n    readonly stderr: string;\n    readonly code: number | null;\n    readonly timedOut: boolean;\n    readonly aborted: boolean;\n}"
+          }
+        },
+        "RemoteShellRunOptions": {
+          "tier": "stable",
+          "declaration": "interface RemoteShellRunOptions {\n    readonly timeoutMs: number;\n    readonly maxOutputBytes: number;\n    readonly input?: string | Buffer;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "RemoteWorkspaceSeedError": {
+          "tier": "stable",
+          "declaration": "declare class RemoteWorkspaceSeedError extends LoopZeroAgentError {\n    readonly name = \"RemoteWorkspaceSeedError\";\n    readonly code: \"sandbox_remote_seed_error\";\n    readonly step: 'archive' | 'state' | 'extract';\n    constructor(step: 'archive' | 'state' | 'extract', detail: string);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "SANDBOX_BACKEND_KINDS": {
           "tier": "stable",
-          "declaration": "SANDBOX_BACKEND_KINDS: readonly [\n    \"bwrap\",\n    \"docker\",\n    \"podman\",\n    \"ssh\"\n]",
+          "declaration": "SANDBOX_BACKEND_KINDS: readonly [\n    \"bwrap\",\n    \"docker\",\n    \"podman\",\n    \"ssh\",\n    \"openshell\",\n    \"crabbox\",\n    \"mxc\"\n]",
           "runtime": true,
           "deprecatedSince": null,
           "references": [],
@@ -29022,16 +29336,26 @@
         },
         "SandboxBackendBuildOptions": {
           "tier": "stable",
-          "declaration": "interface SandboxBackendBuildOptions {\n    readonly names: Pick<SandboxSettingNames, 'mode' | 'backend' | 'hostTools'>;\n    readonly containerLabels?: Readonly<Record<string, string>>;\n    readonly keepLastKey?: string;\n    readonly sshTarget?: SshTarget;\n    readonly dockerRunner?: DockerRunner;\n    readonly podmanRunner?: DockerRunner;\n    readonly sshSpawn?: SshSpawn;\n    readonly detect?: () => BwrapDetection;\n    readonly warn?: (message: string) => void;\n}",
+          "declaration": "interface SandboxBackendBuildOptions {\n    readonly names: Pick<SandboxSettingNames, 'mode' | 'backend' | 'hostTools'>;\n    readonly containerLabels?: Readonly<Record<string, string>>;\n    readonly keepLastKey?: string;\n    readonly sshTarget?: SshTarget;\n    readonly dockerRunner?: DockerRunner;\n    readonly podmanRunner?: DockerRunner;\n    readonly sshSpawn?: SshSpawn;\n    readonly openshell?: OpenShellSandboxConfig;\n    readonly crabbox?: CrabboxSandboxConfig;\n    readonly mxc?: Omit<MxcSandboxConfig, 'workDir' | 'readOnlyWorkspace'>;\n    readonly detect?: () => BwrapDetection;\n    readonly warn?: (message: string) => void;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
+            "dist/sandbox-backends.d.ts#CrabboxSandboxConfig",
+            "dist/sandbox-backends.d.ts#CrabboxTarget",
+            "dist/sandbox-backends.d.ts#MxcSandboxConfig",
+            "dist/sandbox-backends.d.ts#OpenShellSandboxConfig",
+            "dist/sandbox-backends.d.ts#OpenShellTarget",
             "dist/sandbox-backends.d.ts#SandboxSettingNames",
             "dist/sandbox-backends.d.ts#SshSpawn",
             "dist/sandbox-backends.d.ts#SshTarget",
             "dist/sandbox-backends.d.ts#SshTargetSettingNames"
           ],
           "internals": {
+            "dist/sandbox-backends.d.ts#CrabboxSandboxConfig": "interface CrabboxSandboxConfig extends CrabboxTarget, Omit<SandboxConfig, 'workDir' | 'env'> {\n    readonly spawn?: SshSpawn;\n    readonly seedFrom?: string;\n}",
+            "dist/sandbox-backends.d.ts#CrabboxTarget": "interface CrabboxTarget {\n    readonly leaseId: string;\n    readonly repoDir: string;\n    readonly crabboxBin?: string;\n    readonly provider?: string;\n    readonly machineClass?: string;\n    readonly ttl?: string;\n    readonly idleTimeout?: string;\n    readonly remoteWorkDir?: string;\n}",
+            "dist/sandbox-backends.d.ts#MxcSandboxConfig": "interface MxcSandboxConfig extends Omit<SandboxConfig, 'workDir' | 'env'> {\n    readonly executorPath: string;\n    readonly workDir: string;\n    readonly readOnlyWorkspace?: boolean;\n    readonly network?: 'none' | 'default';\n    readonly containment?: 'process' | 'processcontainer';\n    readonly additionalReadonlyPaths?: readonly string[];\n    readonly additionalReadwritePaths?: readonly string[];\n    readonly processEnv?: Readonly<Record<string, string>>;\n    readonly tempRoot?: string;\n    readonly hostEnv?: NodeJS.ProcessEnv;\n    readonly platform?: NodeJS.Platform;\n    readonly spawn?: SshSpawn;\n}",
+            "dist/sandbox-backends.d.ts#OpenShellSandboxConfig": "interface OpenShellSandboxConfig extends OpenShellTarget, Omit<SandboxConfig, 'workDir' | 'env'> {\n    readonly spawn?: SshSpawn;\n    readonly seedFrom?: string;\n}",
+            "dist/sandbox-backends.d.ts#OpenShellTarget": "interface OpenShellTarget {\n    readonly sandboxName: string;\n    readonly openshellBin?: string;\n    readonly gateway?: string;\n    readonly gatewayEndpoint?: string;\n    readonly workspace?: string;\n    readonly from?: string;\n    readonly policy?: string;\n    readonly providers?: readonly string[];\n    readonly gpu?: boolean;\n    readonly autoProviders?: boolean;\n    readonly remoteWorkDir?: string;\n    readonly cliTimeoutMs?: number;\n    readonly readyTimeoutMs?: number;\n    readonly sshBin?: string;\n}",
             "dist/sandbox-backends.d.ts#SandboxSettingNames": "interface SandboxSettingNames {\n    readonly mode: string;\n    readonly sessions: string;\n    readonly backend: string;\n    readonly hostTools: string;\n    readonly ssh: SshTargetSettingNames;\n}",
             "dist/sandbox-backends.d.ts#SshSpawn": "type SshSpawn = (command: string, args: readonly string[], options: SpawnOptions) => ChildProcess;",
             "dist/sandbox-backends.d.ts#SshTarget": "interface SshTarget {\n    readonly host: string;\n    readonly user: string;\n    readonly port?: number;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile?: string;\n    readonly connectTimeoutSeconds?: number;\n    readonly sshBin?: string;\n}",
@@ -29045,7 +29369,7 @@
           "deprecatedSince": null,
           "references": ["dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS"],
           "internals": {
-            "dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS": "SANDBOX_BACKEND_KINDS: readonly [\n    \"bwrap\",\n    \"docker\",\n    \"podman\",\n    \"ssh\"\n]"
+            "dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS": "SANDBOX_BACKEND_KINDS: readonly [\n    \"bwrap\",\n    \"docker\",\n    \"podman\",\n    \"ssh\",\n    \"openshell\",\n    \"crabbox\",\n    \"mxc\"\n]"
           }
         },
         "SandboxBrowserCdp": {
@@ -29096,10 +29420,16 @@
         },
         "SandboxReachabilityOptions": {
           "tier": "stable",
-          "declaration": "interface SandboxReachabilityOptions {\n    readonly names: Pick<SandboxSettingNames, 'backend' | 'ssh'>;\n    readonly sshTarget?: SshTarget;\n    readonly podmanProbe?: PodmanProbeSpawn;\n    readonly sshProbe?: (target: SshTarget) => SshProbe;\n}",
+          "declaration": "interface SandboxReachabilityOptions {\n    readonly names: Pick<SandboxSettingNames, 'backend' | 'ssh'>;\n    readonly sshTarget?: SshTarget;\n    readonly podmanProbe?: PodmanProbeSpawn;\n    readonly sshProbe?: (target: SshTarget) => SshProbe;\n    readonly openshell?: OpenShellTarget;\n    readonly openshellProbe?: (target: OpenShellTarget) => OpenShellProbe;\n    readonly crabbox?: CrabboxTarget;\n    readonly crabboxProbe?: (target: CrabboxTarget) => CrabboxProbe;\n    readonly mxcExecutorPath?: string;\n    readonly mxcProbe?: (executorPath: string) => MxcProbe;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
+            "dist/sandbox-backends.d.ts#CrabboxCapability",
+            "dist/sandbox-backends.d.ts#CrabboxProbe",
+            "dist/sandbox-backends.d.ts#CrabboxTarget",
+            "dist/sandbox-backends.d.ts#MxcProbe",
+            "dist/sandbox-backends.d.ts#OpenShellProbe",
+            "dist/sandbox-backends.d.ts#OpenShellTarget",
             "dist/sandbox-backends.d.ts#PodmanProbeSpawn",
             "dist/sandbox-backends.d.ts#SandboxSettingNames",
             "dist/sandbox-backends.d.ts#SshProbe",
@@ -29107,6 +29437,12 @@
             "dist/sandbox-backends.d.ts#SshTargetSettingNames"
           ],
           "internals": {
+            "dist/sandbox-backends.d.ts#CrabboxCapability": "interface CrabboxCapability {\n    readonly provider?: string;\n    readonly execution: boolean;\n    readonly currentRepoStop: boolean;\n}",
+            "dist/sandbox-backends.d.ts#CrabboxProbe": "type CrabboxProbe = {\n    readonly ok: true;\n    readonly capability: CrabboxCapability;\n} | {\n    readonly ok: false;\n    readonly reason: string;\n};",
+            "dist/sandbox-backends.d.ts#CrabboxTarget": "interface CrabboxTarget {\n    readonly leaseId: string;\n    readonly repoDir: string;\n    readonly crabboxBin?: string;\n    readonly provider?: string;\n    readonly machineClass?: string;\n    readonly ttl?: string;\n    readonly idleTimeout?: string;\n    readonly remoteWorkDir?: string;\n}",
+            "dist/sandbox-backends.d.ts#MxcProbe": "type MxcProbe = {\n    readonly ok: true;\n    readonly tier: string;\n    readonly warnings: readonly string[];\n} | {\n    readonly ok: false;\n    readonly reason: string;\n};",
+            "dist/sandbox-backends.d.ts#OpenShellProbe": "type OpenShellProbe = {\n    readonly ok: true;\n    readonly version: string;\n} | {\n    readonly ok: false;\n    readonly reason: string;\n};",
+            "dist/sandbox-backends.d.ts#OpenShellTarget": "interface OpenShellTarget {\n    readonly sandboxName: string;\n    readonly openshellBin?: string;\n    readonly gateway?: string;\n    readonly gatewayEndpoint?: string;\n    readonly workspace?: string;\n    readonly from?: string;\n    readonly policy?: string;\n    readonly providers?: readonly string[];\n    readonly gpu?: boolean;\n    readonly autoProviders?: boolean;\n    readonly remoteWorkDir?: string;\n    readonly cliTimeoutMs?: number;\n    readonly readyTimeoutMs?: number;\n    readonly sshBin?: string;\n}",
             "dist/sandbox-backends.d.ts#PodmanProbeSpawn": "type PodmanProbeSpawn = (bin: string, args: readonly string[]) => {\n    readonly status: number | null;\n    readonly stdout: string;\n    readonly stderr: string;\n    readonly error?: Error;\n};",
             "dist/sandbox-backends.d.ts#SandboxSettingNames": "interface SandboxSettingNames {\n    readonly mode: string;\n    readonly sessions: string;\n    readonly backend: string;\n    readonly hostTools: string;\n    readonly ssh: SshTargetSettingNames;\n}",
             "dist/sandbox-backends.d.ts#SshProbe": "type SshProbe = {\n    readonly ok: true;\n} | {\n    readonly ok: false;\n    readonly reason: string;\n};",
@@ -29123,6 +29459,14 @@
           "internals": {
             "dist/sandbox-backends.d.ts#SshTargetSettingNames": "interface SshTargetSettingNames {\n    readonly host: string;\n    readonly user: string;\n    readonly port: string;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile: string;\n}"
           }
+        },
+        "SeedRemoteWorkspaceOptions": {
+          "tier": "stable",
+          "declaration": "interface SeedRemoteWorkspaceOptions {\n    readonly maxBytes?: number;\n    readonly archive?: (localDir: string, maxBytes: number) => Buffer;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
         },
         "SessionSandboxScope": {
           "tier": "stable",
@@ -29172,37 +29516,69 @@
         },
         "SshFilesystem": {
           "tier": "stable",
-          "declaration": "declare class SshFilesystem extends FilesystemBackend {\n    private readonly target;\n    private readonly maxFileBytes;\n    private readonly timeoutMs;\n    private readonly spawnSsh;\n    private readonly listed;\n    constructor(config: SshFilesystemConfig);\n    describe(): string;\n    readFile(path: string): Promise<string>;\n    writeFile(path: string, content: string, opts?: WriteFileOptions): Promise<FileStat>;\n    stat(path: string): Promise<FileStat>;\n    list(path: string): Promise<string[]>;\n    private statFresh;\n    private relative;\n    private run;\n    private errorOf;\n}",
+          "declaration": "declare class SshFilesystem extends FilesystemBackend {\n    private readonly channel;\n    private readonly maxFileBytes;\n    private readonly timeoutMs;\n    private readonly listed;\n    constructor(config: SshFilesystemConfig);\n    describe(): string;\n    readFile(path: string): Promise<string>;\n    writeFile(path: string, content: string, opts?: WriteFileOptions): Promise<FileStat>;\n    stat(path: string): Promise<FileStat>;\n    list(path: string): Promise<string[]>;\n    private statFresh;\n    private relative;\n    private run;\n    private errorOf;\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [
+            "dist/sandbox-backends.d.ts#RemoteShellChannel",
+            "dist/sandbox-backends.d.ts#RemoteShellRunOptions",
             "dist/sandbox-backends.d.ts#SshFilesystemConfig",
+            "dist/sandbox-backends.d.ts#SshFilesystemLimits",
+            "dist/sandbox-backends.d.ts#SshRunResult",
             "dist/sandbox-backends.d.ts#SshSpawn",
             "dist/sandbox-backends.d.ts#SshTarget"
           ],
           "internals": {
-            "dist/sandbox-backends.d.ts#SshFilesystemConfig": "interface SshFilesystemConfig {\n    readonly target: SshTarget;\n    readonly readOnly?: boolean;\n    readonly maxFileBytes?: number;\n    readonly timeoutMs?: number;\n    readonly spawn?: SshSpawn;\n}",
+            "dist/sandbox-backends.d.ts#RemoteShellChannel": "interface RemoteShellChannel {\n    readonly remoteWorkDir: string;\n    describe(): string;\n    runShellScript(script: string, args: readonly string[], opts: RemoteShellRunOptions): Promise<SshRunResult>;\n}",
+            "dist/sandbox-backends.d.ts#RemoteShellRunOptions": "interface RemoteShellRunOptions {\n    readonly timeoutMs: number;\n    readonly maxOutputBytes: number;\n    readonly input?: string | Buffer;\n}",
+            "dist/sandbox-backends.d.ts#SshFilesystemConfig": "type SshFilesystemConfig = SshFilesystemLimits & ({\n    readonly target: SshTarget;\n    readonly spawn?: SshSpawn;\n} | {\n    readonly channel: RemoteShellChannel;\n});",
+            "dist/sandbox-backends.d.ts#SshFilesystemLimits": "interface SshFilesystemLimits {\n    readonly readOnly?: boolean;\n    readonly maxFileBytes?: number;\n    readonly timeoutMs?: number;\n}",
+            "dist/sandbox-backends.d.ts#SshRunResult": "interface SshRunResult {\n    readonly stdout: string;\n    readonly stdoutBytes: Buffer;\n    readonly stderr: string;\n    readonly code: number | null;\n    readonly timedOut: boolean;\n    readonly aborted: boolean;\n}",
             "dist/sandbox-backends.d.ts#SshSpawn": "type SshSpawn = (command: string, args: readonly string[], options: SpawnOptions) => ChildProcess;",
             "dist/sandbox-backends.d.ts#SshTarget": "interface SshTarget {\n    readonly host: string;\n    readonly user: string;\n    readonly port?: number;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile?: string;\n    readonly connectTimeoutSeconds?: number;\n    readonly sshBin?: string;\n}"
           }
         },
         "SshFilesystemConfig": {
           "tier": "stable",
-          "declaration": "interface SshFilesystemConfig {\n    readonly target: SshTarget;\n    readonly readOnly?: boolean;\n    readonly maxFileBytes?: number;\n    readonly timeoutMs?: number;\n    readonly spawn?: SshSpawn;\n}",
+          "declaration": "type SshFilesystemConfig = SshFilesystemLimits & ({\n    readonly target: SshTarget;\n    readonly spawn?: SshSpawn;\n} | {\n    readonly channel: RemoteShellChannel;\n});",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
+            "dist/sandbox-backends.d.ts#RemoteShellChannel",
+            "dist/sandbox-backends.d.ts#RemoteShellRunOptions",
+            "dist/sandbox-backends.d.ts#SshFilesystemLimits",
+            "dist/sandbox-backends.d.ts#SshRunResult",
             "dist/sandbox-backends.d.ts#SshSpawn",
             "dist/sandbox-backends.d.ts#SshTarget"
           ],
           "internals": {
+            "dist/sandbox-backends.d.ts#RemoteShellChannel": "interface RemoteShellChannel {\n    readonly remoteWorkDir: string;\n    describe(): string;\n    runShellScript(script: string, args: readonly string[], opts: RemoteShellRunOptions): Promise<SshRunResult>;\n}",
+            "dist/sandbox-backends.d.ts#RemoteShellRunOptions": "interface RemoteShellRunOptions {\n    readonly timeoutMs: number;\n    readonly maxOutputBytes: number;\n    readonly input?: string | Buffer;\n}",
+            "dist/sandbox-backends.d.ts#SshFilesystemLimits": "interface SshFilesystemLimits {\n    readonly readOnly?: boolean;\n    readonly maxFileBytes?: number;\n    readonly timeoutMs?: number;\n}",
+            "dist/sandbox-backends.d.ts#SshRunResult": "interface SshRunResult {\n    readonly stdout: string;\n    readonly stdoutBytes: Buffer;\n    readonly stderr: string;\n    readonly code: number | null;\n    readonly timedOut: boolean;\n    readonly aborted: boolean;\n}",
             "dist/sandbox-backends.d.ts#SshSpawn": "type SshSpawn = (command: string, args: readonly string[], options: SpawnOptions) => ChildProcess;",
             "dist/sandbox-backends.d.ts#SshTarget": "interface SshTarget {\n    readonly host: string;\n    readonly user: string;\n    readonly port?: number;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile?: string;\n    readonly connectTimeoutSeconds?: number;\n    readonly sshBin?: string;\n}"
           }
         },
+        "SshFilesystemLimits": {
+          "tier": "stable",
+          "declaration": "interface SshFilesystemLimits {\n    readonly readOnly?: boolean;\n    readonly maxFileBytes?: number;\n    readonly timeoutMs?: number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "SshProbe": {
           "tier": "stable",
           "declaration": "type SshProbe = {\n    readonly ok: true;\n} | {\n    readonly ok: false;\n    readonly reason: string;\n};",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SshRunResult": {
+          "tier": "stable",
+          "declaration": "interface SshRunResult {\n    readonly stdout: string;\n    readonly stdoutBytes: Buffer;\n    readonly stderr: string;\n    readonly code: number | null;\n    readonly timedOut: boolean;\n    readonly aborted: boolean;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -29286,7 +29662,7 @@
           "internals": {
             "dist/sandbox-backends.d.ts#HostToolsPostureInput": "interface HostToolsPostureInput {\n    readonly hostTools: boolean;\n    readonly chosenMode: SandboxMode;\n    readonly enforced: boolean;\n    readonly backendKind?: SandboxBackendKind;\n    readonly toolRoot: string;\n    readonly workspace: string;\n    readonly protectedPaths: readonly ProtectedSandboxPath[];\n    readonly names: Pick<SandboxSettingNames, 'mode' | 'hostTools'>;\n    readonly detect?: () => BwrapDetection;\n}",
             "dist/sandbox-backends.d.ts#ProtectedSandboxPath": "interface ProtectedSandboxPath {\n    readonly path: string;\n    readonly setting: string;\n}",
-            "dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS": "SANDBOX_BACKEND_KINDS: readonly [\n    \"bwrap\",\n    \"docker\",\n    \"podman\",\n    \"ssh\"\n]",
+            "dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS": "SANDBOX_BACKEND_KINDS: readonly [\n    \"bwrap\",\n    \"docker\",\n    \"podman\",\n    \"ssh\",\n    \"openshell\",\n    \"crabbox\",\n    \"mxc\"\n]",
             "dist/sandbox-backends.d.ts#SandboxBackendKind": "type SandboxBackendKind = (typeof SANDBOX_BACKEND_KINDS)[number];",
             "dist/sandbox-backends.d.ts#SandboxSettingNames": "interface SandboxSettingNames {\n    readonly mode: string;\n    readonly sessions: string;\n    readonly backend: string;\n    readonly hostTools: string;\n    readonly ssh: SshTargetSettingNames;\n}",
             "dist/sandbox-backends.d.ts#SshTargetSettingNames": "interface SshTargetSettingNames {\n    readonly host: string;\n    readonly user: string;\n    readonly port: string;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile: string;\n}"
@@ -29312,6 +29688,12 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
+            "dist/sandbox-backends.d.ts#CrabboxCapability",
+            "dist/sandbox-backends.d.ts#CrabboxProbe",
+            "dist/sandbox-backends.d.ts#CrabboxTarget",
+            "dist/sandbox-backends.d.ts#MxcProbe",
+            "dist/sandbox-backends.d.ts#OpenShellProbe",
+            "dist/sandbox-backends.d.ts#OpenShellTarget",
             "dist/sandbox-backends.d.ts#PodmanProbeSpawn",
             "dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS",
             "dist/sandbox-backends.d.ts#SandboxBackendKind",
@@ -29322,15 +29704,59 @@
             "dist/sandbox-backends.d.ts#SshTargetSettingNames"
           ],
           "internals": {
+            "dist/sandbox-backends.d.ts#CrabboxCapability": "interface CrabboxCapability {\n    readonly provider?: string;\n    readonly execution: boolean;\n    readonly currentRepoStop: boolean;\n}",
+            "dist/sandbox-backends.d.ts#CrabboxProbe": "type CrabboxProbe = {\n    readonly ok: true;\n    readonly capability: CrabboxCapability;\n} | {\n    readonly ok: false;\n    readonly reason: string;\n};",
+            "dist/sandbox-backends.d.ts#CrabboxTarget": "interface CrabboxTarget {\n    readonly leaseId: string;\n    readonly repoDir: string;\n    readonly crabboxBin?: string;\n    readonly provider?: string;\n    readonly machineClass?: string;\n    readonly ttl?: string;\n    readonly idleTimeout?: string;\n    readonly remoteWorkDir?: string;\n}",
+            "dist/sandbox-backends.d.ts#MxcProbe": "type MxcProbe = {\n    readonly ok: true;\n    readonly tier: string;\n    readonly warnings: readonly string[];\n} | {\n    readonly ok: false;\n    readonly reason: string;\n};",
+            "dist/sandbox-backends.d.ts#OpenShellProbe": "type OpenShellProbe = {\n    readonly ok: true;\n    readonly version: string;\n} | {\n    readonly ok: false;\n    readonly reason: string;\n};",
+            "dist/sandbox-backends.d.ts#OpenShellTarget": "interface OpenShellTarget {\n    readonly sandboxName: string;\n    readonly openshellBin?: string;\n    readonly gateway?: string;\n    readonly gatewayEndpoint?: string;\n    readonly workspace?: string;\n    readonly from?: string;\n    readonly policy?: string;\n    readonly providers?: readonly string[];\n    readonly gpu?: boolean;\n    readonly autoProviders?: boolean;\n    readonly remoteWorkDir?: string;\n    readonly cliTimeoutMs?: number;\n    readonly readyTimeoutMs?: number;\n    readonly sshBin?: string;\n}",
             "dist/sandbox-backends.d.ts#PodmanProbeSpawn": "type PodmanProbeSpawn = (bin: string, args: readonly string[]) => {\n    readonly status: number | null;\n    readonly stdout: string;\n    readonly stderr: string;\n    readonly error?: Error;\n};",
-            "dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS": "SANDBOX_BACKEND_KINDS: readonly [\n    \"bwrap\",\n    \"docker\",\n    \"podman\",\n    \"ssh\"\n]",
+            "dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS": "SANDBOX_BACKEND_KINDS: readonly [\n    \"bwrap\",\n    \"docker\",\n    \"podman\",\n    \"ssh\",\n    \"openshell\",\n    \"crabbox\",\n    \"mxc\"\n]",
             "dist/sandbox-backends.d.ts#SandboxBackendKind": "type SandboxBackendKind = (typeof SANDBOX_BACKEND_KINDS)[number];",
-            "dist/sandbox-backends.d.ts#SandboxReachabilityOptions": "interface SandboxReachabilityOptions {\n    readonly names: Pick<SandboxSettingNames, 'backend' | 'ssh'>;\n    readonly sshTarget?: SshTarget;\n    readonly podmanProbe?: PodmanProbeSpawn;\n    readonly sshProbe?: (target: SshTarget) => SshProbe;\n}",
+            "dist/sandbox-backends.d.ts#SandboxReachabilityOptions": "interface SandboxReachabilityOptions {\n    readonly names: Pick<SandboxSettingNames, 'backend' | 'ssh'>;\n    readonly sshTarget?: SshTarget;\n    readonly podmanProbe?: PodmanProbeSpawn;\n    readonly sshProbe?: (target: SshTarget) => SshProbe;\n    readonly openshell?: OpenShellTarget;\n    readonly openshellProbe?: (target: OpenShellTarget) => OpenShellProbe;\n    readonly crabbox?: CrabboxTarget;\n    readonly crabboxProbe?: (target: CrabboxTarget) => CrabboxProbe;\n    readonly mxcExecutorPath?: string;\n    readonly mxcProbe?: (executorPath: string) => MxcProbe;\n}",
             "dist/sandbox-backends.d.ts#SandboxSettingNames": "interface SandboxSettingNames {\n    readonly mode: string;\n    readonly sessions: string;\n    readonly backend: string;\n    readonly hostTools: string;\n    readonly ssh: SshTargetSettingNames;\n}",
             "dist/sandbox-backends.d.ts#SshProbe": "type SshProbe = {\n    readonly ok: true;\n} | {\n    readonly ok: false;\n    readonly reason: string;\n};",
             "dist/sandbox-backends.d.ts#SshTarget": "interface SshTarget {\n    readonly host: string;\n    readonly user: string;\n    readonly port?: number;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile?: string;\n    readonly connectTimeoutSeconds?: number;\n    readonly sshBin?: string;\n}",
             "dist/sandbox-backends.d.ts#SshTargetSettingNames": "interface SshTargetSettingNames {\n    readonly host: string;\n    readonly user: string;\n    readonly port: string;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile: string;\n}"
           }
+        },
+        "buildMxcCommandLine": {
+          "tier": "stable",
+          "declaration": "declare function buildMxcCommandLine(script: string, hostEnv?: NodeJS.ProcessEnv): string;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "buildMxcContainerRequest": {
+          "tier": "stable",
+          "declaration": "declare function buildMxcContainerRequest(input: MxcRequestInput): MxcContainerRequest;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#MxcContainerRequest",
+            "dist/sandbox-backends.d.ts#MxcRequestInput"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#MxcContainerRequest": "interface MxcContainerRequest {\n    readonly version: string;\n    readonly containerId: string;\n    readonly containment: 'process' | 'processcontainer';\n    readonly lifecycle: {\n        readonly destroyOnExit: true;\n        readonly preservePolicy: false;\n    };\n    readonly process: {\n        readonly commandLine: string;\n        readonly cwd: string;\n        readonly env: readonly string[];\n        readonly timeout: number;\n    };\n    readonly filesystem: {\n        readonly readonlyPaths: readonly string[];\n        readonly readwritePaths: readonly string[];\n    };\n    readonly ui: {\n        readonly disable: true;\n        readonly clipboard: 'none';\n        readonly injection: false;\n    };\n    readonly network: {\n        readonly defaultPolicy: 'allow' | 'block';\n        readonly enforcementMode: 'capabilities';\n    };\n    readonly processContainer: {\n        readonly leastPrivilege: true;\n        readonly capabilities: readonly string[];\n        readonly ui: {\n            readonly isolation: 'container';\n            readonly desktopSystemControl: false;\n            readonly systemSettings: 'none';\n            readonly ime: false;\n        };\n    };\n}",
+            "dist/sandbox-backends.d.ts#MxcRequestInput": "interface MxcRequestInput {\n    readonly containerId: string;\n    readonly commandLine: string;\n    readonly cwd: string;\n    readonly env: readonly string[];\n    readonly timeoutMs: number;\n    readonly readonlyPaths: readonly string[];\n    readonly readwritePaths: readonly string[];\n    readonly network: 'none' | 'default';\n    readonly containment?: 'process' | 'processcontainer';\n}"
+          }
+        },
+        "buildMxcEnvironment": {
+          "tier": "stable",
+          "declaration": "declare function buildMxcEnvironment(callerEnv: Readonly<Record<string, string>>, hostEnv?: NodeJS.ProcessEnv): string[];",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "buildOpenShellSshArgs": {
+          "tier": "stable",
+          "declaration": "declare function buildOpenShellSshArgs(configFile: string, host: string, remoteCommand: string): string[];",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
         },
         "buildSandboxBackendFor": {
           "tier": "stable",
@@ -29338,6 +29764,11 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
+            "dist/sandbox-backends.d.ts#CrabboxSandboxConfig",
+            "dist/sandbox-backends.d.ts#CrabboxTarget",
+            "dist/sandbox-backends.d.ts#MxcSandboxConfig",
+            "dist/sandbox-backends.d.ts#OpenShellSandboxConfig",
+            "dist/sandbox-backends.d.ts#OpenShellTarget",
             "dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS",
             "dist/sandbox-backends.d.ts#SandboxBackendBuildOptions",
             "dist/sandbox-backends.d.ts#SandboxBackendKind",
@@ -29347,8 +29778,13 @@
             "dist/sandbox-backends.d.ts#SshTargetSettingNames"
           ],
           "internals": {
-            "dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS": "SANDBOX_BACKEND_KINDS: readonly [\n    \"bwrap\",\n    \"docker\",\n    \"podman\",\n    \"ssh\"\n]",
-            "dist/sandbox-backends.d.ts#SandboxBackendBuildOptions": "interface SandboxBackendBuildOptions {\n    readonly names: Pick<SandboxSettingNames, 'mode' | 'backend' | 'hostTools'>;\n    readonly containerLabels?: Readonly<Record<string, string>>;\n    readonly keepLastKey?: string;\n    readonly sshTarget?: SshTarget;\n    readonly dockerRunner?: DockerRunner;\n    readonly podmanRunner?: DockerRunner;\n    readonly sshSpawn?: SshSpawn;\n    readonly detect?: () => BwrapDetection;\n    readonly warn?: (message: string) => void;\n}",
+            "dist/sandbox-backends.d.ts#CrabboxSandboxConfig": "interface CrabboxSandboxConfig extends CrabboxTarget, Omit<SandboxConfig, 'workDir' | 'env'> {\n    readonly spawn?: SshSpawn;\n    readonly seedFrom?: string;\n}",
+            "dist/sandbox-backends.d.ts#CrabboxTarget": "interface CrabboxTarget {\n    readonly leaseId: string;\n    readonly repoDir: string;\n    readonly crabboxBin?: string;\n    readonly provider?: string;\n    readonly machineClass?: string;\n    readonly ttl?: string;\n    readonly idleTimeout?: string;\n    readonly remoteWorkDir?: string;\n}",
+            "dist/sandbox-backends.d.ts#MxcSandboxConfig": "interface MxcSandboxConfig extends Omit<SandboxConfig, 'workDir' | 'env'> {\n    readonly executorPath: string;\n    readonly workDir: string;\n    readonly readOnlyWorkspace?: boolean;\n    readonly network?: 'none' | 'default';\n    readonly containment?: 'process' | 'processcontainer';\n    readonly additionalReadonlyPaths?: readonly string[];\n    readonly additionalReadwritePaths?: readonly string[];\n    readonly processEnv?: Readonly<Record<string, string>>;\n    readonly tempRoot?: string;\n    readonly hostEnv?: NodeJS.ProcessEnv;\n    readonly platform?: NodeJS.Platform;\n    readonly spawn?: SshSpawn;\n}",
+            "dist/sandbox-backends.d.ts#OpenShellSandboxConfig": "interface OpenShellSandboxConfig extends OpenShellTarget, Omit<SandboxConfig, 'workDir' | 'env'> {\n    readonly spawn?: SshSpawn;\n    readonly seedFrom?: string;\n}",
+            "dist/sandbox-backends.d.ts#OpenShellTarget": "interface OpenShellTarget {\n    readonly sandboxName: string;\n    readonly openshellBin?: string;\n    readonly gateway?: string;\n    readonly gatewayEndpoint?: string;\n    readonly workspace?: string;\n    readonly from?: string;\n    readonly policy?: string;\n    readonly providers?: readonly string[];\n    readonly gpu?: boolean;\n    readonly autoProviders?: boolean;\n    readonly remoteWorkDir?: string;\n    readonly cliTimeoutMs?: number;\n    readonly readyTimeoutMs?: number;\n    readonly sshBin?: string;\n}",
+            "dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS": "SANDBOX_BACKEND_KINDS: readonly [\n    \"bwrap\",\n    \"docker\",\n    \"podman\",\n    \"ssh\",\n    \"openshell\",\n    \"crabbox\",\n    \"mxc\"\n]",
+            "dist/sandbox-backends.d.ts#SandboxBackendBuildOptions": "interface SandboxBackendBuildOptions {\n    readonly names: Pick<SandboxSettingNames, 'mode' | 'backend' | 'hostTools'>;\n    readonly containerLabels?: Readonly<Record<string, string>>;\n    readonly keepLastKey?: string;\n    readonly sshTarget?: SshTarget;\n    readonly dockerRunner?: DockerRunner;\n    readonly podmanRunner?: DockerRunner;\n    readonly sshSpawn?: SshSpawn;\n    readonly openshell?: OpenShellSandboxConfig;\n    readonly crabbox?: CrabboxSandboxConfig;\n    readonly mxc?: Omit<MxcSandboxConfig, 'workDir' | 'readOnlyWorkspace'>;\n    readonly detect?: () => BwrapDetection;\n    readonly warn?: (message: string) => void;\n}",
             "dist/sandbox-backends.d.ts#SandboxBackendKind": "type SandboxBackendKind = (typeof SANDBOX_BACKEND_KINDS)[number];",
             "dist/sandbox-backends.d.ts#SandboxSettingNames": "interface SandboxSettingNames {\n    readonly mode: string;\n    readonly sessions: string;\n    readonly backend: string;\n    readonly hostTools: string;\n    readonly ssh: SshTargetSettingNames;\n}",
             "dist/sandbox-backends.d.ts#SshSpawn": "type SshSpawn = (command: string, args: readonly string[], options: SpawnOptions) => ChildProcess;",
@@ -29364,6 +29800,24 @@
           "references": ["dist/sandbox-backends.d.ts#SshTarget"],
           "internals": {
             "dist/sandbox-backends.d.ts#SshTarget": "interface SshTarget {\n    readonly host: string;\n    readonly user: string;\n    readonly port?: number;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile?: string;\n    readonly connectTimeoutSeconds?: number;\n    readonly sshBin?: string;\n}"
+          }
+        },
+        "crabboxExecArgs": {
+          "tier": "stable",
+          "declaration": "declare function crabboxExecArgs(leaseId: string, script: string, args?: readonly string[]): string[];",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "crabboxWarmupArgs": {
+          "tier": "stable",
+          "declaration": "declare function crabboxWarmupArgs(target: CrabboxTarget): string[];",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/sandbox-backends.d.ts#CrabboxTarget"],
+          "internals": {
+            "dist/sandbox-backends.d.ts#CrabboxTarget": "interface CrabboxTarget {\n    readonly leaseId: string;\n    readonly repoDir: string;\n    readonly crabboxBin?: string;\n    readonly provider?: string;\n    readonly machineClass?: string;\n    readonly ttl?: string;\n    readonly idleTimeout?: string;\n    readonly remoteWorkDir?: string;\n}"
           }
         },
         "createObserverTickets": {
@@ -29418,6 +29872,14 @@
             "dist/sandbox-backends.d.ts#LabelledContainerEngine": "interface LabelledContainerEngine {\n    readonly name: 'docker' | 'podman';\n    list(labels: Record<string, string>): Promise<SandboxContainer[]>;\n    remove(labels: Record<string, string>): Promise<unknown>;\n}"
           }
         },
+        "isOpenShellSandboxMissing": {
+          "tier": "stable",
+          "declaration": "declare function isOpenShellSandboxMissing(stderr: string): boolean;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "isSandboxEnforced": {
           "tier": "stable",
           "declaration": "declare function isSandboxEnforced(sandbox: SandboxBackend): boolean;",
@@ -29450,6 +29912,32 @@
           "references": [],
           "internals": {}
         },
+        "mintCrabboxLeaseId": {
+          "tier": "stable",
+          "declaration": "declare function mintCrabboxLeaseId(): string;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "mxcBaselineReadonlyPaths": {
+          "tier": "stable",
+          "declaration": "declare function mxcBaselineReadonlyPaths(hostEnv?: NodeJS.ProcessEnv): string[];",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "mxcExecutorArgs": {
+          "tier": "stable",
+          "declaration": "declare function mxcExecutorArgs(request: MxcContainerRequest): string[];",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/sandbox-backends.d.ts#MxcContainerRequest"],
+          "internals": {
+            "dist/sandbox-backends.d.ts#MxcContainerRequest": "interface MxcContainerRequest {\n    readonly version: string;\n    readonly containerId: string;\n    readonly containment: 'process' | 'processcontainer';\n    readonly lifecycle: {\n        readonly destroyOnExit: true;\n        readonly preservePolicy: false;\n    };\n    readonly process: {\n        readonly commandLine: string;\n        readonly cwd: string;\n        readonly env: readonly string[];\n        readonly timeout: number;\n    };\n    readonly filesystem: {\n        readonly readonlyPaths: readonly string[];\n        readonly readwritePaths: readonly string[];\n    };\n    readonly ui: {\n        readonly disable: true;\n        readonly clipboard: 'none';\n        readonly injection: false;\n    };\n    readonly network: {\n        readonly defaultPolicy: 'allow' | 'block';\n        readonly enforcementMode: 'capabilities';\n    };\n    readonly processContainer: {\n        readonly leastPrivilege: true;\n        readonly capabilities: readonly string[];\n        readonly ui: {\n            readonly isolation: 'container';\n            readonly desktopSystemControl: false;\n            readonly systemSettings: 'none';\n            readonly ime: false;\n        };\n    };\n}"
+          }
+        },
         "narrowSandboxModeForSession": {
           "tier": "stable",
           "declaration": "declare function narrowSandboxModeForSession(chosen: SandboxMode, scope: SessionSandboxScope, sessionKey: string, mainSessionKey: string): SandboxMode;",
@@ -29458,6 +29946,26 @@
           "references": ["dist/sandbox-backends.d.ts#SessionSandboxScope"],
           "internals": {
             "dist/sandbox-backends.d.ts#SessionSandboxScope": "type SessionSandboxScope = 'all' | 'non-main';"
+          }
+        },
+        "openShellCreateArgs": {
+          "tier": "stable",
+          "declaration": "declare function openShellCreateArgs(target: OpenShellTarget): string[];",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/sandbox-backends.d.ts#OpenShellTarget"],
+          "internals": {
+            "dist/sandbox-backends.d.ts#OpenShellTarget": "interface OpenShellTarget {\n    readonly sandboxName: string;\n    readonly openshellBin?: string;\n    readonly gateway?: string;\n    readonly gatewayEndpoint?: string;\n    readonly workspace?: string;\n    readonly from?: string;\n    readonly policy?: string;\n    readonly providers?: readonly string[];\n    readonly gpu?: boolean;\n    readonly autoProviders?: boolean;\n    readonly remoteWorkDir?: string;\n    readonly cliTimeoutMs?: number;\n    readonly readyTimeoutMs?: number;\n    readonly sshBin?: string;\n}"
+          }
+        },
+        "openShellGlobalArgs": {
+          "tier": "stable",
+          "declaration": "declare function openShellGlobalArgs(target: OpenShellTarget): string[];",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/sandbox-backends.d.ts#OpenShellTarget"],
+          "internals": {
+            "dist/sandbox-backends.d.ts#OpenShellTarget": "interface OpenShellTarget {\n    readonly sandboxName: string;\n    readonly openshellBin?: string;\n    readonly gateway?: string;\n    readonly gatewayEndpoint?: string;\n    readonly workspace?: string;\n    readonly from?: string;\n    readonly policy?: string;\n    readonly providers?: readonly string[];\n    readonly gpu?: boolean;\n    readonly autoProviders?: boolean;\n    readonly remoteWorkDir?: string;\n    readonly cliTimeoutMs?: number;\n    readonly readyTimeoutMs?: number;\n    readonly sshBin?: string;\n}"
           }
         },
         "openSshCheckout": {
@@ -29480,6 +29988,34 @@
             "dist/sandbox-backends.d.ts#SshTarget": "interface SshTarget {\n    readonly host: string;\n    readonly user: string;\n    readonly port?: number;\n    readonly identityFile: string;\n    readonly remoteWorkDir: string;\n    readonly knownHostsFile?: string;\n    readonly connectTimeoutSeconds?: number;\n    readonly sshBin?: string;\n}"
           }
         },
+        "parseCrabboxCapability": {
+          "tier": "stable",
+          "declaration": "declare function parseCrabboxCapability(stdout: string): CrabboxCapability;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/sandbox-backends.d.ts#CrabboxCapability"],
+          "internals": {
+            "dist/sandbox-backends.d.ts#CrabboxCapability": "interface CrabboxCapability {\n    readonly provider?: string;\n    readonly execution: boolean;\n    readonly currentRepoStop: boolean;\n}"
+          }
+        },
+        "parseCrabboxInspection": {
+          "tier": "stable",
+          "declaration": "declare function parseCrabboxInspection(stdout: string, leaseId: string): CrabboxLeaseState;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/sandbox-backends.d.ts#CrabboxLeaseState"],
+          "internals": {
+            "dist/sandbox-backends.d.ts#CrabboxLeaseState": "interface CrabboxLeaseState {\n    readonly state: string;\n    readonly ready: boolean;\n}"
+          }
+        },
+        "parseOpenShellPhase": {
+          "tier": "stable",
+          "declaration": "declare function parseOpenShellPhase(stdout: string): string | undefined;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "parseSandboxBackendKind": {
           "tier": "stable",
           "declaration": "declare function parseSandboxBackendKind(raw: string | undefined, setting: string): SandboxBackendKind;",
@@ -29490,7 +30026,7 @@
             "dist/sandbox-backends.d.ts#SandboxBackendKind"
           ],
           "internals": {
-            "dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS": "SANDBOX_BACKEND_KINDS: readonly [\n    \"bwrap\",\n    \"docker\",\n    \"podman\",\n    \"ssh\"\n]",
+            "dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS": "SANDBOX_BACKEND_KINDS: readonly [\n    \"bwrap\",\n    \"docker\",\n    \"podman\",\n    \"ssh\",\n    \"openshell\",\n    \"crabbox\",\n    \"mxc\"\n]",
             "dist/sandbox-backends.d.ts#SandboxBackendKind": "type SandboxBackendKind = (typeof SANDBOX_BACKEND_KINDS)[number];"
           }
         },
@@ -29520,6 +30056,62 @@
           "references": ["dist/sandbox-backends.d.ts#LabelledContainerEngine"],
           "internals": {
             "dist/sandbox-backends.d.ts#LabelledContainerEngine": "interface LabelledContainerEngine {\n    readonly name: 'docker' | 'podman';\n    list(labels: Record<string, string>): Promise<SandboxContainer[]>;\n    remove(labels: Record<string, string>): Promise<unknown>;\n}"
+          }
+        },
+        "prepareOpenShellSshConfig": {
+          "tier": "stable",
+          "declaration": "declare function prepareOpenShellSshConfig(configText: string, gatewayEndpoint?: string): {\n    readonly configText: string;\n    readonly host: string;\n};",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "probeCrabbox": {
+          "tier": "stable",
+          "declaration": "declare function probeCrabbox(target: CrabboxTarget, probe?: CrabboxProbeSpawn): CrabboxProbe;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#CrabboxCapability",
+            "dist/sandbox-backends.d.ts#CrabboxProbe",
+            "dist/sandbox-backends.d.ts#CrabboxProbeSpawn",
+            "dist/sandbox-backends.d.ts#CrabboxTarget"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#CrabboxCapability": "interface CrabboxCapability {\n    readonly provider?: string;\n    readonly execution: boolean;\n    readonly currentRepoStop: boolean;\n}",
+            "dist/sandbox-backends.d.ts#CrabboxProbe": "type CrabboxProbe = {\n    readonly ok: true;\n    readonly capability: CrabboxCapability;\n} | {\n    readonly ok: false;\n    readonly reason: string;\n};",
+            "dist/sandbox-backends.d.ts#CrabboxProbeSpawn": "type CrabboxProbeSpawn = (bin: string, args: readonly string[], cwd: string) => {\n    readonly status: number | null;\n    readonly stdout: string;\n    readonly stderr: string;\n    readonly error?: Error;\n};",
+            "dist/sandbox-backends.d.ts#CrabboxTarget": "interface CrabboxTarget {\n    readonly leaseId: string;\n    readonly repoDir: string;\n    readonly crabboxBin?: string;\n    readonly provider?: string;\n    readonly machineClass?: string;\n    readonly ttl?: string;\n    readonly idleTimeout?: string;\n    readonly remoteWorkDir?: string;\n}"
+          }
+        },
+        "probeMxcExecutor": {
+          "tier": "stable",
+          "declaration": "declare function probeMxcExecutor(executorPath: string, options?: {\n    readonly platform?: NodeJS.Platform;\n    readonly probe?: MxcProbeSpawn;\n}): MxcProbe;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#MxcProbe",
+            "dist/sandbox-backends.d.ts#MxcProbeSpawn"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#MxcProbe": "type MxcProbe = {\n    readonly ok: true;\n    readonly tier: string;\n    readonly warnings: readonly string[];\n} | {\n    readonly ok: false;\n    readonly reason: string;\n};",
+            "dist/sandbox-backends.d.ts#MxcProbeSpawn": "type MxcProbeSpawn = (bin: string, args: readonly string[]) => {\n    readonly status: number | null;\n    readonly stdout: string;\n    readonly stderr: string;\n    readonly error?: Error;\n};"
+          }
+        },
+        "probeOpenShell": {
+          "tier": "stable",
+          "declaration": "declare function probeOpenShell(target: OpenShellTarget, probe?: OpenShellProbeSpawn): OpenShellProbe;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#OpenShellProbe",
+            "dist/sandbox-backends.d.ts#OpenShellProbeSpawn",
+            "dist/sandbox-backends.d.ts#OpenShellTarget"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#OpenShellProbe": "type OpenShellProbe = {\n    readonly ok: true;\n    readonly version: string;\n} | {\n    readonly ok: false;\n    readonly reason: string;\n};",
+            "dist/sandbox-backends.d.ts#OpenShellProbeSpawn": "type OpenShellProbeSpawn = (bin: string, args: readonly string[]) => {\n    readonly status: number | null;\n    readonly stdout: string;\n    readonly stderr: string;\n    readonly error?: Error;\n};",
+            "dist/sandbox-backends.d.ts#OpenShellTarget": "interface OpenShellTarget {\n    readonly sandboxName: string;\n    readonly openshellBin?: string;\n    readonly gateway?: string;\n    readonly gatewayEndpoint?: string;\n    readonly workspace?: string;\n    readonly from?: string;\n    readonly policy?: string;\n    readonly providers?: readonly string[];\n    readonly gpu?: boolean;\n    readonly autoProviders?: boolean;\n    readonly remoteWorkDir?: string;\n    readonly cliTimeoutMs?: number;\n    readonly readyTimeoutMs?: number;\n    readonly sshBin?: string;\n}"
           }
         },
         "probeSshTarget": {
@@ -29596,6 +30188,24 @@
           "references": [],
           "internals": {}
         },
+        "seedRemoteWorkspace": {
+          "tier": "stable",
+          "declaration": "declare function seedRemoteWorkspace(channel: RemoteShellChannel, localDir: string, options?: SeedRemoteWorkspaceOptions): Promise<'seeded' | 'kept'>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#RemoteShellChannel",
+            "dist/sandbox-backends.d.ts#RemoteShellRunOptions",
+            "dist/sandbox-backends.d.ts#SeedRemoteWorkspaceOptions",
+            "dist/sandbox-backends.d.ts#SshRunResult"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#RemoteShellChannel": "interface RemoteShellChannel {\n    readonly remoteWorkDir: string;\n    describe(): string;\n    runShellScript(script: string, args: readonly string[], opts: RemoteShellRunOptions): Promise<SshRunResult>;\n}",
+            "dist/sandbox-backends.d.ts#RemoteShellRunOptions": "interface RemoteShellRunOptions {\n    readonly timeoutMs: number;\n    readonly maxOutputBytes: number;\n    readonly input?: string | Buffer;\n}",
+            "dist/sandbox-backends.d.ts#SeedRemoteWorkspaceOptions": "interface SeedRemoteWorkspaceOptions {\n    readonly maxBytes?: number;\n    readonly archive?: (localDir: string, maxBytes: number) => Buffer;\n}",
+            "dist/sandbox-backends.d.ts#SshRunResult": "interface SshRunResult {\n    readonly stdout: string;\n    readonly stdoutBytes: Buffer;\n    readonly stderr: string;\n    readonly code: number | null;\n    readonly timedOut: boolean;\n    readonly aborted: boolean;\n}"
+          }
+        },
         "startSandboxBrowserObserver": {
           "tier": "stable",
           "declaration": "declare function startSandboxBrowserObserver(options: SandboxBrowserObserverOptions): Promise<SandboxBrowserObserver>;",
@@ -29612,6 +30222,48 @@
             "dist/sandbox-backends.d.ts#SandboxBrowserCdp": "interface SandboxBrowserCdp {\n    readonly endpoint: string;\n    readonly headers: Readonly<Record<string, string>>;\n}",
             "dist/sandbox-backends.d.ts#SandboxBrowserObserver": "interface SandboxBrowserObserver {\n    readonly containerName: string;\n    readonly viewOnly: boolean;\n    readonly origin: string;\n    readonly cdp: SandboxBrowserCdp;\n    issueUrl(): IssuedObserverUrl;\n    close(): Promise<void>;\n}",
             "dist/sandbox-backends.d.ts#SandboxBrowserObserverOptions": "interface SandboxBrowserObserverOptions {\n    readonly name: string;\n    readonly labels?: Readonly<Record<string, string>>;\n    readonly control?: boolean;\n    readonly startUrl?: string;\n    readonly image?: string;\n    readonly build?: boolean;\n    readonly ticketTtlMs?: number;\n    readonly readyTimeoutMs?: number;\n    readonly buildTimeoutMs?: number;\n    readonly runner?: DockerRunner;\n    readonly now?: () => number;\n}"
+          }
+        },
+        "tarArchive": {
+          "tier": "stable",
+          "declaration": "declare function tarArchive(localDir: string, maxBytes: number): Buffer;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "validateCrabboxConfig": {
+          "tier": "stable",
+          "declaration": "declare function validateCrabboxConfig(target: CrabboxTarget): void;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/sandbox-backends.d.ts#CrabboxTarget"],
+          "internals": {
+            "dist/sandbox-backends.d.ts#CrabboxTarget": "interface CrabboxTarget {\n    readonly leaseId: string;\n    readonly repoDir: string;\n    readonly crabboxBin?: string;\n    readonly provider?: string;\n    readonly machineClass?: string;\n    readonly ttl?: string;\n    readonly idleTimeout?: string;\n    readonly remoteWorkDir?: string;\n}"
+          }
+        },
+        "validateMxcConfig": {
+          "tier": "stable",
+          "declaration": "declare function validateMxcConfig(config: MxcSandboxConfig): void;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#MxcSandboxConfig",
+            "dist/sandbox-backends.d.ts#SshSpawn"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#MxcSandboxConfig": "interface MxcSandboxConfig extends Omit<SandboxConfig, 'workDir' | 'env'> {\n    readonly executorPath: string;\n    readonly workDir: string;\n    readonly readOnlyWorkspace?: boolean;\n    readonly network?: 'none' | 'default';\n    readonly containment?: 'process' | 'processcontainer';\n    readonly additionalReadonlyPaths?: readonly string[];\n    readonly additionalReadwritePaths?: readonly string[];\n    readonly processEnv?: Readonly<Record<string, string>>;\n    readonly tempRoot?: string;\n    readonly hostEnv?: NodeJS.ProcessEnv;\n    readonly platform?: NodeJS.Platform;\n    readonly spawn?: SshSpawn;\n}",
+            "dist/sandbox-backends.d.ts#SshSpawn": "type SshSpawn = (command: string, args: readonly string[], options: SpawnOptions) => ChildProcess;"
+          }
+        },
+        "validateOpenShellConfig": {
+          "tier": "stable",
+          "declaration": "declare function validateOpenShellConfig(target: OpenShellTarget): void;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/sandbox-backends.d.ts#OpenShellTarget"],
+          "internals": {
+            "dist/sandbox-backends.d.ts#OpenShellTarget": "interface OpenShellTarget {\n    readonly sandboxName: string;\n    readonly openshellBin?: string;\n    readonly gateway?: string;\n    readonly gatewayEndpoint?: string;\n    readonly workspace?: string;\n    readonly from?: string;\n    readonly policy?: string;\n    readonly providers?: readonly string[];\n    readonly gpu?: boolean;\n    readonly autoProviders?: boolean;\n    readonly remoteWorkDir?: string;\n    readonly cliTimeoutMs?: number;\n    readonly readyTimeoutMs?: number;\n    readonly sshBin?: string;\n}"
           }
         },
         "validateSshTarget": {
@@ -30748,7 +31400,7 @@
           "internals": {
             "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    paused?: boolean;\n    createdAt: number;\n}",
             "dist/templates.d.ts#AgentTemplateAutomation": "type AgentTemplateAutomation = NonNullable<AgentTemplateManifest['automations']>[number];",
             "dist/templates.d.ts#AgentTemplateManifest": "type AgentTemplateManifest = z.infer<typeof manifestSchema>;",
             "dist/templates.d.ts#manifestSchema": "manifestSchema: z.ZodObject<{\n    schemaVersion: z.ZodLiteral<1>;\n    name: z.ZodString;\n    version: z.ZodOptional<z.ZodString>;\n    description: z.ZodOptional<z.ZodString>;\n    agent: z.ZodOptional<z.ZodObject<{\n        id: z.ZodOptional<z.ZodString>;\n        name: z.ZodOptional<z.ZodString>;\n        description: z.ZodOptional<z.ZodString>;\n        model: z.ZodOptional<z.ZodString>;\n    }, z.core.$strict>>;\n    files: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        source: z.ZodString;\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    skills: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    plugins: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        path: z.ZodString;\n    }, z.core.$strict>>>;\n    mcpServers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodLiteral<\"stdio\">>;\n            command: z.ZodString;\n            args: z.ZodOptional<z.ZodArray<z.ZodString>>;\n            env: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>,\n        z.ZodObject<{\n            type: z.ZodOptional<z.ZodEnum<{\n                http: \"http\";\n                sse: \"sse\";\n            }>>;\n            url: z.ZodURL;\n            headers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;\n            requestTimeoutMs: z.ZodOptional<z.ZodNumber>;\n        }, z.core.$strict>\n    ]>>>;\n    automations: z.ZodOptional<z.ZodArray<z.ZodObject<{\n        id: z.ZodString;\n        name: z.ZodString;\n        schedule: z.ZodObject<{\n            cron: z.ZodString;\n            timezone: z.ZodOptional<z.ZodString>;\n        }, z.core.$strict>;\n        message: z.ZodString;\n        enabled: z.ZodOptional<z.ZodBoolean>;\n    }, z.core.$strict>>>;\n}, z.core.$strict>"
@@ -30827,7 +31479,7 @@
           "internals": {
             "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    paused?: boolean;\n    createdAt: number;\n}",
             "dist/templates.d.ts#AgentTemplateAutomation": "type AgentTemplateAutomation = NonNullable<AgentTemplateManifest['automations']>[number];",
             "dist/templates.d.ts#AgentTemplateJob": "interface AgentTemplateJob {\n    readonly automation: AgentTemplateAutomation;\n    readonly job: ScheduledJob;\n    readonly disabled?: string;\n}",
             "dist/templates.d.ts#AgentTemplateManifest": "type AgentTemplateManifest = z.infer<typeof manifestSchema>;",
@@ -30906,7 +31558,7 @@
           "internals": {
             "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    paused?: boolean;\n    createdAt: number;\n}",
             "dist/mcp-file-<hash>.d.ts#McpServersPolicy": "interface McpServersPolicy {\n    requireAbsoluteCommandPaths?: boolean;\n    requireAbsoluteCwd?: boolean;\n    allowedEnvPolicies?: readonly ('inherit-scrubbed' | 'core' | 'all')[];\n    maxTimeoutMs?: number;\n    serverName?: RegExp;\n    refuseUnknownKeys?: boolean;\n}",
             "dist/templates.d.ts#AgentTemplateAutomation": "type AgentTemplateAutomation = NonNullable<AgentTemplateManifest['automations']>[number];",
             "dist/templates.d.ts#AgentTemplateJob": "interface AgentTemplateJob {\n    readonly automation: AgentTemplateAutomation;\n    readonly job: ScheduledJob;\n    readonly disabled?: string;\n}",
@@ -31641,6 +32293,54 @@
           "references": [],
           "internals": {}
         },
+        "ChannelBackfill": {
+          "tier": "stable",
+          "declaration": "interface ChannelBackfill {\n    readonly channelId: string;\n    readonly read: number;\n    readonly truncated: boolean;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ChatHandOverListener": {
+          "tier": "stable",
+          "declaration": "type ChatHandOverListener = (messages: readonly KnowledgeChatMessage[], admission: ScribeAdmission) => void;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#KnowledgeChatMessage", "dist/tools.d.ts#ScribeAdmission"],
+          "internals": {
+            "dist/tools.d.ts#KnowledgeChatMessage": "interface KnowledgeChatMessage {\n    readonly platform: string;\n    readonly channelId: string;\n    readonly messageId: string;\n    readonly author: string;\n    readonly postedAt: number;\n    readonly text: string;\n}",
+            "dist/tools.d.ts#ScribeAdmission": "type ScribeAdmission = 'queued' | 'disabled' | 'budget_exhausted' | 'queue_full' | 'empty';"
+          }
+        },
+        "ChatHistoryMessage": {
+          "tier": "stable",
+          "declaration": "interface ChatHistoryMessage {\n    readonly messageId: string;\n    readonly author: string;\n    readonly postedAt: number;\n    readonly text: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ChatHistoryPage": {
+          "tier": "stable",
+          "declaration": "interface ChatHistoryPage {\n    readonly messages: readonly ChatHistoryMessage[];\n    readonly nextCursor?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#ChatHistoryMessage"],
+          "internals": {
+            "dist/tools.d.ts#ChatHistoryMessage": "interface ChatHistoryMessage {\n    readonly messageId: string;\n    readonly author: string;\n    readonly postedAt: number;\n    readonly text: string;\n}"
+          }
+        },
+        "ChatHistorySource": {
+          "tier": "stable",
+          "declaration": "interface ChatHistorySource {\n    channels(): Promise<readonly string[]>;\n    page(channelId: string, range: {\n        readonly after?: string;\n        readonly before?: string;\n        readonly cursor?: string;\n        readonly limit: number;\n    }): Promise<ChatHistoryPage>;\n    compare(a: string, b: string): number;\n    idAt(epochMs: number): string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#ChatHistoryMessage", "dist/tools.d.ts#ChatHistoryPage"],
+          "internals": {
+            "dist/tools.d.ts#ChatHistoryMessage": "interface ChatHistoryMessage {\n    readonly messageId: string;\n    readonly author: string;\n    readonly postedAt: number;\n    readonly text: string;\n}",
+            "dist/tools.d.ts#ChatHistoryPage": "interface ChatHistoryPage {\n    readonly messages: readonly ChatHistoryMessage[];\n    readonly nextCursor?: string;\n}"
+          }
+        },
         "CommandPolicy": {
           "tier": "stable",
           "declaration": "type CommandPolicy = (command: string) => string | null;",
@@ -32006,6 +32706,30 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "CreateKnowledgeChatHistoryOptions": {
+          "tier": "stable",
+          "declaration": "interface CreateKnowledgeChatHistoryOptions {\n    readonly platform: string;\n    readonly source: ChatHistorySource;\n    readonly chat: Pick<KnowledgeChatScribe, 'observe' | 'onHandedOver'>;\n    readonly stateFile: string;\n    readonly maxMessagesPerChannel?: number;\n    readonly maxAgeMs?: number;\n    readonly onError?: (error: unknown, channelId: string) => void;\n    readonly now?: () => number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#ChatHandOverListener",
+            "dist/tools.d.ts#ChatHistoryMessage",
+            "dist/tools.d.ts#ChatHistoryPage",
+            "dist/tools.d.ts#ChatHistorySource",
+            "dist/tools.d.ts#KnowledgeChatMessage",
+            "dist/tools.d.ts#KnowledgeChatScribe",
+            "dist/tools.d.ts#ScribeAdmission"
+          ],
+          "internals": {
+            "dist/tools.d.ts#ChatHandOverListener": "type ChatHandOverListener = (messages: readonly KnowledgeChatMessage[], admission: ScribeAdmission) => void;",
+            "dist/tools.d.ts#ChatHistoryMessage": "interface ChatHistoryMessage {\n    readonly messageId: string;\n    readonly author: string;\n    readonly postedAt: number;\n    readonly text: string;\n}",
+            "dist/tools.d.ts#ChatHistoryPage": "interface ChatHistoryPage {\n    readonly messages: readonly ChatHistoryMessage[];\n    readonly nextCursor?: string;\n}",
+            "dist/tools.d.ts#ChatHistorySource": "interface ChatHistorySource {\n    channels(): Promise<readonly string[]>;\n    page(channelId: string, range: {\n        readonly after?: string;\n        readonly before?: string;\n        readonly cursor?: string;\n        readonly limit: number;\n    }): Promise<ChatHistoryPage>;\n    compare(a: string, b: string): number;\n    idAt(epochMs: number): string;\n}",
+            "dist/tools.d.ts#KnowledgeChatMessage": "interface KnowledgeChatMessage {\n    readonly platform: string;\n    readonly channelId: string;\n    readonly messageId: string;\n    readonly author: string;\n    readonly postedAt: number;\n    readonly text: string;\n}",
+            "dist/tools.d.ts#KnowledgeChatScribe": "interface KnowledgeChatScribe {\n    observe(message: KnowledgeChatMessage): void;\n    flush(): void;\n    pending(): number;\n    close(): void;\n    onHandedOver(listener: ChatHandOverListener): () => void;\n}",
+            "dist/tools.d.ts#ScribeAdmission": "type ScribeAdmission = 'queued' | 'disabled' | 'budget_exhausted' | 'queue_full' | 'empty';"
+          }
         },
         "CreateKnowledgeChatScribeOptions": {
           "tier": "stable",
@@ -32585,15 +33309,19 @@
             "dist/job-store-<hash>.d.ts#ScheduleTarget",
             "dist/job-store-<hash>.d.ts#ScheduledJob",
             "dist/tools.d.ts#FireOutcome",
+            "dist/tools.d.ts#ScheduledJobChanges",
+            "dist/tools.d.ts#ScheduledRun",
             "dist/tools.d.ts#Scheduler",
             "dist/tools.d.ts#TransientJobOptions"
           ],
           "internals": {
             "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    paused?: boolean;\n    createdAt: number;\n}",
             "dist/tools.d.ts#FireOutcome": "type FireOutcome = 'delivered' | 'suppressed' | 'failed' | 'skipped' | 'empty' | 'undelivered' | 'cancelled';",
-            "dist/tools.d.ts#Scheduler": "interface Scheduler {\n    start(): Promise<void>;\n    stop(): Promise<void>;\n    add(job: ScheduledJob, transient?: TransientJobOptions): Promise<{\n        nextRunAt?: number;\n    }>;\n    cancel(id: string): Promise<boolean>;\n    list(): ScheduledJob[];\n    fire(id: string): Promise<FireOutcome>;\n    skipped(id: string): number;\n}",
+            "dist/tools.d.ts#ScheduledJobChanges": "interface ScheduledJobChanges {\n    readonly name?: string;\n    readonly cron?: string;\n    readonly timezone?: string | null;\n    readonly prompt?: string;\n}",
+            "dist/tools.d.ts#ScheduledRun": "interface ScheduledRun {\n    readonly jobId: string;\n    readonly startedAt: number;\n    readonly endedAt: number;\n    readonly outcome: FireOutcome;\n}",
+            "dist/tools.d.ts#Scheduler": "interface Scheduler {\n    start(): Promise<void>;\n    stop(): Promise<void>;\n    add(job: ScheduledJob, transient?: TransientJobOptions): Promise<{\n        nextRunAt?: number;\n    }>;\n    cancel(id: string): Promise<boolean>;\n    list(): ScheduledJob[];\n    fire(id: string): Promise<FireOutcome>;\n    skipped(id: string): number;\n    pause(id: string): Promise<boolean>;\n    resume(id: string): Promise<boolean>;\n    update(id: string, changes: ScheduledJobChanges): Promise<ScheduledJob | undefined>;\n    runs(id?: string): readonly ScheduledRun[];\n}",
             "dist/tools.d.ts#TransientJobOptions": "interface TransientJobOptions {\n    durable: false;\n    prompt: () => Promise<string | undefined>;\n}"
           }
         },
@@ -32616,7 +33344,7 @@
             "dist/job-store-<hash>.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    setNextRunAt?(id: string, at: number): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
             "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    paused?: boolean;\n    createdAt: number;\n}",
             "dist/tools.d.ts#DeliverPort": "type DeliverPort = (target: ScheduleTarget, text: string) => Promise<DeliveryResult>;",
             "dist/tools.d.ts#DeliveryResult": "interface DeliveryResult {\n    ok: boolean;\n    error?: {\n        code: string;\n    };\n}",
             "dist/tools.d.ts#RunPort": "type RunPort = (prompt: string, signal: AbortSignal, job?: ScheduledJob) => Promise<RunResult>;",
@@ -33127,7 +33855,7 @@
           "internals": {
             "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    paused?: boolean;\n    createdAt: number;\n}",
             "dist/tools.d.ts#RunPort": "type RunPort = (prompt: string, signal: AbortSignal, job?: ScheduledJob) => Promise<RunResult>;",
             "dist/tools.d.ts#RunResult": "type RunResult = {\n    ok: true;\n    text: string;\n} | {\n    ok: false;\n    error: string;\n};"
           }
@@ -33161,7 +33889,7 @@
           "internals": {
             "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}"
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    paused?: boolean;\n    createdAt: number;\n}"
           }
         },
         "KNOWLEDGE_ASSERTION_ORIGINS": {
@@ -33286,6 +34014,16 @@
             "dist/tools.d.ts#KNOWLEDGE_ASSERTION_ORIGINS": "KNOWLEDGE_ASSERTION_ORIGINS: readonly [\n    \"source\",\n    \"user_belief\",\n    \"agent_inference\"\n]"
           }
         },
+        "KnowledgeChatHistory": {
+          "tier": "stable",
+          "declaration": "interface KnowledgeChatHistory {\n    backfill(): Promise<readonly ChannelBackfill[]>;\n    settled(): Promise<void>;\n    stop(): void;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#ChannelBackfill"],
+          "internals": {
+            "dist/tools.d.ts#ChannelBackfill": "interface ChannelBackfill {\n    readonly channelId: string;\n    readonly read: number;\n    readonly truncated: boolean;\n}"
+          }
+        },
         "KnowledgeChatMessage": {
           "tier": "stable",
           "declaration": "interface KnowledgeChatMessage {\n    readonly platform: string;\n    readonly channelId: string;\n    readonly messageId: string;\n    readonly author: string;\n    readonly postedAt: number;\n    readonly text: string;\n}",
@@ -33296,12 +34034,18 @@
         },
         "KnowledgeChatScribe": {
           "tier": "stable",
-          "declaration": "interface KnowledgeChatScribe {\n    observe(message: KnowledgeChatMessage): void;\n    flush(): void;\n    pending(): number;\n    close(): void;\n}",
+          "declaration": "interface KnowledgeChatScribe {\n    observe(message: KnowledgeChatMessage): void;\n    flush(): void;\n    pending(): number;\n    close(): void;\n    onHandedOver(listener: ChatHandOverListener): () => void;\n}",
           "runtime": false,
           "deprecatedSince": null,
-          "references": ["dist/tools.d.ts#KnowledgeChatMessage"],
+          "references": [
+            "dist/tools.d.ts#ChatHandOverListener",
+            "dist/tools.d.ts#KnowledgeChatMessage",
+            "dist/tools.d.ts#ScribeAdmission"
+          ],
           "internals": {
-            "dist/tools.d.ts#KnowledgeChatMessage": "interface KnowledgeChatMessage {\n    readonly platform: string;\n    readonly channelId: string;\n    readonly messageId: string;\n    readonly author: string;\n    readonly postedAt: number;\n    readonly text: string;\n}"
+            "dist/tools.d.ts#ChatHandOverListener": "type ChatHandOverListener = (messages: readonly KnowledgeChatMessage[], admission: ScribeAdmission) => void;",
+            "dist/tools.d.ts#KnowledgeChatMessage": "interface KnowledgeChatMessage {\n    readonly platform: string;\n    readonly channelId: string;\n    readonly messageId: string;\n    readonly author: string;\n    readonly postedAt: number;\n    readonly text: string;\n}",
+            "dist/tools.d.ts#ScribeAdmission": "type ScribeAdmission = 'queued' | 'disabled' | 'budget_exhausted' | 'queue_full' | 'empty';"
           }
         },
         "KnowledgeCheckpoint": {
@@ -35146,7 +35890,7 @@
           "internals": {
             "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    paused?: boolean;\n    createdAt: number;\n}",
             "dist/tools.d.ts#RunResult": "type RunResult = {\n    ok: true;\n    text: string;\n} | {\n    ok: false;\n    error: string;\n};"
           }
         },
@@ -35290,7 +36034,7 @@
         },
         "ScheduledJob": {
           "tier": "stable",
-          "declaration": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
+          "declaration": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    paused?: boolean;\n    createdAt: number;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
@@ -35302,9 +36046,27 @@
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}"
           }
         },
+        "ScheduledJobChanges": {
+          "tier": "stable",
+          "declaration": "interface ScheduledJobChanges {\n    readonly name?: string;\n    readonly cron?: string;\n    readonly timezone?: string | null;\n    readonly prompt?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ScheduledRun": {
+          "tier": "stable",
+          "declaration": "interface ScheduledRun {\n    readonly jobId: string;\n    readonly startedAt: number;\n    readonly endedAt: number;\n    readonly outcome: FireOutcome;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#FireOutcome"],
+          "internals": {
+            "dist/tools.d.ts#FireOutcome": "type FireOutcome = 'delivered' | 'suppressed' | 'failed' | 'skipped' | 'empty' | 'undelivered' | 'cancelled';"
+          }
+        },
         "Scheduler": {
           "tier": "stable",
-          "declaration": "interface Scheduler {\n    start(): Promise<void>;\n    stop(): Promise<void>;\n    add(job: ScheduledJob, transient?: TransientJobOptions): Promise<{\n        nextRunAt?: number;\n    }>;\n    cancel(id: string): Promise<boolean>;\n    list(): ScheduledJob[];\n    fire(id: string): Promise<FireOutcome>;\n    skipped(id: string): number;\n}",
+          "declaration": "interface Scheduler {\n    start(): Promise<void>;\n    stop(): Promise<void>;\n    add(job: ScheduledJob, transient?: TransientJobOptions): Promise<{\n        nextRunAt?: number;\n    }>;\n    cancel(id: string): Promise<boolean>;\n    list(): ScheduledJob[];\n    fire(id: string): Promise<FireOutcome>;\n    skipped(id: string): number;\n    pause(id: string): Promise<boolean>;\n    resume(id: string): Promise<boolean>;\n    update(id: string, changes: ScheduledJobChanges): Promise<ScheduledJob | undefined>;\n    runs(id?: string): readonly ScheduledRun[];\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
@@ -35312,13 +36074,17 @@
             "dist/job-store-<hash>.d.ts#ScheduleTarget",
             "dist/job-store-<hash>.d.ts#ScheduledJob",
             "dist/tools.d.ts#FireOutcome",
+            "dist/tools.d.ts#ScheduledJobChanges",
+            "dist/tools.d.ts#ScheduledRun",
             "dist/tools.d.ts#TransientJobOptions"
           ],
           "internals": {
             "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    paused?: boolean;\n    createdAt: number;\n}",
             "dist/tools.d.ts#FireOutcome": "type FireOutcome = 'delivered' | 'suppressed' | 'failed' | 'skipped' | 'empty' | 'undelivered' | 'cancelled';",
+            "dist/tools.d.ts#ScheduledJobChanges": "interface ScheduledJobChanges {\n    readonly name?: string;\n    readonly cron?: string;\n    readonly timezone?: string | null;\n    readonly prompt?: string;\n}",
+            "dist/tools.d.ts#ScheduledRun": "interface ScheduledRun {\n    readonly jobId: string;\n    readonly startedAt: number;\n    readonly endedAt: number;\n    readonly outcome: FireOutcome;\n}",
             "dist/tools.d.ts#TransientJobOptions": "interface TransientJobOptions {\n    durable: false;\n    prompt: () => Promise<string | undefined>;\n}"
           }
         },
@@ -35473,6 +36239,24 @@
             "dist/tools.d.ts#SkillDraft": "interface SkillDraft {\n    readonly name: string;\n    readonly description: string;\n    readonly instructions: string;\n    readonly example: string;\n    readonly expect: string;\n}",
             "dist/tools.d.ts#SkillShelf": "interface SkillShelf {\n    readonly exists: (name: string) => boolean;\n    readonly owns: (name: string) => boolean;\n    readonly put: (draft: SkillDraft) => void;\n    readonly remove: (name: string) => void;\n}",
             "dist/tools.d.ts#SkillState": "type SkillState = 'inactive' | 'active';"
+          }
+        },
+        "SlackChannelHistoryOptions": {
+          "tier": "stable",
+          "declaration": "interface SlackChannelHistoryOptions {\n    readonly botUserId?: string;\n    readonly channels?: readonly string[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "SlackHistoryClient": {
+          "tier": "stable",
+          "declaration": "interface SlackHistoryClient {\n    readonly conversations: {\n        history(args: {\n            channel: string;\n            oldest?: string;\n            latest?: string;\n            cursor?: string;\n            limit?: number;\n        }): Promise<{\n            readonly messages?: readonly SlackHistoryItem[];\n            readonly has_more?: boolean;\n            readonly response_metadata?: {\n                readonly next_cursor?: string;\n            };\n        }>;\n    };\n    readonly users: {\n        conversations(args: {\n            types?: string;\n            exclude_archived?: boolean;\n            limit?: number;\n            cursor?: string;\n        }): Promise<{\n            readonly channels?: readonly {\n                readonly id?: string;\n            }[];\n            readonly response_metadata?: {\n                readonly next_cursor?: string;\n            };\n        }>;\n    };\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/tools.d.ts#SlackHistoryItem"],
+          "internals": {
+            "dist/tools.d.ts#SlackHistoryItem": "interface SlackHistoryItem {\n    readonly ts?: string;\n    readonly user?: string;\n    readonly text?: string;\n    readonly subtype?: string;\n    readonly bot_id?: string;\n}"
           }
         },
         "SqlPool": {
@@ -35715,7 +36499,7 @@
           "internals": {
             "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    paused?: boolean;\n    createdAt: number;\n}",
             "dist/sdk-adapter-<hash>.d.ts#SdkSendOptions": "type SdkSendOptions = SendOptions;",
             "dist/tools.d.ts#RunPort": "type RunPort = (prompt: string, signal: AbortSignal, job?: ScheduledJob) => Promise<RunResult>;",
             "dist/tools.d.ts#RunResult": "type RunResult = {\n    ok: true;\n    text: string;\n} | {\n    ok: false;\n    error: string;\n};",
@@ -35849,7 +36633,7 @@
             "dist/job-store-<hash>.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    setNextRunAt?(id: string, at: number): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
             "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}"
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    paused?: boolean;\n    createdAt: number;\n}"
           }
         },
         "createApplyPatchTool": {
@@ -36207,7 +36991,37 @@
             "dist/job-store-<hash>.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    setNextRunAt?(id: string, at: number): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
             "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}"
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    paused?: boolean;\n    createdAt: number;\n}"
+          }
+        },
+        "createKnowledgeChatHistory": {
+          "tier": "stable",
+          "declaration": "declare function createKnowledgeChatHistory(options: CreateKnowledgeChatHistoryOptions): KnowledgeChatHistory;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#ChannelBackfill",
+            "dist/tools.d.ts#ChatHandOverListener",
+            "dist/tools.d.ts#ChatHistoryMessage",
+            "dist/tools.d.ts#ChatHistoryPage",
+            "dist/tools.d.ts#ChatHistorySource",
+            "dist/tools.d.ts#CreateKnowledgeChatHistoryOptions",
+            "dist/tools.d.ts#KnowledgeChatHistory",
+            "dist/tools.d.ts#KnowledgeChatMessage",
+            "dist/tools.d.ts#KnowledgeChatScribe",
+            "dist/tools.d.ts#ScribeAdmission"
+          ],
+          "internals": {
+            "dist/tools.d.ts#ChannelBackfill": "interface ChannelBackfill {\n    readonly channelId: string;\n    readonly read: number;\n    readonly truncated: boolean;\n}",
+            "dist/tools.d.ts#ChatHandOverListener": "type ChatHandOverListener = (messages: readonly KnowledgeChatMessage[], admission: ScribeAdmission) => void;",
+            "dist/tools.d.ts#ChatHistoryMessage": "interface ChatHistoryMessage {\n    readonly messageId: string;\n    readonly author: string;\n    readonly postedAt: number;\n    readonly text: string;\n}",
+            "dist/tools.d.ts#ChatHistoryPage": "interface ChatHistoryPage {\n    readonly messages: readonly ChatHistoryMessage[];\n    readonly nextCursor?: string;\n}",
+            "dist/tools.d.ts#ChatHistorySource": "interface ChatHistorySource {\n    channels(): Promise<readonly string[]>;\n    page(channelId: string, range: {\n        readonly after?: string;\n        readonly before?: string;\n        readonly cursor?: string;\n        readonly limit: number;\n    }): Promise<ChatHistoryPage>;\n    compare(a: string, b: string): number;\n    idAt(epochMs: number): string;\n}",
+            "dist/tools.d.ts#CreateKnowledgeChatHistoryOptions": "interface CreateKnowledgeChatHistoryOptions {\n    readonly platform: string;\n    readonly source: ChatHistorySource;\n    readonly chat: Pick<KnowledgeChatScribe, 'observe' | 'onHandedOver'>;\n    readonly stateFile: string;\n    readonly maxMessagesPerChannel?: number;\n    readonly maxAgeMs?: number;\n    readonly onError?: (error: unknown, channelId: string) => void;\n    readonly now?: () => number;\n}",
+            "dist/tools.d.ts#KnowledgeChatHistory": "interface KnowledgeChatHistory {\n    backfill(): Promise<readonly ChannelBackfill[]>;\n    settled(): Promise<void>;\n    stop(): void;\n}",
+            "dist/tools.d.ts#KnowledgeChatMessage": "interface KnowledgeChatMessage {\n    readonly platform: string;\n    readonly channelId: string;\n    readonly messageId: string;\n    readonly author: string;\n    readonly postedAt: number;\n    readonly text: string;\n}",
+            "dist/tools.d.ts#KnowledgeChatScribe": "interface KnowledgeChatScribe {\n    observe(message: KnowledgeChatMessage): void;\n    flush(): void;\n    pending(): number;\n    close(): void;\n    onHandedOver(listener: ChatHandOverListener): () => void;\n}",
+            "dist/tools.d.ts#ScribeAdmission": "type ScribeAdmission = 'queued' | 'disabled' | 'budget_exhausted' | 'queue_full' | 'empty';"
           }
         },
         "createKnowledgeChatScribe": {
@@ -36216,6 +37030,7 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
+            "dist/tools.d.ts#ChatHandOverListener",
             "dist/tools.d.ts#CreateKnowledgeChatScribeOptions",
             "dist/tools.d.ts#ExtractionMessage",
             "dist/tools.d.ts#KnowledgeChatMessage",
@@ -36230,10 +37045,11 @@
             "dist/tools.d.ts#ScribeAdmission"
           ],
           "internals": {
+            "dist/tools.d.ts#ChatHandOverListener": "type ChatHandOverListener = (messages: readonly KnowledgeChatMessage[], admission: ScribeAdmission) => void;",
             "dist/tools.d.ts#CreateKnowledgeChatScribeOptions": "interface CreateKnowledgeChatScribeOptions {\n    readonly scribe: Pick<KnowledgeScribe, 'observe'>;\n    readonly maxMessages?: number;\n    readonly maxChars?: number;\n    readonly idleMs?: number;\n    readonly onAdmission?: (admission: ScribeAdmission, batchId: string) => void;\n}",
             "dist/tools.d.ts#ExtractionMessage": "interface ExtractionMessage {\n    readonly role: 'user' | 'assistant';\n    readonly text: string;\n}",
             "dist/tools.d.ts#KnowledgeChatMessage": "interface KnowledgeChatMessage {\n    readonly platform: string;\n    readonly channelId: string;\n    readonly messageId: string;\n    readonly author: string;\n    readonly postedAt: number;\n    readonly text: string;\n}",
-            "dist/tools.d.ts#KnowledgeChatScribe": "interface KnowledgeChatScribe {\n    observe(message: KnowledgeChatMessage): void;\n    flush(): void;\n    pending(): number;\n    close(): void;\n}",
+            "dist/tools.d.ts#KnowledgeChatScribe": "interface KnowledgeChatScribe {\n    observe(message: KnowledgeChatMessage): void;\n    flush(): void;\n    pending(): number;\n    close(): void;\n    onHandedOver(listener: ChatHandOverListener): () => void;\n}",
             "dist/tools.d.ts#KnowledgeDocument": "interface KnowledgeDocument {\n    readonly origin: KnowledgeDocumentOrigin;\n    readonly text: string;\n}",
             "dist/tools.d.ts#KnowledgeDocumentExtractionInput": "interface KnowledgeDocumentExtractionInput {\n    readonly conversationId: string;\n    readonly documents: readonly KnowledgeDocument[];\n    readonly signal?: AbortSignal;\n}",
             "dist/tools.d.ts#KnowledgeDocumentOrigin": "type KnowledgeDocumentOrigin = KnowledgeDocumentSource extends infer S ? S extends KnowledgeDocumentSource ? Omit<S, 'excerpt'> : never : never;",
@@ -36968,7 +37784,7 @@
             "dist/job-store-<hash>.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    setNextRunAt?(id: string, at: number): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
             "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    paused?: boolean;\n    createdAt: number;\n}",
             "dist/postgres-job-store-<hash>.d.ts#PostgresClient": "interface PostgresClient extends PostgresQueryable {\n    release(error?: Error | boolean): void;\n}",
             "dist/postgres-job-store-<hash>.d.ts#PostgresPool": "interface PostgresPool extends PostgresQueryable {\n    connect(): Promise<PostgresClient>;\n    end?(): Promise<void>;\n}",
             "dist/postgres-job-store-<hash>.d.ts#PostgresQueryable": "interface PostgresQueryable {\n    query<R = Record<string, unknown>>(sql: string, params?: readonly unknown[]): Promise<{\n        rows: R[];\n    }>;\n}"
@@ -37127,16 +37943,20 @@
             "dist/job-store-<hash>.d.ts#ScheduledJob",
             "dist/tools.d.ts#CreateScheduleToolsOptions",
             "dist/tools.d.ts#FireOutcome",
+            "dist/tools.d.ts#ScheduledJobChanges",
+            "dist/tools.d.ts#ScheduledRun",
             "dist/tools.d.ts#Scheduler",
             "dist/tools.d.ts#TransientJobOptions"
           ],
           "internals": {
             "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    paused?: boolean;\n    createdAt: number;\n}",
             "dist/tools.d.ts#CreateScheduleToolsOptions": "interface CreateScheduleToolsOptions {\n    scheduler: Scheduler;\n    platforms: readonly (string | {\n        name: string;\n        description: string;\n        channelIdHint?: string;\n    })[];\n    maxJobs?: number;\n}",
             "dist/tools.d.ts#FireOutcome": "type FireOutcome = 'delivered' | 'suppressed' | 'failed' | 'skipped' | 'empty' | 'undelivered' | 'cancelled';",
-            "dist/tools.d.ts#Scheduler": "interface Scheduler {\n    start(): Promise<void>;\n    stop(): Promise<void>;\n    add(job: ScheduledJob, transient?: TransientJobOptions): Promise<{\n        nextRunAt?: number;\n    }>;\n    cancel(id: string): Promise<boolean>;\n    list(): ScheduledJob[];\n    fire(id: string): Promise<FireOutcome>;\n    skipped(id: string): number;\n}",
+            "dist/tools.d.ts#ScheduledJobChanges": "interface ScheduledJobChanges {\n    readonly name?: string;\n    readonly cron?: string;\n    readonly timezone?: string | null;\n    readonly prompt?: string;\n}",
+            "dist/tools.d.ts#ScheduledRun": "interface ScheduledRun {\n    readonly jobId: string;\n    readonly startedAt: number;\n    readonly endedAt: number;\n    readonly outcome: FireOutcome;\n}",
+            "dist/tools.d.ts#Scheduler": "interface Scheduler {\n    start(): Promise<void>;\n    stop(): Promise<void>;\n    add(job: ScheduledJob, transient?: TransientJobOptions): Promise<{\n        nextRunAt?: number;\n    }>;\n    cancel(id: string): Promise<boolean>;\n    list(): ScheduledJob[];\n    fire(id: string): Promise<FireOutcome>;\n    skipped(id: string): number;\n    pause(id: string): Promise<boolean>;\n    resume(id: string): Promise<boolean>;\n    update(id: string, changes: ScheduledJobChanges): Promise<ScheduledJob | undefined>;\n    runs(id?: string): readonly ScheduledRun[];\n}",
             "dist/tools.d.ts#TransientJobOptions": "interface TransientJobOptions {\n    durable: false;\n    prompt: () => Promise<string | undefined>;\n}"
           }
         },
@@ -37156,6 +37976,8 @@
             "dist/tools.d.ts#FireOutcome",
             "dist/tools.d.ts#RunPort",
             "dist/tools.d.ts#RunResult",
+            "dist/tools.d.ts#ScheduledJobChanges",
+            "dist/tools.d.ts#ScheduledRun",
             "dist/tools.d.ts#Scheduler",
             "dist/tools.d.ts#TransientJobOptions"
           ],
@@ -37163,14 +37985,16 @@
             "dist/job-store-<hash>.d.ts#JobStore": "interface JobStore {\n    list(): ScheduledJob[];\n    get(id: string): ScheduledJob | undefined;\n    put(job: ScheduledJob): Promise<void>;\n    remove(id: string): Promise<boolean>;\n    setPreviousOutput(id: string, text: string): Promise<boolean>;\n    setNextRunAt?(id: string, at: number): Promise<boolean>;\n    putMany?(jobs: ScheduledJob[], guard?: (held: number) => void): Promise<void>;\n}",
             "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    paused?: boolean;\n    createdAt: number;\n}",
             "dist/tools.d.ts#CreateSchedulerOptions": "interface CreateSchedulerOptions {\n    store: JobStore;\n    run: RunPort;\n    deliver: DeliverPort;\n    write?: (line: string) => void;\n}",
             "dist/tools.d.ts#DeliverPort": "type DeliverPort = (target: ScheduleTarget, text: string) => Promise<DeliveryResult>;",
             "dist/tools.d.ts#DeliveryResult": "interface DeliveryResult {\n    ok: boolean;\n    error?: {\n        code: string;\n    };\n}",
             "dist/tools.d.ts#FireOutcome": "type FireOutcome = 'delivered' | 'suppressed' | 'failed' | 'skipped' | 'empty' | 'undelivered' | 'cancelled';",
             "dist/tools.d.ts#RunPort": "type RunPort = (prompt: string, signal: AbortSignal, job?: ScheduledJob) => Promise<RunResult>;",
             "dist/tools.d.ts#RunResult": "type RunResult = {\n    ok: true;\n    text: string;\n} | {\n    ok: false;\n    error: string;\n};",
-            "dist/tools.d.ts#Scheduler": "interface Scheduler {\n    start(): Promise<void>;\n    stop(): Promise<void>;\n    add(job: ScheduledJob, transient?: TransientJobOptions): Promise<{\n        nextRunAt?: number;\n    }>;\n    cancel(id: string): Promise<boolean>;\n    list(): ScheduledJob[];\n    fire(id: string): Promise<FireOutcome>;\n    skipped(id: string): number;\n}",
+            "dist/tools.d.ts#ScheduledJobChanges": "interface ScheduledJobChanges {\n    readonly name?: string;\n    readonly cron?: string;\n    readonly timezone?: string | null;\n    readonly prompt?: string;\n}",
+            "dist/tools.d.ts#ScheduledRun": "interface ScheduledRun {\n    readonly jobId: string;\n    readonly startedAt: number;\n    readonly endedAt: number;\n    readonly outcome: FireOutcome;\n}",
+            "dist/tools.d.ts#Scheduler": "interface Scheduler {\n    start(): Promise<void>;\n    stop(): Promise<void>;\n    add(job: ScheduledJob, transient?: TransientJobOptions): Promise<{\n        nextRunAt?: number;\n    }>;\n    cancel(id: string): Promise<boolean>;\n    list(): ScheduledJob[];\n    fire(id: string): Promise<FireOutcome>;\n    skipped(id: string): number;\n    pause(id: string): Promise<boolean>;\n    resume(id: string): Promise<boolean>;\n    update(id: string, changes: ScheduledJobChanges): Promise<ScheduledJob | undefined>;\n    runs(id?: string): readonly ScheduledRun[];\n}",
             "dist/tools.d.ts#TransientJobOptions": "interface TransientJobOptions {\n    durable: false;\n    prompt: () => Promise<string | undefined>;\n}"
           }
         },
@@ -37442,7 +38266,7 @@
           "internals": {
             "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    paused?: boolean;\n    createdAt: number;\n}",
             "dist/tools.d.ts#TransientJobOptions": "interface TransientJobOptions {\n    durable: false;\n    prompt: () => Promise<string | undefined>;\n}"
           }
         },
@@ -37558,7 +38382,7 @@
           "internals": {
             "dist/job-store-<hash>.d.ts#SchedulePacing": "interface SchedulePacing {\n    minMs: number;\n    maxMs: number;\n}",
             "dist/job-store-<hash>.d.ts#ScheduleTarget": "interface ScheduleTarget {\n    platform: string;\n    channelId: string;\n}",
-            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    createdAt: number;\n}",
+            "dist/job-store-<hash>.d.ts#ScheduledJob": "interface ScheduledJob {\n    id: string;\n    name?: string;\n    cron: string;\n    timezone?: string;\n    prompt: string;\n    target: ScheduleTarget;\n    previousOutput?: string;\n    agent?: string;\n    pacing?: SchedulePacing;\n    nextRunAt?: number;\n    paused?: boolean;\n    createdAt: number;\n}",
             "dist/tools.d.ts#JobAgentRunPortOptions": "interface JobAgentRunPortOptions {\n    readonly own: RunPort;\n    readonly forAgent: (agentId: string, job: ScheduledJob) => RunPort | undefined;\n    readonly unknownAgent?: (agentId: string) => string;\n}",
             "dist/tools.d.ts#RunPort": "type RunPort = (prompt: string, signal: AbortSignal, job?: ScheduledJob) => Promise<RunResult>;",
             "dist/tools.d.ts#RunResult": "type RunResult = {\n    ok: true;\n    text: string;\n} | {\n    ok: false;\n    error: string;\n};"
@@ -38344,6 +39168,28 @@
             "dist/tools.d.ts#SkillShelf": "interface SkillShelf {\n    readonly exists: (name: string) => boolean;\n    readonly owns: (name: string) => boolean;\n    readonly put: (draft: SkillDraft) => void;\n    readonly remove: (name: string) => void;\n}",
             "dist/tools.d.ts#SkillState": "type SkillState = 'inactive' | 'active';",
             "dist/tools.d.ts#SkillWorkshop": "declare class SkillWorkshop {\n    private readonly runExample;\n    private readonly shelf;\n    private readonly states;\n    constructor(runExample: ExampleRunner, shelf: SkillShelf);\n    author(draft: SkillDraft): Promise<AuthoredSkill>;\n    status(name: string): AuthoredSkill | undefined;\n    private refusal;\n    private record;\n}"
+          }
+        },
+        "slackChannelHistory": {
+          "tier": "stable",
+          "declaration": "declare function slackChannelHistory(client: SlackHistoryClient, options?: SlackChannelHistoryOptions): ChatHistorySource;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/tools.d.ts#ChatHistoryMessage",
+            "dist/tools.d.ts#ChatHistoryPage",
+            "dist/tools.d.ts#ChatHistorySource",
+            "dist/tools.d.ts#SlackChannelHistoryOptions",
+            "dist/tools.d.ts#SlackHistoryClient",
+            "dist/tools.d.ts#SlackHistoryItem"
+          ],
+          "internals": {
+            "dist/tools.d.ts#ChatHistoryMessage": "interface ChatHistoryMessage {\n    readonly messageId: string;\n    readonly author: string;\n    readonly postedAt: number;\n    readonly text: string;\n}",
+            "dist/tools.d.ts#ChatHistoryPage": "interface ChatHistoryPage {\n    readonly messages: readonly ChatHistoryMessage[];\n    readonly nextCursor?: string;\n}",
+            "dist/tools.d.ts#ChatHistorySource": "interface ChatHistorySource {\n    channels(): Promise<readonly string[]>;\n    page(channelId: string, range: {\n        readonly after?: string;\n        readonly before?: string;\n        readonly cursor?: string;\n        readonly limit: number;\n    }): Promise<ChatHistoryPage>;\n    compare(a: string, b: string): number;\n    idAt(epochMs: number): string;\n}",
+            "dist/tools.d.ts#SlackChannelHistoryOptions": "interface SlackChannelHistoryOptions {\n    readonly botUserId?: string;\n    readonly channels?: readonly string[];\n}",
+            "dist/tools.d.ts#SlackHistoryClient": "interface SlackHistoryClient {\n    readonly conversations: {\n        history(args: {\n            channel: string;\n            oldest?: string;\n            latest?: string;\n            cursor?: string;\n            limit?: number;\n        }): Promise<{\n            readonly messages?: readonly SlackHistoryItem[];\n            readonly has_more?: boolean;\n            readonly response_metadata?: {\n                readonly next_cursor?: string;\n            };\n        }>;\n    };\n    readonly users: {\n        conversations(args: {\n            types?: string;\n            exclude_archived?: boolean;\n            limit?: number;\n            cursor?: string;\n        }): Promise<{\n            readonly channels?: readonly {\n                readonly id?: string;\n            }[];\n            readonly response_metadata?: {\n                readonly next_cursor?: string;\n            };\n        }>;\n    };\n}",
+            "dist/tools.d.ts#SlackHistoryItem": "interface SlackHistoryItem {\n    readonly ts?: string;\n    readonly user?: string;\n    readonly text?: string;\n    readonly subtype?: string;\n    readonly bot_id?: string;\n}"
           }
         },
         "todoItemsToPlanNodes": {

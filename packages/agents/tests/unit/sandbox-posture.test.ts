@@ -16,8 +16,11 @@ import {
   assertHostToolsPosture,
   assertSandboxBackendReachable,
   buildSandboxBackendFor,
+  CrabboxSandbox,
   isSandboxEnforced,
+  MxcSandbox,
   narrowSandboxModeForSession,
+  OpenShellSandbox,
   parseSandboxBackendKind,
   parseSandboxModeSetting,
   parseSessionSandboxScope,
@@ -150,15 +153,15 @@ describe('narrowSandboxModeForSession', () => {
 describe('parseSandboxBackendKind', () => {
   it('reads blank as bwrap and each kind as itself', () => {
     expect(parseSandboxBackendKind(' ', NAMES.backend)).toBe('bwrap')
-    for (const kind of ['bwrap', 'docker', 'podman', 'ssh'] as const)
+    for (const kind of ['bwrap', 'docker', 'podman', 'ssh', 'openshell', 'crabbox', 'mxc'] as const)
       expect(parseSandboxBackendKind(kind, NAMES.backend)).toBe(kind)
   })
 
-  it('refuses any other value, naming the setting and the four kinds', () => {
+  it('refuses any other value, naming the setting and the seven kinds', () => {
     const error = refusal(() => parseSandboxBackendKind('firecracker', NAMES.backend))
     expect(error.setting).toBe('APP_SANDBOX_BACKEND')
     expect(error.message).toBe(
-      'APP_SANDBOX_BACKEND must be one of bwrap, docker, podman, ssh; got "firecracker"',
+      'APP_SANDBOX_BACKEND must be one of bwrap, docker, podman, ssh, openshell, crabbox, mxc; got "firecracker"',
     )
   })
 })
@@ -669,5 +672,117 @@ describe('sandboxPostureReportLines', () => {
     expect(line).toBe(
       `sandbox: ssh backend, shell_exec and the file tools act on ${sandbox.describe()}; apply_patch, view_image, read_pdf and extract_document are off (they act only on the local tool root)`,
     )
+  })
+})
+
+describe('the openshell, crabbox and mxc backends', () => {
+  const openshell = { sandboxName: 'app-main' }
+  const crabbox = { leaseId: 'cbx_0123456789ab', repoDir: '/repo' }
+  const mxc = { executorPath: 'C:\\mxc\\wxc-exec.exe' }
+
+  it('builds an OpenShellSandbox under workspace-write and counts it as enforced', () => {
+    const sandbox = buildSandboxBackendFor('openshell', 'workspace-write', '/unused', {
+      names: NAMES,
+      openshell,
+    })
+    expect(sandbox).toBeInstanceOf(OpenShellSandbox)
+    expect(isSandboxEnforced(sandbox)).toBe(true)
+  })
+
+  it('refuses read-only for openshell, which a remote sandbox cannot be held to from here', () => {
+    const error = refusal(() =>
+      buildSandboxBackendFor('openshell', 'read-only', '/unused', { names: NAMES, openshell }),
+    )
+    expect(error.message).toBe(
+      'APP_SANDBOX_BACKEND=openshell runs the shell on another machine and cannot honor read-only; it needs APP_HOST_TOOLS=on and APP_SANDBOX=workspace-write',
+    )
+  })
+
+  it('refuses openshell without its settings, naming the backend setting', () => {
+    expect(
+      refusal(() =>
+        buildSandboxBackendFor('openshell', 'workspace-write', '/unused', { names: NAMES }),
+      ).setting,
+    ).toBe('APP_SANDBOX_BACKEND')
+  })
+
+  it('carries an invalid openshell setting as the typed cause', () => {
+    const error = refusal(() =>
+      buildSandboxBackendFor('openshell', 'workspace-write', '/unused', {
+        names: NAMES,
+        openshell: { sandboxName: 'BAD' },
+      }),
+    )
+    expect(error.cause).toBeInstanceOf(Error)
+    expect(error.message).toContain('APP_SANDBOX_BACKEND=openshell: OpenShell sandboxName must be')
+  })
+
+  it('builds a CrabboxSandbox under workspace-write and counts it as enforced', () => {
+    const sandbox = buildSandboxBackendFor('crabbox', 'workspace-write', '/unused', {
+      names: NAMES,
+      crabbox,
+    })
+    expect(sandbox).toBeInstanceOf(CrabboxSandbox)
+    expect(isSandboxEnforced(sandbox)).toBe(true)
+  })
+
+  it('builds an MxcSandbox over the work directory, read-only under read-only', () => {
+    const dir = tempDir()
+    const sandbox = buildSandboxBackendFor('mxc', 'read-only', dir, {
+      names: NAMES,
+      mxc,
+    }) as MxcSandbox
+    expect(sandbox).toBeInstanceOf(MxcSandbox)
+    expect(isSandboxEnforced(sandbox)).toBe(true)
+    expect(sandbox.buildRequest('ver', tempDir(), 1000).filesystem.readonlyPaths).toContain(dir)
+  })
+
+  it('refuses danger-full-access for mxc rather than downgrading it', () => {
+    expect(
+      refusal(() =>
+        buildSandboxBackendFor('mxc', 'danger-full-access', '/w', { names: NAMES, mxc }),
+      ).message,
+    ).toContain('a ProcessContainer is always confined')
+  })
+
+  it('refuses a start whose openshell probe fails, quoting the reason', () => {
+    const error = refusal(() =>
+      assertSandboxBackendReachable('openshell', {
+        names: NAMES,
+        openshell,
+        openshellProbe: () => ({ ok: false, reason: 'no active gateway' }),
+      }),
+    )
+    expect(error.message).toBe('APP_SANDBOX_BACKEND=openshell cannot be used: no active gateway')
+  })
+
+  it('refuses a start whose crabbox provider lacks the capabilities', () => {
+    const error = refusal(() =>
+      assertSandboxBackendReachable('crabbox', {
+        names: NAMES,
+        crabbox,
+        crabboxProbe: () => ({ ok: false, reason: 'lacks claim-owned exec' }),
+      }),
+    )
+    expect(error.message).toBe('APP_SANDBOX_BACKEND=crabbox cannot be used: lacks claim-owned exec')
+  })
+
+  it('refuses mxc on a host that is not Windows with the real probe', () => {
+    const error = refusal(() =>
+      assertSandboxBackendReachable('mxc', { names: NAMES, mxcExecutorPath: mxc.executorPath }),
+    )
+    expect(
+      process.platform === 'win32' || error.message.includes('runs only on Windows hosts'),
+    ).toBe(true)
+  })
+
+  it('says where the openshell shell runs and that it does not see the tool root', () => {
+    const sandbox = buildSandboxBackendFor('openshell', 'workspace-write', '/unused', {
+      names: NAMES,
+      openshell,
+    })
+    expect(sandboxPostureReportLines('workspace-write', sandbox)).toEqual([
+      'sandbox: shell_exec and the file tools act on openshell:app-main:/sandbox, seeded once from the local tool root; apply_patch, view_image, read_pdf and extract_document are off (they act only on the local tool root)',
+    ])
   })
 })

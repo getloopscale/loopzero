@@ -103,6 +103,15 @@ for (const backend of [fileBackend, postgresBackend]) {
       expect((await at.open()).list()).toEqual([job('a', { prompt: 'changed' })])
     })
 
+    it('a paused job stays paused across a restart, and an unpaused put clears it', async () => {
+      const at = backend.location()
+      const store = await at.open()
+      await store.put(job('a', { paused: true }))
+      expect((await at.open()).get('a')?.paused).toBe(true)
+      await store.put(job('a'))
+      expect((await at.open()).get('a')?.paused).toBeUndefined()
+    })
+
     it('remove resolves true for a held job, false for an absent one, and the removal survives a restart', async () => {
       const at = backend.location()
       const store = await at.open()

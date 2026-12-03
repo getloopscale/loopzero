@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-agents/sandbox-backends` adds `OpenShellSandbox`, `CrabboxSandbox` and `MxcSandbox`, chosen with the backend kinds `openshell`, `crabbox` and `mxc` and probed at start by `assertSandboxBackendReachable` (parity row OC-77).
+- `SshFilesystem` takes a `RemoteShellChannel` (an `OpenShellSandbox` or `CrabboxSandbox`) in place of an ssh target, and `seedFrom` copies a local directory into the empty remote workspace once, leaving `.git` out (`seedRemoteWorkspace`).
+- `loopzero-host/channel-access` adds `openAccountPairingStore`, a pairing store with pairings per bot account, add and remove, that reads the gateway's `pairing.json`; `loopzero-host/chat-commands` adds `platformUserLookupOf` and `resolveSenderNames` (Slack, Discord and Telegram user lookup with a fallback to names seen), and `exportConversationTrajectory` also writes OpenClaw's `artifacts.json` and `prompts.json` (parity row OC-105).
+- `loopzero-agents/tools` adds `createKnowledgeChatHistory` and `slackChannelHistory`, a bounded read of chat channel history on start with a stored cursor per channel (parity row OC-121).
+- `loopzero-host/operator-console`: `createLogTail`, `createUsageTally`, `operatorConsoleMethods` and `operatorSettingsMethods`, the admin RPC methods behind an operator console, each behind the admin RPC's bearer token: logs, usage, sessions (list, rename, archive, reasoning level), standing approvals and their history, effective configuration with live settings editable and secrets never shown, secret names, models and providers, skills, plugins and MCP servers, update status, memory status and a channel's login code. `loopzero-host/sessions` adds `openSessionLabels`, and `defineInstanceConfig` adds `setEntry` and `values` (parity row OC-153).
+- `loopzero-agents`: the scheduler's `pause`, `resume`, `update` and `runs`, and `DevicePairing.paired()` (parity row OC-153).
 - `loopzero-agents` knowledge store: beliefs with `heldBy`, `assertionOrigin`, withdrawals, typed relations, entity merge and unmerge, and an ontology file (`vault/ontology.yaml`); nine more `knowledge_*` tools (15 in all).
 - `loopzero-agents` knowledge vault: hand edits of the Markdown pages are read back into the store; a page that conflicts with the store is copied to `vault/.conflicts/` and reported.
 - `loopzero-agents`: `createKnowledgeIndex`, SQLite FTS5 search over the knowledge store through the optional peer `better-sqlite3`, and `createKnowledgeRecallPlugin`, which recalls trusted records into the owner's turn through `pre_user_send`, framed and budgeted, never persisted.
@@ -96,6 +102,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- The knowledge document guard in `loopzero-agents` checks structural injection signals in any language and instruction phrasing in English, Portuguese, Spanish, French, German, Chinese, Japanese and Russian, after normalizing look-alike and hidden characters (parity row OC-121).
 - `loopzero-agents`: the knowledge extractor offers the model the entity types of the ontology the store loaded, not only the default ones.
 - `loopzero-agents`: the body of a skill gated through the legacy `requires:` key or foreign `metadata` comes from the SDK's `loadSkillInstructions`, so a CRLF file yields LF line endings.
 - `loopzero-host/channel-access`: `isChannelOwner` takes any object with an `authenticates` method as its trust.
@@ -120,6 +127,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `loopzero-agents`: the local PATH lookup that `skillsRead: 'advertised'` fell back to; it uses the SDK's `binaryOnPath`, which every supported `loopzero-sdk` exports.
 ### Fixed
 
+- `SshSandbox` kills a timed-out or aborted command even where the remote shell cannot signal its own process group, by falling back to the command's process tree.
 - `create-loopzero --surface=cli` and `--surface=desktop` import the agent from where the template keeps it, so the scaffolded app starts, and the CLI asks for approval of a gated tool instead of refusing every turn (#23).
 - `loopzero-agents`: in the default inline mode, `skill_read` no longer serves an inline skill the prompt hides, one marked `disableModelInvocation` or one whose required binary is missing from PATH (#22).
 - `loopzero-agents`: a skill whose `SKILL.md` cannot be read when its binary gate is checked is withheld and reported with `SkillFileReadError`, instead of offered without the gate.

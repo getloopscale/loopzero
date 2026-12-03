@@ -242,6 +242,8 @@ export {
   type RunPort,
   type RunResult,
   type Scheduler,
+  type ScheduledJobChanges,
+  type ScheduledRun,
   type TransientJobOptions,
 } from './schedule/scheduler.js'
 // OC-105 — `@every` jobs: fixed steps from one second up and self-paced runs that pick their next
@@ -517,6 +519,7 @@ export {
   KnowledgeDocumentScribeError,
   knowledgeMailInput,
   MEETING_NOTES_EXTENSIONS,
+  type ChatHandOverListener,
   type CreateKnowledgeChatScribeOptions,
   type CreateMeetingNotesScribeOptions,
   type KnowledgeChatMessage,
@@ -525,6 +528,19 @@ export {
   type MeetingNotesScan,
   type MeetingNotesScribe,
 } from './knowledge/knowledge-document-scribes.js'
+// Channel history for the chat scribe: read once at start, bounded, with a cursor per channel.
+export {
+  createKnowledgeChatHistory,
+  slackChannelHistory,
+  type ChannelBackfill,
+  type ChatHistoryMessage,
+  type ChatHistoryPage,
+  type ChatHistorySource,
+  type CreateKnowledgeChatHistoryOptions,
+  type KnowledgeChatHistory,
+  type SlackChannelHistoryOptions,
+  type SlackHistoryClient,
+} from './knowledge/knowledge-chat-history.js'
 
 // `autoreview`: repository changes captured through the session's sandbox and read by a reviewer
 // model with no tool and no history. The sandbox and the reviewer are ports the host passes.

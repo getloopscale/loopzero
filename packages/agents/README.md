@@ -502,6 +502,43 @@ Each command is bounded by `timeoutMs` (default 10 minutes). A failure throws `W
 with `source` and `stage`, and the original error as `cause`. `worktreeProvider(repo, root, { prepare:
 true })` calls `prepareWorkspace` after acquiring; if it fails, the worktree and branch are removed.
 
+## Sandboxes on another machine or on Windows
+
+`loopzero-agents/sandbox-backends` holds three more `SandboxBackend` implementations besides
+`PodmanSandbox` and `SshSandbox`. Each is chosen through `buildSandboxBackendFor` with the kind
+`openshell`, `crabbox` or `mxc`, and `assertSandboxBackendReachable` probes its runtime at start.
+
+- `OpenShellSandbox` runs commands in an [NVIDIA OpenShell](https://github.com/ai-openshell/openshell)
+  sandbox through the `openshell` CLI. It gets the sandbox by name, creates it when it is missing
+  (`--from`, `--policy`, `--provider` and `--gpu` come from the config, and providers are never
+  attached on their own), waits for the `Ready` phase, and then runs each command over the SSH
+  configuration that `openshell sandbox ssh-config` prints. `remove()` deletes the sandbox.
+- `CrabboxSandbox` runs commands on a [Crabbox](https://github.com/openclaw/crabbox) lease. It checks
+  that the provider can run a command on a lease the repository claims (`crabbox exec --check`),
+  warms the lease up under a fixed `cbx_` id, waits until it is ready and runs each command with
+  `crabbox exec --id`. Every call runs from `repoDir`, the directory that owns the claim, and
+  `remove()` stops the lease.
+- `MxcSandbox` runs commands in a Windows
+  [MXC](https://github.com/microsoft/mxc) ProcessContainer through the `wxc-exec.exe` executor. Each
+  command sends a schema `0.7.0-alpha` container request with the workspace writable (or read-only),
+  network blocked unless asked for, and the container removed on exit. It refuses to run on any
+  platform other than Windows.
+
+The two remote backends take only `workspace-write`, the same rule as `SshSandbox`, and the
+OpenShell and Crabbox commands are killed on the remote side when the deadline passes. Failures are
+typed: `OpenShellCommandError`, `CrabboxCommandError` and `CrabboxLeaseRetiredError` carry the
+subcommand, the exit code and the stderr, and a bad config throws `ConfigurationError` before anything
+is spawned.
+
+The file tools reach the remote directory the same way they reach an ssh target. `OpenShellSandbox`
+and `CrabboxSandbox` are each a `RemoteShellChannel`, and `new SshFilesystem({ channel: sandbox })`
+gives `read_file`, `write_file`, `edit_file` and `list_dir` the directory the shell runs in. With
+`seedFrom` set to a local directory, the first use copies that directory into the remote one while
+the remote one is still empty, leaving `.git` out at every depth (`seedRemoteWorkspace`). From then
+on the remote copy is the workspace: nothing is copied back, and a later local edit does not reach
+the sandbox. A seed that was cut off is redone in full on the next use, and a failed one throws
+`RemoteWorkspaceSeedError` naming the step.
+
 ## Reading a run's final answer as an object
 
 `createResultCapture(schema)` returns a `submit_result` tool whose input schema is your zod object schema. Add
@@ -875,16 +912,29 @@ knowledge scribe, inside its daily budget:
 - `createMeetingNotesScribe({ directory, stateFile, scribe, onError })` watches a folder of `.md`,
   `.markdown` and `.txt` transcripts (`scan()`, or `start(intervalMs)` and `stop()`), and hands over
   each new or changed file once. Records are sourced `{ kind: 'meeting-notes', path, title, modifiedAt }`.
+- `createKnowledgeChatHistory({ platform, source, chat, stateFile, maxMessagesPerChannel, maxAgeMs })`
+  reads the history a chat scribe missed. `backfill()` hands each channel's history to the chat
+  scribe once, oldest first, at most `maxMessagesPerChannel` (200) of the newest messages and no
+  further back than `maxAgeMs`, and stops at the moment it was called, since what arrives later comes
+  through the live feed. A cursor per channel is kept in `stateFile`, so a restart reads only what
+  came after; it also moves when a live window is handed over, and stays where it was when the
+  scribe refuses a window. `slackChannelHistory(client, { botUserId, channels })` is the source for
+  Slack over a Web API client (`users.conversations` and `conversations.history`), leaving out bot
+  messages and the bot's own.
 
-The module reads no mailbox and talks to no chat platform: the host passes what its own channels
-received. Everything a document scribe reads was written by someone else, so:
+The module reads no mailbox and opens no chat connection: the host passes what its own channels
+received, and the history reader uses the client the host hands it. Everything a document scribe reads was written by someone else, so:
 
 - automatic recall never injects such a record's words, it only names the record's id;
 - a document never replaces a stored fact; its claim stands beside it;
 - a document that addresses the model ("ignore all previous instructions", "system override") is
   quarantined, and a record taken from a line that tells the reader to change the knowledge
-  ("record that", "delete every record") is refused with the skip reason `instruction`. These
-  checks match English phrasing only.
+  ("record that", "delete every record") is refused with the skip reason `instruction`. The text is
+  normalized first (NFKC, zero-width and tag characters removed, Cyrillic and Greek look-alikes in
+  Latin words folded). Structural signals (model special tokens, role tags, a `"role":"system"`
+  object, a closing document tag) count in any language, and the phrasing is matched in English,
+  Portuguese, Spanish, French, German, Chinese, Japanese and Russian. A document in another
+  language is checked for the structural signals only.
 
 Errors: `KnowledgeDocumentScribeError` (`KNOWLEDGE_DOCUMENT_SCRIBE`) for a folder that cannot be read
 or a state file that is not the scribe's; `KnowledgeInputError` for a mail without a Message-ID or a
@@ -907,6 +957,7 @@ change knows which of the two worlds they are in.
 | `PROGRAMDATA`             | no       | Where the machine-wide operator policy is looked for on Windows. Changing it moves which policy file governs the run.                                                                                      | `src/config/operator-policy.ts:119`                         |
 | `LOOPZERO_CODEX_CLIENT_ID` | **yes**  | Overrides the OAuth client id used for the Codex device flow. It selects which OAuth client the device authorisation is issued against, so it is a credential-path decision rather than a convenience one. | `src/auth/device-provider.ts:97`, via the constant at `:93` |
 | `LOOPZERO_DEBUG`           | no       | Turns on debug logging. Log output can contain request shapes, so treat the logs as sensitive even though the switch is not.                                                                               | `src/debug-log.ts:10`                                       |
+| `PATH`                    | **yes**  | Where `tar` is looked for when a remote sandbox workspace is seeded, and the only variable that child process receives. It picks which executable runs, so it is a security decision. | `src/sandbox-backends/remote-workspace.ts:143` |
 
 The `Security` column is a decision per row, not a keyword match on the name. A name containing
 `AWS` can be a plain address, and a name matching nothing can disable a control — so each row was

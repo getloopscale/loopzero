@@ -274,9 +274,11 @@ describe('exportConversationTrajectory', () => {
       'trajectory-exports/loopclaw-trajectory-telegram-42-main-2026-12-02T10-00-00',
     )
     expect([...readdirSync(exported.folder)].sort((a, b) => a.localeCompare(b))).toEqual([
+      'artifacts.json',
       'events.jsonl',
       'manifest.json',
       'metadata.json',
+      'prompts.json',
       'session-branch.json',
       'system-prompt.txt',
       'tools.json',
@@ -330,6 +332,72 @@ describe('exportConversationTrajectory', () => {
     for (const name of readdirSync(exported.folder)) {
       expect(statSync(join(exported.folder, name)).mode & 0o777).toBe(0o600)
     }
+  })
+
+  it("writes artifacts.json and prompts.json in OpenClaw's shape, from what the transcript holds", async () => {
+    const workspace = workspaceDir()
+    const failed: ConversationMessage[] = [
+      { role: 'user', text: 'Book the ferry.' },
+      { role: 'assistant', text: 'Booked.' },
+      ...TURN.slice(0, 2),
+      {
+        role: 'user',
+        text: '[tool result] port closed',
+        parts: [
+          { type: 'tool_result', toolUseId: 'call-1', content: 'port closed', isError: true },
+        ],
+      },
+      { role: 'assistant', text: 'The tide table is down.' },
+    ]
+
+    const exported = await exportConversationTrajectory({
+      workspace,
+      messages: failed,
+      sessionId: 's-1',
+      sessionKey: 'telegram:42',
+      context: CONTEXT,
+      exportedAt: EXPORTED_AT,
+    })
+
+    const header = {
+      traceSchema: TRAJECTORY_SCHEMA,
+      schemaVersion: 1,
+      generatedAt: '2026-12-02T10:00:00.000Z',
+      traceId: 's-1',
+      sessionId: 's-1',
+      sessionKey: 'telegram:42',
+    }
+    expect(readJson(join(exported.folder, 'artifacts.json'))).toEqual({
+      ...header,
+      assistantTexts: ['Let me look.', 'The tide table is down.'],
+      finalPromptText: 'What is the tide today?',
+      toolMetas: [{ toolName: 'tide_table', toolCallId: 'call-1', isError: true }],
+      lastToolError: { toolName: 'tide_table', error: 'port closed' },
+    })
+    expect(readJson(join(exported.folder, 'prompts.json'))).toEqual({
+      ...header,
+      system: 'You are a tide assistant.',
+      submittedPrompts: ['Book the ferry.', 'What is the tide today?'],
+      latestSubmittedPrompt: 'What is the tide today?',
+    })
+    expect(exported.manifest.supplementalFiles).toEqual([
+      'metadata.json',
+      'artifacts.json',
+      'prompts.json',
+    ])
+  })
+
+  it('leaves artifacts.json out while no turn has answered, and prompts.json with no prompt and no system prompt', async () => {
+    const exported = await exportConversationTrajectory({
+      workspace: workspaceDir(),
+      messages: [],
+      sessionId: 's-2',
+      exportedAt: EXPORTED_AT,
+    })
+
+    expect(readdirSync(exported.folder)).not.toContain('artifacts.json')
+    expect(readdirSync(exported.folder)).not.toContain('prompts.json')
+    expect(exported.manifest.supplementalFiles).toEqual(['metadata.json'])
   })
 
   it('warns in the manifest which messages had no known time', async () => {

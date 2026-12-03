@@ -25,6 +25,8 @@ export type {
   SnoozeDeliveryResult,
   SnoozeTimers,
 } from './session-snoozes.js'
+export { MAX_SESSION_TITLE_LENGTH, openSessionLabels } from './session-labels.js'
+export type { SessionLabel, SessionLabelChange, SessionLabels } from './session-labels.js'
 export { openSessionProjects } from './session-projects.js'
 export type {
   GitRunner,

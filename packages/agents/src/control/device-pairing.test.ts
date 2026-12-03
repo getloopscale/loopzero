@@ -171,3 +171,21 @@ describe('createDevicePairing: by id', () => {
     expect(pairing.accepts(`Bearer ${CRED}`)).toBe(false)
   })
 })
+
+describe('createDevicePairing: paired', () => {
+  it('lists approved devices without their digest, reloaded from disk, and drops a revoked one', async () => {
+    const { pairing, dir } = setup()
+    expect(pairing.paired()).toEqual([])
+    const request = pairing.request(pairing.issueCode(), 'laptop', CRED, 'Oslo')
+    if (!request.ok) throw new Error('request refused')
+    expect(pairing.paired()).toEqual([])
+    await pairing.approve(request.id)
+    expect(pairing.paired()).toEqual([{ id: request.id, name: 'laptop', city: 'Oslo' }])
+    expect(JSON.stringify(pairing.paired())).not.toMatch(/[0-9a-f]{64}/)
+    expect(createDevicePairing({ dir }).paired()).toEqual([
+      { id: request.id, name: 'laptop', city: 'Oslo' },
+    ])
+    await pairing.revokeDevice(request.id)
+    expect(pairing.paired()).toEqual([])
+  })
+})

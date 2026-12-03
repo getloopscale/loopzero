@@ -214,6 +214,20 @@ describe('pairingStoreFor (the composition of the gateway store)', () => {
     expect(await store?.approve(store.issue('slack', 'U1'))).toMatchObject({ ok: true })
   })
 
+  it('keeps a pairing per bot account and can remove it, reading the pairings the gateway store wrote as every account\'s', async () => {
+    const gateway = createFilePairingStore({ dir })
+    await gateway.approve(gateway.issue('telegram', 'old'))
+    const store = pairingStoreFor(policyFor(dir))!
+
+    await store.pair('telegram', 'new', 'alerts')
+    const removed = await store.unpair('telegram', 'old', 'default')
+
+    expect(store.isPaired('telegram', 'new', 'alerts')).toBe(true)
+    expect(store.isPaired('telegram', 'new', 'default')).toBe(false)
+    expect(removed).toEqual({ removed: true, removedEvery: true })
+    expect(store.isPaired('telegram', 'old', 'alerts')).toBe(false)
+  })
+
   it('refuses to start on a corrupt pairing.json and names the path and LOOPCLAW_STATE_DIR', () => {
     const path = join(dir, 'pairing.json')
     writeFileSync(path, '{')

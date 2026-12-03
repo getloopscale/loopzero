@@ -284,6 +284,8 @@ export interface TrajectoryManifest {
   readonly runtimeEventCount: 0
   readonly transcriptEventCount: number
   readonly sourceFiles: { readonly session?: string }
+  /** The capture files the bundle holds, as OpenClaw lists them: `metadata.json`, then `artifacts.json` and `prompts.json` when written. */
+  readonly supplementalFiles: readonly string[]
   /** Every other file of the bundle, in the order it was written. */
   readonly contents: readonly TrajectoryBundleFile[]
   readonly warnings?: readonly TrajectoryWarning[]
@@ -301,6 +303,138 @@ export interface ExportedTrajectory {
   /** How many messages carry no known time. */
   readonly untimedMessages: number
   readonly manifest: TrajectoryManifest
+}
+
+/** The longest tool error `artifacts.json` keeps, in characters. */
+const MAX_TOOL_ERROR_CHARS = 2_000
+
+/** The text a user message was written with, or `undefined` for one that only carries tool results. */
+function promptOf(message: ConversationMessage): string | undefined {
+  if (message.role !== 'user') return undefined
+  if (message.parts === undefined) return message.text
+  const texts = message.parts.flatMap((part) => (part.type === 'text' ? [part.text] : []))
+  return texts.length === 0 ? undefined : texts.join('\n')
+}
+
+/** The text of a tool result, as `lastToolError` carries it. */
+function resultText(
+  content: Extract<SessionMessagePart, { type: 'tool_result' }>['content'],
+): string {
+  const text =
+    typeof content === 'string'
+      ? content
+      : content.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n')
+  return text.slice(0, MAX_TOOL_ERROR_CHARS)
+}
+
+/**
+ * The fields of OpenClaw's `artifacts.json` that the transcript can tell, for the last turn (from
+ * the last prompt on): `assistantTexts`, `finalPromptText`, `toolMetas` and `lastToolError`.
+ * OpenClaw fills the others (`finalStatus`, `usage`, `stopReason`, timeouts) from its runtime
+ * trace, which a transcript does not hold, so they are left out rather than guessed. `undefined`
+ * while no turn has answered.
+ */
+function lastTurnArtifacts(
+  messages: readonly ConversationMessage[],
+): Record<string, unknown> | undefined {
+  const last = lastPrompt(messages)
+  const turn = messages.slice(last?.index ?? 0)
+  if (!turn.some((message) => message.role === 'assistant')) return undefined
+  const assistantTexts = turn
+    .flatMap((message) => (message.role === 'assistant' ? textsOf(message) : []))
+    .filter((text) => text.trim() !== '')
+  const { toolMetas, lastToolError } = toolOutcomes(turn)
+  return {
+    assistantTexts,
+    ...(last === undefined ? {} : { finalPromptText: last.prompt }),
+    ...(toolMetas.length === 0 ? {} : { toolMetas }),
+    ...(lastToolError === undefined ? {} : { lastToolError }),
+  }
+}
+
+/** The last message that carries a prompt, with its index, or `undefined` for none. */
+function lastPrompt(
+  messages: readonly ConversationMessage[],
+): { index: number; prompt: string } | undefined {
+  for (const [index, message] of [...messages.entries()].reverse()) {
+    const prompt = promptOf(message)
+    if (prompt !== undefined) return { index, prompt }
+  }
+  return undefined
+}
+
+/** The text parts of a message, or its text when it has no parts. */
+function textsOf(message: ConversationMessage): string[] {
+  return message.parts === undefined
+    ? [message.text]
+    : message.parts.flatMap((part) => (part.type === 'text' ? [part.text] : []))
+}
+
+/** The tool calls of a turn, each marked with whether its result was an error, and the last error. */
+function toolOutcomes(turn: readonly ConversationMessage[]): {
+  toolMetas: { toolName: string; toolCallId: string; isError?: boolean }[]
+  lastToolError: { toolName: string; error: string } | undefined
+} {
+  const toolMetas: { toolName: string; toolCallId: string; isError?: boolean }[] = []
+  let lastToolError: { toolName: string; error: string } | undefined
+  for (const part of turn.flatMap((message) => message.parts ?? [])) {
+    if (part.type === 'tool_use') toolMetas.push({ toolName: part.name, toolCallId: part.id })
+    if (part.type !== 'tool_result') continue
+    const meta = toolMetas.find((held) => held.toolCallId === part.toolUseId)
+    if (meta !== undefined) meta.isError = part.isError === true
+    if (part.isError === true)
+      lastToolError = { toolName: meta?.toolName ?? 'unknown', error: resultText(part.content) }
+  }
+  return { toolMetas, lastToolError }
+}
+
+/**
+ * `artifacts.json` and `prompts.json`, each opened with OpenClaw's capture header, for the ones the
+ * conversation has something to say in.
+ */
+function captureFiles(
+  options: ExportTrajectoryOptions,
+  exportedAt: Date,
+  redact: (text: string) => string,
+): WorkspaceExportEntry[] {
+  const header = {
+    traceSchema: TRAJECTORY_SCHEMA,
+    schemaVersion: 1,
+    generatedAt: exportedAt.toISOString(),
+    traceId: options.sessionId,
+    sessionId: options.sessionId,
+    ...(options.sessionKey === undefined ? {} : { sessionKey: options.sessionKey }),
+  }
+  const captures: [string, Record<string, unknown> | undefined][] = [
+    ['artifacts.json', lastTurnArtifacts(options.messages)],
+    ['prompts.json', promptsCapture(options.messages, options.context?.systemPrompt)],
+  ]
+  return captures.flatMap(([name, capture]) =>
+    capture === undefined
+      ? []
+      : [{ name, content: json(redactDeep({ ...header, ...capture }, redact)) }],
+  )
+}
+
+/**
+ * OpenClaw's `prompts.json`: the system prompt and every prompt submitted, the latest apart.
+ * `undefined` with neither. OpenClaw's `skillsPrompt`, `userPromptPrefixText` and
+ * `systemPromptReport` come from its runtime metadata and are left out.
+ */
+function promptsCapture(
+  messages: readonly ConversationMessage[],
+  systemPrompt: string | undefined,
+): Record<string, unknown> | undefined {
+  const submittedPrompts = messages.flatMap((message) => {
+    const prompt = promptOf(message)
+    return prompt === undefined ? [] : [prompt]
+  })
+  if (systemPrompt === undefined && submittedPrompts.length === 0) return undefined
+  return {
+    ...(systemPrompt === undefined ? {} : { system: systemPrompt }),
+    submittedPrompts,
+    ...(submittedPrompts.length === 0 ? {} : { latestSubmittedPrompt: submittedPrompts.at(-1) }),
+  }
 }
 
 /** Where a generated bundle folder goes, by default. */
@@ -322,8 +456,9 @@ const json = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`
  * Write a conversation's trajectory as a folder in the workspace, the bundle OpenClaw's
  * `/export-trajectory` writes: `manifest.json` ({@link TrajectoryManifest}), `events.jsonl` (the
  * events of {@link conversationTrajectory}), `session-branch.json` (the messages the events came
- * from, with their times), `metadata.json`, and, when the context is known, `system-prompt.txt` and
- * `tools.json`. A message with no known time gets no `ts` in its events, and the manifest warns
+ * from, with their times), `metadata.json`, `artifacts.json` (the last turn's answers, prompt and
+ * tool calls, once a turn has answered), `prompts.json` (the system prompt and the prompts
+ * submitted), and, when the context is known, `system-prompt.txt` and `tools.json`. A message with no known time gets no `ts` in its events, and the manifest warns
  * which ones (`missing_timestamp`). Every string passes through `redact`. The folder is new every
  * time ({@link writeWorkspaceFolder}); every refusal is a `ConversationExportError`.
  */
@@ -347,6 +482,7 @@ export async function exportConversationTrajectory(
     text: message.text,
     ...(message.parts === undefined ? {} : { parts: message.parts }),
   }))
+  const captures = captureFiles(options, exportedAt, redact)
   const files: WorkspaceExportEntry[] = [
     { name: 'events.jsonl', content: trajectoryJsonl(events) },
     { name: 'session-branch.json', content: json(redactDeep(branch, redact)) },
@@ -365,6 +501,7 @@ export async function exportConversationTrajectory(
         ),
       ),
     },
+    ...captures,
     ...(context?.systemPrompt === undefined
       ? []
       : [{ name: 'system-prompt.txt', content: redact(context.systemPrompt) }]),
@@ -391,6 +528,7 @@ export async function exportConversationTrajectory(
     runtimeEventCount: 0,
     transcriptEventCount: transcriptEvents,
     sourceFiles: options.transcriptFile === undefined ? {} : { session: options.transcriptFile },
+    supplementalFiles: ['metadata.json', ...captures.map((capture) => capture.name)],
     contents,
     ...(untimed.length === 0
       ? {}

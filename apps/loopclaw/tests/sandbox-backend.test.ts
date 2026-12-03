@@ -37,7 +37,7 @@ describe('readSandboxBackend', () => {
   })
 
   it('refuses an unknown value, listing the accepted ones', () => {
-    expect(() => readSandboxBackend({ LOOPCLAW_SANDBOX_BACKEND: 'firecracker' })).toThrow(/one of bwrap, docker, podman, ssh; got "firecracker"/)
+    expect(() => readSandboxBackend({ LOOPCLAW_SANDBOX_BACKEND: 'firecracker' })).toThrow(/one of bwrap, docker, podman, ssh, openshell, crabbox, mxc; got "firecracker"/)
     expect(() => resolveToolSettings({ LOOPCLAW_SANDBOX_BACKEND: 'lxc' }, '/nonexistent')).toThrow(LoopClawConfigError)
   })
 })

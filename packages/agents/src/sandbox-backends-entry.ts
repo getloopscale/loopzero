@@ -7,6 +7,9 @@
 //   SshSandbox      commands run on a remote host over OpenSSH, in a working directory there
 //   SshFilesystem   the file tools' FilesystemBackend over the same SSH target and directory
 //   SshCheckout     a disposable git checkout on that host, made from a bundle and bundled back
+//   OpenShellSandbox  commands run in an NVIDIA OpenShell sandbox, created through the openshell CLI, over its SSH proxy
+//   CrabboxSandbox  commands run on a machine leased through the Crabbox CLI under a fixed lease id
+//   MxcSandbox      each command in its own Microsoft MXC Windows ProcessContainer (wxc-exec)
 //   startSandboxBrowserObserver  a sandboxed Chromium a person watches through noVNC, view-only by default
 
 export {
@@ -39,6 +42,7 @@ export {
 export type {
   SshDetection,
   SshProbe,
+  SshRunResult,
   SshSandboxConfig,
   SshSpawn,
   SshTarget,
@@ -47,8 +51,85 @@ export type {
 export { openSshCheckout, SshCheckoutError } from './sandbox-backends/ssh-checkout.js'
 export type { OpenSshCheckoutOptions, SshCheckout } from './sandbox-backends/ssh-checkout.js'
 
+export {
+  buildOpenShellSshArgs,
+  DEFAULT_OPENSHELL_REMOTE_DIR,
+  isOpenShellSandboxMissing,
+  OpenShellCommandError,
+  OpenShellSandbox,
+  openShellCreateArgs,
+  openShellGlobalArgs,
+  parseOpenShellPhase,
+  prepareOpenShellSshConfig,
+  probeOpenShell,
+  validateOpenShellConfig,
+} from './sandbox-backends/openshell-sandbox.js'
+export type {
+  OpenShellProbe,
+  OpenShellProbeSpawn,
+  OpenShellSandboxConfig,
+  OpenShellTarget,
+} from './sandbox-backends/openshell-sandbox.js'
+
+export {
+  CRABBOX_LEASE_ID_PATTERN,
+  CRABBOX_SANDBOX_SLUG,
+  CrabboxCommandError,
+  crabboxExecArgs,
+  CrabboxLeaseRetiredError,
+  CrabboxSandbox,
+  crabboxWarmupArgs,
+  DEFAULT_CRABBOX_REMOTE_DIR,
+  mintCrabboxLeaseId,
+  parseCrabboxCapability,
+  parseCrabboxInspection,
+  probeCrabbox,
+  validateCrabboxConfig,
+} from './sandbox-backends/crabbox-sandbox.js'
+export type {
+  CrabboxCapability,
+  CrabboxLeaseState,
+  CrabboxProbe,
+  CrabboxProbeSpawn,
+  CrabboxSandboxConfig,
+  CrabboxTarget,
+} from './sandbox-backends/crabbox-sandbox.js'
+
+export {
+  buildMxcCommandLine,
+  buildMxcContainerRequest,
+  buildMxcEnvironment,
+  MXC_ISOLATION_TIERS,
+  MXC_SCHEMA_VERSION,
+  mxcBaselineReadonlyPaths,
+  mxcExecutorArgs,
+  MxcSandbox,
+  probeMxcExecutor,
+  validateMxcConfig,
+} from './sandbox-backends/mxc-sandbox.js'
+export type {
+  MxcContainerRequest,
+  MxcProbe,
+  MxcProbeSpawn,
+  MxcRequestInput,
+  MxcSandboxConfig,
+} from './sandbox-backends/mxc-sandbox.js'
+
 export { REMOTE_FILESYSTEM_SCRIPT, SshFilesystem } from './sandbox-backends/ssh-filesystem.js'
-export type { SshFilesystemConfig } from './sandbox-backends/ssh-filesystem.js'
+export type { SshFilesystemConfig, SshFilesystemLimits } from './sandbox-backends/ssh-filesystem.js'
+
+export {
+  DEFAULT_MAX_SEED_BYTES,
+  REMOTE_SEED_MARKER,
+  RemoteWorkspaceSeedError,
+  seedRemoteWorkspace,
+  tarArchive,
+} from './sandbox-backends/remote-workspace.js'
+export type {
+  RemoteShellChannel,
+  RemoteShellRunOptions,
+  SeedRemoteWorkspaceOptions,
+} from './sandbox-backends/remote-workspace.js'
 
 // How a product chooses and checks its sandbox: backend kind, mode per session, the ssh target from
 // its own settings, the host-tools posture refusals and the start report lines. Every refusal is a

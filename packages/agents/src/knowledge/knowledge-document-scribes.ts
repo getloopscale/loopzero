@@ -137,7 +137,20 @@ export interface KnowledgeChatScribe {
   pending(): number
   /** Hand every open window over and stop the idle timers; later messages are refused. */
   close(): void
+  /**
+   * Be told of every window handed over: its messages, oldest first, and what the scribe answered.
+   * What a channel history keeps its cursor with (`createKnowledgeChatHistory`). Returns the
+   * function that stops telling. A listener must not throw: it runs in the idle timer too, where a
+   * throw is uncaught.
+   */
+  onHandedOver(listener: ChatHandOverListener): () => void
 }
+
+/** Told of one window handed over to the scribe; see {@link KnowledgeChatScribe.onHandedOver}. */
+export type ChatHandOverListener = (
+  messages: readonly KnowledgeChatMessage[],
+  admission: ScribeAdmission,
+) => void
 
 const DEFAULT_CHAT_MAX_MESSAGES = 20
 const DEFAULT_CHAT_MAX_CHARS = 8_000
@@ -163,6 +176,7 @@ export function createKnowledgeChatScribe(
   const maxChars = positive('maxChars', options.maxChars ?? DEFAULT_CHAT_MAX_CHARS)
   const idleMs = positive('idleMs', options.idleMs ?? DEFAULT_CHAT_IDLE_MS)
   const windows = new Map<string, ChatWindow>()
+  const listeners = new Set<ChatHandOverListener>()
   let closed = false
 
   const handOver = (key: string): void => {
@@ -186,6 +200,7 @@ export function createKnowledgeChatScribe(
     }))
     const admission = options.scribe.observe({ conversationId: batchId, documents })
     options.onAdmission?.(admission, batchId)
+    for (const listener of listeners) listener(window.messages, admission)
   }
 
   return {
@@ -221,6 +236,12 @@ export function createKnowledgeChatScribe(
     close: () => {
       for (const key of [...windows.keys()]) handOver(key)
       closed = true
+    },
+    onHandedOver: (listener) => {
+      listeners.add(listener)
+      return () => {
+        listeners.delete(listener)
+      }
     },
   }
 }

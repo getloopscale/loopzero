@@ -6,9 +6,13 @@ import { MAX_INCLUDE_DEPTH } from './include.js'
 import { instanceConfigFiles, loadInstanceConfig } from './load.js'
 import { onboardInstanceConfig, type OnboardIo, type OnboardOptions } from './onboard.js'
 import { assertAppName, defaultVariable, resolveConfigPath } from './path.js'
-import { reloadInstanceConfig, type ReloadEvent } from './reload.js'
+import { readSnapshot, reloadInstanceConfig, type ReloadEvent } from './reload.js'
 import { watchInstanceConfig, type WatchOptions } from './watch.js'
-import { assertInstanceConfigWritable, writeInstanceConfig } from './write.js'
+import {
+  assertInstanceConfigWritable,
+  setInstanceConfigEntry,
+  writeInstanceConfig,
+} from './write.js'
 
 export {
   assertInstanceConfigWritable,
@@ -72,6 +76,15 @@ export interface InstanceConfig<K extends string> {
     options: { force: boolean },
   ): Promise<void>
   /**
+   * Set one key of the file at `path` (`undefined` removes it), keeping its other lines, comments and
+   * includes. The new line goes last, so it wins over an include. A value the file cannot hold, a
+   * key's parser refusal, an undeclared key (unless `undeclared: 'keep'`) or a key whose value spans
+   * several lines throws `InstanceConfigError` naming the key. An absent file is created at 0600.
+   */
+  setEntry(path: string, key: string, value: string | undefined): Promise<void>
+  /** Every key the file at `path` and its includes define, the last definition winning; `{}` when it does not exist. */
+  values(path: string): Readonly<Record<string, string>>
+  /**
    * First-run setup: collects every declared key (answers, then `secretFromEnv`, then prompts; a `secret` key is read
    * with echo off), checks the values with each key's `parse` and `validate`, and writes the file. Without `force`
    * an existing file is refused by `write` itself. Nothing printed or thrown holds a value.
@@ -131,6 +144,15 @@ export function defineInstanceConfig<K extends string>(
     files: (path) => instanceConfigFiles(path),
     write: (path, entries, opts) =>
       writeInstanceConfig(app, keys, path, entries, { ...opts, keep }),
+    setEntry: (path, key, value) => setInstanceConfigEntry(app, keys, path, key, value, keep),
+    values: (path) => {
+      try {
+        return readSnapshot(path)
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') return {}
+        throw error
+      }
+    },
     onboard: (io, opts) =>
       onboardInstanceConfig(
         keys,

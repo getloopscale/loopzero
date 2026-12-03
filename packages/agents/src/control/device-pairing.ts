@@ -38,6 +38,8 @@ export interface DevicePairing {
   approve(id: string): Promise<PairingApproval>
   /** Drop a pending request. `false` when there is none with that id. */
   deny(id: string): boolean
+  /** The approved devices, in approval order: id, name and coarse place. Never a credential or its digest. */
+  paired(): readonly { id: string; name: string; city?: string }[]
   /** Remove every approved device named `name`. `false` when none matched or the write failed. */
   revoke(name: string): Promise<boolean>
   /** Remove the approved device with this id. `false` when none matched or the write failed. */
@@ -238,6 +240,11 @@ export function createDevicePairing(options: DevicePairingOptions): DevicePairin
     deny(id) {
       dropExpired()
       return waiting.delete(id)
+    },
+    paired() {
+      return approved.map(({ id, name, city }) =>
+        city === undefined ? { id, name } : { id, name, city },
+      )
     },
     revoke(name) {
       return removeWhere((d) => d.name === name)

@@ -107,7 +107,7 @@ async function startTwoTelegramAccounts(env: Record<string, string>) {
 /** Deliver `text` from `sender` and wait for the reply count to grow by one. */
 async function say(telegram: FakeAdapter, text: string, sender: string): Promise<string> {
   const before = telegram.sent.length
-  await telegram.deliver(messageEvent('telegram', text, sender))
+  await telegram.deliver(messageEvent(telegram.platform, text, sender))
   await waitFor(() => telegram.sent.length === before + 1, 15_000, `the reply to ${text}`)
   return telegram.sent.at(-1)!.text
 }
@@ -229,6 +229,11 @@ describe('/btw and /export over the real SDK', () => {
       expect(time).toBeGreaterThanOrEqual(before)
       expect(time).toBeLessThanOrEqual(after)
     }
+    const artifacts = JSON.parse(readFileSync(join(workspace, folder!, 'artifacts.json'), 'utf8')) as Record<string, unknown>
+    const prompts = JSON.parse(readFileSync(join(workspace, folder!, 'prompts.json'), 'utf8')) as Record<string, unknown>
+    expect(artifacts).toMatchObject({ sessionId: agentIdOf('tracer', 0), assistantTexts: ['reply 1'], finalPromptText: 'first message' })
+    expect(prompts).toMatchObject({ submittedPrompts: ['first message'], latestSubmittedPrompt: 'first message' })
+    expect(String(prompts.system)).toContain('PERSONA-FOR-TRAJECTORY')
   })
 })
 
@@ -326,8 +331,30 @@ describe('/allowlist over the real access policy', () => {
     const paired = await say(telegram, '/allowlist add store-guest --store', 'store-boss')
     const answered = await say(telegram, 'hello', 'store-guest')
 
-    expect(paired).toBe('Paired telegram:store-guest in the pairing store: direct messages on every account of telegram.')
+    expect(paired).toBe('Paired telegram:store-guest in the pairing store: direct messages.')
     expect(answered).toBe('reply 1')
+  })
+
+  it('pairs a sender on one bot account with --store --account, and removes that pairing with --store', { timeout: 30_000 }, async () => {
+    const { workspace, state } = freshRoot()
+    const { personal, alerts } = await startTwoTelegramAccounts({
+      LOOPCLAW_WORKSPACE: workspace,
+      LOOPCLAW_STATE_DIR: state,
+      LOOPCLAW_OWNERS: 'telegram:store-account-boss',
+      LOOPCLAW_DM_POLICY: 'allowlist',
+    })
+
+    const paired = await say(personal, '/allowlist add store-account-guest --store --account alerts', 'store-account-boss')
+    const onAlerts = await say(alerts, 'hello', 'store-account-guest')
+    const onPersonal = await say(personal, 'hello', 'store-account-guest')
+    const removed = await say(personal, '/allowlist remove store-account-guest --store --account alerts', 'store-account-boss')
+    const afterRemoval = await say(alerts, 'hello again', 'store-account-guest')
+
+    expect(paired).toBe('Paired telegram:store-account-guest in the pairing store: direct messages on account alerts.')
+    expect(onAlerts).toBe('reply 1')
+    expect(onPersonal).toBe('This assistant answers its owner only.')
+    expect(removed).toBe('Removed the pairing of telegram:store-account-guest from direct messages on account alerts.')
+    expect(afterRemoval).toBe('This assistant answers its owner only.')
   })
 
   it('lists the name a refused sender wrote with under --resolve', { timeout: 30_000 }, async () => {
@@ -346,6 +373,66 @@ describe('/allowlist over the real access policy', () => {
     const listed = await say(telegram, '/allowlist --resolve', 'resolve-boss')
 
     expect(listed).toContain('Direct messages: telegram:named-guest (Grace Hopper)')
+  })
+})
+
+/** A Slack adapter whose `getApp()` is Bolt's as the published adapter exposes it, answering `users.info`. */
+class SlackWithUsers extends FakeAdapter {
+  readonly asked: string[] = []
+  constructor() {
+    super('slack')
+  }
+  getApp() {
+    return {
+      client: {
+        users: {
+          info: (args: { user: string }) => {
+            this.asked.push(args.user)
+            return Promise.resolve({ ok: true, user: { id: args.user, name: 'ada', real_name: 'Ada Lovelace', profile: { display_name: '' } } })
+          },
+        },
+      },
+    }
+  }
+}
+
+describe('/allowlist --resolve against the platform', () => {
+  it('asks Slack for the name of a listed sender through the started adapter', { timeout: 30_000 }, async () => {
+    const { workspace, state } = freshRoot()
+    const stub = await startModelStub()
+    stubs.push(stub)
+    const slack = new SlackWithUsers()
+    const { builders } = fakeBuilders({ slack })
+    const app = await startLoopClaw({
+      env: {
+        ...OPEN_DMS,
+        LOOPCLAW_MEMORY: 'off',
+        OPENROUTER_API_KEY: STUB_KEY,
+        LOOPCLAW_SLACK_BOT_TOKEN: 'slack-bot-token-value',
+        LOOPCLAW_SLACK_APP_TOKEN: 'slack-app-token-value',
+        LOOPCLAW_WORKSPACE: workspace,
+        LOOPCLAW_STATE_DIR: state,
+        LOOPCLAW_OWNERS: 'slack:UBOSS',
+        LOOPCLAW_DM_POLICY: 'allowlist',
+      },
+      agentFactory: () => {
+        throw new Error('the /control factory must not build a chat agent')
+      },
+      getOrCreate: (id, options) => Agent.getOrCreate(id, { ...options, model: { id: 'openai/stub', url: stub.url } }),
+      builders,
+      signals: new EventEmitter(),
+      exit: vi.fn(),
+      streams: [capturingStream()],
+    })
+    running.push(app)
+    await app.loop.ready
+
+    await say(slack, '/allowlist add U42', 'UBOSS')
+    const listed = await say(slack, '/allowlist --resolve', 'UBOSS')
+
+    expect(slack.asked).toEqual(['U42'])
+    expect(listed).toContain('Direct messages: slack:U42 (Ada Lovelace)')
+    expect(listed).toContain('Names: asked slack.')
   })
 })
 

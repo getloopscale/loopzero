@@ -2,10 +2,14 @@ import { isAbsolute, join, resolve } from 'node:path'
 
 import type { EmailMessageEvent, GatewayHook, SlackMessageEvent } from 'loopzero-gateway'
 import {
+  createKnowledgeChatHistory,
   createKnowledgeChatScribe,
   createMeetingNotesScribe,
   knowledgeMailInput,
+  slackChannelHistory,
+  type KnowledgeChatHistory,
   type KnowledgeChatScribe,
+  type SlackHistoryClient,
   type KnowledgeScribe,
   type ScribeAdmission,
 } from 'loopzero-agents/tools'
@@ -23,7 +27,12 @@ import type { KnowledgeSettings } from './knowledge-settings.js'
  * - `LOOPCLAW_KNOWLEDGE_SLACK=on`: the messages of the Slack channels the bot is in, gathered per
  *   channel into windows (`LOOPCLAW_KNOWLEDGE_SLACK_WINDOW_MESSAGES`, 20;
  *   `LOOPCLAW_KNOWLEDGE_SLACK_IDLE_MS`, 600000), optionally only the channels
- *   `LOOPCLAW_KNOWLEDGE_SLACK_CHANNELS` lists. Direct messages are left to the chat scribe.
+ *   `LOOPCLAW_KNOWLEDGE_SLACK_CHANNELS` lists. Direct messages are left to the chat scribe. Once
+ *   the Slack account has started, the history of those channels is read too, through the
+ *   adapter's own client: at most `LOOPCLAW_KNOWLEDGE_SLACK_HISTORY` messages per channel (200;
+ *   `0` reads none), no older than `LOOPCLAW_KNOWLEDGE_SLACK_HISTORY_DAYS` days (30) on the first
+ *   start, and after that only what came after the cursor kept in
+ *   `<workspace>/.loopclaw/knowledge/slack-history-cursors.json`.
  * - `LOOPCLAW_KNOWLEDGE_MEETING_NOTES=<folder>`: Markdown and plain-text transcripts dropped in a
  *   folder (relative to the workspace), looked at every `LOOPCLAW_KNOWLEDGE_MEETING_NOTES_INTERVAL_MS`
  *   (60000).
@@ -39,6 +48,12 @@ export interface KnowledgeFeedSettings {
     readonly channels: readonly string[]
     readonly windowMessages: number
     readonly idleMs: number
+    /** Messages of history read per channel at start; 0 reads none. */
+    readonly historyMessages: number
+    /** How far back the first read goes, in milliseconds. */
+    readonly historyMaxAgeMs: number
+    /** The cursor file of the history. */
+    readonly historyStateFile: string
   }
   readonly meetingNotes?: {
     readonly directory: string
@@ -50,6 +65,9 @@ export interface KnowledgeFeedSettings {
 
 const DEFAULT_SLACK_WINDOW_MESSAGES = 20
 const DEFAULT_SLACK_IDLE_MS = 600_000
+const DEFAULT_SLACK_HISTORY_MESSAGES = 200
+const DEFAULT_SLACK_HISTORY_DAYS = 30
+const DAY_MS = 86_400_000
 const DEFAULT_MEETING_NOTES_INTERVAL_MS = 60_000
 
 /**
@@ -85,6 +103,9 @@ export function readKnowledgeFeedSettings(
             channels: (env.LOOPCLAW_KNOWLEDGE_SLACK_CHANNELS ?? '').split(',').map((id) => id.trim()).filter((id) => id !== ''),
             windowMessages: positiveInteger(env, 'LOOPCLAW_KNOWLEDGE_SLACK_WINDOW_MESSAGES', DEFAULT_SLACK_WINDOW_MESSAGES),
             idleMs: positiveInteger(env, 'LOOPCLAW_KNOWLEDGE_SLACK_IDLE_MS', DEFAULT_SLACK_IDLE_MS),
+            historyMessages: env.LOOPCLAW_KNOWLEDGE_SLACK_HISTORY === '0' ? 0 : positiveInteger(env, 'LOOPCLAW_KNOWLEDGE_SLACK_HISTORY', DEFAULT_SLACK_HISTORY_MESSAGES),
+            historyMaxAgeMs: positiveInteger(env, 'LOOPCLAW_KNOWLEDGE_SLACK_HISTORY_DAYS', DEFAULT_SLACK_HISTORY_DAYS) * DAY_MS,
+            historyStateFile: join(workspace, '.loopclaw', 'knowledge', 'slack-history-cursors.json'),
           },
         }
       : {}),
@@ -106,6 +127,12 @@ export interface KnowledgeFeeds {
   readonly hook?: GatewayHook
   /** Scans now and then on its interval. */
   start(): void
+  /**
+   * Read the history of the Slack channels once the Slack account has started, through the client
+   * its adapter exposes (`getApp().client`). Never rejects: what it read or could not read is one
+   * line each. Does nothing with Slack off or its history set to 0.
+   */
+  readHistory(slackAdapter: unknown): Promise<void>
   /** Hands the open Slack windows over and stops the meeting-notes watcher. */
   stop(): Promise<void>
 }
@@ -145,13 +172,44 @@ export function openKnowledgeFeeds(
           },
         })
   const hook = settings.mail || chat !== undefined ? feedHook(settings, scribe, chat, refused, write) : undefined
+  let history: KnowledgeChatHistory | undefined
   return {
     ...(hook === undefined ? {} : { hook }),
     start: () => {
       if (notes !== undefined && settings.meetingNotes !== undefined) notes.start(settings.meetingNotes.intervalMs)
     },
+    readHistory: async (slackAdapter) => {
+      const slack = settings.slack
+      if (chat === undefined || slack === undefined || slack.historyMessages === 0) return
+      const client = slackClientOf(slackAdapter)
+      if (client === undefined) {
+        write('loopclaw-knowledge: Slack history not read: the Slack adapter exposes no client')
+        return
+      }
+      try {
+        const botUserId = (slackAdapter as { getBotUserId?: () => string | undefined }).getBotUserId?.()
+        history = createKnowledgeChatHistory({
+          platform: 'slack',
+          source: slackChannelHistory(client, { channels: slack.channels, ...(botUserId === undefined ? {} : { botUserId }) }),
+          chat,
+          stateFile: slack.historyStateFile,
+          maxMessagesPerChannel: slack.historyMessages,
+          maxAgeMs: slack.historyMaxAgeMs,
+          onError: (error, channelId) => {
+            write(`loopclaw-knowledge: Slack history of ${channelId} not read: ${error instanceof Error ? error.message : String(error)}`)
+          },
+        })
+        for (const channel of await history.backfill()) {
+          write(`loopclaw-knowledge: Slack history of ${channel.channelId}: ${String(channel.read)} messages read${channel.truncated ? ` (only the newest ${String(slack.historyMessages)})` : ''}`)
+        }
+      } catch (error) {
+        write(`loopclaw-knowledge: Slack history not read: ${error instanceof Error ? error.message : String(error)}`)
+      }
+    },
     stop: async () => {
+      history?.stop()
       chat?.close()
+      await history?.settled()
       await notes?.stop()
     },
   }
@@ -186,6 +244,14 @@ function feedHook(
       return undefined
     },
   }
+}
+
+/** The Bolt client of a started Slack adapter (`SlackAdapter.getApp()?.client`), or `undefined`. */
+function slackClientOf(adapter: unknown): SlackHistoryClient | undefined {
+  const getApp = (adapter as { getApp?: () => { client?: unknown } | undefined } | undefined)?.getApp
+  if (typeof getApp !== 'function') return undefined
+  const client = getApp.call(adapter)?.client as Partial<SlackHistoryClient> | undefined
+  return typeof client?.conversations?.history === 'function' && typeof client.users?.conversations === 'function' ? (client as SlackHistoryClient) : undefined
 }
 
 function mailOf(event: EmailMessageEvent): Parameters<typeof knowledgeMailInput>[0] {

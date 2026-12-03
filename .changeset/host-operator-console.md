@@ -1,0 +1,5 @@
+---
+'loopzero-host': minor
+---
+
+`loopzero-host/operator-console` exports `createLogTail`, `createUsageTally`, `operatorConsoleMethods` and `operatorSettingsMethods`: an in-memory log tail read by cursor, token and cost totals by surface and by model, and the admin RPC methods an operator console calls through `createAdminRpc`, behind its bearer token. The methods are `logs.tail`, `sessions.usage`, `sessions.list`, `sessions.patch` (title, archive flag, reasoning level), `exec.approvals.get`, `exec.approvals.revoke` and `exec.approvals.history`, plus `config.get` and `config.set`, where a secret's value never leaves the app and a setting that needs a restart is refused, and `secrets.list` (names and presence), `models.list`, `extensions.list`, `update.status`, `memory.status` and `channels.login.code`. `loopzero-host/sessions` adds `openSessionLabels`, titles and archive flags kept in one file. `defineInstanceConfig` gains `setEntry`, which sets one key and keeps the other lines, comments and includes, and `values`.
