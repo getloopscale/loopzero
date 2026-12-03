@@ -11,7 +11,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-2197 export(s) across 35 entry point(s).
+2216 export(s) across 35 entry point(s).
 
 Measured against `loopzero-sdk@0.1.2`.
 
@@ -1460,6 +1460,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `createImageGenerateTool` | value |
 | `createInteractiveShellTool` | value |
 | `createJobStore` | value |
+| `createKnowledgeChatScribe` | value |
 | `createKnowledgeCheckpoints` | value |
 | `createKnowledgeExtractor` | value |
 | `createKnowledgeIndex` | value |
@@ -1469,6 +1470,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `createKnowledgeTools` | value |
 | `createListDirTool` | value |
 | `createLlmTaskTool` | value |
+| `createMeetingNotesScribe` | value |
 | `createPlanModeTool` | value |
 | `createPostgresJobStore` | value |
 | `createQuestionTool` | value |
@@ -1526,12 +1528,14 @@ Measured against `loopzero-sdk@0.1.2`.
 | `IntervalScheduleError` | value |
 | `isBlockedIp` | value |
 | `isCommandAllowed` | value |
+| `isDocumentExtraction` | value |
 | `jobAgentRunPort` | value |
 | `JobCopyError` | value |
 | `JobCopyUnsupportedError` | value |
 | `KNOWLEDGE_ASSERTION_ORIGINS` | value |
 | `KNOWLEDGE_CLAIM_KINDS` | value |
 | `KNOWLEDGE_CONFLICTS_DIRECTORY` | value |
+| `KNOWLEDGE_DOCUMENT_SOURCE_KINDS` | value |
 | `KNOWLEDGE_ENTITY_KINDS` | value |
 | `KNOWLEDGE_INDEX_FILE` | value |
 | `KNOWLEDGE_ONTOLOGY_FILE` | value |
@@ -1544,9 +1548,11 @@ Measured against `loopzero-sdk@0.1.2`.
 | `KNOWLEDGE_VAULT_KIND_DIRECTORIES` | value |
 | `KnowledgeCheckpointError` | value |
 | `KnowledgeConflictError` | value |
+| `KnowledgeDocumentScribeError` | value |
 | `KnowledgeError` | value |
 | `KnowledgeExtractionError` | value |
 | `KnowledgeInputError` | value |
+| `knowledgeMailInput` | value |
 | `KnowledgeNotFoundError` | value |
 | `KnowledgeOntologyError` | value |
 | `knowledgeRecallContext` | value |
@@ -1561,6 +1567,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `listResearchJobs` | value |
 | `loadKnowledgeOntology` | value |
 | `MAX_BLOBSTER_DESIGN_CHARS` | value |
+| `MEETING_NOTES_EXTENSIONS` | value |
 | `mergeSkillLibraryFiles` | value |
 | `MIN_SCHEDULE_INTERVAL_MS` | value |
 | `modelExampleRunner` | value |
@@ -1650,6 +1657,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `CreateGlobToolOptions` | type |
 | `CreateImageGenerateToolOptions` | type |
 | `CreateInteractiveShellToolOptions` | type |
+| `CreateKnowledgeChatScribeOptions` | type |
 | `CreateKnowledgeCheckpointsOptions` | type |
 | `CreateKnowledgeExtractorOptions` | type |
 | `CreateKnowledgeIndexOptions` | type |
@@ -1658,6 +1666,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `CreateKnowledgeToolsOptions` | type |
 | `CreateListDirToolOptions` | type |
 | `CreateLlmTaskToolOptions` | type |
+| `CreateMeetingNotesScribeOptions` | type |
 | `CreateReadFileToolOptions` | type |
 | `CreateResearchJobsOptions` | type |
 | `CreateResearchJobToolsOptions` | type |
@@ -1693,11 +1702,18 @@ Measured against `loopzero-sdk@0.1.2`.
 | `JobAgentRunPortOptions` | type |
 | `JobStore` | type |
 | `KnowledgeAssertionOrigin` | type |
+| `KnowledgeChatMessage` | type |
+| `KnowledgeChatScribe` | type |
 | `KnowledgeCheckpoint` | type |
 | `KnowledgeCheckpoints` | type |
 | `KnowledgeClaimKind` | type |
 | `KnowledgeCommitment` | type |
 | `KnowledgeConnection` | type |
+| `KnowledgeDocument` | type |
+| `KnowledgeDocumentExtractionInput` | type |
+| `KnowledgeDocumentOrigin` | type |
+| `KnowledgeDocumentSource` | type |
+| `KnowledgeDocumentSourceKind` | type |
 | `KnowledgeEntity` | type |
 | `KnowledgeEntityKind` | type |
 | `KnowledgeEntityTypeDefinition` | type |
@@ -1709,6 +1725,7 @@ Measured against `loopzero-sdk@0.1.2`.
 | `KnowledgeFieldValue` | type |
 | `KnowledgeGenerate` | type |
 | `KnowledgeIndex` | type |
+| `KnowledgeMail` | type |
 | `KnowledgeOntology` | type |
 | `KnowledgePin` | type |
 | `KnowledgeRecall` | type |
@@ -1735,6 +1752,8 @@ Measured against `loopzero-sdk@0.1.2`.
 | `KnowledgeVaultConflict` | type |
 | `KnowledgeVaultConflictItem` | type |
 | `LlmTaskGenerate` | type |
+| `MeetingNotesScan` | type |
+| `MeetingNotesScribe` | type |
 | `MergeInput` | type |
 | `MergeResult` | type |
 | `NextRunChoice` | type |

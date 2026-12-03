@@ -13,6 +13,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `loopzero-agents`: `createKnowledgeIndex`, SQLite FTS5 search over the knowledge store through the optional peer `better-sqlite3`, and `createKnowledgeRecallPlugin`, which recalls trusted records into the owner's turn through `pre_user_send`, framed and budgeted, never persisted.
 - `loopzero-remote`: identity-based remote access over an iroh tunnel, with single-use invites approved by a six-digit code, member roles, a recovery kit for `rebind` and `unlink`, and `relay fetch|run` for a pinned self-hosted `iroh-relay` 1.5.0.
 - `loopzero-host/remote-access`: tunnel ingress labelled `remote:<member id>`, role grants, a guest sandbox check with no host fallback, and the owner's admin route.
+- `loopzero-remote`: a rebind is pushed over the tunnel to connected members, with a handoff signed by the previous key (`signHandoff`, `verifyHandoff`, `followPushedMove`), and the previous key answers late members for `previousKeyGraceMs`; `openRemoteBrowserProxy` lets a browser on a joined device use the instance.
+- `loopzero-host/remote-access`: a read-only `viewer` role enforced by `remoteReadOnlyGuard`, `assertRemoteWrite` (`RemoteReadOnlyError`) and the admin route; `createConversationFeed` and `remoteWatchRoute` serve the shared conversation to watch.
+- `loopzero-agents` document scribes: `knowledgeMailInput`, `createKnowledgeChatScribe` and `createMeetingNotesScribe` feed the knowledge store, with `mail`, `chat` and `meeting-notes` sources; recall only names their records by id, a document never replaces a stored fact, and a document that addresses the model is quarantined.
+- `loopzero-agents` knowledge explorer: lists the conflicting vault pages and searches every record through the full-text index; `knowledgeRoutes` adds `GET <path>/api/ontology`.
 - `loopzero-agents/control`: `SocketVerdict.turns`, so a socket can run its own turns or none.
 - `loopzero-host/talk-wake`: on-device wake-phrase detection; talk capture sends no audio until the phrase is heard locally, and at most the pre-roll before it.
 - `loopzero-talk-wake build-engine` and `fetch-model`: build the keyword spotter with Docker and fetch its model, both checked against pinned SHA-256 hashes.
@@ -86,6 +90,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- `loopzero-agents`: the knowledge extractor offers the model the entity types of the ontology the store loaded, not only the default ones.
 - `loopzero-agents`: the body of a skill gated through the legacy `requires:` key or foreign `metadata` comes from the SDK's `loadSkillInstructions`, so a CRLF file yields LF line endings.
 - `loopzero-host/channel-access`: `isChannelOwner` takes any object with an `authenticates` method as its trust.
 - `loopzero-agents/bridge`: a session-less turn whose run the SDK itself ended as cancelled returns `{ ok: true, cancelled: true }`, where it returned `{ ok: true }`; `completeFromTurn` throws `TurnCompletionError` (`turn_failed` or `run_cancelled`) in place of a plain `Error`, with the same message.

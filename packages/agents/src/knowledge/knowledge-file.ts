@@ -316,6 +316,28 @@ function readStoredSource(raw: unknown, label: string, fail: Fail): void {
     if (!isNonEmptyString(raw.path) || !isNumber(raw.observedAt)) {
       fail(`${label} has a vault-edit source without path or observedAt`)
     }
+  } else if (raw.kind === 'mail') {
+    if (
+      !isNonEmptyString(raw.messageId) ||
+      !isNonEmptyString(raw.from) ||
+      !isNumber(raw.receivedAt)
+    ) {
+      fail(`${label} has a mail source without messageId, from or receivedAt`)
+    }
+    optional(raw, 'subject', isNonEmptyString, `${label} source`, fail)
+  } else if (raw.kind === 'chat') {
+    requireStrings(
+      raw,
+      ['platform', 'channelId', 'messageId', 'author'],
+      `${label} chat source`,
+      fail,
+    )
+    requireNumbers(raw, ['postedAt'], `${label} chat source`, fail)
+  } else if (raw.kind === 'meeting-notes') {
+    if (!isNonEmptyString(raw.path) || !isNumber(raw.modifiedAt)) {
+      fail(`${label} has a meeting-notes source without path or modifiedAt`)
+    }
+    optional(raw, 'title', isNonEmptyString, `${label} source`, fail)
   } else {
     fail(`${label} has a source of unknown kind`)
   }

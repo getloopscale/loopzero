@@ -363,6 +363,26 @@ function evidence(source: KnowledgeSource): string[] {
       `  Source: hand edit of \`${inlineCode(source.path)}\` read ${iso(source.observedAt)}`,
     ]
   }
+  if (source.kind === 'mail') {
+    const subject = source.subject === undefined ? '' : ` "${inline(source.subject)}"`
+    return [
+      ...quote,
+      `  Source: mail${subject} from \`${inlineCode(source.from)}\` received ${iso(source.receivedAt)} (\`${inlineCode(source.messageId)}\`)`,
+    ]
+  }
+  if (source.kind === 'chat') {
+    return [
+      ...quote,
+      `  Source: ${inline(source.platform)} message \`${inlineCode(source.messageId)}\` by \`${inlineCode(source.author)}\` in \`${inlineCode(source.channelId)}\` posted ${iso(source.postedAt)}`,
+    ]
+  }
+  if (source.kind === 'meeting-notes') {
+    const title = source.title === undefined ? '' : ` "${inline(source.title)}"`
+    return [
+      ...quote,
+      `  Source: meeting notes${title} \`${inlineCode(source.path)}\` modified ${iso(source.modifiedAt)}`,
+    ]
+  }
   const url = source.url.replace(/[<>\s]/g, (c) => encodeURIComponent(c))
   const title = source.title === undefined ? '' : ' (' + inline(source.title) + ')'
   return [...quote, `  Source: <${url}>${title}`]

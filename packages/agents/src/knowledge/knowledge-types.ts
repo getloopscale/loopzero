@@ -78,6 +78,57 @@ export type KnowledgeSource =
       readonly observedAt: number
       readonly excerpt?: string
     }
+  | KnowledgeDocumentSource
+
+/**
+ * The sources a document scribe reads (`knowledge-document-scribes.ts`): a mail, a message of a
+ * shared chat channel, a meeting-notes file. Each is written by someone other than the owner, so
+ * automatic recall only points at a record from one and never injects its words.
+ */
+export const KNOWLEDGE_DOCUMENT_SOURCE_KINDS = ['mail', 'chat', 'meeting-notes'] as const
+export type KnowledgeDocumentSourceKind = (typeof KNOWLEDGE_DOCUMENT_SOURCE_KINDS)[number]
+
+export type KnowledgeDocumentSource =
+  | {
+      readonly kind: 'mail'
+      /** The mail's Message-ID, without angle brackets. */
+      readonly messageId: string
+      /** The sender's address. */
+      readonly from: string
+      readonly subject?: string
+      /** Epoch milliseconds: when the mail was received. */
+      readonly receivedAt: number
+      readonly excerpt?: string
+    }
+  | {
+      readonly kind: 'chat'
+      /** The chat platform, such as `slack`. */
+      readonly platform: string
+      readonly channelId: string
+      /** The platform's id of the message the excerpt is in (a Slack `ts`). */
+      readonly messageId: string
+      /** The platform's id of the message's author. */
+      readonly author: string
+      /** Epoch milliseconds: when the message was posted. */
+      readonly postedAt: number
+      readonly excerpt?: string
+    }
+  | {
+      readonly kind: 'meeting-notes'
+      /** The notes file, relative to the folder the scribe watches. */
+      readonly path: string
+      readonly title?: string
+      /** Epoch milliseconds: the file's modification time when it was read. */
+      readonly modifiedAt: number
+      readonly excerpt?: string
+    }
+
+/** Where a document came from: its source without the excerpt, which the extractor adds per record. */
+export type KnowledgeDocumentOrigin = KnowledgeDocumentSource extends infer S
+  ? S extends KnowledgeDocumentSource
+    ? Omit<S, 'excerpt'>
+    : never
+  : never
 
 /** The value of one ontology field of an entity. */
 export type KnowledgeFieldValue = string | number | boolean | readonly string[]

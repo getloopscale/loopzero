@@ -35,6 +35,7 @@ describe('published tarball contents', () => {
     const source = readFileSync(join(root, 'src/tools/browser-server.ts'), 'utf8')
     expect(source).toContain("'loopzero-host/browser'")
     expect(existsSync(fileURLToPath(import.meta.resolve('loopzero-host/browser')).replace(/index\.js$/, 'proxy-entry.js'))).toBe(true)
-    // Measured: `npm pack --dry-run` takes ~0.3s locally but exceeded the 5s default on CI (#1377), so allow 30s.
-  }, 30_000)
+    // Measured: `npm pack --dry-run` takes ~0.3s locally but exceeded the 5s default on CI (#1377),
+    // and passed 30s once during a full local run with every project in parallel, so allow 90s.
+  }, 90_000)
 })

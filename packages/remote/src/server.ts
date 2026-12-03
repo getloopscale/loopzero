@@ -21,12 +21,15 @@ import type { ServerBinding } from './binding.js'
 import { toHex } from './encoding.js'
 import { RemoteAccessError, RemoteStateError } from './errors.js'
 import { createMessageReader, writeMessage } from './framing.js'
+import { signHandoff } from './handoff.js'
 import { buildInviteLink, deriveProofKey, type InviteKind } from './invite.js'
-import { displayFingerprint } from './keys.js'
+import { displayFingerprint, type Ed25519Key, ed25519FromSeed } from './keys.js'
 import { buildRetargetNotice } from './retarget.js'
 import {
+  DEFAULT_PREVIOUS_KEY_GRACE_MS,
   deleteRemoteState,
   type InstanceRecord,
+  loadPreviousKeys,
   loadRemoteState,
   rebindRemoteState,
   saveAuthority,
@@ -52,6 +55,8 @@ const MAX_CONCURRENT_ENROLLMENTS = 16
 const DEFAULT_ENROLLMENTS_PER_MINUTE = 30
 /** How long an answered device has to read the answer and hang up. */
 const ANSWER_DRAIN_MS = 5_000
+/** How long a device has to acknowledge a pushed move before its connection closes anyway. */
+const RETARGET_ACK_MS = 5_000
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms).unref())
@@ -90,6 +95,12 @@ export interface RemoteServerOptions {
   readonly now?: () => number
   /** Enrollment attempts accepted per minute, across all keys. Default 30. */
   readonly enrollmentsPerMinute?: number
+  /**
+   * After `rebind`, how long the key moved away from keeps answering: a member that dials it gets
+   * the move pushed, signed by that key, and follows on its own. Default 30 days; 0 stops the old key
+   * at once, and devices then need the notice by hand.
+   */
+  readonly previousKeyGraceMs?: number
 }
 
 export interface PendingView {
@@ -125,6 +136,15 @@ export interface RemoteStatus {
   readonly pending: number
 }
 
+/** What `rebind` returns: the new binding, the notice for devices, and how many were told at once. */
+export interface RebindResult {
+  readonly binding: ServerBinding
+  /** The `loopzero-remote://retarget#...` notice, for a device that was away longer than the grace. */
+  readonly notice: string
+  /** Members connected at the move that acknowledged the pushed notice. */
+  readonly notified: number
+}
+
 export interface CreatedInvite {
   /** The link to hand the device; it holds the single-use secret. */
   readonly link: string
@@ -148,8 +168,11 @@ export interface RemoteServer {
   /** The admitted member with this id, as the ingress labels its streams. */
   member(member_id: string): MemberRecord | undefined
   revoke(member_id: string): void
-  /** Move to a new tunnel key with the recovery kit; returns the notice devices need to follow. */
-  rebind(kit: string): Promise<{ readonly binding: ServerBinding; readonly notice: string }>
+  /**
+   * Move to a new tunnel key with the recovery kit. Connected members get the move pushed at once,
+   * and the old key keeps answering others with it for `previousKeyGraceMs`.
+   */
+  rebind(kit: string): Promise<RebindResult>
   /** Remove everyone, stop the tunnel and delete the identity. */
   unlink(): Promise<{ readonly removed: number }>
   close(): Promise<void>
@@ -206,13 +229,20 @@ export async function startRemoteServer(options: RemoteServerOptions): Promise<R
   let instance: InstanceRecord = loaded.instance
   let state: AuthorityState = dropSpentInvites(loaded.authority, now())
   let transport: RemoteTransport = await options.transport(loaded.serverSeed)
+  const graceMs = options.previousKeyGraceMs ?? DEFAULT_PREVIOUS_KEY_GRACE_MS
+  /** Keys moved away from that still answer, each with the endpoint it answers on. */
+  const previous = new Map<RemoteTransport, { readonly key: Ed25519Key; readonly until: number }>()
   let closed = false
   const takeEnrollment = rateLimiter(
     options.enrollmentsPerMinute ?? DEFAULT_ENROLLMENTS_PER_MINUTE,
     now,
   )
   let enrolling = 0
-  const tunnels = new Map<RemoteConnection, string>()
+  /** Open tunnel connections: the member's key, and the endpoint the connection reached. */
+  const tunnels = new Map<
+    RemoteConnection,
+    { readonly peerKey: string; readonly via: RemoteTransport }
+  >()
   const waiters = new Map<
     string,
     { readonly invite_id: string; readonly resolve: (decision: Decision) => void }
@@ -220,8 +250,8 @@ export async function startRemoteServer(options: RemoteServerOptions): Promise<R
   const deliveries = new Map<string, { readonly message: Decision; readonly until: number }>()
 
   function closeTunnelsOf(peerKey: string | undefined, code: number, reason: string): void {
-    for (const [conn, peer] of tunnels)
-      if (peerKey === undefined || peer === peerKey) conn.close(code, reason)
+    for (const [conn, tunnel] of tunnels)
+      if (peerKey === undefined || tunnel.peerKey === peerKey) conn.close(code, reason)
   }
 
   function commit<T>(result: AuthorityResult<T>): AuthorityResult<T> {
@@ -336,20 +366,93 @@ export async function startRemoteServer(options: RemoteServerOptions): Promise<R
     }
   }
 
+  /** The notice of the current binding, as a device needs it to follow a move. */
+  function currentNotice(): string {
+    const hints = transport.addressHints()
+    return buildRetargetNotice({
+      binding: instance.binding,
+      relay_url: hints.relayUrl,
+      addresses: hints.relayUrl === undefined ? hints.addresses : [],
+    })
+  }
+
+  /**
+   * Tell a member on a key the instance moved away from where it went: the notice, and a handoff
+   * that key signs. Resolves whether the device acknowledged it; the connection is closed `moved`.
+   */
+  async function pushMove(conn: RemoteConnection, from: Ed25519Key): Promise<boolean> {
+    let acknowledged = false
+    try {
+      const stream = await conn.openStream()
+      await writeMessage(stream, {
+        type: 'retarget',
+        notice: currentNotice(),
+        handoff: signHandoff(
+          {
+            instance_id: instance.instance_id,
+            to_key: instance.binding.body.server_key,
+            binding_seq: instance.binding.body.binding_seq,
+          },
+          from,
+        ),
+      })
+      await stream.finish()
+      const reply = await withTimeout(
+        createMessageReader(stream).next(),
+        RETARGET_ACK_MS,
+        'the acknowledgement of the move',
+      )
+      acknowledged = reply?.type === 'retarget_ok'
+      if (!acknowledged)
+        log(
+          `remote: ${fingerprintOf(conn.peerKey)} refused the move: ${typeof reply?.reason === 'string' ? reply.reason : 'no answer'}`,
+        )
+    } catch (error) {
+      log(
+        `remote: the move could not be pushed to ${fingerprintOf(conn.peerKey)}: ${error instanceof Error ? error.message : String(error)}`,
+      )
+    } finally {
+      conn.close(CLOSE_CODES.moved, 'moved')
+    }
+    return acknowledged
+  }
+
+  /** A connection to a key the instance moved away from: a member is told where it went. */
+  async function onPreviousKey(conn: RemoteConnection, via: RemoteTransport): Promise<void> {
+    const kept = previous.get(via)
+    if (kept === undefined || kept.until <= now()) {
+      conn.close(CLOSE_CODES.moved, 'moved')
+      if (kept !== undefined) {
+        previous.delete(via)
+        await via.close()
+      }
+      return
+    }
+    if (conn.protocol !== TUNNEL_PROTOCOL || admittedMember(state, conn.peerKey) === undefined) {
+      conn.close(
+        conn.protocol === TUNNEL_PROTOCOL ? CLOSE_CODES.not_a_member : CLOSE_CODES.moved,
+        conn.protocol === TUNNEL_PROTOCOL ? 'not a member' : 'moved',
+      )
+      return
+    }
+    await pushMove(conn, kept.key)
+  }
+
   /** The handler for a connection's protocol, or `undefined` for one this server does not speak. */
-  function handlerFor(conn: RemoteConnection): Promise<void> | undefined {
+  function handlerFor(conn: RemoteConnection, via: RemoteTransport): Promise<void> | undefined {
+    if (via !== transport) return onPreviousKey(conn, via)
     if (conn.protocol === ENROLL_PROTOCOL) return enroll(conn)
-    if (conn.protocol === TUNNEL_PROTOCOL) return tunnel(conn)
+    if (conn.protocol === TUNNEL_PROTOCOL) return tunnel(conn, via)
     return undefined
   }
 
-  async function tunnel(conn: RemoteConnection): Promise<void> {
+  async function tunnel(conn: RemoteConnection, via: RemoteTransport): Promise<void> {
     const member = admittedMember(state, conn.peerKey)
     if (member === undefined) {
       conn.close(CLOSE_CODES.not_a_member, 'not a member')
       return
     }
-    tunnels.set(conn, conn.peerKey)
+    tunnels.set(conn, { peerKey: conn.peerKey, via })
     void conn.closed.then(() => tunnels.delete(conn))
     for (;;) {
       const stream = await conn.acceptStream()
@@ -371,12 +474,12 @@ export async function startRemoteServer(options: RemoteServerOptions): Promise<R
       try {
         conn = await current.accept()
       } catch (error) {
-        if (current !== transport || closed) return
+        if ((current !== transport && !previous.has(current)) || closed) return
         log(`remote: accept failed: ${error instanceof Error ? error.message : String(error)}`)
         continue
       }
       if (conn === undefined) return
-      const handle = handlerFor(conn)
+      const handle = handlerFor(conn, current)
       if (handle === undefined) conn.close(CLOSE_CODES.protocol_error, 'unknown protocol')
       else
         void handle.catch((error: unknown) => {
@@ -389,8 +492,27 @@ export async function startRemoteServer(options: RemoteServerOptions): Promise<R
 
   void acceptLoop(transport)
 
+  // Keys moved away from before this start keep telling members where the instance went.
+  for (const kept of loadPreviousKeys(options.dir, now())) {
+    try {
+      const endpoint = await options.transport(kept.seed)
+      previous.set(endpoint, { key: ed25519FromSeed(kept.seed), until: kept.until })
+      void acceptLoop(endpoint)
+    } catch (error) {
+      log(
+        `remote: a key the instance moved away from cannot answer, so devices still on it need the notice by hand: ${error instanceof Error ? error.message : String(error)}`,
+      )
+    }
+  }
+
+  async function closePrevious(): Promise<void> {
+    const endpoints = [...previous.keys()]
+    previous.clear()
+    await Promise.all(endpoints.map((endpoint) => endpoint.close()))
+  }
+
   function view(member: MemberRecord): MemberView {
-    const conn = [...tunnels].find(([, peer]) => peer === member.peer_key)?.[0]
+    const conn = [...tunnels].find(([, tunnel]) => tunnel.peerKey === member.peer_key)?.[0]
     return {
       member_id: member.member_id,
       kind: member.kind,
@@ -517,28 +639,30 @@ export async function startRemoteServer(options: RemoteServerOptions): Promise<R
     },
     async rebind(kit) {
       assertOpen()
-      const moved = rebindRemoteState(options.dir, kit, now())
+      const moved = rebindRemoteState(options.dir, kit, now(), { previousKeyGraceMs: graceMs })
       instance = moved.instance
-      const previous = transport
-      closeTunnelsOf(undefined, CLOSE_CODES.moved, 'moved')
+      const before = transport
       transport = await options.transport(moved.serverSeed)
-      await previous.close()
       void acceptLoop(transport)
-      const hints = transport.addressHints()
-      return {
-        binding: instance.binding,
-        notice: buildRetargetNotice({
-          binding: instance.binding,
-          relay_url: hints.relayUrl,
-          addresses: hints.relayUrl === undefined ? hints.addresses : [],
-        }),
+      let notified = 0
+      if (graceMs === 0) {
+        closeTunnelsOf(undefined, CLOSE_CODES.moved, 'moved')
+        await before.close()
+      } else {
+        const from = ed25519FromSeed(moved.previousSeed)
+        previous.set(before, { key: from, until: now() + graceMs })
+        const live = [...tunnels].filter(([, tunnel]) => tunnel.via === before)
+        const answers = await Promise.all(live.map(([conn]) => pushMove(conn, from)))
+        notified = answers.filter(Boolean).length
       }
+      return { binding: instance.binding, notice: currentNotice(), notified }
     },
     async unlink() {
       assertOpen()
       const result = commit(removeEveryone(state))
       closeTunnelsOf(undefined, CLOSE_CODES.revoked, 'revoked')
       closed = true
+      await closePrevious()
       await transport.close()
       try {
         deleteRemoteState(options.dir)
@@ -556,6 +680,7 @@ export async function startRemoteServer(options: RemoteServerOptions): Promise<R
       closed = true
       closeTunnelsOf(undefined, CLOSE_CODES.shutdown, 'shutdown')
       for (const waiter of waiters.values()) waiter.resolve({ type: 'refused', reason: 'shutdown' })
+      await closePrevious()
       await transport.close()
     },
   }

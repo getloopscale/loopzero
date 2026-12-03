@@ -17,6 +17,8 @@
  * - `GET <path>/api/conflicts`: vault pages whose hand edit conflicts with the store, with the copy
  *   kept of each, and records the ontology no longer declares the type of.
  * - `GET <path>/api/search?q=[&limit=]`: full-text search, with an index only (404 without).
+ * - `GET <path>/api/ontology`: the entity types and relationship labels of the ontology the store
+ *   loaded.
  * - `GET <path>/api/scribe`, `POST <path>/api/scribe` with `{ "enabled": boolean }`: the scribe's
  *   status, and turning it off or on.
  *
@@ -114,6 +116,7 @@ export function knowledgeRoutes(options: KnowledgeRoutesOptions): KnowledgeRoute
       })
     }
     if (rest === '/api/search') return searchRoute(options.index, searchParams)
+    if (rest === '/api/ontology') return json(200, ontologyView(store))
     if (rest === '/api/checkpoints') return listCheckpoints(options.checkpoints, searchParams)
     if (rest.startsWith(ENTITY_PREFIX)) {
       const tail = rest.slice(ENTITY_PREFIX.length)
@@ -256,6 +259,12 @@ function sourceKey(source: KnowledgeSource): string {
       return `url:${source.url}`
     case 'vault-edit':
       return `vault-edit:${source.path}`
+    case 'mail':
+      return `mail:${source.messageId}`
+    case 'chat':
+      return `chat:${source.platform}:${source.channelId}`
+    case 'meeting-notes':
+      return `meeting-notes:${source.path}`
   }
 }
 
@@ -352,6 +361,22 @@ function scribeView(scribe: KnowledgeScribe): Record<string, unknown> {
   return {
     ...status,
     ...(status.lastRunAt === undefined ? {} : { lastRunAt: iso(status.lastRunAt) }),
+  }
+}
+
+function ontologyView(store: KnowledgeStore): Record<string, unknown> {
+  const ontology = store.ontology()
+  return {
+    name: ontology.name,
+    entityTypes: [...ontology.entityTypes.values()].map((type) => ({
+      name: type.name,
+      label: type.label,
+      aliases: type.aliases,
+    })),
+    relationships: [...ontology.relationships.values()].map((edge) => ({
+      name: edge.name,
+      label: edge.label,
+    })),
   }
 }
 

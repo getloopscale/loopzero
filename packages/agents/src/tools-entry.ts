@@ -497,6 +497,33 @@ export {
   type KnowledgeRecallGate,
   type KnowledgeRecallOptions,
 } from './knowledge/knowledge-recall.js'
+// Document scribes: mail, shared chat channels and meeting notes feed the store, each record
+// sourced as what it came from and never recalled as trusted (OC-121).
+export {
+  KNOWLEDGE_DOCUMENT_SOURCE_KINDS,
+  type KnowledgeDocumentOrigin,
+  type KnowledgeDocumentSource,
+  type KnowledgeDocumentSourceKind,
+} from './knowledge/knowledge-types.js'
+export {
+  isDocumentExtraction,
+  type KnowledgeDocument,
+  type KnowledgeDocumentExtractionInput,
+} from './knowledge/knowledge-extractor.js'
+export {
+  createKnowledgeChatScribe,
+  createMeetingNotesScribe,
+  KnowledgeDocumentScribeError,
+  knowledgeMailInput,
+  MEETING_NOTES_EXTENSIONS,
+  type CreateKnowledgeChatScribeOptions,
+  type CreateMeetingNotesScribeOptions,
+  type KnowledgeChatMessage,
+  type KnowledgeChatScribe,
+  type KnowledgeMail,
+  type MeetingNotesScan,
+  type MeetingNotesScribe,
+} from './knowledge/knowledge-document-scribes.js'
 
 // `autoreview`: repository changes captured through the session's sandbox and read by a reviewer
 // model with no tool and no history. The sandbox and the reviewer are ports the host passes.

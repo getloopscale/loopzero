@@ -6,7 +6,7 @@ import { UsageError } from '../cli-args.js'
 import { loadConfiguration } from '../config-file.js'
 import { readControlClientSettings } from '../control-client/settings.js'
 import { LoopClawConfigError } from '../control-plane/errors.js'
-import { deviceRelay, REMOTE_PATH, remoteDeviceDir, remoteStateDir } from './remote-settings.js'
+import { deviceRelay, REMOTE_PATH, remoteDeviceDir, remoteStateDir, WATCH_PATH } from './remote-settings.js'
 
 export interface IdIo {
   readonly env: NodeJS.ProcessEnv
@@ -20,10 +20,10 @@ export interface IdIo {
 
 const USAGE_TEXT = `loopclaw id: expected one of
   init | status | pending | members
-  invite --role <operator|guest> [--label <l>] [--ttl-minutes <n>] | invite --node [--label <l>] [--ttl-minutes <n>]
+  invite --role <operator|guest|viewer> [--label <l>] [--ttl-minutes <n>] | invite --node [--label <l>] [--ttl-minutes <n>]
   approve <request id> <code> | deny <request id> | revoke <member id>
   rebind --kit-file <path> | unlink --yes
-  join <invite link> [--label <l>] | connect | retarget <notice>`
+  join <invite link> [--label <l>] | connect [--browser] | retarget <notice>`
 
 const ANSWER_TIMEOUT_MS = 15_000
 
@@ -120,7 +120,7 @@ async function ownerVerb(verb: string, rest: readonly string[], io: IdIo, env: N
     if (parsed.positional.length > 0) throw new UsageError(USAGE_TEXT)
     const node = parsed.flags.has('--node')
     const role = node ? 'node' : parsed.values.get('--role')
-    if (role === undefined || (node && parsed.values.has('--role'))) throw new UsageError('loopclaw id invite: give --role <operator|guest> or --node')
+    if (role === undefined || (node && parsed.values.has('--role'))) throw new UsageError('loopclaw id invite: give --role <operator|guest|viewer> or --node')
     const minutes = parsed.values.get('--ttl-minutes')
     const ttl = minutes === undefined ? undefined : Number(minutes) * 60_000
     if (ttl !== undefined && (!Number.isFinite(ttl) || ttl <= 0)) throw new UsageError('loopclaw id invite: --ttl-minutes expects a positive number')
@@ -151,7 +151,9 @@ async function ownerVerb(verb: string, rest: readonly string[], io: IdIo, env: N
     if (file === undefined || parsed.positional.length > 0) throw new UsageError('loopclaw id rebind: expected --kit-file <path>')
     const moved = await post('/rebind', { kit: readFileSync(file, 'utf8').trim() })
     out(String(moved.notice))
-    io.stderr.write('loopclaw id: the instance moved to a new key; give the line above to each device: loopclaw id retarget <notice>\n')
+    io.stderr.write(
+      `loopclaw id: the instance moved to a new key. ${String(moved.notified ?? 0)} connected devices followed it now; the others follow on their own when they next connect within 30 days. Give the line above only to a device away longer: loopclaw id retarget <notice>\n`,
+    )
     return 0
   }
   if (verb === 'unlink') {
@@ -165,7 +167,7 @@ async function ownerVerb(verb: string, rest: readonly string[], io: IdIo, env: N
 
 async function deviceVerb(verb: string, rest: readonly string[], io: IdIo, env: NodeJS.ProcessEnv): Promise<number> {
   const dir = remoteDeviceDir(stateDirOf(env))
-  const { joinRemote, openRemoteForward, retargetRemote, readRemoteTarget } = await import('loopzero-remote/join')
+  const { joinRemote, openRemoteBrowserProxy, openRemoteForward, retargetRemote, readRemoteTarget } = await import('loopzero-remote/join')
   const { createIrohTransportFactory } = await import('loopzero-remote/iroh')
   const { parseInviteLink } = await import('loopzero-remote')
   if (verb === 'retarget' && rest.length === 1) {
@@ -190,12 +192,31 @@ async function deviceVerb(verb: string, rest: readonly string[], io: IdIo, env: 
     io.stdout.write(`Joined as ${target.member_id} (${target.kind}/${target.role})\n`)
     return 0
   }
-  if (verb === 'connect' && rest.length === 0) {
+  if (verb === 'connect') {
+    const parsed = options(rest, [], ['--browser'])
+    if (parsed.positional.length > 0) throw new UsageError(USAGE_TEXT)
     const target = readRemoteTarget(dir)
     if (target === undefined) throw new LoopClawConfigError('this device has not joined an instance: run loopclaw id join <link> first')
-    const forward = await openRemoteForward({ dir, transport: createIrohTransportFactory({ relay: deviceRelay(env, target.relay_url), role: 'client' }) })
-    io.stdout.write(`LOOPCLAW_CONNECT_HOST=${forward.host} LOOPCLAW_PORT=${String(forward.port)}\n`)
-    io.stderr.write(`loopclaw id: the instance is reachable on ${forward.url} until this stops; the device token is in ${dir}/target.json\n`)
+    const tunnel = {
+      dir,
+      transport: createIrohTransportFactory({ relay: deviceRelay(env, target.relay_url), role: 'client' }),
+      log: (line: string) => void io.stderr.write(`loopclaw ${line}\n`),
+      onMoved: (moved: { readonly binding: { readonly body: { readonly binding_seq: number } } }) =>
+        void io.stderr.write(`loopclaw id: the instance moved to a new key (binding ${String(moved.binding.body.binding_seq)}); this device follows it\n`),
+    }
+    let forward: { readonly refused: Promise<{ readonly reason: string }>; close(): Promise<void> }
+    if (parsed.flags.has('--browser')) {
+      // A browser cannot speak the tunnel: this device does, on a loopback proxy only a launched browser may use.
+      const proxy = await openRemoteBrowserProxy({ ...tunnel, startPath: WATCH_PATH })
+      io.stdout.write(`${proxy.launchUrl}\n`)
+      io.stderr.write(`loopclaw id: open the link above once, in a browser on this machine; it works until this stops\n`)
+      forward = proxy
+    } else {
+      const local = await openRemoteForward(tunnel)
+      io.stdout.write(`LOOPCLAW_CONNECT_HOST=${local.host} LOOPCLAW_PORT=${String(local.port)}\n`)
+      io.stderr.write(`loopclaw id: the instance is reachable on ${local.url} until this stops; the device token is in ${dir}/target.json\n`)
+      forward = local
+    }
     const stopped = new Promise<'stopped'>((resolve) => io.signal?.addEventListener('abort', () => resolve('stopped'), { once: true }))
     const end = await Promise.race([forward.refused, stopped])
     await forward.close()

@@ -186,7 +186,7 @@ describe('peer labels', () => {
 
 describe('roles and the guest sandbox', () => {
   it('grants each default role its own reach and refuses an unknown one', () => {
-    expect(remoteRoleGrant('operator')).toEqual({ turns: 'full', worker: false })
+    expect(remoteRoleGrant('operator')).toEqual({ turns: 'full', worker: false, watch: true })
     expect(remoteRoleGrant('guest')).toEqual({ turns: 'sandboxed', worker: false })
     expect(remoteRoleGrant('node')).toEqual({ turns: 'none', worker: true })
     expect(() => remoteRoleGrant('constructor')).toThrow(RemoteAccessHostError)

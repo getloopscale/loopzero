@@ -339,6 +339,11 @@ device admitted by invite reaches the app by key, with no open port. It needs th
   host instead.
 - `remoteAccessAdminRoute` is the owner's route to invite, approve, deny, remove, rebind and unlink.
   Rebind and unlink are refused unless the request comes from the machine itself.
+- `viewer` is a read-only role, enforced on the server: `remoteReadOnlyGuard` lets only `GET`,
+  `HEAD` and `OPTIONS` (`READ_ONLY_METHODS`) through from a viewer, `assertRemoteWrite` throws
+  `RemoteReadOnlyError` for any write, and the admin route answers 403 `read_only` to a viewer even
+  with the owner's token. `createConversationFeed` and `remoteWatchRoute` serve the shared
+  conversation to watch (a page, server-sent events and JSON), without approval callback URLs.
 
 ## License
 

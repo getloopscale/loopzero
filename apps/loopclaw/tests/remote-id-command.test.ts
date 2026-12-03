@@ -88,8 +88,8 @@ describe('loopclaw id owner verbs', () => {
   })
 
   it.each([
-    ['no role', ['invite'], 'give --role <operator|guest> or --node'],
-    ['a role and --node', ['invite', '--node', '--role', 'guest'], 'give --role <operator|guest> or --node'],
+    ['no role', ['invite'], 'give --role <operator|guest|viewer> or --node'],
+    ['a role and --node', ['invite', '--node', '--role', 'guest'], 'give --role <operator|guest|viewer> or --node'],
     ['a lifetime that is not a number', ['invite', '--node', '--ttl-minutes', 'soon'], '--ttl-minutes expects a positive number'],
     ['a flag with no value', ['invite', '--role'], '--role expects a value'],
     ['an unknown flag', ['invite', '--node', '--forever'], 'unknown option --forever'],
@@ -137,9 +137,10 @@ describe('loopclaw id owner verbs', () => {
   it('sends the kit file content to rebind and prints the notice', async () => {
     const kitFile = join(scratchDir(), 'kit.txt')
     writeFileSync(kitFile, 'the kit text\n')
-    const server = recordingFetch(() => json(200, { notice: 'loopzero-remote://retarget#b=x' }))
+    const server = recordingFetch(() => json(200, { notice: 'loopzero-remote://retarget#b=x', notified: 2 }))
     const result = await id(['rebind', '--kit-file', kitFile], server.fetch)
     expect(result.out).toBe('loopzero-remote://retarget#b=x\n')
+    expect(result.err).toContain('2 connected devices followed it now')
     expect(server.requests[0]?.body).toEqual({ kit: 'the kit text' })
   })
 

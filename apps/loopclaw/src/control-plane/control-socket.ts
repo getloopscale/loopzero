@@ -36,6 +36,11 @@ export interface ControlSocketOptions {
    * the shared runner; `'none'` refuses its chats (a node); a runner of its own runs a guest's turns.
    */
   readonly deviceTurns?: (deviceId: string) => SocketVerdict['turns'] | undefined
+  /**
+   * Remote access (OC-127): whether a paired device is read-only (a viewer). Its socket gets no turns
+   * and no worker link, so a chat, interrupt, steer, worker or device frame answers `forbidden`.
+   */
+  readonly deviceReadOnly?: (deviceId: string) => boolean
 }
 
 /** What the listener holds of the socket server: the clients it must end before closing. */
@@ -70,12 +75,15 @@ export function bindControlSocket(server: Server, options: ControlSocketOptions,
     if (devices?.accepts(authorization) !== true) return false
     const device = devices.deviceFor(authorization)
     const id = device?.id
+    const revoked: SocketVerdict['revoked'] = (close) => devices.onRevoke((gone) => gone === id && close())
+    // A read-only device is no worker and runs nothing: the verdict leaves out the device itself.
+    if (id !== undefined && options.deviceReadOnly?.(id) === true) return { owner: false, turns: 'none', revoked }
     const turns = id === undefined ? undefined : options.deviceTurns?.(id)
     return {
       owner: false,
       ...(device === undefined ? {} : { device }),
       ...(turns === undefined ? {} : { turns }),
-      revoked: (close) => devices.onRevoke((revoked) => revoked === id && close()),
+      revoked,
     }
   }
   return attachControlSocket(server, {

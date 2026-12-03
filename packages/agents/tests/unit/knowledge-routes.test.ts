@@ -285,6 +285,62 @@ describe('the knowledge explorer routes', () => {
     expect(write.status).toBe(405)
   })
 
+  it('answers api/ontology with the entity types and relationship labels the store loaded', async () => {
+    const ontology = await body('/control/knowledge/api/ontology')
+
+    expect(ontology.name).toBe('loopzero-knowledge-default')
+    expect(ontology.entityTypes.map((type: { name: string }) => type.name)).toEqual([
+      'person',
+      'organization',
+      'project',
+      'place',
+      'concept',
+      'meeting',
+      'other',
+    ])
+    expect(ontology.relationships.length).toBeGreaterThan(0)
+  })
+
+  it('gives the timeline one source row per mail, chat channel and meeting-notes file', async () => {
+    const entity = { name: 'Acme', kind: 'organization' } as const
+    await store.recordFact({
+      entity,
+      statement: 'Acme renewed for 2027.',
+      source: {
+        kind: 'mail',
+        messageId: 'm-1',
+        from: 'b@outside.test',
+        receivedAt: 1,
+        excerpt: 'renewed for 2027',
+      },
+    })
+    await store.recordFact({
+      entity,
+      statement: 'Acme moved its office.',
+      source: {
+        kind: 'chat',
+        platform: 'slack',
+        channelId: 'C1',
+        messageId: '1.0',
+        author: 'U1',
+        postedAt: 2,
+      },
+    })
+    const { entity: acme } = await store.recordFact({
+      entity,
+      statement: 'Acme hires in March.',
+      source: { kind: 'meeting-notes', path: 'standup.md', modifiedAt: 3 },
+    })
+
+    const timeline = await body(`/control/knowledge/api/entities/${acme.id}/timeline`)
+
+    expect(timeline.sources.map((row: { source: { kind: string } }) => row.source.kind)).toEqual([
+      'mail',
+      'chat',
+      'meeting-notes',
+    ])
+  })
+
   it('refuses a mount path that is not an absolute path without a trailing slash', () => {
     for (const path of ['knowledge', '/knowledge/', '/', '/a b']) {
       expect(() => knowledgeRoutes({ store, path, authorize: () => true })).toThrow(TypeError)

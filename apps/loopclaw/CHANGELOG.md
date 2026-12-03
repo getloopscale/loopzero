@@ -274,7 +274,9 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 ### Added
 
 - `LOOPCLAW_KNOWLEDGE_RECALL=on`: full-text search over the knowledge store and recall of what the owner said into the owner's direct chats; hand edits of the vault pages flow back into the store. `better-sqlite3` is an optional dependency for it.
+- `LOOPCLAW_KNOWLEDGE_MAIL`, `LOOPCLAW_KNOWLEDGE_SLACK` and `LOOPCLAW_KNOWLEDGE_MEETING_NOTES`: the knowledge scribe also reads received mail, the Slack channels the bot is in and a folder of meeting transcripts. Their records are never recalled as trusted, and an instruction inside a mail is recorded as data, not obeyed.
 - `loopclaw id` and `loopclaw worker join`: remote access by invite over an iroh tunnel behind `LOOPCLAW_REMOTE=on`, with operator and guest members and headless workers; a guest's tools run only in a container sandbox.
+- `loopclaw id invite --role viewer` admits a member who only watches `/control/watch`; `loopclaw id connect --browser` opens the instance in a browser on the device; a rebind now reaches connected devices by itself.
 - `loopclaw onboard --install-daemon` installs and starts the login service once the configuration is written, so a headless machine is set up in one command.
 - `install.sh` installs the Node release pinned in `node-release.sha256` (22.23.5, Linux x64 and arm64) when `node` is missing or too old, after checking the tarball against its pinned SHA-256; `LOOPCLAW_INSTALL_NODE=no` keeps the old refusal.
 - Install guides for an NVIDIA Jetson and for a Boat VM, as host or as worker.

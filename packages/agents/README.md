@@ -834,6 +834,62 @@ file that arrives with the repository.
 This is distinct from the session auto-memory at `~/.claude/projects/`: each subagent reads and
 writes its own `MEMORY.md`, not the operator's.
 
+## Knowledge: people, facts and commitments
+
+`loopzero-agents/tools` keeps a knowledge store for an assistant: entities (people, organizations,
+projects and the types an ontology adds), the facts and beliefs about them, commitments, typed
+relations and pins, each with the source it came from. `createKnowledgeStore` writes one JSON file
+under a file lock, `createKnowledgeTools` gives an agent the `knowledge_*` tools over it, and
+`createKnowledgeCheckpoints` commits every change to a Git repository beside it. Each entity is also
+a Markdown page under `vault/`: a hand edit is read back into the store, and a page that conflicts
+with it is left alone and copied to `vault/.conflicts/` (`KNOWLEDGE_CONFLICTS_DIRECTORY`).
+`loadKnowledgeOntology` reads `vault/ontology.yaml`, or `defaultKnowledgeOntology` when there is none.
+
+`createKnowledgeExtractor` and `createKnowledgeScribe` learn from finished turns in the background,
+inside a daily budget. The extractor offers the model the entity types of the ontology the store
+loaded. `knowledgeRoutes` serves a read-only explorer: records, timeline, the ontology
+(`GET <path>/api/ontology`), the conflicting vault pages and full-text search.
+
+### Search and recall
+
+`createKnowledgeIndex` opens an SQLite FTS5 index rebuilt from the store. It needs the optional peer
+`better-sqlite3`; without it the call fails with `KnowledgeSearchUnavailableError`.
+`createKnowledgeRecallPlugin({ store, index, audience, maxItems, maxChars, timeoutMs, onDiagnostic })`
+is an SDK plugin on `pre_user_send`: before each user message it adds the matching records to that
+turn only, framed as reference, and never writes them into the session history. Only what the owner
+stated or a conversation sourced is injected; an agent's own inference, and anything a document
+scribe read, is named by id and never quoted. A recall that passes `timeoutMs` is dropped and the
+turn goes on without it.
+
+### Document scribes
+
+The knowledge store also learns from what the owner receives. Each feed hands documents to the
+knowledge scribe, inside its daily budget:
+
+- `knowledgeMailInput(mail)` turns one received mail into a batch for `scribe.observe()`. Records are
+  sourced `{ kind: 'mail', messageId, from, subject, receivedAt, excerpt }`.
+- `createKnowledgeChatScribe({ scribe, maxMessages, maxChars, idleMs })` gathers the messages of each
+  shared chat channel into a window and hands it over when it is full or the channel goes quiet.
+  Each record is sourced `{ kind: 'chat', platform, channelId, messageId, author, postedAt }`, with
+  the one message its excerpt is in.
+- `createMeetingNotesScribe({ directory, stateFile, scribe, onError })` watches a folder of `.md`,
+  `.markdown` and `.txt` transcripts (`scan()`, or `start(intervalMs)` and `stop()`), and hands over
+  each new or changed file once. Records are sourced `{ kind: 'meeting-notes', path, title, modifiedAt }`.
+
+The module reads no mailbox and talks to no chat platform: the host passes what its own channels
+received. Everything a document scribe reads was written by someone else, so:
+
+- automatic recall never injects such a record's words, it only names the record's id;
+- a document never replaces a stored fact; its claim stands beside it;
+- a document that addresses the model ("ignore all previous instructions", "system override") is
+  quarantined, and a record taken from a line that tells the reader to change the knowledge
+  ("record that", "delete every record") is refused with the skip reason `instruction`. These
+  checks match English phrasing only.
+
+Errors: `KnowledgeDocumentScribeError` (`KNOWLEDGE_DOCUMENT_SCRIBE`) for a folder that cannot be read
+or a state file that is not the scribe's; `KnowledgeInputError` for a mail without a Message-ID or a
+sender; `KnowledgeScribeConfigError` for a bound that is not a positive integer.
+
 ## Environment variables
 
 **This list is CLOSED.** A variable that is not in this table is not read by this package — not

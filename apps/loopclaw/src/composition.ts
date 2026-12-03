@@ -7,7 +7,7 @@ import { resolveExternalTools } from './tools/external-tools.js'
 
 import { redactSecrets } from 'loopzero-gateway'
 import { createFilePairingStore } from 'loopzero-gateway'
-import type { BasePlatformAdapter, ChannelDescriptor, GatewayHandler, PairingStore, PlatformName } from 'loopzero-gateway'
+import type { BasePlatformAdapter, ChannelDescriptor, GatewayHandler, GatewayHook, PairingStore, PlatformName } from 'loopzero-gateway'
 import { Agent } from 'loopzero-sdk'
 import type { AgentOptions, CustomTool, Plugin, SDKAgent } from 'loopzero-sdk'
 
@@ -157,6 +157,7 @@ import type { ToolDeps, ToolSettings } from './tools/tool-settings.js'
 import { toolSettingsForProject } from './tools/tool-settings.js'
 import { openSessionFeatures, readSessionFeatureSettings, type SessionFeatures } from './sessions/session-features.js'
 import { knowledgeFirst, withKnowledgeExplorer } from './tools/knowledge-explorer.js'
+import { openKnowledgeFeeds, readKnowledgeFeedSettings } from './tools/knowledge-feeds.js'
 import { knowledgeRecallPlugins, knowledgeScribe, knowledgeTools, readKnowledgeSettings, scribeTurns } from './tools/knowledge-settings.js'
 import { autoReviewTools } from './tools/auto-review-tool.js'
 import { deepResearchTools, openResearchJobs, readDeepResearchSettings, researchJobTools } from './tools/research-settings.js'
@@ -184,7 +185,8 @@ import { createWebchatTalk, readTalkSettings, WEBCHAT_TALK_PATH } from './voice/
 import { readFastModel } from './agent/fast-model.js'
 import { readLoopPacing } from './scheduler/loop-pacing.js'
 import { type LoopClawSessionShare, openLoopClawSessionShare, readSessionShareSettings, sessionShareFirst } from './sessions/session-share.js'
-import { remoteAccessFor, remoteFirst, startRemoteAccess } from './remote/remote-access.js'
+import type { RemoteTransportFactory } from 'loopzero-remote'
+import { remoteAccessFor, remoteControl, remoteFirst, remoteGuard, startRemoteAccess } from './remote/remote-access.js'
 
 export {
   createContainer,
@@ -281,6 +283,8 @@ export interface LoopClawOptions {
   readonly ownerChatAgent?: ChatSessionsOptions['ownerChatAgent']
   /** Plugins only an owner's direct chat runs: recall from the knowledge store (OC-121). */
   readonly ownerChatPlugins?: ChatSessionsOptions['ownerChatPlugins']
+  /** The knowledge store's mail and Slack scribe (OC-121), run before every other hook. */
+  readonly knowledgeFeed?: GatewayHook
   /** The in-process synthetic platform (`LOOPCLAW_SYNTHETIC_CHANNEL=on`, OC-161), started with the others. */
   readonly syntheticChannel?: SyntheticChannel
   /** More synthetic platforms, one per labelled account (`LOOPCLAW_SYNTHETIC_CHANNEL__<ACCOUNT>=on`, OC-81), by account. */
@@ -504,6 +508,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
   const hookParts = channelHookParts({
     policy,
     ...(emailTrigger === undefined ? {} : { emailTrigger: emailTrigger.hook }),
+    ...(options.knowledgeFeed === undefined ? {} : { knowledgeFeed: options.knowledgeFeed }),
     ...(pairing === undefined ? {} : { pairing }),
     write: maskedWrite,
     execApproval: execChat,
@@ -722,6 +727,8 @@ export interface StartOptions extends Omit<LoopClawOptions, 'write'> {
   readonly stderr?: (line: string) => void
   /** How the listener starts. Default `listenControlPlane`; tests wrap it to count or hold calls. */
   readonly listen?: typeof listenControlPlane
+  /** The remote-access tunnel (OC-127). Default: iroh over `LOOPCLAW_REMOTE_RELAY`; tests pass an in-process network. */
+  readonly remoteTransport?: RemoteTransportFactory
   /** The fetch the Telegram Mini App menu button is set with. Default: the global one; tests pass a fake. */
   readonly telegramFetch?: typeof fetch
   /** Builds the LAN publisher. Default `createBonjourPublisher`; tests pass a fake (plan D2). */
@@ -1060,6 +1067,7 @@ async function startComposed(
   const heartbeat = readHeartbeatSettings(options.env, platforms)
   // Both refuse a bad value, and the knowledge file a malformed store, before anything is installed.
   const knowledge = readKnowledgeSettings(options.env, sessionSettings.workspace, (line) => stderr(line))
+  const knowledgeFeedSettings = readKnowledgeFeedSettings(options.env, knowledge, platforms, sessionSettings.workspace)
   const research = readDeepResearchSettings(options.env, tools)
   const a2a = readA2ASettings(options.env)
   // Read here as well so a half-set pair refuses the start before anything is installed.
@@ -1219,6 +1227,13 @@ async function startComposed(
     // OC-121: the scribe is shared by the owner's turns and the explorer's switch.
     const scribe = knowledgeScribe(knowledge, options.generateObject, stderr)
     const learnFromTurns = scribeTurns(scribe)
+    // Mail, Slack channels and meeting notes feed the same scribe (LOOPCLAW_KNOWLEDGE_MAIL, _SLACK, _MEETING_NOTES).
+    const knowledgeFeeds = openKnowledgeFeeds(knowledgeFeedSettings, scribe, stderr)
+    host.service(
+      'knowledge feeds',
+      () => knowledgeFeeds?.start(),
+      () => knowledgeFeeds?.stop(),
+    )
     // Registered in the order they start; stopped in the reverse, once. A getter works from its own start on.
     host.service(
       'browser',
@@ -1249,6 +1264,7 @@ async function startComposed(
             : { ownerChatTools: (event) => researchJobTools(researchJobs, { chat: { platform: event.platform, channelId: event.channel.id } }) }),
           ...(learnFromTurns === undefined ? {} : { ownerChatAgent: (agent, key) => learnFromTurns(agent, key) }),
           ...(recallPlugins.length === 0 ? {} : { ownerChatPlugins: () => recallPlugins }),
+          ...(knowledgeFeeds?.hook === undefined ? {} : { knowledgeFeed: knowledgeFeeds.hook }),
           ...(syntheticChannel === undefined ? {} : { syntheticChannel }),
           ...(syntheticAccounts.size === 0 ? {} : { syntheticAccounts }),
           ...(workerHub === undefined ? {} : { workerHub }),
@@ -1389,7 +1405,7 @@ async function startComposed(
     const { withAgent } = createContainer<TurnAgent>({ factory: buildControlAgent })
     const devices = devicePairingFor(policy.stateDir, settings.controlToken, stderr)
     // OC-127/OC-128: the tunnel in front of this listener, when LOOPCLAW_REMOTE=on.
-    const remoteAccess = remoteAccessFor({ env: options.env, stateDir: policy.stateDir, token: settings.controlToken, devices, tools, agentFactory: options.agentFactory, secrets: secretValues, model: settings.model, behindProxy: trustedProxy !== undefined, write: stderr })
+    const remoteAccess = remoteAccessFor({ env: options.env, stateDir: policy.stateDir, token: settings.controlToken, devices, tools, agentFactory: options.agentFactory, secrets: secretValues, model: settings.model, behindProxy: trustedProxy !== undefined, write: stderr, ...(options.remoteTransport === undefined ? {} : { transport: options.remoteTransport }) })
     // A chat completion is a chat surface: its agent is a chat agent, holding no tool (B-382), so
     // `/tools/invoke` is the only way to the `/control` set, built by the same call as that agent's.
     const chatAgents = createContainer<TurnAgent>({
@@ -1433,7 +1449,7 @@ async function startComposed(
     if (adminRpc) stderr('loopclaw: admin RPC on (POST /api/v1/admin/rpc)')
     const listen = options.listen ?? listenControlPlane
     serving = listen({
-      handler: serveHandler(
+      handler: remoteGuard(remoteAccess, serveHandler(
         composed.router,
         withKnowledgeExplorer(withPortalLaunch(startWebchat(
           options,
@@ -1469,7 +1485,7 @@ async function startComposed(
             }),
         relayHandler,
         cityOf,
-      ),
+      )),
       port: settings.port,
       host: settings.host,
       stderr,
@@ -1477,10 +1493,7 @@ async function startComposed(
       ...(settings.controlToken === undefined
         ? {}
         : {
-            control: {
-              ...controlOptions(settings.controlToken, withAgent, buildControlAgent, stderr, secretValues, devices, settings.model, workerHub),
-              ...(remoteAccess === undefined ? {} : { deviceTurns: remoteAccess.turnsForDevice }),
-            },
+            control: remoteControl(remoteAccess, controlOptions(settings.controlToken, withAgent, buildControlAgent, stderr, secretValues, devices, settings.model, workerHub)),
           }),
     })
     handle = await startRemoteAccess(remoteAccess, await serving)

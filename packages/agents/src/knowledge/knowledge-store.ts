@@ -1477,6 +1477,14 @@ function requireText(field: string, value: string, max = MAX_TEXT_CHARS): string
   return text
 }
 
+/** `value` when it is a non-negative, finite number of epoch milliseconds. */
+function requireTime(field: string, value: number): number {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+    throw new KnowledgeInputError(`${field} must be epoch milliseconds, got ${String(value)}`)
+  }
+  return value
+}
+
 function checkTriggers(triggers: readonly string[]): string[] {
   if (triggers.length === 0 || triggers.length > MAX_PIN_TRIGGERS) {
     throw new KnowledgeInputError(
@@ -1528,9 +1536,40 @@ function checkSource(source: KnowledgeSource): KnowledgeSource {
         observedAt: source.observedAt,
         ...excerpt,
       }
+    case 'mail':
+      return {
+        kind: 'mail',
+        messageId: requireText('source messageId', source.messageId),
+        from: requireText('source from', source.from),
+        ...(source.subject === undefined || source.subject.trim() === ''
+          ? {}
+          : { subject: requireText('source subject', source.subject) }),
+        receivedAt: requireTime('source receivedAt', source.receivedAt),
+        ...excerpt,
+      }
+    case 'chat':
+      return {
+        kind: 'chat',
+        platform: requireText('source platform', source.platform),
+        channelId: requireText('source channelId', source.channelId),
+        messageId: requireText('source messageId', source.messageId),
+        author: requireText('source author', source.author),
+        postedAt: requireTime('source postedAt', source.postedAt),
+        ...excerpt,
+      }
+    case 'meeting-notes':
+      return {
+        kind: 'meeting-notes',
+        path: requireText('source path', source.path),
+        ...(source.title === undefined || source.title.trim() === ''
+          ? {}
+          : { title: requireText('source title', source.title) }),
+        modifiedAt: requireTime('source modifiedAt', source.modifiedAt),
+        ...excerpt,
+      }
     default:
       throw new KnowledgeInputError(
-        `source kind must be conversation, url or vault-edit, got ${JSON.stringify((source as { kind: unknown }).kind)}`,
+        `source kind must be conversation, url, vault-edit, mail, chat or meeting-notes, got ${JSON.stringify((source as { kind: unknown }).kind)}`,
       )
   }
 }

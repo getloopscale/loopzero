@@ -11,8 +11,9 @@
  *   gets nothing, as a record about one person is not for everyone in a room;
  * - pins the owner approved come first, when the message contains one of their triggers;
  * - a current claim is injected when it was stated in a conversation or by the owner's hand edit
- *   of the vault, and asserted by a source or the owner; a claim read on a web page, or the
- *   assistant's own inference, is never injected, only pointed at by id (the agent can look it up
+ *   of the vault, and asserted by a source or the owner; a claim read on a web page or in a document
+ *   a scribe read (mail, chat channel, meeting notes), or the assistant's own inference, is never
+ *   injected, only pointed at by id (the agent can look it up
  *   and judge its source). A replaced or withdrawn claim is never injected;
  * - an open commitment and a connection are injected on the same terms; an entity is pointed at;
  * - a record is relevant when the message's words hit its entity's name or aliases, or at least two
@@ -369,7 +370,11 @@ function eligibility(store: KnowledgeStore, hit: KnowledgeSearchHit): Eligibilit
   }
 }
 
-/** Stated in a conversation or by the owner's hand edit: a web page's words are never injected. */
+/**
+ * Stated in a conversation or by the owner's hand edit. A web page's words, and a document a
+ * scribe read (a mail, a chat channel message, meeting notes: written by someone else, and a
+ * prompt-injection vector), are never injected, only pointed at by id.
+ */
 function trustedSource(source: KnowledgeSource): boolean {
   return source.kind === 'conversation' || source.kind === 'vault-edit'
 }

@@ -1,8 +1,11 @@
 /**
  * The knowledge explorer page and its script, served by `knowledgeRoutes`. The page is read-only
- * except for the scribe switch: it searches entities, shows an entity's claims with their evidence,
- * its commitments, its timeline and the sources it came from, and lists the Git checkpoints. Every
- * value from the store is set with `textContent`, so a record cannot inject markup.
+ * except for the scribe switch: it searches entities by name, searches every record's words through
+ * the full-text index (when the store has one), shows an entity's claims with their evidence, its
+ * commitments, its timeline and the sources it came from, lists the vault pages whose hand edit
+ * conflicts with the store (with the copy kept under `vault/.conflicts/`) and the Git checkpoints.
+ * The kind filter offers the entity types of the ontology the store loaded. Every value from the
+ * store is set with `textContent`, so a record cannot inject markup.
  */
 
 /** The page, its routes mounted at `path` (a path the routes already checked). */
@@ -21,7 +24,7 @@ export function knowledgeExplorerPage(path: string): string {
   main { display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: 16px; }
   @media (max-width: 700px) { main { grid-template-columns: 1fr; } }
   ul { list-style: none; padding: 0; margin: 0; }
-  #entities li button { width: 100%; text-align: left; padding: 6px 8px; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; cursor: pointer; font: inherit; }
+  #entities li button, #fts-hits li button { width: 100%; text-align: left; padding: 6px 8px; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; cursor: pointer; font: inherit; }
   #entities li button:hover { background: #8882; }
   .muted { color: var(--muted); font-size: 13px; }
   blockquote { margin: 4px 0 4px 8px; padding-left: 8px; border-left: 3px solid var(--line); }
@@ -34,7 +37,7 @@ export function knowledgeExplorerPage(path: string): string {
 <header>
   <strong>Knowledge</strong>
   <input id="query" type="search" placeholder="Search names and aliases" aria-label="Search">
-  <select id="kind" aria-label="Kind"><option value="">All kinds</option><option>person</option><option>organization</option><option>project</option><option>place</option><option>other</option></select>
+  <select id="kind" aria-label="Kind"><option value="">All kinds</option></select>
   <button id="search" type="button">Search</button>
   <span id="scribe" class="muted"></span>
   <button id="scribe-toggle" type="button" hidden></button>
@@ -43,6 +46,12 @@ export function knowledgeExplorerPage(path: string): string {
   <nav><ul id="entities"></ul><p id="status" class="muted"></p></nav>
   <article id="detail"><p class="muted">Choose an entity.</p></article>
 </main>
+<section><h2>Search every record</h2>
+  <input id="fts-query" type="search" placeholder="Words in claims, commitments and connections" aria-label="Search every record">
+  <button id="fts-search" type="button">Search records</button>
+  <p id="fts-status" class="muted"></p><ul id="fts-hits"></ul>
+</section>
+<section><h2>Conflicts</h2><p class="muted">Vault pages whose hand edit conflicts with the store. Nothing of such a page was applied; align it with the copy named below.</p><ul id="conflicts"></ul></section>
 <section><h2>Checkpoints</h2><ul id="checkpoints"></ul></section>
 <script src="${base}/explorer.js"></script>
 </body>
@@ -61,7 +70,14 @@ export const KNOWLEDGE_EXPLORER_SCRIPT = `'use strict';
     });
   }
   function sourceText(source) {
-    return source.kind === 'conversation' ? 'conversation ' + source.conversationId : (source.title ? source.title + ' ' : '') + source.url;
+    switch (source.kind) {
+      case 'conversation': return 'conversation ' + source.conversationId;
+      case 'vault-edit': return 'hand edit of vault/' + source.path;
+      case 'mail': return 'mail from ' + source.from + (source.subject ? ' "' + source.subject + '"' : '');
+      case 'chat': return source.platform + ' message by ' + source.author + ' in ' + source.channelId;
+      case 'meeting-notes': return 'meeting notes ' + (source.title ? source.title + ' ' : '') + source.path;
+      default: return (source.title ? source.title + ' ' : '') + source.url;
+    }
   }
   function claimItem(claim) {
     var item = el('li');
@@ -148,8 +164,42 @@ export const KNOWLEDGE_EXPLORER_SCRIPT = `'use strict';
       body.checkpoints.forEach(function (c) { list.appendChild(el('li', c.at + '  ' + c.commit.slice(0, 10) + '  ' + c.message)); });
     }).catch(function (error) { list.replaceChildren(el('li', 'No checkpoints: ' + error.message, 'muted')); });
   }
+  function kinds() {
+    var select = document.getElementById('kind');
+    get('/api/ontology').then(function (body) {
+      body.entityTypes.forEach(function (type) { var option = el('option', type.name); option.value = type.name; select.appendChild(option); });
+    }).catch(function () { /* the filter keeps "All kinds" only */ });
+  }
+  function fullText() {
+    var q = document.getElementById('fts-query').value.trim();
+    var list = document.getElementById('fts-hits'); var status = document.getElementById('fts-status');
+    if (!q) { status.textContent = 'Type words to search.'; return; }
+    get('/api/search?q=' + encodeURIComponent(q)).then(function (body) {
+      list.replaceChildren();
+      body.hits.forEach(function (hit) {
+        var item = el('li'); var button = el('button');
+        button.type = 'button'; button.className = 'hit'; button.appendChild(el('div', hit.title));
+        button.appendChild(el('div', hit.body));
+        button.appendChild(el('div', hit.recordKind + ' · ' + hit.state + ' · ' + hit.id, 'muted'));
+        button.addEventListener('click', function () { showEntity(hit.entityId); });
+        item.appendChild(button); list.appendChild(item);
+      });
+      status.textContent = body.hits.length + (body.queryMode === 'any' ? ' records matching any word' : ' records');
+    }).catch(function (error) { list.replaceChildren(); status.textContent = 'Search is not available: ' + error.message; });
+  }
+  function conflicts() {
+    var list = document.getElementById('conflicts');
+    get('/api/conflicts').then(function (body) {
+      list.replaceChildren();
+      body.conflicts.forEach(function (c) { list.appendChild(el('li', 'vault/' + c.path + ' · copy at vault/' + c.copy + ' · since ' + c.detectedAt)); });
+      body.diagnostics.forEach(function (line) { list.appendChild(el('li', line, 'muted')); });
+      if (list.children.length === 0) list.appendChild(el('li', 'No conflicts.', 'muted'));
+    }).catch(function (error) { list.replaceChildren(el('li', 'Could not read conflicts: ' + error.message, 'muted')); });
+  }
   document.getElementById('search').addEventListener('click', search);
   document.getElementById('query').addEventListener('keydown', function (event) { if (event.key === 'Enter') search(); });
-  search(); scribe(); checkpoints();
+  document.getElementById('fts-search').addEventListener('click', fullText);
+  document.getElementById('fts-query').addEventListener('keydown', function (event) { if (event.key === 'Enter') fullText(); });
+  kinds(); search(); scribe(); conflicts(); checkpoints();
 })();
 `

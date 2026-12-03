@@ -20,6 +20,8 @@ export interface ChannelHookOptions {
   readonly write: (line: string) => void
   /** The e-mail trigger (OC-17): run first, so an e-mail never reaches the owner policy or a chat session. */
   readonly emailTrigger?: GatewayHook
+  /** The knowledge store's mail and Slack scribe (OC-121): first of all, so it sees every inbound message; it blocks none. */
+  readonly knowledgeFeed?: GatewayHook
   /** The `/usage` hook (B-400 FR-005), run third. */
   readonly usage?: GatewayHook
   /** The model `/status` and `/model` report; absent: those two are ordinary messages. */
@@ -63,7 +65,7 @@ export function channelHookParts(options: ChannelHookOptions): ChannelHookParts 
   const workflows = options.workflowResume === undefined ? [] : [createWorkflowApproveHook({ resume: options.workflowResume, isOwner: (platform, id) => isPolicyOwner(policy, platform, id) })]
   const acp = options.acp === undefined ? [] : [createAcpCommandHook({ sessions: options.acp, isOwner: (event) => isPolicyOwner(policy, event.platform, event.sender.id) })]
   return {
-    pre: options.emailTrigger === undefined ? [] : [options.emailTrigger],
+    pre: [...(options.knowledgeFeed === undefined ? [] : [options.knowledgeFeed]), ...(options.emailTrigger === undefined ? [] : [options.emailTrigger])],
     access,
     app: [...workflows, ...exec, ...acp, createPairCommandHook({ pairing: options.browserPairing, isOwner: (event) => isPolicyOwner(policy, event.platform, event.sender.id) }), createControlUiCommandHook({ miniApp: options.controlUi, isOwner: (userId) => isPolicyOwner(policy, 'telegram', userId) }), groupActivation, ...(options.usage === undefined ? [] : [options.usage]), ...(options.model === undefined ? [] : [createInfoHook(options.model)])],
     help: createHelpHook(),

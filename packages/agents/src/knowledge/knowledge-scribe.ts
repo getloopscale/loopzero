@@ -1,6 +1,8 @@
 /**
- * The knowledge scribe (OC-121): conversations handed to it are read by the knowledge extractor in
- * the background, one after another, so the turn that produced them is never delayed.
+ * The knowledge scribe (OC-121): conversations, and batches of documents from the document scribes
+ * (`knowledge-document-scribes.ts`), handed to it are read by the knowledge extractor in the
+ * background, one after another, so the turn or the inbound message that produced them is never
+ * delayed.
  *
  * What it may spend is bounded before any model call: at most `maxRunsPerDay` extractions and
  * `maxCharsPerDay` characters of transcript per UTC day, and at most `maxPending` conversations
@@ -9,10 +11,12 @@
  */
 import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
-import type {
-  KnowledgeExtractionInput,
-  KnowledgeExtractionResult,
-  KnowledgeExtractor,
+import {
+  isDocumentExtraction,
+  type KnowledgeDocumentExtractionInput,
+  type KnowledgeExtractionInput,
+  type KnowledgeExtractionResult,
+  type KnowledgeExtractor,
 } from './knowledge-extractor.js'
 
 /** What became of a conversation handed to {@link KnowledgeScribe.observe}. */
@@ -75,11 +79,12 @@ export interface CreateKnowledgeScribeOptions {
 
 export interface KnowledgeScribe {
   /**
-   * Hand a conversation (a finished turn, a transcript) to the scribe. Returns at once: `queued` when
-   * it will be read in the background, or why it will not be. Its characters count against today's
-   * budget from the moment it is queued, so the budget holds however many are waiting.
+   * Hand a conversation (a finished turn, a transcript) or a batch of documents (mails, chat
+   * channel messages, meeting notes) to the scribe. Returns at once: `queued` when it will be read
+   * in the background, or why it will not be. Its characters count against today's budget from the
+   * moment it is queued, so the budget holds however many are waiting.
    */
-  observe(input: KnowledgeExtractionInput): ScribeAdmission
+  observe(input: KnowledgeExtractionInput | KnowledgeDocumentExtractionInput): ScribeAdmission
   /** Turn the scribe on or off. Turning it off leaves what is already queued to finish. */
   setEnabled(enabled: boolean): void
   status(): KnowledgeScribeStatus
@@ -146,7 +151,9 @@ export function createKnowledgeScribe(options: CreateKnowledgeScribeOptions): Kn
     return reason
   }
 
-  const read = async (input: KnowledgeExtractionInput): Promise<void> => {
+  const read = async (
+    input: KnowledgeExtractionInput | KnowledgeDocumentExtractionInput,
+  ): Promise<void> => {
     try {
       const result = await options.extractor.extract(input)
       totals.extracted += 1
@@ -167,7 +174,8 @@ export function createKnowledgeScribe(options: CreateKnowledgeScribeOptions): Kn
     observe: (input) => {
       rollDay()
       if (!enabled) return refuse('disabled', input.conversationId)
-      const chars = input.messages.reduce((sum, message) => sum + message.text.trim().length, 0)
+      const texts = isDocumentExtraction(input) ? input.documents : input.messages
+      const chars = texts.reduce((sum, item) => sum + item.text.trim().length, 0)
       if (chars === 0) return refuse('empty', input.conversationId)
       if (pending >= maxPending) return refuse('queue_full', input.conversationId)
       if (runsToday + 1 > maxRunsPerDay || charsToday + chars > maxCharsPerDay) {

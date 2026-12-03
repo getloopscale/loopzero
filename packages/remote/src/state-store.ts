@@ -24,6 +24,19 @@ const SERVER_KEY_FILE = 'server-key'
 const AUTHORITY_FILE = 'authority.json'
 /** A tunnel key a move wrote but has not switched to yet. */
 const NEXT_SERVER_KEY_FILE = 'server-key.next'
+/** Tunnel keys the instance moved away from, kept for a while to tell devices where it went. */
+const PREVIOUS_KEYS_FILE = 'previous-keys.json'
+/** How long a key the instance moved away from keeps answering devices with the move. */
+export const DEFAULT_PREVIOUS_KEY_GRACE_MS = 30 * 24 * 60 * 60_000
+/** The most keys kept after moves; older ones stop answering first. */
+const MAX_PREVIOUS_KEYS = 8
+
+/** A tunnel key the instance moved away from, and until when it still answers devices. */
+export interface PreviousKey {
+  readonly seed: Uint8Array
+  /** Unix milliseconds. */
+  readonly until: number
+}
 
 /** What identifies an instance on the tunnel: its id, the root clients pin, and the binding the root signed. */
 export interface InstanceRecord {
@@ -176,7 +189,18 @@ export function rebindRemoteState(
   dir: string,
   kitText: string,
   now: number,
-): { readonly instance: InstanceRecord; readonly serverSeed: Uint8Array } {
+  options: { readonly previousKeyGraceMs?: number } = {},
+): {
+  readonly instance: InstanceRecord
+  readonly serverSeed: Uint8Array
+  readonly previousSeed: Uint8Array
+} {
+  const grace = options.previousKeyGraceMs ?? DEFAULT_PREVIOUS_KEY_GRACE_MS
+  if (!Number.isSafeInteger(grace) || grace < 0)
+    throw new RemoteStateError(
+      `previousKeyGraceMs must be a non-negative integer of milliseconds, got ${String(grace)}`,
+      join(dir, PREVIOUS_KEYS_FILE),
+    )
   const current = loadRemoteState(dir)
   const root = rootKeyFromKit(kitText)
   if (fingerprint(root.publicKey) !== current.instance.root_fp)
@@ -195,17 +219,62 @@ export function rebindRemoteState(
     root,
   )
   const instance: InstanceRecord = { ...current.instance, binding }
+  // The key moved away from is recorded first: a crash after this still lets it tell devices.
+  if (grace > 0)
+    savePreviousKeys(dir, [
+      { seed: current.serverSeed, until: now + grace },
+      ...loadPreviousKeys(dir, now),
+    ])
   // Staged key, then the binding, then the switch: a crash at any point leaves a state
   // `loadRemoteState` either serves as before or finishes moving.
   writePrivateFile(join(dir, NEXT_SERVER_KEY_FILE), toHex(serverSeed))
   writePrivateFile(join(dir, INSTANCE_FILE), JSON.stringify(instance))
   renameSync(join(dir, NEXT_SERVER_KEY_FILE), join(dir, SERVER_KEY_FILE))
-  return { instance, serverSeed }
+  return { instance, serverSeed, previousSeed: current.serverSeed }
+}
+
+function savePreviousKeys(dir: string, keys: readonly PreviousKey[]): void {
+  writePrivateFile(
+    join(dir, PREVIOUS_KEYS_FILE),
+    JSON.stringify(
+      keys.slice(0, MAX_PREVIOUS_KEYS).map(({ seed, until }) => ({ seed: toHex(seed), until })),
+    ),
+  )
+}
+
+/**
+ * The keys the instance moved away from that still answer at `now`, newest first. A malformed file
+ * is a `RemoteStateError`: a key that silently stopped answering would strand the devices on it.
+ */
+export function loadPreviousKeys(dir: string, now: number): PreviousKey[] {
+  const path = join(dir, PREVIOUS_KEYS_FILE)
+  if (!existsSync(path)) return []
+  const stored = readJson(path)
+  if (!Array.isArray(stored))
+    throw new RemoteStateError(`${path} is not a list of previous keys`, path)
+  return stored
+    .map((entry: unknown): PreviousKey => {
+      const { seed, until } = (entry ?? {}) as { seed?: unknown; until?: unknown }
+      if (typeof seed !== 'string' || !Number.isSafeInteger(until))
+        throw new RemoteStateError(`${path} holds a malformed previous key`, path)
+      try {
+        return { seed: fromHex(seed, 32, 'previous key'), until: until as number }
+      } catch (error) {
+        throw new RemoteStateError(`${path} holds a malformed previous key`, path, { cause: error })
+      }
+    })
+    .filter((key) => key.until > now)
 }
 
 /** Delete the instance identity: the tunnel key, the binding and the authority. Linking again makes a new instance. */
 export function deleteRemoteState(dir: string): void {
-  for (const file of [INSTANCE_FILE, SERVER_KEY_FILE, NEXT_SERVER_KEY_FILE, AUTHORITY_FILE]) {
+  for (const file of [
+    INSTANCE_FILE,
+    SERVER_KEY_FILE,
+    NEXT_SERVER_KEY_FILE,
+    AUTHORITY_FILE,
+    PREVIOUS_KEYS_FILE,
+  ]) {
     try {
       rmSync(join(dir, file), { force: true })
     } catch (error) {

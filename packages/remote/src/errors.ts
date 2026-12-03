@@ -39,6 +39,7 @@ export type BindingRefusal =
   | 'instance_mismatch'
   | 'stale_binding'
   | 'server_key_mismatch'
+  | 'bad_handoff'
 
 /** A server binding that does not verify against the pin a client holds. */
 export class RemoteBindingError extends RemoteAccessError {

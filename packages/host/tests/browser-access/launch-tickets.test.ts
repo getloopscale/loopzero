@@ -201,13 +201,16 @@ describe('the sign-in route with a launch ticket', () => {
   it('signs in with a valid ticket and refuses its second use 401', async () => {
     const { tickets, access } = routes()
     const { ticket } = tickets.issue(OWNER)
+    // auth_date has whole seconds. Both sign-ins read one clock and sit 5s apart, so the second
+    // initData never repeats the first and the replay guard cannot answer before the ticket check.
+    const now = Date.now()
     const first = await post(access, {
-      initData: initDataFor(42, Date.now()),
+      initData: initDataFor(42, now),
       launchTicket: ticket,
     })
     expect(first.status).toBe(200)
     const second = await post(access, {
-      initData: initDataFor(42, Date.now() - 1_000),
+      initData: initDataFor(42, now - 5_000),
       launchTicket: ticket,
     })
     expect(second.status).toBe(401)

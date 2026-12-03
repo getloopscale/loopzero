@@ -6,7 +6,8 @@ import {
   type RemoteServer,
 } from 'loopzero-remote'
 
-import { DEFAULT_REMOTE_ROLES, type RemoteRolePolicy } from './policy.js'
+import { RemoteAccessHostError } from './errors.js'
+import { assertRemoteWrite, DEFAULT_REMOTE_ROLES, type RemoteRolePolicy } from './policy.js'
 
 export interface RemoteAccessAdminOptions {
   /** The route's path, e.g. `/control/remote`. */
@@ -19,6 +20,12 @@ export interface RemoteAccessAdminOptions {
    */
   readonly isLocal: (request: Request) => boolean
   readonly roles?: RemoteRolePolicy
+  /**
+   * The remote role of the member a request came through the tunnel for, or `undefined` for a
+   * request that did not come through it. A read-only role (`viewer`) is refused every owner action
+   * with 403 `read_only`, even when it holds the owner's token: the role bounds the device.
+   */
+  readonly remoteRoleOf?: (request: Request) => string | undefined
 }
 
 const NO_STORE = { 'cache-control': 'no-store' }
@@ -88,6 +95,15 @@ export function remoteAccessAdminRoute(
     if (!options.authorize(request))
       return json(401, { error: 'unauthorized' }, { 'www-authenticate': 'Bearer' })
     const sub = pathname === path ? '' : pathname.slice(path.length + 1)
+    const remoteRole = options.remoteRoleOf?.(request)
+    if (remoteRole !== undefined && request.method !== 'GET') {
+      try {
+        assertRemoteWrite(remoteRole, `call ${request.method} ${pathname}`, roles)
+      } catch (error) {
+        if (!(error instanceof RemoteAccessHostError)) throw error
+        return json(403, { error: error.code, message: error.message })
+      }
+    }
     if (sub === '') {
       if (request.method !== 'GET') return json(405, { error: 'method' }, { allow: 'GET' })
       return json(200, {

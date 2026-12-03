@@ -5,8 +5,14 @@ import { join } from 'node:path'
 
 import { type ServerBinding, verifyServerBinding } from '../binding.js'
 import { fromHex, toHex } from '../encoding.js'
-import { RemoteEnrollmentError, RemoteStateError } from '../errors.js'
+import {
+  RemoteBindingError,
+  RemoteEnrollmentError,
+  RemoteProtocolError,
+  RemoteStateError,
+} from '../errors.js'
 import { createMessageReader, writeMessage } from '../framing.js'
+import { verifyHandoff } from '../handoff.js'
 import { deriveProofKey, type InviteKind, inviteProof, parseInviteLink } from '../invite.js'
 import { displayFingerprint, ed25519FromSeed, generateSeed } from '../keys.js'
 import { parseRetargetNotice } from '../retarget.js'
@@ -17,6 +23,7 @@ import {
   type ConnectionEnd,
   ENROLL_PROTOCOL,
   type RemoteConnection,
+  type RemoteStream,
   type RemoteTransport,
   type RemoteTransportFactory,
   TUNNEL_PROTOCOL,
@@ -206,32 +213,75 @@ export async function joinRemote(options: JoinOptions): Promise<RemoteTarget> {
   }
 }
 
-/**
- * Follow the instance to new keys: accept the notice only if its binding verifies under the pinned
- * root, for the same instance, with a higher sequence than the one held.
- */
-export function retargetRemote(dir: string, noticeText: string): RemoteTarget {
+function joinedTarget(dir: string): RemoteTarget {
   const target = readRemoteTarget(dir)
   if (target === undefined)
     throw new RemoteStateError(`${dir} has not joined an instance`, join(dir, TARGET_FILE))
+  return target
+}
+
+/**
+ * Check a notice against what `target` pins, and run `extra` on the new binding's body before
+ * anything is written: the binding verifies under the pinned root, for the same instance, with a
+ * higher sequence than the one held.
+ */
+function applyNotice(
+  dir: string,
+  target: RemoteTarget,
+  noticeText: string,
+  extra: (body: ServerBinding['body']) => void = () => undefined,
+): RemoteTarget {
   const notice = parseRetargetNotice(noticeText)
   const body = verifyServerBinding(
     notice.binding,
     { root_fp: target.root_fp, instance_id: target.instance_id },
-    {
-      minSeq: target.binding.body.binding_seq + 1,
-    },
+    { minSeq: target.binding.body.binding_seq + 1 },
   )
+  extra(body)
   const next: RemoteTarget = {
     ...target,
     binding: notice.binding as ServerBinding,
     relay_url: notice.relay_url,
     addresses: notice.addresses,
   }
-  if (body.server_key !== next.binding.body.server_key)
-    throw new RemoteStateError('the notice binding is inconsistent', join(dir, TARGET_FILE))
   writePrivateFile(join(dir, TARGET_FILE), JSON.stringify(next))
   return next
+}
+
+/**
+ * Follow the instance to new keys: accept the notice only if its binding verifies under the pinned
+ * root, for the same instance, with a higher sequence than the one held.
+ */
+export function retargetRemote(dir: string, noticeText: string): RemoteTarget {
+  return applyNotice(dir, joinedTarget(dir), noticeText)
+}
+
+/**
+ * Follow a move the instance pushed over the tunnel. `pushedBy` is the key the transport
+ * authenticated for the connection that carried it. The move is taken only when that key is the
+ * one this device holds, the root signed the new binding (as for {@link retargetRemote}), and the
+ * handoff in `message` is signed by the held key and names the same new key and sequence. Any other
+ * push is refused with a `RemoteBindingError` and nothing is written.
+ */
+export function followPushedMove(dir: string, pushedBy: string, message: unknown): RemoteTarget {
+  const target = joinedTarget(dir)
+  const held = target.binding.body.server_key
+  if (pushedBy !== held)
+    throw new RemoteBindingError(
+      'a move was pushed by a key this device does not trust',
+      'bad_handoff',
+    )
+  const { notice, handoff } = (message ?? {}) as { notice?: unknown; handoff?: unknown }
+  if (typeof notice !== 'string')
+    throw new RemoteProtocolError('a pushed move carries no notice', 'notice')
+  return applyNotice(dir, target, notice, (body) => {
+    verifyHandoff(handoff, {
+      instance_id: target.instance_id,
+      from_key: held,
+      to_key: body.server_key,
+      binding_seq: body.binding_seq,
+    })
+  })
 }
 
 /** A local TCP port that carries every connection through the tunnel to the instance. */
@@ -255,24 +305,39 @@ export interface ForwardOptions {
   /** Default 0: a free port. */
   readonly port?: number
   readonly log?: (line: string) => void
+  /** Called after this device followed a move the instance pushed, with the target it now holds. */
+  readonly onMoved?: (target: RemoteTarget) => void
 }
 
 function isRefusal(end: ConnectionEnd): boolean {
   return end.code === CLOSE_CODES.not_a_member || end.code === CLOSE_CODES.revoked
 }
 
+function describe(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
+/** Streams to the instance over one tunnel connection, made on first use and again after it drops. */
+export interface TunnelDialer {
+  openStream(): Promise<RemoteStream>
+  path(): 'relay' | 'direct' | 'unknown' | 'disconnected'
+  /** What this device holds now; it changes when a pushed move is followed. */
+  target(): RemoteTarget
+  readonly refused: Promise<ConnectionEnd>
+  /** True once the instance refused or removed this device, or the dialer was closed. */
+  stopped(): boolean
+  close(): Promise<void>
+}
+
 /**
- * Open the forward: each local connection becomes one tunnel stream to the instance, which serves
- * it like any client. The tunnel connection is made on first use and again after it drops, unless
- * the instance refused or removed this device.
+ * The tunnel a joined device keeps to its instance. It dials again after a drop unless the instance
+ * refused or removed the device, and it follows a move the instance pushes over the tunnel (see
+ * {@link followPushedMove}): the next stream goes to the new key, with no step by the owner.
  */
-export async function openRemoteForward(options: ForwardOptions): Promise<RemoteForward> {
-  const target = readRemoteTarget(options.dir)
-  if (target === undefined)
-    throw new RemoteStateError(
-      `${options.dir} has not joined an instance`,
-      join(options.dir, TARGET_FILE),
-    )
+export async function openTunnelDialer(
+  options: Pick<ForwardOptions, 'dir' | 'transport' | 'log' | 'onMoved'>,
+): Promise<TunnelDialer> {
+  let target = joinedTarget(options.dir)
   const log = options.log ?? ((): void => undefined)
   const transport: RemoteTransport = await options.transport(deviceSeed(options.dir))
   let current: Promise<RemoteConnection> | undefined
@@ -283,20 +348,59 @@ export async function openRemoteForward(options: ForwardOptions): Promise<Remote
   })
   let stopped = false
 
+  /** Answer each move the instance pushes on `conn`; a push that does not verify is refused. */
+  async function watchMoves(conn: RemoteConnection): Promise<void> {
+    for (;;) {
+      const stream = await conn.acceptStream()
+      if (stream === undefined) return
+      let reply: Record<string, unknown>
+      try {
+        const message = await createMessageReader(stream).next()
+        if (message?.type !== 'retarget')
+          throw new RemoteProtocolError(
+            `unexpected pushed message ${String(message?.type)}`,
+            'type',
+          )
+        target = followPushedMove(options.dir, conn.peerKey, message)
+        reply = { type: 'retarget_ok' }
+        log(
+          `remote: the instance moved to a new key (binding ${String(target.binding.body.binding_seq)}); following it`,
+        )
+        options.onMoved?.(target)
+      } catch (error) {
+        const reason =
+          error instanceof RemoteBindingError || error instanceof RemoteProtocolError
+            ? error.message
+            : describe(error)
+        log(`remote: refused a pushed move: ${reason}`)
+        reply = { type: 'retarget_refused', reason }
+      }
+      try {
+        await writeMessage(stream, reply)
+        await stream.finish()
+      } catch (error) {
+        log(`remote: could not answer a pushed move: ${describe(error)}`)
+      }
+    }
+  }
+
   function connection(): Promise<RemoteConnection> {
     current ??= transport
       .connect(
         {
-          endpointId: target!.binding.body.server_key,
-          relayUrl: target!.relay_url,
-          addresses: target!.addresses,
+          endpointId: target.binding.body.server_key,
+          relayUrl: target.relay_url,
+          addresses: target.addresses,
         },
         TUNNEL_PROTOCOL,
       )
       .then((conn) => {
         live = conn
+        void watchMoves(conn).catch((error: unknown) => {
+          log(`remote: stopped watching for moves: ${describe(error)}`)
+        })
         void conn.closed.then((end) => {
-          live = undefined
+          if (live === conn) live = undefined
           current = undefined
           if (isRefusal(end)) {
             stopped = true
@@ -309,16 +413,38 @@ export async function openRemoteForward(options: ForwardOptions): Promise<Remote
     return current
   }
 
+  return {
+    openStream: async () => (await connection()).openStream(),
+    path: () => (live === undefined ? 'disconnected' : live.path()),
+    target: () => target,
+    refused,
+    stopped: () => stopped,
+    async close() {
+      stopped = true
+      live?.close(CLOSE_CODES.shutdown, 'shutdown')
+      await transport.close()
+    },
+  }
+}
+
+/**
+ * Open the forward: each local connection becomes one tunnel stream to the instance, which serves
+ * it like any client. The tunnel connection is made on first use and again after it drops, unless
+ * the instance refused or removed this device; a move the instance pushes is followed on its own.
+ */
+export async function openRemoteForward(options: ForwardOptions): Promise<RemoteForward> {
+  const log = options.log ?? ((): void => undefined)
+  const dialer = await openTunnelDialer(options)
   const sockets = new Set<Socket>()
   const server: Server = createServer((socket: Socket) => {
     sockets.add(socket)
     socket.once('close', () => sockets.delete(socket))
-    if (stopped) {
+    if (dialer.stopped()) {
       socket.destroy()
       return
     }
-    connection()
-      .then((conn) => conn.openStream())
+    dialer
+      .openStream()
       .then((stream) => {
         const tunnel = new RemoteStreamDuplex(stream, 'remote-forward')
         socket.pipe(tunnel).pipe(socket)
@@ -332,9 +458,7 @@ export async function openRemoteForward(options: ForwardOptions): Promise<Remote
         socket.on('close', () => tunnel.destroy())
       })
       .catch((error: unknown) => {
-        log(
-          `remote forward: cannot reach the instance: ${error instanceof Error ? error.message : String(error)}`,
-        )
+        log(`remote forward: cannot reach the instance: ${describe(error)}`)
         socket.destroy()
       })
   })
@@ -352,10 +476,9 @@ export async function openRemoteForward(options: ForwardOptions): Promise<Remote
     host,
     port: address.port,
     url: `http://${host}:${address.port}`,
-    path: () => (live === undefined ? 'disconnected' : live.path()),
-    refused,
+    path: () => dialer.path(),
+    refused: dialer.refused,
     async close() {
-      stopped = true
       const closing = new Promise<void>((resolve) => {
         server.close(() => {
           resolve()
@@ -363,10 +486,11 @@ export async function openRemoteForward(options: ForwardOptions): Promise<Remote
       })
       for (const socket of sockets) socket.destroy()
       await closing
-      live?.close(CLOSE_CODES.shutdown, 'shutdown')
-      await transport.close()
+      await dialer.close()
     },
   }
 }
 
+export { openRemoteBrowserProxy } from './browser-proxy.js'
+export type { RemoteBrowserProxy, RemoteBrowserProxyOptions } from './browser-proxy.js'
 export type { DeviceDescription }

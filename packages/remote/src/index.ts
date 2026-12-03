@@ -50,6 +50,8 @@ export type {
   RedemptionInput,
 } from './authority.js'
 export { signServerBinding, verifyServerBinding } from './binding.js'
+export { signHandoff, verifyHandoff } from './handoff.js'
+export type { Handoff, HandoffBody, HandoffExpectation } from './handoff.js'
 export type { BindingPin, ServerBinding, ServerBindingBody } from './binding.js'
 export {
   NODE_ROLE,
@@ -77,19 +79,22 @@ export type {
   CreatedInvite,
   MemberView,
   PendingView,
+  RebindResult,
   RemoteGrant,
   RemoteServer,
   RemoteServerOptions,
   RemoteStatus,
 } from './server.js'
 export {
+  DEFAULT_PREVIOUS_KEY_GRACE_MS,
   deleteRemoteState,
   hasRemoteState,
   initRemoteState,
+  loadPreviousKeys,
   loadRemoteState,
   rebindRemoteState,
 } from './state-store.js'
-export type { InstanceRecord, RemoteState } from './state-store.js'
+export type { InstanceRecord, PreviousKey, RemoteState } from './state-store.js'
 export { RemoteStreamDuplex } from './stream-duplex.js'
 export { CLOSE_CODES, ENROLL_PROTOCOL, TUNNEL_PROTOCOL } from './transport.js'
 export type {

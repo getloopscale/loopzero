@@ -159,6 +159,9 @@ describe('MCP relay connector', () => {
     const { connector } = connect(relay)
     await new Promise((r) => setTimeout(r, 60))
     await connector.stop()
+    // A poll written just before the abort can still reach the server after stop() resolves,
+    // because the fake counts it once the body ends. Let that one land, then expect silence.
+    await new Promise((r) => setTimeout(r, 40))
     const seen = relay.polls()
     await new Promise((r) => setTimeout(r, 80))
     expect(relay.polls()).toBe(seen)

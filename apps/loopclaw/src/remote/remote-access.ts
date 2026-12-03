@@ -2,7 +2,16 @@ import { randomBytes } from 'node:crypto'
 import type { Server } from 'node:http'
 
 import type { DevicePairing, SocketVerdict } from 'loopzero-agents/control'
-import { isLocalPeer, remoteAccessAdminRoute, remoteIngress, remoteRoleGrant } from 'loopzero-host/remote-access'
+import {
+  createConversationFeed,
+  isLocalPeer,
+  remoteAccessAdminRoute,
+  remoteIngress,
+  remoteMemberIdOf,
+  remoteReadOnlyGuard,
+  remoteRoleGrant,
+  remoteWatchRoute,
+} from 'loopzero-host/remote-access'
 import { bearerCheck } from 'loopzero-http/guards'
 import {
   type AuthorityEvent,
@@ -16,13 +25,14 @@ import {
 
 import type { TurnAgent } from '../agent-port.js'
 import { createContainer } from '../agent-container.js'
-import type { PartialHandler } from '../control-plane/http-dispatch.js'
+import type { ControlSocketOptions } from '../control-plane/control-socket.js'
+import type { HttpHandler, PartialHandler } from '../control-plane/http-dispatch.js'
 import { LoopClawConfigError } from '../control-plane/errors.js'
 import { createTurnRunner } from '../control-plane/turn.js'
 import type { AgentToolOptions } from '../tools/tool-registry.js'
 import type { ToolSettings } from '../tools/tool-settings.js'
 import { type GuestToolDeps, guestToolOptions } from './guest-tools.js'
-import { readRemoteSettings, REMOTE_PATH, type RemoteSettings } from './remote-settings.js'
+import { readRemoteSettings, REMOTE_PATH, type RemoteSettings, WATCH_PATH } from './remote-settings.js'
 
 
 const PEER_HEADER = 'x-loopzero-peer'
@@ -47,10 +57,19 @@ export interface RemoteAccessDeps {
 type SocketTurns = NonNullable<SocketVerdict['turns']>
 
 export interface RemoteAccess {
-  /** `/control/remote` ahead of `next`. */
+  /** `/control/remote` and `/control/watch` ahead of `next`. */
   first(next: PartialHandler | undefined): PartialHandler
   /** The turns a paired device's socket gets: `undefined` for a device that is no remote member or an operator. */
   turnsForDevice(deviceId: string): SocketTurns | undefined
+  /** Whether a paired device belongs to a read-only member (a viewer). */
+  isReadOnlyDevice(deviceId: string): boolean
+  /**
+   * The `/control` socket options with remote access in them: the shared turns written to the watch
+   * feed, each member's own turns, and read-only devices held to reading.
+   */
+  control(options: ControlSocketOptions): ControlSocketOptions
+  /** The app's whole handler behind the read-only guard: a viewer's tunnel request may only read. */
+  guard(handler: HttpHandler): HttpHandler
   /** Start the tunnel in front of the app's own HTTP server. */
   start(server: Server): Promise<void>
   close(): Promise<void>
@@ -69,6 +88,27 @@ export function createRemoteAccess(deps: RemoteAccessDeps): RemoteAccess {
   let remote: RemoteServer | undefined
   const guestRunners = new Map<string, SocketTurns>()
   const accepts = bearerCheck(deps.token)
+  const feed = createConversationFeed({ report: (line) => deps.write(`loopclaw: remote: ${line}`) })
+
+  function memberOfDevice(deviceId: string): MemberRecord | undefined {
+    if (remote === undefined) return undefined
+    return remote
+      .members()
+      .map(({ member_id }) => remote?.member(member_id))
+      .find((record) => record?.app_ref === deviceId)
+  }
+
+  /** The owner, or a paired device whose member's role may watch. */
+  function mayWatch(request: Request): boolean {
+    const authorization = request.headers.get('authorization') ?? undefined
+    if (accepts(authorization)) return true
+    if (!deps.devices.accepts(authorization)) return false
+    const device = deps.devices.deviceFor(authorization)
+    const member = device === undefined ? undefined : memberOfDevice(device.id)
+    return member !== undefined && remoteRoleGrant(member.role).watch === true
+  }
+
+  const watch = remoteWatchRoute(feed, { path: WATCH_PATH, authorize: mayWatch })
 
   async function grant(member: MemberRecord): Promise<RemoteGrant> {
     const credential = randomBytes(32).toString('base64url')
@@ -103,30 +143,52 @@ export function createRemoteAccess(deps: RemoteAccessDeps): RemoteAccess {
     return runner
   }
 
-  return {
+  const access: RemoteAccess = {
     first(next) {
       return async (request) => {
+        const watched = await watch(request)
+        if (watched !== undefined) return watched
         const { pathname } = new URL(request.url)
         if (pathname !== REMOTE_PATH && !pathname.startsWith(`${REMOTE_PATH}/`)) return next?.(request)
         if (remote === undefined) return Response.json({ error: 'starting', message: 'Remote access is starting.' }, { status: 503 })
-        const route = remoteAccessAdminRoute(remote, {
+        const current = remote
+        const route = remoteAccessAdminRoute(current, {
           path: REMOTE_PATH,
           authorize: (req) => accepts(req.headers.get('authorization') ?? undefined),
           isLocal: (req) => !deps.behindProxy && isLocalPeer(req.headers.get(PEER_HEADER)),
+          remoteRoleOf: (req) => {
+            const memberId = remoteMemberIdOf(req.headers.get(PEER_HEADER))
+            return memberId === undefined ? undefined : current.member(memberId)?.role
+          },
         })
         return route(request)
       }
     },
     turnsForDevice(deviceId) {
-      if (remote === undefined) return undefined
-      const member = remote
-        .members()
-        .map(({ member_id }) => remote?.member(member_id))
-        .find((record) => record?.app_ref === deviceId)
+      const member = memberOfDevice(deviceId)
       if (member === undefined) return undefined
       const reach = remoteRoleGrant(member.role)
       if (reach.turns === 'full') return undefined
       return reach.turns === 'none' ? 'none' : guestRunner(member)
+    },
+    isReadOnlyDevice(deviceId) {
+      const member = memberOfDevice(deviceId)
+      return member !== undefined && remoteRoleGrant(member.role).readOnly === true
+    },
+    control(options) {
+      return {
+        ...options,
+        runTurn: feed.watchRunner(options.runTurn),
+        ...(options.sessions === undefined ? {} : { sessions: feed.watchSessions(options.sessions) }),
+        deviceTurns: (deviceId) => access.turnsForDevice(deviceId),
+        deviceReadOnly: (deviceId) => access.isReadOnlyDevice(deviceId),
+      }
+    },
+    guard(handler) {
+      return remoteReadOnlyGuard(handler, {
+        peerOf: (request) => request.headers.get(PEER_HEADER),
+        roleOf: (memberId) => remote?.member(memberId)?.role,
+      })
     },
     async start(server) {
       const { createIrohTransportFactory, N0_PUBLIC_RELAY_WARNING } = await import('loopzero-remote/iroh')
@@ -146,6 +208,7 @@ export function createRemoteAccess(deps: RemoteAccessDeps): RemoteAccess {
       await remote?.close()
     },
   }
+  return access
 }
 
 /** What `remoteAccessFor` takes from the composition. */
@@ -165,7 +228,17 @@ export function remoteAccessFor(inputs: RemoteAccessInputs): RemoteAccess | unde
   return createRemoteAccess({ ...rest, settings, stateDir, token, devices })
 }
 
-/** `/control/remote` ahead of `next` when remote access is on. */
+/** The `/control` socket options with remote access in them, when it is on. */
+export function remoteControl(remote: RemoteAccess | undefined, options: ControlSocketOptions): ControlSocketOptions {
+  return remote === undefined ? options : remote.control(options)
+}
+
+/** The app's whole handler behind the read-only guard, when remote access is on. */
+export function remoteGuard(remote: RemoteAccess | undefined, handler: HttpHandler): HttpHandler {
+  return remote === undefined ? handler : remote.guard(handler)
+}
+
+/** `/control/remote` and `/control/watch` ahead of `next` when remote access is on. */
 export function remoteFirst(remote: RemoteAccess | undefined, next: PartialHandler | undefined): PartialHandler | undefined {
   return remote === undefined ? next : remote.first(next)
 }

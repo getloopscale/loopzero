@@ -22,6 +22,9 @@ const nonBlank = (value: string | undefined): string | undefined => {
 /** Where the owner manages remote access on the instance, behind the control token. */
 export const REMOTE_PATH = '/control/remote'
 
+/** Where a member who may watch (a viewer, an operator) and the owner see the shared conversation. */
+export const WATCH_PATH = '/control/watch'
+
 /**
  * The relay a device dials through: the one its invite or target names, never a local choice, since
  * the instance is homed there. Plain http still needs `LOOPCLAW_REMOTE_RELAY_ALLOW_HTTP=on` here too.
