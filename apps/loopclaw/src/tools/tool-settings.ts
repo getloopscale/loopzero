@@ -62,7 +62,7 @@ export interface ToolSettings {
   readonly backend?: SandboxBackendName
   /** Built once at start; every agent's tools share it (plan D3, revision 1.2). */
   readonly sandbox: SandboxBackend
-  /** With `LOOPCLAW_SANDBOX_BACKEND=ssh`, `openshell` or `crabbox`: the remote directory the shell runs in, as the file tools' filesystem. Absent: the local tool root. */
+  /** With `LOOPCLAW_SANDBOX_BACKEND=ssh`, `crabbox` or `openshell` in `remote` mode: the remote directory the shell runs in, as the file tools' filesystem. Absent: the local tool root (a mirrored openshell sandbox too). */
   readonly filesystem?: SshFilesystem
   /** `LOOPCLAW_CLOUD_SSH_*`: the host a delegated `cloud` task's checkout is made on (OC-83). Absent: a local clone. */
   readonly cloudSsh?: SshTarget
@@ -277,9 +277,9 @@ export function resolveToolSettings(env: Env, cwd: string, deps: ToolDeps = {}):
   const sandbox = buildBackend(backend, mode, toolRoot, deps, env)
   checkBackendAvailable(backend, env, toolRoot, deps)
   const sandboxEnforced = isSandboxEnforced(sandbox)
-  // Over ssh, openshell or crabbox the files live in the remote directory (the last two seed it
-  // without `.git`): the local repository is not the one the tools see, and a coding worker's
-  // local worktree would be a second workspace.
+  // Over ssh, openshell or crabbox the shell runs in the remote directory, which never holds the
+  // local `.git` (openshell and crabbox seed or mirror it without one): `git_diff` runs in that shell,
+  // and a coding worker's local worktree would be a second workspace.
   const gitRepository = !runsShellRemotely(backend) && isRepository(toolRoot)
   const filesystem = remoteFilesystem(backend, sandbox, env, deps)
   const cloudSsh = readCloudSshTarget(env, deps)
@@ -366,10 +366,12 @@ export function toolSettingsForProject(settings: ToolSettings, env: Env, directo
 /**
  * The file tools' filesystem when the shell runs on another machine: the ssh target's remote
  * directory, or the remote directory of the OpenShell sandbox or Crabbox lease itself (seeded from
- * the tool root), so a file a tool writes is the file the shell reads. Absent: the local tool root.
+ * the tool root), so a file a tool writes is the file the shell reads. Absent: the local tool root,
+ * which is also what a mirrored OpenShell sandbox copies in and back around each command.
  */
 function remoteFilesystem(backend: SandboxBackendName, sandbox: SandboxBackend, env: Env, deps: ToolDeps): SshFilesystem | undefined {
   if (backend === 'ssh') return new SshFilesystem({ target: readSshTarget(env, deps), ...(deps.sshSpawn === undefined ? {} : { spawn: deps.sshSpawn }) })
+  if (sandbox instanceof OpenShellSandbox && sandbox.mirrorDir !== undefined) return undefined
   if (sandbox instanceof OpenShellSandbox || sandbox instanceof CrabboxSandbox) return new SshFilesystem({ channel: sandbox })
   return undefined
 }

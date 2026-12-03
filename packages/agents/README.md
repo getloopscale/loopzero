@@ -539,6 +539,44 @@ on the remote copy is the workspace: nothing is copied back, and a later local e
 the sandbox. A seed that was cut off is redone in full on the next use, and a failed one throws
 `RemoteWorkspaceSeedError` naming the step.
 
+### Mirroring a local workspace into an OpenShell sandbox
+
+`seedFrom` is OpenClaw's `remote` workspace mode. Its default, `mirror`, is `mirrorFrom`: the local
+directory stays the source of truth and the file tools act on it (give them the local root, not an
+`SshFilesystem`). Around each command `OpenShellSandbox`:
+
+1. copies the local directory into a private snapshot, regular files with their permission bits and
+   directories only;
+2. empties the remote directory and extracts the snapshot there;
+3. runs the command;
+4. downloads the remote directory as a tar archive and reconciles it with the local directory, path
+   by path, against the snapshot.
+
+A path only the sandbox changed takes the sandbox version (added, edited, chmod, deleted, a file
+turned into a directory or back). A path only the host changed while the command ran keeps the host
+version, and a host deletion is not undone. A path both sides changed differently keeps the host
+version: the command's result comes back inside a `WorkspaceMirrorConflictError`, whose `conflicts`
+name each path, what each side did, and where the sandbox file was saved (under the OS temporary
+directory). With `mirrorConflicts: 'report'` the command's result is returned instead, with that same
+message appended to `stderr`, which suits a caller such as a shell tool that only reads results. A
+directory the sandbox deleted stays when the host added a file to it.
+
+`.git` at every depth (any case) and `hooks` and `git-hooks` at the root never cross in either
+direction, so a repository created in the sandbox loses its `.git` at the next command. Links,
+sockets and other special files are never created on either side, and a host one is never replaced
+or written through. The sandbox archive is parsed here, not by the local `tar`: a member that is
+absolute or climbs with `..` fails the download and nothing is copied back. Each direction is capped
+by `mirrorMaxBytes` (256 MiB by default). A failure throws `WorkspaceMirrorError` with `step`
+(`snapshot`, `upload`, `download` or `apply`); an upload failure means the command never ran, and the
+copy back also runs after a command that threw.
+
+A file is published through a staging directory beside it (`.loopzero-mirror-*`, never mirrored)
+and installed with a no-replace hard link, so an editor that saves the same file during the copy
+back keeps its save. Mirrored commands on one local directory run one at a time within the process;
+file tool writes and other processes are not locked out, and the reconciliation keeps their writes
+as host changes. `uploadFile` writes into the local directory. `WorkspaceMirror` is the same logic
+over any `RemoteShellChannel`.
+
 ## Reading a run's final answer as an object
 
 `createResultCapture(schema)` returns a `submit_result` tool whose input schema is your zod object schema. Add

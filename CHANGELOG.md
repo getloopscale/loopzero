@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - `loopzero-agents/sandbox-backends` adds `OpenShellSandbox`, `CrabboxSandbox` and `MxcSandbox`, chosen with the backend kinds `openshell`, `crabbox` and `mxc` and probed at start by `assertSandboxBackendReachable` (parity row OC-77).
+- `OpenShellSandbox` takes `mirrorFrom`, OpenClaw's `mirror` workspace mode: the local directory is copied into the sandbox before each command and reconciled back after it, a path both sides changed keeps the host version and throws `WorkspaceMirrorConflictError` with the command's result and a saved copy of the sandbox file (or, with `mirrorConflicts: 'report'`, returns that result with the conflict appended to `stderr`), and `WorkspaceMirror` does the same over any `RemoteShellChannel` (parity row OC-77).
 - `SshFilesystem` takes a `RemoteShellChannel` (an `OpenShellSandbox` or `CrabboxSandbox`) in place of an ssh target, and `seedFrom` copies a local directory into the empty remote workspace once, leaving `.git` out (`seedRemoteWorkspace`).
 - `loopzero-host/channel-access` adds `openAccountPairingStore`, a pairing store with pairings per bot account, add and remove, that reads the gateway's `pairing.json`; `loopzero-host/chat-commands` adds `platformUserLookupOf` and `resolveSenderNames` (Slack, Discord and Telegram user lookup with a fallback to names seen), and `exportConversationTrajectory` also writes OpenClaw's `artifacts.json` and `prompts.json` (parity row OC-105).
 - `loopzero-agents/tools` adds `createKnowledgeChatHistory` and `slackChannelHistory`, a bounded read of chat channel history on start with a stored cursor per channel (parity row OC-121).
@@ -127,6 +128,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `loopzero-agents`: the local PATH lookup that `skillsRead: 'advertised'` fell back to; it uses the SDK's `binaryOnPath`, which every supported `loopzero-sdk` exports.
 ### Fixed
 
+- `createMeetingNotesScribe` in `loopzero-agents` no longer hands `onError` a raw `ENOENT` when a transcript is deleted between the folder listing and its read: the file is skipped. A transcript it cannot read or a state file it cannot write is a `KnowledgeDocumentScribeError`, as its documentation says.
 - `SshSandbox` kills a timed-out or aborted command even where the remote shell cannot signal its own process group, by falling back to the command's process tree.
 - `create-loopzero --surface=cli` and `--surface=desktop` import the agent from where the template keeps it, so the scaffolded app starts, and the CLI asks for approval of a gated tool instead of refusing every turn (#23).
 - `loopzero-agents`: in the default inline mode, `skill_read` no longer serves an inline skill the prompt hides, one marked `disableModelInvocation` or one whose required binary is missing from PATH (#22).

@@ -13,7 +13,7 @@ import { readSessionFeatureSettings } from '../src/sessions/session-features.js'
 import { resolveToolSettings } from '../src/tools/tool-settings.js'
 import type { ToolDeps } from '../src/tools/tool-settings.js'
 import { makeHostToolsWorkspace } from './host-tools-workspace.js'
-import { enforced, startForTools, stop } from './tool-start-fixtures.js'
+import { enforced, runControlTurn, startForTools, stop } from './tool-start-fixtures.js'
 import type { ToolStart } from './tool-start-fixtures.js'
 
 const cleanups: (() => void)[] = []
@@ -94,10 +94,22 @@ const mxcDown = (): MxcProbe => ({ ok: false, reason: 'MXC runs only on Windows;
 describe('LOOPCLAW_SANDBOX_BACKEND=openshell', () => {
   const env = { LOOPCLAW_HOST_TOOLS: 'on', LOOPCLAW_SANDBOX_BACKEND: 'openshell', LOOPCLAW_SANDBOX_OPENSHELL_GATEWAY: 'lab' }
 
-  it('starts with an OpenShellSandbox and reports that the shell runs on it', async () => {
+  it('starts with a mirrored OpenShellSandbox by default and reports that the file tools stay local', async () => {
     const result = await start(env, workspace(), { detect: enforced, openshellProbe: openshellUp })
     expect(result.error).toBeUndefined()
+    expect(result.output()).toMatch(/sandbox: shell_exec runs on openshell@lab:loopclaw-main-[0-9a-f]{8}:\/sandbox, mirrored from the local tool root before and after each command; the file tools act on the local tool root/)
+  })
+
+  it('starts with a seeded OpenShellSandbox in remote mode and reports that the file tools act there', async () => {
+    const result = await start({ ...env, LOOPCLAW_SANDBOX_OPENSHELL_MODE: 'remote' }, workspace(), { detect: enforced, openshellProbe: openshellUp })
+    expect(result.error).toBeUndefined()
     expect(result.output()).toMatch(/sandbox: shell_exec and the file tools act on openshell@lab:loopclaw-main-[0-9a-f]{8}:\/sandbox, seeded once/)
+  })
+
+  it('refuses a workspace mode other than mirror or remote, naming the variable', () => {
+    const error = refusal(() => resolveToolSettings({ ...env, LOOPCLAW_SANDBOX_OPENSHELL_MODE: 'sync' }, workspace(), { openshellProbe: openshellUp }))
+    expect(error.variable).toBe('LOOPCLAW_SANDBOX_OPENSHELL_MODE')
+    expect(error.message).toBe('LOOPCLAW_SANDBOX_OPENSHELL_MODE must be mirror or remote; got "sync"')
   })
 
   it('refuses the start when the probe fails, naming the variable, before any runner is built', async () => {
@@ -239,7 +251,7 @@ describe('the file tools and the shell share the remote directory', () => {
   const cases = [
     {
       backend: 'openshell',
-      env: (remote: string) => ({ LOOPCLAW_SANDBOX_OPENSHELL_REMOTE_DIR: remote }),
+      env: (remote: string) => ({ LOOPCLAW_SANDBOX_OPENSHELL_REMOTE_DIR: remote, LOOPCLAW_SANDBOX_OPENSHELL_MODE: 'remote' }),
       deps: { openshellProbe: openshellUp, openshellSpawn: localOpenShell },
     },
     {
@@ -284,4 +296,53 @@ describe('the file tools and the shell share the remote directory', () => {
       expect(() => readFileSync(join(root, 'files', 'out.txt'))).toThrow(/ENOENT/)
     })
   }
+})
+
+describe('LOOPCLAW_SANDBOX_BACKEND=openshell in its default mirror mode, through startLoopClaw', () => {
+  type Tool = { readonly name: string; readonly handler: (input: never) => unknown }
+
+  async function controlTools(): Promise<{ readonly tools: readonly Tool[]; readonly toolRoot: string }> {
+    const root = workspace()
+    const remote = join(tempDir('loopclaw-openshell-mirror-'), 'sandbox')
+    const env = { LOOPCLAW_HOST_TOOLS: 'on', LOOPCLAW_SANDBOX_BACKEND: 'openshell', LOOPCLAW_SANDBOX_OPENSHELL_REMOTE_DIR: remote }
+    const result = await start(env, root, { detect: enforced, openshellProbe: openshellUp, openshellSpawn: localOpenShell })
+    const options = await runControlTurn(result)
+    return { tools: options.tools as readonly Tool[], toolRoot: join(root, 'files') }
+  }
+
+  function tool(tools: readonly Tool[], name: string): Tool {
+    const found = tools.find((t) => t.name === name)
+    if (found === undefined) throw new Error(`the /control agent has no ${name}; it has ${tools.map((t) => t.name).join(', ')}`)
+    return found
+  }
+
+  it('keeps apply_patch on, since the file tools act on the local tool root', async () => {
+    const { tools } = await controlTools()
+    expect(tools.map((t) => t.name)).toEqual(expect.arrayContaining(['write_file', 'edit_file', 'apply_patch', 'shell_exec']))
+  })
+
+  it('writes with write_file into the local tool root, and the next command reads it', async () => {
+    const { tools, toolRoot } = await controlTools()
+    await tool(tools, 'write_file').handler({ path: 'notes/a.txt', content: 'written locally\n' } as never)
+    expect(readFileSync(join(toolRoot, 'notes/a.txt'), 'utf8')).toBe('written locally\n')
+    expect(String(await tool(tools, 'shell_exec').handler({ command: 'cat notes/a.txt' } as never))).toContain('written locally')
+  })
+
+  it('keeps the host version of a file both sides changed and tells the agent where the sandbox version is', async () => {
+    const { tools, toolRoot } = await controlTools()
+    await tool(tools, 'write_file').handler({ path: 'both.txt', content: 'base\n' } as never)
+    // The fake sandbox runs on this machine, so the command can also play the host editing the file.
+    const command = `printf "sandbox\\n" > both.txt; printf "host\\n" > ${JSON.stringify(join(toolRoot, 'both.txt'))}; echo ran`
+    const outcome = JSON.parse(String(await tool(tools, 'shell_exec').handler({ command } as never))) as { ok: boolean; stdout: string; stderr: string; exit_code: number }
+    expect(readFileSync(join(toolRoot, 'both.txt'), 'utf8')).toBe('host\n')
+    expect(outcome).toMatchObject({ ok: true, stdout: 'ran\n', exit_code: 0 })
+    expect(outcome.stderr).toContain('kept the host version of "both.txt"')
+    expect(outcome.stderr).toContain('the sandbox version was saved at')
+  })
+
+  it("copies a command's write back into the local tool root", async () => {
+    const { tools, toolRoot } = await controlTools()
+    await tool(tools, 'shell_exec').handler({ command: 'printf "by shell_exec\\n" > out.txt' } as never)
+    expect(readFileSync(join(toolRoot, 'out.txt'), 'utf8')).toBe('by shell_exec\n')
+  })
 })

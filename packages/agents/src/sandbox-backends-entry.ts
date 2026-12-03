@@ -8,6 +8,7 @@
 //   SshFilesystem   the file tools' FilesystemBackend over the same SSH target and directory
 //   SshCheckout     a disposable git checkout on that host, made from a bundle and bundled back
 //   OpenShellSandbox  commands run in an NVIDIA OpenShell sandbox, created through the openshell CLI, over its SSH proxy
+//   WorkspaceMirror  a local directory copied into a remote sandbox before each command and reconciled back after
 //   CrabboxSandbox  commands run on a machine leased through the Crabbox CLI under a fixed lease id
 //   MxcSandbox      each command in its own Microsoft MXC Windows ProcessContainer (wxc-exec)
 //   startSandboxBrowserObserver  a sandboxed Chromium a person watches through noVNC, view-only by default
@@ -130,6 +131,17 @@ export type {
   RemoteShellRunOptions,
   SeedRemoteWorkspaceOptions,
 } from './sandbox-backends/remote-workspace.js'
+
+// OpenClaw's `mirror` workspace mode over any remote shell: the local directory stays the source of
+// truth, uploaded before each command and reconciled back after it against what was uploaded.
+export {
+  WorkspaceMirror,
+  WorkspaceMirrorConflictError,
+} from './sandbox-backends/workspace-mirror.js'
+export type { MirrorOutcome, WorkspaceMirrorOptions } from './sandbox-backends/workspace-mirror.js'
+export type { MirrorConflict } from './sandbox-backends/mirror-merge.js'
+export { WorkspaceMirrorError } from './sandbox-backends/mirror-archive.js'
+export type { WorkspaceMirrorStep } from './sandbox-backends/mirror-archive.js'
 
 // How a product chooses and checks its sandbox: backend kind, mode per session, the ssh target from
 // its own settings, the host-tools posture refusals and the start report lines. Every refusal is a

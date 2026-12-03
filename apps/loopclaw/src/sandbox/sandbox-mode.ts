@@ -196,7 +196,24 @@ export const OPENSHELL_VARIABLES = {
   providers: 'LOOPCLAW_SANDBOX_OPENSHELL_PROVIDERS',
   remoteDir: 'LOOPCLAW_SANDBOX_OPENSHELL_REMOTE_DIR',
   name: 'LOOPCLAW_SANDBOX_OPENSHELL_NAME',
+  mode: 'LOOPCLAW_SANDBOX_OPENSHELL_MODE',
 } as const
+
+/** How the OpenShell sandbox holds the workspace, as OpenClaw names its two modes. */
+export type OpenShellWorkspaceMode = 'mirror' | 'remote'
+
+/**
+ * `LOOPCLAW_SANDBOX_OPENSHELL_MODE`: `mirror` (the default, as in OpenClaw) keeps the tool root as
+ * the source of truth, copied in before and back after each command; `remote` seeds the sandbox once
+ * and works on the remote copy. Anything else is refused.
+ */
+export function readOpenShellMode(env: Env): OpenShellWorkspaceMode {
+  const value = setting(env, OPENSHELL_VARIABLES.mode) ?? 'mirror'
+  if (value !== 'mirror' && value !== 'remote') {
+    throw new LoopClawConfigError(`${OPENSHELL_VARIABLES.mode} must be mirror or remote; got "${value}"`, { variable: OPENSHELL_VARIABLES.mode })
+  }
+  return value
+}
 
 /** The variables `LOOPCLAW_SANDBOX_BACKEND=crabbox` reads; provider credentials stay in Crabbox's own configuration. */
 export const CRABBOX_VARIABLES = {
@@ -325,15 +342,19 @@ export function readMxcSettings(env: Env): { readonly executorPath: string; read
 }
 
 /**
- * An `OpenShellSandbox` for `session` whose remote directory is seeded from `toolRoot` on first use;
- * only `workspace-write` is accepted, as for ssh.
+ * An `OpenShellSandbox` for `session` over `toolRoot`: mirrored around every command by default, or
+ * seeded from it once with `LOOPCLAW_SANDBOX_OPENSHELL_MODE=remote`. Only `workspace-write` is
+ * accepted, as for ssh.
  */
 export function createOpenShellBackend(mode: SandboxMode, toolRoot: string, env: Env, deps: LeasedBackendDeps = {}, session: string = MAIN_SESSION_KEY): SandboxBackend {
   const target = readOpenShellTarget(env, session)
+  // A conflict is reported in the command's stderr, not thrown: `shell_exec` would otherwise lose the
+  // output of a command that did run, and the agent needs both.
+  const workspace = readOpenShellMode(env) === 'mirror' ? { mirrorFrom: toolRoot, mirrorConflicts: 'report' as const } : { seedFrom: toolRoot }
   return withLoopClawSandboxRefusals(() =>
     buildSandboxBackendFor('openshell', mode, '', {
       names: SANDBOX_SETTING_NAMES,
-      openshell: { ...target, seedFrom: toolRoot, ...(deps.openshellSpawn === undefined ? {} : { spawn: deps.openshellSpawn }) },
+      openshell: { ...target, ...workspace, ...(deps.openshellSpawn === undefined ? {} : { spawn: deps.openshellSpawn }) },
     }),
   )
 }

@@ -28972,6 +28972,24 @@
           "references": [],
           "internals": {}
         },
+        "MirrorConflict": {
+          "tier": "stable",
+          "declaration": "interface MirrorConflict {\n    readonly path: string;\n    readonly reason: string;\n    readonly sandboxCopy?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "MirrorOutcome": {
+          "tier": "stable",
+          "declaration": "interface MirrorOutcome<T> {\n    readonly value: T;\n    readonly conflicts: readonly MirrorConflict[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/sandbox-backends.d.ts#MirrorConflict"],
+          "internals": {
+            "dist/sandbox-backends.d.ts#MirrorConflict": "interface MirrorConflict {\n    readonly path: string;\n    readonly reason: string;\n    readonly sandboxCopy?: string;\n}"
+          }
+        },
         "MxcContainerRequest": {
           "tier": "stable",
           "declaration": "interface MxcContainerRequest {\n    readonly version: string;\n    readonly containerId: string;\n    readonly containment: 'process' | 'processcontainer';\n    readonly lifecycle: {\n        readonly destroyOnExit: true;\n        readonly preservePolicy: false;\n    };\n    readonly process: {\n        readonly commandLine: string;\n        readonly cwd: string;\n        readonly env: readonly string[];\n        readonly timeout: number;\n    };\n    readonly filesystem: {\n        readonly readonlyPaths: readonly string[];\n        readonly readwritePaths: readonly string[];\n    };\n    readonly ui: {\n        readonly disable: true;\n        readonly clipboard: 'none';\n        readonly injection: false;\n    };\n    readonly network: {\n        readonly defaultPolicy: 'allow' | 'block';\n        readonly enforcementMode: 'capabilities';\n    };\n    readonly processContainer: {\n        readonly leastPrivilege: true;\n        readonly capabilities: readonly string[];\n        readonly ui: {\n            readonly isolation: 'container';\n            readonly desktopSystemControl: false;\n            readonly systemSettings: 'none';\n            readonly ime: false;\n        };\n    };\n}",
@@ -29086,7 +29104,7 @@
         },
         "OpenShellSandbox": {
           "tier": "stable",
-          "declaration": "declare class OpenShellSandbox extends SandboxBackend implements RemoteShellChannel {\n    readonly networkPolicy: SandboxNetworkPolicy;\n    private readonly target;\n    private readonly spawnClient;\n    private ready;\n    readonly remoteWorkDir: string;\n    private readonly seedFrom;\n    constructor(config: OpenShellSandboxConfig);\n    runShellScript(script: string, args: readonly string[], opts: RemoteShellRunOptions): Promise<SshRunResult>;\n    describe(): string;\n    ensureReady(): Promise<void>;\n    execute(command: string, opts?: {\n        timeoutMs?: number;\n    }): Promise<ExecuteResult>;\n    executeStreaming(command: string, opts?: {\n        timeoutMs?: number;\n        onStdoutLine?: (line: string) => void;\n        signal?: AbortSignal;\n    }): Promise<ExecuteResult>;\n    uploadFile(path: string, content: string | Buffer): Promise<void>;\n    remove(): Promise<void>;\n    dispose(): Promise<void>;\n    private prepared;\n    private prepare;\n    private scriptOver;\n    private waitUntilReady;\n    private cli;\n    private runSsh;\n    private timeoutOf;\n    private toResult;\n}",
+          "declaration": "declare class OpenShellSandbox extends SandboxBackend implements RemoteShellChannel {\n    readonly networkPolicy: SandboxNetworkPolicy;\n    private readonly target;\n    private readonly spawnClient;\n    private ready;\n    readonly remoteWorkDir: string;\n    private readonly seedFrom;\n    private readonly mirror;\n    private readonly reportConflicts;\n    constructor(config: OpenShellSandboxConfig);\n    get mirrorDir(): string | undefined;\n    runShellScript(script: string, args: readonly string[], opts: RemoteShellRunOptions): Promise<SshRunResult>;\n    describe(): string;\n    ensureReady(): Promise<void>;\n    execute(command: string, opts?: {\n        timeoutMs?: number;\n    }): Promise<ExecuteResult>;\n    executeStreaming(command: string, opts?: {\n        timeoutMs?: number;\n        onStdoutLine?: (line: string) => void;\n        signal?: AbortSignal;\n    }): Promise<ExecuteResult>;\n    private mirrored;\n    uploadFile(path: string, content: string | Buffer): Promise<void>;\n    remove(): Promise<void>;\n    dispose(): Promise<void>;\n    private prepared;\n    private prepare;\n    private scriptOver;\n    private waitUntilReady;\n    private cli;\n    private runSsh;\n    private timeoutOf;\n    private toResult;\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [
@@ -29098,7 +29116,7 @@
             "dist/sandbox-backends.d.ts#SshSpawn"
           ],
           "internals": {
-            "dist/sandbox-backends.d.ts#OpenShellSandboxConfig": "interface OpenShellSandboxConfig extends OpenShellTarget, Omit<SandboxConfig, 'workDir' | 'env'> {\n    readonly spawn?: SshSpawn;\n    readonly seedFrom?: string;\n}",
+            "dist/sandbox-backends.d.ts#OpenShellSandboxConfig": "interface OpenShellSandboxConfig extends OpenShellTarget, Omit<SandboxConfig, 'workDir' | 'env'> {\n    readonly spawn?: SshSpawn;\n    readonly seedFrom?: string;\n    readonly mirrorFrom?: string;\n    readonly mirrorMaxBytes?: number;\n    readonly mirrorConflicts?: 'throw' | 'report';\n}",
             "dist/sandbox-backends.d.ts#OpenShellTarget": "interface OpenShellTarget {\n    readonly sandboxName: string;\n    readonly openshellBin?: string;\n    readonly gateway?: string;\n    readonly gatewayEndpoint?: string;\n    readonly workspace?: string;\n    readonly from?: string;\n    readonly policy?: string;\n    readonly providers?: readonly string[];\n    readonly gpu?: boolean;\n    readonly autoProviders?: boolean;\n    readonly remoteWorkDir?: string;\n    readonly cliTimeoutMs?: number;\n    readonly readyTimeoutMs?: number;\n    readonly sshBin?: string;\n}",
             "dist/sandbox-backends.d.ts#RemoteShellChannel": "interface RemoteShellChannel {\n    readonly remoteWorkDir: string;\n    describe(): string;\n    runShellScript(script: string, args: readonly string[], opts: RemoteShellRunOptions): Promise<SshRunResult>;\n}",
             "dist/sandbox-backends.d.ts#RemoteShellRunOptions": "interface RemoteShellRunOptions {\n    readonly timeoutMs: number;\n    readonly maxOutputBytes: number;\n    readonly input?: string | Buffer;\n}",
@@ -29108,7 +29126,7 @@
         },
         "OpenShellSandboxConfig": {
           "tier": "stable",
-          "declaration": "interface OpenShellSandboxConfig extends OpenShellTarget, Omit<SandboxConfig, 'workDir' | 'env'> {\n    readonly spawn?: SshSpawn;\n    readonly seedFrom?: string;\n}",
+          "declaration": "interface OpenShellSandboxConfig extends OpenShellTarget, Omit<SandboxConfig, 'workDir' | 'env'> {\n    readonly spawn?: SshSpawn;\n    readonly seedFrom?: string;\n    readonly mirrorFrom?: string;\n    readonly mirrorMaxBytes?: number;\n    readonly mirrorConflicts?: 'throw' | 'report';\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
@@ -29354,7 +29372,7 @@
             "dist/sandbox-backends.d.ts#CrabboxSandboxConfig": "interface CrabboxSandboxConfig extends CrabboxTarget, Omit<SandboxConfig, 'workDir' | 'env'> {\n    readonly spawn?: SshSpawn;\n    readonly seedFrom?: string;\n}",
             "dist/sandbox-backends.d.ts#CrabboxTarget": "interface CrabboxTarget {\n    readonly leaseId: string;\n    readonly repoDir: string;\n    readonly crabboxBin?: string;\n    readonly provider?: string;\n    readonly machineClass?: string;\n    readonly ttl?: string;\n    readonly idleTimeout?: string;\n    readonly remoteWorkDir?: string;\n}",
             "dist/sandbox-backends.d.ts#MxcSandboxConfig": "interface MxcSandboxConfig extends Omit<SandboxConfig, 'workDir' | 'env'> {\n    readonly executorPath: string;\n    readonly workDir: string;\n    readonly readOnlyWorkspace?: boolean;\n    readonly network?: 'none' | 'default';\n    readonly containment?: 'process' | 'processcontainer';\n    readonly additionalReadonlyPaths?: readonly string[];\n    readonly additionalReadwritePaths?: readonly string[];\n    readonly processEnv?: Readonly<Record<string, string>>;\n    readonly tempRoot?: string;\n    readonly hostEnv?: NodeJS.ProcessEnv;\n    readonly platform?: NodeJS.Platform;\n    readonly spawn?: SshSpawn;\n}",
-            "dist/sandbox-backends.d.ts#OpenShellSandboxConfig": "interface OpenShellSandboxConfig extends OpenShellTarget, Omit<SandboxConfig, 'workDir' | 'env'> {\n    readonly spawn?: SshSpawn;\n    readonly seedFrom?: string;\n}",
+            "dist/sandbox-backends.d.ts#OpenShellSandboxConfig": "interface OpenShellSandboxConfig extends OpenShellTarget, Omit<SandboxConfig, 'workDir' | 'env'> {\n    readonly spawn?: SshSpawn;\n    readonly seedFrom?: string;\n    readonly mirrorFrom?: string;\n    readonly mirrorMaxBytes?: number;\n    readonly mirrorConflicts?: 'throw' | 'report';\n}",
             "dist/sandbox-backends.d.ts#OpenShellTarget": "interface OpenShellTarget {\n    readonly sandboxName: string;\n    readonly openshellBin?: string;\n    readonly gateway?: string;\n    readonly gatewayEndpoint?: string;\n    readonly workspace?: string;\n    readonly from?: string;\n    readonly policy?: string;\n    readonly providers?: readonly string[];\n    readonly gpu?: boolean;\n    readonly autoProviders?: boolean;\n    readonly remoteWorkDir?: string;\n    readonly cliTimeoutMs?: number;\n    readonly readyTimeoutMs?: number;\n    readonly sshBin?: string;\n}",
             "dist/sandbox-backends.d.ts#SandboxSettingNames": "interface SandboxSettingNames {\n    readonly mode: string;\n    readonly sessions: string;\n    readonly backend: string;\n    readonly hostTools: string;\n    readonly ssh: SshTargetSettingNames;\n}",
             "dist/sandbox-backends.d.ts#SshSpawn": "type SshSpawn = (command: string, args: readonly string[], options: SpawnOptions) => ChildProcess;",
@@ -29638,6 +29656,72 @@
           "references": [],
           "internals": {}
         },
+        "WorkspaceMirror": {
+          "tier": "stable",
+          "declaration": "declare class WorkspaceMirror {\n    readonly localDir: string;\n    private readonly channel;\n    private readonly maxBytes;\n    private readonly recoveryDir;\n    constructor(options: WorkspaceMirrorOptions);\n    around<T>(run: () => Promise<T>): Promise<MirrorOutcome<T>>;\n    private upload;\n    private pull;\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#MirrorConflict",
+            "dist/sandbox-backends.d.ts#MirrorOutcome",
+            "dist/sandbox-backends.d.ts#RemoteShellChannel",
+            "dist/sandbox-backends.d.ts#RemoteShellRunOptions",
+            "dist/sandbox-backends.d.ts#SshRunResult",
+            "dist/sandbox-backends.d.ts#WorkspaceMirrorOptions"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#MirrorConflict": "interface MirrorConflict {\n    readonly path: string;\n    readonly reason: string;\n    readonly sandboxCopy?: string;\n}",
+            "dist/sandbox-backends.d.ts#MirrorOutcome": "interface MirrorOutcome<T> {\n    readonly value: T;\n    readonly conflicts: readonly MirrorConflict[];\n}",
+            "dist/sandbox-backends.d.ts#RemoteShellChannel": "interface RemoteShellChannel {\n    readonly remoteWorkDir: string;\n    describe(): string;\n    runShellScript(script: string, args: readonly string[], opts: RemoteShellRunOptions): Promise<SshRunResult>;\n}",
+            "dist/sandbox-backends.d.ts#RemoteShellRunOptions": "interface RemoteShellRunOptions {\n    readonly timeoutMs: number;\n    readonly maxOutputBytes: number;\n    readonly input?: string | Buffer;\n}",
+            "dist/sandbox-backends.d.ts#SshRunResult": "interface SshRunResult {\n    readonly stdout: string;\n    readonly stdoutBytes: Buffer;\n    readonly stderr: string;\n    readonly code: number | null;\n    readonly timedOut: boolean;\n    readonly aborted: boolean;\n}",
+            "dist/sandbox-backends.d.ts#WorkspaceMirrorOptions": "interface WorkspaceMirrorOptions {\n    readonly channel: RemoteShellChannel;\n    readonly localDir: string;\n    readonly maxBytes?: number;\n    readonly recoveryDir?: string;\n}"
+          }
+        },
+        "WorkspaceMirrorConflictError": {
+          "tier": "stable",
+          "declaration": "declare class WorkspaceMirrorConflictError extends LoopZeroAgentError {\n    readonly name = \"WorkspaceMirrorConflictError\";\n    readonly code: \"sandbox_mirror_conflict\";\n    readonly conflicts: readonly MirrorConflict[];\n    readonly result: ExecuteResult | undefined;\n    constructor(conflicts: readonly MirrorConflict[], options?: {\n        result?: ExecuteResult;\n        cause?: unknown;\n    });\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/sandbox-backends.d.ts#MirrorConflict"],
+          "internals": {
+            "dist/sandbox-backends.d.ts#MirrorConflict": "interface MirrorConflict {\n    readonly path: string;\n    readonly reason: string;\n    readonly sandboxCopy?: string;\n}"
+          }
+        },
+        "WorkspaceMirrorError": {
+          "tier": "stable",
+          "declaration": "declare class WorkspaceMirrorError extends LoopZeroAgentError {\n    readonly name = \"WorkspaceMirrorError\";\n    readonly code: \"sandbox_mirror_error\";\n    readonly step: WorkspaceMirrorStep;\n    constructor(step: WorkspaceMirrorStep, detail: string, options?: {\n        cause?: unknown;\n    });\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/sandbox-backends.d.ts#WorkspaceMirrorStep"],
+          "internals": {
+            "dist/sandbox-backends.d.ts#WorkspaceMirrorStep": "type WorkspaceMirrorStep = 'snapshot' | 'upload' | 'download' | 'apply';"
+          }
+        },
+        "WorkspaceMirrorOptions": {
+          "tier": "stable",
+          "declaration": "interface WorkspaceMirrorOptions {\n    readonly channel: RemoteShellChannel;\n    readonly localDir: string;\n    readonly maxBytes?: number;\n    readonly recoveryDir?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/sandbox-backends.d.ts#RemoteShellChannel",
+            "dist/sandbox-backends.d.ts#RemoteShellRunOptions",
+            "dist/sandbox-backends.d.ts#SshRunResult"
+          ],
+          "internals": {
+            "dist/sandbox-backends.d.ts#RemoteShellChannel": "interface RemoteShellChannel {\n    readonly remoteWorkDir: string;\n    describe(): string;\n    runShellScript(script: string, args: readonly string[], opts: RemoteShellRunOptions): Promise<SshRunResult>;\n}",
+            "dist/sandbox-backends.d.ts#RemoteShellRunOptions": "interface RemoteShellRunOptions {\n    readonly timeoutMs: number;\n    readonly maxOutputBytes: number;\n    readonly input?: string | Buffer;\n}",
+            "dist/sandbox-backends.d.ts#SshRunResult": "interface SshRunResult {\n    readonly stdout: string;\n    readonly stdoutBytes: Buffer;\n    readonly stderr: string;\n    readonly code: number | null;\n    readonly timedOut: boolean;\n    readonly aborted: boolean;\n}"
+          }
+        },
+        "WorkspaceMirrorStep": {
+          "tier": "stable",
+          "declaration": "type WorkspaceMirrorStep = 'snapshot' | 'upload' | 'download' | 'apply';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "WriteFileOptions": {
           "tier": "stable",
           "declaration": "export interface WriteFileOptions {\n    readonly expectedMtime?: number;\n}",
@@ -29781,7 +29865,7 @@
             "dist/sandbox-backends.d.ts#CrabboxSandboxConfig": "interface CrabboxSandboxConfig extends CrabboxTarget, Omit<SandboxConfig, 'workDir' | 'env'> {\n    readonly spawn?: SshSpawn;\n    readonly seedFrom?: string;\n}",
             "dist/sandbox-backends.d.ts#CrabboxTarget": "interface CrabboxTarget {\n    readonly leaseId: string;\n    readonly repoDir: string;\n    readonly crabboxBin?: string;\n    readonly provider?: string;\n    readonly machineClass?: string;\n    readonly ttl?: string;\n    readonly idleTimeout?: string;\n    readonly remoteWorkDir?: string;\n}",
             "dist/sandbox-backends.d.ts#MxcSandboxConfig": "interface MxcSandboxConfig extends Omit<SandboxConfig, 'workDir' | 'env'> {\n    readonly executorPath: string;\n    readonly workDir: string;\n    readonly readOnlyWorkspace?: boolean;\n    readonly network?: 'none' | 'default';\n    readonly containment?: 'process' | 'processcontainer';\n    readonly additionalReadonlyPaths?: readonly string[];\n    readonly additionalReadwritePaths?: readonly string[];\n    readonly processEnv?: Readonly<Record<string, string>>;\n    readonly tempRoot?: string;\n    readonly hostEnv?: NodeJS.ProcessEnv;\n    readonly platform?: NodeJS.Platform;\n    readonly spawn?: SshSpawn;\n}",
-            "dist/sandbox-backends.d.ts#OpenShellSandboxConfig": "interface OpenShellSandboxConfig extends OpenShellTarget, Omit<SandboxConfig, 'workDir' | 'env'> {\n    readonly spawn?: SshSpawn;\n    readonly seedFrom?: string;\n}",
+            "dist/sandbox-backends.d.ts#OpenShellSandboxConfig": "interface OpenShellSandboxConfig extends OpenShellTarget, Omit<SandboxConfig, 'workDir' | 'env'> {\n    readonly spawn?: SshSpawn;\n    readonly seedFrom?: string;\n    readonly mirrorFrom?: string;\n    readonly mirrorMaxBytes?: number;\n    readonly mirrorConflicts?: 'throw' | 'report';\n}",
             "dist/sandbox-backends.d.ts#OpenShellTarget": "interface OpenShellTarget {\n    readonly sandboxName: string;\n    readonly openshellBin?: string;\n    readonly gateway?: string;\n    readonly gatewayEndpoint?: string;\n    readonly workspace?: string;\n    readonly from?: string;\n    readonly policy?: string;\n    readonly providers?: readonly string[];\n    readonly gpu?: boolean;\n    readonly autoProviders?: boolean;\n    readonly remoteWorkDir?: string;\n    readonly cliTimeoutMs?: number;\n    readonly readyTimeoutMs?: number;\n    readonly sshBin?: string;\n}",
             "dist/sandbox-backends.d.ts#SANDBOX_BACKEND_KINDS": "SANDBOX_BACKEND_KINDS: readonly [\n    \"bwrap\",\n    \"docker\",\n    \"podman\",\n    \"ssh\",\n    \"openshell\",\n    \"crabbox\",\n    \"mxc\"\n]",
             "dist/sandbox-backends.d.ts#SandboxBackendBuildOptions": "interface SandboxBackendBuildOptions {\n    readonly names: Pick<SandboxSettingNames, 'mode' | 'backend' | 'hostTools'>;\n    readonly containerLabels?: Readonly<Record<string, string>>;\n    readonly keepLastKey?: string;\n    readonly sshTarget?: SshTarget;\n    readonly dockerRunner?: DockerRunner;\n    readonly podmanRunner?: DockerRunner;\n    readonly sshSpawn?: SshSpawn;\n    readonly openshell?: OpenShellSandboxConfig;\n    readonly crabbox?: CrabboxSandboxConfig;\n    readonly mxc?: Omit<MxcSandboxConfig, 'workDir' | 'readOnlyWorkspace'>;\n    readonly detect?: () => BwrapDetection;\n    readonly warn?: (message: string) => void;\n}",

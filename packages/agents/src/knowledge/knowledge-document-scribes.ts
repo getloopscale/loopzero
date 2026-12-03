@@ -21,6 +21,7 @@
  */
 /* eslint-disable security/detect-non-literal-fs-filename --
    the paths read are files under the folder the host chose to watch, and the state file it chose */
+import type { Stats } from 'node:fs'
 import { lstat, mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { basename, dirname, extname, join, relative, sep } from 'node:path'
 
@@ -322,12 +323,14 @@ export function createMeetingNotesScribe(
     let changed = false
     for (const file of files) {
       const path = relative(directory, file).split(sep).join('/')
-      const info = await lstat(file)
-      if (info.size > maxFileBytes) {
+      const read = await transcriptAt(file, maxFileBytes)
+      // Deleted after the listing: there is nothing left to hand over, and the next scan agrees.
+      if (read === undefined) continue
+      const { info, bytes } = read
+      if (bytes === undefined) {
         refused.push({ path, reason: 'too_large' })
         continue
       }
-      const bytes = await readFile(file)
       const sha256 = Buffer.from(await crypto.subtle.digest('SHA-256', bytes)).toString('hex')
       if (seen.get(path)?.sha256 === sha256) {
         unchanged.push(path)
@@ -384,6 +387,28 @@ export function createMeetingNotesScribe(
       timer = undefined
       await running.catch(() => undefined)
     },
+  }
+}
+
+/**
+ * The size and, within `maxFileBytes`, the bytes of a listed transcript; `undefined` when it was
+ * deleted after the listing. Any other failure is a {@link KnowledgeDocumentScribeError}.
+ */
+async function transcriptAt(
+  file: string,
+  maxFileBytes: number,
+): Promise<{ info: Stats; bytes: Buffer<ArrayBuffer> | undefined } | undefined> {
+  try {
+    const info = await lstat(file)
+    if (info.size > maxFileBytes) return { info, bytes: undefined }
+    return { info, bytes: await readFile(file) }
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined
+    throw new KnowledgeDocumentScribeError(
+      file,
+      `the transcript cannot be read: ${messageOf(error)}`,
+      { cause: error },
+    )
   }
 }
 
@@ -475,11 +500,19 @@ async function readSeen(file: string): Promise<Map<string, SeenFile>> {
 
 /** Write the state file whole, through a temporary file and a rename, so a crash never leaves half of it. */
 async function writeSeen(file: string, seen: ReadonlyMap<string, SeenFile>): Promise<void> {
-  await mkdir(dirname(file), { recursive: true })
   const temporary = `${file}.${String(process.pid)}.tmp`
   const body = { format: NOTES_STATE_FORMAT, files: Object.fromEntries(seen) }
-  await writeFile(temporary, `${JSON.stringify(body, null, 2)}\n`, { mode: 0o600 })
-  await rename(temporary, file)
+  try {
+    await mkdir(dirname(file), { recursive: true })
+    await writeFile(temporary, `${JSON.stringify(body, null, 2)}\n`, { mode: 0o600 })
+    await rename(temporary, file)
+  } catch (error) {
+    throw new KnowledgeDocumentScribeError(
+      file,
+      `the state file cannot be written: ${messageOf(error)}`,
+      { cause: error },
+    )
+  }
 }
 
 function positive(field: string, value: number): number {

@@ -1,4 +1,5 @@
-import { mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises'
+import { rmSync } from 'node:fs'
+import { chmod, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -317,4 +318,52 @@ describe('createMeetingNotesScribe', () => {
     })
     await watcher.stop()
   })
+
+  it('skips a transcript deleted between the listing and its read, and hands the rest over', async () => {
+    await writeFile(join(notes, '2026', 'december', 'standup.md'), '# Standup\n')
+    await writeFile(join(notes, 'call.txt'), 'Bruno: Acme renews in January.\n')
+    // Handing the first file over deletes the second, which the scan has already listed.
+    const deleting = recordingScribe(() => {
+      rmSync(join(notes, 'call.txt'), { force: true })
+      return 'queued'
+    })
+
+    const result = await notesScribe(deleting).scan()
+
+    expect(result).toEqual({ queued: ['2026/december/standup.md'], unchanged: [], refused: [] })
+  })
+
+  it.skipIf(process.getuid?.() === 0)(
+    'rejects with KnowledgeDocumentScribeError when the state file cannot be written',
+    async () => {
+      await writeFile(join(notes, 'call.txt'), 'Bruno: Acme renews in January.\n')
+      // The state folder exists and is readable, so the read finds no state; only the write fails.
+      await mkdir(join(root, 'state'), { mode: 0o500 })
+
+      const error = await notesScribe(recordingScribe())
+        .scan()
+        .catch((e: unknown) => e)
+
+      expect(error).toBeInstanceOf(KnowledgeDocumentScribeError)
+      expect((error as Error).message).toContain('the state file cannot be written')
+      expect((error as Error).cause).toMatchObject({ code: 'EACCES' })
+    },
+  )
+
+  it.skipIf(process.getuid?.() === 0)(
+    'rejects with KnowledgeDocumentScribeError naming a transcript it cannot read',
+    async () => {
+      const locked = join(notes, 'locked.md')
+      await writeFile(locked, '# Locked\n')
+      await chmod(locked, 0o000)
+
+      const error = await notesScribe(recordingScribe())
+        .scan()
+        .catch((e: unknown) => e)
+
+      expect(error).toBeInstanceOf(KnowledgeDocumentScribeError)
+      expect((error as Error).message).toContain(locked)
+      expect((error as Error).cause).toMatchObject({ code: 'EACCES' })
+    },
+  )
 })

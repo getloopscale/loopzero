@@ -1,5 +1,14 @@
 import { randomBytes } from 'node:crypto'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -9,6 +18,7 @@ import {
   OpenShellSandbox,
   probeOpenShell,
   SshFilesystem,
+  WorkspaceMirrorConflictError,
 } from '../../src/sandbox-backends-entry.js'
 import type { OpenShellTarget } from '../../src/sandbox-backends-entry.js'
 
@@ -20,7 +30,7 @@ import type { OpenShellTarget } from '../../src/sandbox-backends-entry.js'
  * registered gateway, otherwise the CLI's active one is used. A local gateway needs no account: the
  * OpenShell release tarballs (CLI, `openshell-gateway`, `openshell-driver-docker`) run as the user,
  * with Docker as the compute driver. The test creates one sandbox with a unique `lz-live-*` name and
- * deletes it at the end.
+ * deletes it at the end. A second sandbox mirrors a local directory around each command.
  */
 const LIVE = process.env.LOOPZERO_LIVE_OPENSHELL === '1'
 const BIN = process.env.LOOPZERO_OPENSHELL_BIN ?? 'openshell'
@@ -113,3 +123,85 @@ describe.skipIf(!probe.ok)('OpenShellSandbox against a real gateway', () => {
     }
   }, 120_000)
 })
+
+describe.skipIf(!probe.ok)(
+  'OpenShellSandbox mirroring a local workspace against a real gateway',
+  () => {
+    const local = mkdtempSync(join(tmpdir(), 'openshell-live-mirror-'))
+    writeFileSync(join(local, 'from-host.txt'), 'host v1\n')
+    mkdirSync(join(local, '.git'))
+    writeFileSync(join(local, '.git', 'HEAD'), 'ref: refs/heads/main\n')
+    const sandbox = new OpenShellSandbox({
+      ...target,
+      sandboxName: `lz-live-m-${randomBytes(4).toString('hex')}`,
+      mirrorFrom: local,
+    })
+    afterAll(async () => {
+      await sandbox.remove()
+      rmSync(local, { recursive: true, force: true })
+    }, 180_000)
+
+    it('shows the command the local workspace, without .git', async () => {
+      const result = await sandbox.execute('cat from-host.txt; test -e .git; echo "git=$?"')
+      expect(result.stdout).toBe('host v1\ngit=1\n')
+    }, 600_000)
+
+    it('shows the command a local edit made since the last command', async () => {
+      writeFileSync(join(local, 'from-host.txt'), 'host v2\n')
+      expect((await sandbox.execute('cat from-host.txt')).stdout).toBe('host v2\n')
+    }, 120_000)
+
+    it("lands the command's write in the local workspace, with its mode", async () => {
+      await sandbox.execute(
+        'mkdir -p out && printf "#!/bin/sh\\necho ok\\n" > out/run.sh && chmod 750 out/run.sh',
+      )
+      expect(readFileSync(join(local, 'out/run.sh'), 'utf8')).toBe('#!/bin/sh\necho ok\n')
+      expect(statSync(join(local, 'out/run.sh')).mode & 0o777).toBe(0o750)
+    }, 120_000)
+
+    it('deletes locally what the command deleted', async () => {
+      writeFileSync(join(local, 'sandbox-deletes.txt'), 'x')
+      await sandbox.execute('rm sandbox-deletes.txt')
+      expect(existsSync(join(local, 'sandbox-deletes.txt'))).toBe(false)
+    }, 120_000)
+
+    it('deletes in the sandbox what the host deleted, and never brings it back', async () => {
+      writeFileSync(join(local, 'host-deletes.txt'), 'x')
+      expect((await sandbox.execute('cat host-deletes.txt')).stdout).toBe('x')
+      rmSync(join(local, 'host-deletes.txt'))
+      const result = await sandbox.execute('test -e host-deletes.txt; echo "exists=$?"')
+      expect(result.stdout).toBe('exists=1\n')
+      expect(existsSync(join(local, 'host-deletes.txt'))).toBe(false)
+    }, 120_000)
+
+    it('keeps the host version when both sides change a file, and saves the sandbox version', async () => {
+      writeFileSync(join(local, 'both.txt'), 'base\n')
+      const running = sandbox.execute('printf "sandbox\\n" > both.txt; sleep 4; echo done')
+      await new Promise((resolve) => setTimeout(resolve, 2_000))
+      writeFileSync(join(local, 'both.txt'), 'host\n')
+      const error = await running.catch((e: unknown) => e)
+      expect(error).toBeInstanceOf(WorkspaceMirrorConflictError)
+      const conflict = error as WorkspaceMirrorConflictError
+      expect(conflict.result).toMatchObject({ stdout: 'done\n', exitCode: 0 })
+      expect(conflict.conflicts.map((c) => c.path)).toEqual(['both.txt'])
+      expect(readFileSync(join(local, 'both.txt'), 'utf8')).toBe('host\n')
+      const copy = conflict.conflicts[0]?.sandboxCopy ?? ''
+      expect(readFileSync(copy, 'utf8')).toBe('sandbox\n')
+      rmSync(join(copy, '..'), { recursive: true, force: true })
+    }, 120_000)
+
+    it('leaves the local .git alone and never copies a sandbox .git back', async () => {
+      await sandbox.execute(
+        'mkdir -p .git sub/.git && echo evil > .git/HEAD && echo x > sub/.git/config',
+      )
+      expect(readFileSync(join(local, '.git', 'HEAD'), 'utf8')).toBe('ref: refs/heads/main\n')
+      expect(existsSync(join(local, 'sub', '.git'))).toBe(false)
+    }, 120_000)
+
+    it('keeps the executable bit of a local file in the sandbox', async () => {
+      writeFileSync(join(local, 'tool.sh'), 'echo ran\n')
+      chmodSync(join(local, 'tool.sh'), 0o755)
+      expect((await sandbox.execute('./tool.sh')).stdout).toBe('ran\n')
+    }, 120_000)
+  },
+)

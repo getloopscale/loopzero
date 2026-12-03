@@ -11,7 +11,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-2325 export(s) across 36 entry point(s).
+2332 export(s) across 36 entry point(s).
 
 Measured against `loopzero-sdk@0.1.2`.
 
@@ -1097,6 +1097,9 @@ Measured against `loopzero-sdk@0.1.2`.
 | `validateOpenShellConfig` | value |
 | `validateSshTarget` | value |
 | `withKeepIdUserNamespace` | value |
+| `WorkspaceMirror` | value |
+| `WorkspaceMirrorConflictError` | value |
+| `WorkspaceMirrorError` | value |
 | `CrabboxCapability` | type |
 | `CrabboxLeaseState` | type |
 | `CrabboxProbe` | type |
@@ -1110,6 +1113,8 @@ Measured against `loopzero-sdk@0.1.2`.
 | `IssuedObserverUrl` | type |
 | `LabelledContainerEngine` | type |
 | `LabelledSandboxContainer` | type |
+| `MirrorConflict` | type |
+| `MirrorOutcome` | type |
 | `MxcContainerRequest` | type |
 | `MxcProbe` | type |
 | `MxcProbeSpawn` | type |
@@ -1152,6 +1157,8 @@ Measured against `loopzero-sdk@0.1.2`.
 | `SshSpawn` | type |
 | `SshTarget` | type |
 | `SshTargetSettingNames` | type |
+| `WorkspaceMirrorOptions` | type |
+| `WorkspaceMirrorStep` | type |
 | `WriteFileOptions` | type |
 
 ## `loopzero-agents/persistence`

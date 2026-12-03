@@ -20,7 +20,15 @@
  *
  * The sandbox is created on first use and kept: a later process with the same `sandboxName` reuses
  * it and its files. `remove()` deletes it. The remote working directory is OpenShell's `/sandbox` by
- * default; it is the only workspace the shell sees. Nothing local is mounted or synchronised.
+ * default. The workspace has three modes, as in OpenClaw:
+ *
+ * - `mirrorFrom` set (OpenClaw's default `mirror` mode): the local directory stays the source of
+ *   truth. Before each command it is copied into the remote directory, and after the command the
+ *   sandbox's changes are copied back and reconciled against what was uploaded ({@link WorkspaceMirror}).
+ *   File tools act on the local directory.
+ * - `seedFrom` set (OpenClaw's `remote` mode): the local directory is copied in once, while the
+ *   remote directory is still empty, and the remote copy is the workspace from then on.
+ * - neither: the remote directory is the workspace and nothing local is copied.
  *
  * What it isolates is this machine: the shell never runs here. What the sandbox itself may reach is
  * OpenShell's policy, which this backend does not read, so `networkPolicy` reports `unrestricted`
@@ -31,8 +39,9 @@
 
 import { spawn, spawnSync } from 'node:child_process'
 import { accessSync, constants, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { isAbsolute, join, posix } from 'node:path'
+import { dirname, isAbsolute, join, posix } from 'node:path'
 
 import { ConfigurationError, LoopZeroAgentError } from 'loopzero-sdk/errors'
 import {
@@ -54,6 +63,7 @@ import {
 import type { SshRunResult, SshSpawn } from './ssh-sandbox.js'
 import { seedRemoteWorkspace } from './remote-workspace.js'
 import type { RemoteShellChannel, RemoteShellRunOptions } from './remote-workspace.js'
+import { WorkspaceMirror, WorkspaceMirrorConflictError } from './workspace-mirror.js'
 
 /** The directory OpenShell's default sandbox image gives the sandbox user. */
 export const DEFAULT_OPENSHELL_REMOTE_DIR = '/sandbox'
@@ -144,9 +154,25 @@ export interface OpenShellSandboxConfig
   /**
    * Absolute local directory copied into the remote directory on first use, while that directory is
    * still empty ({@link seedRemoteWorkspace}). After that the remote copy is the workspace. Absent:
-   * nothing is copied.
+   * nothing is copied. Cannot be combined with `mirrorFrom`.
    */
   readonly seedFrom?: string
+  /**
+   * Absolute local directory kept as the source of truth (OpenClaw's `mirror` mode): copied into the
+   * remote directory before every command and reconciled back after it ({@link WorkspaceMirror}).
+   * The remote directory's own contents are replaced at each command. Cannot be combined with `seedFrom`.
+   */
+  readonly mirrorFrom?: string
+  /** Largest workspace a mirrored command copies in either direction. Default 256 MiB. */
+  readonly mirrorMaxBytes?: number
+  /**
+   * What a mirrored command does when the copy back finds paths both sides changed (the host
+   * version is kept either way). `throw` (the default, as OpenClaw does) rejects with
+   * {@link WorkspaceMirrorConflictError} carrying the command's result; `report` returns that
+   * result with the conflict appended to `stderr`, so a caller that only reads results, such as a
+   * shell tool, still sees the command's output.
+   */
+  readonly mirrorConflicts?: 'throw' | 'report'
 }
 
 /** An `openshell` call failed or timed out. Carries `subcommand`, `exitCode` and `stderr`. */
@@ -216,6 +242,29 @@ export function validateOpenShellConfig(target: OpenShellTarget): void {
     if (value !== undefined && (!Number.isInteger(value) || value < 1)) {
       throw invalid(`OpenShell ${field} must be a positive integer; got ${String(value)}`)
     }
+  }
+}
+
+function validateWorkspaceMode(config: OpenShellSandboxConfig): void {
+  if (config.seedFrom !== undefined && config.mirrorFrom !== undefined) {
+    throw invalid(
+      'OpenShell seedFrom (remote workspace) and mirrorFrom (mirrored workspace) cannot both be set',
+    )
+  }
+  if (config.mirrorFrom !== undefined && !isAbsolute(config.mirrorFrom)) {
+    throw invalid(
+      `OpenShell mirrorFrom must be an absolute directory; got ${JSON.stringify(config.mirrorFrom)}`,
+    )
+  }
+  const max = config.mirrorMaxBytes
+  if (max !== undefined && (!Number.isInteger(max) || max < 1)) {
+    throw invalid(`OpenShell mirrorMaxBytes must be a positive integer; got ${String(max)}`)
+  }
+  const conflicts: unknown = config.mirrorConflicts
+  if (conflicts !== undefined && conflicts !== 'throw' && conflicts !== 'report') {
+    throw invalid(
+      `OpenShell mirrorConflicts must be throw or report; got ${JSON.stringify(conflicts)}`,
+    )
   }
 }
 
@@ -464,9 +513,12 @@ export class OpenShellSandbox extends SandboxBackend implements RemoteShellChann
   /** The absolute directory in the sandbox where commands run. */
   readonly remoteWorkDir: string
   private readonly seedFrom: string | undefined
+  private readonly mirror: WorkspaceMirror | undefined
+  private readonly reportConflicts: boolean
 
   constructor(config: OpenShellSandboxConfig) {
     validateOpenShellConfig(config)
+    validateWorkspaceMode(config)
     const remoteWorkDir = posix.normalize(config.remoteWorkDir ?? DEFAULT_OPENSHELL_REMOTE_DIR)
     super({
       workDir: remoteWorkDir,
@@ -483,6 +535,20 @@ export class OpenShellSandbox extends SandboxBackend implements RemoteShellChann
     this.spawnClient = spawnClient
     this.remoteWorkDir = remoteWorkDir
     this.seedFrom = config.seedFrom
+    this.reportConflicts = config.mirrorConflicts === 'report'
+    this.mirror =
+      config.mirrorFrom === undefined
+        ? undefined
+        : new WorkspaceMirror({
+            channel: this,
+            localDir: config.mirrorFrom,
+            ...(config.mirrorMaxBytes === undefined ? {} : { maxBytes: config.mirrorMaxBytes }),
+          })
+  }
+
+  /** The local directory mirrored around each command (`mirrorFrom`), or undefined when the remote copy is the workspace. */
+  get mirrorDir(): string | undefined {
+    return this.mirror?.localDir
   }
 
   /** Runs `script` in the sandbox under `sh -c`, `args` as `$1`, `$2`, ...; creates the sandbox first when needed. */
@@ -509,12 +575,20 @@ export class OpenShellSandbox extends SandboxBackend implements RemoteShellChann
     await this.prepared()
   }
 
+  /**
+   * Runs `command` in the remote directory. With `mirrorFrom`, the local directory is uploaded first
+   * and the sandbox's changes copied back after; a path both sides changed keeps the host version
+   * and throws `WorkspaceMirrorConflictError` carrying the command's result, or with
+   * `mirrorConflicts: 'report'` returns that result with the conflict appended to `stderr`.
+   */
   async execute(command: string, opts?: { timeoutMs?: number }): Promise<ExecuteResult> {
     const ssh = await this.prepared()
-    return this.toResult(
-      await this.runSsh(ssh, remoteExecCommand(this.target.remoteWorkDir, command), {
-        timeoutMs: this.timeoutOf(opts),
-      }),
+    return this.mirrored(async () =>
+      this.toResult(
+        await this.runSsh(ssh, remoteExecCommand(this.target.remoteWorkDir, command), {
+          timeoutMs: this.timeoutOf(opts),
+        }),
+      ),
     )
   }
 
@@ -525,16 +599,32 @@ export class OpenShellSandbox extends SandboxBackend implements RemoteShellChann
     if (opts?.signal?.aborted === true)
       return { stdout: '', stderr: '', exitCode: ABORTED_EXIT_CODE, timedOut: false }
     const ssh = await this.prepared()
-    return this.toResult(
-      await this.runSsh(ssh, remoteExecCommand(this.target.remoteWorkDir, command), {
-        timeoutMs: this.timeoutOf(opts),
-        ...(opts?.onStdoutLine === undefined ? {} : { onStdoutLine: opts.onStdoutLine }),
-        ...(opts?.signal === undefined ? {} : { signal: opts.signal }),
-      }),
+    return this.mirrored(async () =>
+      this.toResult(
+        await this.runSsh(ssh, remoteExecCommand(this.target.remoteWorkDir, command), {
+          timeoutMs: this.timeoutOf(opts),
+          ...(opts?.onStdoutLine === undefined ? {} : { onStdoutLine: opts.onStdoutLine }),
+          ...(opts?.signal === undefined ? {} : { signal: opts.signal }),
+        }),
+      ),
     )
   }
 
-  /** Writes `content` to `path` in the sandbox; a relative path resolves against the remote directory, and a path outside it is refused. */
+  private async mirrored(run: () => Promise<ExecuteResult>): Promise<ExecuteResult> {
+    if (this.mirror === undefined) return run()
+    const { value, conflicts } = await this.mirror.around(run)
+    if (conflicts.length === 0) return value
+    const error = new WorkspaceMirrorConflictError(conflicts, { result: value })
+    if (!this.reportConflicts) throw error
+    const separator = value.stderr === '' || value.stderr.endsWith('\n') ? '' : '\n'
+    return { ...value, stderr: `${value.stderr}${separator}${error.message}\n` }
+  }
+
+  /**
+   * Writes `content` to `path` in the sandbox; a relative path resolves against the remote directory,
+   * and a path outside it is refused. With `mirrorFrom` the file is written into the local directory,
+   * the source of truth, and reaches the sandbox with the next command.
+   */
   async uploadFile(path: string, content: string | Buffer): Promise<void> {
     const root = this.target.remoteWorkDir
     const target = path.startsWith('/') ? posix.normalize(path) : posix.normalize(`${root}/${path}`)
@@ -542,6 +632,14 @@ export class OpenShellSandbox extends SandboxBackend implements RemoteShellChann
       throw new SandboxSecurityError(
         `uploadFile path escapes the OpenShell working directory ${root}: ${path}`,
       )
+    }
+    if (this.mirror !== undefined) {
+      const local = join(this.mirror.localDir, posix.relative(root, target))
+      // eslint-disable-next-line security/detect-non-literal-fs-filename -- a path checked to stay under the mirrored directory
+      await mkdir(dirname(local), { recursive: true })
+      // eslint-disable-next-line security/detect-non-literal-fs-filename -- a path checked to stay under the mirrored directory
+      await writeFile(local, content)
+      return
     }
     const ssh = await this.prepared()
     const r = await this.runSsh(ssh, remoteUploadCommand(root, target), {
