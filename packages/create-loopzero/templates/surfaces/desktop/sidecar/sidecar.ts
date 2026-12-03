@@ -2,7 +2,7 @@ import { createInterface } from 'node:readline'
 
 import { runTurnToJsonl } from 'loopzero-tauri/sidecar'
 
-import * as chatAgent from '../agents/chat.js'
+import * as chatAgent from '../src/server/agents/chat.js'
 
 /**
  * M47 / M36 (ADR-0045, ADR-0055) — the desktop sidecar entry. The Rust shell spawns this with the user

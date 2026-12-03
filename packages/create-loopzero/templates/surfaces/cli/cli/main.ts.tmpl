@@ -1,11 +1,13 @@
 import { readFileSync, writeFileSync } from 'node:fs'
+import { createInterface } from 'node:readline/promises'
 import { parseArgs } from 'node:util'
 
 import { loadProjectEnv } from 'loopzero-sdk'
+import type { InProcessApprovalRequest } from 'loopzero-agents'
 import { readHeadlessPrompt, runHeadlessTurn } from 'loopzero-agents/commands'
 import { streamAgentTurnInProcess } from 'loopzero/server/agent'
 
-import * as chatAgent from '../agents/chat.js'
+import * as chatAgent from '../src/server/agents/chat.js'
 
 // Load a project `.env` if present, WITHOUT letting it move the credential store.
 //
@@ -20,6 +22,25 @@ const apiKey = (): string =>
 
 /** Piped stdin, or '' on an interactive terminal so an argument-only run never blocks. */
 const readStdin = (): string => (process.stdin.isTTY ? '' : readFileSync(0, 'utf-8'))
+
+/**
+ * A tool marked `.approval(...)` in the agent asks first. On an interactive terminal the question goes to
+ * stderr and waits for y/N; with piped stdin nobody can answer, so the call is refused and the turn goes
+ * on without it.
+ */
+async function askApproval({ toolName }: InProcessApprovalRequest): Promise<boolean> {
+  if (!process.stdin.isTTY) {
+    process.stderr.write(`${toolName} needs approval and stdin is not a terminal: refused\n`)
+    return false
+  }
+  const rl = createInterface({ input: process.stdin, output: process.stderr })
+  try {
+    const answer = await rl.question(`Allow ${toolName}? [y/N] `)
+    return /^y(es)?$/i.test(answer.trim())
+  } finally {
+    rl.close()
+  }
+}
 
 async function main(): Promise<void> {
   const { values, positionals } = parseArgs({
@@ -41,7 +62,7 @@ async function main(): Promise<void> {
 
   const outputFile = values.output
   const result = await runHeadlessTurn(
-    streamAgentTurnInProcess(chatAgent, apiKey(), { message }),
+    streamAgentTurnInProcess(chatAgent, apiKey(), { message, awaitApproval: askApproval }),
     {
       io: {
         out: (s) => void process.stdout.write(s),

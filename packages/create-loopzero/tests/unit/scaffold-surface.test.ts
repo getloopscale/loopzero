@@ -4,9 +4,9 @@
  * raw seam). `--surface` is a flag (mirrors `--backend`); the boilerplate lives in scaffolder templates.
  */
 import { randomUUID } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -496,4 +496,58 @@ describe('build:bin', () => {
     applySurface({ targetDir, projectName: 'my-app', surface })
     expect(pkgOf().scripts['build:bin']).toBeUndefined()
   })
+})
+
+describe('a scaffolded surface imports only files the app has', () => {
+  let targetDir: string
+  beforeEach(() => {
+    targetDir = join(tmpdir(), `cts-surface-imports-${randomUUID()}`)
+  })
+  afterEach(() => {
+    rmSync(targetDir, { recursive: true, force: true })
+  })
+
+  const sourcesUnder = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const path = join(dir, entry.name)
+      if (entry.isDirectory()) return entry.name === 'node_modules' ? [] : sourcesUnder(path)
+      return /\.(ts|tsx|mts)$/.test(entry.name) && !entry.name.endsWith('.d.ts') ? [path] : []
+    })
+  // A relative specifier written for Node ESM: `./x.js` names `./x.ts` or `./x.tsx` in the source.
+  const resolves = (from: string, specifier: string): boolean => {
+    const base = resolve(dirname(from), specifier)
+    const stem = base.replace(/\.(js|mjs|jsx)$/, '')
+    return [base, `${stem}.ts`, `${stem}.tsx`, `${stem}.mts`, join(base, 'index.ts')].some((p) =>
+      existsSync(p),
+    )
+  }
+
+  it('the cli surface answers approvals, because the default agent gates a tool behind one', () => {
+    scaffold(targetDir, 'my-cli')
+    applySurface({ targetDir, projectName: 'my-cli', surface: 'cli' })
+    // Without a resolver, streamAgentTurnInProcess refuses every turn of an agent with a gated tool.
+    expect(readFileSync(join(targetDir, 'src/server/agents/chat.ts'), 'utf-8')).toMatch(
+      /\.approval\(/,
+    )
+    expect(readFileSync(join(targetDir, 'cli/main.ts'), 'utf-8')).toMatch(
+      /streamAgentTurnInProcess\(chatAgent, apiKey\(\), \{ message, awaitApproval: askApproval \}\)/,
+    )
+  })
+
+  it.each(['cli', 'desktop', 'tui'] as const)(
+    'every relative import of the %s surface names a file in the scaffolded app',
+    (surface) => {
+      scaffold(targetDir, 'my-app')
+      applySurface({ targetDir, projectName: 'my-app', surface })
+      const sources = sourcesUnder(targetDir)
+      const missing = sources.flatMap((file) =>
+        [...readFileSync(file, 'utf-8').matchAll(/(?:from|import)\s*\(?\s*'(\.{1,2}\/[^']+)'/g)]
+          .map((match) => match[1]!)
+          .filter((specifier) => !resolves(file, specifier))
+          .map((specifier) => `${relative(targetDir, file)} -> ${specifier}`),
+      )
+      expect(sources.length).toBeGreaterThan(0)
+      expect(missing).toEqual([])
+    },
+  )
 })

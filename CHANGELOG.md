@@ -116,6 +116,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `loopzero-agents`: the local PATH lookup that `skillsRead: 'advertised'` fell back to; it uses the SDK's `binaryOnPath`, which every supported `loopzero-sdk` exports.
 ### Fixed
 
+- `create-loopzero --surface=cli` and `--surface=desktop` import the agent from where the template keeps it, so the scaffolded app starts, and the CLI asks for approval of a gated tool instead of refusing every turn (#23).
 - `loopzero-agents`: in the default inline mode, `skill_read` no longer serves an inline skill the prompt hides, one marked `disableModelInvocation` or one whose required binary is missing from PATH (#22).
 - `loopzero-agents`: a skill whose `SKILL.md` cannot be read when its binary gate is checked is withheld and reported with `SkillFileReadError`, instead of offered without the gate.
 - `loopzero-agents`: a thinking level set with `.thinking()` or `defineAgent({ thinking })` reaches the provider as the reasoning effort, on the streaming and the per-session paths. It used to go to the SDK under a `thinking` option the SDK does not read, so the provider never received it. `'off'` sends no effort, and a `thinking` level that disagrees with `reasoningEffort` throws `ThinkingEffortConflictError` when the agent is defined (#21)
