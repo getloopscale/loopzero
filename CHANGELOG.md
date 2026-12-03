@@ -87,6 +87,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `loopzero-agents/tools` exports `skillWriteTool`, `SkillWorkshop`, `skillShelf`, `modelExampleRunner` and `learnPrompt`: a tool an agent writes a skill for itself with. The skill is saved to a skills folder only after its example, answered by a model that has just the draft's instructions, contains the expected text.
 - `loopzero-agents/sandbox` exports the types `SandboxTerminal`, `SandboxTerminalOptions` and `E2BPty`, so a backend's optional `openTerminal` can be typed from the LoopZero layer (getloopscale/loopzero-sdk#1614).
 - `useAgent` accepts `chatId`. The server keeps an agent's history under that id, so a client that stores the id can reopen a conversation the agent still remembers.
+- `loopzero/server/agent` exports `acpAgentEnv`, an environment for `createACPTool({ env })` that keeps the model key, channel tokens and other host variables away from the agent and its children.
+- `loopzero-host/backup` `restore` accepts `legacyRoots` for a backup whose manifest records no roots, so an app restores a backup it wrote before it used this package.
 
 ### Changed
 
@@ -107,6 +109,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The starter page that `create-loopzero` scaffolds uses the same palette, and its buttons set ink text on the lime accent.
 - Nothing answers to the previous names. Update imports, scripts, the config file name, environment variables and the state directory when upgrading; an existing login and session history are not migrated.
 - The chat that `create-loopzero` scaffolds was redrawn. A new chat opens on a welcome screen with the message box in the middle and four suggestions. A sidebar lists past conversations and reopens them, and on a phone it is a drawer. The message box grows with the text and has a Stop button, a tool call is one folded line, and a reply has a copy button.
+- The `loopzero-host/instance-config` error for a value the file cannot hold names the refused character: a double quote, a backslash or a line break.
 
 ### Removed
 

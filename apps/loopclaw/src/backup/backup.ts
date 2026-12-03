@@ -1,17 +1,13 @@
 import { createHash } from 'node:crypto'
 import {
   chmodSync,
-  cpSync,
   existsSync,
   lstatSync,
-  mkdtempSync,
   readFileSync,
   realpathSync,
-  rmSync,
   statSync,
   writeFileSync,
 } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { isAbsolute, join, resolve, sep } from 'node:path'
 
 import {
@@ -244,27 +240,6 @@ async function assertEmptyOrAbsent(path: string): Promise<void> {
 }
 
 /**
- * The directory the package restores from: the backup itself, or, for a backup written before the
- * package (a manifest without `roots`), a temporary copy whose manifest names them, so the user's
- * backup is never altered.
- */
-function packageSource(source: string, manifest: Manifest): { readonly from: string; readonly cleanup: () => void } {
-  const raw = JSON.parse(readFileSync(join(source, MANIFEST), 'utf8')) as { roots?: unknown }
-  if (Array.isArray(raw.roots)) return { from: source, cleanup: () => undefined }
-  const copy = mkdtempSync(join(tmpdir(), 'loopclaw-restore-'))
-  const from = join(copy, 'backup')
-  const cleanup = (): void => rmSync(copy, { recursive: true, force: true })
-  try {
-    cpSync(source, from, { recursive: true })
-    writeFileSync(join(from, MANIFEST), JSON.stringify({ version: 1, files: manifest.files, roots: [...ROOTS] }), { mode: 0o600 })
-  } catch (error) {
-    cleanup()
-    throw error
-  }
-  return { from, cleanup }
-}
-
-/**
  * Restore a backup into an empty profile (FR-009) through `loopzero-host/backup`: read the manifest,
  * refuse an entry that leaves its root (EC-3) and any file whose sha256 differs, before anything is
  * written; take the instance lock; refuse a non-empty target; the package stages each root beside its
@@ -276,24 +251,22 @@ export async function restoreInstance(env: NodeJS.ProcessEnv, dir: string, optio
   const targets = resolveTargets(env, options.homeDir)
   const source = resolve(dir)
   const manifest = readManifest(source)
-  // Kept before the lock: a bad backup is refused without touching the lock, and a legacy source is
-  // verified before `packageSource` copies it.
+  // Kept before the lock: a bad backup is refused without touching the lock.
   verifyBackup(source, manifest)
   const rehome =
     manifest.workspace === undefined
       ? undefined
       : rehomeTranscripts({ root: 'workspace', projectsDir: '.loopclaw/projects', from: manifest.workspace, to: targets.workspace })
   const lock = await takeInstanceLock(targets.state)
-  let adapted: ReturnType<typeof packageSource> | undefined
   try {
     await assertEmptyOrAbsent(targets.state)
     await assertEmptyOrAbsent(targets.workspace)
-    adapted = packageSource(source, manifest)
-    const from = adapted.from
     await refusing(() =>
       hostRestore({
-        from,
+        from: source,
         roots: { state: targets.state, workspace: targets.workspace },
+        // A backup written before the package switch has a manifest without `roots`.
+        legacyRoots: ROOTS,
         transform: (path, root) => {
           options.onFileCopied?.(join(targets[root as Root], path))
           return rehome === undefined ? path : rehome(path, root)
@@ -304,7 +277,6 @@ export async function restoreInstance(env: NodeJS.ProcessEnv, dir: string, optio
     chmodSync(targets.workspace, 0o700)
     return manifest
   } finally {
-    adapted?.cleanup()
     await lock.release()
   }
 }

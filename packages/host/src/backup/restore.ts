@@ -24,6 +24,11 @@ export interface RestoreOptions {
    * stay inside the root and may not collide with another file's destination.
    */
   readonly transform?: (relativePath: string, root: string) => string
+  /**
+   * The roots of a backup whose manifest records none (one an app wrote before it used this
+   * package). Used only when the manifest has no `roots`; the manifest itself is not changed.
+   */
+  readonly legacyRoots?: readonly string[]
 }
 
 export interface RehomeTranscriptsOptions {
@@ -115,7 +120,7 @@ export interface RestoreFs {
 export async function restoreWith(options: RestoreOptions, fs: RestoreFs): Promise<BackupManifest> {
   validateRoots(options.roots)
   return withLock(options.lock, async () => {
-    const manifest = await readManifest(options.from)
+    const manifest = await readManifest(options.from, options.legacyRoots)
     for (const name of manifest.roots) {
       if (!Object.hasOwn(options.roots, name)) {
         throw new BackupError(`backup root "${name}" has no target`, { path: options.from })

@@ -1,9 +1,8 @@
 import { parseChatCommand } from 'loopzero-gateway'
 import type { ChatCommand, GatewayHook, MessageEvent } from 'loopzero-gateway'
-import type { AcpToolTransport } from 'loopzero/server/agent'
+import { acpAgentEnv, NodeAcpTransport, type AcpToolConfig, type AcpToolTransport } from 'loopzero/server/agent'
 
 import type { AcpAgentConfig } from '../tools/external-tools.js'
-import { acpAgentEnv, agentTransport } from '../tools/acp-transport.js'
 
 const HOOK_NAME = 'loopclaw-acp-command'
 /** What `/help` says about the command this hook answers. */
@@ -27,7 +26,7 @@ export interface AcpSessionsOptions {
   /** The tool root the agent runs in. */
   readonly cwd: string
   /** Default: the direct-spawn transport the ACP tools use. */
-  readonly transportFactory?: typeof agentTransport
+  readonly transportFactory?: (config: AcpToolConfig) => AcpToolTransport
   readonly now?: () => number
 }
 
@@ -42,7 +41,7 @@ export interface AcpSessions {
 }
 
 export function createAcpSessions(options: AcpSessionsOptions): AcpSessions {
-  const factory = options.transportFactory ?? agentTransport
+  const factory = options.transportFactory ?? spawnAgent
   const now = options.now ?? Date.now
   const running = new Map<string, { readonly session: AcpSession; readonly transport: AcpToolTransport }>()
   let counter = 0
@@ -121,4 +120,9 @@ export function createAcpCommandHook(options: AcpCommandOptions): GatewayHook {
       return reply(USAGE)
     },
   }
+}
+
+/** The agent's own process, through the framework transport that resolves the command on absolute `PATH` entries only. */
+function spawnAgent(config: AcpToolConfig): AcpToolTransport {
+  return new NodeAcpTransport(config.command, config.args, config.cwd, config.env)
 }

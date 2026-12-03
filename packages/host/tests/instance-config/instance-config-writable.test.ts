@@ -27,6 +27,23 @@ describe('assertInstanceConfigWritable', () => {
     }).not.toThrow()
   })
 
+  it('names the kind of character it refuses', () => {
+    const cases = [
+      ['sec"ret', 'a double quote'],
+      ['sec\\ret', 'a backslash'],
+      ['sec\nret', 'a line break'],
+      ['sec\rret', 'a line break'],
+    ] as const
+    for (const [bad, kind] of cases) {
+      const error = refusal(() => {
+        assertInstanceConfigWritable({ DEMO_KEY: bad })
+      })
+      expect(error.message).toBe(
+        `the value of DEMO_KEY contains ${kind}, which the file cannot hold`,
+      )
+    }
+  })
+
   it('refuses a double quote, a backslash, a line feed and a carriage return, naming the key and never the value', () => {
     for (const bad of ['sec"ret', 'sec\\ret', 'sec\nret', 'sec\rret']) {
       const error = refusal(() => {

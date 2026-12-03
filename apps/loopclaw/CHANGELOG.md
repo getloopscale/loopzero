@@ -131,6 +131,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- A resumed workspace workflow reports `{ "result": ... }` without the `approved` flag, and workflow files now compile through the SDK's `Workflow.fromDefinition`. A run suspended by an earlier version may refuse to resume, with `resume failed` and the reason in the log; start that workflow again.
 - Skill layers come from `loopzero-agents/skills`. Skill bodies gated through the legacy `requires:` key use LF line endings.
 - The sandbox posture, the model credential of each route, the key pool and the thinking level now come from `loopzero-agents`; behaviour and messages are unchanged.
 - The inbound access hook, the unserved-platform report, the schedule inbox, fixed job specs, per-job agents and team report delivery now come from `loopzero-host` and `loopzero-agents`; behaviour is unchanged.

@@ -9,11 +9,19 @@ import type { InstanceKey } from './index.js'
 
 const KEY = /^[A-Za-z_]\w*$/
 
+/** What `util.parseEnv` cannot read back inside double quotes, since it unescapes nothing. */
+const UNWRITABLE: readonly (readonly [pattern: RegExp, kind: string])[] = [
+  [/"/, 'a double quote'],
+  [/\\/, 'a backslash'],
+  [/[\r\n]/, 'a line break'],
+]
+
 function assertWritable(key: string, value: string): void {
-  if (/["\\\r\n]/.test(value)) {
+  const found = UNWRITABLE.find(([pattern]) => pattern.test(value))
+  if (found !== undefined) {
     throw new InstanceConfigError(
       'instance_config_unwritable_value',
-      `the value of ${key} contains a double quote, backslash or line break, which the file cannot hold`,
+      `the value of ${key} contains ${found[1]}, which the file cannot hold`,
       { variable: key },
     )
   }

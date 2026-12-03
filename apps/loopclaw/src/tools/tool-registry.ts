@@ -1,5 +1,5 @@
 import type { CustomTool, McpServerConfig, MemorySettings, Plugin } from 'loopzero-sdk'
-import { createACPTool } from 'loopzero/server/agent'
+import { acpAgentEnv, createACPTool } from 'loopzero/server/agent'
 import { assistantAgentTools, assistantWorkerTools, type AssistantAgentTools } from 'loopzero-agents/presets'
 import type { ToolScope } from 'loopzero-agents/tool-scope'
 import { createScreenshotLogbookTool } from 'loopzero-sdk-tools/screenshot-logbook'
@@ -7,7 +7,6 @@ import { createShellTool, createWebSearchTool } from 'loopzero-agents/tools'
 
 import { CANVAS_TOOL_NAME, widgetTool } from '../canvas/widget.js'
 import type { TurnAgent } from '../agent-port.js'
-import { acpAgentEnv, agentTransport } from './acp-transport.js'
 import { acpPermissionHandler, type AcpPermissionOptions } from './acp-permission.js'
 import { browserServer } from './browser-server.js'
 import { codeModeTool, delegateAllTool, delegateTool, runWorker, type CreateWorker } from './code-mode-tools.js'
@@ -50,7 +49,6 @@ function acpTools(settings: ToolSettings, permission: AcpPermissionOptions): Cus
       cwd: settings.toolRoot,
       onPermissionRequest: acpPermissionHandler(agent.name, permission),
       env: acpAgentEnv(),
-      transportFactory: agentTransport,
     }),
   )
 }
