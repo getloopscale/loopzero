@@ -64,6 +64,12 @@ export interface ToolSettings {
   readonly sandbox: SandboxBackend
   /** With `LOOPCLAW_SANDBOX_BACKEND=ssh`, `crabbox` or `openshell` in `remote` mode: the remote directory the shell runs in, as the file tools' filesystem. Absent: the local tool root (a mirrored openshell sandbox too). */
   readonly filesystem?: SshFilesystem
+  /**
+   * With `LOOPCLAW_SANDBOX_BACKEND=openshell` in `mirror` mode: the sandbox of a `LOOPCLAW_PROJECTS`
+   * directory, one OpenShell sandbox per directory, made on first use and kept for the process, so a
+   * project's mirror never writes into another's. Absent: a project gets a backend of the chosen kind.
+   */
+  readonly projectSandbox?: (directory: string) => SandboxBackend
   /** `LOOPCLAW_CLOUD_SSH_*`: the host a delegated `cloud` task's checkout is made on (OC-83). Absent: a local clone. */
   readonly cloudSsh?: SshTarget
   /** The backend's mode, which the tools are bound with: `sandboxMode` with host tools on, else `read-only`. */
@@ -282,6 +288,7 @@ export function resolveToolSettings(env: Env, cwd: string, deps: ToolDeps = {}):
   // and a coding worker's local worktree would be a second workspace.
   const gitRepository = !runsShellRemotely(backend) && isRepository(toolRoot)
   const filesystem = remoteFilesystem(backend, sandbox, env, deps)
+  const projectSandbox = mirroredProjectSandboxes(sandbox, mode, env, deps)
   const cloudSsh = readCloudSshTarget(env, deps)
   const offTools: OffTool[] = []
   // The start lines keep their order: a tool's line sits where the tool's check is.
@@ -309,6 +316,7 @@ export function resolveToolSettings(env: Env, cwd: string, deps: ToolDeps = {}):
     backend,
     sandbox,
     ...(filesystem === undefined ? {} : { filesystem }),
+    ...(projectSandbox === undefined ? {} : { projectSandbox }),
     ...(cloudSsh === undefined ? {} : { cloudSsh }),
     mode,
     sandboxMode,
@@ -347,10 +355,11 @@ export function toolSettingsForSession(settings: ToolSettings, env: Env, session
  * The settings of a session bound to a project (`LOOPCLAW_PROJECTS`): the same backend and mode,
  * rooted at the session's project directory, so its file tools, its shell and the path veto act
  * there. The interactive shell was proven for the tool root, so a project session gets none. Over
- * ssh the tools see the remote directory, not this one: that is refused when the settings are read.
+ * ssh, crabbox or openshell in `remote` mode the tools see the remote directory, not this one: that
+ * is refused when the settings are read. A mirrored openshell sandbox gets one sandbox per project.
  */
 export function toolSettingsForProject(settings: ToolSettings, env: Env, directory: string, deps: ToolDeps = {}): ToolSettings {
-  const sandbox = buildBackend(settings.backend ?? 'bwrap', settings.mode, directory, deps, env)
+  const sandbox = settings.projectSandbox?.(directory) ?? buildBackend(settings.backend ?? 'bwrap', settings.mode, directory, deps, env)
   const { interactive: _toolRootOnly, filesystem: _remoteOnly, ...rest } = settings
   const sandboxEnforced = isSandboxEnforced(sandbox)
   return {
@@ -374,6 +383,22 @@ function remoteFilesystem(backend: SandboxBackendName, sandbox: SandboxBackend, 
   if (sandbox instanceof OpenShellSandbox && sandbox.mirrorDir !== undefined) return undefined
   if (sandbox instanceof OpenShellSandbox || sandbox instanceof CrabboxSandbox) return new SshFilesystem({ channel: sandbox })
   return undefined
+}
+
+/**
+ * One mirrored OpenShell sandbox per project directory, named after the directory as a session
+ * (`project:<directory>`), when the main sandbox is a mirrored OpenShell one. Each is built once.
+ */
+function mirroredProjectSandboxes(sandbox: SandboxBackend, mode: SandboxMode, env: Env, deps: ToolDeps): ((directory: string) => SandboxBackend) | undefined {
+  if (!(sandbox instanceof OpenShellSandbox) || sandbox.mirrorDir === undefined) return undefined
+  const built = new Map<string, SandboxBackend>()
+  return (directory) => {
+    const known = built.get(directory)
+    if (known !== undefined) return known
+    const made = createOpenShellBackend(mode, directory, env, deps, `project:${directory}`)
+    built.set(directory, made)
+    return made
+  }
 }
 
 /** The one backend of a mode: the chosen `LOOPCLAW_SANDBOX_BACKEND` over the tool root. */

@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { LoopClawConfigError } from '../src/control-plane/errors.js'
 import { readCrabboxTarget, readMxcSettings, readOpenShellTarget } from '../src/sandbox/sandbox-mode.js'
 import { readSessionFeatureSettings } from '../src/sessions/session-features.js'
-import { resolveToolSettings } from '../src/tools/tool-settings.js'
+import { resolveToolSettings, toolSettingsForProject } from '../src/tools/tool-settings.js'
 import type { ToolDeps } from '../src/tools/tool-settings.js'
 import { makeHostToolsWorkspace } from './host-tools-workspace.js'
 import { enforced, runControlTurn, startForTools, stop } from './tool-start-fixtures.js'
@@ -134,10 +134,53 @@ describe('LOOPCLAW_SANDBOX_BACKEND=openshell', () => {
     expect(resolveToolSettings(env, root, { detect: enforced, openshellProbe: openshellUp }).gitRepository).toBe(false)
   })
 
-  it('refuses LOOPCLAW_PROJECTS, whose directories the remote shell never sees', () => {
-    const error = refusal(() => readSessionFeatureSettings({ ...env, LOOPCLAW_SESSION_TOOLS: 'on', LOOPCLAW_PROJECTS: `notes=${workspace()}` }))
+  it('accepts LOOPCLAW_PROJECTS in mirror mode, where each project directory is mirrored into its own sandbox', () => {
+    const settings = readSessionFeatureSettings({ ...env, LOOPCLAW_SESSION_TOOLS: 'on', LOOPCLAW_PROJECTS: `notes=${workspace()}` })
+    expect(settings.projects.map((project) => project.id)).toEqual(['notes'])
+  })
+
+  it('refuses LOOPCLAW_PROJECTS in remote mode, whose sandbox never sees the project directory', () => {
+    const error = refusal(() =>
+      readSessionFeatureSettings({ ...env, LOOPCLAW_SANDBOX_OPENSHELL_MODE: 'remote', LOOPCLAW_SESSION_TOOLS: 'on', LOOPCLAW_PROJECTS: `notes=${workspace()}` }),
+    )
     expect(error.variable).toBe('LOOPCLAW_PROJECTS')
     expect(error.message).toContain('over openshell the shell runs on another machine')
+  })
+
+  it('refuses LOOPCLAW_PROJECTS with a fixed sandbox name, which every project would share', () => {
+    const error = refusal(() =>
+      readSessionFeatureSettings({ ...env, LOOPCLAW_SANDBOX_OPENSHELL_NAME: 'shared', LOOPCLAW_SESSION_TOOLS: 'on', LOOPCLAW_PROJECTS: `notes=${workspace()}` }),
+    )
+    expect(error.variable).toBe('LOOPCLAW_PROJECTS')
+    expect(error.message).toContain('LOOPCLAW_SANDBOX_OPENSHELL_NAME')
+  })
+
+  it('gives each project its own mirrored sandbox, kept across turns, apart from the main one', () => {
+    const settings = resolveToolSettings(env, workspace(), { detect: enforced, openshellProbe: openshellUp })
+    const notes = tempDir('loopclaw-project-notes-')
+    const site = tempDir('loopclaw-project-site-')
+
+    const first = toolSettingsForProject(settings, env, notes).sandbox
+    const again = toolSettingsForProject(settings, env, notes).sandbox
+    const other = toolSettingsForProject(settings, env, site).sandbox
+
+    expect(first).toBe(again)
+    expect(first).toBeInstanceOf(OpenShellSandbox)
+    expect((first as OpenShellSandbox).mirrorDir).toBe(notes)
+    expect((other as OpenShellSandbox).mirrorDir).toBe(site)
+    const names = [settings.sandbox, first, other].map((box) => (box as OpenShellSandbox).describe())
+    expect(new Set(names).size).toBe(3)
+  })
+
+  it("copies a project command's write back into the project directory", async () => {
+    const remote = join(tempDir('loopclaw-openshell-project-'), 'sandbox')
+    const mirrorEnv = { ...env, LOOPCLAW_SANDBOX_OPENSHELL_REMOTE_DIR: remote }
+    const settings = resolveToolSettings(mirrorEnv, workspace(), { detect: enforced, openshellProbe: openshellUp, openshellSpawn: localOpenShell })
+    const project = tempDir('loopclaw-project-')
+
+    await toolSettingsForProject(settings, mirrorEnv, project).sandbox.execute('printf "in the project\\n" > made.txt')
+
+    expect(readFileSync(join(project, 'made.txt'), 'utf8')).toBe('in the project\n')
   })
 
   it('passes the configured fields through and keeps an explicit name', () => {

@@ -5,7 +5,7 @@ import { DockerSandbox } from 'loopzero-agents/sandbox'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { LoopClawConfigError } from '../src/control-plane/errors.js'
-import { createDockerBackend, MAIN_SESSION_KEY, readSandboxBackend } from '../src/sandbox/sandbox-mode.js'
+import { createDockerBackend, MAIN_SESSION_KEY, readSandboxBackend, SESSION_LABEL } from '../src/sandbox/sandbox-mode.js'
 import { resolveToolSettings, toolSettingsForSession } from '../src/tools/tool-settings.js'
 import { makeHostToolsWorkspace } from './host-tools-workspace.js'
 import { enforced } from './tool-start-fixtures.js'
@@ -113,18 +113,27 @@ const dockerUp = spawnSync('docker', ['info'], { stdio: 'ignore' }).status === 0
 // A cold runner may pull the image before the first container starts; the 5 s default is too short.
 const DOCKER_COLD_START_TIMEOUT_MS = 120_000
 
+/** Containers this test's session started: the backend keeps the latest one of a session on purpose. */
+function sessionContainers(session: string): string[] {
+  const listed = spawnSync('docker', ['ps', '-aq', '--filter', `label=${SESSION_LABEL}=${session}`], { encoding: 'utf8' })
+  return listed.stdout.split('\n').filter((id) => id !== '')
+}
+
 describe.skipIf(!dockerUp)('docker backend against a real daemon (skipped: `docker info` fails)', () => {
   it('runs shell_exec in the image and refuses a write under read-only', async () => {
     const workspace = makeHostToolsWorkspace()
     cleanups.push(() => workspace.remove())
-    const rw = resolveToolSettings({ LOOPCLAW_HOST_TOOLS: 'on', LOOPCLAW_SANDBOX_BACKEND: 'docker' }, workspace.path)
-    const os = await rw.sandbox.execute('cat /etc/os-release')
+    // A session of its own, so the cleanup removes this test's containers and never a running loopclaw's.
+    const session = `test-${String(process.pid)}-${String(Date.now())}`
+    cleanups.push(() => {
+      const ids = sessionContainers(session)
+      if (ids.length > 0) spawnSync('docker', ['rm', '-f', ...ids], { stdio: 'ignore' })
+    })
+    const rw = createDockerBackend('workspace-write', workspace.path, {}, session)
+    const os = await rw.execute('cat /etc/os-release')
     expect(os.stdout).toMatch(/Alpine/)
-    const ro = resolveToolSettings(
-      { LOOPCLAW_HOST_TOOLS: 'on', LOOPCLAW_SANDBOX_BACKEND: 'docker', LOOPCLAW_SANDBOX: 'read-only' },
-      workspace.path,
-    )
-    const write = await ro.sandbox.execute('echo hi > /workspace/f.txt')
+    const ro = createDockerBackend('read-only', workspace.path, {}, session)
+    const write = await ro.execute('echo hi > /workspace/f.txt')
     expect(write.exitCode).not.toBe(0)
     expect(write.stderr).toMatch(/Read-only file system/)
   }, DOCKER_COLD_START_TIMEOUT_MS)

@@ -30,7 +30,7 @@ import type { AgentOutputEvent } from 'loopzero-presenter'
 import type { CustomTool } from 'loopzero-sdk'
 
 import { LoopClawConfigError } from '../control-plane/errors.js'
-import { readSandboxBackend, runsShellRemotely } from '../sandbox/sandbox-mode.js'
+import { OPENSHELL_VARIABLES, openShellNameIsFixed, readOpenShellMode, readSandboxBackend, runsShellRemotely } from '../sandbox/sandbox-mode.js'
 
 /**
  * LoopClaw's wiring of the framework's session capabilities (`loopzero-host/sessions`): which
@@ -132,7 +132,15 @@ export function readSessionFeatureSettings(env: Env): SessionFeatureSettings {
       { variable: 'LOOPCLAW_PROJECTS' },
     )
   }
-  if (backend !== undefined && runsShellRemotely(backend)) {
+  if (backend === 'openshell' && readOpenShellMode(env) === 'mirror') {
+    // Mirrored: the project directory is copied into a sandbox of its own around every command.
+    if (openShellNameIsFixed(env)) {
+      throw new LoopClawConfigError(
+        `LOOPCLAW_PROJECTS needs one OpenShell sandbox per project; ${OPENSHELL_VARIABLES.name} names one sandbox every project would share`,
+        { variable: 'LOOPCLAW_PROJECTS' },
+      )
+    }
+  } else if (backend !== undefined && runsShellRemotely(backend)) {
     throw new LoopClawConfigError(
       `LOOPCLAW_PROJECTS needs a local sandbox backend: over ${backend} the shell runs on another machine, which never sees the project`,
       { variable: 'LOOPCLAW_PROJECTS' },

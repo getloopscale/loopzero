@@ -215,6 +215,11 @@ export function readOpenShellMode(env: Env): OpenShellWorkspaceMode {
   return value
 }
 
+/** True when `LOOPCLAW_SANDBOX_OPENSHELL_NAME` fixes one sandbox name for every session and project. */
+export function openShellNameIsFixed(env: Env): boolean {
+  return setting(env, OPENSHELL_VARIABLES.name) !== undefined
+}
+
 /** The variables `LOOPCLAW_SANDBOX_BACKEND=crabbox` reads; provider credentials stay in Crabbox's own configuration. */
 export const CRABBOX_VARIABLES = {
   bin: 'LOOPCLAW_SANDBOX_CRABBOX_BIN',

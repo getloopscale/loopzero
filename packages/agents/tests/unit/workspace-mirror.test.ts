@@ -5,6 +5,7 @@ import {
   lstatSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   statSync,
@@ -15,7 +16,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
   WorkspaceMirror,
@@ -24,6 +25,7 @@ import {
 } from '../../src/sandbox-backends-entry.js'
 import type { RemoteShellChannel, SshRunResult } from '../../src/sandbox-backends-entry.js'
 import { readMirrorArchive } from '../../src/sandbox-backends/mirror-archive.js'
+import { MirrorMerge } from '../../src/sandbox-backends/mirror-merge.js'
 
 const dirs: string[] = []
 afterEach(() => {
@@ -376,6 +378,97 @@ function member(name: string, data: string): Buffer {
   body.write(data)
   return Buffer.concat([header(name, '0', data.length), body])
 }
+
+/**
+ * Lets a test play an editor saving a host file at one exact step of the copy back: `fileIsBase` is
+ * the check the merge makes right before it moves a host file, and again right after.
+ */
+function onBaseCheck(react: (file: string, call: number) => void): void {
+  const merge = MirrorMerge.prototype as unknown as {
+    fileIsBase: (file: string, path: string) => Promise<boolean>
+  }
+  const original = merge.fileIsBase
+  let call = 0
+  vi.spyOn(merge, 'fileIsBase').mockImplementation(async function (
+    this: unknown,
+    file: string,
+    path: string,
+  ) {
+    const answer = await original.call(this, file, path)
+    call += 1
+    react(file, call)
+    return answer
+  })
+}
+
+describe('a host save racing the copy back', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('keeps a save that lands between the check and the move, and reports it', async () => {
+    const { local, remote, mirror } = setup({ 'a.txt': 'base\n' })
+    // The first check passes on the base version; the editor saves right after it.
+    onBaseCheck((_file, call) => {
+      if (call === 1) writeFileSync(join(local, 'a.txt'), 'saved by the editor\n')
+    })
+
+    const { conflicts } = await mirror.around(async () => {
+      writeFileSync(join(remote, 'a.txt'), 'sandbox\n')
+    })
+
+    expect(read(local, 'a.txt')).toBe('saved by the editor\n')
+    expect(conflicts.map((c) => c.path)).toEqual(['a.txt'])
+    expect(conflicts[0]?.reason).toContain(
+      'saved on the host while the sandbox version was being copied back',
+    )
+    expect(readFileSync(conflicts[0]?.sandboxCopy ?? '', 'utf8')).toBe('sandbox\n')
+  })
+
+  it('keeps a save that lands after the move and before the sandbox version is installed', async () => {
+    const { local, remote, mirror } = setup({ 'a.txt': 'base\n' })
+    // The second check reads the moved-aside base; the editor writes the path in that gap.
+    onBaseCheck((_file, call) => {
+      if (call === 2) writeFileSync(join(local, 'a.txt'), 'saved in the gap\n')
+    })
+
+    const { conflicts } = await mirror.around(async () => {
+      writeFileSync(join(remote, 'a.txt'), 'sandbox\n')
+    })
+
+    expect(read(local, 'a.txt')).toBe('saved in the gap\n')
+    expect(conflicts.map((c) => c.path)).toEqual(['a.txt'])
+    expect(readFileSync(conflicts[0]?.sandboxCopy ?? '', 'utf8')).toBe('sandbox\n')
+  })
+
+  it('puts back a save made to a file the sandbox deleted, between the check and the move', async () => {
+    const { local, remote, mirror } = setup({ 'gone.txt': 'base\n' })
+    onBaseCheck((_file, call) => {
+      if (call === 1) writeFileSync(join(local, 'gone.txt'), 'saved before the delete\n')
+    })
+
+    const { conflicts } = await mirror.around(async () => {
+      rmSync(join(remote, 'gone.txt'))
+    })
+
+    expect(read(local, 'gone.txt')).toBe('saved before the delete\n')
+    expect(conflicts.map((c) => c.path)).toEqual(['gone.txt'])
+    expect(conflicts[0]?.reason).toContain('deleted in the sandbox and saved on the host')
+  })
+
+  it('leaves no staging directory behind once a race is settled', async () => {
+    const { local, remote, mirror } = setup({ 'a.txt': 'base\n' })
+    onBaseCheck((_file, call) => {
+      if (call === 1) writeFileSync(join(local, 'a.txt'), 'saved by the editor\n')
+    })
+
+    await mirror.around(async () => {
+      writeFileSync(join(remote, 'a.txt'), 'sandbox\n')
+    })
+
+    expect(readdirSync(local)).toEqual(['a.txt'])
+  })
+})
 
 describe('the sandbox archive reader', () => {
   it('reads files, implied directories and links without creating anything', () => {
