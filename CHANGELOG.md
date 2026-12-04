@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [loopzero-agents 0.2.0, create-loopzero 0.2.0, loopzero-host 0.2.0, loopzero-remote 0.2.0, loopzero 0.2.0] - 2026-12-04
+
 ### Added
 
 - `loopzero-agents/sandbox-backends` adds `OpenShellSandbox`, `CrabboxSandbox` and `MxcSandbox`, chosen with the backend kinds `openshell`, `crabbox` and `mxc` and probed at start by `assertSandboxBackendReachable` (parity row OC-77).
@@ -131,6 +133,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Removed
 
 - `loopzero-agents`: the local PATH lookup that `skillsRead: 'advertised'` fell back to; it uses the SDK's `binaryOnPath`, which every supported `loopzero-sdk` exports.
+
 ### Fixed
 
 - `createMeetingNotesScribe` in `loopzero-agents` no longer hands `onError` a raw `ENOENT` when a transcript is deleted between the folder listing and its read: the file is skipped. A transcript it cannot read or a state file it cannot write is a `KnowledgeDocumentScribeError`, as its documentation says.

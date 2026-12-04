@@ -1,5 +1,15 @@
 # create-loopzero
 
+## 0.2.0
+
+### Minor Changes
+
+- `--preset=assistant` creates a personal assistant with no build step: a web chat, Telegram, memory, skills and scheduled jobs, each from a `loopzero-*` package.
+
+### Patch Changes
+
+- The `cli` and `desktop` surfaces import the agent from `src/server/agents/chat.ts`, where the default template keeps it, so a scaffolded CLI or desktop app no longer stops on start with `ERR_MODULE_NOT_FOUND`. The desktop webview imports the agent card from `src/shared/agent.ts`. The CLI asks for approval of a gated tool (`Allow <tool>? [y/N]` on stderr) and refuses it when stdin is not a terminal, where before every turn of the default agent was refused with `HITL_APPROVAL_REQUIRED` (#23).
+
 ## 0.1.1
 
 ### Patch Changes
@@ -657,7 +667,7 @@
 
   The scaffold now ships one, and the two files say what separates them:
 
-  |          | `AGENTS.md` (root)              | `.loopzero/LOOPZERO.md`               |
+  |          | `AGENTS.md` (root)              | `.loopzero/LOOPZERO.md`          |
   | -------- | ------------------------------- | -------------------------------- |
   | Audience | agents that **write** this code | the agent your **users** talk to |
   | Content  | commands, layout, conventions   | product facts, domain vocabulary |
@@ -883,7 +893,7 @@
 
   The scaffold now ships one, and the two files say what separates them:
 
-  |          | `AGENTS.md` (root)              | `.loopzero/LOOPZERO.md`               |
+  |          | `AGENTS.md` (root)              | `.loopzero/LOOPZERO.md`          |
   | -------- | ------------------------------- | -------------------------------- |
   | Audience | agents that **write** this code | the agent your **users** talk to |
   | Content  | commands, layout, conventions   | product facts, domain vocabulary |

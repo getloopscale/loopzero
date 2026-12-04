@@ -1,6 +1,6 @@
 {
   "name": "loopzero-remote",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Identity-based remote access for LoopZero apps: signed invites, members, headless node enrollment and a private tunnel over iroh that reaches an instance by its key, without an open port or a hosted service.",
   "repository": {
     "type": "git",

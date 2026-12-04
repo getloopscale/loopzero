@@ -1,7 +1,0 @@
----
-'loopzero-host': minor
----
-
-`loopzero-host/channel-access` gains `createChannelAccessHook`, the `pre_inbound` hook that enforces a channel access policy on every inbound message. It builds on the gateway's `createAccessPolicyHook` and adds what a multi-platform app needs on top of it. Owners, paired senders and allowlisted senders go on, and a runtime allowlist entry is admitted only in its own scope (`dm` or `group`). A stranger's direct message gets a pairing code, the refusal text at most once an hour, or silence, as the DM policy says, and a stranger in a group is never answered. A platform that does not authenticate its sender never names an owner or a paired sender, and only `open` lets its direct messages through. An owner's `/approve <code>` in a direct message pairs the sender. A bare `/approve` is answered as an invalid code unless `approvalPending` says it answers something else waiting in that chat, and an owner's `/approve` in a group goes on to the agent. When the pairing store fails to issue a code, the hook starts over, so the sender gets a code on the next message instead of an hour of silence. Every reply text can be replaced. A failure blocks the message silently and is logged with secrets redacted.
-
-`describeUnservedChannels` returns one line for each platform left unconfigured and one for each configured platform that no sender can reach under the DM policy. `isChannelOwner` now accepts any object with an `authenticates` method as its trust argument.
