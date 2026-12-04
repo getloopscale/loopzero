@@ -56,6 +56,8 @@ export interface AdminRpcDeps {
    * `exec.approvals.*`, behind the same token. Absent: those methods are not offered.
    */
   readonly console?: OperatorConsoleSources
+  /** `push.web.*` (OC-153): the operator panel subscribes a browser to Web Push through them. Absent: not offered. */
+  readonly webPush?: Readonly<Record<string, AdminRpcMethod>>
 }
 
 /** The job named by `id` (or OpenClaw's legacy `jobId`), or NOT_FOUND. */
@@ -245,6 +247,7 @@ export function adminRpcMethods(deps: AdminRpcDeps): Readonly<Record<string, Adm
     },
   }
   if (deps.console !== undefined) Object.assign(methods, operatorConsoleMethods(deps.console))
+  if (deps.webPush !== undefined) Object.assign(methods, deps.webPush)
   const { devices } = deps
   if (devices !== undefined) {
     methods['device.pair.list'] = (params) => {

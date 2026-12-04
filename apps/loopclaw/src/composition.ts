@@ -64,7 +64,9 @@ import { browsersFirst } from './control-plane/browsers-route.js'
 import { browserObserverFirst, openBrowserObserver, readBrowserObserverMode } from './sandbox/browser-observer.js'
 import type { DockerRunner } from 'loopzero-agents/sandbox'
 import { adminRpcFirst, readAdminRpcSetting } from './control-plane/admin-rpc-route.js'
+import { type AttentionNotices, openLoopClawWebPush, readWebPushSettings, webPushWorkerFor, withPairingNotices } from './control-plane/web-push.js'
 import { createOperatorFeed, operatorConsoleSources } from './control-plane/operator-console.js'
+import { extensionSwitchesOf } from './agent/extension-switches.js'
 import { openSyntheticChannel, qaRoutesFirst, readQaSettings, syntheticAccountPath } from './qa/qa-wiring.js'
 import type { SyntheticChannel } from 'loopzero-host/synthetic-channel'
 import { openPortals, portalsFirst, portalTools, withPortalLaunch } from './portals/portal-wiring.js'
@@ -135,6 +137,9 @@ import { Generations } from './sessions/generations.js'
 import type { SessionAgent } from './sessions/session-agents.js'
 import { startTranscriptSweeper } from './sessions/transcript-gc.js'
 import { readSessionSettings, type SessionSettings } from './sessions/session-settings.js'
+import { createLoopClawDreaming } from './memory/dreaming-wiring.js'
+import { sessionModelReviewer } from './agent/run-advisor.js'
+import type { Dreaming, DreamingModel } from 'loopzero-agents/dreaming'
 import { withFailedStatusLog } from './channels/whatsapp-status-log.js'
 import { describeError } from './control-plane/errors.js'
 import { createWebhookRouter, type WebhookRoute, webhookAccountOf, webhookPlatformOf } from 'loopzero-host/event-bridge'
@@ -295,6 +300,8 @@ export interface LoopClawOptions {
   readonly ownerChatPlugins?: ChatSessionsOptions['ownerChatPlugins']
   /** The knowledge store's mail and Slack scribe (OC-121), run before every other hook. */
   readonly knowledgeFeed?: GatewayHook
+  /** The model a dreaming run asks (OC-153); default one tool-free turn on `LOOPCLAW_MODEL`. Tests pass a scripted one. */
+  readonly dreamingModel?: DreamingModel
   /** The in-process synthetic platform (`LOOPCLAW_SYNTHETIC_CHANNEL=on`, OC-161), started with the others. */
   readonly syntheticChannel?: SyntheticChannel
   /** More synthetic platforms, one per labelled account (`LOOPCLAW_SYNTHETIC_CHANNEL__<ACCOUNT>=on`, OC-81), by account. */
@@ -303,6 +310,8 @@ export interface LoopClawOptions {
   readonly workerHub?: ChatSessionsOptions['workerHub']
   /** `LOOPCLAW_SESSION_SHARE=on` (OC-149): the share store `/share` publishes to. */
   readonly sessionShare?: LoopClawSessionShare
+  /** Web Push (OC-153): told while a chat exec waits for an owner's answer. */
+  readonly attentionNotices?: AttentionNotices
 }
 
 export interface ComposedLoopClaw {
@@ -324,6 +333,8 @@ export interface ComposedLoopClaw {
   readonly sessionFeatures?: SessionFeatures | undefined
   /** The latest WhatsApp pairing QR, drawn as text, for the operator console (OC-153). */
   readonly loginCodes: LoginCodes
+  /** Background memory consolidation (OC-153); absent while memory is. Not started: the start does that. */
+  readonly dreaming?: Dreaming | undefined
 }
 
 type EventWithAgent = AgentComposition<TurnAgent>['withAgent']
@@ -441,6 +452,18 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
   // SDK error): masked here as the loop masks its own lines, whatever stream the caller writes to.
   const maskedWrite = (line: string): void =>
     options.write(redactSecrets(maskSecrets(line, secrets)))
+  // OC-153: dreaming over the owner's turns and memory, while memory is on.
+  const dreaming =
+    chat.memory === undefined
+      ? undefined
+      : createLoopClawDreaming({
+          env: options.env,
+          memory: chat.memory,
+          cwd: options.sessionSettings?.workspace ?? readSessionSettings(options.env, statSync).workspace,
+          model: options.dreamingModel ?? sessionModelReviewer(options.env),
+          redact: (text) => redactSecrets(maskSecrets(text, secrets)),
+          write: maskedWrite,
+        })
   // The store exists only with a state directory; the hook runs without one under the other policies.
   const pairing = options.pairing ?? pairingStoreFor(policy)
   const usage = createUsageHook({ keyOf: chat.keyOf })
@@ -460,6 +483,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
   const advisor = readAdvisorSettings(options.env, maskedWrite)
   const execChat = createChatExecApproval({
     env: options.env,
+    ...(options.attentionNotices === undefined ? {} : { notices: options.attentionNotices }),
     keyOf: chat.keyOf,
     isOwner: (event) => isPolicyOwner(policy, event.platform, event.sender.id),
     send: async (event, text) => {
@@ -632,6 +656,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
           mcpServers: () => Object.keys(resolveExternalTools(options.env).mcpServers).sort(),
           settings: () => settingNames(options.env),
         },
+        ...(dreaming === undefined ? {} : { dreaming }),
         secrets,
         display: readLoopClawDisplayConfig(options.env),
         incognito: isIncognito(options.env),
@@ -740,6 +765,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
     memory: chat.memory,
     sessionFeatures,
     loginCodes,
+    dreaming,
   }
 }
 
@@ -762,6 +788,8 @@ export interface StartOptions extends Omit<LoopClawOptions, 'write'> {
   readonly remoteTransport?: RemoteTransportFactory
   /** The fetch the Telegram Mini App menu button is set with. Default: the global one; tests pass a fake. */
   readonly telegramFetch?: typeof fetch
+  /** The fetch Web Push reaches the push services with (OC-153). Default: the global one; tests route it to a local service. */
+  readonly webPushFetch?: typeof fetch
   /** Builds the LAN publisher. Default `createBonjourPublisher`; tests pass a fake (plan D2). */
   readonly createPublisher?: PublisherFactory
   /** The `docker` the browser observer runs (`LOOPCLAW_BROWSER_OBSERVER`). Default: the real one; tests pass a fake. */
@@ -1088,6 +1116,8 @@ async function startComposed(
   const workerHub = workerHubFor(options.env, settings.controlToken, policy.stateDir, (line) => stderr(line))
   let tools = startToolSettings(options, policy)
   readToolProfile(options.env)
+  // Opened now, so an extension-switches file LoopClaw cannot read refuses the start rather than a later turn (OC-153).
+  extensionSwitchesOf(options.env)
   // Read before anything is installed, so a bad value refuses the start cleanly.
   const loopPacing = readLoopPacing(options.env)
   const resolvedPlatforms = resolvePlatforms(options.env).configured
@@ -1121,6 +1151,8 @@ async function startComposed(
   // OC-81: one more synthetic platform per labelled account, a QA stand-in for a second bot.
   const syntheticAccounts = new Map((qa?.accounts ?? []).map((account) => [account, openSyntheticChannel()] as const))
   const adminRpc = readAdminRpcSetting(options.env)
+  // OC-153: on with the admin RPC and a state directory; a bad value refuses the start here.
+  const webPushSettings = readWebPushSettings(options.env, { adminRpc, stateDir: policy.stateDir })
   const startedAt = Date.now()
   const relay = readRelaySettings(options.env)
   const mcpRelay = readMcpRelaySettings(options.env)
@@ -1150,6 +1182,7 @@ async function startComposed(
       operatorFeed?.write(redactSecrets(maskSecrets(line, secretValues)))
     }
   const stderr = logged(options.stderr ?? lineWriter(streams[streams.length - 1]))
+  const webPush = webPushSettings === undefined ? undefined : openLoopClawWebPush(webPushSettings, stderr, options.webPushFetch)
   // Loaded before the start line, the mask and the shutdown: an unreadable pairing file leaves nothing behind.
   // A bad platform setting throws here, before the pairing file is read or anything is installed.
   resolvePlatforms(options.env)
@@ -1322,12 +1355,23 @@ async function startComposed(
           ...(syntheticChannel === undefined ? {} : { syntheticChannel }),
           ...(syntheticAccounts.size === 0 ? {} : { syntheticAccounts }),
           ...(workerHub === undefined ? {} : { workerHub }),
+          ...(webPush === undefined ? {} : { attentionNotices: webPush.notices }),
           write: stderr,
           secrets: secretValues,
         }),
       async (running) => {
         await running.stopApp()
       },
+    )
+    // OC-153: the dreaming schedule, once the app (and its memory) exists; removed before the app stops.
+    host.service(
+      'dreaming',
+      async () => {
+        const dreaming = app().dreaming
+        await dreaming?.start()
+        return dreaming
+      },
+      (dreaming) => dreaming?.stop(),
     )
     // OC-121: the Slack channel history, once the Slack account has started, through its own client.
     host.service(
@@ -1469,9 +1513,11 @@ async function startComposed(
     startSettled()
 
     const { withAgent } = createContainer<TurnAgent>({ factory: buildControlAgent })
-    const devices = devicePairingFor(policy.stateDir, settings.controlToken, stderr)
+    const pairedDevices = devicePairingFor(policy.stateDir, settings.controlToken, stderr)
+    // OC-153: a device asking to pair notifies the owner's browsers; the tunnel's own member devices do not.
+    const devices = pairedDevices === undefined || webPush === undefined ? pairedDevices : withPairingNotices(pairedDevices, webPush.notices)
     // OC-127/OC-128: the tunnel in front of this listener, when LOOPCLAW_REMOTE=on.
-    const remoteAccess = remoteAccessFor({ env: options.env, stateDir: policy.stateDir, token: settings.controlToken, devices, tools, agentFactory: options.agentFactory, secrets: secretValues, model: settings.model, behindProxy: trustedProxy !== undefined, write: stderr, ...(options.remoteTransport === undefined ? {} : { transport: options.remoteTransport }) })
+    const remoteAccess = remoteAccessFor({ env: options.env, stateDir: policy.stateDir, token: settings.controlToken, devices: pairedDevices, tools, agentFactory: options.agentFactory, secrets: secretValues, model: settings.model, behindProxy: trustedProxy !== undefined, write: stderr, ...(options.remoteTransport === undefined ? {} : { transport: options.remoteTransport }) })
     // A chat completion is a chat surface: its agent is a chat agent, holding no tool (B-382), so
     // `/tools/invoke` is the only way to the `/control` set, built by the same call as that agent's.
     const chatAgents = createContainer<TurnAgent>({
@@ -1500,6 +1546,7 @@ async function startComposed(
               scheduler: () => scheduled.scheduler,
               devices,
               startedAt,
+              ...(webPush === undefined ? {} : { webPush: webPush.methods }),
               ...(operatorFeed === undefined
                 ? {}
                 : {
@@ -1512,6 +1559,7 @@ async function startComposed(
                       stateDir: policy.stateDir,
                       turns: () => composed?.turns,
                       memory: () => composed?.memory,
+                      dreaming: () => composed?.dreaming,
                       loginCodes: () => composed?.loginCodes,
                       ...(receipts === undefined ? {} : { receipts }),
                     }),
@@ -1529,11 +1577,12 @@ async function startComposed(
           )
     if (syntheticChannel !== undefined) stderr(`loopclaw: synthetic channel on (/synthetic, ${[...syntheticAccounts.keys()].map((account) => `${syntheticAccountPath(account)}, `).join('')}/qa-lab${qa?.scenariosFile === undefined ? '' : `, scenarios ${qa.scenariosFile}`})`)
     if (adminRpc) stderr('loopclaw: admin RPC on (POST /api/v1/admin/rpc)')
+    if (webPush !== undefined) stderr('loopclaw: web push on (push.web.* on the admin RPC, the operator panel subscribes)')
     const listen = options.listen ?? listenControlPlane
     serving = listen({
       handler: remoteGuard(remoteAccess, serveHandler(
         composed.router,
-        withKnowledgeExplorer(withPortalLaunch(startWebchat(
+        withKnowledgeExplorer(withPortalLaunch(webPushWorkerFor(webPush, startWebchat(
           options,
           settings,
           secretValues,
@@ -1553,7 +1602,7 @@ async function startComposed(
             })),
           }),
           browserAccess,
-        ), portals, browserAccess?.access, settings.controlToken), knowledge, scribe, browserAccess?.access, settings.controlToken),
+        )), portals, browserAccess?.access, settings.controlToken), knowledge, scribe, browserAccess?.access, settings.controlToken),
         devices,
         remoteFirst(remoteAccess, knowledgeFirst(settings.controlToken, knowledge, scribe, browsersFirst(settings.controlToken, browserAccess?.access, browserObserverFirst(settings.controlToken, browserObserver, portalsFirst(settings.controlToken, portals, rpcFirst(settings.controlToken, devices, sessionShareFirst(sessionShare, qaAndAdmin))))))),
         a2a.token === undefined

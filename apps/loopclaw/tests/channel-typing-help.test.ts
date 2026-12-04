@@ -166,6 +166,7 @@ describe('every registered command has a help line', () => {
       '/tts',
       '/snooze',
       '/project',
+      '/dreaming',
     ]
     expect([...HELP_COMMANDS].sort()).toEqual([...new Set(answered)].sort())
   })

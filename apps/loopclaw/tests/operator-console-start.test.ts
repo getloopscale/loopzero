@@ -336,10 +336,21 @@ describe.skipIf(!BROWSER)('the operator pages in a browser, through startLoopCla
     await expect.poll(() => openPlace(page, 'Skills and tools'), { timeout: 10_000 }).toBe(true)
     await expect.poll(() => pageText(page), { timeout: 15_000 }).toContain('bundled')
     expect(await pageText(page)).toContain('Plugins')
+    // The runtime switch (OC-153): a skill turned off and back on from the page, kept in the state directory.
+    const skill = (await rpc<{ skills: { name: string }[] }>(instance, 'extensions.list')).payload.skills[0]?.name ?? ''
+    const switchSkill = (label: string): Promise<boolean> =>
+      page.evaluate<boolean>(`(() => { const b = document.querySelector('main.claw-page button[aria-label=${JSON.stringify(`${label} ${skill}`)}]'); b?.click(); return b !== null })()`)
+    const switches = () => (JSON.parse(readFileSync(join(instance.state, 'extension-switches.json'), 'utf8')) as { disabled: { skills: string[] } }).disabled.skills
+    await expect.poll(() => switchSkill('Turn off'), { timeout: 10_000 }).toBe(true)
+    await expect.poll(() => pageText(page), { timeout: 15_000 }).toContain(`${skill} is off from the next turn.`)
+    expect(switches()).toEqual([skill])
+    await expect.poll(() => switchSkill('Turn on'), { timeout: 10_000 }).toBe(true)
+    await expect.poll(() => pageText(page), { timeout: 15_000 }).toContain(`${skill} is on from the next turn.`)
+    expect(switches()).toEqual([])
 
     await expect.poll(() => openPlace(page, 'Update and memory'), { timeout: 10_000 }).toBe(true)
     await expect.poll(() => pageText(page), { timeout: 20_000 }).toMatch(/loopclaw update|npm i -g loopclaw@latest/)
-    expect(await pageText(page)).toContain('LoopClaw has no dreaming')
+    expect(await pageText(page)).toContain('dreaming consolidates it in a background pass')
 
     await expect.poll(() => openPlace(page, 'Channel status'), { timeout: 10_000 }).toBe(true)
     await expect.poll(() => pageText(page), { timeout: 15_000 }).toContain('No chat platform is configured.')
@@ -385,5 +396,10 @@ describe.skipIf(!BROWSER)('the operator pages in a browser, through startLoopCla
     ).toBe(true)
     await expect.poll(() => pageText(page), { timeout: 15_000 }).toContain('Hemligheter')
     expect(await pageText(page)).toContain('gäller direkt')
+    await expect.poll(
+      () => page.evaluate<boolean>(`(() => { document.querySelector('button[aria-label="Visa menyn"]')?.click(); const b = [...document.querySelectorAll('nav[aria-label="Operatör"] button')].find((e) => e.textContent.includes('Färdigheter och verktyg')); b?.click(); return b !== undefined })()`),
+      { timeout: 20_000 },
+    ).toBe(true)
+    await expect.poll(() => pageText(page), { timeout: 15_000 }).toContain('Stäng av')
   })
 })

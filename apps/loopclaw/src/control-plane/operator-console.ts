@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 
 import { createJsonlLedger, type ApprovalRecord } from 'loopzero-agents/auth'
+import type { Dreaming } from 'loopzero-agents/dreaming'
 import { listSessions } from 'loopzero-agents/session'
 import {
   createLogTail,
@@ -14,6 +15,7 @@ import {
 import { openSessionLabels } from 'loopzero-host/sessions'
 
 import { THINKING_LEVELS } from '../agent/create-agent.js'
+import { extensionSwitchesOf } from '../agent/extension-switches.js'
 import type { LoginCodes } from '../channels/whatsapp-qr.js'
 import type { MemoryWiring } from '../memory/wiring.js'
 import type { ChatTurns } from '../sessions/chat-sessions.js'
@@ -84,12 +86,19 @@ function decisionOf(record: ApprovalRecord): OperatorApprovalDecision {
   }
 }
 
+/** The dreaming methods' source (OC-153), when the instance dreams. */
+function dreamingSource(dreaming: Dreaming | undefined): Pick<OperatorConsoleSources, 'dreaming'> {
+  return dreaming === undefined ? {} : { dreaming }
+}
+
 /** What the console reads of the running instance besides the feed. */
 export interface OperatorConsoleDeps extends OperatorSettingsDeps {
   readonly workspace: string
   readonly stateDir: string | undefined
   readonly turns: () => ChatTurns | undefined
   readonly memory: () => MemoryWiring | undefined
+  /** Read once, when the sources are built: the app exists by then. Absent: no dreaming methods. */
+  readonly dreaming?: () => Dreaming | undefined
   readonly loginCodes: () => LoginCodes | undefined
   /** Where the exec gate's receipts are read: PostgreSQL under `LOOPCLAW_DATABASE`, else the state directory's ledger. */
   readonly receipts?: { read(): Promise<ApprovalRecord[]> }
@@ -105,6 +114,8 @@ export function operatorConsoleSources(feed: OperatorFeed, deps: OperatorConsole
   const receipts = deps.receipts ?? (stateDir === undefined ? undefined : createJsonlLedger(stateDir))
   const turns = deps.turns
   const whatsapp = deps.platforms.includes('whatsapp')
+  // The file the agent factories read on every turn, so a switch flipped here reaches the next one (OC-153).
+  const extensionSwitches = extensionSwitchesOf(env)
   return {
     sessionLabels: openSessionLabels(join(stateDir ?? join(workspace, '.loopclaw'), 'session-labels.json')),
     sessionThinking: {
@@ -121,8 +132,10 @@ export function operatorConsoleSources(feed: OperatorFeed, deps: OperatorConsole
     config: operatorConfig(deps),
     models: () => operatorModels(deps),
     extensions: () => operatorExtensions(env, workspace),
+    ...(extensionSwitches === undefined ? {} : { extensionSwitches }),
     update: () => operatorUpdate(env),
     memory: () => operatorMemory(env, deps.memory()),
+    ...dreamingSource(deps.dreaming?.()),
     ...(whatsapp ? { loginCodes: { channels: ['whatsapp'], latest: () => deps.loginCodes()?.latest() } } : {}),
     ...(receipts === undefined ? {} : { approvalHistory: async () => (await receipts.read()).map(decisionOf).reverse() }),
     logs: feed.logs,

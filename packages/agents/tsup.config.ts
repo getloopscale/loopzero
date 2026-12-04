@@ -65,6 +65,8 @@ export default defineConfig({
     skills: 'src/skills-entry.ts',
     // OC-131: PostgreSQL backends for the job store, the approval receipts and usage; loads `pg`, an optional peer.
     postgres: 'src/postgres-entry.ts',
+    // OC-153 — background memory consolidation (dreaming); opt-in, each run with new material is a model call.
+    dreaming: 'src/dreaming-entry.ts',
   },
   format: ['esm'],
   dts: true,

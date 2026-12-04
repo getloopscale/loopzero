@@ -13,6 +13,8 @@ export const REVIEW_INSTRUCTIONS =
 
 /** The memory of one instance: SDK memory per sender scope, plus the transcript search only LoopClaw has. */
 export interface MemoryWiring {
+  /** Where the SDK keeps facts and LoopClaw its `turns.jsonl`. */
+  readonly dir: string
   readonly store: MemoryStore
   /** The tools an agent of any surface gets. */
   readonly tools: readonly CustomTool[]
@@ -75,6 +77,7 @@ export function createMemory(
     message: string,
     surface: string,
     sessionKey: string,
+    scope: string,
   ): TurnRun => {
     let recorded = false
     return new Proxy(run, {
@@ -92,6 +95,7 @@ export function createMemory(
                   user: message,
                   assistant: result.result,
                   at: new Date().toISOString(),
+                  scope,
                 },
                 report,
               )
@@ -107,6 +111,7 @@ export function createMemory(
     })
   }
   return {
+    dir,
     store,
     tools: [sessionSearchTool(store)],
     settings: (scope = OWNER_SCOPE) => ({
@@ -127,12 +132,12 @@ export function createMemory(
         return {}
       }
     },
-    record(agent, surface, sessionKey) {
+    record(agent, surface, sessionKey, scope = OWNER_SCOPE) {
       return new Proxy(agent, {
         get(target, property) {
           if (property === 'send') {
             return async (message: TurnMessage, options?: Parameters<TurnAgent['send']>[1]) =>
-              wrapRun(await target.send(message, options), textOf(message), surface, sessionKey)
+              wrapRun(await target.send(message, options), textOf(message), surface, sessionKey, scope)
           }
           const value: unknown = Reflect.get(target, property, target)
           return typeof value === 'function'

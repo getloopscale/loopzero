@@ -1,8 +1,9 @@
-import { Agent } from 'loopzero-sdk'
+import { Agent, listWorkspacePlugins } from 'loopzero-sdk'
 import type { CustomTool, HookApprovalGate, MemorySettings, McpServerConfig, ModelSelection, Plugin, SDKAgent } from 'loopzero-sdk'
 import { sdkCredentialOptions, type ModelKeyPool } from 'loopzero-agents/auth'
 import { readThinkingLevel, withThinkingParam, type ThinkingLevel } from 'loopzero-agents/presets'
 import { createLegacySkillBinaries, createSkillLayers, type SkillLayerSettings } from 'loopzero-agents/skills'
+import type { ExtensionSwitches } from 'loopzero-host/operator-console'
 
 import { custodianSkills } from '../skills/custodian.js'
 import { bundledSkills } from '../skills/registry.js'
@@ -103,6 +104,12 @@ export interface LoopClawAgentOptions<Model extends string | ModelSelection = st
   readonly thinking?: ThinkingLevel
   /** `LOOPCLAW_MODEL_KEYS` (OC-47): the SDK is given this pool in place of `apiKey` and rotates through it. */
   readonly keyPool?: ModelKeyPool
+  /**
+   * Only with a plugin workspace and the runtime switch (OC-153): the installed plugins the operator
+   * switched off, asked when the agent is created, so `createLoopClawAgent` hands the SDK the others
+   * by name and a switched-off plugin's code is never imported.
+   */
+  readonly disabledPlugins?: () => ReadonlySet<string>
 }
 
 /** An import handed to a `/control` agent, and whether its MCP servers are on (`LOOPCLAW_IMPORTED_MCP`). */
@@ -139,6 +146,12 @@ export interface LoopClawAgentInput<Model extends string | ModelSelection> {
   readonly extraSkillDirs?: readonly string[]
   /** The system agent (the owner's `/control` agent) also gets the custodian skills (OC-137). */
   readonly custodian?: boolean
+  /**
+   * The runtime switch for skills, plugins and MCP servers (OC-153). A switched-off skill is left out
+   * of every turn resolved after the switch, a switched-off MCP server out of every agent built after
+   * it, and a switched-off plugin is not loaded by one. Absent switches nothing off.
+   */
+  readonly extensionSwitches?: ExtensionSwitches
 }
 
 /**
@@ -169,8 +182,13 @@ export function loopClawAgentOptions<Model extends string | ModelSelection>(
   // source, which would also load project hooks. It takes the first skill of a name, so workspace first.
   const custodian = input.custodian === true ? custodianSkills() : []
   const imported = input.imported?.setup.skills ?? []
+  const switches = input.extensionSwitches
   const layers = createSkillLayers({
     roots: explicitSkillRoots(input),
+    // Asked at every resolution, so a skill switched off mid-session leaves that session's next turn.
+    ...(switches === undefined
+      ? {}
+      : { disabled: () => switches.disabled('skills'), disabledPlugins: () => switches.disabled('plugins') }),
     // With the `project` source on, the project roots and plugin skill folders follow ours.
     ...(projectSourceOn(input) ? { project: input.pluginWorkspace === undefined ? {} : { cwd: input.pluginWorkspace } } : {}),
     // A later list wins a name; a skill folder's skill beats all of them.
@@ -183,13 +201,49 @@ export function loopClawAgentOptions<Model extends string | ModelSelection>(
     // Roots are listed again each turn: a plugin skill folder added mid-session is found (OC-72).
     skillsRefresh: () => layers.resolve(),
   }
-  const importedOptions = input.imported === undefined ? withSkills : withImport(withSkills, input.imported)
+  const importedOptions = withoutDisabledServers(
+    input.imported === undefined ? withSkills : withImport(withSkills, input.imported),
+    input,
+  )
   // Every agent gets `skill_read`, so the model can read a body the prompt block lists by name only;
   // it serves only what the model is offered, from the same layers, re-read on every call.
   const skilled = withProviders(importedOptions, input.providers)
   const withRead = { ...skilled, tools: [...(skilled.tools ?? []), layers.skillRead()] }
   const suffix = input.toolOptions?.systemPromptSuffix
   return suffix === undefined || suffix === '' ? withRead : { ...withRead, systemPrompt: `${withRead.systemPrompt}\n\n${suffix}` }
+}
+
+/**
+ * `options` without the MCP servers the operator switched off, and with the switched-off plugins to
+ * leave out when the agent loads a plugin workspace (OC-153). An agent is built per `/control` turn, so
+ * the next turn reads the switch.
+ */
+function withoutDisabledServers<Model extends string | ModelSelection>(
+  options: LoopClawAgentOptions<Model>,
+  input: LoopClawAgentInput<Model>,
+): LoopClawAgentOptions<Model> {
+  const switches = input.extensionSwitches
+  if (switches === undefined) return options
+  const withPlugins = input.pluginWorkspace === undefined ? options : { ...options, disabledPlugins: () => switches.disabled('plugins') }
+  if (options.mcpServers === undefined) return withPlugins
+  const off = switches.disabled('mcpServers')
+  const kept = Object.fromEntries(Object.entries(options.mcpServers).filter(([name]) => !off.has(name)))
+  return { ...withPlugins, mcpServers: kept }
+}
+
+/**
+ * The SDK's `plugins` for an agent that loads a plugin workspace with some plugins switched off: the
+ * installed plugins it keeps, by manifest name (the SDK loads no other from the workspace), beside the
+ * code plugins. `undefined` when nothing is switched off, so the SDK loads every installed plugin.
+ */
+async function pluginSettingsOf(
+  options: LoopClawAgentOptions<string | ModelSelection>,
+): Promise<{ enabled: string[]; code: Plugin[] } | undefined> {
+  const off = options.disabledPlugins?.()
+  const cwd = options.local.cwd
+  if (off === undefined || off.size === 0 || cwd === undefined || options.local.settingSources?.includes('plugins') !== true) return undefined
+  const installed = await listWorkspacePlugins(cwd)
+  return { enabled: installed.map((plugin) => plugin.name).filter((name) => !off.has(name)), code: [...(options.plugins ?? [])] }
 }
 
 /**
@@ -282,18 +336,20 @@ export function withSdkSkills<T extends { skills?: unknown }>(options: T): Omit<
  */
 export function toSdkAgentOptions<T extends { model?: unknown; skills?: unknown; thinking?: unknown; keyPool?: unknown }>(
   options: T,
-): Omit<T, 'skillsRefresh' | 'thinking' | 'keyPool'> {
-  const { thinking, keyPool, ...withKey } = withSdkSkills(options) as Omit<T, 'skillsRefresh'> & {
+): Omit<T, 'skillsRefresh' | 'thinking' | 'keyPool' | 'disabledPlugins'> {
+  // `disabledPlugins` is LoopClaw's own; only `createLoopClawAgent`, the one path with a plugin workspace, reads it.
+  const { thinking, keyPool, disabledPlugins: _disabledPlugins, ...withKey } = withSdkSkills(options) as Omit<T, 'skillsRefresh'> & {
     thinking?: ThinkingLevel
     keyPool?: LoopClawAgentOptions['keyPool']
     apiKey?: string
+    disabledPlugins?: unknown
   }
   const { apiKey, ...withoutKey } = withKey
   const rest = { ...withoutKey, ...sdkCredentialOptions(apiKey, keyPool) }
   const model = (rest as { model?: string | ModelSelection }).model
   return (model === undefined ? rest : { ...rest, model: withThinkingParam(model, thinking) }) as unknown as Omit<
     T,
-    'skillsRefresh' | 'thinking' | 'keyPool'
+    'skillsRefresh' | 'thinking' | 'keyPool' | 'disabledPlugins'
   >
 }
 
@@ -302,6 +358,8 @@ export async function createLoopClawAgent<Model extends string | ModelSelection>
   options: LoopClawAgentOptions<Model>,
 ): Promise<SDKAgent> {
   const skills = options.skillsRefresh === undefined ? options.skills : await options.skillsRefresh()
+  const pluginSettings = await pluginSettingsOf(options)
+  const plugins = pluginSettings ?? options.plugins
   return Agent.create({
     model: withThinkingParam(options.model, options.thinking),
     ...sdkCredentialOptions(options.apiKey, options.keyPool),
@@ -309,7 +367,7 @@ export async function createLoopClawAgent<Model extends string | ModelSelection>
     memory: options.memory,
     local: options.local,
     ...(options.tools === undefined ? {} : { tools: options.tools }),
-    ...(options.plugins === undefined ? {} : { plugins: options.plugins }),
+    ...(plugins === undefined ? {} : { plugins }),
     systemPrompt: options.systemPrompt,
     sendDefaults: options.sendDefaults,
     ...(options.modelFallback === undefined ? {} : { modelFallback: options.modelFallback }),

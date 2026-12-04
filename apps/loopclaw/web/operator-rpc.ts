@@ -8,6 +8,10 @@ import { useCallback, useEffect, useState } from 'react'
  */
 export const OPERATOR_RPC = '/api/v1/admin/rpc'
 export const OPERATOR_BROWSERS = '/control/browsers'
+/** The Web Push service worker the instance serves (`src/control-plane/web-push.ts` spells it, tied by a test). */
+export const PUSH_WORKER = '/webchat/push-worker.js'
+/** `/webchat` itself, which the worker's `Service-Worker-Allowed` header permits. */
+export const PUSH_SCOPE = '/webchat'
 
 const KEY = 'loopclaw.operator.token'
 let inMemory: string | undefined

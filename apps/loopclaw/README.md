@@ -1107,8 +1107,8 @@ your own `telegram:<id>` in `LOOPCLAW_OWNERS`: only owners are signed in.
 
 The WebChat menu has an Operator section with the pages OpenClaw's Control UI gives an operator:
 an overview with a manual method call, channel status, agents, automations, stored sessions, usage,
-standing shell approvals, devices and browsers, a live log tail, the configuration, models, skills
-and tools, and the update and memory state. Start LoopClaw with
+standing shell approvals, devices and browsers, notifications, a live log tail, the configuration,
+models, skills and tools, and the update and memory state. Start LoopClaw with
 `LOOPCLAW_CONTROL_TOKEN` and `LOOPCLAW_ADMIN_RPC=on`, open `/webchat`, pick a page and enter the
 control token. The page keeps that token in the tab's `sessionStorage` and sends it only in the
 `Authorization: Bearer` header to `POST /api/v1/admin/rpc` and `/control/browsers`, the same routes
@@ -1124,9 +1124,10 @@ What each page can change:
 | Sessions | the stored conversations | rename, archive or restore, set the reasoning level for the next turn |
 | Approvals | standing shell approvals and the gate's decision history | revoke an approval |
 | Devices | pairing requests, paired devices, browser sessions | approve or reject a request, remove a device, approve a browser code, revoke a browser |
+| Notifications | this browser's Web Push subscription and what it receives | enable or turn off notifications, choose approvals and pairing requests, send a test |
 | Configuration | every LoopClaw setting from the environment and the config file, secrets by name and presence | `LOOPCLAW_MODEL`, `LOOPCLAW_MODEL_FALLBACK` and `LOOPCLAW_THINKING` |
 | Models | the active route, its fallbacks, each provider's credential state and subscription login, the suggested models | nothing |
-| Skills and tools | skills with any missing binary, plugins, MCP servers | nothing |
+| Skills and tools | skills with any missing binary, plugins, MCP servers, and whether each is on | turn a skill, plugin or MCP server off or back on |
 | Update and memory | installed version and commit, the commit the update channel offers, the update command, the memory backend | nothing |
 
 A secret's value never reaches the page. The three live settings are written to the config file
@@ -1137,9 +1138,43 @@ after a restart, and so does an automation's run history. The log page reads the
 the instance wrote, with secrets masked, and says when older lines were dropped. The pages are in
 English and Swedish.
 
-Not in LoopClaw, so not on the pages: switching a skill, plugin or MCP server off at runtime,
-notifications (web push) and dreaming. Updating still runs on the server with the command the
-Update page shows.
+A skill, plugin or MCP server turned off on the Skills and tools page is left out of the next turn,
+with no restart, and stays off after one. The switches live in `extension-switches.json` under
+`LOOPCLAW_STATE_DIR`, or under `<workspace>/.loopclaw` when that is unset. A turn that is already
+running keeps what it started with. The admin RPC flips the same switches with `skills.update`
+(`{ skillKey, enabled }`), `plugins.setEnabled` (`{ pluginId, enabled }`) and
+`mcp.servers.setEnabled` (`{ server, enabled }`), and answers `NOT_FOUND` for a name the instance
+does not list. A skill turned off leaves every surface, chat sessions included. Plugins and MCP
+servers only reach the owner's `/control` agent, so that is where turning one off shows.
+
+Not in LoopClaw, so not on the pages: dreaming. Updating still runs on
+the server with the command the Update page shows.
+
+#### Notifications
+
+The Notifications page turns on Web Push for the browser it is open in, so the owner hears about
+two things with the panel closed: a shell command waiting for `/approve` in a chat, and a device
+asking to pair. Select **Enable notifications** and allow them when the browser asks. The page
+registers LoopClaw's service worker (`/webchat/push-worker.js`), subscribes with the instance's
+VAPID public key at the browser's own push service, and registers that subscription through the
+admin RPC. **Send a test** pushes to this browser; **Turn off** removes it from the instance and
+from the browser.
+
+The text is generic on purpose, as OpenClaw's approval pushes are: "Approval requested" or
+"Pairing requested", never the command, the chat or a name. A click opens the Approvals or
+Devices page. When the command is answered, or times out, and when a request is approved or
+rejected, a second push replaces the alert in place. A push for an approval lives as long as the
+approval can be answered (120 seconds), so a browser that comes online later is not told about a
+question that is gone.
+
+Web Push is on whenever `LOOPCLAW_ADMIN_RPC=on` and `LOOPCLAW_STATE_DIR` are set;
+`LOOPCLAW_WEB_PUSH=off` turns it off. The VAPID key pair is made on first use in
+`<state dir>/web-push-vapid.json` with mode 0600, and no method or log line carries its private
+half. Subscriptions live in `<state dir>/web-push-subscriptions.json`; a browser whose push service
+answers 404 or 410 is removed from it, and a busy or failing push service is tried again with
+backoff. `LOOPCLAW_WEB_PUSH_SUBJECT` sets the `mailto:` or `https:` contact the push services see.
+The page needs a secure origin: `localhost`, or HTTPS. On iPhone and iPad, Web Push works only
+after **Add to Home Screen**, from the installed app.
 
 ### Portals
 

@@ -287,7 +287,8 @@ usage.record({ surface: 'webchat', model: 'openrouter/x', inputTokens: 10, outpu
 | `config.get` | none | `{ file?, entries: [{ key, value?, secret, set, applies, channel? }] }`; a secret never carries `value` |
 | `config.set` | `{ key, value }` (`null` unsets) | refused for a secret, an unknown key or an entry whose `applies` is `restart` |
 | `secrets.list` | none | `{ secrets: [{ name, present }] }` |
-| `models.list`, `extensions.list`, `update.status`, `memory.status` | none | what the app's source returns |
+| `models.list`, `extensions.list`, `update.status`, `memory.status` | none | what the app's source returns; with `extensionSwitches`, every `extensions.list` entry carries `enabled` |
+| `skills.update`, `plugins.setEnabled`, `mcp.servers.setEnabled` | `{ skillKey, enabled }`, `{ pluginId, enabled }`, `{ server, enabled }` | `{ ok, <name>, enabled, restartRequired: false, entry }`, or `NOT_FOUND` for a name `extensions` does not list; need `extensionSwitches` |
 | `channels.login.code` | `{ channel }` | `{ channel, code: { text, issuedAt } \| null }` |
 
 `sessions.list` also takes `includeArchived` and hides archived sessions without it. Keep titles
@@ -295,8 +296,73 @@ and archive flags with `openSessionLabels(file)` from `loopzero-host/sessions`, 
 setting of an instance config file with `config.setEntry(path, key, value)`, which keeps the
 file's other lines, comments and includes.
 
+Keep the switches with `openExtensionSwitches(file)`: the names turned off for each kind, in one
+0600 file. Every read checks whether the file was saved since, so the agent factories of the same
+app, or of another process, see a switch as soon as it is written. Give it to
+`operatorConsoleMethods` as `extensionSwitches` beside `extensions`, and read `disabled(kind)` where
+the app builds a turn.
+
 A source left out leaves its methods out. Bad params answer `INVALID_REQUEST`. The names follow
 OpenClaw's Gateway methods; `logs.tail` reads memory, not a file, so its answer has no `file`.
+
+## `createWebPush` (`loopzero-host/web-push`)
+
+Web Push from the server to a browser that has no page of yours open. Messages are encrypted as
+RFC 8291 specifies (`aes128gcm`, a fresh key and salt per message) and every request carries a
+VAPID JWT (RFC 8292), all with `node:crypto`: the package adds no dependency.
+
+```ts
+import { createAdminRpc } from 'loopzero-host/admin-rpc'
+import { createWebPush, webPushMethods, webPushServiceWorker } from 'loopzero-host/web-push'
+
+const push = createWebPush({
+  keyFile: `${stateDir}/web-push-vapid.json`,
+  subscriptionsFile: `${stateDir}/web-push-subscriptions.json`,
+  subject: 'mailto:ops@example.com',
+  categories: ['approvals', 'pairing'],
+})
+const rpc = createAdminRpc({ token, methods: { ...myMethods, ...webPushMethods(push, { test: { title: 'Test' } }) } })
+// Serve webPushServiceWorker({ defaultTitle: 'My app' }) as text/javascript, then:
+await push.send(
+  { title: 'Approval requested', body: 'Open the console.', tag: 'approval-42', url: '/console#approvals' },
+  { category: 'approvals', ttlSeconds: 120, urgency: 'high' },
+)
+```
+
+The VAPID key pair is made on first use and kept in `keyFile` with mode 0600. The private key
+never leaves that file: `openVapidIdentity` returns the public key and a function that signs, and
+no method answers with more. Subscriptions are kept in `subscriptionsFile`, 0600, one per endpoint.
+An endpoint must be an `https:` URL, `p256dh` a point on P-256 and `auth` 16 bytes; anything else
+is refused before it is stored.
+
+`send` encrypts for each browser that chose the category and posts to its push service:
+
+| The push service answers | `send` does |
+|---|---|
+| 2xx | `delivered` |
+| 404 or 410 | removes the subscription, `expired` |
+| 429, 5xx, or no answer | waits and tries again, up to 3 tries: `Retry-After` when given, else 1 s then 2 s; it gives up once a wait would outlive the message's TTL |
+| any other status | `failed`, the subscription kept |
+
+A message's JSON must fit one push record (`MAX_WEB_PUSH_PLAINTEXT_BYTES`, 3993 bytes), or `send`
+throws `payload_too_large` before anything is sent. The `Topic` header defaults to a hash of the
+tag, so a push service replaces an undelivered message with a newer one of the same tag.
+
+| Method | Params | Answer |
+|---|---|---|
+| `push.web.vapidPublicKey` | none | `{ vapidPublicKey }` |
+| `push.web.subscribe` | `{ endpoint, keys: { p256dh, auth }, label?, categories? }` | `{ subscriptionId, categories }`; a bad subscription is `INVALID_REQUEST` |
+| `push.web.unsubscribe` | `{ endpoint }` | `{ removed }` |
+| `push.web.status` | `{ endpoint? }` | `{ subscribed, count, categories, subscription? }` |
+| `push.web.preferences.get`, `.set` | `{ endpoint }`, `{ endpoint, categories }` | `{ categories }`, or `NOT_FOUND` |
+| `push.web.test` | `{ endpoint? }` | `{ results }`, one browser or every one, whatever its categories |
+
+No answer carries an endpoint or a subscription key. The service worker shows the title, body and
+tag of each push. A click focuses an open page in its scope and leads it to the message's `url`,
+or opens one; a `url` outside the worker's origin and scope leads to the scope. Serve the worker
+from inside the page's directory, or send `Service-Worker-Allowed` to widen its scope.
+`decryptWebPushPayload` is the receiving side, for a test push service that holds the browser's
+private key.
 
 ## `createChannelAssistant` (`loopzero-host/channel-assistant`)
 

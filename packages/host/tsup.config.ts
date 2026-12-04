@@ -40,6 +40,7 @@ export default defineConfig({
     'reply-output/index': 'src/reply-output/index.ts',
     'event-bridge/index': 'src/event-bridge/index.ts',
     'remote-access/index': 'src/remote-access/index.ts',
+    'web-push/index': 'src/web-push/index.ts',
     service: 'src/service-entry.ts',
   },
   format: ['esm'],

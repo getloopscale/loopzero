@@ -4,6 +4,7 @@ import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { loadInstructionTree } from 'loopzero-agents/config'
+import type { ExtensionSwitches } from 'loopzero-host/operator-console'
 
 import { customProviderPlugins, parseCustomProviders } from '../agent/custom-providers.js'
 import { createLoopClawAgent, loopClawAgentOptions } from '../agent/create-agent.js'
@@ -16,6 +17,7 @@ import type {
 import { parseFallbackModels, parseThinkingLevel } from '../agent/create-agent.js'
 import { parseApprovedHooks } from '../agent/hook-approval.js'
 import { readAgentGuidance, withAgentGuidance } from '../agent/agent-guidance.js'
+import { extensionSwitchesOf } from '../agent/extension-switches.js'
 import { runAdvisorFor } from '../agent/run-advisor.js'
 import { MAIN_AGENT, type AgentProfile } from '../routing/routing-env.js'
 import { creativeSkillDirs } from '../skills/creative.js'
@@ -137,7 +139,14 @@ export function agentOptionsFor(
     providers: customProviderPlugins(parseCustomProviders(env)),
     ...thinkingOf(env),
     ...agentTelemetry(readTelemetrySettings(env)),
+    ...switchesOf(env),
   })
+}
+
+/** The instance's runtime switch for skills, plugins and MCP servers (OC-153), when it keeps one. */
+function switchesOf(env: BindEnvironment): { extensionSwitches?: ExtensionSwitches } {
+  const extensionSwitches = extensionSwitchesOf(env)
+  return extensionSwitches === undefined ? {} : { extensionSwitches }
 }
 
 /**
@@ -254,6 +263,7 @@ export function createAgentFactory(
           ? {}
           : { pluginWorkspace: env.LOOPCLAW_PLUGIN_WORKSPACE }),
       ...(imported === undefined ? {} : { imported }),
+      ...switchesOf(env),
     }))
     // The owner's `/control` agent is the same assistant as the chat one, so it opens with the same persona files (OC-55).
     const workspace = identity?.workspace ?? env.LOOPCLAW_WORKSPACE?.trim() ?? ''

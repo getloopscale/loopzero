@@ -9,6 +9,11 @@ export interface StoredTurn {
   readonly user: string
   readonly assistant: string
   readonly at: string
+  /**
+   * The sender scope the turn was answered in (`owner`, or `platform:sender`). Dreaming learns only
+   * from the owner's turns; a row written before this field existed has none and is never trusted.
+   */
+  readonly scope?: string
 }
 
 export interface SessionHit extends StoredTurn {

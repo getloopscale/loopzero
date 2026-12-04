@@ -8,6 +8,7 @@ import { parseWidget } from '../src/canvas/widget-schema.js'
 import { WEBCHAT_API, webchatAgentOptions } from './agent-options.js'
 import {
   ArrowUp,
+  Bell,
   Bot,
   BrandMark,
   CalendarClock,
@@ -58,11 +59,13 @@ const OPERATOR_PLACES: readonly { readonly view: OperatorView; readonly icon: Re
   { view: 'usage', icon: <Coins />, label: 'nav.op.usage' },
   { view: 'approvals', icon: <ShieldCheck />, label: 'nav.op.approvals' },
   { view: 'devices', icon: <Smartphone />, label: 'nav.op.devices' },
+  { view: 'notifications', icon: <Bell />, label: 'nav.op.notifications' },
   { view: 'logs', icon: <ScrollText />, label: 'nav.op.logs' },
   { view: 'config', icon: <SlidersHorizontal />, label: 'nav.op.config' },
   { view: 'models', icon: <Cpu />, label: 'nav.op.models' },
   { view: 'extensions', icon: <Puzzle />, label: 'nav.op.extensions' },
   { view: 'system', icon: <CircleArrowUp />, label: 'nav.op.system' },
+  { view: 'dreaming', icon: <Moon />, label: 'nav.op.dreaming' },
 ]
 
 /** A message's text parts joined. */
@@ -755,6 +758,12 @@ function isWide(): boolean {
   return typeof matchMedia !== 'function' || matchMedia('(min-width: 900px)').matches
 }
 
+/** The operator page the URL's hash names, or the conversation. */
+function operatorViewOfHash(): View {
+  const named = location.hash.slice(1)
+  return isOperatorView(named) ? named : 'chat'
+}
+
 /**
  * The page behind the token: the menu, the bar on top, the conversation or a page of the instance,
  * and the status line. The conversations live in the tab's memory and end with it, as the token
@@ -763,7 +772,16 @@ function isWide(): boolean {
  */
 function Shell({ token }: { readonly token: string | undefined }) {
   const overview = useOverview(token)
-  const [view, setView] = useState<View>('chat')
+  const [view, setView] = useState<View>(operatorViewOfHash)
+  // A notification's link names an operator page in the hash (`/webchat#approvals`), as does a click that lands on an open panel.
+  useEffect(() => {
+    const follow = (): void => {
+      const named = operatorViewOfHash()
+      if (named !== 'chat') setView(named)
+    }
+    addEventListener('hashchange', follow)
+    return () => removeEventListener('hashchange', follow)
+  }, [])
   const [operatorToken, setOperatorToken] = useState(readOperatorToken)
   const keepOperatorToken = (value: string | undefined): void => {
     writeOperatorToken(value)

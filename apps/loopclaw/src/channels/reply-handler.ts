@@ -13,6 +13,8 @@ import { learnPrompt } from 'loopzero-agents/tools'
 
 import type { TurnAgent, TurnRun } from '../agent-port.js'
 import { ownerCommands, type OwnerInspection, type ReasoningSwitch } from './owner-commands.js'
+import { dreamingCommand } from '../memory/dreaming-command.js'
+import type { Dreaming } from 'loopzero-agents/dreaming'
 import { type ConversationAccess, conversationCommands, type ConversationCommandOptions } from './conversation-commands.js'
 import { maskSecrets } from 'loopzero-gateway'
 import { type BroadcastOptions, createMaskedBroadcast } from './broadcast-groups.js'
@@ -112,6 +114,8 @@ export interface ReplyHandlerOptions {
   readonly inspect?: OwnerInspection
   /** `/reasoning on|off` (OC-105); without it, `/reasoning` is an ordinary message. */
   readonly reasoning?: ReasoningSwitch
+  /** `/dreaming` (OC-153), owner checks through `inspect`; without it, `/dreaming` is an ordinary message. */
+  readonly dreaming?: Dreaming
   /**
    * `/fork`, `/btw`, `/export`, `/loop`, `/allowlist` and `/fast`; each without its member is an
    * ordinary message. With `fast`, a session that turned it on runs its turns on the fast model.
@@ -450,6 +454,10 @@ function channelCommands(options: ReplyHandlerOptions, turns: ChatTurns, broadca
     )
   }
   definitions.push(...ownerCommands<ChannelCommandContext>(say, options.inspect, options.reasoning))
+  if (options.dreaming !== undefined) {
+    const isOwner = options.inspect?.isOwner ?? (() => false)
+    definitions.push(dreamingCommand<ChannelCommandContext>(say, options.dreaming, isOwner))
+  }
   const extra = options.conversationCommands
   if (extra !== undefined) {
     const fail = async (c: ChannelCommandContext, text: string, error: unknown): Promise<never> => {

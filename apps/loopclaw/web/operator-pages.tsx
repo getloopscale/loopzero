@@ -9,6 +9,8 @@ import {
   type OperatorResult,
   useOperatorRead,
 } from './operator-rpc.js'
+import { DreamingPage } from './operator-dreaming-page.js'
+import { NotificationsPage } from './notifications.js'
 import { SETTINGS_PAGES, SettingRows } from './operator-settings-pages.js'
 import { Dot, PageHeader, Quiet, Row, Rows, Stats, Surface, type Tone } from './surface.js'
 
@@ -26,11 +28,13 @@ export const OPERATOR_VIEWS = [
   'usage',
   'approvals',
   'devices',
+  'notifications',
   'logs',
   'config',
   'models',
   'extensions',
   'system',
+  'dreaming',
 ] as const
 export type OperatorView = (typeof OPERATOR_VIEWS)[number]
 
@@ -1050,8 +1054,10 @@ const PAGES: Record<OperatorView, (props: PageProps) => ReactNode> = {
   usage: UsagePage,
   approvals: ApprovalsPage,
   devices: DevicesPage,
+  notifications: NotificationsPage,
   logs: LogsPage,
   ...SETTINGS_PAGES,
+  dreaming: DreamingPage,
 }
 
 /** One operator page, behind the control token. */

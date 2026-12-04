@@ -1,3 +1,5 @@
+import { basename, dirname } from 'node:path'
+
 import { SkillReadTool, type CustomTool, type InlineSkill } from 'loopzero-sdk'
 import { resolveSkillRoots, type Skill } from 'loopzero-sdk/skills'
 
@@ -19,8 +21,9 @@ export interface SkillLayerSettings {
   readonly skillsDir?: string
   readonly inline: InlineSkill[]
   /**
-   * Present only when a discovered skill had to be withheld (its file could not be read): every other
-   * skill's name, so the SDK lists the withheld one nowhere. Absent means every skill is enabled.
+   * Present only when a skill had to be withheld (its file could not be read, or the operator switched
+   * it off through `disabled`): every other skill's name, so the SDK lists the withheld one nowhere.
+   * Absent means every skill is enabled.
    */
   readonly enabled?: string[]
 }
@@ -42,6 +45,19 @@ export interface SkillLayersOptions {
   readonly inline?: readonly (readonly InlineSkill[])[]
   /** The legacy-key adapter from `createLegacySkillBinaries`; one per process keeps its warnings once per file. */
   readonly legacy: LegacySkillBinaries
+  /**
+   * The names an operator switched off, read again at every resolution, so a switch flipped while the
+   * process runs reaches the next turn. A switched-off name is withheld wherever it comes from (a
+   * folder, an inline list, a legacy adaptation): the SDK does not list it and `skill_read` does not
+   * serve it. A name no layer holds is ignored.
+   */
+  readonly disabled?: () => Iterable<string>
+  /**
+   * The plugins an operator switched off, read again at every resolution: with `project` on, the skill
+   * folder of a plugin bundle (`<plugins root>/<plugin folder>/skills`) whose folder has one of these
+   * names is not read. A plugin installed by `installWorkspacePlugin` sits in a folder of its manifest name.
+   */
+  readonly disabledPlugins?: () => Iterable<string>
 }
 
 /** Skill roots with precedence, rebuilt from disk on every call. */
@@ -102,19 +118,26 @@ export function createSkillLayers(options: SkillLayersOptions): SkillLayers {
       cwd: options.project.cwd ?? process.cwd(),
       settingSources: ['project', 'plugins'],
     })
-    return [...explicit, ...found.map((root) => root.dir)]
+    const offPlugins = new Set(options.disabledPlugins?.() ?? [])
+    const kept = found.filter(
+      (root) => root.kind !== 'plugin' || !offPlugins.has(basename(dirname(root.dir))),
+    )
+    return [...explicit, ...kept.map((root) => root.dir)]
   }
 
   const resolveTurn = async (): Promise<{ settings: SkillLayerSettings; winners: Skill[] }> => {
     const dirs = await rootsNow()
+    const off = new Set(options.disabled?.() ?? [])
     const discovered = await discoverSkillsInOrder(dirs)
     const folderNames = new Set(discovered.map((skill) => skill.name))
     const ours = merged.filter((skill) => !folderNames.has(skill.name))
     const legacy = await options.legacy(discovered)
-    const winners = discovered.filter((skill) => !legacy.withheld.has(skill.name))
-    const inline = [...ours, ...legacy.inline]
+    const winners = discovered.filter(
+      (skill) => !legacy.withheld.has(skill.name) && !off.has(skill.name),
+    )
+    const inline = [...ours, ...legacy.inline].filter((skill) => !off.has(skill.name))
     const enabled =
-      legacy.withheld.size === 0
+      legacy.withheld.size === 0 && off.size === 0
         ? {}
         : {
             enabled: [

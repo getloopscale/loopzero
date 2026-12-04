@@ -7,6 +7,7 @@ import {
 import { HostError } from '../host-error.js'
 import type { SessionLabels } from '../sessions/session-labels.js'
 
+import { operatorDreamingMethods, type OperatorDreaming } from './dreaming-methods.js'
 import { LOG_TAIL_MAX_LIMIT, type LogTail } from './log-tail.js'
 import { operatorSettingsMethods, type OperatorSettingsSources } from './settings-methods.js'
 import type { UsageTally } from './usage-tally.js'
@@ -54,6 +55,8 @@ export interface OperatorConsoleSources extends OperatorSettingsSources {
     list(): readonly OperatorApproval[]
     revoke(command: string): boolean | Promise<boolean>
   }
+  /** `dreaming.*` and `doctor.memory.dreamDiary`: the app's background memory consolidation. */
+  readonly dreaming?: OperatorDreaming
 }
 
 const DEFAULT_SESSIONS = 100
@@ -166,6 +169,8 @@ export function operatorConsoleMethods(
     }
   }
   Object.assign(methods, operatorSettingsMethods(sources))
+  if (sources.dreaming !== undefined)
+    Object.assign(methods, operatorDreamingMethods(sources.dreaming))
   return methods
 }
 

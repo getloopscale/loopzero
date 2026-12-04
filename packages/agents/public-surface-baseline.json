@@ -25236,6 +25236,563 @@
         }
       }
     },
+    "./dreaming": {
+      "names": {
+        "CostBreakdown": {
+          "tier": "stable",
+          "declaration": "interface CostBreakdown {\n    readonly amountUsd: number | undefined;\n    readonly status: CostStatus;\n    readonly currency: \"USD\";\n    readonly source: CostSource;\n    readonly pricingVersion: string | undefined;\n    readonly notes?: ReadonlyArray<string>;\n    readonly detail?: {\n        readonly input?: number;\n        readonly output?: number;\n        readonly cacheRead?: number;\n        readonly cacheWrite?: number;\n        readonly reasoning?: number;\n    };\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DREAMING_COMMAND_USAGE": {
+          "tier": "stable",
+          "declaration": "DREAMING_COMMAND_USAGE: string",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DREAMING_OWNER_ONLY": {
+          "tier": "stable",
+          "declaration": "DREAMING_OWNER_ONLY = \"Only an owner can do that, in a direct message.\"",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DREAM_DIARY_FILE": {
+          "tier": "stable",
+          "declaration": "DREAM_DIARY_FILE = \"DREAMS.md\"",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DREAM_REDACTION": {
+          "tier": "stable",
+          "declaration": "DREAM_REDACTION = \"[REDACTED]\"",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DreamCandidate": {
+          "tier": "stable",
+          "declaration": "interface DreamCandidate {\n    readonly text: string;\n    readonly score: number;\n    readonly traces: number;\n    readonly sessions: number;\n    readonly days: number;\n    readonly sources: readonly string[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DreamDiaryEntry": {
+          "tier": "stable",
+          "declaration": "interface DreamDiaryEntry {\n    readonly runId: string;\n    readonly text: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DreamExclusions": {
+          "tier": "stable",
+          "declaration": "interface DreamExclusions {\n    readonly untrusted: number;\n    readonly origin: number;\n    readonly duplicate: number;\n    readonly overCap: number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DreamMemoryEntry": {
+          "tier": "stable",
+          "declaration": "interface DreamMemoryEntry {\n    readonly id: string;\n    readonly text: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DreamPromotion": {
+          "tier": "stable",
+          "declaration": "interface DreamPromotion extends DreamCandidate {\n    readonly memoryId: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/dreaming.d.ts#DreamCandidate"],
+          "internals": {
+            "dist/dreaming.d.ts#DreamCandidate": "interface DreamCandidate {\n    readonly text: string;\n    readonly score: number;\n    readonly traces: number;\n    readonly sessions: number;\n    readonly days: number;\n    readonly sources: readonly string[];\n}"
+          }
+        },
+        "DreamRejection": {
+          "tier": "stable",
+          "declaration": "type DreamRejection = 'ungrounded' | 'too_few_traces' | 'single_session' | 'low_score' | 'duplicate' | 'secret' | 'too_long' | 'over_limit';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DreamRowClass": {
+          "tier": "stable",
+          "declaration": "interface DreamRowClass {\n    readonly origin: DreamTraceOrigin;\n    readonly trusted: boolean;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/dreaming.d.ts#DreamTraceOrigin"],
+          "internals": {
+            "dist/dreaming.d.ts#DreamTraceOrigin": "type DreamTraceOrigin = 'interactive' | 'scheduled' | 'heartbeat' | 'subagent' | 'system';"
+          }
+        },
+        "DreamRunOptions": {
+          "tier": "stable",
+          "declaration": "interface DreamRunOptions {\n    readonly dryRun?: boolean;\n    readonly trigger?: DreamTrigger;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/dreaming.d.ts#DreamTrigger"],
+          "internals": {
+            "dist/dreaming.d.ts#DreamTrigger": "type DreamTrigger = 'schedule' | 'manual' | 'command';"
+          }
+        },
+        "DreamRunReport": {
+          "tier": "stable",
+          "declaration": "interface DreamRunReport {\n    readonly id: string;\n    readonly trigger: DreamTrigger;\n    readonly dryRun: boolean;\n    readonly status: DreamStatus;\n    readonly reason?: string;\n    readonly error?: string;\n    readonly startedAt: string;\n    readonly durationMs: number;\n    readonly tracesRead: number;\n    readonly tracesUsed: number;\n    readonly excluded: DreamExclusions;\n    readonly themes: readonly DreamTheme[];\n    readonly proposed: number;\n    readonly promoted: readonly DreamPromotion[];\n    readonly rejected: Partial<Record<DreamRejection, number>>;\n    readonly diary?: string;\n    readonly usage?: TokenUsage;\n    readonly cost?: CostBreakdown;\n    readonly undoneAt?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/dreaming.d.ts#DreamCandidate",
+            "dist/dreaming.d.ts#DreamExclusions",
+            "dist/dreaming.d.ts#DreamPromotion",
+            "dist/dreaming.d.ts#DreamRejection",
+            "dist/dreaming.d.ts#DreamStatus",
+            "dist/dreaming.d.ts#DreamTheme",
+            "dist/dreaming.d.ts#DreamTrigger"
+          ],
+          "internals": {
+            "dist/dreaming.d.ts#DreamCandidate": "interface DreamCandidate {\n    readonly text: string;\n    readonly score: number;\n    readonly traces: number;\n    readonly sessions: number;\n    readonly days: number;\n    readonly sources: readonly string[];\n}",
+            "dist/dreaming.d.ts#DreamExclusions": "interface DreamExclusions {\n    readonly untrusted: number;\n    readonly origin: number;\n    readonly duplicate: number;\n    readonly overCap: number;\n}",
+            "dist/dreaming.d.ts#DreamPromotion": "interface DreamPromotion extends DreamCandidate {\n    readonly memoryId: string;\n}",
+            "dist/dreaming.d.ts#DreamRejection": "type DreamRejection = 'ungrounded' | 'too_few_traces' | 'single_session' | 'low_score' | 'duplicate' | 'secret' | 'too_long' | 'over_limit';",
+            "dist/dreaming.d.ts#DreamStatus": "type DreamStatus = 'ok' | 'degraded' | 'skipped' | 'failed';",
+            "dist/dreaming.d.ts#DreamTheme": "interface DreamTheme {\n    readonly term: string;\n    readonly traces: number;\n    readonly sessions: number;\n}",
+            "dist/dreaming.d.ts#DreamTrigger": "type DreamTrigger = 'schedule' | 'manual' | 'command';"
+          }
+        },
+        "DreamStatus": {
+          "tier": "stable",
+          "declaration": "type DreamStatus = 'ok' | 'degraded' | 'skipped' | 'failed';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DreamTheme": {
+          "tier": "stable",
+          "declaration": "interface DreamTheme {\n    readonly term: string;\n    readonly traces: number;\n    readonly sessions: number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DreamTrace": {
+          "tier": "stable",
+          "declaration": "interface DreamTrace {\n    readonly id: string;\n    readonly text: string;\n    readonly at: string;\n    readonly session: string;\n    readonly origin: DreamTraceOrigin;\n    readonly trusted: boolean;\n    readonly source: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/dreaming.d.ts#DreamTraceOrigin"],
+          "internals": {
+            "dist/dreaming.d.ts#DreamTraceOrigin": "type DreamTraceOrigin = 'interactive' | 'scheduled' | 'heartbeat' | 'subagent' | 'system';"
+          }
+        },
+        "DreamTraceOrigin": {
+          "tier": "stable",
+          "declaration": "type DreamTraceOrigin = 'interactive' | 'scheduled' | 'heartbeat' | 'subagent' | 'system';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DreamTrigger": {
+          "tier": "stable",
+          "declaration": "type DreamTrigger = 'schedule' | 'manual' | 'command';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DreamTurnRow": {
+          "tier": "stable",
+          "declaration": "interface DreamTurnRow {\n    readonly user?: unknown;\n    readonly assistant?: unknown;\n    readonly at?: unknown;\n    readonly sessionKey?: unknown;\n    readonly surface?: unknown;\n    readonly [field: string]: unknown;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DreamUndoResult": {
+          "tier": "stable",
+          "declaration": "interface DreamUndoResult {\n    readonly runId: string;\n    readonly removed: number;\n    readonly missing: number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "Dreaming": {
+          "tier": "stable",
+          "declaration": "interface Dreaming {\n    start(): Promise<void>;\n    stop(): Promise<void>;\n    run(options?: DreamRunOptions): Promise<DreamRunReport>;\n    undo(runId?: string): Promise<DreamUndoResult>;\n    setEnabled(enabled: boolean): Promise<DreamingStatus>;\n    status(): Promise<DreamingStatus>;\n    diary(limit?: number): DreamDiaryEntry[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/dreaming.d.ts#DreamCandidate",
+            "dist/dreaming.d.ts#DreamDiaryEntry",
+            "dist/dreaming.d.ts#DreamExclusions",
+            "dist/dreaming.d.ts#DreamPromotion",
+            "dist/dreaming.d.ts#DreamRejection",
+            "dist/dreaming.d.ts#DreamRunOptions",
+            "dist/dreaming.d.ts#DreamRunReport",
+            "dist/dreaming.d.ts#DreamStatus",
+            "dist/dreaming.d.ts#DreamTheme",
+            "dist/dreaming.d.ts#DreamTrigger",
+            "dist/dreaming.d.ts#DreamUndoResult",
+            "dist/dreaming.d.ts#DreamingStatus"
+          ],
+          "internals": {
+            "dist/dreaming.d.ts#DreamCandidate": "interface DreamCandidate {\n    readonly text: string;\n    readonly score: number;\n    readonly traces: number;\n    readonly sessions: number;\n    readonly days: number;\n    readonly sources: readonly string[];\n}",
+            "dist/dreaming.d.ts#DreamDiaryEntry": "interface DreamDiaryEntry {\n    readonly runId: string;\n    readonly text: string;\n}",
+            "dist/dreaming.d.ts#DreamExclusions": "interface DreamExclusions {\n    readonly untrusted: number;\n    readonly origin: number;\n    readonly duplicate: number;\n    readonly overCap: number;\n}",
+            "dist/dreaming.d.ts#DreamPromotion": "interface DreamPromotion extends DreamCandidate {\n    readonly memoryId: string;\n}",
+            "dist/dreaming.d.ts#DreamRejection": "type DreamRejection = 'ungrounded' | 'too_few_traces' | 'single_session' | 'low_score' | 'duplicate' | 'secret' | 'too_long' | 'over_limit';",
+            "dist/dreaming.d.ts#DreamRunOptions": "interface DreamRunOptions {\n    readonly dryRun?: boolean;\n    readonly trigger?: DreamTrigger;\n}",
+            "dist/dreaming.d.ts#DreamRunReport": "interface DreamRunReport {\n    readonly id: string;\n    readonly trigger: DreamTrigger;\n    readonly dryRun: boolean;\n    readonly status: DreamStatus;\n    readonly reason?: string;\n    readonly error?: string;\n    readonly startedAt: string;\n    readonly durationMs: number;\n    readonly tracesRead: number;\n    readonly tracesUsed: number;\n    readonly excluded: DreamExclusions;\n    readonly themes: readonly DreamTheme[];\n    readonly proposed: number;\n    readonly promoted: readonly DreamPromotion[];\n    readonly rejected: Partial<Record<DreamRejection, number>>;\n    readonly diary?: string;\n    readonly usage?: TokenUsage;\n    readonly cost?: CostBreakdown;\n    readonly undoneAt?: string;\n}",
+            "dist/dreaming.d.ts#DreamStatus": "type DreamStatus = 'ok' | 'degraded' | 'skipped' | 'failed';",
+            "dist/dreaming.d.ts#DreamTheme": "interface DreamTheme {\n    readonly term: string;\n    readonly traces: number;\n    readonly sessions: number;\n}",
+            "dist/dreaming.d.ts#DreamTrigger": "type DreamTrigger = 'schedule' | 'manual' | 'command';",
+            "dist/dreaming.d.ts#DreamUndoResult": "interface DreamUndoResult {\n    readonly runId: string;\n    readonly removed: number;\n    readonly missing: number;\n}",
+            "dist/dreaming.d.ts#DreamingStatus": "interface DreamingStatus {\n    readonly enabled: boolean;\n    readonly schedule: string;\n    readonly timezone?: string;\n    readonly nextRunAt?: number;\n    readonly running: boolean;\n    readonly model: boolean;\n    readonly diaryFile: string;\n    readonly lastRun?: DreamRunReport;\n    readonly recentRuns: readonly DreamRunReport[];\n}"
+          }
+        },
+        "DreamingError": {
+          "tier": "stable",
+          "declaration": "declare class DreamingError extends LoopZeroAgentError {\n    readonly name = \"DreamingError\";\n    readonly code: DreamingErrorCode;\n    constructor(code: DreamingErrorCode, message: string, options?: {\n        cause?: unknown;\n    });\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/dreaming.d.ts#DreamingErrorCode"],
+          "internals": {
+            "dist/dreaming.d.ts#DreamingErrorCode": "type DreamingErrorCode = 'DREAMING_CONFIG_INVALID' | 'DREAMING_BUSY' | 'DREAMING_RUN_NOT_FOUND' | 'DREAMING_NOTHING_TO_UNDO' | 'DREAMING_STATE_UNREADABLE';"
+          }
+        },
+        "DreamingErrorCode": {
+          "tier": "stable",
+          "declaration": "type DreamingErrorCode = 'DREAMING_CONFIG_INVALID' | 'DREAMING_BUSY' | 'DREAMING_RUN_NOT_FOUND' | 'DREAMING_NOTHING_TO_UNDO' | 'DREAMING_STATE_UNREADABLE';",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DreamingMemory": {
+          "tier": "stable",
+          "declaration": "interface DreamingMemory {\n    list(): Promise<readonly DreamMemoryEntry[]>;\n    add(text: string): Promise<string>;\n    remove(id: string): Promise<boolean>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/dreaming.d.ts#DreamMemoryEntry"],
+          "internals": {
+            "dist/dreaming.d.ts#DreamMemoryEntry": "interface DreamMemoryEntry {\n    readonly id: string;\n    readonly text: string;\n}"
+          }
+        },
+        "DreamingModel": {
+          "tier": "stable",
+          "declaration": "type DreamingModel = (prompt: string, signal: AbortSignal) => Promise<DreamingModelAnswer>;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/dreaming.d.ts#DreamingModelAnswer"],
+          "internals": {
+            "dist/dreaming.d.ts#DreamingModelAnswer": "interface DreamingModelAnswer {\n    readonly text: string;\n    readonly usage?: TokenUsage;\n    readonly cost?: CostBreakdown;\n}"
+          }
+        },
+        "DreamingModelAnswer": {
+          "tier": "stable",
+          "declaration": "interface DreamingModelAnswer {\n    readonly text: string;\n    readonly usage?: TokenUsage;\n    readonly cost?: CostBreakdown;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DreamingOptions": {
+          "tier": "stable",
+          "declaration": "interface DreamingOptions {\n    readonly dir: string;\n    readonly sources: readonly DreamingSource[];\n    readonly memory: DreamingMemory;\n    readonly model?: DreamingModel;\n    readonly schedule?: string;\n    readonly timezone?: string;\n    readonly enabled?: boolean;\n    readonly lookbackDays?: number;\n    readonly maxTraces?: number;\n    readonly maxTraceChars?: number;\n    readonly maxPromptChars?: number;\n    readonly maxMemoriesInPrompt?: number;\n    readonly maxPromotions?: number;\n    readonly minTraces?: number;\n    readonly minSessions?: number;\n    readonly minScore?: number;\n    readonly minGrounding?: number;\n    readonly maxMemoryChars?: number;\n    readonly recencyHalfLifeDays?: number;\n    readonly timeoutMs?: number;\n    readonly maxDiaryEntries?: number;\n    readonly maxRuns?: number;\n    readonly redact?: (text: string) => string;\n    readonly onRun?: (report: DreamRunReport) => void;\n    readonly write?: (line: string) => void;\n    readonly now?: () => number;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/dreaming.d.ts#DreamCandidate",
+            "dist/dreaming.d.ts#DreamExclusions",
+            "dist/dreaming.d.ts#DreamMemoryEntry",
+            "dist/dreaming.d.ts#DreamPromotion",
+            "dist/dreaming.d.ts#DreamRejection",
+            "dist/dreaming.d.ts#DreamRunReport",
+            "dist/dreaming.d.ts#DreamStatus",
+            "dist/dreaming.d.ts#DreamTheme",
+            "dist/dreaming.d.ts#DreamTrace",
+            "dist/dreaming.d.ts#DreamTraceOrigin",
+            "dist/dreaming.d.ts#DreamTrigger",
+            "dist/dreaming.d.ts#DreamingMemory",
+            "dist/dreaming.d.ts#DreamingModel",
+            "dist/dreaming.d.ts#DreamingModelAnswer",
+            "dist/dreaming.d.ts#DreamingSource"
+          ],
+          "internals": {
+            "dist/dreaming.d.ts#DreamCandidate": "interface DreamCandidate {\n    readonly text: string;\n    readonly score: number;\n    readonly traces: number;\n    readonly sessions: number;\n    readonly days: number;\n    readonly sources: readonly string[];\n}",
+            "dist/dreaming.d.ts#DreamExclusions": "interface DreamExclusions {\n    readonly untrusted: number;\n    readonly origin: number;\n    readonly duplicate: number;\n    readonly overCap: number;\n}",
+            "dist/dreaming.d.ts#DreamMemoryEntry": "interface DreamMemoryEntry {\n    readonly id: string;\n    readonly text: string;\n}",
+            "dist/dreaming.d.ts#DreamPromotion": "interface DreamPromotion extends DreamCandidate {\n    readonly memoryId: string;\n}",
+            "dist/dreaming.d.ts#DreamRejection": "type DreamRejection = 'ungrounded' | 'too_few_traces' | 'single_session' | 'low_score' | 'duplicate' | 'secret' | 'too_long' | 'over_limit';",
+            "dist/dreaming.d.ts#DreamRunReport": "interface DreamRunReport {\n    readonly id: string;\n    readonly trigger: DreamTrigger;\n    readonly dryRun: boolean;\n    readonly status: DreamStatus;\n    readonly reason?: string;\n    readonly error?: string;\n    readonly startedAt: string;\n    readonly durationMs: number;\n    readonly tracesRead: number;\n    readonly tracesUsed: number;\n    readonly excluded: DreamExclusions;\n    readonly themes: readonly DreamTheme[];\n    readonly proposed: number;\n    readonly promoted: readonly DreamPromotion[];\n    readonly rejected: Partial<Record<DreamRejection, number>>;\n    readonly diary?: string;\n    readonly usage?: TokenUsage;\n    readonly cost?: CostBreakdown;\n    readonly undoneAt?: string;\n}",
+            "dist/dreaming.d.ts#DreamStatus": "type DreamStatus = 'ok' | 'degraded' | 'skipped' | 'failed';",
+            "dist/dreaming.d.ts#DreamTheme": "interface DreamTheme {\n    readonly term: string;\n    readonly traces: number;\n    readonly sessions: number;\n}",
+            "dist/dreaming.d.ts#DreamTrace": "interface DreamTrace {\n    readonly id: string;\n    readonly text: string;\n    readonly at: string;\n    readonly session: string;\n    readonly origin: DreamTraceOrigin;\n    readonly trusted: boolean;\n    readonly source: string;\n}",
+            "dist/dreaming.d.ts#DreamTraceOrigin": "type DreamTraceOrigin = 'interactive' | 'scheduled' | 'heartbeat' | 'subagent' | 'system';",
+            "dist/dreaming.d.ts#DreamTrigger": "type DreamTrigger = 'schedule' | 'manual' | 'command';",
+            "dist/dreaming.d.ts#DreamingMemory": "interface DreamingMemory {\n    list(): Promise<readonly DreamMemoryEntry[]>;\n    add(text: string): Promise<string>;\n    remove(id: string): Promise<boolean>;\n}",
+            "dist/dreaming.d.ts#DreamingModel": "type DreamingModel = (prompt: string, signal: AbortSignal) => Promise<DreamingModelAnswer>;",
+            "dist/dreaming.d.ts#DreamingModelAnswer": "interface DreamingModelAnswer {\n    readonly text: string;\n    readonly usage?: TokenUsage;\n    readonly cost?: CostBreakdown;\n}",
+            "dist/dreaming.d.ts#DreamingSource": "interface DreamingSource {\n    readonly name: string;\n    read(since: Date): Promise<readonly DreamTrace[]> | readonly DreamTrace[];\n}"
+          }
+        },
+        "DreamingSource": {
+          "tier": "stable",
+          "declaration": "interface DreamingSource {\n    readonly name: string;\n    read(since: Date): Promise<readonly DreamTrace[]> | readonly DreamTrace[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/dreaming.d.ts#DreamTrace", "dist/dreaming.d.ts#DreamTraceOrigin"],
+          "internals": {
+            "dist/dreaming.d.ts#DreamTrace": "interface DreamTrace {\n    readonly id: string;\n    readonly text: string;\n    readonly at: string;\n    readonly session: string;\n    readonly origin: DreamTraceOrigin;\n    readonly trusted: boolean;\n    readonly source: string;\n}",
+            "dist/dreaming.d.ts#DreamTraceOrigin": "type DreamTraceOrigin = 'interactive' | 'scheduled' | 'heartbeat' | 'subagent' | 'system';"
+          }
+        },
+        "DreamingStatus": {
+          "tier": "stable",
+          "declaration": "interface DreamingStatus {\n    readonly enabled: boolean;\n    readonly schedule: string;\n    readonly timezone?: string;\n    readonly nextRunAt?: number;\n    readonly running: boolean;\n    readonly model: boolean;\n    readonly diaryFile: string;\n    readonly lastRun?: DreamRunReport;\n    readonly recentRuns: readonly DreamRunReport[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/dreaming.d.ts#DreamCandidate",
+            "dist/dreaming.d.ts#DreamExclusions",
+            "dist/dreaming.d.ts#DreamPromotion",
+            "dist/dreaming.d.ts#DreamRejection",
+            "dist/dreaming.d.ts#DreamRunReport",
+            "dist/dreaming.d.ts#DreamStatus",
+            "dist/dreaming.d.ts#DreamTheme",
+            "dist/dreaming.d.ts#DreamTrigger"
+          ],
+          "internals": {
+            "dist/dreaming.d.ts#DreamCandidate": "interface DreamCandidate {\n    readonly text: string;\n    readonly score: number;\n    readonly traces: number;\n    readonly sessions: number;\n    readonly days: number;\n    readonly sources: readonly string[];\n}",
+            "dist/dreaming.d.ts#DreamExclusions": "interface DreamExclusions {\n    readonly untrusted: number;\n    readonly origin: number;\n    readonly duplicate: number;\n    readonly overCap: number;\n}",
+            "dist/dreaming.d.ts#DreamPromotion": "interface DreamPromotion extends DreamCandidate {\n    readonly memoryId: string;\n}",
+            "dist/dreaming.d.ts#DreamRejection": "type DreamRejection = 'ungrounded' | 'too_few_traces' | 'single_session' | 'low_score' | 'duplicate' | 'secret' | 'too_long' | 'over_limit';",
+            "dist/dreaming.d.ts#DreamRunReport": "interface DreamRunReport {\n    readonly id: string;\n    readonly trigger: DreamTrigger;\n    readonly dryRun: boolean;\n    readonly status: DreamStatus;\n    readonly reason?: string;\n    readonly error?: string;\n    readonly startedAt: string;\n    readonly durationMs: number;\n    readonly tracesRead: number;\n    readonly tracesUsed: number;\n    readonly excluded: DreamExclusions;\n    readonly themes: readonly DreamTheme[];\n    readonly proposed: number;\n    readonly promoted: readonly DreamPromotion[];\n    readonly rejected: Partial<Record<DreamRejection, number>>;\n    readonly diary?: string;\n    readonly usage?: TokenUsage;\n    readonly cost?: CostBreakdown;\n    readonly undoneAt?: string;\n}",
+            "dist/dreaming.d.ts#DreamStatus": "type DreamStatus = 'ok' | 'degraded' | 'skipped' | 'failed';",
+            "dist/dreaming.d.ts#DreamTheme": "interface DreamTheme {\n    readonly term: string;\n    readonly traces: number;\n    readonly sessions: number;\n}",
+            "dist/dreaming.d.ts#DreamTrigger": "type DreamTrigger = 'schedule' | 'manual' | 'command';"
+          }
+        },
+        "FALLBACK_DIARY_TEXT": {
+          "tier": "stable",
+          "declaration": "FALLBACK_DIARY_TEXT = \"A memory trace surfaced, but the details were unavailable in this run.\"",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "JsonlTurnSourceOptions": {
+          "tier": "stable",
+          "declaration": "interface JsonlTurnSourceOptions {\n    readonly file: string;\n    readonly name?: string;\n    readonly classify?: (row: DreamTurnRow) => DreamRowClass | undefined;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/dreaming.d.ts#DreamRowClass",
+            "dist/dreaming.d.ts#DreamTraceOrigin",
+            "dist/dreaming.d.ts#DreamTurnRow"
+          ],
+          "internals": {
+            "dist/dreaming.d.ts#DreamRowClass": "interface DreamRowClass {\n    readonly origin: DreamTraceOrigin;\n    readonly trusted: boolean;\n}",
+            "dist/dreaming.d.ts#DreamTraceOrigin": "type DreamTraceOrigin = 'interactive' | 'scheduled' | 'heartbeat' | 'subagent' | 'system';",
+            "dist/dreaming.d.ts#DreamTurnRow": "interface DreamTurnRow {\n    readonly user?: unknown;\n    readonly assistant?: unknown;\n    readonly at?: unknown;\n    readonly sessionKey?: unknown;\n    readonly surface?: unknown;\n    readonly [field: string]: unknown;\n}"
+          }
+        },
+        "TokenUsage": {
+          "tier": "stable",
+          "declaration": "interface TokenUsage {\n    readonly inputTokens: number;\n    readonly outputTokens: number;\n    readonly cacheReadTokens?: number;\n    readonly cacheWriteTokens?: number;\n    readonly reasoningTokens?: number;\n    readonly totalTokens: number;\n    readonly requests?: ReadonlyArray<Omit<TokenUsage, \"requests\">>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "answerDreamingCommand": {
+          "tier": "stable",
+          "declaration": "declare function answerDreamingCommand(dreaming: Dreaming, arg: string, mayChange: boolean): Promise<string>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/dreaming.d.ts#DreamCandidate",
+            "dist/dreaming.d.ts#DreamDiaryEntry",
+            "dist/dreaming.d.ts#DreamExclusions",
+            "dist/dreaming.d.ts#DreamPromotion",
+            "dist/dreaming.d.ts#DreamRejection",
+            "dist/dreaming.d.ts#DreamRunOptions",
+            "dist/dreaming.d.ts#DreamRunReport",
+            "dist/dreaming.d.ts#DreamStatus",
+            "dist/dreaming.d.ts#DreamTheme",
+            "dist/dreaming.d.ts#DreamTrigger",
+            "dist/dreaming.d.ts#DreamUndoResult",
+            "dist/dreaming.d.ts#Dreaming",
+            "dist/dreaming.d.ts#DreamingStatus"
+          ],
+          "internals": {
+            "dist/dreaming.d.ts#DreamCandidate": "interface DreamCandidate {\n    readonly text: string;\n    readonly score: number;\n    readonly traces: number;\n    readonly sessions: number;\n    readonly days: number;\n    readonly sources: readonly string[];\n}",
+            "dist/dreaming.d.ts#DreamDiaryEntry": "interface DreamDiaryEntry {\n    readonly runId: string;\n    readonly text: string;\n}",
+            "dist/dreaming.d.ts#DreamExclusions": "interface DreamExclusions {\n    readonly untrusted: number;\n    readonly origin: number;\n    readonly duplicate: number;\n    readonly overCap: number;\n}",
+            "dist/dreaming.d.ts#DreamPromotion": "interface DreamPromotion extends DreamCandidate {\n    readonly memoryId: string;\n}",
+            "dist/dreaming.d.ts#DreamRejection": "type DreamRejection = 'ungrounded' | 'too_few_traces' | 'single_session' | 'low_score' | 'duplicate' | 'secret' | 'too_long' | 'over_limit';",
+            "dist/dreaming.d.ts#DreamRunOptions": "interface DreamRunOptions {\n    readonly dryRun?: boolean;\n    readonly trigger?: DreamTrigger;\n}",
+            "dist/dreaming.d.ts#DreamRunReport": "interface DreamRunReport {\n    readonly id: string;\n    readonly trigger: DreamTrigger;\n    readonly dryRun: boolean;\n    readonly status: DreamStatus;\n    readonly reason?: string;\n    readonly error?: string;\n    readonly startedAt: string;\n    readonly durationMs: number;\n    readonly tracesRead: number;\n    readonly tracesUsed: number;\n    readonly excluded: DreamExclusions;\n    readonly themes: readonly DreamTheme[];\n    readonly proposed: number;\n    readonly promoted: readonly DreamPromotion[];\n    readonly rejected: Partial<Record<DreamRejection, number>>;\n    readonly diary?: string;\n    readonly usage?: TokenUsage;\n    readonly cost?: CostBreakdown;\n    readonly undoneAt?: string;\n}",
+            "dist/dreaming.d.ts#DreamStatus": "type DreamStatus = 'ok' | 'degraded' | 'skipped' | 'failed';",
+            "dist/dreaming.d.ts#DreamTheme": "interface DreamTheme {\n    readonly term: string;\n    readonly traces: number;\n    readonly sessions: number;\n}",
+            "dist/dreaming.d.ts#DreamTrigger": "type DreamTrigger = 'schedule' | 'manual' | 'command';",
+            "dist/dreaming.d.ts#DreamUndoResult": "interface DreamUndoResult {\n    readonly runId: string;\n    readonly removed: number;\n    readonly missing: number;\n}",
+            "dist/dreaming.d.ts#Dreaming": "interface Dreaming {\n    start(): Promise<void>;\n    stop(): Promise<void>;\n    run(options?: DreamRunOptions): Promise<DreamRunReport>;\n    undo(runId?: string): Promise<DreamUndoResult>;\n    setEnabled(enabled: boolean): Promise<DreamingStatus>;\n    status(): Promise<DreamingStatus>;\n    diary(limit?: number): DreamDiaryEntry[];\n}",
+            "dist/dreaming.d.ts#DreamingStatus": "interface DreamingStatus {\n    readonly enabled: boolean;\n    readonly schedule: string;\n    readonly timezone?: string;\n    readonly nextRunAt?: number;\n    readonly running: boolean;\n    readonly model: boolean;\n    readonly diaryFile: string;\n    readonly lastRun?: DreamRunReport;\n    readonly recentRuns: readonly DreamRunReport[];\n}"
+          }
+        },
+        "createDreaming": {
+          "tier": "stable",
+          "declaration": "declare function createDreaming(options: DreamingOptions): Dreaming;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/dreaming.d.ts#DreamCandidate",
+            "dist/dreaming.d.ts#DreamDiaryEntry",
+            "dist/dreaming.d.ts#DreamExclusions",
+            "dist/dreaming.d.ts#DreamMemoryEntry",
+            "dist/dreaming.d.ts#DreamPromotion",
+            "dist/dreaming.d.ts#DreamRejection",
+            "dist/dreaming.d.ts#DreamRunOptions",
+            "dist/dreaming.d.ts#DreamRunReport",
+            "dist/dreaming.d.ts#DreamStatus",
+            "dist/dreaming.d.ts#DreamTheme",
+            "dist/dreaming.d.ts#DreamTrace",
+            "dist/dreaming.d.ts#DreamTraceOrigin",
+            "dist/dreaming.d.ts#DreamTrigger",
+            "dist/dreaming.d.ts#DreamUndoResult",
+            "dist/dreaming.d.ts#Dreaming",
+            "dist/dreaming.d.ts#DreamingMemory",
+            "dist/dreaming.d.ts#DreamingModel",
+            "dist/dreaming.d.ts#DreamingModelAnswer",
+            "dist/dreaming.d.ts#DreamingOptions",
+            "dist/dreaming.d.ts#DreamingSource",
+            "dist/dreaming.d.ts#DreamingStatus"
+          ],
+          "internals": {
+            "dist/dreaming.d.ts#DreamCandidate": "interface DreamCandidate {\n    readonly text: string;\n    readonly score: number;\n    readonly traces: number;\n    readonly sessions: number;\n    readonly days: number;\n    readonly sources: readonly string[];\n}",
+            "dist/dreaming.d.ts#DreamDiaryEntry": "interface DreamDiaryEntry {\n    readonly runId: string;\n    readonly text: string;\n}",
+            "dist/dreaming.d.ts#DreamExclusions": "interface DreamExclusions {\n    readonly untrusted: number;\n    readonly origin: number;\n    readonly duplicate: number;\n    readonly overCap: number;\n}",
+            "dist/dreaming.d.ts#DreamMemoryEntry": "interface DreamMemoryEntry {\n    readonly id: string;\n    readonly text: string;\n}",
+            "dist/dreaming.d.ts#DreamPromotion": "interface DreamPromotion extends DreamCandidate {\n    readonly memoryId: string;\n}",
+            "dist/dreaming.d.ts#DreamRejection": "type DreamRejection = 'ungrounded' | 'too_few_traces' | 'single_session' | 'low_score' | 'duplicate' | 'secret' | 'too_long' | 'over_limit';",
+            "dist/dreaming.d.ts#DreamRunOptions": "interface DreamRunOptions {\n    readonly dryRun?: boolean;\n    readonly trigger?: DreamTrigger;\n}",
+            "dist/dreaming.d.ts#DreamRunReport": "interface DreamRunReport {\n    readonly id: string;\n    readonly trigger: DreamTrigger;\n    readonly dryRun: boolean;\n    readonly status: DreamStatus;\n    readonly reason?: string;\n    readonly error?: string;\n    readonly startedAt: string;\n    readonly durationMs: number;\n    readonly tracesRead: number;\n    readonly tracesUsed: number;\n    readonly excluded: DreamExclusions;\n    readonly themes: readonly DreamTheme[];\n    readonly proposed: number;\n    readonly promoted: readonly DreamPromotion[];\n    readonly rejected: Partial<Record<DreamRejection, number>>;\n    readonly diary?: string;\n    readonly usage?: TokenUsage;\n    readonly cost?: CostBreakdown;\n    readonly undoneAt?: string;\n}",
+            "dist/dreaming.d.ts#DreamStatus": "type DreamStatus = 'ok' | 'degraded' | 'skipped' | 'failed';",
+            "dist/dreaming.d.ts#DreamTheme": "interface DreamTheme {\n    readonly term: string;\n    readonly traces: number;\n    readonly sessions: number;\n}",
+            "dist/dreaming.d.ts#DreamTrace": "interface DreamTrace {\n    readonly id: string;\n    readonly text: string;\n    readonly at: string;\n    readonly session: string;\n    readonly origin: DreamTraceOrigin;\n    readonly trusted: boolean;\n    readonly source: string;\n}",
+            "dist/dreaming.d.ts#DreamTraceOrigin": "type DreamTraceOrigin = 'interactive' | 'scheduled' | 'heartbeat' | 'subagent' | 'system';",
+            "dist/dreaming.d.ts#DreamTrigger": "type DreamTrigger = 'schedule' | 'manual' | 'command';",
+            "dist/dreaming.d.ts#DreamUndoResult": "interface DreamUndoResult {\n    readonly runId: string;\n    readonly removed: number;\n    readonly missing: number;\n}",
+            "dist/dreaming.d.ts#Dreaming": "interface Dreaming {\n    start(): Promise<void>;\n    stop(): Promise<void>;\n    run(options?: DreamRunOptions): Promise<DreamRunReport>;\n    undo(runId?: string): Promise<DreamUndoResult>;\n    setEnabled(enabled: boolean): Promise<DreamingStatus>;\n    status(): Promise<DreamingStatus>;\n    diary(limit?: number): DreamDiaryEntry[];\n}",
+            "dist/dreaming.d.ts#DreamingMemory": "interface DreamingMemory {\n    list(): Promise<readonly DreamMemoryEntry[]>;\n    add(text: string): Promise<string>;\n    remove(id: string): Promise<boolean>;\n}",
+            "dist/dreaming.d.ts#DreamingModel": "type DreamingModel = (prompt: string, signal: AbortSignal) => Promise<DreamingModelAnswer>;",
+            "dist/dreaming.d.ts#DreamingModelAnswer": "interface DreamingModelAnswer {\n    readonly text: string;\n    readonly usage?: TokenUsage;\n    readonly cost?: CostBreakdown;\n}",
+            "dist/dreaming.d.ts#DreamingOptions": "interface DreamingOptions {\n    readonly dir: string;\n    readonly sources: readonly DreamingSource[];\n    readonly memory: DreamingMemory;\n    readonly model?: DreamingModel;\n    readonly schedule?: string;\n    readonly timezone?: string;\n    readonly enabled?: boolean;\n    readonly lookbackDays?: number;\n    readonly maxTraces?: number;\n    readonly maxTraceChars?: number;\n    readonly maxPromptChars?: number;\n    readonly maxMemoriesInPrompt?: number;\n    readonly maxPromotions?: number;\n    readonly minTraces?: number;\n    readonly minSessions?: number;\n    readonly minScore?: number;\n    readonly minGrounding?: number;\n    readonly maxMemoryChars?: number;\n    readonly recencyHalfLifeDays?: number;\n    readonly timeoutMs?: number;\n    readonly maxDiaryEntries?: number;\n    readonly maxRuns?: number;\n    readonly redact?: (text: string) => string;\n    readonly onRun?: (report: DreamRunReport) => void;\n    readonly write?: (line: string) => void;\n    readonly now?: () => number;\n}",
+            "dist/dreaming.d.ts#DreamingSource": "interface DreamingSource {\n    readonly name: string;\n    read(since: Date): Promise<readonly DreamTrace[]> | readonly DreamTrace[];\n}",
+            "dist/dreaming.d.ts#DreamingStatus": "interface DreamingStatus {\n    readonly enabled: boolean;\n    readonly schedule: string;\n    readonly timezone?: string;\n    readonly nextRunAt?: number;\n    readonly running: boolean;\n    readonly model: boolean;\n    readonly diaryFile: string;\n    readonly lastRun?: DreamRunReport;\n    readonly recentRuns: readonly DreamRunReport[];\n}"
+          }
+        },
+        "describeDreamRunBrief": {
+          "tier": "stable",
+          "declaration": "declare function describeDreamRunBrief(report: DreamRunReport): string;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/dreaming.d.ts#DreamCandidate",
+            "dist/dreaming.d.ts#DreamExclusions",
+            "dist/dreaming.d.ts#DreamPromotion",
+            "dist/dreaming.d.ts#DreamRejection",
+            "dist/dreaming.d.ts#DreamRunReport",
+            "dist/dreaming.d.ts#DreamStatus",
+            "dist/dreaming.d.ts#DreamTheme",
+            "dist/dreaming.d.ts#DreamTrigger"
+          ],
+          "internals": {
+            "dist/dreaming.d.ts#DreamCandidate": "interface DreamCandidate {\n    readonly text: string;\n    readonly score: number;\n    readonly traces: number;\n    readonly sessions: number;\n    readonly days: number;\n    readonly sources: readonly string[];\n}",
+            "dist/dreaming.d.ts#DreamExclusions": "interface DreamExclusions {\n    readonly untrusted: number;\n    readonly origin: number;\n    readonly duplicate: number;\n    readonly overCap: number;\n}",
+            "dist/dreaming.d.ts#DreamPromotion": "interface DreamPromotion extends DreamCandidate {\n    readonly memoryId: string;\n}",
+            "dist/dreaming.d.ts#DreamRejection": "type DreamRejection = 'ungrounded' | 'too_few_traces' | 'single_session' | 'low_score' | 'duplicate' | 'secret' | 'too_long' | 'over_limit';",
+            "dist/dreaming.d.ts#DreamRunReport": "interface DreamRunReport {\n    readonly id: string;\n    readonly trigger: DreamTrigger;\n    readonly dryRun: boolean;\n    readonly status: DreamStatus;\n    readonly reason?: string;\n    readonly error?: string;\n    readonly startedAt: string;\n    readonly durationMs: number;\n    readonly tracesRead: number;\n    readonly tracesUsed: number;\n    readonly excluded: DreamExclusions;\n    readonly themes: readonly DreamTheme[];\n    readonly proposed: number;\n    readonly promoted: readonly DreamPromotion[];\n    readonly rejected: Partial<Record<DreamRejection, number>>;\n    readonly diary?: string;\n    readonly usage?: TokenUsage;\n    readonly cost?: CostBreakdown;\n    readonly undoneAt?: string;\n}",
+            "dist/dreaming.d.ts#DreamStatus": "type DreamStatus = 'ok' | 'degraded' | 'skipped' | 'failed';",
+            "dist/dreaming.d.ts#DreamTheme": "interface DreamTheme {\n    readonly term: string;\n    readonly traces: number;\n    readonly sessions: number;\n}",
+            "dist/dreaming.d.ts#DreamTrigger": "type DreamTrigger = 'schedule' | 'manual' | 'command';"
+          }
+        },
+        "describeDreamingStatus": {
+          "tier": "stable",
+          "declaration": "declare function describeDreamingStatus(status: DreamingStatus): string;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/dreaming.d.ts#DreamCandidate",
+            "dist/dreaming.d.ts#DreamExclusions",
+            "dist/dreaming.d.ts#DreamPromotion",
+            "dist/dreaming.d.ts#DreamRejection",
+            "dist/dreaming.d.ts#DreamRunReport",
+            "dist/dreaming.d.ts#DreamStatus",
+            "dist/dreaming.d.ts#DreamTheme",
+            "dist/dreaming.d.ts#DreamTrigger",
+            "dist/dreaming.d.ts#DreamingStatus"
+          ],
+          "internals": {
+            "dist/dreaming.d.ts#DreamCandidate": "interface DreamCandidate {\n    readonly text: string;\n    readonly score: number;\n    readonly traces: number;\n    readonly sessions: number;\n    readonly days: number;\n    readonly sources: readonly string[];\n}",
+            "dist/dreaming.d.ts#DreamExclusions": "interface DreamExclusions {\n    readonly untrusted: number;\n    readonly origin: number;\n    readonly duplicate: number;\n    readonly overCap: number;\n}",
+            "dist/dreaming.d.ts#DreamPromotion": "interface DreamPromotion extends DreamCandidate {\n    readonly memoryId: string;\n}",
+            "dist/dreaming.d.ts#DreamRejection": "type DreamRejection = 'ungrounded' | 'too_few_traces' | 'single_session' | 'low_score' | 'duplicate' | 'secret' | 'too_long' | 'over_limit';",
+            "dist/dreaming.d.ts#DreamRunReport": "interface DreamRunReport {\n    readonly id: string;\n    readonly trigger: DreamTrigger;\n    readonly dryRun: boolean;\n    readonly status: DreamStatus;\n    readonly reason?: string;\n    readonly error?: string;\n    readonly startedAt: string;\n    readonly durationMs: number;\n    readonly tracesRead: number;\n    readonly tracesUsed: number;\n    readonly excluded: DreamExclusions;\n    readonly themes: readonly DreamTheme[];\n    readonly proposed: number;\n    readonly promoted: readonly DreamPromotion[];\n    readonly rejected: Partial<Record<DreamRejection, number>>;\n    readonly diary?: string;\n    readonly usage?: TokenUsage;\n    readonly cost?: CostBreakdown;\n    readonly undoneAt?: string;\n}",
+            "dist/dreaming.d.ts#DreamStatus": "type DreamStatus = 'ok' | 'degraded' | 'skipped' | 'failed';",
+            "dist/dreaming.d.ts#DreamTheme": "interface DreamTheme {\n    readonly term: string;\n    readonly traces: number;\n    readonly sessions: number;\n}",
+            "dist/dreaming.d.ts#DreamTrigger": "type DreamTrigger = 'schedule' | 'manual' | 'command';",
+            "dist/dreaming.d.ts#DreamingStatus": "interface DreamingStatus {\n    readonly enabled: boolean;\n    readonly schedule: string;\n    readonly timezone?: string;\n    readonly nextRunAt?: number;\n    readonly running: boolean;\n    readonly model: boolean;\n    readonly diaryFile: string;\n    readonly lastRun?: DreamRunReport;\n    readonly recentRuns: readonly DreamRunReport[];\n}"
+          }
+        },
+        "jsonlTurnSource": {
+          "tier": "stable",
+          "declaration": "declare function jsonlTurnSource(options: JsonlTurnSourceOptions): DreamingSource;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/dreaming.d.ts#DreamRowClass",
+            "dist/dreaming.d.ts#DreamTrace",
+            "dist/dreaming.d.ts#DreamTraceOrigin",
+            "dist/dreaming.d.ts#DreamTurnRow",
+            "dist/dreaming.d.ts#DreamingSource",
+            "dist/dreaming.d.ts#JsonlTurnSourceOptions"
+          ],
+          "internals": {
+            "dist/dreaming.d.ts#DreamRowClass": "interface DreamRowClass {\n    readonly origin: DreamTraceOrigin;\n    readonly trusted: boolean;\n}",
+            "dist/dreaming.d.ts#DreamTrace": "interface DreamTrace {\n    readonly id: string;\n    readonly text: string;\n    readonly at: string;\n    readonly session: string;\n    readonly origin: DreamTraceOrigin;\n    readonly trusted: boolean;\n    readonly source: string;\n}",
+            "dist/dreaming.d.ts#DreamTraceOrigin": "type DreamTraceOrigin = 'interactive' | 'scheduled' | 'heartbeat' | 'subagent' | 'system';",
+            "dist/dreaming.d.ts#DreamTurnRow": "interface DreamTurnRow {\n    readonly user?: unknown;\n    readonly assistant?: unknown;\n    readonly at?: unknown;\n    readonly sessionKey?: unknown;\n    readonly surface?: unknown;\n    readonly [field: string]: unknown;\n}",
+            "dist/dreaming.d.ts#DreamingSource": "interface DreamingSource {\n    readonly name: string;\n    read(since: Date): Promise<readonly DreamTrace[]> | readonly DreamTrace[];\n}",
+            "dist/dreaming.d.ts#JsonlTurnSourceOptions": "interface JsonlTurnSourceOptions {\n    readonly file: string;\n    readonly name?: string;\n    readonly classify?: (row: DreamTurnRow) => DreamRowClass | undefined;\n}"
+          }
+        },
+        "redactDreamText": {
+          "tier": "stable",
+          "declaration": "declare function redactDreamText(text: string): string;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        }
+      }
+    },
     "./errors": {
       "names": {
         "DEFAULT_TURN_FAILURE_HINTS": {
@@ -31296,7 +31853,7 @@
         },
         "SkillLayersOptions": {
           "tier": "stable",
-          "declaration": "interface SkillLayersOptions {\n    readonly roots: readonly string[];\n    readonly project?: {\n        readonly cwd?: string;\n    };\n    readonly inline?: readonly (readonly InlineSkill[])[];\n    readonly legacy: LegacySkillBinaries;\n}",
+          "declaration": "interface SkillLayersOptions {\n    readonly roots: readonly string[];\n    readonly project?: {\n        readonly cwd?: string;\n    };\n    readonly inline?: readonly (readonly InlineSkill[])[];\n    readonly legacy: LegacySkillBinaries;\n    readonly disabled?: () => Iterable<string>;\n    readonly disabledPlugins?: () => Iterable<string>;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
@@ -31345,7 +31902,7 @@
             "dist/skills.d.ts#LegacySkillBinaries": "type LegacySkillBinaries = (winners: readonly Skill[]) => Promise<LegacySkillAdaptation>;",
             "dist/skills.d.ts#SkillLayerSettings": "interface SkillLayerSettings {\n    readonly bundledDirs: string[];\n    readonly skillsDir?: string;\n    readonly inline: InlineSkill[];\n    readonly enabled?: string[];\n}",
             "dist/skills.d.ts#SkillLayers": "interface SkillLayers {\n    readonly settings: SkillLayerSettings;\n    resolve(): Promise<SkillLayerSettings>;\n    readable(): Promise<(Skill | InlineSkill)[]>;\n    skillRead(): CustomTool;\n}",
-            "dist/skills.d.ts#SkillLayersOptions": "interface SkillLayersOptions {\n    readonly roots: readonly string[];\n    readonly project?: {\n        readonly cwd?: string;\n    };\n    readonly inline?: readonly (readonly InlineSkill[])[];\n    readonly legacy: LegacySkillBinaries;\n}"
+            "dist/skills.d.ts#SkillLayersOptions": "interface SkillLayersOptions {\n    readonly roots: readonly string[];\n    readonly project?: {\n        readonly cwd?: string;\n    };\n    readonly inline?: readonly (readonly InlineSkill[])[];\n    readonly legacy: LegacySkillBinaries;\n    readonly disabled?: () => Iterable<string>;\n    readonly disabledPlugins?: () => Iterable<string>;\n}"
           }
         },
         "discoverSkillsInOrder": {

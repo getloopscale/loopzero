@@ -31,6 +31,8 @@ export interface CdpPage {
   navigate(url: string): Promise<void>
   /** The value of `expression`, awaited when it is a promise. */
   evaluate<T>(expression: string): Promise<T>
+  /** One DevTools protocol command on the page's session (`Browser.grantPermissions`, ...). */
+  send(method: string, params?: Record<string, unknown>): Promise<Record<string, unknown>>
   close(): Promise<void>
 }
 
@@ -97,6 +99,7 @@ export async function launchCdpPage(binary: string): Promise<CdpPage> {
           throw new Error(`the page threw: ${answer.exceptionDetails.exception?.description ?? answer.exceptionDetails.text}`)
         return answer.result?.value as T
       },
+      send,
       async close() {
         socket.close()
         await cleanup()

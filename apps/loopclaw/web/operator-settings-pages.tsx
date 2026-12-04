@@ -184,10 +184,47 @@ interface Extension {
   readonly state: 'ready' | 'unavailable' | 'configured'
   readonly description?: string
   readonly missing?: readonly string[]
+  /** Present when the instance keeps the runtime switch (OC-153). */
+  readonly enabled?: boolean
 }
 
-function ExtensionList({ title, items, empty }: { readonly title: string; readonly items: readonly Extension[]; readonly empty: string }) {
+/** Each list's switch method and the name of its parameter, as the admin RPC takes them. */
+const SWITCHES = {
+  skills: { method: 'skills.update', param: 'skillKey' },
+  plugins: { method: 'plugins.setEnabled', param: 'pluginId' },
+  mcpServers: { method: 'mcp.servers.setEnabled', param: 'server' },
+} as const
+
+type ExtensionKind = keyof typeof SWITCHES
+
+/** The state of an extension: off when switched off, else what keeps it from being ready, else its state. */
+function stateText(item: Extension, t: ReturnType<typeof useI18n>['t']): string {
+  if (item.enabled === false) return t('operator.extensions.off')
+  return item.missing === undefined ? t(`operator.extensions.state.${item.state}`) : t('operator.extensions.missing', { bins: item.missing.join(', ') })
+}
+
+function ExtensionList({
+  title,
+  kind,
+  items,
+  empty,
+  token,
+  onSwitched,
+}: {
+  readonly title: string
+  readonly kind: ExtensionKind
+  readonly items: readonly Extension[]
+  readonly empty: string
+  readonly token: string
+  readonly onSwitched: (text: string) => void
+}) {
   const { t } = useI18n()
+  const flip = async (item: Extension): Promise<void> => {
+    const enabled = item.enabled === false
+    const { method, param } = SWITCHES[kind]
+    const result = await callOperator(token, method, { [param]: item.name, enabled })
+    onSwitched(result.ok ? t(enabled ? 'operator.extensions.enabled' : 'operator.extensions.disabled', { name: item.name }) : result.message)
+  }
   return (
     <Surface title={title} count={items.length}>
       {items.length === 0 ? (
@@ -197,10 +234,26 @@ function ExtensionList({ title, items, empty }: { readonly title: string; readon
           {items.map((item) => (
             <Row
               key={`${item.source}:${item.name}`}
-              lead={<Dot tone={item.state === 'unavailable' ? 'warning' : 'success'} />}
+              lead={<Dot tone={item.enabled === false ? 'neutral' : item.state === 'unavailable' ? 'warning' : 'success'} />}
               title={item.name}
               meta={`${item.source}${item.description === undefined ? '' : ` · ${item.description}`}`}
-              trail={item.missing === undefined ? t(`operator.extensions.state.${item.state}`) : t('operator.extensions.missing', { bins: item.missing.join(', ') })}
+              trail={
+                item.enabled === undefined ? (
+                  stateText(item, t)
+                ) : (
+                  <span className="claw-op-switch">
+                    <span>{stateText(item, t)}</span>
+                    <button
+                      type="button"
+                      className="claw-op-button"
+                      aria-label={`${item.enabled ? t('operator.extensions.disable') : t('operator.extensions.enable')} ${item.name}`}
+                      onClick={() => void flip(item)}
+                    >
+                      {item.enabled ? t('operator.extensions.disable') : t('operator.extensions.enable')}
+                    </button>
+                  </span>
+                )
+              }
             />
           ))}
         </Rows>
@@ -209,19 +262,26 @@ function ExtensionList({ title, items, empty }: { readonly title: string; readon
   )
 }
 
-/** The skills, the plugins and the MCP servers, each with its state (`extensions.list`). */
+/** The skills, the plugins and the MCP servers, each with its state and its runtime switch (`extensions.list`, OC-153). */
 function ExtensionsPage({ token, onRefused }: PageProps) {
   const { t } = useI18n()
   const read = useOperatorRead(useCallback(() => callOperator<{ skills: Extension[]; plugins: Extension[]; mcpServers: Extension[] }>(token, 'extensions.list'), [token]))
+  const [notice, setNotice] = useState<string>()
+  const switched = (text: string): void => {
+    setNotice(text)
+    read.reload()
+  }
+  const none = t('operator.extensions.none')
   return (
     <main className="claw-page">
       <PageHeader title={t('operator.extensions.title')} lede={t('operator.extensions.lede')} />
+      <Notice text={notice} />
       <Loaded result={read.result} onRefused={onRefused}>
         {(payload) => (
           <>
-            <ExtensionList title={t('operator.extensions.skills')} items={payload.skills} empty={t('operator.extensions.none')} />
-            <ExtensionList title={t('operator.extensions.plugins')} items={payload.plugins} empty={t('operator.extensions.none')} />
-            <ExtensionList title={t('operator.extensions.mcp')} items={payload.mcpServers} empty={t('operator.extensions.none')} />
+            <ExtensionList title={t('operator.extensions.skills')} kind="skills" items={payload.skills} empty={none} token={token} onSwitched={switched} />
+            <ExtensionList title={t('operator.extensions.plugins')} kind="plugins" items={payload.plugins} empty={none} token={token} onSwitched={switched} />
+            <ExtensionList title={t('operator.extensions.mcp')} kind="mcpServers" items={payload.mcpServers} empty={none} token={token} onSwitched={switched} />
           </>
         )}
       </Loaded>

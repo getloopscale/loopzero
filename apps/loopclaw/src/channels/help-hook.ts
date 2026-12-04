@@ -7,6 +7,7 @@ import { CHAT_COMMANDS } from './info-commands.js'
 import { EXEC_DESCRIPTIONS } from './exec-approval-chat.js'
 import { ACTIVATION_DESCRIPTION } from './group-activation-hook.js'
 import { OWNER_COMMAND_DESCRIPTIONS } from './owner-commands.js'
+import { DREAMING_COMMAND_DESCRIPTION } from '../memory/dreaming-command.js'
 import { CONVERSATION_COMMAND_DESCRIPTIONS } from './conversation-commands.js'
 import { SESSION_COMMAND_DESCRIPTIONS } from '../sessions/session-features.js'
 import { USAGE_DESCRIPTION } from './usage-hook.js'
@@ -71,6 +72,7 @@ const LISTED: readonly ChatCommand[] = [
     CONTROL_UI_DESCRIPTION,
     SHARE_COMMAND_DESCRIPTION,
     ...OWNER_COMMAND_DESCRIPTIONS,
+    DREAMING_COMMAND_DESCRIPTION,
     ...CONVERSATION_COMMAND_DESCRIPTIONS,
     TTS_DESCRIPTION,
     ...SESSION_COMMAND_DESCRIPTIONS,

@@ -26,6 +26,14 @@ export {
   type OperatorSession,
   type OperatorSessionThinking,
 } from './methods.js'
+export { type OperatorDreaming, operatorDreamingMethods } from './dreaming-methods.js'
+export {
+  EXTENSION_KINDS,
+  type ExtensionKind,
+  type ExtensionSwitches,
+  ExtensionSwitchesFileError,
+  openExtensionSwitches,
+} from './extension-switches.js'
 export {
   type OperatorApprovalDecision,
   type OperatorConfig,

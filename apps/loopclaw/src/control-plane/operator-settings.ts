@@ -16,6 +16,7 @@ import type {
   OperatorModels,
   OperatorUpdate,
 } from 'loopzero-host/operator-console'
+import { listWorkspacePlugins } from 'loopzero-sdk'
 import { withFileLock } from 'loopzero-sdk/persistence'
 
 import { parseFallbackModels, parseThinkingLevel } from '../agent/create-agent.js'
@@ -170,21 +171,40 @@ function onPath(bin: string, env: Env): boolean {
   return (env.PATH ?? '').split(delimiter).some((dir) => dir !== '' && existsSync(join(dir, bin)))
 }
 
-function pluginsIn(env: Env): OperatorExtension[] {
+/** The `version description` a plugin folder's package.json gives, when it has a readable one. */
+function packageDescription(folder: string): string | undefined {
+  try {
+    const manifest = JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8')) as { version?: unknown; description?: unknown }
+    return [manifest.version, manifest.description].filter((part) => typeof part === 'string').join(' ') || undefined
+  } catch {
+    // A plugin folder without a readable package.json is still listed by its manifest name.
+    return undefined
+  }
+}
+
+/**
+ * The plugins in the plugin workspace, by the manifest name the SDK loads them under (the name the
+ * runtime switch takes). A manifest the SDK refuses lists every folder as unavailable, with the
+ * SDK's reason, since an agent given that workspace would refuse to start as well.
+ */
+async function pluginsIn(env: Env): Promise<OperatorExtension[]> {
   const workspace = env.LOOPCLAW_PLUGIN_WORKSPACE?.trim() ?? ''
   const root = join(workspace, '.loopzero', 'plugins')
   if (workspace === '' || !existsSync(root)) return []
-  return readdirSync(root, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => {
-      let description: string | undefined
-      try {
-        const manifest = JSON.parse(readFileSync(join(root, entry.name, 'package.json'), 'utf8')) as { version?: unknown; description?: unknown }
-        description = [manifest.version, manifest.description].filter((part) => typeof part === 'string').join(' ') || undefined
-      } catch {
-        // A plugin folder without a readable manifest is still listed by its name.
-      }
-      return { name: entry.name, source: root, state: 'configured' as const, ...(description === undefined ? {} : { description }) }
+  let installed: Awaited<ReturnType<typeof listWorkspacePlugins>>
+  try {
+    installed = await listWorkspacePlugins(workspace)
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error)
+    return readdirSync(root, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => ({ name: entry.name, source: root, state: 'unavailable' as const, missing: [reason] }))
+      .sort((a, b) => a.name.localeCompare(b.name))
+  }
+  return installed
+    .map((plugin) => {
+      const description = packageDescription(plugin.root)
+      return { name: plugin.name, source: root, state: 'configured' as const, ...(description === undefined ? {} : { description }) }
     })
     .sort((a, b) => a.name.localeCompare(b.name))
 }
@@ -231,7 +251,7 @@ export async function operatorExtensions(env: Env, workspace: string): Promise<O
   } catch {
     // The MCP settings were read at the start; one edited since then lists no server here.
   }
-  return { skills, plugins: pluginsIn(env), mcpServers }
+  return { skills, plugins: await pluginsIn(env), mcpServers }
 }
 
 /** The standalone build inlines the version; a checkout reads package.json, as `loopclaw --version` does. */

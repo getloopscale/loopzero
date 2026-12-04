@@ -161,6 +161,10 @@
       "types": "./dist/postgres.d.ts",
       "import": "./dist/postgres.js"
     },
+    "./dreaming": {
+      "types": "./dist/dreaming.d.ts",
+      "import": "./dist/dreaming.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [

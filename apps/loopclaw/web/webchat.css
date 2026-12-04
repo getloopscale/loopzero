@@ -1176,6 +1176,13 @@ textarea {
   padding: 16px;
 }
 
+/* A runtime switch beside an extension's state (OC-153). */
+.claw-op-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .claw-op-inline {
   flex-direction: row;
   flex-wrap: wrap;

@@ -287,7 +287,7 @@ describe('sessionKeyOf', () => {
 describe('the operator pages in Swedish', () => {
   it('have a Swedish string for every operator key the pages use, so none falls back to English', () => {
     const web = join(import.meta.dirname, '..', 'web')
-    const sources = ['operator-pages.tsx', 'operator-settings-pages.tsx', 'operator-kit.tsx', 'chat-app.tsx']
+    const sources = ['operator-pages.tsx', 'operator-settings-pages.tsx', 'operator-kit.tsx', 'chat-app.tsx', 'notifications.tsx']
       .map((file) => readFileSync(join(web, file), 'utf8'))
       .join('\n')
     const used = new Set([...sources.matchAll(/'((?:operator|nav\.op|nav\.operator|crumb\.operator)\.?[\w.]*)'/g)].map((match) => match[1]!))

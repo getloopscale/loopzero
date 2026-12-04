@@ -2,6 +2,7 @@ import { parseChatCommand } from 'loopzero-gateway'
 import type { ChatCommand, GatewayHook, HookDecision, MessageEvent } from 'loopzero-gateway'
 import { createChatApprover } from 'loopzero-gateway-agent'
 
+import type { AttentionNotices } from '../control-plane/web-push.js'
 import type { ExecApprovalOptions, PersonReply } from '../tools/exec-approval.js'
 
 /** The variable that sets the default of `/elevated`: `on` waives the exec question for every session. */
@@ -31,6 +32,8 @@ export interface ChatExecApprovalOptions {
   /** Puts a line in the session's chat. */
   readonly send: (event: MessageEvent, text: string) => Promise<void>
   readonly timeoutMs?: number
+  /** Told while an exec waits for its answer: the owner's browsers get a Web Push notice (OC-153). */
+  readonly notices?: Pick<AttentionNotices, 'approvalWaiting'>
 }
 
 export interface ChatExecApproval {
@@ -72,7 +75,13 @@ export function createChatExecApproval(options: ChatExecApprovalOptions): ChatEx
   const ask = async (command: string, call?: { readonly agentId?: string }): Promise<PersonReply> => {
     const key = AGENT_ID.exec(call?.agentId ?? '')?.[1]
     if (key === undefined) return 'deny'
-    const reply = await approver.ask(key, command)
+    const settled = options.notices?.approvalWaiting()
+    let reply: Awaited<ReturnType<typeof approver.ask>>
+    try {
+      reply = await approver.ask(key, command)
+    } finally {
+      settled?.()
+    }
     return reply.by === undefined ? reply.answer : { answer: reply.answer, by: reply.by }
   }
 

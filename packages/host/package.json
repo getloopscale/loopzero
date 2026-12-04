@@ -150,6 +150,10 @@
       "types": "./dist/remote-access/index.d.ts",
       "import": "./dist/remote-access/index.js"
     },
+    "./web-push": {
+      "types": "./dist/web-push/index.d.ts",
+      "import": "./dist/web-push/index.js"
+    },
     "./package.json": "./package.json"
   },
   "bin": {

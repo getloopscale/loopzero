@@ -6,6 +6,8 @@ import {
 } from '../admin-rpc/index.js'
 import { HostError } from '../host-error.js'
 
+import type { ExtensionKind, ExtensionSwitches } from './extension-switches.js'
+
 /** One setting as the console shows it. A secret's value never leaves the app: only whether it is set. */
 export interface OperatorConfigEntry {
   readonly key: string
@@ -61,6 +63,11 @@ export interface OperatorExtension {
   readonly description?: string
   /** What keeps it from being ready (a missing binary or variable). */
   readonly missing?: readonly string[]
+  /**
+   * Whether the operator left it on. Filled in by `extensions.list` from the app's switches when it
+   * has them; a switched-off extension is not offered to the next turn whatever its `state`.
+   */
+  readonly enabled?: boolean
 }
 
 export interface OperatorExtensions {
@@ -115,6 +122,13 @@ export interface OperatorSettingsSources {
   readonly models?: () => OperatorModels | Promise<OperatorModels>
   /** `extensions.list`. */
   readonly extensions?: () => OperatorExtensions | Promise<OperatorExtensions>
+  /**
+   * With `extensions`: the runtime switch (OC-153). `extensions.list` then reports `enabled` on every
+   * entry, and `skills.update` (`{ skillKey, enabled }`), `plugins.setEnabled` (`{ pluginId, enabled }`)
+   * and `mcp.servers.setEnabled` (`{ server, enabled }`) switch one that `extensions` lists. The app
+   * decides when a switch takes effect; LoopClaw reads it on every turn, with no restart.
+   */
+  readonly extensionSwitches?: ExtensionSwitches
   /** `update.status`. */
   readonly update?: () => OperatorUpdate | Promise<OperatorUpdate>
   /** `memory.status`. */
@@ -128,6 +142,67 @@ export interface OperatorSettingsSources {
   readonly approvalHistory?: () =>
     | readonly OperatorApprovalDecision[]
     | Promise<readonly OperatorApprovalDecision[]>
+}
+
+/** Each switched kind, the RPC that switches it and the name of that RPC's name parameter, as OpenClaw names them. */
+const SWITCH_METHODS: readonly {
+  readonly method: string
+  readonly kind: ExtensionKind
+  readonly param: string
+  readonly noun: string
+}[] = [
+  { method: 'skills.update', kind: 'skills', param: 'skillKey', noun: 'skill' },
+  { method: 'plugins.setEnabled', kind: 'plugins', param: 'pluginId', noun: 'plugin' },
+  { method: 'mcp.servers.setEnabled', kind: 'mcpServers', param: 'server', noun: 'MCP server' },
+]
+
+/** Every entry of `listed` with `enabled` read from the switches. */
+function withSwitches(listed: OperatorExtensions, switches: ExtensionSwitches): OperatorExtensions {
+  const mark = (kind: ExtensionKind, items: readonly OperatorExtension[]): OperatorExtension[] =>
+    items.map((item) => ({ ...item, enabled: switches.isEnabled(kind, item.name) }))
+  return {
+    skills: mark('skills', listed.skills),
+    plugins: mark('plugins', listed.plugins),
+    mcpServers: mark('mcpServers', listed.mcpServers),
+  }
+}
+
+/**
+ * The three switch methods. A name the app does not list is `NOT_FOUND`, so a typo never lands in
+ * the file as a switch for nothing (OpenClaw's `skills.update` stores any key). The answer carries
+ * the entry as `extensions.list` now shows it.
+ */
+function extensionSwitchMethods(
+  extensions: () => OperatorExtensions | Promise<OperatorExtensions>,
+  switches: ExtensionSwitches,
+): Record<string, AdminRpcMethod> {
+  const methods: Record<string, AdminRpcMethod> = {}
+  for (const { method, kind, param, noun } of SWITCH_METHODS) {
+    methods[method] = async (params) => {
+      const given = adminRpcParams(params, [param, 'enabled'])
+      const name = adminRpcString(given, param)
+      if (typeof given.enabled !== 'boolean')
+        throw new AdminRpcError('INVALID_REQUEST', 'params.enabled must be a boolean')
+      const entry = (await extensions())[kind].find((candidate) => candidate.name === name)
+      if (entry === undefined) throw new AdminRpcError('NOT_FOUND', `no ${noun} "${name}"`)
+      try {
+        await switches.setEnabled(kind, name, given.enabled)
+      } catch (error) {
+        if (error instanceof HostError)
+          throw new AdminRpcError('INVALID_REQUEST', error.message, { cause: error })
+        throw error
+      }
+      return {
+        ok: true,
+        [param]: name,
+        enabled: switches.isEnabled(kind, name),
+        // Read on every turn: nothing restarts, and a turn already running keeps what it started with.
+        restartRequired: false,
+        entry: { ...entry, enabled: switches.isEnabled(kind, name) },
+      }
+    }
+  }
+  return methods
 }
 
 const DEFAULT_HISTORY = 100
@@ -145,7 +220,8 @@ function withoutSecrets(entries: readonly OperatorConfigEntry[]): OperatorConfig
 /**
  * The admin RPC methods behind the console's settings pages: `config.get`, `config.set`
  * (`{ key, value }`, live settings only), `secrets.list` (names and presence), `models.list`,
- * `extensions.list`, `update.status`, `memory.status`, `channels.login.code` (`{ channel }`) and
+ * `extensions.list` with, given switches, `skills.update`, `plugins.setEnabled` and
+ * `mcp.servers.setEnabled`, then `update.status`, `memory.status`, `channels.login.code` (`{ channel }`) and
  * `exec.approvals.history` (`{ limit? }`).
  */
 export function operatorSettingsMethods(
@@ -215,11 +291,15 @@ export function operatorSettingsMethods(
       noParams(params)
       return await models()
     }
-  if (extensions !== undefined)
+  if (extensions !== undefined) {
+    const switches = sources.extensionSwitches
     methods['extensions.list'] = async (params) => {
       noParams(params)
-      return await extensions()
+      const listed = await extensions()
+      return switches === undefined ? listed : withSwitches(listed, switches)
     }
+    if (switches !== undefined) Object.assign(methods, extensionSwitchMethods(extensions, switches))
+  }
   if (update !== undefined)
     methods['update.status'] = async (params) => {
       noParams(params)

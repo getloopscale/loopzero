@@ -170,6 +170,70 @@ describe('createSkillLayers resolve', () => {
   })
 })
 
+describe('createSkillLayers disabled', () => {
+  it('withholds a switched-off folder, inline or legacy skill from the SDK and from skill_read', async () => {
+    const workspace = root({
+      kept: skillText('kept', 'K'),
+      folder: skillText('folder', 'FOLDER-BODY'),
+      old: skillText('old', 'O', 'requires: layers-legacy-off\n'),
+    })
+    const layers = createSkillLayers({
+      roots: [workspace],
+      inline: [[inlineSkill('mine', 'MINE-BODY')]],
+      legacy: legacy(),
+      disabled: () => ['folder', 'mine', 'old'],
+    })
+    const settings = await layers.resolve()
+    expect(settings.enabled).toEqual(['kept'])
+    expect(settings.inline).toEqual([])
+    expect((await layers.readable()).map((s) => s.name)).toEqual(['kept'])
+    const read = layers.skillRead() as unknown as { handler: (input: unknown) => unknown }
+    expect(await readBody(read, 'folder')).not.toContain('FOLDER-BODY')
+    expect(await readBody(read, 'mine')).not.toContain('MINE-BODY')
+  })
+
+  it('reads the switches again at every resolution, so a skill switched back on returns', async () => {
+    const workspace = root({ flip: skillText('flip', 'F'), other: skillText('other', 'X') })
+    let off: string[] = ['flip']
+    const layers = createSkillLayers({ roots: [workspace], legacy: legacy(), disabled: () => off })
+    expect((await layers.resolve()).enabled).toEqual(['other'])
+    off = []
+    expect((await layers.resolve()).enabled).toBeUndefined()
+    expect((await layers.readable()).map((s) => s.name).sort((a, b) => a.localeCompare(b))).toEqual(
+      ['flip', 'other'],
+    )
+  })
+
+  it('names no skill in enabled when every skill is switched off', async () => {
+    const workspace = root({ only: skillText('only', 'O') })
+    const layers = createSkillLayers({
+      roots: [workspace],
+      legacy: legacy(),
+      disabled: () => ['only'],
+    })
+    expect((await layers.resolve()).enabled).toEqual([])
+  })
+
+  it('skips the skill folder of a switched-off plugin bundle when project is on', async () => {
+    const cwd = root()
+    const plugins = join(cwd, '.loopzero', 'plugins')
+    addSkill(join(plugins, 'on-plugin', 'skills'), 'from-on', skillText('from-on', 'ON'))
+    addSkill(join(plugins, 'off-plugin', 'skills'), 'from-off', skillText('from-off', 'OFF'))
+    writeFileSync(join(plugins, 'on-plugin', 'PLUGIN.md'), '---\nname: on-plugin\n---\n')
+    writeFileSync(join(plugins, 'off-plugin', 'PLUGIN.md'), '---\nname: off-plugin\n---\n')
+    const layers = createSkillLayers({
+      roots: [],
+      project: { cwd },
+      legacy: legacy(),
+      disabledPlugins: () => ['off-plugin'],
+    })
+    const dirs = (await layers.resolve()).bundledDirs
+    expect(dirs).toContain(join(plugins, 'on-plugin', 'skills'))
+    expect(dirs).not.toContain(join(plugins, 'off-plugin', 'skills'))
+    expect((await layers.readable()).map((s) => s.name)).toEqual(['from-on'])
+  })
+})
+
 describe('createSkillLayers readable and skill_read', () => {
   it('serves neither a hidden skill nor one whose binary is missing, and serves it once the binary is on PATH', async () => {
     const workspace = root({

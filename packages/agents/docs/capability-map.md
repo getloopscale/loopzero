@@ -11,7 +11,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-2332 export(s) across 36 entry point(s).
+2371 export(s) across 37 entry point(s).
 
 Measured against `loopzero-sdk@0.1.2`.
 
@@ -2526,3 +2526,47 @@ Measured against `loopzero-sdk@0.1.2`.
 | `PostgresQueryable` | type |
 | `PostgresStoreOperation` | type |
 | `PostgresUsageStorage` | type |
+
+## `loopzero-agents/dreaming`
+
+| Symbol | Kind |
+|---|---|
+| `answerDreamingCommand` | value |
+| `createDreaming` | value |
+| `describeDreamingStatus` | value |
+| `describeDreamRunBrief` | value |
+| `DREAM_DIARY_FILE` | value |
+| `DREAM_REDACTION` | value |
+| `DREAMING_COMMAND_USAGE` | value |
+| `DREAMING_OWNER_ONLY` | value |
+| `DreamingError` | value |
+| `FALLBACK_DIARY_TEXT` | value |
+| `jsonlTurnSource` | value |
+| `redactDreamText` | value |
+| `CostBreakdown` | type |
+| `DreamCandidate` | type |
+| `DreamDiaryEntry` | type |
+| `DreamExclusions` | type |
+| `Dreaming` | type |
+| `DreamingErrorCode` | type |
+| `DreamingMemory` | type |
+| `DreamingModel` | type |
+| `DreamingModelAnswer` | type |
+| `DreamingOptions` | type |
+| `DreamingSource` | type |
+| `DreamingStatus` | type |
+| `DreamMemoryEntry` | type |
+| `DreamPromotion` | type |
+| `DreamRejection` | type |
+| `DreamRowClass` | type |
+| `DreamRunOptions` | type |
+| `DreamRunReport` | type |
+| `DreamStatus` | type |
+| `DreamTheme` | type |
+| `DreamTrace` | type |
+| `DreamTraceOrigin` | type |
+| `DreamTrigger` | type |
+| `DreamTurnRow` | type |
+| `DreamUndoResult` | type |
+| `JsonlTurnSourceOptions` | type |
+| `TokenUsage` | type |
