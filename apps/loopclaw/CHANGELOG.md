@@ -15,6 +15,10 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 - `LOOPCLAW_XAI_CODE_EXECUTION=on` gives an owner's direct message `code_execution`, which runs a Python analysis in xAI's sandbox and is billed per call on `XAI_API_KEY`; `LOOPCLAW_XAI_CODE_EXECUTION_MODEL` picks the model (parity row OC-157).
 
+### Changed
+
+- `/controlui` answers an owner with an Open LoopClaw button that opens the panel as a Telegram Mini App, carrying a one-use launch ticket, in place of pointing at the chat's menu button. It needs loopzero-gateway 0.2.0 and loopzero-gateway-telegram 0.2.0, which LoopClaw already installs (parity row OC-153).
+
 ### Fixed
 
 - `loopclaw doctor` no longer reports healthy a configuration the start refuses: it now fails naming `LOOPCLAW_OWNERS`, `LOOPCLAW_STATE_DIR` (under `LOOPCLAW_DM_POLICY=pairing`) or `LOOPCLAW_WORKSPACE` when the start would stop on it (#31).

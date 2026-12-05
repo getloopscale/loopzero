@@ -34,7 +34,7 @@ export const CONTROL_UI_REPLIES = {
   notDirect: 'Open this in a direct message with the bot.',
   noUrl:
     'The panel needs a public HTTPS address: set LOOPCLAW_TELEGRAM_MINI_APP_URL to https://<your host>/webchat/telegram and restart LoopClaw.',
-  open: `Tap the ${OPEN_LABEL} menu button next to the message box to open the panel.`,
+  open: `Tap ${OPEN_LABEL} below, or the menu button next to the message box, to open the panel.`,
 } as const
 
 /** The refusal for a sender who is not an owner, naming the numeric id to add. */
@@ -76,11 +76,12 @@ export function createControlUiCommandHook(options: ControlUiCommandOptions): Ga
     run: (event) => {
       const decision = decideControlUi(event, options)
       if (decision.outcome === 'refused') return { block: true, message: decision.message }
-      // The installed loopzero-gateway (0.1.x) cannot send a button, so the owner is pointed at the
-      // menu button. Once loopzero-gateway >= 0.2.0 is installed (getloopscale/loopzero-gateways#4),
-      // the next line becomes:
-      // return { block: true, message: 'Open the panel.', buttons: [[{ label: OPEN_LABEL, action: { kind: 'web_app', url: decision.launchUrl } }]] }
-      return { block: true, message: CONTROL_UI_REPLIES.open }
+      // A Telegram `web_app` button under the reply, as OpenClaw sends; the menu button stays as a second way in.
+      return {
+        block: true,
+        message: CONTROL_UI_REPLIES.open,
+        buttons: [[{ label: OPEN_LABEL, action: { kind: 'web_app', url: decision.launchUrl } }]],
+      }
     },
   }
   return commandHook([command], { name: 'loopclaw-control-ui-command', helpCommand: false })

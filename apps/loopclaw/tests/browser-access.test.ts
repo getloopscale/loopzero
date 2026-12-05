@@ -267,6 +267,9 @@ describe('the panel as a Telegram Mini App on a started LoopClaw', () => {
     const { adapters } = await start(miniApp)
     const telegram = adapters.get('telegram')!
     expect(await say(telegram, '/controlui', OWNER_TELEGRAM_ID)).toBe(CONTROL_UI_REPLIES.open)
+    const button = telegram.sent.at(-1)?.buttons?.[0]?.[0]
+    expect(button?.action.kind).toBe('web_app')
+    expect(button?.action.kind === 'web_app' ? button.action.url : '').toMatch(/^https:\/\/.*#.*launchTicket=/)
   })
 
   it('never lets a Mini App session use the owner route /control/browsers', async () => {

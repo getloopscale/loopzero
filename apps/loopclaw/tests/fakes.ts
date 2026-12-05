@@ -1,5 +1,5 @@
 import { BasePlatformAdapter } from 'loopzero-gateway'
-import type { GatewayContext, MessageEvent, OutboundAttachment, OutboundMessage, PlatformName, SendResult } from 'loopzero-gateway'
+import type { ButtonCapability, GatewayContext, MessageEvent, OutboundAttachment, OutboundMessage, PlatformName, SendResult } from 'loopzero-gateway'
 import { FakeAgent } from 'loopzero-agents/testing'
 import type { SdkMessage } from 'loopzero-agents/bridge'
 import type { SdkFrame } from 'loopzero-agents/testing'
@@ -30,6 +30,8 @@ export interface FakeAdapterOptions {
   readonly send?: (message: OutboundMessage) => Promise<SendResult>
 }
 
+const TELEGRAM_BUTTONS: ButtonCapability = { actionKinds: ['url', 'web_app'] }
+
 /**
  * An adapter with no network: it counts connects and disconnects, records what it sent, and
  * delivers through the base class's own `runHandler`, as every real adapter does.
@@ -38,6 +40,8 @@ export class FakeAdapter extends BasePlatformAdapter {
   connects = 0
   disconnects = 0
   readonly sent: OutboundMessage[] = []
+  /** The buttons the real adapter of this platform renders: Telegram's `url` and `web_app` (loopzero-gateway-telegram 0.2.0). */
+  override readonly buttonSupport: ButtonCapability | undefined
   #handler: ((event: MessageEvent) => Promise<void>) | undefined
 
   constructor(
@@ -45,6 +49,7 @@ export class FakeAdapter extends BasePlatformAdapter {
     private readonly options: FakeAdapterOptions = {},
   ) {
     super()
+    this.buttonSupport = platform === 'telegram' ? TELEGRAM_BUTTONS : undefined
   }
 
   async connect(): Promise<boolean> {

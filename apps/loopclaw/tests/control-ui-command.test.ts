@@ -11,6 +11,7 @@ import {
   type ControlUiCommandOptions,
   createControlUiCommandHook,
   decideControlUi,
+  OPEN_LABEL,
 } from '../src/channels/control-ui-command.js'
 import { messageEvent } from './fakes.js'
 
@@ -90,10 +91,17 @@ describe('decideControlUi', () => {
 })
 
 describe('the /controlui command hook', () => {
-  it('answers an owner with the pointer to the menu button and blocks the message from the model', async () => {
+  it('answers an owner with a web_app button carrying the launch URL and blocks the message from the model', async () => {
     const hook = createControlUiCommandHook(options().options)
     const decision = await hook.pre_inbound?.({ event: messageEvent('telegram', '/controlui', OWNER) })
-    expect(decision).toEqual({ block: true, message: CONTROL_UI_REPLIES.open })
+    expect(decision).toMatchObject({ block: true, message: CONTROL_UI_REPLIES.open })
+    const button = decision?.buttons?.[0]?.[0]
+    expect(decision?.buttons).toHaveLength(1)
+    expect(button?.label).toBe(OPEN_LABEL)
+    expect(button?.action.kind).toBe('web_app')
+    const url = new URL(button?.action.kind === 'web_app' ? button.action.url : '')
+    expect(url.origin + url.pathname).toBe(MINI_APP_URL)
+    expect(new URLSearchParams(url.hash.slice(1)).get('launchTicket')).toMatch(/\S/)
   })
 
   it('answers a refusal with its message', async () => {
