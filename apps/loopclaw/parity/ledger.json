@@ -1,39 +1,48 @@
 [
   {
     "id": "OC-1",
-    "status": "open"
+    "status": "open",
+    "note": "Open until a live round trip runs: the saved WhatsApp Cloud API token answered HTTP 400 (Graph error 100/33) on 2026-11-30, so it needs a new Meta token, or a WhatsApp Web (Baileys) session paired by scanning the QR code with a phone."
   },
   {
     "id": "OC-2",
-    "status": "open"
+    "status": "open",
+    "note": "Open until a live round trip runs on Telegram: the bot token was accepted on 2026-11-30, but a bot cannot message itself, so the check needs a person to send the bot a message."
   },
   {
     "id": "OC-3",
-    "status": "open"
+    "status": "open",
+    "note": "Open until a live round trip runs on Slack: the bot and app tokens were accepted on 2026-11-30, but no second Slack account exists to message the bot, and the bot token lacks the scope to list channels."
   },
   {
     "id": "OC-4",
-    "status": "open"
+    "status": "open",
+    "note": "Open until a live round trip runs on Discord: the bot token was accepted on 2026-11-30, but no second Discord account exists to message the bot."
   },
   {
     "id": "OC-5",
-    "status": "open"
+    "status": "open",
+    "note": "Open until a live round trip runs: Signal needs a test phone number registered with signal-cli."
   },
   {
     "id": "OC-6",
-    "status": "open"
+    "status": "open",
+    "note": "Open until a live round trip runs: iMessage needs a Mac signed in to Messages."
   },
   {
     "id": "OC-7",
-    "status": "open"
+    "status": "open",
+    "note": "Open until a live round trip runs: Teams needs a test Microsoft 365 tenant and a Bot Framework registration."
   },
   {
     "id": "OC-8",
-    "status": "open"
+    "status": "open",
+    "note": "Open: end-to-end encryption is in loopzero-gateway-matrix 0.2.0 (`encryption` on `MatrixAdapter`), but its `matrixChannel` descriptor does not take that option, and the on-disk crypto store needs the optional peer `indexeddbshim`, which brings native `canvas` and SQLite builds into every LoopClaw install. Wiring it waits on that choice. Unencrypted rooms run through the local Synapse parity harness (`pnpm parity -- --id matrix-dm-pong`)."
   },
   {
     "id": "OC-9",
-    "status": "open"
+    "status": "open",
+    "note": "Open until a live round trip runs: Google Chat needs a Workspace account and a service-account key for the Chat app."
   },
   {
     "id": "OC-10",
@@ -389,7 +398,8 @@
   },
   {
     "id": "OC-49",
-    "status": "open"
+    "status": "open",
+    "note": "Open until a live run on Telegram, Slack or Discord shows a reply edited in place while it streams; that needs a person to message the bot."
   },
   {
     "id": "OC-50",
@@ -1050,7 +1060,8 @@
   },
   {
     "id": "OC-117",
-    "status": "open"
+    "status": "open",
+    "note": "Open until a live run: the X channel needs a developer app and the bot account's OAuth tokens, which do not exist locally."
   },
   {
     "id": "OC-118",
@@ -1114,7 +1125,8 @@
   },
   {
     "id": "OC-126",
-    "status": "open"
+    "status": "open",
+    "note": "Wired in LoopClaw through `loopzero-host/event-bridge` (`LOOPCLAW_MCP_EVENTS_*`) and tested against a local server that follows the `events/subscribe` and signed-delivery contract (`apps/loopclaw/tests/mcp-events.test.ts`). Open until it runs against a real MCP server that implements events; none was available to test against."
   },
   {
     "id": "OC-127",
@@ -1413,7 +1425,8 @@
   },
   {
     "id": "OC-159",
-    "status": "open"
+    "status": "open",
+    "note": "Open until a live run: the Raft channel drives the `raft` CLI, which needs a Raft account and an external agent signed in (`raft agent login`)."
   },
   {
     "id": "OC-160",
