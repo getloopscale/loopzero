@@ -103,8 +103,13 @@
   },
   {
     "id": "OC-17",
-    "status": "open",
-    "note": "Run live on 2026-12-01 against greenmail/standalone 2.1.15 (IMAP and SMTP on 127.0.0.1) with openrouter/google/gemini-2.5-flash-lite: `apps/loopclaw/tests/live/email-trigger.live.test.ts` passed 4 of 4 twice: a new mail is summarized once by an isolated reader holding only `skill_read`, naming its subject, into the owner chat; a mail that arrived while stopped is summarized once after the restart; a prompt-injection mail cannot make the reader call a tool; a lost IMAP connection reconnects. The run found and fixed three bugs (no IMAP reconnect, no kept cursor, ignored port settings). Open because the reconnect fix is in loopzero-gateways f0e2ac2 and LoopClaw installs loopzero-gateway-email 0.1.0, on which the reconnect case fails; ships once that package is published and LoopClaw moves to it."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/email-trigger.live.test.ts",
+      "test": "a lost IMAP connection reconnects and the next mail is summarized"
+    },
+    "verified_on": "2026-12-05",
+    "note": "Run live on 2026-12-01 and again on 2026-12-05 against greenmail/standalone 2.1.15 (IMAP and SMTP on 127.0.0.1, TLS with a test CA) with openrouter/google/gemini-2.5-flash-lite: `apps/loopclaw/tests/live/email-trigger.live.test.ts` passed 4 of 4 twice each day: a new mail is summarized once by an isolated reader holding only `skill_read`, naming its subject, into the owner chat; a mail that arrived while stopped is summarized once after the restart; a prompt-injection mail cannot make the reader call a tool; a lost IMAP connection reconnects. The 2026-12-05 runs used loopzero-gateway-email 0.1.1 from npm, the version loopclaw 0.2.0 installs, which carries the reconnect fix. The first run found and fixed three bugs (no IMAP reconnect, no kept cursor, ignored port settings). The owner chat was a fake Telegram adapter; no real mailbox was read."
   },
   {
     "id": "OC-18",
@@ -1211,8 +1216,13 @@
   },
   {
     "id": "OC-141",
-    "status": "open",
-    "note": "Built in loopzero-sdk 64aee69c: `github_commits`, `github_actions` (runs, jobs, the tail of a job log) and `github_checks` join `github_read` and `github_search` in `loopzero-sdk-tools/github`; the live test ran 7 of 7 on 2026-12-01 against the GitHub API. Open until loopzero-sdk-tools is published with them and LoopClaw offers the toolset under a test of its own."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/hub-tools.live.test.ts",
+      "test": "an owner gets the newest commit of a busy repository through github_commits"
+    },
+    "verified_on": "2026-12-05",
+    "note": "Built in loopzero-sdk 64aee69c: `github_commits`, `github_actions` (runs, jobs, the tail of a job log) and `github_checks` join `github_read` and `github_search` in `loopzero-sdk-tools/github`; the SDK's live test ran 7 of 7 on 2026-12-01 against the GitHub API. Published in loopzero-sdk-tools 0.2.0 and offered by loopclaw 0.2.0 to an owner's direct message with `LOOPCLAW_GITHUB=on` (`GITHUB_TOKEN` or `GH_TOKEN` when set, masked like every key). Run live on 2026-12-05 with openrouter/google/gemini-2.5-flash-lite and no token, twice: asked for the newest commit of nodejs/node, the reply carried a short hash the test read from the GitHub API around the turn. With the toolset off the same turn failed, so the answer cannot come from the model's memory. The chat platform was a stand-in for Telegram."
   },
   {
     "id": "OC-142",
@@ -1340,8 +1350,13 @@
   },
   {
     "id": "OC-156",
-    "status": "open",
-    "note": "Built in loopzero-sdk 64aee69c: `loopzero-sdk-tools/huggingface` covers models, datasets, Spaces, papers and, now, reading one repository file; the live test ran 7 of 7 on 2026-12-01 against the public Hub API. OpenClaw itself only declares Hugging Face's hosted MCP server with OAuth. Open until the release reaches LoopClaw and it offers the tools under a test of its own."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/hub-tools.live.test.ts",
+      "test": "an owner gets the head revision of a Hub model through huggingface_read"
+    },
+    "verified_on": "2026-12-05",
+    "note": "Built in loopzero-sdk 64aee69c: `loopzero-sdk-tools/huggingface` covers models, datasets, Spaces, papers and reading one repository file; the SDK's live test ran 7 of 7 on 2026-12-01 against the public Hub API. Published in loopzero-sdk-tools 0.2.0 and offered by loopclaw 0.2.0 to an owner's direct message with `LOOPCLAW_HUGGINGFACE=on` (`HF_TOKEN` when set). Run live on 2026-12-05 with openrouter/google/gemini-2.5-flash-lite and no token, twice: asked for the head revision of openai-community/gpt2, the reply carried the first 10 characters of the sha the test read from the Hub API. With the toolset off the same turn failed. OpenClaw itself only declares Hugging Face's hosted MCP server with OAuth, which is not wired here. The chat platform was a stand-in for Telegram."
   },
   {
     "id": "OC-157",

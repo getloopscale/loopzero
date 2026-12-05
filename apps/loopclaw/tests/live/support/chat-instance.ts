@@ -100,6 +100,9 @@ const app = await startLoopClaw({
     ...Object.fromEntries(Object.entries(process.env).filter(([name]) => /^LOOPCLAW_TTS_/.test(name))),
     // Shared agent guidance (OC-124) and the personal skill library (OC-140), passed on as named.
     ...Object.fromEntries(Object.entries(process.env).filter(([name]) => /^LOOPCLAW_(AGENT_GUIDANCE_|SKILL_LIBRARY$)/.test(name))),
+    // The GitHub (OC-141) and Hugging Face (OC-156) toolsets, passed on as named.
+    LOOPCLAW_GITHUB: process.env.LOOPCLAW_GITHUB,
+    LOOPCLAW_HUGGINGFACE: process.env.LOOPCLAW_HUGGINGFACE,
   },
   agentFactory: () => {
     throw new Error('the /control factory must not build a chat agent')
