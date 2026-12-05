@@ -20,7 +20,7 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ### Added
 
-- LoopCode can be installed from npm as `loopcode` (`npm install -g loopcode`), with the `loopcode` and `lzcode` commands. The package carries only the bundled `dist/loopcode.mjs`, plus `node-pty` as an optional dependency for the interactive shell.
+- LoopCode can be installed from npm as `lzcode` (`npm install -g lzcode`), with the `loopcode` and `lzcode` commands. npm refused the name `loopcode` as too close to an existing package. The package carries only the bundled `dist/loopcode.mjs`, plus `node-pty` as an optional dependency for the interactive shell.
 
 ### Fixed
 

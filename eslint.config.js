@@ -57,7 +57,7 @@ export default tseslint.config(
       'my-test/**',
       // `apps/**` — workspace members that are PRODUCTS, not framework code, and each governs its
       // own lint. `apps/loopcode` joined on 2026-09-16 and this config swept it immediately: 997
-      // problems across 202 files, every one of them there, and `pnpm --filter loopcode lint`
+      // problems across 202 files, every one of them there, and `pnpm --filter lzcode lint`
       // exits 0 on the same tree. Two configs disagreeing about one directory is not a finding —
       // it is two opinions, and the owning package's is the one that governs it.
       //
