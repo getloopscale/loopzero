@@ -183,7 +183,7 @@ describe('LOOPCLAW_SANDBOX_BACKEND=ssh', () => {
     ])
     const line = settings.offLines.find((l) => l.startsWith('sandbox: ssh backend'))
     expect(line).toBe(
-      'sandbox: ssh backend, shell_exec and the file tools act on agent@build.example.org:2222:/srv/work; apply_patch, view_image, read_pdf and extract_document are off (they act only on the local tool root)',
+      'sandbox: ssh backend, shell_exec and the file tools act on agent@build.example.org:2222:/srv/work',
     )
     expect(settings.filesystem).toBeInstanceOf(SshFilesystem)
     expect(settings.filesystem?.basePath).toBe('/srv/work')
@@ -217,7 +217,7 @@ describe('LOOPCLAW_SANDBOX_BACKEND=ssh', () => {
 })
 
 describe('LOOPCLAW_SANDBOX_BACKEND=ssh tool list', () => {
-  it('binds the file tools to the remote filesystem and leaves off the ones bound to the local root', async () => {
+  it('binds every file tool to the remote filesystem', async () => {
     const key = join(workspace(), 'id_test')
     writeFileSync(key, 'PRIVATE-KEY-MATERIAL', { mode: 0o600 })
     const env = {
@@ -237,8 +237,10 @@ describe('LOOPCLAW_SANDBOX_BACKEND=ssh tool list', () => {
     const { buildTools } = await import('../src/tools/tool-registry.js')
     const tools = buildTools(resolveToolSettings(env, workspace(), { sshProbe: () => ({ ok: true }), sshSpawn }))
     const names = tools.map((t) => t.name)
-    for (const name of ['apply_patch', 'view_image', 'read_pdf', 'extract_document', 'screenshot_logbook']) expect(names).not.toContain(name)
-    expect(names).toEqual(expect.arrayContaining(['read_file', 'write_file', 'edit_file', 'list_dir', 'git_diff', 'shell_exec']))
+    expect(names).not.toContain('screenshot_logbook')
+    expect(names).toEqual(
+      expect.arrayContaining(['read_file', 'write_file', 'edit_file', 'apply_patch', 'list_dir', 'git_diff', 'shell_exec', 'view_image', 'read_pdf', 'extract_document']),
+    )
     const readFile = tools.find((t) => t.name === 'read_file')
     const result = JSON.parse(String(await readFile?.handler({ path: 'notes.txt' } as never, undefined as never))) as { ok: boolean; content: string }
     expect(result).toMatchObject({ ok: true })

@@ -37,6 +37,42 @@ class MemoryFilesystem extends FilesystemBackend {
   }
 }
 
+/** The same, with the optional operations the binary tools and `apply_patch` need, as `SshFilesystem` has. */
+class FullMemoryFilesystem extends MemoryFilesystem {
+  readonly bytes = new Map<string, Uint8Array>()
+  readFileBytes(path: string): Promise<Uint8Array> {
+    const raw = this.bytes.get(path)
+    if (raw !== undefined) return Promise.resolve(new Uint8Array(raw))
+    const text = this.files.get(path)
+    return text === undefined
+      ? Promise.reject(new FileNotFoundError(path))
+      : Promise.resolve(new Uint8Array(Buffer.from(text, 'utf8')))
+  }
+  override stat(path: string): Promise<FileStat> {
+    const raw = this.bytes.get(path)
+    return raw === undefined
+      ? super.stat(path)
+      : Promise.resolve({ size: raw.byteLength, mtimeMs: 1, isFile: true, isDirectory: false })
+  }
+  deleteFile(path: string): Promise<void> {
+    if (!this.files.delete(path)) return Promise.reject(new FileNotFoundError(path))
+    return Promise.resolve()
+  }
+  rename(fromPath: string, toPath: string): Promise<void> {
+    const content = this.files.get(fromPath)
+    if (content === undefined) return Promise.reject(new FileNotFoundError(fromPath))
+    this.files.delete(fromPath)
+    this.files.set(toPath, content)
+    return Promise.resolve()
+  }
+}
+
+/** The smallest valid PNG: one transparent pixel. */
+const PIXEL_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+  'base64',
+)
+
 // A local root that does not exist: any tool that reached it would fail.
 const base = {
   toolRoot: '/nonexistent/local-root',
@@ -76,12 +112,41 @@ describe('assistantAgentTools with a filesystem', () => {
     expect(await toolNamed(tools, 'list_dir')({ path: '.' })).toContain('notes.txt')
   })
 
-  it('leaves off the tools that can only act on the local root, each with its reason', () => {
-    const { tools, off } = assistantAgentTools({ ...base, filesystem: new MemoryFilesystem() })
+  it('routes apply_patch, view_image, read_pdf and extract_document through a filesystem that has their operations', async () => {
+    const fs = new FullMemoryFilesystem()
+    fs.files.set('a.txt', 'one\n')
+    fs.bytes.set('pixel.png', PIXEL_PNG)
+    const { tools, off } = assistantAgentTools({ ...base, filesystem: fs })
     for (const name of ['apply_patch', 'view_image', 'read_pdf', 'extract_document']) {
-      expect(names(tools)).not.toContain(name)
-      expect(off.find((o) => o.name === name)?.reason).toMatch(/local tool root/)
+      expect(names(tools)).toContain(name)
+      expect(off.map((o) => o.name)).not.toContain(name)
     }
+
+    const patched = await toolNamed(
+      tools,
+      'apply_patch',
+    )({
+      patch:
+        '*** Begin Patch\n*** Update File: a.txt\n-one\n+two\n*** Add File: b.txt\n+new\n*** End Patch',
+    })
+    expect(JSON.parse(patched as string)).toMatchObject({ ok: true })
+    expect(fs.files.get('a.txt')).toBe('two\n')
+    expect(fs.files.get('b.txt')).toBe('new\n')
+
+    const seen = await toolNamed(tools, 'view_image')({ path: 'pixel.png' })
+    expect(JSON.stringify(seen)).toContain('image/png')
+  })
+
+  it('leaves off a tool whose filesystem operation the backend lacks, naming the operation', () => {
+    const { tools, off } = assistantAgentTools({ ...base, filesystem: new MemoryFilesystem() })
+    for (const name of ['view_image', 'read_pdf', 'extract_document']) {
+      expect(names(tools)).not.toContain(name)
+      expect(off.find((o) => o.name === name)?.reason).toMatch(/readFileBytes/)
+    }
+    expect(names(tools)).not.toContain('apply_patch')
+    expect(off.find((o) => o.name === 'apply_patch')?.reason).toMatch(
+      /deleteFile.*rename|rename.*deleteFile/,
+    )
     expect(names(tools)).toEqual(
       expect.arrayContaining(['read_file', 'list_dir', 'write_file', 'edit_file', 'shell_exec']),
     )

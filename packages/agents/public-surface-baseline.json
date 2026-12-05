@@ -30091,7 +30091,7 @@
         },
         "SshFilesystem": {
           "tier": "stable",
-          "declaration": "declare class SshFilesystem extends FilesystemBackend {\n    private readonly channel;\n    private readonly maxFileBytes;\n    private readonly timeoutMs;\n    private readonly listed;\n    constructor(config: SshFilesystemConfig);\n    describe(): string;\n    readFile(path: string): Promise<string>;\n    writeFile(path: string, content: string, opts?: WriteFileOptions): Promise<FileStat>;\n    stat(path: string): Promise<FileStat>;\n    list(path: string): Promise<string[]>;\n    private statFresh;\n    private relative;\n    private run;\n    private errorOf;\n}",
+          "declaration": "declare class SshFilesystem extends FilesystemBackend {\n    private readonly channel;\n    private readonly maxFileBytes;\n    private readonly timeoutMs;\n    private readonly listed;\n    constructor(config: SshFilesystemConfig);\n    describe(): string;\n    readFile(path: string): Promise<string>;\n    writeFile(path: string, content: string, opts?: WriteFileOptions): Promise<FileStat>;\n    readFileBytes(path: string): Promise<Uint8Array>;\n    deleteFile(path: string): Promise<void>;\n    rename(fromPath: string, toPath: string): Promise<void>;\n    stat(path: string): Promise<FileStat>;\n    list(path: string): Promise<string[]>;\n    private statFresh;\n    private relative;\n    private run;\n    private errorOf;\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [

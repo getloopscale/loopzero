@@ -1,5 +1,9 @@
 import type { CustomTool } from 'loopzero-sdk'
-import type { FilesystemProvider } from 'loopzero-sdk/filesystem'
+import {
+  type FilesystemOptionalOperation,
+  type FilesystemProvider,
+  supportsFilesystemOperation,
+} from 'loopzero-sdk/filesystem'
 import type { InteractiveBackend } from 'loopzero-sdk/interactive'
 import { createSandboxBackend, type SandboxMode, type SandboxProvider } from 'loopzero-sdk/sandbox'
 import {
@@ -63,9 +67,9 @@ export interface AssistantAgentPresetOptions {
   /**
    * Where the files live when they are not on this machine, such as the remote directory of an SSH
    * sandbox. `read_file`, `list_dir`, `write_file` and `edit_file` then read and write through it, so
-   * they see what the shell sees. The tools that can only read the local `toolRoot` (`view_image`,
-   * `read_pdf`, `extract_document`) and `apply_patch`, which takes no filesystem, are left off with
-   * that reason rather than acting on a second, local copy.
+   * they see what the shell sees. `view_image`, `read_pdf` and `extract_document` read through it when
+   * it has `readFileBytes`, and `apply_patch` when it has `deleteFile` and `rename`; a backend without
+   * those operations leaves the tool off with that reason rather than acting on a second, local copy.
    */
   readonly filesystem?: FilesystemProvider
   /** Narrows the registered tools to this tier; absent registers them all. */
@@ -104,38 +108,57 @@ function filesystemOf(o: Pick<AssistantAgentPresetOptions, 'filesystem'>): {
   return { filesystem: typeof given === 'function' ? given : () => given }
 }
 
-/** Why a tool bound to the local tool root is off when the files live in a filesystem backend. */
-const LOCAL_ONLY_REASON =
-  'it reads only the local tool root, and the files live in the configured filesystem'
+/**
+ * The optional operations `filesystem` lacks among `needed`. A provider function is resolved per
+ * request, so it cannot be checked here and is taken to have them; a missing one then fails the call
+ * with the SDK's `FilesystemUnsupportedOperationError`, naming the operation.
+ */
+function missingOperations(
+  given: FilesystemProvider,
+  needed: readonly FilesystemOptionalOperation[],
+): FilesystemOptionalOperation[] {
+  if (typeof given === 'function') return []
+  return needed.filter((op) => !supportsFilesystemOperation(given, op))
+}
+
+function lacksReason(missing: readonly FilesystemOptionalOperation[]): string {
+  return `the configured filesystem has no ${missing.join(' or ')}, which it needs`
+}
 
 /**
- * `view_image` (unless the wire rejects images), `read_pdf` and `extract_document`. All three read the
- * local tool root only, so with a filesystem backend they are left off instead.
+ * `view_image` (unless the wire rejects images), `read_pdf` and `extract_document`. With a filesystem
+ * backend they read through it, when it has `readFileBytes`; without that operation they are left off.
  */
 function documentTools(
   scope: ToolScope,
   o: Pick<AssistantAgentPresetOptions, 'filesystem' | 'imageResults' | 'toolRoot'>,
   off: OffTool[],
 ): CustomTool[] {
-  if (o.filesystem !== undefined) {
+  const missing =
+    o.filesystem === undefined ? [] : missingOperations(o.filesystem, ['readFileBytes'])
+  if (missing.length > 0) {
     for (const name of ['view_image', 'read_pdf', 'extract_document'])
-      off.push({ name, reason: LOCAL_ONLY_REASON })
+      off.push({ name, reason: lacksReason(missing) })
     return []
   }
+  const fs = filesystemOf(o)
   const image: CustomTool[] = []
   if (o.imageResults === false) {
     off.push({ name: 'view_image', reason: 'the model wire rejects an image in a tool result' })
   } else {
-    image.push(scope.bind(createViewImageTool)())
+    image.push(scope.bind(createViewImageTool)(fs))
   }
   return [
     ...image,
-    createReadPdfTool({ projectRoot: o.toolRoot }),
-    createExtractDocumentTool({ projectRoot: o.toolRoot }),
+    createReadPdfTool({ projectRoot: o.toolRoot, ...fs }),
+    createExtractDocumentTool({ projectRoot: o.toolRoot, ...fs }),
   ]
 }
 
-/** `write_file` and `edit_file` through the scope (and the filesystem, when given); `apply_patch` only on the local root. */
+/**
+ * `write_file`, `edit_file` and `apply_patch` through the scope and the filesystem, when given.
+ * `apply_patch` also deletes and moves files, so a filesystem without `deleteFile` and `rename` leaves it off.
+ */
 function writerTools(
   scope: ToolScope,
   o: Pick<AssistantAgentPresetOptions, 'filesystem'>,
@@ -143,11 +166,10 @@ function writerTools(
 ): CustomTool[] {
   const fs = filesystemOf(o)
   const writers = [scope.bind(createWriteFileTool)(fs), scope.bind(createEditFileTool)(fs)]
-  if (o.filesystem === undefined) return [...writers, scope.bind(createApplyPatchTool)()]
-  off.push({
-    name: 'apply_patch',
-    reason: 'apply_patch takes no filesystem backend and would write the local tool root',
-  })
+  const missing =
+    o.filesystem === undefined ? [] : missingOperations(o.filesystem, ['deleteFile', 'rename'])
+  if (missing.length === 0) return [...writers, scope.bind(createApplyPatchTool)(fs)]
+  off.push({ name: 'apply_patch', reason: lacksReason(missing) })
   return writers
 }
 

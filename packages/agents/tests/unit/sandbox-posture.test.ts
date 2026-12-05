@@ -670,7 +670,7 @@ describe('sandboxPostureReportLines', () => {
     })
     const [line] = sandboxPostureReportLines('workspace-write', sandbox)
     expect(line).toBe(
-      `sandbox: ssh backend, shell_exec and the file tools act on ${sandbox.describe()}; apply_patch, view_image, read_pdf and extract_document are off (they act only on the local tool root)`,
+      `sandbox: ssh backend, shell_exec and the file tools act on ${sandbox.describe()}`,
     )
   })
 })
@@ -782,7 +782,7 @@ describe('the openshell, crabbox and mxc backends', () => {
       openshell,
     })
     expect(sandboxPostureReportLines('workspace-write', sandbox)).toEqual([
-      'sandbox: shell_exec and the file tools act on openshell:app-main:/sandbox, seeded once from the local tool root; apply_patch, view_image, read_pdf and extract_document are off (they act only on the local tool root)',
+      'sandbox: shell_exec and the file tools act on openshell:app-main:/sandbox, seeded once from the local tool root',
     ])
   })
 

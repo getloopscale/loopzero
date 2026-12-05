@@ -27,6 +27,29 @@ import { makeHostToolsWorkspace } from '../host-tools-workspace.js'
  * LOOPCLAW_SANDBOX_SSH_* (USER, KEY, REMOTE_DIR, optional PORT and KNOWN_HOSTS). Its host key must
  * already be known, and the test writes and removes `loopclaw-live-*` files in the remote directory.
  */
+/** A one-page PDF whose only content is `text`, with a correct cross-reference table. */
+function minimalPdf(text: string): string {
+  const stream = `BT /F1 12 Tf 20 100 Td (${text}) Tj ET`
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 144] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+    `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  ]
+  let body = '%PDF-1.4\n'
+  const offsets: number[] = []
+  objects.forEach((object, index) => {
+    offsets.push(body.length)
+    body += `${index + 1} 0 obj\n${object}\nendobj\n`
+  })
+  const xref = body.length
+  body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
+  for (const offset of offsets) body += `${String(offset).padStart(10, '0')} 00000 n \n`
+  body += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`
+  return body
+}
+
 const LIVE = process.env.LOOPCLAW_LIVE_SSH === '1'
 const EXTERNAL = (process.env.LOOPCLAW_SANDBOX_SSH_HOST ?? '').trim() !== ''
 
@@ -261,10 +284,50 @@ describe.skipIf(!LIVE)(`ssh sandbox backend against a real sshd (${EXTERNAL ? 'e
     expect(read.ok).toBe(false)
   })
 
-  it('offers no tool that would act on the local tool root', () => {
+  it('offers every file tool on the remote directory and none that acts on the local tool root', () => {
     const names = tools.map((t) => t.name)
-    for (const name of ['apply_patch', 'view_image', 'read_pdf', 'extract_document', 'screenshot_logbook']) expect(names).not.toContain(name)
-    expect(names).toEqual(expect.arrayContaining(['read_file', 'write_file', 'edit_file', 'list_dir', 'shell_exec', 'git_diff']))
+    expect(names).not.toContain('screenshot_logbook')
+    expect(names).toEqual(
+      expect.arrayContaining(['read_file', 'write_file', 'edit_file', 'apply_patch', 'list_dir', 'shell_exec', 'git_diff', 'view_image', 'read_pdf', 'extract_document']),
+    )
+  })
+
+  it('apply_patch updates, adds, moves and deletes files in the remote directory', async () => {
+    await sandbox().execute(`mkdir -p ${marker}-patch && printf 'one\\n' > ${marker}-patch/a.txt && printf 'gone\\n' > ${marker}-patch/d.txt && printf 'move me\\n' > ${marker}-patch/m.txt`)
+    const patch = [
+      '*** Begin Patch',
+      `*** Update File: ${marker}-patch/a.txt`,
+      '-one',
+      '+two',
+      `*** Add File: ${marker}-patch/b.txt`,
+      '+added',
+      `*** Delete File: ${marker}-patch/d.txt`,
+      `*** Update File: ${marker}-patch/m.txt`,
+      `*** Move to: ${marker}-patch/moved.txt`,
+      '-move me',
+      '+moved',
+      '*** End Patch',
+    ].join('\n')
+    const result = JSON.parse(await tool('apply_patch')({ patch })) as { ok: boolean }
+    expect(result, JSON.stringify(result)).toMatchObject({ ok: true })
+    const listing = await sandbox().execute(`cd ${marker}-patch && for f in *; do printf '%s=' "$f"; cat "$f"; done`)
+    expect(listing.stdout).toBe('a.txt=two\nb.txt=added\nmoved.txt=moved\n')
+  })
+
+  it('view_image reads a PNG that exists only in the remote directory', async () => {
+    // One transparent pixel, written by the remote shell so the local tool root never has it.
+    const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
+    expect((await sandbox().execute(`printf '%s' '${png}' | base64 -d > ${marker}-pixel.png`)).exitCode).toBe(0)
+    const seen = await tool('view_image')({ path: `${marker}-pixel.png` })
+    expect(JSON.stringify(seen)).toContain('image/png')
+    expect(JSON.stringify(seen)).toContain(png.slice(0, 40))
+  })
+
+  it('read_pdf extracts the text of a PDF that exists only in the remote directory', async () => {
+    const pdf = minimalPdf('remote pdf text')
+    expect((await sandbox().execute(`printf '%s' '${Buffer.from(pdf, 'latin1').toString('base64')}' | base64 -d > ${marker}-doc.pdf`)).exitCode).toBe(0)
+    const read = await tool('read_pdf')({ path: `${marker}-doc.pdf` })
+    expect(JSON.stringify(read)).toContain('remote pdf text')
   })
 
   it('uploads a file into the remote working directory and reads it back', async () => {

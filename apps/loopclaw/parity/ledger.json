@@ -736,8 +736,13 @@
   },
   {
     "id": "OC-83",
-    "status": "open",
-    "note": "Built on 2026-12-01: a delegated coding task runs in its own git worktree, and with `LOOPCLAW_CLOUD_SSH_*` the `cloud` worker runs in a throwaway clone on an ssh host (`loopzero-agents/sandbox-backends` `openSshCheckout`), with the environment recipe run there and the commit brought back to `task/cloud-*`; `apps/loopclaw/tests/cloud-ssh-worker.test.ts` and the live `tests/live/cloud-worker-ssh.live.test.ts` (\"a real model delegates a coding task to the cloud worker, whose commit comes back from the remote checkout\") passed on gemini-2.5-flash-lite and claude-sonnet-4.5. Open because `apply_patch`, `view_image`, `read_pdf` and `extract_document` are off on the remote host: their filesystem option is in loopzero-sdk 09726aa6 and LoopClaw installs loopzero-sdk-tools 0.1.0, which lacks it."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/sandbox-ssh.live.test.ts",
+      "test": "apply_patch updates, adds, moves and deletes files in the remote directory"
+    },
+    "verified_on": "2026-12-05",
+    "note": "Built on 2026-12-01: a delegated coding task runs in its own git worktree, and with `LOOPCLAW_CLOUD_SSH_*` the `cloud` worker runs in a throwaway clone on an ssh host (`loopzero-agents/sandbox-backends` `openSshCheckout`), with the environment recipe run there and the commit brought back to `task/cloud-*`; `apps/loopclaw/tests/cloud-ssh-worker.test.ts` and the live `tests/live/cloud-worker-ssh.live.test.ts` (\"a real model delegates a coding task to the cloud worker, whose commit comes back from the remote checkout\") passed on gemini-2.5-flash-lite and claude-sonnet-4.5. The four tools that were off on the remote host shipped on 2026-12-05: `SshFilesystem` gained `readFileBytes`, `deleteFile` and `rename`, and the assistant preset routes `apply_patch`, `view_image`, `read_pdf` and `extract_document` through it with loopzero-sdk-tools 0.2.0 from npm. Against a real OpenSSH server in a container, `apply_patch` updated, added, moved and deleted remote files, `view_image` returned a PNG and `read_pdf` the text of a PDF that existed only in the remote directory (`tests/live/sandbox-ssh.live.test.ts`, 15 of 15, twice); before the build the same file failed with the tools absent. A backend without one of those operations keeps the tool off with a reason naming it."
   },
   {
     "id": "OC-84",

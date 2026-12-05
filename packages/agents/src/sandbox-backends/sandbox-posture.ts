@@ -617,8 +617,8 @@ function realPathOrSelf(path: string): string {
 /**
  * The start report's lines about the sandbox itself: one when the shell runs unconfined on purpose
  * (`danger-full-access`), one for the ssh backend naming the remote directory the shell and the file
- * tools act on and the tools that can only act on the local tool root, and the same for the openshell
- * and crabbox backends, whose remote directory was seeded from the local tool root. Those lines assume
+ * tools act on, and the same for the openshell and crabbox backends, whose remote directory was seeded
+ * from the local tool root. Those lines assume
  * the product gives the file tools an `SshFilesystem` on the same target or sandbox. An openshell
  * sandbox with `mirrorFrom` gets its own line instead: the shell runs there, the file tools act on
  * the local tool root, which is copied in before and back after each command. Empty otherwise.
@@ -628,9 +628,7 @@ export function sandboxPostureReportLines(mode: SandboxMode, sandbox: SandboxBac
   if (mode === 'danger-full-access')
     lines.push('sandbox: off (danger-full-access), shell_exec runs unconfined')
   if (sandbox instanceof SshSandbox) {
-    lines.push(
-      `sandbox: ssh backend, shell_exec and the file tools act on ${sandbox.describe()}; apply_patch, view_image, read_pdf and extract_document are off (they act only on the local tool root)`,
-    )
+    lines.push(`sandbox: ssh backend, shell_exec and the file tools act on ${sandbox.describe()}`)
   }
   if (sandbox instanceof OpenShellSandbox && sandbox.mirrorDir !== undefined) {
     lines.push(
@@ -638,7 +636,7 @@ export function sandboxPostureReportLines(mode: SandboxMode, sandbox: SandboxBac
     )
   } else if (sandbox instanceof OpenShellSandbox || sandbox instanceof CrabboxSandbox) {
     lines.push(
-      `sandbox: shell_exec and the file tools act on ${sandbox.describe()}, seeded once from the local tool root; apply_patch, view_image, read_pdf and extract_document are off (they act only on the local tool root)`,
+      `sandbox: shell_exec and the file tools act on ${sandbox.describe()}, seeded once from the local tool root`,
     )
   }
   return lines

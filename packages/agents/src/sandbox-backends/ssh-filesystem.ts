@@ -59,17 +59,21 @@ const EXIT = {
 
 /**
  * `$1` operation, `$2` remote working directory, `$3` path relative to it (already checked
- * lexically), `$4` the read limit in bytes. Prints a stat line as `size|mtime|kind`, where kind is
- * `d` (directory), `f` (regular file) or `o` (anything else).
+ * lexically), `$4` the read limit in bytes, `$5` the destination of a `rename`, relative and checked
+ * the same way. `confine` resolves a path's deepest existing ancestor and refuses one that leads
+ * outside; it runs on `$3` for every operation and on `$5` for a `rename`. Prints a stat line as
+ * `size|mtime|kind`, where kind is `d` (directory), `f` (regular file) or `o` (anything else).
  */
 export const REMOTE_FILESYSTEM_SCRIPT = [
   'op=$1; rel=$3',
   `rb=$(realpath "$2") || { echo "remote working directory $2 is not reachable" >&2; exit 70; }`,
-  't="$rb/$rel"',
-  'a=$t',
-  'while [ ! -e "$a" ] && [ ! -L "$a" ]; do a=$(dirname "$a"); done',
-  `ra=$(realpath "$a") || { echo "cannot resolve $a" >&2; exit ${String(EXIT.security)}; }`,
-  `case "$ra" in "$rb"|"$rb"/*) ;; *) echo "path resolves outside the remote working directory" >&2; exit ${String(EXIT.security)};; esac`,
+  'confine() {',
+  '  t="$rb/$1"; a=$t',
+  '  while [ ! -e "$a" ] && [ ! -L "$a" ]; do a=$(dirname "$a"); done',
+  `  ra=$(realpath "$a") || { echo "cannot resolve $a" >&2; exit ${String(EXIT.security)}; }`,
+  `  case "$ra" in "$rb"|"$rb"/*) ;; *) echo "path resolves outside the remote working directory" >&2; exit ${String(EXIT.security)};; esac`,
+  '}',
+  'confine "$rel"',
   'kind() { if [ -d "$1" ]; then echo d; elif [ -f "$1" ]; then echo f; else echo o; fi; }',
   // GNU stat prints %.9Y with nanoseconds; BusyBox prints whole seconds for it.
   'statline() { printf "%s|%s|%s\\n" "$(stat -L -c %s "$1")" "$(stat -L -c %.9Y "$1")" "$(kind "$1")"; }',
@@ -82,6 +86,9 @@ export const REMOTE_FILESYSTEM_SCRIPT = [
   `  list) [ -e "$t" ] || exit ${String(EXIT.notFound)}; [ -d "$t" ] || exit ${String(EXIT.wrongKind)}`,
   '    for f in "$t"/* "$t"/.[!.]* "$t"/..?*; do [ -e "$f" ] || [ -L "$f" ] || continue',
   '      printf "%s\\0%s\\0" "${f##*/}" "$(statline "$f")"; done ;;',
+  `  delete) [ -e "$t" ] || [ -L "$t" ] || exit ${String(EXIT.notFound)}; [ -d "$t" ] && exit ${String(EXIT.wrongKind)}; rm -f "$t" || exit 70 ;;`,
+  `  rename) src=$t; [ -e "$src" ] || exit ${String(EXIT.notFound)}; [ -f "$src" ] || exit ${String(EXIT.wrongKind)}`,
+  `    confine "$5"; [ -d "$t" ] && exit ${String(EXIT.wrongKind)}; mkdir -p "$(dirname "$t")" || exit 70; mv -f "$src" "$t" || exit 70 ;;`,
   '  *) echo "unknown operation $op" >&2; exit 70 ;;',
   'esac',
 ].join('\n')
@@ -180,8 +187,36 @@ export class SshFilesystem extends FilesystemBackend {
       }
     }
     this.listed.clear()
-    const r = await this.run('write', rel, path, 0, Buffer.from(content, 'utf8'))
+    const r = await this.run('write', rel, path, 0, { input: Buffer.from(content, 'utf8') })
     return parseStat(r.stdout, path)
+  }
+
+  /** The file's raw bytes, in a fresh array, for the tools that read binary content. */
+  async readFileBytes(path: string): Promise<Uint8Array> {
+    const rel = this.relative(path)
+    const r = await this.run('read', rel, path, this.maxFileBytes)
+    return new Uint8Array(r.stdoutBytes)
+  }
+
+  /** Deletes one file; a directory is refused, and a missing file is `FileNotFoundError`. */
+  async deleteFile(path: string): Promise<void> {
+    const rel = this.relative(path)
+    this.assertWritable()
+    this.listed.clear()
+    await this.run('delete', rel, path, 0)
+  }
+
+  /**
+   * Moves a file to `toPath`, creating its parents and replacing a file there. Both ends are
+   * confined, lexically here and with `realpath` on the remote host; a missing source is
+   * `FileNotFoundError` naming `fromPath`.
+   */
+  async rename(fromPath: string, toPath: string): Promise<void> {
+    const from = this.relative(fromPath)
+    const to = this.relative(toPath)
+    this.assertWritable()
+    this.listed.clear()
+    await this.run('rename', from, fromPath, 0, { extra: [to] })
   }
 
   async stat(path: string): Promise<FileStat> {
@@ -243,13 +278,14 @@ export class SshFilesystem extends FilesystemBackend {
     rel: string,
     path: string,
     maxBytes: number,
-    input?: Buffer,
+    more: { readonly input?: Buffer; readonly extra?: readonly string[] } = {},
   ): Promise<SshRunResult> {
+    const { input, extra = [] } = more
     let r: SshRunResult
     try {
       r = await this.channel.runShellScript(
         REMOTE_FILESYSTEM_SCRIPT,
-        [op, this.channel.remoteWorkDir, rel, String(maxBytes)],
+        [op, this.channel.remoteWorkDir, rel, String(maxBytes), ...extra],
         {
           timeoutMs: this.timeoutMs,
           maxOutputBytes: Math.max(maxBytes, 4 * 1024 * 1024),

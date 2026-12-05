@@ -1,6 +1,7 @@
 import { spawn, spawnSync } from 'node:child_process'
 import {
   chmodSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -164,7 +165,60 @@ describe.skipIf(!hasSetsid)('SshFilesystem remote script (stand-in ssh, real she
   })
 
   it('refuses every write when read-only', async () => {
-    const { fs } = fixture({ readOnly: true })
+    const { fs, remoteDir } = fixture({ readOnly: true })
+    writeFileSync(join(remoteDir, 'kept.txt'), 'kept')
     await expect(fs.writeFile('f.txt', 'x')).rejects.toBeInstanceOf(FilesystemReadOnlyError)
+    await expect(fs.deleteFile('kept.txt')).rejects.toBeInstanceOf(FilesystemReadOnlyError)
+    await expect(fs.rename('kept.txt', 'moved.txt')).rejects.toBeInstanceOf(FilesystemReadOnlyError)
+    expect(readFileSync(join(remoteDir, 'kept.txt'), 'utf8')).toBe('kept')
+  })
+
+  it('reads raw bytes into a fresh array, for the binary tools', async () => {
+    const { fs, remoteDir } = fixture()
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0xff])
+    writeFileSync(join(remoteDir, 'pic.png'), png)
+    const first = await fs.readFileBytes('pic.png')
+    const second = await fs.readFileBytes('pic.png')
+    expect(Buffer.from(first).equals(png)).toBe(true)
+    expect(first.buffer).not.toBe(second.buffer)
+    await expect(fs.readFileBytes('absent.png')).rejects.toBeInstanceOf(FileNotFoundError)
+  })
+
+  it('deletes one file, and refuses a missing file, a directory and a link that leads outside', async () => {
+    const { fs, base, remoteDir } = fixture()
+    writeFileSync(join(remoteDir, 'old.txt'), 'old')
+    mkdirSync(join(remoteDir, 'dir'))
+    writeFileSync(join(base, 'secret'), 'outside')
+    symlinkSync(base, join(remoteDir, 'up'))
+    await fs.deleteFile('old.txt')
+    expect(existsSync(join(remoteDir, 'old.txt'))).toBe(false)
+    await expect(fs.deleteFile('old.txt')).rejects.toBeInstanceOf(FileNotFoundError)
+    await expect(fs.deleteFile('dir')).rejects.toBeInstanceOf(FilesystemError)
+    await expect(fs.deleteFile('up/secret')).rejects.toBeInstanceOf(FilesystemSecurityError)
+    expect(readFileSync(join(base, 'secret'), 'utf8')).toBe('outside')
+  })
+
+  it('renames a file over another, creating the parents, and confines both ends', async () => {
+    const { fs, base, remoteDir } = fixture()
+    writeFileSync(join(remoteDir, 'a.txt'), 'moved')
+    writeFileSync(join(remoteDir, 'b.txt'), 'replaced')
+    symlinkSync(base, join(remoteDir, 'up'))
+    await fs.rename('a.txt', 'deep/dir/b.txt')
+    expect(readFileSync(join(remoteDir, 'deep/dir/b.txt'), 'utf8')).toBe('moved')
+    expect(existsSync(join(remoteDir, 'a.txt'))).toBe(false)
+    await fs.rename('deep/dir/b.txt', 'b.txt')
+    expect(readFileSync(join(remoteDir, 'b.txt'), 'utf8')).toBe('moved')
+    const missing = fs.rename('absent.txt', 'c.txt')
+    await expect(missing).rejects.toBeInstanceOf(FileNotFoundError)
+    await expect(fs.rename('absent.txt', 'c.txt')).rejects.toThrow(/absent\.txt/)
+    await expect(fs.rename('b.txt', 'up/escaped.txt')).rejects.toBeInstanceOf(
+      FilesystemSecurityError,
+    )
+    await expect(fs.rename('up/secret', 'in.txt')).rejects.toBeInstanceOf(FilesystemSecurityError)
+    await expect(fs.rename('b.txt', '../escaped.txt')).rejects.toBeInstanceOf(
+      FilesystemSecurityError,
+    )
+    expect(existsSync(join(base, 'escaped.txt'))).toBe(false)
+    expect(readFileSync(join(remoteDir, 'b.txt'), 'utf8')).toBe('moved')
   })
 })
