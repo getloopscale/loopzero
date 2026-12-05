@@ -346,7 +346,7 @@ otherwise startup skips it and prints `<platform>: not configured (missing ...)`
 | Google Chat                        | `GOOGLE_CHAT_SERVICE_ACCOUNT_FILE` (path of the service account's JSON key), `GOOGLE_CHAT_AUDIENCE` (the exact HTTP endpoint URL set in the Chat app)                                                                                                                                                                                                  | webhook `/webhooks/google_chat`; spaces and DMs                                                  |
 | Signal                             | `SIGNAL_ACCOUNT` (the linked number, E.164); optional `SIGNAL_CLI_PATH` (default: `signal-cli` on `PATH`). Owners are written `signal:+<number>`                                                                                                                                                                                                       | none (a `signal-cli jsonRpc` child)                                                              |
 | iMessage                           | `IMESSAGE_ENABLED=1`; optional `IMESSAGE_CLI_PATH` (default: `imsg` on `PATH`, or a script running `imsg rpc` over ssh), `IMESSAGE_DB_PATH`. macOS only with Messages signed in; refused on other systems. Owners are written `imessage:<handle>`                                                                                                      | none (an `imsg rpc` child)                                                                       |
-| Raft                               | `RAFT_ENABLED=1`; optional `RAFT_CLI_PATH` (default: `raft` on `PATH`). The Raft CLI holds its own login                                                                                                                                                                                                                                               | none (a `raft wake --json` child)                                                                |
+| Raft                               | `RAFT_ENABLED=1`; optional `RAFT_CLI_PATH` (default: `raft` on `PATH`) and `RAFT_PROFILE`. Sign the CLI in as an external agent first (`raft agent login`); it holds its own login                                                                                                                                                                                                                                               | none (a `raft agent bridge` child that posts wake hints to a loopback endpoint; replies go out through `raft message send`)                                                                |
 | WeChat Official Account            | `WECHAT_APP_ID`, `WECHAT_APP_SECRET`, `WECHAT_TOKEN`                                                                                                                                                                                                                                                                                                   | webhook `/webhooks/wechat`                                                                       |
 | WeCom                              | `WECOM_CORP_ID`, `WECOM_CORP_SECRET`, `WECOM_AGENT_ID`, `WECOM_TOKEN`, `WECOM_ENCODING_AES_KEY`                                                                                                                                                                                                                                                        | webhook `/webhooks/wecom`                                                                        |
 | Yuanbao                            | `YUANBAO_APP_ID`, `YUANBAO_APP_SECRET`, `YUANBAO_CALLBACK_SECRET`                                                                                                                                                                                                                                                                                      | webhook `/webhooks/yuanbao`                                                                      |
@@ -1622,8 +1622,27 @@ the variable.
 
 Each image is paid for with the owner's key, so no other sender and no group gets the tool. Of the
 adapters, Telegram and Mattermost send the attachment today. On any other platform the reply
-arrives as text with a line saying the picture is in the workspace. Video and music generation are
-not built.
+arrives as text with a line saying the picture is in the workspace.
+
+### Video and music
+
+`LOOPCLAW_VIDEO_MODEL=<provider>/<model>` gives an owner's direct message `video_generate`, and
+`LOOPCLAW_MUSIC_MODEL=<provider>/<model>` gives it `music_generate`. The provider is `openrouter`
+(paid with `OPENROUTER_API_KEY`, then `LOOPZERO_API_KEY`) or `fal` (`FAL_KEY`), and the model is
+the provider's own id, such as `openrouter/google/veo-3.1` or `fal/fal-ai/minimax-music`. A clip is
+written under `videos/` or `music/` in the workspace. The reply carries a video as a file, since
+chat platforms share no video kind, and a track as audio. Where the platform cannot take the file,
+the reply says where it is saved. A job runs inside the turn and is checked every 5 seconds until
+it ends. `LOOPCLAW_MEDIA_BASE_URL` sends both to another endpoint with the same API.
+
+## GitHub and Hugging Face
+
+`LOOPCLAW_GITHUB=on` gives an owner's direct message `github_read`, `github_search`,
+`github_commits`, `github_actions` (runs, jobs and the end of a job's log) and `github_checks`.
+They read the public API, or what `GITHUB_TOKEN` (or `GH_TOKEN`) may read when one is set, private
+repositories included. That is why no other sender gets them. `LOOPCLAW_HUGGINGFACE=on` gives
+`huggingface_search`, `huggingface_read` and `huggingface_papers` over the Hub, with `HF_TOKEN` when
+set. Each variable takes `on` or nothing, and the tokens are masked like every other key.
 
 ### Pictures a person sends
 

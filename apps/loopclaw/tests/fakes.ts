@@ -1,5 +1,5 @@
 import { BasePlatformAdapter } from 'loopzero-gateway'
-import type { MessageEvent, OutboundMessage, PlatformName, SendResult } from 'loopzero-gateway'
+import type { GatewayContext, MessageEvent, OutboundAttachment, OutboundMessage, PlatformName, SendResult } from 'loopzero-gateway'
 import { FakeAgent } from 'loopzero-agents/testing'
 import type { SdkMessage } from 'loopzero-agents/bridge'
 import type { SdkFrame } from 'loopzero-agents/testing'
@@ -79,6 +79,17 @@ export class FakeAdapter extends BasePlatformAdapter {
  * An inbound message as `platform` would produce it. The platform-specific block is a stub: the
  * code under test reads only the base fields.
  */
+/** `GatewayContext.stream` for a handler that never streams its reply: a call fails the test. */
+export const noStream: GatewayContext['stream'] = () => {
+  throw new Error('this test does not expect a streamed reply')
+}
+
+/** The bytes an attachment carries; a test that meets a streamed file fails here rather than reading it. */
+export function attachmentBytes(attachment: OutboundAttachment): Uint8Array {
+  if (attachment.data instanceof Uint8Array) return attachment.data
+  throw new Error(`expected the bytes of ${attachment.kind} attachment, got a stream of ${String(attachment.data.size)} bytes`)
+}
+
 export function messageEvent(
   platform: PlatformName,
   text: string,

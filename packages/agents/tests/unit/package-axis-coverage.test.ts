@@ -106,6 +106,11 @@ const DECISIONS: Record<string, Decision> = {
     reason:
       "A vendor-specific memory adapter. Re-exposing one adapter through the framework picks the vendor on the consumer's behalf; a consumer that wants Honcho installs Honcho, and the seam it plugs into is the SDK's, not this layer's.",
   },
+  'loopzero-memory-loopmem': {
+    verdict: 'out',
+    reason:
+      "Same reasoning as `memory-honcho`: an adapter for one memory service, LoopScale's own included. An app that runs on LoopMem installs this adapter itself, as LoopClaw does, and the framework does not pick the service for anyone else.",
+  },
   'loopzero-memory-mem0': {
     verdict: 'out',
     reason:
@@ -115,6 +120,11 @@ const DECISIONS: Record<string, Decision> = {
     verdict: 'out',
     reason:
       'Same reasoning as `memory-honcho`. Out because the choice of memory vendor belongs to whoever runs the agent, and this layer would be making it for them by re-exporting.',
+  },
+  'loopzero-storage-postgres': {
+    verdict: 'out',
+    reason:
+      "A PostgreSQL backend for the SDK's sessions, memory and memory index. Where an agent keeps its state is the operator's choice, made in the app that opens the database; re-exporting a driver-bound store through this layer would make every consumer load it.",
   },
   'loopzero-sdk-budget': {
     verdict: 'out',

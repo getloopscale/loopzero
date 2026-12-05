@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { LoopClawConfigError } from '../src/control-plane/errors.js'
 import { openSessionFeatures, readSessionFeatureSettings, type FeatureChatSessions, type SessionFeatures } from '../src/sessions/session-features.js'
-import { FakeAdapter, messageEvent } from './fakes.js'
+import { FakeAdapter, messageEvent, noStream } from './fakes.js'
 
 const roots: string[] = []
 const tempDir = (): string => {
@@ -71,7 +71,7 @@ function harness(env: Record<string, string>, adapter: FakeAdapter = new FakeAda
 async function say(h: Harness, text: string, sender = 'owner-1'): Promise<string[]> {
   const replies: string[] = []
   const event = messageEvent('telegram', text, sender)
-  const ctx: GatewayContext = { event, reply: async (reply) => (replies.push(reply), { ok: true, messageId: 'r' }) }
+  const ctx: GatewayContext = { stream: noStream, event, reply: async (reply) => (replies.push(reply), { ok: true, messageId: 'r' }) }
   await h.features.wrap(async (inner) => void h.handled.push(inner))(event, ctx)
   return replies
 }

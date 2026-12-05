@@ -154,8 +154,13 @@ describe('the infra subpath surface is locked', () => {
     // 255 since `loopzero-sdk` gave `SandboxBackend` an optional `openTerminal`
     // (getloopscale/loopzero-sdk#1614): +3 types in `sandbox`, nothing removed. They are
     // `SandboxTerminal`, `SandboxTerminalOptions` and `E2BPty`.
+    //
+    // 261 since `loopzero-sdk-tools` 0.2.0: +6 types in `tools`, nothing removed. They are the
+    // `web_fetch` extraction engine's: `WebFetchContentExtractor`, `WebFetchExtractFormat`,
+    // `WebFetchExtractMode`, `WebFetchExtractionErrorCode`, `WebFetchExtractionRequest` and
+    // `WebFetchExtractionResult`.
     const total = Object.values(SNAPSHOT).reduce((n, s) => n + s.values.length + s.types.length, 0)
-    expect(total).toBe(255)
+    expect(total).toBe(261)
   })
 
   /**

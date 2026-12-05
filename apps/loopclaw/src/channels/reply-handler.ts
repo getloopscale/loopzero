@@ -106,7 +106,7 @@ export interface ReplyHandlerOptions {
   /** `LOOPCLAW_ADVISOR=on` (OC-118): a reviewer that steers the running turn; without it, none. */
   readonly advisor?: AdvisorSettings
   /**
-   * The images the message's session made and has not sent yet (OC-64); taking them empties the
+   * The images, clips and tracks the message's session made and has not sent yet (OC-64); taking them empties the
    * list. They go out with the turn's next reply, and without this option no reply carries any.
    */
   readonly images?: (event: MessageEvent) => readonly OutboundAttachment[]
@@ -310,10 +310,9 @@ async function answerTurn(options: ReplyHandlerOptions, turns: ChatTurns, broadc
     ...(ackEmoji === undefined || options.ack === undefined || presented !== event ? {} : { ackEmoji, adapters: [...options.ack.adapters()] }),
   })
   let failure: { readonly error: unknown } | undefined
-  // `createAgentHandler` reports a cancelled run as a failed turn: it sends `errorText` and throws.
-  // A turn the person stopped settles as `cancelled`, its own outcome, so its error reply is dropped
-  // and its throw is not passed on. The handler side goes away once `createAgentHandler` tells a
-  // cancelled run apart (getloopscale/loopzero-gateways#3).
+  // Since loopzero-gateway-agent 0.2.0 `createAgentHandler` tells a cancelled run apart: it sends no
+  // `errorText` and throws nothing. A cancel that lands between turns can still reach a reply or a
+  // throw, so a turn the person stopped keeps dropping both here.
   const quietWhenStopped: GatewayContext = {
     ...ctx,
     reply: async (...args: Parameters<GatewayContext['reply']>) => {
@@ -329,7 +328,7 @@ async function answerTurn(options: ReplyHandlerOptions, turns: ChatTurns, broadc
         text,
         ...(replyOptions === undefined ? {} : { options: replyOptions }),
         attachments: options.images?.(event) ?? [],
-        unsupportedNote: IMAGES_NOT_SENT_NOTE,
+        unsupportedNote: MEDIA_NOT_SENT_NOTE,
       })
     },
   }
@@ -366,8 +365,8 @@ function presentable(event: MessageEvent): MessageEvent {
   return (event.platform as string) === 'synthetic' ? ({ ...event, platform: 'discord' } as MessageEvent) : event
 }
 
-/** What a reply says under its text when the platform's adapter cannot send the images made for it. */
-export const IMAGES_NOT_SENT_NOTE = '(This chat cannot receive images. The picture is saved in the workspace, under images/.)'
+/** What a reply says under its text when the platform's adapter cannot send the images, clips or tracks made for it. */
+export const MEDIA_NOT_SENT_NOTE = '(This chat cannot receive the files made for it. They are saved in the workspace, under images/, videos/ or music/.)'
 
 /** What `/learn` answers a sender whose session has no skill workshop. */
 export const LEARN_OWNER_ONLY_REPLY = 'Only an owner can teach me a skill, in a direct message.'

@@ -7,7 +7,7 @@ import type { GatewayContext, MessageEvent, PlatformName } from 'loopzero-gatewa
 import { createReplyHandler } from '../src/channels/reply-handler.js'
 import type { DisplayConfig } from 'loopzero-host/reply-output'
 import type { SessionLease } from '../src/sessions/session-agents.js'
-import { FakeAgent, assistant, finished, messageEvent, thinking } from './fakes.js'
+import { FakeAgent, assistant, finished, messageEvent, thinking, noStream } from './fakes.js'
 
 const toolCall = (name: string, args: unknown) => ({ type: 'tool_call', call_id: `c-${name}`, name, status: 'running', args })
 
@@ -18,6 +18,7 @@ async function turn(platform: PlatformName, display?: DisplayConfig, frames = WI
   const event: MessageEvent = messageEvent(platform, 'go')
   const sent: string[] = []
   const ctx: GatewayContext = {
+    stream: noStream,
     event,
     reply: async (text) => {
       sent.push(text)

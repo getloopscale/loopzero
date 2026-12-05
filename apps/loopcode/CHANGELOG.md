@@ -101,6 +101,7 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ### Changed
 
+- LoopCode runs on loopzero-sdk 0.2.1, up from 0.1.2. A session transcript now dates each message and reply in the order they happened (loopzero-sdk #7).
 - The internal packages are unscoped, as every LoopZero package and product is on npm: `@loopcode/agent`, `@loopcode/cli`, `@loopcode/shared` and `@loopcode/tui` are now `loopcode-agent`, `loopcode-cli`, `loopcode-shared` and `loopcode-tui`. Code that imported a subpath such as `@loopcode/agent/bootstrap` imports `loopcode-agent/bootstrap`.
 - The runtime theme switch (`/theme`) is driven by a `createThemeController` held by `ThemedSurface`, and `theme-session.tsx` no longer keeps its own `useSyncExternalStore` slot. `loopzero-tui` is `^0.83.10`, whose `createThemeController({ initial })` takes any theme prop — a built-in name, an override, or `{base, override}` — so the local pnpm patch for 0.83.4 (`patches/@getloopscale__loopzero-tui@0.83.4.patch`, root and standalone) is gone (getloopscale/loopzero-tui#294, #2901).
 - The standalone consumer pins `loopzero-sdk` 11.0.0 (`standalone/released.json`, the three manifests and the lockfile), so the registry-consumer check passes against the current SDK.

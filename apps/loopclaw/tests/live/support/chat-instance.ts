@@ -167,8 +167,8 @@ if (process.env.LOOPCLAW_LIVE_ATTACHMENTS_FILE) {
     (message.attachments ?? []).map((attachment) => ({
       kind: attachment.kind,
       mediaType: attachment.mediaType,
-      bytes: attachment.data.byteLength,
-      head: Buffer.from(attachment.data.subarray(0, 8)).toString('hex'),
+      bytes: attachment.data instanceof Uint8Array ? attachment.data.byteLength : attachment.data.size,
+      head: attachment.data instanceof Uint8Array ? Buffer.from(attachment.data.subarray(0, 8)).toString('hex') : 'stream',
     })),
   )
   writeFileSync(process.env.LOOPCLAW_LIVE_ATTACHMENTS_FILE, JSON.stringify(carried))

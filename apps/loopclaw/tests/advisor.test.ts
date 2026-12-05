@@ -6,7 +6,7 @@ import type { GatewayContext, MessageEvent } from 'loopzero-gateway'
 import { approvedAdvice, readAdvisorSettings } from '../src/channels/advisor.js'
 import { createReplyHandler } from '../src/channels/reply-handler.js'
 import type { SessionLease } from '../src/sessions/session-agents.js'
-import { FakeAgent, assistant, finished, messageEvent } from './fakes.js'
+import { FakeAgent, assistant, finished, messageEvent, noStream } from './fakes.js'
 
 async function run(ask: (instruction: string) => Promise<string>, env: Record<string, string> = { LOOPCLAW_ADVISOR: 'on' }) {
   const logs: string[] = []
@@ -27,7 +27,7 @@ async function run(ask: (instruction: string) => Promise<string>, env: Record<st
   })
   const event = messageEvent('telegram', 'redo the file list')
   const replies: string[] = []
-  const ctx: GatewayContext = { event, reply: async (reply) => (replies.push(reply), { ok: true, messageId: 'm' }) }
+  const ctx: GatewayContext = { stream: noStream, event, reply: async (reply) => (replies.push(reply), { ok: true, messageId: 'm' }) }
   const done = handler(event, ctx)
   for (let i = 0; i < 50 && logs.length === 0; i++) await new Promise((resolve) => setTimeout(resolve, 5))
   release()

@@ -9,7 +9,7 @@ import type { SessionLease } from '../src/sessions/session-agents.js'
 import { runTimelineTurn as runSessionTurn } from 'loopzero-agents/bridge'
 import { runLoopClawTurn } from '../src/control-plane/turn.js'
 import { delegateAllTool } from '../src/tools/code-mode-tools.js'
-import { messageEvent } from './fakes.js'
+import { messageEvent, noStream } from './fakes.js'
 import { startModelStub } from './model-stub.js'
 import type { ModelStub } from './model-stub.js'
 
@@ -86,7 +86,7 @@ describe('a fetched page reaches the model framed on each of the four send paths
   it('a fetched page reaches the model framed on a chat reply', async () => {
     const { stub, agent } = await stubbedAgent()
     const event: MessageEvent = messageEvent('telegram', 'summarise the page')
-    const ctx: GatewayContext = { event, reply: async () => ({ ok: true, messageId: 'm-1' }) }
+    const ctx: GatewayContext = { stream: noStream, event, reply: async () => ({ ok: true, messageId: 'm-1' }) }
     const withAgent = async <R>(_event: MessageEvent, work: (lease: SessionLease) => R | Promise<R>): Promise<R> =>
       work({ agent, release: () => undefined })
 

@@ -201,7 +201,7 @@
   },
   "devDependencies": {
     "bonjour-service": "1.4.4",
-    "loopzero-gateway": "0.1.1",
+    "loopzero-gateway": "0.2.0",
     "loopzero-remote": "workspace:*",
     "loopzero-sdk": ">=0.1.0 <1.0.0",
     "tsup": "^8.5.1",

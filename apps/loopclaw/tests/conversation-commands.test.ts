@@ -39,7 +39,7 @@ import { allowlistEntryOf, allowlistPlatforms } from '../src/authorization/polic
 import { OWNER_ONLY_REPLY } from '../src/channels/owner-commands.js'
 import { createReplyHandler, type ReplyHandlerOptions } from '../src/channels/reply-handler.js'
 import type { SessionLease } from '../src/sessions/session-agents.js'
-import { assistant, deferred, FakeAgent, finished, messageEvent, waitFor } from './fakes.js'
+import { assistant, deferred, FakeAgent, finished, messageEvent, waitFor, noStream } from './fakes.js'
 
 const roots: string[] = []
 afterEach(() => {
@@ -126,7 +126,7 @@ function setup(options: Setup = {}) {
   const replies: string[] = []
   const call = async (text: string, sender = 'owner'): Promise<void> => {
     const event = messageEvent('telegram', text, sender)
-    const ctx: GatewayContext = { event, reply: async (reply) => (replies.push(String(reply)), { ok: true, messageId: 'm' }) }
+    const ctx: GatewayContext = { stream: noStream, event, reply: async (reply) => (replies.push(String(reply)), { ok: true, messageId: 'm' }) }
     await handler(event, ctx)
   }
   return { call, agent, replies, asides, forks, sendOptions }

@@ -14,7 +14,7 @@ import { createControlSessions } from '../src/control-plane/control-sessions.js'
 import type { ControlPlaneHandle } from '../src/control-plane/listener.js'
 import { runLoopClawTurn, type TurnEvent } from '../src/control-plane/turn.js'
 import { capturingStream, fakeBuilders, OPEN_DMS } from './composition-fixtures.js'
-import { FakeAdapter, FakeAgent, assistant, finished, messageEvent, turnText, waitFor } from './fakes.js'
+import { FakeAdapter, FakeAgent, assistant, finished, messageEvent, turnText, waitFor, noStream } from './fakes.js'
 
 /** Three configured values, as `processSecrets` would list them. */
 const VALUES = ['bearer-token-0123456789abcdef0123456789ab', 'sk-or-model-key-ABCDEFGHIJ', 'tg-123456:telegram-token-value']
@@ -45,6 +45,7 @@ describe('the chat reply mask', () => {
     const event = messageEvent('telegram', 'show me your keys')
     const replies: string[] = []
     const ctx: GatewayContext = {
+      stream: noStream,
       event,
       reply: async (text) => {
         replies.push(text)
@@ -72,6 +73,7 @@ describe('the chat reply mask', () => {
       const event = messageEvent(platform, 'show me your keys')
       const replies: string[] = []
       const ctx: GatewayContext = {
+        stream: noStream,
         event,
         reply: async (text) => {
           replies.push(text)
@@ -126,7 +128,7 @@ describe('the chat reply mask', () => {
     const deliver = (platform: PlatformName, channelId: string, text: string): Promise<void> => {
       const event = { ...messageEvent(platform, text, 'owner'), channel: { id: channelId, type: 'group' } } as MessageEvent
       const origin = adapters.get(platform)!
-      return handler(event, { event, reply: (reply, opts) => origin.sendMessage({ channel: event.channel, text: reply, ...opts }) })
+      return handler(event, { stream: noStream, event, reply: (reply, opts) => origin.sendMessage({ channel: event.channel, text: reply, ...opts }) })
     }
 
     await deliver('telegram', 'tg-chat', `first question, my key is ${VALUES[1]}`)

@@ -223,7 +223,7 @@
     "tsup": "^8.5.1",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12",
-    "ws": "8.22.0",
+    "ws": "8.23.1",
     "zod": "^4.4.3"
   },
   "engines": {
@@ -231,8 +231,8 @@
   },
   "dependencies": {
     "loopzero-presenter": "workspace:*",
-    "loopzero-sdk": "^0.1.0",
-    "loopzero-sdk-tools": "^0.1.0",
+    "loopzero-sdk": ">=0.1.0 <1.0.0",
+    "loopzero-sdk-tools": ">=0.1.0 <1.0.0",
     "yaml": "2.9.0"
   },
   "publishConfig": {

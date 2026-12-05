@@ -98,6 +98,8 @@ function spokenContext(
   const key = speechChatKey(event)
   return {
     event,
+    // Only `reply` is spoken: a reply the handler streams goes out as text, edited in place where the platform can.
+    stream: (opts) => ctx.stream(opts),
     reply: async (answer, opts) => {
       let reason: string
       try {

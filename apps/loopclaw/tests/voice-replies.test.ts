@@ -18,7 +18,7 @@ import {
   VOICE_FAILED,
   withVoiceReplies,
 } from '../src/voice/voice-replies.js'
-import { FakeAdapter, FakeAgent, assistant, finished, messageEvent, waitFor } from './fakes.js'
+import { FakeAdapter, FakeAgent, assistant, finished, messageEvent, waitFor, noStream, attachmentBytes } from './fakes.js'
 
 const env = { LOOPCLAW_VOICE_OPENAI_API_KEY: 'audio-secret', LOOPCLAW_TELEGRAM_TOKEN: 'telegram-secret' }
 function note(sender = 1, bytes: Uint8Array = new TextEncoder().encode('OggS'), size?: number): MessageEvent {
@@ -30,7 +30,7 @@ function note(sender = 1, bytes: Uint8Array = new TextEncoder().encode('OggS'), 
   return { ...event, audio: { read: vi.fn(async () => bytes), ...(size === undefined ? {} : { size }), mediaType: 'audio/ogg', durationSeconds: 1 } }
 }
 function context(event: MessageEvent): GatewayContext {
-  return { event, reply: vi.fn(async () => ({ ok: true })) }
+  return { stream: noStream, event, reply: vi.fn(async () => ({ ok: true })) }
 }
 /** A Telegram-like adapter that accepts audio attachments, which the plain fake refuses. */
 class AudioAdapter extends FakeAdapter {
@@ -79,7 +79,7 @@ describe('voice note replies', () => {
       expect(sent.attachments).toHaveLength(1)
       const [audio] = sent.attachments!
       expect(audio).toMatchObject({ kind: 'audio', mediaType: 'audio/mpeg' })
-      expect(new TextDecoder().decode(audio!.data)).toBe('OggS-reply')
+      expect(new TextDecoder().decode(attachmentBytes(audio!))).toBe('OggS-reply')
       const transcription = request.mock.calls[0]?.[1]?.body as FormData
       expect((transcription.get('file') as File).name).toBe('voice.ogg')
       expect(transcription.get('model')).toBe('gpt-4o-mini-transcribe')

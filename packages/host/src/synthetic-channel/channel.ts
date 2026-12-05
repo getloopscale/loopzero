@@ -302,7 +302,9 @@ function summarize(attachment: OutboundAttachment): SyntheticAttachmentSummary {
   return {
     kind: attachment.kind,
     mediaType: attachment.mediaType,
-    bytes: attachment.data.byteLength,
+    // A streamed file declares its size; the summary never reads the stream.
+    bytes:
+      attachment.data instanceof Uint8Array ? attachment.data.byteLength : attachment.data.size,
     ...(attachment.filename === undefined ? {} : { filename: attachment.filename }),
   }
 }

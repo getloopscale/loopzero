@@ -13,7 +13,7 @@ import {
 } from '../src/channels/reply-handler.js'
 import { HELP_COMMANDS } from '../src/channels/help-hook.js'
 import type { SessionLease } from '../src/sessions/session-agents.js'
-import { FakeAgent, assistant, finished, messageEvent } from './fakes.js'
+import { FakeAgent, assistant, finished, messageEvent, noStream } from './fakes.js'
 
 function setup() {
   // Until `open()`, only an abort lets a turn end, as with a model that keeps streaming.
@@ -32,6 +32,7 @@ function setup() {
   const call = (text: string) => {
     const event = messageEvent('telegram', text)
     const ctx: GatewayContext = {
+      stream: noStream,
       event,
       reply: async (reply) => (replies.push(reply), { ok: true, messageId: 'm' }),
     }
@@ -83,7 +84,7 @@ describe('/stop on a channel', () => {
     const replies: string[] = []
     const call = (text: string) => {
       const event = messageEvent('telegram', text)
-      return handler(event, { event, reply: async (reply) => (replies.push(reply), { ok: true, messageId: 'm' }) })
+      return handler(event, { stream: noStream, event, reply: async (reply) => (replies.push(reply), { ok: true, messageId: 'm' }) })
     }
     const turn = call('write a long story')
     await new Promise((r) => setTimeout(r, 10))
@@ -109,7 +110,7 @@ describe('/stop on a channel', () => {
     const replies: string[] = []
     const call = (text: string) => {
       const event = messageEvent('telegram', text)
-      return handler(event, { event, reply: async (reply) => (replies.push(reply), { ok: true, messageId: 'm' }) })
+      return handler(event, { stream: noStream, event, reply: async (reply) => (replies.push(reply), { ok: true, messageId: 'm' }) })
     }
     const turn = call('write a long story')
     await new Promise((r) => setTimeout(r, 10))

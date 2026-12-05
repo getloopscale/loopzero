@@ -19,8 +19,10 @@ afterEach(async () => {
 })
 
 /**
- * A stand-in for the `raft` CLI, run as a real child process: `wake --json` prints one wake and
- * stays up; `reply --to <id>` appends the id and its stdin to a file.
+ * A stand-in for the `raft` CLI, run as a real child process. `agent bridge` posts one content-free
+ * wake hint for `#room-7` to the endpoint LoopClaw gave it, with the token from `RAFT_CHANNEL_TOKEN`,
+ * and stays up; `message send --target <target> --json` appends the target and its stdin to a file
+ * and prints the id Raft would.
  */
 function fakeRaftCli(): { readonly path: string; readonly replies: () => string } {
   const dir = mkdtempSync(join(tmpdir(), 'raft-'))
@@ -28,14 +30,35 @@ function fakeRaftCli(): { readonly path: string; readonly replies: () => string 
   const out = join(dir, 'replies.txt')
   writeFileSync(
     path,
-    `#!/bin/sh
-if [ "$1" = "wake" ]; then
-  echo '{"id":"w1","from":"alice","text":"hello","conversation":"room-7"}'
-  exec sleep 30
-fi
-if [ "$1" = "reply" ]; then
-  { echo "to=$3"; cat; echo; } >> "${out}"
-fi
+    `#!/usr/bin/env node
+const { appendFileSync } = require('node:fs')
+const args = process.argv.slice(2)
+if (args[0] === 'agent' && args[1] === 'bridge') {
+  const endpoint = args[args.indexOf('--wake-channel-endpoint') + 1]
+  const wake = async () => {
+    for (let attempt = 0; attempt < 50; attempt++) {
+      try {
+        const answer = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-raft-bridge-token': process.env.RAFT_CHANNEL_TOKEN },
+          body: JSON.stringify({ eventId: 'w1', target: '#room-7' }),
+        })
+        if (answer.ok) return
+      } catch {}
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    }
+  }
+  void wake()
+  setTimeout(() => undefined, 30_000)
+} else if (args[0] === 'message' && args[1] === 'send') {
+  let text = ''
+  process.stdin.setEncoding('utf8')
+  process.stdin.on('data', (chunk) => (text += chunk))
+  process.stdin.on('end', () => {
+    appendFileSync(${JSON.stringify(out)}, 'to=' + args[args.indexOf('--target') + 1] + '\\n' + text + '\\n')
+    process.stdout.write(JSON.stringify({ id: 'm1' }))
+  })
+}
 `,
   )
   chmodSync(path, 0o755)
@@ -66,7 +89,7 @@ describe('raft', () => {
     await loop.ready
     expect(loop.failed).toEqual([])
 
-    await waitFor(() => cli.replies().includes('echo: hello'), 5000, 'the reply through `raft reply`')
-    expect(cli.replies()).toContain('to=room-7')
+    await waitFor(() => cli.replies().includes('echo: Raft wake hint received'), 5000, 'the reply through `raft message send`')
+    expect(cli.replies()).toContain('to=#room-7')
   })
 })

@@ -7,7 +7,7 @@ import { readCompactSettings } from '../src/channels/compact-command.js'
 import { createReplyHandler } from '../src/channels/reply-handler.js'
 import { LoopClawConfigError } from '../src/control-plane/errors.js'
 import type { SessionLease } from '../src/sessions/session-agents.js'
-import { FakeAgent, assistant, finished, messageEvent } from './fakes.js'
+import { FakeAgent, assistant, finished, messageEvent, noStream } from './fakes.js'
 
 function harness(env: Record<string, string>, run: (id: string, trigger: string) => Promise<{ preTokens: number; postTokens: number }>, inputTokens = 0) {
   const replies: string[] = []
@@ -20,7 +20,7 @@ function harness(env: Record<string, string>, run: (id: string, trigger: string)
   })
   const send = async (text: string): Promise<void> => {
     const event = messageEvent('telegram', text)
-    const ctx: GatewayContext = { event, reply: async (reply) => (replies.push(reply), { ok: true, messageId: 'm' }) }
+    const ctx: GatewayContext = { stream: noStream, event, reply: async (reply) => (replies.push(reply), { ok: true, messageId: 'm' }) }
     await handler(event, ctx)
   }
   return { replies, logs, send }
@@ -83,7 +83,7 @@ describe('/compact', () => {
       compact: readCompactSettings({ LOOPCLAW_COMPACT_AT: '100' }, () => undefined, async (id) => (order.push(`compact ${id}`), { preTokens: 1, postTokens: 1 })),
     })
     const event = messageEvent('telegram', 'hello')
-    await handler(event, { event, reply: async () => ({ ok: true, messageId: 'm' }) })
+    await handler(event, { stream: noStream, event, reply: async () => ({ ok: true, messageId: 'm' }) })
     expect(order).toEqual(['compact loopclaw-x-g7', 'release'])
   })
 })

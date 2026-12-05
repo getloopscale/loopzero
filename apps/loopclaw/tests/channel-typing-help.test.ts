@@ -20,7 +20,7 @@ import { LoopClawConfigError } from '../src/control-plane/errors.js'
 import { readGoalSettings } from '../src/channels/goal-command.js'
 import type { TurnAgent } from '../src/agent-port.js'
 import { THINKING_LEVELS, type ThinkingLevel } from '../src/agent/create-agent.js'
-import { FakeAdapter, FakeAgent, assistant, finished, messageEvent, waitFor } from './fakes.js'
+import { FakeAdapter, FakeAgent, assistant, finished, messageEvent, waitFor, noStream } from './fakes.js'
 
 class TypingAdapter extends FakeAdapter {
   readonly calls: string[] = []
@@ -33,7 +33,7 @@ class TypingAdapter extends FakeAdapter {
 }
 
 function ctxFor(event: MessageEvent, log: string[]): GatewayContext {
-  return { event, reply: async (text) => (log.push(`reply:${text}`), { ok: true, messageId: 'm' }) }
+  return { stream: noStream, event, reply: async (text) => (log.push(`reply:${text}`), { ok: true, messageId: 'm' }) }
 }
 
 /** Typing is the runner's: the app's own loop is gone, so a turn and a `/goal` are checked through it. */

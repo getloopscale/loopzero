@@ -28344,7 +28344,7 @@
         },
         "ModelSelection": {
           "tier": "stable",
-          "declaration": "interface ModelSelection {\n    id: string;\n    params?: ModelParameterValue[];\n    contextWindow?: number;\n    url?: string;\n}",
+          "declaration": "interface ModelSelection {\n    id: string;\n    params?: ModelParameterValue[];\n    serviceTier?: ServiceTier;\n    contextWindow?: number;\n    url?: string;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -29069,7 +29069,7 @@
         },
         "SeccompOptions": {
           "tier": "stable",
-          "declaration": "export interface SeccompOptions {\n    networkRestricted: boolean;\n}",
+          "declaration": "export interface SeccompOptions {\n    networkRestricted: boolean;\n    arch?: \"x64\" | \"arm64\";\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -33018,7 +33018,7 @@
         },
         "CreateApplyPatchToolOptions": {
           "tier": "stable",
-          "declaration": "interface CreateApplyPatchToolOptions {\n    name?: string;\n    description?: string;\n    projectRoot: string;\n    baseDir?: string;\n}",
+          "declaration": "interface CreateApplyPatchToolOptions {\n    name?: string;\n    description?: string;\n    projectRoot: string;\n    baseDir?: string;\n    filesystem?: FilesystemProvider;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -34018,7 +34018,7 @@
         },
         "CreateViewImageToolOptions": {
           "tier": "stable",
-          "declaration": "interface CreateViewImageToolOptions {\n    projectRoot: string;\n    name?: string;\n    description?: string;\n    maxBytes?: number;\n}",
+          "declaration": "interface CreateViewImageToolOptions {\n    projectRoot: string;\n    name?: string;\n    description?: string;\n    maxBytes?: number;\n    filesystem?: FilesystemProvider;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -34026,7 +34026,7 @@
         },
         "CreateWebFetchToolOptions": {
           "tier": "stable",
-          "declaration": "interface CreateWebFetchToolOptions {\n    name?: string;\n    description?: string;\n    defaultTimeoutMs?: number;\n    allowPrivateHosts?: boolean;\n    maxRedirects?: number;\n    fetchImpl?: ScreenedFetchOptions[\"fetchImpl\"];\n    lookup?: ScreenedFetchOptions[\"lookup\"];\n}",
+          "declaration": "interface CreateWebFetchToolOptions {\n    name?: string;\n    description?: string;\n    defaultTimeoutMs?: number;\n    allowPrivateHosts?: boolean;\n    maxRedirects?: number;\n    contentExtractor?: WebFetchContentExtractor;\n    defaultExtractMode?: WebFetchExtractMode;\n    maxExtractedChars?: number;\n    fetchImpl?: ScreenedFetchOptions[\"fetchImpl\"];\n    lookup?: ScreenedFetchOptions[\"lookup\"];\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -37062,6 +37062,54 @@
         "VitestSummary": {
           "tier": "stable",
           "declaration": "interface VitestSummary {\n    numTotalTests?: number;\n    numPassedTests?: number;\n    numFailedTests?: number;\n    success?: boolean;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "WebFetchContentExtractor": {
+          "tier": "stable",
+          "declaration": "interface WebFetchContentExtractor {\n    extract(request: WebFetchExtractionRequest): Promise<WebFetchExtractionResult>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "WebFetchExtractFormat": {
+          "tier": "stable",
+          "declaration": "type WebFetchExtractFormat = \"markdown\" | \"text\";",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "WebFetchExtractMode": {
+          "tier": "stable",
+          "declaration": "type WebFetchExtractMode = \"raw\" | WebFetchExtractFormat;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "WebFetchExtractionErrorCode": {
+          "tier": "stable",
+          "declaration": "type WebFetchExtractionErrorCode = \"unsupported_content_type\" | \"no_readable_content\" | \"extractor_missing\" | \"extraction_failed\";",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "WebFetchExtractionRequest": {
+          "tier": "stable",
+          "declaration": "interface WebFetchExtractionRequest {\n    readonly body: ArrayBuffer;\n    readonly contentType: string | undefined;\n    readonly url: string;\n    readonly format: WebFetchExtractFormat;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "WebFetchExtractionResult": {
+          "tier": "stable",
+          "declaration": "type WebFetchExtractionResult = {\n    readonly ok: true;\n    readonly extractor: string;\n    readonly content: string;\n    readonly title?: string;\n    readonly byline?: string;\n    readonly site_name?: string;\n    readonly excerpt?: string;\n    readonly published_time?: string;\n    readonly lang?: string;\n} | {\n    readonly ok: false;\n    readonly error: WebFetchExtractionErrorCode;\n    readonly detail?: string;\n    readonly message?: string;\n    readonly install?: string;\n};",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],

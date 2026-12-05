@@ -114,6 +114,27 @@ function atLeast(a: string, b: string): boolean {
 }
 
 const ROOT_BAR_VERDICTS: Record<string, Verdict> = {
+  // ── Arrived with `loopzero-sdk` 0.2.0: the decision providers (OC-118, OC-119) and their errors, and skill search.
+  // Probed with `Object.keys(await import('loopzero-sdk'))` on 0.1.2 and 0.2.0. No `src` here calls them;
+  // an app that answers decisions imports the SDK directly, as LoopClaw does.
+  DecisionAnswerError: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER, since: '0.2.0' },
+  DecisionEvaluateTool: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER, since: '0.2.0' },
+  DecisionRequestError: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER, since: '0.2.0' },
+  DecisionRunError: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER, since: '0.2.0' },
+  LiquidDecisionError: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER, since: '0.2.0' },
+  LiquidUnsupportedQuestionError: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER, since: '0.2.0' },
+  NativeDecisionError: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER, since: '0.2.0' },
+  NativeUnsupportedQuestionError: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER, since: '0.2.0' },
+  RerankBackendError: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER, since: '0.2.0' },
+  RerankUnsupportedQuestionError: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER, since: '0.2.0' },
+  SkillSearchTool: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER, since: '0.2.0' },
+  evaluateDecision: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER, since: '0.2.0' },
+  evaluateDecisions: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER, since: '0.2.0' },
+  evaluateLiquidDecision: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER, since: '0.2.0' },
+  evaluateLiquidDecisions: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER, since: '0.2.0' },
+  evaluateNativeDecision: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER, since: '0.2.0' },
+  evaluateNativeDecisions: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER, since: '0.2.0' },
+  evaluateRerankDecision: { verdict: 'out', reason: R.PUBLIC_NO_CONSUMER, since: '0.2.0' },
   // ── Arrived with `loopzero-sdk@5.x`; `since` keeps them out of the orphan guard on earlier ones.
   //
   // The seven below arrived with the 5.5.0 → 5.9.0 bump that merging `apps/loopcode` forced: that

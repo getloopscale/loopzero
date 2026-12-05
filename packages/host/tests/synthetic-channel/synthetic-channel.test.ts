@@ -147,6 +147,33 @@ describe('createSyntheticChannel', () => {
     await adapter.disconnect()
   })
 
+  it('records a streamed file attachment with its declared size, never reading the stream', async () => {
+    const channel = createSyntheticChannel()
+    await channel.adapter.connect()
+    const stream = (): ReadableStream<Uint8Array> => {
+      throw new Error('the summary must not read the stream')
+    }
+    const sent = await channel.adapter.sendMessage({
+      channel: { id: 'c-2', type: 'dm' },
+      text: 'here is the clip',
+      attachments: [
+        {
+          kind: 'file',
+          filename: 'clip.mp4',
+          mediaType: 'video/mp4',
+          data: { size: 4096, stream },
+        },
+      ],
+    })
+    expect(sent.ok).toBe(true)
+    const [entry] = channel.transcript({ chatId: 'c-2' })
+    expect(entry).toMatchObject({
+      kind: 'sent',
+      attachments: [{ kind: 'file', mediaType: 'video/mp4', bytes: 4096, filename: 'clip.mp4' }],
+    })
+    await channel.adapter.disconnect()
+  })
+
   it('refuses an inbound message a platform could not produce, naming the field', () => {
     const channel = createSyntheticChannel()
     expect(() => channel.inject({ chatId: '../x', senderId: 'a', text: 'hi' })).toThrow(

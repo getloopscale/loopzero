@@ -6,7 +6,7 @@ import { HELP_COMMANDS } from '../src/channels/help-hook.js'
 import { createReasoningSwitch, OWNER_ONLY_REPLY, REASONING_USAGE_REPLY, type OwnerInspection } from '../src/channels/owner-commands.js'
 import { createReplyHandler } from '../src/channels/reply-handler.js'
 import type { SessionLease } from '../src/sessions/session-agents.js'
-import { assistant, FakeAgent, finished, messageEvent } from './fakes.js'
+import { assistant, FakeAgent, finished, messageEvent, noStream } from './fakes.js'
 
 const INSPECT: OwnerInspection = {
   isOwner: (event) => event.sender.id === 'owner',
@@ -28,7 +28,7 @@ function setup(inspect: OwnerInspection | null = INSPECT, frames = [assistant('f
   const replies: string[] = []
   const call = async (text: string, sender = 'owner'): Promise<void> => {
     const event = messageEvent('telegram', text, sender)
-    const ctx: GatewayContext = { event, reply: async (reply) => (replies.push(String(reply)), { ok: true, messageId: 'm' }) }
+    const ctx: GatewayContext = { stream: noStream, event, reply: async (reply) => (replies.push(String(reply)), { ok: true, messageId: 'm' }) }
     await handler(event, ctx)
   }
   return { call, agent, replies, reasoning }

@@ -10,7 +10,7 @@ import { learnPrompt } from 'loopzero-agents/tools'
 import { HELP_COMMANDS } from '../src/channels/help-hook.js'
 import { createReplyHandler, LEARN_OWNER_ONLY_REPLY } from '../src/channels/reply-handler.js'
 import type { SessionLease } from '../src/sessions/session-agents.js'
-import { assistant, FakeAgent, finished, messageEvent } from './fakes.js'
+import { assistant, FakeAgent, finished, messageEvent, noStream } from './fakes.js'
 import { say } from './memory-sdk-support.js'
 import { advertisedTools } from './model-stub.js'
 
@@ -109,6 +109,7 @@ function setup(learn?: (event: MessageEvent) => boolean) {
   const call = (text: string) => {
     const event = messageEvent('telegram', text)
     const ctx: GatewayContext = {
+      stream: noStream,
       event,
       reply: async (reply) => (
         replies.push(typeof reply === 'string' ? reply : JSON.stringify(reply)),

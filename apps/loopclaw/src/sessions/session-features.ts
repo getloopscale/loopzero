@@ -3,6 +3,7 @@ import { isAbsolute, join } from 'node:path'
 import { createCommandRegistry, defineCommand } from 'loopzero-agents/commands'
 import { maskSecrets } from 'loopzero-gateway'
 import type { BasePlatformAdapter, GatewayContext, GatewayHandler, MessageEvent } from 'loopzero-gateway'
+import { StreamingReply } from 'loopzero-gateway'
 import { DEFAULT_ACCOUNT, accountOf, parseChannelKey, withAccount } from 'loopzero-host/channel-accounts'
 import {
   createProgressDraft,
@@ -297,6 +298,7 @@ export function openSessionFeatures(options: SessionFeaturesOptions): SessionFea
             ...(replyOptions?.format === undefined ? {} : { format: replyOptions.format }),
             ...(replyOptions?.attachments === undefined ? {} : { attachments: replyOptions.attachments }),
           }),
+        stream: (streamOptions) => new StreamingReply(adapter, { channel: event.channel, ...streamOptions }),
       }
       void options
         .handler()(event, ctx)

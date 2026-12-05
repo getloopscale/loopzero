@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { createReplyHandler, type TurnAgent } from '../src/channels/reply-handler.js'
 import { createUsageHook } from '../src/channels/usage-hook.js'
 import type { SessionLease } from '../src/sessions/session-agents.js'
-import { assistant, FakeAdapter, FakeAgent, type FakeTurn, finished, messageEvent, waitFor } from './fakes.js'
+import { assistant, FakeAdapter, FakeAgent, type FakeTurn, finished, messageEvent, waitFor, noStream } from './fakes.js'
 
 const MODEL = 'stub/model'
 const TELEGRAM_MAX_MESSAGE = 4096
@@ -107,7 +107,7 @@ describe('/usage', () => {
     const usage = createUsageHook()
     const handler = createReplyHandler({ withAgent: withOne(agent), reset: async () => undefined, usage: { modeFor: usage.modeFor, model: MODEL, write: () => undefined } })
     const event = messageEvent('telegram', 'hello', 'owner-1')
-    const ctx: GatewayContext = { event, reply: async (text) => (adapterReplies.push(text), { ok: true, messageId: 'm' }) }
+    const ctx: GatewayContext = { stream: noStream, event, reply: async (text) => (adapterReplies.push(text), { ok: true, messageId: 'm' }) }
     await handler(event, ctx)
     await usage.hook.pre_inbound!({ event: { ...event, text: '/usage cost' } } as never)
     await handler(event, ctx)
@@ -124,7 +124,7 @@ describe('/usage', () => {
     const agent = new FakeAgent({ ...pricedTurn('Hi!'), before: gate })
     const replies: string[] = []
     const handler = createReplyHandler({ withAgent: withOne(agent), reset: async () => undefined, usage: { modeFor: usage.modeFor, model: MODEL, write: () => undefined } })
-    const turn = handler(event, { event, reply: async (text) => (replies.push(text), { ok: true, messageId: 'm' }) })
+    const turn = handler(event, { stream: noStream, event, reply: async (text) => (replies.push(text), { ok: true, messageId: 'm' }) })
     await waitFor(() => agent.sent.length === 1, 2000, 'the send')
     // The mode changes while the turn is running; the reply reads it when it is sent.
     await usage.hook.pre_inbound!({ event: { ...event, text: '/usage tokens' } } as never)

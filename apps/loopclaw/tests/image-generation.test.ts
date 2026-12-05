@@ -8,12 +8,12 @@ import { join } from 'node:path'
 import type { GatewayContext, MessageEvent, OutboundAttachment, SendResult } from 'loopzero-gateway'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { createReplyHandler, IMAGES_NOT_SENT_NOTE } from '../src/channels/reply-handler.js'
+import { createReplyHandler, MEDIA_NOT_SENT_NOTE } from '../src/channels/reply-handler.js'
 import { LoopClawConfigError } from '../src/control-plane/errors.js'
 import { chatSessions } from '../src/sessions/chat-sessions.js'
 import type { SessionLease } from '../src/sessions/session-agents.js'
 import { ImageOutbox, readImageSettings } from '../src/tools/image-generation.js'
-import { assistant, FakeAgent, finished, messageEvent } from './fakes.js'
+import { assistant, FakeAgent, finished, messageEvent, noStream } from './fakes.js'
 import { advertisedTools, startModelStub } from './model-stub.js'
 
 const servers: Server[] = []
@@ -145,6 +145,7 @@ function replying(images: OutboundAttachment[], answer: (attachments: unknown) =
   const sent: { text: string; attachments: unknown }[] = []
   const event = messageEvent('telegram', 'draw it')
   const ctx: GatewayContext = {
+    stream: noStream,
     event,
     reply: async (text, opts) => {
       sent.push({ text: String(text), attachments: opts?.attachments })
@@ -170,7 +171,7 @@ describe('a reply after an image was made', () => {
     await t.run()
     expect(t.sent).toEqual([
       { text: 'here it is', attachments: [image] },
-      { text: `here it is\n\n${IMAGES_NOT_SENT_NOTE}`, attachments: undefined },
+      { text: `here it is\n\n${MEDIA_NOT_SENT_NOTE}`, attachments: undefined },
     ])
   })
 

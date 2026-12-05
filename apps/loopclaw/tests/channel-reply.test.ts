@@ -16,7 +16,7 @@ import {
 import type { TurnAgent } from '../src/channels/reply-handler.js'
 import { createContainer } from '../src/composition.js'
 import type { SessionLease } from '../src/sessions/session-agents.js'
-import { FakeAdapter, FakeAgent, assistant, deferred, finished, messageEvent, thinking, waitFor } from './fakes.js'
+import { FakeAdapter, FakeAgent, assistant, deferred, finished, messageEvent, thinking, waitFor, noStream } from './fakes.js'
 import type { FakeTurn } from './fakes.js'
 
 /** The presenter's fixed sentence for a turn that failed before any text (`loopzero-presenter`). */
@@ -33,6 +33,7 @@ function fakeContext(
 ): { ctx: GatewayContext; replies: Reply[] } {
   const replies: Reply[] = []
   const ctx: GatewayContext = {
+    stream: noStream,
     event,
     reply: async (text, opts) => {
       replies.push({ text, format: opts?.format })
@@ -202,14 +203,14 @@ describe('createReplyHandler', () => {
     expect(replies.map((reply) => reply.text)).toEqual([ERROR_SENTENCE])
   })
 
-  it('a cancelled run is a failed turn since loopzero-gateway-agent 0.4: one error reply, then the error', async () => {
+  it('a cancelled run is its own outcome since loopzero-gateway-agent 0.2.0: no reply and no error', async () => {
     const agent = new FakeAgent({ frames: [], result: { status: 'cancelled' } })
     const event = messageEvent('email', 'hello')
     const { ctx, replies } = fakeContext(event)
 
-    await expect(createReplyHandler({ reset: noReset, withAgent: withOne(agent) })(event, ctx)).rejects.toBeInstanceOf(AgentTurnError)
+    await expect(createReplyHandler({ reset: noReset, withAgent: withOne(agent) })(event, ctx)).resolves.toBeUndefined()
 
-    expect(replies.map((reply) => reply.text)).toEqual([ERROR_SENTENCE])
+    expect(replies).toEqual([])
   })
 
   it('an agent factory that rejects still replies once', async () => {
@@ -259,6 +260,7 @@ describe('createReplyHandler', () => {
     const unreachable = new Error('connection reset')
     let attempts = 0
     const ctx: GatewayContext = {
+      stream: noStream,
       event,
       reply: async () => {
         attempts += 1
@@ -308,6 +310,7 @@ describe('createReplyHandler', () => {
     const agent = new FakeAgent({ frames: [], streamError: failure })
     const event = messageEvent('telegram', 'hello')
     const ctx: GatewayContext = {
+      stream: noStream,
       event,
       reply: async () => {
         throw unreachable

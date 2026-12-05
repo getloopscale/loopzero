@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { BroadcastGroupConfig } from '../src/channels/broadcast-groups.js'
 import { AgentTurnError, createReplyHandler } from '../src/channels/reply-handler.js'
 import type { TurnAgent } from '../src/channels/reply-handler.js'
-import { FakeAdapter, FakeAgent, assistant, finished, messageEvent } from './fakes.js'
+import { FakeAdapter, FakeAgent, assistant, finished, messageEvent, noStream } from './fakes.js'
 
 const HOME: BroadcastGroupConfig = {
   name: 'home',
@@ -52,6 +52,7 @@ function setup(config: readonly BroadcastGroupConfig[], options: { failTurns?: b
   const deliver = (event: MessageEvent): Promise<void> => {
     const origin = adapters.get(event.platform as PlatformName)
     const ctx: GatewayContext = {
+      stream: noStream,
       event,
       reply: (text, opts) => origin?.sendMessage({ channel: event.channel, text, ...opts }) ?? Promise.resolve({ ok: false }),
     }
@@ -172,7 +173,7 @@ describe('broadcast groups', () => {
       broadcast: { groups: [HOME], adapterFor: (platform) => (platform === 'discord' ? discord : undefined), write: () => undefined },
     })
     const event = inChannel('telegram', 'tg-chat', 'hello')
-    const ctx: GatewayContext = { event, reply: async () => ({ ok: true }) }
+    const ctx: GatewayContext = { stream: noStream, event, reply: async () => ({ ok: true }) }
     await handler(event, ctx).catch(() => undefined)
     await handler(event, ctx)
     expect(prompts).toEqual(['hello', 'hello'])
@@ -208,7 +209,7 @@ describe('broadcast groups', () => {
       broadcast: { groups: [HOME], adapterFor: (platform) => (platform === 'discord' ? discord : undefined), write: () => undefined },
     })
     const event = inChannel('telegram', 'tg-chat', 'hello')
-    const ctx: GatewayContext = { event, reply: (text, opts) => telegram.sendMessage({ channel: event.channel, text, ...opts }) }
+    const ctx: GatewayContext = { stream: noStream, event, reply: (text, opts) => telegram.sendMessage({ channel: event.channel, text, ...opts }) }
     await handler(event, ctx)
     await handler(event, ctx)
     expect(telegram.sent[0]?.text).toMatch(/an answer\n\n.+/)

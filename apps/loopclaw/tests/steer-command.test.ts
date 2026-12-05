@@ -11,7 +11,7 @@ import {
   STEERED_REPLY,
 } from '../src/channels/reply-handler.js'
 import type { SessionLease } from '../src/sessions/session-agents.js'
-import { FakeAgent, assistant, finished, messageEvent } from './fakes.js'
+import { FakeAgent, assistant, finished, messageEvent, noStream } from './fakes.js'
 
 function setup() {
   let release: () => void = () => undefined
@@ -38,6 +38,7 @@ function setup() {
   const call = (text: string) => {
     const event = messageEvent('telegram', text)
     const ctx: GatewayContext = {
+      stream: noStream,
       event,
       reply: async (reply) => (replies.push(reply), { ok: true, messageId: 'm' }),
     }
@@ -114,6 +115,7 @@ describe('/steer', () => {
       const call = (text: string, steerDuringReply: boolean) => {
         const event = messageEvent('telegram', text)
         const ctx: GatewayContext = {
+          stream: noStream,
           event,
           reply: async (reply) => {
             replies.push(reply)

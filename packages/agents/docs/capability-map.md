@@ -11,9 +11,9 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-2371 export(s) across 37 entry point(s).
+2377 export(s) across 37 entry point(s).
 
-Measured against `loopzero-sdk@0.1.2`.
+Measured against `loopzero-sdk@0.2.1`.
 
 ## `loopzero-agents`
 
@@ -1937,6 +1937,12 @@ Measured against `loopzero-sdk@0.1.2`.
 | `TruncationResult` | type |
 | `VaultReconcileReport` | type |
 | `VitestSummary` | type |
+| `WebFetchContentExtractor` | type |
+| `WebFetchExtractFormat` | type |
+| `WebFetchExtractionErrorCode` | type |
+| `WebFetchExtractionRequest` | type |
+| `WebFetchExtractionResult` | type |
+| `WebFetchExtractMode` | type |
 | `WebSearchCallback` | type |
 | `WebSearchProvider` | type |
 | `WebSearchResult` | type |

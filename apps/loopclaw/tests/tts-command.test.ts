@@ -18,7 +18,7 @@ import {
   ttsArgument,
 } from '../src/voice/tts-command.js'
 import { VOICE_DISCLOSURE, type VoiceReplies, withVoiceReplies } from '../src/voice/voice-replies.js'
-import { messageEvent } from './fakes.js'
+import { messageEvent, noStream, attachmentBytes } from './fakes.js'
 
 const roots: string[] = []
 afterEach(() => {
@@ -95,13 +95,14 @@ function setup(options: Setup = {}) {
   const sent: Sent[] = []
   const send = async (event: MessageEvent): Promise<void> => {
     const ctx: GatewayContext = {
+      stream: noStream,
       event,
       reply: async (text: string, opts?: Parameters<GatewayContext['reply']>[1]): Promise<SendResult> => {
         const audio = opts?.attachments?.[0]
         if (audio !== undefined && options.refuseAudio === true) {
           return { ok: false, error: { code: 'attachments_unsupported', message: 'no audio here' } }
         }
-        sent.push({ text, audio: audio === undefined ? undefined : new TextDecoder().decode(audio.data) })
+        sent.push({ text, audio: audio === undefined ? undefined : new TextDecoder().decode(attachmentBytes(audio)) })
         return { ok: true, messageId: 'm' }
       },
     }
@@ -469,7 +470,7 @@ describe('/tts arguments', () => {
     const handler: GatewayHandler = async (event) => void turns.push(event.text)
     const event = messageEvent('telegram', '/tts on', 'owner')
 
-    await withVoiceReplies(handler, fakeVoice())(event, { event, reply: async () => ({ ok: true, messageId: 'm' }) })
+    await withVoiceReplies(handler, fakeVoice())(event, { stream: noStream, event, reply: async () => ({ ok: true, messageId: 'm' }) })
 
     expect(turns).toEqual(['/tts on'])
   })

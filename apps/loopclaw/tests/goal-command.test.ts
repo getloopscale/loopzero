@@ -13,7 +13,7 @@ import { composeLoopClaw } from '../src/composition.js'
 import { LoopClawConfigError } from '../src/control-plane/errors.js'
 import type { SessionLease } from '../src/sessions/session-agents.js'
 import { fakeBuilders, noAgent, OPEN_DMS } from './composition-fixtures.js'
-import { FakeAgent, assistant, finished, messageEvent, waitFor } from './fakes.js'
+import { FakeAgent, assistant, finished, messageEvent, waitFor, noStream } from './fakes.js'
 
 const ENV = { LOOPCLAW_MODEL: 'openrouter/chat-model', OPENROUTER_API_KEY: 'router-key' }
 
@@ -52,6 +52,7 @@ function harness(agent: TurnAgent, env: Record<string, string> = ENV, secrets?: 
   const send = async (text: string): Promise<void> => {
     const event = messageEvent('telegram', text)
     const ctx: GatewayContext = {
+      stream: noStream,
       event,
       reply: async (reply) => {
         replies.push(reply)

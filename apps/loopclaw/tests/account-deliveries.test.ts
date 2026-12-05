@@ -17,7 +17,7 @@ import { startMcpEvents, type McpEvents } from '../src/triggers/mcp-events.js'
 import { readMcpEventsSettings } from '../src/triggers/mcp-events-settings.js'
 import { createTriggerRoute } from '../src/triggers/trigger-route.js'
 import { readEmailTriggerSettings, readTriggerSettings } from '../src/triggers/trigger-settings.js'
-import { FakeAdapter, FakeAgent, assistant, finished, messageEvent, waitFor } from './fakes.js'
+import { FakeAdapter, FakeAgent, assistant, finished, messageEvent, waitFor, noStream } from './fakes.js'
 import { fakeMcpEventsServer, type FakeMcpEventsServer } from './mcp-events-fake-server.js'
 
 /**
@@ -73,7 +73,7 @@ describe('snooze reminders through the owning account', () => {
   it('stores the account of the chat a /snooze came from', async () => {
     const { features: opened } = features({ LOOPCLAW_SESSION_TOOLS: 'on' }, tempDir())
     const event = withAccount(messageEvent('telegram', '/snooze 2h call the bank', 'owner-1'), 'alerts')
-    const ctx: GatewayContext = { event, reply: async () => ({ ok: true, messageId: 'r' }) }
+    const ctx: GatewayContext = { stream: noStream, event, reply: async () => ({ ok: true, messageId: 'r' }) }
     await opened.wrap(async () => undefined)(event, ctx)
     expect(opened.snoozes.list().map((snooze) => snooze.chat)).toEqual([
       { platform: 'telegram', channelId: 'telegram-channel-owner-1', channelType: 'dm', account: 'alerts' },
@@ -207,7 +207,7 @@ describe('broadcast groups across accounts', () => {
       broadcast: { groups: policy.broadcastGroups, adapterFor, write: () => undefined },
     })
     const event = { ...messageEvent('telegram', 'question', 'owner'), channel: { id: 'tg-chat', type: 'group' } } as MessageEvent
-    await handler(event, { event, reply: (text) => personal.sendMessage({ channel: event.channel, text }) })
+    await handler(event, { stream: noStream, event, reply: (text) => personal.sendMessage({ channel: event.channel, text }) })
     expect(alerts.sent.map((message) => [message.channel.id, message.text])).toEqual([['alerts-chat', 'the answer']])
   })
 })

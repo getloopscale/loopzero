@@ -131,7 +131,7 @@
     "overrides": {
       "@opentelemetry/api": "1.9.1",
       "loopzero": "workspace:*",
-      "ws": "8.22.0",
+      "ws": "8.23.1",
       "zod": "^4.6.6",
       "eslint-plugin-sonarjs>minimatch": "^10.2.3",
       "react-router@>=7.12.0 <7.18.2": ">=7.18.2",
@@ -153,7 +153,7 @@
       "katex@<0.18.2": "^0.18.2",
       "mermaid@<11.16.1": "^11.16.1",
       "loopzero-presenter": "workspace:*",
-      "loopzero-sdk": "0.1.2",
+      "loopzero-sdk": "0.2.1",
       "picomatch@>=4.0.0 <=4.0.7": "file:./vendor/picomatch"
     },
     "patchedDependencies": {

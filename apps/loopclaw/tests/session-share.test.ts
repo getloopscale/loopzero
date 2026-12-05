@@ -17,7 +17,7 @@ import {
   SHARE_EMPTY_REPLY,
   sessionShareFirst,
 } from '../src/sessions/session-share.js'
-import { assistant, FakeAgent, finished, messageEvent } from './fakes.js'
+import { assistant, FakeAgent, finished, messageEvent, noStream } from './fakes.js'
 
 const roots: string[] = []
 afterEach(() => {
@@ -55,7 +55,7 @@ function setup(messages: readonly SessionMessage[] = HISTORY) {
   const replies: string[] = []
   const call = async (text: string, sender = 'owner'): Promise<void> => {
     const event = messageEvent('telegram', text, sender)
-    const ctx: GatewayContext = { event, reply: async (reply) => (replies.push(String(reply)), { ok: true, messageId: 'm' }) }
+    const ctx: GatewayContext = { stream: noStream, event, reply: async (reply) => (replies.push(String(reply)), { ok: true, messageId: 'm' }) }
     await handler(event, ctx)
   }
   const serve = sessionShareFirst(share, async () => new Response('next', { status: 299 }))!
