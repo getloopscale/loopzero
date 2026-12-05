@@ -12,12 +12,12 @@ const m = vi.hoisted(() => ({
   hooks: [] as Array<Record<string, unknown>>,
 }))
 
-vi.mock('@loopcode/agent/config', () => ({
+vi.mock('loopcode-agent/config', () => ({
   resolveEffectiveConfig: () => ({ hooks: [] }),
   resolveTrustPosture: () => ({ level: m.level }),
   trustDir: m.trustDir,
 }))
-vi.mock('@loopcode/agent/hooks', () => ({
+vi.mock('loopcode-agent/hooks', () => ({
   parseHooks: () => [],
   classifyHooks: () => m.hooks,
   approveHook: m.approveHook,

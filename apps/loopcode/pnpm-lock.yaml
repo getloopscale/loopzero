@@ -62,7 +62,7 @@ importers:
 
   packages/agent:
     dependencies:
-      '@loopcode/shared':
+      'loopcode-shared':
         specifier: '*'
         version: link:../shared
       'loopzero-agents':
@@ -83,10 +83,10 @@ importers:
 
   packages/cli:
     dependencies:
-      '@loopcode/agent':
+      'loopcode-agent':
         specifier: '*'
         version: link:../agent
-      '@loopcode/shared':
+      'loopcode-shared':
         specifier: '*'
         version: link:../shared
       'loopzero-agents':
@@ -104,10 +104,10 @@ importers:
 
   packages/tui:
     dependencies:
-      '@loopcode/agent':
+      'loopcode-agent':
         specifier: '*'
         version: link:../agent
-      '@loopcode/shared':
+      'loopcode-shared':
         specifier: '*'
         version: link:../shared
       'loopzero-agents':

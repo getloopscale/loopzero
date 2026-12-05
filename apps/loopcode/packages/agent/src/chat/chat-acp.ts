@@ -8,7 +8,7 @@ import { buildChatAgent } from './chat.js'
 
 import { setDiagnosticsSink } from 'loopzero-agents'
 
-import { installDiagnosticSink } from '@loopcode/shared/diagnostic-sink'
+import { installDiagnosticSink } from 'loopcode-shared/diagnostic-sink'
 
 installDiagnosticSink(setDiagnosticsSink)
 

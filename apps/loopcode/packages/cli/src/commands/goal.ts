@@ -7,8 +7,8 @@ import { resolveCompositionContext, routeRequestedModel } from '../run-compositi
 import type { CompositionSeams } from '../run-composition.js'
 import type { ExecGoal } from '../runtime/index.js'
 import type { Shutdown } from 'loopzero-agents/commands'
-import type { resolveEffectiveConfig, resolveTrustPosture } from '@loopcode/agent/config'
-import type { runGoal } from '@loopcode/agent/goal'
+import type { resolveEffectiveConfig, resolveTrustPosture } from 'loopcode-agent/config'
+import type { runGoal } from 'loopcode-agent/goal'
 
 type EffectiveConfig = ReturnType<typeof resolveEffectiveConfig>
 type TrustPosture = ReturnType<typeof resolveTrustPosture>
@@ -36,10 +36,10 @@ async function buildGoalAgent({
   env,
 }: GoalAgentContext) {
   const { toAgentFactory } = await import('loopzero-agents')
-  const { buildChatAgent } = await import('@loopcode/agent/chat')
-  const { headlessApprovalPosture } = await import('@loopcode/agent/config')
+  const { buildChatAgent } = await import('loopcode-agent/chat')
+  const { headlessApprovalPosture } = await import('loopcode-agent/config')
   const { resolveSandboxPosture } = await import('loopzero-agents/sandbox')
-  const { resolveCredentialForModel } = await import('@loopcode/agent/auth')
+  const { resolveCredentialForModel } = await import('loopcode-agent/auth')
   return toAgentFactory(
     await buildChatAgent({
       cwd,
@@ -93,7 +93,7 @@ export interface GoalContextSeams extends CompositionSeams {
 }
 
 export async function resolveGoalContext(args: ExecGoal, seams: GoalContextSeams = {}) {
-  const { resolveCredentialForModel, routeToCredential } = await import('@loopcode/agent/auth')
+  const { resolveCredentialForModel, routeToCredential } = await import('loopcode-agent/auth')
   const { cwd, env, posture, cfg } = resolveCompositionContext(args.overrides, seams)
   const credOpts = { env, home: seams.home ?? homedir() }
   // Same order as `run`: probe, route `-m ?? cfg.model`, then resolve for the routed id.
@@ -104,7 +104,7 @@ export async function resolveGoalContext(args: ExecGoal, seams: GoalContextSeams
 }
 
 export async function goalCommand(args: ExecGoal, shutdown: Shutdown): Promise<void> {
-  const { GOAL_DEFAULTS, runGoal } = await import('@loopcode/agent/goal')
+  const { GOAL_DEFAULTS, runGoal } = await import('loopcode-agent/goal')
   const { cwd, env, posture, cfg, oracle, routedModel, cred } = await resolveGoalContext(args)
   const { createGoalSignal } = await import('loopzero-agents')
   const updateGoalSignal = createGoalSignal()

@@ -14,11 +14,11 @@ it('the CLI, the TUI and the ACP entry all call the same bootstrapSurface, await
   const entries: readonly [file: string, importLine: RegExp][] = [
     [
       '../../../cli/src/main.ts',
-      /import \{ bootstrapSurface \} from '@loopcode\/agent\/bootstrap'/,
+      /import \{ bootstrapSurface \} from 'loopcode-agent\/bootstrap'/,
     ],
     [
       '../../../tui/src/main.tsx',
-      /import \{ bootstrapSurface \} from '@loopcode\/agent\/bootstrap'/,
+      /import \{ bootstrapSurface \} from 'loopcode-agent\/bootstrap'/,
     ],
     [
       '../../src/chat/chat-acp.ts',

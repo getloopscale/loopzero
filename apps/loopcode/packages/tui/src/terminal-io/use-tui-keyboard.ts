@@ -1,6 +1,6 @@
 import { useInput } from 'ink'
 
-import { abandonQuestion } from '@loopcode/agent/ask'
+import { abandonQuestion } from 'loopcode-agent/ask'
 import type { ScreenState } from '../rendering/index.js'
 import { routeKey, type KeyboardState } from './input-router.js'
 import { loadKeybindings, type Keybinding } from './keybindings.js'

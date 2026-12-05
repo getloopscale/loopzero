@@ -14,7 +14,7 @@
 import { homedir } from 'node:os'
 import process from 'node:process'
 
-import { findStrandedConfigs, homeStateDir, migrateConfigFile } from '@loopcode/agent/config'
+import { findStrandedConfigs, homeStateDir, migrateConfigFile } from 'loopcode-agent/config'
 
 export function migrateConfigCommand(
   cwd: string,

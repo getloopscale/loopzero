@@ -57,7 +57,7 @@ export interface ExecUsageError {
  *
  * The audit that filed this found a 5+1 asymmetry: the TUI could list, fork, archive, rename and
  * delete, and the CLI could only `gc` and `resume`. Every operation already existed in
- * `@loopcode/agent/session`, so these actions are dispatch over tested code rather than a second
+ * `loopcode-agent/session`, so these actions are dispatch over tested code rather than a second
  * implementation — which is the DoD bullet that mattered, since a second copy is how the two
  * surfaces would drift again.
  */

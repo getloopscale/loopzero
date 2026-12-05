@@ -3,7 +3,7 @@ import { homedir } from 'node:os'
 import { Box, Text, useStdout } from 'ink'
 import { type ReactElement } from 'react'
 
-import { AGENT } from '@loopcode/shared/agent'
+import { AGENT } from 'loopcode-shared/agent'
 import { WelcomeBanner } from 'loopzero-tui'
 import {
   ACCENT,

@@ -5,7 +5,7 @@
  * listing items share and the one B-071 was reopened for: config and reality can disagree, and the
  * disagreement is the bug worth catching.
  */
-import type { WiredCapabilities, WiredEntity } from '@loopcode/agent'
+import type { WiredCapabilities, WiredEntity } from 'loopcode-agent'
 
 import type { McpFailure } from '../agent-session/mcp-failure-record.js'
 

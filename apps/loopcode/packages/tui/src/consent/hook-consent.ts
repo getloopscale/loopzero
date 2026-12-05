@@ -1,4 +1,4 @@
-import type { classifyHooks, parseHooks } from '@loopcode/agent/hooks'
+import type { classifyHooks, parseHooks } from 'loopcode-agent/hooks'
 
 type ParseHooks = typeof parseHooks
 type ClassifyHooks = typeof classifyHooks

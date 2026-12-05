@@ -19,7 +19,7 @@ const listAgents = vi.fn()
 
 class CursorNotDrainedError extends Error {}
 
-vi.mock('@loopcode/agent/session', () => ({
+vi.mock('loopcode-agent/session', () => ({
   listAgents: (...args: unknown[]) => listAgents(...args),
   CursorNotDrainedError,
 }))

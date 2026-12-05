@@ -14,7 +14,7 @@ import {
   type StatuslineItem,
 } from '../session-ui/statusline-session.js'
 import type { ApprovalMode } from '../consent/index.js'
-import type { ReasoningEffort } from '@loopcode/agent/config'
+import type { ReasoningEffort } from 'loopcode-agent/config'
 
 /**
  * B-076 — the sandbox the AGENT was built with, falling back to config before the first turn.

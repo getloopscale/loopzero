@@ -25,14 +25,14 @@ import type { Dispatch, SetStateAction } from 'react'
 
 import { basename } from 'node:path'
 
-import { AGENT } from '@loopcode/shared/agent'
+import { AGENT } from 'loopcode-shared/agent'
 
 import { workingDirectory } from '../working-directory.js'
 
-import { currentQuestion, setListener } from '@loopcode/agent/ask'
+import { currentQuestion, setListener } from 'loopcode-agent/ask'
 
 import { useBacktrack } from '../backtrack/index.js'
-import type { ReasoningEffort } from '@loopcode/agent/config'
+import type { ReasoningEffort } from 'loopcode-agent/config'
 
 function useConversationState(s: ReturnType<typeof useTuiSession>) {
   const { currentSessionId, SESSION } = s

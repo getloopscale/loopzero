@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { bootstrapSurface } from '@loopcode/agent/bootstrap'
+import { bootstrapSurface } from 'loopcode-agent/bootstrap'
 import { afterEach, expect, it } from 'vitest'
 
 const dirs: string[] = []

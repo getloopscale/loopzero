@@ -1,7 +1,7 @@
 import { homedir } from 'node:os'
 import process from 'node:process'
 
-import { bootstrapSurface } from '@loopcode/agent/bootstrap'
+import { bootstrapSurface } from 'loopcode-agent/bootstrap'
 import { createShutdown } from 'loopzero-agents/commands'
 import { gitGate, parseExecArgs, USAGE } from './runtime/index.js'
 import type {
@@ -12,7 +12,7 @@ import type {
   ExecUsageError,
   ExecVersion,
 } from './runtime/index.js'
-import { AGENT } from '@loopcode/shared/agent'
+import { AGENT } from 'loopcode-shared/agent'
 import { goalCommand } from './commands/goal.js'
 import { reviewCommand } from './commands/review.js'
 import { runCommand } from './commands/run.js'
@@ -20,7 +20,7 @@ import { sessionsCommand } from './commands/sessions.js'
 import { doctorCommand } from './commands/doctor.js'
 import { migrateConfigCommand } from './commands/migrate-config.js'
 import { setDiagnosticsSink } from 'loopzero-agents'
-import { installDiagnosticSink } from '@loopcode/shared/diagnostic-sink'
+import { installDiagnosticSink } from 'loopcode-shared/diagnostic-sink'
 
 installDiagnosticSink(setDiagnosticsSink)
 
@@ -130,7 +130,7 @@ async function main(): Promise<void> {
   // Imported here rather than at the top so the one-shot path does not pay for Ink and React on
   // every `loopcode doctor`.
   if (args.mode === 'ui') {
-    await import('@loopcode/tui/main')
+    await import('loopcode-tui/main')
     return
   }
 

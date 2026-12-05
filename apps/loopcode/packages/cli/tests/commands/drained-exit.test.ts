@@ -44,8 +44,8 @@ describe('run and goal end through the framework drain', () => {
     vi.resetModules()
     vi.doUnmock('node:fs')
     vi.doUnmock('../../src/run-composition.js')
-    vi.doUnmock('@loopcode/agent/auth')
-    vi.doUnmock('@loopcode/agent/chat')
+    vi.doUnmock('loopcode-agent/auth')
+    vi.doUnmock('loopcode-agent/chat')
     process.exitCode = undefined
   })
 
@@ -96,11 +96,11 @@ describe('run and goal end through the framework drain', () => {
       }),
       routeRequestedModel: () => 'm',
     }))
-    vi.doMock('@loopcode/agent/auth', () => ({
+    vi.doMock('loopcode-agent/auth', () => ({
       resolveCredentialForModel: () => Promise.resolve({ apiKey: 'k' }),
       routeToCredential: () => ({}),
     }))
-    vi.doMock('@loopcode/agent/chat', () => ({
+    vi.doMock('loopcode-agent/chat', () => ({
       buildChatAgent: () => Promise.reject(new Error('boom-1920')),
     }))
     const { goalCommand } = await import('../../src/commands/goal.js')

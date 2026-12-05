@@ -198,8 +198,8 @@ describe('sessions gc floors and legacy names', () => {
   })
 })
 
-vi.mock('@loopcode/agent/session', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@loopcode/agent/session')>()),
+vi.mock('loopcode-agent/session', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('loopcode-agent/session')>()),
   listAgents: async () => [],
 }))
 vi.mock('loopzero-agents', async (importOriginal) => ({

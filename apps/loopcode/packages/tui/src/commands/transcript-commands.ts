@@ -24,8 +24,8 @@ import {
   parseSandboxMode,
   takeArmed,
 } from './sandbox-command.js'
-import { SANDBOX_MODES } from '@loopcode/agent/config'
-import { setSandboxModeForSession } from '@loopcode/agent'
+import { SANDBOX_MODES } from 'loopcode-agent/config'
+import { setSandboxModeForSession } from 'loopcode-agent'
 
 type SetToast = Dispatch<SetStateAction<ToastPayload | null>>
 

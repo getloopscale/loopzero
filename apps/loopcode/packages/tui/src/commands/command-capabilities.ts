@@ -1,7 +1,7 @@
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
 
-import type { ReasoningEffort } from '@loopcode/agent/config'
-import type { AttachedImage } from '@loopcode/agent/context'
+import type { ReasoningEffort } from 'loopcode-agent/config'
+import type { AttachedImage } from 'loopcode-agent/context'
 import type { ApprovalMode } from '../consent/index.js'
 import type { Mode, ContentPanel, ToastPayload } from '../screen-types.js'
 import type { ForkResult } from '../persistence/fork-session.js'

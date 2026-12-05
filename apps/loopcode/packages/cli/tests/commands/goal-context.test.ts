@@ -8,12 +8,12 @@ import { join } from 'node:path'
 
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@loopcode/agent/auth', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@loopcode/agent/auth')>()),
+vi.mock('loopcode-agent/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('loopcode-agent/auth')>()),
   resolveCredentialForModel: async () => ({ apiKey: 'k', kind: 'oauth', provider: 'openai' }),
 }))
 
-import { routeToCredential } from '@loopcode/agent/auth'
+import { routeToCredential } from 'loopcode-agent/auth'
 
 import { resolveGoalContext } from '../../src/commands/goal.js'
 import { resolveCompositionContext, routeRequestedModel } from '../../src/run-composition.js'

@@ -9,16 +9,16 @@ vi.mock('loopzero-agents', () => ({
     yield { type: 'finish' }
   },
 }))
-vi.mock('@loopcode/agent', () => ({
+vi.mock('loopcode-agent', () => ({
   buildChatAgent: (o: unknown) => {
     seen.build.push(o)
     return Promise.resolve({})
   },
 }))
-vi.mock('@loopcode/agent/config', () => ({
+vi.mock('loopcode-agent/config', () => ({
   resolveEffectiveConfig: () => ({ model: 'cfg-model', reasoning_effort: 'low' }),
 }))
-vi.mock('@loopcode/agent/auth', () => ({
+vi.mock('loopcode-agent/auth', () => ({
   resolveCredentialForModel: () => Promise.resolve({ apiKey: 'k' }),
   routeToCredential: (_c: unknown, m: string) => m,
 }))

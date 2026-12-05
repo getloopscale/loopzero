@@ -101,19 +101,19 @@ export function danglingReferences(paths, { exists = existsSync, ignored = isIgn
 }
 
 /**
- * Backticked subpaths into THIS workspace's own packages — `@loopcode/shared/shutdown`.
+ * Backticked subpaths into THIS workspace's own packages — `loopcode-shared/shutdown`.
  *
  * A second shape for the same defect. `PATH_RE` requires a file extension, so it sees a citation to
  * a file and is blind to a citation to a package ENTRY POINT, which is how the README went on
- * advertising `@loopcode/shared/shutdown` after the module was deleted in favour of the framework's.
+ * advertising `loopcode-shared/shutdown` after the module was deleted in favour of the framework's.
  * A contributor following that row gets an unresolved specifier, which is exactly what this guard
  * exists to prevent — the extension is not new scope, it is the scope the guard already claimed.
  *
- * Scoped to `@loopcode/` deliberately. `loopzero-agents/persistence` is a real, resolvable subpath
+ * Limited to `loopcode-<part>` names deliberately. `loopzero-agents/persistence` is a real, resolvable subpath
  * of an upstream dependency whose exports map is not ours to audit; treating it as ours would make
  * the guard report a dependency's surface as this repository's defect.
  */
-const SUBPATH_RE = /`(@loopcode\/[a-z0-9-]+)((?:\/[a-z0-9-]+)+)`/g
+const SUBPATH_RE = /`(loopcode-[a-z0-9]+)((?:\/[a-z0-9-]+)+)`/g
 
 export function citedSubpaths(markdown) {
   const seen = new Map()
@@ -129,7 +129,7 @@ export function citedSubpaths(markdown) {
  */
 export function workspaceExports(pkg, read = readFileSync) {
   try {
-    return JSON.parse(read(`packages/${pkg.split('/')[1]}/package.json`, 'utf8')).exports
+    return JSON.parse(read(`packages/${pkg.slice('loopcode-'.length)}/package.json`, 'utf8')).exports
   } catch {
     return undefined
   }

@@ -16,7 +16,7 @@
  */
 import { describe, expect, it } from 'vitest'
 
-import { turnFailureReporting } from '@loopcode/shared/turn-failure-reporting'
+import { turnFailureReporting } from 'loopcode-shared/turn-failure-reporting'
 
 import { createDiffGit, driveTurn, perTurnStream } from '../../src/commands/run.js'
 import {

@@ -19,7 +19,7 @@ import { useAgent } from 'loopzero-agents/client/react'
 import type { TurnBody } from '../agent-session/chat-transport.js'
 import { buildTurnBody, type TurnInput } from '../agent-session/turn-body.js'
 import { getTuiRoot } from '../agent-session/index.js'
-import type { ReasoningEffort } from '@loopcode/agent/config'
+import type { ReasoningEffort } from 'loopcode-agent/config'
 
 export function useTuiSession() {
   const ROOT = getTuiRoot()

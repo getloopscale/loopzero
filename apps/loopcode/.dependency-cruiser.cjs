@@ -2,7 +2,7 @@
  * B-010 — make the dependency direction enforceable, which the README already claimed it was.
  *
  * The claim rested on the `exports` map in each package.json. It does not hold: `tsconfig.json`
- * declares `@loopcode/agent/*` → `./packages/agent/src/*`, a wildcard that reaches straight past the
+ * declares `loopcode-agent/*` → `./packages/agent/src/*`, a wildcard that reaches straight past the
  * declared entries into any internal file. TypeScript resolves through the paths mapping, so nothing
  * in the build ever consulted `exports`.
  *

@@ -183,7 +183,7 @@ describe('doctor honours -c/--sandbox and applies -C once', () => {
 describe('doctor reports the wiring buildChatAgent publishes', () => {
   afterEach(() => {
     vi.restoreAllMocks()
-    vi.doUnmock('@loopcode/agent')
+    vi.doUnmock('loopcode-agent')
     vi.resetModules()
   })
 
@@ -250,9 +250,9 @@ describe('doctor reports the wiring buildChatAgent publishes', () => {
   )
 
   it('test_a_build_failure_is_a_failed_check_not_an_unhandled_rejection', async () => {
-    const actual = await vi.importActual<typeof import('@loopcode/agent')>('@loopcode/agent')
+    const actual = await vi.importActual<typeof import('loopcode-agent')>('loopcode-agent')
     vi.resetModules()
-    vi.doMock('@loopcode/agent', () => ({
+    vi.doMock('loopcode-agent', () => ({
       ...actual,
       buildChatAgent: () => Promise.reject(new Error('boom1894')),
     }))

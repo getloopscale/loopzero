@@ -14,7 +14,7 @@ import type { ExecSessions } from '../runtime/index.js'
 
 async function gcAcrossAllProjects(args: ExecSessions): Promise<void> {
   const { planAllProjectsOnDisk, runAllProjectsOnDisk, formatReport } =
-    await import('@loopcode/agent/session')
+    await import('loopcode-agent/session')
   let plan
   try {
     plan = await planAllProjectsOnDisk({
@@ -175,12 +175,12 @@ async function gcForCurrentProject(args: ExecSessions): Promise<void> {
 /**
  * B-074 — the five operations the TUI had and this surface did not.
  *
- * Every one is a call into `@loopcode/agent/session`, the SAME functions the TUI commands use. That
+ * Every one is a call into `loopcode-agent/session`, the SAME functions the TUI commands use. That
  * is the point of the item rather than a convenience: the two surfaces drifted because each grew
  * its own half, and a second implementation here would have re-created the divergence while
  * appearing to close it.
  */
-type SessionOps = typeof import('@loopcode/agent/session')
+type SessionOps = typeof import('loopcode-agent/session')
 type Say = (payload: Record<string, unknown>, human: string) => void
 
 async function printSessionList(json: boolean, ops: SessionOps): Promise<void> {
@@ -244,7 +244,7 @@ async function runTargeted(args: ExecSessions, ops: SessionOps, say: Say): Promi
 }
 
 async function sessionOperation(args: ExecSessions): Promise<void> {
-  const ops = await import('@loopcode/agent/session')
+  const ops = await import('loopcode-agent/session')
   const say: Say = (payload, human) => {
     if (args.json) process.stdout.write(`${JSON.stringify(payload)}\n`)
     else process.stderr.write(`${human}\n`)

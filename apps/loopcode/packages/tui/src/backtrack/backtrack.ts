@@ -8,7 +8,7 @@ import type { Dispatch, SetStateAction } from 'react'
 import {
   forkSessionBeforeUserTurn,
   readUserTurnPreviewsAsync,
-} from '@loopcode/agent/session'
+} from 'loopcode-agent/session'
 import { transcriptRootHint } from 'loopzero-agents/session'
 import { CLOSED_BACKTRACK } from 'loopzero-tui'
 

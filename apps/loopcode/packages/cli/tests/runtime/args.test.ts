@@ -230,7 +230,7 @@ describe('every declared flag is exercised, and every subcommand routes', () => 
  * B-074 — the CLI reaches the session operations the TUI already had.
  *
  * The audit measured a 5+1 asymmetry: the TUI could list, fork, archive, rename and delete; the CLI
- * could only `gc` and `resume`. Every operation already existed in `@loopcode/agent/session`, so
+ * could only `gc` and `resume`. Every operation already existed in `loopcode-agent/session`, so
  * these parse into dispatch over tested code — a second implementation is what would let the two
  * surfaces drift again.
  */

@@ -7,7 +7,7 @@ import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
 
 import type { ApprovalMode } from '../consent/index.js'
 import type { ContentPanel, ToastPayload } from '../screen-types.js'
-import { userAgentsMdPath } from '@loopcode/agent/context'
+import { userAgentsMdPath } from 'loopcode-agent/context'
 
 import { resolveMentions } from './mentions.js'
 import type {
@@ -20,8 +20,8 @@ import { THEME_RESOLUTION } from '../theme/theme.js'
 import { themeResolutionLine } from './theme-command.js'
 import { sessionThemeLabel } from '../theme/theme-session.js'
 import { keybindingsNotApplied } from '../terminal-io/use-tui-keyboard.js'
-import type { WiredCapabilities } from '@loopcode/agent'
-import { BASE_NAMES, agentsMdChain, loadRules, loadUserRules } from '@loopcode/agent/context'
+import type { WiredCapabilities } from 'loopcode-agent'
+import { BASE_NAMES, agentsMdChain, loadRules, loadUserRules } from 'loopcode-agent/context'
 
 /** Paths as the user reads them — relative to the directory the session is in. */
 const relative = (paths: readonly string[]): string =>

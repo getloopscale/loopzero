@@ -10,7 +10,7 @@
  * agent has been built yet" and "an agent was built and wired nothing" are different answers, and a
  * listing that showed the second for the first would be lying at exactly the moment a user opens it.
  */
-import type { WiredCapabilities } from '@loopcode/agent'
+import type { WiredCapabilities } from 'loopcode-agent'
 
 let lastWired: WiredCapabilities | undefined
 

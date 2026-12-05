@@ -1,5 +1,5 @@
 {
-  "name": "@loopcode/tui",
+  "name": "loopcode-tui",
   "exports": {
     "./main": "./src/main.tsx"
   },
@@ -8,8 +8,8 @@
   "type": "module",
   "description": "Surface 1 — the terminal UI.",
   "dependencies": {
-    "@loopcode/agent": "link:../agent",
-    "@loopcode/shared": "link:../shared",
+    "loopcode-agent": "link:../agent",
+    "loopcode-shared": "link:../shared",
     "loopzero-agents": "0.1.0",
     "loopzero-agents-pty": "0.1.0",
     "loopzero-sdk": "0.1.2",

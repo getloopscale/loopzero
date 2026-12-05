@@ -1,8 +1,8 @@
 import { useCallback, useRef } from 'react'
 
 import { useWorkspaceConsent, type ReviewableHook, type WorkspaceConsent } from 'loopzero-tui'
-import { resolveEffectiveConfig, resolveTrustPosture, trustDir } from '@loopcode/agent/config'
-import { approveHook, classifyHooks, parseHooks } from '@loopcode/agent/hooks'
+import { resolveEffectiveConfig, resolveTrustPosture, trustDir } from 'loopcode-agent/config'
+import { approveHook, classifyHooks, parseHooks } from 'loopcode-agent/hooks'
 
 import { computePendingHooks } from './hook-consent.js'
 import { workingDirectory } from '../working-directory.js'

@@ -4,7 +4,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { resolveEffectiveConfig as realResolve } from '@loopcode/agent/config'
+import { resolveEffectiveConfig as realResolve } from 'loopcode-agent/config'
 
 import { drainAll } from '../../src/terminal-io/index.js'
 import { configHealthNotice, fallbackConfigPosture } from '../../src/config-health.js'

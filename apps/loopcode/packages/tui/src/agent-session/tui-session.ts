@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os'
 import { fallbackConfigPosture } from '../config-health.js'
 import { randomUUID } from 'node:crypto'
 
-import { resolveEffectiveConfig, type ReasoningEffort } from '@loopcode/agent/config'
-import type { AttachedImage } from '@loopcode/agent/context'
+import { resolveEffectiveConfig, type ReasoningEffort } from 'loopcode-agent/config'
+import type { AttachedImage } from 'loopcode-agent/context'
 
 import { loadOrCreateSessionId, persistSessionId } from '../persistence/index.js'
 import { workingDirectory } from '../working-directory.js'

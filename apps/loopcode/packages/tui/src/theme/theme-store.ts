@@ -1,4 +1,4 @@
-import { homeStateDir } from '@loopcode/agent/config'
+import { homeStateDir } from 'loopcode-agent/config'
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'

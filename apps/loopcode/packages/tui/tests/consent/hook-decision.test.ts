@@ -14,12 +14,12 @@ const m = vi.hoisted(() => ({
   approved: new Set<string>(),
 }))
 
-vi.mock('@loopcode/agent/config', () => ({
+vi.mock('loopcode-agent/config', () => ({
   resolveEffectiveConfig: () => ({ hooks: [] }),
   resolveTrustPosture: () => ({ level: m.level }),
   trustDir: m.trustDir,
 }))
-vi.mock('@loopcode/agent/hooks', () => ({
+vi.mock('loopcode-agent/hooks', () => ({
   parseHooks: () => [],
   classifyHooks: () => m.hooks.filter((h) => !m.approved.has(h.fingerprint as string)),
   approveHook: m.approveHook,

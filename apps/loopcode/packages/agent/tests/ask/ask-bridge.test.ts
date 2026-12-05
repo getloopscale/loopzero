@@ -31,7 +31,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ConcurrentQuestionError } from 'loopzero-agents/ask'
 
 // The package entrypoint's own re-export, aliased so the assertion below reads as the identity
-// check it is: what `@loopcode/agent/ask` hands a consumer IS the framework's class.
+// check it is: what `loopcode-agent/ask` hands a consumer IS the framework's class.
 import { ConcurrentQuestionError as entrypointConcurrentQuestionError } from '../../src/ask/index.js'
 
 import {
@@ -168,7 +168,7 @@ describe('the concurrent-question error is reachable and readable', () => {
   })
 
   it('test_the_error_is_exported_from_the_package_entrypoint', () => {
-    // Surfaces import from `@loopcode/agent/ask`, never from the module directly. While the class
+    // Surfaces import from `loopcode-agent/ask`, never from the module directly. While the class
     // was absent from the entrypoint, no consumer could write `instanceof` against it — a typed
     // error nobody can catch by type is an untyped error with extra steps. It is the framework's
     // class now, which is what makes ONE class exist under that name in the process.

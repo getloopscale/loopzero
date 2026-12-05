@@ -37,7 +37,7 @@
  *
  * Making it safe therefore means rebuilding the composition root — which discards the live session,
  * transport and background shells — or threading a getter through each of the sites above AND
- * re-seeding the consent state, while `@loopcode/agent` still defaults several entry points to
+ * re-seeding the consent state, while `loopcode-agent` still defaults several entry points to
  * `process.cwd()` rather than to a passed directory (`session/session-ops.ts`, `session/gc`,
  * `hooks/hook-trust.ts`, `config/config.ts`). Until that is done, a `/cd` would move the path and
  * leave the posture behind, which is a security defect and not a rough edge. Relaunching in the

@@ -4,7 +4,7 @@
  * Two nested ternaries decided which surface owns the input row — four branches in `InputSlot`,
  * four more in `ConversationSlot` — and no test file existed for either. B-007 measured why:
  * inside a ternary the question "which surface wins?" is only answerable by MOUNTING, and mounting
- * the alternatives drags in `@loopcode/agent/config`, `/ask`, `/auth`, `@loopcode/shared/agent`
+ * the alternatives drags in `loopcode-agent/config`, `/ask`, `/auth`, `loopcode-shared/agent`
  * and `node:os`. So the cost of asking was high enough that nobody asked.
  *
  * `selectSurface` makes selection pure, so these ask from a plain state object. Exactly ONE test

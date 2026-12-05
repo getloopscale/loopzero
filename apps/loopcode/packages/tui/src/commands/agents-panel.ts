@@ -11,7 +11,7 @@
  * the session half from `sessionListLines`. A second formatter for a listing is how two screens
  * come to disagree about which session is the current one.
  */
-import { listSessions } from '@loopcode/agent/session'
+import { listSessions } from 'loopcode-agent/session'
 
 import type { ContentPanel, ToastPayload } from '../screen-types.js'
 import { workingDirectory } from '../working-directory.js'

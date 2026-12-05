@@ -39,7 +39,7 @@ probe "where is session persistence?".
 
 ## Consequences
 
-- Imports were re-anchored mechanically; `@loopcode/agent/chat` now points at
+- Imports were re-anchored mechanically; `loopcode-agent/chat` now points at
   `src/chat/chat.ts`, and `build:acp` at `src/chat/chat-acp.ts`.
 - Historical citations (CHANGELOG, BACKLOG, dated review records) keep the old paths — they
   quote where a file WAS when something was measured, per `rules/testing.md § 5`.

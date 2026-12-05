@@ -3,12 +3,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GoalTurnFailedError } from 'loopzero-agents/client'
 
 const runGoal = vi.fn()
-vi.mock('@loopcode/agent/goal', () => ({
+vi.mock('loopcode-agent/goal', () => ({
   GOAL_DEFAULTS: { maxTurns: 20, tokenBudget: 150_000 },
   routeGoalModel: () => 'm',
   runGoal: (...a: unknown[]) => runGoal(...a),
 }))
-vi.mock('@loopcode/agent/config', () => ({
+vi.mock('loopcode-agent/config', () => ({
   resolveEffectiveConfig: () => ({ sandbox_mode: 'x', goal_oracle: 'judge', model: 'm' }),
 }))
 

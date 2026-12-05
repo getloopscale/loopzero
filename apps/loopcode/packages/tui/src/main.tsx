@@ -10,12 +10,12 @@ import { App } from './App.js'
 
 import { setDiagnosticsSink } from 'loopzero-agents'
 
-import { installDiagnosticSink } from '@loopcode/shared/diagnostic-sink'
+import { installDiagnosticSink } from 'loopcode-shared/diagnostic-sink'
 import { setWorkingDirectory, workingDirectory } from './working-directory.js'
-import { guardedSweepStart } from '@loopcode/agent/session'
-import { bootstrapSurface } from '@loopcode/agent/bootstrap'
+import { guardedSweepStart } from 'loopcode-agent/session'
+import { bootstrapSurface } from 'loopcode-agent/bootstrap'
 import { recordProjectEnv } from './agent-session/credential-helpers.js'
-import { resolveEffectiveConfig } from '@loopcode/agent/config'
+import { resolveEffectiveConfig } from 'loopcode-agent/config'
 
 installDiagnosticSink(setDiagnosticsSink)
 

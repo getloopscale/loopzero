@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 const gate = vi.hoisted(() => ({ release: undefined as undefined | (() => void) }))
 
-vi.mock('@loopcode/agent/session', async (orig) => ({
+vi.mock('loopcode-agent/session', async (orig) => ({
   ...(await orig<object>()),
   forkSession: (_from: string, to: string) =>
     new Promise((resolve) => {

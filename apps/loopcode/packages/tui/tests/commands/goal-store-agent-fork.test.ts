@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@loopcode/agent/goal', () => ({
+vi.mock('loopcode-agent/goal', () => ({
   GOAL_DEFAULTS: { maxTurns: 20, tokenBudget: 150_000 },
   routeGoalModel: () => 'm',
   runGoal: async (agent: { send(p: string): Promise<unknown> }) => {
@@ -8,7 +8,7 @@ vi.mock('@loopcode/agent/goal', () => ({
     return { status: 'completed', turnsUsed: 1, tokensUsed: 0 }
   },
 }))
-vi.mock('@loopcode/agent/config', () => ({
+vi.mock('loopcode-agent/config', () => ({
   resolveEffectiveConfig: () => ({ sandbox_mode: 'x', goal_oracle: 'judge', model: 'm' }),
 }))
 

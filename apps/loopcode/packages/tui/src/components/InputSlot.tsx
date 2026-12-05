@@ -10,7 +10,7 @@ import {
 
 import { formatApproval } from '../formatting/index.js'
 import type { ApprovalMode } from '../consent/index.js'
-import type { ReasoningEffort } from '@loopcode/agent/config'
+import type { ReasoningEffort } from 'loopcode-agent/config'
 import type { Mode, ToastPayload } from '../screen-types.js'
 import { TrustGate, HooksGate } from './ConsentGates.js'
 import { ConversationSlot } from './ConversationSlot.js'

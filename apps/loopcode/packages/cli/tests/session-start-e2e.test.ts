@@ -9,7 +9,7 @@ import { mkdirSync, mkdtempSync, existsSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { approveHook, parseHooks } from '@loopcode/agent/hooks'
+import { approveHook, parseHooks } from 'loopcode-agent/hooks'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { fireSessionStart } from '../src/runtime/session-start.js'

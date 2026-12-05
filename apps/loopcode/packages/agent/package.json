@@ -1,5 +1,5 @@
 {
-  "name": "@loopcode/agent",
+  "name": "loopcode-agent",
   "version": "0.1.33",
   "private": true,
   "type": "module",
@@ -19,7 +19,7 @@
     "./session": "./src/session/index.ts"
   },
   "dependencies": {
-    "@loopcode/shared": "workspace:*",
+    "loopcode-shared": "workspace:*",
     "loopzero-agents": "workspace:*",
     "loopzero-agents-pty": "workspace:*",
     "smol-toml": "^1.7.0",

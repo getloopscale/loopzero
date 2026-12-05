@@ -2,14 +2,14 @@ import { resolveSandboxPosture } from 'loopzero-agents/sandbox'
 
 import type { CliOverrides } from './runtime/index.js'
 
-import { buildChatAgent } from '@loopcode/agent'
+import { buildChatAgent } from 'loopcode-agent'
 import {
   trustStorePath,
   resolveEffectiveConfig,
   resolveHeadlessApproval,
   resolveTrustPosture,
   type EffectiveConfig,
-} from '@loopcode/agent/config'
+} from 'loopcode-agent/config'
 
 /**
  * CLI-09 — the one place `run` and `goal` derive cwd, env, trust store, posture and config.

@@ -107,11 +107,11 @@ describe('the two holes measured 2026-09-03', () => {
 
 describe('citedSubpaths', () => {
   it('test_it_finds_a_backticked_workspace_package_subpath', () => {
-    // The finding, as an assertion. `@loopcode/shared/shutdown` is advertised by README.md:40 and
+    // The finding, as an assertion. `loopcode-shared/shutdown` is advertised by README.md:40 and
     // resolves to nothing: the module was deleted in favour of the framework's and the row that
     // advertises it never moved. A contributor who follows the README gets an unresolved specifier.
-    expect(citedSubpaths('reached as `@loopcode/shared/shutdown`, `/agent`')).toEqual([
-      ['@loopcode/shared', './shutdown'],
+    expect(citedSubpaths('reached as `loopcode-shared/shutdown`, `/agent`')).toEqual([
+      ['loopcode-shared', './shutdown'],
     ])
   })
 
@@ -120,7 +120,7 @@ describe('citedSubpaths', () => {
     // resolved foreign scopes would report every `loopzero-agents/persistence` in the docs as
     // dangling, because those packages are not in this workspace and their exports are not ours
     // to check.
-    expect(citedSubpaths('`@loopcode/tui` and `loopzero-agents/persistence` and `npm test`')).toEqual(
+    expect(citedSubpaths('`loopcode-tui` and `loopzero-agents/persistence` and `npm test`')).toEqual(
       [],
     )
   })
@@ -128,22 +128,22 @@ describe('citedSubpaths', () => {
 
 describe('danglingSubpaths', () => {
   const exportsOf = (pkg) =>
-    pkg === '@loopcode/shared' ? { './agent': 'x', './diagnostic-sink': 'x' } : undefined
+    pkg === 'loopcode-shared' ? { './agent': 'x', './diagnostic-sink': 'x' } : undefined
 
   it('test_a_subpath_absent_from_the_exports_map_is_dangling', () => {
-    expect(danglingSubpaths([['@loopcode/shared', './shutdown']], { exportsOf })).toEqual([
-      '@loopcode/shared/shutdown',
+    expect(danglingSubpaths([['loopcode-shared', './shutdown']], { exportsOf })).toEqual([
+      'loopcode-shared/shutdown',
     ])
   })
 
   it('test_a_declared_subpath_is_not_dangling', () => {
     // Anti-vacuity: a checker that flagged every subpath would satisfy the case above.
-    expect(danglingSubpaths([['@loopcode/shared', './agent']], { exportsOf })).toEqual([])
+    expect(danglingSubpaths([['loopcode-shared', './agent']], { exportsOf })).toEqual([])
   })
 
   it('test_a_package_with_no_manifest_is_not_reported', () => {
     // Absence of a manifest is not evidence of a missing export — it means this is not a workspace
     // package, and asserting anything about its surface would be a claim nobody measured.
-    expect(danglingSubpaths([['@loopcode/ghost', './thing']], { exportsOf })).toEqual([])
+    expect(danglingSubpaths([['loopcode-ghost', './thing']], { exportsOf })).toEqual([])
   })
 })

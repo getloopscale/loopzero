@@ -88,7 +88,7 @@ describe('the bootstrap does not hide inside the import block', () => {
 
 describe('the CLI runs the shared bootstrap', () => {
   it('test_main_imports_and_calls_bootstrapSurface', () => {
-    expect(SOURCE).toMatch(/import \{ bootstrapSurface \} from '@loopcode\/agent\/bootstrap'/)
+    expect(SOURCE).toMatch(/import \{ bootstrapSurface \} from 'loopcode-agent\/bootstrap'/)
     expect(SOURCE).toMatch(/bootstrapSurface\(\{/)
   })
 })

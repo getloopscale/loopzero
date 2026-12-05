@@ -1,4 +1,4 @@
-import { readThreadMessages } from '@loopcode/agent/session'
+import { readThreadMessages } from 'loopcode-agent/session'
 import { useEffect, useState } from 'react'
 
 import type { UIMessageLike } from 'loopzero-tui'

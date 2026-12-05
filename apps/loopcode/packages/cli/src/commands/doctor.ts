@@ -14,12 +14,12 @@ import { credentialState, type Check } from 'loopzero-agents/doctor'
 import { homedir } from 'node:os'
 import { existsSync, readFileSync } from 'node:fs'
 
-import { MissingCredentialError, resolveCredential } from '@loopcode/agent/auth'
+import { MissingCredentialError, resolveCredential } from 'loopcode-agent/auth'
 
-// From the package entry, not `@loopcode/agent/doctor`: that subpath is NOT in the package's
-// `exports` map, and `tsconfig.json` maps `@loopcode/agent/*` straight onto `src/*` — so TypeScript
+// From the package entry, not `loopcode-agent/doctor`: that subpath is NOT in the package's
+// `exports` map, and `tsconfig.json` maps `loopcode-agent/*` straight onto `src/*` — so TypeScript
 // resolves it happily and the bundle would fail at runtime. README.md names this exact trap.
-import type { CredentialState } from '@loopcode/agent'
+import type { CredentialState } from 'loopcode-agent'
 
 /**
  * The state of the credential a turn will actually use (#938).
@@ -60,7 +60,7 @@ export async function resolveDoctorTarget(opts: {
   userDir?: string
   env?: Record<string, string | undefined>
 }) {
-  const { resolveEffectiveConfig, resolveTrustPosture } = await import('@loopcode/agent/config')
+  const { resolveEffectiveConfig, resolveTrustPosture } = await import('loopcode-agent/config')
   const cwd = process.cwd()
   const cfg = resolveEffectiveConfig({
     cwd,
@@ -73,9 +73,9 @@ export async function resolveDoctorTarget(opts: {
 
 /** Builds the agent for real; returns a failed check if the build throws. */
 async function buildFailureOf(
-  agent: typeof import('@loopcode/agent'),
+  agent: typeof import('loopcode-agent'),
   cwd: string,
-  onWired: (w: ReturnType<typeof import('@loopcode/agent').wiredCapabilities>) => void,
+  onWired: (w: ReturnType<typeof import('loopcode-agent').wiredCapabilities>) => void,
 ): Promise<{ name: string; status: 'fail'; detail: string }[]> {
   try {
     await agent.buildChatAgent({ cwd, surface: 'headless', onWired })
@@ -91,10 +91,10 @@ export async function doctorCommand(opts: {
   cd?: string
   overrides?: string[]
 }): Promise<void> {
-  const agent = await import('@loopcode/agent')
-  const { authFilePath, strayCredentialFiles } = await import('@loopcode/agent/auth')
-  const { skillsOnDisk, outputStyleResolves, foreignHookRefusals } = await import('@loopcode/agent')
-  const { settingsReport } = await import('@loopcode/agent/config')
+  const agent = await import('loopcode-agent')
+  const { authFilePath, strayCredentialFiles } = await import('loopcode-agent/auth')
+  const { skillsOnDisk, outputStyleResolves, foreignHookRefusals } = await import('loopcode-agent')
+  const { settingsReport } = await import('loopcode-agent/config')
   const { cwd, cfg, posture } = await resolveDoctorTarget(opts)
 
   // Built for real, so the wiring reported is the wiring an actual turn would get. A cheaper
@@ -114,7 +114,7 @@ export async function doctorCommand(opts: {
 
   const skills = readSkillsOnDisk(skillsOnDisk, cwd, cfg.skills)
 
-  const { AGENT } = await import('@loopcode/shared/agent')
+  const { AGENT } = await import('loopcode-shared/agent')
   const checks = agent.collectChecks({
     cwd,
     // #128 — the one fact every bug report asks for, from the literal `agent.test.ts` holds against

@@ -11,7 +11,7 @@ import { sinkRetryEvent } from './retry-record-holder.js'
  * Named rather than inline because the FAN-OUT is the part that can break silently. Both records are
  * covered; the two statements that feed them lived inside a generator inside a class at 0% coverage,
  * and dropping either one leaves every test green while its panel reports nothing forever. The CLI
- * had the same linkage untested — see `@loopcode/shared/turn-failure-reporting` — and a guarantee
+ * had the same linkage untested — see `loopcode-shared/turn-failure-reporting` — and a guarantee
  * that holds on one of two surfaces is not a guarantee.
  */
 export function runEventSink(event: Parameters<typeof sinkRetryEvent>[0]): void {

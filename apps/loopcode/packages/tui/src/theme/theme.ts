@@ -1,5 +1,5 @@
 import type { LoopZeroThemeOverride, LoopZeroThemeProp } from 'loopzero-tui'
-import { AGENT } from '@loopcode/shared/agent'
+import { AGENT } from 'loopcode-shared/agent'
 import { resolveThemeBase, THEME_BASES, type ThemeBase } from './theme-base.js'
 import { storedThemeBase } from './theme-store.js'
 

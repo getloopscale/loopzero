@@ -1,4 +1,4 @@
-import { AGENT } from '@loopcode/shared/agent'
+import { AGENT } from 'loopcode-shared/agent'
 
 /**
  * What the transcript area says when it opens.

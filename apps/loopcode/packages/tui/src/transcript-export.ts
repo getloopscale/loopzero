@@ -11,7 +11,7 @@
  * was rejected, `/export` reported an empty conversation, and the unit tests passed because they
  * were built from the same wrong assumption. Live validation is what caught it.
  */
-import { AGENT } from '@loopcode/shared/agent'
+import { AGENT } from 'loopcode-shared/agent'
 import {
   agentEventsToMarkdown,
   lastAssistantText as frameworkLastAssistantText,

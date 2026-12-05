@@ -18,7 +18,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { primeBacktrack } from '../../src/backtrack/backtrack.js'
 
-vi.mock('@loopcode/agent/session', () => ({
+vi.mock('loopcode-agent/session', () => ({
   readUserTurnPreviewsAsync: () => Promise.resolve(['first turn', 'second turn', 'third turn']),
   forkSessionBeforeUserTurn: () => undefined,
 }))

@@ -1,5 +1,5 @@
-import type { ReasoningEffort } from '@loopcode/agent/config'
-import type { AttachedImage } from '@loopcode/agent/context'
+import type { ReasoningEffort } from 'loopcode-agent/config'
+import type { AttachedImage } from 'loopcode-agent/context'
 
 import type { TurnBody } from './chat-transport.js'
 

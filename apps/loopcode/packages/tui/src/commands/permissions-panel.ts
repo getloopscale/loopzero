@@ -12,7 +12,7 @@
  * either duplicate that guard or quietly bypass it.
  */
 import { APPROVAL_MODES } from 'loopzero-agents/bridge'
-import { SANDBOX_MODES } from '@loopcode/agent/config'
+import { SANDBOX_MODES } from 'loopcode-agent/config'
 
 import type { ApprovalMode } from '../consent/index.js'
 import type { ContentPanel } from '../screen-types.js'

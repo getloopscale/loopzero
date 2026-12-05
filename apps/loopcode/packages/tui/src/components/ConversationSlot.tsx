@@ -9,8 +9,8 @@ import {
   selectSurface,
 } from 'loopzero-tui'
 
-import { abandonQuestion, answerQuestion } from '@loopcode/agent/ask'
-import { login } from '@loopcode/agent/auth'
+import { abandonQuestion, answerQuestion } from 'loopcode-agent/ask'
+import { login } from 'loopcode-agent/auth'
 import { commandPalette } from '../commands/index.js'
 import { submittableSecret } from './secret-buffer.js'
 import { PLACEHOLDER } from '../theme/theme.js'

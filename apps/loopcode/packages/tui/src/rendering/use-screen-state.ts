@@ -2,7 +2,7 @@ import { useState, type Dispatch, type SetStateAction } from 'react'
 
 import type { Mode, ContentPanel, ToastPayload } from '../screen-types.js'
 
-import { resolveEffectiveConfig } from '@loopcode/agent/config'
+import { resolveEffectiveConfig } from 'loopcode-agent/config'
 
 import { configHealthNotice } from '../config-health.js'
 import { workingDirectory } from '../working-directory.js'

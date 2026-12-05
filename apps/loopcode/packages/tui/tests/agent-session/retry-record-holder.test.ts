@@ -2,7 +2,7 @@
  * The TUI's holder for B-130, and the property that makes it worth having a holder at all: the count
  * belongs to ONE turn.
  *
- * Mirrors `mcp-failure-record.test.ts` — the mechanism is tested in `@loopcode/shared`; what is
+ * Mirrors `mcp-failure-record.test.ts` — the mechanism is tested in `loopcode-shared`; what is
  * tested here is the lifetime decision this file makes.
  */
 import { beforeEach, describe, expect, it } from 'vitest'

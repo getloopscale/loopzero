@@ -2,15 +2,15 @@ import { homedir } from 'node:os'
 
 import { Agent } from 'loopzero-agents'
 
-import { resolveCredentialForModel } from '@loopcode/agent/auth'
-import { resolveEffectiveConfig } from '@loopcode/agent/config'
+import { resolveCredentialForModel } from 'loopcode-agent/auth'
+import { resolveEffectiveConfig } from 'loopcode-agent/config'
 import { createShutdown, DEFAULT_WATCHDOG_MS } from 'loopzero-agents/commands'
 import type { Shutdown } from 'loopzero-agents/commands'
-import { createReviewAgent } from '@loopcode/agent/review'
-import { runReview } from '@loopcode/agent/review'
+import { createReviewAgent } from 'loopcode-agent/review'
+import { runReview } from 'loopcode-agent/review'
 import type { ToastPayload } from '../screen-types.js'
 import { workingDirectory } from '../working-directory.js'
-import { createGitRunner } from '@loopcode/shared/git-runner'
+import { createGitRunner } from 'loopcode-shared/git-runner'
 
 export interface ReviewCommandDeps {
   setReviewResult: (r: string | null) => void
@@ -59,8 +59,8 @@ function reviewShutdown(setToast: ReviewCommandDeps['setToast']): {
 }
 
 async function hookChain(hooks: ReturnType<typeof resolveEffectiveConfig>['hooks']) {
-  const { parseHooks, buildHookHandlers, loadApprovedHooks } = await import('@loopcode/agent/hooks')
-  const { resolveTrustPosture } = await import('@loopcode/agent/config')
+  const { parseHooks, buildHookHandlers, loadApprovedHooks } = await import('loopcode-agent/hooks')
+  const { resolveTrustPosture } = await import('loopcode-agent/config')
   return buildHookHandlers(parseHooks(hooks), {
     trusted: resolveTrustPosture(workingDirectory()).allows.hooks,
     approved: new Set([...loadApprovedHooks(workingDirectory()).keys()]),

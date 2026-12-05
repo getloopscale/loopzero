@@ -14,7 +14,7 @@ packages/
 The direction of dependency is the whole design: `tui` and `cli` consume `agent`, `agent` never
 consumes a surface, and the two surfaces never consume each other. The layout makes that visible;
 `npm run depcruise` enforces it — the `exports` map alone does not, because `tsconfig.json` maps
-`@loopcode/agent/*` straight onto `packages/agent/src/*` and TypeScript resolves through that
+`loopcode-agent/*` straight onto `packages/agent/src/*` and TypeScript resolves through that
 mapping without ever consulting `exports`.
 
 ## Running it
@@ -59,10 +59,10 @@ node dist/loopcode.mjs sessions gc
 
 | Package            | What it is                                                                                                                                          | Reached as                                                 |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `@loopcode/agent`  | The composition of the SDK with this product's policy. Not a library of agents — the SDK is `loopzero-agents`; this is what decides how it behaves. | `@loopcode/agent/config`, `/auth`, `/session`, `/hooks`, … |
-| `@loopcode/shared` | The agent seam, the diagnostic sink, and how a failed turn is reported. Shutdown is NOT here — the local copy was deleted in favour of the framework's. | `@loopcode/shared/agent`, `/diagnostic-sink`, `/turn-failure-reporting`, … |
-| `@loopcode/tui`    | Ink + React. Owns nothing about the agent beyond driving it.                                                                                        | `npm run dev`                                              |
-| `@loopcode/cli`    | Headless. Seven modes: `run`, `resume`, `review`, `goal`, `sessions gc`, `doctor` (prints the RESOLVED state for a support session; exits non-zero on a failure, never prints a credential), `migrate-config` (converts a leftover `config.toml` into `settings.json`; runs before configuration is resolved, so it stays reachable when the loader refuses to start), `version` (`--version`/`-v` — prints the build and exits 0, before anything is set up, because a version that needs a working configuration is useless in the bug report that needs it most).                                                                             | `npm run exec`                                             |
+| `loopcode-agent`  | The composition of the SDK with this product's policy. Not a library of agents — the SDK is `loopzero-agents`; this is what decides how it behaves. | `loopcode-agent/config`, `/auth`, `/session`, `/hooks`, … |
+| `loopcode-shared` | The agent seam, the diagnostic sink, and how a failed turn is reported. Shutdown is NOT here — the local copy was deleted in favour of the framework's. | `loopcode-shared/agent`, `/diagnostic-sink`, `/turn-failure-reporting`, … |
+| `loopcode-tui`    | Ink + React. Owns nothing about the agent beyond driving it.                                                                                        | `npm run dev`                                              |
+| `loopcode-cli`    | Headless. Seven modes: `run`, `resume`, `review`, `goal`, `sessions gc`, `doctor` (prints the RESOLVED state for a support session; exits non-zero on a failure, never prints a credential), `migrate-config` (converts a leftover `config.toml` into `settings.json`; runs before configuration is resolved, so it stays reachable when the loader refuses to start), `version` (`--version`/`-v` — prints the build and exits 0, before anything is set up, because a version that needs a working configuration is useless in the bug report that needs it most).                                                                             | `npm run exec`                                             |
 
 ## Where configuration lives
 

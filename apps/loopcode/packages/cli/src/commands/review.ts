@@ -1,6 +1,6 @@
 import process from 'node:process'
 import { exitAfterDrain } from 'loopzero-agents/commands'
-import { createGitRunner } from '@loopcode/shared/git-runner'
+import { createGitRunner } from 'loopcode-shared/git-runner'
 import type { ExecReview } from '../runtime/index.js'
 import type { Shutdown } from 'loopzero-agents/commands'
 
@@ -15,14 +15,14 @@ export async function reviewCommand(args: ExecReview, shutdown: Shutdown): Promi
     return
   }
 
-  const { runReview } = await import('@loopcode/agent/review')
-  const { createReviewAgent } = await import('@loopcode/agent/review')
-  const { resolveCredentialForModel } = await import('@loopcode/agent/auth')
-  const { resolveEffectiveConfig } = await import('@loopcode/agent/config')
+  const { runReview } = await import('loopcode-agent/review')
+  const { createReviewAgent } = await import('loopcode-agent/review')
+  const { resolveCredentialForModel } = await import('loopcode-agent/auth')
+  const { resolveEffectiveConfig } = await import('loopcode-agent/config')
   const { homedir } = await import('node:os')
   const execCfg = resolveEffectiveConfig({ cwd: process.cwd(), cli: args.overrides })
-  const { parseHooks, buildHookHandlers, loadApprovedHooks } = await import('@loopcode/agent/hooks')
-  const { resolveTrustPosture } = await import('@loopcode/agent/config')
+  const { parseHooks, buildHookHandlers, loadApprovedHooks } = await import('loopcode-agent/hooks')
+  const { resolveTrustPosture } = await import('loopcode-agent/config')
   const hookSpecs = parseHooks(execCfg.hooks)
   const surfaceHooks = buildHookHandlers(hookSpecs, {
     trusted: resolveTrustPosture(process.cwd()).allows.hooks,

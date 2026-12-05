@@ -13,7 +13,7 @@ vi.mock('node:os', async (orig) => {
   const real = await orig<typeof import('node:os')>()
   return { ...real, homedir: () => state.home }
 })
-vi.mock('@loopcode/agent/session', () => ({
+vi.mock('loopcode-agent/session', () => ({
   readUserTurnPreviewsAsync: () => Promise.resolve([]),
   forkSessionBeforeUserTurn: () => undefined,
   listSessions: () => Promise.resolve([]),

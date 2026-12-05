@@ -5,8 +5,8 @@
  * the disk, and only one was editable: the other was a label in the footer. A user who realised
  * mid-session that the posture was wrong had to quit and relaunch.
  */
-import { SANDBOX_MODES } from '@loopcode/agent/config'
-import type { SandboxMode } from '@loopcode/agent/config'
+import { SANDBOX_MODES } from 'loopcode-agent/config'
+import type { SandboxMode } from 'loopcode-agent/config'
 
 /** Least to most permissive. The order IS the confirmation rule, so it lives with the values. */
 const PERMISSIVENESS: readonly SandboxMode[] = [

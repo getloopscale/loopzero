@@ -17,7 +17,7 @@ import { render } from 'ink-testing-library'
 import { describe, expect, it } from 'vitest'
 
 import { Banner, fittedCwd } from '../../src/components/Banner.js'
-import { AGENT } from '@loopcode/shared/agent'
+import { AGENT } from 'loopcode-shared/agent'
 import { BANNER_TIPS, centred, LOGO, LOGO_COLUMNS, WIDE_COLS } from '../../src/theme/theme.js'
 
 /**

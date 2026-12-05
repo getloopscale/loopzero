@@ -6,18 +6,18 @@ import { recordWiring } from './wiring-record.js'
 
 import { InProcessTransport } from 'loopzero-agents/client'
 import { streamAgentTurnInProcess } from 'loopzero-agents'
-import { diagnosticsEnabled } from '@loopcode/shared/diagnostic-sink'
-import { turnErrorText } from '@loopcode/shared/turn-error'
+import { diagnosticsEnabled } from 'loopcode-shared/diagnostic-sink'
+import { turnErrorText } from 'loopcode-shared/turn-error'
 
-import { buildChatAgent } from '@loopcode/agent'
-import { resolveEffectiveConfig, type ReasoningEffort } from '@loopcode/agent/config'
+import { buildChatAgent } from 'loopcode-agent'
+import { resolveEffectiveConfig, type ReasoningEffort } from 'loopcode-agent/config'
 import {
   resolveCredentialForModel,
   routeToCredential,
   type ResolvedCredential,
-} from '@loopcode/agent/auth'
-import type { AttachedImage } from '@loopcode/agent/context'
-import type { SessionPtyOwner } from '@loopcode/agent/pty'
+} from 'loopcode-agent/auth'
+import type { AttachedImage } from 'loopcode-agent/context'
+import type { SessionPtyOwner } from 'loopcode-agent/pty'
 import { workingDirectory } from '../working-directory.js'
 /** What `useAgent().send(input)` carries for one turn; the runner reads it from `input.body`. */
 export interface TurnBody {
@@ -93,7 +93,7 @@ export function createChatTransport(deps: ChatTransportDeps): InProcessTransport
             sessionId: deps.getSessionId(),
             // Without this the framework masks every failure to "An error occurred." — the right
             // default for a public HTTP endpoint and the wrong one here, where the caller IS the
-            // operator. Same policy as the CLI, from `@loopcode/shared/turn-error`, so the two
+            // operator. Same policy as the CLI, from `loopcode-shared/turn-error`, so the two
             // surfaces cannot describe the same failure differently.
             onError: (error) =>
               turnErrorText(error, {

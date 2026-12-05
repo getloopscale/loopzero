@@ -1,4 +1,4 @@
-import { FOREIGN_SURFACES } from '@loopcode/agent'
+import { FOREIGN_SURFACES } from 'loopcode-agent'
 import {
   loadCustomCommands as loadInFramework,
   frontmatterValue,

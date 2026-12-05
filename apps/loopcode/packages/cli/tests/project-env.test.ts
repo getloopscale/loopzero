@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { bootstrapSurface } from '@loopcode/agent/bootstrap'
+import { bootstrapSurface } from 'loopcode-agent/bootstrap'
 import { afterEach, expect, it } from 'vitest'
 
 const dirs: string[] = []

@@ -27,7 +27,7 @@ vi.mock('loopzero-agents', async (importOriginal) => ({
   toAgentFactory,
   setDiagnosticsSink: vi.fn(),
 }))
-vi.mock('@loopcode/shared/diagnostic-sink', () => ({ installDiagnosticSink: vi.fn() }))
+vi.mock('loopcode-shared/diagnostic-sink', () => ({ installDiagnosticSink: vi.fn() }))
 vi.mock('../../src/auth/index.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../src/auth/index.js')>()),
   resolveFreshCredential,

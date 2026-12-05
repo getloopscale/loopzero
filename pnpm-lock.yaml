@@ -643,7 +643,7 @@ importers:
 
   apps/loopcode/packages/agent:
     dependencies:
-      '@loopcode/shared':
+      loopcode-shared:
         specifier: workspace:*
         version: link:../shared
       loopzero-agents:
@@ -664,13 +664,13 @@ importers:
 
   apps/loopcode/packages/cli:
     dependencies:
-      '@loopcode/agent':
+      loopcode-agent:
         specifier: workspace:*
         version: link:../agent
-      '@loopcode/shared':
+      loopcode-shared:
         specifier: workspace:*
         version: link:../shared
-      '@loopcode/tui':
+      loopcode-tui:
         specifier: workspace:*
         version: link:../tui
       loopzero-agents:
@@ -688,15 +688,15 @@ importers:
 
   apps/loopcode/packages/tui:
     dependencies:
-      '@loopcode/agent':
-        specifier: workspace:*
-        version: link:../agent
-      '@loopcode/shared':
-        specifier: workspace:*
-        version: link:../shared
       ink:
         specifier: ^7.1.0
         version: 7.1.1(@types/react@19.2.17)(react@19.2.7)
+      loopcode-agent:
+        specifier: workspace:*
+        version: link:../agent
+      loopcode-shared:
+        specifier: workspace:*
+        version: link:../shared
       loopzero-agents:
         specifier: workspace:*
         version: link:../../../../packages/agents

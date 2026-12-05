@@ -5,10 +5,10 @@ import { HookReviewPrompt, WorkspaceTrustPrompt } from 'loopzero-tui'
 import { APPROVAL_KEY_HINT } from '../formatting/index.js'
 
 import type { ApprovalMode } from '../consent/index.js'
-import type { ReasoningEffort } from '@loopcode/agent/config'
+import type { ReasoningEffort } from 'loopcode-agent/config'
 import type { ToastPayload } from '../screen-types.js'
 import type { Dispatch, SetStateAction } from 'react'
-import { AGENT } from '@loopcode/shared/agent'
+import { AGENT } from 'loopcode-shared/agent'
 import { workingDirectory } from '../working-directory.js'
 
 type Consent = ReturnType<typeof import('../consent/index.js').useConsent>

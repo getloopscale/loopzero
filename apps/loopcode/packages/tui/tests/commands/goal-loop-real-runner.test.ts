@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 
 // The real GoalRunner drives the real adapter; only the judge (a network call) is stubbed.
-vi.mock('@loopcode/agent/goal', async (orig) => {
-  const actual = await orig<typeof import('@loopcode/agent/goal')>()
+vi.mock('loopcode-agent/goal', async (orig) => {
+  const actual = await orig<typeof import('loopcode-agent/goal')>()
   return {
     ...actual,
     runGoal: (a: never, g: string, o: never, d: Record<string, unknown>) =>
@@ -12,8 +12,8 @@ vi.mock('@loopcode/agent/goal', async (orig) => {
       } as never),
   }
 })
-vi.mock('@loopcode/agent/config', async (orig) => ({
-  ...(await orig<typeof import('@loopcode/agent/config')>()),
+vi.mock('loopcode-agent/config', async (orig) => ({
+  ...(await orig<typeof import('loopcode-agent/config')>()),
   resolveEffectiveConfig: () => ({ sandbox_mode: 'x', goal_oracle: 'judge', model: 'm' }),
 }))
 

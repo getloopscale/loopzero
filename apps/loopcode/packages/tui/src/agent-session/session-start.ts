@@ -6,7 +6,7 @@
  * differently — the TUI through its single seam (B-057), the CLI through `process.cwd()` — and a
  * shared function would have to take the directory as an argument, which is the whole content of
  * this file. What is NOT duplicated is the decision about which gates apply: that lives in
- * `sessionStartSpecs` in `@loopcode/agent/hooks`, where neither surface can forget it.
+ * `sessionStartSpecs` in `loopcode-agent/hooks`, where neither surface can forget it.
  *
  * Never throws and never blocks the frame: a hook failing must not refuse a session the operator
  * just asked for.
@@ -25,7 +25,7 @@
  */
 import process from 'node:process'
 
-import { resolveEffectiveConfig, resolveTrustPosture } from '@loopcode/agent/config'
+import { resolveEffectiveConfig, resolveTrustPosture } from 'loopcode-agent/config'
 // This product's `hookFingerprint`, not the framework's — ours converts `timeout_ms` to the
 // `timeoutMs` the framework's identity requires, and the store is keyed by ours.
 import {
@@ -33,7 +33,7 @@ import {
   loadApprovedHooks,
   runSessionStartHooks,
   sessionStartSpecs,
-} from '@loopcode/agent/hooks'
+} from 'loopcode-agent/hooks'
 
 import { fireAndForget } from '../persistence/fire-and-forget.js'
 

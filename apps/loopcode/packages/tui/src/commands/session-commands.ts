@@ -1,6 +1,6 @@
 import { compactReport } from './compact-report.js'
 import { listMemoryFacts, removeMemoryFact } from 'loopzero-sdk'
-import { memoryEnabledForSession, setMemoryEnabledForSession } from '@loopcode/agent'
+import { memoryEnabledForSession, setMemoryEnabledForSession } from 'loopcode-agent'
 import { planResume } from './resume-command.js'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -13,9 +13,9 @@ import {
   compactSession,
   listSessions,
   renameSession,
-} from '@loopcode/agent/session'
-import { resolveTrustPosture } from '@loopcode/agent/config'
-import { logout, methodsFor, oauthDeviceLogin, knownProviders } from '@loopcode/agent/auth'
+} from 'loopcode-agent/session'
+import { resolveTrustPosture } from 'loopcode-agent/config'
+import { logout, methodsFor, oauthDeviceLogin, knownProviders } from 'loopcode-agent/auth'
 import type { AuthMethod } from 'loopzero-agents/auth'
 import { transcriptRootHint } from 'loopzero-agents/session'
 import type { ForkResult } from '../persistence/fork-session.js'

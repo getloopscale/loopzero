@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { ResolvedCredential } from '@loopcode/agent/auth'
+import type { ResolvedCredential } from 'loopcode-agent/auth'
 
 let next: ResolvedCredential | Error
 
-vi.mock('@loopcode/agent/auth', async (orig) => ({
-  ...(await orig<typeof import('@loopcode/agent/auth')>()),
+vi.mock('loopcode-agent/auth', async (orig) => ({
+  ...(await orig<typeof import('loopcode-agent/auth')>()),
   resolveCredential: () => {
     if (next instanceof Error) throw next
     return next

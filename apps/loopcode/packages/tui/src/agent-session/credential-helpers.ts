@@ -1,7 +1,7 @@
 import { homedir } from 'node:os'
 
-import { describeSource } from '@loopcode/agent/auth'
-import { resolveCredential, type ResolvedCredential } from '@loopcode/agent/auth'
+import { describeSource } from 'loopcode-agent/auth'
+import { resolveCredential, type ResolvedCredential } from 'loopcode-agent/auth'
 import type { ProjectEnvRecord } from 'loopzero-agents/config'
 
 let projectEnv: ProjectEnvRecord | undefined

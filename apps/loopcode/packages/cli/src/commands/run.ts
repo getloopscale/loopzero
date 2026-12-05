@@ -1,5 +1,5 @@
 import process from 'node:process'
-import { createGitRunner } from '@loopcode/shared/git-runner'
+import { createGitRunner } from 'loopcode-shared/git-runner'
 
 import {
   createHumanProcessor,
@@ -23,11 +23,11 @@ import type { ExecFinish, ExecRun } from '../runtime/index.js'
 import type { Shutdown } from 'loopzero-agents/commands'
 import { resolveSession } from '../runtime/index.js'
 import { fireSessionStart } from '../runtime/session-start.js'
-import { diagnosticsEnabled } from '@loopcode/shared/diagnostic-sink'
+import { diagnosticsEnabled } from 'loopcode-shared/diagnostic-sink'
 import {
   turnFailureReporting,
   type TurnFailureHooks,
-} from '@loopcode/shared/turn-failure-reporting'
+} from 'loopcode-shared/turn-failure-reporting'
 
 function readPrompt(args: ExecRun): string | undefined {
   try {
@@ -127,8 +127,8 @@ function createProcessor(json: boolean, sessionId: string, shellTimeoutMs: numbe
  * passes nothing and gets the real modules.
  */
 export interface RunTargetDeps {
-  readonly resolveCredentialForModel: typeof import('@loopcode/agent/auth').resolveCredentialForModel
-  readonly routeToCredential: typeof import('@loopcode/agent/auth').routeToCredential
+  readonly resolveCredentialForModel: typeof import('loopcode-agent/auth').resolveCredentialForModel
+  readonly routeToCredential: typeof import('loopcode-agent/auth').routeToCredential
   readonly composeRun: typeof import('../run-composition.js').composeRun
 }
 
@@ -136,7 +136,7 @@ export async function resolveRunTarget(args: ExecRun, injected?: RunTargetDeps) 
   const { composeRun, resolveCredentialForModel, routeToCredential } =
     injected ??
     (await (async () => {
-      const auth = await import('@loopcode/agent/auth')
+      const auth = await import('loopcode-agent/auth')
       const composition = await import('../run-composition.js')
       return {
         composeRun: composition.composeRun,
@@ -239,7 +239,7 @@ function openTurnStream(
         awaitApproval: async () => target.headlessPolicy,
         // Without this the framework masks every failure to "An error occurred." — the right
         // default for a public HTTP endpoint and the wrong one here, where the caller IS the
-        // operator. See `@loopcode/shared/turn-error`.
+        // operator. See `loopcode-shared/turn-error`.
         onError: failure.onError,
         // The only member read is `rate_limit`; every other event is ignored, the same discipline
         // the TUI's MCP sink applies to the same stream.

@@ -290,7 +290,7 @@ hypothesis, not a measurement.**
 ## Proof 2 - LoopCode
 
 **What it is.** A terminal coding agent with one agent core and two surfaces, the Ink TUI and a
-headless CLI (`apps/loopcode/README.md`). `@loopcode/agent` composes `loopzero-agents` with this
+headless CLI (`apps/loopcode/README.md`). `loopcode-agent` composes `loopzero-agents` with this
 product's policy, and the README is explicit that it is *"Not a library of agents - the SDK is
 `loopzero-agents`"*.
 

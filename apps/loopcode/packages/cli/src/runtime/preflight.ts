@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto'
 
-import { DEFAULT_SHELL_TIMEOUT_MS } from '@loopcode/agent/config'
-import { createGitRunner } from '@loopcode/shared/git-runner'
+import { DEFAULT_SHELL_TIMEOUT_MS } from 'loopcode-agent/config'
+import { createGitRunner } from 'loopcode-shared/git-runner'
 
-import { CursorNotDrainedError, listAgents } from '@loopcode/agent/session'
+import { CursorNotDrainedError, listAgents } from 'loopcode-agent/session'
 
 import type { ExecArgs } from './args.js'
 

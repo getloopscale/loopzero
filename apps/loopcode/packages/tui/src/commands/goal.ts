@@ -5,8 +5,8 @@ import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
 import { asGoalLoopAgent } from 'loopzero-agents/client'
 import { useAgent } from 'loopzero-agents/client/react'
 
-import type { ResolvedCredential } from '@loopcode/agent/auth'
-import { resolveEffectiveConfig } from '@loopcode/agent/config'
+import type { ResolvedCredential } from 'loopcode-agent/auth'
+import { resolveEffectiveConfig } from 'loopcode-agent/config'
 import type { ToastPayload } from '../screen-types.js'
 import { noteTurnStart } from '../persistence/fork-session.js'
 import { workingDirectory } from '../working-directory.js'
@@ -79,7 +79,7 @@ async function driveGoal(
   deps: RunGoalDeps,
 ): Promise<RaceOutcome> {
   const { agentRef, setGoalFeed, setToast, credential } = deps
-  const { GOAL_DEFAULTS, routeGoalModel, runGoal } = await import('@loopcode/agent/goal')
+  const { GOAL_DEFAULTS, routeGoalModel, runGoal } = await import('loopcode-agent/goal')
   const cfg = resolveEffectiveConfig({ cwd: workingDirectory() })
   const cred = credential()
   if ('error' in cred) throw cred.error
