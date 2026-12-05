@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync, statSync } from 'node:fs'
 import type { Writable } from 'node:stream'
 
 import {
@@ -14,6 +14,9 @@ import { configurationPath, includedConfigurationFiles, loadConfiguration } from
 import { LoopClawBindError, LoopClawConfigError } from '../control-plane/errors.js'
 import { checkPolicy } from './policy.js'
 import { readControlPlaneSettings, requireModel } from '../control-plane/settings.js'
+import { parseAuthorizationPolicy } from '../authorization/policy.js'
+import { resolveInstance } from '../instance.js'
+import { readSessionSettings } from '../sessions/session-settings.js'
 
 /**
  * `loopclaw doctor` (B-399, OC-95): checks the configuration the start would see, offline. A
@@ -102,7 +105,12 @@ export function doctorChecks(io: DoctorIo): Check[] {
   if (modelReadable) {
     try {
       readControlPlaneSettings(env)
-      checks.push({ name: 'settings', status: 'ok', detail: 'the start accepts the listener settings' })
+      // The owners, the DM policy and the chat workspace, read the way the start reads them: under
+      // the profile's own targets, so a file the start refuses on any of them is not reported healthy.
+      const started = { ...env, ...resolveInstance(env, { homeDir: io.homeDir }).overrides }
+      parseAuthorizationPolicy(started)
+      readSessionSettings(started, statSync)
+      checks.push({ name: 'settings', status: 'ok', detail: 'the start accepts the listener, owner and workspace settings' })
     } catch (error) {
       if (!(error instanceof LoopClawConfigError || error instanceof LoopClawBindError)) throw error
       fail('settings', error.message)

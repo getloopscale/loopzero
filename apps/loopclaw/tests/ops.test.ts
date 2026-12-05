@@ -37,6 +37,15 @@ function configured(text: string, extra: NodeJS.ProcessEnv = {}) {
   return { h, path }
 }
 
+/** The owner, state and workspace settings the start needs, with the workspace and state directories created. */
+function startable(h: ReturnType<typeof harness>): Record<string, string> {
+  const workspace = join(h.io.homeDir, 'workspace')
+  const state = join(h.io.homeDir, 'state-dir')
+  mkdirSync(workspace, { recursive: true })
+  mkdirSync(state, { recursive: true })
+  return { LOOPCLAW_OWNERS: 'telegram:1', LOOPCLAW_STATE_DIR: state, LOOPCLAW_WORKSPACE: workspace }
+}
+
 /** The settings a file holds, as the string map `reloadConfiguration` takes (`parseEnv` types each value as possibly undefined). */
 function parsedFile(path: string): Record<string, string> {
   const parsed: Record<string, string> = {}
@@ -159,6 +168,7 @@ describe('self-restart on a start-only change', () => {
 describe('doctor, status and logs', () => {
   it('doctor exits 0 on a sound configuration', async () => {
     const { h } = configured(`LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\nLOOPCLAW_PORT="0"\n`)
+    Object.assign(h.io.env, startable(h))
     expect(await runCli(['doctor'], h.io)).toBe(0)
   })
 
@@ -184,7 +194,7 @@ describe('doctor, status and logs', () => {
     const text = `LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\nLOOPCLAW_PORT="0"\n`
     const { h, path } = configured(text)
     const state = join(h.io.homeDir, 'state', 'loopclaw')
-    h.io.env.LOOPCLAW_STATE_DIR = state
+    Object.assign(h.io.env, startable(h), { LOOPCLAW_STATE_DIR: state })
     chmodSync(path, 0o644)
     expect(await runCli(['doctor'], h.io)).toBe(3)
     expect(h.stdout()).toContain('LOOPCLAW_STATE_DIR')
@@ -217,12 +227,14 @@ describe('doctor, status and logs', () => {
       `LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\nLOOPCLAW_DM_POLICY="pairing"\nLOOPCLAW_PORT="0"\n`,
     )
     writeFileSync(join(dirname(ok.path), 'policy.json'), readFileSync(policy))
+    Object.assign(ok.h.io.env, startable(ok.h))
     expect(await runCli(['doctor'], ok.h.io)).toBe(0)
   })
 
   it('doctor reports warnings without failing and prints no credential', async () => {
     const { h, path } = configured(`LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\nLOOPCLAW_PORT="0"\n`)
     chmodSync(path, 0o644)
+    Object.assign(h.io.env, startable(h))
     expect(await runCli(['doctor'], h.io)).toBe(0)
     expect(h.stdout()).toContain('SA-001')
     expect(h.stdout()).not.toContain(KEY)
@@ -240,6 +252,20 @@ describe('doctor, status and logs', () => {
       expect(h.stdout(), variable).toContain(`✗ settings: ${variable}`)
       expect(h.stdout()).not.toContain('short-control-token')
     }
+  })
+
+  it('doctor fails on each owner, state or workspace setting the start refuses, and passes once all are set', async () => {
+    for (const variable of ['LOOPCLAW_OWNERS', 'LOOPCLAW_STATE_DIR', 'LOOPCLAW_WORKSPACE']) {
+      const { h } = configured(`LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\nLOOPCLAW_PORT="0"\n`)
+      const settings = startable(h)
+      delete settings[variable]
+      Object.assign(h.io.env, settings)
+      expect(await runCli(['doctor'], h.io), variable).toBe(3)
+      expect(h.stdout(), variable).toContain(`✗ settings: ${variable}`)
+    }
+    const { h } = configured(`LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\nLOOPCLAW_PORT="0"\n`)
+    Object.assign(h.io.env, startable(h))
+    expect(await runCli(['doctor'], h.io)).toBe(0)
   })
 
   it('status counts an instance answering /health on the configured port as running, with no service installed', async () => {

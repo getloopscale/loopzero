@@ -47,6 +47,14 @@ describe('a configuration split over included files', () => {
     const { h, dir } = split('include "conf.d/model.env"\nLOOPCLAW_PORT="0"\n', {
       'model.env': `LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\n`,
     })
+    // What the start needs besides the model, so the doctor's own reading of the start passes.
+    mkdirSync(join(dir, 'workspace'))
+    mkdirSync(join(dir, 'state-dir'))
+    Object.assign(h.io.env, {
+      LOOPCLAW_OWNERS: 'telegram:1',
+      LOOPCLAW_STATE_DIR: join(dir, 'state-dir'),
+      LOOPCLAW_WORKSPACE: join(dir, 'workspace'),
+    })
     expect(await runCli(['doctor'], h.io)).toBe(0)
     expect(h.stdout()).toContain(`✓ include: ${join(dir, 'conf.d', 'model.env')}`)
     expect(h.stdout()).not.toContain(KEY)
