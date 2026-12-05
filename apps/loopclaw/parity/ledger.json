@@ -363,8 +363,13 @@
   },
   {
     "id": "OC-44",
-    "status": "open",
-    "note": "LoopClaw now reads the key of the route's own provider (`apps/loopclaw/tests/route-provider-model-key.test.ts`), over the SDK's 27 built-in providers plus its catalog. The live proof `tests/live/provider-routes.live.test.ts` fails: the SDK's `huggingface` route points at a host that no longer resolves (getloopscale/loopzero-sdk#3, being fixed), and the available HF token has no credits (HTTP 402). Open until a direct provider answers a live turn."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/provider-routes.live.test.ts",
+      "test": "answers a turn on huggingface/<model> with HF_TOKEN as the only key"
+    },
+    "verified_on": "2026-12-05",
+    "note": "Shipped on 2026-12-05 on loopzero-sdk 0.2.1 from npm, whose `huggingface` route points at router.huggingface.co (getloopscale/loopzero-sdk#3). LoopClaw reads the key of the route's own provider (`apps/loopclaw/tests/route-provider-model-key.test.ts`), over the SDK's 27 built-in providers plus its catalog. Live: a turn on huggingface/meta-llama/Llama-3.1-8B-Instruct with HF_TOKEN as the only key in the settings answered, 3 of 3 runs."
   },
   {
     "id": "OC-45",
@@ -1081,7 +1086,7 @@
   {
     "id": "OC-120",
     "status": "open",
-    "note": "LoopClaw runs `meta/` (Muse) routes without a key and never hands them a cloud key. The live turn hangs: the SDK's MuseClient predates the JSON-RPC protocol of Muse Code 1.4.25 (getloopscale/loopzero-sdk#4, being fixed). Open until a live `meta/` turn answers."
+    "note": "LoopClaw runs `meta/` (Muse) routes without a key and never hands them a cloud key. On loopzero-sdk 0.2.1 the MuseClient speaks the JSON-RPC protocol of Muse Code 1.4.25 (getloopscale/loopzero-sdk#4): on 2026-12-05 the live turn reached Meta's API and failed in 3 s with a typed `quota_exceeded` error quoting Meta's HTTP 402 billing verification, where it used to hang. Open until the Meta developer account clears billing and a live `meta/` turn answers."
   },
   {
     "id": "OC-121",
