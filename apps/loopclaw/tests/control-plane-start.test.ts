@@ -44,6 +44,14 @@ function refusal(env: Record<string, string | undefined>): Error {
 
 /** AC-003 (B-372): every bad value is refused before anything opens, by name, never by value. */
 describe("readControlPlaneSettings", () => {
+  it("refuses an unknown LOOPCLAW_TOOL_SEARCH or LOOPCLAW_SKILL_SEARCH at start, naming the variable", () => {
+    for (const variable of ["LOOPCLAW_TOOL_SEARCH", "LOOPCLAW_SKILL_SEARCH"]) {
+      const error = refusal({ ...validEnv(), [variable]: "sometimes" });
+      expect(error).toBeInstanceOf(LoopClawConfigError);
+      expect((error as LoopClawConfigError).variable).toBe(variable);
+    }
+  });
+
   it("refuses an unknown LOOPCLAW_THINKING at start, naming the allowed values", () => {
     const error = refusal({ ...validEnv(), LOOPCLAW_THINKING: "ultra" });
     expect(error).toBeInstanceOf(LoopClawConfigError);

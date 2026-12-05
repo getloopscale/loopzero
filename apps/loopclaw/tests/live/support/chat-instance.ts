@@ -103,6 +103,9 @@ const app = await startLoopClaw({
     // The GitHub (OC-141) and Hugging Face (OC-156) toolsets, passed on as named.
     LOOPCLAW_GITHUB: process.env.LOOPCLAW_GITHUB,
     LOOPCLAW_HUGGINGFACE: process.env.LOOPCLAW_HUGGINGFACE,
+    // Tool search (OC-145) and skill search (OC-139), passed on as named.
+    LOOPCLAW_TOOL_SEARCH: process.env.LOOPCLAW_TOOL_SEARCH,
+    LOOPCLAW_SKILL_SEARCH: process.env.LOOPCLAW_SKILL_SEARCH,
   },
   agentFactory: () => {
     throw new Error('the /control factory must not build a chat agent')

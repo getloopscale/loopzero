@@ -1535,6 +1535,13 @@ instructions. The agent is offered each skill by name and description and reads 
 `skill_read` when it needs it. A skill in `<workspace>/skills/` wins over one of the same name in
 `~/.loopclaw/skills/`, which wins over a bundled one.
 
+`LOOPCLAW_SKILL_SEARCH=always` stops listing the skills in the prompt and gives the agent
+`skill_search`, which finds a skill by what it does, next to `skill_read`. `auto` does that only
+when more than 20 skills are offered. `LOOPCLAW_TOOL_SEARCH` does the same for tools: with `always`
+(or `auto` past 30 tools) the agent is sent its builtins and `tool_search`, and a tool it finds
+becomes callable from the next step on. Unset or `off` lists everything, and any other value refuses
+the start.
+
 Sixteen skills are bundled, and each is offered only while the program it drives is installed:
 
 | Skill               | Needs                       | What it covers                                              |

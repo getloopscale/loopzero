@@ -1212,7 +1212,13 @@
   },
   {
     "id": "OC-139",
-    "status": "open"
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/catalog-search.live.test.ts",
+      "test": "finds a workspace skill left out of the prompt through skill_search and follows it"
+    },
+    "verified_on": "2026-12-05",
+    "note": "Shipped on 2026-12-05 on loopzero-sdk 0.2.1 from npm: `LOOPCLAW_SKILL_SEARCH=auto|always` sets the SDK's `skills.search` on every resolution of LoopClaw's skill layers, so the prompt stops listing the skills and the agent gets `skill_search` next to LoopClaw's own `skill_read`. Against the SDK and a model stub, the prompt omits the workspace skill's description and `skill_search` returns it; with the variable unset the prompt lists it (`apps/loopclaw/tests/catalog-search.test.ts`). Live on openrouter/google/gemini-2.5-flash-lite: the transcript shows `skill_search` and the reply carries a code only the workspace skill holds, twice; with the variable off the same check fails on the missing `skill_search`. A bad value refuses the start and `doctor`."
   },
   {
     "id": "OC-140",
@@ -1266,7 +1272,13 @@
   },
   {
     "id": "OC-145",
-    "status": "open"
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/catalog-search.live.test.ts",
+      "test": "finds the deferred GitHub tools through tool_search and answers with the newest commit"
+    },
+    "verified_on": "2026-12-05",
+    "note": "Shipped on 2026-12-05 on loopzero-sdk 0.2.1 from npm: `LOOPCLAW_TOOL_SEARCH=auto|always` hands the SDK's `toolSearch` to every agent, so the custom and MCP tools wait behind `tool_search` and a tool it finds is callable from the next step. Against the SDK and a model stub, the first request carries `tool_search` and not the custom tool, and the second carries the tool, which runs (`apps/loopclaw/tests/catalog-search.test.ts`). Live on openrouter/google/gemini-2.5-flash-lite with `LOOPCLAW_GITHUB=on`: the transcript shows `tool_search` before a `github_*` call and the reply carries the newest commit of nodejs/node, twice; with the variable off the same check fails on the missing `tool_search`. A bad value refuses the start and `doctor`. OpenClaw's `tool_describe` and `dispatch_action` have no separate tool here: `tool_search` with `select:<name>` loads a tool by name, and the loaded tool is called directly."
   },
   {
     "id": "OC-146",

@@ -1,5 +1,15 @@
 import { Agent, listWorkspacePlugins } from 'loopzero-sdk'
-import type { CustomTool, HookApprovalGate, MemorySettings, McpServerConfig, ModelSelection, Plugin, SDKAgent } from 'loopzero-sdk'
+import type {
+  CustomTool,
+  HookApprovalGate,
+  MemorySettings,
+  McpServerConfig,
+  ModelSelection,
+  Plugin,
+  SDKAgent,
+  SkillSearchSettings,
+  ToolSearchSettings,
+} from 'loopzero-sdk'
 import { sdkCredentialOptions, type ModelKeyPool } from 'loopzero-agents/auth'
 import { readThinkingLevel, withThinkingParam, type ThinkingLevel } from 'loopzero-agents/presets'
 import { createLegacySkillBinaries, createSkillLayers, type SkillLayerSettings } from 'loopzero-agents/skills'
@@ -30,8 +40,8 @@ export interface LoopClawLocalOptions {
   readonly settingSources?: Array<'plugins' | 'project'>
 }
 
-/** The `SkillsSettings` fields LoopClaw sets: the framework's skill layers. */
-export type LoopClawSkills = SkillLayerSettings
+/** The `SkillsSettings` fields LoopClaw sets: the framework's skill layers, and skill search when it is on. */
+export type LoopClawSkills = SkillLayerSettings & { readonly search?: SkillSearchSettings }
 
 /**
  * One adapter for the process, so the old `requires:` key is warned once per file however many agents
@@ -110,6 +120,8 @@ export interface LoopClawAgentOptions<Model extends string | ModelSelection = st
    * by name and a switched-off plugin's code is never imported.
    */
   readonly disabledPlugins?: () => ReadonlySet<string>
+  /** `LOOPCLAW_TOOL_SEARCH` (OC-145), handed to the SDK as is; absent declares every tool on every request. */
+  readonly toolSearch?: ToolSearchSettings
 }
 
 /** An import handed to a `/control` agent, and whether its MCP servers are on (`LOOPCLAW_IMPORTED_MCP`). */
@@ -152,6 +164,10 @@ export interface LoopClawAgentInput<Model extends string | ModelSelection> {
    * it, and a switched-off plugin is not loaded by one. Absent switches nothing off.
    */
   readonly extensionSwitches?: ExtensionSwitches
+  /** `LOOPCLAW_TOOL_SEARCH` (OC-145): the custom and MCP tools wait behind `tool_search`; absent declares them all. */
+  readonly toolSearch?: ToolSearchSettings
+  /** `LOOPCLAW_SKILL_SEARCH` (OC-139): the skills wait behind `skill_search` and `skill_read`; absent lists them all. */
+  readonly skillSearch?: SkillSearchSettings
 }
 
 /**
@@ -176,6 +192,7 @@ export function loopClawAgentOptions<Model extends string | ModelSelection>(
     ...(input.telemetry === undefined ? {} : { telemetry: input.telemetry }),
     ...(input.thinking === undefined ? {} : { thinking: input.thinking }),
     ...(input.keyPool === undefined ? {} : { keyPool: input.keyPool }),
+    ...(input.toolSearch === undefined ? {} : { toolSearch: input.toolSearch }),
   }
   const withTools: LoopClawAgentOptions<Model> = input.toolOptions === undefined ? base : withToolOptions(base, input.toolOptions)
   // `bundledDirs` rather than `skillsDir`: the SDK reads `skillsDir` only with the `project` setting
@@ -195,11 +212,14 @@ export function loopClawAgentOptions<Model extends string | ModelSelection>(
     inline: [imported, custodian, bundledSkills()],
     legacy: legacySkills,
   })
+  // Skill search rides on every resolution, so a refreshed list keeps it (OC-139).
+  const searched = (settings: SkillLayerSettings): LoopClawSkills =>
+    input.skillSearch === undefined ? settings : { ...settings, search: input.skillSearch }
   const withSkills: LoopClawAgentOptions<Model> = {
     ...withTools,
-    skills: layers.settings,
+    skills: searched(layers.settings),
     // Roots are listed again each turn: a plugin skill folder added mid-session is found (OC-72).
-    skillsRefresh: () => layers.resolve(),
+    skillsRefresh: async () => searched(await layers.resolve()),
   }
   const importedOptions = withoutDisabledServers(
     input.imported === undefined ? withSkills : withImport(withSkills, input.imported),
@@ -374,5 +394,6 @@ export async function createLoopClawAgent<Model extends string | ModelSelection>
     ...(skills === undefined ? {} : { skills }),
     ...(options.mcpServers === undefined ? {} : { mcpServers: options.mcpServers }),
     ...(options.telemetry === undefined ? {} : { telemetry: { ...options.telemetry } }),
+    ...(options.toolSearch === undefined ? {} : { toolSearch: options.toolSearch }),
   })
 }

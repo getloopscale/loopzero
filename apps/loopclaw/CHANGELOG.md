@@ -13,6 +13,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `LOOPCLAW_TOOL_SEARCH` and `LOOPCLAW_SKILL_SEARCH` (`auto`, `always` or `off`) keep the tools and the skills out of the request until the agent finds them with `tool_search` or `skill_search`, as OpenClaw's tool search and installed-skill tools do; unset lists everything, as before (parity rows OC-145 and OC-139).
 - `LOOPCLAW_XAI_CODE_EXECUTION=on` gives an owner's direct message `code_execution`, which runs a Python analysis in xAI's sandbox and is billed per call on `XAI_API_KEY`; `LOOPCLAW_XAI_CODE_EXECUTION_MODEL` picks the model (parity row OC-157).
 
 ### Changed

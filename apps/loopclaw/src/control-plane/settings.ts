@@ -9,6 +9,7 @@ import {
   type ModelKeyPool,
 } from 'loopzero-agents/auth'
 
+import { readCatalogSearch } from '../agent/catalog-search.js'
 import { parseThinkingLevel } from '../agent/create-agent.js'
 import { parseCustomProviders } from '../agent/custom-providers.js'
 import { readSurfaceToken } from './bearer.js'
@@ -114,6 +115,8 @@ export function readControlPlaneSettings(env: BindEnvironment): ControlPlaneSett
   } catch (error) {
     throw new LoopClawConfigError(error instanceof Error ? error.message : 'LOOPCLAW_THINKING is invalid', { variable: 'LOOPCLAW_THINKING' })
   }
+  // Read again by every agent factory; here so the start and `doctor` refuse a bad value up front.
+  readCatalogSearch(env)
   const port = parseListenerPort(env.LOOPCLAW_PORT)
   const controlToken = readSurfaceToken(env, 'LOOPCLAW_CONTROL_TOKEN')
   const webchatToken = readSurfaceToken(env, 'LOOPCLAW_WEBCHAT_TOKEN')

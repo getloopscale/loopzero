@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { loadInstructionTree } from 'loopzero-agents/config'
 import type { ExtensionSwitches } from 'loopzero-host/operator-console'
 
+import { readCatalogSearch } from '../agent/catalog-search.js'
 import { customProviderPlugins, parseCustomProviders } from '../agent/custom-providers.js'
 import { createLoopClawAgent, loopClawAgentOptions } from '../agent/create-agent.js'
 import type {
@@ -140,6 +141,7 @@ export function agentOptionsFor(
     ...thinkingOf(env),
     ...agentTelemetry(readTelemetrySettings(env)),
     ...switchesOf(env),
+    ...readCatalogSearch(env),
   })
 }
 
@@ -264,6 +266,7 @@ export function createAgentFactory(
           : { pluginWorkspace: env.LOOPCLAW_PLUGIN_WORKSPACE }),
       ...(imported === undefined ? {} : { imported }),
       ...switchesOf(env),
+      ...readCatalogSearch(env),
     }))
     // The owner's `/control` agent is the same assistant as the chat one, so it opens with the same persona files (OC-55).
     const workspace = identity?.workspace ?? env.LOOPCLAW_WORKSPACE?.trim() ?? ''
