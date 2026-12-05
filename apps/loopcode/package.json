@@ -1,11 +1,28 @@
 {
   "name": "loopcode",
   "version": "0.27.0",
-  "private": true,
   "type": "module",
   "description": "A terminal coding agent: one agent core, two surfaces.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/getloopscale/loopzero.git",
+    "directory": "apps/loopcode"
+  },
+  "homepage": "https://github.com/getloopscale/loopzero/tree/main/apps/loopcode#readme",
+  "bugs": {
+    "url": "https://github.com/getloopscale/loopzero/issues"
+  },
+  "license": "Apache-2.0",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12.0"
+  },
+  "files": [
+    "dist/loopcode.mjs",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "access": "public"
   },
   "workspaces": [
     "packages/*"
@@ -30,7 +47,8 @@
     "test:coverage": "vitest run --coverage",
     "parity:side-by-side": "node tools/side-by-side.mjs",
     "install:local": "npm run build && npm link",
-    "uninstall:local": "npm unlink -g loopcode"
+    "uninstall:local": "npm unlink -g loopcode",
+    "prepublishOnly": "npm run build && node ../../scripts/check-pack-no-workspace.mjs ."
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -56,5 +74,8 @@
   "bin": {
     "loopcode": "./dist/loopcode.mjs",
     "lzcode": "./dist/loopcode.mjs"
+  },
+  "optionalDependencies": {
+    "node-pty": "1.1.0"
   }
 }

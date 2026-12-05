@@ -16,6 +16,10 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ## [Unreleased]
 
+### Added
+
+- LoopCode can be installed from npm as `loopcode` (`npm install -g loopcode`), with the `loopcode` and `lzcode` commands. The package carries only the bundled `dist/loopcode.mjs`, plus `node-pty` as an optional dependency for the interactive shell.
+
 ### Fixed
 
 - The standalone lockfile follows the agent's `loopzero-sdk` 15.2.0 pin, and LoopCode lint now runs the frozen standalone lockfile check and the standalone sync check, so a stale lockfile fails the pull request and not the release (#3092).

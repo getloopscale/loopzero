@@ -19,6 +19,18 @@ mapping without ever consulting `exports`.
 
 ## Running it
 
+From npm (Node 22.12 or newer):
+
+```bash
+npm install -g loopcode
+loopcode                  # no arguments, on a terminal: the interactive UI
+loopcode "explain this"   # a prompt: one answer, then exit
+loopcode doctor           # reports the resolved install
+```
+
+The package is one bundled file. `node-pty` is an optional dependency: where its native build fails,
+LoopCode still runs and only the interactive shell is unavailable.
+
 From a clone:
 
 ```bash
