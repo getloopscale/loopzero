@@ -538,7 +538,13 @@
   },
   {
     "id": "OC-63",
-    "status": "open"
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/web-search-searxng.live.test.ts",
+      "test": "answers with a URL the search engine returned for the query"
+    },
+    "verified_on": "2026-12-05",
+    "note": "Shipped on 2026-12-05 on loopzero-sdk-tools 0.2.0 from npm: `LOOPCLAW_SEARCH=searxng:<url>` (no key), `LOOPCLAW_SEARCH=tavily`, `BRAVE_API_KEY` or the generic `LOOPZERO_SEARCH_API_URL` adapter give the agent `web_search`, next to the readability `web_fetch`. Live on openrouter/google/gemini-2.5-flash-lite against a throwaway SearXNG 2026.11.30 in Docker querying the public engines: `web_search` returned URLs the engine returns for the query, and the reply quoted one of them, 3 of 3 runs without retry plus one with. Brave and Tavily are tested against injected fetches only (`apps/loopclaw/tests/tool-search.test.ts`), for lack of keys. OpenClaw also ships DuckDuckGo, Exa, Firecrawl and Perplexity adapters, which loopzero-sdk-tools does not have; SearXNG covers the keyless case and queries DuckDuckGo among its engines."
   },
   {
     "id": "OC-64",
