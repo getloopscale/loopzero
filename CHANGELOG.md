@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [loopzero-agents 0.2.1, loopzero-host 0.2.1] - 2026-12-05
+
+### Fixed
+
+- `loopzero-agents` accepts loopzero-sdk and loopzero-sdk-tools 0.2.0. Both were declared as `^0.1.0`, so an app on loopzero-sdk 0.2.0 got a second copy of the SDK inside loopzero-agents. The range is now `>=0.1.0 <1.0.0`, like the other framework packages.
+- `loopzero-host/synthetic-channel` records a streamed file attachment with the size it declares. With loopzero-gateway 0.2.0 a `file` attachment may carry a stream in place of bytes, and the summary read `byteLength` from it, which a stream does not have.
+
 ## [loopzero-agents 0.2.0, create-loopzero 0.2.0, loopzero-host 0.2.0, loopzero-remote 0.2.0, loopzero 0.2.0] - 2026-12-04
 
 ### Added

@@ -10,10 +10,24 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 `loopzero-sdk` or the framework packages rather than here. Those carry the repository name.
 
 ## [Unreleased]
+
+## [0.2.0] - 2026-12-05
+
+### Added
+
 - `LOOPCLAW_VIDEO_MODEL` and `LOOPCLAW_MUSIC_MODEL` (`openrouter/<model>` or `fal/<model>`) give an owner's direct message `video_generate` and `music_generate`: a clip is saved under `videos/` or `music/` in the workspace and goes out with the reply, a video as a file and a track as audio (parity row OC-64).
 - `LOOPCLAW_GITHUB=on` gives an owner's direct message the GitHub read tools, commits, Actions runs and job logs, and checks included, with `GITHUB_TOKEN` when set; `LOOPCLAW_HUGGINGFACE=on` gives it the Hugging Face Hub search, read and papers tools, with `HF_TOKEN` when set (parity rows OC-141 and OC-156).
-- LoopClaw runs on loopzero-sdk 0.2.1, loopzero-sdk-tools 0.2.0 and loopzero-gateway 0.2.0 with its adapters, and on ws 8.23.1, past GHSA-37g9-w4hg-h9qr.
+
+### Changed
+
 - The Raft channel wakes through `raft agent bridge`, Raft's documented agent bridge, and replies with `raft message send`; `raft wake` and `raft reply` are no longer used. Sign the CLI in as an external agent with `raft agent login`, and set `RAFT_PROFILE` when it holds more than one profile (parity row OC-159).
+
+### Security
+
+- LoopClaw runs on loopzero-sdk 0.2.1, loopzero-sdk-tools 0.2.0 and loopzero-gateway 0.2.0 with its adapters, and on ws 8.23.1, past GHSA-37g9-w4hg-h9qr.
+
+## [0.1.0] - 2026-12-04
+
 - `LOOPCLAW_SANDBOX_BACKEND` accepts `openshell`, `crabbox` and `mxc`, configured by `LOOPCLAW_SANDBOX_OPENSHELL_*`, `LOOPCLAW_SANDBOX_CRABBOX_*` and `LOOPCLAW_SANDBOX_MXC_*`; with `openshell` and `crabbox` the remote directory is seeded from the tool root once and the file tools act on it, and the start is refused when the runtime does not answer its probe (parity row OC-77).
 - `LOOPCLAW_SANDBOX_OPENSHELL_MODE` picks `mirror` (the default, as in OpenClaw) or `remote`: in `mirror` the tool root is copied into the OpenShell sandbox before each command and back after it, and the file tools, `apply_patch` included, act on the tool root; a file both sides changed keeps the local version, and `shell_exec` returns the command's output with the conflict and the path of the saved sandbox copy in its `stderr` (parity row OC-77).
 - A Notifications page in the operator panel turns on Web Push for the browser it is open in: the owner is told, with the panel closed, when a shell command waits for `/approve` in a chat and when a device asks to pair, and a second push replaces the alert once it is answered. The text names no command, chat or person. On by default with `LOOPCLAW_ADMIN_RPC=on` and `LOOPCLAW_STATE_DIR`; `LOOPCLAW_WEB_PUSH=off` turns it off and `LOOPCLAW_WEB_PUSH_SUBJECT` sets the contact the push services see (parity row OC-153).

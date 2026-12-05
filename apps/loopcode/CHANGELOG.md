@@ -16,6 +16,8 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-05
+
 ### Added
 
 - LoopCode can be installed from npm as `loopcode` (`npm install -g loopcode`), with the `loopcode` and `lzcode` commands. The package carries only the bundled `dist/loopcode.mjs`, plus `node-pty` as an optional dependency for the interactive shell.

@@ -3,12 +3,14 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-/** The `[Unreleased]` section of this app's CHANGELOG, up to the next release heading. */
-function unreleased(): string {
+/**
+ * Every entry of this app's CHANGELOG, released or not: from `## [Unreleased]` to the end. An entry
+ * stays in the record when its version is cut, so the checks below still find it after a release.
+ */
+function entries(): string {
   const changelog = readFileSync(join(__dirname, '..', 'CHANGELOG.md'), 'utf8')
   const start = changelog.indexOf('## [Unreleased]')
-  const next = changelog.indexOf('\n## [', start + 1)
-  return start === -1 ? '' : changelog.slice(start, next === -1 ? undefined : next)
+  return start === -1 ? '' : changelog.slice(start)
 }
 
 /**
@@ -18,7 +20,7 @@ function unreleased(): string {
  */
 describe('the CHANGELOG', () => {
   it('announces the channel loop', () => {
-    const section = unreleased()
+    const section = entries()
 
     expect(section).toContain('LOOPCLAW_PORT')
     expect(section).toContain('/webhooks/line')
@@ -28,8 +30,8 @@ describe('the CHANGELOG', () => {
 
   // B-371: an operator who does not know LOOPCLAW_OWNERS is required cannot start the instance.
   it('announces the owner policy and the README documents its six variables', () => {
-    expect(unreleased()).toContain('B-371')
-    expect(unreleased()).toContain('LOOPCLAW_OWNERS')
+    expect(entries()).toContain('B-371')
+    expect(entries()).toContain('LOOPCLAW_OWNERS')
     const readme = readFileSync(join(__dirname, '..', 'README.md'), 'utf8')
     for (const variable of [
       'LOOPCLAW_OWNERS',
@@ -44,7 +46,7 @@ describe('the CHANGELOG', () => {
   })
 
   it('announces the core tools', () => {
-    const section = unreleased()
+    const section = entries()
 
     expect(section).toContain('B-382')
     expect(section).toContain('LOOPCLAW_HOST_TOOLS')
@@ -53,7 +55,7 @@ describe('the CHANGELOG', () => {
   })
 
   it('announces the digest workflow tool', () => {
-    const section = unreleased()
+    const section = entries()
 
     expect(section).toContain('B-387')
     expect(section).toContain('`digest`')
@@ -61,7 +63,7 @@ describe('the CHANGELOG', () => {
   })
 
   it('announces the install, onboarding, daemon, container and update surface', () => {
-    const section = unreleased()
+    const section = entries()
 
     expect(section).toContain('B-374')
     for (const name of ['install.sh', 'loopclaw onboard', 'loopclaw daemon', 'loopclaw update', '--channel', 'Dockerfile', 'LOOPCLAW_CONFIG', 'LOOPCLAW_UPDATE_CHANNEL']) {
@@ -73,7 +75,7 @@ describe('the CHANGELOG', () => {
   })
 
   it('announces the signed triggers, the hook approval gate and /goal', () => {
-    const section = unreleased()
+    const section = entries()
 
     expect(section).toContain('B-397')
     for (const name of ['LOOPCLAW_TRIGGERS', '/hooks/<name>', 'x-loopclaw-delivery', 'LOOPCLAW_APPROVED_HOOKS', '/goal', 'LOOPCLAW_GOAL_TOKEN_BUDGET']) {
