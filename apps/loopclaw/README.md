@@ -1644,6 +1644,15 @@ repositories included. That is why no other sender gets them. `LOOPCLAW_HUGGINGF
 `huggingface_search`, `huggingface_read` and `huggingface_papers` over the Hub, with `HF_TOKEN` when
 set. Each variable takes `on` or nothing, and the tokens are masked like every other key.
 
+## Python on xAI
+
+`LOOPCLAW_XAI_CODE_EXECUTION=on` gives an owner's direct message `code_execution`, which hands an
+analysis task to xAI's Responses API with its code interpreter on. The Python runs in xAI's sandbox,
+never on this machine, and the tool returns the answer with the code that ran and its output. It
+needs `XAI_API_KEY`, and every call is billed by xAI on that key, which is why no other sender gets
+it. `LOOPCLAW_XAI_CODE_EXECUTION_MODEL` picks the model; the default is the one in xAI's guide. The
+variable takes `on` or nothing, and the key is masked like every other key.
+
 ### Pictures a person sends
 
 A picture posted to the bot goes to the model with the message, so the agent can answer about what

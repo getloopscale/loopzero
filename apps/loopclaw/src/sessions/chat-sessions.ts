@@ -40,6 +40,7 @@ import {
 import { hubTools, readHubSettings } from '../tools/hub-tools.js'
 import { ImageOutbox, imageGenerateTool, readImageSettings } from '../tools/image-generation.js'
 import { mediaTools, readMediaSettings } from '../tools/media-generation.js'
+import { readXaiCodeExecutionSettings, xaiCodeExecutionTools } from '../tools/xai-code-execution.js'
 import type { AgentToolOptions } from '../tools/tool-registry.js'
 import { discoverSkillsInOrder } from 'loopzero-agents/skills'
 import { bundledSkills } from '../skills/registry.js'
@@ -237,10 +238,12 @@ export function chatSessions(options: ChatSessionsOptions): {
   const outbox = new ImageOutbox()
   const draws = (event: MessageEvent): boolean =>
     imageSettings !== undefined && event.channel.type === 'dm' && scopeOf(event, owners) === OWNER_SCOPE
-  // OC-64, OC-141, OC-156: video and music cost money on the owner's key, and a GitHub token may read
-  // private repositories, so these too are only an owner's direct message's. A clip goes out with the reply.
+  // OC-64, OC-141, OC-156, OC-157: video, music and xAI code execution cost money on the owner's key,
+  // and a GitHub token may read private repositories, so these too are only an owner's direct
+  // message's. A clip goes out with the reply.
   const mediaSettings = readMediaSettings(options.env)
   const hubSettings = readHubSettings(options.env)
+  const xaiSettings = readXaiCodeExecutionSettings(options.env)
   const ownerDirect = (event: MessageEvent): boolean => event.channel.type === 'dm' && scopeOf(event, owners) === OWNER_SCOPE
   /** The tools only an owner's direct message holds, bound to the session's workspace. */
   const ownerTools = (event: MessageEvent, workspace: string): CustomTool[] => [
@@ -252,6 +255,7 @@ export function chatSessions(options: ChatSessionsOptions): {
       ? mediaTools(mediaSettings, workspace, (clip) => outbox.add(router.resolveAgentId(event), clip))
       : []),
     ...(ownerDirect(event) ? hubTools(hubSettings) : []),
+    ...(ownerDirect(event) ? xaiCodeExecutionTools(xaiSettings) : []),
   ]
   /** The session tools only an owner's direct message holds, bound to that session. */
   const sessionToolsOf = (event: MessageEvent): readonly CustomTool[] =>

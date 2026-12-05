@@ -1,4 +1,5 @@
-// OC-64, OC-141, OC-156: video and music generation and the GitHub and Hugging Face tools on an owner's chat.
+// OC-64, OC-141, OC-156, OC-157: video and music generation, the GitHub and Hugging Face tools and
+// xAI code execution on an owner's chat.
 import { existsSync, mkdtempSync, readdirSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -13,6 +14,7 @@ import { processSecrets } from '../src/secrets.js'
 import { chatSessions } from '../src/sessions/chat-sessions.js'
 import { hubSecrets, readHubSettings } from '../src/tools/hub-tools.js'
 import { mediaSecrets, readMediaSettings } from '../src/tools/media-generation.js'
+import { readXaiCodeExecutionSettings, xaiCodeExecutionSecrets, xaiCodeExecutionTools } from '../src/tools/xai-code-execution.js'
 import { messageEvent } from './fakes.js'
 import { advertisedTools, startModelStub } from './model-stub.js'
 
@@ -153,5 +155,62 @@ describe('video_generate on a chat session', () => {
     const tools = advertisedTools(t.model.requests[0])
     expect(tools).toEqual(expect.arrayContaining(['github_read', 'github_search', 'github_commits', 'github_actions', 'github_checks']))
     expect(tools.filter((name) => name.startsWith('huggingface_')).length).toBeGreaterThanOrEqual(3)
+  })
+})
+
+describe('LOOPCLAW_XAI_CODE_EXECUTION', () => {
+  it('is off when unset, takes only "on" and needs XAI_API_KEY, naming the variable', () => {
+    expect(readXaiCodeExecutionSettings({})).toBeUndefined()
+    expect(xaiCodeExecutionTools(undefined)).toEqual([])
+    expect(() => readXaiCodeExecutionSettings({ LOOPCLAW_XAI_CODE_EXECUTION: 'yes', XAI_API_KEY: 'k' })).toThrow(/LOOPCLAW_XAI_CODE_EXECUTION/)
+    expect(() => readXaiCodeExecutionSettings({ LOOPCLAW_XAI_CODE_EXECUTION: 'on' })).toThrow(/XAI_API_KEY/)
+    expect(readXaiCodeExecutionSettings({ LOOPCLAW_XAI_CODE_EXECUTION: 'on', XAI_API_KEY: ' xai-k ', LOOPCLAW_XAI_CODE_EXECUTION_MODEL: 'grok-4.3' })).toEqual({
+      apiKey: 'xai-k',
+      model: 'grok-4.3',
+    })
+  })
+
+  it('keeps the xAI key out of what is printed', () => {
+    const env = { LOOPCLAW_XAI_CODE_EXECUTION: 'on', XAI_API_KEY: 'xai-secret-value' }
+    expect(xaiCodeExecutionSecrets(env)).toEqual(['xai-secret-value'])
+    expect(processSecrets({ env }, { controlToken: undefined, webchatToken: undefined }, { secrets: [] })).toContain('xai-secret-value')
+  })
+
+  it('sends the task to xAI with the configured key and model, and returns the answer and the run', async () => {
+    const calls: { url: string; init: RequestInit | undefined }[] = []
+    // The Responses API answer, in the shape loopzero-sdk-tools' own tests take from xAI's documentation.
+    const body = {
+      id: 'resp_1',
+      object: 'response',
+      model: 'grok-4.3',
+      status: 'completed',
+      output: [
+        { type: 'code_interpreter_call', id: 'ci_1', status: 'completed', code: 'print(2 + 2)', outputs: [{ type: 'logs', logs: '4\n' }] },
+        { type: 'message', role: 'assistant', id: 'msg_1', status: 'completed', content: [{ type: 'output_text', text: 'It is 4.' }] },
+      ],
+      usage: { input_tokens: 10, output_tokens: 5, total_tokens: 15, server_side_tool_usage_details: { code_interpreter_calls: 1 } },
+      incomplete_details: null,
+      error: null,
+    }
+    const fetchImpl = (async (input: string | URL | Request, init?: RequestInit) => {
+      calls.push({ url: String(input), init })
+      return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } })
+    }) as typeof fetch
+    const [tool] = xaiCodeExecutionTools({ apiKey: 'xai-k', model: 'grok-4.3' }, fetchImpl)
+    expect(tool?.name).toBe('code_execution')
+    const result = JSON.parse(String(await tool!.handler({ task: 'add 2 and 2' }))) as Record<string, unknown>
+    expect(result).toMatchObject({ ok: true, provider: 'xai', model: 'grok-4.3', answer: 'It is 4.', used_code_execution: true })
+    expect(calls).toHaveLength(1)
+    expect(calls[0]!.url).toBe('https://api.x.ai/v1/responses')
+    expect(new Headers(calls[0]!.init?.headers).get('authorization')).toBe('Bearer xai-k')
+    expect(JSON.parse(String(calls[0]!.init?.body))).toMatchObject({ model: 'grok-4.3', tools: [{ type: 'code_interpreter' }], store: false })
+  })
+
+  it('is offered to an owner in a direct message and to no one else', async () => {
+    const on = { LOOPCLAW_XAI_CODE_EXECUTION: 'on', XAI_API_KEY: 'xai-k' }
+    const owner = await turn('745', 'telegram:745', on)
+    const stranger = await turn('746', 'telegram:999', on)
+    expect(advertisedTools(owner.model.requests[0])).toContain('code_execution')
+    expect(advertisedTools(stranger.model.requests[0])).not.toContain('code_execution')
   })
 })

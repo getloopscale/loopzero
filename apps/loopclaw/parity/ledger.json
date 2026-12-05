@@ -1346,7 +1346,7 @@
   {
     "id": "OC-157",
     "status": "open",
-    "note": "Built: `loopzero-sdk-tools/xai-code-execution` (loopzero-sdk e9d40a27), the `code_execution` tool over xAI's Responses API with typed errors; error fixtures recorded from api.x.ai. Open until the live test runs with an xAI key, which also confirms the `code_interpreter_call` item shape, and until LoopClaw offers the tool."
+    "note": "Built: `loopzero-sdk-tools/xai-code-execution` (loopzero-sdk e9d40a27, published in loopzero-sdk-tools 0.2.0), the `code_execution` tool over xAI's Responses API with typed errors; error fixtures recorded from api.x.ai. LoopClaw offers it to an owner's direct message with `LOOPCLAW_XAI_CODE_EXECUTION=on` and `XAI_API_KEY` (`apps/loopclaw/tests/media-hub-tools.test.ts`). Open until the live test runs with an xAI key, which also confirms the `code_interpreter_call` item shape."
   },
   {
     "id": "OC-158",

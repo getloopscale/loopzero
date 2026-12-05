@@ -4,6 +4,7 @@ import type { ControlPlaneSettings } from './control-plane/settings.js'
 import type { ToolSettings } from './tools/tool-settings.js'
 import { hubSecrets } from './tools/hub-tools.js'
 import { mediaSecrets } from './tools/media-generation.js'
+import { xaiCodeExecutionSecrets } from './tools/xai-code-execution.js'
 import { voiceCallSecrets } from './voice/phone-call.js'
 import { eventSecrets, type EventSettings } from './triggers/trigger-settings.js'
 import { extraModelKeys } from './control-plane/settings.js'
@@ -32,5 +33,5 @@ export function processSecrets(
     .map((value) => (value ?? '').trim())
     .filter((value) => value !== '')
   const tokens = [settings.controlToken, settings.webchatToken].filter((token) => token !== undefined)
-  return [...resolvePlatforms(env).secrets, ...keys, ...tokens, ...tools.secrets, ...(sources.importedSecrets ?? []), ...(events === undefined ? [] : eventSecrets(events)), ...(a2a === undefined ? [] : a2aSecrets(a2a)), ...voiceCallSecrets(env), ...mediaSecrets(env), ...hubSecrets(env)]
+  return [...resolvePlatforms(env).secrets, ...keys, ...tokens, ...tools.secrets, ...(sources.importedSecrets ?? []), ...(events === undefined ? [] : eventSecrets(events)), ...(a2a === undefined ? [] : a2aSecrets(a2a)), ...voiceCallSecrets(env), ...mediaSecrets(env), ...hubSecrets(env), ...xaiCodeExecutionSecrets(env)]
 }

@@ -11,6 +11,10 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `LOOPCLAW_XAI_CODE_EXECUTION=on` gives an owner's direct message `code_execution`, which runs a Python analysis in xAI's sandbox and is billed per call on `XAI_API_KEY`; `LOOPCLAW_XAI_CODE_EXECUTION_MODEL` picks the model (parity row OC-157).
+
 ## [0.2.0] - 2026-12-05
 
 ### Added
