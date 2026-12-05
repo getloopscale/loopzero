@@ -18,6 +18,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Voice notes are transcribed and answered on every platform whose adapter reads them, not only on Telegram: `LOOPCLAW_VOICE_OPENAI_API_KEY` (or `LOOPCLAW_TTS_OPENROUTER=on` for speech) is enough, and `LOOPCLAW_TELEGRAM_TOKEN` is no longer required to turn voice on (parity row H-2).
 - On the `ssh` sandbox backend, and on Crabbox and OpenShell in `remote` mode, `apply_patch`, `view_image`, `read_pdf` and `extract_document` now act on the remote directory, as the other file tools do, in place of being off (parity row OC-83).
 - `/fast` is OpenClaw's fast mode: `/fast on` asks the provider for its priority tier on the chat's own model (`service_tier` on OpenAI, OpenRouter and Google, `speed: "fast"` on Anthropic), and with `LOOPCLAW_FAST_MODEL` also moves the chat to that model. `/fast status` and `/fast default` are accepted, and `/fast auto` and `/fast ultrafast` are refused with the reason. On a provider with no fast tier, `/fast` still needs `LOOPCLAW_FAST_MODEL` (parity row OC-105).
 - `/controlui` answers an owner with an Open LoopClaw button that opens the panel as a Telegram Mini App, carrying a one-use launch ticket, in place of pointing at the chat's menu button. It needs loopzero-gateway 0.2.0 and loopzero-gateway-telegram 0.2.0, which LoopClaw already installs (parity row OC-153).

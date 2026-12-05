@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GatewayRunner } from 'loopzero-gateway'
 import type { GatewayContext, MessageEvent } from 'loopzero-gateway'
+import { slackChannel } from 'loopzero-gateway-slack'
 import { parseInbound, telegramChannel } from 'loopzero-gateway-telegram'
 import { composeLoopClaw } from '../src/composition.js'
 import { fakeBuilders, noAgent, WORKSPACE } from './composition-fixtures.js'
@@ -110,6 +111,59 @@ describe('voice note replies', () => {
     }
   })
 
+  it('transcribes a Slack voice clip, read by the published Slack adapter, with no Telegram configured', async () => {
+    // A `file_share` message as Slack's Events API delivers it (api.slack.com/events/message/file_share),
+    // carrying an audio clip recorded in the Slack client.
+    const body = {
+      event: {
+        type: 'message', subtype: 'file_share', channel: 'D0SLACKDM', channel_type: 'im', user: 'U0OWNER', text: '', ts: '1733400000.000100',
+        files: [{ id: 'F0CLIP', name: 'audio_message.m4a', mimetype: 'audio/mp4', size: 4, duration_ms: 1200,
+          url_private_download: 'https://files.slack.com/files-pri/T0-F0CLIP/download/audio_message.m4a' }],
+      },
+      team_id: 'T0',
+    }
+    const request = vi.fn<typeof fetch>(async (url) => {
+      const path = String(url)
+      if (path.startsWith('https://files.slack.com/')) return new Response(new TextEncoder().encode('clip'))
+      if (path.endsWith('/transcriptions')) return Response.json({ text: 'hello from slack' })
+      if (path.endsWith('/speech')) return new Response('OggS-reply')
+      throw new Error(`unexpected request ${path}`)
+    })
+    vi.stubGlobal('fetch', request)
+    // The published adapter, never connected: it turns the body into the event, audio deferred.
+    const slack = slackChannel.create({ botToken: 'xoxb-slack-secret', appToken: 'xapp-slack-secret' }) as unknown as {
+      onInbound(handler: (event: MessageEvent) => Promise<void>): () => void
+      handleMessage(args: { body: unknown }): Promise<void>
+    }
+    let parsed: MessageEvent | undefined
+    slack.onInbound(async (event) => {
+      parsed = event
+    })
+    await slack.handleMessage({ body })
+    expect(parsed?.audio).toBeDefined()
+
+    const agent = new FakeAgent({ frames: [assistant('heard you'), finished()] })
+    const { adapters, builders } = fakeBuilders()
+    const app = composeLoopClaw({
+      env: { LOOPCLAW_VOICE_OPENAI_API_KEY: 'audio-secret', LOOPCLAW_SLACK_BOT_TOKEN: 'xoxb-slack-secret', LOOPCLAW_SLACK_APP_TOKEN: 'xapp-slack-secret',
+        LOOPCLAW_WORKSPACE: WORKSPACE, LOOPCLAW_MODEL: 'offline-model', OPENROUTER_API_KEY: 'chat-secret',
+        LOOPCLAW_OWNERS: 'slack:U0OWNER', LOOPCLAW_DM_POLICY: 'allowlist' },
+      builders, agentFactory: noAgent, getOrCreate: async () => Object.assign(agent, { dispose: async () => undefined }), write: () => undefined,
+    })
+    try {
+      await app.loop.ready
+      await adapters.get('slack')!.deliver(parsed!)
+      await waitFor(() => agent.sent.length > 0, 2000, 'the transcribed turn')
+      expect(agent.sent).toEqual(['hello from slack'])
+      const download = request.mock.calls.find(([url]) => String(url).startsWith('https://files.slack.com/'))
+      expect(new Headers(download?.[1]?.headers).get('authorization')).toBe('Bearer xoxb-slack-secret')
+    } finally {
+      await app.loop.stopAll()
+      await app.sessions.disposeAll()
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('includes the audio credential in process-wide secret masking', () => {
     expect(processSecrets({ env }, { controlToken: undefined, webchatToken: undefined }, { secrets: [] }))
       .toContain('audio-secret')
@@ -205,9 +259,10 @@ describe('voice note replies', () => {
     afterEach(() => { vi.unstubAllGlobals() })
   })
 
-  it('requires explicit audio and Telegram credentials', () => {
+  it('turns voice on with an audio credential, on any platform', () => {
     expect(configuredVoiceReplies({})).toBeUndefined()
-    expect(configuredVoiceReplies({ LOOPCLAW_VOICE_OPENAI_API_KEY: 'key' })).toBeUndefined()
+    expect(configuredVoiceReplies({ LOOPCLAW_TELEGRAM_TOKEN: 'telegram-secret' })).toBeUndefined()
+    expect(configuredVoiceReplies({ LOOPCLAW_VOICE_OPENAI_API_KEY: 'key' })).toBeDefined()
   })
 
   it.each(['http', 'oversize-size', 'oversize-bytes', 'empty', 'transcription'])('rejects invalid %s input before a model turn', async (failure) => {

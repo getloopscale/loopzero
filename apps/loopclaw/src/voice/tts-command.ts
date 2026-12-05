@@ -89,7 +89,7 @@ export const VOICE_DISCLOSURE = 'AI-generated voice'
 
 /** What a sender is told where speech is not set up. */
 export const SPEECH_OFF_REPLY =
-  'Spoken replies are not set up: they need LOOPCLAW_VOICE_OPENAI_API_KEY or LOOPCLAW_TTS_OPENROUTER=on, and a Telegram bot (LOOPCLAW_TELEGRAM_TOKEN).'
+  'Spoken replies are not set up: they need LOOPCLAW_VOICE_OPENAI_API_KEY or LOOPCLAW_TTS_OPENROUTER=on.'
 export const SPEECH_FAILED_REPLY = 'I could not turn that into speech.'
 export const SPEECH_SAVE_FAILED_REPLY = 'I could not save that speech setting; nothing changed.'
 export const NO_ANSWER_TO_SPEAK_REPLY = 'There is no answer in this conversation to speak yet.'

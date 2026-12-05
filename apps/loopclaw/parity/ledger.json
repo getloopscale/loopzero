@@ -985,8 +985,13 @@
   },
   {
     "id": "H-2",
-    "status": "open",
-    "note": "Built: inbound voice notes reach the handler as `event.audio` on Telegram, Discord, Slack, Mattermost, WhatsApp (Cloud and Baileys), Matrix, Signal and LINE in loopzero-gateways (tests such as `packages/gateway-whatsapp/tests/cloud-inbound-audio.test.ts`), and continuity across platforms runs through memory and session_search (OC-56). Open until loopzero-gateway 0.2.0 and the adapters are published, LoopClaw moves to them, and a test through startLoopClaw transcribes a voice note from a platform other than Telegram. Added on 2026-12-03 in loopzero-gateways 3408c16f7: the WhatsApp Web backend, Feishu and Lark, Google Chat, Teams, WeChat, WeCom, QQ, Zalo Official Account and Zalo personal deliver audio the same way, each test citing the platform document its fixtures follow. Nextcloud Talk and Synology Chat skip audio because their bot APIs document no way to fetch the file; Nextcloud Talk now fills `{file}` and `{mention}` placeholders from the message parameters."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/voice-replies.test.ts",
+      "test": "transcribes a Slack voice clip, read by the published Slack adapter, with no Telegram configured"
+    },
+    "verified_on": "2026-12-05",
+    "note": "Built: inbound voice notes reach the handler as `event.audio` on Telegram, Discord, Slack, Mattermost, WhatsApp (Cloud and Baileys), Matrix, Signal and LINE in loopzero-gateways (tests such as `packages/gateway-whatsapp/tests/cloud-inbound-audio.test.ts`), and continuity across platforms runs through memory and session_search (OC-56). Shipped on 2026-12-05 on loopzero-gateway 0.2.0 and the 0.2.0 adapters from npm: voice replies no longer need `LOOPCLAW_TELEGRAM_TOKEN`, so a voice note from any platform that reads one is transcribed and answered. The published `SlackAdapter`, never connected, turns a documented `file_share` body with an audio clip into the event; LoopClaw's composition, configured with Slack only, downloads the clip with the bot token, transcribes it and sends the agent the transcript (`apps/loopclaw/tests/voice-replies.test.ts`). The transcription endpoint is a stand-in there: no OpenAI key was available for a live run. Added on 2026-12-03 in loopzero-gateways 3408c16f7: the WhatsApp Web backend, Feishu and Lark, Google Chat, Teams, WeChat, WeCom, QQ, Zalo Official Account and Zalo personal deliver audio the same way, each test citing the platform document its fixtures follow. Nextcloud Talk and Synology Chat skip audio because their bot APIs document no way to fetch the file."
   },
   {
     "id": "H-3",

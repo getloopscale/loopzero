@@ -21,7 +21,7 @@ const ERROR_SENTENCE = 'Something went wrong on my side and I could not finish t
 const REFUSAL = 'This assistant answers its owner only.'
 /** What `/tts` adds where no speech credential is set (`src/voice/tts-command.ts`). */
 const SPEECH_OFF =
-  'Spoken replies are not set up: they need LOOPCLAW_VOICE_OPENAI_API_KEY or LOOPCLAW_TTS_OPENROUTER=on, and a Telegram bot (LOOPCLAW_TELEGRAM_TOKEN).'
+  'Spoken replies are not set up: they need LOOPCLAW_VOICE_OPENAI_API_KEY or LOOPCLAW_TTS_OPENROUTER=on.'
 
 const roots: string[] = []
 const children: ChildProcess[] = []

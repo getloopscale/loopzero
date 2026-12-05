@@ -1825,9 +1825,10 @@ running instance uploads and a new instance restores from offsite. It requires
 `LOOPCLAW_BACKUP_TARGET` (plus its token if needed); without the target the test skips and says why. It passed on
 2026-11-30 against an HTTPS store on loopback, and the ledger row OC-99 records the model.
 
-Telegram voice notes can receive spoken replies when
-`LOOPCLAW_VOICE_OPENAI_API_KEY` is set alongside the existing Telegram and chat
-model configuration. Audio is transcribed by `gpt-4o-mini-transcribe`; replies use
+Voice notes can receive spoken replies when `LOOPCLAW_VOICE_OPENAI_API_KEY` is set, on every
+platform whose adapter reads them, Telegram, Discord, Slack, Mattermost, WhatsApp, Matrix, Signal
+and LINE among them. A platform that refuses an audio reply
+gets the text instead. Audio is transcribed by `gpt-4o-mini-transcribe`; replies use
 `gpt-4o-mini-tts` with an AI-generated voice caption. Owner and group rules still
 apply. Audio failures fall back to text. `LOOPCLAW_TTS_OPENROUTER=on` adds OpenRouter speech with
 `OPENROUTER_API_KEY`, and `LOOPCLAW_TTS_PERSONAS` holds named voices as JSON, persona id to

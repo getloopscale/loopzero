@@ -230,8 +230,8 @@ function openRouterSpeechOn(env: Readonly<Record<string, string | undefined>>): 
 }
 
 /**
- * Voice replies from the environment, or `undefined` while none is set up. Voice stays a Telegram
- * feature, so `LOOPCLAW_TELEGRAM_TOKEN` is needed. Speech runs on each provider set up, in
+ * Voice replies from the environment, or `undefined` while none is set up. They answer a voice note
+ * from any platform whose adapter reads one (H-2). Speech runs on each provider set up, in
  * `SPEECH_PROVIDERS` order: `openai` with `LOOPCLAW_VOICE_OPENAI_API_KEY`, and `openrouter` with
  * `LOOPCLAW_TTS_OPENROUTER=on` over `OPENROUTER_API_KEY` (an OpenAI-compatible `/audio/speech`).
  * Voice notes are transcribed by OpenAI alone, so without its key a note is answered with
@@ -242,10 +242,10 @@ export function configuredVoiceReplies(
   request: typeof fetch = fetch,
 ): VoiceReplies | undefined {
   const key = env.LOOPCLAW_VOICE_OPENAI_API_KEY?.trim()
-  // Voice stays a Telegram feature: the token is only a switch here; the adapter does the transport.
-  const token = env.LOOPCLAW_TELEGRAM_TOKEN?.trim()
+  // On every platform: an adapter that reads voice notes hands them over as `event.audio`, and one
+  // that refuses an audio reply gets the text instead (`spokenContext`).
   const openRouter = openRouterSpeechOn(env)
-  if (!token || (!key && !openRouter)) return undefined
+  if (!key && !openRouter) return undefined
   const providers = [...(key ? ['openai'] : []), ...(openRouter ? ['openrouter'] : [])]
   const call = (url: string | URL, init?: RequestInit): Promise<Response> => request(url, {
     ...init, redirect: 'error', signal: AbortSignal.timeout(TIMEOUT_MS),
