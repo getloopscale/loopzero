@@ -60,9 +60,89 @@ describe('createSessionModelSwitch', () => {
   it('refuses a blank model', () => {
     expect(() => createSessionModelSwitch(' ')).toThrow(TypeError)
   })
+
+  it('asks for a service tier on the agent own model when the switch names a tier and no model', () => {
+    const fast = createSessionModelSwitch({ serviceTier: 'priority' })
+    fast.turnOn('chat-a')
+
+    expect(fast.model).toBeUndefined()
+    expect(fast.serviceTier).toBe('priority')
+    expect(fast.modelFor('chat-a', { model: OWN })).toEqual({ ...OWN, serviceTier: 'priority' })
+  })
+
+  it('carries both the second model and the tier when the switch names both', () => {
+    const fast = createSessionModelSwitch({
+      model: 'openrouter/fast-model',
+      serviceTier: 'priority',
+    })
+    fast.turnOn('chat-a')
+
+    expect(fast.modelFor('chat-a', { model: OWN })).toEqual({
+      id: 'openrouter/fast-model',
+      url: OWN.url,
+      params: OWN.params,
+      serviceTier: 'priority',
+    })
+  })
+
+  it('hands back the agent own selection, without the tier, once a tier switch is turned off', () => {
+    const fast = createSessionModelSwitch({ serviceTier: 'priority' })
+    const agent: { model: typeof OWN | { id: string } } = { model: OWN }
+    fast.turnOn('chat-a')
+    agent.model = fast.modelFor('chat-a', agent)!
+
+    fast.turnOff('chat-a')
+    const back = fast.modelFor('chat-a', agent)
+    agent.model = back!
+
+    expect(back).toEqual(OWN)
+    expect(fast.modelFor('chat-a', agent)).toBeUndefined()
+  })
+
+  it('refuses a switch that names neither a model nor a tier', () => {
+    expect(() => createSessionModelSwitch({})).toThrow(TypeError)
+    expect(() => createSessionModelSwitch({ model: ' ' })).toThrow(TypeError)
+  })
 })
 
 describe('createSessionModelSwitch with a real SDK agent', () => {
+  it('runs the agent with the tier while a tier switch is on, and on its own selection once it is off', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'host-tier-switch-'))
+    roots.push(root)
+    const server = await startScriptedModelServer({
+      steps: [{ text: 'one' }, { text: 'two' }, { text: 'three' }],
+    })
+    // The selection is what the switch owns; how each provider puts the tier on the wire is the
+    // SDK's, checked there and live against OpenRouter.
+    const own = { ...server.model, id: 'openrouter/vendor/own-model' }
+    const agent = await Agent.create({
+      agentId: `tier-switch-${String(Date.now())}`,
+      apiKey: 'local',
+      model: own,
+      local: { cwd: root, sessionDir: join(root, 'sessions') },
+    })
+    const fast = createSessionModelSwitch({ serviceTier: 'priority' })
+    const send = async (text: string) => {
+      const model = fast.modelFor('chat', agent)
+      await (await agent.send(text, model === undefined ? {} : { model })).wait()
+    }
+    try {
+      fast.turnOn('chat')
+      await send('first')
+      const whileOn = agent.model
+      fast.turnOff('chat')
+      await send('second')
+      await send('third')
+
+      expect(whileOn).toEqual({ ...own, serviceTier: 'priority' })
+      expect(agent.model).toEqual(own)
+      expect(server.requests).toHaveLength(3)
+    } finally {
+      await agent.dispose()
+      await server.close()
+    }
+  })
+
   it('runs the agent on its own model again after the switch is turned off', async () => {
     const root = mkdtempSync(join(tmpdir(), 'host-model-switch-'))
     roots.push(root)

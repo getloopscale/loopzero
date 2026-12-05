@@ -294,7 +294,7 @@ async function answerTurn(options: ReplyHandlerOptions, turns: ChatTurns, broadc
       const usage = options.usage
       const run = await result
       if (usage === undefined || run === undefined || run.status === 'error') return reply
-      const turn = pricedTurnUsage(run, fastOn ? fast!.models!.model : usage.model)
+      const turn = pricedTurnUsage(run, fastOn ? (fast!.models!.model ?? usage.model) : usage.model)
       usage.write(formatUsageLine('channel', turn))
       const mode = usage.modeFor(event)
       return mode === 'off' ? reply : `${reply}\n\n${formatUsageFooter(mode, turn)}`

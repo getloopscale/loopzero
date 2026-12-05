@@ -487,9 +487,9 @@ describe.skipIf(!LIVE)('chat commands against a real model', () => {
       })
 
       expect(run.replies[0], run.log).toContain('4')
-      expect(run.replies[1], run.log).toBe(`This chat now runs on the fast model, ${missing}.`)
+      expect(run.replies[1], run.log).toBe(fastOnText(missing))
       expect(run.replies[2], run.log).toBe(ERROR_SENTENCE)
-      expect(run.replies[3], run.log).toBe(`This chat is back on ${process.env.LOOPCLAW_MODEL!}.`)
+      expect(run.replies[3], run.log).toBe(fastOffText(process.env.LOOPCLAW_MODEL!))
       expect(run.replies[4], run.log).toContain('4')
     },
   )
@@ -506,8 +506,42 @@ describe.skipIf(!LIVE)('chat commands against a real model', () => {
         LOOPCLAW_FAST_MODEL: fast,
       })
 
-      expect(run.replies[0], run.log).toBe(`This chat now runs on the fast model, ${fast}.`)
+      expect(run.replies[0], run.log).toBe(fastOnText(fast))
       expect(run.replies[1], run.log).toContain('4')
     },
   )
+
+  it(
+    "/fast with no fast model asks the provider's priority tier on the chat's own model, and the turn answers",
+    { timeout: TURN_TIMEOUT_MS * 4 },
+    async () => {
+      needsModel()
+      if (!hasPriorityTier()) throw new Error(`${process.env.LOOPCLAW_MODEL!} has no priority tier; run this on openrouter, openai, google, gemini or anthropic`)
+      const question = 'What is two plus two? Answer with the number only.'
+
+      const run = await chat(['/fast on', question, '/fast status', '/fast off', question])
+
+      expect(run.replies[0], run.log).toBe('Fast mode is on for this chat: its requests ask the provider for the priority tier.')
+      expect(run.replies[1], run.log).toContain('4')
+      expect(run.replies[2], run.log).toBe('Fast mode is on for this chat.')
+      expect(run.replies[3], run.log).toBe('Fast mode is off for this chat.')
+      expect(run.replies[4], run.log).toContain('4')
+    },
+  )
 })
+
+/** Whether the provider of LOOPCLAW_MODEL has the priority tier `/fast` asks for (`src/agent/fast-model.ts`). */
+function hasPriorityTier(): boolean {
+  return ['openai', 'openrouter', 'gemini', 'google', 'anthropic'].includes(process.env.LOOPCLAW_MODEL!.split('/')[0]!)
+}
+
+/** What `/fast on` answers with a fast model set: the tier rides along where the provider has one. */
+function fastOnText(fast: string): string {
+  return hasPriorityTier()
+    ? `Fast mode is on for this chat: it runs on ${fast} and asks the provider for the priority tier.`
+    : `This chat now runs on the fast model, ${fast}.`
+}
+
+function fastOffText(primary: string): string {
+  return hasPriorityTier() ? `Fast mode is off for this chat: it is back on ${primary}.` : `This chat is back on ${primary}.`
+}

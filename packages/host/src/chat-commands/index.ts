@@ -81,7 +81,7 @@ export type {
   ResolveSenderNamesOptions,
 } from './sender-lookup.js'
 export { createSessionModelSwitch } from './model-switch.js'
-export type { SessionModelSwitch } from './model-switch.js'
+export type { SessionModelSwitch, SessionModelSwitchTarget } from './model-switch.js'
 export {
   ConversationExportError,
   conversationHtml,

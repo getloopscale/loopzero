@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- `loopzero-host/chat-commands`: `createSessionModelSwitch` takes `{ model?, serviceTier? }` as well as a model id, so a session can switch to the provider's priority tier on its own model (the SDK's `ModelSelection.serviceTier`), to a second model, or to both. `SessionModelSwitch.model` is now optional and `serviceTier` names the tier; a switch that names neither is a `TypeError` (parity row OC-105).
+
 ## [loopzero-agents 0.2.1, loopzero-host 0.2.1] - 2026-12-05
 
 ### Fixed

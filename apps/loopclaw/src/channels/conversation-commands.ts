@@ -114,8 +114,12 @@ export const TRAJECTORY_NOTICE_LINE =
 export const LOOPS_OFF_REPLY = 'The scheduler is not running, so no loop can start here.'
 export const ALLOWLIST_USAGE_REPLY = ALLOWLIST_USAGE
 export const ALLOWLIST_FIXED_REPLY = 'The allowlist cannot be changed here: set LOOPCLAW_STATE_DIR so it can be kept.'
-export const FAST_UNSET_REPLY = 'No fast model is set; name one in LOOPCLAW_FAST_MODEL.'
-export const FAST_USAGE_REPLY = 'Usage: /fast [on|off] (switch this chat to the fast model and back)'
+export const FAST_UNSET_REPLY =
+  "Fast mode needs a model provider with a fast tier (openai, openrouter, gemini, google or anthropic), or a fast model in LOOPCLAW_FAST_MODEL."
+export const FAST_USAGE_REPLY = 'Usage: /fast [on|off|status|default] (fast mode for this chat: the provider priority tier, the fast model, or both)'
+/** `/fast auto` and `/fast ultrafast` are OpenClaw's; the SDK's tiers are default, flex and priority only. */
+export const FAST_MODE_UNOFFERED_REPLY =
+  'Fast mode here is on or off: the model layer has no automatic or ultrafast tier. Use /fast on or /fast off.'
 
 /** The title of an exported conversation's page. */
 const EXPORT_TITLE = 'Conversation with LoopClaw'
@@ -142,7 +146,7 @@ export const CONVERSATION_COMMAND_DESCRIPTIONS = [
     usage: '/allowlist [list|add|remove] [dm|group|all] [--channel <platform>] [--account <id>] [--resolve] [--config|--store] [<senderId>]',
     description: 'the senders allowed to talk to me in direct messages or in groups, on this chat platform and account unless --channel or --account names another (owner only)',
   },
-  { name: 'fast', usage: '/fast [on|off]', description: 'switch this chat to the fast model and back' },
+  { name: 'fast', usage: '/fast [on|off|status|default]', description: "fast mode for this chat: the provider's priority tier, the fast model, or both" },
 ] as const
 
 const describe = (name: string): string => CONVERSATION_COMMAND_DESCRIPTIONS.find((entry) => entry.name === name)?.description ?? ''
@@ -465,16 +469,36 @@ async function answerAllowlist(allowlist: AllowlistAccess, event: MessageEvent, 
   }
 }
 
+/** What fast mode does for a chat, in the words of the replies: the second model, the tier, or both. */
+function fastOnReply(models: SessionModelSwitch): string {
+  if (models.serviceTier === undefined) return `This chat now runs on the fast model, ${models.model ?? ''}.`
+  return models.model === undefined
+    ? `Fast mode is on for this chat: its requests ask the provider for the ${models.serviceTier} tier.`
+    : `Fast mode is on for this chat: it runs on ${models.model} and asks the provider for the ${models.serviceTier} tier.`
+}
+
+function fastOffReply(models: SessionModelSwitch, primary: string): string {
+  if (models.serviceTier === undefined) return `This chat is back on ${primary}.`
+  return models.model === undefined ? 'Fast mode is off for this chat.' : `Fast mode is off for this chat: it is back on ${primary}.`
+}
+
+/**
+ * `/fast` (OC-105), as OpenClaw's fast mode: `on` asks the provider for its priority tier on the
+ * chat's own model, through the SDK's `serviceTier`, and with `LOOPCLAW_FAST_MODEL` also moves the
+ * chat to that model. `default` clears the chat's choice, which here is off: no instance default exists.
+ */
 function answerFast(fast: FastModelAccess, event: MessageEvent, arg: string): string {
   const { models } = fast
   if (models === undefined) return FAST_UNSET_REPLY
   const choice = arg.trim().toLowerCase()
-  if (choice !== '' && choice !== 'on' && choice !== 'off') return FAST_USAGE_REPLY
+  if (choice === 'auto' || choice === 'ultra' || choice === 'ultrafast') return FAST_MODE_UNOFFERED_REPLY
   const key = fast.keyOf(event)
+  if (choice === 'status') return `Fast mode is ${models.isOn(key) ? 'on' : 'off'} for this chat.`
+  if (choice !== '' && choice !== 'on' && choice !== 'off' && choice !== 'default') return FAST_USAGE_REPLY
   const on = choice === '' ? !models.isOn(key) : choice === 'on'
   if (on) models.turnOn(key)
   else models.turnOff(key)
-  return on ? `This chat now runs on the fast model, ${models.model}.` : `This chat is back on ${fast.primary}.`
+  return on ? fastOnReply(models) : fastOffReply(models, fast.primary)
 }
 
 /**

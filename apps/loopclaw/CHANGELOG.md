@@ -17,6 +17,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- `/fast` is OpenClaw's fast mode: `/fast on` asks the provider for its priority tier on the chat's own model (`service_tier` on OpenAI, OpenRouter and Google, `speed: "fast"` on Anthropic), and with `LOOPCLAW_FAST_MODEL` also moves the chat to that model. `/fast status` and `/fast default` are accepted, and `/fast auto` and `/fast ultrafast` are refused with the reason. On a provider with no fast tier, `/fast` still needs `LOOPCLAW_FAST_MODEL` (parity row OC-105).
 - `/controlui` answers an owner with an Open LoopClaw button that opens the panel as a Telegram Mini App, carrying a one-use launch ticket, in place of pointing at the chat's menu button. It needs loopzero-gateway 0.2.0 and loopzero-gateway-telegram 0.2.0, which LoopClaw already installs (parity row OC-153).
 
 ### Fixed

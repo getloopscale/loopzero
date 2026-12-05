@@ -29,6 +29,7 @@ import {
   BTW_USAGE_REPLY,
   EXPORT_CONTEXT_UNKNOWN_LINE,
   EXPORT_EMPTY_REPLY,
+  FAST_MODE_UNOFFERED_REPLY,
   FAST_UNSET_REPLY,
   FAST_USAGE_REPLY,
   FORK_BUSY_REPLY,
@@ -71,6 +72,8 @@ interface Setup {
   readonly loops?: () => ChatLoops | undefined
   readonly allowlist?: NonNullable<ReplyHandlerOptions['conversationCommands']>['allowlist']
   readonly fastModel?: string
+  /** The tier `/fast` asks for, as the start sets it for a provider that has one. */
+  readonly fastTier?: 'priority'
   /** The workspace `/export` writes in. Default: a fresh temporary folder. */
   readonly workspace?: string
   readonly frames?: ConstructorParameters<typeof FakeAgent>[0]['frames']
@@ -116,7 +119,13 @@ function setup(options: Setup = {}) {
       ...(options.loops === undefined ? {} : { loops: options.loops }),
       ...(options.allowlist === undefined ? {} : { allowlist: options.allowlist }),
       fast: {
-        models: options.fastModel === undefined ? undefined : createSessionModelSwitch(options.fastModel),
+        models:
+          options.fastModel === undefined && options.fastTier === undefined
+            ? undefined
+            : createSessionModelSwitch({
+                ...(options.fastModel === undefined ? {} : { model: options.fastModel }),
+                ...(options.fastTier === undefined ? {} : { serviceTier: options.fastTier }),
+              }),
         primary: 'openrouter/main-model',
         keyOf: (event) => `${event.platform}:${event.channel.id}`,
       },
@@ -821,6 +830,48 @@ describe('/fast on a channel', () => {
     await t.call('a question')
 
     expect(t.sendOptions[0]).not.toHaveProperty('model')
+  })
+
+  it("asks the provider for the priority tier on this chat's own model, as OpenClaw's fast mode does", async () => {
+    const t = setup({ fastTier: 'priority', frames: [assistant('a'), finished()] })
+
+    await t.call('/fast on')
+    await t.call('/fast status')
+    await t.call('first question')
+    await t.call('/fast off')
+    await t.call('second question')
+    await t.call('third question')
+
+    expect(t.replies[0]).toBe("Fast mode is on for this chat: its requests ask the provider for the priority tier.")
+    expect(t.replies[1]).toBe('Fast mode is on for this chat.')
+    expect(t.sendOptions[0]).toMatchObject({ model: { id: 'openrouter/main-model', serviceTier: 'priority' } })
+    expect(t.replies[3]).toBe('Fast mode is off for this chat.')
+    // The SDK keeps a send's model, so the first turn after /fast off names the chat's own selection, with no tier.
+    expect(t.sendOptions[1]).toEqual(expect.objectContaining({ model: { id: 'openrouter/main-model' } }))
+    expect(t.sendOptions[2]).not.toHaveProperty('model')
+  })
+
+  it('switches to the fast model and asks for the tier when both are set', async () => {
+    const t = setup({ fastModel: 'openrouter/fast-model', fastTier: 'priority', frames: [assistant('a'), finished()] })
+
+    await t.call('/fast on')
+    await t.call('a question')
+    await t.call('/fast default')
+
+    expect(t.replies[0]).toBe('Fast mode is on for this chat: it runs on openrouter/fast-model and asks the provider for the priority tier.')
+    expect(t.sendOptions[0]).toMatchObject({ model: { id: 'openrouter/fast-model', serviceTier: 'priority' } })
+    expect(t.replies[2]).toBe('Fast mode is off for this chat: it is back on openrouter/main-model.')
+  })
+
+  it('refuses auto and ultrafast, which no provider tier here offers, naming why', async () => {
+    const t = setup({ fastTier: 'priority' })
+
+    await t.call('/fast auto')
+    await t.call('/fast ultra')
+    await t.call('/fast ultrafast')
+
+    expect(t.replies).toEqual([FAST_MODE_UNOFFERED_REPLY, FAST_MODE_UNOFFERED_REPLY, FAST_MODE_UNOFFERED_REPLY])
+    expect(t.sendOptions).toEqual([])
   })
 
   it('says how to set a fast model when none is set, and gives the usage to anything but on or off', async () => {

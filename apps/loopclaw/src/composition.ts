@@ -195,7 +195,7 @@ import {
 } from './webchat/cloudflare-visitors.js'
 import { configuredVoiceReplies, readSpeechPersonas, withVoiceReplies } from './voice/voice-replies.js'
 import { createWebchatTalk, readTalkSettings, WEBCHAT_TALK_PATH } from './voice/talk.js'
-import { readFastModel } from './agent/fast-model.js'
+import { readFastMode } from './agent/fast-model.js'
 import { readLoopPacing } from './scheduler/loop-pacing.js'
 import { type LoopClawSessionShare, openLoopClawSessionShare, readSessionShareSettings, sessionShareFirst } from './sessions/session-share.js'
 import type { RemoteTransportFactory } from 'loopzero-remote'
@@ -468,8 +468,8 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
   const pairing = options.pairing ?? pairingStoreFor(policy)
   const usage = createUsageHook({ keyOf: chat.keyOf })
   const model = options.env.LOOPCLAW_MODEL
-  const fastModel = readFastModel(options.env)
-  const fastModels = fastModel === undefined ? undefined : createSessionModelSwitch(fastModel)
+  const fastMode = readFastMode(options.env)
+  const fastModels = fastMode === undefined ? undefined : createSessionModelSwitch(fastMode)
   // `/allowlist add`: kept beside the pairings, so it needs the state directory pairing needs.
   const runtimeAllowed =
     policy.stateDir === undefined ? undefined : openRuntimeAllowlist(join(policy.stateDir, 'allowlist.json'))
@@ -622,7 +622,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
             context: chat.contextOf,
             sessionOf: (event) => {
               const sessionKey = chat.keyOf(event)
-              const running = fastModels?.isOn(sessionKey) === true ? fastModels.model : model
+              const running = fastModels?.isOn(sessionKey) === true ? (fastModels.model ?? model) : model
               return { sessionId: chat.sessionIdOf(event), sessionKey, ...(running === undefined ? {} : { model: running }) }
             },
           },
