@@ -36,8 +36,13 @@
   },
   {
     "id": "OC-8",
-    "status": "open",
-    "note": "Open: end-to-end encryption is in loopzero-gateway-matrix 0.2.0 (`encryption` on `MatrixAdapter`), but its `matrixChannel` descriptor does not take that option, and the on-disk crypto store needs the optional peer `indexeddbshim`, which brings native `canvas` and SQLite builds into every LoopClaw install. Wiring it waits on that choice. Unencrypted rooms run through the local Synapse parity harness (`pnpm parity -- --id matrix-dm-pong`)."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/matrix-encryption.live.test.ts",
+      "test": "decrypts a direct message for the agent and sends the reply encrypted"
+    },
+    "verified_on": "2026-12-05",
+    "note": "Shipped on 2026-12-05 on loopzero-gateway-matrix 0.2.0 from npm: `LOOPCLAW_MATRIX_ENCRYPTION=on` builds the Matrix adapter with end-to-end encryption, its crypto store under `LOOPCLAW_STATE_DIR` (`matrix-crypto`, one per labelled account) and an optional masked `LOOPCLAW_MATRIX_ENCRYPTION_PASSWORD`; `indexeddbshim` 19.0.8 is an optional dependency for that store, which adds about 76 MB of native `canvas` and SQLite builds to an install. Against a throwaway Synapse 1.166.0 in Docker, a matrix-js-sdk client with Rust crypto opened an encrypted direct room, the agent received the decrypted text, and the reply arrived as `m.room.encrypted` and decrypted on the client, twice; with the variable off the same check fails because the message never reaches the agent. The agent is a stand-in with a fixed answer: the check is about the channel. The published `matrixChannel` descriptor does not take `encryption`, so LoopClaw constructs `MatrixAdapter` itself; the bot joins rooms by API, since LoopClaw passes no `acceptInvite`."
   },
   {
     "id": "OC-9",

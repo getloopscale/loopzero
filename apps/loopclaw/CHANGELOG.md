@@ -13,6 +13,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `LOOPCLAW_MATRIX_ENCRYPTION=on` lets the Matrix bot read and answer end-to-end encrypted rooms, with its crypto store under `LOOPCLAW_STATE_DIR` and an optional `LOOPCLAW_MATRIX_ENCRYPTION_PASSWORD`. `indexeddbshim` is a new optional dependency for that store (parity row OC-8).
 - `LOOPCLAW_TOOL_SEARCH` and `LOOPCLAW_SKILL_SEARCH` (`auto`, `always` or `off`) keep the tools and the skills out of the request until the agent finds them with `tool_search` or `skill_search`, as OpenClaw's tool search and installed-skill tools do; unset lists everything, as before (parity rows OC-145 and OC-139).
 - `LOOPCLAW_XAI_CODE_EXECUTION=on` gives an owner's direct message `code_execution`, which runs a Python analysis in xAI's sandbox and is billed per call on `XAI_API_KEY`; `LOOPCLAW_XAI_CODE_EXECUTION_MODEL` picks the model (parity row OC-157).
 

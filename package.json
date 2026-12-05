@@ -124,6 +124,7 @@
     "onlyBuiltDependencies": [
       "@swc/core",
       "better-sqlite3",
+      "canvas",
       "esbuild",
       "node-pty",
       "unrs-resolver"

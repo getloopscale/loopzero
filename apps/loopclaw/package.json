@@ -124,7 +124,8 @@
     "zod": "4.6.7"
   },
   "optionalDependencies": {
-    "better-sqlite3": "12.11.1"
+    "better-sqlite3": "12.11.1",
+    "indexeddbshim": "19.0.8"
   },
   "devDependencies": {
     "@eslint/js": "9.39.4",

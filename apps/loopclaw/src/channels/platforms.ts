@@ -209,6 +209,43 @@ function readWhatsappBaileys(env: Readonly<Record<string, string | undefined>>, 
   return { settings: { sessionDir }, secrets: [] }
 }
 
+/** `on` gives the Matrix adapter end-to-end encryption, with its crypto store under `LOOPCLAW_STATE_DIR` (OC-8). */
+const MATRIX_ENCRYPTION_VARIABLE = 'LOOPCLAW_MATRIX_ENCRYPTION'
+/** Optional password the crypto store is encrypted with; without it the store's files are readable by whoever reads the directory. */
+const MATRIX_ENCRYPTION_PASSWORD_VARIABLE = 'LOOPCLAW_MATRIX_ENCRYPTION_PASSWORD'
+const MATRIX_KEYS = [
+  ['homeserverUrl', 'LOOPCLAW_MATRIX_HOMESERVER_URL'],
+  ['accessToken', 'LOOPCLAW_MATRIX_ACCESS_TOKEN'],
+  ['userId', 'LOOPCLAW_MATRIX_USER_ID'],
+] as const
+
+/** Whether the adapter of these Matrix settings encrypts. */
+export function matrixEncrypts(settings: PlatformSettings): boolean {
+  return 'encryptionStoreDir' in settings
+}
+
+/**
+ * Matrix with `LOOPCLAW_MATRIX_ENCRYPTION=on`: the descriptor's three settings plus the crypto store
+ * directory (`matrix-crypto`, or `matrix-crypto-<account>` for a labelled account, under the state
+ * directory) and the optional store password. `undefined` reads the descriptor as usual.
+ */
+function readMatrixEncryption(env: Readonly<Record<string, string | undefined>>, account: string): EnvChannelReading | undefined {
+  const value = (env[MATRIX_ENCRYPTION_VARIABLE] ?? '').trim()
+  if (value === '' || value === 'off') return undefined
+  if (value !== 'on') {
+    throw new LoopClawConfigError(`${MATRIX_ENCRYPTION_VARIABLE} must be on or off, not "${value}"`, { variable: MATRIX_ENCRYPTION_VARIABLE })
+  }
+  const values = MATRIX_KEYS.map(([key, variable]) => [key, variable, (env[variable] ?? '').trim()] as const)
+  const state = (env.LOOPCLAW_STATE_DIR ?? '').trim()
+  const missing = [...values.filter(([, , read]) => read === '').map(([, variable]) => variable), ...(state === '' ? ['LOOPCLAW_STATE_DIR'] : [])]
+  if (missing.length > 0) return { missing }
+  const password = (env[MATRIX_ENCRYPTION_PASSWORD_VARIABLE] ?? '').trim()
+  const settings: Record<string, string> = Object.fromEntries(values.map(([key, , read]) => [key, read]))
+  settings.encryptionStoreDir = join(state, account === DEFAULT_ACCOUNT ? 'matrix-crypto' : `matrix-crypto-${account}`)
+  if (password !== '') settings.encryptionPassword = password
+  return { settings, secrets: [...values.map(([, , read]) => read), ...(password === '' ? [] : [password])] }
+}
+
 /** X: skipped without an allowlist entry, since the adapter would answer nobody; a bad guest limit refuses the start. */
 function checkXSettings(settings: PlatformSettings): readonly string[] | undefined {
   if ((settings.allowFrom ?? '').split(',').every((entry) => entry.trim() === '')) return [`${PREFIX}X_ALLOW_FROM`]
@@ -240,6 +277,11 @@ function specsFor(os: string): Readonly<Record<SupportedPlatform, EnvChannelSpec
           { variable: 'LOOPCLAW_IMESSAGE_ENABLED' },
         )
       },
+    },
+    matrix: {
+      ...CHANNELS.matrix,
+      extraVariables: [MATRIX_ENCRYPTION_VARIABLE, MATRIX_ENCRYPTION_PASSWORD_VARIABLE],
+      readAccount: readMatrixEncryption,
     },
     x: { ...CHANNELS.x, extraVariables: [X_GUEST_DAILY_LIMIT_VARIABLE], checkSettings: checkXSettings },
   }

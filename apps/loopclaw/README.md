@@ -401,6 +401,13 @@ must be that exact URL, because Twilio signs the URL it called.
   conversation. Incoming messages still arrive.
 - Matrix and Mattermost can run locally in Docker (Synapse and the Mattermost preview image), so
   they need no external account.
+- `LOOPCLAW_MATRIX_ENCRYPTION=on` lets the Matrix bot talk in end-to-end encrypted rooms, which is
+  how Matrix opens a direct message by default. The bot's device keys and sessions are kept in
+  `matrix-crypto` under `LOOPCLAW_STATE_DIR` (`matrix-crypto-<account>` for a labelled account), so
+  keep that directory across restarts; Matrix is skipped when no state directory is set.
+  `LOOPCLAW_MATRIX_ENCRYPTION_PASSWORD` encrypts that store and is masked like a token. It needs
+  Node 22.18 or newer and the optional dependency `indexeddbshim`, installed with LoopClaw; when
+  that install failed, the Matrix adapter says so at start.
 
 ### Triggers
 

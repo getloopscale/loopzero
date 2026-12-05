@@ -3,7 +3,9 @@ import type { BasePlatformAdapter, CredentialStore } from 'loopzero-gateway'
 
 import type { PlatformBuild } from './channel-loop.js'
 import { emailCursorConfig } from './email-cursor-store.js'
-import { descriptorFor, isBaileys } from './platforms.js'
+import { MatrixAdapter } from 'loopzero-gateway-matrix'
+
+import { descriptorFor, isBaileys, matrixEncrypts } from './platforms.js'
 import type { ConfiguredPlatform } from './platforms.js'
 
 /** Options that apply to every build, from the authorization policy. */
@@ -77,6 +79,7 @@ export function depsFor(
  * configuration the descriptor refuses throws, which fails only that platform.
  */
 function buildAdapter(entry: ConfiguredPlatform, options: AdapterBuildOptions): BasePlatformAdapter {
+  if (entry.platform === 'matrix' && matrixEncrypts(entry.settings)) return encryptedMatrix(entry.settings)
   const deps = depsFor(entry, options)
   const { adapters, rejected } = createChannels([
     { descriptor: descriptorFor(entry.platform, entry.settings),
@@ -90,6 +93,22 @@ function buildAdapter(entry: ConfiguredPlatform, options: AdapterBuildOptions): 
   if (rejection !== undefined) throw rejection.error
   if (adapter === undefined) throw new Error(`${entry.platform}: no adapter was built`)
   return adapter
+}
+
+/**
+ * The Matrix adapter with end-to-end encryption (OC-8). Built here rather than through the
+ * descriptor, which does not take `encryption` in loopzero-gateway-matrix 0.2.0; group messages
+ * reach LoopClaw's own mention gate, as `configFor` sets for every mention-aware platform.
+ */
+function encryptedMatrix(settings: Readonly<Record<string, string>>): BasePlatformAdapter {
+  const { homeserverUrl, accessToken, userId, encryptionStoreDir, encryptionPassword } = settings
+  return new MatrixAdapter({
+    homeserverUrl: homeserverUrl ?? '',
+    accessToken: accessToken ?? '',
+    userId: userId ?? '',
+    requireMention: false,
+    encryption: { storeDir: encryptionStoreDir ?? '', ...(encryptionPassword === undefined ? {} : { storagePassword: encryptionPassword }) },
+  })
 }
 
 /** One builder per configured account of each platform; the adapter is constructed only when the loop calls it. */
