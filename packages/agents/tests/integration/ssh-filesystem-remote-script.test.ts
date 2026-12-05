@@ -72,10 +72,10 @@ function fixture(options: { readOnly?: boolean; maxFileBytes?: number } = {}) {
 describe.skipIf(!hasSetsid)('SshFilesystem remote script (stand-in ssh, real shell)', () => {
   it('writes a file, creating its parents, and reads the same text back', async () => {
     const { fs, remoteDir } = fixture()
-    const stat = await fs.writeFile('a/b/note.txt', 'héllo\nwörld\n')
+    const stat = await fs.writeFile('a/b/note.txt', 'h\u00e9llo\nw\u00f6rld\n')
     expect(stat).toMatchObject({ size: 14, isFile: true, isDirectory: false })
-    expect(readFileSync(join(remoteDir, 'a/b/note.txt'), 'utf8')).toBe('héllo\nwörld\n')
-    expect(await fs.readFile('a/b/note.txt')).toBe('héllo\nwörld\n')
+    expect(readFileSync(join(remoteDir, 'a/b/note.txt'), 'utf8')).toBe('h\u00e9llo\nw\u00f6rld\n')
+    expect(await fs.readFile('a/b/note.txt')).toBe('h\u00e9llo\nw\u00f6rld\n')
   })
 
   it('reads a binary file with its NUL bytes intact', async () => {

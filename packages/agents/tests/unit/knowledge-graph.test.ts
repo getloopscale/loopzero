@@ -166,7 +166,7 @@ describe('merging entities', () => {
         fields: { role: 'manager' },
       },
       statement: 'A. Souza likes tea.',
-      source: said('A. Souza gosta de chá'),
+      source: said('A. Souza likes tea'),
     })
     return { survivor: first.entity, absorbed: second.entity }
   }

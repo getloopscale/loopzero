@@ -204,7 +204,7 @@ describe('reading hand edits of the vault back into the store', () => {
     await store.recordFact({
       entity: { id: entityId },
       statement: 'The billing service has an on-call rotation.',
-      source: said('billing tem plantão'),
+      source: said('billing is on call'),
     })
     expect(await readFile(page.path, 'utf8')).toBe(edited)
     expect(errors).toHaveLength(1)
@@ -261,7 +261,7 @@ describe('reading hand edits of the vault back into the store', () => {
     await store.recordFact({
       entity: { id: entityId },
       statement: 'The billing service has an on-call rotation.',
-      source: said('billing tem plantão'),
+      source: said('billing is on call'),
     })
     expect((await pageOf(store, entityId)).text).toContain('on-call rotation')
   })
@@ -276,7 +276,7 @@ describe('reading hand edits of the vault back into the store', () => {
       await store.recordFact({
         entity: { id: entityId },
         statement: 'The billing service has an on-call rotation.',
-        source: said('billing tem plantão'),
+        source: said('billing is on call'),
       })
     } finally {
       await chmod(typeDirectory, 0o700)

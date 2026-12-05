@@ -1,9 +1,9 @@
-import { existsSync, mkdirSync, mkdtempSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import type { MessageEvent } from "loopzero-gateway";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { isIncognito, sessionAgentOptions } from "../src/control-plane/agent-factory.js";
 import { createProgressGate } from "loopzero-host/reply-output";
@@ -46,11 +46,20 @@ describe("incognito sessions", () => {
   });
 
   it("never removes a directory outside the temp root", async () => {
+    // A checkout can itself live under the system temp directory, so the temp root is moved to a
+    // fresh directory of its own: the working directory is then outside it wherever the clone is.
+    const root = mkdtempSync(join(tmpdir(), "incognito-root-"));
+    vi.stubEnv("TMPDIR", root);
     const dir = mkdtempSync(join(process.cwd(), ".incognito-guard-"));
-    const agent = withIncognitoCleanup({ dispose: async () => undefined } as unknown as Parameters<typeof withIncognitoCleanup>[0], dir);
-    await agent.dispose();
-    expect(existsSync(dir)).toBe(true);
-    (await import("node:fs")).rmSync(dir, { recursive: true });
+    try {
+      const agent = withIncognitoCleanup({ dispose: async () => undefined } as unknown as Parameters<typeof withIncognitoCleanup>[0], dir);
+      await agent.dispose();
+      expect(existsSync(dir)).toBe(true);
+    } finally {
+      vi.unstubAllEnvs();
+      rmSync(dir, { recursive: true, force: true });
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it("opens a session agent in a temp directory and removes it at dispose", async () => {

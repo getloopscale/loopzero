@@ -65,7 +65,7 @@ describe('readProgressCardInput', () => {
     [{ plan: [{ step: 'x'.repeat(513), status: 'pending' }] }, /longer than 512 bytes/],
     [{ plan: [{ step: ' ', status: 'pending' }] }, /has no step text/],
     [{ plan: [{ step: 'a', status: 'done' }] }, /use pending, in_progress or completed/],
-    [{ markdown: 'é'.repeat(4097) }, /longer than 8192 bytes/],
+    [{ markdown: '\u00e9'.repeat(4097) }, /longer than 8192 bytes/],
   ])('refuses %#', (raw, message) => {
     expect(failureOf(raw)).toMatchObject({
       code: 'invalid_progress_card',

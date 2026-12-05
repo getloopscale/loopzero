@@ -69,7 +69,7 @@ describe('createKnowledgeStore', () => {
   it('finds an entity by an alias, ignoring case and accents, and records onto it', async () => {
     const store = open()
     const { entity } = await store.recordFact({
-      entity: { name: 'José', kind: 'person', aliases: ['Zé'] },
+      entity: { name: 'Jos\u00e9', kind: 'person', aliases: ['Z\u00e9'] },
       statement: 'Likes tea.',
       source: said,
     })

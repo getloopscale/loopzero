@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Counts OBJ-6's 113 parity rows by machine and names every row nobody has answered.
+ * Counts OBJ-6's 159 parity rows by machine and names every row nobody has answered.
  *
- * B-404. The rows live in two tracked documents: the 107 `| OC-N |` rows of the OpenClaw
+ * B-404. The rows live in two tracked documents: the 152 `| OC-N |` rows of the OpenClaw
  * capability inventory and the 7 rows of the Hermes table in the objectives. The answers live in
  * `apps/loopclaw/parity/ledger.json`. This module reads the documents in place (never a copy of
  * their ids) and requires EXACT counts, so a renamed header or a deleted row is a loud
@@ -23,7 +23,8 @@ export const INVENTORY_PATH = 'docs/wiki/references/openclaw-capability-inventor
 export const HERMES_PATH = 'docs/wiki/product/objectives.md'
 export const LEDGER_PATH = 'apps/loopclaw/parity/ledger.json'
 
-const INVENTORY_FLOOR = 107
+/** OC-1 to OC-107, plus OC-117 to OC-161 from the re-inventory of OpenClaw 2026.11.12. */
+export const INVENTORY_FLOOR = 152
 const HERMES_FLOOR = 7
 
 /** Ids of the `| OC-N |` rows, in file order. */

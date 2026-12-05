@@ -38,7 +38,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import { join, relative, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const REPO_ROOT = join(__dirname, '..', '..')
+const REPO_ROOT = join(import.meta.dirname, '..', '..')
 
 /**
  * Scanned roots, relative to the repository root. `"."` means the whole repository.
@@ -100,6 +100,20 @@ const FILE_ALLOWLIST = new Set<string>([
   // Translating them removes the cases the test exists for — the same reason this file exempts
   // itself one line above.
   'tests/lint/task-marker.test.ts', // english-only: the gate must name what it detects
+  // Code whose job is to read other languages. The knowledge guard matches prompt-injection phrases
+  // in Portuguese, Spanish, French and German; the knowledge index drops Portuguese stopwords; recall
+  // folds accented letters. Their words are data the feature needs, not prose, and their tests feed
+  // them the text they exist to handle.
+  'packages/agents/src/knowledge/knowledge-document-guard.ts',
+  'packages/agents/src/knowledge/knowledge-index.ts',
+  'packages/agents/src/knowledge/knowledge-recall.ts',
+  'packages/agents/tests/unit/knowledge-document-guard-multilingual.test.ts',
+  'packages/agents/tests/unit/knowledge-document-extraction.test.ts',
+  'packages/agents/tests/unit/knowledge-index.test.ts',
+  'packages/agents/tests/unit/knowledge-recall.test.ts',
+  // The HTML named-entity table: its `apos` key is the entity name, which the lexicon reads as an
+  // unaccented Portuguese word.
+  'packages/agents/src/research/web-source-reader.ts',
   // Two entries were removed on 2026-08-06, each on the condition its own comment had set. The
   // Portuguese course was decomposed into English documentation, and the recall probe that matched
   // a Brazilian city name in both spellings went with it. The gate now covers every word that

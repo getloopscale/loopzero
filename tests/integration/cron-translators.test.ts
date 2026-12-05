@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { runInNewContext } from 'node:vm'
 import ts from 'typescript'
@@ -494,7 +494,10 @@ describe('generated Deno cron entry, executed', () => {
   })
 
   it('resolves every import specifier of the generated entry to a built file exporting the imported names', () => {
-    const entry = join(root, 'crons-resolve-entry.ts')
+    // The entry sits one level below an app root that has the config it imports, as in a build.
+    mkdirSync(join(root, 'gen'))
+    writeFileSync(join(root, 'loopzero.config.ts'), 'export default {}\n')
+    const entry = join(root, 'gen', 'crons-resolve-entry.ts')
     translateCronToDeno(entry, [cron('q', '* * * * *')], { configImport: '../loopzero.config.ts' })
     const content = readFileSync(entry, 'utf8')
     const pkgDir = resolve('packages/loopzero')
@@ -543,7 +546,9 @@ describe('generated Deno cron entry, executed', () => {
     // eslint-disable-next-line sonarjs/no-os-command-from-path -- optional dev tool lookup
     if (spawnSync('deno', ['--version']).status === 0) {
       // eslint-disable-next-line sonarjs/no-os-command-from-path -- optional dev tool
-      const checked = spawnSync('deno', ['check', entry], { encoding: 'utf8' })
+      // `--sloppy-imports`: the built declarations import their chunks as `./chunk.js`, which only
+      // exists as `./chunk.d.ts`; TypeScript maps the one to the other and Deno does not by default.
+      const checked = spawnSync('deno', ['check', '--sloppy-imports', entry], { encoding: 'utf8' })
       expect(checked.status, checked.stderr).toBe(0)
     }
   })

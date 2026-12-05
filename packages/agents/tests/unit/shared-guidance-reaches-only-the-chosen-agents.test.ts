@@ -106,11 +106,11 @@ describe('loadAgentGuidance', () => {
 
   it('counts UTF-8 bytes and the separators against the combined limit', () => {
     const names = ['a.md', 'b.md', 'c.md', 'd.md']
-    for (const name of names) write(name, 'é'.repeat(8192))
+    for (const name of names) write(name, '\u00e9'.repeat(8192))
     expect(() => loadAgentGuidance(config({ append: names }))).toThrow(
       'combined instructions exceed',
     )
-    write('d.md', 'é'.repeat(8189))
+    write('d.md', '\u00e9'.repeat(8189))
     expect(loadAgentGuidance(config({ append: names })).contributionFor('main')).toBeDefined()
   })
 

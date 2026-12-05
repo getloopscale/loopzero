@@ -1,9 +1,18 @@
 import { cpus, freemem, totalmem } from 'node:os'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import { defineConfig } from 'vitest/config'
 
 const MAX_WORKERS = Math.max(2, cpus().length - 4)
+
+const REPO_ROOT = path.dirname(fileURLToPath(import.meta.url))
+const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+/** A path under an OS temp directory that is not inside this repository (see `server.deps`). */
+// eslint-disable-next-line security/detect-non-literal-regexp -- built from this file's own path, escaped
+const TEMP_PATH_OUTSIDE_REPO = new RegExp(
+  `^(?!${escapeRegExp(REPO_ROOT)}/)(?:/tmp/|/var/folders/|/private/var/folders/)`,
+)
 
 /**
  * What the run actually got, printed once, in CI only (getloopscale/loopzero#635).
@@ -147,9 +156,13 @@ export default defineConfig({
     // `os.tmpdir()` on linux/mac) covers every test fixture path.
     // Without this hook, ~89 tests fail (LoopZeroConfigError "Cannot find
     // module" cascade) — verified empirically 2026-06-05.
+    //
+    // The repository itself is left out of the match: a checkout can live under the temp directory
+    // (a CI workspace or a git worktree there), and externalizing its own sources would hand the
+    // whole suite to Node untransformed, with no `.js` to `.ts` resolution and no `__dirname`.
     server: {
       deps: {
-        external: [/^\/tmp\//, /^\/var\/folders\//, /^\/private\/var\/folders\//],
+        external: [TEMP_PATH_OUTSIDE_REPO],
       },
     },
     // loopzero-test-suite-cleanup T5 — integration tests spawn `loopzero dev`
@@ -340,6 +353,10 @@ export default defineConfig({
         __dirname,
         'packages/agents/src/persistence-entry.ts',
       ),
+      // `/sandbox` reaches the framework through `allowlistedEnv` in the ACP agent environment, and
+      // `/testing` through a root test; both resolved to `…/src/index.ts/<subpath>` without a line.
+      'loopzero-agents/sandbox': path.resolve(__dirname, 'packages/agents/src/sandbox-entry.ts'),
+      'loopzero-agents/testing': path.resolve(__dirname, 'packages/agents/src/testing/index.ts'),
       // The bare specifier MUST stay last: a string alias matches by prefix.
       //
       // Recorded because the comment above has warned about this since M84 and it still caught two

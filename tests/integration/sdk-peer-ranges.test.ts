@@ -113,8 +113,11 @@ describe('SDK-family peer/version ranges are closed + aligned', () => {
       const peers = readPkg(manifest).peerDependencies as Record<string, string>
       expect(peers['loopzero-sdk'], manifest).toBe(expected)
     }
+    // loopzero-agents depends on the SDK directly, and the same range as the peers: `^0.1.0` gave an
+    // app on loopzero-sdk 0.2 a second copy of the SDK inside loopzero-agents.
     const agents = readPkg('packages/agents/package.json').dependencies as Record<string, string>
-    expect(agents['loopzero-sdk']).toBe('^0.1.0')
+    expect(agents['loopzero-sdk']).toBe('>=0.1.0 <1.0.0')
+    expect(agents['loopzero-sdk-tools']).toBe('>=0.1.0 <1.0.0')
     const root = readPkg('package.json') as { pnpm: { overrides: Record<string, string> } }
     // The tree runs on one exact SDK, and it has to be a release of the declared line.
     const override = root.pnpm.overrides['loopzero-sdk'] ?? ''

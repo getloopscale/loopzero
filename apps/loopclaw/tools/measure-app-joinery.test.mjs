@@ -119,7 +119,9 @@ describe('signals are not vacuous', () => {
   })
 })
 
-describe('framework-name duplicates', () => {
+// Each case builds a TypeScript program over the fixture's declarations, which takes one to two
+// seconds on an idle machine; the default 5 s ran out under a loaded full-suite run.
+describe('framework-name duplicates', { timeout: 60_000 }, () => {
   function appWithDep(
     files,
     exportsMap = { '.': { types: './dist/index.d.ts' }, './sub': { types: './dist/sub.d.ts' } },

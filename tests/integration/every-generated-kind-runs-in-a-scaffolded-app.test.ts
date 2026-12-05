@@ -12,6 +12,7 @@ import {
 } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import { createRequire } from 'node:module'
+import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -304,10 +305,18 @@ describe('every generated kind runs in a scaffolded app', () => {
     const { resolveSandboxPosture } = await import('loopzero-sdk/sandbox')
     if (resolveSandboxPosture({ mode: 'workspace-write' }).enforced) {
       expect(await runCommandTool.handler({ command: 'echo sandboxed' })).toBe('sandboxed\n')
-      const escape = join(dir, 'escape-proof.txt')
-      const write = await runCommandTool.handler({ command: `touch ${escape}` })
-      expect(write).toMatch(/^exit [1-9]/)
-      expect(existsSync(escape)).toBe(false)
+      // `workspace-write` leaves /tmp writable, so when the checkout itself sits under /tmp the
+      // proof goes to a path outside every writable root instead.
+      const escape = dir.startsWith('/tmp/')
+        ? join(homedir(), `.loopzero-escape-proof-${String(process.pid)}.txt`)
+        : join(dir, 'escape-proof.txt')
+      try {
+        const write = await runCommandTool.handler({ command: `touch ${escape}` })
+        expect(write).toMatch(/^exit [1-9]/)
+        expect(existsSync(escape)).toBe(false)
+      } finally {
+        rmSync(escape, { force: true })
+      }
       return
     }
     await expect(runCommandTool.handler({ command: 'echo sandboxed' })).rejects.toMatchObject({

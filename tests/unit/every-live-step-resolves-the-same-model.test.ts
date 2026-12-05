@@ -42,6 +42,12 @@ const PINNED_MODEL_FILES = new Map([
   ],
 ])
 
+/**
+ * Live files that call no model at all: they drive a remote sandbox runtime (Crabbox, OpenShell)
+ * and check its shell and file operations, so there is no model for the job to choose.
+ */
+const MODEL_FREE_FILES = new Set(['crabbox-sandbox.live.test.ts', 'openshell-sandbox.live.test.ts'])
+
 function liveTests(dir: string): string[] {
   return existsSync(dir)
     ? readdirSync(dir)
@@ -116,7 +122,9 @@ describe('the live files', () => {
     expect(code).not.toMatch(/\bLIVE_MODEL\b/)
   })
 
-  const jobModelFiles = agentsFiles.filter((file) => !PINNED_MODEL_FILES.has(basename(file)))
+  const jobModelFiles = agentsFiles.filter(
+    (file) => !PINNED_MODEL_FILES.has(basename(file)) && !MODEL_FREE_FILES.has(basename(file)),
+  )
 
   it.each(jobModelFiles)('%s resolves its SDK-routed model through resolveSdkLiveModel', (file) => {
     expect(readFileSync(file, 'utf8')).toMatch(/const MODEL = resolveSdkLiveModel\(process\.env\)/)
@@ -139,8 +147,10 @@ describe('the live files', () => {
     },
   )
 
-  it('covers the six agents live files and the LoopCode A2A test', () => {
-    expect(agentsFiles).toHaveLength(6)
+  it('covers the eight agents live files and the LoopCode A2A test', () => {
+    expect(agentsFiles).toHaveLength(8)
+    for (const name of MODEL_FREE_FILES)
+      expect(agentsFiles.map((file) => basename(file))).toContain(name)
     expect(loopcodeFiles).toContain(LOOPCODE_A2A_TEST)
   })
 })
