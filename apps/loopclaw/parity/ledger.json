@@ -21,8 +21,13 @@
   },
   {
     "id": "OC-4",
-    "status": "open",
-    "note": "Open until a live round trip runs on Discord: the bot token was accepted on 2026-11-30, but no second Discord account exists to message the bot."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/discord-person.live.test.ts",
+      "test": "answers the owner who messages the bot directly"
+    },
+    "verified_on": "2026-12-06",
+    "note": "Live on 2026-12-06 on the real Discord with openrouter/anthropic/claude-haiku-5.5: the owner, a real account, sent the bot direct messages and LoopClaw answered each in that channel, repeating a code it was given and recalling a code from the turn before (`tests/live/discord-person.live.test.ts`, 2 of 2). Every message was read back from Discord's REST API with the bot token, not from LoopClaw."
   },
   {
     "id": "OC-5",
@@ -574,7 +579,7 @@
   {
     "id": "OC-64",
     "status": "open",
-    "note": "Image is built and verified live (apps/loopclaw/tests/live/image-generation.live.test.ts, 2026-11-30). Video and music are built in loopzero-sdk-tools/media-generation (video_generate, music_generate; OpenRouter /videos with polling under one deadline, OpenRouter Lyria 3 streaming, and fal's queue with cancel) and passed live on 2026-12-01: x-ai/grok-imagine-video returned an h264 mp4 checked with ffprobe and google/lyria-3-clip-preview an mp3. Open until LoopClaw installs a published loopzero-sdk-tools with that subpath and wires the tools (the patch is ready), a fal account runs its live test, and loopzero-gateway gains a video attachment kind; until then a clip stays in the workspace and the tool names its path. OpenClaw returns a task id and wakes the session when the job ends; here the job runs inside the turn."
+    "note": "Image is built and verified live (apps/loopclaw/tests/live/image-generation.live.test.ts, 2026-11-30). Video and music are built in loopzero-sdk-tools/media-generation (video_generate, music_generate; OpenRouter /videos with polling under one deadline, OpenRouter Lyria 3 streaming, and fal's queue with cancel) and passed live on 2026-12-01: x-ai/grok-imagine-video returned an h264 mp4 checked with ffprobe and google/lyria-3-clip-preview an mp3. LoopClaw installs loopzero-sdk-tools 0.2.0 from npm and offers both tools over OpenRouter or fal (`LOOPCLAW_VIDEO_MODEL`, `LOOPCLAW_MUSIC_MODEL`, `src/tools/media-generation.ts`), sending a clip as a file attachment. fal's queue passed live on 2026-12-06 (`packages/sdk-tools/tests/media-generation-live.test.ts` in loopzero-sdk, both fal cases): an h264 mp4 of 5.6 s and an mp3 of 187 s, checked with ffprobe. Open until loopzero-gateway gains a video attachment kind, so a clip plays in the chat instead of arriving as a file to download. OpenClaw returns a task id and wakes the session when the job ends; here the job runs inside the turn."
   },
   {
     "id": "OC-65",
