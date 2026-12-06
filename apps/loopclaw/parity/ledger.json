@@ -6,8 +6,13 @@
   },
   {
     "id": "OC-2",
-    "status": "open",
-    "note": "Open until a live round trip runs on Telegram: the bot token was accepted on 2026-11-30, but a bot cannot message itself, so the check needs a person to send the bot a message."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/telegram-person.live.test.ts",
+      "test": "answers a person who messages the bot"
+    },
+    "verified_on": "2026-12-06",
+    "note": "Shipped on 2026-12-06: the LoopClaw entry ran as its own process on the real bot token, a person messaged the bot from Telegram Web, and the reply reached that chat with the code the person asked it to repeat. A recorder preloaded into the process (`tests/live/support/telegram-api-recorder.ts`) writes each Bot API call, through grammy's node-fetch, without the token. Passed on openrouter/anthropic/claude-haiku-5.5 and on openrouter/google/gemini-2.5-flash-lite."
   },
   {
     "id": "OC-3",
@@ -409,7 +414,7 @@
   {
     "id": "OC-49",
     "status": "open",
-    "note": "Open until a live run on Telegram, Slack or Discord shows a reply edited in place while it streams; that needs a person to message the bot."
+    "note": "loopzero-gateway-agent gained `streamReply` (getloopscale/loopzero-gateways f5d43b28, released as 0.3.0 in 01e3a35c): the answer is sent with its first paragraphs and edited in place as more arrive, on adapters that declare `streamingPreview`. With that build in place of 0.2.0, LoopClaw on the real Telegram sent a 1939 character answer as one message, first at 689 characters and then edited twice (`tests/live/telegram-person.live.test.ts`, 'edits its reply in place while the answer streams'). Before, it sent the whole answer once. Open until loopzero-gateway-agent 0.3.0 is on npm and LoopClaw turns `streamReply` on against it."
   },
   {
     "id": "OC-50",
@@ -955,8 +960,13 @@
   },
   {
     "id": "OC-102",
-    "status": "open",
-    "note": "Built in loopzero-sdk 64aee69c: `loopzero-sdk-tools/voice` speech synthesis over OpenAI-compatible `/audio/speech`, run live on 2026-12-01 through OpenRouter (hexgrad/kokoro-82m). LoopClaw's voice replies still use loopzero-plugin-voice and has no `/tts` command. Open until the release reaches LoopClaw and a real Telegram voice reply is recorded."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/telegram-person.live.test.ts",
+      "test": "answers in a voice note after /tts on"
+    },
+    "verified_on": "2026-12-06",
+    "note": "Shipped on 2026-12-06: after `/tts on` from the owner, a text message to the real bot was answered with a Telegram voice note (`sendVoice`, accepted), spoken through OpenRouter with `LOOPCLAW_TTS_OPENROUTER=on` and no other speech key. Telegram Web showed it as an AI-generated voice message."
   },
   {
     "id": "OC-103",
