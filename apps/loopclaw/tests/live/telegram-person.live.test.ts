@@ -1,13 +1,13 @@
 import { spawn, type ChildProcess } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 /**
- * OC-2, OC-49 and OC-102 on the real Telegram, with a person on the other side. The LoopClaw entry
+ * OC-2, OC-49, OC-102 and OC-103 on the real Telegram, with a person on the other side. The LoopClaw entry
  * runs as a process of its own on the bot token, with a recorder preloaded that writes each Bot API
  * call it makes (`support/telegram-api-recorder.ts`). Each case prints what the person must send to
  * the bot, waits for that message to arrive, and then checks what the bot did in that chat.
@@ -16,11 +16,16 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
  * and LOOPCLAW_LIVE_TELEGRAM_OWNER, the Telegram user id of the person, who is made the owner. Nothing
  * else may poll the same bot while it runs. The cases run in order and share the instance.
  * `LOOPCLAW_LIVE_TELEGRAM_LOG` names a file that gets the instance's whole output, for a failure.
+ * With `LOOPCLAW_VOICE_DEEPGRAM_API_KEY` set, a last case asks the person to send an audio file the
+ * test synthesizes, and checks that Deepgram's transcript reached the model.
  */
 const LIVE = process.env.LOOPCLAW_LIVE === '1' && process.env.LOOPCLAW_LIVE_TELEGRAM_PERSON === '1'
 const TOKEN = (process.env.LOOPCLAW_TELEGRAM_TOKEN ?? '').trim()
 const OWNER = (process.env.LOOPCLAW_LIVE_TELEGRAM_OWNER ?? '').trim()
 const OPENROUTER = (process.env.OPENROUTER_API_KEY ?? '').trim()
+const DEEPGRAM = (process.env.LOOPCLAW_VOICE_DEEPGRAM_API_KEY ?? '').trim()
+/** Spoken code words: each is one plain English word a transcriber writes the same way every time. */
+const CODE_WORDS = ['lantern', 'volcano', 'pineapple', 'harbor', 'meadow', 'compass', 'glacier', 'orchard']
 const MODEL = (process.env.LOOPCLAW_MODEL ?? 'openrouter/google/gemini-2.5-flash-lite').trim()
 const APP = join(__dirname, '..', '..')
 const LOG = process.env.LOOPCLAW_LIVE_TELEGRAM_LOG
@@ -39,6 +44,7 @@ interface Call {
   readonly result_chat_id?: number
   readonly text?: string
   readonly voice?: boolean
+  readonly audio?: boolean
   readonly fields?: readonly string[]
 }
 
@@ -101,6 +107,7 @@ describe.skipIf(!LIVE || TOKEN === '' || OWNER === '' || OPENROUTER === '')('Loo
           LOOPCLAW_STATE_DIR: mkdtempSync(join(root, 'state-')),
           LOOPCLAW_TELEGRAM_TOKEN: TOKEN,
           LOOPCLAW_TTS_OPENROUTER: 'on',
+          ...(DEEPGRAM === '' ? {} : { LOOPCLAW_VOICE_DEEPGRAM_API_KEY: DEEPGRAM }),
           LOOPCLAW_LIVE_TELEGRAM_RECORD: record,
         },
         stdio: ['ignore', 'pipe', 'pipe'],
@@ -182,5 +189,46 @@ describe.skipIf(!LIVE || TOKEN === '' || OWNER === '' || OPENROUTER === '')('Loo
       'the voice note',
     )
     expect(voice.ok).toBe(true)
+  })
+
+  it.skipIf(DEEPGRAM === '')('transcribes an audio note with Deepgram and answers what it said', { timeout: 2 * PERSON_TIMEOUT_MS + REPLY_TIMEOUT_MS }, async () => {
+    // Answers in text, so the reply shows what the model heard.
+    const off = await personSends('/tts off')
+    await until(
+      () => calls().find((call) => call.at > off.at && call.method === 'sendMessage' && call.ok === true && String(call.chat_id) === String(off.chat_id)),
+      REPLY_TIMEOUT_MS,
+      'the /tts off answer',
+    )
+    const word = CODE_WORDS[randomBytes(1)[0]! % CODE_WORDS.length]!
+    const speech = await fetch('https://openrouter.ai/api/v1/audio/speech', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${OPENROUTER}`, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model: 'hexgrad/kokoro-82m',
+        voice: 'af_heart',
+        response_format: 'mp3',
+        input: `Hello. The code word for this test is ${word}. Please reply with the code word only.`,
+      }),
+    })
+    expect(speech.ok).toBe(true)
+    const file = join(root, `code-word-${nonce()}.mp3`)
+    writeFileSync(file, new Uint8Array(await speech.arrayBuffer()))
+    process.stderr.write(`\n>>> send the bot this audio file: ${file}\n`)
+    const inbound = await until(
+      () => calls().find((call) => call.at > off.at && call.method === 'inbound' && String(call.from_id) === OWNER && (call.audio === true || call.voice === true)),
+      PERSON_TIMEOUT_MS,
+      'the audio note',
+    )
+
+    const reply = await until(
+      () =>
+        calls().find(
+          (call) => call.at > inbound.at && (call.method === 'sendMessage' || call.method === 'editMessageText') && call.ok === true &&
+            String(call.chat_id) === String(inbound.chat_id) && call.text?.toLowerCase().includes(word) === true,
+        ),
+      REPLY_TIMEOUT_MS,
+      `a reply naming "${word}"`,
+    )
+    expect(reply.text?.toLowerCase()).toContain(word)
   })
 })

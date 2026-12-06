@@ -1835,7 +1835,9 @@ running instance uploads and a new instance restores from offsite. It requires
 Voice notes can receive spoken replies when `LOOPCLAW_VOICE_OPENAI_API_KEY` is set, on every
 platform whose adapter reads them, Telegram, Discord, Slack, Mattermost, WhatsApp, Matrix, Signal
 and LINE among them. A platform that refuses an audio reply
-gets the text instead. Audio is transcribed by `gpt-4o-mini-transcribe`; replies use
+gets the text instead. Audio is transcribed by `gpt-4o-mini-transcribe`, and by Deepgram with
+`LOOPCLAW_VOICE_DEEPGRAM_API_KEY`, which takes the note when OpenAI fails or is not set up.
+Deepgram only transcribes, so with its key alone the answers to voice notes are text. Replies use
 `gpt-4o-mini-tts` with an AI-generated voice caption. Owner and group rules still
 apply. Audio failures fall back to text. `LOOPCLAW_TTS_OPENROUTER=on` adds OpenRouter speech with
 `OPENROUTER_API_KEY`, and `LOOPCLAW_TTS_PERSONAS` holds named voices as JSON, persona id to

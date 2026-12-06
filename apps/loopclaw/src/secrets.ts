@@ -5,6 +5,7 @@ import type { ToolSettings } from './tools/tool-settings.js'
 import { hubSecrets } from './tools/hub-tools.js'
 import { mediaSecrets } from './tools/media-generation.js'
 import { xaiCodeExecutionSecrets } from './tools/xai-code-execution.js'
+import { voiceSecrets } from './voice/voice-replies.js'
 import { voiceCallSecrets } from './voice/phone-call.js'
 import { eventSecrets, type EventSettings } from './triggers/trigger-settings.js'
 import { extraModelKeys } from './control-plane/settings.js'
@@ -29,9 +30,9 @@ export function processSecrets(
   a2a?: A2ASettings,
 ): string[] {
   const { env } = sources
-  const keys = [env.LOOPZERO_API_KEY, env.OPENROUTER_API_KEY, env.LOOPCLAW_VOICE_OPENAI_API_KEY, env.LOOPMEM_API_KEY, ...extraModelKeys(env)]
+  const keys = [env.LOOPZERO_API_KEY, env.OPENROUTER_API_KEY, env.LOOPMEM_API_KEY, ...extraModelKeys(env)]
     .map((value) => (value ?? '').trim())
     .filter((value) => value !== '')
   const tokens = [settings.controlToken, settings.webchatToken].filter((token) => token !== undefined)
-  return [...resolvePlatforms(env).secrets, ...keys, ...tokens, ...tools.secrets, ...(sources.importedSecrets ?? []), ...(events === undefined ? [] : eventSecrets(events)), ...(a2a === undefined ? [] : a2aSecrets(a2a)), ...voiceCallSecrets(env), ...mediaSecrets(env), ...hubSecrets(env), ...xaiCodeExecutionSecrets(env)]
+  return [...resolvePlatforms(env).secrets, ...keys, ...tokens, ...tools.secrets, ...(sources.importedSecrets ?? []), ...(events === undefined ? [] : eventSecrets(events)), ...(a2a === undefined ? [] : a2aSecrets(a2a)), ...voiceSecrets(env), ...voiceCallSecrets(env), ...mediaSecrets(env), ...hubSecrets(env), ...xaiCodeExecutionSecrets(env)]
 }

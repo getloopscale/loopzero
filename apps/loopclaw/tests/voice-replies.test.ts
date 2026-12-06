@@ -337,6 +337,39 @@ describe('voice note replies', () => {
     expect(request).not.toHaveBeenCalled()
   })
 
+  it('transcribes a voice note with Deepgram when LOOPCLAW_VOICE_DEEPGRAM_API_KEY is the only audio key', async () => {
+    const request = vi.fn<typeof fetch>(async () =>
+      Response.json({ metadata: { request_id: 'r1' }, results: { channels: [{ alternatives: [{ transcript: ' hello from deepgram ' }] }] } }),
+    )
+    const voice = configuredVoiceReplies({ LOOPCLAW_VOICE_DEEPGRAM_API_KEY: 'deepgram-secret' }, request)
+    const event = note()
+    const ctx = context(event)
+    const handler = vi.fn(async (_event: MessageEvent, inner: GatewayContext) => { await inner.reply('answer in text') })
+
+    await withVoiceReplies(handler, voice)(event, ctx)
+
+    expect(voice?.providers).toEqual([])
+    expect(handler.mock.calls[0]?.[0].text).toBe('hello from deepgram')
+    const [url, init] = request.mock.calls[0]!
+    expect(String(url)).toMatch(/^https:\/\/api\.deepgram\.com\/v1\/listen/)
+    expect(new Headers(init?.headers).get('authorization')).toBe('Token deepgram-secret')
+    // No speech provider is set up, so the answer goes out as text.
+    expect(vi.mocked(ctx.reply).mock.calls.at(-1)).toEqual(['answer in text', undefined])
+  })
+
+  it('falls back to Deepgram when OpenAI fails to transcribe, and masks the Deepgram key', async () => {
+    const request = vi.fn<typeof fetch>(async (url) => {
+      if (String(url).endsWith('/transcriptions')) return new Response('', { status: 503 })
+      if (String(url).includes('deepgram')) return Response.json({ results: { channels: [{ alternatives: [{ transcript: 'second provider' }] }] } })
+      return new Response('mp3')
+    })
+    const both = { ...env, LOOPCLAW_VOICE_DEEPGRAM_API_KEY: 'deepgram-secret' }
+    const voice = configuredVoiceReplies(both, request)!
+
+    expect(await voice.transcribe(note().audio!)).toBe('second provider')
+    expect(processSecrets({ env: both }, {}, { secrets: [] })).toContain('deepgram-secret')
+  })
+
   it('refuses LOOPCLAW_TTS_OPENROUTER=on without OPENROUTER_API_KEY, and a value other than on or off', () => {
     expect(() => configuredVoiceReplies({ LOOPCLAW_TELEGRAM_TOKEN: 't', LOOPCLAW_TTS_OPENROUTER: 'on' })).toThrow(LoopClawConfigError)
     expect(() => configuredVoiceReplies({ LOOPCLAW_TELEGRAM_TOKEN: 't', LOOPCLAW_TTS_OPENROUTER: 'yes' })).toThrow(/must be on or off/)

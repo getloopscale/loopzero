@@ -1,5 +1,6 @@
 import { handleSttRequest, handleTtsRequest } from 'loopzero-plugin-voice'
 import type { GatewayContext, GatewayHandler, InboundAudio, MessageEvent } from 'loopzero-gateway'
+import { createDeepgramTranscriber } from 'loopzero-sdk-tools/voice'
 import { fitSpeechText, parseSpeechPersonas, planSpeech, type SpeechAttemptPlan, type SpeechPersona, SpeechPlanError } from 'loopzero-host/chat-commands'
 
 import { LoopClawConfigError } from '../control-plane/errors.js'
@@ -234,8 +235,10 @@ function openRouterSpeechOn(env: Readonly<Record<string, string | undefined>>): 
  * from any platform whose adapter reads one (H-2). Speech runs on each provider set up, in
  * `SPEECH_PROVIDERS` order: `openai` with `LOOPCLAW_VOICE_OPENAI_API_KEY`, and `openrouter` with
  * `LOOPCLAW_TTS_OPENROUTER=on` over `OPENROUTER_API_KEY` (an OpenAI-compatible `/audio/speech`).
- * Voice notes are transcribed by OpenAI alone, so without its key a note is answered with
- * {@link VOICE_FAILED}. The chat model remains LOOPCLAW_MODEL.
+ * Voice notes are transcribed by OpenAI, then by Deepgram with `LOOPCLAW_VOICE_DEEPGRAM_API_KEY`
+ * (OC-103): the first that answers wins. Without either key a note is answered with
+ * {@link VOICE_FAILED}. Deepgram transcribes only, so with its key alone the answers stay text.
+ * The chat model remains LOOPCLAW_MODEL.
  */
 export function configuredVoiceReplies(
   env: Readonly<Record<string, string | undefined>>,
@@ -245,11 +248,18 @@ export function configuredVoiceReplies(
   // On every platform: an adapter that reads voice notes hands them over as `event.audio`, and one
   // that refuses an audio reply gets the text instead (`spokenContext`).
   const openRouter = openRouterSpeechOn(env)
-  if (!key && !openRouter) return undefined
+  const deepgramKey = deepgramKeyOf(env)
+  if (!key && !openRouter && deepgramKey === undefined) return undefined
   const providers = [...(key ? ['openai'] : []), ...(openRouter ? ['openrouter'] : [])]
   const call = (url: string | URL, init?: RequestInit): Promise<Response> => request(url, {
     ...init, redirect: 'error', signal: AbortSignal.timeout(TIMEOUT_MS),
   })
+  const deepgram = deepgramKey === undefined
+    ? undefined
+    : createDeepgramTranscriber({ apiKey: deepgramKey, fetchImpl: call, timeoutMs: TIMEOUT_MS, maxAudioBytes: MAX_AUDIO_BYTES })
+  const transcribeDeepgram = deepgram === undefined
+    ? undefined
+    : async (buffer: Uint8Array, mediaType: string): Promise<string> => (await deepgram({ data: buffer, mediaType })).text
   const speakOpenAi = async (apiKey: string, text: string, attempt: SpeechAttemptPlan | undefined): Promise<Uint8Array> => {
     const voice = attempt?.voice ?? DEFAULT_OPENAI_SPEECH.voice
     if (!isOpenAiVoice(voice)) throw new UnsupportedSpeechVoiceError('openai', voice)
@@ -285,19 +295,20 @@ export function configuredVoiceReplies(
   return {
     providers,
     async transcribe(audio) {
-      if (!key) throw new Error('voice notes need LOOPCLAW_VOICE_OPENAI_API_KEY to be transcribed')
+      if (!key && deepgramKey === undefined) {
+        throw new Error('voice notes need LOOPCLAW_VOICE_OPENAI_API_KEY or LOOPCLAW_VOICE_DEEPGRAM_API_KEY to be transcribed')
+      }
       if (audio.size !== undefined && audio.size > MAX_AUDIO_BYTES) throw new Error('audio too large')
       const buffer = await audio.read()
       if (buffer.byteLength === 0 || buffer.byteLength > MAX_AUDIO_BYTES) throw new Error('invalid audio size')
-      const response = await handleSttRequest(
-        { audio: { buffer, mimeType: audio.mediaType, filename: 'voice.ogg' } },
-        { provider: 'openai', apiKey: key, model: 'gpt-4o-mini-transcribe', endpoint: '/' },
-        { fetchImpl: call, timeoutMs: TIMEOUT_MS },
-      )
-      if (!response.ok) throw new Error('voice request failed')
-      const result: unknown = await response.json()
-      if (!record(result) || typeof result.transcript !== 'string') throw new Error('invalid transcription')
-      return result.transcript
+      if (!key) return transcribeDeepgram!(buffer, audio.mediaType)
+      try {
+        return await transcribeOpenAi(key, buffer, audio.mediaType)
+      } catch (error) {
+        // The second provider takes the note; with none, OpenAI's failure stands.
+        if (transcribeDeepgram === undefined) throw error
+        return transcribeDeepgram(buffer, audio.mediaType)
+      }
     },
     async speak(text, attempt) {
       if (text.length > MAX_SPEECH_CHARACTERS) throw new Error('answer too long for speech')
@@ -307,6 +318,28 @@ export function configuredVoiceReplies(
       throw new Error(`no speech provider "${provider ?? 'none'}" is set up`)
     },
   }
+  async function transcribeOpenAi(key: string, buffer: Uint8Array, mediaType: string): Promise<string> {
+    const response = await handleSttRequest(
+      { audio: { buffer, mimeType: mediaType, filename: 'voice.ogg' } },
+      { provider: 'openai', apiKey: key, model: 'gpt-4o-mini-transcribe', endpoint: '/' },
+      { fetchImpl: call, timeoutMs: TIMEOUT_MS },
+    )
+    if (!response.ok) throw new Error('voice request failed')
+    const result: unknown = await response.json()
+    if (!record(result) || typeof result.transcript !== 'string') throw new Error('invalid transcription')
+    return result.transcript
+  }
+}
+
+/** `LOOPCLAW_VOICE_DEEPGRAM_API_KEY`, trimmed, or `undefined` while it is unset or empty. */
+function deepgramKeyOf(env: Readonly<Record<string, string | undefined>>): string | undefined {
+  const value = (env.LOOPCLAW_VOICE_DEEPGRAM_API_KEY ?? '').trim()
+  return value === '' ? undefined : value
+}
+
+/** The audio keys of voice notes, for the output and reply masks. */
+export function voiceSecrets(env: Readonly<Record<string, string | undefined>>): string[] {
+  return [env.LOOPCLAW_VOICE_OPENAI_API_KEY?.trim() ?? '', deepgramKeyOf(env) ?? ''].filter((value) => value !== '')
 }
 
 /**

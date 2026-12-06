@@ -193,7 +193,7 @@ import {
   openCloudflareVisitorAccess,
   startCloudflareVisitorSweeper,
 } from './webchat/cloudflare-visitors.js'
-import { configuredVoiceReplies, readSpeechPersonas, withVoiceReplies } from './voice/voice-replies.js'
+import { configuredVoiceReplies, readSpeechPersonas, voiceSecrets, withVoiceReplies } from './voice/voice-replies.js'
 import { createWebchatTalk, readTalkSettings, WEBCHAT_TALK_PATH } from './voice/talk.js'
 import { readFastMode } from './agent/fast-model.js'
 import { readLoopPacing } from './scheduler/loop-pacing.js'
@@ -445,7 +445,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
   const { configured, skipped } = platforms
   const secrets = [
     ...(options.secrets ?? platforms.secrets),
-    options.env.LOOPCLAW_VOICE_OPENAI_API_KEY?.trim() ?? '',
+    ...voiceSecrets(options.env),
     ...voiceCallSecrets(options.env),
   ]
   // What the routes and the router write can carry a configured value (a verifier's message, an

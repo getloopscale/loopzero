@@ -11,6 +11,10 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `LOOPCLAW_VOICE_DEEPGRAM_API_KEY` transcribes voice notes with Deepgram, on its own or as the second provider when OpenAI fails; the key is masked like the other audio keys (parity row OC-103).
+
 ## [0.3.0] - 2026-12-06
 
 ### Added

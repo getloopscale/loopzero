@@ -63,6 +63,7 @@ function recording(original: Fetch): Fetch {
           chat_id: message.chat?.id,
           text: message.text,
           voice: message.voice !== undefined,
+          audio: message.audio !== undefined,
         })
       }
       return response

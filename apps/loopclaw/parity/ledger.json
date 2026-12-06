@@ -970,8 +970,13 @@
   },
   {
     "id": "OC-103",
-    "status": "open",
-    "note": "Built: loopzero-gateway-telegram carries voice notes and audio files as `event.audio` (loopzero-gateways b5dead6), and `loopzero-sdk-tools/voice` transcribes through OpenAI-compatible `/audio/transcriptions` or a chat model taking `input_audio`; live on 2026-12-01 a synthesized sentence came back word for word as MP3 and Ogg/Opus. Open until both releases reach LoopClaw and a real voice note is transcribed. `createWhisperCliTranscriber` in loopzero-sdk-tools/voice transcribes locally with whisper.cpp's whisper-cli; its live test passed on 2026-12-02 with whisper.cpp v1.9.5 and ggml-base, on WAV and Ogg/Opus. Deepgram is built in loopzero-sdk-tools/voice (loopzero-sdk bdfeba63a, unpublished): `createDeepgramTranscriber` for recorded clips and `createDeepgramRealtimeTranscriber` for live audio over Deepgram's WebSocket (interim and final transcripts, turns, KeepAlive, Finalize, CloseStream, reconnection), tested on 2026-12-03 against documented payloads and a local WebSocket server. Its live tests have not run, for lack of a Deepgram key, and Flux models and the other realtime providers are not built."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/telegram-person.live.test.ts",
+      "test": "transcribes an audio note with Deepgram and answers what it said"
+    },
+    "verified_on": "2026-12-06",
+    "note": "Shipped on 2026-12-06. Voice notes are transcribed by OpenAI and, with `LOOPCLAW_VOICE_DEEPGRAM_API_KEY`, by Deepgram through `createDeepgramTranscriber` of loopzero-sdk-tools 0.2.0 from npm, on its own or as the second provider when OpenAI fails (`apps/loopclaw/tests/voice-replies.test.ts`). Speech has two providers too (OpenAI and OpenRouter). Live: the Deepgram tests of loopzero-sdk-tools passed with a real key (recorded clip and realtime WebSocket, 3 of 3), and on the real Telegram a person sent the bot an MP3 audio message saying a code word, to an instance with no OpenAI key; Deepgram transcribed it and the reply named the word. The audio went as a Telegram audio message, not one recorded with the microphone; both reach LoopClaw as `event.audio`. WhatsApp was not exercised, for lack of a Meta number, and Deepgram Flux is not built."
   },
   {
     "id": "OC-104",
