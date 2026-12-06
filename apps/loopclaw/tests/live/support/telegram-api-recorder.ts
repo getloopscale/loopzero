@@ -21,7 +21,8 @@ const BOT_API = /^https:\/\/api\.telegram\.org\/bot[^/]+\/([A-Za-z]+)/
 type Line = Record<string, unknown>
 
 function write(line: Line): void {
-  if (RECORD !== undefined) appendFileSync(RECORD, `${JSON.stringify({ at: Date.now(), ...line })}\n`)
+  if (RECORD !== undefined)
+    appendFileSync(RECORD, `${JSON.stringify({ at: Date.now(), ...line })}\n`)
 }
 
 /** The fields of a request body worth recording; a multipart body lists its field names only. */
@@ -36,7 +37,11 @@ function requestFields(body: unknown): Line {
   }
   if (body instanceof FormData) {
     const text = body.get('caption') ?? body.get('text')
-    return { chat_id: body.get('chat_id'), fields: [...body.keys()], ...(typeof text === 'string' ? { text } : {}) }
+    return {
+      chat_id: body.get('chat_id'),
+      fields: [...body.keys()],
+      ...(typeof text === 'string' ? { text } : {}),
+    }
   }
   return {}
 }
@@ -50,9 +55,10 @@ function recording(original: Fetch): Fetch {
     const method = BOT_API.exec(url)?.[1]
     const response = await original(input, init)
     if (method === undefined) return response
-    const body = (await response.clone().json().catch(() => undefined)) as
-      | { ok?: boolean; result?: unknown }
-      | undefined
+    const body = (await response
+      .clone()
+      .json()
+      .catch(() => undefined)) as { ok?: boolean; result?: unknown } | undefined
     if (method === 'getUpdates' && Array.isArray(body?.result)) {
       for (const update of body.result as { message?: Line & { from?: Line; chat?: Line } }[]) {
         const message = update.message
@@ -73,9 +79,21 @@ function recording(original: Fetch): Fetch {
       method,
       ok: body?.ok,
       ...requestFields(init?.body),
-      ...(typeof result === 'object' && result !== null && 'message_id' in result ? { result_message_id: result.message_id } : {}),
+      ...(typeof result === 'object' && result !== null && 'message_id' in result
+        ? { result_message_id: result.message_id }
+        : {}),
+      // Which kind of message Telegram made of an upload: a playable video, or a document to download.
+      ...(typeof result === 'object' && result !== null && 'video' in result
+        ? { result_video: true }
+        : {}),
+      ...(typeof result === 'object' && result !== null && 'document' in result
+        ? { result_document: true }
+        : {}),
       // A multipart upload carries its chat in a stream; the message Telegram returns names it.
-      ...(typeof result === 'object' && result !== null && typeof result.chat === 'object' && result.chat !== null
+      ...(typeof result === 'object' &&
+      result !== null &&
+      typeof result.chat === 'object' &&
+      result.chat !== null
         ? { result_chat_id: (result.chat as Line).id }
         : {}),
     })
@@ -86,8 +104,12 @@ function recording(original: Fetch): Fetch {
 if (RECORD !== undefined) {
   globalThis.fetch = recording(globalThis.fetch) as typeof fetch
   // grammy reads `require('node-fetch').default` on every call (its Node shim), so replacing it here is enough.
-  const app = createRequire(join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'package.json'))
-  const grammy = createRequire(createRequire(app.resolve('loopzero-gateway-telegram')).resolve('grammy'))
+  const app = createRequire(
+    join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'package.json'),
+  )
+  const grammy = createRequire(
+    createRequire(app.resolve('loopzero-gateway-telegram')).resolve('grammy'),
+  )
   const nodeFetch = grammy('node-fetch') as { default: Fetch }
   nodeFetch.default = recording(nodeFetch.default)
 }

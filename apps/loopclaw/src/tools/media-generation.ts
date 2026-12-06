@@ -44,18 +44,27 @@ const PROVIDER_KEYS: Readonly<Record<MediaProvider, readonly string[]>> = {
 
 const isProvider = (name: string): name is MediaProvider => Object.hasOwn(PROVIDER_KEYS, name)
 
-function readBackend(env: Env, variable: 'LOOPCLAW_VIDEO_MODEL' | 'LOOPCLAW_MUSIC_MODEL'): MediaBackend | undefined {
+function readBackend(
+  env: Env,
+  variable: 'LOOPCLAW_VIDEO_MODEL' | 'LOOPCLAW_MUSIC_MODEL',
+): MediaBackend | undefined {
   const value = env[variable]?.trim() ?? ''
   if (value === '') return undefined
   const slash = value.indexOf('/')
   const provider = slash > 0 ? value.slice(0, slash) : ''
   const model = slash > 0 ? value.slice(slash + 1) : ''
   if (!isProvider(provider) || model === '') {
-    throw new LoopClawConfigError(`${variable} must be <provider>/<model>, with the provider one of ${Object.keys(PROVIDER_KEYS).join(', ')}`, { variable })
+    throw new LoopClawConfigError(
+      `${variable} must be <provider>/<model>, with the provider one of ${Object.keys(PROVIDER_KEYS).join(', ')}`,
+      { variable },
+    )
   }
   const keys = PROVIDER_KEYS[provider]
   const keyName = keys.find((name) => (env[name]?.trim() ?? '') !== '')
-  if (keyName === undefined) throw new LoopClawConfigError(`${variable} needs ${keys.join(' or ')} for its provider`, { variable: keys[0]! })
+  if (keyName === undefined)
+    throw new LoopClawConfigError(`${variable} needs ${keys.join(' or ')} for its provider`, {
+      variable: keys[0]!,
+    })
   const baseUrl = env.LOOPCLAW_MEDIA_BASE_URL?.trim() ?? ''
   return { provider, model, apiKey: env[keyName]!.trim(), ...(baseUrl === '' ? {} : { baseUrl }) }
 }
@@ -83,20 +92,50 @@ export function mediaSecrets(env: Env): string[] {
 }
 
 function videoGenerator(backend: MediaBackend, fetchImpl: MediaFetch | undefined): VideoGenerator {
-  const common = { apiKey: backend.apiKey, model: backend.model, ...(backend.baseUrl === undefined ? {} : { baseUrl: backend.baseUrl }), ...(fetchImpl === undefined ? {} : { fetchImpl }) }
-  return backend.provider === 'fal' ? createFalVideoGenerator(common) : createOpenRouterVideoGenerator(common)
+  const common = {
+    apiKey: backend.apiKey,
+    model: backend.model,
+    ...(backend.baseUrl === undefined ? {} : { baseUrl: backend.baseUrl }),
+    ...(fetchImpl === undefined ? {} : { fetchImpl }),
+  }
+  return backend.provider === 'fal'
+    ? createFalVideoGenerator(common)
+    : createOpenRouterVideoGenerator(common)
 }
 
 function musicGenerator(backend: MediaBackend, fetchImpl: MediaFetch | undefined): MusicGenerator {
-  const common = { apiKey: backend.apiKey, model: backend.model, ...(backend.baseUrl === undefined ? {} : { baseUrl: backend.baseUrl }), ...(fetchImpl === undefined ? {} : { fetchImpl }) }
-  return backend.provider === 'fal' ? createFalMusicGenerator(common) : createOpenRouterMusicGenerator(common)
+  const common = {
+    apiKey: backend.apiKey,
+    model: backend.model,
+    ...(backend.baseUrl === undefined ? {} : { baseUrl: backend.baseUrl }),
+    ...(fetchImpl === undefined ? {} : { fetchImpl }),
+  }
+  return backend.provider === 'fal'
+    ? createFalMusicGenerator(common)
+    : createOpenRouterMusicGenerator(common)
+}
+
+/** The one clip format the platforms that play video in place all take. */
+const PLAYABLE_VIDEO = 'video/mp4'
+
+/**
+ * The attachment a generated clip goes to the chat as: the `video` kind for an MP4, so a platform
+ * with a player (Telegram) shows it in place, and a file for any other format. Where the adapter
+ * has no video kind, the reply sends the MP4 again as a file, which Discord and Slack play too.
+ */
+export function clipAttachment(
+  media: Pick<SavedMedia, 'path' | 'mimeType' | 'bytes'>,
+): OutboundAttachment {
+  const filename = basename(media.path)
+  return media.mimeType.toLowerCase() === PLAYABLE_VIDEO
+    ? { kind: 'video', filename, mediaType: media.mimeType, data: media.bytes }
+    : { kind: 'file', filename, mediaType: media.mimeType, data: media.bytes }
 }
 
 /**
  * `video_generate` and `music_generate` over the configured backends, writing under
  * `<projectRoot>/videos` and `<projectRoot>/music`. Each saved clip is handed to `onMedia`, so the
- * turn's reply carries it: a video as a file, since chat platforms have no common video kind, and a
- * track as audio.
+ * turn's reply carries it: a video as {@link clipAttachment} makes it, and a track as audio.
  */
 export function mediaTools(
   settings: MediaSettings,
@@ -104,10 +143,32 @@ export function mediaTools(
   onMedia: (attachment: OutboundAttachment) => void = () => undefined,
   fetchImpl?: MediaFetch,
 ): CustomTool[] {
-  const asFile = (media: SavedMedia): void => onMedia({ kind: 'file', filename: basename(media.path), mediaType: media.mimeType, data: media.bytes })
-  const asAudio = (media: SavedMedia): void => onMedia({ kind: 'audio', filename: basename(media.path), mediaType: media.mimeType, data: media.bytes })
+  const asClip = (media: SavedMedia): void => onMedia(clipAttachment(media))
+  const asAudio = (media: SavedMedia): void =>
+    onMedia({
+      kind: 'audio',
+      filename: basename(media.path),
+      mediaType: media.mimeType,
+      data: media.bytes,
+    })
   return [
-    ...(settings.video === undefined ? [] : [createVideoGenerateTool({ projectRoot, generate: videoGenerator(settings.video, fetchImpl), onSaved: asFile })]),
-    ...(settings.music === undefined ? [] : [createMusicGenerateTool({ projectRoot, generate: musicGenerator(settings.music, fetchImpl), onSaved: asAudio })]),
+    ...(settings.video === undefined
+      ? []
+      : [
+          createVideoGenerateTool({
+            projectRoot,
+            generate: videoGenerator(settings.video, fetchImpl),
+            onSaved: asClip,
+          }),
+        ]),
+    ...(settings.music === undefined
+      ? []
+      : [
+          createMusicGenerateTool({
+            projectRoot,
+            generate: musicGenerator(settings.music, fetchImpl),
+            onSaved: asAudio,
+          }),
+        ]),
   ]
 }

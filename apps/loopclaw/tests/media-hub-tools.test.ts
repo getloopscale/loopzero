@@ -126,14 +126,14 @@ async function turn(sender: string, owners: string, extra: Record<string, string
 
 // Each case uses its own sender: the SDK keeps an opened session by id.
 describe('video_generate on a chat session', () => {
-  it('makes a clip for an owner in a direct message: the file is in the workspace and goes to the chat as a file', async () => {
+  it('makes a clip for an owner in a direct message: the file is in the workspace and goes to the chat as a video', async () => {
     const endpoint = await videoEndpoint()
     const t = await turn('741', 'telegram:741', { LOOPCLAW_VIDEO_MODEL: 'openrouter/stub-video', LOOPCLAW_MEDIA_BASE_URL: endpoint.url })
     expect(advertisedTools(t.model.requests[0])).toContain('video_generate')
     expect(endpoint.requests[0]).toEqual({ method: 'POST', path: '/api/v1/videos', authorization: 'Bearer sk-stub-key-0123456789' })
     const saved = readdirSync(join(t.workspace, 'videos'))
     expect(saved).toHaveLength(1)
-    expect(t.attachments).toEqual([{ kind: 'file', filename: saved[0], mediaType: 'video/mp4', data: new Uint8Array(MP4) }])
+    expect(t.attachments).toEqual([{ kind: 'video', filename: saved[0], mediaType: 'video/mp4', data: new Uint8Array(MP4) }])
     // The SDK reads a job's status every 5 s, so the first read alone takes that long.
   }, 20_000)
 
