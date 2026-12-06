@@ -84,6 +84,14 @@ function record(value: unknown): value is Record<string, unknown> {
 /** A chat command is answered in text even where every answer is spoken. */
 const isCommand = (text: string): boolean => text.trim().startsWith('/')
 
+/** Marks a context whose replies are spoken, so the reply handler sends them whole, never streamed. */
+const SPOKEN_CONTEXT = Symbol('loopclaw.spokenContext')
+
+/** Whether `ctx` speaks its replies: a streamed reply would reach the person as text instead. */
+export function isSpokenContext(ctx: GatewayContext): boolean {
+  return (ctx as GatewayContext & { [SPOKEN_CONTEXT]?: true })[SPOKEN_CONTEXT] === true
+}
+
 /**
  * `ctx` with every reply spoken: the text becomes one audio attachment captioned
  * {@link VOICE_DISCLOSURE}, and falls back to the text when speech or the upload fails. How each
@@ -97,9 +105,10 @@ function spokenContext(
   attempts: Map<string, SpeechAttempt>,
 ): GatewayContext {
   const key = speechChatKey(event)
-  return {
+  const spoken: GatewayContext & { [SPOKEN_CONTEXT]: true } = {
+    [SPOKEN_CONTEXT]: true,
     event,
-    // Only `reply` is spoken: a reply the handler streams goes out as text, edited in place where the platform can.
+    // Only `reply` is spoken; the reply handler sees the mark and does not stream (`isSpokenContext`).
     stream: (opts) => ctx.stream(opts),
     reply: async (answer, opts) => {
       let reason: string
@@ -125,6 +134,7 @@ function spokenContext(
       return ctx.reply(answer, opts)
     },
   }
+  return spoken
 }
 
 /**

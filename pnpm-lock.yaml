@@ -333,8 +333,8 @@ importers:
         specifier: 0.2.0
         version: 0.2.0(loopzero-sdk@0.2.1(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-metrics-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-prometheus@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-trace-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/resources@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.1(@opentelemetry/api@1.9.1))(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.23.1))
       loopzero-gateway-agent:
-        specifier: 0.2.0
-        version: 0.2.0(e9140da409c27ff466966a1a28571795)
+        specifier: 0.3.0
+        version: 0.3.0(e9140da409c27ff466966a1a28571795)
       loopzero-gateway-buzz:
         specifier: 0.1.0
         version: 0.1.0(loopzero-gateway@0.2.0(loopzero-sdk@0.2.1(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-metrics-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-prometheus@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-trace-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/resources@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.1(@opentelemetry/api@1.9.1))(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.23.1)))
@@ -6514,8 +6514,8 @@ packages:
     peerDependencies:
       reflect-metadata: ^0.2.0
 
-  loopzero-gateway-agent@0.2.0:
-    resolution: {integrity: sha512-qg5vMdYGeM60X0ohNq3KjADNB2Em2aDVez8kPcnzLyLI58sE0rXP0B2Ofy4BgqiWoapoyTA71cyiSLs6fwgH1A==}
+  loopzero-gateway-agent@0.3.0:
+    resolution: {integrity: sha512-6T79u03dKRTIf+8rNTnrIyNQrBx6zl8jQ0W4ak8PAlbJgFj36qis0s+7dOiCdBjZNoAoRvTSJokFjj2+TSA+7g==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       loopzero-gateway: '>=0.1.1 <1.0.0'
@@ -15290,7 +15290,7 @@ snapshots:
     dependencies:
       reflect-metadata: 0.2.2
 
-  loopzero-gateway-agent@0.2.0(e9140da409c27ff466966a1a28571795):
+  loopzero-gateway-agent@0.3.0(e9140da409c27ff466966a1a28571795):
     dependencies:
       loopzero-gateway: 0.2.0(loopzero-sdk@0.2.1(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-metrics-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-prometheus@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-trace-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/resources@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.1(@opentelemetry/api@1.9.1))(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.23.1))
       loopzero-presenter: link:packages/presenter

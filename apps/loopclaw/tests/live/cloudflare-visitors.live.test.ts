@@ -96,7 +96,9 @@ describe.skipIf(!LIVE || !configured)(
           h.stderr(),
         ).toBe(0)
         expect(await admittedEmails()).toContain(email)
-        expect(h.stdout()).toContain(`You have visitor access to ${env.LOOPCLAW_VISITOR_URL} until`)
+        expect(h.stdout()).toContain(
+          `You have visitor access to ${process.env.LOOPCLAW_VISITOR_URL ?? ''} until`,
+        )
         expect(isGranted(visitorsPath(env), email)).toBe(true)
 
         expect(await runCli(['visitors', 'list'], io), h.stderr()).toBe(0)

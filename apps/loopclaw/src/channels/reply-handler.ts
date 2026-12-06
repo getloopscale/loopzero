@@ -1,4 +1,4 @@
-import type { BasePlatformAdapter, GatewayContext, GatewayHandler, MessageEvent, OutboundAttachment } from 'loopzero-gateway'
+import type { BasePlatformAdapter, GatewayContext, GatewayHandler, MessageEvent, OutboundAttachment, StreamingReply } from 'loopzero-gateway'
 import {
   createCommandRegistry,
   createTurnControl,
@@ -31,6 +31,7 @@ import { formatUsageLine } from '../usage/turn-usage.js'
 import type { UsageMode } from './usage-hook.js'
 import { type CompactSettings, compactIfNeeded, runCompact } from './compact-command.js'
 import { AdvisorHistory, reviewQuietly, steerNote, type AdvisorSettings } from './advisor.js'
+import { isSpokenContext } from '../voice/voice-replies.js'
 
 /** The reply to a turn that produced no visible answer (D8): reasoning only, tools only, nothing. */
 export const NO_ANSWER_REPLY = 'I could not come up with an answer to that.'
@@ -190,6 +191,9 @@ function advisorHistoryOf(settings: AdvisorSettings): AdvisorHistory {
   return found
 }
 
+/** The caption of the files a streamed answer produced, sent after it. */
+const STREAMED_ATTACHMENTS_CAPTION = 'Files from this answer.'
+
 /**
  * One agent turn on the event's prompt, and exactly one reply to the origin (FR-004, D8), by the
  * package's `createAgentHandler`. A failed turn still replies, then throws so the runner fires
@@ -268,6 +272,10 @@ async function answerTurn(options: ReplyHandlerOptions, turns: ChatTurns, broadc
     noAnswerText: NO_ANSWER_REPLY,
     errorText: ERROR_REPLY,
     secrets,
+    // The answer shows while it is written, edited in place, where the adapter can (OC-49). Not when
+    // the reply is spoken or a progress card sits above it: both need the whole reply in one
+    // `ctx.reply`. A broadcast group forwards from `onTurnEnd`, which a streamed reply still reaches.
+    streamReply: card === undefined && !isSpokenContext(ctx),
     progress: (output) => {
       if (output.type === 'error') streamFailed = true
       if (card?.onOutput(output) === true) return undefined
@@ -330,6 +338,22 @@ async function answerTurn(options: ReplyHandlerOptions, turns: ChatTurns, broadc
         attachments: options.images?.(event) ?? [],
         unsupportedNote: MEDIA_NOT_SENT_NOTE,
       })
+    },
+    // A streamed answer ends in its own message, so what `reply` adds around it comes after it.
+    stream: (streamOptions) => {
+      const streamed: StreamingReply = ctx.stream(streamOptions)
+      const finish = streamed.finish.bind(streamed)
+      streamed.finish = async () => {
+        const held = gate.flush()
+        if (held.length > 0 && !tracked.cancelled) await ctx.reply(held.join('\n'), { format: 'plain' })
+        const result = await finish()
+        const attachments = tracked.cancelled ? [] : (options.images?.(event) ?? [])
+        if (attachments.length > 0) {
+          await replyWithAttachments(ctx, { text: STREAMED_ATTACHMENTS_CAPTION, attachments, unsupportedNote: MEDIA_NOT_SENT_NOTE })
+        }
+        return result
+      }
+      return streamed
     },
   }
   try {

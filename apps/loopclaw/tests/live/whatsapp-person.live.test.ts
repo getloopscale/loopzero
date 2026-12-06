@@ -167,7 +167,7 @@ describe.skipIf(!LIVE || !configured || OWNER === '' || OPENROUTER === '')(
           const answer = await fetch(`http://127.0.0.1:${instancePort}${request.url ?? '/'}`, {
             method: request.method,
             headers,
-            ...(request.method === 'POST' ? { body } : {}),
+            ...(request.method === 'POST' ? { body: new Uint8Array(body) } : {}),
           }).catch(() => new Response('instance unreachable', { status: 502 }))
           response.writeHead(answer.status, {
             'content-type': answer.headers.get('content-type') ?? 'text/plain',

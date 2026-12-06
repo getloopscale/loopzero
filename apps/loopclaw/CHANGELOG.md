@@ -17,6 +17,10 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 - `LOOPCLAW_VOICE_DEEPGRAM_API_KEY` transcribes voice notes with Deepgram, on its own or as the second provider when OpenAI fails; the key is masked like the other audio keys (parity row OC-103).
 - `LOOPCLAW_TEMPLATE_OWNER_CHAT=on` gives the owner's direct chat with an agent made from a template that template's MCP servers and accepted plugins, which until now reached only its automations; guests and groups still get none (parity row OC-130).
 
+### Changed
+
+- A chat answer shows while it is written: on a platform whose adapter can edit a sent message, such as Telegram, the reply goes out with its first paragraphs and is edited in place as the rest arrives, instead of arriving whole at the end. A spoken reply, or one under a progress card, is still sent whole, and files the answer produced follow it in a message of their own. `loopzero-gateway-agent` goes from 0.2.0 to 0.3.0 for this (parity row OC-49).
+
 ## [0.3.0] - 2026-12-06
 
 ### Added
