@@ -111,8 +111,39 @@ describe('replyWithAttachments', () => {
     expect(calls).toEqual([{ text: 'here', options: { format: 'markdown', attachments: [image] } }])
   })
 
-  it('sends the text again with the note where the adapter cannot send attachments', async () => {
+  it('sends the attachments again as files where the adapter refuses their kind', async () => {
     const { ctx, calls } = replyPath(refused('attachments_unsupported'))
+    const clip: OutboundAttachment = {
+      kind: 'audio',
+      mediaType: 'audio/mpeg',
+      data: new Uint8Array([2]),
+      filename: 'track.mp3',
+    }
+    const sent = await replyWithAttachments(ctx, {
+      text: 'here',
+      options: { format: 'markdown' },
+      attachments: [image, clip],
+      unsupportedNote: NOTE,
+    })
+    expect(sent.ok).toBe(true)
+    expect(calls).toHaveLength(2)
+    expect(calls[1]).toEqual({
+      text: 'here',
+      options: {
+        format: 'markdown',
+        attachments: [
+          { kind: 'file', filename: 'image.png', mediaType: 'image/png', data: image.data },
+          { kind: 'file', filename: 'track.mp3', mediaType: 'audio/mpeg', data: clip.data },
+        ],
+      },
+    })
+  })
+
+  it('sends the text again with the note where the adapter cannot send them as files either', async () => {
+    const { ctx, calls } = replyPath(
+      refused('attachments_unsupported'),
+      refused('attachments_unsupported'),
+    )
     const sent = await replyWithAttachments(ctx, {
       text: 'here',
       options: { format: 'markdown' },
@@ -120,7 +151,21 @@ describe('replyWithAttachments', () => {
       unsupportedNote: NOTE,
     })
     expect(sent.ok).toBe(true)
+    expect(calls).toHaveLength(3)
     expect(calls.at(-1)).toEqual({ text: `here\n\n${NOTE}`, options: { format: 'markdown' } })
+  })
+
+  it('goes straight to the note when every attachment was already a file', async () => {
+    const { ctx, calls } = replyPath(refused('attachments_unsupported'))
+    const file: OutboundAttachment = {
+      kind: 'file',
+      filename: 'report.pdf',
+      mediaType: 'application/pdf',
+      data: new Uint8Array([3]),
+    }
+    await replyWithAttachments(ctx, { text: 'here', attachments: [file], unsupportedNote: NOTE })
+    expect(calls).toHaveLength(2)
+    expect(calls[1]).toEqual({ text: `here\n\n${NOTE}`, options: undefined })
   })
 
   it('returns any other refusal as it came, without a second send', async () => {

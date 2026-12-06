@@ -19,6 +19,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- An image, clip or track that the chat platform refuses to attach is sent again as a file before the reply falls back to saying where it was saved, so a platform that takes files but not that kind still gets it (parity row OC-64).
 - A chat answer shows while it is written: on a platform whose adapter can edit a sent message, such as Telegram, the reply goes out with its first paragraphs and is edited in place as the rest arrives, instead of arriving whole at the end. A spoken reply, or one under a progress card, is still sent whole, and files the answer produced follow it in a message of their own. `loopzero-gateway-agent` goes from 0.2.0 to 0.3.0 for this (parity row OC-49).
 
 ## [0.3.0] - 2026-12-06

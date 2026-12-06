@@ -164,13 +164,14 @@ describe('a reply after an image was made', () => {
     expect(t.sent).toEqual([{ text: 'here it is', attachments: [image] }])
   })
 
-  it('goes again as text, saying where the picture is, on a platform that cannot send it', async () => {
+  it('goes again as a file, then as text saying where the picture is, on a platform that cannot send it', async () => {
     const t = replying([image], (attachments) =>
       attachments === undefined ? { ok: true, messageId: 'm' } : { ok: false, error: { code: 'attachments_unsupported', message: 'irc adapter cannot send attachments' } },
     )
     await t.run()
     expect(t.sent).toEqual([
       { text: 'here it is', attachments: [image] },
+      { text: 'here it is', attachments: [{ kind: 'file', filename: 'image.png', mediaType: 'image/png', data: PNG }] },
       { text: `here it is\n\n${MEDIA_NOT_SENT_NOTE}`, attachments: undefined },
     ])
   })
