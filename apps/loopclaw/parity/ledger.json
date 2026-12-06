@@ -398,8 +398,13 @@
   },
   {
     "id": "OC-46",
-    "status": "open",
-    "note": "`loopclaw login [openai]`, `login status` and `logout` use `loopzero-agents/auth`'s device flow and store the login where the SDK's `openai-chatgpt` route reads it (`apps/loopclaw/tests/subscription-login.test.ts`). External harnesses run as ACP tools. Open until a real ChatGPT Plus or Pro account signs in and answers a turn."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/chatgpt-subscription.live.test.ts",
+      "test": "answers an owner with no API key set"
+    },
+    "verified_on": "2026-12-06",
+    "note": "`loopclaw login [openai]`, `login status` and `logout` use `loopzero-agents/auth`'s device flow and store the login where the SDK's `openai-chatgpt` route reads it (`apps/loopclaw/tests/subscription-login.test.ts`). External harnesses run as ACP tools. Live on 2026-12-06 with a real ChatGPT plan: `loopclaw login openai` printed a device code, the owner's account approved it at auth.openai.com, and the login was saved to `.loopzero/auth.json`; `loopclaw login status` from `loopclaw` 0.3.0 installed from npm read it back with its expiry. An owner's chat turn on `LOOPCLAW_MODEL=openai-chatgpt/<model>` with no API key in the environment then answered with the requested code on gpt-5.6-luna and on gpt-6-luna (`tests/live/chatgpt-subscription.live.test.ts`, 1 of 1 each). Limits: the plan serves only the models in its own catalog; `gpt-5.4` was refused with `model_unavailable`."
   },
   {
     "id": "OC-47",
