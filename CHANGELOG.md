@@ -6,13 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-### Added
-
-- `loopzero`: `handleChannelWebhook` takes `challenge`, a per-platform reader for the endpoint handshake a platform sends as a signed POST, and `loopzero/server/webhook` exports `slackChallenge()` for Slack's `url_verification`. The challenge is echoed as `text/plain` once the signature checks out and `onMessage` does not run, so a Slack Events API URL can be served by the channel seam.
-
 ### Changed
 
 - `loopzero-host/reply-output`: `replyWithAttachments` sends attachments the adapter refused (`attachments_unsupported`) again as files with the same bytes, and only then falls back to the text with `unsupportedNote`, so a video reaches a chat whose adapter has no video kind as a file it can still play (parity row OC-64).
+
+## [loopzero 0.3.0] - 2026-12-06
+
+### Added
+
+- `loopzero`: `handleChannelWebhook` takes `challenge`, a per-platform reader for the endpoint handshake a platform sends as a signed POST, and `loopzero/server/webhook` exports `slackChallenge()` for Slack's `url_verification`. The challenge is echoed as `text/plain` once the signature checks out and `onMessage` does not run, so a Slack Events API URL can be served by the channel seam.
 
 ## [loopzero-agents 0.2.2, loopzero-host 0.3.0] - 2026-12-06
 
