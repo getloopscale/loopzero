@@ -1100,8 +1100,13 @@
   },
   {
     "id": "OC-120",
-    "status": "open",
-    "note": "LoopClaw runs `meta/` (Muse) routes without a key and never hands them a cloud key. On loopzero-sdk 0.2.1 the MuseClient speaks the JSON-RPC protocol of Muse Code 1.4.25 (getloopscale/loopzero-sdk#4): on 2026-12-05 the live turn reached Meta's API and failed in 3 s with a typed `quota_exceeded` error quoting Meta's HTTP 402 billing verification, where it used to hang. Open until the Meta developer account clears billing and a live `meta/` turn answers."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/provider-routes.live.test.ts",
+      "test": "answers a turn on meta/<model> with no key in the settings"
+    },
+    "verified_on": "2026-12-06",
+    "note": "Shipped on 2026-12-06 on loopzero-sdk 0.2.1 from npm. LoopClaw runs `meta/` (Muse) routes without a key and never hands them a cloud key; the SDK MuseClient speaks the JSON-RPC protocol of Muse Code (getloopscale/loopzero-sdk#4). On 2026-12-05 the live turn failed with Meta's HTTP 402 billing verification, typed as `quota_exceeded`. After the owner added a payment method to the Meta developer account, a live turn on meta/muse-spark-1.3 through Muse Code 1.4.25 answered, 3 of 3 runs."
   },
   {
     "id": "OC-121",
