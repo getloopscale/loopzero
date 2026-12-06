@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [loopzero-agents 0.2.2, loopzero-host 0.3.0] - 2026-12-06
+
 ### Changed
 
 - `loopzero-agents`: with a `filesystem` backend, the assistant preset now offers `apply_patch`, `view_image`, `read_pdf` and `extract_document` through it when the backend has `readFileBytes`, `deleteFile` and `rename`, in place of leaving them off; a backend without one of those keeps the tool off with a reason naming the operation. `SshFilesystem` gains the three operations, so the ssh, OpenShell remote and Crabbox backends get all four tools (parity row OC-83).

@@ -11,6 +11,8 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-06
+
 ### Added
 
 - `LOOPCLAW_MATRIX_ENCRYPTION=on` lets the Matrix bot read and answer end-to-end encrypted rooms, with its crypto store under `LOOPCLAW_STATE_DIR` and an optional `LOOPCLAW_MATRIX_ENCRYPTION_PASSWORD`. `indexeddbshim` is a new optional dependency for that store (parity row OC-8).
