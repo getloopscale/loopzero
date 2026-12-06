@@ -1190,8 +1190,13 @@
   },
   {
     "id": "OC-130",
-    "status": "open",
-    "note": "Built: `loopzero-agents/templates` and `loopclaw templates validate|create|list`; a routed agent opens with the template's persona and skills, and the template's automations run on the scheduler as that agent with its MCP servers and accepted plugins (`apps/loopclaw/tests/template-automations.test.ts`, \"run as the agent, call its MCP server and accepted plugin, and answer into the inbox masked\"). Open because the routed chat agent itself does not use the template's MCP servers and plugins: LoopClaw's rules say a chat agent holds no tool and no server (`src/tools/tool-registry.ts`) and plugins reach only the `/control` agent (OC-75). Whether to make an exception for the owner's direct chat is the owner's decision."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/template-owner-chat.live.test.ts",
+      "test": "the owner's direct chat calls the template's MCP server and plugin, and a guest's does not"
+    },
+    "verified_on": "2026-12-06",
+    "note": "Built: `loopzero-agents/templates` and `loopclaw templates validate|create|list`; the template's automations run on the scheduler as the agent with its MCP servers and accepted plugins (`apps/loopclaw/tests/template-automations.test.ts`). Owner's decision (2026-12-06): an exception only for the owner's direct chat, behind `LOOPCLAW_TEMPLATE_OWNER_CHAT=on`, off by default. With it on, the owner's direct chat with a template agent holds the template's MCP servers and accepted plugins; a guest's direct chat, any group chat and the setting unset hold none (`apps/loopclaw/tests/template-owner-chat.test.ts`, offline with the real MCP server process). Live on 2026-12-06 with openrouter/anthropic/claude-haiku-5.5: the owner got the vault token from the template's MCP server and `plugin-says-hello` from its plugin; the guest got neither."
   },
   {
     "id": "OC-131",

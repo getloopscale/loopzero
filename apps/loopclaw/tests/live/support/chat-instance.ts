@@ -89,6 +89,12 @@ const app = await startLoopClaw({
     LOOPCLAW_TRANSCRIPTS: process.env.LOOPCLAW_TRANSCRIPTS,
     // PostgreSQL storage of the sessions (OC-131), passed on as named.
     LOOPCLAW_DATABASE: process.env.LOOPCLAW_DATABASE,
+    // Named agents, their routes and the template exception of the owner's direct chat (OC-130),
+    // with the variable a template's MCP server reads, passed on as named.
+    LOOPCLAW_AGENTS: process.env.LOOPCLAW_AGENTS,
+    LOOPCLAW_ROUTES: process.env.LOOPCLAW_ROUTES,
+    LOOPCLAW_TEMPLATE_OWNER_CHAT: process.env.LOOPCLAW_TEMPLATE_OWNER_CHAT,
+    VAULT_TOKEN: process.env.VAULT_TOKEN,
     LOOPCLAW_COMPACT_AT: process.env.LOOPCLAW_COMPACT_AT,
     LOOPCLAW_MEMORY: process.env.LOOPCLAW_MEMORY,
     LOOPCLAW_IMAGE_MODEL: process.env.LOOPCLAW_IMAGE_MODEL,

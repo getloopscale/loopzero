@@ -367,7 +367,7 @@ describe('voice note replies', () => {
     const voice = configuredVoiceReplies(both, request)!
 
     expect(await voice.transcribe(note().audio!)).toBe('second provider')
-    expect(processSecrets({ env: both }, {}, { secrets: [] })).toContain('deepgram-secret')
+    expect(processSecrets({ env: both }, { controlToken: undefined, webchatToken: undefined }, { secrets: [] })).toContain('deepgram-secret')
   })
 
   it('refuses LOOPCLAW_TTS_OPENROUTER=on without OPENROUTER_API_KEY, and a value other than on or off', () => {

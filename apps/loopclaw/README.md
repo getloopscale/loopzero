@@ -1495,7 +1495,10 @@ front matter lists its skills, files, MCP servers, plugins and automations.
 agent reads the template's persona and skills, and holds no tool, server or plugin, like every chat
 agent. The template's automations run on the scheduler as that agent, with its persona, its MCP
 servers and its accepted plugins, and answer into the local inbox; one whose MCP variable or
-plugin is missing is logged as disabled.
+plugin is missing is logged as disabled. With `LOOPCLAW_TEMPLATE_OWNER_CHAT=on` the owner's direct
+chat with such an agent holds the template's MCP servers and accepted plugins too, since that
+sender may already run anything on the instance; a guest's direct chat and every group chat still
+hold none of them. Any value other than `on` or unset refuses the start.
 
 ## Pair a device
 

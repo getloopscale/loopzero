@@ -73,7 +73,7 @@ function createRunPort(buildRunAgent: BuildRunAgent, tools: ToolSettings, agents
       const runtime = agents.get(agentId)
       if (runtime === undefined) return undefined
       // A template automation (OC-130): the worker's read-only tools, plus the agent's own MCP servers,
-      // and its persona, skills and accepted plugins through `identity`. A chat agent never gets these.
+      // and its persona, skills and accepted plugins through `identity`. A chat agent gets these only in the owner's direct chat, under LOOPCLAW_TEMPLATE_OWNER_CHAT.
       const { withAgent: withTemplateAgent } = createContainer<TurnAgent>({
         factory: () =>
           buildRunAgent(

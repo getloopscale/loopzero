@@ -23,6 +23,7 @@ import { importLegacyFacts, legacyFactsFile } from '../memory/legacy-facts.js'
 import { createMemory, type MemoryWiring, memoryEnabled } from '../memory/wiring.js'
 import { readDatabaseSetting } from '../database-setting.js'
 import { type ChatStorage, chatStorageOf } from './chat-storage.js'
+import { readTemplateOwnerChat, templateRuntimes, withTemplateExtensions } from './template-owner-chat.js'
 import { toSdkAgentOptions } from '../agent/create-agent.js'
 import { readAgentGuidance, withAgentGuidance } from '../agent/agent-guidance.js'
 import { readPersonalLibraries } from '../skills/personal-library.js'
@@ -194,6 +195,8 @@ export function chatSessions(options: ChatSessionsOptions): {
   const transient = incognito || !keepsTranscripts(options.env)
   // OC-131: a session that keeps no transcript keeps nothing in the database either.
   const storage = transient ? undefined : (options.storage ?? chatStorageOf(readDatabaseSetting(options.env)))
+  // OC-130: read at start, so a bad value refuses it; the templates themselves are read on first use.
+  const templateOf = readTemplateOwnerChat(options.env) ? templateRuntimes(options.env) : undefined
   const open =
     options.getOrCreate ??
     // The skills folder is re-read on every turn of the session, not only when it opens (OC-72).
@@ -387,6 +390,11 @@ export function chatSessions(options: ChatSessionsOptions): {
       ...libraryTools(event),
     ]
     const backendOptions = (await memory?.agentOptions()) ?? {}
+    // OC-130: only the owner's own direct chat, and only with LOOPCLAW_TEMPLATE_OWNER_CHAT=on.
+    const template =
+      templateOf !== undefined && ownsDirectChat(event)
+        ? await templateOf(agentRouter?.route(routeInputOf(event)).id ?? MAIN_AGENT)
+        : undefined
     const build = (agentId: string, extra: AgentOptions): Promise<SessionAgent> =>
       // The channel's protected options carry the model, so they are read with the agent's own (OC-81).
       createChannelAgentFactory<SessionAgent>(envOf(event), (channel) => {
@@ -419,8 +427,9 @@ export function chatSessions(options: ChatSessionsOptions): {
             ...(storage === undefined ? {} : { sessionStore: storage.sessionStore, usageStore: storage.usageStore }),
           },
         }
-        contexts.set(agentId, conversationContextOf(opened))
-        return open(agentId, opened)
+        const extended = template === undefined ? opened : withTemplateExtensions(opened, template)
+        contexts.set(agentId, conversationContextOf(extended))
+        return open(agentId, extended)
       })()
     try {
       const opened = await build(id, thinkingExtra(keyOf(id)))

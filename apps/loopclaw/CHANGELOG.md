@@ -15,6 +15,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 - With `LOOPCLAW_DATABASE` set to a `postgres://` URL, the chat sessions' transcripts, usage records and memory search index are kept in PostgreSQL (`loopclaw_chat` schema, through `loopzero-storage-postgres` 0.1.0, a new dependency), so another instance with an empty disk resumes the sessions (parity row OC-131).
 - `LOOPCLAW_VOICE_DEEPGRAM_API_KEY` transcribes voice notes with Deepgram, on its own or as the second provider when OpenAI fails; the key is masked like the other audio keys (parity row OC-103).
+- `LOOPCLAW_TEMPLATE_OWNER_CHAT=on` gives the owner's direct chat with an agent made from a template that template's MCP servers and accepted plugins, which until now reached only its automations; guests and groups still get none (parity row OC-130).
 
 ## [0.3.0] - 2026-12-06
 
