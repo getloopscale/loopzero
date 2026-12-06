@@ -16,8 +16,13 @@
   },
   {
     "id": "OC-3",
-    "status": "open",
-    "note": "Open until a live round trip runs on Slack: the bot and app tokens were accepted on 2026-11-30, but no second Slack account exists to message the bot, and the bot token lacks the scope to list channels."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/slack-person.live.test.ts",
+      "test": "answers the owner who messages the bot directly"
+    },
+    "verified_on": "2026-12-06",
+    "note": "Live on 2026-12-06 on the real Slack (Socket Mode) with openrouter/anthropic/claude-haiku-5.5: the owner, a real account in the bot's workspace, sent the bot direct messages and LoopClaw answered each in that conversation, repeating a code it was given and recalling a code from the turn before (`tests/live/slack-person.live.test.ts`, 2 of 2). Every message was read back from Slack's Web API with the bot token, not from LoopClaw."
   },
   {
     "id": "OC-4",
