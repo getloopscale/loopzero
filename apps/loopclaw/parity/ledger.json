@@ -1430,8 +1430,13 @@
   },
   {
     "id": "OC-157",
-    "status": "open",
-    "note": "Built: `loopzero-sdk-tools/xai-code-execution` (loopzero-sdk e9d40a27, published in loopzero-sdk-tools 0.2.0), the `code_execution` tool over xAI's Responses API with typed errors; error fixtures recorded from api.x.ai. LoopClaw offers it to an owner's direct message with `LOOPCLAW_XAI_CODE_EXECUTION=on` and `XAI_API_KEY` (`apps/loopclaw/tests/media-hub-tools.test.ts`). Open until the live test runs with an xAI key, which also confirms the `code_interpreter_call` item shape."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/xai-code-execution.live.test.ts",
+      "test": "an owner gets a digest only running code could produce"
+    },
+    "verified_on": "2026-12-06",
+    "note": "Shipped on 2026-12-06 on loopzero-sdk-tools 0.2.0 from npm: `code_execution` over xAI's Responses API (`loopzero-sdk-tools/xai-code-execution`), offered only in an owner's direct message with `LOOPCLAW_XAI_CODE_EXECUTION=on` and `XAI_API_KEY` (`apps/loopclaw/tests/media-hub-tools.test.ts`). Live with a real xAI key: the SDK test computed a sum of squares in xAI's sandbox and reported `used_code_execution` from the `code_interpreter_call` item, and an owner asking LoopClaw for the SHA-256 of a random string got the digest the test computed itself, with the key absent from the reply."
   },
   {
     "id": "OC-158",
