@@ -423,8 +423,13 @@
   },
   {
     "id": "OC-49",
-    "status": "open",
-    "note": "loopzero-gateway-agent gained `streamReply` (getloopscale/loopzero-gateways f5d43b28, released as 0.3.0 in 01e3a35c): the answer is sent with its first paragraphs and edited in place as more arrive, on adapters that declare `streamingPreview`. With that build in place of 0.2.0, LoopClaw on the real Telegram sent a 1939 character answer as one message, first at 689 characters and then edited twice (`tests/live/telegram-person.live.test.ts`, 'edits its reply in place while the answer streams'). Before, it sent the whole answer once. Open until loopzero-gateway-agent 0.3.0 is on npm and LoopClaw turns `streamReply` on against it."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/telegram-person.live.test.ts",
+      "test": "edits its reply in place while the answer streams"
+    },
+    "verified_on": "2026-12-06",
+    "note": "loopzero-gateway-agent gained `streamReply` (getloopscale/loopzero-gateways f5d43b28, released as 0.3.0 in 01e3a35c): the answer is sent with its first paragraphs and edited in place as more arrive, on adapters that declare `streamingPreview`. LoopClaw depends on 0.3.0 from npm (the lockfile integrity matches the registry's) and turns `streamReply` on for every chat answer except a spoken one or one under a progress card; files the answer produced follow in a message of their own (`src/channels/reply-handler.ts`, `tests/channel-stream-reply.test.ts`, which fails with `streamReply` off). Live on 2026-12-06 on the real Telegram with openrouter/anthropic/claude-haiku-5.5, a person asked for about 300 words and the bot sent one message with the start of the answer, then edited it in place until it ended with the requested word (`tests/live/telegram-person.live.test.ts`, 1 of 1). An earlier run against an unpublished build sent a 1939 character answer first at 689 characters and then edited it twice. Before, it sent the whole answer once. Limits: `loopclaw` 0.3.0 on npm still pins loopzero-gateway-agent 0.2.0, so an installed LoopClaw streams from the next release on; an error thrown by `ctx.stream` inside the preview ends the turn instead of falling back to one reply, an upstream behaviour of loopzero-gateway-agent 0.3.0."
   },
   {
     "id": "OC-50",
