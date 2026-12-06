@@ -2,7 +2,7 @@
 // HMAC-SHA256. Provider function was already async; subtle.sign Promise
 // integrates with zero public API change.
 import { timingSafeEqual } from '../timing-safe-equal.js'
-import type { VerifyFn, VerifyResult } from '../webhook-types.js'
+import type { ChallengeFn, VerifyFn, VerifyResult } from '../webhook-types.js'
 
 import { configuredSecrets, refusingVerifier } from './configured-secret.js'
 
@@ -105,5 +105,22 @@ export function slack(opts: SlackWebhookOptions): VerifyFn {
       return { ok: true }
     }
     return { ok: false, reason: 'signature mismatch' }
+  }
+}
+
+/**
+ * Slack's request-URL check for the Events API: a signed POST of
+ * `{ "type": "url_verification", "challenge": "…" }` that must be answered with the challenge before
+ * Slack subscribes the URL. Give it to `handleChannelWebhook` as `challenge: { slack: slackChallenge() }`
+ * beside the `slack()` validator, which still checks the signature first.
+ *
+ * @see https://api.slack.com/events/url_verification
+ */
+export function slackChallenge(): ChallengeFn {
+  return (payload) => {
+    if (typeof payload !== 'object' || payload === null) return null
+    if (!('type' in payload) || payload.type !== 'url_verification') return null
+    if (!('challenge' in payload) || typeof payload.challenge !== 'string') return null
+    return payload.challenge
   }
 }

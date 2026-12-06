@@ -14,6 +14,13 @@ export type VerifyResult = { ok: true } | { ok: false; reason: string }
  */
 export type VerifyFn = (req: Request) => Promise<VerifyResult> | VerifyResult
 
+/**
+ * Reads the endpoint handshake a platform sends as a signed POST, from the parsed body: the value
+ * to echo back, or `null` when the body is an ordinary delivery. It runs only after the delivery's
+ * signature checked out, so it never authenticates anything itself.
+ */
+export type ChallengeFn = (payload: unknown) => string | null
+
 export interface WebhookContext {
   /** The cloned Request (still readable by user code). */
   readonly request: Request

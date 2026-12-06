@@ -78,6 +78,27 @@ comparing it is the only thing standing between an arbitrary caller and a subscr
 a platform with no `subscribe` entry answers `405`, not `404`: the platform is configured, it just
 does not do handshakes.
 
+## Slack checks the events URL with a signed POST
+
+Slack's Events API does not use a GET. When you save the request URL it POSTs
+`{"type":"url_verification","challenge":"…"}`, signed like any event, and subscribes the URL only
+when the response carries the challenge. Declare the reader beside the validator:
+
+```typescript
+import { slack, slackChallenge } from 'loopzero/server/webhook'
+
+const response = await handleChannelWebhook(request, new URL(request.url).pathname, {
+  validators: { slack: slack({ signingSecret: process.env.SLACK_SIGNING_SECRET! }) },
+  challenge: { slack: slackChallenge() },
+  onMessage: async ({ payload }) => {
+    /* … */
+  },
+})
+```
+
+The signature is checked first, so a forged handshake gets `401`. A recognised handshake is
+answered with the challenge as `text/plain` and never reaches `onMessage`.
+
 Developing against any of this needs a public URL. `loopzero.config.ts` has `allowedHosts` for exactly
 that — see the framework README.
 

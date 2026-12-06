@@ -55,4 +55,12 @@ describe('server/webhook — the public surface', () => {
 
     expect(typeof (mod as Record<string, unknown>).whatsappSubscribe).toBe('function')
   })
+
+  it('exports the reader for the handshake Slack sends as a signed POST', async () => {
+    // Without it the seam answers `{ ok: true }` to Slack's url_verification and Slack never
+    // subscribes the events URL.
+    const mod = await import('../../packages/loopzero/src/server/webhook/index.js')
+
+    expect(typeof (mod as Record<string, unknown>).slackChallenge).toBe('function')
+  })
 })

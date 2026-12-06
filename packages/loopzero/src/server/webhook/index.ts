@@ -14,6 +14,7 @@ export type {
   WebhookContext,
   VerifyFn,
   VerifyResult,
+  ChallengeFn,
 } from './webhook-types.js'
 
 // The signature validators `handleChannelWebhook` requires. They existed beside this file from the
@@ -26,6 +27,7 @@ export {
   github,
   line,
   slack,
+  slackChallenge,
   stripe,
   telegram,
   whatsapp,

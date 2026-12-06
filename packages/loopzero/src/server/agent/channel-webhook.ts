@@ -9,7 +9,7 @@
  * reimplement the gateway).
  */
 import type { SubscribeFn } from '../webhook/providers/whatsapp.js'
-import type { VerifyFn } from '../webhook/webhook-types.js'
+import type { ChallengeFn, VerifyFn } from '../webhook/webhook-types.js'
 
 const CHANNEL_PATH = /^\/api\/agents\/([^/]+)\/channels\/([^/]+)\/webhook$/
 
@@ -49,6 +49,13 @@ export interface ChannelWebhookConfig {
    * A platform with no entry answers 405 on a GET: the route exists and does not do that.
    */
   subscribe?: Record<string, SubscribeFn>
+  /**
+   * Per-platform readers for the handshake a platform sends as a signed POST instead of a GET (e.g.
+   * `{ slack: slackChallenge() }` for Slack's `url_verification`). When one finds a challenge in a
+   * delivery whose signature checked out, the challenge is echoed as `text/plain` and `onMessage`
+   * does not run: a handshake is not a message.
+   */
+  challenge?: Record<string, ChallengeFn>
   /** Handoff seam — wire the SDK gateway / agent here. Invoked only after signature validation. */
   onMessage: (message: ChannelMessage) => void | Promise<void>
 }
@@ -103,7 +110,8 @@ async function handleSubscribe(
  *   400 BAD_REQUEST      — path is not a channel webhook, or the body is not JSON
  *   401 INVALID_SIGNATURE — the platform signature check failed (negative case)
  *   405 SUBSCRIBE_UNSUPPORTED — a GET on a platform that declared no `subscribe` responder
- *   200 `<challenge>`    — subscribe handshake accepted (text/plain, per Meta's requirement)
+ *   200 `<challenge>`    — subscribe handshake accepted (text/plain, per Meta's requirement), or a
+ *                          signed POST handshake a `challenge` reader recognised (Slack)
  *   200 { ok: true }     — validated + handed to `onMessage`
  */
 export async function handleChannelWebhook(
@@ -151,6 +159,13 @@ export async function handleChannelWebhook(
     return jsonError(400, 'BAD_REQUEST', 'Request body must be JSON.')
   }
 
+  const challenge = config.challenge?.[parsed.platform]?.(payload) ?? null
+  if (challenge !== null) {
+    return new Response(challenge, {
+      status: 200,
+      headers: { 'content-type': 'text/plain; charset=utf-8' },
+    })
+  }
   await config.onMessage({ agent: parsed.agent, platform: parsed.platform, payload })
   return new Response(JSON.stringify({ ok: true }), {
     status: 200,

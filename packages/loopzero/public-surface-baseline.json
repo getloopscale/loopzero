@@ -2862,6 +2862,14 @@
             "dist/server/index.d.ts#RouteCacheOptions": "interface RouteCacheOptions {\n    maxAge?: number;\n    swr?: number;\n    tags?: string[];\n    varies?: string[];\n    getKey?: (req: Request) => string | Promise<string>;\n    bypassWhen?: (req: Request) => boolean | Promise<boolean>;\n    cacheVersion?: string;\n    cacheErrors?: boolean;\n    methods?: string[];\n    cacheable?: (response: Response) => boolean;\n    maxEntrySize?: number;\n}"
           }
         },
+        "ChallengeFn": {
+          "tier": "stable",
+          "declaration": "type ChallengeFn = (payload: unknown) => string | null;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "ChannelHandler": {
           "tier": "stable",
           "declaration": "interface ChannelHandler<TMessage = unknown> {\n    onSubscribe?: (ws: WebSocketLike, room: string, req: IncomingMessage) => void;\n    onMessage?: (ws: WebSocketLike, room: string, data: TMessage) => void;\n    onUnsubscribe?: (ws: WebSocketLike, room: string) => void;\n}",
@@ -2892,11 +2900,12 @@
         },
         "ChannelWebhookConfig": {
           "tier": "stable",
-          "declaration": "interface ChannelWebhookConfig {\n    validators: Record<string, VerifyFn>;\n    subscribe?: Record<string, SubscribeFn>;\n    onMessage: (message: ChannelMessage) => void | Promise<void>;\n}",
+          "declaration": "interface ChannelWebhookConfig {\n    validators: Record<string, VerifyFn>;\n    subscribe?: Record<string, SubscribeFn>;\n    challenge?: Record<string, ChallengeFn>;\n    onMessage: (message: ChannelMessage) => void | Promise<void>;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
             "dist/server/agent/index.d.ts#ChannelMessage",
+            "dist/whatsapp-<hash>.d.ts#ChallengeFn",
             "dist/whatsapp-<hash>.d.ts#SubscribeFn",
             "dist/whatsapp-<hash>.d.ts#SubscribeResult",
             "dist/whatsapp-<hash>.d.ts#VerifyFn",
@@ -2904,6 +2913,7 @@
           ],
           "internals": {
             "dist/server/agent/index.d.ts#ChannelMessage": "interface ChannelMessage {\n    agent: string;\n    platform: string;\n    payload: unknown;\n}",
+            "dist/whatsapp-<hash>.d.ts#ChallengeFn": "type ChallengeFn = (payload: unknown) => string | null;",
             "dist/whatsapp-<hash>.d.ts#SubscribeFn": "type SubscribeFn = (req: Request) => Promise<SubscribeResult> | SubscribeResult;",
             "dist/whatsapp-<hash>.d.ts#SubscribeResult": "type SubscribeResult = {\n    ok: true;\n    challenge: string;\n} | {\n    ok: false;\n    reason: string;\n};",
             "dist/whatsapp-<hash>.d.ts#VerifyFn": "type VerifyFn = (req: Request) => Promise<VerifyResult> | VerifyResult;",
@@ -8314,6 +8324,7 @@
           "references": [
             "dist/server/agent/index.d.ts#ChannelMessage",
             "dist/server/agent/index.d.ts#ChannelWebhookConfig",
+            "dist/whatsapp-<hash>.d.ts#ChallengeFn",
             "dist/whatsapp-<hash>.d.ts#SubscribeFn",
             "dist/whatsapp-<hash>.d.ts#SubscribeResult",
             "dist/whatsapp-<hash>.d.ts#VerifyFn",
@@ -8321,7 +8332,8 @@
           ],
           "internals": {
             "dist/server/agent/index.d.ts#ChannelMessage": "interface ChannelMessage {\n    agent: string;\n    platform: string;\n    payload: unknown;\n}",
-            "dist/server/agent/index.d.ts#ChannelWebhookConfig": "interface ChannelWebhookConfig {\n    validators: Record<string, VerifyFn>;\n    subscribe?: Record<string, SubscribeFn>;\n    onMessage: (message: ChannelMessage) => void | Promise<void>;\n}",
+            "dist/server/agent/index.d.ts#ChannelWebhookConfig": "interface ChannelWebhookConfig {\n    validators: Record<string, VerifyFn>;\n    subscribe?: Record<string, SubscribeFn>;\n    challenge?: Record<string, ChallengeFn>;\n    onMessage: (message: ChannelMessage) => void | Promise<void>;\n}",
+            "dist/whatsapp-<hash>.d.ts#ChallengeFn": "type ChallengeFn = (payload: unknown) => string | null;",
             "dist/whatsapp-<hash>.d.ts#SubscribeFn": "type SubscribeFn = (req: Request) => Promise<SubscribeResult> | SubscribeResult;",
             "dist/whatsapp-<hash>.d.ts#SubscribeResult": "type SubscribeResult = {\n    ok: true;\n    challenge: string;\n} | {\n    ok: false;\n    reason: string;\n};",
             "dist/whatsapp-<hash>.d.ts#VerifyFn": "type VerifyFn = (req: Request) => Promise<VerifyResult> | VerifyResult;",
@@ -9428,6 +9440,16 @@
             "dist/whatsapp-<hash>.d.ts#VerifyResult": "type VerifyResult = {\n    ok: true;\n} | {\n    ok: false;\n    reason: string;\n};"
           }
         },
+        "slackChallenge": {
+          "tier": "stable",
+          "declaration": "declare function slackChallenge(): ChallengeFn;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/whatsapp-<hash>.d.ts#ChallengeFn"],
+          "internals": {
+            "dist/whatsapp-<hash>.d.ts#ChallengeFn": "type ChallengeFn = (payload: unknown) => string | null;"
+          }
+        },
         "slidingCount": {
           "tier": "stable",
           "declaration": "declare function slidingCount(state: RateLimitState, windowMs: number): number;",
@@ -10020,11 +10042,12 @@
         },
         "ChannelWebhookConfig": {
           "tier": "stable",
-          "declaration": "interface ChannelWebhookConfig {\n    validators: Record<string, VerifyFn>;\n    subscribe?: Record<string, SubscribeFn>;\n    onMessage: (message: ChannelMessage) => void | Promise<void>;\n}",
+          "declaration": "interface ChannelWebhookConfig {\n    validators: Record<string, VerifyFn>;\n    subscribe?: Record<string, SubscribeFn>;\n    challenge?: Record<string, ChallengeFn>;\n    onMessage: (message: ChannelMessage) => void | Promise<void>;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
             "dist/server/agent/index.d.ts#ChannelMessage",
+            "dist/whatsapp-<hash>.d.ts#ChallengeFn",
             "dist/whatsapp-<hash>.d.ts#SubscribeFn",
             "dist/whatsapp-<hash>.d.ts#SubscribeResult",
             "dist/whatsapp-<hash>.d.ts#VerifyFn",
@@ -10032,6 +10055,7 @@
           ],
           "internals": {
             "dist/server/agent/index.d.ts#ChannelMessage": "interface ChannelMessage {\n    agent: string;\n    platform: string;\n    payload: unknown;\n}",
+            "dist/whatsapp-<hash>.d.ts#ChallengeFn": "type ChallengeFn = (payload: unknown) => string | null;",
             "dist/whatsapp-<hash>.d.ts#SubscribeFn": "type SubscribeFn = (req: Request) => Promise<SubscribeResult> | SubscribeResult;",
             "dist/whatsapp-<hash>.d.ts#SubscribeResult": "type SubscribeResult = {\n    ok: true;\n    challenge: string;\n} | {\n    ok: false;\n    reason: string;\n};",
             "dist/whatsapp-<hash>.d.ts#VerifyFn": "type VerifyFn = (req: Request) => Promise<VerifyResult> | VerifyResult;",
@@ -10422,6 +10446,7 @@
           "references": [
             "dist/server/agent/index.d.ts#ChannelMessage",
             "dist/server/agent/index.d.ts#ChannelWebhookConfig",
+            "dist/whatsapp-<hash>.d.ts#ChallengeFn",
             "dist/whatsapp-<hash>.d.ts#SubscribeFn",
             "dist/whatsapp-<hash>.d.ts#SubscribeResult",
             "dist/whatsapp-<hash>.d.ts#VerifyFn",
@@ -10429,7 +10454,8 @@
           ],
           "internals": {
             "dist/server/agent/index.d.ts#ChannelMessage": "interface ChannelMessage {\n    agent: string;\n    platform: string;\n    payload: unknown;\n}",
-            "dist/server/agent/index.d.ts#ChannelWebhookConfig": "interface ChannelWebhookConfig {\n    validators: Record<string, VerifyFn>;\n    subscribe?: Record<string, SubscribeFn>;\n    onMessage: (message: ChannelMessage) => void | Promise<void>;\n}",
+            "dist/server/agent/index.d.ts#ChannelWebhookConfig": "interface ChannelWebhookConfig {\n    validators: Record<string, VerifyFn>;\n    subscribe?: Record<string, SubscribeFn>;\n    challenge?: Record<string, ChallengeFn>;\n    onMessage: (message: ChannelMessage) => void | Promise<void>;\n}",
+            "dist/whatsapp-<hash>.d.ts#ChallengeFn": "type ChallengeFn = (payload: unknown) => string | null;",
             "dist/whatsapp-<hash>.d.ts#SubscribeFn": "type SubscribeFn = (req: Request) => Promise<SubscribeResult> | SubscribeResult;",
             "dist/whatsapp-<hash>.d.ts#SubscribeResult": "type SubscribeResult = {\n    ok: true;\n    challenge: string;\n} | {\n    ok: false;\n    reason: string;\n};",
             "dist/whatsapp-<hash>.d.ts#VerifyFn": "type VerifyFn = (req: Request) => Promise<VerifyResult> | VerifyResult;",
@@ -16178,6 +16204,14 @@
           "references": [],
           "internals": {}
         },
+        "ChallengeFn": {
+          "tier": "stable",
+          "declaration": "type ChallengeFn = (payload: unknown) => string | null;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "DEFAULT_MAX_BODY_BYTES": {
           "tier": "stable",
           "declaration": "DEFAULT_MAX_BODY_BYTES = 1000000",
@@ -16498,6 +16532,16 @@
             "dist/server/webhook/index.d.ts#SlackWebhookOptions": "interface SlackWebhookOptions {\n    signingSecret: string;\n    toleranceSeconds?: number;\n}",
             "dist/whatsapp-<hash>.d.ts#VerifyFn": "type VerifyFn = (req: Request) => Promise<VerifyResult> | VerifyResult;",
             "dist/whatsapp-<hash>.d.ts#VerifyResult": "type VerifyResult = {\n    ok: true;\n} | {\n    ok: false;\n    reason: string;\n};"
+          }
+        },
+        "slackChallenge": {
+          "tier": "stable",
+          "declaration": "declare function slackChallenge(): ChallengeFn;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/whatsapp-<hash>.d.ts#ChallengeFn"],
+          "internals": {
+            "dist/whatsapp-<hash>.d.ts#ChallengeFn": "type ChallengeFn = (payload: unknown) => string | null;"
           }
         },
         "stripe": {
