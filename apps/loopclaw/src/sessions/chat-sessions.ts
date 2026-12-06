@@ -5,7 +5,7 @@ import { join, resolve, sep } from 'node:path'
 
 import type { MessageEvent, OutboundAttachment } from 'loopzero-gateway'
 import { Agent, withCwdMutex } from 'loopzero-sdk'
-import type { AgentOptions, CustomTool, Plugin, SDKAgent, SessionMessage, SessionPool } from 'loopzero-sdk'
+import type { AgentOptions, CustomTool, MemorySettings, Plugin, SDKAgent, SessionMessage, SessionPool } from 'loopzero-sdk'
 import {
   type ConversationContext,
   conversationContextOf,
@@ -21,6 +21,8 @@ import { OWNER_SCOPE } from '../memory/memory-store.js'
 import { memoryBackend } from '../memory/backend.js'
 import { importLegacyFacts, legacyFactsFile } from '../memory/legacy-facts.js'
 import { createMemory, type MemoryWiring, memoryEnabled } from '../memory/wiring.js'
+import { readDatabaseSetting } from '../database-setting.js'
+import { type ChatStorage, chatStorageOf } from './chat-storage.js'
 import { toSdkAgentOptions } from '../agent/create-agent.js'
 import { readAgentGuidance, withAgentGuidance } from '../agent/agent-guidance.js'
 import { readPersonalLibraries } from '../skills/personal-library.js'
@@ -77,6 +79,8 @@ export interface ChatSessionsOptions {
   readonly contextFor?: (key: string) => string | undefined
   /** The paired workers an agent's turns go to (`LOOPCLAW_AGENT_WORKERS`, OC-134); required when that is set. */
   readonly workerHub?: WorkerDispatch
+  /** Where sessions, usage and the memory index are kept (OC-131); default: from `LOOPCLAW_DATABASE`, none for files. */
+  readonly storage?: ChatStorage
   readonly write: (line: string) => void
 }
 
@@ -188,6 +192,8 @@ export function chatSessions(options: ChatSessionsOptions): {
         })
   const incognito = isIncognito(options.env)
   const transient = incognito || !keepsTranscripts(options.env)
+  // OC-131: a session that keeps no transcript keeps nothing in the database either.
+  const storage = transient ? undefined : (options.storage ?? chatStorageOf(readDatabaseSetting(options.env)))
   const open =
     options.getOrCreate ??
     // The skills folder is re-read on every turn of the session, not only when it opens (OC-72).
@@ -393,7 +399,7 @@ export function chatSessions(options: ChatSessionsOptions): {
           // sender's library (OC-140) are only in the session's, so the session's win.
           ...skillSettingsOf(sessionOptions),
           // The SDK's memory: this sender's own partition, outside the cwd, reviewed after each turn.
-          ...(memory === undefined ? {} : { memory: memory.settings(scope) }),
+          ...(memory === undefined ? {} : { memory: withIndexStore(memory.settings(scope), storage) }),
           ...(backendOptions.plugins === undefined
             ? {}
             : {
@@ -407,7 +413,11 @@ export function chatSessions(options: ChatSessionsOptions): {
           // Every source's tools together: the channel's carry `skill_read` and would otherwise replace
           // the profile's. A name already taken keeps its first tool.
           tools: uniqueByName([...(extra.tools ?? []), ...personalSkillRead(event), ...(channel.tools ?? []), ...(sessionOptions.tools ?? []), ...added]),
-          local: { ...sessionOptions.local, ...channel.local },
+          local: {
+            ...sessionOptions.local,
+            ...channel.local,
+            ...(storage === undefined ? {} : { sessionStore: storage.sessionStore, usageStore: storage.usageStore }),
+          },
         }
         contexts.set(agentId, conversationContextOf(opened))
         return open(agentId, opened)
@@ -459,6 +469,8 @@ export function chatSessions(options: ChatSessionsOptions): {
       staged.clear()
       const { stillRunning } = await pool.disposeAll({ drainMs: STOP_WAIT_MS })
       for (const key of stillRunning) options.write(`loopclaw: stopping with a turn still running in session ${key}`)
+      // The agents are gone; the stores they wrote through close last.
+      await storage?.dispose()
     },
   }
   const boundary = createAgentBoundary<MessageEvent, SessionLease>({
@@ -656,4 +668,9 @@ function reportDisposeFailure(
         : value
     },
   })
+}
+
+/** `settings` with the memory index kept in `storage` (OC-131); as they are without one. */
+function withIndexStore(settings: MemorySettings, storage: ChatStorage | undefined): MemorySettings {
+  return storage === undefined ? settings : { ...settings, index: { ...settings.index, store: storage.memoryIndex } }
 }

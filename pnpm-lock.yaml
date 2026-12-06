@@ -455,6 +455,9 @@ importers:
       loopzero-skills-registry:
         specifier: 0.1.0
         version: 0.1.0
+      loopzero-storage-postgres:
+        specifier: 0.1.0
+        version: 0.1.0(loopzero-sdk@0.2.1(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-metrics-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-prometheus@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-trace-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/resources@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.1(@opentelemetry/api@1.9.1))(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.23.1))
       loopzero-tui:
         specifier: 0.1.0
         version: 0.1.0(@types/react@19.2.17)(loopzero-presenter@packages+presenter)(lowlight@3.3.0)(react@19.2.7)
@@ -6880,6 +6883,12 @@ packages:
     resolution: {integrity: sha512-KxPij5tjxsru+Bv7qGO2qjQHG6qMF5+MrWHuo4ytyqiKw4a0CYWO2pe8yR6F58eRGUFCm+0r5qMgnkjPShAo0Q==}
     engines: {node: '>=22.12.0'}
     hasBin: true
+
+  loopzero-storage-postgres@0.1.0:
+    resolution: {integrity: sha512-OtkBQr2wCDk+kXnVqszXM4uJNiiUDCPOaV1yfFeqlexHijs1T4EsgITDRM/Lj+GDnqlH8CskZWAXILrCAbr0HA==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      loopzero-sdk: 0.2.1
 
   loopzero-tui@0.1.0:
     resolution: {integrity: sha512-aSd+MMIzMM7DGzh7pKWtirK0MjyAtepR6p9BEvJCo9V5kRb/rgCOJwG2Wzs1ww/23AQVMBvjM/TwZkVfumYGrQ==}
@@ -15515,6 +15524,13 @@ snapshots:
       ws: 8.23.1
 
   loopzero-skills-registry@0.1.0: {}
+
+  loopzero-storage-postgres@0.1.0(loopzero-sdk@0.2.1(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-metrics-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-prometheus@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-trace-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/resources@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.1(@opentelemetry/api@1.9.1))(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.23.1)):
+    dependencies:
+      loopzero-sdk: 0.2.1(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-metrics-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-prometheus@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-trace-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/resources@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.1(@opentelemetry/api@1.9.1))(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.23.1)
+      pg: 8.23.0
+    transitivePeerDependencies:
+      - pg-native
 
   loopzero-tui@0.1.0(@types/react@19.2.17)(loopzero-presenter@packages+presenter)(lowlight@3.3.0)(react@19.2.7):
     dependencies:

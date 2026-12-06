@@ -1195,8 +1195,13 @@
   },
   {
     "id": "OC-131",
-    "status": "open",
-    "note": "Built in loopzero-sdk 721299eb: `loopzero-storage-postgres` keeps sessions, memory (text, pgvector and hybrid search), usage records and tasks in PostgreSQL, with backup, restore and imports from SQLite and Markdown. Added on 2026-12-03: an HNSW index per embedding model and dimension (vector up to 2,000, halfvec up to 4,000), measured on 20,000 clustered 384-dimension vectors at recall@10 1.000 and p50 16 ms against 60 ms for the exact scan (uniform random vectors drop recall to 0.10 to 0.35, so `vectorIndex: \"exact\"` stays). `loopzero-agents/postgres` gives the scheduled job store, the approval ledger and usage storage PostgreSQL backends; LoopClaw picks them with `LOOPCLAW_DATABASE=postgres://...` and `apps/loopclaw/tests/postgres-real-start.test.ts` checks that an exec decision of a /control turn is a receipt row that `loopclaw audit` reads back. Added on 2026-12-03 in loopzero-sdk 253f30966: the SDK memory index behind memory_search takes a `MemoryIndexStore` (`memory.index.store`), and `PostgresMemoryIndexStore` keeps it in PostgreSQL with no `.index/memory.sqlite` created, returning the SQLite scores to five decimals on the same files in text mode and in hybrid mode with exact vectors (`packages/storage-postgres/tests/memory-index-store.test.ts`). Open because LoopClaw cannot use loopzero-storage-postgres (sessions, memory, memory index, HNSW) until it and that SDK release are published."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/postgres-sessions.live.test.ts",
+      "test": "a second instance with an empty disk resumes the session from PostgreSQL"
+    },
+    "verified_on": "2026-12-06",
+    "note": "Shipped on 2026-12-06 on loopzero-storage-postgres 0.1.0 and loopzero-sdk 0.2.1 from npm. With `LOOPCLAW_DATABASE=postgres://...` the chat agents open on `PostgresSessionStore`, `PostgresUsageStore` and `PostgresMemoryIndexStore` (schema `loopclaw_chat`, exact vector search), beside the job store and approval ledger of `loopzero-agents/postgres`; a session that keeps no transcript stays off the database (`apps/loopclaw/tests/postgres-chat-storage.test.ts`). Live on PostgreSQL 17 with pgvector: an owner told one instance a code word and a second instance, on a fresh workspace and state directory with no transcript file, answered it, while the same pair without the database did not; with memory on, `memory_search` answered from an index whose chunks were rows in PostgreSQL and no `memory.sqlite` was created. The memory facts stay Markdown files, and backup, restore and the SQLite and Markdown imports of the package are not wired into `loopclaw` commands."
   },
   {
     "id": "OC-132",
