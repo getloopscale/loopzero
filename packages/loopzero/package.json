@@ -166,7 +166,7 @@
   },
   "peerDependencies": {
     "loopzero-sdk": ">=0.1.0 <1.0.0",
-    "loopzero-ui": "^0.1.0",
+    "loopzero-ui": "^0.1.0 || ^0.2.0",
     "@vitejs/plugin-react": "^4.7.0",
     "db0": "^0.3.0",
     "react": "^19.0.0",
