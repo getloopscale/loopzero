@@ -545,9 +545,9 @@ describe('generated Deno cron entry, executed', () => {
     expect(content).toContain('import * as configModule from "../loopzero.config.ts"')
     // eslint-disable-next-line sonarjs/no-os-command-from-path -- optional dev tool lookup
     if (spawnSync('deno', ['--version']).status === 0) {
-      // eslint-disable-next-line sonarjs/no-os-command-from-path -- optional dev tool
       // `--sloppy-imports`: the built declarations import their chunks as `./chunk.js`, which only
       // exists as `./chunk.d.ts`; TypeScript maps the one to the other and Deno does not by default.
+      // eslint-disable-next-line sonarjs/no-os-command-from-path -- optional dev tool
       const checked = spawnSync('deno', ['check', '--sloppy-imports', entry], { encoding: 'utf8' })
       expect(checked.status, checked.stderr).toBe(0)
     }
