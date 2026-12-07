@@ -26,6 +26,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- `npm install loopclaw` on Node 22 no longer prints `EBADENGINE` for `unpdf`. LoopClaw pinned `unpdf` 2.1.0, which declares `node >=24`; it now pins 2.2.3, which declares no engine range (#29).
 - `install.sh` builds the workspace packages one at a time with a heap sized to the machine's memory, so it finishes on a 5 GiB machine, where it used to run out of memory near the end even with 8 GiB. Below 5 GiB it now stops before building and points to `npm i -g loopclaw` (#35).
 
 ## [0.3.0] - 2026-12-06
