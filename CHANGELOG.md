@@ -6,13 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-### Added
-
-- `loopzero`: daemons, long-lived tasks the app runs in the server process, such as a bot holding a WebSocket. A file under `server/daemons/` exports `defineDaemon(name, { start })` from the new `loopzero/server/daemon` subpath. `loopzero build` writes `.loopzero/daemons.json`; `loopzero start` and `loopzero dev` start each daemon, retry a failing `start` with backoff from 1 to 60 seconds, and call the stop function it returned on shutdown, after the job worker. `ctx.queue.enqueue` writes a job to `jobs.backend` at once. `loopzero dev --no-daemons` leaves them off.
-
 ### Changed
 
 - `loopzero-host/reply-output`: `replyWithAttachments` sends attachments the adapter refused (`attachments_unsupported`) again as files with the same bytes, and only then falls back to the text with `unsupportedNote`, so a video reaches a chat whose adapter has no video kind as a file it can still play (parity row OC-64).
+
+## [loopzero 0.4.0] - 2026-12-07
+
+### Added
+
+- `loopzero`: daemons, long-lived tasks the app runs in the server process, such as a bot holding a WebSocket. A file under `server/daemons/` exports `defineDaemon(name, { start })` from the new `loopzero/server/daemon` subpath. `loopzero build` writes `.loopzero/daemons.json`; `loopzero start` and `loopzero dev` start each daemon, retry a failing `start` with backoff from 1 to 60 seconds, and call the stop function it returned on shutdown, after the job worker. `ctx.queue.enqueue` writes a job to `jobs.backend` at once. `loopzero dev --no-daemons` leaves them off.
 
 ## [loopzero 0.3.0] - 2026-12-06
 
