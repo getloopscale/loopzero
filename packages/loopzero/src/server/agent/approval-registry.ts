@@ -15,13 +15,7 @@ import { processSingleton } from '../../core/process-singleton.js'
 
 import type { ApprovalDecision, ApprovalRegistry, PendingApproval } from './approval-types.js'
 
-export type {
-  ApprovalDecision,
-  ApprovalRegistry,
-  ApprovalRegistryScope,
-  PendingApproval,
-  RegisterOptions,
-} from './approval-types.js'
+export type { ApprovalDecision, ApprovalRegistry } from './approval-types.js'
 
 interface Pending {
   settle: (decision: ApprovalDecision) => void

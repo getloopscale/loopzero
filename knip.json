@@ -1,5 +1,5 @@
 {
-  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "$schema": "https://unpkg.com/knip@6/schema.json",
   "ignore": ["**/tests/**"],
   "ignoreWorkspaces": ["apps/**", "my-test*"],
   "workspaces": {
@@ -38,6 +38,7 @@
       "project": ["src/**/*.{ts,tsx}", "tools/**/*.mjs"]
     }
   },
+  "ignoreBinaries": ["op"],
   "ignoreDependencies": [
     "react",
     "react-dom",
