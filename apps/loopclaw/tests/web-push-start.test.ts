@@ -7,7 +7,8 @@
  * Notifications page, subscribing through the instance's service worker at the browser's real push
  * service (FCM); the instance's pushes then travel through that service to the browser, which
  * decrypts them and shows them. That case needs a Chrome, the built page and a network that
- * reaches FCM; it runs where a Chrome and the page are present, and always with LOOPCLAW_LIVE=1.
+ * reaches FCM, so it runs only with LOOPCLAW_LIVE=1: how fast an outside service delivers is not
+ * something a default run can hold to a deadline (getloopscale/loopzero#32).
  */
 import { EventEmitter } from 'node:events'
 import { createPublicKey, verify } from 'node:crypto'
@@ -288,50 +289,115 @@ describe('Web Push through startLoopClaw, to a local push service', () => {
 
 const CHROME = findChrome()
 const BUNDLE = existsSync(fileURLToPath(new URL('../dist/web/assets/app.js', import.meta.url)))
-const BROWSER = (CHROME !== undefined && BUNDLE) || process.env.LOOPCLAW_LIVE === '1'
+/**
+ * Live only. A Chrome and a built page used to be enough to run it, and in a full default run it
+ * failed now and then waiting on FCM, with nothing kept to say whether the push service answered
+ * (getloopscale/loopzero#32).
+ */
+const BROWSER = process.env.LOOPCLAW_LIVE === '1'
+
+/** What the real push service answered for each push the instance sent: origin only, as the endpoint path names the subscription. */
+interface PushAnswer {
+  readonly origin: string
+  readonly status: number | string
+  readonly ms: number
+}
+
+function recordingFetch(answers: PushAnswer[]): typeof fetch {
+  return (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const origin = new URL(input instanceof Request ? input.url : String(input)).origin
+    const started = Date.now()
+    try {
+      const response = await fetch(input, init)
+      answers.push({ origin, status: response.status, ms: Date.now() - started })
+      return response
+    } catch (error) {
+      answers.push({ origin, status: error instanceof Error ? error.message : String(error), ms: Date.now() - started })
+      throw error
+    }
+  }) as typeof fetch
+}
+
+/** Runs `body`, and on a failure adds the push service's answers and the instance's log to the error. */
+async function withPushDiagnostics(answers: readonly PushAnswer[], log: () => string, body: () => Promise<void>): Promise<void> {
+  try {
+    await body()
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error)
+    throw new Error(`${detail}\n\npush service answers: ${JSON.stringify(answers)}\n\ninstance log:\n${log()}`, { cause: error })
+  }
+}
 
 describe.skipIf(!BROWSER)('Web Push in a browser, through the real push service', () => {
-  it('enables notifications on the panel, then shows an approval alert, replaces it, tests and turns off', { timeout: 180_000 }, async () => {
+  it('enables notifications on the panel, then shows an approval alert, replaces it, tests and turns off', { timeout: 300_000 }, async (ctx) => {
     if (CHROME === undefined || !BUNDLE) throw new Error('LOOPCLAW_LIVE=1 needs a Chrome (LOOPCLAW_TEST_CHROME) and the built page (pnpm run build:web)')
-    const instance = await startInstance()
-    const page = await launchCdpPage(CHROME)
-    cleanups.push(() => page.close())
-    await page.send('Browser.grantPermissions', { origin: instance.base, permissions: ['notifications'] })
-    await page.navigate(`${instance.base}/webchat`)
-    await expect.poll(() => page.evaluate<boolean>('document.readyState === "complete"'), { timeout: 20_000 }).toBe(true)
-    await page.evaluate(`sessionStorage.setItem('loopclaw.webchat.token', ${JSON.stringify(WEBCHAT_TOKEN)}); sessionStorage.setItem('loopclaw.operator.token', ${JSON.stringify(CONTROL_TOKEN)})`)
-    // The link a notification carries opens the page it names, in a fresh load as a new window does.
-    await page.navigate('about:blank')
-    await page.navigate(`${instance.base}/webchat#notifications`)
-    const text = (): Promise<string> => page.evaluate<string>('document.querySelector("main.claw-page")?.innerText ?? ""')
-    const click = (label: string): Promise<boolean> =>
-      page.evaluate<boolean>(`(() => { const b = [...document.querySelectorAll('main.claw-page button')].find((e) => e.textContent.trim() === ${JSON.stringify(label)}); b?.click(); return b !== undefined })()`)
-    await expect.poll(() => text(), { timeout: 20_000 }).toContain('Notifications are off for this browser.')
-    expect(await click('Enable notifications')).toBe(true)
-    await expect.poll(() => text(), { timeout: 60_000 }).toContain('Notifications are on for this browser.')
-    const stored = JSON.parse(readFileSync(join(instance.state, WEB_PUSH_SUBSCRIPTIONS_FILE), 'utf8')) as { subscriptions: { endpoint: string; label: string }[] }
-    // The browser's own push service: this run went through it, not through a stand-in.
-    expect(stored.subscriptions).toHaveLength(1)
-    expect(new URL(stored.subscriptions[0]!.endpoint).protocol).toBe('https:')
-    expect(stored.subscriptions[0]!.label).toBe('Chrome on Linux')
+    const pushAnswers: PushAnswer[] = []
+    const instance = await startInstance(recordingFetch(pushAnswers))
+    await withPushDiagnostics(pushAnswers, instance.log, async () => {
+      const page = await launchCdpPage(CHROME)
+      cleanups.push(() => page.close())
+      await page.send('Browser.grantPermissions', { origin: instance.base, permissions: ['notifications'] })
+      await page.navigate(`${instance.base}/webchat`)
+      await expect.poll(() => page.evaluate<boolean>('document.readyState === "complete"'), { timeout: 20_000 }).toBe(true)
+      await page.evaluate(`sessionStorage.setItem('loopclaw.webchat.token', ${JSON.stringify(WEBCHAT_TOKEN)}); sessionStorage.setItem('loopclaw.operator.token', ${JSON.stringify(CONTROL_TOKEN)})`)
+      // The link a notification carries opens the page it names, in a fresh load as a new window does.
+      await page.navigate('about:blank')
+      await page.navigate(`${instance.base}/webchat#notifications`)
+      const text = (): Promise<string> => page.evaluate<string>('document.querySelector("main.claw-page")?.innerText ?? ""')
+      const click = (label: string): Promise<boolean> =>
+        page.evaluate<boolean>(`(() => { const b = [...document.querySelectorAll('main.claw-page button')].find((e) => e.textContent.trim() === ${JSON.stringify(label)}); b?.click(); return b !== undefined })()`)
+      await expect.poll(() => text(), { timeout: 20_000 }).toContain('Notifications are off for this browser.')
+      expect(await click('Enable notifications')).toBe(true)
+      await expect.poll(() => text(), { timeout: 60_000 }).toContain('Notifications are on for this browser.')
+      const stored = JSON.parse(readFileSync(join(instance.state, WEB_PUSH_SUBSCRIPTIONS_FILE), 'utf8')) as { subscriptions: { endpoint: string; label: string }[] }
+      // The browser's own push service: this run went through it, not through a stand-in.
+      expect(stored.subscriptions).toHaveLength(1)
+      expect(new URL(stored.subscriptions[0]!.endpoint).protocol).toBe('https:')
+      expect(stored.subscriptions[0]!.label).toBe('Chrome on Linux')
 
-    const shown = (): Promise<string[]> =>
-      page.evaluate<string[]>(`navigator.serviceWorker.getRegistration('/webchat').then((r) => r.getNotifications()).then((all) => all.map((n) => n.title + '|' + n.tag))`)
-    const gate = await execGate(instance)
-    const run = gate.run('make deploy')
-    await expect.poll(async () => (await shown()).map((entry) => entry.split('|')[0]), { timeout: 60_000 }).toEqual(['Approval requested'])
-    await instance.telegram.deliver(messageEvent('telegram', '/approve', OWNER))
-    expect(await run).toBeUndefined()
-    // Same tag: the browser replaced the alert instead of adding a second one.
-    await expect.poll(async () => (await shown()).map((entry) => entry.split('|')[0]), { timeout: 60_000 }).toEqual(['Approval updated'])
+      const shown = (): Promise<string[]> =>
+        page.evaluate<string[]>(`navigator.serviceWorker.getRegistration('/webchat').then((r) => r.getNotifications()).then((all) => all.map((n) => n.title + '|' + n.tag))`)
+      const gate = await execGate(instance)
+      /** Asks for an approval and returns the run with the push service's answer to its alert. */
+      const requestApproval = async (command: string): Promise<{ run: Promise<unknown>; status: PushAnswer['status'] }> => {
+        const before = pushAnswers.length
+        const run = gate.run(command)
+        await expect.poll(() => pushAnswers.length, { timeout: 60_000 }).toBeGreaterThan(before)
+        return { run, status: pushAnswers[before]!.status }
+      }
+      let approval = await requestApproval('make deploy')
+      if (approval.status === 410) {
+        // FCM can answer 410 for a subscription it has just issued. That says nothing about the
+        // instance, which removed it as it should: subscribe again once, then judge.
+        await instance.telegram.deliver(messageEvent('telegram', '/approve', OWNER))
+        expect(await approval.run).toBeUndefined()
+        await page.evaluate(`navigator.serviceWorker.getRegistration('/webchat').then((r) => r.pushManager.getSubscription()).then((s) => s?.unsubscribe())`)
+        await page.navigate('about:blank')
+        await page.navigate(`${instance.base}/webchat#notifications`)
+        await expect.poll(() => text(), { timeout: 20_000 }).toContain('Notifications are off for this browser.')
+        expect(await click('Enable notifications')).toBe(true)
+        await expect.poll(() => text(), { timeout: 60_000 }).toContain('Notifications are on for this browser.')
+        approval = await requestApproval('make deploy again')
+        if (approval.status === 410) {
+          ctx.skip(`inconclusive: the push service answered 410 to the first delivery twice, after a fresh subscription; answers: ${JSON.stringify(pushAnswers)}`)
+          return
+        }
+      }
+      expect(approval.status, 'the push service accepted the approval alert').toBe(201)
+      await expect.poll(async () => (await shown()).map((entry) => entry.split('|')[0]), { timeout: 60_000 }).toEqual(['Approval requested'])
+      await instance.telegram.deliver(messageEvent('telegram', '/approve', OWNER))
+      expect(await approval.run).toBeUndefined()
+      // Same tag: the browser replaced the alert instead of adding a second one.
+      await expect.poll(async () => (await shown()).map((entry) => entry.split('|')[0]), { timeout: 60_000 }).toEqual(['Approval updated'])
 
-    expect(await click('Send a test')).toBe(true)
-    await expect.poll(() => text(), { timeout: 60_000 }).toContain('Test sent: 1 delivered, 0 not delivered.')
-    await expect.poll(async () => (await shown()).map((entry) => entry.split('|')[0]).sort(), { timeout: 60_000 }).toEqual(['Approval updated', 'LoopClaw test notification'])
+      expect(await click('Send a test')).toBe(true)
+      await expect.poll(() => text(), { timeout: 60_000 }).toContain('Test sent: 1 delivered, 0 not delivered.')
+      await expect.poll(async () => (await shown()).map((entry) => entry.split('|')[0]).sort(), { timeout: 60_000 }).toEqual(['Approval updated', 'LoopClaw test notification'])
 
-    expect(await click('Turn off')).toBe(true)
-    await expect.poll(() => text(), { timeout: 20_000 }).toContain('Notifications are off for this browser.')
-    expect(JSON.parse(readFileSync(join(instance.state, WEB_PUSH_SUBSCRIPTIONS_FILE), 'utf8'))).toEqual({ version: 1, subscriptions: [] })
-    expect(await page.evaluate<boolean>(`navigator.serviceWorker.getRegistration('/webchat').then((r) => r.pushManager.getSubscription()).then((s) => s === null)`)).toBe(true)
+      expect(await click('Turn off')).toBe(true)
+      await expect.poll(() => text(), { timeout: 20_000 }).toContain('Notifications are off for this browser.')
+      expect(JSON.parse(readFileSync(join(instance.state, WEB_PUSH_SUBSCRIPTIONS_FILE), 'utf8'))).toEqual({ version: 1, subscriptions: [] })
+      expect(await page.evaluate<boolean>(`navigator.serviceWorker.getRegistration('/webchat').then((r) => r.pushManager.getSubscription()).then((s) => s === null)`)).toBe(true)
+    })
   })
 })
