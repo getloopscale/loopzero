@@ -58,6 +58,12 @@ const h = vi.hoisted(() => ({
   runtimeCallFirst: false,
   /** Dispatch TWO calls of the same gated tool in one round, as `mapWithConcurrency` does. */
   concurrentCalls: false,
+  /**
+   * Run one plain (ungated) call to completion in an earlier round, as a lookup before a refund
+   * does (getloopscale/loopzero#6). Its completion is pushed in the shipped order: running message,
+   * `tool-call-started`, `tool-call-completed`, completed message.
+   */
+  plainCallFirst: false,
 }))
 
 const tick = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
@@ -72,8 +78,8 @@ function createFakeRun(options: { plugins?: unknown[] }): {
   let wake = new Promise<void>((resolve) => {
     notify = resolve
   })
-  const push = (message: Record<string, unknown>): void => {
-    timeline.push({ kind: 'message', message })
+  const push = (message: Record<string, unknown>, kind: 'message' | 'delta' = 'message'): void => {
+    timeline.push(kind === 'message' ? { kind, message } : { kind, update: message })
     const wakeUp = notify
     wake = new Promise<void>((resolve) => {
       notify = resolve
@@ -143,8 +149,26 @@ function createFakeRun(options: { plugins?: unknown[] }): {
     )
   }
 
+  /** One ungated call, start to finish, in the order `dispatchSingleCall` reports it. */
+  function runPlainCall(callId: string): void {
+    const call = { callId, name: 'ops_lookup', args: { env: 'prod' } }
+    push({ ...running(callId), name: 'ops_lookup' })
+    push({ type: 'tool-call-started', callId, toolCall: call, modelCallId: callId }, 'delta')
+    push(
+      {
+        type: 'tool-call-completed',
+        callId,
+        toolCall: { ...call, result: 'found' },
+        modelCallId: callId,
+      },
+      'delta',
+    )
+    push({ ...completed(callId, { stdout: 'found', stderr: '', exitCode: 0 }), name: 'ops_lookup' })
+  }
+
   void (async () => {
     if (h.beforeDispatchMs > 0) await tick(h.beforeDispatchMs)
+    if (h.plainCallFirst) runPlainCall('call_sdk-lookup')
     if (h.concurrentCalls) await Promise.all([dispatch('call_sdk-1'), dispatch('call_sdk-2')])
     else await dispatch('call_sdk-1')
     terminated = true
@@ -266,6 +290,26 @@ describe('a gated tool call is one call on the wire', () => {
     h.beforeDispatchMs = 0
     h.runtimeCallFirst = false
     h.concurrentCalls = false
+    h.plainCallFirst = false
+  })
+
+  it('test_the_result_of_an_earlier_plain_call_precedes_the_approval_of_the_next_gated_call', async () => {
+    // getloopscale/loopzero#6 — the lookup's result was held for a non-tool event that never came,
+    // so the page showed the lookup spinning for as long as the refund's approval stayed open.
+    h.plainCallFirst = true
+    const chunks = await runGated({ approve: true })
+
+    const types = chunks.map((c) => c.type)
+    const lookupResult = chunks.findIndex(
+      (c) =>
+        c.type === 'tool-output-available' &&
+        (c as unknown as { toolCallId: string }).toolCallId === 'call_sdk-lookup',
+    )
+    expect(lookupResult, `the lookup result is on the wire: ${types.join(', ')}`).toBeGreaterThan(
+      -1,
+    )
+    expect(lookupResult, types.join(', ')).toBeLessThan(types.indexOf('tool-approval-request'))
+    expect(lookupResult, types.join(', ')).toBeLessThan(types.indexOf('data-approval'))
   })
 
   it('test_a_gated_call_is_announced_once_and_its_result_carries_the_same_id', async () => {

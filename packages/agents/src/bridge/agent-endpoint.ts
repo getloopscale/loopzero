@@ -444,6 +444,11 @@ function unguardedStream(
       emit: (e) => {
         queue.push(e)
       },
+      // getloopscale/loopzero#6 — the approval is pushed into the queue directly, while the run's
+      // events reach it through the pump below. One macrotask turn lets the pump forward every
+      // event the SDK reported before it called the gate, so an earlier call's result is ahead of
+      // the approval request.
+      beforeApproval: () => new Promise<void>((resolve) => setTimeout(resolve, 0)),
       awaitApproval: input.hitl.awaitApproval,
       ...(input.hitl.onDefer !== undefined ? { onDefer: input.hitl.onDefer } : {}),
     })

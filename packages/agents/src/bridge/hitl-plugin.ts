@@ -90,6 +90,12 @@ export interface HitlWiring {
   /** Push the approval-required event into the agent stream (the translator emits the chunk). */
   emit: (event: ApprovalRequiredEvent) => void
   /**
+   * OPTIONAL — awaited right before `emit`, so the stream can put on the wire what the run reported
+   * before this call was gated. `emit` writes beside the run's own events, and without this an
+   * earlier call's result could reach the stream after the approval request (getloopscale/loopzero#6).
+   */
+  beforeApproval?: () => Promise<void>
+  /**
    * Await the human decision for `approvalId`; resolves approve/deny (or timeout). M20 — may resolve
    * a bare boolean (legacy) OR a {@link HitlDecision} carrying an approver `reason` + `payload`.
    */
@@ -148,6 +154,18 @@ async function deferCall(
   return { defer: true }
 }
 
+/** Hand the request to `onApprovalRequired` without waiting for it or failing on it. */
+function announceApproval(wiring: HitlWiring, request: ApprovalRequest): void {
+  if (wiring.onApprovalRequired === undefined) return
+  void (async () => {
+    try {
+      await wiring.onApprovalRequired?.(request)
+    } catch {
+      // Intentionally ignored — the run's outcome belongs to the human, not to the channel.
+    }
+  })()
+}
+
 /**
  * Build the HITL `pre_tool_call` plugin. Gated tools pause for approval; others pass through.
  * The returned object is a `loopzero-sdk` `Plugin` (structural — `definePlugin` is an identity).
@@ -160,12 +178,15 @@ export function createHitlPlugin(wiring: HitlWiring): HitlPlugin {
     // the HITL veto never fires (the run would proceed WITHOUT waiting for human approval).
     kind: 'general',
     register(ctx) {
+      const beforeApproval = wiring.beforeApproval ?? (() => Promise.resolve())
       ctx.on('pre_tool_call', async (c): Promise<PreToolCallResult> => {
         const opts = wiring.gated.get(c.name)
         if (!opts) return undefined // not gated — allow
         // A call a person already approved on resume must not be gated a second time.
         if (c.approvedOnResume === true) return undefined
         const approvalId = crypto.randomUUID()
+        const timeoutMs = opts.timeout ?? 300_000
+        await beforeApproval()
         wiring.emit({
           type: 'approval_required',
           callId: approvalId,
@@ -173,29 +194,21 @@ export function createHitlPlugin(wiring: HitlWiring): HitlPlugin {
           question: opts.question,
           input: c.args,
           callbackUrl: `approve/${approvalId}`,
-          timeoutMs: opts.timeout ?? 300_000,
+          timeoutMs,
           // M20 — carry the declared custom-payload schema so the UI knows what to collect.
           ...(opts.payloadSchema !== undefined ? { payloadSchema: opts.payloadSchema } : {}),
         })
         // Announced AFTER the stream and BEFORE the await, without blocking either. A rejected
         // promise here is swallowed on purpose: see `onApprovalRequired` for why a dispatch failure
         // must not become the agent's decision.
-        if (wiring.onApprovalRequired !== undefined) {
-          void (async () => {
-            try {
-              await wiring.onApprovalRequired?.({
-                approvalId,
-                toolName: c.name,
-                question: opts.question,
-                input: c.args,
-                callbackUrl: `approve/${approvalId}`,
-                timeoutMs: opts.timeout ?? 300_000,
-              })
-            } catch {
-              // Intentionally ignored — the run's outcome belongs to the human, not to the channel.
-            }
-          })()
-        }
+        announceApproval(wiring, {
+          approvalId,
+          toolName: c.name,
+          question: opts.question,
+          input: c.args,
+          callbackUrl: `approve/${approvalId}`,
+          timeoutMs,
+        })
 
         if (wiring.onDefer !== undefined) {
           return deferCall(wiring.onDefer, {

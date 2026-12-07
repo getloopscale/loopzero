@@ -142,7 +142,7 @@ function isToolLifecycleEvent(e: AgentStreamEvent): boolean {
 }
 
 /**
- * #388 — fold a second report of an already-held result into the one still waiting.
+ * #388 — fold a second report of an already-held result into the one still waiting, and release it.
  *
  * The HELD event's `output` survives, because that is the field the first reporter is better at: on
  * the shipped SDK the delta arrives first carrying `renderToolResult()` — the string the model was
@@ -150,43 +150,53 @@ function isToolLifecycleEvent(e: AgentStreamEvent): boolean {
  * consumer ever rendered. Only `isError` is contributed, and by OR: whichever source knows the call
  * failed is believed, in either arrival order, and neither can talk the other out of it.
  *
- * A no-op when nothing is held for this call — the first report already shipped, and the second was
- * going to be dropped either way.
+ * The second report is the last one the SDK sends for a completion, so the held result has nothing
+ * left to wait for and is returned for the wire at this point. Holding it until a non-tool event put
+ * the result of one call after the next call and its approval request, which arrive with no text in
+ * between (getloopscale/loopzero#6).
+ *
+ * Returns nothing when nothing is held for this call: the first report already shipped, and the
+ * second was going to be dropped either way.
  */
-function mergeIntoPending(e: AgentStreamEvent, ids: readonly string[], seen: ToolSeen): void {
-  if (e.type !== 'tool_result' || !e.isError) return
-  const held = seen.pending.find((p) => p.ids.some((id) => ids.includes(id)))
-  if (held?.event.type !== 'tool_result') return
-  held.event = { ...held.event, isError: true }
+function releaseOnSecondReport(
+  e: AgentStreamEvent,
+  ids: readonly string[],
+  seen: ToolSeen,
+): AgentStreamEvent[] {
+  if (e.type !== 'tool_result') return []
+  const index = seen.pending.findIndex((p) => p.ids.some((id) => ids.includes(id)))
+  if (index === -1) return []
+  const [held] = seen.pending.splice(index, 1)
+  if (held.event.type !== 'tool_result') return []
+  return [e.isError ? { ...held.event, isError: true } : held.event]
 }
 
 /** Drop a tool event whose lifecycle point was already reported by the other source. */
 function dedupeTools(events: AgentStreamEvent[], raw: unknown, seen: ToolSeen): AgentStreamEvent[] {
-  return events.filter((e) => {
+  return events.flatMap((e): AgentStreamEvent[] => {
     if (e.type === 'thinking') {
       // The delta arrives first; the complete message repeats it. Drop the repeat, keep the first.
-      if (seen.sawThinkingDelta) return false
+      if (seen.sawThinkingDelta) return []
       seen.sawThinkingDelta = true
-      return true
+      return [e]
     }
     const bucket = bucketFor(e, seen)
-    if (bucket === undefined) return true
+    if (bucket === undefined) return [e]
     const ids = idsOf(e, raw)
-    if (ids.length === 0) return true
+    if (ids.length === 0) return [e]
     if (ids.some((id) => bucket.has(id))) {
-      // #388 — a second report is still a report. It is never emitted, but while the first one is
-      // held it may still say something the first could not.
-      mergeIntoPending(e, ids, seen)
-      return false
+      // #388 — a second report is still a report. It is never emitted itself, but it may still say
+      // something the first could not, and it ends the hold on the first (#6).
+      return releaseOnSecondReport(e, ids, seen)
     }
     for (const id of ids) bucket.add(id)
     if (e.type === 'tool_result') {
-      // #388 — hold it. `releasePendingToolResults` puts it on the wire as soon as anything that
-      // must follow it is ready to go, and `flushPendingToolResults` covers the run that ends here.
+      // #388 — hold it until the second report of the same call. `releasePendingToolResults` and
+      // `flushPendingToolResults` cover a call whose second report never comes.
       seen.pending.push({ ids, event: e })
-      return false
+      return []
     }
-    return true
+    return [e]
   })
 }
 

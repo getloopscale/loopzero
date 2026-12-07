@@ -346,9 +346,11 @@ describe('a failed tool reaches the wire as a failed tool', () => {
     ]
 
     const outputs = toolChunks(await wire()).filter((c) => c.type.startsWith('tool-output-'))
+    // Each result leaves when its own second report lands (getloopscale/loopzero#6), so the
+    // neighbour, complete first, is first on the wire.
     expect(outputs).toEqual([
-      { type: 'tool-output-error', toolCallId: 'call-a', errorText: `[stderr]\n${FAILURE}` },
       { type: 'tool-output-available', toolCallId: 'call-b', output: 'SHIP-4471' },
+      { type: 'tool-output-error', toolCallId: 'call-a', errorText: `[stderr]\n${FAILURE}` },
     ])
   })
 
