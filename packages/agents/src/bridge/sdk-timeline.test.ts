@@ -114,3 +114,53 @@ describe('a tool result reaches the stream before the next tool call', () => {
     expect(flushPendingToolResults(seen)).toEqual([])
   })
 })
+
+function thinkingDelta(text: string): SdkTimelineEvent {
+  return { kind: 'delta', update: { type: 'thinking-delta', text } } as unknown as SdkTimelineEvent
+}
+
+function thinkingMessage(text: string): SdkTimelineEvent {
+  return {
+    kind: 'message',
+    message: { type: 'thinking', agent_id: 'a', run_id: 'r', text },
+  } as unknown as SdkTimelineEvent
+}
+
+function thinkingContents(events: readonly AgentStreamEvent[]): string[] {
+  return events.flatMap((e) => (e.type === 'thinking' ? [e.content] : []))
+}
+
+describe('reasoning streams every delta and drops only the repeated message', () => {
+  it('keeps all three deltas and drops the complete message that repeats them', () => {
+    const events = translateAll([
+      thinkingDelta('The user says '),
+      thinkingDelta('the tests fail, '),
+      thinkingDelta('so I run them first.'),
+      thinkingMessage('The user says the tests fail, so I run them first.'),
+    ])
+
+    expect(thinkingContents(events)).toEqual([
+      'The user says ',
+      'the tests fail, ',
+      'so I run them first.',
+    ])
+  })
+
+  it('keeps a reasoning message that no delta streamed', () => {
+    expect(thinkingContents(translateAll([thinkingMessage('planned offline')]))).toEqual([
+      'planned offline',
+    ])
+  })
+
+  it('streams the deltas of a second reasoning block in the same turn', () => {
+    const events = translateAll([
+      thinkingDelta('first'),
+      thinkingMessage('first'),
+      thinkingDelta('second, '),
+      thinkingDelta('streamed'),
+      thinkingMessage('second, streamed'),
+    ])
+
+    expect(thinkingContents(events)).toEqual(['first', 'second, ', 'streamed'])
+  })
+})

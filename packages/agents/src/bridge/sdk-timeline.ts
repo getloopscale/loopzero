@@ -171,15 +171,32 @@ function releaseOnSecondReport(
   return [e.isError ? { ...held.event, isError: true } : held.event]
 }
 
+/**
+ * Reasoning streams as deltas, then the complete message repeats it. Every delta is kept, and the
+ * message is dropped when deltas already carried it. Keeping only the first reasoning event of the
+ * turn, delta or not, left the first few words of the reasoning on screen and dropped the rest
+ * (getloopscale/loopzero#9). The flag is cleared by the message it suppresses, so a later reasoning
+ * block in the same turn is paired with its own deltas.
+ */
+function keepThinking(source: 'delta' | 'message', seen: ToolSeen): boolean {
+  if (source === 'delta') {
+    seen.sawThinkingDelta = true
+    return true
+  }
+  if (!seen.sawThinkingDelta) return true
+  seen.sawThinkingDelta = false
+  return false
+}
+
 /** Drop a tool event whose lifecycle point was already reported by the other source. */
-function dedupeTools(events: AgentStreamEvent[], raw: unknown, seen: ToolSeen): AgentStreamEvent[] {
+function dedupeTools(
+  events: AgentStreamEvent[],
+  raw: unknown,
+  seen: ToolSeen,
+  source: 'delta' | 'message',
+): AgentStreamEvent[] {
   return events.flatMap((e): AgentStreamEvent[] => {
-    if (e.type === 'thinking') {
-      // The delta arrives first; the complete message repeats it. Drop the repeat, keep the first.
-      if (seen.sawThinkingDelta) return []
-      seen.sawThinkingDelta = true
-      return [e]
-    }
+    if (e.type === 'thinking') return keepThinking(source, seen) ? [e] : []
     const bucket = bucketFor(e, seen)
     if (bucket === undefined) return [e]
     const ids = idsOf(e, raw)
@@ -253,7 +270,7 @@ export function translateTimelineEvent(
     // #388 — released BEFORE this event's own output, because a held result was reported earlier
     // than whatever is releasing it. The wire order a consumer reads is unchanged.
     const released = releasePendingToolResults(events, seen)
-    return [...released, ...dedupeTools(events, ev.update, seen)]
+    return [...released, ...dedupeTools(events, ev.update, seen, 'delta')]
   }
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
   if (ev.message === undefined) return []
@@ -264,5 +281,5 @@ export function translateTimelineEvent(
   const kept =
     ev.textAlreadyStreamed === true ? events.filter((e) => e.type !== 'text_delta') : events
   const released = releasePendingToolResults(kept, seen)
-  return [...released, ...dedupeTools(kept, ev.message, seen)]
+  return [...released, ...dedupeTools(kept, ev.message, seen, 'message')]
 }
