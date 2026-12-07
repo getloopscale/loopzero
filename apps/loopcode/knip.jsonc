@@ -84,7 +84,9 @@
     // `package.json` scripts that run them, `vitest.config.ts` and `eslint.config.mjs` as tool
     // configs, and `src/main.ts` / `src/main.tsx` / `src/chat-acp.ts` through its default entry
     // patterns and the `build:acp` script. Verified by deleting them and re-running: still 0 issues,
-    // and the same four files still resolve as entries.
+    // and the same four files still resolve as entries. The `build:acp` script is gone since
+    // `loopcode acp` became a mode of the CLI bundle; `chat-acp.ts` is now reached through the
+    // CLI's import of `loopcode-agent/chat-acp`.
     ".": {
       "entry": ["tools/**/*.test.mjs"],
       "project": ["tools/**/*.mjs", "*.ts", "*.mjs"],

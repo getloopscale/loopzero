@@ -5,9 +5,11 @@
   "type": "module",
   "description": "Surface 2 — the headless CLI.",
   "dependencies": {
+    "@agentclientprotocol/sdk": "0.22.1",
     "loopcode-agent": "link:../agent",
     "loopcode-shared": "link:../shared",
     "loopcode-tui": "link:../tui",
+    "loopzero-acp": "0.1.2",
     "loopzero-agents": "0.1.0",
     "loopzero-presenter": "0.1.0"
   }

@@ -4,6 +4,7 @@ export type {
   ExecHelp,
   ExecMigrateConfig,
   ExecUi,
+  ExecAcp,
   ExecUsageError,
   ExecVersion,
 } from './args.js'

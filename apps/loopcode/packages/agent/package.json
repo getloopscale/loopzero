@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./chat": "./src/chat/chat.ts",
+    "./chat-acp": "./src/chat/chat-acp.ts",
     "./ask": "./src/ask/index.ts",
     "./auth": "./src/auth/index.ts",
     "./bootstrap": "./src/bootstrap/index.ts",
@@ -24,6 +25,6 @@
     "loopzero-agents-pty": "workspace:*",
     "smol-toml": "^1.7.0",
     "zod": "^4.0.0",
-    "loopzero-sdk": "0.2.1"
+    "loopzero-sdk": "0.3.0"
   }
 }

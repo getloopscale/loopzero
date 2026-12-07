@@ -18,6 +18,7 @@ export const USAGE = `Usage: loopcode [OPTIONS] [PROMPT]
        loopcode sessions (list | archive <ID> | rename <ID> <NAME> | delete <ID> | fork <ID>)
        loopcode doctor   (reports the resolved install; exits non-zero when something is broken)
        loopcode migrate-config   (converts a leftover config.toml into settings.json)
+       loopcode acp   (serves the Agent Client Protocol on stdin/stdout, for an editor)
 
 Options: --version/-v  --json  -m/--model <id>  -C/--cd <dir>  -o/--output-last-message <file>  --skip-git-repo-check
          -c/--config <key=value> (repeatable)  --sandbox <mode>  -a/--approval <policy>  --effort <level>

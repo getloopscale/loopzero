@@ -102,6 +102,33 @@ export const SUBCOMMANDS: Record<string, (i: SubcommandInput) => ExecArgs> = {
   doctor: (i) => parseDoctor(i.values, i.overrides),
   'migrate-config': (i) => parseMigrateConfig(i.values),
   goal: (i) => parseGoal(i.values, i.positionals, i.overrides),
+  acp: (i) => parseAcp(i.values, i.positionals, i.overridesPresent),
+}
+
+/**
+ * The ACP agent reads its configuration where the editor started it, as an interactive session
+ * does, so a config override would be dropped without a word: it is refused instead.
+ */
+function parseAcp(
+  values: OptionValues,
+  positionals: string[],
+  presentOverrides: string[],
+): ExecArgs {
+  if (presentOverrides.length > 0) {
+    return {
+      mode: 'error',
+      message:
+        `acp does not accept ${presentOverrides.join(', ')}: the agent resolves its configuration ` +
+        `from the working directory - set it in .loopzero/settings.json`,
+    }
+  }
+  if (positionals.length > 1) {
+    return {
+      mode: 'error',
+      message: `acp takes no arguments, got "${positionals.slice(1).join(' ')}"`,
+    }
+  }
+  return { mode: 'acp', ...(values.cd !== undefined ? { cd: values.cd } : {}) }
 }
 
 /** Named by the loader's refusal when a `config.toml` is stranded — see `migrate-config.ts`. */

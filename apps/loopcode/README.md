@@ -26,9 +26,13 @@ npm install -g lzcode   # the npm package is lzcode; the commands are loopcode a
 loopcode                  # no arguments, on a terminal: the interactive UI
 loopcode "explain this"   # a prompt: one answer, then exit
 loopcode doctor           # reports the resolved install
+loopcode acp              # an ACP agent on stdin/stdout, for an editor to start
 ```
 
-The package is one bundled file. `node-pty` is an optional dependency: where its native build fails,
+The package is one bundled file, and `loopcode acp` runs from it like every other mode. An editor
+that speaks the Agent Client Protocol starts `lzcode acp` (or `loopcode acp`) in the project it
+has open; the agent reads its configuration from that directory and asks the editor before each
+tool call. `node-pty` is an optional dependency: where its native build fails,
 LoopCode still runs and only the interactive shell is unavailable.
 
 From a clone:
@@ -37,7 +41,7 @@ From a clone:
 npm install
 npm run dev          # the terminal UI
 npm run exec "..."   # the headless CLI
-npm run build        # dist/loopcode.mjs (bundle) + dist/acp-entry.mjs
+npm run build        # dist/loopcode.mjs, the one bundle for every mode, ACP included
 ```
 
 As an installed command:
@@ -74,7 +78,7 @@ node dist/loopcode.mjs sessions gc
 | `loopcode-agent`  | The composition of the SDK with this product's policy. Not a library of agents — the SDK is `loopzero-agents`; this is what decides how it behaves. | `loopcode-agent/config`, `/auth`, `/session`, `/hooks`, … |
 | `loopcode-shared` | The agent seam, the diagnostic sink, and how a failed turn is reported. Shutdown is NOT here — the local copy was deleted in favour of the framework's. | `loopcode-shared/agent`, `/diagnostic-sink`, `/turn-failure-reporting`, … |
 | `loopcode-tui`    | Ink + React. Owns nothing about the agent beyond driving it.                                                                                        | `npm run dev`                                              |
-| `loopcode-cli`    | Headless. Seven modes: `run`, `resume`, `review`, `goal`, `sessions gc`, `doctor` (prints the RESOLVED state for a support session; exits non-zero on a failure, never prints a credential), `migrate-config` (converts a leftover `config.toml` into `settings.json`; runs before configuration is resolved, so it stays reachable when the loader refuses to start), `version` (`--version`/`-v` — prints the build and exits 0, before anything is set up, because a version that needs a working configuration is useless in the bug report that needs it most).                                                                             | `npm run exec`                                             |
+| `loopcode-cli`    | Headless. Eight modes: `run`, `resume`, `review`, `goal`, `sessions gc`, `acp` (serves the Agent Client Protocol on stdio for an editor), `doctor` (prints the RESOLVED state for a support session; exits non-zero on a failure, never prints a credential), `migrate-config` (converts a leftover `config.toml` into `settings.json`; runs before configuration is resolved, so it stays reachable when the loader refuses to start), `version` (`--version`/`-v` — prints the build and exits 0, before anything is set up, because a version that needs a working configuration is useless in the bug report that needs it most).                                                                             | `npm run exec`                                             |
 
 ## Where configuration lives
 

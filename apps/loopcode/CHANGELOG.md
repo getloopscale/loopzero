@@ -16,6 +16,20 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-07
+
+### Added
+
+- `loopcode acp` (and `lzcode acp`) serves the Agent Client Protocol on stdin and stdout, so an editor can start LoopCode as its agent from the installed package. It is a mode of the one bundle, as in Gemini CLI and Codex, and reads its configuration from the directory the editor starts it in (#2).
+
+### Changed
+
+- LoopCode declares `loopzero-sdk` 0.3.0, the version the workspace override already built it against, so `npm run lint` and the declared-range test agree with what ships (#2).
+
+### Removed
+
+- `dist/acp-entry.mjs` and the `build:acp` script. That second bundle kept its dependencies external and was not in the published package; `loopcode acp` replaces it (#2).
+
 ### Fixed
 
 - The welcome banner names the model the session runs on, the same one the footer and the terminal title show. With `LOOPCODE_MODEL` set it printed the default `gpt-5.6-terra`. The banner is printed once per transcript, so a `/model` switch later in the session shows in the footer and the title only (#8).

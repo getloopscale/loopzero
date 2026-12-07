@@ -5,6 +5,7 @@ import { bootstrapSurface } from 'loopcode-agent/bootstrap'
 import { createShutdown } from 'loopzero-agents/commands'
 import { gitGate, parseExecArgs, USAGE } from './runtime/index.js'
 import type {
+  ExecAcp,
   ExecArgs,
   ExecHelp,
   ExecMigrateConfig,
@@ -81,7 +82,10 @@ async function dispatchCommand(
   // Subtractive on purpose. A `mode` list here would silently skip a NEW mode — the switch below
   // is exhaustive over this type, so naming what `main` already answered makes the compiler
   // point at the gap instead of letting it route nowhere.
-  args: Exclude<ExecArgs, ExecUsageError | ExecHelp | ExecVersion | ExecUi | ExecMigrateConfig>,
+  args: Exclude<
+    ExecArgs,
+    ExecUsageError | ExecHelp | ExecVersion | ExecUi | ExecMigrateConfig | ExecAcp
+  >,
   shutdown: ReturnType<typeof createShutdown>,
 ): Promise<void> {
   if (args.mode === 'sessions') return sessionsCommand(args)
@@ -135,6 +139,14 @@ async function main(): Promise<void> {
   }
 
   if (args.cd !== undefined) process.chdir(args.cd)
+
+  // The ACP entry runs the same startup steps itself (`chat-acp.ts`), and stdout belongs to the
+  // protocol from here on. Imported here so no other command loads the ACP server.
+  if (args.mode === 'acp') {
+    const { acpCommand } = await import('./commands/acp.js')
+    await acpCommand()
+    return
+  }
 
   // BEFORE `bootstrap()`: the whole point of this command is to be reachable when configuration
   // cannot be loaded, and `bootstrap` resolves the effective config. Running it after would mean the

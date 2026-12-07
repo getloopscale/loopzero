@@ -12,7 +12,7 @@
     "loopcode-shared": "workspace:*",
     "loopzero-agents": "workspace:*",
     "loopzero-agents-pty": "workspace:*",
-    "loopzero-sdk": "0.2.1",
+    "loopzero-sdk": "0.3.0",
     "loopzero-tui": "^0.1.0",
     "ink": "^7.1.0",
     "lowlight": "^3.0.0",

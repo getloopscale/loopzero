@@ -28,6 +28,7 @@ const DOCUMENTED = [
   ['doctor'],
   ['sessions', 'list'],
   ['migrate-config'],
+  ['acp'],
 ]
 
 describe('every documented invocation routes to its command', () => {
@@ -59,6 +60,7 @@ describe('every documented invocation routes to its command', () => {
       'sessions',
       'doctor',
       'migrate-config',
+      'acp',
       '[OPTIONS]',
     ])
 
@@ -315,6 +317,26 @@ describe('doctor', () => {
       mode: 'doctor',
       json: true,
       cd: '/elsewhere',
+    })
+  })
+})
+
+describe('acp', () => {
+  it('routes to the ACP agent, with the directory -C names', () => {
+    expect(parseExecArgs(['acp'], false)).toEqual({ mode: 'acp' })
+    expect(parseExecArgs(['-C', '/project', 'acp'], false)).toEqual({ mode: 'acp', cd: '/project' })
+  })
+
+  it('refuses a config override the agent would not read', () => {
+    const parsed = parseExecArgs(['acp', '-c', 'model=x'], false)
+    expect(parsed.mode).toBe('error')
+    expect((parsed as { message: string }).message).toMatch(/^acp does not accept -c\/--config/)
+  })
+
+  it('refuses arguments, which would otherwise be read as nothing', () => {
+    expect(parseExecArgs(['acp', 'hello'], false)).toEqual({
+      mode: 'error',
+      message: 'acp takes no arguments, got "hello"',
     })
   })
 })

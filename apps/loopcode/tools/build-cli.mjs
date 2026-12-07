@@ -31,11 +31,12 @@ export function bundleOptions(root = REPO_ROOT) {
 /**
  * Builds the bundle. Nothing is copied beside it: the SDK imports its provider catalog with
  * `with { type: "json" }`, so a bundler inlines it and there is no file to place (2026-09-28).
+ * `outfile` lets a test build into a directory of its own instead of the checkout's `dist/`.
  */
-export async function buildCli(root = REPO_ROOT) {
+export async function buildCli(root = REPO_ROOT, outfile = join(root, 'dist', 'loopcode.mjs')) {
   return buildInkCli({
     entry: join(root, 'packages', 'cli', 'src', 'main.ts'),
-    outfile: join(root, 'dist', 'loopcode.mjs'),
+    outfile,
   })
 }
 

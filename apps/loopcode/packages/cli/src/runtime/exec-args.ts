@@ -101,6 +101,18 @@ export interface ExecUi {
   mode: 'ui'
 }
 
+/**
+ * `loopcode acp`: serve the Agent Client Protocol over stdio for an editor (getloopscale/loopzero#2).
+ *
+ * A mode of the one binary, as Gemini CLI (`--acp`) and Codex do, rather than the second bundle it
+ * used to be. The agent resolves its configuration from the working directory the editor started
+ * it in, so the only option it reads is `-C/--cd`.
+ */
+export interface ExecAcp {
+  mode: 'acp'
+  cd?: string
+}
+
 export interface ExecMigrateConfig {
   mode: 'migrate-config'
   cd?: string
@@ -118,6 +130,7 @@ export type ExecArgs =
   | ExecSessions
   | ExecDoctor
   | ExecMigrateConfig
+  | ExecAcp
   | ExecUi
   | ExecVersion
   | ExecHelp
