@@ -9,13 +9,19 @@
  *
  * The loopclaw target also builds the WebChat page (`build:web`), which LoopClaw's live tests serve.
  *
- * Exit 1 names the build that failed, could not start or was killed, or the LoopClaw entry or
- * WebChat bundle the build did not produce; exit 2 names an argument it does not take.
+ * Packages build one at a time, with a heap sized to the machine's memory, and a machine with less
+ * memory than the build was measured to need is refused before anything runs (scripts/lib/build-memory.mjs).
+ *
+ * Exit 1 names the build that failed, could not start or was killed, the LoopClaw entry or WebChat
+ * bundle the build did not produce, or the memory this machine lacks; exit 2 names an argument it does not take.
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, rmSync } from 'node:fs'
+import { totalmem } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+import { buildMemoryMib, buildNodeOptions } from './lib/build-memory.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 
@@ -64,16 +70,26 @@ function parseTargets(argv) {
   return process.exit(0)
 }
 
+/** @returns {string} */
+function nodeOptions() {
+  const memoryMib = buildMemoryMib({
+    totalBytes: totalmem(),
+    constrainedBytes: process.constrainedMemory(),
+  })
+  const plan = buildNodeOptions({ memoryMib, nodeOptions: process.env.NODE_OPTIONS ?? '' })
+  return plan.ok ? plan.nodeOptions : fail(plan.message)
+}
+
 /**
  * Run `pnpm <args>`; `label` names it in the failure.
- * @param {string[]} args @param {string} label
+ * @param {string[]} args @param {string} label @param {string} options NODE_OPTIONS
  */
-function pnpm(args, label) {
+function pnpm(args, label, options) {
   // eslint-disable-next-line sonarjs/no-os-command-from-path -- toolchain binary, fixed argv
   const result = spawnSync('pnpm', args, {
     cwd: ROOT,
     stdio: 'inherit',
-    env: { ...process.env, TURBO_CONCURRENCY: '1' },
+    env: { ...process.env, TURBO_CONCURRENCY: '1', NODE_OPTIONS: options },
     // On Windows `pnpm` is a .cmd shim, which spawnSync starts only through a shell (ENOENT otherwise).
     // The arguments are this script's own selectors, never input.
     shell: process.platform === 'win32',
@@ -91,15 +107,21 @@ function requireOutput(entry, built) {
   if (!existsSync(join(ROOT, entry))) fail(`${entry} is missing after building ${built}`)
 }
 
-/** @param {keyof typeof SELECTORS} target */
-function build(target) {
-  pnpm(['--filter', SELECTORS[target], 'build'], SELECTORS[target])
+/** @param {keyof typeof SELECTORS} target @param {string} options NODE_OPTIONS */
+function build(target, options) {
+  pnpm(
+    ['--workspace-concurrency=1', '--filter', SELECTORS[target], 'build'],
+    SELECTORS[target],
+    options,
+  )
   if (target !== 'loopclaw') return
   requireOutput(LOOPCLAW_ENTRY, SELECTORS.loopclaw)
   // A bundle left by an earlier build must not stand in for the one build:web fails to write.
   rmSync(join(ROOT, WEBCHAT_BUNDLE), { force: true })
-  pnpm(['--filter', 'loopclaw', 'run', 'build:web'], WEBCHAT_BUILD)
+  pnpm(['--filter', 'loopclaw', 'run', 'build:web'], WEBCHAT_BUILD, options)
   requireOutput(WEBCHAT_BUNDLE, WEBCHAT_BUILD)
 }
 
-for (const target of parseTargets(process.argv.slice(2))) build(target)
+const targets = parseTargets(process.argv.slice(2))
+const options = nodeOptions()
+for (const target of targets) build(target, options)

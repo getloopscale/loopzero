@@ -54,6 +54,7 @@ describe('ci.yml live-model-build', () => {
 // it, so the LoopClaw selector is checked by what pnpm selects, not by how it is spelled.
 const REPO_ROOT = resolve(__dirname, '../..')
 const BUILD_SCRIPT = join(REPO_ROOT, 'scripts/live-model-build.mjs')
+const BUILD_MEMORY = join(REPO_ROOT, 'scripts/lib/build-memory.mjs')
 const SCRATCH_DIRS: string[] = []
 
 function runBuildScript(
@@ -77,13 +78,15 @@ function scratchCopy(onAgents = 'exit 0', onLoopClaw = 'true', onWeb = 'true') {
   SCRATCH_DIRS.push(dir)
   mkdirSync(join(dir, 'scripts'))
   mkdirSync(join(dir, 'bin'))
+  mkdirSync(join(dir, 'scripts', 'lib'))
   const script = join(dir, 'scripts', 'live-model-build.mjs')
   copyFileSync(BUILD_SCRIPT, script)
+  copyFileSync(BUILD_MEMORY, join(dir, 'scripts', 'lib', 'build-memory.mjs'))
   const calls = join(dir, 'calls.log')
   const fakePnpm = join(dir, 'bin', 'pnpm')
   writeFileSync(
     fakePnpm,
-    `#!/bin/sh\necho "$*" >> '${calls}'\ncase "$*" in *loopzero-agents...*) ${onAgents};; *loopclaw...*) ${onLoopClaw};; *build:web*) ${onWeb};; esac\nexit 0\n`,
+    `#!/bin/sh\necho "$*" >> '${calls}'\necho "$NODE_OPTIONS" >> '${calls}.node-options'\ncase "$*" in *loopzero-agents...*) ${onAgents};; *loopclaw...*) ${onLoopClaw};; *build:web*) ${onWeb};; esac\nexit 0\n`,
   )
   chmodSync(fakePnpm, 0o755)
   const env = { ...process.env, PATH: `${join(dir, 'bin')}:${process.env.PATH ?? ''}` }
@@ -139,7 +142,9 @@ describe('scripts/live-model-build.mjs', () => {
     const result = runBuildScript(['loopclaw'], { script, env })
     expect(result.status).toBe(1)
     expect(result.stderr).toContain('apps/loopclaw/dist/main.js is missing')
-    expect(readFileSync(calls, 'utf8')).toContain('--filter loopclaw... build')
+    expect(readFileSync(calls, 'utf8')).toContain(
+      '--workspace-concurrency=1 --filter loopclaw... build',
+    )
   })
 
   it('a failed agents build stops the script before the LoopClaw build', () => {
@@ -161,10 +166,28 @@ describe('scripts/live-model-build.mjs', () => {
     const result = runBuildScript([], { script, env })
     expect(result.status, result.stderr).toBe(0)
     expect(readFileSync(calls, 'utf8').trim().split('\n')).toEqual([
-      '--filter loopzero-agents... build',
-      '--filter loopclaw... build',
+      '--workspace-concurrency=1 --filter loopzero-agents... build',
+      '--workspace-concurrency=1 --filter loopclaw... build',
       '--filter loopclaw run build:web',
     ])
+  })
+
+  // getloopscale/loopzero#35: four packages building their type declarations at once ran a 4 GB
+  // machine out of memory even when one at a time fits, and Node's default heap stopped the build.
+  it('builds one package at a time with a heap sized to the memory', () => {
+    const { script, calls, env } = scratchCopy(
+      'exit 0',
+      'mkdir -p apps/loopclaw/dist && touch apps/loopclaw/dist/main.js',
+      'mkdir -p apps/loopclaw/dist/web/assets && touch apps/loopclaw/dist/web/assets/app.js',
+    )
+    const result = runBuildScript(['loopclaw'], { script, env: { ...env, NODE_OPTIONS: '' } })
+    expect(result.status, result.stderr).toBe(0)
+    expect(readFileSync(calls, 'utf8')).toContain(
+      '--workspace-concurrency=1 --filter loopclaw... build',
+    )
+    for (const options of readFileSync(`${calls}.node-options`, 'utf8').trim().split('\n')) {
+      expect(options).toMatch(/^--max-old-space-size=\d{4,5}$/)
+    }
   })
 
   // gateway-webchat review F-tests-1 / F-wire-1: tests/live/webchat.live.test.ts asserts GET /webchat

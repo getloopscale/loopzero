@@ -20,8 +20,9 @@ From a checkout, to work on LoopClaw or to run an unreleased commit:
 git clone https://github.com/getloopscale/loopzero.git loopzero && loopzero/apps/loopclaw/install.sh
 ```
 
-This compiles the framework's packages on the machine and needs much more memory than the npm
-install; it runs out on a 4 GB machine (getloopscale/loopzero#35). It needs `git` and network access to the npm registry. With no `node`, or one
+This compiles the framework's packages on the machine, one at a time, and needs at least 5 GiB of
+memory, against 2 GB for the npm install: with less, the build stops before it starts and points to
+`npm i -g loopclaw` (getloopscale/loopzero#35). It needs `git` and network access to the npm registry. With no `node`, or one
 older than 22.16.0 (on Node 22) or 23.8.0, on Linux x86_64 or arm64 it downloads the Node release
 pinned in `node-release.sha256` from nodejs.org, refuses it unless its SHA-256 matches the pin, and
 installs it in `~/.local/share/loopclaw/node`; `LOOPCLAW_INSTALL_NODE=no` makes it stop instead. The script installs

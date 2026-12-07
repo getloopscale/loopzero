@@ -24,6 +24,10 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 - An image, clip or track that the chat platform refuses to attach is sent again as a file before the reply falls back to saying where it was saved, so a platform that takes files but not that kind still gets it (parity row OC-64).
 - A chat answer shows while it is written: on a platform whose adapter can edit a sent message, such as Telegram, the reply goes out with its first paragraphs and is edited in place as the rest arrives, instead of arriving whole at the end. A spoken reply, or one under a progress card, is still sent whole, and files the answer produced follow it in a message of their own. `loopzero-gateway-agent` goes from 0.2.0 to 0.3.0 for this (parity row OC-49).
 
+### Fixed
+
+- `install.sh` builds the workspace packages one at a time with a heap sized to the machine's memory, so it finishes on a 5 GiB machine, where it used to run out of memory near the end even with 8 GiB. Below 5 GiB it now stops before building and points to `npm i -g loopclaw` (#35).
+
 ## [0.3.0] - 2026-12-06
 
 ### Added

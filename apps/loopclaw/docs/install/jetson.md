@@ -62,8 +62,8 @@ The package is built JavaScript, so nothing is compiled on the board except the 
 the 2 GB machine above the install took about 90 seconds.
 
 Building from a checkout instead (`install.sh` in the [README](../../README.md#install)) compiles
-the framework's packages on the board and needs much more memory: it runs out on a 4 GB machine
-(getloopscale/loopzero#35). Use it on a larger machine, or to work on LoopClaw itself.
+the framework's packages on the board and needs at least 5 GiB of memory, so it refuses to start on
+a 4 GB board (getloopscale/loopzero#35). Use it on a larger machine, or to work on LoopClaw itself.
 
 ## Configure and run as a service
 
