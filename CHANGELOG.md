@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `loopzero-host/reply-output`: `replyWithAttachments` sends attachments the adapter refused (`attachments_unsupported`) again as files with the same bytes, and only then falls back to the text with `unsupportedNote`, so a video reaches a chat whose adapter has no video kind as a file it can still play (parity row OC-64).
 
+### Fixed
+
+- `loopzero`: `loopzero db migrate`, `push`, `generate`, `studio` and `check` find an installed drizzle-kit 0.31. The CLI resolved `drizzle-kit/package.json`, which that version leaves out of its `exports`, and printed "drizzle-kit not found". It now reads `node_modules/drizzle-kit/package.json` from the project directory upward, and a lookup that fails names the resolver's error code (#1).
+
 ## [loopzero 0.4.0] - 2026-12-07
 
 ### Added

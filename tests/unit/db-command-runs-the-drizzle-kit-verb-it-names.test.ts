@@ -148,4 +148,33 @@ describe('loopzero db runs the drizzle-kit command its verb names', () => {
     expect(resolveToolBin(dir, 'tsx')).toBe(join(pkgDir, 'dist', 'cli.mjs'))
     expect(() => resolveToolBin(dir, 'drizzle-kit')).toThrow(/drizzle-kit not found/)
   })
+
+  it('resolves a tool whose exports map hides package.json, as drizzle-kit 0.31 does', () => {
+    const pkgDir = join(dir, 'node_modules', 'drizzle-kit')
+    mkdirSync(pkgDir, { recursive: true })
+    writeFileSync(
+      join(pkgDir, 'package.json'),
+      JSON.stringify({
+        name: 'drizzle-kit',
+        bin: { 'drizzle-kit': './bin.cjs' },
+        exports: { '.': { import: './index.mjs', require: './index.js' } },
+      }),
+    )
+    writeFileSync(join(pkgDir, 'index.mjs'), 'export {}\n')
+    writeFileSync(join(pkgDir, 'index.js'), 'module.exports = {}\n')
+    writeFileSync(join(pkgDir, 'bin.cjs'), '')
+    expect(resolveToolBin(dir, 'drizzle-kit')).toBe(join(pkgDir, 'bin.cjs'))
+  })
+
+  it('finds a tool installed in a parent directory, as a workspace hoists it', () => {
+    const pkgDir = join(dir, 'node_modules', 'drizzle-kit')
+    mkdirSync(pkgDir, { recursive: true })
+    writeFileSync(
+      join(pkgDir, 'package.json'),
+      JSON.stringify({ name: 'drizzle-kit', bin: { 'drizzle-kit': './bin.cjs' }, exports: {} }),
+    )
+    const app = join(dir, 'apps', 'web')
+    mkdirSync(app, { recursive: true })
+    expect(resolveToolBin(app, 'drizzle-kit')).toBe(join(pkgDir, 'bin.cjs'))
+  })
 })

@@ -39,18 +39,49 @@ type DbTool = 'drizzle-kit' | 'tsx'
 type RunCommand = (tool: DbTool, args: readonly string[], cwd: string) => void
 
 /**
+ * The package.json of a tool installed for the project at `cwd`.
+ *
+ * It looks for `node_modules/<tool>/package.json` from `cwd` up to the root, as Node's own lookup
+ * does, rather than resolving `<tool>/package.json`: a package whose `exports` map leaves out
+ * `./package.json` (drizzle-kit 0.31 does) makes that subpath throw ERR_PACKAGE_PATH_NOT_EXPORTED
+ * although the package is installed (getloopscale/loopzero#1). When no such directory exists (Yarn
+ * Plug'n'Play), it resolves the package's main entry and walks up to the package.json that names
+ * the tool, and a failure keeps the resolver's error code in the message.
+ */
+function findToolPackageJson(cwd: string, tool: DbTool): string {
+  for (let dir = resolve(cwd); ; dir = dirname(dir)) {
+    const candidate = join(dir, 'node_modules', tool, 'package.json')
+    if (existsSync(candidate)) return candidate
+    if (dirname(dir) === dir) break
+  }
+  const req = createRequire(join(cwd, 'package.json'))
+  let entry: string
+  try {
+    entry = req.resolve(tool)
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code ?? 'unknown error'
+    throw new Error(`${tool} not found (${code}). Run: npm install -D ${tool}`, { cause: error })
+  }
+  for (let dir = dirname(entry); ; dir = dirname(dir)) {
+    const candidate = join(dir, 'package.json')
+    if (existsSync(candidate) && readPackageName(candidate) === tool) return candidate
+    if (dirname(dir) === dir) break
+  }
+  throw new Error(`${tool} resolved to ${entry}, but no package.json named "${tool}" is above it`)
+}
+
+function readPackageName(path: string): string | undefined {
+  const pkg = JSON.parse(readFileSync(path, 'utf8')) as { name?: unknown }
+  return typeof pkg.name === 'string' ? pkg.name : undefined
+}
+
+/**
  * The JS entry of a tool installed in the project, read from its package.json `bin`. Running it with
  * `process.execPath` needs neither a shell nor `npx`/`.cmd` shims, which Node refuses to spawn
  * without a shell on Windows (CVE-2024-27980).
  */
 export function resolveToolBin(cwd: string, tool: DbTool): string {
-  const req = createRequire(join(cwd, 'package.json'))
-  let pkgPath: string
-  try {
-    pkgPath = req.resolve(`${tool}/package.json`)
-  } catch {
-    throw new Error(`${tool} not found. Run: npm install -D ${tool}`)
-  }
+  const pkgPath = findToolPackageJson(cwd, tool)
   const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as { bin?: string | Record<string, string> }
   const rel = typeof pkg.bin === 'string' ? pkg.bin : pkg.bin?.[tool]
   if (rel === undefined) throw new Error(`${tool} has no "${tool}" bin in its package.json`)
