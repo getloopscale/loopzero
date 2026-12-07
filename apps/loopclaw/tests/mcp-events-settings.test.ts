@@ -14,6 +14,13 @@ describe('readMcpEventsSettings', () => {
     expect(settings?.replyTo).toEqual({ platform: 'telegram', channelId: '42' })
     expect(settings?.events).toEqual(['a', 'b'])
     expect(settings?.port).toBe(9000)
+    expect(settings?.arguments).toBeUndefined()
+  })
+  it('reads the subscription arguments as a JSON object', () => {
+    const read = (value: string) => readMcpEventsSettings({ LOOPCLAW_MCP_EVENTS_REPLY_TO: 'telegram:42', LOOPCLAW_MCP_EVENTS_ARGUMENTS: value }, ['telegram'], SERVERS)
+    expect(read('{"ticket_id":"T-1"}')?.arguments).toEqual({ ticket_id: 'T-1' })
+    expect(() => read('{nope')).toThrow(/LOOPCLAW_MCP_EVENTS_ARGUMENTS is not JSON/)
+    expect(() => read('["T-1"]')).toThrow(/LOOPCLAW_MCP_EVENTS_ARGUMENTS is not a JSON object/)
   })
   it('refuses an unconfigured platform, a missing channel, a stdio or unknown server, and no server', () => {
     const read = (env: Record<string, string>, servers: never = SERVERS) => () => readMcpEventsSettings(env, ['telegram'], servers)

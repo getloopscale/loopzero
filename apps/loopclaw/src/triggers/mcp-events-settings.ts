@@ -24,7 +24,23 @@ export interface McpEventsSettings {
   readonly host?: string
   readonly port?: number
   readonly events?: readonly string[]
+  /** `LOOPCLAW_MCP_EVENTS_ARGUMENTS`: a JSON object sent as the `arguments` of every subscription. */
+  readonly arguments?: Readonly<Record<string, unknown>>
   readonly instructions?: string
+}
+
+function argumentsOf(text: string | undefined, variable: string): Record<string, unknown> | undefined {
+  if (text === undefined) return undefined
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(text)
+  } catch {
+    throw new LoopClawConfigError(`${variable} is not JSON`, { variable })
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    throw new LoopClawConfigError(`${variable} is not a JSON object`, { variable })
+  }
+  return parsed as Record<string, unknown>
 }
 
 function value(env: Env, variable: string): string | undefined {
@@ -79,6 +95,7 @@ export function readMcpEventsSettings(
   }
   const host = value(env, 'LOOPCLAW_MCP_EVENTS_HOST')
   const events = list(value(env, 'LOOPCLAW_MCP_EVENTS_TYPES'))
+  const eventArguments = argumentsOf(value(env, 'LOOPCLAW_MCP_EVENTS_ARGUMENTS'), 'LOOPCLAW_MCP_EVENTS_ARGUMENTS')
   const instructions = value(env, 'LOOPCLAW_MCP_EVENTS_INSTRUCTIONS')
   return {
     replyTo,
@@ -87,6 +104,7 @@ export function readMcpEventsSettings(
     ...(host === undefined ? {} : { host }),
     ...(port === undefined ? {} : { port }),
     ...(events === undefined ? {} : { events }),
+    ...(eventArguments === undefined ? {} : { arguments: eventArguments }),
     ...(instructions === undefined ? {} : { instructions }),
   }
 }

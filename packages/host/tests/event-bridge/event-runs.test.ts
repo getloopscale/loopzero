@@ -246,6 +246,24 @@ describe('startMcpEventRuns', () => {
     expect(feed.closed).toBe(1)
   })
 
+  it('sends the configured arguments with each subscription and writes a failed renewal', async () => {
+    const feed = new FakeSubscriber('feed', undefined)
+    const options = mcpOptions(new Map([['feed', feed]]), { arguments: { ticket_id: 'T-1' } })
+    await startMcpEventRuns(options)
+    expect(feed.subscribedWith?.arguments).toEqual({ ticket_id: 'T-1' })
+    feed.subscribedWith?.onError?.(new Error('MCP events/subscribe failed: gone, code -32601'))
+    expect(options.lines).toEqual([
+      'mcp events: subscribed to feed',
+      'mcp events: feed: renewal failed (MCP events/subscribe failed: gone, code -32601)',
+    ])
+  })
+
+  it('subscribes without arguments when none are configured', async () => {
+    const feed = new FakeSubscriber('feed', undefined)
+    await startMcpEventRuns(mcpOptions(new Map([['feed', feed]])))
+    expect(feed.subscribedWith).not.toHaveProperty('arguments')
+  })
+
   it('runs each delivery with its JSON cut at the cap and the server as attribute, on one runner per server', async () => {
     const feed = new FakeSubscriber('feed', undefined)
     const recorded = recordingRuns()

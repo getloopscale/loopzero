@@ -34,7 +34,7 @@ describe('MCP events through startLoopClaw', () => {
     try {
       await app.loop.ready
       expect(server.methods).toContain('events/subscribe')
-      expect(await server.emit({ type: 'ping' })).toBe(204)
+      expect(await server.emit({ type: 'ping' })).toBe(200)
       await waitFor(() => (adapters.get('telegram')?.sent.length ?? 0) >= 1, 3000, 'event received')
       expect(adapters.get('telegram')?.sent[0]?.text).toContain('event received')
       await waitFor(() => (adapters.get('telegram')?.sent.length ?? 0) >= 2, 3000, 'the summary')

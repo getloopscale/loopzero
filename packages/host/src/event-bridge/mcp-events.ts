@@ -32,8 +32,10 @@ export interface McpEventRunsOptions<L> {
   readonly callbackOrigin?: string
   readonly host?: string
   readonly port?: number
-  /** Event types to subscribe to; absent, each server's default. */
+  /** Event names to subscribe to; absent, every event each server lists with webhook delivery. */
   readonly events?: readonly string[]
+  /** The `arguments` sent with every subscription, checked by each server against the event's `inputSchema`. Default `{}`. */
+  readonly arguments?: Readonly<Record<string, unknown>>
   /** The app's own instructions, placed before `MCP_EVENT_FRAMING`. */
   readonly instructions?: string
   /** Default `MCP_EVENT_MAX_CHARS`. */
@@ -63,7 +65,8 @@ function describe(error: unknown): string {
  * event's JSON (cut at `maxEventChars`) framed as untrusted `<mcp-event>` data, and posts the
  * outcome headed `<server>:`. A server that refuses the subscription is written
  * (`mcp events: <server>: subscription failed (...)`) and skipped; the others still subscribe.
- * A subscriber that then fails to close is written too.
+ * A subscriber that then fails to close is written too, and so is each failed renewal of a
+ * subscription (`mcp events: <server>: renewal failed (...)`), which the SDK retries.
  */
 export async function startMcpEventRuns<L>(options: McpEventRunsOptions<L>): Promise<McpEventRuns> {
   const { write } = options
@@ -110,6 +113,10 @@ export async function startMcpEventRuns<L>(options: McpEventRunsOptions<L>): Pro
     try {
       await subscriber.subscribe({
         ...(options.events === undefined ? {} : { events: [...options.events] }),
+        ...(options.arguments === undefined ? {} : { arguments: { ...options.arguments } }),
+        onError: (error) => {
+          write(`mcp events: ${name}: renewal failed (${describe(error)})`)
+        },
         onEvent: (delivery) => {
           // A runner never rejects: it writes its own failures.
           void runnerFor(name).run(JSON.stringify(delivery.event).slice(0, maxChars), {

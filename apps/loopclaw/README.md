@@ -473,15 +473,21 @@ twice. A lost IMAP connection is reopened with delays from 1 to 60 seconds once 
 An MCP server that implements the events profile (`events/subscribe`, Streamable HTTP) can start a
 run. Set `LOOPCLAW_MCP_EVENTS_REPLY_TO=<platform>:<channel id>` and LoopClaw subscribes to the HTTP
 servers named in `LOOPCLAW_EXTERNAL_TOOLS` (`LOOPCLAW_MCP_EVENTS_SERVERS` narrows them, comma-separated).
-Each event is delivered with a per-subscription HMAC signature to a receiver the SDK binds on
-`LOOPCLAW_MCP_EVENTS_HOST` (default `127.0.0.1`) and `LOOPCLAW_MCP_EVENTS_PORT` (default any port); a
-wrong signature answers 401 and runs nothing. For a server that is not on the same host, set
-`LOOPCLAW_MCP_EVENTS_CALLBACK_ORIGIN` to the public HTTPS origin that reaches the receiver.
+The servers have to offer the MCP Events extension (SEP-3415, the same profile ChatGPT uses) with
+webhook delivery. LoopClaw subscribes to each event a server lists, or to the names in
+`LOOPCLAW_MCP_EVENTS_TYPES` (comma-separated), and sends `LOOPCLAW_MCP_EVENTS_ARGUMENTS` (a JSON
+object, for example `{"ticket_id":"T-1"}`) as the arguments of every subscription. Events arrive
+signed with Standard Webhooks at a receiver the SDK binds on `LOOPCLAW_MCP_EVENTS_HOST` (default
+`127.0.0.1`) and `LOOPCLAW_MCP_EVENTS_PORT` (default any port); a wrong or stale signature answers 401
+and runs nothing. A server that follows the extension only calls a public HTTPS address, so for any
+server but a local one, set `LOOPCLAW_MCP_EVENTS_CALLBACK_ORIGIN` to the public HTTPS origin that
+reaches the receiver.
 
 An accepted event posts `event received from <server>` to `REPLY_TO`, then runs once on a fresh
-agent with no tool, the event given as untrusted data, and posts the outcome. `LOOPCLAW_MCP_EVENTS_TYPES`
-(comma-separated) limits the event types and `LOOPCLAW_MCP_EVENTS_INSTRUCTIONS` is put before the event.
-A server that refuses the subscription is written (`mcp events: <name>: subscription failed`) and skipped.
+agent with no tool, the event given as untrusted data, and posts the outcome.
+`LOOPCLAW_MCP_EVENTS_INSTRUCTIONS` is put before the event. A server that refuses the subscription is
+written (`mcp events: <name>: subscription failed`) and skipped. Subscriptions are renewed before they
+expire, and a failed renewal is written (`mcp events: <name>: renewal failed`) and retried.
 
 ### Approved hooks
 

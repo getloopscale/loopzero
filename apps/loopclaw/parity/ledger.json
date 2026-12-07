@@ -1180,8 +1180,8 @@
   },
   {
     "id": "OC-126",
-    "status": "open",
-    "note": "Wired in LoopClaw through `loopzero-host/event-bridge` (`LOOPCLAW_MCP_EVENTS_*`) and tested against a local server that follows the `events/subscribe` and signed-delivery contract (`apps/loopclaw/tests/mcp-events.test.ts`). Open until it runs against a real MCP server that implements events; none was available to test against."
+    "status": "shipped",
+    "note": "MCP events over the Events extension (SEP-3415, the profile ChatGPT uses) with webhook delivery. loopzero-sdk 0.3.0, on npm since 2026-12-07 and installed by LoopClaw, subscribes one event name at a time with a `whsec_` secret, answers the server's verification challenge, verifies Standard Webhooks signatures and renews before `refreshBefore` (getloopscale/loopzero-sdk#9). Wired through `loopzero-host/event-bridge` (`LOOPCLAW_MCP_EVENTS_*`, with `LOOPCLAW_MCP_EVENTS_ARGUMENTS` for the subscription arguments). `apps/loopclaw/tests/live/mcp-events.live.test.ts` passed on 2026-12-07 against `mcp-webhook-events` 0.2.0 on the official Python SDK: the event for the subscribed ticket reached the chat as the notice and one run's outcome, the server marked it delivered with a 200, and an event for another ticket did not arrive."
   },
   {
     "id": "OC-127",

@@ -41,6 +41,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- MCP events reach a server that implements the MCP Events extension (SEP-3415, the profile ChatGPT uses). Until now the subscription spoke a contract no such server accepts, so `LOOPCLAW_MCP_EVENTS_*` worked only against LoopClaw's own test server. `LOOPCLAW_MCP_EVENTS_ARGUMENTS` (a JSON object) is sent with every subscription, and a failed renewal is written. The fix is in `loopzero-sdk`, which goes from 0.2.1 to 0.3.0 for this (getloopscale/loopzero-sdk#9, parity row OC-126).
 - `loopclaw doctor` no longer reports healthy a configuration the start refuses: it now fails naming `LOOPCLAW_OWNERS`, `LOOPCLAW_STATE_DIR` (under `LOOPCLAW_DM_POLICY=pairing`) or `LOOPCLAW_WORKSPACE` when the start would stop on it (#31).
 
 ## [0.2.0] - 2026-12-05

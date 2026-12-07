@@ -37,6 +37,7 @@ export async function startMcpEvents(options: McpEventsOptions): Promise<McpEven
     ...(settings.host === undefined ? {} : { host: settings.host }),
     ...(settings.port === undefined ? {} : { port: settings.port }),
     ...(settings.events === undefined ? {} : { events: settings.events }),
+    ...(settings.arguments === undefined ? {} : { arguments: settings.arguments }),
     ...(settings.instructions === undefined ? {} : { instructions: settings.instructions }),
     secrets: options.secrets ?? [],
     write: options.write,

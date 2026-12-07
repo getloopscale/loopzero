@@ -181,7 +181,7 @@ describe('MCP event deliveries through the owning account', () => {
       withAgent: async (work) => work(new FakeAgent({ frames: [assistant('A deploy finished.'), finished()] }) as unknown as TurnAgent),
       write: () => undefined,
     })
-    expect(await server.emit({ type: 'deploy' })).toBe(204)
+    expect(await server.emit({ type: 'deploy' })).toBe(200)
     await waitFor(() => alerts.sent.length === 2, 3000, 'both messages')
     expect(personal.sent).toEqual([])
   })
