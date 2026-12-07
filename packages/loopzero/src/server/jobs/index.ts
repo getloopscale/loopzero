@@ -24,6 +24,7 @@ export { DuplicateContextKeyError } from './duplicate-context-key-error.js'
 export type {
   JobBackend,
   JobDeferInput,
+  JobDequeueOptions,
   JobEnqueueInput,
   JobLease,
   JobLeaseFence,

@@ -5,6 +5,7 @@
 
 import {
   type JobBackend,
+  type JobDequeueOptions,
   type JobEnqueueInput,
   type JobLease,
   type JobLeaseFence,
@@ -136,7 +137,7 @@ export class InMemoryJobBackend implements JobBackend {
     return Promise.resolve({ jobId })
   }
 
-  async dequeue(opts: { batchSize?: number; lockSeconds?: number }): Promise<JobLease[]> {
+  async dequeue(opts: JobDequeueOptions): Promise<JobLease[]> {
     const batchSize = opts.batchSize ?? 1
     const lockSeconds = opts.lockSeconds ?? 30
     const now = Date.now()
@@ -146,6 +147,18 @@ export class InMemoryJobBackend implements JobBackend {
       if (leases.length >= batchSize) break
       // Skip if locked + lock still valid
       if (entry.lockExpiresAt !== null && entry.lockExpiresAt > now) continue
+      // A lease that expired on the last attempt: the worker stopped without ack or nack, so the
+      // job is failed here instead of being leased past its ceiling, as in PostgresJobBackend
+      // (getloopscale/loopzero#11, getloopscale/loopzero#24).
+      const ceiling = opts.maxAttemptsByName?.[entry.name] ?? entry.maxAttempts
+      if (entry.lockExpiresAt !== null && entry.attempts >= ceiling) {
+        this.#drop(
+          entry,
+          `lease expired on the last attempt (${String(entry.attempts)} of ${String(ceiling)}): ` +
+            'the worker stopped without ack or nack',
+        )
+        continue
+      }
       // Skip if not yet available (delay)
       if (entry.availableAt > now) continue
 
@@ -190,20 +203,26 @@ export class InMemoryJobBackend implements JobBackend {
     this.#assertHeld(jobId, entry, opts, 'nack')
     if (!entry) return Promise.resolve()
     if (opts.nonRetryable || entry.attempts >= (opts.maxAttempts ?? entry.maxAttempts)) {
-      if (entry.dispatchTimer) clearTimeout(entry.dispatchTimer)
-      this.#pending.delete(jobId)
-      // This backend keeps no failed jobs; say so instead of dropping one silently
-      // (getloopscale/loopzero#1014). PostgresJobBackend keeps them with `last_error`.
-      console.warn(
-        `[loopzero:jobs:memory] job "${entry.name}" (${jobId}) failed after ${String(entry.attempts)} ` +
-          `attempt(s) and was dropped: ${opts.error}`,
-      )
+      this.#drop(entry, opts.error)
     } else {
       // Release lock — becomes available again
       entry.lockExpiresAt = null
       entry.leaseToken = null
     }
     return Promise.resolve()
+  }
+
+  /**
+   * Fail a job for good. This backend keeps no failed jobs; it says so instead of dropping one
+   * silently (getloopscale/loopzero#1014). PostgresJobBackend keeps them with `last_error`.
+   */
+  #drop(entry: PendingEntry, error: string): void {
+    if (entry.dispatchTimer) clearTimeout(entry.dispatchTimer)
+    this.#pending.delete(entry.jobId)
+    console.warn(
+      `[loopzero:jobs:memory] job "${entry.name}" (${entry.jobId}) failed after ${String(entry.attempts)} ` +
+        `attempt(s) and was dropped: ${error}`,
+    )
   }
 
   /**

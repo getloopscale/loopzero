@@ -70,7 +70,11 @@ export function createJobRunner(
   definitions: readonly JobDefinition[],
 ): JobRunner {
   const byName = new Map<string, JobDefinition>()
+  // The definitions' ceilings, so `dequeue` fails a job whose lease expired on its last attempt by
+  // the same rule `nack` applies (getloopscale/loopzero#11, getloopscale/loopzero#24).
+  const maxAttemptsByName: Record<string, number> = {}
   for (const def of definitions) {
+    maxAttemptsByName[def.name] = def.maxAttempts
     byName.set(def.name, def)
   }
 
@@ -187,7 +191,11 @@ export function createJobRunner(
   return {
     async tick(opts) {
       const lockSeconds = opts?.lockSeconds ?? 30
-      const leases = await backend.dequeue({ batchSize: opts?.batchSize ?? 10, lockSeconds })
+      const leases = await backend.dequeue({
+        batchSize: opts?.batchSize ?? 10,
+        lockSeconds,
+        maxAttemptsByName,
+      })
       // Process leases sequentially — caller controls concurrency via
       // batchSize and tick frequency.
       for (const lease of leases) {

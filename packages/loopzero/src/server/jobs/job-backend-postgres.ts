@@ -11,6 +11,7 @@ import type { PoolLike } from '../storage/storage-types.js'
 import {
   type JobBackend,
   type JobDeferInput,
+  type JobDequeueOptions,
   type JobEnqueueInput,
   type JobLease,
   type JobLeaseFence,
@@ -19,6 +20,31 @@ import {
   type JobSelector,
   JobLeaseLostError,
 } from './job-backend.js'
+
+/**
+ * A job's retry ceiling as SQL: the definition's, matched by name against `ceilings`, else the value
+ * stored at enqueue. The ceilings are bound as parameters from `$first` on. A `CASE` keeps it within
+ * what pg-mem parses, which runs this backend in the default suite and reads no `jsonb ->> column`.
+ */
+function effectiveMaxAttempts(
+  ceilings: Readonly<Record<string, number>>,
+  first: number,
+): { sql: string; params: unknown[] } {
+  const params: unknown[] = []
+  let sql = 'CASE name'
+  for (const [name, ceiling] of Object.entries(ceilings)) {
+    params.push(name, ceiling)
+    sql += ` WHEN $${String(first + params.length - 2)}::text THEN $${String(first + params.length - 1)}::int`
+  }
+  return params.length === 0
+    ? { sql: 'max_attempts', params }
+    : { sql: `${sql} ELSE max_attempts END`, params }
+}
+
+/** The row was leased, that lease ran out, and it was the job's last attempt. */
+function lastLeaseExpired(maxAttempts: string): string {
+  return `locked_until IS NOT NULL AND locked_until < NOW() AND attempts >= ${maxAttempts}`
+}
 
 /**
  * Postgres-backed `JobBackend` (T3.1).
@@ -38,6 +64,10 @@ import {
  *     (leave `leased_at` as it is: it marks the job as once leased, so
  *     `cancelInTransaction` keeps leaving it alone), and purge old ones yourself: nothing deletes them. A failed job keeps its
  *     idempotency key, so enqueueing that key again returns the failed job's id.
+ *   - A job whose lease expired on its last attempt (its worker stopped
+ *     without `ack` or `nack`) is failed by the next `dequeue`, with
+ *     `last_error` "lease expired on the last attempt", instead of being
+ *     leased again past its ceiling.
  *   - A retried job waits `retryDelaySeconds(attempts)` before it is
  *     available again (default `min(2^attempts, 3600)` seconds), and its
  *     `last_error` is recorded on every failure.
@@ -434,10 +464,34 @@ export class PostgresJobBackend implements JobBackend {
     return { sql, params }
   }
 
-  async dequeue(opts: { batchSize?: number; lockSeconds?: number }): Promise<JobLease[]> {
+  async dequeue(opts: JobDequeueOptions): Promise<JobLease[]> {
     const t = this.#table
     const batchSize = opts.batchSize ?? 1
     const lockSeconds = opts.lockSeconds ?? 30
+    const ceilings = opts.maxAttemptsByName ?? {}
+    const failing = effectiveMaxAttempts(ceilings, 1)
+
+    // A job whose lease expired with no attempt left is failed here, because the worker that held
+    // it stopped without `ack` or `nack` (a crash, a heap abort, a lease that lapsed) and nothing
+    // else would end it: it was leased again past `max_attempts`, and a job that crashed the
+    // process restarted the app in a loop (getloopscale/loopzero#11, getloopscale/loopzero#24).
+    // Only an expired lease counts: a job released by `nack` has `locked_until` NULL, and its retry
+    // was already decided there. The lease below leaves out the same rows, so a lease that expires
+    // between the two statements is failed on the next poll, never leased. pg-mem, which runs the
+    // backend in the default suite, has no data-modifying CTE, hence two statements.
+    await this.#pool.query(
+      `UPDATE ${t}
+       SET failed_at = NOW(), locked_until = NULL, lease_token = NULL,
+           last_error = 'lease expired on the last attempt (' || attempts::text || ' of ' ||
+             (${failing.sql})::text || '): the worker stopped without ack or nack'
+       WHERE id = ANY(ARRAY(
+         SELECT id FROM ${t}
+         WHERE ${lastLeaseExpired(failing.sql)}
+           AND failed_at IS NULL
+         FOR UPDATE SKIP LOCKED
+       ))`,
+      failing.params,
+    )
 
     // Claim and mark in ONE statement. The row lock taken by `FOR UPDATE SKIP LOCKED` lasts only
     // as long as the statement's transaction. As two autocommit `pool.query()` calls (a SELECT, then
@@ -445,6 +499,7 @@ export class PostgresJobBackend implements JobBackend {
     // id before the UPDATE landed: 20 workers over 200 jobs leased 162 to 178 of them more than once
     // (getloopscale/loopzero#1011). Inside one UPDATE the subquery's lock is held until the lease is
     // written, so a concurrent worker skips the row instead of claiming it again.
+    const leasing = effectiveMaxAttempts(ceilings, 4)
     // The pick is an uncorrelated ARRAY(subquery), which Postgres runs once as an InitPlan. As
     // `WHERE id IN (subquery)` it may plan a nested loop semi join that runs the subquery again for
     // every outer row, and SKIP LOCKED then picks the next job each time: a dequeue of one leased
@@ -470,12 +525,13 @@ export class PostgresJobBackend implements JobBackend {
          WHERE (locked_until IS NULL OR locked_until < NOW())
            AND available_at <= NOW()
            AND failed_at IS NULL
+           AND NOT (${lastLeaseExpired(leasing.sql)})
          ORDER BY available_at ASC
          LIMIT $1
          FOR UPDATE SKIP LOCKED
        ))
        RETURNING id, name, input, attempts, max_attempts, traceparent, locked_until, lease_token`,
-      [batchSize, lockSeconds.toString(), randomId()],
+      [batchSize, lockSeconds.toString(), randomId(), ...leasing.params],
     )
 
     return r.rows.map((row) => ({

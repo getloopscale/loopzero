@@ -65,6 +65,21 @@ export interface JobNackOptions extends JobLeaseFence {
   maxAttempts?: number
 }
 
+/** What `dequeue` is asked for. */
+export interface JobDequeueOptions {
+  /** Most leases to return (default 1). */
+  batchSize?: number
+  /** Seconds each lease holds its job before another worker may take it (default 30). */
+  lockSeconds?: number
+  /**
+   * The retry ceiling of each job name, from the job definitions. Takes precedence over the value
+   * stored at enqueue, as it does in `nack`. `dequeue` uses it to fail, instead of leasing again, a
+   * job whose lease expired on its last attempt: the worker that held it stopped without `ack` or
+   * `nack`, so nothing else would end it (getloopscale/loopzero#11, getloopscale/loopzero#24).
+   */
+  maxAttemptsByName?: Readonly<Record<string, number>>
+}
+
 /** Fences `ack`/`nack` to the lease that is finishing the job. */
 /** Selects pending jobs by name and top-level input keys; every key must match one of its values. */
 export interface JobSelector {
@@ -100,8 +115,12 @@ export interface JobBackend {
   /** Persist a job for later dispatch. Returns the generated jobId. */
   enqueue(input: JobEnqueueInput): Promise<{ jobId: string }>
 
-  /** Worker loop polls for the next available leases. */
-  dequeue(opts: { batchSize?: number; lockSeconds?: number }): Promise<JobLease[]>
+  /**
+   * Worker loop polls for the next available leases. A job whose lease expired with no attempt
+   * left (`attempts` reached `maxAttemptsByName[name]`, else the stored `maxAttempts`) is failed
+   * with "lease expired on the last attempt" and not leased.
+   */
+  dequeue(opts: JobDequeueOptions): Promise<JobLease[]>
 
   /**
    * Mark a job complete (success). With `leaseToken`, rejects with `JobLeaseLostError` and leaves

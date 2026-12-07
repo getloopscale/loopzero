@@ -9,6 +9,11 @@ import {
   assertQueuedJobIsRetriedToItsDefinitionMaxAttempts,
 } from './helpers/queued-job-retry-oracle.js'
 import { assertMigrateIsIdempotent } from './helpers/migrate-idempotency-oracle.js'
+import {
+  type FailedJobRecord,
+  assertExpiredLastLeaseFailsTheJob,
+  assertExpiredLeaseIsRetriedUpToTheDefinitionCeiling,
+} from './helpers/expired-last-lease-oracle.js'
 
 const POSTGRES_URL = process.env.POSTGRES_URL
 
@@ -90,6 +95,22 @@ describe.skipIf(!POSTGRES_URL || !pgAvailable)('PostgresJobBackend — real Post
 
   beforeEach(async () => {
     await pool.query(`DELETE FROM loopzero_jobs_ci`)
+  })
+
+  const readFailure = async (jobId: string): Promise<FailedJobRecord> => {
+    const { rows } = await pool.query<{ failed_at: unknown; last_error: string | null }>(
+      'SELECT failed_at, last_error FROM loopzero_jobs_ci WHERE id = $1',
+      [jobId],
+    )
+    return { failed: rows[0]?.failed_at != null, lastError: rows[0]?.last_error ?? undefined }
+  }
+
+  it('a job whose lease expired on its last attempt is failed, not leased again', async () => {
+    await assertExpiredLastLeaseFailsTheJob({ backend, readFailure })
+  })
+
+  it('a job whose lease expired is leased again while its definition ceiling allows it', async () => {
+    await assertExpiredLeaseIsRetriedUpToTheDefinitionCeiling({ backend, readFailure })
   })
 
   it('enqueue → row visible in DB', async () => {
