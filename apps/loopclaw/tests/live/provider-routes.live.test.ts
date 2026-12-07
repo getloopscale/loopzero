@@ -16,6 +16,9 @@ import { redactLog } from '../../src/ops/logs.js'
  * settings read. Runs with LOOPCLAW_LIVE=1 and HF_TOKEN set; `LOOPCLAW_HF_MODEL` overrides the
  * model, which must be one Hugging Face's inference providers serve to that token.
  *
+ * OC-119, Abliteration: `abliteration/<model>` with ABLITERATION_API_KEY as the only key. Runs with
+ * LOOPCLAW_LIVE=1 and ABLITERATION_API_KEY set; `LOOPCLAW_ABLITERATION_MODEL` overrides the model.
+ *
  * OC-120, Muse: `meta/<model>` with no key at all, driving the local `muse` CLI, which must be on
  * PATH and signed in. Runs with LOOPCLAW_LIVE=1 and LOOPCLAW_LIVE_MUSE=1; `LOOPCLAW_MUSE_MODEL`
  * overrides the model.
@@ -23,6 +26,8 @@ import { redactLog } from '../../src/ops/logs.js'
 const LIVE = process.env.LOOPCLAW_LIVE === '1'
 const HF_TOKEN = (process.env.HF_TOKEN ?? '').trim()
 const HF_MODEL = (process.env.LOOPCLAW_HF_MODEL ?? 'huggingface/meta-llama/Llama-3.1-8B-Instruct').trim()
+const ABLITERATION_KEY = (process.env.ABLITERATION_API_KEY ?? '').trim()
+const ABLITERATION_MODEL = (process.env.LOOPCLAW_ABLITERATION_MODEL ?? 'abliteration/abliterated-model-large-flash').trim()
 const MUSE = process.env.LOOPCLAW_LIVE_MUSE === '1'
 const MUSE_MODEL = (process.env.LOOPCLAW_MUSE_MODEL ?? 'meta/muse-spark-1.3').trim()
 
@@ -45,6 +50,14 @@ describe.skipIf(!LIVE || HF_TOKEN === '')('a Hugging Face model on HF_TOKEN alon
   it('answers a turn on huggingface/<model> with HF_TOKEN as the only key', { timeout: 120_000 }, async () => {
     const env = { LOOPCLAW_MODEL: HF_MODEL, HF_TOKEN }
     const answer = await answerOf(env, [HF_TOKEN])
+    expect(answer.toLowerCase()).toContain('pong')
+  })
+})
+
+describe.skipIf(!LIVE || ABLITERATION_KEY === '')('an Abliteration model on ABLITERATION_API_KEY alone', () => {
+  it('answers a turn on abliteration/<model> with ABLITERATION_API_KEY as the only key', { timeout: 120_000 }, async () => {
+    const env = { LOOPCLAW_MODEL: ABLITERATION_MODEL, ABLITERATION_API_KEY: ABLITERATION_KEY }
+    const answer = await answerOf(env, [ABLITERATION_KEY])
     expect(answer.toLowerCase()).toContain('pong')
   })
 })
