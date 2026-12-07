@@ -22,6 +22,7 @@ export default defineConfig([
       // onto an edge runtime (getloopscale/loopzero#459).
       'server/cost/sqlite/index': 'src/server/cost/sqlite/index.ts',
       'server/cron/index': 'src/server/cron/index.ts',
+      'server/daemon/index': 'src/server/daemon/index.ts',
       'server/define/index': 'src/server/define/index.ts',
       'server/http/index': 'src/server/http/index.ts',
       'server/jobs/index': 'src/server/jobs/index.ts',

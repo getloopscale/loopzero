@@ -311,6 +311,9 @@ describe('T5a.1a — leaf-file Web Crypto migration (node:crypto → globalThis.
       'packages/loopzero/src/server/scan/file-stamp-cache.ts',
       'packages/loopzero/src/server/jobs/job-scan.ts',
       'packages/loopzero/src/server/cron/cron-scan.ts',
+      // The daemon twin of job-scan: read by `loopzero build` and by `loopzero dev`, both Node. A
+      // daemon only ever runs under `loopzero start` or `dev`, never in a Worker.
+      'packages/loopzero/src/server/daemon/daemon-scan.ts',
       // Terminal harness — CLI-only render surface (loopzero-ai-first M5).
       // `render-terminal.ts` drives the dev-time `loopzero agent <name>` terminal
       // stream over `node:readline` (approval prompt) + `node:stream` types. It is

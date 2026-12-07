@@ -22,6 +22,8 @@ import {
 } from '../../server/cron/adapter-translators.js'
 import { writeCronManifest } from '../../server/cron/cron-manifest.js'
 import { cronScanDirs, scanCronDirs } from '../../server/cron/cron-scan.js'
+import { writeDaemonManifest } from '../../server/daemon/daemon-manifest.js'
+import { scanDaemons } from '../../server/daemon/daemon-scan.js'
 import { writeJobManifest } from '../../server/jobs/job-manifest.js'
 import { scanJobs } from '../../server/jobs/job-scan.js'
 import { generateManifest, writeManifest } from '../../server/scan/manifest.js'
@@ -130,6 +132,9 @@ export async function buildCommand(options?: { target?: string }): Promise<void>
 
   // T1.2 — job scan + manifest (no per-target translation needed)
   await emitJobArtifacts({ cwd, serverDir, distDir })
+
+  // Daemon scan + manifest; `loopzero start` loads the listed files the way it loads jobs.
+  await emitDaemonArtifacts({ cwd, serverDir, distDir, target })
 
   // loopzero#123 — compile `server/controllers/**` so `loopzero start` can serve them.
   //
@@ -362,6 +367,28 @@ async function emitJobArtifacts(opts: {
   const manifestPath = resolve(opts.distDir, 'jobs.json')
   writeJobManifest(manifestPath, jobNodes, opts.cwd)
   console.log(`  ✓ Jobs: ${jobNodes.length} declared`)
+}
+
+async function emitDaemonArtifacts(opts: {
+  cwd: string
+  serverDir: string
+  distDir: string
+  target: BuildTarget
+}): Promise<void> {
+  const daemonNodes = await scanDaemons(resolve(opts.serverDir, 'daemons'))
+  writeDaemonManifest(resolve(opts.distDir, 'daemons.json'), daemonNodes, opts.cwd)
+  console.log(`  ✓ Daemons: ${daemonNodes.length} declared`)
+  if (daemonNodes.length === 0) return
+  // Only `loopzero start` runs daemons. A serverless function has no process that outlives a
+  // request, so saying nothing there would leave a bot that never connects. loopscale-cloud is left
+  // out of the warning, as it is out of the cron messages: it hands the node build to the platform.
+  if (opts.target === 'node') {
+    console.log('  ✓ Daemons → in-process (loopzero start)')
+  } else if (opts.target !== 'loopscale-cloud') {
+    console.log(
+      `  ⚠ Daemons run only under \`loopzero start\`; a "${opts.target}" deploy does not start them.`,
+    )
+  }
 }
 
 function relativize(absPath: string, root: string): string {

@@ -393,7 +393,7 @@ export default websocket()
 ## CLI
 
 ```bash
-loopzero dev                              # Dev server with HMR (--crons also schedules crons)
+loopzero dev                              # Dev server with HMR (--crons also schedules crons, --no-daemons skips daemons)
 loopzero build                            # Production build (--target <adapter>)
 loopzero start                            # Production server (serves the last build)
 loopzero preview                          # Build, then serve it — one step

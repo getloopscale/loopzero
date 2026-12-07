@@ -3094,15 +3094,15 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry",
-            "dist/cron-lock-<hash>.d.ts#QueueClient",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
-            "dist/cron-lock-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
           }
         },
@@ -3112,17 +3112,17 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry",
-            "dist/cron-lock-<hash>.d.ts#QueueClient",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
             "dist/server/cron/index.d.ts#CronConcurrencyPolicy",
             "dist/server/cron/index.d.ts#CronContext",
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
-            "dist/cron-lock-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/server/cron/index.d.ts#CronConcurrencyPolicy": "type CronConcurrencyPolicy = 'forbid' | 'allow';",
             "dist/server/cron/index.d.ts#CronContext": "interface CronContext {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly scheduledAt: Date;\n    readonly signal: AbortSignal;\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
@@ -3174,17 +3174,17 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry",
-            "dist/cron-lock-<hash>.d.ts#QueueClient",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
             "dist/server/cron/index.d.ts#CronConcurrencyPolicy",
             "dist/server/cron/index.d.ts#CronContext",
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
-            "dist/cron-lock-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/server/cron/index.d.ts#CronConcurrencyPolicy": "type CronConcurrencyPolicy = 'forbid' | 'allow';",
             "dist/server/cron/index.d.ts#CronContext": "interface CronContext {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly scheduledAt: Date;\n    readonly signal: AbortSignal;\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
@@ -4018,15 +4018,15 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry",
-            "dist/cron-lock-<hash>.d.ts#QueueClient",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
-            "dist/cron-lock-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
           }
         },
@@ -4046,17 +4046,17 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions",
-            "dist/cron-lock-<hash>.d.ts#JobContext",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry",
-            "dist/cron-lock-<hash>.d.ts#QueueClient",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobContext",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobContext": "interface JobContext<TInput = unknown> {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly input: TInput;\n    readonly signal: AbortSignal;\n    readonly attempt: number;\n    extendLease(seconds?: number): Promise<void>;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
-            "dist/cron-lock-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobContext": "interface JobContext<TInput = unknown> {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly input: TInput;\n    readonly signal: AbortSignal;\n    readonly attempt: number;\n    extendLease(seconds?: number): Promise<void>;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
           }
         },
@@ -4146,17 +4146,17 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions",
-            "dist/cron-lock-<hash>.d.ts#JobContext",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry",
-            "dist/cron-lock-<hash>.d.ts#QueueClient",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobContext",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobContext": "interface JobContext<TInput = unknown> {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly input: TInput;\n    readonly signal: AbortSignal;\n    readonly attempt: number;\n    extendLease(seconds?: number): Promise<void>;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
-            "dist/cron-lock-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobContext": "interface JobContext<TInput = unknown> {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly input: TInput;\n    readonly signal: AbortSignal;\n    readonly attempt: number;\n    extendLease(seconds?: number): Promise<void>;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
           }
         },
@@ -5110,13 +5110,13 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
           }
         },
@@ -6787,9 +6787,6 @@
           "deprecatedSince": null,
           "references": [
             "dist/cron-lock-<hash>.d.ts#CronLock",
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry",
-            "dist/cron-lock-<hash>.d.ts#QueueClient",
             "dist/job-backend-<hash>.d.ts#JobBackend",
             "dist/job-backend-<hash>.d.ts#JobDeferInput",
             "dist/job-backend-<hash>.d.ts#JobEnqueueInput",
@@ -6798,6 +6795,9 @@
             "dist/job-backend-<hash>.d.ts#JobNackOptions",
             "dist/job-backend-<hash>.d.ts#JobRescheduleInput",
             "dist/job-backend-<hash>.d.ts#JobSelector",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
             "dist/server/cron/index.d.ts#CronConcurrencyPolicy",
             "dist/server/cron/index.d.ts#CronContext",
             "dist/server/cron/index.d.ts#CronDefinition",
@@ -6807,9 +6807,6 @@
           ],
           "internals": {
             "dist/cron-lock-<hash>.d.ts#CronLock": "interface CronLock {\n    acquire(name: string, scheduledAt: Date): Promise<boolean>;\n}",
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
-            "dist/cron-lock-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/job-backend-<hash>.d.ts#JobBackend": "interface JobBackend {\n    readonly name: string;\n    enqueue(input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    dequeue(opts: {\n        batchSize?: number;\n        lockSeconds?: number;\n    }): Promise<JobLease[]>;\n    ack(jobId: string, fence?: JobLeaseFence): Promise<void>;\n    nack(jobId: string, opts: JobNackOptions): Promise<void>;\n    extendLease?(jobId: string, opts: {\n        leaseToken: string;\n        lockSeconds: number;\n    }): Promise<Date>;\n    enqueueInTransaction?(client: PoolLike, input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction?(client: PoolLike, input: {\n        name: string;\n        idempotencyKey: string;\n    }): Promise<boolean>;\n    defer?(client: PoolLike, input: JobDeferInput): Promise<string[]>;\n    restore?(client: PoolLike, input: JobSelector): Promise<string[]>;\n    reschedule?(client: PoolLike, jobId: string, input: JobRescheduleInput): Promise<boolean>;\n    ping?(): Promise<void>;\n    migrate?(): Promise<void>;\n    idempotency?(key: string, ttlSeconds: number, name?: string): Promise<{\n        jobId: string;\n    } | null>;\n}",
             "dist/job-backend-<hash>.d.ts#JobDeferInput": "interface JobDeferInput extends JobSelector {\n    until: Date | 'infinity';\n}",
             "dist/job-backend-<hash>.d.ts#JobEnqueueInput": "interface JobEnqueueInput {\n    name: string;\n    input: unknown;\n    idempotencyKey?: string;\n    delaySeconds?: number;\n    traceparent?: string;\n    maxAttempts?: number;\n}",
@@ -6818,6 +6815,9 @@
             "dist/job-backend-<hash>.d.ts#JobNackOptions": "interface JobNackOptions extends JobLeaseFence {\n    error: string;\n    nonRetryable?: boolean;\n    maxAttempts?: number;\n}",
             "dist/job-backend-<hash>.d.ts#JobRescheduleInput": "interface JobRescheduleInput {\n    availableAt?: Date;\n    ahead?: JobSelector;\n}",
             "dist/job-backend-<hash>.d.ts#JobSelector": "interface JobSelector {\n    name: string;\n    where?: Record<string, readonly (string | number | boolean)[]>;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/server/cron/index.d.ts#CronConcurrencyPolicy": "type CronConcurrencyPolicy = 'forbid' | 'allow';",
             "dist/server/cron/index.d.ts#CronContext": "interface CronContext {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly scheduledAt: Date;\n    readonly signal: AbortSignal;\n}",
             "dist/server/cron/index.d.ts#CronDefinition": "interface CronDefinition {\n    readonly name: string;\n    readonly schedule: string;\n    readonly handler: (ctx: CronContext) => unknown;\n    readonly concurrency: CronConcurrencyPolicy;\n}",
@@ -6890,9 +6890,6 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry",
-            "dist/cron-lock-<hash>.d.ts#QueueClient",
             "dist/job-backend-<hash>.d.ts#JobBackend",
             "dist/job-backend-<hash>.d.ts#JobDeferInput",
             "dist/job-backend-<hash>.d.ts#JobEnqueueInput",
@@ -6901,14 +6898,14 @@
             "dist/job-backend-<hash>.d.ts#JobNackOptions",
             "dist/job-backend-<hash>.d.ts#JobRescheduleInput",
             "dist/job-backend-<hash>.d.ts#JobSelector",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
             "dist/server/jobs/index.d.ts#CreateQueueClientOptions",
             "dist/server/jobs/index.d.ts#HandlerQueue",
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
-            "dist/cron-lock-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/job-backend-<hash>.d.ts#JobBackend": "interface JobBackend {\n    readonly name: string;\n    enqueue(input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    dequeue(opts: {\n        batchSize?: number;\n        lockSeconds?: number;\n    }): Promise<JobLease[]>;\n    ack(jobId: string, fence?: JobLeaseFence): Promise<void>;\n    nack(jobId: string, opts: JobNackOptions): Promise<void>;\n    extendLease?(jobId: string, opts: {\n        leaseToken: string;\n        lockSeconds: number;\n    }): Promise<Date>;\n    enqueueInTransaction?(client: PoolLike, input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction?(client: PoolLike, input: {\n        name: string;\n        idempotencyKey: string;\n    }): Promise<boolean>;\n    defer?(client: PoolLike, input: JobDeferInput): Promise<string[]>;\n    restore?(client: PoolLike, input: JobSelector): Promise<string[]>;\n    reschedule?(client: PoolLike, jobId: string, input: JobRescheduleInput): Promise<boolean>;\n    ping?(): Promise<void>;\n    migrate?(): Promise<void>;\n    idempotency?(key: string, ttlSeconds: number, name?: string): Promise<{\n        jobId: string;\n    } | null>;\n}",
             "dist/job-backend-<hash>.d.ts#JobDeferInput": "interface JobDeferInput extends JobSelector {\n    until: Date | 'infinity';\n}",
             "dist/job-backend-<hash>.d.ts#JobEnqueueInput": "interface JobEnqueueInput {\n    name: string;\n    input: unknown;\n    idempotencyKey?: string;\n    delaySeconds?: number;\n    traceparent?: string;\n    maxAttempts?: number;\n}",
@@ -6917,6 +6914,9 @@
             "dist/job-backend-<hash>.d.ts#JobNackOptions": "interface JobNackOptions extends JobLeaseFence {\n    error: string;\n    nonRetryable?: boolean;\n    maxAttempts?: number;\n}",
             "dist/job-backend-<hash>.d.ts#JobRescheduleInput": "interface JobRescheduleInput {\n    availableAt?: Date;\n    ahead?: JobSelector;\n}",
             "dist/job-backend-<hash>.d.ts#JobSelector": "interface JobSelector {\n    name: string;\n    where?: Record<string, readonly (string | number | boolean)[]>;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/server/jobs/index.d.ts#CreateQueueClientOptions": "interface CreateQueueClientOptions {\n    traceparent?: string;\n}",
             "dist/server/jobs/index.d.ts#HandlerQueue": "interface HandlerQueue {\n    readonly queue: QueueClient;\n    flush(): Promise<void>;\n    discard(): void;\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
@@ -6944,11 +6944,6 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions",
-            "dist/cron-lock-<hash>.d.ts#JobContext",
-            "dist/cron-lock-<hash>.d.ts#JobDefinition",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry",
-            "dist/cron-lock-<hash>.d.ts#QueueClient",
             "dist/job-backend-<hash>.d.ts#JobBackend",
             "dist/job-backend-<hash>.d.ts#JobDeferInput",
             "dist/job-backend-<hash>.d.ts#JobEnqueueInput",
@@ -6957,15 +6952,15 @@
             "dist/job-backend-<hash>.d.ts#JobNackOptions",
             "dist/job-backend-<hash>.d.ts#JobRescheduleInput",
             "dist/job-backend-<hash>.d.ts#JobSelector",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobContext",
+            "dist/job-types-<hash>.d.ts#JobDefinition",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
             "dist/server/jobs/index.d.ts#JobRunner",
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobContext": "interface JobContext<TInput = unknown> {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly input: TInput;\n    readonly signal: AbortSignal;\n    readonly attempt: number;\n    extendLease(seconds?: number): Promise<void>;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobDefinition": "interface JobDefinition<TInput = unknown> {\n    readonly name: string;\n    readonly maxAttempts: number;\n    readonly hasInputSchema: boolean;\n    readonly handler: (ctx: JobContext<TInput>) => Promise<void> | void;\n    readonly inputSchema?: {\n        parse: (value: unknown) => TInput;\n    };\n}",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
-            "dist/cron-lock-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/job-backend-<hash>.d.ts#JobBackend": "interface JobBackend {\n    readonly name: string;\n    enqueue(input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    dequeue(opts: {\n        batchSize?: number;\n        lockSeconds?: number;\n    }): Promise<JobLease[]>;\n    ack(jobId: string, fence?: JobLeaseFence): Promise<void>;\n    nack(jobId: string, opts: JobNackOptions): Promise<void>;\n    extendLease?(jobId: string, opts: {\n        leaseToken: string;\n        lockSeconds: number;\n    }): Promise<Date>;\n    enqueueInTransaction?(client: PoolLike, input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction?(client: PoolLike, input: {\n        name: string;\n        idempotencyKey: string;\n    }): Promise<boolean>;\n    defer?(client: PoolLike, input: JobDeferInput): Promise<string[]>;\n    restore?(client: PoolLike, input: JobSelector): Promise<string[]>;\n    reschedule?(client: PoolLike, jobId: string, input: JobRescheduleInput): Promise<boolean>;\n    ping?(): Promise<void>;\n    migrate?(): Promise<void>;\n    idempotency?(key: string, ttlSeconds: number, name?: string): Promise<{\n        jobId: string;\n    } | null>;\n}",
             "dist/job-backend-<hash>.d.ts#JobDeferInput": "interface JobDeferInput extends JobSelector {\n    until: Date | 'infinity';\n}",
             "dist/job-backend-<hash>.d.ts#JobEnqueueInput": "interface JobEnqueueInput {\n    name: string;\n    input: unknown;\n    idempotencyKey?: string;\n    delaySeconds?: number;\n    traceparent?: string;\n    maxAttempts?: number;\n}",
@@ -6974,6 +6969,11 @@
             "dist/job-backend-<hash>.d.ts#JobNackOptions": "interface JobNackOptions extends JobLeaseFence {\n    error: string;\n    nonRetryable?: boolean;\n    maxAttempts?: number;\n}",
             "dist/job-backend-<hash>.d.ts#JobRescheduleInput": "interface JobRescheduleInput {\n    availableAt?: Date;\n    ahead?: JobSelector;\n}",
             "dist/job-backend-<hash>.d.ts#JobSelector": "interface JobSelector {\n    name: string;\n    where?: Record<string, readonly (string | number | boolean)[]>;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobContext": "interface JobContext<TInput = unknown> {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly input: TInput;\n    readonly signal: AbortSignal;\n    readonly attempt: number;\n    extendLease(seconds?: number): Promise<void>;\n}",
+            "dist/job-types-<hash>.d.ts#JobDefinition": "interface JobDefinition<TInput = unknown> {\n    readonly name: string;\n    readonly maxAttempts: number;\n    readonly hasInputSchema: boolean;\n    readonly handler: (ctx: JobContext<TInput>) => Promise<void> | void;\n    readonly inputSchema?: {\n        parse: (value: unknown) => TInput;\n    };\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/server/jobs/index.d.ts#JobRunner": "interface JobRunner {\n    tick(opts?: {\n        batchSize?: number;\n        lockSeconds?: number;\n    }): Promise<number>;\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
           }
@@ -7000,14 +7000,14 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/server/observability/index.d.ts#LogLevel",
-            "dist/server/observability/index.d.ts#LoopZeroLogger",
-            "dist/server/observability/index.d.ts#StructuredLog"
+            "dist/logger-<hash>.d.ts#LogLevel",
+            "dist/logger-<hash>.d.ts#LoopZeroLogger",
+            "dist/logger-<hash>.d.ts#StructuredLog"
           ],
           "internals": {
-            "dist/server/observability/index.d.ts#LogLevel": "type LogLevel = 'debug' | 'info' | 'warn' | 'error' | 'silent';",
-            "dist/server/observability/index.d.ts#LoopZeroLogger": "interface LoopZeroLogger {\n    debug(msg: string, context?: Record<string, unknown>): void;\n    info(msg: string, context?: Record<string, unknown>): void;\n    warn(msg: string, context?: Record<string, unknown>): void;\n    error(msg: string, context?: Record<string, unknown>): void;\n    child(context: Record<string, unknown>): LoopZeroLogger;\n}",
-            "dist/server/observability/index.d.ts#StructuredLog": "interface StructuredLog {\n    level: string;\n    msg: string;\n    timestamp: string;\n    [key: string]: unknown;\n}"
+            "dist/logger-<hash>.d.ts#LogLevel": "type LogLevel = 'debug' | 'info' | 'warn' | 'error' | 'silent';",
+            "dist/logger-<hash>.d.ts#LoopZeroLogger": "interface LoopZeroLogger {\n    debug(msg: string, context?: Record<string, unknown>): void;\n    info(msg: string, context?: Record<string, unknown>): void;\n    warn(msg: string, context?: Record<string, unknown>): void;\n    error(msg: string, context?: Record<string, unknown>): void;\n    child(context: Record<string, unknown>): LoopZeroLogger;\n}",
+            "dist/logger-<hash>.d.ts#StructuredLog": "interface StructuredLog {\n    level: string;\n    msg: string;\n    timestamp: string;\n    [key: string]: unknown;\n}"
           }
         },
         "createNoOpLogger": {
@@ -7200,9 +7200,6 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry",
-            "dist/cron-lock-<hash>.d.ts#QueueClient",
             "dist/job-backend-<hash>.d.ts#JobBackend",
             "dist/job-backend-<hash>.d.ts#JobDeferInput",
             "dist/job-backend-<hash>.d.ts#JobEnqueueInput",
@@ -7211,15 +7208,15 @@
             "dist/job-backend-<hash>.d.ts#JobNackOptions",
             "dist/job-backend-<hash>.d.ts#JobRescheduleInput",
             "dist/job-backend-<hash>.d.ts#JobSelector",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
             "dist/server/jobs/index.d.ts#CreateQueueClientOptions",
             "dist/server/jobs/index.d.ts#Outbox",
             "dist/server/jobs/index.d.ts#OutboxFlushOptions",
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
-            "dist/cron-lock-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/job-backend-<hash>.d.ts#JobBackend": "interface JobBackend {\n    readonly name: string;\n    enqueue(input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    dequeue(opts: {\n        batchSize?: number;\n        lockSeconds?: number;\n    }): Promise<JobLease[]>;\n    ack(jobId: string, fence?: JobLeaseFence): Promise<void>;\n    nack(jobId: string, opts: JobNackOptions): Promise<void>;\n    extendLease?(jobId: string, opts: {\n        leaseToken: string;\n        lockSeconds: number;\n    }): Promise<Date>;\n    enqueueInTransaction?(client: PoolLike, input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction?(client: PoolLike, input: {\n        name: string;\n        idempotencyKey: string;\n    }): Promise<boolean>;\n    defer?(client: PoolLike, input: JobDeferInput): Promise<string[]>;\n    restore?(client: PoolLike, input: JobSelector): Promise<string[]>;\n    reschedule?(client: PoolLike, jobId: string, input: JobRescheduleInput): Promise<boolean>;\n    ping?(): Promise<void>;\n    migrate?(): Promise<void>;\n    idempotency?(key: string, ttlSeconds: number, name?: string): Promise<{\n        jobId: string;\n    } | null>;\n}",
             "dist/job-backend-<hash>.d.ts#JobDeferInput": "interface JobDeferInput extends JobSelector {\n    until: Date | 'infinity';\n}",
             "dist/job-backend-<hash>.d.ts#JobEnqueueInput": "interface JobEnqueueInput {\n    name: string;\n    input: unknown;\n    idempotencyKey?: string;\n    delaySeconds?: number;\n    traceparent?: string;\n    maxAttempts?: number;\n}",
@@ -7228,6 +7225,9 @@
             "dist/job-backend-<hash>.d.ts#JobNackOptions": "interface JobNackOptions extends JobLeaseFence {\n    error: string;\n    nonRetryable?: boolean;\n    maxAttempts?: number;\n}",
             "dist/job-backend-<hash>.d.ts#JobRescheduleInput": "interface JobRescheduleInput {\n    availableAt?: Date;\n    ahead?: JobSelector;\n}",
             "dist/job-backend-<hash>.d.ts#JobSelector": "interface JobSelector {\n    name: string;\n    where?: Record<string, readonly (string | number | boolean)[]>;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/server/jobs/index.d.ts#CreateQueueClientOptions": "interface CreateQueueClientOptions {\n    traceparent?: string;\n}",
             "dist/server/jobs/index.d.ts#Outbox": "interface Outbox {\n    push(entry: JobEnqueueInput): void;\n    drain(): JobEnqueueInput[];\n    discard(): void;\n    size(): number;\n    flush(dispatcher: (entry: JobEnqueueInput) => Promise<unknown>, opts?: OutboxFlushOptions): Promise<void>;\n}",
             "dist/server/jobs/index.d.ts#OutboxFlushOptions": "interface OutboxFlushOptions {\n    onError?: (entryName: string, errorMessage: string) => void;\n}",
@@ -7562,9 +7562,9 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry",
-            "dist/cron-lock-<hash>.d.ts#QueueClient",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
             "dist/server/cron/index.d.ts#CronConcurrencyPolicy",
             "dist/server/cron/index.d.ts#CronContext",
             "dist/server/cron/index.d.ts#CronDefinition",
@@ -7572,9 +7572,9 @@
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
-            "dist/cron-lock-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/server/cron/index.d.ts#CronConcurrencyPolicy": "type CronConcurrencyPolicy = 'forbid' | 'allow';",
             "dist/server/cron/index.d.ts#CronContext": "interface CronContext {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly scheduledAt: Date;\n    readonly signal: AbortSignal;\n}",
             "dist/server/cron/index.d.ts#CronDefinition": "interface CronDefinition {\n    readonly name: string;\n    readonly schedule: string;\n    readonly handler: (ctx: CronContext) => unknown;\n    readonly concurrency: CronConcurrencyPolicy;\n}",
@@ -7598,21 +7598,21 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions",
-            "dist/cron-lock-<hash>.d.ts#JobContext",
-            "dist/cron-lock-<hash>.d.ts#JobDefinition",
-            "dist/cron-lock-<hash>.d.ts#JobOptions",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry",
-            "dist/cron-lock-<hash>.d.ts#QueueClient",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobContext",
+            "dist/job-types-<hash>.d.ts#JobDefinition",
+            "dist/job-types-<hash>.d.ts#JobOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobContext": "interface JobContext<TInput = unknown> {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly input: TInput;\n    readonly signal: AbortSignal;\n    readonly attempt: number;\n    extendLease(seconds?: number): Promise<void>;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobDefinition": "interface JobDefinition<TInput = unknown> {\n    readonly name: string;\n    readonly maxAttempts: number;\n    readonly hasInputSchema: boolean;\n    readonly handler: (ctx: JobContext<TInput>) => Promise<void> | void;\n    readonly inputSchema?: {\n        parse: (value: unknown) => TInput;\n    };\n}",
-            "dist/cron-lock-<hash>.d.ts#JobOptions": "interface JobOptions<TInput = unknown> {\n    input?: {\n        parse: (value: unknown) => TInput;\n    };\n    maxAttempts?: number;\n    handler: (ctx: JobContext<TInput>) => Promise<void> | void;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
-            "dist/cron-lock-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobContext": "interface JobContext<TInput = unknown> {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly input: TInput;\n    readonly signal: AbortSignal;\n    readonly attempt: number;\n    extendLease(seconds?: number): Promise<void>;\n}",
+            "dist/job-types-<hash>.d.ts#JobDefinition": "interface JobDefinition<TInput = unknown> {\n    readonly name: string;\n    readonly maxAttempts: number;\n    readonly hasInputSchema: boolean;\n    readonly handler: (ctx: JobContext<TInput>) => Promise<void> | void;\n    readonly inputSchema?: {\n        parse: (value: unknown) => TInput;\n    };\n}",
+            "dist/job-types-<hash>.d.ts#JobOptions": "interface JobOptions<TInput = unknown> {\n    input?: {\n        parse: (value: unknown) => TInput;\n    };\n    maxAttempts?: number;\n    handler: (ctx: JobContext<TInput>) => Promise<void> | void;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
           }
         },
@@ -11388,15 +11388,15 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry",
-            "dist/cron-lock-<hash>.d.ts#QueueClient",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
-            "dist/cron-lock-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
           }
         },
@@ -11406,17 +11406,17 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry",
-            "dist/cron-lock-<hash>.d.ts#QueueClient",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
             "dist/server/cron/index.d.ts#CronConcurrencyPolicy",
             "dist/server/cron/index.d.ts#CronContext",
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
-            "dist/cron-lock-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/server/cron/index.d.ts#CronConcurrencyPolicy": "type CronConcurrencyPolicy = 'forbid' | 'allow';",
             "dist/server/cron/index.d.ts#CronContext": "interface CronContext {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly scheduledAt: Date;\n    readonly signal: AbortSignal;\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
@@ -11468,17 +11468,17 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry",
-            "dist/cron-lock-<hash>.d.ts#QueueClient",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
             "dist/server/cron/index.d.ts#CronConcurrencyPolicy",
             "dist/server/cron/index.d.ts#CronContext",
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
-            "dist/cron-lock-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/server/cron/index.d.ts#CronConcurrencyPolicy": "type CronConcurrencyPolicy = 'forbid' | 'allow';",
             "dist/server/cron/index.d.ts#CronContext": "interface CronContext {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly scheduledAt: Date;\n    readonly signal: AbortSignal;\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
@@ -11581,9 +11581,6 @@
           "deprecatedSince": null,
           "references": [
             "dist/cron-lock-<hash>.d.ts#CronLock",
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry",
-            "dist/cron-lock-<hash>.d.ts#QueueClient",
             "dist/job-backend-<hash>.d.ts#JobBackend",
             "dist/job-backend-<hash>.d.ts#JobDeferInput",
             "dist/job-backend-<hash>.d.ts#JobEnqueueInput",
@@ -11592,6 +11589,9 @@
             "dist/job-backend-<hash>.d.ts#JobNackOptions",
             "dist/job-backend-<hash>.d.ts#JobRescheduleInput",
             "dist/job-backend-<hash>.d.ts#JobSelector",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
             "dist/server/cron/index.d.ts#CronConcurrencyPolicy",
             "dist/server/cron/index.d.ts#CronContext",
             "dist/server/cron/index.d.ts#CronDefinition",
@@ -11601,9 +11601,6 @@
           ],
           "internals": {
             "dist/cron-lock-<hash>.d.ts#CronLock": "interface CronLock {\n    acquire(name: string, scheduledAt: Date): Promise<boolean>;\n}",
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
-            "dist/cron-lock-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/job-backend-<hash>.d.ts#JobBackend": "interface JobBackend {\n    readonly name: string;\n    enqueue(input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    dequeue(opts: {\n        batchSize?: number;\n        lockSeconds?: number;\n    }): Promise<JobLease[]>;\n    ack(jobId: string, fence?: JobLeaseFence): Promise<void>;\n    nack(jobId: string, opts: JobNackOptions): Promise<void>;\n    extendLease?(jobId: string, opts: {\n        leaseToken: string;\n        lockSeconds: number;\n    }): Promise<Date>;\n    enqueueInTransaction?(client: PoolLike, input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction?(client: PoolLike, input: {\n        name: string;\n        idempotencyKey: string;\n    }): Promise<boolean>;\n    defer?(client: PoolLike, input: JobDeferInput): Promise<string[]>;\n    restore?(client: PoolLike, input: JobSelector): Promise<string[]>;\n    reschedule?(client: PoolLike, jobId: string, input: JobRescheduleInput): Promise<boolean>;\n    ping?(): Promise<void>;\n    migrate?(): Promise<void>;\n    idempotency?(key: string, ttlSeconds: number, name?: string): Promise<{\n        jobId: string;\n    } | null>;\n}",
             "dist/job-backend-<hash>.d.ts#JobDeferInput": "interface JobDeferInput extends JobSelector {\n    until: Date | 'infinity';\n}",
             "dist/job-backend-<hash>.d.ts#JobEnqueueInput": "interface JobEnqueueInput {\n    name: string;\n    input: unknown;\n    idempotencyKey?: string;\n    delaySeconds?: number;\n    traceparent?: string;\n    maxAttempts?: number;\n}",
@@ -11612,6 +11609,9 @@
             "dist/job-backend-<hash>.d.ts#JobNackOptions": "interface JobNackOptions extends JobLeaseFence {\n    error: string;\n    nonRetryable?: boolean;\n    maxAttempts?: number;\n}",
             "dist/job-backend-<hash>.d.ts#JobRescheduleInput": "interface JobRescheduleInput {\n    availableAt?: Date;\n    ahead?: JobSelector;\n}",
             "dist/job-backend-<hash>.d.ts#JobSelector": "interface JobSelector {\n    name: string;\n    where?: Record<string, readonly (string | number | boolean)[]>;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/server/cron/index.d.ts#CronConcurrencyPolicy": "type CronConcurrencyPolicy = 'forbid' | 'allow';",
             "dist/server/cron/index.d.ts#CronContext": "interface CronContext {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly scheduledAt: Date;\n    readonly signal: AbortSignal;\n}",
             "dist/server/cron/index.d.ts#CronDefinition": "interface CronDefinition {\n    readonly name: string;\n    readonly schedule: string;\n    readonly handler: (ctx: CronContext) => unknown;\n    readonly concurrency: CronConcurrencyPolicy;\n}",
@@ -11642,9 +11642,9 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry",
-            "dist/cron-lock-<hash>.d.ts#QueueClient",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
             "dist/server/cron/index.d.ts#CronConcurrencyPolicy",
             "dist/server/cron/index.d.ts#CronContext",
             "dist/server/cron/index.d.ts#CronDefinition",
@@ -11652,9 +11652,9 @@
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
-            "dist/cron-lock-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/server/cron/index.d.ts#CronConcurrencyPolicy": "type CronConcurrencyPolicy = 'forbid' | 'allow';",
             "dist/server/cron/index.d.ts#CronContext": "interface CronContext {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly scheduledAt: Date;\n    readonly signal: AbortSignal;\n}",
             "dist/server/cron/index.d.ts#CronDefinition": "interface CronDefinition {\n    readonly name: string;\n    readonly schedule: string;\n    readonly handler: (ctx: CronContext) => unknown;\n    readonly concurrency: CronConcurrencyPolicy;\n}",
@@ -11760,6 +11760,388 @@
             "dist/server/cron/index.d.ts#CronManifest": "interface CronManifest {\n    readonly schemaVersion: typeof CRON_MANIFEST_SCHEMA_VERSION;\n    readonly generatedAt: string;\n    readonly crons: readonly CronManifestEntry[];\n}",
             "dist/server/cron/index.d.ts#CronManifestEntry": "interface CronManifestEntry {\n    readonly name: string;\n    readonly filePath: string;\n    readonly schedule: string;\n    readonly concurrency: 'forbid' | 'allow';\n}",
             "dist/server/cron/index.d.ts#CronNode": "interface CronNode {\n    readonly name: string;\n    readonly filePath: string;\n    readonly schedule: string;\n    readonly concurrency: CronConcurrencyPolicy;\n}"
+          }
+        }
+      }
+    },
+    "./server/daemon": {
+      "names": {
+        "DAEMON_MANIFEST_SCHEMA_VERSION": {
+          "tier": "stable",
+          "declaration": "DAEMON_MANIFEST_SCHEMA_VERSION: 1",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DaemonContext": {
+          "tier": "stable",
+          "declaration": "interface DaemonContext {\n    readonly queue: DaemonQueue;\n    readonly signal: AbortSignal;\n    readonly log: LoopZeroLogger;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/logger-<hash>.d.ts#LoopZeroLogger",
+            "dist/server/daemon/index.d.ts#DaemonQueue"
+          ],
+          "internals": {
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/logger-<hash>.d.ts#LoopZeroLogger": "interface LoopZeroLogger {\n    debug(msg: string, context?: Record<string, unknown>): void;\n    info(msg: string, context?: Record<string, unknown>): void;\n    warn(msg: string, context?: Record<string, unknown>): void;\n    error(msg: string, context?: Record<string, unknown>): void;\n    child(context: Record<string, unknown>): LoopZeroLogger;\n}",
+            "dist/server/daemon/index.d.ts#DaemonQueue": "interface DaemonQueue {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n}"
+          }
+        },
+        "DaemonDefinition": {
+          "tier": "stable",
+          "declaration": "interface DaemonDefinition {\n    readonly name: string;\n    readonly start: DaemonStart;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/logger-<hash>.d.ts#LoopZeroLogger",
+            "dist/server/daemon/index.d.ts#DaemonContext",
+            "dist/server/daemon/index.d.ts#DaemonQueue",
+            "dist/server/daemon/index.d.ts#DaemonStart",
+            "dist/server/daemon/index.d.ts#DaemonStop"
+          ],
+          "internals": {
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/logger-<hash>.d.ts#LoopZeroLogger": "interface LoopZeroLogger {\n    debug(msg: string, context?: Record<string, unknown>): void;\n    info(msg: string, context?: Record<string, unknown>): void;\n    warn(msg: string, context?: Record<string, unknown>): void;\n    error(msg: string, context?: Record<string, unknown>): void;\n    child(context: Record<string, unknown>): LoopZeroLogger;\n}",
+            "dist/server/daemon/index.d.ts#DaemonContext": "interface DaemonContext {\n    readonly queue: DaemonQueue;\n    readonly signal: AbortSignal;\n    readonly log: LoopZeroLogger;\n}",
+            "dist/server/daemon/index.d.ts#DaemonQueue": "interface DaemonQueue {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n}",
+            "dist/server/daemon/index.d.ts#DaemonStart": "type DaemonStart = (ctx: DaemonContext) => void | DaemonStop | Promise<void | DaemonStop>;",
+            "dist/server/daemon/index.d.ts#DaemonStop": "type DaemonStop = () => void | Promise<void>;"
+          }
+        },
+        "DaemonManifest": {
+          "tier": "stable",
+          "declaration": "interface DaemonManifest {\n    readonly schemaVersion: typeof DAEMON_MANIFEST_SCHEMA_VERSION;\n    readonly generatedAt: string;\n    readonly daemons: readonly DaemonManifestEntry[];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/server/daemon/index.d.ts#DAEMON_MANIFEST_SCHEMA_VERSION",
+            "dist/server/daemon/index.d.ts#DaemonManifestEntry"
+          ],
+          "internals": {
+            "dist/server/daemon/index.d.ts#DAEMON_MANIFEST_SCHEMA_VERSION": "DAEMON_MANIFEST_SCHEMA_VERSION: 1",
+            "dist/server/daemon/index.d.ts#DaemonManifestEntry": "interface DaemonManifestEntry {\n    readonly name: string;\n    readonly filePath: string;\n}"
+          }
+        },
+        "DaemonManifestEntry": {
+          "tier": "stable",
+          "declaration": "interface DaemonManifestEntry {\n    readonly name: string;\n    readonly filePath: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DaemonNode": {
+          "tier": "stable",
+          "declaration": "interface DaemonNode {\n    readonly name: string;\n    readonly filePath: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DaemonOptions": {
+          "tier": "stable",
+          "declaration": "interface DaemonOptions {\n    start: DaemonStart;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/logger-<hash>.d.ts#LoopZeroLogger",
+            "dist/server/daemon/index.d.ts#DaemonContext",
+            "dist/server/daemon/index.d.ts#DaemonQueue",
+            "dist/server/daemon/index.d.ts#DaemonStart",
+            "dist/server/daemon/index.d.ts#DaemonStop"
+          ],
+          "internals": {
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/logger-<hash>.d.ts#LoopZeroLogger": "interface LoopZeroLogger {\n    debug(msg: string, context?: Record<string, unknown>): void;\n    info(msg: string, context?: Record<string, unknown>): void;\n    warn(msg: string, context?: Record<string, unknown>): void;\n    error(msg: string, context?: Record<string, unknown>): void;\n    child(context: Record<string, unknown>): LoopZeroLogger;\n}",
+            "dist/server/daemon/index.d.ts#DaemonContext": "interface DaemonContext {\n    readonly queue: DaemonQueue;\n    readonly signal: AbortSignal;\n    readonly log: LoopZeroLogger;\n}",
+            "dist/server/daemon/index.d.ts#DaemonQueue": "interface DaemonQueue {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n}",
+            "dist/server/daemon/index.d.ts#DaemonStart": "type DaemonStart = (ctx: DaemonContext) => void | DaemonStop | Promise<void | DaemonStop>;",
+            "dist/server/daemon/index.d.ts#DaemonStop": "type DaemonStop = () => void | Promise<void>;"
+          }
+        },
+        "DaemonQueue": {
+          "tier": "stable",
+          "declaration": "interface DaemonQueue {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry"
+          ],
+          "internals": {
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}"
+          }
+        },
+        "DaemonRunner": {
+          "tier": "stable",
+          "declaration": "interface DaemonRunner {\n    start(): void;\n    stop(): Promise<void>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DaemonRunnerOptions": {
+          "tier": "stable",
+          "declaration": "interface DaemonRunnerOptions {\n    readonly stopTimeoutMs?: number;\n    readonly logger?: LoopZeroLogger;\n    readonly timers?: DaemonTimers;\n    readonly backend?: JobBackend;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-backend-<hash>.d.ts#JobBackend",
+            "dist/job-backend-<hash>.d.ts#JobDeferInput",
+            "dist/job-backend-<hash>.d.ts#JobEnqueueInput",
+            "dist/job-backend-<hash>.d.ts#JobLease",
+            "dist/job-backend-<hash>.d.ts#JobLeaseFence",
+            "dist/job-backend-<hash>.d.ts#JobNackOptions",
+            "dist/job-backend-<hash>.d.ts#JobRescheduleInput",
+            "dist/job-backend-<hash>.d.ts#JobSelector",
+            "dist/logger-<hash>.d.ts#LoopZeroLogger",
+            "dist/server/daemon/index.d.ts#DaemonTimers",
+            "dist/storage-types-<hash>.d.ts#PoolLike"
+          ],
+          "internals": {
+            "dist/job-backend-<hash>.d.ts#JobBackend": "interface JobBackend {\n    readonly name: string;\n    enqueue(input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    dequeue(opts: {\n        batchSize?: number;\n        lockSeconds?: number;\n    }): Promise<JobLease[]>;\n    ack(jobId: string, fence?: JobLeaseFence): Promise<void>;\n    nack(jobId: string, opts: JobNackOptions): Promise<void>;\n    extendLease?(jobId: string, opts: {\n        leaseToken: string;\n        lockSeconds: number;\n    }): Promise<Date>;\n    enqueueInTransaction?(client: PoolLike, input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction?(client: PoolLike, input: {\n        name: string;\n        idempotencyKey: string;\n    }): Promise<boolean>;\n    defer?(client: PoolLike, input: JobDeferInput): Promise<string[]>;\n    restore?(client: PoolLike, input: JobSelector): Promise<string[]>;\n    reschedule?(client: PoolLike, jobId: string, input: JobRescheduleInput): Promise<boolean>;\n    ping?(): Promise<void>;\n    migrate?(): Promise<void>;\n    idempotency?(key: string, ttlSeconds: number, name?: string): Promise<{\n        jobId: string;\n    } | null>;\n}",
+            "dist/job-backend-<hash>.d.ts#JobDeferInput": "interface JobDeferInput extends JobSelector {\n    until: Date | 'infinity';\n}",
+            "dist/job-backend-<hash>.d.ts#JobEnqueueInput": "interface JobEnqueueInput {\n    name: string;\n    input: unknown;\n    idempotencyKey?: string;\n    delaySeconds?: number;\n    traceparent?: string;\n    maxAttempts?: number;\n}",
+            "dist/job-backend-<hash>.d.ts#JobLease": "interface JobLease {\n    readonly jobId: string;\n    readonly name: string;\n    readonly input: unknown;\n    readonly attempts: number;\n    readonly maxAttempts: number;\n    readonly traceparent?: string;\n    readonly lockExpiresAt: Date;\n    readonly leaseToken?: string;\n}",
+            "dist/job-backend-<hash>.d.ts#JobLeaseFence": "interface JobLeaseFence {\n    leaseToken?: string;\n}",
+            "dist/job-backend-<hash>.d.ts#JobNackOptions": "interface JobNackOptions extends JobLeaseFence {\n    error: string;\n    nonRetryable?: boolean;\n    maxAttempts?: number;\n}",
+            "dist/job-backend-<hash>.d.ts#JobRescheduleInput": "interface JobRescheduleInput {\n    availableAt?: Date;\n    ahead?: JobSelector;\n}",
+            "dist/job-backend-<hash>.d.ts#JobSelector": "interface JobSelector {\n    name: string;\n    where?: Record<string, readonly (string | number | boolean)[]>;\n}",
+            "dist/logger-<hash>.d.ts#LoopZeroLogger": "interface LoopZeroLogger {\n    debug(msg: string, context?: Record<string, unknown>): void;\n    info(msg: string, context?: Record<string, unknown>): void;\n    warn(msg: string, context?: Record<string, unknown>): void;\n    error(msg: string, context?: Record<string, unknown>): void;\n    child(context: Record<string, unknown>): LoopZeroLogger;\n}",
+            "dist/server/daemon/index.d.ts#DaemonTimers": "interface DaemonTimers {\n    setTimeout(callback: () => void, ms: number): ReturnType<typeof setTimeout>;\n    clearTimeout(handle: ReturnType<typeof setTimeout>): void;\n}",
+            "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
+          }
+        },
+        "DaemonStart": {
+          "tier": "stable",
+          "declaration": "type DaemonStart = (ctx: DaemonContext) => void | DaemonStop | Promise<void | DaemonStop>;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/logger-<hash>.d.ts#LoopZeroLogger",
+            "dist/server/daemon/index.d.ts#DaemonContext",
+            "dist/server/daemon/index.d.ts#DaemonQueue",
+            "dist/server/daemon/index.d.ts#DaemonStop"
+          ],
+          "internals": {
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/logger-<hash>.d.ts#LoopZeroLogger": "interface LoopZeroLogger {\n    debug(msg: string, context?: Record<string, unknown>): void;\n    info(msg: string, context?: Record<string, unknown>): void;\n    warn(msg: string, context?: Record<string, unknown>): void;\n    error(msg: string, context?: Record<string, unknown>): void;\n    child(context: Record<string, unknown>): LoopZeroLogger;\n}",
+            "dist/server/daemon/index.d.ts#DaemonContext": "interface DaemonContext {\n    readonly queue: DaemonQueue;\n    readonly signal: AbortSignal;\n    readonly log: LoopZeroLogger;\n}",
+            "dist/server/daemon/index.d.ts#DaemonQueue": "interface DaemonQueue {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n}",
+            "dist/server/daemon/index.d.ts#DaemonStop": "type DaemonStop = () => void | Promise<void>;"
+          }
+        },
+        "DaemonStop": {
+          "tier": "stable",
+          "declaration": "type DaemonStop = () => void | Promise<void>;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DaemonTimers": {
+          "tier": "stable",
+          "declaration": "interface DaemonTimers {\n    setTimeout(callback: () => void, ms: number): ReturnType<typeof setTimeout>;\n    clearTimeout(handle: ReturnType<typeof setTimeout>): void;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DuplicateDaemonNameError": {
+          "tier": "stable",
+          "declaration": "declare class DuplicateDaemonNameError extends Error {\n    readonly daemonName: string;\n    readonly filePaths: readonly string[];\n    readonly code = \"DUPLICATE_DAEMON_NAME\";\n    constructor(daemonName: string, filePaths: readonly string[]);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "JobsBackendNotConfiguredError": {
+          "tier": "stable",
+          "declaration": "declare class JobsBackendNotConfiguredError extends Error {\n    readonly jobName: string;\n    readonly code = \"JOBS_BACKEND_NOT_CONFIGURED\";\n    constructor(jobName: string);\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "buildDaemonManifest": {
+          "tier": "stable",
+          "declaration": "declare function buildDaemonManifest(nodes: readonly DaemonNode[], projectRoot?: string): DaemonManifest;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/server/daemon/index.d.ts#DAEMON_MANIFEST_SCHEMA_VERSION",
+            "dist/server/daemon/index.d.ts#DaemonManifest",
+            "dist/server/daemon/index.d.ts#DaemonManifestEntry",
+            "dist/server/daemon/index.d.ts#DaemonNode"
+          ],
+          "internals": {
+            "dist/server/daemon/index.d.ts#DAEMON_MANIFEST_SCHEMA_VERSION": "DAEMON_MANIFEST_SCHEMA_VERSION: 1",
+            "dist/server/daemon/index.d.ts#DaemonManifest": "interface DaemonManifest {\n    readonly schemaVersion: typeof DAEMON_MANIFEST_SCHEMA_VERSION;\n    readonly generatedAt: string;\n    readonly daemons: readonly DaemonManifestEntry[];\n}",
+            "dist/server/daemon/index.d.ts#DaemonManifestEntry": "interface DaemonManifestEntry {\n    readonly name: string;\n    readonly filePath: string;\n}",
+            "dist/server/daemon/index.d.ts#DaemonNode": "interface DaemonNode {\n    readonly name: string;\n    readonly filePath: string;\n}"
+          }
+        },
+        "createDaemonQueue": {
+          "tier": "stable",
+          "declaration": "declare function createDaemonQueue(backend: JobBackend | undefined): DaemonQueue;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-backend-<hash>.d.ts#JobBackend",
+            "dist/job-backend-<hash>.d.ts#JobDeferInput",
+            "dist/job-backend-<hash>.d.ts#JobEnqueueInput",
+            "dist/job-backend-<hash>.d.ts#JobLease",
+            "dist/job-backend-<hash>.d.ts#JobLeaseFence",
+            "dist/job-backend-<hash>.d.ts#JobNackOptions",
+            "dist/job-backend-<hash>.d.ts#JobRescheduleInput",
+            "dist/job-backend-<hash>.d.ts#JobSelector",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/server/daemon/index.d.ts#DaemonQueue",
+            "dist/storage-types-<hash>.d.ts#PoolLike"
+          ],
+          "internals": {
+            "dist/job-backend-<hash>.d.ts#JobBackend": "interface JobBackend {\n    readonly name: string;\n    enqueue(input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    dequeue(opts: {\n        batchSize?: number;\n        lockSeconds?: number;\n    }): Promise<JobLease[]>;\n    ack(jobId: string, fence?: JobLeaseFence): Promise<void>;\n    nack(jobId: string, opts: JobNackOptions): Promise<void>;\n    extendLease?(jobId: string, opts: {\n        leaseToken: string;\n        lockSeconds: number;\n    }): Promise<Date>;\n    enqueueInTransaction?(client: PoolLike, input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction?(client: PoolLike, input: {\n        name: string;\n        idempotencyKey: string;\n    }): Promise<boolean>;\n    defer?(client: PoolLike, input: JobDeferInput): Promise<string[]>;\n    restore?(client: PoolLike, input: JobSelector): Promise<string[]>;\n    reschedule?(client: PoolLike, jobId: string, input: JobRescheduleInput): Promise<boolean>;\n    ping?(): Promise<void>;\n    migrate?(): Promise<void>;\n    idempotency?(key: string, ttlSeconds: number, name?: string): Promise<{\n        jobId: string;\n    } | null>;\n}",
+            "dist/job-backend-<hash>.d.ts#JobDeferInput": "interface JobDeferInput extends JobSelector {\n    until: Date | 'infinity';\n}",
+            "dist/job-backend-<hash>.d.ts#JobEnqueueInput": "interface JobEnqueueInput {\n    name: string;\n    input: unknown;\n    idempotencyKey?: string;\n    delaySeconds?: number;\n    traceparent?: string;\n    maxAttempts?: number;\n}",
+            "dist/job-backend-<hash>.d.ts#JobLease": "interface JobLease {\n    readonly jobId: string;\n    readonly name: string;\n    readonly input: unknown;\n    readonly attempts: number;\n    readonly maxAttempts: number;\n    readonly traceparent?: string;\n    readonly lockExpiresAt: Date;\n    readonly leaseToken?: string;\n}",
+            "dist/job-backend-<hash>.d.ts#JobLeaseFence": "interface JobLeaseFence {\n    leaseToken?: string;\n}",
+            "dist/job-backend-<hash>.d.ts#JobNackOptions": "interface JobNackOptions extends JobLeaseFence {\n    error: string;\n    nonRetryable?: boolean;\n    maxAttempts?: number;\n}",
+            "dist/job-backend-<hash>.d.ts#JobRescheduleInput": "interface JobRescheduleInput {\n    availableAt?: Date;\n    ahead?: JobSelector;\n}",
+            "dist/job-backend-<hash>.d.ts#JobSelector": "interface JobSelector {\n    name: string;\n    where?: Record<string, readonly (string | number | boolean)[]>;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/server/daemon/index.d.ts#DaemonQueue": "interface DaemonQueue {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n}",
+            "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
+          }
+        },
+        "createDaemonRunner": {
+          "tier": "stable",
+          "declaration": "declare function createDaemonRunner(definitions: readonly DaemonDefinition[], options?: DaemonRunnerOptions): DaemonRunner;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-backend-<hash>.d.ts#JobBackend",
+            "dist/job-backend-<hash>.d.ts#JobDeferInput",
+            "dist/job-backend-<hash>.d.ts#JobEnqueueInput",
+            "dist/job-backend-<hash>.d.ts#JobLease",
+            "dist/job-backend-<hash>.d.ts#JobLeaseFence",
+            "dist/job-backend-<hash>.d.ts#JobNackOptions",
+            "dist/job-backend-<hash>.d.ts#JobRescheduleInput",
+            "dist/job-backend-<hash>.d.ts#JobSelector",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/logger-<hash>.d.ts#LoopZeroLogger",
+            "dist/server/daemon/index.d.ts#DaemonContext",
+            "dist/server/daemon/index.d.ts#DaemonDefinition",
+            "dist/server/daemon/index.d.ts#DaemonQueue",
+            "dist/server/daemon/index.d.ts#DaemonRunner",
+            "dist/server/daemon/index.d.ts#DaemonRunnerOptions",
+            "dist/server/daemon/index.d.ts#DaemonStart",
+            "dist/server/daemon/index.d.ts#DaemonStop",
+            "dist/server/daemon/index.d.ts#DaemonTimers",
+            "dist/storage-types-<hash>.d.ts#PoolLike"
+          ],
+          "internals": {
+            "dist/job-backend-<hash>.d.ts#JobBackend": "interface JobBackend {\n    readonly name: string;\n    enqueue(input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    dequeue(opts: {\n        batchSize?: number;\n        lockSeconds?: number;\n    }): Promise<JobLease[]>;\n    ack(jobId: string, fence?: JobLeaseFence): Promise<void>;\n    nack(jobId: string, opts: JobNackOptions): Promise<void>;\n    extendLease?(jobId: string, opts: {\n        leaseToken: string;\n        lockSeconds: number;\n    }): Promise<Date>;\n    enqueueInTransaction?(client: PoolLike, input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction?(client: PoolLike, input: {\n        name: string;\n        idempotencyKey: string;\n    }): Promise<boolean>;\n    defer?(client: PoolLike, input: JobDeferInput): Promise<string[]>;\n    restore?(client: PoolLike, input: JobSelector): Promise<string[]>;\n    reschedule?(client: PoolLike, jobId: string, input: JobRescheduleInput): Promise<boolean>;\n    ping?(): Promise<void>;\n    migrate?(): Promise<void>;\n    idempotency?(key: string, ttlSeconds: number, name?: string): Promise<{\n        jobId: string;\n    } | null>;\n}",
+            "dist/job-backend-<hash>.d.ts#JobDeferInput": "interface JobDeferInput extends JobSelector {\n    until: Date | 'infinity';\n}",
+            "dist/job-backend-<hash>.d.ts#JobEnqueueInput": "interface JobEnqueueInput {\n    name: string;\n    input: unknown;\n    idempotencyKey?: string;\n    delaySeconds?: number;\n    traceparent?: string;\n    maxAttempts?: number;\n}",
+            "dist/job-backend-<hash>.d.ts#JobLease": "interface JobLease {\n    readonly jobId: string;\n    readonly name: string;\n    readonly input: unknown;\n    readonly attempts: number;\n    readonly maxAttempts: number;\n    readonly traceparent?: string;\n    readonly lockExpiresAt: Date;\n    readonly leaseToken?: string;\n}",
+            "dist/job-backend-<hash>.d.ts#JobLeaseFence": "interface JobLeaseFence {\n    leaseToken?: string;\n}",
+            "dist/job-backend-<hash>.d.ts#JobNackOptions": "interface JobNackOptions extends JobLeaseFence {\n    error: string;\n    nonRetryable?: boolean;\n    maxAttempts?: number;\n}",
+            "dist/job-backend-<hash>.d.ts#JobRescheduleInput": "interface JobRescheduleInput {\n    availableAt?: Date;\n    ahead?: JobSelector;\n}",
+            "dist/job-backend-<hash>.d.ts#JobSelector": "interface JobSelector {\n    name: string;\n    where?: Record<string, readonly (string | number | boolean)[]>;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/logger-<hash>.d.ts#LoopZeroLogger": "interface LoopZeroLogger {\n    debug(msg: string, context?: Record<string, unknown>): void;\n    info(msg: string, context?: Record<string, unknown>): void;\n    warn(msg: string, context?: Record<string, unknown>): void;\n    error(msg: string, context?: Record<string, unknown>): void;\n    child(context: Record<string, unknown>): LoopZeroLogger;\n}",
+            "dist/server/daemon/index.d.ts#DaemonContext": "interface DaemonContext {\n    readonly queue: DaemonQueue;\n    readonly signal: AbortSignal;\n    readonly log: LoopZeroLogger;\n}",
+            "dist/server/daemon/index.d.ts#DaemonDefinition": "interface DaemonDefinition {\n    readonly name: string;\n    readonly start: DaemonStart;\n}",
+            "dist/server/daemon/index.d.ts#DaemonQueue": "interface DaemonQueue {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n}",
+            "dist/server/daemon/index.d.ts#DaemonRunner": "interface DaemonRunner {\n    start(): void;\n    stop(): Promise<void>;\n}",
+            "dist/server/daemon/index.d.ts#DaemonRunnerOptions": "interface DaemonRunnerOptions {\n    readonly stopTimeoutMs?: number;\n    readonly logger?: LoopZeroLogger;\n    readonly timers?: DaemonTimers;\n    readonly backend?: JobBackend;\n}",
+            "dist/server/daemon/index.d.ts#DaemonStart": "type DaemonStart = (ctx: DaemonContext) => void | DaemonStop | Promise<void | DaemonStop>;",
+            "dist/server/daemon/index.d.ts#DaemonStop": "type DaemonStop = () => void | Promise<void>;",
+            "dist/server/daemon/index.d.ts#DaemonTimers": "interface DaemonTimers {\n    setTimeout(callback: () => void, ms: number): ReturnType<typeof setTimeout>;\n    clearTimeout(handle: ReturnType<typeof setTimeout>): void;\n}",
+            "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
+          }
+        },
+        "defineDaemon": {
+          "tier": "stable",
+          "declaration": "declare function defineDaemon(name: string, options: DaemonOptions): DaemonDefinition;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/logger-<hash>.d.ts#LoopZeroLogger",
+            "dist/server/daemon/index.d.ts#DaemonContext",
+            "dist/server/daemon/index.d.ts#DaemonDefinition",
+            "dist/server/daemon/index.d.ts#DaemonOptions",
+            "dist/server/daemon/index.d.ts#DaemonQueue",
+            "dist/server/daemon/index.d.ts#DaemonStart",
+            "dist/server/daemon/index.d.ts#DaemonStop"
+          ],
+          "internals": {
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/logger-<hash>.d.ts#LoopZeroLogger": "interface LoopZeroLogger {\n    debug(msg: string, context?: Record<string, unknown>): void;\n    info(msg: string, context?: Record<string, unknown>): void;\n    warn(msg: string, context?: Record<string, unknown>): void;\n    error(msg: string, context?: Record<string, unknown>): void;\n    child(context: Record<string, unknown>): LoopZeroLogger;\n}",
+            "dist/server/daemon/index.d.ts#DaemonContext": "interface DaemonContext {\n    readonly queue: DaemonQueue;\n    readonly signal: AbortSignal;\n    readonly log: LoopZeroLogger;\n}",
+            "dist/server/daemon/index.d.ts#DaemonDefinition": "interface DaemonDefinition {\n    readonly name: string;\n    readonly start: DaemonStart;\n}",
+            "dist/server/daemon/index.d.ts#DaemonOptions": "interface DaemonOptions {\n    start: DaemonStart;\n}",
+            "dist/server/daemon/index.d.ts#DaemonQueue": "interface DaemonQueue {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n}",
+            "dist/server/daemon/index.d.ts#DaemonStart": "type DaemonStart = (ctx: DaemonContext) => void | DaemonStop | Promise<void | DaemonStop>;",
+            "dist/server/daemon/index.d.ts#DaemonStop": "type DaemonStop = () => void | Promise<void>;"
+          }
+        },
+        "listDaemonFiles": {
+          "tier": "stable",
+          "declaration": "declare function listDaemonFiles(daemonsDir: string): string[];",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "scanDaemons": {
+          "tier": "stable",
+          "declaration": "declare function scanDaemons(daemonsDir: string): Promise<DaemonNode[]>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": ["dist/server/daemon/index.d.ts#DaemonNode"],
+          "internals": {
+            "dist/server/daemon/index.d.ts#DaemonNode": "interface DaemonNode {\n    readonly name: string;\n    readonly filePath: string;\n}"
+          }
+        },
+        "writeDaemonManifest": {
+          "tier": "stable",
+          "declaration": "declare function writeDaemonManifest(path: string, input: readonly DaemonNode[] | DaemonManifest, projectRoot?: string): void;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/server/daemon/index.d.ts#DAEMON_MANIFEST_SCHEMA_VERSION",
+            "dist/server/daemon/index.d.ts#DaemonManifest",
+            "dist/server/daemon/index.d.ts#DaemonManifestEntry",
+            "dist/server/daemon/index.d.ts#DaemonNode"
+          ],
+          "internals": {
+            "dist/server/daemon/index.d.ts#DAEMON_MANIFEST_SCHEMA_VERSION": "DAEMON_MANIFEST_SCHEMA_VERSION: 1",
+            "dist/server/daemon/index.d.ts#DaemonManifest": "interface DaemonManifest {\n    readonly schemaVersion: typeof DAEMON_MANIFEST_SCHEMA_VERSION;\n    readonly generatedAt: string;\n    readonly daemons: readonly DaemonManifestEntry[];\n}",
+            "dist/server/daemon/index.d.ts#DaemonManifestEntry": "interface DaemonManifestEntry {\n    readonly name: string;\n    readonly filePath: string;\n}",
+            "dist/server/daemon/index.d.ts#DaemonNode": "interface DaemonNode {\n    readonly name: string;\n    readonly filePath: string;\n}"
           }
         }
       }
@@ -13826,15 +14208,15 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry",
-            "dist/cron-lock-<hash>.d.ts#QueueClient",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
-            "dist/cron-lock-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
           }
         },
@@ -13854,17 +14236,17 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions",
-            "dist/cron-lock-<hash>.d.ts#JobContext",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry",
-            "dist/cron-lock-<hash>.d.ts#QueueClient",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobContext",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobContext": "interface JobContext<TInput = unknown> {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly input: TInput;\n    readonly signal: AbortSignal;\n    readonly attempt: number;\n    extendLease(seconds?: number): Promise<void>;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
-            "dist/cron-lock-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobContext": "interface JobContext<TInput = unknown> {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly input: TInput;\n    readonly signal: AbortSignal;\n    readonly attempt: number;\n    extendLease(seconds?: number): Promise<void>;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
           }
         },
@@ -13954,17 +14336,17 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions",
-            "dist/cron-lock-<hash>.d.ts#JobContext",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry",
-            "dist/cron-lock-<hash>.d.ts#QueueClient",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobContext",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobContext": "interface JobContext<TInput = unknown> {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly input: TInput;\n    readonly signal: AbortSignal;\n    readonly attempt: number;\n    extendLease(seconds?: number): Promise<void>;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
-            "dist/cron-lock-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobContext": "interface JobContext<TInput = unknown> {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly input: TInput;\n    readonly signal: AbortSignal;\n    readonly attempt: number;\n    extendLease(seconds?: number): Promise<void>;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
           }
         },
@@ -14126,13 +14508,13 @@
           "runtime": false,
           "deprecatedSince": null,
           "references": [
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
           }
         },
@@ -14176,9 +14558,6 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry",
-            "dist/cron-lock-<hash>.d.ts#QueueClient",
             "dist/job-backend-<hash>.d.ts#JobBackend",
             "dist/job-backend-<hash>.d.ts#JobDeferInput",
             "dist/job-backend-<hash>.d.ts#JobEnqueueInput",
@@ -14187,14 +14566,14 @@
             "dist/job-backend-<hash>.d.ts#JobNackOptions",
             "dist/job-backend-<hash>.d.ts#JobRescheduleInput",
             "dist/job-backend-<hash>.d.ts#JobSelector",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
             "dist/server/jobs/index.d.ts#CreateQueueClientOptions",
             "dist/server/jobs/index.d.ts#HandlerQueue",
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
-            "dist/cron-lock-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/job-backend-<hash>.d.ts#JobBackend": "interface JobBackend {\n    readonly name: string;\n    enqueue(input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    dequeue(opts: {\n        batchSize?: number;\n        lockSeconds?: number;\n    }): Promise<JobLease[]>;\n    ack(jobId: string, fence?: JobLeaseFence): Promise<void>;\n    nack(jobId: string, opts: JobNackOptions): Promise<void>;\n    extendLease?(jobId: string, opts: {\n        leaseToken: string;\n        lockSeconds: number;\n    }): Promise<Date>;\n    enqueueInTransaction?(client: PoolLike, input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction?(client: PoolLike, input: {\n        name: string;\n        idempotencyKey: string;\n    }): Promise<boolean>;\n    defer?(client: PoolLike, input: JobDeferInput): Promise<string[]>;\n    restore?(client: PoolLike, input: JobSelector): Promise<string[]>;\n    reschedule?(client: PoolLike, jobId: string, input: JobRescheduleInput): Promise<boolean>;\n    ping?(): Promise<void>;\n    migrate?(): Promise<void>;\n    idempotency?(key: string, ttlSeconds: number, name?: string): Promise<{\n        jobId: string;\n    } | null>;\n}",
             "dist/job-backend-<hash>.d.ts#JobDeferInput": "interface JobDeferInput extends JobSelector {\n    until: Date | 'infinity';\n}",
             "dist/job-backend-<hash>.d.ts#JobEnqueueInput": "interface JobEnqueueInput {\n    name: string;\n    input: unknown;\n    idempotencyKey?: string;\n    delaySeconds?: number;\n    traceparent?: string;\n    maxAttempts?: number;\n}",
@@ -14203,6 +14582,9 @@
             "dist/job-backend-<hash>.d.ts#JobNackOptions": "interface JobNackOptions extends JobLeaseFence {\n    error: string;\n    nonRetryable?: boolean;\n    maxAttempts?: number;\n}",
             "dist/job-backend-<hash>.d.ts#JobRescheduleInput": "interface JobRescheduleInput {\n    availableAt?: Date;\n    ahead?: JobSelector;\n}",
             "dist/job-backend-<hash>.d.ts#JobSelector": "interface JobSelector {\n    name: string;\n    where?: Record<string, readonly (string | number | boolean)[]>;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/server/jobs/index.d.ts#CreateQueueClientOptions": "interface CreateQueueClientOptions {\n    traceparent?: string;\n}",
             "dist/server/jobs/index.d.ts#HandlerQueue": "interface HandlerQueue {\n    readonly queue: QueueClient;\n    flush(): Promise<void>;\n    discard(): void;\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
@@ -14214,11 +14596,6 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions",
-            "dist/cron-lock-<hash>.d.ts#JobContext",
-            "dist/cron-lock-<hash>.d.ts#JobDefinition",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry",
-            "dist/cron-lock-<hash>.d.ts#QueueClient",
             "dist/job-backend-<hash>.d.ts#JobBackend",
             "dist/job-backend-<hash>.d.ts#JobDeferInput",
             "dist/job-backend-<hash>.d.ts#JobEnqueueInput",
@@ -14227,15 +14604,15 @@
             "dist/job-backend-<hash>.d.ts#JobNackOptions",
             "dist/job-backend-<hash>.d.ts#JobRescheduleInput",
             "dist/job-backend-<hash>.d.ts#JobSelector",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobContext",
+            "dist/job-types-<hash>.d.ts#JobDefinition",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
             "dist/server/jobs/index.d.ts#JobRunner",
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobContext": "interface JobContext<TInput = unknown> {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly input: TInput;\n    readonly signal: AbortSignal;\n    readonly attempt: number;\n    extendLease(seconds?: number): Promise<void>;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobDefinition": "interface JobDefinition<TInput = unknown> {\n    readonly name: string;\n    readonly maxAttempts: number;\n    readonly hasInputSchema: boolean;\n    readonly handler: (ctx: JobContext<TInput>) => Promise<void> | void;\n    readonly inputSchema?: {\n        parse: (value: unknown) => TInput;\n    };\n}",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
-            "dist/cron-lock-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/job-backend-<hash>.d.ts#JobBackend": "interface JobBackend {\n    readonly name: string;\n    enqueue(input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    dequeue(opts: {\n        batchSize?: number;\n        lockSeconds?: number;\n    }): Promise<JobLease[]>;\n    ack(jobId: string, fence?: JobLeaseFence): Promise<void>;\n    nack(jobId: string, opts: JobNackOptions): Promise<void>;\n    extendLease?(jobId: string, opts: {\n        leaseToken: string;\n        lockSeconds: number;\n    }): Promise<Date>;\n    enqueueInTransaction?(client: PoolLike, input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction?(client: PoolLike, input: {\n        name: string;\n        idempotencyKey: string;\n    }): Promise<boolean>;\n    defer?(client: PoolLike, input: JobDeferInput): Promise<string[]>;\n    restore?(client: PoolLike, input: JobSelector): Promise<string[]>;\n    reschedule?(client: PoolLike, jobId: string, input: JobRescheduleInput): Promise<boolean>;\n    ping?(): Promise<void>;\n    migrate?(): Promise<void>;\n    idempotency?(key: string, ttlSeconds: number, name?: string): Promise<{\n        jobId: string;\n    } | null>;\n}",
             "dist/job-backend-<hash>.d.ts#JobDeferInput": "interface JobDeferInput extends JobSelector {\n    until: Date | 'infinity';\n}",
             "dist/job-backend-<hash>.d.ts#JobEnqueueInput": "interface JobEnqueueInput {\n    name: string;\n    input: unknown;\n    idempotencyKey?: string;\n    delaySeconds?: number;\n    traceparent?: string;\n    maxAttempts?: number;\n}",
@@ -14244,6 +14621,11 @@
             "dist/job-backend-<hash>.d.ts#JobNackOptions": "interface JobNackOptions extends JobLeaseFence {\n    error: string;\n    nonRetryable?: boolean;\n    maxAttempts?: number;\n}",
             "dist/job-backend-<hash>.d.ts#JobRescheduleInput": "interface JobRescheduleInput {\n    availableAt?: Date;\n    ahead?: JobSelector;\n}",
             "dist/job-backend-<hash>.d.ts#JobSelector": "interface JobSelector {\n    name: string;\n    where?: Record<string, readonly (string | number | boolean)[]>;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobContext": "interface JobContext<TInput = unknown> {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly input: TInput;\n    readonly signal: AbortSignal;\n    readonly attempt: number;\n    extendLease(seconds?: number): Promise<void>;\n}",
+            "dist/job-types-<hash>.d.ts#JobDefinition": "interface JobDefinition<TInput = unknown> {\n    readonly name: string;\n    readonly maxAttempts: number;\n    readonly hasInputSchema: boolean;\n    readonly handler: (ctx: JobContext<TInput>) => Promise<void> | void;\n    readonly inputSchema?: {\n        parse: (value: unknown) => TInput;\n    };\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/server/jobs/index.d.ts#JobRunner": "interface JobRunner {\n    tick(opts?: {\n        batchSize?: number;\n        lockSeconds?: number;\n    }): Promise<number>;\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
           }
@@ -14314,9 +14696,6 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry",
-            "dist/cron-lock-<hash>.d.ts#QueueClient",
             "dist/job-backend-<hash>.d.ts#JobBackend",
             "dist/job-backend-<hash>.d.ts#JobDeferInput",
             "dist/job-backend-<hash>.d.ts#JobEnqueueInput",
@@ -14325,15 +14704,15 @@
             "dist/job-backend-<hash>.d.ts#JobNackOptions",
             "dist/job-backend-<hash>.d.ts#JobRescheduleInput",
             "dist/job-backend-<hash>.d.ts#JobSelector",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
             "dist/server/jobs/index.d.ts#CreateQueueClientOptions",
             "dist/server/jobs/index.d.ts#Outbox",
             "dist/server/jobs/index.d.ts#OutboxFlushOptions",
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
-            "dist/cron-lock-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/job-backend-<hash>.d.ts#JobBackend": "interface JobBackend {\n    readonly name: string;\n    enqueue(input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    dequeue(opts: {\n        batchSize?: number;\n        lockSeconds?: number;\n    }): Promise<JobLease[]>;\n    ack(jobId: string, fence?: JobLeaseFence): Promise<void>;\n    nack(jobId: string, opts: JobNackOptions): Promise<void>;\n    extendLease?(jobId: string, opts: {\n        leaseToken: string;\n        lockSeconds: number;\n    }): Promise<Date>;\n    enqueueInTransaction?(client: PoolLike, input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction?(client: PoolLike, input: {\n        name: string;\n        idempotencyKey: string;\n    }): Promise<boolean>;\n    defer?(client: PoolLike, input: JobDeferInput): Promise<string[]>;\n    restore?(client: PoolLike, input: JobSelector): Promise<string[]>;\n    reschedule?(client: PoolLike, jobId: string, input: JobRescheduleInput): Promise<boolean>;\n    ping?(): Promise<void>;\n    migrate?(): Promise<void>;\n    idempotency?(key: string, ttlSeconds: number, name?: string): Promise<{\n        jobId: string;\n    } | null>;\n}",
             "dist/job-backend-<hash>.d.ts#JobDeferInput": "interface JobDeferInput extends JobSelector {\n    until: Date | 'infinity';\n}",
             "dist/job-backend-<hash>.d.ts#JobEnqueueInput": "interface JobEnqueueInput {\n    name: string;\n    input: unknown;\n    idempotencyKey?: string;\n    delaySeconds?: number;\n    traceparent?: string;\n    maxAttempts?: number;\n}",
@@ -14342,6 +14721,9 @@
             "dist/job-backend-<hash>.d.ts#JobNackOptions": "interface JobNackOptions extends JobLeaseFence {\n    error: string;\n    nonRetryable?: boolean;\n    maxAttempts?: number;\n}",
             "dist/job-backend-<hash>.d.ts#JobRescheduleInput": "interface JobRescheduleInput {\n    availableAt?: Date;\n    ahead?: JobSelector;\n}",
             "dist/job-backend-<hash>.d.ts#JobSelector": "interface JobSelector {\n    name: string;\n    where?: Record<string, readonly (string | number | boolean)[]>;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/server/jobs/index.d.ts#CreateQueueClientOptions": "interface CreateQueueClientOptions {\n    traceparent?: string;\n}",
             "dist/server/jobs/index.d.ts#Outbox": "interface Outbox {\n    push(entry: JobEnqueueInput): void;\n    drain(): JobEnqueueInput[];\n    discard(): void;\n    size(): number;\n    flush(dispatcher: (entry: JobEnqueueInput) => Promise<unknown>, opts?: OutboxFlushOptions): Promise<void>;\n}",
             "dist/server/jobs/index.d.ts#OutboxFlushOptions": "interface OutboxFlushOptions {\n    onError?: (entryName: string, errorMessage: string) => void;\n}",
@@ -14354,21 +14736,21 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions",
-            "dist/cron-lock-<hash>.d.ts#JobContext",
-            "dist/cron-lock-<hash>.d.ts#JobDefinition",
-            "dist/cron-lock-<hash>.d.ts#JobOptions",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry",
-            "dist/cron-lock-<hash>.d.ts#QueueClient",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobContext",
+            "dist/job-types-<hash>.d.ts#JobDefinition",
+            "dist/job-types-<hash>.d.ts#JobOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobContext": "interface JobContext<TInput = unknown> {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly input: TInput;\n    readonly signal: AbortSignal;\n    readonly attempt: number;\n    extendLease(seconds?: number): Promise<void>;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobDefinition": "interface JobDefinition<TInput = unknown> {\n    readonly name: string;\n    readonly maxAttempts: number;\n    readonly hasInputSchema: boolean;\n    readonly handler: (ctx: JobContext<TInput>) => Promise<void> | void;\n    readonly inputSchema?: {\n        parse: (value: unknown) => TInput;\n    };\n}",
-            "dist/cron-lock-<hash>.d.ts#JobOptions": "interface JobOptions<TInput = unknown> {\n    input?: {\n        parse: (value: unknown) => TInput;\n    };\n    maxAttempts?: number;\n    handler: (ctx: JobContext<TInput>) => Promise<void> | void;\n}",
-            "dist/cron-lock-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
-            "dist/cron-lock-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#JobContext": "interface JobContext<TInput = unknown> {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly input: TInput;\n    readonly signal: AbortSignal;\n    readonly attempt: number;\n    extendLease(seconds?: number): Promise<void>;\n}",
+            "dist/job-types-<hash>.d.ts#JobDefinition": "interface JobDefinition<TInput = unknown> {\n    readonly name: string;\n    readonly maxAttempts: number;\n    readonly hasInputSchema: boolean;\n    readonly handler: (ctx: JobContext<TInput>) => Promise<void> | void;\n    readonly inputSchema?: {\n        parse: (value: unknown) => TInput;\n    };\n}",
+            "dist/job-types-<hash>.d.ts#JobOptions": "interface JobOptions<TInput = unknown> {\n    input?: {\n        parse: (value: unknown) => TInput;\n    };\n    maxAttempts?: number;\n    handler: (ctx: JobContext<TInput>) => Promise<void> | void;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
           }
         },
@@ -14602,14 +14984,14 @@
           "runtime": true,
           "deprecatedSince": null,
           "references": [
-            "dist/server/observability/index.d.ts#LogLevel",
-            "dist/server/observability/index.d.ts#LoopZeroLogger",
-            "dist/server/observability/index.d.ts#StructuredLog"
+            "dist/logger-<hash>.d.ts#LogLevel",
+            "dist/logger-<hash>.d.ts#LoopZeroLogger",
+            "dist/logger-<hash>.d.ts#StructuredLog"
           ],
           "internals": {
-            "dist/server/observability/index.d.ts#LogLevel": "type LogLevel = 'debug' | 'info' | 'warn' | 'error' | 'silent';",
-            "dist/server/observability/index.d.ts#LoopZeroLogger": "interface LoopZeroLogger {\n    debug(msg: string, context?: Record<string, unknown>): void;\n    info(msg: string, context?: Record<string, unknown>): void;\n    warn(msg: string, context?: Record<string, unknown>): void;\n    error(msg: string, context?: Record<string, unknown>): void;\n    child(context: Record<string, unknown>): LoopZeroLogger;\n}",
-            "dist/server/observability/index.d.ts#StructuredLog": "interface StructuredLog {\n    level: string;\n    msg: string;\n    timestamp: string;\n    [key: string]: unknown;\n}"
+            "dist/logger-<hash>.d.ts#LogLevel": "type LogLevel = 'debug' | 'info' | 'warn' | 'error' | 'silent';",
+            "dist/logger-<hash>.d.ts#LoopZeroLogger": "interface LoopZeroLogger {\n    debug(msg: string, context?: Record<string, unknown>): void;\n    info(msg: string, context?: Record<string, unknown>): void;\n    warn(msg: string, context?: Record<string, unknown>): void;\n    error(msg: string, context?: Record<string, unknown>): void;\n    child(context: Record<string, unknown>): LoopZeroLogger;\n}",
+            "dist/logger-<hash>.d.ts#StructuredLog": "interface StructuredLog {\n    level: string;\n    msg: string;\n    timestamp: string;\n    [key: string]: unknown;\n}"
           }
         },
         "createNoOpLogger": {

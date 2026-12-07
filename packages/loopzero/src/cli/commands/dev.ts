@@ -10,6 +10,8 @@ import { validateProjectStructure } from '../../config/validate-structure.js'
 import { initCacheEngineFromConfig } from '../../server/cache-bootstrap.js'
 import { createCronScheduler } from '../../server/cron/cron-runtime-node.js'
 import { cronScanDirs, listCronFiles } from '../../server/cron/cron-scan.js'
+import { createDaemonRunner } from '../../server/daemon/daemon-runner.js'
+import { listDaemonFiles } from '../../server/daemon/daemon-scan.js'
 import { jobBackendFromConfig } from '../../server/jobs/job-backend-from-config.js'
 import { listJobFiles } from '../../server/jobs/job-scan.js'
 import { orchestrateDev } from '../../services/index.js'
@@ -19,12 +21,15 @@ import { preflightNodeAndBindings } from '../preflight-node-version.js'
 import { resolveListenPort } from './resolve-listen-port.js'
 import { configureStorageManagerFromConfig } from './start/bootstrap-stages.js'
 import { loadCronModules } from './start/cron-bootstrap.js'
+import { loadDaemonModules } from './start/daemon-bootstrap.js'
 import { loadJobModules, prepareJobBackend, startJobWorker } from './start/job-bootstrap.js'
 
 interface DevOptions {
   port?: number
   /** Schedule the crons in dev (`loopzero dev --crons`). Off by default (getloopscale/loopzero#1017). */
   crons?: boolean
+  /** Run the daemons in dev. On by default; `loopzero dev --no-daemons` turns them off. */
+  daemons?: boolean
 }
 
 /**
@@ -156,6 +161,7 @@ export async function startDevServer(cwd: string, options?: DevOptions): Promise
 
   await startDevJobWorker(server, cwd, config)
   await startDevCrons(server, cwd, config, options?.crons === true)
+  await startDevDaemons(server, cwd, config, options?.daemons !== false)
 
   return server
 }
@@ -210,6 +216,36 @@ async function startDevCrons(
   )
   server.httpServer?.on('close', () => {
     scheduler.stop()
+  })
+}
+
+/**
+ * Daemons in development. Unlike crons they run by default: a bot that does not connect in dev looks
+ * broken, and a daemon is the app's own connection rather than a side effect on a timer. An app whose
+ * bot token is shared with production can still pass `--no-daemons`, since two connections on one
+ * token may both answer. Files load through Vite once at boot, so an edit applies after a restart,
+ * and the daemons stop when the dev server closes.
+ */
+async function startDevDaemons(
+  server: ViteDevServer,
+  cwd: string,
+  config: LoopZeroConfig,
+  run: boolean,
+): Promise<void> {
+  const files = listDaemonFiles(resolve(cwd, config.serverDir, 'daemons'))
+  if (files.length === 0) return
+  if (!run) {
+    console.log(`\n  Daemons: ${String(files.length)} declared, not running in dev (--no-daemons).`)
+    return
+  }
+  const definitions = await loadDaemonModules(files, (filePath) => server.ssrLoadModule(filePath))
+  const runner = createDaemonRunner(definitions, { backend: jobBackendFromConfig(config) })
+  runner.start()
+  console.log(
+    `\n  Daemons: ${String(definitions.length)} running in dev; edits apply after a restart.`,
+  )
+  server.httpServer?.on('close', () => {
+    void runner.stop()
   })
 }
 

@@ -110,7 +110,7 @@ export const GET = route()
 |---|---|
 | `.` | `config()` and the framework entry |
 | `./server` | The authoring builders plus every `server/*` capability re-exported |
-| `./server/{agent,auth,cost,cron,define,http,jobs,observability,plugins,rate-limit,realtime,scan,security,storage,webhook}` | The capabilities on their own doors |
+| `./server/{agent,auth,cost,cron,daemon,define,http,jobs,observability,plugins,rate-limit,realtime,scan,security,storage,webhook}` | The capabilities on their own doors |
 | `./client` | `loopZeroFetch`, `useAgent`, `Link`, `Metadata`, `Image`, the transports |
 | `./client/core` | The framework-agnostic client (no React) |
 | `./react-query` | The TanStack Query adapter over `loopZeroFetch` |
@@ -329,10 +329,52 @@ With no lock, a single process behaves as before, and the boot line says the cro
 every dev boot. It prints how many are declared; `loopzero dev --crons` schedules them. Cron files
 are loaded once at boot, so an edit takes effect after restarting `dev`.
 
+## Daemons
+
+A daemon is a task that stays up as long as the server, such as a bot holding a WebSocket to its
+platform. It is a file under `<serverDir>/daemons/` exporting `defineDaemon(name, { start })` from
+`loopzero/server/daemon`:
+
+```typescript
+import { defineDaemon } from 'loopzero/server/daemon'
+
+export default defineDaemon('discord-bot', {
+  async start({ signal, log, queue }) {
+    const client = new Client({ intents: [GatewayIntentBits.Guilds] })
+    client.on('messageCreate', (message) => {
+      void queue.enqueue('discord-reply', { messageId: message.id }, { idempotencyKey: message.id })
+    })
+    await client.login(process.env.DISCORD_TOKEN)
+    log.info('connected')
+    return () => client.destroy()
+  },
+})
+```
+
+`loopzero build` lists the daemons in `.loopzero/daemons.json`, and `loopzero start` starts each one
+in the same process. `start` should return once the connection is up. If it throws, the error is
+logged with the daemon's name and `start` runs again after 1 second, then 2, 4 and so on up to 60
+seconds, while the server and the other daemons keep running. Once `start` has resolved it is not
+called again, so reconnecting after a later drop is up to the daemon (most client libraries already
+do it).
+
+`ctx.queue.enqueue(name, input, { idempotencyKey })` writes a job to `jobs.backend` at once and
+resolves with its id. There is no outbox to flush, since `start` does not return per event. Without
+`jobs.backend` it rejects with `JobsBackendNotConfiguredError`.
+
+On `SIGTERM`, `start` waits for the job worker first, because a job may still use a daemon's
+connection, then aborts `ctx.signal` and calls the function each `start` returned. The whole stop
+shares the `jobs.worker.shutdownTimeoutMs` budget. Only `loopzero start` runs daemons: a serverless
+target has no process that outlives a request, and `loopzero build` says so.
+
+`loopzero dev` runs daemons by default, loaded through Vite once at boot, so an edit takes effect
+after a restart. `loopzero dev --no-daemons` leaves them off, for example when the bot token is the
+one production uses and both would answer.
+
 ## CLI
 
 ```bash
-loopzero dev | build | start          # build takes --target <adapter>, dev takes --crons
+loopzero dev | build | start          # build takes --target <adapter>, dev takes --crons and --no-daemons
 loopzero generate <type> <name>       # page, route, action, ws, controller, agent, toolbox, …
 loopzero agent <name> [message]       # run an agent in the terminal, approvals included
 loopzero routes | check | doctor | info

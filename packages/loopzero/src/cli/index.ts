@@ -12,6 +12,7 @@ interface CliOptions {
   force?: boolean
   dryRun?: boolean
   crons?: boolean
+  daemons?: boolean
 }
 
 const cli = cac('loopzero')
@@ -20,6 +21,7 @@ cli
   .command('dev', 'Start development server')
   .option('--port <port>', 'Port number')
   .option('--crons', 'Schedule the crons in dev too (off by default)')
+  .option('--no-daemons', 'Do not run the daemons in dev (on by default)')
   .action(async (options: CliOptions) => {
     try {
       await useToolchain()
@@ -27,6 +29,7 @@ cli
       await devCommand({
         port: options.port ? Number(options.port) : undefined,
         crons: options.crons === true,
+        daemons: options.daemons !== false,
       })
     } catch (err) {
       console.error(`\n  ✗ ${err instanceof Error ? err.message : String(err)}\n`)

@@ -60,6 +60,10 @@
       "types": "./dist/server/cron/index.d.ts",
       "import": "./dist/server/cron/index.js"
     },
+    "./server/daemon": {
+      "types": "./dist/server/daemon/index.d.ts",
+      "import": "./dist/server/daemon/index.js"
+    },
     "./server/define": {
       "types": "./dist/server/define/index.d.ts",
       "import": "./dist/server/define/index.js"
