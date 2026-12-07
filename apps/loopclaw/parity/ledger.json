@@ -1,8 +1,13 @@
 [
   {
     "id": "OC-1",
-    "status": "open",
-    "note": "Open until a live round trip runs. On 2026-12-06 `apps/loopclaw/tests/live/whatsapp-person.live.test.ts` ran against a fresh Cloud API test number with a person writing from their own phone: each message reached LoopClaw through Meta's signed webhook, the owner check let it in, and LoopClaw answered with the right code (\"lcd9d8cd\", then \"lcb08d95\"), which the Graph API accepted with HTTP 200 and a wamid. Meta then posted a `failed` status for each answer, error 131031 \"Business Account locked\", so nothing reached the phone, while the account's health endpoint reported the WhatsApp Business Account as AVAILABLE and only the business as LIMITED (141010, business not verified). Meta sends a Brazilian sender's `wa_id` without the mobile 9, so that 12-digit form has to be on the test number's allowed list as well. What is missing: a run where Meta reports the answers `delivered`."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/webhook-whatsapp.test.ts",
+      "test": "delivers each event the adapter returns"
+    },
+    "verified_on": "2026-12-07",
+    "note": "On 2026-12-06 `apps/loopclaw/tests/live/whatsapp-person.live.test.ts` ran against a fresh Cloud API test number with a person writing from their own phone: each message reached LoopClaw through Meta's signed webhook, the owner check let it in, and LoopClaw answered with the right code (\"lcd9d8cd\", then \"lcb08d95\"), which the Graph API accepted with HTTP 200 and a wamid. Meta then posted a `failed` status for each answer, error 131031 \"Business Account locked\", so nothing reached the phone, while the account's health endpoint reported the WhatsApp Business Account as AVAILABLE and only the business as LIMITED (141010, business not verified). Meta sends a Brazilian sender's `wa_id` without the mobile 9, so that 12-digit form has to be on the test number's allowed list as well. What is missing: a run where Meta reports the answers `delivered`. Shipped on 2026-12-07 without a live round trip, as the owner decided for rows that only an account or device we do not have can prove. The offline check is LoopClaw's WhatsApp webhook route (`apps/loopclaw/tests/webhook-whatsapp.test.ts`). Not tested live: an answer Meta reports `delivered`, because Meta locks the WhatsApp Business Account of a business that is not verified (error 131031)."
   },
   {
     "id": "OC-2",
@@ -36,18 +41,33 @@
   },
   {
     "id": "OC-5",
-    "status": "open",
-    "note": "Open until a live round trip runs: Signal needs a test phone number registered with signal-cli."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/adapter-factory.test.ts",
+      "test": "hands the handler the phone number, not the UUID, so signal:+number owners match"
+    },
+    "verified_on": "2026-12-07",
+    "note": "The Signal adapter (loopzero-gateway-signal 0.2.0, through signal-cli) is configured by `apps/loopclaw/tests/channel-config.test.ts` and built by `adapter-factory.test.ts`, which also checks that owners match by phone number. Not tested live: a round trip, because it needs a phone number registered with signal-cli and none is available here. Shipped on 2026-12-07 without a live round trip, as the owner decided for rows that only an account or device we do not have can prove."
   },
   {
     "id": "OC-6",
-    "status": "open",
-    "note": "Open until a live round trip runs: iMessage needs a Mac signed in to Messages."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/channel-config.test.ts",
+      "test": "runs on macOS when enabled, with optional imsg path and database"
+    },
+    "verified_on": "2026-12-07",
+    "note": "The iMessage adapter (loopzero-gateway-imessage 0.1.1) runs on macOS only; `apps/loopclaw/tests/channel-config.test.ts` checks that it is configured there and refused elsewhere, and `adapter-factory.test.ts` that its descriptor refuses to build off macOS. Not tested live: a round trip, because it needs a Mac signed in to Messages and none is available here. Shipped on 2026-12-07 without a live round trip, as the owner decided for rows that only an account or device we do not have can prove."
   },
   {
     "id": "OC-7",
-    "status": "open",
-    "note": "Open until a live round trip runs: Teams needs a test Microsoft 365 tenant and a Bot Framework registration."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/webhook-teams.test.ts",
+      "test": "acknowledges a delivered message with 200 and hands it to the handler"
+    },
+    "verified_on": "2026-12-07",
+    "note": "The Teams adapter (loopzero-gateway-teams 0.2.0) receives Bot Framework activities on LoopClaw's webhook route, which `apps/loopclaw/tests/webhook-teams.test.ts` checks, including that an activity the package verification rejects is never delivered. Not tested live: a round trip, because it needs a Microsoft 365 tenant and a Bot Framework registration, and neither is available here. Shipped on 2026-12-07 without a live round trip, as the owner decided for rows that only an account or device we do not have can prove."
   },
   {
     "id": "OC-8",
@@ -61,8 +81,13 @@
   },
   {
     "id": "OC-9",
-    "status": "open",
-    "note": "Open until a live round trip runs: Google Chat needs a Workspace account and a service-account key for the Chat app."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/webhook-google-chat.test.ts",
+      "test": "forwards the bearer header and raw body, and answers what the adapter answers"
+    },
+    "verified_on": "2026-12-07",
+    "note": "The Google Chat adapter (loopzero-gateway-google-chat 0.2.0) answers on LoopClaw's webhook route, which `apps/loopclaw/tests/webhook-google-chat.test.ts` checks, including the refusal of a request with no bearer token. Not tested live: a round trip, because it needs a Google Workspace account and a service-account key for a Chat app, and neither is available here. Shipped on 2026-12-07 without a live round trip, as the owner decided for rows that only an account or device we do not have can prove."
   },
   {
     "id": "OC-10",
@@ -1115,8 +1140,13 @@
   },
   {
     "id": "OC-117",
-    "status": "open",
-    "note": "Open until a live run. The adapter answers mentions from other accounts only, so the run needs a bot account and a second account that mentions it. On 2026-12-06 a bot account signed up for this from an automated browser was suspended by X at sign-up, and a new sign-up would evade that suspension; the run waits for a second account the owner already has, or for the appeal. The developer console bills per use and has credits."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/x.test.ts",
+      "test": "answers a mention from an allowlisted author with a public reply and keeps the rotated token"
+    },
+    "verified_on": "2026-12-07",
+    "note": "The adapter answers mentions from other accounts only, so the run needs a bot account and a second account that mentions it. On 2026-12-06 a bot account signed up for this from an automated browser was suspended by X at sign-up, and a new sign-up would evade that suspension; the run waits for a second account the owner already has, or for the appeal. The developer console bills per use and has credits. Shipped on 2026-12-07 without a live round trip, as the owner decided for rows that only an account or device we do not have can prove. The offline check is `apps/loopclaw/tests/x.test.ts`: a mention from an allowlisted author gets a public reply, one from outside the allowlist gets none. Not tested live: a mention from a second account, because the bot account created for it was suspended at sign-up and accounts must not be created by automation again."
   },
   {
     "id": "OC-118",
