@@ -134,6 +134,9 @@ jobs:
       # and the step above already built. Measured on run 33179795266 — build:packages 51s, then
       # typecheck 67s, of which ~50s was that build running a second time.
       - run: pnpm typecheck:only
+      # The committed public-surface baselines must match the declarations just built. The gate ran
+      # nowhere before, and both baselines drifted until it failed on a clean checkout (#14).
+      - run: pnpm check:public-surface
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: package-dist
