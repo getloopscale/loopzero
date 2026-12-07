@@ -767,7 +767,7 @@ importers:
         version: 7.0.14(zod@4.6.7)
       loopzero-acp:
         specifier: ^0.1.0
-        version: 0.1.0(@agentclientprotocol/sdk@0.22.1(zod@4.6.7))(loopzero-sdk@0.3.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-metrics-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-prometheus@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-trace-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/resources@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.1(@opentelemetry/api@1.9.1))(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.23.1))
+        version: 0.1.2(@agentclientprotocol/sdk@0.22.1(zod@4.6.7))(loopzero-sdk@0.3.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-metrics-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-prometheus@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-trace-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/resources@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.1(@opentelemetry/api@1.9.1))(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.23.1))
       loopzero-http:
         specifier: workspace:*
         version: link:../http
@@ -6484,14 +6484,6 @@ packages:
   longest-streak@3.1.0:
     resolution: {integrity: sha512-9Ri+o0JYgehTaVBBDoMqIl8GXtbWg711O3srftcHhZ0dqnETqLaoIK0x17fUw9rFSlK/0NlsKe0Ahhyl5pXE2g==}
 
-  loopzero-acp@0.1.0:
-    resolution: {integrity: sha512-2etfc9ounA6NjW87ah+gC6uAQ5xojPcsBKPCm4Lm/T380pN6Lxh7+TxaYyTb2SScbLn7DjSSfIlSUIfYk/ORnQ==}
-    engines: {node: '>=22.12.0'}
-    hasBin: true
-    peerDependencies:
-      '@agentclientprotocol/sdk': ^0.22.1
-      loopzero-sdk: 0.3.0
-
   loopzero-acp@0.1.2:
     resolution: {integrity: sha512-qPOnOGyNMHljCq3EqkWyMiKVNFq/7fxDamVcJr1DkSoFZIRFV92NSKXjvPrjZOPxvaqCOYWaREOTf7y7T/rKtA==}
     engines: {node: '>=22.12.0'}
@@ -6523,13 +6515,13 @@ packages:
       loopzero-sdk: 0.3.0
 
   loopzero-gateway-buzz@0.1.0:
-    resolution: {integrity: sha512-6kJt7Cg082qkz5+duSKaN1wAINg+aRxoHa7r/V+9K14MkZXU8q7lzQNZDBgQl9sd2rp9qoXXd/96IhhSMq8+nA==}
+    resolution: {integrity: sha512-8HL7WONrFvALl18Ie4dPNM41tLbbdUlAFtxQV4/TIthYFEMOHqGjEBKr42UFiUrGVY1vg1Rqps1MwooZlVzfnQ==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       loopzero-gateway: '>=0.1.0 <1.0.0'
 
   loopzero-gateway-clickclack@0.1.0:
-    resolution: {integrity: sha512-bScyS4wr0eN3gKuu8FeGykG4XFeVDAW1XhQg62JCfCu0oL51qph4jdkTYxRlcybOXbCPW3QCcbxZxj0nsmS5fg==}
+    resolution: {integrity: sha512-5wvGJ0RD+J8lpMYlb8c8lqtOujzZppSCEdt6PKMgkux1ExKDPzbcfc2+i8kkeQJxx9+aqXMa5sm+qhU3JbvZ4g==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       loopzero-gateway: '>=0.1.0 <1.0.0'
@@ -6577,7 +6569,7 @@ packages:
       loopzero-gateway: '>=0.1.0 <1.0.0'
 
   loopzero-gateway-irc@0.1.0:
-    resolution: {integrity: sha512-N2Y6DWjPKsuODWBv+4fG+XmREzsqnaDCz4vEUkMY7E9J8wV2D1o9AzNA79soA7BbC26HDdVsPx84+Gd7zZbc9g==}
+    resolution: {integrity: sha512-Cp4nLizGn3jCBqsQBxmx5wTx6Vr2GBeuuMVL+KanVbBxWAWLiVIWgziOyTi8pxzUsBMFVKZmBPqrtiu8XYZdXg==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       loopzero-gateway: '>=0.1.0 <1.0.0'
@@ -6632,7 +6624,7 @@ packages:
         optional: true
 
   loopzero-gateway-nostr@0.1.0:
-    resolution: {integrity: sha512-da5ICI67bRMdlBcgHCJMQIgOAoqyg0p3CGNbtvGJXiIIm5X1bxN9s1dfstcOvlCdfvZPJ141HL/nq1cCuQHybQ==}
+    resolution: {integrity: sha512-qBpJpOW1ER9E0a5lkpiPNazktAiGI7BzMwBlFvx0gC08gPyJSdhlwiZErkyt0lxvvoQDNRtJfotE3aHw3o+0zA==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       loopzero-gateway: '>=0.1.0 <1.0.0'
@@ -6663,7 +6655,7 @@ packages:
       loopzero-gateway: '>=0.2.0 <1.0.0'
 
   loopzero-gateway-sms@0.1.0:
-    resolution: {integrity: sha512-xyCC02XBYoPORIZ/QyhxyB/mvwj/poh0o8h3IsCFf9XF4TfJ+5D9gS3U49Zhc9nn8rop9l/wRnppbTYJN/qXCA==}
+    resolution: {integrity: sha512-lP1vcUGcUiWo/QWrH4bI449HmQCfB3A77p4MwP200zenslgEFiwvprDnHvq+3pbsxHoGqUuqKlWavKIefDs4fw==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@vonage/server-sdk': ^3.0.0
@@ -6683,7 +6675,7 @@ packages:
         optional: true
 
   loopzero-gateway-synology-chat@0.1.0:
-    resolution: {integrity: sha512-6CYu8nzZuyfMAA0ZhYEkclUwSUrX6JZQb0HALOgdEuY7pEJ5yBG8PYa+pIdiLG7wP22uZ/jtMbWCDxCYG9qcPQ==}
+    resolution: {integrity: sha512-m9fKTJ0JAIEQVoYzzpoGEGkn71pSAyCCoTqGLFTzuEUv/q3Adx4Oq2VC46mzdE07GTus+Ab5Q3yYK97rlOgkTQ==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       express: ^4.18.0 || ^5.0.0
@@ -6713,7 +6705,7 @@ packages:
       loopzero-gateway: '>=0.1.0 <1.0.0'
 
   loopzero-gateway-twitch@0.1.0:
-    resolution: {integrity: sha512-GwXutVHjcS26YLNV4iFI0aOLnzzw0jxLL82N5VS+kVefRtRr8MfQbLySQkQwzHcngY+l0prx+qkBZFruZCqohw==}
+    resolution: {integrity: sha512-uuE+IAaH3GIACZuL8+lpcZ1g3T1qnXuf9BhvrkriRYbHNX3oejc3W6Zq7UyWZ4x7Z7PsQsFsilDjSfLCoi8txA==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       loopzero-gateway: '>=0.1.0 <1.0.0'
@@ -6750,7 +6742,7 @@ packages:
       loopzero-gateway: '>=0.2.0 <1.0.0'
 
   loopzero-gateway-yuanbao@0.1.0:
-    resolution: {integrity: sha512-riKXuiaoWA3YZ5ImMndHpA9dWp5irKiRxEP3qbJTpVR2ILHIDZs71qx5pqwSsheirGAxa1Vnlcdf4N4MV5kDYQ==}
+    resolution: {integrity: sha512-X4r+C1ahYqcOPiGCwahmcMFGFSTTV4EGFbLVhUicuyo6EYEyNhgw7da/zYi4djVQ1hIaVq6CtszCTccQA9rq3A==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       loopzero-gateway: '>=0.1.0 <1.0.0'
@@ -15269,11 +15261,6 @@ snapshots:
 
   longest-streak@3.1.0:
     optional: true
-
-  loopzero-acp@0.1.0(@agentclientprotocol/sdk@0.22.1(zod@4.6.7))(loopzero-sdk@0.3.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-metrics-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-prometheus@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-trace-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/resources@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.1(@opentelemetry/api@1.9.1))(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.23.1)):
-    dependencies:
-      '@agentclientprotocol/sdk': 0.22.1(zod@4.6.7)
-      loopzero-sdk: 0.3.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-metrics-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-prometheus@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-trace-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/resources@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.1(@opentelemetry/api@1.9.1))(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.23.1)
 
   loopzero-acp@0.1.2(@agentclientprotocol/sdk@0.22.1(zod@4.6.7))(loopzero-sdk@0.3.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-metrics-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-prometheus@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-trace-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/resources@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.1(@opentelemetry/api@1.9.1))(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.23.1)):
     dependencies:
