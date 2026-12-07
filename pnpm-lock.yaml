@@ -456,8 +456,8 @@ importers:
         specifier: 0.1.0
         version: 0.1.0
       loopzero-storage-postgres:
-        specifier: 0.1.0
-        version: 0.1.0(loopzero-sdk@0.3.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-metrics-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-prometheus@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-trace-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/resources@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.1(@opentelemetry/api@1.9.1))(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.23.1))
+        specifier: 0.1.1
+        version: 0.1.1(loopzero-sdk@0.3.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-metrics-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-prometheus@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-trace-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/resources@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.1(@opentelemetry/api@1.9.1))(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.23.1))
       loopzero-tui:
         specifier: 0.1.0
         version: 0.1.0(@types/react@19.2.17)(loopzero-presenter@packages+presenter)(lowlight@3.3.0)(react@19.2.7)
@@ -6884,8 +6884,8 @@ packages:
     engines: {node: '>=22.12.0'}
     hasBin: true
 
-  loopzero-storage-postgres@0.1.0:
-    resolution: {integrity: sha512-OtkBQr2wCDk+kXnVqszXM4uJNiiUDCPOaV1yfFeqlexHijs1T4EsgITDRM/Lj+GDnqlH8CskZWAXILrCAbr0HA==}
+  loopzero-storage-postgres@0.1.1:
+    resolution: {integrity: sha512-8pdhDRLXM7RaqAkUnju1ZjcwvnoIWvQ3BzppqDHsLGA3lCqBoMhH8FAiTl5uyEkhzq4vEHLUaTdw2V1sqPGONg==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       loopzero-sdk: 0.3.0
@@ -15525,7 +15525,7 @@ snapshots:
 
   loopzero-skills-registry@0.1.0: {}
 
-  loopzero-storage-postgres@0.1.0(loopzero-sdk@0.3.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-metrics-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-prometheus@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-trace-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/resources@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.1(@opentelemetry/api@1.9.1))(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.23.1)):
+  loopzero-storage-postgres@0.1.1(loopzero-sdk@0.3.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-metrics-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-prometheus@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-trace-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/resources@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.1(@opentelemetry/api@1.9.1))(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.23.1)):
     dependencies:
       loopzero-sdk: 0.3.0(@lancedb/lancedb@0.30.0(apache-arrow@18.1.0))(@opentelemetry/api@1.9.1)(@opentelemetry/exporter-metrics-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-prometheus@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-trace-otlp-http@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/resources@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.1(@opentelemetry/api@1.9.1))(@types/ws@8.18.1)(better-sqlite3@12.11.1)(proper-lockfile@4.1.2)(sqlite-vec@0.1.9)(ws@8.23.1)
       pg: 8.23.0

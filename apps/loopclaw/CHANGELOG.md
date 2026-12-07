@@ -15,7 +15,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 - A message sent to the Raft agent reaches the chat with its text, its author and its conversation (direct message, channel or thread), read with `raft message resolve`, and a reply Raft holds while it catches up is sent again. `loopzero-gateway-raft` goes from 0.2.0 to 0.3.0 for this (parity row OC-159).
 - A clip from `video_generate` plays in the Telegram chat instead of arriving as a file to download. `loopzero-gateway` and `loopzero-gateway-telegram` go from 0.2.0 to 0.4.0 for this (parity row OC-64).
-- With `LOOPCLAW_DATABASE` set to a `postgres://` URL, the chat sessions' transcripts, usage records and memory search index are kept in PostgreSQL (`loopclaw_chat` schema, through `loopzero-storage-postgres` 0.1.0, a new dependency), so another instance with an empty disk resumes the sessions (parity row OC-131).
+- With `LOOPCLAW_DATABASE` set to a `postgres://` URL, the chat sessions' transcripts, usage records and memory search index are kept in PostgreSQL (`loopclaw_chat` schema, through `loopzero-storage-postgres` 0.1.1, a new dependency), so another instance with an empty disk resumes the sessions (parity row OC-131).
 - `LOOPCLAW_VOICE_DEEPGRAM_API_KEY` transcribes voice notes with Deepgram, on its own or as the second provider when OpenAI fails; the key is masked like the other audio keys (parity row OC-103).
 - `LOOPCLAW_TEMPLATE_OWNER_CHAT=on` gives the owner's direct chat with an agent made from a template that template's MCP servers and accepted plugins, which until now reached only its automations; guests and groups still get none (parity row OC-130).
 

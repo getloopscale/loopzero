@@ -103,7 +103,7 @@
     "loopzero-sdk-pty": "0.1.0",
     "loopzero-sdk-tools": "0.2.0",
     "loopzero-skills-registry": "0.1.0",
-    "loopzero-storage-postgres": "0.1.0",
+    "loopzero-storage-postgres": "0.1.1",
     "loopzero-tui": "0.1.0",
     "loopzero-ui": "0.1.0",
     "mailparser": "3.12.4",
