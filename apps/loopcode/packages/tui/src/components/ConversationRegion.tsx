@@ -50,6 +50,8 @@ function StartupNotices({
 
 export interface ConversationRegionProps {
   readonly clearEpoch: number
+  /** The model the session runs on, for the welcome banner (`modelInUse`). */
+  readonly model: string
   readonly events: Parameters<typeof AgentTimeline>[0]['events']
   readonly streaming: boolean
   readonly elapsed: number
@@ -162,7 +164,7 @@ export function ConversationRegion(props: ConversationRegionProps): ReactElement
       <AgentTimeline
         key={props.clearEpoch}
         events={props.events}
-        header={<Banner />}
+        header={<Banner model={props.model} />}
         verbose={props.verbose}
         footer={
           props.verbose ? (

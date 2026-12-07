@@ -45,13 +45,16 @@ const strip = (s: string): string => s.replace(ANSI, '')
  * The global is still set, because it is what a stale reader would reach for and leaving the two
  * disagreeing under test is how the original divergence hid.
  */
-function frame(columns = WIDE_COLS): string {
+/** The model a session resolved from `LOOPCODE_MODEL`, which is not the product default. */
+const RESOLVED_MODEL = 'claude-sonnet-4.5'
+
+function frame(columns = WIDE_COLS, model = RESOLVED_MODEL): string {
   const original = Object.getOwnPropertyDescriptor(process.stdout, 'columns')
   Object.defineProperty(process.stdout, 'columns', { value: columns, configurable: true })
   try {
-    const instance = render(<Banner />)
+    const instance = render(<Banner model={model} />)
     Object.defineProperty(instance.stdout, 'columns', { value: columns, configurable: true })
-    instance.rerender(<Banner />)
+    instance.rerender(<Banner model={model} />)
     const out = strip(instance.lastFrame() ?? '')
     instance.unmount()
     return out
@@ -97,7 +100,17 @@ describe('the banner still shows everything it showed before', () => {
   })
 
   it('test_the_model_is_rendered', () => {
-    expect(frame()).toContain(AGENT.model)
+    expect(frame()).toContain(RESOLVED_MODEL)
+  })
+
+  it('test_the_banner_names_the_model_the_session_resolved_not_a_default', () => {
+    // getloopscale/loopzero#8 — with LOOPCODE_MODEL set, the banner printed the constant
+    // `gpt-5.6-terra` while the footer printed the model in use.
+    for (const columns of [WIDE_COLS, 60]) {
+      const out = frame(columns)
+      expect(out, `at ${String(columns)} columns`).toContain(RESOLVED_MODEL)
+      expect(out, `at ${String(columns)} columns`).not.toContain('gpt-5.6-terra')
+    }
   })
 
   it('test_the_tips_panel_is_rendered_on_a_wide_terminal', () => {

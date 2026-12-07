@@ -16,7 +16,6 @@ import {
 } from '../theme/theme.js'
 import { workingDirectory } from '../working-directory.js'
 
-const MODEL = AGENT.model
 const WELCOME = `✻ Welcome to ${AGENT.name}`
 
 /**
@@ -123,11 +122,16 @@ function AsideRule(): ReactElement {
  * `art` replaces the bold `name` header — the `Banner` idiom U-7 followed — so the welcome line goes
  * in `tagline`, rendered under the art where it sat before.
  *
+ * `model` is the model the session runs on (`modelInUse`), passed in rather than read from a
+ * constant: the constant named the product default whatever `LOOPCODE_MODEL` chose
+ * (getloopscale/loopzero#8). The transcript prints the banner once, as its frozen header, so a
+ * `/model` switch later in the session shows in the footer and the title, not here.
+ *
  * The width gate reads Ink's `useStdout`, the same source `WelcomeBanner` sizes its box from. It
  * used to read `process.stdout.columns` globally, recorded here as a known limitation — see the
  * comment on the gate for what that finally cost.
  */
-export function Banner(): ReactElement {
+export function Banner({ model }: { readonly model: string }): ReactElement {
   // Ink's stdout, NOT the global. `WelcomeBanner` sizes its box from `useStdout()`, so a gate
   // reading `process.stdout.columns` was answering a different question than the box it gates —
   // the two agreed only because nothing rendered this to a second output.
@@ -174,8 +178,8 @@ export function Banner(): ReactElement {
       tagline={wide ? centred(WELCOME) : WELCOME}
       hints={
         wide
-          ? [centred(MODEL), centred(fittedCwd(LOGO_COLUMNS))]
-          : [MODEL, fittedCwd(NARROW_COLUMNS)]
+          ? [centred(model), centred(fittedCwd(LOGO_COLUMNS))]
+          : [model, fittedCwd(NARROW_COLUMNS)]
       }
       {...(wide
         ? {

@@ -13,6 +13,7 @@
  *
  *     pnpm dev:banner        # 150 columns
  *     pnpm dev:banner 80     # the narrow branch
+ *     pnpm dev:banner 150 openrouter/anthropic/claude-sonnet-4.5
  */
 import { render } from 'ink-testing-library'
 
@@ -24,9 +25,11 @@ if (!Number.isFinite(columns) || columns < 20) {
   process.exit(1)
 }
 Object.defineProperty(process.stdout, 'columns', { value: columns, configurable: true })
+// The model comes from the session in the TUI; here it is whatever the caller names.
+const model = process.argv[3] ?? '<model>'
 
-const instance = render(<Banner />)
+const instance = render(<Banner model={model} />)
 Object.defineProperty(instance.stdout, 'columns', { value: columns, configurable: true })
-instance.rerender(<Banner />)
+instance.rerender(<Banner model={model} />)
 process.stdout.write(`${instance.lastFrame() ?? ''}\n`)
 instance.unmount()

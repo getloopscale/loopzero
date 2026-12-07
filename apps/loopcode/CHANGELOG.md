@@ -16,6 +16,10 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ## [Unreleased]
 
+### Fixed
+
+- The welcome banner names the model the session runs on, the same one the footer and the terminal title show. With `LOOPCODE_MODEL` set it printed the default `gpt-5.6-terra`. The banner is printed once per transcript, so a `/model` switch later in the session shows in the footer and the title only (#8).
+
 ## [0.28.0] - 2026-12-05
 
 ### Added

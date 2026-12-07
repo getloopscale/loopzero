@@ -20,7 +20,6 @@ export const AGENT = {
    * the name.
    */
   version: '0.28.0',
-  model: 'gpt-5.6-terra',
   greeting:
     "Hi — I'm LoopCode, a Codex-style coding agent on loopzero-agents. Ask me anything and I'll stream a reply.",
 } as const

@@ -28,6 +28,7 @@ import { basename } from 'node:path'
 import { AGENT } from 'loopcode-shared/agent'
 
 import { workingDirectory } from '../working-directory.js'
+import { type ModelSource, modelInUse } from '../session-ui/model-in-use.js'
 
 import { currentQuestion, setListener } from 'loopcode-agent/ask'
 
@@ -316,12 +317,16 @@ function conversationProps(c: {
   lastUsage: ReturnType<typeof useTimeline>['lastUsage']
   agent: { error?: Error }
   credentialError: () => string | undefined
-  SESSION: { cfg: () => { contextWindow: { window: number } } }
+  SESSION: {
+    sessionModel: ModelSource['sessionModel']
+    cfg: () => ReturnType<ModelSource['cfg']> & { contextWindow: { window: number } }
+  }
   backtrack: ReturnType<typeof useBacktrack>
   customCommands: ReturnType<typeof getTuiRoot>['customCommands']
 }) {
   return {
     clearEpoch: c.screen.clearEpoch,
+    model: modelInUse(c.SESSION),
     events: c.events,
     streaming: c.streaming,
     elapsed: c.elapsed,
@@ -406,7 +411,7 @@ function titleProps(c: TitleExtras) {
     facts: {
       app: AGENT.name,
       dir: basename(workingDirectory()),
-      model: c.SESSION.sessionModel() ?? c.SESSION.cfg().modelLabel,
+      model: modelInUse(c.SESSION),
       session: c.currentSessionId(),
     },
   }

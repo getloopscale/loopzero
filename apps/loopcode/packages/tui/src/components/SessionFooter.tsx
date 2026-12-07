@@ -14,6 +14,7 @@ import {
   type StatuslineItem,
 } from '../session-ui/statusline-session.js'
 import type { ApprovalMode } from '../consent/index.js'
+import { modelInUse } from '../session-ui/model-in-use.js'
 import type { ReasoningEffort } from 'loopcode-agent/config'
 
 /**
@@ -62,7 +63,7 @@ export interface FooterProps {
 function leftValues(props: FooterProps): Readonly<Record<StatuslineItem, string>> {
   const { SESSION, effort, approvalMode, goalBadge, credentialSource } = props
   return {
-    model: SESSION.sessionModel() ?? SESSION.cfg().modelLabel,
+    model: modelInUse(SESSION),
     effort,
     approval: approvalMode,
     sandbox: sandboxLabel(SESSION),
