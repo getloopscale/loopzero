@@ -594,6 +594,11 @@
   {
     "id": "OC-64",
     "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/telegram-video.live.test.ts",
+      "test": "sends the clip as a video Telegram plays in the chat, not as a document"
+    },
+    "verified_on": "2026-12-06",
     "note": "Image, video and music generation. Image passed live on 2026-11-30 (`apps/loopclaw/tests/live/image-generation.live.test.ts`). Video and music come from loopzero-sdk-tools/media-generation (video_generate, music_generate) over OpenRouter or fal (`LOOPCLAW_VIDEO_MODEL`, `LOOPCLAW_MUSIC_MODEL`), live on 2026-12-01 (OpenRouter) and 2026-12-06 (fal), each checked with ffprobe. A clip reaches the chat as a video the chat plays in place: loopzero-gateway and loopzero-gateway-telegram 0.4.0, on npm since 2026-12-06, add the `video` attachment kind and send it through `sendVideo`. `apps/loopclaw/tests/live/telegram-video.live.test.ts` passed on 2026-12-06 with those published packages: a person asked the bot for a clip and the message Telegram returned has `video` and no `document`. An adapter without a video kind gets the clip again as a file (loopzero-host). OpenClaw returns a task id and wakes the session when the job ends; here the job runs inside the turn."
   },
   {
@@ -1181,6 +1186,11 @@
   {
     "id": "OC-126",
     "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/mcp-events.live.test.ts",
+      "test": "delivers the event the subscription matches to the owner chat, and not one for other arguments"
+    },
+    "verified_on": "2026-12-07",
     "note": "MCP events over the Events extension (SEP-3415, the profile ChatGPT uses) with webhook delivery. loopzero-sdk 0.3.0, on npm since 2026-12-07 and installed by LoopClaw, subscribes one event name at a time with a `whsec_` secret, answers the server's verification challenge, verifies Standard Webhooks signatures and renews before `refreshBefore` (getloopscale/loopzero-sdk#9). Wired through `loopzero-host/event-bridge` (`LOOPCLAW_MCP_EVENTS_*`, with `LOOPCLAW_MCP_EVENTS_ARGUMENTS` for the subscription arguments). `apps/loopclaw/tests/live/mcp-events.live.test.ts` passed on 2026-12-07 against `mcp-webhook-events` 0.2.0 on the official Python SDK: the event for the subscribed ticket reached the chat as the notice and one run's outcome, the server marked it delivered with a 200, and an event for another ticket did not arrive."
   },
   {
@@ -1501,6 +1511,11 @@
   {
     "id": "OC-159",
     "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/live/raft-person.live.test.ts",
+      "test": "answers the person who messages the agent, in that direct message"
+    },
+    "verified_on": "2026-12-06",
     "note": "loopzero-gateway-raft 0.3.0, on npm since 2026-12-06 and installed by LoopClaw: a wake's messageId is resolved with `raft message resolve`, so the handler gets the text, the author and the conversation, and a send Raft holds with `syncing_hold` is sent again. `apps/loopclaw/tests/live/raft-person.live.test.ts` passed against app.raft.build with that published package (2 of 2), with a person writing to the external agent in a direct message: LoopClaw resolved each message and answered with the expected code (\"lc56f9b9\"), and across two turns it answered the code given in the first (\"lcf353c0\"); Raft accepted every answer as sent. Raft cannot say who wrote a wake, so a Raft sender is never an owner."
   },
   {

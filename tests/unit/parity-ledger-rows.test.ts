@@ -37,6 +37,13 @@ describe('parity ledger rows', () => {
     expect(declaresActiveTest("it.todo('x')", 'x')).toBe(false)
   })
 
+  it('it.skipIf and it.runIf declare a test that runs when its condition allows', () => {
+    expect(declaresActiveTest("it.skipIf(KEY === '')('x', () => {})", 'x')).toBe(true)
+    expect(declaresActiveTest("test.runIf(ready(env))('x', () => {})", 'x')).toBe(true)
+    expect(declaresActiveTest("it.skipIf(a)('other', () => {})", 'x')).toBe(false)
+    expect(declaresActiveTest("// it.skipIf(a)('x', () => {})", 'x')).toBe(false)
+  })
+
   it('a title that appears only inside a string literal is not an active test', () => {
     expect(declaresActiveTest('const s = "it(\'x\', () => {})"', 'x')).toBe(false)
   })

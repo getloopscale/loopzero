@@ -155,15 +155,42 @@ function runnableCode(text, blankStrings = false) {
   return out.join('')
 }
 
+/** The index just past the `)` that closes the `(` at `open`, in code whose strings are blanked. */
+function closingParen(code, open) {
+  let depth = 0
+  for (let j = open; j < code.length; j++) {
+    if (code[j] === '(') depth++
+    else if (code[j] === ')' && --depth === 0) return j + 1
+  }
+  return -1
+}
+
+/**
+ * The index of the title's opening quote for the it()/test() call whose name ends at `at`, or -1.
+ * `it.skipIf(cond)(...)` and `it.runIf(cond)(...)` count: they run whenever the condition allows,
+ * as a live test does when its key is set.
+ */
+function titleQuote(code, at) {
+  let i = at
+  const conditional = /^\s*\.\s*(?:skipIf|runIf)\s*\(/.exec(code.slice(i, i + 64))
+  if (conditional !== null) {
+    i = closingParen(code, i + conditional[0].length - 1)
+    if (i < 0) return -1
+  }
+  const open = /^\s*\(\s*(['"`])/.exec(code.slice(i, i + 256))
+  return open === null ? -1 : i + open[0].length - 1
+}
+
 /** True only when `source` has a runnable it()/test() call titled `name`: not in a comment, not .skip/.todo. */
 export function declaresActiveTest(source, name) {
   if (typeof name !== 'string' || name.trim() === '') return false
   // Strings are blanked so a call written inside a string literal is not found; the title is then
   // read from the original text at the position of the opening quote.
   const code = runnableCode(source, true)
-  const call = /(?<![\w$.])(?:it|test)\s*\(\s*(['"`])/g
+  const call = /(?<![\w$.])(?:it|test)(?![\w$])/g
   for (const match of code.matchAll(call)) {
-    const quote = match.index + match[0].length - 1
+    const quote = titleQuote(code, match.index + match[0].length)
+    if (quote < 0) continue
     const end = stringEnd(source, quote)
     if (source.slice(quote + 1, end - 1) === name) return true
   }
