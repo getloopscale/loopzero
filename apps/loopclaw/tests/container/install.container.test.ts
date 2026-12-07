@@ -15,9 +15,11 @@ import { Docker, type DockerResult, parseTurn, TURN_CLIENT, waitUntil } from './
  * gets a real-model reply within 60 s, then updates on the dev channel and gets a second reply.
  * Runs only with LOOPCLAW_CONTAINER=1, where Docker and the model key are required, never skipped.
  *
- * OC-133: LOOPCLAW_CONTAINER_PLATFORM=linux/arm64 runs the same check in `ubuntu:22.04` on arm64
- * (the JetPack 6 base), where `install.sh` installs its pinned Node. On an x86_64 host that needs
- * an aarch64 binfmt handler; without one the check is skipped and the reason is printed.
+ * LOOPCLAW_CONTAINER_PLATFORM=linux/arm64 runs the same check in `ubuntu:22.04` on arm64 (the
+ * JetPack 6 base), where `install.sh` installs its pinned Node. On an x86_64 host that needs an
+ * aarch64 binfmt handler; without one the check is skipped and the reason is printed. The build
+ * from a checkout ran out of memory on 2 GB and 4 GB arm64 hosts (getloopscale/loopzero#35); the
+ * install the device guides document is `registry-install.container.test.ts`.
  */
 const CONTAINER = process.env.LOOPCLAW_CONTAINER === '1'
 const TARGET = containerTarget(process.env.LOOPCLAW_CONTAINER_PLATFORM)
@@ -42,11 +44,13 @@ function asUser(script: string, deadlineMs: number, options: { detach?: boolean;
   return docker!.run(['exec', ...detach, '-u', USER, '-w', `/home/${USER}`, name!, 'bash', '-c', `export PATH="$HOME/.local/bin:$PATH"; ${script}`], deadlineMs, options)
 }
 
-/** The README's documented install command, with the scratch origin as the URL. */
+/** The README's documented checkout install command, with the scratch origin as the URL. */
 function documentedInstall(origin: string): string {
   const readme = readFileSync(join(APP_DIR, 'README.md'), 'utf8')
   const section = readme.split(/^## /m).find((part) => part.startsWith('Install\n'))!
-  const command = /```bash\n([\s\S]*?)```/.exec(section)![1]!.trim()
+  const blocks = [...section.matchAll(/```bash\n([\s\S]*?)```/g)].map((match) => match[1]!.trim())
+  const command = blocks.find((block) => block.includes('install.sh'))
+  if (command === undefined) throw new Error('README.md documents no install.sh command under "## Install"')
   return command.replace('https://github.com/getloopscale/loopzero.git', origin)
 }
 

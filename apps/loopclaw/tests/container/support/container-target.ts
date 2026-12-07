@@ -3,8 +3,10 @@ import { existsSync } from 'node:fs'
 /**
  * Which machine the clean-container install check runs on (OC-133). Unset, it is the host's own
  * architecture in `node:22-bookworm`, as before. `LOOPCLAW_CONTAINER_PLATFORM=linux/arm64` runs it
- * in `ubuntu:22.04`, the base of JetPack 6 on an NVIDIA Jetson, which has no Node: `install.sh`
- * then installs its pinned Node, which is the path the Jetson and Boat guides document.
+ * in `ubuntu:22.04`, the base of JetPack 6 on an NVIDIA Jetson, which has no Node. There,
+ * `install.container.test.ts` builds from a checkout, which ran out of memory on 2 GB and 4 GB hosts
+ * (getloopscale/loopzero#35), and `registry-install.container.test.ts` installs the published
+ * package, the path the Jetson and Boat guides document.
  */
 export interface ContainerTarget {
   /** `docker run --platform`, or undefined for the host's own. */

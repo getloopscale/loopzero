@@ -13,9 +13,10 @@ There are two ways to use a sandbox:
 
 ## What has been checked
 
-The commands on this page have not yet been run on a Boat sandbox. The LoopClaw commands are the
-ones the clean-container check runs (`tests/container/install.container.test.ts`). The `boat`
-commands come from Boat's documentation; check them against `boat --help` for your version.
+The commands on this page have not yet been run on a Boat sandbox. The LoopClaw install, onboarding
+and first reply passed on 2026-12-07 in clean arm64 containers (`tests/container/registry-install.container.test.ts`),
+and on x86_64 the checkout install is checked by `tests/container/install.container.test.ts`. The
+`boat` commands come from Boat's documentation; check them against `boat --help` for your version.
 
 ## Host LoopClaw on Boat
 
@@ -42,20 +43,22 @@ Note the sandbox id the command prints (`bx_...`) and use it below in place of `
 boat ssh <id>
 ```
 
-In the VM, check the architecture and install what the build needs:
+In the VM, check the architecture and install what npm needs to compile the terminal addon:
 
 ```bash
-uname -m    # x86_64 or aarch64; the install script handles both
+uname -m    # x86_64 or aarch64
 sudo apt-get update
-sudo apt-get install -y git curl ca-certificates python3 make g++
+sudo apt-get install -y curl ca-certificates python3 make g++
 ```
 
-Then install LoopClaw with the [README](../../README.md#install) command. The Node that comes with
-the sandbox is used when it is 22.16.0 or newer; otherwise the script installs the pinned release,
-as described in the [Jetson guide](jetson.md#install).
+Then install the published package as your own user. The sandbox's Node is used when it is 22.16.0
+or newer; otherwise install the pinned release first, as the [Jetson guide](jetson.md#install)
+shows (pick the `linux-x64` line of `node-release.sha256` on x86_64).
 
 ```bash
-git clone https://github.com/getloopscale/loopzero.git loopzero && loopzero/apps/loopclaw/install.sh
+npm config set prefix "$HOME/.npm-global"
+export PATH="$HOME/.npm-global/bin:$PATH"
+npm install -g loopclaw
 export OPENROUTER_API_KEY=...
 loopclaw onboard --yes --model openrouter/google/gemini-2.5-flash-lite \
   --api-key-env OPENROUTER_API_KEY --port 8787 --owners telegram:<your id> --install-daemon

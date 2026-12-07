@@ -1270,8 +1270,13 @@
   },
   {
     "id": "OC-133",
-    "status": "open",
-    "note": "Built on 2026-12-02: the linux-arm64 install path. install.sh installs a pinned, SHA-256-verified Node; `loopclaw onboard --install-daemon` sets up the systemd user unit; guides at `apps/loopclaw/docs/install/jetson.md` and `boat.md`; the aarch64 seccomp program is in loopzero-sdk c9426900b, not yet in a published release. Open because no command in either guide has run on arm64. Missing: the container check with `LOOPCLAW_CONTAINER_PLATFORM=linux/arm64` (`apps/loopclaw/tests/container/install.container.test.ts`, \"a clean container installs, onboards, replies within 60 s and updates\" under the describe for linux/arm64), which needs an aarch64 binfmt handler or an arm64 host; a run on Jetson hardware; a run on a Boat VM, which needs an account and a paid plan for `--no-auto-stop`; a loopzero-sdk release with the aarch64 filter; a framework provider that creates and releases worker machines (designed, not built)."
+    "status": "shipped",
+    "check": {
+      "path": "apps/loopclaw/tests/container/registry-install.container.test.ts",
+      "test": "a clean arm64 container installs the published loopclaw, onboards and replies within 60 s"
+    },
+    "verified_on": "2026-12-07",
+    "note": "Built on 2026-12-02: the linux-arm64 install path. install.sh installs a pinned, SHA-256-verified Node; `loopclaw onboard --install-daemon` sets up the systemd user unit; guides at `apps/loopclaw/docs/install/jetson.md` and `boat.md`; the aarch64 seccomp program is in loopzero-sdk c9426900b, released in loopzero-sdk 0.3.0. Shipped on 2026-12-07: on an AWS Graviton t4g.small (arm64, 2 GB, no swap), a clean `ubuntu:22.04` container installed the published `loopclaw` 0.3.0 from npm in 92 s, onboarded, and got a real-model reply 6.1 s after the start (`apps/loopclaw/tests/container/registry-install.container.test.ts`). That is the install the Jetson and Boat guides now document, and the one OpenClaw's installer uses by default. The build from a checkout ran out of memory on that host and on a 4 GB t4g.medium (getloopscale/loopzero#35), so the README marks it as the path for working on LoopClaw. Not tested: Jetson hardware, because none is available here, and a Boat VM, because keeping one running needs a paid plan. Not built: a framework provider that creates and releases worker machines."
   },
   {
     "id": "OC-134",

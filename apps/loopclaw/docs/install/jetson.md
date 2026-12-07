@@ -7,11 +7,11 @@ separate setup, and LoopClaw does not check that it fits in the board's memory.
 
 ## What has been checked
 
-The commands below have not yet been run on Jetson hardware. The same install, onboarding and
-first reply are checked in a clean x86_64 container by `tests/container/install.container.test.ts`.
-With `LOOPCLAW_CONTAINER_PLATFORM=linux/arm64` that check runs in `ubuntu:22.04` on arm64, the base
-of JetPack 6, once the host can run arm64 images; it has not been run there yet. The board
-diagnostics at the end are NVIDIA's tools, listed so you know where to look.
+The install below, onboarding and a first reply from a hosted model passed on 2026-12-07 in a clean
+`ubuntu:22.04` container (the base of JetPack 6) on a 2 GB arm64 machine, an AWS Graviton
+t4g.small with no swap: `tests/container/registry-install.container.test.ts`. The commands have
+not yet been run on Jetson hardware. The board diagnostics at the end are NVIDIA's tools, listed so
+you know where to look.
 
 ## Prepare the board
 
@@ -23,7 +23,7 @@ diagnostics at the end are NVIDIA's tools, listed so you know where to look.
    uname -m    # aarch64
    ```
 
-3. Install the tools the build uses. `python3`, `make` and `g++` compile the terminal addon
+3. Install the tools npm uses. `python3`, `make` and `g++` compile the terminal addon
    (`node-pty`), which has no prebuilt binary for Linux; without them the terminal tools are left
    out and everything else works.
 
@@ -37,18 +37,33 @@ diagnostics at the end are NVIDIA's tools, listed so you know where to look.
 
 ## Install
 
-Run the command from the [README](../../README.md#install) as your own user, not as root:
+JetPack's own Node is too old for LoopClaw, which needs 22.16.0 or newer. Install the release
+LoopClaw pins in [`node-release.sha256`](../../node-release.sha256), checking its SHA-256 before
+unpacking it (replace the version and digest with the `linux-arm64` line of that file):
 
 ```bash
-git clone https://github.com/getloopscale/loopzero.git loopzero && loopzero/apps/loopclaw/install.sh
+cd /tmp
+curl -fsSLO https://nodejs.org/dist/v22.23.5/node-v22.23.5-linux-arm64.tar.gz
+echo "8bd3dc69eee8f3f226315a80d7d1d4faccf217a4c8fae500168ac2e38f3bdba3  node-v22.23.5-linux-arm64.tar.gz" | sha256sum -c -
+sudo tar -xzf node-v22.23.5-linux-arm64.tar.gz -C /usr/local --strip-components=1
 ```
 
-JetPack's own Node is too old for LoopClaw. When `node` is missing or older than 22.16.0, the
-script downloads the Node release pinned in `apps/loopclaw/node-release.sha256` from nodejs.org,
-compares the tarball with its pinned SHA-256 before unpacking it, and installs it under
-`~/.local/share/loopclaw/node`. Nothing is installed when the digest differs. The launcher it writes
-in `~/.local/bin/loopclaw` names that Node, so it does not need to be on your `PATH`. Set
-`LOOPCLAW_INSTALL_NODE=no` to have the script stop instead and install Node yourself.
+Then install the published package as your own user, into a directory you own, so nothing runs as
+root:
+
+```bash
+npm config set prefix "$HOME/.npm-global"
+export PATH="$HOME/.npm-global/bin:$PATH"    # add this line to ~/.bashrc too
+npm install -g loopclaw
+loopclaw --version
+```
+
+The package is built JavaScript, so nothing is compiled on the board except the terminal addon. On
+the 2 GB machine above the install took about 90 seconds.
+
+Building from a checkout instead (`install.sh` in the [README](../../README.md#install)) compiles
+the framework's packages on the board and needs much more memory: it runs out on a 4 GB machine
+(getloopscale/loopzero#35). Use it on a larger machine, or to work on LoopClaw itself.
 
 ## Configure and run as a service
 
@@ -96,10 +111,8 @@ need no open port.
 
 With `LOOPCLAW_SANDBOX=workspace-write`, the commands the agent runs go through a bubblewrap
 sandbox (see the README's sandbox section). Install it with `sudo apt-get install -y bubblewrap`.
-On arm64 the syscall filter that sits on top of bubblewrap comes with the loopzero-sdk release
-after 0.1.2. With 0.1.2, the version LoopClaw installs today,
-the sandbox runs without that filter on arm64 and prints a warning saying so; the filesystem and
-network confinement still apply.
+The syscall filter that sits on top of bubblewrap covers aarch64 from loopzero-sdk 0.3.0, the
+version LoopClaw 0.3.0 installs.
 
 ## Board diagnostics
 
@@ -121,4 +134,4 @@ and `journalctl --user -u loopclaw` show it; zram swap takes its space from the 
 - [Run an agent's turns on a paired worker](../../README.md#run-an-agents-turns-on-a-paired-worker),
   for example with a model served on the board itself.
 - [Backups](../../README.md#usage-telemetry-and-backups) of the configuration, state and workspace.
-- `loopclaw update` to move to a newer build; it restarts the service.
+- `npm install -g loopclaw@latest`, then `loopclaw daemon restart`, to move to a newer release.

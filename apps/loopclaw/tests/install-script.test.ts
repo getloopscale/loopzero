@@ -168,14 +168,15 @@ describe('install.sh', () => {
     expect(existsSync(launcher(m))).toBe(false)
   })
 
-  it('the documented install command is the first block of the Install section', () => {
+  it('the Install section documents the npm registry install first and the checkout install second', () => {
     const readme = readFileSync(README, 'utf8')
     const section = readme.split(/^## /m).find((part) => part.startsWith('Install\n'))
     expect(section, 'README.md has a "## Install" section').toBeDefined()
-    const block = /```bash\n([\s\S]*?)```/.exec(section!)
-    expect(block?.[1].trim()).toBe(
+    const blocks = [...section!.matchAll(/```bash\n([\s\S]*?)```/g)].map((match) => match[1]!.trim())
+    expect(blocks.slice(0, 2)).toEqual([
+      'npm i -g loopclaw',
       'git clone https://github.com/getloopscale/loopzero.git loopzero && loopzero/apps/loopclaw/install.sh',
-    )
+    ])
   })
 
   it('install puts a user-owned package-manager shim on PATH when none is installed', () => {
