@@ -33,7 +33,7 @@ describe('the queue client', () => {
     const queue = createQueueClient(backend, outbox, {})
 
     queue.enqueue(
-      'reply',
+      'test-job',
       { text: 'hi' },
       {
         idempotencyKey: 'evt-1',
