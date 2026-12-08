@@ -3590,6 +3590,24 @@
           "references": [],
           "internals": {}
         },
+        "DreamingCronAgent": {
+          "tier": "stable",
+          "declaration": "interface DreamingCronAgent {\n    readonly agentId: string;\n    readonly dreaming: {\n        run(options: {\n            trigger: 'schedule';\n        }): Promise<unknown>;\n    };\n    readonly reflect?: () => Promise<unknown>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DreamingCronOptions": {
+          "tier": "stable",
+          "declaration": "interface DreamingCronOptions {\n    readonly schedule: string;\n    readonly agents: () => readonly DreamingCronAgent[] | Promise<readonly DreamingCronAgent[]>;\n    readonly catchUp?: 'latest';\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/server/cron/index.d.ts#DreamingCronAgent"],
+          "internals": {
+            "dist/server/cron/index.d.ts#DreamingCronAgent": "interface DreamingCronAgent {\n    readonly agentId: string;\n    readonly dreaming: {\n        run(options: {\n            trigger: 'schedule';\n        }): Promise<unknown>;\n    };\n    readonly reflect?: () => Promise<unknown>;\n}"
+          }
+        },
         "DuplicateContextKeyError": {
           "tier": "stable",
           "declaration": "declare class DuplicateContextKeyError extends Error {\n    readonly key: string;\n    readonly code = \"DUPLICATE_CONTEXT_KEY\";\n    constructor(key: string, opts?: {\n        reason?: string;\n    });\n}",
@@ -7834,6 +7852,36 @@
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
           }
         },
+        "defineDreamingCron": {
+          "tier": "stable",
+          "declaration": "declare function defineDreamingCron(name: string, options: DreamingCronOptions): CronDefinition;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-backend-<hash>.d.ts#JobSettle",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
+            "dist/server/cron/index.d.ts#CronConcurrencyPolicy",
+            "dist/server/cron/index.d.ts#CronContext",
+            "dist/server/cron/index.d.ts#CronDefinition",
+            "dist/server/cron/index.d.ts#DreamingCronAgent",
+            "dist/server/cron/index.d.ts#DreamingCronOptions",
+            "dist/storage-types-<hash>.d.ts#PoolLike"
+          ],
+          "internals": {
+            "dist/job-backend-<hash>.d.ts#JobSettle": "interface JobSettle {\n    readonly seconds: number;\n    readonly maxSeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n    runAt?: Date;\n    concurrencyKey?: string;\n    keepKeyForSeconds?: number;\n    settle?: JobSettle;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
+            "dist/server/cron/index.d.ts#CronConcurrencyPolicy": "type CronConcurrencyPolicy = 'forbid' | 'allow';",
+            "dist/server/cron/index.d.ts#CronContext": "interface CronContext {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly scheduledAt: Date;\n    readonly signal: AbortSignal;\n}",
+            "dist/server/cron/index.d.ts#CronDefinition": "interface CronDefinition {\n    readonly name: string;\n    readonly schedule: string;\n    readonly handler: (ctx: CronContext) => unknown;\n    readonly concurrency: CronConcurrencyPolicy;\n    readonly catchUp?: 'latest';\n}",
+            "dist/server/cron/index.d.ts#DreamingCronAgent": "interface DreamingCronAgent {\n    readonly agentId: string;\n    readonly dreaming: {\n        run(options: {\n            trigger: 'schedule';\n        }): Promise<unknown>;\n    };\n    readonly reflect?: () => Promise<unknown>;\n}",
+            "dist/server/cron/index.d.ts#DreamingCronOptions": "interface DreamingCronOptions {\n    readonly schedule: string;\n    readonly agents: () => readonly DreamingCronAgent[] | Promise<readonly DreamingCronAgent[]>;\n    readonly catchUp?: 'latest';\n}",
+            "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
+          }
+        },
         "defineHealthRoute": {
           "tier": "stable",
           "declaration": "declare function defineHealthRoute(handler?: () => unknown): HealthRouteConfig;",
@@ -12074,6 +12122,24 @@
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
           }
         },
+        "DreamingCronAgent": {
+          "tier": "stable",
+          "declaration": "interface DreamingCronAgent {\n    readonly agentId: string;\n    readonly dreaming: {\n        run(options: {\n            trigger: 'schedule';\n        }): Promise<unknown>;\n    };\n    readonly reflect?: () => Promise<unknown>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "DreamingCronOptions": {
+          "tier": "stable",
+          "declaration": "interface DreamingCronOptions {\n    readonly schedule: string;\n    readonly agents: () => readonly DreamingCronAgent[] | Promise<readonly DreamingCronAgent[]>;\n    readonly catchUp?: 'latest';\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/server/cron/index.d.ts#DreamingCronAgent"],
+          "internals": {
+            "dist/server/cron/index.d.ts#DreamingCronAgent": "interface DreamingCronAgent {\n    readonly agentId: string;\n    readonly dreaming: {\n        run(options: {\n            trigger: 'schedule';\n        }): Promise<unknown>;\n    };\n    readonly reflect?: () => Promise<unknown>;\n}"
+          }
+        },
         "DuplicateCronNameError": {
           "tier": "stable",
           "declaration": "declare class DuplicateCronNameError extends Error {\n    readonly cronName: string;\n    readonly filePaths: readonly string[];\n    readonly code = \"DUPLICATE_CRON_NAME\";\n    constructor(cronName: string, filePaths: readonly string[]);\n}",
@@ -12217,6 +12283,36 @@
             "dist/server/cron/index.d.ts#CronContext": "interface CronContext {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly scheduledAt: Date;\n    readonly signal: AbortSignal;\n}",
             "dist/server/cron/index.d.ts#CronDefinition": "interface CronDefinition {\n    readonly name: string;\n    readonly schedule: string;\n    readonly handler: (ctx: CronContext) => unknown;\n    readonly concurrency: CronConcurrencyPolicy;\n    readonly catchUp?: 'latest';\n}",
             "dist/server/cron/index.d.ts#CronOptions": "interface CronOptions {\n    schedule: string;\n    handler: (ctx: CronContext) => unknown;\n    concurrency?: CronConcurrencyPolicy;\n    catchUp?: 'latest';\n}",
+            "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
+          }
+        },
+        "defineDreamingCron": {
+          "tier": "stable",
+          "declaration": "declare function defineDreamingCron(name: string, options: DreamingCronOptions): CronDefinition;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/job-backend-<hash>.d.ts#JobSettle",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions",
+            "dist/job-types-<hash>.d.ts#JobRegistry",
+            "dist/job-types-<hash>.d.ts#QueueClient",
+            "dist/server/cron/index.d.ts#CronConcurrencyPolicy",
+            "dist/server/cron/index.d.ts#CronContext",
+            "dist/server/cron/index.d.ts#CronDefinition",
+            "dist/server/cron/index.d.ts#DreamingCronAgent",
+            "dist/server/cron/index.d.ts#DreamingCronOptions",
+            "dist/storage-types-<hash>.d.ts#PoolLike"
+          ],
+          "internals": {
+            "dist/job-backend-<hash>.d.ts#JobSettle": "interface JobSettle {\n    readonly seconds: number;\n    readonly maxSeconds?: number;\n}",
+            "dist/job-types-<hash>.d.ts#EnqueueOptions": "interface EnqueueOptions {\n    idempotencyKey?: string;\n    delaySeconds?: number;\n    runAt?: Date;\n    concurrencyKey?: string;\n    keepKeyForSeconds?: number;\n    settle?: JobSettle;\n}",
+            "dist/job-types-<hash>.d.ts#JobRegistry": "interface JobRegistry {\n}",
+            "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
+            "dist/server/cron/index.d.ts#CronConcurrencyPolicy": "type CronConcurrencyPolicy = 'forbid' | 'allow';",
+            "dist/server/cron/index.d.ts#CronContext": "interface CronContext {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly scheduledAt: Date;\n    readonly signal: AbortSignal;\n}",
+            "dist/server/cron/index.d.ts#CronDefinition": "interface CronDefinition {\n    readonly name: string;\n    readonly schedule: string;\n    readonly handler: (ctx: CronContext) => unknown;\n    readonly concurrency: CronConcurrencyPolicy;\n    readonly catchUp?: 'latest';\n}",
+            "dist/server/cron/index.d.ts#DreamingCronAgent": "interface DreamingCronAgent {\n    readonly agentId: string;\n    readonly dreaming: {\n        run(options: {\n            trigger: 'schedule';\n        }): Promise<unknown>;\n    };\n    readonly reflect?: () => Promise<unknown>;\n}",
+            "dist/server/cron/index.d.ts#DreamingCronOptions": "interface DreamingCronOptions {\n    readonly schedule: string;\n    readonly agents: () => readonly DreamingCronAgent[] | Promise<readonly DreamingCronAgent[]>;\n    readonly catchUp?: 'latest';\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
           }
         },

@@ -353,6 +353,21 @@ With no lock, a single process behaves as before, and the boot line says the cro
 every dev boot. It prints how many are declared; `loopzero dev --crons` schedules them. Cron files
 are loaded once at boot, so an edit takes effect after restarting `dev`.
 
+A nightly memory consolidation is a cron like any other. `defineDreamingCron(name, { schedule,
+agents })` reflects and then dreams for each agent in turn (`agents` returns `{ agentId, dreaming,
+reflect }`, where `dreaming` is a `loopzero-agents/dreaming` `createDreaming` and `reflect` is, for
+example, LoopMem's `reflect` on the agent's scope). Under the shared lock each tick runs once across
+replicas, which the dreaming's own timer, one per process, cannot promise, so give those dreamings
+no schedule of their own. An agent that fails does not stop the others; the tick then fails naming
+each one.
+
+```typescript
+export default defineDreamingCron('nightly-dream', {
+  schedule: '0 3 * * *',
+  agents: () => bots.map((bot) => ({ agentId: bot.handle, dreaming: bot.dreaming, reflect: () => memory.reflect({ agentId: bot.handle }) })),
+})
+```
+
 ## Daemons
 
 A daemon is a task that stays up as long as the server, such as a bot holding a WebSocket to its
