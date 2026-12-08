@@ -37,7 +37,7 @@ you know where to look.
 
 ## Install
 
-JetPack's own Node is too old for LoopClaw, which needs 22.16.0 or newer. Install the release
+JetPack's own Node is too old for LoopClaw, which needs 22.18.0 or newer. Install the release
 LoopClaw pins in [`node-release.sha256`](../../node-release.sha256), checking its SHA-256 before
 unpacking it (replace the version and digest with the `linux-arm64` line of that file):
 

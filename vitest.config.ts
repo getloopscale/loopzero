@@ -52,13 +52,13 @@ if (
 }
 
 /**
- * LoopClaw refuses to load below Node 22.16 (SQLite's backup API; `apps/loopclaw/package.json`
- * engines), so on the framework's 22.12 floor leg its project would only fail at import. It runs
+ * LoopClaw refuses to load outside `^22.18.0 || >=24.11.0` (`apps/loopclaw/package.json` engines,
+ * set by its narrowest dependency, getloopscale/loopzero#36), so on the framework's 22.12 floor leg its project would only fail at import. It runs
  * in its own CI job on a Node that meets its range; here it is left out below that range.
  */
 export function nodeSupportsLoopClaw(version = process.versions.node): boolean {
   const [major = 0, minor = 0] = version.split('.').map(Number)
-  return (major === 22 && minor >= 16) || (major === 23 && minor >= 8) || major >= 24
+  return (major === 22 && minor >= 18) || (major === 24 && minor >= 11) || major >= 25
 }
 
 export default defineConfig({

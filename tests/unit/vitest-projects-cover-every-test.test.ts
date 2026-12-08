@@ -226,7 +226,7 @@ const DECLARED_EXCLUSIONS: { pattern: RegExp; why: string }[] = [
 if (!nodeSupportsLoopClaw()) {
   DECLARED_EXCLUSIONS.push({
     pattern: /^apps\/loopclaw\//,
-    why: 'vitest.config.ts omits the LoopClaw project on Node below its engines range (^22.16.0 || >=23.8.0)',
+    why: 'vitest.config.ts omits the LoopClaw project on Node below its engines range (^22.18.0 || >=24.11.0)',
   })
 }
 

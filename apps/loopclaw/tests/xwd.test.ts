@@ -1,6 +1,6 @@
 import { inflateSync } from 'node:zlib'
 
-import { readXwdHeader, XwdFormatError, XwdNotWrittenError, xwdToPng } from 'loopzero-sdk-tools'
+import { readXwdHeader, XwdFormatError, XwdNotWrittenError, xwdToPng } from 'loopzero-sdk-tools/computer'
 import { describe, expect, it } from 'vitest'
 
 import { buildXwd } from './xwd-fixtures.js'

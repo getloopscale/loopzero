@@ -29,10 +29,16 @@ export class NoResultSubmittedError extends LoopZeroAgentError {
  * correct itself. After the run, read the value with `result()`.
  *
  * The schema must describe an object (tool inputs are objects); anything else throws `ConfigurationError`.
+ *
+ * `stopOnSubmit: true` ends the run on the first valid submission (the SDK's `CustomTool.endsRun`):
+ * the run finishes with the handler's `ok` and the model is not called again. A rejected submission
+ * still goes back to the model, so it can correct itself. Without it, a model that calls the tool
+ * again after each `ok` runs the iteration budget out and the run rejects, although `result()`
+ * holds a valid answer (getloopscale/loopzero#28).
  */
 export function createResultCapture<T>(
   schema: z.ZodType<T>,
-  opts?: { name?: string; description?: string },
+  opts?: { name?: string; description?: string; stopOnSubmit?: boolean },
 ): ResultCapture<T> {
   const name = opts?.name ?? 'submit_result'
   const jsonSchema = z.toJSONSchema(schema) as Record<string, unknown>
@@ -49,6 +55,7 @@ export function createResultCapture<T>(
       name,
       description: opts?.description ?? 'Submit your final result.',
       inputSchema: jsonSchema,
+      ...(opts?.stopOnSubmit === true ? { endsRun: true } : {}),
       handler(input: unknown) {
         const parsed = schema.safeParse(input)
         if (!parsed.success) {

@@ -10,15 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `loopzero`: `settle: { seconds, maxSeconds }` on enqueue waits for a burst of one `concurrencyKey` to end before any of it runs, so three messages typed in a row are answered as one batch instead of the first alone; `maxSeconds` caps the wait for a chat that never pauses. `ctx.queue.enqueue` and the `enqueue` mode of `handleChannelWebhook` take it too.
 
-### Fixed
-
-- `loopzero-agents`: `loopzero-agents/tools` loads with `loopzero-sdk-tools` 0.3.0, which moved the computer-use names to its `/computer` subpath (#41).
-
-## [loopzero-agents 0.2.3, loopzero-host 0.4.0, loopzero 0.5.0] - 2026-12-08
-
-### Added
-
-- `loopzero`: what an agent answering chat messages needs from jobs, all opt-in (#38): `runAt`, `concurrencyKey`, `keepKeyForSeconds` and `retryAfterSeconds` on enqueue or from a handler's error, `batch` and `maxRunSeconds` on `defineJob`, `handleChannelWebhook` that stores the delivery as a job before it answers, `catchUp: 'latest'` for a cron that missed its tick, and `createTestJobQueue` in `loopzero/testing` for testing jobs against a real Postgres.
+## [loopzero-agents 0.3.0, create-loopzero 0.2.1, loopzero 0.6.0] - 2026-12-08
 
 ### Changed
 
@@ -28,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `loopzero-agents`: every reasoning delta of a turn is streamed. Only the first `thinking` event got through, so LoopCode showed a line such as "The user says" and dropped the rest of the reasoning. The complete reasoning message is still dropped when its deltas already streamed (#9).
 - `loopzero-agents`: the result of a tool is streamed once the SDK has sent both of its reports, not when the next text arrives, so it no longer reaches the page after the next gated call and its approval request. `HitlWiring` takes `beforeApproval`, awaited before `approval_required` is emitted; the agent endpoint uses it to let the run's earlier events through first (#6).
+- `loopzero-agents`: `loopzero-agents/tools` loads with `loopzero-sdk-tools` 0.3.0, which moved the computer-use names to its `/computer` subpath (#41).
 - `loopzero`: a job whose lease expired on its last attempt is failed by the next `dequeue`, not leased again past `maxAttempts`. A worker that died before `ack` or `nack` left the job to run again, so a job that crashed the process restarted the app in a loop. `PostgresJobBackend` sets `failed_at` with the `last_error` "lease expired on the last attempt"; `InMemoryJobBackend` drops the job with a warning. `JobBackend.dequeue` takes `maxAttemptsByName` (the new `JobDequeueOptions`), which the runner fills from the job definitions (#11, #24).
 - `loopzero`: the optional `loopzero-ui` peer accepts 0.2 (`^0.1.0 || ^0.2.0`). The range was `^0.1.0`, which excludes 0.2.0 under npm's rules for 0.x, so `npm ci` of the latest `loopzero` and `loopzero-ui` failed with ERESOLVE (#33).
 - `loopzero`: `loopzero db migrate`, `push`, `generate`, `studio` and `check` find an installed drizzle-kit 0.31. The CLI resolved `drizzle-kit/package.json`, which that version leaves out of its `exports`, and printed "drizzle-kit not found". It now reads `node_modules/drizzle-kit/package.json` from the project directory upward, and a lookup that fails names the resolver's error code (#1).

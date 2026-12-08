@@ -16,8 +16,10 @@ createInterface({ input: process.stdin }).on('line', (line) => {
         capabilities: m.params.capabilities,
         argv: process.argv.slice(2),
         cwd: process.cwd(),
+        // What the proxy promises to strip, and nothing else: `pnpm test` exports
+        // LOOPZERO_TEST_RUN_ID, which the proxy has no reason to touch.
         env: Object.keys(process.env).filter(
-          (k) => k.startsWith('PLAYWRIGHT_MCP_') || k.startsWith('LOOPZERO_'),
+          (k) => k.startsWith('PLAYWRIGHT_MCP_') || k === 'LOOPZERO_BROWSER_CDP_HEADERS',
         ),
         config: process.argv.includes('--config')
           ? JSON.parse(readFileSync(process.argv[process.argv.indexOf('--config') + 1], 'utf8'))

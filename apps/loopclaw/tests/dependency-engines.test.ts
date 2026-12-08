@@ -33,7 +33,6 @@ interface Manifest {
  * new one.
  */
 const KNOWN_NARROWER: Readonly<Record<string, { node: string; issue: string }>> = {
-  indexeddbshim: { node: '^22.18.0 || >= 24.11.0', issue: 'getloopscale/loopzero#36' },
   'better-sqlite3': {
     node: '20.x || 22.x || 23.x || 24.x || 25.x || 26.x',
     issue: 'getloopscale/loopzero#37',

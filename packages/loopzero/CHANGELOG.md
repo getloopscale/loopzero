@@ -1,5 +1,19 @@
 # loopzero
 
+## 0.6.0
+
+### Minor Changes
+
+- 6076242: `loopzero` needs `loopzero-sdk` 0.4.1 or later as its peer, the floor of the `loopzero-agents` it depends on. The peer range was `>=0.1.0 <1.0.0`, so an app on an older SDK satisfied the peer and npm installed a second SDK copy for `loopzero-agents` (#25, #28).
+
+### Patch Changes
+
+- Updated dependencies [6076242]
+- Updated dependencies [6076242]
+- Updated dependencies [6076242]
+- Updated dependencies [ccfd387]
+  - loopzero-agents@0.3.0
+
 ## 0.5.0
 
 ### Minor Changes
@@ -879,8 +893,8 @@
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                              [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                              were found and every /api/agents/* route will 404.
+                                                                                [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 

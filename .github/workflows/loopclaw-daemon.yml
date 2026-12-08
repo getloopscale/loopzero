@@ -43,7 +43,7 @@ jobs:
       # This job handles the provider key, so ADR-0021 pins the action by commit.
       - uses: getloopscale/shared-workflows/actions/setup@113184169882f82a786546f0fe08ce0e28f98802 # v1
         with:
-          # LoopClaw needs Node 22.16 or later and `.nvmrc` holds the framework's 22.12 floor.
+          # LoopClaw needs Node 22.18 or later and `.nvmrc` holds the framework's 22.12 floor.
           node-version: '22'
       - name: Install LoopClaw's workspace
         shell: bash

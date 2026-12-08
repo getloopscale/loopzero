@@ -39,8 +39,8 @@ const STUBS: Readonly<Record<Stub, string>> = {
   node: [
     '#!/bin/sh',
     'case "$1" in',
-    '  -p) echo "${STUB_NODE_VERSION:-22.16.0}" ;;',
-    '  --version) echo "v${STUB_NODE_VERSION:-22.16.0}" ;;',
+    '  -p) echo "${STUB_NODE_VERSION:-22.18.0}" ;;',
+    '  --version) echo "v${STUB_NODE_VERSION:-22.18.0}" ;;',
     `  *) ${RECORD}; echo "$PATH" > "$RECORD_DIR/node.path"; /usr/bin/mkdir -p apps/loopclaw/dist; echo '#!/usr/bin/env node' > apps/loopclaw/dist/cli.js; exit "\${STUB_NODE_BUILD_EXIT:-0}" ;;`,
     'esac',
   ].join('\n'),
@@ -126,16 +126,16 @@ describe('install.sh', () => {
     const oldNode = machine(['node', 'git', 'pnpm'])
     const refusedNode = install(oldNode, { STUB_NODE_VERSION: '20.0.0', LOOPCLAW_INSTALL_NODE: 'no' })
     expect(refusedNode.status).toBe(1)
-    expect(refusedNode.stderr).toMatch(/^loopclaw install: node 22\.16\.0 .*required/m)
+    expect(refusedNode.stderr).toMatch(/^loopclaw install: node 22\.18\.0 .*required/m)
     expect(existsSync(launcher(oldNode))).toBe(false)
     expect(calls(oldNode, 'pnpm')).toEqual([])
   })
 
-  it.each(['22.12.0', '22.15.9', '23.7.9'])('with LOOPCLAW_INSTALL_NODE=no, refuses Node %s before installing or writing a launcher', (version) => {
+  it.each(['22.12.0', '22.17.9', '23.8.0', '24.10.9'])('with LOOPCLAW_INSTALL_NODE=no, refuses Node %s before installing or writing a launcher', (version) => {
     const m = machine(['node', 'git', 'pnpm'])
     const result = install(m, { STUB_NODE_VERSION: version, LOOPCLAW_INSTALL_NODE: 'no' })
     expect(result.status).toBe(1)
-    expect(result.stderr).toContain('node 22.16.0 or 23.8.0 and later is required')
+    expect(result.stderr).toContain('node 22.18.0 or 24.11.0 and later is required')
     expect(calls(m, 'pnpm')).toEqual([])
     expect(existsSync(launcher(m))).toBe(false)
   })
@@ -229,7 +229,7 @@ describe('install.sh installs Node when none is supported', () => {
   const FIXTURE_VERSION = '22.99.0'
 
   /** A `node-v<version>-linux-<arch>.tar.gz` whose `bin/node` is the recording node stub. */
-  function nodeTarball(m: Machine, arch: string, binary = STUBS.node.replaceAll('${STUB_NODE_VERSION:-22.16.0}', FIXTURE_VERSION)): { file: string; sha256: string; name: string } {
+  function nodeTarball(m: Machine, arch: string, binary = STUBS.node.replaceAll('${STUB_NODE_VERSION:-22.18.0}', FIXTURE_VERSION)): { file: string; sha256: string; name: string } {
     const name = `node-v${FIXTURE_VERSION}-linux-${arch}`
     const tree = join(m.root, 'fixture')
     mkdirSync(join(tree, name, 'bin'), { recursive: true })
@@ -323,7 +323,7 @@ describe('install.sh installs Node when none is supported', () => {
     const result = install(m, env)
 
     expect(result.status).toBe(1)
-    expect(result.stderr).toContain(`loopclaw install: ${message}; install node 22.16.0 or 23.8.0 and later yourself`)
+    expect(result.stderr).toContain(`loopclaw install: ${message}; install node 22.18.0 or 24.11.0 and later yourself`)
     expect(calls(m, 'curl')).toEqual([])
   })
 
@@ -346,7 +346,7 @@ describe('install.sh installs Node when none is supported', () => {
     expect(versions.size).toBe(1)
     const [major, minor] = [...versions][0]!.split('.').map(Number) as [number, number]
     const { engines } = JSON.parse(readFileSync(join(APP_DIR, 'package.json'), 'utf8')) as { engines: { node: string } }
-    expect(engines.node).toBe('^22.16.0 || >=23.8.0')
-    expect((major === 22 && minor >= 16) || (major === 23 && minor >= 8) || major >= 24).toBe(true)
+    expect(engines.node).toBe('^22.18.0 || >=24.11.0')
+    expect((major === 22 && minor >= 18) || (major === 24 && minor >= 11) || major >= 25).toBe(true)
   })
 })

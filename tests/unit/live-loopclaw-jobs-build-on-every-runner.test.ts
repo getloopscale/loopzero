@@ -7,7 +7,7 @@ import { parse } from 'yaml'
 /**
  * The jobs that build and run LoopClaw against a real model (#1235, #1273). A dispatch on 2026-11-09
  * failed on all three runners before any test ran: Linux on Node 22.12 (`.nvmrc`, the framework's
- * floor) while LoopClaw needs 22.16, Windows because `pnpm` is a `.cmd` shim that spawnSync cannot
+ * floor) while LoopClaw needed 22.16 (22.18 since getloopscale/loopzero#36), Windows because `pnpm` is a `.cmd` shim that spawnSync cannot
  * start without a shell, and macOS because the type build ran out of heap.
  */
 interface Step {

@@ -2351,7 +2351,7 @@
         },
         "CustomTool": {
           "tier": "stable",
-          "declaration": "interface CustomTool {\n    name: string;\n    description: string;\n    inputSchema: Record<string, unknown>;\n    handler: (input: Record<string, unknown>, ctx?: {\n        signal?: AbortSignal;\n        context?: unknown;\n        messages?: readonly ToolContextMessage[];\n        threadId?: string;\n    }) => string | ToolResultContentBlock[] | Promise<string | ToolResultContentBlock[]>;\n}",
+          "declaration": "interface CustomTool {\n    name: string;\n    description: string;\n    inputSchema: Record<string, unknown>;\n    endsRun?: boolean;\n    handler: (input: Record<string, unknown>, ctx?: {\n        signal?: AbortSignal;\n        context?: unknown;\n        messages?: readonly ToolContextMessage[];\n        threadId?: string;\n    }) => string | ToolResultContentBlock[] | Promise<string | ToolResultContentBlock[]>;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -2941,7 +2941,7 @@
         },
         "ErrorMetadata": {
           "tier": "stable",
-          "declaration": "interface ErrorMetadata {\n    provider: string;\n    endpoint: string;\n    code: ErrorCode;\n    statusCode?: number;\n    retryAfter?: number;\n    raw?: unknown;\n}",
+          "declaration": "interface ErrorMetadata {\n    provider: string;\n    endpoint: string;\n    code: ErrorCode;\n    statusCode?: number;\n    retryAfter?: number;\n    raw?: unknown;\n    providerCode?: string;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -8508,7 +8508,7 @@
         },
         "createResultCapture": {
           "tier": "stable",
-          "declaration": "declare function createResultCapture<T>(schema: z.ZodType<T>, opts?: {\n    name?: string;\n    description?: string;\n}): ResultCapture<T>;",
+          "declaration": "declare function createResultCapture<T>(schema: z.ZodType<T>, opts?: {\n    name?: string;\n    description?: string;\n    stopOnSubmit?: boolean;\n}): ResultCapture<T>;",
           "runtime": true,
           "deprecatedSince": null,
           "references": ["dist/bridge-entry-<hash>.d.ts#ResultCapture"],
@@ -12687,7 +12687,7 @@
         },
         "AuthProvider": {
           "tier": "stable",
-          "declaration": "declare class AuthProvider {\n    private readonly config;\n    private readonly store;\n    private readonly refreshBeforeMs;\n    private readonly requestTimeoutMs;\n    private readonly onTransientFailure;\n    constructor(config: OAuthProviderConfig, store: CredentialStoreConfig, options?: AuthProviderOptions);\n    ensureFresh(resolved: ResolvedCredential, deps: EnsureFreshHttpDeps, env?: Record<string, string | undefined>): Promise<ResolvedCredential>;\n    private static readonly refreshInFlight;\n    private refreshUnderLock;\n    deviceLogin(deviceConfig: OpenAIDeviceConfig, deps: DeviceLoginDeps, hooks: DeviceLoginHooks): Promise<OAuthTokens>;\n    persist(provider: string, tokens: OAuthTokens, env?: Record<string, string | undefined>): string;\n}",
+          "declaration": "declare class AuthProvider {\n    private readonly config;\n    private readonly store;\n    private readonly refreshBeforeMs;\n    private readonly requestTimeoutMs;\n    private readonly onTransientFailure;\n    constructor(config: OAuthProviderConfig, store: CredentialStoreConfig, options?: AuthProviderOptions);\n    ensureFresh(resolved: ResolvedCredential, deps: EnsureFreshHttpDeps, env?: Record<string, string | undefined>): Promise<ResolvedCredential>;\n    private static readonly refreshInFlight;\n    private reReadUnderLock;\n    private refreshUnderLock;\n    deviceLogin(deviceConfig: OpenAIDeviceConfig, deps: DeviceLoginDeps, hooks: DeviceLoginHooks): Promise<OAuthTokens>;\n    persist(provider: string, tokens: OAuthTokens, env?: Record<string, string | undefined>): string;\n}",
           "runtime": true,
           "deprecatedSince": null,
           "references": [
@@ -12972,7 +12972,7 @@
         },
         "OAuthTokens": {
           "tier": "stable",
-          "declaration": "export interface OAuthTokens {\n    access: string;\n    refresh: string;\n    expires: number;\n    accountId?: string;\n    idToken?: string;\n}",
+          "declaration": "export interface OAuthTokens {\n    access: string;\n    refresh?: string;\n    expires: number;\n    accountId?: string;\n    idToken?: string;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -13214,7 +13214,7 @@
         },
         "StoredOAuthCredential": {
           "tier": "stable",
-          "declaration": "export interface StoredOAuthCredential {\n    type: \"oauth\";\n    provider: string;\n    access: string;\n    refresh: string;\n    expires: number;\n    account_id?: string;\n    id_token?: string;\n}",
+          "declaration": "export interface StoredOAuthCredential {\n    type: \"oauth\";\n    provider: string;\n    access: string;\n    refresh?: string;\n    expires: number;\n    account_id?: string;\n    id_token?: string;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -17469,7 +17469,7 @@
         },
         "createResultCapture": {
           "tier": "stable",
-          "declaration": "declare function createResultCapture<T>(schema: z.ZodType<T>, opts?: {\n    name?: string;\n    description?: string;\n}): ResultCapture<T>;",
+          "declaration": "declare function createResultCapture<T>(schema: z.ZodType<T>, opts?: {\n    name?: string;\n    description?: string;\n    stopOnSubmit?: boolean;\n}): ResultCapture<T>;",
           "runtime": true,
           "deprecatedSince": null,
           "references": ["dist/bridge-entry-<hash>.d.ts#ResultCapture"],

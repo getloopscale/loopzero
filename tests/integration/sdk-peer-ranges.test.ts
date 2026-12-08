@@ -98,14 +98,15 @@ describe('SDK-family peer/version ranges are closed + aligned', () => {
     // A narrower devDep would refuse the floor that dep-check's floor leg overrides the tree to.
     const root = readPkg('package.json')
     const dev = root.devDependencies as Record<string, string>
-    expect(dev['loopzero-sdk']).toBe('>=0.1.0 <1.0.0')
+    // The workspace's own loopzero-agents needs 0.4.1, so the tree cannot install anything lower.
+    expect(dev['loopzero-sdk']).toBe('>=0.4.1 <1.0.0')
   })
 
   it('test_the_published_packages_declare_the_sdk_range_of_the_current_line', () => {
-    // The version line restarted at 0.1.0, and every release of it has what each package calls,
-    // so the three peers share one floor.
+    // The version line restarted at 0.1.0. host and presenter call nothing newer; loopzero peers the
+    // floor of the loopzero-agents it depends on, 0.4.1 (getloopscale/loopzero#25, #28).
     const floors: Record<string, string> = {
-      'packages/loopzero/package.json': '>=0.1.0 <1.0.0',
+      'packages/loopzero/package.json': '>=0.4.1 <1.0.0',
       'packages/host/package.json': '>=0.1.0 <1.0.0',
       'packages/presenter/package.json': '>=0.1.0 <1.0.0',
     }
@@ -116,8 +117,9 @@ describe('SDK-family peer/version ranges are closed + aligned', () => {
     // loopzero-agents depends on the SDK directly, and the same range as the peers: `^0.1.0` gave an
     // app on loopzero-sdk 0.2 a second copy of the SDK inside loopzero-agents.
     const agents = readPkg('packages/agents/package.json').dependencies as Record<string, string>
-    expect(agents['loopzero-sdk']).toBe('>=0.1.0 <1.0.0')
-    expect(agents['loopzero-sdk-tools']).toBe('>=0.1.0 <1.0.0')
+    expect(agents['loopzero-sdk']).toBe('>=0.4.1 <1.0.0')
+    // 0.3.0 moved the computer tool to `loopzero-sdk-tools/computer`, which `./tools` re-exports.
+    expect(agents['loopzero-sdk-tools']).toBe('>=0.3.0 <1.0.0')
     const root = readPkg('package.json') as { pnpm: { overrides: Record<string, string> } }
     // The tree runs on one exact SDK, and it has to be a release of the declared line.
     const override = root.pnpm.overrides['loopzero-sdk'] ?? ''

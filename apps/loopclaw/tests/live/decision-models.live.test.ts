@@ -1,5 +1,5 @@
-import { evaluateLiquidDecisions, evaluateNativeDecisions } from 'loopzero-sdk'
-import type { DecisionQuestion, NativeDecisionProvider } from 'loopzero-sdk'
+import { evaluateLiquidDecisions, evaluateNativeDecisions } from 'loopzero-sdk/decision'
+import type { DecisionQuestion, NativeDecisionProvider } from 'loopzero-sdk/decision'
 import { describe, expect, it } from 'vitest'
 
 /**

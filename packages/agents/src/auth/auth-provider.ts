@@ -76,6 +76,16 @@ const TRANSIENT_REASONS = [
 /** Classifies a refresh failure. `invalid_grant` is terminal; network and 5xx are transient. */
 export function classifyRefreshFailure(err: unknown): RefreshFailure {
   const text = err instanceof Error ? `${err.name}: ${err.message}` : String(err)
+  // A credential stored without a refresh token (getloopscale/loopzero#26) expires for good: the SDK
+  // says so with this code before any network call, and only a new sign-in recovers it.
+  const code = (err as { code?: unknown } | null)?.code
+  if (code === 'oauth_refresh_token_missing') {
+    return new RefreshFailure(
+      'the credential expired and has no refresh token: log in again. Retrying does not change the outcome.',
+      false,
+      { cause: err },
+    )
+  }
   if (/invalid_grant|invalid_request|unauthorized_client/i.test(text)) {
     return new RefreshFailure(
       'the refresh token is no longer valid — log in again. Retrying does not change the outcome.',
@@ -275,6 +285,28 @@ export class AuthProvider {
   private static readonly refreshInFlight = new Map<string, Promise<ResolvedCredential>>()
 
   /**
+   * RE-READ after acquiring the lock: another process may have refreshed while we waited. The margin
+   * moves the expiry the SDK decides on, AFTER the re-read: moved before it, the file's value would
+   * overwrite it (#1286). A credential the SDK did not refresh comes back as the same object, and then
+   * the caller gets the real expiry back (`current`), not the moved one (`decidedOn`).
+   */
+  private reReadUnderLock(
+    resolved: ResolvedCredential,
+    env?: Record<string, string | undefined>,
+  ): { current: ResolvedCredential; decidedOn: ResolvedCredential } {
+    const stored = readStoredOAuth(this.store, env)
+    const current =
+      stored !== undefined
+        ? { ...resolved, apiKey: stored.access, expiresAt: stored.expires }
+        : resolved
+    const decidedOn =
+      this.refreshBeforeMs > 0 && current.expiresAt !== undefined
+        ? { ...current, expiresAt: current.expiresAt - this.refreshBeforeMs }
+        : current
+    return { current, decidedOn }
+  }
+
+  /**
    * The refresh itself, serialized across PROCESSES and with a re-read.
    *
    * The re-read is not a detail: without it the lock merely serializes, and the second process
@@ -289,19 +321,7 @@ export class AuthProvider {
     env?: Record<string, string | undefined>,
   ): Promise<ResolvedCredential> {
     return withFileLock(filePath, async () => {
-      // RE-READ after acquiring the lock: another process may have refreshed while we waited.
-      const doDisco = readStoredOAuth(this.store, env)
-      const current =
-        doDisco !== undefined
-          ? { ...resolved, apiKey: doDisco.access, expiresAt: doDisco.expires }
-          : resolved
-      // The margin moves the expiry the SDK decides on, AFTER the re-read: moved before it, the file's
-      // value would overwrite it (#1286). A credential the SDK did not refresh comes back as the same
-      // object, and then the caller gets the real expiry back, not the moved one.
-      const decidedOn =
-        this.refreshBeforeMs > 0 && current.expiresAt !== undefined
-          ? { ...current, expiresAt: current.expiresAt - this.refreshBeforeMs }
-          : current
+      const { current, decidedOn } = this.reReadUnderLock(resolved, env)
       // Retry ONLY on the transient class. An `invalid_grant` fails on the FIRST try: the token was
       // revoked and no attempt changes that — insisting only delays the message the user needs to read.
       //

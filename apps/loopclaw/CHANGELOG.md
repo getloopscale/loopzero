@@ -11,6 +11,8 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-08
+
 ### Added
 
 - A message sent to the Raft agent reaches the chat with its text, its author and its conversation (direct message, channel or thread), read with `raft message resolve`, and a reply Raft holds while it catches up is sent again. `loopzero-gateway-raft` goes from 0.2.0 to 0.3.0 for this (parity row OC-159).
@@ -21,6 +23,9 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- `loopzero-acp`, `loopzero-memory-loopmem` and `loopzero-storage-postgres` move to 0.1.3, 0.1.3 and 0.1.2, the releases whose `loopzero-sdk` peer accepts the 0.4 line LoopClaw runs on. With the earlier pins `npm install loopclaw` printed three "ERESOLVE overriding peer dependency" warnings.
+- LoopClaw needs Node 22.18.0 or newer on Node 22, or 24.11.0 or newer (`engines.node` is `^22.18.0 || >=24.11.0`). Node 22.16 and 22.17, every 23.x and 24.0 to 24.10 are no longer supported, and `loopclaw` and `install.sh` refuse them with the supported range. That is the range `indexeddbshim`, the optional dependency behind Matrix end-to-end encryption, declares in every 19.x release; before, `npm install loopclaw` printed `EBADENGINE` on those versions and failed with `engine-strict=true` (#36).
+- LoopClaw runs on `loopzero-sdk` 0.4.1 and `loopzero-sdk-tools` 0.3.0. The computer-use tool and its screenshot decoder are imported from `loopzero-sdk-tools/computer`, where 0.3.0 moved them; the tool itself is unchanged.
 - An image, clip or track that the chat platform refuses to attach is sent again as a file before the reply falls back to saying where it was saved, so a platform that takes files but not that kind still gets it (parity row OC-64).
 - A chat answer shows while it is written: on a platform whose adapter can edit a sent message, such as Telegram, the reply goes out with its first paragraphs and is edited in place as the rest arrives, instead of arriving whole at the end. A spoken reply, or one under a progress card, is still sent whole, and files the answer produced follow it in a message of their own. `loopzero-gateway-agent` goes from 0.2.0 to 0.3.0 for this (parity row OC-49).
 
