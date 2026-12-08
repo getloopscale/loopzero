@@ -497,3 +497,87 @@ describe('options and files', () => {
     expect(model.prompts[0]).not.toContain('Saturday')
   })
 })
+
+/** The owner corrected an old fact across three sessions: they live in Porto now, not Lisbon. */
+const MOVED: readonly Turn[] = [
+  { user: 'Correction: the owner lives in Porto now', hoursAgo: 30, session: 'p1', scope: 'owner' },
+  {
+    user: 'Remember the owner lives in Porto, not Lisbon',
+    hoursAgo: 20,
+    session: 'p2',
+    scope: 'owner',
+  },
+  { user: 'Yes, the owner lives in Porto these days', hoursAgo: 10, session: 'p3', scope: 'owner' },
+]
+
+/** The saved memory ids the prompt shows, read from its JSON block. */
+function savedIds(prompt: string): unknown[] {
+  const json = /```json\n([\s\S]*?)\n```/.exec(prompt)?.[1] ?? '{}'
+  return (JSON.parse(json) as { savedMemories: unknown[] }).savedMemories
+}
+
+const movedAnswer = (prompt: string): DreamingModelAnswer => ({
+  text: JSON.stringify({
+    memories: [
+      {
+        text: 'The owner lives in Porto.',
+        evidence: excerptIds(prompt),
+        importance: 8,
+        replaces: ['m0', 'm-unknown'],
+      },
+    ],
+    diary: 'The owner moved.',
+  }),
+})
+
+describe('a dreaming run that replaces obsolete memories', () => {
+  it('keeps only the newer of two contradictory memories, and the report records the swap', async () => {
+    const { memory, dreaming } = setup(
+      { replaceObsolete: true, model: scriptedModel(movedAnswer) },
+      MOVED,
+    )
+    const report = await dreaming.run()
+
+    expect(report.status).toBe('ok')
+    expect([...memory.entries.values()]).toEqual(['The owner lives in Porto.'])
+    expect(report.promoted).toHaveLength(1)
+    expect(report.promoted[0]).toMatchObject({
+      text: 'The owner lives in Porto.',
+      replaced: [{ memoryId: 'm0', text: 'The owner lives in Lisbon.' }],
+    })
+    expect(report.diary).toContain('replaces "The owner lives in Lisbon."')
+  })
+
+  it('shows the model each saved memory with its id, so it can name the one a fact replaces', async () => {
+    const model = scriptedModel(movedAnswer)
+    const { dreaming } = setup({ replaceObsolete: true, model }, MOVED)
+    await dreaming.run()
+    expect(savedIds(model.prompts[0] ?? '')).toEqual([
+      { id: 'm0', text: 'The owner lives in Lisbon.' },
+    ])
+    expect(model.prompts[0]).toContain('"replaces"')
+  })
+
+  it('without replaceObsolete, adds the new memory and keeps the old one', async () => {
+    const model = scriptedModel(movedAnswer)
+    const { memory, dreaming } = setup({ model }, MOVED)
+    const report = await dreaming.run()
+    expect([...memory.entries.values()]).toEqual([
+      'The owner lives in Lisbon.',
+      'The owner lives in Porto.',
+    ])
+    expect(report.promoted[0]?.replaced).toBeUndefined()
+    expect(savedIds(model.prompts[0] ?? '')).toEqual(['The owner lives in Lisbon.'])
+  })
+
+  it('undo brings the replaced memory back and removes the new one', async () => {
+    const { memory, dreaming } = setup(
+      { replaceObsolete: true, model: scriptedModel(movedAnswer) },
+      MOVED,
+    )
+    await dreaming.run()
+    const undone = await dreaming.undo()
+    expect(undone).toMatchObject({ removed: 1, restored: 1 })
+    expect([...memory.entries.values()]).toEqual(['The owner lives in Lisbon.'])
+  })
+})
