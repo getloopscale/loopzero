@@ -31,7 +31,7 @@ export type { Sandbox, CodeModeApi, CodeModeConfig, CodeModePermission } from '.
 
 // Channel webhook routes (Slack / Telegram / Discord) with per-platform signature validation.
 export { handleChannelWebhook, parseChannelPath, isChannelPath } from './channel-webhook.js'
-export type { ChannelMessage, ChannelWebhookConfig } from './channel-webhook.js'
+export type { ChannelEnqueue, ChannelMessage, ChannelWebhookConfig } from './channel-webhook.js'
 
 // In-process agent-turn seam (M35, Model A): drive an agent turn in one process with inline HITL.
 // M84 — the transport LIVES in `loopzero-agents`. A pass-through, not a copy (ADR-2).
