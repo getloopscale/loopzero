@@ -1,5 +1,17 @@
 # loopzero-agents
 
+## 0.3.0
+
+### Minor Changes
+
+- 6076242: `loopzero-agents` needs `loopzero-sdk` 0.4.1. The `post_assistant_reply` and `on_session_end` hooks of an agent carry the run's `usage` and `cost`, once per run, and `usageFromRun` reads that context as it reads a run result (#25).
+- 6076242: `createResultCapture(schema, { stopOnSubmit: true })` ends the run on the first valid submission, through the SDK's `endsRun`, without another model call. A model that called `submit_result` again after each `ok` ran the iteration budget out, and the run rejected although `result()` held a valid answer. A submission that fails validation still goes back to the model (#28).
+
+### Patch Changes
+
+- 6076242: `AuthProvider.ensureFresh` fails on the first attempt with "the credential expired and has no refresh token: log in again" when an OAuth credential stored without a refresh token has expired. It reported a generic "failure refreshing the credential". `writeCredential` and `persistOAuthTokens` from `loopzero-agents/auth` store such a credential with its expiry (#26).
+- ccfd387: `loopzero-agents/tools` loads again with `loopzero-sdk-tools` 0.3.0 (#41). That release moved `createComputerTool`, `XWD_LIMITS`, `xwdToPng`, `readXwdHeader`, `XwdFormatError` and `XwdNotWrittenError` to `loopzero-sdk-tools/computer`, and npm installs it for the `>=0.1.0 <1.0.0` range, so importing `loopzero-agents/tools` threw "does not provide an export named 'XWD_LIMITS'". The names are now re-exported from the new sub-path, unchanged, and the range is `>=0.3.0 <1.0.0`.
+
 ## 0.2.3
 
 ### Patch Changes

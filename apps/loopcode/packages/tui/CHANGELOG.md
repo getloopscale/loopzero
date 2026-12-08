@@ -1,5 +1,17 @@
 # loopcode-tui
 
+## 0.1.37
+
+### Patch Changes
+
+- Updated dependencies [6076242]
+- Updated dependencies [6076242]
+- Updated dependencies [6076242]
+- Updated dependencies [ccfd387]
+  - loopzero-agents@0.3.0
+  - loopcode-agent@0.1.37
+  - loopcode-shared@0.1.37
+
 ## 0.1.36
 
 ### Patch Changes

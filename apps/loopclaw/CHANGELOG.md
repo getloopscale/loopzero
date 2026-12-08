@@ -11,6 +11,8 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-08
+
 ### Added
 
 - A message sent to the Raft agent reaches the chat with its text, its author and its conversation (direct message, channel or thread), read with `raft message resolve`, and a reply Raft holds while it catches up is sent again. `loopzero-gateway-raft` goes from 0.2.0 to 0.3.0 for this (parity row OC-159).
