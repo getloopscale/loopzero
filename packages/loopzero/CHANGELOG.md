@@ -1,5 +1,33 @@
 # loopzero
 
+## 0.5.0
+
+### Minor Changes
+
+- 938d465: `handleChannelWebhook` can accept and enqueue (#38). With `enqueue: { backend, job, eventId, concurrencyKey }` in place of `onMessage`, a delivery whose signature checked out is stored as a job holding the `ChannelMessage`, and the 200 is sent only after that. A process that stops right after answering loses no message, the platform's event id is kept as the idempotency key for a day after the job finished so a redelivery is one job, and the messages of one conversation run one at a time. A delivery that cannot be stored answers 503, which platforms deliver again. `onMessage` is now optional, and a config must pass exactly one of the two.
+- 50e1188: A cron can catch up the tick it missed (#38). With `catchUp: 'latest'`, when the scheduler starts it fires the most recent tick that passed while no process ran the cron, such as during a deploy, once across replicas. Older missed ticks are not replayed, and a cron that never fired has nothing to catch up. The cron lock records which ticks fired; `CronLock` gains an optional `lastFired(name)`, which the Postgres lock implements. Without such a lock the scheduler logs a warning and fires nothing extra.
+- ab28542: Jobs can now hold, group and keep what an agent answering chat messages needs (#38). Every option is opt-in, and a job that uses none of them behaves as before; both `InMemoryJobBackend` and `PostgresJobBackend` implement them.
+
+  - `runAt` on enqueue makes the job available at that time, for a follow-up set for a given moment.
+  - `concurrencyKey` on enqueue runs the jobs of one name that share the key one at a time, oldest first. Pass the conversation id and two messages of one chat are never answered at once. In Postgres a unique index on the running key holds it even when two workers pick a job in the same instant, and a lease that ran out frees the key.
+  - `keepKeyForSeconds` on enqueue keeps the idempotency key that long after the job finished, so a webhook the platform delivers again returns the finished job instead of running it a second time.
+  - `batch: { max }` on `defineJob` takes the pending jobs that share a leased job's `concurrencyKey` into the same run; the handler reads them in `ctx.inputs`, and `ack` or `nack` finishes all of them.
+  - `maxRunSeconds` on `defineJob` makes the runner renew the lease while the handler runs, however short the worker's `lockSeconds`, and abort `ctx.signal` once that time has passed.
+
+  `PostgresJobBackend.migrate()` adds the columns and indexes these need to an existing table.
+
+- c650ad6: A job handler can say when to retry and when not to, without importing loopzero (#38). An error with a finite `retryAfterSeconds` is retried after that wait instead of the backend's backoff, such as a send a platform answered with 429 and a `Retry-After`; `RetryLaterError(message, seconds)` is the ready-made one. An error with `nonRetryable: true` is not retried, like `NonRetryableError`. The structural check is what lets a gateway package throw its own errors and have the runner honor them.
+- 8f2b729: `loopzero/testing` exports `createTestJobQueue({ pool, jobs })` for testing an app's jobs against a real Postgres (#38). It runs the same `PostgresJobBackend` and runner as production on a table of its own, so tests in parallel do not see each other's jobs. `drain()` runs every job available now and the jobs those queue, leaving a job held by `runAt` or a retry delay queued, and `close()` drops the table. The pool is yours; the kit adds no driver dependency.
+
+### Patch Changes
+
+- 53dd7fa: `loopzero db` finds drizzle-kit 0.31 again. It looked the tool up through `drizzle-kit/package.json`, which that version leaves out of its `exports`, and reported the installed package as missing. It now reads `node_modules/drizzle-kit/package.json` from the project directory upward, and a lookup that does fail names the resolver's error code (#1).
+- 75cf3f5: A job whose lease expired on its last attempt is failed by the next `dequeue` instead of being leased again past `maxAttempts`. A worker that died before `ack` or `nack` (a crash, a heap abort) left the job to run again, so a job that crashed the process restarted the app in a loop. `PostgresJobBackend` records it with `failed_at` and the `last_error` "lease expired on the last attempt"; `InMemoryJobBackend` drops it with a warning. `dequeue` takes `maxAttemptsByName`, the ceilings from the job definitions, which the runner passes, so the definition's `maxAttempts` decides here as it does in `nack` (#11, #24).
+- 69a5e96: `loopzero` accepts `loopzero-ui` 0.2 as its optional peer. The range was `^0.1.0`, which under npm's rules for 0.x excludes 0.2.0, so `npm ci` of the latest of both failed with ERESOLVE. It is now `^0.1.0 || ^0.2.0` (#33).
+- Updated dependencies [bac3c68]
+- Updated dependencies [d66c8d7]
+  - loopzero-agents@0.2.3
+
 ## 0.4.0
 
 ### Minor Changes
@@ -851,8 +879,8 @@
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                            [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                            were found and every /api/agents/* route will 404.
+                                                                              [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                              were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 
