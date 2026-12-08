@@ -32,6 +32,13 @@ export interface CronOptions {
    * - 'allow'            — run concurrently
    */
   concurrency?: CronConcurrencyPolicy
+  /**
+   * `'latest'`: when the scheduler starts, fire the most recent tick that passed while no process
+   * ran this cron (a deploy, an outage), once. Ticks before it are not replayed. It needs a cron
+   * lock that remembers fired ticks (`lastFired`, which the Postgres lock has); without one the
+   * scheduler logs a warning and fires nothing extra. A cron that never fired has nothing to catch up.
+   */
+  catchUp?: 'latest'
 }
 
 export interface CronDefinition {
@@ -39,4 +46,5 @@ export interface CronDefinition {
   readonly schedule: string
   readonly handler: (ctx: CronContext) => unknown
   readonly concurrency: CronConcurrencyPolicy
+  readonly catchUp?: 'latest'
 }

@@ -40,9 +40,23 @@ export function defineJob<TInput = unknown>(
   options: JobOptions<TInput>,
 ): JobDefinition<TInput> {
   validateName(name)
+  if (
+    options.batch !== undefined &&
+    !(Number.isInteger(options.batch.max) && options.batch.max >= 1)
+  ) {
+    throw new Error(`defineJob("${name}"): batch.max must be an integer of at least 1.`)
+  }
+  if (
+    options.maxRunSeconds !== undefined &&
+    !(Number.isFinite(options.maxRunSeconds) && options.maxRunSeconds > 0)
+  ) {
+    throw new Error(`defineJob("${name}"): maxRunSeconds must be a number of seconds above 0.`)
+  }
   return {
     name,
     maxAttempts: options.maxAttempts ?? 1,
+    batch: options.batch,
+    maxRunSeconds: options.maxRunSeconds,
     hasInputSchema: options.input !== undefined,
     handler: options.handler,
     inputSchema: options.input,

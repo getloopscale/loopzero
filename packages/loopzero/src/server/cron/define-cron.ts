@@ -43,5 +43,6 @@ export function defineCron(name: string, options: CronOptions): CronDefinition {
     schedule: options.schedule,
     handler: options.handler,
     concurrency: options.concurrency ?? 'forbid',
+    catchUp: options.catchUp,
   }
 }

@@ -62,17 +62,54 @@ function queueFor(backend: JobBackend | undefined, trace: TraceContext): Handler
   })
 }
 
-export function createCronScheduler(
-  definitions: readonly CronDefinition[],
-  options: CronSchedulerOptions = {},
-): CronScheduler {
-  const lock = options.lock
+/**
+ * Fire the latest tick that passed while no process ran this cron, once. The lock decides as for
+ * any tick, so replicas starting together fire it once between them. Errors are logged, never
+ * thrown: a failed catch-up must not stop the scheduler.
+ */
+async function catchUpMissedTick(
+  def: CronDefinition,
+  lock: CronLock | undefined,
+  fire: (missed: Date) => void,
+): Promise<void> {
+  if (lock?.lastFired === undefined) {
+    console.warn(
+      `[loopzero:cron] "${def.name}" declares catchUp but no cron lock records fired ticks ` +
+        '(configure a Postgres jobs backend or a lock with lastFired); no missed tick is fired.',
+    )
+    return
+  }
+  const missed = CronExpressionParser.parse(def.schedule, { tz: 'UTC', currentDate: new Date() })
+    .prev()
+    .toDate()
+  try {
+    const last = await lock.lastFired(def.name)
+    if (last === null || last.getTime() >= missed.getTime()) return
+    if (await lock.acquire(def.name, missed)) fire(missed)
+  } catch (err) {
+    console.error(
+      `[loopzero:cron] "${def.name}" could not catch up the tick at ${missed.toISOString()}:`,
+      err instanceof Error ? err.message : err,
+    )
+  }
+}
+
+/** A config file is plain JS: reject a `lock` that cannot answer before any tick asks it. */
+function assertCronLock(lock: CronLock | undefined): void {
   const candidate = lock as { acquire?: unknown } | null | undefined
   if (candidate !== undefined && typeof candidate?.acquire !== 'function') {
     throw new TypeError(
       'createCronScheduler: `lock` must be an object with an `acquire(name, scheduledAt)` method returning Promise<boolean>.',
     )
   }
+}
+
+export function createCronScheduler(
+  definitions: readonly CronDefinition[],
+  options: CronSchedulerOptions = {},
+): CronScheduler {
+  const lock = options.lock
+  assertCronLock(lock)
   const states: CronJobState[] = definitions.map((def) => ({
     def,
     inFlight: false,
@@ -85,6 +122,7 @@ export function createCronScheduler(
   /** Run the tick if the lock (when there is one) gives it to this process. */
   const fireIfLockAllows = (state: CronJobState, scheduledAt: Date): void => {
     if (lock === undefined) {
+      state.timer = null
       runTick(state, scheduledAt)
       scheduleNext(state)
       return
@@ -119,9 +157,8 @@ export function createCronScheduler(
       )
   }
 
+  /** Run the handler for one tick. The caller owns `state.timer`. */
   const runTick = (state: CronJobState, scheduledAt: Date): void => {
-    state.timer = null
-
     if (state.inFlight && state.def.concurrency === 'forbid') {
       console.warn(
         `[loopzero:cron] "${state.def.name}" skipped tick at ${scheduledAt.toISOString()} ` +
@@ -178,6 +215,10 @@ export function createCronScheduler(
       started = true
       for (const state of states) {
         scheduleNext(state)
+        if (state.def.catchUp !== 'latest') continue
+        void catchUpMissedTick(state.def, lock, (missed) => {
+          if (started) runTick(state, missed)
+        })
       }
     },
     stop(): void {

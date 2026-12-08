@@ -34,6 +34,12 @@ export interface EnqueueOptions {
   idempotencyKey?: string
   /** Optional delay before the job becomes available. */
   delaySeconds?: number
+  /** The time the job becomes available; takes precedence over `delaySeconds`. */
+  runAt?: Date
+  /** Jobs of one name sharing this key run one at a time, oldest first (one run per conversation). */
+  concurrencyKey?: string
+  /** Keep `idempotencyKey` this many seconds after the job finished, so a redelivery is not run again. */
+  keepKeyForSeconds?: number
 }
 
 /**
@@ -106,6 +112,11 @@ export interface JobContext<TInput = unknown> {
   readonly traceId: string
   /** The job's input, type-narrowed per JobRegistry entry. */
   readonly input: TInput
+  /**
+   * Every input this run handles, oldest first: `[input]`, or the whole batch when the job declares
+   * `batch` and was enqueued with a `concurrencyKey`. Finishing the run finishes all of them.
+   */
+  readonly inputs: readonly TInput[]
   /** Abort signal triggered when the worker stops or lease times out. */
   readonly signal: AbortSignal
   /** Attempt number (1-indexed). */
@@ -126,6 +137,17 @@ export interface JobOptions<TInput = unknown> {
   input?: { parse: (value: unknown) => TInput }
   /** Maximum dispatch attempts (default 1, so nothing retries unless the job asks for it). */
   maxAttempts?: number
+  /**
+   * Take the pending jobs that share this job's `concurrencyKey` into one run, up to `max` of them,
+   * so three messages sent in a row get one answer. The handler reads them in `ctx.inputs`.
+   */
+  batch?: { max: number }
+  /**
+   * The longest a run may take. The runner keeps the lease alive while the handler runs, however
+   * short the worker's `lockSeconds`, and aborts `ctx.signal` once this time has passed. Without it
+   * the lease ends after `lockSeconds` unless the handler calls `ctx.extendLease`.
+   */
+  maxRunSeconds?: number
   /** Handler. Returns `void`: there is no workflow API. */
   handler: (ctx: JobContext<TInput>) => Promise<void> | void
 }
@@ -133,6 +155,8 @@ export interface JobOptions<TInput = unknown> {
 export interface JobDefinition<TInput = unknown> {
   readonly name: string
   readonly maxAttempts: number
+  readonly batch?: { readonly max: number }
+  readonly maxRunSeconds?: number
   readonly hasInputSchema: boolean
   readonly handler: (ctx: JobContext<TInput>) => Promise<void> | void
   readonly inputSchema?: { parse: (value: unknown) => TInput }

@@ -64,6 +64,9 @@ export function createQueueClient(
         input,
         idempotencyKey: enqueueOpts?.idempotencyKey,
         delaySeconds: enqueueOpts?.delaySeconds,
+        runAt: enqueueOpts?.runAt,
+        concurrencyKey: enqueueOpts?.concurrencyKey,
+        keepKeyForSeconds: enqueueOpts?.keepKeyForSeconds,
         traceparent,
       }
       outbox.push(entry)
@@ -90,6 +93,9 @@ export function createQueueClient(
         input,
         idempotencyKey: enqueueOpts?.idempotencyKey,
         delaySeconds: enqueueOpts?.delaySeconds,
+        runAt: enqueueOpts?.runAt,
+        concurrencyKey: enqueueOpts?.concurrencyKey,
+        keepKeyForSeconds: enqueueOpts?.keepKeyForSeconds,
         traceparent,
         __resolveJobId: resolveJobId,
         __rejectJobId: rejectJobId,
@@ -107,6 +113,9 @@ export function createQueueClient(
         input,
         idempotencyKey: enqueueOpts?.idempotencyKey,
         delaySeconds: enqueueOpts?.delaySeconds,
+        runAt: enqueueOpts?.runAt,
+        concurrencyKey: enqueueOpts?.concurrencyKey,
+        keepKeyForSeconds: enqueueOpts?.keepKeyForSeconds,
         traceparent,
       })
     },
