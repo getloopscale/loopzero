@@ -156,7 +156,10 @@ describe('/new and /reset', () => {
 })
 
 describe('sessions.json', () => {
-  it('sessions.json is 0600 and never read half written over 200 cycles', async () => {
+  // 200 atomic writes, one at a time: about half a second on an idle machine, over 5 s (vitest's
+  // default) with every CPU and the disk busy, which is how the full suite runs. The budget is for
+  // the writes; the assertions do not depend on timing.
+  it('sessions.json is 0600 and never read half written over 200 cycles', { timeout: 30_000 }, async () => {
     const workspace = freshWorkspace()
     const file = join(workspace, '.loopclaw', 'sessions.json')
     await mkdir(join(workspace, '.loopclaw'))
