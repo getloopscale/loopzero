@@ -3162,7 +3162,7 @@
         },
         "CronDefinition": {
           "tier": "stable",
-          "declaration": "interface CronDefinition {\n    readonly name: string;\n    readonly schedule: string;\n    readonly handler: (ctx: CronContext) => unknown;\n    readonly concurrency: CronConcurrencyPolicy;\n}",
+          "declaration": "interface CronDefinition {\n    readonly name: string;\n    readonly schedule: string;\n    readonly handler: (ctx: CronContext) => unknown;\n    readonly concurrency: CronConcurrencyPolicy;\n    readonly catchUp?: 'latest';\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
@@ -3184,7 +3184,7 @@
         },
         "CronLock": {
           "tier": "stable",
-          "declaration": "interface CronLock {\n    acquire(name: string, scheduledAt: Date): Promise<boolean>;\n}",
+          "declaration": "interface CronLock {\n    acquire(name: string, scheduledAt: Date): Promise<boolean>;\n    lastFired?(name: string): Promise<Date | null>;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -3224,7 +3224,7 @@
         },
         "CronOptions": {
           "tier": "stable",
-          "declaration": "interface CronOptions {\n    schedule: string;\n    handler: (ctx: CronContext) => unknown;\n    concurrency?: CronConcurrencyPolicy;\n}",
+          "declaration": "interface CronOptions {\n    schedule: string;\n    handler: (ctx: CronContext) => unknown;\n    concurrency?: CronConcurrencyPolicy;\n    catchUp?: 'latest';\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
@@ -3271,7 +3271,7 @@
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#CronLock": "interface CronLock {\n    acquire(name: string, scheduledAt: Date): Promise<boolean>;\n}",
+            "dist/cron-lock-<hash>.d.ts#CronLock": "interface CronLock {\n    acquire(name: string, scheduledAt: Date): Promise<boolean>;\n    lastFired?(name: string): Promise<Date | null>;\n}",
             "dist/job-backend-<hash>.d.ts#JobBackend": "interface JobBackend {\n    readonly name: string;\n    enqueue(input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    dequeue(opts: JobDequeueOptions): Promise<JobLease[]>;\n    ack(jobId: string, fence?: JobLeaseFence): Promise<void>;\n    nack(jobId: string, opts: JobNackOptions): Promise<void>;\n    extendLease?(jobId: string, opts: {\n        leaseToken: string;\n        lockSeconds: number;\n    }): Promise<Date>;\n    enqueueInTransaction?(client: PoolLike, input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction?(client: PoolLike, input: {\n        name: string;\n        idempotencyKey: string;\n    }): Promise<boolean>;\n    defer?(client: PoolLike, input: JobDeferInput): Promise<string[]>;\n    restore?(client: PoolLike, input: JobSelector): Promise<string[]>;\n    reschedule?(client: PoolLike, jobId: string, input: JobRescheduleInput): Promise<boolean>;\n    ping?(): Promise<void>;\n    migrate?(): Promise<void>;\n    idempotency?(key: string, ttlSeconds: number, name?: string): Promise<{\n        jobId: string;\n    } | null>;\n}",
             "dist/job-backend-<hash>.d.ts#JobDeferInput": "interface JobDeferInput extends JobSelector {\n    until: Date | 'infinity';\n}",
             "dist/job-backend-<hash>.d.ts#JobDequeueOptions": "interface JobDequeueOptions {\n    batchSize?: number;\n    lockSeconds?: number;\n    maxAttemptsByName?: Readonly<Record<string, number>>;\n    batchByName?: Readonly<Record<string, number>>;\n}",
@@ -5065,7 +5065,7 @@
             "dist/storage-types-<hash>.d.ts#TlsConfig"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#CronLock": "interface CronLock {\n    acquire(name: string, scheduledAt: Date): Promise<boolean>;\n}",
+            "dist/cron-lock-<hash>.d.ts#CronLock": "interface CronLock {\n    acquire(name: string, scheduledAt: Date): Promise<boolean>;\n    lastFired?(name: string): Promise<Date | null>;\n}",
             "dist/cron-lock-<hash>.d.ts#PostgresCronLockOptions": "interface PostgresCronLockOptions {\n    tableName?: string;\n    retentionDays?: number;\n}",
             "dist/job-backend-<hash>.d.ts#JobBackend": "interface JobBackend {\n    readonly name: string;\n    enqueue(input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    dequeue(opts: JobDequeueOptions): Promise<JobLease[]>;\n    ack(jobId: string, fence?: JobLeaseFence): Promise<void>;\n    nack(jobId: string, opts: JobNackOptions): Promise<void>;\n    extendLease?(jobId: string, opts: {\n        leaseToken: string;\n        lockSeconds: number;\n    }): Promise<Date>;\n    enqueueInTransaction?(client: PoolLike, input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction?(client: PoolLike, input: {\n        name: string;\n        idempotencyKey: string;\n    }): Promise<boolean>;\n    defer?(client: PoolLike, input: JobDeferInput): Promise<string[]>;\n    restore?(client: PoolLike, input: JobSelector): Promise<string[]>;\n    reschedule?(client: PoolLike, jobId: string, input: JobRescheduleInput): Promise<boolean>;\n    ping?(): Promise<void>;\n    migrate?(): Promise<void>;\n    idempotency?(key: string, ttlSeconds: number, name?: string): Promise<{\n        jobId: string;\n    } | null>;\n}",
             "dist/job-backend-<hash>.d.ts#JobDeferInput": "interface JobDeferInput extends JobSelector {\n    until: Date | 'infinity';\n}",
@@ -6881,7 +6881,7 @@
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#CronLock": "interface CronLock {\n    acquire(name: string, scheduledAt: Date): Promise<boolean>;\n}",
+            "dist/cron-lock-<hash>.d.ts#CronLock": "interface CronLock {\n    acquire(name: string, scheduledAt: Date): Promise<boolean>;\n    lastFired?(name: string): Promise<Date | null>;\n}",
             "dist/job-backend-<hash>.d.ts#JobBackend": "interface JobBackend {\n    readonly name: string;\n    enqueue(input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    dequeue(opts: JobDequeueOptions): Promise<JobLease[]>;\n    ack(jobId: string, fence?: JobLeaseFence): Promise<void>;\n    nack(jobId: string, opts: JobNackOptions): Promise<void>;\n    extendLease?(jobId: string, opts: {\n        leaseToken: string;\n        lockSeconds: number;\n    }): Promise<Date>;\n    enqueueInTransaction?(client: PoolLike, input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction?(client: PoolLike, input: {\n        name: string;\n        idempotencyKey: string;\n    }): Promise<boolean>;\n    defer?(client: PoolLike, input: JobDeferInput): Promise<string[]>;\n    restore?(client: PoolLike, input: JobSelector): Promise<string[]>;\n    reschedule?(client: PoolLike, jobId: string, input: JobRescheduleInput): Promise<boolean>;\n    ping?(): Promise<void>;\n    migrate?(): Promise<void>;\n    idempotency?(key: string, ttlSeconds: number, name?: string): Promise<{\n        jobId: string;\n    } | null>;\n}",
             "dist/job-backend-<hash>.d.ts#JobDeferInput": "interface JobDeferInput extends JobSelector {\n    until: Date | 'infinity';\n}",
             "dist/job-backend-<hash>.d.ts#JobDequeueOptions": "interface JobDequeueOptions {\n    batchSize?: number;\n    lockSeconds?: number;\n    maxAttemptsByName?: Readonly<Record<string, number>>;\n    batchByName?: Readonly<Record<string, number>>;\n}",
@@ -6896,7 +6896,7 @@
             "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/server/cron/index.d.ts#CronConcurrencyPolicy": "type CronConcurrencyPolicy = 'forbid' | 'allow';",
             "dist/server/cron/index.d.ts#CronContext": "interface CronContext {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly scheduledAt: Date;\n    readonly signal: AbortSignal;\n}",
-            "dist/server/cron/index.d.ts#CronDefinition": "interface CronDefinition {\n    readonly name: string;\n    readonly schedule: string;\n    readonly handler: (ctx: CronContext) => unknown;\n    readonly concurrency: CronConcurrencyPolicy;\n}",
+            "dist/server/cron/index.d.ts#CronDefinition": "interface CronDefinition {\n    readonly name: string;\n    readonly schedule: string;\n    readonly handler: (ctx: CronContext) => unknown;\n    readonly concurrency: CronConcurrencyPolicy;\n    readonly catchUp?: 'latest';\n}",
             "dist/server/cron/index.d.ts#CronScheduler": "interface CronScheduler {\n    start(): void;\n    stop(): void;\n}",
             "dist/server/cron/index.d.ts#CronSchedulerOptions": "interface CronSchedulerOptions {\n    lock?: CronLock;\n    backend?: JobBackend;\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
@@ -7247,7 +7247,7 @@
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#CronLock": "interface CronLock {\n    acquire(name: string, scheduledAt: Date): Promise<boolean>;\n}",
+            "dist/cron-lock-<hash>.d.ts#CronLock": "interface CronLock {\n    acquire(name: string, scheduledAt: Date): Promise<boolean>;\n    lastFired?(name: string): Promise<Date | null>;\n}",
             "dist/cron-lock-<hash>.d.ts#PostgresCronLockOptions": "interface PostgresCronLockOptions {\n    tableName?: string;\n    retentionDays?: number;\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
           }
@@ -7661,8 +7661,8 @@
             "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/server/cron/index.d.ts#CronConcurrencyPolicy": "type CronConcurrencyPolicy = 'forbid' | 'allow';",
             "dist/server/cron/index.d.ts#CronContext": "interface CronContext {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly scheduledAt: Date;\n    readonly signal: AbortSignal;\n}",
-            "dist/server/cron/index.d.ts#CronDefinition": "interface CronDefinition {\n    readonly name: string;\n    readonly schedule: string;\n    readonly handler: (ctx: CronContext) => unknown;\n    readonly concurrency: CronConcurrencyPolicy;\n}",
-            "dist/server/cron/index.d.ts#CronOptions": "interface CronOptions {\n    schedule: string;\n    handler: (ctx: CronContext) => unknown;\n    concurrency?: CronConcurrencyPolicy;\n}",
+            "dist/server/cron/index.d.ts#CronDefinition": "interface CronDefinition {\n    readonly name: string;\n    readonly schedule: string;\n    readonly handler: (ctx: CronContext) => unknown;\n    readonly concurrency: CronConcurrencyPolicy;\n    readonly catchUp?: 'latest';\n}",
+            "dist/server/cron/index.d.ts#CronOptions": "interface CronOptions {\n    schedule: string;\n    handler: (ctx: CronContext) => unknown;\n    concurrency?: CronConcurrencyPolicy;\n    catchUp?: 'latest';\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
           }
         },
@@ -11588,7 +11588,7 @@
         },
         "CronDefinition": {
           "tier": "stable",
-          "declaration": "interface CronDefinition {\n    readonly name: string;\n    readonly schedule: string;\n    readonly handler: (ctx: CronContext) => unknown;\n    readonly concurrency: CronConcurrencyPolicy;\n}",
+          "declaration": "interface CronDefinition {\n    readonly name: string;\n    readonly schedule: string;\n    readonly handler: (ctx: CronContext) => unknown;\n    readonly concurrency: CronConcurrencyPolicy;\n    readonly catchUp?: 'latest';\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
@@ -11610,7 +11610,7 @@
         },
         "CronLock": {
           "tier": "stable",
-          "declaration": "interface CronLock {\n    acquire(name: string, scheduledAt: Date): Promise<boolean>;\n}",
+          "declaration": "interface CronLock {\n    acquire(name: string, scheduledAt: Date): Promise<boolean>;\n    lastFired?(name: string): Promise<Date | null>;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -11650,7 +11650,7 @@
         },
         "CronOptions": {
           "tier": "stable",
-          "declaration": "interface CronOptions {\n    schedule: string;\n    handler: (ctx: CronContext) => unknown;\n    concurrency?: CronConcurrencyPolicy;\n}",
+          "declaration": "interface CronOptions {\n    schedule: string;\n    handler: (ctx: CronContext) => unknown;\n    concurrency?: CronConcurrencyPolicy;\n    catchUp?: 'latest';\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [
@@ -11697,7 +11697,7 @@
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#CronLock": "interface CronLock {\n    acquire(name: string, scheduledAt: Date): Promise<boolean>;\n}",
+            "dist/cron-lock-<hash>.d.ts#CronLock": "interface CronLock {\n    acquire(name: string, scheduledAt: Date): Promise<boolean>;\n    lastFired?(name: string): Promise<Date | null>;\n}",
             "dist/job-backend-<hash>.d.ts#JobBackend": "interface JobBackend {\n    readonly name: string;\n    enqueue(input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    dequeue(opts: JobDequeueOptions): Promise<JobLease[]>;\n    ack(jobId: string, fence?: JobLeaseFence): Promise<void>;\n    nack(jobId: string, opts: JobNackOptions): Promise<void>;\n    extendLease?(jobId: string, opts: {\n        leaseToken: string;\n        lockSeconds: number;\n    }): Promise<Date>;\n    enqueueInTransaction?(client: PoolLike, input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction?(client: PoolLike, input: {\n        name: string;\n        idempotencyKey: string;\n    }): Promise<boolean>;\n    defer?(client: PoolLike, input: JobDeferInput): Promise<string[]>;\n    restore?(client: PoolLike, input: JobSelector): Promise<string[]>;\n    reschedule?(client: PoolLike, jobId: string, input: JobRescheduleInput): Promise<boolean>;\n    ping?(): Promise<void>;\n    migrate?(): Promise<void>;\n    idempotency?(key: string, ttlSeconds: number, name?: string): Promise<{\n        jobId: string;\n    } | null>;\n}",
             "dist/job-backend-<hash>.d.ts#JobDeferInput": "interface JobDeferInput extends JobSelector {\n    until: Date | 'infinity';\n}",
             "dist/job-backend-<hash>.d.ts#JobDequeueOptions": "interface JobDequeueOptions {\n    batchSize?: number;\n    lockSeconds?: number;\n    maxAttemptsByName?: Readonly<Record<string, number>>;\n    batchByName?: Readonly<Record<string, number>>;\n}",
@@ -11789,7 +11789,7 @@
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#CronLock": "interface CronLock {\n    acquire(name: string, scheduledAt: Date): Promise<boolean>;\n}",
+            "dist/cron-lock-<hash>.d.ts#CronLock": "interface CronLock {\n    acquire(name: string, scheduledAt: Date): Promise<boolean>;\n    lastFired?(name: string): Promise<Date | null>;\n}",
             "dist/job-backend-<hash>.d.ts#JobBackend": "interface JobBackend {\n    readonly name: string;\n    enqueue(input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    dequeue(opts: JobDequeueOptions): Promise<JobLease[]>;\n    ack(jobId: string, fence?: JobLeaseFence): Promise<void>;\n    nack(jobId: string, opts: JobNackOptions): Promise<void>;\n    extendLease?(jobId: string, opts: {\n        leaseToken: string;\n        lockSeconds: number;\n    }): Promise<Date>;\n    enqueueInTransaction?(client: PoolLike, input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction?(client: PoolLike, input: {\n        name: string;\n        idempotencyKey: string;\n    }): Promise<boolean>;\n    defer?(client: PoolLike, input: JobDeferInput): Promise<string[]>;\n    restore?(client: PoolLike, input: JobSelector): Promise<string[]>;\n    reschedule?(client: PoolLike, jobId: string, input: JobRescheduleInput): Promise<boolean>;\n    ping?(): Promise<void>;\n    migrate?(): Promise<void>;\n    idempotency?(key: string, ttlSeconds: number, name?: string): Promise<{\n        jobId: string;\n    } | null>;\n}",
             "dist/job-backend-<hash>.d.ts#JobDeferInput": "interface JobDeferInput extends JobSelector {\n    until: Date | 'infinity';\n}",
             "dist/job-backend-<hash>.d.ts#JobDequeueOptions": "interface JobDequeueOptions {\n    batchSize?: number;\n    lockSeconds?: number;\n    maxAttemptsByName?: Readonly<Record<string, number>>;\n    batchByName?: Readonly<Record<string, number>>;\n}",
@@ -11804,7 +11804,7 @@
             "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/server/cron/index.d.ts#CronConcurrencyPolicy": "type CronConcurrencyPolicy = 'forbid' | 'allow';",
             "dist/server/cron/index.d.ts#CronContext": "interface CronContext {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly scheduledAt: Date;\n    readonly signal: AbortSignal;\n}",
-            "dist/server/cron/index.d.ts#CronDefinition": "interface CronDefinition {\n    readonly name: string;\n    readonly schedule: string;\n    readonly handler: (ctx: CronContext) => unknown;\n    readonly concurrency: CronConcurrencyPolicy;\n}",
+            "dist/server/cron/index.d.ts#CronDefinition": "interface CronDefinition {\n    readonly name: string;\n    readonly schedule: string;\n    readonly handler: (ctx: CronContext) => unknown;\n    readonly concurrency: CronConcurrencyPolicy;\n    readonly catchUp?: 'latest';\n}",
             "dist/server/cron/index.d.ts#CronScheduler": "interface CronScheduler {\n    start(): void;\n    stop(): void;\n}",
             "dist/server/cron/index.d.ts#CronSchedulerOptions": "interface CronSchedulerOptions {\n    lock?: CronLock;\n    backend?: JobBackend;\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
@@ -11821,7 +11821,7 @@
             "dist/storage-types-<hash>.d.ts#PoolLike"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#CronLock": "interface CronLock {\n    acquire(name: string, scheduledAt: Date): Promise<boolean>;\n}",
+            "dist/cron-lock-<hash>.d.ts#CronLock": "interface CronLock {\n    acquire(name: string, scheduledAt: Date): Promise<boolean>;\n    lastFired?(name: string): Promise<Date | null>;\n}",
             "dist/cron-lock-<hash>.d.ts#PostgresCronLockOptions": "interface PostgresCronLockOptions {\n    tableName?: string;\n    retentionDays?: number;\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
           }
@@ -11847,8 +11847,8 @@
             "dist/job-types-<hash>.d.ts#QueueClient": "interface QueueClient {\n    enqueue<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): void;\n    enqueueWithId<JobName extends keyof JobRegistry>(name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    enqueueInTransaction<JobName extends keyof JobRegistry>(client: PoolLike, name: JobName, input: JobRegistry[JobName], opts?: EnqueueOptions): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction(client: PoolLike, name: keyof JobRegistry, opts: {\n        idempotencyKey: string;\n    }): Promise<boolean>;\n}",
             "dist/server/cron/index.d.ts#CronConcurrencyPolicy": "type CronConcurrencyPolicy = 'forbid' | 'allow';",
             "dist/server/cron/index.d.ts#CronContext": "interface CronContext {\n    readonly queue: QueueClient;\n    readonly traceId: string;\n    readonly scheduledAt: Date;\n    readonly signal: AbortSignal;\n}",
-            "dist/server/cron/index.d.ts#CronDefinition": "interface CronDefinition {\n    readonly name: string;\n    readonly schedule: string;\n    readonly handler: (ctx: CronContext) => unknown;\n    readonly concurrency: CronConcurrencyPolicy;\n}",
-            "dist/server/cron/index.d.ts#CronOptions": "interface CronOptions {\n    schedule: string;\n    handler: (ctx: CronContext) => unknown;\n    concurrency?: CronConcurrencyPolicy;\n}",
+            "dist/server/cron/index.d.ts#CronDefinition": "interface CronDefinition {\n    readonly name: string;\n    readonly schedule: string;\n    readonly handler: (ctx: CronContext) => unknown;\n    readonly concurrency: CronConcurrencyPolicy;\n    readonly catchUp?: 'latest';\n}",
+            "dist/server/cron/index.d.ts#CronOptions": "interface CronOptions {\n    schedule: string;\n    handler: (ctx: CronContext) => unknown;\n    concurrency?: CronConcurrencyPolicy;\n    catchUp?: 'latest';\n}",
             "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
           }
         },
@@ -14685,7 +14685,7 @@
             "dist/storage-types-<hash>.d.ts#TlsConfig"
           ],
           "internals": {
-            "dist/cron-lock-<hash>.d.ts#CronLock": "interface CronLock {\n    acquire(name: string, scheduledAt: Date): Promise<boolean>;\n}",
+            "dist/cron-lock-<hash>.d.ts#CronLock": "interface CronLock {\n    acquire(name: string, scheduledAt: Date): Promise<boolean>;\n    lastFired?(name: string): Promise<Date | null>;\n}",
             "dist/cron-lock-<hash>.d.ts#PostgresCronLockOptions": "interface PostgresCronLockOptions {\n    tableName?: string;\n    retentionDays?: number;\n}",
             "dist/job-backend-<hash>.d.ts#JobBackend": "interface JobBackend {\n    readonly name: string;\n    enqueue(input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    dequeue(opts: JobDequeueOptions): Promise<JobLease[]>;\n    ack(jobId: string, fence?: JobLeaseFence): Promise<void>;\n    nack(jobId: string, opts: JobNackOptions): Promise<void>;\n    extendLease?(jobId: string, opts: {\n        leaseToken: string;\n        lockSeconds: number;\n    }): Promise<Date>;\n    enqueueInTransaction?(client: PoolLike, input: JobEnqueueInput): Promise<{\n        jobId: string;\n    }>;\n    cancelInTransaction?(client: PoolLike, input: {\n        name: string;\n        idempotencyKey: string;\n    }): Promise<boolean>;\n    defer?(client: PoolLike, input: JobDeferInput): Promise<string[]>;\n    restore?(client: PoolLike, input: JobSelector): Promise<string[]>;\n    reschedule?(client: PoolLike, jobId: string, input: JobRescheduleInput): Promise<boolean>;\n    ping?(): Promise<void>;\n    migrate?(): Promise<void>;\n    idempotency?(key: string, ttlSeconds: number, name?: string): Promise<{\n        jobId: string;\n    } | null>;\n}",
             "dist/job-backend-<hash>.d.ts#JobDeferInput": "interface JobDeferInput extends JobSelector {\n    until: Date | 'infinity';\n}",

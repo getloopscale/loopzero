@@ -13,6 +13,11 @@ import type { PoolLike } from '../storage/storage-types.js'
 export interface CronLock {
   /** `true` exactly once per `(name, scheduledAt)` across every process sharing the lock. */
   acquire(name: string, scheduledAt: Date): Promise<boolean>
+  /**
+   * Optional: the latest tick of `name` this lock handed out, or `null` when none is recorded. A
+   * cron with `catchUp` reads it at start to find the tick it missed.
+   */
+  lastFired?(name: string): Promise<Date | null>
 }
 
 export interface PostgresCronLockOptions {
@@ -94,6 +99,15 @@ export function createPostgresCronLock(
         )
       }
       return won
+    },
+    async lastFired(name) {
+      await ensureTable()
+      const r = await pool.query<{ at: Date | string | null }>(
+        `SELECT MAX(scheduled_at) AS at FROM ${table} WHERE name = $1`,
+        [name],
+      )
+      const at = r.rows[0]?.at ?? null
+      return at === null ? null : new Date(at)
     },
   }
 }
