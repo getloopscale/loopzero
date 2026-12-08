@@ -24,6 +24,7 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ### Changed
 
+- The npm package is `lpcode` (`npm install -g lpcode`); the commands stay `loopcode` and `lzcode`. npm refused `lzcode` as too close to existing packages, so the 0.28.0 entry below never reached npm under that name.
 - LoopCode declares `loopzero-sdk` 0.3.0, the version the workspace override already built it against, so `npm run lint` and the declared-range test agree with what ships (#2).
 
 ### Removed

@@ -563,17 +563,17 @@ jobs:
         timeout-minutes: 2
 
       - name: typecheck
-        run: pnpm --filter lzcode run typecheck
+        run: pnpm --filter lpcode run typecheck
       - name: test
-        run: pnpm --filter lzcode test
+        run: pnpm --filter lpcode test
       - name: lint
-        run: pnpm --filter lzcode run lint
+        run: pnpm --filter lpcode run lint
       - name: depcruise
-        run: pnpm --filter lzcode run depcruise
+        run: pnpm --filter lpcode run depcruise
       - name: crossval
-        run: pnpm --filter lzcode run crossval
+        run: pnpm --filter lpcode run crossval
       - name: build
-        run: pnpm --filter lzcode run build
+        run: pnpm --filter lpcode run build
 
   loopclaw:
     name: LoopClaw (the assistant assembled on this framework)

@@ -1,5 +1,5 @@
 {
-  "name": "lzcode",
+  "name": "lpcode",
   "version": "0.29.0",
   "type": "module",
   "description": "A terminal coding agent: one agent core, two surfaces.",

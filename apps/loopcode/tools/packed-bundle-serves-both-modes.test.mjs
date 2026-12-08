@@ -94,6 +94,10 @@ describe('the packed tarball', () => {
     expect(manifest.bin).toEqual({ loopcode: './dist/loopcode.mjs', lzcode: './dist/loopcode.mjs' })
   })
 
+  it('is named lpcode on npm, since npm refused loopcode and lzcode as too close to other packages', () => {
+    expect(manifest.name).toBe('lpcode')
+  })
+
   it('leaves no package to resolve at runtime beyond the declared externals', () => {
     const specifiers = loadedSpecifiers(readFileSync(bin(), 'utf8'))
     expect(specifiers.size, 'the scan found the imports of the bundle').toBeGreaterThan(10)

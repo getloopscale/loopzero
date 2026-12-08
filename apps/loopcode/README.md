@@ -22,7 +22,7 @@ mapping without ever consulting `exports`.
 From npm (Node 22.12 or newer):
 
 ```bash
-npm install -g lzcode   # the npm package is lzcode; the commands are loopcode and lzcode
+npm install -g lpcode   # the npm package is lpcode; the commands are loopcode and lzcode
 loopcode                  # no arguments, on a terminal: the interactive UI
 loopcode "explain this"   # a prompt: one answer, then exit
 loopcode doctor           # reports the resolved install
