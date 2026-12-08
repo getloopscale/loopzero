@@ -14,6 +14,7 @@ import { validateCsrfRequest, type CsrfMode } from '../security/csrf.js'
 
 import { admitAgentRequest, agentAccessDenied, type AgentSubjectResolver } from './agent-access.js'
 import type { ApprovalDecision, ApprovalRegistry } from './approval-registry.js'
+import { decisionOnTimeout, settleApproval, type ToolDecision } from './approval-settle.js'
 import type { StoredApproval } from './approval-store.js'
 import { closePauseSpan } from './hitl-pause-spans.js'
 
@@ -152,7 +153,7 @@ async function refuseIfNotOwner(
 /** Runs the turn that answers a deferred tool call, on the record's session. Streams like the run route. */
 export type ResumeApproval = (
   record: StoredApproval,
-  decision: { toolUseId: string; behavior: 'allow' | 'deny'; message?: string },
+  decision: ToolDecision,
 ) => Promise<Response> | Response
 
 async function handleDurableApproval(
@@ -187,11 +188,7 @@ async function handleDurableApproval(
   const expired = found.expiresAt <= Date.now()
   let decision: ApprovalDecision
   if (expired) {
-    decision = {
-      approved: found.onTimeout === 'proceed',
-      settledBy: 'timeout',
-      reason: `no decision before ${new Date(found.expiresAt).toISOString()}; onTimeout: '${found.onTimeout}' was applied`,
-    }
+    decision = decisionOnTimeout(found)
   } else {
     let body: unknown = null
     try {
@@ -209,25 +206,13 @@ async function handleDurableApproval(
     return jsonError(501, 'NOT_IMPLEMENTED', 'This server cannot resume a durable approval.')
   }
 
-  // Take the record first, so two requests cannot both resume it.
-  const claimed = store.claim !== undefined ? await store.claim(approvalId) : found
-  if (claimed === undefined) return notPending
-  if (store.claim === undefined) await store.delete(approvalId)
-
-  try {
-    const response = await access.resume(claimed, {
-      toolUseId: claimed.toolUseId,
-      behavior: decision.approved ? 'allow' : 'deny',
-      ...(decision.reason !== undefined ? { message: decision.reason } : {}),
-    })
-    // A refusal (CSRF, an agent that no longer compiles, no credential) is an answer, not a turn:
-    // the approval is still pending, so it goes back.
-    if (!response.ok) await store.put(claimed)
-    return response
-  } catch (err) {
-    await store.put(claimed) // the turn did not start: the approval is still pending
-    throw err
-  }
+  // The record is taken before the resume, so two requests cannot both resume it. A refusal (CSRF,
+  // an agent that no longer compiles, no credential) is an answer, not a turn: the approval is
+  // still pending, so it goes back, as it does when the resume throws.
+  const outcome = await settleApproval(store, approvalId, decision, access.resume, {
+    accepted: (response) => response.ok,
+  })
+  return outcome.status === 'not_pending' ? notPending : outcome.result
 }
 
 export async function handleAgentApproval(

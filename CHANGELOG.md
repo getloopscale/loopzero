@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - `loopzero`: `settle: { seconds, maxSeconds }` on enqueue waits for a burst of one `concurrencyKey` to end before any of it runs, so three messages typed in a row are answered as one batch instead of the first alone; `maxSeconds` caps the wait for a chat that never pauses. `ctx.queue.enqueue` and the `enqueue` mode of `handleChannelWebhook` take it too.
+- `loopzero`: `createPostgresApprovalStore` keeps pending approvals in Postgres, `settleApproval` answers one from code (a chat button) and `settleExpiredApprovals` settles the expired ones by their `onTimeout` from a cron, with no call to the approve route (#38).
 
 ## [loopzero-agents 0.3.0, create-loopzero 0.2.1, loopzero 0.6.0] - 2026-12-08
 

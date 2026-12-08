@@ -164,4 +164,10 @@ export interface ApprovalStore {
   delete(approvalId: string): Promise<void>
   list(): Promise<readonly StoredApproval[]>
   claim?(approvalId: string): Promise<StoredApproval | undefined>
+  /**
+   * Removes and returns the records whose `expiresAt` is at or before `now`, each to one caller
+   * only, at most `limit` of them. Optional: without it the expiry sweep lists the store and claims
+   * the expired records one by one.
+   */
+  claimExpired?(now: number, limit?: number): Promise<readonly StoredApproval[]>
 }

@@ -2472,7 +2472,7 @@
         },
         "ApprovalStore": {
           "tier": "stable",
-          "declaration": "interface ApprovalStore {\n    put(record: StoredApproval): Promise<void>;\n    get(approvalId: string): Promise<StoredApproval | undefined>;\n    delete(approvalId: string): Promise<void>;\n    list(): Promise<readonly StoredApproval[]>;\n    claim?(approvalId: string): Promise<StoredApproval | undefined>;\n}",
+          "declaration": "interface ApprovalStore {\n    put(record: StoredApproval): Promise<void>;\n    get(approvalId: string): Promise<StoredApproval | undefined>;\n    delete(approvalId: string): Promise<void>;\n    list(): Promise<readonly StoredApproval[]>;\n    claim?(approvalId: string): Promise<StoredApproval | undefined>;\n    claimExpired?(now: number, limit?: number): Promise<readonly StoredApproval[]>;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": ["dist/server/agent/index.d.ts#StoredApproval"],
@@ -5048,6 +5048,30 @@
           "references": [],
           "internals": {}
         },
+        "PostgresApprovalStore": {
+          "tier": "stable",
+          "declaration": "interface PostgresApprovalStore extends ApprovalStore {\n    claim(approvalId: string): Promise<StoredApproval | undefined>;\n    claimExpired(now: number, limit?: number): Promise<readonly StoredApproval[]>;\n    migrate(): Promise<void>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/server/agent/index.d.ts#ApprovalStore",
+            "dist/server/agent/index.d.ts#StoredApproval"
+          ],
+          "internals": {
+            "dist/server/agent/index.d.ts#ApprovalStore": "interface ApprovalStore {\n    put(record: StoredApproval): Promise<void>;\n    get(approvalId: string): Promise<StoredApproval | undefined>;\n    delete(approvalId: string): Promise<void>;\n    list(): Promise<readonly StoredApproval[]>;\n    claim?(approvalId: string): Promise<StoredApproval | undefined>;\n    claimExpired?(now: number, limit?: number): Promise<readonly StoredApproval[]>;\n}",
+            "dist/server/agent/index.d.ts#StoredApproval": "interface StoredApproval {\n    readonly schemaVersion: 1;\n    readonly approvalId: string;\n    readonly agentName: string;\n    readonly sessionId: string;\n    readonly toolUseId: string;\n    readonly toolName: string;\n    readonly question?: string;\n    readonly owner?: string;\n    readonly expiresAt: number;\n    readonly onTimeout: TimeoutAction;\n    readonly payloadSchema?: Record<string, unknown>;\n}"
+          }
+        },
+        "PostgresApprovalStoreOptions": {
+          "tier": "stable",
+          "declaration": "interface PostgresApprovalStoreOptions {\n    readonly pool: PoolLike;\n    readonly tableName?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/storage-types-<hash>.d.ts#PoolLike"],
+          "internals": {
+            "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
+          }
+        },
         "PostgresCronLockOptions": {
           "tier": "stable",
           "declaration": "interface PostgresCronLockOptions {\n    tableName?: string;\n    retentionDays?: number;\n}",
@@ -5472,6 +5496,20 @@
           "references": [],
           "internals": {}
         },
+        "ResumeDeferredCall": {
+          "tier": "stable",
+          "declaration": "type ResumeDeferredCall<T> = (record: StoredApproval, decision: ToolDecision) => Promise<T> | T;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/server/agent/index.d.ts#StoredApproval",
+            "dist/server/agent/index.d.ts#ToolDecision"
+          ],
+          "internals": {
+            "dist/server/agent/index.d.ts#StoredApproval": "interface StoredApproval {\n    readonly schemaVersion: 1;\n    readonly approvalId: string;\n    readonly agentName: string;\n    readonly sessionId: string;\n    readonly toolUseId: string;\n    readonly toolName: string;\n    readonly question?: string;\n    readonly owner?: string;\n    readonly expiresAt: number;\n    readonly onTimeout: TimeoutAction;\n    readonly payloadSchema?: Record<string, unknown>;\n}",
+            "dist/server/agent/index.d.ts#ToolDecision": "interface ToolDecision {\n    readonly toolUseId: string;\n    readonly behavior: 'allow' | 'deny';\n    readonly message?: string;\n}"
+          }
+        },
         "RetryLaterError": {
           "tier": "stable",
           "declaration": "declare class RetryLaterError extends Error {\n    readonly code = \"RETRY_LATER\";\n    readonly retryAfterSeconds: number;\n    constructor(message: string, retryAfterSeconds: number);\n}",
@@ -5856,6 +5894,20 @@
           "references": [],
           "internals": {}
         },
+        "SettleOutcome": {
+          "tier": "stable",
+          "declaration": "type SettleOutcome<T> = {\n    readonly status: 'not_pending';\n} | {\n    readonly status: 'settled';\n    readonly record: StoredApproval;\n    readonly decision: ApprovalDecision;\n    readonly result: T;\n};",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/server/agent/index.d.ts#ApprovalDecision",
+            "dist/server/agent/index.d.ts#StoredApproval"
+          ],
+          "internals": {
+            "dist/server/agent/index.d.ts#ApprovalDecision": "interface ApprovalDecision {\n    approved: boolean;\n    reason?: string;\n    payload?: unknown;\n    settledBy?: 'timeout';\n}",
+            "dist/server/agent/index.d.ts#StoredApproval": "interface StoredApproval {\n    readonly schemaVersion: 1;\n    readonly approvalId: string;\n    readonly agentName: string;\n    readonly sessionId: string;\n    readonly toolUseId: string;\n    readonly toolName: string;\n    readonly question?: string;\n    readonly owner?: string;\n    readonly expiresAt: number;\n    readonly onTimeout: TimeoutAction;\n    readonly payloadSchema?: Record<string, unknown>;\n}"
+          }
+        },
         "SlackWebhookOptions": {
           "tier": "stable",
           "declaration": "interface SlackWebhookOptions {\n    signingSecret: string;\n    toleranceSeconds?: number;\n}",
@@ -6103,6 +6155,14 @@
         "ToolContextMessage": {
           "tier": "stable",
           "declaration": "interface ToolContextMessage {\n    role: 'system' | 'user' | 'assistant';\n    content: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ToolDecision": {
+          "tier": "stable",
+          "declaration": "interface ToolDecision {\n    readonly toolUseId: string;\n    readonly behavior: 'allow' | 'deny';\n    readonly message?: string;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -6810,7 +6870,7 @@
             "dist/server/agent/index.d.ts#ApprovalDecision": "interface ApprovalDecision {\n    approved: boolean;\n    reason?: string;\n    payload?: unknown;\n    settledBy?: 'timeout';\n}",
             "dist/server/agent/index.d.ts#ApprovalRegistry": "interface ApprovalRegistry {\n    register(approvalId: string, opts: RegisterOptions): Promise<ApprovalDecision>;\n    resolve(approvalId: string, decision: boolean | ApprovalDecision): boolean;\n    list(): PendingApproval[];\n    ownerOf(approvalId: string): string | undefined;\n    readonly scope?: ApprovalRegistryScope;\n    readonly store?: ApprovalStore;\n}",
             "dist/server/agent/index.d.ts#ApprovalRegistryScope": "type ApprovalRegistryScope = 'instance' | 'shared';",
-            "dist/server/agent/index.d.ts#ApprovalStore": "interface ApprovalStore {\n    put(record: StoredApproval): Promise<void>;\n    get(approvalId: string): Promise<StoredApproval | undefined>;\n    delete(approvalId: string): Promise<void>;\n    list(): Promise<readonly StoredApproval[]>;\n    claim?(approvalId: string): Promise<StoredApproval | undefined>;\n}",
+            "dist/server/agent/index.d.ts#ApprovalStore": "interface ApprovalStore {\n    put(record: StoredApproval): Promise<void>;\n    get(approvalId: string): Promise<StoredApproval | undefined>;\n    delete(approvalId: string): Promise<void>;\n    list(): Promise<readonly StoredApproval[]>;\n    claim?(approvalId: string): Promise<StoredApproval | undefined>;\n    claimExpired?(now: number, limit?: number): Promise<readonly StoredApproval[]>;\n}",
             "dist/server/agent/index.d.ts#PendingApproval": "interface PendingApproval {\n    approvalId: string;\n    toolName?: string;\n    question?: string;\n    expiresAt: number;\n    payloadSchema?: Record<string, unknown>;\n}",
             "dist/server/agent/index.d.ts#RegisterOptions": "interface RegisterOptions {\n    timeoutMs: number;\n    onTimeout: TimeoutAction;\n    toolName?: string;\n    question?: string;\n    owner?: string;\n    payloadSchema?: Record<string, unknown>;\n}",
             "dist/server/agent/index.d.ts#StoredApproval": "interface StoredApproval {\n    readonly schemaVersion: 1;\n    readonly approvalId: string;\n    readonly agentName: string;\n    readonly sessionId: string;\n    readonly toolUseId: string;\n    readonly toolName: string;\n    readonly question?: string;\n    readonly owner?: string;\n    readonly expiresAt: number;\n    readonly onTimeout: TimeoutAction;\n    readonly payloadSchema?: Record<string, unknown>;\n}"
@@ -6982,7 +7042,7 @@
             "dist/server/agent/index.d.ts#ApprovalDecision": "interface ApprovalDecision {\n    approved: boolean;\n    reason?: string;\n    payload?: unknown;\n    settledBy?: 'timeout';\n}",
             "dist/server/agent/index.d.ts#ApprovalRegistry": "interface ApprovalRegistry {\n    register(approvalId: string, opts: RegisterOptions): Promise<ApprovalDecision>;\n    resolve(approvalId: string, decision: boolean | ApprovalDecision): boolean;\n    list(): PendingApproval[];\n    ownerOf(approvalId: string): string | undefined;\n    readonly scope?: ApprovalRegistryScope;\n    readonly store?: ApprovalStore;\n}",
             "dist/server/agent/index.d.ts#ApprovalRegistryScope": "type ApprovalRegistryScope = 'instance' | 'shared';",
-            "dist/server/agent/index.d.ts#ApprovalStore": "interface ApprovalStore {\n    put(record: StoredApproval): Promise<void>;\n    get(approvalId: string): Promise<StoredApproval | undefined>;\n    delete(approvalId: string): Promise<void>;\n    list(): Promise<readonly StoredApproval[]>;\n    claim?(approvalId: string): Promise<StoredApproval | undefined>;\n}",
+            "dist/server/agent/index.d.ts#ApprovalStore": "interface ApprovalStore {\n    put(record: StoredApproval): Promise<void>;\n    get(approvalId: string): Promise<StoredApproval | undefined>;\n    delete(approvalId: string): Promise<void>;\n    list(): Promise<readonly StoredApproval[]>;\n    claim?(approvalId: string): Promise<StoredApproval | undefined>;\n    claimExpired?(now: number, limit?: number): Promise<readonly StoredApproval[]>;\n}",
             "dist/server/agent/index.d.ts#PendingApproval": "interface PendingApproval {\n    approvalId: string;\n    toolName?: string;\n    question?: string;\n    expiresAt: number;\n    payloadSchema?: Record<string, unknown>;\n}",
             "dist/server/agent/index.d.ts#RegisterOptions": "interface RegisterOptions {\n    timeoutMs: number;\n    onTimeout: TimeoutAction;\n    toolName?: string;\n    question?: string;\n    owner?: string;\n    payloadSchema?: Record<string, unknown>;\n}",
             "dist/server/agent/index.d.ts#StoredApproval": "interface StoredApproval {\n    readonly schemaVersion: 1;\n    readonly approvalId: string;\n    readonly agentName: string;\n    readonly sessionId: string;\n    readonly toolUseId: string;\n    readonly toolName: string;\n    readonly question?: string;\n    readonly owner?: string;\n    readonly expiresAt: number;\n    readonly onTimeout: TimeoutAction;\n    readonly payloadSchema?: Record<string, unknown>;\n}"
@@ -7018,7 +7078,7 @@
             "dist/server/agent/index.d.ts#StoredApproval"
           ],
           "internals": {
-            "dist/server/agent/index.d.ts#ApprovalStore": "interface ApprovalStore {\n    put(record: StoredApproval): Promise<void>;\n    get(approvalId: string): Promise<StoredApproval | undefined>;\n    delete(approvalId: string): Promise<void>;\n    list(): Promise<readonly StoredApproval[]>;\n    claim?(approvalId: string): Promise<StoredApproval | undefined>;\n}",
+            "dist/server/agent/index.d.ts#ApprovalStore": "interface ApprovalStore {\n    put(record: StoredApproval): Promise<void>;\n    get(approvalId: string): Promise<StoredApproval | undefined>;\n    delete(approvalId: string): Promise<void>;\n    list(): Promise<readonly StoredApproval[]>;\n    claim?(approvalId: string): Promise<StoredApproval | undefined>;\n    claimExpired?(now: number, limit?: number): Promise<readonly StoredApproval[]>;\n}",
             "dist/server/agent/index.d.ts#StoredApproval": "interface StoredApproval {\n    readonly schemaVersion: 1;\n    readonly approvalId: string;\n    readonly agentName: string;\n    readonly sessionId: string;\n    readonly toolUseId: string;\n    readonly toolName: string;\n    readonly question?: string;\n    readonly owner?: string;\n    readonly expiresAt: number;\n    readonly onTimeout: TimeoutAction;\n    readonly payloadSchema?: Record<string, unknown>;\n}"
           }
         },
@@ -7306,6 +7366,26 @@
             "dist/plugin-types-<hash>.d.ts#RunHookOptions": "interface RunHookOptions {\n    inErrorPath?: boolean;\n}"
           }
         },
+        "createPostgresApprovalStore": {
+          "tier": "stable",
+          "declaration": "declare function createPostgresApprovalStore(opts: PostgresApprovalStoreOptions): PostgresApprovalStore;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/server/agent/index.d.ts#ApprovalStore",
+            "dist/server/agent/index.d.ts#PostgresApprovalStore",
+            "dist/server/agent/index.d.ts#PostgresApprovalStoreOptions",
+            "dist/server/agent/index.d.ts#StoredApproval",
+            "dist/storage-types-<hash>.d.ts#PoolLike"
+          ],
+          "internals": {
+            "dist/server/agent/index.d.ts#ApprovalStore": "interface ApprovalStore {\n    put(record: StoredApproval): Promise<void>;\n    get(approvalId: string): Promise<StoredApproval | undefined>;\n    delete(approvalId: string): Promise<void>;\n    list(): Promise<readonly StoredApproval[]>;\n    claim?(approvalId: string): Promise<StoredApproval | undefined>;\n    claimExpired?(now: number, limit?: number): Promise<readonly StoredApproval[]>;\n}",
+            "dist/server/agent/index.d.ts#PostgresApprovalStore": "interface PostgresApprovalStore extends ApprovalStore {\n    claim(approvalId: string): Promise<StoredApproval | undefined>;\n    claimExpired(now: number, limit?: number): Promise<readonly StoredApproval[]>;\n    migrate(): Promise<void>;\n}",
+            "dist/server/agent/index.d.ts#PostgresApprovalStoreOptions": "interface PostgresApprovalStoreOptions {\n    readonly pool: PoolLike;\n    readonly tableName?: string;\n}",
+            "dist/server/agent/index.d.ts#StoredApproval": "interface StoredApproval {\n    readonly schemaVersion: 1;\n    readonly approvalId: string;\n    readonly agentName: string;\n    readonly sessionId: string;\n    readonly toolUseId: string;\n    readonly toolName: string;\n    readonly question?: string;\n    readonly owner?: string;\n    readonly expiresAt: number;\n    readonly onTimeout: TimeoutAction;\n    readonly payloadSchema?: Record<string, unknown>;\n}",
+            "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
+          }
+        },
         "createPostgresCronLock": {
           "tier": "stable",
           "declaration": "declare function createPostgresCronLock(pool: PoolLike, options?: PostgresCronLockOptions): CronLock;",
@@ -7578,6 +7658,20 @@
             "dist/define-agent-tool-<hash>.d.ts#ToolTransform": "interface ToolTransform<R = unknown> {\n    display?: (result: R) => unknown;\n    transcript?: (result: R) => unknown;\n}",
             "dist/server/agent/index.d.ts#WorkflowLike": "interface WorkflowLike {\n    run(input: unknown): Promise<{\n        status: string;\n        output: unknown;\n        runId?: string;\n    }>;\n}",
             "dist/server/agent/index.d.ts#WorkflowToolConfig": "interface WorkflowToolConfig {\n    name: string;\n    description: string;\n    inputSchema?: z.ZodType;\n}"
+          }
+        },
+        "decisionOnTimeout": {
+          "tier": "stable",
+          "declaration": "declare function decisionOnTimeout(record: StoredApproval): ApprovalDecision;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/server/agent/index.d.ts#ApprovalDecision",
+            "dist/server/agent/index.d.ts#StoredApproval"
+          ],
+          "internals": {
+            "dist/server/agent/index.d.ts#ApprovalDecision": "interface ApprovalDecision {\n    approved: boolean;\n    reason?: string;\n    payload?: unknown;\n    settledBy?: 'timeout';\n}",
+            "dist/server/agent/index.d.ts#StoredApproval": "interface StoredApproval {\n    readonly schemaVersion: 1;\n    readonly approvalId: string;\n    readonly agentName: string;\n    readonly sessionId: string;\n    readonly toolUseId: string;\n    readonly toolName: string;\n    readonly question?: string;\n    readonly owner?: string;\n    readonly expiresAt: number;\n    readonly onTimeout: TimeoutAction;\n    readonly payloadSchema?: Record<string, unknown>;\n}"
           }
         },
         "decodeBase64Signature": {
@@ -9616,6 +9710,46 @@
             "dist/index-<hash>.d.ts#CookieOptions": "interface CookieOptions {\n    httpOnly?: boolean;\n    secure?: boolean;\n    sameSite?: 'strict' | 'lax' | 'none';\n    maxAge?: number;\n    path?: string;\n    domain?: string;\n}"
           }
         },
+        "settleApproval": {
+          "tier": "stable",
+          "declaration": "declare function settleApproval<T>(store: ApprovalStore, approvalId: string, decision: ApprovalDecision, resume: ResumeDeferredCall<T>, opts?: {\n    readonly agentName?: string;\n    readonly accepted?: (result: T) => boolean;\n}): Promise<SettleOutcome<T>>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/server/agent/index.d.ts#ApprovalDecision",
+            "dist/server/agent/index.d.ts#ApprovalStore",
+            "dist/server/agent/index.d.ts#ResumeDeferredCall",
+            "dist/server/agent/index.d.ts#SettleOutcome",
+            "dist/server/agent/index.d.ts#StoredApproval",
+            "dist/server/agent/index.d.ts#ToolDecision"
+          ],
+          "internals": {
+            "dist/server/agent/index.d.ts#ApprovalDecision": "interface ApprovalDecision {\n    approved: boolean;\n    reason?: string;\n    payload?: unknown;\n    settledBy?: 'timeout';\n}",
+            "dist/server/agent/index.d.ts#ApprovalStore": "interface ApprovalStore {\n    put(record: StoredApproval): Promise<void>;\n    get(approvalId: string): Promise<StoredApproval | undefined>;\n    delete(approvalId: string): Promise<void>;\n    list(): Promise<readonly StoredApproval[]>;\n    claim?(approvalId: string): Promise<StoredApproval | undefined>;\n    claimExpired?(now: number, limit?: number): Promise<readonly StoredApproval[]>;\n}",
+            "dist/server/agent/index.d.ts#ResumeDeferredCall": "type ResumeDeferredCall<T> = (record: StoredApproval, decision: ToolDecision) => Promise<T> | T;",
+            "dist/server/agent/index.d.ts#SettleOutcome": "type SettleOutcome<T> = {\n    readonly status: 'not_pending';\n} | {\n    readonly status: 'settled';\n    readonly record: StoredApproval;\n    readonly decision: ApprovalDecision;\n    readonly result: T;\n};",
+            "dist/server/agent/index.d.ts#StoredApproval": "interface StoredApproval {\n    readonly schemaVersion: 1;\n    readonly approvalId: string;\n    readonly agentName: string;\n    readonly sessionId: string;\n    readonly toolUseId: string;\n    readonly toolName: string;\n    readonly question?: string;\n    readonly owner?: string;\n    readonly expiresAt: number;\n    readonly onTimeout: TimeoutAction;\n    readonly payloadSchema?: Record<string, unknown>;\n}",
+            "dist/server/agent/index.d.ts#ToolDecision": "interface ToolDecision {\n    readonly toolUseId: string;\n    readonly behavior: 'allow' | 'deny';\n    readonly message?: string;\n}"
+          }
+        },
+        "settleExpiredApprovals": {
+          "tier": "stable",
+          "declaration": "declare function settleExpiredApprovals(store: ApprovalStore, resume: ResumeDeferredCall<unknown>, opts?: {\n    readonly now?: number;\n    readonly limit?: number;\n}): Promise<number>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/server/agent/index.d.ts#ApprovalStore",
+            "dist/server/agent/index.d.ts#ResumeDeferredCall",
+            "dist/server/agent/index.d.ts#StoredApproval",
+            "dist/server/agent/index.d.ts#ToolDecision"
+          ],
+          "internals": {
+            "dist/server/agent/index.d.ts#ApprovalStore": "interface ApprovalStore {\n    put(record: StoredApproval): Promise<void>;\n    get(approvalId: string): Promise<StoredApproval | undefined>;\n    delete(approvalId: string): Promise<void>;\n    list(): Promise<readonly StoredApproval[]>;\n    claim?(approvalId: string): Promise<StoredApproval | undefined>;\n    claimExpired?(now: number, limit?: number): Promise<readonly StoredApproval[]>;\n}",
+            "dist/server/agent/index.d.ts#ResumeDeferredCall": "type ResumeDeferredCall<T> = (record: StoredApproval, decision: ToolDecision) => Promise<T> | T;",
+            "dist/server/agent/index.d.ts#StoredApproval": "interface StoredApproval {\n    readonly schemaVersion: 1;\n    readonly approvalId: string;\n    readonly agentName: string;\n    readonly sessionId: string;\n    readonly toolUseId: string;\n    readonly toolName: string;\n    readonly question?: string;\n    readonly owner?: string;\n    readonly expiresAt: number;\n    readonly onTimeout: TimeoutAction;\n    readonly payloadSchema?: Record<string, unknown>;\n}",
+            "dist/server/agent/index.d.ts#ToolDecision": "interface ToolDecision {\n    readonly toolUseId: string;\n    readonly behavior: 'allow' | 'deny';\n    readonly message?: string;\n}"
+          }
+        },
         "slack": {
           "tier": "stable",
           "declaration": "declare function slack(opts: SlackWebhookOptions): VerifyFn;",
@@ -10216,7 +10350,7 @@
         },
         "ApprovalStore": {
           "tier": "stable",
-          "declaration": "interface ApprovalStore {\n    put(record: StoredApproval): Promise<void>;\n    get(approvalId: string): Promise<StoredApproval | undefined>;\n    delete(approvalId: string): Promise<void>;\n    list(): Promise<readonly StoredApproval[]>;\n    claim?(approvalId: string): Promise<StoredApproval | undefined>;\n}",
+          "declaration": "interface ApprovalStore {\n    put(record: StoredApproval): Promise<void>;\n    get(approvalId: string): Promise<StoredApproval | undefined>;\n    delete(approvalId: string): Promise<void>;\n    list(): Promise<readonly StoredApproval[]>;\n    claim?(approvalId: string): Promise<StoredApproval | undefined>;\n    claimExpired?(now: number, limit?: number): Promise<readonly StoredApproval[]>;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": ["dist/server/agent/index.d.ts#StoredApproval"],
@@ -10424,6 +10558,30 @@
             "dist/server/agent/index.d.ts#AcpTransportClosedError": "declare class AcpTransportClosedError extends Error {\n    readonly command: string;\n    readonly reason: string;\n    readonly name = \"AcpTransportClosedError\";\n    constructor(command: string, reason: string, options?: {\n        cause?: unknown;\n    });\n}"
           }
         },
+        "PostgresApprovalStore": {
+          "tier": "stable",
+          "declaration": "interface PostgresApprovalStore extends ApprovalStore {\n    claim(approvalId: string): Promise<StoredApproval | undefined>;\n    claimExpired(now: number, limit?: number): Promise<readonly StoredApproval[]>;\n    migrate(): Promise<void>;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/server/agent/index.d.ts#ApprovalStore",
+            "dist/server/agent/index.d.ts#StoredApproval"
+          ],
+          "internals": {
+            "dist/server/agent/index.d.ts#ApprovalStore": "interface ApprovalStore {\n    put(record: StoredApproval): Promise<void>;\n    get(approvalId: string): Promise<StoredApproval | undefined>;\n    delete(approvalId: string): Promise<void>;\n    list(): Promise<readonly StoredApproval[]>;\n    claim?(approvalId: string): Promise<StoredApproval | undefined>;\n    claimExpired?(now: number, limit?: number): Promise<readonly StoredApproval[]>;\n}",
+            "dist/server/agent/index.d.ts#StoredApproval": "interface StoredApproval {\n    readonly schemaVersion: 1;\n    readonly approvalId: string;\n    readonly agentName: string;\n    readonly sessionId: string;\n    readonly toolUseId: string;\n    readonly toolName: string;\n    readonly question?: string;\n    readonly owner?: string;\n    readonly expiresAt: number;\n    readonly onTimeout: TimeoutAction;\n    readonly payloadSchema?: Record<string, unknown>;\n}"
+          }
+        },
+        "PostgresApprovalStoreOptions": {
+          "tier": "stable",
+          "declaration": "interface PostgresApprovalStoreOptions {\n    readonly pool: PoolLike;\n    readonly tableName?: string;\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": ["dist/storage-types-<hash>.d.ts#PoolLike"],
+          "internals": {
+            "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
+          }
+        },
         "ProviderDescriptor": {
           "tier": "stable",
           "declaration": "interface ProviderDescriptor {\n    name: string;\n    envKey?: string;\n    baseUrl: string;\n    baseUrlEnv?: string;\n    gateway?: boolean;\n    priority: number;\n}",
@@ -10440,6 +10598,20 @@
           "references": [],
           "internals": {}
         },
+        "ResumeDeferredCall": {
+          "tier": "stable",
+          "declaration": "type ResumeDeferredCall<T> = (record: StoredApproval, decision: ToolDecision) => Promise<T> | T;",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/server/agent/index.d.ts#StoredApproval",
+            "dist/server/agent/index.d.ts#ToolDecision"
+          ],
+          "internals": {
+            "dist/server/agent/index.d.ts#StoredApproval": "interface StoredApproval {\n    readonly schemaVersion: 1;\n    readonly approvalId: string;\n    readonly agentName: string;\n    readonly sessionId: string;\n    readonly toolUseId: string;\n    readonly toolName: string;\n    readonly question?: string;\n    readonly owner?: string;\n    readonly expiresAt: number;\n    readonly onTimeout: TimeoutAction;\n    readonly payloadSchema?: Record<string, unknown>;\n}",
+            "dist/server/agent/index.d.ts#ToolDecision": "interface ToolDecision {\n    readonly toolUseId: string;\n    readonly behavior: 'allow' | 'deny';\n    readonly message?: string;\n}"
+          }
+        },
         "Sandbox": {
           "tier": "stable",
           "declaration": "interface Sandbox {\n    run(code: string, api: CodeModeApi, options?: CodeModeCallOptions): Promise<unknown>;\n}",
@@ -10447,6 +10619,20 @@
           "deprecatedSince": null,
           "references": [],
           "internals": {}
+        },
+        "SettleOutcome": {
+          "tier": "stable",
+          "declaration": "type SettleOutcome<T> = {\n    readonly status: 'not_pending';\n} | {\n    readonly status: 'settled';\n    readonly record: StoredApproval;\n    readonly decision: ApprovalDecision;\n    readonly result: T;\n};",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [
+            "dist/server/agent/index.d.ts#ApprovalDecision",
+            "dist/server/agent/index.d.ts#StoredApproval"
+          ],
+          "internals": {
+            "dist/server/agent/index.d.ts#ApprovalDecision": "interface ApprovalDecision {\n    approved: boolean;\n    reason?: string;\n    payload?: unknown;\n    settledBy?: 'timeout';\n}",
+            "dist/server/agent/index.d.ts#StoredApproval": "interface StoredApproval {\n    readonly schemaVersion: 1;\n    readonly approvalId: string;\n    readonly agentName: string;\n    readonly sessionId: string;\n    readonly toolUseId: string;\n    readonly toolName: string;\n    readonly question?: string;\n    readonly owner?: string;\n    readonly expiresAt: number;\n    readonly onTimeout: TimeoutAction;\n    readonly payloadSchema?: Record<string, unknown>;\n}"
+          }
         },
         "StdioStreams": {
           "tier": "stable",
@@ -10475,6 +10661,14 @@
         "StreamAgentTurnInProcessInput": {
           "tier": "stable",
           "declaration": "interface StreamAgentTurnInProcessInput {\n    message: string;\n    onError?: Parameters<typeof streamAgentUIMessages>[2]['onError'];\n    images?: Parameters<typeof streamAgentUIMessages>[2]['images'];\n    sessionId?: string;\n    awaitApproval?: InProcessAwaitApproval;\n    approvals?: ApprovalPosture;\n    source?: string;\n    signal?: AbortSignal;\n    onRunEvent?: Parameters<typeof streamAgentUIMessages>[2]['onRunEvent'];\n    retry?: Parameters<typeof streamAgentUIMessages>[2]['retry'];\n    exposeUsageToTools?: Parameters<typeof streamAgentUIMessages>[2]['exposeUsageToTools'];\n}",
+          "runtime": false,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
+        "ToolDecision": {
+          "tier": "stable",
+          "declaration": "interface ToolDecision {\n    readonly toolUseId: string;\n    readonly behavior: 'allow' | 'deny';\n    readonly message?: string;\n}",
           "runtime": false,
           "deprecatedSince": null,
           "references": [],
@@ -10554,7 +10748,7 @@
             "dist/server/agent/index.d.ts#ApprovalDecision": "interface ApprovalDecision {\n    approved: boolean;\n    reason?: string;\n    payload?: unknown;\n    settledBy?: 'timeout';\n}",
             "dist/server/agent/index.d.ts#ApprovalRegistry": "interface ApprovalRegistry {\n    register(approvalId: string, opts: RegisterOptions): Promise<ApprovalDecision>;\n    resolve(approvalId: string, decision: boolean | ApprovalDecision): boolean;\n    list(): PendingApproval[];\n    ownerOf(approvalId: string): string | undefined;\n    readonly scope?: ApprovalRegistryScope;\n    readonly store?: ApprovalStore;\n}",
             "dist/server/agent/index.d.ts#ApprovalRegistryScope": "type ApprovalRegistryScope = 'instance' | 'shared';",
-            "dist/server/agent/index.d.ts#ApprovalStore": "interface ApprovalStore {\n    put(record: StoredApproval): Promise<void>;\n    get(approvalId: string): Promise<StoredApproval | undefined>;\n    delete(approvalId: string): Promise<void>;\n    list(): Promise<readonly StoredApproval[]>;\n    claim?(approvalId: string): Promise<StoredApproval | undefined>;\n}",
+            "dist/server/agent/index.d.ts#ApprovalStore": "interface ApprovalStore {\n    put(record: StoredApproval): Promise<void>;\n    get(approvalId: string): Promise<StoredApproval | undefined>;\n    delete(approvalId: string): Promise<void>;\n    list(): Promise<readonly StoredApproval[]>;\n    claim?(approvalId: string): Promise<StoredApproval | undefined>;\n    claimExpired?(now: number, limit?: number): Promise<readonly StoredApproval[]>;\n}",
             "dist/server/agent/index.d.ts#PendingApproval": "interface PendingApproval {\n    approvalId: string;\n    toolName?: string;\n    question?: string;\n    expiresAt: number;\n    payloadSchema?: Record<string, unknown>;\n}",
             "dist/server/agent/index.d.ts#RegisterOptions": "interface RegisterOptions {\n    timeoutMs: number;\n    onTimeout: TimeoutAction;\n    toolName?: string;\n    question?: string;\n    owner?: string;\n    payloadSchema?: Record<string, unknown>;\n}",
             "dist/server/agent/index.d.ts#StoredApproval": "interface StoredApproval {\n    readonly schemaVersion: 1;\n    readonly approvalId: string;\n    readonly agentName: string;\n    readonly sessionId: string;\n    readonly toolUseId: string;\n    readonly toolName: string;\n    readonly question?: string;\n    readonly owner?: string;\n    readonly expiresAt: number;\n    readonly onTimeout: TimeoutAction;\n    readonly payloadSchema?: Record<string, unknown>;\n}"
@@ -10600,7 +10794,7 @@
             "dist/server/agent/index.d.ts#ApprovalDecision": "interface ApprovalDecision {\n    approved: boolean;\n    reason?: string;\n    payload?: unknown;\n    settledBy?: 'timeout';\n}",
             "dist/server/agent/index.d.ts#ApprovalRegistry": "interface ApprovalRegistry {\n    register(approvalId: string, opts: RegisterOptions): Promise<ApprovalDecision>;\n    resolve(approvalId: string, decision: boolean | ApprovalDecision): boolean;\n    list(): PendingApproval[];\n    ownerOf(approvalId: string): string | undefined;\n    readonly scope?: ApprovalRegistryScope;\n    readonly store?: ApprovalStore;\n}",
             "dist/server/agent/index.d.ts#ApprovalRegistryScope": "type ApprovalRegistryScope = 'instance' | 'shared';",
-            "dist/server/agent/index.d.ts#ApprovalStore": "interface ApprovalStore {\n    put(record: StoredApproval): Promise<void>;\n    get(approvalId: string): Promise<StoredApproval | undefined>;\n    delete(approvalId: string): Promise<void>;\n    list(): Promise<readonly StoredApproval[]>;\n    claim?(approvalId: string): Promise<StoredApproval | undefined>;\n}",
+            "dist/server/agent/index.d.ts#ApprovalStore": "interface ApprovalStore {\n    put(record: StoredApproval): Promise<void>;\n    get(approvalId: string): Promise<StoredApproval | undefined>;\n    delete(approvalId: string): Promise<void>;\n    list(): Promise<readonly StoredApproval[]>;\n    claim?(approvalId: string): Promise<StoredApproval | undefined>;\n    claimExpired?(now: number, limit?: number): Promise<readonly StoredApproval[]>;\n}",
             "dist/server/agent/index.d.ts#PendingApproval": "interface PendingApproval {\n    approvalId: string;\n    toolName?: string;\n    question?: string;\n    expiresAt: number;\n    payloadSchema?: Record<string, unknown>;\n}",
             "dist/server/agent/index.d.ts#RegisterOptions": "interface RegisterOptions {\n    timeoutMs: number;\n    onTimeout: TimeoutAction;\n    toolName?: string;\n    question?: string;\n    owner?: string;\n    payloadSchema?: Record<string, unknown>;\n}",
             "dist/server/agent/index.d.ts#StoredApproval": "interface StoredApproval {\n    readonly schemaVersion: 1;\n    readonly approvalId: string;\n    readonly agentName: string;\n    readonly sessionId: string;\n    readonly toolUseId: string;\n    readonly toolName: string;\n    readonly question?: string;\n    readonly owner?: string;\n    readonly expiresAt: number;\n    readonly onTimeout: TimeoutAction;\n    readonly payloadSchema?: Record<string, unknown>;\n}"
@@ -10616,8 +10810,28 @@
             "dist/server/agent/index.d.ts#StoredApproval"
           ],
           "internals": {
-            "dist/server/agent/index.d.ts#ApprovalStore": "interface ApprovalStore {\n    put(record: StoredApproval): Promise<void>;\n    get(approvalId: string): Promise<StoredApproval | undefined>;\n    delete(approvalId: string): Promise<void>;\n    list(): Promise<readonly StoredApproval[]>;\n    claim?(approvalId: string): Promise<StoredApproval | undefined>;\n}",
+            "dist/server/agent/index.d.ts#ApprovalStore": "interface ApprovalStore {\n    put(record: StoredApproval): Promise<void>;\n    get(approvalId: string): Promise<StoredApproval | undefined>;\n    delete(approvalId: string): Promise<void>;\n    list(): Promise<readonly StoredApproval[]>;\n    claim?(approvalId: string): Promise<StoredApproval | undefined>;\n    claimExpired?(now: number, limit?: number): Promise<readonly StoredApproval[]>;\n}",
             "dist/server/agent/index.d.ts#StoredApproval": "interface StoredApproval {\n    readonly schemaVersion: 1;\n    readonly approvalId: string;\n    readonly agentName: string;\n    readonly sessionId: string;\n    readonly toolUseId: string;\n    readonly toolName: string;\n    readonly question?: string;\n    readonly owner?: string;\n    readonly expiresAt: number;\n    readonly onTimeout: TimeoutAction;\n    readonly payloadSchema?: Record<string, unknown>;\n}"
+          }
+        },
+        "createPostgresApprovalStore": {
+          "tier": "stable",
+          "declaration": "declare function createPostgresApprovalStore(opts: PostgresApprovalStoreOptions): PostgresApprovalStore;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/server/agent/index.d.ts#ApprovalStore",
+            "dist/server/agent/index.d.ts#PostgresApprovalStore",
+            "dist/server/agent/index.d.ts#PostgresApprovalStoreOptions",
+            "dist/server/agent/index.d.ts#StoredApproval",
+            "dist/storage-types-<hash>.d.ts#PoolLike"
+          ],
+          "internals": {
+            "dist/server/agent/index.d.ts#ApprovalStore": "interface ApprovalStore {\n    put(record: StoredApproval): Promise<void>;\n    get(approvalId: string): Promise<StoredApproval | undefined>;\n    delete(approvalId: string): Promise<void>;\n    list(): Promise<readonly StoredApproval[]>;\n    claim?(approvalId: string): Promise<StoredApproval | undefined>;\n    claimExpired?(now: number, limit?: number): Promise<readonly StoredApproval[]>;\n}",
+            "dist/server/agent/index.d.ts#PostgresApprovalStore": "interface PostgresApprovalStore extends ApprovalStore {\n    claim(approvalId: string): Promise<StoredApproval | undefined>;\n    claimExpired(now: number, limit?: number): Promise<readonly StoredApproval[]>;\n    migrate(): Promise<void>;\n}",
+            "dist/server/agent/index.d.ts#PostgresApprovalStoreOptions": "interface PostgresApprovalStoreOptions {\n    readonly pool: PoolLike;\n    readonly tableName?: string;\n}",
+            "dist/server/agent/index.d.ts#StoredApproval": "interface StoredApproval {\n    readonly schemaVersion: 1;\n    readonly approvalId: string;\n    readonly agentName: string;\n    readonly sessionId: string;\n    readonly toolUseId: string;\n    readonly toolName: string;\n    readonly question?: string;\n    readonly owner?: string;\n    readonly expiresAt: number;\n    readonly onTimeout: TimeoutAction;\n    readonly payloadSchema?: Record<string, unknown>;\n}",
+            "dist/storage-types-<hash>.d.ts#PoolLike": "interface PoolLike {\n    query<R = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{\n        rows: R[];\n        rowCount?: number | null;\n    }>;\n    end?: () => Promise<void>;\n}"
           }
         },
         "createVendorAgentTool": {
@@ -10662,6 +10876,20 @@
             "dist/define-agent-tool-<hash>.d.ts#ToolTransform": "interface ToolTransform<R = unknown> {\n    display?: (result: R) => unknown;\n    transcript?: (result: R) => unknown;\n}",
             "dist/server/agent/index.d.ts#WorkflowLike": "interface WorkflowLike {\n    run(input: unknown): Promise<{\n        status: string;\n        output: unknown;\n        runId?: string;\n    }>;\n}",
             "dist/server/agent/index.d.ts#WorkflowToolConfig": "interface WorkflowToolConfig {\n    name: string;\n    description: string;\n    inputSchema?: z.ZodType;\n}"
+          }
+        },
+        "decisionOnTimeout": {
+          "tier": "stable",
+          "declaration": "declare function decisionOnTimeout(record: StoredApproval): ApprovalDecision;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/server/agent/index.d.ts#ApprovalDecision",
+            "dist/server/agent/index.d.ts#StoredApproval"
+          ],
+          "internals": {
+            "dist/server/agent/index.d.ts#ApprovalDecision": "interface ApprovalDecision {\n    approved: boolean;\n    reason?: string;\n    payload?: unknown;\n    settledBy?: 'timeout';\n}",
+            "dist/server/agent/index.d.ts#StoredApproval": "interface StoredApproval {\n    readonly schemaVersion: 1;\n    readonly approvalId: string;\n    readonly agentName: string;\n    readonly sessionId: string;\n    readonly toolUseId: string;\n    readonly toolName: string;\n    readonly question?: string;\n    readonly owner?: string;\n    readonly expiresAt: number;\n    readonly onTimeout: TimeoutAction;\n    readonly payloadSchema?: Record<string, unknown>;\n}"
           }
         },
         "defineAppResource": {
@@ -10880,6 +11108,46 @@
           "internals": {
             "dist/server/agent/index.d.ts#McpToolsOptions": "interface McpToolsOptions {\n    plugins?: readonly Plugin[];\n    hookContext?: {\n        agentId: string;\n    };\n}",
             "dist/server/agent/index.d.ts#StdioStreams": "interface StdioStreams {\n    lines: AsyncIterable<string>;\n    write: (line: string) => void;\n}"
+          }
+        },
+        "settleApproval": {
+          "tier": "stable",
+          "declaration": "declare function settleApproval<T>(store: ApprovalStore, approvalId: string, decision: ApprovalDecision, resume: ResumeDeferredCall<T>, opts?: {\n    readonly agentName?: string;\n    readonly accepted?: (result: T) => boolean;\n}): Promise<SettleOutcome<T>>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/server/agent/index.d.ts#ApprovalDecision",
+            "dist/server/agent/index.d.ts#ApprovalStore",
+            "dist/server/agent/index.d.ts#ResumeDeferredCall",
+            "dist/server/agent/index.d.ts#SettleOutcome",
+            "dist/server/agent/index.d.ts#StoredApproval",
+            "dist/server/agent/index.d.ts#ToolDecision"
+          ],
+          "internals": {
+            "dist/server/agent/index.d.ts#ApprovalDecision": "interface ApprovalDecision {\n    approved: boolean;\n    reason?: string;\n    payload?: unknown;\n    settledBy?: 'timeout';\n}",
+            "dist/server/agent/index.d.ts#ApprovalStore": "interface ApprovalStore {\n    put(record: StoredApproval): Promise<void>;\n    get(approvalId: string): Promise<StoredApproval | undefined>;\n    delete(approvalId: string): Promise<void>;\n    list(): Promise<readonly StoredApproval[]>;\n    claim?(approvalId: string): Promise<StoredApproval | undefined>;\n    claimExpired?(now: number, limit?: number): Promise<readonly StoredApproval[]>;\n}",
+            "dist/server/agent/index.d.ts#ResumeDeferredCall": "type ResumeDeferredCall<T> = (record: StoredApproval, decision: ToolDecision) => Promise<T> | T;",
+            "dist/server/agent/index.d.ts#SettleOutcome": "type SettleOutcome<T> = {\n    readonly status: 'not_pending';\n} | {\n    readonly status: 'settled';\n    readonly record: StoredApproval;\n    readonly decision: ApprovalDecision;\n    readonly result: T;\n};",
+            "dist/server/agent/index.d.ts#StoredApproval": "interface StoredApproval {\n    readonly schemaVersion: 1;\n    readonly approvalId: string;\n    readonly agentName: string;\n    readonly sessionId: string;\n    readonly toolUseId: string;\n    readonly toolName: string;\n    readonly question?: string;\n    readonly owner?: string;\n    readonly expiresAt: number;\n    readonly onTimeout: TimeoutAction;\n    readonly payloadSchema?: Record<string, unknown>;\n}",
+            "dist/server/agent/index.d.ts#ToolDecision": "interface ToolDecision {\n    readonly toolUseId: string;\n    readonly behavior: 'allow' | 'deny';\n    readonly message?: string;\n}"
+          }
+        },
+        "settleExpiredApprovals": {
+          "tier": "stable",
+          "declaration": "declare function settleExpiredApprovals(store: ApprovalStore, resume: ResumeDeferredCall<unknown>, opts?: {\n    readonly now?: number;\n    readonly limit?: number;\n}): Promise<number>;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [
+            "dist/server/agent/index.d.ts#ApprovalStore",
+            "dist/server/agent/index.d.ts#ResumeDeferredCall",
+            "dist/server/agent/index.d.ts#StoredApproval",
+            "dist/server/agent/index.d.ts#ToolDecision"
+          ],
+          "internals": {
+            "dist/server/agent/index.d.ts#ApprovalStore": "interface ApprovalStore {\n    put(record: StoredApproval): Promise<void>;\n    get(approvalId: string): Promise<StoredApproval | undefined>;\n    delete(approvalId: string): Promise<void>;\n    list(): Promise<readonly StoredApproval[]>;\n    claim?(approvalId: string): Promise<StoredApproval | undefined>;\n    claimExpired?(now: number, limit?: number): Promise<readonly StoredApproval[]>;\n}",
+            "dist/server/agent/index.d.ts#ResumeDeferredCall": "type ResumeDeferredCall<T> = (record: StoredApproval, decision: ToolDecision) => Promise<T> | T;",
+            "dist/server/agent/index.d.ts#StoredApproval": "interface StoredApproval {\n    readonly schemaVersion: 1;\n    readonly approvalId: string;\n    readonly agentName: string;\n    readonly sessionId: string;\n    readonly toolUseId: string;\n    readonly toolName: string;\n    readonly question?: string;\n    readonly owner?: string;\n    readonly expiresAt: number;\n    readonly onTimeout: TimeoutAction;\n    readonly payloadSchema?: Record<string, unknown>;\n}",
+            "dist/server/agent/index.d.ts#ToolDecision": "interface ToolDecision {\n    readonly toolUseId: string;\n    readonly behavior: 'allow' | 'deny';\n    readonly message?: string;\n}"
           }
         },
         "streamAgentTurnInProcess": {
