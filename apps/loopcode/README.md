@@ -22,7 +22,7 @@ mapping without ever consulting `exports`.
 From npm (Node 22.12 or newer):
 
 ```bash
-npm install -g lpcode   # the npm package is lpcode; the commands are loopcode and lzcode
+npm install -g lpzcode  # the npm package is lpzcode; the commands are loopcode and lpzcode
 loopcode                  # no arguments, on a terminal: the interactive UI
 loopcode "explain this"   # a prompt: one answer, then exit
 loopcode doctor           # reports the resolved install
@@ -30,7 +30,7 @@ loopcode acp              # an ACP agent on stdin/stdout, for an editor to start
 ```
 
 The package is one bundled file, and `loopcode acp` runs from it like every other mode. An editor
-that speaks the Agent Client Protocol starts `lzcode acp` (or `loopcode acp`) in the project it
+that speaks the Agent Client Protocol starts `lpzcode acp` (or `loopcode acp`) in the project it
 has open; the agent reads its configuration from that directory and asks the editor before each
 tool call. `node-pty` is an optional dependency: where its native build fails,
 LoopCode still runs and only the interactive shell is unavailable.
@@ -53,7 +53,7 @@ loopcode "explain this"   # a prompt: one answer, then exit
 npm run uninstall:local   # remove the link
 ```
 
-`lzcode` is a shorter name for the same command.
+`lpzcode` is a shorter name for the same command, and `npx lpzcode` runs it without installing.
 
 **`loopcode` with no arguments opens the UI.** That is the `ui` mode — a name the parser
 produces, never a subcommand you type; `loopcode ui` would be read as the prompt "ui".

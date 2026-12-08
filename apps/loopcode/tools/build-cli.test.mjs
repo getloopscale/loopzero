@@ -119,12 +119,14 @@ describe('bundleOptions', () => {
   })
 
   it.each(['package.json', 'standalone/package.json'])(
-    'test_%s_installs_lzcode_as_a_second_name_for_the_same_file',
+    'test_%s_installs_lpzcode_as_a_second_name_for_the_same_file',
     (manifest) => {
-      // `lzcode` is the short command; it must start the same program as `loopcode`.
+      // `lpzcode` is the short command and the package name, so `npx lpzcode` resolves it; it must
+      // start the same program as `loopcode`.
       const { bin } = JSON.parse(readFileSync(new URL(`../${manifest}`, import.meta.url), 'utf8'))
       expect(bin.loopcode).toBe('./dist/loopcode.mjs')
-      expect(bin.lzcode).toBe(bin.loopcode)
+      expect(bin.lpzcode).toBe(bin.loopcode)
+      expect(Object.keys(bin).sort()).toEqual(['loopcode', 'lpzcode'])
     },
   )
 

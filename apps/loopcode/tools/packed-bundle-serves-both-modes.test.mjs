@@ -1,6 +1,6 @@
 /**
  * The published package is one file, and that file is both products: the CLI and the ACP agent an
- * editor starts with `lzcode acp` (getloopscale/loopzero#2).
+ * editor starts with `lpzcode acp` (getloopscale/loopzero#2).
  *
  * ACP used to ship as a second bundle, `dist/acp-entry.mjs`, built with `--packages=external` and
  * left out of `files`: it ran only beside an `npm install` of its dependencies, and the tarball did
@@ -47,7 +47,7 @@ let unpacked
 let packedFiles
 
 beforeAll(async () => {
-  work = mkdtempSync(join(tmpdir(), 'lzcode-pack-'))
+  work = mkdtempSync(join(tmpdir(), 'lpzcode-pack-'))
   // The build writes into a copy of the app's manifest and docs, so the pack below reads the real
   // `files` field without touching the checkout's `dist/`.
   const stage = join(work, 'stage')
@@ -91,11 +91,11 @@ function isolatedEnv() {
 describe('the packed tarball', () => {
   it('carries the one bundle both bins point at, and nothing that needs a second build', () => {
     expect(packedFiles).toEqual(['CHANGELOG.md', 'README.md', 'dist/loopcode.mjs', 'package.json'])
-    expect(manifest.bin).toEqual({ loopcode: './dist/loopcode.mjs', lzcode: './dist/loopcode.mjs' })
+    expect(manifest.bin).toEqual({ loopcode: './dist/loopcode.mjs', lpzcode: './dist/loopcode.mjs' })
   })
 
-  it('is named lpcode on npm, since npm refused loopcode and lzcode as too close to other packages', () => {
-    expect(manifest.name).toBe('lpcode')
+  it('is named lpzcode on npm, the same as its short command, so `npx lpzcode` starts it', () => {
+    expect(manifest.name).toBe('lpzcode')
   })
 
   it('leaves no package to resolve at runtime beyond the declared externals', () => {

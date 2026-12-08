@@ -20,11 +20,11 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ### Added
 
-- `loopcode acp` (and `lzcode acp`) serves the Agent Client Protocol on stdin and stdout, so an editor can start LoopCode as its agent from the installed package. It is a mode of the one bundle, as in Gemini CLI and Codex, and reads its configuration from the directory the editor starts it in (#2).
+- `loopcode acp` (and `lpzcode acp`) serves the Agent Client Protocol on stdin and stdout, so an editor can start LoopCode as its agent from the installed package. It is a mode of the one bundle, as in Gemini CLI and Codex, and reads its configuration from the directory the editor starts it in (#2).
 
 ### Changed
 
-- The npm package is `lpcode` (`npm install -g lpcode`); the commands stay `loopcode` and `lzcode`. npm refused `lzcode` as too close to existing packages, so the 0.28.0 entry below never reached npm under that name.
+- The npm package is `lpzcode` (`npm install -g lpzcode`, or `npx lpzcode`), and the short command is `lpzcode` in place of `lzcode`. npm refused `lzcode` as too close to existing packages, so the 0.28.0 entry below never reached npm under that name.
 - LoopCode declares `loopzero-sdk` 0.3.0, the version the workspace override already built it against, so `npm run lint` and the declared-range test agree with what ships (#2).
 
 ### Removed

@@ -1,5 +1,5 @@
 {
-  "name": "lpcode",
+  "name": "lpzcode",
   "version": "0.29.0",
   "type": "module",
   "description": "A terminal coding agent: one agent core, two surfaces.",
@@ -71,7 +71,7 @@
   },
   "bin": {
     "loopcode": "./dist/loopcode.mjs",
-    "lzcode": "./dist/loopcode.mjs"
+    "lpzcode": "./dist/loopcode.mjs"
   },
   "optionalDependencies": {
     "node-pty": "1.1.0"
