@@ -13,6 +13,7 @@ import {
   NonRetryableError,
 } from './job-backend.js'
 import type { JobContext, JobDefinition } from './job-types.js'
+import { watchLease } from './lease-heartbeat.js'
 import { createHandlerQueue } from './queue-client.js'
 
 /**
@@ -60,6 +61,46 @@ async function finish(
   }
 }
 
+/**
+ * The definitions by name, with what `dequeue` needs from them: each name's retry ceiling, so it
+ * fails a job whose lease expired on its last attempt by the same rule `nack` applies
+ * (getloopscale/loopzero#11, getloopscale/loopzero#24), and the names that take the pending jobs
+ * of their concurrency key into one run.
+ */
+function indexDefinitions(definitions: readonly JobDefinition[]): {
+  byName: Map<string, JobDefinition>
+  maxAttemptsByName: Record<string, number>
+  batchByName: Record<string, number>
+} {
+  const byName = new Map<string, JobDefinition>()
+  const maxAttemptsByName: Record<string, number> = {}
+  const batchByName: Record<string, number> = {}
+  for (const def of definitions) {
+    byName.set(def.name, def)
+    maxAttemptsByName[def.name] = def.maxAttempts
+    if (def.batch !== undefined) batchByName[def.name] = def.batch.max
+  }
+  return { byName, maxAttemptsByName, batchByName }
+}
+
+/**
+ * The inputs of a lease (one, or its whole batch), each checked against the job's schema when it
+ * declares one. A batch with one invalid input fails as a whole, as a single job would.
+ */
+function parseInputs(
+  def: JobDefinition,
+  lease: JobLease,
+): { inputs: unknown[] } | { error: string } {
+  const raw = lease.batch?.map((b) => b.input) ?? [lease.input]
+  const schema = def.inputSchema
+  if (!schema) return { inputs: raw }
+  try {
+    return { inputs: raw.map((input) => schema.parse(input)) }
+  } catch (err) {
+    return { error: `Input validation failed: ${err instanceof Error ? err.message : String(err)}` }
+  }
+}
+
 export interface JobRunner {
   /** Run one dequeue+dispatch cycle. */
   tick(opts?: { batchSize?: number; lockSeconds?: number }): Promise<number>
@@ -69,14 +110,8 @@ export function createJobRunner(
   backend: JobBackend,
   definitions: readonly JobDefinition[],
 ): JobRunner {
-  const byName = new Map<string, JobDefinition>()
-  // The definitions' ceilings, so `dequeue` fails a job whose lease expired on its last attempt by
-  // the same rule `nack` applies (getloopscale/loopzero#11, getloopscale/loopzero#24).
-  const maxAttemptsByName: Record<string, number> = {}
-  for (const def of definitions) {
-    maxAttemptsByName[def.name] = def.maxAttempts
-    byName.set(def.name, def)
-  }
+  const { byName, maxAttemptsByName, batchByName } = indexDefinitions(definitions)
+  const batching = Object.keys(batchByName).length > 0
 
   const runOne = async (lease: JobLease, lockSeconds: number): Promise<void> => {
     const def = byName.get(lease.name)
@@ -99,35 +134,21 @@ export function createJobRunner(
       : null
     const traceId = parent?.trace_id ?? generateNewTraceContext().trace_id
 
-    // Optional Zod validation on input.
-    let parsedInput: unknown = lease.input
-    if (def.inputSchema) {
-      try {
-        parsedInput = def.inputSchema.parse(lease.input)
-      } catch (err) {
-        await finish(lease, 'nack', () =>
-          backend.nack(lease.jobId, {
-            error: `Input validation failed: ${err instanceof Error ? err.message : String(err)}`,
-            nonRetryable: true,
-            leaseToken: lease.leaseToken,
-          }),
-        )
-        return
-      }
-    }
-
-    const abortController = new AbortController()
-    // Auto-abort when the lease expires. `extendLease` moves the deadline, so the timer is re-armed.
-    let lockTimer: ReturnType<typeof setTimeout> | undefined
-    const armLockTimer = (expiresAt: Date): void => {
-      lockTimer = setTimeout(
-        () => {
-          abortController.abort()
-        },
-        Math.max(0, expiresAt.getTime() - Date.now()),
+    const parsed = parseInputs(def, lease)
+    if ('error' in parsed) {
+      await finish(lease, 'nack', () =>
+        backend.nack(lease.jobId, {
+          error: parsed.error,
+          nonRetryable: true,
+          leaseToken: lease.leaseToken,
+        }),
       )
+      return
     }
-    armLockTimer(lease.lockExpiresAt)
+    const parsedInputs = parsed.inputs
+
+    // Aborts `signal` when the lease runs out, renews it for a job with `maxRunSeconds`.
+    const watch = watchLease({ backend, lease, lockSeconds, maxRunSeconds: def.maxRunSeconds })
 
     // Children carry this job's trace; the worker's span id is not tracked, so a fresh one stands in.
     const handlerQueue = createHandlerQueue(backend, {
@@ -136,8 +157,9 @@ export function createJobRunner(
     const jobCtx: JobContext = {
       traceId,
       queue: handlerQueue.queue,
-      input: parsedInput,
-      signal: abortController.signal,
+      input: parsedInputs[0],
+      inputs: parsedInputs,
+      signal: watch.signal,
       attempt: lease.attempts,
       async extendLease(seconds = lockSeconds) {
         if (backend.extendLease === undefined || lease.leaseToken === undefined) {
@@ -148,11 +170,10 @@ export function createJobRunner(
             leaseToken: lease.leaseToken,
             lockSeconds: seconds,
           })
-          clearTimeout(lockTimer)
-          armLockTimer(until)
+          watch.rearm(until)
         } catch (err) {
           // Another worker holds the job now: this handler must stop.
-          if (err instanceof JobLeaseLostError) abortController.abort()
+          if (err instanceof JobLeaseLostError) watch.abort()
           throw err
         }
       },
@@ -168,7 +189,7 @@ export function createJobRunner(
       failure = err
       handlerQueue.discard()
     } finally {
-      clearTimeout(lockTimer)
+      watch.stop()
     }
     // The outcome is written outside the handler's try, so a failed ack is never mistaken for a
     // failed handler and nacked.
@@ -195,6 +216,7 @@ export function createJobRunner(
         batchSize: opts?.batchSize ?? 10,
         lockSeconds,
         maxAttemptsByName,
+        ...(batching ? { batchByName } : {}),
       })
       // Process leases sequentially — caller controls concurrency via
       // batchSize and tick frequency.

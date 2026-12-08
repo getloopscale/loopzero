@@ -9,6 +9,14 @@ import type { PostgresFactory, StorageManager } from '../storage/storage-manager
 import type { PoolLike } from '../storage/storage-types.js'
 
 import {
+  type BatchMemberRow,
+  type LeasedRow,
+  batchSql,
+  concurrencyAndKeptKeyMigrations,
+  leaseSql,
+  oldestFirst,
+} from './job-backend-postgres-sql.js'
+import {
   type JobBackend,
   type JobDeferInput,
   type JobDequeueOptions,
@@ -248,7 +256,13 @@ export class PostgresJobBackend implements JobBackend {
         last_error TEXT,
         failed_at TIMESTAMPTZ,
         held_from TIMESTAMPTZ,
-        leased_at TIMESTAMPTZ
+        leased_at TIMESTAMPTZ,
+        concurrency_key TEXT,
+        running_key TEXT,
+        keep_key_seconds INT,
+        completed_at TIMESTAMPTZ,
+        key_kept_until TIMESTAMPTZ,
+        batch_leader TEXT
       )
     `)
     // Columns added after the first release. `CREATE TABLE IF NOT EXISTS` leaves a table created by
@@ -260,6 +274,7 @@ export class PostgresJobBackend implements JobBackend {
     // Set the first time a worker leases the job and never cleared, not even by a replay that
     // resets `attempts`, so `cancelInTransaction` can tell a job that was ever leased.
     await this.#pool.query(`ALTER TABLE ${t} ADD COLUMN IF NOT EXISTS leased_at TIMESTAMPTZ`)
+    for (const sql of concurrencyAndKeptKeyMigrations(t)) await this.#pool.query(sql)
     // A row leased before this column existed has it NULL: backfill every row that was ever leased,
     // including one already replayed (`last_error` survives a nack and a replay).
     await this.#pool.query(
@@ -341,6 +356,9 @@ export class PostgresJobBackend implements JobBackend {
       (input.delaySeconds ?? 0).toString(),
       input.traceparent ?? null,
       input.idempotencyKey ?? null,
+      input.runAt?.toISOString() ?? null,
+      input.concurrencyKey ?? null,
+      input.keepKeyForSeconds ?? null,
     ]
     // Idempotency is decided by the UNIQUE INDEX on (name, idempotency_key), in the INSERT itself.
     // A SELECT followed by a plain INSERT let racing callers on one key both pass the SELECT, and
@@ -355,8 +373,10 @@ export class PostgresJobBackend implements JobBackend {
     // allows, and running out is reported rather than returned as a fake id.
     for (let round = 0; round < MAX_ENQUEUE_ROUNDS; round++) {
       const inserted = await db.query<{ id: string }>(
-        `INSERT INTO ${t} (id, name, input, max_attempts, available_at, traceparent, idempotency_key)
-         VALUES ($1, $2, $3::jsonb, $4, NOW() + ($5 || ' seconds')::interval, $6, $7)
+        `INSERT INTO ${t} (id, name, input, max_attempts, available_at, traceparent, idempotency_key,
+                           concurrency_key, keep_key_seconds)
+         VALUES ($1, $2, $3::jsonb, $4,
+                 COALESCE($8::timestamptz, NOW() + ($5 || ' seconds')::interval), $6, $7, $9, $10)
          ON CONFLICT DO NOTHING
          RETURNING id`,
         [randomId(), ...values],
@@ -382,7 +402,7 @@ export class PostgresJobBackend implements JobBackend {
     const r = await client.query<{ id: string }>(
       `UPDATE ${t}
        SET held_from = COALESCE(held_from, available_at), available_at = $1::timestamptz,
-           locked_until = NULL, lease_token = NULL
+           locked_until = NULL, lease_token = NULL, running_key = NULL
        WHERE id IN (${sel.sql})
        RETURNING id`,
       [until, ...sel.params],
@@ -435,10 +455,12 @@ export class PostgresJobBackend implements JobBackend {
     }
     // A job moved here is no longer leased: clear an expired lease so a stale nack cannot overwrite it.
     const r = await client.query<{ id: string }>(
-      `UPDATE ${t} SET available_at = ${target}, locked_until = NULL, lease_token = NULL
+      `UPDATE ${t} SET available_at = ${target}, locked_until = NULL, lease_token = NULL,
+         running_key = NULL
        WHERE id IN (
          SELECT id FROM ${t}
-         WHERE id = $1 AND failed_at IS NULL AND (locked_until IS NULL OR locked_until < NOW())
+         WHERE id = $1 AND failed_at IS NULL AND completed_at IS NULL
+           AND (locked_until IS NULL OR locked_until < NOW())
          FOR UPDATE SKIP LOCKED
        )
        RETURNING id`,
@@ -460,7 +482,7 @@ export class PostgresJobBackend implements JobBackend {
       params.push(key, values.map(String))
       sql += ` AND (input ->> $${String(first + params.length - 2)}) = ANY($${String(first + params.length - 1)}::text[])`
     }
-    sql += ` AND failed_at IS NULL AND (locked_until IS NULL OR locked_until < NOW()) ${extra} FOR UPDATE${skipLocked ? ' SKIP LOCKED' : ''}`
+    sql += ` AND failed_at IS NULL AND completed_at IS NULL AND (locked_until IS NULL OR locked_until < NOW()) ${extra} FOR UPDATE${skipLocked ? ' SKIP LOCKED' : ''}`
     return { sql, params }
   }
 
@@ -470,6 +492,11 @@ export class PostgresJobBackend implements JobBackend {
     const lockSeconds = opts.lockSeconds ?? 30
     const ceilings = opts.maxAttemptsByName ?? {}
     const failing = effectiveMaxAttempts(ceilings, 1)
+
+    // Completed jobs kept only to hold their idempotency key are removed once the key is released.
+    await this.#pool.query(
+      `DELETE FROM ${t} WHERE completed_at IS NOT NULL AND key_kept_until < NOW()`,
+    )
 
     // A job whose lease expired with no attempt left is failed here, because the worker that held
     // it stopped without `ack` or `nack` (a crash, a heap abort, a lease that lapsed) and nothing
@@ -481,16 +508,23 @@ export class PostgresJobBackend implements JobBackend {
     // backend in the default suite, has no data-modifying CTE, hence two statements.
     await this.#pool.query(
       `UPDATE ${t}
-       SET failed_at = NOW(), locked_until = NULL, lease_token = NULL,
+       SET failed_at = NOW(), locked_until = NULL, lease_token = NULL, running_key = NULL,
            last_error = 'lease expired on the last attempt (' || attempts::text || ' of ' ||
              (${failing.sql})::text || '): the worker stopped without ack or nack'
        WHERE id = ANY(ARRAY(
          SELECT id FROM ${t}
          WHERE ${lastLeaseExpired(failing.sql)}
-           AND failed_at IS NULL
+           AND failed_at IS NULL AND completed_at IS NULL
          FOR UPDATE SKIP LOCKED
        ))`,
       failing.params,
+    )
+
+    // A lease that ran out no longer holds its concurrency key: the worker is presumed gone, its
+    // late ack or nack is refused by the lease token, and the oldest job of the key may run again.
+    await this.#pool.query(
+      `UPDATE ${t} SET running_key = NULL
+       WHERE running_key IS NOT NULL AND locked_until < NOW()`,
     )
 
     // Claim and mark in ONE statement. The row lock taken by `FOR UPDATE SKIP LOCKED` lasts only
@@ -499,61 +533,83 @@ export class PostgresJobBackend implements JobBackend {
     // id before the UPDATE landed: 20 workers over 200 jobs leased 162 to 178 of them more than once
     // (getloopscale/loopzero#1011). Inside one UPDATE the subquery's lock is held until the lease is
     // written, so a concurrent worker skips the row instead of claiming it again.
+    // The concurrency-key rule is described on `leaseSql`.
     const leasing = effectiveMaxAttempts(ceilings, 4)
     // The pick is an uncorrelated ARRAY(subquery), which Postgres runs once as an InitPlan. As
     // `WHERE id IN (subquery)` it may plan a nested loop semi join that runs the subquery again for
     // every outer row, and SKIP LOCKED then picks the next job each time: a dequeue of one leased
     // every due job (getloopscale/loopzero#2457).
-    const r = await this.#pool.query<{
-      id: string
-      name: string
-      input: unknown
-      attempts: number
-      max_attempts: number
-      traceparent: string | null
-      locked_until: Date | string
-      lease_token: string
-    }>(
-      `UPDATE ${t}
-       SET locked_until = NOW() + ($2 || ' seconds')::interval,
-           attempts = attempts + 1,
-           leased_at = COALESCE(leased_at, NOW()),
-           lease_token = $3,
-           held_from = NULL
-       WHERE id = ANY(ARRAY(
-         SELECT id FROM ${t}
-         WHERE (locked_until IS NULL OR locked_until < NOW())
-           AND available_at <= NOW()
-           AND failed_at IS NULL
-           AND NOT (${lastLeaseExpired(leasing.sql)})
-         ORDER BY available_at ASC
-         LIMIT $1
-         FOR UPDATE SKIP LOCKED
-       ))
-       RETURNING id, name, input, attempts, max_attempts, traceparent, locked_until, lease_token`,
-      [batchSize, lockSeconds.toString(), randomId(), ...leasing.params],
-    )
+    let r: { rows: LeasedRow[] }
+    try {
+      r = await this.#pool.query(leaseSql(t, lastLeaseExpired(leasing.sql)), [
+        batchSize,
+        lockSeconds.toString(),
+        randomId(),
+        ...leasing.params,
+      ])
+    } catch (err) {
+      if ((err as { code?: unknown } | null)?.code === '23505') return []
+      throw err
+    }
 
-    return r.rows.map((row) => ({
-      jobId: row.id,
-      name: row.name,
-      input: row.input,
-      attempts: row.attempts,
-      maxAttempts: row.max_attempts,
-      traceparent: row.traceparent ?? undefined,
-      lockExpiresAt:
-        row.locked_until instanceof Date ? row.locked_until : new Date(row.locked_until),
-      leaseToken: row.lease_token,
-    }))
+    const leases: JobLease[] = []
+    for (const row of r.rows) {
+      const lockExpiresAt =
+        row.locked_until instanceof Date ? row.locked_until : new Date(row.locked_until)
+      const max = opts.batchByName?.[row.name]
+      let batch: { jobId: string; input: unknown }[] | undefined
+      if (max !== undefined && row.concurrency_key !== null) {
+        // The leader holds `running_key`, so no other worker leases a job of this key while the
+        // batch is taken here.
+        const members = await this.#pool.query<BatchMemberRow>(batchSql(t), [
+          row.name,
+          row.concurrency_key,
+          row.id,
+          lockExpiresAt.toISOString(),
+          row.lease_token,
+          max - 1,
+        ])
+        const ordered = members.rows.slice().sort(oldestFirst)
+        batch = [
+          { jobId: row.id, input: row.input },
+          ...ordered.map((m) => ({ jobId: m.id, input: m.input })),
+        ]
+      }
+      leases.push({
+        jobId: row.id,
+        name: row.name,
+        input: row.input,
+        attempts: row.attempts,
+        maxAttempts: row.max_attempts,
+        traceparent: row.traceparent ?? undefined,
+        lockExpiresAt,
+        leaseToken: row.lease_token,
+        batch,
+      })
+    }
+    return leases
   }
 
   async ack(jobId: string, fence?: JobLeaseFence): Promise<void> {
-    const { clause, params } = this.#held(jobId, fence)
-    const r = await this.#pool.query(
-      `DELETE FROM ${this.#table} WHERE ${clause} RETURNING id`,
+    const t = this.#table
+    const { clause, params } = this.#heldGroup(jobId, fence)
+    // A job asked to keep its idempotency key stays as a completed row until the key is released,
+    // so a redelivery of the same event returns this job instead of running again.
+    const kept = await this.#pool.query(
+      `UPDATE ${t}
+       SET completed_at = NOW(), key_kept_until = NOW() + (keep_key_seconds::text || ' seconds')::interval,
+           locked_until = NULL, lease_token = NULL, running_key = NULL, batch_leader = NULL
+       WHERE (${clause}) AND keep_key_seconds IS NOT NULL AND idempotency_key IS NOT NULL
+       RETURNING id`,
       params,
     )
-    if (fence?.leaseToken !== undefined && r.rows.length === 0) {
+    const r = await this.#pool.query(
+      `DELETE FROM ${t}
+       WHERE (${clause}) AND NOT (keep_key_seconds IS NOT NULL AND idempotency_key IS NOT NULL)
+       RETURNING id`,
+      params,
+    )
+    if (fence?.leaseToken !== undefined && r.rows.length + kept.rows.length === 0) {
       throw new JobLeaseLostError(jobId, 'ack')
     }
   }
@@ -570,12 +626,15 @@ export class PostgresJobBackend implements JobBackend {
     const r = await this.#pool.query<{ locked_until: Date | string }>(
       `UPDATE ${this.#table}
        SET locked_until = NOW() + ($3 || ' seconds')::interval
-       WHERE id = $1 AND lease_token = $2 AND failed_at IS NULL
-       RETURNING locked_until`,
+       WHERE (id = $1 OR batch_leader = $1) AND lease_token = $2 AND failed_at IS NULL
+       RETURNING id, locked_until`,
       [jobId, opts.leaseToken, opts.lockSeconds.toString()],
     )
-    if (r.rows.length === 0) throw new JobLeaseLostError(jobId, 'extend')
-    const until = r.rows[0].locked_until
+    const own = (r.rows as { id: string; locked_until: Date | string }[]).find(
+      (row) => row.id === jobId,
+    )
+    if (own === undefined) throw new JobLeaseLostError(jobId, 'extend')
+    const until = own.locked_until
     return until instanceof Date ? until : new Date(until)
   }
 
@@ -599,18 +658,22 @@ export class PostgresJobBackend implements JobBackend {
     }
     const { attempts, max_attempts } = r.rows[0]
     const final = opts.nonRetryable === true || attempts >= (opts.maxAttempts ?? max_attempts)
-    const next = params.length + 1
+    // The jobs a batch lease holds share the leader's outcome: failed together, or released
+    // together for the retry.
+    const group = this.#heldGroup(jobId, opts)
+    const next = group.params.length + 1
     const write = final
       ? `UPDATE ${t}
-         SET failed_at = NOW(), last_error = $${next}, locked_until = NULL, lease_token = NULL
-         WHERE ${clause} RETURNING id`
+         SET failed_at = NOW(), last_error = $${next}, locked_until = NULL, lease_token = NULL,
+             running_key = NULL, batch_leader = NULL
+         WHERE ${group.clause} RETURNING id`
       : `UPDATE ${t}
-         SET last_error = $${next}, locked_until = NULL, lease_token = NULL,
-             available_at = NOW() + ($${next + 1} || ' seconds')::interval
-         WHERE ${clause} RETURNING id`
+         SET last_error = $${next}, locked_until = NULL, lease_token = NULL, running_key = NULL,
+             batch_leader = NULL, available_at = NOW() + ($${next + 1} || ' seconds')::interval
+         WHERE ${group.clause} RETURNING id`
     const values = final
-      ? [...params, opts.error]
-      : [...params, opts.error, this.#retryDelay(attempts).toString()]
+      ? [...group.params, opts.error]
+      : [...group.params, opts.error, this.#retryDelay(attempts).toString()]
     const w = await this.#pool.query(write, values)
     if (fenced && w.rows.length === 0) throw new JobLeaseLostError(jobId, 'nack')
   }
@@ -633,8 +696,18 @@ export class PostgresJobBackend implements JobBackend {
    */
   #held(jobId: string, fence?: JobLeaseFence): { clause: string; params: unknown[] } {
     return fence?.leaseToken === undefined
-      ? { clause: 'id = $1', params: [jobId] }
+      ? { clause: 'id = $1 AND completed_at IS NULL', params: [jobId] }
       : { clause: 'id = $1 AND lease_token = $2', params: [jobId, fence.leaseToken] }
+  }
+
+  /** As `#held`, and the jobs the lease holds as its batch. */
+  #heldGroup(jobId: string, fence?: JobLeaseFence): { clause: string; params: unknown[] } {
+    return fence?.leaseToken === undefined
+      ? { clause: '(id = $1 OR batch_leader = $1) AND completed_at IS NULL', params: [jobId] }
+      : {
+          clause: '(id = $1 OR batch_leader = $1) AND lease_token = $2',
+          params: [jobId, fence.leaseToken],
+        }
   }
 
   /**

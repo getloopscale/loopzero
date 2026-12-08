@@ -26,6 +26,23 @@ export interface JobEnqueueInput {
   idempotencyKey?: string
   /** Optional delay before the job becomes available for dispatch. */
   delaySeconds?: number
+  /**
+   * The time the job becomes available, for a follow-up set for a given moment. Takes precedence
+   * over `delaySeconds`.
+   */
+  runAt?: Date
+  /**
+   * Jobs of one name that share this key run one at a time, in the order they became available: a
+   * worker leases the next only after the previous one was acked, failed for good or released for
+   * a retry. Use the conversation id, so two messages of one chat are never answered at once.
+   */
+  concurrencyKey?: string
+  /**
+   * Keep `idempotencyKey` this many seconds after the job finished, so a platform that delivers the
+   * same event again (a webhook retry) gets the finished job's id and no second run. Without it the
+   * key is freed when the job is acked.
+   */
+  keepKeyForSeconds?: number
   /** W3C Trace Context propagation per ADR/R0.5.9. */
   traceparent?: string
   /**
@@ -50,6 +67,12 @@ export interface JobLease {
    * backends set it; optional so a backend written against the earlier contract still compiles.
    */
   readonly leaseToken?: string
+  /**
+   * Set when the job's name was dequeued with `batchByName` and it has a `concurrencyKey`: this job
+   * and the pending jobs of the same name and key, oldest first, all held by this lease. `ack` and
+   * `nack` of `jobId` finish every one of them.
+   */
+  readonly batch?: readonly { readonly jobId: string; readonly input: unknown }[]
 }
 
 /** What `nack` is told about the failure. */
@@ -78,6 +101,11 @@ export interface JobDequeueOptions {
    * `nack`, so nothing else would end it (getloopscale/loopzero#11, getloopscale/loopzero#24).
    */
   maxAttemptsByName?: Readonly<Record<string, number>>
+  /**
+   * Job names leased as a batch, with the most jobs one batch may hold: a leased job with a
+   * `concurrencyKey` takes along the other pending jobs of its name and key (see `JobLease.batch`).
+   */
+  batchByName?: Readonly<Record<string, number>>
 }
 
 /** Fences `ack`/`nack` to the lease that is finishing the job. */

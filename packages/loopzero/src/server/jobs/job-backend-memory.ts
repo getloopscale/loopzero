@@ -50,6 +50,13 @@ interface PendingEntry {
   lockExpiresAt: number | null
   leaseToken: string | null
   dispatchTimer: NodeJS.Timeout | null
+  /** Enqueue order, to break ties between jobs available at the same time. */
+  seq: number
+  concurrencyKey?: string
+  keepKeyForSeconds?: number
+  idempotencyKey?: string
+  /** The job whose lease holds this one as part of its batch. */
+  batchLeader: string | null
 }
 
 interface IdempotencyEntry {
@@ -63,6 +70,61 @@ const DEFAULT_MAX_PENDING = 10_000
 /** A job name cannot contain NUL (`defineJob` allows `[a-z0-9-]`), so the pair cannot collide. */
 const scopedKey = (name: string, key: string): string => `${name}\u0000${key}`
 
+const isHeld = (e: PendingEntry, now: number): boolean =>
+  e.lockExpiresAt !== null && e.lockExpiresAt > now
+
+/** Neither held by a lease nor waiting for its time. */
+const isFree = (e: PendingEntry, now: number): boolean => !isHeld(e, now) && e.availableAt <= now
+
+/** The concurrency scope of a job: its name and key, or none. */
+const keyOf = (e: PendingEntry): string | undefined =>
+  e.concurrencyKey === undefined ? undefined : scopedKey(e.name, e.concurrencyKey)
+
+/**
+ * Per concurrency key, the one job that may be leased: the oldest unfinished one available, and
+ * only while no lease holds the key. The same rule as PostgresJobBackend's head-of-line check.
+ */
+function runnableHeads(ordered: readonly PendingEntry[], now: number): Map<string, PendingEntry> {
+  const heads = new Map<string, PendingEntry>()
+  const held = new Set<string>()
+  for (const entry of ordered) {
+    const key = keyOf(entry)
+    if (key === undefined) continue
+    if (isHeld(entry, now)) held.add(key)
+    else if (!heads.has(key) && entry.availableAt <= now) heads.set(key, entry)
+  }
+  for (const key of held) heads.delete(key)
+  return heads
+}
+
+function takeLease(
+  e: PendingEntry,
+  lease: { token: string; until: number },
+  leader: string | null,
+): void {
+  e.lockExpiresAt = lease.until
+  e.leaseToken = lease.token
+  e.attempts += 1
+  e.batchLeader = leader
+}
+
+/** The leader and the free jobs of its name and key, oldest first, up to `max`, all under its lease. */
+function takeBatch(
+  leader: PendingEntry,
+  ordered: readonly PendingEntry[],
+  opts: { max: number; now: number; lease: { token: string; until: number } },
+): { jobId: string; input: unknown }[] {
+  const batch = [{ jobId: leader.jobId, input: leader.input }]
+  for (const other of ordered) {
+    if (batch.length >= opts.max) break
+    const sameKey = other.name === leader.name && other.concurrencyKey === leader.concurrencyKey
+    if (other === leader || !sameKey || !isFree(other, opts.now)) continue
+    takeLease(other, opts.lease, leader.jobId)
+    batch.push({ jobId: other.jobId, input: other.input })
+  }
+  return batch
+}
+
 export class InMemoryJobBackend implements JobBackend {
   readonly name = 'memory'
   readonly #pending = new Map<string, PendingEntry>()
@@ -70,6 +132,7 @@ export class InMemoryJobBackend implements JobBackend {
   readonly #maxPending: number
   #beforeExitHandler: (() => void) | null = null
   #destroyed = false
+  #seq = 0
 
   constructor(opts: InMemoryJobBackendOptions = {}) {
     this.#maxPending = opts.maxPending ?? DEFAULT_MAX_PENDING
@@ -109,8 +172,13 @@ export class InMemoryJobBackend implements JobBackend {
 
     const jobId = globalThis.crypto.randomUUID()
     const now = Date.now()
-    const availableAt = now + (input.delaySeconds ?? 0) * 1000
+    const availableAt = input.runAt?.getTime() ?? now + (input.delaySeconds ?? 0) * 1000
     const entry: PendingEntry = {
+      seq: this.#seq++,
+      concurrencyKey: input.concurrencyKey,
+      keepKeyForSeconds: input.keepKeyForSeconds,
+      idempotencyKey: input.idempotencyKey,
+      batchLeader: null,
       jobId,
       name: input.name,
       input: input.input,
@@ -141,30 +209,27 @@ export class InMemoryJobBackend implements JobBackend {
     const batchSize = opts.batchSize ?? 1
     const lockSeconds = opts.lockSeconds ?? 30
     const now = Date.now()
+    this.#failExpiredLastLeases(opts, now)
 
+    const ordered = [...this.#pending.values()].sort(
+      (a, b) => a.availableAt - b.availableAt || a.seq - b.seq,
+    )
+    const runnable = runnableHeads(ordered, now)
     const leases: JobLease[] = []
-    for (const entry of this.#pending.values()) {
+    for (const entry of ordered) {
       if (leases.length >= batchSize) break
-      // Skip if locked + lock still valid
-      if (entry.lockExpiresAt !== null && entry.lockExpiresAt > now) continue
-      // A lease that expired on the last attempt: the worker stopped without ack or nack, so the
-      // job is failed here instead of being leased past its ceiling, as in PostgresJobBackend
-      // (getloopscale/loopzero#11, getloopscale/loopzero#24).
-      const ceiling = opts.maxAttemptsByName?.[entry.name] ?? entry.maxAttempts
-      if (entry.lockExpiresAt !== null && entry.attempts >= ceiling) {
-        this.#drop(
-          entry,
-          `lease expired on the last attempt (${String(entry.attempts)} of ${String(ceiling)}): ` +
-            'the worker stopped without ack or nack',
-        )
-        continue
-      }
-      // Skip if not yet available (delay)
-      if (entry.availableAt > now) continue
-
-      entry.lockExpiresAt = now + lockSeconds * 1000
-      entry.leaseToken = globalThis.crypto.randomUUID()
-      entry.attempts += 1
+      if (!isFree(entry, now)) continue
+      const key = keyOf(entry)
+      if (key !== undefined && runnable.get(key) !== entry) continue
+      const lease = { token: globalThis.crypto.randomUUID(), until: now + lockSeconds * 1000 }
+      takeLease(entry, lease, null)
+      const max = opts.batchByName?.[entry.name]
+      const batch =
+        max !== undefined && key !== undefined
+          ? takeBatch(entry, ordered, { max, now, lease })
+          : undefined
+      // The key is held now: no second job of it in this dequeue.
+      if (key !== undefined) runnable.delete(key)
       leases.push({
         jobId: entry.jobId,
         name: entry.name,
@@ -172,18 +237,57 @@ export class InMemoryJobBackend implements JobBackend {
         attempts: entry.attempts,
         maxAttempts: entry.maxAttempts,
         traceparent: entry.traceparent,
-        lockExpiresAt: new Date(entry.lockExpiresAt),
-        leaseToken: entry.leaseToken,
+        lockExpiresAt: new Date(lease.until),
+        leaseToken: lease.token,
+        batch,
       })
     }
     return Promise.resolve(leases)
   }
 
+  /**
+   * A lease that expired on the last attempt: the worker stopped without ack or nack, so the job is
+   * failed here instead of being leased past its ceiling, as in PostgresJobBackend
+   * (getloopscale/loopzero#11, getloopscale/loopzero#24).
+   */
+  #failExpiredLastLeases(opts: JobDequeueOptions, now: number): void {
+    for (const entry of [...this.#pending.values()]) {
+      const ceiling = opts.maxAttemptsByName?.[entry.name] ?? entry.maxAttempts
+      const expired = entry.lockExpiresAt !== null && entry.lockExpiresAt <= now
+      if (expired && entry.attempts >= ceiling) {
+        this.#drop(
+          entry,
+          `lease expired on the last attempt (${String(entry.attempts)} of ${String(ceiling)}): ` +
+            'the worker stopped without ack or nack',
+        )
+      }
+    }
+  }
+
+  /** The job and the jobs its lease holds as a batch. */
+  #group(jobId: string, entry: PendingEntry): PendingEntry[] {
+    return [
+      entry,
+      ...[...this.#pending.values()].filter(
+        (e) => e.batchLeader === jobId && e.leaseToken === entry.leaseToken,
+      ),
+    ]
+  }
+
   async ack(jobId: string, fence?: JobLeaseFence): Promise<void> {
     const entry = this.#pending.get(jobId)
     this.#assertHeld(jobId, entry, fence, 'ack')
-    if (entry?.dispatchTimer) clearTimeout(entry.dispatchTimer)
-    this.#pending.delete(jobId)
+    if (!entry) return Promise.resolve()
+    const now = Date.now()
+    for (const done of this.#group(jobId, entry)) {
+      if (done.dispatchTimer) clearTimeout(done.dispatchTimer)
+      this.#pending.delete(done.jobId)
+      // A kept key outlives the job, so a redelivery of the same event is not run again.
+      if (done.idempotencyKey !== undefined && done.keepKeyForSeconds !== undefined) {
+        const held = this.#idempotency.get(scopedKey(done.name, done.idempotencyKey))
+        if (held) held.expiresAt = Math.max(held.expiresAt, now + done.keepKeyForSeconds * 1000)
+      }
+    }
     return Promise.resolve()
   }
 
@@ -194,20 +298,25 @@ export class InMemoryJobBackend implements JobBackend {
     const entry = this.#pending.get(jobId)
     this.#assertHeld(jobId, entry, opts, 'extend')
     if (!entry) throw new JobLeaseLostError(jobId, 'extend')
-    entry.lockExpiresAt = Date.now() + opts.lockSeconds * 1000
-    return Promise.resolve(new Date(entry.lockExpiresAt))
+    const until = Date.now() + opts.lockSeconds * 1000
+    for (const held of this.#group(jobId, entry)) held.lockExpiresAt = until
+    return Promise.resolve(new Date(until))
   }
 
   async nack(jobId: string, opts: JobNackOptions): Promise<void> {
     const entry = this.#pending.get(jobId)
     this.#assertHeld(jobId, entry, opts, 'nack')
     if (!entry) return Promise.resolve()
+    const group = this.#group(jobId, entry)
     if (opts.nonRetryable || entry.attempts >= (opts.maxAttempts ?? entry.maxAttempts)) {
-      this.#drop(entry, opts.error)
+      for (const failed of group) this.#drop(failed, opts.error)
     } else {
-      // Release lock — becomes available again
-      entry.lockExpiresAt = null
-      entry.leaseToken = null
+      // Release the lock of the job and of its batch: they come back together.
+      for (const released of group) {
+        released.lockExpiresAt = null
+        released.leaseToken = null
+        released.batchLeader = null
+      }
     }
     return Promise.resolve()
   }

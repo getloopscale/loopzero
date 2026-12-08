@@ -14,6 +14,17 @@ import {
   assertExpiredLastLeaseFailsTheJob,
   assertExpiredLeaseIsRetriedUpToTheDefinitionCeiling,
 } from './helpers/expired-last-lease-oracle.js'
+import {
+  assertALongTurnKeepsItsLease,
+  assertARetriedBatchComesBackWhole,
+  assertATurnPastMaxRunSecondsIsAborted,
+  assertBatchTakesThePendingJobsOfTheKeyTogether,
+  assertConcurrentWorkersNeverRunOneKeyTwice,
+  assertKeptKeyDeduplicatesAfterTheJobFinished,
+  assertOneRunAtATimePerConcurrencyKey,
+  assertRunAtHoldsTheJobUntilThatTime,
+  assertRunnerHandsTheBatchToTheHandler,
+} from './helpers/always-on-queue-oracle.js'
 
 const POSTGRES_URL = process.env.POSTGRES_URL
 
@@ -104,6 +115,35 @@ describe.skipIf(!POSTGRES_URL || !pgAvailable)('PostgresJobBackend — real Post
     )
     return { failed: rows[0]?.failed_at != null, lastError: rows[0]?.last_error ?? undefined }
   }
+
+  describe('the queue an always-on agent runs on', () => {
+    it('holds a job enqueued with runAt until that time', () =>
+      assertRunAtHoldsTheJobUntilThatTime(backend))
+    it('runs one job at a time per concurrency key', () =>
+      assertOneRunAtATimePerConcurrencyKey(backend))
+    it('never runs one key twice at once across workers', () =>
+      assertConcurrentWorkersNeverRunOneKeyTwice(backend))
+    it('keeps an idempotency key after the job finished when asked to', () =>
+      assertKeptKeyDeduplicatesAfterTheJobFinished(backend))
+    it('takes the pending jobs of one key together', () =>
+      assertBatchTakesThePendingJobsOfTheKeyTogether(backend))
+    it(
+      'brings a retried batch back whole',
+      () => assertARetriedBatchComesBackWhole(backend),
+      10_000,
+    )
+    it('hands the whole batch to the handler', () => assertRunnerHandsTheBatchToTheHandler(backend))
+    it(
+      'keeps the lease of a turn that runs longer than it',
+      () => assertALongTurnKeepsItsLease(backend),
+      10_000,
+    )
+    it(
+      'aborts a turn that runs past maxRunSeconds',
+      () => assertATurnPastMaxRunSecondsIsAborted(backend),
+      10_000,
+    )
+  })
 
   it('a job whose lease expired on its last attempt is failed, not leased again', async () => {
     await assertExpiredLastLeaseFailsTheJob({ backend, readFailure })
