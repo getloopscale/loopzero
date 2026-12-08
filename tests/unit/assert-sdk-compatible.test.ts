@@ -13,7 +13,7 @@ import {
 
 describe('assertSdkCompatible', () => {
   it('test_no_throw_when_version_satisfies_floor', () => {
-    expect(() => assertSdkCompatible({ resolveVersion: () => '0.1.0' })).not.toThrow()
+    expect(() => assertSdkCompatible({ resolveVersion: () => '0.4.1' })).not.toThrow()
   })
 
   it('test_throws_typed_error_when_below_floor', () => {
@@ -27,7 +27,7 @@ describe('assertSdkCompatible', () => {
     expect((thrown as SdkIncompatibleError).code).toBe('SDK_INCOMPATIBLE')
     expect((thrown as SdkIncompatibleError).found).toBe('0.0.9')
     expect((thrown as Error).message).toContain('0.0.9')
-    expect((thrown as Error).message).toContain('>=0.1.0 <1.0.0')
+    expect((thrown as Error).message).toContain('>=0.4.1 <1.0.0')
   })
 
   it('test_throws_typed_error_on_0_0_1_below_the_peer_floor', () => {
@@ -39,12 +39,19 @@ describe('assertSdkCompatible', () => {
     }
     expect(thrown).toBeInstanceOf(SdkIncompatibleError)
     expect((thrown as SdkIncompatibleError).found).toBe('0.0.1')
-    expect((thrown as SdkIncompatibleError).required).toBe('>=0.1.0 <1.0.0')
+    expect((thrown as SdkIncompatibleError).required).toBe('>=0.4.1 <1.0.0')
   })
 
   it('test_no_throw_across_the_low_minors', () => {
-    for (const v of ['0.1.0', '0.1.9', '0.2.0', '0.4.9'])
+    for (const v of ['0.4.1', '0.4.9'])
       expect(() => assertSdkCompatible({ resolveVersion: () => v }), v).not.toThrow()
+  })
+
+  it('test_throws_below_the_floor_of_the_agents_dependency', () => {
+    for (const v of ['0.1.0', '0.3.0', '0.4.0'])
+      expect(() => assertSdkCompatible({ resolveVersion: () => v }), v).toThrow(
+        SdkIncompatibleError,
+      )
   })
 
   it('test_no_throw_across_the_high_minors', () => {

@@ -13,7 +13,7 @@ with `does not provide an export named`. That is the mistake this file exists to
 
 2377 export(s) across 37 entry point(s).
 
-Measured against `loopzero-sdk@0.2.1`.
+Measured against `loopzero-sdk@0.4.1`.
 
 ## `loopzero-agents`
 

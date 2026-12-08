@@ -347,6 +347,12 @@ const DECISIONS: Record<string, Decision> = {
     verdict: 'out',
     reason: "Marked `internal/` by the SDK itself — re-exporting contradicts the source's intent.",
   },
+  './decision': {
+    verdict: 'out',
+    reason:
+      'Moved off the SDK root in 0.4.0 (the decision providers and their errors). No `src` here ' +
+      'calls them; an app that answers decisions imports `loopzero-sdk/decision` directly, as LoopClaw does.',
+  },
   './testing': {
     verdict: 'out',
     reason: 'Added by SDK 8. Test doubles for SDK consumers; no consumer here asked for them.',

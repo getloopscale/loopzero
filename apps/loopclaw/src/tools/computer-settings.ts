@@ -2,7 +2,7 @@ import { accessSync, closeSync, constants, fstatSync, openSync, readSync, statSy
 import { delimiter, join } from 'node:path'
 
 import type { SandboxMode } from 'loopzero-agents/sandbox'
-import { readXwdHeader, XWD_LIMITS, XwdFormatError } from 'loopzero-sdk-tools'
+import { readXwdHeader, XWD_LIMITS, XwdFormatError } from 'loopzero-sdk-tools/computer'
 
 import { LoopClawConfigError } from '../control-plane/errors.js'
 

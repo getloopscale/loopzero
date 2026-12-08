@@ -165,7 +165,7 @@
     "superjson": "^2.2.6"
   },
   "peerDependencies": {
-    "loopzero-sdk": ">=0.1.0 <1.0.0",
+    "loopzero-sdk": ">=0.4.1 <1.0.0",
     "loopzero-ui": "^0.1.0 || ^0.2.0",
     "@vitejs/plugin-react": "^4.7.0",
     "db0": "^0.3.0",
@@ -210,7 +210,7 @@
   },
   "devDependencies": {
     "@agentclientprotocol/sdk": "1.9.0",
-    "loopzero-sdk": ">=0.1.0 <1.0.0",
+    "loopzero-sdk": ">=0.4.1 <1.0.0",
     "@types/busboy": "^1.5.4",
     "@types/picomatch": "^4.0.3",
     "@vitejs/plugin-react": "^4.7.0",

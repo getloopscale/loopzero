@@ -70,7 +70,7 @@
     "@opentelemetry/sdk-metrics": "3.0.0",
     "@opentelemetry/sdk-trace-base": "2.12.1",
     "loopzero-presenter": "workspace:*",
-    "loopzero-sdk": ">=0.1.0 <1.0.0",
+    "loopzero-sdk": ">=0.4.1 <1.0.0",
     "@types/cross-spawn": "^6.0.6",
     "@types/node": "^25.9.3",
     "@types/pg": "^8.21.0",
@@ -154,7 +154,7 @@
       "katex@<0.18.2": "^0.18.2",
       "mermaid@<11.16.1": "^11.16.1",
       "loopzero-presenter": "workspace:*",
-      "loopzero-sdk": "0.3.0",
+      "loopzero-sdk": "0.4.1",
       "picomatch@>=4.0.0 <=4.0.7": "file:./vendor/picomatch"
     },
     "patchedDependencies": {

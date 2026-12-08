@@ -21,7 +21,8 @@ const count = (value: number | undefined): number =>
   typeof value === 'number' && Number.isFinite(value) ? value : 0
 
 /**
- * Derive a {@link UsageRecord} from a run result.
+ * Derive a {@link UsageRecord} from a run result, or from the `post_assistant_reply` /
+ * `on_session_end` hook context, which carries the same `usage` and `cost` since `loopzero-sdk` 0.4.0.
  *
  * `priced` is `true` only when `cost.amountUsd` is a finite number (`0` included: a free run is
  * priced). Absent, `null`, `NaN` and infinite amounts give `priced: false` with `costUsd: 0`, so a

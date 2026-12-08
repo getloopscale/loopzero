@@ -358,8 +358,12 @@ describe('the declared SDK range delivers the parity the package advertises', ()
     const floors = floorsOf(declaredSdkRange('packages/agents', 'dependencies'))
     expect(floors).toHaveLength(1)
     expect(floors[0]?.major).toBe(0)
-    expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '0.1.0')).toBe(true)
-    expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '0.1.9')).toBe(true)
+    // 0.4.1 since getloopscale/loopzero#25 and #28: the computer tool comes from
+    // `loopzero-sdk-tools/computer`, `createResultCapture` sets `endsRun`, and the hooks that carry a
+    // run's usage fire once per run only from 0.4.1 on.
+    expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '0.4.0')).toBe(false)
+    expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '0.4.1')).toBe(true)
+    expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '0.9.0')).toBe(true)
     expect(admits(declaredSdkRange('packages/agents', 'dependencies'), '1.0.0')).toBe(false)
     expect(
       floors[0]?.minor,

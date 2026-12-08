@@ -16,6 +16,10 @@ for `release.yml` in this repository will not find it, and should not have been 
 
 ## [Unreleased]
 
+### Changed
+
+- LoopCode runs on `loopzero-sdk` 0.4.1 (`loopzero-sdk` upstream: `post_assistant_reply` fires once per run, and hook contexts carry the run's usage and cost).
+
 ## [0.29.0] - 2026-12-07
 
 ### Added

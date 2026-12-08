@@ -61,6 +61,17 @@ Twenty-five entry points. Import the one you need — the barrel is not the API.
 
 `usageFromRun(result, { model })` builds a `UsageRecord` from a run result. `priced` is `false`, and `costUsd` is `0`, when the run has no finite `cost.amountUsd`, so an unpriced model is not read as a free run; `undefined` means priced. `InMemoryUsageStorage.getUsage` leaves unpriced runs out of `totalCostUsd` and counts them in `unpricedRuns`. `formatUsd` prints six significant digits with trailing zeros trimmed.
 
+A run the framework starts for an agent file reaches app code only through hooks. With `loopzero-sdk` 0.4.1 or later, the `post_assistant_reply` and `on_session_end` contexts carry the run's `usage` and `cost`, once per run, so the same call records it:
+
+```ts
+defineAgent({
+  // ...
+  hooks: {
+    post_assistant_reply: (ctx) => storage.record(usageFromRun(ctx, { model: 'openai/gpt-4o-mini' })),
+  },
+})
+```
+
 A terminal command list, with aliases, hidden names and handlers, from `./commands`:
 
 ```ts
@@ -584,7 +595,8 @@ over any `RemoteShellChannel`.
 submission that fails validation goes back to the model as a tool error naming the issue paths, so it can fix
 it; the last valid submission wins. `result()` throws `NoResultSubmittedError` when none was valid, and
 `submitted()` tells you beforehand. The schema must be an object schema; `name` and `description` rename or
-reword the tool.
+reword the tool. `stopOnSubmit: true` ends the run on the first valid submission, without another model call, so a
+model that keeps calling the tool after each `ok` does not run the iteration budget out (needs `loopzero-sdk` 0.4.0).
 
 ## Scheduled jobs: file or PostgreSQL
 

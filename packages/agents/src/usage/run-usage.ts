@@ -11,7 +11,9 @@ import type { BudgetTracker, BudgetUsageEvent } from 'loopzero-sdk'
  *
  *  1. The tool handler's `ctx` is `{signal, context, messages, threadId}`. `messages` is a text-only
  *     projection of the transcript — a tool can COUNT it, but counting is an estimate.
- *  2. No hook context carries usage: `PostAssistantReplyContext` is `{prompt, reply, agentId, runId}`.
+ *  2. No hook context carried usage then. Since `loopzero-sdk` 0.4.0, `post_assistant_reply` and
+ *     `on_session_end` carry the finished run's `usage` and `cost` (getloopscale/loopzero#25), which
+ *     serves an app recording a run after it ends, not a tool reading the run while it is going.
  *  3. `BudgetTracker` does carry real provider counts, but it is an `Agent.create` option nobody
  *     inside a tool holds, and the compiled agent exposes no seam to install one.
  *  4. The number a surface displays is read surface-side, off the client thread — outside this
