@@ -13,7 +13,7 @@ fail() {
   exit 1
 }
 
-NODE_REQUIREMENT="node 22.16.0 or 23.8.0 and later"
+NODE_REQUIREMENT="node 22.18.0 or 24.11.0 and later"
 
 # Every check runs before anything is written.
 command -v git >/dev/null 2>&1 || fail "git is required"
@@ -24,7 +24,7 @@ supported_node() {
   node_version="$(node -p 'process.versions.node')"
   [[ "$node_version" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] || fail "cannot determine supported node version (found $node_version)"
   local major="${BASH_REMATCH[1]}" minor="${BASH_REMATCH[2]}"
-  (( (major == 22 && minor >= 16) || (major == 23 && minor >= 8) || major >= 24 ))
+  (( (major == 22 && minor >= 18) || (major == 24 && minor >= 11) || major >= 25 ))
 }
 
 # OC-133: with no supported node, install the official Linux release pinned in node-release.sha256

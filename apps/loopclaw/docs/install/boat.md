@@ -51,8 +51,8 @@ sudo apt-get update
 sudo apt-get install -y curl ca-certificates python3 make g++
 ```
 
-Then install the published package as your own user. The sandbox's Node is used when it is 22.16.0
-or newer; otherwise install the pinned release first, as the [Jetson guide](jetson.md#install)
+Then install the published package as your own user. The sandbox's Node is used when it is 22.18.0
+or newer (24.11.0 or newer on Node 24); otherwise install the pinned release first, as the [Jetson guide](jetson.md#install)
 shows (pick the `linux-x64` line of `node-release.sha256` on x86_64).
 
 ```bash

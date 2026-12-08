@@ -5,7 +5,7 @@ Discord, Slack, Matrix, Mattermost, e-mail, LINE, WhatsApp, Microsoft Teams, Goo
 
 ## Install
 
-From the npm registry (Node 22.16.0+ or 23.8.0+):
+From the npm registry (Node 22.18.0+ or 24.11.0+):
 
 ```bash
 npm i -g loopclaw
@@ -23,7 +23,7 @@ git clone https://github.com/getloopscale/loopzero.git loopzero && loopzero/apps
 This compiles the framework's packages on the machine, one at a time, and needs at least 5 GiB of
 memory, against 2 GB for the npm install: with less, the build stops before it starts and points to
 `npm i -g loopclaw` (getloopscale/loopzero#35). It needs `git` and network access to the npm registry. With no `node`, or one
-older than 22.16.0 (on Node 22) or 23.8.0, on Linux x86_64 or arm64 it downloads the Node release
+older than 22.18.0 (on Node 22) or 24.11.0, on Linux x86_64 or arm64 it downloads the Node release
 pinned in `node-release.sha256` from nodejs.org, refuses it unless its SHA-256 matches the pin, and
 installs it in `~/.local/share/loopclaw/node`; `LOOPCLAW_INSTALL_NODE=no` makes it stop instead. The script installs
 and builds LoopClaw and its workspace packages in the clone, then writes the launcher
@@ -413,7 +413,7 @@ must be that exact URL, because Twilio signs the URL it called.
   `matrix-crypto` under `LOOPCLAW_STATE_DIR` (`matrix-crypto-<account>` for a labelled account), so
   keep that directory across restarts; Matrix is skipped when no state directory is set.
   `LOOPCLAW_MATRIX_ENCRYPTION_PASSWORD` encrypts that store and is masked like a token. It needs
-  Node 22.18 or newer and the optional dependency `indexeddbshim`, installed with LoopClaw; when
+  the optional dependency `indexeddbshim`, installed with LoopClaw; when
   that install failed, the Matrix adapter says so at start.
 
 ### Triggers
@@ -1820,8 +1820,8 @@ printing it: `[ -n "$LOOPCLAW_TELEGRAM_TOKEN" ] && echo set`.
 
 ### Live and offsite backups
 
-SQLite snapshots require the online backup API added in Node 22.16.0 and 23.8.0.
-LoopClaw enforces this runtime requirement at startup and during installation.
+SQLite snapshots require the online backup API added in Node 22.16.0 and 23.8.0, which LoopClaw's
+Node floor (22.18.0 or 24.11.0) already covers. LoopClaw enforces that floor at startup and during installation.
 
 `loopclaw backup /private/backups/today --live` snapshots each SQLite database
 (including committed WAL data) while LoopClaw runs. SQLite sidecars are excluded.
