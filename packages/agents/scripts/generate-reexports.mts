@@ -43,11 +43,13 @@ const ROOT = join(HERE, '..')
  * It is NOT re-addable here. Putting it back reinstates the native install for everyone, and the
  * barrel test asserts its absence from the manifest rather than merely not mentioning it.
  */
-export const INFRA_SUBPATHS: Readonly<Record<string, string>> = {
-  interactive: 'loopzero-sdk/interactive',
-  persistence: 'loopzero-sdk/persistence',
-  sandbox: 'loopzero-sdk/sandbox',
-  tools: 'loopzero-sdk-tools',
+export const INFRA_SUBPATHS: Readonly<Record<string, readonly string[]>> = {
+  interactive: ['loopzero-sdk/interactive'],
+  persistence: ['loopzero-sdk/persistence'],
+  sandbox: ['loopzero-sdk/sandbox'],
+  // loopzero-sdk-tools 0.3.0 moved the computer-use tool to its own sub-path; `/tools` keeps
+  // re-exporting it, so it reads both (getloopscale/loopzero#41).
+  tools: ['loopzero-sdk-tools', 'loopzero-sdk-tools/computer'],
 }
 
 export interface Surface {
@@ -185,6 +187,16 @@ async function computeSurface(specifier: string): Promise<Surface> {
   return { values, types }
 }
 
+/** The surface of a subpath: every name its source specifiers export, together. */
+export async function enumerateSubpathSurface(specifiers: readonly string[]): Promise<Surface> {
+  const surfaces = await Promise.all(specifiers.map((spec) => enumerateSurface(spec)))
+  const byName = (a: string, b: string): number => a.localeCompare(b)
+  return {
+    values: surfaces.flatMap((s) => s.values).sort(byName),
+    types: surfaces.flatMap((s) => s.types).sort(byName),
+  }
+}
+
 /** The block ready to paste into the `*-entry.ts`. */
 export function renderBlock(specifier: string, s: Surface): string {
   const list = (names: readonly string[]) => names.map((n) => `  ${n},`).join('\n')
@@ -207,20 +219,18 @@ export function renderBlock(specifier: string, s: Surface): string {
 const invokedAsCli = pathToFileURL(process.argv[1]).href === import.meta.url
 
 if (invokedAsCli) {
-  const measurements: [sub: string, spec: string, surface: Surface][] = []
-  for (const [sub, spec] of Object.entries(INFRA_SUBPATHS)) {
-    measurements.push([sub, spec, await enumerateSurface(spec)])
-  }
+  const measurements: [sub: string, specs: readonly string[]][] = Object.entries(INFRA_SUBPATHS)
   if (process.argv.includes('--json')) {
-    process.stdout.write(
-      JSON.stringify(Object.fromEntries(measurements.map(([sub, , s]) => [sub, s])), null, 2) +
-        '\n',
+    const surfaces = await Promise.all(
+      measurements.map(async ([sub, specs]) => [sub, await enumerateSubpathSurface(specs)]),
     )
+    process.stdout.write(JSON.stringify(Object.fromEntries(surfaces), null, 2) + '\n')
   } else {
-    for (const [sub, spec, s] of measurements) {
-      process.stdout.write(
-        `\n// \u2550\u2550 ${sub}-entry.ts \u2550\u2550\n${renderBlock(spec, s)}\n`,
+    for (const [sub, specs] of measurements) {
+      const blocks = await Promise.all(
+        specs.map(async (spec) => renderBlock(spec, await enumerateSurface(spec))),
       )
+      process.stdout.write(`\n// \u2550\u2550 ${sub}-entry.ts \u2550\u2550\n${blocks.join('\n')}\n`)
     }
   }
 }

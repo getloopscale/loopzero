@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- a generated list of re-exports (scripts/generate-reexports.mts); its length is the SDK surface, not logic */
 // M62 — `loopzero-agents/tools`: pass-through of `loopzero-sdk-tools`'s ready-made tool factories
 // (`createReadFileTool`, `createShellTool`, … + `withName`/`withDescription`). These are stateless
 // third-party factories — enriching them would be reinventing the SDK-tools' own sugar (blueprint Q5),
@@ -31,7 +32,6 @@ export {
   ContextMatchError,
   createApplyPatchTool,
   createBraveWebSearchAdapter,
-  createComputerTool,
   createCurrentTimeTool,
   createEditFileTool,
   createGenericHttpSearchAdapter,
@@ -70,7 +70,6 @@ export {
   injectGuidance,
   isBlockedIp,
   isCommandAllowed,
-  readXwdHeader,
   readImageFile,
   ReadTracker,
   ReasoningTools,
@@ -88,10 +87,6 @@ export {
   withName,
   withShellExitGuidance,
   withToolResultGuidance,
-  XWD_LIMITS,
-  XwdFormatError,
-  XwdNotWrittenError,
-  xwdToPng,
 } from 'loopzero-sdk-tools'
 
 export type {
@@ -99,7 +94,6 @@ export type {
   ContextMatchReason,
   CreateApplyPatchToolOptions,
   CreateBraveWebSearchAdapterOptions,
-  CreateComputerToolOptions,
   CreateCurrentTimeToolOptions,
   CreateEditFileToolOptions,
   CreateGenericHttpSearchAdapterOptions,
@@ -154,8 +148,16 @@ export type {
   WebSearchCallback,
   WebSearchProvider,
   WebSearchResult,
-  XwdHeader,
 } from 'loopzero-sdk-tools'
+export {
+  createComputerTool,
+  readXwdHeader,
+  XWD_LIMITS,
+  XwdFormatError,
+  XwdNotWrittenError,
+  xwdToPng,
+} from 'loopzero-sdk-tools/computer'
+export type { CreateComputerToolOptions, XwdHeader } from 'loopzero-sdk-tools/computer'
 
 // The 24th factory, and the only one implemented on this side of the seam.
 //

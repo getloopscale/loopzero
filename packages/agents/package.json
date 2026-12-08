@@ -232,7 +232,7 @@
   "dependencies": {
     "loopzero-presenter": "workspace:*",
     "loopzero-sdk": ">=0.1.0 <1.0.0",
-    "loopzero-sdk-tools": ">=0.1.0 <1.0.0",
+    "loopzero-sdk-tools": ">=0.3.0 <1.0.0",
     "yaml": "2.9.0"
   },
   "publishConfig": {

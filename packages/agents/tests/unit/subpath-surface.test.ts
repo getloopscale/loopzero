@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   INFRA_SUBPATHS,
-  enumerateSurface,
+  enumerateSubpathSurface,
   enumerateLayerSurface,
 } from '../../scripts/generate-reexports.mjs'
 
@@ -178,7 +178,7 @@ describe('the infra subpath surface is locked', () => {
     const missing: string[] = []
     for (const [sub, spec] of Object.entries(INFRA_SUBPATHS)) {
       const layerDir = enumerateLayerSurface(sub)
-      const sourceText = await enumerateSurface(spec)
+      const sourceText = await enumerateSubpathSurface(spec)
       const inTheLayer = new Set([...layerDir.values, ...layerDir.types])
       for (const n of [...sourceText.values, ...sourceText.types]) {
         if (!inTheLayer.has(n) && !MAJOR_SCOPED_GAPS.has(`${sub}: ${n}`))
@@ -199,7 +199,7 @@ describe('the infra subpath surface is locked', () => {
     const invented: string[] = []
     for (const [sub, spec] of Object.entries(INFRA_SUBPATHS)) {
       const layerDir = enumerateLayerSurface(sub)
-      const sourceText = await enumerateSurface(spec)
+      const sourceText = await enumerateSubpathSurface(spec)
       const inTheSource = new Set([...sourceText.values, ...sourceText.types])
       for (const n of [...layerDir.values, ...layerDir.types]) {
         if (!inTheSource.has(n)) invented.push(`${sub}: ${n}`)
