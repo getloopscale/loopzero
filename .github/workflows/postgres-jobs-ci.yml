@@ -17,6 +17,12 @@ on:
     branches: [main, develop]
     paths:
       - 'packages/loopzero/src/server/jobs/job-backend-postgres.ts'
+      - 'packages/loopzero/src/server/jobs/job-backend-postgres-sql.ts'
+      - 'packages/loopzero/src/server/jobs/job-runner.ts'
+      - 'packages/loopzero/src/server/jobs/lease-heartbeat.ts'
+      - 'tests/integration/helpers/always-on-queue-oracle.ts'
+      - 'packages/loopzero/src/testing/job-queue.ts'
+      - 'tests/integration/testing-job-queue-kit.test.ts'
       - 'tests/integration/job-backend-postgres-real.test.ts'
       - 'packages/loopzero/src/server/storage/storage-manager.ts'
       - 'tests/integration/storage-manager-postgres-real.test.ts'
@@ -113,4 +119,4 @@ jobs:
           URL="${SCHEME}://${PG_USER}:${PG_PASSWORD}@localhost:5432/${PG_DATABASE}"
           echo "POSTGRES_URL=${URL}" >> "$GITHUB_ENV"
       - name: Run real-Postgres integration test
-        run: pnpm vitest run tests/integration/job-backend-postgres-real.test.ts tests/integration/storage-manager-postgres-real.test.ts tests/integration/cron-lock-postgres-real.test.ts tests/integration/user-pools-survive-a-dropped-idle-connection.test.ts tests/integration/use-database-postgres-survives-a-dropped-connection.test.ts tests/integration/start-and-dev-create-the-postgres-job-table.test.ts tests/integration/ready-route-reports-the-job-database.test.ts
+        run: pnpm vitest run tests/integration/job-backend-postgres-real.test.ts tests/integration/storage-manager-postgres-real.test.ts tests/integration/cron-lock-postgres-real.test.ts tests/integration/user-pools-survive-a-dropped-idle-connection.test.ts tests/integration/use-database-postgres-survives-a-dropped-connection.test.ts tests/integration/start-and-dev-create-the-postgres-job-table.test.ts tests/integration/ready-route-reports-the-job-database.test.ts tests/integration/testing-job-queue-kit.test.ts
