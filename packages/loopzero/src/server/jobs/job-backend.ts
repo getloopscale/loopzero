@@ -86,6 +86,8 @@ export interface JobNackOptions extends JobLeaseFence {
    * enqueue, which is 1 for every job enqueued through the queue client.
    */
   maxAttempts?: number
+  /** Retry after this many seconds instead of the backend's backoff (see `RetryLaterError`). */
+  retryAfterSeconds?: number
 }
 
 /** What `dequeue` is asked for. */
@@ -228,15 +230,52 @@ export interface JobBackend {
 }
 
 /**
- * Thrown from a job handler to opt out of retry policy. The runner nacks with
- * `nonRetryable: true` and the backend never retries the job: `PostgresJobBackend`
- * keeps it as failed with the error, `InMemoryJobBackend` drops it with a warning.
+ * Thrown from a job handler to opt out of retry policy; an error with `nonRetryable: true` does the
+ * same (see `isNonRetryable`). The runner nacks with `nonRetryable: true` and the backend never
+ * retries the job: `PostgresJobBackend` keeps it as failed with the error, `InMemoryJobBackend`
+ * drops it with a warning.
  */
 export class NonRetryableError extends Error {
   readonly code = 'NON_RETRYABLE'
   constructor(message: string) {
     super(message)
     this.name = 'NonRetryableError'
+  }
+}
+
+/**
+ * Whether a handler's error rules out a retry: a `NonRetryableError`, or any error with
+ * `nonRetryable: true`, so a package that does not depend on loopzero can throw its own.
+ */
+export function isNonRetryable(err: unknown): boolean {
+  if (err instanceof NonRetryableError) return true
+  return (
+    typeof err === 'object' && err !== null && 'nonRetryable' in err && err.nonRetryable === true
+  )
+}
+
+/** The wait a handler's error asks for (see `RetryLaterError`), or undefined. */
+export function retryAfterSecondsOf(err: unknown): number | undefined {
+  if (typeof err !== 'object' || err === null || !('retryAfterSeconds' in err)) return undefined
+  const seconds = err.retryAfterSeconds
+  return typeof seconds === 'number' && Number.isFinite(seconds) && seconds >= 0
+    ? seconds
+    : undefined
+}
+
+/**
+ * Thrown from a job handler to be retried after `retryAfterSeconds` instead of the backend's
+ * backoff, such as when a platform answered 429 with a `Retry-After`. The retry still counts as an
+ * attempt. The runner reads the wait from any error with a finite `retryAfterSeconds` >= 0, so a
+ * package that does not depend on loopzero can throw its own error carrying it.
+ */
+export class RetryLaterError extends Error {
+  readonly code = 'RETRY_LATER'
+  readonly retryAfterSeconds: number
+  constructor(message: string, retryAfterSeconds: number) {
+    super(message)
+    this.name = 'RetryLaterError'
+    this.retryAfterSeconds = retryAfterSeconds
   }
 }
 

@@ -311,11 +311,17 @@ export class InMemoryJobBackend implements JobBackend {
     if (opts.nonRetryable || entry.attempts >= (opts.maxAttempts ?? entry.maxAttempts)) {
       for (const failed of group) this.#drop(failed, opts.error)
     } else {
-      // Release the lock of the job and of its batch: they come back together.
+      // Release the lock of the job and of its batch: they come back together, after the wait the
+      // handler asked for when it gave one.
+      const availableAt =
+        opts.retryAfterSeconds === undefined
+          ? undefined
+          : Date.now() + opts.retryAfterSeconds * 1000
       for (const released of group) {
         released.lockExpiresAt = null
         released.leaseToken = null
         released.batchLeader = null
+        if (availableAt !== undefined) released.availableAt = availableAt
       }
     }
     return Promise.resolve()

@@ -673,7 +673,11 @@ export class PostgresJobBackend implements JobBackend {
          WHERE ${group.clause} RETURNING id`
     const values = final
       ? [...group.params, opts.error]
-      : [...group.params, opts.error, this.#retryDelay(attempts).toString()]
+      : [
+          ...group.params,
+          opts.error,
+          (opts.retryAfterSeconds ?? this.#retryDelay(attempts)).toString(),
+        ]
     const w = await this.#pool.query(write, values)
     if (fenced && w.rows.length === 0) throw new JobLeaseLostError(jobId, 'nack')
   }

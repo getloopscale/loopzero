@@ -16,7 +16,10 @@ import {
 } from './helpers/expired-last-lease-oracle.js'
 import {
   assertALongTurnKeepsItsLease,
+  assertAHandlerCanAskToBeRetriedLater,
+  assertAnErrorMarkedNonRetryableIsNotRetried,
   assertARetriedBatchComesBackWhole,
+  assertRetryLaterErrorCarriesTheWait,
   assertATurnPastMaxRunSecondsIsAborted,
   assertBatchTakesThePendingJobsOfTheKeyTogether,
   assertConcurrentWorkersNeverRunOneKeyTwice,
@@ -141,6 +144,17 @@ describe.skipIf(!POSTGRES_URL || !pgAvailable)('PostgresJobBackend — real Post
     it(
       'aborts a turn that runs past maxRunSeconds',
       () => assertATurnPastMaxRunSecondsIsAborted(backend),
+      10_000,
+    )
+    it(
+      'retries a job after the wait its handler asked for',
+      () => assertAHandlerCanAskToBeRetriedLater(backend),
+      10_000,
+    )
+    it('reads the wait from RetryLaterError', () => assertRetryLaterErrorCarriesTheWait(backend))
+    it(
+      'does not retry an error marked nonRetryable',
+      () => assertAnErrorMarkedNonRetryableIsNotRetried(backend),
       10_000,
     )
   })

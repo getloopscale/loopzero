@@ -1,7 +1,10 @@
 import { expect } from 'vitest'
 
 import { defineJob } from '../../../packages/loopzero/src/server/jobs/define-job.js'
-import type { JobBackend } from '../../../packages/loopzero/src/server/jobs/job-backend.js'
+import {
+  RetryLaterError,
+  type JobBackend,
+} from '../../../packages/loopzero/src/server/jobs/job-backend.js'
 import { createJobRunner } from '../../../packages/loopzero/src/server/jobs/job-runner.js'
 
 /**
@@ -180,4 +183,61 @@ export async function assertATurnPastMaxRunSecondsIsAborted(backend: JobBackend)
   await backend.enqueue({ name: 'turn', input: {} })
   await createJobRunner(backend, [turn]).tick({ lockSeconds: 30 })
   expect(aborted).toBe(true)
+}
+
+export async function assertAHandlerCanAskToBeRetriedLater(backend: JobBackend): Promise<void> {
+  let runs = 0
+  const send = defineJob('send', {
+    maxAttempts: 3,
+    handler() {
+      runs++
+      // A platform answered 429 with Retry-After: the gateway throws an error carrying the wait,
+      // without importing loopzero.
+      if (runs === 1) throw Object.assign(new Error('rate limited'), { retryAfterSeconds: 1.5 })
+    },
+  })
+  await backend.enqueue({ name: 'send', input: {} })
+  const runner = createJobRunner(backend, [send])
+  expect(await runner.tick()).toBe(1)
+  await sleep(500)
+  expect(await runner.tick()).toBe(0)
+  await sleep(1300)
+  expect(await runner.tick()).toBe(1)
+  expect(runs).toBe(2)
+}
+
+export async function assertRetryLaterErrorCarriesTheWait(backend: JobBackend): Promise<void> {
+  let runs = 0
+  const send = defineJob('send', {
+    maxAttempts: 3,
+    handler() {
+      runs++
+      if (runs === 1) throw new RetryLaterError('rate limited', 1.5)
+    },
+  })
+  await backend.enqueue({ name: 'send', input: {} })
+  const runner = createJobRunner(backend, [send])
+  await runner.tick()
+  await sleep(500)
+  expect(await runner.tick()).toBe(0)
+}
+
+export async function assertAnErrorMarkedNonRetryableIsNotRetried(
+  backend: JobBackend,
+): Promise<void> {
+  let runs = 0
+  const send = defineJob('send', {
+    maxAttempts: 3,
+    handler() {
+      runs++
+      // A gateway refusal (the bot was removed from the channel), thrown without importing loopzero.
+      throw Object.assign(new Error('permission denied'), { nonRetryable: true })
+    },
+  })
+  await backend.enqueue({ name: 'send', input: {} })
+  const runner = createJobRunner(backend, [send])
+  await runner.tick()
+  await sleep(2100)
+  expect(await runner.tick()).toBe(0)
+  expect(runs).toBe(1)
 }

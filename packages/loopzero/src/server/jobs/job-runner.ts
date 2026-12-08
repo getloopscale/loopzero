@@ -10,7 +10,8 @@ import {
   JobLeaseExtensionUnsupportedError,
   type JobLease,
   JobLeaseLostError,
-  NonRetryableError,
+  isNonRetryable,
+  retryAfterSecondsOf,
 } from './job-backend.js'
 import type { JobContext, JobDefinition } from './job-types.js'
 import { watchLease } from './lease-heartbeat.js'
@@ -200,7 +201,8 @@ export function createJobRunner(
     await finish(lease, 'nack', () =>
       backend.nack(lease.jobId, {
         error: failure instanceof Error ? failure.message : String(failure),
-        nonRetryable: failure instanceof NonRetryableError,
+        nonRetryable: isNonRetryable(failure),
+        retryAfterSeconds: retryAfterSecondsOf(failure),
         leaseToken: lease.leaseToken,
         // The definition is the source of truth: a job enqueued through the queue client was stored
         // with the backend default of 1 (getloopscale/loopzero#1013).
