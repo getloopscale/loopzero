@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `loopzero`: `settle: { seconds, maxSeconds }` on enqueue waits for a burst of one `concurrencyKey` to end before any of it runs, so three messages typed in a row are answered as one batch instead of the first alone; `maxSeconds` caps the wait for a chat that never pauses. `ctx.queue.enqueue` and the `enqueue` mode of `handleChannelWebhook` take it too.
+
+### Fixed
+
+- `loopzero-agents`: `loopzero-agents/tools` loads with `loopzero-sdk-tools` 0.3.0, which moved the computer-use names to its `/computer` subpath (#41).
+
+## [loopzero-agents 0.2.3, loopzero-host 0.4.0, loopzero 0.5.0] - 2026-12-08
+
+### Added
+
+- `loopzero`: what an agent answering chat messages needs from jobs, all opt-in (#38): `runAt`, `concurrencyKey`, `keepKeyForSeconds` and `retryAfterSeconds` on enqueue or from a handler's error, `batch` and `maxRunSeconds` on `defineJob`, `handleChannelWebhook` that stores the delivery as a job before it answers, `catchUp: 'latest'` for a cron that missed its tick, and `createTestJobQueue` in `loopzero/testing` for testing jobs against a real Postgres.
+
 ### Changed
 
 - `loopzero-host/reply-output`: `replyWithAttachments` sends attachments the adapter refused (`attachments_unsupported`) again as files with the same bytes, and only then falls back to the text with `unsupportedNote`, so a video reaches a chat whose adapter has no video kind as a file it can still play (parity row OC-64).

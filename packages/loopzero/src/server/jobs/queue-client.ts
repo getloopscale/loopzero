@@ -67,6 +67,7 @@ export function createQueueClient(
         runAt: enqueueOpts?.runAt,
         concurrencyKey: enqueueOpts?.concurrencyKey,
         keepKeyForSeconds: enqueueOpts?.keepKeyForSeconds,
+        settle: enqueueOpts?.settle,
         traceparent,
       }
       outbox.push(entry)
@@ -96,6 +97,7 @@ export function createQueueClient(
         runAt: enqueueOpts?.runAt,
         concurrencyKey: enqueueOpts?.concurrencyKey,
         keepKeyForSeconds: enqueueOpts?.keepKeyForSeconds,
+        settle: enqueueOpts?.settle,
         traceparent,
         __resolveJobId: resolveJobId,
         __rejectJobId: rejectJobId,
@@ -116,6 +118,7 @@ export function createQueueClient(
         runAt: enqueueOpts?.runAt,
         concurrencyKey: enqueueOpts?.concurrencyKey,
         keepKeyForSeconds: enqueueOpts?.keepKeyForSeconds,
+        settle: enqueueOpts?.settle,
         traceparent,
       })
     },

@@ -43,6 +43,13 @@ export interface JobEnqueueInput {
    * key is freed when the job is acked.
    */
   keepKeyForSeconds?: number
+  /**
+   * Let a burst of one conversation settle before any of it runs: the job becomes available
+   * `settle.seconds` from now, and so does every job of the same name and `concurrencyKey` that no
+   * worker has leased. Messages sent a few seconds apart are then leased together, as one batch when
+   * the job declares `batch`, instead of the first being answered alone. Needs `concurrencyKey`.
+   */
+  settle?: JobSettle
   /** W3C Trace Context propagation per ADR/R0.5.9. */
   traceparent?: string
   /**
@@ -51,6 +58,58 @@ export interface JobEnqueueInput {
    * `maxAttempts` to `nack`, which takes precedence over this stored value.
    */
   maxAttempts?: number
+}
+
+/** How long a burst of one `concurrencyKey` may keep its jobs waiting; see `JobEnqueueInput.settle`. */
+export interface JobSettle {
+  /** How long after the latest job of the burst the burst becomes available. */
+  readonly seconds: number
+  /**
+   * The longest a job waits for its burst to end, counted from its own enqueue, so a conversation
+   * that never pauses is still answered. Default `SETTLE_MAX_FACTOR` times `seconds`.
+   */
+  readonly maxSeconds?: number
+}
+
+/** `JobSettle.maxSeconds` when it is left out, as a multiple of `seconds`. */
+export const SETTLE_MAX_FACTOR = 4
+
+/** `settle` with its default filled in, after checking it. */
+export interface SettleWindow {
+  readonly seconds: number
+  readonly maxSeconds: number
+}
+
+/** `settle` was passed in a form no backend can apply; the message names the field. */
+export class InvalidSettleError extends Error {
+  readonly code = 'INVALID_SETTLE'
+  constructor(jobName: string, problem: string) {
+    super(`Job "${jobName}": settle ${problem}`)
+    this.name = 'InvalidSettleError'
+  }
+}
+
+/** Checks `input.settle` and fills in `maxSeconds`; undefined when the job does not settle. */
+export function settleWindowOf(input: JobEnqueueInput): SettleWindow | undefined {
+  const settle = input.settle
+  if (settle === undefined) return undefined
+  if (input.concurrencyKey === undefined) {
+    throw new InvalidSettleError(input.name, 'needs a concurrencyKey: it holds the jobs of one key')
+  }
+  if (!Number.isFinite(settle.seconds) || settle.seconds <= 0) {
+    throw new InvalidSettleError(
+      input.name,
+      `seconds must be a positive number, got ${String(settle.seconds)}`,
+    )
+  }
+  const maxSeconds = settle.maxSeconds ?? settle.seconds * SETTLE_MAX_FACTOR
+  if (!Number.isFinite(maxSeconds) || maxSeconds < settle.seconds) {
+    throw new InvalidSettleError(
+      input.name,
+      `maxSeconds must be at least seconds (${String(settle.seconds)}), got ${String(maxSeconds)}`,
+    )
+  }
+  return { seconds: settle.seconds, maxSeconds }
 }
 
 export interface JobLease {

@@ -1,5 +1,7 @@
 import type { PoolLike } from '../storage/storage-types.js'
 
+import type { JobSettle } from './job-backend.js'
+
 /**
  * Job primitive types (R0.5.5-9).
  */
@@ -40,6 +42,8 @@ export interface EnqueueOptions {
   concurrencyKey?: string
   /** Keep `idempotencyKey` this many seconds after the job finished, so a redelivery is not run again. */
   keepKeyForSeconds?: number
+  /** Wait for a burst of `concurrencyKey` to end before running it; see `JobEnqueueInput.settle`. */
+  settle?: JobSettle
 }
 
 /**

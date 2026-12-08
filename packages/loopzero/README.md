@@ -277,7 +277,10 @@ and a backend is set: it polls the backend, runs each job and backs off while th
 unreachable. On `SIGTERM`, `start` stops polling and waits for the job in progress before closing
 storage, up to `jobs.worker.shutdownTimeoutMs` (20 seconds by default). Jobs that run longer need a
 larger value, and a process manager that waits as long before it kills the process (systemd
-`TimeoutStopSec`, Kubernetes `terminationGracePeriodSeconds`). `jobs.worker` also takes
+`TimeoutStopSec`, Kubernetes `terminationGracePeriodSeconds`, Docker `stop_grace_period`). In a
+container the server has to be process 1, as in the Dockerfile `loopzero docker` writes: started
+through `npm start`, `npx` or `pnpm start`, the package manager receives the signal, exits at once,
+and the server is killed with it (#43). `jobs.worker` also takes
 `pollIntervalMs`, `batchSize` and `lockSeconds`, and
 `enabled: false` turns it off in a process that should only serve requests, for example
 `enabled: process.env.ROLE !== 'web'`. Several workers can share one Postgres backend; each job is
@@ -290,6 +293,27 @@ deadline of `signal` moves with it, and the call rejects with `JobLeaseLostError
 signal) if another worker holds the job by then. `PostgresJobBackend` and `InMemoryJobBackend` can
 extend a lease; a custom backend opts in with `extendLease`, and without it the call rejects with
 `JobLeaseExtensionUnsupportedError`.
+
+Jobs that answer a conversation take three options on enqueue. `concurrencyKey` (the chat id)
+runs the jobs of one key one at a time, oldest first. A job declared with `batch: { max }` gets the
+pending jobs of its key in `ctx.inputs`, so messages sent while one is being answered are answered
+together. `settle: { seconds, maxSeconds }` makes the job wait `seconds` after the latest message of
+its key before any of them runs, so three messages typed in a row arrive as one batch rather than the
+first alone; `maxSeconds` (four times `seconds` by default) caps the wait for a chat that never
+pauses. With an `idempotencyKey`, `keepKeyForSeconds` keeps the key after the job finished, so a
+webhook the platform delivers again is not answered twice. `handleChannelWebhook` takes the same
+options in its `enqueue` mode.
+
+```typescript
+await backend.enqueue({
+  name: 'reply',
+  input: message,
+  idempotencyKey: `slack:${message.eventId}`,
+  keepKeyForSeconds: 24 * 60 * 60,
+  concurrencyKey: message.channelId,
+  settle: { seconds: 4 },
+})
+```
 
 The pool you pass is yours, and so is its `error` listener if you attach one. A `pg.Pool` emits
 `error` when Postgres drops an idle connection, and the worker keeps idle clients in the pool. If
