@@ -75,6 +75,15 @@ describe.skipIf(!POSTGRES_URL)('Postgres cron lock (real Postgres)', () => {
     expect(await lock.acquire('b', at)).toBe(true)
   })
 
+  it('remembers the latest tick it handed out, for a cron that catches up', async () => {
+    const lock = createPostgresCronLock(pools[0], { tableName: TABLE })
+    const name = `catch-up-${String(Date.now())}`
+    expect(await lock.lastFired?.(name)).toBeNull()
+    await lock.acquire(name, new Date('2026-12-08T09:00:00.000Z'))
+    await lock.acquire(name, new Date('2026-12-08T07:00:00.000Z'))
+    expect((await lock.lastFired?.(name))?.toISOString()).toBe('2026-12-08T09:00:00.000Z')
+  })
+
   it('PostgresJobBackend hands out a lock on its own pool', async () => {
     const backend = new PostgresJobBackend({ pool: pools[1] })
     const lock = backend.cronLock({ tableName: TABLE })

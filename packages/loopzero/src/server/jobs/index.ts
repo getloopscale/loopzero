@@ -17,6 +17,7 @@ export {
   JobLeaseExtensionUnsupportedError,
   JobLeaseLostError,
   NonRetryableError,
+  RetryLaterError,
 } from './job-backend.js'
 export { DuplicateContextKeyError } from './duplicate-context-key-error.js'
 

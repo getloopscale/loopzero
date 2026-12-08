@@ -26,6 +26,23 @@ export interface JobEnqueueInput {
   idempotencyKey?: string
   /** Optional delay before the job becomes available for dispatch. */
   delaySeconds?: number
+  /**
+   * The time the job becomes available, for a follow-up set for a given moment. Takes precedence
+   * over `delaySeconds`.
+   */
+  runAt?: Date
+  /**
+   * Jobs of one name that share this key run one at a time, in the order they became available: a
+   * worker leases the next only after the previous one was acked, failed for good or released for
+   * a retry. Use the conversation id, so two messages of one chat are never answered at once.
+   */
+  concurrencyKey?: string
+  /**
+   * Keep `idempotencyKey` this many seconds after the job finished, so a platform that delivers the
+   * same event again (a webhook retry) gets the finished job's id and no second run. Without it the
+   * key is freed when the job is acked.
+   */
+  keepKeyForSeconds?: number
   /** W3C Trace Context propagation per ADR/R0.5.9. */
   traceparent?: string
   /**
@@ -50,6 +67,12 @@ export interface JobLease {
    * backends set it; optional so a backend written against the earlier contract still compiles.
    */
   readonly leaseToken?: string
+  /**
+   * Set when the job's name was dequeued with `batchByName` and it has a `concurrencyKey`: this job
+   * and the pending jobs of the same name and key, oldest first, all held by this lease. `ack` and
+   * `nack` of `jobId` finish every one of them.
+   */
+  readonly batch?: readonly { readonly jobId: string; readonly input: unknown }[]
 }
 
 /** What `nack` is told about the failure. */
@@ -63,6 +86,8 @@ export interface JobNackOptions extends JobLeaseFence {
    * enqueue, which is 1 for every job enqueued through the queue client.
    */
   maxAttempts?: number
+  /** Retry after this many seconds instead of the backend's backoff (see `RetryLaterError`). */
+  retryAfterSeconds?: number
 }
 
 /** What `dequeue` is asked for. */
@@ -78,6 +103,11 @@ export interface JobDequeueOptions {
    * `nack`, so nothing else would end it (getloopscale/loopzero#11, getloopscale/loopzero#24).
    */
   maxAttemptsByName?: Readonly<Record<string, number>>
+  /**
+   * Job names leased as a batch, with the most jobs one batch may hold: a leased job with a
+   * `concurrencyKey` takes along the other pending jobs of its name and key (see `JobLease.batch`).
+   */
+  batchByName?: Readonly<Record<string, number>>
 }
 
 /** Fences `ack`/`nack` to the lease that is finishing the job. */
@@ -200,15 +230,52 @@ export interface JobBackend {
 }
 
 /**
- * Thrown from a job handler to opt out of retry policy. The runner nacks with
- * `nonRetryable: true` and the backend never retries the job: `PostgresJobBackend`
- * keeps it as failed with the error, `InMemoryJobBackend` drops it with a warning.
+ * Thrown from a job handler to opt out of retry policy; an error with `nonRetryable: true` does the
+ * same (see `isNonRetryable`). The runner nacks with `nonRetryable: true` and the backend never
+ * retries the job: `PostgresJobBackend` keeps it as failed with the error, `InMemoryJobBackend`
+ * drops it with a warning.
  */
 export class NonRetryableError extends Error {
   readonly code = 'NON_RETRYABLE'
   constructor(message: string) {
     super(message)
     this.name = 'NonRetryableError'
+  }
+}
+
+/**
+ * Whether a handler's error rules out a retry: a `NonRetryableError`, or any error with
+ * `nonRetryable: true`, so a package that does not depend on loopzero can throw its own.
+ */
+export function isNonRetryable(err: unknown): boolean {
+  if (err instanceof NonRetryableError) return true
+  return (
+    typeof err === 'object' && err !== null && 'nonRetryable' in err && err.nonRetryable === true
+  )
+}
+
+/** The wait a handler's error asks for (see `RetryLaterError`), or undefined. */
+export function retryAfterSecondsOf(err: unknown): number | undefined {
+  if (typeof err !== 'object' || err === null || !('retryAfterSeconds' in err)) return undefined
+  const seconds = err.retryAfterSeconds
+  return typeof seconds === 'number' && Number.isFinite(seconds) && seconds >= 0
+    ? seconds
+    : undefined
+}
+
+/**
+ * Thrown from a job handler to be retried after `retryAfterSeconds` instead of the backend's
+ * backoff, such as when a platform answered 429 with a `Retry-After`. The retry still counts as an
+ * attempt. The runner reads the wait from any error with a finite `retryAfterSeconds` >= 0, so a
+ * package that does not depend on loopzero can throw its own error carrying it.
+ */
+export class RetryLaterError extends Error {
+  readonly code = 'RETRY_LATER'
+  readonly retryAfterSeconds: number
+  constructor(message: string, retryAfterSeconds: number) {
+    super(message)
+    this.name = 'RetryLaterError'
+    this.retryAfterSeconds = retryAfterSeconds
   }
 }
 

@@ -1,5 +1,12 @@
 # loopzero-host
 
+## 0.4.0
+
+### Minor Changes
+
+- d1f4c79: `replyWithAttachments` sends refused attachments again as files before it gives up on them. When the adapter answers `attachments_unsupported`, each image, audio clip or video goes again as a `file` with the same bytes and media type, keeping its file name or getting one such as `image.png`, so a clip an adapter has no player kind for still reaches the chat. Only when that is refused too does the text go alone with `unsupportedNote`. A list that held only files goes straight to the note, as before.
+- 235f4b9: `startMcpEventRuns` takes `arguments`, sent with every subscription so a server can match events against them, and writes a subscription renewal that failed as `mcp events: <server>: renewal failed (...)`. It needs `loopzero-sdk` 0.3.0, whose subscriber follows the MCP Events extension (SEP-3415) with webhook delivery; with `events` omitted it now subscribes to what each server lists in `events/list`.
+
 ## 0.3.0
 
 ### Minor Changes
