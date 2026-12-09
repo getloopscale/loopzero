@@ -1,6 +1,6 @@
 ---
 name: loopzero-ui
-description: 'loopzero-ui AI-native component library — AI-agent surfaces (ChatThread, ChatMessage, ChatComposer, ToolCallCard, AgentStream), theming, providers; generic primitives (CodeBlock, Sidebar, Button) come from @getloopscale/ui'
+description: 'loopzero-ui component library: AI-agent surfaces (ChatThread, ChatMessage, ChatComposer, ToolCallCard, AgentStream), the generic primitives they are built from (Button, Sidebar, CodeBlock, DataTable), theming and providers'
 user-invocable: false
 paths:
   - 'src/app/**'
@@ -14,27 +14,25 @@ paths:
 
 # loopzero-ui — AI-native Component Library (AI-agent surfaces)
 
-`loopzero-ui` is an optional peer dependency. If installed, it provides ready-made AI components for chat + coding-agent surfaces (chat thread, agent events, tool calls, diff viewer, build logs), plus theming. **Never build custom equivalents** of components it provides. Generic primitives (Button, Input, Card, CodeBlock, PageShell, Sidebar, Avatar, Alert, etc.) live in `@getloopscale/ui`, which `loopzero-ui` depends on — import those from `@getloopscale/ui`.
+`loopzero-ui` is an optional peer dependency. If installed, it provides ready-made AI components for chat + coding-agent surfaces (chat thread, agent events, tool calls, diff viewer, build logs), plus theming. **Never build custom equivalents** of components it provides. The generic primitives (Button, Input, Card, CodeBlock, Sidebar, DataTable, Dialog, Alert and the rest) ship in the same package since 0.3, so import them from `loopzero-ui` too.
 
 ## Read the catalogue before writing markup
 
 `loopzero-ui` ships **`llms.txt`** — a file written for an agent to read, at
 `node_modules/loopzero-ui/llms.txt`. It lists every component with its purpose and, in a
-**"Which package has what"** table, routes each need to the right package. Read it before building a
+**"What is in this package"** table, groups them by what they are for. Read it before building a
 sidebar, a table, a select, a badge or an empty state by hand.
 
 That is not a style preference. A real app built on this scaffold hand-wrote ~600 lines of markup —
 navigation, queue rows, filters, status badges, empty states, a composer — and **every one of them
-already existed** in the two packages the scaffold had installed (getloopscale/loopzero#471). The
+already existed** in the packages the scaffold had installed (getloopscale/loopzero#471). The
 components were there; nothing pointed at them.
-
-`@getloopscale/ui` has no `llms.txt`; its surface is in its own README and its type definitions.
 
 ## Package Identity
 
 `loopzero-ui` provides the AI-agent-surface components. (The version this project uses is in
 `package.json`; a number written here goes stale the first time anyone upgrades, and this one
-said `1.0.0` while npm served `1.5.1`.) Its generic foundation was split into `@getloopscale/ui` in the 2026-07-03 AI-exclusive pivot; `loopzero-ui` depends on `@getloopscale/ui`, so installing `loopzero-ui` pulls the foundation transitively.
+said `1.0.0` while npm served `1.5.1`.) From 0.3 it also ships the generic primitives that lived in `@getloopscale/ui` for a while, so it is the only UI package a LoopZero app needs.
 
 ```bash
 # Install from npm (preferred)
@@ -77,21 +75,20 @@ import {
   ChatMessageContent,
   ChatComposer,
 } from 'loopzero-ui'
-// Generic layout primitives moved to @getloopscale/ui (2026-07-03 pivot)
-import { PageShell, Sidebar, SessionListItem } from '@getloopscale/ui'
+import { Sidebar, SessionListItem } from 'loopzero-ui'
 import { useAgent } from 'loopzero/client'
 
 function ChatPage() {
   const { messages, status, send } = useAgent('/api/agents/assistant')
 
   return (
-    <PageShell sidebar={
+    <div className="flex h-dvh">
       <Sidebar>
         {sessions.map(s => (
           <SessionListItem key={s.id} title={s.title} onClick={() => select(s)} />
         ))}
       </Sidebar>
-    }>
+      <main className="flex flex-1 flex-col">
       <ChatThread>
         {messages.map(message => (
           <ChatMessage key={message.id} role={message.role}>
@@ -108,7 +105,8 @@ function ChatPage() {
         disabled={status === 'streaming'}
         onSubmit={text => send({ message: text })}
       />
-    </PageShell>
+      </main>
+    </div>
   )
 }
 ```
@@ -124,18 +122,18 @@ function ChatPage() {
 | `ToolCallCard`       | Display agent tool invocations | —                                                |
 | `AgentStream`        | Lower-level stream renderer    | —                                                |
 
-### Generic primitives (from `@getloopscale/ui`)
+### Generic primitives (also from `loopzero-ui`)
 
-Moved out of `loopzero-ui` in the 2026-07-03 AI-exclusive pivot. Import these from `@getloopscale/ui`.
+They lived in `@getloopscale/ui` between the 2026-07-03 split and `loopzero-ui` 0.3. Import them from `loopzero-ui`.
 
-| Component                     | Purpose                      | Key Props                                                     |
-| ----------------------------- | ---------------------------- | ------------------------------------------------------------- |
-| `CodeBlock`                   | Syntax-highlighted code      | `code: string`, `language?: string` (uses shiki, lazy-loaded) |
-| `PageShell`                   | App layout with sidebar slot | `sidebar?: ReactNode`, `children`                             |
-| `Sidebar`                     | Collapsible side panel       | `children`                                                    |
-| `Button`, `Input`, `Textarea` | Form primitives (themed)     | —                                                             |
-| `Avatar`                      | User/agent avatar            | —                                                             |
-| `Alert`                       | Status messages              | —                                                             |
+| Component                     | Purpose                     | Key Props                                                     |
+| ----------------------------- | --------------------------- | ------------------------------------------------------------- |
+| `CodeBlock`                   | Syntax-highlighted code     | `code: string`, `language?: string` (uses shiki, lazy-loaded) |
+| `DataTable`                   | Sortable, virtualized table | `columns`, `rows`                                             |
+| `Sidebar`                     | Collapsible side panel      | `children`                                                    |
+| `Button`, `Input`, `Textarea` | Form primitives (themed)    | —                                                             |
+| `Dialog`, `Sheet`             | Modal and side panels       | `open`, `onOpenChange`                                        |
+| `Alert`                       | Status messages             | —                                                             |
 
 ## Peer Dependencies (install only what you use)
 
@@ -176,8 +174,8 @@ const myTheme = defineTheme({
 
 - NEVER build a custom chat message component — use `ChatMessage` + `ChatMessageContent`
 - NEVER build a custom markdown renderer — `ChatMessageContent` handles it (including streaming partial fences)
-- NEVER build a custom code highlighter — `CodeBlock` (from `@getloopscale/ui`) uses shiki (lazy-loaded)
-- Import AI-agent-surface components (ChatThread, ChatMessage, ToolCallCard, etc.) from `loopzero-ui`; import generic primitives (Button, Input, CodeBlock, PageShell, Sidebar, Avatar, Alert) from `@getloopscale/ui` — both are live packages since the 2026-07-03 pivot (`loopzero-ui` depends on `@getloopscale/ui`)
+- NEVER build a custom code highlighter: `CodeBlock` uses shiki (lazy-loaded)
+- Import both the AI-agent-surface components (ChatThread, ChatMessage, ToolCallCard) and the generic primitives (Button, Input, CodeBlock, Sidebar, Alert) from `loopzero-ui`. Do not add `@getloopscale/ui`; nothing in this app needs it
 - NEVER use `npm link` or `file:../loopzero-ui` to install — causes dual-React (use tarball or npm registry)
 - NEVER install ALL peer deps — only install the peers for components you actually use
 - NEVER use components without wrapping in `LoopZeroUIProvider` + `ThemeProvider` first

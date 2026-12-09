@@ -266,11 +266,13 @@ describe('create-loopzero — the installed components are findable', () => {
     expect(claim, `the skill states a version: ${claim?.[0] ?? ''}`).toBeNull()
   })
 
-  it('the README routes both packages, so neither is discovered by accident', () => {
+  it('the README points at the one component package and its catalogue', () => {
+    // Since loopzero-ui 0.3 the generic primitives ship in it, so the template routes to one
+    // package. Naming a second one would send a reader to install a kit the app does not need.
     const readme = readFileSync(TEMPLATE_README, 'utf-8')
     expect(readme).toMatch(/loopzero-ui/)
-    expect(readme).toMatch(/@getloopscale\/ui/)
-    // Naming them is not enough — the reader needs to know which one to reach for.
+    expect(readme).not.toMatch(/@getloopscale\/ui/)
+    // Naming it is not enough: the reader needs the catalogue that says what is in it.
     expect(readme).toMatch(/llms\.txt/)
   })
 })

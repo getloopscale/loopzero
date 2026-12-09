@@ -1,4 +1,4 @@
-import { Button } from '@getloopscale/ui'
+import { Button } from 'loopzero-ui'
 
 /**
  * The agent stopped before a tool that needs a yes (`.approval(...)` in `agents/chat.ts`). This

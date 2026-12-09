@@ -93,8 +93,6 @@ export function applyBareTransform(targetDir: string, options: BareTransformOpti
       // lucide-react ships with the LoopZeroUI surface; --bare doesn't render
       // any icons so it's safe to drop.
       delete pkg.dependencies['lucide-react']
-      // The app-chrome kit, imported only by the chat components removed below.
-      delete pkg.dependencies['@getloopscale/ui']
       // What `loopzero-ui` loads to render a reply as Markdown and to highlight its code. With the
       // chat gone nothing asks for them.
       delete pkg.dependencies['hast-util-sanitize']

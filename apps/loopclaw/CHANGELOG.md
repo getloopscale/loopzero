@@ -11,6 +11,10 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- `loopzero-ui` 0.3.0 in place of 0.1.0, and `@getloopscale/ui` is no longer a dependency. No file of LoopClaw imported the kit; it was declared because `loopzero-ui` 0.1.0 required it as a peer. `tests/dependency-required-peers.test.ts` checks that no pinned `loopzero-*` package asks for it again.
+
 ## [0.4.0] - 2026-12-08
 
 ### Added
