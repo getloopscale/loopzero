@@ -30,6 +30,8 @@ export interface MountedWebchat {
 export interface MountOptions {
   readonly turnFor?: (chatId: string) => TurnRunner
   readonly overview?: () => WebchatOverview
+  /** The models a chat post's composer may pick (#56). */
+  readonly models?: readonly string[]
   /** Runs before the page module loads, so a test can change globals the page reads at import. */
   readonly beforeImport?: () => void
   /** `false`: the tab holds no WebChat token, as a browser opened from a link. Default: it holds one. */
@@ -74,11 +76,16 @@ export async function mountWebchat(options: MountOptions = {}): Promise<MountedW
       await options.rewind?.(chatId, beforeUserTurn)
     },
     ...(options.overview === undefined ? {} : { overview: options.overview }),
+    ...(options.models === undefined ? {} : { models: () => options.models ?? [] }),
     ...(options.access === undefined ? {} : { access: options.access }),
   })
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(new URL(String(input), 'http://127.0.0.1'), init)
-    if (request.method === 'POST' && new URL(request.url).pathname.endsWith('/chat') && request.headers.get('content-type')?.includes('json')) {
+    if (
+      request.method === 'POST' &&
+      new URL(request.url).pathname.endsWith('/chat') &&
+      request.headers.get('content-type')?.includes('json')
+    ) {
       posted.push((await request.clone().json()) as Record<string, unknown>)
     }
     return (await options.routes?.(request.clone())) ?? handle(request)
@@ -112,7 +119,9 @@ export async function mountWebchat(options: MountOptions = {}): Promise<MountedW
     await act(async () => textarea.form!.requestSubmit())
   }
 
-  const unmount = async ({ keepStorage = false }: { readonly keepStorage?: boolean } = {}): Promise<void> => {
+  const unmount = async ({
+    keepStorage = false,
+  }: { readonly keepStorage?: boolean } = {}): Promise<void> => {
     await act(async () => root?.unmount())
     container.remove()
     if (!keepStorage) sessionStorage.clear()

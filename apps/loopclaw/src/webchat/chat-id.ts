@@ -17,6 +17,11 @@ export function asWebchatOwner<T>(owner: boolean, work: () => T): T {
   return ownerRequest.run(owner, work)
 }
 
+/** True while a request of a browser holding an owner's session is answered. */
+export function isWebchatOwner(): boolean {
+  return ownerRequest.getStore() === true
+}
+
 /**
  * The session event of a chat. A tab holding the WebChat token, or a proxy-authenticated visitor,
  * gets a group channel of the chat's own, so its session key is `webchat-grp-<id>` whatever

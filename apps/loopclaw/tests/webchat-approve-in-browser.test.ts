@@ -35,14 +35,16 @@ afterEach(async () => {
 
 const enforced = () => ({ ok: true as const, bin: '/usr/bin/bwrap' })
 
-async function start() {
+const RUN_NODE = [
+  { toolCalls: [{ name: 'shell_exec', args: { command: 'node --version' } }] },
+  { text: 'done' },
+]
+
+async function start(turns = 1) {
   const handle = makeHostToolsWorkspace()
   cleanups.push(() => handle.remove())
   const workspace = realpathSync(handle.path)
-  const stub = await startModelStub([
-    { toolCalls: [{ name: 'shell_exec', args: { command: 'node --version' } }] },
-    { text: 'done' },
-  ])
+  const stub = await startModelStub(Array.from({ length: turns }, () => RUN_NODE).flat())
   cleanups.push(() => stub.close())
   const app = await startLoopClaw({
     env: {
@@ -91,12 +93,25 @@ async function start() {
 }
 
 /** Ask the owner's chat to run the command; the answer resolves once the turn ended. */
-function ask(base: string, owner: Record<string, string>): Promise<string> {
+function ask(base: string, owner: Record<string, string>, composer?: unknown): Promise<string> {
+  return post(base, owner, composer).then((response) => response.text())
+}
+
+function post(
+  base: string,
+  headers: Record<string, string>,
+  composer?: unknown,
+  id: string = randomUUID(),
+): Promise<Response> {
   return fetch(`${base}/webchat/chat`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', ...owner },
-    body: JSON.stringify({ message: 'run node --version', id: randomUUID() }),
-  }).then((response) => response.text())
+    headers: { 'content-type': 'application/json', ...headers },
+    body: JSON.stringify({
+      message: 'run node --version',
+      id,
+      ...(composer === undefined ? {} : { composer }),
+    }),
+  })
 }
 
 async function waitingCommand(
@@ -174,5 +189,55 @@ describe('a shell command approved from the browser', () => {
     })
 
     expect(listed.status).toBe(200)
+  })
+})
+
+/** The composer's permission mode (getloopscale/loopzero#56): `full` is `/elevated on` for the chat. */
+describe('the permission mode of the owner chat', () => {
+  it('runs a command with no question in full access', async () => {
+    const { base, stub, owner } = await start()
+
+    await ask(base, owner, { permission: 'full' })
+
+    expect(toolResult(stub)).toContain(process.version)
+  }, 30_000)
+
+  it('asks again once the chat is back on ask', async () => {
+    const { base, owner } = await start(2)
+    const chat = randomUUID()
+    await post(base, owner, { permission: 'full' }, chat).then((response) => response.text())
+
+    const turn = post(base, owner, { permission: 'ask' }, chat).then((response) => response.text())
+    const waiting = await waitingCommand(base, owner)
+    await answer(base, owner, waiting.id, 'deny')
+    await turn
+
+    expect(waiting.command).toBe('node --version')
+  }, 30_000)
+
+  it('refuses the mode from a tab holding only the WebChat token', async () => {
+    const { base, stub } = await start()
+
+    const response = await post(
+      base,
+      { authorization: `Bearer ${WEBCHAT_TOKEN}` },
+      { permission: 'full' },
+    )
+
+    expect(response.status).toBe(400)
+    expect(stub.requests).toEqual([])
+  })
+
+  it('offers the modes to the owner browser only', async () => {
+    const { base, owner } = await start()
+    const read = async (headers: Record<string, string>) =>
+      (
+        (await (await fetch(`${base}/webchat/overview`, { headers })).json()) as {
+          composer: { permissions: string[] }
+        }
+      ).composer.permissions
+
+    expect(await read(owner)).toEqual(['ask', 'full'])
+    expect(await read({ authorization: `Bearer ${WEBCHAT_TOKEN}` })).toEqual([])
   })
 })

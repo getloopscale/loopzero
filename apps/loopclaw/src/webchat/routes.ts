@@ -3,6 +3,7 @@ import { createHostedChat, hashedSessionScope } from 'loopzero/server/http'
 import { bearerCheck, MIN_BEARER_TOKEN_LENGTH } from 'loopzero-http/guards'
 import type { BrowserAccess } from 'loopzero-host/browser-access'
 import { withApprovals } from './approval-routes.js'
+import { withComposer } from './composer.js'
 import { asWebchatOwner } from './chat-id.js'
 import type { WebApprovals } from './web-approvals.js'
 import { type ScheduledAnswer, withScheduled } from './scheduled-routes.js'
@@ -29,6 +30,17 @@ export interface WebchatOverview {
   readonly model: string
   readonly platforms: readonly string[]
   readonly schedules: readonly WebchatScheduleSummary[]
+  /** What the composer offers (#56): the models a message may pick, the `/think` levels, the permission modes. */
+  readonly composer?: {
+    readonly models: readonly string[]
+    readonly efforts: readonly string[]
+    /** Each model's context window in tokens, where it is known. */
+    readonly contextWindows: Readonly<Record<string, number>>
+    /** The permission modes, offered to an owner's browser on an instance with a shell; empty otherwise. */
+    readonly permissions: readonly string[]
+    /** The mode a chat starts in: `full` when `LOOPCLAW_ELEVATED=on`. */
+    readonly permission: string
+  }
 }
 
 export interface WebchatRoutesOptions {
@@ -48,7 +60,9 @@ export interface WebchatRoutesOptions {
   /** Where the built page assets are (`build:web` writes them). */
   readonly assetsDir: string | URL
   /** What `GET /webchat/overview` answers. Default: the route answers 404. */
-  readonly overview?: () => WebchatOverview
+  readonly overview?: () => WebchatOverview | Promise<WebchatOverview>
+  /** The models a chat post's composer may pick (#56). Default: none, so a pick is refused. */
+  readonly models?: () => readonly string[]
   /** Where a finished turn's usage line goes (B-400 FR-004). Default: nowhere. */
   readonly write?: (line: string) => void
   /**
@@ -123,7 +137,13 @@ export function createWebchatRoutes(
     missingBundleMessage: 'run the build:web script of the loopclaw package\n',
   })
   const { overview, access, talk, rewind } = options
-  const viewed = overview === undefined ? chat : withOverview(chat, auth, overview)
+  // The composer's files, model and effort are taken out of a chat post before the hosted chat reads it (#56).
+  const composed = withComposer(
+    chat,
+    (request) => !(auth(request) instanceof Response),
+    options.models ?? (() => []),
+  )
+  const viewed = overview === undefined ? composed : withOverview(composed, auth, overview)
   const served = rewind === undefined ? viewed : withRewind(viewed, auth, rewind)
   const spoken = talk === undefined ? served : withTalk(served, auth, talk)
   // A browser holding an owner's session chats as the owner (#52); a proxy-authenticated visitor never does.
@@ -137,7 +157,9 @@ export function createWebchatRoutes(
   const control =
     approvals?.controlToken === undefined ? undefined : bearerCheck(approvals.controlToken)
   const answered =
-    options.scheduled === undefined ? spoken : withScheduled(spoken, ownerSession, options.scheduled)
+    options.scheduled === undefined
+      ? spoken
+      : withScheduled(spoken, ownerSession, options.scheduled)
   const routes =
     approvals === undefined
       ? answered
@@ -205,17 +227,15 @@ function withRewind(
 function withOverview(
   chat: (request: Request) => Promise<Response>,
   auth: (request: Request) => { identity?: string } | Response,
-  overview: () => WebchatOverview,
+  overview: () => WebchatOverview | Promise<WebchatOverview>,
 ): (request: Request) => Promise<Response> {
-  return (request) => {
+  return async (request) => {
     if (new URL(request.url).pathname !== WEBCHAT_OVERVIEW_PATH) return chat(request)
     const allowed = auth(request)
-    if (allowed instanceof Response) return Promise.resolve(allowed)
+    if (allowed instanceof Response) return allowed
     if (request.method !== 'GET')
-      return Promise.resolve(
-        new Response(null, { status: 405, headers: { allow: 'GET', ...NO_STORE } }),
-      )
-    return Promise.resolve(Response.json(overview(), { headers: NO_STORE }))
+      return new Response(null, { status: 405, headers: { allow: 'GET', ...NO_STORE } })
+    return Response.json(await overview(), { headers: NO_STORE })
   }
 }
 

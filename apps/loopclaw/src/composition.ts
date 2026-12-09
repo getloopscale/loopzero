@@ -1,5 +1,6 @@
 import 'reflect-metadata'
 
+import { randomUUID } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -143,7 +144,20 @@ import { mcpRelayDispatch, mcpRelaySecrets, readMcpRelaySettings } from './mcp-r
 import { RelayState } from './relay/relay-state.js'
 import { installShutdown, type SignalSource } from './control-plane/shutdown.js'
 import { formatAddress, reportSurfacesOff } from './control-plane/start-output.js'
-import { createTurnRunner, type TurnRunner, type WithAgent } from './control-plane/turn.js'
+import {
+  runLoopClawTurn,
+  type TurnOptions,
+  type TurnRunner,
+  type WithAgent,
+} from './control-plane/turn.js'
+import {
+  composedMessage,
+  currentComposer,
+  PERMISSION_MODES,
+  pickableModels,
+} from './webchat/composer.js'
+import { createContextWindows } from './webchat/context-windows.js'
+import { THINKING_LEVELS } from './agent/create-agent.js'
 import { teamReportJob } from './scheduler/team-report.js'
 import { heartbeatJob, readHeartbeatSettings } from './scheduler/heartbeat.js'
 import { createPostgresApprovalLedger, createPostgresJobStore } from 'loopzero-agents/postgres'
@@ -248,7 +262,7 @@ import { type ResearchJobs, SCHEDULE_INBOX_PLATFORM } from 'loopzero-agents/tool
 import type { GenerateObject } from './workflows/triage-workflow.js'
 import { loadUserWorkflows } from './workflows/user-workflows.js'
 import { createWorkflowTools } from './workflows/workflow-tools.js'
-import { webchatEvent } from './webchat/chat-id.js'
+import { isWebchatOwner, webchatEvent } from './webchat/chat-id.js'
 import { WEBCHAT_ASSETS_DIR } from './webchat/page.js'
 import {
   createVoiceCallRoute,
@@ -420,6 +434,8 @@ export interface ComposedLoopClaw {
   readonly rewind: (event: MessageEvent, beforeUserTurn: number) => Promise<void>
   /** The shell commands of the owner's WebChat chats waiting for an answer in the browser (#54). */
   readonly webApprovals: WebApprovals
+  /** Set a chat's elevated setting, as an owner's `/elevated on|off` there does (#56's permission mode). */
+  readonly setElevated: (event: MessageEvent, on: boolean) => void
   /** The memory every surface shares; absent under incognito or `LOOPCLAW_MEMORY=off`. */
   readonly memory?: MemoryWiring | undefined
   /** The session tools, snoozes, projects and progress card; absent with all of them off. */
@@ -929,6 +945,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
     turns: chat.turns,
     rewind: chat.rewind,
     webApprovals,
+    setElevated: (event, on) => execChat.setElevated(chat.keyOf(event), on),
     memory: chat.memory,
     sessionFeatures,
     loginCodes,
@@ -1196,10 +1213,11 @@ function startWebchat(
   reset: (event: MessageEvent) => Promise<void>,
   rewind: (event: MessageEvent, beforeUserTurn: number) => Promise<void>,
   trustedProxy = false,
-  overview?: () => WebchatOverview,
+  overview?: () => WebchatOverview | Promise<WebchatOverview>,
   browserAccess?: LoopClawBrowserAccess,
   webApprovals?: WebApprovals,
   scheduledAnswers?: (chatId: string) => readonly ScheduledAnswer[],
+  setElevated?: (event: MessageEvent, on: boolean) => void,
 ): HttpHandler | undefined {
   const token = settings.webchatToken
   const talkSettings = readTalkSettings(options.env)
@@ -1226,7 +1244,24 @@ function startWebchat(
           lease.release()
         }
       })
-    return createTurnRunner(withAgent, secrets, settings.model)
+    // The composer's files go in the message, and a picked model is sent with the SDK's per-send
+    // `model` and named in the usage line (#56).
+    return (message, emit, signal) => {
+      const composer = currentComposer()
+      // Read only from an owner's browser (`readComposer`): `full` is `/elevated on` for this chat.
+      if (composer.permission !== undefined) setElevated?.(event, composer.permission === 'full')
+      const model = composer.model ?? settings.model
+      return runLoopClawTurn({
+        withAgent: withAgent as TurnOptions['withAgent'],
+        message: composedMessage(message, composer),
+        runId: randomUUID(),
+        emit,
+        secrets,
+        ...(model === undefined ? {} : { model }),
+        ...(composer.model === undefined ? {} : { sendOptions: { model: composer.model } }),
+        ...(signal === undefined ? {} : { signal }),
+      })
+    }
   }
   // `/status`, `/model`, `/think`, `/compact`, `/stop`, `/steer`, `/new` and `/help` are answered here, without a model turn (OC-105).
   const turnFor = webchatTurnFor({
@@ -1246,6 +1281,7 @@ function startWebchat(
     write,
     trustedProxy,
     ...(overview === undefined ? {} : { overview }),
+    models: () => pickableModels(options.env),
     ...(grants === undefined
       ? {}
       : { visitorAllowed: (identity: string) => isGranted(grants, identity) }),
@@ -1612,7 +1648,10 @@ async function startComposed(
             const running: RunningScheduler = scheduler()
             const target = ownerChatTarget(event, running.inbox !== undefined)
             if (target === undefined) return []
-            return [...researchJobTools(researchJobs, { chat: target }), ...running.chatScheduleTools(target)]
+            return [
+              ...researchJobTools(researchJobs, { chat: target }),
+              ...running.chatScheduleTools(target),
+            ]
           },
           ...(learnFromTurns === undefined
             ? {}
@@ -1696,6 +1735,8 @@ async function startComposed(
       () => researchJobs,
       (jobs) => jobs?.stop(),
     )
+    // The composer's context usage reads each model's window (#56).
+    const contextWindows = createContextWindows({ write: stderr })
     const extraTools = (): CustomTool[] => [
       ...workflowToolList,
       ...scheduler().scheduleTools,
@@ -1930,16 +1971,31 @@ async function startComposed(
                     (event) => composed.sessions.reset(event),
                     composed.rewind,
                     trustedProxy !== undefined,
-                    () => ({
-                      model: settings.model,
-                      platforms,
-                      schedules: (fileStore?.list() ?? []).map(({ id, name, cron, timezone }) => ({
-                        id,
-                        cron,
-                        ...(name === undefined ? {} : { name }),
-                        ...(timezone === undefined ? {} : { timezone }),
-                      })),
-                    }),
+                    async () => {
+                      const models = pickableModels(options.env)
+                      return {
+                        model: settings.model,
+                        platforms,
+                        schedules: (fileStore?.list() ?? []).map(
+                          ({ id, name, cron, timezone }) => ({
+                            id,
+                            cron,
+                            ...(name === undefined ? {} : { name }),
+                            ...(timezone === undefined ? {} : { timezone }),
+                          }),
+                        ),
+                        composer: {
+                          models,
+                          efforts: THINKING_LEVELS,
+                          contextWindows: await contextWindows(models),
+                          permissions: tools.hostTools && isWebchatOwner() ? PERMISSION_MODES : [],
+                          permission:
+                            (options.env.LOOPCLAW_ELEVATED ?? '').trim().toLowerCase() === 'on'
+                              ? 'full'
+                              : 'ask',
+                        },
+                      }
+                    },
                     browserAccess,
                     composed.webApprovals,
                     (chatId) => {
@@ -1948,6 +2004,7 @@ async function startComposed(
                         (message) => message.channelId === channel,
                       )
                     },
+                    composed.setElevated,
                   ),
                 ),
                 portals,

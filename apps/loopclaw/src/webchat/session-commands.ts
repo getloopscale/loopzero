@@ -2,6 +2,7 @@ import { type CompactSettings, runCompact } from '../channels/compact-command.js
 import type { TurnRunner } from '../control-plane/turn.js'
 import type { ChatBoundary, ChatTurns } from '../sessions/chat-sessions.js'
 import { webchatEvent } from './chat-id.js'
+import { currentComposer } from './composer.js'
 import { withLocalCommands } from './local-commands.js'
 
 export interface WebchatCommandOptions {
@@ -42,6 +43,9 @@ export function webchatTurnFor(options: WebchatCommandOptions): (chatId: string)
       const stopOwn = (): void => own.abort()
       if (signal?.aborted === true) stopOwn()
       else signal?.addEventListener('abort', stopOwn, { once: true })
+      // An effort picked in the composer is the chat's `/think` level from this turn on (#56).
+      const { effort } = currentComposer()
+      if (effort !== undefined && control.effort(key) !== effort) control.setEffort(key, effort)
       const turn = control.begin(key, { cancel: stopOwn, steer })
       try {
         return await base(message, emit, own.signal)

@@ -39,6 +39,12 @@ import {
 } from './icons.js'
 import { readLocale, writeLocale } from './locale-store.js'
 import { WEBCHAT_MESSAGES } from './messages.js'
+import {
+  ComposerControls,
+  type ComposerOffer,
+  PickedFiles,
+  useComposerPicks,
+} from './composer-controls.js'
 import { type Overview, useOverview } from './overview.js'
 import { isOperatorView, OperatorGate, OperatorPage, type OperatorView } from './operator-pages.js'
 import { OWNER_SESSION, readOperatorToken, writeOperatorToken } from './operator-rpc.js'
@@ -539,7 +545,13 @@ function Composer({
   onStop,
   model,
   talk,
+  controls,
+  files,
 }: {
+  /** The composer's pickers (#56), in the bar. */
+  readonly controls?: ReactNode
+  /** The files of the next message, over the text box. */
+  readonly files?: ReactNode
   readonly value: string
   readonly onValueChange: (next: string) => void
   readonly onSubmit: (message: string) => void
@@ -558,6 +570,7 @@ function Composer({
         onSubmit(value)
       }}
     >
+      {files}
       <label>
         <span className="claw-hidden">{t('composer.label')}</span>
         <textarea
@@ -574,6 +587,7 @@ function Composer({
         />
       </label>
       <div className="claw-composer-bar">
+        {controls}
         {model === undefined ? null : (
           <span className="claw-composer-model">{modelName(model)}</span>
         )}
@@ -699,6 +713,7 @@ function Chat(props: {
 function ChatView({
   token,
   model,
+  offer,
   chatId,
   initialThread,
   onThread,
@@ -706,6 +721,8 @@ function ChatView({
   onRewind,
   notice,
 }: {
+  /** What the composer offers: attachments, models, efforts (#56). */
+  readonly offer?: ComposerOffer
   /** What to do once open: resend the retried message, or put the edited one back in the composer. */
   readonly after: AfterRewind
   /** Go back before the owner's message at `at` in `thread`, to retry its reply or edit it. */
@@ -739,11 +756,16 @@ function ChatView({
   useEffect(() => {
     end.current?.scrollIntoView?.({ block: 'end' })
   }, [thread])
+  const picks = useComposerPicks()
   const submit = (message: string): void => {
     if (message.trim() === '') return
     setDraft('')
-    void send({ message, sessionId: chatId })
+    const composer = picks.body()
+    picks.clearFiles()
+    void send({ message, sessionId: chatId, ...(composer === undefined ? {} : { composer }) })
   }
+  const lastReply = [...thread].reverse().find((message) => message.role === 'assistant')
+  const contextTokens = lastReply === undefined ? undefined : turnUsageOf(lastReply)?.tokens
   const streaming = status === 'streaming'
   const last = thread.at(-1)
   const waiting = streaming && (last?.role !== 'assistant' || textOf(last) === '')
@@ -754,8 +776,19 @@ function ChatView({
       onSubmit={submit}
       running={streaming}
       onStop={abort}
-      model={model}
+      model={offer === undefined ? model : undefined}
       talk={<TalkControl token={token} chatId={chatId} />}
+      controls={
+        offer === undefined ? undefined : (
+          <ComposerControls
+            offer={offer}
+            picks={picks}
+            defaultModel={model}
+            contextTokens={contextTokens}
+          />
+        )
+      }
+      files={<PickedFiles picks={picks} />}
     />
   )
   if (thread.length === 0) {
@@ -1219,6 +1252,7 @@ function Shell({ token }: { readonly token: string | undefined }) {
             key={active}
             token={token}
             model={overview?.model}
+            {...(overview?.composer === undefined ? {} : { offer: overview.composer })}
             chatId={active}
             initialThread={threads.current.get(active)}
             onThread={keep}

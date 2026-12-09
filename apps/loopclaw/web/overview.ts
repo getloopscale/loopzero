@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 
+import type { ComposerOffer } from './composer-controls.js'
+
 /** Where the page reads what it shows beside the chat; `src/webchat/paths.ts` spells it for the server, tied by a test. */
 export const WEBCHAT_OVERVIEW = '/webchat/overview'
 
@@ -12,6 +14,8 @@ export interface Overview {
     readonly cron: string
     readonly timezone?: string
   }[]
+  /** What the composer offers (#56); absent on a server that offers nothing. */
+  readonly composer?: ComposerOffer
 }
 
 function isOverview(value: unknown): value is Overview {

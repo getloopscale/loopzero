@@ -53,6 +53,8 @@ export interface ChatExecApproval {
   hasPending(event: MessageEvent): boolean
   /** The session's elevated setting. */
   elevated(key: string): boolean
+  /** Set the session's elevated setting, as an owner's `/elevated on|off` does there. */
+  setElevated(key: string, on: boolean): void
 }
 
 function initialElevated(env: ChatExecApprovalOptions['env']): boolean {
@@ -130,5 +132,8 @@ export function createChatExecApproval(options: ChatExecApprovalOptions): ChatEx
     },
     hasPending: (event) => approver.hasPending(event),
     elevated,
+    setElevated: (key, on) => {
+      settings.set(key, on)
+    },
   }
 }

@@ -1129,6 +1129,30 @@ command. The page reads `GET /webchat/approvals` and answers on `POST /webchat/a
 `{"answer": "once" | "always" | "deny"}`; both take the owner's session cookie or
 `Authorization: Bearer <LOOPCLAW_CONTROL_TOKEN>`, never the WebChat token.
 
+### The WebChat composer
+
+The composer sends more than text. Its controls travel with the message in a `composer` field of
+`POST /webchat/chat`, which LoopClaw checks and takes out of the post before the turn starts:
+
+- Files: Up to five per message, 4 MiB each. An image (PNG, JPEG, GIF, WebP) reaches the model
+  as an image; a text file (`text/*`, JSON, YAML, XML, JavaScript, TypeScript, shell) is added to
+  the message under its name. Any other type is refused with 400 `composer_invalid`, as is a
+  sixth file. A post that carries files may be up to 28 MiB.
+- Model: `LOOPCLAW_MODEL`, followed by the `LOOPCLAW_MODEL_FALLBACK` and `LOOPCLAW_FAST_MODEL`
+  models of the same provider. A pick is sent on the chat's own agent with the SDK's per-send
+  `model`, so it runs on the key of `LOOPCLAW_MODEL`, and the usage line names it. A model outside
+  that list is refused.
+- Effort: The `/think` levels. A pick is the chat's level from that message on, as `/think`
+  would set it.
+- Permission mode: Only in a browser signed in as the owner, on an instance whose agent has a
+  shell. "Ask before commands" puts each shell command to the owner; "Full access" is
+  `/elevated on` for that chat: commands run with no question and outside the sandbox. Sent from
+  any other tab, the field is refused.
+
+Beside the controls, the composer shows the tokens the last reply used. For an `openrouter/` model
+it also shows the model's context window, read from OpenRouter's public model list and kept for six
+hours. When that list cannot be read, LoopClaw writes a line to stderr and the page shows the tokens alone.
+
 ### Sign a browser in
 
 `loopclaw open` prints a link to the WebChat and opens it in your desktop browser
