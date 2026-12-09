@@ -1,7 +1,7 @@
 import { useI18n } from 'loopzero-ui'
 import { type ReactNode, useEffect } from 'react'
 
-import type { OperatorResult } from './operator-rpc.js'
+import type { OperatorCredential, OperatorResult } from './operator-rpc.js'
 import { Quiet } from './surface.js'
 
 /** What every operator page shares: its props, the loading and failure states, and the formats. */
@@ -11,7 +11,7 @@ export const LIVE_MS = 5_000
 export const LOGS_MS = 2_000
 
 export interface PageProps {
-  readonly token: string
+  readonly token: OperatorCredential
   /** The token was refused: forget it and ask again. */
   readonly onRefused: () => void
 }

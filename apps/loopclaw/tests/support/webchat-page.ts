@@ -38,8 +38,10 @@ export interface MountOptions {
   readonly access?: BrowserAccess
   /** The page's address when it loads, e.g. `/webchat#signin=...`. Default: the test's own. */
   readonly url?: string
-  /** What the mount waits for: the chat's composer (default) or the token form. */
-  readonly until?: 'chat' | 'gate'
+  /** Answers ahead of the WebChat routes, for a path they do not serve; `undefined` passes the request on. */
+  readonly routes?: (request: Request) => Promise<Response | undefined>
+  /** What the mount waits for: the chat's composer (default), the token form, or a page of the shell (`main`). */
+  readonly until?: 'chat' | 'gate' | 'page'
   /** What `POST /webchat/rewind` does; default: it records the call and succeeds. */
   readonly rewind?: (chatId: string, beforeUserTurn: number) => Promise<void>
 }
@@ -49,6 +51,8 @@ export const echoTurn = (): TurnRunner => (message, emit) => {
   emit({ type: 'text_delta', content: `answer to ${message}` })
   return Promise.resolve({ ok: true })
 }
+
+const UNTIL = { chat: 'textarea', gate: 'input[type="password"]', page: 'main' } as const
 
 export async function mountWebchat(options: MountOptions = {}): Promise<MountedWebchat> {
   vi.resetModules()
@@ -77,7 +81,7 @@ export async function mountWebchat(options: MountOptions = {}): Promise<MountedW
     if (request.method === 'POST' && new URL(request.url).pathname.endsWith('/chat') && request.headers.get('content-type')?.includes('json')) {
       posted.push((await request.clone().json()) as Record<string, unknown>)
     }
-    return handle(request)
+    return (await options.routes?.(request.clone())) ?? handle(request)
   })
   let root: Root | undefined
   await act(async () => {
@@ -85,7 +89,7 @@ export async function mountWebchat(options: MountOptions = {}): Promise<MountedW
     root.render(createElement(page.ChatApp))
   })
   await vi.waitFor(() =>
-    expect(container.querySelector(options.until === 'gate' ? 'input[type="password"]' : 'textarea')).not.toBeNull(),
+    expect(container.querySelector(UNTIL[options.until ?? 'chat'])).not.toBeNull(),
   )
 
   const button = (label: string): HTMLButtonElement => {

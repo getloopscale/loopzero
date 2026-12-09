@@ -13,7 +13,8 @@ import { createLoginCodes } from '../src/channels/whatsapp-qr.js'
 import { createExecApproval, createExecApprovalStore } from '../src/tools/exec-approval.js'
 import { formatUsageLine, parseUsageLine } from '../src/usage/turn-usage.js'
 import { WEBCHAT_MESSAGES } from '../web/messages.js'
-import { OPERATOR_BROWSERS, OPERATOR_RPC } from '../web/operator-rpc.js'
+import { OPERATOR_BROWSERS, OPERATOR_RPC, OWNER_OPERATOR_BROWSERS, OWNER_OPERATOR_RPC } from '../web/operator-rpc.js'
+import { WEBCHAT_OPERATOR_BROWSERS, WEBCHAT_OPERATOR_RPC } from '../src/webchat/owner-operator.js'
 
 const TOKEN = 'operator-console-route-token-0123456789'
 const dirs: string[] = []
@@ -32,6 +33,8 @@ describe('the operator pages reach the control routes', () => {
     // `web/` cannot import `src/` (its own tsconfig), so this test is the tie between the two.
     expect(OPERATOR_RPC).toBe(ADMIN_RPC_PATH)
     expect(OPERATOR_BROWSERS).toBe(BROWSERS_PATH)
+    expect(OWNER_OPERATOR_RPC).toBe(WEBCHAT_OPERATOR_RPC)
+    expect(OWNER_OPERATOR_BROWSERS).toBe(WEBCHAT_OPERATOR_BROWSERS)
   })
 })
 

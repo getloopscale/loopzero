@@ -108,8 +108,9 @@ const USAGE = `usage: loopclaw <command>
                             serve the /control agent over the Agent Client Protocol on stdio, for an editor such as Zed
   loopclaw onboard          write the configuration file, asking for each setting
       --yes --model <id> --api-key-env <NAME> --port <n> --owners <platform:id,...>
-      [--workspace <absolute dir>] [--force] [--install-daemon]
+      [--workspace <absolute dir>] [--force] [--install-daemon] [--operator-pages]
                             --install-daemon: then install and start the login service, as daemon install does
+                            --operator-pages: turn on the WebChat's operator pages (LOOPCLAW_ADMIN_RPC=on)
   loopclaw daemon install   run LoopClaw as a login service, started now and at login:
                             a systemd user unit, a launchd agent or a Task Scheduler task
   loopclaw daemon uninstall stop and remove that service

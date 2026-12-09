@@ -31,6 +31,7 @@ export const loopclawConfig = defineInstanceConfig({
     LOOPCLAW_OWNERS: {},
     LOOPCLAW_WORKSPACE: {},
     LOOPCLAW_STATE_DIR: {},
+    LOOPCLAW_ADMIN_RPC: {},
     LOOPCLAW_CONTROL_TOKEN: { secret: true, generate: () => randomBytes(24).toString('hex') },
   },
 })

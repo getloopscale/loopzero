@@ -138,7 +138,7 @@ export const PT_BR: Messages = {
   'operator.gate.note':
     'O token é o valor de LOOPCLAW_CONTROL_TOKEN. Ele fica nesta aba e só vai no cabeçalho Authorization.',
   'operator.loading': 'Lendo a instância…',
-  'operator.off': 'O RPC de administração está desligado. Inicie o LoopClaw com LOOPCLAW_ADMIN_RPC=on para usar as páginas de operador.',
+  'operator.off': 'As páginas de operador estão desligadas. Defina LOOPCLAW_ADMIN_RPC=on (o loopclaw onboard pergunta) e reinicie o LoopClaw.',
   'operator.overview.title': 'Visão geral',
   'operator.overview.lede': 'A instância como está rodando agora, lida a cada poucos segundos.',
   'operator.overview.health': 'Saúde',

@@ -64,6 +64,7 @@ import { browsersFirst } from './control-plane/browsers-route.js'
 import { browserObserverFirst, openBrowserObserver, readBrowserObserverMode } from './sandbox/browser-observer.js'
 import type { DockerRunner } from 'loopzero-agents/sandbox'
 import { adminRpcFirst, readAdminRpcSetting } from './control-plane/admin-rpc-route.js'
+import { withOwnerOperator } from './webchat/owner-operator.js'
 import { type AttentionNotices, openLoopClawWebPush, readWebPushSettings, webPushWorkerFor, withPairingNotices } from './control-plane/web-push.js'
 import { createOperatorFeed, operatorConsoleSources } from './control-plane/operator-console.js'
 import { extensionSwitchesOf } from './agent/extension-switches.js'
@@ -1583,11 +1584,12 @@ async function startComposed(
     if (syntheticChannel !== undefined) stderr(`loopclaw: synthetic channel on (/synthetic, ${[...syntheticAccounts.keys()].map((account) => `${syntheticAccountPath(account)}, `).join('')}/qa-lab${qa?.scenariosFile === undefined ? '' : `, scenarios ${qa.scenariosFile}`})`)
     if (adminRpc) stderr('loopclaw: admin RPC on (POST /api/v1/admin/rpc)')
     if (webPush !== undefined) stderr('loopclaw: web push on (push.web.* on the admin RPC, the operator panel subscribes)')
+    const controlApi = remoteFirst(remoteAccess, knowledgeFirst(settings.controlToken, knowledge, scribe, browsersFirst(settings.controlToken, browserAccess?.access, browserObserverFirst(settings.controlToken, browserObserver, portalsFirst(settings.controlToken, portals, rpcFirst(settings.controlToken, devices, sessionShareFirst(sessionShare, qaAndAdmin)))))))
     const listen = options.listen ?? listenControlPlane
     serving = listen({
       handler: remoteGuard(remoteAccess, serveHandler(
         composed.router,
-        withKnowledgeExplorer(withPortalLaunch(webPushWorkerFor(webPush, startWebchat(
+        withOwnerOperator(browserAccess?.access, settings.controlToken, controlApi, withKnowledgeExplorer(withPortalLaunch(webPushWorkerFor(webPush, startWebchat(
           options,
           settings,
           secretValues,
@@ -1608,9 +1610,9 @@ async function startComposed(
             })),
           }),
           browserAccess,
-        )), portals, browserAccess?.access, settings.controlToken), knowledge, scribe, browserAccess?.access, settings.controlToken),
+        )), portals, browserAccess?.access, settings.controlToken), knowledge, scribe, browserAccess?.access, settings.controlToken)),
         devices,
-        remoteFirst(remoteAccess, knowledgeFirst(settings.controlToken, knowledge, scribe, browsersFirst(settings.controlToken, browserAccess?.access, browserObserverFirst(settings.controlToken, browserObserver, portalsFirst(settings.controlToken, portals, rpcFirst(settings.controlToken, devices, sessionShareFirst(sessionShare, qaAndAdmin))))))),
+        controlApi,
         a2a.token === undefined
           ? undefined
           : a2aRoute({

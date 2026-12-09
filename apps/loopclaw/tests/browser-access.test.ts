@@ -79,8 +79,8 @@ function browser(base: string) {
     const response = await fetch(`${base}${path}`, {
       ...init,
       headers: {
-        ...(init.headers as Record<string, string> | undefined),
         'sec-fetch-site': 'same-origin',
+        ...(init.headers as Record<string, string> | undefined),
         ...(jar.size === 0 ? {} : { cookie: [...jar].map(([k, v]) => `${k}=${v}`).join('; ') }),
       },
     })
@@ -388,5 +388,81 @@ describe('loopclaw open on a started LoopClaw', () => {
 
     expect(code).not.toBe(0)
     expect(h.stderr()).toMatch(/cannot reach the instance.*loopclaw start/s)
+  })
+})
+
+/** A browser signed in through a `loopclaw open` link, as an owner who ran it. */
+async function signedInBrowser(port: number, base: string): Promise<ReturnType<typeof browser>> {
+  const { out } = await openCli(port, '--no-browser')
+  const page = browser(base)
+  const signedIn = await page('/webchat/access/link', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ticket: ticketIn(out) }) })
+  expect(signedIn.status).toBe(200)
+  return page
+}
+
+const rpcCall = (method: string) => ({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ method }) })
+
+/**
+ * The operator pages for an owner's browser session (getloopscale/loopzero#55): on 2026-12-09 each
+ * of the 14 pages asked for the control token on top of the one the chat had used. A browser that
+ * holds an owner's session reaches the admin RPC and the browsers route under `/webchat/operator/`;
+ * the control token stays on the server.
+ */
+describe('the operator routes for an owner browser session', () => {
+  it('answers an admin RPC call from a signed-in browser', async () => {
+    const { app, base } = await start({ LOOPCLAW_ADMIN_RPC: 'on' })
+    const page = await signedInBrowser(app.address().port, base)
+
+    const answered = await page('/webchat/operator/rpc', rpcCall('status'))
+
+    expect(answered.status).toBe(200)
+    expect(await answered.json()).toMatchObject({ ok: true })
+  })
+
+  it('lists the browsers for a signed-in browser', async () => {
+    const { app, base } = await start({ LOOPCLAW_ADMIN_RPC: 'on' })
+    const page = await signedInBrowser(app.address().port, base)
+
+    const listed = await page('/webchat/operator/browsers')
+
+    expect(listed.status).toBe(200)
+    expect(((await listed.json()) as { sessions: unknown[] }).sessions).toHaveLength(1)
+  })
+
+  it('refuses a browser with no session', async () => {
+    const { base } = await start({ LOOPCLAW_ADMIN_RPC: 'on' })
+
+    const refused = await browser(base)('/webchat/operator/rpc', rpcCall('status'))
+
+    expect(refused.status).toBe(401)
+  })
+
+  it('refuses the WebChat token, which opens the chat only', async () => {
+    const { base } = await start({ LOOPCLAW_ADMIN_RPC: 'on' })
+
+    const refused = await fetch(`${base}/webchat/operator/rpc`, {
+      ...rpcCall('status'),
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${WEBCHAT_TOKEN}` },
+    })
+
+    expect(refused.status).toBe(401)
+  })
+
+  it('refuses a call another site makes with the owner cookie', async () => {
+    const { app, base } = await start({ LOOPCLAW_ADMIN_RPC: 'on' })
+    const page = await signedInBrowser(app.address().port, base)
+
+    const refused = await page('/webchat/operator/rpc', { ...rpcCall('status'), headers: { 'content-type': 'application/json', 'sec-fetch-site': 'cross-site' } })
+
+    expect(refused.status).toBe(401)
+  })
+
+  it('says the admin RPC is off when it is', async () => {
+    const { app, base } = await start({})
+    const page = await signedInBrowser(app.address().port, base)
+
+    const off = await page('/webchat/operator/rpc', rpcCall('status'))
+
+    expect(off.status).toBe(404)
   })
 })

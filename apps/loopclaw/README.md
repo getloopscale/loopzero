@@ -1137,12 +1137,18 @@ your own `telegram:<id>` in `LOOPCLAW_OWNERS`: only owners are signed in.
 The WebChat menu has an Operator section with the pages OpenClaw's Control UI gives an operator:
 an overview with a manual method call, channel status, agents, automations, stored sessions, usage,
 standing shell approvals, devices and browsers, notifications, a live log tail, the configuration,
-models, skills and tools, and the update and memory state. Start LoopClaw with
-`LOOPCLAW_CONTROL_TOKEN` and `LOOPCLAW_ADMIN_RPC=on`, open `/webchat`, pick a page and enter the
-control token. The page keeps that token in the tab's `sessionStorage` and sends it only in the
-`Authorization: Bearer` header to `POST /api/v1/admin/rpc` and `/control/browsers`, the same routes
-and the same check the CLI uses. A paired browser or a Telegram Mini App session does not open these
-pages; they need the control token too.
+models, skills and tools, and the update and memory state. They need `LOOPCLAW_CONTROL_TOKEN` and
+`LOOPCLAW_ADMIN_RPC=on`; `loopclaw onboard` asks whether to turn them on (`--operator-pages` with
+`--yes`).
+
+A browser signed in as the owner opens them with no token: one signed in by `loopclaw open`, paired
+by code, or a Telegram Mini App of an owner. Its session cookie reaches the admin RPC and the
+browsers route under `/webchat/operator/`, and LoopClaw makes the call with the control token, which
+never reaches the browser. A call another site makes with that cookie is refused. A tab signed in
+with the WebChat token asks for the control token instead, since the WebChat token may be handed to
+someone only to chat: the page keeps the control token in the tab's `sessionStorage` and sends it
+only in the `Authorization: Bearer` header to `POST /api/v1/admin/rpc` and `/control/browsers`, the
+same routes and the same check the CLI uses.
 
 What each page can change:
 

@@ -6,6 +6,7 @@ import { Failure, formatDuration, LIVE_MS, Loaded, LOGS_MS, Notice, type PagePro
 import {
   callBrowsers,
   callOperator,
+  type OperatorCredential,
   type OperatorResult,
   useOperatorRead,
 } from './operator-rpc.js'
@@ -116,7 +117,7 @@ function OverviewPage({ token, onRefused }: PageProps) {
 }
 
 /** OpenClaw's Debug page call: pick a method, give its params as JSON, read the answer. */
-function ManualCall({ token, methods }: { readonly token: string; readonly methods: readonly string[] }) {
+function ManualCall({ token, methods }: { readonly token: OperatorCredential; readonly methods: readonly string[] }) {
   const { t } = useI18n()
   const [method, setMethod] = useState(methods[0] ?? '')
   const [params, setParams] = useState('')
@@ -169,7 +170,7 @@ function ManualCall({ token, methods }: { readonly token: string; readonly metho
 }
 
 /** The latest login QR of a channel that pairs by scanning one, read again while the page is open (`channels.login.code`). */
-function LoginCode({ token, channel }: { readonly token: string; readonly channel: string }) {
+function LoginCode({ token, channel }: { readonly token: OperatorCredential; readonly channel: string }) {
   const { t } = useI18n()
   const read = useOperatorRead(
     useCallback(() => callOperator<{ code: { text: string; issuedAt: number } | null }>(token, 'channels.login.code', { channel }), [token, channel]),
@@ -526,7 +527,7 @@ function SessionRow({
 }: {
   readonly session: StoredSession
   readonly levels: readonly string[]
-  readonly token: string
+  readonly token: OperatorCredential
   readonly onDone: (result: OperatorResult<unknown>, text: string) => void
 }) {
   const { t } = useI18n()

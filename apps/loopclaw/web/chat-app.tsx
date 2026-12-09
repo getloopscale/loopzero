@@ -41,7 +41,7 @@ import { readLocale, writeLocale } from './locale-store.js'
 import { WEBCHAT_MESSAGES } from './messages.js'
 import { type Overview, useOverview } from './overview.js'
 import { isOperatorView, OperatorGate, OperatorPage, type OperatorView } from './operator-pages.js'
-import { readOperatorToken, writeOperatorToken } from './operator-rpc.js'
+import { OWNER_SESSION, readOperatorToken, writeOperatorToken } from './operator-rpc.js'
 import { Dot, PageHeader, Quiet, Row, Rows, Stats, Surface } from './surface.js'
 import { useTheme } from './theme.js'
 import { readToken, writeToken } from './token-store.js'
@@ -1069,7 +1069,12 @@ function Shell({ token }: { readonly token: string | undefined }) {
     writeOperatorToken(value)
     setOperatorToken(value)
   }
+  // A browser holding an owner's session reaches the operator pages with it, no token typed (#55);
+  // the gate comes back only when the instance refused that session or a typed token.
+  const [sessionRefused, setSessionRefused] = useState(false)
+  const operatorCredential = operatorToken ?? (token === undefined && !sessionRefused ? OWNER_SESSION : undefined)
   const forgetOperatorToken = useCallback(() => {
+    if (readOperatorToken() === undefined) setSessionRefused(true)
     writeOperatorToken(undefined)
     setOperatorToken(undefined)
   }, [])
@@ -1142,10 +1147,10 @@ function Shell({ token }: { readonly token: string | undefined }) {
           onMenu={() => setMenu(true)}
         />
         {isOperatorView(view) ? (
-          operatorToken === undefined ? (
+          operatorCredential === undefined ? (
             <OperatorGate onToken={keepOperatorToken} />
           ) : (
-            <OperatorPage view={view} token={operatorToken} onRefused={forgetOperatorToken} />
+            <OperatorPage view={view} token={operatorCredential} onRefused={forgetOperatorToken} />
           )
         ) : view === 'channels' && overview !== undefined ? (
           <ChannelsPage overview={overview} />

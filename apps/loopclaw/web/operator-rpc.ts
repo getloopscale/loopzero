@@ -3,11 +3,27 @@ import { useCallback, useEffect, useState } from 'react'
 /**
  * How the operator pages reach the instance: the admin RPC endpoint and the browser-access admin
  * route, both behind the control token (`LOOPCLAW_CONTROL_TOKEN`). `src/control-plane/` spells the
- * same paths for the server, tied by a test. A browser session cookie never opens either route, so
- * a paired browser or a Telegram Mini App still needs the token here.
+ * same paths for the server, tied by a test. A browser that holds an owner's session (paired, signed
+ * in by `loopclaw open`, or a Telegram Mini App) reaches both under `/webchat/operator/` with its
+ * cookie instead, and the server adds the token (`src/webchat/owner-operator.ts`, #55).
  */
 export const OPERATOR_RPC = '/api/v1/admin/rpc'
 export const OPERATOR_BROWSERS = '/control/browsers'
+export const OWNER_OPERATOR_RPC = '/webchat/operator/rpc'
+export const OWNER_OPERATOR_BROWSERS = '/webchat/operator/browsers'
+
+/** The owner's browser session, standing in for the control token. */
+export const OWNER_SESSION: unique symbol = Symbol('the owner browser session')
+
+/** What an operator call is made with: the control token the owner typed, or the owner's browser session. */
+export type OperatorCredential = string | typeof OWNER_SESSION
+
+/** The path to call and the headers that authorize it, for `credential`. */
+function reach(credential: OperatorCredential, tokenPath: string, sessionPath: string): { path: string; headers: Record<string, string> } {
+  return credential === OWNER_SESSION
+    ? { path: sessionPath, headers: {} }
+    : { path: tokenPath, headers: { authorization: `Bearer ${credential}` } }
+}
 /** The Web Push service worker the instance serves (`src/control-plane/web-push.ts` spells it, tied by a test). */
 export const PUSH_WORKER = '/webchat/push-worker.js'
 /** `/webchat` itself, which the worker's `Service-Worker-Allowed` header permits. */
@@ -65,11 +81,12 @@ async function failure(response: Response): Promise<OperatorResult<never>> {
   return { ok: false, kind: 'refused', message: errorMessage(response, body) }
 }
 
-/** Call one admin RPC method with the control token. */
-export async function callOperator<T>(token: string, method: string, params?: unknown): Promise<OperatorResult<T>> {
-  const response = await fetch(OPERATOR_RPC, {
+/** Call one admin RPC method with the control token or the owner's session. */
+export async function callOperator<T>(token: OperatorCredential, method: string, params?: unknown): Promise<OperatorResult<T>> {
+  const { path, headers } = reach(token, OPERATOR_RPC, OWNER_OPERATOR_RPC)
+  const response = await fetch(path, {
     method: 'POST',
-    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    headers: { ...headers, 'content-type': 'application/json' },
     body: JSON.stringify(params === undefined ? { method } : { method, params }),
   })
   if (!response.ok) return failure(response)
@@ -79,13 +96,14 @@ export async function callOperator<T>(token: string, method: string, params?: un
 
 /** Call the browser-access admin route (`GET`, `POST .../approve`, `DELETE .../<id>`) with the control token. */
 export async function callBrowsers<T>(
-  token: string,
+  token: OperatorCredential,
   request: { readonly method: 'GET' | 'POST' | 'DELETE'; readonly suffix?: string; readonly body?: unknown },
 ): Promise<OperatorResult<T>> {
-  const response = await fetch(`${OPERATOR_BROWSERS}${request.suffix ?? ''}`, {
+  const { path, headers } = reach(token, OPERATOR_BROWSERS, OWNER_OPERATOR_BROWSERS)
+  const response = await fetch(`${path}${request.suffix ?? ''}`, {
     method: request.method,
     headers: {
-      authorization: `Bearer ${token}`,
+      ...headers,
       ...(request.body === undefined ? {} : { 'content-type': 'application/json' }),
     },
     ...(request.body === undefined ? {} : { body: JSON.stringify(request.body) }),
