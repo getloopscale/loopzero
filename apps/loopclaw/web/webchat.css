@@ -732,6 +732,39 @@ textarea {
   color: var(--muted-foreground);
 }
 
+/* A failed turn, under the message that asked for it. */
+.claw-turn-error {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 0 34px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--destructive) 45%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--destructive) 8%, transparent);
+  font-size: 13.5px;
+}
+
+.claw-turn-error p {
+  margin: 0;
+}
+
+.claw-turn-error-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.claw-turn-error-detail {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.claw-turn-error-hint {
+  color: var(--muted-foreground);
+}
+
 .webchat-composer {
   flex: none;
   width: 100%;

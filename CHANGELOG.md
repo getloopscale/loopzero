@@ -6,8 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `loopzero-agents`: a failed turn rejects in the client with `AgentTurnError`, whose `code` is the one the server sent, so an app can tell an invalid key from an empty balance while the error text stays masked. (#48)
+
 ### Fixed
 
+- `loopclaw`: a turn that fails at the model provider shows in the WebChat thread, saying what to fix for a refused key, an empty balance, a rate limit, an unavailable model or a conversation that is too long, and pointing to the server log otherwise. It used to leave the owner's message alone on screen. (#48)
 - `loopzero-agents`, `loopclaw`: the client and the LoopClaw WebChat work on a page that is not a secure context, such as plain HTTP from a LAN or container address. Both drew ids from `crypto.randomUUID`, which browsers leave out there, and the WebChat went blank after the token; `randomId()` from `loopzero-agents/client` falls back to `crypto.getRandomValues`. (#50)
 - `loopclaw`: `--help` or `-h` after any command prints that command's usage and exits 0; `loopclaw onboard --help` used to fail with `Unknown option '--help'` and exit 2. (#51)
 

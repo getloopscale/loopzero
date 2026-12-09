@@ -13,6 +13,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- A turn that fails at the model provider shows in the WebChat thread. A refused key, an empty balance, a rate limit, an unavailable model and a conversation that is too long each say what to fix; any other failure points to the server log. The provider's own text stays in the log, since it can name a host or a path. It used to leave the owner's message alone on screen. ([#48](https://github.com/getloopscale/loopzero/issues/48))
 - The WebChat works over plain HTTP from a LAN or container address. It drew conversation ids from `crypto.randomUUID`, which browsers leave out of a page that is not a secure context, and went blank after the token. In `loopzero-agents`, the client draws its ids the same way. ([#50](https://github.com/getloopscale/loopzero/issues/50))
 - `--help` or `-h` after any command prints that command's usage and exits 0. `loopclaw onboard --help` used to fail with `Unknown option '--help'` and exit 2. `logout` has its own usage line. ([#51](https://github.com/getloopscale/loopzero/issues/51))
 

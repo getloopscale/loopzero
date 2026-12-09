@@ -11,7 +11,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-2377 export(s) across 37 entry point(s).
+2379 export(s) across 37 entry point(s).
 
 Measured against `loopzero-sdk@0.4.1`.
 
@@ -1982,6 +1982,7 @@ Measured against `loopzero-sdk@0.4.1`.
 | `agentHandle` | value |
 | `agentRequestHeaders` | value |
 | `AgentStreamInterruptedError` | value |
+| `AgentTurnError` | value |
 | `ApprovalAbortedError` | value |
 | `asGoalLoopAgent` | value |
 | `ChannelTransport` | value |
@@ -1992,6 +1993,7 @@ Measured against `loopzero-sdk@0.4.1`.
 | `HttpTransport` | value |
 | `InProcessTransport` | value |
 | `isAgentHandle` | value |
+| `randomId` | value |
 | `responseToChunkStream` | value |
 | `AgentClientOptions` | type |
 | `AgentClientState` | type |

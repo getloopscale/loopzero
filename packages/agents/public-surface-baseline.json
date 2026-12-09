@@ -20345,6 +20345,14 @@
             "dist/agent-handle-<hash>.d.ts#ApprovalDecision": "interface ApprovalDecision {\n    approved: boolean;\n    reason?: string;\n    payload?: unknown;\n}"
           }
         },
+        "AgentTurnError": {
+          "tier": "stable",
+          "declaration": "declare class AgentTurnError extends LoopZeroAgentError {\n    readonly name = \"AgentTurnError\";\n    constructor(message: string, code: string, options?: {\n        readonly cause?: unknown;\n    });\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "ApprovalAbortedError": {
           "tier": "stable",
           "declaration": "declare class ApprovalAbortedError extends LoopZeroAgentError {\n    readonly approvalId: string;\n    readonly name = \"ApprovalAbortedError\";\n    constructor(approvalId: string, reason: string);\n}",

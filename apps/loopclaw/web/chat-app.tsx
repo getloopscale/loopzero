@@ -588,7 +588,7 @@ function Chat({
   readonly onThread: (thread: ThreadMessage[]) => void
 }) {
   const { t } = useI18n()
-  const { thread, send, status, abort } = useAgent(WEBCHAT_API, {
+  const { thread, send, status, abort, error } = useAgent(WEBCHAT_API, {
     ...webchatAgentOptions(token),
     ...(initialThread === undefined ? {} : { initialThread }),
   })
@@ -669,6 +669,7 @@ function Chat({
               </div>
             </div>
           ))}
+          {error === undefined || streaming ? null : <TurnError error={error} />}
           {waiting ? (
             <p className="claw-live" role="status">
               <Dot tone="success" live />
@@ -680,6 +681,39 @@ function Chat({
       </ChatThread>
       <footer className="webchat-composer">{composer}</footer>
     </main>
+  )
+}
+
+/** The hint for each code a failed turn can carry (`src/webchat/create-run.ts`). */
+const TURN_ERROR_HINTS: Readonly<Record<string, string>> = {
+  provider_auth_failed: 'error.hint.key',
+  provider_quota_exceeded: 'error.hint.credit',
+  provider_rate_limited: 'error.hint.rate',
+  provider_model_unavailable: 'error.hint.model',
+  provider_context_too_long: 'error.hint.context',
+}
+
+/** What to tell the owner about a failed turn: the fix its code names, or where its details are. */
+export function turnErrorHint(error: Error): string {
+  const code = (error as { code?: unknown }).code
+  return (typeof code === 'string' ? TURN_ERROR_HINTS[code] : undefined) ?? 'error.hint.log'
+}
+
+/**
+ * A turn that failed, in the thread where the owner is looking (getloopscale/loopzero#48). The
+ * server masks the provider's text, which can name a host or a path, and sends a code; the code says
+ * what to fix, or the page points to the server log. The next message clears it.
+ */
+function TurnError({ error }: { readonly error: Error }) {
+  const { t } = useI18n()
+  return (
+    <div className="claw-turn-error" role="alert">
+      <p className="claw-turn-error-title">
+        <Dot tone="destructive" />
+        {t('error.title')}
+      </p>
+      <p className="claw-turn-error-hint">{t(turnErrorHint(error))}</p>
+    </div>
   )
 }
 
