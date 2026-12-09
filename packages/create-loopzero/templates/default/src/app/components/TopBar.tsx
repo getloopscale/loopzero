@@ -1,4 +1,4 @@
-import { Button } from '@getloopscale/ui'
+import { Button } from 'loopzero-ui'
 import { PanelLeft, SquarePen } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router'
 

@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [create-loopzero 0.3.0, loopzero 0.7.1] - 2026-12-09
+
+`loopzero` 0.7.0 and `create-loopzero` 0.2.2 were versioned but never published. Their changes, listed in the next section, reach npm in `loopzero` 0.7.1 and `create-loopzero` 0.3.0, released together with `loopzero-agents` 0.4.0.
+
+### Changed
+
+- `create-loopzero`: a new project no longer depends on `@getloopscale/ui`. The template imports `Button` from `loopzero-ui`, which ships the generic primitives from 0.3, and pins `loopzero-ui` `^0.3.0` on the web and desktop surfaces.
+- `loopzero`: the optional `loopzero-ui` peer accepts 0.3, so an app on that release installs without ERESOLVE.
+
 ## [loopzero-agents 0.4.0, create-loopzero 0.2.2, loopzero 0.7.0] - 2026-12-09
 
 ### Added

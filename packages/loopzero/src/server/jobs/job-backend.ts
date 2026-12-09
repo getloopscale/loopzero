@@ -72,7 +72,7 @@ export interface JobSettle {
 }
 
 /** `JobSettle.maxSeconds` when it is left out, as a multiple of `seconds`. */
-export const SETTLE_MAX_FACTOR = 4
+const SETTLE_MAX_FACTOR = 4
 
 /** `settle` with its default filled in, after checking it. */
 export interface SettleWindow {

@@ -1,6 +1,6 @@
 {
   "name": "create-loopzero",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "type": "module",
   "description": "Scaffold a new LoopZero project",
   "repository": {
@@ -44,5 +44,9 @@
     "scaffold",
     "new",
     "project"
-  ]
+  ],
+  "devDependencies": {
+    "@types/semver": "7.8.0",
+    "semver": "7.8.6"
+  }
 }

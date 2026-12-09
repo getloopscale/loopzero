@@ -1,17 +1,19 @@
 /**
- * Regression guard — the default template's EXTERNAL dep pins (`loopzero-sdk`, `@getloopscale/ui`) must stay
- * compatible with what the pinned `loopzero` / `loopzero-ui` require.
+ * Regression guard: the default template's EXTERNAL dep pins (`loopzero-sdk`, `loopzero-ui`) must stay
+ * compatible with what the pinned `loopzero` requires.
  * only tracks WORKSPACE packages (loopzero / loopzero-agents / create-loopzero), so these npm-external pins
  * have NO auto-sync and silently drifted:
  *  - `loopzero-sdk` was left at a stale `^2.25.0` while `loopzero@0.43.0` peers `loopzero-sdk ^4.0.1` — every
  *    scaffolded surface (web/tui/desktop) then installed an incompatible SDK 2.x.
- *  - `@getloopscale/ui` was `^0.14.0` while `loopzero-ui@1.x` peers `@getloopscale/ui >=0.22.0` — a peer conflict.
+ *  - `@getloopscale/ui` was `^0.14.0` while `loopzero-ui@1.x` peers `@getloopscale/ui >=0.22.0`, a peer conflict.
+ *    Since `loopzero-ui` 0.3 ships the primitives itself, the template no longer depends on the kit.
  * This test is their guard: a future `loopzero` major that moves the SDK line must bump this pin too.
  */
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { gte, minVersion, satisfies } from 'semver'
 import { describe, expect, it } from 'vitest'
 
 const TEMPLATE = join(
@@ -62,26 +64,27 @@ describe('default template external dep pins (regression guard)', () => {
     ).toBeGreaterThanOrEqual(floor(peer))
   })
 
-  it('pins a @getloopscale/ui range that the installed loopzero-ui peer range accepts', () => {
-    // The floor is read from the loopzero-ui this repository installs. It was a number written in
-    // this file, and it stayed at 22 while the peer moved to `>=0.37.1 <1`: a new project then
-    // failed `npm install` with ERESOLVE, because no version satisfies `^0.26.0` and the peer.
+  it('pins a loopzero-ui range that loopzero accepts as a peer', () => {
+    // The template's components import `Button` from `loopzero-ui`, which ships it from 0.3. A
+    // pin the framework's optional peer refuses fails `npm install` with ERESOLVE in a new project.
     const here = dirname(fileURLToPath(import.meta.url))
-    const ui = JSON.parse(
-      readFileSync(join(here, '../../../loopzero/node_modules/loopzero-ui/package.json'), 'utf8'),
+    const loopzero = JSON.parse(
+      readFileSync(join(here, '../../../loopzero/package.json'), 'utf8'),
     ) as { peerDependencies: Record<string, string> }
-    const peer = ui.peerDependencies['@getloopscale/ui'] ?? ''
-    const peerFloor = /^>=0\.(\d+)\.\d+ <1$/.exec(peer)
-    if (peerFloor === null) throw new Error(`unexpected loopzero-ui peer range "${peer}"`)
+    const peer = loopzero.peerDependencies['loopzero-ui'] ?? ''
+    const pin = deps['loopzero-ui'] ?? ''
+    const floor = minVersion(pin)
 
-    const pin = deps['@getloopscale/ui'] ?? ''
-    const caret = /^\^0\.(\d+)\.\d+$/.exec(pin)
-    expect(caret, `@getloopscale/ui pin "${pin}" must be a caret on 0.x`).not.toBeNull()
-    // `^0.A.B` admits only 0.A.x, so it meets `>=0.X.Y <1` when A is at least X.
+    expect(floor, `loopzero-ui pin "${pin}"`).not.toBeNull()
+    expect(gte(floor!, '0.3.0'), `loopzero-ui pin "${pin}" predates the primitives`).toBe(true)
     expect(
-      Number(caret?.[1]),
-      `the template pins @getloopscale/ui "${pin}", which loopzero-ui's peer range "${peer}" refuses`,
-    ).toBeGreaterThanOrEqual(Number(peerFloor[1]))
+      satisfies(floor!, peer),
+      `the template pins loopzero-ui "${pin}", which loopzero's peer range "${peer}" refuses`,
+    ).toBe(true)
+  })
+
+  it('does not depend on @getloopscale/ui', () => {
+    expect(deps).not.toHaveProperty('@getloopscale/ui')
   })
 })
 

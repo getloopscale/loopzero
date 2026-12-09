@@ -1,5 +1,5 @@
 import { ThemeSwitcher } from 'loopzero-ui'
-import { Button } from '@getloopscale/ui'
+import { Button } from 'loopzero-ui'
 import { Link } from 'loopzero/client'
 import { Info, PanelLeftClose, SquarePen, Trash2 } from 'lucide-react'
 import { useNavigate } from 'react-router'
