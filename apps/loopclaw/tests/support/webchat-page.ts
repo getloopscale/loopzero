@@ -19,7 +19,8 @@ export interface MountedWebchat {
   /** Type `message` into the composer and submit it. */
   send(message: string): Promise<void>
   button(label: string): HTMLButtonElement
-  unmount(): Promise<void>
+  /** Unmount the page; `keepStorage` leaves the tab's storage for a page mounted next. */
+  unmount(options?: { readonly keepStorage?: boolean }): Promise<void>
 }
 
 export interface MountOptions {
@@ -84,10 +85,10 @@ export async function mountWebchat(options: MountOptions = {}): Promise<MountedW
     await act(async () => textarea.form!.requestSubmit())
   }
 
-  const unmount = async (): Promise<void> => {
+  const unmount = async ({ keepStorage = false }: { readonly keepStorage?: boolean } = {}): Promise<void> => {
     await act(async () => root?.unmount())
     container.remove()
-    sessionStorage.clear()
+    if (!keepStorage) sessionStorage.clear()
     vi.unstubAllGlobals()
   }
 

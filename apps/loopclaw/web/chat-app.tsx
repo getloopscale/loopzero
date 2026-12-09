@@ -346,7 +346,16 @@ function Sidebar({
   )
 }
 
-/** The language switch, English or Svenska, kept for the tab. */
+/** The page's language on `<html lang>`, so screen readers and translation tools read it right (#58). */
+function DocumentLanguage() {
+  const { locale } = useI18n()
+  useEffect(() => {
+    document.documentElement.lang = locale
+  }, [locale])
+  return null
+}
+
+/** The language switch, each language named in itself, kept for the tab. */
 function LanguageSwitch() {
   const { t, locale, setLocale } = useI18n()
   const choose = (value: string): void => {
@@ -361,6 +370,7 @@ function LanguageSwitch() {
         <span className="claw-hidden">{t('language.label')}</span>
         <select value={locale} onChange={(event) => choose(event.target.value)}>
           <option value="en">English</option>
+          <option value="pt-BR">Português (Brasil)</option>
           <option value="sv">Svenska</option>
         </select>
       </label>
@@ -946,6 +956,7 @@ export function ChatApp() {
   const paired = useCallback(() => setAccess({ kind: 'session' }), [])
   return (
     <I18nProvider locale={readLocale()} catalogues={WEBCHAT_MESSAGES}>
+      <DocumentLanguage />
       {access === 'checking' ? null : access === 'gate' ? (
         <TokenForm onToken={keep} onPaired={paired} />
       ) : (

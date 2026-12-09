@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopclaw`: the WebChat in Brazilian Portuguese, and a first visit opens in the browser's language when the page has it, falling back to English. (#58)
 - `loopzero-agents`: a failed turn rejects in the client with `AgentTurnError`, whose `code` is the one the server sent, so an app can tell an invalid key from an empty balance while the error text stays masked. (#48)
 
 ### Fixed

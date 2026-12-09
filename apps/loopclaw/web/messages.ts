@@ -1,5 +1,7 @@
 import type { Catalogues } from 'loopzero-ui'
 
+import { PT_BR } from './messages-pt-br.js'
+
 /**
  * The page's own labels, beside the kit's (`settings.label`, `language.label`). English is the
  * source; a key missing from another language falls back to it.
@@ -687,4 +689,5 @@ export const WEBCHAT_MESSAGES: Catalogues = {
     'operator.dreaming.diary': 'Drömdagbok',
     'operator.dreaming.noDiary': 'Dagboken är tom.',
   },
+  'pt-BR': PT_BR,
 }

@@ -11,6 +11,10 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- The WebChat in Brazilian Portuguese (`Português (Brasil)` in the language switch). With no choice made in the tab, the page opens in the first of the browser's languages it has, matching `pt-PT` to Brazilian Portuguese and `sv-SE` to Swedish, and falls back to English; `<html lang>` follows the choice. ([#58](https://github.com/getloopscale/loopzero/issues/58))
+
 ### Fixed
 
 - A model, key or thinking level changed in the configuration file reaches the chats already open, on every surface, on their next turn; a turn in flight finishes on the agent it started with. Until now only new conversations got it, and an open one kept the old key until a restart. ([#49](https://github.com/getloopscale/loopzero/issues/49))
