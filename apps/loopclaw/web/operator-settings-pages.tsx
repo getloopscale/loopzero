@@ -2,7 +2,7 @@ import { useI18n } from 'loopzero-ui'
 import { useCallback, useState } from 'react'
 
 import { Loaded, Notice, type PageProps, when } from './operator-kit.js'
-import { callOperator, useOperatorRead } from './operator-rpc.js'
+import { callOperator, useOperatorRead, type OperatorCredential } from './operator-rpc.js'
 import { Dot, PageHeader, Quiet, Row, Rows, Stats, Surface } from './surface.js'
 
 /**
@@ -27,7 +27,7 @@ interface ConfigRead {
 }
 
 /** One setting: its value (never a secret's), when it applies, and an edit for a live one. */
-function SettingRow({ entry, token, onSaved }: { readonly entry: ConfigEntry; readonly token: string; readonly onSaved: (text: string) => void }) {
+function SettingRow({ entry, token, onSaved }: { readonly entry: ConfigEntry; readonly token: OperatorCredential; readonly onSaved: (text: string) => void }) {
   const { t } = useI18n()
   const [draft, setDraft] = useState(entry.value ?? '')
   const editable = entry.applies === 'live' && !entry.secret
@@ -64,7 +64,7 @@ function SettingRow({ entry, token, onSaved }: { readonly entry: ConfigEntry; re
 }
 
 /** The settings a group holds, each in its own row. */
-export function SettingRows({ entries, token, onSaved }: { readonly entries: readonly ConfigEntry[]; readonly token: string; readonly onSaved: (text: string) => void }) {
+export function SettingRows({ entries, token, onSaved }: { readonly entries: readonly ConfigEntry[]; readonly token: OperatorCredential; readonly onSaved: (text: string) => void }) {
   return (
     <Rows>
       {entries.map((entry) => (
@@ -215,7 +215,7 @@ function ExtensionList({
   readonly kind: ExtensionKind
   readonly items: readonly Extension[]
   readonly empty: string
-  readonly token: string
+  readonly token: OperatorCredential
   readonly onSwitched: (text: string) => void
 }) {
   const { t } = useI18n()

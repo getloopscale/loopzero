@@ -1,5 +1,7 @@
-import { parseWireStream, readMessageStream } from 'loopzero-presenter/wire'
+import { parseWireStream, readMessageStream, WIRE_ERROR_CODE_PART } from 'loopzero-presenter/wire'
 import type { WireChunk, WireMessage } from 'loopzero-presenter/wire'
+
+import { AgentTurnError } from '../client/agent-turn-error.js'
 
 type UIMessage = WireMessage
 type UIMessageChunk = WireChunk
@@ -138,24 +140,42 @@ export async function consumeChunkStream(
 ): Promise<ChunkStreamOutcome> {
   let chunksReceived = 0
   let terminated = false
+  // getloopscale/loopzero#48 — the server sends a failed turn's code in a data part just before the
+  // masked `error` chunk. The reader drops data parts it has no use for, so the code is taken here.
+  let errorCode: string | undefined
   const watched = stream.pipeThrough(
     new TransformStream<UIMessageChunk, UIMessageChunk>({
       transform(chunk, controller) {
         chunksReceived += 1
         if (chunk.type === 'finish') terminated = true
+        if (chunk.type === WIRE_ERROR_CODE_PART) errorCode = codeOf(chunk)
         controller.enqueue(chunk)
       },
     }),
   )
   let lastYield = performance.now()
-  for await (const message of readMessageStream(watched)) {
-    onMessage(message)
-    if (performance.now() - lastYield >= YIELD_EVERY_MS) {
-      await yieldToEventLoop()
-      lastYield = performance.now()
+  try {
+    for await (const message of readMessageStream(watched)) {
+      onMessage(message)
+      if (performance.now() - lastYield >= YIELD_EVERY_MS) {
+        await yieldToEventLoop()
+        lastYield = performance.now()
+      }
     }
+  } catch (error) {
+    if (errorCode === undefined) throw error
+    const message = error instanceof Error ? error.message : String(error)
+    throw new AgentTurnError(message, errorCode, { cause: error })
   }
   return { terminated, chunksReceived }
+}
+
+/** The `code` of a `data-error-code` part, when it has a string one. */
+function codeOf(chunk: UIMessageChunk): string | undefined {
+  const data = (chunk as { data?: unknown }).data
+  if (typeof data !== 'object' || data === null) return undefined
+  const code = (data as { code?: unknown }).code
+  return typeof code === 'string' && code !== '' ? code : undefined
 }
 
 /**

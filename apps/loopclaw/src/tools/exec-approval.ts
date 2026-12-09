@@ -19,7 +19,11 @@ export interface ExecApprovalStore {
   /** True only for a command spelled exactly as one the person saved. */
   has(command: string): boolean
   /** The saved commands, as the operator console lists them, oldest first. */
-  list(): readonly { readonly command: string; readonly grantedAt: string; readonly expiresAt?: number }[]
+  list(): readonly {
+    readonly command: string
+    readonly grantedAt: string
+    readonly expiresAt?: number
+  }[]
   /** Drop the saved approval of `command`; false when none was saved. */
   revoke(command: string): boolean
 }
@@ -30,7 +34,10 @@ export interface ExecApprovalStore {
  */
 const encodeCommand = (command: string): string => encodeURIComponent(command)
 /** The command of a receipt's query; a receipt written before the framework ledger carries it plain. */
-export function commandOfReceipt(record: { readonly query?: { readonly command: string }; readonly command?: string }): string {
+export function commandOfReceipt(record: {
+  readonly query?: { readonly command: string }
+  readonly command?: string
+}): string {
   if (record.query === undefined) return record.command ?? ''
   try {
     return decodeURIComponent(record.query.command)
@@ -49,7 +56,9 @@ export function createExecApprovalStore(dir: string): ExecApprovalStore {
   const permissions = new PermissionStore({ home: dir })
   permissions.list()
   if (permissions.lastReadError !== undefined) {
-    throw new Error(`${permissions.path} cannot be read: ${describeError(permissions.lastReadError)}; fix or remove it`)
+    throw new Error(
+      `${permissions.path} cannot be read: ${describeError(permissions.lastReadError)}; fix or remove it`,
+    )
   }
   const has = (command: string): boolean =>
     permissions.isGranted({ tool: APPROVAL_TOOL, scope: dir, command: encodeCommand(command) })
@@ -107,6 +116,18 @@ export interface ExecDecision {
   readonly by?: string
 }
 
+/** The framework's reason when no asker is wired: `/control`, whose turns have no chat to ask in. */
+const NOBODY = 'nobody can approve it'
+
+/**
+ * What a refusal with no approver says (getloopscale/loopzero#54): the ways to make approval
+ * possible, so the agent can relay them instead of guessing at a cause.
+ */
+function withHowToApprove(reason: string): string {
+  if (!reason.endsWith(NOBODY)) return reason
+  return `${reason}. Ask from where an owner can answer: an owner's direct chat on a channel (reply /approve), or the WebChat signed in as the owner with loopclaw open. Or set LOOPCLAW_EXEC_REVIEWER=on to let a model review commands`
+}
+
 /** Words for who decided, as the app has always shown them. */
 const BY: Readonly<Record<string, string>> = { waiver: 'elevated mode', saved: 'saved approval' }
 
@@ -123,25 +144,43 @@ function buildGate(options: ExecApprovalOptions) {
       return { tool: APPROVAL_TOOL, scope: store.scope, command: encodeCommand(command) }
     },
     waived: waived === undefined ? undefined : (ctx) => waived({ agentId: ctx.agentId }),
-    reviewer: reviewer === undefined ? undefined : (query) => reviewer(decodeURIComponent(query.command)),
+    reviewer:
+      reviewer === undefined ? undefined : (query) => reviewer(decodeURIComponent(query.command)),
     ask:
       ask === undefined
         ? undefined
         : (query, ctx) => ask(decodeURIComponent(query.command), { agentId: ctx.agentId }),
-    refusal: (_name, reason) => `loopclaw: exec refused: ${reason}`,
+    refusal: (_name, reason) => `loopclaw: exec refused: ${withHowToApprove(reason)}`,
   })
 }
 
 /** Standing approval first, then the reviewer, then the person. Never throws. */
-export function createExecApproval(options: ExecApprovalOptions): (command: string, call?: ExecCall & { readonly name?: string; readonly runId?: string }) => Promise<ExecDecision> {
+export function createExecApproval(
+  options: ExecApprovalOptions,
+): (
+  command: string,
+  call?: ExecCall & { readonly name?: string; readonly runId?: string },
+) => Promise<ExecDecision> {
   const gate = buildGate(options)
   return async (command, call) => {
-    const decision = await gate.decide({ name: call?.name ?? 'shell_exec', args: { command }, agentId: call?.agentId ?? '', runId: call?.runId ?? 'unknown' } as Parameters<typeof gate.decide>[0])
-    return { allowed: decision.allowed, reason: decision.reason, by: BY[decision.by] ?? decision.by }
+    const decision = await gate.decide({
+      name: call?.name ?? 'shell_exec',
+      args: { command },
+      agentId: call?.agentId ?? '',
+      runId: call?.runId ?? 'unknown',
+    } as Parameters<typeof gate.decide>[0])
+    return {
+      allowed: decision.allowed,
+      reason: withHowToApprove(decision.reason),
+      by: BY[decision.by] ?? decision.by,
+    }
   }
 }
 
 /** A `pre_tool_call` plugin that holds every `shell_exec` and `interactive_shell` call to the decision. */
 export function execApprovalPlugin(options: ExecApprovalOptions): GeneralPlugin {
-  return { ...(buildGate(options).plugin as unknown as GeneralPlugin), name: 'loopclaw-exec-approval' }
+  return {
+    ...(buildGate(options).plugin as unknown as GeneralPlugin),
+    name: 'loopclaw-exec-approval',
+  }
 }

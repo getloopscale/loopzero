@@ -8,6 +8,7 @@ import {
   createBrowserAccess,
   createBrowserPairing,
   createMiniAppLaunchTickets,
+  createSignInLinks,
   createTelegramMiniAppSignIn,
   type MiniAppLaunchTickets,
   openBrowserSessionStore,
@@ -82,24 +83,37 @@ function miniAppUrl(env: Env): string | undefined {
   return url.toString()
 }
 
+/** Which surfaces the instance runs with, as browser access depends on them. */
+export interface BrowserAccessSurfaces {
+  /** WebChat is on (`LOOPCLAW_WEBCHAT_TOKEN` or its token file). */
+  readonly webchat: boolean
+  /** A control token is set, so `loopclaw open` can mint a sign-in link on `/control/browsers/link`. */
+  readonly control: boolean
+}
+
 /**
- * Browser access (OC-129, OC-153), or `undefined` while neither `LOOPCLAW_BROWSER_PAIRING=on` nor
- * `LOOPCLAW_TELEGRAM_MINI_APP_URL` is set. Either needs WebChat on (`LOOPCLAW_WEBCHAT_TOKEN`) and a
- * state directory for the session file; the Mini App also needs `LOOPCLAW_TELEGRAM_TOKEN` and at
- * least one `telegram:` owner, the only users it lets in. Read at start, so a bad value refuses it.
+ * Browser access (OC-129, OC-153, getloopscale/loopzero#60). One-use sign-in links (`loopclaw open`)
+ * are on whenever WebChat, a control token and a state directory are, which is what onboard writes.
+ * `LOOPCLAW_BROWSER_PAIRING=on` adds pairing by code and `LOOPCLAW_TELEGRAM_MINI_APP_URL` the Mini
+ * App; either needs WebChat on and a state directory for the session file, and the Mini App also
+ * needs `LOOPCLAW_TELEGRAM_TOKEN` and at least one `telegram:` owner, the only users it lets in.
+ * `undefined` when none of the three is on. Read at start, so a bad value refuses it.
  */
 export function openBrowserAccess(
   env: Env,
   policy: AuthorizationPolicy,
-  webchatOn: boolean,
+  surfaces: BrowserAccessSurfaces,
   /** The city of a client address (`LOOPCLAW_GEOIP_DB`), shown in a pairing browser's label (OC-152). */
   cityOf?: CityLookup,
 ): LoopClawBrowserAccess | undefined {
+  const webchatOn = surfaces.webchat
   const pairingOn = pairingSwitch(env)
   const url = miniAppUrl(env)
-  if (!pairingOn && url === undefined) return undefined
+  const linksOn = webchatOn && surfaces.control && policy.stateDir !== undefined
+  if (!pairingOn && url === undefined && !linksOn) return undefined
   const variable = pairingOn ? 'LOOPCLAW_BROWSER_PAIRING' : 'LOOPCLAW_TELEGRAM_MINI_APP_URL'
   if (!webchatOn) throw new LoopClawConfigError(`${variable} needs WebChat on: set LOOPCLAW_WEBCHAT_TOKEN`, { variable: 'LOOPCLAW_WEBCHAT_TOKEN' })
+  // Unreachable with sign-in links alone, which need the state directory to be on at all.
   if (policy.stateDir === undefined) {
     throw new LoopClawConfigError(`${variable} needs LOOPCLAW_STATE_DIR to keep the browser sessions`, { variable: 'LOOPCLAW_STATE_DIR' })
   }
@@ -144,6 +158,7 @@ export function openBrowserAccess(
     // The Mini App sign-in is rate limited per client address (OC-153).
     clientAddressOf: peerAddress,
     ...(pairing === undefined ? {} : { pairing }),
+    ...(linksOn ? { signInLinks: createSignInLinks({ sessions }) } : {}),
     ...(telegram === undefined
       ? {}
       : {

@@ -13,7 +13,11 @@ export const EXEC_APPROVAL_TIMEOUT_MS = 120_000
 const HOOK_NAME = 'loopclaw-exec-approval-chat'
 /** What `/help` says about the commands this hook answers. */
 export const EXEC_DESCRIPTIONS: readonly Pick<ChatCommand, 'name' | 'usage' | 'description'>[] = [
-  { name: 'approve', usage: '/approve [always], /deny', description: 'answer an exec waiting for approval' },
+  {
+    name: 'approve',
+    usage: '/approve [always], /deny',
+    description: 'answer an exec waiting for approval',
+  },
   {
     name: 'elevated',
     usage: '/elevated on|off',
@@ -34,6 +38,11 @@ export interface ChatExecApprovalOptions {
   readonly timeoutMs?: number
   /** Told while an exec waits for its answer: the owner's browsers get a Web Push notice (OC-153). */
   readonly notices?: Pick<AttentionNotices, 'approvalWaiting'>
+  /**
+   * Asks for a session that has no channel chat to ask in, the owner's WebChat chats (#54); answers
+   * `undefined` for any other session, which the channel chat is asked for.
+   */
+  readonly askElsewhere?: (sessionKey: string, command: string) => Promise<PersonReply> | undefined
 }
 
 export interface ChatExecApproval {
@@ -44,6 +53,8 @@ export interface ChatExecApproval {
   hasPending(event: MessageEvent): boolean
   /** The session's elevated setting. */
   elevated(key: string): boolean
+  /** Set the session's elevated setting, as an owner's `/elevated on|off` does there. */
+  setElevated(key: string, on: boolean): void
 }
 
 function initialElevated(env: ChatExecApprovalOptions['env']): boolean {
@@ -67,17 +78,23 @@ export function createChatExecApproval(options: ChatExecApprovalOptions): ChatEx
     isOwner,
     send,
     timeoutMs,
-    format: (command, ms) => `Run this command?\n${command}\nReply /approve, /approve always or /deny within ${ms / 1000} s.`,
+    format: (command, ms) =>
+      `Run this command?\n${command}\nReply /approve, /approve always or /deny within ${ms / 1000} s.`,
   })
 
   const elevated = (key: string): boolean => settings.get(key) ?? defaultElevated
 
-  const ask = async (command: string, call?: { readonly agentId?: string }): Promise<PersonReply> => {
+  const ask = async (
+    command: string,
+    call?: { readonly agentId?: string },
+  ): Promise<PersonReply> => {
     const key = AGENT_ID.exec(call?.agentId ?? '')?.[1]
     if (key === undefined) return 'deny'
     const settled = options.notices?.approvalWaiting()
     let reply: Awaited<ReturnType<typeof approver.ask>>
     try {
+      const elsewhere = options.askElsewhere?.(key, command)
+      if (elsewhere !== undefined) return await elsewhere
       reply = await approver.ask(key, command)
     } finally {
       settled?.()
@@ -93,14 +110,18 @@ export function createChatExecApproval(options: ChatExecApprovalOptions): ChatEx
     const value = command.arg.trim().toLowerCase()
     if (value === 'on' || value === 'off') settings.set(key, value === 'on')
     else if (value !== '') return { block: true, message: 'Use /elevated on or /elevated off.' }
-    return { block: true, message: `Elevated mode is ${elevated(key) ? 'on' : 'off'} for this session.` }
+    return {
+      block: true,
+      message: `Elevated mode is ${elevated(key) ? 'on' : 'off'} for this session.`,
+    }
   }
 
   return {
     hook: {
       name: HOOK_NAME,
       // The approver sees every event, so it knows each conversation's latest message to ask in.
-      pre_inbound: async (context) => (await approver.hook.pre_inbound?.(context)) ?? decide(context.event),
+      pre_inbound: async (context) =>
+        (await approver.hook.pre_inbound?.(context)) ?? decide(context.event),
     },
     options: {
       ask,
@@ -111,5 +132,8 @@ export function createChatExecApproval(options: ChatExecApprovalOptions): ChatEx
     },
     hasPending: (event) => approver.hasPending(event),
     elevated,
+    setElevated: (key, on) => {
+      settings.set(key, on)
+    },
   }
 }

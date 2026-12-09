@@ -91,3 +91,9 @@ export type { UseAgentStatus } from './client/agent-client.js'
  * (`tests/unit/every-public-type-crosses-the-barrel.test.ts`).
  */
 export type { WireTransport } from 'loopzero-presenter/wire'
+
+// A v4 UUID that also works outside a secure context, where browsers leave `crypto.randomUUID` out.
+export { randomId } from './client/random-id.js'
+
+// A failed turn with the code the server sent, so an app can tell one failure from another.
+export { AgentTurnError } from './client/agent-turn-error.js'

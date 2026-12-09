@@ -186,3 +186,33 @@ export function pacingInstruction(pacing: SchedulePacing, defaultMs: number): st
     `The token is removed before your answer is sent, and it may follow [SILENT] when nothing is worth sending. Without it the next run comes after ${formatScheduleDuration(defaultMs)}.`,
   ].join('\n')
 }
+
+/** The cron shorthand of a job that runs once, at an instant: `@at 2026-12-09T12:00:00Z`. */
+export const AT_PREFIX = '@at '
+
+/** An ISO 8601 instant that names its offset (`Z` or `+hh:mm`), so no host's zone decides it. */
+const INSTANT_START = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/
+const INSTANT_OFFSET = /(?:Z|[+-]\d{2}:\d{2})$/i
+
+/**
+ * The instant (Unix ms) of an `@at <ISO 8601 instant>` shorthand, or `undefined` for anything else.
+ * An `@at` whose instant has no offset, or does not parse, is an {@link IntervalScheduleError}.
+ */
+export function readRunAt(cron: string): number | undefined {
+  const text = cron.trim()
+  if (!text.toLowerCase().startsWith(AT_PREFIX.trim())) return undefined
+  const instant = text.slice(AT_PREFIX.trim().length).trim()
+  const named = INSTANT_START.test(instant) && INSTANT_OFFSET.test(instant)
+  const at = named ? Date.parse(instant) : Number.NaN
+  if (Number.isNaN(at)) {
+    throw new IntervalScheduleError(
+      `${text}: write an ISO 8601 instant with its offset, such as @at 2026-12-09T09:00:00-03:00`,
+    )
+  }
+  return at
+}
+
+/** The shorthand of a job that runs once at `ms`, written in UTC. */
+export function atShorthand(ms: number): string {
+  return `${AT_PREFIX}${new Date(ms).toISOString()}`
+}

@@ -57,6 +57,8 @@ function asConfigError(error: unknown): unknown {
 function requireModelKey(env: BindEnvironment): {
   readonly model: string
   readonly modelKey: string
+  /** `shared`: `LOOPZERO_API_KEY` or `OPENROUTER_API_KEY`, which reach the model through OpenRouter. */
+  readonly origin: string
 } {
   const value = env.LOOPCLAW_MODEL?.trim()
   if (value === undefined || value === '') {
@@ -67,11 +69,19 @@ function requireModelKey(env: BindEnvironment): {
   // A model on a registered custom provider (LOOPCLAW_PROVIDERS) runs on that provider's own key.
   const customProviders = parseCustomProviders(env)
   try {
-    const { apiKey } = resolveRouteCredential({ env, model: value, sharedKeyVariables: SHARED_KEY_VARIABLES, customProviders })
-    return { model: value, modelKey: apiKey }
+    const { apiKey, origin } = resolveRouteCredential({ env, model: value, sharedKeyVariables: SHARED_KEY_VARIABLES, customProviders })
+    return { model: value, modelKey: apiKey, origin }
   } catch (error) {
     throw asConfigError(error)
   }
+}
+
+/**
+ * The model, its key and where the key came from, for `loopclaw doctor` to test the key against the
+ * provider it belongs to (getloopscale/loopzero#59). Throws as `requireModel` does.
+ */
+export function modelCredential(env: BindEnvironment): { readonly model: string; readonly modelKey: string; readonly origin: string } {
+  return requireModelKey(env)
 }
 
 /** The variable holding the extra keys of the model's provider, comma-separated (OC-47). */

@@ -7,6 +7,7 @@ import { describeRecommendedModels, RECOMMENDED_MODELS_CURATED_ON } from 'loopze
 import { parseAuthorizationPolicy } from './authorization/policy.js'
 import { asConfigError, assertWritable, configurationPath, loopclawConfig } from './config-file.js'
 import { LoopClawConfigError } from './control-plane/errors.js'
+import { readAdminRpcSetting } from './control-plane/admin-rpc-route.js'
 import { readControlPlaneSettings, requireModel } from './control-plane/settings.js'
 import { resolveInstance, type LoopClawInstance } from './instance.js'
 import { readSessionSettings } from './sessions/session-settings.js'
@@ -28,6 +29,8 @@ export interface OnboardOptions {
   readonly workspace?: string
   /** `--install-daemon` (OC-133): once the file is written, install and start the login service. */
   readonly installDaemon?: boolean
+  /** `--operator-pages` (#55): turn on the admin RPC the WebChat's operator pages read. With `--yes` they stay off without it. */
+  readonly operatorPages?: boolean
 }
 
 /** A terminal's input: readline needs a stream, the key prompt needs raw mode. */
@@ -56,7 +59,16 @@ function required(value: string | undefined, flag: string): string {
 }
 
 /** The keys onboarding collects, in the order it asks; the generated token is never asked for. */
-const ONBOARD_KEYS = ['LOOPCLAW_MODEL', 'OPENROUTER_API_KEY', 'LOOPCLAW_PORT', 'LOOPCLAW_OWNERS', 'LOOPCLAW_WORKSPACE', 'LOOPCLAW_STATE_DIR', 'LOOPCLAW_CONTROL_TOKEN'] as const
+const ONBOARD_KEYS = [
+  'LOOPCLAW_MODEL',
+  'OPENROUTER_API_KEY',
+  'LOOPCLAW_PORT',
+  'LOOPCLAW_OWNERS',
+  'LOOPCLAW_WORKSPACE',
+  'LOOPCLAW_ADMIN_RPC',
+  'LOOPCLAW_STATE_DIR',
+  'LOOPCLAW_CONTROL_TOKEN',
+] as const
 type OnboardKey = (typeof ONBOARD_KEYS)[number]
 
 /** The model key's variable and the values the flags give (`--yes`), checked before anything is asked. */
@@ -73,6 +85,7 @@ function fromFlags(opts: OnboardOptions, io: OnboardIo, instance: LoopClawInstan
       LOOPCLAW_PORT: required(opts.port, '--port'),
       LOOPCLAW_OWNERS: required(opts.owners, '--owners'),
       LOOPCLAW_WORKSPACE: opts.workspace ?? defaultWorkspace(io, instance),
+      LOOPCLAW_ADMIN_RPC: opts.operatorPages === true ? 'on' : 'off',
     },
   }
 }
@@ -88,6 +101,7 @@ function validate(entries: Readonly<Record<string, string>>, io: OnboardIo, work
   Object.assign(env, resolveInstance(env, { homeDir: io.homeDir }).overrides)
   requireModel(env)
   readControlPlaneSettings(env)
+  readAdminRpcSetting(env)
   parseAuthorizationPolicy(env)
   // The workspace is created only once everything passed, so its absence is not a refusal here.
   readSessionSettings(env, (path) => (path === workspace && !existsSync(path) ? { isDirectory: () => true } : statSync(path)))
@@ -130,6 +144,10 @@ export async function onboard(opts: OnboardOptions, io: OnboardIo): Promise<stri
           LOOPCLAW_PORT: { question: 'Port', default: DEFAULT_PORT },
           LOOPCLAW_OWNERS: { question: 'Owners, as platform:senderId separated by commas' },
           LOOPCLAW_WORKSPACE: { question: 'Workspace directory', default: workspace },
+          LOOPCLAW_ADMIN_RPC: {
+            question: 'Operator pages in the WebChat (usage, sessions, schedules, logs), on or off',
+            default: 'on',
+          },
         },
         validate: (entries) => {
           // The package hides what validation threw; the refusal the start would make is kept and rethrown below.
@@ -150,5 +168,6 @@ export async function onboard(opts: OnboardOptions, io: OnboardIo): Promise<stri
     throw refusal ?? asConfigError(error, path)
   }
   io.stdout.write(`loopclaw: configuration written to ${path}\n`)
+  io.stdout.write('loopclaw: start it with loopclaw start, then sign a browser in to the WebChat with loopclaw open\n')
   return path
 }

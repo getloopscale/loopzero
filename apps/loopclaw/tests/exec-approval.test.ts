@@ -11,23 +11,36 @@ import { controlAgentToolOptions } from '../src/tools/tool-registry.js'
 import { handlerOf as hookOf } from './support/plugin-host.js'
 import { createJsonlLedger } from 'loopzero-agents/auth'
 
-import { createExecApproval, createExecApprovalStore, execApprovalPlugin } from '../src/tools/exec-approval.js'
+import {
+  createExecApproval,
+  createExecApprovalStore,
+  execApprovalPlugin,
+} from '../src/tools/exec-approval.js'
 
 const dir = (): string => mkdtempSync(join(tmpdir(), 'exec-approval-'))
 
 describe('exec approval', () => {
   it('saves the approvals in a file only its owner can read, with concurrent saves intact', async () => {
     const state = dir()
-    const decide = createExecApproval({ store: createExecApprovalStore(state), ask: async () => 'always' })
+    const decide = createExecApproval({
+      store: createExecApprovalStore(state),
+      ask: async () => 'always',
+    })
     await Promise.all(['ls', 'pwd', 'date'].map((command) => decide(command)))
     expect(statSync(join(state, '.loopzero', 'tool-permissions.json')).mode & 0o777).toBe(0o600)
     const reloaded = createExecApprovalStore(state)
-    expect(['ls', 'pwd', 'date'].map((command) => reloaded.has(command))).toEqual([true, true, true])
+    expect(['ls', 'pwd', 'date'].map((command) => reloaded.has(command))).toEqual([
+      true,
+      true,
+      true,
+    ])
   })
 
   it('matches a command exactly, whitespace included', async () => {
     const state = dir()
-    await createExecApproval({ store: createExecApprovalStore(state), ask: async () => 'always' })('echo "a b"')
+    await createExecApproval({ store: createExecApprovalStore(state), ask: async () => 'always' })(
+      'echo "a b"',
+    )
     const store = createExecApprovalStore(state)
     expect(store.has('echo "a b"')).toBe(true)
     expect(store.has('echo "a  b"')).toBe(false)
@@ -42,7 +55,13 @@ describe('exec approval', () => {
   it('records each decision in the framework ledger and refuses when asking fails', async () => {
     const state = dir()
     const ledger = createJsonlLedger(state)
-    const decide = createExecApproval({ store: createExecApprovalStore(state), ledger, ask: async () => { throw new Error('chat down') } })
+    const decide = createExecApproval({
+      store: createExecApprovalStore(state),
+      ledger,
+      ask: async () => {
+        throw new Error('chat down')
+      },
+    })
     expect(await decide('make', { agentId: 'a', runId: 'r1' })).toMatchObject({ allowed: false })
     const [record] = await ledger.read()
     expect(record).toMatchObject({ runId: 'r1', allowed: false, tool: 'shell_exec' })
@@ -50,7 +69,10 @@ describe('exec approval', () => {
 
   it('runs a saved command after a restart without a prompt, and still asks about another', async () => {
     const state = dir()
-    const first = createExecApproval({ store: createExecApprovalStore(state), ask: async () => 'always' })
+    const first = createExecApproval({
+      store: createExecApprovalStore(state),
+      ask: async () => 'always',
+    })
     expect((await first('ls -la')).allowed).toBe(true)
 
     const ask = vi.fn(async () => 'deny' as const)
@@ -63,7 +85,11 @@ describe('exec approval', () => {
 
   it('refuses on a reviewer deny before any prompt', async () => {
     const ask = vi.fn(async () => 'once' as const)
-    const decide = createExecApproval({ store: createExecApprovalStore(dir()), reviewer: async () => 'deny', ask })
+    const decide = createExecApproval({
+      store: createExecApprovalStore(dir()),
+      reviewer: async () => 'deny',
+      ask,
+    })
     expect((await decide('rm -rf /')).allowed).toBe(false)
     expect(ask).not.toHaveBeenCalled()
   })
@@ -83,7 +109,10 @@ describe('exec approval', () => {
 
   it('does not remember a once answer', async () => {
     const state = dir()
-    const decide = createExecApproval({ store: createExecApprovalStore(state), ask: async () => 'once' })
+    const decide = createExecApproval({
+      store: createExecApprovalStore(state),
+      ask: async () => 'once',
+    })
     await decide('make')
     expect(createExecApprovalStore(state).has('make')).toBe(false)
   })
@@ -98,10 +127,14 @@ describe('exec approval plugin', () => {
 
   it('blocks a denied shell_exec and lets an approved one through', async () => {
     const denied = handlerOf({ store: store(), ask: async () => 'deny' })
-    expect(await denied({ name: 'shell_exec', args: { command: 'make' } })).toMatchObject({ block: true })
+    expect(await denied({ name: 'shell_exec', args: { command: 'make' } })).toMatchObject({
+      block: true,
+    })
     const allowed = handlerOf({ store: store(), ask: async () => 'once' })
     expect(await allowed({ name: 'shell_exec', args: { command: 'make' } })).toBeUndefined()
-    expect(await denied({ name: 'interactive_shell', args: { command: 'python3' } })).toMatchObject({ block: true })
+    expect(await denied({ name: 'interactive_shell', args: { command: 'python3' } })).toMatchObject(
+      { block: true },
+    )
   })
 
   it('ignores other tools and blocks a missing command', async () => {
@@ -114,7 +147,19 @@ describe('exec approval plugin', () => {
 
   it('refuses an unapproved command when nobody can be asked', async () => {
     const handler = handlerOf({ store: store() })
-    expect(await handler({ name: 'shell_exec', args: { command: 'make' } })).toMatchObject({ block: true })
+    expect(await handler({ name: 'shell_exec', args: { command: 'make' } })).toMatchObject({
+      block: true,
+    })
+  })
+
+  // getloopscale/loopzero#54: on 2026-12-09 the refusal said only "nobody can approve it", and the
+  // agent told the user a plugin had blocked the command.
+  it('names the ways to make approval possible when nobody can be asked', async () => {
+    const decision = await createExecApproval({ store: store() })('make')
+
+    expect(decision.reason).toContain('loopclaw open')
+    expect(decision.reason).toContain('LOOPCLAW_EXEC_REVIEWER=on')
+    expect(decision.reason).toMatch(/direct chat/)
   })
 })
 
@@ -131,16 +176,27 @@ describe('exec approval wiring', () => {
   it('puts the gate on a control agent only when host tools are on and an asker is wired', () => {
     const workspace = makeHostToolsWorkspace()
     try {
-      const on = resolveToolSettings({ LOOPCLAW_HOST_TOOLS: 'on' }, workspace.path, { detect: enforced, warn: () => undefined })
+      const on = resolveToolSettings({ LOOPCLAW_HOST_TOOLS: 'on' }, workspace.path, {
+        detect: enforced,
+        warn: () => undefined,
+      })
       const noAgent = (): never => {
         throw new Error('not used')
       }
       const gate = { store: createExecApprovalStore(dir()), ask: async () => 'once' as const }
-      const plugins = (options: ReturnType<typeof controlAgentToolOptions>): string[] => options.plugins.map((plugin) => plugin.name)
-      expect(plugins(controlAgentToolOptions(on, noAgent, [], gate))).toContain('loopclaw-exec-approval')
+      const plugins = (options: ReturnType<typeof controlAgentToolOptions>): string[] =>
+        options.plugins.map((plugin) => plugin.name)
+      expect(plugins(controlAgentToolOptions(on, noAgent, [], gate))).toContain(
+        'loopclaw-exec-approval',
+      )
       expect(plugins(controlAgentToolOptions(on, noAgent))).not.toContain('loopclaw-exec-approval')
-      const off = resolveToolSettings({}, workspace.path, { detect: enforced, warn: () => undefined })
-      expect(plugins(controlAgentToolOptions(off, noAgent, [], gate))).not.toContain('loopclaw-exec-approval')
+      const off = resolveToolSettings({}, workspace.path, {
+        detect: enforced,
+        warn: () => undefined,
+      })
+      expect(plugins(controlAgentToolOptions(off, noAgent, [], gate))).not.toContain(
+        'loopclaw-exec-approval',
+      )
     } finally {
       workspace.remove()
     }

@@ -7,6 +7,30 @@ import { useEffect, useState } from 'react'
 export const ACCESS_SESSION = '/webchat/access/session'
 export const ACCESS_PAIR = '/webchat/access/pair'
 export const ACCESS_CLAIM = '/webchat/access/pair/claim'
+export const ACCESS_LINK = '/webchat/access/link'
+
+const SIGN_IN_FRAGMENT = /(?:^#|&)signin=([A-Za-z0-9_-]{1,128})/
+
+/**
+ * The ticket of a `loopclaw open` link (`/webchat#signin=<ticket>`, getloopscale/loopzero#60), taken
+ * out of the address bar at once so it stays in neither the visible URL nor a bookmark. A fragment
+ * never reaches the server's logs; the ticket works once and the page spends it right away.
+ */
+export function takeSignInTicket(): string | undefined {
+  const ticket = SIGN_IN_FRAGMENT.exec(location.hash)?.[1]
+  if (ticket !== undefined) history.replaceState(history.state, '', `${location.pathname}${location.search}`)
+  return ticket
+}
+
+/** Spend a sign-in ticket: `true` once the server set this browser's session cookie. */
+export async function redeemSignInTicket(ticket: string): Promise<boolean> {
+  const response = await fetch(ACCESS_LINK, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ ticket }),
+  })
+  return response.ok
+}
 
 /** How often a waiting browser asks whether its code was approved. */
 const CLAIM_INTERVAL_MS = 2_000

@@ -2,7 +2,7 @@ import { useI18n } from 'loopzero-ui'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { Loaded, Notice, type PageProps } from './operator-kit.js'
-import { callOperator, type OperatorResult, PUSH_SCOPE, PUSH_WORKER, useOperatorRead } from './operator-rpc.js'
+import { callOperator, type OperatorResult, PUSH_SCOPE, PUSH_WORKER, useOperatorRead, type OperatorCredential } from './operator-rpc.js'
 import { Dot, PageHeader, Quiet, Row, Rows, Surface } from './surface.js'
 
 /**
@@ -69,7 +69,7 @@ function browserLabel(): string {
  * Subscribe this browser and register it with the instance. A subscription made with another
  * instance's key is replaced: one worker scope holds one subscription and one key.
  */
-async function subscribe(token: string): Promise<OperatorResult<unknown>> {
+async function subscribe(token: OperatorCredential): Promise<OperatorResult<unknown>> {
   const key = await callOperator<{ vapidPublicKey: string }>(token, 'push.web.vapidPublicKey')
   if (!key.ok) return key
   const applicationServerKey = keyBytes(key.payload.vapidPublicKey)

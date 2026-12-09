@@ -108,8 +108,9 @@ const USAGE = `usage: loopclaw <command>
                             serve the /control agent over the Agent Client Protocol on stdio, for an editor such as Zed
   loopclaw onboard          write the configuration file, asking for each setting
       --yes --model <id> --api-key-env <NAME> --port <n> --owners <platform:id,...>
-      [--workspace <absolute dir>] [--force] [--install-daemon]
+      [--workspace <absolute dir>] [--force] [--install-daemon] [--operator-pages]
                             --install-daemon: then install and start the login service, as daemon install does
+                            --operator-pages: turn on the WebChat's operator pages (LOOPCLAW_ADMIN_RPC=on)
   loopclaw daemon install   run LoopClaw as a login service, started now and at login:
                             a systemd user unit, a launchd agent or a Task Scheduler task
   loopclaw daemon uninstall stop and remove that service
@@ -121,7 +122,10 @@ const USAGE = `usage: loopclaw <command>
                             report risky configuration; --fix narrows file permissions; exit 3 while findings remain
   loopclaw audit [--run <id>]
                             the exec decision ledger: each command, whether it ran, who approved it and when; exit 1 when empty
-  loopclaw doctor [--fix]   check the configuration offline (--fix: file modes, missing state directory); exit 3 on a failed check, never printing a value
+  loopclaw doctor [--fix] [--offline]
+                            check the configuration, the model key at the provider and the running instance
+                            (--offline: the configuration only; --fix: file modes, missing state directory);
+                            exit 3 on a failed check, never printing a value
   loopclaw status           the instance, its model and channels, whether an instance answers on LOOPCLAW_PORT, and whether the service runs; exit 3 when neither does
   loopclaw channels         each chat platform: configured, or the variables it still needs; exit 3 when none is configured
   loopclaw triage [--out <dir>]
@@ -159,9 +163,10 @@ const USAGE = `usage: loopclaw <command>
   loopclaw state port --to <postgres url> [--force]
                             copy the stores that have a schema (scheduled jobs) to PostgreSQL; refuses a target holding rows unless --force; keeps the source
   loopclaw whatsapp login   link WhatsApp Web by QR (LOOPCLAW_WHATSAPP_BACKEND=baileys; needs the baileys package installed); exit 1 if not linked
-  loopclaw login [openai] [--force] | login status | logout
+  loopclaw login [openai] [--force] | login status
                             sign in to a ChatGPT Plus/Pro plan by device code for LOOPCLAW_MODEL=openai-chatgpt/<model>;
-                            status prints the stored login without a token (exit 3 when none); logout removes it
+                            status prints the stored login without a token (exit 3 when none)
+  loopclaw logout           remove the stored ChatGPT login
   loopclaw talk fetch-wake-model
                             download the on-device wake model (pinned SHA-256) to LOOPCLAW_TALK_WAKE_MODEL_DIR or ~/.loopzero/talk-wake/models
   loopclaw tui [--session <id>]
@@ -197,6 +202,8 @@ const USAGE = `usage: loopclaw <command>
                             upload a skill folder (SKILL.md with name, description, version) to LOOPCLAW_SKILLS_REGISTRY with LOOPCLAW_SKILLS_TOKEN
   loopclaw devices code | pending | approve <id> | revoke <id>
                             issue a one-time setup code for worker pair, list the devices waiting, approve or revoke one
+  loopclaw open [--no-browser]
+                            print a link that signs a browser into the WebChat once, within five minutes, and open it
   loopclaw browsers list | approve <code> | revoke <id>
                             list the paired browsers and Telegram Mini App sessions, approve the code a browser shows, or revoke one
   loopclaw observer          with LOOPCLAW_BROWSER_OBSERVER: print a one-connection noVNC URL that shows the sandboxed browser
@@ -490,9 +497,9 @@ const COMMANDS: Readonly<Record<string, Command>> = {
   security: securityCommand,
   audit: (args, io) => auditCommand(args, io),
   doctor: (args, io) => {
-    if (args.some((arg) => arg !== '--fix'))
-      throw new UsageError('loopclaw doctor: expected [--fix]')
-    return Promise.resolve(doctor(io, { fix: args.includes('--fix') }))
+    if (args.some((arg) => arg !== '--fix' && arg !== '--offline'))
+      throw new UsageError('loopclaw doctor: expected [--fix] [--offline]')
+    return doctor(io, { fix: args.includes('--fix'), offline: args.includes('--offline') })
   },
   status: (_args, io) => statusCommand(io, io.runner),
   hooks: (args, io) => Promise.resolve(hooksCommand(args, io)),
@@ -606,6 +613,7 @@ const COMMANDS: Readonly<Record<string, Command>> = {
   worker: async (args, io) => (await import('./worker/worker.js')).workerCommand(args, io),
   devices: async (args, io) => (await import('./control-client/devices-command.js')).devicesCommand(args, io),
   browsers: async (args, io) => (await import('./control-client/browsers-command.js')).browsersCommand(args, io),
+  open: async (args, io) => (await import('./control-client/open-command.js')).openCommand(args, io),
   observer: async (args, io) => (await import('./control-client/observer-command.js')).observerCommand(args, io),
   id: async (args, io) => (await import('./remote/id-command.js')).idCommand(args, io),
   portals: async (args, io) => (await import('./control-client/portals-command.js')).portalsCommand(args, io),
@@ -739,12 +747,36 @@ async function pluginsCommand(args: readonly string[], io: CliIo): Promise<numbe
 /** Every command name `loopclaw` answers, so a text that tells someone to run one can be checked against it. */
 export const COMMAND_NAMES: readonly string[] = Object.keys(COMMANDS)
 
+/**
+ * The entries of {@link USAGE} for one command: each line that starts `loopclaw <name>`, with the
+ * indented lines under it. Read from the general usage so a command's help never drifts from it.
+ */
+export function usageOf(name: string): string | undefined {
+  const lines = USAGE.split('\n')
+  const picked: string[] = []
+  let inside = false
+  for (const line of lines) {
+    const entry = /^ {2}loopclaw (\S+)/.exec(line)
+    if (entry !== null) inside = entry[1] === name
+    else if (!line.startsWith('   ')) inside = false
+    if (inside) picked.push(line)
+  }
+  return picked.length === 0 ? undefined : `usage:\n\n${picked.join('\n')}\n`
+}
+
+const HELP_FLAGS = new Set(['--help', '-h'])
+
 export async function runCli(argv: readonly string[], io: CliIo): Promise<number> {
   const [name, ...rest] = argv
   const command = name === undefined ? undefined : COMMANDS[name]
   if (command === undefined) {
     io.stderr.write(USAGE)
     return 2
+  }
+  if (name !== undefined && rest.some((arg) => HELP_FLAGS.has(arg))) {
+    const own = usageOf(name)
+    io.stdout.write(own ?? USAGE)
+    return 0
   }
   try {
     return await command(rest, io)

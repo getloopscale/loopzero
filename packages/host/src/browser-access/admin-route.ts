@@ -57,6 +57,7 @@ async function approve(access: BrowserAccess, request: Request): Promise<Respons
  *
  * - `GET <path>`: `{ sessions, pending }`, the live browser sessions and the pairing requests waiting;
  * - `POST <path>/approve` with `{"code": "ABCD-EFGH"}`: approve a pairing code;
+ * - `POST <path>/link`: `{ ticket, expiresAt }`, a one-use sign-in ticket for `paths.link`;
  * - `DELETE <path>/<session id>`: revoke a session.
  *
  * It answers its own paths only (`undefined` for the rest). Every request passes `authorize`
@@ -81,6 +82,12 @@ export function browserAccessAdminRoute(
       })
     }
     if (pathname === approvePath) return approve(access, request)
+    if (pathname === `${path}/link`) {
+      if (request.method !== 'POST') return json(405, { error: 'method' }, { allow: 'POST' })
+      if (access.signInLinks === undefined)
+        return json(404, { error: 'off', message: 'Sign-in links are off.' })
+      return json(201, access.signInLinks.issue())
+    }
     const id = pathname.slice(path.length + 1)
     if (!SESSION_ID.test(id)) return json(404, { error: 'not_found' })
     if (request.method !== 'DELETE') return json(405, { error: 'method' }, { allow: 'DELETE' })

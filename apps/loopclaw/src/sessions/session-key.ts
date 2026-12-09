@@ -3,7 +3,12 @@ import type { MessageEvent } from 'loopzero-gateway'
 import { DEFAULT_ACCOUNT, accountOf } from 'loopzero-host/channel-accounts'
 
 /** How a direct message is keyed (`LOOPCLAW_DM_SCOPE`); groups and threads ignore it. */
-export const DM_SCOPES = ['main', 'per-peer', 'per-channel-peer', 'per-account-channel-peer'] as const
+export const DM_SCOPES = [
+  'main',
+  'per-peer',
+  'per-channel-peer',
+  'per-account-channel-peer',
+] as const
 
 export type DmScope = (typeof DM_SCOPES)[number]
 
@@ -17,6 +22,9 @@ export interface SessionKeySettings {
    */
   readonly accountLabel?: string
 }
+
+/** The session key prefix of the owner's WebChat chats: `webchat-dm-<chat id>`. */
+export const WEBCHAT_OWNER_KEY_PREFIX = 'webchat-dm-'
 
 /**
  * `-` separates key segments, so an id keeps none of its own: `_` is written `__` and `-` is written
@@ -43,7 +51,9 @@ function strategyFor(settings: SessionKeySettings): ReturnType<typeof scopedStra
   return scopedStrategy({
     dmScope: settings.dmScope,
     peerLinks: settings.peerLinks,
-    ...(settings.dmScope === 'per-account-channel-peer' ? { accountLabel: empty ? EMPTY_LABEL : settings.accountLabel } : {}),
+    ...(settings.dmScope === 'per-account-channel-peer'
+      ? { accountLabel: empty ? EMPTY_LABEL : settings.accountLabel }
+      : {}),
     keys: { main: MAIN_KEY, peer: (name) => `${PEER_PREFIX}${segment(name)}` },
   })
 }
@@ -54,17 +64,28 @@ function strategyFor(settings: SessionKeySettings): ReturnType<typeof scopedStra
  * it reads no environment, clock or file.
  */
 export function sessionKeyFor(event: MessageEvent, settings: SessionKeySettings): string {
+  // The owner's WebChat chats stay one conversation each whatever the DM scope says: the page lists
+  // them apart, and `main` would fold every one into a single session (#52).
+  // `webchat` is no gateway platform: the WebChat route builds these events itself (`webchat/chat-id.ts`).
+  if ((event.platform as string) === 'webchat' && event.channel.type === 'dm')
+    return `${WEBCHAT_OWNER_KEY_PREFIX}${segment(event.channel.id)}`
   const account = accountOf(event)
   if (account !== DEFAULT_ACCOUNT) return labelledKeyFor(event, settings, account)
   const key = strategyFor(settings)(event)
   if (key === MAIN_KEY || key.startsWith(PEER_PREFIX)) return key
   // The gateway escapes the platform segment like any other; it is written raw here.
   const lead = `${segment(event.platform)}-`
-  if (!key.startsWith(lead)) throw new Error(`unexpected session key layout from the gateway: ${key}`)
+  if (!key.startsWith(lead))
+    throw new Error(`unexpected session key layout from the gateway: ${key}`)
   let rest = key.slice(lead.length)
-  if (settings.dmScope === 'per-account-channel-peer' && event.channel.type === 'dm' && (settings.accountLabel ?? '') === '') {
+  if (
+    settings.dmScope === 'per-account-channel-peer' &&
+    event.channel.type === 'dm' &&
+    (settings.accountLabel ?? '') === ''
+  ) {
     const labelled = `dm-${EMPTY_LABEL}-`
-    if (!rest.startsWith(labelled)) throw new Error(`unexpected session key layout from the gateway: ${key}`)
+    if (!rest.startsWith(labelled))
+      throw new Error(`unexpected session key layout from the gateway: ${key}`)
     rest = `dm--${rest.slice(labelled.length)}`
   }
   return `${event.platform}-${rest}`
@@ -78,12 +99,20 @@ export function sessionKeyFor(event: MessageEvent, settings: SessionKeySettings)
  * label; `LOOPCLAW_ACCOUNT_LABEL` labels the default account alone. No platform name holds `@`, so no
  * such key equals a default account's key.
  */
-function labelledKeyFor(event: MessageEvent, settings: SessionKeySettings, account: string): string {
-  const scoped = settings.dmScope === 'per-account-channel-peer' ? { ...settings, accountLabel: account } : settings
+function labelledKeyFor(
+  event: MessageEvent,
+  settings: SessionKeySettings,
+  account: string,
+): string {
+  const scoped =
+    settings.dmScope === 'per-account-channel-peer'
+      ? { ...settings, accountLabel: account }
+      : settings
   const key = strategyFor(scoped)(event)
   if (key === MAIN_KEY || key.startsWith(PEER_PREFIX)) return key
   const lead = `${segment(event.platform)}-`
-  if (!key.startsWith(lead)) throw new Error(`unexpected session key layout from the gateway: ${key}`)
+  if (!key.startsWith(lead))
+    throw new Error(`unexpected session key layout from the gateway: ${key}`)
   return `${event.platform}@${segment(account)}-${key.slice(lead.length)}`
 }
 

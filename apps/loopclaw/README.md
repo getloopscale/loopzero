@@ -95,7 +95,7 @@ cannot run `install.sh`, so rebuild by hand and run `loopclaw daemon install` ag
 ```bash
 loopclaw status           # the instance, its configuration file, model and channels, then the service state
 loopclaw health           # asks the instance's own /health; exit 0 when it answers, 1 with the reason when not
-loopclaw doctor           # reads the configuration for defects; --fix repairs what it safely can
+loopclaw doctor           # the configuration, the model key at the provider and the running instance; --offline skips the last two, --fix repairs what it safely can
 loopclaw logs --follow    # the last lines of the log, then each new line as it is written
 ```
 
@@ -745,21 +745,27 @@ loopclaw observer                                                   # prints the
 
 ### Scheduled jobs and the heartbeat
 
-`/control` agents also hold three schedule tools, so the owner schedules in a sentence ("every
-morning at 9, post a summary of the news to telegram channel -100123"). Chat agents never hold
-them.
+`/control` agents and every owner's direct chat hold three schedule tools, so the owner schedules
+in a sentence ("every morning at 9, post a summary of the news to telegram channel -100123", or
+"in 2 minutes, send me X here"). In an owner's chat the tools are bound to that chat: a job answers
+there, and the list and cancel tools see only that chat's jobs. Other chats never hold them.
 
-| Tool                   | What it does                                                                                                                                                                                        |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `schedule_job`         | stores a job: a cron (5 fields or `@hourly`, `@daily`, `@weekly`, `@monthly`, `@yearly`), a prompt, a configured platform and a channel id, optionally a name and an IANA timezone (UTC by default) |
-| `list_scheduled_jobs`  | lists the jobs with their id, name, cron and target                                                                                                                                                 |
-| `cancel_scheduled_job` | removes a job by id                                                                                                                                                                                 |
+| Tool                   | What it does                                                                                                                                                                                                                                                                       |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `schedule_job`         | stores a job that repeats on a cron (5 fields or `@hourly`, `@daily`, `@weekly`, `@monthly`, `@yearly`) or runs once, `at` an ISO 8601 instant with its offset or `after` a delay (`2m`); a prompt; on `/control` a configured platform and a channel id; optionally a name and, for a cron, an IANA timezone (UTC by default) |
+| `list_scheduled_jobs`  | lists the jobs with their id, name, cron and target                                                                                                                                                                                                                                |
+| `cancel_scheduled_job` | removes a job by id                                                                                                                                                                                                                                                                |
+
+A job that runs once is kept as `@at <instant>` and leaves the store after its run; one whose time
+passed while LoopClaw was down runs at the next start.
 
 A web-only instance with no chat platform can schedule too: give the job the platform `inbox` and any
 label as the channel id. The answer is stored in `<workspace>/.loopclaw/schedule-inbox.json` (mode 0600,
 secrets masked, the latest 100 messages kept, kept even when transcripts are off), and a `/control`
 agent reads it with `read_schedule_inbox` ("what did my morning job say?"). A failed write is reported
-as undelivered. Nothing is pushed to WebChat.
+as undelivered. A job scheduled from the owner's WebChat chat answers into this inbox under the chat's
+id, and the chat shows the answer within a few seconds (`GET /webchat/scheduled?chat=<id>`, for the
+owner's browser session only).
 
 Jobs are kept in `<workspace>/.loopclaw/schedules.json` (mode 0600), so they survive a restart; a
 file that does not parse refuses the start, as `sessions.json` does. At most 50 jobs are kept, and
@@ -1109,6 +1115,53 @@ A peer's text is the worker's user message, and its answer reaches `/control` as
 peer you do not trust can steer what the worker reads from your tool root and what `/control` does
 next. Give the token only to instances you run.
 
+### Owner chats in the WebChat
+
+A browser signed in as the owner (`loopclaw open`, a code paired with `/pair`, or an owner's
+Telegram Mini App) chats as the owner's direct chat: it holds the tools of the owner's profile, the
+owner's memory and the exec gate, as a direct message from an owner on a channel does. A tab that
+holds only the WebChat token, or a visitor a trusted proxy lets in, chats with no tool.
+
+A shell command such a chat runs waits for the owner. The chat shows a card with the command and
+three answers: Allow once, Always allow (saved as a standing approval, which the Approvals page can
+revoke) and Deny. The Approvals page lists the same cards. No answer within two minutes refuses the
+command. The page reads `GET /webchat/approvals` and answers on `POST /webchat/approvals/<id>` with
+`{"answer": "once" | "always" | "deny"}`; both take the owner's session cookie or
+`Authorization: Bearer <LOOPCLAW_CONTROL_TOKEN>`, never the WebChat token.
+
+### The WebChat composer
+
+The composer sends more than text. Its controls travel with the message in a `composer` field of
+`POST /webchat/chat`, which LoopClaw checks and takes out of the post before the turn starts:
+
+- Files: Up to five per message, 4 MiB each. An image (PNG, JPEG, GIF, WebP) reaches the model
+  as an image; a text file (`text/*`, JSON, YAML, XML, JavaScript, TypeScript, shell) is added to
+  the message under its name. Any other type is refused with 400 `composer_invalid`, as is a
+  sixth file. A post that carries files may be up to 28 MiB.
+- Model: `LOOPCLAW_MODEL`, followed by the `LOOPCLAW_MODEL_FALLBACK` and `LOOPCLAW_FAST_MODEL`
+  models of the same provider. A pick is sent on the chat's own agent with the SDK's per-send
+  `model`, so it runs on the key of `LOOPCLAW_MODEL`, and the usage line names it. A model outside
+  that list is refused.
+- Effort: The `/think` levels. A pick is the chat's level from that message on, as `/think`
+  would set it.
+- Permission mode: Only in a browser signed in as the owner, on an instance whose agent has a
+  shell. "Ask before commands" puts each shell command to the owner; "Full access" is
+  `/elevated on` for that chat: commands run with no question and outside the sandbox. Sent from
+  any other tab, the field is refused.
+
+Beside the controls, the composer shows the tokens the last reply used. For an `openrouter/` model
+it also shows the model's context window, read from OpenRouter's public model list and kept for six
+hours. When that list cannot be read, LoopClaw writes a line to stderr and the page shows the tokens alone.
+
+### Sign a browser in
+
+`loopclaw open` prints a link to the WebChat and opens it in your desktop browser
+(`--no-browser` only prints it, for a server you reach over SSH). The link carries a ticket that works
+once and for five minutes, never a token. The page spends it, removes it from the address bar and
+keeps a session cookie of its own, which `loopclaw browsers list` shows and
+`loopclaw browsers revoke <id>` ends. It needs WebChat, `LOOPCLAW_CONTROL_TOKEN` and
+`LOOPCLAW_STATE_DIR`, all three of which `loopclaw onboard` writes.
+
 ### Pair a browser
 
 A browser can open the panel without the WebChat token. Set `LOOPCLAW_BROWSER_PAIRING=on` (it needs
@@ -1128,12 +1181,18 @@ your own `telegram:<id>` in `LOOPCLAW_OWNERS`: only owners are signed in.
 The WebChat menu has an Operator section with the pages OpenClaw's Control UI gives an operator:
 an overview with a manual method call, channel status, agents, automations, stored sessions, usage,
 standing shell approvals, devices and browsers, notifications, a live log tail, the configuration,
-models, skills and tools, and the update and memory state. Start LoopClaw with
-`LOOPCLAW_CONTROL_TOKEN` and `LOOPCLAW_ADMIN_RPC=on`, open `/webchat`, pick a page and enter the
-control token. The page keeps that token in the tab's `sessionStorage` and sends it only in the
-`Authorization: Bearer` header to `POST /api/v1/admin/rpc` and `/control/browsers`, the same routes
-and the same check the CLI uses. A paired browser or a Telegram Mini App session does not open these
-pages; they need the control token too.
+models, skills and tools, and the update and memory state. They need `LOOPCLAW_CONTROL_TOKEN` and
+`LOOPCLAW_ADMIN_RPC=on`; `loopclaw onboard` asks whether to turn them on (`--operator-pages` with
+`--yes`).
+
+A browser signed in as the owner opens them with no token: one signed in by `loopclaw open`, paired
+by code, or a Telegram Mini App of an owner. Its session cookie reaches the admin RPC and the
+browsers route under `/webchat/operator/`, and LoopClaw makes the call with the control token, which
+never reaches the browser. A call another site makes with that cookie is refused. A tab signed in
+with the WebChat token asks for the control token instead, since the WebChat token may be handed to
+someone only to chat: the page keeps the control token in the tab's `sessionStorage` and sends it
+only in the `Authorization: Bearer` header to `POST /api/v1/admin/rpc` and `/control/browsers`, the
+same routes and the same check the CLI uses.
 
 What each page can change:
 

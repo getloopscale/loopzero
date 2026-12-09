@@ -3,11 +3,31 @@ import { useCallback, useEffect, useState } from 'react'
 /**
  * How the operator pages reach the instance: the admin RPC endpoint and the browser-access admin
  * route, both behind the control token (`LOOPCLAW_CONTROL_TOKEN`). `src/control-plane/` spells the
- * same paths for the server, tied by a test. A browser session cookie never opens either route, so
- * a paired browser or a Telegram Mini App still needs the token here.
+ * same paths for the server, tied by a test. A browser that holds an owner's session (paired, signed
+ * in by `loopclaw open`, or a Telegram Mini App) reaches both under `/webchat/operator/` with its
+ * cookie instead, and the server adds the token (`src/webchat/owner-operator.ts`, #55).
  */
 export const OPERATOR_RPC = '/api/v1/admin/rpc'
 export const OPERATOR_BROWSERS = '/control/browsers'
+export const OWNER_OPERATOR_RPC = '/webchat/operator/rpc'
+export const OWNER_OPERATOR_BROWSERS = '/webchat/operator/browsers'
+
+/** The owner's browser session, standing in for the control token. */
+export const OWNER_SESSION: unique symbol = Symbol('the owner browser session')
+
+/** What an operator call is made with: the control token the owner typed, or the owner's browser session. */
+export type OperatorCredential = string | typeof OWNER_SESSION
+
+/** The path to call and the headers that authorize it, for `credential`. */
+function reach(
+  credential: OperatorCredential,
+  tokenPath: string,
+  sessionPath: string,
+): { path: string; headers: Record<string, string> } {
+  return credential === OWNER_SESSION
+    ? { path: sessionPath, headers: {} }
+    : { path: tokenPath, headers: { authorization: `Bearer ${credential}` } }
+}
 /** The Web Push service worker the instance serves (`src/control-plane/web-push.ts` spells it, tied by a test). */
 export const PUSH_WORKER = '/webchat/push-worker.js'
 /** `/webchat` itself, which the worker's `Service-Worker-Allowed` header permits. */
@@ -57,19 +77,29 @@ function errorMessage(response: Response, body: ErrorBody): string {
 
 /** Classify a response that is not a success the same way for both routes. */
 async function failure(response: Response): Promise<OperatorResult<never>> {
-  if (response.status === 401) return { ok: false, kind: 'unauthorized', message: 'The control token was refused.' }
+  if (response.status === 401)
+    return { ok: false, kind: 'unauthorized', message: 'The control token was refused.' }
   const body = (await response.json().catch(() => undefined)) as ErrorBody
   // A route that is on names its refusal; a 404 that names nothing is a path nobody serves.
-  if (response.status === 404 && typeof body?.error !== 'object' && typeof body?.message !== 'string')
+  if (
+    response.status === 404 &&
+    typeof body?.error !== 'object' &&
+    typeof body?.message !== 'string'
+  )
     return { ok: false, kind: 'off', message: 'The instance does not serve this route.' }
   return { ok: false, kind: 'refused', message: errorMessage(response, body) }
 }
 
-/** Call one admin RPC method with the control token. */
-export async function callOperator<T>(token: string, method: string, params?: unknown): Promise<OperatorResult<T>> {
-  const response = await fetch(OPERATOR_RPC, {
+/** Call one admin RPC method with the control token or the owner's session. */
+export async function callOperator<T>(
+  token: OperatorCredential,
+  method: string,
+  params?: unknown,
+): Promise<OperatorResult<T>> {
+  const { path, headers } = reach(token, OPERATOR_RPC, OWNER_OPERATOR_RPC)
+  const response = await fetch(path, {
     method: 'POST',
-    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    headers: { ...headers, 'content-type': 'application/json' },
     body: JSON.stringify(params === undefined ? { method } : { method, params }),
   })
   if (!response.ok) return failure(response)
@@ -79,23 +109,82 @@ export async function callOperator<T>(token: string, method: string, params?: un
 
 /** Call the browser-access admin route (`GET`, `POST .../approve`, `DELETE .../<id>`) with the control token. */
 export async function callBrowsers<T>(
-  token: string,
-  request: { readonly method: 'GET' | 'POST' | 'DELETE'; readonly suffix?: string; readonly body?: unknown },
+  token: OperatorCredential,
+  request: {
+    readonly method: 'GET' | 'POST' | 'DELETE'
+    readonly suffix?: string
+    readonly body?: unknown
+  },
 ): Promise<OperatorResult<T>> {
-  const response = await fetch(`${OPERATOR_BROWSERS}${request.suffix ?? ''}`, {
+  const { path, headers } = reach(token, OPERATOR_BROWSERS, OWNER_OPERATOR_BROWSERS)
+  const response = await fetch(`${path}${request.suffix ?? ''}`, {
     method: request.method,
     headers: {
-      authorization: `Bearer ${token}`,
+      ...headers,
       ...(request.body === undefined ? {} : { 'content-type': 'application/json' }),
     },
     ...(request.body === undefined ? {} : { body: JSON.stringify(request.body) }),
   })
   if (!response.ok) {
     // This route is served only while browser access is on; off, the path is not this route's.
-    if (response.status === 404 && request.method === 'GET') return { ok: false, kind: 'off', message: 'Browser pairing is off.' }
+    if (response.status === 404 && request.method === 'GET')
+      return { ok: false, kind: 'off', message: 'Browser pairing is off.' }
     return failure(response)
   }
   return { ok: true, payload: (response.status === 204 ? null : await response.json()) as T }
+}
+
+/** The shell commands waiting for the owner's answer (`src/webchat/approval-routes.ts`, #54). */
+export const WEBCHAT_APPROVALS = '/webchat/approvals'
+
+/** A command waiting for the owner's answer. */
+export interface WaitingCommand {
+  readonly id: string
+  readonly command: string
+  /** Epoch milliseconds. */
+  readonly expiresAt: number
+}
+
+/** List the commands waiting for an answer, with the owner's session or the control token. */
+export async function readWaitingCommands(
+  credential: OperatorCredential,
+): Promise<OperatorResult<{ pending: WaitingCommand[] }>> {
+  const { path, headers } = reach(credential, WEBCHAT_APPROVALS, WEBCHAT_APPROVALS)
+  const response = await fetch(path, { headers })
+  if (!response.ok) return failure(response)
+  return { ok: true, payload: (await response.json()) as { pending: WaitingCommand[] } }
+}
+
+/** Answer a waiting command: run it once, always, or refuse it. */
+export async function answerWaitingCommand(
+  credential: OperatorCredential,
+  id: string,
+  answer: 'once' | 'always' | 'deny',
+): Promise<OperatorResult<null>> {
+  const { path, headers } = reach(credential, WEBCHAT_APPROVALS, WEBCHAT_APPROVALS)
+  const response = await fetch(`${path}/${encodeURIComponent(id)}`, {
+    method: 'POST',
+    headers: { ...headers, 'content-type': 'application/json' },
+    body: JSON.stringify({ answer }),
+  })
+  return response.ok ? { ok: true, payload: null } : failure(response)
+}
+
+/** What the jobs scheduled from one owner chat answered (`src/webchat/scheduled-routes.ts`, #53). */
+export const WEBCHAT_SCHEDULED = '/webchat/scheduled'
+
+/** One answer a scheduled job sent to this chat. */
+export interface ScheduledAnswer {
+  /** Unix ms. */
+  readonly at: number
+  readonly text: string
+}
+
+/** Read the answers of the jobs scheduled from `chatId`, with the owner's session. */
+export async function readScheduledAnswers(chatId: string): Promise<OperatorResult<{ messages: ScheduledAnswer[] }>> {
+  const response = await fetch(`${WEBCHAT_SCHEDULED}?chat=${encodeURIComponent(chatId)}`)
+  if (!response.ok) return failure(response)
+  return { ok: true, payload: (await response.json()) as { messages: ScheduledAnswer[] } }
 }
 
 /** A read the page shows: loading, its result, and a way to read it again. */
@@ -108,7 +197,10 @@ export interface OperatorRead<T> {
  * Read `load` when the page opens, again on `reload`, and every `everyMs` while the page is open.
  * A network failure reads as a refusal naming it, so the page says what went wrong.
  */
-export function useOperatorRead<T>(load: () => Promise<OperatorResult<T>>, everyMs?: number): OperatorRead<T> {
+export function useOperatorRead<T>(
+  load: () => Promise<OperatorResult<T>>,
+  everyMs?: number,
+): OperatorRead<T> {
   const [result, setResult] = useState<OperatorResult<T>>()
   const [round, setRound] = useState(0)
   const reload = useCallback(() => setRound((n) => n + 1), [])
@@ -120,7 +212,12 @@ export function useOperatorRead<T>(load: () => Promise<OperatorResult<T>>, every
           if (live) setResult(next)
         })
         .catch((error: unknown) => {
-          if (live) setResult({ ok: false, kind: 'refused', message: error instanceof Error ? error.message : String(error) })
+          if (live)
+            setResult({
+              ok: false,
+              kind: 'refused',
+              message: error instanceof Error ? error.message : String(error),
+            })
         })
     }
     read()

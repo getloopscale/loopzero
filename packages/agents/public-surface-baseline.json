@@ -20345,6 +20345,14 @@
             "dist/agent-handle-<hash>.d.ts#ApprovalDecision": "interface ApprovalDecision {\n    approved: boolean;\n    reason?: string;\n    payload?: unknown;\n}"
           }
         },
+        "AgentTurnError": {
+          "tier": "stable",
+          "declaration": "declare class AgentTurnError extends LoopZeroAgentError {\n    readonly name = \"AgentTurnError\";\n    constructor(message: string, code: string, options?: {\n        readonly cause?: unknown;\n    });\n}",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "ApprovalAbortedError": {
           "tier": "stable",
           "declaration": "declare class ApprovalAbortedError extends LoopZeroAgentError {\n    readonly approvalId: string;\n    readonly name = \"ApprovalAbortedError\";\n    constructor(approvalId: string, reason: string);\n}",
@@ -20754,6 +20762,14 @@
             "dist/agent-handle-<hash>.d.ts#InProcessTransport": "declare class InProcessTransport implements AgentTransport {\n    #private;\n    constructor(options: InProcessTransportOptions);\n    get pending(): number;\n    sendMessages(options: Parameters<WireTransport['sendMessages']>[0]): Promise<ReadableStream<WireChunk>>;\n    reconnectToStream(): Promise<ReadableStream<WireChunk> | null>;\n    approve(approvalId: string, decision: ApprovalDecision): Promise<void>;\n}",
             "dist/agent-handle-<hash>.d.ts#InProcessTransportOptions": "interface InProcessTransportOptions {\n    run: InProcessRunner;\n}"
           }
+        },
+        "randomId": {
+          "tier": "stable",
+          "declaration": "declare function randomId(): string;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
         },
         "responseToChunkStream": {
           "tier": "stable",

@@ -4,8 +4,17 @@ import { homedir, tmpdir } from 'node:os'
 import { join, resolve, sep } from 'node:path'
 
 import type { MessageEvent, OutboundAttachment } from 'loopzero-gateway'
+import { WEBCHAT_OWNER_SENDER } from '../webchat/chat-id.js'
 import { Agent, withCwdMutex } from 'loopzero-sdk'
-import type { AgentOptions, CustomTool, MemorySettings, Plugin, SDKAgent, SessionMessage, SessionPool } from 'loopzero-sdk'
+import type {
+  AgentOptions,
+  CustomTool,
+  MemorySettings,
+  Plugin,
+  SDKAgent,
+  SessionMessage,
+  SessionPool,
+} from 'loopzero-sdk'
 import {
   type ConversationContext,
   conversationContextOf,
@@ -15,6 +24,7 @@ import {
   type ForkedConversation,
   type TranscriptLocation,
 } from 'loopzero-host/chat-commands'
+import { forkBeforeUserTurn, listUserTurns } from 'loopzero-agents/session'
 
 import { platformAuthenticatesSender, senderKey } from '../authorization/policy.js'
 import { OWNER_SCOPE } from '../memory/memory-store.js'
@@ -23,12 +33,22 @@ import { importLegacyFacts, legacyFactsFile } from '../memory/legacy-facts.js'
 import { createMemory, type MemoryWiring, memoryEnabled } from '../memory/wiring.js'
 import { readDatabaseSetting } from '../database-setting.js'
 import { type ChatStorage, chatStorageOf } from './chat-storage.js'
-import { readTemplateOwnerChat, templateRuntimes, withTemplateExtensions } from './template-owner-chat.js'
+import {
+  readTemplateOwnerChat,
+  templateRuntimes,
+  withTemplateExtensions,
+} from './template-owner-chat.js'
 import { toSdkAgentOptions } from '../agent/create-agent.js'
 import { readAgentGuidance, withAgentGuidance } from '../agent/agent-guidance.js'
 import { readPersonalLibraries } from '../skills/personal-library.js'
 import { creativeSkillDirs } from '../skills/creative.js'
-import { createSkillLibraryTool, modelExampleRunner, skillShelf, SkillWorkshop, skillWriteTool } from 'loopzero-agents/tools'
+import {
+  createSkillLibraryTool,
+  modelExampleRunner,
+  skillShelf,
+  SkillWorkshop,
+  skillWriteTool,
+} from 'loopzero-agents/tools'
 import { Container } from 'loopzero-di'
 import { createAgentBoundary } from 'loopzero-di-agent'
 import { describeError, LoopClawConfigError } from '../control-plane/errors.js'
@@ -98,9 +118,25 @@ export interface ChatSessionPool {
   reset(event: MessageEvent): Promise<void>
   /** Close the event's current agent once no turn holds it; its next message reopens the same id. */
   rebuild(event: MessageEvent): void
+  /**
+   * The model, its key or the thinking level changed in the environment (hot reload,
+   * getloopscale/loopzero#49): every open agent is rebuilt, so each chat's next turn runs on the new
+   * values. Turns in flight finish on the agent they started with.
+   */
+  modelSettingsChanged(): void
   heldIds(): string[]
   /** Refuse new turns, wait up to 30 s for the ones in flight, then dispose every agent. */
   disposeAll(): Promise<void>
+}
+
+/** The WebChat asked to go back before an owner's message the conversation does not have (#61). */
+export class RewindTurnError extends Error {
+  override readonly name = 'RewindTurnError'
+}
+
+/** The owner's messages in a transcript, counted the way `forkBeforeUserTurn` counts them. */
+function userTurnsOf(location: TranscriptLocation) {
+  return listUserTurns(location.agentId, { cwd: location.cwd, root: location.sessionDir })
 }
 
 /** How long stopping waits for turns in flight before disposing their agents anyway. */
@@ -139,7 +175,9 @@ export function chatSessions(options: ChatSessionsOptions): {
   /** Whether the message comes from an owner in a direct message: who the owner-only chat commands answer. */
   readonly isOwner: (event: MessageEvent) => boolean
   /** The skills offered to the session of this message: its workspace's, the user's own, then the bundled ones. */
-  readonly skills: (event: MessageEvent) => Promise<readonly { readonly name: string; readonly description: string }[]>
+  readonly skills: (
+    event: MessageEvent,
+  ) => Promise<readonly { readonly name: string; readonly description: string }[]>
   /** The images `image_generate` made in this message's session since they were last taken (OC-64). */
   readonly images: (event: MessageEvent) => OutboundAttachment[]
   readonly memory: MemoryWiring | undefined
@@ -148,13 +186,23 @@ export function chatSessions(options: ChatSessionsOptions): {
    * `waitForWrites`, after the session's finished turns have written their records; never pass it
    * while a turn runs, since it would wait for that turn.
    */
-  readonly conversation: (event: MessageEvent, options: { readonly waitForWrites: boolean }) => Promise<readonly SessionMessage[]>
+  readonly conversation: (
+    event: MessageEvent,
+    options: { readonly waitForWrites: boolean },
+  ) => Promise<readonly SessionMessage[]>
   /**
    * `/fork`: the session moves to its next generation, which opens with a copy of the conversation
    * so far; the conversation it leaves is only read. `ConversationError` (`no_history`) when there
    * is nothing to fork yet.
    */
   readonly fork: (event: MessageEvent) => Promise<ForkedConversation>
+  /**
+   * The WebChat's retry and edit (getloopscale/loopzero#61): the session moves to its next
+   * generation, which opens with the conversation up to just before the owner's `beforeUserTurn`-th
+   * message (counted from 1); the conversation it leaves is only read. `RewindTurnError` when the
+   * conversation has no such message.
+   */
+  readonly rewind: (event: MessageEvent, beforeUserTurn: number) => Promise<void>
   /**
    * `/btw`: answer `prompt` on a fresh agent with the session's persona and model, no tool and a
    * private transcript removed afterwards, so nothing joins the session and a running turn goes on.
@@ -194,13 +242,16 @@ export function chatSessions(options: ChatSessionsOptions): {
   const incognito = isIncognito(options.env)
   const transient = incognito || !keepsTranscripts(options.env)
   // OC-131: a session that keeps no transcript keeps nothing in the database either.
-  const storage = transient ? undefined : (options.storage ?? chatStorageOf(readDatabaseSetting(options.env)))
+  const storage = transient
+    ? undefined
+    : (options.storage ?? chatStorageOf(readDatabaseSetting(options.env)))
   // OC-130: read at start, so a bad value refuses it; the templates themselves are read on first use.
   const templateOf = readTemplateOwnerChat(options.env) ? templateRuntimes(options.env) : undefined
   const open =
     options.getOrCreate ??
     // The skills folder is re-read on every turn of the session, not only when it opens (OC-72).
-    ((id: string, agentOptions: AgentOptions) => Agent.getOrCreate(id, toSdkAgentOptions(agentOptions)))
+    ((id: string, agentOptions: AgentOptions) =>
+      Agent.getOrCreate(id, toSdkAgentOptions(agentOptions)))
   if (!incognito && transient && options.env.LOOPCLAW_MEMORY?.trim().toLowerCase() === 'on') {
     throw new LoopClawConfigError(
       'LOOPCLAW_MEMORY=on needs LOOPCLAW_TRANSCRIPTS=on: memory recalls from the chat transcripts, and with transcripts off none is kept',
@@ -234,11 +285,18 @@ export function chatSessions(options: ChatSessionsOptions): {
     const run = modelExampleRunner(askFresh)
     const logged: typeof run = async (draft) => {
       const result = await run(draft)
-      if (!result.passed) options.write(`loopclaw: the agent's skill ${draft.name} was not saved: ${result.output ?? 'its example failed'}`)
+      if (!result.passed)
+        options.write(
+          `loopclaw: the agent's skill ${draft.name} was not saved: ${result.output ?? 'its example failed'}`,
+        )
       return result
     }
-    return skillWriteTool(new SkillWorkshop(logged, skillShelf(join(workspace, 'skills'))), (name) =>
-      options.write(`loopclaw: the agent saved the skill ${name} in ${join(workspace, 'skills')} (its example passed)`),
+    return skillWriteTool(
+      new SkillWorkshop(logged, skillShelf(join(workspace, 'skills'))),
+      (name) =>
+        options.write(
+          `loopclaw: the agent saved the skill ${name} in ${join(workspace, 'skills')} (its example passed)`,
+        ),
     )
   }
   // OC-64: with LOOPCLAW_IMAGE_MODEL set, an owner's direct message can draw. Each image costs
@@ -246,39 +304,53 @@ export function chatSessions(options: ChatSessionsOptions): {
   const imageSettings = readImageSettings(options.env)
   const outbox = new ImageOutbox()
   const draws = (event: MessageEvent): boolean =>
-    imageSettings !== undefined && event.channel.type === 'dm' && scopeOf(event, owners) === OWNER_SCOPE
+    imageSettings !== undefined &&
+    event.channel.type === 'dm' &&
+    scopeOf(event, owners) === OWNER_SCOPE
   // OC-64, OC-141, OC-156, OC-157: video, music and xAI code execution cost money on the owner's key,
   // and a GitHub token may read private repositories, so these too are only an owner's direct
   // message's. A clip goes out with the reply.
   const mediaSettings = readMediaSettings(options.env)
   const hubSettings = readHubSettings(options.env)
   const xaiSettings = readXaiCodeExecutionSettings(options.env)
-  const ownerDirect = (event: MessageEvent): boolean => event.channel.type === 'dm' && scopeOf(event, owners) === OWNER_SCOPE
+  const ownerDirect = (event: MessageEvent): boolean =>
+    event.channel.type === 'dm' && scopeOf(event, owners) === OWNER_SCOPE
   /** The tools only an owner's direct message holds, bound to the session's workspace. */
   const ownerTools = (event: MessageEvent, workspace: string): CustomTool[] => [
     ...(teaches(event) ? [workshopTool(workspace)] : []),
     ...(imageSettings !== undefined && draws(event)
-      ? [imageGenerateTool(imageSettings, workspace, (image) => outbox.add(router.resolveAgentId(event), image))]
+      ? [
+          imageGenerateTool(imageSettings, workspace, (image) =>
+            outbox.add(router.resolveAgentId(event), image),
+          ),
+        ]
       : []),
     ...(mediaSettings !== undefined && ownerDirect(event)
-      ? mediaTools(mediaSettings, workspace, (clip) => outbox.add(router.resolveAgentId(event), clip))
+      ? mediaTools(mediaSettings, workspace, (clip) =>
+          outbox.add(router.resolveAgentId(event), clip),
+        )
       : []),
     ...(ownerDirect(event) ? hubTools(hubSettings) : []),
     ...(ownerDirect(event) ? xaiCodeExecutionTools(xaiSettings) : []),
   ]
   /** The session tools only an owner's direct message holds, bound to that session. */
   const sessionToolsOf = (event: MessageEvent): readonly CustomTool[] =>
-    options.sessionTools === undefined || event.channel.type !== 'dm' || scopeOf(event, owners) !== OWNER_SCOPE
+    options.sessionTools === undefined ||
+    event.channel.type !== 'dm' ||
+    scopeOf(event, owners) !== OWNER_SCOPE
       ? []
       : options.sessionTools(router.resolveAgentId(event), event)
-  const ownsDirectChat = (event: MessageEvent): boolean => event.channel.type === 'dm' && scopeOf(event, owners) === OWNER_SCOPE
+  const ownsDirectChat = (event: MessageEvent): boolean =>
+    event.channel.type === 'dm' && scopeOf(event, owners) === OWNER_SCOPE
   /**
    * `skill_read` over the sender's skill roots, their library included (OC-140). It goes before the
    * channel's, whose roots leave the library out and whose tool would otherwise win by name.
    */
   const personalSkillRead = (event: MessageEvent): CustomTool[] => {
     const personal = personalLibraryOf?.(event)
-    return personal === undefined ? [] : [...(agentOptionsFor(options.env, [personal.skillsDir]).tools ?? [])] as CustomTool[]
+    return personal === undefined
+      ? []
+      : ([...(agentOptionsFor(options.env, [personal.skillsDir]).tools ?? [])] as CustomTool[])
   }
   /** `skill_library` over the sender's own library, in a session that serves only them (OC-140). */
   const libraryTools = (event: MessageEvent): CustomTool[] => {
@@ -304,21 +376,34 @@ export function chatSessions(options: ChatSessionsOptions): {
   }
   const container = new Container()
   /** The environment the answering agent's sessions read: its own model when `LOOPCLAW_AGENT_MODELS` names one. */
-  const envOf = (event: MessageEvent) => envForAgent(options.env, agentSettings.get(agentRouter?.route(routeInputOf(event)).id ?? MAIN_AGENT))
+  const envOf = (event: MessageEvent) =>
+    envForAgent(
+      options.env,
+      agentSettings.get(agentRouter?.route(routeInputOf(event)).id ?? MAIN_AGENT),
+    )
   const optionsFor = (event: MessageEvent): AgentOptions => {
     // A bound peer or platform is answered by its own agent: that agent's workspace and persona.
     const routed = agentRouter?.route(routeInputOf(event))
     const workspace = routed?.workspace ?? settings.workspace
     const personal = personalLibraryOf?.(event)
     const agent = routed?.id ?? MAIN_AGENT
-    const own = sessionAgentOptions(envForAgent(options.env, agentSettings.get(agent)), workspace, personal === undefined ? [] : [personal.skillsDir])
+    const own = sessionAgentOptions(
+      envForAgent(options.env, agentSettings.get(agent)),
+      workspace,
+      personal === undefined ? [] : [personal.skillsDir],
+    )
     // The shared guidance of the agent that answers (OC-124), around its own persona.
     const persona = { ...own, systemPrompt: withAgentGuidance(guidance, own.systemPrompt, agent) }
     const context = options.contextFor?.(router.resolveAgentId(event))
     const base =
       context === undefined
         ? persona
-        : { ...persona, systemPrompt: [persona.systemPrompt, context].filter((part) => part !== undefined && part !== '').join('\n\n') }
+        : {
+            ...persona,
+            systemPrompt: [persona.systemPrompt, context]
+              .filter((part) => part !== undefined && part !== '')
+              .join('\n\n'),
+          }
     const profiled = options.toolsFor?.(event, agent)
     const plugins = [
       ...(options.plugins?.() ?? []),
@@ -366,7 +451,8 @@ export function chatSessions(options: ChatSessionsOptions): {
   const openSession = async (id: string, event: MessageEvent): Promise<SessionAgent> => {
     const placed = placements.get(agentRouter?.route(routeInputOf(event)).id ?? MAIN_AGENT)
     // The worker keeps this session's conversation and persona; nothing of the local agent opens here.
-    if (placed !== undefined && options.workerHub !== undefined) return workerSessionAgent(options.workerHub, placed, id)
+    if (placed !== undefined && options.workerHub !== undefined)
+      return workerSessionAgent(options.workerHub, placed, id)
     const sessionOptions = optionsFor(event)
     const dir = sessionOptions.local?.sessionDir
     const cwd = sessionOptions.local?.cwd
@@ -384,7 +470,9 @@ export function chatSessions(options: ChatSessionsOptions): {
       locations.set(id, here)
     }
     const added = [
-      ...((teaches(event) || draws(event)) && typeof cwd === 'string' ? ownerTools(event, cwd) : []),
+      ...((teaches(event) || draws(event)) && typeof cwd === 'string'
+        ? ownerTools(event, cwd)
+        : []),
       ...sessionToolsOf(event),
       ...(ownsDirectChat(event) ? (options.ownerChatTools?.(event) ?? []) : []),
       ...libraryTools(event),
@@ -407,7 +495,9 @@ export function chatSessions(options: ChatSessionsOptions): {
           // sender's library (OC-140) are only in the session's, so the session's win.
           ...skillSettingsOf(sessionOptions),
           // The SDK's memory: this sender's own partition, outside the cwd, reviewed after each turn.
-          ...(memory === undefined ? {} : { memory: withIndexStore(memory.settings(scope), storage) }),
+          ...(memory === undefined
+            ? {}
+            : { memory: withIndexStore(memory.settings(scope), storage) }),
           ...(backendOptions.plugins === undefined
             ? {}
             : {
@@ -420,11 +510,19 @@ export function chatSessions(options: ChatSessionsOptions): {
           systemPrompt: extra.systemPrompt ?? sessionOptions.systemPrompt ?? channel.systemPrompt,
           // Every source's tools together: the channel's carry `skill_read` and would otherwise replace
           // the profile's. A name already taken keeps its first tool.
-          tools: uniqueByName([...(extra.tools ?? []), ...personalSkillRead(event), ...(channel.tools ?? []), ...(sessionOptions.tools ?? []), ...added]),
+          tools: uniqueByName([
+            ...(extra.tools ?? []),
+            ...personalSkillRead(event),
+            ...(channel.tools ?? []),
+            ...(sessionOptions.tools ?? []),
+            ...added,
+          ]),
           local: {
             ...sessionOptions.local,
             ...channel.local,
-            ...(storage === undefined ? {} : { sessionStore: storage.sessionStore, usageStore: storage.usageStore }),
+            ...(storage === undefined
+              ? {}
+              : { sessionStore: storage.sessionStore, usageStore: storage.usageStore }),
           },
         }
         const extended = template === undefined ? opened : withTemplateExtensions(opened, template)
@@ -436,8 +534,14 @@ export function chatSessions(options: ChatSessionsOptions): {
       const recorded =
         memory === undefined ? opened : memory.record(opened, surfaceOf(id), keyOf(id), scope)
       const agent =
-        options.ownerChatAgent !== undefined && ownsDirectChat(event) ? options.ownerChatAgent(recorded, keyOf(id)) : recorded
-      return reportDisposeFailure(transient ? withIncognitoCleanup(agent, dir) : agent, keyOf(id), options.write)
+        options.ownerChatAgent !== undefined && ownsDirectChat(event)
+          ? options.ownerChatAgent(recorded, keyOf(id))
+          : recorded
+      return reportDisposeFailure(
+        transient ? withIncognitoCleanup(agent, dir) : agent,
+        keyOf(id),
+        options.write,
+      )
     } catch (error) {
       if (transient) removeIncognitoDir(dir)
       throw error
@@ -447,12 +551,15 @@ export function chatSessions(options: ChatSessionsOptions): {
   const pool: SessionPool<MessageEvent> = Agent.sessionPool<MessageEvent>({
     // The pool hands the first lease's event to the factory: the options and scope come from it.
     // The pool types its agents as `SDKAgent`; these are `SessionAgent`s (the app's own port).
-    agent: async ({ agentId, context }) => (await openSession(agentId, context)) as unknown as SDKAgent,
+    agent: async ({ agentId, context }) =>
+      (await openSession(agentId, context)) as unknown as SDKAgent,
     agentId: agentIdFor,
     generations,
     idleMs: settings.idleMinutes * 60_000,
     maxOpen: settings.maxOpenSessions,
   })
+  // Every session key leased so far: a rebuild of one whose agent is no longer open does nothing.
+  const leasedKeys = new Set<string>()
   let stopping = false
   const refuseIfStopping = (): void => {
     if (stopping) throw new Error('loopclaw is stopping: no new chat turn starts')
@@ -461,8 +568,14 @@ export function chatSessions(options: ChatSessionsOptions): {
     async lease(event) {
       refuseIfStopping()
       try {
-        const lease = await pool.lease(router.resolveAgentId(event), event)
-        return { agent: lease.agent as unknown as SessionAgent, agentId: lease.agentId, release: lease.release }
+        const key = router.resolveAgentId(event)
+        leasedKeys.add(key)
+        const lease = await pool.lease(key, event)
+        return {
+          agent: lease.agent as unknown as SessionAgent,
+          agentId: lease.agentId,
+          release: lease.release,
+        }
       } catch (error) {
         // A stop that began while the lease waited (a reset, a dispose, an opening) refuses it.
         refuseIfStopping()
@@ -471,13 +584,17 @@ export function chatSessions(options: ChatSessionsOptions): {
     },
     reset: (event) => pool.reset(router.resolveAgentId(event)),
     rebuild: (event) => pool.rebuild(router.resolveAgentId(event)),
+    modelSettingsChanged: () => {
+      for (const key of leasedKeys) pool.rebuild(key)
+    },
     heldIds: () => pool.heldIds(),
     async disposeAll() {
       stopping = true
       for (const seed of staged.values()) rmSync(seed.sessionDir, { recursive: true, force: true })
       staged.clear()
       const { stillRunning } = await pool.disposeAll({ drainMs: STOP_WAIT_MS })
-      for (const key of stillRunning) options.write(`loopclaw: stopping with a turn still running in session ${key}`)
+      for (const key of stillRunning)
+        options.write(`loopclaw: stopping with a turn still running in session ${key}`)
       // The agents are gone; the stores they wrote through close last.
       await storage?.dispose()
     },
@@ -504,15 +621,19 @@ export function chatSessions(options: ChatSessionsOptions): {
         ...(typeof workspace === 'string' ? [join(workspace, 'skills')] : []),
         join(options.env.HOME?.trim() || homedir(), '.loopclaw', 'skills'),
         // The sender's own library (OC-140) and the creative skills (OC-143), as the session offers them.
-        ...[personalLibraryOf?.(event)?.skillsDir].filter((dir): dir is string => dir !== undefined),
+        ...[personalLibraryOf?.(event)?.skillsDir].filter(
+          (dir): dir is string => dir !== undefined,
+        ),
         ...creativeSkillDirs(options.env),
       ]
       const found = await discoverSkillsInOrder(dirs)
       const names = new Set(found.map((skill) => skill.name))
-      return [...found, ...bundledSkills().filter((skill) => !names.has(skill.name))].map((skill) => ({
-        name: skill.name,
-        description: skill.description ?? '',
-      }))
+      return [...found, ...bundledSkills().filter((skill) => !names.has(skill.name))].map(
+        (skill) => ({
+          name: skill.name,
+          description: skill.description ?? '',
+        }),
+      )
     },
     withAgent: (event, work) => boundary.withAgent(event, work),
     conversation: async (event, { waitForWrites }) => {
@@ -524,11 +645,14 @@ export function chatSessions(options: ChatSessionsOptions): {
       const key = router.resolveAgentId(event)
       const generation = generations.current(key)
       const from = locationOf(event, agentIdFor(key, generation))
-      if (from === undefined) throw new ConversationError('no_history', `session ${key} has no message to fork yet`)
+      if (from === undefined)
+        throw new ConversationError('no_history', `session ${key} has no message to fork yet`)
       const next = agentIdFor(key, generation + 1)
       const local = optionsFor(event).local
       // A transient session's next agent gets its directory when it opens, so the copy waits in a temp one.
-      const sessionDir = transient ? mkdtempSync(join(tmpdir(), 'loopclaw-fork-')) : local?.sessionDir
+      const sessionDir = transient
+        ? mkdtempSync(join(tmpdir(), 'loopclaw-fork-'))
+        : local?.sessionDir
       if (sessionDir === undefined || typeof local?.cwd !== 'string') {
         throw new ConversationError('no_history', `session ${key} keeps no transcript to fork`)
       }
@@ -543,6 +667,47 @@ export function chatSessions(options: ChatSessionsOptions): {
       if (transient) staged.set(next, target)
       await sessions.reset(event)
       return forked
+    },
+    rewind: async (event, beforeUserTurn) => {
+      const key = router.resolveAgentId(event)
+      const generation = generations.current(key)
+      const from = locationOf(event, agentIdFor(key, generation))
+      // Every record of the last turn is written before the turns are counted and the cut is taken.
+      if (from !== undefined)
+        await readConversation(from, { waitForWrites: true, sendLock: withCwdMutex })
+      const turns = from === undefined ? 0 : (await userTurnsOf(from)).length
+      if (from === undefined || beforeUserTurn > turns) {
+        throw new RewindTurnError(
+          `session ${key} has ${String(turns)} message(s) of the owner, so there is no message ${String(beforeUserTurn)} to go back before`,
+        )
+      }
+      const next = agentIdFor(key, generation + 1)
+      const local = optionsFor(event).local
+      if (typeof local?.cwd !== 'string')
+        throw new ConversationError('no_history', `session ${key} keeps no transcript to rewind`)
+      if (transient) {
+        // The next agent gets its directory when it opens: the cut copy waits in a temp one, beside a
+        // full copy that is the cut's source, since the session's own directory goes with its agent.
+        const sessionDir = mkdtempSync(join(tmpdir(), 'loopclaw-rewind-'))
+        try {
+          const copy = { sessionDir, cwd: local.cwd, agentId: `${next}-source` }
+          await forkConversation(from, copy, { sendLock: withCwdMutex })
+          await forkBeforeUserTurn(copy.agentId, next, beforeUserTurn, {
+            cwd: local.cwd,
+            root: sessionDir,
+          })
+        } catch (error) {
+          rmSync(sessionDir, { recursive: true, force: true })
+          throw error
+        }
+        staged.set(next, { sessionDir, cwd: local.cwd, agentId: next })
+      } else {
+        await forkBeforeUserTurn(from.agentId, next, beforeUserTurn, {
+          cwd: local.cwd,
+          root: from.sessionDir,
+        })
+      }
+      await sessions.reset(event)
     },
     askAside: async (event, prompt) => {
       const base = optionsFor(event)
@@ -560,7 +725,8 @@ export function chatSessions(options: ChatSessionsOptions): {
         )()
         try {
           const outcome = await (await agent.send(prompt)).wait()
-          if (outcome.status !== 'finished') throw new Error(`the side question's run ended ${outcome.status}`)
+          if (outcome.status !== 'finished')
+            throw new Error(`the side question's run ended ${outcome.status}`)
           return String(outcome.result ?? '')
         } finally {
           await agent.dispose()
@@ -606,7 +772,8 @@ function ownerKeys(env: Readonly<Record<string, string | undefined>>): ReadonlyS
     const at = entry.indexOf(':')
     return at < 1 ? [] : [senderKey(entry.slice(0, at).trim(), entry.slice(at + 1).trim())]
   })
-  return new Set(keys)
+  // The WebChat names its owner only for a browser holding an owner's session (#52).
+  return new Set([...keys, senderKey('webchat', WEBCHAT_OWNER_SENDER)])
 }
 
 /**
@@ -624,7 +791,10 @@ function scopeOf(event: MessageEvent | undefined, owners: ReadonlySet<string>): 
 /** The skill roots and their per-turn refresh an agent's options carry, as they are. */
 function skillSettingsOf(agentOptions: AgentOptions): AgentOptions {
   const { skills, skillsRefresh } = agentOptions as AgentOptions & { skillsRefresh?: unknown }
-  return { ...(skills === undefined ? {} : { skills }), ...(skillsRefresh === undefined ? {} : { skillsRefresh }) } as AgentOptions
+  return {
+    ...(skills === undefined ? {} : { skills }),
+    ...(skillsRefresh === undefined ? {} : { skillsRefresh }),
+  } as AgentOptions
 }
 
 /** An incognito agent whose private transcript directory is removed once it is disposed. */
@@ -680,6 +850,11 @@ function reportDisposeFailure(
 }
 
 /** `settings` with the memory index kept in `storage` (OC-131); as they are without one. */
-function withIndexStore(settings: MemorySettings, storage: ChatStorage | undefined): MemorySettings {
-  return storage === undefined ? settings : { ...settings, index: { ...settings.index, store: storage.memoryIndex } }
+function withIndexStore(
+  settings: MemorySettings,
+  storage: ChatStorage | undefined,
+): MemorySettings {
+  return storage === undefined
+    ? settings
+    : { ...settings, index: { ...settings.index, store: storage.memoryIndex } }
 }

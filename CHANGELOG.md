@@ -6,6 +6,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [loopzero-agents 0.5.0, create-loopzero 0.3.1, loopzero-host 0.5.0, loopzero 0.7.3, loopclaw 0.5.0] - 2026-12-09
+
+### Added
+
+- `loopclaw`: the WebChat composer attaches files and images, picks the model and the effort, shows context use and, for the owner, switches between asking before commands and full access. (#56)
+- `loopclaw`: an owner's chat schedules from a sentence ("in 2 minutes, send me X here") and the job answers in that chat, the WebChat included; `loopzero-agents` adds one-time `@at` jobs and chat-bound schedule tools. (#53)
+- `loopclaw`: a WebChat browser signed in as the owner chats with the owner's tools; a tab holding only the WebChat token still gets none. (#52)
+- `loopclaw`: the owner answers a WebChat chat's shell command from the browser (allow once, always allow, deny), and a refusal for lack of an approver names the ways to get one. (#54)
+- `loopclaw`: the WebChat's operator pages open for an owner's browser session without the control token, and `loopclaw onboard` asks whether to turn them on (`--operator-pages`). (#55)
+- `loopzero-host/browser-access`: one-use sign-in links. `createSignInLinks` issues tickets kept only as their digest; `createBrowserAccess({ signInLinks })` redeems one on `POST <base>/access/link` for a session cookie, and `browserAccessAdminRoute` mints one on `POST <path>/link` behind the master token. (#60)
+- `loopclaw`: `loopclaw open` prints, and on a desktop opens, a one-use link that signs a browser into the WebChat. (#60)
+- `loopclaw`: WebChat messages can be copied as Markdown, the last reply retried, and an owner's message edited and sent again; `POST /webchat/rewind` moves the server's conversation back before that message first, so the model never sees the dropped exchange. (#61)
+- `loopclaw`: each WebChat reply shows its tokens, how long it took and, when the turn was priced, its cost, and a chat with more than one reply shows its total. (#57)
+- `loopclaw`: `loopclaw doctor` tests the model key with OpenRouter's key lookup, failing on a refused key or a spent limit and warning when the account never bought credit, and looks for the running instance, printing `loopclaw start` when nothing answers. `--offline` skips both. (#59)
+- `loopclaw`: the WebChat in Brazilian Portuguese, and a first visit opens in the browser's language when the page has it, falling back to English. (#58)
+- `loopzero-agents`: a failed turn rejects in the client with `AgentTurnError`, whose `code` is the one the server sent, so an app can tell an invalid key from an empty balance while the error text stays masked. (#48)
+
+### Fixed
+
+- `loopclaw`: a model, key or thinking level changed in the configuration file reaches the chats already open on their next turn. Until now only new conversations got it, and an open one kept the old key until a restart. (#49)
+- `loopclaw`: a turn that fails at the model provider shows in the WebChat thread, saying what to fix for a refused key, an empty balance, a rate limit, an unavailable model or a conversation that is too long, and pointing to the server log otherwise. It used to leave the owner's message alone on screen. (#48)
+- `loopzero-agents`, `loopclaw`: the client and the LoopClaw WebChat work on a page that is not a secure context, such as plain HTTP from a LAN or container address. Both drew ids from `crypto.randomUUID`, which browsers leave out there, and the WebChat went blank after the token; `randomId()` from `loopzero-agents/client` falls back to `crypto.getRandomValues`. (#50)
+- `loopclaw`: `--help` or `-h` after any command prints that command's usage and exits 0; `loopclaw onboard --help` used to fail with `Unknown option '--help'` and exit 2. (#51)
+
 ## [loopzero 0.7.2, loopclaw 0.4.2] - 2026-12-09
 
 ### Fixed

@@ -24,6 +24,7 @@ export function parseOnboard(args: readonly string[]): OnboardOptions {
         owners: { type: 'string' },
         workspace: { type: 'string' },
         'install-daemon': { type: 'boolean' },
+        'operator-pages': { type: 'boolean' },
       },
     }))
   } catch (error) {
@@ -33,6 +34,7 @@ export function parseOnboard(args: readonly string[]): OnboardOptions {
     yes: values.yes === true,
     force: values.force === true,
     installDaemon: values['install-daemon'] === true,
+    operatorPages: values['operator-pages'] === true,
     model: values.model,
     apiKeyEnv: values['api-key-env'],
     port: values.port,

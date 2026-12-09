@@ -1,16 +1,19 @@
 import { useAgent, type UseAgentReturn } from 'loopzero-agents/client/react'
+import { randomId } from 'loopzero-agents/client'
 import { ChatThread } from 'loopzero-ui/chat-thread'
 import { Markdown } from 'loopzero-ui/markdown'
 import { I18nProvider, useI18n } from 'loopzero-ui'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 
 import { parseWidget } from '../src/canvas/widget-schema.js'
-import { WEBCHAT_API, webchatAgentOptions } from './agent-options.js'
+import { WEBCHAT_API, WEBCHAT_REWIND, webchatAgentOptions } from './agent-options.js'
 import {
   ArrowUp,
   Bell,
   Bot,
   BrandMark,
+  Check,
+  Copy,
   CalendarClock,
   CircleArrowUp,
   Coins,
@@ -22,8 +25,10 @@ import {
   MessageSquare,
   Moon,
   PanelLeft,
+  Pencil,
   Puzzle,
   Radio,
+  RotateCcw,
   ScrollText,
   ShieldCheck,
   SlidersHorizontal,
@@ -34,15 +39,29 @@ import {
 } from './icons.js'
 import { readLocale, writeLocale } from './locale-store.js'
 import { WEBCHAT_MESSAGES } from './messages.js'
+import {
+  ComposerControls,
+  type ComposerOffer,
+  PickedFiles,
+  useComposerPicks,
+} from './composer-controls.js'
 import { type Overview, useOverview } from './overview.js'
 import { isOperatorView, OperatorGate, OperatorPage, type OperatorView } from './operator-pages.js'
-import { readOperatorToken, writeOperatorToken } from './operator-rpc.js'
+import { OWNER_SESSION, readOperatorToken, writeOperatorToken } from './operator-rpc.js'
 import { Dot, PageHeader, Quiet, Row, Rows, Stats, Surface } from './surface.js'
 import { useTheme } from './theme.js'
 import { readToken, writeToken } from './token-store.js'
-import { cancelPairing, holdsSession, usePairing } from './browser-access.js'
+import {
+  cancelPairing,
+  holdsSession,
+  redeemSignInTicket,
+  takeSignInTicket,
+  usePairing,
+} from './browser-access.js'
 import { TalkControl } from './talk.js'
 import { WidgetView } from './widget-view.js'
+import { WaitingCommands } from './waiting-commands.js'
+import { ScheduledAnswers } from './scheduled-answers.js'
 
 type ThreadMessage = UseAgentReturn['thread'][number]
 
@@ -50,7 +69,11 @@ type ThreadMessage = UseAgentReturn['thread'][number]
 type View = 'chat' | 'channels' | 'schedules' | OperatorView
 
 /** The operator pages in the menu, in OpenClaw's Control UI order: each one's icon and label key. */
-const OPERATOR_PLACES: readonly { readonly view: OperatorView; readonly icon: ReactNode; readonly label: string }[] = [
+const OPERATOR_PLACES: readonly {
+  readonly view: OperatorView
+  readonly icon: ReactNode
+  readonly label: string
+}[] = [
   { view: 'overview', icon: <Gauge />, label: 'nav.op.overview' },
   { view: 'live-channels', icon: <Radio />, label: 'nav.op.channels' },
   { view: 'agents', icon: <Bot />, label: 'nav.op.agents' },
@@ -157,9 +180,12 @@ function PairingPanel({ onPaired }: { readonly onPaired: () => void }) {
 function TokenForm({
   onToken,
   onPaired,
+  linkSpent,
 }: {
   readonly onToken: (token: string) => void
   readonly onPaired: () => void
+  /** The page was opened from a sign-in link the server no longer accepts. */
+  readonly linkSpent: boolean
 }) {
   const { t } = useI18n()
   const [value, setValue] = useState('')
@@ -178,6 +204,11 @@ function TokenForm({
           <BrandMark size={28} />
           <h1>LoopClaw</h1>
         </header>
+        {linkSpent ? (
+          <p className="claw-turn-error" role="alert">
+            {t('gate.linkSpent')}
+          </p>
+        ) : null}
         <PairingPanel onPaired={onPaired} />
         <p className="claw-gate-lede">{t('gate.lede')}</p>
         <label>
@@ -202,7 +233,7 @@ interface Conversation {
   readonly title: string | undefined
 }
 
-const newConversation = (): Conversation => ({ id: crypto.randomUUID(), title: undefined })
+const newConversation = (): Conversation => ({ id: randomId(), title: undefined })
 
 /** One place in the menu: an icon, a name, and a count when there is one. */
 function Place({
@@ -255,8 +286,7 @@ function Sidebar({
   const { t } = useI18n()
   // Newest first, and only the ones the owner has said something in.
   const listed = conversations.filter((conversation) => conversation.title !== undefined).reverse()
-  const onFresh =
-    view === 'chat' && conversations.find((c) => c.id === active)?.title === undefined
+  const onFresh = view === 'chat' && conversations.find((c) => c.id === active)?.title === undefined
   return (
     <aside className="claw-side">
       <header className="claw-side-head">
@@ -345,7 +375,16 @@ function Sidebar({
   )
 }
 
-/** The language switch, English or Svenska, kept for the tab. */
+/** The page's language on `<html lang>`, so screen readers and translation tools read it right (#58). */
+function DocumentLanguage() {
+  const { locale } = useI18n()
+  useEffect(() => {
+    document.documentElement.lang = locale
+  }, [locale])
+  return null
+}
+
+/** The language switch, each language named in itself, kept for the tab. */
 function LanguageSwitch() {
   const { t, locale, setLocale } = useI18n()
   const choose = (value: string): void => {
@@ -360,6 +399,7 @@ function LanguageSwitch() {
         <span className="claw-hidden">{t('language.label')}</span>
         <select value={locale} onChange={(event) => choose(event.target.value)}>
           <option value="en">English</option>
+          <option value="pt-BR">Português (Brasil)</option>
           <option value="sv">Svenska</option>
         </select>
       </label>
@@ -505,7 +545,13 @@ function Composer({
   onStop,
   model,
   talk,
+  controls,
+  files,
 }: {
+  /** The composer's pickers (#56), in the bar. */
+  readonly controls?: ReactNode
+  /** The files of the next message, over the text box. */
+  readonly files?: ReactNode
   readonly value: string
   readonly onValueChange: (next: string) => void
   readonly onSubmit: (message: string) => void
@@ -524,6 +570,7 @@ function Composer({
         onSubmit(value)
       }}
     >
+      {files}
       <label>
         <span className="claw-hidden">{t('composer.label')}</span>
         <textarea
@@ -540,6 +587,7 @@ function Composer({
         />
       </label>
       <div className="claw-composer-bar">
+        {controls}
         {model === undefined ? null : (
           <span className="claw-composer-model">{modelName(model)}</span>
         )}
@@ -569,14 +617,117 @@ function Composer({
   )
 }
 
+/** What the chat does once it reopens after a rewind: send the message again, or hand it back to edit. */
+type AfterRewind = { readonly send: string } | { readonly draft: string } | undefined
+
+/** Put `text` on the clipboard; outside a secure context, where the Clipboard API is absent, through a selection. */
+async function copyText(text: string): Promise<void> {
+  if (navigator.clipboard !== undefined) {
+    await navigator.clipboard.writeText(text)
+    return
+  }
+  const area = document.createElement('textarea')
+  area.value = text
+  area.setAttribute('readonly', '')
+  area.style.position = 'fixed'
+  area.style.opacity = '0'
+  document.body.append(area)
+  area.select()
+  try {
+    if (!document.execCommand('copy')) throw new Error('the browser refused to copy')
+  } finally {
+    area.remove()
+  }
+}
+
+/** Ask the server to move the chat back to just before the owner's `beforeUserTurn`-th message (#61). */
+async function rewindChat(
+  token: string | undefined,
+  chatId: string,
+  beforeUserTurn: number,
+): Promise<void> {
+  const response = await fetch(WEBCHAT_REWIND, {
+    method: 'POST',
+    headers: { ...webchatAgentOptions(token).headers, 'content-type': 'application/json' },
+    body: JSON.stringify({ sessionId: chatId, beforeUserTurn }),
+  })
+  if (!response.ok) throw new Error(`rewind answered HTTP ${String(response.status)}`)
+}
+
+/**
+ * The chat, reopened on a shorter thread after a retry or an edit (getloopscale/loopzero#61): the
+ * server's session goes back first, then the thread here is cut at the same message, so what the
+ * page shows and what the model is sent stay the same conversation.
+ */
+function Chat(props: {
+  readonly token: string | undefined
+  readonly model: string | undefined
+  readonly chatId: string
+  readonly initialThread: readonly ThreadMessage[] | undefined
+  readonly onThread: (thread: ThreadMessage[]) => void
+}) {
+  const { t } = useI18n()
+  const [opened, setOpened] = useState<{
+    readonly generation: number
+    readonly thread: readonly ThreadMessage[] | undefined
+    readonly after: AfterRewind
+  }>({ generation: 0, thread: props.initialThread, after: undefined })
+  const [failed, setFailed] = useState(false)
+  const rewind = (thread: readonly ThreadMessage[], at: number, mode: 'retry' | 'edit'): void => {
+    const owner = thread[at]
+    if (owner === undefined || owner.role !== 'user') return
+    const beforeUserTurn = thread
+      .slice(0, at + 1)
+      .filter((message) => message.role === 'user').length
+    const text = textOf(owner)
+    setFailed(false)
+    rewindChat(props.token, props.chatId, beforeUserTurn).then(
+      () =>
+        setOpened((held) => ({
+          generation: held.generation + 1,
+          thread: thread.slice(0, at),
+          after: mode === 'retry' ? { send: text } : { draft: text },
+        })),
+      () => setFailed(true),
+    )
+  }
+  return (
+    <ChatView
+      key={opened.generation}
+      {...props}
+      initialThread={opened.thread}
+      after={opened.after}
+      onRewind={rewind}
+      notice={
+        failed ? (
+          <p className="claw-turn-error" role="alert">
+            {t('actions.rewindFailed')}
+          </p>
+        ) : null
+      }
+    />
+  )
+}
+
 /** The chat itself: the thread of messages and the composer, over `useAgent`. */
-function Chat({
+function ChatView({
   token,
   model,
+  offer,
   chatId,
   initialThread,
   onThread,
+  after,
+  onRewind,
+  notice,
 }: {
+  /** What the composer offers: attachments, models, efforts (#56). */
+  readonly offer?: ComposerOffer
+  /** What to do once open: resend the retried message, or put the edited one back in the composer. */
+  readonly after: AfterRewind
+  /** Go back before the owner's message at `at` in `thread`, to retry its reply or edit it. */
+  readonly onRewind: (thread: readonly ThreadMessage[], at: number, mode: 'retry' | 'edit') => void
+  readonly notice: ReactNode
   /** The WebChat token, or `undefined` when the browser holds a session cookie instead. */
   readonly token: string | undefined
   readonly model: string | undefined
@@ -587,22 +738,34 @@ function Chat({
   readonly onThread: (thread: ThreadMessage[]) => void
 }) {
   const { t } = useI18n()
-  const { thread, send, status, abort } = useAgent(WEBCHAT_API, {
+  const { thread, send, status, abort, error } = useAgent(WEBCHAT_API, {
     ...webchatAgentOptions(token),
     ...(initialThread === undefined ? {} : { initialThread }),
   })
-  const [draft, setDraft] = useState('')
+  const [draft, setDraft] = useState(after !== undefined && 'draft' in after ? after.draft : '')
   useEffect(() => onThread(thread), [thread, onThread])
+  // A retried message goes out once, as this chat opens on the thread cut before it.
+  const resent = useRef(false)
+  useEffect(() => {
+    if (resent.current || after === undefined || !('send' in after)) return
+    resent.current = true
+    void send({ message: after.send, sessionId: chatId })
+  }, [after, chatId, send])
   // Keep the newest text in view while it streams; a reader who scrolled up is moved back down.
   const end = useRef<HTMLDivElement>(null)
   useEffect(() => {
     end.current?.scrollIntoView?.({ block: 'end' })
   }, [thread])
+  const picks = useComposerPicks()
   const submit = (message: string): void => {
     if (message.trim() === '') return
     setDraft('')
-    void send({ message, sessionId: chatId })
+    const composer = picks.body()
+    picks.clearFiles()
+    void send({ message, sessionId: chatId, ...(composer === undefined ? {} : { composer }) })
   }
+  const lastReply = [...thread].reverse().find((message) => message.role === 'assistant')
+  const contextTokens = lastReply === undefined ? undefined : turnUsageOf(lastReply)?.tokens
   const streaming = status === 'streaming'
   const last = thread.at(-1)
   const waiting = streaming && (last?.role !== 'assistant' || textOf(last) === '')
@@ -613,8 +776,19 @@ function Chat({
       onSubmit={submit}
       running={streaming}
       onStop={abort}
-      model={model}
+      model={offer === undefined ? model : undefined}
       talk={<TalkControl token={token} chatId={chatId} />}
+      controls={
+        offer === undefined ? undefined : (
+          <ComposerControls
+            offer={offer}
+            picks={picks}
+            defaultModel={model}
+            contextTokens={contextTokens}
+          />
+        )
+      }
+      files={<PickedFiles picks={picks} />}
     />
   )
   if (thread.length === 0) {
@@ -642,7 +816,7 @@ function Chat({
     <main className="webchat">
       <ChatThread className="webchat-thread">
         <div className="webchat-column">
-          {thread.map((message: ThreadMessage) => (
+          {thread.map((message: ThreadMessage, index: number) => (
             <div key={message.id} className="claw-turn" data-from={message.role}>
               {message.role === 'assistant' ? (
                 <p className="claw-turn-head">
@@ -666,8 +840,23 @@ function Chat({
                   <WidgetView key={index} widget={widget} />
                 ))}
               </div>
+              {message.role === 'assistant' ? <TurnUsage usage={turnUsageOf(message)} /> : null}
+              <MessageActions
+                message={message}
+                busy={streaming}
+                canRetry={message.role === 'assistant' && index === thread.length - 1}
+                onRetry={() => onRewind(thread, lastOwnerIndex(thread), 'retry')}
+                onEdit={() => onRewind(thread, index, 'edit')}
+              />
             </div>
           ))}
+          <ChatTotal turns={thread.map(turnUsageOf)} />
+          {error === undefined || streaming ? null : <TurnError error={error} />}
+          {notice}
+          {/* A browser holding the owner's session answers its shell commands here (#54). */}
+          {token === undefined ? <WaitingCommands credential={OWNER_SESSION} /> : null}
+          {/* What the jobs scheduled from this chat answered (#53). */}
+          {token === undefined ? <ScheduledAnswers chatId={chatId} /> : null}
           {waiting ? (
             <p className="claw-live" role="status">
               <Dot tone="success" live />
@@ -679,6 +868,189 @@ function Chat({
       </ChatThread>
       <footer className="webchat-composer">{composer}</footer>
     </main>
+  )
+}
+
+/**
+ * Under a message (#61): copy its Markdown source; on the last reply, retry it; on the owner's
+ * message, edit and resend it. Retry and edit wait while a turn runs.
+ */
+function MessageActions({
+  message,
+  busy,
+  canRetry,
+  onRetry,
+  onEdit,
+}: {
+  readonly message: ThreadMessage
+  readonly busy: boolean
+  readonly canRetry: boolean
+  readonly onRetry: () => void
+  readonly onEdit: () => void
+}) {
+  const { t } = useI18n()
+  const [copied, setCopied] = useState<'yes' | 'failed' | undefined>()
+  const source = textOf(message)
+  if (source === '') return null
+  const copy = (): void => {
+    copyText(source).then(
+      () => setCopied('yes'),
+      () => setCopied('failed'),
+    )
+  }
+  return (
+    <div className="claw-message-actions" data-from={message.role}>
+      <button type="button" aria-label={t('actions.copy')} title={t('actions.copy')} onClick={copy}>
+        {copied === 'yes' ? <Check /> : <Copy />}
+      </button>
+      {message.role === 'user' ? (
+        <button
+          type="button"
+          aria-label={t('actions.edit')}
+          title={t('actions.edit')}
+          disabled={busy}
+          onClick={onEdit}
+        >
+          <Pencil />
+        </button>
+      ) : null}
+      {canRetry ? (
+        <button
+          type="button"
+          aria-label={t('actions.retry')}
+          title={t('actions.retry')}
+          disabled={busy}
+          onClick={onRetry}
+        >
+          <RotateCcw />
+        </button>
+      ) : null}
+      <span className="claw-hidden" aria-live="polite">
+        {copied === 'yes'
+          ? t('actions.copied')
+          : copied === 'failed'
+            ? t('actions.copyFailed')
+            : ''}
+      </span>
+    </div>
+  )
+}
+
+/** Where the owner's last message is in `thread`, or -1. */
+function lastOwnerIndex(thread: readonly ThreadMessage[]): number {
+  for (let at = thread.length - 1; at >= 0; at -= 1) if (thread[at]!.role === 'user') return at
+  return -1
+}
+
+/** What a finished reply took, from its `finish` metadata; each field only when the server sent it. */
+export interface TurnUsageFigures {
+  readonly tokens?: number
+  readonly durationMs?: number
+  readonly costUsd?: number
+}
+
+function finiteOr(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) ? value : undefined
+}
+
+export function turnUsageOf(message: ThreadMessage): TurnUsageFigures | undefined {
+  const metadata = (message as { metadata?: unknown }).metadata
+  if (message.role !== 'assistant' || typeof metadata !== 'object' || metadata === null)
+    return undefined
+  const { usage, durationMs, cost } = metadata as {
+    usage?: { totalTokens?: unknown }
+    durationMs?: unknown
+    cost?: unknown
+  }
+  const figures = {
+    ...(finiteOr(usage?.totalTokens) === undefined ? {} : { tokens: finiteOr(usage?.totalTokens) }),
+    ...(finiteOr(durationMs) === undefined || durationMs === 0
+      ? {}
+      : { durationMs: finiteOr(durationMs) }),
+    ...(finiteOr(cost) === undefined ? {} : { costUsd: finiteOr(cost) }),
+  }
+  return Object.keys(figures).length === 0 ? undefined : figures
+}
+
+/** A dollar amount at three significant digits, so a fraction of a cent still reads (#57). */
+function useUsd(): (amount: number) => string {
+  const { formatNumber } = useI18n()
+  return (amount) =>
+    formatNumber(amount, { style: 'currency', currency: 'USD', maximumSignificantDigits: 3 })
+}
+
+/** Under a reply: its tokens, how long it took and, when the turn was priced, its cost (#57). */
+function TurnUsage({ usage }: { readonly usage: TurnUsageFigures | undefined }) {
+  const { t, formatNumber } = useI18n()
+  const usd = useUsd()
+  if (usage === undefined) return null
+  const parts = [
+    ...(usage.tokens === undefined
+      ? []
+      : [t('usage.tokens', { count: formatNumber(usage.tokens) })]),
+    ...(usage.durationMs === undefined
+      ? []
+      : [
+          t('usage.seconds', {
+            seconds: formatNumber(usage.durationMs / 1000, { maximumFractionDigits: 1 }),
+          }),
+        ]),
+    ...(usage.costUsd === undefined ? [] : [usd(usage.costUsd)]),
+  ]
+  return <p className="claw-turn-usage">{parts.join(' · ')}</p>
+}
+
+/** The chat's tokens and cost so far; the cost only counts replies that were priced, and says so. */
+function ChatTotal({ turns }: { readonly turns: readonly (TurnUsageFigures | undefined)[] }) {
+  const { t, formatNumber } = useI18n()
+  const usd = useUsd()
+  const counted = turns.filter((turn): turn is TurnUsageFigures => turn !== undefined)
+  if (counted.length < 2) return null
+  const tokens = counted.reduce((sum, turn) => sum + (turn.tokens ?? 0), 0)
+  const priced = counted.filter((turn) => turn.costUsd !== undefined)
+  const cost = priced.reduce((sum, turn) => sum + (turn.costUsd ?? 0), 0)
+  const unpriced = counted.length - priced.length
+  return (
+    <p className="claw-chat-total">
+      {[
+        t('usage.chatTokens', { count: formatNumber(tokens) }),
+        ...(priced.length === 0 ? [] : [usd(cost)]),
+        ...(unpriced === 0 ? [] : [t('usage.unpriced', { count: unpriced })]),
+      ].join(' · ')}
+    </p>
+  )
+}
+
+/** The hint for each code a failed turn can carry (`src/webchat/create-run.ts`). */
+const TURN_ERROR_HINTS: Readonly<Record<string, string>> = {
+  provider_auth_failed: 'error.hint.key',
+  provider_quota_exceeded: 'error.hint.credit',
+  provider_rate_limited: 'error.hint.rate',
+  provider_model_unavailable: 'error.hint.model',
+  provider_context_too_long: 'error.hint.context',
+}
+
+/** What to tell the owner about a failed turn: the fix its code names, or where its details are. */
+export function turnErrorHint(error: Error): string {
+  const code = (error as { code?: unknown }).code
+  return (typeof code === 'string' ? TURN_ERROR_HINTS[code] : undefined) ?? 'error.hint.log'
+}
+
+/**
+ * A turn that failed, in the thread where the owner is looking (getloopscale/loopzero#48). The
+ * server masks the provider's text, which can name a host or a path, and sends a code; the code says
+ * what to fix, or the page points to the server log. The next message clears it.
+ */
+function TurnError({ error }: { readonly error: Error }) {
+  const { t } = useI18n()
+  return (
+    <div className="claw-turn-error" role="alert">
+      <p className="claw-turn-error-title">
+        <Dot tone="destructive" />
+        {t('error.title')}
+      </p>
+      <p className="claw-turn-error-hint">{t(turnErrorHint(error))}</p>
+    </div>
   )
 }
 
@@ -787,7 +1159,13 @@ function Shell({ token }: { readonly token: string | undefined }) {
     writeOperatorToken(value)
     setOperatorToken(value)
   }
+  // A browser holding an owner's session reaches the operator pages with it, no token typed (#55);
+  // the gate comes back only when the instance refused that session or a typed token.
+  const [sessionRefused, setSessionRefused] = useState(false)
+  const operatorCredential =
+    operatorToken ?? (token === undefined && !sessionRefused ? OWNER_SESSION : undefined)
   const forgetOperatorToken = useCallback(() => {
+    if (readOperatorToken() === undefined) setSessionRefused(true)
     writeOperatorToken(undefined)
     setOperatorToken(undefined)
   }, [])
@@ -860,10 +1238,10 @@ function Shell({ token }: { readonly token: string | undefined }) {
           onMenu={() => setMenu(true)}
         />
         {isOperatorView(view) ? (
-          operatorToken === undefined ? (
+          operatorCredential === undefined ? (
             <OperatorGate onToken={keepOperatorToken} />
           ) : (
-            <OperatorPage view={view} token={operatorToken} onRefused={forgetOperatorToken} />
+            <OperatorPage view={view} token={operatorCredential} onRefused={forgetOperatorToken} />
           )
         ) : view === 'channels' && overview !== undefined ? (
           <ChannelsPage overview={overview} />
@@ -874,6 +1252,7 @@ function Shell({ token }: { readonly token: string | undefined }) {
             key={active}
             token={token}
             model={overview?.model}
+            {...(overview?.composer === undefined ? {} : { offer: overview.composer })}
             chatId={active}
             initialThread={threads.current.get(active)}
             onThread={keep}
@@ -894,16 +1273,31 @@ type Access = { readonly kind: 'token'; readonly token: string } | { readonly ki
  * skips the form; while pairing is on the form also shows a code an owner can approve (OC-129).
  */
 export function ChatApp() {
+  // Read once: a `loopclaw open` link's ticket, already gone from the address bar (#60).
+  const [ticket] = useState(takeSignInTicket)
+  const [linkSpent, setLinkSpent] = useState(false)
   const [access, setAccess] = useState<Access | 'checking' | 'gate'>(() => {
     const token = readToken()
-    return token === undefined ? 'checking' : { kind: 'token', token }
+    return token === undefined || ticket !== undefined ? 'checking' : { kind: 'token', token }
   })
   useEffect(() => {
     if (access !== 'checking') return
-    holdsSession()
-      .then((held) => setAccess(held ? { kind: 'session' } : 'gate'))
+    const signIn = async (): Promise<boolean> => {
+      if (ticket !== undefined) {
+        if (await redeemSignInTicket(ticket)) return true
+        setLinkSpent(true)
+      }
+      return holdsSession()
+    }
+    signIn()
+      .then((held) => {
+        const token = readToken()
+        setAccess(
+          held ? { kind: 'session' } : token === undefined ? 'gate' : { kind: 'token', token },
+        )
+      })
       .catch(() => setAccess('gate'))
-  }, [access])
+  }, [access, ticket])
   const keep = (value: string): void => {
     writeToken(value)
     setAccess({ kind: 'token', token: value })
@@ -911,8 +1305,9 @@ export function ChatApp() {
   const paired = useCallback(() => setAccess({ kind: 'session' }), [])
   return (
     <I18nProvider locale={readLocale()} catalogues={WEBCHAT_MESSAGES}>
+      <DocumentLanguage />
       {access === 'checking' ? null : access === 'gate' ? (
-        <TokenForm onToken={keep} onPaired={paired} />
+        <TokenForm onToken={keep} onPaired={paired} linkSpent={linkSpent} />
       ) : (
         <Shell token={access.kind === 'token' ? access.token : undefined} />
       )}
