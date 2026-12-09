@@ -11,6 +11,12 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-09
+
+### Changed
+
+- Built on `loopzero` 0.7.3, `loopzero-agents` 0.5.0, `loopzero-host` 0.5.0 and `loopzero-sdk` 0.4.3.
+
 ### Added
 
 - The WebChat composer attaches files, picks the model and the reasoning effort, shows the context the last reply used and, in a browser signed in as the owner, switches the chat's permission mode. An image reaches the model as an image and a text file is added to the message; the model list is `LOOPCLAW_MODEL` and the fallback and fast models of its provider, and a picked model is the one asked and the one the usage line names; a picked effort is the chat's `/think` level; "Full access" is `/elevated on` for that chat. The fields travel in a `composer` object of `POST /webchat/chat`, and one this instance refuses answers 400 `composer_invalid`. ([#56](https://github.com/getloopscale/loopzero/issues/56))
@@ -26,6 +32,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- A reply on OpenRouter is priced from the cost OpenRouter reports for it, so the WebChat and the usage line show its cost instead of `unpriced` on a model the SDK's price list lacks. In `loopzero-sdk` 0.4.3. ([#57](https://github.com/getloopscale/loopzero/issues/57))
 - The owner's WebChat chat gets the owner's scope too: the owner's memory and the tools only an owner's direct chat adds (research jobs, schedules). The change for #52 gave it the owner's tool profile but left the sender unauthenticated, so those stayed out. ([#52](https://github.com/getloopscale/loopzero/issues/52))
 - A model, key or thinking level changed in the configuration file reaches the chats already open, on every surface, on their next turn; a turn in flight finishes on the agent it started with. Until now only new conversations got it, and an open one kept the old key until a restart. ([#49](https://github.com/getloopscale/loopzero/issues/49))
 - A turn that fails at the model provider shows in the WebChat thread. A refused key, an empty balance, a rate limit, an unavailable model and a conversation that is too long each say what to fix; any other failure points to the server log. The provider's own text stays in the log, since it can name a host or a path. It used to leave the owner's message alone on screen. ([#48](https://github.com/getloopscale/loopzero/issues/48))

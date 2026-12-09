@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [loopzero-agents 0.5.0, create-loopzero 0.3.1, loopzero-host 0.5.0, loopzero 0.7.3, loopclaw 0.5.0] - 2026-12-09
+
 ### Added
 
 - `loopclaw`: the WebChat composer attaches files and images, picks the model and the effort, shows context use and, for the owner, switches between asking before commands and full access. (#56)

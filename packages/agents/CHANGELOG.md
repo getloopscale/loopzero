@@ -1,5 +1,13 @@
 # loopzero-agents
 
+## 0.5.0
+
+### Minor Changes
+
+- a4c467e: The client draws its chat and message ids with `randomId()`, now exported from `loopzero-agents/client`, which falls back to `crypto.getRandomValues` where `crypto.randomUUID` is missing. Browsers leave `randomUUID` out of a page that is not a secure context (plain HTTP from a LAN or container address), and `useAgent` used to throw there on the first render.
+- d458fda: A failed turn rejects in the client with `AgentTurnError`, exported from `loopzero-agents/client`, whose `code` is the one the server sent in its `data-error-code` part. The server still masks the error text before a browser reads it, and the client used to drop the code, so `useAgent().error` could not tell an invalid key from an empty balance. An error that arrives without a code rejects as before.
+- 83579e7: A scheduled job can run once. The scheduler reads a cron of `@at <ISO 8601 instant with its offset>` as one run at that instant, then removes the job from the store; an instant that passed while the host was down runs at start. `schedule_job` takes `at` (an instant) or `after` (a delay such as `2m`) beside `cron`, exactly one of the three, and refuses an instant in the past. `createScheduleTools({ target })` binds the tools to one chat: the model names no platform or channel, and the list and cancel tools see only that chat's jobs. `readRunAt`, `atShorthand` and `AT_PREFIX` are exported from `loopzero-agents/tools`. (#53)
+
 ## 0.4.0
 
 ### Minor Changes
