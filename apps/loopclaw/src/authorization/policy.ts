@@ -69,6 +69,8 @@ export const loopClawSenderTrust: SenderTrust = TRUST
  * module does not know is not trusted.
  */
 export function platformAuthenticatesSender(platform: string): boolean {
+  // The WebChat route names the sender itself: `owner` only for an owner's browser session (#52).
+  if (platform === 'webchat') return true
   return TRUST.authenticates(platform)
 }
 

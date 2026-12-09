@@ -55,6 +55,7 @@ import {
 import { TalkControl } from './talk.js'
 import { WidgetView } from './widget-view.js'
 import { WaitingCommands } from './waiting-commands.js'
+import { ScheduledAnswers } from './scheduled-answers.js'
 
 type ThreadMessage = UseAgentReturn['thread'][number]
 
@@ -821,6 +822,8 @@ function ChatView({
           {notice}
           {/* A browser holding the owner's session answers its shell commands here (#54). */}
           {token === undefined ? <WaitingCommands credential={OWNER_SESSION} /> : null}
+          {/* What the jobs scheduled from this chat answered (#53). */}
+          {token === undefined ? <ScheduledAnswers chatId={chatId} /> : null}
           {waiting ? (
             <p className="claw-live" role="status">
               <Dot tone="success" live />

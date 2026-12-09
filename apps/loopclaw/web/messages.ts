@@ -49,6 +49,7 @@ export const WEBCHAT_MESSAGES: Catalogues = {
     'live.working': 'Working on it',
     'gate.linkSpent':
       'This sign-in link was already used or has expired. Run loopclaw open for a new one.',
+    'scheduled.title': 'Scheduled job',
     'approvals.waiting': 'Commands waiting for your answer',
     'approvals.run': 'Run this command?',
     'approvals.once': 'Allow once',
@@ -441,6 +442,7 @@ export const WEBCHAT_MESSAGES: Catalogues = {
     'live.working': 'Arbetar på det',
     'gate.linkSpent':
       'Den här inloggningslänken har redan använts eller har gått ut. Kör loopclaw open för en ny.',
+    'scheduled.title': 'Schemalagt jobb',
     'approvals.waiting': 'Kommandon som väntar på ditt svar',
     'approvals.run': 'Köra det här kommandot?',
     'approvals.once': 'Tillåt en gång',

@@ -1460,3 +1460,15 @@ html {
 .claw-waiting-actions .claw-waiting-deny {
   color: var(--destructive, var(--foreground));
 }
+
+/* Answers of the jobs scheduled from this chat (#53). */
+.claw-scheduled time {
+  margin-left: 0.5rem;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+
+.claw-scheduled-text {
+  margin: 0;
+  white-space: pre-wrap;
+}

@@ -13,9 +13,11 @@ import {
   jobAgentRunPort,
   type JobStore,
   type RunPort,
+  SCHEDULE_INBOX_PLATFORM,
   SCHEDULE_INBOX_TARGET,
   ScheduleInbox,
   type Scheduler,
+  type ScheduleTarget,
   withScheduleInbox,
 } from 'loopzero-agents/tools'
 import { gatewayDeliverPort } from 'loopzero-gateway-agent'
@@ -25,7 +27,7 @@ import { mcpSecretValues } from 'loopzero-agents/bridge'
 
 import { createContainer } from '../agent-container.js'
 import type { TurnAgent } from '../agent-port.js'
-import { maskSecrets } from 'loopzero-gateway'
+import { maskSecrets, type MessageEvent } from 'loopzero-gateway'
 import type { ChannelLoop } from '../channels/channel-loop.js'
 import type { AgentProfile } from '../routing/routing-env.js'
 import { type AgentToolOptions, workerToolOptions } from '../tools/tool-registry.js'
@@ -139,6 +141,10 @@ export interface RunningScheduler {
   readonly deliver: DeliverPort
   /** `schedule_job`, `list_scheduled_jobs` and `cancel_scheduled_job`, for `/control` agents only. */
   readonly scheduleTools: CustomTool[]
+  /** The same three tools bound to one owner chat: its jobs answer there, and it sees only its own (#53). */
+  chatScheduleTools(target: ScheduleTarget): CustomTool[]
+  /** Where jobs with no chat platform answer; absent with no workspace. */
+  readonly inbox: ScheduleInbox | undefined
   /**
    * Register the stored jobs and the heartbeat with the SDK `Cron`, start its timer, and print one
    * line. Does nothing once `stop()` ran, so a shutdown during the host's start leaves no timer.
@@ -199,6 +205,8 @@ export function wireScheduler(options: WireSchedulerOptions): RunningScheduler {
       }),
       ...(inbox === undefined ? [] : [createScheduleInboxTool(inbox)]),
     ],
+    chatScheduleTools: (target) => createScheduleTools({ scheduler, target }),
+    inbox,
     async start() {
       if (stopped) return
       for (const transient of [heartbeat, options.teamReport]) {
@@ -224,4 +232,20 @@ export function wireScheduler(options: WireSchedulerOptions): RunningScheduler {
       return scheduler.stop()
     },
   }
+}
+
+/** The inbox channel of one owner WebChat chat: `webchat-<chat id>`. */
+export function webchatInboxChannel(chatId: string): string {
+  return `webchat-${chatId}`
+}
+
+/**
+ * Where a job an owner schedules from a chat answers (#53): that chat on a channel, and for a WebChat
+ * chat, which no adapter reaches, the local inbox under the chat's id, which the page reads back.
+ * `undefined` for a WebChat chat when there is no inbox (no workspace).
+ */
+export function ownerChatTarget(event: MessageEvent, hasInbox: boolean): ScheduleTarget | undefined {
+  // `webchat` is no gateway platform: the WebChat route builds these events itself.
+  if ((event.platform as string) !== 'webchat') return { platform: event.platform, channelId: event.channel.id }
+  return hasInbox ? { platform: SCHEDULE_INBOX_PLATFORM, channelId: webchatInboxChannel(event.channel.id) } : undefined
 }

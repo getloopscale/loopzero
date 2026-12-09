@@ -11,6 +11,8 @@ export const WEBCHAT_OVERVIEW_PATH = `${WEBCHAT_ROUTE}/overview`
 export const WEBCHAT_REWIND_PATH = `${WEBCHAT_ROUTE}/rewind`
 /** `GET`: the shell commands waiting for the owner; `POST <path>/<id>`: answer one (#54). */
 export const WEBCHAT_APPROVALS_PATH = `${WEBCHAT_ROUTE}/approvals`
+/** `GET ?chat=<id>`: what the jobs scheduled from that owner chat answered (#53). */
+export const WEBCHAT_SCHEDULED_PATH = `${WEBCHAT_ROUTE}/scheduled`
 export const WEBCHAT_ASSETS_PREFIX = `${WEBCHAT_ROUTE}/assets/`
 
 /** `/webchat` itself or anything under `/webchat/`, and not `/webchatx` (EC-4). */

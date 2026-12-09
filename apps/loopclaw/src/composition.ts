@@ -90,6 +90,7 @@ import type { DockerRunner } from 'loopzero-agents/sandbox'
 import { adminRpcFirst, readAdminRpcSetting } from './control-plane/admin-rpc-route.js'
 import { withOwnerOperator } from './webchat/owner-operator.js'
 import { createWebApprovals, type WebApprovals } from './webchat/web-approvals.js'
+import type { ScheduledAnswer } from './webchat/scheduled-routes.js'
 import { WEBCHAT_OWNER_KEY_PREFIX } from './sessions/session-key.js'
 import {
   type AttentionNotices,
@@ -157,6 +158,8 @@ import {
 import {
   loadScheduleStore,
   type RunningScheduler,
+  ownerChatTarget,
+  webchatInboxChannel,
   wireScheduler,
 } from './scheduler/scheduler-wiring.js'
 import { readAgentAutomations } from './scheduler/agent-automations.js'
@@ -1196,6 +1199,7 @@ function startWebchat(
   overview?: () => WebchatOverview,
   browserAccess?: LoopClawBrowserAccess,
   webApprovals?: WebApprovals,
+  scheduledAnswers?: (chatId: string) => readonly ScheduledAnswer[],
 ): HttpHandler | undefined {
   const token = settings.webchatToken
   const talkSettings = readTalkSettings(options.env)
@@ -1249,6 +1253,7 @@ function startWebchat(
     ...(webApprovals === undefined
       ? {}
       : { approvals: { queue: webApprovals, controlToken: settings.controlToken } }),
+    ...(scheduledAnswers === undefined ? {} : { scheduled: scheduledAnswers }),
     // Talk mode (OC-100, OC-101): voice turns go through the same per-chat turn runner as typed ones.
     ...(talkSettings === undefined
       ? {}
@@ -1602,14 +1607,13 @@ async function startComposed(
           events,
           ...(pairing === undefined ? {} : { pairing }),
           ...(browserAccess === undefined ? {} : { browserAccess }),
-          ...(researchJobs === undefined
-            ? {}
-            : {
-                ownerChatTools: (event) =>
-                  researchJobTools(researchJobs, {
-                    chat: { platform: event.platform, channelId: event.channel.id },
-                  }),
-              }),
+          // Read per turn, after the start: the scheduler service is up by the time an owner writes.
+          ownerChatTools: (event): CustomTool[] => {
+            const running: RunningScheduler = scheduler()
+            const target = ownerChatTarget(event, running.inbox !== undefined)
+            if (target === undefined) return []
+            return [...researchJobTools(researchJobs, { chat: target }), ...running.chatScheduleTools(target)]
+          },
           ...(learnFromTurns === undefined
             ? {}
             : { ownerChatAgent: (agent, key) => learnFromTurns(agent, key) }),
@@ -1938,6 +1942,12 @@ async function startComposed(
                     }),
                     browserAccess,
                     composed.webApprovals,
+                    (chatId) => {
+                      const channel = webchatInboxChannel(chatId)
+                      return (scheduler().inbox?.list() ?? []).filter(
+                        (message) => message.channelId === channel,
+                      )
+                    },
                   ),
                 ),
                 portals,

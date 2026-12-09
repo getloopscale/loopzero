@@ -5,16 +5,11 @@ import { Cron } from 'loopzero-sdk'
 import { fn, Workflow } from 'loopzero-sdk/workflow'
 
 import {
-  assertPacing,
-  formatScheduleDuration,
   IntervalScheduleError,
-  type NextRunChoice,
   pacingInstruction,
-  type PacedDelay,
   readEveryInterval,
   readNextRunChoice,
-  resolvePacedDelay,
-  type SchedulePacing,
+  readRunAt,
 } from './interval-schedule.js'
 import type { JobStore, ScheduledJob, ScheduleTarget } from './job-store.js'
 import {
@@ -22,6 +17,7 @@ import {
   PREVIOUS_OUTPUT_LIMIT,
   readScheduledAnswer,
 } from './scheduled-prompt.js'
+import { registerInterval, registerOnce, type TimerState } from './scheduler-timers.js'
 
 /** What one run of a scheduled prompt produced. */
 export type RunResult = { ok: true; text: string } | { ok: false; error: string }
@@ -141,22 +137,255 @@ export interface Scheduler {
 /** How many finished fires `runs` keeps. */
 const RUN_HISTORY_LIMIT = 200
 
-/** The longest wait one `setTimeout` takes; a later run is reached by waiting again. */
-const MAX_TIMER_MS = 2 ** 31 - 1
-
-/** An `@every` job held on this scheduler's own timer. */
-interface IntervalJob {
-  everyMs: number
-  pacing?: SchedulePacing
-  timer?: NodeJS.Timeout
-  /** Arms the job's first timer; held until `start()` when the job was added before it. */
-  begin?: () => void
-}
-
 interface TransientJob {
   job: ScheduledJob
   prompt: () => Promise<string | undefined>
   previousOutput?: string
+}
+
+/** Everything one scheduler holds; the functions below share it instead of one long closure. */
+interface SchedulerState extends TimerState {
+  readonly run: RunPort
+  readonly deliver: DeliverPort
+  readonly sdkIds: Map<string, string>
+  readonly transients: Map<string, TransientJob>
+  readonly inFlight: Map<string, { controller: AbortController; done: Promise<FireOutcome> }>
+  readonly skips: Map<string, number>
+  readonly history: ScheduledRun[]
+  stopped: boolean
+  started: boolean
+}
+
+async function register(s: SchedulerState, job: ScheduledJob): Promise<{ nextRunAt?: number }> {
+  const runAt = readRunAt(job.cron)
+  if (runAt !== undefined) return registerOnce(s, job, runAt)
+  const everyMs = readEveryInterval(job.cron)
+  if (everyMs !== undefined) return registerInterval(s, job, everyMs)
+  if (job.pacing !== undefined) {
+    throw new IntervalScheduleError(`job ${job.id}: a pacing needs an @every cron, not ${job.cron}`)
+  }
+  const workflow = Workflow.create({ name: `scheduled-${job.id}` })
+    .then(
+      fn('fire', () => {
+        // Not awaited: an overlapping tick must reach `fire` to be counted as skipped, and the
+        // workflow's own single-flight lock would otherwise refuse it before our code sees it.
+        void fire(s, job.id)
+        return 'started'
+      }),
+    )
+    .commit()
+  const created = await Cron.create({
+    cron: job.cron,
+    ...(job.timezone === undefined ? {} : { timezone: job.timezone }),
+    name: job.id,
+    workflow,
+  })
+  s.sdkIds.set(job.id, created.id)
+  return created.nextRunAt === undefined ? {} : { nextRunAt: created.nextRunAt }
+}
+
+/** `register`, with a refusal reported instead of thrown: for a job that was already running. */
+function registerOrReport(s: SchedulerState, job: ScheduledJob): Promise<unknown> {
+  return register(s, job).catch((error: unknown) => {
+    reportFailure(s.write, job, error)
+  })
+}
+
+async function unregister(s: SchedulerState, id: string): Promise<void> {
+  const interval = s.intervals.get(id)
+  if (interval !== undefined) {
+    clearTimeout(interval.timer)
+    s.intervals.delete(id)
+    s.choices.delete(id)
+    return
+  }
+  const sdkId = s.sdkIds.get(id)
+  if (sdkId === undefined) return
+  // The mapping goes only once the SDK job is gone: a delete that throws leaves the job with its
+  // timer handle, so a later cancel can still remove it (review finding #83).
+  await Cron.delete(sdkId)
+  s.sdkIds.delete(id)
+}
+
+/** A stop, or a cancel of this job while it ran, wins: nothing is stored or sent after it (EC-1, EC-2). */
+function cancelledDuring(s: SchedulerState, id: string, signal: AbortSignal): boolean {
+  return signal.aborted || s.stopped || (!s.transients.has(id) && s.store.get(id) === undefined)
+}
+
+async function runOnce(s: SchedulerState, id: string, signal: AbortSignal): Promise<FireOutcome> {
+  const built = await promptOf(s.store, s.transients, id)
+  if (built === undefined) return 'empty'
+  const { job, prompt } = built
+  const result = await runCaught(s.run, prompt, signal, job)
+  if (cancelledDuring(s, id, signal)) return 'cancelled'
+  if (!result.ok) {
+    await sendOrReport(
+      s.deliver,
+      s.write,
+      job,
+      `Scheduled job ${job.name ?? job.id} failed: ${result.error}`,
+    )
+    return 'failed'
+  }
+  let text = result.text
+  if (job.pacing !== undefined) {
+    const read = readNextRunChoice(text)
+    text = read.text
+    s.choices.set(id, read.choice)
+  }
+  if (!(await remember(s.store, s.transients, id, text))) return 'cancelled'
+  const answer = readScheduledAnswer(text)
+  if (answer.kind === 'silent') return 'suppressed'
+  return (await sendOrReport(s.deliver, s.write, job, answer.text)) ? 'delivered' : 'undelivered'
+}
+
+function fire(s: SchedulerState, id: string): Promise<FireOutcome> {
+  if (s.stopped) return Promise.resolve('cancelled')
+  if (s.inFlight.has(id)) {
+    const count = (s.skips.get(id) ?? 0) + 1
+    s.skips.set(id, count)
+    s.write(skipLine(jobName(s.store, s.transients, id), count))
+    return Promise.resolve('skipped')
+  }
+  const controller = new AbortController()
+  const startedAt = Date.now()
+  const done = runOnce(s, id, controller.signal)
+    .catch((error: unknown) => {
+      s.write(`scheduler: job ${id}: ${error instanceof Error ? error.message : String(error)}`)
+      return 'failed' as const
+    })
+    .then((outcome) => {
+      s.history.unshift({ jobId: id, startedAt, endedAt: Date.now(), outcome })
+      s.history.length = Math.min(s.history.length, RUN_HISTORY_LIMIT)
+      return outcome
+    })
+    .finally(() => s.inFlight.delete(id))
+  s.inFlight.set(id, { controller, done })
+  return done
+}
+
+async function start(s: SchedulerState): Promise<void> {
+  // A start that arrives after `stop()` (a shutdown during the host's start) registers nothing.
+  if (s.stopped) return
+  for (const job of s.store.list()) {
+    if (job.paused === true || s.sdkIds.has(job.id) || s.intervals.has(job.id)) continue
+    // One job the SDK refuses (a hand-edited cron) is reported and skipped; the others still run.
+    await registerOrReport(s, job)
+  }
+  await Cron.start()
+  s.started = true
+  for (const held of s.intervals.values()) {
+    held.begin?.()
+    held.begin = undefined
+  }
+}
+
+async function stop(s: SchedulerState): Promise<void> {
+  s.stopped = true
+  const running = [...s.inFlight.values()]
+  for (const entry of running) entry.controller.abort()
+  await Promise.all(running.map((entry) => entry.done))
+  await Promise.all([...s.followUps])
+  for (const id of [...s.sdkIds.keys(), ...s.intervals.keys()]) await unregister(s, id)
+  s.transients.clear()
+  // `Cron.stop()` is process-global: it clears every SDK timer, another scheduler's or the
+  // consumer's own. Stop it only when no SDK job is left once this scheduler's are deleted.
+  if ((await Cron.status()).jobCount === 0) await Cron.stop()
+}
+
+async function add(
+  s: SchedulerState,
+  job: ScheduledJob,
+  transient?: TransientJobOptions,
+): Promise<{ nextRunAt?: number }> {
+  if (job.paused === true && transient === undefined) {
+    await s.store.put(job)
+    return {}
+  }
+  const next = await register(s, job)
+  if (transient !== undefined) {
+    s.transients.set(job.id, { job, prompt: transient.prompt })
+    return next
+  }
+  try {
+    await s.store.put(job)
+  } catch (error) {
+    await unregister(s, job.id)
+    throw error
+  }
+  return next
+}
+
+async function cancel(s: SchedulerState, id: string): Promise<boolean> {
+  const held = s.store.get(id)
+  await unregister(s, id)
+  if (s.transients.delete(id)) return true
+  return removeOrRestore(s.store, id, () =>
+    held === undefined ? undefined : registerOrReport(s, held),
+  )
+}
+
+async function pause(s: SchedulerState, id: string): Promise<boolean> {
+  const job = s.store.get(id)
+  if (job === undefined) return false
+  if (job.paused === true) return true
+  await unregister(s, id)
+  try {
+    await s.store.put({ ...job, paused: true })
+  } catch (error) {
+    if (!s.stopped) await register(s, job)
+    throw error
+  }
+  return true
+}
+
+async function resume(s: SchedulerState, id: string): Promise<boolean> {
+  const job = s.store.get(id)
+  if (job === undefined) return false
+  if (job.paused !== true) return true
+  const running: ScheduledJob = { ...job }
+  delete running.paused
+  if (!s.stopped) await register(s, running)
+  try {
+    await s.store.put(running)
+  } catch (error) {
+    await unregister(s, id)
+    throw error
+  }
+  return true
+}
+
+async function update(
+  s: SchedulerState,
+  id: string,
+  changes: ScheduledJobChanges,
+): Promise<ScheduledJob | undefined> {
+  const job = s.store.get(id)
+  if (job === undefined) return undefined
+  const { timezone, ...rest } = changes
+  const next: ScheduledJob = { ...job, ...rest }
+  if (timezone === null) delete next.timezone
+  else if (timezone !== undefined) next.timezone = timezone
+  const live = job.paused !== true && !s.stopped
+  if (live) await unregister(s, id)
+  try {
+    // A paused job's new schedule is checked the same way, then its timer is taken away again.
+    if (!s.stopped) await register(s, next)
+    if (!live) await unregister(s, id)
+  } catch (error) {
+    if (live) await registerOrReport(s, job)
+    throw error
+  }
+  try {
+    await s.store.put(next)
+  } catch (error) {
+    if (live) {
+      await unregister(s, id)
+      await registerOrReport(s, job)
+    }
+    throw error
+  }
+  return next
 }
 
 /**
@@ -166,353 +395,38 @@ interface TransientJob {
  */
 export function createScheduler(options: CreateSchedulerOptions): Scheduler {
   const { store, run, deliver } = options
-  const write = options.write ?? ((line: string) => process.stderr.write(`${line}\n`))
-  const sdkIds = new Map<string, string>()
   const transients = new Map<string, TransientJob>()
-  const inFlight = new Map<string, { controller: AbortController; done: Promise<FireOutcome> }>()
-  const skips = new Map<string, number>()
-  const intervals = new Map<string, IntervalJob>()
-  /** The delay the last run of a self-paced job picked, read once its timer's fire settles. */
-  const choices = new Map<string, NextRunChoice>()
-  const followUps = new Set<Promise<void>>()
-  const history: ScheduledRun[] = []
-  let stopped = false
-  let started = false
-
-  /** Wake at `due`, in steps no longer than one timer takes, then run `onDue` once. */
-  const arm = (id: string, due: number, onDue: () => void): void => {
-    const held = intervals.get(id)
-    if (held === undefined) return
-    const handle = setTimeout(
-      () => {
-        if (intervals.get(id)?.timer !== handle) return
-        held.timer = undefined
-        if (Date.now() < due) arm(id, due, onDue)
-        else onDue()
-      },
-      Math.min(Math.max(0, due - Date.now()), MAX_TIMER_MS),
-    )
-    held.timer = handle
+  const s: SchedulerState = {
+    store,
+    run,
+    deliver,
+    write: options.write ?? ((line: string) => process.stderr.write(`${line}\n`)),
+    sdkIds: new Map(),
+    transients,
+    inFlight: new Map(),
+    skips: new Map(),
+    intervals: new Map(),
+    choices: new Map(),
+    followUps: new Set(),
+    history: [],
+    fire: (id) => fire(s, id),
+    nameOf: (id) => jobName(store, transients, id),
+    stopped: false,
+    started: false,
   }
-
-  const fireFixed = (id: string, everyMs: number, anchor: number): void => {
-    // The next tick is armed before this one runs, so a slow run is counted as skipped, as a cron
-    // job's overlapping tick is, and the steps stay on the same grid.
-    arm(id, nextFixedRun(anchor, everyMs, Date.now()), () => {
-      fireFixed(id, everyMs, anchor)
-    })
-    void fire(id)
-  }
-
-  const firePaced = (id: string): void => {
-    // Tracked so `stop()` waits for the next-run write too, and nothing touches the store after it.
-    const followUp: Promise<void> = fire(id).then(async (outcome) => {
-      // A skipped tick found a manual fire running: its choice is the one to follow once it ends.
-      if (outcome === 'skipped') await inFlight.get(id)?.done
-      const held = intervals.get(id)
-      if (outcome === 'cancelled' || held?.pacing === undefined) return
-      const choice = choices.get(id) ?? { kind: 'none' }
-      choices.delete(id)
-      const delay = resolvePacedDelay(
-        outcome === 'failed' ? { kind: 'none' } : choice,
-        held.pacing,
-        held.everyMs,
-      )
-      const at = Date.now() + delay.ms
-      const name = jobName(store, transients, id)
-      // A run that ended before a stop keeps its choice for the next start; only the timer is left out.
-      if (!stopped)
-        arm(id, at, () => {
-          firePaced(id)
-        })
-      write(
-        `scheduler: job ${name}: next run in ${formatScheduleDuration(delay.ms)} (${pacedReason(delay, choice, outcome)})`,
-      )
-      if (store.get(id) === undefined || store.setNextRunAt === undefined) return
-      await store.setNextRunAt(id, at).catch((error: unknown) => {
-        write(
-          `scheduler: job ${name}: the next run was not kept, so a restart starts it again from its pacing minimum: ${error instanceof Error ? error.message : String(error)}`,
-        )
-      })
-    })
-    followUps.add(followUp)
-    void followUp.finally(() => followUps.delete(followUp))
-  }
-
-  const registerInterval = (job: ScheduledJob, everyMs: number): { nextRunAt: number } => {
-    if (job.timezone !== undefined) {
-      throw new IntervalScheduleError(`${job.cron}: an @every job takes no timezone`)
-    }
-    if (job.pacing !== undefined) assertPacing(job.pacing)
-    const { pacing } = job
-    const held: IntervalJob =
-      pacing === undefined ? { everyMs } : { everyMs, pacing: { ...pacing } }
-    // The first run, from a given moment: the next step of the grid, or for a self-paced job its
-    // kept deadline (run at once when it passed while the process was down) or its pacing minimum.
-    const firstDue = (now: number): number =>
-      pacing === undefined
-        ? nextFixedRun(job.createdAt, everyMs, now)
-        : Math.max(now, job.nextRunAt ?? now + pacing.minMs)
-    held.begin = () => {
-      arm(job.id, firstDue(Date.now()), () => {
-        if (pacing === undefined) fireFixed(job.id, everyMs, job.createdAt)
-        else firePaced(job.id)
-      })
-    }
-    intervals.set(job.id, held)
-    // Like the SDK `Cron`'s timer, nothing fires before `start()`.
-    if (started) {
-      held.begin()
-      held.begin = undefined
-    }
-    return { nextRunAt: firstDue(Date.now()) }
-  }
-
-  const register = async (job: ScheduledJob): Promise<{ nextRunAt?: number }> => {
-    const everyMs = readEveryInterval(job.cron)
-    if (everyMs !== undefined) return registerInterval(job, everyMs)
-    if (job.pacing !== undefined) {
-      throw new IntervalScheduleError(
-        `job ${job.id}: a pacing needs an @every cron, not ${job.cron}`,
-      )
-    }
-    const workflow = Workflow.create({ name: `scheduled-${job.id}` })
-      .then(
-        fn('fire', () => {
-          // Not awaited: an overlapping tick must reach `fire` to be counted as skipped, and the
-          // workflow's own single-flight lock would otherwise refuse it before our code sees it.
-          void fire(job.id)
-          return 'started'
-        }),
-      )
-      .commit()
-    const created = await Cron.create({
-      cron: job.cron,
-      ...(job.timezone === undefined ? {} : { timezone: job.timezone }),
-      name: job.id,
-      workflow,
-    })
-    sdkIds.set(job.id, created.id)
-    return created.nextRunAt === undefined ? {} : { nextRunAt: created.nextRunAt }
-  }
-
-  const unregister = async (id: string): Promise<void> => {
-    const interval = intervals.get(id)
-    if (interval !== undefined) {
-      clearTimeout(interval.timer)
-      intervals.delete(id)
-      choices.delete(id)
-      return
-    }
-    const sdkId = sdkIds.get(id)
-    if (sdkId === undefined) return
-    // The mapping goes only once the SDK job is gone: a delete that throws leaves the job with its
-    // timer handle, so a later cancel can still remove it (review finding #83).
-    await Cron.delete(sdkId)
-    sdkIds.delete(id)
-  }
-
-  const send = (job: ScheduledJob, text: string): Promise<boolean> =>
-    sendOrReport(deliver, write, job, text)
-
-  /** A stop, or a cancel of this job while it ran, wins: nothing is stored or sent after it (EC-1, EC-2). */
-  const cancelledDuring = (id: string, signal: AbortSignal): boolean =>
-    signal.aborted || stopped || (!transients.has(id) && store.get(id) === undefined)
-
-  const runOnce = async (id: string, signal: AbortSignal): Promise<FireOutcome> => {
-    const built = await promptOf(store, transients, id)
-    if (built === undefined) return 'empty'
-    const { job, prompt } = built
-    const result = await runCaught(run, prompt, signal, job)
-    if (cancelledDuring(id, signal)) return 'cancelled'
-    if (!result.ok) {
-      await send(job, `Scheduled job ${job.name ?? job.id} failed: ${result.error}`)
-      return 'failed'
-    }
-    let text = result.text
-    if (job.pacing !== undefined) {
-      const read = readNextRunChoice(text)
-      text = read.text
-      choices.set(id, read.choice)
-    }
-    if (!(await remember(store, transients, id, text))) return 'cancelled'
-    const answer = readScheduledAnswer(text)
-    if (answer.kind === 'silent') return 'suppressed'
-    return (await send(job, answer.text)) ? 'delivered' : 'undelivered'
-  }
-
-  const fire = (id: string): Promise<FireOutcome> => {
-    if (stopped) return Promise.resolve('cancelled')
-    if (inFlight.has(id)) {
-      const count = (skips.get(id) ?? 0) + 1
-      skips.set(id, count)
-      write(skipLine(jobName(store, transients, id), count))
-      return Promise.resolve('skipped')
-    }
-    const controller = new AbortController()
-    const startedAt = Date.now()
-    const done = runOnce(id, controller.signal)
-      .catch((error: unknown) => {
-        write(`scheduler: job ${id}: ${error instanceof Error ? error.message : String(error)}`)
-        return 'failed' as const
-      })
-      .then((outcome) => {
-        history.unshift({ jobId: id, startedAt, endedAt: Date.now(), outcome })
-        history.length = Math.min(history.length, RUN_HISTORY_LIMIT)
-        return outcome
-      })
-      .finally(() => inFlight.delete(id))
-    inFlight.set(id, { controller, done })
-    return done
-  }
-
   return {
-    async start() {
-      // A start that arrives after `stop()` (a shutdown during the host's start) registers nothing.
-      if (stopped) return
-      for (const job of store.list()) {
-        if (job.paused === true || sdkIds.has(job.id) || intervals.has(job.id)) continue
-        // One job the SDK refuses (a hand-edited cron) is reported and skipped; the others still run.
-        await register(job).catch((error: unknown) => {
-          reportFailure(write, job, error)
-        })
-      }
-      await Cron.start()
-      started = true
-      for (const held of intervals.values()) {
-        held.begin?.()
-        held.begin = undefined
-      }
-    },
-    async stop() {
-      stopped = true
-      const running = [...inFlight.values()]
-      for (const entry of running) entry.controller.abort()
-      await Promise.all(running.map((entry) => entry.done))
-      await Promise.all([...followUps])
-      for (const id of [...sdkIds.keys(), ...intervals.keys()]) await unregister(id)
-      transients.clear()
-      // `Cron.stop()` is process-global: it clears every SDK timer, another scheduler's or the
-      // consumer's own. Stop it only when no SDK job is left once this scheduler's are deleted.
-      if ((await Cron.status()).jobCount === 0) await Cron.stop()
-    },
-    async add(job, transient) {
-      if (job.paused === true && transient === undefined) {
-        await store.put(job)
-        return {}
-      }
-      const next = await register(job)
-      if (transient !== undefined) {
-        transients.set(job.id, { job, prompt: transient.prompt })
-        return next
-      }
-      try {
-        await store.put(job)
-      } catch (error) {
-        await unregister(job.id)
-        throw error
-      }
-      return next
-    },
-    async cancel(id) {
-      const held = store.get(id)
-      await unregister(id)
-      if (transients.delete(id)) return true
-      return removeOrRestore(store, id, () =>
-        held === undefined
-          ? undefined
-          : register(held).catch((error: unknown) => {
-              reportFailure(write, held, error)
-            }),
-      )
-    },
+    start: () => start(s),
+    stop: () => stop(s),
+    add: (job, transient) => add(s, job, transient),
+    cancel: (id) => cancel(s, id),
     list: () => store.list(),
-    fire,
-    skipped: (id) => skips.get(id) ?? 0,
-    async pause(id) {
-      const job = store.get(id)
-      if (job === undefined) return false
-      if (job.paused === true) return true
-      await unregister(id)
-      try {
-        await store.put({ ...job, paused: true })
-      } catch (error) {
-        if (!stopped) await register(job)
-        throw error
-      }
-      return true
-    },
-    async resume(id) {
-      const job = store.get(id)
-      if (job === undefined) return false
-      if (job.paused !== true) return true
-      const running: ScheduledJob = { ...job }
-      delete running.paused
-      if (!stopped) await register(running)
-      try {
-        await store.put(running)
-      } catch (error) {
-        await unregister(id)
-        throw error
-      }
-      return true
-    },
-    async update(id, changes) {
-      const job = store.get(id)
-      if (job === undefined) return undefined
-      const { timezone, ...rest } = changes
-      const next: ScheduledJob = { ...job, ...rest }
-      if (timezone === null) delete next.timezone
-      else if (timezone !== undefined) next.timezone = timezone
-      const live = job.paused !== true && !stopped
-      if (live) await unregister(id)
-      try {
-        // A paused job's new schedule is checked the same way, then its timer is taken away again.
-        if (!stopped) await register(next)
-        if (!live) await unregister(id)
-      } catch (error) {
-        if (live)
-          await register(job).catch((again: unknown) => {
-            reportFailure(write, job, again)
-          })
-        throw error
-      }
-      try {
-        await store.put(next)
-      } catch (error) {
-        if (live) {
-          await unregister(id)
-          await register(job).catch((again: unknown) => {
-            reportFailure(write, job, again)
-          })
-        }
-        throw error
-      }
-      return next
-    },
-    runs: (id) => (id === undefined ? [...history] : history.filter((run) => run.jobId === id)),
-  }
-}
-
-/** The first run of a fixed `@every` job after `now`, on the grid that starts at `anchor`. */
-function nextFixedRun(anchor: number, everyMs: number, now: number): number {
-  if (anchor > now) return anchor
-  return anchor + (Math.floor((now - anchor) / everyMs) + 1) * everyMs
-}
-
-function pacedReason(delay: PacedDelay, choice: NextRunChoice, outcome: FireOutcome): string {
-  if (outcome === 'failed') return 'the run failed, so the default delay'
-  switch (delay.reason) {
-    case 'chosen':
-      return 'chosen by the run'
-    case 'raised-to-min':
-      return `the run asked for ${choice.kind === 'delay' ? formatScheduleDuration(choice.ms) : '?'}, raised to the minimum`
-    case 'lowered-to-max':
-      return `the run asked for ${choice.kind === 'delay' ? formatScheduleDuration(choice.ms) : '?'}, lowered to the maximum`
-    case 'default-invalid':
-      return `the run's choice ${JSON.stringify(choice.kind === 'invalid' ? choice.text : '')} is not a duration, so the default delay`
-    case 'default-none':
-      return 'the run picked no delay, so the default delay'
+    fire: s.fire,
+    skipped: (id) => s.skips.get(id) ?? 0,
+    pause: (id) => pause(s, id),
+    resume: (id) => resume(s, id),
+    update: (id, changes) => update(s, id, changes),
+    runs: (id) =>
+      id === undefined ? [...s.history] : s.history.filter((entry) => entry.jobId === id),
   }
 }
 

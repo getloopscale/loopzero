@@ -745,21 +745,27 @@ loopclaw observer                                                   # prints the
 
 ### Scheduled jobs and the heartbeat
 
-`/control` agents also hold three schedule tools, so the owner schedules in a sentence ("every
-morning at 9, post a summary of the news to telegram channel -100123"). Chat agents never hold
-them.
+`/control` agents and every owner's direct chat hold three schedule tools, so the owner schedules
+in a sentence ("every morning at 9, post a summary of the news to telegram channel -100123", or
+"in 2 minutes, send me X here"). In an owner's chat the tools are bound to that chat: a job answers
+there, and the list and cancel tools see only that chat's jobs. Other chats never hold them.
 
-| Tool                   | What it does                                                                                                                                                                                        |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `schedule_job`         | stores a job: a cron (5 fields or `@hourly`, `@daily`, `@weekly`, `@monthly`, `@yearly`), a prompt, a configured platform and a channel id, optionally a name and an IANA timezone (UTC by default) |
-| `list_scheduled_jobs`  | lists the jobs with their id, name, cron and target                                                                                                                                                 |
-| `cancel_scheduled_job` | removes a job by id                                                                                                                                                                                 |
+| Tool                   | What it does                                                                                                                                                                                                                                                                       |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `schedule_job`         | stores a job that repeats on a cron (5 fields or `@hourly`, `@daily`, `@weekly`, `@monthly`, `@yearly`) or runs once, `at` an ISO 8601 instant with its offset or `after` a delay (`2m`); a prompt; on `/control` a configured platform and a channel id; optionally a name and, for a cron, an IANA timezone (UTC by default) |
+| `list_scheduled_jobs`  | lists the jobs with their id, name, cron and target                                                                                                                                                                                                                                |
+| `cancel_scheduled_job` | removes a job by id                                                                                                                                                                                                                                                                |
+
+A job that runs once is kept as `@at <instant>` and leaves the store after its run; one whose time
+passed while LoopClaw was down runs at the next start.
 
 A web-only instance with no chat platform can schedule too: give the job the platform `inbox` and any
 label as the channel id. The answer is stored in `<workspace>/.loopclaw/schedule-inbox.json` (mode 0600,
 secrets masked, the latest 100 messages kept, kept even when transcripts are off), and a `/control`
 agent reads it with `read_schedule_inbox` ("what did my morning job say?"). A failed write is reported
-as undelivered. Nothing is pushed to WebChat.
+as undelivered. A job scheduled from the owner's WebChat chat answers into this inbox under the chat's
+id, and the chat shows the answer within a few seconds (`GET /webchat/scheduled?chat=<id>`, for the
+owner's browser session only).
 
 Jobs are kept in `<workspace>/.loopclaw/schedules.json` (mode 0600), so they survive a restart; a
 file that does not parse refuses the start, as `sessions.json` does. At most 50 jobs are kept, and

@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopclaw`: an owner's chat schedules from a sentence ("in 2 minutes, send me X here") and the job answers in that chat, the WebChat included; `loopzero-agents` adds one-time `@at` jobs and chat-bound schedule tools. (#53)
 - `loopclaw`: a WebChat browser signed in as the owner chats with the owner's tools; a tab holding only the WebChat token still gets none. (#52)
 - `loopclaw`: the owner answers a WebChat chat's shell command from the browser (allow once, always allow, deny), and a refusal for lack of an approver names the ways to get one. (#54)
 - `loopclaw`: the WebChat's operator pages open for an owner's browser session without the control token, and `loopclaw onboard` asks whether to turn them on (`--operator-pages`). (#55)

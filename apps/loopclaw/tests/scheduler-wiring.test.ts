@@ -451,11 +451,12 @@ describe('startLoopClaw with the scheduler', () => {
     }
   })
 
-  it('opens a chat agent with no schedule tool in a start that has the scheduler', async () => {
+  /** The tool names of the first chat agent a signed LINE message from `U-1` opens. */
+  async function chatToolNames(env: Record<string, string>): Promise<string[]> {
     const workspace = tempCwd(cleanups)
     const received: AgentOptions[] = []
     const app = await startForTools(
-      { LOOPCLAW_WORKSPACE: workspace },
+      { LOOPCLAW_WORKSPACE: workspace, ...env },
       workspace,
       { detect: notEnforced },
       {
@@ -472,11 +473,25 @@ describe('startLoopClaw with the scheduler', () => {
       await app.app?.loop.ready
       expect((await app.app?.router(signedLinePost()))?.status).toBe(200)
       await waitFor(() => received.length === 1, 2000, 'the chat agent to be opened')
-      const names = (received[0]?.tools ?? []).map((tool) => tool.name)
-      for (const name of SCHEDULE_TOOLS) expect(names).not.toContain(name)
+      return (received[0]?.tools ?? []).map((tool) => tool.name)
     } finally {
       await stop(app)
     }
+  }
+
+  // getloopscale/loopzero#53: an owner schedules from the chat, and the job answers there.
+  it("opens an owner's direct chat with the schedule tools", async () => {
+    const names = await chatToolNames({})
+
+    // The inbox reader stays on `/control`: a chat's own jobs answer in the chat.
+    expect(names).toEqual(expect.arrayContaining(['schedule_job', 'list_scheduled_jobs', 'cancel_scheduled_job']))
+    expect(names).not.toContain('read_schedule_inbox')
+  })
+
+  it('opens the direct chat of someone who is not an owner with no schedule tool', async () => {
+    const names = await chatToolNames({ LOOPCLAW_OWNERS: 'telegram:999', LOOPCLAW_DM_POLICY: 'open' })
+
+    for (const name of SCHEDULE_TOOLS) expect(names).not.toContain(name)
   })
 
   it('aborts an in-flight scheduled run on SIGTERM before any adapter stops', async () => {

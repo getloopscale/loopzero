@@ -170,6 +170,23 @@ export async function answerWaitingCommand(
   return response.ok ? { ok: true, payload: null } : failure(response)
 }
 
+/** What the jobs scheduled from one owner chat answered (`src/webchat/scheduled-routes.ts`, #53). */
+export const WEBCHAT_SCHEDULED = '/webchat/scheduled'
+
+/** One answer a scheduled job sent to this chat. */
+export interface ScheduledAnswer {
+  /** Unix ms. */
+  readonly at: number
+  readonly text: string
+}
+
+/** Read the answers of the jobs scheduled from `chatId`, with the owner's session. */
+export async function readScheduledAnswers(chatId: string): Promise<OperatorResult<{ messages: ScheduledAnswer[] }>> {
+  const response = await fetch(`${WEBCHAT_SCHEDULED}?chat=${encodeURIComponent(chatId)}`)
+  if (!response.ok) return failure(response)
+  return { ok: true, payload: (await response.json()) as { messages: ScheduledAnswer[] } }
+}
+
 /** A read the page shows: loading, its result, and a way to read it again. */
 export interface OperatorRead<T> {
   readonly result: OperatorResult<T> | undefined

@@ -11,7 +11,7 @@ A symbol reachable from one specifier is NOT reachable from another: importing f
 symbol that lives on a subpath type-checks against the bundled declaration and throws at run time
 with `does not provide an export named`. That is the mistake this file exists to prevent.
 
-2379 export(s) across 37 entry point(s).
+2382 export(s) across 37 entry point(s).
 
 Measured against `loopzero-sdk@0.4.1`.
 
@@ -1513,6 +1513,8 @@ Measured against `loopzero-sdk@0.4.1`.
 | `agentRunPort` | value |
 | `assertionOriginOf` | value |
 | `assistantSkills` | value |
+| `AT_PREFIX` | value |
+| `atShorthand` | value |
 | `AUTOREVIEW_TOOL` | value |
 | `AutoReviewError` | value |
 | `BaseDirOutsideProjectRootError` | value |
@@ -1663,6 +1665,7 @@ Measured against `loopzero-sdk@0.4.1`.
 | `parseScheduleSpec` | value |
 | `readImageFile` | value |
 | `readNextRunChoice` | value |
+| `readRunAt` | value |
 | `ReadTracker` | value |
 | `readXwdHeader` | value |
 | `ReasoningTools` | value |

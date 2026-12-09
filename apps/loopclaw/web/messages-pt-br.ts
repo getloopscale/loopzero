@@ -52,6 +52,7 @@ export const PT_BR: Messages = {
   'live.working': 'Trabalhando nisso',
   'gate.linkSpent':
     'Este link de acesso já foi usado ou expirou. Rode loopclaw open para gerar outro.',
+  'scheduled.title': 'Tarefa agendada',
   'approvals.waiting': 'Comandos aguardando sua resposta',
   'approvals.run': 'Executar este comando?',
   'approvals.once': 'Permitir uma vez',

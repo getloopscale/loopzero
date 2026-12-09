@@ -5,6 +5,7 @@ import type { BrowserAccess } from 'loopzero-host/browser-access'
 import { withApprovals } from './approval-routes.js'
 import { asWebchatOwner } from './chat-id.js'
 import type { WebApprovals } from './web-approvals.js'
+import { type ScheduledAnswer, withScheduled } from './scheduled-routes.js'
 import type { TalkRoutes } from 'loopzero-host/talk'
 import { LoopClawConfigError } from '../control-plane/errors.js'
 import { MAX_MESSAGE_BYTES } from '../control-plane/limits.js'
@@ -65,6 +66,11 @@ export interface WebchatRoutesOptions {
    * `/webchat/approvals` to an owner's browser session or the control token. Default: 404.
    */
   readonly approvals?: { readonly queue: WebApprovals; readonly controlToken: string | undefined }
+  /**
+   * What the jobs scheduled from one owner chat answered, oldest first (#53), served on
+   * `GET /webchat/scheduled?chat=<id>` to an owner's browser session. Default: 404.
+   */
+  readonly scheduled?: (chatId: string) => readonly ScheduledAnswer[]
 }
 
 const NO_STORE = { 'cache-control': 'no-store' }
@@ -130,11 +136,13 @@ export function createWebchatRoutes(
   const approvals = options.approvals
   const control =
     approvals?.controlToken === undefined ? undefined : bearerCheck(approvals.controlToken)
+  const answered =
+    options.scheduled === undefined ? spoken : withScheduled(spoken, ownerSession, options.scheduled)
   const routes =
     approvals === undefined
-      ? spoken
+      ? answered
       : withApprovals(
-          spoken,
+          answered,
           (request) =>
             ownerSession(request) ||
             control?.(request.headers.get('authorization') ?? undefined) === true,

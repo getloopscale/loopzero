@@ -11,6 +11,7 @@ import { describe, expect, it } from 'vitest'
 
 import { TRUSTED_IDENTITY_HEADER } from '../src/control-plane/trusted-proxy.js'
 import type { TurnRunner } from '../src/control-plane/turn.js'
+import { platformAuthenticatesSender } from '../src/authorization/policy.js'
 import { webchatEvent } from '../src/webchat/chat-id.js'
 import { WEBCHAT_ROUTE } from '../src/webchat/paths.js'
 import { createWebchatRoutes } from '../src/webchat/routes.js'
@@ -94,5 +95,13 @@ describe('who a WebChat turn speaks as', () => {
     await post({ cookie, [TRUSTED_IDENTITY_HEADER]: 'visitor@example.com' })
 
     expect(seen).toEqual([{ type: 'group', sender: 'webchat' }])
+  })
+})
+
+describe('the owner of a WebChat chat', () => {
+  // On 2026-12-09 the owner's WebChat chat got the owner's tool profile but not the owner's scope: the
+  // memory scope and the tools an owner's direct chat adds (research jobs, schedules) stayed out.
+  it('counts as an authenticated sender, since the route names it from the session', () => {
+    expect(platformAuthenticatesSender('webchat')).toBe(true)
   })
 })
