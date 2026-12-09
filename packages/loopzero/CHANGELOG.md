@@ -1,5 +1,18 @@
 # loopzero
 
+## 0.7.0
+
+### Minor Changes
+
+- 4c5932a: Durable approvals can live in Postgres and be answered without the approve route (#38). `createPostgresApprovalStore({ pool })` keeps pending approvals in a `loopzero_approvals` table, so they outlive a restart and every instance sees them; `claim` and the new optional `ApprovalStore.claimExpired` delete and return in one statement, so one caller resumes each approval. `settleApproval(store, approvalId, decision, resume)` answers an approval from code, such as a chat button, with the same steps the route takes: an expired record gets its `onTimeout`, a second answer resolves `not_pending`, and a resume that fails puts the record back. `settleExpiredApprovals(store, resume)` settles every approval past its `expiresAt` by its `onTimeout`, for a cron, so an approval nobody answered no longer waits for someone to call the route.
+- 5c15e0a: `defineDreamingCron(name, { schedule, agents })` in `loopzero/server/cron` runs the nightly memory consolidation as a framework cron (#38). At each tick it calls each agent's `reflect`, then its dreaming's `run({ trigger: 'schedule' })`, one agent after the other; under the shared cron lock the tick runs once across replicas, which a dreaming's own timer cannot promise. An agent that fails does not stop the others, and the tick then rejects naming each agent that failed.
+- f9450bd: A burst of messages to one conversation can be answered as one batch (#38). `settle: { seconds, maxSeconds }` on enqueue, with a `concurrencyKey`, makes the job available `seconds` after it was enqueued and moves the pending jobs of the same name and key, which no worker has leased yet, to that same time. Three messages typed a second apart then reach a `batch` job together once the person stops typing, instead of the first being answered alone and the other two after it. No job waits longer than `maxSeconds` after its own enqueue (four times `seconds` by default), so a chat that never pauses is still answered. `ctx.queue.enqueue` and the `enqueue` mode of `handleChannelWebhook` forward it; there, a message without a `concurrencyKey` is queued at once. `settle` without a `concurrencyKey`, a non-positive `seconds` or a `maxSeconds` below `seconds` throw `InvalidSettleError`. Both `InMemoryJobBackend` and `PostgresJobBackend` support it.
+
+### Patch Changes
+
+- Updated dependencies [2510fab]
+  - loopzero-agents@0.4.0
+
 ## 0.6.0
 
 ### Minor Changes
@@ -893,8 +906,8 @@
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                were found and every /api/agents/* route will 404.
+                                                                                  [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                  were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 
