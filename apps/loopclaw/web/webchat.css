@@ -1354,3 +1354,17 @@ html {
     border-left: 0;
   }
 }
+
+/* What a reply took and cost, and the chat's total (#57). */
+.claw-turn-usage,
+.claw-chat-total {
+  margin: 0.25rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.claw-chat-total {
+  margin-top: 0.75rem;
+  text-align: center;
+}

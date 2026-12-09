@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopclaw`: each WebChat reply shows its tokens, how long it took and, when the turn was priced, its cost, and a chat with more than one reply shows its total. (#57)
 - `loopclaw`: `loopclaw doctor` tests the model key with OpenRouter's key lookup, failing on a refused key or a spent limit and warning when the account never bought credit, and looks for the running instance, printing `loopclaw start` when nothing answers. `--offline` skips both. (#59)
 - `loopclaw`: the WebChat in Brazilian Portuguese, and a first visit opens in the browser's language when the page has it, falling back to English. (#58)
 - `loopzero-agents`: a failed turn rejects in the client with `AgentTurnError`, whose `code` is the one the server sent, so an app can tell an invalid key from an empty balance while the error text stays masked. (#48)

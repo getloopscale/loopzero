@@ -677,8 +677,10 @@ function Chat({
                   <WidgetView key={index} widget={widget} />
                 ))}
               </div>
+              {message.role === 'assistant' ? <TurnUsage usage={turnUsageOf(message)} /> : null}
             </div>
           ))}
+          <ChatTotal turns={thread.map(turnUsageOf)} />
           {error === undefined || streaming ? null : <TurnError error={error} />}
           {waiting ? (
             <p className="claw-live" role="status">
@@ -691,6 +693,71 @@ function Chat({
       </ChatThread>
       <footer className="webchat-composer">{composer}</footer>
     </main>
+  )
+}
+
+/** What a finished reply took, from its `finish` metadata; each field only when the server sent it. */
+export interface TurnUsageFigures {
+  readonly tokens?: number
+  readonly durationMs?: number
+  readonly costUsd?: number
+}
+
+function finiteOr(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) ? value : undefined
+}
+
+export function turnUsageOf(message: ThreadMessage): TurnUsageFigures | undefined {
+  const metadata = (message as { metadata?: unknown }).metadata
+  if (message.role !== 'assistant' || typeof metadata !== 'object' || metadata === null) return undefined
+  const { usage, durationMs, cost } = metadata as { usage?: { totalTokens?: unknown }; durationMs?: unknown; cost?: unknown }
+  const figures = {
+    ...(finiteOr(usage?.totalTokens) === undefined ? {} : { tokens: finiteOr(usage?.totalTokens) }),
+    ...(finiteOr(durationMs) === undefined || durationMs === 0 ? {} : { durationMs: finiteOr(durationMs) }),
+    ...(finiteOr(cost) === undefined ? {} : { costUsd: finiteOr(cost) }),
+  }
+  return Object.keys(figures).length === 0 ? undefined : figures
+}
+
+/** A dollar amount at three significant digits, so a fraction of a cent still reads (#57). */
+function useUsd(): (amount: number) => string {
+  const { formatNumber } = useI18n()
+  return (amount) => formatNumber(amount, { style: 'currency', currency: 'USD', maximumSignificantDigits: 3 })
+}
+
+/** Under a reply: its tokens, how long it took and, when the turn was priced, its cost (#57). */
+function TurnUsage({ usage }: { readonly usage: TurnUsageFigures | undefined }) {
+  const { t, formatNumber } = useI18n()
+  const usd = useUsd()
+  if (usage === undefined) return null
+  const parts = [
+    ...(usage.tokens === undefined ? [] : [t('usage.tokens', { count: formatNumber(usage.tokens) })]),
+    ...(usage.durationMs === undefined
+      ? []
+      : [t('usage.seconds', { seconds: formatNumber(usage.durationMs / 1000, { maximumFractionDigits: 1 }) })]),
+    ...(usage.costUsd === undefined ? [] : [usd(usage.costUsd)]),
+  ]
+  return <p className="claw-turn-usage">{parts.join(' · ')}</p>
+}
+
+/** The chat's tokens and cost so far; the cost only counts replies that were priced, and says so. */
+function ChatTotal({ turns }: { readonly turns: readonly (TurnUsageFigures | undefined)[] }) {
+  const { t, formatNumber } = useI18n()
+  const usd = useUsd()
+  const counted = turns.filter((turn): turn is TurnUsageFigures => turn !== undefined)
+  if (counted.length < 2) return null
+  const tokens = counted.reduce((sum, turn) => sum + (turn.tokens ?? 0), 0)
+  const priced = counted.filter((turn) => turn.costUsd !== undefined)
+  const cost = priced.reduce((sum, turn) => sum + (turn.costUsd ?? 0), 0)
+  const unpriced = counted.length - priced.length
+  return (
+    <p className="claw-chat-total">
+      {[
+        t('usage.chatTokens', { count: formatNumber(tokens) }),
+        ...(priced.length === 0 ? [] : [usd(cost)]),
+        ...(unpriced === 0 ? [] : [t('usage.unpriced', { count: unpriced })]),
+      ].join(' · ')}
+    </p>
   )
 }
 

@@ -49,6 +49,10 @@ export const PT_BR: Messages = {
   'activity.one': 'Usou 1 ferramenta',
   'activity.many': 'Usou {count} ferramentas',
   'live.working': 'Trabalhando nisso',
+  'usage.tokens': '{count} tokens',
+  'usage.seconds': '{seconds} s',
+  'usage.chatTokens': 'Esta conversa: {count} tokens',
+  'usage.unpriced': '{count} respostas sem preço',
   'error.title': 'Esta resposta falhou',
   'error.hint.key':
     'O provedor do modelo recusou a chave de API. Confira OPENROUTER_API_KEY (ou a chave do seu provedor) no arquivo de configuração; as conversas abertas usam a chave nova na próxima mensagem.',
