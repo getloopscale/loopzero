@@ -13,6 +13,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `loopclaw doctor` checks two more things. The model key goes to OpenRouter's key lookup, which runs no model: a refused key fails with its HTTP status, a used-up spending limit fails, and an account that never bought credit gets a warning that paid models answer 402. A `GET /health` on the configured port says whether LoopClaw is running, and prints `loopclaw start` when nothing answers. A provider that cannot be reached is a warning. `--offline` skips both checks. ([#59](https://github.com/getloopscale/loopzero/issues/59))
 - The WebChat in Brazilian Portuguese (`Português (Brasil)` in the language switch). With no choice made in the tab, the page opens in the first of the browser's languages it has, matching `pt-PT` to Brazilian Portuguese and `sv-SE` to Swedish, and falls back to English; `<html lang>` follows the choice. ([#58](https://github.com/getloopscale/loopzero/issues/58))
 
 ### Fixed

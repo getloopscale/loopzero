@@ -95,7 +95,7 @@ cannot run `install.sh`, so rebuild by hand and run `loopclaw daemon install` ag
 ```bash
 loopclaw status           # the instance, its configuration file, model and channels, then the service state
 loopclaw health           # asks the instance's own /health; exit 0 when it answers, 1 with the reason when not
-loopclaw doctor           # reads the configuration for defects; --fix repairs what it safely can
+loopclaw doctor           # the configuration, the model key at the provider and the running instance; --offline skips the last two, --fix repairs what it safely can
 loopclaw logs --follow    # the last lines of the log, then each new line as it is written
 ```
 

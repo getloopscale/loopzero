@@ -55,14 +55,14 @@ describe('a configuration split over included files', () => {
       LOOPCLAW_STATE_DIR: join(dir, 'state-dir'),
       LOOPCLAW_WORKSPACE: join(dir, 'workspace'),
     })
-    expect(await runCli(['doctor'], h.io)).toBe(0)
+    expect(await runCli(['doctor', '--offline'], h.io)).toBe(0)
     expect(h.stdout()).toContain(`✓ include: ${join(dir, 'conf.d', 'model.env')}`)
     expect(h.stdout()).not.toContain(KEY)
   })
 
   it('doctor fails on a missing included file, naming the file and line of the include', async () => {
     const { h, path } = split(`LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\ninclude "conf.d/absent.env"\n`, {})
-    expect(await runCli(['doctor'], h.io)).toBe(3)
+    expect(await runCli(['doctor', '--offline'], h.io)).toBe(3)
     expect(h.stdout()).toContain(`✗ config: ${path}: ${path}:3: include "conf.d/absent.env" names a file that does not exist`)
     expect(h.stdout()).not.toContain(KEY)
   })
@@ -72,7 +72,7 @@ describe('a configuration split over included files', () => {
       'a.env': 'include "b.env"\n',
       'b.env': 'include "a.env"\n',
     })
-    expect(await runCli(['doctor'], h.io)).toBe(3)
+    expect(await runCli(['doctor', '--offline'], h.io)).toBe(3)
     expect(h.stdout()).toContain('forms a cycle')
   })
 

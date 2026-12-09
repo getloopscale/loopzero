@@ -121,7 +121,10 @@ const USAGE = `usage: loopclaw <command>
                             report risky configuration; --fix narrows file permissions; exit 3 while findings remain
   loopclaw audit [--run <id>]
                             the exec decision ledger: each command, whether it ran, who approved it and when; exit 1 when empty
-  loopclaw doctor [--fix]   check the configuration offline (--fix: file modes, missing state directory); exit 3 on a failed check, never printing a value
+  loopclaw doctor [--fix] [--offline]
+                            check the configuration, the model key at the provider and the running instance
+                            (--offline: the configuration only; --fix: file modes, missing state directory);
+                            exit 3 on a failed check, never printing a value
   loopclaw status           the instance, its model and channels, whether an instance answers on LOOPCLAW_PORT, and whether the service runs; exit 3 when neither does
   loopclaw channels         each chat platform: configured, or the variables it still needs; exit 3 when none is configured
   loopclaw triage [--out <dir>]
@@ -491,9 +494,9 @@ const COMMANDS: Readonly<Record<string, Command>> = {
   security: securityCommand,
   audit: (args, io) => auditCommand(args, io),
   doctor: (args, io) => {
-    if (args.some((arg) => arg !== '--fix'))
-      throw new UsageError('loopclaw doctor: expected [--fix]')
-    return Promise.resolve(doctor(io, { fix: args.includes('--fix') }))
+    if (args.some((arg) => arg !== '--fix' && arg !== '--offline'))
+      throw new UsageError('loopclaw doctor: expected [--fix] [--offline]')
+    return doctor(io, { fix: args.includes('--fix'), offline: args.includes('--offline') })
   },
   status: (_args, io) => statusCommand(io, io.runner),
   hooks: (args, io) => Promise.resolve(hooksCommand(args, io)),

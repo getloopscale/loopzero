@@ -206,24 +206,24 @@ describe('doctor, status and logs', () => {
   it('doctor exits 0 on a sound configuration', async () => {
     const { h } = configured(`LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\nLOOPCLAW_PORT="0"\n`)
     Object.assign(h.io.env, startable(h))
-    expect(await runCli(['doctor'], h.io)).toBe(0)
+    expect(await runCli(['doctor', '--offline'], h.io)).toBe(0)
   })
 
   it('doctor exits non-zero on a broken credential without printing it', async () => {
     const bad = 'your-api-key'
     const { h } = configured(`LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${bad}"\n`)
-    expect(await runCli(['doctor'], h.io)).toBe(3)
+    expect(await runCli(['doctor', '--offline'], h.io)).toBe(3)
     expect(h.stdout()).toContain('LOOPZERO_API_KEY is a placeholder')
     expect(h.stdout()).not.toContain(bad)
 
     const spaced = configured(`LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY} tail"\n`)
-    expect(await runCli(['doctor'], spaced.h.io)).toBe(3)
+    expect(await runCli(['doctor', '--offline'], spaced.h.io)).toBe(3)
     expect(spaced.h.stdout()).not.toContain(KEY)
   })
 
   it('doctor fails when the model or key is missing', async () => {
     const { h } = configured('LOOPZERO_API_KEY="short"\n')
-    expect(await runCli(['doctor'], h.io)).toBe(3)
+    expect(await runCli(['doctor', '--offline'], h.io)).toBe(3)
     expect(h.stdout()).toContain('LOOPCLAW_MODEL')
   })
 
@@ -233,12 +233,12 @@ describe('doctor, status and logs', () => {
     const state = join(h.io.homeDir, 'state', 'loopclaw')
     Object.assign(h.io.env, startable(h), { LOOPCLAW_STATE_DIR: state })
     chmodSync(path, 0o644)
-    expect(await runCli(['doctor'], h.io)).toBe(3)
+    expect(await runCli(['doctor', '--offline'], h.io)).toBe(3)
     expect(h.stdout()).toContain('LOOPCLAW_STATE_DIR')
     expect(existsSync(state)).toBe(false)
     expect(statSync(path).mode & 0o777).toBe(0o644)
 
-    expect(await runCli(['doctor', '--fix'], h.io)).toBe(0)
+    expect(await runCli(['doctor', '--fix', '--offline'], h.io)).toBe(0)
     expect(h.stdout()).toContain('fixed SA-001')
     expect(h.stdout()).toContain('fixed LOOPCLAW_STATE_DIR')
     expect(statSync(path).mode & 0o777).toBe(0o600)
@@ -258,21 +258,21 @@ describe('doctor, status and logs', () => {
         rules: [{ id: 'no-open-dm', variable: 'LOOPCLAW_DM_POLICY', forbid: ['open'] }],
       }),
     )
-    expect(await runCli(['doctor'], h.io)).toBe(3)
+    expect(await runCli(['doctor', '--offline'], h.io)).toBe(3)
     expect(h.stdout()).toContain('policy no-open-dm: LOOPCLAW_DM_POLICY')
     const ok = configured(
       `LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\nLOOPCLAW_DM_POLICY="pairing"\nLOOPCLAW_PORT="0"\n`,
     )
     writeFileSync(join(dirname(ok.path), 'policy.json'), readFileSync(policy))
     Object.assign(ok.h.io.env, startable(ok.h))
-    expect(await runCli(['doctor'], ok.h.io)).toBe(0)
+    expect(await runCli(['doctor', '--offline'], ok.h.io)).toBe(0)
   })
 
   it('doctor reports warnings without failing and prints no credential', async () => {
     const { h, path } = configured(`LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\nLOOPCLAW_PORT="0"\n`)
     chmodSync(path, 0o644)
     Object.assign(h.io.env, startable(h))
-    expect(await runCli(['doctor'], h.io)).toBe(0)
+    expect(await runCli(['doctor', '--offline'], h.io)).toBe(0)
     expect(h.stdout()).toContain('SA-001')
     expect(h.stdout()).not.toContain(KEY)
   })
@@ -285,7 +285,7 @@ describe('doctor, status and logs', () => {
     ]
     for (const [lines, variable] of refused) {
       const { h } = configured(`LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\n${lines}\n`)
-      expect(await runCli(['doctor'], h.io), variable).toBe(3)
+      expect(await runCli(['doctor', '--offline'], h.io), variable).toBe(3)
       expect(h.stdout(), variable).toContain(`✗ settings: ${variable}`)
       expect(h.stdout()).not.toContain('short-control-token')
     }
@@ -297,12 +297,12 @@ describe('doctor, status and logs', () => {
       const settings = startable(h)
       delete settings[variable]
       Object.assign(h.io.env, settings)
-      expect(await runCli(['doctor'], h.io), variable).toBe(3)
+      expect(await runCli(['doctor', '--offline'], h.io), variable).toBe(3)
       expect(h.stdout(), variable).toContain(`✗ settings: ${variable}`)
     }
     const { h } = configured(`LOOPCLAW_MODEL="m"\nLOOPZERO_API_KEY="${KEY}"\nLOOPCLAW_PORT="0"\n`)
     Object.assign(h.io.env, startable(h))
-    expect(await runCli(['doctor'], h.io)).toBe(0)
+    expect(await runCli(['doctor', '--offline'], h.io)).toBe(0)
   })
 
   it('status counts an instance answering /health on the configured port as running, with no service installed', async () => {

@@ -12,6 +12,7 @@ import {
 import { auditConfiguration, fixFindings } from '../security-audit.js'
 import { configurationPath, includedConfigurationFiles, loadConfiguration } from '../config-file.js'
 import { LoopClawBindError, LoopClawConfigError } from '../control-plane/errors.js'
+import { onlineChecks } from './doctor-online.js'
 import { checkPolicy } from './policy.js'
 import { readControlPlaneSettings, requireModel } from '../control-plane/settings.js'
 import { parseAuthorizationPolicy } from '../authorization/policy.js'
@@ -19,7 +20,8 @@ import { resolveInstance } from '../instance.js'
 import { readSessionSettings } from '../sessions/session-settings.js'
 
 /**
- * `loopclaw doctor` (B-399, OC-95): checks the configuration the start would see, offline. A
+ * `loopclaw doctor` (B-399, OC-95): checks the configuration the start would see, then the model key
+ * at the provider and the running instance (`doctor-online.ts`), which `--offline` skips. A
  * failed check names the variable and the defect, never the value. Exit 0 when nothing fails,
  * 3 while a check fails; warnings (the security audit's findings) do not change the exit.
  */
@@ -28,6 +30,8 @@ export interface DoctorIo {
   readonly env: NodeJS.ProcessEnv
   readonly homeDir: string
   readonly stdout: Writable
+  /** The HTTP client of the online checks; the global `fetch` when absent. */
+  readonly fetch?: typeof fetch
 }
 
 /** What is wrong with a credential's shape, or undefined. The text never holds the credential. */
@@ -135,9 +139,28 @@ export function doctorChecks(io: DoctorIo): Check[] {
   return checks
 }
 
-export function doctor(io: DoctorIo, options: { readonly fix?: boolean } = {}): number {
+/** The environment the start would see: the process's, with the configuration file loaded over it. */
+function startEnvironment(io: DoctorIo): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { ...io.env }
+  try {
+    loadConfiguration(env, io.homeDir)
+  } catch {
+    // an unreadable configuration is reported by the config check
+  }
+  return env
+}
+
+export interface DoctorOptions {
+  readonly fix?: boolean
+  /** Skip the key lookup at the provider and the knock on the running instance (#59). */
+  readonly offline?: boolean
+}
+
+export async function doctor(io: DoctorIo, options: DoctorOptions = {}): Promise<number> {
   if (options.fix === true) for (const line of repair(io)) io.stdout.write(`${line}\n`)
-  const diagnosis = diagnose(doctorChecks(io))
+  const checks = doctorChecks(io)
+  if (options.offline !== true) checks.push(...(await onlineChecks(startEnvironment(io), io.fetch ?? fetch)))
+  const diagnosis = diagnose(checks)
   io.stdout.write(`${renderDiagnosis(diagnosis)}\n`)
   return diagnosis.exitCode === 0 ? 0 : 3
 }
