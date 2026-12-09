@@ -1195,7 +1195,7 @@ async function startComposed(
   // One lookup for paired devices and pairing browsers; a bad database stops the start here (OC-129, OC-152).
   const geoDb = options.env?.LOOPCLAW_GEOIP_DB?.trim() || undefined
   const cityOf = geoDb === undefined ? undefined : loadCityLookup(geoDb)
-  const browserAccess = openBrowserAccess(options.env, policy, settings.webchatToken !== undefined, cityOf)
+  const browserAccess = openBrowserAccess(options.env, policy, { webchat: settings.webchatToken !== undefined, control: settings.controlToken !== undefined }, cityOf)
   const portals = openPortals(options.env, { host: settings.host, port: settings.port, token: settings.controlToken }, stderr)
   const browserObserver = openBrowserObserver(readBrowserObserverMode(options.env), {
     write: stderr,

@@ -30,7 +30,7 @@ describe('the place of a pairing browser', () => {
   it('labels the pairing with the city of the address it came from', async () => {
     const env = { LOOPCLAW_BROWSER_PAIRING: 'on', LOOPCLAW_STATE_DIR: stateDir(), LOOPCLAW_OWNERS: 'telegram:1' }
     const cityOf: CityLookup = (ip) => (ip === '203.0.113.9' ? 'Lisbon, Portugal' : undefined)
-    const opened = openBrowserAccess(env, parseAuthorizationPolicy(env), true, cityOf)!
+    const opened = openBrowserAccess(env, parseAuthorizationPolicy(env), { webchat: true, control: false }, cityOf)!
 
     const started = await opened.access.handle(
       new Request(`http://claw.test${opened.access.paths.pair}`, {

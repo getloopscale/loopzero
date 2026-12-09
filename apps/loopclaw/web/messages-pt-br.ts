@@ -49,6 +49,7 @@ export const PT_BR: Messages = {
   'activity.one': 'Usou 1 ferramenta',
   'activity.many': 'Usou {count} ferramentas',
   'live.working': 'Trabalhando nisso',
+  'gate.linkSpent': 'Este link de acesso já foi usado ou expirou. Rode loopclaw open para gerar outro.',
   'actions.copy': 'Copiar',
   'actions.copied': 'Copiado.',
   'actions.copyFailed': 'O navegador não deixou a página copiar.',

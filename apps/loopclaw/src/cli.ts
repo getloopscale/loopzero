@@ -201,6 +201,8 @@ const USAGE = `usage: loopclaw <command>
                             upload a skill folder (SKILL.md with name, description, version) to LOOPCLAW_SKILLS_REGISTRY with LOOPCLAW_SKILLS_TOKEN
   loopclaw devices code | pending | approve <id> | revoke <id>
                             issue a one-time setup code for worker pair, list the devices waiting, approve or revoke one
+  loopclaw open [--no-browser]
+                            print a link that signs a browser into the WebChat once, within five minutes, and open it
   loopclaw browsers list | approve <code> | revoke <id>
                             list the paired browsers and Telegram Mini App sessions, approve the code a browser shows, or revoke one
   loopclaw observer          with LOOPCLAW_BROWSER_OBSERVER: print a one-connection noVNC URL that shows the sandboxed browser
@@ -610,6 +612,7 @@ const COMMANDS: Readonly<Record<string, Command>> = {
   worker: async (args, io) => (await import('./worker/worker.js')).workerCommand(args, io),
   devices: async (args, io) => (await import('./control-client/devices-command.js')).devicesCommand(args, io),
   browsers: async (args, io) => (await import('./control-client/browsers-command.js')).browsersCommand(args, io),
+  open: async (args, io) => (await import('./control-client/open-command.js')).openCommand(args, io),
   observer: async (args, io) => (await import('./control-client/observer-command.js')).observerCommand(args, io),
   id: async (args, io) => (await import('./remote/id-command.js')).idCommand(args, io),
   portals: async (args, io) => (await import('./control-client/portals-command.js')).portalsCommand(args, io),

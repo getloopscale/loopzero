@@ -45,7 +45,7 @@ import { readOperatorToken, writeOperatorToken } from './operator-rpc.js'
 import { Dot, PageHeader, Quiet, Row, Rows, Stats, Surface } from './surface.js'
 import { useTheme } from './theme.js'
 import { readToken, writeToken } from './token-store.js'
-import { cancelPairing, holdsSession, usePairing } from './browser-access.js'
+import { cancelPairing, holdsSession, redeemSignInTicket, takeSignInTicket, usePairing } from './browser-access.js'
 import { TalkControl } from './talk.js'
 import { WidgetView } from './widget-view.js'
 
@@ -162,9 +162,12 @@ function PairingPanel({ onPaired }: { readonly onPaired: () => void }) {
 function TokenForm({
   onToken,
   onPaired,
+  linkSpent,
 }: {
   readonly onToken: (token: string) => void
   readonly onPaired: () => void
+  /** The page was opened from a sign-in link the server no longer accepts. */
+  readonly linkSpent: boolean
 }) {
   const { t } = useI18n()
   const [value, setValue] = useState('')
@@ -183,6 +186,11 @@ function TokenForm({
           <BrandMark size={28} />
           <h1>LoopClaw</h1>
         </header>
+        {linkSpent ? (
+          <p className="claw-turn-error" role="alert">
+            {t('gate.linkSpent')}
+          </p>
+        ) : null}
         <PairingPanel onPaired={onPaired} />
         <p className="claw-gate-lede">{t('gate.lede')}</p>
         <label>
@@ -1168,16 +1176,29 @@ type Access = { readonly kind: 'token'; readonly token: string } | { readonly ki
  * skips the form; while pairing is on the form also shows a code an owner can approve (OC-129).
  */
 export function ChatApp() {
+  // Read once: a `loopclaw open` link's ticket, already gone from the address bar (#60).
+  const [ticket] = useState(takeSignInTicket)
+  const [linkSpent, setLinkSpent] = useState(false)
   const [access, setAccess] = useState<Access | 'checking' | 'gate'>(() => {
     const token = readToken()
-    return token === undefined ? 'checking' : { kind: 'token', token }
+    return token === undefined || ticket !== undefined ? 'checking' : { kind: 'token', token }
   })
   useEffect(() => {
     if (access !== 'checking') return
-    holdsSession()
-      .then((held) => setAccess(held ? { kind: 'session' } : 'gate'))
+    const signIn = async (): Promise<boolean> => {
+      if (ticket !== undefined) {
+        if (await redeemSignInTicket(ticket)) return true
+        setLinkSpent(true)
+      }
+      return holdsSession()
+    }
+    signIn()
+      .then((held) => {
+        const token = readToken()
+        setAccess(held ? { kind: 'session' } : token === undefined ? 'gate' : { kind: 'token', token })
+      })
       .catch(() => setAccess('gate'))
-  }, [access])
+  }, [access, ticket])
   const keep = (value: string): void => {
     writeToken(value)
     setAccess({ kind: 'token', token: value })
@@ -1187,7 +1208,7 @@ export function ChatApp() {
     <I18nProvider locale={readLocale()} catalogues={WEBCHAT_MESSAGES}>
       <DocumentLanguage />
       {access === 'checking' ? null : access === 'gate' ? (
-        <TokenForm onToken={keep} onPaired={paired} />
+        <TokenForm onToken={keep} onPaired={paired} linkSpent={linkSpent} />
       ) : (
         <Shell token={access.kind === 'token' ? access.token : undefined} />
       )}

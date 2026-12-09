@@ -2,6 +2,8 @@ import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { expect, vi } from 'vitest'
 
+import type { BrowserAccess } from 'loopzero-host/browser-access'
+
 import type { TurnRunner } from '../../src/control-plane/turn.js'
 import { createWebchatRoutes, type WebchatOverview } from '../../src/webchat/routes.js'
 
@@ -30,6 +32,14 @@ export interface MountOptions {
   readonly overview?: () => WebchatOverview
   /** Runs before the page module loads, so a test can change globals the page reads at import. */
   readonly beforeImport?: () => void
+  /** `false`: the tab holds no WebChat token, as a browser opened from a link. Default: it holds one. */
+  readonly token?: false
+  /** Browser access the routes serve (sign-in links, pairing); default: none. */
+  readonly access?: BrowserAccess
+  /** The page's address when it loads, e.g. `/webchat#signin=...`. Default: the test's own. */
+  readonly url?: string
+  /** What the mount waits for: the chat's composer (default) or the token form. */
+  readonly until?: 'chat' | 'gate'
   /** What `POST /webchat/rewind` does; default: it records the call and succeeds. */
   readonly rewind?: (chatId: string, beforeUserTurn: number) => Promise<void>
 }
@@ -45,7 +55,8 @@ export async function mountWebchat(options: MountOptions = {}): Promise<MountedW
   options.beforeImport?.()
   const page = await import('../../web/chat-app.js')
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
-  sessionStorage.setItem('loopclaw.webchat.token', WEBCHAT_TOKEN)
+  if (options.token !== false) sessionStorage.setItem('loopclaw.webchat.token', WEBCHAT_TOKEN)
+  if (options.url !== undefined) history.replaceState(null, '', options.url)
   const container = document.createElement('div')
   document.body.append(container)
   const posted: Record<string, unknown>[] = []
@@ -59,6 +70,7 @@ export async function mountWebchat(options: MountOptions = {}): Promise<MountedW
       await options.rewind?.(chatId, beforeUserTurn)
     },
     ...(options.overview === undefined ? {} : { overview: options.overview }),
+    ...(options.access === undefined ? {} : { access: options.access }),
   })
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(new URL(String(input), 'http://127.0.0.1'), init)
@@ -72,7 +84,9 @@ export async function mountWebchat(options: MountOptions = {}): Promise<MountedW
     root = createRoot(container)
     root.render(createElement(page.ChatApp))
   })
-  await vi.waitFor(() => expect(container.querySelector('textarea')).not.toBeNull())
+  await vi.waitFor(() =>
+    expect(container.querySelector(options.until === 'gate' ? 'input[type="password"]' : 'textarea')).not.toBeNull(),
+  )
 
   const button = (label: string): HTMLButtonElement => {
     const found = [...container.querySelectorAll('button')].find(

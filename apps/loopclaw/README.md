@@ -1109,6 +1109,15 @@ A peer's text is the worker's user message, and its answer reaches `/control` as
 peer you do not trust can steer what the worker reads from your tool root and what `/control` does
 next. Give the token only to instances you run.
 
+### Sign a browser in
+
+`loopclaw open` prints a link to the WebChat and opens it in your desktop browser
+(`--no-browser` only prints it, for a server you reach over SSH). The link carries a ticket that works
+once and for five minutes, never a token. The page spends it, removes it from the address bar and
+keeps a session cookie of its own, which `loopclaw browsers list` shows and
+`loopclaw browsers revoke <id>` ends. It needs WebChat, `LOOPCLAW_CONTROL_TOKEN` and
+`LOOPCLAW_STATE_DIR`, all three of which `loopclaw onboard` writes.
+
 ### Pair a browser
 
 A browser can open the panel without the WebChat token. Set `LOOPCLAW_BROWSER_PAIRING=on` (it needs

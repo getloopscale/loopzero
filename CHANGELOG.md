@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `loopzero-host/browser-access`: one-use sign-in links. `createSignInLinks` issues tickets kept only as their digest; `createBrowserAccess({ signInLinks })` redeems one on `POST <base>/access/link` for a session cookie, and `browserAccessAdminRoute` mints one on `POST <path>/link` behind the master token. (#60)
+- `loopclaw`: `loopclaw open` prints, and on a desktop opens, a one-use link that signs a browser into the WebChat. (#60)
 - `loopclaw`: WebChat messages can be copied as Markdown, the last reply retried, and an owner's message edited and sent again; `POST /webchat/rewind` moves the server's conversation back before that message first, so the model never sees the dropped exchange. (#61)
 - `loopclaw`: each WebChat reply shows its tokens, how long it took and, when the turn was priced, its cost, and a chat with more than one reply shows its total. (#57)
 - `loopclaw`: `loopclaw doctor` tests the model key with OpenRouter's key lookup, failing on a refused key or a spent limit and warning when the account never bought credit, and looks for the running instance, printing `loopclaw start` when nothing answers. `--offline` skips both. (#59)
