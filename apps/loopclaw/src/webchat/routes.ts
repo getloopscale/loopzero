@@ -9,7 +9,8 @@ import { TRUSTED_IDENTITY_HEADER } from '../control-plane/trusted-proxy.js'
 import type { TurnRunner } from '../control-plane/turn.js'
 import { createWebchatRun } from './create-run.js'
 import { webchatAssets } from './page.js'
-import { WEBCHAT_OVERVIEW_PATH, WEBCHAT_ROUTE } from './paths.js'
+import { RewindTurnError } from '../sessions/chat-sessions.js'
+import { WEBCHAT_OVERVIEW_PATH, WEBCHAT_REWIND_PATH, WEBCHAT_ROUTE } from './paths.js'
 
 /** A scheduled job as the page lists it: no prompt and no target, which may name a private chat. */
 export interface WebchatScheduleSummary {
@@ -35,6 +36,11 @@ export interface WebchatRoutesOptions {
   readonly visitorAllowed?: (identity: string) => boolean
   /** The turn runner of one chat: its turns share the chat's session agent, and no other chat's. */
   readonly turnFor: (chatId: string) => TurnRunner
+  /**
+   * `POST /webchat/rewind`: move one chat back to just before the owner's `beforeUserTurn`-th
+   * message (#61). Throws `RewindTurnError` for a message the chat does not have. Default: 404.
+   */
+  readonly rewind?: (chatId: string, beforeUserTurn: number) => Promise<void>
   /** Where the built page assets are (`build:web` writes them). */
   readonly assetsDir: string | URL
   /** What `GET /webchat/overview` answers. Default: the route answers 404. */
@@ -102,11 +108,46 @@ export function createWebchatRoutes(
     title: 'LoopClaw',
     missingBundleMessage: 'run the build:web script of the loopclaw package\n',
   })
-  const { overview, access, talk } = options
-  const served = overview === undefined ? chat : withOverview(chat, auth, overview)
+  const { overview, access, talk, rewind } = options
+  const viewed = overview === undefined ? chat : withOverview(chat, auth, overview)
+  const served = rewind === undefined ? viewed : withRewind(viewed, auth, rewind)
   const routes = talk === undefined ? served : withTalk(served, auth, talk)
   if (access === undefined) return routes
   return async (request) => (await access.handle(request)) ?? routes(request)
+}
+
+/** What a page may name as a chat id: the ids it draws itself (`randomId`), and nothing that reaches a path. */
+const CHAT_ID = /^[A-Za-z0-9_-]{1,128}$/
+
+/**
+ * `POST /webchat/rewind` with `{ sessionId, beforeUserTurn }`, behind the gate of a chat post, the
+ * chat id scoped to the caller's identity as a chat post's is (#61). 204 when done, 400 for a body
+ * that names no chat or no message, 409 for a message the chat does not have.
+ */
+function withRewind(
+  next: (request: Request) => Promise<Response>,
+  auth: (request: Request) => { identity?: string } | Response,
+  rewind: (chatId: string, beforeUserTurn: number) => Promise<void>,
+): (request: Request) => Promise<Response> {
+  return async (request) => {
+    if (new URL(request.url).pathname !== WEBCHAT_REWIND_PATH) return next(request)
+    const allowed = auth(request)
+    if (allowed instanceof Response) return allowed
+    if (request.method !== 'POST') return new Response(null, { status: 405, headers: { allow: 'POST', ...NO_STORE } })
+    const body = (await request.json().catch(() => undefined)) as { sessionId?: unknown; beforeUserTurn?: unknown } | undefined
+    const { sessionId, beforeUserTurn } = body ?? {}
+    if (typeof sessionId !== 'string' || !CHAT_ID.test(sessionId) || !Number.isInteger(beforeUserTurn) || (beforeUserTurn as number) < 1) {
+      return Response.json({ error: 'expected { sessionId, beforeUserTurn } with beforeUserTurn counted from 1' }, { status: 400, headers: NO_STORE })
+    }
+    const scope = allowed.identity === undefined || allowed.identity === '' ? '' : await hashedSessionScope(allowed.identity)
+    try {
+      await rewind(`${scope}${sessionId}`, beforeUserTurn as number)
+    } catch (error) {
+      if (!(error instanceof RewindTurnError)) throw error
+      return Response.json({ error: error.message }, { status: 409, headers: NO_STORE })
+    }
+    return new Response(null, { status: 204, headers: NO_STORE })
+  }
 }
 
 /** The overview sits behind the gate of a chat post: it names the model and the owner's jobs. */

@@ -6,12 +6,14 @@ import { I18nProvider, useI18n } from 'loopzero-ui'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 
 import { parseWidget } from '../src/canvas/widget-schema.js'
-import { WEBCHAT_API, webchatAgentOptions } from './agent-options.js'
+import { WEBCHAT_API, WEBCHAT_REWIND, webchatAgentOptions } from './agent-options.js'
 import {
   ArrowUp,
   Bell,
   Bot,
   BrandMark,
+  Check,
+  Copy,
   CalendarClock,
   CircleArrowUp,
   Coins,
@@ -23,8 +25,10 @@ import {
   MessageSquare,
   Moon,
   PanelLeft,
+  Pencil,
   Puzzle,
   Radio,
+  RotateCcw,
   ScrollText,
   ShieldCheck,
   SlidersHorizontal,
@@ -580,14 +584,102 @@ function Composer({
   )
 }
 
+/** What the chat does once it reopens after a rewind: send the message again, or hand it back to edit. */
+type AfterRewind = { readonly send: string } | { readonly draft: string } | undefined
+
+/** Put `text` on the clipboard; outside a secure context, where the Clipboard API is absent, through a selection. */
+async function copyText(text: string): Promise<void> {
+  if (navigator.clipboard !== undefined) {
+    await navigator.clipboard.writeText(text)
+    return
+  }
+  const area = document.createElement('textarea')
+  area.value = text
+  area.setAttribute('readonly', '')
+  area.style.position = 'fixed'
+  area.style.opacity = '0'
+  document.body.append(area)
+  area.select()
+  try {
+    if (!document.execCommand('copy')) throw new Error('the browser refused to copy')
+  } finally {
+    area.remove()
+  }
+}
+
+/** Ask the server to move the chat back to just before the owner's `beforeUserTurn`-th message (#61). */
+async function rewindChat(token: string | undefined, chatId: string, beforeUserTurn: number): Promise<void> {
+  const response = await fetch(WEBCHAT_REWIND, {
+    method: 'POST',
+    headers: { ...webchatAgentOptions(token).headers, 'content-type': 'application/json' },
+    body: JSON.stringify({ sessionId: chatId, beforeUserTurn }),
+  })
+  if (!response.ok) throw new Error(`rewind answered HTTP ${String(response.status)}`)
+}
+
+/**
+ * The chat, reopened on a shorter thread after a retry or an edit (getloopscale/loopzero#61): the
+ * server's session goes back first, then the thread here is cut at the same message, so what the
+ * page shows and what the model is sent stay the same conversation.
+ */
+function Chat(props: {
+  readonly token: string | undefined
+  readonly model: string | undefined
+  readonly chatId: string
+  readonly initialThread: readonly ThreadMessage[] | undefined
+  readonly onThread: (thread: ThreadMessage[]) => void
+}) {
+  const { t } = useI18n()
+  const [opened, setOpened] = useState<{
+    readonly generation: number
+    readonly thread: readonly ThreadMessage[] | undefined
+    readonly after: AfterRewind
+  }>({ generation: 0, thread: props.initialThread, after: undefined })
+  const [failed, setFailed] = useState(false)
+  const rewind = (thread: readonly ThreadMessage[], at: number, mode: 'retry' | 'edit'): void => {
+    const owner = thread[at]
+    if (owner === undefined || owner.role !== 'user') return
+    const beforeUserTurn = thread.slice(0, at + 1).filter((message) => message.role === 'user').length
+    const text = textOf(owner)
+    setFailed(false)
+    rewindChat(props.token, props.chatId, beforeUserTurn).then(
+      () =>
+        setOpened((held) => ({
+          generation: held.generation + 1,
+          thread: thread.slice(0, at),
+          after: mode === 'retry' ? { send: text } : { draft: text },
+        })),
+      () => setFailed(true),
+    )
+  }
+  return (
+    <ChatView
+      key={opened.generation}
+      {...props}
+      initialThread={opened.thread}
+      after={opened.after}
+      onRewind={rewind}
+      notice={failed ? <p className="claw-turn-error" role="alert">{t('actions.rewindFailed')}</p> : null}
+    />
+  )
+}
+
 /** The chat itself: the thread of messages and the composer, over `useAgent`. */
-function Chat({
+function ChatView({
   token,
   model,
   chatId,
   initialThread,
   onThread,
+  after,
+  onRewind,
+  notice,
 }: {
+  /** What to do once open: resend the retried message, or put the edited one back in the composer. */
+  readonly after: AfterRewind
+  /** Go back before the owner's message at `at` in `thread`, to retry its reply or edit it. */
+  readonly onRewind: (thread: readonly ThreadMessage[], at: number, mode: 'retry' | 'edit') => void
+  readonly notice: ReactNode
   /** The WebChat token, or `undefined` when the browser holds a session cookie instead. */
   readonly token: string | undefined
   readonly model: string | undefined
@@ -602,8 +694,15 @@ function Chat({
     ...webchatAgentOptions(token),
     ...(initialThread === undefined ? {} : { initialThread }),
   })
-  const [draft, setDraft] = useState('')
+  const [draft, setDraft] = useState(after !== undefined && 'draft' in after ? after.draft : '')
   useEffect(() => onThread(thread), [thread, onThread])
+  // A retried message goes out once, as this chat opens on the thread cut before it.
+  const resent = useRef(false)
+  useEffect(() => {
+    if (resent.current || after === undefined || !('send' in after)) return
+    resent.current = true
+    void send({ message: after.send, sessionId: chatId })
+  }, [after, chatId, send])
   // Keep the newest text in view while it streams; a reader who scrolled up is moved back down.
   const end = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -653,7 +752,7 @@ function Chat({
     <main className="webchat">
       <ChatThread className="webchat-thread">
         <div className="webchat-column">
-          {thread.map((message: ThreadMessage) => (
+          {thread.map((message: ThreadMessage, index: number) => (
             <div key={message.id} className="claw-turn" data-from={message.role}>
               {message.role === 'assistant' ? (
                 <p className="claw-turn-head">
@@ -678,10 +777,18 @@ function Chat({
                 ))}
               </div>
               {message.role === 'assistant' ? <TurnUsage usage={turnUsageOf(message)} /> : null}
+              <MessageActions
+                message={message}
+                busy={streaming}
+                canRetry={message.role === 'assistant' && index === thread.length - 1}
+                onRetry={() => onRewind(thread, lastOwnerIndex(thread), 'retry')}
+                onEdit={() => onRewind(thread, index, 'edit')}
+              />
             </div>
           ))}
           <ChatTotal turns={thread.map(turnUsageOf)} />
           {error === undefined || streaming ? null : <TurnError error={error} />}
+          {notice}
           {waiting ? (
             <p className="claw-live" role="status">
               <Dot tone="success" live />
@@ -694,6 +801,61 @@ function Chat({
       <footer className="webchat-composer">{composer}</footer>
     </main>
   )
+}
+
+/**
+ * Under a message (#61): copy its Markdown source; on the last reply, retry it; on the owner's
+ * message, edit and resend it. Retry and edit wait while a turn runs.
+ */
+function MessageActions({
+  message,
+  busy,
+  canRetry,
+  onRetry,
+  onEdit,
+}: {
+  readonly message: ThreadMessage
+  readonly busy: boolean
+  readonly canRetry: boolean
+  readonly onRetry: () => void
+  readonly onEdit: () => void
+}) {
+  const { t } = useI18n()
+  const [copied, setCopied] = useState<'yes' | 'failed' | undefined>()
+  const source = textOf(message)
+  if (source === '') return null
+  const copy = (): void => {
+    copyText(source).then(
+      () => setCopied('yes'),
+      () => setCopied('failed'),
+    )
+  }
+  return (
+    <div className="claw-message-actions" data-from={message.role}>
+      <button type="button" aria-label={t('actions.copy')} title={t('actions.copy')} onClick={copy}>
+        {copied === 'yes' ? <Check /> : <Copy />}
+      </button>
+      {message.role === 'user' ? (
+        <button type="button" aria-label={t('actions.edit')} title={t('actions.edit')} disabled={busy} onClick={onEdit}>
+          <Pencil />
+        </button>
+      ) : null}
+      {canRetry ? (
+        <button type="button" aria-label={t('actions.retry')} title={t('actions.retry')} disabled={busy} onClick={onRetry}>
+          <RotateCcw />
+        </button>
+      ) : null}
+      <span className="claw-hidden" aria-live="polite">
+        {copied === 'yes' ? t('actions.copied') : copied === 'failed' ? t('actions.copyFailed') : ''}
+      </span>
+    </div>
+  )
+}
+
+/** Where the owner's last message is in `thread`, or -1. */
+function lastOwnerIndex(thread: readonly ThreadMessage[]): number {
+  for (let at = thread.length - 1; at >= 0; at -= 1) if (thread[at]!.role === 'user') return at
+  return -1
 }
 
 /** What a finished reply took, from its `finish` metadata; each field only when the server sent it. */

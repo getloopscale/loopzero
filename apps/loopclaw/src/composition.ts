@@ -327,6 +327,8 @@ export interface ComposedLoopClaw {
   readonly withChatAgent: ChatBoundary
   /** The sessions' turn control (`/stop`, `/steer`, `/think`, `/new`), shared by the channels and WebChat. */
   readonly turns: ChatTurns
+  /** Move a session back to just before one of the owner's messages: the WebChat's retry and edit (#61). */
+  readonly rewind: (event: MessageEvent, beforeUserTurn: number) => Promise<void>
   /** The memory every surface shares; absent under incognito or `LOOPCLAW_MEMORY=off`. */
   readonly memory?: MemoryWiring | undefined
   /** The session tools, snoozes, projects and progress card; absent with all of them off. */
@@ -762,6 +764,7 @@ export function composeLoopClaw(options: LoopClawOptions): ComposedLoopClaw {
     sessions: chat.sessions,
     withChatAgent: chat.withAgent,
     turns: chat.turns,
+    rewind: chat.rewind,
     memory: chat.memory,
     sessionFeatures,
     loginCodes,
@@ -1010,6 +1013,7 @@ function startWebchat(
   withChatAgent: ChatBoundary,
   turns: ChatTurns,
   reset: (event: MessageEvent) => Promise<void>,
+  rewind: (event: MessageEvent, beforeUserTurn: number) => Promise<void>,
   trustedProxy = false,
   overview?: () => WebchatOverview,
   browserAccess?: LoopClawBrowserAccess,
@@ -1051,6 +1055,7 @@ function startWebchat(
   return createWebchatRoutes({
     token,
     turnFor,
+    rewind: (chatId, beforeUserTurn) => rewind(webchatEvent(chatId), beforeUserTurn),
     assetsDir,
     write,
     trustedProxy,
@@ -1590,6 +1595,7 @@ async function startComposed(
           composed.withChatAgent,
           composed.turns,
           (event) => composed.sessions.reset(event),
+          composed.rewind,
           trustedProxy !== undefined,
           () => ({
             model: settings.model,

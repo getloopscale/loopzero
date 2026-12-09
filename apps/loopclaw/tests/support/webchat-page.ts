@@ -16,6 +16,8 @@ export interface MountedWebchat {
   readonly container: HTMLElement
   /** The body of each chat post the page made. */
   readonly posted: Record<string, unknown>[]
+  /** Each rewind the page asked for, in order. */
+  readonly rewinds: { readonly chatId: string; readonly beforeUserTurn: number }[]
   /** Type `message` into the composer and submit it. */
   send(message: string): Promise<void>
   button(label: string): HTMLButtonElement
@@ -28,6 +30,8 @@ export interface MountOptions {
   readonly overview?: () => WebchatOverview
   /** Runs before the page module loads, so a test can change globals the page reads at import. */
   readonly beforeImport?: () => void
+  /** What `POST /webchat/rewind` does; default: it records the call and succeeds. */
+  readonly rewind?: (chatId: string, beforeUserTurn: number) => Promise<void>
 }
 
 /** The default turn: one text delta that names the message it answers. */
@@ -45,15 +49,20 @@ export async function mountWebchat(options: MountOptions = {}): Promise<MountedW
   const container = document.createElement('div')
   document.body.append(container)
   const posted: Record<string, unknown>[] = []
+  const rewinds: { chatId: string; beforeUserTurn: number }[] = []
   const handle = createWebchatRoutes({
     token: WEBCHAT_TOKEN,
     assetsDir: '/unused',
     turnFor: options.turnFor ?? echoTurn,
+    rewind: async (chatId, beforeUserTurn) => {
+      rewinds.push({ chatId, beforeUserTurn })
+      await options.rewind?.(chatId, beforeUserTurn)
+    },
     ...(options.overview === undefined ? {} : { overview: options.overview }),
   })
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(new URL(String(input), 'http://127.0.0.1'), init)
-    if (request.method === 'POST' && request.headers.get('content-type')?.includes('json')) {
+    if (request.method === 'POST' && new URL(request.url).pathname.endsWith('/chat') && request.headers.get('content-type')?.includes('json')) {
       posted.push((await request.clone().json()) as Record<string, unknown>)
     }
     return handle(request)
@@ -92,5 +101,5 @@ export async function mountWebchat(options: MountOptions = {}): Promise<MountedW
     vi.unstubAllGlobals()
   }
 
-  return { container, posted, send, button, unmount }
+  return { container, posted, rewinds, send, button, unmount }
 }

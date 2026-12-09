@@ -15,6 +15,7 @@ import {
   type ForkedConversation,
   type TranscriptLocation,
 } from 'loopzero-host/chat-commands'
+import { forkBeforeUserTurn, listUserTurns } from 'loopzero-agents/session'
 
 import { platformAuthenticatesSender, senderKey } from '../authorization/policy.js'
 import { OWNER_SCOPE } from '../memory/memory-store.js'
@@ -109,6 +110,16 @@ export interface ChatSessionPool {
   disposeAll(): Promise<void>
 }
 
+/** The WebChat asked to go back before an owner's message the conversation does not have (#61). */
+export class RewindTurnError extends Error {
+  override readonly name = 'RewindTurnError'
+}
+
+/** The owner's messages in a transcript, counted the way `forkBeforeUserTurn` counts them. */
+function userTurnsOf(location: TranscriptLocation) {
+  return listUserTurns(location.agentId, { cwd: location.cwd, root: location.sessionDir })
+}
+
 /** How long stopping waits for turns in flight before disposing their agents anyway. */
 const STOP_WAIT_MS = 30_000
 
@@ -161,6 +172,13 @@ export function chatSessions(options: ChatSessionsOptions): {
    * is nothing to fork yet.
    */
   readonly fork: (event: MessageEvent) => Promise<ForkedConversation>
+  /**
+   * The WebChat's retry and edit (getloopscale/loopzero#61): the session moves to its next
+   * generation, which opens with the conversation up to just before the owner's `beforeUserTurn`-th
+   * message (counted from 1); the conversation it leaves is only read. `RewindTurnError` when the
+   * conversation has no such message.
+   */
+  readonly rewind: (event: MessageEvent, beforeUserTurn: number) => Promise<void>
   /**
    * `/btw`: answer `prompt` on a fresh agent with the session's persona and model, no tool and a
    * private transcript removed afterwards, so nothing joins the session and a running turn goes on.
@@ -556,6 +574,37 @@ export function chatSessions(options: ChatSessionsOptions): {
       if (transient) staged.set(next, target)
       await sessions.reset(event)
       return forked
+    },
+    rewind: async (event, beforeUserTurn) => {
+      const key = router.resolveAgentId(event)
+      const generation = generations.current(key)
+      const from = locationOf(event, agentIdFor(key, generation))
+      // Every record of the last turn is written before the turns are counted and the cut is taken.
+      if (from !== undefined) await readConversation(from, { waitForWrites: true, sendLock: withCwdMutex })
+      const turns = from === undefined ? 0 : (await userTurnsOf(from)).length
+      if (from === undefined || beforeUserTurn > turns) {
+        throw new RewindTurnError(`session ${key} has ${String(turns)} message(s) of the owner, so there is no message ${String(beforeUserTurn)} to go back before`)
+      }
+      const next = agentIdFor(key, generation + 1)
+      const local = optionsFor(event).local
+      if (typeof local?.cwd !== 'string') throw new ConversationError('no_history', `session ${key} keeps no transcript to rewind`)
+      if (transient) {
+        // The next agent gets its directory when it opens: the cut copy waits in a temp one, beside a
+        // full copy that is the cut's source, since the session's own directory goes with its agent.
+        const sessionDir = mkdtempSync(join(tmpdir(), 'loopclaw-rewind-'))
+        try {
+          const copy = { sessionDir, cwd: local.cwd, agentId: `${next}-source` }
+          await forkConversation(from, copy, { sendLock: withCwdMutex })
+          await forkBeforeUserTurn(copy.agentId, next, beforeUserTurn, { cwd: local.cwd, root: sessionDir })
+        } catch (error) {
+          rmSync(sessionDir, { recursive: true, force: true })
+          throw error
+        }
+        staged.set(next, { sessionDir, cwd: local.cwd, agentId: next })
+      } else {
+        await forkBeforeUserTurn(from.agentId, next, beforeUserTurn, { cwd: local.cwd, root: from.sessionDir })
+      }
+      await sessions.reset(event)
     },
     askAside: async (event, prompt) => {
       const base = optionsFor(event)

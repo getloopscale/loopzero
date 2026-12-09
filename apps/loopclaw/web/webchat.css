@@ -1368,3 +1368,50 @@ html {
   margin-top: 0.75rem;
   text-align: center;
 }
+
+/* Copy, retry and edit under a message (#61): quiet until the message is hovered or focused. */
+.claw-message-actions {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+  opacity: 0.55;
+  transition: opacity 120ms ease;
+}
+
+.claw-message-actions[data-from='user'] {
+  justify-content: flex-end;
+}
+
+.claw-turn:hover .claw-message-actions,
+.claw-message-actions:focus-within {
+  opacity: 1;
+}
+
+.claw-message-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+
+.claw-message-actions button:hover:not(:disabled) {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.claw-message-actions button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+@media (hover: none) {
+  .claw-message-actions {
+    opacity: 1;
+  }
+}
