@@ -38,7 +38,7 @@ const VALID_SURFACES = ['web', 'tui', 'desktop', 'cli'] as const
  * in-process agent runtime (`streamAgentTurnInProcess` → the UIMessageStream protocol) imports `ai` at
  * RUNTIME, so every surface that runs an agent must keep it installed.
  */
-const WEB_ONLY_DEPS = ['loopzero-ui', '@getloopscale/ui', 'lucide-react'] as const
+const WEB_ONLY_DEPS = ['loopzero-ui', 'lucide-react'] as const
 const WEB_ONLY_DEV_DEPS = ['tailwindcss', '@tailwindcss/vite', 'tailwindcss-animate'] as const
 /** Web UI files removed for the tui/desktop surfaces. */
 // `src/app`, not `app`: the web UI moved under `src/` with the rest of the project. A surface that
@@ -123,11 +123,11 @@ const SURFACE_CONFIG: Record<Exclude<SurfaceKind, 'web'>, SurfaceConfig> = {
     // `ChannelTransport` whose source is `loopzero-tauri`'s `createTauriChannelSource`; the Node sidecar
     // runs the turn via `loopzero-tauri/sidecar`. `ai` = the UIMessageStream reader + UIMessage type (was
     // transitive via `loopzero-ui`, re-added explicitly here). react/react-dom are inherited from the default.
-    // Same rich surface as the web default → same UI deps: `@getloopscale/ui` (Button) + `lucide-react` (icons),
-    // matching the web template's versions. `loopzero-ui` components self-style via the precompiled sheet.
+    // Same rich surface as the web default, so the same UI deps: `loopzero-ui` (Button and the agent
+    // components) and `lucide-react` (icons), at the web template's versions. `loopzero-ui` components
+    // self-style via the precompiled sheet.
     deps: {
-      'loopzero-ui': '^0.1.0',
-      '@getloopscale/ui': '^0.38.0',
+      'loopzero-ui': '^0.3.0',
       'loopzero-tauri': '^0.1.0',
       'lucide-react': '^0.469.0',
       ai: '^7.0.0',

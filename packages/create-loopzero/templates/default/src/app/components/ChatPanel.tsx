@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AgentStreaming, ChatMessage, ChatThread, type PartRendererMap } from 'loopzero-ui'
-import { Button } from '@getloopscale/ui'
+import { Button } from 'loopzero-ui'
 import { type UIMessage } from 'loopzero/client'
 import { ArrowDown } from 'lucide-react'
 

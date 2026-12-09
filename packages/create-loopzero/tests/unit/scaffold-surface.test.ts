@@ -334,12 +334,13 @@ describe('applySurface', () => {
     const pkg = JSON.parse(read('package.json')) as { dependencies: Record<string, string> }
     expect(pkg.dependencies['loopzero-ui']).toBeDefined() // M47 renders the webview
     expect(pkg.dependencies['loopzero-tauri']).toBeDefined() // M47 transport source + sidecar
-    expect(pkg.dependencies['@getloopscale/ui']).toBeDefined() // rich surface parity — Button
+    // Button comes from loopzero-ui since 0.3, so the desktop surface needs no second UI kit.
+    expect(pkg.dependencies['@getloopscale/ui']).toBeUndefined()
     // One range for both surfaces: the desktop one was a second copy and went stale with the first.
     const webTemplate = JSON.parse(
       readFileSync(join(__dirname, '../../templates/default/package.json.tmpl'), 'utf8'),
     ) as { dependencies: Record<string, string> }
-    expect(pkg.dependencies['@getloopscale/ui']).toBe(webTemplate.dependencies['@getloopscale/ui'])
+    expect(pkg.dependencies['loopzero-ui']).toBe(webTemplate.dependencies['loopzero-ui'])
     expect(pkg.dependencies['lucide-react']).toBeDefined() // rich surface parity — icons
 
     // tsconfig include covers the sidecar + React webview source (not the removed app/).
