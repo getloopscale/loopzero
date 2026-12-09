@@ -20755,6 +20755,14 @@
             "dist/agent-handle-<hash>.d.ts#InProcessTransportOptions": "interface InProcessTransportOptions {\n    run: InProcessRunner;\n}"
           }
         },
+        "randomId": {
+          "tier": "stable",
+          "declaration": "declare function randomId(): string;",
+          "runtime": true,
+          "deprecatedSince": null,
+          "references": [],
+          "internals": {}
+        },
         "responseToChunkStream": {
           "tier": "stable",
           "declaration": "declare function responseToChunkStream(response: Response, onWarn?: (message: string) => void): Promise<ReadableStream<UIMessageChunk>>;",

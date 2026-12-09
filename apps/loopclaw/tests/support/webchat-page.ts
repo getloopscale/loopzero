@@ -1,0 +1,95 @@
+import { act, createElement } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { expect, vi } from 'vitest'
+
+import type { TurnRunner } from '../../src/control-plane/turn.js'
+import { createWebchatRoutes, type WebchatOverview } from '../../src/webchat/routes.js'
+
+/**
+ * The WebChat page mounted in happy-dom against the real WebChat routes, for an owner whose tab
+ * already holds the token. Each test file declares `// @vitest-environment happy-dom` itself.
+ */
+
+export const WEBCHAT_TOKEN = 'r'.repeat(40)
+
+export interface MountedWebchat {
+  readonly container: HTMLElement
+  /** The body of each chat post the page made. */
+  readonly posted: Record<string, unknown>[]
+  /** Type `message` into the composer and submit it. */
+  send(message: string): Promise<void>
+  button(label: string): HTMLButtonElement
+  unmount(): Promise<void>
+}
+
+export interface MountOptions {
+  readonly turnFor?: (chatId: string) => TurnRunner
+  readonly overview?: () => WebchatOverview
+  /** Runs before the page module loads, so a test can change globals the page reads at import. */
+  readonly beforeImport?: () => void
+}
+
+/** The default turn: one text delta that names the message it answers. */
+export const echoTurn = (): TurnRunner => (message, emit) => {
+  emit({ type: 'text_delta', content: `answer to ${message}` })
+  return Promise.resolve({ ok: true })
+}
+
+export async function mountWebchat(options: MountOptions = {}): Promise<MountedWebchat> {
+  vi.resetModules()
+  options.beforeImport?.()
+  const page = await import('../../web/chat-app.js')
+  ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+  sessionStorage.setItem('loopclaw.webchat.token', WEBCHAT_TOKEN)
+  const container = document.createElement('div')
+  document.body.append(container)
+  const posted: Record<string, unknown>[] = []
+  const handle = createWebchatRoutes({
+    token: WEBCHAT_TOKEN,
+    assetsDir: '/unused',
+    turnFor: options.turnFor ?? echoTurn,
+    ...(options.overview === undefined ? {} : { overview: options.overview }),
+  })
+  vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+    const request = new Request(new URL(String(input), 'http://127.0.0.1'), init)
+    if (request.method === 'POST' && request.headers.get('content-type')?.includes('json')) {
+      posted.push((await request.clone().json()) as Record<string, unknown>)
+    }
+    return handle(request)
+  })
+  let root: Root | undefined
+  await act(async () => {
+    root = createRoot(container)
+    root.render(createElement(page.ChatApp))
+  })
+  await vi.waitFor(() => expect(container.querySelector('textarea')).not.toBeNull())
+
+  const button = (label: string): HTMLButtonElement => {
+    const found = [...container.querySelectorAll('button')].find(
+      (b) => b.textContent === label || b.getAttribute('aria-label') === label,
+    )
+    if (found === undefined) throw new Error(`no button reads "${label}"`)
+    return found
+  }
+
+  const send = async (message: string): Promise<void> => {
+    const textarea = container.querySelector('textarea')!
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(
+        textarea,
+        message,
+      )
+      textarea.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    await act(async () => textarea.form!.requestSubmit())
+  }
+
+  const unmount = async (): Promise<void> => {
+    await act(async () => root?.unmount())
+    container.remove()
+    sessionStorage.clear()
+    vi.unstubAllGlobals()
+  }
+
+  return { container, posted, send, button, unmount }
+}

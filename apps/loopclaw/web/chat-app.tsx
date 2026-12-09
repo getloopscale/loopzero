@@ -1,4 +1,5 @@
 import { useAgent, type UseAgentReturn } from 'loopzero-agents/client/react'
+import { randomId } from 'loopzero-agents/client'
 import { ChatThread } from 'loopzero-ui/chat-thread'
 import { Markdown } from 'loopzero-ui/markdown'
 import { I18nProvider, useI18n } from 'loopzero-ui'
@@ -202,7 +203,7 @@ interface Conversation {
   readonly title: string | undefined
 }
 
-const newConversation = (): Conversation => ({ id: crypto.randomUUID(), title: undefined })
+const newConversation = (): Conversation => ({ id: randomId(), title: undefined })
 
 /** One place in the menu: an icon, a name, and a count when there is one. */
 function Place({

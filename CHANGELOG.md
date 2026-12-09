@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- `loopzero-agents`, `loopclaw`: the client and the LoopClaw WebChat work on a page that is not a secure context, such as plain HTTP from a LAN or container address. Both drew ids from `crypto.randomUUID`, which browsers leave out there, and the WebChat went blank after the token; `randomId()` from `loopzero-agents/client` falls back to `crypto.getRandomValues`. (#50)
+- `loopclaw`: `--help` or `-h` after any command prints that command's usage and exits 0; `loopclaw onboard --help` used to fail with `Unknown option '--help'` and exit 2. (#51)
+
 ## [loopzero 0.7.2, loopclaw 0.4.2] - 2026-12-09
 
 ### Fixed

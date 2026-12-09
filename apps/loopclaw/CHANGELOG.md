@@ -13,6 +13,7 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- The WebChat works over plain HTTP from a LAN or container address. It drew conversation ids from `crypto.randomUUID`, which browsers leave out of a page that is not a secure context, and went blank after the token. In `loopzero-agents`, the client draws its ids the same way. ([#50](https://github.com/getloopscale/loopzero/issues/50))
 - `--help` or `-h` after any command prints that command's usage and exits 0. `loopclaw onboard --help` used to fail with `Unknown option '--help'` and exit 2. `logout` has its own usage line. ([#51](https://github.com/getloopscale/loopzero/issues/51))
 
 ## [0.4.2] - 2026-12-09

@@ -4,6 +4,7 @@ import { LoopZeroAgentError } from 'loopzero-sdk/errors'
 
 import { consumeChunkStream } from '../wire/consume-ui-message-stream.js'
 
+import { randomId } from './random-id.js'
 import type { AgentTransport, ApprovalDecision, RequestContext } from './transport.js'
 
 export type { PendingApproval }
@@ -93,7 +94,7 @@ function inputToText(input: unknown): string {
 /** Build a user `UIMessage` from a typed input (text from `{ message }`, else the serialized input). */
 function buildUserMessage(input: unknown): UIMessage {
   return {
-    id: crypto.randomUUID(),
+    id: randomId(),
     role: 'user',
     parts: [{ type: 'text', text: inputToText(input) }],
   }
@@ -211,7 +212,7 @@ export class AgentClient<TInput = unknown> {
     this.#emitIntervalMs = options?.emitIntervalMs ?? 0
     // A fresh draw stays the default: two clients built with no id must be two conversations, or
     // two unrelated tabs would share a thread — the opposite defect, and the more dangerous one.
-    this.#chatId = options?.chatId ?? crypto.randomUUID()
+    this.#chatId = options?.chatId ?? randomId()
     if (options?.initialThread !== undefined && options.initialThread.length > 0) {
       this.#committed = [...options.initialThread]
       this.#committedPrefix = this.#committed
@@ -398,7 +399,7 @@ export class AgentClient<TInput = unknown> {
     this.#controller = controller
     const userMsg = buildUserMessage(input)
     this.#currentUser = userMsg
-    this.#currentAssistantId = crypto.randomUUID()
+    this.#currentAssistantId = randomId()
     this.#messages = []
     this.#error = undefined
     this.#status = 'streaming'
@@ -445,7 +446,7 @@ export class AgentClient<TInput = unknown> {
     this.#controller = controller
     // Reconnecting before any send() (or after reset()) leaves #currentAssistantId empty — fabricate one
     // so a replayed assistant never lands in `thread` with an empty, non-unique id (M46 invariant).
-    if (!this.#currentAssistantId) this.#currentAssistantId = crypto.randomUUID()
+    if (!this.#currentAssistantId) this.#currentAssistantId = randomId()
     // Reconnect means "resume/retry" — a stale error must not linger next to a fresh 'streaming' status.
     this.#error = undefined
     this.#status = 'streaming'
