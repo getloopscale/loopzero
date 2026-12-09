@@ -21,7 +21,7 @@ export interface ParsedBody {
   files: UploadedFile[]
   json?: unknown
   /**
-   * The exact bytes of a JSON body, as they arrived.
+   * The exact bytes of a JSON or form-encoded body, as they arrived.
    *
    * Kept so the `Request` a route handler receives can carry a readable body. Without it
    * `ctx.request` reaches the handler with no body at all, and any framework API that takes a
@@ -128,7 +128,11 @@ function stashBodyPreview(req: IncomingMessage, body: unknown): void {
 }
 
 /** The parsed JSON and the bytes it came from, or undefined when no body arrived. */
-function parseJsonBody(req: IncomingMessage): Promise<{ json: unknown; raw: string } | undefined> {
+/**
+ * The body's bytes as text, or undefined when none arrived. Shared by every reader that keeps the
+ * raw bytes, so each one fails the same way on a stream something else already drained.
+ */
+function readRawBody(req: IncomingMessage): Promise<string | undefined> {
   return new Promise((resolve, reject) => {
     // loopzero#400 — an ended stream re-emits nothing, so attaching here would wait forever. A
     // declared-empty body resolves as the absent body it is; anything else was eaten upstream and
@@ -145,18 +149,36 @@ function parseJsonBody(req: IncomingMessage): Promise<{ json: unknown; raw: stri
     req.on('data', (chunk: Buffer) => chunks.push(chunk))
     req.on('end', () => {
       const raw = Buffer.concat(chunks).toString()
-      if (!raw) {
-        resolve(undefined)
-        return
-      }
-      try {
-        resolve({ json: JSON.parse(raw), raw })
-      } catch {
-        reject(new Error('Invalid JSON body'))
-      }
+      resolve(raw || undefined)
     })
     req.on('error', reject)
   })
+}
+
+async function parseJsonBody(
+  req: IncomingMessage,
+): Promise<{ json: unknown; raw: string } | undefined> {
+  const raw = await readRawBody(req)
+  if (raw === undefined) return undefined
+  try {
+    return { json: JSON.parse(raw), raw }
+  } catch {
+    throw new Error('Invalid JSON body')
+  }
+}
+
+/**
+ * An `application/x-www-form-urlencoded` body: what an HTML form posts by default, and what Slack
+ * posts a button press in. Its fields read like multipart's (a repeated name keeps every value),
+ * and the raw bytes are kept, because a platform that signs the request signs them as sent.
+ */
+async function parseUrlEncodedRequest(req: IncomingMessage): Promise<ParsedBody> {
+  const raw = await readRawBody(req)
+  if (raw === undefined) return { fields: {}, files: [] }
+  const fields: Record<string, string | string[]> = {}
+  for (const [name, value] of new URLSearchParams(raw)) appendField(fields, name, value)
+  stashBodyPreview(req, fields)
+  return { fields, files: [], raw }
 }
 
 // --- Multipart parsing ---
@@ -312,6 +334,11 @@ export async function parseRequestBody(
   // JSON
   if (contentType.includes('application/json')) {
     return await parseJsonRequest(req)
+  }
+
+  // Form-encoded
+  if (contentType.includes('application/x-www-form-urlencoded')) {
+    return await parseUrlEncodedRequest(req)
   }
 
   // Multipart
