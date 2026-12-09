@@ -469,6 +469,8 @@ prefer the list whenever the hostname is knowable. Dev only; `loopzero start` ha
 | `bun`, `deno-deploy`, `aws-lambda` | Alternative runtimes |
 | `static` | Prerendered output |
 
+In a container, `loopzero start` has to be process 1, or run under an init. `docker stop` signals process 1 only, and npm, npx, pnpm, yarn and a shell-form `CMD` keep SIGTERM to themselves, so the job in progress is killed instead of drained. The Dockerfile `loopzero docker` writes already runs `CMD ["./node_modules/.bin/loopzero", "start"]`; for one you write yourself, do the same or add `init: true` to the compose service. `loopzero start` prints a warning when it is not.
+
 Step by step, with the traps a green build does not show: [`docs/wiki/sops/cloudflare-deploy.md`](./wiki/sops/cloudflare-deploy.md). Five defects sat between that build and a URL that answered, and three of them are invisible to `wrangler deploy --dry-run`.
 
 ## Built With

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- `loopzero`: `loopzero start` warns when process 1 of its container is npm, npx, pnpm, yarn or a shell, which keep SIGTERM to themselves, so a deploy no longer kills the job in progress without a word. (#43)
+
 ## [create-loopzero 0.3.0, loopzero 0.7.1] - 2026-12-09
 
 ### Changed
