@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [loopzero 0.7.2, loopclaw 0.4.2] - 2026-12-09
+
 ### Fixed
 
 - `loopzero`: a route on the Node server reads an `application/x-www-form-urlencoded` body, the encoding of an HTML form and of a Slack button press, instead of answering 415 before its handler runs; `ctx.request` keeps the bytes as sent, so a signature over them can be checked. (#47)

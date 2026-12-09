@@ -1,5 +1,12 @@
 # loopzero
 
+## 0.7.2
+
+### Patch Changes
+
+- 279beb6: A route on the Node server reads an `application/x-www-form-urlencoded` body instead of answering 415 before its handler runs. `body` holds the form's fields, a repeated name keeping every value as multipart does, and `ctx.request` carries the bytes as they arrived, so a route can verify a Slack signature over a button press.
+- 6886aad: `loopzero start` warns at startup when SIGTERM cannot reach it: in a container whose process 1 is npm, npx, pnpm, yarn or a shell-form `CMD`, the signal never arrives, so a deploy killed the job in progress instead of letting it finish, with nothing in the log. The warning names the launcher and both fixes: run `./node_modules/.bin/loopzero start` as process 1, as `loopzero docker` writes it, or start the container with an init (`docker run --init`, `init: true` in compose). (#43)
+
 ## 0.7.1
 
 ### Patch Changes
@@ -912,8 +919,8 @@
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                    [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                    were found and every /api/agents/* route will 404.
+                                                                                      [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                      were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 
