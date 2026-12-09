@@ -159,9 +159,10 @@ const USAGE = `usage: loopclaw <command>
   loopclaw state port --to <postgres url> [--force]
                             copy the stores that have a schema (scheduled jobs) to PostgreSQL; refuses a target holding rows unless --force; keeps the source
   loopclaw whatsapp login   link WhatsApp Web by QR (LOOPCLAW_WHATSAPP_BACKEND=baileys; needs the baileys package installed); exit 1 if not linked
-  loopclaw login [openai] [--force] | login status | logout
+  loopclaw login [openai] [--force] | login status
                             sign in to a ChatGPT Plus/Pro plan by device code for LOOPCLAW_MODEL=openai-chatgpt/<model>;
-                            status prints the stored login without a token (exit 3 when none); logout removes it
+                            status prints the stored login without a token (exit 3 when none)
+  loopclaw logout           remove the stored ChatGPT login
   loopclaw talk fetch-wake-model
                             download the on-device wake model (pinned SHA-256) to LOOPCLAW_TALK_WAKE_MODEL_DIR or ~/.loopzero/talk-wake/models
   loopclaw tui [--session <id>]
@@ -739,12 +740,36 @@ async function pluginsCommand(args: readonly string[], io: CliIo): Promise<numbe
 /** Every command name `loopclaw` answers, so a text that tells someone to run one can be checked against it. */
 export const COMMAND_NAMES: readonly string[] = Object.keys(COMMANDS)
 
+/**
+ * The entries of {@link USAGE} for one command: each line that starts `loopclaw <name>`, with the
+ * indented lines under it. Read from the general usage so a command's help never drifts from it.
+ */
+export function usageOf(name: string): string | undefined {
+  const lines = USAGE.split('\n')
+  const picked: string[] = []
+  let inside = false
+  for (const line of lines) {
+    const entry = /^ {2}loopclaw (\S+)/.exec(line)
+    if (entry !== null) inside = entry[1] === name
+    else if (!line.startsWith('   ')) inside = false
+    if (inside) picked.push(line)
+  }
+  return picked.length === 0 ? undefined : `usage:\n\n${picked.join('\n')}\n`
+}
+
+const HELP_FLAGS = new Set(['--help', '-h'])
+
 export async function runCli(argv: readonly string[], io: CliIo): Promise<number> {
   const [name, ...rest] = argv
   const command = name === undefined ? undefined : COMMANDS[name]
   if (command === undefined) {
     io.stderr.write(USAGE)
     return 2
+  }
+  if (name !== undefined && rest.some((arg) => HELP_FLAGS.has(arg))) {
+    const own = usageOf(name)
+    io.stdout.write(own ?? USAGE)
+    return 0
   }
   try {
     return await command(rest, io)

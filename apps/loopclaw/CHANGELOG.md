@@ -11,6 +11,10 @@ and versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `--help` or `-h` after any command prints that command's usage and exits 0. `loopclaw onboard --help` used to fail with `Unknown option '--help'` and exit 2. `logout` has its own usage line. ([#51](https://github.com/getloopscale/loopzero/issues/51))
+
 ## [0.4.2] - 2026-12-09
 
 ### Changed
