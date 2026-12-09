@@ -1,8 +1,10 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 
+import { BodyTooLargeError, readCappedBody } from 'loopzero-agents/bridge'
 import type { SDKUserMessage } from 'loopzero-sdk'
 
 import { parseFallbackModels, THINKING_LEVELS } from '../agent/create-agent.js'
+import { MAX_MESSAGE_BYTES } from '../control-plane/limits.js'
 import { isWebchatOwner } from './chat-id.js'
 import { WEBCHAT_CHAT_PATH } from './paths.js'
 
@@ -160,6 +162,8 @@ export function composedMessage(message: string, composer: Composer): string | S
   return images.length === 0 ? { text } : { text, images }
 }
 
+const NO_STORE = { 'cache-control': 'no-store' }
+
 const composerRequest = new AsyncLocalStorage<Composer>()
 
 /** The composer of the chat post being answered, or none outside one. */
@@ -185,12 +189,19 @@ export function withComposer(
       !allowed(request)
     )
       return next(request)
+    // Read within the bound, as the hosted chat reads a post: 413 past it, 400 when the client left.
+    // A post that does not declare more than a message's bound is held to it, so a plain post past
+    // 64 KiB is cut off there whatever it streams; the browser declares the length of one with files.
     const declared = Number(request.headers.get('content-length') ?? '0')
-    if (declared > MAX_COMPOSER_POST_BYTES)
-      return Response.json({ error: 'payload_too_large' }, { status: 413 })
-    const text = await request.text()
-    if (text.length > MAX_COMPOSER_POST_BYTES)
-      return Response.json({ error: 'payload_too_large' }, { status: 413 })
+    const bound = declared > MAX_MESSAGE_BYTES ? MAX_COMPOSER_POST_BYTES : MAX_MESSAGE_BYTES
+    const bytes = await readCappedBody(request, bound).catch((error: unknown) => {
+      if (error instanceof BodyTooLargeError) return undefined
+      if (request.signal.aborted) return null
+      throw error
+    })
+    if (bytes === null) return new Response(null, { status: 400, headers: NO_STORE })
+    if (bytes === undefined) return new Response(null, { status: 413, headers: NO_STORE })
+    const text = new TextDecoder().decode(bytes)
     const forward = (body: string): Request =>
       new Request(request.url, {
         method: 'POST',

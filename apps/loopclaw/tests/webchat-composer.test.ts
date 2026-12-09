@@ -160,6 +160,72 @@ describe('the composer route layer', () => {
     expect(await response.json()).toMatchObject({ error: 'composer_invalid' })
   })
 
+  it('holds a post that does not declare its length to the message bound', async () => {
+    const handle = withComposer(
+      () => Promise.resolve(new Response(null, { status: 204 })),
+      () => true,
+      () => MODELS,
+    )
+    const big = Buffer.from('x'.repeat(70_000)).toString('base64')
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(
+          new TextEncoder().encode(
+            JSON.stringify({
+              message: 'hi',
+              id: 'c1',
+              composer: { attachments: [{ name: 'a.txt', type: 'text/plain', data: big }] },
+            }),
+          ),
+        )
+        controller.close()
+      },
+    })
+
+    const response = await handle(
+      new Request('http://localhost/webchat/chat', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body,
+        duplex: 'half',
+      } as RequestInit),
+    )
+
+    expect(response.status).toBe(413)
+  })
+
+  it('takes a file past the message bound when the post declares its length', async () => {
+    let seen: unknown
+    const handle = withComposer(
+      () => {
+        seen = currentComposer().attachments?.length
+        return Promise.resolve(new Response(null, { status: 204 }))
+      },
+      () => true,
+      () => MODELS,
+    )
+    const big = Buffer.from('x'.repeat(70_000)).toString('base64')
+
+    const body = JSON.stringify({
+      message: 'hi',
+      id: 'c1',
+      composer: { attachments: [{ name: 'a.txt', type: 'text/plain', data: big }] },
+    })
+
+    const response = await handle(
+      new Request('http://localhost/webchat/chat', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'content-length': String(Buffer.byteLength(body)),
+        },
+        body,
+      }),
+    )
+
+    expect([response.status, seen]).toEqual([204, 1])
+  })
+
   it('leaves a post the gate refuses to the gate, unread', async () => {
     let reached = false
     const handle = withComposer(
