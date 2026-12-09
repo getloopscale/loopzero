@@ -43,6 +43,7 @@ import { loadRoutesAndActions } from './manifest-loader.js'
 import { assessPublicExposure } from './public-exposure-gate.js'
 import { createRequestHandler } from './request-handler.js'
 import { describeListenTarget, resolveListenTarget } from './resolve-listen-host.js'
+import { warnWhenSigtermCannotReachThisProcess } from './sigterm-reach.js'
 import { loadAssetsMap, setupSsr } from './ssr-setup.js'
 import { attachWebSocketHandler } from './websocket-handler.js'
 
@@ -242,4 +243,6 @@ export async function startCommand(options: StartOptions): Promise<void> {
   installGracefulShutdown(server, () => background.stop(), {
     backgroundStopTimeoutMs: config.jobs?.worker.shutdownTimeoutMs,
   })
+  // The drain above only runs if SIGTERM arrives; say so now if process 1 will keep it (#43).
+  warnWhenSigtermCannotReachThisProcess()
 }

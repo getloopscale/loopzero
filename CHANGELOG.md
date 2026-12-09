@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- `loopzero`: `loopzero start` warns when process 1 of its container is npm, npx, pnpm, yarn or a shell, which keep SIGTERM to themselves, so a deploy no longer kills the job in progress without a word. (#43)
+
+## [create-loopzero 0.3.0, loopzero 0.7.1] - 2026-12-09
+
 ### Changed
 
 - `create-loopzero`: a new project no longer depends on `@getloopscale/ui`. The template imports `Button` from `loopzero-ui`, which ships the generic primitives from 0.3, and pins `loopzero-ui` `^0.3.0` on the web and desktop surfaces.

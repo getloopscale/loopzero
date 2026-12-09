@@ -1,5 +1,11 @@
 # loopzero
 
+## 0.7.1
+
+### Patch Changes
+
+- 866f890: The optional `loopzero-ui` peer accepts 0.3, the release that ships the generic primitives (`Button`, `Sidebar`, `DataTable` and the rest) and no longer needs `@getloopscale/ui`. Before, an app on `loopzero-ui` 0.3 failed `npm install` with ERESOLVE.
+
 ## 0.7.0
 
 ### Minor Changes
@@ -906,8 +912,8 @@
   A nested-layout project with no agents — the layout `create-loopzero` scaffolds — was told, on every dev
   start and every build that reached this path:
 
-                                                                                  [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
-                                                                                  were found and every /api/agents/* route will 404.
+                                                                                    [loopzero] agentsDir "agents" resolves to "<root>/src/agents", which is not a directory, so NO agents
+                                                                                    were found and every /api/agents/* route will 404.
 
   About routes it does not have, and a directory it never configured. Two defects in one line.
 
