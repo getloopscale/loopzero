@@ -8,7 +8,7 @@
  * turn — LoopZero provides the route + signature gate, NOT the gateway's parsing (G2 / it does not
  * reimplement the gateway).
  */
-import type { JobBackend } from '../jobs/job-backend.js'
+import type { JobBackend, JobSettle } from '../jobs/job-backend.js'
 import type { SubscribeFn } from '../webhook/providers/whatsapp.js'
 import type { ChallengeFn, VerifyFn } from '../webhook/webhook-types.js'
 
@@ -87,6 +87,12 @@ export interface ChannelEnqueue {
   concurrencyKey?: (message: ChannelMessage) => string | undefined
   /** How long a finished delivery's id is kept (default one day, longer than platforms retry). */
   keepKeyForSeconds?: number
+  /**
+   * Wait this long after a conversation's latest message before answering, so messages sent in a
+   * row are answered together (see `settle` on enqueue). Applies to a message with a
+   * `concurrencyKey`; one without is queued as is.
+   */
+  settle?: JobSettle
 }
 
 const DEFAULT_KEEP_EVENT_SECONDS = 24 * 60 * 60
@@ -225,6 +231,7 @@ async function enqueueDelivery(
   message: ChannelMessage,
 ): Promise<{ ok: true } | { ok: false; reason: string }> {
   const eventId = target.eventId(message)
+  const concurrencyKey = target.concurrencyKey?.(message)
   try {
     await target.backend.enqueue({
       name: target.job,
@@ -234,7 +241,8 @@ async function enqueueDelivery(
         eventId === undefined
           ? undefined
           : (target.keepKeyForSeconds ?? DEFAULT_KEEP_EVENT_SECONDS),
-      concurrencyKey: target.concurrencyKey?.(message),
+      concurrencyKey,
+      settle: concurrencyKey === undefined ? undefined : target.settle,
     })
     return { ok: true }
   } catch (err) {

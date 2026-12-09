@@ -9,6 +9,9 @@ import {
   assertRetryLaterErrorCarriesTheWait,
   assertATurnPastMaxRunSecondsIsAborted,
   assertBatchTakesThePendingJobsOfTheKeyTogether,
+  assertSettleNeedsAConcurrencyKey,
+  assertSettleNeverHoldsAJobPastItsMax,
+  assertSettleWaitsForTheBurstToEnd,
   assertConcurrentWorkersNeverRunOneKeyTwice,
   assertKeptKeyDeduplicatesAfterTheJobFinished,
   assertOneRunAtATimePerConcurrencyKey,
@@ -38,6 +41,10 @@ describe('memory backend: the queue an always-on agent runs on', () => {
     assertKeptKeyDeduplicatesAfterTheJobFinished(backend))
   it('takes the pending jobs of one key together', () =>
     assertBatchTakesThePendingJobsOfTheKeyTogether(backend))
+  it('waits for a burst of one key to end before leasing it', () =>
+    assertSettleWaitsForTheBurstToEnd(backend))
+  it('never holds a settling job past its max', () => assertSettleNeverHoldsAJobPastItsMax(backend))
+  it('refuses settle without a concurrency key', () => assertSettleNeedsAConcurrencyKey(backend))
   it('brings a retried batch back whole', () => assertARetriedBatchComesBackWhole(backend), 10_000)
   it('hands the whole batch to the handler', () => assertRunnerHandsTheBatchToTheHandler(backend))
   it(

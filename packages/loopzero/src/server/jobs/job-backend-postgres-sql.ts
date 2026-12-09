@@ -90,6 +90,40 @@ export function batchSql(table: string): string {
     RETURNING id, input, available_at, created_at`
 }
 
+/**
+ * Inserts one job, or nothing when `(name, idempotency_key)` is taken. It becomes available at
+ * `runAt` (`$8`) or after `delaySeconds` (`$5`), exactly as asked, past or not. A settling job
+ * (`settling`, with its window in `$11` seconds) becomes available no earlier than the end of that
+ * window. Two texts rather than one with a `CASE`, so the plain insert stays the statement pg-mem
+ * parses in the unit suites.
+ */
+export function insertJobSql(table: string, settling: boolean): string {
+  const asked = `COALESCE($8::timestamptz, NOW() + ($5 || ' seconds')::interval)`
+  const availableAt = settling ? `GREATEST(${asked}, NOW() + ($11 || ' seconds')::interval)` : asked
+  return `INSERT INTO ${table} (id, name, input, max_attempts, available_at, traceparent,
+                               idempotency_key, concurrency_key, keep_key_seconds)
+    VALUES ($1, $2, $3::jsonb, $4, ${availableAt}, $6, $7, $9, $10)
+    ON CONFLICT DO NOTHING
+    RETURNING id`
+}
+
+/**
+ * Moves the jobs of the burst a settling job (`$4`) joined, same name (`$1`) and key (`$2`), to the
+ * time that job becomes available: never earlier than they already were, and never past their own
+ * limit of `$3` seconds after they were enqueued. The new job's own instant rather than a fresh
+ * `NOW()`, so the burst keeps the order it was sent in. A job a worker holds, or one held back by
+ * `defer`, is left alone.
+ */
+export function holdBurstSql(table: string): string {
+  return `UPDATE ${table}
+    SET available_at = GREATEST(available_at,
+                                LEAST((SELECT available_at FROM ${table} WHERE id = $4),
+                                      created_at + ($3 || ' seconds')::interval))
+    WHERE name = $1 AND concurrency_key = $2 AND id <> $4
+      AND completed_at IS NULL AND failed_at IS NULL AND held_from IS NULL
+      AND (locked_until IS NULL OR locked_until < NOW())`
+}
+
 /** The order jobs became available, then the order they were enqueued. */
 export function oldestFirst(a: BatchMemberRow, b: BatchMemberRow): number {
   return (

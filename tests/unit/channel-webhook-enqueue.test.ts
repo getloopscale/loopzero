@@ -94,6 +94,33 @@ describe('a channel webhook that accepts and enqueues', () => {
     expect(res.status).toBe(503)
   })
 
+  it('holds a message for the settle window, so the next ones of the chat join it', async () => {
+    const base = config(backend)
+    const res = await handleChannelWebhook(
+      update(1, 42, 'hi'),
+      '/api/agents/support/channels/telegram/webhook',
+      { ...base, enqueue: { ...base.enqueue, settle: { seconds: 60 } } },
+    )
+
+    expect(res.status).toBe(200)
+    expect(await backend.dequeue({ batchSize: 10 })).toHaveLength(0)
+  })
+
+  it('queues a message without a chat at once, even with a settle window', async () => {
+    const base = config(backend)
+    const res = await handleChannelWebhook(
+      update(1, 42, 'hi'),
+      '/api/agents/support/channels/telegram/webhook',
+      {
+        ...base,
+        enqueue: { ...base.enqueue, concurrencyKey: () => undefined, settle: { seconds: 60 } },
+      },
+    )
+
+    expect(res.status).toBe(200)
+    expect(await backend.dequeue({ batchSize: 10 })).toHaveLength(1)
+  })
+
   it('refuses a config with both onMessage and enqueue', async () => {
     await expect(
       handleChannelWebhook(update(1, 42, 'hi'), '/api/agents/support/channels/telegram/webhook', {

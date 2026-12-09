@@ -12,6 +12,8 @@ import {
   type BatchMemberRow,
   type LeasedRow,
   batchSql,
+  holdBurstSql,
+  insertJobSql,
   concurrencyAndKeptKeyMigrations,
   leaseSql,
   oldestFirst,
@@ -27,6 +29,7 @@ import {
   type JobRescheduleInput,
   type JobSelector,
   JobLeaseLostError,
+  settleWindowOf,
 } from './job-backend.js'
 
 /**
@@ -349,6 +352,7 @@ export class PostgresJobBackend implements JobBackend {
 
   async #insertJob(db: PoolLike, input: JobEnqueueInput): Promise<{ jobId: string }> {
     const t = this.#table
+    const settle = settleWindowOf(input)
     const values = [
       input.name,
       JSON.stringify(input.input),
@@ -359,6 +363,7 @@ export class PostgresJobBackend implements JobBackend {
       input.runAt?.toISOString() ?? null,
       input.concurrencyKey ?? null,
       input.keepKeyForSeconds ?? null,
+      ...(settle ? [settle.seconds.toString()] : []),
     ]
     // Idempotency is decided by the UNIQUE INDEX on (name, idempotency_key), in the INSERT itself.
     // A SELECT followed by a plain INSERT let racing callers on one key both pass the SELECT, and
@@ -372,16 +377,18 @@ export class PostgresJobBackend implements JobBackend {
     // frees the key; the loop then inserts again. Three rounds is far beyond what that window
     // allows, and running out is reported rather than returned as a fake id.
     for (let round = 0; round < MAX_ENQUEUE_ROUNDS; round++) {
-      const inserted = await db.query<{ id: string }>(
-        `INSERT INTO ${t} (id, name, input, max_attempts, available_at, traceparent, idempotency_key,
-                           concurrency_key, keep_key_seconds)
-         VALUES ($1, $2, $3::jsonb, $4,
-                 COALESCE($8::timestamptz, NOW() + ($5 || ' seconds')::interval), $6, $7, $9, $10)
-         ON CONFLICT DO NOTHING
-         RETURNING id`,
-        [randomId(), ...values],
-      )
-      if (inserted.rows.length > 0) return { jobId: inserted.rows[0].id }
+      const inserted = await db.query<{ id: string }>(insertJobSql(t, settle !== undefined), [
+        randomId(),
+        ...values,
+      ])
+      if (inserted.rows.length > 0) {
+        const jobId = inserted.rows[0].id
+        if (settle) {
+          const burst = [input.name, input.concurrencyKey, settle.maxSeconds.toString(), jobId]
+          await db.query(holdBurstSql(t), burst)
+        }
+        return { jobId }
+      }
       const existing = await db.query<{ id: string }>(
         `SELECT id FROM ${t} WHERE name = $1 AND idempotency_key = $2 LIMIT 1`,
         [input.name, input.idempotencyKey],

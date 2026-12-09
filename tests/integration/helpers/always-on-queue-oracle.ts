@@ -111,6 +111,43 @@ export async function assertBatchTakesThePendingJobsOfTheKeyTogether(
   expect(rest).toHaveLength(0)
 }
 
+export async function assertSettleWaitsForTheBurstToEnd(backend: JobBackend): Promise<void> {
+  const settle = { seconds: 1 }
+  await backend.enqueue({ name: 'reply', input: { text: 'one' }, concurrencyKey: 'chat', settle })
+  await sleep(600)
+  await backend.enqueue({ name: 'reply', input: { text: 'two' }, concurrencyKey: 'chat', settle })
+  await sleep(600)
+
+  // 1.2 s after the first message: it would be due, but the second one moved the burst on.
+  expect(await backend.dequeue({ batchSize: 10, batchByName: { reply: 10 } })).toHaveLength(0)
+  await sleep(700)
+  const leases = await backend.dequeue({ batchSize: 10, batchByName: { reply: 10 } })
+
+  expect(leases).toHaveLength(1)
+  expect(leases[0]!.batch?.map((b) => (b.input as { text: string }).text)).toEqual(['one', 'two'])
+}
+
+export async function assertSettleNeverHoldsAJobPastItsMax(backend: JobBackend): Promise<void> {
+  const settle = { seconds: 1, maxSeconds: 1.5 }
+  await backend.enqueue({ name: 'reply', input: { text: 'one' }, concurrencyKey: 'chat', settle })
+  await sleep(800)
+  await backend.enqueue({ name: 'reply', input: { text: 'two' }, concurrencyKey: 'chat', settle })
+  await sleep(400)
+
+  // 1.2 s in: the second message holds the first.
+  expect(await backend.dequeue({ batchSize: 10, batchByName: { reply: 10 } })).toHaveLength(0)
+  await sleep(500)
+  // 1.7 s in: the second message would hold the first until 1.8 s, but 1.5 s is its limit.
+  const leases = await backend.dequeue({ batchSize: 10, batchByName: { reply: 10 } })
+  expect(names(leases)).toEqual(['one'])
+}
+
+export async function assertSettleNeedsAConcurrencyKey(backend: JobBackend): Promise<void> {
+  await expect(
+    backend.enqueue({ name: 'reply', input: { text: 'one' }, settle: { seconds: 1 } }),
+  ).rejects.toThrow(/concurrencyKey/)
+}
+
 export async function assertARetriedBatchComesBackWhole(backend: JobBackend): Promise<void> {
   for (const text of ['one', 'two']) {
     await backend.enqueue({

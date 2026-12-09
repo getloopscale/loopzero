@@ -121,6 +121,8 @@ const { mountAgent, makeApprovalResume } =
   await import('../../packages/loopzero/src/server/agent/mount-agent.js')
 const { handleAgentApproval } =
   await import('../../packages/loopzero/src/server/agent/approve-agent.js')
+const { settleApproval } =
+  await import('../../packages/loopzero/src/server/agent/approval-settle.js')
 const { handleListDurableApprovals } =
   await import('../../packages/loopzero/src/server/agent/list-approvals-handler.js')
 
@@ -219,6 +221,29 @@ describe('a durable approval across a restart', () => {
       {},
     )
     expect(again.status).toBe(404)
+  })
+
+  it('approve_by_code_after_restart_runs_the_tool', async () => {
+    // A chat button: no HTTP request to the approve route, only the id the button carried.
+    const { approvalId } = await deferThenRestart()
+    const { getApprovalRegistry } =
+      await import('../../packages/loopzero/src/server/agent/approval-registry.js')
+    const store = getApprovalRegistry().store
+    if (store === undefined) throw new Error('the durable registry has no store')
+    const internal = new Request('http://internal/api/agents/chat', { method: 'POST' })
+
+    const outcome = await settleApproval(
+      store,
+      approvalId,
+      { approved: true },
+      makeApprovalResume(buildApp(), internal, 'k', OPTS),
+      { agentName: 'chat', accepted: (response) => response.ok },
+    )
+
+    if (outcome.status !== 'settled') throw new Error(`expected settled, got ${outcome.status}`)
+    expect(await outcome.result.text()).toContain('deployed')
+    expect(sdk.toolRuns).toBe(1)
+    expect(await store.get(approvalId)).toBeUndefined()
   })
 
   it('deny_after_restart_reaches_the_model', async () => {
