@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `loopzero`: a route on the Node server reads an `application/x-www-form-urlencoded` body, the encoding of an HTML form and of a Slack button press, instead of answering 415 before its handler runs; `ctx.request` keeps the bytes as sent, so a signature over them can be checked. (#47)
 - `loopzero`: `loopzero start` warns when process 1 of its container is npm, npx, pnpm, yarn or a shell, which keep SIGTERM to themselves, so a deploy no longer kills the job in progress without a word. (#43)
+- `loopclaw`: the optional `better-sqlite3` moves to 13.2.0, which supports every Node version LoopClaw accepts; 12.11.1 stopped at Node 26. It needs `loopzero-sdk` 0.4.2, whose peer range accepts 13, so pnpm keeps one copy of the SDK and the scheduler still finds its stored jobs. (#37)
 
 ## [create-loopzero 0.3.0, loopzero 0.7.1] - 2026-12-09
 

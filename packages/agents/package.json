@@ -215,10 +215,11 @@
   "devDependencies": {
     "@agentclientprotocol/sdk": "^0.22.1",
     "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
-    "loopzero-acp": "^0.1.0",
-    "loopzero-http": "workspace:*",
     "@types/ws": "8.18.1",
     "ai": "7.0.14",
+    "better-sqlite3": "^13.2.0",
+    "loopzero-acp": "^0.1.0",
+    "loopzero-http": "workspace:*",
     "quickjs-emscripten-core": "0.32.0",
     "tsup": "^8.5.1",
     "typescript": "^5.9.3",

@@ -98,7 +98,7 @@
     "loopzero-plugin-voice": "0.1.0",
     "loopzero-presenter": "workspace:*",
     "loopzero-remote": "workspace:*",
-    "loopzero-sdk": "0.4.1",
+    "loopzero-sdk": "0.4.2",
     "loopzero-sdk-pty": "0.1.0",
     "loopzero-sdk-tools": "0.3.0",
     "loopzero-skills-registry": "0.1.0",
@@ -124,7 +124,7 @@
     "zod": "4.6.7"
   },
   "optionalDependencies": {
-    "better-sqlite3": "12.11.1",
+    "better-sqlite3": "13.2.0",
     "indexeddbshim": "19.0.8"
   },
   "devDependencies": {

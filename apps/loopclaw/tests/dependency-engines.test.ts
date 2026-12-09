@@ -32,12 +32,7 @@ interface Manifest {
  * dependency's range changes or the mismatch is gone, so it is removed instead of left to hide a
  * new one.
  */
-const KNOWN_NARROWER: Readonly<Record<string, { node: string; issue: string }>> = {
-  'better-sqlite3': {
-    node: '20.x || 22.x || 23.x || 24.x || 25.x || 26.x',
-    issue: 'getloopscale/loopzero#37',
-  },
-}
+const KNOWN_NARROWER: Readonly<Record<string, { node: string; issue: string }>> = {}
 
 const read = (path: string): Manifest => JSON.parse(readFileSync(path, 'utf8')) as Manifest
 
